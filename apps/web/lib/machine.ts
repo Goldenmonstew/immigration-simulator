@@ -32,6 +32,7 @@ export type FieldType =
   | 'choice'
   | 'multiChoice'
   | 'date'
+  | 'datetime'
   | 'text'
   | 'number'
   | 'group'
@@ -64,9 +65,29 @@ interface QuestionBase {
 
 export type Question = QuestionBase &
   (
-    | { type: 'boolean' | 'choice'; options: Option[]; value?: string }
-    | { type: 'multiChoice'; options: Option[]; value: string[] }
-    | { type: 'date'; value?: string; max: IsoDate }
+    | {
+        type: 'boolean' | 'choice';
+        options: Option[];
+        value?: string;
+        /** What an unanswered choice shows, where the country names it. */
+        blankLabel?: string;
+      }
+    | {
+        type: 'multiChoice';
+        options: Option[];
+        value: string[];
+        /** Whether `confirmNone` applies: none ticked is then an answer. */
+        canConfirmNone?: boolean;
+      }
+    | {
+        type: 'date';
+        value?: string;
+        max: IsoDate;
+        /** Whether `confirmNone` applies: no such date is then an answer. */
+        canConfirmNone?: boolean;
+      }
+    /** A UTC time to the minute, `YYYY-MM-DDTHH:MMZ`. */
+    | { type: 'datetime'; value?: string; max: string }
     | { type: 'text'; value?: string }
     | {
         type: 'number';
@@ -81,11 +102,13 @@ export type Question = QuestionBase &
         options?: Option[];
         value?: string;
         children: Question[];
+        /** Beside its own hint: starred questions are required once any is answered. */
+        requiredHint?: string;
       }
     | { type: 'set'; children: Question[] }
     | {
         type: 'list';
-        /** Each row is a `group` (a record) or a `date`; `removeRow` takes its id. */
+        /** Each row is a `group` (a record), a `date` or a `number`; `removeRow` takes its id. */
         rows: Question[];
         /** Whether `confirmNone` applies: some lists always have a row. */
         canConfirmNone: boolean;
@@ -115,7 +138,7 @@ export interface StepView {
 // ---------- Edits and navigation ----------
 
 export type EditAction =
-  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `text` or `number` question; null clears it. */
+  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `datetime`, `text` or `number` question; null clears it. */
   | {
       type: 'set';
       id: string;
@@ -124,7 +147,10 @@ export type EditAction =
   | { type: 'addRow'; id: string }
   /** `id` is the row's own id. */
   | { type: 'removeRow'; id: string }
-  /** For a list without rows: true confirms there are none, false clears that. */
+  /**
+   * For a list without rows, or a question with `canConfirmNone`: true
+   * confirms there are none, false clears that.
+   */
   | { type: 'confirmNone'; id: string; none: boolean }
   /** Pick one of a group's options; null clears the answer. */
   | { type: 'switchGroup'; id: string; option: string | null };

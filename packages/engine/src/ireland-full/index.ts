@@ -1,4 +1,4 @@
-import { irelandFull2026_11 } from '@uk-immigration/policy-data';
+import { irelandFull2026_11 } from '@uk-immigration/policy-data/ireland';
 import type { CountryResult } from '../country-result';
 import {
   IE_DRAFT_BILL_CLOCK,
@@ -397,12 +397,28 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
           ? L('现有许可续期', 'Renewal of existing permission')
           : L(titles[id][0], titles[id][1]);
     const result = a.finish(id, title, applicable);
-    // The draft's added conditions cannot all be met yet, so its residence
-    // timing is shown on its own (PD-493, PD-494).
-    const timing = draftBill ? a.timing() : undefined;
-    if (timing) {
+    const timing = a.timing();
+    if (draftBill && timing) {
+      // The draft's added conditions cannot all be met yet, so its residence
+      // timing is shown on its own (PD-493, PD-494).
       result.timeStatus = timing.status;
       if (timing.earliestDate) result.timeEarliestDate = timing.earliestDate;
+    } else if (
+      timing &&
+      result.status !== 'MET' &&
+      result.status !== 'NOT_APPLICABLE'
+    ) {
+      // Under current law, as for Canada, the timing alone is shown where
+      // other requirements change the outcome. An unknown timing is already
+      // listed as a gap, and only a day still ahead is dated.
+      const date = timing.status === 'FUTURE' ? timing.earliestDate : undefined;
+      if (
+        timing.status !== 'UNKNOWN' &&
+        (timing.status !== result.status || date !== result.earliestDate)
+      ) {
+        result.timeStatus = timing.status;
+        if (date) result.timeEarliestDate = date;
+      }
     }
     const expiry = renewalDates?.expires;
     if (
@@ -516,6 +532,17 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
   };
 }
 
+// The per-country entry (@uk-immigration/engine/ireland) also gives the
+// permission kinds and the LTR evidence helpers the questionnaire uses.
+export { IE_PERMISSION_KINDS } from '../ireland';
+export type { IePermission, IePermissionKind, IeTrip } from '../ireland';
+export {
+  LTR_RENEWAL_GAP_ANSWERS,
+  ltrCovidCoverage,
+  ltrDependentResidenceStart,
+  ltrEvidenceScopes,
+  ltrRenewalGapEvidence,
+} from './ltr';
 export { IRELAND_CONDITION_IDS, irelandCondition } from './conditions';
 export type { IrelandConditionId } from './conditions';
 export type {

@@ -9,9 +9,10 @@ import {
   type IrelandFullPathwayId,
   type IrelandFullRequest,
   type IrelandRegistration,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/ireland';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
+import type { Restored } from './machine';
 import {
   FAMILY_PATHS,
   NATURALISATION_PATHS,
@@ -40,6 +41,8 @@ export interface IrelandDraft
   trips?: IeTrip[];
   /** Filing date used when answering the draft bill's welfare and debt questions. */
   draftSelfSufficiencyDate?: string;
+  /** Pathways a scoped draft is locked to; its pathways are always these. */
+  scope?: IrelandFullPathwayId[];
 }
 
 export const filingDateAnswerFields = ['draftWelfare', 'draftStateDebt'] as const;
@@ -82,13 +85,26 @@ export const IRELAND_PATHWAYS = Object.keys(
   IRELAND_FULL_PATHWAY_TITLES,
 ) as IrelandFullPathwayId[];
 
-export function createIrelandDraft(): IrelandDraft {
+// Pathways in assessment order, or undefined if any is unknown or repeated.
+export function irelandPathwayList(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  const pathways = IRELAND_PATHWAYS.filter((id) => value.includes(id));
+  return pathways.length === value.length ? pathways : undefined;
+}
+
+export function createIrelandDraft(
+  date = today(),
+  scope?: readonly IrelandFullPathwayId[],
+): IrelandDraft {
+  const pathways = scope && irelandPathwayList(scope);
+  if (scope && !pathways?.length) throw new Error('Invalid Ireland scope');
   return {
     version: 1,
     step: 0,
     completed: false,
-    simulationDate: today(),
-    pathways: [],
+    simulationDate: date,
+    pathways: pathways ?? [],
+    ...(pathways && { scope: pathways }),
   };
 }
 
@@ -191,7 +207,7 @@ export function shownField(
   return selected(field.paths, draft);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
@@ -576,9 +592,15 @@ function checkStep(draft: IrelandDraft, step: number, submit: boolean) {
   return errors;
 }
 
-export function validateIrelandStep(draft: IrelandDraft) {
-  return checkStep(draft, draft.step, true);
+// A step the draft does not show has nothing to check.
+export function irelandStepErrors(draft: IrelandDraft, step: number) {
+  return irelandSteps(draft).some((item) => item.step === step)
+    ? checkStep(draft, step, true)
+    : {};
 }
+
+export const validateIrelandStep = (draft: IrelandDraft) =>
+  irelandStepErrors(draft, draft.step);
 
 // A saved or shared result must pass the same visible steps as a new submission.
 export function restoreStoredIrelandDraft(
@@ -615,7 +637,12 @@ export function decodeIrelandDraft(
     !value.pathways.every((id) => IRELAND_PATHWAYS.includes(id))
   )
     return undefined;
-  const draft = value as unknown as IrelandDraft;
+  // Share links and the web's own drafts never carry a scope.
+  let draft = value as unknown as IrelandDraft;
+  if ('scope' in draft) {
+    draft = { ...draft };
+    delete draft.scope;
+  }
   if (
     steps.some((_, step) => Object.keys(checkStep(draft, step, false)).length)
   )
@@ -630,4 +657,156 @@ export function decodeIrelandDraft(
   )
     return undefined;
   return restored;
+}
+
+// Answers the type check rejects are dropped by question id. A list, date
+// list or group whose every answer was dropped is left unanswered; a row
+// whose answers were dropped stays.
+function keepTyped(
+  fields: IrelandFields,
+  record: Record<string, unknown>,
+  prefix: string,
+  errors: Errors,
+  dropped: Set<string>,
+) {
+  const kept = { ...record };
+  for (const [name, field] of Object.entries(fields)) {
+    const value = record[name];
+    if (value === undefined) continue;
+    const id = `${prefix}-${name}`;
+    const before = dropped.size;
+    let next = value;
+    // An error on a list of rows names rows that are not records.
+    if (errors[id] && !(field.type === 'list' && Array.isArray(value))) {
+      dropped.add(id);
+      delete kept[name];
+      continue;
+    }
+    if (field.type === 'group' && isRecord(value))
+      next = keepTyped(field.fields, value, id, errors, dropped);
+    else if (field.type === 'list' && Array.isArray(value)) {
+      const rows: unknown[] = [];
+      value.forEach((row, i) => {
+        if (isRecord(row))
+          rows.push(
+            keepTyped(field.fields, row, `${id}-${i}`, errors, dropped),
+          );
+        else dropped.add(`${id}-${i}`);
+      });
+      next = rows;
+    } else if (Array.isArray(value))
+      next = value.filter((_, i) => {
+        if (!errors[`${id}-${i}`]) return true;
+        dropped.add(`${id}-${i}`);
+        return false;
+      });
+    const empty = Array.isArray(next)
+      ? !next.length
+      : isRecord(next) && !Object.keys(next).length;
+    if (empty && dropped.size > before) delete kept[name];
+    else kept[name] = next;
+  }
+  return kept;
+}
+
+const samePathways = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((id, index) => id === b[index]);
+
+/**
+ * Read a draft the iOS app stored. Unlike share links, it keeps its scope.
+ * Answers that no longer fit are dropped and listed, and a finished draft
+ * that fails a step is reopened. Nothing is restored from another version
+ * or an invalid scope.
+ */
+export function restoreIrelandDraft(
+  value: unknown,
+  date: string,
+): Restored<IrelandDraft> {
+  const scope =
+    isRecord(value) && value.scope !== undefined
+      ? irelandPathwayList(value.scope)
+      : undefined;
+  if (
+    !isRecord(value) ||
+    value.version !== 1 ||
+    (value.scope !== undefined && !scope?.length)
+  )
+    return { status: 'unreadable', dropped: [] };
+  const scoped = (draft: IrelandDraft): IrelandDraft => ({
+    ...draft,
+    ...(scope && { pathways: scope, scope }),
+  });
+  const intact = decodeIrelandDraft(value);
+  const answered = (draft: Partial<IrelandDraft>) =>
+    filingDateAnswerFields.filter(
+      (field) => draft.citizenship?.[field] !== undefined,
+    );
+  if (
+    intact &&
+    (!scope || samePathways(intact.pathways, scope)) &&
+    samePathways(answered(intact), answered(value))
+  )
+    return { status: 'intact', draft: scoped(intact), dropped: [] };
+
+  const dropped = new Set<string>();
+  const listed = Array.isArray(value.pathways)
+    ? IRELAND_PATHWAYS.filter((id) =>
+        (value.pathways as unknown[]).includes(id),
+      )
+    : [];
+  const pathways =
+    Array.isArray(value.pathways) &&
+    new Set(value.pathways).size === value.pathways.length &&
+    listed.length === value.pathways.length
+      ? (value.pathways as IrelandFullPathwayId[])
+      : listed;
+  let draft = { ...value, pathways } as unknown as IrelandDraft;
+  delete draft.scope;
+  const errors: Errors = {};
+  steps.forEach((_, step) =>
+    Object.assign(errors, checkStep(draft, step, false)),
+  );
+  // A date that cannot be read is replaced by the given day.
+  if (typeof value.simulationDate !== 'string')
+    dropped.add('ie-simulationDate');
+  let record = draft as unknown as Record<string, unknown>;
+  steps.forEach(({ fields }, step) => {
+    record = keepTyped(
+      Object.fromEntries(fields.map((name) => [name, topFields[name]])),
+      record,
+      'ie',
+      errors,
+      dropped,
+    );
+    if (
+      step === 0 &&
+      (pathways !== value.pathways || (scope && !samePathways(pathways, scope)))
+    )
+      dropped.add('ie-pathways');
+  });
+  draft = record as unknown as IrelandDraft;
+  draft = withIrelandFilingDate(
+    scoped({
+      ...draft,
+      version: 1,
+      step: steps.some((_, step) => step === value.step)
+        ? (value.step as number)
+        : 0,
+      completed: value.completed === true,
+      simulationDate:
+        typeof draft.simulationDate === 'string' ? draft.simulationDate : date,
+    }),
+  );
+  // Welfare and debt answers given for another filing date.
+  for (const field of answered(value))
+    if (draft.citizenship?.[field] === undefined)
+      dropped.add(`ie-citizenship-${field}`);
+  if (
+    draft.completed &&
+    irelandSteps(draft).some(
+      ({ step }) => Object.keys(checkStep(draft, step, true)).length,
+    )
+  )
+    draft = { ...draft, completed: false };
+  return { status: 'partial', draft, dropped: [...dropped] };
 }

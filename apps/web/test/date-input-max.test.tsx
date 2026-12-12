@@ -8,7 +8,6 @@ import CanadaSimulatePage from '../app/canada/simulate/page';
 import GermanySimulatePage from '../app/germany/simulate/page';
 import GreeceSimulatePage from '../app/greece/simulate/page';
 import IrelandSimulatePage from '../app/ireland/simulate/page';
-import { IrelandFieldsView } from '../app/ireland/simulate/fields';
 import JapanSimulatePage from '../app/japan/simulate/page';
 import MalaysiaSimulatePage from '../app/malaysia/simulate/page';
 import NewZealandSimulatePage from '../app/new-zealand/simulate/page';
@@ -246,21 +245,15 @@ test('the date inputs only some answers bring up also stop at a four-digit year 
       'ca-federal-principal-exam-instructionExtension-until ca-residence-history-convictions-0',
     ],
     [
-      render(
-        <IrelandFieldsView
-          {...none}
-          fields={{
-            issueDates: { type: 'dates' },
-            relevantStart: { type: 'datetime', hint: 'relevantStart' },
-          }}
-          values={{ issueDates: [''] }}
-          prefix="ie"
-          draft={country('ie').module.createDraft() as never}
-          ltrScopes={null}
-        />,
-      ),
+      // A row of dates (police certificates) and a date and time (WA).
+      questionnaireSteps(IrelandSimulatePage, {
+        ...country('ie').module.createDraft(),
+        pathways: ['IE-STAMP4-INDEPENDENT-FAMILY', 'IE-WA-PERMANENT'],
+        familyStage: 'application',
+        family: { application: { policeCertificates: { issueDates: [''] } } },
+      } as CountryDraft).join(''),
       'date datetime-local',
-      'ie-issueDates-0 ie-relevantStart',
+      'ie-family-application-policeCertificates-issueDates-0 ie-wa-wa-relevantStart',
     ],
     [
       render(

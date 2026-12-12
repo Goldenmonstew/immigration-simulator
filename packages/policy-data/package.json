@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./canada": "./src/parameters/canada-2026-11.ts",
+    "./ireland": "./src/parameters/ireland.ts",
     "./fixtures": "./fixtures/index.ts"
   },
   "scripts": {

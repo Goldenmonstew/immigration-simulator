@@ -2,7 +2,7 @@ import {
   ireland2026_11 as pilot,
   irelandFull2026_11 as full,
   irelandGeneralScheme2026,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/ireland';
 import { addDays, addYears, daysBetween } from '../dates';
 import {
   covidExtensions,

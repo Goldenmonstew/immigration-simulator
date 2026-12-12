@@ -1,7 +1,7 @@
 import {
   irelandFull2026_11,
   irelandGeneralScheme2026,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/ireland';
 
 // Questionnaire wording for Ireland: ie.field.<label>, ie.hint.<hint> and
 // ie.option.<label>.<value> follow lib/ireland-fields.ts.
@@ -65,7 +65,7 @@ const messages = {
     '按欧盟自由流动规定（S.I. 548/2015）或 Withdrawal Agreement（S.I. 728/2020）填写居住活动、出境与证件。两条路径分开作答。',
     'Enter residence activities, absences and documents under the free movement regulations (S.I. 548/2015) or the Withdrawal Agreement (S.I. 728/2020). Each pathway has its own answers.',
   ],
-  'ie.form.pathways': ['要核对的路径 *', 'Pathways to check *'],
+  'ie.form.pathways': ['要核对的路径', 'Pathways to check'],
   'ie.form.group.naturalisation': ['入籍', 'Naturalisation'],
   'ie.form.group.stamps': [
     'Stamp 4／5 与 Long Term Residency',
@@ -312,8 +312,16 @@ const messages = {
     `Add each tax year’s gross income (€), earliest first, so the last row is the latest year. For a Category A (Irish citizen) sponsor, enter exactly the ${taxYearsA} tax years before applying, or the result stays to be confirmed; Category C uses the last row. For the Spouse Unit, exclude State welfare benefits.`,
   ],
   'ie.hint.registeredPeriods': [
-    '每段护照盖章或 IRP 登记许可填一行，填写原登记起止日并选择许可依据。新冠自动延期由系统按公告核对。',
-    'Add one row per passport stamp or IRP registration, with its original dates and underlying permission. The simulator checks COVID automatic extensions against the notices.',
+    '每段护照盖章或 IRP 登记许可填一行，填写起始日并选择许可依据。已结束的登记填原结束日；当前仍在持续的登记把结束日留空，不要填 IRP 到期日，结果才会按继续登记推算满足日期。只有证明一题答「是」的登记才计入推算。新冠自动延期由系统按公告核对。',
+    'Add one row per passport stamp or IRP registration, with its start date and underlying permission. Enter the original end date of a registration that has ended. Leave the end date blank for a registration that is still continuing, rather than entering the IRP expiry, so the result can project when you qualify. Only registration answered Yes on evidence counts towards that date. The simulator checks COVID automatic extensions against the notices.',
+  ],
+  'ie.hint.ltrTo': [
+    '当前仍在持续的登记留空，才会按继续登记推算；填了日期的只算到该日。',
+    'Leave blank for a registration that is still continuing so it is projected. An end date counts only up to that day.',
+  ],
+  'ie.hint.grantEvidence': [
+    '有证明时选「是」，这段登记才计入推算日期；留空只算未确认时段，选「否」不计入。依据为多地点 GEP 医生或「不确定」时仍按未确认处理。',
+    'Choose Yes if you have the evidence so this registration counts towards the projected date. Blank counts it only as unconfirmed time; No leaves it out. A Multi-Site GEP doctor or “Not sure” basis stays unconfirmed.',
   ],
   'ie.hint.covidExtensionEvidence': [
     '如能确认持证人在整段自动延期期间居住在爱尔兰共和国，且原许可按相同条件继续有效，选「是」。如确认没有符合条件的自动延期，选「否」。只能确认部分期间或资料不足时留空。家属路线请分别按主申请人和家属的许可记录填写。',

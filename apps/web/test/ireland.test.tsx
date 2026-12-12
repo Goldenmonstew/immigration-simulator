@@ -10,7 +10,6 @@ import {
 } from '@uk-immigration/engine';
 import IrelandPage from '../app/ireland/page';
 import IrelandPolicyPage from '../app/ireland/policy/page';
-import { toggleOption } from '../app/ireland/simulate/fields';
 import IrelandSimulatePage from '../app/ireland/simulate/page';
 import { IrelandWhatIfControls } from '../app/ireland/whatif/controls';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
@@ -1952,6 +1951,51 @@ test(
 );
 
 test('clearing the last ticked option returns a multiple choice to unanswered', () => {
+  // Tick or untick a waived condition on the questionnaire page.
+  const toggleOption = (
+    chosen: ('continuous' | 'prior')[] | undefined,
+    option: string,
+    checked: boolean,
+  ) => {
+    const draft: IrelandDraft = {
+      ...ie.createDraft(),
+      step: 2,
+      pathways: ['IE-PROTECTION'],
+      citizenship: { protection: { waivedResidenceConditions: chosen } },
+    };
+    let next = draft;
+    const id = `ie-citizenship-protection-waivedResidenceConditions-${option}`;
+    function find(node: ReactNode): boolean {
+      let found = false;
+      Children.forEach(node, (child) => {
+        if (found || !isValidElement<Record<string, never>>(child)) return;
+        const { type, props } = child;
+        if (props.id === id) {
+          (props.onChange as (event: object) => void)({ target: { checked } });
+          found = true;
+        } else if (typeof type === 'function')
+          found = find((type as (props: object) => ReactNode)(props));
+        else found = find(props.children);
+      });
+      return found;
+    }
+    function Probe() {
+      expect(
+        find(
+          IrelandSimulatePage().props.children({
+            draft,
+            errors: {},
+            update: (patch: Partial<IrelandDraft>) => {
+              next = { ...draft, ...patch, completed: false };
+            },
+          }),
+        ),
+      ).toBe(true);
+      return null;
+    }
+    render(<Probe />);
+    return next.citizenship?.protection?.waivedResidenceConditions;
+  };
   expect(toggleOption(undefined, 'prior', true)).toEqual(['prior']);
   expect(toggleOption([], 'prior', true)).toEqual(['prior']);
   expect(toggleOption(['continuous', 'prior'], 'prior', false)).toEqual([
@@ -2894,4 +2938,39 @@ storedReadbackCases(ie, () => structuredClone(naturalisationDraft), {
   'a draft bill answer is outside its options': (draft) => {
     (draft.citizenship as Record<string, unknown>).draftWelfare = 'sometimes';
   },
+});
+
+// Errors from the last check keep their section open, also after a changed
+// answer hides the question they were on, as the page did before the
+// questionnaire machine (review212-1 risk 6).
+test('a folded section stays open while the last check reported errors in it', () => {
+  const draft: IrelandDraft = {
+    version: 1,
+    step: 5,
+    completed: false,
+    simulationDate: day,
+    pathways: ['IE-LTR-PRINCIPAL'],
+    currentLocation: 'state',
+    permissions: [],
+    trips: [],
+  };
+  const page = (errors: Record<string, TranslationKey>) =>
+    render(
+      IrelandSimulatePage().props.children({ draft, errors, update: () => {} }),
+    );
+  const ltrOpen = (errors: Record<string, TranslationKey>) =>
+    new RegExp(
+      `<details open=""[^>]*><summary>${t('ie.form.section.ltr')}</summary>`,
+    ).test(page(errors));
+  expect(ltrOpen({})).toBe(false);
+  // The family questions are hidden without the family pathway.
+  const hidden: Record<string, TranslationKey> = {
+    'ie-ltr-family-principalHoldsLtr': 'ie.error.required',
+  };
+  expect(page(hidden)).not.toContain('ie-ltr-family-principalHoldsLtr');
+  expect(ltrOpen(hidden)).toBe(true);
+  expect(
+    ltrOpen({ 'ie-ltr-registeredPeriods-0-from': 'ie.error.required' }),
+  ).toBe(true);
+  expect(ltrOpen({ 'ie-stamp5-renewal': 'ie.error.required' })).toBe(false);
 });

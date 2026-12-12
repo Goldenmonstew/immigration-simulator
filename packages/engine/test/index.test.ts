@@ -42,3 +42,34 @@ test('the Canada entry reaches only Canada and shared modules', () => {
     [...seen].filter((file) => !file.startsWith('canada-full/')).sort(),
   ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
 });
+
+// The files and packages an entry reaches through value imports.
+function valueImports(entry: string) {
+  const src = fileURLToPath(new URL('../src/', import.meta.url));
+  const files = new Set<string>();
+  const packages = new Set<string>();
+  const visit = (file: string) => {
+    if (files.has(file)) return;
+    files.add(file);
+    const code = readFileSync(join(src, file), 'utf8');
+    // Also side-effect imports (`import './x'`), re-exports and import().
+    for (const [, type, from] of code.matchAll(
+      /(?:^(?:import|export)\s+(type\s+)?(?:[^;]*?\bfrom\s*)?|\bimport\(\s*)['"]([^'"]+)['"]/gms,
+    )) {
+      if (type) continue;
+      if (from.startsWith('.'))
+        visit(relative(src, join(src, dirname(file), `${from}.ts`)));
+      else packages.add(from);
+    }
+  };
+  visit(entry);
+  return { files, packages };
+}
+
+test('the Ireland entry reaches only Ireland and shared modules', () => {
+  const { files, packages } = valueImports('ireland-full/index.ts');
+  expect([...packages]).toEqual(['@uk-immigration/policy-data/ireland']);
+  expect(
+    [...files].filter((file) => !file.startsWith('ireland-full/')).sort(),
+  ).toEqual(['dates.ts', 'ireland.ts', 'pilot.ts', 'rule.ts']);
+});
