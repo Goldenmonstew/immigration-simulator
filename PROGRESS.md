@@ -2358,3 +2358,10 @@
 | 3146 | 审核修正（review216-3 风险 2、建议 2）：政策页的投资与经营样例补上居留历史（参照 `recent`，改为 2023-11-01 获批、此后一直在境、标准首入），NZ-P2-1 的待定细节恢复为 `PD-545`，NZ-P2-2 相对 origin/main 只多出 PD-660、PD-661（该样例 NZ-P2-2 为满足，不带 PD-222）；测试改为逐项精确断言；基线无变化 | `apps/web/lib/new-zealand-policy.ts`、`apps/web/test/new-zealand.test.tsx` |
 | 3147 | 审核修正（review216-3 建议 3）：`docs/pending-details.md` 的 PD-660、PD-661"当前结果与解锁条件"栏补"同时列入 NZ-P2-2 的待定细节；合并申请按预测递交日判断，预测递交日不早于暂停日时不列" | `docs/pending-details.md` |
 | 3148 | 任务 216 报告补"审核修正（review216-3）"一节：预测说明暂停原因的新增条件与复现用例、政策页样例补居留历史后的待定细节对比、PD-660／661 说明补充及验证结果 | `docs/tasks/reports/216-source-refresh.md` |
+
+## 2026-12-12 任务 217
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3150 | 复查每周来源检查遗留的 SRC-271：canada.ca 恢复可抓取，SRC-271 e 登记 `2026-12-08-ca-pnp-federal-intake.html`（页面 2026-12-08 版，68,956 B）。正文变化为删去 AIPP 历史段、新增 Rural Community Immigration Pilot 2026-12-31 停发推荐、2027-06-30 前收件、转为常设 Rural Community Immigration Program（推荐证书 12 个月）；本项目引用的省提名确认有效期段与 AIP 背书有效期段未变，规则与结果不变。d（welcomebc）只多了 12-16 网站维护公告，不登记新快照 | `docs/SOURCES.md` |
+| 3151 | 任务 217 报告 `docs/tasks/reports/217-ca-ircc-refresh.md`：四段，含 SRC-271 e 的正文变化与所引两段未变的比对、d 只多维护公告；SRC-247（IRD 全站维护，HTTP 503）与 SRC-435（Cloudflare 验证不出页面，按约定不绕过）仍无法比较 | `docs/tasks/reports/217-ca-ircc-refresh.md` |
