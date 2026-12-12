@@ -5,8 +5,8 @@ import {
   japanFull2026_11,
   japanImmigrationGuidance,
   japanRevocation2027_04,
-  type SourceRef,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
+import type { SourceRef } from '@uk-immigration/policy-data';
 import { japanConditionTitles } from '../i18n/countries/japan-module';
 
 const time = japan2026_11.values;

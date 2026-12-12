@@ -1,5 +1,8 @@
-import { japan2026_11, japanFull2026_11 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
+import {
+  japan2026_11,
+  japanFull2026_11,
+} from '@uk-immigration/policy-data/japan';
 import type {
   CountryCheck,
   CountryPathway,

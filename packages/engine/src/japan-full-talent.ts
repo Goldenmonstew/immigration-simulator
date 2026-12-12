@@ -1,4 +1,4 @@
-import { japanFull2026_11 as jp } from '@uk-immigration/policy-data';
+import { japanFull2026_11 as jp } from '@uk-immigration/policy-data/japan';
 import type { IsoDate } from './types';
 
 const { hsp, jSkip } = jp.values;

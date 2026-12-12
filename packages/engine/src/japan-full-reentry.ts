@@ -1,7 +1,7 @@
 import {
   japanFull2026_11,
   japanImmigrationGuidance,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import { addMonths, addYears } from './dates';
 import {
   type JpTrip,

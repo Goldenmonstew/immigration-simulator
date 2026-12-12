@@ -1,7 +1,5 @@
-import {
-  japanRevocation2027_04,
-  type SourceRef,
-} from '@uk-immigration/policy-data';
+import type { SourceRef } from '@uk-immigration/policy-data';
+import { japanRevocation2027_04 } from '@uk-immigration/policy-data/japan';
 import {
   assemblePathway,
   check,

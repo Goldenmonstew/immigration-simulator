@@ -44,11 +44,12 @@ import {
   type JpFullReentryRequest,
   type JpPrCommonEvidence,
   type JpNaturalisationEvidence,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import { readJapanAnswers } from './japan-stored-answers';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
-import { today, validDate } from './dates';
+import { validDate } from './dates';
+import type { Restored } from './machine';
 import {
   basicFields,
   familyStayFields,
@@ -68,8 +69,22 @@ interface JapanReturnRecord {
   recordedReturnOn?: string;
 }
 
+// A scope locks a draft to permanent residence or naturalisation routes (the
+// pathway id prefixes); the user still chooses routes within it.
+export const japanScopes = ['jp.pr', 'jp.nat'] as const;
+export type JapanScope = (typeof japanScopes)[number];
+
+// Scopes in their fixed order, or undefined if any is unknown or repeated.
+export function japanScopeList(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  const scope = japanScopes.filter((id) => value.includes(id));
+  return scope.length === value.length ? scope : undefined;
+}
+
 export interface JapanDraft
   extends CountryDraft, Omit<JpFullRequest, 'locale'> {
+  /** The machine's scope; web drafts never have one. */
+  scope?: JapanScope[];
   answerFormat?: 'explicit';
   hypotheticalFiling?: true;
   trips: (JpFullRequest['trips'][number] & JapanReturnRecord)[];
@@ -86,18 +101,25 @@ export interface JapanDraft
     })[];
 }
 
-export function createJapanDraft(): JapanDraft {
+// `today` is the device's date: the new draft's simulation date.
+export function createJapanDraft(
+  today: string,
+  scope?: readonly JapanScope[],
+): JapanDraft {
+  const scopes = scope && japanScopeList(scope);
+  if (scope && !scopes?.length) throw new Error('Invalid Japan scope');
   return {
     version: 1,
     answerFormat: 'explicit',
     step: 0,
     completed: false,
-    simulationDate: today(),
+    simulationDate: today,
     stayStart: '',
     trips: [],
     permanentResidence: { routes: [], evidence: {} },
     naturalisation: { routes: [], evidence: {} },
     reentry: [],
+    ...(scopes && { scope: scopes }),
   };
 }
 
@@ -303,18 +325,22 @@ export function datedJapanAnswers(
 export function withJapanFilingDate(
   draft: JapanDraft,
   applicationDate: string | undefined,
-  simulationDate = draft.simulationDate,
+  simulationDate: string,
+  today: string,
 ): JapanDraft {
   return datedJapanAnswers(
-    clearUnconfirmedJapanDeclaration({
-      ...draft,
-      simulationDate,
-      applicationDate,
-      hypotheticalFiling:
-        applicationDate === draft.applicationDate
-          ? draft.hypotheticalFiling
-          : undefined,
-    }),
+    clearUnconfirmedJapanDeclaration(
+      {
+        ...draft,
+        simulationDate,
+        applicationDate,
+        hypotheticalFiling:
+          applicationDate === draft.applicationDate
+            ? draft.hypotheticalFiling
+            : undefined,
+      },
+      today,
+    ),
     draft,
   );
 }
@@ -325,20 +351,24 @@ export function hasJapanResidenceRoute(draft: JapanDraft): boolean {
   );
 }
 
-export function japanAssessmentItineraries(draft: JapanDraft) {
+export function japanAssessmentItineraries(draft: JapanDraft, today: string) {
   const deemed = draft.reentry.find((route) => route.route === 'deemed');
   return japanTripOccurrences(
     draft,
     deemed?.departureOn
-      ? { route: deemed, departed: japanDepartureStatus(draft, deemed).departed }
+      ? {
+          route: deemed,
+          departed: japanDepartureStatus(draft, deemed, today).departed,
+        }
       : undefined,
   );
 }
 
 // Trips the concession group covers once a permanent residence route reads it.
-function japanCovidHistoryTrips(draft: JapanDraft) {
+function japanCovidHistoryTrips(draft: JapanDraft, today: string) {
   const { trips, reentry } = japanAssessmentItineraries(
-    clearUnconfirmedJapanDeclaration(draft),
+    clearUnconfirmedJapanDeclaration(draft, today),
+    today,
   );
   return trips.map((trip) => {
     const matches = reentry.filter((route) => sameJapanTrip(trip, route));
@@ -358,17 +388,20 @@ function japanCovidHistoryTrips(draft: JapanDraft) {
   });
 }
 
-export function japanCovidHistoryRows(draft: JapanDraft): boolean[] {
+export function japanCovidHistoryRows(
+  draft: JapanDraft,
+  today: string,
+): boolean[] {
   return japanHasCovidPrRoute(draft)
-    ? japanCovidHistoryTrips(draft).map(Boolean)
+    ? japanCovidHistoryTrips(draft, today).map(Boolean)
     : [];
 }
 
 // SRC-805 p1: once no permanent residence route reads the concession, a
 // confirmed visa landing stays on the trip as its explicit landing date.
-function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
+function withJapanCovidLanding(draft: JapanDraft, today: string): JapanDraft {
   if (draft.tripsForReentryOnly || japanHasCovidPrRoute(draft)) return draft;
-  const landings = japanCovidHistoryTrips(draft).map((covered) =>
+  const landings = japanCovidHistoryTrips(draft, today).map((covered) =>
     covered?.infersLanding()
       ? japanCovidVisaLandingOn(covered.trip, draft.simulationDate)
       : undefined,
@@ -385,10 +418,14 @@ function withJapanCovidLanding(draft: JapanDraft): JapanDraft {
 // Once no residence route keeps the trip history in the assessment, a route
 // for the same trip takes the history's own shared answers where it has none,
 // so its assessment stays the same. Disagreeing records share nothing.
-function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
+function withJapanTripAnswersOnRoutes(
+  draft: JapanDraft,
+  today: string,
+): JapanDraft {
   if (hasJapanResidenceRoute(draft)) return draft;
   const { trips, reentry } = japanAssessmentItineraries(
-    clearUnconfirmedJapanDeclaration(draft),
+    clearUnconfirmedJapanDeclaration(draft, today),
+    today,
   );
   const routes = draft.reentry.map((route) => {
     const i = draft.trips.findIndex((trip) => sameJapanTrip(trip, route));
@@ -426,11 +463,17 @@ function withJapanTripAnswersOnRoutes(draft: JapanDraft): JapanDraft {
 
 // After a route is removed, the remaining routes keep what they read before:
 // the concession landing and, without a residence route, the history answers.
-export function keepJapanRemovedAnswers(draft: JapanDraft): JapanDraft {
+export function keepJapanRemovedAnswers(
+  draft: JapanDraft,
+  today: string,
+): JapanDraft {
   // The records are compared as of the simulation date, so none is filled
   // until it is a valid date.
   if (!validDate(draft.simulationDate)) return draft;
-  return withJapanTripAnswersOnRoutes(withJapanCovidLanding(draft));
+  return withJapanTripAnswersOnRoutes(
+    withJapanCovidLanding(draft, today),
+    today,
+  );
 }
 
 // While no permanent residence route reads the concession, a landing date the
@@ -476,13 +519,14 @@ function hasRecordedJapanReturn(
   );
 }
 
+// `today` is the device's date: a departure not yet due by then is a plan.
 export function japanDepartureStatus(
   draft: JapanDraft,
   route: JapanDraft['reentry'][number],
+  today: string,
 ) {
   const { departureOn, alreadyDeparted } = route;
-  const current = today();
-  const asOf = draft.simulationDate < current ? draft.simulationDate : current;
+  const asOf = draft.simulationDate < today ? draft.simulationDate : today;
   const due = !!departureOn && departureOn <= asOf;
   const legacyDateOnly =
     draft.answerFormat === undefined && alreadyDeparted === undefined;
@@ -500,7 +544,7 @@ export function japanDepartureStatus(
       (actualDeclaration ||
         (legacyDateOnly && departureOn < asOf) ||
         recordedReturn));
-  const pending = due && !legacyDateOnly && !departed && departureOn < current;
+  const pending = due && !legacyDateOnly && !departed && departureOn < today;
   return {
     date: departureOn,
     departed,
@@ -518,13 +562,14 @@ export function japanDepartureStatus(
 // A date-tagged answer from an older draft could still describe a planned departure.
 export function clearUnconfirmedJapanDeclaration(
   draft: JapanDraft,
+  today: string,
 ): JapanDraft {
   const deemed = Array.isArray(draft.reentry)
     ? draft.reentry.find((route) => route?.route === 'deemed')
     : undefined;
   if (
     deemed?.declaredIntentAtDeparture === undefined ||
-    japanDepartureStatus(draft, deemed).actualDeclaration
+    japanDepartureStatus(draft, deemed, today).actualDeclaration
   )
     return draft;
   return {
@@ -550,6 +595,12 @@ const titles = [
   'jp.form.step5',
   'jp.form.step6',
 ] as const;
+// A scoped draft shows only the steps of its scope.
+const scopedSteps: Record<JapanScope, number[]> = {
+  'jp.pr': [0, 1, 2, 3, 4],
+  'jp.nat': [0, 1, 5],
+};
+
 export function japanSteps(draft: JapanDraft) {
   return titles.flatMap((title, step) => {
     const enabled =
@@ -561,7 +612,10 @@ export function japanSteps(draft: JapanDraft) {
           : step === 5
             ? draft.naturalisation.routes.length
             : draft.reentry.length);
-    return enabled ? [{ step, title }] : [];
+    const scoped =
+      !draft.scope ||
+      draft.scope.some((scope) => scopedSteps[scope].includes(step));
+    return enabled && scoped ? [{ step, title }] : [];
   });
 }
 
@@ -650,13 +704,28 @@ export function activeJapanAnswers(draft: JapanDraft): JapanDraft {
   };
 }
 
+// A share keeps the dated answers or has no route reading the concession, so
+// only the assessment needs the device's date.
+export function japanCovidTrips(
+  draft: JapanDraft,
+  scope: 'share',
+): JapanDraft['trips'];
+export function japanCovidTrips(
+  draft: JapanDraft,
+  scope: 'assessment',
+  today: string,
+): JapanDraft['trips'];
 export function japanCovidTrips(
   draft: JapanDraft,
   scope: 'assessment' | 'share',
+  today?: string,
 ) {
   if (!draft.trips.some((trip) => trip.covidReentry)) return draft.trips;
   const keepDatedAnswers = scope === 'share' && japanHasCovidPrRoute(draft);
-  const visible = keepDatedAnswers ? [] : japanCovidHistoryRows(draft);
+  const visible =
+    keepDatedAnswers || scope === 'share'
+      ? []
+      : japanCovidHistoryRows(draft, today!);
   // The assessment reads each trip with the answers its routes share.
   const shared = shareJapanTripAnswers(
     draft.trips,
@@ -952,6 +1021,7 @@ function checkStep(
   stored: JapanDraft,
   step: number,
   submitting: boolean,
+  today: string,
   checkActualDates = submitting,
 ) {
   const errors: Errors = {};
@@ -960,7 +1030,7 @@ function checkStep(
   const { trips, reentry } =
     checkActualDates && (step === 1 || step === 6)
       ? shareJapanTripAnswers(
-          japanCovidTrips(draft, 'assessment'),
+          japanCovidTrips(draft, 'assessment', today),
           draft.reentry,
           draft.simulationDate,
         )
@@ -1114,7 +1184,7 @@ function checkStep(
         )
           errors[prefix + '-returnOn'] = 'jp.error.date';
         if (route.route === 'deemed') {
-          const departure = japanDepartureStatus(draft, route);
+          const departure = japanDepartureStatus(draft, route, today);
           if (checkActualDates && departure.conflictingReturn)
             errors[prefix + '-alreadyDeparted'] = 'jp.error.departureConflict';
           if (
@@ -1147,14 +1217,27 @@ function checkStep(
   return errors;
 }
 
-export function validateJapanStep(draft: JapanDraft) {
-  return checkStep(draft, draft.step, true);
+export function validateJapanStep(draft: JapanDraft, today: string) {
+  return checkStep(draft, draft.step, true, today);
+}
+
+// The machine's check of a step: a step the draft does not show has none.
+export function japanStepErrors(
+  draft: JapanDraft,
+  step: number,
+  today: string,
+): Errors {
+  return japanSteps(draft).some((item) => item.step === step)
+    ? checkStep(draft, step, true, today)
+    : {};
 }
 
 // Older local results and saved scenarios can be opened without questionnaire submission.
-export function invalidJapanFactStep(draft: JapanDraft) {
+export function invalidJapanFactStep(draft: JapanDraft, today: string) {
   for (const step of japanSteps(draft)) {
-    const errors = Object.values(checkStep(draft, step.step, false, true));
+    const errors = Object.values(
+      checkStep(draft, step.step, false, today, true),
+    );
     if (errors.includes('jp.error.departureConflict'))
       return {
         ...step,
@@ -1184,10 +1267,13 @@ export function invalidJapanFactStep(draft: JapanDraft) {
 
 export function restoreStoredJapanDraft(
   draft: JapanDraft,
-  forResult = false,
-  fromLink = false,
+  forResult: boolean,
+  fromLink: boolean,
+  today: string,
 ): JapanDraft {
-  let confirmed = datedJapanAnswers(clearUnconfirmedJapanDeclaration(draft));
+  let confirmed = datedJapanAnswers(
+    clearUnconfirmedJapanDeclaration(draft, today),
+  );
   // Older forms could store permit validity without recording the departure method.
   if (
     confirmed.trips.some(
@@ -1213,12 +1299,12 @@ export function restoreStoredJapanDraft(
     confirmed = { ...confirmed, step: 6 };
   // Drafts saved after removing a route kept answers it no longer shows. A
   // link shares no hidden answers, so none fills a gap.
-  if (!fromLink) confirmed = keepJapanRemovedAnswers(confirmed);
+  if (!fromLink) confirmed = keepJapanRemovedAnswers(confirmed, today);
   // An unsubmitted questionnaire stays editable. A saved or shared result must
   // satisfy the same visible steps as a new submission, including old answers.
   if (!forResult && !confirmed.completed) return confirmed;
   const invalid = japanSteps(confirmed).find(
-    ({ step }) => Object.keys(checkStep(confirmed, step, true)).length,
+    ({ step }) => Object.keys(checkStep(confirmed, step, true, today)).length,
   );
   const completed = !invalid;
   const step = invalid?.step ?? confirmed.step;
@@ -1245,24 +1331,27 @@ function validRoutes(value: unknown, definitions: object) {
 
 export function decodeJapanDraft(
   value: unknown,
-  mode: DraftReadMode = false,
+  mode: DraftReadMode,
+  today: string,
 ): JapanDraft | undefined {
-  return readJapanDraft(value, mode, false);
+  return readJapanDraft(value, mode, false, today);
 }
 
 // Local drafts and saved plans clear an unconfirmed declaration on any day,
 // as restoring them always has; a link drops it once departure is asked.
 export function decodeStoredJapanDraft(
   value: unknown,
-  mode: DraftReadMode = false,
+  mode: DraftReadMode,
+  today: string,
 ): JapanDraft | undefined {
-  return readJapanDraft(value, mode, true);
+  return readJapanDraft(value, mode, true, today);
 }
 
 function readJapanDraft(
   value: unknown,
   mode: DraftReadMode,
   stored: boolean,
+  today: string,
 ): JapanDraft | undefined {
   if (
     !isRecord(value) ||
@@ -1308,14 +1397,24 @@ function readJapanDraft(
   )
     return undefined;
   let draft = readJapanAnswers(value as unknown as JapanDraft);
+  // Share links and the web's own drafts never carry a machine scope.
+  if (draft.scope !== undefined) {
+    draft = { ...draft };
+    delete draft.scope;
+  }
   // Discard older declarations when the departure still needs confirmation.
   const deemed = draft.reentry.find((route) => route.route === 'deemed');
-  if (stored || (deemed && japanDepartureStatus(draft, deemed).askIfDeparted))
-    draft = clearUnconfirmedJapanDeclaration(draft);
+  if (
+    stored ||
+    (deemed && japanDepartureStatus(draft, deemed, today).askIfDeparted)
+  )
+    draft = clearUnconfirmedJapanDeclaration(draft, today);
   // Validate containers before checking date relationships across their rows.
-  if (titles.some((_, i) => Object.keys(checkStep(draft, i, false)).length))
+  if (
+    titles.some((_, i) => Object.keys(checkStep(draft, i, false, today)).length)
+  )
     return undefined;
-  const restored = restoreStoredJapanDraft(draft, !!mode, !stored);
+  const restored = restoreStoredJapanDraft(draft, !!mode, !stored, today);
   if (!japanSteps(restored).some(({ step }) => step === restored.step))
     return undefined;
   if (
@@ -1325,4 +1424,346 @@ function readJapanDraft(
   )
     return undefined;
   return restored;
+}
+
+// ---------- Drafts the iOS app stored ----------
+
+type Answers = Record<string, unknown>;
+
+// Keeps what the step checks accept and drops each other answer, listing its
+// question id. A list or group whose every answer was dropped is unanswered.
+function cleanFields(
+  fields: JapanField[],
+  record: Answers,
+  prefix: string,
+  dropped: Set<string>,
+): Answers {
+  const next = { ...record };
+  for (const field of fields) {
+    const value = next[field.name];
+    if (
+      value === undefined ||
+      (value === '' &&
+        field.required &&
+        (field.type === 'date' || field.type === 'status-date'))
+    )
+      continue;
+    const kept = cleanField(field, value, `${prefix}-${field.name}`, dropped);
+    if (kept === undefined) delete next[field.name];
+    else next[field.name] = kept;
+  }
+  return next;
+}
+
+function cleanField(
+  field: JapanField,
+  value: unknown,
+  id: string,
+  dropped: Set<string>,
+): unknown {
+  const drop = () => {
+    dropped.add(id);
+    return undefined;
+  };
+  switch (field.type) {
+    case 'list': {
+      if (!Array.isArray(value)) return drop();
+      const rows = value.flatMap((row, i) => {
+        if (isRecord(row))
+          return [cleanFields(field.fields, row, `${id}-${i}`, dropped)];
+        dropped.add(`${id}-${i}`);
+        return [];
+      });
+      return rows.length || !value.length ? rows : undefined;
+    }
+    case 'group': {
+      if (
+        !isRecord(value) ||
+        (field.name === 'covidReentry' &&
+          [value.forDepartureOn, value.forReturnOn].some(
+            (date) => typeof date !== 'string' || !validDate(date),
+          ))
+      )
+        return drop();
+      const record = cleanFields(field.fields, value, id, dropped);
+      return Object.keys(record).length || !Object.keys(value).length
+        ? record
+        : undefined;
+    }
+    case 'choice':
+      return field.options.some((option) => option === value) ? value : drop();
+    case 'boolean':
+      return typeof value === 'boolean' ||
+        (field.name === 'alreadyDeparted' && value === null)
+        ? value
+        : drop();
+    case 'notice':
+    case 'status-date':
+    case 'date':
+      if (
+        value === null &&
+        (field.type === 'notice' ||
+          (id.startsWith('jp-trips-') && field.name === 'renewalDecisionOn'))
+      )
+        return value;
+      if (field.type === 'status-date' && value === 'none') return value;
+      return typeof value === 'string' && validDate(value) ? value : drop();
+    case 'period':
+    case 'number':
+    case 'integer':
+      if (field.type === 'period' && value === 'indefinite') return value;
+      return typeof value === 'number' && Number.isFinite(value)
+        ? value
+        : drop();
+  }
+}
+
+// Routes the questionnaire offers, once each, with their answers cleaned.
+function cleanRoutes<R>(
+  value: unknown,
+  definitions: Record<string, JapanField[]>,
+  group: string,
+  dropped: Set<string>,
+) {
+  const seen = new Set<string>();
+  return (Array.isArray(value) ? value : []).flatMap((route) => {
+    if (
+      !isRecord(route) ||
+      typeof route.route !== 'string' ||
+      !Object.hasOwn(definitions, route.route) ||
+      seen.has(route.route)
+    ) {
+      dropped.add('jp-routes');
+      return [];
+    }
+    seen.add(route.route);
+    const prefix = `jp-${group}-${route.route}`;
+    const next = cleanFields(definitions[route.route], route, prefix, dropped);
+    // A comparison's own return records are checked with the return date.
+    for (const key of ['hypotheticalReturn', 'comparisonHistoryReturnOn']) {
+      const record = next[key];
+      if (
+        record === undefined ||
+        (key === 'hypotheticalReturn'
+          ? record === true
+          : record === '' || (typeof record === 'string' && validDate(record)))
+      )
+        continue;
+      delete next[key];
+      dropped.add(`${prefix}-returnOn`);
+    }
+    return [next as R];
+  });
+}
+
+const prEvidenceFields = Object.values({
+  ...prStatusSections,
+  ...prFilingSections,
+}).flat();
+const natEvidenceFields = Object.values(natSections).flat();
+
+function cleanEvidence(
+  value: unknown,
+  fields: JapanField[],
+  prefix: string,
+  dropped: Set<string>,
+) {
+  if (value === undefined) return {};
+  if (!isRecord(value)) {
+    dropped.add(prefix);
+    return {};
+  }
+  return cleanFields(fields, value, prefix, dropped);
+}
+
+function cleanJapanDraft(
+  value: Answers,
+  today: string,
+  dropped: Set<string>,
+): JapanDraft {
+  const draft = cleanFields(basicFields(true), value, 'jp', dropped);
+  if (typeof draft.simulationDate !== 'string') {
+    dropped.add('jp-simulationDate');
+    draft.simulationDate = today;
+  }
+  if (typeof draft.stayStart !== 'string') {
+    dropped.add('jp-stayStart');
+    draft.stayStart = '';
+  }
+  if (
+    draft.hypotheticalFiling !== undefined &&
+    draft.hypotheticalFiling !== true
+  ) {
+    dropped.add('jp-applicationDate');
+    delete draft.hypotheticalFiling;
+  }
+  if (
+    draft.tripsForReentryOnly !== undefined &&
+    typeof draft.tripsForReentryOnly !== 'boolean'
+  ) {
+    dropped.add('jp-tripsForReentryOnly');
+    delete draft.tripsForReentryOnly;
+  }
+  if (draft.familyStay !== undefined) {
+    if (isRecord(draft.familyStay))
+      draft.familyStay = cleanFields(
+        familyStayFields,
+        draft.familyStay,
+        'jp-family-stay',
+        dropped,
+      );
+    else {
+      dropped.add('jp-family-stay');
+      delete draft.familyStay;
+    }
+  }
+  if (draft.trips !== undefined && !Array.isArray(draft.trips))
+    dropped.add('jp-trips');
+  draft.trips =
+    (cleanField(tripList, draft.trips ?? [], 'jp-trips', dropped) as
+      Answers[] | undefined) ?? [];
+  const pr = isRecord(value.permanentResidence) ? value.permanentResidence : {};
+  const prEvidence = cleanEvidence(
+    pr.evidence,
+    prEvidenceFields,
+    'jp-pr',
+    dropped,
+  ) as JpPrCommonEvidence & Answers;
+  // A reform answer goes with the day it was given for.
+  const dates = prEvidence.revocationEvidenceOn as unknown;
+  if (dates !== undefined) {
+    const kept: Answers = {};
+    for (const [key, day] of Object.entries(isRecord(dates) ? dates : {})) {
+      if (!japanRevocationEvidenceKeys.some((field) => field === key)) continue;
+      if (typeof day === 'string' && validDate(day)) kept[key] = day;
+      else {
+        dropped.add(`jp-pr-${key}`);
+        delete prEvidence[key];
+      }
+    }
+    if (Object.keys(kept).length) prEvidence.revocationEvidenceOn = kept;
+    else delete prEvidence.revocationEvidenceOn;
+  }
+  const legacy = prEvidence.revocationLegacySimulationDate;
+  if (
+    legacy !== undefined &&
+    (typeof legacy !== 'string' || !validDate(legacy))
+  )
+    delete prEvidence.revocationLegacySimulationDate;
+  draft.permanentResidence = {
+    routes: cleanRoutes(pr.routes, prRouteFields, 'pr', dropped),
+    evidence: prEvidence,
+  };
+  const nat = isRecord(value.naturalisation) ? value.naturalisation : {};
+  draft.naturalisation = {
+    routes: cleanRoutes(nat.routes, natRouteFields, 'nat', dropped),
+    evidence: cleanEvidence(nat.evidence, natEvidenceFields, 'jp-nat', dropped),
+  };
+  draft.reentry = cleanRoutes(
+    value.reentry,
+    travelRouteFields,
+    'travel',
+    dropped,
+  );
+  return draft as unknown as JapanDraft;
+}
+
+// Answers outside the scope are dropped: other routes, their evidence and
+// the routes the scope does not offer (re-entry and family stay).
+function withinScope(
+  value: Answers,
+  scope: readonly JapanScope[],
+  dropped: Set<string>,
+): Answers {
+  const next = { ...value };
+  const side = (key: string, group: string) => {
+    const answers = next[key];
+    if (!isRecord(answers)) return;
+    const routes = Array.isArray(answers.routes) ? answers.routes : [];
+    if (routes.length) dropped.add('jp-routes');
+    for (const route of routes)
+      if (
+        isRecord(route) &&
+        Object.keys(route).some((name) => name !== 'route')
+      )
+        dropped.add(`jp-${group}-${route.route}`);
+    if (isRecord(answers.evidence) && Object.keys(answers.evidence).length)
+      dropped.add(`jp-${group}`);
+    next[key] = { routes: [], evidence: {} };
+  };
+  if (!scope.includes('jp.pr')) side('permanentResidence', 'pr');
+  if (!scope.includes('jp.nat')) side('naturalisation', 'nat');
+  if (Array.isArray(next.reentry) && next.reentry.length) {
+    dropped.add('jp-routes');
+    for (const route of next.reentry)
+      if (
+        isRecord(route) &&
+        Object.keys(route).some((name) => name !== 'route')
+      )
+        dropped.add(`jp-travel-${route.route}`);
+    next.reentry = [];
+  }
+  const family = next.familyStay;
+  if (family !== undefined) {
+    if (isRecord(family) && family.selected === true) dropped.add('jp-routes');
+    if (
+      !isRecord(family) ||
+      Object.keys(family).some((name) => name !== 'selected')
+    )
+      dropped.add('jp-family-stay');
+    delete next.familyStay;
+  }
+  return next;
+}
+
+/**
+ * Read a draft the iOS app stored, keeping its scope. A draft the web's own
+ * reader accepts is intact. Otherwise answers that no longer fit, and
+ * answers outside the scope, are dropped and listed, and a finished draft
+ * that fails a step is reopened. Nothing is restored from another version,
+ * an unknown answer format or scope, or a value with no answers.
+ */
+export function restoreJapanDraft(
+  value: unknown,
+  today: string,
+): Restored<JapanDraft> {
+  const scope =
+    isRecord(value) && value.scope !== undefined
+      ? japanScopeList(value.scope)
+      : undefined;
+  if (
+    !isRecord(value) ||
+    value.version !== 1 ||
+    (value.answerFormat !== undefined && value.answerFormat !== 'explicit') ||
+    (value.scope !== undefined && !scope?.length) ||
+    !(
+      Array.isArray(value.trips) ||
+      Array.isArray(value.reentry) ||
+      isRecord(value.permanentResidence) ||
+      isRecord(value.naturalisation)
+    )
+  )
+    return { status: 'unreadable', dropped: [] };
+  const dropped = new Set<string>();
+  const given = scope ? withinScope(value, scope, dropped) : value;
+  const scoped = (draft: JapanDraft): JapanDraft =>
+    scope ? { ...draft, scope } : draft;
+  const intact = decodeStoredJapanDraft(given, false, today);
+  if (intact)
+    return {
+      status: dropped.size ? 'partial' : 'intact',
+      draft: scoped(intact),
+      dropped: [...dropped],
+    };
+  const cleaned = cleanJapanDraft(given, today, dropped);
+  cleaned.completed = value.completed === true;
+  cleaned.step = japanSteps(cleaned).some(({ step }) => step === value.step)
+    ? (value.step as number)
+    : 0;
+  const restored =
+    decodeStoredJapanDraft(cleaned, false, today) ??
+    decodeStoredJapanDraft({ ...cleaned, completed: false }, false, today);
+  return restored
+    ? { status: 'partial', draft: scoped(restored), dropped: [...dropped] }
+    : { status: 'unreadable', dropped: [] };
 }

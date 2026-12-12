@@ -349,8 +349,6 @@ export const zhCN = {
   'site.chinese': '中文',
   'policyPage.pathways': '评估路径',
   'country.timeConditions': '时间条件',
-  'country.departure': '出境日',
-  'country.returnDeadline': '返日期限',
   'country.check.requirement': '申请条件',
   'country.check.factor': '审查因素',
   'country.check.information': '办理提示',

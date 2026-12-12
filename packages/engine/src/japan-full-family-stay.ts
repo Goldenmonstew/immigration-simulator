@@ -2,7 +2,7 @@ import {
   japanFamilyStay2027_04,
   japanFamilyStayIntendedOptions,
   japanFamilyStaySponsorOptions,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import {
   assemblePathway,
   check,

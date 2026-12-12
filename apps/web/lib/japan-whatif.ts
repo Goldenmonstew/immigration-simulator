@@ -1,7 +1,7 @@
 import {
   japanTripReturnOn,
   type JpFullReentryRequest,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import { JapanWhatIfControls } from '../app/japan/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -11,7 +11,7 @@ import {
   withJapanFilingDate,
   type JapanDraft,
 } from './japan-draft';
-import { validDate } from './dates';
+import { today, validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
 type ReentryRoute = JpFullReentryRequest['route'];
@@ -94,11 +94,14 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
     };
   },
   apply(draft, knobs) {
+    const active = activeJapanAnswers(draft);
     const compared = withJapanFilingDate(
-      activeJapanAnswers(draft),
+      active,
       !draft.applicationDate && knobs.applicationDate === draft.simulationDate
         ? undefined
         : knobs.applicationDate,
+      active.simulationDate,
+      today(),
     );
     const pr = compared.permanentResidence;
     const nat = compared.naturalisation;
@@ -163,7 +166,7 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
     }
     if (!Object.keys(errors).length) {
       for (const { step } of japanSteps(draft)) {
-        const issues = validateJapanStep({ ...draft, step });
+        const issues = validateJapanStep({ ...draft, step }, today());
         if (Object.keys(issues).length) {
           errors.date =
             issues['jp-applicationDate'] ?? 'jp.whatif.invalidDates';
