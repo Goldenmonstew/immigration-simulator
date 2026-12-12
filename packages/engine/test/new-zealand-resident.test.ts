@@ -1261,6 +1261,203 @@ describe('permanent residence', () => {
     ])
       expect(check(prv(v, limited), 'NZ-P2-2').status).toBe('NOT_MET');
   });
+  describe('task 216: RV2.5 as effective 30/11/2026 (SRC-072, SRC-071 s72(1))', () => {
+    const invest: Prv = {
+      otherCommitments: ['investment'],
+      qualifyingNzInvestmentNzd: 1_000_000,
+      investmentMonthsAfterGrant: 24,
+    };
+    const business: Prv = {
+      otherCommitments: ['business'],
+      businessFoundedOrPurchased: true,
+      successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+      goingConcernAccountsCertified: true,
+    };
+    const legacy: Prv = {
+      otherCommitments: ['legacy-investment'],
+      oldBusinessInvestorConditionsMet: true,
+    };
+    // Away for most of both 12-month portions before either date, so the
+    // days routes fail and the claimed commitment decides NZ-P2-2.
+    const at = (
+      simulationDate: string,
+      granted: string | null = base.residentVisa!.granted,
+    ): Partial<NzFullRequest> => ({
+      simulationDate,
+      travelConditionsEnd: '2030-01-01',
+      trips: [
+        { departed: '2025-06-01', returned: '2026-01-01' },
+        { departed: '2026-02-01', returned: '2027-05-01' },
+      ],
+      residentVisa: granted ? { granted, category: 'general' } : undefined,
+    });
+    const status = (pr: Prv, req: Partial<NzFullRequest>) =>
+      check(prv(pr, req), 'NZ-P2-2').status;
+
+    it('counts investment and business only for resident visas approved before 2026-11-30', () => {
+      for (const pr of [invest, business]) {
+        expect(status(pr, at('2027-05-29', '2026-11-29'))).toBe('MET');
+        expect(status(pr, at('2027-05-29', '2026-11-30'))).toBe('NOT_MET');
+      }
+      // RV2.5.10(a)(i) has no approval date condition.
+      expect(status(legacy, at('2027-05-29', '2026-11-30'))).toBe('MET');
+    });
+
+    it('suspends RV2.5.10 and RV2.5.15 for applications made from 2027-05-30', () => {
+      for (const pr of [invest, business, legacy]) {
+        expect(status(pr, at('2027-05-29'))).toBe('MET');
+        const from = check(prv(pr, at('2027-05-30')), 'NZ-P2-2');
+        expect(from.status).toBe('NOT_MET');
+        expect(from.pendingDetails).toBeUndefined();
+      }
+    });
+
+    it('leaves an old draft without a resident visa grant date UNKNOWN', () => {
+      for (const pr of [invest, business])
+        expect(status(pr, at('2027-05-29', null))).toBe('UNKNOWN');
+      expect(status(legacy, at('2027-05-29', null))).toBe('MET');
+    });
+
+    it('states in the result assumptions how an application made before the suspension is read (PD-660)', () => {
+      const note = (path: ReturnType<typeof prv>) =>
+        path.assumptions.filter((text) => text.includes('PD-660'));
+      for (const pr of [invest, business, legacy]) {
+        const before = prv(pr, at('2027-05-29'));
+        expect(before.status).toBe('MET');
+        expect(note(before)).toEqual([
+          '投资与经营方式按递交时适用的条文判断（SRC-071 s72(1)）：2027-05-30 前递交的申请按暂停前的条文核对。递交时适用的 RV2.5 本身已写明这两种方式自 2027-05-30 起暂停，原文没有直说此前递交、该日及以后才决定的申请能否仍用投资或经营方式（PD-660）。',
+        ]);
+        expect(
+          note(prv(pr, { ...at('2027-05-29'), locale: 'en' }))[0],
+        ).toContain(
+          'does not say expressly whether an application made earlier but decided on or after that date can still rely on investment or a business (PD-660)',
+        );
+        // Also when the result is not met for another reason.
+        expect(note(prv(pr, at('2027-05-29', '2026-11-30')))).toHaveLength(1);
+        // From the suspension date the reading is not open.
+        expect(note(prv(pr, at('2027-05-30')))).toEqual([]);
+      }
+      expect(note(prv({}, at('2027-05-29')))).toEqual([]);
+      expect(
+        note(
+          prv(
+            {
+              otherCommitments: ['tax'],
+              taxResidenceConfirmedForWholePeriod: true,
+              treatyResidentElsewhere: false,
+            },
+            at('2027-05-29'),
+          ),
+        ),
+      ).toEqual([]);
+    });
+
+    it('states in the result assumptions which grant date the approval limit uses (PD-661)', () => {
+      const note = (path: ReturnType<typeof prv>) =>
+        path.assumptions.filter((text) => text.includes('PD-661'));
+      for (const pr of [invest, business]) {
+        for (const granted of ['2026-11-29', '2026-11-30']) {
+          const path = prv(pr, at('2027-05-29', granted));
+          expect(check(path, 'NZ-P2-2').status).toBe(
+            granted < '2026-11-30' ? 'MET' : 'NOT_MET',
+          );
+          expect(note(path)).toEqual([
+            '新投资方式与经营的获批日界限按问卷「居民签证（Resident Visa）」一项填写的获批日期判断。持有过多张居民签证，或签证的批准（approved）与签发（granted）不在同一天时，原文没有说明以哪一天为准（PD-661）。',
+          ]);
+        }
+        expect(
+          note(prv(pr, { ...at('2027-05-29'), locale: 'en' }))[0],
+        ).toContain(
+          'uses the date granted entered under Resident visa in the questionnaire',
+        );
+        expect(note(prv(pr, at('2027-05-30')))).toEqual([]);
+      }
+      // The former Business Investor route has no approval date limit.
+      expect(note(prv(legacy, at('2027-05-29')))).toEqual([]);
+    });
+
+    it('lists PD-660 and PD-661 on NZ-P2-2 and the pathway exactly when the assumptions state them', () => {
+      const pds = (path: ReturnType<typeof prv>) => ({
+        check: check(path, 'NZ-P2-2').pendingDetails ?? [],
+        path: path.pendingDetails ?? [],
+        notes: ['PD-660', 'PD-661'].filter((pd) =>
+          path.assumptions.some((text) => text.includes(pd)),
+        ),
+      });
+      const cases: [Prv, Partial<NzFullRequest>, string, string[]][] = [
+        [invest, at('2027-05-29'), 'MET', ['PD-660', 'PD-661']],
+        [
+          business,
+          at('2027-05-29', '2026-11-30'),
+          'NOT_MET',
+          ['PD-660', 'PD-661'],
+        ],
+        [legacy, at('2027-05-29'), 'MET', ['PD-660']],
+        [invest, at('2027-05-30'), 'NOT_MET', []],
+        [{}, at('2027-05-29'), 'NOT_MET', []],
+      ];
+      for (const [pr, req, status, expected] of cases) {
+        const path = prv(pr, req);
+        // The status follows the answers alone.
+        expect(check(path, 'NZ-P2-2').status).toBe(status);
+        const { check: onCheck, path: onPath, notes } = pds(path);
+        expect(notes).toEqual(expected);
+        expect(
+          onCheck.filter((pd) => pd === 'PD-660' || pd === 'PD-661'),
+        ).toEqual(expected);
+        for (const pd of expected) expect(onPath).toContain(pd);
+      }
+      // A met check keeps its status with the pending details listed.
+      const met = prv(invest, at('2027-05-29'));
+      expect(check(met, 'NZ-P2-2')).toMatchObject({
+        status: 'MET',
+        pendingDetails: ['PD-660', 'PD-661'],
+      });
+    });
+
+    it('states both dates in Chinese and English', () => {
+      const zh = check(prv(invest, at('2027-05-29', '2026-11-30')), 'NZ-P2-2');
+      // The approval date limits only the newer investment route and
+      // business, not the former Business Investor category (RV2.5.10(a)(i)).
+      expect(zh.explanation).toContain(
+        '新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 2026-11-30 前获批居民签证的人',
+      );
+      expect(zh.explanation).toContain(
+        '2027-05-30 起递交的申请不能再用投资（含旧商业投资类别）或经营方式',
+      );
+      expect(zh.explanation).not.toContain('投资和经营只适用于');
+      expect(zh.sources).toEqual(
+        expect.arrayContaining([
+          { srcId: 'SRC-072', locator: 'RV2.5.10(a)(ii); RV2.5.15(a)' },
+          { srcId: 'SRC-072', locator: 'RV2.5 Note' },
+          {
+            srcId: 'SRC-071',
+            locator: 's72(1); s4 residence class visa',
+          },
+        ]),
+      );
+      const en = check(
+        prv(invest, { ...at('2027-05-29', '2026-11-30'), locale: 'en' }),
+        'NZ-P2-2',
+      );
+      expect(en.explanation).toContain(
+        'The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before 2026-11-30',
+      );
+      expect(en.explanation).toContain(
+        'made on or after 2027-05-30 can no longer rely on investment (including the former Business Investor category)',
+      );
+      const pilot = (locale: 'zh-CN' | 'en') =>
+        evaluateNewZealand({ ...base, locale } as NzRequest)
+          .pathways.find((p) => p.id === 'NZ-PRV')!
+          .notChecked.join(' ');
+      expect(pilot('zh-CN')).toContain(
+        '新投资方式 RV2.5.10(a)(ii) 和经营 RV2.5.15 只适用于 2026-11-30 前获批居民签证的人，2027-05-30 起递交的申请不能再用投资或经营',
+      );
+      expect(pilot('en')).toContain(
+        'the newer investment route RV2.5.10(a)(ii) and business RV2.5.15 only for resident visas approved before 2026-11-30, and no investment or business for applications made on or after 2027-05-30',
+      );
+    });
+  });
   it.each(Object.entries(nzPrvWindowEnds))(
     'checks the window of %s independently (SRC-676 RV2.5.5, RV2.5.15 and RV2.5.20)',
     (name, windowEnd) => {
@@ -2108,4 +2305,194 @@ describe('task 161 Australian resident visas issued on arrival (RV2.5, RV3.20.1)
       expect(check(result, 'NZ-P2-1').status).toBe(status);
     },
   );
+});
+
+describe('task 216 (review216-2): joint applications with a partner or child whose principal claims investment or business', () => {
+  type Included = NonNullable<
+    NonNullable<NzFullRequest['common']>['dependants']
+  >[number];
+  const application = (granted: string) => ({
+    firstArrival: granted,
+    residentVisa: { granted, category: 'general' as const },
+    trips: [],
+    prv: prvReady,
+    travel: { currentlyInNz: true, restrictedEntry: false },
+  });
+  const partner = (granted: string): Included => ({
+    relation: 'partner',
+    residenceFiling: base.common?.residenceFiling,
+    partnershipRequirementsMet: true,
+    identityDocuments: true,
+    character: 'clear',
+    dateOfBirth: '1992-05-01',
+    prvApplication: application(granted),
+  });
+  const child: Included = {
+    relation: 'child',
+    residenceFiling: base.common?.residenceFiling,
+    dateOfBirth: '2017-02-01',
+    identityDocuments: true,
+    character: 'clear',
+    single: true,
+    relocationAuthority: 'right-evidenced',
+    prvApplication: undefined,
+  };
+  const invest: Prv = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  const business: Prv = {
+    otherCommitments: ['business'],
+    businessFoundedOrPurchased: true,
+    successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+    goingConcernAccountsCertified: true,
+  };
+  const legacy: Prv = {
+    otherCommitments: ['legacy-investment'],
+    oldBusinessInvestorConditionsMet: true,
+  };
+  // Away for most of each 12-month portion up to 2027-11-01, so the
+  // principal shows commitment only through the claimed route.
+  const away = [
+    { departed: '2024-12-01', returned: '2025-10-01' },
+    { departed: '2025-12-01', returned: '2026-10-01' },
+  ];
+  const joint = (
+    pr: Prv,
+    members: Included[],
+    trips: NzTrip[] = away,
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    prv(pr, {
+      firstArrival: '2018-01-01',
+      residentVisa: { granted: '2018-01-01', category: 'general' },
+      travelConditionsEnd: '2030-01-01',
+      trips,
+      locale,
+      common: { ...base.common, dependants: members },
+    });
+  const readings = (path: ReturnType<typeof prv>) => ({
+    notes: path.assumptions.filter((text) => /PD-66[01]/.test(text)),
+    pds: (path.pendingDetails ?? []).filter((pd) => /^PD-66[01]$/.test(pd)),
+    onCheck: (check(path, 'NZ-P2-2').pendingDetails ?? []).filter((pd) =>
+      /^PD-66[01]$/.test(pd),
+    ),
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'states the readings once in not met, unknown and future outcomes filed before 2027-05-30 (%s)',
+    (locale) => {
+      for (const [pr, projected] of [
+        [invest, 'FUTURE'],
+        // Business evidence is dated to the answer, so the projected
+        // date is left open (PD-222) but still filed before 2027-05-30.
+        [business, 'UNKNOWN'],
+      ] as const) {
+        const outcomes: [string, ReturnType<typeof prv>][] = [
+          [
+            'NOT_MET',
+            joint(
+              pr,
+              [
+                {
+                  ...partner('2025-04-01'),
+                  prvApplication: {
+                    ...application('2025-04-01'),
+                    prv: { ...prvReady, conditions: 'breached' },
+                  },
+                },
+              ],
+              away,
+              locale,
+            ),
+          ],
+          ['UNKNOWN', joint(pr, [child], away, locale)],
+          [projected, joint(pr, [partner('2025-04-01')], away, locale)],
+        ];
+        for (const [status, path] of outcomes) {
+          expect(path.status, status).toBe(status);
+          expect(check(path, 'NZ-P2-2').status, status).toBe('MET');
+          const { notes, pds, onCheck } = readings(path);
+          expect(notes, status).toHaveLength(2);
+          expect(notes[0]).toContain('PD-660');
+          expect(notes[1]).toContain('PD-661');
+          expect(new Set(path.assumptions).size).toBe(path.assumptions.length);
+          expect(pds, status).toEqual(['PD-660', 'PD-661']);
+          expect(onCheck, status).toEqual(['PD-660', 'PD-661']);
+        }
+        if (projected === 'FUTURE')
+          expect(outcomes[2][1].earliestDate).toBe('2027-04-01');
+        else
+          expect(
+            check(outcomes[2][1], 'NZ-P2-JOINT-DATE').explanation,
+          ).not.toMatch(/只靠投资|only through investment/);
+      }
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'explains a projected joint date from 2027-05-30 by the suspension, without the earlier-filing reading (%s)',
+    (locale) => {
+      for (const pr of [invest, business, legacy]) {
+        const path = joint(pr, [partner('2025-11-01')], away, locale);
+        expect(path.status).toBe('UNKNOWN');
+        expect(path.earliestDate).toBeUndefined();
+        expect(check(path, 'NZ-P2-2').status).toBe('MET');
+        const forecast = check(path, 'NZ-P2-JOINT-DATE');
+        expect(forecast.status).toBe('UNKNOWN');
+        expect(forecast.explanation).toBe(
+          locale === 'en'
+            ? 'By 2027-11-01, the principal applicant shows commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after 2027-05-30, so it cannot be established that all applicants qualify together on that date.'
+            : '到 2027-11-01，主申请人只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 2027-05-30 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。',
+        );
+        expect(forecast.sources).toEqual(
+          expect.arrayContaining([{ srcId: 'SRC-072', locator: 'RV2.5 Note' }]),
+        );
+        expect(readings(path)).toEqual({ notes: [], pds: [], onCheck: [] });
+      }
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'review216-3: keeps the generic projection text when the principal meets the days again by the projected date (%s)',
+    (locale) => {
+      // Away 2025-01-01 to 2025-10-01: too few days on 2026-11-23, so the
+      // investment carries the commitment today, but none of the absence
+      // falls in the two years before 2027-11-01.
+      const trips = [{ departed: '2025-01-01', returned: '2025-10-01' }];
+      const members = [partner('2025-11-01'), child];
+      expect(check(joint({}, members, trips), 'NZ-P2-2').status).toBe(
+        'NOT_MET',
+      );
+      const path = joint(invest, members, trips, locale);
+      expect(check(path, 'NZ-P2-2').status).toBe('MET');
+      expect(path.status).toBe('UNKNOWN');
+      expect(path.earliestDate).toBeUndefined();
+      const forecast = check(path, 'NZ-P2-JOINT-DATE');
+      expect(forecast.status).toBe('UNKNOWN');
+      expect(forecast.explanation).toBe(
+        locale === 'en'
+          ? 'The evidence does not establish that all applicants qualify together on 2027-11-01.'
+          : '根据所填资料，无法确认所有申请人在 2027-11-01 同时满足永居条件。',
+      );
+      expect(forecast.sources).not.toContainEqual({
+        srcId: 'SRC-072',
+        locator: 'RV2.5 Note',
+      });
+      // Filed from 2027-05-30, the earlier-filing readings are not listed.
+      expect(readings(path)).toEqual({ notes: [], pds: [], onCheck: [] });
+    },
+  );
+
+  it('drops the readings when the principal also meets the days and the joint filing falls from 2027-05-30', () => {
+    // In New Zealand throughout: the days route carries the commitment.
+    const future = joint(invest, [partner('2025-11-01')], []);
+    expect(future.status).toBe('FUTURE');
+    expect(future.earliestDate).toBe('2027-11-01');
+    expect(readings(future)).toEqual({ notes: [], pds: [], onCheck: [] });
+    expect(future.checks.some(({ id }) => id === 'NZ-P2-JOINT-DATE')).toBe(
+      false,
+    );
+  });
 });

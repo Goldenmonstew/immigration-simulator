@@ -804,7 +804,15 @@ describe('decidedBy (contracts §16.1)', () => {
   test('the projected candidate, without the pathways that fail', () => {
     const a = cl({ episodes: [sw('2025-02-01')] });
     expect(a.outcome).toBe('LIKELY_NOT_ELIGIBLE');
-    expect(a.decidedBy).toEqual(swBasis);
+    // Task 215: the projected 2030 filing is under HC 791 (SW 23A.3 and the
+    // one-off window instead of SW 24.3).
+    expect(a.decidedBy).toEqual([
+      'CL-SW-RESIDENCE-5Y',
+      'CL-SW-FIVE-YEAR',
+      'CL-SW-ONE-OFF',
+      'CL-ENGLISH',
+      'CL-KOL',
+    ]);
     expect(statuses(a)?.[0]).toBe('FAIL');
     expect(a.rules.find((r) => r.id === 'CL-LR-RESIDENCE-10Y')?.status).toBe(
       'FAIL',

@@ -155,6 +155,10 @@ export const ukSourceUrls: Record<string, string> = {
     'https://assets.publishing.service.gov.uk/media/69e0f95b98c6c9802f7ed9c7/dmg-Ch-23.pdf',
   'SRC-813':
     'https://committees.parliament.uk/publications/56172/standard/pdf/',
+  'SRC-814':
+    'https://assets.publishing.service.gov.uk/media/6b1a786e03ce23c9c0f8b32b/E03741972__HC_791__-_Immigration_Rules_Changes__Web_Accessible_.pdf',
+  'SRC-815':
+    'https://assets.publishing.service.gov.uk/media/6b1a797a9155be4b7811ed0a/E03741972__HC_791__-_EXPLANATORY_MEMORANDUM__Web_Accessible_.pdf',
 };
 
 export const sourceUrls: Record<string, string> = {
@@ -199,7 +203,7 @@ export const sourceUrls: Record<string, string> = {
   'SRC-083': 'https://www.boe.es/buscar/act.php?id=BOE-A-2024-24099',
   'SRC-084': 'https://www.boe.es/buscar/act.php?id=BOE-A-1889-4763',
   'SRC-085':
-    'https://administracion.gob.es/pag_Home/Tu-espacio-europeo/derechos-obligaciones/ciudadanos/residencia/obtencion-nacionalidad',
+    'https://administracion.gob.es/tu-espacio-europeo/derechos-obligaciones/ciudadanos/residencia/obtencion-nacionalidad',
   'SRC-086':
     'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2023/20230100081.pdf',
   'SRC-087':

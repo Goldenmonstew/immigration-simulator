@@ -10,6 +10,12 @@ import { zhCN as jp } from './countries/japan';
 import { zhCN as de } from './countries/germany';
 import { myZh as my } from './countries/malaysia';
 import { machineZh } from './machine';
+import { currentLaw2026_11 } from '@uk-immigration/policy-data';
+
+const hc791From =
+  currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
+const islDeletedFrom =
+  currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
 
 export const zhCN = {
   ...machineZh,
@@ -31,6 +37,19 @@ export const zhCN = {
   'swSettlement.filingDate': '请按定居递交日 {date} 确认以下情况。',
   'swSettlement.reviewDate':
     '此前的答复对应其他日期。请按 {date} 重新确认以下情况，暂时无法确认的可留为未知。',
+  'swFiveYear.principal': '主申请人按 HC 791 定居的情况',
+  'swFiveYear.refused':
+    '{from} 当日或之后递交的 Skilled Worker 定居申请是否被拒过？',
+  'swFiveYear.refusedHint':
+    '{from} 起递交的申请按 Statement of Changes HC 791 审理：一般须满 {ten} 年，薪资至少 £{salary} 等情形可按 {five} 年申请。{from} 起递交的任何 Skilled Worker 定居申请被拒后，就不能再按 {five} 年申请（SW 19.2(e)(i)）。',
+  'swFiveYear.appliedBefore':
+    '最近 {five} 年内的 Skilled Worker 许可中，是否有一段是在 {cutoff} 之前递交申请获批的？',
+  'swFiveYear.appliedBeforeHint':
+    'care worker 与 Appendix Skilled Occupations Table 3a 职业的过渡安排要求合格期包含 {cutoff} 前申请获批的许可（SW 21.2(a)）。许可起始日与担保证明（CoS）签发日无法确定时才问。',
+  'swFiveYear.careEarnings':
+    '截至递交日 {date} 的 {months} 个月里，你从担保方取得的收入是否至少 £{earnings}？',
+  'swFiveYear.careEarningsHint':
+    '按 SW 23A.5–23A.7 计；这 {months} 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，按该条调整计算期间。',
   'swRowE.principal': '主申请人的定居薪资',
   'swRowE.retainedApplication':
     '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',
@@ -315,8 +334,7 @@ export const zhCN = {
   'principal.settledRoute': '定居时所持签证路线',
   'episodes.immigrationSalaryList':
     '此次获批许可的担保岗位是否在 Immigration Salary List 上',
-  'episodes.immigrationSalaryListHint':
-    'Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。',
+  'episodes.immigrationSalaryListHint': `Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。HC 791 自 ${islDeletedFrom} 起删除这份名单；该日或之后递交的定居申请，答“是”或“否”都按原文的几种读法分别核对，结论可能不同时标为待确认。`,
   'episodes.immigrationSalaryListLink':
     '查看 Appendix Immigration Salary List（GOV.UK）',
   'episodes.dependantOf': '作为谁的 dependant',
@@ -459,6 +477,7 @@ export const zhCN = {
   'result.intro': '以下展示可能相关的规则与信息缺口，请连同来源和假设阅读。',
   'result.protectionNotice':
     '保护类路线的结论只反映已公布的政策框架；Article 31 保障、路线推出前已有时间是否计入、偿还与 public funds 细则等尚未公布，请连同待定事项阅读。',
+  'result.swHc791Notice': `Statement of Changes HC 791 规定，${hc791From} 起递交的 Skilled Worker 定居申请适用其新条件（SRC-814 Implementation，p6）。`,
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
   'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',

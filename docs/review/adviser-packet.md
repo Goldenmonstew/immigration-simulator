@@ -1,6 +1,6 @@
 # Settlement simulator — review packet for a regulated adviser
 
-Generated from the engine's golden cases. Policy checked up to 2026-11-04. 56 cases.
+Generated from the engine's golden cases. Policy checked up to 2026-12-11. 70 cases.
 
 This is an educational simulator, not advice. We would like a regulated adviser (OISC or a solicitor) to check whether its conclusions are right. For each case below please mark **Agree** or **Disagree**; when you disagree, give the outcome you expect and the paragraph of the Immigration Rules (or the CP 1707 page for the Earned Settlement column) that decides it.
 
@@ -19,12 +19,14 @@ How to read a result:
 | [G-SW-5Y-DAY-BEFORE](#g-sw-5y-day-before) | Same Skilled Worker, applies one day before 5 years | LIKELY_ELIGIBLE, 5y, 2026-05-31 | LIKELY_NOT_ELIGIBLE, 5y, 2026-06-01 |
 | [G-SW-ABSENCE-200-DAYS](#g-sw-absence-200-days) | Same Skilled Worker, 200 days outside the UK in one 12-month period | LIKELY_NOT_ELIGIBLE, 5y, 2028-06-30 | LIKELY_NOT_ELIGIBLE, 5y, 2028-07-29 |
 | [G-SW-NO-ENGLISH-LITUK](#g-sw-no-english-lituk) | Same Skilled Worker, English and Life in the UK test not provided | INSUFFICIENT_INFORMATION | INSUFFICIENT_INFORMATION |
-| [G-SW-B1-DAY-BEFORE-B2](#g-sw-b1-day-before-b2) | Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement) | LIKELY_ELIGIBLE, 5y, 2027-03-25 | LIKELY_NOT_ELIGIBLE |
-| [G-SW-B1-ON-B2-DATE](#g-sw-b1-on-b2-date) | Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts) | LIKELY_NOT_ELIGIBLE | LIKELY_NOT_ELIGIBLE |
-| [G-SW-PRE-2024-SALARY-BEFORE-CUTOFF](#g-sw-pre-2024-salary-before-cutoff) | Skilled Worker since 2024-01-15 on £41,000, applies 2029-01-15 (old-salary window open) | LIKELY_ELIGIBLE, 5y, 2029-01-15 | LIKELY_NOT_ELIGIBLE, 10y, 2034-01-15 |
-| [G-SW-PRE-2024-SALARY-AFTER-CUTOFF](#g-sw-pre-2024-salary-after-cutoff) | Same Skilled Worker on £41,000, applies 2030-04-04 (the day the old-salary window closes) | LIKELY_NOT_ELIGIBLE, 10y, 2033-12-18 | LIKELY_NOT_ELIGIBLE, 10y, 2034-01-15 |
+| [G-SW-B1-DAY-BEFORE-B2](#g-sw-b1-day-before-b2) | Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement), no refusal since 2027-01-27 | LIKELY_ELIGIBLE, 5y, 2027-03-25 | LIKELY_NOT_ELIGIBLE |
+| [G-SW-B1-ON-B2-DATE](#g-sw-b1-on-b2-date) | Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts), no refusal since 2027-01-27 | LIKELY_NOT_ELIGIBLE | LIKELY_NOT_ELIGIBLE |
+| [G-SW-PRE-2024-SALARY-BEFORE-CUTOFF](#g-sw-pre-2024-salary-before-cutoff) | Skilled Worker since 2024-01-15 on £41,000, applies 2029-01-15 (old-salary window open) | LIKELY_NOT_ELIGIBLE, 10y, 2033-12-18 | LIKELY_NOT_ELIGIBLE, 10y, 2034-01-15 |
+| [G-SW-PRE-2024-SALARY-AFTER-CUTOFF](#g-sw-pre-2024-salary-after-cutoff) | Same Skilled Worker on £41,000, applies 2030-04-04 (the old-salary deadline before HC 791 moved it to 2035-04-04) | LIKELY_NOT_ELIGIBLE, 10y, 2033-12-18 | LIKELY_NOT_ELIGIBLE, 10y, 2034-01-15 |
+| [G-SW-PRE-2024-SALARY-2035-DAY-BEFORE](#g-sw-pre-2024-salary-2035-day-before) | Same Skilled Worker on £41,000 with 10 years, applies 2035-04-03 (the day before the HC 791 deadline) | LIKELY_ELIGIBLE, 10y, 2035-04-03 | INSUFFICIENT_INFORMATION |
+| [G-SW-PRE-2024-SALARY-2035](#g-sw-pre-2024-salary-2035) | Same Skilled Worker on £41,000 with 10 years, applies 2035-04-04 (the HC 791 deadline) | LIKELY_ELIGIBLE, 10y, 2035-04-04 | INSUFFICIENT_INFORMATION |
 | [G-SW-CARE-WORKER](#g-sw-care-worker) | Care worker (SOC 6135) on Skilled Worker since 2021-09-01 at £25,000 | INSUFFICIENT_INFORMATION | LIKELY_ELIGIBLE, 5y, 2026-09-01 |
-| [G-STUDENT-GRADUATE-SW](#g-student-graduate-sw) | Student 2019–2022, Graduate 2022–2024, then Skilled Worker; applies 2026-11-16 | LIKELY_NOT_ELIGIBLE, 5y, 2029-08-18 | LIKELY_NOT_ELIGIBLE, 5y, 2029-09-15 |
+| [G-STUDENT-GRADUATE-SW](#g-student-graduate-sw) | Student 2019–2022, Graduate 2022–2024, then Skilled Worker; applies 2026-11-16 | LIKELY_NOT_ELIGIBLE, 10y, 2029-08-18 | LIKELY_NOT_ELIGIBLE, 5y, 2029-09-15 |
 | [G-LONG-RESIDENCE-10Y](#g-long-residence-10y) | Student 2016–2021, Graduate 2021–2023, Skilled Worker since 2023; 10 years lawful residence on 2026-09-15 | LIKELY_ELIGIBLE, 10y, 2026-09-15 | LIKELY_NOT_ELIGIBLE, 10y, 2033-09-15 |
 | [G-VISIT-ONLY](#g-visit-only) | Only visit visas, no qualifying residence | INSUFFICIENT_INFORMATION | LIKELY_NOT_ELIGIBLE |
 | [G-HKBNO-ONE-MONTH-SHORT](#g-hkbno-one-month-short) | Hong Kong BN(O) Status Holder since 2021-12-01, applies 2026-11-01 (one month short of 5 years) | LIKELY_NOT_ELIGIBLE, 5y, 2026-11-03 | REQUIRES_REGULATED_REVIEW |
@@ -38,6 +40,18 @@ How to read a result:
 | [G-CRIMINAL-RECORD](#g-criminal-record) | Same Skilled Worker with a criminal conviction in 2024 | REQUIRES_REGULATED_REVIEW | REQUIRES_REGULATED_REVIEW |
 | [G-OVERSTAY-BREACH](#g-overstay-breach) | Same Skilled Worker who overstayed for a period in 2020 before the current permission | LIKELY_ELIGIBLE, 5y, 2026-06-01 | LIKELY_NOT_ELIGIBLE, 20y, 2041-06-01 |
 | [G-UNIVERSAL-CREDIT](#g-universal-credit) | Same Skilled Worker who received Universal Credit for 8 months in 2023 | LIKELY_ELIGIBLE, 5y, 2026-06-01 | LIKELY_NOT_ELIGIBLE, 20y, conditional completion 2041-06-01, public funds reassessment from 2028-11-01 |
+| [G-SW-HC791-DAY-BEFORE](#g-sw-hc791-day-before) | Skilled Worker since 2022-01-26 on £45,000 (SOC 2136), applies 2027-01-26, the day before HC 791 | LIKELY_ELIGIBLE, 5y, 2027-01-26 | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-ON-DAY](#g-sw-hc791-on-day) | Same Skilled Worker on £45,000, applies 2027-01-27 (HC 791) | LIKELY_NOT_ELIGIBLE, 10y, 2031-12-29 | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-50271](#g-sw-hc791-50271) | Same Skilled Worker on £50,271, applies 2027-01-27 | LIKELY_ELIGIBLE, 5y, 2027-01-27 | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-50270](#g-sw-hc791-50270) | Same Skilled Worker on £50,270, applies 2027-01-27 | LIKELY_NOT_ELIGIBLE, 10y, 2031-12-29 | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-NURSE](#g-sw-hc791-nurse) | Registered nurse (SOC 2231, Table 3) since 2022-02-15 on £31,000, applies 2027-02-15 | INSUFFICIENT_INFORMATION | LIKELY_ELIGIBLE, 5y, 2027-02-15 |
+| [G-SW-HC791-CARE-TRANSITIONAL](#g-sw-hc791-care-transitional) | Care worker (SOC 6135) since 2023-03-01 on £28,000, applies 2028-03-01 with £25,000 earnings from the sponsor | LIKELY_ELIGIBLE, 5y, 2028-03-01 | LIKELY_ELIGIBLE, 5y, 2028-03-01 |
+| [G-SW-HC791-CARE-AFTER-CUTOFF](#g-sw-hc791-care-after-cutoff) | Care worker (SOC 6135) whose first Skilled Worker CoS was issued on 2025-06-01, on £28,000; applies 2026-12-11 | LIKELY_NOT_ELIGIBLE, 10y, 2035-06-03 | LIKELY_NOT_ELIGIBLE, 3y, 2028-07-01 |
+| [G-SW-HC791-CARE-AFTER-CUTOFF-HIGH](#g-sw-hc791-care-after-cutoff-high) | Care worker (SOC 6135) whose first Skilled Worker CoS was issued on 2025-06-01, on £55,000; applies 2030-07-01 (PD-653) | POTENTIALLY_ELIGIBLE, 5y | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-MIXED-TABLE-3-3A](#g-sw-hc791-mixed-table-3-3a) | Nursing assistant (Table 3a) 2022–2025, then registered nurse (Table 3), on £35,000; applies 2027-06-01 (PD-654) | POTENTIALLY_ELIGIBLE, 5y | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-WINDOW-OPEN](#g-sw-hc791-window-open) | Skilled Worker since 2021-01-01 on £60,000; permission held on 2027-01-27 expires 2027-06-30; applies 2027-06-30 | LIKELY_ELIGIBLE, 5y, 2027-06-30 | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-WINDOW-MISSED](#g-sw-hc791-window-missed) | Same Skilled Worker, renewed, applies 2027-09-01 | LIKELY_NOT_ELIGIBLE, 10y, 2030-12-04 | INSUFFICIENT_INFORMATION |
+| [G-SW-HC791-NO-REFUSAL-ANSWER](#g-sw-hc791-no-refusal-answer) | Same Skilled Worker applying 2027-06-30 without answering the refusal question (an earlier draft) | INSUFFICIENT_INFORMATION | INSUFFICIENT_INFORMATION |
 | [ES-OFFICIAL-INDIVIDUAL-C](#es-official-individual-c) | Individual C: combined household income | LIKELY_ELIGIBLE, 10y, 2026-11-04 | POTENTIALLY_ELIGIBLE, 10y |
 | [ES-OFFICIAL-INDIVIDUAL-D](#es-official-individual-d) | Individual D: accessed public funds | LIKELY_ELIGIBLE, 10y, 2026-11-04 | LIKELY_NOT_ELIGIBLE, 20y, conditional completion 2035-06-01, public funds reassessment from 2028-10-01 |
 | [ES-OFFICIAL-P16-MATERNITY-BEST-YEARS](#es-official-p16-maternity-best-years) | Maternity leave: five qualifying earnings years out of seven | LIKELY_ELIGIBLE, 10y, 2026-04-06 | LIKELY_ELIGIBLE, 10y, 2026-04-06 |
@@ -92,7 +106,7 @@ Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2026-06-01.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £52,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £52,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. The application date is before 2027-03-26, and Appendix Skilled Worker sets no separate English requirement for settlement (the B2 in SW 22A.1 applies only to later applications). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
@@ -162,7 +176,7 @@ Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2026-05-31.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed on 2026-06-01, within the CR 1.1 reference window for 2026-05-31. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed on 2026-06-01, within the CR 1.1 reference window for 2026-05-31. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £52,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £52,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. The application date is before 2027-03-26, and Appendix Skilled Worker sets no separate English requirement for settlement (the B2 in SW 22A.1 applies only to later applications). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
@@ -201,8 +215,8 @@ Failing or unknown checks:
 
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -237,23 +251,28 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 5 years; earliest date 2028-06-30.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2023-07-28: expected to complete 5 years on 2028-07-28; the earliest projected application date for the residence requirement is 2028-06-30 under CR 1.1. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £52,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £52,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2023-07-28: expected to complete 5 years on 2028-07-28; the earliest projected application date for the residence requirement is 2028-06-30 under CR 1.1. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **PASS**. For the projected application on 2028-06-30: row C, meets SW 4.2(b): salary of £52,000 meets the general salary of £50,271, going rate (Table 2) £34,500. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2028-07-28, and the application must be made within 28 days, by 2028-08-25 (SW 19.2(e)(ii)(1)); the projected application on 2028-06-30 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2028-06-30. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2028-06-30. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
 Failing or unknown checks:
 
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2023-07-28: expected to complete 10 years on 2033-07-28; the earliest projected application date for the residence requirement is 2033-06-30 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2023-07-28: expected to complete 10 years on 2033-07-28; the earliest projected application date for the residence requirement is 2033-06-30 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
 - Absences follow CR 3.1–3.2 and count only whole days abroad between departure and return. The permission start date is used to infer whether the old permission rules apply. CR 3.4 exemptions are outside the model.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 - Absences starting before 2024-04-11 are subject to the CR 3.3 limit of 184 days per trip. Only days before the cut-off and within the selected qualifying period count towards the 548-day total. Trips beginning on or after the cut-off follow CR 3.1; only whole days abroad between departure and return count.
@@ -280,8 +299,8 @@ Failing or unknown checks:
 
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -340,8 +359,8 @@ Failing or unknown checks:
 - `ES-KOL` Pass the Life in the UK test — **UNKNOWN**. You haven’t indicated whether you passed the Life in the UK test. _(SRC-001 p21)_
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -357,7 +376,7 @@ Assumptions:
 
 ## G-SW-B1-DAY-BEFORE-B2
 
-**Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement)**
+**Skilled Worker since 2022-03-01 with B1 English, applies on 2027-03-25 (the day before the B2 requirement), no refusal since 2027-01-27**
 
 Application date: 2027-03-25.
 
@@ -368,6 +387,7 @@ Application date: 2027-03-25.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B1. Life in the UK test: passed true.
 - governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2027-03-25, refused false.
 
 ### Current Immigration Rules
 
@@ -375,20 +395,24 @@ Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2027-03-25.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2022-03-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £52,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £52,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-03-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **PASS**. row C, meets SW 4.2(b): salary of £52,000 meets the general salary of £50,271, going rate (Table 2) £34,500. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2027-03-01, and the permission held on 2027-01-27 expires on 2028-02-28, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2027-03-25 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. The application date is before 2027-03-26, and Appendix Skilled Worker sets no separate English requirement for settlement (the B2 in SW 22A.1 applies only to later applications). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
-Other pathways not taken: `CL-LR-RESIDENCE-10Y`.
+Other pathways not taken: `CL-SW-RESIDENCE-10Y`, `CL-LR-RESIDENCE-10Y`.
 
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 
@@ -401,8 +425,8 @@ Failing or unknown checks:
 - `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **FAIL**. English at B1, below the B2 required by Earned Settlement. This is a mandatory requirement and cannot be offset by earnings or other contributions. _(SRC-001 p21)_
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -418,7 +442,7 @@ Assumptions:
 
 ## G-SW-B1-ON-B2-DATE
 
-**Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts)**
+**Same Skilled Worker with B1 English, applies on 2027-03-26 (the day the B2 requirement starts), no refusal since 2027-01-27**
 
 Application date: 2027-03-26.
 
@@ -429,6 +453,7 @@ Application date: 2027-03-26.
 - Income: 2021-22 £52,000; 2022-23 £52,000; 2023-24 £52,000; 2024-25 £52,000; 2025-26 £52,000. Tax years not listed: not provided.
 - English: cefrLevel B1. Life in the UK test: passed true.
 - governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2027-03-26, refused false.
 
 ### Current Immigration Rules
 
@@ -436,6 +461,7 @@ Outcome **LIKELY_NOT_ELIGIBLE**.
 
 Failing or unknown checks:
 
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-03-01: expected to complete 10 years on 2032-03-01; the earliest projected application date for the residence requirement is 2032-02-02 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-ENGLISH` Settlement English requirement — **FAIL**. English at B1, below the B2 required for settlement (applications from 2027-03-26). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2022-03-01: expected to complete 10 years on 2032-03-01; the earliest projected application date for the residence requirement is 2032-02-02 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
@@ -443,8 +469,12 @@ Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 
@@ -457,8 +487,8 @@ Failing or unknown checks:
 - `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **FAIL**. English at B1, below the B2 required by Earned Settlement. This is a mandatory requirement and cannot be offset by earnings or other contributions. _(SRC-001 p21)_
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -488,26 +518,35 @@ Application date: 2029-01-15.
 
 ### Current Immigration Rules
 
-Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2029-01-15.
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2033-12-18.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2024-01-15: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2024-01-15: expected to complete 10 years on 2034-01-15; the earliest projected application date for the residence requirement is 2033-12-18 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £41,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2134 (row C, Table 2: £40,000); the current salary of £41,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
-- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2033-12-18. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2033-12-18. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
-Other pathways not taken: `CL-LR-RESIDENCE-10Y`.
+Failing or unknown checks:
+
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. row C, meets SW 4.2(b): salary of £41,000 is below the general salary of £50,271, going rate (Table 2) £40,000. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. The 5-year qualifying period completes on 2029-01-15, and the permission held on 2027-01-27 expires on 2030-01-14, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2029-01-15 is in time; whether a Skilled Worker settlement application made on or after 2027-01-27 has been refused is to be confirmed (SW 19.2(e)(i)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2024-01-15: expected to complete 10 years on 2034-01-15; the earliest projected application date for the residence requirement is 2033-12-18 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+- The earliest application date is projected on the basis that residence continues from 2024-01-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -531,8 +570,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2024-25 to 2027-28; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **FAIL**. Earnings reached £50,271 in 0 of the 5 tax years 2023-24 to 2027-28; 3 needed; earnings not provided for 1 year. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -549,7 +588,7 @@ Assumptions:
 
 ## G-SW-PRE-2024-SALARY-AFTER-CUTOFF
 
-**Same Skilled Worker on £41,000, applies 2030-04-04 (the day the old-salary window closes)**
+**Same Skilled Worker on £41,000, applies 2030-04-04 (the old-salary deadline before HC 791 moved it to 2035-04-04)**
 
 Application date: 2030-04-04.
 
@@ -568,20 +607,28 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2033-12-18.
 
 Decisive rules:
 
-- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2033-12-18. English at B2, which meets the B2 required for settlement (LR 13.1(b)). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
-- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2033-12-18. Passed the Life in the UK test (LR 14.1). _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
-- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2024-01-15: expected to complete 10 years on 2034-01-15; the earliest projected application date for the residence requirement is 2033-12-18 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2024-01-15: expected to complete 10 years on 2034-01-15; the earliest projected application date for the residence requirement is 2033-12-18 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £41,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2134 (row C, Table 2: £40,000); the current salary of £41,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2033-12-18. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2033-12-18. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
 Failing or unknown checks:
 
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **FAIL**. The current salary of £41,000 is below the general salary threshold under SW 24.3 (row A: £41,700). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **FAIL**. The going rate for SOC 2134 (row A, Table 1: £54,700); the current salary of £41,000 is below it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. row C, meets SW 4.2(b): salary of £41,000 is below the general salary of £50,271, going rate (Table 2) £40,000. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. The 5-year qualifying period completes on 2029-01-15, and the permission held on 2027-01-27 expires on 2030-01-14, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2030-04-04 is after the deadline. Settlement after 10 years remains possible (SW 21.1(b)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2024-01-15: expected to complete 10 years on 2034-01-15; the earliest projected application date for the residence requirement is 2033-12-18 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 - The earliest application date is projected on the basis that residence continues from 2024-01-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
@@ -608,8 +655,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2025-26 to 2028-29; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **FAIL**. Earnings reached £50,271 in 0 of the 5 tax years 2024-25 to 2028-29; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -621,6 +668,139 @@ Assumptions:
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
 - The earliest application date is projected on the basis that residence continues from 2024-01-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-PRE-2024-SALARY-2035-DAY-BEFORE
+
+**Same Skilled Worker on £41,000 with 10 years, applies 2035-04-03 (the day before the HC 791 deadline)**
+
+Application date: 2035-04-03.
+
+- Born 1996-03-02 (aged 39 on the application date), nationality CHN.
+- Permission: SKILLED_WORKER from 2024-01-15 to 2027-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2027-01-15 to 2030-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2030-01-15 to 2033-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2033-01-15 to 2036-01-14, salary £41,000 — role MAIN, socCode 2134.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2035-04-03, refused false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_ELIGIBLE**; pathway 10 years; earliest date 2035-04-03.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2024-01-15: 10 years completed. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £41,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2134 (row C, Table 2: £40,000); the current salary of £41,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Other pathways not taken: `CL-SW-FIVE-YEAR`, `CL-SW-ONE-OFF`.
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2030-31 to 2033-34; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2029-30 to 2033-34; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2027-28 to 2033-34; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2024-01-15, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-PRE-2024-SALARY-2035
+
+**Same Skilled Worker on £41,000 with 10 years, applies 2035-04-04 (the HC 791 deadline)**
+
+Application date: 2035-04-04.
+
+- Born 1996-03-02 (aged 39 on the application date), nationality CHN.
+- Permission: SKILLED_WORKER from 2024-01-15 to 2027-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2027-01-15 to 2030-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2030-01-15 to 2033-01-14, salary £41,000 — role MAIN, socCode 2134.
+- Permission: SKILLED_WORKER from 2033-01-15 to 2036-01-14, salary £41,000 — role MAIN, socCode 2134.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2035-04-04, refused false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_ELIGIBLE**; pathway 10 years; earliest date 2035-04-04.
+
+Decisive rules:
+
+- `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement (LR 13.1(b)). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test (LR 14.1). _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **PASS**. Continuous lawful residence since 2024-01-15: 10 years completed. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Other pathways not taken: `CL-SW-FIVE-YEAR`, `CL-SW-ONE-OFF`, `CL-SW-SALARY`, `CL-SW-GOING-RATE`.
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2030-31 to 2033-34; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2029-30 to 2033-34; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2027-28 to 2033-34; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2024-01-15, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -671,7 +851,7 @@ Decisive rules:
 - `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
 - `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
 - `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **PASS**. Entered the care worker route on 2021-09-01, before the cut-off of 2025-05-12, with a salary of £25,000 that reaches £25,000: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **PASS**. Entered the care worker route on 2021-09-01, before the cut-off of 2025-05-12, with a salary of £25,000 that reaches £25,000: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
 
 Failing or unknown checks:
 
@@ -687,7 +867,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). For continuous care worker permission that started before the cut-off, the start date is used as a proxy for route entry, with occupation identified by SOC 2020 6135 / 6136 (PD-036).
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The transitional arrangements also require the sponsorship and employment requirements to be met (p42); this tool does not check them.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -709,30 +889,34 @@ Application date: 2026-11-16.
 
 ### Current Immigration Rules
 
-Outcome **LIKELY_NOT_ELIGIBLE**; pathway 5 years; earliest date 2029-08-18.
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2029-08-18.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2024-09-15: expected to complete 5 years on 2029-09-15; the earliest projected application date for the residence requirement is 2029-08-18 under CR 1.1. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £45,000 meets the general salary threshold under SW 24.3 (row A: £41,700; row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **UNKNOWN**. The going rate for SOC 2134 cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1). _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2029-08-18. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
-- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2029-08-18. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2029-08-18. English at B2, which meets the B2 required for settlement (LR 13.1(b)). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2029-08-18. Passed the Life in the UK test (LR 14.1). _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2019-09-15: expected to complete 10 years on 2029-09-15; the earliest projected application date for the residence requirement is 2029-08-18 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
 Failing or unknown checks:
 
-- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2019-09-15: expected to complete 10 years on 2029-09-15; the earliest projected application date for the residence requirement is 2029-08-18 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2024-09-15: expected to complete 5 years on 2029-09-15; the earliest projected application date for the residence requirement is 2029-08-18 under CR 1.1. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. For the projected application on 2029-08-18: The occupation or transitional eligibility is unconfirmed. Possible rows: row C, meets SW 4.2(b): salary of £45,000 is below the general salary of £50,271, going rate (Table 2) £40,000; row D, all other cases: salary of £45,000 is below the general salary of £50,271, going rate (Table 1) £54,700. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2024-09-15: expected to complete 10 years on 2034-09-15; the earliest projected application date for the residence requirement is 2034-08-18 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **UNKNOWN**. The going rate for SOC 2134 cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1). _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- Still to be met or confirmed for the projected application on 2029-08-18. The going rate for SOC 2134 cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1).
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - It is unconfirmed whether the first grant in the continuous Skilled Worker period was made under the earlier rules (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2024-09-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- The earliest application date is projected on the basis that residence continues from 2019-09-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -756,8 +940,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 2 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 2 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -797,14 +981,18 @@ Decisive rules:
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test (LR 14.1). _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 - `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **PASS**. Continuous lawful residence since 2016-09-15: 10 years completed. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
-Other pathways not taken: `CL-SW-RESIDENCE-5Y`.
+Other pathways not taken: `CL-SW-RESIDENCE-5Y`, `CL-SW-FIVE-YEAR`, `CL-SW-RESIDENCE-10Y`.
 
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 
@@ -830,8 +1018,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 1 year. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **FAIL**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 2 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -883,8 +1071,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -945,8 +1133,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -1000,8 +1188,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. The 10-year Appendix FM partner route rests on Article 8 ECHR and is not core permission (p23 note 9), so only the 10-year or 20-year pathways apply, not this 5-year pathway (p50). _(SRC-001 p23 fn 9; SRC-001 p50, Annex A)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -1136,8 +1324,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 1 year. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 3 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -1377,7 +1565,7 @@ Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2026-06-01.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £52,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £52,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Under 18 or aged 65 or over on the date of application: exempt from the English requirement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
@@ -1469,8 +1657,8 @@ Failing or unknown checks:
 - `ES-CRIMINALITY` No criminal record — **UNKNOWN**. An adult criminal record was declared. The jurisdiction and whether the conduct behind any overseas conviction is an offence in the UK are unknown and need a regulated adviser’s assessment. _(SRC-001 p12)_
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -1505,7 +1693,7 @@ Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2026-06-01.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £52,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £52,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. The application date is before 2027-03-26, and Appendix Skilled Worker sets no separate English requirement for settlement (the B2 in SW 22A.1 applies only to later applications). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
@@ -1542,8 +1730,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
 - `ES-BREACH` No qualifying immigration breach as an adult — **FAIL**. Qualifying immigration breach as an adult (Overstaying). Assuming pre-implementation breaches count, the 20-year pathway applies however high the earnings. _(SRC-001 p13)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -1581,7 +1769,7 @@ Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2026-06-01.
 
 Decisive rules:
 
-- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2021-06-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £52,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £52,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. The application date is before 2027-03-26, and Appendix Skilled Worker sets no separate English requirement for settlement (the B2 in SW 22A.1 applies only to later applications). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
@@ -1620,8 +1808,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
 - `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **FAIL**. Public funds received since 2021-06-01: Universal Credit. Pathways shorter than 20 years require no use of specified public funds in the 5 years before applying. If they are not used again, the lookback contains no public funds from 2028-11-01, and the shorter pathways can be reassessed. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments; SRC-813 Appendix 4, Recommendation 12 Response, p18)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -1636,6 +1824,848 @@ Assumptions:
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
 - Specified public funds are judged by the current public funds definition (SRC-006) for now; the government will set the scope, and protections or exemptions for vulnerable groups, separately. The government response to Recommendation 12 (SRC-813) says exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published, and the questionnaire does not ask whether access was permitted (PD-013).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-DAY-BEFORE
+
+**Skilled Worker since 2022-01-26 on £45,000 (SOC 2136), applies 2027-01-26, the day before HC 791**
+
+Application date: 2027-01-26.
+
+- Born 1992-04-10 (aged 34 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2022-01-26 to 2025-01-25, salary £45,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2025-01-26 to 2028-01-25, salary £45,000 — role MAIN, socCode 2136.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2027-01-26.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.2) since 2022-01-26: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £45,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £45,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. The application date is before 2027-03-26, and Appendix Skilled Worker sets no separate English requirement for settlement (the B2 in SW 22A.1 applies only to later applications). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Other pathways not taken: `CL-LR-RESIDENCE-10Y`.
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2022-01-26, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-ON-DAY
+
+**Same Skilled Worker on £45,000, applies 2027-01-27 (HC 791)**
+
+Application date: 2027-01-27.
+
+- Born 1992-04-10 (aged 34 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2022-01-26 to 2025-01-25, salary £45,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2025-01-26 to 2028-01-25, salary £45,000 — role MAIN, socCode 2136.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2031-12-29.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-01-26: expected to complete 10 years on 2032-01-26; the earliest projected application date for the residence requirement is 2031-12-29 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £45,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £45,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2031-12-29. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2031-12-29. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Failing or unknown checks:
+
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. row C, meets SW 4.2(b): salary of £45,000 is below the general salary of £50,271, going rate (Table 2) £34,500. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2022-01-26: expected to complete 10 years on 2032-01-26; the earliest projected application date for the residence requirement is 2031-12-29 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+- The earliest application date is projected on the basis that residence continues from 2022-01-26, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2022-01-26, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-50271
+
+**Same Skilled Worker on £50,271, applies 2027-01-27**
+
+Application date: 2027-01-27.
+
+- Born 1992-04-10 (aged 34 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2022-01-26 to 2025-01-25, salary £50,271 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2025-01-26 to 2028-01-25, salary £50,271 — role MAIN, socCode 2136.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2027-01-27.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-01-26: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **PASS**. row C, meets SW 4.2(b): salary of £50,271 meets the general salary of £50,271, going rate (Table 2) £34,500. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2027-01-26, and the permission held on 2027-01-27 expires on 2028-01-25, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2027-01-27 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. The application date is before 2027-03-26, and Appendix Skilled Worker sets no separate English requirement for settlement (the B2 in SW 22A.1 applies only to later applications). _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Other pathways not taken: `CL-SW-RESIDENCE-10Y`, `CL-LR-RESIDENCE-10Y`.
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2022-01-26, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-50270
+
+**Same Skilled Worker on £50,270, applies 2027-01-27**
+
+Application date: 2027-01-27.
+
+- Born 1992-04-10 (aged 34 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2022-01-26 to 2025-01-25, salary £50,270 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2025-01-26 to 2028-01-25, salary £50,270 — role MAIN, socCode 2136.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2031-12-29.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-01-26: expected to complete 10 years on 2032-01-26; the earliest projected application date for the residence requirement is 2031-12-29 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £50,270 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £50,270 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2031-12-29. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2031-12-29. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Failing or unknown checks:
+
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. row C, meets SW 4.2(b): salary of £50,270 is below the general salary of £50,271, going rate (Table 2) £34,500. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2022-01-26: expected to complete 10 years on 2032-01-26; the earliest projected application date for the residence requirement is 2031-12-29 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+- The earliest application date is projected on the basis that residence continues from 2022-01-26, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2022-01-26, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-NURSE
+
+**Registered nurse (SOC 2231, Table 3) since 2022-02-15 on £31,000, applies 2027-02-15**
+
+Application date: 2027-02-15.
+
+- Born 1992-04-10 (aged 34 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2022-02-15 to 2025-02-14, salary £31,000 — role MAIN, socCode 2231.
+- Permission: SKILLED_WORKER from 2025-02-15 to 2028-02-14, salary £31,000 — role MAIN, socCode 2231.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2027-02-15, refused false.
+
+### Current Immigration Rules
+
+Outcome **INSUFFICIENT_INFORMATION**.
+
+Failing or unknown checks:
+
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. row B, the whole period in Table 3 jobs (SW 21.3): salary of £31,000 meets the general salary of £25,000, the going rate follows the national pay scales in Tables 3 to 5 of Appendix Skilled Occupations, which this tool cannot check. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-02-15: expected to complete 10 years on 2032-02-15; the earliest projected application date for the residence requirement is 2032-01-18 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **UNKNOWN**. SOC 2231: The relevant pay band is in Table 4 / 5. This tool cannot check the applicable going rate (SRC-017 Tables 3–5). _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2022-02-15: expected to complete 10 years on 2032-02-15; the earliest projected application date for the residence requirement is 2032-01-18 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2027-02-15; route group CORE_PERMISSION.
+
+Decisive rules:
+
+- `ES-CRIMINALITY` No criminal record — **PASS**. No criminal record declared. _(SRC-001 p12)_
+- `ES-DEBT` No outstanding government debt — **PASS**. No outstanding government debt declared. _(SRC-001 p12; SRC-001 p29)_
+- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **PASS**. English at B2, which meets B2. _(SRC-001 p21)_
+- `ES-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-001 p21)_
+- `ES-ROUTE-GROUP` Current route counts towards settlement — **PASS**. The current route, Skilled Worker, is in the Core permission / High talent groups and counts towards settlement. _(SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-001 p26)_
+- `ES-RESIDENCE` Continuous residence counting towards settlement — **PASS**. Continuous residence counting towards settlement since 2022-02-15: 5 full years by 2027-02-15. _(SRC-001 p22; SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-008 CR 3.1)_
+- `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
+- `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
+- `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **PASS**. In an Annex C public service occupation (Midwifery nurses) continuously since 2022-02-15: 5 years completed. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Other pathways not taken: `ES-BRITISH-CONNECTION`, `ES-TRANSITIONAL-CARE-WORKER`, `ES-TRANSITIONAL-HEALTH-EDUCATION`.
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2022-02-15, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-CARE-TRANSITIONAL
+
+**Care worker (SOC 6135) since 2023-03-01 on £28,000, applies 2028-03-01 with £25,000 earnings from the sponsor**
+
+Application date: 2028-03-01.
+
+- Born 1992-04-10 (aged 35 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2023-03-01 to 2026-02-28, salary £28,000 — role MAIN, socCode 6135.
+- Permission: SKILLED_WORKER from 2026-03-01 to 2029-02-28, salary £28,000 — role MAIN, socCode 6135.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2028-03-01, refused false, careEarnings true.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2028-03-01.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2023-03-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **PASS**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £28,000 meets the general salary of £25,000, going rate (Table 2aa) £25,000, earnings from the sponsor in the 12 months to 2028-03-01 reach £25,000 (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2028-03-01, and the permission held on 2027-01-27 expires on 2029-02-28, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2028-03-01 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Failing or unknown checks:
+
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **UNKNOWN**. Current salary is £28,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+
+Other pathways not taken: `CL-SW-RESIDENCE-10Y`, `CL-LR-RESIDENCE-10Y`.
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- For a care worker, Table 2aa is used for a Health and Care ASHE salary job (SW 4.2(b)(i)), assuming the sponsorship, employment or service arrangements meet SW A1.1(a)–(m).
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2028-03-01; route group CORE_PERMISSION.
+
+Decisive rules:
+
+- `ES-CRIMINALITY` No criminal record — **PASS**. No criminal record declared. _(SRC-001 p12)_
+- `ES-DEBT` No outstanding government debt — **PASS**. No outstanding government debt declared. _(SRC-001 p12; SRC-001 p29)_
+- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **PASS**. English at B2, which meets B2. _(SRC-001 p21)_
+- `ES-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-001 p21)_
+- `ES-ROUTE-GROUP` Current route counts towards settlement — **PASS**. The current route, Skilled Worker, is in the Core permission / High talent groups and counts towards settlement. _(SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-001 p26)_
+- `ES-RESIDENCE` Continuous residence counting towards settlement — **PASS**. Continuous residence counting towards settlement since 2023-03-01: 5 full years by 2028-03-01. _(SRC-001 p22; SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-008 CR 3.1)_
+- `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
+- `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
+- `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **PASS**. Entered the care worker route on 2023-03-01, before the cut-off of 2025-05-12, with a salary of £28,000 that reaches £25,000: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2023-24 to 2026-27; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2022-23 to 2026-27; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2020-21 to 2026-27; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Other pathways not taken: `ES-BRITISH-CONNECTION`, `ES-TRANSITIONAL-HEALTH-EDUCATION`, `ES-PUBLIC-SERVICE`.
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- The response does not say how to choose when someone qualifies for both a transitional arrangement and a standard pathway; this result takes the shortest pathway whose conditions are met. The applicant may be able to choose a more favourable arrangement and should seek regulated advice.
+- Continuous Skilled Worker permission since 2023-03-01, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The transitional arrangements also require the sponsorship and employment requirements to be met (p42); this tool does not check them.
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-CARE-AFTER-CUTOFF
+
+**Care worker (SOC 6135) whose first Skilled Worker CoS was issued on 2025-06-01, on £28,000; applies 2026-12-11**
+
+Application date: 2026-12-11.
+
+- Born 1992-04-10 (aged 34 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2025-07-01 to 2028-06-30, salary £28,000 — role MAIN, socCode 6135, sponsorshipCertificateDate 2025-06-01.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2035-06-03.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2025-07-01: expected to complete 10 years on 2035-07-01; the earliest projected application date for the residence requirement is 2035-06-03 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **UNKNOWN**. Current salary is £28,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 6135 (row C, Table 2aa: £25,000; row D, Table 2aa: £25,000); the current salary of £28,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2035-06-03. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2035-06-03. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Failing or unknown checks:
+
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2025-07-01: expected to complete 5 years on 2030-07-01; the earliest projected application date for the residence requirement is 2030-06-03 under CR 1.1. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. For the projected application on 2030-06-03: row C, meets SW 4.2(b): salary of £28,000 is below the general salary of £50,271, going rate (Table 2aa) £25,000. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2025-07-01: expected to complete 10 years on 2035-07-01; the earliest projected application date for the residence requirement is 2035-06-03 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- Still to be met or confirmed for the projected application on 2035-06-03. Current salary is £28,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000).
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
+- SOC 6135 is on the Health and Care ASHE list. The sponsorship, employment or service arrangements are assumed to meet SW A1.1(a)–(m).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+- The earliest application date is projected on the basis that residence continues from 2025-07-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 3 years; earliest date 2028-07-01; route group CORE_PERMISSION.
+
+Decisive rules:
+
+- `ES-CRIMINALITY` No criminal record — **PASS**. No criminal record declared. _(SRC-001 p12)_
+- `ES-DEBT` No outstanding government debt — **PASS**. No outstanding government debt declared. _(SRC-001 p12; SRC-001 p29)_
+- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **PASS**. English at B2, which meets B2. _(SRC-001 p21)_
+- `ES-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-001 p21)_
+- `ES-ROUTE-GROUP` Current route counts towards settlement — **PASS**. The current route, Skilled Worker, is in the Core permission / High talent groups and counts towards settlement. _(SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-001 p26)_
+- `ES-RESIDENCE` Continuous residence counting towards settlement — **FAIL**. Continuous residence counting towards settlement since 2025-07-01: 1 full year by 2026-12-11. Not enough residence yet for the 3-year pathway; 3 years are completed on 2028-07-01. _(SRC-001 p22; SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-008 CR 3.1)_
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
+- `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
+- `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The continuous Skilled Worker permission starts on 2025-07-01 and its CoS was issued on 2025-06-01, so the application cannot predate the 2025-05-12 cut-off (SRC-004 SW 1.2(d)); the transitional group does not apply (SRC-814 SW 21.2(a)). _(SRC-001 p42; SRC-004 SW 1.2(d); SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The earliest application date is projected on the basis that residence continues from 2025-07-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-CARE-AFTER-CUTOFF-HIGH
+
+**Care worker (SOC 6135) whose first Skilled Worker CoS was issued on 2025-06-01, on £55,000; applies 2030-07-01 (PD-653)**
+
+Application date: 2030-07-01.
+
+- Born 1992-04-10 (aged 38 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2025-07-01 to 2028-06-30, salary £55,000 — role MAIN, socCode 6135, sponsorshipCertificateDate 2025-06-01.
+- Permission: SKILLED_WORKER from 2028-07-01 to 2031-06-30, salary £55,000 — role MAIN, socCode 6135.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2030-07-01, refused false.
+
+### Current Immigration Rules
+
+Outcome **POTENTIALLY_ELIGIBLE**; pathway 5 years.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2025-07-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. row C, meets SW 4.2(b): salary of £55,000 meets the general salary of £50,271, going rate (Table 2aa) £25,000. The period is in the jobs of SW 21.2(b) but includes no grant applied for before 2025-05-12 (SW 21.2(a)). If rows A and B turn on the jobs alone, they remain the relevant rows and SW 21.2(a) bars the 5-year route; if they require SW 21.2(a), rows C and D above apply. The two readings differ here (PD-653). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2030-07-01, and the application must be made within 28 days, by 2030-07-29 (SW 19.2(e)(ii)(1)); the application on 2030-07-01 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Failing or unknown checks:
+
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2025-07-01: expected to complete 10 years on 2035-07-01; the earliest projected application date for the residence requirement is 2035-06-03 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2025-07-01: expected to complete 10 years on 2035-07-01; the earliest projected application date for the residence requirement is 2035-06-03 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
+- SOC 6135 is on the Health and Care ASHE list. The sponsorship, employment or service arrangements are assumed to meet SW A1.1(a)–(m).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2026-27 to 2029-30; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2025-26 to 2029-30; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2023-24 to 2029-30; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The continuous Skilled Worker permission starts on 2025-07-01 and its CoS was issued on 2025-06-01, so the application cannot predate the 2025-05-12 cut-off (SRC-004 SW 1.2(d)); the transitional group does not apply (SRC-814 SW 21.2(a)). _(SRC-001 p42; SRC-004 SW 1.2(d); SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-MIXED-TABLE-3-3A
+
+**Nursing assistant (Table 3a) 2022–2025, then registered nurse (Table 3), on £35,000; applies 2027-06-01 (PD-654)**
+
+Application date: 2027-06-01.
+
+- Born 1992-04-10 (aged 35 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2022-03-01 to 2025-02-28, salary £35,000 — role MAIN, socCode 6131.
+- Permission: SKILLED_WORKER from 2025-03-01 to 2028-02-29, salary £35,000 — role MAIN, socCode 2237.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2027-06-01, refused false.
+
+### Current Immigration Rules
+
+Outcome **POTENTIALLY_ELIGIBLE**; pathway 5 years.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-03-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. The occupation or transitional eligibility is unconfirmed. Possible rows: row B to be confirmed, as the period mixes Table 3 and Table 3a jobs, literally neither SW 21.3 nor SW 21.2(b)(ii) (PD-654): salary of £35,000 meets the general salary of £25,000, the going rate follows the national pay scales in Tables 3 to 5 of Appendix Skilled Occupations, which this tool cannot check; row C, meets SW 4.2(b): salary of £35,000 is below the general salary of £50,271, the going rate follows the national pay scales in Tables 3 to 5 of Appendix Skilled Occupations, which this tool cannot check. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2027-03-01, and the permission held on 2027-01-27 expires on 2028-02-29, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2027-06-01 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Failing or unknown checks:
+
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-03-01: expected to complete 10 years on 2032-03-01; the earliest projected application date for the residence requirement is 2032-02-02 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **UNKNOWN**. SOC 2237: The relevant pay band is in Table 4 / 5. This tool cannot check the applicable going rate (SRC-017 Tables 3–5). _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2022-03-01: expected to complete 10 years on 2032-03-01; the earliest projected application date for the residence requirement is 2032-02-02 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2023-24 to 2026-27; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2022-23 to 2026-27; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2020-21 to 2026-27; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **UNKNOWN**. Switched into an Annex C public service occupation (Other registered nursing professionals, since 2025-03-01) partway through the qualifying period; the response does not say how the years before the switch count. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2022-03-01, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-WINDOW-OPEN
+
+**Skilled Worker since 2021-01-01 on £60,000; permission held on 2027-01-27 expires 2027-06-30; applies 2027-06-30**
+
+Application date: 2027-06-30.
+
+- Born 1992-04-10 (aged 35 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2021-01-01 to 2024-06-30, salary £60,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-07-01 to 2027-06-30, salary £60,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2027-07-01 to 2030-06-30, salary £60,000 — role MAIN, socCode 2136.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2027-06-30, refused false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2027-06-30.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2021-01-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **PASS**. row C, meets SW 4.2(b): salary of £60,000 meets the general salary of £50,271, going rate (Table 2) £34,500. _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2026-01-01, and the permission held on 2027-01-27 expires on 2027-06-30, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2027-06-30 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Other pathways not taken: `CL-SW-RESIDENCE-10Y`, `CL-LR-RESIDENCE-10Y`.
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2023-24 to 2026-27; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2022-23 to 2026-27; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2020-21 to 2026-27; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2021-01-01, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-WINDOW-MISSED
+
+**Same Skilled Worker, renewed, applies 2027-09-01**
+
+Application date: 2027-09-01.
+
+- Born 1992-04-10 (aged 35 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2021-01-01 to 2024-06-30, salary £60,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-07-01 to 2027-06-30, salary £60,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2027-07-01 to 2030-06-30, salary £60,000 — role MAIN, socCode 2136.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+- skilledWorkerFiveYear: date 2027-09-01, refused false.
+
+### Current Immigration Rules
+
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2030-12-04.
+
+Decisive rules:
+
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2021-01-01: expected to complete 10 years on 2031-01-01; the earliest projected application date for the residence requirement is 2030-12-04 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £60,000 meets the general salary threshold under SW 24.3 (row C: £31,300). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500); the current salary of £60,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2030-12-04. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
+- `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2030-12-04. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
+
+Failing or unknown checks:
+
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. The 5-year qualifying period completes on 2026-01-01, and the permission held on 2027-01-27 expires on 2027-06-30, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2027-09-01 is after the deadline. Settlement after 10 years remains possible (SW 21.1(b)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2021-01-01: expected to complete 10 years on 2031-01-01; the earliest projected application date for the residence requirement is 2030-12-04 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+- The earliest application date is projected on the basis that residence continues from 2021-01-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2023-24 to 2026-27; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2022-23 to 2026-27; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2020-21 to 2026-27; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2021-01-01, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
+
+> **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
+
+## G-SW-HC791-NO-REFUSAL-ANSWER
+
+**Same Skilled Worker applying 2027-06-30 without answering the refusal question (an earlier draft)**
+
+Application date: 2027-06-30.
+
+- Born 1992-04-10 (aged 35 on the application date), nationality IND.
+- Permission: SKILLED_WORKER from 2021-01-01 to 2024-06-30, salary £60,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2024-07-01 to 2027-06-30, salary £60,000 — role MAIN, socCode 2136.
+- Permission: SKILLED_WORKER from 2027-07-01 to 2030-06-30, salary £60,000 — role MAIN, socCode 2136.
+- No absences from the UK.
+- English: cefrLevel B2. Life in the UK test: passed true.
+- governmentDebt: outstanding false.
+
+### Current Immigration Rules
+
+Outcome **INSUFFICIENT_INFORMATION**.
+
+Failing or unknown checks:
+
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. The 5-year qualifying period completes on 2026-01-01, and the permission held on 2027-01-27 expires on 2027-06-30, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2027-06-30 is in time; whether a Skilled Worker settlement application made on or after 2027-01-27 has been refused is to be confirmed (SW 19.2(e)(i)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2021-01-01: expected to complete 10 years on 2031-01-01; the earliest projected application date for the residence requirement is 2030-12-04 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2021-01-01: expected to complete 10 years on 2031-01-01; the earliest projected application date for the residence requirement is 2030-12-04 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
+
+Assumptions:
+
+- The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
+- For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
+- The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
+- The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
+- Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
+
+### Earned Settlement (announced in CP 1707, not yet in force)
+
+Outcome **INSUFFICIENT_INFORMATION**; route group CORE_PERMISSION.
+
+Failing or unknown checks:
+
+- `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2023-24 to 2026-27; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2022-23 to 2026-27; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2020-21 to 2026-27; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+- `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
+
+Assumptions:
+
+- Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
+- Continuous Skilled Worker permission since 2021-01-01, before 2024-04-04, so in the “pre-April 2024 cohort”: permission can be extended under the existing salary requirements until 2035 (p44; exact dates not set, PD-040). This tool calculates the settlement pathway under the standard pathways.
+- “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
+- Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -1699,8 +2729,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **FAIL**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -1774,8 +2804,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **FAIL**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
 - `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **FAIL**. Public funds received since 2021-11-04: Universal Credit. Pathways shorter than 20 years require no use of specified public funds in the 5 years before applying. If they are not used again, the lookback contains no public funds from 2028-10-01, and the shorter pathways can be reassessed. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments; SRC-813 Appendix 4, Recommendation 12 Response, p18)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -2105,8 +3135,8 @@ Decisive rules:
 
 Failing or unknown checks:
 
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **UNKNOWN**. Provide the SOC 2020 code of the current sponsored job to assess the care worker transitional arrangement. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **UNKNOWN**. Provide the SOC 2020 code of the current sponsored job to assess the health or education transitional arrangement. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **UNKNOWN**. Provide the SOC 2020 code of the current sponsored job to assess the care worker transitional arrangement. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **UNKNOWN**. Provide the SOC 2020 code of the current sponsored job to assess the health or education transitional arrangement. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
 Other pathways not taken: `ES-EARNINGS-3Y`, `ES-BRITISH-CONNECTION`, `ES-PUBLIC-SERVICE`.
@@ -2152,7 +3182,7 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 5 years; earliest date 2028-03-09.
 
 Decisive rules:
 
-- `CL-SW-PARTNER-5Y` 5 continuous years as a Skilled Worker dependent partner, settling with the principal applicant — **FAIL**. Settling with the principal applicant: they can apply from 2028-03-09, based on their respective 5-year qualifying periods (SW 39.1(a), SW 42.1). Not yet completed by 2026-04-06. _(SRC-004 SW 39.1; SRC-004 SW 38.1–38.2; SRC-004 SW 42.1; SRC-004 SW 43.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
+- `CL-SW-PARTNER-5Y` 5 continuous years as a Skilled Worker dependent partner, settling with the principal applicant — **FAIL**. The principal applicant can apply for settlement after 5 years from 2026-04-06. Applying on the same day once the partner completes 5 years would not meet the HC 791 requirements (SW 39.1(a)). If the principal settles first while the partner holds permission as their dependent partner, the partner can apply from 2028-03-09 once their own 5 years are complete (SW 39.1(b), SW 42.1). Not yet completed by 2026-04-06. _(SRC-004 SW 39.1; SRC-004 SW 38.1–38.2; SRC-004 SW 42.1; SRC-004 SW 43.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2028-03-09. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2028-03-09. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
@@ -2165,7 +3195,7 @@ Assumptions:
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
 - Only continuous Skilled Worker dependent partner permission is counted, assuming the declared partner permissions were with the same principal applicant; Appendix Relationship with Partner (SW 39.3) is not checked.
-- If the principal applicant has yet to settle, the simulator assesses whether you could be granted settlement at the same time as them (SW 39.1(a)); if they have already settled, enter their settlement date and route in the principal applicant’s details (SW 39.1(b)).
+- This assumes the principal applicant applies for settlement after 5 years from 2026-04-06 and is granted it while the partner holds permission as their dependent partner, before the partner applies (SW 39.1(b)).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 - The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
 
@@ -2692,6 +3722,9 @@ Outcome **INSUFFICIENT_INFORMATION**.
 
 Failing or unknown checks:
 
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £30,000 meets the general salary of £25,000, going rate (Table 2aa) £25,000, whether earnings from the sponsor in the 12 months to 2028-04-06 reach £25,000 is to be confirmed (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. The 5-year qualifying period completes on 2028-04-06, and the permission held on 2027-01-27 expires on 2029-04-05, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2028-04-06 is in time; whether a Skilled Worker settlement application made on or after 2027-01-27 has been refused is to be confirmed (SW 19.2(e)(i)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2023-04-06: expected to complete 10 years on 2033-04-06; the earliest projected application date for the residence requirement is 2033-03-09 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **UNKNOWN**. Current salary is £30,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2023-04-06: expected to complete 10 years on 2033-04-06; the earliest projected application date for the residence requirement is 2033-03-09 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
@@ -2699,8 +3732,13 @@ Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- For a care worker, Table 2aa is used for a Health and Care ASHE salary job (SW 4.2(b)(i)), assuming the sponsorship, employment or service arrangements meet SW A1.1(a)–(m).
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 
@@ -2719,7 +3757,7 @@ Decisive rules:
 - `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
 - `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
 - `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **PASS**. Entered the care worker route on 2023-04-06, before the cut-off of 2025-05-12, with a salary of £30,000 that reaches £25,000: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **PASS**. Entered the care worker route on 2023-04-06, before the cut-off of 2025-05-12, with a salary of £30,000 that reaches £25,000: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
 
 Failing or unknown checks:
 
@@ -2735,7 +3773,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). For continuous care worker permission that started before the cut-off, the start date is used as a proxy for route entry, with occupation identified by SOC 2020 6135 / 6136 (PD-036).
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The transitional arrangements also require the sponsorship and employment requirements to be met (p42); this tool does not check them.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -2766,6 +3804,9 @@ Decisive rules:
 
 Failing or unknown checks:
 
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £20,000 is below the general salary of £25,000, going rate (Table 2aa) £25,000, whether earnings from the sponsor in the 12 months to 2028-04-06 reach £25,000 is to be confirmed (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. The 5-year qualifying period completes on 2028-04-06, and the permission held on 2027-01-27 expires on 2029-04-05, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2028-04-06 is in time; whether a Skilled Worker settlement application made on or after 2027-01-27 has been refused is to be confirmed (SW 19.2(e)(i)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
+- `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2023-04-06: expected to complete 10 years on 2033-04-06; the earliest projected application date for the residence requirement is 2033-03-09 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **FAIL**. The current salary of £20,000 is below the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **FAIL**. The going rate for SOC 6135 (row C, Table 2aa: £25,000; row D, Table 2aa: £25,000); the current salary of £20,000 is below it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 
@@ -2773,8 +3814,13 @@ Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- For a care worker, Table 2aa is used for a Health and Care ASHE salary job (SW 4.2(b)(i)), assuming the sponsorship, employment or service arrangements meet SW A1.1(a)–(m).
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 - The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
@@ -2802,7 +3848,7 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **FAIL**. Earnings reached £50,271 in 0 of the 5 tax years 2023-24 to 2027-28; 3 needed. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
 - `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. Salary of £20,000 is below the £25,000 required, so settlement on this basis is unavailable after 5 years. A further 5-year Health and Care visa can be applied for once, only for genuine work in the sector, before applying again for settlement (p43; p45 Individual B). _(SRC-001 p42–p43, Care workers; p45, Individual B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -2813,7 +3859,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). For continuous care worker permission that started before the cut-off, the start date is used as a proxy for route entry, with occupation identified by SOC 2020 6135 / 6136 (PD-036).
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -2849,13 +3895,19 @@ Failing or unknown checks:
 
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **UNKNOWN**. Current salary is £30,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 
+Other pathways not taken: `CL-SW-FIVE-YEAR`, `CL-SW-ONE-OFF`.
+
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- The continuous period combines main applicant permission on the routes listed in SW 21.2: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.2(i) is not modelled.
+- The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
+- For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
+- The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
 - SOC 6135 is on the Health and Care ASHE list. The sponsorship, employment or service arrangements are assumed to meet SW A1.1(a)–(m).
+- For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 
@@ -2878,10 +3930,9 @@ Decisive rules:
 
 Failing or unknown checks:
 
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **UNKNOWN**. Care worker permission starts on 2025-06-06, on or after the 2025-05-12 cut-off. That date alone cannot rule out an application before the cut-off. Which date governs across the cut-off (application, grant or arrival) remains unsettled. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
-Other pathways not taken: `ES-EARNINGS-3Y`, `ES-EARNINGS-5Y`, `ES-BRITISH-CONNECTION`, `ES-TRANSITIONAL-HEALTH-EDUCATION`, `ES-PUBLIC-SERVICE`.
+Other pathways not taken: `ES-EARNINGS-3Y`, `ES-EARNINGS-5Y`, `ES-BRITISH-CONNECTION`, `ES-TRANSITIONAL-CARE-WORKER`, `ES-TRANSITIONAL-HEALTH-EDUCATION`, `ES-PUBLIC-SERVICE`.
 
 Assumptions:
 
@@ -2890,7 +3941,7 @@ Assumptions:
 - The earlier time on Graduate does not count towards settlement; this tool assumes that time on a non-counting route also breaks continuous residence, rather than only being deducted from the qualifying period (PD-053).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). For continuous care worker permission that started before the cut-off, the start date is used as a proxy for route entry, with occupation identified by SOC 2020 6135 / 6136 (PD-036).
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -2940,8 +3991,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2020-21 to 2024-25; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2018-19 to 2024-25; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -2997,8 +4048,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 1 year. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 3 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -3062,8 +4113,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2021-22 to 2024-25; 3 needed; earnings not provided for 3 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2020-21 to 2024-25; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 1 of the 7 tax years 2018-19 to 2024-25; 5 needed; earnings not provided for 6 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -3181,8 +4232,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -3234,8 +4285,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 - `ES-HIGHEST-TALENT` Highest Talent Group eligibility — **UNKNOWN**. Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility. _(SRC-001 p23 note 10; p46 Table 1 note 16)_
 
@@ -3292,8 +4343,8 @@ Failing or unknown checks:
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a)_
+- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
+- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
 - `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
 
 Assumptions:
@@ -3860,3 +4911,5 @@ Assumptions:
 - **SRC-054**: Family Migration: Appendix FM, Appendix Adoption, Appendix Child Relative (Sponsor with protection), Adult Dependent Relative and Appendix Armed Forces – adequate maintenance and accommodation，v14.0 — https://assets.publishing.service.gov.uk/media/6b004d8a8d5e3dc4db765728/Family_Migration_-_Appendix_FM__Appendix_Adoption__Appendix_Child_Relative__Sponsor_with_protection___Adult_Dependent_Relative_and_Appendix_Armed_Forces_-_Adequate_maintenance_and_accommodation__1_.pdf
 - **SRC-057**: Home Office Continuous residence caseworker guidance，v10.0 — https://www.gov.uk/government/publications/continuous-residence-caseworker-guidance/continuous-residence-guidance-accessible-version
 - **SRC-813**: Home Affairs Committee · Earned Settlement: Examining the Government's proposed reforms: Government Response，Third Special Report of Session 2026–27，HC 801（22 页；Appendix 4 为政府对 Sixth Report of Session 2024–26，HC 1409 的 Recommendation 1–17 逐条回应） — https://committees.parliament.uk/publications/56172/standard/pdf/
+- **SRC-814**: Statement of Changes in Immigration Rules HC 791（2026-12-10 提交议会，24 页）：Earned Settlement 第一阶段落入 Appendix Skilled Worker（APP SW10–SW13：SW 19.2(e)–(f)、SW 21.1–21.4、SW 23A.1–23A.7、SW 24 标题），关闭 Immigration Salary List（APP SW4–SW9、SW14–SW15、APP ISL1），新增 Appendix Temporary Shortage List（APP TSL1），以及监狱官与 Approved Premises 岗位、Eritrea 访客签证罚则、TWOV 等；Implementation 见 pp5–6 — https://assets.publishing.service.gov.uk/media/6b1a786e03ce23c9c0f8b32b/E03741972__HC_791__-_Immigration_Rules_Changes__Web_Accessible_.pdf （出版页：https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-791-10-december-2026 ）
+- **SRC-815**: Explanatory Memorandum to the Statement of Changes in Immigration Rules HC 791（14 页；§5.1–5.14 Skilled Worker 的 Earned Settlement 分阶段实施，§5.21–5.26 ISL 关闭与 TSL，§6.3–6.8 各批生效日） — https://assets.publishing.service.gov.uk/media/6b1a797a9155be4b7811ed0a/E03741972__HC_791__-_EXPLANATORY_MEMORANDUM__Web_Accessible_.pdf
