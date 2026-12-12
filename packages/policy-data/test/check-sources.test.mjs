@@ -1090,6 +1090,61 @@ test('task 216: the irishstatutebook.ie "Updated to" line is a rendered date', (
     expect(status(before, after, at)).toBe('changed');
 });
 
+test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () => {
+  const ecli = (id) =>
+    `<span class="inconsolata">[ECLI:DE:BVerwG:${id}]</span>`;
+  const citation = (kind, date, number, id, suffix = '') =>
+    `<ul class="accordeon"><li><h5>Zitiervorschlag</h5><div class="text-wrapper"><p>BVerwG, ${kind} vom ${date} -  ${number} - ${suffix}${ecli(id)}</p></div></li></ul>`;
+  const urteil = (date, number, suffix) =>
+    citation('Urteil', date, number, '2011:160811U1C12.10.0', suffix);
+  const beschluss = (suffix) =>
+    citation(
+      'Beschluss',
+      '31.08.2010',
+      '1 PKH 12.10',
+      '2010:310810B1PKH12.10.0',
+      suffix,
+    );
+  const plain = (suffix) =>
+    `<p>BVerwG, Urteil vom 16.08.2011 -  1 C 12.10 - ${suffix}${ecli('2011:160811U1C12.10.0')}</p>`;
+  const wrapper = (suffix) =>
+    `<div class="text-wrapper"><p>Urteil vom 16.08.2011 -  1 C 12.10 - ${suffix}</p></div>`;
+  const url = 'https://www.bverwg.de/160811U1C12.10.0';
+  expect(
+    status(
+      page(urteil('16.08.2011', '1 C 12.10') + beschluss()),
+      page(
+        urteil('16.08.2011', '1 C 12.10', 'BVerwG-RD  ') +
+          beschluss('BVerwG-RD  '),
+      ),
+      url,
+    ),
+  ).toBe('markup-only');
+  for (const [before, after, at] of [
+    // The citation's date or case number.
+    [
+      page(urteil('16.08.2011', '1 C 12.10')),
+      page(urteil('17.08.2011', '1 C 12.10', 'BVerwG-RD  ')),
+      url,
+    ],
+    [
+      page(urteil('16.08.2011', '1 C 12.10')),
+      page(urteil('16.08.2011', '1 C 13.10', 'BVerwG-RD  ')),
+      url,
+    ],
+    // The same wording outside div.text-wrapper.
+    [page(plain('')), page(plain('BVerwG-RD  ')), url],
+    // A div.text-wrapper without an ECLI.
+    [page(wrapper('')), page(wrapper('BVerwG-RD')), url],
+    [
+      page(urteil('16.08.2011', '1 C 12.10')),
+      page(urteil('16.08.2011', '1 C 12.10', 'BVerwG-RD  ')),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
 test('review120-4: entities are decoded once; &amp;euro; is not €', () => {
   expect(
     status(page('<p>Fee &euro;100</p>'), page('<p>Fee &amp;euro;100</p>')),

@@ -45,4 +45,12 @@
   - 结果：判决正文（Leitsätze、Tenor、Gründe）与快照逐字相同。唯一差别是页面上每个 "Zitiervorschlag"（引用建议）末尾新增 "BVerwG-RD"，1 C 12.10 页两处（含同页的 1 PKH 12.10 决定），1 C 21.09 页一处。这就是 2026-12-07 每周检查报告的变化来源。不登记新快照，规则与结果不变。
 - 发现与建议：
   - IRD 年末公告预计 2027-01-05 后撤下，届时 SRC-247 应回到一致。
-  - SRC-435 不重新归档时，每周检查会一直报"正文变"（引用建议后缀）。若要消除，可在能通过验证的环境重新归档原始页面，或在 check-sources 里对 bverwg.de 的引用建议后缀加一条误报规则（需另开任务）。
+  - SRC-435 不重新归档时，每周检查会一直报"正文变"（引用建议后缀）。若要消除，可在能通过验证的环境重新归档原始页面，或加误报规则（已在第 6 节加上）。
+
+## 6. 后续：bverwg.de 引用建议后缀的误报规则
+
+- 做了什么：`packages/policy-data/scripts/check-sources.mjs` 的 `renderedElements` 加一条规则，只作用于 www.bverwg.de 上含 `[ECLI:DE:BVerwG:` 的 `div.text-wrapper`（判决页的引用建议块），只去掉 " - " 之后的 "BVerwG-RD"；引用建议的其余部分（法院、裁判类型、日期、案号、ECLI）照常比较。`packages/policy-data/test/check-sources.test.mjs` 加测试：快照无后缀、远端有后缀为标记变化；引用建议的日期或案号变化、同样文字出现在 `div.text-wrapper` 之外、不含 ECLI 的 `div.text-wrapper` 多出后缀、其他站点，都仍为正文变化。另记 PROGRESS 3153。
+- 怎么验证：
+  - `pnpm --filter @uk-immigration/policy-data lint` 通过；`pnpm --filter @uk-immigration/policy-data test` 通过（7 个文件、72 个测试）；Prettier 检查通过。
+  - 模拟比对：在两份 SRC-435 快照的每个引用建议里插入 " BVerwG-RD"（1 C 12.10 页两处、1 C 21.09 页一处），用 `compare` 与原快照比较：加规则后为"正文一致、标记变化"，同时改动正文其他文字仍为"正文变"；未加规则的 main 上两页都是"正文变"。本机抓取仍受 Cloudflare 拦截，规则对线上原始页面的效果要看下次每周检查（GitHub Actions）。
+- 影响：SRC-435 两页在能抓到原始页面时回到"正文一致、标记变化"。规则只认 bverwg.de 含 ECLI 的引用建议块，其他文字照常比较。
