@@ -236,7 +236,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 
 | 用途 | 模块 |
 |---|---|
-| 爱尔兰状态机 | `apps/web/lib/ireland-machine.ts` 导出的 `irelandMachine`；网页另用 `irelandResult`、`presentIrelandResult`（城镇游戏经 `ireland-module.ts` 转导出） |
+| 爱尔兰状态机 | `apps/web/lib/ireland-machine.ts` 导出的 `irelandMachine`；网页另用 `irelandResult`、`presentIrelandResult`（城镇游戏经 `ireland-module.ts` 转导出）与 `irelandSectionFieldIds`（问卷页判断分段是否因错误展开） |
 | 爱尔兰引擎（按国家） | `@uk-immigration/engine/ireland`（`packages/engine/src/ireland-full/index.ts`），另转导出 `IE_PERMISSION_KINDS`、LTR 证据 helper 与 `IePermission`、`IeTrip` 等类型 |
 | 爱尔兰参数（按国家） | `@uk-immigration/policy-data/ireland`（`packages/policy-data/src/parameters/ireland.ts`，只转导出现行法 `ireland-2026-11.ts` 与修法草案 `ireland-general-scheme-2026.ts`） |
 | 规则集元数据 | `apps/web/lib/ireland-rule-sets.ts`（两栏的规则集与时间检查项的短标题） |
