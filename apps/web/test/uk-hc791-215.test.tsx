@@ -1,0 +1,687 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
+import {
+  currentLaw2026_11 as cl,
+  policyChangelog,
+} from '@uk-immigration/policy-data';
+import type { FormKit } from '../app/uk/simulate/form-kit';
+import { DateStep } from '../app/uk/simulate/steps/date';
+import { SkilledWorkerFiveYearFields } from '../app/uk/simulate/steps/skilled-worker-settlement';
+import { ResultView } from '../components/result-view';
+import { t } from '../i18n';
+import { LocaleContext } from '../i18n/locale';
+import { punct } from '../i18n/punctuation';
+import { readPageResult } from '../lib/page-result';
+import {
+  activeUkAnswers,
+  createDraft,
+  currentEpisode,
+  draftReducer,
+} from '../lib/questionnaire';
+import type { Draft } from '../lib/questionnaire';
+import { linkedResultDraft } from '../lib/share';
+import { ukModule } from '../lib/uk-module';
+import {
+  decodeDraft,
+  draftStorage,
+  encodeDraft,
+  runSimulation,
+} from './uk-scenarios';
+
+// Task 215: Statement of Changes HC 791 (SRC-814) for Skilled Worker
+// settlement from 2027-01-27, with the date-bound questions on the date step.
+
+afterEach(() => vi.unstubAllGlobals());
+
+const CL = 'current-law-2026-11';
+const FROM = cl.values.skilledWorkerEarnedSettlementFrom.value;
+const locales = ['en', 'zh-CN'] as const;
+
+const job = (
+  validFrom: string,
+  validTo: string,
+  salary: number,
+  socCode = '2136',
+): ImmigrationEpisode => ({
+  route: 'SKILLED_WORKER',
+  role: 'MAIN',
+  validFrom,
+  validTo,
+  socCode,
+  salary,
+});
+
+function base(simulationDate: string): Draft {
+  const draft = createDraft();
+  draft.simulationDate = simulationDate;
+  draft.completed = true;
+  draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+  draft.timeline.dateOfBirth = '1990-01-15';
+  draft.timeline.nationality = 'IND';
+  draft.timeline.english = { cefrLevel: 'B2' };
+  draft.timeline.lifeInTheUk = { passed: true };
+  return draft;
+}
+
+/** 5 years completed in 2026; the permission held on 2027-01-27 ends 2027-06-30. */
+function worker(simulationDate = '2027-06-30'): Draft {
+  const draft = base(simulationDate);
+  draft.timeline.episodes = [
+    job('2021-01-01', '2024-06-30', 60000),
+    job('2024-07-01', '2027-06-30', 60000),
+    job('2027-07-01', '2030-06-30', 60000),
+  ];
+  return draft;
+}
+
+/** A care worker from before 2025-05-12, completing 5 years on 2028-03-01. */
+function careWorker(): Draft {
+  const draft = base('2028-03-01');
+  draft.timeline.episodes = [
+    job('2023-03-01', '2026-02-28', 28000, '6135'),
+    job('2026-03-01', '2029-02-28', 28000, '6135'),
+  ];
+  return draft;
+}
+
+function form(draft: Draft, locale: Locale = 'en', dispatch = vi.fn()) {
+  return {
+    draft,
+    active: draft,
+    timeline: draft.timeline,
+    current: currentEpisode(draft),
+    locale,
+    t: (key: Parameters<typeof t>[0]) => t(key, locale),
+    p: punct(locale),
+    dispatch,
+    update: (patch) => dispatch({ type: 'timeline', patch }),
+    updateEpisode: (index, patch) =>
+      dispatch({ type: 'episode', index, patch }),
+    amount: (value) => (value ? Number(value) : undefined),
+    dateField: (id, _label, value, change) => (
+      <input
+        id={id}
+        value={value}
+        onChange={(event) => change(event.target.value)}
+      />
+    ),
+    goTo: vi.fn(),
+    errors: {},
+    remove: (label) => <button>{label}</button>,
+    fieldProps: (id: string, hasHint = false) => ({
+      id,
+      'aria-invalid': undefined,
+      'aria-describedby': hasHint ? `${id}-hint` : undefined,
+    }),
+  } satisfies Partial<FormKit> as unknown as FormKit;
+}
+
+/** The rules as assessed from the draft, the local draft and `#s` / `#draft` links. */
+function readBacks(draft: Draft, locale: Locale, ids: string[], shared = true) {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  draftStorage(draft);
+  const local = draftStorage().draft!;
+  const encoded = encodeDraft(draft);
+  const linked = ['s', 'draft'].map(
+    (key) => linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+  );
+  const results = [draft, local, ...linked].map((answers) => {
+    const column = runSimulation(activeUkAnswers(answers), locale).byRuleSet[
+      CL
+    ]!;
+    return {
+      outcome: column.outcome,
+      pathwayYears: column.pathwayYears,
+      rules: ids.map((id) => column.rules.find((rule) => rule.id === id)),
+    };
+  });
+  for (const result of results.slice(1)) expect(result).toEqual(results[0]);
+  for (const answers of linked)
+    expect(answers.timeline.skilledWorkerFiveYear).toEqual(
+      shared ? draft.timeline.skilledWorkerFiveYear : undefined,
+    );
+  const page = JSON.stringify(readPageResult(ukModule, locale, encoded).result);
+  return { ...results[0], page };
+}
+
+test.each(locales)(
+  'a refusal answer is read back from the local draft, #s and #draft (%s)',
+  (locale) => {
+    const answered = worker();
+    answered.timeline.skilledWorkerFiveYear = {
+      date: '2027-06-30',
+      refused: false,
+    };
+    const pass = readBacks(answered, locale, ['CL-SW-ONE-OFF']);
+    expect(pass).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+    expect(pass.rules[0]?.status).toBe('PASS');
+    expect(pass.page).toContain(
+      locale === 'en'
+        ? 'the permission held on 2027-01-27 expires on 2027-06-30'
+        : '2027-01-27 当日持有的许可于 2027-06-30 到期',
+    );
+
+    const refused = worker();
+    refused.timeline.skilledWorkerFiveYear = {
+      date: '2027-06-30',
+      refused: true,
+    };
+    const fail = readBacks(refused, locale, ['CL-SW-ONE-OFF']);
+    expect(fail).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+    });
+    expect(fail.rules[0]?.status).toBe('FAIL');
+  },
+);
+
+test.each(locales)(
+  'an earlier draft without the answer is UNKNOWN after the reform date (%s)',
+  (locale) => {
+    const old = readBacks(worker(), locale, ['CL-SW-ONE-OFF']);
+    expect(old.outcome).toBe('INSUFFICIENT_INFORMATION');
+    expect(old.rules[0]).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining(
+        locale === 'en' ? 'is to be confirmed' : '须确认',
+      ),
+    });
+    // On the reform date itself no refusal can have happened yet.
+    const onTheDay = readBacks(worker(FROM), locale, ['CL-SW-ONE-OFF']);
+    expect(onTheDay.outcome).toBe('LIKELY_ELIGIBLE');
+  },
+);
+
+test.each(locales)(
+  'care worker earnings and the 10-year fallback read back the same (%s)',
+  (locale) => {
+    const draft = careWorker();
+    draft.timeline.skilledWorkerFiveYear = {
+      date: '2028-03-01',
+      refused: false,
+      careEarnings: true,
+    };
+    const met = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+    expect(met).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+    draft.timeline.skilledWorkerFiveYear.careEarnings = false;
+    const short = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+    expect(short).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+    });
+    expect(short.rules[0]?.explanation).toContain(
+      locale === 'en' ? 'do not reach £25,000' : '未达到 £25,000',
+    );
+  },
+);
+
+test('the date step asks only on the applicable path and binds answers to the date', () => {
+  const ids = (draft: Draft, locale: Locale = 'en') =>
+    [
+      ...renderToStaticMarkup(<DateStep form={form(draft, locale)} />).matchAll(
+        /<select id="(sw-five-year-[a-z-]+)"/g,
+      ),
+    ].map((match) => match[1]);
+  expect(ids(worker('2026-12-11'))).toEqual([]);
+  expect(ids(worker(FROM))).toEqual([]);
+  expect(ids(worker())).toEqual(['sw-five-year-refused']);
+  expect(ids(careWorker())).toEqual([
+    'sw-five-year-refused',
+    'sw-five-year-care-earnings',
+  ]);
+  const markup = renderToStaticMarkup(
+    <DateStep form={form(careWorker(), 'zh-CN')} />,
+  );
+  expect(markup).toContain(`${FROM} 当日或之后递交的 Skilled Worker 定居申请`);
+  expect(markup).toContain('截至递交日 2028-03-01 的 12 个月里');
+  expect(markup).toContain('£50,271');
+  // review215-1: SW 19.2(e)(i) covers any refused Skilled Worker settlement
+  // application made from the reform date; the numbers come from parameters.
+  expect(markup).toContain(
+    `一般须满 10 年，薪资至少 £50,271 等情形可按 5 年申请。${FROM} 起递交的任何 Skilled Worker 定居申请被拒后`,
+  );
+  expect(markup).not.toMatch(/\{(five|ten|months|from|salary)\}/);
+  const english = renderToStaticMarkup(<DateStep form={form(careWorker())} />);
+  expect(english).toContain(
+    `Once any Skilled Worker settlement application made on or after ${FROM} has been refused, a 5-year application is no longer possible`,
+  );
+  expect(english).toContain(
+    'In the 12 months to the filing date of 2028-03-01',
+  );
+
+  const dispatch = vi.fn();
+  const element = SkilledWorkerFiveYearFields({
+    form: form(careWorker(), 'en', dispatch),
+  });
+  const select = (function find(
+    node: unknown,
+  ): { props: Record<string, unknown> } | undefined {
+    if (!node || typeof node !== 'object') return undefined;
+    const props = (node as { props?: Record<string, unknown> }).props;
+    if (props?.id === 'sw-five-year-care-earnings' && props.onChange)
+      return node as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = find(child);
+      if (found) return found;
+    }
+    return undefined;
+  })(element);
+  expect(select).toBeDefined();
+  (select!.props.onChange as (event: unknown) => void)({
+    target: { value: 'yes' },
+  });
+  expect(dispatch).toHaveBeenCalledWith({
+    type: 'timeline',
+    principal: false,
+    patch: {
+      skilledWorkerFiveYear: { date: '2028-03-01', careEarnings: true },
+    },
+  });
+});
+
+test.each(locales)(
+  'review215-1: the refusal is not asked or shared where it cannot change the result (%s)',
+  (locale) => {
+    const nurse = base('2027-02-15');
+    nurse.timeline.episodes = [
+      job('2022-02-15', '2025-02-14', 31000, '2231'),
+      job('2025-02-15', '2028-02-14', 31000, '2231'),
+    ];
+    const late = worker('2027-09-01');
+    for (const draft of [nurse, late]) {
+      const markup = renderToStaticMarkup(
+        <DateStep form={form(draft, locale)} />,
+      );
+      expect(markup).not.toContain('sw-five-year-refused');
+      const answers = [true, false].map((refused) => {
+        const answered = structuredClone(draft);
+        answered.timeline.skilledWorkerFiveYear = {
+          date: draft.simulationDate,
+          refused,
+        };
+        expect(
+          activeUkAnswers(answered).timeline.skilledWorkerFiveYear,
+        ).toBeUndefined();
+        const read = readBacks(answered, locale, ['CL-SW-ONE-OFF'], false);
+        return { outcome: read.outcome, rules: read.rules };
+      });
+      expect(answers[0]).toEqual(answers[1]);
+    }
+  },
+);
+
+test.each(locales)(
+  'review215-1: an after-cut-off care worker on £55,000 and a mixed Table 3 / 3a period read back as UNKNOWN (%s)',
+  (locale) => {
+    const care = base('2030-07-01');
+    care.timeline.episodes = [
+      {
+        ...job('2025-07-01', '2028-06-30', 55000, '6135'),
+        sponsorshipCertificateDate: '2025-06-01',
+      },
+      job('2028-07-01', '2031-06-30', 55000, '6135'),
+    ];
+    care.timeline.skilledWorkerFiveYear = {
+      date: '2030-07-01',
+      refused: false,
+    };
+    const doubtful = readBacks(care, locale, ['CL-SW-FIVE-YEAR']);
+    expect(doubtful.rules[0]).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-653'],
+    });
+    const mixed = base('2027-06-01');
+    mixed.timeline.episodes = [
+      job('2022-03-01', '2025-02-28', 35000, '6131'),
+      job('2025-03-01', '2028-02-29', 35000, '2237'),
+    ];
+    mixed.timeline.skilledWorkerFiveYear = {
+      date: '2027-06-01',
+      refused: false,
+    };
+    expect(
+      readBacks(mixed, locale, ['CL-SW-FIVE-YEAR']).rules[0],
+    ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-654'] });
+  },
+);
+
+test('a moved simulation date keeps the answers with their date and asks again', () => {
+  const draft = worker();
+  draft.timeline.skilledWorkerFiveYear = { date: '2027-06-30', refused: false };
+  const moved = draftReducer(draft, { type: 'date', date: '2027-06-01' });
+  const shared = decodeDraft(encodeDraft(moved))!;
+  expect(activeUkAnswers(shared).timeline.skilledWorkerFiveYear).toEqual({
+    date: '2027-06-30',
+    refused: false,
+  });
+  expect(
+    runSimulation(activeUkAnswers(shared), 'en').byRuleSet[CL]!.rules.find(
+      (rule) => rule.id === 'CL-SW-ONE-OFF',
+    )?.status,
+  ).toBe('UNKNOWN');
+  expect(renderToStaticMarkup(<DateStep form={form(shared)} />)).toContain(
+    'Your earlier answers were for a different date.',
+  );
+  // Before the reform date the question is not asked and nothing is shared.
+  const earlier = draftReducer(draft, { type: 'date', date: '2026-12-11' });
+  expect(
+    activeUkAnswers(earlier).timeline.skilledWorkerFiveYear,
+  ).toBeUndefined();
+});
+
+test('the share boundary rejects malformed answers', () => {
+  const draft = worker();
+  const encode = (value: unknown) =>
+    btoa(JSON.stringify(value))
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '');
+  const withAnswer = (answer: unknown) =>
+    encode({
+      ...draft,
+      timeline: { ...draft.timeline, skilledWorkerFiveYear: answer },
+    });
+  expect(
+    decodeDraft(withAnswer({ date: '2027-06-30', refused: false })),
+  ).toBeDefined();
+  expect(decodeDraft(withAnswer({ refused: false }))).toBeUndefined();
+  expect(
+    decodeDraft(withAnswer({ date: '2027-06-30', refused: 'no' })),
+  ).toBeUndefined();
+  expect(
+    decodeDraft(withAnswer({ date: '2027-06-30', careEarnings: '' })),
+  ).toBeUndefined();
+  expect(decodeDraft(withAnswer(null))).toBeUndefined();
+});
+
+test('the principal’s answers are asked and shared for a Skilled Worker principal', () => {
+  const principal = worker().timeline;
+  const draft = base('2027-06-30');
+  draft.timeline.episodes = [
+    {
+      route: 'SKILLED_WORKER',
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+      validFrom: '2021-01-01',
+      validTo: '2030-06-30',
+    },
+  ];
+  draft.principal = {
+    ...principal,
+    skilledWorkerFiveYear: { date: '2027-06-30', refused: false },
+  };
+  draft.principalScreening = draft.screening;
+  draft.principalCompleted = true;
+  const markup = renderToStaticMarkup(<DateStep form={form(draft)} />);
+  expect(markup).toContain('id="principal-sw-five-year-refused"');
+  expect(markup).toContain('Principal applicant’s settlement under HC 791');
+  expect(activeUkAnswers(draft).principal?.skilledWorkerFiveYear).toEqual({
+    date: '2027-06-30',
+    refused: false,
+  });
+  const column = runSimulation(activeUkAnswers(draft), 'en').byRuleSet[CL]!;
+  expect(column).toMatchObject({ outcome: 'LIKELY_ELIGIBLE' });
+  expect(column.decidedBy).toContain('CL-SW-PARTNER-5Y');
+});
+
+test('the policy changelog gives HC 791 its effective date in both languages', () => {
+  const entry = policyChangelog.find((change) => change.date === FROM)!;
+  expect(entry.title).toContain('HC 791');
+  expect(entry.summary).toContain('£50,271');
+  expect(entry.summaryEn).toContain(`applications from ${FROM}`);
+  expect(entry.sources.map((source) => source.srcId)).toContain('SRC-814');
+});
+
+test.each(locales)(
+  'review215-1: the result page notes HC 791 when the Skilled Worker filing is before %s only (%s)',
+  (locale) => {
+    const notice = t('result.swHc791Notice', locale);
+    expect(notice).toContain(FROM);
+    expect(notice).toContain('HC 791');
+    expect(notice).toContain('SRC-814 Implementation');
+    const shown = (draft: Draft) => {
+      const encoded = encodeDraft(draft);
+      const pages = [
+        readPageResult(ukModule, locale, draft),
+        ...['s', 'draft'].map((key) =>
+          readPageResult(
+            ukModule,
+            locale,
+            linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+          ),
+        ),
+        readPageResult(ukModule, locale, encoded),
+      ];
+      const seen = pages.map(({ result }) =>
+        renderToStaticMarkup(
+          <LocaleContext value={{ locale, setLocale: () => {} }}>
+            <ResultView country={ukModule} result={result!} draft={draft} />
+          </LocaleContext>,
+        ).includes(notice.slice(0, 40)),
+      );
+      expect(new Set(seen).size).toBe(1);
+      return seen[0];
+    };
+    // 5 years complete on 2027-01-10: the earliest filing is before FROM.
+    const early = base('2026-12-11');
+    early.timeline.episodes = [job('2022-01-10', '2027-03-31', 45000)];
+    expect(shown(early)).toBe(true);
+    // Filing from FROM is already under HC 791.
+    expect(shown(worker('2027-06-30'))).toBe(false);
+    // Not a Skilled Worker 5-year filing (a partner, or earlier Long Residence).
+    const partner = base('2026-12-11');
+    partner.timeline.episodes = [
+      { ...job('2022-01-10', '2027-03-31', 45000), role: 'DEPENDANT' },
+    ];
+    expect(shown(partner)).toBe(false);
+  },
+);
+
+test.each(locales)(
+  'review215-3 decisions 1–2: a "yes" or "no" to the list question reads back the three ways (%s)',
+  (locale) => {
+    const grant = (
+      validFrom: string,
+      validTo: string,
+      extra: Partial<ImmigrationEpisode>,
+    ): ImmigrationEpisode => ({
+      ...job(validFrom, validTo, 36000, '2112'),
+      ...extra,
+    });
+    const salary = (
+      previous: Partial<ImmigrationEpisode>,
+      answer?: boolean,
+    ) => {
+      const draft = base('2028-06-01');
+      draft.timeline.episodes = [
+        grant('2024-06-01', '2026-05-31', {
+          sponsorshipCertificateDate: '2024-05-01',
+          ...previous,
+        }),
+        grant('2026-06-01', '2029-05-31', {
+          sponsorshipCertificateDate: '2026-05-01',
+          immigrationSalaryList: answer,
+        }),
+      ];
+      return readBacks(draft, locale, ['CL-SW-SALARY']).rules[0];
+    };
+    // Decision 1: the previous grant's list status cannot be established.
+    for (const answer of [true, undefined])
+      expect(salary({ socCode: undefined }, answer)).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-655'],
+      });
+    // Decision 2: a "no", with the previous grant sponsored on the list.
+    expect(salary({ immigrationSalaryList: true }, false)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-655'],
+    });
+    const hint = t('episodes.immigrationSalaryListHint', locale);
+    expect(hint).toContain(locale === 'en' ? '"yes" or "no"' : '“是”或“否”');
+  },
+);
+
+// Moved from uk-hc791-215.test.ts (review215-3 decision 7). Task 215,
+// review215-2: the answers behind the Immigration Salary List
+// readings (PD-655) and the SW 21.2(a) window of the Earned Settlement
+// transitional rules read back the same from the draft, the local draft and
+// `#s` / `#draft` links.
+describe('review215-2', () => {
+  const locales = ['en', 'zh-CN'] as const;
+
+  const job = (
+    validFrom: string,
+    validTo: string,
+    salary: number,
+    socCode: string,
+    extra: Partial<ImmigrationEpisode> = {},
+  ): ImmigrationEpisode => ({
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    validFrom,
+    validTo,
+    socCode,
+    salary,
+    ...extra,
+  });
+
+  function base(simulationDate: string, episodes: ImmigrationEpisode[]): Draft {
+    const draft = createDraft();
+    draft.simulationDate = simulationDate;
+    draft.completed = true;
+    draft.screening = { criminality: 'no', breach: 'no', debt: 'no' };
+    draft.timeline.dateOfBirth = '1990-01-15';
+    draft.timeline.nationality = 'IND';
+    draft.timeline.english = { cefrLevel: 'B2' };
+    draft.timeline.lifeInTheUk = { passed: true };
+    draft.timeline.episodes = episodes;
+    return draft;
+  }
+
+  /** The rule as assessed from the draft, the local draft and `#s` / `#draft`. */
+  function readBack(
+    draft: Draft,
+    locale: Locale,
+    ruleSet: 'current-law-2026-11' | 'earned-settlement-2026-11',
+    id: string,
+  ) {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+      removeItem: (key: string) => storage.delete(key),
+    });
+    draftStorage(draft);
+    const encoded = encodeDraft(draft);
+    const sources = [
+      draft,
+      draftStorage().draft!,
+      ...['s', 'draft'].map(
+        (key) => linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+      ),
+    ];
+    const results = sources.map((answers) =>
+      runSimulation(activeUkAnswers(answers), locale).byRuleSet[
+        ruleSet
+      ]!.rules.find((rule) => rule.id === id),
+    );
+    for (const result of results.slice(1)) expect(result).toEqual(results[0]);
+    return results[0];
+  }
+
+  test.each(locales)(
+    'review215-2 risks 1–2: list readings after the deletion read back the same (%s)',
+    (locale) => {
+      const salary = (episodes: ImmigrationEpisode[]) =>
+        readBack(
+          base('2029-01-01', episodes),
+          locale,
+          'current-law-2026-11',
+          'CL-SW-SALARY',
+        );
+      // A single listed grant: the readings agree at £60,000.
+      const single = (pay: number) => [
+        job('2026-06-01', '2031-05-31', pay, '2112', {
+          sponsorshipCertificateDate: '2026-05-01',
+        }),
+      ];
+      const high = salary(single(60000));
+      expect(high?.status).toBe('PASS');
+      expect(high?.pendingDetails).toBeUndefined();
+      expect(salary(single(36000))).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-655'],
+      });
+      // The list question answered "yes" for the latest grant only.
+      const answered = salary([
+        job('2025-06-01', '2028-05-31', 36000, '2136', {
+          sponsorshipCertificateDate: '2025-05-15',
+        }),
+        job('2028-06-01', '2031-05-31', 36000, '2112', {
+          sponsorshipCertificateDate: '2026-11-01',
+          immigrationSalaryList: true,
+        }),
+      ]);
+      expect(answered).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-655'],
+      });
+      expect(answered?.assumptions?.join('')).toContain(
+        locale === 'en'
+          ? 'the "most recent permission" is the latest grant itself'
+          : '"最近一次许可"即这段许可本身',
+      );
+    },
+  );
+
+  test.each(locales)(
+    'review215-2 risk 4 and suggestion 4: the SW 21.2(a) window and the CoS hint read back the same (%s)',
+    (locale) => {
+      const care = (date: string, cos?: string) =>
+        readBack(
+          base(date, [
+            job('2019-01-01', '2025-05-11', 26000, '6135'),
+            job('2025-05-12', '2031-05-11', 26000, '6135', {
+              ...(cos ? { sponsorshipCertificateDate: cos } : {}),
+            }),
+          ]),
+          locale,
+          'earned-settlement-2026-11',
+          'ES-TRANSITIONAL-CARE-WORKER',
+        );
+      expect(care('2029-01-01')?.status).toBe('PASS');
+      expect(care('2031-01-01', '2025-05-12')).toMatchObject({
+        status: 'FAIL',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'The earliest permission in the 5-year qualifying period (from 2026-01-01)'
+            : '5 年合格期（2026-01-01 起）内最早的许可',
+        ),
+      });
+      expect(care('2031-01-01')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'You can add the CoS issue date for the permission from 2025-05-12'
+            : '可补填 2025-05-12 起那段许可的 CoS 签发日',
+        ),
+      });
+    },
+  );
+
+  test.each(locales)(
+    'review215-2 risk 2: the list question hint names the deletion date (%s)',
+    (locale) => {
+      const hint = t('episodes.immigrationSalaryListHint', locale);
+      expect(hint).toContain('HC 791');
+      expect(hint).toContain(cl.values.skilledWorkerIslDeletedFrom.value);
+    },
+  );
+});

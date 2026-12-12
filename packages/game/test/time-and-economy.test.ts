@@ -14,6 +14,7 @@ import {
 } from '../src';
 import type { GameEvent, GameState, Text } from '../src';
 import { balance as b } from '../src/balance';
+import { addDays } from '../src/calendar';
 import { commonEvents, systemEvents } from '../src/events/common';
 import { policyStories } from '../src/events/policy';
 import { heartEvents, townHeartLetters } from '../src/npcs';
@@ -107,16 +108,24 @@ describe('11.2 news and the old-rules window', () => {
     expect(story.until).toBe(
       currentLaw2026_11.values.skilledWorkerPre2024ApplicationsBefore.value,
     );
+    // Task 215: HC 791 (APP SW2) moved the deadline from 4 April 2030 to
+    // 4 April 2035; the letter follows the policy cutoff.
+    const until = story.until!;
+    const year = until.slice(0, 4);
+    expect(until).toBe(`${year}-04-04`);
     expect(receive(at('2029-10-03'), story.event).pendingEvent).toBeUndefined();
-    const before = receive(at('2030-04-03'), story.event);
+    expect(receive(at('2030-04-04'), story.event).pendingEvent).toBe(
+      story.event.id,
+    );
+    const before = receive(at(addDays(until, -1)), story.event);
     expect(before.pendingEvent).toBe(story.event.id);
-    expect(currentEvent(before)?.text.zhCN).toContain('2030年4月4日前');
-    expect(currentEvent(before)?.text.en).toContain('before 4 April 2030');
+    expect(currentEvent(before)?.text.zhCN).toContain(`${year}年4月4日前`);
+    expect(currentEvent(before)?.text.en).toContain(`before 4 April ${year}`);
     expect(resolve(before, 'check').timeline).toEqual(before.timeline);
-    for (const date of ['2030-04-04', '2030-04-05'])
+    for (const date of [until, addDays(until, 1)])
       expect(receive(at(date), story.event).pendingEvent).toBeUndefined();
-    const expiredDay = at('2030-01-15');
-    expiredDay.day.date = '2030-04-04';
+    const expiredDay = at(`${year}-01-15`);
+    expiredDay.day.date = until;
     expect(receive(expiredDay, story.event).pendingEvent).toBeUndefined();
     for (const character of ['hong-kong-bno', 'family-partner'])
       expect(

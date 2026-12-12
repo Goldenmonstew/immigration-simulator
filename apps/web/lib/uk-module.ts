@@ -6,6 +6,7 @@ import {
   type SimulationResult,
 } from '@uk-immigration/engine';
 import {
+  currentLaw2026_11,
   PARAMETERS,
   policyChangelog,
   ROUTE_GROUPS,
@@ -59,7 +60,7 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
       runPrincipalSimulation(activeUkAnswers(draft), locale);
     return result ? ukResult(result, locale) : undefined;
   },
-  resultNotes(draft) {
+  resultNotes(draft, result) {
     const episode = draft && currentEpisode(draft);
     const notices: TranslationKey[] = ['policy.hypothesis'];
     if (
@@ -67,6 +68,22 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
       ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION')
     )
       notices.push('result.protectionNotice');
+    // A Skilled Worker main applicant's earliest filing under current law is
+    // before HC 791 applies (SRC-814 Implementation, p6; review215-1).
+    const reform =
+      currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
+    if (
+      result?.columns.some(({ id, pathways }) =>
+        pathways.some(
+          (pathway) =>
+            id === currentLaw2026_11.ruleSetId &&
+            pathway.decidedBy?.includes('CL-SW-RESIDENCE-5Y') &&
+            !!pathway.earliestDate &&
+            pathway.earliestDate < reform,
+        ),
+      )
+    )
+      notices.push('result.swHc791Notice');
     return { notices, dependant: episode?.role === 'DEPENDANT' };
   },
   advice: {

@@ -1,4 +1,7 @@
-import { newZealand2026_11 as nz } from '@uk-immigration/policy-data';
+import {
+  newZealand2026_11 as nz,
+  nzResidentParameters,
+} from '@uk-immigration/policy-data';
 import { addDays, addYears } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
 import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
@@ -131,6 +134,8 @@ export type NzPathway = PilotPathway<NzPathwayId>;
 export type NzResult = PilotResult<NzPathwayId>;
 
 const v = nz.values;
+const approvedBefore = nzResidentParameters.commitmentApprovedBefore.value;
+const suspendedFrom = nzResidentParameters.commitmentSuspendedFrom.value;
 const INVESTOR = new Set<NzResidentCategory>(['aip-growth', 'aip-balanced']);
 const n = (x: number) => x.toLocaleString('en');
 
@@ -355,8 +360,8 @@ export function evaluateNewZealandTime(
         'Character, and meeting conditions under s49(1) or s50 (RV2.5(d)–(e))',
       ),
       L(
-        '投资、在新西兰经营或安家等其他表明承诺的方式（RV2.5.10–RV2.5.20），以及居民签证已到期的前持有人（RV2.5(a)(ii)）',
-        'The other ways to show commitment, such as investment, a business or a base in New Zealand (RV2.5.10–RV2.5.20), and former holders whose resident visa has expired (RV2.5(a)(ii))',
+        `投资、在新西兰经营或安家等其他表明承诺的方式（RV2.5.10–RV2.5.20；新投资方式 RV2.5.10(a)(ii) 和经营 RV2.5.15 只适用于 ${approvedBefore} 前获批居民签证的人，${suspendedFrom} 起递交的申请不能再用投资或经营），以及居民签证已到期的前持有人（RV2.5(a)(ii)）`,
+        `The other ways to show commitment, such as investment, a business or a base in New Zealand (RV2.5.10–RV2.5.20; the newer investment route RV2.5.10(a)(ii) and business RV2.5.15 only for resident visas approved before ${approvedBefore}, and no investment or business for applications made on or after ${suspendedFrom}), and former holders whose resident visa has expired (RV2.5(a)(ii))`,
       ),
     ];
     if (hasPrv) {

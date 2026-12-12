@@ -21,6 +21,9 @@ export { clScope } from './current-law/scope';
 export {
   skilledWorkerResidence,
   clSwResidence5Y,
+  clSwFiveYear,
+  clSwOneOff,
+  clSwResidence10Y,
   clSwSalary,
   clSwGoingRate,
   skilledWorkerPartnerResidence,

@@ -10,6 +10,7 @@ import type { FormKit } from '../form-kit';
 import { FamilyMaintenanceFields } from './family-maintenance';
 import {
   SkilledWorkerChildBirthFields,
+  SkilledWorkerFiveYearFields,
   SkilledWorkerRowEFields,
 } from './skilled-worker-settlement';
 
@@ -55,6 +56,10 @@ export function DateStep({ form }: { form: FormKit }) {
           principal={principal}
         />
       ))}
+      <SkilledWorkerFiveYearFields form={form} />
+      {principal && (
+        <SkilledWorkerFiveYearFields form={form} principal={principal} />
+      )}
       <p>
         {t('date.incomeWindow')}
         {p.colon}

@@ -53,7 +53,9 @@ export {
 } from './residence';
 export { skilledWorkerApplication } from './rules/current-law/sw-application';
 export {
+  activeSkilledWorkerFiveYear,
   activeSkilledWorkerRowE,
+  skilledWorkerFiveYearFields,
   skilledWorkerSettlementFields,
 } from './rules/current-law/skilled-worker';
 export type {
