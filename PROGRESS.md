@@ -2558,6 +2558,7 @@
 | 3700 | 审核修正（Codex review222-2 问题、建议）：NZ-TRAVEL／NZ-P1-3 是否列 PD-660／661，改为比较较长期限的结论与月数——不计该读法涉及的方式重评永居后，NZ-P1-3 的状态或所给月数（一般 12 个月、特别条款 24 个月）不同就列。补审核的复现（两段在境 347 天与 62 天，伴侣或外派依据，主张新投资方式：计入时 12 个月、不计时 24 个月，均为满足）；回归用例改为中英文逐项断言主张与不主张时的 NZ-TRAVEL 状态、NZ-P1-3 状态、月数与待定细节，保留此前三个反例与只靠投资的情形；修正前新用例失败；政策页条件不变；PD-660／661 说明同步 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`docs/pending-details.md` |
 | 3701 | 任务 222 报告补"审核修正（Codex review222-2）"一节：问题与建议对应 `3d3d38e8` 与中英文表格用例，风险（澳大利亚到埠签证口径）维持拟任务 224 的提案；复现、修正前失败、政策页逐字节对比与验证命令 | `docs/tasks/reports/222-nz-rv25-review-fixes.md` |
 | 3702 | 审核修正（Codex review222-3 风险 1、建议）：居民签证已不再有效（如在境外时旅行条件已到期）就不能变更旅行条件（SRC-230 RV3.1），这时 NZ-TRAVEL／NZ-P1-3 不再列 PD-660／661——此前 NZ-P1-2 与 NZ-TRAVEL 主张与否都不满足，只因 NZ-P1-3 仍给 12 或 24 个月而列出两项读法。补审核复现的中英文回归（第 2 轮 12 或 24 个月情形、旅行条件 2027-05-22 到期、2027-05-10 起在境外；伴侣与外派依据）：NZ-TRAVEL 与 NZ-P1-2 不满足，各条件、路径与假设都不列；修正前失败；政策页输出不变；PD-660／661 说明同步 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`docs/pending-details.md` |
+| 3703 | 任务 222 报告补"审核修正（Codex review222-3）"一节：风险 1 与建议对应 `57953a2a` 与中英文回归，风险 2（澳大利亚到埠签证口径）维持拟任务 224 的提案；复现、修正前失败、政策页逐字节对比与验证命令；发现：签证已失效时 NZ-P1-3 的说明仍给 12 或 24 个月 | `docs/tasks/reports/222-nz-rv25-review-fixes.md` |
 
 ## 2026-12-13 任务 223
 

@@ -212,3 +212,50 @@
 ### 4. 发现与建议（范围外，没有实现）
 
 - 无新增。
+
+## 审核修正（Codex review222-3）
+
+Codex 第 3 轮复审结论"通过"，无问题项；列 2 项风险、1 条建议。风险 1 可修，按建议补回归；风险 2 为澳大利亚到埠签证口径，复审认为拟任务 224 的提案合理，本轮不改。
+
+| 审核项 | 处理 | 提交 | 回归测试 |
+|---|---|---|---|
+| 风险 1：境外时旅行条件已到期、签证不再有效，NZ-P1-2 与 NZ-TRAVEL 主张与否都不满足，NZ-P1-3 仍给 12 或 24 个月，投资一侧仍列 PD-660／661 | 已修 | `57953a2a` | 引擎 `task 222: a partner or secondment variation that rests on the permanent residence readings` › `lists neither reading once the visa has expired abroad`（中英文） |
+| 风险 2：澳大利亚到埠签证口径（拟任务 224） | 未改，提案维持 | — | — |
+| 建议：补已失效境外签证的回归，断言旅行路径不满足、条件、路径与假设都不列 | 已做 | `57953a2a` | 同上 |
+
+### 1. 做了什么（按 commit 列）
+
+#### `57953a2a` Fix：居民签证已失效不能变更旅行条件时不列 PD-660／661（PROGRESS 3702，风险 1、建议）
+
+- 依据：SRC-230 RV3.1 规定旅行条件只能在居民签证有效时变更；在境外者须当前旅行条件尚未到期。签证不再有效时，12 个月与 24 个月都不能获批，结果不取决于投资或经营的读法。
+- `travelPath` 在签证已不再有效（NZ-P1-2 所用的 `valid` 为否）时不保留任何读法；其余情形仍按第 2 轮的口径，比较较长期限的结论与月数。
+- 回归（中英文）：审核的复现，即第 2 轮 12 或 24 个月的情形把旅行条件到期日改为 2027-05-22，模拟日 2027-05-29，2027-05-10 起在境外，前居民记录无异常；伴侣与外派依据各一。
+  - NZ-P1-3 仍随投资给 12 或 24 个月；
+  - 主张与否，NZ-TRAVEL 与 NZ-P1-2 都不满足；
+  - 所有条件、路径待定细节与假设都不列 PD-660／661。
+- `docs/pending-details.md` 的 PD-660、PD-661 说明补"居民签证仍有效可以变更（RV3.1）"。
+
+#### 本节（PROGRESS 3703）
+
+随报告 commit 提交。
+
+### 2. 怎么验证的
+
+- 先复现（临时测试，已删除）：伴侣与外派依据都得到审核所说的结果。修正后两边都不列，NZ-P1-3 的月数与各项状态不变。
+- 修正前失败：新用例在 `5e40aaaa` 的源文件上失败（中英文，主张投资一侧列出两项），修正后通过。
+- 政策页：临时测试导出 `newZealandPolicy` 的条件、变更日志与来源，与 `5e40aaaa` 逐字节相同。
+- 命令（均在本工作目录）：
+  - `packages/engine`：`npx vitest run test/new-zealand-resident.test.ts test/new-zealand-full.test.ts test/new-zealand.test.ts test/new-zealand-family.test.ts test/new-zealand-skilled.test.ts`：414 项通过。
+  - `apps/web`：`npx vitest run test/new-zealand.test.tsx` 64 项通过。
+  - 只读核对（未更新快照，`--maxWorkers=1`）：`new-zealand-compat.test.ts` 26 项、`source-page-links.test.ts -t nz` 4 项（其余 83 项跳过），通过，快照文件未变。
+  - `pnpm --filter @uk-immigration/engine typecheck` 退出码 0；改动文件的 `npx eslint` 退出码 0，`npx prettier --check` 通过。本轮未改网页代码。
+- 预计基线变化：无。只有主张投资、旧商业投资或经营，又按伴侣或外派依据申请变更的情形会走到改动的判断，现有 fixtures 与游戏角色包都不主张这些方式；政策页输出不变。
+
+### 3. 没做或没验证的
+
+- 没跑全量测试、`pnpm baselines:update`、构建、e2e 与浏览器视觉验收，交统筹；没有 push。
+- 澳大利亚到埠签证口径仍按拟任务 224 的提案处理，本轮未改。
+
+### 4. 发现与建议（范围外，没有实现）
+
+- NZ-P1-3 是提示项，签证已失效时仍按在境天数与特别条款给出 12 或 24 个月的说明。可考虑在 NZ-P1-2 不满足时让 NZ-P1-3 的说明提示须按 RV4 重新申请，本轮未改。
