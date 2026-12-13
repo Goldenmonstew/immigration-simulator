@@ -2551,3 +2551,11 @@
 | 3193 | 任务 216 合并后复查建议 1：新西兰政策依据页变更日志补 RV2.5 两项——`commitmentApprovedBefore`（新投资方式与经营须在该日前获批居民签证，旧 Business Investor 不受限，PD-661）与 `commitmentSuspendedFrom`（该日起递交的申请不能再用投资或经营，此前递交的按递交时条文，PD-660）；日期与来源取参数，中英文文案不含日期；测试断言日期、来源、文案与页面渲染 | `apps/web/lib/new-zealand-policy.ts`、`apps/web/i18n/countries/new-zealand.ts`、`apps/web/test/new-zealand.test.tsx` |
 | 3194 | 任务 216 合并后复查建议 2：问卷状态机单测直接断言 `otherCommitments` 提示的日期插值——主申请人（`nz-resident-prv-otherCommitments`）与同表成员本人申请（`nz-common-dependants-0-prvApplication-prv-otherCommitments`）的中英文提示等于文案按参数替换 `{approvedBefore}`、`{suspendedFrom}` 后的结果、不含 `{`；去掉 `withDates` 时该用例失败 | `apps/web/test/new-zealand-machine.test.ts` |
 | 3195 | 任务 222 报告 `docs/tasks/reports/222-nz-rv25-review-fixes.md`：四段，含审核项与处理对照表、各项复现结论（风险 1 B 与风险 2 的审核输入缺字段，补字段后复现）、修正前新用例失败的核对、政策页条件对比与预计无基线变化；同时把 PROGRESS 3192 与风险 2 测试注释中 RV3.20 的来源编号改为引擎 NZ-P1-3 所引的 SRC-230 | `docs/tasks/reports/222-nz-rv25-review-fixes.md`、`PROGRESS.md`、`packages/engine/test/new-zealand-resident.test.ts` |
+## 2026-12-13 任务 219
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3156 | 任务 216 报告的两条小修正：SRC-082 定位改为 USCIS 新的小节名 "Fill Out and File a Form Online Using a Guided Workflow"；新西兰 NZ-P9-1 提示补 BN7.10 的 Build-to-Rent 自住排除，NZ-P9-1-FUNDS 提示补 BN6 新增的"提名资金须真实打算变现、经银行转入并投向认可投资"，附测试 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`apps/web/test/__snapshots__/united-states.test.tsx.snap` |
+| 3157 | 任务 219 报告 `docs/tasks/reports/219-small-fixes.md` | `docs/tasks/reports/219-small-fixes.md` |
+| 3158 | 审核修正（review219-1）：NZ-P9-1 中文改为"主申请人本人，或同一申请中任何人的家人或亲属"，英文 "lives in" 改为 "resides in"，英文断言改为整句；报告第 1、3 节与 PROGRESS 3156 的文件列表改正，报告补第 5 节 | `packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |
+| 3159 | 审核修正（review219-2）：报告第 1 节的测试描述改为两条检查中英文都断言整句，补 review219-1 的提交号与 PROGRESS 编号，第 5 节补重跑结果，加第 6 节 | `docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |

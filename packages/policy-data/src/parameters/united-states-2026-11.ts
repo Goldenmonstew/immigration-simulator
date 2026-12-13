@@ -241,7 +241,7 @@ export const unitedStatesFullSources = {
   onlineFiling: [
     source(
       'SRC-082',
-      'Forms Available to File Online, Fill Out Form Online (N-400) and Upload Completed PDF Online (I-485, I-751)',
+      'Forms Available to File Online, Fill Out and File a Form Online Using a Guided Workflow (N-400) and Upload Completed PDF Online (I-485, I-751)',
       'https://www.uscis.gov/file-online/forms-available-to-file-online',
     ),
   ],

@@ -75,9 +75,9 @@ exports[`baseline us / EB-5 old share assessment / I-829 with a known pre-switch
 
 exports[`baseline us / pre-212(e) input, draft and share / employment / adjustment planned concurr… 1`] = `
 {
-  "input": "9527941275893d170fff2370061f531df99a3575c06f1ba956df709275ebc609",
-  "saved": "9527941275893d170fff2370061f531df99a3575c06f1ba956df709275ebc609",
-  "shared": "9527941275893d170fff2370061f531df99a3575c06f1ba956df709275ebc609",
+  "input": "9ce6e3d3ea741098a9263fcd3ea4fbf21a6d2d7035e85714cf254201e84b423e",
+  "saved": "9ce6e3d3ea741098a9263fcd3ea4fbf21a6d2d7035e85714cf254201e84b423e",
+  "shared": "9ce6e3d3ea741098a9263fcd3ea4fbf21a6d2d7035e85714cf254201e84b423e",
 }
 `;
 
@@ -91,9 +91,9 @@ exports[`baseline us / pre-212(e) input, draft and share / employment / adjustme
 
 exports[`baseline us / pre-212(e) input, draft and share / employment / adjustment unavailable at … 1`] = `
 {
-  "input": "b82d768e3f3d24f31d9dedf9a4467e1ef507c463dec0d83f64db0aad59274636",
-  "saved": "b82d768e3f3d24f31d9dedf9a4467e1ef507c463dec0d83f64db0aad59274636",
-  "shared": "b82d768e3f3d24f31d9dedf9a4467e1ef507c463dec0d83f64db0aad59274636",
+  "input": "159785e44d034c8751dc759fe20d815cc9ecbd6d90e20e830a432fc0d9c655c1",
+  "saved": "159785e44d034c8751dc759fe20d815cc9ecbd6d90e20e830a432fc0d9c655c1",
+  "shared": "159785e44d034c8751dc759fe20d815cc9ecbd6d90e20e830a432fc0d9c655c1",
 }
 `;
 
@@ -139,9 +139,9 @@ exports[`baseline us / pre-212(e) input, draft and share / family / adjustment r
 
 exports[`baseline us / pre-212(e) input, draft and share / family / adjustment visa unavailable at… 1`] = `
 {
-  "input": "0d9e6e7b9a99ee483b5adc397267ae1d954862df50a024fc60585edbf021b978",
-  "saved": "0d9e6e7b9a99ee483b5adc397267ae1d954862df50a024fc60585edbf021b978",
-  "shared": "0d9e6e7b9a99ee483b5adc397267ae1d954862df50a024fc60585edbf021b978",
+  "input": "1f90b56e57595f0488957ac69513dc19cabb526e7fa3d3eec75dda842029a2a0",
+  "saved": "1f90b56e57595f0488957ac69513dc19cabb526e7fa3d3eec75dda842029a2a0",
+  "shared": "1f90b56e57595f0488957ac69513dc19cabb526e7fa3d3eec75dda842029a2a0",
 }
 `;
 
