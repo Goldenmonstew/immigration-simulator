@@ -1082,6 +1082,51 @@ test('renewal and first registration dates are shown but never written back', ()
   });
 });
 
+// review212-2 risk 4: the family date type is the engine's reading of a
+// first registration. Direct registration as an Irish citizen's spouse is
+// one whatever the stage answer, as `run` takes a draft the page would not
+// pass (ie.error.familySpouseRegistration).
+test('family date types follow the engine’s reading of a first registration', () => {
+  const spouse = (familyStage?: IrelandDraft['familyStage']) =>
+    draftOf(['IE-STAMP4-IRISH-FAMILY'], {
+      dateOfBirth: '1990-01-01',
+      currentLocation: 'state',
+      permissions: [],
+      trips: [],
+      registration,
+      familyStage,
+      family: {
+        relationship: 'spouse',
+        sponsorIrish: true,
+        livingTogether: true,
+        establishedFamilyPermission: true,
+        application: {
+          channel: 'spouse-registration',
+          entryOrConversionValid: true,
+          familyEvidenceComplete: true,
+          addressEvidence: true,
+          renewalInsuranceRequired: false,
+          insurance: {
+            kind: 'private',
+            coversRequiredPeople: true,
+            hospitalAndMedical: true,
+            coverageMonths: 12,
+          },
+        },
+      },
+    });
+  for (const stage of [undefined, 'application', 'first'] as const)
+    expect(pathwayOf(spouse(stage), 'IE-STAMP4-IRISH-FAMILY'), stage).toMatchObject({
+      status: 'MET',
+      dates: [date('approval', today, false)],
+    });
+  // The renewal opens with the IRP renewal window.
+  expect(pathwayOf(spouse('renewal'), 'IE-STAMP4-IRISH-FAMILY')).toMatchObject({
+    status: 'MET',
+    dates: [date('renewalWindow', today, false)],
+  });
+});
+
 test('naturalisation template: barriers as answered, age on the date and the draft bill column', () => {
   // Not living in the State (A04) bars both columns' time-only dates.
   const abroad = naturalisation({ currentLocation: 'elsewhere' });

@@ -237,7 +237,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 | 用途 | 模块 |
 |---|---|
 | 爱尔兰状态机 | `apps/web/lib/ireland-machine.ts` 导出的 `irelandMachine`；网页另用 `irelandResult`、`presentIrelandResult`（城镇游戏经 `ireland-module.ts` 转导出）与 `irelandSectionFieldIds`（问卷页判断分段是否因错误展开） |
-| 爱尔兰引擎（按国家） | `@uk-immigration/engine/ireland`（`packages/engine/src/ireland-full/index.ts`），另转导出 `IE_PERMISSION_KINDS`、LTR 证据 helper 与 `IePermission`、`IeTrip` 等类型 |
+| 爱尔兰引擎（按国家） | `@uk-immigration/engine/ireland`（`packages/engine/src/ireland-full/index.ts`），另转导出 `IE_PERMISSION_KINDS`、LTR 证据 helper、家庭首次登记的判定 `isFirstFamilyRegistration` 与 `IePermission`、`IeTrip` 等类型 |
 | 爱尔兰参数（按国家） | `@uk-immigration/policy-data/ireland`（`packages/policy-data/src/parameters/ireland.ts`，只转导出现行法 `ireland-2026-11.ts` 与修法草案 `ireland-general-scheme-2026.ts`） |
 | 规则集元数据 | `apps/web/lib/ireland-rule-sets.ts`（两栏的规则集与时间检查项的短标题） |
 
@@ -292,7 +292,7 @@ App 三个模板建议的范围：
 
 ### 日期类型与回写
 
-日期类型按路径自己那一步的"本次评估的是"（阶段答案）判断：首次登记在获批之后，续期按 IRP 线上续期开放日（`IRP-RENEWAL-WINDOW`），两者都不是申请日。
+日期类型按路径自己那一步的"本次评估的是"（阶段答案）判断：首次登记在获批之后，续期按 IRP 线上续期开放日（`IRP-RENEWAL-WINDOW`），两者都不是申请日。两条家庭路径的首次登记取引擎的判定（`isFirstFamilyRegistration`，按传给引擎的请求）：直接以爱尔兰公民配偶身份登记（`spouse-registration`）只要不是续期，阶段答案为空或"申请"时也按首次登记评估；阶段选首次登记、但渠道没有首次登记的，按申请评估。问卷页的校验拦下这两种组合（`ie.error.familySpouseRegistration`、`ie.error.familyFirstChannel`），不经校验直接 `run` 时日期类型仍与引擎一致。
 
 | 路径 | 日期 | 类型 | 回写 |
 |---|---|---|---|

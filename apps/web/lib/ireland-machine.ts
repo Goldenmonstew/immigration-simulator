@@ -14,6 +14,7 @@ import {
   IRELAND_FULL_PATHWAY_TITLES,
   evaluateIrelandDraftBill,
   evaluateIrelandFull,
+  isFirstFamilyRegistration,
   ltrCovidCoverage,
   ltrDependentResidenceStart,
   ltrRenewalGapEvidence,
@@ -228,10 +229,17 @@ function stageOf(draft: IrelandDraft, id: IrelandFullPathwayId) {
     case 'IE-STAMP4-57':
       return draft.workStage;
     case 'IE-STAMP4-INDEPENDENT-FAMILY':
-    case 'IE-STAMP4-IRISH-FAMILY':
-      return draft.familyStage === 'application'
-        ? undefined
-        : draft.familyStage;
+    case 'IE-STAMP4-IRISH-FAMILY': {
+      // As the engine reads the request: direct registration as an Irish
+      // citizen's spouse is a first registration unless it is a renewal,
+      // whatever the stage answer.
+      const family = irelandRequest(draft, id).family;
+      return isFirstFamilyRegistration(family)
+        ? 'first'
+        : family?.application?.registrationStage === 'renewal'
+          ? 'renewal'
+          : undefined;
+    }
     case 'IE-STAMP5':
       return draft.stamp5Stage;
     case 'IE-LTR-PRINCIPAL':

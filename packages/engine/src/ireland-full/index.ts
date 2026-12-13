@@ -533,8 +533,10 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
 }
 
 // The per-country entry (@uk-immigration/engine/ireland) also gives the
-// permission kinds and the LTR evidence helpers the questionnaire uses.
+// permission kinds, the LTR evidence helpers and the reading of a first
+// family registration the questionnaire uses.
 export { IE_PERMISSION_KINDS } from '../ireland';
+export { isFirstFamilyRegistration } from './family';
 export type { IePermission, IePermissionKind, IeTrip } from '../ireland';
 export {
   LTR_RENEWAL_GAP_ANSWERS,
