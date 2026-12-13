@@ -2546,3 +2546,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 3156 | 任务 216 报告的两条小修正：SRC-082 定位改为 USCIS 新的小节名 "Fill Out and File a Form Online Using a Guided Workflow"；新西兰 NZ-P9-1 提示补 BN7.10 的 Build-to-Rent 自住排除，NZ-P9-1-FUNDS 提示补 BN6 新增的"提名资金须真实打算变现、经银行转入并投向认可投资"，附测试 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts` |
+| 3157 | 任务 219 报告 `docs/tasks/reports/219-small-fixes.md` | `docs/tasks/reports/219-small-fixes.md` |
