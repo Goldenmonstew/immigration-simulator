@@ -1727,7 +1727,7 @@ export const clSwOneOff = defineRule(
       hc791('Implementation, p6'),
       { srcId: 'SRC-815', locator: '§5.11–5.13, pp3–4' },
     ],
-    pendingDetails: [],
+    pendingDetails: ['PD-654'],
   },
   (ctx) => {
     const L = textFor(ctx);
@@ -1783,6 +1783,8 @@ export const clSwOneOff = defineRule(
     // SW 21.3 may exempt a Table 3 period or a mixed one (PD-654).
     const mayBeExempt = rows.includes('B3') || rows.includes('BM');
     const failed = late || refused === true;
+    // Only the reading of a mixed period keeps it open (task 221, risk 3).
+    const mixedOnly = failed && rows.includes('BM') && !rows.includes('B3');
     const status: RuleResult['status'] =
       failed && mayBeExempt
         ? 'UNKNOWN'
@@ -1796,13 +1798,19 @@ export const clSwOneOff = defineRule(
       explanation:
         L(`${parts.join('；')}。`, `${parts.join('; ')}.`) +
         (mayBeExempt && failed
-          ? L(`若${exempt}。`, ` Unless ${exempt}.`)
+          ? mixedOnly
+            ? L(
+                '合格期混有 Table 3 与 Table 3a 职业，是否属 SW 21.3、因而不受这一期限限制，原文未写明（PD-654）。',
+                ' The period mixes Table 3 and Table 3a jobs; HC 791 does not say whether that is SW 21.3, which would lift this limit (PD-654).',
+              )
+            : L(`若${exempt}。`, ` Unless ${exempt}.`)
           : failed
             ? L(
                 `之后可按 ${TEN} 年合格期申请（SW 21.1(b)）。`,
                 ` Settlement after ${TEN} years remains possible (SW 21.1(b)).`,
               )
             : ''),
+      ...(mixedOnly && { pendingDetails: ['PD-654'] }),
       assumptions: [
         L(
           '期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。',

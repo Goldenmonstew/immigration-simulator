@@ -1593,3 +1593,44 @@ describe('task 221 risk 4: the HC 791 rules describe the filing actually used', 
     },
   );
 });
+
+// Risk 3: a period mixing Table 3 and Table 3a jobs (PD-654) past the window
+// or after a refusal stays open on that reading alone, with its PD.
+describe('task 221 risk 3: the one-off window keeps PD-654 for a mixed period', () => {
+  const mixed = (answers?: PersonTimeline['skilledWorkerFiveYear']) => ({
+    episodes: [
+      sw('2022-03-01', '2025-02-28', 35000, '6131'),
+      sw('2025-03-01', '2028-02-29', 35000, '2237'),
+      sw('2028-03-01', '2031-02-28', 35000, '2237'),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+  test.each(locales)('%s: late or refused, the 5 years stay possible', (locale) => {
+    for (const a of [
+      current(mixed(), '2028-06-01', locale),
+      current(
+        mixed({ date: '2027-06-01', refused: true }),
+        '2027-06-01',
+        locale,
+      ),
+    ]) {
+      expect(a).toMatchObject({
+        outcome: 'POTENTIALLY_ELIGIBLE',
+        pathwayYears: 5,
+      });
+      const window = rule(a, 'CL-SW-ONE-OFF');
+      expect(window).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-654'],
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'The period mixes Table 3 and Table 3a jobs'
+            : '合格期混有 Table 3 与 Table 3a 职业',
+        ),
+      });
+      expect(window?.explanation).not.toContain(
+        locale === 'en' ? 'Unless a period entirely' : '若合格期全部为 Table 3',
+      );
+    }
+  });
+});
