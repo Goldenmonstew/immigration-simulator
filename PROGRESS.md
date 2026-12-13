@@ -2545,5 +2545,6 @@
 
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
-| 3156 | 任务 216 报告的两条小修正：SRC-082 定位改为 USCIS 新的小节名 "Fill Out and File a Form Online Using a Guided Workflow"；新西兰 NZ-P9-1 提示补 BN7.10 的 Build-to-Rent 自住排除，NZ-P9-1-FUNDS 提示补 BN6 新增的"提名资金须真实打算变现、经银行转入并投向认可投资"，附测试 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts` |
+| 3156 | 任务 216 报告的两条小修正：SRC-082 定位改为 USCIS 新的小节名 "Fill Out and File a Form Online Using a Guided Workflow"；新西兰 NZ-P9-1 提示补 BN7.10 的 Build-to-Rent 自住排除，NZ-P9-1-FUNDS 提示补 BN6 新增的"提名资金须真实打算变现、经银行转入并投向认可投资"，附测试 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`apps/web/test/__snapshots__/united-states.test.tsx.snap` |
 | 3157 | 任务 219 报告 `docs/tasks/reports/219-small-fixes.md` | `docs/tasks/reports/219-small-fixes.md` |
+| 3158 | 审核修正（review219-1）：NZ-P9-1 中文改为"主申请人本人，或同一申请中任何人的家人或亲属"，英文 "lives in" 改为 "resides in"，英文断言改为整句；报告第 1、3 节与 PROGRESS 3156 的文件列表改正，报告补第 5 节 | `packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |

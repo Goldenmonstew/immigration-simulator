@@ -869,8 +869,8 @@ function activeChecks(
         assessed(a.qualifyingInvestments),
       ),
       ref('BN3(a),(c), BN7.1; BN7.10'),
-      '按所选 Growth 或 Balanced 档核查提名及已投入的资金、获认可标的和 Growth 慈善捐赠上限。管理基金若投向 Build-to-Rent 住房开发项目，而主申请人或同一申请中任何人的家人或亲属住在该项目里，就该申请而言不算认可投资（BN7.10）。该签证无年龄或英语门槛。',
-      'Check both nominated and invested funds, approved asset classes and the Growth philanthropy cap. A managed fund investing in a Build-to-Rent housing development is not an acceptable investment for an application if the principal applicant, or the family or relatives of anyone included in it, lives in the development (BN7.10). There is no age or English threshold.',
+      '按所选 Growth 或 Balanced 档核查提名及已投入的资金、获认可标的和 Growth 慈善捐赠上限。管理基金若投向 Build-to-Rent 住房开发项目，而主申请人本人，或同一申请中任何人的家人或亲属住在该项目里，就该申请而言不算认可投资（BN7.10）。该签证无年龄或英语门槛。',
+      'Check both nominated and invested funds, approved asset classes and the Growth philanthropy cap. A managed fund investing in a Build-to-Rent housing development is not an acceptable investment for an application if the principal applicant, or the family or relatives of anyone included in it, resides in the development (BN7.10). There is no age or English threshold.',
       'PD-228',
     ),
     c(
