@@ -4,24 +4,14 @@
 
 合入 main 的提交号：待合并后补。
 
-## 当前进度与下一步（2026-12-09 按用户要求暂停）
+## 当前状态
 
-已完成，都在本地分支 `claude/213-state-machine-jp-060561`，没有推送、没有开 PR：
+- 实现 7 个提交（`2a2266be`…`78896387`）。Claude Opus 只读审核两轮：第 1 轮"需要修改"，修正 6 个提交（`7009faf3`…`f4cceaf3`）；第 2 轮"通过"，两条建议在 `6148c451` 处理。修正后重跑新旧问卷页对照，只剩三类保留差异。
+- 分支已合入 main（`e485da01`，带上任务 215、216），PR #81 已开，CI 的 `check` 与 `e2e` 通过，本机全量 e2e 243 项通过。
+- agy（Gemini）正式审核进行中：第 1 轮意见的修正见文末"审核修正（review213-agy1）"。
+- 合并后补上面的合入提交号，核对线上 `/japan/simulate`。
 
-- 实现 7 个提交（`2a2266be`…`78896387`）。
-- Claude Opus 只读审核：第 1 轮"需要修改"，审核修正 6 个提交（`7009faf3`…`f4cceaf3`）；第 2 轮"通过"，两条建议在 `6148c451` 处理。
-- 修正后重跑新旧问卷页对照，只剩三类保留差异。
-- 全量 e2e：在当前代码的构建上 243 项全部通过。此时 origin/main 仍是 `b1b63622`，分支没有合并过 main。
-
-下一步：
-
-1. `git fetch origin && git merge origin/main`（不 rebase）。另外四国的状态机分支可能已改了 `apps/web/lib/machine.ts`、`apps/web/app/canada/simulate/fields.tsx` 与契约文档，冲突按增量保留双方。然后跑 `pnpm baselines:update`。
-2. 跑引擎全量单测：审核修正改了 `packages/engine/src/japan-full-pr.ts`（抽出并导出 `japanPrStatusValid`），之后只跑了引擎的日本测试与入口测试。再跑网页全量单测与 `pnpm --filter web build`；合并 main 后要再跑一次全量 e2e。
-3. 推送分支、开 PR。PR 说明列出网页可见的三处变化：路线题标签后的 " *"、删除按钮带行名、"行程只用于再入国"勾选框的 ID。
-4. agy（Gemini）正式审核（额度约 12-12 晚恢复），改到通过。
-5. CI 的 `check` 与 `e2e` 通过后合并，核对线上 `/japan/simulate`，补上面的合入提交号。
-
-新旧页面对照与 JavaScriptCore 计时的临时脚本在 `<scratchpad>/t213/`（`harness/`、`compare/`、`jsc/`），没有提交；临时目录约三天后可能被系统清理。
+新旧页面对照与 JavaScriptCore 计时的临时脚本放在 `<scratchpad>/t213/`（`harness/`、`compare/`、`jsc/`），没有提交，临时目录可能已被系统清理。
 
 ## 1. 做了什么
 
@@ -79,15 +69,15 @@
 | 范围 | 步骤 | 路径 | 日期 | 类型 | 回写 |
 |---|---|---|---|---|---|
 | `jp.pr` | 0 日期与路线、1 出境记录、2 永住路线条件、3 在留身份与品行、4 生计语言与材料 | 13 条永住路线（两栏） | 已评估的条件在拟递交日都满足 | `filing` | 是 |
-| `jp.pr` | 同上 | 13 条永住路线（两栏） | 只按在留年限的满足日（路径待确认或未满足时也给；有 `filing` 时不另给） | `timeOnly` | 按那一天核对：`jp.pr.lawful-filing-status`、`jp.pr.good-conduct`，路线的依据项（配偶与子女 `qualifying-family`、在日出生 `birth-acquisition`、定住者 `long-term-resident`、难民 `recognised-protection`、国际保护 `international-protection`、高度人才 `hsp-current-points`/`hsp-history`、J-Skip `j-skip-current`/`j-skip-history`、地域再生 `regional-regeneration`、特区 `structural-zone`、对日贡献 `recognised-contribution`），以及特例路线的 `special-permission`；有 `NOT_MET` 即不回写 |
+| `jp.pr` | 同上 | 13 条永住路线（两栏） | 只按在留年限的满足日（路径待确认或未满足时也给；有 `filing` 时不另给） | `timeOnly` | 按那一天核对：`jp.pr.lawful-filing-status`、`jp.pr.good-conduct`，路线的依据项（配偶与子女 `qualifying-family`、在日出生 `birth-acquisition`、定住者 `long-term-resident`、难民 `recognised-protection`、国际保护 `international-protection`、高度人才 `hsp-current-points`/`hsp-history`、J-Skip `j-skip-current`/`j-skip-history`、地域再生 `regional-regeneration`、特区 `structural-zone`、对日贡献 `recognised-contribution`），以及在日出生以外路线的 `special-permission`（一般与国际保护路线自 review213-agy1 起列入）；有 `NOT_MET` 即不回写 |
 | `jp.pr` | 同上 | `jp.pr.retention`（第二栏，已持永住） | 不给日期 | — | — |
 | `jp.nat` | 0、1、5 帰化条件与材料 | 10 条归化路线（现行栏） | 已评估的条件在拟递交日都满足 | `filing` | 是 |
-| `jp.nat` | 同上 | `jp.nat.general`、`jp.nat.spouse` | 只按住所、在留年限的满足日 | `timeOnly` | 按那一天核对：`jp.nat.foreign-national`、`lawful-domicile`、`good-conduct`、`constitutional-condition`；一般另加 `age-and-capacity`，配偶另加 `spouse-article-7` |
+| `jp.nat` | 同上 | `jp.nat.general`、`jp.nat.spouse` | 只按住所、在留年限的满足日 | `timeOnly` | 按那一天核对：`jp.nat.foreign-national`、`lawful-domicile`（只在证据日答了没有合法住所时，review213-agy1）、`good-conduct`、`constitutional-condition`；一般另加 `age-and-capacity`，配偶另加 `spouse-article-7` |
 | 不带范围（网页） | 另有 6 再入国 | `jp.reentry.ordinary` / `deemed` / `refugee-travel-document`、`jp.family-stay` | 普通再入国许可的递交日（`filing`，回写）；みなし出境日、难民旅行证明的返日期限（`travel`，不回写）；家族滞在不给日期 | | |
 
 两栏：现行法栏 `CURRENT_LAW`，App 对其日期开提醒；2027 年新法栏 `IN_FORCE_FUTURE_VERSION`（2027-04-01 生效），不提醒。第二栏的永住路径是现行栏同一份递交评估的副本，日期与回写判断相同；获批后才适用的取消事由（`afterApproval`）不阻断回写。
 
-阻断项按日期当天核对（照加拿大）：以该日期为递交日、只评该路线再算一次（不评第二栏与家族滞在），取现行栏的检查项，有 `NOT_MET` 即阻断；按另一递交日作答的答案在那一天读为待确认；现持在留资格的到期日在任何一天都不计（续期是准备事项）；`jp.pr.lawful-filing-status` 只看是否持有在留资格，在境与否不阻断（review213-1）。每项的理由与 SRC 定位见契约第 9.6 节。
+阻断项按日期当天核对（照加拿大）：以该日期为递交日、只评该路线再算一次（不评第二栏与家族滞在），取现行栏的检查项，有 `NOT_MET` 即阻断；按另一递交日作答的答案在那一天读为待确认；现持在留资格的到期日在任何一天都不计（续期是准备事项）；`jp.pr.lawful-filing-status` 只看是否持有在留资格，在境与否不阻断（review213-1）；那一天同引擎顺延到下一个受理日后再判断是不是证据日，归化的合法住所只在证据日答了没有时阻断，证据日未成年者答的"无本国法行为能力"不带到其他日子（review213-agy1）。每项的理由与 SRC 定位见契约第 9.6 节。
 
 ### 1.3 导出的函数与 JSON 形状
 
@@ -162,20 +152,20 @@ bun 把 iOS App 的桥（App 仓库的 `engine-machine.template.ts`，与加拿�
 
 - 网页的问卷外壳 `QuestionnaireShell` 仍按原算法导航，校验用返回文案键的 `validateJapanStep`；状态机的 `advance`、`back`、`goTo`、`validateStep` 是同一份校验与同样的算法，供 App 调用。
 - 网页结果页仍渲染 `CountryResult`（由同一个 `japanResult` 产生），没有改为渲染 `run` 的契约结果；两者的检查项由测试核对一致。网页不用 `run`，所以回写判断的额外评估只在 App 发生。
-- 没有在 iPhone 上运行，只在 Mac 的 `jsc` 里关 JIT 计时；没有跑 e2e（统筹开 PR 前跑）。
+- 没有在 iPhone 上运行，只在 Mac 的 `jsc` 里关 JIT 计时。e2e 由统筹在开 PR 前跑（本机全量 243 项通过），PR #81 的 CI `e2e` 通过；review213-agy1 的修正没有重跑 e2e（见该节）。
 - `decodeStoredDraft` 的 `migrated` 不会出现（日本只有第 1 版）；严格读取对旧形状的整理计为 `intact`（同加拿大的严格读取）。
 - 宽松恢复只按字段定义逐题丢弃；问卷自己写下的日期绑定记录（`residenceEvidenceOn`、`recordedReturnOn` 等）除撤销栏日期外不逐项校验，交给网页的读取规则（与网页本机草稿相同）。
 - 网页的本机草稿与分享链接仍用严格读取（一处不合即整份不读）。
 
 ## 4. 发现与建议（范围外，不实现）
 
-1. 一般永住路线的特别许可"许可后满 10 年"（`jp.pr.special-permission` 的时间写法）不在年限推算（`timeEarliestDate`）里：获指定特别许可的人，`timeOnly` 日期可能早于这条要求满足的日期。
+1. 一般永住路线的特别许可"许可后满 10 年"（`jp.pr.special-permission` 的时间写法）不在年限推算（`timeEarliestDate`）里：获指定特别许可的人，`timeOnly` 日期可能早于这条要求满足的日期。review213-agy1 起它是一般与国际保护路线的阻断项，那一天未满时不回写；年限推算本身仍不含它（不改引擎）。
 2. 回写判断在 `timeOnly` 日期等于拟递交日（年限已满足）时，可以直接用主评估的检查项，省去一次评估；综合草稿关 JIT 时约可省 250 ms。App 的草稿多为一两条路线，本次没有做。
 3. 综合草稿关 JIT 的 `run` 约 0.6–0.7 秒，主要是引擎逐日推算年限（10 年视野）。若 App 允许在一个范围里勾很多条路线，可考虑分批评估或在后台线程运行。
 4. 状态机经 `source-link.ts` 带上全部国家的来源表（`sources.ts`、`source-pages.ts` 约 120 KB），经 `i18n/countries/japan.ts` 带上城镇游戏文案（约 6 KB），同任务 206 的建议，可在更多国家迁入后按国家拆分。
 5. `jp.pr.retention`（已持永住者在 2027 栏的维持）以 `jp.pr.` 开头，划入永住范围；它不给日期，只是说明。若永住模板不该显示已持永住者的维持评估，可在 App 侧按路径 ID 隐藏。
 6. "当天是否已经出境？"：状态机按当前草稿的校验给出这一题，网页（review213-1 起）同原页面只按上次提交的错误显示；App 可自行决定。
-7. 一趟行程覆盖 `timeOnly` 日期时，引擎的"在日本递交"年限检查当天不满足，不会给出那一天的 `timeOnly` 日期，所以 review213-1 风险 1 的"行程覆盖该日"在现有输入下测不到；代码照样只看在留资格。
+7. 一趟行程覆盖 `timeOnly` 日期时，引擎的"在日本递交"年限检查当天不满足，不会给出那一天的 `timeOnly` 日期，所以 review213-1 风险 1 的"行程覆盖该日"在现有输入下测不到；代码照样只看在留资格。归化一般与配偶路线同样（review213-agy1 核实：行程覆盖该日、周六或模拟日时都不给 `timeOnly`），改测行程覆盖周六顺延到的受理日。
 8. `apps/web/test/japan-questionnaire.test.tsx` 在 main 上不是 prettier 格式（如第 15 行的长 import），本次没有整体重排，只改了用到的几行。
 
 ## 审核修正（review213-1）
@@ -197,6 +187,34 @@ bun 把 iOS App 的桥（App 仓库的 `engine-machine.template.ts`，与加拿�
 
 - 系统时钟测试原先用的返日与みなし出境日都晚于模拟日期，读不读真实时钟结果都一样，测试区分不出。改为模拟日期 2027-06-01，两个日期都不晚于它。改坏验证：把 `recordedReturnOn` 或 `japanDepartureStatus` 改为读真实时钟，该测试都失败；恢复后通过。
 - 修正后重跑新旧页面对照（同第 2 节的临时脚本与 23 份草稿）：DOM 672 次渲染，336 对里 196 对逐字节相同，其余只剩保留的三类差异（路线题标签后的 " *"、删除按钮带行名、"行程只用于再入国"勾选框的 ID）；处理函数 15,199 次调用，写回后的草稿全部相同。
+
+## 审核修正（review213-agy1）
+
+agy（Gemini）正式审核第 1 轮：2 个问题、5 个风险、3 条建议，逐条处理如下。
+
+| 意见 | 改了什么 | 提交 |
+|---|---|---|
+| 问题 1 | `blockersOn` 用 `nextCounterFilingDay` 把那一天顺延到下一个受理日（窗口开放情况待确认时不顺延），与引擎 `scheduleFiling` 相同；按顺延后的日子判断是不是证据日，`japanPrStatusValid` 也按这一天核对。原复现（周六的 `timeOnly` 2027-06-05、证据日为下周一 2027-06-07、答资格无效）现在被 `jp.pr.lawful-filing-status` 阻断；资格有效、答不在日本仍不阻断。另核实改拟递交日为该周六时，草稿的 `residenceEvidenceOn` 记为下周一 | `5030471e` |
+| 问题 2 | `jp.nat.lawful-domicile` 只在顺延后的递交日就是证据日、且答了没有合法住所（`lawfulDomicile: false`）时阻断；当天不在日本（证据日答不在日本、行程覆盖）是递交的安排，与永住 `lawful-filing-status` 同一口径。测试：一般与配偶归化答不在日本但有合法住所不阻断，行程覆盖周六顺延到的受理日不阻断，答没有合法住所阻断（含周六顺延到证据日）。行程覆盖 `timeOnly` 当天时引擎不给出那一天（一般与配偶归化都核实过：行程覆盖该日、该周六或模拟日时都没有 `timeOnly`），所以测的是行程覆盖受理日的情形 | `5030471e` |
+| 风险 1 | 新函数 `scopedJapanDraft`（`japan-draft.ts`）：带范围的草稿去掉范围外的另一侧路线与证据、再入国、家族滞在，没有这些时原样返回；状态机的 `steps`、步骤序列（`resume`、`advance`、`back`、`goTo`）、`advance` 与 `validateStep` 的校验、`getQuestions`、`applyEdit`、`activeAnswers`、`run` 都先取它。接受的编辑写回后草稿也不再带范围外答案；被拒的编辑仍原样返回。测试在 `mixed` 用例补：第 0 步只有 `scenario` 分段、家族滞在编辑被拒、规范化答案没有家族滞在且再入国与归化为空、评估与去掉范围外答案的草稿相同；只有范围外路线时步骤只剩第 0 步，并报路线未选 | `f5c3217c` |
+| 风险 2 | `jp.pr.special-permission` 列入一般与国际保护路线的阻断项（现为在日出生以外的全部永住路线；在日出生时引擎把这一项记为不适用）。先核实：没有特别许可（未答，或答"没有"、"其他"）时该项是 `UNKNOWN` 或 `MET`，不会是 `NOT_MET`；只有指定的在留或上陆特别许可、且那一天许可后未满一般路径年限时为 `NOT_MET`，2027-04-01 前不核对。测试：两条路线 2018-01-01 获在留特别许可、`timeOnly` 2027-06-01 时阻断，2017-01-01 获上陆特别许可时不阻断，答"没有"不阻断 | `5030471e` |
+| 风险 3 | 核对证据日以外的日子时，申请人在证据日未满本国法成年年龄（路线的 `homeMajorityAge`，未填用 `japan2026_11` 的 `naturalisationAge`，即国籍法第5条第1項第2号）时，`capacityUnderHomeLaw: false` 不带到那一天（读为待确认）；在证据日已成年的人的回答照常阻断。成年日按出生日所在年份加成年年龄、以 ISO 文本比较（2 月 29 日出生的结果与引擎 `afterYears` 相同）。测试：2010-06-01 出生（证据日 16 岁），未填或 18 岁时 2028-06-01 不阻断；2007-06-01 出生、本国法 20 岁时 2027-06-01 不阻断，本国法 18 岁（证据日已成年）时证据日当天阻断；1990 年出生者在 2033-01-01 仍阻断 | `5030471e` |
+| 风险 4 | `cleanJapanDraft` 与 `cleanRoutes`：永住或归化一侧不是对象列 `jp-pr`、`jp-nat`；永住、归化路线或再入国路线不是数组列 `jp-routes`；撤销栏日期记录整个不是对象时，视为每个日期都无效，有答案的撤销栏题目连同丢弃并列 `jp-pr-<字段>`（同单个日期无效时的处理；没有这些答案时没有可列的题目）。状态为 `partial`。测试补五种，并核对保留下来的路线与丢弃后的证据 | `dceb4baf` |
+| 风险 5 | 统筹决定不改代码：`jp.nat.nationality-loss` 保持不阻断。契约第 9.6 节写明理由：第5条第2項允许法务大臣在本人意愿无法失去原国籍时放宽，是否认可在申请审查中决定，递交前无法确认，不是那一天的结构性障碍；放弃原国籍属递交后可办的准备事项 | 本节所在的提交 |
+| 建议 1 | 上面各条的回归测试都在 `apps/web/test/japan-machine.test.ts`（新增一项"naturalisation is blocked by no lawful domicile, not by being abroad, and a minor may gain capacity"，其余补在原有用例里） | `5030471e`、`f5c3217c`、`dceb4baf` |
+| 建议 2 | 契约第 9.6 节的 SRC 定位对照快照原文核实后修正：SRC-113 的 2(6)、2(7)、2(8) 依次是高度人才 70 点、80 点、特別高度人材，SRC-114 第3の6、7、8 相同，所以高度人才一行改为 `SRC-113 2(6)–(7)；SRC-114 第3の6–7`，J-Skip 补 `SRC-113 2(8)`。SRC-110（现行入管法）第22条第2項已有素行善良、独立生计两号，配偶子女免除两号、国际机构认定需要保护者免除第2号，所以好品行、配偶子女、国际保护三行补 `SRC-110 第22条第2項`（2027-04-01 起为 SRC-441），并列 SRC-113 1(1)（素行善良）、2(1)（配偶子女的特例）。原文与审核的说法一致 | 本节所在的提交 |
+| 建议 3 | 报告开头改为当前状态；第 1.2 节的阻断项、第 3 节的 e2e、第 4 节第 1、7 条同步 | 本节所在的提交 |
+
+另：`apps/web/lib/japan-draft.ts` 原有一行（新冠特例的 `visaReturn` 条件，review193-1 时写入）不合 prettier，门禁的 `prettier --check` 包含该文件，随 `5030471e` 按 prettier 重排，只改换行。
+
+验证：
+
+- `pnpm --filter web typecheck`；`pnpm --filter web exec eslint lib/japan-machine.ts lib/japan-draft.ts test/japan-machine.test.ts`；`pnpm --filter web exec prettier --check lib/japan-machine.ts lib/japan-draft.ts test/japan-machine.test.ts`：退出码 0。
+- `pnpm --filter web exec vitest run --maxWorkers=2 test/japan-machine.test.ts test/japan-questionnaire.test.tsx test/japan.test.tsx test/japan-reform-column.test.tsx`：4 个文件、1,124 项通过（`japan-machine.test.ts` 20 项）。
+- 网页全量单测（`cd apps/web && npx vitest run --maxWorkers=4 --testTimeout=60000`）：93 个文件、4,987 项通过。
+- 改坏验证（每次恢复原文件）：证据日改按未顺延的日子判断、去掉合法住所的证据日条件、能力回答照常带到其他日子、特别许可仍排除一般与国际保护路线、`scopedJapanDraft` 原样返回、损坏容器不列入 `dropped`，各自让对应测试失败。
+- 三个代码提交分别从同一份改动按块拆出；中间状态（`5030471e`、`f5c3217c`）各跑过 typecheck、eslint、prettier 与 `japan-machine.test.ts`。
+- 没有重跑 e2e 与 `pnpm baselines:update`（没有合并 main）：阻断核对只在 `run` 里（网页结果页不用 `run`）；`scopedJapanDraft` 对不带范围的草稿原样返回，网页问卷页调用的 `steps`、`getQuestions`、`applyEdit` 不变；宽松恢复只给 App 的 `decodeStoredDraft` 用，网页用严格读取。
 
 ## 已知限制
 
