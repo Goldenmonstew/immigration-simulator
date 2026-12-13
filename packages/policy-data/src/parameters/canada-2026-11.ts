@@ -879,7 +879,7 @@ export const canadaFull2026_11 = {
         {
           srcId: 'SRC-660',
           locator:
-            'GPI 3.10 §6.5.6, pp.40–41 (diplomaFrenchLevel); change log, pp.5–6 (the 2025-08-14 update concerns §7)',
+            'GPI 3.9 §6.5.7.3, pp.33–34 (diplomaFrenchLevel); change log, pp.6–7 (the 2025-08-14 update concerns §7 of that edition)',
         },
         {
           srcId: 'SRC-661',

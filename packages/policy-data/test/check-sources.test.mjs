@@ -1090,6 +1090,130 @@ test('task 216: the irishstatutebook.ie "Updated to" line is a rendered date', (
     expect(status(before, after, at)).toBe('changed');
 });
 
+test('US Code: only Table III citation links are unwrapped, keeping the citation text', () => {
+  const url = 'https://uscode.house.gov/us/usc/t8/s1429/';
+  const note = (citation) => page(`<p>Amended by ${citation} in part.</p>`);
+  const link = (href, cls, label) =>
+    `<a href="${href}" class="${cls}">${label}</a>`;
+  const label = 'Pub. L. 104-208';
+  const linked = note(link('/table3/104_208.html', 'citation', label));
+  expect(status(linked, note(label), url)).toBe('markup-only');
+  expect(status(linked, note('Pub. L. 104-209'), url)).toBe('changed');
+  const reordered = note(
+    `<a data-id="104-208" class="citation" title="Table III > 104" href="/table3/104_208.html" rel="help">${label}</a>`,
+  );
+  expect(status(reordered, note(label), url)).toBe('markup-only');
+  expect(status(reordered, note('Pub. L. 104-209'), url)).toBe('changed');
+  expect(status(reordered, note(label), 'https://example.gov/x')).toBe(
+    'changed',
+  );
+  const multipleClasses = note(
+    link('/table3/104_208.html', 'citation statute', label),
+  );
+  expect(status(multipleClasses, note(label), url)).toBe('markup-only');
+  expect(status(multipleClasses, note(label), 'https://example.gov/x')).toBe(
+    'changed',
+  );
+  expect(
+    status(
+      note(
+        `<a title='class="citation"' href="/table3/104_208.html">${label}</a>`,
+      ),
+      note(label),
+      url,
+    ),
+  ).toBe('changed');
+  expect(
+    status(
+      note(link('/table3/104_208.html', 'citation-note statute', label)),
+      note(label),
+      url,
+    ),
+  ).toBe('changed');
+  expect(
+    status(note(link('/statviewer.html', 'citation', label)), note(label), url),
+  ).toBe('changed');
+  expect(status(linked, note(label), 'https://example.gov/x')).toBe('changed');
+  // Tags inside the citation link (review220-3).
+  const wrapped = note(
+    link('/table3/104_208.html', 'citation', `<span>${label}</span>`),
+  );
+  expect(status(wrapped, note(label), url)).toBe('markup-only');
+  expect(status(wrapped, note('Pub. L. 104-209'), url)).toBe('changed');
+  const quoted = note(
+    link(
+      '/table3/104_208.html',
+      'citation',
+      `<span title="x > y">${label}</span>`,
+    ),
+  );
+  expect(status(quoted, note(label), url)).toBe('markup-only');
+});
+
+test('LRC: only the check date in the up-to-date banner is markup-only', () => {
+  const url =
+    'https://revisedacts.lawreform.ie/eli/1956/act/26/revised/en/html';
+  const banner = (date, updated = '12 June 2026', body = 'Act text') =>
+    page(
+      `<p class="banner-up-to-date"><b>Changes to legislation:</b> <span>as of ${date}, this Act is up to date</span> <span>Updated to ${updated}</span></p><p>${body}</p>`,
+    );
+  const before = '27 November 2026';
+  const after = '7 December 2026';
+  expect(status(banner(before), banner(after), url)).toBe('markup-only');
+  expect(status(banner(before), banner(after, '13 June 2026'), url)).toBe(
+    'changed',
+  );
+  expect(
+    status(banner(before), banner(after, '12 June 2026', 'New text'), url),
+  ).toBe('changed');
+  const plain = (date) => page(`<p>as of ${date}, this Act is up to date</p>`);
+  expect(status(plain(before), plain(after), url)).toBe('changed');
+  expect(status(banner(before), banner(after), 'https://example.gov/x')).toBe(
+    'changed',
+  );
+});
+
+test('Québec: only the size label on the monitored PDF link is markup-only', () => {
+  const url = 'https://www.quebec.ca/immigration';
+  const cdn =
+    '//cdn-contenu.quebec.ca/cdn-contenu/immigration/formulaires/fr/PSTQ/';
+  const relative = `${cdn}TAB_PSTQ_Correspondance_niveaux_francais.pdf`;
+  const monitored = `https:${relative}`;
+  const unmonitored = `${cdn}TAB_PSTQ_PTA_Documents_autorites_reglementation.pdf`;
+  const label = (text, cls = 'infoFichier') =>
+    `<span class="${cls}">${text}</span>`;
+  const link = (text, href = monitored) =>
+    page(`<a href="${href}">Attachment${text}</a>`);
+  for (const unit of ['Kb', 'Ko', 'Mb', 'Mo']) {
+    expect(
+      status(
+        link(label(`(PDF&nbsp;83\u202f${unit})`)),
+        link(label(`(PDF&nbsp;241\u202f${unit})`), relative),
+        url,
+      ),
+    ).toBe('markup-only');
+  }
+  const before = '(PDF 83 Kb)';
+  const after = '(PDF 241 Kb)';
+  expect(status(link(label(before)), link(label(after)), url)).toBe(
+    'markup-only',
+  );
+  expect(
+    status(link(label(before), relative), link(label(after), relative), url),
+  ).toBe('markup-only');
+  for (const [local, remote, at] of [
+    [link(label(before), unmonitored), link(label(after), unmonitored), url],
+    [link(label(before)), link(label('(DOC 241 Kb)')), url],
+    [link(label(before)), link(label('(PDF 241 Mb)')), url],
+    [link(label('Form 83')), link(label('Form 241')), url],
+    [link(label(before, 'body')), link(label(after, 'body')), url],
+    [link(before), link(after), url],
+    [page(label(before)), page(label(after)), url],
+    [link(label(before)), link(label(after)), 'https://example.gov/x'],
+  ])
+    expect(status(local, remote, at)).toBe('changed');
+});
+
 test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () => {
   const ecli = (id) =>
     `<span class="inconsolata">[ECLI:DE:BVerwG:${id}]</span>`;

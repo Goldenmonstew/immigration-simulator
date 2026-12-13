@@ -1423,7 +1423,7 @@ export const sourcePages: Record<
     ],
   ],
   'SRC-458': [
-    [/特定活動告示第/, 'https://www.moj.go.jp/isa/content/001360125.pdf'],
+    [/特定活動告示第/, 'https://www.moj.go.jp/isa/content/001476108.pdf'],
   ],
   'SRC-461': [
     [

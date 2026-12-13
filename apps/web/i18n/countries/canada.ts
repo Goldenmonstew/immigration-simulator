@@ -87,7 +87,7 @@ export const zhCN = {
   'ca.whatif.qcFrenchOrderDocument':
     '法语证明采用职业公会文件，这类证明不看法语分数，这里不能比较。',
   'ca.whatif.qcFrenchDiploma':
-    '有效的认可全法语中学文凭按 MIFI 程序指南视为各项 {level} 级。',
+    '有效的认可全法语中学文凭按 MII 程序指南视为各项 {level} 级。',
   'ca.whatif.qcFrenchDiplomaPending':
     '官方档案尚未证实此日期适用的认可全法语中学文凭等级。',
   'ca.whatif.crsNeedsRound':
@@ -210,7 +210,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.whatif.qcFrenchOrderDocument':
     'The French evidence is a professional order document, which has no scores to compare here.',
   'ca.whatif.qcFrenchDiploma':
-    'A valid, accepted secondary diploma completed entirely in French counts as level {level} in every skill under the MIFI procedures guide.',
+    'A valid, accepted secondary diploma completed entirely in French counts as level {level} in every skill under the MII procedures guide.',
   'ca.whatif.qcFrenchDiplomaPending':
     'Official records do not establish the level for an accepted French-language secondary diploma on this date.',
   'ca.whatif.crsNeedsRound':

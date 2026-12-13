@@ -459,16 +459,17 @@ test('German historical responsibility and Blue Card guidance link to each physi
       citations.some((ref) => ref.srcId === srcId && ref.locator === locator),
       locator,
     ).toBe(true);
-    expect(sourceLink({ srcId, locator }, germanyModule.policy.sourceUrls)).toBe(
-      `${sourceUrls[srcId]}#page=${page}`,
-    );
+    expect(
+      sourceLink({ srcId, locator }, germanyModule.policy.sourceUrls),
+    ).toBe(`${sourceUrls[srcId]}#page=${page}`);
   }
-  expect(
-    citations.some(({ locator }) => locator.includes('18c.2.1.1–3')),
-  ).toBe(false);
+  expect(citations.some(({ locator }) => locator.includes('18c.2.1.1–3'))).toBe(
+    false,
+  );
   expect(
     citations.some(
-      ({ srcId, locator }) => srcId === 'SRC-106' && locator.includes('10.1.1a'),
+      ({ srcId, locator }) =>
+        srcId === 'SRC-106' && locator.includes('10.1.1a'),
     ),
   ).toBe(false);
 });
@@ -481,7 +482,9 @@ test('Portugal PD-560 and SRC-730 point to the cited articles and physical pages
   const faq =
     'https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf';
   const docs = [
-    read('pending-details.md').split('### PD-560 官方复查')[1].split('\n### ')[0],
+    read('pending-details.md')
+      .split('### PD-560 官方复查')[1]
+      .split('\n### ')[0],
     read('tasks/reports/181-pt-ie-pending.md')
       .split('\n')
       .find((line) => line.includes('**PD-560**'))!,
@@ -577,6 +580,18 @@ test.each<[SourceRef, string]>([
     '2008575.pdf#page=30',
   ],
   [{ srcId: 'SRC-107', locator: 'Nr. 18c.1.1.5, Druckseite 117' }, '#page=116'],
+  [
+    { srcId: 'SRC-458', locator: '特定活動告示第36・37号、別表第6–8' },
+    '/isa/content/001476108.pdf',
+  ],
+  [
+    {
+      srcId: 'SRC-660',
+      locator:
+        'GPI 3.9 §6.5.7.3: Documents exigés pour la connaissance du français (pp.33–34)',
+    },
+    '02_GPI_ch3_sect1_PSTQ.pdf#page=33',
+  ],
   [
     { srcId: 'SRC-478', locator: 'Lei 37/2006 art. 2(e)(iii), p5717' },
     '57175724.pdf#page=1',

@@ -144,10 +144,9 @@ export function normalizedBody(html) {
   return JSON.stringify(nodes);
 }
 
-// Registered dynamic parts. Each rule names one site, one element (by its id
-// or class attribute) and the pattern of the dynamic part inside it (a date,
-// a time, a counter); only that part is blanked, the rest of the element
-// still counts. A change confined to these parts is `markup-only`.
+// Registered dynamic parts. Each rule names a site, selects an element and
+// gives a pattern for the dynamic text. A rule can target a child element
+// within the match. A change confined to these parts is `markup-only`.
 const day = String.raw`\d{1,2} [A-Z][a-z]+ \d{4}`;
 const isoDate = String.raw`\d{4}-\d{2}-\d{2}`;
 const dottedDate = String.raw`\d{2}\.\d{2}\.\d{4}`;
@@ -156,6 +155,8 @@ const govukDay = day.replaceAll(' ', govukSpace);
 const metadataDefinition = String.raw`<dd\b[^>]*>(?:(?!</?d[dt]\b).)*</dd>`;
 const citationAttributes = String.raw`(?: [\w:-]+=(?:"[^"]*"|'[^']*'))*`;
 const ecli = String.raw`\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]`;
+const quebecFrenchScorePdf =
+  'https://cdn-contenu.quebec.ca/cdn-contenu/immigration/formulaires/fr/PSTQ/TAB_PSTQ_Correspondance_niveaux_francais.pdf';
 const renderedElements = [
   // "… is up to date with all changes known to be in force on or before <date>."
   {
@@ -163,6 +164,13 @@ const renderedElements = [
     tag: 'p',
     match: (tag) => hasClass(tag, 'intro'),
     pattern: new RegExp(`(?<=in force on or before )${day}`, 'g'),
+  },
+  // LRC's check date moves independently of the Act's "Updated to" date.
+  {
+    hosts: ['revisedacts.lawreform.ie'],
+    tag: 'p',
+    match: (tag) => hasClass(tag, 'banner-up-to-date'),
+    pattern: new RegExp(`(?<=as of )${day}(?=, this Act is up to date)`, 'g'),
   },
   // "The United States Code Online is current through Public Law <n> (<date>)"
   // in the site notice, and each section's "Text contains those laws in
@@ -195,6 +203,20 @@ const renderedElements = [
     tag: 'span',
     match: (tag) => hasClass(tag, 'fileSize'),
     pattern: /(?<=\[)\d+(?=\s*KB\])/g,
+  },
+  // The French score table (SRC-278i) is checked separately by bytes.
+  {
+    hosts: ['www.quebec.ca'],
+    tag: 'a',
+    match: (tag, url) => {
+      const href = attributes(tag).get('href');
+      return (
+        href &&
+        URL.parse(decodeEntities(href), url)?.href === quebecFrenchScorePdf
+      );
+    },
+    child: { tag: 'span', match: (tag) => hasClass(tag, 'infoFichier') },
+    pattern: /\b\d+(?:[.,]\d+)?(?=(?:\s|&nbsp;)*(?:Kb|Ko|Mb|Mo)\))/g,
   },
   {
     hosts: ['laws-lois.justice.gc.ca', 'www.canada.ca'],
@@ -316,11 +338,24 @@ const renderedElements = [
 
 export function normalizedHtml(html, url) {
   const host = url ? new URL(url).hostname : '';
+  // Table III links come and go while the citation text stays in place.
+  if (host === 'uscode.house.gov') {
+    html = html.replace(
+      /(<a\s+(?:[^"'<>]|"[^"]*"|'[^']*')*>)((?:(?!<\/?a\b)[\s\S])*?)<\/a>/gi,
+      (link, tag, inner) => {
+        const href = attributes(tag).get('href');
+        // Keep only the citation text, also when it is wrapped in tags.
+        return href?.startsWith('/table3/') && hasClass(tag, 'citation')
+          ? inner.replace(/<(?:[^"'<>]|"[^"]*"|'[^']*')*>/g, '')
+          : link;
+      },
+    );
+  }
   const ranges = [];
   for (const rule of renderedElements) {
     if (!rule.hosts.includes(host)) continue;
     for (const element of elements(html, new Set([rule.tag]))) {
-      if (!rule.match(element.tag)) continue;
+      if (!rule.match(element.tag, url)) continue;
       const markup = html.slice(element.start, element.end);
       if (rule.text && !rule.text.test(normalizedBody(markup))) continue;
       if (
@@ -333,7 +368,19 @@ export function normalizedHtml(html, url) {
         )
       )
         continue;
-      ranges.push({ ...element, rule });
+      if (rule.child) {
+        for (const child of elements(markup, new Set([rule.child.tag]))) {
+          if (!rule.child.match(child.tag)) continue;
+          ranges.push({
+            tag: child.tag,
+            start: element.start + child.start,
+            end: element.start + child.end,
+            rule,
+          });
+        }
+      } else {
+        ranges.push({ ...element, rule });
+      }
     }
   }
   let result = '';

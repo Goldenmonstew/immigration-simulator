@@ -426,7 +426,7 @@ export const caFormZh = {
     '奖学金的返国义务已履行（没有也选“是”）',
   'ca.field.invitationAccepted': '接受邀请的日期',
   'ca.field.qcFiled': '甄选申请递交日',
-  'ca.field.completeSelectionApplicationReceived': 'MIFI 收到完整申请的日期',
+  'ca.field.completeSelectionApplicationReceived': 'MII 收到完整申请的日期',
   'ca.field.invitationCriteriaProven': '获邀依据有证明',
   'ca.field.sameInvitedOccupationAndStream': '与获邀时的职业和类别相同',
   'ca.field.hadRecognitionAtAcceptance': '接受邀请时已取得职业认可',
@@ -437,7 +437,7 @@ export const caFormZh = {
   'ca.field.hasCanadianCitizenDependentChildren': '有加拿大籍的受抚养子女',
   'ca.field.contractSigned': '已签财政自足合同',
   'ca.field.availableFunds': '可用资金（CAD）',
-  'ca.field.officialContractAmount': 'MIFI 书面确定的金额（CAD）',
+  'ca.field.officialContractAmount': 'MII 书面确定的金额（CAD）',
   'ca.field.principalValues': '本人的价值观证明',
   'ca.field.familyValues': '随行伴侣与成年受抚养人的价值观证明',
   'ca.field.confirmedDisabilityExemption': '已确认的障碍豁免',
@@ -579,7 +579,7 @@ export const caFormZh = {
   'ca.field.eligibilityLetterOrQualifyingInlandAor':
     '已有 IRCC 资格信或合资格的境内收件确认',
   'ca.field.letterDate': '信件日期',
-  'ca.field.submissionDate': '向 MIFI 递交的日期',
+  'ca.field.submissionDate': '向 MII 递交的日期',
   'ca.field.sponsorResidenceOrReturnConfirmed':
     '担保人在魁北克居住或返回已确认',
   'ca.field.provincialFinancialAndConductBarsClear':
@@ -588,7 +588,7 @@ export const caFormZh = {
   'ca.field.undertakingAndAdultDeclarationsSigned': '承诺与成年人声明已签',
   'ca.field.integrationPlanIfRequiredSigned': '如需融入计划，已签',
   'ca.field.additionalSponsoredBirthDates': '其他被担保人的出生日期',
-  'ca.field.mifiDecision': 'MIFI 决定',
+  'ca.field.mifiDecision': 'MII 决定',
   'ca.field.ownHouseholdSize': '担保人自身的家庭人数',
   'ca.field.sponsoredGroups': '担保群组（现有承诺及本次新增，每组一行）',
   'ca.field.adults': '成年人数',
@@ -1308,7 +1308,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.invitationAccepted': 'Date you accepted the invitation',
   'ca.field.qcFiled': 'Selection application filing date',
   'ca.field.completeSelectionApplicationReceived':
-    'Date MIFI received the complete application',
+    'Date MII received the complete application',
   'ca.field.invitationCriteriaProven': 'Invitation criteria proven',
   'ca.field.sameInvitedOccupationAndStream':
     'Same occupation and stream as invited',
@@ -1322,7 +1322,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
     'Dependent children who are Canadian citizens',
   'ca.field.contractSigned': 'Financial self-sufficiency contract signed',
   'ca.field.availableFunds': 'Available funds (CAD)',
-  'ca.field.officialContractAmount': 'Amount set in writing by MIFI (CAD)',
+  'ca.field.officialContractAmount': 'Amount set in writing by MII (CAD)',
   'ca.field.principalValues': 'Your values attestation',
   'ca.field.familyValues':
     'Values attestations for an accompanying partner and adult dependants',
@@ -1491,7 +1491,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.eligibilityLetterOrQualifyingInlandAor':
     'IRCC eligibility letter or qualifying inland acknowledgment held',
   'ca.field.letterDate': 'Letter date',
-  'ca.field.submissionDate': 'Date submitted to MIFI',
+  'ca.field.submissionDate': 'Date submitted to MII',
   'ca.field.sponsorResidenceOrReturnConfirmed':
     "Sponsor's residence in or return to Québec confirmed",
   'ca.field.provincialFinancialAndConductBarsClear':
@@ -1503,7 +1503,7 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
     'Integration plan signed if required',
   'ca.field.additionalSponsoredBirthDates':
     'Dates of birth of other sponsored people',
-  'ca.field.mifiDecision': 'MIFI decision',
+  'ca.field.mifiDecision': 'MII decision',
   'ca.field.ownHouseholdSize': "Sponsor's own household size",
   'ca.field.sponsoredGroups':
     'Sponsored groups: existing undertakings and this new one (one row each)',
