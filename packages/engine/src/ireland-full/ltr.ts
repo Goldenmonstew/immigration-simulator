@@ -4,8 +4,9 @@ import {
   irelandLtrRenewalGapSource,
   irelandLtrPendingRenewalSource,
 } from '@uk-immigration/policy-data/ireland';
-import { addDays, addMonths, daysBetween } from '../dates';
+import { addDays, addYears, daysBetween } from '../dates';
 import { covidPermissionExpiry } from '../ireland';
+import { HORIZON_YEARS } from '../pilot';
 import type { IsoDate } from '../types';
 import { all, character, mergePeriods, permissionValidity, registeredMonths } from './common';
 import type {
@@ -395,14 +396,13 @@ function pendingRenewalDetail(
  * (SRC-398 Conditions and Eligibility; ltr.months), if each period carries
  * on as entered: one without an end continues and one with an end stops
  * there, as the other Irish clocks assume. Partial months of split periods
- * count once they certainly make up a month.
+ * count once they certainly make up a month. Registration yet to start
+ * counts from its start, within the horizon of the other Irish clocks.
  */
 function reachedOn(certain: readonly IrelandResidencePeriod[], day: IsoDate) {
   const reached = (date: IsoDate) =>
     registeredMonths(certain, date, p.months) === true;
-  // Every period counted started before the assessment day, so the months
-  // are reached within that many months if at all.
-  let late = addMonths(day, p.months);
+  let late = addYears(day, HORIZON_YEARS);
   if (!reached(late)) return undefined;
   let early = day;
   while (daysBetween(early, late) > 1) {
@@ -427,27 +427,23 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   let endsAhead = false;
   const timeline = data.registeredPeriods ?? [];
   for (const period of timeline) {
-    if (
-      period.from >= a.day ||
-      period.basis === 'ict' ||
-      period.basis === 'other-excluded'
-    )
-      continue;
+    if (period.basis === 'ict' || period.basis === 'other-excluded') continue;
     const { from, evidence } = principalPeriodFacts(data, period);
     // A Multi-Site doctor or uncertain basis stays unconfirmed either way.
     evidenceBlank ||= period.evidence === undefined && evidence === undefined &&
       period.basis !== 'multi-site-doctor' && period.basis !== 'uncertain';
     endsAhead ||= evidence !== false && !!period.to && period.to >= a.day;
-    special ||= period.basis === 'public-sho-registrar' ||
-      period.basis === 'multi-site-doctor';
-    if (period.basis === 'hosting' || period.basis === 'hosting-stamp4')
-      special = true;
+    // Registration from the assessment day on counts towards the projection
+    // only (the months on the day end the day before); C02 reads what has
+    // started.
     if (
-      period.basis === 'hosting' ||
-      period.basis === 'hosting-stamp4' ||
-      period.basis === 'public-sho-registrar' ||
-      period.basis === 'multi-site-doctor'
+      period.from < a.day &&
+      (period.basis === 'hosting' ||
+        period.basis === 'hosting-stamp4' ||
+        period.basis === 'public-sho-registrar' ||
+        period.basis === 'multi-site-doctor')
     ) {
+      special = true;
       specialStatus =
         evidence === true || specialStatus === true ? true : evidence;
     }
@@ -474,7 +470,7 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   const sooner = reached && reachedOn([...possible, ...gap.possible], a.day);
   const unconfirmed = short && !reached && registeredMonths(
     [...possible, ...gap.possible],
-    addMonths(a.day, p.months),
+    addYears(a.day, HORIZON_YEARS),
     p.months,
   ) !== false;
   const residenceCheck = a.timeRequirement(

@@ -4348,6 +4348,58 @@ describe('LTR registration months projected', () => {
     expect(overlapping).not.toContain('as early as');
   });
 
+  // review212-2 issue 1: registration starting on or after the assessment
+  // day counts towards the projection too, within the horizon of the other
+  // Irish clocks (HORIZON_YEARS); the months on the day are unchanged.
+  test('registration from the assessment day on is projected within the horizon', () => {
+    const from = (start: string, rest: Partial<IrelandLtr> = {}) =>
+      principal([{ from: start, basis: 'gep', evidence: true }], rest);
+    // Registered today, the day the first stamp is given.
+    const today = from(day);
+    expect(today).toMatchObject({ status: 'FUTURE', earliestDate: '2031-11-23' });
+    expect(c01(today)).toMatchObject({ status: 'NOT_MET', kind: 'time' });
+    expect(c01(today)?.explanation).toContain('complete on 2031-11-23');
+    // A new registration from today continues one that ended yesterday.
+    expect(
+      principal([
+        { from: '2022-01-01', to: '2026-11-22', basis: 'gep', evidence: true },
+        { from: day, basis: 'gep', evidence: true },
+      ]),
+    ).toMatchObject({ status: 'FUTURE', earliestDate: '2027-01-01' });
+    // Planned registration still ahead; with another requirement open, the
+    // date is the timing alone.
+    expect(from('2027-01-01')).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2032-01-01',
+    });
+    expect(from('2027-01-01', { employment: 'self-employed' })).toMatchObject({
+      status: 'NOT_MET',
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2032-01-01',
+    });
+    // Evidence left blank: unknown and undated, saying why.
+    const blank = principal([{ from: day, basis: 'gep' }]);
+    expect(blank).toMatchObject({ status: 'UNKNOWN', earliestDate: undefined });
+    expect(c01(blank)?.explanation).toContain(
+      'Answer Yes where you have the evidence',
+    );
+    // Ten years ahead is the last day projected.
+    expect(from('2031-11-23')).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2036-11-23',
+    });
+    const beyond = from('2031-11-24');
+    expect(beyond).toMatchObject({ status: 'NOT_MET', earliestDate: undefined });
+    expect(beyond).not.toHaveProperty('timeStatus');
+    // C02 still reads only registration that has started.
+    expect(
+      checkOf(
+        principal([{ from: day, basis: 'hosting', evidence: true }]).checks,
+        'C02',
+      ),
+    ).toBeUndefined();
+  });
+
   test('partial months of split periods count only once they certainly make a month', () => {
     // 24 months and 18 days, then a registration from 2023-01-20: from
     // 2025-12-30 the days might make up the last month, from 2026-01-02

@@ -1182,6 +1182,25 @@ test('LTR template: the projected 60 months are written back unless a barrier st
     status: 'FUTURE',
     dates: [date('filing', '2028-01-01', true)],
   });
+  // review212-2 issue 1: registration starting today, or planned for later,
+  // is projected too.
+  const from = (start: string) => ({
+    registeredPeriods: [{ from: start, basis: 'gep', evidence: true }],
+  });
+  expect(pathwayOf(principal(from(today)), 'IE-LTR-PRINCIPAL')).toMatchObject({
+    status: 'FUTURE',
+    dates: [date('filing', '2031-11-23', true)],
+  });
+  expect(
+    pathwayOf(
+      principal({ ...from('2027-01-01'), residenceAndApplicationEvidence: false }),
+      'IE-LTR-PRINCIPAL',
+    ),
+  ).toMatchObject({
+    status: 'NOT_MET',
+    timeStatus: 'FUTURE',
+    dates: [date('timeOnly', '2032-01-01', true)],
+  });
   // Residence and application evidence still to prepare (C04) does not
   // block the time-only date.
   expect(

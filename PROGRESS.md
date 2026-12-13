@@ -2328,6 +2328,8 @@
 | 3315 | 审核第 1 轮风险 3：LTR 主申请 C01 推算出日期时，再按同样方法算上未确认的登记、COVID 延期与续期空档推算一次；较早的，说明里加一句"算上尚未确认的登记、延期或空档，最早可能在某日满足"。日期与路径状态仍只按确定时段。引擎新测试 1 项：2018 年一段未答证明的登记让满足日由 2028-01-01 提前到 2027-01-01，路径仍为 FUTURE、日期 2028-01-01；与确定时段重叠的未确认登记不提（改坏验证：去掉"较早"的比较时失败） | `packages/engine/src/ireland-full/ltr.ts`、`packages/engine/test/ireland-full.test.ts` |
 | 3316 | 任务 212 报告补审核第 1 轮记录：第 1 节加第 2 轮五个提交，1.4 网页可见变化补提示、C01 说明与分段展开；第 2 节加第 2 轮验证（相关单测、改坏验证、快照无变化、`pnpm lint`／`pnpm typecheck`／全部测试退出码 0）与"审核记录"表（7 条风险逐条处理与提交；风险 4 为既定设计、风险 5 经核对不成立）；第 3 节写明本轮未重跑 build、浏览器抽查、新旧 DOM 对照与 `jsc` 耗时 | `docs/tasks/reports/212-state-machine-ie.md` |
 | 3317 | 任务 212 按用户要求暂停：报告新增第 5 节"当前进度与下一步"，写明停在审核修正第 2 轮（review212-1）之后，分支只在本地、没有推送也没有开 PR；本任务经 claude-api 花费约 6.97 美元；接着做的是审核第 2 轮、合入 origin/main 并重算基线、门禁与全量 e2e、开 PR、agy 恢复后正式审核、CI 通过后合并并核对线上 | `docs/tasks/reports/212-state-machine-ie.md` |
+| 3318 | 任务 212 继续：合入 origin/main（任务 215、216，合并提交 0997f04d，没有冲突，重算基线无变化），门禁与全量 e2e（243 项）通过，浏览器走完一般入籍问卷；审核第 2 轮（Claude Opus 子 agent 只读）通过，契约补列 `irelandSectionFieldIds`，报告补第 2 轮审核记录与已知限制，第 5 节改为当前进度 | `docs/questionnaire-machine.md`、`docs/tasks/reports/212-state-machine-ie.md` |
+| 3319 | 审核修正（review212-2 问题 1）：LTR 主申请 C01 的推算纳入评估日当天或以后开始的登记（从起始日算起），推算日与"日后只靠未确认时段"的查找上界由评估日后 60 个月改为评估日后 `HORIZON_YEARS`（10 年，与其他爱尔兰计时相同）；评估日当天的月数照旧只算到前一日，C02 与特殊身份判断仍只看已开始的登记。引擎测试补当天开始的登记（2031-11-23）、接续前一日结束的登记（2027-01-01）、未来登记（2032-01-01，另一条件不满足时只给时间日期）、证明留空（待确认并说明原因）、10 年边界与 C02；状态机测试补当天登记的 `filing` 与未来登记的 `timeOnly`；改坏验证（恢复跳过、上界改为 5 年、C02 不限已开始）各有失败；契约推算一段同步。顺带把追加在文末的 3318 行移回本节 | `packages/engine/src/ireland-full/ltr.ts`、`packages/engine/test/ireland-full.test.ts`、`apps/web/test/ireland-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |
@@ -2381,4 +2383,3 @@
 | 3146 | 审核修正（review216-3 风险 2、建议 2）：政策页的投资与经营样例补上居留历史（参照 `recent`，改为 2023-11-01 获批、此后一直在境、标准首入），NZ-P2-1 的待定细节恢复为 `PD-545`，NZ-P2-2 相对 origin/main 只多出 PD-660、PD-661（该样例 NZ-P2-2 为满足，不带 PD-222）；测试改为逐项精确断言；基线无变化 | `apps/web/lib/new-zealand-policy.ts`、`apps/web/test/new-zealand.test.tsx` |
 | 3147 | 审核修正（review216-3 建议 3）：`docs/pending-details.md` 的 PD-660、PD-661"当前结果与解锁条件"栏补"同时列入 NZ-P2-2 的待定细节；合并申请按预测递交日判断，预测递交日不早于暂停日时不列" | `docs/pending-details.md` |
 | 3148 | 任务 216 报告补"审核修正（review216-3）"一节：预测说明暂停原因的新增条件与复现用例、政策页样例补居留历史后的待定细节对比、PD-660／661 说明补充及验证结果 | `docs/tasks/reports/216-source-refresh.md` |
-| 3318 | 任务 212 继续：合入 origin/main（任务 215、216，合并提交 0997f04d，没有冲突，重算基线无变化），门禁与全量 e2e（243 项）通过，浏览器走完一般入籍问卷；审核第 2 轮（Claude Opus 子 agent 只读）通过，契约补列 `irelandSectionFieldIds`，报告补第 2 轮审核记录与已知限制，第 5 节改为当前进度 | `docs/questionnaire-machine.md`、`docs/tasks/reports/212-state-machine-ie.md` |
