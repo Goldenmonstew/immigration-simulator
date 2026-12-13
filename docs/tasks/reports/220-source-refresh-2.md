@@ -7,7 +7,7 @@
 - `Fix: 同步魁省 PSTQ 现行部名与指南定位`（3642）。在 `packages/engine/src/canada-full/quebec.ts` 更新面向用户的中英文现行部名为 Ministère de l’Immigration et de l’Intégration（MII，魁省移民与融合部），保留 SRC-661 的 2025 年 MIFI 信息公开答复原称。同步 `canada-2026-11.ts`、引擎和网页测试、来源登记及 PD-530 的出处。法语证明见 SRC-660 GPI 3.9 §6.5.7.3、pp.33–34，修订记录见 pp.6–7。网页 PDF 链接回归验证定位跳至第 33 页。
 - `Docs: 记录任务 220 的处理与验证`（3643）。附 80 项去向、官方期限原文和基线差异。
 - `Test: 来源链接快照随 SRC-458 新地址与 SRC-660 定位刷新`（`a0998543`）。统筹已刷新来源链接及旧档、分享评估指纹。
-- 审核修正及建议提交分组见「审核修正（review220-1，Codex）」。
+- 审核修正及建议提交分组见「审核修正（review220-1，Codex）」与「审核修正（review220-2）」。
 
 ### 分拣 80 项的去向
 
@@ -16,7 +16,8 @@
 | 处理 | 份数 | 分拣总表编号 |
 | --- | ---: | --- |
 | 刷新快照 | 41 | #5–9、#11、#15–17、#20–23、#27–35（原 32 份）；#18（BAMF，2）；#19（柏林，7） |
-| R1、R2、R5 消除误报 | 33 | #26（R1，27）；#1、#3、#4（R2，3）；#25（R5，3） |
+| R1、R2、R5 消除误报 | 32 | #26（R1，27）；#1、#3、#4（R2，3）；#25（R5，两份法语页） |
+| 保留附件大小变更提醒 | 1 | #25（SRC-273c 邀请页，成就清单） |
 | 登记为 dynamic | 1 | #2（SRC-091 PDF，由同版 HTML 比较正文） |
 | 等临时公告撤下 | 3 | #12（SRC-269 rounds）、#13（SRC-247）、#24（SRC-271） |
 | 无需处理或本次不处理 | 2 | #14（SRC-266 已一致，分拣曾把它和等待撤下的 3 项合计为 4）；#10（SRC-275 配偶页审理进度日，对应 R6） |
@@ -75,3 +76,11 @@
 - `npx --no-install prettier --check` 对 4 个修改的代码及测试文件通过。`git diff --check` 通过，本轮新增的内容经仓库敏感信息规则扫描无命中。
 - Node 内存探针核对 10 份归档共 812,400 字节，文件大小和 SHA-256 逐份与 `archived2.tsv` 一致，`parseRegister` 的 SRC 和 URL 逐项匹配 `downloads2.tsv`，其余映射一致。改变对照表 PDF 字节会报告 `changed`，改变柏林办理公告或 BAMF 弹窗正文也会报告 `changed`。27 份归档中的 Table III 引注按原序或换序并附加属性后，与解包版本比较仍均为 `markup-only`，跨主机均为 `changed`。
 - 此轮使用已有归档，未执行联网来源检查、Git 暂存或提交、全量测试、应用构建、基线重算或上线验证。
+
+## 审核修正（review220-2）
+
+- 建议提交 `Fix: 收窄魁省附件大小规则并兼容美国法典多类引注`（PROGRESS 3649）。R5 仅匹配指向 SRC-278i 已登记 PDF 地址的链接，识别绝对 URL 及省略协议的相对写法，只略过链接内 `span.infoFichier` 的大小数字。R1 按 CSS 类名识别 `citation`，在 `uscode.house.gov` 解包 Table III 链接并保留引注文字。回归测试覆盖监测范围、格式与单位、引注类名和主机边界。
+- `docs/pending-details.md` 的 PD-253、PD-256、PD-466 统一使用现行部名 MII，SRC-661 的 2025 年历史答复沿用当时称呼。
+- `pnpm --filter @uk-immigration/policy-data lint` 通过，`pnpm --filter @uk-immigration/policy-data test` 通过 7 个文件、77 项。改动的两份 `.mjs` 文件通过 `npx --no-install prettier --check`。
+- Node 内存探针将 SRC-273j 英文法语页及 SRC-278h 法文法语页的对照表从 159 改为 242，均为 `markup-only`。SRC-278g 的 Stream 3 认可文件表从 391 Ko 改为 392 Ko，结果为 `changed`。SRC-273c 邀请页归档没有 SRC-278i 链接，原有成就清单从 83 Kb 改为 241 Kb，结果为 `changed`。在邀请页副本中将该链接换成 SRC-278i 后，同一大小变化为 `markup-only`。27 份含 Table III 引注的美国法典归档使用单类或双类链接与解包版对比，均为 `markup-only`。
+- 验证只用本地归档与内存副本。全量测试、基线重算和 Git 暂存或提交未执行。

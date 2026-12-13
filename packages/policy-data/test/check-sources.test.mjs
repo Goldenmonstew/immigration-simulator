@@ -1107,6 +1107,13 @@ test('US Code: only Table III citation links are unwrapped, keeping the citation
   expect(status(reordered, note(label), 'https://example.gov/x')).toBe(
     'changed',
   );
+  const multipleClasses = note(
+    link('/table3/104_208.html', 'citation statute', label),
+  );
+  expect(status(multipleClasses, note(label), url)).toBe('markup-only');
+  expect(status(multipleClasses, note(label), 'https://example.gov/x')).toBe(
+    'changed',
+  );
   expect(
     status(
       note(
@@ -1118,7 +1125,7 @@ test('US Code: only Table III citation links are unwrapped, keeping the citation
   ).toBe('changed');
   expect(
     status(
-      note(link('/table3/104_208.html', 'reference', label)),
+      note(link('/table3/104_208.html', 'citation-note statute', label)),
       note(label),
       url,
     ),
@@ -1152,30 +1159,45 @@ test('LRC: only the check date in the up-to-date banner is markup-only', () => {
   );
 });
 
-test('Québec: only the number in an attachment size label is markup-only', () => {
+test('Québec: only the size label on the monitored PDF link is markup-only', () => {
   const url = 'https://www.quebec.ca/immigration';
+  const cdn =
+    '//cdn-contenu.quebec.ca/cdn-contenu/immigration/formulaires/fr/PSTQ/';
+  const relative = `${cdn}TAB_PSTQ_Correspondance_niveaux_francais.pdf`;
+  const monitored = `https:${relative}`;
+  const unmonitored = `${cdn}TAB_PSTQ_PTA_Documents_autorites_reglementation.pdf`;
   const label = (text, cls = 'infoFichier') =>
-    page(`<span class="${cls}">${text}</span>`);
+    `<span class="${cls}">${text}</span>`;
+  const link = (text, href = monitored) =>
+    page(`<a href="${href}">Attachment${text}</a>`);
   for (const unit of ['Kb', 'Ko', 'Mb', 'Mo']) {
     expect(
       status(
-        label(`(PDF&nbsp;83\u202f${unit})`),
-        label(`(PDF&nbsp;241\u202f${unit})`),
+        link(label(`(PDF&nbsp;83\u202f${unit})`)),
+        link(label(`(PDF&nbsp;241\u202f${unit})`), relative),
         url,
       ),
     ).toBe('markup-only');
   }
   const before = '(PDF 83 Kb)';
   const after = '(PDF 241 Kb)';
-  expect(status(label(before), label('(DOC 241 Kb)'), url)).toBe('changed');
-  expect(status(label(before), label('(PDF 241 Mb)'), url)).toBe('changed');
-  expect(status(label('Form 83'), label('Form 241'), url)).toBe('changed');
-  expect(status(label(before, 'body'), label(after, 'body'), url)).toBe(
-    'changed',
+  expect(status(link(label(before)), link(label(after)), url)).toBe(
+    'markup-only',
   );
-  expect(status(label(before), label(after), 'https://example.gov/x')).toBe(
-    'changed',
-  );
+  expect(
+    status(link(label(before), relative), link(label(after), relative), url),
+  ).toBe('markup-only');
+  for (const [local, remote, at] of [
+    [link(label(before), unmonitored), link(label(after), unmonitored), url],
+    [link(label(before)), link(label('(DOC 241 Kb)')), url],
+    [link(label(before)), link(label('(PDF 241 Mb)')), url],
+    [link(label('Form 83')), link(label('Form 241')), url],
+    [link(label(before, 'body')), link(label(after, 'body')), url],
+    [link(before), link(after), url],
+    [page(label(before)), page(label(after)), url],
+    [link(label(before)), link(label(after)), 'https://example.gov/x'],
+  ])
+    expect(status(local, remote, at)).toBe('changed');
 });
 
 test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () => {

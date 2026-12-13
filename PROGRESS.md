@@ -2573,6 +2573,7 @@
 | 3646 | review220-1：R1 按属性解析 Table III 引注链接，验证两种顺序、附加属性及主机限制。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3647 | review220-1：PSTQ、魁省担保问卷及法语文凭模拟提示同步中英文现行部名 MII。 | `apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts` |
 | 3648 | 记录 review220-1 各项修正、法语对照表核对、分拣最终去向及验证结果。 | `docs/tasks/reports/220-source-refresh-2.md` |
+| 3649 | review220-2：R5 仅略过 SRC-278i 链接内的大小数字，R1 识别多类引注链接，同步维护文档中的现行部名 MII，并补回归验证。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/pending-details.md`、`docs/tasks/reports/220-source-refresh-2.md` |
 
 ## 2026-12-13 任务 219
 
