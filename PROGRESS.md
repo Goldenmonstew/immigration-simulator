@@ -2559,6 +2559,23 @@
 | 3651 | review223-2 问题 2 与回归。SRC-435 的 BVerwG 规则通过可选 `inner` 核对引用建议的 HTML 结构；`Gründe` 正文列表增删同样的后缀为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3652 | 任务 223 报告新增 review223-2 处理结果、建议提交说明与本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
 | 3653 | review223-3：GOV.UK 页头日期的空白也接受数字实体 `&#160;`、`&#xA0;`，测试补两种写法；任务 217 报告第 6 节补引用建议组件的标记条件；任务 223 报告补第 8 节（第 3 轮通过，正文复制组件记为已知限制） | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md`、`docs/tasks/reports/223-source-rule-fixes.md` |
+
+## 2026-12-13 任务 220
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3640 | 登记每周来源检查归档的 32 份快照，更新 SRC-458 的特定活動告示 PDF 及网页链接。 | `docs/SOURCES.md`、`apps/web/lib/source-pages.ts`、`apps/web/test/source-page-links.test.ts` |
+| 3641 | 来源检查加入 R1–R5 与正反测试，SRC-091 仅将 PDF 标为 dynamic。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/SOURCES.md` |
+| 3642 | 同步 SRC-660 GPI 新版法语证明与修订记录定位、更新 PSTQ 中英文现行部名，核实邀请与普通递交期限。 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/test/canada.test.tsx`、`apps/web/test/source-page-links.test.ts`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 3643 | 记录分拣 80 项的处理去向、验证结果和待重算基线。 | `docs/tasks/reports/220-source-refresh-2.md` |
+| 3644 | review220-1：撤下 R3、R4 及其测试，用 7 份柏林和 2 份 BAMF 归档刷新快照，公告正文继续比较。 | `docs/SOURCES.md`、`packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 3645 | review220-1：将魁省法语分数对照表登记为 SRC-278i，每周独立核对 PDF，保留 R5。 | `docs/SOURCES.md` |
+| 3646 | review220-1：R1 按属性解析 Table III 引注链接，验证两种顺序、附加属性及主机限制。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 3647 | review220-1：PSTQ、魁省担保问卷及法语文凭模拟提示同步中英文现行部名 MII。 | `apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts` |
+| 3648 | 记录 review220-1 各项修正、法语对照表核对、分拣最终去向及验证结果。 | `docs/tasks/reports/220-source-refresh-2.md` |
+| 3649 | review220-2：R5 仅略过 SRC-278i 链接内的大小数字，R1 识别多类引注链接，同步维护文档中的现行部名 MII，并补回归验证。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/pending-details.md`、`docs/tasks/reports/220-source-refresh-2.md` |
+| 3720 | review220-3：uscode Table III 引注链接内带标签（如 `<span>`）时也只保留引注文字，补测试；SRC-276 标题与备注标题的现行部名改为 MII（原 MIFI） | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/SOURCES.md` |
+
 ## 2026-12-13 任务 219
 
 | # | 改动描述 | 涉及文件 |

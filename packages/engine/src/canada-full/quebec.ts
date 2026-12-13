@@ -103,7 +103,7 @@ export interface QuebecAnswers {
   hasCanadianCitizenDependentChildren?: boolean;
   contractSigned?: boolean;
   availableFunds?: number;
-  /** Amount formally established by MIFI for this household and application. */
+  /** Amount formally established by MII for this household and application. */
   officialContractAmount?: number;
   principalValues?: ValuesAttestation;
   /** One record for each accompanying partner and adult dependant. */
@@ -426,7 +426,7 @@ const guide = (section: string) => ref('SRC-273', section);
 const gazette = (articles: string) =>
   ref(
     'SRC-278',
-    `PSTQ Gazette, ${articles}, printed pp.4959–4961 (PDF pp.3–5); MIFI exigences`,
+    `PSTQ Gazette, ${articles}, printed pp.4959–4961 (PDF pp.3–5); MII exigences`,
   );
 
 export function quebecChecks({ req, L, check }: Context): Item[] {
@@ -530,7 +530,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         ),
         ref(
           'SRC-278',
-          'Gazette, immigration procedure amendment; MIFI exigences: profession principale',
+          'Gazette, immigration procedure amendment; MII exigences: profession principale',
         ),
       ],
       ['PD-253'],
@@ -544,8 +544,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
       all(a.contractSigned, meets(a.availableFunds, amount)),
       amount === undefined
         ? L(
-            '需确认当年费表适用的家庭组成。单成人带成年依赖子女、公民子女或未公布年度须有 MIFI 书面金额。',
-            'Confirm the household and year. A single adult with an adult dependant, Canadian citizen dependants or an unpublished year needs an amount confirmed by MIFI.',
+            '需确认当年费表适用的家庭组成。单成人带成年依赖子女、公民子女或未公布年度须有魁省移民与融合部（MII）书面确认的金额。',
+            'Confirm the household and year. A single adult with an adult dependant, Canadian citizen dependants or an unpublished year needs an amount confirmed by the Ministère de l’Immigration et de l’Intégration (MII).',
           )
         : L(
             `本人和随行家庭的三个月所需金额为 CAD ${amount}。须签署合同并有相应可用资金。`,
@@ -582,8 +582,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
             'Exceptional talent has no common French minimum. Check any language condition in the invitation.',
           )
         : L(
-            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。也可用 MIFI 认可、全部以法语完成的中学文凭（法国教育部颁发的 baccalauréat、比利时法语区政府颁发的 CESS、瑞士法语区学校的 certificat de maturité），自 ${q.diplomaLevelFrom} 起，按官方材料与 MIFI 程序指南视为听说读写均为 Échelle ${q.diplomaFrenchLevel} 级；更早的等级待官方档案确认。同时递交中学文凭和标准化考试成绩时，以考试成绩为准。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
-            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. An accepted secondary diploma completed entirely in French (a baccalauréat from the French education ministry, a CESS from the French Community of Belgium or a certificat de maturité from a school in a French-speaking Swiss canton) counts as level ${q.diplomaFrenchLevel} in every skill from ${q.diplomaLevelFrom}, based on MIFI’s disclosure and procedures guide. For earlier dates, the level awaits confirmation from official records. If both a secondary diploma and standardized test results are submitted, the test results take precedence. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
+            `核对魁省 Échelle 四项及认可证明。高技能听说各 ${q.highOral}、读写各 ${q.highWritten}；中级听说各 ${q.lowerOral}，受规管职业按 FEER 档。随行伴侣听说各 ${q.partnerOral}，考试成绩递交时不超过 ${q.languageYears} 年。也可用魁省移民与融合部（MII）认可、全部以法语完成的中学文凭（法国教育部颁发的 baccalauréat、比利时法语区政府颁发的 CESS、瑞士法语区学校的 certificat de maturité），自 ${q.diplomaLevelFrom} 起，按 MIFI 的历史信息公开答复与 MII 的程序指南视为听说读写均为 Échelle ${q.diplomaFrenchLevel} 级；更早的等级待官方档案确认。同时递交中学文凭和标准化考试成绩时，以考试成绩为准。受规管职业的主申请人也可用魁省职业公会颁发、递交时已签发的正式执照（有效或过期不超过 ${q.orderDocumentYears} 年；AMF、CCQ 不是职业公会，其他执照不接受）或通过职业公会、OACIQ 规定的 OQLF 考试的证明（${q.orderDocumentYears} 年内）。`,
+            `Verify recognised Québec-scale scores. Highly skilled: ${q.highOral} in each oral and ${q.highWritten} in each written skill; intermediate: ${q.lowerOral} in each oral skill. Regulated occupations follow their FEER band. Accompanying partners need ${q.partnerOral} in each oral skill. Test results may be at most ${q.languageYears} years old at filing. An accepted secondary diploma completed entirely in French (a baccalauréat from the French education ministry, a CESS from the French Community of Belgium or a certificat de maturité from a school in a French-speaking Swiss canton) counts as level ${q.diplomaFrenchLevel} in every skill from ${q.diplomaLevelFrom}, based on MIFI’s historical disclosure and the procedures guide from the Ministère de l’Immigration et de l’Intégration (MII). For earlier dates, the level awaits confirmation from official records. If both a secondary diploma and standardized test results are submitted, the test results take precedence. A regulated-occupation principal may instead use a regular licence from a Québec professional order, issued by filing (valid or expired for at most ${q.orderDocumentYears} years; AMF and CCQ are not professional orders and no other licence counts), or a certificate of passing an OQLF test prescribed by a professional order or OACIQ, dated within ${q.orderDocumentYears} years.`,
           ),
       [
         guide(
@@ -601,7 +601,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         ),
         ref(
           'SRC-660',
-          'GPI 3.10 §6.5.6: Documents exigés pour la connaissance du français (pp.40–41)',
+          'GPI 3.9 §6.5.7.3: Documents exigés pour la connaissance du français (pp.33–34)',
         ),
         ref('SRC-661', 'MIFI 2025-07-29 disclosure, PDF pp.1, 3, 19 (Q45)'),
         gazette('arts.32.3, 32.6, 32.11'),
@@ -691,8 +691,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
           recognised,
         ),
         L(
-          `核对 MIFI 名单和职位是否须执业许可。接受有效执照或递交前 ${q.equivalenceYears} 年内主管机构发出的部分或完全等值认可。只有收件回执时须等正式结果。`,
-          `Verify the MIFI list and actual regulated setting. Supply a valid licence or partial/full equivalence issued by the regulator within ${q.equivalenceYears} years before filing. A receipt alone leaves the result pending.`,
+          `核对 MII 名单和职位是否须执业许可。接受有效执照或递交前 ${q.equivalenceYears} 年内主管机构发出的部分或完全等值认可。只有收件回执时须等正式结果。`,
+          `Verify the MII list and actual regulated setting. Supply a valid licence or partial/full equivalence issued by the regulator within ${q.equivalenceYears} years before filing. A receipt alone leaves the result pending.`,
         ),
         [
           guide(
@@ -715,8 +715,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
           any(a.listedAchievement, a.favourableOfficialPartnerOpinion),
         ),
         L(
-          `近五年在主职业实践至少 ${q.talentWorkMonths} 个月，并有对魁省的贡献及可证成就。须有 MIFI 名单内成就或有权合作机构的书面正面意见。`,
-          `Verify ${q.talentWorkMonths} months practising the main occupation in the past five years, exceptional expertise and a proven track record. Supply a listed achievement or favourable written opinion from a designated partner.`,
+          `近五年在主职业实践至少 ${q.talentWorkMonths} 个月，并有对魁省的贡献及可证成就。须有 MII 名单内成就或有权合作机构的书面正面意见。`,
+          `Verify ${q.talentWorkMonths} months practising the main occupation in the past five years, exceptional expertise and a proven track record. Supply an achievement on the MII list or a favourable written opinion from a designated partner.`,
         ),
         [
           guide(

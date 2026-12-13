@@ -680,7 +680,7 @@ describe('Québec PSTQ selection and federal filing', () => {
   });
 });
 
-// SRC-660 §6.5.6 gives the four-skill level; SRC-661 anchors the
+// SRC-660 §6.5.7.3 gives the four-skill level; SRC-661 anchors the
 // earliest verified use of these diplomas as selection evidence.
 const diploma = { evidence: 'accepted-education' } as const;
 test('task 158: an accepted French secondary diploma counts as level 9 without scores', () => {
@@ -698,8 +698,18 @@ test('task 158: an accepted French secondary diploma counts as level 9 without s
   const r64 = check(64, { french: diploma });
   expect(r64.explanation).toContain('baccalauréat');
   expect(r64.explanation).toContain('Échelle 9 级');
-  expect(r64.sources.map((s) => s.srcId)).toEqual(
-    expect.arrayContaining(['SRC-660', 'SRC-661']),
+  expect(r64.explanation).toContain('魁省移民与融合部（MII）');
+  expect(r64.sources).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        srcId: 'SRC-660',
+        locator: expect.stringContaining('§6.5.7.3'),
+      }),
+      expect.objectContaining({
+        srcId: 'SRC-661',
+        locator: expect.stringContaining('MIFI 2025-07-29 disclosure'),
+      }),
+    ]),
   );
 });
 
@@ -737,7 +747,7 @@ test('review158-1: a received complete application anchors diploma evidence', ()
   ).toBe('MET');
 });
 
-// SRC-660 §6.5.6 dates test results at filing. Keep origin/main's filing-date
+// SRC-660 §6.5.7.3 dates test results at filing. Keep origin/main's filing-date
 // check for tests and professional-order documents (SRC-273j, SRC-278h).
 test.each([
   ['test', { french: base.french }, 'MET'],

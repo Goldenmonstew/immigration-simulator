@@ -79,16 +79,16 @@ exports[`baseline ca / old draft and share assessment / ca 1`] = `
 exports[`baseline ca / old draft and share assessment / ca-high 1`] = `
 {
   "legacyComparison": {
-    "en": "7ba3afa3577ead1335f0ebe453a9a5f43f4029a68cbc77d7982ab639f31c85f9",
-    "zh-CN": "7aa5c0f637c6d89bf4d86e5ca47c3c7166c8a7136c6d83a221ee153f09e893b6",
+    "en": "95b954f6b0f5234bdaca5b01ac2b4f7d71bf9e06d4e6a9efcf9f6ee7671f333f",
+    "zh-CN": "6892773c53c28334e874bac2696307fd3f7b80dd2ef4670a78d921f394a462fe",
   },
   "saved": {
-    "en": "7ba3afa3577ead1335f0ebe453a9a5f43f4029a68cbc77d7982ab639f31c85f9",
-    "zh-CN": "7aa5c0f637c6d89bf4d86e5ca47c3c7166c8a7136c6d83a221ee153f09e893b6",
+    "en": "95b954f6b0f5234bdaca5b01ac2b4f7d71bf9e06d4e6a9efcf9f6ee7671f333f",
+    "zh-CN": "6892773c53c28334e874bac2696307fd3f7b80dd2ef4670a78d921f394a462fe",
   },
   "shared": {
-    "en": "7ba3afa3577ead1335f0ebe453a9a5f43f4029a68cbc77d7982ab639f31c85f9",
-    "zh-CN": "7aa5c0f637c6d89bf4d86e5ca47c3c7166c8a7136c6d83a221ee153f09e893b6",
+    "en": "95b954f6b0f5234bdaca5b01ac2b4f7d71bf9e06d4e6a9efcf9f6ee7671f333f",
+    "zh-CN": "6892773c53c28334e874bac2696307fd3f7b80dd2ef4670a78d921f394a462fe",
   },
 }
 `;
@@ -96,16 +96,16 @@ exports[`baseline ca / old draft and share assessment / ca-high 1`] = `
 exports[`baseline ca / old draft and share assessment / ca-intermediate 1`] = `
 {
   "legacyComparison": {
-    "en": "f6c7a4ea800abc839fd6c3b2a2b16b1c12f7ca9102437d2d9c4e88b8070e63c7",
-    "zh-CN": "a250196792d1b71a0dd23118367507c3009a7e7093463b2fcd6e1f0b62f7923e",
+    "en": "3f850178755b0def4dc69108df89d202ef866d4cf0172e9f00efd3981747475e",
+    "zh-CN": "3a4d044a5121cf0830afd56b95e872dcd084a468abbf913c0a19f67a9d7c952f",
   },
   "saved": {
-    "en": "f6c7a4ea800abc839fd6c3b2a2b16b1c12f7ca9102437d2d9c4e88b8070e63c7",
-    "zh-CN": "a250196792d1b71a0dd23118367507c3009a7e7093463b2fcd6e1f0b62f7923e",
+    "en": "3f850178755b0def4dc69108df89d202ef866d4cf0172e9f00efd3981747475e",
+    "zh-CN": "3a4d044a5121cf0830afd56b95e872dcd084a468abbf913c0a19f67a9d7c952f",
   },
   "shared": {
-    "en": "f6c7a4ea800abc839fd6c3b2a2b16b1c12f7ca9102437d2d9c4e88b8070e63c7",
-    "zh-CN": "a250196792d1b71a0dd23118367507c3009a7e7093463b2fcd6e1f0b62f7923e",
+    "en": "3f850178755b0def4dc69108df89d202ef866d4cf0172e9f00efd3981747475e",
+    "zh-CN": "3a4d044a5121cf0830afd56b95e872dcd084a468abbf913c0a19f67a9d7c952f",
   },
 }
 `;
@@ -113,16 +113,16 @@ exports[`baseline ca / old draft and share assessment / ca-intermediate 1`] = `
 exports[`baseline ca / old draft and share assessment / ca-regulated 1`] = `
 {
   "legacyComparison": {
-    "en": "5333bd7ff2e8b3f39b700f6303fe67256df1ba53080ecde8b14e8b7c134c1939",
-    "zh-CN": "dddf50fb60a571ba763a7c72b7da28d2f4bb688e6c070fbd1a2fa38ee3a6d222",
+    "en": "d3ecdd159661be63ce8c0edc210cacd79ef22a1b9e0c9dca0f8e59ced6df41c7",
+    "zh-CN": "03405904eb7bc2708f0ae5e56206cde926fd07612c60ffb9cdeacfe06b5bc5b1",
   },
   "saved": {
-    "en": "5333bd7ff2e8b3f39b700f6303fe67256df1ba53080ecde8b14e8b7c134c1939",
-    "zh-CN": "dddf50fb60a571ba763a7c72b7da28d2f4bb688e6c070fbd1a2fa38ee3a6d222",
+    "en": "d3ecdd159661be63ce8c0edc210cacd79ef22a1b9e0c9dca0f8e59ced6df41c7",
+    "zh-CN": "03405904eb7bc2708f0ae5e56206cde926fd07612c60ffb9cdeacfe06b5bc5b1",
   },
   "shared": {
-    "en": "5333bd7ff2e8b3f39b700f6303fe67256df1ba53080ecde8b14e8b7c134c1939",
-    "zh-CN": "dddf50fb60a571ba763a7c72b7da28d2f4bb688e6c070fbd1a2fa38ee3a6d222",
+    "en": "d3ecdd159661be63ce8c0edc210cacd79ef22a1b9e0c9dca0f8e59ced6df41c7",
+    "zh-CN": "03405904eb7bc2708f0ae5e56206cde926fd07612c60ffb9cdeacfe06b5bc5b1",
   },
 }
 `;
@@ -130,16 +130,16 @@ exports[`baseline ca / old draft and share assessment / ca-regulated 1`] = `
 exports[`baseline ca / old draft and share assessment / ca-talent 1`] = `
 {
   "legacyComparison": {
-    "en": "981b1644c37c5f31e248dd43f6d118f43a4102ca8d24185b204c3701aa358de2",
-    "zh-CN": "31f2d63ae72992cb2b6d00bc5fae0f5ae63c4fdbdda2b2c4110693aee00896b7",
+    "en": "4ddbf60cfbdd628f04d67e181b764edd7a82a6d4fa700a5ffd48efd6a577ddcf",
+    "zh-CN": "0dece0db5f5547903481b9801b4e9f5fb9f26ab08b6f2ad7a2639dbd4dd56987",
   },
   "saved": {
-    "en": "981b1644c37c5f31e248dd43f6d118f43a4102ca8d24185b204c3701aa358de2",
-    "zh-CN": "31f2d63ae72992cb2b6d00bc5fae0f5ae63c4fdbdda2b2c4110693aee00896b7",
+    "en": "4ddbf60cfbdd628f04d67e181b764edd7a82a6d4fa700a5ffd48efd6a577ddcf",
+    "zh-CN": "0dece0db5f5547903481b9801b4e9f5fb9f26ab08b6f2ad7a2639dbd4dd56987",
   },
   "shared": {
-    "en": "981b1644c37c5f31e248dd43f6d118f43a4102ca8d24185b204c3701aa358de2",
-    "zh-CN": "31f2d63ae72992cb2b6d00bc5fae0f5ae63c4fdbdda2b2c4110693aee00896b7",
+    "en": "4ddbf60cfbdd628f04d67e181b764edd7a82a6d4fa700a5ffd48efd6a577ddcf",
+    "zh-CN": "0dece0db5f5547903481b9801b4e9f5fb9f26ab08b6f2ad7a2639dbd4dd56987",
   },
 }
 `;
@@ -147,7 +147,7 @@ exports[`baseline ca / old draft and share assessment / ca-talent 1`] = `
 exports[`baseline ca / source link targets 1`] = `
 {
   "count": 229,
-  "sha256": "da0beeec9dfc086006f630e50c18db98a7a0cf0a74dfa39fd260542e6a5ddda4",
+  "sha256": "d3577bc8e5113b21f716853e644dea3a16d99f1f4a33af26b1eb40df4ee25c34",
 }
 `;
 
@@ -267,7 +267,7 @@ exports[`baseline jp / old draft and share assessment / jp 1`] = `
 exports[`baseline jp / source link targets 1`] = `
 {
   "count": 214,
-  "sha256": "487e27b143081aa8fe1c25ec304aa3209d8b4c1a4b94f98759df6c70318df1c0",
+  "sha256": "3536aab18fb39979d8024e40f1535835267621f14f033769a245188e2299953d",
 }
 `;
 
