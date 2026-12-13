@@ -158,6 +158,13 @@ const renderedElements = [
     match: (tag) => hasClass(tag, 'intro'),
     pattern: new RegExp(`(?<=in force on or before )${day}`, 'g'),
   },
+  // LRC's check date moves independently of the Act's "Updated to" date.
+  {
+    hosts: ['revisedacts.lawreform.ie'],
+    tag: 'p',
+    match: (tag) => hasClass(tag, 'banner-up-to-date'),
+    pattern: new RegExp(`(?<=as of )${day}(?=, this Act is up to date)`, 'g'),
+  },
   // "The United States Code Online is current through Public Law <n> (<date>)"
   // in the site notice, and each section's "Text contains those laws in
   // effect through Public Law <n> (<date>)".
@@ -190,6 +197,13 @@ const renderedElements = [
     match: (tag) => hasClass(tag, 'fileSize'),
     pattern: /(?<=\[)\d+(?=\s*KB\])/g,
   },
+  // Québec attachment labels: keep the format and unit.
+  {
+    hosts: ['www.quebec.ca'],
+    tag: 'span',
+    match: (tag) => hasClass(tag, 'infoFichier'),
+    pattern: /\b\d+(?:[.,]\d+)?(?=(?:\s|&nbsp;)*(?:Kb|Ko|Mb|Mo)\))/g,
+  },
   {
     hosts: ['laws-lois.justice.gc.ca', 'www.canada.ca'],
     tag: 'dl',
@@ -208,6 +222,20 @@ const renderedElements = [
     tag: 'span',
     match: (tag) => hasClass(tag, 'c-meta'),
     pattern: new RegExp(dottedDate, 'g'),
+  },
+  // Site-wide popup and Berlin's online processing outage notices.
+  {
+    hosts: ['www.bamf.de'],
+    tag: 'div',
+    match: (tag) => hasId(tag, 'infobanner'),
+    pattern: /[\s\S]+/g,
+  },
+  {
+    hosts: ['service.berlin.de'],
+    tag: 'div',
+    match: (tag) => hasClass(tag, 'message'),
+    text: /Bekanntmachung zu einer Störung der Online-Abwicklung/,
+    pattern: /[\s\S]+/g,
   },
   {
     hosts: ['justica.gov.pt'],
@@ -303,6 +331,13 @@ const renderedElements = [
 
 export function normalizedHtml(html, url) {
   const host = url ? new URL(url).hostname : '';
+  // Table III links come and go while the citation text stays in place.
+  if (host === 'uscode.house.gov') {
+    html = html.replace(
+      /<a href="\/table3\/[^"]*" class="citation">([^<]*)<\/a>/g,
+      '$1',
+    );
+  }
   const ranges = [];
   for (const rule of renderedElements) {
     if (!rule.hosts.includes(host)) continue;
