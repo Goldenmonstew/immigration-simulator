@@ -2338,6 +2338,7 @@
 | 3325 | 审核修正（review212-2 建议 1）：删除 `apps/web/lib/ireland-draft.ts` 已无调用方的导出 `stepFields`（问卷页改由状态机渲染后全库不再使用；步骤表的 `fields` 仍由 `activeIrelandAnswers` 与校验使用），行为不变 | `apps/web/lib/ireland-draft.ts`、`PROGRESS.md` |
 | 3326 | 审核修正（review212-2 建议 2）：状态机的记录列表、日期与数值列表、可确认"没有"的多选三处 `confirmNone` 共用 `noneAnswer`：`none: true` 记为空数组；`none: false` 只把"没有"改回未答，未答时返回 `undefined`，`applyEdit` 原样返回同一草稿（原来会写出一份 `completed: false` 的新草稿），与依亲居住日期题一致；网页只在"没有"时发 `none: false`，可见行为不变。状态机测试把三种题未答时的 `none: false` 列入"不改草稿"一组，并核对日期列表与多选从"没有"改回未答（两处改坏各有失败）；契约爱尔兰一节同步 | `apps/web/lib/ireland-machine.ts`、`apps/web/test/ireland-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 3327 | 审核修正（review212-2 建议 3）：网页问卷的"确认没有"按钮改按题目的 `canConfirmNone` 显示（列表与多选都要求 `canConfirmNone` 且没有行或勾选项），日后爱尔兰若有不可确认"没有"的列表或多选不会误显示；现有爱尔兰列表与多选都带 `canConfirmNone`，页面不变。网页测试直接渲染 `IrelandQuestions`，核对带与不带 `canConfirmNone` 的列表、多选（改回旧条件时失败） | `apps/web/app/ireland/simulate/fields.tsx`、`apps/web/test/ireland.test.tsx`、`PROGRESS.md` |
+| 3328 | 任务 212 报告与契约补 agy 正式审核第 1 轮（review212-2）：报告第 1 节加审核修正第 3 轮九个提交，1.2 家庭首次登记按引擎判定、补 `IE-B09` 不列入阻断项的理由，1.4 补网页可见变化，第 2 节补本轮验证（相关单测、改坏验证、快照、门禁退出码），"审核记录"加第 3 轮（结论"需要修改"，1 问题、5 风险、4 建议逐条处理与提交），第 3、4、5 节同步；契约阻断项一段补 `IE-B09`（风险 1，既定设计不改） | `docs/tasks/reports/212-state-machine-ie.md`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |
