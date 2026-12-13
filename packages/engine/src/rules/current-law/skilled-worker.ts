@@ -587,8 +587,12 @@ function hc791SalaryList(
   const soc = episode.socCode;
   if (!soc) return undefined;
   if (cl.values.skilledWorkerCareOccupations.value.includes(soc)) return true;
+  // Points options D and I rest on SW 11.1 or SW 11.2 for a grant made under
+  // HC 791 (APP SW4–SW5). For an earlier grant read as if made under it
+  // (PD-655), they show only that its own job was on the list, not that the
+  // previous grant was (task 221, risk 5).
   if (
-    inTable(immigrationSalaryListOccupations.entries, soc) &&
+    underHc791SalaryList(episode) &&
     (episode.skilledWorkerSponsorshipException === 'OPTION_D' ||
       episode.skilledWorkerSponsorshipException === 'OPTION_I')
   )

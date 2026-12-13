@@ -670,7 +670,7 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
   );
   // review53-4: without a CoS date, a grant starting before the removal
   // still counts as ISL; one starting on or after it stays to be confirmed.
-  const noDate = (validFrom: string) =>
+  const noDate = (validFrom: string, date = '2027-06-01') =>
     current(
       {
         episodes: [
@@ -682,11 +682,19 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
           }),
         ],
       },
-      '2027-06-01',
+      date,
     );
+  // Task 221 risk 5: the option shows the grant's own job on the list, which
+  // settles it before the deletion; filed after it, the third reading of
+  // PD-655 has no previous grant on the list (was PASS on 2027-06-01).
   expect(
-    noDate('2026-01-01').rules.find((r) => r.id === 'CL-SW-SALARY')?.status,
+    noDate('2026-01-01', '2026-12-01').rules.find(
+      (r) => r.id === 'CL-SW-SALARY',
+    )?.status,
   ).toBe('PASS');
+  expect(
+    noDate('2026-01-01').rules.find((r) => r.id === 'CL-SW-SALARY'),
+  ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-655'] });
   const afterRemoval = noDate('2027-01-15');
   expect(afterRemoval.rules.find((r) => r.id === 'CL-SW-SALARY')?.status).toBe(
     'UNKNOWN',

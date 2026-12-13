@@ -1689,3 +1689,39 @@ describe('task 221 problem 4: SW 11.1 beyond the list SRC-019 holds', () => {
     },
   );
 });
+
+// Risk 5: points options D and I on a grant before the deletion show its own
+// job was on the list, not that the previous grant was (PD-655 third reading).
+describe('task 221 risk 5: option D or I and the third reading of the deletion', () => {
+  test.each(locales)(
+    '%s: option D on a grant before the deletion leaves the third reading to the previous grant',
+    (locale) => {
+      const option = (cos: string) => ({
+        episodes: [
+          sw('2025-01-01', '2035-01-01', 36000, '3411', {
+            sponsorshipCertificateDate: cos,
+            skilledWorkerSponsorshipException: 'OPTION_D',
+          }),
+        ],
+      });
+      expect(
+        rule(current(option('2024-12-01'), '2035-01-01', locale), 'CL-SW-SALARY'),
+      ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-655'] });
+      // A grant made under HC 791 with option D met SW 11.1 or SW 11.2.
+      const after = {
+        episodes: [
+          sw('2027-03-01', '2037-03-01', 36000, '3411', {
+            sponsorshipCertificateDate: '2027-02-01',
+            skilledWorkerSponsorshipException: 'OPTION_D',
+          }),
+        ],
+      };
+      expect(
+        rule(current(after, '2037-03-01', locale), 'CL-SW-SALARY'),
+      ).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('row B'),
+      });
+    },
+  );
+});
