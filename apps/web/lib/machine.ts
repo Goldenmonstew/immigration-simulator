@@ -67,16 +67,7 @@ export type Question = QuestionBase &
   (
     | { type: 'boolean' | 'choice'; options: Option[]; value?: string }
     | { type: 'multiChoice'; options: Option[]; value: string[] }
-    | {
-        type: 'date';
-        value?: string;
-        max: IsoDate;
-        /**
-         * An answer in place of a date, such as "valid on the simulation
-         * date": `set` its value to choose it, which `value` then holds.
-         */
-        alternative?: Option;
-      }
+    | { type: 'date'; value?: string; max: IsoDate; alternatives?: Option[] }
     | { type: 'text'; value?: string }
     | {
         type: 'number';
@@ -91,6 +82,8 @@ export type Question = QuestionBase &
         options?: Option[];
         value?: string;
         children: Question[];
+        /** Confirmed empty with `confirmNone`, like a list without rows. */
+        canConfirmNone?: boolean;
       }
     | { type: 'set'; children: Question[] }
     | {

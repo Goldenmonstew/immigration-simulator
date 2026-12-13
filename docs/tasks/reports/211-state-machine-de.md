@@ -64,7 +64,7 @@
 
 - `apps/web/lib/germany-machine.ts` 导出 `germanyMachine: QuestionnaireMachine<GermanyDraft, GermanyPathwayId>`（`country: 'de'`，`version: 1`），以及网页与城镇游戏用的 `germanyResult`、`classifyGermanyChecks`。
 - 步骤沿用 `germanySteps`；分段、题目 ID、`required`、提示与原页面相同（契约第 4 节"德国的步骤、分段与题目"）。原组件里的显示条件、联动、作废与多层写回全部在 `applyEdit` 里：`contributionMonths`、`trainedInGermany`、`blueCardEmploymentMonths`、`germanB1`、`germanC1`、`marriedOn`、`spouseGermanSince` 写在草稿根，`titles`、`blueCard`、`freedom` 写在 `mobility`，其余写在 `common`、`settlement`、`citizenship`、`fees`；组与列表行内编辑后删去 `when` 不再成立的子题，组清空即去掉；新许可行为 `{ kind: 'skilled' }`；逐份文书不能确认没有、已有空列表可恢复；数字列表新行为 `null`；年月去前后空格；模拟日期清空存 `''`。
-- `machine.ts` 增量扩展：新类型 `month`；`date` 的可选 `alternative`（可空日期）；列表行可为 `number`、`choice`。加拿大不受影响。
+- `machine.ts` 增量扩展：新类型 `month`；`date` 的可选 `alternative`（可空日期；合入澳大利亚后统一为 main 上的 `alternatives` 数组，德国只给一个选项）；列表行可为 `number`、`choice`。加拿大不受影响。
 - 状态机要用的 `de.error.*`（6 个）与 `de.result.earliest` 移到 `germany-form.ts`，全站词典的键与文案不变。
 - 新测试文件 `apps/web/test/germany-machine.test.ts`。
 
@@ -236,7 +236,7 @@
 | `apps/web/lib/germany-machine.ts` | `germanyMachine`（契约全部函数），网页与城镇游戏用的 `germanyResult`、`classifyGermanyChecks`，问卷页用的 `germanySectionQuestionIds(draft, step)`（各分段顶层全部题目的 ID，不属于契约） |
 | `apps/web/lib/germany-draft.ts` | 新增 `GermanyPathwayId`、`germanyScopeRoutes`、`germanyStepErrors`、`readEarlierAnswers`、`isRecord`；`createGermanyDraft(today, scope?)` |
 | `apps/web/lib/germany-rule-sets.ts` | `germanyRuleSets` |
-| `apps/web/lib/machine.ts` | `FieldType` 新增 `month`；`Question` 的 `date` 新增 `alternative?`，新增 `month` 成员 |
+| `apps/web/lib/machine.ts` | `FieldType` 新增 `month`；`Question` 的 `date` 用 `alternatives?`（澳大利亚加入 main 的形状；德国原为 `alternative?`，合入后统一），新增 `month` 成员 |
 | `@uk-immigration/engine/germany` | `evaluateGermanyFull`、`DE_FULL_ROUTES`、`DE_PROCEDURE_CHECKS`、`DE_PERMIT_KINDS`、`DE_UNLIMITED_KINDS`、`historicalResponsibilityApplies`，类型 `DeFullRequest`、`DeFullRoute`、`DePermitKind` |
 | `@uk-immigration/policy-data/germany` | `germany2026_11`、`germanyFull2026_11` |
 
@@ -252,7 +252,7 @@
 
 // 可空日期题与年月题
 { "id": "de-titles-0-validTo", "type": "date", "max": "9999-12-31",
-  "alternative": { "value": "validAtSimulation", "label": "已确认有效期覆盖模拟日（无须填具体到期日）" },
+  "alternatives": [{ "value": "validAtSimulation", "label": "已确认有效期覆盖模拟日（无须填具体到期日）" }],
   "value": "validAtSimulation", "state": "answered", "required": false, "label": "文书有效期截止日" }
 { "id": "de-route-R03-blueCard-employment-0-firstMonth", "type": "month", "value": "2025-02", … }
 

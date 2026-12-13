@@ -21,6 +21,7 @@ import {
   validateAustraliaStep,
   type AustraliaDraft,
 } from './australia-draft';
+import { australiaDraftPathways } from './australia-fields';
 import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
@@ -102,8 +103,9 @@ function englishTestDate(draft: AustraliaDraft, simulationDate: string) {
   // An older-format test must also fall within that period before lodgement.
   const current = (date: string) =>
     date >= newTestsFrom || date >= addYears(simulationDate, -skilledYears);
+  const pathways = australiaDraftPathways(draft);
   const assessed = (...ids: AuFullPathId[]) =>
-    !draft.pathway || ids.includes(draft.pathway);
+    ids.some((id) => pathways.includes(id));
   const invited = (id: 'AU-189-PT' | 'AU-190') => {
     const invitation = draft.skills?.invitations?.[id];
     return assessed(id) && typeof invitation === 'object'

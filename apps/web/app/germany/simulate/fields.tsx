@@ -162,7 +162,9 @@ function GermanyQuestion({
     case 'text':
     case 'number': {
       const numeric = question.type === 'number';
-      const { alternative } = question.type === 'date' ? question : {};
+      // Germany's nullable dates offer one answer in place of a date.
+      const alternative =
+        question.type === 'date' ? question.alternatives?.[0] : undefined;
       const chosen = !!alternative && question.value === alternative.value;
       return (
         <>

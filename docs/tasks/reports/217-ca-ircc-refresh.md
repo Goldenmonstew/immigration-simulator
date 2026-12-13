@@ -27,11 +27,30 @@
 
 ## 3. 没做或没验证的
 
-- SRC-247（IRD 个人税务居民身份页）：脚本抓取与浏览器打开均返回 HTTP 503 "Website offline for maintenance"，IRD 全站仍在维护，无法比较。下次每周检查再看。
-- SRC-435（BVerwG 1 C 12.10、1 C 21.09）：脚本抓取为 HTTP 403；在浏览器里打开，Cloudflare "Performing security verification" 持续刷新，几分钟后仍未出页面。按约定不绕过验证，未比较。两份判决分别为 2011、2010 年的终审判决，12-07 每周检查报告的变化大概率在页面导航，但没有核实。
+- SRC-247（IRD 个人税务居民身份页）：脚本抓取与浏览器打开均返回 HTTP 503 "Website offline for maintenance"，IRD 全站仍在维护，无法比较。（同日稍后已复查，见第 5 节。）
+- SRC-435（BVerwG 1 C 12.10、1 C 21.09）：脚本抓取为 HTTP 403；在浏览器里打开，Cloudflare "Performing security verification" 持续刷新，几分钟后仍未出页面。按约定不绕过验证，未比较。两份判决分别为 2011、2010 年的终审判决，12-07 每周检查报告的变化大概率在页面导航，但没有核实。（同日稍后已复查，见第 5 节。）
 - 正式审核：agy Gemini 额度用尽，按用户决定由统筹会话审核。
 
 ## 4. 发现与建议
 
 - welcomebc 的维护公告在 12-16 之后应会撤下，届时 SRC-271 d 应回到一致；若仍报变化再分拣。
-- SRC-435 只在本机受 Cloudflare 质询，2026-12-07 的每周检查（GitHub Actions）能抓到页面。如需核对变化内容，可在下次每周检查后由能通过验证的人工浏览器打开对照。
+- SRC-435 只在本机受 Cloudflare 质询，2026-12-07 的每周检查（GitHub Actions）能抓到页面。变化内容已在第 5 节核对。
+
+## 5. 补充复查（2026-12-12，同日稍后）
+
+- SRC-247（IRD 个人税务居民身份页）：IRD 网站恢复后，用来源检查脚本重抓（HTTP 200）。按脚本的正文归一化比较，正文只在页首多了 "End-of-year closedown" 公告（2026-12-24 下午 2 点至 2027-01-05 电话与办公室关闭），税务居民身份的说明未变，不登记新快照。
+- SRC-435（BVerwG 1 C 12.10、1 C 21.09）：本机脚本仍为 HTTP 403，内置浏览器仍卡在 Cloudflare 验证。改由用户在自己的浏览器里打开两页（验证由用户本人完成）并另存为网页，统筹会话读取另存文件比对。
+  - 另存文件是浏览器渲染后的页面，不是服务器返回的原始字节，所以只用于比对，不作为快照登记。
+  - 比对方法：两侧都先把 HTML 实体（如 `&sect;`、`&auml;`）解码为字符、去掉脚本与软连字符，再逐行比较正文。
+  - 结果：判决正文（Leitsätze、Tenor、Gründe）与快照逐字相同。唯一差别是页面上每个 "Zitiervorschlag"（引用建议）末尾新增 "BVerwG-RD"，1 C 12.10 页两处（含同页的 1 PKH 12.10 决定），1 C 21.09 页一处。这就是 2026-12-07 每周检查报告的变化来源。不登记新快照，规则与结果不变。
+- 发现与建议：
+  - IRD 年末公告预计 2027-01-05 后撤下，届时 SRC-247 应回到一致。
+  - SRC-435 不重新归档时，每周检查会一直报"正文变"（引用建议后缀）。若要消除，可在能通过验证的环境重新归档原始页面，或加误报规则（已在第 6 节加上）。
+
+## 6. 后续：bverwg.de 引用建议后缀的误报规则
+
+- 做了什么：`packages/policy-data/scripts/check-sources.mjs` 的 `renderedElements` 加一条规则，只作用于 www.bverwg.de 上含 `[ECLI:DE:BVerwG:` 的 `div.text-wrapper`（判决页的引用建议块），只去掉 " - " 之后的 "BVerwG-RD"；引用建议的其余部分（法院、裁判类型、日期、案号、ECLI）照常比较。`packages/policy-data/test/check-sources.test.mjs` 加测试：快照无后缀、远端有后缀为标记变化；引用建议的日期或案号变化、同样文字出现在 `div.text-wrapper` 之外、不含 ECLI 的 `div.text-wrapper` 多出后缀、其他站点，都仍为正文变化。另记 PROGRESS 3153。
+- 怎么验证：
+  - `pnpm --filter @uk-immigration/policy-data lint` 通过；`pnpm --filter @uk-immigration/policy-data test` 通过（7 个文件、72 个测试）；Prettier 检查通过。
+  - 模拟比对：在两份 SRC-435 快照的每个引用建议里插入 " BVerwG-RD"（1 C 12.10 页两处、1 C 21.09 页一处），用 `compare` 与原快照比较：加规则后为"正文一致、标记变化"，同时改动正文其他文字仍为"正文变"；未加规则的 main 上两页都是"正文变"。本机抓取仍受 Cloudflare 拦截，规则对线上原始页面的效果要看下次每周检查（GitHub Actions）。
+- 影响：SRC-435 两页在能抓到原始页面时回到"正文一致、标记变化"。规则只认 bverwg.de 含 ECLI 的引用建议块，其他文字照常比较。

@@ -644,7 +644,7 @@ function fieldQuestion(
         ...question,
         type: 'date',
         max: MAX_DATE,
-        ...(alternative && { alternative }),
+        ...(alternative && { alternatives: [alternative] }),
         ...(shown && { value: shown }),
         state: stateOf(shown),
       };

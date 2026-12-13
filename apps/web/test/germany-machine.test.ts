@@ -547,15 +547,17 @@ test('questions use the standard types with their labels, values and states', ()
   // "Valid on the simulation date" is an answer in place of a date.
   expect(find(history, 'de-titles-0-validTo')).toMatchObject({
     type: 'date',
-    alternative: {
-      value: 'validAtSimulation',
-      label: t('de.form.validAtSimulation', 'en'),
-    },
+    alternatives: [
+      {
+        value: 'validAtSimulation',
+        label: t('de.form.validAtSimulation', 'en'),
+      },
+    ],
     value: 'validAtSimulation',
     state: 'answered',
   });
   expect(find(history, 'de-titles-0-trips-0-approvedReturnBy')).toMatchObject({
-    alternative: { value: 'ordinaryReturnLimit' },
+    alternatives: [{ value: 'ordinaryReturnLimit' }],
     value: 'ordinaryReturnLimit',
   });
 
@@ -1880,8 +1882,8 @@ test('every step, section, question and option has its text in both languages', 
           ...(group ? [group] : []),
         ])
       : []),
-    ...(question.type === 'date' && question.alternative
-      ? [question.alternative.label]
+    ...(question.type === 'date'
+      ? (question.alternatives ?? []).map(({ label }) => label)
       : []),
     ...(question.type === 'group' || question.type === 'set'
       ? question.children.flatMap(texts)
