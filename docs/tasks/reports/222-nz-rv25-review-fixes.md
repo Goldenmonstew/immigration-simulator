@@ -80,6 +80,86 @@
 
 ## 4. 发现与建议（范围外，没有实现）
 
-1. 政策页 NZ-P2-2 的待定细节没有 PD-222：引擎在不走澳大利亚依据、承诺待定时给 NZ-P2-2 列 PD-222（`prvPath`），政策页样例都没走到这一分支（review216-3 的测试锁定为 PD-546、PD-660、PD-661）。可补一项样例。
-2. 旅行路径判断"是否符合永居条件"用的是一般评估（`residentPathways` 传入的 `permanent`），结果页的 NZ-PRV 对凭澳大利亚身份到埠获签（或依据未答）的主申请人用澳大利亚依据评估。这类人按 RV3.20.5／RV3.20.10 申请变更时，两处判断可能不同；未核实是否有意。
+1. 政策页 NZ-P2-2 的待定细节没有 PD-222：引擎在不走澳大利亚依据、承诺待定时给 NZ-P2-2 列 PD-222（`prvPath`），政策页样例都没走到这一分支（review216-3 的测试锁定为 PD-546、PD-660、PD-661）。可补一项样例。（已在下文审核修正 Codex review222-1 中补上。）
+2. 旅行路径判断"是否符合永居条件"用的是一般评估（`residentPathways` 传入的 `permanent`），结果页的 NZ-PRV 对凭澳大利亚身份到埠获签（或依据未答）的主申请人用澳大利亚依据评估。这类人按 RV3.20.5／RV3.20.10 申请变更时，两处判断可能不同；未核实是否有意。（Codex review222-1 风险 3 已复现，提案见下文审核修正一节第 4 节。）
 3. 审核给的风险 1 B 与风险 2 复现输入缺字段，原样运行得不到审核所说的状态（见第 2 节），问题本身成立。建议审核附复现输入时一并附上实际运行结果。
+
+## 审核修正（Codex review222-1）
+
+统筹把 origin/main 合入本分支（`aa6222ea`）后，Codex gpt-6.2-sol 只读审核结论"通过"，列 3 项风险、1 条建议。按"能修的风险都修"处理风险 1、2 与建议；风险 3 按统筹要求只调查并写提案（拟任务 224）。
+
+| 审核项 | 处理 | 提交 | 回归测试 |
+|---|---|---|---|
+| 风险 1：旅行路径在结论与读法无关时仍列 PD-660／661 | 已修 | `b874e4a3` | 引擎 `task 222: a partner or secondment variation that rests on the permanent residence readings` › `lists neither when the result is the same without the claimed investment`（审核的三个反例）、`keeps only PD-660 when the former Business Investor route shows commitment without the newer investment route` |
+| 风险 2：政策页 NZ-P2-2 缺 PD-222 | 已修 | `ffd5f97e` | 网页 `new-zealand.test.tsx` › `task 222: the policy page lists PD-222 for NZ-P2-2`；任务 216 与本任务合并用例中 NZ-P2-2 的条件列表同步 |
+| 风险 3：澳大利亚到埠签证口径与一般评估在旅行路径给出相反的永居判断；只选旅行目标时问卷不采集到埠核实字段 | 按要求未实现，已复现并写提案 | 本报告（PROGRESS 3199） | 提案见本节第 4 节 |
+| 建议：独立评估子女本人主张经营的回归用例 | 已做 | `40bd3ff3` | 引擎 `task 222: readings of a member assessed in their own right in a joint application` › `lists a child’s business readings when filed today and drops them together when filed on 2027-05-30`（中英文） |
+
+### 1. 做了什么（按 commit 列）
+
+#### `b874e4a3` Fix：旅行条件变更只在结论取决于投资或经营读法时列 PD-660／661（PROGRESS 3196，风险 1）
+
+- `travelPath`（`packages/engine/src/new-zealand-resident.ts`）原先只要用到永居评估（`nzTravelUsesPrvCommitments`）且主张了这些方式就列两项读法。现在逐项判断：把该读法涉及的方式不计（PD-660：投资、旧商业投资与经营；PD-661：新投资方式与经营）重评永居（`prvPath`，同一试点预测由 `residentPathways` 传入），较长期限的结论（NZ-P1-3 所用的 `long`）不同才保留该项。
+  - 只比"不计"这一边就够：获批日界限的另一种读法（把 2026-11-30 及以后获批的签证算作及时）不会改变结论，因为这样的签证在暂停日前持有不满 24 个月（RV2.5(a)），一般评估的 NZ-P2-1 本来不满足。
+  - RV3.20.5、RV3.20.10 的其他要求（书面支持、雇主证明与外派年限）提成 `special`，`extended` 的结果不变。
+- 测试：审核的三个反例（公民伴侣书面支持为否、外派雇主书面证明为否、只有 2027-05-10 起未返程的行程而在境天数已满足），主张与不主张投资时状态相同、两项都不列；同时主张旧商业投资与新投资方式、旧商业投资已足以满足时只列 PD-660。原有的列出用例不变。
+- 政策页：原旅行样例是一直在境的居民，结论不取决于投资，改动后 NZ-P1-3 不再走到这两项。改为两年大多在境外、书面支持齐全、靠投资才符合永居的居民（`apps/web/lib/new-zealand-policy.ts`），政策页所有条件的待定细节与来源与改动前（`aa6222ea`）完全一致。
+- `docs/pending-details.md` 的 PD-660、PD-661 说明改为"结论取决于这一读法时"才在 NZ-TRAVEL 写明并列入 NZ-P1-3。
+- PROGRESS 记录随提交修正位置：合并后任务 222 一节排在任务 219 一节之前，3196 起的行放在任务 222 的表里，两节之间补空行。
+
+#### `ffd5f97e` Fix：新西兰政策页 NZ-P2-2 列出引擎会给的 PD-222（PROGRESS 3197，风险 2）
+
+- 按审核的做法加一项政策页样例：不走澳大利亚依据（`australianPrvBasis: 'other'`）、两年大多在境外、主张投资但未填金额的居民，NZ-P2-2 为待定（PD-222）。政策页只有 NZ-P2-2 由 `PD-546、PD-660、PD-661` 变为再加 `PD-222`，来源不变。
+- 测试：中英文政策页 NZ-P2-2 一项列出这四个 PD；任务 216 与本任务合并用例里 NZ-P2-2 的精确列表同步更新。
+
+#### `40bd3ff3` Test：独立获签子女主张经营时合并申请按递交日列出或去掉 PD-660／661（PROGRESS 3198，建议）
+
+- 2024-01-01 独立获签、一直在境、主张经营的成年子女（NZ-P2-CHILD-1）：主申请人当日满足、合并当日递交时，子女条件、路径待定细节与假设句都列 PD-660、PD-661，NZ-P2-2 不列；主申请人 2025-05-30 获批、24 个月恰在 2027-05-30 满时，合并为 FUTURE（2027-05-30），子女条件、路径与假设句一起不列。中英文。
+
+#### 本节（PROGRESS 3199）
+
+随报告 commit 提交，含下文风险 3 的提案。
+
+### 2. 怎么验证的
+
+- 先复现（临时测试，已删除）：
+  - 风险 1：审核的三个反例，主张投资时 NZ-P1-3 都带 PD-660、PD-661、假设两句，不主张时状态相同；另发现同时主张旧商业投资与新投资方式时也列 PD-661。修正后这四种情形分别不列、只列 PD-660，原有的列出情形（2027-05-29 只靠投资）不变。
+  - 风险 2：按审核的做法构造的输入，引擎给 NZ-P2-2 待定（PD-222）；改动前政策页的条件列表只有 PD-546、PD-660、PD-661。
+  - 风险 3：见第 4 节。
+- 修正前失败：风险 1 的两项新用例在 `aa6222ea` 的源文件上失败；风险 2 的三项网页用例在去掉新样例时失败；建议的用例本来就应通过（审核已用内存探针验证），把 `filedOn` 改回只处理 NZ-P2-2 时失败。
+- 政策页对比：临时测试把 `newZealandPolicy` 的条件、变更日志与来源导出到 `<scratchpad>`，与 `aa6222ea` 比较，结论如第 1 节。
+- 命令（均在本工作目录）：
+  - `packages/engine`：`npx vitest run test/new-zealand-resident.test.ts test/new-zealand-full.test.ts test/new-zealand.test.ts test/new-zealand-family.test.ts test/new-zealand-skilled.test.ts`：411 项通过（`b874e4a3` 后 409 项）。
+  - `apps/web`：`npx vitest run test/new-zealand.test.tsx` 64 项通过。
+  - 只读核对（未更新快照，`--maxWorkers=1`）：`new-zealand-compat.test.ts` 26 项、`source-page-links.test.ts -t nz` 4 项（其余 83 项跳过）、`new-zealand-questionnaire.test.tsx` 与 `new-zealand-machine.test.ts` 共 133 项，全部通过，快照文件未变。
+  - `pnpm --filter @uk-immigration/engine typecheck`、`pnpm --filter web typecheck`：退出码 0；改动文件的 `npx eslint` 退出码 0，`npx prettier --check` 通过。
+- 预计基线变化：无。现有新西兰 fixtures 与游戏角色包都不主张投资或经营，不会走到改动的判断；政策页样例的来源都已登记在参数或其他样例里。
+
+### 3. 没做或没验证的
+
+- 风险 3 按要求没有实现，只写提案（第 4 节）。
+- 没跑全量测试、`pnpm baselines:update`、构建、e2e 与浏览器视觉验收，交统筹；没有 push。
+
+### 4. 发现与建议（范围外，没有实现）
+
+#### 提案（拟任务 224）：旅行条件变更与 NZ-PRV 统一澳大利亚到埠签证口径
+
+**复现**（临时测试，已删除）：模拟日 2027-05-29，一般"居民签证"栏 2020-01-01，`australianPrvBasis: 'on-arrival'`，最近一张到埠签证 2026-10-01（当天在境），核实至 2027-05-29；行程使两段在境都不足 41 天，2027-05-10 起在境外；投资达标，按公民伴侣依据申请变更，书面支持齐全，旅行条件到 2027-06-01。
+- 结果页 NZ-PRV：NZ-P2-1 不满足（同一张到埠签证未满 24 个月，SRC-676 RV2.5(a)），永居不满足。
+- NZ-TRAVEL：用一般评估，按 2020-01-01 持签加投资认定符合永居，RV3.20.5 不适用，NZ-P1-3、NZ-P1-2、NZ-TRAVEL 都不满足。
+- 两处对"是否符合永居"给出相反判断。按到埠口径，申请人不符合永居，RV3.20.5 应适用；按现有判断推算，NZ-P1-3、NZ-P1-2 会满足（未改代码验证）。`australianPrvBasis: 'other'` 时两处都按一般评估，结论一致。
+
+**原因**：
+- 引擎：`residentPathways` 把不带澳大利亚依据的 `permanent` 传给 `travelPath`；合并永居用的是带依据的 `principal`（`australian === undefined ? permanent : prvPath(..., australian)`）。本任务 `b874e4a3` 的逐项重评也沿用 `permanent` 的口径。
+- 问卷：到埠依据与日期（`australianPrvFields`：`australianPrvBasis`、`australianPrvGrantedOn`、`australianPrvVerifiedOn`、`australianPrvLapsedOn`、`firstAustralianPrvVisaOn`）一节只在选了永居目标时显示（`apps/web/lib/new-zealand-draft.ts` 第 `prv` 步，`goals: ['prv']`）。只选旅行目标时这些答项不进引擎，即使引擎统一了口径也拿不到依据。
+
+**要统一的**：
+1. `travelPath` 判断 RV3.20.5、RV3.20.10 的"不符合永居条件"改用与 NZ-PRV 相同的评估：`residentPathways` 传入 `principal`；逐项重评（`readings.filter`）同样带上 `australian`，`prvPath` 调用要与 `principal` 一致（澳大利亚依据下不带试点预测）。
+2. 问卷 `prv` 步的 `australianPrvFields` 一节改为"选了永居目标，或旅行变更用到永居评估时"显示：`goals: ['travel', 'prv']`，`when` 仿 `prvCommitmentFields` 一节，即 `nzAustralianPrvApplies(...) && (goals.includes('prv') || nzTravelUsesPrvCommitments(...))`。
+3. 依据未答时的处理要先定：统一后 `australianPrvEvidence` 返回 `null`，NZ-P2-1 待定（PD-545），伴侣或外派变更随之待定。既有只选旅行目标、按伴侣或外派依据变更的草稿与分享链接没有这一答项，结论可能由满足或不满足变为待定。须在 compat 基线中逐项核对，或决定依据未答时旅行路径仍用一般评估。
+4. 顺带核对 RV3.20.1（`variationBasis: 'australian'`）：`elapsed` 现按一般栏 `residentVisa.granted` 计。SRC-677 原文是"自当前居民签证获批日起 24 个月"，到埠获发者的当前签证是最近一张到埠签证（`australianPrvGrantedOn`）。是否应按后者计，需对照原文与 PD-545／PD-547 的读法决定。
+
+**测试**：
+- 引擎：上述复现情形统一后 NZ-PRV 与 NZ-TRAVEL 判断一致（到埠依据：NZ-P1-3、NZ-P1-2 满足；`other`：维持现结果；依据未答：两处都待定或按第 3 条的决定）；PD-660／661 的逐项保留在到埠口径下仍按结论是否改变判断；RV3.20.1 若改口径，补正反例。
+- 网页：只选旅行目标、伴侣或外派变更时，状态机与 SSR 显示到埠依据与日期（中英文），答项经本机草稿、`#s`、`#draft` 回读一致；`new-zealand-compat` 与来源链接基线按国家核对差异。
+- 政策页：样例若带来新的条件或 PD 组合，按条件列表核对。
