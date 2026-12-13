@@ -4,6 +4,8 @@
 
 合入 main 的提交号：（统筹填写）
 
+编号说明：统筹分给本任务的 PROGRESS 行号段是 3100–3199。本分支合并前，任务 215–218 已先合入 main，用掉了 3100–3155，所以本任务的 PROGRESS 记录改为 3160–3186（原记 3100–3126，按原顺序整体顺延）；各节提到的行号按此换算。
+
 ## 1. 做了什么（按 commit）
 
 ### `9fb54603` `Feat: 澳大利亚引擎支持多路径范围（pathways），网页改按路径集合判断`
@@ -57,7 +59,7 @@
 
 ### 本报告的提交
 
-- `docs/tasks/reports/210-state-machine-au.md` 与 PROGRESS 3108。
+- `docs/tasks/reports/210-state-machine-au.md` 与 PROGRESS 3168。
 
 ### 1.1 可作 scope 的值与推荐模板
 
