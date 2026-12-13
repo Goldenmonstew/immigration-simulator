@@ -2,7 +2,7 @@ import {
   newZealandFull2026_11,
   nzCommonParameters as p,
   nzFamilyParameters,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/new-zealand';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addMonths, addYears, fullYears } from './dates';
