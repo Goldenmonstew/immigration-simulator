@@ -18,8 +18,8 @@ test('exports the residence helpers the iOS app reads from the package entry', a
   expect(entry.countsForSkilledWorker).toBe(shared.countsForSkilledWorker);
 });
 
-// The iOS app bundles one country at a time from the per-country entries.
-function valueImports(entry: string) {
+// The modules and packages an entry reaches through value imports.
+function reached(entry: string) {
   const src = fileURLToPath(new URL('../src/', import.meta.url));
   const seen = new Set<string>();
   const packages = new Set<string>();
@@ -37,24 +37,22 @@ function valueImports(entry: string) {
     }
   };
   visit(entry);
-  return { seen: [...seen].sort(), packages: [...packages] };
+  return { files: [...seen], packages: [...packages] };
 }
 
+// The iOS app bundles one country at a time from the per-country entries.
 test('the Canada entry reaches only Canada and shared modules', () => {
-  const { seen, packages } = valueImports('canada-full/index.ts');
+  const { files, packages } = reached('canada-full/index.ts');
   expect(packages).toEqual(['@uk-immigration/policy-data/canada']);
-  expect(seen.filter((file) => !file.startsWith('canada-full/'))).toEqual([
-    'canada.ts',
-    'dates.ts',
-    'pilot.ts',
-    'rule.ts',
-  ]);
+  expect(
+    files.filter((file) => !file.startsWith('canada-full/')).sort(),
+  ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
 });
 
 test('the Japan entry reaches only Japan and shared modules', () => {
-  const { seen, packages } = valueImports('japan-entry.ts');
+  const { files, packages } = reached('japan-entry.ts');
   expect(packages).toEqual(['@uk-immigration/policy-data/japan']);
-  expect(seen).toEqual([
+  expect(files.sort()).toEqual([
     'dates.ts',
     'japan-entry.ts',
     'japan-full-family-stay.ts',
@@ -70,4 +68,23 @@ test('the Japan entry reaches only Japan and shared modules', () => {
     'pilot.ts',
     'rule.ts',
   ]);
+});
+
+test('the Australia entry reaches only Australia and shared modules', () => {
+  const { files, packages } = reached('australia-index.ts');
+  expect(packages).toEqual(['@uk-immigration/policy-data/australia']);
+  expect(files.filter((file) => !file.startsWith('australia')).sort()).toEqual([
+    'dates.ts',
+    'pilot.ts',
+    'rule.ts',
+  ]);
+});
+
+test('the package entry exports the Australia entry unchanged', async () => {
+  const entry: Record<string, unknown> = await import('../src/index');
+  const australia: Record<string, unknown> =
+    await import('../src/australia-index');
+  expect(Object.keys(australia).length).toBeGreaterThan(0);
+  for (const [name, value] of Object.entries(australia))
+    expect(entry[name], name).toBe(value);
 });
