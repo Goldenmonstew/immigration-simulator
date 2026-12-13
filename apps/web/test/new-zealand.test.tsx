@@ -578,6 +578,18 @@ test('task 222: the policy page lists PD-222 for NZ-P2-2', () => {
   }
 });
 
+// Task 224: once the resident visa has lapsed NZ-P1-3 cites RV3.1 and RV4.1;
+// the lapsed variation sample adds only that source.
+test('task 224: the policy page cites RV3.1 and RV4.1 for NZ-P1-3', () => {
+  const rule = nz.policy.rules['nz.current-law'].find(
+    ({ id }) => id === 'NZ-P1-3',
+  )!;
+  expect(rule.sources).toEqual([
+    { srcId: 'SRC-230', locator: 'RV3.5, RV3.15, RV3.20.1–.10' },
+    { srcId: 'SRC-230', locator: 'RV3.1, RV4.1' },
+  ]);
+});
+
 test('task 222: a partner variation that needs the holder not to qualify for a permanent resident visa states and lists the readings', () => {
   // The travel samples add only PD-660 and PD-661, and (task 224) PD-545
   // for an unconfirmed Australian basis, on NZ-P1-3.

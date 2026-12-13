@@ -959,26 +959,34 @@ function travelPath(
         `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
       ),
     );
+    // A visa no longer valid cannot be varied for any period (RV3.1); a new
+    // resident visa after expiry is assessed under RV4.
     const longerCheck = ctx.check(
       'NZ-P1-3',
       '较长及特别旅行期限',
       'Longer or special travel period',
-      long,
-      ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
-      restricted === true
-        ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
-        : extended && long
-          ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
-          : ordinary && long
-            ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
-            : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
-      restricted === true
-        ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
-        : extended && long
-          ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
-          : ordinary && long
-            ? `Presence or tax residence supports ${travel.annualMonths} months.`
-            : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
+      valid === false ? false : long,
+      valid === false
+        ? ref('SRC-230', 'RV3.1, RV4.1')
+        : ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
+      valid === false
+        ? '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。'
+        : restricted === true
+          ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
+          : extended && long
+            ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
+            : ordinary && long
+              ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
+              : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
+      valid === false
+        ? 'The resident visa is no longer valid, so its travel conditions cannot be varied for any period. Apply again for a resident visa under RV4.'
+        : restricted === true
+          ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
+          : extended && long
+            ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+            : ordinary && long
+              ? `Presence or tax residence supports ${travel.annualMonths} months.`
+              : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
       'PD-221',
     );
     checks.push(

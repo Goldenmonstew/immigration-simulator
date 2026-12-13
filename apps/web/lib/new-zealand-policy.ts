@@ -198,6 +198,27 @@ const requests: NzFullRequest[] = [
       },
     },
   },
+  // An ordinary variation asked after the travel conditions ended overseas:
+  // the visa can no longer be varied (RV3.1), so NZ-P1-3 points to RV4.
+  {
+    simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2026-11-15',
+    trips: [{ departed: '2026-11-10' }],
+    resident: {
+      prv: ready,
+      travel: {
+        firstEntryClass: 'standard',
+        currentlyInNz: false,
+        restrictedEntry: false,
+        action: 'variation',
+        variationBasis: 'ordinary',
+        conditionsCompliedWithToDate: true,
+      },
+    },
+  },
   // A partner granted residence in their own right who also claims the
   // investment, in a joint application made today with the resident of three
   // years above: NZ-P2-PARTNER lists PD-660 and PD-661.

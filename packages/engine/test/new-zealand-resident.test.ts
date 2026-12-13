@@ -3637,8 +3637,8 @@ describe('task 222: a partner or secondment variation that rests on the permanen
   );
 
   // review222-3 (Codex): a visa that expired abroad cannot be varied
-  // (RV3.1), so nothing in the result turns on the readings, even though
-  // NZ-P1-3 still gives 12 or 24 months with or without the investment.
+  // (RV3.1), so nothing in the result turns on the readings. Since task 224
+  // NZ-P1-3 gives no months either and points to RV4.
   it.each(['zh-CN', 'en'] as const)(
     'lists neither reading once the visa has expired abroad (%s)',
     (locale) => {
@@ -3656,9 +3656,9 @@ describe('task 222: a partner or secondment variation that rests on the permanen
       for (const basis of [partnerBasis, secondment]) {
         const claimed = travel(basis, req, { ...former, ...invest });
         const unclaimed = travel(basis, req, former);
-        expect(monthsOf(claimed)).toBe(12);
-        expect(monthsOf(unclaimed)).toBe(24);
         for (const path of [claimed, unclaimed]) {
+          expect(monthsOf(path)).toBeUndefined();
+          expect(check(path, 'NZ-P1-3').status).toBe('NOT_MET');
           expect(path.status).toBe('NOT_MET');
           expect(check(path, 'NZ-P1-2').status).toBe('NOT_MET');
           expect(readings(path)).toEqual(none);
@@ -4016,6 +4016,87 @@ describe('task 224: the Australian variation counts from the grant of the curren
         longer: 'NOT_MET',
         months: undefined,
         open: false,
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review222-3/4): travel conditions can be varied only while
+// the resident visa is valid (SRC-230 RV3.1), so once it has lapsed NZ-P1-3
+// offers no period and points to a new resident visa under RV4.
+describe('task 224: no longer or special period once the resident visa has lapsed', () => {
+  // Overseas since 2027-05-10, after travel conditions that ended on
+  // 2027-05-22; otherwise the 12 or 24 months of a partner variation.
+  const lapsed = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-05-22',
+    trips: [
+      { departed: '2025-06-01', returned: '2026-04-01' },
+      { departed: '2027-05-10' },
+    ],
+  });
+  const text = {
+    'zh-CN':
+      '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。',
+    en: 'The resident visa is no longer valid, so its travel conditions cannot be varied for any period. Apply again for a resident visa under RV4.',
+  };
+  const former: Prv = { ...prvReady, formerResidentIssue: 'none' };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'points to RV4 instead of 12 or 24 months (%s)',
+    (locale) => {
+      for (const variationBasis of [
+        'ordinary',
+        'partner',
+        'secondment',
+        'australian',
+      ] as const) {
+        const path = travel(
+          {
+            action: 'variation',
+            variationBasis,
+            currentlyInNz: false,
+            nzCitizenPartnerSupportsInWriting: true,
+            sameOngoingSponsoredPartnership: true,
+            employerConfirmsSecondmentAndResidence: true,
+            totalSecondmentYears: 4,
+            previouslyUsedAustralianVariation: false,
+            conditionsCompliedWithToDate: true,
+          },
+          lapsed(locale),
+          former,
+        );
+        expect(path.status, variationBasis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-2').status, variationBasis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-3'), variationBasis).toMatchObject({
+          status: 'NOT_MET',
+          explanation: text[locale],
+          sources: [{ srcId: 'SRC-230', locator: 'RV3.1, RV4.1' }],
+        });
+        expect(check(path, 'NZ-P1-3').explanation).not.toMatch(
+          /\d+ (个月|months)/,
+        );
+      }
+      // Still valid until 2027-06-01: the months are given as before.
+      const valid = travel(
+        {
+          action: 'variation',
+          variationBasis: 'ordinary',
+          currentlyInNz: false,
+          conditionsCompliedWithToDate: true,
+        },
+        { ...lapsed(locale), travelConditionsEnd: '2027-06-01' },
+        former,
+      );
+      expect(check(valid, 'NZ-P1-3')).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
       });
     },
   );
