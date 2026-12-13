@@ -115,10 +115,13 @@ function ListActions({
 }) {
   const { t } = useTranslation();
   const { id, state } = question;
+  // Only a question that takes "none" offers it.
   const empty =
     question.type === 'list'
-      ? !question.rows.length
-      : question.type === 'multiChoice' && !question.value.length;
+      ? question.canConfirmNone && !question.rows.length
+      : question.type === 'multiChoice' &&
+        !!question.canConfirmNone &&
+        !question.value.length;
   return (
     <>
       {state === 'none' && <p>{t('ie.form.noneConfirmed')}</p>}

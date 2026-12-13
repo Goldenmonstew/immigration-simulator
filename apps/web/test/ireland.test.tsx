@@ -10,6 +10,7 @@ import {
 } from '@uk-immigration/engine';
 import IrelandPage from '../app/ireland/page';
 import IrelandPolicyPage from '../app/ireland/policy/page';
+import { IrelandQuestions } from '../app/ireland/simulate/fields';
 import IrelandSimulatePage from '../app/ireland/simulate/page';
 import { IrelandWhatIfControls } from '../app/ireland/whatif/controls';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
@@ -37,6 +38,7 @@ import {
 } from '../lib/ireland-fields';
 import { irelandModule as ie } from '../lib/ireland-module';
 import { japanModule } from '../lib/japan-module';
+import type { Question } from '../lib/machine';
 import { readPageResult } from '../lib/page-result';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
@@ -2003,6 +2005,36 @@ test('clearing the last ticked option returns a multiple choice to unanswered', 
   ]);
   // Only the "Confirm there are none" button records an empty answer.
   expect(toggleOption(['continuous'], 'continuous', false)).toBeUndefined();
+});
+
+// review212-2 suggestion 3: the button shows only on a question that takes
+// "none" (canConfirmNone).
+test('"none" is offered only on lists and multiple choices that take it', () => {
+  const html = (question: Question) =>
+    render(
+      <IrelandQuestions questions={[question]} errors={{}} dispatch={() => {}} />,
+    );
+  const base = { label: 'X', required: false, state: 'unanswered' } as const;
+  const list = (canConfirmNone: boolean): Question => ({
+    ...base,
+    id: 'ie-x',
+    type: 'list',
+    rows: [],
+    canConfirmNone,
+  });
+  const multi = (canConfirmNone?: boolean): Question => ({
+    ...base,
+    id: 'ie-y',
+    type: 'multiChoice',
+    options: [{ value: 'a', label: 'A' }],
+    value: [],
+    ...(canConfirmNone && { canConfirmNone }),
+  });
+  const button = t('ie.form.confirmNone');
+  expect(html(list(true))).toContain(button);
+  expect(html(list(false))).not.toContain(button);
+  expect(html(multi(true))).toContain(button);
+  expect(html(multi())).not.toContain(button);
 });
 
 test('row errors, staff shares, tax years and projected dates are explained', () => {
