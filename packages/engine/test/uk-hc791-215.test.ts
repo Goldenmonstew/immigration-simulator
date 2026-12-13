@@ -1809,3 +1809,34 @@ describe('task 221 risk 2: dependants of a principal on the 10-year route', () =
     });
   });
 });
+
+// Suggestion 1: rows C and D name the national pay scales for Table 3a jobs
+// as for Table 3 (SW 23A.3: Tables 2 to 5, and 1, 1a or 3 to 5).
+describe('task 221 suggestion 1: Table 3a going rates in rows C and D', () => {
+  test.each(locales)('%s: a nursing assistant on row D', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2025-09-01', '2028-08-31', 60000, '6131', {
+            sponsorshipCertificateDate: '2025-08-01',
+          }),
+          sw('2028-09-01', '2031-08-31', 60000, '6131'),
+        ],
+        skilledWorkerFiveYear: { date: '2030-09-01', refused: false },
+      },
+      '2030-09-01',
+      locale,
+    );
+    const fiveYear = rule(a, 'CL-SW-FIVE-YEAR');
+    expect(fiveYear).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-653'],
+      explanation: expect.stringContaining(
+        locale === 'en'
+          ? 'row D, all other cases: salary of £60,000 meets the general salary of £50,271, the going rate follows the national pay scales in Tables 3 to 5'
+          : 'row D，其余情形：年薪 £60,000，达到一般薪资门槛 £50,271，going rate 按 Appendix Skilled Occupations Tables 3–5 的全国薪级',
+      ),
+    });
+    expect(fiveYear?.explanation).not.toContain('6131');
+  });
+});

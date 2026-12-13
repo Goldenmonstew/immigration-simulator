@@ -1447,7 +1447,8 @@ const ROW_BASIS: Record<FiveYearRow, [string, string]> = {
 };
 
 // Going-rate tables named in each SW 23A.3 row, in lookup order. Row B and
-// the Table 3 occupations of rows C and D use the national pay scales.
+// the Table 3 and 3a occupations of rows C and D use the national pay scales
+// (Tables 3 to 5; task 221, suggestion 1).
 const FIVE_YEAR_TABLES: Record<'A' | 'C' | 'D', GoingRate['table'][]> = {
   A: ['2aa', '1a'],
   C: ['2', '2aa', '2a'],
@@ -1494,7 +1495,9 @@ function fiveYearRow(
     row === 'B3' ||
     row === 'B3A' ||
     row === 'BM' ||
-    (row !== 'A' && inTable(nationalPayScaleOccupations.rows, socCode))
+    (row !== 'A' &&
+      (inTable(nationalPayScaleOccupations.rows, socCode) ||
+        inTable(nationalPayScaleBelowRqf6Occupations.occupations, socCode)))
   ) {
     statuses.push('UNKNOWN');
     parts.push(
