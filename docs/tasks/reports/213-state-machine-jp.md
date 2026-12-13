@@ -2,14 +2,15 @@
 
 来源：iOS App 多国接入的上游任务（日本）。把日本整个问卷（永住 13 条、归化 10 条、再入国 3 条、家族滞在）迁入任务 206 的无头问卷状态机，网页日本问卷页改为按状态机渲染，问卷逻辑只剩一份。App 会为"永住"和"归化"各建一个旅程模板，以 `scope` 新建草稿。不改政策数字与引擎结论，没有新增 SRC 或 PD 编号。契约见 [docs/questionnaire-machine.md](../../questionnaire-machine.md) 第 4、10 节，`docs/contracts.md` §21 指向它。
 
-合入 main 的提交号：待合并后补。
+合入 main 的提交号：`6a9b0a31`（PR #81，2026-12-13 合并）。
 
 ## 当前状态
 
 - 实现 7 个提交（`2a2266be`…`78896387`）。Claude Opus 只读审核两轮：第 1 轮"需要修改"，修正 6 个提交（`7009faf3`…`f4cceaf3`）；第 2 轮"通过"，两条建议在 `6148c451` 处理。修正后重跑新旧问卷页对照，只剩三类保留差异。
 - 分支已合入 main（`e485da01`，带上任务 215、216），PR #81 已开，CI 的 `check` 与 `e2e` 通过，本机全量 e2e 243 项通过。
 - agy（Gemini 4 Neon XHigh）正式审核两轮：第 1 轮"需要修改"（2 项问题、5 项风险、3 项建议），修正见文末"审核修正（review213-agy1）"；第 2 轮"通过"，只剩风险 1 项，即按统筹决定保留的 `jp.nat.nationality-loss` 不阻断（理由见契约第 10.6 节），已记入"已知限制"。之后再合入 main（`f16cf1af`，带上任务 217、218），基线无变化。再合入 main（带上任务 210 澳大利亚）时，契约里两国都新增了第 9 节：澳大利亚先合并，保留第 9 节，日本一节顺延为第 10 节，本报告与 `docs/contracts.md` 的引用随之改为第 10 节。
-- 合并后补上面的合入提交号，核对线上 `/japan/simulate`。
+- 合并前又三次合入 main（任务 210 澳大利亚、214 新西兰、211 德国先合并），每次解决冲突、重算基线（均无变化）后重跑 CI。冲突在契约文档、`apps/web/lib/machine.ts`（日本的 `note` 与德国的 `month` 两种题型都保留）、两个包的子路径导出与引擎入口范围测试；契约里澳大利亚保留第 9 节，日本一节顺延为第 10 节。第三次 CI 通过后合并（`6a9b0a31`）。
+- 线上核对：main 的 CI 与 Cloudflare Pages、GitHub Pages 两个部署都成功；`https://immigration-simulator.pages.dev/japan/simulate` 与 GitHub Pages 镜像的页脚都是"版本 6a9b0a3"。用 Playwright 对正式站跑日本 e2e（`E2E_BASE_URL=https://immigration-simulator.pages.dev`，`japan.spec.ts`，desktop），16 项全部通过。应用内浏览器面板拦截了站点脚本（`ERR_BLOCKED_BY_CLIENT`，面板侧限制），所以没有在面板里手动操作。
 
 新旧页面对照与 JavaScriptCore 计时的临时脚本放在 `<scratchpad>/t213/`（`harness/`、`compare/`、`jsc/`），没有提交，临时目录可能已被系统清理。
 
@@ -167,6 +168,7 @@ bun 把 iOS App 的桥（App 仓库的 `engine-machine.template.ts`，与加拿�
 6. "当天是否已经出境？"：状态机按当前草稿的校验给出这一题，网页（review213-1 起）同原页面只按上次提交的错误显示；App 可自行决定。
 7. 一趟行程覆盖 `timeOnly` 日期时，引擎的"在日本递交"年限检查当天不满足，不会给出那一天的 `timeOnly` 日期，所以 review213-1 风险 1 的"行程覆盖该日"在现有输入下测不到；代码照样只看在留资格。归化一般与配偶路线同样（review213-agy1 核实：行程覆盖该日、周六或模拟日时都不给 `timeOnly`），改测行程覆盖周六顺延到的受理日。
 8. `apps/web/test/japan-questionnaire.test.tsx` 在 main 上不是 prettier 格式（如第 15 行的长 import），本次没有整体重排，只改了用到的几行。
+9. 日期题的"替代值"：日本用单个 `alternative: { value, label, chosen }`；澳大利亚、德国后来用 `alternatives: Option[]`（`value` 为日期或选项值）。两种写法并存，App 要各支持一种。建议另开小任务，把日本改为 `alternatives`，统一契约。
 
 ## 审核修正（review213-1）
 
