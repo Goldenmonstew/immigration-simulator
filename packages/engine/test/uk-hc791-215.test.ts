@@ -2170,3 +2170,34 @@ describe('review221-1 risk: the child’s projection starts with the principal�
     );
   });
 });
+
+// Codex review of task 221, round 2 (review221-2).
+
+// Problem 1: a 10-day gap between the nurse's grants breaks the period
+// counted back from 2029-07-01 (CR 1.1, CR 4), so SW 21.3 does not apply on
+// 2029-06-03; the Table 3 period starts again on 2029-06-26.
+describe('review221-2 problem 1: continuity inside the period counted back from a later day', () => {
+  test.each(locales)('%s: a gap restarts the Table 3 period', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2022-01-01', '2024-06-30', 60000),
+          sw('2024-07-01', '2029-06-15', 35000, '2237'),
+          sw('2029-06-26', '2032-06-25', 35000, '2237'),
+        ],
+      },
+      '2029-06-03',
+      locale,
+    );
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+      locale === 'en'
+        ? 'For the projected application on 2034-05-29'
+        : '按预计申请日 2034-05-29',
+    );
+    expect(rule(a, 'CL-SW-RESIDENCE-5Y')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('2029-06-26'),
+    });
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2034-05-29' });
+  });
+});

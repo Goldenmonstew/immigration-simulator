@@ -2569,6 +2569,7 @@
 | 3631 | 审核修正（Codex review221-1 风险）：子女候选的推算起点改用主申请人这次同时申请所依据的合格期起点（`skilledWorkerChildFiling` 的 `principal.start`），不再用"同时申请日减去年数"；主申请人已定居时仍按原写法（不推算）。原风险 2 的 10 年例由"自 2022-01-04 起持续居留"改为"自 2022-02-01 起"，5 年路线同样处理。任务 221 风险 2 的一处断言随之改写（测试内注明），另加 5 年一例（中英文） | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3632 | 审核修正（Codex review221-1）：按 Prettier 格式化本轮改动的两个文件（只改排版） | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3633 | 任务 221 报告补"审核修正（Codex review221-1）"一节（按提交列改动、逐条处理表、PD-662、快照差异按用例、未做项与门禁结果）；`docs/contracts.md` §22 补本轮行为，并改写 SW 11.1 一句（不论 SOC 是否在 SRC-019） | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md`、`PROGRESS.md` |
+| 3634 | 审核修正（Codex review221-2 问题 1）：`fiveYearRows` 判断 rows A、B 时改为对相应职业的 Skilled Worker 许可单独跑 CR 1.1 连续居留（`currentResidence`，倒数日至申请日后 28 天），一并核对职业、许可空档与缺席；未填 SOC 的许可只计入宽松一组，使该行为待定。原先按窗口逐个检查职业组成的写法去掉（`or3`、`every3` 一并删除）。推算到最后一段已录入许可之后的递交日，与 `timelineAtFiling` 一样假设续签到倒数日。审核复现（护士许可间有 10 天空档）：2029-06-03 不再按 SW 21.3 通过，Table 3 合格期自 2029-06-26 重新起算，5 年推算为 2034-05-29。游戏整局约慢 8%。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 ## 2026-12-13 任务 223
 
 | # | 改动描述 | 涉及文件 |

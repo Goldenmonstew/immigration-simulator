@@ -1341,17 +1341,6 @@ const and3 = (...values: Maybe[]): Maybe =>
     : values.includes(undefined)
       ? undefined
       : true;
-const or3 = (...values: Maybe[]): Maybe =>
-  values.includes(true) ? true : values.includes(undefined) ? undefined : false;
-const every3 = (
-  episodes: ImmigrationEpisode[],
-  test: (soc: string) => boolean,
-): Maybe =>
-  and3(
-    ...episodes.map((e) =>
-      e.socCode === undefined ? undefined : test(e.socCode),
-    ),
-  );
 
 /**
  * SW 23A.3 rows. B3 = the whole period in Table 3 jobs (SW 21.3); B3A = the
@@ -1368,27 +1357,6 @@ type FiveYearRow = 'A' | 'B3' | 'B3A' | 'BM' | 'C' | 'D';
 function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   const { timeline, simulationDate: date } = filing;
   const residence = skilledWorkerResidence(filing)!;
-  const windowFrom = addYears(date, -FIVE);
-  const from = residence.start > windowFrom ? residence.start : windowFrom;
-  const counted = timeline.episodes
-    .filter(countsForSkilledWorker)
-    .sort((a, b) => a.validFrom.localeCompare(b.validFrom));
-  // CR 1.1(b): the period can be counted back from any day up to 28 days
-  // after the application, whichever is most beneficial, so it can start
-  // later and leave out permission that ended in between. A row applies if
-  // it does from one of these starts (task 221, problem 2).
-  const latest = addYears(
-    addDays(date, cl.values.continuousResidenceReferenceDays.value),
-    -FIVE,
-  );
-  const starts = [
-    ...new Set([
-      from,
-      ...counted
-        .map((e) => addDays(e.validTo, 1))
-        .filter((day) => day > from && day <= latest),
-    ]),
-  ];
   const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
   // A grant starting before the cut-off was applied for before it. A CoS
   // assigned on or after it (SW 1.2(d)), or a previous permission running
@@ -1409,63 +1377,77 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     inTable(nationalPayScaleOccupations.rows, soc);
   const table3a = (soc: string) =>
     inTable(nationalPayScaleBelowRqf6Occupations.occupations, soc);
-  const windows = starts.map((start) => {
-    // Both ends move with the date counted back from: permission starting
-    // after the application but by that date is in the period (task 221,
-    // review221-1 problem 2).
-    const reference = addYears(start, FIVE);
-    const period = counted.filter(
-      (e) => e.validFrom <= reference && e.validTo >= start,
+  /**
+   * Rows A and B need the 5-year continuous period as Skilled Worker
+   * permission in their jobs (SW 21.2–21.3). CR 1.1 on a run of those
+   * permissions only, counted back from a day up to 28 days after the
+   * application (CR 1.1(b)), checks the jobs, the gaps and the absences in
+   * it together (review221-2 problem 1; task 221 problem 2). A grant
+   * without a SOC code counts only on the lenient run, which leaves the row
+   * open. SW 21.2(a) is read over the period counted back from the
+   * earliest day the run allows.
+   */
+  // A filing on the last recorded day assumes that grant renewed
+  // (timelineAtFiling), also through the days counted back from.
+  const lastDay = timeline.episodes
+    .map((e) => e.validTo)
+    .sort()
+    .at(-1);
+  const renewed =
+    lastDay && lastDay <= date
+      ? timelineAtFiling(
+          timeline,
+          addDays(date, cl.values.continuousResidenceReferenceDays.value),
+        )
+      : timeline;
+  const inJobs = (job: (soc: string) => boolean, last = job) => {
+    const period = (lenient: boolean) => {
+      const fits =
+        (test: (soc: string) => boolean) => (e: ImmigrationEpisode) =>
+          isSkilledWorker(e) &&
+          (e.socCode === undefined ? lenient : test(e.socCode));
+      const run = currentResidence(renewed, date, fits(job), FIVE, {
+        appliesOn: fits(last),
+      });
+      return run?.applicationDate === date ? run : undefined;
+    };
+    const strict = period(false);
+    const found = strict ?? period(true);
+    const status: Maybe = strict ? true : found ? undefined : false;
+    if (!found) return { status, fromDates: false as Maybe, before: false };
+    const back = addYears(found.referenceDate, -FIVE);
+    const from = found.start > back ? found.start : back;
+    const grants = renewed.episodes.filter(
+      (e) =>
+        isSkilledWorker(e) &&
+        e.validFrom <= found.referenceDate &&
+        e.validTo >= from,
     );
-    const fromDates = period.some((e) => applied(e) === true)
+    const fromDates: Maybe = grants.some((e) => applied(e) === true)
       ? true
-      : period.some((e) => applied(e) === undefined)
+      : grants.some((e) => applied(e) === undefined)
         ? undefined
         : false;
-    const before = fromDates ?? answer;
-    const allSkilledWorker = period.every(isSkilledWorker);
-    // SW 21.2(b)(i) and (ii), before the SW 21.2(a) cut-off.
-    const careJobs = and3(
-      allSkilledWorker,
-      every3(period.slice(-1), care),
-      every3(
-        period.slice(0, -1),
-        (soc) => care(soc) || table3(soc) || table3a(soc),
-      ),
-    );
-    const table3aJobs = and3(allSkilledWorker, every3(period, table3a));
-    const rowB3 = and3(allSkilledWorker, every3(period, table3));
-    return {
-      fromDates,
-      before,
-      careJobs,
-      table3aJobs,
-      rowA: and3(careJobs, before),
-      rowB3,
-      rowB3a: and3(table3aJobs, before),
-      // Table 3 and Table 3a jobs in one period are literally neither SW
-      // 21.3 nor SW 21.2(b)(ii) (PD-654): row B stays possible.
-      mixed:
-        rowB3 === false &&
-        table3aJobs === false &&
-        and3(
-          allSkilledWorker,
-          every3(period, (soc) => table3(soc) || table3a(soc)),
-        ) === true,
-    };
-  });
-  const rowA = or3(...windows.map((w) => w.rowA));
-  const rowB3 = or3(...windows.map((w) => w.rowB3));
-  const rowB3a = or3(...windows.map((w) => w.rowB3a));
-  const mixed =
-    rowB3 !== true && rowB3a !== true && windows.some((w) => w.mixed);
-  // The later start that a row only applies from, for the explanation.
-  const shifted = windows.findIndex(
-    (w) =>
-      (w.rowA === true && windows[0].rowA !== true) ||
-      (w.rowB3 === true && windows[0].rowB3 !== true) ||
-      (w.rowB3a === true && windows[0].rowB3a !== true),
+    return { status, period: found, fromDates, before: fromDates ?? answer };
+  };
+  // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker or
+  // Table 3 / 3a health and education jobs; (ii) Table 3a jobs.
+  const careRun = inJobs(
+    (soc) => care(soc) || table3(soc) || table3a(soc),
+    care,
   );
+  const table3Run = inJobs(table3);
+  const table3aRun = inJobs(table3a);
+  const rowA = and3(careRun.status, careRun.before);
+  const rowB3 = table3Run.status;
+  const rowB3a = and3(table3aRun.status, table3aRun.before);
+  // Table 3 and Table 3a jobs in one period are literally neither SW 21.3
+  // nor SW 21.2(b)(ii) (PD-654): row B stays possible.
+  const healthRun =
+    rowB3 === false && table3aRun.status === false
+      ? inJobs((soc) => table3(soc) || table3a(soc))
+      : undefined;
+  const mixed = healthRun?.status === true;
   const rows: FiveYearRow[] = [];
   if (rowA !== false) rows.push('A');
   if (rowB3 !== false) rows.push('B3');
@@ -1475,42 +1457,44 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     if (facts.lowerRows !== false) rows.push('C');
     if (facts.lowerRows !== true) rows.push('D');
   }
-  // The continuous Skilled Worker permission in the jobs of the possible
-  // rows A and B up to the application (SW 21.2(b), SW 21.3): their own
-  // 5-year period starts here, or with the residence if later.
-  const jobs = (soc: string) =>
-    (rows.includes('A') && (care(soc) || table3(soc) || table3a(soc))) ||
-    ((rows.includes('B3') || rows.includes('BM')) && table3(soc)) ||
-    ((rows.includes('B3A') || rows.includes('BM')) && table3a(soc));
-  const jobStart = continuousRun(
-    timeline,
-    date,
-    (e) => isSkilledWorker(e) && e.socCode !== undefined && jobs(e.socCode),
-  ).episodes[0]?.validFrom;
+  // The period of the possible rows A and B: their own 5 years start with
+  // the permission in their jobs, or with the residence if later.
+  const jobStart = [
+    rows.includes('A') && careRun.period?.start,
+    rows.includes('B3') && table3Run.period?.start,
+    rows.includes('B3A') && table3aRun.period?.start,
+    mixed && healthRun?.period?.start,
+  ]
+    .filter((day): day is IsoDate => !!day)
+    .sort()[0];
+  // The row met only by counting back from a later day, for the text.
+  const met = [
+    rowA === true && careRun.period,
+    rowB3 === true && table3Run.period,
+    rowB3a === true && table3aRun.period,
+  ].find((run) => !!run);
   return {
     rows,
     mixed,
-    countedFrom: shifted > 0 ? starts[shifted] : undefined,
+    countedFrom:
+      met && met.referenceDate > date && met.start > residence.start
+        ? met.start
+        : undefined,
     occupationStart:
       jobStart && jobStart > residence.start ? jobStart : residence.start,
     // The jobs of SW 21.2(b) without the SW 21.2(a) application date: rows
     // C and D apply only if rows A and B are read to require it (PD-653).
-    afterCutoff: windows.every(
-      (w) =>
-        w.before === false && (w.careJobs === true || w.table3aJobs === true),
-    ),
+    afterCutoff:
+      (careRun.status === true && careRun.before === false) ||
+      (table3aRun.status === true && table3aRun.before === false),
     applicationUnknown:
       rowA !== true &&
       rowB3a !== true &&
-      windows.some(
-        (w) =>
-          w.before === undefined && (w.rowA !== false || w.rowB3a !== false),
-      ),
-    asksApplied: windows.some(
-      (w) =>
-        w.fromDates === undefined &&
-        (w.careJobs !== false || w.table3aJobs !== false),
-    ),
+      ((careRun.status !== false && careRun.before === undefined) ||
+        (table3aRun.status !== false && table3aRun.before === undefined)),
+    asksApplied:
+      (careRun.status !== false && careRun.fromDates === undefined) ||
+      (table3aRun.status !== false && table3aRun.fromDates === undefined),
   };
 }
 
