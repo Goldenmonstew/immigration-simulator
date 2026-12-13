@@ -10,13 +10,9 @@ import {
 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import { punct } from '../i18n/punctuation';
-import {
-  withPolicySources,
-  type PolicyParameterValue,
-  type PolicyRuleSet,
-} from './policy';
+import { newZealandRuleSets } from './new-zealand-rule-sets';
+import { withPolicySources, type PolicyParameterValue } from './policy';
 
-const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
 const values = full.values;
 
 // Answers that reach every condition the engine can return. Conditions are
@@ -231,18 +227,7 @@ function displayParameter(
 }
 
 const engine = engineRules();
-const set: PolicyRuleSet = {
-  id: full.ruleSetId,
-  title: title('nz.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    { srcId: 'SRC-070', locator: 's8' },
-    { srcId: 'SRC-071', locator: 'ss71, 73–74' },
-    { srcId: 'SRC-072', locator: 'RV1–RV4, R5.66' },
-    { srcId: 'SRC-230', locator: 'R2, R5' },
-  ],
-};
+const [set] = newZealandRuleSets;
 
 export const newZealandPolicy = withPolicySources({
   ruleSets: [set],
