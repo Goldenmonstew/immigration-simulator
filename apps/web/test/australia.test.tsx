@@ -571,7 +571,7 @@ test('a no-trips assumption from a comparison stays visible in the questionnaire
     );
   expect(form(draft)).toMatch(
     new RegExp(
-      `id="au-noTrips" type="checkbox" checked=""/>${t('au.form.noTripsAssumed')}`,
+      `type="checkbox" id="au-noTrips-yes" checked=""/>${t('au.form.noTripsAssumed')}`,
     ),
   );
   expect(form({ ...draft, noTrips: false })).toContain(

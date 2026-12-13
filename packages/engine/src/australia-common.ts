@@ -1,4 +1,4 @@
-import { auPublicCriteria as p } from '@uk-immigration/policy-data';
+import { auPublicCriteria as p } from '@uk-immigration/policy-data/australia';
 import { checker } from './australia-check';
 import { feeChecks, type AuFeeAnswers } from './australia-fees';
 import type { AuFullPathId, AuFullRequest } from './australia-full';

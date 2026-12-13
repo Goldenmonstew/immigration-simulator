@@ -3,7 +3,7 @@ import type { ReactElement, ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, expect, test, vi } from 'vitest';
 import AustraliaSimulatePage from '../app/australia/simulate/page';
-import { EvidenceFields as AustraliaFields } from '../app/australia/simulate/evidence-fields';
+import { AustraliaQuestions } from '../app/australia/simulate/fields';
 import CanadaSimulatePage from '../app/canada/simulate/page';
 import GermanySimulatePage from '../app/germany/simulate/page';
 import GreeceSimulatePage from '../app/greece/simulate/page';
@@ -210,21 +210,18 @@ test('the date inputs only some answers bring up also stop at a four-digit year 
   const cases: [string, string, string][] = [
     [
       render(
-        <AustraliaFields
-          {...none}
-          fields={
-            [
-              { name: 'confirmed', label: 'firstArrival', type: 'null-date' },
-              {
-                name: 'status',
-                label: 'firstArrival',
-                type: 'status-date',
-                literals: ['none'],
-              },
-            ] as never
-          }
-          values={{}}
-          prefix="au"
+        <AustraliaQuestions
+          errors={{}}
+          dispatch={() => {}}
+          questions={['au-confirmed', 'au-status'].map((id) => ({
+            id,
+            label: id,
+            required: false,
+            state: 'unanswered',
+            type: 'date',
+            max: MAX_DATE,
+            alternatives: [{ value: 'none', label: 'none' }],
+          }))}
         />,
       ),
       'date',
