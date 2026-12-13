@@ -2540,3 +2540,13 @@
 | --- | --- | --- |
 | 3154 | 来源检查忽略 GOV.UK 页面元数据 "Updated:" 一项的日期（只认带 "See all updates" 的 dd.gem-c-metadata__definition）与 Content API 的 `updated_at`、`links.*[].public_updated_at`，附测试；每次 Statement of Changes 不再让 Immigration Rules 26 个快照一起报正文变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3155 | 任务 218 报告 `docs/tasks/reports/218-govuk-updated-rule.md` | `docs/tasks/reports/218-govuk-updated-rule.md` |
+
+## 2026-12-13 任务 223
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3200 | 收紧 GOV.UK 页头 Updated 日期规则。以 `data-ga4-link` 的 `content history` 识别元数据项，只略过紧邻更新链接且文字节点只含日期和连字符的日期。回归覆盖带生效说明、与链接不相邻及其他元数据项中的日期。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3201 | 收紧 SRC-435 的 BVerwG 引用建议规则。按引文与 ECLI 两个文字节点识别引用建议，只略过独立的 `BVerwG-RD` 后缀。回归覆盖含 ECLI 的判决正文与 `BVerwG-RD-Archiv`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3202 | GOV.UK Content API 略过顶层 `updated_at` 与 `links.manual` 对象项的 `public_updated_at`。`links` 缺失或形状异常时继续比较其余数据，其他链接关系的时间戳照常比较。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3203 | 澄清 SRC-271 e 的最后递交日包含 2027-06-30 当日，2027-07-01 起停止收件，并说明 AIPP 小节仍保留，删去的是页首历史说明。 | `docs/SOURCES.md`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3204 | 记录任务 223 分组、验证结果与审核意见处理。 | `docs/tasks/reports/223-source-rule-fixes.md` |

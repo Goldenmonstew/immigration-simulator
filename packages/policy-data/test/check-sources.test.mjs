@@ -1109,6 +1109,9 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
     `<p>BVerwG, Urteil vom 16.08.2011 -  1 C 12.10 - ${suffix}${ecli('2011:160811U1C12.10.0')}</p>`;
   const wrapper = (suffix) =>
     `<div class="text-wrapper"><p>Urteil vom 16.08.2011 -  1 C 12.10 - ${suffix}</p></div>`;
+  const reasons = (suffix, reference) =>
+    `<h2>Gründe</h2><div class="text-wrapper"><p>Fundstelle - ${suffix}${reference}</p></div>`;
+  const reference = '2011:160811U1C12.10.0';
   const url = 'https://www.bverwg.de/160811U1C12.10.0';
   expect(
     status(
@@ -1136,6 +1139,20 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
     [page(plain('')), page(plain('BVerwG-RD  ')), url],
     // A div.text-wrapper without an ECLI.
     [page(wrapper('')), page(wrapper('BVerwG-RD')), url],
+    // An ECLI in the reasons, in the same text node or in a separate one.
+    ...[`[ECLI:DE:BVerwG:${reference}]`, ecli(reference)].map(
+      (citationText) => [
+        page(reasons('', citationText)),
+        page(reasons('BVerwG-RD ', citationText)),
+        url,
+      ],
+    ),
+    // The prefix of a longer marker is part of the visible text.
+    [
+      page(urteil('16.08.2011', '1 C 12.10', '-Archiv ')),
+      page(urteil('16.08.2011', '1 C 12.10', 'BVerwG-RD-Archiv ')),
+      url,
+    ],
     [
       page(urteil('16.08.2011', '1 C 12.10')),
       page(urteil('16.08.2011', '1 C 12.10', 'BVerwG-RD  ')),
@@ -1150,6 +1167,10 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
     `<div data-module="metadata" class="gem-c-metadata gem-c-metadata--inverse"><dl class="gem-c-metadata__list"><dt class="gem-c-metadata__term">From:</dt><dd class="gem-c-metadata__definition"><a href='/government/organisations/home-office' class='govuk-link'>Home Office</a></dd><dt class="gem-c-metadata__term">Published:</dt><dd class="gem-c-metadata__definition">${published}</dd><dt class="gem-c-metadata__term">Updated:</dt><dd class="gem-c-metadata__definition" data-module="ga4-link-tracker" data-ga4-link='{"event_name":"navigation","type":"content history","section":"Top"}'>
       ${updated} - ${note}<a href='/guidance/immigration-rules/updates' class='govuk-link'>See all updates</a>
     </dd></dl></div>`;
+  const closing = (date) =>
+    `<dl><dt>Applications close:</dt><dd class="gem-c-metadata__definition" data-ga4-link='{"type":"application"}'>${date} - <a href="/updates">See all updates</a></dd></dl>`;
+  const notice = (text) =>
+    metadata('25 February 2016', '30 November 2026', text);
   const url =
     'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-long-residence';
   expect(
@@ -1172,6 +1193,19 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
       page(metadata('25 February 2016', '10 December 2026', 'Rules amended ')),
       url,
     ],
+    // An effective date with accompanying text in the same metadata item.
+    [
+      page(notice('<span>1 January 2027 - New eligibility starts.</span>')),
+      page(notice('<span>27 January 2027 - New eligibility starts.</span>')),
+      url,
+    ],
+    // A standalone date elsewhere in the item, away from the update link.
+    [
+      page(notice('<span>1 January 2027 - </span>')),
+      page(notice('<span>27 January 2027 - </span>')),
+      url,
+    ],
+    [page(closing('1 January 2027')), page(closing('27 January 2027')), url],
     // The same wording in the body.
     [
       page('<p>30 November 2026 - Statement of changes</p>'),
@@ -1187,13 +1221,14 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
     expect(status(before, after, at)).toBe('changed');
 });
 
-test('task 218: GOV.UK Content API timestamps are not content', () => {
+test('task 218: GOV.UK Content API ignores the manual refresh timestamps', () => {
   const content = ({
     updated = '2026-11-30T10:00:00.000Z',
     manual = '2026-11-30T09:30:00.000Z',
     published = '2026-11-30T09:30:00.000Z',
     body = '<p>Rule text.</p>',
     history = [],
+    related = '2026-11-30T09:30:00.000Z',
   } = {}) =>
     JSON.stringify({
       title: 'Immigration Rules Appendix Graduate',
@@ -1208,6 +1243,7 @@ test('task 218: GOV.UK Content API timestamps are not content', () => {
       },
       links: {
         manual: [{ title: 'Immigration Rules', public_updated_at: manual }],
+        related: [{ title: 'Related guidance', public_updated_at: related }],
       },
     });
   const json = (before, after, url) =>
@@ -1239,6 +1275,7 @@ test('task 218: GOV.UK Content API timestamps are not content', () => {
       content({ ...later, published: '2026-12-10T09:30:00.000Z' }),
       url,
     ],
+    [content(), content({ related: '2026-12-10T09:30:00.000Z' }), url],
     [
       content(),
       content({ updated: '2026-12-10T10:00:00.000Z' }),
@@ -1246,6 +1283,19 @@ test('task 218: GOV.UK Content API timestamps are not content', () => {
     ],
   ])
     expect(json(before, after, at)).toBe('changed');
+  for (const links of [undefined, null, { manual: {} }, { manual: [null] }]) {
+    const item = {
+      title: 'Immigration Rules',
+      updated_at: '2026-11-30',
+      links,
+    };
+    const refreshed = { ...item, updated_at: '2026-12-10' };
+    const before = JSON.stringify(item);
+    expect(json(before, JSON.stringify(refreshed), url)).toBe('markup-only');
+    expect(
+      json(before, JSON.stringify({ ...refreshed, title: 'New title' }), url),
+    ).toBe('changed');
+  }
 });
 
 test('review120-4: entities are decoded once; &amp;euro; is not €', () => {

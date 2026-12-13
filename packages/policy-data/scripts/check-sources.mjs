@@ -251,25 +251,28 @@ const renderedElements = [
       'g',
     ),
   },
-  // bverwg.de decisions: the "BVerwG-RD" suffix the site appends to each
-  // "Zitiervorschlag" (the div.text-wrapper holding the ECLI); the rest of
-  // the citation, date and case number included, still counts.
+  // bverwg.de decisions: a "Zitiervorschlag" has two normalized text nodes,
+  // the citation and its ECLI. Ignore only the standalone "BVerwG-RD" suffix.
   {
     hosts: ['www.bverwg.de'],
     tag: 'div',
     match: (tag) => hasClass(tag, 'text-wrapper'),
-    text: /\[ECLI:DE:BVerwG:/,
-    pattern: /(?<= - )BVerwG-RD\b/g,
+    text: new RegExp(
+      String.raw`^\["BVerwG, [A-Za-z]+ vom ${dottedDate} - \d+ [A-Za-z]+ \d+\.\d+ -(?: BVerwG-RD)?","\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]"\]$`,
+    ),
+    pattern: /(?<= - )BVerwG-RD(?=\s*$)/,
   },
   // GOV.UK manuals: every Statement of Changes moves the "Updated:" date of
-  // every page in the Immigration Rules at once. Only that date (the dd with
-  // "See all updates") is blanked; other metadata and the body still count.
+  // every page in the Immigration Rules at once. In the content history dd,
+  // blank only the date in the text node immediately before "See all updates".
   {
     hosts: ['www.gov.uk'],
     tag: 'dd',
-    match: (tag) => hasClass(tag, 'gem-c-metadata__definition'),
-    text: /See all updates/,
-    pattern: new RegExp(`${day}(?= - )`, 'g'),
+    match: (tag) =>
+      hasClass(tag, 'gem-c-metadata__definition') &&
+      attributes(tag).get('data-ga4-link')?.includes('content history'),
+    followedBy: /^<a\b[^>]*>\s*See all updates\s*<\/a\s*>$/i,
+    pattern: new RegExp(`^\\s*${day}(?=\\s*-\\s*$)`),
   },
   // Visitor counters and the site-wide "Last updated".
   {
@@ -320,7 +323,16 @@ export function normalizedHtml(html, url) {
     const inner = html
       .slice(start + tag.length, end)
       .split(/(<[^>]*>)/)
-      .map((part, index) => (index % 2 ? part : part.replace(rule.pattern, '')))
+      .map((part, index, parts) => {
+        if (index % 2) return part;
+        if (
+          rule.followedBy &&
+          !rule.followedBy.test(parts.slice(index + 1, index + 4).join(''))
+        ) {
+          return part;
+        }
+        return part.replace(rule.pattern, '');
+      })
       .join('');
     result += html.slice(at, start) + tag + inner;
     at = end;
@@ -389,8 +401,13 @@ export function writtenQuestionBody(json) {
 export function govukContentBody(json) {
   const content = JSON.parse(json);
   delete content.updated_at;
-  for (const items of Object.values(content.links)) {
-    for (const item of items) delete item.public_updated_at;
+  const manual = content.links?.manual;
+  if (Array.isArray(manual)) {
+    for (const item of manual) {
+      if (item !== null && typeof item === 'object') {
+        delete item.public_updated_at;
+      }
+    }
   }
   return JSON.stringify(content);
 }
