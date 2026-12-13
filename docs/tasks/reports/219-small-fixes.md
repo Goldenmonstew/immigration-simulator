@@ -6,7 +6,8 @@
 
 - `bd51f813` Fix: SRC-082 定位改为 USCIS 新小节名，新西兰积极投资者提示补 BN6 与 BN7.10 新增要求（含两份快照指纹与 PROGRESS 3156）
 - `f9c5543a` Docs: 任务 219 报告（PROGRESS 3157）
-- 审核修正（review219-1）：见第 5 节
+- `857ddb80` Fix: 新西兰 Build-to-Rent 提示措辞，报告与 PROGRESS 文件列表改正（review219-1，PROGRESS 3158）
+- 本轮报告修正（review219-2，PROGRESS 3159）：见第 5 节
 
 改动内容：
 
@@ -19,7 +20,7 @@
     - 中文："提名的资金或资产须真实打算变现、经银行系统转入（BN8.10）并投向 BN7.10 的认可投资（BN6）。"
     - 英文："Nominated funds or assets must be genuinely intended to be liquidated, transferred through the banking system (BN8.10) and invested in acceptable investments under BN7.10 (BN6)."
   - 新句放在各自第一句之后，使要求类句子连在一起，原有的结尾句（无年龄或英语门槛、需复核）仍在最后。判断逻辑、`ref` 定位（NZ-P9-1 仍为 `BN3(a),(c), BN7.1; BN7.10`，NZ-P9-1-FUNDS 仍为 `BN6, BN6.5, BM1–2`，已含所引条文）与待定细节 PD-228 都不变。
-- `packages/engine/test/new-zealand-family.test.ts`：BN Active Investor Plus 一组新增一个测试，断言两条检查的中文（默认语言）与英文（`locale: 'en'`）提示分别含新增句子：NZ-P9-1 中文断言整句，英文断言两个关键片段（"A managed fund investing in a Build-to-Rent housing development is not an acceptable investment" 与 "resides in the development (BN7.10)."）；NZ-P9-1-FUNDS 中英文都断言整句。
+- `packages/engine/test/new-zealand-family.test.ts`：BN Active Investor Plus 一组新增一个测试，断言两条检查（NZ-P9-1、NZ-P9-1-FUNDS）的中文（默认语言）与英文（`locale: 'en'`）提示都含新增句子的整句。
 - 快照：`apps/web/test/__snapshots__/source-page-links.test.ts.snap` 与 `apps/web/test/__snapshots__/united-states.test.tsx.snap` 由统筹重算，只有美国结果与来源链接的指纹随定位文字变化。
 - 美国定位文字没有测试或快照直接断言文字本身（仓库内检索旧文字 "Fill Out Form Online"，除本次改动外只在 `docs/SOURCES.md` 记录改名的备注与任务 86、216 报告里出现），不需要改断言。
 
@@ -58,4 +59,9 @@
 - 问题 1–3（报告与 PROGRESS 的一致性）：第 1 节提交列表改正并列出两份快照文件；第 3 节删去与统筹结果矛盾的"没有跑全量测试与基线重算"一句，只保留确实未做的本地 e2e；PROGRESS 3156 的涉及文件补上两份快照。
 - 建议 1：中文改为"而主申请人本人，或同一申请中任何人的家人或亲属住在该项目里"，避免误读为"主申请人的家人"；英文 "lives in" 改为与手册一致的 "resides in"。条文引用保持 BN7.10、BN6：快照可见文字里不带列表编号，无法逐字核对到 BN7.10.10(f)、BN6(e) 这一级。
 - 建议 2：英文 NZ-P9-1 的断言改为整句。
+- 第 1 轮修正后重跑：`pnpm --filter @uk-immigration/engine exec vitest run test/new-zealand-family.test.ts`（92 个测试通过）、`pnpm --filter @uk-immigration/engine typecheck`（退出码 0）、Prettier 检查通过；措辞改动不涉及任何快照（仓库快照里没有这两条提示）。
 
+## 6. 审核修正（review219-2，agy Gemini）
+
+- 问题 1：第 1 节对测试的描述改为"两条检查的中英文提示都断言整句"，与测试及第 5 节一致。
+- 建议 1：第 1 节补上 review219-1 的提交号与 PROGRESS 编号；第 5 节补第 1 轮修正后的重跑结果。
