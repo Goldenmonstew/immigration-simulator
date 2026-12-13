@@ -1,7 +1,11 @@
 // The New Zealand entry (@uk-immigration/engine/new-zealand): the full
 // engine and the helpers the questionnaire uses, so a bundle that starts here
 // holds only New Zealand's engine and parameters.
-export { evaluateNewZealandFull, type NzFullRequest } from './new-zealand-full';
+export {
+  evaluateNewZealandFull,
+  nzRequestOn,
+  type NzFullRequest,
+} from './new-zealand-full';
 export type {
   NzCommonAnswers,
   NzDependantAnswers,

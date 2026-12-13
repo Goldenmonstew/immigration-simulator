@@ -2804,6 +2804,51 @@ describe('the date the time requirements alone are met', () => {
         '2028-06-01',
       ]);
     });
+
+    // agy214-1: the location answers speak for the assessment day. On the
+    // joint date the listed trips say where each person is, so a short trip
+    // under way today is not read as an absence when their travel
+    // conditions end (RV1.5).
+    it('rechecks someone on a listed trip today as in New Zealand on the joint date', () => {
+      const trips = [{ departed: '2026-11-01', returned: '2026-12-01' }];
+      const own = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate!;
+      // The principal is away today; the joint date is the partner's, after
+      // the principal's travel conditions end on 2027-10-31.
+      expect(own > '2027-10-31').toBe(true);
+      const principalAway = pathway(
+        'NZ-PRV',
+        {
+          prv: { ...prvReady, conditions: 'outstanding' },
+          travel: { currentlyInNz: false },
+        },
+        { ...recent, trips, common: { ...base.common, dependants: [partner] } },
+      );
+      expect(time(principalAway)).toEqual([
+        'NOT_MET',
+        undefined,
+        'FUTURE',
+        own,
+      ]);
+      // The partner is away today; the joint date 2027-11-01 falls after the
+      // partner's travel conditions end on 2027-10-31.
+      const partnerAway = joint({
+        ...partner,
+        prvApplication: {
+          ...grantedOn('2025-11-01'),
+          trips,
+          travel: { currentlyInNz: false, restrictedEntry: false },
+        },
+      });
+      expect(time(partnerAway)).toEqual([
+        'NOT_MET',
+        undefined,
+        'FUTURE',
+        '2027-11-01',
+      ]);
+    });
   });
 });
 

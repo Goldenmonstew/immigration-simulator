@@ -11,6 +11,7 @@ import type {
 import {
   evaluateNewZealandFull,
   nzLaterSameDayDepartureAnswer,
+  nzRequestOn,
   nzWindowMatches,
   type NzFullRequest,
   type NzTrip,
@@ -231,13 +232,13 @@ function earliestType(id: string, request: NzFullRequest): DateType {
 }
 
 // The barriers on the date the time requirements alone are met: the
-// pathway reassessed as if applying that day.
+// pathway reassessed as if applying that day, with where everyone is that
+// day taken from the listed trips (nzRequestOn).
 function blockersOn(request: NzFullRequest, id: string, date: string) {
   const blockers = timeBlockers[id] ?? [];
-  const pathway = evaluateNewZealandFull({
-    ...request,
-    simulationDate: date,
-  }).columns[0]?.pathways.find((item) => item.id === id);
+  const pathway = evaluateNewZealandFull(
+    nzRequestOn(request, date),
+  ).columns[0]?.pathways.find((item) => item.id === id);
   return (pathway?.checks ?? [])
     .filter(
       (check) => blockers.includes(check.id) && check.status === 'NOT_MET',

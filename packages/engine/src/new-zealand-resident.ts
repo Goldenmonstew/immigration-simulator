@@ -335,7 +335,11 @@ function inferFirstResidentDay(
   return req.firstArrival && req.trips ? granted : undefined;
 }
 
-function residentRecord(ctx: NzContext, a: NzResidentAnswers) {
+function residentRecord(
+  ctx: NzContext,
+  a: NzResidentAnswers,
+  answeredOn = ctx.date,
+) {
   const mixedReturns = nzMixedReturnDepartures(ctx.time.trips);
   // Conflicting movements cannot establish absence, re-entry or presence.
   const req = mixedReturns.size ? { ...ctx.time, trips: undefined } : ctx.time;
@@ -348,8 +352,15 @@ function residentRecord(ctx: NzContext, a: NzResidentAnswers) {
       (trip.returned === undefined || ctx.date <= trip.returned),
   );
   // A completed-trip list alone cannot tell us whether the person has left again.
-  const answeredInNz =
+  const given =
     not(ctx.answers.residenceFiling?.filingFromOverseas) ?? t.currentlyInNz;
+  // The answer speaks for the day it was given. For an application on a
+  // later date the listed trips say where the person is, as projected dates
+  // assume (nzLocationOn).
+  const answeredInNz =
+    answeredOn === ctx.date
+      ? given
+      : nzLocationOn(trips ?? [], answeredOn, given, ctx.date);
   const onshore =
     answeredInNz ??
     (tripOnDate
@@ -1542,7 +1553,7 @@ function assessPrv(
   mainApplicant = false,
   answeredOn = ctx.date,
 ) {
-  const record = residentRecord(ctx, answers);
+  const record = residentRecord(ctx, answers, answeredOn);
   const projection = standardProjection(ctx, record);
   const path = prvPath(
     ctx,
@@ -1613,7 +1624,8 @@ function includedPrv(ctx: NzContext, member: NzDependantAnswers, date: string) {
 }
 
 // The principal and the given members assessed for a joint application made
-// on `date`, with the answers read as given.
+// on `date`, with the answers read as given; where each person is on that
+// day comes from their listed trips (residentRecord).
 function jointPrvOn(
   ctx: NzContext,
   resident: NzResidentAnswers,

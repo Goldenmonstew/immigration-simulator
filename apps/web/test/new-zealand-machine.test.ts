@@ -1156,6 +1156,50 @@ test('a barrier that ends before the time-only date does not block it', () => {
   expect(lapsed.dates[0]).toMatchObject({ writeBack: true, blockedBy: [] });
 });
 
+// agy214-1: the location answers speak for the assessment day. On the
+// time-only date the listed trips say where the applicant is, as the
+// projection assumes (in New Zealand apart from the trips entered), so a
+// short trip under way today is not read as an absence when the travel
+// conditions end (2027-10-31; RV1.5).
+test('a listed trip under way on the assessment day does not block a later time-only date', () => {
+  const away = (draft: NzDraft, filingFromOverseas?: boolean): NzDraft => ({
+    ...draft,
+    answers: {
+      ...draft.answers,
+      trips: [{ departed: '2026-11-01', returned: '2026-12-01' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: { ...draft.answers.resident?.travel, currentlyInNz: false },
+      },
+      common: {
+        ...common,
+        residenceFiling: { ...common.residenceFiling, filingFromOverseas },
+      },
+    },
+  });
+  const timeOnly = (date: string) => [
+    {
+      type: 'timeOnly',
+      date,
+      label: t('country.timeDate', 'en'),
+      writeBack: true,
+      blockedBy: [],
+    },
+  ];
+  for (const overseas of [undefined, true]) {
+    expect(
+      pathway(away(resident('2025-11-01'), overseas), 'NZ-CITIZENSHIP').dates,
+    ).toEqual(timeOnly('2030-06-29'));
+    // A former resident's record is only read once the visa has expired.
+    const former = resident('2025-11-01', {
+      prv: { conditions: 'outstanding', formerResidentIssue: 'false-identity' },
+    });
+    expect(pathway(away(former, overseas), 'NZ-PRV').dates).toEqual(
+      timeOnly('2027-11-01'),
+    );
+  }
+});
+
 test('travel and investment-condition dates are shown but never written back', () => {
   const travel: NzDraft = {
     ...create(),
