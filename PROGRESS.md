@@ -2540,3 +2540,12 @@
 | --- | --- | --- |
 | 3154 | 来源检查忽略 GOV.UK 页面元数据 "Updated:" 一项的日期（只认带 "See all updates" 的 dd.gem-c-metadata__definition）与 Content API 的 `updated_at`、`links.*[].public_updated_at`，附测试；每次 Statement of Changes 不再让 Immigration Rules 26 个快照一起报正文变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3155 | 任务 218 报告 `docs/tasks/reports/218-govuk-updated-rule.md` | `docs/tasks/reports/218-govuk-updated-rule.md` |
+
+## 2026-12-13 任务 219
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3156 | 任务 216 报告的两条小修正：SRC-082 定位改为 USCIS 新的小节名 "Fill Out and File a Form Online Using a Guided Workflow"；新西兰 NZ-P9-1 提示补 BN7.10 的 Build-to-Rent 自住排除，NZ-P9-1-FUNDS 提示补 BN6 新增的"提名资金须真实打算变现、经银行转入并投向认可投资"，附测试 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`apps/web/test/__snapshots__/united-states.test.tsx.snap` |
+| 3157 | 任务 219 报告 `docs/tasks/reports/219-small-fixes.md` | `docs/tasks/reports/219-small-fixes.md` |
+| 3158 | 审核修正（review219-1）：NZ-P9-1 中文改为"主申请人本人，或同一申请中任何人的家人或亲属"，英文 "lives in" 改为 "resides in"，英文断言改为整句；报告第 1、3 节与 PROGRESS 3156 的文件列表改正，报告补第 5 节 | `packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |
+| 3159 | 审核修正（review219-2）：报告第 1 节的测试描述改为两条检查中英文都断言整句，补 review219-1 的提交号与 PROGRESS 编号，第 5 节补重跑结果，加第 6 节 | `docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |

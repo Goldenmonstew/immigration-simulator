@@ -886,6 +886,22 @@ describe('BN Active Investor Plus', () => {
       }).status,
     ).toBe('NOT_MET');
   });
+  it('states the BN7.10 Build-to-Rent exclusion and the BN6 intention for nominated funds in both languages', () => {
+    const zh = (id: string) => check(id, f()).explanation;
+    const en = (id: string) => check(id, f(), { locale: 'en' }).explanation;
+    expect(zh('NZ-P9-1')).toContain(
+      '管理基金若投向 Build-to-Rent 住房开发项目，而主申请人本人，或同一申请中任何人的家人或亲属住在该项目里，就该申请而言不算认可投资（BN7.10）。',
+    );
+    expect(en('NZ-P9-1')).toContain(
+      'A managed fund investing in a Build-to-Rent housing development is not an acceptable investment for an application if the principal applicant, or the family or relatives of anyone included in it, resides in the development (BN7.10).',
+    );
+    expect(zh('NZ-P9-1-FUNDS')).toContain(
+      '提名的资金或资产须真实打算变现、经银行系统转入（BN8.10）并投向 BN7.10 的认可投资（BN6）。',
+    );
+    expect(en('NZ-P9-1-FUNDS')).toContain(
+      'Nominated funds or assets must be genuinely intended to be liquidated, transferred through the banking system (BN8.10) and invested in acceptable investments under BN7.10 (BN6).',
+    );
+  });
 });
 
 describe('BD2 and BI stages', () => {
