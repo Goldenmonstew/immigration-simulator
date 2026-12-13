@@ -1220,6 +1220,8 @@ const and3 = (...values: Maybe[]): Maybe =>
     : values.includes(undefined)
       ? undefined
       : true;
+const or3 = (...values: Maybe[]): Maybe =>
+  values.includes(true) ? true : values.includes(undefined) ? undefined : false;
 const every3 = (
   episodes: ImmigrationEpisode[],
   test: (soc: string) => boolean,
@@ -1245,17 +1247,27 @@ type FiveYearRow = 'A' | 'B3' | 'B3A' | 'BM' | 'C' | 'D';
 function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   const { timeline, simulationDate: date } = filing;
   const residence = skilledWorkerResidence(filing)!;
-  const windowFrom = addYears(
-    date,
-    -cl.values.skilledWorkerQualifyingYears.value,
-  );
+  const windowFrom = addYears(date, -FIVE);
   const from = residence.start > windowFrom ? residence.start : windowFrom;
-  const period = timeline.episodes
-    .filter(
-      (e) =>
-        countsForSkilledWorker(e) && e.validFrom <= date && e.validTo >= from,
-    )
+  const counted = timeline.episodes
+    .filter((e) => countsForSkilledWorker(e) && e.validFrom <= date)
     .sort((a, b) => a.validFrom.localeCompare(b.validFrom));
+  // CR 1.1(b): the period can be counted back from any day up to 28 days
+  // after the application, whichever is most beneficial, so it can start
+  // later and leave out permission that ended in between. A row applies if
+  // it does from one of these starts (task 221, problem 2).
+  const latest = addYears(
+    addDays(date, cl.values.continuousResidenceReferenceDays.value),
+    -FIVE,
+  );
+  const starts = [
+    ...new Set([
+      from,
+      ...counted
+        .map((e) => addDays(e.validTo, 1))
+        .filter((day) => day > from && day <= latest),
+    ]),
+  ];
   const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
   // A grant starting before the cut-off was applied for before it. A CoS
   // assigned on or after it (SW 1.2(d)), or a previous permission running
@@ -1269,41 +1281,63 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
             cutoff
         ? false
         : undefined;
-  const fromDates = period.some((e) => applied(e) === true)
-    ? true
-    : period.some((e) => applied(e) === undefined)
-      ? undefined
-      : false;
-  const before = fromDates ?? fiveYearAnswers(timeline, date)?.appliedBefore;
-  const allSkilledWorker = period.every(isSkilledWorker);
+  const answer = fiveYearAnswers(timeline, date)?.appliedBefore;
   const care = (soc: string) =>
     cl.values.skilledWorkerCareOccupations.value.includes(soc);
   const table3 = (soc: string) =>
     inTable(nationalPayScaleOccupations.rows, soc);
   const table3a = (soc: string) =>
     inTable(nationalPayScaleBelowRqf6Occupations.occupations, soc);
-  // SW 21.2(b)(i) and (ii), before the SW 21.2(a) cut-off.
-  const careJobs = and3(
-    allSkilledWorker,
-    every3(period.slice(-1), care),
-    every3(
-      period.slice(0, -1),
-      (soc) => care(soc) || table3(soc) || table3a(soc),
-    ),
-  );
-  const table3aJobs = and3(allSkilledWorker, every3(period, table3a));
-  const rowA = and3(careJobs, before);
-  const rowB3 = and3(allSkilledWorker, every3(period, table3));
-  const rowB3a = and3(table3aJobs, before);
-  // Table 3 and Table 3a jobs in one period are literally neither SW 21.3
-  // nor SW 21.2(b)(ii) (PD-654): row B stays possible.
-  const mixed =
-    rowB3 === false &&
-    table3aJobs === false &&
-    and3(
+  const windows = starts.map((start) => {
+    const period = counted.filter((e) => e.validTo >= start);
+    const fromDates = period.some((e) => applied(e) === true)
+      ? true
+      : period.some((e) => applied(e) === undefined)
+        ? undefined
+        : false;
+    const before = fromDates ?? answer;
+    const allSkilledWorker = period.every(isSkilledWorker);
+    // SW 21.2(b)(i) and (ii), before the SW 21.2(a) cut-off.
+    const careJobs = and3(
       allSkilledWorker,
-      every3(period, (soc) => table3(soc) || table3a(soc)),
-    ) === true;
+      every3(period.slice(-1), care),
+      every3(
+        period.slice(0, -1),
+        (soc) => care(soc) || table3(soc) || table3a(soc),
+      ),
+    );
+    const table3aJobs = and3(allSkilledWorker, every3(period, table3a));
+    const rowB3 = and3(allSkilledWorker, every3(period, table3));
+    return {
+      fromDates,
+      before,
+      careJobs,
+      table3aJobs,
+      rowA: and3(careJobs, before),
+      rowB3,
+      rowB3a: and3(table3aJobs, before),
+      // Table 3 and Table 3a jobs in one period are literally neither SW
+      // 21.3 nor SW 21.2(b)(ii) (PD-654): row B stays possible.
+      mixed:
+        rowB3 === false &&
+        table3aJobs === false &&
+        and3(
+          allSkilledWorker,
+          every3(period, (soc) => table3(soc) || table3a(soc)),
+        ) === true,
+    };
+  });
+  const rowA = or3(...windows.map((w) => w.rowA));
+  const rowB3 = or3(...windows.map((w) => w.rowB3));
+  const rowB3a = or3(...windows.map((w) => w.rowB3a));
+  const mixed = rowB3 !== true && rowB3a !== true && windows.some((w) => w.mixed);
+  // The later start that a row only applies from, for the explanation.
+  const shifted = windows.findIndex(
+    (w) =>
+      (w.rowA === true && windows[0].rowA !== true) ||
+      (w.rowB3 === true && windows[0].rowB3 !== true) ||
+      (w.rowB3a === true && windows[0].rowB3a !== true),
+  );
   const rows: FiveYearRow[] = [];
   if (rowA !== false) rows.push('A');
   if (rowB3 !== false) rows.push('B3');
@@ -1316,14 +1350,25 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   return {
     rows,
     mixed,
+    countedFrom: shifted > 0 ? starts[shifted] : undefined,
     // The jobs of SW 21.2(b) without the SW 21.2(a) application date: rows
     // C and D apply only if rows A and B are read to require it (PD-653).
-    afterCutoff:
-      before === false && (careJobs === true || table3aJobs === true),
+    afterCutoff: windows.every(
+      (w) =>
+        w.before === false && (w.careJobs === true || w.table3aJobs === true),
+    ),
     applicationUnknown:
-      before === undefined && (rows.includes('A') || rows.includes('B3A')),
-    asksApplied:
-      fromDates === undefined && (careJobs !== false || table3aJobs !== false),
+      rowA !== true &&
+      rowB3a !== true &&
+      windows.some(
+        (w) =>
+          w.before === undefined && (w.rowA !== false || w.rowB3a !== false),
+      ),
+    asksApplied: windows.some(
+      (w) =>
+        w.fromDates === undefined &&
+        (w.careJobs !== false || w.table3aJobs !== false),
+    ),
   };
 }
 
@@ -1488,20 +1533,22 @@ const noFiveYearDate = (L: Lang) => ({
   ),
 });
 
+const FIVE_YEAR_SOURCES = [
+  hc791('APP SW11, SW 21.1–21.4, pp16–17'),
+  hc791('APP SW12, SW 23A.1–23A.7, pp17–19'),
+  hc791('Implementation, p6'),
+  { srcId: 'SRC-815', locator: '§5.3–5.10, p3' },
+  goingRates.source,
+  { srcId: 'SRC-017', locator: 'Tables 3 and 3a' },
+];
+
 export const clSwFiveYear = defineRule(
   {
     id: 'CL-SW-FIVE-YEAR',
     ruleSetId: RULE_SET,
     title: `Skilled Worker ${FIVE} 年定居的依据与薪资（HC 791）`,
     titleEn: `Basis and salary for Skilled Worker settlement after ${FIVE} years (HC 791)`,
-    sources: [
-      hc791('APP SW11, SW 21.1–21.4, pp16–17'),
-      hc791('APP SW12, SW 23A.1–23A.7, pp17–19'),
-      hc791('Implementation, p6'),
-      { srcId: 'SRC-815', locator: '§5.3–5.10, p3' },
-      goingRates.source,
-      { srcId: 'SRC-017', locator: 'Tables 3 and 3a' },
-    ],
+    sources: FIVE_YEAR_SOURCES,
     pendingDetails: ['PD-653', 'PD-654'],
   },
   (ctx) => {
@@ -1513,10 +1560,8 @@ export const clSwFiveYear = defineRule(
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
     if (!residence?.applicationDate) return noFiveYearDate(L);
     const facts = settlementSalaryRows(filing)!;
-    const { rows, applicationUnknown, mixed, afterCutoff } = fiveYearRows(
-      filing,
-      facts,
-    );
+    const { rows, applicationUnknown, mixed, afterCutoff, countedFrom } =
+      fiveYearRows(filing, facts);
     const results = rows.map((row) => fiveYearRow(row, filing, facts, L));
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
     const rowsStatus = salaryStatus(results.map((r) => r.status));
@@ -1554,11 +1599,22 @@ export const clSwFiveYear = defineRule(
             )
           : ''),
       ...(pending.length && { pendingDetails: pending }),
+      ...(countedFrom && {
+        sources: [...FIVE_YEAR_SOURCES, { srcId: 'SRC-008', locator: 'CR 1.1' }],
+      }),
       assumptions: [
         L(
           `${REFORM_FROM} 起递交的申请，${FIVE} 年合格期只适用于 SW 23A.3 所列情形，其余为 ${TEN} 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 ${cl.values.goingRateWeeklyHours.value} 小时的全额年薪比较。`,
           `For applications from ${REFORM_FROM}, the ${FIVE}-year qualifying period applies only in the cases in SW 23A.3, and ${TEN} years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a ${cl.values.goingRateWeeklyHours.value}-hour week.`,
         ),
+        ...(countedFrom
+          ? [
+              L(
+                `合格期可从申请日后最多 ${cl.values.continuousResidenceReferenceDays.value} 天内对申请人最有利的一天倒数计算（SRC-008 CR 1.1(b)）；这里自 ${countedFrom} 起计 ${FIVE} 年，此前的许可不在合格期内。`,
+                `The qualifying period can be counted back from the most beneficial day up to ${cl.values.continuousResidenceReferenceDays.value} days after the application (SRC-008 CR 1.1(b)); here the ${FIVE} years count from ${countedFrom}, so earlier permission is outside the period.`,
+              ),
+            ]
+          : []),
         ...(rows.includes('A')
           ? [
               L(
@@ -1915,6 +1971,20 @@ export function skilledWorkerFiling(
     years === cl.values.skilledWorkerQualifyingYears.value &&
     underEarnedSettlementRules(date);
   const changes = permissionChanges(ctx.timeline);
+  // HC 791: once the 5 years have moved past a change, rows A and B can
+  // apply to the later period (SW 21.2–21.3); with CR 1.1(b) that is up to
+  // 28 days earlier (task 221, problem 2).
+  const retries = [
+    ...changes,
+    ...changes
+      .map((day) =>
+        addDays(
+          addYears(day, years),
+          -cl.values.continuousResidenceReferenceDays.value,
+        ),
+      )
+      .filter(reformed),
+  ].sort();
   const current = episodeOn(ctx.timeline, ctx.simulationDate);
   const newGrant = changes.some((day) => {
     if (day <= ctx.simulationDate) return false;
@@ -1958,7 +2028,7 @@ export function skilledWorkerFiling(
       !(reformed(date) && missesOneOffWindow(ctx.timeline, filing, residence))
     )
       return { ...residence, requirements };
-    const change = changes.find((d) => d > date);
+    const change = retries.find((d) => d > date);
     if (!change) break;
     residence = skilledWorkerResidence(ctx, change, years);
   }

@@ -1470,3 +1470,60 @@ describe('task 221 problem 1: the HC 791 questions read the replaced permissions
     },
   );
 });
+
+// Problem 2: a nurse (Table 3) from 2024-07-01 after another SW 21.4 route or
+// another Skilled Worker job. The 5 years counted back from a day up to 28
+// days after the application (CR 1.1(b)) are all in Table 3 from 2029-07-01,
+// so SW 21.3 (row B) applies from 2029-06-03.
+describe('task 221 problem 2: the later 5-year period in Table 3 jobs (SW 21.3, CR 1.1(b))', () => {
+  const earlier = {
+    'Skilled Worker 2136': sw('2022-01-01', '2024-06-30', 60000),
+    'Global Talent': {
+      route: 'GLOBAL_TALENT',
+      role: 'MAIN',
+      validFrom: '2022-01-01',
+      validTo: '2024-06-30',
+    } as ImmigrationEpisode,
+  };
+  const nurse = (first: ImmigrationEpisode, to = '2027-06-30') => ({
+    episodes: [first, sw('2024-07-01', to, 35000, '2237')],
+  });
+
+  for (const [name, first] of Object.entries(earlier))
+    test.each(locales)(`${name}, then Table 3 (%s)`, (locale) => {
+      // From 2027-02-01 the 5-year date is projected, not the 10-year one.
+      const projected = current(nurse(first), '2027-02-01', locale);
+      expect(projected).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2029-06-03',
+      });
+      expect(projected.decidedBy).toContain('CL-SW-FIVE-YEAR');
+
+      // A day before, the period still includes the earlier permission.
+      const dayBefore = current(nurse(first, '2030-06-30'), '2029-06-02', locale);
+      expect(rule(dayBefore, 'CL-SW-FIVE-YEAR')?.status).toBe('FAIL');
+      expect(dayBefore).toMatchObject({
+        pathwayYears: 5,
+        earliestDate: '2029-06-03',
+      });
+
+      // 16 days before 2029-07-01 the period counts from 2024-07-01.
+      const within = current(nurse(first, '2030-06-30'), '2029-06-15', locale);
+      const fiveYear = rule(within, 'CL-SW-FIVE-YEAR');
+      expect(fiveYear).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining('SW 21.3'),
+      });
+      expect(fiveYear?.assumptions?.join('')).toContain(
+        locale === 'en'
+          ? 'here the 5 years count from 2024-07-01'
+          : '这里自 2024-07-01 起计 5 年',
+      );
+      expect(fiveYear?.sources).toContainEqual({
+        srcId: 'SRC-008',
+        locator: 'CR 1.1',
+      });
+      expect(rule(within, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    });
+});
