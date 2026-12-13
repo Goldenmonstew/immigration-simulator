@@ -251,27 +251,27 @@ const renderedElements = [
       'g',
     ),
   },
-  // bverwg.de decisions: a "Zitiervorschlag" has two normalized text nodes,
-  // the citation and its ECLI. Ignore only the standalone "BVerwG-RD" suffix.
+  // bverwg.de decisions: the citation list item contains its heading, the
+  // citation and its ECLI. Ignore only the standalone "BVerwG-RD" suffix.
   {
     hosts: ['www.bverwg.de'],
-    tag: 'div',
-    match: (tag) => hasClass(tag, 'text-wrapper'),
+    tag: 'li',
+    match: () => true,
     text: new RegExp(
-      String.raw`^\["BVerwG, [A-Za-z]+ vom ${dottedDate} - \d+ [A-Za-z]+ \d+\.\d+ -(?: BVerwG-RD)?","\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]"\]$`,
+      String.raw`^\["Zitiervorschlag","BVerwG, [A-Za-z]+ vom ${dottedDate} - \d+ [A-Za-z]+ \d+\.\d+ -(?: BVerwG-RD)?","\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]"\]$`,
     ),
     pattern: /(?<= - )BVerwG-RD(?=\s*$)/,
   },
   // GOV.UK manuals: every Statement of Changes moves the "Updated:" date of
-  // every page in the Immigration Rules at once. In the content history dd,
-  // blank only the date in the text node immediately before "See all updates".
+  // every page in the Immigration Rules at once. The content history dd must
+  // contain only the date followed by a dash, then "See all updates".
   {
     hosts: ['www.gov.uk'],
     tag: 'dd',
     match: (tag) =>
       hasClass(tag, 'gem-c-metadata__definition') &&
       attributes(tag).get('data-ga4-link')?.includes('content history'),
-    followedBy: /^<a\b[^>]*>\s*See all updates\s*<\/a\s*>$/i,
+    text: new RegExp(String.raw`^\["${day} -","See all updates"\]$`),
     pattern: new RegExp(`^\\s*${day}(?=\\s*-\\s*$)`),
   },
   // Visitor counters and the site-wide "Last updated".
@@ -323,16 +323,7 @@ export function normalizedHtml(html, url) {
     const inner = html
       .slice(start + tag.length, end)
       .split(/(<[^>]*>)/)
-      .map((part, index, parts) => {
-        if (index % 2) return part;
-        if (
-          rule.followedBy &&
-          !rule.followedBy.test(parts.slice(index + 1, index + 4).join(''))
-        ) {
-          return part;
-        }
-        return part.replace(rule.pattern, '');
-      })
+      .map((part, index) => (index % 2 ? part : part.replace(rule.pattern, '')))
       .join('');
     result += html.slice(at, start) + tag + inner;
     at = end;

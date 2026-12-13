@@ -46,3 +46,19 @@
 - `pnpm --filter @uk-immigration/policy-data lint` 通过；`pnpm --filter @uk-immigration/policy-data test` 通过（7 个文件、74 个测试）；Prettier 检查通过。
 - 现网实测：英国 26 个 Immigration Rules 快照对照现网页面，全部为"正文一致、标记变化"。
 - 模拟：两份 BVerwG 快照的引用建议加上后缀为"正文一致、标记变化"，同时改动其他正文为"正文变"。
+
+## 6. 审核修正（review223-1，Codex）
+
+| 审核意见 | 处理 | 建议提交说明 |
+| --- | --- | --- |
+| 问题 1 · GOV.UK 页头规则吞掉政策生效日期 | 3605。整个 `Updated:` 项须恰好有 `日期 -`、`See all updates` 两个归一化文字节点，才略过独立节点中的日期。说明文字被 `<span>` 隔开时，生效日期变化为 `changed`。删除已无调用方的 `followedBy`。 | `Fix: 按完整元数据项识别 GOV.UK 更新日期` |
+| 风险 · 更新链接内多一层标签会报正文变化 | 3605。链接文字外包 `<span>` 后，单独改 `Updated:` 日期仍为 `markup-only`。任务 218 报告已同步。 | 同问题 1 |
+| 问题 2 · BVerwG 正文中的完整引文被当作引用建议 | 3606。SRC-435 两份快照的引用建议均在 `li` 中，见 1 C 12.10 快照第 419–424、536–541 行及 1 C 21.09 快照第 471–476 行。规则要求 `li` 恰好有 `Zitiervorschlag`、引文、ECLI 三个归一化文字节点，只略过引文末尾独立的 `BVerwG-RD`。在 `Gründe` 中的相同引文和 ECLI，或在缺少标题的 `li` 中增删后缀，均为 `changed`。任务 217 报告已同步。 | `Fix: 按引用建议列表项识别 BVerwG 后缀` |
+| 问题 3 · SRC-271 e 的证书有效期表述 | 3607。来源登记和任务 217 报告写明常设 RCI Program 推荐证书有效期最长 12 个月，签发的经济发展机构可撤销。依据为 SRC-271 e 的 2026-12-08 快照第 606 行。 | `Docs: 更正常设 RCI Program 推荐证书有效期` |
+| 建议 · 直接测试非数组的 `links.manual` | 3608。`links.manual` 为对象时，单独把其中的 `public_updated_at` 从 `a` 改为 `b`，验证结果为 `changed`。任务 218 报告已同步。 | `Test: 核对非数组 manual 的时间戳变化` |
+
+- 建议将本节及 PROGRESS 3609 归入 `Docs: 记录任务 223 第一轮审核修正`。
+- `pnpm --filter @uk-immigration/policy-data exec vitest run test/check-sources.test.mjs -t 'task 21[78]'` 在代码修正前复现两组失败。修正后，`pnpm --filter @uk-immigration/policy-data lint`、`pnpm --filter @uk-immigration/policy-data test`（7 个文件、74 个测试）及 `npx prettier --check packages/policy-data/scripts/check-sources.mjs packages/policy-data/test/check-sources.test.mjs` 均通过。
+- `node --input-type=module` 用 `parseRegister` 选择并核对本地快照的 SHA-256，再用 `compare` 模拟比对。23 份 Immigration Rules HTML 只改 Updated 日期（含链接文字内嵌 `<span>` 的变体）、3 份 Content API JSON 只改两个时间戳、2 份 BVerwG HTML 在共 3 处引用建议中只加后缀，均为 `markup-only`。附加说明中的生效日期、非数组 `links.manual` 的时间戳、`Gründe` 内完整引文的后缀及无 `Zitiervorschlag` 标题时的后缀变化均为 `changed`。另核对 SRC-271 e 快照的登记哈希与有效期原文。
+- `git diff --check` 通过。差异限于指定的 7 个文件，`PROGRESS.md` 只追加 3605–3609，新增行敏感信息检查无命中。
+- 本轮只使用本地快照，未联网抓取或保存页面，未运行全仓测试或重算基线。实现者未暂存、提交或推送，由统筹按上表提交。

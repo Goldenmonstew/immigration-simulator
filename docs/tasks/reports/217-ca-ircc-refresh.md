@@ -8,7 +8,7 @@
   - canada.ca 恢复可抓取（用本项目来源检查脚本的 user-agent）。e 改登记 `2026-12-08-ca-pnp-federal-intake.html`，68,956 B，页面 dateModified 为 2026-12-08，sha256 `24f8335a10a37bbb7e50b687ad7a3176f3bb7598d4986c95a26491706502dea5`。快照已提交私有快照库。
   - 正文变化：
     - 删去页首的 Atlantic Immigration Pilot Programs（AIPP）历史说明（AIPP 小节仍保留）。
-    - Rural Community Immigration Pilot 的最后发证日为 2026-12-31。当日获发推荐证书者最迟可在 2027-06-30 当日递交，2027-07-01 起停止收件。随后转为常设的 Rural Community Immigration Program，其推荐证书有效期为 12 个月。
+    - Rural Community Immigration Pilot 的最后发证日为 2026-12-31。当日获发推荐证书者最迟可在 2027-06-30 当日递交，2027-07-01 起停止收件。随后转为常设的 Rural Community Immigration Program，其推荐证书有效期最长 12 个月（签发的经济发展机构可撤销，见 SRC-271 e 快照第 606 行）。
     - 收件清单与核对表的措辞随之调整。
   - 本项目引用的 "Confirmation of provincial nomination" 有效期段与 "Atlantic Immigration Program (AIP)" 背书有效期段未变。逐句比较按来源检查脚本的正文归一化进行，所有含 endorse、expir、valid 的句子中，变化只在 Rural Community Immigration Pilot/Program 的推荐证书。
   - 项目未建模 Rural Community Immigration Pilot/Program，规则、结果与基线不变。
@@ -49,8 +49,8 @@
 
 ## 6. 后续：bverwg.de 引用建议后缀的误报规则
 
-- `packages/policy-data/scripts/check-sources.mjs` 的 `renderedElements` 为 www.bverwg.de 添加引用建议规则（PROGRESS 3153，任务 223 收紧）。`div.text-wrapper` 的正文须恰好有两个文字节点。第一个是以 `BVerwG,` 开头、含裁判类型、日期和案号的引文，第二个是 `[ECLI:DE:BVerwG:…]`。只略过引文文字节点末尾独立的 `BVerwG-RD`，其余内容照常比较。
-- `packages/policy-data/test/check-sources.test.mjs` 验证新增独立后缀为标记变化。引用建议的日期或案号变化、判决正文中含 ECLI 的 `div.text-wrapper` 新增该标记、`BVerwG-RD-Archiv` 的变化、同样文字在 `div.text-wrapper` 之外或出现在其他站点，仍为正文变化。
+- `packages/policy-data/scripts/check-sources.mjs` 的 `renderedElements` 为 www.bverwg.de 添加引用建议规则（PROGRESS 3153，任务 223 收紧）。`li` 的归一化正文须恰好有三个文字节点，依次为 `Zitiervorschlag`、含裁判类型、日期和案号的 `BVerwG,` 引文、`[ECLI:DE:BVerwG:…]`。只略过引文文字节点末尾独立的 `BVerwG-RD`。
+- `packages/policy-data/test/check-sources.test.mjs` 验证新增独立后缀为标记变化。引用建议的日期或案号变化、`Gründe` 中的相同引文和 ECLI 增删后缀、缺少 `Zitiervorschlag` 标题的 `li` 增删后缀、`BVerwG-RD-Archiv` 的变化及其他站点出现同样的后缀变化，均为正文变化。
 - 怎么验证：
   - `pnpm --filter @uk-immigration/policy-data lint` 通过；`pnpm --filter @uk-immigration/policy-data test` 通过（7 个文件、72 个测试）；Prettier 检查通过。
   - 模拟比对：在两份 SRC-435 快照的每个引用建议里插入 " BVerwG-RD"（1 C 12.10 页两处、1 C 21.09 页一处），用 `compare` 与原快照比较：加规则后为"正文一致、标记变化"，同时改动正文其他文字仍为"正文变"；未加规则的 main 上两页都是"正文变"。本机抓取仍受 Cloudflare 拦截，规则对线上原始页面的效果要看下次每周检查（GitHub Actions）。
