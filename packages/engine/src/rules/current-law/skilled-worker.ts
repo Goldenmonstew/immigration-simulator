@@ -2708,6 +2708,35 @@ export const clSwPartner5Y = defineRule(
   },
 );
 
+/**
+ * Where the principal's qualifying period starts for a joint filing: with
+ * rows A and B of SW 23A.3 only, at the Skilled Worker permission in their
+ * jobs (SW 21.2–21.3), as on the principal's own page (review221-2 risk 1).
+ */
+export function principalPeriodStart(
+  ctx: RuleContext,
+  principal: CurrentResidence,
+) {
+  const date = principal.applicationDate!;
+  if (
+    principalSkilledWorkerRoute(ctx).years !== FIVE ||
+    !underEarnedSettlementRules(date)
+  )
+    return principal.start;
+  const filing = {
+    timeline: timelineAtFiling(ctx.principal!.timeline, date),
+    simulationDate: date,
+    locale: ctx.locale,
+  };
+  const { rows, occupationStart } = fiveYearRows(
+    filing,
+    settlementSalaryRows(filing)!,
+  );
+  return rows.some((row) => row === 'C' || row === 'D')
+    ? principal.start
+    : occupationStart;
+}
+
 /** A child has no qualifying period and can apply with the principal. */
 export function skilledWorkerChildFiling(ctx: RuleContext) {
   if (

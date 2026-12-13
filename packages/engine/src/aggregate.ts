@@ -52,6 +52,7 @@ import {
   clSwGoingRate,
   clSwSalary,
   pendingOnJointDay,
+  principalPeriodStart,
   principalSkilledWorkerRoute,
   SALARY_RULES,
   fiveYearBasis,
@@ -795,10 +796,11 @@ function assessCurrentLaw(
   const swChildDate = swChildFiling?.applicationDate;
   const childYears = principalSkilledWorkerRoute(ctx).years;
   // The principal's qualifying period, which the child settles with
-  // (review221-1 risk); a settled principal has none to project.
+  // (review221-1 risk, review221-2 risk 1); a settled principal has none to
+  // project.
   const swChildStart =
     swChildFiling && 'principal' in swChildFiling
-      ? swChildFiling.principal.start
+      ? principalPeriodStart(ctx, swChildFiling.principal)
       : swChildDate && addYears(swChildDate, -childYears);
   const presence = applicationPresence(ctx.timeline, ctx.simulationDate, L);
   const privateLife = privateLifeQualifying(ctx);

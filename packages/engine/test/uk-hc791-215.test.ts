@@ -2337,3 +2337,44 @@ describe('review221-2 problem 3b: a blank CoS does not rule out an HC 791 grant'
     });
   });
 });
+
+// Risk 1: the principal switched into a Table 3 job on 2024-07-01 and
+// settles on rows A and B, so the child's projection starts there too, as on
+// the principal's page.
+describe('review221-2 risk 1: the child follows the principal’s Table 3 period', () => {
+  test.each(locales)('%s', (locale) => {
+    const principalEpisodes = [
+      sw('2022-01-01', '2024-06-30', 60000),
+      sw('2024-07-01', '2030-06-30', 35000, '2237'),
+    ];
+    const principal = timeline({ incomeYears: [], episodes: principalEpisodes });
+    const started = (a: SettlementAssessment) =>
+      a.assumptions.join('').includes(
+        locale === 'en'
+          ? 'residence continues from 2024-07-01'
+          : '自 2024-07-01 起持续居留',
+      );
+    const own = current({ episodes: principalEpisodes }, '2027-02-01', locale);
+    expect(own).toMatchObject({ pathwayYears: 5, earliestDate: '2029-06-03' });
+    expect(started(own)).toBe(true);
+    const child = current(
+      {
+        dateOfBirth: '2015-01-01',
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            dependantOf: 'PARENT',
+            validFrom: '2022-01-01',
+            validTo: '2030-06-30',
+          },
+        ],
+      },
+      '2027-02-01',
+      locale,
+      principal,
+    );
+    expect(child).toMatchObject({ pathwayYears: 5, earliestDate: '2029-06-03' });
+    expect(started(child)).toBe(true);
+  });
+});
