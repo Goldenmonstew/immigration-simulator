@@ -37,7 +37,8 @@ export type FieldType =
   | 'group'
   | 'set'
   | 'list'
-  | 'note';
+  | 'note'
+  | 'month';
 
 /**
  * `unanswered`: left blank. `answered`: has a value. `none`: the user
@@ -68,11 +69,6 @@ interface QuestionBase {
   windowNotice?: string;
 }
 
-/** New Zealand: a fixed answer offered beside a date or number, such as "not yet". */
-export interface Alternative extends Option {
-  chosen: boolean;
-}
-
 export type Question = QuestionBase &
   (
     | { type: 'boolean' | 'choice'; options: Option[]; value?: string }
@@ -85,21 +81,26 @@ export type Question = QuestionBase &
       }
     | {
         type: 'date';
+        /** A date, or the value of the alternative chosen. */
         value?: string;
         max: IsoDate;
+        /**
+         * Fixed answers in place of a date, such as "not yet" or "valid on the
+         * simulation date": `set` one's value to choose it, which `value` then
+         * holds.
+         */
         alternatives?: Option[];
-        /** New Zealand: `set` its value to choose it. */
-        alternative?: Alternative;
       }
     | { type: 'text'; value?: string }
     | {
         type: 'number';
-        value?: number;
+        /** A number, or the value of the alternative chosen. */
+        value?: number | string;
         integer: boolean;
         min: number;
         max?: number;
-        /** New Zealand: `set` its value to choose it. */
-        alternative?: Alternative;
+        /** Fixed answers in place of a number, such as "indefinite"; as for dates. */
+        alternatives?: Option[];
       }
     | {
         type: 'group';
@@ -114,8 +115,9 @@ export type Question = QuestionBase &
     | {
         type: 'list';
         /**
-         * Each row is a `group` (a record), a `date` or, in New Zealand's value
-         * lists, a `number`; `removeRow` takes its id.
+         * Each row is a `group` (a record), a `date`, a `number` (New Zealand's
+         * value lists and Germany's number lists) or a `choice` (Germany; a
+         * choice row always has a value); `removeRow` takes its id.
          */
         rows: Question[];
         /** Whether `confirmNone` applies: some lists always have a row. */
@@ -125,6 +127,8 @@ export type Question = QuestionBase &
       }
     /** Text shown among the questions. It takes no answer. */
     | { type: 'note' }
+    /** A year and month, `YYYY-MM`. */
+    | { type: 'month'; value?: string }
   );
 
 export interface SectionView {
@@ -152,7 +156,7 @@ export interface StepView {
 // ---------- Edits and navigation ----------
 
 export type EditAction =
-  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `text` or `number` question; null clears it. */
+  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `month`, `text` or `number` question; null clears it. */
   | {
       type: 'set';
       id: string;

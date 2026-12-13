@@ -1016,6 +1016,8 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 
 日本整个问卷已迁入（`apps/web/lib/japan-machine.ts`，任务 213），子路径 `@uk-immigration/engine/japan` 与 `@uk-immigration/policy-data/japan`；范围 `jp.pr`（永住）与 `jp.nat`（归化）、日期类型与阻断项、新增的 `note` 题型与 `alternative`、`copy`、`compact` 属性见 [questionnaire-machine.md](questionnaire-machine.md) 第 4、10 节。
 
+- 德国（任务 211）：`apps/web/lib/germany-machine.ts`，子路径 `@uk-immigration/engine/germany` 与 `@uk-immigration/policy-data/germany`。
+
 ## 22. Statement of Changes HC 791：Skilled Worker 定居的 5 年与 10 年（任务 215）
 
 - 依据 SRC-814（规则正文）与 SRC-815（EM，只作解释）。递交日不早于 `skilledWorkerEarnedSettlementFrom`（2027-01-27，Implementation p6）的 Skilled Worker 主申请人定居申请按新条件判断；更早的递交日按原 SW 24.3，结果与此前一致。递交日指 `simulationDate`，或模拟日尚未满 5 年时 CR 1.1 推算出的申请日。

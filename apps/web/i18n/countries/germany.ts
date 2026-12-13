@@ -23,15 +23,7 @@ export const zhCN = {
     '准备你的居留许可起止日期、出入境记录、养老保险缴费记录（Versicherungsverlauf）、家庭月净收入与暖租、医疗及护理保险、德语证书、Leben in Deutschland 或入籍考试成绩。机关裁量事项可留待确认。',
   'de.privacy':
     '问卷在浏览器本地计算，草稿与保存的方案留在这台设备上。分享链接包含你填写的全部信息，拿到链接的人可以还原问卷。',
-  'de.error.date': '请填写有效日期。',
-  'de.error.futureFact': '已发生事项的日期不能晚于模拟日期。',
-  'de.error.order': '这个日期不能早于开始的日期。',
   'de.error.months': '请填写整数月数，或留空。',
-  'de.error.score': '请填写 0 至 33 之间的整数题数。',
-  'de.error.jobSeekingEnd':
-    '求职许可（§ 20）有法定的最长期限，请填写许可上的到期日。',
-  'de.error.opportunityCardEnd':
-    '机会卡（§ 20a Abs. 5）有法定的最长期限，请填写卡上的到期日。',
 } as const;
 
 export const en: Record<keyof typeof zhCN, string> = {
@@ -57,14 +49,5 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Have your residence permit dates, travel record, pension insurance record (Versicherungsverlauf), household net income and warm rent, health and care insurance, German certificate and Leben in Deutschland or naturalisation test score ready. Leave discretionary decisions open until confirmed.',
   'de.privacy':
     'Calculations run in your browser. Drafts and saved scenarios stay on this device. Anyone with a share link can read the answers it contains.',
-  'de.error.date': 'Enter a valid date.',
-  'de.error.futureFact':
-    'An event that has already occurred must be dated on or before the simulation date.',
-  'de.error.order': 'This date cannot be before the start date.',
   'de.error.months': 'Enter a whole number of months, or leave it blank.',
-  'de.error.score': 'Enter a whole number of correct answers from 0 to 33.',
-  'de.error.jobSeekingEnd':
-    'A § 20 job-seeking permit has a statutory maximum; enter the expiry date on the permit.',
-  'de.error.opportunityCardEnd':
-    'A § 20a opportunity card has a statutory maximum (Abs. 5); enter the expiry date on the card.',
 };

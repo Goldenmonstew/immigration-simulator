@@ -1,7 +1,7 @@
 import {
   germany2026_11,
   germanyFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/germany';
 import type { CefrLevel } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addYears, daysBetween, fullYears } from './dates';
@@ -366,6 +366,13 @@ function criminalRecord(record?: CriminalRecord): Answer {
   }
 }
 
+/** § 10 Abs. 1 Satz 1 StAG (SRC-101): the day a confirmed counted residence
+ * reaches the general period. */
+export function naturalisationDue(req: DeFullRequest) {
+  const since = req.citizenship?.countedResidenceSince;
+  return since && afterYears(since, time.naturalisationYears.value.general);
+}
+
 /** Use a confirmed § 12b period for rights outside the permit timeline (e.g. Swiss rights).
  * Changes to the public-interest period require an individual decision. A terminated
  * relationship cannot acquire extra marriage years after the death/final order. */
@@ -385,7 +392,8 @@ export function citizenshipTimeOverride(
       (a.applicationOn === undefined ||
         (a.applicationOn >= time.fiveYearsFrom.value &&
           a.applicationOn < time.turboAbolishedFrom.value));
-    if (!a.countedResidenceSince) {
+    const due = naturalisationDue(req);
+    if (!due) {
       if (
         pilotResidence !== true &&
         (a.currentTitle === 'permanent-right' ||
@@ -399,10 +407,6 @@ export function citizenshipTimeOverride(
         return undefined;
       return 'pilot';
     }
-    const due = afterYears(
-      a.countedResidenceSince,
-      time.naturalisationYears.value.general,
-    );
     if (due <= sim) return true;
     if (pendingOldCase || sim < time.turboAbolishedFrom.value) return undefined;
     // The timeline now projects from this confirmed start, including future trips.

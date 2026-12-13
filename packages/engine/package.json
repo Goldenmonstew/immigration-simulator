@@ -8,6 +8,7 @@
     "./canada": "./src/canada-full/index.ts",
     "./japan": "./src/japan-entry.ts",
     "./australia": "./src/australia-index.ts",
+    "./germany": "./src/germany-index.ts",
     "./new-zealand": "./src/new-zealand-entry.ts"
   },
   "scripts": {

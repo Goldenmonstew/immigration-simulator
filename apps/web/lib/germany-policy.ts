@@ -10,11 +10,8 @@ import {
   germanyDeclarationSources,
   germanyRules,
 } from './germany-policy-rules';
-import {
-  withPolicySources,
-  type PolicyParameterValue,
-  type PolicyRuleSet,
-} from './policy';
+import { germanyRuleSets } from './germany-rule-sets';
+import { withPolicySources, type PolicyParameterValue } from './policy';
 
 function title(key: TranslationKey) {
   return { 'zh-CN': t(key), en: t(key, 'en') };
@@ -95,20 +92,7 @@ function displayParameter(
       }),
     );
 }
-const set: PolicyRuleSet = {
-  id: full.ruleSetId,
-  title: title('de.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    {
-      srcId: 'SRC-100',
-      locator: 'AufenthG §§ 9, 9a–9c, 18c, 21, 26, 28, 31, 35, 51',
-    },
-    { srcId: 'SRC-101', locator: 'StAG §§ 8–12b, 16, 38, 40a' },
-    { srcId: 'SRC-422', locator: 'FreizügG/EU §§ 2–6' },
-  ],
-};
+const [set] = germanyRuleSets;
 
 export const germanyPolicy = withPolicySources({
   ruleSets: [set],
