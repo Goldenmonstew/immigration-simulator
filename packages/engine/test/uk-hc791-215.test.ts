@@ -2201,3 +2201,51 @@ describe('review221-2 problem 1: continuity inside the period counted back from 
     expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2034-05-29' });
   });
 });
+
+// Problem 2: a "no" on the earnings moves the filing to the next grant on
+// 2027-02-15, but the answers stay with 2027-02-01, so answering in order
+// cannot make the date they are given for jump back and forth.
+describe('review221-2 problem 2: answering does not move the date the answers are for', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  const date = '2027-02-01';
+  test.each(locales)('%s', (locale) => {
+    const fields = (answers?: PersonTimeline['skilledWorkerFiveYear']) =>
+      skilledWorkerFiveYearFields(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        date,
+      );
+    for (const answers of [
+      undefined,
+      { date, refused: false },
+      { date, refused: false, careEarnings: false },
+      { date, refused: false, careEarnings: true },
+    ])
+      expect(fields(answers)).toMatchObject({
+        date,
+        refused: true,
+        careEarnings: true,
+        confirmed: answers,
+      });
+    const no = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: false },
+      },
+      date,
+      locale,
+    );
+    expect(no).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-15' });
+    const yes = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: true },
+      },
+      date,
+      locale,
+    );
+    expect(yes).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+  });
+});

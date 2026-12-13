@@ -858,3 +858,71 @@ describe('review221-1', () => {
     },
   );
 });
+
+// Codex review of task 221, round 2 (review221-2).
+describe('review221-2', () => {
+  /** The select `id` in a rendered element tree. */
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  // Problem 2: answering in order keeps the questions on 2027-02-01, even
+  // after a "no" on the earnings moves the filing to the next grant.
+  test.each(locales)(
+    'problem 2: the date and the answers stay put while answering (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      const select = (id: string) =>
+        node(SkilledWorkerFiveYearFields({ form: form(draft, locale) }), id);
+      // Through the component's own callback and the reducer.
+      const answer = (id: string, value: string) => {
+        const dispatch = vi.fn();
+        const element = SkilledWorkerFiveYearFields({
+          form: form(draft, locale, dispatch),
+        });
+        (node(element, id)!.props.onChange as (event: unknown) => void)({
+          target: { value },
+        });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      answer('sw-five-year-refused', 'no');
+      answer('sw-five-year-care-earnings', 'no');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+      });
+      expect(select('sw-five-year-care-earnings')!.props.value).toBe('no');
+      expect(
+        renderToStaticMarkup(<DateStep form={form(draft, locale)} />),
+      ).toContain('2027-02-01');
+      answer('sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: true,
+      });
+      const read = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(read).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        pathwayYears: 5,
+      });
+    },
+  );
+});

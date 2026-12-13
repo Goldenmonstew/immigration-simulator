@@ -1321,17 +1321,35 @@ const fiveYearAnswers = (timeline: PersonTimeline, date: IsoDate) =>
     ? timeline.skilledWorkerFiveYear
     : undefined;
 
+/** `ctx` without the HC 791 answers. */
+const unanswered = (ctx: RuleContext): RuleContext =>
+  ctx.timeline.skilledWorkerFiveYear
+    ? {
+        ...ctx,
+        timeline: { ...ctx.timeline, skilledWorkerFiveYear: undefined },
+      }
+    : ctx;
+
+const answerDates = new WeakMap<RuleContext, IsoDate>();
+
 /**
  * The date the HC 791 answers are given for. With the 5-year period
  * complete on the simulation date, it is the filing the candidate uses,
  * which a failing salary can move to a later grant (review221-1 problem 3);
  * a projection before the period completes keeps the simulation date, and
- * its row A and SW 21.2(a) answers are not asked (task 189).
+ * its row A and SW 21.2(a) answers are not asked (task 189). The filing is
+ * found without the answers, so that answering cannot move the date the
+ * answers are for (review221-2 problem 2).
  */
 function answersDate(ctx: RuleContext) {
-  return skilledWorkerResidence(ctx)?.applicationDate === ctx.simulationDate
-    ? atFiveYearFiling(ctx).filing.simulationDate
-    : ctx.simulationDate;
+  if (!answerDates.has(ctx))
+    answerDates.set(
+      ctx,
+      skilledWorkerResidence(ctx)?.applicationDate === ctx.simulationDate
+        ? atFiveYearFiling(unanswered(ctx)).filing.simulationDate
+        : ctx.simulationDate,
+    );
+  return answerDates.get(ctx)!;
 }
 
 type Maybe = boolean | undefined;
@@ -2072,8 +2090,10 @@ export function skilledWorkerFiveYearFields(
   const granted = replaceSuperseded(timeline);
   if (!onSkilledWorker(granted, date) || !underEarnedSettlementRules(date))
     return undefined;
-  const ctx = { timeline: granted, simulationDate: date };
-  // Asked for the filing the engine checks (review221-1 problem 3).
+  // Asked for the filing the engine checks (review221-1 problem 3), and,
+  // like that date, without their own answers, so answering one question
+  // does not change which are asked (review221-2 problem 2).
+  const ctx = unanswered({ timeline: granted, simulationDate: date });
   const answered = answersDate(ctx);
   const { filing } = atFiveYearFiling(ctx);
   const basis =
