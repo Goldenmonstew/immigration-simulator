@@ -732,4 +732,15 @@ describe('task 221', () => {
       expect(late.rules[0]?.status).toBe('FAIL');
     },
   );
+
+  // Problem 4: the list question points to the earlier Shortage Occupation
+  // List for a CoS from before 2024-04-04.
+  test.each(locales)(
+    'problem 4: the list question hint names the earlier list (%s)',
+    (locale) => {
+      const hint = t('episodes.immigrationSalaryListHint', locale);
+      expect(hint).toContain('Appendix Shortage Occupation List');
+      expect(hint).toContain(cl.values.skilledWorkerPre2024RulesBefore.value);
+    },
+  );
 });

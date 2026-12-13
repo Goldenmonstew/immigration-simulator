@@ -1634,3 +1634,58 @@ describe('task 221 risk 3: the one-off window keeps PD-654 for a mixed period', 
     }
   });
 });
+
+// Problem 4: SW 11.1 also covers the earlier Shortage Occupation List, which
+// this tool does not hold.
+describe('task 221 problem 4: SW 11.1 beyond the list SRC-019 holds', () => {
+  // Programmers (2136) are not on SRC-019; the earlier grant is from 2023.
+  const sol = (
+    previous: Partial<ImmigrationEpisode>,
+    current: Partial<ImmigrationEpisode> = {
+      sponsorshipCertificateDate: '2027-01-15',
+    },
+  ) => ({
+    episodes: [
+      sw('2023-01-01', '2027-01-31', 28000, '2136', previous),
+      sw('2027-02-01', '2033-01-01', 28000, '2136', current),
+    ],
+  });
+  const salaryRule = (episodes: ReturnType<typeof sol>, locale: Locale) =>
+    rule(current(episodes, '2033-01-01', locale), 'CL-SW-SALARY');
+
+  test.each(locales)(
+    '%s: a previous grant on the earlier list keeps row D for the same SOC',
+    (locale) => {
+      expect(salaryRule(sol({ immigrationSalaryList: true }), locale)).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('row D'),
+      });
+      expect(
+        salaryRule(sol({ immigrationSalaryList: false }), locale)?.status,
+      ).toBe('FAIL');
+      // Unanswered, the earlier list is not held: open, with no PD.
+      const open = salaryRule(sol({}), locale);
+      expect(open).toMatchObject({ status: 'UNKNOWN' });
+      expect(open?.pendingDetails).toBeUndefined();
+      expect(open?.assumptions?.join('')).toContain(
+        locale === 'en'
+          ? 'under the Appendix Shortage Occupation List then in force (SRC-060 APP SOL1, APP ISL1)'
+          : '当时适用的是 Appendix Shortage Occupation List（SRC-060 APP SOL1、APP ISL1）',
+      );
+      // A grant before the deletion answered "yes", like the previous one,
+      // reads the same under every reading (no PD-655).
+      const both = salaryRule(
+        sol(
+          { immigrationSalaryList: true },
+          {
+            sponsorshipCertificateDate: '2026-12-01',
+            immigrationSalaryList: true,
+          },
+        ),
+        locale,
+      );
+      expect(both).toMatchObject({ status: 'PASS' });
+      expect(both?.pendingDetails).toBeUndefined();
+    },
+  );
+});

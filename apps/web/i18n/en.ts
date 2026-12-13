@@ -17,6 +17,8 @@ const hc791From =
   currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
 const islDeletedFrom =
   currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
+const pre2024Rules =
+  currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
 
 export const en: Record<keyof typeof zhCN, string> = {
   ...machineEn,
@@ -371,7 +373,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Immigration route held when settlement was granted',
   'episodes.immigrationSalaryList':
     'Was the job on the Immigration Salary List for this grant?',
-  'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
+  'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry; for a CoS issued before ${pre2024Rules}, that is the Appendix Shortage Occupation List then in force. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
   'episodes.immigrationSalaryListLink':
     'See Appendix Immigration Salary List (GOV.UK)',
   'episodes.dependantOf': 'Dependant relationship',

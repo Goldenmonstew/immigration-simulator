@@ -552,10 +552,33 @@ function salaryRowsFor(
 }
 
 /**
+ * Task 221 problem 4: SW 11.1 also covers the earlier Shortage Occupation
+ * List, which the Immigration Salary List replaced from 2024-04-04 (SRC-060
+ * APP SOL1, APP ISL1) and this tool does not hold. For a grant made under
+ * HC 791 in a SOC missing from SRC-019, a previous grant in the same SOC made
+ * before then is open, unless the list question was answered for it or
+ * option D or I confirmed.
+ */
+const earlierListOpen = (
+  episode: ImmigrationEpisode,
+  previous?: ImmigrationEpisode,
+) =>
+  !!previous &&
+  underHc791SalaryList(episode) &&
+  previous.socCode === episode.socCode &&
+  !inTable(immigrationSalaryListOccupations.entries, episode.socCode) &&
+  previous.immigrationSalaryList === undefined &&
+  previous.skilledWorkerSponsorshipException !== 'OPTION_D' &&
+  previous.skilledWorkerSponsorshipException !== 'OPTION_I' &&
+  underPre2024Rules(previous) === true;
+
+/**
  * HC 791 SW 11.1–11.2 (SRC-814 APP SW9), which SW 24.3 rows B and D now
  * refer to (APP SW14–SW15): a care worker job meets SW 11.2, as its grant
- * met SW 6.1B; otherwise a job once on the list counts when the previous
- * Skilled Worker grant was sponsored on the list (SW 11.1).
+ * met SW 6.1B; otherwise a job once on the list (or on the earlier Shortage
+ * Occupation List) counts when the previous Skilled Worker grant was
+ * sponsored on the list (SW 11.1(a)) and the job keeps its SOC code or was
+ * on the list before the deletion (SW 11.1(b)).
  */
 function hc791SalaryList(
   episode: ImmigrationEpisode,
@@ -564,25 +587,34 @@ function hc791SalaryList(
   const soc = episode.socCode;
   if (!soc) return undefined;
   if (cl.values.skilledWorkerCareOccupations.value.includes(soc)) return true;
-  const entries = immigrationSalaryListOccupations.entries.filter(
-    (entry) => entry.socCode === soc,
-  );
-  if (!entries.length) return false;
   if (
-    episode.skilledWorkerSponsorshipException === 'OPTION_D' ||
-    episode.skilledWorkerSponsorshipException === 'OPTION_I'
+    inTable(immigrationSalaryListOccupations.entries, soc) &&
+    (episode.skilledWorkerSponsorshipException === 'OPTION_D' ||
+      episode.skilledWorkerSponsorshipException === 'OPTION_I')
   )
     return true;
+  if (!previous) return false;
   // A previous grant made after the deletion was not literally "listed in
   // Appendix Immigration Salary List under the applicable rules at that time"
   // (SW 11.1(a)); whether a chain of continuations counts is unsettled
   // (PD-656).
-  const before = !previous
-    ? false
-    : afterSalaryListDeletion(previous)
+  const before =
+    afterSalaryListDeletion(previous) || earlierListOpen(episode, previous)
       ? undefined
       : wasSponsoredOnIsl(previous);
   if (before === false) return false;
+  const entries = immigrationSalaryListOccupations.entries.filter(
+    (entry) => entry.socCode === soc,
+  );
+  // Not on SRC-019, the list as it stood before the deletion, but possibly on
+  // the earlier Shortage Occupation List: SW 11.1(b) is then the previous
+  // grant's SOC code (task 221, problem 4).
+  if (!entries.length)
+    return previous.socCode === undefined
+      ? undefined
+      : previous.socCode === soc
+        ? before
+        : false;
   return before &&
     entries.some(
       (entry) =>
@@ -698,6 +730,14 @@ function settlementSalaryRows({
                   L(
                     `上一段许可也在删除清单之后获批；它是否算"按当时规则列在清单上的岗位"（SW 11.1(a)），原文未写明（PD-656）。`,
                     ` The previous grant was also made after the deletion; whether it counts as a job "listed in Appendix Immigration Salary List under the applicable rules at that time" (SW 11.1(a)) is not stated (PD-656).`,
+                  ),
+                ]
+              : []),
+            ...(earlierListOpen(current, previous)
+              ? [
+                  L(
+                    `上一段许可在 ${cl.values.skilledWorkerPre2024RulesBefore.value} 前获批，当时适用的是 Appendix Shortage Occupation List（SRC-060 APP SOL1、APP ISL1），SW 11.1 同样涵盖，本工具未收录；请在上一段许可确认其岗位是否在当时的清单上。`,
+                    ` The previous grant was made before ${cl.values.skilledWorkerPre2024RulesBefore.value}, under the Appendix Shortage Occupation List then in force (SRC-060 APP SOL1, APP ISL1), which SW 11.1 also covers and this tool does not hold; confirm for that grant whether its job was on the list at the time.`,
                   ),
                 ]
               : []),
