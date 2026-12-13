@@ -118,6 +118,8 @@ export const australiaResult = (draft: AustraliaDraft, locale: Locale) =>
 const commonBarriers = [
   'AU-PIC-CHARACTER',
   'AU-PIC-SECURITY',
+  // An adverse ministerial determination under PIC 4003B.
+  'AU-PIC-TECHNOLOGY',
   'AU-PIC-INTEGRITY',
   'AU-RETURN-5001',
   'AU-RETURN-5002',
@@ -131,12 +133,19 @@ const hongKongBarriers = [
   'AU-HK-primary-visa',
 ];
 export const australiaBarriers: Record<AuFullPathId, readonly string[]> = {
+  // Sponsorship benefits in the last 3 years, not disregarded, bar both 186
+  // streams (186.212A); the questionnaire does not date the conduct.
   'AU-186-TRT': [
     ...commonBarriers,
     'AU-186-TRT-primary-visa',
     'AU-186-TRT-age',
+    'AU-186-TRT-sponsor-conduct',
   ],
-  'AU-186-DE': [...commonBarriers, 'AU-186-DE-age'],
+  'AU-186-DE': [
+    ...commonBarriers,
+    'AU-186-DE-age',
+    'AU-186-DE-sponsor-conduct',
+  ],
   'AU-189-PT': [...commonBarriers, 'AU-189-PT-age'],
   'AU-190': [...commonBarriers, 'AU-190-age'],
   // Conditions 8578 to 8581 are conditions of the prior visa under 191.221(1).

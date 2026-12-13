@@ -1762,6 +1762,43 @@ test('a transit visa bars the partner time-only date', () => {
   ]);
 });
 
+// PIC 4003B and 186.212A: findings no wait cures (review210-agy1).
+test.each([
+  ['AU-186-TRT', '2027-06-01', (draft: AustraliaDraft) => draft],
+  [
+    'AU-186-DE',
+    // Direct Entry dates the end of the regional lock.
+    '2026-12-01',
+    (draft: AustraliaDraft): AustraliaDraft => ({
+      ...draft,
+      scope: ['AU-186-DE'],
+      firstArrival: '2023-12-01',
+      visas: [{ subclass: '491', from: '2023-12-01' }],
+      regionalLockException: 'none',
+    }),
+  ],
+] as const)(
+  'an adverse technology determination or sponsorship conduct bars the %s time-only date',
+  (id, date, stream) => {
+    const draft = (changes: object, criticalTechnology = 'cleared') =>
+      stream({
+        ...employerTrt(changes),
+        publicInterest: { ...publicInterest, criticalTechnology },
+      } as AustraliaDraft);
+    expect(dates(draft({}))[0].dates).toEqual([timeOnly(date)]);
+    expect(dates(draft({}, 'adverse'))[0].dates).toEqual([
+      timeOnly(date, ['AU-PIC-TECHNOLOGY']),
+    ]);
+    expect(dates(draft({ sponsorshipConduct: 'adverse' }))[0].dates).toEqual([
+      timeOnly(date, [`${id}-sponsor-conduct`]),
+    ]);
+    // A determination still pending, or conduct disregarded, is no bar.
+    expect(
+      dates(draft({ sponsorshipConduct: 'disregarded' }, 'pending'))[0].dates,
+    ).toEqual([timeOnly(date)]);
+  },
+);
+
 test('the skilled template dates each pathway, checking age on the day the lock ends', () => {
   expect(dates(skilled())).toEqual([
     {
