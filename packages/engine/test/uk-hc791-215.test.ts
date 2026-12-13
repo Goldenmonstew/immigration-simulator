@@ -1500,13 +1500,18 @@ describe('task 221 problem 2: the later 5-year period in Table 3 jobs (SW 21.3, 
       });
       expect(projected.decidedBy).toContain('CL-SW-FIVE-YEAR');
 
-      // A day before, the period still includes the earlier permission.
+      // A day before, the period still includes the earlier permission, so
+      // the filing moves to the next day (shown as such since risk 4).
       const dayBefore = current(nurse(first, '2030-06-30'), '2029-06-02', locale);
-      expect(rule(dayBefore, 'CL-SW-FIVE-YEAR')?.status).toBe('FAIL');
       expect(dayBefore).toMatchObject({
         pathwayYears: 5,
         earliestDate: '2029-06-03',
       });
+      expect(rule(dayBefore, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+        locale === 'en'
+          ? 'For the projected application on 2029-06-03'
+          : '按预计申请日 2029-06-03',
+      );
 
       // 16 days before 2029-07-01 the period counts from 2024-07-01.
       const within = current(nurse(first, '2030-06-30'), '2029-06-15', locale);
@@ -1526,4 +1531,65 @@ describe('task 221 problem 2: the later 5-year period in Table 3 jobs (SW 21.3, 
       });
       expect(rule(within, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
     });
+});
+
+// Risk 4: the HC 791 rules shown describe the filing the 5-year candidate
+// uses, also when a failing salary moves it past the reform date.
+describe('task 221 risk 4: the HC 791 rules describe the filing actually used', () => {
+  test.each(locales)(
+    '%s: the earlier-rules filing fails on salary and a new grant files under HC 791',
+    (locale) => {
+      const a = current(
+        {
+          episodes: [
+            sw('2022-01-15', '2027-01-31', 28000),
+            sw('2027-02-01', '2030-01-31', 55000),
+          ],
+        },
+        '2026-12-20',
+        locale,
+      );
+      expect(a).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2027-02-01',
+      });
+      expect(rule(a, 'CL-SW-FIVE-YEAR')).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'For the projected application on 2027-02-01: row C'
+            : '按预计申请日 2027-02-01：row C',
+        ),
+      });
+      const window = rule(a, 'CL-SW-ONE-OFF');
+      expect(window?.status).toBe('PASS');
+      expect(window?.explanation).toContain('2027-02-12');
+      expect(window?.explanation).not.toContain(
+        locale === 'en' ? 'earlier rules' : '此前的 Rules',
+      );
+      // The 5-year period is then under HC 791 (SW 21.4).
+      expect(rule(a, 'CL-SW-RESIDENCE-5Y')?.explanation).toContain('SW 21.4');
+    },
+  );
+
+  test.each(locales)(
+    '%s: a later SW 21.3 filing is shown, and the refusal is not asked for it',
+    (locale) => {
+      const episodes = [
+        sw('2022-01-01', '2024-06-30', 60000),
+        sw('2024-07-01', '2027-06-30', 35000, '2237'),
+      ];
+      const a = current({ episodes }, '2027-02-01', locale);
+      expect(rule(a, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+        locale === 'en'
+          ? 'For the projected application on 2029-06-03: row B, the whole period in Table 3 jobs (SW 21.3)'
+          : '按预计申请日 2029-06-03：row B，合格期全部为 Table 3 职业（SW 21.3）',
+      );
+      expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+      expect(
+        skilledWorkerFiveYearFields(timeline({ episodes }), '2027-02-01'),
+      ).toBeUndefined();
+    },
+  );
 });

@@ -1185,16 +1185,25 @@ const MONTHS = cl.values.skilledWorkerCareEarningsMonths.value;
 export const underEarnedSettlementRules = (date: IsoDate) =>
   date >= REFORM_FROM;
 
+/** The contexts skilledWorkerFiling checks a filing date in. */
+const filingContexts = new WeakSet<RuleContext>();
+
 /**
- * The 5-year filing seen from `ctx`: on the simulation date, or on the later
- * day the period completes, assuming the last grant is renewed.
+ * The 5-year filing seen from `ctx`: the day the 5-year candidate files on
+ * (skilledWorkerFiling), which a failing salary or the one-off window can
+ * move to a later grant or period (task 221, risk 4). Otherwise, and in the
+ * contexts skilledWorkerFiling checks, the simulation date or the later day
+ * the period completes, assuming the last grant is renewed.
  */
 function atFiveYearFiling(ctx: RuleContext) {
   const projected = skilledWorkerResidence(ctx)?.applicationDate;
   const date =
-    projected && projected > ctx.simulationDate
+    (filingContexts.has(ctx)
+      ? undefined
+      : skilledWorkerFiling(ctx)?.applicationDate) ??
+    (projected && projected > ctx.simulationDate
       ? projected
-      : ctx.simulationDate;
+      : ctx.simulationDate);
   const filing = {
     ...ctx,
     timeline: timelineAtFiling(ctx.timeline, date),
@@ -1964,7 +1973,22 @@ export function skilledWorkerFiling(
   ctx: RuleContext,
   jointFrom?: IsoDate,
   years = cl.values.skilledWorkerQualifyingYears.value,
-): (CurrentResidence & { requirements?: RuleOutcome[] }) | undefined {
+) {
+  // The rules and the aggregation all ask for P's own 5-year filing in one
+  // context (atFiveYearFiling), so it is searched once.
+  if (jointFrom || years !== FIVE) return searchFiling(ctx, jointFrom, years);
+  if (!ownFilings.has(ctx)) ownFilings.set(ctx, searchFiling(ctx));
+  return ownFilings.get(ctx);
+}
+
+type Filing = (CurrentResidence & { requirements?: RuleOutcome[] }) | undefined;
+const ownFilings = new WeakMap<RuleContext, Filing>();
+
+function searchFiling(
+  ctx: RuleContext,
+  jointFrom?: IsoDate,
+  years = cl.values.skilledWorkerQualifyingYears.value,
+): Filing {
   let residence = skilledWorkerResidence(ctx, jointFrom, years);
   if (!residence?.applicationDate) return residence;
   const reformed = (date: IsoDate) =>
@@ -2018,6 +2042,7 @@ export function skilledWorkerFiling(
       timeline: timelineAtFiling(ctx.timeline, date),
       simulationDate: date,
     };
+    filingContexts.add(filing);
     const requirements = (
       reformed(date)
         ? [clSwFiveYear, clEnglish, clKol]
