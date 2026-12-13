@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./canada": "./src/canada-full/index.ts",
+    "./australia": "./src/australia-index.ts",
     "./ireland": "./src/ireland-full/index.ts"
   },
   "scripts": {

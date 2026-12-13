@@ -83,6 +83,7 @@ export type Question = QuestionBase &
         type: 'date';
         value?: string;
         max: IsoDate;
+        alternatives?: Option[];
         /** Whether `confirmNone` applies: no such date is then an answer. */
         canConfirmNone?: boolean;
       }
@@ -104,6 +105,8 @@ export type Question = QuestionBase &
         children: Question[];
         /** Beside its own hint: starred questions are required once any is answered. */
         requiredHint?: string;
+        /** Confirmed empty with `confirmNone`, like a list without rows. */
+        canConfirmNone?: boolean;
       }
     | { type: 'set'; children: Question[] }
     | {

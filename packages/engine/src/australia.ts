@@ -1,7 +1,7 @@
 import {
   auPublicCriteria,
   australia2026_11 as au,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/australia';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
 import type {
