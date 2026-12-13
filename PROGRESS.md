@@ -2329,6 +2329,7 @@
 | 3416 | 审核修正（review213-agy1）风险 1：直接传入的带范围草稿里，范围外的另一侧路线与证据、再入国、家族滞在在显示、编辑、校验、规范化答案与评估里一律不出现（新函数 `scopedJapanDraft`，状态机各入口先取范围内的草稿；无范围或没有范围外答案时原样返回）。测试在 `mixed` 用例补：第 0 步没有家族滞在分段、家族滞在编辑被拒、规范化答案不含范围外答案、评估与去掉范围外答案的草稿相同、只有范围外路线时只剩第 0 步并报路线未选 | `apps/web/lib/japan-draft.ts`、`apps/web/lib/japan-machine.ts`、`apps/web/test/japan-machine.test.ts`、`PROGRESS.md` |
 | 3417 | 审核修正（review213-agy1）风险 4：宽松恢复遇到形状不对的容器时列入 `dropped`、状态为 `partial`：永住或归化一侧不是对象列 `jp-pr`、`jp-nat`，路线或再入国路线不是数组列 `jp-routes`，撤销栏日期记录不是对象时它所记的答案连同丢弃并列 `jp-pr-<字段>`。测试补五种损坏 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-machine.test.ts`、`PROGRESS.md` |
 | 3418 | 审核修正（review213-agy1）文档：契约第 9.2 节写明范围外答案当作没有；第 9.6 节阻断表与说明补顺延到受理日、归化合法住所与本国法能力的读法、两条路线的特别许可、`jp.nat.nationality-loss` 不阻断的取舍，SRC 定位按快照原文修正（高度人才 SRC-113 2(6)–(7)、SRC-114 第3の6–7，J-Skip 补 SRC-113 2(8)，好品行、配偶子女、国际保护三行补 SRC-110 第22条第2項并列 SRC-113 1(1)、2(1)）；第 9.7 节补形状不对的容器的丢弃规则。任务 213 报告开头改为当前状态，同步过时说法，新增"审核修正（review213-agy1）"一节 | `docs/questionnaire-machine.md`、`docs/tasks/reports/213-state-machine-jp.md`、`PROGRESS.md` |
+| 3419 | agy 正式审核第 2 轮"通过"（只剩按统筹决定保留的 `jp.nat.nationality-loss` 不阻断）；合入 main（任务 217、218，`f16cf1af`），`pnpm baselines:update` 无变化；报告"当前状态"写明两轮 agy 审核结果，"已知限制"补国籍丧失要件的取舍、特别许可满 10 年的阻断与关 JIT 耗时 | `docs/tasks/reports/213-state-machine-jp.md`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |
