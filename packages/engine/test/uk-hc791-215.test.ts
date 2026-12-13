@@ -1904,3 +1904,43 @@ describe('task 221 suggestion 2: the deadline day is included in the Chinese wor
     expect(days?.explanation).toContain('即 2029-01-29 当日或之前申请');
   });
 });
+
+// Codex review of task 221 (review221-1).
+
+// Problem 2: counted back from a date after the application (CR 1.1(b)),
+// the period also includes permission recorded from the application up to
+// that date, here a move out of care work or a Table 3 job.
+describe('review221-1 problem 2: both ends of the period move with the date counted back from', () => {
+  const moved = (
+    socCode: string,
+    salary: number,
+    answers: PersonTimeline['skilledWorkerFiveYear'],
+  ) => ({
+    episodes: [
+      sw('2022-02-15', '2027-02-01', salary, socCode),
+      sw('2027-02-02', '2030-02-01', salary, '2136'),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+  test.each(locales)('%s: care work, then a Table 3 job', (locale) => {
+    const date = '2027-01-28';
+    const care = current(
+      moved('6135', 26000, { date, refused: false, careEarnings: true }),
+      date,
+      locale,
+    );
+    expect(rule(care, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(care.pathwayYears).not.toBe(5);
+    const nurse = current(
+      moved('2231', 35000, { date, refused: true }),
+      date,
+      locale,
+    );
+    // Not SW 21.3, so the one-off rules apply.
+    expect(rule(nurse, 'CL-SW-ONE-OFF')?.status).toBe('FAIL');
+    expect(rule(nurse, 'CL-SW-FIVE-YEAR')?.explanation).toContain('row C');
+  });
+});

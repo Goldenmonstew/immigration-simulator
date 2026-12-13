@@ -1303,7 +1303,7 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   const windowFrom = addYears(date, -FIVE);
   const from = residence.start > windowFrom ? residence.start : windowFrom;
   const counted = timeline.episodes
-    .filter((e) => countsForSkilledWorker(e) && e.validFrom <= date)
+    .filter(countsForSkilledWorker)
     .sort((a, b) => a.validFrom.localeCompare(b.validFrom));
   // CR 1.1(b): the period can be counted back from any day up to 28 days
   // after the application, whichever is most beneficial, so it can start
@@ -1342,7 +1342,13 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   const table3a = (soc: string) =>
     inTable(nationalPayScaleBelowRqf6Occupations.occupations, soc);
   const windows = starts.map((start) => {
-    const period = counted.filter((e) => e.validTo >= start);
+    // Both ends move with the date counted back from: permission starting
+    // after the application but by that date is in the period (task 221,
+    // review221-1 problem 2).
+    const reference = addYears(start, FIVE);
+    const period = counted.filter(
+      (e) => e.validFrom <= reference && e.validTo >= start,
+    );
     const fromDates = period.some((e) => applied(e) === true)
       ? true
       : period.some((e) => applied(e) === undefined)

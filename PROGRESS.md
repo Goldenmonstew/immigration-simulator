@@ -2560,6 +2560,7 @@
 | 3622 | 任务 221：按 Prettier 格式化本轮改动过的四个文件（只改排版，主线上这些文件原本符合 Prettier） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts`、`packages/engine/test/es-transitional.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
 | 3623 | 任务 221：刷新任务 191 兼容测试的中文固定指纹（`uk-task191-main-inputs.json`：new-worker、confirmed-post-closure-cos、unmapped-current-soc、below-row-e-floor、ordinary-no-cos-renewals 与游戏结尾链接，均为 zh-CN）。差异只来自建议 2 的 `CL-SW-ONE-OFF` 中文措辞：把结果里新措辞换回旧措辞后，指纹与原值逐一相同。这组指纹不在 `pnpm baselines:update` 范围内，门禁时发现 | `apps/web/test/fixtures/uk-task191-main-inputs.json` |
 | 3624 | 任务 221 报告 `docs/tasks/reports/221-hc791-review-fixes.md`（四段与逐条处理表，未新增 PD 的理由，基线差异按用例列出）；`docs/contracts.md` §22 补本轮行为 | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md`、`PROGRESS.md` |
+| 3625 | 审核修正（Codex review221-1 问题 2）：`fiveYearRows` 按 CR 1.1(b) 的倒数日核对合格期时，窗口两端同按该日：申请日之后、倒数日之前已录入的新许可也在合格期内。care worker 在倒数日前转入 2136 的，不再按 row A 通过；Table 3 职业转出的不再得到 SW 21.3 的期限豁免。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 ## 2026-12-13 任务 223
 
 | # | 改动描述 | 涉及文件 |
