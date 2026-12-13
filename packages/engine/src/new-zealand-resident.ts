@@ -1885,39 +1885,81 @@ function jointPrvResult(
             c.status === 'NOT_MET',
         ),
     );
-    // RV2.5 Note: the principal shows commitment only through routes that
-    // cannot be used for an application made on the projected date.
+    // RV2.5 Note: the principal, or a member assessed in their own right,
+    // shows commitment only through routes that cannot be used for an
+    // application made on the projected date.
     const suspendable = (method: Commitment) =>
       method === 'investment' ||
       method === 'legacy-investment' ||
       method === 'business';
-    const commitment = (path: CountryPathway) =>
-      path.checks.find((check) => check.id === 'NZ-P2-2')?.status;
-    const suspendedOnly =
-      !agedOut &&
-      !pastGrace &&
-      date >= p.commitmentSuspendedFrom.value &&
-      !!prv.otherCommitments?.some(suspendable) &&
-      commitment(principal) === 'MET' &&
+    const commitment = (path: CountryPathway | undefined) =>
+      path?.checks.find((check) => check.id === 'NZ-P2-2')?.status;
+    const suspendedOnly = (
+      claimed: Commitment[] | undefined,
+      today: CountryPathway | undefined,
+      onDate: CountryPathway | undefined,
+      // Their assessment today with only the routes kept.
+      keeping: (kept: Commitment[]) => CountryPathway | undefined,
+    ) =>
+      !!claimed?.some(suspendable) &&
+      commitment(today) === 'MET' &&
       // ...and the projection fails on it: reassessed on the projected date
-      // the principal's commitment is not met either.
-      !!projected[0] &&
-      commitment(projected[0]) !== 'MET' &&
-      commitment(
-        assessPrv(
-          ctx,
-          {
-            ...resident,
-            prv: {
-              ...prv,
-              otherCommitments: prv.otherCommitments!.filter(
-                (method) => !suspendable(method),
-              ),
-            },
-          },
-          true,
-        ).path,
-      ) !== 'MET';
+      // their commitment is not met either.
+      !!onDate &&
+      commitment(onDate) !== 'MET' &&
+      commitment(keeping(claimed.filter((method) => !suspendable(method)))) !==
+        'MET';
+    const relying =
+      agedOut || pastGrace || date < p.commitmentSuspendedFrom.value
+        ? []
+        : [
+            suspendedOnly(
+              prv.otherCommitments,
+              principal,
+              projected[0],
+              (kept) =>
+                assessPrv(
+                  ctx,
+                  { ...resident, prv: { ...prv, otherCommitments: kept } },
+                  true,
+                ).path,
+            ) && ctx.L('主申请人', 'the principal applicant'),
+            ...members.map((member, index) => {
+              const application = member.prvApplication;
+              return (
+                !!application &&
+                suspendedOnly(
+                  application.prv?.otherCommitments,
+                  individual[index],
+                  projected[index + 1],
+                  (kept) =>
+                    includedPrv(
+                      ctx,
+                      {
+                        ...member,
+                        prvApplication: {
+                          ...application,
+                          prv: { ...application.prv, otherCommitments: kept },
+                        },
+                      },
+                      ctx.date,
+                    )?.path,
+                ) &&
+                (member.relation === 'partner'
+                  ? ctx.L('同表伴侣', 'the included partner')
+                  : ctx.L(
+                      `同表子女（随行人 ${index + 1}）`,
+                      `the included child (family member ${index + 1})`,
+                    ))
+              );
+            }),
+          ].filter((who): who is string => !!who);
+    const who = ctx.L(
+      relying.join('、'),
+      relying.length > 1
+        ? `${relying.slice(0, -1).join(', ')} and ${relying.at(-1)} show`
+        : `${relying[0]} shows`,
+    );
     const suspended = p.commitmentSuspendedFrom.value;
     const forecast = ctx.check(
       'NZ-P2-JOINT-DATE',
@@ -1927,21 +1969,21 @@ function jointPrvResult(
       [
         ...ref('SRC-230', 'R2.1.30–35'),
         ...ref('SRC-072', 'RV1.20, RV2.5, RV2.10'),
-        ...(suspendedOnly ? p.commitmentSuspendedFrom.sources : []),
+        ...(relying.length ? p.commitmentSuspendedFrom.sources : []),
       ],
       agedOut
         ? `到 ${date}，已有子女不符合该年龄段的随行条件。`
         : pastGrace
           ? `到 ${date}，先达标的申请人已超过签证失效宽限期。`
-          : suspendedOnly
-            ? `到 ${date}，主申请人只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 ${suspended} 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。`
+          : relying.length
+            ? `到 ${date}，${who}只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 ${suspended} 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。`
             : `根据所填资料，无法确认所有申请人在 ${date} 同时满足永居条件。`,
       agedOut
         ? `By ${date}, a child no longer meets the inclusion requirements for their age.`
         : pastGrace
           ? `By ${date}, an applicant who qualified earlier is outside the visa expiry grace period.`
-          : suspendedOnly
-            ? `By ${date}, the principal applicant shows commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after ${suspended}, so it cannot be established that all applicants qualify together on that date.`
+          : relying.length
+            ? `By ${date}, ${who} commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after ${suspended}, so it cannot be established that all applicants qualify together on that date.`
             : `The evidence does not establish that all applicants qualify together on ${date}.`,
       'PD-222',
     );

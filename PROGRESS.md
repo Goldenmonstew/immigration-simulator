@@ -2546,3 +2546,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 3190 | 任务 216 合并后复查风险 1（A、B）：合并永居申请中独立评估的同表伴侣或子女主张投资、旧商业投资或经营时，PD-660／661 与主申请人一样按递交日判断：假设句写入合并结果的各种结局（满足、不满足、待定、预测），待定细节列在其同表成员条件（NZ-P2-PARTNER 等）；预测递交日不早于 2027-05-30 时，成员的读法与主申请人的一起不列（`filedOn` 按各人在预测日的读法求差）。政策页加一项独立获签伴侣主张投资的合并样例，NZ-P2-PARTNER 只多出 PD-660、PD-661；PD-660／661 说明同步；引擎与网页回归，修正前新用例全部失败 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/lib/new-zealand-policy.ts`、`apps/web/test/new-zealand.test.tsx`、`docs/pending-details.md` |
+| 3191 | 任务 216 合并后复查风险 1 的附注：合并永居申请的预测日不早于 2027-05-30 时，NZ-P2-JOINT-DATE 写出暂停原因的判断从只看主申请人改为看每位按本人评估的申请人（主申请人与独立评估的同表伴侣或子女）：当日只靠投资、旧商业投资或经营满足承诺、预测日重评也不满足的人，在中英文说明里点名（如"同表伴侣"、"主申请人、同表伴侣"），并加 RV2.5 Note 来源；只有主申请人时文字不变。补伴侣单独依赖、主申请人与伴侣都依赖（点名两人）与伴侣到预测日已靠在境天数满足（回到通用文字）三组中英文用例，前两组修正前失败 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts` |

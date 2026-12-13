@@ -3238,4 +3238,126 @@ describe('task 222: readings of a member assessed in their own right in a joint 
       partner: [],
     });
   });
+
+  // The suspension explains a projected date from 2027-05-30 for whoever
+  // shows commitment only through these routes, not just the principal.
+  const suspendedText = (who: { zh: string; en: string; verb: string }) => ({
+    'zh-CN': `到 2027-11-01，${who.zh}只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 2027-05-30 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。`,
+    en: `By 2027-11-01, ${who.en} ${who.verb} commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after 2027-05-30, so it cannot be established that all applicants qualify together on that date.`,
+  });
+  const note = { srcId: 'SRC-072', locator: 'RV2.5 Note' };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'review note: names the partner who shows commitment only through investment on a projected date from 2027-05-30 (%s)',
+    (locale) => {
+      // The principal claims nothing and qualifies on 2027-11-01.
+      const path = joint('2025-11-01', {}, partner(invest, away), locale);
+      expect(path.status).toBe('UNKNOWN');
+      expect(path.earliestDate).toBeUndefined();
+      expect(check(path, 'NZ-P2-PARTNER').status).toBe('MET');
+      const forecast = check(path, 'NZ-P2-JOINT-DATE');
+      expect(forecast.status).toBe('UNKNOWN');
+      expect(forecast.explanation).toBe(
+        suspendedText({
+          zh: '同表伴侣',
+          en: 'the included partner',
+          verb: 'shows',
+        })[locale],
+      );
+      expect(forecast.sources).toContainEqual(note);
+      expect(readings(path)).toEqual({
+        notes: [],
+        pds: [],
+        principal: [],
+        partner: [],
+      });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'review note: names the principal and the partner when both rely on these routes (%s)',
+    (locale) => {
+      // A child granted residence in their own right on 2025-11-01 sets the
+      // projected date; the principal and the partner are away for most of
+      // each portion up to it and claim the investment.
+      const child: Included = {
+        relation: 'child',
+        residenceFiling: base.common?.residenceFiling,
+        dateOfBirth: '2012-02-01',
+        identityDocuments: true,
+        character: 'clear',
+        single: true,
+        relocationAuthority: 'right-evidenced',
+        prvApplication: {
+          firstArrival: '2025-11-01',
+          residentVisa: { granted: '2025-11-01', category: 'general' },
+          trips: [],
+          travel: { currentlyInNz: true, restrictedEntry: false },
+          prv: { ...memberPrv, role: 'independent' },
+        },
+      };
+      const path = prv(invest, {
+        firstArrival: '2018-01-01',
+        residentVisa: { granted: '2018-01-01', category: 'general' },
+        travelConditionsEnd: '2030-01-01',
+        trips: away,
+        locale,
+        common: { ...base.common, dependants: [partner(invest, away), child] },
+      });
+      expect(path.status).toBe('UNKNOWN');
+      const forecast = check(path, 'NZ-P2-JOINT-DATE');
+      expect(forecast.explanation).toBe(
+        suspendedText({
+          zh: '主申请人、同表伴侣',
+          en: 'the principal applicant and the included partner',
+          verb: 'show',
+        })[locale],
+      );
+      expect(forecast.sources).toContainEqual(note);
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'review note: keeps the generic text when the partner meets the days again by the projected date (%s)',
+    (locale) => {
+      // Away 2025-01-01 to 2025-10-01: the investment carries the partner's
+      // commitment today, the days do on 2027-11-01. A child without their
+      // own answers leaves the projection open.
+      const child: Included = {
+        relation: 'child',
+        residenceFiling: base.common?.residenceFiling,
+        dateOfBirth: '2017-02-01',
+        identityDocuments: true,
+        character: 'clear',
+        single: true,
+        relocationAuthority: 'right-evidenced',
+      };
+      const trips = [{ departed: '2025-01-01', returned: '2025-10-01' }];
+      const path = prv(
+        {},
+        {
+          firstArrival: '2025-11-01',
+          residentVisa: { granted: '2025-11-01', category: 'general' },
+          trips: [],
+          locale,
+          common: {
+            ...base.common,
+            dependants: [partner(invest, trips), child],
+          },
+        },
+      );
+      expect(
+        check(joint('2025-11-01', {}, partner({}, trips)), 'NZ-P2-PARTNER')
+          .status,
+      ).toBe('NOT_MET');
+      expect(check(path, 'NZ-P2-PARTNER').status).toBe('MET');
+      const forecast = check(path, 'NZ-P2-JOINT-DATE');
+      expect(forecast.explanation).toBe(
+        locale === 'en'
+          ? 'The evidence does not establish that all applicants qualify together on 2027-11-01.'
+          : '根据所填资料，无法确认所有申请人在 2027-11-01 同时满足永居条件。',
+      );
+      expect(forecast.sources).not.toContainEqual(note);
+    },
+  );
 });
