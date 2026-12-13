@@ -2001,43 +2001,46 @@ describe('review221-1 problem 1: two readings of when the one-off window starts 
 // Row B (SW 21.3) counts from the Table 3 job; the SW 21.4 routes are for
 // rows C and D.
 describe('review221-1 suggestion: the 5-year residence follows the rows applied', () => {
-  test.each(locales)('%s: a nurse after another job, and rows C and D', (locale) => {
-    const nurse = current(
-      {
-        episodes: [
-          sw('2022-01-01', '2024-06-30', 60000),
-          sw('2024-07-01', '2027-06-30', 35000, '2237'),
-        ],
-      },
-      '2027-02-01',
-      locale,
-    );
-    const residence = rule(nurse, 'CL-SW-RESIDENCE-5Y');
-    expect(residence).toMatchObject({
-      status: 'FAIL',
-      explanation: expect.stringContaining(
+  test.each(locales)(
+    '%s: a nurse after another job, and rows C and D',
+    (locale) => {
+      const nurse = current(
+        {
+          episodes: [
+            sw('2022-01-01', '2024-06-30', 60000),
+            sw('2024-07-01', '2027-06-30', 35000, '2237'),
+          ],
+        },
+        '2027-02-01',
+        locale,
+      );
+      const residence = rule(nurse, 'CL-SW-RESIDENCE-5Y');
+      expect(residence).toMatchObject({
+        status: 'FAIL',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'Continuous Skilled Worker permission in the jobs rows A and B require (SW 21.2) since 2024-07-01: expected to complete 5 years on 2029-07-01; the earliest projected application date for the residence requirement is 2029-06-03'
+            : '自 2024-07-01 起连续持所需职业（rows A、B）的 Skilled Worker 许可（SW 21.2），预计 2029-07-01 满 5 年，按 CR 1.1 最早于 2029-06-03',
+        ),
+      });
+      expect(residence?.assumptions?.join('')).not.toContain('Global Talent');
+      expect(nurse.assumptions.join('')).toContain(
         locale === 'en'
-          ? 'Continuous Skilled Worker permission in the jobs rows A and B require (SW 21.2) since 2024-07-01: expected to complete 5 years on 2029-07-01; the earliest projected application date for the residence requirement is 2029-06-03'
-          : '自 2024-07-01 起连续持所需职业（rows A、B）的 Skilled Worker 许可（SW 21.2），预计 2029-07-01 满 5 年，按 CR 1.1 最早于 2029-06-03',
-      ),
-    });
-    expect(residence?.assumptions?.join('')).not.toContain('Global Talent');
-    expect(nurse.assumptions.join('')).toContain(
-      locale === 'en'
-        ? 'residence continues from 2024-07-01'
-        : '自 2024-07-01 起持续居留',
-    );
-    // Rows C and D keep the SW 21.4 routes.
-    const engineer = current(
-      { episodes: [sw('2022-01-01', '2027-06-30', 60000)] },
-      '2027-02-01',
-      locale,
-    );
-    expect(rule(engineer, 'CL-SW-RESIDENCE-5Y')).toMatchObject({
-      status: 'PASS',
-      explanation: expect.stringContaining('SW 21.4'),
-    });
-  });
+          ? 'residence continues from 2024-07-01'
+          : '自 2024-07-01 起持续居留',
+      );
+      // Rows C and D keep the SW 21.4 routes.
+      const engineer = current(
+        { episodes: [sw('2022-01-01', '2027-06-30', 60000)] },
+        '2027-02-01',
+        locale,
+      );
+      expect(rule(engineer, 'CL-SW-RESIDENCE-5Y')).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('SW 21.4'),
+      });
+    },
+  );
 });
 
 // Problem 3: on 2027-01-28 the care worker's salary of £23,000 is below row
@@ -2156,7 +2159,10 @@ describe('review221-1 risk: the child’s projection starts with the principal�
       locale,
       principal,
     );
-    expect(child).toMatchObject({ pathwayYears: 5, earliestDate: '2027-01-04' });
+    expect(child).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2027-01-04',
+    });
     expect(child.assumptions.join('')).toContain(
       locale === 'en'
         ? 'residence continues from 2022-02-01'

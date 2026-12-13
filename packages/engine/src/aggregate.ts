@@ -941,7 +941,8 @@ function assessCurrentLaw(
             years: cl.values.skilledWorkerQualifyingYears.value,
             // Rows A and B count from the permission in their jobs
             // (review221-1 suggestion).
-            start: (swBasis?.rowsAB && swBasis.occupationStart) || swFiling?.start,
+            start:
+              (swBasis?.rowsAB && swBasis.occupationStart) || swFiling?.start,
             applicationDate: swFiling?.applicationDate,
             // Salary checks come from the filing date; English and Life in
             // the UK are rechecked for the projected date below (A6#6).
