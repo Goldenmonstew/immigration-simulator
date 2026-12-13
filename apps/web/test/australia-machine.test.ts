@@ -6,6 +6,10 @@ import {
   evaluateAustraliaFull,
   type AuFullPathId,
 } from '@uk-immigration/engine/australia';
+import {
+  auCharges,
+  australiaFull2026_11,
+} from '@uk-immigration/policy-data/australia';
 import { expect, test, vi } from 'vitest';
 import { t } from '../i18n';
 import {
@@ -2218,7 +2222,8 @@ const valueAt = (record: object, path: string[]) =>
   );
 
 // Drafts that bring up the time records, visitor visa evidence, fees and
-// fallbacks of every pathway: every answer given (two ways), or almost none.
+// fallbacks of every pathway: every answer given (two ways, and in the fee
+// verification extension), almost none, or answers confirmed as none.
 const temporaryHistory: Partial<AustraliaDraft> = {
   simulationDate: today,
   dateOfBirth: '1990-01-01',
@@ -2250,9 +2255,26 @@ const filled = (history: object, pick: (values: unknown[]) => unknown) =>
     (draft, { path, values }) => setAt(draft, path, pick(values)),
     { ...create(), ...history } as AustraliaDraft,
   );
+// After the policy date, up to the day fees were verified through, 189 and
+// 190 also read the Functional English answers for the second instalment,
+// and the partner pathway the standard fee confirmation for its lodgement.
+const extension = auCharges.verifiedThrough.value;
+const extended = filled(
+  { ...temporaryHistory, simulationDate: extension },
+  (v) => v.at(-1),
+);
+const feeExtension: AustraliaDraft = {
+  ...extended,
+  // An adult, whose own second instalment is assessed.
+  dateOfBirth: temporaryHistory.dateOfBirth,
+  firstArrival: temporaryHistory.firstArrival,
+  partnerApplication: { ...extended.partnerApplication!, lodged: extension },
+  fees: { ...extended.fees, partnerOffshoreStandardFeeConfirmedOn: extension },
+};
 const baseDrafts: [string, AustraliaDraft][] = [
   ['every answer, temporary visas', filled(temporaryHistory, (v) => v[0])],
   ['every answer, permanent visa', filled(permanentHistory, (v) => v.at(-1))],
+  ['every answer, fee verification extension', feeExtension],
   [
     'almost no answers',
     {
@@ -2306,6 +2328,25 @@ const request = (draft: AustraliaDraft) =>
   JSON.stringify(australiaRequest(draft, 'en'));
 const assessed = (draft: AustraliaDraft) =>
   JSON.stringify(evaluateAustraliaFull(australiaRequest(draft, 'en')));
+
+test('the fee verification extension draft reaches the answers read only then', () => {
+  expect(extension > australiaFull2026_11.asOf).toBe(true);
+  const result = (draft: AustraliaDraft, id: AuFullPathId) =>
+    assessed(webDraft(draft, id));
+  for (const id of ['AU-189-PT', 'AU-190'] as const)
+    expect(
+      result(setAt(feeExtension, ['english', 'education'], 'none'), id),
+      id,
+    ).not.toBe(result(feeExtension, id));
+  const unconfirmed = setAt(
+    feeExtension,
+    ['fees', 'partnerOffshoreStandardFeeConfirmedOn'],
+    undefined,
+  );
+  expect(result(unconfirmed, 'AU-PARTNER')).not.toBe(
+    result(feeExtension, 'AU-PARTNER'),
+  );
+});
 
 // A scoped draft hides only answers its pathways do not read: on the web,
 // where a draft for one pathway keeps every answer of the steps it shows,
