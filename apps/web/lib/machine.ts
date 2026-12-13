@@ -61,6 +61,16 @@ interface QuestionBase {
   state: AnswerState;
   /** The step's current validation message for this question. */
   error?: string;
+  /**
+   * New Zealand: the answer was given for an earlier window than the
+   * assessment date now asks about; `confirmWindow` keeps it for this one.
+   */
+  windowNotice?: string;
+}
+
+/** New Zealand: a fixed answer offered beside a date or number, such as "not yet". */
+export interface Alternative extends Option {
+  chosen: boolean;
 }
 
 export type Question = QuestionBase &
@@ -76,7 +86,7 @@ export type Question = QuestionBase &
         type: 'multiChoice';
         options: Option[];
         value: string[];
-        /** Whether `confirmNone` applies: none ticked is then an answer. */
+        /** Whether `confirmNone` applies: none ticked is then an answer (New Zealand's "none of these"). */
         canConfirmNone?: boolean;
       }
     | {
@@ -86,6 +96,8 @@ export type Question = QuestionBase &
         alternatives?: Option[];
         /** Whether `confirmNone` applies: no such date is then an answer. */
         canConfirmNone?: boolean;
+        /** New Zealand: `set` its value to choose it. */
+        alternative?: Alternative;
       }
     /** A UTC time to the minute, `YYYY-MM-DDTHH:MMZ`. */
     | { type: 'datetime'; value?: string; max: string }
@@ -96,6 +108,8 @@ export type Question = QuestionBase &
         integer: boolean;
         min: number;
         max?: number;
+        /** New Zealand: `set` its value to choose it. */
+        alternative?: Alternative;
       }
     | {
         type: 'group';
@@ -111,10 +125,12 @@ export type Question = QuestionBase &
     | { type: 'set'; children: Question[] }
     | {
         type: 'list';
-        /** Each row is a `group` (a record), a `date` or a `number`; `removeRow` takes its id. */
+        /** Each row is a `group` (a record), a `date` or a `number` (Ireland; New Zealand's value lists); `removeRow` takes its id. */
         rows: Question[];
         /** Whether `confirmNone` applies: some lists always have a row. */
         canConfirmNone: boolean;
+        /** New Zealand: a list of values, whose new rows are blank numbers. */
+        rowType?: 'number';
       }
   );
 
@@ -129,6 +145,8 @@ export interface SectionView {
 
 export interface QuestionSection extends SectionView {
   questions: Question[];
+  /** New Zealand: a note on the answers, shown after the questions. */
+  notice?: string;
 }
 
 export interface StepView {
@@ -152,11 +170,14 @@ export type EditAction =
   | { type: 'removeRow'; id: string }
   /**
    * For a list without rows, or a question with `canConfirmNone`: true
-   * confirms there are none, false clears that.
+   * confirms there are none, false clears that. New Zealand's multiple
+   * choices take it as "none of these".
    */
   | { type: 'confirmNone'; id: string; none: boolean }
   /** Pick one of a group's options; null clears the answer. */
-  | { type: 'switchGroup'; id: string; option: string | null };
+  | { type: 'switchGroup'; id: string; option: string | null }
+  /** New Zealand: keep an answer given for an earlier window (`windowNotice`). */
+  | { type: 'confirmWindow'; id: string };
 
 export type Errors = Record<string, string>;
 

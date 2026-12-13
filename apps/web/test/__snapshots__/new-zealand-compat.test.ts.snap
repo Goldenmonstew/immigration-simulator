@@ -24,7 +24,7 @@ exports[`baseline nz / engine, old draft and share / PRV only, confirmed offshor
 
 exports[`baseline nz / engine, old draft and share / PRV only, confirmed offshore grant with… 1`] = `
 {
-  "direct": "9a56e95461f584debb99c9fac2933a965c83ef3067c46a62714d89ba7dec41ef",
+  "direct": "a72c46ec6d1ef6e987267023039908a575546233aafbd260151233844d6b87bb",
   "legacy": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
   "saved": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
   "shared": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
@@ -109,7 +109,7 @@ exports[`baseline nz / engine, old draft and share / legacy Australian travel va
 
 exports[`baseline nz / engine, old draft and share / legacy unstamped tax answers 1`] = `
 {
-  "direct": "9a56e95461f584debb99c9fac2933a965c83ef3067c46a62714d89ba7dec41ef",
+  "direct": "a72c46ec6d1ef6e987267023039908a575546233aafbd260151233844d6b87bb",
   "legacy": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
   "saved": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
   "shared": "a4a8d93c216fc6225aae8fb1f13cc2140dc5251bdc50ee0810177a3e2970d7a1",
@@ -181,10 +181,10 @@ exports[`baseline nz / engine, old draft and share / returned trip 1`] = `
 
 exports[`baseline nz / engine, old draft and share / tax answers after changing the date 1`] = `
 {
-  "direct": "9fcbd21cd4770a4ea70125f926df2599721b4d7fe65b56054f49713f362ed2bd",
-  "legacy": "3d9507b1d69dc1e6af5e1195947049e94d0f0710d6333d1e9f3df7992a5afec0",
-  "saved": "3d9507b1d69dc1e6af5e1195947049e94d0f0710d6333d1e9f3df7992a5afec0",
-  "shared": "3d9507b1d69dc1e6af5e1195947049e94d0f0710d6333d1e9f3df7992a5afec0",
+  "direct": "c8388da4c78e601158e34d86777e1e9c550fac41e8cb4ccd009a613c6c43e6d1",
+  "legacy": "716007d7d3bccc8768c9e5818d5bf41de59fef0978e280011141c41976fa740c",
+  "saved": "716007d7d3bccc8768c9e5818d5bf41de59fef0978e280011141c41976fa740c",
+  "shared": "716007d7d3bccc8768c9e5818d5bf41de59fef0978e280011141c41976fa740c",
 }
 `;
 
@@ -217,16 +217,16 @@ exports[`baseline nz / family home after changing the application date to 2026-1
 
 exports[`baseline nz / game save and old and current ending links / nurse 1`] = `
 {
-  "newEnding": "188c3ddbf89e6af1639031fcc5602e150a2b2f86e1c0775d3ec007559b393d27",
-  "oldEnding": "20800cb9876d8120a3fd9726a881fc34b1d8255fc4f9125f099a508856335b25",
-  "state": "125ae971c6d8f652e21982fad8524f2407636ffdb944b6276bb5243e9c4e84c3",
+  "newEnding": "8dc4908ce5ac48af3f96ae6b08b1badf9d7e03e0de2381af44255e18d51ff6ba",
+  "oldEnding": "5c372e4c7e5d05bb18853871fa4868f5a7f0810cf04a33d6ee70177a7a6f97d9",
+  "state": "8a5b5a249211c7005565b66cf7312f48080e49387dc04e3c5ecec70f3a10c4bd",
 }
 `;
 
 exports[`baseline nz / game save and old and current ending links / partner 1`] = `
 {
-  "newEnding": "df10799aafdd215696e4356b970aa8831eeaa2c2226792e56e3ce8bc6eb262be",
-  "oldEnding": "69da26a2ad9f1ee0298cf5acf947f2cdb8ac9159cd8902334409439d90dd2ccf",
-  "state": "902e6deb388cb0bcf25ebbca457789ef510aec87e6d489771226e5463d021cda",
+  "newEnding": "1191c2a0db5a98bc35d1cc4de37c21b48c721280b6122b80089cffa4e5795190",
+  "oldEnding": "f967b29b607549261de40cfb6fbaa5cac48f5dd6dc37ca9587d24de95e4b5a1f",
+  "state": "e2d8aa61d13fdd22ebc25a14c499db575741c3dec083105ac5f6d4e5c8d843f9",
 }
 `;

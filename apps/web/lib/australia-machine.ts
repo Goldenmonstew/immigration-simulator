@@ -1093,7 +1093,9 @@ function applyEdit(draft: AustraliaDraft, action: EditAction): AustraliaDraft {
           ? handler?.remove?.()
           : action.type === 'confirmNone'
             ? handler?.none?.(action.none)
-            : handler?.switchTo?.(action.option);
+            : action.type === 'switchGroup'
+              ? handler?.switchTo?.(action.option)
+              : undefined;
   return next ?? draft;
 }
 

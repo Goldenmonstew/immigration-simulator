@@ -1,4 +1,4 @@
-import { nzFamilyParameters } from '@uk-immigration/policy-data';
+import { nzFamilyParameters } from '@uk-immigration/policy-data/new-zealand';
 
 // Questionnaire labels: nz.f.<label>, options nz.o.[<set>.]<value>, hints nz.h.<label>.
 // R5.95.1(b)–(c) (SRC-242): the sponsor's overseas police certificates.
