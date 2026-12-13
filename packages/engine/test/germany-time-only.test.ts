@@ -736,6 +736,17 @@ describe('a planned absence before the anniversary of a confirmed § 10 period',
     expect(
       timeOf(abroad({ departed: '2026-01-10', returned: '2026-09-10' })),
     ).toEqual(anniversary);
+    // Leaving on the simulation date, or away across it, counts as well
+    // when the whole absence is over the limit.
+    expect(
+      timeOf(abroad({ departed: '2026-11-23', returned: '2027-07-01' })),
+    ).toEqual(none);
+    expect(
+      timeOf(abroad({ departed: '2026-09-01', returned: '2027-04-01' })),
+    ).toEqual(none);
+    expect(
+      timeOf(abroad({ departed: '2026-10-01', returned: '2027-02-01' })),
+    ).toEqual(anniversary);
   });
 
   test('the same holds after a retained title', () => {
