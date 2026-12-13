@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./canada": "./src/parameters/canada-2026-11.ts",
+    "./japan": "./src/parameters/japan.ts",
     "./australia": "./src/parameters/australia-2026-11.ts",
     "./germany": "./src/parameters/germany-2026-11.ts",
     "./new-zealand": "./src/parameters/new-zealand-2026-11.ts",

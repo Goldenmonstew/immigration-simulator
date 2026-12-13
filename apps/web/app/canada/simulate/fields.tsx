@@ -14,9 +14,31 @@ import site from '../../site.module.css';
 type Errors = Record<string, TranslationKey>;
 type Dispatch = (action: EditAction) => void;
 
+/** The words around the questions; a page can bring its own. */
+export interface MachineTexts {
+  choose: TranslationKey;
+  unknown: TranslationKey;
+  add: TranslationKey;
+  remove: TranslationKey;
+  noRecords: TranslationKey;
+  resetRecords: TranslationKey;
+  emptyConfirmed: TranslationKey;
+}
+
+const canadaTexts: MachineTexts = {
+  choose: 'form.choose',
+  unknown: 'form.unknown',
+  add: 'ca.form.add',
+  remove: 'ca.form.remove',
+  noRecords: 'ca.form.noRecords',
+  resetRecords: 'ca.form.resetRecords',
+  emptyConfirmed: 'ca.form.emptyConfirmed',
+};
+
 interface Props {
   errors: Errors;
   dispatch: Dispatch;
+  texts?: MachineTexts;
 }
 
 export function MachineQuestions({
@@ -45,30 +67,34 @@ function inputProps(id: string, errors: Errors, hint?: boolean) {
 function Choice({
   id,
   label,
+  hint,
   value,
   options,
   required,
   errors,
+  texts = canadaTexts,
   set,
 }: {
   id: string;
   label: string;
+  hint?: string;
   value?: string;
   options: Option[];
   required?: boolean;
   errors: Errors;
+  texts?: MachineTexts;
   set: (value: string | null) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <Field id={id} label={label} error={errors[id]}>
+    <Field id={id} label={label} hint={hint} error={errors[id]}>
       <select
-        {...inputProps(id, errors)}
+        {...inputProps(id, errors, !!hint)}
         required={required}
         value={value ?? ''}
         onChange={(event) => set(event.target.value || null)}
       >
-        <option value="">{t(required ? 'form.choose' : 'form.unknown')}</option>
+        <option value="">{t(required ? texts.choose : texts.unknown)}</option>
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}
@@ -90,15 +116,24 @@ function grouped(options: Option[]) {
   return groups;
 }
 
-// Existing links and tests address the route boxes as ca-goal-<route>.
+// Existing links and tests address the route boxes as ca-goal-<route> and
+// jp-route-<group>-<route>.
 const checkboxId = (id: string, value: string) =>
-  `${id === 'ca-goals' ? 'ca-goal' : id}-${value}`;
+  `${id === 'ca-goals' ? 'ca-goal' : id === 'jp-routes' ? 'jp-route' : id}-${value}`;
 
-function Remove({ label, onClick }: { label: string; onClick: () => void }) {
+function Remove({
+  label,
+  texts = canadaTexts,
+  onClick,
+}: {
+  label: string;
+  texts?: MachineTexts;
+  onClick: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <button type="button" className={form.remove} onClick={onClick}>
-      {t('ca.form.remove')} · {label}
+      {t(texts.remove)} · {label}
     </button>
   );
 }
@@ -107,6 +142,7 @@ function MachineQuestion({
   question,
   errors,
   dispatch,
+  texts = canadaTexts,
 }: Props & { question: Question }) {
   const { t } = useTranslation();
   const { id } = question;
@@ -120,14 +156,38 @@ function MachineQuestion({
         <Choice
           id={id}
           label={label}
+          hint={question.hint}
           value={question.value}
           options={question.options}
           required={question.required}
           errors={errors}
+          texts={texts}
           set={set}
         />
       );
-    case 'multiChoice':
+    case 'multiChoice': {
+      const toggle = (option: Option, checked: boolean) =>
+        set(
+          checked
+            ? [...question.value, option.value]
+            : question.value.filter((value) => value !== option.value),
+        );
+      const box = (option: Option) => (
+        <label key={option.value}>
+          <input
+            type="checkbox"
+            id={checkboxId(id, option.value)}
+            checked={question.value.includes(option.value)}
+            onChange={(event) => toggle(option, event.target.checked)}
+          />
+          {option.label}
+        </label>
+      );
+      // A single box needs no legend: its own label names it.
+      if (question.options.length === 1 && !question.options[0].group)
+        return (
+          <div className={form.checkboxes}>{box(question.options[0])}</div>
+        );
       return (
         <fieldset
           id={id}
@@ -143,6 +203,21 @@ function MachineQuestion({
             </p>
           )}
           {grouped(question.options).map(({ legend, options }, index) => {
+            if (question.compact && legend)
+              return (
+                <fieldset key={legend} className={form.subFieldset}>
+                  <legend className={form.subLegend}>{legend}</legend>
+                  <div
+                    className={
+                      options.length > 1
+                        ? `${form.checkboxes} ${form.checkboxColumns}`
+                        : form.checkboxes
+                    }
+                  >
+                    {options.map(box)}
+                  </div>
+                </fieldset>
+              );
             const boxes = (
               <div className={form.checkboxes}>
                 {options.map((option) => (
@@ -177,23 +252,51 @@ function MachineQuestion({
           })}
         </fieldset>
       );
+    }
     case 'date':
     case 'text':
     case 'number': {
       const numeric = question.type === 'number';
+      const { alternative, copy } = question;
       return (
-        <Field id={id} label={label} hint={question.hint} error={errors[id]}>
-          <input
-            {...inputProps(id, errors, !!question.hint)}
-            type={question.type}
-            min={numeric ? question.min : undefined}
-            max={question.type === 'text' ? undefined : question.max}
-            step={numeric ? (question.integer ? 1 : 'any') : undefined}
-            required={question.required}
-            value={String(question.value ?? '')}
-            onChange={(event) => set(event.target.value)}
-          />
-        </Field>
+        <>
+          <Field id={id} label={label} hint={question.hint} error={errors[id]}>
+            <input
+              {...inputProps(id, errors, !!question.hint)}
+              type={question.type}
+              min={numeric ? question.min : undefined}
+              max={question.type === 'text' ? undefined : question.max}
+              step={numeric ? (question.integer ? 1 : 'any') : undefined}
+              required={question.required && !alternative?.chosen}
+              disabled={alternative?.chosen}
+              value={String(question.value ?? '')}
+              onChange={(event) => set(event.target.value)}
+            />
+          </Field>
+          {alternative && (
+            <div className={form.checkboxes}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={alternative.chosen}
+                  onChange={(event) =>
+                    set(event.target.checked ? alternative.value : null)
+                  }
+                />
+                {alternative.label}
+              </label>
+            </div>
+          )}
+          {copy && (
+            <button
+              type="button"
+              className={form.copyRow}
+              onClick={() => set(copy.value)}
+            >
+              {copy.label}
+            </button>
+          )}
+        </>
       );
     }
     case 'set':
@@ -216,6 +319,7 @@ function MachineQuestion({
             questions={question.children}
             errors={errors}
             dispatch={dispatch}
+            texts={texts}
           />
         </fieldset>
       );
@@ -230,6 +334,7 @@ function MachineQuestion({
               value={question.value}
               options={question.options}
               errors={errors}
+              texts={texts}
               set={(option) => dispatch({ type: 'switchGroup', id, option })}
             />
           )}
@@ -238,6 +343,7 @@ function MachineQuestion({
             questions={question.children}
             errors={errors}
             dispatch={dispatch}
+            texts={texts}
           />
         </fieldset>
       );
@@ -254,8 +360,9 @@ function MachineQuestion({
                   questions={row.children}
                   errors={errors}
                   dispatch={dispatch}
+                  texts={texts}
                 />
-                <Remove label={row.label} onClick={remove} />
+                <Remove label={row.label} texts={texts} onClick={remove} />
               </fieldset>
             ) : (
               <div key={row.id}>
@@ -263,19 +370,22 @@ function MachineQuestion({
                   question={row}
                   errors={errors}
                   dispatch={dispatch}
+                  texts={texts}
                 />
-                <Remove label={row.label} onClick={remove} />
+                <Remove label={row.label} texts={texts} onClick={remove} />
               </div>
             );
           })}
-          {question.state === 'none' && <p>{t('ca.form.emptyConfirmed')}</p>}
+          {question.state === 'none' && question.canConfirmNone && (
+            <p>{t(texts.emptyConfirmed)}</p>
+          )}
           <div className={site.actions}>
             <button
               type="button"
               className={site.secondary}
               onClick={() => dispatch({ type: 'addRow', id })}
             >
-              {t('ca.form.add')} · {label}
+              {t(texts.add)} · {label}
             </button>
             {!question.rows.length && question.canConfirmNone && (
               <button
@@ -291,13 +401,15 @@ function MachineQuestion({
               >
                 {t(
                   question.state === 'none'
-                    ? 'ca.form.resetRecords'
-                    : 'ca.form.noRecords',
+                    ? texts.resetRecords
+                    : texts.noRecords,
                 )}
               </button>
             )}
           </div>
         </fieldset>
       );
+    case 'note':
+      return <p>{question.label}</p>;
   }
 }

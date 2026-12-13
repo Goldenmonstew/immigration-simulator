@@ -15,6 +15,9 @@
 | 澳大利亚状态机 | `apps/web/lib/australia-machine.ts` 导出的 `australiaMachine`（见第 9 节） |
 | 澳大利亚引擎（按国家） | `@uk-immigration/engine/australia`（`packages/engine/src/australia-index.ts`） |
 | 澳大利亚参数（按国家） | `@uk-immigration/policy-data/australia`（`packages/policy-data/src/parameters/australia-2026-11.ts`） |
+| 日本状态机 | `apps/web/lib/japan-machine.ts` 导出的 `japanMachine`（见第 10 节） |
+| 日本引擎（按国家） | `@uk-immigration/engine/japan`（`packages/engine/src/japan-entry.ts`） |
+| 日本参数（按国家） | `@uk-immigration/policy-data/japan`（`packages/policy-data/src/parameters/japan.ts`） |
 | 居住期 helper | 引擎包入口导出的 `continuousRun`、`countedGracePeriod`、`replaceSuperseded`、`countsForSkilledWorker` |
 | 新西兰状态机 | `apps/web/lib/new-zealand-machine.ts` 导出的 `newZealandMachine` |
 | 新西兰引擎（按国家） | `@uk-immigration/engine/new-zealand`（`packages/engine/src/new-zealand-entry.ts`，另导出网页草稿与字段用到的新西兰 helper） |
@@ -148,6 +151,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 | `group` | 可不适用的组为 `'yes'`/`'no'` | `children`；可不适用的组另有 `options` | `switchGroup` |
 | `set` | — | `children`：一组同类答案（逐年报税、成绩、每周各天工时） | 对子项 `set` |
 | `list` | — | `rows`：每行是 `group`（一条记录）或 `date`；`canConfirmNone` | `addRow`、`removeRow`、`confirmNone` |
+| `note` | — | 文字在 `label` 里 | 不接受编辑；`required: false`、`state: 'unanswered'`。题目之间的说明文字（任务 213） |
 | `month`（任务 211） | `YYYY-MM` | | `set` 字符串，前后空格去掉，空串或 `null` 清空 |
 | `date` 的 `alternatives`（德国，任务 211；形状同澳大利亚） | 选了它时等于该选项的 `value` | `alternatives`：只有一个代替日期的答案（`Option`），如德国的"已确认有效期覆盖模拟日""无延期决定"；草稿里存 `null` | `set` 选项值选它，日期字符串填日期，`null` 清空 |
 | `list` 的数字行、选项行（任务 211） | 每行一个数字或一个选项 | 行的类型是 `number` 或 `choice`；数字行新建时为空（草稿里 `null`），选项行新建时取第一个选项、没有空选项 | 对行 `set`（选项行不接受空值）；`addRow`、`removeRow` |
@@ -167,6 +171,16 @@ interface QuestionSection extends SectionView { questions: Question[] }
 - `state`：`unanswered`（未答）、`answered`（已答）、`none`（确认没有：列表确认没有记录，或可不适用的组选了"不适用"）。布尔题答"否"是 `answered`，值为 `'no'`。组、数值组、逐年报税和列表的行，按它显示出来的子题判断：有子题已答才算已答，隐藏的旧答案不算；可不适用的组选了"适用"本身就是已答。
 - `required` 的题目，网页在标签后加 ` *`。组里有必填项时，组的 `hint` 说明"填了这一组的任一项时，标 * 的项目必填"。
 - `error` 是该步当前的校验结果。App 可以只在用户尝试前进后显示。
+
+可选属性（任务 213 加入，没有时不出现）：
+
+| 属性 | 用于 | 含义 |
+|---|---|---|
+| `alternative: { value, label, chosen }` | `date`、`number` | 一个勾选框，用替代值作答（如"尚无""无期限""已确认尚未申报"）。`set` 它的 `value` 即选中，`null` 清空；选中时 `chosen: true`，题目没有 `value`，`state` 为 `answered` |
+| `copy: { label, value }` | 可 `set` 的题 | 一个按钮，把另一题的答案填进本题：`set` 它的 `value` |
+| `compact: true` | `multiChoice` | 网页把选项分组画得紧凑（小标题，宽屏两列）。App 可以不理会 |
+
+网页的共享渲染器（`app/canada/simulate/fields.tsx`）另有两条画法：只有一个选项、没有分组的 `multiChoice` 画成单个勾选框；页面可传入自己的周边文案（`texts`：占位、添加、删除、确认没有等），默认是加拿大的键。
 
 ### 题目 ID
 
@@ -523,3 +537,167 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 - `migrated`：旧版无版本号的单页表单，与网页同一方法无损转换。
 - `partial`：丢弃的答案以题目为单位列在 `dropped`（类型不对、选项不存在、日期无效、列表某行不是记录、财年某行不是整数等；评估日期读不出时用 `today` 并列 `au-simulationDate`；有范围的草稿带 `pathway` 时去掉并列 `au-pathway`）。列表、财年列表或组的内容全部被丢弃时回到未答；空的提名清单仍是"确认没有"。已完成的草稿过不了现在的校验时改回未完成。
 - `unreadable`：不是澳大利亚草稿、版本不认识、范围无效（空、有重复或不认识的路径），没有恢复任何内容。
+
+## 10. 日本（任务 213）
+
+日本整个问卷（永住 13 条、归化 10 条、再入国 3 条、家族滞在）已迁入。网页问卷页 `app/japan/simulate` 按 `steps` 与 `getQuestions` 渲染，编辑都交给 `applyEdit`；网页外壳仍用返回文案键的 `validateJapanStep`，与 `validateStep` 是同一份校验。
+
+### 10.1 模块与导入
+
+| 用途 | 模块 |
+|---|---|
+| 日本状态机 | `apps/web/lib/japan-machine.ts` 导出的 `japanMachine`（`country: 'jp'`、`version: 1`，满足 `QuestionnaireMachine<JapanDraft, JapanScope>`）；同文件另导出网页结果页与城镇游戏用的 `japanResult`、`japanFactCorrection`、`japanResultNotices` 和阻断项清单 `japanBlockers` |
+| 日本引擎（按国家） | `@uk-immigration/engine/japan`（`packages/engine/src/japan-entry.ts`，转导出包入口里的全部日本导出） |
+| 日本参数（按国家） | `@uk-immigration/policy-data/japan`（`packages/policy-data/src/parameters/japan.ts`，转导出 `japan2026_11`、`japanFull2026_11`、`japanImmigrationGuidance`、`japanRevocation2027_04`、`japanFamilyStay2027_04` 与家族滞在选项） |
+| 规则集元数据 | `apps/web/lib/japan-rule-sets.ts` 的 `japanRuleSets`（政策页在 `japan-policy.ts` 引用） |
+
+- 值导入只到达两个日本子路径、`i18n/countries/japan*.ts`、`i18n/machine.ts`、`lib/japan-{machine,draft,fields,stored-answers,rule-sets}.ts` 与 `lib/{dates,machine,source-link,sources,source-pages}.ts`；`apps/web/test/japan-machine.test.ts` 核对这张清单。日本引擎入口单独打包只含 `japan*.ts` 与 `dates`、`pilot`、`rule`（`packages/engine/test/index.test.ts`）。
+- `today` 用于：新草稿的模拟日期；みなし再入国的出境是否已到期；编辑返日时是否记为已返回（早于 `today` 且不晚于模拟日期）；宽松恢复时读不出的模拟日期。草稿规则（`japan-draft.ts`）不读当前日期，网页在调用处传 `today()`。
+
+### 10.2 草稿与范围
+
+```json
+{
+  "version": 1,
+  "answerFormat": "explicit",
+  "step": 0,
+  "completed": false,
+  "simulationDate": "2026-12-09",
+  "stayStart": "",
+  "trips": [],
+  "permanentResidence": { "routes": [], "evidence": {} },
+  "naturalisation": { "routes": [], "evidence": {} },
+  "reentry": [],
+  "scope": ["jp.pr"]
+}
+```
+
+- 草稿是引擎请求（`JpFullRequest`）加问卷的记录：所选路线在 `routes` 与 `reentry` 里（按勾选顺序），答案的日期绑定也写在草稿里（`residenceEvidenceOn`、`recordedReturnOn`、`revocationEvidenceOn`、家族滞在的 `…On` 与 `…ForFilingOn` 等）。隐藏的答案留在草稿里。App 把草稿当不透明 JSON 往返。
+- 范围：
+
+| `scope` | 名称 | 覆盖 |
+|---|---|---|
+| `jp.pr` | 永住 / Permanent residence | 全部 `jp.pr.*`：一般、配偶、子女、在日出生、定住者、难民、高度人才 70 与 80 点、J-Skip、国际保护、地域再生、构造改革特区、对日贡献；已持永住时第二栏的 `jp.pr.retention`（只说明，不给日期） |
+| `jp.nat` | 归化 / Naturalisation | 全部 `jp.nat.*`：一般、配偶（第7条）、第6条三项、第8条四项、第9条 |
+
+可同时传两者。锁定后：第 0 步的路线题只列范围内的路线，不问再入国路线与家族滞在；步骤只剩 `jp.pr` 的 0–4、`jp.nat` 的 0、1、5；结果两栏都只留范围内的路径，没有路径的栏去掉；`applyEdit` 不接受范围外的编辑。直接传入的带范围草稿若带着范围外的路线与答案（另一侧的路线与证据、再入国、家族滞在，如手工构造或旧数据），显示、编辑、校验、规范化答案与评估都当作没有，接受的编辑写回后草稿也不再带它们（review213-agy1）。用户在范围内仍选具体路线。不带范围的草稿就是网页的完整问卷。
+
+### 10.3 步骤、分段与题目
+
+| 步骤 | 标题 | 分段 |
+|---|---|---|
+| 0 | 模拟日期与申请路径 | `scenario`（无标题）：`jp-simulationDate`、`jp-stayStart`（选了永住或归化路线时）、`jp-applicationDate`、`jp-dateOfBirth`、`jp-routes`；`familyStay`（无标题，选了家族滞在时） |
+| 1 | 出境记录 | `history`（无标题）：`jp-history-note`、`jp-tripsForReentryOnly`（情景对比写入过时）、`jp-trips` |
+| 2 | 永住许可路径条件 | `filingDay`（无标题，`jp-filingDay-note`）；每条永住路线一个分段 `pr-<路线>` |
+| 3 | 在留身份、品行与公共义务 | `filingDay`、`prIdentity`、`prConduct`（可折叠） |
+| 4 | 永住的生计、语言与申请材料 | `filingDay`、`prFinances`、`prLanguage`、`prFiling` |
+| 5 | 帰化条件与材料 | `filingDay`、每条归化路线 `nat-<路线>`、`natDomicile`、`natIntegration`、`natFiling` |
+| 6 | 再入国与旅行证件 | `travel`（无标题，`jp-travel-note`）；每条再入国路线 `travel-<路线>` |
+
+步骤出现的条件同网页：1 要有永住或归化路线，2–4 要有永住路线，5 要有归化路线，6 要有再入国路线。
+
+题目 ID 与原网页表单元素 ID 相同：
+
+- 基本 `jp-<字段>`；路线题 `jp-routes`，选项值 `pr-<路线>`、`nat-<路线>`、`travel-<路线>`、`family-stay`（网页勾选框 ID 仍是 `jp-route-<选项值>`）；家族滞在 `jp-family-stay-<字段>`。
+- 行程 `jp-trips`，行 `jp-trips-<序号>`，行内 `jp-trips-<序号>-<字段>`，新冠特例组 `jp-trips-<序号>-covidReentry-<字段>`。
+- 路线 `jp-pr-<路线>-<字段>`、`jp-nat-<路线>-<字段>`、`jp-travel-<路线>-<字段>`；组内再接字段（`jp-pr-hsp70-current-on`、`jp-travel-ordinary-permit-expiresOn`），列表行接序号（`jp-pr-general-excluded-0-to`）。
+- 证据 `jp-pr-<字段>`、`jp-nat-<字段>`，如 `jp-pr-status-kind`、`jp-pr-affiliationNotices-0-notifiedOn`。
+- 说明文字（`note`）：`jp-history-note`、`jp-filingDay-note`、`jp-travel-note`，路线前缀接 `-talent-note`、`-filingDay-note`、`-noExtra-note`、`-departure-note`，家族滞在 `jp-family-stay-pendingDates-note`、`-sponsorDate-note`、`-recheck-note`、`-jointCourse-note`。
+
+| 日本字段 | 标准类型 |
+|---|---|
+| `boolean` | `boolean`（`yes`、`no`；"是否已出境"存 `null` 表示待确认，显示为未答） |
+| `choice` | `choice` |
+| `date` | `date` |
+| `status-date`（`statusStart`、`newStatusStart`） | `date` + `alternative`（`none`："尚未持有符合条件的资格"，草稿存 `'none'`） |
+| `notice`（申报日 `notifiedOn`） | `date` + `alternative`（`unreported`："已确认尚未申报"，草稿存 `null`） |
+| `number`、`integer` | `number`（`integer` 为 `false`、`true`，`min: 0`） |
+| `period`（`grantedPeriodMonths`） | `number`（整数）+ `alternative`（`indefinite`："无限期"） |
+| `group` | `group`（有必填项时 `hint` 是"本组可留空……"） |
+| `list` | `list`；行程与不计入期间（`excluded`）不能"确认没有"（`canConfirmNone: false`），删去最后一行留下空列表，空时为未答 |
+| 路线勾选 | `multiChoice`，`compact`，必填 |
+| 行程只用于再入国 | 只有一个选项（`yes`）的 `multiChoice` |
+| 说明文字 | `note` |
+| "与旧指南的起点相同"按钮 | `jp-pr-<路线>-newStatusStart` 的 `copy`（新版起点复制旧版起点） |
+
+### 10.4 编辑
+
+- 每次编辑后，草稿就是保存后再读回来的样子（`keepJapanRemovedAnswers`），`completed` 变为 `false`。网页交给问卷外壳时不带完成标记，外壳自己改为未完成。
+- `jp-routes`：`set` 整个数组（只含列出的选项值，不重复），`null` 清空全部路线。与当前选择的差别逐项写回（先去掉，再按数组顺序加上），每一项与网页勾选一次相同；新加的みなし再入国路线带 `alreadyDeparted: null`。
+- 替代值：`set` 题目的 `alternative.value`（`none`、`unreported`、`indefinite`），`null` 清空。
+- 联动与作废同原网页：
+  - 改模拟日期或拟递交日：只对原候选受理日成立的答案（在日、在留有效、人才积分当天证据与持续保持、配偶仍为日本国民配偶、普通再入国的合法在留与递交日答案等）重新绑定或清空，未确认的みなし出境声明清空。
+  - 行程改出境日：清空出境方式、再入国许可效力、续期待决与特別永住身份；改出境方式：清空再入国许可效力与特別永住身份；改返日：清空再入国许可效力。返日早于 `today` 且不晚于模拟日期时记为已返回（`recordedReturnOn`）。
+  - 再入国路线改出境日：清空与这次出境绑定的答案，みなし的"是否已出境"回到待确认；"是否已出境"改为否时清空出境声明，答了出境声明即视为已出境。
+  - 同一趟行程在出境记录与再入国路线里共用的答案（在留届满日、续期是否待决、处分日、特別永住身份、实际重新上陆日），一处修改同步到对应记录（`editJapanTripAnswer`）；新冠特例组的答案记下所对应的出境日与返日，没有永住路线读特例时改实际重新上陆日会去掉隐藏的特例答案。
+  - 人才积分快照改参考日时整组重填；在留资格类别改为经营・管理以外时清空经营・管理证据。
+  - 家族滞在的答案、永住撤销栏五题（`criminalHistory`、`listedOffenceSentence`、`revocationDuties`、`unpaidReason`、`otherPublicChargeIssues`）都记下作答所对应的日期。
+- 未知或当前不显示的题目、题目不接受的值：返回原草稿。
+
+### 10.5 校验
+
+`validateStep` 是网页的 `validateJapanStep`（`japanStepErrors`，草稿不显示的步骤没有错误），错误键是题目 ID。少数错误报在没有题目的记录上（如家族滞在的 `jp-family-stay-sponsorStatusOn`），只能在总提示里显示。`getQuestions` 的 `error` 和"当天是否已经出境？"是否给出都按当前草稿的校验；何时显示由 App 决定。网页同原页面：错误只显示外壳传入的上次检查结果；出境日在未来却答了"已出境"时，这一题只在上次检查的错误里有 `jp-travel-deemed-departureOn: jp.error.futureFact` 时显示。
+
+### 10.6 结果
+
+| 栏 | 规则集 | `status` | App 日期提醒 |
+|---|---|---|---|
+| `jp.current-law-2026-11` 日本现行及已公布规则 | `LAW` | `CURRENT_LAW` | 开 |
+| `jp.pr-revocation-2027-04` 修正入管法 | `LAW` | `IN_FORCE_FUTURE_VERSION`，`effectiveFrom: 2027-04-01` | 不开 |
+
+- 第二栏只在选了永住路线或家族滞在时出现：永住路径是现行栏同一份递交评估的副本，另加获批后才适用的取消事由（`kind: 'afterApproval'`）；已持永住时只有 `jp.pr.retention`。两栏的日期与回写判断相同。
+- `resultNotes`：第二栏有永住路径时给"第二栏显示已立法的永住取消规则……"，有家族滞在时给家族滞在的说明（`jp.result.reformNotice`、`jp.result.familyStayReformNotice`）。
+- 短路：问卷须先更正的事实（`departure-conflict`、`filing-after-permit`、`future-fact-date`、`renewal-before-departure`）给 `shortCircuit`，`sources: []`（这是问卷更正，不是法律结论），`columns: []`。
+- 检查项的金额按语言分组（`Intl.NumberFormat`）；来源同第 6 节。
+
+日期：
+
+| 路径 | 日期 | 类型 | 回写 / 阻断项 | 所在栏与规则集状态 |
+|---|---|---|---|---|
+| `jp.pr.*`、`jp.nat.*` | `earliestDate`：已评估的条件在拟递交日（窗口休息时顺延）都满足 | `filing` | 是，不查阻断 | 永住两栏；归化只在现行栏（`CURRENT_LAW`） |
+| `jp.pr.*`（13 条） | `timeEarliestDate`：只按在留年限 | `timeOnly` | 下表的阻断项在那一天有 `NOT_MET` 时不回写 | 两栏（`CURRENT_LAW`、`IN_FORCE_FUTURE_VERSION`），判断相同 |
+| `jp.nat.general`、`jp.nat.spouse` | `timeEarliestDate`：只按住所、在留年限 | `timeOnly` | 同上 | 现行栏 |
+| 其余归化路径（第6、8、9条） | 只有 `filing` | — | — | 现行栏 |
+| `jp.reentry.ordinary` | `earliestDate`：再入国许可的递交日 | `filing` | 是 | 现行栏 |
+| `jp.reentry.deemed` | 出境日（`travelDate` 的 `departure`） | `travel` | 否 | 现行栏 |
+| `jp.reentry.refugee-travel-document` | 能确认时的返日期限（`returnDeadline`） | `travel` | 否 | 现行栏 |
+| `jp.family-stay`、`jp.pr.retention` | 不给日期 | — | — | 第二栏 |
+
+`jp.pr.retention`（已持永住）在 `jp.pr` 范围内，只是说明：不给日期，App 可作为说明显示。
+
+- `timeOnly` 在路径状态为待确认或未满足时也给出；同一条路径已有 `filing` 时不另给（同加拿大）。路径 `NOT_APPLICABLE`（如已是日本国民、已持永住）时不给日期。
+- 回写只被结构性障碍阻断：路径不适用、缺少或失去前置身份、法定要件中的品行与宪法条件。准备事项不阻断：材料、费用、保证人、日语与融入、收入与缴费、现持在留期间是否最长、考试、面谈等。
+
+| 路径 | 阻断项 | 依据 |
+|---|---|---|
+| 全部永住路线 | `jp.pr.lawful-filing-status`：只看是否持有在留资格（答了没有资格或资格无效，或该资格当天尚未设立）；到期日在任何一天都按可续期、不计，在境与否不阻断 | 入管法第20条第6項、第22条、第22条の2（SRC-110）；永住許可申請手续（SRC-119） |
+| 全部永住路线 | `jp.pr.good-conduct`：素行善良（配偶、子女依第22条第2項但书免除时为不适用） | 入管法第22条第2項（SRC-110 第22条第2項；2027-04-01 起 SRC-441）；SRC-113 1(1)；指南第2の3（SRC-114） |
+| 配偶、子女 | `jp.pr.qualifying-family`：日本人、永住者或特別永住者的配偶、子女 | 第22条第2項（SRC-110 第22条第2項；2027-04-01 起 SRC-441）；SRC-113 2(1)；指南第3の1（SRC-114）；SRC-450 |
+| 在日出生 | `jp.pr.birth-acquisition`：在日出生取得在留资格 | 入管法第22条の2・第22条の3（SRC-110）；国籍法第2条（SRC-111）；SRC-451 |
+| 定住者 | `jp.pr.long-term-resident`：持定住者资格 | 旧指南 2(2)（SRC-113）；指南第3の2（SRC-114） |
+| 难民 | `jp.pr.recognised-protection`：难民或补完的保护认定 | 入管法第61条の2・第61条の2の14（SRC-110）；SRC-113 2(3)；SRC-114 第3の3 |
+| 国际保护 | `jp.pr.international-protection`：国际机构推荐与获准上陆 | 第22条第2項（SRC-110 第22条第2項；2027-04-01 起 SRC-441）；入管法施行规则第22条第4項（SRC-440） |
+| 高度人才 70、80 点 | `jp.pr.hsp-current-points`、`jp.pr.hsp-history`：递交日与回溯日的积分 | 高度専門職省令与积分表（SRC-448）；SRC-113 2(6)–(7)；SRC-114 第3の6–7 |
+| J-Skip | `jp.pr.j-skip-current`、`jp.pr.j-skip-history`：递交日与回溯日的基准或认定 | 特別高度人材省令（SRC-449）；SRC-113 2(8)；SRC-114 第3の8 |
+| 地域再生、构造改革特区、对日贡献 | `jp.pr.regional-regeneration`、`jp.pr.structural-zone`、`jp.pr.recognised-contribution`：获认定的计划、特区事业或贡献 | SRC-113 2(4)–(5)；SRC-114 第3の4・5・9、第4；SRC-453；SRC-458 |
+| 在日出生以外的永住路线 | `jp.pr.special-permission`：获指定的在留或上陆特别许可时，特例路线不适用新版特例；一般与国际保护路线须在许可后按一般路径连续在留满 10 年，那一天未满即阻断（review213-agy1）。2027-04-01 新版指南起才核对；没有特别许可或答"没有"时不会是 `NOT_MET` | 入管法第12・50条（SRC-110）；指南第3 注5（SRC-114） |
+| `jp.nat.general` | `jp.nat.foreign-national`（外国人申请）、`jp.nat.lawful-domicile`（合法住所，只在证据日答了没有时）、`jp.nat.age-and-capacity`（年龄与本国法能力）、`jp.nat.good-conduct`（素行善良）、`jp.nat.constitutional-condition`（宪法遵守） | 国籍法第2–4・17条、第5–8条、第5条第1項第2・3・6号（SRC-111）；国籍Q&A Q9（SRC-117） |
+| `jp.nat.spouse` | 同上但不含年龄与能力（第7条放宽），另加 `jp.nat.spouse-article-7`（日本国民的配偶） | 国籍法第7条（SRC-111） |
+
+阻断项按日期当天核对：以该日期为递交日、只评该路线再算一次（不评第二栏与家族滞在），取现行栏的检查项，有 `NOT_MET` 即阻断。那一天落在周末、节假日或年末年初闭厅日时，同引擎顺延到下一个受理日（`nextCounterFilingDay`；窗口开放情况待确认时不顺延），按顺延后的日子判断是不是证据日（review213-agy1）。按另一递交日作答的答案（候选受理日的在日、在留有效、人才积分当天证据、配偶仍婚、在日住所等）在那一天读为待确认，不阻断；现持在留资格的到期日在任何一天（包括证据日，即拟递交日）都不计（续期是准备事项），"没有资格"等回答照常读入。`jp.pr.lawful-filing-status` 的状态还含递交当天在日本（证据日的回答、行程覆盖该日），这是递交的安排，不是结构性障碍：阻断只看顺延后那一天的在留资格（`japanPrStatusValid` 为 `false`），路径本身的状态与检查项不变。`jp.nat.lawful-domicile` 同理：引擎的合法住所还含当天在日本（证据日答不在日本、行程覆盖该日），阻断只在顺延后的递交日就是证据日、且答了没有合法住所（`lawfulDomicile: false`）时成立。`jp.nat.age-and-capacity`：申请人在证据日未满本国法成年年龄（路线的 `homeMajorityAge`，未填时用国籍法第5条第1項第2号的年龄参数）时，"无本国法行为能力"的回答只对证据日成立，在其他日子读为待确认（到那一天可能已成年）；在证据日已成年的人的这一回答在任何一天照常读入。`jp.nat.nationality-loss`（防止重国籍，国籍法第5条第1項第5号）不列为阻断项：第5条第2項允许法务大臣在本人意愿无法失去原国籍时放宽，是否认可在申请审查中决定，递交前无法确认，所以不是那一天的结构性障碍；放弃原国籍属递交后可办的准备事项。例：构造改革特区路线自 2027-04-01 新版指南起才有（SRC-114），在留年限在此前满足时，那一天被 `jp.pr.structural-zone` 阻断；在此后满足时不阻断。
+
+### 10.7 本地存取
+
+`encodeStoredDraft(draft)` → `{ country: 'jp', draft }`，草稿原样保存（JSON 往返无损）。
+
+| `status` | 日本 |
+|---|---|
+| `intact` | 网页的本机读取规则（`decodeStoredJapanDraft`）原样读出，同网页会整理旧形状（未确认的出境声明、只有许可效力没有出境方式的旧行程、停在行程步的旧再入国草稿），不列入 `dropped` |
+| `migrated` | 不出现（只有第 1 版） |
+| `partial` | 范围外的答案已丢弃、有答案不再合乎题目已丢弃，或已完成的草稿过不了校验已改回未完成（此时 `dropped` 可以为空） |
+| `unreadable` | 不是日本草稿、版本不是 1、`answerFormat` 不认识、范围无效或为空，或没有任何答案（行程、再入国、永住、归化都不是应有的形状） |
+
+- 范围外的答案列为 `jp-routes`（选择改了）、有作答的路线 `jp-<组>-<路线>`、非空证据 `jp-pr` 或 `jp-nat`、有作答的家族滞在 `jp-family-stay`。
+- 其余丢弃以题目为单位：类型不对、选项不存在、日期无效、列表某行不是记录（`jp-trips-1`）、未知或重复的路线（`jp-routes`）、撤销栏答案的日期记录无效（连同答案，`jp-pr-<字段>`）。列表、组的内容全部被丢弃时回到未答；模拟日期读不出时用 `today`。
+- 装答案的容器形状不对时整段丢弃并列出（review213-agy1）：永住或归化一侧不是对象（`jp-pr`、`jp-nat`），路线不是数组（`jp-routes`，再入国路线同），撤销栏的日期记录整个不是对象（视为每个日期都无效，它所记的答案连同丢弃，`jp-pr-<字段>`；没有这些答案时没有可列的题目）。
+- 范围以草稿里的 `scope` 为准。网页的分享链接与本机草稿仍用严格读取，并去掉 `scope`：带范围的草稿在网页上按普通草稿打开。

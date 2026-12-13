@@ -37,6 +37,7 @@ export type FieldType =
   | 'group'
   | 'set'
   | 'list'
+  | 'note'
   | 'month';
 
 /**
@@ -124,6 +125,8 @@ export type Question = QuestionBase &
         /** New Zealand: a list of values, whose new rows are blank numbers. */
         rowType?: 'number';
       }
+    /** Text shown among the questions. It takes no answer. */
+    | { type: 'note' }
     /** A year and month, `YYYY-MM`. */
     | { type: 'month'; value?: string }
   );
@@ -358,4 +361,24 @@ export function sortedKeys<T>(value: T): T {
       .sort()
       .map((key) => [key, sortedKeys((value as Record<string, unknown>)[key])]),
   ) as T;
+}
+
+// ---------- Additions for Japan (task 213) ----------
+
+/** Optional parts some questions carry (merged into QuestionBase). */
+interface QuestionBase {
+  /**
+   * `date` and `number`: a checkbox that answers with a stated alternative
+   * instead of a value, such as "none yet" or "indefinite". `set` its
+   * `value` to choose it; `null` clears the question. While `chosen`, the
+   * question has no `value`.
+   */
+  alternative?: { value: string; label: string; chosen: boolean };
+  /** A button that copies another answer into this one: `set` its `value`. */
+  copy?: { label: string; value: string };
+  /**
+   * `multiChoice`: the web shows the option groups compactly, in columns
+   * on wide screens. The app may ignore it.
+   */
+  compact?: boolean;
 }

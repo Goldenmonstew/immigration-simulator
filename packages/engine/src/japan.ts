@@ -1,8 +1,8 @@
+import type { SourceRef } from '@uk-immigration/policy-data';
 import {
   japan2026_11 as jp,
   japanFull2026_11,
-} from '@uk-immigration/policy-data';
-import type { SourceRef } from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import {
   addDays,
   addMonths,

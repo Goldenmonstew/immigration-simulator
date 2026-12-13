@@ -3,7 +3,7 @@ import {
   japanFamilyStay2027_04,
   japanFull2026_11,
   japanRevocation2027_04,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import { t, type TranslationKey } from '../i18n';
 import {
   prRouteFields,
@@ -11,7 +11,8 @@ import {
   travelRouteFields,
 } from './japan-fields';
 import { japanRevocationRules, japanRules } from './japan-policy-rules';
-import { withPolicySources, type PolicyRuleSet } from './policy';
+import { japanRuleSets } from './japan-rule-sets';
+import { withPolicySources } from './policy';
 
 function title(key: TranslationKey) {
   return { 'zh-CN': t(key), en: t(key, 'en') };
@@ -19,36 +20,8 @@ function title(key: TranslationKey) {
 
 const time = japan2026_11.values;
 const full = japanFull2026_11;
-const set: PolicyRuleSet = {
-  id: full.ruleSetId,
-  title: title('jp.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    { srcId: 'SRC-110', locator: '第22条、第26条、第26条の2、第61条の2の15' },
-    { srcId: 'SRC-111', locator: '第5–10条' },
-    ...time.prStayYears.sources,
-  ],
-};
-
 const revocation = japanRevocation2027_04;
-const reformSet: PolicyRuleSet = {
-  id: revocation.ruleSetId,
-  title: title('jp.policy.revocationTitle'),
-  kind: 'LAW',
-  status: 'IN_FORCE_FUTURE_VERSION',
-  effectiveFrom: revocation.values.effectiveFrom.value,
-  effectiveFromStatus: title('jp.policy.enactedFrom'),
-  sources: [
-    {
-      srcId: 'SRC-441',
-      locator: '第22条第2項、第22条の4第1項第8・9号、第22条の6、附則第25条',
-    },
-    ...revocation.values.effectiveFrom.sources,
-    { srcId: 'SRC-630', locator: '第1–第4 (p2–p11)' },
-    { srcId: 'SRC-631', locator: 'Q1–Q17' },
-  ],
-};
+const [set, reformSet] = japanRuleSets;
 
 const longest = full.values.longestPeriod;
 const statusSummary = (locale: 'zh-CN' | 'en') =>
