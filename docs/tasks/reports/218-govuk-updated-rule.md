@@ -10,11 +10,11 @@
 改动内容：
 
 - `packages/policy-data/scripts/check-sources.mjs`
-  - `renderedElements` 为 `www.gov.uk` 添加页头日期规则（任务 223 收紧）。"Updated:" 项以 `data-ga4-link` 值含 `content history` 的 `dd.gem-c-metadata__definition` 识别。紧邻 "See all updates" 链接前的文字节点只有日期和连字符时，才略过日期。带正文的日期和其他元数据项照常比较。
+  - `renderedElements` 为 `www.gov.uk` 添加页头日期规则（任务 223 收紧）。"Updated:" 项以 `data-ga4-link` 值含 `content history` 的 `dd.gem-c-metadata__definition` 识别。整个 `dd` 的归一化正文须恰好有两个文字节点，依次为日期加连字符和 `See all updates`，才略过独立节点中的日期。链接文字外包一层 `<span>` 仍可识别。含附加说明的条目及其他元数据项照常比较。
   - `govukContentBody(json)` 解析 JSON 后略过顶层 `updated_at` 与 `links.manual` 数组对象项的 `public_updated_at`。其他链接关系、顶层 `public_updated_at`、`details.body`、`details.change_history` 照常比较。`links` 缺失或为 `null`、`manual` 非数组、数组项为非对象时，保留这些数据继续比较。`normalizerFor` 的 `.json` 分支对 `https://www.gov.uk/api/content/` 开头的地址使用它。
 - `packages/policy-data/test/check-sources.test.mjs`：新增两个测试。
-  - 单独更新页头日期为 `markup-only`。同一 "Updated:" 项里带说明的日期、"Applications close:" 和 "Published:" 等其他项的日期、正文日期及其他站点同样页面的日期变化均为 `changed`。
-  - Content API 只改 `updated_at` 与 `links.manual[0].public_updated_at` 为 `markup-only`。`links` 结构异常时，只改顶层 `updated_at` 也为 `markup-only`。正文、变更记录、顶层和 `links.related` 的 `public_updated_at` 变化，以及其他站点同名字段变化均为 `changed`。
+  - 单独更新页头日期为 `markup-only`，链接文字包 `<span>` 时亦然。同一 "Updated:" 项里带说明的日期（包括说明与日期被 `<span>` 隔开）、"Applications close:" 和 "Published:" 等其他项的日期、正文日期及其他站点同样页面的日期变化均为 `changed`。
+  - Content API 只改 `updated_at` 与 `links.manual[0].public_updated_at` 为 `markup-only`。`links` 结构异常时，只改顶层 `updated_at` 也为 `markup-only`。正文、变更记录、顶层和 `links.related` 的 `public_updated_at` 变化、`links.manual` 为对象时其中的 `public_updated_at` 变化，以及其他站点同名字段变化均为 `changed`。
 
 ## 2. 怎么验证的
 

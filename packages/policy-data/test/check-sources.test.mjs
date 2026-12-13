@@ -1220,8 +1220,10 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
       '2010:310810B1PKH12.10.0',
       suffix,
     );
-  const plain = (suffix) =>
+  const citationParagraph = (suffix) =>
     `<p>BVerwG, Urteil vom 16.08.2011 -  1 C 12.10 - ${suffix}${ecli('2011:160811U1C12.10.0')}</p>`;
+  const untitledCitation = (suffix) =>
+    `<div class="text-wrapper">${citationParagraph(suffix)}</div>`;
   const wrapper = (suffix) =>
     `<div class="text-wrapper"><p>Urteil vom 16.08.2011 -  1 C 12.10 - ${suffix}</p></div>`;
   const reasons = (suffix, reference) =>
@@ -1251,9 +1253,22 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
       url,
     ],
     // The same wording outside div.text-wrapper.
-    [page(plain('')), page(plain('BVerwG-RD  ')), url],
+    [page(citationParagraph('')), page(citationParagraph('BVerwG-RD  ')), url],
     // A div.text-wrapper without an ECLI.
     [page(wrapper('')), page(wrapper('BVerwG-RD')), url],
+    // The exact citation within the reasons, or in an untitled list item.
+    [
+      page(`<h2>Gründe</h2>${untitledCitation('')}`),
+      page(`<h2>Gründe</h2>${untitledCitation('BVerwG-RD ')}`),
+      url,
+    ],
+    [
+      page(`<ul class="accordeon"><li>${untitledCitation('')}</li></ul>`),
+      page(
+        `<ul class="accordeon"><li>${untitledCitation('BVerwG-RD ')}</li></ul>`,
+      ),
+      url,
+    ],
     // An ECLI in the reasons, in the same text node or in a separate one.
     ...[`[ECLI:DE:BVerwG:${reference}]`, ecli(reference)].map(
       (citationText) => [
@@ -1278,20 +1293,39 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
 });
 
 test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered date', () => {
-  const metadata = (published, updated, note = '') =>
+  const metadata = (published, updated, note = '', link = 'See all updates') =>
     `<div data-module="metadata" class="gem-c-metadata gem-c-metadata--inverse"><dl class="gem-c-metadata__list"><dt class="gem-c-metadata__term">From:</dt><dd class="gem-c-metadata__definition"><a href='/government/organisations/home-office' class='govuk-link'>Home Office</a></dd><dt class="gem-c-metadata__term">Published:</dt><dd class="gem-c-metadata__definition">${published}</dd><dt class="gem-c-metadata__term">Updated:</dt><dd class="gem-c-metadata__definition" data-module="ga4-link-tracker" data-ga4-link='{"event_name":"navigation","type":"content history","section":"Top"}'>
-      ${updated} - ${note}<a href='/guidance/immigration-rules/updates' class='govuk-link'>See all updates</a>
+      ${updated} - ${note}<a href='/guidance/immigration-rules/updates' class='govuk-link'>${link}</a>
     </dd></dl></div>`;
   const closing = (date) =>
     `<dl><dt>Applications close:</dt><dd class="gem-c-metadata__definition" data-ga4-link='{"type":"application"}'>${date} - <a href="/updates">See all updates</a></dd></dl>`;
   const notice = (text) =>
     metadata('25 February 2016', '30 November 2026', text);
+  const datedNotice = (effective) =>
+    metadata(
+      '25 February 2016',
+      `30 November 2026 <span>New eligibility starts on </span>${effective}`,
+    );
   const url =
     'https://www.gov.uk/guidance/immigration-rules/immigration-rules-appendix-long-residence';
   expect(
     status(
       page(metadata('25 February 2016', '30 November 2026')),
       page(metadata('25 February 2016', '10 December 2026')),
+      url,
+    ),
+  ).toBe('markup-only');
+  expect(
+    status(
+      page(metadata('25 February 2016', '30 November 2026')),
+      page(
+        metadata(
+          '25 February 2016',
+          '10 December 2026',
+          '',
+          '<span>See all updates</span>',
+        ),
+      ),
       url,
     ),
   ).toBe('markup-only');
@@ -1312,6 +1346,12 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
     [
       page(notice('<span>1 January 2027 - New eligibility starts.</span>')),
       page(notice('<span>27 January 2027 - New eligibility starts.</span>')),
+      url,
+    ],
+    // An effective date before the link, separated from its note by a tag.
+    [
+      page(datedNotice('1 January 2027')),
+      page(datedNotice('27 January 2027')),
       url,
     ],
     // A standalone date elsewhere in the item, away from the update link.
@@ -1411,6 +1451,9 @@ test('task 218: GOV.UK Content API ignores the manual refresh timestamps', () =>
       json(before, JSON.stringify({ ...refreshed, title: 'New title' }), url),
     ).toBe('changed');
   }
+  const malformedManual = (timestamp) =>
+    JSON.stringify({ links: { manual: { public_updated_at: timestamp } } });
+  expect(json(malformedManual('a'), malformedManual('b'), url)).toBe('changed');
 });
 
 test('review120-4: entities are decoded once; &amp;euro; is not €', () => {
