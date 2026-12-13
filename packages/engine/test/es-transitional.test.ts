@@ -832,3 +832,31 @@ describe('task 221 risk 6: SW 21.2(a) decides without the current SOC code', () 
     );
   }
 });
+
+// Codex review of task 221 (review221-1), problem 4: the first grant, from
+// 2025-06-01 with a CoS of 2025-04-01, may have been applied for before the
+// cut-off and may be in this job, so arriving after the cut-off does not
+// settle the Table 3a arrangement on its own.
+describe('review221-1 problem 4: the first grant in the period keeps the Table 3a rule open', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const episodes = (socCode: string | undefined, cos = '2025-04-01') => [
+      grant('2025-06-01', '2027-05-31', socCode, {
+        sponsorshipCertificateDate: cos,
+      }),
+      grant('2027-06-01', '2031-05-31', '6112'),
+    ];
+    const at = (list: ImmigrationEpisode[]) =>
+      ruleAt(esTransitionalHealthEducation, list, '2030-06-01', locale);
+    const open = at(episodes(undefined));
+    expect(pd(open)).toMatchObject({ status: 'UNKNOWN', ...NO_PD });
+    expect(open.explanation).toContain(
+      locale === 'en'
+        ? 'the SOC 2020 code for the Skilled Worker permission from 2025-06-01'
+        : '2025-06-01 起那段 Skilled Worker 许可的 SOC 2020 代码',
+    );
+    // Filling in the job gives the same answer.
+    expect(at(episodes('6112')).status).toBe('UNKNOWN');
+    // A CoS from the cut-off rules the first grant out as well.
+    expect(at(episodes('6112', '2025-05-20')).status).toBe('FAIL');
+  });
+});

@@ -522,8 +522,16 @@ export const esTransitionalHealthEducation = defineRule(
         `The cut-off is taken as the Immigration White Paper publication date, ${cutoff}. Under SRC-814 SW 21.2(a) and (b)(ii), the continuous Skilled Worker permission is entirely in Appendix Skilled Occupations Table 3a jobs and includes a grant applied for before the cut-off.`,
       ),
     ];
-    // Entering the route after the cut-off settles the case (review205-3).
-    if (arrived >= cutoff && first.validFrom !== arrived) {
+    const period = qualifyingPeriod(timeline, simulationDate, table3a);
+    // Entering the route after the cut-off settles the case (review205-3)
+    // for grants after the first permission. The first permission itself,
+    // if in the period, may be this job applied for before the cut-off, so
+    // the whole period decides (review221-1 problem 4).
+    if (
+      arrived >= cutoff &&
+      first.validFrom !== arrived &&
+      period.episodes.every((e) => e.validFrom > arrived)
+    ) {
       return {
         status: 'FAIL',
         explanation: L(
@@ -533,15 +541,15 @@ export const esTransitionalHealthEducation = defineRule(
         assumptions,
       };
     }
-    const period = qualifyingPeriod(timeline, simulationDate, table3a);
     if (period.outside)
       return { ...outsideFailure(L, period, false), assumptions };
     const facts = appliedBeforeCutoff(timeline, period, cutoff);
     const { applied, earliest, from, windowed, missingCos } = facts;
     const start = earliest.validFrom;
-    const scope = windowed
-      ? inPeriod(L, from)
-      : L('Table 3a 职业的许可', 'Permission in Table 3a jobs');
+    const scope =
+      windowed || start < inJob
+        ? inPeriod(L, from)
+        : L('Table 3a 职业的许可', 'Permission in Table 3a jobs');
     // SW 1.2(d): the CoS is issued before the application.
     if (applied === false)
       return {
@@ -577,7 +585,8 @@ export const esTransitionalHealthEducation = defineRule(
     return {
       status: 'UNKNOWN',
       explanation:
-        (windowed
+        // An earlier grant without a SOC code may start the period.
+        (windowed || start < inJob
           ? L(
               `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
               `${scope} starts on ${start}, on or after the ${cutoff} cut-off. SRC-814 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
