@@ -826,25 +826,20 @@ function travelPath(
         ),
       ),
     );
-    // RV3.20.1: 24 months from the grant of the current resident visa. A
-    // visa is issued on each arrival on an Australian basis (R5.30.1), so
-    // there the current one is the latest.
-    const currentGrant = australian ? pr.australianPrvGrantedOn : r.granted;
-    const elapsed = currentGrant
-      ? daysBetween(currentGrant, ctx.date)
-      : undefined;
-    // With the basis unconfirmed a later visa issued on arrival could be the
-    // current one, so only a resident visa granted within the period decides.
-    const inAustralianPeriod =
-      australian === null &&
-      elapsed !== undefined &&
-      elapsed > time.prvHeldDays.value
-        ? undefined
-        : atMost(elapsed, time.prvHeldDays.value);
+    // RV3.20.1: only for a resident visa held because of Australian status
+    // (a), for 24 months from the grant of the current one (b). A visa is
+    // issued on each arrival on that basis (R5.30.1), so the current one is
+    // the latest; with the basis unconfirmed its grant is not known.
+    const elapsed =
+      australian && pr.australianPrvGrantedOn
+        ? daysBetween(pr.australianPrvGrantedOn, ctx.date)
+        : undefined;
+    const inAustralianPeriod = atMost(elapsed, time.prvHeldDays.value);
     const notUsedBefore =
       t.previouslyUsedAustralianVariation === undefined
         ? undefined
         : !t.previouslyUsedAustralianVariation;
+    const australianVariation = all(inAustralianPeriod, notUsedBefore);
     const basis = t.variationBasis;
     // The other requirements of RV3.20.5 and RV3.20.10.
     const special =
@@ -867,7 +862,14 @@ function travelPath(
           : undefined;
         break;
       case 'australian':
-        extended = all(inAustralianPeriod, notUsedBefore);
+        // Another resident visa cannot give it; unconfirmed, only what both
+        // readings give is kept.
+        extended =
+          australian === undefined
+            ? false
+            : australian || australianVariation === false
+              ? australianVariation
+              : undefined;
         break;
       case 'partner':
       case 'secondment':
@@ -936,7 +938,7 @@ function travelPath(
         ? cannotGetPrv(permanent) === undefined &&
           changes(longer(special), longer(false))
         : basis === 'australian' &&
-          inAustralianPeriod === undefined &&
+          extended === undefined &&
           changes(longer(notUsedBefore), longer(false)));
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
@@ -1052,8 +1054,8 @@ function travelPath(
                       'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
                     )
                   : ctx.L(
-                      `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自当前居民签证获批日起算，凭澳大利亚身份到埠获发的是最近一张；所依据的居民签证是否这样获发尚未确认，起算日待定。`,
-                      `Under the Australian provision the ${travel.extendedMonths} months run from the grant of your current resident visa, which is the latest one if issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so the start date is open.`,
+                      `按澳大利亚依据变更的 ${travel.extendedMonths} 个月只适用于凭澳大利亚身份获发的居民签证，自最近一张到埠签证获批日起算；所依据的居民签证是否这样获发尚未确认，特别期限能否适用待定。`,
+                      `The Australian provision's ${travel.extendedMonths} months apply only to a resident visa held because of Australian status, from the grant of the latest one issued on arrival. Whether yours was issued that way is not confirmed, so the special period is open.`,
                     )
               }`,
               pendingDetails: [

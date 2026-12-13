@@ -3920,8 +3920,8 @@ describe('task 224: the Australian variation counts from the grant of the curren
   });
   const note = {
     'zh-CN':
-      '按澳大利亚依据变更的 24 个月自当前居民签证获批日起算，凭澳大利亚身份到埠获发的是最近一张；所依据的居民签证是否这样获发尚未确认，起算日待定。',
-    en: 'Under the Australian provision the 24 months run from the grant of your current resident visa, which is the latest one if issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so the start date is open.',
+      '按澳大利亚依据变更的 24 个月只适用于凭澳大利亚身份获发的居民签证，自最近一张到埠签证获批日起算；所依据的居民签证是否这样获发尚未确认，特别期限能否适用待定。',
+    en: "The Australian provision's 24 months apply only to a resident visa held because of Australian status, from the grant of the latest one issued on arrival. Whether yours was issued that way is not confirmed, so the special period is open.",
   };
 
   it.each(['zh-CN', 'en'] as const)(
@@ -3945,20 +3945,18 @@ describe('task 224: the Australian variation counts from the grant of the curren
           ),
         ),
       ).toEqual({ longer: 'MET', months: 12, open: false });
-      // Another resident visa: its own grant, as before.
-      expect(outcome(travel(australianBasis, req, prvReady))).toEqual({
-        longer: 'MET',
-        months: 12,
-        open: false,
-      });
-      expect(
-        outcome(
-          travel(australianBasis, {
-            ...req,
-            residentVisa: { granted: '2026-01-01', category: 'general' },
-          }),
-        ),
-      ).toEqual({ longer: 'MET', months: 24, open: false });
+      // review224-1: another resident visa is not held because of
+      // Australian status (RV3.20.1(a)), however recent its grant.
+      for (const granted of ['2020-01-01', '2026-01-01'])
+        expect(
+          outcome(
+            travel(
+              australianBasis,
+              { ...req, residentVisa: { granted, category: 'general' } },
+              prvReady,
+            ),
+          ),
+        ).toEqual({ longer: 'MET', months: 12, open: false });
     },
   );
 
@@ -3966,23 +3964,11 @@ describe('task 224: the Australian variation counts from the grant of the curren
     'leaves the start open, with PD-545, only where an unconfirmed basis changes the result (%s)',
     (locale) => {
       const req = settled(locale);
-      // Granted in 2020: a later visa issued on arrival could still give 24.
+      // Issued on arrival it could give 24 months, otherwise not
+      // (review224-1: RV3.20.1(a)).
       const open = travel(australianBasis, req, unconfirmed);
       expect(outcome(open)).toEqual({ longer: 'MET', months: 12, open: true });
       expect(check(open, 'NZ-P1-3').explanation).toContain(note[locale]);
-      // Granted within the period: 24 months whichever visa is current.
-      expect(
-        outcome(
-          travel(
-            australianBasis,
-            {
-              ...req,
-              residentVisa: { granted: '2026-01-01', category: 'general' },
-            },
-            unconfirmed,
-          ),
-        ),
-      ).toEqual({ longer: 'MET', months: 24, open: false });
       // Used once already: no period to start.
       expect(
         outcome(
@@ -4289,6 +4275,66 @@ describe('task 224: a variation reads the validity of the visa actually held', (
           'NZ-P1-2',
         ).status,
       ).toBe('MET');
+    },
+  );
+});
+
+// Task 224 (Codex review224-1, problem 2): RV3.20.1(a) covers only a resident
+// visa held (or deemed held) because of Australian citizenship or permanent
+// residence. Choosing the Australian basis for the variation does not show
+// that: another resident visa gets no special period (SRC-230 and SRC-677
+// RV3.20.1).
+describe('task 224: the Australian variation needs a resident visa held because of Australian status', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // A first resident visa granted on 2026-10-01, in New Zealand since.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [],
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives no special period to another resident visa (%s)',
+    (locale) => {
+      const other = travel(australianBasis, req(locale), prvReady);
+      expect(check(other, 'NZ-P1-3').status).toBe('NOT_MET');
+      expect(check(other, 'NZ-P1-3').explanation).not.toMatch(
+        /24 (个月|months)/,
+      );
+      // Nor to a resident visa of another category, which the Australian
+      // basis questions do not reach.
+      const parent = travel(
+        australianBasis,
+        {
+          ...req(locale),
+          residentVisa: { granted: '2026-10-01', category: 'parent' },
+        },
+        { ...prvReady, australianPrvBasis: undefined },
+      );
+      expect(check(parent, 'NZ-P1-3').status).toBe('NOT_MET');
+      // Issued on arrival on 2026-10-01, it does.
+      const arrival = travel(australianBasis, req(locale), {
+        ...prvReady,
+        australianPrvBasis: 'on-arrival',
+        australianPrvGrantedOn: '2026-10-01',
+        australianPrvVerifiedOn: '2027-05-29',
+      });
+      expect(check(arrival, 'NZ-P1-3')).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+            : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      });
     },
   );
 });
