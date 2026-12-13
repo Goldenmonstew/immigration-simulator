@@ -311,5 +311,21 @@ export const newZealandPolicy = withPolicySources({
       summaryEn: t('nz.policy.smcSummary', 'en'),
       sources: [...values.smcFrom.sources],
     },
+    {
+      date: values.commitmentApprovedBefore.value,
+      title: t('nz.policy.commitmentApprovedChange'),
+      titleEn: t('nz.policy.commitmentApprovedChange', 'en'),
+      summary: t('nz.policy.commitmentApprovedSummary'),
+      summaryEn: t('nz.policy.commitmentApprovedSummary', 'en'),
+      sources: [...values.commitmentApprovedBefore.sources],
+    },
+    {
+      date: values.commitmentSuspendedFrom.value,
+      title: t('nz.policy.commitmentSuspendedChange'),
+      titleEn: t('nz.policy.commitmentSuspendedChange', 'en'),
+      summary: t('nz.policy.commitmentSuspendedSummary'),
+      summaryEn: t('nz.policy.commitmentSuspendedSummary', 'en'),
+      sources: [...values.commitmentSuspendedFrom.sources],
+    },
   ],
 });

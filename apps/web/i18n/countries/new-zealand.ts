@@ -37,6 +37,13 @@ export const zhCN = {
   'nz.policy.smcChange': 'Skilled Migrant Category 新规则开始适用',
   'nz.policy.smcSummary':
     '该日及之后受邀的申请按新版 SR3 的积分与经历规则评估；更早受邀或模拟日更早时，须按旧版指引核对，结果显示为待确认。',
+  'nz.policy.commitmentApprovedChange':
+    '永居的新投资方式与经营承诺加获批日界限',
+  'nz.policy.commitmentApprovedSummary':
+    '该日生效的 RV2.5 规定，以新投资方式（RV2.5.10(a)(ii)）或经营（RV2.5.15）表明对新西兰的承诺，须在该日前获批居民签证；旧 Business Investor 类别（RV2.5.10(a)(i)）不受此限。按问卷填写的居民签证获批日期判断（PD-661）。',
+  'nz.policy.commitmentSuspendedChange': '永居的投资与经营承诺方式暂停',
+  'nz.policy.commitmentSuspendedSummary':
+    '该日起递交的永久居民签证申请不能再以投资（含旧 Business Investor 类别）或经营表明对新西兰的承诺（RV2.5 Note）。申请按递交时适用的条文决定（Immigration Act 2009 s72(1)），此前递交的按暂停前的条文核对；递交在前、决定在后的申请能否仍用这两种方式，原文没有直说（PD-660）。',
   'nz.whatif.date': '模拟日期（假设在这一天递交）',
   'nz.whatif.dateHint':
     '年龄、证明有效期和在境天数都按这一天重新计算；问卷中的其他事实保持不变。',
@@ -86,6 +93,14 @@ export const en: Record<keyof typeof zhCN, string> = {
   'nz.policy.smcChange': 'New Skilled Migrant Category rules apply',
   'nz.policy.smcSummary':
     'Invitations from this date are assessed under the revised SR3 points and experience rules. Earlier invitations or simulation dates need the previous instructions and are shown as to be confirmed.',
+  'nz.policy.commitmentApprovedChange':
+    'Approval date limit for the investment and business commitment routes to permanent residence',
+  'nz.policy.commitmentApprovedSummary':
+    'Under RV2.5 as in force from this date, the newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) show commitment to New Zealand only for a resident visa approved before this date. The former Business Investor category (RV2.5.10(a)(i)) has no such limit. The date granted entered for the resident visa is used (PD-661).',
+  'nz.policy.commitmentSuspendedChange':
+    'Investment and business commitment routes to permanent residence suspended',
+  'nz.policy.commitmentSuspendedSummary':
+    'Permanent resident visa applications made on or after this date can no longer show commitment to New Zealand through investment (including the former Business Investor category) or a business (RV2.5 Note). Applications are decided under the instructions in force when they are made (Immigration Act 2009 s72(1)), so earlier ones are checked against the instructions before the suspension. Whether one made earlier but decided later can still rely on these routes is not stated expressly (PD-660).',
   'nz.whatif.date': 'Simulation date (as if you applied that day)',
   'nz.whatif.dateHint':
     'Age, certificate validity and days in New Zealand are worked out for this date; your other answers stay the same.',

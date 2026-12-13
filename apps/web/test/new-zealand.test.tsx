@@ -657,6 +657,8 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2026-11-12',
     '2026-08-28',
     '2026-08-24',
+    '2026-11-30',
+    '2027-05-30',
   ]);
   const html = render(<NewZealandPolicyPage />, 'en');
   expect(html.match(/data-pathway=/g)).toHaveLength(10);
@@ -665,6 +667,45 @@ test('the policy page lists every pathway and condition with New Zealand sources
   expect(t('nz.policy.pageTitle' as TranslationKey, 'en')).toBe(
     'Policy basis for New Zealand',
   );
+});
+
+test('task 222: the policy changelog lists the RV2.5 approval date limit and suspension with dates from the parameters', () => {
+  const { commitmentApprovedBefore, commitmentSuspendedFrom } =
+    nzResidentParameters;
+  const entry = (date: string) =>
+    nz.policy.changelog.find((change) => change.date === date)!;
+  const approved = entry(commitmentApprovedBefore.value);
+  const suspended = entry(commitmentSuspendedFrom.value);
+  expect(approved.sources).toEqual(commitmentApprovedBefore.sources);
+  expect(suspended.sources).toEqual(commitmentSuspendedFrom.sources);
+  expect(approved.summary).toContain(
+    '以新投资方式（RV2.5.10(a)(ii)）或经营（RV2.5.15）表明对新西兰的承诺，须在该日前获批居民签证',
+  );
+  expect(approved.summaryEn).toContain(
+    'only for a resident visa approved before this date',
+  );
+  expect(suspended.summary).toContain(
+    '该日起递交的永久居民签证申请不能再以投资（含旧 Business Investor 类别）或经营表明对新西兰的承诺',
+  );
+  expect(suspended.summaryEn).toContain(
+    'applications made on or after this date can no longer show commitment',
+  );
+  // The dates come from the parameters, not the text.
+  for (const change of [approved, suspended])
+    for (const text of [
+      change.title,
+      change.titleEn,
+      change.summary,
+      change.summaryEn,
+    ])
+      expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}|2026|2027/);
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<NewZealandPolicyPage />, locale);
+    for (const change of [approved, suspended]) {
+      expect(html).toContain(`data-policy-change="${change.date}"`);
+      expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+    }
+  }
 });
 
 test('opening a New Zealand share link keeps the local draft, and skipping to the content keeps the link', () => {
