@@ -45,6 +45,8 @@ const prvReady: Prv = {
   furtherPoliceEvidence: 'not-requested',
   otherCommitments: [],
 };
+// The questionnaire asks only the principal for an Australian basis.
+const memberPrv: Prv = { ...prvReady, australianPrvBasis: undefined };
 const citizenReady: Citizen = {
   fullCapacity: true,
   character: 'clear',
@@ -2597,7 +2599,7 @@ describe('the date the time requirements alone are met', () => {
       firstArrival: '2026-03-01',
       residentVisa: { granted: '2026-03-01', category: 'general' as const },
       trips: [],
-      prv: prvReady,
+      prv: memberPrv,
       travel: { currentlyInNz: true, restrictedEntry: false },
     };
     type Included = NonNullable<
@@ -2644,7 +2646,7 @@ describe('the date the time requirements alone are met', () => {
       ] as const) {
         const path = joint({
           ...partner,
-          prvApplication: { ...application, prv: { ...prvReady, ...own } },
+          prvApplication: { ...application, prv: { ...memberPrv, ...own } },
         });
         expect(check(path, 'NZ-P2-PARTNER').status).not.toBe('MET');
         expect(path.timeEarliestDate).toBe(alone);
@@ -2656,7 +2658,7 @@ describe('the date the time requirements alone are met', () => {
         ...partner,
         prvApplication: {
           ...application,
-          prv: { ...prvReady, category: 'migrant-investor' },
+          prv: { ...memberPrv, category: 'migrant-investor' },
         },
       });
       expect(check(unclear, 'NZ-P2-PARTNER').status).not.toBe('MET');
@@ -2671,7 +2673,7 @@ describe('the date the time requirements alone are met', () => {
         prvApplication: {
           ...application,
           linkedToJointPrincipal: false,
-          prv: { ...prvReady, role: 'linked' },
+          prv: { ...memberPrv, role: 'linked' },
         },
       });
       expect(check(other, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
@@ -2681,7 +2683,11 @@ describe('the date the time requirements alone are met', () => {
         prvApplication: {
           ...application,
           linkedToJointPrincipal: true,
-          prv: { ...prvReady, role: 'linked', deportationLiability: undefined },
+          prv: {
+            ...memberPrv,
+            role: 'linked',
+            deportationLiability: undefined,
+          },
         },
       });
       expect(check(pending, 'NZ-P2-PARTNER').status).toBe('UNKNOWN');
@@ -2694,7 +2700,7 @@ describe('the date the time requirements alone are met', () => {
         prvApplication: {
           ...application,
           linkedToJointPrincipal: true,
-          prv: { ...prvReady, role: 'linked' },
+          prv: { ...memberPrv, role: 'linked' },
         },
       });
       expect(check(linked, 'NZ-P2-PARTNER').status).toBe('MET');
@@ -2707,6 +2713,25 @@ describe('the date the time requirements alone are met', () => {
       ...application,
       firstArrival: granted,
       residentVisa: { granted, category: 'general' as const },
+    });
+
+    // agy214-1: a member's own date does not look for an Australian basis,
+    // which only the principal is asked about (as in their assessment).
+    it('takes a member’s own date of today while their other requirements are open', () => {
+      for (const own of [
+        { conditions: 'outstanding' },
+        { deportationLiability: undefined },
+      ] as const) {
+        const path = joint({
+          ...partner,
+          prvApplication: {
+            ...grantedOn('2020-01-01'),
+            prv: { ...memberPrv, ...own },
+          },
+        });
+        expect(check(path, 'NZ-P2-PARTNER').status).not.toBe('MET');
+        expect(path.timeEarliestDate).toBe('2027-11-01');
+      }
     });
 
     it('is not given when an own date rests on investment and the joint date falls after its suspension', () => {
@@ -2860,7 +2885,7 @@ describe('task 216 (review216-2): joint applications with a partner or child who
     firstArrival: granted,
     residentVisa: { granted, category: 'general' as const },
     trips: [],
-    prv: prvReady,
+    prv: memberPrv,
     travel: { currentlyInNz: true, restrictedEntry: false },
   });
   const partner = (granted: string): Included => ({

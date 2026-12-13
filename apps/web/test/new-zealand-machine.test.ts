@@ -1200,6 +1200,52 @@ test('a listed trip under way on the assessment day does not block a later time-
   }
 });
 
+// agy214-1: the questionnaire asks only the principal for an Australian
+// basis, so a partner granted residence in New Zealand in their own right
+// keeps their own date in a joint application (RV1.20, RV2.5).
+test('a joint permanent resident visa takes an independent partner’s own date', () => {
+  const draft = resident('2025-11-01', { prv: { conditions: 'outstanding' } });
+  draft.answers.common = {
+    ...common,
+    dependants: [
+      {
+        relation: 'partner',
+        dateOfBirth: '1992-05-01',
+        partnershipRequirementsMet: true,
+        prvApplication: {
+          firstArrival: '2026-03-01',
+          residentVisa: { granted: '2026-03-01', category: 'general' },
+          trips: [],
+          travel: {
+            currentlyInNz: true,
+            restrictedEntry: false,
+            firstEntryClass: 'standard',
+          },
+          prv: {
+            role: 'independent',
+            conditions: 'outstanding',
+            otherCommitments: [],
+          },
+        },
+      },
+    ],
+  };
+  // 730 days on the partner's visa, after the principal's 2027-11-01.
+  expect(pathway(draft, 'NZ-PRV')).toMatchObject({
+    status: 'NOT_MET',
+    timeStatus: 'FUTURE',
+    dates: [
+      {
+        type: 'timeOnly',
+        date: '2028-02-29',
+        label: t('country.timeDate', 'en'),
+        writeBack: true,
+        blockedBy: [],
+      },
+    ],
+  });
+});
+
 test('travel and investment-condition dates are shown but never written back', () => {
   const travel: NzDraft = {
     ...create(),

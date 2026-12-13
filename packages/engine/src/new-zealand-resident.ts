@@ -1555,17 +1555,28 @@ function assessPrv(
 ) {
   const record = residentRecord(ctx, answers, answeredOn);
   const projection = standardProjection(ctx, record);
+  const australian = mainApplicant
+    ? australianPrvEvidence(ctx, answers, record)
+    : undefined;
   const path = prvPath(
     ctx,
     answers,
     record,
     projection?.result.pathways.find((p) => p.id === 'NZ-PRV'),
-    mainApplicant ? australianPrvEvidence(ctx, answers, record) : undefined,
+    australian,
     answeredOn,
   );
   return {
     path: explainTripConflict(ctx, record, path),
-    timeDate: prvTimeDateOf(ctx, answers, record, projection, path, answeredOn),
+    timeDate: prvTimeDateOf(
+      ctx,
+      answers,
+      record,
+      projection,
+      path,
+      australian,
+      answeredOn,
+    ),
   };
 }
 
@@ -2472,23 +2483,25 @@ function standardProjection(ctx: NzContext, record: ResidentRecord) {
 
 // Only the standard projection (RV2.5, RV2.5.1) gives a date for the time
 // requirements alone: investors, linked applicants, residents on arrival from
-// Australia and an expired visa have none. With commitment shown by
-// investment or a business (RV2.5.10–RV2.5.15), only the days on the visa and
-// since the first resident day remain (RV2.5(a)(i), (b)); confirmed tax
-// residence counts the parts at its own days (RV2.5.5). The days in each part
-// are counted back from the application date, so a base or the ordinary days
-// met today still take the standard date.
+// Australia and an expired visa have none. The Australian basis is the one
+// prvPath assessed (`australian`), only ever for the principal. With
+// commitment shown by investment or a business (RV2.5.10–RV2.5.15), only the
+// days on the visa and since the first resident day remain (RV2.5(a)(i),
+// (b)); confirmed tax residence counts the parts at its own days (RV2.5.5).
+// The days in each part are counted back from the application date, so a
+// base or the ordinary days met today still take the standard date.
 function prvTimeDateOf(
   ctx: NzContext,
   answers: NzResidentAnswers,
   record: ResidentRecord,
   projection: NzTimeline | undefined,
   path: CountryPathway,
+  australian: ReturnType<typeof australianPrvEvidence>,
   answeredOn = ctx.date,
 ) {
   const pr = answers.prv ?? {};
   if (
-    australianPrvEvidence(ctx, answers, record) !== undefined ||
+    australian !== undefined ||
     isInvestorPrv(ctx.time, pr) ||
     isLinkedPrv(ctx.time, pr) ||
     record.expired !== false
@@ -2562,7 +2575,7 @@ export function residentPathways(
           ? permanent
           : prvPath(ctx, answers, record, undefined, australian),
       ),
-      prvTimeDateOf(ctx, answers, record, pilot, permanent),
+      prvTimeDateOf(ctx, answers, record, pilot, permanent, australian),
     ),
     explain(
       citizenshipPath(
