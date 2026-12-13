@@ -226,16 +226,16 @@ exports[`baseline gr / source link targets 1`] = `
 exports[`baseline ie / old draft and share assessment / ie 1`] = `
 {
   "legacyComparison": {
-    "en": "8bfe4c4e424f6bd7a0b292af9c6793b606eeb4cbdae31c3813487c5eabe9d5ab",
-    "zh-CN": "314bf79ea76880db2b4fa924c9e0dd4da3f39ea19d259d9d0123a5f1a2051e15",
+    "en": "5eb699d09279c53c5c92c0236ec1381dd9a0e0e5b9c6d01719e91b758335783e",
+    "zh-CN": "27a5aaed8b21615e075e76aac4c971c16b6de8bb368381ae7789b0534c507e5f",
   },
   "saved": {
-    "en": "8bfe4c4e424f6bd7a0b292af9c6793b606eeb4cbdae31c3813487c5eabe9d5ab",
-    "zh-CN": "314bf79ea76880db2b4fa924c9e0dd4da3f39ea19d259d9d0123a5f1a2051e15",
+    "en": "5eb699d09279c53c5c92c0236ec1381dd9a0e0e5b9c6d01719e91b758335783e",
+    "zh-CN": "27a5aaed8b21615e075e76aac4c971c16b6de8bb368381ae7789b0534c507e5f",
   },
   "shared": {
-    "en": "8bfe4c4e424f6bd7a0b292af9c6793b606eeb4cbdae31c3813487c5eabe9d5ab",
-    "zh-CN": "314bf79ea76880db2b4fa924c9e0dd4da3f39ea19d259d9d0123a5f1a2051e15",
+    "en": "5eb699d09279c53c5c92c0236ec1381dd9a0e0e5b9c6d01719e91b758335783e",
+    "zh-CN": "27a5aaed8b21615e075e76aac4c971c16b6de8bb368381ae7789b0534c507e5f",
   },
 }
 `;
@@ -535,32 +535,32 @@ exports[`ie keeps the origin/main assessment output 1`] = `
 [
   {
     "locale": "en",
-    "sha256": "c98d671f83ecd81d0d1bb35780f19e4b11429471e759b579a212b2cd05964143",
+    "sha256": "eafb0e4d3d8df6edd792e42f84ec211a283287ce50b9fe94b48700d5b272e947",
     "simulationDate": "2025-11-21",
   },
   {
     "locale": "zh-CN",
-    "sha256": "28d2a8916b340b4fb6bbdc8d0dea6ba08118f4184d06973d009f51884221e841",
+    "sha256": "80daab81454a550b871ed26775c3eb47f4a43d1d319301710be96807819d9ada",
     "simulationDate": "2025-11-21",
   },
   {
     "locale": "en",
-    "sha256": "bf888375c6ab1a889aa62c24b5211d5506dc30560d929457ba185300758c9adc",
+    "sha256": "a305f75c6f2ab3e70fdf6e5cd08b98ff46d20a275739da390dd45d9b579b832d",
     "simulationDate": "2026-12-02",
   },
   {
     "locale": "zh-CN",
-    "sha256": "489d1ae702bb3430a6a9d7001238cf75b8befedc8293e713f3d2654249dc893f",
+    "sha256": "f428baf1b9d1f57e205f7d79caa4c521c8dbf9fe45ca78f4991ff0ac2329de0e",
     "simulationDate": "2026-12-02",
   },
   {
     "locale": "en",
-    "sha256": "44f9f2b9997c2fc515c9880b383e4afd7617757a96a0086fb3033abfb7254694",
+    "sha256": "ce35516702a378b49f6d320ec3229f3f663ec11b9910da725ea233b641c4843e",
     "simulationDate": "2027-07-01",
   },
   {
     "locale": "zh-CN",
-    "sha256": "e21c67866580e67487c84fdb2b0baa2f794292ff89562d473a831108333c0009",
+    "sha256": "c2908b6e3b43a1ece20824a0882e5fa1d380d2f1d87b1e4e793ca4c1cfd13d47",
     "simulationDate": "2027-07-01",
   },
 ]

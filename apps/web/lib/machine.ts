@@ -32,6 +32,7 @@ export type FieldType =
   | 'choice'
   | 'multiChoice'
   | 'date'
+  | 'datetime'
   | 'text'
   | 'number'
   | 'group'
@@ -71,12 +72,18 @@ interface QuestionBase {
 
 export type Question = QuestionBase &
   (
-    | { type: 'boolean' | 'choice'; options: Option[]; value?: string }
+    | {
+        type: 'boolean' | 'choice';
+        options: Option[];
+        value?: string;
+        /** What an unanswered choice shows, where the country names it. */
+        blankLabel?: string;
+      }
     | {
         type: 'multiChoice';
         options: Option[];
         value: string[];
-        /** New Zealand: "none of these" is `confirmNone`, an empty value with state `none`. */
+        /** Whether `confirmNone` applies: none ticked is then an answer (New Zealand's "none of these"). */
         canConfirmNone?: boolean;
       }
     | {
@@ -90,7 +97,11 @@ export type Question = QuestionBase &
          * holds.
          */
         alternatives?: Option[];
+        /** Whether `confirmNone` applies: no such date is then an answer. */
+        canConfirmNone?: boolean;
       }
+    /** A UTC time to the minute, `YYYY-MM-DDTHH:MMZ`. */
+    | { type: 'datetime'; value?: string; max: string }
     | { type: 'text'; value?: string }
     | {
         type: 'number';
@@ -108,6 +119,8 @@ export type Question = QuestionBase &
         options?: Option[];
         value?: string;
         children: Question[];
+        /** Beside its own hint: starred questions are required once any is answered. */
+        requiredHint?: string;
         /** Confirmed empty with `confirmNone`, like a list without rows. */
         canConfirmNone?: boolean;
       }
@@ -115,9 +128,9 @@ export type Question = QuestionBase &
     | {
         type: 'list';
         /**
-         * Each row is a `group` (a record), a `date`, a `number` (New Zealand's
-         * value lists and Germany's number lists) or a `choice` (Germany; a
-         * choice row always has a value); `removeRow` takes its id.
+         * Each row is a `group` (a record), a `date`, a `number` (Ireland, New
+         * Zealand's value lists and Germany's number lists) or a `choice`
+         * (Germany; a choice row always has a value); `removeRow` takes its id.
          */
         rows: Question[];
         /** Whether `confirmNone` applies: some lists always have a row. */
@@ -156,7 +169,7 @@ export interface StepView {
 // ---------- Edits and navigation ----------
 
 export type EditAction =
-  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `month`, `text` or `number` question; null clears it. */
+  /** A value for a `boolean`, `choice`, `multiChoice`, `date`, `datetime`, `month`, `text` or `number` question; null clears it. */
   | {
       type: 'set';
       id: string;
@@ -166,8 +179,9 @@ export type EditAction =
   /** `id` is the row's own id. */
   | { type: 'removeRow'; id: string }
   /**
-   * For a list without rows: true confirms there are none, false clears that.
-   * New Zealand's multiple choices take it as "none of these".
+   * For a list without rows, or a question with `canConfirmNone`: true
+   * confirms there are none, false clears that. New Zealand's multiple
+   * choices take it as "none of these".
    */
   | { type: 'confirmNone'; id: string; none: boolean }
   /** Pick one of a group's options; null clears the answer. */

@@ -3,9 +3,10 @@ import {
   irelandLtrTimelineSources,
   irelandLtrRenewalGapSource,
   irelandLtrPendingRenewalSource,
-} from '@uk-immigration/policy-data';
-import { addDays } from '../dates';
+} from '@uk-immigration/policy-data/ireland';
+import { addDays, addYears, daysBetween } from '../dates';
 import { covidPermissionExpiry } from '../ireland';
+import { HORIZON_YEARS } from '../pilot';
 import type { IsoDate } from '../types';
 import { all, character, mergePeriods, permissionValidity, registeredMonths } from './common';
 import type {
@@ -390,6 +391,28 @@ function pendingRenewalDetail(
       );
 }
 
+/**
+ * The first day the registration counted for certain reaches the LTR months
+ * (SRC-398 Conditions and Eligibility; ltr.months), if each period carries
+ * on as entered: one without an end continues and one with an end stops
+ * there, as the other Irish clocks assume. Partial months of split periods
+ * count once they certainly make up a month. Registration yet to start
+ * counts from its start, within the horizon of the other Irish clocks.
+ */
+function reachedOn(certain: readonly IrelandResidencePeriod[], day: IsoDate) {
+  const reached = (date: IsoDate) =>
+    registeredMonths(certain, date, p.months) === true;
+  let late = addYears(day, HORIZON_YEARS);
+  if (!reached(late)) return undefined;
+  let early = day;
+  while (daysBetween(early, late) > 1) {
+    const middle = addDays(early, Math.floor(daysBetween(early, late) / 2));
+    if (reached(middle)) late = middle;
+    else early = middle;
+  }
+  return late;
+}
+
 function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   const certain: IrelandResidencePeriod[] = [];
   const possible: IrelandResidencePeriod[] = [];
@@ -398,25 +421,32 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   let specialStatus: boolean | undefined;
   let special = false;
   let consideredExtensions = false;
+  // Why no date can be projected: evidence left blank, or an end date ahead
+  // given for registration that may well continue.
+  let evidenceBlank = false;
+  let endsAhead = false;
   const timeline = data.registeredPeriods ?? [];
   for (const period of timeline) {
-    if (
-      period.from >= a.day ||
-      period.basis === 'ict' ||
-      period.basis === 'other-excluded'
-    )
-      continue;
+    if (period.basis === 'ict' || period.basis === 'other-excluded') continue;
     const { from, evidence } = principalPeriodFacts(data, period);
-    special ||= period.basis === 'public-sho-registrar' ||
-      period.basis === 'multi-site-doctor';
-    if (period.basis === 'hosting' || period.basis === 'hosting-stamp4')
-      special = true;
+    // A Multi-Site doctor or uncertain basis stays unconfirmed either way.
+    const confirmable =
+      period.basis !== 'multi-site-doctor' && period.basis !== 'uncertain';
+    evidenceBlank ||= confirmable && period.evidence === undefined &&
+      evidence === undefined;
+    endsAhead ||= confirmable && evidence !== false && !!period.to &&
+      period.to > a.day;
+    // Registration from the assessment day on counts towards the projection
+    // only (the months on the day end the day before); C02 reads what has
+    // started.
     if (
-      period.basis === 'hosting' ||
-      period.basis === 'hosting-stamp4' ||
-      period.basis === 'public-sho-registrar' ||
-      period.basis === 'multi-site-doctor'
+      period.from < a.day &&
+      (period.basis === 'hosting' ||
+        period.basis === 'hosting-stamp4' ||
+        period.basis === 'public-sho-registrar' ||
+        period.basis === 'multi-site-doctor')
     ) {
+      special = true;
       specialStatus =
         evidence === true || specialStatus === true ? true : evidence;
     }
@@ -432,16 +462,76 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
     : reckonableMonths(certain, possible, a.day);
   const pendingRenewal = met === false && gap.possible.length > 0 &&
     registeredMonths([...possible, ...gap.possible], a.day, p.months) !== false;
-  const residenceCheck = a.add(
+  // Short on the assessment day with nothing left to confirm: the day the
+  // registration counted for certain gets there. Time that only unconfirmed
+  // registration, extensions or a gap would make up later stays unknown and
+  // undated, as on the residence clocks.
+  const short = met === false && !pendingRenewal;
+  const reached = short ? reachedOn(certain, a.day) : undefined;
+  // Counting unconfirmed time too may get there sooner. Only said; the date
+  // and status stay those of the time counted for certain.
+  const sooner = reached && reachedOn([...possible, ...gap.possible], a.day);
+  // A sooner date that rests on the gap after the last extension is open on
+  // PD-555 as well.
+  const soonerByGap = !!sooner && sooner < reached && gap.possible.length > 0 &&
+    reachedOn(possible, a.day) !== sooner;
+  // Not reached for certain: partial months of split confirmed registration
+  // may still make up the last month, with no settled count (PD-335), or
+  // only unconfirmed time may.
+  const horizon = addYears(a.day, HORIZON_YEARS);
+  const partial = short && !reached &&
+    registeredMonths(certain, horizon, p.months) === undefined;
+  const unconfirmed = short && !reached && !partial && registeredMonths(
+    [...possible, ...gap.possible],
+    horizon,
+    p.months,
+  ) !== false;
+  const residenceCheck = a.timeRequirement(
     'C01',
-    pendingRenewal ? undefined : met,
+    pendingRenewal || partial || unconfirmed ? undefined : met,
     a.L(
       `须累计 ${p.months} 个月合格 Stamp 1／4 登记；按 IRP 或护照章有效期去重，空档不计。ICT、家庭等基础不可替代合格就业许可（PD-335）。`,
       `Accumulate ${p.months} months of qualifying Stamp 1 or 4 registration, deduplicating IRP or stamp periods and excluding gaps. ICT, family and other excluded bases do not substitute for employment permission (PD-335).`,
     ) + covidDetail(a, consideredExtensions) +
-    pendingRenewalDetail(a, pendingRenewal, gap.excluded, gap.receipt),
+    pendingRenewalDetail(a, pendingRenewal, gap.excluded, gap.receipt) +
+    (reached
+      ? a.L(
+          ` 按所填登记计算（未填结束日的视为继续），最早 ${reached} 满 ${p.months} 个月。`,
+          ` Counting the registration as entered, with no end date taken as continuing, the ${p.months} months are complete on ${reached}.`,
+        ) + (sooner && sooner < reached
+          ? a.L(
+              ` 算上尚未确认的登记、延期或空档，最早可能在 ${sooner} 满足。`,
+              ` Counting registration, extensions or gaps not yet confirmed as well, they may be complete as early as ${sooner}.`,
+            )
+          : '')
+      : partial
+        ? a.L(
+            ` 按所填登记，已确认的登记日后能否满 ${p.months} 个月，取决于分段登记的零头天数怎样折成整月；折算口径未定（PD-335），结果待确认。`,
+            ` Counting the registration as entered, whether the confirmed registration later makes up the ${p.months} months depends on how the partial months of split periods are counted, which is not settled (PD-335), so the result is unknown.`,
+          )
+      : unconfirmed
+        ? a.L(
+            ` 日后只有算上尚未确认的登记、延期或空档才可能满 ${p.months} 个月，结果待确认。`,
+            ` Only registration, extensions or gaps not yet confirmed could make up the ${p.months} months later, so the result is unknown.`,
+          )
+        : '') +
+    (short && !reached && evidenceBlank
+      ? a.L(
+          ' 有登记未答是否有该许可及对应 Stamp／IRP 的证明，只算作未确认时段，不用于推算日期；有证明的请答「是」。',
+          ' Registration with no answer on evidence of the grant and matching stamp or IRP counts only as unconfirmed time and is not used for the date. Answer Yes where you have the evidence.',
+        )
+      : '') +
+    (short && !reached && endsAhead
+      ? a.L(
+          ' 有登记填了尚未到来的结束日，只算到该日；仍在持续的登记把结束日留空，才会按继续登记推算日期。',
+          ' Registration with an end date still ahead counts only up to that day. Leave the end date blank for registration that is still continuing to have the date projected.',
+        )
+      : ''),
     ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
+    reached,
   );
+  // Listed although C01 is not unknown: the date it gives stands.
+  if (soonerByGap) residenceCheck.pendingDetails = ['PD-555'];
   if (consideredExtensions)
     residenceCheck.sources = [
       ...residenceCheck.sources,
