@@ -2560,3 +2560,29 @@
 | 3622 | 任务 221：按 Prettier 格式化本轮改动过的四个文件（只改排版，主线上这些文件原本符合 Prettier） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts`、`packages/engine/test/es-transitional.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
 | 3623 | 任务 221：刷新任务 191 兼容测试的中文固定指纹（`uk-task191-main-inputs.json`：new-worker、confirmed-post-closure-cos、unmapped-current-soc、below-row-e-floor、ordinary-no-cos-renewals 与游戏结尾链接，均为 zh-CN）。差异只来自建议 2 的 `CL-SW-ONE-OFF` 中文措辞：把结果里新措辞换回旧措辞后，指纹与原值逐一相同。这组指纹不在 `pnpm baselines:update` 范围内，门禁时发现 | `apps/web/test/fixtures/uk-task191-main-inputs.json` |
 | 3624 | 任务 221 报告 `docs/tasks/reports/221-hc791-review-fixes.md`（四段与逐条处理表，未新增 PD 的理由，基线差异按用例列出）；`docs/contracts.md` §22 补本轮行为 | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md`、`PROGRESS.md` |
+## 2026-12-13 任务 223
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3600 | 收紧 GOV.UK 页头 Updated 日期规则。以 `data-ga4-link` 的 `content history` 识别元数据项，只略过紧邻更新链接且文字节点只含日期和连字符的日期。回归覆盖带生效说明、与链接不相邻及其他元数据项中的日期。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3601 | 收紧 SRC-435 的 BVerwG 引用建议规则。按引文与 ECLI 两个文字节点识别引用建议，只略过独立的 `BVerwG-RD` 后缀。回归覆盖含 ECLI 的判决正文与 `BVerwG-RD-Archiv`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3602 | GOV.UK Content API 略过顶层 `updated_at` 与 `links.manual` 对象项的 `public_updated_at`。`links` 缺失或形状异常时继续比较其余数据，其他链接关系的时间戳照常比较。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3603 | 澄清 SRC-271 e 的最后递交日包含 2027-06-30 当日，2027-07-01 起停止收件，并说明 AIPP 小节仍保留，删去的是页首历史说明。 | `docs/SOURCES.md`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3604 | 记录任务 223 分组、验证结果与审核意见处理。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3605 | review223-1 问题 1 与风险。仅在 GOV.UK 的 `Updated:` 项正文恰好是 `日期 -` 和 `See all updates` 两个文字节点时略过日期，删除 `followedBy`。回归覆盖说明被 `<span>` 隔开的生效日期及链接文字包 `<span>`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3606 | review223-1 问题 2。BVerwG 引用建议限定在有 `Zitiervorschlag`、引文与 ECLI 三个文字节点的 `li`。回归覆盖 `Gründe` 的完整引文及无标题的 `li`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3607 | review223-1 问题 3。按 SRC-271 e 快照第 606 行更正常设 RCI Program 推荐证书有效期为最长 12 个月，签发的经济发展机构可撤销。 | `docs/SOURCES.md`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3608 | review223-1 建议。验证 `links.manual` 为对象时直接变更其中的 `public_updated_at` 得到 `changed`。 | `packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3609 | 任务 223 报告新增 review223-1 逐条处理、建议提交说明及本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3650 | review223-2 问题 1、风险与回归。GOV.UK 仅在标准三项元数据列表中略过 Updated 日期，支持两种不换行空格。保留原跟踪属性的申请截止日及列表有额外项时的日期变化均为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3651 | review223-2 问题 2 与回归。SRC-435 的 BVerwG 规则通过可选 `inner` 核对引用建议的 HTML 结构；`Gründe` 正文列表增删同样的后缀为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 3652 | 任务 223 报告新增 review223-2 处理结果、建议提交说明与本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3653 | review223-3：GOV.UK 页头日期的空白也接受数字实体 `&#160;`、`&#xA0;`，测试补两种写法；任务 217 报告第 6 节补引用建议组件的标记条件；任务 223 报告补第 8 节（第 3 轮通过，正文复制组件记为已知限制） | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md`、`docs/tasks/reports/223-source-rule-fixes.md` |
+## 2026-12-13 任务 219
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3156 | 任务 216 报告的两条小修正：SRC-082 定位改为 USCIS 新的小节名 "Fill Out and File a Form Online Using a Guided Workflow"；新西兰 NZ-P9-1 提示补 BN7.10 的 Build-to-Rent 自住排除，NZ-P9-1-FUNDS 提示补 BN6 新增的"提名资金须真实打算变现、经银行转入并投向认可投资"，附测试 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`apps/web/test/__snapshots__/united-states.test.tsx.snap` |
+| 3157 | 任务 219 报告 `docs/tasks/reports/219-small-fixes.md` | `docs/tasks/reports/219-small-fixes.md` |
+| 3158 | 审核修正（review219-1）：NZ-P9-1 中文改为"主申请人本人，或同一申请中任何人的家人或亲属"，英文 "lives in" 改为 "resides in"，英文断言改为整句；报告第 1、3 节与 PROGRESS 3156 的文件列表改正，报告补第 5 节 | `packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |
+| 3159 | 审核修正（review219-2）：报告第 1 节的测试描述改为两条检查中英文都断言整句，补 review219-1 的提交号与 PROGRESS 编号，第 5 节补重跑结果，加第 6 节 | `docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |
