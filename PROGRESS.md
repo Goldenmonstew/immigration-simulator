@@ -2545,4 +2545,4 @@
 
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
-| 3170 | 任务 215 合入后复查（问题 1）：`skilledWorkerFiveYearFields` 先按 `replaceSuperseded` 截断被新许可替代的旧许可，再判断 HC 791 各问的显隐；问卷、分享过滤（`activeSkilledWorkerFiveYear`）与游戏答项因此与引擎读同一组许可。提前换岗、提前续签时不再漏问 row A 收入、也不再问已过期的"此前被拒"。引擎、网页回归各一组（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
+| 3610 | 任务 215 合入后复查（问题 1）：`skilledWorkerFiveYearFields` 先按 `replaceSuperseded` 截断被新许可替代的旧许可，再判断 HC 791 各问的显隐；问卷、分享过滤（`activeSkilledWorkerFiveYear`）与游戏答项因此与引擎读同一组许可。提前换岗、提前续签时不再漏问 row A 收入、也不再问已过期的"此前被拒"。引擎、网页回归各一组（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
