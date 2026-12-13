@@ -3687,3 +3687,188 @@ describe('task 222: a partner or secondment variation that rests on the permanen
     });
   });
 });
+
+// Task 224: RV3.20.5 and RV3.20.10 ask whether the holder qualifies for a
+// permanent resident visa (RV2); the travel variation now reads that as
+// NZ-PRV does, on an Australian basis where it applies (SRC-230 RV3.20;
+// SRC-676 RV2.5(a); SRC-678 R5.30.1).
+describe('task 224: a partner or secondment variation reads permanent residence on the basis NZ-PRV uses', () => {
+  const invest: Prv = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  // Resident since 2020 by the questionnaire's resident visa; the latest
+  // resident visa issued on arrival was granted on 2026-10-01 and is
+  // verified to the simulation date. In New Zealand under 41 days in each
+  // 12-month portion, and overseas since 2027-05-10.
+  const req = (locale: 'zh-CN' | 'en' = 'zh-CN'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2025-06-01', returned: '2026-01-01' },
+      { departed: '2026-02-01', returned: '2026-10-01' },
+      { departed: '2026-10-15', returned: '2027-05-01' },
+      { departed: '2027-05-10' },
+    ],
+  });
+  const onArrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const unconfirmed: Prv = { ...onArrival, australianPrvBasis: undefined };
+  const partnerBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'partner',
+    currentlyInNz: false,
+    nzCitizenPartnerSupportsInWriting: true,
+    sameOngoingSponsoredPartnership: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const secondment: Travel = {
+    action: 'variation',
+    variationBasis: 'secondment',
+    currentlyInNz: false,
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    conditionsCompliedWithToDate: true,
+  };
+  const monthsOf = (path: ReturnType<typeof travel>) => {
+    const found = /(?:支持|supports) (\d+) (?:个月|months)/.exec(
+      check(path, 'NZ-P1-3').explanation,
+    );
+    return found ? Number(found[1]) : undefined;
+  };
+  const outcome = (path: ReturnType<typeof travel>) => ({
+    status: path.status,
+    longer: check(path, 'NZ-P1-3').status,
+    months: monthsOf(path),
+    pending: (check(path, 'NZ-P1-3').pendingDetails ?? []).filter(
+      (pd) => pd !== 'PD-221',
+    ),
+    notes: path.assumptions.filter((text) => /PD-66[01]/.test(text)).length,
+  });
+  const note = {
+    'zh-CN':
+      '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+    en: 'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the same answer as NZ-PRV for a visa issued on arrival (%s)',
+    (locale) => {
+      for (const basis of [partnerBasis, secondment])
+        for (const pr of [onArrival, { ...onArrival, ...invest }]) {
+          // The same visa issued on arrival is held under 24 months.
+          const permanent = prv(pr, req(locale));
+          expect(permanent.status).toBe('NOT_MET');
+          expect(check(permanent, 'NZ-P2-1').status).toBe('NOT_MET');
+          // So the holder does not qualify and the provision applies; the
+          // investment changes nothing, so no reading is stated.
+          expect(outcome(travel(basis, req(locale), pr))).toEqual({
+            status: 'MET',
+            longer: 'MET',
+            months: 24,
+            pending: [],
+            notes: 0,
+          });
+        }
+      // Confirmed another visa: the general assessment, unchanged.
+      const other: Prv = { ...onArrival, australianPrvBasis: 'other' };
+      expect(outcome(travel(partnerBasis, req(locale), other))).toEqual({
+        status: 'MET',
+        longer: 'MET',
+        months: 24,
+        pending: [],
+        notes: 0,
+      });
+      expect(
+        outcome(travel(partnerBasis, req(locale), { ...other, ...invest })),
+      ).toEqual({
+        status: 'NOT_MET',
+        longer: 'NOT_MET',
+        months: undefined,
+        pending: ['PD-660', 'PD-661'],
+        notes: 2,
+      });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'reads the investment on the same basis when it decides (%s)',
+    (locale) => {
+      // The same visa issued on arrival has been held since 2025-01-01.
+      const held: Prv = {
+        ...onArrival,
+        ...invest,
+        australianPrvGrantedOn: '2025-01-01',
+      };
+      expect(check(prv(held, req(locale)), 'NZ-P2-1').status).toBe('MET');
+      expect(outcome(travel(partnerBasis, req(locale), held))).toEqual({
+        status: 'NOT_MET',
+        longer: 'NOT_MET',
+        months: undefined,
+        pending: ['PD-660', 'PD-661'],
+        notes: 2,
+      });
+      expect(
+        outcome(
+          travel(partnerBasis, req(locale), { ...held, otherCommitments: [] }),
+        ),
+      ).toMatchObject({ status: 'MET', months: 24, pending: [], notes: 0 });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves the result open, with PD-545, only where an unconfirmed basis changes it (%s)',
+    (locale) => {
+      for (const basis of [partnerBasis, secondment]) {
+        const path = travel(basis, req(locale), unconfirmed);
+        expect(check(prv(unconfirmed, req(locale)), 'NZ-P2-1')).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-545'],
+        });
+        expect(outcome(path)).toEqual({
+          status: 'UNKNOWN',
+          longer: 'UNKNOWN',
+          months: undefined,
+          pending: ['PD-545'],
+          notes: 0,
+        });
+        expect(check(path, 'NZ-P1-3').explanation).toContain(note[locale]);
+      }
+      // In New Zealand until 2027-05-10: 12 months either way, 24 if the
+      // provision applies, so only the months are open.
+      const days = { ...req(locale), trips: [{ departed: '2027-05-10' }] };
+      expect(outcome(travel(partnerBasis, days, unconfirmed))).toEqual({
+        status: 'MET',
+        longer: 'MET',
+        months: 12,
+        pending: ['PD-545'],
+        notes: 0,
+      });
+      // Not open where the result does not turn on it: without written
+      // support the provision cannot apply, and with breached conditions the
+      // holder cannot qualify on any basis.
+      for (const [t, pr] of [
+        [
+          { ...partnerBasis, nzCitizenPartnerSupportsInWriting: false },
+          unconfirmed,
+        ],
+        [partnerBasis, { ...unconfirmed, conditions: 'breached' }],
+      ] as const) {
+        const path = travel(t, req(locale), pr);
+        expect(path.status).not.toBe('UNKNOWN');
+        expect(check(path, 'NZ-P1-3').pendingDetails ?? []).not.toContain(
+          'PD-545',
+        );
+        expect(check(path, 'NZ-P1-3').explanation).not.toContain(note[locale]);
+      }
+    },
+  );
+});

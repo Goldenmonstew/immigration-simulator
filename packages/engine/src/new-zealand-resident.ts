@@ -659,9 +659,12 @@ function travelPath(
   ctx: NzContext,
   a: NzResidentAnswers,
   r: ResidentRecord,
+  // NZ-PRV's own assessment, and the same assessment of other answers: on
+  // an Australian basis where it applies.
   permanent: CountryPathway,
-  old?: NzPathway,
-  oldPrv?: NzPathway,
+  old: NzPathway | undefined,
+  prvWith: (answers: NzResidentAnswers) => CountryPathway,
+  australian: ReturnType<typeof australianPrvEvidence>,
 ): CountryPathway {
   const t = a.travel ?? {};
   const pr = a.prv ?? {};
@@ -871,8 +874,21 @@ function travelPath(
             : undefined;
       return { long, months };
     };
+    const changes = (
+      one: ReturnType<typeof longer>,
+      other: ReturnType<typeof longer>,
+    ) => one.long !== other.long || one.months !== other.months;
     const { long, months } = longer(extended);
     const valid = r.expired === undefined ? undefined : !r.expired;
+    // With the basis of the resident visa unconfirmed, whether the holder
+    // qualifies for a permanent resident visa is open (PD-545); noted where
+    // the longer period or its months turn on the special provision.
+    const basisOpen =
+      australian === null &&
+      valid !== false &&
+      usesPrv &&
+      cannotGetPrv(permanent) === undefined &&
+      changes(longer(special), longer(false));
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
     // (PD-660: investment, including the former Business Investor category,
@@ -887,22 +903,19 @@ function travelPath(
         pd === 'PD-660'
           ? ['investment', 'legacy-investment', 'business']
           : ['investment', 'business'];
-      const without = prvPath(
-        ctx,
-        {
-          ...a,
-          prv: {
-            ...pr,
-            otherCommitments: pr.otherCommitments?.filter(
-              (method) => !routes.includes(method),
-            ),
-          },
+      const without = prvWith({
+        ...a,
+        prv: {
+          ...pr,
+          otherCommitments: pr.otherCommitments?.filter(
+            (method) => !routes.includes(method),
+          ),
         },
-        r,
-        oldPrv,
-      );
-      const other = longer(all(cannotGetPrv(without), special));
-      return other.long !== long || other.months !== months;
+      });
+      return changes(longer(all(cannotGetPrv(without), special)), {
+        long,
+        months,
+      });
     });
     checks.push(
       ctx.check(
@@ -915,30 +928,42 @@ function travelPath(
         `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
       ),
     );
+    const longerCheck = ctx.check(
+      'NZ-P1-3',
+      '较长及特别旅行期限',
+      'Longer or special travel period',
+      long,
+      ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
+      restricted === true
+        ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
+        : extended && long
+          ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
+          : ordinary && long
+            ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
+            : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
+      restricted === true
+        ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
+        : extended && long
+          ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+          : ordinary && long
+            ? `Presence or tax residence supports ${travel.annualMonths} months.`
+            : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
+      'PD-221',
+    );
     checks.push(
       withCommitmentReadings(
-        ctx.check(
-          'NZ-P1-3',
-          '较长及特别旅行期限',
-          'Longer or special travel period',
-          long,
-          ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
-          restricted === true
-            ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
-            : extended && long
-              ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
-              : ordinary && long
-                ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
-                : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
-          restricted === true
-            ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
-            : extended && long
-              ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
-              : ordinary && long
-                ? `Presence or tax residence supports ${travel.annualMonths} months.`
-                : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
-          'PD-221',
-        ),
+        basisOpen
+          ? {
+              ...longerCheck,
+              explanation: `${longerCheck.explanation} ${ctx.L(
+                '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+                'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+              )}`,
+              pendingDetails: [
+                ...new Set([...(longerCheck.pendingDetails ?? []), 'PD-545']),
+              ],
+            }
+          : longerCheck,
         readings,
       ),
     );
@@ -2683,12 +2708,13 @@ export function residentPathways(
   const pilot = standardProjection(ctx, record);
   const find = (id: NzPathway['id']) =>
     pilot?.result.pathways.find((item) => item.id === id);
-  const permanent = prvPath(ctx, answers, record, find('NZ-PRV'));
   const australian = australianPrvEvidence(ctx, answers, record);
-  const principal =
+  // On an Australian basis only where it applies (R5.30.1), as NZ-PRV is.
+  const prvWith = (a: NzResidentAnswers) =>
     australian === undefined
-      ? permanent
-      : prvPath(ctx, answers, record, undefined, australian);
+      ? prvPath(ctx, a, record, find('NZ-PRV'))
+      : prvPath(ctx, a, record, undefined, australian);
+  const principal = prvWith(answers);
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
   return [
@@ -2697,9 +2723,10 @@ export function residentPathways(
         ctx,
         answers,
         record,
-        permanent,
+        principal,
         find('NZ-TRAVEL'),
-        find('NZ-PRV'),
+        prvWith,
+        australian,
       ),
     ),
     jointPrvPath(

@@ -1172,6 +1172,70 @@ test('task 224 asks the Australian basis for a partner or secondment variation u
   }
 });
 
+// Task 224: an older travel-only draft never asked the Australian basis.
+// It still reads, and only where that basis decides the partner variation
+// is the result open (PD-545).
+test('task 224 keeps an older travel-only partner variation readable, open only where the unconfirmed basis decides it', () => {
+  const draft = residentDraft(['travel']);
+  // Overseas for most of the last two years, with written support.
+  const legacy = withAnswers(draft, {
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2024-11-01', returned: '2025-11-01' },
+      { departed: '2025-11-05', returned: '2026-11-01' },
+      { departed: '2026-11-10' },
+    ],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        currentlyInNz: false,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const longer = (input: NzDraft) =>
+    pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(input.completed).toBe(true);
+    expect(longer(input)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: expect.arrayContaining(['PD-545']),
+    });
+  }
+  // Answering the question settles it on the general assessment.
+  const answered = withAnswers(legacy, {
+    resident: { ...legacy.answers.resident, prv },
+  });
+  expect(longer(answered).status).toBe('MET');
+  expect(longer(answered).pendingDetails ?? []).not.toContain('PD-545');
+  // Without written support the provision cannot apply on any basis.
+  const unsupported = withAnswers(legacy, {
+    resident: {
+      ...legacy.answers.resident,
+      travel: {
+        ...legacy.answers.resident!.travel,
+        nzCitizenPartnerSupportsInWriting: false,
+      },
+    },
+  });
+  expect(longer(unsupported).status).toBe('NOT_MET');
+  expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
+});
+
 test('task 161 accepts a recorded open trip in a completed draft and in a v1 link', () => {
   const draft = residentDraft(['prv']);
   const history = form(

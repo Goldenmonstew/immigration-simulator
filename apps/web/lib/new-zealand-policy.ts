@@ -169,6 +169,35 @@ const requests: NzFullRequest[] = [
       },
     },
   },
+  // The same variation without the investment and without confirming
+  // whether the resident visa was issued on arrival on an Australian basis:
+  // whether the holder qualifies for a permanent resident visa is open, so
+  // NZ-P1-3 lists PD-545.
+  {
+    simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2024-11-01', returned: '2025-11-01' },
+      { departed: '2025-11-05', returned: '2026-11-01' },
+      { departed: '2026-11-10' },
+    ],
+    resident: {
+      prv: { ...ready, australianPrvBasis: undefined },
+      travel: {
+        firstEntryClass: 'standard',
+        currentlyInNz: false,
+        restrictedEntry: false,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        conditionsCompliedWithToDate: true,
+      },
+    },
+  },
   // A partner granted residence in their own right who also claims the
   // investment, in a joint application made today with the resident of three
   // years above: NZ-P2-PARTNER lists PD-660 and PD-661.

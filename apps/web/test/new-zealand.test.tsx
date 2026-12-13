@@ -579,11 +579,12 @@ test('task 222: the policy page lists PD-222 for NZ-P2-2', () => {
 });
 
 test('task 222: a partner variation that needs the holder not to qualify for a permanent resident visa states and lists the readings', () => {
-  // The travel sample adds only PD-660 and PD-661, on NZ-P1-3.
+  // The travel samples add only PD-660 and PD-661, and (task 224) PD-545
+  // for an unconfirmed Australian basis, on NZ-P1-3.
   const rule = nz.policy.rules['nz.current-law'].find(
     ({ id }) => id === 'NZ-P1-3',
   )!;
-  expect(rule.pendingDetails).toEqual(['PD-221', 'PD-660', 'PD-661']);
+  expect(rule.pendingDetails).toEqual(['PD-221', 'PD-660', 'PD-661', 'PD-545']);
 
   // Asked under the travel goal alone: the commitment answers are kept for
   // the variation for partners of New Zealand citizens (RV3.20.5).
