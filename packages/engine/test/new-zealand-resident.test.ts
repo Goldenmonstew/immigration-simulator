@@ -3541,43 +3541,100 @@ describe('task 222: a partner or secondment variation that rests on the permanen
     ).toEqual(none);
   });
 
-  // review222-1 (Codex, risk 1): with the same basis, a result that does not
-  // turn on the claimed investment states and lists neither reading.
-  it('lists neither when the result is the same without the claimed investment', () => {
-    const cases: [string, Travel, Partial<NzFullRequest>, string][] = [
-      // No written support from the citizen partner (RV3.20.5).
-      [
-        'partner support',
-        { ...partnerBasis, nzCitizenPartnerSupportsInWriting: false },
-        at('2027-05-29'),
-        'NOT_MET',
-      ],
-      // No written confirmation from the employer (RV3.20.10).
-      [
-        'employer confirmation',
-        { ...secondment, employerConfirmsSecondmentAndResidence: false },
-        at('2027-05-29'),
-        'NOT_MET',
-      ],
-      // In New Zealand until 2027-05-10: the days show commitment anyway.
-      [
-        'days',
-        partnerBasis,
-        { ...at('2027-05-29'), trips: [{ departed: '2027-05-10' }] },
-        'MET',
-      ],
-    ];
-    for (const [label, basis, req, status] of cases) {
-      const claimed = travel(basis, req, { ...prvReady, ...invest });
-      const unclaimed = travel(basis, req);
-      expect(claimed.status, label).toBe(status);
-      expect(unclaimed.status, label).toBe(status);
-      expect(check(claimed, 'NZ-P1-3').status, label).toBe(
-        check(unclaimed, 'NZ-P1-3').status,
-      );
-      expect(readings(claimed), label).toEqual(none);
-    }
+  // review222-1, review222-2 (Codex): with and without the claimed
+  // investment, what the variation gives (the status, NZ-P1-3 and the months
+  // it supports) and the readings listed. They are listed exactly when the
+  // status or the months turn on the investment.
+  const monthsOf = (path: ReturnType<typeof travel>) => {
+    const found = /(?:支持|supports) (\d+) (?:个月|months)/.exec(
+      check(path, 'NZ-P1-3').explanation,
+    );
+    return found ? Number(found[1]) : undefined;
+  };
+  const outcome = (path: ReturnType<typeof travel>) => ({
+    status: path.status,
+    longer: check(path, 'NZ-P1-3').status,
+    months: monthsOf(path),
+    ...readings(path),
   });
+  const both = {
+    notes: ['PD-660', 'PD-661'],
+    pds: ['PD-660', 'PD-661'],
+    onCheck: ['PD-660', 'PD-661'],
+  };
+  const notMet = { status: 'NOT_MET', longer: 'NOT_MET', months: undefined };
+  const met = (months: number) => ({ status: 'MET', longer: 'MET', months });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'lists the readings exactly when the status or the months turn on the claimed investment (%s)',
+    (locale) => {
+      const day = at('2027-05-29', locale);
+      // In New Zealand 347 days of the last 12 months and 62 of the 12 before:
+      // the ordinary 12 months, or 24 under the special provision.
+      const oneShort = {
+        ...day,
+        trips: [
+          { departed: '2025-06-01', returned: '2026-04-01' },
+          { departed: '2027-05-10' },
+        ],
+      };
+      const cases: [string, Travel, Partial<NzFullRequest>, object, object][] =
+        [
+          // Only the investment shows commitment.
+          ['partner', partnerBasis, day, { ...notMet, ...both }, met(24)],
+          ['secondment', secondment, day, { ...notMet, ...both }, met(24)],
+          // No written support from the citizen partner (RV3.20.5).
+          [
+            'partner support',
+            { ...partnerBasis, nzCitizenPartnerSupportsInWriting: false },
+            day,
+            notMet,
+            notMet,
+          ],
+          // No written confirmation from the employer (RV3.20.10).
+          [
+            'employer confirmation',
+            { ...secondment, employerConfirmsSecondmentAndResidence: false },
+            day,
+            notMet,
+            notMet,
+          ],
+          // In New Zealand until 2027-05-10: the days show commitment anyway.
+          [
+            'days',
+            partnerBasis,
+            { ...day, trips: [{ departed: '2027-05-10' }] },
+            met(12),
+            met(12),
+          ],
+          // Met either way, for 12 months or 24.
+          [
+            'partner 12 or 24',
+            partnerBasis,
+            oneShort,
+            { ...met(12), ...both },
+            met(24),
+          ],
+          [
+            'secondment 12 or 24',
+            secondment,
+            oneShort,
+            { ...met(12), ...both },
+            met(24),
+          ],
+        ];
+      for (const [label, basis, req, claimed, unclaimed] of cases) {
+        expect(
+          outcome(travel(basis, req, { ...prvReady, ...invest })),
+          label,
+        ).toEqual({ ...none, ...claimed });
+        expect(outcome(travel(basis, req)), label).toEqual({
+          ...none,
+          ...unclaimed,
+        });
+      }
+    },
+  );
 
   it('keeps only PD-660 when the former Business Investor route shows commitment without the newer investment route', () => {
     const path = travel(partnerBasis, at('2027-05-29'), {

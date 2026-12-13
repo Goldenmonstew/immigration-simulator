@@ -851,8 +851,10 @@ function travelPath(
         break;
     }
     const unrestricted = restricted === undefined ? undefined : !restricted;
-    const longWith = (extended: boolean | undefined) =>
-      all(
+    // Whether a longer period is available, and the months NZ-P1-3 gives
+    // for it: 24 under a special provision, otherwise 12.
+    const longer = (extended: boolean | undefined) => {
+      const long = all(
         unrestricted,
         complies,
         roleKnown
@@ -861,13 +863,22 @@ function travelPath(
             : any(ordinary, extended)
           : undefined,
       );
-    const long = longWith(extended);
-    // A reading is kept only if the longer period turns on it, that is if it
-    // changes when the routes it covers do not count (PD-660: investment,
-    // including the former Business Investor category, and business; PD-661:
-    // the newer investment route and business). Counting them for a visa
-    // approved on or after the approval date limit cannot change it: such a
-    // visa cannot have been held 24 months (RV2.5(a)) before the suspension.
+      const months =
+        extended && long
+          ? travel.extendedMonths
+          : ordinary && long
+            ? travel.annualMonths
+            : undefined;
+      return { long, months };
+    };
+    const { long, months } = longer(extended);
+    // A reading is kept only if the result turns on it, that is if the longer
+    // period or its months change when the routes it covers do not count
+    // (PD-660: investment, including the former Business Investor category,
+    // and business; PD-661: the newer investment route and business).
+    // Counting them for a visa approved on or after the approval date limit
+    // cannot change it: such a visa cannot have been held 24 months
+    // (RV2.5(a)) before the suspension.
     readings = readings.filter(({ pd }) => {
       const routes: Commitment[] =
         pd === 'PD-660'
@@ -887,7 +898,8 @@ function travelPath(
         r,
         oldPrv,
       );
-      return longWith(all(cannotGetPrv(without), special)) !== long;
+      const other = longer(all(cannotGetPrv(without), special));
+      return other.long !== long || other.months !== months;
     });
     const valid = r.expired === undefined ? undefined : !r.expired;
     checks.push(
