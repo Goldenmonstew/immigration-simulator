@@ -340,13 +340,23 @@ test('a projected date is checked for its own pathway alone', () => {
 test('visitor evidence and the general no-further-stay answer follow the pathways named', () => {
   const r = scopeRequests[1];
   const visa = r.visas![0];
-  // Every pathway reads the evidence in the 858 and partner contexts.
-  expect(
-    australiaVisitorVisaFields(
-      { ...r, pathways: ['AU-858', 'AU-PARTNER'] },
-      visa,
-    ),
-  ).toEqual(australiaVisitorVisaFields(r, visa));
+  // Every pathway reads the evidence in the 858 and partner contexts, the
+  // general lodgement's date first. Named pathways put the partner context
+  // last too, whatever their order (a scope names the partner pathway before
+  // the 858 and the Resident Return visa).
+  expect(australiaVisitorVisaFields(r, visa).checkedNonGrantDates).toEqual([
+    '2026-12-03',
+    '2026-11-30',
+  ]);
+  for (const pathways of [
+    ['AU-858', 'AU-PARTNER'],
+    ['AU-PARTNER', 'AU-858'],
+    ['AU-PARTNER', 'AU-RRV'],
+  ] as AuFullPathId[][])
+    expect(
+      australiaVisitorVisaFields({ ...r, pathways }, visa),
+      pathways.join(),
+    ).toEqual(australiaVisitorVisaFields(r, visa));
   // Citizenship reads no visitor visa evidence.
   expect(
     australiaVisitorVisaFields({ ...r, pathways: ['AU-CITIZENSHIP'] }, visa),

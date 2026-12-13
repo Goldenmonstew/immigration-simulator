@@ -1136,6 +1136,45 @@ test('a visitor visa answer records the lodgement it was confirmed for', () => {
   ).toBe('2026-11-27');
 });
 
+// A scope names the partner pathway first; step 0 still confirms the general
+// lodgement, and step 5 the original combined one (review210-agy1).
+test('with the partner pathway in scope, step 0 confirms the general lodgement', () => {
+  const pending = (draft: AustraliaDraft, id: AuFullPathId) =>
+    JSON.stringify(
+      machine
+        .run(draft, 'en', today)
+        .columns[0].pathways.find((pathway) => pathway.id === id),
+    ).includes('PD-578');
+  for (const other of ['AU-858', 'AU-RRV'] as const) {
+    const draft: AustraliaDraft = {
+      ...visitorDraft(),
+      pathway: undefined,
+      scope: create([other, 'AU-PARTNER']).scope,
+      partnerApplication: { lodged: '2026-11-30', stream: 'onshore' },
+    };
+    expect(draft.scope).toEqual(['AU-PARTNER', other]);
+    expect(
+      find(questions(draft, 0), 'au-visas-0-visitorWaiver')?.hint,
+    ).toContain('2026-12-03');
+    const general = set(draft, 'au-visas-0-visitorWaiver', 'not-waived');
+    expect(general.visas?.[0].visitorWaiverConfirmedOn, other).toEqual([
+      '2026-12-03',
+    ]);
+    expect(pending(general, other), other).toBe(false);
+    const history = 'au-partnerHistory-visas-0-visitorWaiver';
+    expect(find(questions(general, 5), history)?.hint).toContain('2026-11-30');
+    const both = set(general, history, 'not-waived');
+    expect(both.visas?.[0].visitorWaiverConfirmedOn, other).toEqual([
+      '2026-12-03',
+      '2026-11-30',
+    ]);
+    expect([pending(both, other), pending(both, 'AU-PARTNER')]).toEqual([
+      false,
+      false,
+    ]);
+  }
+});
+
 test('the nomination list is confirmed empty, filled by stream and cleared back', () => {
   const base = { ...create(['AU-186-TRT', 'AU-186-DE']), step: 2 };
   const id = 'au-employer-nominations';

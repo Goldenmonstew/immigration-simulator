@@ -153,9 +153,15 @@ export function australiaVisitorVisaFields(
 ) {
   // Combining all routes needs at most these contexts. All other substantive
   // routes share the general lodgement date and one of these waiver scopes.
-  // Named pathways use their own contexts together.
-  const paths =
-    australiaNamedPathways(r) ?? (['AU-858', 'AU-PARTNER'] as const);
+  // Named pathways use their own contexts together, the partner one last as
+  // here: the first date to confirm is the general lodgement's.
+  const named = australiaNamedPathways(r);
+  const paths = named
+    ? [
+        ...named.filter((path) => path !== 'AU-PARTNER'),
+        ...named.filter((path) => path === 'AU-PARTNER'),
+      ]
+    : (['AU-858', 'AU-PARTNER'] as const);
   const uses = paths
     .filter((path) => path !== 'AU-CITIZENSHIP')
     .map((path) => visitorVisaUse(r, visa, visitorLodgement(r, path)));
