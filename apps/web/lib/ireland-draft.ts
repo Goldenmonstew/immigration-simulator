@@ -160,10 +160,6 @@ export function irelandSteps(draft: IrelandDraft) {
   );
 }
 
-export function stepFields(step: number) {
-  return steps[step].fields;
-}
-
 export function irelandLtrEvidenceScopes(draft: IrelandDraft) {
   if (
     !draft.ltr ||
