@@ -1094,7 +1094,12 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
   const ecli = (id) =>
     `<span class="inconsolata">[ECLI:DE:BVerwG:${id}]</span>`;
   const citation = (kind, date, number, id, suffix = '') =>
-    `<ul class="accordeon"><li><h5>Zitiervorschlag</h5><div class="text-wrapper"><p>BVerwG, ${kind} vom ${date} -  ${number} - ${suffix}${ecli(id)}</p></div></li></ul>`;
+    `<ul class="accordeon"><li>
+      <h5>Zitiervorschlag</h5>
+      <div class="text-wrapper" style="display: none">
+        <p>BVerwG, ${kind} vom ${date} -  ${number} - ${suffix}${ecli(id)}</p>
+      </div>
+    </li></ul>`;
   const urteil = (date, number, suffix) =>
     citation('Urteil', date, number, '2011:160811U1C12.10.0', suffix);
   const beschluss = (suffix) =>
@@ -1113,6 +1118,8 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
     `<div class="text-wrapper"><p>Urteil vom 16.08.2011 -  1 C 12.10 - ${suffix}</p></div>`;
   const reasons = (suffix, reference) =>
     `<h2>Gründe</h2><div class="text-wrapper"><p>Fundstelle - ${suffix}${reference}</p></div>`;
+  const reasonsList = (heading, suffix) =>
+    `<h2>Gründe</h2><ol><li>${heading}${citationParagraph(suffix)}</li></ol>`;
   const reference = '2011:160811U1C12.10.0';
   const url = 'https://www.bverwg.de/160811U1C12.10.0';
   expect(
@@ -1154,6 +1161,26 @@ test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () =>
       ),
       url,
     ],
+    // List items in the reasons can contain the same three text nodes.
+    ...['<strong>Zitiervorschlag</strong>', '<p>Zitiervorschlag</p>'].map(
+      (heading) => [
+        page(reasonsList(heading, '')),
+        page(reasonsList(heading, 'BVerwG-RD ')),
+        url,
+      ],
+    ),
+    [
+      page(
+        urteil('16.08.2011', '1 C 12.10').replace('class="inconsolata"', ''),
+      ),
+      page(
+        urteil('16.08.2011', '1 C 12.10', 'BVerwG-RD ').replace(
+          'class="inconsolata"',
+          '',
+        ),
+      ),
+      url,
+    ],
     // An ECLI in the reasons, in the same text node or in a separate one.
     ...[`[ECLI:DE:BVerwG:${reference}]`, ecli(reference)].map(
       (citationText) => [
@@ -1183,7 +1210,11 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
       ${updated} - ${note}<a href='/guidance/immigration-rules/updates' class='govuk-link'>${link}</a>
     </dd></dl></div>`;
   const closing = (date) =>
-    `<dl><dt>Applications close:</dt><dd class="gem-c-metadata__definition" data-ga4-link='{"type":"application"}'>${date} - <a href="/updates">See all updates</a></dd></dl>`;
+    metadata('25 February 2016', date).replace(
+      'Updated:</dt>',
+      'Applications close:</dt>',
+    );
+  const extraItem = '<dt>Applications open:</dt><dd>January</dd>';
   const notice = (text) =>
     metadata('25 February 2016', '30 November 2026', text);
   const datedNotice = (effective) =>
@@ -1197,6 +1228,37 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
     status(
       page(metadata('25 February 2016', '30 November 2026')),
       page(metadata('25 February 2016', '10 December 2026')),
+      url,
+    ),
+  ).toBe('markup-only');
+  for (const separator of ['&nbsp;', '\u00a0']) {
+    expect(
+      status(
+        page(
+          metadata(
+            '25 February 2016',
+            '30 November 2026'.replaceAll(' ', separator),
+          ),
+        ),
+        page(
+          metadata(
+            '25 February 2016',
+            '10 December 2026'.replaceAll(' ', separator),
+          ),
+        ),
+        url,
+      ),
+    ).toBe('markup-only');
+  }
+  const multipleOrganisations = (date) =>
+    metadata('25 February 2016', date).replace(
+      'Home Office</a>',
+      'Home Office</a><a href="/government/organisations/uk-visas-and-immigration">UK Visas and Immigration</a>',
+    );
+  expect(
+    status(
+      page(multipleOrganisations('30 November 2026')),
+      page(multipleOrganisations('10 December 2026')),
       url,
     ),
   ).toBe('markup-only');
@@ -1246,6 +1308,24 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
       url,
     ],
     [page(closing('1 January 2027')), page(closing('27 January 2027')), url],
+    // Extra metadata before Published or after the update link.
+    ...['<dt class="gem-c-metadata__term">Published:', '</dl>'].map(
+      (marker) => [
+        page(
+          metadata('25 February 2016', '30 November 2026').replace(
+            marker,
+            extraItem + marker,
+          ),
+        ),
+        page(
+          metadata('25 February 2016', '10 December 2026').replace(
+            marker,
+            extraItem + marker,
+          ),
+        ),
+        url,
+      ],
+    ),
     // The same wording in the body.
     [
       page('<p>30 November 2026 - Statement of changes</p>'),

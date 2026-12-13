@@ -11,7 +11,7 @@
 
 | 记录 | 建议提交说明 | 文件与改动 |
 | --- | --- | --- |
-| 3600 | `Fix: 收紧 GOV.UK 页头更新日期识别` | `check-sources.mjs`、`check-sources.test.mjs`、任务 218 报告。通过 `data-ga4-link` 的 `content history` 识别 `Updated:` 项，只略过紧邻 `See all updates` 链接的独立日期。 |
+| 3600 | `Fix: 收紧 GOV.UK 页头更新日期识别` | `check-sources.mjs`、`check-sources.test.mjs`、任务 218 报告。初版通过 `data-ga4-link` 的 `content history` 识别 `Updated:` 项。当前规则以完整的三项元数据列表为边界，见第 7 节。 |
 | 3601 | `Fix: 限定 BVerwG 引用建议后缀识别` | `check-sources.mjs`、`check-sources.test.mjs`、任务 217 报告第 6 节。以引文和 ECLI 两个文字节点识别引用建议，只略过引文末尾独立的 `BVerwG-RD`。 |
 | 3602 | `Fix: 限定 GOV.UK Content API 时间戳归一化` | `check-sources.mjs`、`check-sources.test.mjs`、任务 218 报告。略过顶层 `updated_at` 与 `links.manual` 对象项的 `public_updated_at`，其余内容照常比较。 |
 | 3603 | `Docs: 澄清 SRC-271 递交截止日与 AIPP 说明` | `docs/SOURCES.md` 的 SRC-271 e、任务 217 报告第 1 节。2026-12-31 是最后发证日，当日获发推荐证书者可在 2027-06-30 当日递交，2027-07-01 起停止收件。AIPP 小节仍保留，删去的是页首的历史说明。 |
@@ -34,7 +34,7 @@
 
 | 审核意见 | 处理 |
 | --- | --- |
-| 问题 1 · GOV.UK HTML 吞掉具有政策含义的日期 | 3600。限制元数据项和紧邻链接的日期节点。同一项内带正文或位于别处的日期，以及 `Applications close:` 的日期变化，均为 `changed`。 |
+| 问题 1 · GOV.UK HTML 吞掉具有政策含义的日期 | 3600。初版限制元数据项和紧邻链接的日期节点。第 7 节补齐按完整列表识别的规则与保留原跟踪属性的 `Applications close:` 反例。 |
 | 问题 2 · BVerwG 规则吞掉判决正文和长标记的一部分 | 3601。按两个文字节点锚定整个引用建议块。判决正文中出现 ECLI 及 `BVerwG-RD`、引文中出现 `BVerwG-RD-Archiv` 的回归均为 `changed`。 |
 | 问题 3 · SRC-271 e 的截止日及 AIPP 描述有歧义 | 3603。登记与任务 217 报告明确截止日包含当天，并指出删去的是页首说明。 |
 | 风险 1 · `links` 形状异常会中断比较 | 3602。覆盖 `links` 缺失、为 `null`、`manual` 为对象及数组项为 `null`。仅变更顶层 `updated_at` 时为 `markup-only`，同时变更标题时为 `changed`。 |
@@ -51,7 +51,7 @@
 
 | 审核意见 | 处理 | 建议提交说明 |
 | --- | --- | --- |
-| 问题 1 · GOV.UK 页头规则吞掉政策生效日期 | 3605。整个 `Updated:` 项须恰好有 `日期 -`、`See all updates` 两个归一化文字节点，才略过独立节点中的日期。说明文字被 `<span>` 隔开时，生效日期变化为 `changed`。删除已无调用方的 `followedBy`。 | `Fix: 按完整元数据项识别 GOV.UK 更新日期` |
+| 问题 1 · GOV.UK 页头规则吞掉政策生效日期 | 3605。第一轮用 `日期 -` 和 `See all updates` 两个归一化文字节点限制候选元数据项。说明文字被 `<span>` 隔开时，生效日期变化为 `changed`。删除已无调用方的 `followedBy`。第二轮改为核对完整列表，见第 7 节。 | `Fix: 按完整元数据项识别 GOV.UK 更新日期` |
 | 风险 · 更新链接内多一层标签会报正文变化 | 3605。链接文字外包 `<span>` 后，单独改 `Updated:` 日期仍为 `markup-only`。任务 218 报告已同步。 | 同问题 1 |
 | 问题 2 · BVerwG 正文中的完整引文被当作引用建议 | 3606。SRC-435 两份快照的引用建议均在 `li` 中，见 1 C 12.10 快照第 419–424、536–541 行及 1 C 21.09 快照第 471–476 行。规则要求 `li` 恰好有 `Zitiervorschlag`、引文、ECLI 三个归一化文字节点，只略过引文末尾独立的 `BVerwG-RD`。在 `Gründe` 中的相同引文和 ECLI，或在缺少标题的 `li` 中增删后缀，均为 `changed`。任务 217 报告已同步。 | `Fix: 按引用建议列表项识别 BVerwG 后缀` |
 | 问题 3 · SRC-271 e 的证书有效期表述 | 3607。来源登记和任务 217 报告写明常设 RCI Program 推荐证书有效期最长 12 个月，签发的经济发展机构可撤销。依据为 SRC-271 e 的 2026-12-08 快照第 606 行。 | `Docs: 更正常设 RCI Program 推荐证书有效期` |
@@ -62,3 +62,19 @@
 - `node --input-type=module` 用 `parseRegister` 选择并核对本地快照的 SHA-256，再用 `compare` 模拟比对。23 份 Immigration Rules HTML 只改 Updated 日期（含链接文字内嵌 `<span>` 的变体）、3 份 Content API JSON 只改两个时间戳、2 份 BVerwG HTML 在共 3 处引用建议中只加后缀，均为 `markup-only`。附加说明中的生效日期、非数组 `links.manual` 的时间戳、`Gründe` 内完整引文的后缀及无 `Zitiervorschlag` 标题时的后缀变化均为 `changed`。另核对 SRC-271 e 快照的登记哈希与有效期原文。
 - `git diff --check` 通过。差异限于指定的 7 个文件，`PROGRESS.md` 只追加 3605–3609，新增行敏感信息检查无命中。
 - 本轮只使用本地快照，未联网抓取或保存页面，未运行全仓测试或重算基线。实现者未暂存、提交或推送，由统筹按上表提交。
+
+## 7. 审核修正（review223-2，Codex）
+
+建议将 PROGRESS 3650–3652 合为一条提交 `Fix: 按页头和引用组件结构收紧来源检查规则`。
+
+| 审核意见 | 处理 |
+| --- | --- |
+| 问题 1 · GOV.UK 略过保留原跟踪属性的申请截止日 | 3650。匹配整份 `dl.gem-c-metadata__list` 的原始结构和归一化文字。列表须依次有且只有 `From:`、`Published:`、`Updated:` 三对条目，允许多个机构名，保留发布日期。只略过末项独立 `日期 -` 节点中的日期。将标签换成 `Applications close:` 或添加任意元数据项后，整个列表按正常正文比较。结构依据为登记的 23 份 Immigration Rules HTML 页头，例如 SRC-005 快照的 `dl.gem-c-metadata__list`。 |
+| 风险 · 不换行空格导致更新日期误报 | 3650。原始 HTML 匹配支持 `&nbsp;` 和 U+00A0，归一化文字使用解码并折叠后的空格。相同空格写法只改更新时间仍为 `markup-only`。 |
+| 问题 2 · BVerwG 略过 `Gründe` 正文列表里的引文变化 | 3651。增加可选 `inner` 正则，匹配折叠空白后的原始内层 HTML。SRC-435 规则同时要求原有文字结构及 `<h5>Zitiervorschlag</h5>`、`div.text-wrapper`、单个 `<p>` 和包裹 ECLI 的 `span.inconsolata`，允许 `text-wrapper` 有 `style` 等属性。两份快照的实际组件见 1 C 12.10 第 419–424、536–541 行及 1 C 21.09 第 471–476 行。 |
+| 建议 · 直接覆盖两处误判 | 3650–3651。回归保留 GOV.UK 原跟踪属性，覆盖截止日、列表前后增加条目、两种不换行空格和多个机构。BVerwG 回归对照真实组件与用 `<strong>` 或 `<p>` 作标题的正文列表，分别验证 `markup-only` 和 `changed`。 |
+
+- `pnpm --filter @uk-immigration/policy-data exec vitest run test/check-sources.test.mjs -t 'task 21[78]'` 在修复前复现两组分类错误。修复后，`pnpm --filter @uk-immigration/policy-data lint`、`pnpm --filter @uk-immigration/policy-data test`（7 个文件、74 个测试）及 `npx prettier --check packages/policy-data/scripts/check-sources.mjs packages/policy-data/test/check-sources.test.mjs` 均通过。
+- `node --input-type=module` 通过 `parseRegister` 选取 23 份英国 Immigration Rules HTML、3 份 GOV.UK Content API JSON 和 2 份 BVerwG HTML，核对登记 SHA-256 后在内存中执行 278 次 `compare`。只改 `Updated:` 日期（含两种不换行空格及内嵌 `<span>` 的链接）、只改两个 JSON 时间戳或只加三处引用建议的后缀均为 `markup-only`。两轮审核涉及的日期说明、截止日、额外条目、判决正文引文、长后缀、引文字段及 JSON 正文和非目标时间戳等反例均为 `changed`。
+- `git diff --check` 通过。改动限于指定的五个文件，`PROGRESS.md` 只追加 3650–3652，新增内容的敏感信息检查无命中。
+- 本轮只使用本地快照，未联网抓取或保存页面，未运行全仓测试或重算基线。实现者未暂存、提交或推送，由统筹提交。

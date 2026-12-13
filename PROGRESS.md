@@ -2555,3 +2555,6 @@
 | 3607 | review223-1 问题 3。按 SRC-271 e 快照第 606 行更正常设 RCI Program 推荐证书有效期为最长 12 个月，签发的经济发展机构可撤销。 | `docs/SOURCES.md`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
 | 3608 | review223-1 建议。验证 `links.manual` 为对象时直接变更其中的 `public_updated_at` 得到 `changed`。 | `packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
 | 3609 | 任务 223 报告新增 review223-1 逐条处理、建议提交说明及本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3650 | review223-2 问题 1、风险与回归。GOV.UK 仅在标准三项元数据列表中略过 Updated 日期，支持两种不换行空格。保留原跟踪属性的申请截止日及列表有额外项时的日期变化均为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3651 | review223-2 问题 2 与回归。SRC-435 的 BVerwG 规则通过可选 `inner` 核对引用建议的 HTML 结构；`Gründe` 正文列表增删同样的后缀为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 3652 | 任务 223 报告新增 review223-2 处理结果、建议提交说明与本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
