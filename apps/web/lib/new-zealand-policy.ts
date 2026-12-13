@@ -116,22 +116,38 @@ const requests: NzFullRequest[] = [
       travel: { ...onshore, firstEntryClass: 'standard' },
     },
   },
-  // The same resident claims the investment and asks for the variation for
-  // partners of New Zealand citizens, which needs them not to qualify for a
-  // permanent resident visa (RV3.20.5): NZ-P1-3 lists PD-660 and PD-661.
+  // A resident overseas for most of the last two years claims the investment
+  // and asks, with written support, for the variation for partners of New
+  // Zealand citizens. It needs them not to qualify for a permanent resident
+  // visa (RV3.20.5), which here turns on the investment: NZ-P1-3 lists PD-660
+  // and PD-661.
   {
     simulationDate: date,
     dateOfBirth: '1990-01-01',
-    ...recent,
-    firstArrival: '2023-11-01',
-    residentVisa: { granted: '2023-11-01', category: 'general' },
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2024-11-01', returned: '2025-11-01' },
+      { departed: '2025-11-05', returned: '2026-11-01' },
+      { departed: '2026-11-10' },
+    ],
     resident: {
-      prv: { ...ready, otherCommitments: ['investment'] },
+      prv: {
+        ...ready,
+        otherCommitments: ['investment'],
+        qualifyingNzInvestmentNzd: 1_000_000,
+        investmentMonthsAfterGrant: 24,
+      },
       travel: {
-        ...onshore,
         firstEntryClass: 'standard',
+        currentlyInNz: false,
+        restrictedEntry: false,
         action: 'variation',
         variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        conditionsCompliedWithToDate: true,
       },
     },
   },

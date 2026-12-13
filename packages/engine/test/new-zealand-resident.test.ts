@@ -3477,4 +3477,57 @@ describe('task 222: a partner or secondment variation that rests on the permanen
       ),
     ).toEqual(none);
   });
+
+  // review222-1 (Codex, risk 1): with the same basis, a result that does not
+  // turn on the claimed investment states and lists neither reading.
+  it('lists neither when the result is the same without the claimed investment', () => {
+    const cases: [string, Travel, Partial<NzFullRequest>, string][] = [
+      // No written support from the citizen partner (RV3.20.5).
+      [
+        'partner support',
+        { ...partnerBasis, nzCitizenPartnerSupportsInWriting: false },
+        at('2027-05-29'),
+        'NOT_MET',
+      ],
+      // No written confirmation from the employer (RV3.20.10).
+      [
+        'employer confirmation',
+        { ...secondment, employerConfirmsSecondmentAndResidence: false },
+        at('2027-05-29'),
+        'NOT_MET',
+      ],
+      // In New Zealand until 2027-05-10: the days show commitment anyway.
+      [
+        'days',
+        partnerBasis,
+        { ...at('2027-05-29'), trips: [{ departed: '2027-05-10' }] },
+        'MET',
+      ],
+    ];
+    for (const [label, basis, req, status] of cases) {
+      const claimed = travel(basis, req, { ...prvReady, ...invest });
+      const unclaimed = travel(basis, req);
+      expect(claimed.status, label).toBe(status);
+      expect(unclaimed.status, label).toBe(status);
+      expect(check(claimed, 'NZ-P1-3').status, label).toBe(
+        check(unclaimed, 'NZ-P1-3').status,
+      );
+      expect(readings(claimed), label).toEqual(none);
+    }
+  });
+
+  it('keeps only PD-660 when the former Business Investor route shows commitment without the newer investment route', () => {
+    const path = travel(partnerBasis, at('2027-05-29'), {
+      ...prvReady,
+      ...invest,
+      otherCommitments: ['legacy-investment', 'investment'],
+      oldBusinessInvestorConditionsMet: true,
+    });
+    expect(path.status).toBe('NOT_MET');
+    expect(readings(path)).toEqual({
+      notes: ['PD-660'],
+      pds: ['PD-660'],
+      onCheck: ['PD-660'],
+    });
+  });
 });

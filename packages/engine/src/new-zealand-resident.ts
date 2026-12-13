@@ -661,6 +661,7 @@ function travelPath(
   r: ResidentRecord,
   permanent: CountryPathway,
   old?: NzPathway,
+  oldPrv?: NzPathway,
 ): CountryPathway {
   const t = a.travel ?? {};
   const pr = a.prv ?? {};
@@ -791,17 +792,12 @@ function travelPath(
     : ctx.time.nonPrincipal === false;
   const eligiblePrincipal = t.principalQualifiesForTravel;
   const usesPrv = nzTravelUsesPrvCommitments(t, ctx.time, pr);
-  const cannotGetPrv =
-    !usesPrv || permanent.status === 'UNKNOWN'
-      ? undefined
-      : permanent.status !== 'MET';
+  const cannotGetPrv = (path: CountryPathway) =>
+    !usesPrv || path.status === 'UNKNOWN' ? undefined : path.status !== 'MET';
   // RV3.20.5, RV3.20.10 need the holder not to qualify for a permanent
-  // resident visa today, which rests on how NZ-PRV reads their claimed
-  // commitments.
-  const readings =
-    usesPrv && permanent.checks.some((check) => check.id === 'NZ-P2-2')
-      ? commitmentReadings(ctx, pr)
-      : [];
+  // resident visa today, which can rest on how NZ-PRV reads their claimed
+  // commitments; kept below only where the result turns on them.
+  let readings = usesPrv ? commitmentReadings(ctx, pr) : [];
   const complies = currentCompliance(ctx, a);
   const restricted = t.restrictedEntry;
   if (action === 'variation') {
@@ -821,6 +817,16 @@ function travelPath(
     );
     const elapsed = r.granted ? daysBetween(r.granted, ctx.date) : undefined;
     const basis = t.variationBasis;
+    // The other requirements of RV3.20.5 and RV3.20.10.
+    const special =
+      basis === 'partner'
+        ? partnerVariation(t)
+        : basis === 'secondment'
+          ? all(
+              t.employerConfirmsSecondmentAndResidence,
+              atMost(t.totalSecondmentYears, travel.maximumSecondmentYears),
+            )
+          : undefined;
     let extended: boolean | undefined;
     switch (basis) {
       case 'ordinary':
@@ -840,26 +846,49 @@ function travelPath(
         );
         break;
       case 'partner':
-        extended = all(cannotGetPrv, partnerVariation(t));
-        break;
       case 'secondment':
-        extended = all(
-          cannotGetPrv,
-          t.employerConfirmsSecondmentAndResidence,
-          atMost(t.totalSecondmentYears, travel.maximumSecondmentYears),
-        );
+        extended = all(cannotGetPrv(permanent), special);
         break;
     }
     const unrestricted = restricted === undefined ? undefined : !restricted;
-    const long = all(
-      unrestricted,
-      complies,
-      roleKnown
-        ? linked
-          ? eligiblePrincipal
-          : any(ordinary, extended)
-        : undefined,
-    );
+    const longWith = (extended: boolean | undefined) =>
+      all(
+        unrestricted,
+        complies,
+        roleKnown
+          ? linked
+            ? eligiblePrincipal
+            : any(ordinary, extended)
+          : undefined,
+      );
+    const long = longWith(extended);
+    // A reading is kept only if the longer period turns on it, that is if it
+    // changes when the routes it covers do not count (PD-660: investment,
+    // including the former Business Investor category, and business; PD-661:
+    // the newer investment route and business). Counting them for a visa
+    // approved on or after the approval date limit cannot change it: such a
+    // visa cannot have been held 24 months (RV2.5(a)) before the suspension.
+    readings = readings.filter(({ pd }) => {
+      const routes: Commitment[] =
+        pd === 'PD-660'
+          ? ['investment', 'legacy-investment', 'business']
+          : ['investment', 'business'];
+      const without = prvPath(
+        ctx,
+        {
+          ...a,
+          prv: {
+            ...pr,
+            otherCommitments: pr.otherCommitments?.filter(
+              (method) => !routes.includes(method),
+            ),
+          },
+        },
+        r,
+        oldPrv,
+      );
+      return longWith(all(cannotGetPrv(without), special)) !== long;
+    });
     const valid = r.expired === undefined ? undefined : !r.expired;
     checks.push(
       ctx.check(
@@ -2649,7 +2678,16 @@ export function residentPathways(
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
   return [
-    explain(travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL'))),
+    explain(
+      travelPath(
+        ctx,
+        answers,
+        record,
+        permanent,
+        find('NZ-TRAVEL'),
+        find('NZ-PRV'),
+      ),
+    ),
     jointPrvPath(
       ctx,
       answers,
