@@ -862,6 +862,75 @@ test('a structural barrier on the time-only date stops it being written back', (
     writeBack: false,
     blockedBy: ['jp.pr.lawful-filing-status'],
   });
+  // A Saturday is filed on the next open day, here the Monday the answers
+  // are for (the evidence day), and is checked on it.
+  expect(
+    edit(generalPr(), set('jp-applicationDate', '2027-06-05'))
+      .residenceEvidenceOn,
+  ).toBe('2027-06-07');
+  const saturday = (evidence: object) =>
+    blocked(
+      generalPr(evidence, {
+        stayStart: '2016-01-01',
+        applicationDate: '2027-06-05',
+        residenceEvidenceOn: '2027-06-07',
+      }),
+    )[0];
+  expect(
+    saturday({ status: { kind: 'engineer', valid: false } }),
+  ).toMatchObject({
+    type: 'timeOnly',
+    date: '2027-06-05',
+    writeBack: false,
+    blockedBy: ['jp.pr.lawful-filing-status'],
+  });
+  expect(saturday({ status: held, inJapan: false })).toMatchObject({
+    type: 'timeOnly',
+    date: '2027-06-05',
+    writeBack: true,
+    blockedBy: [],
+  });
+  // A specified special permission asks the general and international
+  // protection routes for the general years of stay after it (SRC-114
+  // section 3 note 5); without one the check is never unmet.
+  const permitted = (route: string, specialPermission: object) =>
+    blocked(
+      generalPr(
+        {},
+        {
+          stayStart: '2016-01-01',
+          applicationDate: '2027-06-01',
+          permanentResidence: {
+            routes: [
+              {
+                route: route as 'general',
+                statusStart: '2019-01-01',
+                newStatusStart: '2019-01-01',
+              },
+            ],
+            evidence: { specialPermission } as never,
+          },
+        },
+      ),
+    )[0];
+  for (const route of ['general', 'international-protection']) {
+    expect(
+      permitted(route, { kind: 'stay', grantedOn: '2018-01-01' }),
+    ).toMatchObject({
+      type: 'timeOnly',
+      date: '2027-06-01',
+      writeBack: false,
+      blockedBy: ['jp.pr.special-permission'],
+    });
+    expect(
+      permitted(route, { kind: 'landing-refusal', grantedOn: '2017-01-01' }),
+    ).toMatchObject({ date: '2027-06-01', writeBack: true, blockedBy: [] });
+    expect(permitted(route, { kind: 'none' })).toMatchObject({
+      date: '2027-06-01',
+      writeBack: true,
+      blockedBy: [],
+    });
+  }
   // The family relationship the spouse route rests on.
   expect(
     blocked({
@@ -890,6 +959,114 @@ test('a structural barrier on the time-only date stops it being written back', (
   ).toMatchObject({
     writeBack: false,
     blockedBy: ['jp.nat.constitutional-condition'],
+  });
+});
+
+test('naturalisation is blocked by no lawful domicile, not by being abroad, and a minor may gain capacity', () => {
+  const dateOf = (draft: Partial<JapanDraft>) =>
+    pathways({
+      ...create(),
+      simulationDate: '2026-12-01',
+      stayStart: '2010-01-01',
+      dateOfBirth: '1990-01-01',
+      ...draft,
+    })[0].pathways[0].dates[0];
+  // The time requirements are met on the proposed filing date.
+  const onFilingDay = (
+    route: JapanDraft['naturalisation']['routes'][number],
+    evidence: object,
+    extra: Partial<JapanDraft> = {},
+  ) =>
+    dateOf({
+      applicationDate: '2027-06-01',
+      naturalisation: { routes: [route], evidence },
+      ...extra,
+    });
+  const saturday = {
+    applicationDate: '2027-06-05',
+    residenceEvidenceOn: '2027-06-07',
+  };
+  for (const route of [
+    { route: 'general', homeMajorityAge: 18 } as const,
+    { route: 'spouse', marriedOn: '2015-01-01' } as const,
+  ]) {
+    // Being in Japan that day is arranged for the filing.
+    expect(
+      onFilingDay(route, { inJapan: false, lawfulDomicile: true }),
+    ).toMatchObject({
+      type: 'timeOnly',
+      date: '2027-06-01',
+      writeBack: true,
+      blockedBy: [],
+    });
+    // So is a trip over the next open day a Saturday is filed on (a trip
+    // over the date itself leaves no time-only date).
+    expect(
+      onFilingDay(
+        route,
+        { lawfulDomicile: true },
+        {
+          ...saturday,
+          trips: [{ departed: '2027-06-06', returned: '2027-06-08' }],
+        },
+      ),
+    ).toMatchObject({
+      type: 'timeOnly',
+      date: '2027-06-05',
+      writeBack: true,
+      blockedBy: [],
+    });
+    // No lawful domicile on the evidence day blocks it, a Saturday filed
+    // on that day included.
+    for (const extra of [{}, saturday])
+      expect(
+        onFilingDay(route, { lawfulDomicile: false }, extra),
+      ).toMatchObject({
+        type: 'timeOnly',
+        writeBack: false,
+        blockedBy: ['jp.nat.lawful-domicile'],
+      });
+  }
+  // An applicant under the home country's age of majority on the evidence
+  // day who answered having no capacity under its law may have it on the
+  // day they come of age; an adult's answer holds on any day.
+  const capacity = (
+    dateOfBirth: string,
+    homeMajorityAge?: number,
+    stayStart = '2012-01-01',
+  ) =>
+    dateOf({
+      stayStart,
+      dateOfBirth,
+      naturalisation: {
+        routes: [{ route: 'general', homeMajorityAge }],
+        evidence: { capacityUnderHomeLaw: false },
+      },
+    });
+  for (const age of [undefined, 18])
+    expect(capacity('2010-06-01', age)).toMatchObject({
+      type: 'timeOnly',
+      date: '2028-06-01',
+      writeBack: true,
+      blockedBy: [],
+    });
+  expect(capacity('2007-06-01', 20)).toMatchObject({
+    type: 'timeOnly',
+    date: '2027-06-01',
+    writeBack: true,
+    blockedBy: [],
+  });
+  expect(capacity('2007-06-01', 18)).toMatchObject({
+    type: 'timeOnly',
+    date: '2026-12-01',
+    writeBack: false,
+    blockedBy: ['jp.nat.age-and-capacity'],
+  });
+  expect(capacity('1990-01-01', 18, '2023-01-01')).toMatchObject({
+    type: 'timeOnly',
+    date: '2033-01-01',
+    writeBack: false,
+    blockedBy: ['jp.nat.age-and-capacity'],
   });
 });
 

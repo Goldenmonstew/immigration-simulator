@@ -766,7 +766,9 @@ export function japanCovidTrips(
     const result = { ...trip };
     if (
       !evidence ||
-      (!evidence.visaReturn && !evidence.permitExpiredOn && !evidence.visaAppliedOn)
+      (!evidence.visaReturn &&
+        !evidence.permitExpiredOn &&
+        !evidence.visaAppliedOn)
     )
       delete result.covidReentry;
     else if (!japanCovidReentryReadsDates(evidence.visaReturn)) {

@@ -43,6 +43,7 @@ import {
   japanRevocationExclusion,
   japanTalentHistoricalDate,
   japanTripAnswerFields,
+  nextCounterFilingDay,
   sameJapanTrip,
   shareJapanTripAnswers,
   type JpTrip,
@@ -298,8 +299,10 @@ export function japanResultNotices(result?: CountryResult) {
 // 22-2) and good conduct (art. 22(2)(i)) on every route; the route's own
 // basis (family relationship, birth acquisition, Long-Term Resident status,
 // refugee or international protection, highly skilled points, J-Skip,
-// recognised plan, zone or contribution); and, on the special routes, a
-// specified special permission that excludes them (SRC-114 section 3 note 5).
+// recognised plan, zone or contribution); and, on every route but birth
+// acquisition, a specified special permission (SRC-114 section 3 note 5):
+// it excludes the special routes, and the others need the general route's
+// years of stay after it.
 const prBlockers = ['jp.pr.lawful-filing-status', 'jp.pr.good-conduct'];
 const prRouteBlockers: Record<string, string[]> = {
   spouse: ['jp.pr.qualifying-family'],
@@ -315,7 +318,6 @@ const prRouteBlockers: Record<string, string[]> = {
   'structural-zone': ['jp.pr.structural-zone'],
   'japan-contribution': ['jp.pr.recognised-contribution'],
 };
-const generalPrRoutes = ['general', 'international-protection', 'child-birth'];
 // Naturalisation (Nationality Act art. 5–7, SRC-111): a foreign applicant
 // with lawful domicile, age and capacity, good conduct and the
 // constitutional condition (art. 5(1)(ii), (iii), (vi)); a spouse route
@@ -344,16 +346,17 @@ export function japanBlockers(pathway: string): string[] {
     return [
       ...prBlockers,
       ...(prRouteBlockers[route] ?? []),
-      ...(generalPrRoutes.includes(route) ? [] : ['jp.pr.special-permission']),
+      ...(route === 'child-birth' ? [] : ['jp.pr.special-permission']),
     ];
   if (group === 'nat') return natBlockers[route] ?? [];
   return [];
 }
 
 // The barriers on a date: the pathway's route assessed again with that day
-// as the filing date. Answers given for another filing day are unknown on
-// it. Any day, the evidence day included, reads the current status as
-// renewed: its expiry is preparation, not a lost status.
+// as the filing date, which the engine moves to the next day the counter
+// opens. Answers given for another filing day are unknown on it. Any day,
+// the evidence day included, reads the current status as renewed: its
+// expiry is preparation, not a lost status.
 function blockersOn(
   confirmed: JapanDraft,
   itineraries: ReturnType<typeof japanAssessmentItineraries>,
@@ -366,22 +369,39 @@ function blockersOn(
   const [, group, route] = pathway.split('.');
   const pr = confirmed.permanentResidence;
   const nat = confirmed.naturalisation;
+  const natRoutes =
+    group === 'nat' ? nat.routes.filter((r) => r.route === route) : [];
   const evidenceOn =
     confirmed.residenceEvidenceOn ??
     confirmed.applicationDate ??
     confirmed.simulationDate;
+  const next = nextCounterFilingDay(date);
+  const filingDay = next.open ? next.date : date;
+  const onEvidenceDay = filingDay === evidenceOn;
   const status = pr.evidence.status;
   const evidence = status
     ? { ...pr.evidence, status: { ...status, expiresOn: undefined } }
     : pr.evidence;
   // Being in Japan that day is arranged for the filing: only a status of
-  // residence not held blocks it.
+  // residence not held, or a lawful domicile answered as not held on the
+  // evidence day, blocks it.
   const noStatus =
     japanPrStatusValid(
-      (date === evidenceOn ? evidence : clearJapanPrFilingEvidence(evidence))
-        .status,
-      date,
+      (onEvidenceDay ? evidence : clearJapanPrFilingEvidence(evidence)).status,
+      filingDay,
     ) === false;
+  const noDomicile = onEvidenceDay && nat.evidence.lawfulDomicile === false;
+  // An applicant under the home country's age of majority on the evidence
+  // day (no higher than Japan's age when not given, art. 5(1)(ii)) may have
+  // capacity on another day. The birthday that year is compared as text.
+  const majority =
+    (natRoutes[0]?.route === 'general'
+      ? natRoutes[0].homeMajorityAge
+      : undefined) ?? japan2026_11.values.naturalisationAge.value;
+  const birth = confirmed.dateOfBirth;
+  const minor =
+    !!birth &&
+    evidenceOn < `${Number(birth.slice(0, 4)) + majority}${birth.slice(4)}`;
   const assessed = evaluateJapanFull(
     {
       ...confirmed,
@@ -394,9 +414,11 @@ function blockersOn(
         evidence,
       },
       naturalisation: {
-        ...nat,
-        routes:
-          group === 'nat' ? nat.routes.filter((r) => r.route === route) : [],
+        routes: natRoutes,
+        evidence:
+          !onEvidenceDay && minor && nat.evidence.capacityUnderHomeLaw === false
+            ? { ...nat.evidence, capacityUnderHomeLaw: undefined }
+            : nat.evidence,
       },
     },
     itineraries,
@@ -409,7 +431,8 @@ function blockersOn(
       (check) =>
         ids.includes(check.id) &&
         check.status === 'NOT_MET' &&
-        (check.id !== 'jp.pr.lawful-filing-status' || noStatus),
+        (check.id !== 'jp.pr.lawful-filing-status' || noStatus) &&
+        (check.id !== 'jp.nat.lawful-domicile' || noDomicile),
     )
     .map(({ id }) => id);
 }
