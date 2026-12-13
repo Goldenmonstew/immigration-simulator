@@ -11,6 +11,7 @@ import { defineRule, textFor } from '../rule';
 import type { ImmigrationEpisode, PersonTimeline } from '../types';
 import type { Lang } from '../rule';
 import { gbp } from './es-contribution';
+import { esQualifyingResidence } from './es-residence';
 
 // One-off transitional arrangements (SRC-001 Chapter 8, p41–p45). For
 // Skilled Worker, Statement of Changes HC 791 (SRC-814) states the groups:
@@ -27,25 +28,59 @@ const inList = (list: { socCode: string }[], soc: string | undefined) =>
 
 const YEARS = es.values.pathwayYears5.value;
 
+const isSkilledWorkerMain = (e: ImmigrationEpisode) =>
+  e.route === 'SKILLED_WORKER' && e.role === 'MAIN';
+
+type Period = ReturnType<typeof qualifyingPeriod>;
+
 /**
- * SW 21.2(a): does the 5-year qualifying period to `date`, within the
- * continuous `run`, include a grant applied for before the cut-off? As
- * CL-SW-FIVE-YEAR (review215-2 risk 4): a grant starting before it was; a
- * CoS assigned on or after it (SRC-004 SW 1.2(d)), or a permission running
- * up to the grant that itself started on or after it, rules that out.
- * `earliest` is the first grant in the period, `windowed` when the period
- * starts after the run, and `missingCos` the first open grant without a CoS
- * date.
+ * The 5-year qualifying period to `date` as the 5-year candidate counts it:
+ * the Earned Settlement qualifying residence, cut at the simulation date
+ * (task 189). HC 791 SW 21.2 needs all of it as Skilled Worker permission in
+ * the jobs of SW 21.2(b) (`job`; task 221, problem 3): `outside` is the first
+ * permission in it that is not, `missing` the first Skilled Worker
+ * permission without a SOC code. `windowed` when the cut leaves out earlier
+ * permission.
+ */
+function qualifyingPeriod(
+  timeline: PersonTimeline,
+  date: string,
+  job: (soc: string) => boolean,
+) {
+  const { start, run } = esQualifyingResidence({
+    timeline,
+    simulationDate: date,
+  })!;
+  const windowFrom = addYears(date, -YEARS);
+  const from = start > windowFrom ? start : windowFrom;
+  const episodes = run.episodes.filter((e) => e.validTo >= from);
+  return {
+    from,
+    episodes,
+    windowed: episodes[0] !== run.episodes[0],
+    outside: episodes.find(
+      (e) =>
+        !isSkilledWorkerMain(e) || (e.socCode !== undefined && !job(e.socCode)),
+    ),
+    missing: episodes.find(
+      (e) => isSkilledWorkerMain(e) && e.socCode === undefined,
+    ),
+  };
+}
+
+/**
+ * SW 21.2(a): does the qualifying `period` include a grant applied for before
+ * the cut-off? As CL-SW-FIVE-YEAR (review215-2 risk 4): a grant starting
+ * before it was; a CoS assigned on or after it (SRC-004 SW 1.2(d)), or a
+ * permission running up to the grant that itself started on or after it,
+ * rules that out. `earliest` is the first grant in the period and
+ * `missingCos` the first open grant without a CoS date.
  */
 function appliedBeforeCutoff(
   timeline: PersonTimeline,
-  run: ImmigrationEpisode[],
-  date: string,
+  { from, episodes: period, windowed }: Period,
   cutoff: string,
 ) {
-  const windowFrom = addYears(date, -YEARS);
-  const from = run[0].validFrom > windowFrom ? run[0].validFrom : windowFrom;
-  const period = run.filter((e) => e.validFrom <= date && e.validTo >= from);
   const before = (e: ImmigrationEpisode) =>
     episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom;
   const applied = (e: ImmigrationEpisode) =>
@@ -67,7 +102,7 @@ function appliedBeforeCutoff(
         : false,
     earliest,
     from,
-    windowed: earliest !== run[0],
+    windowed,
     cos: cos !== undefined && cos >= cutoff ? cos : undefined,
     previous: before(earliest),
     missingCos: period.find(
@@ -94,6 +129,75 @@ const cosHint = (L: Lang, missing?: ImmigrationEpisode) =>
         ` You can add the CoS issue date for the permission from ${missing.validFrom}: this tool treats a grant whose CoS was issued on or after the cut-off as applied for on or after it (SRC-004 SW 1.2(d)).`,
       )
     : '';
+
+/** Task 221 problem 3: the SOC code the user can add for a grant in the period. */
+const socHint = (L: Lang, care: boolean, missing?: ImmigrationEpisode) =>
+  missing
+    ? L(
+        `请补充 ${missing.validFrom} 起那段 Skilled Worker 许可的 SOC 2020 代码：SRC-814 ${care ? 'SW 21.2(b)(i) 要求合格期全部为 care worker 或 Table 3／3a 卫生教育职业' : 'SW 21.2(b)(ii) 要求合格期全部为 Table 3a 职业'}的 Skilled Worker 许可。`,
+        ` Provide the SOC 2020 code for the Skilled Worker permission from ${missing.validFrom}: SRC-814 ${care ? 'SW 21.2(b)(i) requires the whole period as Skilled Worker permission as a care worker or in Table 3 / 3a health and education jobs' : 'SW 21.2(b)(ii) requires the whole period as Skilled Worker permission in Table 3a jobs'}.`,
+      )
+    : '';
+
+const notTransitional = (L: Lang, care: boolean) =>
+  care
+    ? L('不属过渡群体', 'the transitional group does not apply')
+    : L('不适用过渡安排', 'the transitional arrangement does not apply');
+
+/** Task 221 problem 3: permission in the period outside SW 21.2(b). */
+function outsideFailure(L: Lang, { from, outside }: Period, care: boolean) {
+  const e = outside!;
+  const scope = L(
+    `${YEARS} 年合格期（${from} 起）`,
+    `The ${YEARS}-year qualifying period (from ${from})`,
+  );
+  const verdict = notTransitional(L, care);
+  return {
+    status: 'FAIL' as const,
+    explanation: isSkilledWorkerMain(e)
+      ? L(
+          `${scope}含 ${e.validFrom} 起 SOC ${e.socCode} 的 Skilled Worker 许可，${care ? '不属 care worker 或 Table 3／3a 卫生教育职业（SRC-814 SW 21.2(b)(i)）' : '不属 Table 3a 职业（SRC-814 SW 21.2(b)(ii)）'}，${verdict}。`,
+          `${scope} includes Skilled Worker permission in SOC ${e.socCode} from ${e.validFrom}, ${care ? 'not as a care worker or in a Table 3 / 3a health or education job (SRC-814 SW 21.2(b)(i))' : 'outside Table 3a (SRC-814 SW 21.2(b)(ii))'}, so ${verdict}.`,
+        )
+      : L(
+          `${scope}含 ${e.validFrom} 起的许可，不是 Skilled Worker 主申请人许可；SRC-814 SW 21.2 要求合格期全部为 Skilled Worker 许可，${verdict}。`,
+          `${scope} includes permission from ${e.validFrom} not as a Skilled Worker main applicant; SRC-814 SW 21.2 requires the whole period as a Skilled Worker, so ${verdict}.`,
+        ),
+    sources: [
+      { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
+      HC791_SW_21_2,
+    ],
+  };
+}
+
+/** SW 21.2(a): every grant in the period applied for from the cut-off. */
+function appliedFailure(
+  L: Lang,
+  { earliest, cos, previous }: ReturnType<typeof appliedBeforeCutoff>,
+  scope: string,
+  cutoff: string,
+  care: boolean,
+) {
+  const start = earliest.validFrom;
+  const verdict = notTransitional(L, care);
+  return {
+    status: 'FAIL' as const,
+    explanation: cos
+      ? L(
+          `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），${verdict}（SRC-814 SW 21.2(a)）。`,
+          `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); ${verdict} (SRC-814 SW 21.2(a)).`,
+        )
+      : L(
+          `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
+          `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; ${verdict} (SRC-814 SW 21.2(a)).`,
+        ),
+    sources: [
+      { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
+      ...(cos ? [{ srcId: 'SRC-004', locator: 'SW 1.2(d)' }] : []),
+      HC791_SW_21_2,
+    ],
+  };
+}
 
 const CARE_CODES = careWorkerOccupations.occupations
   .map((o) => o.socCode)
@@ -123,26 +227,50 @@ export const esTransitionalCareWorker = defineRule(
     const L = textFor({ locale });
     const current = episodeOn(timeline, simulationDate);
     const threshold = es.values.careWorkerSalaryThreshold.value;
+    const cutoff = es.values.whitePaperPublished.value;
+    // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker
+    // or Table 3 / 3a health and education jobs.
+    const careOrHealth = (soc: string) =>
+      careWorkerOccupations.occupations.some((o) => o.socCode === soc) ||
+      inList(nationalPayScaleOccupations.rows, soc) ||
+      inList(nationalPayScaleBelowRqf6Occupations.occupations, soc);
+    const continuous = L(
+      '连续 Skilled Worker 许可',
+      'The continuous Skilled Worker permission',
+    );
     if (
       current?.route === 'SKILLED_WORKER' &&
       current.role === 'MAIN' &&
       !current.socCode
     ) {
-      return current.salary !== undefined && current.salary < threshold
-        ? {
-            status: 'FAIL',
-            explanation: L(
-              `薪资 ${gbp(current.salary)} 低于 care worker 过渡安排要求的 ${gbp(threshold)}。`,
-              `Salary of ${gbp(current.salary)} is below the ${gbp(threshold)} required for the care worker transitional arrangement.`,
-            ),
-          }
-        : {
-            status: 'UNKNOWN',
-            explanation: L(
-              '请补充当前担保岗位的 SOC 2020 代码，以判断能否适用 care worker 过渡安排。',
-              'Provide the SOC 2020 code of the current sponsored job to assess the care worker transitional arrangement.',
-            ),
-          };
+      if (current.salary !== undefined && current.salary < threshold)
+        return {
+          status: 'FAIL',
+          explanation: L(
+            `薪资 ${gbp(current.salary)} 低于 care worker 过渡安排要求的 ${gbp(threshold)}。`,
+            `Salary of ${gbp(current.salary)} is below the ${gbp(threshold)} required for the care worker transitional arrangement.`,
+          ),
+        };
+      // Task 221 risk 6: whatever the current job, the period can already
+      // rule SW 21.2 out.
+      const period = qualifyingPeriod(timeline, simulationDate, careOrHealth);
+      if (period.outside) return outsideFailure(L, period, true);
+      const facts = appliedBeforeCutoff(timeline, period, cutoff);
+      if (facts.applied === false)
+        return appliedFailure(
+          L,
+          facts,
+          facts.windowed ? inPeriod(L, facts.from) : continuous,
+          cutoff,
+          true,
+        );
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          '请补充当前担保岗位的 SOC 2020 代码，以判断能否适用 care worker 过渡安排。',
+          'Provide the SOC 2020 code of the current sponsored job to assess the care worker transitional arrangement.',
+        ),
+      };
     }
     if (!current || !isCareWorker(current)) {
       return {
@@ -153,33 +281,28 @@ export const esTransitionalCareWorker = defineRule(
         ),
       };
     }
-    const cutoff = es.values.whitePaperPublished.value;
-    // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker
-    // or Table 3 / 3a health and education jobs.
     const run = continuousRun(
       timeline,
       simulationDate,
       (e) =>
-        isCareWorker(e) ||
-        (e.route === 'SKILLED_WORKER' &&
-          e.role === 'MAIN' &&
-          (inList(nationalPayScaleOccupations.rows, e.socCode) ||
-            inList(
-              nationalPayScaleBelowRqf6Occupations.occupations,
-              e.socCode,
-            ))),
+        isSkilledWorkerMain(e) &&
+        e.socCode !== undefined &&
+        careOrHealth(e.socCode),
     ).episodes;
     const first = run[0];
     const entered = first.validFrom;
-    const { applied, earliest, from, windowed, cos, previous, missingCos } =
-      appliedBeforeCutoff(timeline, run, simulationDate, cutoff);
-    const start = earliest.validFrom;
+    const period = qualifyingPeriod(timeline, simulationDate, careOrHealth);
     const assumptions = [
       L(
         `截止点取 Immigration White Paper 的发布日 ${cutoff}（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 ${CARE_CODES}），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。`,
         `The cut-off is the Immigration White Paper publication date, ${cutoff} (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 ${CARE_CODES}), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.`,
       ),
     ];
+    if (period.outside)
+      return { ...outsideFailure(L, period, true), assumptions };
+    const facts = appliedBeforeCutoff(timeline, period, cutoff);
+    const { applied, earliest, from, windowed, missingCos } = facts;
+    const start = earliest.validFrom;
     if (applied !== true) {
       // Known facts settle the case before the application date.
       if (current.salary !== undefined && current.salary < threshold) {
@@ -192,42 +315,30 @@ export const esTransitionalCareWorker = defineRule(
           assumptions,
         };
       }
-      const scope = windowed
-        ? inPeriod(L, from)
-        : L(
-            '连续 Skilled Worker 许可',
-            'The continuous Skilled Worker permission',
-          );
-      if (applied === false) {
+      const scope = windowed ? inPeriod(L, from) : continuous;
+      if (applied === false)
         return {
-          status: 'FAIL',
-          explanation: cos
-            ? L(
-                `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），不属过渡群体（SRC-814 SW 21.2(a)）。`,
-                `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); the transitional group does not apply (SRC-814 SW 21.2(a)).`,
-              )
-            : L(
-                `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，不属过渡群体（SRC-814 SW 21.2(a)）。`,
-                `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; the transitional group does not apply (SRC-814 SW 21.2(a)).`,
-              ),
-          sources: [
-            { srcId: 'SRC-001', locator: 'p42' },
-            ...(cos ? [{ srcId: 'SRC-004', locator: 'SW 1.2(d)' }] : []),
-            HC791_SW_21_2,
-          ],
+          ...appliedFailure(L, facts, scope, cutoff, true),
           assumptions,
         };
-      }
       return {
         status: 'UNKNOWN',
         explanation:
           L(
             `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
             `${scope} starts on ${start}, on or after the ${cutoff} cut-off. SRC-814 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
-          ) + cosHint(L, missingCos),
+          ) +
+          cosHint(L, missingCos) +
+          socHint(L, true, period.missing),
         assumptions,
       };
     }
+    if (period.missing)
+      return {
+        status: 'UNKNOWN',
+        explanation: socHint(L, true, period.missing).trim(),
+        assumptions,
+      };
     if (current.salary === undefined) {
       return {
         status: 'UNKNOWN',
@@ -277,10 +388,6 @@ const RESPONSE_REC_4: SourceRef = {
   srcId: 'SRC-813',
   locator: 'Appendix 4, Recommendation 4 Response, p13',
 };
-const RESPONSE_REC_16: SourceRef = {
-  srcId: 'SRC-813',
-  locator: 'Appendix 4, Recommendation 16 Response, p21',
-};
 
 export const esTransitionalHealthEducation = defineRule(
   {
@@ -314,13 +421,10 @@ export const esTransitionalHealthEducation = defineRule(
     // Without the current SOC: a first Skilled Worker permission in a known
     // occupation outside Table 3a cannot be this job, so moving into it came
     // after the cut-off (review205-2).
+    const table3a = (code: string) =>
+      inList(nationalPayScaleBelowRqf6Occupations.occupations, code);
     const mayBeThisJob = (first: ImmigrationEpisode) =>
-      mayPredateCutoff(first) &&
-      (!first.socCode ||
-        inList(
-          nationalPayScaleBelowRqf6Occupations.occupations,
-          first.socCode,
-        ));
+      mayPredateCutoff(first) && (!first.socCode || table3a(first.socCode));
     if (
       current?.route === 'SKILLED_WORKER' &&
       current.role === 'MAIN' &&
@@ -332,6 +436,25 @@ export const esTransitionalHealthEducation = defineRule(
         (e) => e.route === 'SKILLED_WORKER' && e.role === 'MAIN',
       ).episodes[0];
       if (arrived < cutoff || mayBeThisJob(swFirst)) {
+        // Task 221 risk 6: SW 21.2(a) turns on the application, not on
+        // arriving before the cut-off (PD-650 closed), so the period can rule
+        // the arrangement out whatever the current job.
+        const period = qualifyingPeriod(timeline, simulationDate, table3a);
+        if (period.outside) return outsideFailure(L, period, false);
+        const facts = appliedBeforeCutoff(timeline, period, cutoff);
+        if (facts.applied === false)
+          return appliedFailure(
+            L,
+            facts,
+            facts.windowed
+              ? inPeriod(L, facts.from)
+              : L(
+                  '连续 Skilled Worker 许可',
+                  'The continuous Skilled Worker permission',
+                ),
+            cutoff,
+            false,
+          );
         return {
           status: 'UNKNOWN',
           explanation: L(
@@ -360,11 +483,13 @@ export const esTransitionalHealthEducation = defineRule(
                 `当前担保岗位未填 SOC 2020 代码，但即使属该过渡安排的职业，也是截止点 ${cutoff} 之后才进入该路线：最早一段许可自 ${arrived} 起，不早于截止点，当前这段连续的 Skilled Worker 主申请许可到 ${swFirst.validFrom} 才开始。不适用该过渡安排。`,
                 `The SOC 2020 code of the current sponsored job is missing, but even if it is an occupation in this arrangement, the route was entered after the ${cutoff} cut-off: the earliest permission started on ${arrived}, not before the cut-off, and the current continuous Skilled Worker permission as main applicant only began on ${swFirst.validFrom}. The transitional arrangement does not apply.`,
               ),
+        // Task 221 risk 6: SW 21.2(a) in place of the Recommendation 16
+        // Response.
         ...(cos && {
           sources: [
             { srcId: 'SRC-001', locator: 'p44' },
             { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
-            RESPONSE_REC_16,
+            HC791_SW_21_2,
           ],
         }),
       };
@@ -387,9 +512,7 @@ export const esTransitionalHealthEducation = defineRule(
       timeline,
       simulationDate,
       (e) =>
-        e.route === 'SKILLED_WORKER' &&
-        e.role === 'MAIN' &&
-        inList(nationalPayScaleBelowRqf6Occupations.occupations, e.socCode),
+        isSkilledWorkerMain(e) && e.socCode !== undefined && table3a(e.socCode),
     ).episodes;
     const first = run[0];
     const inJob = first.validFrom;
@@ -410,39 +533,27 @@ export const esTransitionalHealthEducation = defineRule(
         assumptions,
       };
     }
-    const { applied, earliest, from, windowed, cos, previous, missingCos } =
-      appliedBeforeCutoff(timeline, run, simulationDate, cutoff);
+    const period = qualifyingPeriod(timeline, simulationDate, table3a);
+    if (period.outside)
+      return { ...outsideFailure(L, period, false), assumptions };
+    const facts = appliedBeforeCutoff(timeline, period, cutoff);
+    const { applied, earliest, from, windowed, missingCos } = facts;
     const start = earliest.validFrom;
     const scope = windowed
       ? inPeriod(L, from)
       : L('Table 3a 职业的许可', 'Permission in Table 3a jobs');
     // SW 1.2(d): the CoS is issued before the application.
-    if (applied === false && cos) {
+    if (applied === false)
       return {
-        status: 'FAIL',
-        explanation: L(
-          `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），不适用过渡安排（SRC-814 SW 21.2(a)）。`,
-          `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); the transitional arrangement does not apply (SRC-814 SW 21.2(a)).`,
-        ),
-        sources: [
-          { srcId: 'SRC-001', locator: 'p44' },
-          { srcId: 'SRC-004', locator: 'SW 1.2(d)' },
-          HC791_SW_21_2,
-        ],
+        ...appliedFailure(L, facts, scope, cutoff, false),
         assumptions,
       };
-    }
-    if (applied === false) {
+    if (applied === true && period.missing)
       return {
-        status: 'FAIL',
-        explanation: L(
-          `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，不适用过渡安排（SRC-814 SW 21.2(a)）。`,
-          `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; the transitional arrangement does not apply (SRC-814 SW 21.2(a)).`,
-        ),
-        sources: [{ srcId: 'SRC-001', locator: 'p44' }, HC791_SW_21_2],
+        status: 'UNKNOWN',
+        explanation: socHint(L, false, period.missing).trim(),
         assumptions,
       };
-    }
     if (applied === true) {
       return {
         status: 'PASS',
@@ -474,7 +585,9 @@ export const esTransitionalHealthEducation = defineRule(
           : L(
               `Table 3a 职业的连续 Skilled Worker 许可自 ${inJob} 起，位于截止点 ${cutoff} 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
               `Continuous Skilled Worker permission in Table 3a jobs starts on ${inJob}, on or after the ${cutoff} cut-off. SRC-814 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
-            )) + cosHint(L, missingCos),
+            )) +
+        cosHint(L, missingCos) +
+        socHint(L, false, period.missing),
       assumptions,
     };
   },
