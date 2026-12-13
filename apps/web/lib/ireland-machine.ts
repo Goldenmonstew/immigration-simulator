@@ -360,7 +360,10 @@ function pathwayView(
     assumptions: pathway.assumptions,
     notChecked: pathway.notChecked ?? [],
     pendingDetails: pathway.pendingDetails ?? [],
-    ...(pathway.timeStatus && { timeStatus: pathway.timeStatus }),
+    // A pathway that does not apply has no timing either, though the draft
+    // bill column's engine gives one.
+    ...(pathway.timeStatus &&
+      pathway.status !== 'NOT_APPLICABLE' && { timeStatus: pathway.timeStatus }),
     dates: datesOf(pathway, column, draft, locale),
     checks: pathway.checks.map(checkView),
     ...(pathway.decidedBy && { decidedBy: pathway.decidedBy }),

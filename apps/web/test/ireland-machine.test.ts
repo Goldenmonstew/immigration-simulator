@@ -1190,11 +1190,16 @@ test('naturalisation template: barriers as answered, age on the date and the dra
   const citizen = naturalisation({
     citizenship: { entitlement: 'already-citizen' },
   });
-  expect(pathwayOf(citizen, 'IE-NATURALISATION', 1)).toMatchObject({
-    status: 'NOT_APPLICABLE',
-    timeStatus: 'FUTURE',
-    dates: [],
-  });
+  // review212-2 risk 5: nor a time status, which the draft bill column's
+  // engine still gives.
+  for (const column of [0, 1]) {
+    const notApplicable = pathwayOf(citizen, 'IE-NATURALISATION', column);
+    expect(notApplicable).toMatchObject({ status: 'NOT_APPLICABLE', dates: [] });
+    expect(notApplicable).not.toHaveProperty('timeStatus');
+  }
+  expect(
+    irelandModule.run(citizen, 'en').columns[1].pathways[0],
+  ).toMatchObject({ status: 'NOT_APPLICABLE', timeStatus: 'FUTURE' });
   const both = {
     ...naturalisation(),
     pathways: ['IE-NATURALISATION', 'IE-STAMP5'],
