@@ -1,7 +1,7 @@
 import {
   nzFamilyParameters,
   nzCommonParameters,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/new-zealand';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addMonths, addYears, fullYears } from './dates';
