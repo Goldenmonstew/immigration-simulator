@@ -2089,3 +2089,41 @@ describe('review221-1 problem 3: the answers follow the filing the candidate use
     expect(rule(old, 'CL-SW-FIVE-YEAR')?.status).toBe('UNKNOWN');
   });
 });
+
+// Problem 5: bricklayers (5313) are on SRC-019 today, but the list then in
+// force for a CoS of 2022-12-01 was the earlier Shortage Occupation List,
+// which this tool does not hold, so SRC-019 cannot show the previous grant
+// was on it (SW 11.1(a)).
+describe('review221-1 problem 5: SRC-019 does not show a list status from before 2024-04-04', () => {
+  const bricklayer = (answer?: boolean) => ({
+    episodes: [
+      sw('2023-01-01', '2027-01-31', 28000, '5313', {
+        sponsorshipCertificateDate: '2022-12-01',
+        ...(answer !== undefined && { immigrationSalaryList: answer }),
+      }),
+      sw('2027-02-01', '2033-01-01', 28000, '5313', {
+        sponsorshipCertificateDate: '2027-01-15',
+      }),
+    ],
+  });
+  test.each(locales)('%s: open unless answered', (locale) => {
+    const salary = (answer?: boolean) =>
+      rule(current(bricklayer(answer), '2033-01-01', locale), 'CL-SW-SALARY');
+    const open = salary();
+    expect(open?.status).toBe('UNKNOWN');
+    expect(open?.pendingDetails).toBeUndefined();
+    expect(open?.assumptions?.join('')).toContain(
+      locale === 'en'
+        ? 'Appendix Shortage Occupation List then in force'
+        : '当时适用的是 Appendix Shortage Occupation List',
+    );
+    expect(salary(false)).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(salary(true)).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+  });
+});

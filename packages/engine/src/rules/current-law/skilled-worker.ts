@@ -593,9 +593,10 @@ function salaryRowsFor(
  * Task 221 problem 4: SW 11.1 also covers the earlier Shortage Occupation
  * List, which the Immigration Salary List replaced from 2024-04-04 (SRC-060
  * APP SOL1, APP ISL1) and this tool does not hold. For a grant made under
- * HC 791 in a SOC missing from SRC-019, a previous grant in the same SOC made
- * before then is open, unless the list question was answered for it or
- * option D or I confirmed.
+ * HC 791, a previous grant made before then is open, unless the list
+ * question was answered for it or option D or I confirmed. SRC-019, the
+ * later list, cannot show it either, also for a job on it today
+ * (review221-1 problem 5).
  */
 const earlierListOpen = (
   episode: ImmigrationEpisode,
@@ -603,8 +604,6 @@ const earlierListOpen = (
 ) =>
   !!previous &&
   underHc791SalaryList(episode) &&
-  previous.socCode === episode.socCode &&
-  !inTable(immigrationSalaryListOccupations.entries, episode.socCode) &&
   previous.immigrationSalaryList === undefined &&
   previous.skilledWorkerSponsorshipException !== 'OPTION_D' &&
   previous.skilledWorkerSponsorshipException !== 'OPTION_I' &&
