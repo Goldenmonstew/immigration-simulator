@@ -8,6 +8,7 @@ import {
   nzMixedReturnDepartures,
   nzPrvCommitmentsApply,
   nzTripAwayOn,
+  nzTravelUsesAustralianBasis,
   nzTravelUsesPrvCommitments,
   nzWindowMatches,
   type NzFullRequest,
@@ -157,7 +158,8 @@ export const nzStepDefinitions: {
         },
       },
       // A partner or secondment variation reads permanent residence as
-      // NZ-PRV does, on an Australian basis where it applies.
+      // NZ-PRV does, on an Australian basis where it applies; the Australian
+      // variation counts from the grant of the current resident visa.
       {
         path: ['resident', 'prv'],
         fields: australianPrvFields,
@@ -167,7 +169,7 @@ export const nzStepDefinitions: {
           return (
             nzAustralianPrvApplies(answers, evidence, simulationDate) &&
             (goals.includes('prv') ||
-              nzTravelUsesPrvCommitments(
+              nzTravelUsesAustralianBasis(
                 answers.resident?.travel ?? {},
                 answers,
                 evidence,

@@ -3872,3 +3872,151 @@ describe('task 224: a partner or secondment variation reads permanent residence 
     },
   );
 });
+
+// Task 224: RV3.20.1 grants a variation for 24 months from the grant of the
+// current resident visa. A resident visa is issued on each arrival on an
+// Australian basis, so there the current one is the latest (SRC-230 and
+// SRC-677 RV3.20.1; SRC-678 R5.30.1).
+describe('task 224: the Australian variation counts from the grant of the current resident visa', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // The questionnaire's resident visa dates from 2020; back in New Zealand
+  // since 2026-10-01 on a new visa issued on arrival.
+  const settled = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const onArrival = (grantedOn: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: grantedOn,
+    australianPrvVerifiedOn: '2027-05-29',
+  });
+  const unconfirmed: Prv = { ...prvReady, australianPrvBasis: undefined };
+  const monthsOf = (path: ReturnType<typeof travel>) => {
+    const found = /(?:支持|supports) (\d+) (?:个月|months)/.exec(
+      check(path, 'NZ-P1-3').explanation,
+    );
+    return found ? Number(found[1]) : undefined;
+  };
+  const outcome = (path: ReturnType<typeof travel>) => ({
+    longer: check(path, 'NZ-P1-3').status,
+    months: monthsOf(path),
+    open: (check(path, 'NZ-P1-3').pendingDetails ?? []).includes('PD-545'),
+  });
+  const note = {
+    'zh-CN':
+      '按澳大利亚依据变更的 24 个月自当前居民签证获批日起算，凭澳大利亚身份到埠获发的是最近一张；所依据的居民签证是否这样获发尚未确认，起算日待定。',
+    en: 'Under the Australian provision the 24 months run from the grant of your current resident visa, which is the latest one if issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so the start date is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months within the period of the latest visa issued on arrival (%s)',
+    (locale) => {
+      const req = settled(locale);
+      expect(
+        outcome(travel(australianBasis, req, onArrival('2026-10-01'))),
+      ).toEqual({ longer: 'MET', months: 24, open: false });
+      // The same visa since 2025-01-01: past its 24 months.
+      expect(
+        outcome(travel(australianBasis, req, onArrival('2025-01-01'))),
+      ).toEqual({ longer: 'MET', months: 12, open: false });
+      // Used once already (RV3.20.1(b)).
+      expect(
+        outcome(
+          travel(
+            { ...australianBasis, previouslyUsedAustralianVariation: true },
+            req,
+            onArrival('2026-10-01'),
+          ),
+        ),
+      ).toEqual({ longer: 'MET', months: 12, open: false });
+      // Another resident visa: its own grant, as before.
+      expect(outcome(travel(australianBasis, req, prvReady))).toEqual({
+        longer: 'MET',
+        months: 12,
+        open: false,
+      });
+      expect(
+        outcome(
+          travel(australianBasis, {
+            ...req,
+            residentVisa: { granted: '2026-01-01', category: 'general' },
+          }),
+        ),
+      ).toEqual({ longer: 'MET', months: 24, open: false });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves the start open, with PD-545, only where an unconfirmed basis changes the result (%s)',
+    (locale) => {
+      const req = settled(locale);
+      // Granted in 2020: a later visa issued on arrival could still give 24.
+      const open = travel(australianBasis, req, unconfirmed);
+      expect(outcome(open)).toEqual({ longer: 'MET', months: 12, open: true });
+      expect(check(open, 'NZ-P1-3').explanation).toContain(note[locale]);
+      // Granted within the period: 24 months whichever visa is current.
+      expect(
+        outcome(
+          travel(
+            australianBasis,
+            {
+              ...req,
+              residentVisa: { granted: '2026-01-01', category: 'general' },
+            },
+            unconfirmed,
+          ),
+        ),
+      ).toEqual({ longer: 'MET', months: 24, open: false });
+      // Used once already: no period to start.
+      expect(
+        outcome(
+          travel(
+            { ...australianBasis, previouslyUsedAustralianVariation: true },
+            req,
+            unconfirmed,
+          ),
+        ),
+      ).toEqual({ longer: 'MET', months: 12, open: false });
+      // Too few days in New Zealand for 12 months: the start decides
+      // whether a longer period is available at all.
+      const short = {
+        ...req,
+        trips: [
+          { departed: '2025-06-01', returned: '2026-01-01' },
+          { departed: '2026-02-01', returned: '2026-10-01' },
+          { departed: '2026-10-15', returned: '2027-05-01' },
+        ],
+      };
+      const fewDays = {
+        ...australianBasis,
+        taxConfirmedForAnnualVariation: false,
+      };
+      expect(outcome(travel(fewDays, short, unconfirmed))).toEqual({
+        longer: 'UNKNOWN',
+        months: undefined,
+        open: true,
+      });
+      expect(outcome(travel(fewDays, short, onArrival('2027-05-01')))).toEqual({
+        longer: 'MET',
+        months: 24,
+        open: false,
+      });
+      expect(outcome(travel(fewDays, short, prvReady))).toEqual({
+        longer: 'NOT_MET',
+        months: undefined,
+        open: false,
+      });
+    },
+  );
+});

@@ -419,6 +419,7 @@ export {
   nzJointPrvIncludesMember,
   nzPrvCommitmentsApply,
   nzPrvFamilyDaysAreWindowed,
+  nzTravelUsesAustralianBasis,
   nzTravelUsesPrvCommitments,
   nzPrvWindowEnds,
   nzWindowMatches,

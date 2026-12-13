@@ -1120,16 +1120,17 @@ test('task 161 Australian PRV questions share their scope with engine input and 
 
 // Task 224: a partner or secondment variation asks whether the holder
 // qualifies for a permanent resident visa (RV3.20.5, RV3.20.10), read as
-// NZ-PRV reads it, so the Australian basis is asked under the travel goal
-// alone too.
-test('task 224 asks the Australian basis for a partner or secondment variation under the travel goal alone', () => {
+// NZ-PRV reads it, and the Australian variation counts from the grant of the
+// current resident visa (RV3.20.1), so the Australian basis is asked under
+// the travel goal alone too.
+test('task 224 asks the Australian basis for a partner, secondment or Australian variation under the travel goal alone', () => {
   const prefix = 'nz-resident-prv-';
-  const evidence = {
-    ...prv,
+  const australian = {
     australianPrvBasis: 'on-arrival',
     australianPrvGrantedOn: '2026-10-01',
     australianPrvVerifiedOn: '2026-11-23',
   } as const;
+  const evidence = { ...prv, ...australian };
   const travelling = (travel: object) => {
     const draft = residentDraft(['travel']);
     return withAnswers(draft, {
@@ -1140,7 +1141,7 @@ test('task 224 asks the Australian basis for a partner or secondment variation u
       },
     });
   };
-  for (const variationBasis of ['partner', 'secondment']) {
+  for (const variationBasis of ['partner', 'secondment', 'australian']) {
     const draft = travelling({ action: 'variation', variationBasis });
     for (const id of ['australianPrvBasis', 'australianPrvGrantedOn'])
       expect(
@@ -1148,14 +1149,14 @@ test('task 224 asks the Australian basis for a partner or secondment variation u
         variationBasis,
       ).toBeDefined();
     // Kept for the engine, a stored draft and a link.
-    expect(nzRequest(draft, 'zh-CN').resident?.prv).toEqual(evidence);
-    expect(readStoredDraft(nz, draft)?.answers.resident?.prv).toEqual(evidence);
-    expect(
+    for (const kept of [
+      nzRequest(draft, 'zh-CN').resident?.prv,
+      readStoredDraft(nz, draft)?.answers.resident?.prv,
       decodeDraft(nz, encodeDraft(nz, draft))?.answers.resident?.prv,
-    ).toEqual(evidence);
+    ])
+      expect(kept, variationBasis).toMatchObject(australian);
   }
-  // Not asked, nor sent, where the variation does not read permanent
-  // residence.
+  // Not asked, nor sent, for other travel.
   for (const travel of [
     { action: 'variation', variationBasis: 'ordinary' },
     { action: 'initial' },

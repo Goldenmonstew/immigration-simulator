@@ -1209,8 +1209,8 @@ test('a listed trip under way on the assessment day does not block a later time-
 // a family member's own application.
 // Task 224: under the travel goal alone, a partner or secondment variation
 // asks the Australian basis, as permanent residence does (RV3.20.5,
-// RV3.20.10; R5.30.1).
-test('the Australian basis is asked for a partner or secondment variation under the travel goal alone', () => {
+// RV3.20.10; R5.30.1), and so does the Australian variation (RV3.20.1).
+test('the Australian basis is asked for a partner, secondment or Australian variation under the travel goal alone', () => {
   const travelling = (travel: object): NzDraft => {
     const draft = resident('2020-01-01');
     return {
@@ -1227,7 +1227,7 @@ test('the Australian basis is asked for a partner or secondment variation under 
   };
   const id = 'nz-resident-prv-australianPrvBasis';
   for (const locale of ['zh-CN', 'en'] as const)
-    for (const variationBasis of ['partner', 'secondment']) {
+    for (const variationBasis of ['partner', 'secondment', 'australian']) {
       const question = find(
         questions(
           travelling({ action: 'variation', variationBasis }),
@@ -1244,8 +1244,8 @@ test('the Australian basis is asked for a partner or secondment variation under 
       });
       expect(question?.hint).toContain(
         locale === 'en'
-          ? 'For a variation as the partner of a New Zealand citizen or on secondment, this also decides whether you qualify for a permanent resident visa.'
-          : '按公民伴侣或外派依据变更旅行条件时，也按此判断是否符合永居条件。',
+          ? 'For a variation as the partner of a New Zealand citizen or on secondment, this also decides whether you qualify for a permanent resident visa; for the Australian variation, the period runs from the grant of your most recent visa issued on arrival.'
+          : '按公民伴侣或外派依据变更旅行条件时，也按此判断是否符合永居条件；按澳大利亚依据变更时，期限从最近一张到埠签证的获批日起算。',
       );
     }
   expect(

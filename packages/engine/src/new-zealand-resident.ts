@@ -277,6 +277,20 @@ export function nzTravelUsesPrvCommitments(
   );
 }
 
+// The Australian basis questions matter to a variation that reads
+// permanent residence (RV3.20.5, RV3.20.10) or, under RV3.20.1, the grant of
+// the current resident visa.
+export function nzTravelUsesAustralianBasis(
+  travel: { action?: unknown; variationBasis?: unknown },
+  record: { nonPrincipal?: unknown },
+  evidence: { role?: unknown },
+) {
+  return (
+    nzTravelUsesPrvCommitments(travel, record, evidence) ||
+    (travel.action === 'variation' && travel.variationBasis === 'australian')
+  );
+}
+
 type CommitmentCounts = [number | undefined, number | undefined];
 
 const hasDate = (d: string | undefined, by: string) =>
@@ -818,7 +832,25 @@ function travelPath(
         ),
       ),
     );
-    const elapsed = r.granted ? daysBetween(r.granted, ctx.date) : undefined;
+    // RV3.20.1: 24 months from the grant of the current resident visa. A
+    // visa is issued on each arrival on an Australian basis (R5.30.1), so
+    // there the current one is the latest.
+    const currentGrant = australian ? pr.australianPrvGrantedOn : r.granted;
+    const elapsed = currentGrant
+      ? daysBetween(currentGrant, ctx.date)
+      : undefined;
+    // With the basis unconfirmed a later visa issued on arrival could be the
+    // current one, so only a resident visa granted within the period decides.
+    const inAustralianPeriod =
+      australian === null &&
+      elapsed !== undefined &&
+      elapsed > time.prvHeldDays.value
+        ? undefined
+        : atMost(elapsed, time.prvHeldDays.value);
+    const notUsedBefore =
+      t.previouslyUsedAustralianVariation === undefined
+        ? undefined
+        : !t.previouslyUsedAustralianVariation;
     const basis = t.variationBasis;
     // The other requirements of RV3.20.5 and RV3.20.10.
     const special =
@@ -841,12 +873,7 @@ function travelPath(
           : undefined;
         break;
       case 'australian':
-        extended = all(
-          atMost(elapsed, time.prvHeldDays.value),
-          t.previouslyUsedAustralianVariation === undefined
-            ? undefined
-            : !t.previouslyUsedAustralianVariation,
-        );
+        extended = all(inAustralianPeriod, notUsedBefore);
         break;
       case 'partner':
       case 'secondment':
@@ -880,15 +907,19 @@ function travelPath(
     ) => one.long !== other.long || one.months !== other.months;
     const { long, months } = longer(extended);
     const valid = r.expired === undefined ? undefined : !r.expired;
-    // With the basis of the resident visa unconfirmed, whether the holder
-    // qualifies for a permanent resident visa is open (PD-545); noted where
-    // the longer period or its months turn on the special provision.
+    // With the basis of the resident visa unconfirmed (PD-545), whether the
+    // holder qualifies for a permanent resident visa, or when their current
+    // resident visa was granted, is open; noted where the longer period or
+    // its months turn on the provision.
     const basisOpen =
       australian === null &&
       valid !== false &&
-      usesPrv &&
-      cannotGetPrv(permanent) === undefined &&
-      changes(longer(special), longer(false));
+      (usesPrv
+        ? cannotGetPrv(permanent) === undefined &&
+          changes(longer(special), longer(false))
+        : basis === 'australian' &&
+          inAustralianPeriod === undefined &&
+          changes(longer(notUsedBefore), longer(false)));
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
     // (PD-660: investment, including the former Business Investor category,
@@ -955,10 +986,17 @@ function travelPath(
         basisOpen
           ? {
               ...longerCheck,
-              explanation: `${longerCheck.explanation} ${ctx.L(
-                '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
-                'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
-              )}`,
+              explanation: `${longerCheck.explanation} ${
+                usesPrv
+                  ? ctx.L(
+                      '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+                      'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+                    )
+                  : ctx.L(
+                      `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自当前居民签证获批日起算，凭澳大利亚身份到埠获发的是最近一张；所依据的居民签证是否这样获发尚未确认，起算日待定。`,
+                      `Under the Australian provision the ${travel.extendedMonths} months run from the grant of your current resident visa, which is the latest one if issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so the start date is open.`,
+                    )
+              }`,
               pendingDetails: [
                 ...new Set([...(longerCheck.pendingDetails ?? []), 'PD-545']),
               ],
