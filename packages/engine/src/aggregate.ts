@@ -52,6 +52,7 @@ import {
   clSwGoingRate,
   clSwSalary,
   pendingOnJointDay,
+  principalSkilledWorkerRoute,
   SALARY_RULES,
   skilledWorkerFiling,
   skilledWorkerFiveYearReformed,
@@ -789,6 +790,7 @@ function assessCurrentLaw(
   const lrResidence = longResidence(ctx);
   const swPartnerResidence = skilledWorkerPartnerResidence(ctx);
   const swChildDate = skilledWorkerChildFiling(ctx)?.applicationDate;
+  const childYears = principalSkilledWorkerRoute(ctx).years;
   const presence = applicationPresence(ctx.timeline, ctx.simulationDate, L);
   const privateLife = privateLifeQualifying(ctx);
   // Dependants (contracts §15).
@@ -1145,18 +1147,13 @@ function assessCurrentLaw(
           },
         ]
       : []),
+    // A child settles with the principal, on the principal's 5 or 10 years
+    // (task 221, risk 2).
     ...(child
       ? [
           {
-            years: childBirth
-              ? 0
-              : cl.values.skilledWorkerQualifyingYears.value,
-            start:
-              swChildDate &&
-              addYears(
-                swChildDate,
-                -cl.values.skilledWorkerQualifyingYears.value,
-              ),
+            years: childBirth ? 0 : childYears,
+            start: swChildDate && addYears(swChildDate, -childYears),
             applicationDate: childBirth ? ctx.simulationDate : swChildDate,
             rules: pick('CL-SW-CHILD', 'CL-ENGLISH', 'CL-KOL'),
           },
@@ -1250,7 +1247,7 @@ function assessCurrentLaw(
     decision.outcome = 'INSUFFICIENT_INFORMATION';
   const shown =
     (partner || child) &&
-    decision.pathwayYears === cl.values.skilledWorkerQualifyingYears.value
+    decision.decidedBy?.includes(partner ? 'CL-SW-PARTNER-5Y' : 'CL-SW-CHILD')
       ? showProjected(
           rules,
           partner ? 'CL-SW-PARTNER-5Y' : 'CL-SW-CHILD',

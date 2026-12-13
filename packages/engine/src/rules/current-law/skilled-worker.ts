@@ -2005,7 +2005,7 @@ export function principalApplicationDate(
  * The Skilled Worker period P settles on: 10 years when P's result rests on
  * CL-SW-RESIDENCE-10Y (HC 791), otherwise 5.
  */
-const principalSkilledWorkerRoute = (ctx: RuleContext) =>
+export const principalSkilledWorkerRoute = (ctx: RuleContext) =>
   principalSettlesBy(ctx, 'CL-SW-RESIDENCE-10Y')
     ? {
         residence: 'CL-SW-RESIDENCE-10Y',
@@ -2503,11 +2503,23 @@ export const clSwPartner5Y = defineRule(
     const pending = pendingOnJointDay(residence);
     if (pending.length)
       return pendingJoint(L, residence.applicationDate!, pending, assumptions);
+    // The principal may be on the 10-year route (task 221, risk 2).
+    const principalYears = principalSkilledWorkerRoute(ctx).years;
+    const periods =
+      principalYears === years
+        ? L(
+            `按本人与主申请人各自的 ${years} 年合格期`,
+            `based on their respective ${years}-year qualifying periods`,
+          )
+        : L(
+            `按本人 ${years} 年、主申请人 ${principalYears} 年的合格期`,
+            `based on their own ${years}-year and the principal applicant’s ${principalYears}-year qualifying periods`,
+          );
     return {
       status: 'PASS',
       explanation: L(
-        `与主申请人一同定居：按本人与主申请人各自的 ${years} 年合格期，可从 ${residence.applicationDate} 起一同申请（SW 39.1(a)、SW 42.1）。`,
-        `Settling with the principal applicant: they can apply from ${residence.applicationDate}, based on their respective ${years}-year qualifying periods (SW 39.1(a), SW 42.1).`,
+        `与主申请人一同定居：${periods}，可从 ${residence.applicationDate} 起一同申请（SW 39.1(a)、SW 42.1）。`,
+        `Settling with the principal applicant: they can apply from ${residence.applicationDate}, ${periods} (SW 39.1(a), SW 42.1).`,
       ),
       assumptions,
     };

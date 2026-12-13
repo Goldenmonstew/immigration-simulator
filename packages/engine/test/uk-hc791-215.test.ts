@@ -1760,3 +1760,52 @@ describe('task 221 risk 1: the partner’s last grant is renewed for SW 39.1(b)'
     expect(rule5?.explanation).toContain('SW 39.1(b)');
   });
 });
+
+// Risk 2: a principal on the HC 791 10-year route; the partner keeps their
+// own 5 years, and a child settles on the principal's 10.
+describe('task 221 risk 2: dependants of a principal on the 10-year route', () => {
+  const principal = timeline({
+    incomeYears: [],
+    episodes: [sw('2022-02-01', '2028-02-01', 45000)],
+  });
+  const dependant = (dependantOf: 'PARTNER' | 'PARENT') => ({
+    ...(dependantOf === 'PARENT' && { dateOfBirth: '2015-01-01' }),
+    episodes: [
+      {
+        route: 'SKILLED_WORKER' as const,
+        role: 'DEPENDANT' as const,
+        dependantOf,
+        validFrom: '2022-02-01',
+        validTo: '2028-02-01',
+      },
+    ],
+  });
+
+  test.each(locales)('%s: the wording and the child’s pathway', (locale) => {
+    const partner = current(dependant('PARTNER'), '2027-03-01', locale, principal);
+    expect(partner).toMatchObject({ pathwayYears: 5, earliestDate: '2032-01-04' });
+    expect(rule(partner, 'CL-SW-PARTNER-5Y')?.explanation).toContain(
+      locale === 'en'
+        ? 'based on their own 5-year and the principal applicant’s 10-year qualifying periods'
+        : '按本人 5 年、主申请人 10 年的合格期',
+    );
+
+    const child = current(dependant('PARENT'), '2027-03-01', locale, principal);
+    expect(child).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2032-01-04',
+    });
+    expect(child.assumptions.join('')).toContain(
+      locale === 'en'
+        ? 'residence continues from 2022-01-04'
+        : '自 2022-01-04 起持续居留',
+    );
+    expect(rule(child, 'CL-SW-CHILD')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining(
+        locale === 'en' ? 'Not yet completed by 2027-03-01' : '截至 2027-03-01 尚未满期',
+      ),
+    });
+  });
+});
