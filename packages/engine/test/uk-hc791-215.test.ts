@@ -2421,3 +2421,35 @@ describe('review221-2 risk 2: a refusal leaves a later SW 21.3 date', () => {
   });
 });
 
+// Suggestion: with the refusal confirmed and no SW 21.3, the refusal is the
+// reason; no deadline or PD-662 reading is shown.
+describe('review221-2 suggestion: a confirmed refusal is stated plainly', () => {
+  test.each(locales)('%s', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2022-01-01', '2023-12-31', 40000),
+          sw('2024-01-01', '2027-12-31', 26000, '6135'),
+          sw('2028-01-01', '2031-12-31', 26000, '6135'),
+        ],
+        skilledWorkerFiveYear: {
+          date: '2029-01-05',
+          refused: true,
+          careEarnings: true,
+        },
+      },
+      '2029-01-05',
+      locale,
+    );
+    const oneOff = rule(a, 'CL-SW-ONE-OFF');
+    expect(oneOff).toMatchObject({
+      status: 'FAIL',
+      explanation:
+        locale === 'en'
+          ? 'A Skilled Worker settlement application made on or after 2027-01-27 has been refused, so a 5-year application is no longer possible (SW 19.2(e)(i)). Settlement after 10 years remains possible (SW 21.1(b)).'
+          : '已有 2027-01-27 起递交的 Skilled Worker 定居申请被拒，不能再按 5 年申请（SW 19.2(e)(i)）。之后可按 10 年合格期申请（SW 21.1(b)）。',
+    });
+    expect(oneOff?.pendingDetails).toBeUndefined();
+    expect(a.pathwayYears).toBe(10);
+  });
+});

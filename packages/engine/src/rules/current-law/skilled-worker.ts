@@ -1967,37 +1967,42 @@ export const clSwOneOff = defineRule(
             `the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${d.date} (SW 19.2(e)(ii)(1))`,
           );
     const lateFirst = late || facts.readingsDiffer;
-    const parts = [
-      L(
-        `${FIVE} 年合格期于 ${residence.completion} 满期，${windowText(deadline)}；${date === ctx.simulationDate ? '申请日' : '预计申请日'} ${date} ${lateFirst ? '已过期限' : '在期限内'}`,
-        `The ${FIVE}-year qualifying period completes on ${residence.completion}, and ${windowText(deadline)}; the ${date === ctx.simulationDate ? '' : 'projected '}application on ${date} is ${lateFirst ? 'after the deadline' : 'in time'}`,
-      ),
-      ...(facts.readingsDiffer && occupation
-        ? [
-            L(
-              `但若"满 ${FIVE} 年"指申请所依据的 rows A、B 职业合格期（自 ${occupation.start} 起，${occupation.completion} 满期），则${windowText(occupation)}，${date} 在期限内；原文未写明指哪一个（PD-662）`,
-              `but if completing the period means the period in the jobs of rows A and B the application relies on (from ${occupation.start}, completing on ${occupation.completion}), ${windowText(occupation)}, and ${date} is in time; HC 791 does not say which is meant (PD-662)`,
-            ),
-          ]
-        : []),
-      ...(refused === true
-        ? [
-            L(
-              `已有 ${REFORM_FROM} 起递交的 Skilled Worker 定居申请被拒，不能再按 ${FIVE} 年申请（SW 19.2(e)(i)）`,
-              `a Skilled Worker settlement application made on or after ${REFORM_FROM} has been refused, so a ${FIVE}-year application is no longer possible (SW 19.2(e)(i))`,
-            ),
-          ]
-        : refused === undefined
-          ? [
-              L(
-                `须确认 ${REFORM_FROM} 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）`,
-                `whether a Skilled Worker settlement application made on or after ${REFORM_FROM} has been refused is to be confirmed (SW 19.2(e)(i))`,
-              ),
-            ]
-          : []),
-    ];
     // SW 21.3 may exempt a Table 3 period or a mixed one (PD-654).
     const mayBeExempt = rows.includes('B3') || rows.includes('BM');
+    const refusal = (article: string) =>
+      L(
+        `已有 ${REFORM_FROM} 起递交的 Skilled Worker 定居申请被拒，不能再按 ${FIVE} 年申请（SW 19.2(e)(i)）`,
+        `${article} Skilled Worker settlement application made on or after ${REFORM_FROM} has been refused, so a ${FIVE}-year application is no longer possible (SW 19.2(e)(i))`,
+      );
+    // A confirmed refusal without SW 21.3 is the reason on its own: no
+    // deadline to meet (review221-2 suggestion).
+    const parts =
+      refused === true && !mayBeExempt
+        ? [refusal('A')]
+        : [
+            L(
+              `${FIVE} 年合格期于 ${residence.completion} 满期，${windowText(deadline)}；${date === ctx.simulationDate ? '申请日' : '预计申请日'} ${date} ${lateFirst ? '已过期限' : '在期限内'}`,
+              `The ${FIVE}-year qualifying period completes on ${residence.completion}, and ${windowText(deadline)}; the ${date === ctx.simulationDate ? '' : 'projected '}application on ${date} is ${lateFirst ? 'after the deadline' : 'in time'}`,
+            ),
+            ...(facts.readingsDiffer && occupation
+              ? [
+                  L(
+                    `但若"满 ${FIVE} 年"指申请所依据的 rows A、B 职业合格期（自 ${occupation.start} 起，${occupation.completion} 满期），则${windowText(occupation)}，${date} 在期限内；原文未写明指哪一个（PD-662）`,
+                    `but if completing the period means the period in the jobs of rows A and B the application relies on (from ${occupation.start}, completing on ${occupation.completion}), ${windowText(occupation)}, and ${date} is in time; HC 791 does not say which is meant (PD-662)`,
+                  ),
+                ]
+              : []),
+            ...(refused === true
+              ? [refusal('a')]
+              : refused === undefined
+                ? [
+                    L(
+                      `须确认 ${REFORM_FROM} 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）`,
+                      `whether a Skilled Worker settlement application made on or after ${REFORM_FROM} has been refused is to be confirmed (SW 19.2(e)(i))`,
+                    ),
+                  ]
+                : []),
+          ];
     const failed = late || refused === true;
     // Only the reading of a mixed period keeps it open (task 221, risk 3).
     const mixedOnly = failed && rows.includes('BM') && !rows.includes('B3');
