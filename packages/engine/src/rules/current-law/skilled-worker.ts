@@ -1407,10 +1407,24 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     if (facts.lowerRows !== false) rows.push('C');
     if (facts.lowerRows !== true) rows.push('D');
   }
+  // The continuous Skilled Worker permission in the jobs of the possible
+  // rows A and B up to the application (SW 21.2(b), SW 21.3): their own
+  // 5-year period starts here, or with the residence if later.
+  const jobs = (soc: string) =>
+    (rows.includes('A') && (care(soc) || table3(soc) || table3a(soc))) ||
+    ((rows.includes('B3') || rows.includes('BM')) && table3(soc)) ||
+    ((rows.includes('B3A') || rows.includes('BM')) && table3a(soc));
+  const jobStart = continuousRun(
+    timeline,
+    date,
+    (e) => isSkilledWorker(e) && e.socCode !== undefined && jobs(e.socCode),
+  ).episodes[0]?.validFrom;
   return {
     rows,
     mixed,
     countedFrom: shifted > 0 ? starts[shifted] : undefined,
+    occupationStart:
+      jobStart && jobStart > residence.start ? jobStart : residence.start,
     // The jobs of SW 21.2(b) without the SW 21.2(a) application date: rows
     // C and D apply only if rows A and B are read to require it (PD-653).
     afterCutoff: windows.every(
@@ -1726,49 +1740,86 @@ function oneOffDeadline(timeline: PersonTimeline, completion: IsoDate) {
 }
 
 /**
+ * SW 19.2(e)(ii) for a filing on `basis`. "Completes the 5-year qualifying
+ * period" may mean the continuous residence first reaching 5 years
+ * (`first`) or, on rows A and B of SW 21.2, the period in those jobs
+ * reaching 5 years (`occupation`, kept where its deadline is later). HC 791
+ * does not say which (PD-662; review221-1 problem 1).
+ */
+function oneOffDeadlines(
+  timeline: PersonTimeline,
+  residence: CurrentResidence,
+  basis: ReturnType<typeof fiveYearRows>,
+) {
+  const first = oneOffDeadline(timeline, residence.completion);
+  const completion = addYears(basis.occupationStart, FIVE);
+  const occupation =
+    (basis.rows.includes('A') || basis.rows.includes('B3A')) &&
+    completion > residence.completion
+      ? { ...oneOffDeadline(timeline, completion), completion }
+      : undefined;
+  return {
+    first,
+    occupation:
+      occupation && occupation.date > first.date ? occupation : undefined,
+  };
+}
+
+/**
  * The SW 19.2(e) facts for the 5-year filing seen from `ctx` (on Skilled
  * Worker, under HC 791). The refusal answer is read only where it can
  * change the result: not for a period entirely in Table 3 jobs (SW 21.3),
- * not after the deadline, and only for a simulation date after the reform
- * date, before which no application made on or after it can be refused.
+ * not after the deadline on every reading, and only for a simulation date
+ * after the reform date, before which no application made on or after it
+ * can be refused.
  */
 function oneOffFacts(ctx: RuleContext) {
   const { filing, residence } = atFiveYearFiling(ctx);
   const date = filing.simulationDate;
   if (!underEarnedSettlementRules(date) || !residence?.applicationDate)
     return { date, residence };
-  const { rows } = fiveYearRows(filing, settlementSalaryRows(filing)!);
+  const basis = fiveYearRows(filing, settlementSalaryRows(filing)!);
+  const { rows } = basis;
   const exempt = rows.length === 1 && rows[0] === 'B3';
-  const deadline = oneOffDeadline(ctx.timeline, residence.completion);
-  const late = date > deadline.date;
+  const { first: deadline, occupation } = oneOffDeadlines(
+    ctx.timeline,
+    residence,
+    basis,
+  );
+  const lateFirst = date > deadline.date;
+  const late = lateFirst && (!occupation || date > occupation.date);
   return {
     date,
     residence,
     rows,
     exempt,
     deadline,
+    occupation: occupation && {
+      ...occupation,
+      start: basis.occupationStart,
+    },
     late,
+    // Late on the first reading only (PD-662).
+    readingsDiffer: lateFirst && !late,
     readsRefusal: ctx.simulationDate > REFORM_FROM && !exempt && !late,
   };
 }
 
 /**
- * Not within the SW 19.2(e)(ii) window: applying after the deadline on a
- * basis that cannot be SW 21.3. `timeline` is as recorded, before any
- * renewal is assumed.
+ * Not within the SW 19.2(e)(ii) window on any reading: applying after the
+ * deadline on a basis that cannot be SW 21.3. `timeline` is as recorded,
+ * before any renewal is assumed.
  */
 function missesOneOffWindow(
   timeline: PersonTimeline,
   filing: RuleContext,
   residence: CurrentResidence,
 ) {
-  const facts = settlementSalaryRows(filing)!;
+  const basis = fiveYearRows(filing, settlementSalaryRows(filing)!);
+  const { first, occupation } = oneOffDeadlines(timeline, residence, basis);
   return (
-    filing.simulationDate >
-      oneOffDeadline(timeline, residence.completion).date &&
-    !fiveYearRows(filing, facts).rows.some(
-      (row) => row === 'B3' || row === 'BM',
-    )
+    filing.simulationDate > (occupation ?? first).date &&
+    !basis.rows.some((row) => row === 'B3' || row === 'BM')
   );
 }
 
@@ -1784,14 +1835,14 @@ export const clSwOneOff = defineRule(
       hc791('Implementation, p6'),
       { srcId: 'SRC-815', locator: '§5.11–5.13, pp3–4' },
     ],
-    pendingDetails: ['PD-654'],
+    pendingDetails: ['PD-654', 'PD-662'],
   },
   (ctx) => {
     const L = textFor(ctx);
     if (!onSkilledWorker(ctx.timeline, ctx.simulationDate))
       return notOnSkilledWorker(L);
     const facts = oneOffFacts(ctx);
-    const { date, residence, rows, deadline, late } = facts;
+    const { date, residence, rows, deadline, late, occupation } = facts;
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
     if (!residence?.applicationDate || !rows || !deadline)
       return noFiveYearDate(L);
@@ -1807,20 +1858,30 @@ export const clSwOneOff = defineRule(
     const refused = facts.readsRefusal
       ? fiveYearAnswers(ctx.timeline, ctx.simulationDate)?.refused
       : false;
-    const window = deadline.held
-      ? L(
-          `${REFORM_FROM} 当日持有的许可于 ${deadline.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
-          `the permission held on ${REFORM_FROM} expires on ${deadline.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
-        )
-      : L(
-          `须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${deadline.date} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
-          `the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${deadline.date} (SW 19.2(e)(ii)(1))`,
-        );
+    const windowText = (d: { date: IsoDate; held: boolean }) =>
+      d.held
+        ? L(
+            `${REFORM_FROM} 当日持有的许可于 ${d.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
+            `the permission held on ${REFORM_FROM} expires on ${d.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
+          )
+        : L(
+            `须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${d.date} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
+            `the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${d.date} (SW 19.2(e)(ii)(1))`,
+          );
+    const lateFirst = late || facts.readingsDiffer;
     const parts = [
       L(
-        `${FIVE} 年合格期于 ${residence.completion} 满期，${window}；${date === ctx.simulationDate ? '申请日' : '预计申请日'} ${date} ${late ? '已过期限' : '在期限内'}`,
-        `The ${FIVE}-year qualifying period completes on ${residence.completion}, and ${window}; the ${date === ctx.simulationDate ? '' : 'projected '}application on ${date} is ${late ? 'after the deadline' : 'in time'}`,
+        `${FIVE} 年合格期于 ${residence.completion} 满期，${windowText(deadline)}；${date === ctx.simulationDate ? '申请日' : '预计申请日'} ${date} ${lateFirst ? '已过期限' : '在期限内'}`,
+        `The ${FIVE}-year qualifying period completes on ${residence.completion}, and ${windowText(deadline)}; the ${date === ctx.simulationDate ? '' : 'projected '}application on ${date} is ${lateFirst ? 'after the deadline' : 'in time'}`,
       ),
+      ...(facts.readingsDiffer && occupation
+        ? [
+            L(
+              `但若"满 ${FIVE} 年"指申请所依据的 rows A、B 职业合格期（自 ${occupation.start} 起，${occupation.completion} 满期），则${windowText(occupation)}，${date} 在期限内；原文未写明指哪一个（PD-662）`,
+              `but if completing the period means the period in the jobs of rows A and B the application relies on (from ${occupation.start}, completing on ${occupation.completion}), ${windowText(occupation)}, and ${date} is in time; HC 791 does not say which is meant (PD-662)`,
+            ),
+          ]
+        : []),
       ...(refused === true
         ? [
             L(
@@ -1842,12 +1903,14 @@ export const clSwOneOff = defineRule(
     const failed = late || refused === true;
     // Only the reading of a mixed period keeps it open (task 221, risk 3).
     const mixedOnly = failed && rows.includes('BM') && !rows.includes('B3');
+    // Only the reading of the window keeps it open (PD-662).
+    const windowOpen = facts.readingsDiffer && !failed;
     const status: RuleResult['status'] =
       failed && mayBeExempt
         ? 'UNKNOWN'
         : failed
           ? 'FAIL'
-          : refused === undefined
+          : refused === undefined || windowOpen
             ? 'UNKNOWN'
             : 'PASS';
     return {
@@ -1868,6 +1931,7 @@ export const clSwOneOff = defineRule(
               )
             : ''),
       ...(mixedOnly && { pendingDetails: ['PD-654'] }),
+      ...(windowOpen && refused === false && { pendingDetails: ['PD-662'] }),
       assumptions: [
         L(
           '期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。',

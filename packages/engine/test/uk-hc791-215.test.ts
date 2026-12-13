@@ -1944,3 +1944,53 @@ describe('review221-1 problem 2: both ends of the period move with the date coun
     expect(rule(nurse, 'CL-SW-FIVE-YEAR')?.explanation).toContain('row C');
   });
 });
+
+// Problem 1: a Skilled Worker from 2022 who moved into care work in 2024.
+// The continuous residence reached 5 years in 2027, the care period does
+// in 2029; which one starts the SW 19.2(e)(ii) window is open (PD-662).
+describe('review221-1 problem 1: two readings of when the one-off window starts (PD-662)', () => {
+  const episodes = [
+    sw('2022-01-01', '2023-12-31', 40000),
+    sw('2024-01-01', '2027-12-31', 26000, '6135'),
+    sw('2028-01-01', '2031-12-31', 26000, '6135'),
+  ];
+  const at = (date: string, locale: Locale) =>
+    current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: true },
+      },
+      date,
+      locale,
+    );
+
+  test.each(locales)('%s: open between the two deadlines', (locale) => {
+    const open = at('2029-01-05', locale);
+    expect(open).toMatchObject({
+      outcome: 'POTENTIALLY_ELIGIBLE',
+      pathwayYears: 5,
+    });
+    const window = rule(open, 'CL-SW-ONE-OFF');
+    expect(window).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-662'],
+    });
+    for (const text of ['2027-12-31', '2029-01-29', 'PD-662'])
+      expect(window?.explanation).toContain(text);
+    // After both deadlines it fails, without the PD.
+    const late = rule(at('2029-03-01', locale), 'CL-SW-ONE-OFF');
+    expect(late?.status).toBe('FAIL');
+    expect(late?.pendingDetails).toBeUndefined();
+  });
+
+  test.each(locales)(
+    '%s: the 5-year date is still projected, not the 10-year one',
+    (locale) => {
+      expect(current({ episodes }, '2027-06-01', locale)).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2028-12-04',
+      });
+    },
+  );
+});

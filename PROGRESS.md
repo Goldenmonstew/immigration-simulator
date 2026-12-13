@@ -2561,6 +2561,7 @@
 | 3623 | 任务 221：刷新任务 191 兼容测试的中文固定指纹（`uk-task191-main-inputs.json`：new-worker、confirmed-post-closure-cos、unmapped-current-soc、below-row-e-floor、ordinary-no-cos-renewals 与游戏结尾链接，均为 zh-CN）。差异只来自建议 2 的 `CL-SW-ONE-OFF` 中文措辞：把结果里新措辞换回旧措辞后，指纹与原值逐一相同。这组指纹不在 `pnpm baselines:update` 范围内，门禁时发现 | `apps/web/test/fixtures/uk-task191-main-inputs.json` |
 | 3624 | 任务 221 报告 `docs/tasks/reports/221-hc791-review-fixes.md`（四段与逐条处理表，未新增 PD 的理由，基线差异按用例列出）；`docs/contracts.md` §22 补本轮行为 | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md`、`PROGRESS.md` |
 | 3625 | 审核修正（Codex review221-1 问题 2）：`fiveYearRows` 按 CR 1.1(b) 的倒数日核对合格期时，窗口两端同按该日：申请日之后、倒数日之前已录入的新许可也在合格期内。care worker 在倒数日前转入 2136 的，不再按 row A 通过；Table 3 职业转出的不再得到 SW 21.3 的期限豁免。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
+| 3626 | 审核修正（Codex review221-1 问题 1）：登记 PD-662（SW 19.2(e)(ii)(1) 的"满 5 年"指连续居留首次满 5 年，还是 rows A、B 所需职业的 5 年合格期满期，原文未写明）。`oneOffDeadlines` 按两种读法分别算期限（`fiveYearRows` 返回职业合格期起点 `occupationStart`）：只按前一种已过期时 `CL-SW-ONE-OFF` 为 `UNKNOWN`（PD-662），解释写出两个期限；`missesOneOffWindow` 只在两种读法都过期时排除候选递交日；"此前被拒"一问只在两种读法都过期时不问。2024 年由普通职业转入 care worker 的例子，2029-01-05 递交由 10 年改为可能 5 年，2027-06-01 推算由 10 年改为 5 年 2028-12-04。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts`、`docs/pending-details.md` |
 ## 2026-12-13 任务 223
 
 | # | 改动描述 | 涉及文件 |
