@@ -84,3 +84,11 @@
 - `pnpm --filter @uk-immigration/policy-data lint` 通过，`pnpm --filter @uk-immigration/policy-data test` 通过 7 个文件、77 项。改动的两份 `.mjs` 文件通过 `npx --no-install prettier --check`。
 - Node 内存探针将 SRC-273j 英文法语页及 SRC-278h 法文法语页的对照表从 159 改为 242，均为 `markup-only`。SRC-278g 的 Stream 3 认可文件表从 391 Ko 改为 392 Ko，结果为 `changed`。SRC-273c 邀请页归档没有 SRC-278i 链接，原有成就清单从 83 Kb 改为 241 Kb，结果为 `changed`。在邀请页副本中将该链接换成 SRC-278i 后，同一大小变化为 `markup-only`。27 份含 Table III 引注的美国法典归档使用单类或双类链接与解包版对比，均为 `markup-only`。
 - 验证只用本地归档与内存副本。全量测试、基线重算和 Git 暂存或提交未执行。
+
+## 审核修正（review220-3，Codex）
+
+- 第 3 轮通过，无问题。
+- 风险（R1 假定引注链接内是纯文本）：已修，解包时去掉链接内的标签、只留引注文字；补"链接文字包 `<span>`"的正反测试。
+- 建议（SRC-276 标题仍写 MIFI）：登记表标题与备注标题改为"魁省移民与融合部（MII，原 MIFI）受理规则"。
+- PROGRESS 3720（3649 之后的 3650 段已分给任务 223，3700–3709 已分给任务 222，故用 3720）。
+

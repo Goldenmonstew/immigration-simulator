@@ -1134,6 +1134,12 @@ test('US Code: only Table III citation links are unwrapped, keeping the citation
     status(note(link('/statviewer.html', 'citation', label)), note(label), url),
   ).toBe('changed');
   expect(status(linked, note(label), 'https://example.gov/x')).toBe('changed');
+  // Tags inside the citation link (review220-3).
+  const wrapped = note(
+    link('/table3/104_208.html', 'citation', `<span>${label}</span>`),
+  );
+  expect(status(wrapped, note(label), url)).toBe('markup-only');
+  expect(status(wrapped, note('Pub. L. 104-209'), url)).toBe('changed');
 });
 
 test('LRC: only the check date in the up-to-date banner is markup-only', () => {

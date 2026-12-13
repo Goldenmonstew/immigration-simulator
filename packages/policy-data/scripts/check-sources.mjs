@@ -341,11 +341,12 @@ export function normalizedHtml(html, url) {
   // Table III links come and go while the citation text stays in place.
   if (host === 'uscode.house.gov') {
     html = html.replace(
-      /(<a\s+(?:[^"'<>]|"[^"]*"|'[^']*')*>)([^<]*)<\/a>/gi,
-      (link, tag, text) => {
+      /(<a\s+(?:[^"'<>]|"[^"]*"|'[^']*')*>)((?:(?!<\/?a\b)[\s\S])*?)<\/a>/gi,
+      (link, tag, inner) => {
         const href = attributes(tag).get('href');
+        // Keep only the citation text, also when it is wrapped in tags.
         return href?.startsWith('/table3/') && hasClass(tag, 'citation')
-          ? text
+          ? inner.replace(/<[^>]*>/g, '')
           : link;
       },
     );

@@ -2574,6 +2574,7 @@
 | 3647 | review220-1：PSTQ、魁省担保问卷及法语文凭模拟提示同步中英文现行部名 MII。 | `apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts` |
 | 3648 | 记录 review220-1 各项修正、法语对照表核对、分拣最终去向及验证结果。 | `docs/tasks/reports/220-source-refresh-2.md` |
 | 3649 | review220-2：R5 仅略过 SRC-278i 链接内的大小数字，R1 识别多类引注链接，同步维护文档中的现行部名 MII，并补回归验证。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/pending-details.md`、`docs/tasks/reports/220-source-refresh-2.md` |
+| 3720 | review220-3：uscode Table III 引注链接内带标签（如 `<span>`）时也只保留引注文字，补测试；SRC-276 标题与备注标题的现行部名改为 MII（原 MIFI） | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/SOURCES.md` |
 
 ## 2026-12-13 任务 219
 
