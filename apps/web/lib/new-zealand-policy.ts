@@ -116,6 +116,24 @@ const requests: NzFullRequest[] = [
       travel: { ...onshore, firstEntryClass: 'standard' },
     },
   },
+  // Back in New Zealand after most of the last two years overseas, on no
+  // Australian basis, a resident claims the investment without its amount:
+  // NZ-P2-2 is to be confirmed (PD-222).
+  {
+    simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2024-11-01', returned: '2025-11-01' },
+      { departed: '2025-11-05', returned: '2026-11-01' },
+    ],
+    resident: {
+      prv: { ...ready, otherCommitments: ['investment'] },
+      travel: { ...onshore, firstEntryClass: 'standard' },
+    },
+  },
   // A resident overseas for most of the last two years claims the investment
   // and asks, with written support, for the variation for partners of New
   // Zealand citizens. It needs them not to qualify for a permanent resident

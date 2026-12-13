@@ -461,8 +461,9 @@ test('task 216: the policy page and the progress summary list PD-660 and PD-661 
   const rules = nz.policy.rules['nz.current-law'];
   const pending = (id: string) =>
     rules.find((rule) => rule.id === id)!.pendingDetails;
-  // review216-3: the sample adds only PD-660 and PD-661, on NZ-P2-2.
-  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661']);
+  // review216-3: the sample adds only PD-660 and PD-661, on NZ-P2-2
+  // (PD-222 comes from the review222-1 sample).
+  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661', 'PD-222']);
   expect(pending('NZ-P2-1')).toEqual(['PD-545']);
   const html = render(<NewZealandPolicyPage />, 'en');
   for (const pd of ['PD-660', 'PD-661']) expect(html).toContain(pd);
@@ -503,7 +504,7 @@ test('task 222: a joint application states and lists the readings for an include
   const pending = (id: string) =>
     rules.find((rule) => rule.id === id)!.pendingDetails;
   expect(pending('NZ-P2-PARTNER')).toEqual(['PD-222', 'PD-660', 'PD-661']);
-  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661']);
+  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661', 'PD-222']);
 
   // The partner was granted residence in their own right and claims the
   // investment; the principal claims nothing and files today.
@@ -561,6 +562,19 @@ test('task 222: a joint application states and lists the readings for an include
     expect(progressChecks(result).pending).toEqual(
       expect.arrayContaining(['PD-660', 'PD-661']),
     );
+  }
+});
+
+// review222-1 (Codex, risk 2): the engine leaves NZ-P2-2 to be confirmed
+// with PD-222 when a claimed route cannot be assessed and the Australian
+// basis does not apply; the policy page now has a sample reaching it.
+test('task 222: the policy page lists PD-222 for NZ-P2-2', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const start = html.indexOf('data-rule="NZ-P2-2"');
+    const rule = html.slice(start, html.indexOf('data-rule=', start + 1));
+    for (const pd of ['PD-546', 'PD-660', 'PD-661', 'PD-222'])
+      expect(rule, locale).toContain(pd);
   }
 });
 

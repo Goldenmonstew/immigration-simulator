@@ -2552,6 +2552,7 @@
 | 3194 | 任务 216 合并后复查建议 2：问卷状态机单测直接断言 `otherCommitments` 提示的日期插值——主申请人（`nz-resident-prv-otherCommitments`）与同表成员本人申请（`nz-common-dependants-0-prvApplication-prv-otherCommitments`）的中英文提示等于文案按参数替换 `{approvedBefore}`、`{suspendedFrom}` 后的结果、不含 `{`；去掉 `withDates` 时该用例失败 | `apps/web/test/new-zealand-machine.test.ts` |
 | 3195 | 任务 222 报告 `docs/tasks/reports/222-nz-rv25-review-fixes.md`：四段，含审核项与处理对照表、各项复现结论（风险 1 B 与风险 2 的审核输入缺字段，补字段后复现）、修正前新用例失败的核对、政策页条件对比与预计无基线变化；同时把 PROGRESS 3192 与风险 2 测试注释中 RV3.20 的来源编号改为引擎 NZ-P1-3 所引的 SRC-230 | `docs/tasks/reports/222-nz-rv25-review-fixes.md`、`PROGRESS.md`、`packages/engine/test/new-zealand-resident.test.ts` |
 | 3196 | 审核修正（Codex review222-1 风险 1）：NZ-TRAVEL／NZ-P1-3 只在较长期限的结论确实取决于投资或经营读法时列 PD-660／661——逐项比较：不计该读法涉及的方式（PD-660：投资、旧商业投资与经营；PD-661：新投资方式与经营）重评永居后结论不同才保留。补审核给的三个反例（公民伴侣书面支持为否、外派雇主书面证明为否、只有 2027-05-10 起未返程的行程而在境天数已满足）与旧商业投资已足以满足时只列 PD-660；修正前新用例失败。政策页的旅行样例改为在境天数不足、结论取决于投资的境外居民，政策页条件与 HEAD 完全一致；PD-660／661 说明同步 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/lib/new-zealand-policy.ts`、`docs/pending-details.md` |
+| 3197 | 审核修正（Codex review222-1 风险 2）：政策页加一项样例——不走澳大利亚依据、两年大多在境外、主张投资但未填金额的居民，使 NZ-P2-2 的待定细节列出引擎会给的 PD-222；政策页只有 NZ-P2-2 由 `PD-546、PD-660、PD-661` 变为再加 `PD-222`，来源不变；测试断言条件列表与中英文政策页渲染，去掉样例时失败 | `apps/web/lib/new-zealand-policy.ts`、`apps/web/test/new-zealand.test.tsx` |
 
 ## 2026-12-13 任务 219
 
