@@ -2568,6 +2568,12 @@
 | 3641 | 来源检查加入 R1–R5 与正反测试，SRC-091 仅将 PDF 标为 dynamic。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/SOURCES.md` |
 | 3642 | 同步 SRC-660 GPI 新版法语证明与修订记录定位、更新 PSTQ 中英文现行部名，核实邀请与普通递交期限。 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/test/canada.test.tsx`、`apps/web/test/source-page-links.test.ts`、`docs/SOURCES.md`、`docs/pending-details.md` |
 | 3643 | 记录分拣 80 项的处理去向、验证结果和待重算基线。 | `docs/tasks/reports/220-source-refresh-2.md` |
+| 3644 | review220-1：撤下 R3、R4 及其测试，用 7 份柏林和 2 份 BAMF 归档刷新快照，公告正文继续比较。 | `docs/SOURCES.md`、`packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 3645 | review220-1：将魁省法语分数对照表登记为 SRC-278i，每周独立核对 PDF，保留 R5。 | `docs/SOURCES.md` |
+| 3646 | review220-1：R1 按属性解析 Table III 引注链接，验证两种顺序、附加属性及主机限制。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 3647 | review220-1：PSTQ、魁省担保问卷及法语文凭模拟提示同步中英文现行部名 MII。 | `apps/web/i18n/countries/canada-form.ts`、`apps/web/i18n/countries/canada.ts` |
+| 3648 | 记录 review220-1 各项修正、法语对照表核对、分拣最终去向及验证结果。 | `docs/tasks/reports/220-source-refresh-2.md` |
+
 ## 2026-12-13 任务 219
 
 | # | 改动描述 | 涉及文件 |
