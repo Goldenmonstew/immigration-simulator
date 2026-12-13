@@ -790,11 +790,18 @@ function travelPath(
     ? pr.role !== 'independent-review'
     : ctx.time.nonPrincipal === false;
   const eligiblePrincipal = t.principalQualifiesForTravel;
+  const usesPrv = nzTravelUsesPrvCommitments(t, ctx.time, pr);
   const cannotGetPrv =
-    !nzTravelUsesPrvCommitments(t, ctx.time, pr) ||
-    permanent.status === 'UNKNOWN'
+    !usesPrv || permanent.status === 'UNKNOWN'
       ? undefined
       : permanent.status !== 'MET';
+  // RV3.20.5, RV3.20.10 need the holder not to qualify for a permanent
+  // resident visa today, which rests on how NZ-PRV reads their claimed
+  // commitments.
+  const readings =
+    usesPrv && permanent.checks.some((check) => check.id === 'NZ-P2-2')
+      ? commitmentReadings(ctx, pr)
+      : [];
   const complies = currentCompliance(ctx, a);
   const restricted = t.restrictedEntry;
   if (action === 'variation') {
@@ -866,27 +873,30 @@ function travelPath(
       ),
     );
     checks.push(
-      ctx.check(
-        'NZ-P1-3',
-        '较长及特别旅行期限',
-        'Longer or special travel period',
-        long,
-        ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
-        restricted === true
-          ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
-          : extended && long
-            ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
-            : ordinary && long
-              ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
-              : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
-        restricted === true
-          ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
-          : extended && long
-            ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
-            : ordinary && long
-              ? `Presence or tax residence supports ${travel.annualMonths} months.`
-              : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
-        'PD-221',
+      withCommitmentReadings(
+        ctx.check(
+          'NZ-P1-3',
+          '较长及特别旅行期限',
+          'Longer or special travel period',
+          long,
+          ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
+          restricted === true
+            ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
+            : extended && long
+              ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
+              : ordinary && long
+                ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
+                : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
+          restricted === true
+            ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
+            : extended && long
+              ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+              : ordinary && long
+                ? `Presence or tax residence supports ${travel.annualMonths} months.`
+                : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
+          'PD-221',
+        ),
+        readings,
       ),
     );
     // Failure to qualify for a longer duration does not block an onshore variation.
@@ -1005,13 +1015,17 @@ function travelPath(
       'PD-225',
     ),
   );
-  return ctx.path(
+  const path = ctx.path(
     'NZ-TRAVEL',
     '居民签证旅行条件',
     'Resident visa travel conditions',
     checks,
     ['NZ-P1-FEE', 'NZ-P1-3'],
   );
+  return {
+    ...path,
+    assumptions: [...path.assumptions, ...readings.map(({ text }) => text)],
+  };
 }
 
 function commitmentMet(

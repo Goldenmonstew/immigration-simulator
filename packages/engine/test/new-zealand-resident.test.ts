@@ -3361,3 +3361,120 @@ describe('task 222: readings of a member assessed in their own right in a joint 
     },
   );
 });
+
+// Task 222 (post-merge review of task 216, risk 2): RV3.20.5 and RV3.20.10
+// grant a variation only to holders who do not qualify for a permanent
+// resident visa (SRC-677), so the travel result rests on the same readings of
+// a claimed investment or business as NZ-PRV (PD-660, PD-661).
+describe('task 222: a partner or secondment variation that rests on the permanent residence readings', () => {
+  const invest: Prv = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  // Away for most of each 12-month portion, so only the investment shows
+  // commitment, and overseas when applying.
+  const at = (
+    simulationDate: string,
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ): Partial<NzFullRequest> => ({
+    simulationDate,
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2025-06-01', returned: '2026-01-01' },
+      { departed: '2026-02-01', returned: '2027-05-01' },
+      { departed: '2027-05-10' },
+    ],
+  });
+  const partnerBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'partner',
+    currentlyInNz: false,
+    nzCitizenPartnerSupportsInWriting: true,
+    sameOngoingSponsoredPartnership: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const secondment: Travel = {
+    action: 'variation',
+    variationBasis: 'secondment',
+    currentlyInNz: false,
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    conditionsCompliedWithToDate: true,
+  };
+  const stated = (path: ReturnType<typeof travel>) =>
+    path.assumptions.filter((text) => /PD-66[01]/.test(text));
+  const readings = (path: ReturnType<typeof travel>) => ({
+    notes: stated(path).map((text) => text.match(/PD-66[01]/)![0]),
+    pds: (path.pendingDetails ?? []).filter((pd) => /^PD-66[01]$/.test(pd)),
+    onCheck: (check(path, 'NZ-P1-3').pendingDetails ?? []).filter((pd) =>
+      /^PD-66[01]$/.test(pd),
+    ),
+  });
+  const none = { notes: [], pds: [], onCheck: [] };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'states and lists the readings the permanent residence answer rests on (%s)',
+    (locale) => {
+      for (const basis of [partnerBasis, secondment]) {
+        // The investment shows commitment for an application made today, so
+        // the holder qualifies for a permanent resident visa and the special
+        // provision does not apply.
+        const path = travel(basis, at('2027-05-29', locale), {
+          ...prvReady,
+          ...invest,
+        });
+        expect(path.status).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-3').status).toBe('NOT_MET');
+        expect(readings(path)).toEqual({
+          notes: ['PD-660', 'PD-661'],
+          pds: ['PD-660', 'PD-661'],
+          onCheck: ['PD-660', 'PD-661'],
+        });
+        // The same statements as on NZ-PRV.
+        expect(stated(path)).toEqual(
+          stated(prv(invest, at('2027-05-29', locale))),
+        );
+        // From 2027-05-30 the investment cannot be used, the holder does not
+        // qualify and the provision applies, with no readings.
+        const from = travel(basis, at('2027-05-30', locale), {
+          ...prvReady,
+          ...invest,
+        });
+        expect(from.status).toBe('MET');
+        expect(readings(from)).toEqual(none);
+      }
+    },
+  );
+
+  it('lists only PD-660 for the former Business Investor route, and nothing without a claim or for an ordinary variation', () => {
+    const legacy: Prv = {
+      otherCommitments: ['legacy-investment'],
+      oldBusinessInvestorConditionsMet: true,
+    };
+    expect(
+      readings(
+        travel(partnerBasis, at('2027-05-29'), { ...prvReady, ...legacy }),
+      ),
+    ).toEqual({ notes: ['PD-660'], pds: ['PD-660'], onCheck: ['PD-660'] });
+    const unclaimed = travel(partnerBasis, at('2027-05-29'));
+    expect(unclaimed.status).toBe('MET');
+    expect(readings(unclaimed)).toEqual(none);
+    // An ordinary variation does not ask whether the holder qualifies.
+    expect(
+      readings(
+        travel(
+          { ...partnerBasis, variationBasis: 'ordinary' },
+          at('2027-05-29'),
+          {
+            ...prvReady,
+            ...invest,
+          },
+        ),
+      ),
+    ).toEqual(none);
+  });
+});

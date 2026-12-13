@@ -116,6 +116,25 @@ const requests: NzFullRequest[] = [
       travel: { ...onshore, firstEntryClass: 'standard' },
     },
   },
+  // The same resident claims the investment and asks for the variation for
+  // partners of New Zealand citizens, which needs them not to qualify for a
+  // permanent resident visa (RV3.20.5): NZ-P1-3 lists PD-660 and PD-661.
+  {
+    simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    ...recent,
+    firstArrival: '2023-11-01',
+    residentVisa: { granted: '2023-11-01', category: 'general' },
+    resident: {
+      prv: { ...ready, otherCommitments: ['investment'] },
+      travel: {
+        ...onshore,
+        firstEntryClass: 'standard',
+        action: 'variation',
+        variationBasis: 'partner',
+      },
+    },
+  },
   // A partner granted residence in their own right who also claims the
   // investment, in a joint application made today with the resident of three
   // years above: NZ-P2-PARTNER lists PD-660 and PD-661.

@@ -564,6 +564,66 @@ test('task 222: a joint application states and lists the readings for an include
   }
 });
 
+test('task 222: a partner variation that needs the holder not to qualify for a permanent resident visa states and lists the readings', () => {
+  // The travel sample adds only PD-660 and PD-661, on NZ-P1-3.
+  const rule = nz.policy.rules['nz.current-law'].find(
+    ({ id }) => id === 'NZ-P1-3',
+  )!;
+  expect(rule.pendingDetails).toEqual(['PD-221', 'PD-660', 'PD-661']);
+
+  // Asked under the travel goal alone: the commitment answers are kept for
+  // the variation for partners of New Zealand citizens (RV3.20.5).
+  const start = residentDraft();
+  const draft: NzDraft = {
+    ...start,
+    goals: ['travel'],
+    simulationDate: '2027-05-29',
+    answers: {
+      ...start.answers,
+      travelConditionsEnd: '2027-06-01',
+      trips: [
+        { departed: '2025-06-01', returned: '2026-01-01' },
+        { departed: '2026-02-01', returned: '2027-05-01' },
+        { departed: '2027-05-10' },
+      ],
+      resident: {
+        travel: {
+          action: 'variation',
+          variationBasis: 'partner',
+          currentlyInNz: false,
+          restrictedEntry: false,
+          nzCitizenPartnerSupportsInWriting: true,
+          sameOngoingSponsoredPartnership: true,
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...start.answers.resident!.prv,
+          otherCommitments: ['investment'],
+          qualifyingNzInvestmentNzd: 1_000_000,
+          investmentMonthsAfterGrant: 24,
+        },
+      },
+    },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const result = nz.run(draft, locale);
+    const travel = result.columns[0].pathways.find(
+      ({ id }) => id === 'NZ-TRAVEL',
+    )!;
+    const longer = travel.checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer.status).toBe('NOT_MET');
+    expect(longer.pendingDetails).toEqual(['PD-660', 'PD-661']);
+    expect(
+      travel.assumptions
+        .filter((text) => /PD-66[01]/.test(text))
+        .map((text) => text.match(/PD-66[01]/)![0]),
+    ).toEqual(['PD-660', 'PD-661']);
+    expect(progressChecks(result).pending).toEqual(
+      expect.arrayContaining(['PD-660', 'PD-661']),
+    );
+  }
+});
+
 test('the policy page lists every pathway and condition with New Zealand sources only', () => {
   const engine = ['checks', 'resident', 'skilled', 'family'].flatMap((file) =>
     readFileSync(
