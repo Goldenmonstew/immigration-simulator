@@ -83,6 +83,7 @@ function elements(html, names) {
     const [element] = open.splice(at, open.length - at);
     found.push({
       ...element,
+      closeStart: match.index,
       end: match.index + match[0].length,
       ancestors: open.map((ancestor) => ancestor.name),
     });
@@ -150,6 +151,11 @@ export function normalizedBody(html) {
 const day = String.raw`\d{1,2} [A-Z][a-z]+ \d{4}`;
 const isoDate = String.raw`\d{4}-\d{2}-\d{2}`;
 const dottedDate = String.raw`\d{2}\.\d{2}\.\d{4}`;
+const govukSpace = String.raw`(?:\s|&nbsp;|&#160;|&#[xX]0*[aA]0;)+`;
+const govukDay = day.replaceAll(' ', govukSpace);
+const metadataDefinition = String.raw`<dd\b[^>]*>(?:(?!</?d[dt]\b).)*</dd>`;
+const citationAttributes = String.raw`(?: [\w:-]+=(?:"[^"]*"|'[^']*'))*`;
+const ecli = String.raw`\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]`;
 const renderedElements = [
   // "… is up to date with all changes known to be in force on or before <date>."
   {
@@ -279,28 +285,35 @@ const renderedElements = [
       'g',
     ),
   },
-  // bverwg.de decisions: the citation list item contains its heading, the
-  // citation and its ECLI. Ignore only the standalone "BVerwG-RD" suffix.
+  // bverwg.de decisions: only the citation widget can carry the dynamic
+  // "BVerwG-RD" suffix. A list item in the reasons can have the same text.
   {
     hosts: ['www.bverwg.de'],
     tag: 'li',
     match: () => true,
     text: new RegExp(
-      String.raw`^\["Zitiervorschlag","BVerwG, [A-Za-z]+ vom ${dottedDate} - \d+ [A-Za-z]+ \d+\.\d+ -(?: BVerwG-RD)?","\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]"\]$`,
+      String.raw`^\["Zitiervorschlag","BVerwG, [A-Za-z]+ vom ${dottedDate} - \d+ [A-Za-z]+ \d+\.\d+ -(?: BVerwG-RD)?","${ecli}"\]$`,
+    ),
+    inner: new RegExp(
+      String.raw`^<h5>Zitiervorschlag</h5> *<div${citationAttributes} class="text-wrapper"${citationAttributes}> *<p>[^<>]+<span class="inconsolata">${ecli}</span> *</p> *</div>$`,
     ),
     pattern: /(?<= - )BVerwG-RD(?=\s*$)/,
   },
   // GOV.UK manuals: every Statement of Changes moves the "Updated:" date of
-  // every page in the Immigration Rules at once. The content history dd must
-  // contain only the date followed by a dash, then "See all updates".
+  // every page in the Immigration Rules at once. Require exactly three
+  // metadata pairs, with a date-and-dash text node only in the last one.
   {
     hosts: ['www.gov.uk'],
-    tag: 'dd',
-    match: (tag) =>
-      hasClass(tag, 'gem-c-metadata__definition') &&
-      attributes(tag).get('data-ga4-link')?.includes('content history'),
-    text: new RegExp(String.raw`^\["${day} -","See all updates"\]$`),
-    pattern: new RegExp(`^\\s*${day}(?=\\s*-\\s*$)`),
+    tag: 'dl',
+    match: (tag) => hasClass(tag, 'gem-c-metadata__list'),
+    // The text alone cannot distinguish organisation names from an extra pair.
+    inner: new RegExp(
+      String.raw`^<dt\b[^>]*> *From: *</dt> *${metadataDefinition} *<dt\b[^>]*> *Published: *</dt> *${metadataDefinition} *<dt\b[^>]*> *Updated: *</dt> *${metadataDefinition}$`,
+    ),
+    text: new RegExp(
+      String.raw`^\["From:",(?:"(?!${day} -")[^"]+",)+"Published:","${day}","Updated:","${day} -","See all updates"\]$`,
+    ),
+    pattern: new RegExp(String.raw`^\s*${govukDay}(?=${govukSpace}-\s*$)`),
   },
   // Visitor counters and the site-wide "Last updated".
   {
@@ -343,8 +356,18 @@ export function normalizedHtml(html, url) {
     if (!rule.hosts.includes(host)) continue;
     for (const element of elements(html, new Set([rule.tag]))) {
       if (!rule.match(element.tag)) continue;
-      const inner = html.slice(element.start, element.end);
-      if (rule.text && !rule.text.test(normalizedBody(inner))) continue;
+      const markup = html.slice(element.start, element.end);
+      if (rule.text && !rule.text.test(normalizedBody(markup))) continue;
+      if (
+        rule.inner &&
+        !rule.inner.test(
+          html
+            .slice(element.start + element.tag.length, element.closeStart)
+            .replace(/\s+/g, ' ')
+            .trim(),
+        )
+      )
+        continue;
       ranges.push({ ...element, rule });
     }
   }

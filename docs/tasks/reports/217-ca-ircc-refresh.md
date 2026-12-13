@@ -49,7 +49,7 @@
 
 ## 6. 后续：bverwg.de 引用建议后缀的误报规则
 
-- `packages/policy-data/scripts/check-sources.mjs` 的 `renderedElements` 为 www.bverwg.de 添加引用建议规则（PROGRESS 3153，任务 223 收紧）。`li` 的归一化正文须恰好有三个文字节点，依次为 `Zitiervorschlag`、含裁判类型、日期和案号的 `BVerwG,` 引文、`[ECLI:DE:BVerwG:…]`。只略过引文文字节点末尾独立的 `BVerwG-RD`。
+- `packages/policy-data/scripts/check-sources.mjs` 的 `renderedElements` 为 www.bverwg.de 添加引用建议规则（PROGRESS 3153，任务 223 收紧）。`li` 的原始内层标记须为 `<h5>Zitiervorschlag</h5>` 紧接 `div.text-wrapper` 内一个 `<p>`、引文后接 `span.inconsolata` 的 ECLI（任务 223 第 2 轮收紧），且归一化正文须恰好有三个文字节点，依次为 `Zitiervorschlag`、含裁判类型、日期和案号的 `BVerwG,` 引文、`[ECLI:DE:BVerwG:…]`。只略过引文文字节点末尾独立的 `BVerwG-RD`。
 - `packages/policy-data/test/check-sources.test.mjs` 验证新增独立后缀为标记变化。引用建议的日期或案号变化、`Gründe` 中的相同引文和 ECLI 增删后缀、缺少 `Zitiervorschlag` 标题的 `li` 增删后缀、`BVerwG-RD-Archiv` 的变化及其他站点出现同样的后缀变化，均为正文变化。
 - 怎么验证：
   - `pnpm --filter @uk-immigration/policy-data lint` 通过；`pnpm --filter @uk-immigration/policy-data test` 通过（7 个文件、72 个测试）；Prettier 检查通过。
