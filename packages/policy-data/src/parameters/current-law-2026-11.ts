@@ -395,6 +395,22 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-815', locator: '§5.22–5.24, pp5–6; §6.6, p10' },
       ],
     },
+    // SRC-019 holds Appendix Immigration Salary List as it stood from this
+    // date: the page was updated for HC 997 on it, and HC 1333 then only
+    // reworded the 6131 criteria. A grant sponsored earlier was under an
+    // earlier version, which this tool does not hold (HC 590's did not list
+    // SOC 1232).
+    skilledWorkerIslVersionFrom: {
+      value: '2025-07-22',
+      sources: [
+        {
+          srcId: 'SRC-019',
+          locator: 'Page history: HC 997 on 2025-07-22, HC 1333 on 2025-11-11',
+        },
+        { srcId: 'SRC-716', locator: 'APP ISL1' },
+        { srcId: 'SRC-060', locator: 'APP ISL1' },
+      ],
+    },
     // Tables 1a, 2aa and 3a of Appendix Skilled Occupations only apply to
     // those granted Skilled Worker permission under the rules before this
     // date with continuous Skilled Worker permission since (SW 6.1(d)).

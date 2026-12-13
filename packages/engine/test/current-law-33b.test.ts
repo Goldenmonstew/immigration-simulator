@@ -604,11 +604,20 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
   });
   // Task 215: for a CoS from 2027-01-01 HC 791 deletes the list; SW 11.1
   // then needs the previous grant sponsored on it, not the same sponsor.
-  const renewal = run(clSwSalary, { episodes: [before, after] }, '2027-06-01');
+  // review221-2 problem 3a: SRC-019 does not show the list as it stood on
+  // that grant's CoS date, so it is confirmed for that grant.
+  const renewal = run(
+    clSwSalary,
+    { episodes: [{ ...before, immigrationSalaryList: true }, after] },
+    '2027-06-01',
+  );
   expect(renewal).toMatchObject({
     status: 'PASS',
     explanation: expect.stringContaining('row B'),
   });
+  expect(
+    run(clSwSalary, { episodes: [before, after] }, '2027-06-01').status,
+  ).toBe('UNKNOWN');
   const notListedBefore = run(
     clSwSalary,
     { episodes: [{ ...before, socCode: '2136' }, after] },

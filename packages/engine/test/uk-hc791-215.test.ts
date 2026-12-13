@@ -2249,3 +2249,46 @@ describe('review221-2 problem 2: answering does not move the date the answers ar
     expect(yes).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
   });
 });
+
+// Problem 3a: SRC-019 shows the list from 2025-07-22. SOC 1232 is on it, but
+// was not on HC 590's list, under which a CoS of 2024-05-01 was assessed, so
+// SW 11.1(a) stays open until answered for that grant (no PD).
+describe('review221-2 problem 3a: SRC-019 does not confirm a grant sponsored on an earlier list', () => {
+  const episodes = (listed?: boolean, from = '2024-06-01', cos = '2024-05-01') => [
+    sw(from, '2027-01-31', 28000, '1232', {
+      sponsorshipCertificateDate: cos,
+      ...(listed !== undefined && { immigrationSalaryList: listed }),
+    }),
+    sw('2027-02-01', '2035-01-31', 28000, '1232', {
+      sponsorshipCertificateDate: '2027-01-15',
+    }),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const salary = (listed?: boolean, from?: string, cos?: string) =>
+      rule(
+        current({ episodes: episodes(listed, from, cos) }, '2034-06-01', locale),
+        'CL-SW-SALARY',
+      );
+    const open = salary();
+    expect(open?.status).toBe('UNKNOWN');
+    expect(open?.pendingDetails).toBeUndefined();
+    expect(open?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'sponsored before 2025-07-22 (by its CoS date, or its start without one), under an earlier version'
+        : '上一段许可的 CoS 在 2025-07-22 前签发',
+    );
+    expect(salary(false)).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(salary(true)).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    // From 2025-07-22 the list on SRC-019 applied.
+    expect(salary(undefined, '2025-08-01', '2025-07-22')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+  });
+});

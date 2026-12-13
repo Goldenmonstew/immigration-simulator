@@ -590,24 +590,35 @@ function salaryRowsFor(
 }
 
 /**
- * Task 221 problem 4: SW 11.1 also covers the earlier Shortage Occupation
- * List, which the Immigration Salary List replaced from 2024-04-04 (SRC-060
- * APP SOL1, APP ISL1) and this tool does not hold. For a grant made under
- * HC 791, a previous grant made before then is open, unless the list
- * question was answered for it or option D or I confirmed. SRC-019, the
- * later list, cannot show it either, also for a job on it today
- * (review221-1 problem 5).
+ * The list a previous grant was sponsored on that SW 11.1(a) asks about,
+ * where this tool does not hold it, unless the list question was answered
+ * for that grant or option D or I confirmed. 'SOL': the earlier Shortage
+ * Occupation List, which the Immigration Salary List replaced from
+ * 2024-04-04 (SRC-060 APP SOL1, APP ISL1), open either way, also for a job
+ * on SRC-019 today (task 221 problem 4, review221-1 problem 5). 'ISL': an
+ * earlier version of the Immigration Salary List than SRC-019's, which may
+ * not have listed a job SRC-019 lists (SOC 1232 was not on HC 590's), so
+ * SRC-019 does not confirm it (review221-2 problem 3a).
  */
-const earlierListOpen = (
+function earlierList(
   episode: ImmigrationEpisode,
   previous?: ImmigrationEpisode,
-) =>
-  !!previous &&
-  underHc791SalaryList(episode) &&
-  previous.immigrationSalaryList === undefined &&
-  previous.skilledWorkerSponsorshipException !== 'OPTION_D' &&
-  previous.skilledWorkerSponsorshipException !== 'OPTION_I' &&
-  underPre2024Rules(previous) === true;
+): 'SOL' | 'ISL' | undefined {
+  if (
+    !previous ||
+    !underHc791SalaryList(episode) ||
+    previous.immigrationSalaryList !== undefined ||
+    previous.skilledWorkerSponsorshipException === 'OPTION_D' ||
+    previous.skilledWorkerSponsorshipException === 'OPTION_I'
+  )
+    return undefined;
+  if (underPre2024Rules(previous) === true) return 'SOL';
+  return (previous.sponsorshipCertificateDate ?? previous.validFrom) <
+    cl.values.skilledWorkerIslVersionFrom.value &&
+    earlierSalaryList(previous) === true
+    ? 'ISL'
+    : undefined;
+}
 
 /**
  * HC 791 SW 11.1–11.2 (SRC-814 APP SW9), which SW 24.3 rows B and D now
@@ -640,7 +651,7 @@ function hc791SalaryList(
   // (SW 11.1(a)); whether a chain of continuations counts is unsettled
   // (PD-656).
   const before =
-    afterSalaryListDeletion(previous) || earlierListOpen(episode, previous)
+    afterSalaryListDeletion(previous) || earlierList(episode, previous)
       ? undefined
       : wasSponsoredOnIsl(previous);
   if (before === false) return false;
@@ -774,14 +785,21 @@ function settlementSalaryRows({
                   ),
                 ]
               : []),
-            ...(earlierListOpen(current, previous)
+            ...(earlierList(current, previous) === 'SOL'
               ? [
                   L(
                     `上一段许可在 ${cl.values.skilledWorkerPre2024RulesBefore.value} 前获批，当时适用的是 Appendix Shortage Occupation List（SRC-060 APP SOL1、APP ISL1），SW 11.1 同样涵盖，本工具未收录；请在上一段许可确认其岗位是否在当时的清单上。`,
                     ` The previous grant was made before ${cl.values.skilledWorkerPre2024RulesBefore.value}, under the Appendix Shortage Occupation List then in force (SRC-060 APP SOL1, APP ISL1), which SW 11.1 also covers and this tool does not hold; confirm for that grant whether its job was on the list at the time.`,
                   ),
                 ]
-              : []),
+              : earlierList(current, previous) === 'ISL'
+                ? [
+                    L(
+                      `上一段许可的 CoS 在 ${cl.values.skilledWorkerIslVersionFrom.value} 前签发（未填 CoS 签发日时按许可起始日），当时适用的是更早版本的 Appendix Immigration Salary List；本工具只收录该日起的版本（SRC-019），不能据此确认，例如 SOC 1232 不在 HC 590 的清单上（SRC-060 APP ISL1）。请在上一段许可确认其岗位是否在当时的清单上。`,
+                      ` The previous grant was sponsored before ${cl.values.skilledWorkerIslVersionFrom.value} (by its CoS date, or its start without one), under an earlier version of Appendix Immigration Salary List; this tool holds only the version from that date (SRC-019), which cannot confirm it: SOC 1232, for one, was not on HC 590's list (SRC-060 APP ISL1). Confirm for that grant whether its job was on the list at the time.`,
+                    ),
+                  ]
+                : []),
           ].join('')
         : sameJobAfterRemoval
           ? L(
