@@ -157,25 +157,20 @@ export const nzStepDefinitions: {
           );
         },
       },
-      // A partner or secondment variation reads permanent residence as
-      // NZ-PRV does, on an Australian basis where it applies; the Australian
-      // variation counts from the grant of the current resident visa.
+      // A variation reads the visa actually held, and permanent residence as
+      // NZ-PRV does, on an Australian basis where it applies.
       {
         path: ['resident', 'prv'],
         fields: australianPrvFields,
         goals: ['travel', 'prv'],
-        when: ({ answers, simulationDate, goals }) => {
-          const evidence = answers.resident?.prv ?? {};
-          return (
-            nzAustralianPrvApplies(answers, evidence, simulationDate) &&
-            (goals.includes('prv') ||
-              nzTravelUsesAustralianBasis(
-                answers.resident?.travel ?? {},
-                answers,
-                evidence,
-              ))
-          );
-        },
+        when: ({ answers, simulationDate, goals }) =>
+          nzAustralianPrvApplies(
+            answers,
+            answers.resident?.prv ?? {},
+            simulationDate,
+          ) &&
+          (goals.includes('prv') ||
+            nzTravelUsesAustralianBasis(answers.resident?.travel ?? {})),
       },
     ],
   },

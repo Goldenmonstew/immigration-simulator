@@ -277,18 +277,12 @@ export function nzTravelUsesPrvCommitments(
   );
 }
 
-// The Australian basis questions matter to a variation that reads
-// permanent residence (RV3.20.5, RV3.20.10) or, under RV3.20.1, the grant of
-// the current resident visa.
-export function nzTravelUsesAustralianBasis(
-  travel: { action?: unknown; variationBasis?: unknown },
-  record: { nonPrincipal?: unknown },
-  evidence: { role?: unknown },
-) {
-  return (
-    nzTravelUsesPrvCommitments(travel, record, evidence) ||
-    (travel.action === 'variation' && travel.variationBasis === 'australian')
-  );
+// The Australian basis questions matter to every variation: whether the
+// visa is still valid (RV3.1), whether the holder qualifies for a permanent
+// resident visa (RV3.20.5, RV3.20.10) and when the current resident visa was
+// granted (RV3.20.1).
+export function nzTravelUsesAustralianBasis(travel: { action?: unknown }) {
+  return travel.action === 'variation';
 }
 
 type CommitmentCounts = [number | undefined, number | undefined];
@@ -906,7 +900,31 @@ function travelPath(
       other: ReturnType<typeof longer>,
     ) => one.long !== other.long || one.months !== other.months;
     const { long, months } = longer(extended);
-    const valid = r.expired === undefined ? undefined : !r.expired;
+    // RV3.1: a resident visa can be varied only while valid, in New Zealand
+    // or outside it with current travel conditions. One issued on arrival on
+    // an Australian basis ends on departure unless its travel conditions
+    // were varied (SRC-575), so its own record decides; in New Zealand the
+    // holder has one either way (R5.30.1). With the basis unconfirmed only
+    // what both readings give is kept.
+    const validGeneral = r.expired === undefined ? undefined : !r.expired;
+    const validOnArrival =
+      r.onshore === true
+        ? true
+        : australian && australian.expired !== undefined
+          ? !australian.expired
+          : undefined;
+    const valid =
+      australian === undefined
+        ? validGeneral
+        : australian
+          ? validOnArrival
+          : validGeneral === validOnArrival
+            ? validGeneral
+            : undefined;
+    const validityOpen =
+      australian !== undefined &&
+      valid === undefined &&
+      any(r.onshore, long) !== false;
     // With the basis of the resident visa unconfirmed (PD-545), whether the
     // holder qualifies for a permanent resident visa, or when their current
     // resident visa was granted, is open; noted where the longer period or
@@ -948,16 +966,39 @@ function travelPath(
         months,
       });
     });
+    const validCheck = ctx.check(
+      'NZ-P1-2',
+      '有效居民签证与旅行变更',
+      'Valid residence and variation',
+      all(valid, any(r.onshore, long)),
+      ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
+      `境内有效居民至少可变更 ${travel.shortDays} 天；境外须无禁令、持续履约并符合较长期限。一般延长 ${travel.annualMonths} 个月。`,
+      `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
+    );
     checks.push(
-      ctx.check(
-        'NZ-P1-2',
-        '有效居民签证与旅行变更',
-        'Valid residence and variation',
-        all(valid, any(r.onshore, long)),
-        ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
-        `境内有效居民至少可变更 ${travel.shortDays} 天；境外须无禁令、持续履约并符合较长期限。一般延长 ${travel.annualMonths} 个月。`,
-        `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
-      ),
+      validityOpen
+        ? {
+            ...validCheck,
+            explanation: `${validCheck.explanation} ${
+              australian === null
+                ? ctx.L(
+                    '签证是否仍有效，取决于所依据的居民签证是否凭澳大利亚身份到埠获发：这样获发的签证离境即失效，除非旅行条件已获变更；这一点尚未确认。',
+                    'Whether your resident visa is still valid depends on whether it was issued on arrival on an Australian basis, as such a visa ends on departure unless its travel conditions were varied. That is not confirmed.',
+                  )
+                : ctx.L(
+                    '凭澳大利亚身份到埠获发的签证离境即失效，除非旅行条件已获变更；已核实的记录不足以确认它在递交日仍有效。',
+                    'A visa issued on arrival on an Australian basis ends on departure unless its travel conditions were varied, and the verified record does not show it is still valid on the application date.',
+                  )
+            }`,
+            sources: [
+              ...validCheck.sources,
+              ...ref('SRC-575', 'While you are in New Zealand → Travel'),
+            ],
+            pendingDetails: [
+              ...new Set([...(validCheck.pendingDetails ?? []), 'PD-545']),
+            ],
+          }
+        : validCheck,
     );
     // A visa no longer valid cannot be varied for any period (RV3.1); a new
     // resident visa after expiry is assessed under RV4.
@@ -967,10 +1008,18 @@ function travelPath(
       'Longer or special travel period',
       valid === false ? false : long,
       valid === false
-        ? ref('SRC-230', 'RV3.1, RV4.1')
+        ? australian
+          ? [
+              ...ref('SRC-230', 'RV3.1'),
+              ...ref('SRC-575', 'While you are in New Zealand → Travel'),
+              ...ref('SRC-678', 'R5.30.1'),
+            ]
+          : ref('SRC-230', 'RV3.1, RV4.1')
         : ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
       valid === false
-        ? '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。'
+        ? australian
+          ? '凭澳大利亚身份到埠获发的居民签证已在离境时失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。'
+          : '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。'
         : restricted === true
           ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
           : extended && long
@@ -979,7 +1028,9 @@ function travelPath(
               ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
               : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
       valid === false
-        ? 'The resident visa is no longer valid, so its travel conditions cannot be varied for any period. Apply again for a resident visa under RV4.'
+        ? australian
+          ? 'The resident visa issued on arrival on an Australian basis ended when you left, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.'
+          : 'The resident visa is no longer valid, so its travel conditions cannot be varied for any period. Apply again for a resident visa under RV4.'
         : restricted === true
           ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
           : extended && long

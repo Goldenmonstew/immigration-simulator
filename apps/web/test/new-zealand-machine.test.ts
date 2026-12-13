@@ -1207,10 +1207,11 @@ test('a listed trip under way on the assessment day does not block a later time-
 // Task 222 (post-merge review of task 216, suggestion 2): the machine fills
 // the commitment hint's dates from the parameters, for the principal and for
 // a family member's own application.
-// Task 224: under the travel goal alone, a partner or secondment variation
-// asks the Australian basis, as permanent residence does (RV3.20.5,
-// RV3.20.10; R5.30.1), and so does the Australian variation (RV3.20.1).
-test('the Australian basis is asked for a partner, secondment or Australian variation under the travel goal alone', () => {
+// Task 224: under the travel goal alone every variation asks the Australian
+// basis: it decides whether the visa is still valid (RV3.1; SRC-575), how a
+// partner or secondment variation reads permanent residence (RV3.20.5,
+// RV3.20.10) and when the Australian variation starts (RV3.20.1).
+test('the Australian basis is asked for every variation under the travel goal alone', () => {
   const travelling = (travel: object): NzDraft => {
     const draft = resident('2020-01-01');
     return {
@@ -1227,7 +1228,12 @@ test('the Australian basis is asked for a partner, secondment or Australian vari
   };
   const id = 'nz-resident-prv-australianPrvBasis';
   for (const locale of ['zh-CN', 'en'] as const)
-    for (const variationBasis of ['partner', 'secondment', 'australian']) {
+    for (const variationBasis of [
+      'ordinary',
+      'partner',
+      'secondment',
+      'australian',
+    ]) {
       const question = find(
         questions(
           travelling({ action: 'variation', variationBasis }),
@@ -1244,19 +1250,15 @@ test('the Australian basis is asked for a partner, secondment or Australian vari
       });
       expect(question?.hint).toContain(
         locale === 'en'
-          ? 'For a variation as the partner of a New Zealand citizen or on secondment, this also decides whether you qualify for a permanent resident visa; for the Australian variation, the period runs from the grant of your most recent visa issued on arrival.'
-          : '按公民伴侣或外派依据变更旅行条件时，也按此判断是否符合永居条件；按澳大利亚依据变更时，期限从最近一张到埠签证的获批日起算。',
+          ? 'For a variation of travel conditions this also decides whether your visa is still valid (one issued on arrival ends when you leave unless its travel conditions were varied), whether you qualify for a permanent resident visa for the partner or secondment provisions, and when the period starts for the Australian variation.'
+          : '申请变更旅行条件时，签证是否仍有效（到埠获发的签证离境即失效，除非旅行条件已获变更）、按公民伴侣或外派依据时是否符合永居条件、按澳大利亚依据时期限从哪天起算，也都按此判断。',
       );
     }
-  expect(
-    find(
-      questions(
-        travelling({ action: 'variation', variationBasis: 'ordinary' }),
-        'prv',
-      ),
-      id,
-    ),
-  ).toBeUndefined();
+  for (const action of ['initial', 'subsequent'])
+    expect(
+      find(questions(travelling({ action }), 'prv'), id),
+      action,
+    ).toBeUndefined();
 });
 
 test('the commitment hint states the RV2.5 dates from the parameters', () => {

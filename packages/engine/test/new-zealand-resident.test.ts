@@ -3842,10 +3842,15 @@ describe('task 224: a partner or secondment variation reads permanent residence 
         });
         expect(check(path, 'NZ-P1-3').explanation).toContain(note[locale]);
       }
-      // In New Zealand until 2027-05-10: 12 months either way, 24 if the
-      // provision applies, so only the months are open.
-      const days = { ...req(locale), trips: [{ departed: '2027-05-10' }] };
-      expect(outcome(travel(partnerBasis, days, unconfirmed))).toEqual({
+      // In New Zealand throughout: 12 months either way, 24 if the
+      // provision applies, so only the months are open (review224-1: and,
+      // being in New Zealand, the visa is valid on either basis).
+      const days = { ...req(locale), trips: [] };
+      expect(
+        outcome(
+          travel({ ...partnerBasis, currentlyInNz: true }, days, unconfirmed),
+        ),
+      ).toEqual({
         status: 'MET',
         longer: 'MET',
         months: 12,
@@ -3863,7 +3868,7 @@ describe('task 224: a partner or secondment variation reads permanent residence 
         [partnerBasis, { ...unconfirmed, conditions: 'breached' }],
       ] as const) {
         const path = travel(t, req(locale), pr);
-        expect(path.status).not.toBe('UNKNOWN');
+        expect(check(path, 'NZ-P1-3').status).not.toBe('UNKNOWN');
         expect(check(path, 'NZ-P1-3').pendingDetails ?? []).not.toContain(
           'PD-545',
         );
@@ -4098,6 +4103,192 @@ describe('task 224: no longer or special period once the resident visa has lapse
             ? 'Presence or tax residence supports 12 months.'
             : '在境或税务证明支持 12 个月。',
       });
+    },
+  );
+});
+
+// Task 224 (Codex review224-1, problem 1): travel conditions can be varied
+// only while the visa actually held is valid (SRC-230 RV3.1). A visa issued
+// on arrival on an Australian basis ends on departure unless its travel
+// conditions were varied (SRC-575), and a new one is granted on the next
+// arrival (SRC-678 R5.30.1), so its own record decides, not the travel
+// conditions entered for the resident visa.
+describe('task 224: a variation reads the validity of the visa actually held', () => {
+  const variation = (variationBasis: NonNullable<Travel['variationBasis']>) =>
+    ({
+      action: 'variation',
+      variationBasis,
+      nzCitizenPartnerSupportsInWriting: true,
+      sameOngoingSponsoredPartnership: true,
+      employerConfirmsSecondmentAndResidence: true,
+      totalSecondmentYears: 4,
+      previouslyUsedAustralianVariation: false,
+      conditionsCompliedWithToDate: true,
+    }) satisfies Travel;
+  const bases = ['ordinary', 'partner', 'secondment', 'australian'] as const;
+  const arrival: Prv = {
+    ...prvReady,
+    formerResidentIssue: 'none',
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+  };
+  const ended = {
+    'zh-CN':
+      '凭澳大利亚身份到埠获发的居民签证已在离境时失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。',
+    en: 'The resident visa issued on arrival on an Australian basis ended when you left, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.',
+  };
+  const openNote = {
+    'zh-CN':
+      '签证是否仍有效，取决于所依据的居民签证是否凭澳大利亚身份到埠获发：这样获发的签证离境即失效，除非旅行条件已获变更；这一点尚未确认。',
+    en: 'Whether your resident visa is still valid depends on whether it was issued on arrival on an Australian basis, as such a visa ends on departure unless its travel conditions were varied. That is not confirmed.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'treats a visa issued on arrival that ended on departure as no longer valid (%s)',
+    (locale) => {
+      // Back on 2026-10-01, left again on 2027-05-10 and not yet returned;
+      // the lapse on departure is verified. The travel conditions entered
+      // for the resident visa run to 2027-06-01.
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2027-05-29',
+        locale,
+        travelConditionsEnd: '2027-06-01',
+        trips: [
+          { departed: '2026-09-01', returned: '2026-10-01' },
+          { departed: '2027-05-10' },
+        ],
+      };
+      const lapsed: Prv = {
+        ...arrival,
+        australianPrvLapsedOn: '2027-05-10',
+        australianPrvVerifiedOn: '2027-05-10',
+      };
+      for (const basis of bases) {
+        const path = travel(
+          { ...variation(basis), currentlyInNz: false },
+          req,
+          lapsed,
+        );
+        expect(path.status, basis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-2').status, basis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-3'), basis).toMatchObject({
+          status: 'NOT_MET',
+          explanation: ended[locale],
+          sources: [
+            { srcId: 'SRC-230', locator: 'RV3.1' },
+            {
+              srcId: 'SRC-575',
+              locator: 'While you are in New Zealand → Travel',
+            },
+            { srcId: 'SRC-678', locator: 'R5.30.1' },
+          ],
+        });
+      }
+      // The same visa kept valid abroad, verified to the application date.
+      const kept = travel(
+        { ...variation('partner'), currentlyInNz: false },
+        req,
+        { ...arrival, australianPrvVerifiedOn: '2027-05-29' },
+      );
+      expect(check(kept, 'NZ-P1-2').status).toBe('MET');
+      // Not verified that far: whether it is still valid stays open.
+      const unverified = travel(
+        { ...variation('partner'), currentlyInNz: false },
+        req,
+        { ...arrival, australianPrvVerifiedOn: '2027-05-01' },
+      );
+      expect(check(unverified, 'NZ-P1-2')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'treats a new visa issued on arrival as valid after the travel conditions entered have ended (%s)',
+    (locale) => {
+      // The travel conditions entered ended on 2026-06-01 while away; back
+      // on 2026-10-01 on a new visa issued on arrival, verified to date.
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2027-05-29',
+        locale,
+        travelConditionsEnd: '2026-06-01',
+        trips: [{ departed: '2026-05-01', returned: '2026-10-01' }],
+      };
+      const current: Prv = {
+        ...arrival,
+        australianPrvVerifiedOn: '2027-05-29',
+      };
+      for (const basis of bases) {
+        const path = travel(
+          { ...variation(basis), currentlyInNz: true },
+          req,
+          current,
+        );
+        expect(path.status, basis).toBe('MET');
+        expect(check(path, 'NZ-P1-2').status, basis).toBe('MET');
+        expect(check(path, 'NZ-P1-3').explanation, basis).not.toContain('RV4');
+      }
+      // Entered as another resident visa, the same dates leave it lapsed.
+      expect(
+        check(
+          travel({ ...variation('ordinary'), currentlyInNz: true }, req, {
+            ...prvReady,
+            formerResidentIssue: 'none',
+          }),
+          'NZ-P1-2',
+        ).status,
+      ).toBe('NOT_MET');
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'with the basis unconfirmed keeps the validity both readings give (%s)',
+    (locale) => {
+      const unconfirmed: Prv = {
+        ...prvReady,
+        formerResidentIssue: 'none',
+        australianPrvBasis: undefined,
+      };
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2027-05-29',
+        locale,
+        travelConditionsEnd: '2027-06-01',
+        trips: [{ departed: '2027-05-10' }],
+      };
+      // In New Zealand: valid either way.
+      const home = travel(
+        { ...variation('ordinary'), currentlyInNz: true },
+        { ...req, trips: [] },
+        unconfirmed,
+      );
+      expect(check(home, 'NZ-P1-2')).toMatchObject({ status: 'MET' });
+      expect(check(home, 'NZ-P1-2').explanation).not.toContain(
+        openNote[locale],
+      );
+      // Abroad: valid under the travel conditions entered, ended on
+      // departure if issued on arrival.
+      const away = travel(
+        { ...variation('ordinary'), currentlyInNz: false },
+        req,
+        unconfirmed,
+      );
+      expect(check(away, 'NZ-P1-2')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(openNote[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      expect(away.status).toBe('UNKNOWN');
+      // Confirmed as another resident visa, it is valid.
+      expect(
+        check(
+          travel({ ...variation('ordinary'), currentlyInNz: false }, req, {
+            ...unconfirmed,
+            australianPrvBasis: 'other',
+          }),
+          'NZ-P1-2',
+        ).status,
+      ).toBe('MET');
     },
   );
 });

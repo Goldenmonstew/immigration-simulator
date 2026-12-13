@@ -167,7 +167,7 @@ export const nzFormZh = {
   'nz.f.australianPrvBasis':
     '你申请永居所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
   'nz.h.australianPrvBasis':
-    '请核对 INZ 的获签记录。即使首次入境持临时签证，也可能在后来返境时凭澳大利亚身份获发居民签证。按公民伴侣或外派依据变更旅行条件时，也按此判断是否符合永居条件；按澳大利亚依据变更时，期限从最近一张到埠签证的获批日起算。',
+    '请核对 INZ 的获签记录。即使首次入境持临时签证，也可能在后来返境时凭澳大利亚身份获发居民签证。申请变更旅行条件时，签证是否仍有效（到埠获发的签证离境即失效，除非旅行条件已获变更）、按公民伴侣或外派依据时是否符合永居条件、按澳大利亚依据时期限从哪天起算，也都按此判断。',
   'nz.o.australianPrvBasis.on-arrival': '是，凭澳大利亚身份到埠获发',
   'nz.o.australianPrvBasis.other': '否，依据其他居民签证',
   'nz.f.australianPrvGrantedOn': '当前或最近一张到埠居民签证的获批日',
@@ -907,7 +907,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.australianPrvBasis':
     'Was the resident visa you are relying on issued on arrival as an Australian citizen or permanent resident?',
   'nz.h.australianPrvBasis':
-    'Check your INZ grant record. You may have received a resident visa on a later arrival on an Australian basis even if you first entered on a temporary visa. For a variation as the partner of a New Zealand citizen or on secondment, this also decides whether you qualify for a permanent resident visa; for the Australian variation, the period runs from the grant of your most recent visa issued on arrival.',
+    'Check your INZ grant record. You may have received a resident visa on a later arrival on an Australian basis even if you first entered on a temporary visa. For a variation of travel conditions this also decides whether your visa is still valid (one issued on arrival ends when you leave unless its travel conditions were varied), whether you qualify for a permanent resident visa for the partner or secondment provisions, and when the period starts for the Australian variation.',
   'nz.o.australianPrvBasis.on-arrival':
     'Yes, it was issued on arrival on that basis',
   'nz.o.australianPrvBasis.other': 'No, I am relying on another resident visa',

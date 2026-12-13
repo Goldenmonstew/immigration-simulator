@@ -1118,12 +1118,12 @@ test('task 161 Australian PRV questions share their scope with engine input and 
   }
 });
 
-// Task 224: a partner or secondment variation asks whether the holder
-// qualifies for a permanent resident visa (RV3.20.5, RV3.20.10), read as
-// NZ-PRV reads it, and the Australian variation counts from the grant of the
-// current resident visa (RV3.20.1), so the Australian basis is asked under
-// the travel goal alone too.
-test('task 224 asks the Australian basis for a partner, secondment or Australian variation under the travel goal alone', () => {
+// Task 224: every variation depends on the Australian basis, for whether
+// the visa is still valid (RV3.1; SRC-575), how a partner or secondment
+// variation reads permanent residence (RV3.20.5, RV3.20.10) and when the
+// Australian variation starts (RV3.20.1), so it is asked under the travel
+// goal alone too.
+test('task 224 asks the Australian basis for every variation under the travel goal alone', () => {
   const prefix = 'nz-resident-prv-';
   const australian = {
     australianPrvBasis: 'on-arrival',
@@ -1141,7 +1141,12 @@ test('task 224 asks the Australian basis for a partner, secondment or Australian
       },
     });
   };
-  for (const variationBasis of ['partner', 'secondment', 'australian']) {
+  for (const variationBasis of [
+    'ordinary',
+    'partner',
+    'secondment',
+    'australian',
+  ]) {
     const draft = travelling({ action: 'variation', variationBasis });
     for (const id of ['australianPrvBasis', 'australianPrvGrantedOn'])
       expect(
@@ -1158,7 +1163,6 @@ test('task 224 asks the Australian basis for a partner, secondment or Australian
   }
   // Not asked, nor sent, for other travel.
   for (const travel of [
-    { action: 'variation', variationBasis: 'ordinary' },
     { action: 'initial' },
     { action: 'subsequent', variationBasis: 'partner' },
   ]) {

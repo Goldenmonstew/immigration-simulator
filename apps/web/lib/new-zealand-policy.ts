@@ -219,6 +219,37 @@ const requests: NzFullRequest[] = [
       },
     },
   },
+  // The same, asked by someone whose resident visa issued on arrival on an
+  // Australian basis ended when they left (SRC-575): NZ-P1-3 cites RV3.1,
+  // SRC-575 and R5.30.1.
+  {
+    simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2026-05-01', returned: '2026-06-01' },
+      { departed: '2026-11-10' },
+    ],
+    resident: {
+      prv: {
+        ...ready,
+        australianPrvBasis: 'on-arrival',
+        australianPrvGrantedOn: '2026-06-01',
+        australianPrvLapsedOn: '2026-11-10',
+        australianPrvVerifiedOn: '2026-11-10',
+      },
+      travel: {
+        firstEntryClass: 'standard',
+        currentlyInNz: false,
+        restrictedEntry: false,
+        action: 'variation',
+        variationBasis: 'ordinary',
+        conditionsCompliedWithToDate: true,
+      },
+    },
+  },
   // A partner granted residence in their own right who also claims the
   // investment, in a joint application made today with the resident of three
   // years above: NZ-P2-PARTNER lists PD-660 and PD-661.
