@@ -8,7 +8,6 @@ import {
   addDays,
   addMonths,
   addYears,
-  australiaPathwaySet,
   type AuFullPathId,
   type AuFullRequest,
 } from '@uk-immigration/engine';
@@ -22,6 +21,7 @@ import {
   validateAustraliaStep,
   type AustraliaDraft,
 } from './australia-draft';
+import { australiaDraftPathways } from './australia-fields';
 import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
@@ -103,7 +103,7 @@ function englishTestDate(draft: AustraliaDraft, simulationDate: string) {
   // An older-format test must also fall within that period before lodgement.
   const current = (date: string) =>
     date >= newTestsFrom || date >= addYears(simulationDate, -skilledYears);
-  const pathways = australiaPathwaySet(draft);
+  const pathways = australiaDraftPathways(draft);
   const assessed = (...ids: AuFullPathId[]) =>
     ids.some((id) => pathways.includes(id));
   const invited = (id: 'AU-189-PT' | 'AU-190') => {
