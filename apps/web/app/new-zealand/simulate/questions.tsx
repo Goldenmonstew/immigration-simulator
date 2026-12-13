@@ -378,8 +378,8 @@ function NzQuestion({
         );
       const numeric = question.type === 'number';
       const alternative =
-        question.type === 'text' ? undefined : question.alternative;
-      const chosen = !!alternative?.chosen;
+        question.type === 'text' ? undefined : question.alternatives?.[0];
+      const chosen = !!alternative && question.value === alternative.value;
       return (
         <>
           <Field id={id} label={marked} hint={hint} error={error}>

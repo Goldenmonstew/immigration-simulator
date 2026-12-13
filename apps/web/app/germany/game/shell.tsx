@@ -15,10 +15,8 @@ import {
   createGermanyDraft,
   type GermanyDraft,
 } from '../../../lib/germany-draft';
-import {
-  classifyGermanyChecks,
-  germanyModule,
-} from '../../../lib/germany-module';
+import { classifyGermanyChecks } from '../../../lib/germany-machine';
+import { germanyModule } from '../../../lib/germany-module';
 import { encodeDraft } from '../../../lib/share';
 import { countryPath } from '../../../lib/site-countries';
 import { lapsedBy } from '../../game-shell/session';
@@ -69,7 +67,7 @@ export function itemIcon(id: string) {
 /** The game timeline as a completed questionnaire for the result page. */
 export function gameDraft(state: DeState): GermanyDraft {
   return {
-    ...createGermanyDraft(),
+    ...createGermanyDraft(state.date),
     ...structuredClone(deGame.timelineOn(state.timeline, state.date)),
     simulationDate: state.date,
     step: 5,

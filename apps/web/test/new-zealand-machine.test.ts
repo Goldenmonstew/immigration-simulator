@@ -473,17 +473,19 @@ test('questions use the standard types with their labels, values and states', ()
     hint: t('nz.h.firstResidentEntry', 'en'),
     type: 'date',
     max: '9999-12-31',
-    alternative: {
-      value: 'not-yet',
-      label: t('nz.form.alternative.firstResidentEntry', 'en'),
-      chosen: true,
-    },
+    value: 'not-yet',
+    alternatives: [
+      {
+        value: 'not-yet',
+        label: t('nz.form.alternative.firstResidentEntry', 'en'),
+      },
+    ],
     state: 'answered',
   });
   expect(find(history, 'nz-resident-travel-parentFirstEntry')).toMatchObject({
     type: 'date',
     value: '2027-01-01',
-    alternative: { value: 'completed', chosen: false },
+    alternatives: [{ value: 'completed' }],
   });
 
   const evidence = questions(draft, 'prv');
@@ -575,7 +577,8 @@ test('questions use the standard types with their labels, values and states', ()
     find(questions(draft, 'religious'), 'nz-family-religious-offerYears'),
   ).toMatchObject({
     type: 'number',
-    alternative: { value: 'indefinite', chosen: true },
+    value: 'indefinite',
+    alternatives: [{ value: 'indefinite' }],
     state: 'answered',
   });
   const grades = find(questions(draft, 'english'), 'nz-common-english-grades');
@@ -1548,9 +1551,8 @@ test('every step, section, question and option has its text in both languages', 
           ...(group ? [group] : []),
         ])
       : []),
-    ...((question.type === 'date' || question.type === 'number') &&
-    question.alternative
-      ? [question.alternative.label]
+    ...(question.type === 'date' || question.type === 'number'
+      ? (question.alternatives ?? []).map(({ label }) => label)
       : []),
     ...(question.type === 'group' || question.type === 'set'
       ? question.children.flatMap(texts)
