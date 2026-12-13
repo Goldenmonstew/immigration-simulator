@@ -3239,6 +3239,69 @@ describe('task 222: readings of a member assessed in their own right in a joint 
     });
   });
 
+  // review222-1 (Codex, suggestion): a child granted residence in their own
+  // right who claims a business is read the same way.
+  it.each(['zh-CN', 'en'] as const)(
+    'lists a child’s business readings when filed today and drops them together when filed on 2027-05-30 (%s)',
+    (locale) => {
+      const child: Included = {
+        relation: 'child',
+        residenceFiling: base.common?.residenceFiling,
+        dateOfBirth: '2004-02-01',
+        identityDocuments: true,
+        character: 'clear',
+        single: true,
+        hasOwnChildren: false,
+        financiallyDependent: true,
+        prvApplication: {
+          firstArrival: '2024-01-01',
+          residentVisa: { granted: '2024-01-01', category: 'general' },
+          travelConditionsEnd: '2030-01-01',
+          trips: [],
+          travel: { currentlyInNz: true, restrictedEntry: false },
+          prv: {
+            ...memberPrv,
+            role: 'independent',
+            otherCommitments: ['business'],
+            businessFoundedOrPurchased: true,
+            successfulBusinessMonthsImmediatelyBeforeApplication: 12,
+            goingConcernAccountsCertified: true,
+          },
+        },
+      };
+      const stated = (path: ReturnType<typeof prv>) => ({
+        notes: path.assumptions
+          .filter((text) => /PD-66[01]/.test(text))
+          .map((text) => text.match(/PD-66[01]/)![0]),
+        pds: only(path.pendingDetails),
+        principal: only(check(path, 'NZ-P2-2').pendingDetails),
+        child: only(check(path, 'NZ-P2-CHILD-1').pendingDetails),
+      });
+      // Filed today with a principal who qualifies today.
+      const today = joint('2024-01-01', {}, child, locale);
+      expect(today.status).toBe('MET');
+      expect(check(today, 'NZ-P2-CHILD-1').status).toBe('MET');
+      expect(stated(today)).toEqual({
+        notes: ['PD-660', 'PD-661'],
+        pds: ['PD-660', 'PD-661'],
+        principal: [],
+        child: ['PD-660', 'PD-661'],
+      });
+      // The principal's 24 months end on 2027-05-30 itself: filed then, the
+      // child's condition, the pathway and its assumptions list neither.
+      const projected = joint('2025-05-30', {}, child, locale);
+      expect(projected.status).toBe('FUTURE');
+      expect(projected.earliestDate).toBe('2027-05-30');
+      expect(check(projected, 'NZ-P2-CHILD-1').status).toBe('MET');
+      expect(stated(projected)).toEqual({
+        notes: [],
+        pds: [],
+        principal: [],
+        child: [],
+      });
+    },
+  );
+
   // The suspension explains a projected date from 2027-05-30 for whoever
   // shows commitment only through these routes, not just the principal.
   const suspendedText = (who: { zh: string; en: string; verb: string }) => ({
