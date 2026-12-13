@@ -3364,7 +3364,7 @@ describe('task 222: readings of a member assessed in their own right in a joint 
 
 // Task 222 (post-merge review of task 216, risk 2): RV3.20.5 and RV3.20.10
 // grant a variation only to holders who do not qualify for a permanent
-// resident visa (SRC-677), so the travel result rests on the same readings of
+// resident visa (SRC-230), so the travel result rests on the same readings of
 // a claimed investment or business as NZ-PRV (PD-660, PD-661).
 describe('task 222: a partner or secondment variation that rests on the permanent residence readings', () => {
   const invest: Prv = {

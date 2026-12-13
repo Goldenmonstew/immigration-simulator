@@ -1,0 +1,85 @@
+# 任务 222 报告：任务 216 合并后复查的风险与建议修正（新西兰 RV2.5）
+
+分支 `fable/222-nz-rv25-review-fixes`（从 main `fa331fae` 建）。输入为任务 216（PR #79）合并后由 agy Gemini 做的只读复查（结论"通过"，2 项风险、2 条建议）。按用户"能修的风险都修、建议成本低就做"的规则逐项处理。保持任务 216 的设计：投资与经营按递交日（合并申请按预测递交日）读 RV2.5（SRC-072 RV2.5 Note；SRC-071 s72(1)），PD-660／661 只在所主张的投资或经营承诺取决于它们时列出。其他路径与其他国家不变。
+
+## 审核项与处理
+
+| 审核项 | 处理 | 提交 | 回归测试 |
+|---|---|---|---|
+| 风险 1 A：合并申请预测递交日不早于 2027-05-30 时，FUTURE 结果残留独立评估伴侣当日的 PD-660／661 假设句 | 已修 | `34c5f019` | 引擎 `task 222: readings of a member assessed in their own right in a joint application` › `review A`（中英文）；网页 `new-zealand.test.tsx` › `task 222: a joint application states and lists the readings for an included partner’s claimed investment` |
+| 风险 1 B：伴侣靠投资或经营、合并申请当日递交（满足或不满足）时漏列 PD-660／661 | 已修 | `34c5f019` | 引擎同一组 › `review B`（中英文）、`states each reading once when the principal and the partner both claim them` |
+| 风险 1 附注：预测说明的暂停原因（`suspendedOnly`）只看主申请人 | 已修 | `d8fadbf8` | 引擎同一组 › `review note` 三项（中英文） |
+| 风险 2：按公民伴侣或外派变更旅行条件、结论取决于永居承诺读法时，NZ-TRAVEL 未写出 PD-660／661 | 已修 | `3bf89b03` | 引擎 `task 222: a partner or secondment variation that rests on the permanent residence readings` 两项；网页 `new-zealand.test.tsx` › `task 222: a partner variation that needs the holder not to qualify for a permanent resident visa states and lists the readings` |
+| 建议 1：政策页变更日志补 RV2.5 两个日期 | 已做 | `a9523ba6` | 网页 `new-zealand.test.tsx` › `task 222: the policy changelog lists the RV2.5 approval date limit and suspension with dates from the parameters`，以及 `the policy page lists every pathway and condition with New Zealand sources only`（日期列表） |
+| 建议 2：状态机单测直接锁定 `otherCommitments` 提示插值 | 已做 | `8565e5b7` | 网页 `new-zealand-machine.test.ts` › `the commitment hint states the RV2.5 dates from the parameters` |
+
+## 1. 做了什么（按 commit 列）
+
+### `34c5f019` Fix：合并永居申请中独立评估的伴侣或子女主张投资或经营时按递交日列出 PD-660／661（PROGRESS 3190，风险 1 A、B）
+
+- 依据：独立评估的同表伴侣或子女按 RV2.5 与主申请人同样评估（SRC-072 RV1.20；`includedPrv` 已对其单独跑 `prvPath`），所以其主张的投资、旧商业投资或经营同样按递交日读法（PD-660／661）。
+- `jointPrvResult`（`packages/engine/src/new-zealand-resident.ts`）：
+  - `readingsOn(on)` 汇总主申请人与每位含 NZ-P2-2 的成员在递交日 `on` 的读法（按 PD 去重，假设句只出现一次）；
+  - 成员的 PD-660／661 列在其同表成员条件（NZ-P2-PARTNER、NZ-P2-PARTNER-n、NZ-P2-CHILD-n），与主申请人的列在 NZ-P2-2 相对应；
+  - 当日结局（满足、不满足、待定）与预测结局都写出成员的假设句；当日 MET 一支原先只取 `principal.assumptions`，现补上成员的读法；
+  - `filedOn` 改为按各人在预测递交日的读法求差：预测递交日不早于 2027-05-30 时，成员与主申请人的假设句和 PD 一起不列（只改含这两项 PD 的条件）。
+- 政策页（`apps/web/lib/new-zealand-policy.ts`）加一项样例：在境三年的主申请人与一名独立获签、主张投资的伴侣当日合并递交。政策页的 NZ-P2-PARTNER 由 `PD-222` 变为 `PD-222、PD-660、PD-661`，其他条件与来源不变（见第 2 节对比）。
+- `docs/pending-details.md` 的 PD-660、PD-661 说明补"独立评估的同表伴侣或子女主张时同样写明，列入其同表成员条件"；PD-661 另写明成员按其本人的居民签证获批日期。
+- 测试：引擎 5 项（审核输入 A，及预测递交日在暂停日前时保留；输入 B 的满足、不满足与只主张旧商业投资时只列 PD-660；主申请人与伴侣都主张时各列一次；都不主张时不列），网页 1 项（政策页与问卷草稿）。
+
+### `d8fadbf8` Fix：合并永居预测说明的暂停原因也看独立评估的伴侣或子女（PROGRESS 3191，风险 1 附注）
+
+- NZ-P2-JOINT-DATE 写出暂停原因（RV2.5 Note）的判断原先只看主申请人；现在对每位按本人评估的申请人做同一判断：当日只靠投资、旧商业投资或经营满足承诺（去掉这些方式重评则不满足），预测日重评也不满足。符合的人在中英文说明里点名（"主申请人"、"同表伴侣"、"同表子女（随行人 n）"，多人用"、"／"and"连接，英文动词随人数），并加 RV2.5 Note 来源。只有主申请人符合时文字与原来逐字相同。
+- 测试（中英文）：伴侣单独依赖时点名"同表伴侣"；主申请人与伴侣都依赖、由一名独立获签的子女决定预测日时点名两人；伴侣当日靠投资、到预测日已靠在境天数满足时回到通用文字。
+
+### `3bf89b03` Fix：按公民伴侣或外派变更旅行条件时写明并列出永居承诺读法 PD-660／661（PROGRESS 3192，风险 2）
+
+- 依据：SRC-230 RV3.20.5、RV3.20.10 只给"不符合永久居民签证条件"的人；`travelPath` 用 NZ-PRV 的评估（`permanent`）判断 `cannotGetPrv`，结论因此取决于 PD-660／661 读法。
+- 条件与问卷显隐一致：`nzTravelUsesPrvCommitments`（变更、伴侣或外派依据、非随同者、角色已知）且永居评估含 NZ-P2-2 时，NZ-TRAVEL 的结果假设写明与 NZ-PRV 相同的读法句，PD-660／661 列入 NZ-P1-3（特别期限条款所在的条件）与路径待定细节。首次入境、失效后再次申请与其他依据的变更不列。
+- 政策页加一项样例（同一在境三年的居民主张投资、按公民伴侣申请变更），NZ-P1-3 由 `PD-221` 变为 `PD-221、PD-660、PD-661`，其他不变。PD-660、PD-661 说明同步。
+- 测试：引擎 3 项（伴侣与外派依据在 2027-05-29 为 NOT_MET 并写明、列出读法，句子与 NZ-PRV 相同；同一答案在 2027-05-30 为 MET 且不列；旧商业投资只列 PD-660；不主张或一般变更不列），网页 1 项（只选旅行目标的问卷草稿保留承诺答案，结果列出读法；政策页 NZ-P1-3）。
+
+### `a9523ba6` Feat：新西兰政策页变更日志补 RV2.5 的获批日界限与暂停日（PROGRESS 3193，建议 1）
+
+- `newZealandPolicy.changelog` 按已有写法补两项：`commitmentApprovedBefore`（该日生效的 RV2.5：新投资方式与经营须在该日前获批居民签证，旧 Business Investor 不受限，按问卷获批日期判断，PD-661）与 `commitmentSuspendedFrom`（该日起递交的申请不能再用投资或经营，此前递交的按递交时条文，PD-660）。日期与来源取参数，中英文文案（`apps/web/i18n/countries/new-zealand.ts`）只写"该日"，不写日期。
+- 测试：日期、来源、文案关键句、文案不含日期、中英文政策页渲染。
+
+### `8565e5b7` Test：问卷状态机单测锁定承诺方式提示的日期插值（PROGRESS 3194，建议 2）
+
+- `apps/web/test/new-zealand-machine.test.ts` 断言主申请人 `nz-resident-prv-otherCommitments` 与同表成员本人申请 `nz-common-dependants-0-prvApplication-prv-otherCommitments` 的中英文提示，等于文案按参数替换 `{approvedBefore}`、`{suspendedFrom}` 后的结果，且不含 `{`。
+
+### 本报告（PROGRESS 3195）
+
+随最后一个 commit 提交。同一 commit 把 `3bf89b03` 的测试注释与 PROGRESS 3192 中 RV3.20 的来源编号由 SRC-677 改为引擎 NZ-P1-3 所引的 SRC-230（两者快照都是 30498 页，RV3.20.5 原文一致；SRC-677 登记的是 RV3.20.1），只改注释与记录。
+
+## 2. 怎么验证的
+
+- 先复现（临时测试，已删除）：
+  - 风险 1 A：审核输入原样复现，合并 NZ-PRV 为 FUTURE（2027-11-01），假设里有伴侣当日的 PD-660、PD-661 两句，路径待定细节却没有这两项。
+  - 风险 1 B：审核输入 B 原样运行得到 NOT_MET 而不是 MET：伴侣没填旅行条件末日，按 2 年（R5.66.5(a)）计到 2025-12-31，这天伴侣在 2025-12-01 至 2026-10-01 的行程中，居民签证 2026-01-01 失效（RV1.5）。按任务 216 用例的写法给伴侣补 `travelConditionsEnd: '2030-01-01'` 后得到 MET（伴侣只靠投资满足）。MET 与伴侣原签证条件被违反（NOT_MET）两种结局都不列伴侣的读法，问题成立。
+  - 风险 1 附注：主申请人不主张、2025-11-01 获批，伴侣只靠投资满足（同样补旅行条件末日），预测日 2027-11-01 的说明为通用文字，问题成立。
+  - 风险 2：审核输入原样运行，NZ-TRAVEL 为 UNKNOWN 而不是 NOT_MET：答"不在境内"却没有未返程的行程，在境天数无法计算；另外没写 `australianPrvBasis: 'other'` 时结果页的 NZ-PRV 走澳大利亚依据（旅行路径用一般评估，不受影响）。补上 2026-02-01 至 2026-12-14 的行程与 2027-05-10 起未返程的行程后，NZ-P1-2、NZ-P1-3、NZ-TRAVEL 均为 NOT_MET；两种情形 NZ-TRAVEL 都不带 PD-660／661。同一答案改到 2027-05-30，NZ-TRAVEL 变为 MET，说明结论确实取决于这两项读法。
+  - 建议 1：现有测试断言变更日志只有 2026-11-12、2026-08-28、2026-08-24 三项。
+  - 建议 2：临时列出状态机两个 `otherCommitments` 问题的提示，插值本身已正确（中英文都填入两个日期），缺的是状态机层面的断言。
+- 每项修正的新用例在修正前的源文件上运行均失败（临时换回上一 commit 的文件，运行后恢复）：引擎风险 1 A／B 5 项、附注 4 项（"回到通用文字"一项为守护用例，前后都通过）、风险 2 共 3 项；网页风险 1、风险 2、建议 1 各项；建议 2 的用例在去掉 `withDates` 时失败。
+- 政策页对比：临时把 `newZealandPolicy` 的条件、变更日志与来源导出到 `<scratchpad>` 比较。引擎改动本身不改变政策页；两项新样例只让 NZ-P2-PARTNER 与 NZ-P1-3 各多出 PD-660、PD-661，所有条件的来源不变。
+- 命令（均在本工作目录）：
+  - `packages/engine`：`npx vitest run test/new-zealand-resident.test.ts test/new-zealand-full.test.ts test/new-zealand.test.ts test/new-zealand-family.test.ts test/new-zealand-skilled.test.ts`：5 个文件 406 项通过（三个引擎 commit 后分别为 397、403、406 项）。
+  - `apps/web`：`npx vitest run test/new-zealand.test.tsx` 63 项通过；`npx vitest run test/new-zealand-machine.test.ts` 22 项通过。
+  - 只读核对基线（未更新快照）：`npx vitest run test/new-zealand-questionnaire.test.tsx --maxWorkers=1` 111 项通过；`npx vitest run test/new-zealand-compat.test.ts --maxWorkers=1` 26 项通过；`npx vitest run test/source-page-links.test.ts -t nz --maxWorkers=1` 4 项通过（其余 83 项跳过）；快照文件未变。
+  - `pnpm --filter @uk-immigration/engine typecheck`、`pnpm --filter web typecheck`：退出码 0。
+  - 改动文件的 `npx eslint`：退出码 0；`npx prettier --check`：通过。
+- 预计基线变化：无。现有新西兰 fixtures（`new-zealand-legacy-inputs.json`、`source-links-task169-inputs.json`）与游戏新西兰角色包的 `otherCommitments` 都是 `[]`，不触及本次改动的分支；政策页新样例不增加来源引用，变更日志的来源取自已登记的参数来源。
+
+## 3. 没做或没验证的
+
+- 按 brief 没跑全量测试、`pnpm baselines:update`、构建与 e2e，交统筹。游戏内容包基线与引擎双语基线没跑（新西兰角色包不主张承诺方式，双语基线不含新西兰）。
+- 没在浏览器里做视觉验收：政策页变更日志多两项，结果页多出假设句与待定细节，都是文字；交统筹。
+- 没有 push。
+- 同表有两名伴侣且都只靠这些方式时，预测说明都称"同表伴侣"，没有再区分；情形极少。
+
+## 4. 发现与建议（范围外，没有实现）
+
+1. 政策页 NZ-P2-2 的待定细节没有 PD-222：引擎在不走澳大利亚依据、承诺待定时给 NZ-P2-2 列 PD-222（`prvPath`），政策页样例都没走到这一分支（review216-3 的测试锁定为 PD-546、PD-660、PD-661）。可补一项样例。
+2. 旅行路径判断"是否符合永居条件"用的是一般评估（`residentPathways` 传入的 `permanent`），结果页的 NZ-PRV 对凭澳大利亚身份到埠获签（或依据未答）的主申请人用澳大利亚依据评估。这类人按 RV3.20.5／RV3.20.10 申请变更时，两处判断可能不同；未核实是否有意。
+3. 审核给的风险 1 B 与风险 2 复现输入缺字段，原样运行得不到审核所说的状态（见第 2 节），问题本身成立。建议审核附复现输入时一并附上实际运行结果。
