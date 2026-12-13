@@ -1,7 +1,9 @@
 import { isValidElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
+import { AustraliaQuestions } from '../app/australia/simulate/fields';
 import AustraliaSimulatePage from '../app/australia/simulate/page';
+import styles from '../app/simulate/form.module.css';
 import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import {
@@ -493,6 +495,49 @@ test('confirmation checkboxes sit with their date in a named group and optional 
   expect(
     form({ ...au.createDraft(), step: 1, english: { education: {} } }),
   ).toContain(t('au.field.allPrimaryInEnglish'));
+});
+
+// review210-agy1: nesting shows as a smaller sub-section, and a group with
+// answers to choose from shows its hint with the choice.
+test('a group inside a group is a sub-section, and a choice group keeps its hint', () => {
+  const html = form({ ...au.createDraft(), pathway: 'AU-186-TRT', step: 2 });
+  expect(html).toContain(
+    `<fieldset class="${styles.entry}"><legend>${t('au.field.nominations')}</legend>`,
+  );
+  for (const stream of ['employerTrt', 'employerDe'] as const)
+    expect(html).toContain(
+      `<fieldset class="${styles.subFieldset}"><legend class="${styles.subLegend}">${t(`au.section.${stream}`)}</legend>`,
+    );
+  // The 189 and 190 invitations are choice groups inside the invitations.
+  const skilled = form({ ...au.createDraft(), pathway: 'AU-190', step: 3 });
+  expect(skilled).toContain(
+    `<fieldset class="${styles.entry}"><legend>${t('au.field.invitations')}</legend>`,
+  );
+  expect(skilled).toContain(
+    `<fieldset class="${styles.subFieldset}"><legend class="${styles.subLegend}">${t('au.field.invitation190')}</legend>`,
+  );
+  const hinted = renderToStaticMarkup(
+    <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
+      <AustraliaQuestions
+        questions={[
+          {
+            id: 'au-choice',
+            label: 'Choice',
+            hint: 'Choice hint',
+            required: false,
+            type: 'group',
+            options: [{ value: 'details', label: 'Details' }],
+            children: [],
+            state: 'unanswered',
+          },
+        ]}
+        errors={{}}
+        dispatch={() => {}}
+      />
+    </LocaleContext>,
+  );
+  expect(hinted).toContain('<p id="au-choice-hint" class="');
+  expect(hinted).toContain('aria-describedby="au-choice-hint"');
 });
 
 test('the 189 Hong Kong stream skips the regional step, and step 1 keeps its fields in a section', () => {

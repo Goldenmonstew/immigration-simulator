@@ -17,6 +17,8 @@ type Dispatch = (action: EditAction) => void;
 interface Props {
   errors: Errors;
   dispatch: Dispatch;
+  /** Inside a group: a group here is a sub-section of it. */
+  nested?: boolean;
 }
 
 export function AustraliaQuestions({
@@ -181,6 +183,7 @@ function AustraliaQuestion({
   question,
   errors,
   dispatch,
+  nested,
 }: Props & { question: Question }) {
   const { t } = useTranslation();
   const { id } = question;
@@ -310,16 +313,19 @@ function AustraliaQuestion({
     case 'group':
       return (
         <fieldset
-          className={form.entry}
+          className={nested ? form.subFieldset : form.entry}
           aria-describedby={
             question.hint && !question.options ? `${id}-hint` : undefined
           }
         >
-          <legend>{question.label}</legend>
+          <legend className={nested ? form.subLegend : undefined}>
+            {question.label}
+          </legend>
           {question.options ? (
             <Choice
               id={id}
               label={label}
+              hint={question.hint}
               value={question.value}
               options={question.options}
               errors={errors}
@@ -342,6 +348,7 @@ function AustraliaQuestion({
             questions={question.children}
             errors={errors}
             dispatch={dispatch}
+            nested
           />
         </fieldset>
       );

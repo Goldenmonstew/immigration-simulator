@@ -2335,6 +2335,7 @@
 | 3122 | 审核修正（review210-agy1 风险 3）：裁剪正确性测试加一份费用核对延长期内的基础草稿（评估日取 `auCharges.verifiedThrough`，即 2026-12-01，晚于 `australiaFull2026_11.asOf`；全部答案按另一端取值、成年申请人、配偶合并递交日与境外标准费率确认日都是这一天），覆盖 189/190 读 Functional English 答案与配偶读 `fees.partner*StandardFeeConfirmedOn` 的分支；另有一项守护测试断言这份草稿确实走到这两个分支。原有"全部答案"草稿的出生日期被逐项填值覆盖为 2016 / 2026 年（未成年，不读主申请人的第二期费用），延长期草稿改回成年。临时把 `english.education` 对 189/190 隐藏、把境外标准费率确认对配偶隐藏时，只有这份草稿的 5 项失败。本机单项最长约 0.8 秒 | `apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 | 3123 | 审核修正（review210-agy1 建议 1）：what-if 的英语考试日期改用 `australiaDraftPathways(draft)` 取评估的路径（与问卷、草稿同一口径：有范围时按 `scope`），不再直接把草稿传给 `australiaPathwaySet`（草稿没有 `pathways` 字段）；网页草稿没有范围，行为不变 | `apps/web/lib/australia-whatif.ts`、`PROGRESS.md` |
 | 3124 | 审核修正（review210-agy1 建议 2）：契约第 9.5 节 186 年龄阻断项补年龄上限本身的条款：`AU-186-TRT-age` 为 SRC-200 vol 2 cl 186.221、`AU-186-DE-age` 为 cl 186.231（与参数 `australiaSkilledParameters.employer` 的定位一致，已在本机快照核对原文），豁免类别仍为 SRC-203 ss 5–6 | `docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 3125 | 审核修正（review210-agy1 建议 3）：问卷页渲染组件按题型与嵌套层级区分组：组里的组（"186 雇主提名记录"里的 TRT / DE 两段、"189 / 190 书面邀请"里的两类邀请）改用 `form.module.css` 现有的 `.subFieldset` / `.subLegend`，外层组照旧 `.entry`；带 `options` 的组渲染选择框时转发 `hint`（目前澳大利亚的这类组都没有提示）。测试：静态渲染第 2、3 步核对外层与内层的样式类，构造带提示的选项组核对提示段落与 `aria-describedby`；去掉改动时该测试失败。没有在浏览器里截图检查，由统筹验收 | `apps/web/app/australia/simulate/fields.tsx`、`apps/web/test/australia-questionnaire.test.tsx`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |
