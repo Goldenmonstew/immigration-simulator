@@ -314,8 +314,8 @@ exports[`baseline nz / old draft and share assessment / nz 1`] = `
 
 exports[`baseline nz / source link targets 1`] = `
 {
-  "count": 198,
-  "sha256": "c1439cd3ac983c2be99dec045f11c7ff80bd9fda441c6a226038d2f8923fff98",
+  "count": 199,
+  "sha256": "0b8eb228c90559143f6136a7d0a63fa9ff32468484f7735775172d818f983203",
 }
 `;
 
