@@ -2576,6 +2576,7 @@
 | 3638 | 审核修正（Codex review221-2 风险 1）：子女页的推算起点改按主申请人在共同递交日的合格期：主申请人只适用 SW 23A.3 rows A、B 时，取其所需职业的 Skilled Worker 许可起点（SW 21.2–21.3），与主申请人页一致（新函数 `principalPeriodStart`，`aggregate` 的 `swChildStart` 改用它）。审核复现（主申请人 2022-01-01 起普通许可、2024-07-01 转护士 2237，子女自 2022-01-01 持派生许可，模拟 2027-02-01）：两页均推算 2029-06-03，子女页起点由 2022-01-01 改为 2024-07-01。主申请人 10 年或 rows C、D 时不变。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/src/aggregate.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3639 | 审核修正（Codex review221-2 风险 2）：候选递交日搜索读取已确认的"曾被拒"答项（按答项绑定日），非 SW 21.3 的 5 年候选因 SW 19.2(e)(i) 跳过，继续向后找合格期全部为 Table 3 职业、不受这一限制的日期，找不到才落到 10 年（`missesOneOffWindow` 增加 `refused` 参数）。审核复现（普通许可 2022-01-01 起、2024-07-01 转护士 2237、£60,000，模拟 2027-02-01 答曾被拒）：由 10 年 2031-12-04 改为 5 年 2029-06-03（SW 21.3，自 2024-07-01 起），曾被拒的题目和答项仍留在 2027-02-01；无 Table 3 换岗时仍为 10 年。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3710 | 审核修正（Codex review221-2 建议）：已确认曾被拒且合格期不可能属 SW 21.3 时，CL-SW-ONE-OFF 的 FAIL 说明只写拒签限制（SW 19.2(e)(i)）与 10 年出路，不再列出满期日、另一截止日与 PD-662 读法；可能属 SW 21.3 时说明不变。审核复现（care worker，模拟 2029-01-05 答曾被拒）：说明为"已有 2027-01-27 起递交的 Skilled Worker 定居申请被拒，不能再按 5 年申请（SW 19.2(e)(i)）。之后可按 10 年合格期申请（SW 21.1(b)）。"。引擎回归（中英文，逐字） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
+| 3711 | 审核修正（Codex review221-2）收尾：按 Prettier 格式化本轮新增的引擎回归测试，不改断言 | `packages/engine/test/uk-hc791-215.test.ts` |
 ## 2026-12-13 任务 223
 
 | # | 改动描述 | 涉及文件 |

@@ -2254,7 +2254,11 @@ describe('review221-2 problem 2: answering does not move the date the answers ar
 // was not on HC 590's list, under which a CoS of 2024-05-01 was assessed, so
 // SW 11.1(a) stays open until answered for that grant (no PD).
 describe('review221-2 problem 3a: SRC-019 does not confirm a grant sponsored on an earlier list', () => {
-  const episodes = (listed?: boolean, from = '2024-06-01', cos = '2024-05-01') => [
+  const episodes = (
+    listed?: boolean,
+    from = '2024-06-01',
+    cos = '2024-05-01',
+  ) => [
     sw(from, '2027-01-31', 28000, '1232', {
       sponsorshipCertificateDate: cos,
       ...(listed !== undefined && { immigrationSalaryList: listed }),
@@ -2266,7 +2270,11 @@ describe('review221-2 problem 3a: SRC-019 does not confirm a grant sponsored on 
   test.each(locales)('%s', (locale) => {
     const salary = (listed?: boolean, from?: string, cos?: string) =>
       rule(
-        current({ episodes: episodes(listed, from, cos) }, '2034-06-01', locale),
+        current(
+          { episodes: episodes(listed, from, cos) },
+          '2034-06-01',
+          locale,
+        ),
         'CL-SW-SALARY',
       );
     const open = salary();
@@ -2347,13 +2355,18 @@ describe('review221-2 risk 1: the child follows the principal’s Table 3 period
       sw('2022-01-01', '2024-06-30', 60000),
       sw('2024-07-01', '2030-06-30', 35000, '2237'),
     ];
-    const principal = timeline({ incomeYears: [], episodes: principalEpisodes });
+    const principal = timeline({
+      incomeYears: [],
+      episodes: principalEpisodes,
+    });
     const started = (a: SettlementAssessment) =>
-      a.assumptions.join('').includes(
-        locale === 'en'
-          ? 'residence continues from 2024-07-01'
-          : '自 2024-07-01 起持续居留',
-      );
+      a.assumptions
+        .join('')
+        .includes(
+          locale === 'en'
+            ? 'residence continues from 2024-07-01'
+            : '自 2024-07-01 起持续居留',
+        );
     const own = current({ episodes: principalEpisodes }, '2027-02-01', locale);
     expect(own).toMatchObject({ pathwayYears: 5, earliestDate: '2029-06-03' });
     expect(started(own)).toBe(true);
@@ -2374,7 +2387,10 @@ describe('review221-2 risk 1: the child follows the principal’s Table 3 period
       locale,
       principal,
     );
-    expect(child).toMatchObject({ pathwayYears: 5, earliestDate: '2029-06-03' });
+    expect(child).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2029-06-03',
+    });
     expect(started(child)).toBe(true);
   });
 });
