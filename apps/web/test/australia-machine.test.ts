@@ -1212,6 +1212,41 @@ test('the nomination list is confirmed empty, filled by stream and cleared back'
     ).toContain(t('au.form.noRecords', locale));
 });
 
+// The engine reads an empty list as no nomination, a missing one as
+// unanswered (review210-agy1).
+test('a scoped draft keeps a confirmed empty nomination list', () => {
+  const id = 'au-employer-nominations';
+  for (const stream of ['AU-186-TRT', 'AU-186-DE'] as const) {
+    const none = edit(
+      { ...create([stream]), step: 2 },
+      { type: 'confirmNone', id, none: true },
+    );
+    for (const draft of [none, set(none, 'au-employer-exemption', 'none')]) {
+      const active = machine.activeAnswers(draft) as AustraliaDraft;
+      expect(active.employer?.nominations, stream).toEqual({});
+      const result = machine.run(draft, 'en', today);
+      expect(
+        result.columns[0].pathways[0].checks.find(
+          (check) => check.id === `${stream}-nomination`,
+        )?.status,
+        stream,
+      ).toBe('NOT_MET');
+      const web = { ...draft, scope: undefined, pathway: stream };
+      expect(JSON.stringify(result), stream).toBe(
+        JSON.stringify(machine.run(web, 'en', today)),
+      );
+    }
+    expect(set(none, 'au-employer-exemption', 'none').employer).toEqual({
+      exemption: 'none',
+      nominations: {},
+    });
+    // A scope that asks for no nomination leaves the list out.
+    expect(
+      machine.activeAnswers({ ...none, scope: ['AU-189-PT'] }),
+    ).not.toHaveProperty('employer');
+  }
+});
+
 test('partner fee confirmations and visible fee fields follow the combined lodgement', () => {
   const draft: AustraliaDraft = {
     ...create(['AU-PARTNER']),
@@ -2149,6 +2184,39 @@ const baseDrafts: [string, AustraliaDraft][] = [
       ...temporaryHistory,
       partnerApplication: { lodged: '2026-10-01', stream: 'onshore' },
       partner: { noFurtherStay: 'barred' },
+    },
+  ],
+  // Empty lists and nomination list, null dates and literal answers.
+  [
+    'answers confirmed as none',
+    {
+      ...create(),
+      dateOfBirth: '1990-01-01',
+      firstArrival: '2019-01-01',
+      visas: [],
+      trips: [],
+      english: { education: 'none', test: 'none' },
+      fees: { citizenship: { previousApplicationWithTest: 'none' } },
+      employer: { nominations: {} },
+      regional: { assessmentYears: [], hongKongOnlySince: null },
+      partner: {
+        lastRelevantPartnerApplication: 'none',
+        parentVisaGrant: 'none',
+      },
+      citizenship: {
+        lastPrisonSentence: 'none',
+        mostRecentCessation: 'never',
+        confinementEnded: 'none',
+      },
+      publicInterest: {
+        integrity: {
+          identityEstablished: true,
+          accurateDocuments: true,
+          lastIdentityRefusal: null,
+          lastDocumentRefusal: null,
+        },
+        removedOn: null,
+      },
     },
   ],
 ];

@@ -2329,6 +2329,7 @@
 | 3116 | review210-1：`createAustraliaDraft` 去掉读真实今天的默认参数 `date = today()`，评估日期必须传入；状态机照旧传 `today`，网页模块经状态机传 `today()`，城镇游戏的 `gameDraft` 传游戏的评估日 | `apps/web/lib/australia-draft.ts`、`apps/web/app/australia/game/shell.tsx`、`PROGRESS.md` |
 | 3117 | review210-1 报告：新增"审核修正（review210-1）"一节逐条写明处理与提交；改正第 11 行 `australiaNamedPathways` 的说法；第 1.2 节补配偶 `-onshore-status` 与时间检查项阻断；第 2 节更新测试数与多路径裁剪测试、`--testTimeout` 说明；第 3 节补两条已知限制；第 4 节第 3 条改为旧键已删除 | `docs/tasks/reports/210-state-machine-au.md`、`PROGRESS.md` |
 | 3118 | 任务 210 暂停记录：报告补第 2 轮审核结论与两条已知限制、统筹验收结果（门禁、基线无变化、构建、e2e 243 项、浏览器复查）、API 花费，以及"当前进度与下一步"（未推送；待合入 origin/main、agy Gemini 正式审核、开 PR、合并、核对线上） | `docs/tasks/reports/210-state-machine-au.md`、`PROGRESS.md` |
+| 3119 | 审核修正（review210-agy1 问题 1）：有范围的草稿确认"没有 186 提名"（`employer.nominations = {}`）后，`scopedAnswers` 只按记录裁剪，空清单取不到 TRT / DE 子记录而被丢掉，引擎读成未答，提名检查由 NOT_MET 变成 UNKNOWN；改为范围显示提名组时保留空清单（与宽松恢复 `cleanDraft` 一致）。排查其他"确认没有"的值：空列表（`visas`、`trips`、`regional.assessmentYears`）、`null` 日期、字面答案与选"填写具体情况"后的空组本来就保留，不受影响。测试：`['AU-186-TRT']`、`['AU-186-DE']` 确认没有后（另加雇主字段），`activeAnswers` 含 `nominations: {}`，提名检查 NOT_MET，`run` 与 `pathway` 为同一条的网页草稿逐字节相同；裁剪测试加第 4 份基础草稿"answers confirmed as none"（空列表、空提名清单、`null` 日期与字面答案）。去掉修正时新测试与该草稿的 TRT、DE 裁剪测试共 3 项失败 | `apps/web/lib/australia-draft.ts`、`apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |

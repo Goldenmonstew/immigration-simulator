@@ -193,6 +193,14 @@ export function scopedAnswers(draft: AustraliaDraft): AustraliaDraft {
       ...shownRecord(source, fields, record, scope),
     });
   }
+  // An empty nomination list confirms there are none (as cleanDraft keeps it).
+  const nominations = answersAt(draft, ['employer', 'nominations']);
+  if (
+    nominations &&
+    !Object.keys(nominations).length &&
+    australiaFieldShown(scope, ['employer', 'nominations'])
+  )
+    next = { ...next, employer: { ...next.employer, nominations: {} } };
   delete next.pathway;
   return { ...next, version, step, completed, simulationDate, scope };
 }
