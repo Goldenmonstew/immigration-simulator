@@ -2603,3 +2603,9 @@
 | 3157 | 任务 219 报告 `docs/tasks/reports/219-small-fixes.md` | `docs/tasks/reports/219-small-fixes.md` |
 | 3158 | 审核修正（review219-1）：NZ-P9-1 中文改为"主申请人本人，或同一申请中任何人的家人或亲属"，英文 "lives in" 改为 "resides in"，英文断言改为整句；报告第 1、3 节与 PROGRESS 3156 的文件列表改正，报告补第 5 节 | `packages/engine/src/new-zealand-family.ts`、`packages/engine/test/new-zealand-family.test.ts`、`docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |
 | 3159 | 审核修正（review219-2）：报告第 1 节的测试描述改为两条检查中英文都断言整句，补 review219-1 的提交号与 PROGRESS 编号，第 5 节补重跑结果，加第 6 节 | `docs/tasks/reports/219-small-fixes.md`、`PROGRESS.md` |
+
+## 2026-12-13 任务 224
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3730 | 只选旅行目标、按公民伴侣或外派依据变更旅行条件（RV3.20.5、RV3.20.10 须不符合永居条件）时，问卷"永居"步也问是否凭澳大利亚身份到埠获发居民签证及到埠签证日期（`australianPrvFields` 一节改为旅行或永居目标、`nzAustralianPrvApplies` 且选了永居或 `nzTravelUsesPrvCommitments`）；这些答项随之进入引擎输入、本机草稿与分享链接，一般变更、首次入境与再次申请仍不问不传。到埠依据题提示补一句说明按伴侣或外派变更时也据此判断（中英文）。状态机与问卷回归，修正前失败 | `apps/web/lib/new-zealand-draft.ts`、`apps/web/i18n/countries/new-zealand-form.ts`、`apps/web/test/new-zealand-machine.test.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx` |

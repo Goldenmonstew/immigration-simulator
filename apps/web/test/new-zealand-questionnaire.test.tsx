@@ -13,6 +13,7 @@ import { t, type TranslationKey } from '../i18n';
 import {
   nzGoalGroups,
   nzGoals,
+  nzRequest,
   nzStepDefinitions,
   nzSteps,
   type NzDraft,
@@ -1114,6 +1115,60 @@ test('task 161 Australian PRV questions share their scope with engine input and 
     });
     expect(nz.decodeDraft(malformed)).toBeUndefined();
     expect(decodeDraft(nz, encodeDraft(nz, malformed))).toBeUndefined();
+  }
+});
+
+// Task 224: a partner or secondment variation asks whether the holder
+// qualifies for a permanent resident visa (RV3.20.5, RV3.20.10), read as
+// NZ-PRV reads it, so the Australian basis is asked under the travel goal
+// alone too.
+test('task 224 asks the Australian basis for a partner or secondment variation under the travel goal alone', () => {
+  const prefix = 'nz-resident-prv-';
+  const evidence = {
+    ...prv,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2026-11-23',
+  } as const;
+  const travelling = (travel: object) => {
+    const draft = residentDraft(['travel']);
+    return withAnswers(draft, {
+      resident: {
+        ...draft.answers.resident,
+        travel: { ...draft.answers.resident!.travel, ...travel },
+        prv: evidence,
+      },
+    });
+  };
+  for (const variationBasis of ['partner', 'secondment']) {
+    const draft = travelling({ action: 'variation', variationBasis });
+    for (const id of ['australianPrvBasis', 'australianPrvGrantedOn'])
+      expect(
+        form(draft, 'prv').byId(prefix + id),
+        variationBasis,
+      ).toBeDefined();
+    // Kept for the engine, a stored draft and a link.
+    expect(nzRequest(draft, 'zh-CN').resident?.prv).toEqual(evidence);
+    expect(readStoredDraft(nz, draft)?.answers.resident?.prv).toEqual(evidence);
+    expect(
+      decodeDraft(nz, encodeDraft(nz, draft))?.answers.resident?.prv,
+    ).toEqual(evidence);
+  }
+  // Not asked, nor sent, where the variation does not read permanent
+  // residence.
+  for (const travel of [
+    { action: 'variation', variationBasis: 'ordinary' },
+    { action: 'initial' },
+    { action: 'subsequent', variationBasis: 'partner' },
+  ]) {
+    const draft = travelling(travel);
+    expect(
+      form(draft, 'prv').byId(prefix + 'australianPrvBasis'),
+      JSON.stringify(travel),
+    ).toBeUndefined();
+    expect(
+      decodeDraft(nz, encodeDraft(nz, draft))?.answers.resident?.prv,
+    ).not.toHaveProperty('australianPrvBasis');
   }
 });
 

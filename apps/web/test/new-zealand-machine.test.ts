@@ -1207,6 +1207,58 @@ test('a listed trip under way on the assessment day does not block a later time-
 // Task 222 (post-merge review of task 216, suggestion 2): the machine fills
 // the commitment hint's dates from the parameters, for the principal and for
 // a family member's own application.
+// Task 224: under the travel goal alone, a partner or secondment variation
+// asks the Australian basis, as permanent residence does (RV3.20.5,
+// RV3.20.10; R5.30.1).
+test('the Australian basis is asked for a partner or secondment variation under the travel goal alone', () => {
+  const travelling = (travel: object): NzDraft => {
+    const draft = resident('2020-01-01');
+    return {
+      ...draft,
+      goals: ['travel'],
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          travel: { ...draft.answers.resident!.travel, ...travel },
+        },
+      },
+    };
+  };
+  const id = 'nz-resident-prv-australianPrvBasis';
+  for (const locale of ['zh-CN', 'en'] as const)
+    for (const variationBasis of ['partner', 'secondment']) {
+      const question = find(
+        questions(
+          travelling({ action: 'variation', variationBasis }),
+          'prv',
+          locale,
+        ),
+        id,
+      );
+      expect(question, variationBasis).toMatchObject({
+        type: 'choice',
+        label: t('nz.f.australianPrvBasis', locale),
+        hint: t('nz.h.australianPrvBasis', locale),
+        value: 'other',
+      });
+      expect(question?.hint).toContain(
+        locale === 'en'
+          ? 'For a variation as the partner of a New Zealand citizen or on secondment, this also decides whether you qualify for a permanent resident visa.'
+          : '按公民伴侣或外派依据变更旅行条件时，也按此判断是否符合永居条件。',
+      );
+    }
+  expect(
+    find(
+      questions(
+        travelling({ action: 'variation', variationBasis: 'ordinary' }),
+        'prv',
+      ),
+      id,
+    ),
+  ).toBeUndefined();
+});
+
 test('the commitment hint states the RV2.5 dates from the parameters', () => {
   const draft: NzDraft = {
     ...create(),
