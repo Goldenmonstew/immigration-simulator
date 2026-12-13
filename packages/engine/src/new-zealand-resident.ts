@@ -661,6 +661,7 @@ function travelPath(
   r: ResidentRecord,
   permanent: CountryPathway,
   old?: NzPathway,
+  oldPrv?: NzPathway,
 ): CountryPathway {
   const t = a.travel ?? {};
   const pr = a.prv ?? {};
@@ -790,11 +791,13 @@ function travelPath(
     ? pr.role !== 'independent-review'
     : ctx.time.nonPrincipal === false;
   const eligiblePrincipal = t.principalQualifiesForTravel;
-  const cannotGetPrv =
-    !nzTravelUsesPrvCommitments(t, ctx.time, pr) ||
-    permanent.status === 'UNKNOWN'
-      ? undefined
-      : permanent.status !== 'MET';
+  const usesPrv = nzTravelUsesPrvCommitments(t, ctx.time, pr);
+  const cannotGetPrv = (path: CountryPathway) =>
+    !usesPrv || path.status === 'UNKNOWN' ? undefined : path.status !== 'MET';
+  // RV3.20.5, RV3.20.10 need the holder not to qualify for a permanent
+  // resident visa today, which can rest on how NZ-PRV reads their claimed
+  // commitments; kept below only where the result turns on them.
+  let readings = usesPrv ? commitmentReadings(ctx, pr) : [];
   const complies = currentCompliance(ctx, a);
   const restricted = t.restrictedEntry;
   if (action === 'variation') {
@@ -814,6 +817,16 @@ function travelPath(
     );
     const elapsed = r.granted ? daysBetween(r.granted, ctx.date) : undefined;
     const basis = t.variationBasis;
+    // The other requirements of RV3.20.5 and RV3.20.10.
+    const special =
+      basis === 'partner'
+        ? partnerVariation(t)
+        : basis === 'secondment'
+          ? all(
+              t.employerConfirmsSecondmentAndResidence,
+              atMost(t.totalSecondmentYears, travel.maximumSecondmentYears),
+            )
+          : undefined;
     let extended: boolean | undefined;
     switch (basis) {
       case 'ordinary':
@@ -833,27 +846,64 @@ function travelPath(
         );
         break;
       case 'partner':
-        extended = all(cannotGetPrv, partnerVariation(t));
-        break;
       case 'secondment':
-        extended = all(
-          cannotGetPrv,
-          t.employerConfirmsSecondmentAndResidence,
-          atMost(t.totalSecondmentYears, travel.maximumSecondmentYears),
-        );
+        extended = all(cannotGetPrv(permanent), special);
         break;
     }
     const unrestricted = restricted === undefined ? undefined : !restricted;
-    const long = all(
-      unrestricted,
-      complies,
-      roleKnown
-        ? linked
-          ? eligiblePrincipal
-          : any(ordinary, extended)
-        : undefined,
-    );
+    // Whether a longer period is available, and the months NZ-P1-3 gives
+    // for it: 24 under a special provision, otherwise 12.
+    const longer = (extended: boolean | undefined) => {
+      const long = all(
+        unrestricted,
+        complies,
+        roleKnown
+          ? linked
+            ? eligiblePrincipal
+            : any(ordinary, extended)
+          : undefined,
+      );
+      const months =
+        extended && long
+          ? travel.extendedMonths
+          : ordinary && long
+            ? travel.annualMonths
+            : undefined;
+      return { long, months };
+    };
+    const { long, months } = longer(extended);
     const valid = r.expired === undefined ? undefined : !r.expired;
+    // A reading is kept only if the result turns on it, that is if the longer
+    // period or its months change when the routes it covers do not count
+    // (PD-660: investment, including the former Business Investor category,
+    // and business; PD-661: the newer investment route and business).
+    // Counting them for a visa approved on or after the approval date limit
+    // cannot change it: such a visa cannot have been held 24 months
+    // (RV2.5(a)) before the suspension. A visa no longer valid cannot be
+    // varied at all (RV3.1), so then none is kept.
+    readings = readings.filter(({ pd }) => {
+      if (valid === false) return false;
+      const routes: Commitment[] =
+        pd === 'PD-660'
+          ? ['investment', 'legacy-investment', 'business']
+          : ['investment', 'business'];
+      const without = prvPath(
+        ctx,
+        {
+          ...a,
+          prv: {
+            ...pr,
+            otherCommitments: pr.otherCommitments?.filter(
+              (method) => !routes.includes(method),
+            ),
+          },
+        },
+        r,
+        oldPrv,
+      );
+      const other = longer(all(cannotGetPrv(without), special));
+      return other.long !== long || other.months !== months;
+    });
     checks.push(
       ctx.check(
         'NZ-P1-2',
@@ -866,27 +916,30 @@ function travelPath(
       ),
     );
     checks.push(
-      ctx.check(
-        'NZ-P1-3',
-        '较长及特别旅行期限',
-        'Longer or special travel period',
-        long,
-        ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
-        restricted === true
-          ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
-          : extended && long
-            ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
-            : ordinary && long
-              ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
-              : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
-        restricted === true
-          ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
-          : extended && long
-            ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
-            : ordinary && long
-              ? `Presence or tax residence supports ${travel.annualMonths} months.`
-              : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
-        'PD-221',
+      withCommitmentReadings(
+        ctx.check(
+          'NZ-P1-3',
+          '较长及特别旅行期限',
+          'Longer or special travel period',
+          long,
+          ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
+          restricted === true
+            ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
+            : extended && long
+              ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
+              : ordinary && long
+                ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
+                : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
+          restricted === true
+            ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
+            : extended && long
+              ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+              : ordinary && long
+                ? `Presence or tax residence supports ${travel.annualMonths} months.`
+                : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
+          'PD-221',
+        ),
+        readings,
       ),
     );
     // Failure to qualify for a longer duration does not block an onshore variation.
@@ -1005,13 +1058,17 @@ function travelPath(
       'PD-225',
     ),
   );
-  return ctx.path(
+  const path = ctx.path(
     'NZ-TRAVEL',
     '居民签证旅行条件',
     'Resident visa travel conditions',
     checks,
     ['NZ-P1-FEE', 'NZ-P1-3'],
   );
+  return {
+    ...path,
+    assumptions: [...path.assumptions, ...readings.map(({ text }) => text)],
+  };
 }
 
 function commitmentMet(
@@ -1732,6 +1789,27 @@ function jointPrvResult(
   individual: (CountryPathway | undefined)[],
 ): CountryPathway {
   const filing = ctx.residenceFilingChecks('permanent');
+  // How the claimed commitments of the principal and of each member assessed
+  // in their own right (RV1.20, RV2.5) are read, for a joint application made
+  // on `on`.
+  const prv = resident.prv ?? {};
+  const shown = (path: CountryPathway | undefined) =>
+    !!path?.checks.some((check) => check.id === 'NZ-P2-2');
+  const memberReadings = (index: number, on = ctx.date) =>
+    shown(individual[index])
+      ? commitmentReadings(ctx, members[index].prvApplication?.prv ?? {}, on)
+      : [];
+  const readingsOn = (on: string) => {
+    const all = [
+      ...(shown(principal) ? commitmentReadings(ctx, prv, on) : []),
+      ...members.flatMap((_, index) => memberReadings(index, on)),
+    ];
+    return all.filter(
+      (reading, index) =>
+        all.findIndex(({ pd }) => pd === reading.pd) === index,
+    );
+  };
+  const readings = readingsOn(ctx.date);
   const firstPartner = members.findIndex(
     (member) => member.relation === 'partner',
   );
@@ -1773,12 +1851,17 @@ function jointPrvResult(
       `Check this member’s original residence role. Independently granted residents qualify on their own entry, residence, commitment and conditions. Linked members qualify through their original principal.${detail ? ' Individual assessment: ' + detail + '.' : ''}`,
       tripConflict ? 'PD-563' : 'PD-222',
     );
-    return tripConflict
-      ? {
-          ...check,
-          explanation: `${check.explanation} ${tripConflictExplanation(ctx, mixedReturns)}`,
-        }
-      : check;
+    // A member's readings are listed on their condition, as the principal's
+    // are on NZ-P2-2.
+    return withCommitmentReadings(
+      tripConflict
+        ? {
+            ...check,
+            explanation: `${check.explanation} ${tripConflictExplanation(ctx, mixedReturns)}`,
+          }
+        : check,
+      memberReadings(index),
+    );
   });
   const jointPath = ctx.path(
     principal.id,
@@ -1787,34 +1870,29 @@ function jointPrvResult(
     [...principal.checks, ...filing, ...memberChecks],
     ['NZ-P2-7'],
   );
-  // Keep how the principal's claimed commitments were read in every outcome.
-  const prv = resident.prv ?? {};
-  const readings = principal.checks.some((check) => check.id === 'NZ-P2-2')
-    ? commitmentReadings(ctx, prv)
-    : [];
+  // Keep how everyone's claimed commitments were read in every outcome.
+  const statedReadings = readings.map(({ text }) => text);
   const joint = {
     ...jointPath,
-    assumptions: [
-      ...jointPath.assumptions,
-      ...readings.map(({ text }) => text),
-    ],
+    assumptions: [...jointPath.assumptions, ...statedReadings],
   };
   // A joint application made on a projected date from the suspension on is
   // not read as an earlier filing: drop those readings and their details.
   const filedOn = (path: CountryPathway, on: string): CountryPathway => {
-    if (!readings.length || commitmentReadings(ctx, prv, on).length)
-      return path;
-    const texts = readings.map(({ text }) => text);
-    const pds = readings.map(({ pd }) => pd);
+    const kept = readingsOn(on).map(({ pd }) => pd);
+    const dropped = readings.filter(({ pd }) => !kept.includes(pd));
+    if (!dropped.length) return path;
+    const texts = dropped.map(({ text }) => text);
+    const pds = dropped.map(({ pd }) => pd);
     const without = (list?: string[]) => {
-      const kept = list?.filter((pd) => !pds.includes(pd));
-      return kept?.length ? kept : undefined;
+      const left = list?.filter((pd) => !pds.includes(pd));
+      return left?.length ? left : undefined;
     };
     return {
       ...path,
       assumptions: path.assumptions.filter((text) => !texts.includes(text)),
       checks: path.checks.map((check) =>
-        check.id === 'NZ-P2-2'
+        check.pendingDetails?.some((pd) => pds.includes(pd))
           ? { ...check, pendingDetails: without(check.pendingDetails) }
           : check,
       ),
@@ -1844,7 +1922,7 @@ function jointPrvResult(
       ...joint,
       status: date === ctx.date ? 'MET' : 'FUTURE',
       earliestDate: date,
-      assumptions: principal.assumptions,
+      assumptions: [...new Set([...principal.assumptions, ...statedReadings])],
     };
   }
 
@@ -1864,39 +1942,81 @@ function jointPrvResult(
             c.status === 'NOT_MET',
         ),
     );
-    // RV2.5 Note: the principal shows commitment only through routes that
-    // cannot be used for an application made on the projected date.
+    // RV2.5 Note: the principal, or a member assessed in their own right,
+    // shows commitment only through routes that cannot be used for an
+    // application made on the projected date.
     const suspendable = (method: Commitment) =>
       method === 'investment' ||
       method === 'legacy-investment' ||
       method === 'business';
-    const commitment = (path: CountryPathway) =>
-      path.checks.find((check) => check.id === 'NZ-P2-2')?.status;
-    const suspendedOnly =
-      !agedOut &&
-      !pastGrace &&
-      date >= p.commitmentSuspendedFrom.value &&
-      !!prv.otherCommitments?.some(suspendable) &&
-      commitment(principal) === 'MET' &&
+    const commitment = (path: CountryPathway | undefined) =>
+      path?.checks.find((check) => check.id === 'NZ-P2-2')?.status;
+    const suspendedOnly = (
+      claimed: Commitment[] | undefined,
+      today: CountryPathway | undefined,
+      onDate: CountryPathway | undefined,
+      // Their assessment today with only the routes kept.
+      keeping: (kept: Commitment[]) => CountryPathway | undefined,
+    ) =>
+      !!claimed?.some(suspendable) &&
+      commitment(today) === 'MET' &&
       // ...and the projection fails on it: reassessed on the projected date
-      // the principal's commitment is not met either.
-      !!projected[0] &&
-      commitment(projected[0]) !== 'MET' &&
-      commitment(
-        assessPrv(
-          ctx,
-          {
-            ...resident,
-            prv: {
-              ...prv,
-              otherCommitments: prv.otherCommitments!.filter(
-                (method) => !suspendable(method),
-              ),
-            },
-          },
-          true,
-        ).path,
-      ) !== 'MET';
+      // their commitment is not met either.
+      !!onDate &&
+      commitment(onDate) !== 'MET' &&
+      commitment(keeping(claimed.filter((method) => !suspendable(method)))) !==
+        'MET';
+    const relying =
+      agedOut || pastGrace || date < p.commitmentSuspendedFrom.value
+        ? []
+        : [
+            suspendedOnly(
+              prv.otherCommitments,
+              principal,
+              projected[0],
+              (kept) =>
+                assessPrv(
+                  ctx,
+                  { ...resident, prv: { ...prv, otherCommitments: kept } },
+                  true,
+                ).path,
+            ) && ctx.L('主申请人', 'the principal applicant'),
+            ...members.map((member, index) => {
+              const application = member.prvApplication;
+              return (
+                !!application &&
+                suspendedOnly(
+                  application.prv?.otherCommitments,
+                  individual[index],
+                  projected[index + 1],
+                  (kept) =>
+                    includedPrv(
+                      ctx,
+                      {
+                        ...member,
+                        prvApplication: {
+                          ...application,
+                          prv: { ...application.prv, otherCommitments: kept },
+                        },
+                      },
+                      ctx.date,
+                    )?.path,
+                ) &&
+                (member.relation === 'partner'
+                  ? ctx.L('同表伴侣', 'the included partner')
+                  : ctx.L(
+                      `同表子女（随行人 ${index + 1}）`,
+                      `the included child (family member ${index + 1})`,
+                    ))
+              );
+            }),
+          ].filter((who): who is string => !!who);
+    const who = ctx.L(
+      relying.join('、'),
+      relying.length > 1
+        ? `${relying.slice(0, -1).join(', ')} and ${relying.at(-1)} show`
+        : `${relying[0]} shows`,
+    );
     const suspended = p.commitmentSuspendedFrom.value;
     const forecast = ctx.check(
       'NZ-P2-JOINT-DATE',
@@ -1906,21 +2026,21 @@ function jointPrvResult(
       [
         ...ref('SRC-230', 'R2.1.30–35'),
         ...ref('SRC-072', 'RV1.20, RV2.5, RV2.10'),
-        ...(suspendedOnly ? p.commitmentSuspendedFrom.sources : []),
+        ...(relying.length ? p.commitmentSuspendedFrom.sources : []),
       ],
       agedOut
         ? `到 ${date}，已有子女不符合该年龄段的随行条件。`
         : pastGrace
           ? `到 ${date}，先达标的申请人已超过签证失效宽限期。`
-          : suspendedOnly
-            ? `到 ${date}，主申请人只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 ${suspended} 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。`
+          : relying.length
+            ? `到 ${date}，${who}只靠投资（含旧商业投资类别）或经营方式表明对新西兰的承诺，这些方式在 ${suspended} 起递交的申请中不能再用，所以无法确认所有申请人在该日同时满足永居条件。`
             : `根据所填资料，无法确认所有申请人在 ${date} 同时满足永居条件。`,
       agedOut
         ? `By ${date}, a child no longer meets the inclusion requirements for their age.`
         : pastGrace
           ? `By ${date}, an applicant who qualified earlier is outside the visa expiry grace period.`
-          : suspendedOnly
-            ? `By ${date}, the principal applicant shows commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after ${suspended}, so it cannot be established that all applicants qualify together on that date.`
+          : relying.length
+            ? `By ${date}, ${who} commitment only through investment (including the former Business Investor category) or a business, which cannot be used for applications made on or after ${suspended}, so it cannot be established that all applicants qualify together on that date.`
             : `The evidence does not establish that all applicants qualify together on ${date}.`,
       'PD-222',
     );
@@ -2572,7 +2692,16 @@ export function residentPathways(
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
   return [
-    explain(travelPath(ctx, answers, record, permanent, find('NZ-TRAVEL'))),
+    explain(
+      travelPath(
+        ctx,
+        answers,
+        record,
+        permanent,
+        find('NZ-TRAVEL'),
+        find('NZ-PRV'),
+      ),
+    ),
     jointPrvPath(
       ctx,
       answers,

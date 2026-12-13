@@ -116,6 +116,90 @@ const requests: NzFullRequest[] = [
       travel: { ...onshore, firstEntryClass: 'standard' },
     },
   },
+  // Back in New Zealand after most of the last two years overseas, on no
+  // Australian basis, a resident claims the investment without its amount:
+  // NZ-P2-2 is to be confirmed (PD-222).
+  {
+    simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2024-11-01', returned: '2025-11-01' },
+      { departed: '2025-11-05', returned: '2026-11-01' },
+    ],
+    resident: {
+      prv: { ...ready, otherCommitments: ['investment'] },
+      travel: { ...onshore, firstEntryClass: 'standard' },
+    },
+  },
+  // A resident overseas for most of the last two years claims the investment
+  // and asks, with written support, for the variation for partners of New
+  // Zealand citizens. It needs them not to qualify for a permanent resident
+  // visa (RV3.20.5), which here turns on the investment: NZ-P1-3 lists PD-660
+  // and PD-661.
+  {
+    simulationDate: date,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2024-11-01', returned: '2025-11-01' },
+      { departed: '2025-11-05', returned: '2026-11-01' },
+      { departed: '2026-11-10' },
+    ],
+    resident: {
+      prv: {
+        ...ready,
+        otherCommitments: ['investment'],
+        qualifyingNzInvestmentNzd: 1_000_000,
+        investmentMonthsAfterGrant: 24,
+      },
+      travel: {
+        firstEntryClass: 'standard',
+        currentlyInNz: false,
+        restrictedEntry: false,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        conditionsCompliedWithToDate: true,
+      },
+    },
+  },
+  // A partner granted residence in their own right who also claims the
+  // investment, in a joint application made today with the resident of three
+  // years above: NZ-P2-PARTNER lists PD-660 and PD-661.
+  {
+    ...joint({}),
+    firstArrival: '2023-11-01',
+    residentVisa: { granted: '2023-11-01', category: 'general' },
+    common: {
+      ...joint({}).common,
+      dependants: [
+        {
+          relation: 'partner',
+          dateOfBirth: '1992-05-01',
+          partnershipRequirementsMet: true,
+          identityDocuments: true,
+          character: 'clear',
+          prvApplication: {
+            ...recent,
+            firstArrival: '2023-11-01',
+            residentVisa: { granted: '2023-11-01', category: 'general' },
+            travel: onshore,
+            prv: {
+              ...ready,
+              role: 'independent',
+              otherCommitments: ['investment'],
+            },
+          },
+        },
+      ],
+    },
+  },
   // The older child ages out by the projected date.
   joint({}),
   // A younger child: the common date cannot be confirmed (PD-222).
@@ -260,6 +344,22 @@ export const newZealandPolicy = withPolicySources({
       summary: t('nz.policy.smcSummary'),
       summaryEn: t('nz.policy.smcSummary', 'en'),
       sources: [...values.smcFrom.sources],
+    },
+    {
+      date: values.commitmentApprovedBefore.value,
+      title: t('nz.policy.commitmentApprovedChange'),
+      titleEn: t('nz.policy.commitmentApprovedChange', 'en'),
+      summary: t('nz.policy.commitmentApprovedSummary'),
+      summaryEn: t('nz.policy.commitmentApprovedSummary', 'en'),
+      sources: [...values.commitmentApprovedBefore.sources],
+    },
+    {
+      date: values.commitmentSuspendedFrom.value,
+      title: t('nz.policy.commitmentSuspendedChange'),
+      titleEn: t('nz.policy.commitmentSuspendedChange', 'en'),
+      summary: t('nz.policy.commitmentSuspendedSummary'),
+      summaryEn: t('nz.policy.commitmentSuspendedSummary', 'en'),
+      sources: [...values.commitmentSuspendedFrom.sources],
     },
   ],
 });

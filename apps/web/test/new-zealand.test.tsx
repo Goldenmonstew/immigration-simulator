@@ -461,8 +461,9 @@ test('task 216: the policy page and the progress summary list PD-660 and PD-661 
   const rules = nz.policy.rules['nz.current-law'];
   const pending = (id: string) =>
     rules.find((rule) => rule.id === id)!.pendingDetails;
-  // review216-3: the sample adds only PD-660 and PD-661, on NZ-P2-2.
-  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661']);
+  // review216-3: the sample adds only PD-660 and PD-661, on NZ-P2-2
+  // (PD-222 comes from the review222-1 sample).
+  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661', 'PD-222']);
   expect(pending('NZ-P2-1')).toEqual(['PD-545']);
   const html = render(<NewZealandPolicyPage />, 'en');
   for (const pd of ['PD-660', 'PD-661']) expect(html).toContain(pd);
@@ -495,6 +496,146 @@ test('task 216: the policy page and the progress summary list PD-660 and PD-661 
   expect(progressChecks(nz.run(residentDraft(), 'en')).pending).not.toContain(
     'PD-660',
   );
+});
+
+test('task 222: a joint application states and lists the readings for an included partner’s claimed investment', () => {
+  // The joint sample adds only PD-660 and PD-661, on NZ-P2-PARTNER.
+  const rules = nz.policy.rules['nz.current-law'];
+  const pending = (id: string) =>
+    rules.find((rule) => rule.id === id)!.pendingDetails;
+  expect(pending('NZ-P2-PARTNER')).toEqual(['PD-222', 'PD-660', 'PD-661']);
+  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661', 'PD-222']);
+
+  // The partner was granted residence in their own right and claims the
+  // investment; the principal claims nothing and files today.
+  const start = residentDraft();
+  const draft: NzDraft = {
+    ...start,
+    answers: {
+      ...start.answers,
+      common: {
+        ...start.answers.common,
+        dependants: [
+          {
+            relation: 'partner',
+            dateOfBirth: '1992-05-01',
+            partnershipRequirementsMet: true,
+            identityDocuments: true,
+            character: 'clear',
+            residenceFiling: start.answers.common!.residenceFiling,
+            prvApplication: {
+              firstArrival: '2020-01-01',
+              residentVisa: { granted: '2020-01-01', category: 'general' },
+              trips: [],
+              travel: { currentlyInNz: true, restrictedEntry: false },
+              prv: {
+                role: 'independent',
+                conditions: 'none',
+                deportationLiability: 'none',
+                furtherPoliceEvidence: 'not-requested',
+                otherCommitments: ['investment'],
+                qualifyingNzInvestmentNzd: 1_000_000,
+                investmentMonthsAfterGrant: 24,
+              },
+            },
+          },
+        ],
+      },
+    },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const result = nz.run(draft, locale);
+    const prv = result.columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!;
+    const pds = (list?: string[]) =>
+      (list ?? []).filter((pd) => pd === 'PD-660' || pd === 'PD-661');
+    expect(
+      pds(prv.checks.find(({ id }) => id === 'NZ-P2-PARTNER')!.pendingDetails),
+    ).toEqual(['PD-660', 'PD-661']);
+    expect(
+      pds(prv.checks.find(({ id }) => id === 'NZ-P2-2')!.pendingDetails),
+    ).toEqual([]);
+    expect(
+      prv.assumptions
+        .filter((text) => /PD-66[01]/.test(text))
+        .map((text) => text.match(/PD-66[01]/)![0]),
+    ).toEqual(['PD-660', 'PD-661']);
+    expect(progressChecks(result).pending).toEqual(
+      expect.arrayContaining(['PD-660', 'PD-661']),
+    );
+  }
+});
+
+// review222-1 (Codex, risk 2): the engine leaves NZ-P2-2 to be confirmed
+// with PD-222 when a claimed route cannot be assessed and the Australian
+// basis does not apply; the policy page now has a sample reaching it.
+test('task 222: the policy page lists PD-222 for NZ-P2-2', () => {
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const start = html.indexOf('data-rule="NZ-P2-2"');
+    const rule = html.slice(start, html.indexOf('data-rule=', start + 1));
+    for (const pd of ['PD-546', 'PD-660', 'PD-661', 'PD-222'])
+      expect(rule, locale).toContain(pd);
+  }
+});
+
+test('task 222: a partner variation that needs the holder not to qualify for a permanent resident visa states and lists the readings', () => {
+  // The travel sample adds only PD-660 and PD-661, on NZ-P1-3.
+  const rule = nz.policy.rules['nz.current-law'].find(
+    ({ id }) => id === 'NZ-P1-3',
+  )!;
+  expect(rule.pendingDetails).toEqual(['PD-221', 'PD-660', 'PD-661']);
+
+  // Asked under the travel goal alone: the commitment answers are kept for
+  // the variation for partners of New Zealand citizens (RV3.20.5).
+  const start = residentDraft();
+  const draft: NzDraft = {
+    ...start,
+    goals: ['travel'],
+    simulationDate: '2027-05-29',
+    answers: {
+      ...start.answers,
+      travelConditionsEnd: '2027-06-01',
+      trips: [
+        { departed: '2025-06-01', returned: '2026-01-01' },
+        { departed: '2026-02-01', returned: '2027-05-01' },
+        { departed: '2027-05-10' },
+      ],
+      resident: {
+        travel: {
+          action: 'variation',
+          variationBasis: 'partner',
+          currentlyInNz: false,
+          restrictedEntry: false,
+          nzCitizenPartnerSupportsInWriting: true,
+          sameOngoingSponsoredPartnership: true,
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...start.answers.resident!.prv,
+          otherCommitments: ['investment'],
+          qualifyingNzInvestmentNzd: 1_000_000,
+          investmentMonthsAfterGrant: 24,
+        },
+      },
+    },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const result = nz.run(draft, locale);
+    const travel = result.columns[0].pathways.find(
+      ({ id }) => id === 'NZ-TRAVEL',
+    )!;
+    const longer = travel.checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer.status).toBe('NOT_MET');
+    expect(longer.pendingDetails).toEqual(['PD-660', 'PD-661']);
+    expect(
+      travel.assumptions
+        .filter((text) => /PD-66[01]/.test(text))
+        .map((text) => text.match(/PD-66[01]/)![0]),
+    ).toEqual(['PD-660', 'PD-661']);
+    expect(progressChecks(result).pending).toEqual(
+      expect.arrayContaining(['PD-660', 'PD-661']),
+    );
+  }
 });
 
 test('the policy page lists every pathway and condition with New Zealand sources only', () => {
@@ -530,6 +671,8 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2026-11-12',
     '2026-08-28',
     '2026-08-24',
+    '2026-11-30',
+    '2027-05-30',
   ]);
   const html = render(<NewZealandPolicyPage />, 'en');
   expect(html.match(/data-pathway=/g)).toHaveLength(10);
@@ -538,6 +681,45 @@ test('the policy page lists every pathway and condition with New Zealand sources
   expect(t('nz.policy.pageTitle' as TranslationKey, 'en')).toBe(
     'Policy basis for New Zealand',
   );
+});
+
+test('task 222: the policy changelog lists the RV2.5 approval date limit and suspension with dates from the parameters', () => {
+  const { commitmentApprovedBefore, commitmentSuspendedFrom } =
+    nzResidentParameters;
+  const entry = (date: string) =>
+    nz.policy.changelog.find((change) => change.date === date)!;
+  const approved = entry(commitmentApprovedBefore.value);
+  const suspended = entry(commitmentSuspendedFrom.value);
+  expect(approved.sources).toEqual(commitmentApprovedBefore.sources);
+  expect(suspended.sources).toEqual(commitmentSuspendedFrom.sources);
+  expect(approved.summary).toContain(
+    '以新投资方式（RV2.5.10(a)(ii)）或经营（RV2.5.15）表明对新西兰的承诺，须在该日前获批居民签证',
+  );
+  expect(approved.summaryEn).toContain(
+    'only for a resident visa approved before this date',
+  );
+  expect(suspended.summary).toContain(
+    '该日起递交的永久居民签证申请不能再以投资（含旧 Business Investor 类别）或经营表明对新西兰的承诺',
+  );
+  expect(suspended.summaryEn).toContain(
+    'applications made on or after this date can no longer show commitment',
+  );
+  // The dates come from the parameters, not the text.
+  for (const change of [approved, suspended])
+    for (const text of [
+      change.title,
+      change.titleEn,
+      change.summary,
+      change.summaryEn,
+    ])
+      expect(text).not.toMatch(/\d{4}-\d{2}-\d{2}|2026|2027/);
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<NewZealandPolicyPage />, locale);
+    for (const change of [approved, suspended]) {
+      expect(html).toContain(`data-policy-change="${change.date}"`);
+      expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+    }
+  }
 });
 
 test('opening a New Zealand share link keeps the local draft, and skipping to the content keeps the link', () => {

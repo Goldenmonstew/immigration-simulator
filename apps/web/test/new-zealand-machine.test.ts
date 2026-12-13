@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
+import { nzResidentParameters } from '@uk-immigration/policy-data/new-zealand';
 import { t } from '../i18n';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 import {
@@ -1200,6 +1201,45 @@ test('a listed trip under way on the assessment day does not block a later time-
     expect(pathway(away(former, overseas), 'NZ-PRV').dates).toEqual(
       timeOnly('2027-11-01'),
     );
+  }
+});
+
+// Task 222 (post-merge review of task 216, suggestion 2): the machine fills
+// the commitment hint's dates from the parameters, for the principal and for
+// a family member's own application.
+test('the commitment hint states the RV2.5 dates from the parameters', () => {
+  const draft: NzDraft = {
+    ...create(),
+    goals: ['prv'],
+    answers: {
+      common: {
+        dependants: [
+          {
+            relation: 'partner',
+            prvApplication: { prv: { role: 'independent' } },
+          },
+        ],
+      },
+    },
+  };
+  const approvedBefore = nzResidentParameters.commitmentApprovedBefore.value;
+  const suspendedFrom = nzResidentParameters.commitmentSuspendedFrom.value;
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const text = t('nz.h.otherCommitments', locale);
+    expect(text).toContain('{approvedBefore}');
+    expect(text).toContain('{suspendedFrom}');
+    for (const [key, id] of [
+      ['prv', 'nz-resident-prv-otherCommitments'],
+      ['family', 'nz-common-dependants-0-prvApplication-prv-otherCommitments'],
+    ] as const) {
+      const hint = find(questions(draft, key, locale), id)?.hint;
+      expect(hint, id).toBe(
+        text
+          .replaceAll('{approvedBefore}', approvedBefore)
+          .replaceAll('{suspendedFrom}', suspendedFrom),
+      );
+      expect(hint, id).not.toContain('{');
+    }
   }
 });
 
