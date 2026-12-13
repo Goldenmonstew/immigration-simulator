@@ -1,4 +1,7 @@
-import { IE_PERMISSION_KINDS, LTR_RENEWAL_GAP_ANSWERS } from '@uk-immigration/engine';
+import {
+  IE_PERMISSION_KINDS,
+  LTR_RENEWAL_GAP_ANSWERS,
+} from '@uk-immigration/engine/ireland';
 import type {
   IePermission,
   IeTrip,
@@ -17,7 +20,7 @@ import type {
   IrelandWcatt,
   IrelandWorkPermit,
   IrelandWorkUpgrade,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/ireland';
 
 // Every question maps onto one property of the engine request. The record key
 // is the property name; labels default to it (ie.field.<label>), options use
@@ -711,7 +714,9 @@ const ltrRegistrationDates = { from: date(required), to: date({ hint: 'to' }) };
 export const ltrFields = {
   registeredPeriods: list<NonNullable<IrelandLtr['registeredPeriods']>[number]>(
     {
-      ...ltrRegistrationDates,
+      from: ltrRegistrationDates.from,
+      // Only the principal's own registration is projected (C01).
+      to: date({ hint: 'ltrTo' }),
       basis: choice(
         [
           'gep',
@@ -728,7 +733,7 @@ export const ltrFields = {
         ],
         { label: 'ltrBasis', ...required },
       ),
-      evidence: bool({ label: 'grantEvidence' }),
+      evidence: bool({ label: 'grantEvidence', hint: 'grantEvidence' }),
       ...ltrDatedAnswers('registeredPeriods'),
     },
     { hint: 'registeredPeriods' },

@@ -18,46 +18,19 @@ import {
   withPolicySources,
   type CountryPolicy,
   type PolicyParameterValue,
-  type PolicyRuleSet,
 } from './policy';
+import {
+  irelandDraftTimeRuleTitles,
+  irelandRuleSets,
+  irelandTimeRuleTitles,
+} from './ireland-rule-sets';
 
-const ruleSetId: RuleSetId = 'ie.current-law-2026-11';
-const draftRuleSetId: RuleSetId = 'ie.general-scheme-2026-09';
+const [set, draftSet] = irelandRuleSets;
+const ruleSetId = set.id;
+const draftRuleSetId = draftSet.id;
 const time = ireland2026_11.values;
 const full = irelandFull2026_11;
 const scheme = irelandGeneralScheme2026.values;
-
-function title(key: TranslationKey) {
-  return { 'zh-CN': t(key), en: t(key, 'en') };
-}
-
-const set: PolicyRuleSet = {
-  id: ruleSetId,
-  title: title('ie.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    { srcId: 'SRC-091', locator: 'ss14–18, 15A–16A' },
-    { srcId: 'SRC-383', locator: 'Immigration Act 2004 ss4–5, 9, 19' },
-    { srcId: 'SRC-390', locator: 'S.I. 548/2015' },
-    { srcId: 'SRC-392', locator: 'S.I. 728/2020' },
-  ],
-};
-
-// A draft at pre-legislative scrutiny: announced, not law, no commencement
-// date (SRC-098 Head 2(2); PD-490).
-const draftSet: PolicyRuleSet = {
-  id: draftRuleSetId,
-  title: title('ie.policy.draftTitle'),
-  kind: 'ANNOUNCED',
-  status: 'ANNOUNCED_NOT_IN_FORCE',
-  sources: [
-    {
-      srcId: 'SRC-098',
-      locator: 'General Scheme Heads 2, 5–9 and Schedule 1 (p4–p22)',
-    },
-  ],
-};
 
 // Pending details each condition can show in results (task 89 report,
 // docs/pending-details.md and the engine's checks; a test keeps them in step).
@@ -125,10 +98,9 @@ const pending = (id: string) =>
     .map(([detail]) => detail);
 
 // Time checks come from the residence clocks shared with the earlier pilot.
-const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
+const timeRules: [string, readonly SourceRef[], string[]][] = [
   [
     'NAT-CONTINUOUS',
-    'ie.policy.rule.natContinuous',
     [
       ...time.continuousYears.sources,
       { srcId: 'SRC-091', locator: 's16A(1) (p26)' },
@@ -146,13 +118,11 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
   ],
   [
     'NAT-ABSENCES',
-    'ie.policy.rule.natAbsences',
     [...time.absenceDays.sources, ...time.exceptionalDays.sources],
     ['PD-111', 'PD-115'],
   ],
   [
     'NAT-PRIOR',
-    'ie.policy.rule.natPrior',
     [...time.priorWindowYears.sources, ...time.priorResidenceDays.sources],
     [
       'PD-112',
@@ -167,13 +137,11 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
   ],
   [
     'SPOUSE-MARRIAGE',
-    'ie.policy.rule.spouseMarriage',
     time.marriageYears.sources,
     ['PD-115'],
   ],
   [
     'STAMP4-WORK-TIME',
-    'ie.policy.rule.stamp4WorkTime',
     [
       ...time.stamp4Months.sources,
       {
@@ -187,13 +155,11 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
   ],
   [
     'FAMILY-LEGACY-TIME',
-    'ie.policy.rule.familyLegacyTime',
     time.spouse1gYears.sources,
     ['PD-118', 'PD-329'],
   ],
   [
     'WCATT-TIME',
-    'ie.policy.rule.wcattTime',
     [
       ...time.wcattMonths.sources,
       ...time.wcattAbsenceMonths.sources,
@@ -208,16 +174,11 @@ const timeRules: [string, TranslationKey, readonly SourceRef[], string[]][] = [
   ],
 ];
 
-/** Short titles for the time checks, whose engine title is a full sentence. */
-export const irelandTimeRuleTitles: Record<string, TranslationKey> =
-  Object.fromEntries(timeRules.map(([id, key]) => [`IE-${id}`, key]));
-
 // The draft bill's time checks: its periods, s15C unchanged (PD-491) and
 // the s16A exclusions it adds (Head 9, PD-496).
 const draftTimeRules: typeof timeRules = [
   [
     'NAT-CONTINUOUS',
-    'ie.policy.rule.natContinuous',
     [
       ...scheme.continuousYears.sources,
       { srcId: 'SRC-091', locator: 's16A(1) (p26)' },
@@ -230,7 +191,6 @@ const draftTimeRules: typeof timeRules = [
   ],
   [
     'NAT-ABSENCES',
-    'ie.policy.rule.draftAbsences',
     [
       ...scheme.continuousYears.sources,
       ...time.absenceDays.sources,
@@ -240,21 +200,15 @@ const draftTimeRules: typeof timeRules = [
   ],
   [
     'NAT-PRIOR',
-    'ie.policy.rule.natPrior',
     [...scheme.priorWindowYears.sources, ...scheme.priorResidenceDays.sources],
     ['PD-112', 'PD-113', 'PD-114', 'PD-492'],
   ],
   [
     'SPOUSE-MARRIAGE',
-    'ie.policy.rule.spouseMarriage',
     scheme.marriageYears.sources,
     [],
   ],
 ];
-/** Draft bill column titles that differ from the current law's. */
-export const irelandDraftTimeRuleTitles: Record<string, TranslationKey> = {
-  'IE-NAT-ABSENCES': 'ie.policy.rule.draftAbsences',
-};
 const draftPending: Record<string, string[]> = {
   'DRAFT-INCOME': ['PD-493'],
   'DRAFT-WELFARE': ['PD-493'],
@@ -282,25 +236,30 @@ function conditionRule(id: (typeof IRELAND_CONDITION_IDS)[number], set: RuleSetI
 }
 
 const timeRule =
-  (set: RuleSetId) =>
-  ([id, key, sources, pendingDetails]: (typeof timeRules)[number]) => ({
+  (set: RuleSetId, titles: Record<string, TranslationKey>) =>
+  ([id, sources, pendingDetails]: (typeof timeRules)[number]) => ({
     id: `IE-${id}`,
     ruleSetId: set,
-    title: t(key),
-    titleEn: t(key, 'en'),
+    title: t(titles[`IE-${id}`]),
+    titleEn: t(titles[`IE-${id}`], 'en'),
     sources: [...sources],
     pendingDetails,
   });
 
 export const irelandDraftRules: RuleMeta[] = [
-  ...draftTimeRules.map(timeRule(draftRuleSetId)),
+  ...draftTimeRules.map(
+    timeRule(draftRuleSetId, {
+      ...irelandTimeRuleTitles,
+      ...irelandDraftTimeRuleTitles,
+    }),
+  ),
   ...IRELAND_CONDITION_IDS.filter(isDraftCondition).map((id) =>
     conditionRule(id, draftRuleSetId),
   ),
 ];
 
 export const irelandRules: RuleMeta[] = [
-  ...timeRules.map(timeRule(ruleSetId)),
+  ...timeRules.map(timeRule(ruleSetId, irelandTimeRuleTitles)),
   ...IRELAND_CONDITION_IDS.filter((id) => !isDraftCondition(id)).map((id) =>
     conditionRule(id, ruleSetId),
   ),

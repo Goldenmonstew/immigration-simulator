@@ -9,7 +9,8 @@
     "./japan": "./src/japan-entry.ts",
     "./australia": "./src/australia-index.ts",
     "./germany": "./src/germany-index.ts",
-    "./new-zealand": "./src/new-zealand-entry.ts"
+    "./new-zealand": "./src/new-zealand-entry.ts",
+    "./ireland": "./src/ireland-full/index.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

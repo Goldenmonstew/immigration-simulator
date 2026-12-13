@@ -142,15 +142,16 @@ interface QuestionSection extends SectionView { questions: Question[] }
 
 | `type` | 值（`value`） | 其他字段 | 编辑 |
 |---|---|---|---|
-| `boolean` | `'yes'`、`'no'`，或 `options` 里的其他值（如加拿大的 `'not-required'`，表示该条件不适用） | `options` | `set` 选项值，`null` 清空 |
-| `choice` | 选项值 | `options` | 同上 |
-| `multiChoice` | 选项值数组 | `options`（可带 `group` 分组标题） | `set` 整个数组，`null` 清空；含未知选项时不改 |
-| `date` | `YYYY-MM-DD` | `max`（`9999-12-31`） | `set` 字符串，前后空格去掉，空串、纯空白或 `null` 清空 |
+| `boolean` | `'yes'`、`'no'`，或 `options` 里的其他值（如加拿大的 `'not-required'`，表示该条件不适用） | `options`；`blankLabel?`：未答时显示的文字（爱尔兰） | `set` 选项值，`null` 清空 |
+| `choice` | 选项值 | `options`；`blankLabel?` | 同上 |
+| `multiChoice` | 选项值数组 | `options`（可带 `group` 分组标题）；`canConfirmNone?`：可确认"没有"（爱尔兰） | `set` 整个数组，`null` 清空；含未知选项时不改；可确认没有的题 `set` 空数组回到未答，`confirmNone` 记为"没有" |
+| `date` | `YYYY-MM-DD` | `max`（`9999-12-31`）；`canConfirmNone?`：可确认没有这一日期（爱尔兰依亲居住） | `set` 字符串，前后空格去掉，空串、纯空白或 `null` 清空；可确认没有的题另有 `confirmNone` |
+| `datetime` | `YYYY-MM-DDTHH:MMZ`（UTC，到分钟） | `max`（`9999-12-31T23:59Z`） | 同 `date` |
 | `text` | 字符串 | | `set` 字符串，前后空格去掉，只剩空白即清空 |
 | `number` | 数字 | `integer`、`min`、`max?` | `set` 数字或数字字符串，空串或 `null` 清空；非有限数不接受 |
-| `group` | 可不适用的组为 `'yes'`/`'no'` | `children`；可不适用的组另有 `options` | `switchGroup` |
+| `group` | 可不适用的组为 `'yes'`/`'no'` | `children`；可不适用的组另有 `options`；`requiredHint?`：与组自己的 `hint` 分开的必填说明（爱尔兰） | `switchGroup` |
 | `set` | — | `children`：一组同类答案（逐年报税、成绩、每周各天工时） | 对子项 `set` |
-| `list` | — | `rows`：每行是 `group`（一条记录）或 `date`；`canConfirmNone` | `addRow`、`removeRow`、`confirmNone` |
+| `list` | — | `rows`：每行是 `group`（一条记录）、`date` 或 `number`（爱尔兰）；`canConfirmNone` | `addRow`、`removeRow`、`confirmNone` |
 | `note` | — | 文字在 `label` 里 | 不接受编辑；`required: false`、`state: 'unanswered'`。题目之间的说明文字（任务 213） |
 | `month`（任务 211） | `YYYY-MM` | | `set` 字符串，前后空格去掉，空串或 `null` 清空 |
 | `date` 的 `alternatives`（德国，任务 211；形状同澳大利亚） | 选了它时等于该选项的 `value` | `alternatives`：只有一个代替日期的答案（`Option`），如德国的"已确认有效期覆盖模拟日""无延期决定"；草稿里存 `null` | `set` 选项值选它，日期字符串填日期，`null` 清空 |
@@ -168,7 +169,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 | 按区间作答的题 | 任何题可带 `windowNotice`：答案按另一个区间（原评估日或记录的事件日）作答，提示原区间的截止日 | `confirmWindow`：确认仍按当前区间作答，重新标注区间；改答案也按当前区间，但改值列表或记录列表的其中一项时保留原区间，确认后才换。两项税务答案按区间各留一份，改评估日时换回该区间的答案 |
 | 四项一组 | 现有 `set`：成绩的子题为 `number`，OET 等级的子题为 `choice`（A、B、C+、C、D、E），子题 ID `<字段>-0`…`-3` | 对子项 `set`；四项全空即未答 |
 
-- `state`：`unanswered`（未答）、`answered`（已答）、`none`（确认没有：列表确认没有记录，或可不适用的组选了"不适用"）。布尔题答"否"是 `answered`，值为 `'no'`。组、数值组、逐年报税和列表的行，按它显示出来的子题判断：有子题已答才算已答，隐藏的旧答案不算；可不适用的组选了"适用"本身就是已答。
+- `state`：`unanswered`（未答）、`answered`（已答）、`none`（确认没有：列表确认没有记录，可不适用的组选了"不适用"，或可确认没有的多选题、日期题选了"没有"）。布尔题答"否"是 `answered`，值为 `'no'`。组、数值组、逐年报税和列表的行，按它显示出来的子题判断：有子题已答才算已答，隐藏的旧答案不算；可不适用的组选了"适用"本身就是已答。
 - `required` 的题目，网页在标签后加 ` *`。组里有必填项时，组的 `hint` 说明"填了这一组的任一项时，标 * 的项目必填"。
 - `error` 是该步当前的校验结果。App 可以只在用户尝试前进后显示。
 
@@ -208,7 +209,7 @@ type EditAction =
   | { type: 'set'; id: string; value: string | number | string[] | null }
   | { type: 'addRow'; id: string }                    // 列表 ID
   | { type: 'removeRow'; id: string }                 // 行 ID
-  | { type: 'confirmNone'; id: string; none: boolean } // 列表没有行时：确认没有 / 改回未答
+  | { type: 'confirmNone'; id: string; none: boolean } // 列表没有行时，或带 canConfirmNone 的题：确认没有 / 改回未答
   | { type: 'switchGroup'; id: string; option: string | null }
   | { type: 'confirmWindow'; id: string };             // 新西兰：确认答案按当前区间
 ```
@@ -701,3 +702,101 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 - 其余丢弃以题目为单位：类型不对、选项不存在、日期无效、列表某行不是记录（`jp-trips-1`）、未知或重复的路线（`jp-routes`）、撤销栏答案的日期记录无效（连同答案，`jp-pr-<字段>`）。列表、组的内容全部被丢弃时回到未答；模拟日期读不出时用 `today`。
 - 装答案的容器形状不对时整段丢弃并列出（review213-agy1）：永住或归化一侧不是对象（`jp-pr`、`jp-nat`），路线不是数组（`jp-routes`，再入国路线同），撤销栏的日期记录整个不是对象（视为每个日期都无效，它所记的答案连同丢弃，`jp-pr-<字段>`；没有这些答案时没有可列的题目）。
 - 范围以草稿里的 `scope` 为准。网页的分享链接与本机草稿仍用严格读取，并去掉 `scope`：带范围的草稿在网页上按普通草稿打开。
+
+## 11. 爱尔兰（任务 212）
+
+爱尔兰沿用上面的契约，下面只写它自己的部分。代码：`apps/web/lib/ireland-machine.ts`（`irelandMachine`），草稿与校验在 `ireland-draft.ts`，字段表在 `ireland-fields.ts`。
+
+### 11.1 模块与导入
+
+| 用途 | 模块 |
+|---|---|
+| 爱尔兰状态机 | `apps/web/lib/ireland-machine.ts` 导出的 `irelandMachine`；网页另用 `irelandResult`、`presentIrelandResult`（城镇游戏经 `ireland-module.ts` 转导出）与 `irelandSectionFieldIds`（问卷页判断分段是否因错误展开） |
+| 爱尔兰引擎（按国家） | `@uk-immigration/engine/ireland`（`packages/engine/src/ireland-full/index.ts`），另转导出 `IE_PERMISSION_KINDS`、LTR 证据 helper、家庭首次登记的判定 `isFirstFamilyRegistration` 与 `IePermission`、`IeTrip` 等类型 |
+| 爱尔兰参数（按国家） | `@uk-immigration/policy-data/ireland`（`packages/policy-data/src/parameters/ireland.ts`，只转导出现行法 `ireland-2026-11.ts` 与修法草案 `ireland-general-scheme-2026.ts`） |
+| 规则集元数据 | `apps/web/lib/ireland-rule-sets.ts`（两栏的规则集与时间检查项的短标题） |
+
+- 值导入只到达爱尔兰引擎与参数子路径、`i18n/countries/ireland*.ts`、`i18n/machine.ts`、`lib/ireland-{draft,fields,rule-sets}.ts` 与加拿大同样的共享纯模块；`apps/web/test/ireland-machine.test.ts` 第一项测试核对。以爱尔兰引擎为入口单独打包时只含 8 个 `ireland-full` 模块、`ireland.ts`、`dates`、`pilot`、`rule` 与爱尔兰参数，`packages/engine/test/index.test.ts` 核对。
+- `today` 只用作新草稿的评估日期与读不出的评估日期的回退值。
+
+### 11.2 草稿与范围
+
+草稿就是网页的 `IrelandDraft`（第 1 版）：答案平铺在草稿顶层（`dateOfBirth`、`permissions`、`citizenship`、`ltr`……），`pathways` 即目标，`draftSelfSufficiencyDate` 记下草案福利、债务两题是按哪个递交日回答的。只新增可选 `scope`：
+
+```json
+{ "version": 1, "step": 0, "completed": false, "simulationDate": "2026-12-09",
+  "pathways": ["IE-STAMP4-21", "IE-STAMP4-57"], "scope": ["IE-STAMP4-21", "IE-STAMP4-57"] }
+```
+
+- `scope` 的值是路径 ID，16 条路径中任意非空、无重复的组合，存为评估顺序；`scopes(locale)` 按评估顺序列出全部 16 条与名称（`IRELAND_FULL_PATHWAY_TITLES`）：`IE-NATURALISATION`（一般入籍）、`IE-SPOUSE`（爱尔兰公民配偶／民事伴侣入籍）、`IE-MINOR-BORN-IN-STATE`、`IE-MINOR-NATURALISED-PARENT`、`IE-IRISH-ASSOCIATIONS`、`IE-PROTECTION`、`IE-PUBLIC-SERVICE`、`IE-STAMP4-21`（就业 Stamp 4：CSEP、研究员、多地点 GEP 医师）、`IE-STAMP4-57`（就业 Stamp 4：GEP、ICT）、`IE-STAMP4-INDEPENDENT-FAMILY`、`IE-STAMP5`、`IE-STAMP4-IRISH-FAMILY`、`IE-LTR-PRINCIPAL`、`IE-LTR-FAMILY`、`IE-EU-PERMANENT`、`IE-WA-PERMANENT`。
+- 未锁定范围时，选路径的题保持勾选顺序（与网页相同）；规范化答案的 `goals` 按评估顺序。
+- 网页的严格读取（`decodeIrelandDraft`）去掉 `scope`，带范围的草稿在网页上按普通草稿打开。
+
+App 三个模板建议的范围：
+
+| 模板 | `scope` | 步骤 | 理由 |
+|---|---|---|---|
+| 就业 Stamp 4 | `['IE-STAMP4-21', 'IE-STAMP4-57']` | 0、1、3 | 两条路径同一组题（第 3 步），按所持许可（`work.basis`）和许可记录区分：持 CSEP 一类许可时 57 个月一条的 B03 与它自己的受雇时间都不满足，没有日期，反之亦然；用户不必先知道自己属于哪一组 |
+| 长期居留 | `['IE-LTR-PRINCIPAL']` | 0、1、5 | 60 个月合格登记（C01）按所填登记推算满期日，熬年限时也有日期。家属路径（`IE-LTR-FAMILY`）是另一位申请人：主申请人须已持 LTR Stamp 4（C07），题目（`ltr.family`）也只对它显示，并入会给主申请人多出一组不相干的题和一条待确认的路径；家属可单独用 `['IE-LTR-FAMILY']`，但不推算（见下） |
+| 一般入籍 | `['IE-NATURALISATION']` | 0、1、2 | 结果另有修法草案栏（见下） |
+
+### 11.3 步骤、分段与题目
+
+- 7 步：0 日期与评估路径、1 许可出入境与登记、2 入籍、3 就业 Stamp 4、4 家庭、5 Stamp 5 与 LTR、6 EU／WA 永久居留；第 0、1 步总有，其余按所选路径显示。第 1 步在不需要许可与出境记录时（只选 EU／WA）换用另一段提示。
+- 每步先是不带标题、不折叠的分段（第 0 步 `scenario`，其余 `step`），放该步直接作答的题：第 0 步是评估日期、出生日期、出生地、现居地，未锁定范围时最后是选路径 `ie-pathways`（选项带分组标题）；第 1 步是许可与出境记录；第 2–6 步是婚姻日期与各路径的"本次评估的是"（阶段）。其余分段带标题、`collapsible: true`，ID 是分段名（`registration`、`natEligibility`、`famChannel`、`ltr` 等），EU 与 WA 两组同名分段加前缀（`eu-treatyBasis`、`wa-treatyBasis`），标题后接"· EU Treaty Rights"或"· Withdrawal Agreement"。
+- 题目 ID 是 `ie-` 加答案路径，与网页元素 ID 相同：`ie-<字段>`、`ie-<组>-<字段>`，列表行 `<列表>-<序号>`、行内 `<列表>-<序号>-<字段>`，如 `ie-family-application-channel`、`ie-ltr-registeredPeriods-0-covidExtensionEvidence`。选路径的复选框在网页上是 `ie-pathway-<路径>`，题目 ID 与错误键是 `ie-pathways`。
+- 选择题都带 `blankLabel`：必填为"请选择"，选填为"不清楚／暂不回答"，各阶段题为"新申请"一类说明（如"升级为 Stamp 4 的申请"）。必填星号不在 `label` 里。
+- 组可同时有自己的 `hint` 与 `requiredHint`（"本组可留空，填写时请完成标星号的项目"）。清空组里全部答案即去掉这一组；删掉列表最后一行回到未答；日期行与数值行新增时为空。
+- 身份证明、豁免条件两类多选带 `canConfirmNone`：取消最后一项回到未答，`confirmNone` 记为"没有"（空数组）。这些多选与列表收到 `none: false` 时只把"没有"改回未答；未答时原样返回同一草稿。
+- LTR 首次申请的三种带日期答案，只在引擎读这一行时显示，写回时带上这一行的登记日期；登记日期改动后旧答案不再适用，题目回到未答：
+  - 新冠自动延期 `covidExtensionEvidence`（`boolean`）：提示写明核对的延期日期范围，答案写成 `{ from, to, covered, through }`；
+  - 续期空档 `renewalGapEvidence`（`choice`）：提示写明空档日期，写成 `{ from, to, registrationFrom, registrationTo, answer }`；
+  - 依亲居住起始 `dependentResidenceEvidence`（`date`，`canConfirmNone`）：写成 `{ from, to?, starts }`，`confirmNone` 时 `starts: false`（这段登记没有以该身份合法居住）。
+- WA 的起始时间 `ie-wa-wa-relevantStart` 是 `datetime`。
+- 改评估日期时清掉草案福利、债务两题的答案（SRC-098 Head 5 subhead 3，p8）；答这两题时 `draftSelfSufficiencyDate` 记为当时的评估日期。
+- 爱尔兰没有可不适用的组，`switchGroup` 一律不改草稿。
+- 规范化答案不含 `draftSelfSufficiencyDate`：只要显示这两题，它就等于评估日期。
+
+### 11.4 结果
+
+- 两栏都总有：现行法（`ie.current-law-2026-11`，`LAW`／`CURRENT_LAW`）与修法草案（`ie.general-scheme-2026-09`，`ANNOUNCED`／`ANNOUNCED_NOT_IN_FORCE`，没有生效日）。草案栏只评估一般入籍与配偶入籍，其他所选路径合成"本栏未评估的入籍路径"（`IE-DRAFT-OTHER-CITIZENSHIP`）或"草案未涉及的路径"（`IE-DRAFT-NOT-COVERED`）两行。
+- `policyAsOf` 取两份参数较晚的核对日期；`resultNotes` 是草案栏说明（不是现行法律、新增标准尚未规定）；没有短路与 `advice`。
+- 来源：爱尔兰用到的 40 个来源都是政府发布（法律、ISD、DETE、gov.ie、议会），逐条核对后没有登记为 `secondary`。
+- 现行法栏的 `timeStatus` 与加拿大相同：路径未定局、只按时间条件的状态不是待确认，且状态或日期与路径不同时才给，日期只在时间条件尚未满足时给。草案栏总是给出（新增条件无法满足，时间单独显示）。不适用（`NOT_APPLICABLE`）的路径两栏都没有 `timeStatus`（网页草案栏仍按引擎原样显示）。
+- 有时间条件的是一般入籍、配偶入籍（居住年限）、就业 Stamp 4 升级（受雇月数）、Stamp 5 首次申请（合格许可月数）与 LTR 主申请首次申请（C01，60 个月合格登记，`kind: 'time'`；推算时说明里写出日期）。
+
+### 11.5 日期类型与回写
+
+日期类型按路径自己那一步的"本次评估的是"（阶段答案）判断：首次登记在获批之后，续期按 IRP 线上续期开放日（`IRP-RENEWAL-WINDOW`），两者都不是申请日。两条家庭路径的首次登记取引擎的判定（`isFirstFamilyRegistration`，按传给引擎的请求）：直接以爱尔兰公民配偶身份登记（`spouse-registration`）只要不是续期，阶段答案为空或"申请"时也按首次登记评估；阶段选首次登记、但渠道没有首次登记的，按申请评估。问卷页的校验拦下这两种组合（`ie.error.familySpouseRegistration`、`ie.error.familyFirstChannel`），不经校验直接 `run` 时日期类型仍与引擎一致。
+
+| 路径 | 日期 | 类型 | 回写 |
+|---|---|---|---|
+| 申请类（入籍各路径；就业 Stamp 4 升级；家庭转独立 Stamp 4、爱尔兰公民伴侣申请；Stamp 5、LTR 首次申请；EU／WA 永久居留证明） | 路径 `MET`（评估日）或 `FUTURE` 的最早日期：所有已评估条件在那天满足，含 IRP 续期开放日、下次续期、返爱日 | `filing` | 是 |
+| `IE-NATURALISATION`、`IE-SPOUSE`、`IE-STAMP4-21`、`IE-STAMP4-57`（升级）、`IE-STAMP5`、`IE-LTR-PRINCIPAL`（首次申请） | 只按居住、受雇、合格许可或登记时间推算的日期（`timeEarliestDate`，尚未到的日子） | `timeOnly` | 是，除非被下表阻断 |
+| `IE-STAMP4-21`、`IE-STAMP4-57`、两条家庭路径的首次登记 | 首次登记可办理的日期 | `approval` | 否 |
+| 各路径的续期阶段 | 续期开放日或评估日 | `renewalWindow` | 否 |
+| 其余入籍路径、LTR 家属、家庭、EU／WA | 不推算未来的时间条件，只有上面的 `filing`（多为评估日） | — | — |
+| 不适用（`NOT_APPLICABLE`）的路径，草案栏"本栏未评估""草案未涉及"两行 | 不给日期 | — | — |
+
+- 时间条件在评估日已满足时，不另给 `timeOnly`（同加拿大）。
+- 修法草案栏同样归类（实际只会有 `timeOnly`，因为草案的最低收入、语言与公民知识标准尚未规定，路径最多是待确认）。它的 `ruleSet.status` 是 `ANNOUNCED_NOT_IN_FORCE`：App 只对现行法栏（`CURRENT_LAW`）的日期开提醒，草案栏的日期只显示，不提醒。
+
+阻断项（`blockedBy`，只阻断 `timeOnly`；`filing` 那天全部已评估条件都满足）：
+
+| 路径 | 阻断项 | 依据 |
+|---|---|---|
+| `IE-NATURALISATION`、`IE-SPOUSE` | `IE-A01`（成年且不是已有国籍或可循出生、血统、FBR 取得），`IE-A02`（品格与如实披露），`IE-A04`（递交时居住与合法身份） | SRC-091 ss14、15(1)(a)–(c)、15A(1)(a)–(b)、(e)–(f) |
+| 草案栏的上述两条 | 另加 `IE-DRAFT-OFFENCES`（附表 1 罪行） | SRC-098 Head 5 subhead 1(c)、Head 6 subhead 5、Schedule 1 |
+| `IE-STAMP4-21`、`IE-STAMP4-57` | `IE-B03`（在境内受雇并持对应的有效许可），`IE-B05`（遵守许可条件、未被撤销、品格） | SRC-096 Stamp 4 upgrades: Eligibility criteria；SRC-383 s4(6)；SRC-394 |
+| `IE-STAMP5` | `IE-B24`（非 EEA、在境内合法递交并在办理期间维持许可），`IE-B25`（合规与品格） | SRC-097 Eligibility；SRC-383 s5 |
+| `IE-LTR-PRINCIPAL` | `IE-C03`（在境内受雇、持有效许可并能持续受雇），`IE-C06`（品格、案情与披露） | SRC-398 Eligibility 与申请表 p1；SRC-398 定罪与待审 FAQ |
+
+- 其余检查项不阻断：材料、费用、声明、e-vetting、证据等准备事项（如 A03、A06–A12、B04、B06、B27、LTR 的 C04），以及居住意愿（A05）、公帑负担（B26、LTR 的 C05）这类到递交时再核对的条件。配偶入籍的 `IE-A13` 同时核对关系与配偶法定声明、共同住址证明，后两者是准备事项，所以不列入；关系本身不合格（事实伴侣、已结束、对方不是爱尔兰公民、不获承认、不同住）因此不阻断 `timeOnly`，路径状态仍是 `NOT_MET`。就业 Stamp 4 的 `IE-B09` 同样不列入：它把研究员的 Hosting Agreement、多地点医师的许可与执业资格，和可选的 ICT 基础许可核对（职业、雇主、工资，与 B07、B08 同类）放在一项；研究员或医师资格本身不合格因此也不阻断 `timeOnly`，路径状态仍是 `NOT_MET`。
+- LTR 主申请的推算（C01，SRC-398 Conditions、Eligibility，月数取 `ltr.months`）：评估日不满 60 个月、又没有待确认的续期空档时，按所填登记照常延续计算，没填结束日的视为继续，填了结束日的到那天为止，评估日当天或以后才开始的登记从起始日算起；推算到评估日后 10 年为止（`HORIZON_YEARS`，与其他爱尔兰计时相同），取第一个确定满足的日子（拆分时段的零头天数只是"可能凑满"时不算）。评估日当天的月数只算到前一日，C02 也只看已开始的登记。只靠未确认的登记、延期或空档才够的，待确认、不给日期；已确认的登记日后只差拆分时段的零头天数能否折成整月的，同样待确认，说明写明是零头折算未定（PD-335）。推算出日期、算上未确认时段会更早时，C01 说明另写较早日期；较早日期靠最后一次自动延期后的续期空档时，C01 与路径的 `pendingDetails` 列出 PD-555（C01 仍是 `NOT_MET`，日期不变）。其他条件都满足时路径为 `FUTURE`，日期是 `filing`；否则是 `timeOnly`。
+- 不推算的（已知限制）：LTR 家属的 `C07` 把家属身份、主申请人已持 LTR、在境内与许可这些结构条件和同期居住月数合在一项，推算后它在评估日仍是 `NOT_MET`，分不出是月数未满还是身份不合格，所以家属只有评估日已满足时的 `filing`；EU／WA 永久居留的连续居住（D03、E02）也按评估日核对、不推算。
+- 按日期当天核对：引擎按评估日判断，把评估日挪到那一天会让 IRP、许可记录过期而误判，所以只有年龄随日期重算：`IE-A01` 在评估日不满足时，按那一天再评估一次（未成年人到那天已成年就不阻断）；身份与禁令按现有答案判断。
+
+### 11.6 本地存取
+
+- `encodeStoredDraft` → `{ country: 'ie', draft }`。
+- `decodeStoredDraft` 与网页的严格读取用同一套类型检查：严格读取有一处不合即整份不读；宽松恢复逐题丢弃并按问卷顺序列出 ID（值的类型不对、选项不存在、日期顺序颠倒、列表或日期列表的某一行读不了），整段被丢空的列表、日期列表与组回到未答。评估日期读不出时用 `today`；不是本递交日回答的草案福利、债务答案丢弃并列出；`scope` 与 `pathways` 不一致时改为范围并列出 `ie-pathways`；已完成但过不了现在校验的草稿改回未完成。不是爱尔兰草稿、版本不是 1 或范围无效时为 `unreadable`。
