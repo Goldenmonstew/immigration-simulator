@@ -3,11 +3,8 @@ import { australiaFull2026_11 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import { withAustraliaPolicy } from './australia-fields';
 import { australiaRules } from './australia-policy-rules';
-import {
-  withPolicySources,
-  type PolicyParameterValue,
-  type PolicyRuleSet,
-} from './policy';
+import { australiaRuleSets } from './australia-rule-sets';
+import { withPolicySources, type PolicyParameterValue } from './policy';
 
 function title(key: TranslationKey) {
   return { 'zh-CN': t(key), en: t(key, 'en') };
@@ -15,19 +12,7 @@ function title(key: TranslationKey) {
 
 const full = australiaFull2026_11;
 const v = full.values;
-
-const set: PolicyRuleSet = {
-  id: full.ruleSetId,
-  title: title('au.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    { srcId: 'SRC-200', locator: 'Volumes 1–3, Schedules 1, 2, 4, 5, 6D, 8' },
-    { srcId: 'SRC-069', locator: 'ss 41, 46, 48, 82, 104' },
-    { srcId: 'SRC-211', locator: 's 501' },
-    { srcId: 'SRC-061', locator: 'ss 21–28' },
-  ],
-};
+const [set] = australiaRuleSets;
 
 const tariffs = [
   'employer',

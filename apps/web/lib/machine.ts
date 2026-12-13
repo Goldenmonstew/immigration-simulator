@@ -86,6 +86,7 @@ export type Question = QuestionBase &
         type: 'date';
         value?: string;
         max: IsoDate;
+        alternatives?: Option[];
         /** New Zealand: `set` its value to choose it. */
         alternative?: Alternative;
       }
@@ -105,6 +106,8 @@ export type Question = QuestionBase &
         options?: Option[];
         value?: string;
         children: Question[];
+        /** Confirmed empty with `confirmNone`, like a list without rows. */
+        canConfirmNone?: boolean;
       }
     | { type: 'set'; children: Question[] }
     | {
