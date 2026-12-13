@@ -113,7 +113,7 @@
 ### `59468c14` `Fix: 给出时间条件日期时附推算前提，未答问题按较长期限推算时写明`（engine 第二轮）
 
 - 给出 `timeEarliestDate` 时，路径 `assumptions` 附上这个日期依据的推算前提，与路径 FUTURE 时相同（时间线的 `assumptions`、R03 按月填报就业一句）；R07 由已确认计入起点算出的满期日附一句依据（StAG § 10 Abs. 1 Satz 1、§ 12b Abs. 1 Satz 1）；只按时间条件"已满足"（无日期）时不附。
-- R02 未答"在德完成培训"（AufenthG § 18c Abs. 1 Satz 2）、R03 蓝卡档位未定或没有 B1 证明（§ 18c Abs. 2 Satz 3）而给出日期时，加一句日期按较长期限推算、回答后可能提前（期限取参数 `skilledYears`、`skilledContributionMonths`、`skilledTrainedYears`、`skilledTrainedContributionMonths`、`blueCardMonths`、`blueCardB1Months`）；`germany-mobility.ts` 的 `blueTier` 改为导出。路径 FUTURE 时原有的 `assumptions` 不变。
+- R02 未答"在德完成培训"（AufenthG § 18c Abs. 1 Satz 2）、R03 蓝卡档位未定或没有 B1 证明（§ 18c Abs. 2 Satz 3）而给出日期时，加一句日期按较长期限推算、回答后可能提前（期限取参数 `skilledYears`、`skilledContributionMonths`、`skilledTrainedYears`、`skilledTrainedContributionMonths`、`blueCardMonths`、`blueCardB1Months`）；`germany-mobility.ts` 的 `blueTier` 改为导出。路径 FUTURE 时 `assumptions` 一般不变；R02 未答"在德完成培训"或 R03 蓝卡档位未定（见下一条）时，路径 FUTURE 也与给出 `timeOnly` 日期时一样附上这句按较长期限推算的说明。
 
 ### `bb7a357b` `Fix: 蓝卡档位未定时只在就业月数决定日期时写明较长期限`（engine 第二轮）
 
@@ -152,6 +152,28 @@
 - `activeAnswers` 的规范化把空的组（五段之下、不是列表行的对象）一律按未答略去；五段与列表行照旧保留。
 
 ### 本轮报告与契约的提交 `Docs: 任务 211 审核修正后的契约与报告`
+
+### `87f4ff2a` `Test: 德国 e2e 结果页断言计入一般入籍的仅按时间条件日期（任务 211）`
+
+- 见第 5 节。
+
+### `3bcd1e64` `Docs: 任务 211 报告补门禁、e2e 与浏览器抽看结果`
+
+### `fcd0aaad` `Merge: 合入 main（任务 217 来源复查）`
+
+### `d22aecad` `Fix: 德国按日核对的占位核查不覆盖将来许可已有的核查行与空列表`
+
+- `blockersOn` 只在 `titles` 非空时追加占位核查：`titles: []` 照引擎原义按没有文书核查。`titles` 里已有同种类、没填 `from`、又没匹配到模拟日许可（模拟日已生效、没被带同一生效日的行认领的同种类许可）的一行时，这一行就是将来许可的核查，不为该种类补占位行，由引擎照原样用这一行核查。契约第 6 节同步写明。
+
+### `f6f6197f` `Fix: R07 满期日也排查模拟日当天出发与跨模拟日进行中的超限出境`（engine）
+
+- R07 按已确认计入起点给出满期日时，出境排查从"模拟日之后出发"改为"返回日晚于模拟日"：模拟日当天出发、出发早于模拟日而返回晚于模拟日的出境也算；在满期日之前出发、返回日晚于出发日加 § 12b Abs. 1 Satz 1 StAG 上限月数（`naturalisationAbsenceMonths`）的，不给日期。判定口径不变，不改别的输出。
+
+### `07eaa42d` `Fix: 德国宽松读取把选项列表里的 null 行列入丢弃的答案`
+
+- `cleanField` 跳过 `null` 而不记入 `dropped` 只限 `number-list`、`integer-list`（存储时数字列表的空行写为 `null`）；`choice-list` 的 `null` 行按题目 ID（`<题目>-<行号>`）列入 `dropped`。
+
+### 本轮报告与契约的提交 `Docs: 任务 211 报告记 agy 正式审核的处理`
 
 ### 1.1 可作范围的值与名称
 
@@ -276,6 +298,21 @@
 | 文档：契约写明德国 `activeAnswers` 的形状、FUTURE 日期也按当天核对、未完成草稿不可回写；报告补写引擎第二轮各提交、导出表补 `germanySectionQuestionIds`、已知限制补宽松恢复两点 | 本轮文档提交：契约第 3、6 节；本报告第 1、1.2、1.3、3、4、5 节 |
 | 建议 3：用户按问卷填了许可的实际到期日（即使已申请续期）时，R01、R03、R06、R07 多半没有只按时间条件的日期 | 不实现，记入第 4 节第 9 条 |
 
+### 1.6 审核修正（review211-agy-1）
+
+agy（Gemini）正式只读审核 review211-agy-1 结论"通过"，没有问题，列出 6 条风险与 3 条建议，逐条处理如下。
+
+| 审核意见（要点） | 处理 |
+|---|---|
+| 风险 1：R02 的 `DE-C15`（§ 18 Abs. 3 AufenthG 的 Fachkraft 资格）不是阻断项，无学位凭 IT 经验的蓝卡（§ 18g Abs. 2）持有人在定居模板答"否"时，`timeOnly` 日期仍可回写 | 不修：这一题同时涵盖尚未取得认可的准备情形，属口径选择；记入第 3 节 |
+| 风险 2 / 建议 1：将来许可的核查行没填 `from` 时，占位行抢先匹配那份许可，`noOtherLossEvent: false` 不再阻断；`titles: []` 也被占位行冲成 `UNKNOWN` | `d22aecad`：`titles` 非空才补占位行；已有同种类、没填 `from`、没匹配到模拟日许可的行时不为该种类补。回归：这样的一行写 `noOtherLossEvent: false` 时 R07 仍被 `DE-C63-current` 阻断，`titles: []` 加将来蓝卡同样阻断，原 P1 两例仍不阻断 |
+| 风险 3：`citizenship.currentTitle`、`settlement.euExcludedStatus` 是模拟日的静态答案，按满期日重算时不随将来许可切换 | 不修，记入第 3 节 |
+| 风险 4 第一点：R07 满期日只排查模拟日之后出发的超限出境 | `f6f6197f`：也算模拟日当天出发与跨模拟日进行中的出境。回归：两例超过 6 个月的不给日期，跨模拟日 4 个月的仍给 |
+| 风险 4 第二点：文书冲突且当前许可早于满期日到期时引擎仍给 `due` | 不修：状态机以 `DE-C63-current` 阻断这一天回写；记入第 3 节 |
+| 风险 5 第一点 / 建议 2：`choice-list` 里的 `null` 行被静默丢弃，不列入 `dropped` | `07eaa42d`：只有数字列表跳过 `null` 不记；回归含选项列表与数字列表各一行 `null` |
+| 风险 5 第二点：严格读取只校验可见步骤，无范围草稿隐藏步骤里的非法选项保留为 `intact` | 不修，记入第 3 节 |
+| 风险 6 / 建议 3：报告写"路径 FUTURE 时原有的 `assumptions` 不变"，实际 R02、R03 未答时也附较长期限的说明 | 本轮文档提交改写第 1 节 `59468c14` 一条的措辞 |
+
 ## 2. 怎么验证的
 
 ### 引擎部分（engine）
@@ -301,6 +338,11 @@
 - 改坏验证（每项先写回归、在修前的代码上跑过并失败，再修）：P1 两例修前为 `writeBack: false`，`blockedBy` 为 `DE-C63-current`（R03 另有 `DE-C19`）；R04 修前 `writeBack: true`、`blockedBy` 为空；未完成草稿加行后修前 `writeBack: true`；存取往返修前宽松读取得到 `common.housing: {}`、R18 严格读取得到 `mobility.freedom: {}`。
 - 存取往返另用临时探针（不提交）核对了 15 种草稿：住房组与 R18 自由流动组各加空行，有无范围、已有其他答案、停在不显示的步骤、已完成而缺必填题等，改后规范化答案都与往返前相同；唯一不同的是含读不出的出生日期的那份，差在这条被丢弃并列入 `dropped` 的答案。
 
+### 审核修正（review211-agy-1）
+
+- 相关测试（每次提交前跑）：引擎 `pnpm --filter @uk-immigration/engine exec vitest run --maxWorkers=4 --testTimeout=60000 test/germany-time-only.test.ts test/germany-full.test.ts test/index.test.ts`，3 个文件 104 项通过；网页 `pnpm --filter web exec vitest run --maxWorkers=4 --testTimeout=60000 test/germany test/source-page-links test/compare-snapshot-compat test/task175-compat test/progress-page`，8 个文件 294 项通过；快照没有变化。改动文件的 `eslint` 与 `prettier --check`、引擎与网页的 `tsc --noEmit` 退出码 0。回归都加在既有测试里，测试项数不变。全量门禁与 e2e 由统筹跑。
+- 改坏验证（每项先写回归、在修前的代码上跑过并失败，再修）：将来蓝卡的核查行没填 `from`、`titles: []` 两例修前都为 `writeBack: true`、`blockedBy` 为空；R07 当天出发、跨模拟日两例修前都给满期日 2027-05-01（两例分别单独确认）；选项列表的 `null` 行修前 `dropped` 为空。
+
 ## 3. 没做或没验证的
 
 - 浏览器里只抽看了 `/germany/simulate` 第 0 步与一份结果页（"时间条件""仅按时间条件推算的日期"两行），没有逐步截图；其余步骤靠新旧页面 DOM 对照与 e2e。"我的进度"页只靠单测与 e2e。
@@ -316,6 +358,11 @@
 - 宽松恢复里没有版本号的旧时间线草稿换写为 `migrated`：`migrateLegacyGermanyDraft` 遇到读不了的行会把整个列表略去（按未答，不当作更少的记录），读不了的数值也略去，状态仍记 `migrated`，不逐项列入 `dropped`。`migrated` 只覆盖两道旧题与无版本的旧草稿；不认识的键（如更早的字段改名有遗漏）被宽松读取略去，也不列入 `dropped`。App 新建的草稿都有版本号、只含问卷里的题，不受影响。
 - 审核修正一轮：没有跑全量门禁与 e2e（统筹跑）；R08 的 `DE-C57` 按那一天核对没有回归（构造不出路径 FUTURE，见第 1.5 节）；占位核查并入许可本身到期日与续期答案的情形没有专门回归。
 - 引擎部分：R08 覆盖规则、R06 欧盟流动、R03 核定持卡几种 `changed` 情形不给日期。
+- R02 的 `DE-C15`（§ 18 Abs. 3 AufenthG 的 Fachkraft 资格）不列为阻断项：这一题同时涵盖尚未取得认可的准备情形，属口径选择；无学位凭 IT 经验的蓝卡（§ 18g Abs. 2）持有人在定居模板答"否"时，R02 的 `timeOnly` 日期仍可回写（review211-agy-1 风险 1）。
+- `citizenship.currentTitle`、`settlement.euExcludedStatus` 是模拟日的静态答案，按满期日重算时不随将来许可切换：模拟日持排除类许可（如学习许可）、又录入了将来许可的人，`DE-C47`（R07）或 `DE-C27`（R06）仍会阻断那一天回写（风险 3）。
+- 文书冲突且当前许可早于满期日到期时，引擎的 R07 仍给满期日（`due`），但状态机按那一天核对时以 `DE-C63-current` 阻断回写（风险 4 第二点）。
+- 严格读取只校验可见步骤：无范围草稿在隐藏步骤里留有非法选项时，宽松读取的快速路径仍返回 `intact` 并保留这个值，直到重新勾选对应路径、打开该步骤才报错（风险 5 第二点）。
+- 审核修正二轮（review211-agy-1）：没有跑全量门禁与 e2e（统筹跑）。
 
 ## 4. 发现与建议（范围外，不实现）
 
@@ -335,4 +382,5 @@
 - 全量 e2e：243 项中只有 `germany.spec.ts` 一项失败——结果页 2027-05-23 现在出现两次（一般定居许可的预计满足日期，加上一般入籍新出现的"仅按时间条件推算的日期"），原断言在严格模式下命中两个元素。按新行为改为断言出现两次（`87f4ff2a`），重跑德国与"我的进度"的 e2e 3 项通过。
 - 浏览器抽看：结果页新出现"时间条件：最早 2027-05-23 满足条件"与"仅按时间条件推算的日期"两行，问卷页第 0 步正常，控制台无错误。
 - 审核：引擎部分与状态机、网页部分各由 Claude Opus 子 agent 只读审核一轮（agy 额度用完期间代替），所列问题与可修的风险都已修正（第 1.5 节与引擎第二轮）。
-- 下一步：推分支、开 PR、等 CI 的 `check` 与 `e2e`；agy（Gemini）额度恢复后做一轮正式审核，通过后合并（合并前若 main 有新提交，先合进分支并重算基线），核对线上德国问卷，在本报告补合入 main 的提交号与审核记录。
+- 2026-12-13：agy（Gemini）正式审核 review211-agy-1 结论通过、没有问题；可修的风险已修正（第 1.6 节：`d22aecad`、`f6f6197f`、`07eaa42d`），其余记入第 3 节。之后由统筹跑全量门禁与 e2e，再推分支更新 PR。
+- 下一步（开 PR 前写）：推分支、开 PR、等 CI 的 `check` 与 `e2e`；agy（Gemini）额度恢复后做一轮正式审核，通过后合并（合并前若 main 有新提交，先合进分支并重算基线），核对线上德国问卷，在本报告补合入 main 的提交号与审核记录。
