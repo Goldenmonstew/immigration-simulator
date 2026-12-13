@@ -229,20 +229,6 @@ const renderedElements = [
     match: (tag) => hasClass(tag, 'c-meta'),
     pattern: new RegExp(dottedDate, 'g'),
   },
-  // Site-wide popup and Berlin's online processing outage notices.
-  {
-    hosts: ['www.bamf.de'],
-    tag: 'div',
-    match: (tag) => hasId(tag, 'infobanner'),
-    pattern: /[\s\S]+/g,
-  },
-  {
-    hosts: ['service.berlin.de'],
-    tag: 'div',
-    match: (tag) => hasClass(tag, 'message'),
-    text: /Bekanntmachung zu einer Störung der Online-Abwicklung/,
-    pattern: /[\s\S]+/g,
-  },
   {
     hosts: ['justica.gov.pt'],
     tag: 'p',
@@ -347,8 +333,14 @@ export function normalizedHtml(html, url) {
   // Table III links come and go while the citation text stays in place.
   if (host === 'uscode.house.gov') {
     html = html.replace(
-      /<a href="\/table3\/[^"]*" class="citation">([^<]*)<\/a>/g,
-      '$1',
+      /(<a\s+(?:[^"'<>]|"[^"]*"|'[^']*')*>)([^<]*)<\/a>/gi,
+      (link, tag, text) => {
+        const attrs = attributes(tag);
+        return attrs.get('class') === 'citation' &&
+          attrs.get('href')?.startsWith('/table3/')
+          ? text
+          : link;
+      },
     );
   }
   const ranges = [];

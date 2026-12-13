@@ -1099,6 +1099,23 @@ test('US Code: only Table III citation links are unwrapped, keeping the citation
   const linked = note(link('/table3/104_208.html', 'citation', label));
   expect(status(linked, note(label), url)).toBe('markup-only');
   expect(status(linked, note('Pub. L. 104-209'), url)).toBe('changed');
+  const reordered = note(
+    `<a data-id="104-208" class="citation" title="Table III > 104" href="/table3/104_208.html" rel="help">${label}</a>`,
+  );
+  expect(status(reordered, note(label), url)).toBe('markup-only');
+  expect(status(reordered, note('Pub. L. 104-209'), url)).toBe('changed');
+  expect(status(reordered, note(label), 'https://example.gov/x')).toBe(
+    'changed',
+  );
+  expect(
+    status(
+      note(
+        `<a title='class="citation"' href="/table3/104_208.html">${label}</a>`,
+      ),
+      note(label),
+      url,
+    ),
+  ).toBe('changed');
   expect(
     status(
       note(link('/table3/104_208.html', 'reference', label)),
@@ -1133,50 +1150,6 @@ test('LRC: only the check date in the up-to-date banner is markup-only', () => {
   expect(status(banner(before), banner(after), 'https://example.gov/x')).toBe(
     'changed',
   );
-});
-
-test('Berlin: only online processing outage messages are markup-only', () => {
-  const url = 'https://service.berlin.de/dienstleistung/352770/';
-  const heading = 'Bekanntmachung zu einer Störung der Online-Abwicklung';
-  const notice = (text, title = heading, cls = 'message') =>
-    page(`<div class="${cls}"><h3>${title}</h3><p>${text}</p></div>`);
-  expect(status(notice('Offline Monday'), notice('Offline Tuesday'), url)).toBe(
-    'markup-only',
-  );
-  expect(
-    status(
-      notice('Bring one document', 'Application notice'),
-      notice('Bring two documents', 'Application notice'),
-      url,
-    ),
-  ).toBe('changed');
-  expect(
-    status(
-      notice('Offline Monday', heading, 'article'),
-      notice('Offline Tuesday', heading, 'article'),
-      url,
-    ),
-  ).toBe('changed');
-  expect(
-    status(
-      notice('Offline Monday'),
-      notice('Offline Tuesday'),
-      'https://example.gov/x',
-    ),
-  ).toBe('changed');
-});
-
-test('BAMF: only the site-wide popup text is markup-only', () => {
-  const url = 'https://www.bamf.de/DE/Themen/Aufenthalt/aufenthalt-node.html';
-  const banner = (text, id = 'infobanner') =>
-    page(`<div id="${id}"><div><p>${text}</p></div></div>`);
-  expect(status(banner('Event A'), banner('Event B'), url)).toBe('markup-only');
-  expect(
-    status(banner('Event A', 'content'), banner('Event B', 'content'), url),
-  ).toBe('changed');
-  expect(
-    status(banner('Event A'), banner('Event B'), 'https://example.gov/x'),
-  ).toBe('changed');
 });
 
 test('Québec: only the number in an attachment size label is markup-only', () => {
