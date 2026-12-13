@@ -2340,6 +2340,7 @@
 | 3327 | 审核修正（review212-2 建议 3）：网页问卷的"确认没有"按钮改按题目的 `canConfirmNone` 显示（列表与多选都要求 `canConfirmNone` 且没有行或勾选项），日后爱尔兰若有不可确认"没有"的列表或多选不会误显示；现有爱尔兰列表与多选都带 `canConfirmNone`，页面不变。网页测试直接渲染 `IrelandQuestions`，核对带与不带 `canConfirmNone` 的列表、多选（改回旧条件时失败） | `apps/web/app/ireland/simulate/fields.tsx`、`apps/web/test/ireland.test.tsx`、`PROGRESS.md` |
 | 3328 | 任务 212 报告与契约补 agy 正式审核第 1 轮（review212-2）：报告第 1 节加审核修正第 3 轮九个提交，1.2 家庭首次登记按引擎判定、补 `IE-B09` 不列入阻断项的理由，1.4 补网页可见变化，第 2 节补本轮验证（相关单测、改坏验证、快照、门禁退出码），"审核记录"加第 3 轮（结论"需要修改"，1 问题、5 风险、4 建议逐条处理与提交），第 3、4、5 节同步；契约阻断项一段补 `IE-B09`（风险 1，既定设计不改） | `docs/tasks/reports/212-state-machine-ie.md`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 3329 | agy 第 2 轮复查 review212-2 的 10 个提交，结论"通过"（0 问题、3 风险、2 建议）。报告"审核记录"补这一轮；两条 PD-555 待定细节与来源的罕见组合和反向测试，记入已知限制并留待后续 | `docs/tasks/reports/212-state-machine-ie.md` |
+| 3330 | 任务 212 报告补合入提交号与线上核对：PR #84 以 `4dc9e1fc` 合入。合并前先后合入澳、新、德、日四国，冲突处理为保留各国扩展，日期题按 `alternatives`，契约里爱尔兰为第 11 节。线上 `ca34d03c` 部署成功，两处页脚版本一致，对正式站点跑爱尔兰 e2e 3 项通过 | `docs/tasks/reports/212-state-machine-ie.md` |
 ## 2026-12-09 任务 213（日本问卷迁入无头问卷状态机）
 
 | # | 改动描述 | 涉及文件 |
