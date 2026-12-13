@@ -2558,3 +2558,4 @@
 | 3650 | review223-2 问题 1、风险与回归。GOV.UK 仅在标准三项元数据列表中略过 Updated 日期，支持两种不换行空格。保留原跟踪属性的申请截止日及列表有额外项时的日期变化均为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
 | 3651 | review223-2 问题 2 与回归。SRC-435 的 BVerwG 规则通过可选 `inner` 核对引用建议的 HTML 结构；`Gründe` 正文列表增删同样的后缀为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3652 | 任务 223 报告新增 review223-2 处理结果、建议提交说明与本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3653 | review223-3：GOV.UK 页头日期的空白也接受数字实体 `&#160;`、`&#xA0;`，测试补两种写法；任务 217 报告第 6 节补引用建议组件的标记条件；任务 223 报告补第 8 节（第 3 轮通过，正文复制组件记为已知限制） | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md`、`docs/tasks/reports/223-source-rule-fixes.md` |

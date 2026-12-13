@@ -151,7 +151,7 @@ export function normalizedBody(html) {
 const day = String.raw`\d{1,2} [A-Z][a-z]+ \d{4}`;
 const isoDate = String.raw`\d{4}-\d{2}-\d{2}`;
 const dottedDate = String.raw`\d{2}\.\d{2}\.\d{4}`;
-const govukSpace = String.raw`(?:\s|&nbsp;)+`;
+const govukSpace = String.raw`(?:\s|&nbsp;|&#160;|&#[xX]0*[aA]0;)+`;
 const govukDay = day.replaceAll(' ', govukSpace);
 const metadataDefinition = String.raw`<dd\b[^>]*>(?:(?!</?d[dt]\b).)*</dd>`;
 const citationAttributes = String.raw`(?: [\w:-]+=(?:"[^"]*"|'[^']*'))*`;

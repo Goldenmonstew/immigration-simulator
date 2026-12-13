@@ -1231,7 +1231,7 @@ test('task 218: the GOV.UK "Updated:" date in the page metadata is a rendered da
       url,
     ),
   ).toBe('markup-only');
-  for (const separator of ['&nbsp;', '\u00a0']) {
+  for (const separator of ['&nbsp;', '&#160;', '&#xA0;', '\u00a0']) {
     expect(
       status(
         page(
