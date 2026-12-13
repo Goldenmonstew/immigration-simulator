@@ -789,3 +789,72 @@ describe('task 221', () => {
     },
   );
 });
+
+// Codex review of task 221 (review221-1).
+describe('review221-1', () => {
+  // Problem 3: the care worker's salary of £23,000 on 2027-01-28 is below row
+  // A, so the candidate files on 2027-02-01 under the next grant; the
+  // questions, the saved answers and the shared answers use that date.
+  const moved = () => {
+    const draft = base('2027-01-28');
+    draft.timeline.episodes = [
+      job('2022-02-01', '2027-01-31', 23000, '6135'),
+      job('2027-02-01', '2030-01-31', 26500, '6135'),
+    ];
+    return draft;
+  };
+  test.each(locales)(
+    'problem 3: the answers are asked, saved and shared for the filing date used (%s)',
+    (locale) => {
+      const markup = renderToStaticMarkup(
+        <DateStep form={form(moved(), locale)} />,
+      );
+      expect(markup).toContain(
+        locale === 'en'
+          ? 'In the 12 months to the filing date of 2027-02-01'
+          : '截至递交日 2027-02-01 的 12 个月里',
+      );
+      const dispatch = vi.fn();
+      const element = SkilledWorkerFiveYearFields({
+        form: form(moved(), locale, dispatch),
+      });
+      const select = (function find(
+        node: unknown,
+      ): { props: Record<string, unknown> } | undefined {
+        if (!node || typeof node !== 'object') return undefined;
+        const props = (node as { props?: Record<string, unknown> }).props;
+        if (props?.id === 'sw-five-year-care-earnings' && props.onChange)
+          return node as { props: Record<string, unknown> };
+        const children = props?.children;
+        for (const child of Array.isArray(children) ? children : [children]) {
+          const found = find(child);
+          if (found) return found;
+        }
+        return undefined;
+      })(element);
+      (select!.props.onChange as (event: unknown) => void)({
+        target: { value: 'yes' },
+      });
+      expect(dispatch.mock.calls[0][0].patch.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        careEarnings: true,
+      });
+
+      const answered = moved();
+      answered.timeline.skilledWorkerFiveYear = {
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: true,
+      };
+      const read = readBacks(answered, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+      });
+      expect(read.rules.map((r) => r?.status)).toEqual(['PASS', 'PASS']);
+    },
+  );
+});

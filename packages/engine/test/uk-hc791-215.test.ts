@@ -2037,3 +2037,55 @@ describe('review221-1 suggestion: the 5-year residence follows the rows applied'
     });
   });
 });
+
+// Problem 3: on 2027-01-28 the care worker's salary of £23,000 is below row
+// A, so the candidate files on 2027-02-01 under the next grant. The answers
+// are asked, kept and read for that filing.
+describe('review221-1 problem 3: the answers follow the filing the candidate uses', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-01-31', 23000, '6135'),
+    sw('2027-02-01', '2030-01-31', 26500, '6135'),
+  ];
+  const date = '2027-01-28';
+  test.each(locales)('%s: asked for 2027-02-01 and read there', (locale) => {
+    expect(
+      skilledWorkerFiveYearFields(timeline({ episodes }), date),
+    ).toMatchObject({ date: '2027-02-01', refused: true, careEarnings: true });
+    const answers = {
+      date: '2027-02-01',
+      refused: false,
+      careEarnings: true,
+    };
+    expect(
+      activeSkilledWorkerFiveYear(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        date,
+      ),
+    ).toEqual(answers);
+    const a = current(
+      { episodes, skilledWorkerFiveYear: answers },
+      date,
+      locale,
+    );
+    expect(a).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: '2027-02-01',
+    });
+    expect(rule(a, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('2027-02-01'),
+    });
+    expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    // Answers given for the simulation date are not this filing's.
+    const old = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { ...answers, date },
+      },
+      date,
+      locale,
+    );
+    expect(rule(old, 'CL-SW-FIVE-YEAR')?.status).toBe('UNKNOWN');
+  });
+});

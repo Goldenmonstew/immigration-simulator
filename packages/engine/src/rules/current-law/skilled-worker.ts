@@ -1322,6 +1322,19 @@ const fiveYearAnswers = (timeline: PersonTimeline, date: IsoDate) =>
     ? timeline.skilledWorkerFiveYear
     : undefined;
 
+/**
+ * The date the HC 791 answers are given for. With the 5-year period
+ * complete on the simulation date, it is the filing the candidate uses,
+ * which a failing salary can move to a later grant (review221-1 problem 3);
+ * a projection before the period completes keeps the simulation date, and
+ * its row A and SW 21.2(a) answers are not asked (task 189).
+ */
+function answersDate(ctx: RuleContext) {
+  return skilledWorkerResidence(ctx)?.applicationDate === ctx.simulationDate
+    ? atFiveYearFiling(ctx).filing.simulationDate
+    : ctx.simulationDate;
+}
+
 type Maybe = boolean | undefined;
 const and3 = (...values: Maybe[]): Maybe =>
   values.includes(false)
@@ -1912,7 +1925,7 @@ export const clSwOneOff = defineRule(
         explanation: L(`${exempt}。`, `As ${exempt}.`),
       };
     const refused = facts.readsRefusal
-      ? fiveYearAnswers(ctx.timeline, ctx.simulationDate)?.refused
+      ? fiveYearAnswers(ctx.timeline, answersDate(ctx))?.refused
       : false;
     const windowText = (d: { date: IsoDate; held: boolean }) =>
       d.held
@@ -2077,9 +2090,12 @@ export function skilledWorkerFiveYearFields(
   if (!onSkilledWorker(granted, date) || !underEarnedSettlementRules(date))
     return undefined;
   const ctx = { timeline: granted, simulationDate: date };
+  // Asked for the filing the engine checks (review221-1 problem 3).
+  const answered = answersDate(ctx);
+  const { filing } = atFiveYearFiling(ctx);
   const basis =
     skilledWorkerResidence(ctx)?.applicationDate === date
-      ? fiveYearRows(ctx, settlementSalaryRows(ctx)!)
+      ? fiveYearRows(filing, settlementSalaryRows(filing)!)
       : undefined;
   const fields = {
     refused: !!oneOffFacts(ctx).readsRefusal,
@@ -2087,7 +2103,11 @@ export function skilledWorkerFiveYearFields(
     careEarnings: !!basis?.rows.includes('A'),
   };
   return fields.refused || fields.appliedBefore || fields.careEarnings
-    ? { ...fields, confirmed: fiveYearAnswers(timeline, date) }
+    ? {
+        ...fields,
+        date: answered,
+        confirmed: fiveYearAnswers(timeline, answered),
+      }
     : undefined;
 }
 

@@ -149,14 +149,16 @@ export function SkilledWorkerFiveYearFields({
   principal?: PersonTimeline;
 }) {
   const { t, active, dispatch } = form;
-  const date = active.simulationDate;
   const timeline = principal ?? active.timeline;
   const fields = skilledWorkerFiveYearQuestions(
     timeline,
-    date,
+    active.simulationDate,
     principal ? form.draft.principalScreening : active.screening,
   );
   if (!fields) return null;
+  // The filing the engine checks, which can follow the simulation date when
+  // a later grant is needed (review221-1 problem 3).
+  const { date } = fields;
   const answers = fields.confirmed;
   const patch = (change: Partial<SkilledWorkerFiveYear>) => {
     const next = { ...answers, date, ...change };
