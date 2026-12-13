@@ -1246,6 +1246,46 @@ test('stored drafts restore intact, partly or not at all, listing dropped answer
       'jp-pr-general-newStatusStart',
     ],
   });
+  // A container of answers that is not one is dropped and listed: a side by
+  // its prefix, routes with the question choosing them, and the dates of
+  // reform answers with the answers they date.
+  const broken = (patch: object) =>
+    machine.decodeStoredDraft(
+      { ...stored, draft: { ...stored.draft, ...patch } },
+      today,
+    );
+  const routes = stored.draft.permanentResidence.routes;
+  for (const [patch, dropped] of [
+    [{ permanentResidence: 'x' }, ['jp-pr']],
+    [{ naturalisation: [] }, ['jp-nat']],
+    [{ permanentResidence: { routes: {}, evidence: {} } }, ['jp-routes']],
+    [{ reentry: 'x' }, ['jp-routes']],
+    [
+      {
+        permanentResidence: {
+          routes,
+          evidence: { criminalHistory: 'none', revocationEvidenceOn: 'x' },
+        },
+      },
+      ['jp-pr-criminalHistory'],
+    ],
+  ] as const)
+    expect(broken(patch), JSON.stringify(patch)).toMatchObject({
+      status: 'partial',
+      dropped,
+    });
+  expect(broken({ reentry: 'x' }).draft).toMatchObject({
+    permanentResidence: { routes },
+    reentry: [],
+  });
+  expect(
+    broken({
+      permanentResidence: {
+        routes,
+        evidence: { criminalHistory: 'none', revocationEvidenceOn: 'x' },
+      },
+    }).draft?.permanentResidence.evidence,
+  ).toEqual({});
   // A finished draft that fails a step it shows is reopened, not rejected.
   const finished = {
     ...stored,

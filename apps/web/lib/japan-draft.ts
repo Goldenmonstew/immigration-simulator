@@ -1549,6 +1549,8 @@ function cleanRoutes<R>(
   dropped: Set<string>,
 ) {
   const seen = new Set<string>();
+  // Routes not in a list are dropped with the question choosing them.
+  if (value !== undefined && !Array.isArray(value)) dropped.add('jp-routes');
   return (Array.isArray(value) ? value : []).flatMap((route) => {
     if (
       !isRecord(route) ||
@@ -1645,7 +1647,14 @@ function cleanJapanDraft(
   draft.trips =
     (cleanField(tripList, draft.trips ?? [], 'jp-trips', dropped) as
       Answers[] | undefined) ?? [];
-  const pr = isRecord(value.permanentResidence) ? value.permanentResidence : {};
+  // A side that is not a record is dropped whole.
+  const side = (key: string, prefix: string): Answers => {
+    const answers = value[key];
+    if (isRecord(answers)) return answers;
+    if (answers !== undefined) dropped.add(prefix);
+    return {};
+  };
+  const pr = side('permanentResidence', 'jp-pr');
   const prEvidence = cleanEvidence(
     pr.evidence,
     prEvidenceFields,
@@ -1655,6 +1664,13 @@ function cleanJapanDraft(
   // A reform answer goes with the day it was given for.
   const dates = prEvidence.revocationEvidenceOn as unknown;
   if (dates !== undefined) {
+    // Dates not in a record date no answer.
+    if (!isRecord(dates))
+      for (const key of japanRevocationEvidenceKeys)
+        if (prEvidence[key] !== undefined) {
+          dropped.add(`jp-pr-${key}`);
+          delete prEvidence[key];
+        }
     const kept: Answers = {};
     for (const [key, day] of Object.entries(isRecord(dates) ? dates : {})) {
       if (!japanRevocationEvidenceKeys.some((field) => field === key)) continue;
@@ -1677,7 +1693,7 @@ function cleanJapanDraft(
     routes: cleanRoutes(pr.routes, prRouteFields, 'pr', dropped),
     evidence: prEvidence,
   };
-  const nat = isRecord(value.naturalisation) ? value.naturalisation : {};
+  const nat = side('naturalisation', 'jp-nat');
   draft.naturalisation = {
     routes: cleanRoutes(nat.routes, natRouteFields, 'nat', dropped),
     evidence: cleanEvidence(nat.evidence, natEvidenceFields, 'jp-nat', dropped),

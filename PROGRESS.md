@@ -2327,6 +2327,7 @@
 | 3414 | 按用户要求暂停：报告开头新增"当前进度与下一步"——已完成实现、两轮 Claude Opus 只读审核与修正、修正后的新旧页面对照、全量 e2e 243 项通过（均未推送、未开 PR、未合并 main）；下一步依次为合并 origin/main 与重算基线、引擎全量单测与构建、推送开 PR、agy 正式审核、CI 后合并与线上核对 | `docs/tasks/reports/213-state-machine-jp.md`、`PROGRESS.md` |
 | 3415 | 审核修正（review213-agy1）问题 1、2，风险 2、3：回写阻断核对把那一天同引擎顺延到下一个受理日（`nextCounterFilingDay`），按顺延后的日子判断是不是证据日并核对在留资格；归化 `jp.nat.lawful-domicile` 只在顺延后的递交日就是证据日、且答了没有合法住所时阻断（在境与否、行程覆盖该日不阻断）；`jp.pr.special-permission` 列入一般与国际保护路线的阻断项（在日出生以外全部永住路线，许可后未满一般路径年限的那一天阻断）；证据日未满本国法成年年龄（`homeMajorityAge`，未填用国籍法第5条第1項第2号的年龄参数）者答的"无本国法行为能力"不带到其他日子。测试补周六顺延到证据日时资格无效阻断、不在日本不阻断，一般与配偶归化答不在日本或行程覆盖受理日不阻断、没有合法住所（含周末顺延）阻断，两条路线特别许可未满与已满及没有特别许可，未成年与成年者的能力回答；`japan-draft.ts` 一处旧行按 prettier 重排（门禁要求） | `apps/web/lib/japan-machine.ts`、`apps/web/lib/japan-draft.ts`、`apps/web/test/japan-machine.test.ts`、`PROGRESS.md` |
 | 3416 | 审核修正（review213-agy1）风险 1：直接传入的带范围草稿里，范围外的另一侧路线与证据、再入国、家族滞在在显示、编辑、校验、规范化答案与评估里一律不出现（新函数 `scopedJapanDraft`，状态机各入口先取范围内的草稿；无范围或没有范围外答案时原样返回）。测试在 `mixed` 用例补：第 0 步没有家族滞在分段、家族滞在编辑被拒、规范化答案不含范围外答案、评估与去掉范围外答案的草稿相同、只有范围外路线时只剩第 0 步并报路线未选 | `apps/web/lib/japan-draft.ts`、`apps/web/lib/japan-machine.ts`、`apps/web/test/japan-machine.test.ts`、`PROGRESS.md` |
+| 3417 | 审核修正（review213-agy1）风险 4：宽松恢复遇到形状不对的容器时列入 `dropped`、状态为 `partial`：永住或归化一侧不是对象列 `jp-pr`、`jp-nat`，路线或再入国路线不是数组列 `jp-routes`，撤销栏日期记录不是对象时它所记的答案连同丢弃并列 `jp-pr-<字段>`。测试补五种损坏 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-machine.test.ts`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |
