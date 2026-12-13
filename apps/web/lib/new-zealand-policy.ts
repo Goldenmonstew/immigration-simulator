@@ -116,6 +116,37 @@ const requests: NzFullRequest[] = [
       travel: { ...onshore, firstEntryClass: 'standard' },
     },
   },
+  // A partner granted residence in their own right who also claims the
+  // investment, in a joint application made today with the resident of three
+  // years above: NZ-P2-PARTNER lists PD-660 and PD-661.
+  {
+    ...joint({}),
+    firstArrival: '2023-11-01',
+    residentVisa: { granted: '2023-11-01', category: 'general' },
+    common: {
+      ...joint({}).common,
+      dependants: [
+        {
+          relation: 'partner',
+          dateOfBirth: '1992-05-01',
+          partnershipRequirementsMet: true,
+          identityDocuments: true,
+          character: 'clear',
+          prvApplication: {
+            ...recent,
+            firstArrival: '2023-11-01',
+            residentVisa: { granted: '2023-11-01', category: 'general' },
+            travel: onshore,
+            prv: {
+              ...ready,
+              role: 'independent',
+              otherCommitments: ['investment'],
+            },
+          },
+        },
+      ],
+    },
+  },
   // The older child ages out by the projected date.
   joint({}),
   // A younger child: the common date cannot be confirmed (PD-222).

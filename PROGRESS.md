@@ -2540,3 +2540,9 @@
 | --- | --- | --- |
 | 3154 | 来源检查忽略 GOV.UK 页面元数据 "Updated:" 一项的日期（只认带 "See all updates" 的 dd.gem-c-metadata__definition）与 Content API 的 `updated_at`、`links.*[].public_updated_at`，附测试；每次 Statement of Changes 不再让 Immigration Rules 26 个快照一起报正文变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3155 | 任务 218 报告 `docs/tasks/reports/218-govuk-updated-rule.md` | `docs/tasks/reports/218-govuk-updated-rule.md` |
+
+## 2026-12-13 任务 222
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3190 | 任务 216 合并后复查风险 1（A、B）：合并永居申请中独立评估的同表伴侣或子女主张投资、旧商业投资或经营时，PD-660／661 与主申请人一样按递交日判断：假设句写入合并结果的各种结局（满足、不满足、待定、预测），待定细节列在其同表成员条件（NZ-P2-PARTNER 等）；预测递交日不早于 2027-05-30 时，成员的读法与主申请人的一起不列（`filedOn` 按各人在预测日的读法求差）。政策页加一项独立获签伴侣主张投资的合并样例，NZ-P2-PARTNER 只多出 PD-660、PD-661；PD-660／661 说明同步；引擎与网页回归，修正前新用例全部失败 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/lib/new-zealand-policy.ts`、`apps/web/test/new-zealand.test.tsx`、`docs/pending-details.md` |

@@ -1732,6 +1732,27 @@ function jointPrvResult(
   individual: (CountryPathway | undefined)[],
 ): CountryPathway {
   const filing = ctx.residenceFilingChecks('permanent');
+  // How the claimed commitments of the principal and of each member assessed
+  // in their own right (RV1.20, RV2.5) are read, for a joint application made
+  // on `on`.
+  const prv = resident.prv ?? {};
+  const shown = (path: CountryPathway | undefined) =>
+    !!path?.checks.some((check) => check.id === 'NZ-P2-2');
+  const memberReadings = (index: number, on = ctx.date) =>
+    shown(individual[index])
+      ? commitmentReadings(ctx, members[index].prvApplication?.prv ?? {}, on)
+      : [];
+  const readingsOn = (on: string) => {
+    const all = [
+      ...(shown(principal) ? commitmentReadings(ctx, prv, on) : []),
+      ...members.flatMap((_, index) => memberReadings(index, on)),
+    ];
+    return all.filter(
+      (reading, index) =>
+        all.findIndex(({ pd }) => pd === reading.pd) === index,
+    );
+  };
+  const readings = readingsOn(ctx.date);
   const firstPartner = members.findIndex(
     (member) => member.relation === 'partner',
   );
@@ -1773,12 +1794,17 @@ function jointPrvResult(
       `Check this member’s original residence role. Independently granted residents qualify on their own entry, residence, commitment and conditions. Linked members qualify through their original principal.${detail ? ' Individual assessment: ' + detail + '.' : ''}`,
       tripConflict ? 'PD-563' : 'PD-222',
     );
-    return tripConflict
-      ? {
-          ...check,
-          explanation: `${check.explanation} ${tripConflictExplanation(ctx, mixedReturns)}`,
-        }
-      : check;
+    // A member's readings are listed on their condition, as the principal's
+    // are on NZ-P2-2.
+    return withCommitmentReadings(
+      tripConflict
+        ? {
+            ...check,
+            explanation: `${check.explanation} ${tripConflictExplanation(ctx, mixedReturns)}`,
+          }
+        : check,
+      memberReadings(index),
+    );
   });
   const jointPath = ctx.path(
     principal.id,
@@ -1787,34 +1813,29 @@ function jointPrvResult(
     [...principal.checks, ...filing, ...memberChecks],
     ['NZ-P2-7'],
   );
-  // Keep how the principal's claimed commitments were read in every outcome.
-  const prv = resident.prv ?? {};
-  const readings = principal.checks.some((check) => check.id === 'NZ-P2-2')
-    ? commitmentReadings(ctx, prv)
-    : [];
+  // Keep how everyone's claimed commitments were read in every outcome.
+  const statedReadings = readings.map(({ text }) => text);
   const joint = {
     ...jointPath,
-    assumptions: [
-      ...jointPath.assumptions,
-      ...readings.map(({ text }) => text),
-    ],
+    assumptions: [...jointPath.assumptions, ...statedReadings],
   };
   // A joint application made on a projected date from the suspension on is
   // not read as an earlier filing: drop those readings and their details.
   const filedOn = (path: CountryPathway, on: string): CountryPathway => {
-    if (!readings.length || commitmentReadings(ctx, prv, on).length)
-      return path;
-    const texts = readings.map(({ text }) => text);
-    const pds = readings.map(({ pd }) => pd);
+    const kept = readingsOn(on).map(({ pd }) => pd);
+    const dropped = readings.filter(({ pd }) => !kept.includes(pd));
+    if (!dropped.length) return path;
+    const texts = dropped.map(({ text }) => text);
+    const pds = dropped.map(({ pd }) => pd);
     const without = (list?: string[]) => {
-      const kept = list?.filter((pd) => !pds.includes(pd));
-      return kept?.length ? kept : undefined;
+      const left = list?.filter((pd) => !pds.includes(pd));
+      return left?.length ? left : undefined;
     };
     return {
       ...path,
       assumptions: path.assumptions.filter((text) => !texts.includes(text)),
       checks: path.checks.map((check) =>
-        check.id === 'NZ-P2-2'
+        check.pendingDetails?.some((pd) => pds.includes(pd))
           ? { ...check, pendingDetails: without(check.pendingDetails) }
           : check,
       ),
@@ -1844,7 +1865,7 @@ function jointPrvResult(
       ...joint,
       status: date === ctx.date ? 'MET' : 'FUTURE',
       earliestDate: date,
-      assumptions: principal.assumptions,
+      assumptions: [...new Set([...principal.assumptions, ...statedReadings])],
     };
   }
 

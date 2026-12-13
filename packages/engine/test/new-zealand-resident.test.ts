@@ -3099,3 +3099,143 @@ describe('task 216 (review216-2): joint applications with a partner or child who
     );
   });
 });
+
+// Task 222 (post-merge review of task 216, risk 1): a partner or child
+// assessed in their own right is assessed under RV2.5 like the principal
+// (RV1.20), so their claimed investment or business is read the same way, by
+// the date the joint application is made (SRC-071 s72(1)).
+describe('task 222: readings of a member assessed in their own right in a joint application', () => {
+  type Included = NonNullable<
+    NonNullable<NzFullRequest['common']>['dependants']
+  >[number];
+  const invest: Prv = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  // Away for most of each 12-month portion before 2026-11-23 and before
+  // 2027-11-01, so the days alone do not show the partner's commitment.
+  const away = [
+    { departed: '2024-12-01', returned: '2025-10-01' },
+    { departed: '2025-12-01', returned: '2026-10-01' },
+  ];
+  const partner = (pr: Prv, trips: NzTrip[] = []): Included => ({
+    relation: 'partner',
+    residenceFiling: base.common?.residenceFiling,
+    partnershipRequirementsMet: true,
+    identityDocuments: true,
+    character: 'clear',
+    dateOfBirth: '1992-05-01',
+    prvApplication: {
+      firstArrival: '2024-01-01',
+      residentVisa: { granted: '2024-01-01', category: 'general' },
+      travelConditionsEnd: '2030-01-01',
+      trips,
+      travel: { currentlyInNz: true, restrictedEntry: false },
+      prv: { ...memberPrv, role: 'independent', ...pr },
+    },
+  });
+  // The principal is in New Zealand throughout since `granted`.
+  const joint = (
+    granted: string,
+    pr: Prv,
+    member: Included,
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    prv(pr, {
+      firstArrival: granted,
+      residentVisa: { granted, category: 'general' },
+      trips: [],
+      locale,
+      common: { ...base.common, dependants: [member] },
+    });
+  const only = (list: string[] | undefined) =>
+    (list ?? []).filter((pd) => /^PD-66[01]$/.test(pd));
+  const readings = (path: ReturnType<typeof prv>) => ({
+    notes: path.assumptions.filter((text) => /PD-66[01]/.test(text)),
+    pds: only(path.pendingDetails),
+    principal: only(check(path, 'NZ-P2-2').pendingDetails),
+    partner: only(check(path, 'NZ-P2-PARTNER').pendingDetails),
+  });
+  const expectStated = (path: ReturnType<typeof prv>, pds: string[]) => {
+    const { notes, pds: onPath, partner } = readings(path);
+    expect(notes.map((text) => text.match(/PD-66[01]/)![0])).toEqual(pds);
+    expect(new Set(path.assumptions).size).toBe(path.assumptions.length);
+    expect(onPath).toEqual(pds);
+    expect(partner).toEqual(pds);
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'review A: drops a partner’s readings when the joint application is projected from 2027-05-30 (%s)',
+    (locale) => {
+      // The principal's 24 months end on 2027-11-01; the partner meets the
+      // time requirements today and also claims investment.
+      const path = joint('2025-11-01', {}, partner(invest), locale);
+      expect(path.status).toBe('FUTURE');
+      expect(path.earliestDate).toBe('2027-11-01');
+      expect(check(path, 'NZ-P2-PARTNER').status).toBe('MET');
+      expect(readings(path)).toEqual({
+        notes: [],
+        pds: [],
+        principal: [],
+        partner: [],
+      });
+      // Projected before 2027-05-30, the readings are stated and listed.
+      const before = joint('2025-04-01', {}, partner(invest), locale);
+      expect(before.status).toBe('FUTURE');
+      expect(before.earliestDate).toBe('2027-04-01');
+      expectStated(before, ['PD-660', 'PD-661']);
+      expect(readings(before).principal).toEqual([]);
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'review B: states and lists a partner’s readings when filed today, met or not (%s)',
+    (locale) => {
+      // The partner shows commitment only through the investment.
+      const met = joint('2024-01-01', {}, partner(invest, away), locale);
+      expect(met.status).toBe('MET');
+      expect(check(met, 'NZ-P2-PARTNER').status).toBe('MET');
+      expectStated(met, ['PD-660', 'PD-661']);
+      expect(readings(met).principal).toEqual([]);
+      const breached = joint(
+        '2024-01-01',
+        {},
+        partner({ ...invest, conditions: 'breached' }, away),
+        locale,
+      );
+      expect(breached.status).toBe('NOT_MET');
+      expect(check(breached, 'NZ-P2-PARTNER').status).toBe('NOT_MET');
+      expectStated(breached, ['PD-660', 'PD-661']);
+      // The former Business Investor route has no approval date limit.
+      const legacy = joint(
+        '2024-01-01',
+        {},
+        partner(
+          {
+            otherCommitments: ['legacy-investment'],
+            oldBusinessInvestorConditionsMet: true,
+          },
+          away,
+        ),
+        locale,
+      );
+      expect(legacy.status).toBe('MET');
+      expectStated(legacy, ['PD-660']);
+    },
+  );
+
+  it('states each reading once when the principal and the partner both claim them', () => {
+    const path = joint('2024-01-01', invest, partner(invest, away));
+    expect(path.status).toBe('MET');
+    expectStated(path, ['PD-660', 'PD-661']);
+    expect(readings(path).principal).toEqual(['PD-660', 'PD-661']);
+    // Without claims nothing is listed.
+    expect(readings(joint('2024-01-01', {}, partner({})))).toEqual({
+      notes: [],
+      pds: [],
+      principal: [],
+      partner: [],
+    });
+  });
+});

@@ -497,6 +497,73 @@ test('task 216: the policy page and the progress summary list PD-660 and PD-661 
   );
 });
 
+test('task 222: a joint application states and lists the readings for an included partner’s claimed investment', () => {
+  // The joint sample adds only PD-660 and PD-661, on NZ-P2-PARTNER.
+  const rules = nz.policy.rules['nz.current-law'];
+  const pending = (id: string) =>
+    rules.find((rule) => rule.id === id)!.pendingDetails;
+  expect(pending('NZ-P2-PARTNER')).toEqual(['PD-222', 'PD-660', 'PD-661']);
+  expect(pending('NZ-P2-2')).toEqual(['PD-546', 'PD-660', 'PD-661']);
+
+  // The partner was granted residence in their own right and claims the
+  // investment; the principal claims nothing and files today.
+  const start = residentDraft();
+  const draft: NzDraft = {
+    ...start,
+    answers: {
+      ...start.answers,
+      common: {
+        ...start.answers.common,
+        dependants: [
+          {
+            relation: 'partner',
+            dateOfBirth: '1992-05-01',
+            partnershipRequirementsMet: true,
+            identityDocuments: true,
+            character: 'clear',
+            residenceFiling: start.answers.common!.residenceFiling,
+            prvApplication: {
+              firstArrival: '2020-01-01',
+              residentVisa: { granted: '2020-01-01', category: 'general' },
+              trips: [],
+              travel: { currentlyInNz: true, restrictedEntry: false },
+              prv: {
+                role: 'independent',
+                conditions: 'none',
+                deportationLiability: 'none',
+                furtherPoliceEvidence: 'not-requested',
+                otherCommitments: ['investment'],
+                qualifyingNzInvestmentNzd: 1_000_000,
+                investmentMonthsAfterGrant: 24,
+              },
+            },
+          },
+        ],
+      },
+    },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const result = nz.run(draft, locale);
+    const prv = result.columns[0].pathways.find(({ id }) => id === 'NZ-PRV')!;
+    const pds = (list?: string[]) =>
+      (list ?? []).filter((pd) => pd === 'PD-660' || pd === 'PD-661');
+    expect(
+      pds(prv.checks.find(({ id }) => id === 'NZ-P2-PARTNER')!.pendingDetails),
+    ).toEqual(['PD-660', 'PD-661']);
+    expect(
+      pds(prv.checks.find(({ id }) => id === 'NZ-P2-2')!.pendingDetails),
+    ).toEqual([]);
+    expect(
+      prv.assumptions
+        .filter((text) => /PD-66[01]/.test(text))
+        .map((text) => text.match(/PD-66[01]/)![0]),
+    ).toEqual(['PD-660', 'PD-661']);
+    expect(progressChecks(result).pending).toEqual(
+      expect.arrayContaining(['PD-660', 'PD-661']),
+    );
+  }
+});
+
 test('the policy page lists every pathway and condition with New Zealand sources only', () => {
   const engine = ['checks', 'resident', 'skilled', 'family'].flatMap((file) =>
     readFileSync(
