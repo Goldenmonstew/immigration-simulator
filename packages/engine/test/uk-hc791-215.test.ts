@@ -1824,10 +1824,12 @@ describe('task 221 risk 2: dependants of a principal on the 10-year route', () =
       pathwayYears: 10,
       earliestDate: '2032-01-04',
     });
+    // Review221-1 risk: from the principal's own start, not the earlier
+    // filing date less 10 years (2022-01-04 before).
     expect(child.assumptions.join('')).toContain(
       locale === 'en'
-        ? 'residence continues from 2022-01-04'
-        : '自 2022-01-04 起持续居留',
+        ? 'residence continues from 2022-02-01'
+        : '自 2022-02-01 起持续居留',
     );
     expect(rule(child, 'CL-SW-CHILD')).toMatchObject({
       status: 'FAIL',
@@ -2125,5 +2127,40 @@ describe('review221-1 problem 5: SRC-019 does not show a list status from before
       status: 'PASS',
       explanation: expect.stringContaining('row D'),
     });
+  });
+});
+
+// Risk: a child's projected date rests on the principal's own qualifying
+// period, so the residence it assumes starts with the principal's, on the
+// 5-year route as on the 10-year one (see task 221 risk 2 above).
+describe('review221-1 risk: the child’s projection starts with the principal’s period', () => {
+  test.each(locales)('%s: the 5-year route', (locale) => {
+    const principal = timeline({
+      incomeYears: [],
+      episodes: [sw('2022-02-01', '2028-02-01', 60000)],
+    });
+    const child = current(
+      {
+        dateOfBirth: '2015-01-01',
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            dependantOf: 'PARENT',
+            validFrom: '2022-02-01',
+            validTo: '2028-02-01',
+          },
+        ],
+      },
+      '2026-06-01',
+      locale,
+      principal,
+    );
+    expect(child).toMatchObject({ pathwayYears: 5, earliestDate: '2027-01-04' });
+    expect(child.assumptions.join('')).toContain(
+      locale === 'en'
+        ? 'residence continues from 2022-02-01'
+        : '自 2022-02-01 起持续居留',
+    );
   });
 });

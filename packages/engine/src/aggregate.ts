@@ -791,8 +791,15 @@ function assessCurrentLaw(
     (swOldSalaryFails && !!swTenDate && underEarnedSettlementRules(swTenDate));
   const lrResidence = longResidence(ctx);
   const swPartnerResidence = skilledWorkerPartnerResidence(ctx);
-  const swChildDate = skilledWorkerChildFiling(ctx)?.applicationDate;
+  const swChildFiling = skilledWorkerChildFiling(ctx);
+  const swChildDate = swChildFiling?.applicationDate;
   const childYears = principalSkilledWorkerRoute(ctx).years;
+  // The principal's qualifying period, which the child settles with
+  // (review221-1 risk); a settled principal has none to project.
+  const swChildStart =
+    swChildFiling && 'principal' in swChildFiling
+      ? swChildFiling.principal.start
+      : swChildDate && addYears(swChildDate, -childYears);
   const presence = applicationPresence(ctx.timeline, ctx.simulationDate, L);
   const privateLife = privateLifeQualifying(ctx);
   // Dependants (contracts §15).
@@ -1157,7 +1164,7 @@ function assessCurrentLaw(
       ? [
           {
             years: childBirth ? 0 : childYears,
-            start: swChildDate && addYears(swChildDate, -childYears),
+            start: swChildStart,
             applicationDate: childBirth ? ctx.simulationDate : swChildDate,
             rules: pick('CL-SW-CHILD', 'CL-ENGLISH', 'CL-KOL'),
           },
