@@ -1902,21 +1902,23 @@ function oneOffFacts(ctx: RuleContext) {
 }
 
 /**
- * Not within the SW 19.2(e)(ii) window on any reading: applying after the
- * deadline on a basis that cannot be SW 21.3. `timeline` is as recorded,
- * before any renewal is assumed.
+ * Outside the SW 19.2(e) one-off opportunity on any reading, on a basis that
+ * cannot be SW 21.3: a refusal confirmed (SW 19.2(e)(i)), which only a later
+ * SW 21.3 date escapes (review221-2 risk 2), or applying after the deadline
+ * (SW 19.2(e)(ii)). `timeline` is as recorded, before any renewal is
+ * assumed.
  */
 function missesOneOffWindow(
   timeline: PersonTimeline,
   filing: RuleContext,
   residence: CurrentResidence,
+  refused: boolean,
 ) {
   const basis = fiveYearRows(filing, settlementSalaryRows(filing)!);
+  if (basis.rows.some((row) => row === 'B3' || row === 'BM')) return false;
+  if (refused) return true;
   const { first, occupation } = oneOffDeadlines(timeline, residence, basis);
-  return (
-    filing.simulationDate > (occupation ?? first).date &&
-    !basis.rows.some((row) => row === 'B3' || row === 'BM')
-  );
+  return filing.simulationDate > (occupation ?? first).date;
 }
 
 export const clSwOneOff = defineRule(
@@ -2269,6 +2271,11 @@ function searchFiling(
     location === 'UNKNOWN'
       ? r.status !== 'PASS'
       : r.status === 'FAIL' && SALARY_RULES.includes(r.id);
+  // A refusal confirmed for the date the answers are for (CL-SW-ONE-OFF).
+  const refused =
+    ctx.timeline.skilledWorkerFiveYear?.refused === true &&
+    ctx.simulationDate > REFORM_FROM &&
+    fiveYearAnswers(ctx.timeline, answersDate(ctx))?.refused === true;
   while (residence?.applicationDate) {
     const date = residence.applicationDate;
     const filing = {
@@ -2284,7 +2291,10 @@ function searchFiling(
     ).map((rule) => runRule(rule, filing));
     if (
       !requirements.some(blocks) &&
-      !(reformed(date) && missesOneOffWindow(ctx.timeline, filing, residence))
+      !(
+        reformed(date) &&
+        missesOneOffWindow(ctx.timeline, filing, residence, refused)
+      )
     )
       return { ...residence, requirements };
     const change = retries.find((d) => d > date);

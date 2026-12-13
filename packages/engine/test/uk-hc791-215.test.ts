@@ -2378,3 +2378,46 @@ describe('review221-2 risk 1: the child follows the principal’s Table 3 period
     expect(started(child)).toBe(true);
   });
 });
+
+// Risk 2: refused once, the switch to a nurse job still settles in 5 years
+// once the whole period is in Table 3 (SW 21.3 lifts SW 19.2(e)), so the
+// search goes on to 2029-06-03 instead of 10 years.
+describe('review221-2 risk 2: a refusal leaves a later SW 21.3 date', () => {
+  const episodes = [
+    sw('2022-01-01', '2024-06-30', 60000),
+    sw('2024-07-01', '2031-01-01', 60000, '2237'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const answers = { date: '2027-02-01', refused: true };
+    const a = current(
+      { episodes, skilledWorkerFiveYear: answers },
+      '2027-02-01',
+      locale,
+    );
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2029-06-03' });
+    expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    expect(a.assumptions.join('')).toContain(
+      locale === 'en'
+        ? 'residence continues from 2024-07-01'
+        : '自 2024-07-01 起持续居留',
+    );
+    // The question stays, with its answer, on the date it was asked for.
+    expect(
+      skilledWorkerFiveYearFields(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        '2027-02-01',
+      ),
+    ).toMatchObject({ refused: true, date: '2027-02-01', confirmed: answers });
+    // Without the Table 3 switch the refusal leaves 10 years.
+    const other = current(
+      {
+        episodes: [sw('2022-01-01', '2031-01-01', 60000)],
+        skilledWorkerFiveYear: answers,
+      },
+      '2027-02-01',
+      locale,
+    );
+    expect(other.pathwayYears).toBe(10);
+  });
+});
+
