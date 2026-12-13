@@ -1034,3 +1034,12 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 结果页：Skilled Worker 主申请人的现行法律结论由 5 年连续期决定、最早递交日早于 2027-01-27 时，结果提示加 `result.swHc791Notice`（该日起递交适用 HC 791 的新条件，SRC-814 Implementation p6）。
 - Earned Settlement 栏（review215-1 决定 4）：`ES-TRANSITIONAL-CARE-WORKER` 与 `ES-TRANSITIONAL-HEALTH-EDUCATION` 的群体认定按 SW 21.2(a)–(b)：职业为 care worker（此前可为 Table 3／3a）或全为 Table 3a，连续期首段早于截止点即属群体；否则按申请日推断（CoS 签发日或紧接其前的许可起始日不早于截止点为 `FAIL`，其余 `UNKNOWN`）。PD-036、PD-038、PD-039、PD-650 关闭。review215-2：SW 21.2(a) 改按模拟日前 5 年与连续期起点中较晚者截取的合格期认定（与 `CL-SW-FIVE-YEAR` 同一做法）：合格期内有起始日早于截止点的许可即属群体，全部可推定为截止后申请为 `FAIL`，其余 `UNKNOWN`；`UNKNOWN` 且有许可未填 CoS 签发日时，解释提示补填。
 - 政策核对日期：两套英国规则集的 `asOf` 为 2026-12-11（review215-1 决定 3）。
+- 任务 221（任务 215 合入后复查）：
+  - `skilledWorkerFiveYearFields` 先做 `replaceSuperseded`，问卷、分享过滤、游戏答项与 `evaluate` 读同一组许可（问题 1）。
+  - 5 年合格期的组成按 CR 1.1(b)：可从申请日起 28 天内对申请人最有利的一天倒数，逐个可能的起点判断 rows A、B，任一起点适用即适用；靠较晚起点才适用时，`CL-SW-FIVE-YEAR` 的假设写明自哪天起计，出处加 SRC-008 CR 1.1。`skilledWorkerFiling` 的 5 年递交日不通过时，除许可变更日外，也试"5 年合格期移过各变更日"之日（提前 28 天）（问题 2）。
+  - `CL-SW-FIVE-YEAR`、`CL-SW-ONE-OFF`、5 年连续期段落号、SW 24.3 的 HC 791 说明、问卷"此前被拒"与伴侣的期限判断，都按 5 年候选实际使用的递交日（`skilledWorkerFiling` 的结果；找不到时仍按模拟日或推算的满期日）。`skilledWorkerFiling` 检查递交日的上下文不再回头搜索；默认调用按上下文对象只算一次（风险 4）。
+  - `CL-SW-ONE-OFF` 过期或被拒、只因 Table 3 与 3a 混合（PD-654）可能豁免时挂 PD-654（风险 3）。rows C、D 对 Table 3a 职业也按全国薪级说明 going rate（建议 1）。中文期限写"当日或之前"（建议 2）。
+  - SW 11.1（问题 4）：SOC 不在 SRC-019 时，上一段 Skilled Worker 许可按清单岗位担保（含 2024-04-04 前的 Appendix Shortage Occupation List）且 SOC 相同即满足；按 HC 791 获批的许可，上一段在 2024-04-04 前获批、SOC 不在 SRC-019 且未答清单问题时为未定（不挂 PD，可在上一段许可补答），假设写明本工具未收录旧清单。PD-655 第三种读法仍按 SRC-019 推断上一段许可（第一种读法与旧规则同此推断）。已确认的 Option D／I 只对按 HC 791 获批的许可视为满足 SW 11.1／11.2；删除前获批的许可按第三种读法复算时仍看上一段许可（风险 5）。
+  - dependant：伴侣按 SW 39.1(b) 推算时，伴侣最后一段许可假设续签到本人递交日（风险 1）。主申请人走 10 年路线时，伴侣解释写"本人 5 年、主申请人 10 年"，子女候选的年数与推算起点按主申请人路线；"尚未满期"标注按结论是否依据伴侣或子女规则判断（风险 2）。
+  - Earned Settlement 栏两条过渡规则按 5 年候选实际计算的合格期（Earned Settlement 合格居留截至模拟日的最近 5 年）整体判断 SW 21.2：含非 Skilled Worker 主申请人许可或已知职业不属 SW 21.2(b) 的许可为 `FAIL`，有未填 SOC 的许可为 `UNKNOWN` 并提示补填；SW 21.2(a) 同按这一合格期。当前许可未填 SOC 时，合格期已能排除即 `FAIL`，失败出处为 SRC-814 SW 21.2（问题 3、风险 6）。
+  - 网页日期一步：三问全改回"未知"时清除 `skilledWorkerFiveYear`（建议 3）。
