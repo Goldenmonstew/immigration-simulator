@@ -470,6 +470,17 @@ test('LTR registration hints say what the projected date counts', () => {
     t('ie.hint.registeredPeriods', 'en'),
   );
   expect(t('ie.hint.registeredPeriods')).toContain('结束日留空');
+  // review212-2 risk 3: the list also shows for LTR family or renewal
+  // answers, so the projection is said to be the principal's first
+  // application only.
+  for (const key of [
+    'ie.hint.registeredPeriods',
+    'ie.hint.ltrTo',
+    'ie.hint.grantEvidence',
+  ] as const) {
+    expect(t(key)).toContain('LTR 主申请首次申请时');
+    expect(t(key, 'en')).toContain('For a first LTR application as principal');
+  }
   for (const timeline of ['principalQualifyingPeriods', 'dependentRegisteredPeriods'])
     expect(hint(`ie-ltr-family-${timeline}-1-to`)).toBe(t('ie.hint.to', 'en'));
 });
