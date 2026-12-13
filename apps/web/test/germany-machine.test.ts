@@ -1345,6 +1345,18 @@ test('a later permit without a review of its own does not block a residence-only
       { kind: 'blue-card', from: '2027-06-01', noOtherLossEvent: false },
     ]),
   ).toEqual([['DE-R07', '2028-01-02', false, ['DE-C63-current']]]);
+  // So is one without a start that matches no permit held on the
+  // simulation date: no placeholder takes the later card from it.
+  expect(
+    later(naturalised, [
+      { kind: 'skilled', from: '2023-01-02', ...held },
+      { kind: 'blue-card', noOtherLossEvent: false },
+    ]),
+  ).toEqual([['DE-R07', '2028-01-02', false, ['DE-C63-current']]]);
+  // An empty list of reviews keeps its meaning: no document is held.
+  expect(later(naturalised, [])).toEqual([
+    ['DE-R07', '2028-01-02', false, ['DE-C63-current']],
+  ]);
 });
 
 // A FUTURE pathway's other conditions are assessed on the simulation date,

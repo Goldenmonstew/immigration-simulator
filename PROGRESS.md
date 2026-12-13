@@ -2391,6 +2391,7 @@
 | 3148 | 任务 216 报告补"审核修正（review216-3）"一节：预测说明暂停原因的新增条件与复现用例、政策页样例补居留历史后的待定细节对比、PD-660／661 说明补充及验证结果 | `docs/tasks/reports/216-source-refresh.md` |
 | 3229 | e2e：德国问卷 e2e 的结果页断言改为 2027-05-23 出现两次（一般定居许可的预计满足日期，以及一般入籍新出现的"仅按时间条件推算的日期"）；原断言在严格模式下命中两个元素而失败 | `apps/e2e/tests/germany.spec.ts`、`PROGRESS.md` |
 | 3230 | 任务 211 报告：第 3 节补浏览器抽看范围与规范化答案略去空组的已知限制，第 5 节改写为开 PR 前的状态（全量门禁、构建、e2e 与浏览器抽看的结果） | `docs/tasks/reports/211-state-machine-de.md`、`PROGRESS.md` |
+| 3231 | 审核修正（review211-agy-1 风险 2）：`blockersOn` 的占位核查只在 `titles` 非空时追加（`titles: []` 照引擎原义按无文书核查，不再被占位行冲成 `UNKNOWN`）；`titles` 里已有同种类、没填 `from`、又没匹配到模拟日许可的核查行时，不为该种类的将来许可补占位行，由引擎照原样用这一行核查。测试：将来蓝卡的核查行写 `noOtherLossEvent: false` 但没填 `from` 时 R07 的仅按时间条件日期仍被 `DE-C63-current` 阻断；`titles: []` 加将来蓝卡时同样被阻断；原有两例（只核查模拟日许可）仍不阻断。改坏验证：修前两例都得到 `writeBack: true`、`blockedBy: []`；契约第 6 节德国部分同步写明 | `apps/web/lib/germany-machine.ts`、`apps/web/test/germany-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 
 ## 2026-12-12 任务 217
 
