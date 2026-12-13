@@ -2550,3 +2550,12 @@
 | 3602 | GOV.UK Content API 略过顶层 `updated_at` 与 `links.manual` 对象项的 `public_updated_at`。`links` 缺失或形状异常时继续比较其余数据，其他链接关系的时间戳照常比较。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
 | 3603 | 澄清 SRC-271 e 的最后递交日包含 2027-06-30 当日，2027-07-01 起停止收件，并说明 AIPP 小节仍保留，删去的是页首历史说明。 | `docs/SOURCES.md`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
 | 3604 | 记录任务 223 分组、验证结果与审核意见处理。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+
+## 2026-12-13 任务 220
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3640 | 登记每周来源检查归档的 32 份快照，更新 SRC-458 的特定活動告示 PDF 及网页链接。 | `docs/SOURCES.md`、`apps/web/lib/source-pages.ts`、`apps/web/test/source-page-links.test.ts` |
+| 3641 | 来源检查加入 R1–R5 与正反测试，SRC-091 仅将 PDF 标为 dynamic。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/SOURCES.md` |
+| 3642 | 同步 SRC-660 GPI 新版法语证明与修订记录定位、更新 PSTQ 中英文现行部名，核实邀请与普通递交期限。 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/quebec.ts`、`packages/engine/test/canada-quebec-full.test.ts`、`apps/web/test/canada.test.tsx`、`apps/web/test/source-page-links.test.ts`、`docs/SOURCES.md`、`docs/pending-details.md` |
+| 3643 | 记录分拣 80 项的处理去向、验证结果和待重算基线。 | `docs/tasks/reports/220-source-refresh-2.md` |

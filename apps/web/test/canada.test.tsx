@@ -667,7 +667,7 @@ test('Québec professional-order French documents round-trip and older drafts re
   expect(html).not.toMatch(/<input[^>]*id="ca-whatif-qc-french"/);
 });
 
-// Task 158 #2 (SRC-660 §6.5.6): an accepted French-language secondary
+// Task 158 #2 (SRC-660 §6.5.7.3): an accepted French-language secondary
 // diploma counts as level 9, so its score questions are hidden. Older drafts
 // and share links with scores keep the diploma answer; the hidden scores are
 // neither assessed nor shared, and the comparison page shows no score input.
