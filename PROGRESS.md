@@ -2330,6 +2330,7 @@
 | 3417 | 审核修正（review213-agy1）风险 4：宽松恢复遇到形状不对的容器时列入 `dropped`、状态为 `partial`：永住或归化一侧不是对象列 `jp-pr`、`jp-nat`，路线或再入国路线不是数组列 `jp-routes`，撤销栏日期记录不是对象时它所记的答案连同丢弃并列 `jp-pr-<字段>`。测试补五种损坏 | `apps/web/lib/japan-draft.ts`、`apps/web/test/japan-machine.test.ts`、`PROGRESS.md` |
 | 3418 | 审核修正（review213-agy1）文档：契约第 9.2 节写明范围外答案当作没有；第 9.6 节阻断表与说明补顺延到受理日、归化合法住所与本国法能力的读法、两条路线的特别许可、`jp.nat.nationality-loss` 不阻断的取舍，SRC 定位按快照原文修正（高度人才 SRC-113 2(6)–(7)、SRC-114 第3の6–7，J-Skip 补 SRC-113 2(8)，好品行、配偶子女、国际保护三行补 SRC-110 第22条第2項并列 SRC-113 1(1)、2(1)）；第 9.7 节补形状不对的容器的丢弃规则。任务 213 报告开头改为当前状态，同步过时说法，新增"审核修正（review213-agy1）"一节 | `docs/questionnaire-machine.md`、`docs/tasks/reports/213-state-machine-jp.md`、`PROGRESS.md` |
 | 3419 | agy 正式审核第 2 轮"通过"（只剩按统筹决定保留的 `jp.nat.nationality-loss` 不阻断）；合入 main（任务 217、218，`f16cf1af`），`pnpm baselines:update` 无变化；报告"当前状态"写明两轮 agy 审核结果，"已知限制"补国籍丧失要件的取舍、特别许可满 10 年的阻断与关 JIT 耗时 | `docs/tasks/reports/213-state-machine-jp.md`、`PROGRESS.md` |
+| 3420 | PR #81 合并（合入提交 `6a9b0a31`）：合并前三次合入 main（任务 210、214、211）并重跑 CI；main 的 CI 与两个部署成功，正式站与 GitHub Pages 镜像页脚为"版本 6a9b0a3"，日本 e2e 对正式站 16 项通过。报告补合入提交号、线上核对与日期题替代值两种写法并存的后续建议 | `docs/tasks/reports/213-state-machine-jp.md`、`PROGRESS.md` |
 ## 2026-12-09 任务 211
 
 | # | 改动描述 | 涉及文件 |
