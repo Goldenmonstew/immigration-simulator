@@ -468,14 +468,20 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   // Counting unconfirmed time too may get there sooner. Only said; the date
   // and status stay those of the time counted for certain.
   const sooner = reached && reachedOn([...possible, ...gap.possible], a.day);
-  const unconfirmed = short && !reached && registeredMonths(
+  // Not reached for certain: partial months of split confirmed registration
+  // may still make up the last month, with no settled count (PD-335), or
+  // only unconfirmed time may.
+  const horizon = addYears(a.day, HORIZON_YEARS);
+  const partial = short && !reached &&
+    registeredMonths(certain, horizon, p.months) === undefined;
+  const unconfirmed = short && !reached && !partial && registeredMonths(
     [...possible, ...gap.possible],
-    addYears(a.day, HORIZON_YEARS),
+    horizon,
     p.months,
   ) !== false;
   const residenceCheck = a.timeRequirement(
     'C01',
-    pendingRenewal || unconfirmed ? undefined : met,
+    pendingRenewal || partial || unconfirmed ? undefined : met,
     a.L(
       `须累计 ${p.months} 个月合格 Stamp 1／4 登记；按 IRP 或护照章有效期去重，空档不计。ICT、家庭等基础不可替代合格就业许可（PD-335）。`,
       `Accumulate ${p.months} months of qualifying Stamp 1 or 4 registration, deduplicating IRP or stamp periods and excluding gaps. ICT, family and other excluded bases do not substitute for employment permission (PD-335).`,
@@ -491,6 +497,11 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
               ` Counting registration, extensions or gaps not yet confirmed as well, they may be complete as early as ${sooner}.`,
             )
           : '')
+      : partial
+        ? a.L(
+            ` 按所填登记，已确认的登记日后能否满 ${p.months} 个月，取决于分段登记的零头天数怎样折成整月；折算口径未定（PD-335），结果待确认。`,
+            ` Counting the registration as entered, whether the confirmed registration later makes up the ${p.months} months depends on how the partial months of split periods are counted, which is not settled (PD-335), so the result is unknown.`,
+          )
       : unconfirmed
         ? a.L(
             ` 日后只有算上尚未确认的登记、延期或空档才可能满 ${p.months} 个月，结果待确认。`,

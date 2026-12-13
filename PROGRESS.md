@@ -2330,6 +2330,7 @@
 | 3317 | 任务 212 按用户要求暂停：报告新增第 5 节"当前进度与下一步"，写明停在审核修正第 2 轮（review212-1）之后，分支只在本地、没有推送也没有开 PR；本任务经 claude-api 花费约 6.97 美元；接着做的是审核第 2 轮、合入 origin/main 并重算基线、门禁与全量 e2e、开 PR、agy 恢复后正式审核、CI 通过后合并并核对线上 | `docs/tasks/reports/212-state-machine-ie.md` |
 | 3318 | 任务 212 继续：合入 origin/main（任务 215、216，合并提交 0997f04d，没有冲突，重算基线无变化），门禁与全量 e2e（243 项）通过，浏览器走完一般入籍问卷；审核第 2 轮（Claude Opus 子 agent 只读）通过，契约补列 `irelandSectionFieldIds`，报告补第 2 轮审核记录与已知限制，第 5 节改为当前进度 | `docs/questionnaire-machine.md`、`docs/tasks/reports/212-state-machine-ie.md` |
 | 3319 | 审核修正（review212-2 问题 1）：LTR 主申请 C01 的推算纳入评估日当天或以后开始的登记（从起始日算起），推算日与"日后只靠未确认时段"的查找上界由评估日后 60 个月改为评估日后 `HORIZON_YEARS`（10 年，与其他爱尔兰计时相同）；评估日当天的月数照旧只算到前一日，C02 与特殊身份判断仍只看已开始的登记。引擎测试补当天开始的登记（2031-11-23）、接续前一日结束的登记（2027-01-01）、未来登记（2032-01-01，另一条件不满足时只给时间日期）、证明留空（待确认并说明原因）、10 年边界与 C02；状态机测试补当天登记的 `filing` 与未来登记的 `timeOnly`；改坏验证（恢复跳过、上界改为 5 年、C02 不限已开始）各有失败；契约推算一段同步。顺带把追加在文末的 3318 行移回本节 | `packages/engine/src/ireland-full/ltr.ts`、`packages/engine/test/ireland-full.test.ts`、`apps/web/test/ireland-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 3320 | 审核修正（review212-2 风险 2）：LTR 主申请 C01 在评估日不满、确认的登记按所填起止日推算到 10 年上界仍只落在零头月折算的不确定区间（`registeredMonths` 为 `undefined`）时，说明改为"已确认的登记日后能否满 60 个月，取决于分段登记的零头天数怎样折成整月；折算口径未定（PD-335），结果待确认"，不再写成"只有算上尚未确认的登记……"；状态仍为待确认、不给日期。引擎测试补两段已确认、合计 59 个月零 29 天的拆分登记（中英文）；改坏验证（不区分零头）失败；契约推算一段同步 | `packages/engine/src/ireland-full/ltr.ts`、`packages/engine/test/ireland-full.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |

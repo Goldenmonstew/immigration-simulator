@@ -4400,6 +4400,32 @@ describe('LTR registration months projected', () => {
     ).toBeUndefined();
   });
 
+  // review212-2 risk 2: confirmed registration that later falls in the
+  // partial-month range is unknown for that reason, not for unconfirmed time.
+  test('confirmed registration ending in the partial-month range says so', () => {
+    // 24 months and 18 days, then 35 months and 11 days to 2026-12-30:
+    // 59 months and 29 days in all (PD-335).
+    const periods = [
+      { from: '2017-01-15', to: '2019-02-01', basis: 'gep', evidence: true },
+      { from: '2024-01-20', to: '2026-12-30', basis: 'gep', evidence: true },
+    ] as const;
+    const split = principal([...periods]);
+    expect(split).toMatchObject({ status: 'UNKNOWN', earliestDate: undefined });
+    expect(c01(split)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-335'],
+    });
+    expect(c01(split)?.explanation).toContain(
+      'depends on how the partial months of split periods are counted',
+    );
+    expect(c01(split)?.explanation).not.toContain('not yet confirmed');
+    expect(
+      principal([...periods], {}, { locale: 'zh-CN' }).checks.find(
+        (check) => check.id === 'IE-C01',
+      )?.explanation,
+    ).toContain('零头天数怎样折成整月');
+  });
+
   test('partial months of split periods count only once they certainly make a month', () => {
     // 24 months and 18 days, then a registration from 2023-01-20: from
     // 2025-12-30 the days might make up the last month, from 2026-01-02
