@@ -2577,6 +2577,7 @@
 | 3639 | 审核修正（Codex review221-2 风险 2）：候选递交日搜索读取已确认的"曾被拒"答项（按答项绑定日），非 SW 21.3 的 5 年候选因 SW 19.2(e)(i) 跳过，继续向后找合格期全部为 Table 3 职业、不受这一限制的日期，找不到才落到 10 年（`missesOneOffWindow` 增加 `refused` 参数）。审核复现（普通许可 2022-01-01 起、2024-07-01 转护士 2237、£60,000，模拟 2027-02-01 答曾被拒）：由 10 年 2031-12-04 改为 5 年 2029-06-03（SW 21.3，自 2024-07-01 起），曾被拒的题目和答项仍留在 2027-02-01；无 Table 3 换岗时仍为 10 年。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3710 | 审核修正（Codex review221-2 建议）：已确认曾被拒且合格期不可能属 SW 21.3 时，CL-SW-ONE-OFF 的 FAIL 说明只写拒签限制（SW 19.2(e)(i)）与 10 年出路，不再列出满期日、另一截止日与 PD-662 读法；可能属 SW 21.3 时说明不变。审核复现（care worker，模拟 2029-01-05 答曾被拒）：说明为"已有 2027-01-27 起递交的 Skilled Worker 定居申请被拒，不能再按 5 年申请（SW 19.2(e)(i)）。之后可按 10 年合格期申请（SW 21.1(b)）。"。引擎回归（中英文，逐字） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3711 | 审核修正（Codex review221-2）收尾：按 Prettier 格式化本轮新增的引擎回归测试，不改断言 | `packages/engine/test/uk-hc791-215.test.ts` |
+| 3712 | 任务 221 报告补"审核修正（Codex review221-2）"一节（逐条处理表、按用例列快照差异、门禁结果），`docs/contracts.md` §22 补本轮要点 | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md` |
 ## 2026-12-13 任务 223
 
 | # | 改动描述 | 涉及文件 |
