@@ -158,12 +158,23 @@ export function SkilledWorkerFiveYearFields({
   );
   if (!fields) return null;
   const answers = fields.confirmed;
-  const patch = (change: Partial<SkilledWorkerFiveYear>) =>
+  const patch = (change: Partial<SkilledWorkerFiveYear>) => {
+    const next = { ...answers, date, ...change };
     dispatch({
       type: 'timeline',
       principal: !!principal,
-      patch: { skilledWorkerFiveYear: { ...answers, date, ...change } },
+      // Every question back to unknown leaves no answer to carry to another
+      // date (task 221, suggestion 3).
+      patch: {
+        skilledWorkerFiveYear:
+          next.refused === undefined &&
+          next.appliedBefore === undefined &&
+          next.careEarnings === undefined
+            ? undefined
+            : next,
+      },
     });
+  };
   const prefix = `${principal ? 'principal-' : ''}sw-five-year`;
   const values = {
     from: cl.values.skilledWorkerEarnedSettlementFrom.value,

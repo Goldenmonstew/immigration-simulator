@@ -733,6 +733,49 @@ describe('task 221', () => {
     },
   );
 
+  // Suggestion 3: setting every question back to unknown clears the answers,
+  // so a later change of date does not ask to confirm them again.
+  test('suggestion 3: all answers back to unknown leave nothing to review', () => {
+    const select = (draft: Draft, dispatch = vi.fn()) => {
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, 'en', dispatch),
+      });
+      return (function find(
+        node: unknown,
+      ): { props: Record<string, unknown> } | undefined {
+        if (!node || typeof node !== 'object') return undefined;
+        const props = (node as { props?: Record<string, unknown> }).props;
+        if (props?.id === 'sw-five-year-care-earnings' && props.onChange)
+          return node as { props: Record<string, unknown> };
+        const children = props?.children;
+        for (const child of Array.isArray(children) ? children : [children]) {
+          const found = find(child);
+          if (found) return found;
+        }
+        return undefined;
+      })(element);
+    };
+    const reset = (answers: Draft['timeline']['skilledWorkerFiveYear']) => {
+      const draft = careWorker();
+      draft.timeline.skilledWorkerFiveYear = answers;
+      const dispatch = vi.fn();
+      (select(draft, dispatch)!.props.onChange as (event: unknown) => void)({
+        target: { value: '' },
+      });
+      return draftReducer(draft, dispatch.mock.calls[0][0]);
+    };
+    const cleared = reset({ date: '2028-03-01', careEarnings: true });
+    expect(cleared.timeline.skilledWorkerFiveYear).toBeUndefined();
+    cleared.simulationDate = '2028-04-01';
+    const markup = renderToStaticMarkup(<DateStep form={form(cleared)} />);
+    expect(markup).not.toContain('Your earlier answers were for a different date');
+    // Another answer still given is kept.
+    expect(
+      reset({ date: '2028-03-01', refused: false, careEarnings: true }).timeline
+        .skilledWorkerFiveYear,
+    ).toEqual({ date: '2028-03-01', refused: false });
+  });
+
   // Problem 4: the list question points to the earlier Shortage Occupation
   // List for a CoS from before 2024-04-04.
   test.each(locales)(
