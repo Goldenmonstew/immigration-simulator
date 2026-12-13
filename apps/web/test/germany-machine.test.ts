@@ -1761,7 +1761,7 @@ test('stored drafts restore intact, migrated, partly or not at all, listing drop
   });
   expect(damaged.draft).not.toHaveProperty('trips');
   expect(damaged.draft?.common).not.toHaveProperty('passport');
-  // Only a number list stores a blank row as null; a null choice is dropped.
+  // Only a number list holds a blank row as null; a null choice is dropped.
   expect(
     restore({
       ...stored.draft,

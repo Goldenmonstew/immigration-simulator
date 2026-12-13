@@ -171,7 +171,7 @@
 
 ### `07eaa42d` `Fix: 德国宽松读取把选项列表里的 null 行列入丢弃的答案`
 
-- `cleanField` 跳过 `null` 而不记入 `dropped` 只限 `number-list`、`integer-list`（存储时数字列表的空行写为 `null`）；`choice-list` 的 `null` 行按题目 ID（`<题目>-<行号>`）列入 `dropped`。
+- `cleanField` 跳过 `null` 而不记入 `dropped` 只限 `number-list`、`integer-list`（草稿里数字列表的空行是 `null`；存储时这些空行不存，只有内存草稿、隐藏步骤残留或旧版 `NaN` 序列化后才会读到）；`choice-list` 的 `null` 行按题目 ID（`<题目>-<行号>`）列入 `dropped`。
 
 ### 本轮报告与契约的提交 `Docs: 任务 211 报告记 agy 正式审核的处理`
 

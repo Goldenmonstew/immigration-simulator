@@ -2402,3 +2402,4 @@
 | --- | --- | --- |
 | 3150 | 复查每周来源检查遗留的 SRC-271：canada.ca 恢复可抓取，SRC-271 e 登记 `2026-12-08-ca-pnp-federal-intake.html`（页面 2026-12-08 版，68,956 B）。正文变化为删去 AIPP 历史段、新增 Rural Community Immigration Pilot 2026-12-31 停发推荐、2027-06-30 前收件、转为常设 Rural Community Immigration Program（推荐证书 12 个月）；本项目引用的省提名确认有效期段与 AIP 背书有效期段未变，规则与结果不变。d（welcomebc）只多了 12-16 网站维护公告，不登记新快照 | `docs/SOURCES.md` |
 | 3151 | 任务 217 报告 `docs/tasks/reports/217-ca-ircc-refresh.md`：四段，含 SRC-271 e 的正文变化与所引两段未变的比对、d 只多维护公告；SRC-247（IRD 全站维护，HTTP 503）与 SRC-435（Cloudflare 验证不出页面，按约定不绕过）仍无法比较 | `docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3235 | agy 续审 review211-agy-2 结论通过；按其风险 1 改准说明：草稿里数字列表的空行是 `null`、存储时不存（代码注释、测试注释与报告 `07eaa42d` 一条），不改行为 | `apps/web/lib/germany-machine.ts`、`apps/web/test/germany-machine.test.ts`、`docs/tasks/reports/211-state-machine-de.md`、`PROGRESS.md` |
