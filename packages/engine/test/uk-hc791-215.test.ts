@@ -1401,3 +1401,72 @@ describe('review215-2 risk 3 and suggestion 2: the partner under SW 39.1(b)', ()
     },
   );
 });
+
+// Task 221: the post-merge review of task 215.
+
+// Problem 1: a further grant replaces the earlier one (replaceSuperseded), so
+// the questions and the sharing filter read the permissions as evaluate does.
+describe('task 221 problem 1: the HC 791 questions read the replaced permissions', () => {
+  // Moved to a care job five months into a five-year grant.
+  const moved = (answers?: PersonTimeline['skilledWorkerFiveYear']) => ({
+    episodes: [
+      sw('2022-01-01', '2027-01-01', 35000, '2136'),
+      sw('2022-06-01', '2027-06-01', 26000, '6135'),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+  // Renewed early: the grant held on 2027-01-27 ends on 2027-05-31.
+  const renewed = (answers?: PersonTimeline['skilledWorkerFiveYear']) => ({
+    episodes: [
+      sw('2021-01-01', '2028-01-01', 60000),
+      sw('2027-06-01', '2030-06-01', 60000),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+
+  test.each(locales)(
+    '%s: the row A earnings are asked, kept and read for a care job that replaced the earlier grant',
+    (locale) => {
+      const date = '2027-06-01';
+      const answers = { date, refused: false, careEarnings: true };
+      expect(
+        skilledWorkerFiveYearFields(timeline(moved()), date),
+      ).toMatchObject({ refused: true, careEarnings: true });
+      expect(
+        activeSkilledWorkerFiveYear(timeline(moved(answers)), date),
+      ).toEqual(answers);
+      const met = current(moved(answers), date, locale);
+      expect(met).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+      expect(rule(met, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+        locale === 'en'
+          ? 'row A, care worker under the transitional arrangement'
+          : 'row A，过渡安排下的 care worker',
+      );
+      // Unanswered, the earnings the engine reads are the ones asked for.
+      expect(current(moved({ date, refused: false }), date, locale).outcome).toBe(
+        'INSUFFICIENT_INFORMATION',
+      );
+    },
+  );
+
+  test.each(locales)(
+    '%s: the refusal is neither asked nor kept once the replaced grant has expired',
+    (locale) => {
+      const date = '2027-08-01';
+      expect(skilledWorkerFiveYearFields(timeline(renewed()), date)).toBe(
+        undefined,
+      );
+      expect(
+        activeSkilledWorkerFiveYear(
+          timeline(renewed({ date, refused: false })),
+          date,
+        ),
+      ).toBeUndefined();
+      const late = rule(current(renewed(), date, locale), 'CL-SW-ONE-OFF');
+      expect(late).toMatchObject({
+        status: 'FAIL',
+        explanation: expect.stringContaining('2027-05-31'),
+      });
+    },
+  );
+});

@@ -685,3 +685,51 @@ describe('review215-2', () => {
     },
   );
 });
+
+// Task 221: the post-merge review of task 215.
+describe('task 221', () => {
+  const selects = (draft: Draft, locale: Locale = 'en') =>
+    [
+      ...renderToStaticMarkup(<DateStep form={form(draft, locale)} />).matchAll(
+        /<select id="(sw-five-year-[a-z-]+)"/g,
+      ),
+    ].map((match) => match[1]);
+
+  // Problem 1: a further grant replaces the earlier one, so the questions and
+  // the sharing filter follow the permissions the engine reads.
+  test.each(locales)(
+    'problem 1: the questions and the shared answers follow the replaced permissions (%s)',
+    (locale) => {
+      const moved = base('2027-06-01');
+      moved.timeline.episodes = [
+        job('2022-01-01', '2027-01-01', 35000),
+        job('2022-06-01', '2027-06-01', 26000, '6135'),
+      ];
+      expect(selects(moved, locale)).toEqual([
+        'sw-five-year-refused',
+        'sw-five-year-care-earnings',
+      ]);
+      moved.timeline.skilledWorkerFiveYear = {
+        date: '2027-06-01',
+        refused: false,
+        careEarnings: true,
+      };
+      expect(
+        readBacks(moved, locale, ['CL-SW-FIVE-YEAR', 'CL-SW-ONE-OFF']),
+      ).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+
+      const renewed = base('2027-08-01');
+      renewed.timeline.episodes = [
+        job('2021-01-01', '2028-01-01', 60000),
+        job('2027-06-01', '2030-06-01', 60000),
+      ];
+      expect(selects(renewed, locale)).toEqual([]);
+      renewed.timeline.skilledWorkerFiveYear = {
+        date: '2027-08-01',
+        refused: false,
+      };
+      const late = readBacks(renewed, locale, ['CL-SW-ONE-OFF'], false);
+      expect(late.rules[0]?.status).toBe('FAIL');
+    },
+  );
+});

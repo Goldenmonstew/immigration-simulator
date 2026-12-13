@@ -2540,3 +2540,9 @@
 | --- | --- | --- |
 | 3154 | 来源检查忽略 GOV.UK 页面元数据 "Updated:" 一项的日期（只认带 "See all updates" 的 dd.gem-c-metadata__definition）与 Content API 的 `updated_at`、`links.*[].public_updated_at`，附测试；每次 Statement of Changes 不再让 Immigration Rules 26 个快照一起报正文变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3155 | 任务 218 报告 `docs/tasks/reports/218-govuk-updated-rule.md` | `docs/tasks/reports/218-govuk-updated-rule.md` |
+
+## 2026-12-13 任务 221
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3170 | 任务 215 合入后复查（问题 1）：`skilledWorkerFiveYearFields` 先按 `replaceSuperseded` 截断被新许可替代的旧许可，再判断 HC 791 各问的显隐；问卷、分享过滤（`activeSkilledWorkerFiveYear`）与游戏答项因此与引擎读同一组许可。提前换岗、提前续签时不再漏问 row A 收入、也不再问已过期的"此前被拒"。引擎、网页回归各一组（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |

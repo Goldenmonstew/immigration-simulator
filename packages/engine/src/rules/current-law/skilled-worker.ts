@@ -16,6 +16,7 @@ import {
   episodeOn,
   currentResidence,
   permissionChanges,
+  replaceSuperseded,
   settledBy,
   timelineAtFiling,
 } from '../../residence';
@@ -1820,9 +1821,12 @@ export function skilledWorkerFiveYearFields(
   timeline: PersonTimeline,
   date: IsoDate,
 ) {
-  if (!onSkilledWorker(timeline, date) || !underEarnedSettlementRules(date))
+  // The permissions as evaluate reads them: a further grant replaces the
+  // earlier one (task 221, problem 1).
+  const granted = replaceSuperseded(timeline);
+  if (!onSkilledWorker(granted, date) || !underEarnedSettlementRules(date))
     return undefined;
-  const ctx = { timeline, simulationDate: date };
+  const ctx = { timeline: granted, simulationDate: date };
   const basis =
     skilledWorkerResidence(ctx)?.applicationDate === date
       ? fiveYearRows(ctx, settlementSalaryRows(ctx)!)
