@@ -4311,6 +4311,15 @@ describe('LTR registration months projected', () => {
     expect(
       explanation([{ from: '2022-01-01', to: '2026-06-30', basis: 'gep', evidence: true }]),
     ).not.toContain(end);
+    // review212-2 risk 3: nor is one ending on the assessment day, or one
+    // on a basis that Yes would not confirm.
+    expect(
+      explanation([{ from: '2022-01-01', to: day, basis: 'gep', evidence: true }]),
+    ).not.toContain(end);
+    for (const basis of ['multi-site-doctor', 'uncertain'] as const)
+      expect(
+        explanation([{ from: '2022-01-01', to: '2026-12-30', basis, evidence: true }]),
+      ).not.toContain(end);
     // With a date projected, neither is said.
     const dated = explanation([...ongoing]);
     expect(dated).not.toContain(evidence);
@@ -4398,6 +4407,69 @@ describe('LTR registration months projected', () => {
         'C02',
       ),
     ).toBeUndefined();
+  });
+
+  // review212-2 risk 3: a sooner date that rests on the registration gap
+  // after the last automatic extension lists PD-555, which leaves the gap
+  // open, though C01 and the date stand.
+  test('a sooner date from the renewal gap lists PD-555', () => {
+    const period = { from: '2019-02-01', to: '2021-09-30' } as const;
+    const gap = (answer?: 'returned-on-new-permission') =>
+      principal(
+        [
+          {
+            ...period,
+            basis: 'csep',
+            evidence: true,
+            // No automatic extension: only the gap after the last one is open.
+            covidExtensionEvidence: { ...period, covered: false, through: '2022-05-31' },
+            renewalGapEvidence: answer && {
+              registrationFrom: period.from,
+              registrationTo: period.to,
+              from: '2022-06-01',
+              to: '2023-02-28',
+              answer,
+            },
+          },
+          { from: '2023-03-01', basis: 'employment-stamp4', evidence: true },
+        ],
+        {},
+        { simulationDate: '2023-03-02' },
+      );
+    const open = gap();
+    expect(c01(open)).toMatchObject({ status: 'NOT_MET', pendingDetails: ['PD-555'] });
+    expect(c01(open)?.explanation).toContain('complete on 2025-07-01');
+    expect(c01(open)?.explanation).toContain('as early as 2024-10-01');
+    expect(open.pendingDetails).toContain('PD-555');
+    // A gap confirmed as spent abroad counts for nothing.
+    const excluded = gap('returned-on-new-permission');
+    expect(c01(excluded)).not.toHaveProperty('pendingDetails');
+    expect(c01(excluded)?.explanation).toContain('complete on 2025-07-01');
+    expect(c01(excluded)?.explanation).not.toContain('as early as');
+    // A sooner date from unconfirmed registration alone does not list it,
+    // also where that registration covers the gap.
+    const unconfirmed = principal([
+      { from: '2018-01-01', to: '2018-12-31', basis: 'gep' },
+      ...ongoing,
+    ]);
+    expect(c01(unconfirmed)?.explanation).toContain('as early as');
+    expect(c01(unconfirmed)).not.toHaveProperty('pendingDetails');
+    const covered = principal(
+      [
+        {
+          ...period,
+          basis: 'csep',
+          evidence: true,
+          covidExtensionEvidence: { ...period, covered: false, through: '2022-05-31' },
+        },
+        { from: period.from, to: '2023-02-28', basis: 'gep' },
+        { from: '2023-03-01', basis: 'employment-stamp4', evidence: true },
+      ],
+      {},
+      { simulationDate: '2023-03-02' },
+    );
+    expect(c01(covered)?.explanation).toContain('as early as 2024-02-01');
+    expect(c01(covered)).not.toHaveProperty('pendingDetails');
   });
 
   // review212-2 risk 2: confirmed registration that later falls in the

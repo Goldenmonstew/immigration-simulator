@@ -430,9 +430,12 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
     if (period.basis === 'ict' || period.basis === 'other-excluded') continue;
     const { from, evidence } = principalPeriodFacts(data, period);
     // A Multi-Site doctor or uncertain basis stays unconfirmed either way.
-    evidenceBlank ||= period.evidence === undefined && evidence === undefined &&
+    const confirmable =
       period.basis !== 'multi-site-doctor' && period.basis !== 'uncertain';
-    endsAhead ||= evidence !== false && !!period.to && period.to >= a.day;
+    evidenceBlank ||= confirmable && period.evidence === undefined &&
+      evidence === undefined;
+    endsAhead ||= confirmable && evidence !== false && !!period.to &&
+      period.to > a.day;
     // Registration from the assessment day on counts towards the projection
     // only (the months on the day end the day before); C02 reads what has
     // started.
@@ -468,6 +471,10 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   // Counting unconfirmed time too may get there sooner. Only said; the date
   // and status stay those of the time counted for certain.
   const sooner = reached && reachedOn([...possible, ...gap.possible], a.day);
+  // A sooner date that rests on the gap after the last extension is open on
+  // PD-555 as well.
+  const soonerByGap = !!sooner && sooner < reached && gap.possible.length > 0 &&
+    reachedOn(possible, a.day) !== sooner;
   // Not reached for certain: partial months of split confirmed registration
   // may still make up the last month, with no settled count (PD-335), or
   // only unconfirmed time may.
@@ -523,6 +530,8 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
     ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
     reached,
   );
+  // Listed although C01 is not unknown: the date it gives stands.
+  if (soonerByGap) residenceCheck.pendingDetails = ['PD-555'];
   if (consideredExtensions)
     residenceCheck.sources = [
       ...residenceCheck.sources,
