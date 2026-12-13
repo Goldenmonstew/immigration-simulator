@@ -124,8 +124,8 @@ test('the New Zealand machine imports only New Zealand and shared pure modules',
     const code = readFileSync(join(web, file), 'utf8');
     // Side-effect imports are followed; a dynamic import fails.
     expect(code, file).not.toMatch(/\bimport\s*\(/);
-    for (const [, type, from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?(?:[^;]*?from\s+)?'([^']+)';/gms,
+    for (const [, type, , from] of code.matchAll(
+      /^(?:import|export)\s+(type\s+)?(?:[^;]*?from\s+)?(['"])([^'"]+)\2;/gms,
     )) {
       if (type) continue;
       if (from.startsWith('.'))
