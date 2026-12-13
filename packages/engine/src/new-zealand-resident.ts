@@ -2481,7 +2481,8 @@ function standardProjection(ctx: NzContext, record: ResidentRecord) {
     : undefined;
 }
 
-// Only the standard projection (RV2.5, RV2.5.1) gives a date for the time
+// A pathway met today gives today, whatever the route. Otherwise only the
+// standard projection (RV2.5, RV2.5.1) gives a date for the time
 // requirements alone: investors, linked applicants, residents on arrival from
 // Australia and an expired visa have none. The Australian basis is the one
 // prvPath assessed (`australian`), only ever for the principal. With
@@ -2499,6 +2500,7 @@ function prvTimeDateOf(
   australian: ReturnType<typeof australianPrvEvidence>,
   answeredOn = ctx.date,
 ) {
+  if (path.status === 'MET') return ctx.date;
   const pr = answers.prv ?? {};
   if (
     australian !== undefined ||
@@ -2563,6 +2565,10 @@ export function residentPathways(
     pilot?.result.pathways.find((item) => item.id === id);
   const permanent = prvPath(ctx, answers, record, find('NZ-PRV'));
   const australian = australianPrvEvidence(ctx, answers, record);
+  const principal =
+    australian === undefined
+      ? permanent
+      : prvPath(ctx, answers, record, undefined, australian);
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
   return [
@@ -2570,12 +2576,8 @@ export function residentPathways(
     jointPrvPath(
       ctx,
       answers,
-      explain(
-        australian === undefined
-          ? permanent
-          : prvPath(ctx, answers, record, undefined, australian),
-      ),
-      prvTimeDateOf(ctx, answers, record, pilot, permanent, australian),
+      explain(principal),
+      prvTimeDateOf(ctx, answers, record, pilot, principal, australian),
     ),
     explain(
       citizenshipPath(

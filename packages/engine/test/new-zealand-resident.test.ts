@@ -2734,6 +2734,35 @@ describe('the date the time requirements alone are met', () => {
       }
     });
 
+    // agy214-1: a principal who can apply today joins on that day whatever
+    // their route, so an investor (RV2.10) waits for the partner's date.
+    it('takes a member’s later date when the principal can apply today', () => {
+      const own = prv(prvReady, {
+        ...application,
+        dateOfBirth: partner.dateOfBirth,
+      }).earliestDate!;
+      const investor = (member?: Included) =>
+        prv(
+          { category: 'migrant-investor' },
+          {
+            common: {
+              ...base.common,
+              dependants: member ? [member] : [],
+            },
+          },
+        );
+      expect(investor().status).toBe('MET');
+      const path = investor({
+        ...partner,
+        prvApplication: {
+          ...application,
+          prv: { ...memberPrv, conditions: 'outstanding' },
+        },
+      });
+      expect(check(path, 'NZ-P2-PARTNER').status).toBe('NOT_MET');
+      expect(time(path)).toEqual(['NOT_MET', undefined, 'FUTURE', own]);
+    });
+
     it('is not given when an own date rests on investment and the joint date falls after its suspension', () => {
       // The principal's own date rests on investment (RV2.5.10) before it is
       // suspended (RV2.5 Note, 2027-05-30); by the partner's date the
