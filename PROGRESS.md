@@ -2336,6 +2336,7 @@
 | 3523 | 审核修正（agy214-1 风险 4）：`prvTimeDateOf` 开头判断路径今天已是 `MET` 就给评估日，不论走哪条路线；`residentPathways` 传入实际的主申请人路径（澳大利亚依据时为按该依据评估的路径），所以投资类、澳大利亚依据等今天已可递交的主申请人与尚未满期的独立伴侣同表时，按伴侣的日期参与比较并按那一天复核，不再整个不给。测试：投资类主申请人今天 `MET`、境内获批独立伴侣附加条件未满足时，同表给伴侣的日期（2028-02-29）。改坏验证：去掉这一判断时该项失败。基线无变化 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`PROGRESS.md` |
 | 3524 | 审核修正（agy214-1 建议 3）：新西兰的两项依赖图守护测试（引擎 `index.test.ts`、网页 `new-zealand-machine.test.ts`）的导入正则同时认单引号与双引号（引号用反向引用配对），加拿大那项不动。改坏验证：在 `new-zealand-full.ts`、`new-zealand-draft.ts` 开头各临时加一行双引号的副作用导入（`import "./canada";`、`import "./canada-machine";`），两项各自失败，删掉后通过 | `packages/engine/test/index.test.ts`、`apps/web/test/new-zealand-machine.test.ts`、`PROGRESS.md` |
 | 3525 | 审核修正（agy214-1，只改文档）：契约文档新西兰小节写明按那一天重算与同表复核时所在地按已录入行程换成那一天的（推不出时去掉，`nzRequestOn`）、主申请人或家属今天已可递交时按评估日参与比较、家属的年限满期日不看澳大利亚依据，以及单人按推算日给时假定税务（IRD 证明、协定居民）与经营方式（RV2.5.15，经营月数与认证账目）证据在那一天仍成立（风险 3）。报告新增"审核修正（agy214-1）"一节（含与 brief"去掉"写法的差别及理由），第 0 节进度（agy 第 1 轮"需要修改"，已修，待 agy 复核）、1.3、1.7（风险 3、风险 5 记为已知限制，澳大利亚依据主申请人复核的限制）、第 2–4 节同步；第 4 节记风险 2"统筹决定：接受"、建议 4 不做，第 11 条改为已修，新增 what-if 所在地改写可统一的建议 | `docs/questionnaire-machine.md`、`docs/tasks/reports/214-state-machine-nz.md`、`PROGRESS.md` |
+| 3526 | 合并准备：合入 main（任务 217、218，`257ebd80`，无冲突，基线无变化）；agy 第 2 轮复核"通过"；报告第 0 节同步，合入提交号由统筹合并后在下一份进度记录中补 | `docs/tasks/reports/214-state-machine-nz.md`、`PROGRESS.md` |
 
 ## 2026-12-11 任务 215
 
