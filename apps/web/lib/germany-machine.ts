@@ -1167,7 +1167,8 @@ function cleanField(
       if (!Array.isArray(value)) return read.reject(id);
       const rows = value.filter(
         (row, index) =>
-          row !== null &&
+          // A number list stores a blank row as null.
+          (row !== null || field.type === 'choice-list') &&
           ((field.type === 'choice-list'
             ? isOption(field.options, row)
             : typeof row === 'number' && Number.isFinite(row)) ||

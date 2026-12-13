@@ -1761,6 +1761,27 @@ test('stored drafts restore intact, migrated, partly or not at all, listing drop
   });
   expect(damaged.draft).not.toHaveProperty('trips');
   expect(damaged.draft?.common).not.toHaveProperty('passport');
+  // Only a number list stores a blank row as null; a null choice is dropped.
+  expect(
+    restore({
+      ...stored.draft,
+      common: {
+        ...stored.draft.common,
+        household: {
+          ...stored.draft.common.household,
+          members: ['single', null],
+        },
+      },
+      citizenship: { criminalRecord: { kind: 'fines', dayRates: [10, null] } },
+    }),
+  ).toMatchObject({
+    status: 'partial',
+    draft: {
+      common: { household: { members: ['single'] } },
+      citizenship: { criminalRecord: { kind: 'fines', dayRates: [10] } },
+    },
+    dropped: ['de-common-household-members-1'],
+  });
   // A finished draft that fails a step it shows reopens there.
   const finished = restore({
     ...stored.draft,
