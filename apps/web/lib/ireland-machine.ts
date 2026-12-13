@@ -450,6 +450,18 @@ const shownState = (children: Question[]): AnswerState =>
     : 'unanswered';
 const listState = (value: unknown): AnswerState =>
   !Array.isArray(value) ? 'unanswered' : value.length ? 'answered' : 'none';
+// "None" for a list or multiple choice without entries: an empty answer.
+// Taking it back leaves the question unanswered; where none was not
+// confirmed, it changes nothing.
+const noneAnswer = (value: unknown[] | undefined, write: Write) =>
+  (none: boolean) =>
+    value?.length
+      ? undefined
+      : none
+        ? write([])
+        : value
+          ? write(undefined)
+          : undefined;
 
 function handle(ctx: Context, id: string, handlers: Handlers) {
   ctx.handlers?.set(id, handlers);
@@ -635,8 +647,7 @@ function fieldQuestion(
           // confirming there are none records an empty answer.
           return write(next.length ? [...next] : undefined);
         },
-        none: (none) =>
-          chosen?.length ? undefined : write(none ? [] : undefined),
+        none: noneAnswer(chosen, write),
       });
       return {
         ...question,
@@ -743,8 +754,7 @@ function fieldQuestion(
       handle(ctx, id, {
         // A new row stays blank until the step is submitted.
         add: () => write([...(items ?? []), '']),
-        none: (none) =>
-          items?.length ? undefined : write(none ? [] : undefined),
+        none: noneAnswer(items, write),
       });
       const rows = (items ?? []).map((item, index): Question => {
         const rowId = `${id}-${index}`;
@@ -814,8 +824,7 @@ function fieldQuestion(
       const rows = Array.isArray(value) ? (value as unknown[]) : undefined;
       handle(ctx, id, {
         add: () => write([...(rows ?? []), {}]),
-        none: (none) =>
-          rows?.length ? undefined : write(none ? [] : undefined),
+        none: noneAnswer(rows, write),
       });
       const children = (rows ?? []).map((row, index): Question => {
         const rowId = `${id}-${index}`;

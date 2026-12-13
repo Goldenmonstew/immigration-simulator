@@ -272,7 +272,7 @@ App 三个模板建议的范围：
 - 题目 ID 是 `ie-` 加答案路径，与网页元素 ID 相同：`ie-<字段>`、`ie-<组>-<字段>`，列表行 `<列表>-<序号>`、行内 `<列表>-<序号>-<字段>`，如 `ie-family-application-channel`、`ie-ltr-registeredPeriods-0-covidExtensionEvidence`。选路径的复选框在网页上是 `ie-pathway-<路径>`，题目 ID 与错误键是 `ie-pathways`。
 - 选择题都带 `blankLabel`：必填为"请选择"，选填为"不清楚／暂不回答"，各阶段题为"新申请"一类说明（如"升级为 Stamp 4 的申请"）。必填星号不在 `label` 里。
 - 组可同时有自己的 `hint` 与 `requiredHint`（"本组可留空，填写时请完成标星号的项目"）。清空组里全部答案即去掉这一组；删掉列表最后一行回到未答；日期行与数值行新增时为空。
-- 身份证明、豁免条件两类多选带 `canConfirmNone`：取消最后一项回到未答，`confirmNone` 记为"没有"（空数组）。
+- 身份证明、豁免条件两类多选带 `canConfirmNone`：取消最后一项回到未答，`confirmNone` 记为"没有"（空数组）。这些多选与列表收到 `none: false` 时只把"没有"改回未答；未答时原样返回同一草稿。
 - LTR 首次申请的三种带日期答案，只在引擎读这一行时显示，写回时带上这一行的登记日期；登记日期改动后旧答案不再适用，题目回到未答：
   - 新冠自动延期 `covidExtensionEvidence`（`boolean`）：提示写明核对的延期日期范围，答案写成 `{ from, to, covered, through }`；
   - 续期空档 `renewalGapEvidence`（`choice`）：提示写明空档日期，写成 `{ from, to, registrationFrom, registrationTo, answer }`；

@@ -735,8 +735,26 @@ test('edits write answers back, clear blanks and leave hidden or unknown questio
     { type: 'set', id: 'ie-pathways', value: ['IE-MADE-UP'] },
     { type: 'removeRow', id: 'ie-citizenship-residence-0' },
     { type: 'switchGroup', id: 'ie-citizenship-character', option: 'yes' },
+    // review212-2 suggestion 2: taking back a "none" never given.
+    { type: 'confirmNone', id: 'ie-citizenship-residence', none: false },
+    {
+      type: 'confirmNone',
+      id: 'ie-citizenship-residenceEvidence-requiredYears',
+      none: false,
+    },
+    { type: 'confirmNone', id: waived, none: false },
   ] as const)
     expect(edit(draft, action), action.id).toBe(draft);
+  // Taken back from "none", a list of dates or a multiple choice is
+  // unanswered again.
+  for (const id of ['ie-citizenship-residenceEvidence-requiredYears', waived]) {
+    const confirmed = edit(draft, { type: 'confirmNone', id, none: true });
+    expect(confirmed.citizenship, id).toBeDefined();
+    expect(
+      edit(confirmed, { type: 'confirmNone', id, none: false }),
+      id,
+    ).not.toHaveProperty('citizenship');
+  }
 });
 
 test('the filing date and the welfare and debt answers stay together', () => {
