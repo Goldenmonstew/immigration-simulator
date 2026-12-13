@@ -1,7 +1,7 @@
 import {
   germany2026_11,
   germanyFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/germany';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
 import type { DeFullRequest } from './germany-full';

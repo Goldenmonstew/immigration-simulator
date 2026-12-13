@@ -49,6 +49,23 @@ test('the Canada entry reaches only Canada and shared modules', () => {
   ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
 });
 
+test('the Germany entry reaches only Germany and shared modules', async () => {
+  const { files, packages } = reached('germany-index.ts');
+  expect(packages).toEqual(['@uk-immigration/policy-data/germany']);
+  expect(files.filter((file) => !file.startsWith('germany')).sort()).toEqual([
+    'dates.ts',
+    'pilot.ts',
+    'rule.ts',
+  ]);
+  // The entry gives the same functions as the package entry.
+  const entry = await import('../src/index');
+  const germany = await import('../src/germany-index');
+  expect(germany.evaluateGermanyFull).toBe(entry.evaluateGermanyFull);
+  expect(germany.historicalResponsibilityApplies).toBe(
+    entry.historicalResponsibilityApplies,
+  );
+});
+
 test('the New Zealand entry reaches only New Zealand and shared modules', () => {
   const src = fileURLToPath(new URL('../src/', import.meta.url));
   // The parameter file behind the policy-data subpath is followed too.
