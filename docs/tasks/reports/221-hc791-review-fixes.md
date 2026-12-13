@@ -263,3 +263,85 @@
 - lint、typecheck 全部通过；
 - 测试全部通过：error-report 3、policy-data 74、engine 7,989（跳过 1）、game 1,633、web 5,262，`node --test scripts/` 34；
 - web build 通过（96 个静态页）。
+
+## 范围外发现的修正
+
+统筹要求在送 Codex 第 3 轮前修正 review221-2 一节第 4 段（发现与建议）列出的三项。每项先用临时文件 `packages/engine/test/zz-review221d-repro.test.ts` 复现（已删除）。没有新 PD。PROGRESS 第 3713–3715 条。
+
+### 做了什么（按提交）
+
+- `33baece3` 发现 3：清单资格未定时，按清单岗位与不按清单岗位分别算一般薪资和 going rate（新函数 `listMatters`）。两种算法结果相同且确定时，CL-SW-SALARY 不再附"ISL 资格待确认"一类说明。只有结果取决于清单资格、或其中一种本身待定时才保留（`settlementSalaryRows` 返回 `islOpen`）。
+  - 复现：游戏结局例（2134 转 2136，模拟 2035-01-15）在 £48,000 时为 `PASS` 仍附这条说明。改后不再附。£28,000 时 row C、row D 结论不同，仍为 `UNKNOWN` 并附说明；£20,000 为 `FAIL`，不附。
+- `f8bcbdad` 发现 1、2：许可的清单资格改按其 CoS 签发日（未填时按起始日）当时有效的清单版本判断（新函数 `listVersion`）：
+  - 2024-04-04 前：旧 Appendix Shortage Occupation List；
+  - 2024-04-04 至 2024-10-07：HC 590 插入的清单原文（SRC-060 APP ISL1，收为 `immigrationSalaryListHc590`，23 行）；
+  - 2024-10-08 起、2025-07-22 前：HC 217 修改后的版本；
+  - 2025-07-22 起：SRC-019。
+
+  旧清单与 HC 217 版本本工具都未收录，未作答即待确认（是否在清单上两个方向都未定），不挂 PD。最近一次许可自身（SW 24.3 rows B、D）与 SW 11.1(a) 的上一段许可都用这一判断。原 `earlierList` 只剩说明文字的作用，改为 `unheldList`，并按版本给出说明。
+  - 新参数 `skilledWorkerIslHc217From`（2024-10-08，SRC-019 版本记录）。SOURCES.md 补 SRC-060 APP ISL1 的定位和 SRC-019 版本沿革。
+  - 复现，CoS 在 HC 217 期间（2024-11-15）：1232 由 row D `PASS` 改为 `UNKNOWN`，2136 由 row C `FAIL` 改为 `UNKNOWN`。
+  - 复现，CoS 在 HC 590 期间（2024-06-01）：1232 由 row D `PASS` 改为 row C `FAIL`（HC 590 清单无 1232）；2112 仍为 row D `PASS`，说明改引 SRC-060。
+  - review221-2 问题 3a 的复现（上一段 CoS 2024-05-01）因此由 `UNKNOWN` 改为 row C `FAIL`（HC 590 清单可证明 1232 不在其上）；上一段 CoS 在 HC 217 期间时仍为 `UNKNOWN`。
+- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3715 条。
+
+### HC 217 原文出处（未下载）
+
+官方出处只查了 GOV.UK Content API 的附件元数据和 HEAD 响应头，没有下载正文：
+
+- 发布页：https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-217-10-september-2024
+- accessible HTML：https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-217-10-september-2024/statement-of-changes-to-the-immigration-rules-hc-217-10-september-2024-accessible-version（HEAD 的 content-length 为 501,782 字节）
+- Web Accessible PDF：https://assets.publishing.service.gov.uk/media/6874b77a2cfe301b5fb67b13/E03196141_-_HC_217_-_Immigration_Rules_Changes__Web_Accessible___1_.pdf（711,521 字节，78 页）
+
+收录 HC 217 版本后，2024-10-08 至 2025-07-21 的 CoS 也可按原文判断。
+
+### 逐条处理表
+
+| 条目 | 复现（改动前） | 处理 | 提交 | 回归（中英文） |
+| --- | --- | --- | --- | --- |
+| 发现 1 | 成立：CoS 2024-11-15 的 1232 为 row D `PASS`，2136 为 row C `FAIL` | 修正（`UNKNOWN`，不挂 PD） | `f8bcbdad` | 引擎 `task 221 follow-up findings 1–2` |
+| 发现 2 | 成立：CoS 2024-06-01 的 1232 为 row D `PASS` | 修正（按 SRC-060 判断，row C `FAIL`） | `f8bcbdad` | 同上；`review221-2 problem 3a` 改写；policy-data 清单测试 |
+| 发现 3 | 成立：全部行都通过仍附"ISL 资格待确认" | 修正 | `33baece3` | 引擎 `task 221 follow-up finding 3` |
+
+改写的旧测试按原意保留了测试的重点，都在测试里注明了原因。它们原先默认 SRC-019 能推断较早的 CoS。
+- 不涉及清单的测试，改为就那段许可答"否"，或把 CoS 移到 2025-07-22 之后：
+  - 引擎：`current-law` 的 CL-SW-SALARY 默认许可；`current-law-33b` 的 A1#4；`skilled-worker-settlement-191` 的 row E 例；`uk-hc791-215` 的 review215-1。
+  - 网页：任务 191 的 `worker()` 草稿与两例构造草稿。
+- review33b-1 的续签例不再需要作答：HC 590 清单可证明 2112。
+
+### 怎么验证的
+
+- **复现**：三项都按上面的输入复现，结果与发现描述一致。
+- **反证**：新回归在换回改动前的代码后失败，复原后通过。任务 191 旧草稿指纹先用改动前的代码重算，与原值逐一相同，再更新为新值。
+- **每个代码提交后**：跑引擎全量、`pnpm baselines:update`、任务 191 与 HC 791 网页测试。发现 1、2 之后另跑网页全量和游戏全量，并逐例对比改动前后的状态与说明。
+- **基线与快照**，按提交与用例：
+  - `33baece3`（发现 3），状态都不变，只少"ISL 资格待确认"这条说明：
+    - 双语快照：ES-OFFICIAL-P45-INDIVIDUAL-B 的 CL-SW-SALARY；
+    - 审核包：G-SW-PRE-2024-SALARY-BEFORE-CUTOFF、AFTER-CUTOFF、2035-DAY-BEFORE、G-SW-HC791-CARE-AFTER-CUTOFF-HIGH、ES-OFFICIAL-P45-INDIVIDUAL-B；
+    - 游戏 skilled-worker 包：22 个季度；
+    - 任务 191 游戏结局链接：中英文指纹更新。
+  - `f8bcbdad`（发现 1、2）：
+    - 来源链接页：UK 链接目标由 325 变为 326，多出的是新参数的出处。
+    - 审核包，状态都不变：
+      - G-SW-HC791-50270、DAY-BEFORE、ON-DAY 多列 row D；
+      - G-SW-HC791-CARE-AFTER-CUTOFF 的说明改为 HC 217 版本；
+      - G-SW-HC791-WINDOW-OPEN、NO-REFUSAL-ANSWER 增加 PD-655"各读法结论相同"的说明。原因：这两例的上一段许可在旧清单时期，第三种读法现在未定，但三种读法结论相同。
+    - 网页 UK 对比快照、任务 175 兼容、来源链接页旧档、游戏 skilled-worker 包：逐例核对，状态不变，只有多列 row D 或换成按版本的说明。
+    - 任务 191 旧草稿 11 例：中英文指纹更新。其中 tier2-outside-window、retained-mapped-soc、retained-r-and-d-manager 的 CL-SW-SALARY 由 `FAIL` 改为 `UNKNOWN`：最近一次许可在旧清单时期，薪资介于 row C 与 row D 之间。其余 8 例只有文字变化。
+  - golden 结论（`golden-cases.json`）两个提交都不变。
+- **门禁**：见本节末"门禁结果"。
+
+### 没做或没验证的
+
+- 浏览器视觉验收与 e2e 未做，留给统筹。
+- HC 217 版本未收录，按统筹要求先保持待确认，等用户同意下载后再按原文判断。
+- 未填 CoS 签发日时，按许可起始日判断版本，与 SW 11.1(a) 和问题 3a 的写法一致。起始日刚过某个分界日的许可，CoS 可能落在前一个版本；补填 CoS 签发日即可。
+- SW 24.3 row B 只认 Appendix Immigration Salary List，row D 才含旧 Shortage Occupation List；工具仍用同一个清单资格判断这两行。最近一次许可在旧清单时期时，到 2035-04-04 前都按 SW 4.2(b)(ii) 适用 rows C、D，row B 不起作用。只有许可期长到跨过 2035-04-04 时两者才会不同，现实中不会出现；current-law-33b 的 A1#4 正是这种人为的长许可，已改为作答"否"。
+
+### 门禁结果
+
+在 `f8bcbdad` 加本提交的文档上，先跑 `pnpm baselines:update`（无差异），再跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0：
+
+- lint、typecheck 全部通过；
+- 测试全部通过：error-report 3、policy-data 75、engine 7,993（跳过 1）、game 1,633、web 5,262，`node --test scripts/` 34；
+- web build 通过（96 个静态页）。
