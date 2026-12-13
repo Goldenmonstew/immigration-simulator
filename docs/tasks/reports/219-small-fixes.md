@@ -7,7 +7,7 @@
 - `bd51f813` Fix: SRC-082 定位改为 USCIS 新小节名，新西兰积极投资者提示补 BN6 与 BN7.10 新增要求（含两份快照指纹与 PROGRESS 3156）
 - `f9c5543a` Docs: 任务 219 报告（PROGRESS 3157）
 - `857ddb80` Fix: 新西兰 Build-to-Rent 提示措辞，报告与 PROGRESS 文件列表改正（review219-1，PROGRESS 3158）
-- 本轮报告修正（review219-2，PROGRESS 3159）：见第 5 节
+- `edf0a149` Docs: 报告的测试描述与提交列表改正（review219-2，PROGRESS 3159）：见第 6 节；review219-3 通过，只建议把这里的节号改为第 6 节，已改
 
 改动内容：
 
