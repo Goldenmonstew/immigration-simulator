@@ -1840,3 +1840,34 @@ describe('task 221 suggestion 1: Table 3a going rates in rows C and D', () => {
     expect(fiveYear?.explanation).not.toContain('6131');
   });
 });
+
+// Suggestion 2: the Chinese wording includes the deadline day, as the code
+// does (SW 19.2(e)(ii): "no later than", "on or before").
+describe('task 221 suggestion 2: the deadline day is included in the Chinese wording', () => {
+  test('both kinds of deadline', () => {
+    const held = rule(
+      current(
+        {
+          episodes: [
+            sw('2021-01-01', '2024-06-30', 60000),
+            sw('2024-07-01', '2027-06-30', 60000),
+          ],
+          skilledWorkerFiveYear: { date: '2027-06-30', refused: false },
+        },
+        '2027-06-30',
+      ),
+      'CL-SW-ONE-OFF',
+    );
+    expect(held).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining(
+        '2027-01-27 当日持有的许可于 2027-06-30 到期，须在到期当日或之前申请',
+      ),
+    });
+    const days = rule(
+      current({ episodes: [sw('2024-01-01', '2026-12-31', 55000)] }, '2026-12-15'),
+      'CL-SW-ONE-OFF',
+    );
+    expect(days?.explanation).toContain('即 2029-01-29 当日或之前申请');
+  });
+});

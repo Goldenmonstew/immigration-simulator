@@ -347,15 +347,15 @@ exports[`baseline uk / old draft and share assessment / uk 1`] = `
 {
   "legacyComparison": {
     "en": "4335c0fb24f5bd7162f7191cac87e5dabf4aa59e4da4f45a0b02e3ebd4c79652",
-    "zh-CN": "59bf1cde3422f877342c0b8458e778dc3d31568437d228eb8e1f7fdbd30b68c8",
+    "zh-CN": "926e5b97351a830e94dc9458848714bc566369d03da17464a13faab5b59d734f",
   },
   "saved": {
     "en": "4335c0fb24f5bd7162f7191cac87e5dabf4aa59e4da4f45a0b02e3ebd4c79652",
-    "zh-CN": "59bf1cde3422f877342c0b8458e778dc3d31568437d228eb8e1f7fdbd30b68c8",
+    "zh-CN": "926e5b97351a830e94dc9458848714bc566369d03da17464a13faab5b59d734f",
   },
   "shared": {
     "en": "4335c0fb24f5bd7162f7191cac87e5dabf4aa59e4da4f45a0b02e3ebd4c79652",
-    "zh-CN": "59bf1cde3422f877342c0b8458e778dc3d31568437d228eb8e1f7fdbd30b68c8",
+    "zh-CN": "926e5b97351a830e94dc9458848714bc566369d03da17464a13faab5b59d734f",
   },
 }
 `;

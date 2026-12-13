@@ -1799,11 +1799,11 @@ export const clSwOneOff = defineRule(
       : false;
     const window = deadline.held
       ? L(
-          `${REFORM_FROM} 当日持有的许可于 ${deadline.date} 到期，须在此前申请（SW 19.2(e)(ii)(2)–(3)）`,
+          `${REFORM_FROM} 当日持有的许可于 ${deadline.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
           `the permission held on ${REFORM_FROM} expires on ${deadline.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
         )
       : L(
-          `须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${deadline.date} 前申请（SW 19.2(e)(ii)(1)）`,
+          `须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${deadline.date} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
           `the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${deadline.date} (SW 19.2(e)(ii)(1))`,
         );
     const parts = [

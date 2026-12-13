@@ -20240,7 +20240,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "5 年合格期于 2028-04-06 满期，2027-01-27 当日持有的许可于 2029-04-05 到期，须在此前申请（SW 19.2(e)(ii)(2)–(3)）；申请日 2028-04-06 在期限内；须确认 2027-01-27 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）。",
+          "explanation": "5 年合格期于 2028-04-06 满期，2027-01-27 当日持有的许可于 2029-04-05 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）；申请日 2028-04-06 在期限内；须确认 2027-01-27 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）。",
           "assumptions": [
             "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。"
           ]
@@ -21172,7 +21172,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "5 年合格期于 2028-04-06 满期，2027-01-27 当日持有的许可于 2029-04-05 到期，须在此前申请（SW 19.2(e)(ii)(2)–(3)）；申请日 2028-04-06 在期限内；须确认 2027-01-27 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）。",
+          "explanation": "5 年合格期于 2028-04-06 满期，2027-01-27 当日持有的许可于 2029-04-05 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）；申请日 2028-04-06 在期限内；须确认 2027-01-27 起递交的 Skilled Worker 定居申请是否被拒过（SW 19.2(e)(i)）。",
           "assumptions": [
             "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。"
           ]
@@ -22122,7 +22122,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             }
           ],
           "status": "FAIL",
-          "explanation": "5 年合格期于 2030-06-06 满期，须在满期后 28 天内、即 2030-07-04 前申请（SW 19.2(e)(ii)(1)）；申请日 2035-06-06 已过期限。之后可按 10 年合格期申请（SW 21.1(b)）。",
+          "explanation": "5 年合格期于 2030-06-06 满期，须在满期后 28 天内、即 2030-07-04 当日或之前申请（SW 19.2(e)(ii)(1)）；申请日 2035-06-06 已过期限。之后可按 10 年合格期申请（SW 21.1(b)）。",
           "assumptions": [
             "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。"
           ]
