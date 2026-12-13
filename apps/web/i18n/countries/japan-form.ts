@@ -1553,6 +1553,8 @@ const messages = {
     '所列罪名，持永住期间、{revocationFrom} 及以后被判',
     'A listed offence, sentenced as a permanent resident on or after {revocationFrom}',
   ],
+  'jp.scope.pr': ['永住', 'Permanent residence'],
+  'jp.scope.nat': ['归化', 'Naturalisation'],
 } as const;
 
 type JapanFormMessages = Record<keyof typeof messages, string>;

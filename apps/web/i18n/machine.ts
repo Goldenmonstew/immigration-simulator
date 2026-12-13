@@ -6,6 +6,8 @@ export const machineZh = {
   'form.no': '否',
   'result.earliest': '最早可申请日期（推算）',
   'country.timeDate': '仅按时间条件推算的日期',
+  'country.departure': '出境日',
+  'country.returnDeadline': '返日期限',
 };
 
 export const machineEn: Record<keyof typeof machineZh, string> = {
@@ -13,4 +15,6 @@ export const machineEn: Record<keyof typeof machineZh, string> = {
   'form.no': 'No',
   'result.earliest': 'Earliest projected application date',
   'country.timeDate': 'Date based on time requirements alone',
+  'country.departure': 'Departure date',
+  'country.returnDeadline': 'Return deadline',
 };

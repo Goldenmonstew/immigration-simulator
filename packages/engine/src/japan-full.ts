@@ -2,7 +2,7 @@ import {
   japanFamilyStay2027_04,
   japanFull2026_11,
   japanRevocation2027_04,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import { japanCovidVisaLandingOn, type JpTrip } from './japan';
 import { assessJapanNaturalisation } from './japan-full-naturalisation';
 import type { JpFullNaturalisationRequest } from './japan-full-naturalisation';

@@ -1,20 +1,20 @@
 import {
   japanDepartureByRoute,
   japanRevocationExclusion,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import {
   japanFamilyStay2027_04,
   japanFamilyStayIntendedOptions,
   japanFamilyStaySponsorOptions,
   japanFull2026_11,
   japanRevocation2027_04,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/japan';
 import type {
   JpFullNaturalisationRoute,
   JpFullPrRoute,
   JpFullReentryRequest,
   JpPrCommonEvidence,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/japan';
 import type { jpFormZh } from '../i18n/countries/japan-form';
 
 type Suffix<P extends string> =

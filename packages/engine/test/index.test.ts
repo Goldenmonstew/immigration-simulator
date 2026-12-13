@@ -80,6 +80,27 @@ test('the Ireland entry reaches only Ireland and shared modules', () => {
   ).toEqual(['dates.ts', 'ireland.ts', 'pilot.ts', 'rule.ts']);
 });
 
+test('the Japan entry reaches only Japan and shared modules', () => {
+  const { files, packages } = reached('japan-entry.ts');
+  expect(packages).toEqual(['@uk-immigration/policy-data/japan']);
+  expect(files.sort()).toEqual([
+    'dates.ts',
+    'japan-entry.ts',
+    'japan-full-family-stay.ts',
+    'japan-full-naturalisation.ts',
+    'japan-full-pr.ts',
+    'japan-full-reentry.ts',
+    'japan-full-revocation.ts',
+    'japan-full-shared.ts',
+    'japan-full-talent.ts',
+    'japan-full.ts',
+    'japan-trip-answers.ts',
+    'japan.ts',
+    'pilot.ts',
+    'rule.ts',
+  ]);
+});
+
 test('the Germany entry reaches only Germany and shared modules', async () => {
   const { files, packages } = reached('germany-index.ts');
   expect(packages).toEqual(['@uk-immigration/policy-data/germany']);
