@@ -2337,6 +2337,7 @@
 | 3184 | 审核修正（review210-agy1 建议 2）：契约第 9.5 节 186 年龄阻断项补年龄上限本身的条款：`AU-186-TRT-age` 为 SRC-200 vol 2 cl 186.221、`AU-186-DE-age` 为 cl 186.231（与参数 `australiaSkilledParameters.employer` 的定位一致，已在本机快照核对原文），豁免类别仍为 SRC-203 ss 5–6 | `docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 3185 | 审核修正（review210-agy1 建议 3）：问卷页渲染组件按题型与嵌套层级区分组：组里的组（"186 雇主提名记录"里的 TRT / DE 两段、"189 / 190 书面邀请"里的两类邀请）改用 `form.module.css` 现有的 `.subFieldset` / `.subLegend`，外层组照旧 `.entry`；带 `options` 的组渲染选择框时转发 `hint`（目前澳大利亚的这类组都没有提示）。测试：静态渲染第 2、3 步核对外层与内层的样式类，构造带提示的选项组核对提示段落与 `aria-describedby`；去掉改动时该测试失败。没有在浏览器里截图检查，由统筹验收 | `apps/web/app/australia/simulate/fields.tsx`、`apps/web/test/australia-questionnaire.test.tsx`、`PROGRESS.md` |
 | 3186 | review210-agy1 报告：新增"审核修正（review210-agy1）"一节，逐条写明核实、处理与提交、验证命令与结果、没做的两项；第 1.2 节阻断项补 `AU-PIC-TECHNOLOGY` 与 186 两条路径的 `-sponsor-conduct`；第 2 节更新测试数（状态机测试 187 项）、裁剪测试 5 份基础草稿与多路径 70 项、新增测试的耗时；第 3 节补子分段样式未截图、186.212A 回溯期按评估日认定阻断的已知限制 | `docs/tasks/reports/210-state-machine-au.md`、`PROGRESS.md` |
+| 3187 | 任务 210 报告：去掉 12-09 的暂停记录，补 agy 第 2 轮复审结论（通过）、两条不采纳的建议与理由、合并前验收（门禁、构建、e2e 243 项、浏览器复查）和合入方式 | `docs/tasks/reports/210-state-machine-au.md`、`PROGRESS.md` |
 ## 2026-12-11 任务 215
 
 | # | 改动描述 | 涉及文件 |

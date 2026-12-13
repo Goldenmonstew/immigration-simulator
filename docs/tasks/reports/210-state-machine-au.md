@@ -2,7 +2,7 @@
 
 分支 `claude/210-state-machine-au-cb3411`（从 `main` 的 `b1b63622` 建）。澳大利亚整份问卷（11 条路径）迁入状态机，网页 `/australia/simulate` 改为按状态机渲染，问卷逻辑只剩一份。引擎支持多路径范围、只按时间条件的日期、按日期核对的单路径投影与 `/australia` 子路径。没有改政策数字、检查项的状态与说明，没有新增 SRC 或 PD。契约见 [docs/questionnaire-machine.md](../../questionnaire-machine.md) 第 9 节。
 
-合入 main 的提交号：（统筹填写）
+合入 main 的提交号：PR #80 的合并提交（见文末"agy 复审（第 2 轮）与合并前验收"）
 
 编号说明：统筹分给本任务的 PROGRESS 行号段是 3100–3199。本分支合并前，任务 215–218 已先合入 main，用掉了 3100–3155，所以本任务的 PROGRESS 记录改为 3160–3186（原记 3100–3126，按原顺序整体顺延）；各节提到的行号按此换算。
 
@@ -203,17 +203,6 @@
   - 浏览器复查（本地构建）：第 0 步文本与线上页逐字相同；按 186 TRT 走完 4 步到结果页，控制台无错误；482 自 2025-06-01 起的草稿在结果页显示"仅按时间条件推算的日期 2027-06-01"；提名组"确认无记录 / 改为未确认"可用。
 - API 花费：审核第 1 轮 4.09 美元、修正 3.95 美元、审核第 2 轮 1.00 美元，合计 9.04 美元（实现由会话内子 agent 完成，不计在内）。
 
-## 当前进度与下一步（2026-12-09 按用户要求暂停）
-
-停在：本地验收全部通过之后。分支 `claude/210-state-machine-au-cb3411` 只在本机，没有推送，没有 PR。
-
-接着做：
-
-1. 把 `origin/main` 合进分支（不 rebase）。其他国家（德、爱、日、新）的状态机若已先合入，`apps/web/lib/machine.ts`、`docs/questionnaire-machine.md`、两个包的 `package.json` 子路径导出、`packages/engine/test/index.test.ts`、`PROGRESS.md` 可能冲突，都按追加合并；合并后跑 `pnpm baselines:update`，按国家核对差异。
-2. agy Gemini 正式只读审核（`AGENTS.md` 规定；agy 额度约 2026-12-12 晚恢复），有问题照改。
-3. 推分支、开 PR，CI 的 `check` 与 `e2e` 通过后合并。
-4. 核对线上 `/australia/simulate` 可用，在本报告开头填合入 main 的提交号。
-
 ## 审核修正（review210-agy1）
 
 合入 main 之后，agy Gemini 正式只读审核，结论"需要修改"：1 个问题、3 项风险、3 条建议。逐条对照代码核实后全部照改。
@@ -240,3 +229,13 @@
 
 - 英语考试组里的成绩四元组（`set`）仍是 `.entry` 套 `.entry`；建议 3 只针对组里的组，没有扩到 `set`。
 - 本报告"当前进度与下一步"一节仍是 2026-12-09 暂停时的状态，由统筹更新。
+
+## agy 复审（第 2 轮）与合并前验收
+
+- agy Gemini（`gemini-4-neon-xhigh`）续接第 1 轮复审 `7f594509..HEAD`：问题 1、风险 1–3、建议 1–3 都已落实，没有问题、没有风险，结论"通过"。两条建议不采纳，记在这里：
+  1. 共用样式 `.entry legend`（`apps/web/app/simulate/form.module.css`）的权重高于 `.subLegend`，组里的组的小标题仍是外层字号并带左内边距。浏览器里看过：子分段有分隔线，层级可分，读起来没有问题；改它要动各国共用的选择器，这次不改。
+  2. 可再补"敏感领域""正在评估"两种不阻断取值的测试；引擎对二者都给 UNKNOWN，不构成风险。
+- 合并前验收（提交 `e27495c6`，已含 `origin/main` 的任务 215–218）：`pnpm lint`、`pnpm typecheck`、`pnpm test` 退出码 0（引擎 7,836 项、网页 5,156 项、游戏 1,633 项、政策参数 74 项、`apps/error-report` 3 项、`node --test scripts/` 34 项，`pnpm test` 含基线比对）；`next build` 通过；e2e 243 项全部通过；工作区干净。
+- 浏览器复查（本地构建）：第 2 步"186 雇主提名记录"里 TRT / DE 两段按子分段显示。
+- 合入 main：PR #80（https://github.com/Goldenmonstew/immigration-simulator/pull/80）的合并提交；提交号在合并后的交接说明里给出（main 受保护，合并后再改本报告要另开 PR）。
+
