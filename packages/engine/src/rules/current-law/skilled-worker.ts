@@ -98,37 +98,75 @@ export const clSwResidence5Y = defineRule(
     ],
     pendingDetails: [],
   },
-  (ctx) =>
-    swResidence(
+  (ctx) => {
+    const reformed =
+      onSkilledWorker(ctx.timeline, ctx.simulationDate) &&
+      skilledWorkerFiveYearReformed(ctx);
+    // Rows A and B count Skilled Worker permission in their jobs only
+    // (SW 21.2–21.3); the SW 21.4 routes are for rows C and D (review221-1
+    // suggestion).
+    const basis = reformed ? fiveYearBasis(ctx) : undefined;
+    return swResidence(
       ctx,
       cl.values.skilledWorkerQualifyingYears.value,
       [],
-      onSkilledWorker(ctx.timeline, ctx.simulationDate) &&
-        skilledWorkerFiveYearReformed(ctx),
-    ),
+      reformed,
+      basis?.rowsAB ? basis : undefined,
+    );
+  },
 );
 
 /**
  * SW 21.1 and SW 22.1 over `years`, on the SW 21.2 routes, which HC 791
- * renumbers SW 21.4 (`hc791`).
+ * renumbers SW 21.4 (`hc791`). On rows A and B under HC 791 (`rowsAB`), the
+ * period is Skilled Worker permission in their jobs, from its start.
  */
 function swResidence(
   ctx: RuleContext,
   years: number,
   notes: string[] = [],
   hc791 = false,
+  rowsAB?: { date: IsoDate; occupationStart: IsoDate },
 ): Omit<RuleResult, 'sources'> {
   const L = textFor(ctx);
-  const residence = skilledWorkerResidence(ctx, undefined, years);
-  const paragraph = hc791 ? 'SW 21.4' : 'SW 21.2';
+  const continuous = skilledWorkerResidence(ctx, undefined, years);
+  const paragraph = hc791 && !rowsAB ? 'SW 21.4' : 'SW 21.2';
   const assumptions = [
-    L(
-      `连续期合并 ${paragraph} 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；${paragraph}(i) 的等待决定期间未建模。`,
-      `The continuous period combines main applicant permission on the routes listed in ${paragraph}: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under ${paragraph}(i) is not modelled.`,
-    ),
+    rowsAB
+      ? L(
+          `${REFORM_FROM} 起递交、适用 SW 23A.3 rows A、B 的申请，${years} 年合格期只计相应职业的 Skilled Worker 主申请人许可（SW 21.2–21.3），其他路线与职业的时间不计入。`,
+          `For applications from ${REFORM_FROM} on rows A and B of SW 23A.3, the ${years}-year period counts only Skilled Worker permission as a main applicant in the jobs those rows require (SW 21.2–21.3); time on other routes or in other jobs does not count.`,
+        )
+      : L(
+          `连续期合并 ${paragraph} 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；${paragraph}(i) 的等待决定期间未建模。`,
+          `The continuous period combines main applicant permission on the routes listed in ${paragraph}: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under ${paragraph}(i) is not modelled.`,
+        ),
     ...notes,
     ...(ctx.timeline.absences.length > 0 ? [absenceAssumption(L)] : []),
   ];
+  const later =
+    rowsAB && continuous && rowsAB.occupationStart > continuous.start
+      ? addYears(rowsAB.occupationStart, years)
+      : undefined;
+  const residence =
+    later && rowsAB
+      ? {
+          ...continuous!,
+          start: rowsAB.occupationStart,
+          completion: later,
+          applicationDate: rowsAB.date,
+          referenceDate: later > rowsAB.date ? later : rowsAB.date,
+        }
+      : continuous;
+  const subject = rowsAB
+    ? L(
+        '所需职业（rows A、B）的 Skilled Worker 许可',
+        'Skilled Worker permission in the jobs rows A and B require',
+      )
+    : L(
+        '可计入 Skilled Worker 定居的许可',
+        'permission counting towards Skilled Worker settlement',
+      );
   if (!residence) {
     return {
       status: 'FAIL',
@@ -147,16 +185,16 @@ function swResidence(
     ? {
         status: 'PASS',
         explanation: L(
-          `自 ${start} 起连续持可计入 Skilled Worker 定居的许可（${paragraph}），${residenceCompleted(residence, ctx.simulationDate, years, L)}。`,
-          `Continuous permission counting towards Skilled Worker settlement (${paragraph}) since ${start}: ${residenceCompleted(residence, ctx.simulationDate, years, L)}.`,
+          `自 ${start} 起连续持${subject}（${paragraph}），${residenceCompleted(residence, ctx.simulationDate, years, L)}。`,
+          `Continuous ${subject} (${paragraph}) since ${start}: ${residenceCompleted(residence, ctx.simulationDate, years, L)}.`,
         ),
         assumptions,
       }
     : {
         status: 'FAIL',
         explanation: L(
-          `自 ${start} 起连续持可计入 Skilled Worker 定居的许可（${paragraph}），${residencePending(residence, years, L)}。`,
-          `Continuous permission counting towards Skilled Worker settlement (${paragraph}) since ${start}: ${residencePending(residence, years, L)}.`,
+          `自 ${start} 起连续持${subject}（${paragraph}），${residencePending(residence, years, L)}。`,
+          `Continuous ${subject} (${paragraph}) since ${start}: ${residencePending(residence, years, L)}.`,
         ),
         assumptions,
       };
@@ -1259,6 +1297,24 @@ function atFiveYearFiling(ctx: RuleContext) {
 /** Whether HC 791 decides the 5-year filing seen from `ctx`. */
 export const skilledWorkerFiveYearReformed = (ctx: RuleContext) =>
   underEarnedSettlementRules(atFiveYearFiling(ctx).filing.simulationDate);
+
+/**
+ * The SW 23A.3 rows of the 5-year filing seen from `ctx` under HC 791, and
+ * whether they are rows A and B only, whose period is Skilled Worker
+ * permission in their jobs (SW 21.2–21.3) from `occupationStart`.
+ */
+export function fiveYearBasis(ctx: RuleContext) {
+  const { filing, residence } = atFiveYearFiling(ctx);
+  const date = filing.simulationDate;
+  if (!underEarnedSettlementRules(date) || !residence?.applicationDate)
+    return undefined;
+  const basis = fiveYearRows(filing, settlementSalaryRows(filing)!);
+  return {
+    ...basis,
+    date,
+    rowsAB: !basis.rows.some((row) => row === 'C' || row === 'D'),
+  };
+}
 
 /** The answers given for an application on `date` (task 189 design). */
 const fiveYearAnswers = (timeline: PersonTimeline, date: IsoDate) =>

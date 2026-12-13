@@ -54,6 +54,7 @@ import {
   pendingOnJointDay,
   principalSkilledWorkerRoute,
   SALARY_RULES,
+  fiveYearBasis,
   skilledWorkerFiling,
   skilledWorkerFiveYearReformed,
   skilledWorkerResidence,
@@ -773,6 +774,7 @@ function assessCurrentLaw(
         [clSwSalary, clSwGoingRate].some(
           (rule) => runRule(rule, ctx).status === 'FAIL',
         ));
+  const swBasis = swReformed ? fiveYearBasis(ctx) : undefined;
   const swTenYears = cl.values.skilledWorkerQualifyingYearsTen.value;
   const swTenFiling =
     swReformed || swOldSalaryFails
@@ -930,7 +932,9 @@ function assessCurrentLaw(
       ? [
           {
             years: cl.values.skilledWorkerQualifyingYears.value,
-            start: swFiling?.start,
+            // Rows A and B count from the permission in their jobs
+            // (review221-1 suggestion).
+            start: (swBasis?.rowsAB && swBasis.occupationStart) || swFiling?.start,
             applicationDate: swFiling?.applicationDate,
             // Salary checks come from the filing date; English and Life in
             // the UK are rechecked for the projected date below (A6#6).
