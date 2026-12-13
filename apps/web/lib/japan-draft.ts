@@ -601,6 +601,27 @@ const scopedSteps: Record<JapanScope, number[]> = {
   'jp.nat': [0, 1, 5],
 };
 
+// A scoped draft as its scope reads it: routes and answers outside the scope
+// (the other side, re-entry and family stay) are left out. A draft without
+// any is returned as it is.
+export function scopedJapanDraft(draft: JapanDraft): JapanDraft {
+  const { scope } = draft;
+  if (!scope) return draft;
+  const outside = (key: 'permanentResidence' | 'naturalisation') =>
+    !scope.includes(key === 'permanentResidence' ? 'jp.pr' : 'jp.nat') &&
+    (draft[key].routes.length > 0 ||
+      Object.keys(draft[key].evidence).length > 0);
+  const pr = outside('permanentResidence');
+  const nat = outside('naturalisation');
+  if (!pr && !nat && !draft.reentry.length && draft.familyStay === undefined)
+    return draft;
+  const next: JapanDraft = { ...draft, reentry: [] };
+  delete next.familyStay;
+  if (pr) next.permanentResidence = { routes: [], evidence: {} };
+  if (nat) next.naturalisation = { routes: [], evidence: {} };
+  return next;
+}
+
 export function japanSteps(draft: JapanDraft) {
   return titles.flatMap((title, step) => {
     const enabled =

@@ -76,6 +76,7 @@ import {
   ordinaryFilingDays,
   residenceFilingDay,
   restoreJapanDraft,
+  scopedJapanDraft,
   shareJapanAnswers,
   withJapanFilingDate,
   withoutHiddenJapanCovidAnswer,
@@ -525,7 +526,11 @@ const inScope = (draft: JapanDraft, id: string) =>
   !draft.scope || draft.scope.some((scope) => id.startsWith(`${scope}.`));
 
 function run(draft: JapanDraft, locale: Locale, today: string): MachineResult {
-  const { confirmed, itineraries, result } = assess(draft, locale, today);
+  const { confirmed, itineraries, result } = assess(
+    scopedJapanDraft(draft),
+    locale,
+    today,
+  );
   const short = result.shortCircuit;
   if (short || !itineraries)
     return {
@@ -1831,11 +1836,12 @@ function getQuestions(
   locale: Locale,
   today: string,
 ): QuestionSection[] {
+  const scoped = scopedJapanDraft(draft);
   const ctx = context(
-    draft,
+    scoped,
     locale,
     today,
-    japanStepErrors(draft, step, today),
+    japanStepErrors(scoped, step, today),
   );
   return stepSections(ctx, step).map(({ view, questions }) => ({
     ...view,
@@ -1849,7 +1855,7 @@ function applyEdit(
   today: string,
 ): JapanDraft {
   const handlers = new Map<string, Handlers>();
-  const ctx = context(draft, 'en', today, {}, handlers);
+  const ctx = context(scopedJapanDraft(draft), 'en', today, {}, handlers);
   for (const { step } of japanSteps(ctx.draft))
     for (const { questions } of stepSections(ctx, step)) questions();
   const handler = handlers.get(action.id);
@@ -1869,7 +1875,7 @@ function applyEdit(
 // ---------- Machine ----------
 
 const sequence = (draft: JapanDraft) =>
-  japanSteps(draft).map(({ step }) => step);
+  japanSteps(scopedJapanDraft(draft)).map(({ step }) => step);
 
 const localized = (errors: Record<string, string>, locale: Locale) =>
   Object.fromEntries(
@@ -1891,8 +1897,9 @@ export const japanMachine: QuestionnaireMachine<JapanDraft, JapanScope> = {
     japanScopes.map((id) => ({ id, label: say(scopeNames[id], locale) })),
   createDraft: ({ today, scope }) => createJapanDraft(today, scope),
   steps: (draft, locale, today) => {
-    const ctx = context(draft, locale, today, {});
-    return japanSteps(draft).map(({ step, title }) => ({
+    const scoped = scopedJapanDraft(draft);
+    const ctx = context(scoped, locale, today, {});
+    return japanSteps(scoped).map(({ step, title }) => ({
       step,
       title: say(title, locale),
       hint: say('jp.form.optional', locale),
@@ -1907,7 +1914,7 @@ export const japanMachine: QuestionnaireMachine<JapanDraft, JapanScope> = {
   },
   advance: (draft, locale, today) => {
     const next = advanceSteps(sequence(draft), draft.step, (step) =>
-      japanStepErrors(draft, step, today),
+      japanStepErrors(scopedJapanDraft(draft), step, today),
     );
     if ('done' in next)
       return { draft: { ...draft, completed: true }, errors: {}, done: true };
@@ -1927,11 +1934,11 @@ export const japanMachine: QuestionnaireMachine<JapanDraft, JapanScope> = {
   getQuestions,
   applyEdit,
   validateStep: (draft, step, locale, today) =>
-    localized(japanStepErrors(draft, step, today), locale),
+    localized(japanStepErrors(scopedJapanDraft(draft), step, today), locale),
   activeAnswers: (draft) =>
     sortedKeys(
       Object.fromEntries(
-        Object.entries(shareJapanAnswers(draft)).filter(
+        Object.entries(shareJapanAnswers(scopedJapanDraft(draft))).filter(
           ([key]) => !notAnswers.includes(key),
         ),
       ),

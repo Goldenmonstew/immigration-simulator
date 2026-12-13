@@ -232,6 +232,40 @@ test('a scope asks only for its routes and covers only its steps and pathways', 
   expect(machine.getQuestions(mixed, 5, 'en', today)).toEqual([]);
   expect(machine.validateStep(mixed, 6, 'en', today)).toEqual({});
   expect(edit(mixed, set('jp-nat-general-homeMajorityAge', 20))).toBe(mixed);
+  // Nor are re-entry and family stay in a draft passed in directly: they are
+  // not shown, edited, checked, kept or assessed.
+  expect(
+    machine.steps(mixed, 'en', today)[0].sections.map(({ id }) => id),
+  ).toEqual(['scenario']);
+  expect(edit(mixed, set('jp-family-stay-sponsorStatus', 'transfer2'))).toBe(
+    mixed,
+  );
+  const answers = machine.activeAnswers(mixed);
+  expect(answers).not.toHaveProperty('familyStay');
+  expect(answers).toMatchObject({
+    reentry: [],
+    naturalisation: { routes: [], evidence: {} },
+  });
+  const inside: JapanDraft = {
+    ...mixed,
+    naturalisation: { routes: [], evidence: {} },
+    reentry: [],
+  };
+  delete inside.familyStay;
+  expect(machine.run(mixed, 'en', today)).toEqual(
+    machine.run(inside, 'en', today),
+  );
+  // Routes outside the scope do not count as chosen.
+  const outside = {
+    ...mixed,
+    permanentResidence: { routes: [], evidence: {} },
+  };
+  expect(machine.steps(outside, 'en', today).map(({ step }) => step)).toEqual([
+    0,
+  ]);
+  expect(machine.validateStep(outside, 0, 'en', today)).toEqual({
+    'jp-routes': t('jp.form.routeError', 'en'),
+  });
   const columns = pathways(mixed);
   expect(columns.map(({ ruleSet }) => ruleSet.status)).toEqual([
     'CURRENT_LAW',
