@@ -528,7 +528,7 @@
           "CL-SW-FIVE-YEAR": "FAIL",
           "CL-SW-ONE-OFF": "FAIL",
           "CL-SW-RESIDENCE-10Y": "PASS",
-          "CL-SW-SALARY": "FAIL",
+          "CL-SW-SALARY": "UNKNOWN",
           "CL-SW-GOING-RATE": "FAIL",
           "CL-ENGLISH": "PASS",
           "CL-KOL": "PASS",

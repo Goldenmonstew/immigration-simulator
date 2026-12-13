@@ -504,7 +504,14 @@ function wasSponsoredOnIsl(
     return episode.immigrationSalaryList;
   }
   if (underHc791SalaryList(episode)) return hc791SalaryList(episode, previous);
-  return earlierSalaryList(episode, previous);
+  const earlier = earlierSalaryList(episode, previous);
+  // Without a CoS date, a grant starting from the deletion may have been
+  // made under HC 791, where SW 11.1 can count the job through the previous
+  // grant: open unless both readings agree (review221-2 problem 3b).
+  return afterSalaryListDeletion(episode) &&
+    hc791SalaryList(episode, previous) !== earlier
+    ? undefined
+    : earlier;
 }
 
 /** The list conditions for a CoS issued before the HC 791 deletion. */
@@ -590,9 +597,10 @@ function salaryRowsFor(
 }
 
 /**
- * The list a previous grant was sponsored on that SW 11.1(a) asks about,
- * where this tool does not hold it, unless the list question was answered
- * for that grant or option D or I confirmed. 'SOL': the earlier Shortage
+ * The list a previous grant was sponsored on that SW 11.1(a) asks about for
+ * a grant made (or, without a CoS date, possibly made) under HC 791, where
+ * this tool does not hold it, unless the list question was answered for
+ * that grant or option D or I confirmed. 'SOL': the earlier Shortage
  * Occupation List, which the Immigration Salary List replaced from
  * 2024-04-04 (SRC-060 APP SOL1, APP ISL1), open either way, also for a job
  * on SRC-019 today (task 221 problem 4, review221-1 problem 5). 'ISL': an
@@ -606,7 +614,7 @@ function earlierList(
 ): 'SOL' | 'ISL' | undefined {
   if (
     !previous ||
-    !underHc791SalaryList(episode) ||
+    !afterSalaryListDeletion(episode) ||
     previous.immigrationSalaryList !== undefined ||
     previous.skilledWorkerSponsorshipException === 'OPTION_D' ||
     previous.skilledWorkerSponsorshipException === 'OPTION_I'

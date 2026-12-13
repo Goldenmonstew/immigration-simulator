@@ -2292,3 +2292,48 @@ describe('review221-2 problem 3a: SRC-019 does not confirm a grant sponsored on 
     });
   });
 });
+
+// Problem 3b: the later grant has no CoS date and started after the
+// deletion, so it may have been made under HC 791, where SW 11.1 counts the
+// job through the previous grant confirmed on the earlier list. The salary
+// row stays open; a CoS date settles it either way.
+describe('review221-2 problem 3b: a blank CoS does not rule out an HC 791 grant', () => {
+  const episodes = (cos?: string) => [
+    sw('2023-01-01', '2027-01-31', 28000, '2134', {
+      immigrationSalaryList: true,
+    }),
+    sw(
+      '2027-02-01',
+      '2033-01-01',
+      28000,
+      '2134',
+      cos ? { sponsorshipCertificateDate: cos } : {},
+    ),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const salary = (cos?: string) =>
+      rule(
+        current({ episodes: episodes(cos) }, '2033-01-01', locale),
+        'CL-SW-SALARY',
+      );
+    const open = salary();
+    expect(open).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('row C: £31,300'),
+    });
+    expect(open?.explanation).toContain('row D: £25,000');
+    expect(open?.pendingDetails).toBeUndefined();
+    expect(open?.assumptions?.join(' ')).toContain(
+      locale === 'en' ? 'Check the CoS issue date' : '请核对 CoS 签发日',
+    );
+    expect(salary('2027-01-15')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    // A CoS before the deletion: the PD-655 readings, as before.
+    expect(salary('2026-12-15')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-655'],
+    });
+  });
+});
