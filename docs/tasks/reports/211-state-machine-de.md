@@ -378,6 +378,8 @@ agy（Gemini）正式只读审核 review211-agy-1 结论"通过"，没有问题�
 
 ## 5. 当前进度与下一步（2026-12-12，开 PR 前）
 
+- 2026-12-13：澳大利亚 #80、新西兰 #82 先合入 main，本分支两次合入 main（`c8c450f6`、`dc972f63`）。可空日期按主会话的决定统一为一种形状：`date` 与 `number` 都用 main 上澳大利亚的 `alternatives?: Option[]`，选中时 `value` 等于该选项的值；德国原来的 `alternative?: Option` 与新西兰的 `alternative`（带 `chosen`）都改掉，新西兰网页元素与行为不变（PROGRESS 3236–3238）。
+
 - 统筹在合入 main（`cdcafab1`）与审核修正之后跑了全量门禁 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && pnpm test` 与 `pnpm --filter web build`：GATE EXIT 0（引擎 7,864 项、网页 5,000 项、游戏 1,633 项、政策参数 71 项、error-report 3 项、scripts 34 项；96 个静态页面）。
 - 全量 e2e：243 项中只有 `germany.spec.ts` 一项失败——结果页 2027-05-23 现在出现两次（一般定居许可的预计满足日期，加上一般入籍新出现的"仅按时间条件推算的日期"），原断言在严格模式下命中两个元素。按新行为改为断言出现两次（`87f4ff2a`），重跑德国与"我的进度"的 e2e 3 项通过。
 - 浏览器抽看：结果页新出现"时间条件：最早 2027-05-23 满足条件"与"仅按时间条件推算的日期"两行，问卷页第 0 步正常，控制台无错误。

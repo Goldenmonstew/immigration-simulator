@@ -68,11 +68,6 @@ interface QuestionBase {
   windowNotice?: string;
 }
 
-/** New Zealand: a fixed answer offered beside a date or number, such as "not yet". */
-export interface Alternative extends Option {
-  chosen: boolean;
-}
-
 export type Question = QuestionBase &
   (
     | { type: 'boolean' | 'choice'; options: Option[]; value?: string }
@@ -85,21 +80,26 @@ export type Question = QuestionBase &
       }
     | {
         type: 'date';
+        /** A date, or the value of the alternative chosen. */
         value?: string;
         max: IsoDate;
+        /**
+         * Fixed answers in place of a date, such as "not yet" or "valid on the
+         * simulation date": `set` one's value to choose it, which `value` then
+         * holds.
+         */
         alternatives?: Option[];
-        /** New Zealand: `set` its value to choose it. */
-        alternative?: Alternative;
       }
     | { type: 'text'; value?: string }
     | {
         type: 'number';
-        value?: number;
+        /** A number, or the value of the alternative chosen. */
+        value?: number | string;
         integer: boolean;
         min: number;
         max?: number;
-        /** New Zealand: `set` its value to choose it. */
-        alternative?: Alternative;
+        /** Fixed answers in place of a number, such as "indefinite"; as for dates. */
+        alternatives?: Option[];
       }
     | {
         type: 'group';

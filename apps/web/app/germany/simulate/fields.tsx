@@ -314,7 +314,7 @@ function Row({
     );
   if (row.type !== 'number') return null;
   const invalid =
-    row.value === undefined ||
+    typeof row.value !== 'number' ||
     row.value < 0 ||
     (row.integer && !Number.isSafeInteger(row.value));
   return (

@@ -159,7 +159,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 | 形态 | 题目 | 编辑 |
 |---|---|---|
 | 值列表 | `list` 带 `rowType: 'number'`，行是 `number` 题（`<列表>-<序号>`）；`canConfirmNone` 只在可以确认没有的列表为真（如安家承诺的随行家属在境天数），逐年天数不能确认为空 | `addRow` 加一个空值；`set` 行（空串或 `null` 留空这一项）；`removeRow`，删掉最后一个值回到未答；`confirmNone` |
-| 日期或固定选项、数字或固定选项 | `date` 或 `number` 带 `alternative: { value, label, chosen }`，如尚未以居民身份入境（`not-yet`，存为 `null`）、父母已完成首次入境（`completed`）、无固定期限（`indefinite`）；选了固定选项时没有 `value`、`state` 为 `answered` | `set` 选项值即选它；`set` 日期或数字改回填写；`null` 清空 |
+| 日期或固定选项、数字或固定选项 | `date` 或 `number` 带 `alternatives`（各国同一形状，见上表与第 9.3 节），新西兰只给一个选项，如尚未以居民身份入境（`not-yet`，存为 `null`）、父母已完成首次入境（`completed`）、无固定期限（`indefinite`）；选了固定选项时 `value` 等于该选项的值（数字题的 `value` 此时是字符串），`state` 为 `answered` | `set` 选项值即选它；`set` 日期或数字改回填写；`null` 清空 |
 | 多选的"以上都没有" | `multiChoice` 带 `canConfirmNone: true`；确认没有时值为空数组、`state: 'none'` | `confirmNone` 为真时取代已选项，为假时改回未答；`set` 空数组即清空 |
 | 按区间作答的题 | 任何题可带 `windowNotice`：答案按另一个区间（原评估日或记录的事件日）作答，提示原区间的截止日 | `confirmWindow`：确认仍按当前区间作答，重新标注区间；改答案也按当前区间，但改值列表或记录列表的其中一项时保留原区间，确认后才换。两项税务答案按区间各留一份，改评估日时换回该区间的答案 |
 | 四项一组 | 现有 `set`：成绩的子题为 `number`，OET 等级的子题为 `choice`（A、B、C+、C、D、E），子题 ID `<字段>-0`…`-3` | 对子项 `set`；四项全空即未答 |

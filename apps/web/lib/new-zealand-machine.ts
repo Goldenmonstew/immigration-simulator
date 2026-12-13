@@ -604,9 +604,9 @@ function fieldQuestion(
       const alternative = {
         value: field.alternative ?? 'not-yet',
         label: text(`nz.form.alternative.${field.label}`),
-        chosen: value === field.alternative,
       };
-      const shown = alternative.chosen
+      const chosen = value === field.alternative;
+      const shown = chosen
         ? undefined
         : field.wrap
           ? (value as Answers | undefined)?.[field.wrap]
@@ -629,8 +629,10 @@ function fieldQuestion(
             ...question,
             type: 'date',
             max: MAX_DATE,
-            ...(typeof shown === 'string' && shown && { value: shown }),
-            alternative,
+            ...(chosen
+              ? { value: alternative.value }
+              : typeof shown === 'string' && shown && { value: shown }),
+            alternatives: [alternative],
             state: stateOf(value),
           }
         : {
@@ -638,8 +640,10 @@ function fieldQuestion(
             type: 'number',
             integer: false,
             min: 0,
-            ...(typeof shown === 'number' && { value: shown }),
-            alternative,
+            ...(chosen
+              ? { value: alternative.value }
+              : typeof shown === 'number' && { value: shown }),
+            alternatives: [alternative],
             state: stateOf(value),
           };
     }
