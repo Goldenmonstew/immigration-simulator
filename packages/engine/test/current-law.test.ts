@@ -141,7 +141,9 @@ describe('CL-SW-RESIDENCE-5Y', () => {
 });
 
 describe('CL-SW-SALARY', () => {
-  // From 2025: no SW 4.2(b)(ii), so row A unless another row applies.
+  // From 2025: no SW 4.2(b)(ii), so row A unless another row applies. The
+  // CoS falls under the list on SRC-019, which applies from 2025-07-22
+  // (task 221 follow-up finding 1).
   const at = (
     salary: number | undefined,
     extra: Partial<ImmigrationEpisode> = {},
@@ -152,8 +154,8 @@ describe('CL-SW-SALARY', () => {
       {
         episodes: [
           episode({
-            validFrom: '2025-03-01',
-            sponsorshipCertificateDate: '2025-02-01',
+            validFrom: '2025-08-01',
+            sponsorshipCertificateDate: '2025-07-22',
             validTo: '2030-12-31',
             socCode: '2136',
             salary,
@@ -320,13 +322,17 @@ describe('CL-SW-GOING-RATE', () => {
   test('row C uses Table 2 (SOC 2136 £34,500), then Table 2a with a same-sponsor assumption', () => {
     const skilledWorkerRowE = { date: SIMULATION_DATE, qualifying: false };
     const c = run(clSwGoingRate, {
-      episodes: [episode({ socCode: '2136', salary: 34500, skilledWorkerRowE })],
+      episodes: [
+        episode({ socCode: '2136', salary: 34500, skilledWorkerRowE }),
+      ],
     });
     expect(c.status).toBe('PASS');
     expect(c.explanation).toContain('row C');
     expect(c.explanation).toContain('Table 2:');
     const t2a = run(clSwGoingRate, {
-      episodes: [episode({ socCode: '3214', salary: 31299, skilledWorkerRowE })],
+      episodes: [
+        episode({ socCode: '3214', salary: 31299, skilledWorkerRowE }),
+      ],
     });
     expect(t2a.status).toBe('FAIL');
     expect(t2a.explanation).toContain('Table 2a');

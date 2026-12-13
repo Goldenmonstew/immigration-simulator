@@ -395,11 +395,21 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-815', locator: '§5.22–5.24, pp5–6; §6.6, p10' },
       ],
     },
+    // HC 217 amended Appendix Immigration Salary List from this date (SRC-019
+    // page history). A CoS issued before was assessed under the list as HC 590
+    // inserted it (SRC-060 APP ISL1); this tool does not hold the amended
+    // version, which applied until the next date.
+    skilledWorkerIslHc217From: {
+      value: '2024-10-08',
+      sources: [
+        { srcId: 'SRC-019', locator: 'Page history: HC 217 on 2024-10-08' },
+        { srcId: 'SRC-060', locator: 'APP ISL1' },
+      ],
+    },
     // SRC-019 holds Appendix Immigration Salary List as it stood from this
     // date: the page was updated for HC 997 on it, and HC 1333 then only
     // reworded the 6131 criteria. A grant sponsored earlier was under an
-    // earlier version, which this tool does not hold (HC 590's did not list
-    // SOC 1232).
+    // earlier version (HC 590's did not list SOC 1232).
     skilledWorkerIslVersionFrom: {
       value: '2025-07-22',
       sources: [

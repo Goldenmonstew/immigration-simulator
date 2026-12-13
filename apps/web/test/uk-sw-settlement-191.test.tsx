@@ -90,6 +90,9 @@ function worker(socCode = '2114'): Draft {
       validTo: '2027-01-01',
       salary: 30000,
       socCode,
+      // Off the earlier list, which this tool does not hold (task 221
+      // follow-up finding 1).
+      immigrationSalaryList: false,
       skilledWorkerRowE: {
         date,
         qualifying: true,
@@ -474,6 +477,9 @@ test.each([
       ['to', '2027-01-01'],
       ['soc', soc],
       ['salary', String(pay)],
+      // Off the earlier list, which this tool does not hold (task 221
+      // follow-up finding 1).
+      ['isl', 'no'],
     ]);
 
     const fields = (index: number) =>
@@ -924,6 +930,9 @@ test.each([
         validTo: '2027-01-01',
         socCode: '2114',
         salary,
+        // Off the earlier list, which this tool does not hold (task 221
+        // follow-up finding 1).
+        immigrationSalaryList: false,
         skilledWorkerRowE: {
           date: draft.simulationDate,
           qualifying: true,

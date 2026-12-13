@@ -101,9 +101,16 @@ test('A1#4 a permission starting after the change may have been granted under th
   expect(run(clSwSalary, facts('2024-04-04'), filing).status).toBe('FAIL');
   // Task 215: HC 791 (APP SW2) moves the SW 4.2(b)(ii) deadline from
   // 2030-04-04 to 2035-04-04 for applications from 2027-01-27.
+  // Declared off the list, as the earlier list is not held (task 221
+  // follow-up finding 1).
   const longer = (date: string) => ({
     episodes: [
-      { ...first, sponsorshipCertificateDate: date, validTo: '2036-01-01' },
+      {
+        ...first,
+        sponsorshipCertificateDate: date,
+        validTo: '2036-01-01',
+        immigrationSalaryList: false,
+      },
     ],
   });
   expect(run(clSwSalary, longer('2024-04-03'), '2030-04-04').status).toBe(
@@ -604,20 +611,13 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
   });
   // Task 215: for a CoS from 2027-01-01 HC 791 deletes the list; SW 11.1
   // then needs the previous grant sponsored on it, not the same sponsor.
-  // review221-2 problem 3a: SRC-019 does not show the list as it stood on
-  // that grant's CoS date, so it is confirmed for that grant.
-  const renewal = run(
-    clSwSalary,
-    { episodes: [{ ...before, immigrationSalaryList: true }, after] },
-    '2027-06-01',
-  );
+  // For a CoS of 2024-05-01 the list as HC 590 inserted it shows 2112 on it
+  // (SRC-060 APP ISL1; task 221 follow-up finding 2).
+  const renewal = run(clSwSalary, { episodes: [before, after] }, '2027-06-01');
   expect(renewal).toMatchObject({
     status: 'PASS',
     explanation: expect.stringContaining('row B'),
   });
-  expect(
-    run(clSwSalary, { episodes: [before, after] }, '2027-06-01').status,
-  ).toBe('UNKNOWN');
   const notListedBefore = run(
     clSwSalary,
     { episodes: [{ ...before, socCode: '2136' }, after] },

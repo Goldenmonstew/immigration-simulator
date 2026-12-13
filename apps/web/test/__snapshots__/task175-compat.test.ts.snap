@@ -2,10 +2,10 @@
 
 exports[`baseline uk / task 175 assessment and student funds / en / SKILLED_WORKER MAIN 1`] = `
 {
-  "legacy": "2bb081d5ca8dcc08ea570f47e26493052e00451794032f789fcad9950139072c",
-  "raw": "2bb081d5ca8dcc08ea570f47e26493052e00451794032f789fcad9950139072c",
-  "shared": "2bb081d5ca8dcc08ea570f47e26493052e00451794032f789fcad9950139072c",
-  "stored": "2bb081d5ca8dcc08ea570f47e26493052e00451794032f789fcad9950139072c",
+  "legacy": "0a48f41734390b215eb38bff4fa3e1ee30fb12e715349ee6650b8bde5e1c7876",
+  "raw": "0a48f41734390b215eb38bff4fa3e1ee30fb12e715349ee6650b8bde5e1c7876",
+  "shared": "0a48f41734390b215eb38bff4fa3e1ee30fb12e715349ee6650b8bde5e1c7876",
+  "stored": "0a48f41734390b215eb38bff4fa3e1ee30fb12e715349ee6650b8bde5e1c7876",
 }
 `;
 
@@ -20,10 +20,10 @@ exports[`baseline uk / task 175 assessment and student funds / en / STUDENT DEPE
 
 exports[`baseline uk / task 175 assessment and student funds / en / STUDENT MAIN / SKILLED_WORKER MAIN 1`] = `
 {
-  "legacy": "53a15d6ae74d21bd909c2914c58fc7435ab68308a4a4dbef5ffc3ae8145ed84b",
-  "raw": "53a15d6ae74d21bd909c2914c58fc7435ab68308a4a4dbef5ffc3ae8145ed84b",
-  "shared": "53a15d6ae74d21bd909c2914c58fc7435ab68308a4a4dbef5ffc3ae8145ed84b",
-  "stored": "53a15d6ae74d21bd909c2914c58fc7435ab68308a4a4dbef5ffc3ae8145ed84b",
+  "legacy": "0a548068fc8bca41c248d705cb87e801a5618e3a972b96392eb010ddad6dfdeb",
+  "raw": "0a548068fc8bca41c248d705cb87e801a5618e3a972b96392eb010ddad6dfdeb",
+  "shared": "0a548068fc8bca41c248d705cb87e801a5618e3a972b96392eb010ddad6dfdeb",
+  "stored": "0a548068fc8bca41c248d705cb87e801a5618e3a972b96392eb010ddad6dfdeb",
 }
 `;
 
@@ -38,10 +38,10 @@ exports[`baseline uk / task 175 assessment and student funds / en / STUDENT MAIN
 
 exports[`baseline uk / task 175 assessment and student funds / zh-CN / SKILLED_WORKER MAIN 1`] = `
 {
-  "legacy": "149ccdb05eace700d84a058347fd9a88e8faa66cdba0cdf97d2e35e89d946fed",
-  "raw": "149ccdb05eace700d84a058347fd9a88e8faa66cdba0cdf97d2e35e89d946fed",
-  "shared": "149ccdb05eace700d84a058347fd9a88e8faa66cdba0cdf97d2e35e89d946fed",
-  "stored": "149ccdb05eace700d84a058347fd9a88e8faa66cdba0cdf97d2e35e89d946fed",
+  "legacy": "ef1bd9fe7623f820566220777115affc07006283f6274ac387f8af21fd064d4f",
+  "raw": "ef1bd9fe7623f820566220777115affc07006283f6274ac387f8af21fd064d4f",
+  "shared": "ef1bd9fe7623f820566220777115affc07006283f6274ac387f8af21fd064d4f",
+  "stored": "ef1bd9fe7623f820566220777115affc07006283f6274ac387f8af21fd064d4f",
 }
 `;
 
@@ -56,10 +56,10 @@ exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT D
 
 exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT MAIN / SKILLED_WORKER M… 1`] = `
 {
-  "legacy": "0e3e1063720f39500f1aa2105600d8e5febcd5a142ccd9752b5953025e1c5fec",
-  "raw": "0e3e1063720f39500f1aa2105600d8e5febcd5a142ccd9752b5953025e1c5fec",
-  "shared": "0e3e1063720f39500f1aa2105600d8e5febcd5a142ccd9752b5953025e1c5fec",
-  "stored": "0e3e1063720f39500f1aa2105600d8e5febcd5a142ccd9752b5953025e1c5fec",
+  "legacy": "021aecc8c664e73fbbda647c5018e7de80f4bb81469057c2ac1b820b2683f484",
+  "raw": "021aecc8c664e73fbbda647c5018e7de80f4bb81469057c2ac1b820b2683f484",
+  "shared": "021aecc8c664e73fbbda647c5018e7de80f4bb81469057c2ac1b820b2683f484",
+  "stored": "021aecc8c664e73fbbda647c5018e7de80f4bb81469057c2ac1b820b2683f484",
 }
 `;
 

@@ -861,7 +861,13 @@ describe('review215-1: the HC 791 10-year period after an earlier-rules salary f
   test.each(['zh-CN', 'en'] as const)(
     '%s: a 5-year filing before %s failing the salary still gets the 10-year candidate',
     (locale) => {
-      const episodes = [sw('2022-01-10', '2027-03-31', 25000)];
+      // Declared off the list: the earlier list is not held (task 221
+      // follow-up finding 1).
+      const episodes = [
+        sw('2022-01-10', '2027-03-31', 25000, '2136', {
+          immigrationSalaryList: false,
+        }),
+      ];
       const failing = current({ episodes }, '2027-01-10', locale);
       expect(rule(failing, 'CL-SW-SALARY')?.status).toBe('FAIL');
       const ten = rule(failing, 'CL-SW-RESIDENCE-10Y');
@@ -2251,8 +2257,10 @@ describe('review221-2 problem 2: answering does not move the date the answers ar
 });
 
 // Problem 3a: SRC-019 shows the list from 2025-07-22. SOC 1232 is on it, but
-// was not on HC 590's list, under which a CoS of 2024-05-01 was assessed, so
-// SW 11.1(a) stays open until answered for that grant (no PD).
+// was not on the list as HC 590 inserted it (SRC-060 APP ISL1), under which
+// a CoS of 2024-05-01 was assessed, so SW 11.1(a) is not met. Under the
+// HC 217 version, which this tool does not hold, it stays open until
+// answered for that grant (no PD; task 221 follow-up finding 2).
 describe('review221-2 problem 3a: SRC-019 does not confirm a grant sponsored on an earlier list', () => {
   const episodes = (
     listed?: boolean,
@@ -2277,19 +2285,24 @@ describe('review221-2 problem 3a: SRC-019 does not confirm a grant sponsored on 
         ),
         'CL-SW-SALARY',
       );
-    const open = salary();
+    expect(salary()).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    const hc217 = ['2024-12-01', '2024-11-15'] as const;
+    const open = salary(undefined, ...hc217);
     expect(open?.status).toBe('UNKNOWN');
     expect(open?.pendingDetails).toBeUndefined();
     expect(open?.assumptions?.join(' ')).toContain(
       locale === 'en'
-        ? 'sponsored before 2025-07-22 (by its CoS date, or its start without one), under an earlier version'
-        : '上一段许可的 CoS 在 2025-07-22 前签发',
+        ? 'The previous grant was sponsored on or after 2024-10-08 and before 2025-07-22'
+        : '上一段许可的 CoS 在 2024-10-08 起、2025-07-22 前签发',
     );
-    expect(salary(false)).toMatchObject({
+    expect(salary(false, ...hc217)).toMatchObject({
       status: 'FAIL',
       explanation: expect.stringContaining('row C'),
     });
-    expect(salary(true)).toMatchObject({
+    expect(salary(true, ...hc217)).toMatchObject({
       status: 'PASS',
       explanation: expect.stringContaining('row D'),
     });
@@ -2503,5 +2516,81 @@ describe('task 221 follow-up finding 3: the list status is noted only where it m
     const between = salary(28000);
     expect(between?.status).toBe('UNKNOWN');
     expect(between?.assumptions?.join(' ')).toContain(open(locale));
+  });
+});
+
+// Findings 1–2: a grant's own list status follows the list in force for its
+// CoS (SW 24.3 rows B and D). HC 590's text proves it from 2024-04-04 to
+// 2024-10-07 (SRC-060 APP ISL1); the HC 217 version that followed and the
+// earlier Shortage Occupation List are not held, so they stay open until
+// answered (no PD); SRC-019 applies from 2025-07-22. At £30,000 on rows C
+// and D (SW 4.2(b)(ii)) the status decides the result.
+describe('task 221 follow-up findings 1–2: the list in force for the CoS', () => {
+  const salary = (
+    locale: Locale,
+    socCode: string,
+    cos: string,
+    extra: Partial<ImmigrationEpisode> = {},
+  ) =>
+    rule(
+      current(
+        {
+          episodes: [
+            sw('2021-06-01', addDays(cos, 30), 30000, socCode, {
+              sponsorshipCertificateDate: '2021-05-01',
+            }),
+            sw(addDays(cos, 31), '2028-12-31', 30000, socCode, {
+              sponsorshipCertificateDate: cos,
+              ...extra,
+            }),
+          ],
+        },
+        '2026-06-01',
+        locale,
+      ),
+      'CL-SW-SALARY',
+    );
+  test.each(locales)('%s', (locale) => {
+    const rowC = {
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    };
+    const rowD = {
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    };
+    // HC 590's list: 2112 on it, 1232 not.
+    const listed = salary(locale, '2112', '2024-06-01');
+    expect(listed).toMatchObject(rowD);
+    expect(listed?.assumptions?.join(' ')).toContain('SRC-060 APP ISL1');
+    expect(salary(locale, '1232', '2024-06-01')).toMatchObject(rowC);
+    // The HC 217 version: open either way, also for a job on SRC-019.
+    for (const socCode of ['1232', '2136']) {
+      const open = salary(locale, socCode, '2024-11-15');
+      expect(open?.status).toBe('UNKNOWN');
+      expect(open?.pendingDetails).toBeUndefined();
+      expect(open?.assumptions?.join(' ')).toContain(
+        locale === 'en'
+          ? 'The latest grant was sponsored on or after 2024-10-08 and before 2025-07-22'
+          : '最近一次许可的 CoS 在 2024-10-08 起、2025-07-22 前签发',
+      );
+    }
+    expect(
+      salary(locale, '1232', '2024-11-15', { immigrationSalaryList: false }),
+    ).toMatchObject(rowC);
+    expect(
+      salary(locale, '2136', '2024-11-15', { immigrationSalaryList: true }),
+    ).toMatchObject(rowD);
+    // The earlier Shortage Occupation List.
+    const sol = salary(locale, '2136', '2023-06-01');
+    expect(sol?.status).toBe('UNKNOWN');
+    expect(sol?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The latest grant was made before 2024-04-04'
+        : '最近一次许可在 2024-04-04 前获批',
+    );
+    // SRC-019 from 2025-07-22.
+    expect(salary(locale, '1232', '2025-07-22')).toMatchObject(rowD);
+    expect(salary(locale, '2136', '2025-07-22')).toMatchObject(rowC);
   });
 });

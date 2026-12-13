@@ -2,6 +2,7 @@ import {
   currentLaw2026_11 as cl,
   goingRates,
   healthAndCareAsheOccupations,
+  immigrationSalaryListHc590,
   immigrationSalaryListOccupations,
   nationalPayScaleBelowRqf6Occupations,
   nationalPayScaleOccupations,
@@ -532,6 +533,17 @@ function earlierSalaryList(
     (entry) => entry.socCode === episode.socCode,
   );
   if (!episode.socCode) return undefined;
+  // The list in force for the CoS: HC 590's text proves it from 2024-04-04
+  // to 2024-10-07; the earlier Shortage Occupation List and the HC 217
+  // version stay open (task 221 follow-up findings 1–2).
+  const version = listVersion(episode);
+  if (version === 'SOL' || version === 'HC217') return undefined;
+  if (version === 'HC590') {
+    const listed = immigrationSalaryListHc590.entries.filter(
+      (entry) => entry.socCode === episode.socCode,
+    );
+    return !listed.length ? false : listed.some(wholeUk) ? true : undefined;
+  }
   const eligible = entries.filter(
     (entry) =>
       !entry.removalDate ||
@@ -551,8 +563,7 @@ function earlierSalaryList(
   if (
     eligible.some(
       (entry) =>
-        entry.criteria === 'all jobs' &&
-        entry.nations === 'England, Scotland, Wales and Northern Ireland' &&
+        wholeUk(entry) &&
         (!entry.removalDate ||
           (episode.sponsorshipCertificateDate ?? episode.validFrom) <
             entry.removalDate),
@@ -560,6 +571,45 @@ function earlierSalaryList(
   )
     return true;
   return undefined;
+}
+
+/** A list entry for all jobs in the SOC code across the UK. */
+const wholeUk = (entry: { criteria?: string; nations: string }) =>
+  entry.criteria === 'all jobs' &&
+  entry.nations === 'England, Scotland, Wales and Northern Ireland';
+
+/**
+ * The list a grant was sponsored under, by its CoS date or, without one, its
+ * start (SW 24.3 rows B and D, SW 11.1(a)): before 2024-04-04 the earlier
+ * Shortage Occupation List (SRC-060 APP SOL1); then Appendix Immigration
+ * Salary List as HC 590 inserted it (SRC-060 APP ISL1); from 2024-10-08 as
+ * HC 217 amended it; and from 2025-07-22 as on SRC-019. This tool holds
+ * neither the first nor the HC 217 version.
+ */
+function listVersion(
+  episode: ImmigrationEpisode,
+): 'SOL' | 'HC590' | 'HC217' | 'SRC019' {
+  const day = episode.sponsorshipCertificateDate ?? episode.validFrom;
+  return day < cl.values.skilledWorkerPre2024RulesBefore.value
+    ? 'SOL'
+    : day < cl.values.skilledWorkerIslHc217From.value
+      ? 'HC590'
+      : day < cl.values.skilledWorkerIslVersionFrom.value
+        ? 'HC217'
+        : 'SRC019';
+}
+
+/** An open list status for a grant under a list not held (listVersion). */
+function unheldList(episode?: ImmigrationEpisode) {
+  if (
+    !episode ||
+    episode.immigrationSalaryList !== undefined ||
+    episode.skilledWorkerSponsorshipException === 'OPTION_D' ||
+    episode.skilledWorkerSponsorshipException === 'OPTION_I'
+  )
+    return undefined;
+  const version = listVersion(episode);
+  return version === 'SOL' || version === 'HC217' ? version : undefined;
 }
 
 /** HC 791 decides the list conditions for a CoS issued from its date. */
@@ -597,38 +647,6 @@ function salaryRowsFor(
 }
 
 /**
- * The list a previous grant was sponsored on that SW 11.1(a) asks about for
- * a grant made (or, without a CoS date, possibly made) under HC 791, where
- * this tool does not hold it, unless the list question was answered for
- * that grant or option D or I confirmed. 'SOL': the earlier Shortage
- * Occupation List, which the Immigration Salary List replaced from
- * 2024-04-04 (SRC-060 APP SOL1, APP ISL1), open either way, also for a job
- * on SRC-019 today (task 221 problem 4, review221-1 problem 5). 'ISL': an
- * earlier version of the Immigration Salary List than SRC-019's, which may
- * not have listed a job SRC-019 lists (SOC 1232 was not on HC 590's), so
- * SRC-019 does not confirm it (review221-2 problem 3a).
- */
-function earlierList(
-  episode: ImmigrationEpisode,
-  previous?: ImmigrationEpisode,
-): 'SOL' | 'ISL' | undefined {
-  if (
-    !previous ||
-    !afterSalaryListDeletion(episode) ||
-    previous.immigrationSalaryList !== undefined ||
-    previous.skilledWorkerSponsorshipException === 'OPTION_D' ||
-    previous.skilledWorkerSponsorshipException === 'OPTION_I'
-  )
-    return undefined;
-  if (underPre2024Rules(previous) === true) return 'SOL';
-  return (previous.sponsorshipCertificateDate ?? previous.validFrom) <
-    cl.values.skilledWorkerIslVersionFrom.value &&
-    earlierSalaryList(previous) === true
-    ? 'ISL'
-    : undefined;
-}
-
-/**
  * HC 791 SW 11.1–11.2 (SRC-814 APP SW9), which SW 24.3 rows B and D now
  * refer to (APP SW14–SW15): a care worker job meets SW 11.2, as its grant
  * met SW 6.1B; otherwise a job once on the list (or on the earlier Shortage
@@ -657,11 +675,12 @@ function hc791SalaryList(
   // A previous grant made after the deletion was not literally "listed in
   // Appendix Immigration Salary List under the applicable rules at that time"
   // (SW 11.1(a)); whether a chain of continuations counts is unsettled
-  // (PD-656).
-  const before =
-    afterSalaryListDeletion(previous) || earlierList(episode, previous)
-      ? undefined
-      : wasSponsoredOnIsl(previous);
+  // (PD-656). Before it, the list then in force decides, and stays open
+  // where this tool does not hold it (listVersion; review221-1 problem 5,
+  // review221-2 problem 3a).
+  const before = afterSalaryListDeletion(previous)
+    ? undefined
+    : wasSponsoredOnIsl(previous);
   if (before === false) return false;
   const entries = immigrationSalaryListOccupations.entries.filter(
     (entry) => entry.socCode === soc,
@@ -675,14 +694,7 @@ function hc791SalaryList(
       : previous.socCode === soc
         ? before
         : false;
-  return before &&
-    entries.some(
-      (entry) =>
-        entry.criteria === 'all jobs' &&
-        entry.nations === 'England, Scotland, Wales and Northern Ireland',
-    )
-    ? true
-    : undefined;
+  return before && entries.some(wholeUk) ? true : undefined;
 }
 
 /** HC 590 implementation retained the old rules where the CoS predated the change. */
@@ -793,18 +805,20 @@ function settlementSalaryRows({
                   ),
                 ]
               : []),
-            ...(earlierList(current, previous) === 'SOL'
+            ...(afterSalaryListDeletion(current) &&
+            unheldList(previous) === 'SOL'
               ? [
                   L(
                     `上一段许可在 ${cl.values.skilledWorkerPre2024RulesBefore.value} 前获批，当时适用的是 Appendix Shortage Occupation List（SRC-060 APP SOL1、APP ISL1），SW 11.1 同样涵盖，本工具未收录；请在上一段许可确认其岗位是否在当时的清单上。`,
                     ` The previous grant was made before ${cl.values.skilledWorkerPre2024RulesBefore.value}, under the Appendix Shortage Occupation List then in force (SRC-060 APP SOL1, APP ISL1), which SW 11.1 also covers and this tool does not hold; confirm for that grant whether its job was on the list at the time.`,
                   ),
                 ]
-              : earlierList(current, previous) === 'ISL'
+              : afterSalaryListDeletion(current) &&
+                  unheldList(previous) === 'HC217'
                 ? [
                     L(
-                      `上一段许可的 CoS 在 ${cl.values.skilledWorkerIslVersionFrom.value} 前签发（未填 CoS 签发日时按许可起始日），当时适用的是更早版本的 Appendix Immigration Salary List；本工具只收录该日起的版本（SRC-019），不能据此确认，例如 SOC 1232 不在 HC 590 的清单上（SRC-060 APP ISL1）。请在上一段许可确认其岗位是否在当时的清单上。`,
-                      ` The previous grant was sponsored before ${cl.values.skilledWorkerIslVersionFrom.value} (by its CoS date, or its start without one), under an earlier version of Appendix Immigration Salary List; this tool holds only the version from that date (SRC-019), which cannot confirm it: SOC 1232, for one, was not on HC 590's list (SRC-060 APP ISL1). Confirm for that grant whether its job was on the list at the time.`,
+                      `上一段许可的 CoS 在 ${cl.values.skilledWorkerIslHc217From.value} 起、${cl.values.skilledWorkerIslVersionFrom.value} 前签发（未填 CoS 签发日时按许可起始日），当时适用 HC 217 修改后的 Appendix Immigration Salary List，本工具未收录这一版本（SRC-019 版本记录）；请在上一段许可确认其岗位是否在当时的清单上。`,
+                      ` The previous grant was sponsored on or after ${cl.values.skilledWorkerIslHc217From.value} and before ${cl.values.skilledWorkerIslVersionFrom.value} (by its CoS date, or its start without one), under Appendix Immigration Salary List as amended by HC 217, a version this tool does not hold (SRC-019 page history); confirm for that grant whether its job was on the list at the time.`,
                     ),
                   ]
                 : []),
@@ -824,15 +838,34 @@ function settlementSalaryRows({
                   '最近一次许可已确认按 Option D／I 获批，这两项是 ISL 岗位的积分项（SW 4.2），且岗位在 CoS 签发时仍在清单上，按 ISL 计。',
                   'The latest grant is confirmed under Option D or I, the points for a job on the ISL (SW 4.2), and the job was still listed on the CoS date, so it counts as ISL.',
                 )
-              : isl
+              : isl &&
+                  !afterSalaryListDeletion(current) &&
+                  listVersion(current) === 'HC590'
                 ? L(
-                    '按最近一次许可的 CoS 签发日（未填时以早于移除日的许可起始日佐证）和 SRC-019 上适用全英国及该 SOC 全部岗位的条目判断 ISL。',
-                    'ISL is assessed for the latest grant from its CoS issue date (or a permission start before removal) and the SRC-019 entry covering all jobs in that SOC across the UK.',
+                    `按最近一次许可的 CoS 签发日（未填时按许可起始日），以 HC 590 插入的 Appendix Immigration Salary List（SRC-060 APP ISL1，适用于 ${cl.values.skilledWorkerPre2024RulesBefore.value} 起、${cl.values.skilledWorkerIslHc217From.value} 前签发的 CoS）中适用全英国及该 SOC 全部岗位的条目判断 ISL。`,
+                    `ISL is assessed for the latest grant from its CoS issue date (or its start without one) and the entry covering all jobs in that SOC across the UK on Appendix Immigration Salary List as HC 590 inserted it (SRC-060 APP ISL1), which applies to a CoS issued on or after ${cl.values.skilledWorkerPre2024RulesBefore.value} and before ${cl.values.skilledWorkerIslHc217From.value}.`,
                   )
-                : L(
-                    '最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。',
-                    'ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).',
-                  ),
+                : isl
+                  ? L(
+                      '按最近一次许可的 CoS 签发日（未填时以早于移除日的许可起始日佐证）和 SRC-019 上适用全英国及该 SOC 全部岗位的条目判断 ISL。',
+                      'ISL is assessed for the latest grant from its CoS issue date (or a permission start before removal) and the SRC-019 entry covering all jobs in that SOC across the UK.',
+                    )
+                  : !afterSalaryListDeletion(current) &&
+                      unheldList(current) === 'SOL'
+                    ? L(
+                        `最近一次许可在 ${cl.values.skilledWorkerPre2024RulesBefore.value} 前获批（按 CoS 签发日，未填时按许可起始日），当时适用的是 Appendix Shortage Occupation List（SRC-060 APP SOL1、APP ISL1），SW 24.3 row D 同样涵盖，本工具未收录；请确认最近一次许可的岗位是否在当时的清单上。`,
+                        `The latest grant was made before ${cl.values.skilledWorkerPre2024RulesBefore.value} (by its CoS date, or its start without one), under the Appendix Shortage Occupation List then in force (SRC-060 APP SOL1, APP ISL1), which SW 24.3 row D also covers and this tool does not hold; confirm whether the job for that grant was on the list at the time.`,
+                      )
+                    : !afterSalaryListDeletion(current) &&
+                        unheldList(current) === 'HC217'
+                      ? L(
+                          `最近一次许可的 CoS 在 ${cl.values.skilledWorkerIslHc217From.value} 起、${cl.values.skilledWorkerIslVersionFrom.value} 前签发（未填 CoS 签发日时按许可起始日），当时适用 HC 217 修改后的 Appendix Immigration Salary List，本工具未收录这一版本（SRC-019 版本记录）；请确认最近一次许可的岗位是否在当时的清单上。`,
+                          `The latest grant was sponsored on or after ${cl.values.skilledWorkerIslHc217From.value} and before ${cl.values.skilledWorkerIslVersionFrom.value} (by its CoS date, or its start without one), under Appendix Immigration Salary List as amended by HC 217, a version this tool does not hold (SRC-019 page history); confirm whether the job for that grant was on the list at the time.`,
+                        )
+                      : L(
+                          '最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。',
+                          'ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).',
+                        ),
     );
   }
   // The note just added on an open list status, dropped where the status
