@@ -779,12 +779,12 @@ describe('task 221 problem 3: the whole 5-year period is in the transitional job
             ? 'the SOC 2020 code for the Skilled Worker permission from 2023-01-01'
             : '2023-01-01 起那段 Skilled Worker 许可的 SOC 2020 代码',
         );
-        expect(ruleAt(rule, episodes(socCode), '2028-01-01', locale).status).toBe(
-          'PASS',
-        );
-        expect(ruleAt(rule, episodes('2136'), '2028-01-01', locale).status).toBe(
-          'FAIL',
-        );
+        expect(
+          ruleAt(rule, episodes(socCode), '2028-01-01', locale).status,
+        ).toBe('PASS');
+        expect(
+          ruleAt(rule, episodes('2136'), '2028-01-01', locale).status,
+        ).toBe('FAIL');
       },
     );
   }

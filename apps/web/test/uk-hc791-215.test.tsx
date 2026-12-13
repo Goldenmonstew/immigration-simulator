@@ -768,7 +768,9 @@ describe('task 221', () => {
     expect(cleared.timeline.skilledWorkerFiveYear).toBeUndefined();
     cleared.simulationDate = '2028-04-01';
     const markup = renderToStaticMarkup(<DateStep form={form(cleared)} />);
-    expect(markup).not.toContain('Your earlier answers were for a different date');
+    expect(markup).not.toContain(
+      'Your earlier answers were for a different date',
+    );
     // Another answer still given is kept.
     expect(
       reset({ date: '2028-03-01', refused: false, careEarnings: true }).timeline

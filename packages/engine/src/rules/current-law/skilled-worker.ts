@@ -1383,7 +1383,8 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   const rowA = or3(...windows.map((w) => w.rowA));
   const rowB3 = or3(...windows.map((w) => w.rowB3));
   const rowB3a = or3(...windows.map((w) => w.rowB3a));
-  const mixed = rowB3 !== true && rowB3a !== true && windows.some((w) => w.mixed);
+  const mixed =
+    rowB3 !== true && rowB3a !== true && windows.some((w) => w.mixed);
   // The later start that a row only applies from, for the explanation.
   const shifted = windows.findIndex(
     (w) =>
@@ -1656,7 +1657,10 @@ export const clSwFiveYear = defineRule(
           : ''),
       ...(pending.length && { pendingDetails: pending }),
       ...(countedFrom && {
-        sources: [...FIVE_YEAR_SOURCES, { srcId: 'SRC-008', locator: 'CR 1.1' }],
+        sources: [
+          ...FIVE_YEAR_SOURCES,
+          { srcId: 'SRC-008', locator: 'CR 1.1' },
+        ],
       }),
       assumptions: [
         L(

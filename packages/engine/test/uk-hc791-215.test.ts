@@ -1436,16 +1436,19 @@ describe('task 221 problem 1: the HC 791 questions read the replaced permissions
         activeSkilledWorkerFiveYear(timeline(moved(answers)), date),
       ).toEqual(answers);
       const met = current(moved(answers), date, locale);
-      expect(met).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+      expect(met).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        pathwayYears: 5,
+      });
       expect(rule(met, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
         locale === 'en'
           ? 'row A, care worker under the transitional arrangement'
           : 'row A，过渡安排下的 care worker',
       );
       // Unanswered, the earnings the engine reads are the ones asked for.
-      expect(current(moved({ date, refused: false }), date, locale).outcome).toBe(
-        'INSUFFICIENT_INFORMATION',
-      );
+      expect(
+        current(moved({ date, refused: false }), date, locale).outcome,
+      ).toBe('INSUFFICIENT_INFORMATION');
     },
   );
 
@@ -1502,7 +1505,11 @@ describe('task 221 problem 2: the later 5-year period in Table 3 jobs (SW 21.3, 
 
       // A day before, the period still includes the earlier permission, so
       // the filing moves to the next day (shown as such since risk 4).
-      const dayBefore = current(nurse(first, '2030-06-30'), '2029-06-02', locale);
+      const dayBefore = current(
+        nurse(first, '2030-06-30'),
+        '2029-06-02',
+        locale,
+      );
       expect(dayBefore).toMatchObject({
         pathwayYears: 5,
         earliestDate: '2029-06-03',
@@ -1605,34 +1612,39 @@ describe('task 221 risk 3: the one-off window keeps PD-654 for a mixed period', 
     ],
     skilledWorkerFiveYear: answers,
   });
-  test.each(locales)('%s: late or refused, the 5 years stay possible', (locale) => {
-    for (const a of [
-      current(mixed(), '2028-06-01', locale),
-      current(
-        mixed({ date: '2027-06-01', refused: true }),
-        '2027-06-01',
-        locale,
-      ),
-    ]) {
-      expect(a).toMatchObject({
-        outcome: 'POTENTIALLY_ELIGIBLE',
-        pathwayYears: 5,
-      });
-      const window = rule(a, 'CL-SW-ONE-OFF');
-      expect(window).toMatchObject({
-        status: 'UNKNOWN',
-        pendingDetails: ['PD-654'],
-        explanation: expect.stringContaining(
-          locale === 'en'
-            ? 'The period mixes Table 3 and Table 3a jobs'
-            : '合格期混有 Table 3 与 Table 3a 职业',
+  test.each(locales)(
+    '%s: late or refused, the 5 years stay possible',
+    (locale) => {
+      for (const a of [
+        current(mixed(), '2028-06-01', locale),
+        current(
+          mixed({ date: '2027-06-01', refused: true }),
+          '2027-06-01',
+          locale,
         ),
-      });
-      expect(window?.explanation).not.toContain(
-        locale === 'en' ? 'Unless a period entirely' : '若合格期全部为 Table 3',
-      );
-    }
-  });
+      ]) {
+        expect(a).toMatchObject({
+          outcome: 'POTENTIALLY_ELIGIBLE',
+          pathwayYears: 5,
+        });
+        const window = rule(a, 'CL-SW-ONE-OFF');
+        expect(window).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-654'],
+          explanation: expect.stringContaining(
+            locale === 'en'
+              ? 'The period mixes Table 3 and Table 3a jobs'
+              : '合格期混有 Table 3 与 Table 3a 职业',
+          ),
+        });
+        expect(window?.explanation).not.toContain(
+          locale === 'en'
+            ? 'Unless a period entirely'
+            : '若合格期全部为 Table 3',
+        );
+      }
+    },
+  );
 });
 
 // Problem 4: SW 11.1 also covers the earlier Shortage Occupation List, which
@@ -1656,7 +1668,9 @@ describe('task 221 problem 4: SW 11.1 beyond the list SRC-019 holds', () => {
   test.each(locales)(
     '%s: a previous grant on the earlier list keeps row D for the same SOC',
     (locale) => {
-      expect(salaryRule(sol({ immigrationSalaryList: true }), locale)).toMatchObject({
+      expect(
+        salaryRule(sol({ immigrationSalaryList: true }), locale),
+      ).toMatchObject({
         status: 'PASS',
         explanation: expect.stringContaining('row D'),
       });
@@ -1705,7 +1719,10 @@ describe('task 221 risk 5: option D or I and the third reading of the deletion',
         ],
       });
       expect(
-        rule(current(option('2024-12-01'), '2035-01-01', locale), 'CL-SW-SALARY'),
+        rule(
+          current(option('2024-12-01'), '2035-01-01', locale),
+          'CL-SW-SALARY',
+        ),
       ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-655'] });
       // A grant made under HC 791 with option D met SW 11.1 or SW 11.2.
       const after = {
@@ -1729,36 +1746,39 @@ describe('task 221 risk 5: option D or I and the third reading of the deletion',
 // Risk 1: the partner's grant ends with the principal's; like every other
 // projected date, the SW 39.1(b) check assumes it is renewed.
 describe('task 221 risk 1: the partner’s last grant is renewed for SW 39.1(b)', () => {
-  test.each(locales)('%s: a three-year family keeps the 5-year route', (locale) => {
-    const principal = timeline({
-      incomeYears: [],
-      episodes: [sw('2024-01-01', '2026-12-31', 55000)],
-    });
-    const partner = current(
-      {
-        episodes: [
-          {
-            route: 'SKILLED_WORKER',
-            role: 'DEPENDANT',
-            dependantOf: 'PARTNER',
-            validFrom: '2025-01-01',
-            validTo: '2026-12-31',
-          },
-        ],
-      },
-      '2026-12-15',
-      locale,
-      principal,
-    );
-    expect(partner).toMatchObject({
-      outcome: 'LIKELY_NOT_ELIGIBLE',
-      pathwayYears: 5,
-      earliestDate: '2029-12-04',
-    });
-    const rule5 = rule(partner, 'CL-SW-PARTNER-5Y');
-    expect(rule5?.status).not.toBe('FAIL');
-    expect(rule5?.explanation).toContain('SW 39.1(b)');
-  });
+  test.each(locales)(
+    '%s: a three-year family keeps the 5-year route',
+    (locale) => {
+      const principal = timeline({
+        incomeYears: [],
+        episodes: [sw('2024-01-01', '2026-12-31', 55000)],
+      });
+      const partner = current(
+        {
+          episodes: [
+            {
+              route: 'SKILLED_WORKER',
+              role: 'DEPENDANT',
+              dependantOf: 'PARTNER',
+              validFrom: '2025-01-01',
+              validTo: '2026-12-31',
+            },
+          ],
+        },
+        '2026-12-15',
+        locale,
+        principal,
+      );
+      expect(partner).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2029-12-04',
+      });
+      const rule5 = rule(partner, 'CL-SW-PARTNER-5Y');
+      expect(rule5?.status).not.toBe('FAIL');
+      expect(rule5?.explanation).toContain('SW 39.1(b)');
+    },
+  );
 });
 
 // Risk 2: a principal on the HC 791 10-year route; the partner keeps their
@@ -1782,8 +1802,16 @@ describe('task 221 risk 2: dependants of a principal on the 10-year route', () =
   });
 
   test.each(locales)('%s: the wording and the child’s pathway', (locale) => {
-    const partner = current(dependant('PARTNER'), '2027-03-01', locale, principal);
-    expect(partner).toMatchObject({ pathwayYears: 5, earliestDate: '2032-01-04' });
+    const partner = current(
+      dependant('PARTNER'),
+      '2027-03-01',
+      locale,
+      principal,
+    );
+    expect(partner).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2032-01-04',
+    });
     expect(rule(partner, 'CL-SW-PARTNER-5Y')?.explanation).toContain(
       locale === 'en'
         ? 'based on their own 5-year and the principal applicant’s 10-year qualifying periods'
@@ -1804,7 +1832,9 @@ describe('task 221 risk 2: dependants of a principal on the 10-year route', () =
     expect(rule(child, 'CL-SW-CHILD')).toMatchObject({
       status: 'FAIL',
       explanation: expect.stringContaining(
-        locale === 'en' ? 'Not yet completed by 2027-03-01' : '截至 2027-03-01 尚未满期',
+        locale === 'en'
+          ? 'Not yet completed by 2027-03-01'
+          : '截至 2027-03-01 尚未满期',
       ),
     });
   });
@@ -1865,7 +1895,10 @@ describe('task 221 suggestion 2: the deadline day is included in the Chinese wor
       ),
     });
     const days = rule(
-      current({ episodes: [sw('2024-01-01', '2026-12-31', 55000)] }, '2026-12-15'),
+      current(
+        { episodes: [sw('2024-01-01', '2026-12-31', 55000)] },
+        '2026-12-15',
+      ),
       'CL-SW-ONE-OFF',
     );
     expect(days?.explanation).toContain('即 2029-01-29 当日或之前申请');
