@@ -346,7 +346,7 @@ export function normalizedHtml(html, url) {
         const href = attributes(tag).get('href');
         // Keep only the citation text, also when it is wrapped in tags.
         return href?.startsWith('/table3/') && hasClass(tag, 'citation')
-          ? inner.replace(/<[^>]*>/g, '')
+          ? inner.replace(/<(?:[^"'<>]|"[^"]*"|'[^']*')*>/g, '')
           : link;
       },
     );

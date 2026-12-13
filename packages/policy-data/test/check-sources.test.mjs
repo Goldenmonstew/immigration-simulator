@@ -1140,6 +1140,14 @@ test('US Code: only Table III citation links are unwrapped, keeping the citation
   );
   expect(status(wrapped, note(label), url)).toBe('markup-only');
   expect(status(wrapped, note('Pub. L. 104-209'), url)).toBe('changed');
+  const quoted = note(
+    link(
+      '/table3/104_208.html',
+      'citation',
+      `<span title="x > y">${label}</span>`,
+    ),
+  );
+  expect(status(quoted, note(label), url)).toBe('markup-only');
 });
 
 test('LRC: only the check date in the up-to-date banner is markup-only', () => {
