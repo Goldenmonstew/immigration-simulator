@@ -2338,7 +2338,9 @@ export function skilledWorkerPartnerResidence(
     : deadline > principalDate!
       ? deadline
       : principalDate!;
-  return timeline.episodes.some(
+  // The partner's last grant is assumed renewed up to their own filing, as
+  // the dates above assume (task 221, risk 1).
+  return timelineAtFiling(timeline, own.applicationDate).episodes.some(
     (e) =>
       counts(e) &&
       e.validTo >= principalDate! &&

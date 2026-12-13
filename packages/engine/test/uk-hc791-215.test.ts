@@ -1725,3 +1725,38 @@ describe('task 221 risk 5: option D or I and the third reading of the deletion',
     },
   );
 });
+
+// Risk 1: the partner's grant ends with the principal's; like every other
+// projected date, the SW 39.1(b) check assumes it is renewed.
+describe('task 221 risk 1: the partner’s last grant is renewed for SW 39.1(b)', () => {
+  test.each(locales)('%s: a three-year family keeps the 5-year route', (locale) => {
+    const principal = timeline({
+      incomeYears: [],
+      episodes: [sw('2024-01-01', '2026-12-31', 55000)],
+    });
+    const partner = current(
+      {
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+            validFrom: '2025-01-01',
+            validTo: '2026-12-31',
+          },
+        ],
+      },
+      '2026-12-15',
+      locale,
+      principal,
+    );
+    expect(partner).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: '2029-12-04',
+    });
+    const rule5 = rule(partner, 'CL-SW-PARTNER-5Y');
+    expect(rule5?.status).not.toBe('FAIL');
+    expect(rule5?.explanation).toContain('SW 39.1(b)');
+  });
+});
