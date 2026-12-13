@@ -2541,6 +2541,24 @@
 | 3154 | 来源检查忽略 GOV.UK 页面元数据 "Updated:" 一项的日期（只认带 "See all updates" 的 dd.gem-c-metadata__definition）与 Content API 的 `updated_at`、`links.*[].public_updated_at`，附测试；每次 Statement of Changes 不再让 Immigration Rules 26 个快照一起报正文变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 3155 | 任务 218 报告 `docs/tasks/reports/218-govuk-updated-rule.md` | `docs/tasks/reports/218-govuk-updated-rule.md` |
 
+## 2026-12-13 任务 223
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3600 | 收紧 GOV.UK 页头 Updated 日期规则。以 `data-ga4-link` 的 `content history` 识别元数据项，只略过紧邻更新链接且文字节点只含日期和连字符的日期。回归覆盖带生效说明、与链接不相邻及其他元数据项中的日期。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3601 | 收紧 SRC-435 的 BVerwG 引用建议规则。按引文与 ECLI 两个文字节点识别引用建议，只略过独立的 `BVerwG-RD` 后缀。回归覆盖含 ECLI 的判决正文与 `BVerwG-RD-Archiv`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3602 | GOV.UK Content API 略过顶层 `updated_at` 与 `links.manual` 对象项的 `public_updated_at`。`links` 缺失或形状异常时继续比较其余数据，其他链接关系的时间戳照常比较。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3603 | 澄清 SRC-271 e 的最后递交日包含 2027-06-30 当日，2027-07-01 起停止收件，并说明 AIPP 小节仍保留，删去的是页首历史说明。 | `docs/SOURCES.md`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3604 | 记录任务 223 分组、验证结果与审核意见处理。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3605 | review223-1 问题 1 与风险。仅在 GOV.UK 的 `Updated:` 项正文恰好是 `日期 -` 和 `See all updates` 两个文字节点时略过日期，删除 `followedBy`。回归覆盖说明被 `<span>` 隔开的生效日期及链接文字包 `<span>`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3606 | review223-1 问题 2。BVerwG 引用建议限定在有 `Zitiervorschlag`、引文与 ECLI 三个文字节点的 `li`。回归覆盖 `Gründe` 的完整引文及无标题的 `li`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3607 | review223-1 问题 3。按 SRC-271 e 快照第 606 行更正常设 RCI Program 推荐证书有效期为最长 12 个月，签发的经济发展机构可撤销。 | `docs/SOURCES.md`、`docs/tasks/reports/217-ca-ircc-refresh.md` |
+| 3608 | review223-1 建议。验证 `links.manual` 为对象时直接变更其中的 `public_updated_at` 得到 `changed`。 | `packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3609 | 任务 223 报告新增 review223-1 逐条处理、建议提交说明及本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3650 | review223-2 问题 1、风险与回归。GOV.UK 仅在标准三项元数据列表中略过 Updated 日期，支持两种不换行空格。保留原跟踪属性的申请截止日及列表有额外项时的日期变化均为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/218-govuk-updated-rule.md` |
+| 3651 | review223-2 问题 2 与回归。SRC-435 的 BVerwG 规则通过可选 `inner` 核对引用建议的 HTML 结构；`Gründe` 正文列表增删同样的后缀为 `changed`。 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 3652 | 任务 223 报告新增 review223-2 处理结果、建议提交说明与本地验证结果。 | `docs/tasks/reports/223-source-rule-fixes.md` |
+| 3653 | review223-3：GOV.UK 页头日期的空白也接受数字实体 `&#160;`、`&#xA0;`，测试补两种写法；任务 217 报告第 6 节补引用建议组件的标记条件；任务 223 报告补第 8 节（第 3 轮通过，正文复制组件记为已知限制） | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/tasks/reports/217-ca-ircc-refresh.md`、`docs/tasks/reports/223-source-rule-fixes.md` |
 ## 2026-12-13 任务 219
 
 | # | 改动描述 | 涉及文件 |
