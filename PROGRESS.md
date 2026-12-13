@@ -2568,6 +2568,7 @@
 | 3630 | 审核修正（Codex review221-1 问题 5）：按 HC 791 获批的许可复核 SW 11.1(a) 时，上一段许可在 2024-04-04 前获批、未答清单问题且未确认 Option D／I 的，一律按未定处理，不再要求 SOC 不在 SRC-019：SRC-019 是之后的清单，证明不了旧 Shortage Occupation List 上的资格（如 2023 年 8 月才加入旧清单的砖瓦工）。审核复现由 row D `PASS` 改为 `UNKNOWN`（不挂 PD，假设提示在上一段许可补答）；答"否"为 row C `FAIL`，答"是"为 row D `PASS`。引擎回归（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3631 | 审核修正（Codex review221-1 风险）：子女候选的推算起点改用主申请人这次同时申请所依据的合格期起点（`skilledWorkerChildFiling` 的 `principal.start`），不再用"同时申请日减去年数"；主申请人已定居时仍按原写法（不推算）。原风险 2 的 10 年例由"自 2022-01-04 起持续居留"改为"自 2022-02-01 起"，5 年路线同样处理。任务 221 风险 2 的一处断言随之改写（测试内注明），另加 5 年一例（中英文） | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3632 | 审核修正（Codex review221-1）：按 Prettier 格式化本轮改动的两个文件（只改排版） | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
+| 3633 | 任务 221 报告补"审核修正（Codex review221-1）"一节（按提交列改动、逐条处理表、PD-662、快照差异按用例、未做项与门禁结果）；`docs/contracts.md` §22 补本轮行为，并改写 SW 11.1 一句（不论 SOC 是否在 SRC-019） | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md`、`PROGRESS.md` |
 ## 2026-12-13 任务 223
 
 | # | 改动描述 | 涉及文件 |
