@@ -872,14 +872,17 @@ function travelPath(
       return { long, months };
     };
     const { long, months } = longer(extended);
+    const valid = r.expired === undefined ? undefined : !r.expired;
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
     // (PD-660: investment, including the former Business Investor category,
     // and business; PD-661: the newer investment route and business).
     // Counting them for a visa approved on or after the approval date limit
     // cannot change it: such a visa cannot have been held 24 months
-    // (RV2.5(a)) before the suspension.
+    // (RV2.5(a)) before the suspension. A visa no longer valid cannot be
+    // varied at all (RV3.1), so then none is kept.
     readings = readings.filter(({ pd }) => {
+      if (valid === false) return false;
       const routes: Commitment[] =
         pd === 'PD-660'
           ? ['investment', 'legacy-investment', 'business']
@@ -901,7 +904,6 @@ function travelPath(
       const other = longer(all(cannotGetPrv(without), special));
       return other.long !== long || other.months !== months;
     });
-    const valid = r.expired === undefined ? undefined : !r.expired;
     checks.push(
       ctx.check(
         'NZ-P1-2',

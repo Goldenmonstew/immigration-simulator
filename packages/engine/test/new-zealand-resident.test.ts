@@ -3636,6 +3636,42 @@ describe('task 222: a partner or secondment variation that rests on the permanen
     },
   );
 
+  // review222-3 (Codex): a visa that expired abroad cannot be varied
+  // (RV3.1), so nothing in the result turns on the readings, even though
+  // NZ-P1-3 still gives 12 or 24 months with or without the investment.
+  it.each(['zh-CN', 'en'] as const)(
+    'lists neither reading once the visa has expired abroad (%s)',
+    (locale) => {
+      // The 12 or 24 months case, with travel conditions that ended on
+      // 2027-05-22 while overseas.
+      const req = {
+        ...at('2027-05-29', locale),
+        travelConditionsEnd: '2027-05-22',
+        trips: [
+          { departed: '2025-06-01', returned: '2026-04-01' },
+          { departed: '2027-05-10' },
+        ],
+      };
+      const former: Prv = { ...prvReady, formerResidentIssue: 'none' };
+      for (const basis of [partnerBasis, secondment]) {
+        const claimed = travel(basis, req, { ...former, ...invest });
+        const unclaimed = travel(basis, req, former);
+        expect(monthsOf(claimed)).toBe(12);
+        expect(monthsOf(unclaimed)).toBe(24);
+        for (const path of [claimed, unclaimed]) {
+          expect(path.status).toBe('NOT_MET');
+          expect(check(path, 'NZ-P1-2').status).toBe('NOT_MET');
+          expect(readings(path)).toEqual(none);
+          expect(
+            path.checks
+              .flatMap((item) => item.pendingDetails ?? [])
+              .filter((pd) => /^PD-66[01]$/.test(pd)),
+          ).toEqual([]);
+        }
+      }
+    },
+  );
+
   it('keeps only PD-660 when the former Business Investor route shows commitment without the newer investment route', () => {
     const path = travel(partnerBasis, at('2027-05-29'), {
       ...prvReady,
