@@ -2469,3 +2469,39 @@ describe('review221-2 suggestion: a confirmed refusal is stated plainly', () => 
     expect(a.pathwayYears).toBe(10);
   });
 });
+
+// Coordinator follow-up on the out-of-scope findings of task 221.
+
+// Finding 3: an open list status is noted only where it can change the
+// SW 24.3 result. The game's ending (2134, then 2136 from 2031) passes every
+// row either way; at £28,000 the rows differ, and at £20,000 none is met.
+describe('task 221 follow-up finding 3: the list status is noted only where it matters', () => {
+  const open = (locale: Locale) =>
+    locale === 'en'
+      ? 'ISL status for the most recent permission is unconfirmed'
+      : '最近一次许可的 ISL 资格待确认';
+  const ending = (salary: number) => [
+    sw('2024-01-15', '2027-01-14', 38000, '2134'),
+    sw('2027-01-15', '2030-01-14', 39520, '2134'),
+    sw('2030-01-15', '2031-04-14', 41101, '2134'),
+    sw('2031-04-15', '2034-04-14', salary, '2136'),
+    sw('2034-04-15', '2037-04-14', salary, '2136'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const salary = (amount: number) =>
+      rule(
+        current({ episodes: ending(amount) }, '2035-01-15', locale),
+        'CL-SW-SALARY',
+      );
+    const passes = salary(48000);
+    expect(passes?.status).toBe('PASS');
+    expect(passes?.assumptions?.join(' ')).not.toContain(open(locale));
+    const fails = salary(20000);
+    expect(fails?.status).toBe('FAIL');
+    expect(fails?.assumptions?.join(' ')).not.toContain(open(locale));
+    // Between the rows the status decides it (row C £31,300, row D £25,000).
+    const between = salary(28000);
+    expect(between?.status).toBe('UNKNOWN');
+    expect(between?.assumptions?.join(' ')).toContain(open(locale));
+  });
+});

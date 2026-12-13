@@ -542,7 +542,6 @@ Assumptions:
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
-- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
@@ -628,7 +627,6 @@ Assumptions:
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
-- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
@@ -711,7 +709,6 @@ Assumptions:
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
-- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
@@ -2380,7 +2377,6 @@ Assumptions:
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
-- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
 - SOC 6135 is on the Health and Care ASHE list. The sponsorship, employment or service arrangements are assumed to meet SW A1.1(a)–(m).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
@@ -3831,7 +3827,6 @@ Assumptions:
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
 - The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
-- ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.

@@ -835,6 +835,9 @@ function settlementSalaryRows({
                   ),
     );
   }
+  // The note just added on an open list status, dropped where the status
+  // cannot change the result (settlementSalary).
+  const islOpen = isl === undefined ? assumptions.at(-1) : undefined;
   if (!table3 && ashe && transitional !== true) {
     assumptions.push(
       L(
@@ -863,6 +866,7 @@ function settlementSalaryRows({
     table3,
     isl,
     islPending,
+    islOpen,
     // The third reading cannot be established (review215-3 decision 1).
     thirdReadingOpen: islPending.includes('PD-655') && byFiling === undefined,
     lowerRows,
@@ -1012,6 +1016,13 @@ function settlementSalary(
         ],
       };
   }
+  // An open list status is only noted where it can change the SW 24.3
+  // result, the general salary or the going rate (task 221 follow-up).
+  if (facts.islOpen && !listMatters(ctx, facts))
+    ordinary = {
+      ...ordinary,
+      assumptions: ordinary.assumptions?.filter((a) => a !== facts.islOpen),
+    };
   // Without Row E evidence, known Tier 2 work can change either check.
   // The general salary floor can rule out a pass after the allowance cutoff.
   // SW 14.4(d) uses all sponsored hours, so ordinary pay cannot clear it in advance.
@@ -1021,6 +1032,25 @@ function settlementSalary(
       ordinary.status !== 'FAIL' ||
       !belowRowEFloor(facts.current.salary, ctx.simulationDate));
   return missingRowE(ctx, facts.current, fields, affected) ?? ordinary;
+}
+
+/**
+ * Whether the rows for a list job and for another job give different
+ * results, for the general salary or the going rate (SW 24.3); an open
+ * result either way may still turn on it.
+ */
+function listMatters(ctx: RuleContext, facts: SalaryFacts) {
+  return [ordinarySalary, ordinaryGoingRate].some((check) => {
+    const [listed, unlisted] = [true, false].map(
+      (isl) =>
+        check(ctx, {
+          ...facts,
+          isl,
+          rows: salaryRowsFor(facts.table3, facts.lowerRows, isl),
+        }).status,
+    );
+    return listed !== unlisted || listed === 'UNKNOWN';
+  });
 }
 
 /** The three PD-655 readings of the list deletion for a settlement application. */
