@@ -471,3 +471,50 @@
 - lint、typecheck 全部通过；
 - 测试全部通过：error-report 3、policy-data 78、engine 8,034（跳过 1）、game 1,633、web 5,279，`node --test scripts/` 34；
 - web build 通过（96 个静态页）。
+
+## 审核修正（Codex review221-5）
+
+审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `1ce6857a`），结论"需要修改"，1 项问题、2 项风险，没有建议，统筹要求全部修正。每一条先用临时文件 `packages/engine/test/zz-review221g-repro.test.ts` 按审核输入复现（已删除）。没有新 PD。PROGRESS 第 3729、3760–3763 条。
+
+### 做了什么（按提交）
+
+- `7415bcd4` 整理：任务 221 的 PROGRESS 行 3720–3727 与主线任务 220 的 3720 重号，按原顺序顺延为 3721–3728，报告里引用的行号同步更新（第 3729 条）。
+- `c4420b09` 问题：改革栏两条过渡规则在日期证据定不了 SW 21.2(a) 时，读取问卷保存的"5 年内是否有一段许可在 2025-05-12 前递交申请"答项。新函数 `appliedBeforeAnswer` 只在两个条件都满足时读取：
+  - 答项日期就是改革栏的模拟日；
+  - 现行栏核对 SW 21.2(a) 的许可与改革栏合格期的许可相同（`fiveYearRows` 返回 `appliedGrants`）。
+
+  按答复判定时，FAIL 与 PASS 说明写"按你的答复"。审核复现（两段 6135 自 2025-06-01 起，CoS 2025-04-01／2028-05-01，£26,000，模拟 2030-06-01）：答"是"由 `UNKNOWN` 改为 `PASS`，答"否"改为 `FAIL`；Table 3a 的 6112 同样；答项属于其他日期时不读。
+- `11b10754` 风险 1：模拟日设为已作答的后续递交日时，网页日期一步的编辑回调只改原答项 `later` 里该日的条目；"是否被拒"改在原答项上，各递交日共用。不再把后续答项写成整组答案。
+  - 审核复现：在 2027-02-15 把拒签答项改为"是"再改回"否"，回到 2027-02-01 后原答项仍在，CL-SW-FIVE-YEAR 与 CL-SW-ONE-OFF 均 `PASS`。
+- `878ef598` 风险 2：按 CR 1.1(b) 取 rows A、B 的职业合格期时，有两个可选期间：不含缺 SOC 许可的较晚期间，和往前包含该许可的较早期间。较晚期间因 SW 21.2(a) 判否、较早期间仍可能满足时，改用较早期间，该行待定，直到补填 SOC。
+  - 审核复现：由 row C `FAIL`、转十年改为 row A 待定的 `UNKNOWN`；留空段填 6135 时为 row A `PASS`。
+- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3763 条。
+
+### 逐条处理表
+
+| 条目 | 复现（改动前） | 处理 | 提交 | 回归（中英文） |
+| --- | --- | --- | --- | --- |
+| 问题 | 成立：改革栏始终 `UNKNOWN` | 修正 | `c4420b09` | 引擎 `es-transitional` `review221-5 problem`；网页 `review221-5 › problem`（组件回调作答，再核对本机草稿、`#s`、`#draft` 的改革栏） |
+| 风险 1 | 成立：编辑后原日期答项丢失 | 修正 | `11b10754` | 网页 `review221-5 › risk 1`（组件回调编辑、改回日期，再核对本机草稿、`#s`、`#draft`） |
+| 风险 2 | 成立：row C `FAIL`、转十年 | 修正（`UNKNOWN`） | `878ef598` | 引擎 `review221-5 risk 2` |
+
+### 怎么验证的
+
+- **复现**：三条都按审核输入复现，结果与审核描述一致。
+- **反证**：每条新回归在换回改动前的代码后都失败，复原后通过。
+- **每个代码提交后**：跑引擎全量、`pnpm baselines:update`、任务 191 与 HC 791 网页测试。
+- **基线与快照**：三个修正提交在 `pnpm baselines:update`、golden 与任务 191 固定指纹下都没有差异。
+- **门禁**：见本节末"门禁结果"。
+
+### 没做或没验证的
+
+- 浏览器视觉验收与 e2e 未做，留给统筹。
+- 改革栏只在答项日期与模拟日相同、许可组完全一致时才读答项；现行栏按 CR 1.1(b) 倒数改变了合格期范围时，不读答项，仍按日期证据判断。
+
+### 门禁结果
+
+在 `878ef598` 加本提交的文档上，先跑 `pnpm baselines:update`（无差异），再跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0：
+
+- lint、typecheck 全部通过；
+- 测试全部通过：error-report 3、policy-data 78、engine 8,038（跳过 1）、game 1,633、web 5,283，`node --test scripts/` 34；
+- web build 通过（96 个静态页）。
