@@ -127,19 +127,19 @@ exports[`baseline nz / engine, old draft and share / linked PRV applicant 1`] = 
 
 exports[`baseline nz / engine, old draft and share / mixed return records on one departure 1`] = `
 {
-  "direct": "4352b547209dddd1400bb0f19f796e6eb8417106d9525565ccf5614b055b311c",
-  "legacy": "36ba8041a11dd8c3c991e2b512fc009e58676053abd10bf4beb143400f2bf307",
-  "saved": "36ba8041a11dd8c3c991e2b512fc009e58676053abd10bf4beb143400f2bf307",
-  "shared": "36ba8041a11dd8c3c991e2b512fc009e58676053abd10bf4beb143400f2bf307",
+  "direct": "19dac166d0193a92c98e356c2ca34da5821e5a2df1332cf34bb4e20707f78314",
+  "legacy": "9f76ee115604071176f7afc84afb5b8a285fd0219d0cb52672193fe711b8d172",
+  "saved": "9f76ee115604071176f7afc84afb5b8a285fd0219d0cb52672193fe711b8d172",
+  "shared": "9f76ee115604071176f7afc84afb5b8a285fd0219d0cb52672193fe711b8d172",
 }
 `;
 
 exports[`baseline nz / engine, old draft and share / open trip 1`] = `
 {
-  "direct": "992e2010067ddf25266a1c47f492ceceb4630774762f37aad55a646adcedaa65",
-  "legacy": "8a762df9241a78e3f4fe9293d96e1e6fbb313798f03b9d30db87226300913af9",
-  "saved": "8a762df9241a78e3f4fe9293d96e1e6fbb313798f03b9d30db87226300913af9",
-  "shared": "8a762df9241a78e3f4fe9293d96e1e6fbb313798f03b9d30db87226300913af9",
+  "direct": "551bbca865150412964c08565716deb84165422c3138b825819a2f782ec769b9",
+  "legacy": "e04b69e6cd06b668c8ee920a98f2a3a0ba0e73a8bbc3692271c56af61ff32497",
+  "saved": "e04b69e6cd06b668c8ee920a98f2a3a0ba0e73a8bbc3692271c56af61ff32497",
+  "shared": "e04b69e6cd06b668c8ee920a98f2a3a0ba0e73a8bbc3692271c56af61ff32497",
 }
 `;
 
@@ -172,10 +172,10 @@ exports[`baseline nz / engine, old draft and share / resident with no trips 1`] 
 
 exports[`baseline nz / engine, old draft and share / returned trip 1`] = `
 {
-  "direct": "f17da4e10dd3ec84b9af2141a179868289c71a853dd77629353fbb29c5809b73",
-  "legacy": "b353b56b6898874607513a156eda8bb5cd91045366b2fcfe12b03cc2ab0cb998",
-  "saved": "b353b56b6898874607513a156eda8bb5cd91045366b2fcfe12b03cc2ab0cb998",
-  "shared": "b353b56b6898874607513a156eda8bb5cd91045366b2fcfe12b03cc2ab0cb998",
+  "direct": "98c98b9086764422bb96c10785005b752acc0777a63951c96f3b07551b20747b",
+  "legacy": "c240a87c492af6c93c2beae21074855a009313c2211bf85c959858724a659089",
+  "saved": "c240a87c492af6c93c2beae21074855a009313c2211bf85c959858724a659089",
+  "shared": "c240a87c492af6c93c2beae21074855a009313c2211bf85c959858724a659089",
 }
 `;
 
