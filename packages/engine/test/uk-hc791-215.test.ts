@@ -3085,3 +3085,40 @@ describe('review221-7 problem: the last job is the one at the day counted back f
     });
   });
 });
+
+// Review of task 221, round 8 (review221-8, Gemini 4 Neon via agy).
+
+// Risk 1: filed on 2028-05-15, the period completes on 2028-06-01 in the
+// nurse job (2237), but on 2028-06-06, still within the 28 days of CR
+// 1.1(b), the care worker job (6135) is held again: counted back from that
+// day, the last grant is a care worker one (SW 21.2(b)(i)).
+describe('review221-8 risk 1: a later day in the 28 days can end the period in the care job', () => {
+  const episodes = [
+    sw('2023-06-01', '2028-05-19', 26000, '6135'),
+    sw('2028-05-20', '2028-06-05', 35000, '2237'),
+    sw('2028-06-06', '2031-06-05', 26000, '6135'),
+  ];
+  const date = '2028-05-15';
+  test.each(locales)('%s', (locale) => {
+    expect(
+      skilledWorkerFiveYearFields(timeline({ episodes }), date),
+    ).toMatchObject({ date, careEarnings: true });
+    const a = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: true },
+      },
+      date,
+      locale,
+    );
+    expect(a).toMatchObject({
+      outcome: 'LIKELY_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: date,
+    });
+    expect(rule(a, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+  });
+});
