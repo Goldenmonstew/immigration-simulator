@@ -18,6 +18,7 @@ const islDeletedFrom =
   currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
 const pre2024Rules =
   currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
+const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 
 export const zhCN = {
   ...machineZh,
@@ -341,8 +342,7 @@ export const zhCN = {
   'episodes.immigrationSalaryListHint': `Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件；${pre2024Rules} 前签发的 CoS 按当时的 Appendix Shortage Occupation List 核对。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。HC 791 自 ${islDeletedFrom} 起删除这份名单；该日或之后递交的定居申请，答“是”或“否”都按原文的几种读法分别核对，结论可能不同时标为待确认。`,
   'episodes.immigrationSalaryListLink':
     '查看 Appendix Immigration Salary List（GOV.UK）',
-  'episodes.immigrationSalaryListHc590Link':
-    '查看 HC 590 插入的 Appendix Immigration Salary List（GOV.UK，适用于这次 CoS 的签发日）',
+  'episodes.immigrationSalaryListHc590Link': `查看 HC 590 插入的 Appendix Immigration Salary List（GOV.UK，适用于这次 CoS 的签发日；HC 217 自 ${islHc217From} 起只改了两条职业名称）`,
   'episodes.dependantOf': '作为谁的 dependant',
   'episodes.partnerDependant': '伴侣的 dependant（本人为伴侣）',
   'episodes.childDependant': '父母的 dependant（本人为子女）',

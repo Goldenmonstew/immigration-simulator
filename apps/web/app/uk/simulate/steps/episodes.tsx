@@ -492,15 +492,16 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                       <option value="no">{t('form.no')}</option>
                     </select>
                     {/* The list as HC 590 inserted it for a CoS from
-                        2024-04-04 until HC 217 amended it; otherwise the
-                        list as it stood from 2025-07-22 (review221-4
-                        suggestion). */}
+                        2024-04-04 until HC 997 replaced it on 2025-07-22,
+                        HC 217 having renamed two entries only (task 225);
+                        otherwise the list as it stood from 2025-07-22
+                        (review221-4 suggestion). */}
                     {(() => {
                       const cos = episode.sponsorshipCertificateDate ?? '';
                       const hc590 =
                         cos >=
                           cl.values.skilledWorkerPre2024RulesBefore.value &&
-                        cos < cl.values.skilledWorkerIslHc217From.value;
+                        cos < cl.values.skilledWorkerIslVersionFrom.value;
                       return (
                         <a
                           className={styles.hint}

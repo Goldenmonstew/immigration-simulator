@@ -1119,7 +1119,8 @@ describe('review221-4', () => {
   );
 
   // Suggestion: the list link follows the CoS date, HC 590's text for a CoS
-  // from 2024-04-04 to 2024-10-07, SRC-019 otherwise.
+  // from 2024-04-04, from task 225 to 2025-07-21 (HC 217 only renamed two
+  // entries), SRC-019 otherwise.
   test.each(locales)(
     'suggestion: the list link follows the CoS date (%s)',
     (locale) => {
@@ -1136,11 +1137,28 @@ describe('review221-4', () => {
         );
       };
       const hc590 = `${sourceUrls['SRC-060']}#insertion-of-appendix-immigration-salary-list`;
-      expect(markup('2024-06-01')).toContain(`href="${hc590}"`);
-      expect(markup('2024-06-01')).toContain(
-        t('episodes.immigrationSalaryListHc590Link', locale),
+      const text = t('episodes.immigrationSalaryListHc590Link', locale);
+      expect(text).toContain(
+        locale === 'en'
+          ? 'from 2024-10-08 HC 217 only renamed two occupations'
+          : 'HC 217 自 2024-10-08 起只改了两条职业名称',
       );
-      for (const cos of [undefined, '2024-03-01', '2024-10-08', '2025-08-01']) {
+      for (const cos of [
+        '2024-04-04',
+        '2024-06-01',
+        '2024-10-08',
+        '2025-07-21',
+      ]) {
+        expect(markup(cos)).toContain(`href="${hc590}"`);
+        expect(markup(cos)).toContain(text);
+      }
+      for (const cos of [
+        undefined,
+        '2024-03-01',
+        '2024-04-03',
+        '2025-07-22',
+        '2025-08-01',
+      ]) {
         expect(markup(cos)).toContain(`href="${sourceUrls['SRC-019']}"`);
         expect(markup(cos)).not.toContain(hc590);
       }
