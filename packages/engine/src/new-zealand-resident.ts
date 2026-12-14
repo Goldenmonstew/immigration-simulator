@@ -871,8 +871,16 @@ function travelPath(
       day === undefined
         ? undefined
         : addMonths(day, travel.annualMonths) <= ctx.date;
-    const firstDay = (known: string | undefined, earliest = known) =>
-      yearBack(known) || (yearBack(earliest) === false ? false : undefined);
+    // Met from a known first day; not met only where even the earliest it
+    // could be is too recent, which an unknown earliest day never is.
+    const firstDay = (
+      known: string | undefined,
+      earliest: string | undefined,
+    ) =>
+      yearBack(known) ||
+      (earliest !== undefined && yearBack(earliest) === false
+        ? false
+        : undefined);
     const ordinaryOn = (onArrival: boolean, first: boolean | undefined) =>
       all(
         first,
@@ -889,13 +897,13 @@ function travelPath(
     const firstResident = earliest(australian?.confirmedFirst, r.first);
     // Without the date of the first visa issued on arrival, or with the basis
     // unconfirmed, an unrecorded earlier one could go back to the first
-    // arrival.
+    // arrival, and without that too, to an unknown day.
     const { firstArrival } = ctx.time;
     const earliestResident =
       australian?.first === undefined
-        ? earliest(firstArrival, firstResident)
+        ? firstArrival && earliest(firstArrival, firstResident)
         : firstResident;
-    const ordinaryGeneral = ordinaryOn(false, firstDay(r.first));
+    const ordinaryGeneral = ordinaryOn(false, firstDay(r.first, r.first));
     // With the basis unconfirmed only what both readings give is kept.
     const ordinary =
       australian === undefined
@@ -958,9 +966,17 @@ function travelPath(
         ? day
         : undefined;
     // A resident before the current visa on the record, or possibly so from
-    // the first arrival without the date of the first visa issued on arrival.
+    // the first arrival without the date of the first visa issued on arrival,
+    // or from an unknown day without either.
     const heldConfirmed = heldSince(firstResident);
-    const heldBefore = heldConfirmed ?? heldSince(earliestResident);
+    const heldFrom = heldConfirmed ?? heldSince(earliestResident);
+    const heldUnknown =
+      !heldFrom &&
+      !!australian &&
+      !!currentGrant &&
+      currentGrant <= ctx.date &&
+      earliestResident === undefined;
+    const heldBefore = !!heldFrom || heldUnknown;
     const australianVariation = all(
       inAustralianPeriod,
       notUsedBefore,
@@ -1285,7 +1301,7 @@ function travelPath(
       australian === null
         ? ordinaryGeneral
         : australian
-          ? ordinaryOn(true, firstDay(firstResident))
+          ? ordinaryOn(true, firstDay(firstResident, firstResident))
           : undefined;
     // Also where the special period is open too and the 12 months stay open
     // for this reason, so that neither period is left unexplained.
@@ -1301,10 +1317,15 @@ function travelPath(
             '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
             'The 12-month variation counts the first day as a resident and the days as a resident across visas. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so the resident time that counts is open.',
           )
-        : ctx.L(
-            `「首次以居民身份在新西兰的日期」未填，而你在 ${earliestResident} 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。`,
-            `"First day in New Zealand as a resident" is not given and you first arrived on ${earliestResident}, so your first day as a resident may be earlier and the 12-month variation is open.`,
-          ));
+        : earliestResident
+          ? ctx.L(
+              `「首次以居民身份在新西兰的日期」未填，而你在 ${earliestResident} 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。`,
+              `"First day in New Zealand as a resident" is not given and you first arrived on ${earliestResident}, so your first day as a resident may be earlier and the 12-month variation is open.`,
+            )
+          : ctx.L(
+              '「首次以居民身份在新西兰的日期」和首次入境日都未填；首次居民在境日可能更早，一般 12 个月变更待定。',
+              'Neither "First day in New Zealand as a resident" nor your first arrival is given, so your first day as a resident may be earlier and the 12-month variation is open.',
+            ));
     // Whether the partnership route of RV3.20.5(a)(i) counts, with the basis
     // unconfirmed, where it changes the period.
     const sponsoredNote =
@@ -1328,13 +1349,18 @@ function travelPath(
       turnsOn(all(inAustralianPeriod, notUsedBefore)) &&
       (heldConfirmed
         ? ctx.L(
-            `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（${heldBefore} 起），特别期限能否适用待定。`,
-            `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from ${heldBefore}), so the special period is open.`,
+            `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（${heldFrom} 起），特别期限能否适用待定。`,
+            `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from ${heldFrom}), so the special period is open.`,
           )
-        : ctx.L(
-            `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」未填，而你在 ${heldBefore} 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。`,
-            `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa. "First day in New Zealand as a resident" is not given and you first arrived on ${heldBefore}, so you may have been a resident before your current visa and the special period is open.`,
-          ));
+        : heldFrom
+          ? ctx.L(
+              `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」未填，而你在 ${heldFrom} 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。`,
+              `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa. "First day in New Zealand as a resident" is not given and you first arrived on ${heldFrom}, so you may have been a resident before your current visa and the special period is open.`,
+            )
+          : ctx.L(
+              `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」和首次入境日都未填，当前到埠签证之前可能已是居民，特别期限能否适用待定。`,
+              `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa. Neither "First day in New Zealand as a resident" nor your first arrival is given, so you may have been a resident before your current visa and the special period is open.`,
+            ));
     const notes = [
       validityNote,
       openNote,

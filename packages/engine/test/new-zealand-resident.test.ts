@@ -5971,3 +5971,102 @@ describe('task 224: a verified day inside an overseas trip leaves the Australian
     },
   );
 });
+
+// Task 224 (Gemini review224-6, problem): with neither the first day in New
+// Zealand as a resident nor the first arrival given, how early residence
+// began is unknown, not the current grant (SRC-678 R5.30.1). So neither
+// RV3.20.1's special period (SRC-230 and SRC-677; PD-545) nor RV3.5's first
+// day (SRC-230 RV3.5) is decided from the current visa alone.
+describe('task 224: an unknown first arrival leaves earlier residence open', () => {
+  // Back on 2026-10-01 on a visa issued on arrival, verified to date; the
+  // first arrival, the questionnaire's resident visa and the first day as a
+  // resident are not given.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    over: Partial<NzFullRequest> = {},
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: undefined,
+    residentVisa: undefined,
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+    ...over,
+  });
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const variation = (variationBasis: 'australian' | 'ordinary'): Travel => ({
+    action: 'variation',
+    variationBasis,
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  });
+  const notes = {
+    'zh-CN': [
+      '「首次以居民身份在新西兰的日期」和首次入境日都未填；首次居民在境日可能更早，一般 12 个月变更待定。',
+      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」和首次入境日都未填，当前到埠签证之前可能已是居民，特别期限能否适用待定。',
+    ],
+    en: [
+      'Neither "First day in New Zealand as a resident" nor your first arrival is given, so your first day as a resident may be earlier and the 12-month variation is open.',
+      'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa. Neither "First day in New Zealand as a resident" nor your first arrival is given, so you may have been a resident before your current visa and the special period is open.',
+    ],
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'confirms neither period from the current visa alone (%s)',
+    (locale) => {
+      const special = check(
+        travel(variation('australian'), req(locale), arrival),
+        'NZ-P1-3',
+      );
+      expect(special).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      for (const note of notes[locale])
+        expect(special.explanation).toContain(note);
+      expect(
+        check(travel(variation('ordinary'), req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(notes[locale][0]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // Unconfirmed basis, the questionnaire's resident visa being the
+      // current one: the 12 months are open too.
+      expect(
+        check(
+          travel(
+            variation('ordinary'),
+            req(locale, {
+              residentVisa: { granted: '2026-10-01', category: 'general' },
+              travelConditionsEnd: '2028-10-01',
+              trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+            }),
+            { ...prvReady, australianPrvBasis: undefined },
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // First arrived on the current visa: 24 months.
+      const first = check(
+        travel(
+          variation('australian'),
+          req(locale, { firstArrival: '2026-10-01', trips: [] }),
+          arrival,
+        ),
+        'NZ-P1-3',
+      );
+      expect(first.status).toBe('MET');
+      expect(first.explanation).toMatch(/24 (个月|months)/);
+      expect(first.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
