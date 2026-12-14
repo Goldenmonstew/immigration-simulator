@@ -827,14 +827,16 @@ function travelPath(
       ),
     );
     // RV3.20.1: only for a resident visa held because of Australian status
-    // (a), for 24 months from the grant of the current one (b). A visa is
-    // issued on each arrival on that basis (R5.30.1), so the current one is
-    // the latest; with the basis unconfirmed its grant is not known.
-    const elapsed =
-      australian && pr.australianPrvGrantedOn
-        ? daysBetween(pr.australianPrvGrantedOn, ctx.date)
+    // (a), unless held for over 24 months, counted in calendar months from
+    // the grant of the current one (b). A visa is issued on each arrival on
+    // that basis (R5.30.1), so the current one is the latest; a grant after
+    // the application date cannot be it, and with the basis unconfirmed the
+    // grant is not known.
+    const currentGrant = australian ? pr.australianPrvGrantedOn : undefined;
+    const inAustralianPeriod =
+      currentGrant && currentGrant <= ctx.date
+        ? ctx.date <= addMonths(currentGrant, travel.extendedMonths)
         : undefined;
-    const inAustralianPeriod = atMost(elapsed, time.prvHeldDays.value);
     const notUsedBefore =
       t.previouslyUsedAustralianVariation === undefined
         ? undefined

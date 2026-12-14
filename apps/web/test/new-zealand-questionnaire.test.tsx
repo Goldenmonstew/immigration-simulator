@@ -15,6 +15,7 @@ import {
   nzGoals,
   nzRequest,
   nzStepDefinitions,
+  nzStepErrors,
   nzSteps,
   type NzDraft,
 } from '../lib/new-zealand-draft';
@@ -1239,6 +1240,70 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   });
   expect(longer(unsupported).status).toBe('NOT_MET');
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
+});
+
+// Task 224 (Codex review224-1, problem 3): the latest visa issued on arrival
+// cannot have been granted after the simulation date (RV3.20.1). The
+// questionnaire flags it; an older completed draft or link that carries one
+// still reads, without the Australian variation's 24 months.
+test('task 224 flags an arrival visa granted after the simulation date and gives no 24 months for it', () => {
+  const draft = residentDraft(['travel']);
+  const withGrant = (australianPrvGrantedOn: string, basis = 'on-arrival') =>
+    withAnswers(draft, {
+      trips: [],
+      travelConditionsEnd: '2027-06-01',
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: basis,
+          australianPrvGrantedOn,
+          australianPrvVerifiedOn: '2026-11-23',
+        },
+      },
+    });
+  const id = 'nz-resident-prv-australianPrvGrantedOn';
+  const later = withGrant('2026-12-01');
+  expect(nzStepErrors(later, stepIndex('prv'))[id]).toBe(
+    'nz.error.afterSimulation',
+  );
+  expect(t('nz.error.afterSimulation', 'en')).toBe(
+    'This date cannot be after the simulation date.',
+  );
+  expect(t('nz.error.afterSimulation')).toBe('这个日期不能晚于模拟日期。');
+  for (const fine of ['2026-11-23', '2026-10-01'])
+    expect(nzStepErrors(withGrant(fine), stepIndex('prv'))[id]).toBeUndefined();
+  // A date kept while hidden is not checked.
+  expect(
+    nzStepErrors(withGrant('2026-12-01', 'other'), stepIndex('prv'))[id],
+  ).toBeUndefined();
+  const monthsOf = (input: NzDraft) =>
+    /支持 (\d+) 个月/.exec(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3')!.explanation,
+    )?.[1];
+  const encoded = encodeDraft(nz, later);
+  for (const input of [
+    later,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+  ]) {
+    expect(input.completed).toBe(true);
+    expect(input.answers.resident?.prv?.australianPrvGrantedOn).toBe(
+      '2026-12-01',
+    );
+    expect(monthsOf(input)).toBe('12');
+  }
+  // On the simulation date itself, the 24 months apply.
+  expect(monthsOf(withGrant('2026-11-23'))).toBe('24');
 });
 
 test('task 161 accepts a recorded open trip in a completed draft and in a v1 link', () => {

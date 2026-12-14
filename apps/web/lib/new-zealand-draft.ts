@@ -802,6 +802,20 @@ function checkStep(draft: NzDraft, step: number, validate: boolean) {
   const { answers } = draft;
   const { key } = nzStepDefinitions[step];
   if (validate) conflicts(draft, key, errors);
+  // The current visa issued on arrival cannot have been granted after the
+  // date the conditions are checked on (RV3.20.1(b), RV2.5(a)).
+  const grantedOn =
+    validate && key === 'prv'
+      ? activeNzAnswers(draft).answers.resident?.prv?.australianPrvGrantedOn
+      : undefined;
+  if (
+    typeof grantedOn === 'string' &&
+    validDate(grantedOn) &&
+    validDate(draft.simulationDate) &&
+    grantedOn > draft.simulationDate
+  )
+    errors['nz-resident-prv-australianPrvGrantedOn'] ??=
+      'nz.error.afterSimulation';
   if (validate && key === 'history') {
     if (
       answers.firstArrival &&
@@ -986,12 +1000,15 @@ function decodeNzDraftValue(
 }
 
 // A finished draft must still pass every step it shows. Old completed drafts
-// and links can contain mixed return records: they stay readable so the
-// engine can explain the conflict.
+// and links can contain mixed return records or an arrival visa granted after
+// the simulation date: they stay readable so the engine can explain the
+// conflict or leave the date out.
 const failsStep = (draft: NzDraft) =>
   nzSteps(draft).some(({ step }) =>
     Object.values(checkStep(draft, step, true)).some(
-      (issue) => issue !== 'nz.error.mixedTripReturn',
+      (issue) =>
+        issue !== 'nz.error.mixedTripReturn' &&
+        issue !== 'nz.error.afterSimulation',
     ),
   );
 

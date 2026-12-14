@@ -4338,3 +4338,84 @@ describe('task 224: the Australian variation needs a resident visa held because 
     },
   );
 });
+
+// Task 224 (Codex review224-1, problem 3): RV3.20.1(b) excludes a visa held
+// for over 24 months, counted in calendar months from its grant, not the 730
+// days Visa Pak 588 gives for RV2 (SRC-230 and SRC-677 RV3.20.1; SRC-073).
+// A grant after the application date cannot be the current visa.
+describe('task 224: the Australian period runs 24 calendar months from a grant on or before the application date', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const onArrival = (grantedOn: string, verifiedOn: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: grantedOn,
+    australianPrvVerifiedOn: verifiedOn,
+  });
+  const monthsOf = (path: ReturnType<typeof travel>) => {
+    const found = /(?:支持|supports) (\d+) (?:个月|months)/.exec(
+      check(path, 'NZ-P1-3').explanation,
+    );
+    return found ? Number(found[1]) : undefined;
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months up to the same day two years on, across a leap day (%s)',
+    (locale) => {
+      // 2023-05-29 to 2025-05-29 is 731 days but exactly 24 months.
+      const at = (simulationDate: string): Partial<NzFullRequest> => ({
+        simulationDate,
+        locale,
+        firstArrival: '2020-01-01',
+        residentVisa: { granted: '2020-01-01', category: 'general' },
+        travelConditionsEnd: '2026-01-01',
+        trips: [{ departed: '2023-05-01', returned: '2023-05-29' }],
+      });
+      expect(
+        monthsOf(
+          travel(
+            australianBasis,
+            at('2025-05-29'),
+            onArrival('2023-05-29', '2025-05-29'),
+          ),
+        ),
+      ).toBe(24);
+      expect(
+        monthsOf(
+          travel(
+            australianBasis,
+            at('2025-05-30'),
+            onArrival('2023-05-29', '2025-05-30'),
+          ),
+        ),
+      ).toBe(12);
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'does not count a grant after the application date (%s)',
+    (locale) => {
+      const path = travel(
+        australianBasis,
+        {
+          simulationDate: '2027-05-29',
+          locale,
+          firstArrival: '2020-01-01',
+          residentVisa: { granted: '2020-01-01', category: 'general' },
+          travelConditionsEnd: '2027-06-01',
+          trips: [],
+        },
+        onArrival('2027-06-01', '2027-05-29'),
+      );
+      expect(monthsOf(path)).toBe(12);
+      expect(check(path, 'NZ-P1-3').explanation).not.toMatch(
+        /24 (个月|months)；|supports 24/,
+      );
+    },
+  );
+});
