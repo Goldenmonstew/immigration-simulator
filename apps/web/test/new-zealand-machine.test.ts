@@ -1316,6 +1316,54 @@ test('the sponsored partnership question names the current visa and is dropped f
   ).toBeDefined();
 });
 
+// Task 224 (review224-4, coordinator addition): RV3.20.5(a)(i) asks about
+// the current resident visa, RV4.20.1(a)(i) on re-application about the one
+// that lapsed (SRC-677 RV3.20.5; SRC-230 RV4.20.1), so the question reads
+// differently by action.
+test('the sponsored partnership question names the visa the action reads', () => {
+  const partner = (action: 'variation' | 'subsequent'): NzDraft => {
+    const draft = resident('2020-01-01');
+    return {
+      ...draft,
+      goals: ['travel'],
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          travel: {
+            ...draft.answers.resident!.travel,
+            action,
+            variationBasis: 'partner',
+          },
+        },
+      },
+    };
+  };
+  const id = 'nz-resident-travel-sameOngoingSponsoredPartnership';
+  for (const locale of ['zh-CN', 'en'] as const) {
+    expect(
+      find(questions(partner('variation'), 'travel', locale), id),
+    ).toMatchObject({
+      label:
+        locale === 'en'
+          ? 'Your current resident visa was granted on your partnership with this New Zealand citizen, and the partnership is ongoing'
+          : '目前的居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+    });
+    expect(
+      find(questions(partner('subsequent'), 'travel', locale), id),
+    ).toMatchObject({
+      label:
+        locale === 'en'
+          ? 'The resident visa that lapsed was granted on your partnership with this New Zealand citizen, and the partnership is ongoing'
+          : '失效的那张居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+      hint:
+        locale === 'en'
+          ? 'A resident visa issued on arrival as an Australian citizen or permanent resident is not one.'
+          : '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形。',
+    });
+  }
+});
+
 test('the commitment hint states the RV2.5 dates from the parameters', () => {
   const draft: NzDraft = {
     ...create(),

@@ -117,6 +117,10 @@ export const nzFormZh = {
     '目前的居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
   'nz.h.sameOngoingSponsoredPartnership':
     '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形；后面答到埠获发时，这一题不再计入。',
+  'nz.f.sameOngoingSponsoredPartnershipLapsed':
+    '失效的那张居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+  'nz.h.sameOngoingSponsoredPartnershipLapsed':
+    '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形。',
   'nz.f.genuineCohabitationMonths': '真实稳定同居的月数',
   'nz.f.employerConfirmsSecondmentAndResidence':
     '雇主书面确认外派及结束后回新西兰居住',
@@ -846,6 +850,10 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'Your current resident visa was granted on your partnership with this New Zealand citizen, and the partnership is ongoing',
   'nz.h.sameOngoingSponsoredPartnership':
     'A resident visa issued on arrival as an Australian citizen or permanent resident is not one. If you later answer that yours was issued that way, this answer no longer counts.',
+  'nz.f.sameOngoingSponsoredPartnershipLapsed':
+    'The resident visa that lapsed was granted on your partnership with this New Zealand citizen, and the partnership is ongoing',
+  'nz.h.sameOngoingSponsoredPartnershipLapsed':
+    'A resident visa issued on arrival as an Australian citizen or permanent resident is not one.',
   'nz.f.genuineCohabitationMonths':
     'Months living together in a genuine, stable partnership',
   'nz.f.employerConfirmsSecondmentAndResidence':

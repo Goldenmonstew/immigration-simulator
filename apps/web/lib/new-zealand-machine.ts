@@ -449,7 +449,8 @@ function fieldQuestion(
   const text = (key: string) => say(key, ctx.locale);
   const id = `${prefix}-${field.name}`;
   const value = values[field.name];
-  const label = text(`nz.f.${field.label}`);
+  const labelKey = field.labelFor?.(values) ?? field.label;
+  const label = text(`nz.f.${labelKey}`);
   // Answers that depend on the assessment date carry the end of the window
   // they were given for.
   const windowDate = nzFieldWindowDate(field, values, ctx.draft.simulationDate);
@@ -489,9 +490,7 @@ function fieldQuestion(
       id,
       label,
       field.required,
-      field.type === 'group'
-        ? undefined
-        : withDates(text(`nz.h.${field.label}`)),
+      field.type === 'group' ? undefined : withDates(text(`nz.h.${labelKey}`)),
     ),
     ...(windowNotice && { windowNotice }),
   };
