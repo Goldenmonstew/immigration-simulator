@@ -6206,3 +6206,53 @@ describe('task 224: a lapse on the day of leaving settles the validity that day'
     },
   );
 });
+
+// Task 224 (Gemini review224-6, risk 3): RV3.5.1 counts the days in New
+// Zealand as a resident in a portion across visas (SRC-230 RV3.5.1; SRC-679
+// RV1.15.5), so the days on an earlier resident visa and the verified days on
+// the current visa issued on arrival add up where they do not overlap.
+describe('task 224: a portion adds the days on two successive visas', () => {
+  // A resident from 2020; that visa lapsed on leaving on 2026-07-01 after its
+  // travel conditions ended; back on 2026-12-15 on a visa issued on arrival,
+  // verified to date. In the recent portion: 34 + 165 = 199 days.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2026-06-01',
+    trips: [
+      { departed: '2025-06-15', returned: '2026-05-15' },
+      { departed: '2026-07-01', returned: '2026-12-15' },
+    ],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the days on both visas (%s)',
+    (locale) => {
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-12-15',
+            australianPrvVerifiedOn: '2027-05-29',
+          }),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+    },
+  );
+});

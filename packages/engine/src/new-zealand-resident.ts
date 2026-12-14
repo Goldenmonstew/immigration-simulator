@@ -857,7 +857,16 @@ function travelPath(
           const floor = australian
             ? australian.residentDaysAtLeast(from, until)
             : undefined;
-          return Math.max(verified ?? 0, floor ?? 0, general ?? 0) >= days
+          // Days on the questionnaire's visa before the current grant and
+          // verified days on the current visa from it do not overlap.
+          const grant = pr.australianPrvGrantedOn;
+          const joined =
+            australian && grant && from < grant && grant < until
+              ? (r.residentDays(from, grant) ?? 0) +
+                (australian.residentDaysAtLeast(grant, until) ?? 0)
+              : 0;
+          return Math.max(verified ?? 0, floor ?? 0, general ?? 0, joined) >=
+            days
             ? true
             : verified !== undefined || presenceIn(ctx, r, from, until) < days
               ? false
