@@ -1384,4 +1384,29 @@ describe('review221-6', () => {
       });
     },
   );
+
+  // Coordinator's follow-up: before any answer on 2027-02-15, the refusal
+  // answered on 2027-02-01 shows there and counts, alike on the result page
+  // and both links.
+  test.each(locales)(
+    'follow-up: the shared refusal shows on a later filing not yet answered (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-15' });
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, locale),
+      });
+      expect(node(element, 'sw-five-year-refused')!.props.value).toBe('no');
+      expect(node(element, 'sw-five-year-care-earnings')!.props.value).toBe('');
+      expect(readBacks(draft, locale, ['CL-SW-ONE-OFF'])).toMatchObject({
+        rules: [{ id: 'CL-SW-ONE-OFF', status: 'PASS' }],
+      });
+    },
+  );
 });

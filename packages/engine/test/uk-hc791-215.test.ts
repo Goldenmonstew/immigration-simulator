@@ -3002,3 +3002,34 @@ describe('review221-5 risk 2: a later window does not hide an open earlier one',
     });
   });
 });
+
+// Coordinator's follow-up to review221-6: on 2027-02-15, a later filing of
+// the answers given on 2027-02-01 with no answers of its own yet, their
+// refusal answer already shows and counts there.
+describe('review221-6 follow-up: the shared refusal counts on a later filing not yet answered', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const answers = { date: '2027-02-01', refused: false, careEarnings: false };
+    expect(
+      skilledWorkerFiveYearFields(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        '2027-02-15',
+      ),
+    ).toMatchObject({
+      date: '2027-02-15',
+      refused: true,
+      confirmed: { date: '2027-02-15', refused: false },
+    });
+    const a = current(
+      { episodes, skilledWorkerFiveYear: answers },
+      '2027-02-15',
+      locale,
+    );
+    expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    // The earnings for 2027-02-15 are still to be answered.
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('UNKNOWN');
+  });
+});

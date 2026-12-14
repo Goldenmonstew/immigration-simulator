@@ -558,3 +558,29 @@
 - lint、typecheck 全部通过；
 - 测试全部通过：error-report 3、policy-data 78、engine 8,040（跳过 1）、game 1,633、web 5,287，`node --test scripts/` 34；
 - web build 通过（96 个静态页）。
+
+### 统筹补充：后续递交日尚未作答时沿用拒签答复
+
+统筹要求修正第 6 轮报告里提到的显示问题，PROGRESS 第 3767 条：模拟日停在原答项的后续递交日、该日还没有答项时，"是否被拒"一题原先显示为未答。改动如下：
+- 新函数 `withChainedFiveYear`：检查模拟日所核对的递交日。如果它在原答项日期的题组里属于后续递交日、又还没有自己的答项，就在评估用的时间线上为它补一条空的后续条目，原答项的拒签答复因此在该日生效（`fiveYearAnswers` 本来就会把拒签答复带给后续条目）。
+- `evaluate` 评估前套用这个函数；`skilledWorkerFiveYearFields` 的回显也套用，问卷显示的和引擎使用的是同一个值。
+- 保存的答项与分享链接都不改动。
+- 原先的题组计算改名为内部函数 `fiveYearQuestions`，避免递归。
+
+复现（2027-02-01 答未被拒、收入"否"，把模拟日改到 2027-02-15、尚未作答）：
+- 改动前：拒签题显示未答，CL-SW-ONE-OFF 为"须确认是否被拒"的 `UNKNOWN`。
+- 改动后：拒签题显示"否"，CL-SW-ONE-OFF 为 `PASS`；该日收入未答，CL-SW-FIVE-YEAR 仍为 `UNKNOWN`。
+- 本机草稿、`#s`、`#draft` 一致。
+
+验证：
+- 新增引擎与网页回归（中英文），换回改动前的代码后失败，复原后通过。
+- 引擎全量、任务 191 与 HC 791 网页测试、`pnpm baselines:update` 均通过，基线无差异。
+- 游戏整局基准约 3.9–4.2 秒，改动前 3.9 秒，没有明显变化。
+- 门禁见下。
+
+门禁：先跑 `pnpm baselines:update`（无差异），再跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0：
+
+- lint、typecheck 全部通过；
+- 测试全部通过：error-report 3、policy-data 78、engine 8,042（跳过 1）、game 1,633、web 5,289，`node --test scripts/` 34；
+- web build 通过（96 个静态页）。
+

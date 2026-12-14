@@ -2405,6 +2405,51 @@ export function skilledWorkerFiveYearFields(
   timeline: PersonTimeline,
   date: IsoDate,
 ) {
+  const fields = fiveYearQuestions(timeline, date);
+  return (
+    fields && {
+      ...fields,
+      confirmed: fiveYearAnswers(
+        withChainedFiveYear(timeline, date),
+        fields.date,
+      ),
+    }
+  );
+}
+
+/**
+ * `timeline` as assessed on `date`: answers stored for another filing date
+ * that moves on to the filing checked on `date`, which has no answers of
+ * its own yet, share their refusal there, as once it has (review221-4 risk
+ * 1; review221-6, coordinator's follow-up).
+ */
+export function withChainedFiveYear(
+  timeline: PersonTimeline,
+  date: IsoDate,
+): PersonTimeline {
+  const stored = timeline.skilledWorkerFiveYear;
+  if (!stored || stored.refused === undefined) return timeline;
+  const checked = fiveYearQuestions(timeline, date)?.date;
+  return checked &&
+    checked !== stored.date &&
+    !stored.later?.some((later) => later.date === checked) &&
+    fiveYearQuestions(timeline, stored.date)?.later.some(
+      (later) => later.date === checked,
+    )
+    ? {
+        ...timeline,
+        skilledWorkerFiveYear: {
+          ...stored,
+          later: [...(stored.later ?? []), { date: checked }].sort((a, b) =>
+            a.date.localeCompare(b.date),
+          ),
+        },
+      }
+    : timeline;
+}
+
+/** The questions of skilledWorkerFiveYearFields, with the answers given for exactly their date. */
+function fiveYearQuestions(timeline: PersonTimeline, date: IsoDate) {
   // The permissions as evaluate reads them: a further grant replaces the
   // earlier one (task 221, problem 1).
   const granted = replaceSuperseded(timeline);
