@@ -1191,11 +1191,15 @@ function travelPath(
         : australian
           ? ordinaryOn(true, firstDay(firstResident))
           : undefined;
+    // Also where the special period is open too and the 12 months stay open
+    // for this reason, so that neither period is left unexplained.
     const ordinaryNote =
       ordinary === undefined &&
       ordinaryKnown !== undefined &&
       valid !== false &&
-      changes(longer(extended, ordinaryKnown), longer(extended)) &&
+      (changes(longer(extended, ordinaryKnown), longer(extended)) ||
+        (extended === undefined &&
+          changes(longer(false, ordinaryKnown), longer(false)))) &&
       (australian === null
         ? ctx.L(
             '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',

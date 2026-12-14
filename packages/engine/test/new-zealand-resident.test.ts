@@ -5575,3 +5575,50 @@ describe('task 224: verified days from the current grant count in a portion that
     },
   );
 });
+
+// Task 224 (Codex review224-4, suggestion): where NZ-P1-3 is open because the
+// first day as a resident is not confirmed (an undated first visa issued on
+// arrival, SRC-678 R5.30.1), it says why the 12 months are open too (SRC-230
+// RV3.5), not only the special period.
+describe('task 224: NZ-P1-3 says why the 12 months are open with the special period', () => {
+  it.each(['zh-CN', 'en'] as const)('explains both periods (%s)', (locale) => {
+    const open = check(
+      travel(
+        {
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+          currentlyInNz: true,
+          conditionsCompliedWithToDate: true,
+        },
+        {
+          simulationDate: '2027-05-29',
+          locale,
+          firstArrival: '2020-01-01',
+          residentVisa: { granted: '2026-10-01', category: 'general' },
+          travelConditionsEnd: '2028-10-01',
+          trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+        },
+        {
+          ...prvReady,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-05-29',
+        },
+      ),
+      'NZ-P1-3',
+    );
+    expect(open.status).toBe('UNKNOWN');
+    expect(open.explanation).toContain(
+      locale === 'en'
+        ? 'The date of your first visa issued on arrival is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
+        : '首张到埠签证的日期未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
+    );
+    expect(open.explanation).toContain(
+      locale === 'en'
+        ? 'so you may have been a resident before your current visa and the special period is open.'
+        : '当前到埠签证之前可能已是居民，特别期限能否适用待定。',
+    );
+    expect(open.pendingDetails).toContain('PD-545');
+  });
+});
