@@ -708,16 +708,31 @@ function travelPath(
   const awaitingFirstEntry =
     (plannedEntry && r.entryValid !== false) ||
     (t.firstResidentEntry === null && (!r.deadline || ctx.date <= r.deadline));
-  const firstEntryMet = initial && awaitingFirstEntry ? undefined : r.entered;
+  // A visa issued on arrival on an Australian basis is granted on entering
+  // (R5.30.1), so its confirmed record shows the resident entry a variation
+  // or a later visa needs.
+  const arrivalEntry = initial ? undefined : australian?.confirmedFirst;
+  const firstEntryMet =
+    initial && awaitingFirstEntry
+      ? undefined
+      : arrivalEntry
+        ? hasDate(arrivalEntry, ctx.date)
+        : r.entered;
   checks.push(
     ctx.check(
       'NZ-P1-1',
       '首次居民入境',
       'First resident entry',
       firstEntryMet,
-      ref('SRC-072', 'R5.66(c), R5.66.1, R5.66.5(b)–(c); RV1.5(b), (d)'),
-      `核对抵新日或境内获签日${r.first ?? '（待确认）'}与境外获批首入期限${r.deadline ?? '（见签证或父母条件）'}。若获签与出入境同日，或行程可能覆盖获签日，须确认获签时的所在地或实际首次凭居民签入境的日期。再次申请须曾以居民身份入境。`,
-      `Check the arrival or onshore grant date ${r.first ?? '(unconfirmed)'} against the offshore first-entry deadline ${r.deadline ?? '(see the visa or parent’s conditions)'}. If the holder travelled on the grant day or may have been overseas at grant, confirm the location at grant or the first entry on this visa. A further application requires prior resident entry.`,
+      arrivalEntry
+        ? ref('SRC-678', 'R5.30.1')
+        : ref('SRC-072', 'R5.66(c), R5.66.1, R5.66.5(b)–(c); RV1.5(b), (d)'),
+      arrivalEntry
+        ? `凭澳大利亚身份到埠获发居民签证，即在 ${arrivalEntry} 以居民身份入境。`
+        : `核对抵新日或境内获签日${r.first ?? '（待确认）'}与境外获批首入期限${r.deadline ?? '（见签证或父母条件）'}。若获签与出入境同日，或行程可能覆盖获签日，须确认获签时的所在地或实际首次凭居民签入境的日期。再次申请须曾以居民身份入境。`,
+      arrivalEntry
+        ? `A resident visa issued on arrival on an Australian basis means you entered as a resident on ${arrivalEntry}.`
+        : `Check the arrival or onshore grant date ${r.first ?? '(unconfirmed)'} against the offshore first-entry deadline ${r.deadline ?? '(see the visa or parent’s conditions)'}. If the holder travelled on the grant day or may have been overseas at grant, confirm the location at grant or the first entry on this visa. A further application requires prior resident entry.`,
       'PD-222',
     ),
   );

@@ -4567,3 +4567,58 @@ describe('task 224: the Australian period stays open without a usable grant date
     },
   );
 });
+
+// Task 224 (Codex review224-2, problem 1): a resident visa issued on arrival
+// on an Australian basis is granted on entering (SRC-678 R5.30.1), so its
+// confirmed record shows the resident entry a variation needs, even with the
+// questionnaire's resident visa left blank.
+describe('task 224: a confirmed visa issued on arrival shows the resident entry', () => {
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: undefined,
+    trips: [],
+  });
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    firstAustralianPrvVisaOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'meets NZ-P1-1 from the record of the visa issued on arrival (%s)',
+    (locale) => {
+      const path = travel(australianBasis, req(locale), arrival);
+      expect(check(path, 'NZ-P1-1')).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'A resident visa issued on arrival on an Australian basis means you entered as a resident on 2026-10-01.'
+            : '凭澳大利亚身份到埠获发居民签证，即在 2026-10-01 以居民身份入境。',
+        sources: [{ srcId: 'SRC-678', locator: 'R5.30.1' }],
+      });
+      expect(path.status).toBe('MET');
+      // Without a confirmed record, the questionnaire's resident visa decides.
+      expect(
+        check(
+          travel(australianBasis, req(locale), {
+            ...arrival,
+            firstAustralianPrvVisaOn: undefined,
+            australianPrvVerifiedOn: undefined,
+          }),
+          'NZ-P1-1',
+        ).status,
+      ).toBe('UNKNOWN');
+    },
+  );
+});

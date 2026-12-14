@@ -1242,6 +1242,59 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-2, problem 1): a confirmed visa issued on arrival
+// shows the resident entry (R5.30.1), so a travel-only draft with the
+// resident visa question left blank is decided, saved or shared.
+test('task 224 takes the resident entry from a confirmed visa issued on arrival', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      residentVisa: undefined,
+      firstArrival: '2026-10-01',
+      trips: [],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          firstAustralianPrvVisaOn: '2026-10-01',
+          australianPrvVerifiedOn: '2026-11-23',
+        },
+      },
+    },
+  };
+  expect(
+    nzSteps(arrival).every(
+      ({ step }) => !Object.keys(nzStepErrors(arrival, step)).length,
+    ),
+  ).toBe(true);
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(input.answers.residentVisa).toBeUndefined();
+    const path = pathways(input).find(({ id }) => id === 'NZ-TRAVEL')!;
+    expect(path.checks.find(({ id }) => id === 'NZ-P1-1')).toMatchObject({
+      status: 'MET',
+      explanation:
+        '凭澳大利亚身份到埠获发居民签证，即在 2026-10-01 以居民身份入境。',
+    });
+    expect(path.status).toBe('MET');
+  }
+});
+
 // Task 224 (Codex review224-1, problem 4): an older travel-only draft that
 // never asked the Australian basis keeps the 24 months both bases give: a
 // first arrival under two years ago leaves a permanent resident visa out of
