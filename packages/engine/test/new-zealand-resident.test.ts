@@ -4843,8 +4843,8 @@ describe('task 224: the 12-month variation counts across visas issued on arrival
         status: 'UNKNOWN',
         explanation: expect.stringContaining(
           locale === 'en'
-            ? 'The date of your first visa issued on arrival is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
-            : '首张到埠签证的日期未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
+            ? '"First day in New Zealand as a resident" is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
+            : '「首次以居民身份在新西兰的日期」未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
         ),
         pendingDetails: expect.arrayContaining(['PD-545']),
       });
@@ -5334,8 +5334,8 @@ describe('task 224: an undated first visa issued on arrival leaves the Australia
   };
   const possible = {
     'zh-CN':
-      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请；首张到埠签证的日期未填，而你在 2020-01-01 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。',
-    en: 'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa. The date of your first visa issued on arrival is not given and you first arrived on 2020-01-01, so you may have been a resident before your current visa and the special period is open.',
+      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」未填，而你在 2020-01-01 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。',
+    en: 'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa. "First day in New Zealand as a resident" is not given and you first arrived on 2020-01-01, so you may have been a resident before your current visa and the special period is open.',
   };
 
   it.each(['zh-CN', 'en'] as const)(
@@ -5622,8 +5622,8 @@ describe('task 224: NZ-P1-3 says why the 12 months are open with the special per
     expect(open.status).toBe('UNKNOWN');
     expect(open.explanation).toContain(
       locale === 'en'
-        ? 'The date of your first visa issued on arrival is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
-        : '首张到埠签证的日期未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
+        ? '"First day in New Zealand as a resident" is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
+        : '「首次以居民身份在新西兰的日期」未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
     );
     expect(open.explanation).toContain(
       locale === 'en'
