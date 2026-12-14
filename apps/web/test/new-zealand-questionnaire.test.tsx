@@ -1242,6 +1242,46 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-4, risk 2): an older travel-only partner draft
+// that never asked the Australian basis gets the 12 months both readings
+// give, without PD-545 (RV3.20.5).
+test('task 224 lists no PD-545 for an older partner draft where both readings give 12 months', () => {
+  const draft = residentDraft(['travel']);
+  const legacy = withAnswers(draft, {
+    travelConditionsEnd: '2028-01-01',
+    trips: [],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        genuineCohabitationMonths: 6,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    const longer = pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+    expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+  }
+});
+
 // Task 224 (Codex review224-4, problem 2): the RV4 re-application reads the
 // partnership the earlier visa was granted on (SRC-230 RV4.20.1), so a hidden
 // answer that the current visa was issued on arrival leaves it in place; it

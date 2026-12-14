@@ -653,6 +653,10 @@ function currentCompliance(ctx: NzContext, a: NzResidentAnswers) {
   );
 }
 
+// The basis NZ-PRV is read on: as answered, or with it unconfirmed either
+// reading.
+type PrvReading = 'answered' | 'general' | 'arrival';
+
 function partnerVariation(t: TravelEvidence, sponsored: boolean | undefined) {
   return all(
     t.nzCitizenPartnerSupportsInWriting,
@@ -668,7 +672,7 @@ function travelPath(
   // an Australian basis where it applies.
   permanent: CountryPathway,
   old: NzPathway | undefined,
-  prvWith: (answers: NzResidentAnswers) => CountryPathway,
+  prvWith: (answers: NzResidentAnswers, reading?: PrvReading) => CountryPathway,
   australian: ReturnType<typeof australianPrvEvidence>,
 ): CountryPathway {
   const t = a.travel ?? {};
@@ -971,31 +975,6 @@ function travelPath(
               atMost(t.totalSecondmentYears, travel.maximumSecondmentYears),
             )
           : undefined;
-    let extended: boolean | undefined;
-    switch (basis) {
-      case 'ordinary':
-        extended = false;
-        break;
-      case 'old-investor':
-        extended = r.first
-          ? daysBetween(r.first, ctx.date) >= time.prvFirstDayDays.value
-          : undefined;
-        break;
-      case 'australian':
-        // Another resident visa cannot give it; unconfirmed, only what both
-        // readings give is kept.
-        extended =
-          australian === undefined
-            ? false
-            : australian || australianVariation === false
-              ? australianVariation
-              : undefined;
-        break;
-      case 'partner':
-      case 'secondment':
-        extended = all(cannotGetPrv(permanent), special);
-        break;
-    }
     const unrestricted = restricted === undefined ? undefined : !restricted;
     // Whether a longer period is available, and the months NZ-P1-3 gives
     // for it: 24 under a special provision, otherwise 12.
@@ -1021,6 +1000,66 @@ function travelPath(
       one: ReturnType<typeof longer>,
       other: ReturnType<typeof longer>,
     ) => one.long !== other.long || one.months !== other.months;
+    // Two readings give the same period if they do whether the provision
+    // turns out to apply or not, where either leaves that open.
+    const sameOutcome = (
+      one: boolean | undefined,
+      other: boolean | undefined,
+    ) =>
+      [true, false].every(
+        (applies) => !changes(longer(one ?? applies), longer(other ?? applies)),
+      );
+    // With the basis unconfirmed, a partner or secondment variation is read
+    // on each basis: whether the holder qualifies for a permanent resident
+    // visa (RV3.20.5, RV3.20.10) and, for a partner, whether the current visa
+    // can have been granted on the partnership (RV3.20.5(a)(i)).
+    const specialOn = (onArrival: boolean) =>
+      basis === 'partner'
+        ? partnerVariation(
+            t,
+            onArrival ? false : t.sameOngoingSponsoredPartnership,
+          )
+        : special;
+    const prvOn =
+      australian === null && usesPrv
+        ? {
+            general: cannotGetPrv(prvWith(a, 'general')),
+            arrival: cannotGetPrv(prvWith(a, 'arrival')),
+          }
+        : undefined;
+    const readOn = prvOn && {
+      general: all(prvOn.general, specialOn(false)),
+      arrival: all(prvOn.arrival, specialOn(true)),
+    };
+    let extended: boolean | undefined;
+    switch (basis) {
+      case 'ordinary':
+        extended = false;
+        break;
+      case 'old-investor':
+        extended = r.first
+          ? daysBetween(r.first, ctx.date) >= time.prvFirstDayDays.value
+          : undefined;
+        break;
+      case 'australian':
+        // Another resident visa cannot give it; unconfirmed, only what both
+        // readings give is kept.
+        extended =
+          australian === undefined
+            ? false
+            : australian || australianVariation === false
+              ? australianVariation
+              : undefined;
+        break;
+      case 'partner':
+      case 'secondment':
+        extended = readOn
+          ? sameOutcome(readOn.general, readOn.arrival)
+            ? readOn.general
+            : undefined
+          : all(cannotGetPrv(permanent), special);
+        break;
+    }
     const { long, months } = longer(extended);
     // RV3.1: a resident visa can be varied only while valid, in New Zealand
     // or outside it with current travel conditions. One issued on arrival on
@@ -1054,14 +1093,31 @@ function travelPath(
     // Noted where the longer period or its months turn on the provision.
     const turnsOn = (provision: boolean | undefined) =>
       valid !== false && changes(longer(provision), longer(false));
+    // Where the two readings of a partner or secondment variation differ, say
+    // which part turns on the basis: permanent residence, or the
+    // partnership route.
+    const readingsDiffer =
+      !!prvOn &&
+      !!readOn &&
+      valid !== false &&
+      !sameOutcome(readOn.general, readOn.arrival);
+    const prvDiffers =
+      !!prvOn &&
+      !sameOutcome(
+        all(prvOn.general, specialOn(false)),
+        all(prvOn.arrival, specialOn(false)),
+      );
+    const routeDiffers =
+      !!prvOn &&
+      basis === 'partner' &&
+      !sameOutcome(
+        all(prvOn.arrival, specialOn(false)),
+        all(prvOn.arrival, specialOn(true)),
+      );
     const openNote =
       australian === null && usesPrv
-        ? cannotGetPrv(permanent) === undefined &&
-          turnsOn(
-            basis === 'partner'
-              ? partnerVariation(t, t.sameOngoingSponsoredPartnership)
-              : special,
-          ) &&
+        ? readingsDiffer &&
+          (prvDiffers || !routeDiffers) &&
           ctx.L(
             '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
             'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
@@ -1232,13 +1288,8 @@ function travelPath(
     // Whether the partnership route of RV3.20.5(a)(i) counts, with the basis
     // unconfirmed, where it changes the period.
     const sponsoredNote =
-      sponsored === undefined &&
-      t.sameOngoingSponsoredPartnership === true &&
-      valid !== false &&
-      changes(
-        longer(all(cannotGetPrv(permanent), partnerVariation(t, true))),
-        longer(all(cannotGetPrv(permanent), partnerVariation(t, false))),
-      ) &&
+      readingsDiffer &&
+      routeDiffers &&
       ctx.L(
         '按公民伴侣依据，「本次居民签证凭这段伴侣关系获批」一项只适用于不是凭澳大利亚身份到埠获发的居民签证；所依据的居民签证是否这样获发尚未确认，这一项能否适用待定。',
         'The route for a resident visa granted on this partnership does not cover one issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so that route is open.',
@@ -3130,11 +3181,25 @@ export function residentPathways(
   const find = (id: NzPathway['id']) =>
     pilot?.result.pathways.find((item) => item.id === id);
   const australian = australianPrvEvidence(ctx, answers, record);
-  // On an Australian basis only where it applies (R5.30.1), as NZ-PRV is.
-  const prvWith = (a: NzResidentAnswers) =>
-    australian === undefined
+  // On an Australian basis only where it applies (R5.30.1), as NZ-PRV is;
+  // with the basis unconfirmed, either reading can be taken.
+  const prvWith = (a: NzResidentAnswers, reading: PrvReading = 'answered') =>
+    reading === 'general' ||
+    (reading === 'answered' && australian === undefined)
       ? prvPath(ctx, a, record, find('NZ-PRV'))
-      : prvPath(ctx, a, record, undefined, australian);
+      : prvPath(
+          ctx,
+          a,
+          record,
+          undefined,
+          reading === 'arrival'
+            ? australianPrvTimeline(
+                ctx,
+                { ...a.prv, australianPrvBasis: 'on-arrival' },
+                record,
+              )
+            : australian,
+        );
   const principal = prvWith(answers);
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);

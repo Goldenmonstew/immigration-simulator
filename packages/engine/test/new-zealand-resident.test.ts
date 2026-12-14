@@ -5680,3 +5680,66 @@ describe('task 224: an unverified departure and return leave the Australian peri
     },
   );
 });
+
+// Task 224 (Codex review224-4, risk 2): with the basis unconfirmed, a partner
+// variation is read on both bases together. On another resident visa the
+// holder already qualifies for a permanent resident visa; issued on arrival,
+// the sponsored partnership route is not open (SRC-677 RV3.20.5; SRC-678
+// R5.30.1). Both readings give 12 months, so no PD-545.
+describe('task 224: an unconfirmed basis lists PD-545 only where the two readings differ', () => {
+  // In New Zealand throughout since 2020; written support, the sponsored
+  // partnership ongoing, six months living together.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [],
+  });
+  const partner: Travel = {
+    action: 'variation',
+    variationBasis: 'partner',
+    currentlyInNz: true,
+    nzCitizenPartnerSupportsInWriting: true,
+    sameOngoingSponsoredPartnership: true,
+    genuineCohabitationMonths: 6,
+    conditionsCompliedWithToDate: true,
+  };
+  const unconfirmed: Prv = { ...prvReady, australianPrvBasis: undefined };
+  const note = {
+    'zh-CN':
+      '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+    en: 'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months without PD-545 where both readings do (%s)',
+    (locale) => {
+      const same = check(travel(partner, req(locale), unconfirmed), 'NZ-P1-3');
+      expect(same).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      expect(same.pendingDetails ?? []).not.toContain('PD-545');
+      // A year together counts on any basis, so issued on arrival the
+      // provision could give 24 months: the readings differ.
+      const differ = check(
+        travel(
+          { ...partner, genuineCohabitationMonths: 12 },
+          req(locale),
+          unconfirmed,
+        ),
+        'NZ-P1-3',
+      );
+      expect(differ).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(note[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+    },
+  );
+});
