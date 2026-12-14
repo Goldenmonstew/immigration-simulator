@@ -1207,6 +1207,163 @@ test('a listed trip under way on the assessment day does not block a later time-
 // Task 222 (post-merge review of task 216, suggestion 2): the machine fills
 // the commitment hint's dates from the parameters, for the principal and for
 // a family member's own application.
+// Task 224: under the travel goal alone every variation asks the Australian
+// basis: it decides whether the visa is still valid (RV3.1; SRC-575), how a
+// partner or secondment variation reads permanent residence (RV3.20.5,
+// RV3.20.10) and when the Australian variation starts (RV3.20.1).
+test('the Australian basis is asked for every variation under the travel goal alone', () => {
+  const travelling = (travel: object): NzDraft => {
+    const draft = resident('2020-01-01');
+    return {
+      ...draft,
+      goals: ['travel'],
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          travel: { ...draft.answers.resident!.travel, ...travel },
+        },
+      },
+    };
+  };
+  const id = 'nz-resident-prv-australianPrvBasis';
+  for (const locale of ['zh-CN', 'en'] as const)
+    for (const variationBasis of [
+      'ordinary',
+      'partner',
+      'secondment',
+      'australian',
+    ]) {
+      const question = find(
+        questions(
+          travelling({ action: 'variation', variationBasis }),
+          'prv',
+          locale,
+        ),
+        id,
+      );
+      expect(question, variationBasis).toMatchObject({
+        type: 'choice',
+        // Worded for both goals (review224-1).
+        label:
+          locale === 'en'
+            ? 'Was the resident visa you are relying on issued on arrival as an Australian citizen or permanent resident?'
+            : '你这次所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
+        hint: t('nz.h.australianPrvBasis', locale),
+        value: 'other',
+      });
+      expect(question?.hint).toContain(
+        locale === 'en'
+          ? 'For a variation of travel conditions this also decides whether your visa is still valid (one issued on arrival ends when you leave unless its travel conditions were varied), whether you qualify for a permanent resident visa for the partner or secondment provisions, and when the period starts for the Australian variation.'
+          : '申请变更旅行条件时，签证是否仍有效（到埠获发的签证离境即失效，除非旅行条件已获变更）、按公民伴侣或外派依据时是否符合永居条件、按澳大利亚依据时期限从哪天起算，也都按此判断。',
+      );
+    }
+  for (const action of ['initial', 'subsequent'])
+    expect(
+      find(questions(travelling({ action }), 'prv'), id),
+      action,
+    ).toBeUndefined();
+});
+
+// Task 224 (Codex review224-2, problem 5): RV3.20.5(a)(i) needs the current
+// resident visa to have been granted on the partnership, which one issued on
+// arrival on an Australian basis was not (SRC-677 RV3.20.5; SRC-678
+// R5.30.1). The question names the current visa and is not asked once the
+// Australian basis says it was issued on arrival.
+test('the sponsored partnership question names the current visa and is dropped for a visa issued on arrival', () => {
+  const partner = (australianPrvBasis?: 'on-arrival' | 'other'): NzDraft => {
+    const draft = resident('2020-01-01');
+    return {
+      ...draft,
+      goals: ['travel'],
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          travel: {
+            ...draft.answers.resident!.travel,
+            action: 'variation',
+            variationBasis: 'partner',
+            sameOngoingSponsoredPartnership: true,
+          },
+          prv: { ...draft.answers.resident!.prv, australianPrvBasis },
+        },
+      },
+    };
+  };
+  const id = 'nz-resident-travel-sameOngoingSponsoredPartnership';
+  for (const locale of ['zh-CN', 'en'] as const)
+    for (const basis of [undefined, 'other'] as const)
+      expect(
+        find(questions(partner(basis), 'travel', locale), id),
+      ).toMatchObject({
+        label:
+          locale === 'en'
+            ? 'Your current resident visa was granted on your partnership with this New Zealand citizen, and the partnership is ongoing'
+            : '目前的居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+        hint:
+          locale === 'en'
+            ? 'A resident visa issued on arrival as an Australian citizen or permanent resident is not one. If you later answer that yours was issued that way, this answer no longer counts.'
+            : '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形；后面答到埠获发时，这一题不再计入。',
+      });
+  expect(find(questions(partner('on-arrival'), 'travel'), id)).toBeUndefined();
+  // The questions around it stay in place.
+  expect(
+    find(
+      questions(partner('on-arrival'), 'travel'),
+      'nz-resident-travel-genuineCohabitationMonths',
+    ),
+  ).toBeDefined();
+});
+
+// Task 224 (review224-4, coordinator addition): RV3.20.5(a)(i) asks about
+// the current resident visa, RV4.20.1(a)(i) on re-application about the one
+// that lapsed (SRC-677 RV3.20.5; SRC-230 RV4.20.1), so the question reads
+// differently by action.
+test('the sponsored partnership question names the visa the action reads', () => {
+  const partner = (action: 'variation' | 'subsequent'): NzDraft => {
+    const draft = resident('2020-01-01');
+    return {
+      ...draft,
+      goals: ['travel'],
+      answers: {
+        ...draft.answers,
+        resident: {
+          ...draft.answers.resident,
+          travel: {
+            ...draft.answers.resident!.travel,
+            action,
+            variationBasis: 'partner',
+          },
+        },
+      },
+    };
+  };
+  const id = 'nz-resident-travel-sameOngoingSponsoredPartnership';
+  for (const locale of ['zh-CN', 'en'] as const) {
+    expect(
+      find(questions(partner('variation'), 'travel', locale), id),
+    ).toMatchObject({
+      label:
+        locale === 'en'
+          ? 'Your current resident visa was granted on your partnership with this New Zealand citizen, and the partnership is ongoing'
+          : '目前的居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+    });
+    expect(
+      find(questions(partner('subsequent'), 'travel', locale), id),
+    ).toMatchObject({
+      label:
+        locale === 'en'
+          ? 'The resident visa that lapsed was granted on your partnership with this New Zealand citizen, and the partnership is ongoing'
+          : '失效的那张居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+      hint:
+        locale === 'en'
+          ? 'A resident visa issued on arrival as an Australian citizen or permanent resident is not one.'
+          : '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形。',
+    });
+  }
+});
+
 test('the commitment hint states the RV2.5 dates from the parameters', () => {
   const draft: NzDraft = {
     ...create(),

@@ -13,7 +13,9 @@ import { t, type TranslationKey } from '../i18n';
 import {
   nzGoalGroups,
   nzGoals,
+  nzRequest,
   nzStepDefinitions,
+  nzStepErrors,
   nzSteps,
   type NzDraft,
 } from '../lib/new-zealand-draft';
@@ -1115,6 +1117,708 @@ test('task 161 Australian PRV questions share their scope with engine input and 
     expect(nz.decodeDraft(malformed)).toBeUndefined();
     expect(decodeDraft(nz, encodeDraft(nz, malformed))).toBeUndefined();
   }
+});
+
+// Task 224: every variation depends on the Australian basis, for whether
+// the visa is still valid (RV3.1; SRC-575), how a partner or secondment
+// variation reads permanent residence (RV3.20.5, RV3.20.10) and when the
+// Australian variation starts (RV3.20.1), so it is asked under the travel
+// goal alone too.
+test('task 224 asks the Australian basis for every variation under the travel goal alone', () => {
+  const prefix = 'nz-resident-prv-';
+  const australian = {
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2026-11-23',
+  } as const;
+  const evidence = { ...prv, ...australian };
+  const travelling = (travel: object) => {
+    const draft = residentDraft(['travel']);
+    return withAnswers(draft, {
+      resident: {
+        ...draft.answers.resident,
+        travel: { ...draft.answers.resident!.travel, ...travel },
+        prv: evidence,
+      },
+    });
+  };
+  for (const variationBasis of [
+    'ordinary',
+    'partner',
+    'secondment',
+    'australian',
+  ]) {
+    const draft = travelling({ action: 'variation', variationBasis });
+    for (const id of ['australianPrvBasis', 'australianPrvGrantedOn'])
+      expect(
+        form(draft, 'prv').byId(prefix + id),
+        variationBasis,
+      ).toBeDefined();
+    // Kept for the engine, a stored draft and a link.
+    for (const kept of [
+      nzRequest(draft, 'zh-CN').resident?.prv,
+      readStoredDraft(nz, draft)?.answers.resident?.prv,
+      decodeDraft(nz, encodeDraft(nz, draft))?.answers.resident?.prv,
+    ])
+      expect(kept, variationBasis).toMatchObject(australian);
+  }
+  // Not asked, nor sent, for other travel.
+  for (const travel of [
+    { action: 'initial' },
+    { action: 'subsequent', variationBasis: 'partner' },
+  ]) {
+    const draft = travelling(travel);
+    expect(
+      form(draft, 'prv').byId(prefix + 'australianPrvBasis'),
+      JSON.stringify(travel),
+    ).toBeUndefined();
+    expect(
+      decodeDraft(nz, encodeDraft(nz, draft))?.answers.resident?.prv,
+    ).not.toHaveProperty('australianPrvBasis');
+  }
+});
+
+// Task 224: an older travel-only draft never asked the Australian basis.
+// It still reads, and only where that basis decides the partner variation
+// is the result open (PD-545).
+test('task 224 keeps an older travel-only partner variation readable, open only where the unconfirmed basis decides it', () => {
+  const draft = residentDraft(['travel']);
+  // Overseas for most of the last two years, with written support.
+  const legacy = withAnswers(draft, {
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2024-11-01', returned: '2025-11-01' },
+      { departed: '2025-11-05', returned: '2026-11-01' },
+      { departed: '2026-11-10' },
+    ],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        currentlyInNz: false,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const longer = (input: NzDraft) =>
+    pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(input.completed).toBe(true);
+    expect(longer(input)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: expect.arrayContaining(['PD-545']),
+    });
+  }
+  // Answering the question settles it on the general assessment.
+  const answered = withAnswers(legacy, {
+    resident: { ...legacy.answers.resident, prv },
+  });
+  expect(longer(answered).status).toBe('MET');
+  expect(longer(answered).pendingDetails ?? []).not.toContain('PD-545');
+  // Without written support the provision cannot apply on any basis.
+  const unsupported = withAnswers(legacy, {
+    resident: {
+      ...legacy.answers.resident,
+      travel: {
+        ...legacy.answers.resident!.travel,
+        nzCitizenPartnerSupportsInWriting: false,
+      },
+    },
+  });
+  expect(longer(unsupported).status).toBe('NOT_MET');
+  expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
+});
+
+// Task 224 (Codex review224-5, problem 2): an entered actual lapse with the
+// holder overseas since settles that the visa issued on arrival can no
+// longer be varied, without a verified date (RV3.1; SRC-575), saved or
+// shared; the verified-date hint says so.
+test('task 224 refuses a variation after an entered lapse while still away', () => {
+  const draft = residentDraft(['travel']);
+  const away: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      firstArrival: '2026-10-01',
+      residentVisa: { granted: '2026-10-01', category: 'general' },
+      travelConditionsEnd: '2028-10-01',
+      trips: [{ departed: '2027-05-10' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          currentlyInNz: false,
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          firstAustralianPrvVisaOn: '2026-10-01',
+          australianPrvLapsedOn: '2027-05-10',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, away);
+  for (const input of [
+    away,
+    readStoredDraft(nz, away)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    const checks = pathways(input).find(({ id }) => id === 'NZ-TRAVEL')!.checks;
+    expect(checks.find(({ id }) => id === 'NZ-P1-2')!.status).toBe('NOT_MET');
+    const longer = checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer.status).toBe('NOT_MET');
+    expect(longer.explanation).not.toContain('返境时另获');
+  }
+  expect(t('nz.h.australianPrvVerifiedOn')).toBe(
+    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。已填实际失效日、且行程显示此后一直在境外时，变更旅行条件即按该失效日判断签证已失效；永居的持签期与宽限仍须核实到该失效日。',
+  );
+  expect(t('nz.h.australianPrvVerifiedOn', 'en')).toBe(
+    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If you enter the actual lapse date and the travel record shows you have been overseas since, a variation of travel conditions treats the visa as lapsed on that date; for a permanent resident visa, the holding and grace periods still need the record verified to that date.',
+  );
+});
+
+// Task 224 (Codex review224-5, problem 1): the verified days count in a
+// portion that runs past the last verified day (RV3.5.1; RV1.15.5), saved or
+// shared.
+test('task 224 counts the verified days in a portion that runs past the verified day', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      travelConditionsEnd: '2022-01-01',
+      trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-04-30',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+});
+
+// Task 224 (Codex review224-4, risk 2): an older travel-only partner draft
+// that never asked the Australian basis gets the 12 months both readings
+// give, without PD-545 (RV3.20.5).
+test('task 224 lists no PD-545 for an older partner draft where both readings give 12 months', () => {
+  const draft = residentDraft(['travel']);
+  const legacy = withAnswers(draft, {
+    travelConditionsEnd: '2028-01-01',
+    trips: [],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        genuineCohabitationMonths: 6,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    const longer = pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+    expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+  }
+});
+
+// Task 224 (Codex review224-4, problem 2): the RV4 re-application reads the
+// partnership the earlier visa was granted on (SRC-230 RV4.20.1), so a hidden
+// answer that the current visa was issued on arrival leaves it in place; it
+// is dropped only for a variation, where that answer is asked.
+test('task 224 keeps the sponsored partnership answer for a further resident visa under RV4', () => {
+  const draft = residentDraft(['travel']);
+  const rv4 = withAnswers(draft, {
+    travelConditionsEnd: '2024-01-01',
+    trips: [{ departed: '2023-06-01', returned: '2024-06-01' }],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'subsequent',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        genuineCohabitationMonths: 8,
+        conditionsCompliedWithToDate: true,
+      },
+      // Answered earlier for a variation, now hidden.
+      prv: { ...prv, australianPrvBasis: 'on-arrival' },
+    },
+  });
+  expect(
+    nzRequest(rv4, 'zh-CN').resident?.travel?.sameOngoingSponsoredPartnership,
+  ).toBe(true);
+  expect(form(rv4, 'travel').ids).toContain(
+    'nz-resident-travel-sameOngoingSponsoredPartnership',
+  );
+  const encoded = encodeDraft(nz, rv4);
+  for (const input of [
+    rv4,
+    readStoredDraft(nz, rv4)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(
+      input.answers.resident?.travel?.sameOngoingSponsoredPartnership,
+    ).toBe(true);
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-4')!.status,
+    ).toBe('MET');
+  }
+});
+
+// Task 224 (Codex review224-4, problem 1): the verified days on the current
+// visa issued on arrival count in a portion that starts before its grant
+// (RV3.5.1; RV1.15.5), saved or shared.
+test('task 224 counts the verified days from the current grant in an earlier-starting portion', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      travelConditionsEnd: '2022-01-01',
+      trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-05-29',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+});
+
+// Task 224 (Codex review224-3, problem 1): one 12-month portion with 184
+// resident days meets RV3.5.1, so a recent verified visa issued on arrival
+// gives the ordinary 12 months, saved or shared.
+test('task 224 gives the ordinary 12 months from one verified portion', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      residentVisa: undefined,
+      firstArrival: '2026-05-01',
+      trips: [],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-05-01',
+          australianPrvVerifiedOn: '2027-05-29',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+});
+
+// Task 224 (Codex review224-3, problem 2): an older travel-only draft that
+// never asked the Australian basis leaves the ordinary 12 months open where
+// an earlier visa issued on arrival could count (RV3.5; PD-545).
+test('task 224 leaves the ordinary 12 months open in an older draft where the bases differ', () => {
+  const draft = residentDraft(['travel']);
+  const legacy: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      residentVisa: { granted: '2026-10-01', category: 'general' },
+      travelConditionsEnd: '2028-10-01',
+      trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: { ...prv, australianPrvBasis: undefined },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining(
+        '所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
+      ),
+      pendingDetails: expect.arrayContaining(['PD-545']),
+    });
+});
+
+// Task 224 (Codex review224-2, problem 1): a confirmed visa issued on arrival
+// shows the resident entry (R5.30.1), so a travel-only draft with the
+// resident visa question left blank is decided, saved or shared.
+test('task 224 takes the resident entry from a confirmed visa issued on arrival', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    answers: {
+      ...draft.answers,
+      residentVisa: undefined,
+      firstArrival: '2026-10-01',
+      trips: [],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          firstAustralianPrvVisaOn: '2026-10-01',
+          australianPrvVerifiedOn: '2026-11-23',
+        },
+      },
+    },
+  };
+  expect(
+    nzSteps(arrival).every(
+      ({ step }) => !Object.keys(nzStepErrors(arrival, step)).length,
+    ),
+  ).toBe(true);
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(input.answers.residentVisa).toBeUndefined();
+    const path = pathways(input).find(({ id }) => id === 'NZ-TRAVEL')!;
+    expect(path.checks.find(({ id }) => id === 'NZ-P1-1')).toMatchObject({
+      status: 'MET',
+      explanation:
+        '凭澳大利亚身份到埠获发居民签证，即在 2026-10-01 以居民身份入境。',
+    });
+    expect(path.status).toBe('MET');
+  }
+});
+
+// Task 224 (Codex review224-1, problem 4): an older travel-only draft that
+// never asked the Australian basis keeps the 24 months both bases give: a
+// first arrival under two years ago leaves a permanent resident visa out of
+// reach on any basis (RV2.5(b); RV3.20.5).
+test('task 224 keeps the 24 months both bases give to an older travel-only partner variation', () => {
+  const draft = residentDraft(['travel']);
+  const legacy = withAnswers(draft, {
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        // A year together counts on any basis (RV3.20.5(a)(ii); review224-2).
+        genuineCohabitationMonths: 12,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(input.answers.resident?.prv?.australianPrvBasis).toBeUndefined();
+    const longer = pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer).toMatchObject({
+      status: 'MET',
+      explanation: '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    });
+    expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+  }
+});
+
+// Task 224 (Codex review224-2, problem 4): an older travel-only secondment
+// draft after a long absence keeps the 24 months both bases give: too few
+// days in New Zealand leave permanent residence out of reach either way
+// (RV2.5.1; RV3.20.10).
+test('task 224 keeps the 24 months both bases give to an older secondment draft after a long absence', () => {
+  const draft = residentDraft(['travel']);
+  const legacy = withAnswers(draft, {
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2024-12-01', returned: '2026-04-01' }],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'variation',
+        variationBasis: 'secondment',
+        employerConfirmsSecondmentAndResidence: true,
+        totalSecondmentYears: 4,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    const longer = pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer).toMatchObject({
+      status: 'MET',
+      explanation: '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    });
+    expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+  }
+});
+
+// Task 224 (Codex review224-2, problem 5): an answer that the current
+// resident visa was granted on the partnership is not sent once the visa is
+// confirmed as issued on arrival (RV3.20.5(a)(i)); kept locally, it returns
+// if that answer changes.
+test('task 224 drops the sponsored partnership answer for a visa issued on arrival', () => {
+  const draft = residentDraft(['travel']);
+  const partner = (australianPrvBasis: string) =>
+    withAnswers(draft, {
+      trips: [],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'partner',
+          nzCitizenPartnerSupportsInWriting: true,
+          sameOngoingSponsoredPartnership: true,
+          genuineCohabitationMonths: 6,
+        },
+        prv: { ...prv, australianPrvBasis },
+      },
+    });
+  const arrival = partner('on-arrival');
+  expect(nzRequest(arrival, 'zh-CN').resident?.travel).not.toHaveProperty(
+    'sameOngoingSponsoredPartnership',
+  );
+  expect(
+    decodeDraft(nz, encodeDraft(nz, arrival))?.answers.resident?.travel,
+  ).not.toHaveProperty('sameOngoingSponsoredPartnership');
+  expect(
+    readStoredDraft(nz, arrival)?.answers.resident?.travel
+      ?.sameOngoingSponsoredPartnership,
+  ).toBe(true);
+  expect(
+    nzRequest(partner('other'), 'zh-CN').resident?.travel
+      ?.sameOngoingSponsoredPartnership,
+  ).toBe(true);
+  expect(form(arrival, 'travel').ids).not.toContain(
+    'nz-resident-travel-sameOngoingSponsoredPartnership',
+  );
+});
+
+// Task 224 (Codex review224-1, problem 3): the latest visa issued on arrival
+// cannot have been granted after the simulation date (RV3.20.1). The
+// questionnaire flags it; an older completed draft or link that carries one
+// still reads, without the Australian variation's 24 months.
+test('task 224 flags an arrival visa granted after the simulation date and gives no 24 months for it', () => {
+  const draft = residentDraft(['travel']);
+  const withGrant = (australianPrvGrantedOn: string, basis = 'on-arrival') =>
+    withAnswers(draft, {
+      trips: [],
+      travelConditionsEnd: '2027-06-01',
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: basis,
+          australianPrvGrantedOn,
+          australianPrvVerifiedOn: '2026-11-23',
+        },
+      },
+    });
+  const id = 'nz-resident-prv-australianPrvGrantedOn';
+  const later = withGrant('2026-12-01');
+  expect(nzStepErrors(later, stepIndex('prv'))[id]).toBe(
+    'nz.error.afterSimulation',
+  );
+  expect(t('nz.error.afterSimulation', 'en')).toBe(
+    'This date cannot be after the simulation date.',
+  );
+  expect(t('nz.error.afterSimulation')).toBe('这个日期不能晚于模拟日期。');
+  for (const fine of ['2026-11-23', '2026-10-01'])
+    expect(nzStepErrors(withGrant(fine), stepIndex('prv'))[id]).toBeUndefined();
+  // A date kept while hidden is not checked.
+  expect(
+    nzStepErrors(withGrant('2026-12-01', 'other'), stepIndex('prv'))[id],
+  ).toBeUndefined();
+  const monthsOf = (input: NzDraft) =>
+    /支持 (\d+) 个月/.exec(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3')!.explanation,
+    )?.[1];
+  const encoded = encodeDraft(nz, later);
+  for (const input of [
+    later,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+  ]) {
+    expect(input.completed).toBe(true);
+    expect(input.answers.resident?.prv?.australianPrvGrantedOn).toBe(
+      '2026-12-01',
+    );
+    expect(monthsOf(input)).toBe('12');
+  }
+  // On the simulation date itself, the 24 months apply to someone first a
+  // resident on it (review224-2: earlier resident time leaves them open).
+  expect(
+    monthsOf(
+      withAnswers(withGrant('2026-11-23'), {
+        firstArrival: '2026-11-23',
+        residentVisa: { granted: '2026-11-23', category: 'general' },
+      }),
+    ),
+  ).toBe('24');
 });
 
 test('task 161 accepts a recorded open trip in a completed draft and in a v1 link', () => {

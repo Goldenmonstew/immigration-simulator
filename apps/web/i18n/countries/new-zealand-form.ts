@@ -70,6 +70,7 @@ export const nzFormZh = {
     '同一离境日有一行已返境、一行未返境。请核对返境日；若当天返境后确实再次离境，请在未返境的一行确认。',
   'nz.error.beforeBirth': '首次入境日不能早于出生日期。',
   'nz.error.prvOrder': '永久居民签证获批日不能早于居民签证获批日。',
+  'nz.error.afterSimulation': '这个日期不能晚于模拟日期。',
   'nz.warning.inNzDuringTrip':
     '你回答模拟日人在新西兰，但这天落在一段离境行程内。',
   'nz.warning.abroadOnReturn': '你回答模拟日人在境外，但行程把这天记为返境日。',
@@ -112,7 +113,14 @@ export const nzFormZh = {
   'nz.f.variationBasis': '申请变更旅行条件的依据',
   'nz.f.previouslyUsedAustralianVariation': '以前用过澳大利亚依据的变更',
   'nz.f.nzCitizenPartnerSupportsInWriting': '新西兰公民伴侣书面支持本次申请',
-  'nz.f.sameOngoingSponsoredPartnership': '仍是当初获担保的同一段伴侣关系',
+  'nz.f.sameOngoingSponsoredPartnership':
+    '目前的居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+  'nz.h.sameOngoingSponsoredPartnership':
+    '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形；后面答到埠获发时，这一题不再计入。',
+  'nz.f.sameOngoingSponsoredPartnershipLapsed':
+    '失效的那张居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+  'nz.h.sameOngoingSponsoredPartnershipLapsed':
+    '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形。',
   'nz.f.genuineCohabitationMonths': '真实稳定同居的月数',
   'nz.f.employerConfirmsSecondmentAndResidence':
     '雇主书面确认外派及结束后回新西兰居住',
@@ -165,9 +173,9 @@ export const nzFormZh = {
   'nz.f.capacityException': '行为能力的例外',
   'nz.f.entitlementConfirmed': '无限期居留权已确认',
   'nz.f.australianPrvBasis':
-    '你申请永居所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
+    '你这次所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
   'nz.h.australianPrvBasis':
-    '请核对 INZ 的获签记录。即使首次入境持临时签证，也可能在后来返境时凭澳大利亚身份获发居民签证。',
+    '请核对 INZ 的获签记录。即使首次入境持临时签证，也可能在后来返境时凭澳大利亚身份获发居民签证。申请变更旅行条件时，签证是否仍有效（到埠获发的签证离境即失效，除非旅行条件已获变更）、按公民伴侣或外派依据时是否符合永居条件、按澳大利亚依据时期限从哪天起算，也都按此判断。',
   'nz.o.australianPrvBasis.on-arrival': '是，凭澳大利亚身份到埠获发',
   'nz.o.australianPrvBasis.other': '否，依据其他居民签证',
   'nz.f.australianPrvGrantedOn': '当前或最近一张到埠居民签证的获批日',
@@ -175,7 +183,7 @@ export const nzFormZh = {
     '按签证记录填写。离境失效后另获一张签证时，填新签证的获批日。旅行条件获批变更后若同一张签证保持有效，填该签证原获批日。',
   'nz.f.australianPrvVerifiedOn': '这张签证的记录已核实到哪一天？',
   'nz.h.australianPrvVerifiedOn':
-    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。若已核实实际失效日且记录显示此后一直未返境，可按该失效日核对宽限。',
+    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。已填实际失效日、且行程显示此后一直在境外时，变更旅行条件即按该失效日判断签证已失效；永居的持签期与宽限仍须核实到该失效日。',
   'nz.f.australianPrvLapsedOn': '这张签证的实际失效日（若已失效）',
   'nz.h.australianPrvLapsedOn':
     '填 INZ 记录中的实际失效日。若截至核实日签证仍有效，留空。若无法确认是否失效或失效日期，暂不填核实日。',
@@ -787,6 +795,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'Your first arrival cannot be before your date of birth.',
   'nz.error.prvOrder':
     'The permanent resident visa cannot be granted before the resident visa.',
+  'nz.error.afterSimulation': 'This date cannot be after the simulation date.',
   'nz.warning.inNzDuringTrip':
     'You answered that you are in New Zealand on the simulation date, but a trip lists you as away then.',
   'nz.warning.abroadOnReturn':
@@ -838,7 +847,13 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.nzCitizenPartnerSupportsInWriting':
     'Your NZ citizen partner supports the application in writing',
   'nz.f.sameOngoingSponsoredPartnership':
-    'Still the same partnership that was sponsored',
+    'Your current resident visa was granted on your partnership with this New Zealand citizen, and the partnership is ongoing',
+  'nz.h.sameOngoingSponsoredPartnership':
+    'A resident visa issued on arrival as an Australian citizen or permanent resident is not one. If you later answer that yours was issued that way, this answer no longer counts.',
+  'nz.f.sameOngoingSponsoredPartnershipLapsed':
+    'The resident visa that lapsed was granted on your partnership with this New Zealand citizen, and the partnership is ongoing',
+  'nz.h.sameOngoingSponsoredPartnershipLapsed':
+    'A resident visa issued on arrival as an Australian citizen or permanent resident is not one.',
   'nz.f.genuineCohabitationMonths':
     'Months living together in a genuine, stable partnership',
   'nz.f.employerConfirmsSecondmentAndResidence':
@@ -907,7 +922,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.australianPrvBasis':
     'Was the resident visa you are relying on issued on arrival as an Australian citizen or permanent resident?',
   'nz.h.australianPrvBasis':
-    'Check your INZ grant record. You may have received a resident visa on a later arrival on an Australian basis even if you first entered on a temporary visa.',
+    'Check your INZ grant record. You may have received a resident visa on a later arrival on an Australian basis even if you first entered on a temporary visa. For a variation of travel conditions this also decides whether your visa is still valid (one issued on arrival ends when you leave unless its travel conditions were varied), whether you qualify for a permanent resident visa for the partner or secondment provisions, and when the period starts for the Australian variation.',
   'nz.o.australianPrvBasis.on-arrival':
     'Yes, it was issued on arrival on that basis',
   'nz.o.australianPrvBasis.other': 'No, I am relying on another resident visa',
@@ -918,7 +933,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.australianPrvVerifiedOn':
     'Latest date covered by your verified record for that visa',
   'nz.h.australianPrvVerifiedOn':
-    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If the lapse date is verified and the travel record shows you have not returned since, the grace period can be checked from that lapse date.',
+    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If you enter the actual lapse date and the travel record shows you have been overseas since, a variation of travel conditions treats the visa as lapsed on that date; for a permanent resident visa, the holding and grace periods still need the record verified to that date.',
   'nz.f.australianPrvLapsedOn':
     'Actual lapse date of that visa, if it has lapsed',
   'nz.h.australianPrvLapsedOn':
