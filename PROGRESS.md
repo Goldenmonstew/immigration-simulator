@@ -2755,3 +2755,9 @@
 | 3833 | 任务 226 报告（四段：按 commit 列、反证与测试、快照差异按用例、门禁：lint、typecheck 通过，测试 error-report 3、policy-data 78、engine 8,158〔跳过 1〕、game 1,633、web 5,317、scripts 34，web build 96 页；没做的与范围外发现）；`docs/contracts.md` §22 补"任务 226"；`docs/pending-details.md` PD-655 的"对引擎的影响"补 Table 3 职业不挂 PD-655、不列三种读法 | `docs/tasks/reports/226-small-followups.md`、`docs/contracts.md`、`docs/pending-details.md`、`PROGRESS.md` |
 | 3834 | 审核修正（Gemini review226-1 建议 1）：Table 3 职业的 `islPending` 整体为空（`table3 ? [] : [...]`），PD-656 也不再进入，免去 `settlementSalary` 对 Table 3 职业按清单岗位、不按清单岗位与合并三种情形的重复评估。PD-656 此前对 Table 3 职业既不显示说明也不挂 PD，没有行为变化：引擎全量通过、`golden-cases.json` 与审核包无差异，基线见报告 | `packages/engine/src/rules/current-law/skilled-worker.ts`、`PROGRESS.md` |
 | 3835 | 任务 226 报告补「审核修正（Gemini review226-1）」一节（agy 的 Gemini 只读审核，结论通过：风险保留现有实现并说明理由；建议 1 采纳〔`60af8b1b`〕；建议 2 采纳，第 1 节更正为通用说明只挂在 CL-SW-SALARY 上、CL-SW-GOING-RATE 只在 `listMatters` 中参与判断是否保留；建议 3 已在发现与建议登记；建议 4 的版本切分日已由任务 225 的引擎与网页测试覆盖）；第 1 节 PD-656 一句补指引；记录本机负载导致的基线脚本超时与加时限重跑；门禁：lint、typecheck 通过，测试 error-report 3、policy-data 78、engine 8,158〔跳过 1〕、game 1,633、web 5,317、scripts 34，web build 96 页 | `docs/tasks/reports/226-small-followups.md`、`PROGRESS.md` |
+
+## 2026-12-14 任务 227
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3840 | 新西兰 NZ-P1-3：特别期限成立时，"澳洲条款从当前居民签获批日起算"／"the Australian period runs from the current resident visa grant" 半句只在变更依据为澳大利亚（RV3.20.1，`basis === 'australian'`）时写；投资类（RV3.15）、公民伴侣（RV3.20.5）、海外外派（RV3.20.10）只写"特别条款支持 24 个月。"／"The special provision supports 24 months."，中英文及"签证是否仍有效待确认"前缀的两种写法都改（`fromGrant`）。状态、期限与出处不变。测试：`new-zealand-resident` 新增"任务 227 特别期限说明按依据"一组（中英文：伴侣、外派、投资类不含澳洲半句，澳大利亚依据仍含），在 main 上失败；任务 224 三组按外派、伴侣依据断言的说明改为不含澳洲半句（含"若仍有效"一句）；网页 `new-zealand-questionnaire` 两处是伴侣、外派依据经引擎算出的真实说明（不是模拟数据），一并改。快照与基线无变化 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/test/new-zealand-questionnaire.test.tsx`、`PROGRESS.md` |

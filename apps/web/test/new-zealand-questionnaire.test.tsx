@@ -1661,7 +1661,7 @@ test('task 224 keeps the 24 months both bases give to an older travel-only partn
       .checks.find(({ id }) => id === 'NZ-P1-3')!;
     expect(longer).toMatchObject({
       status: 'MET',
-      explanation: '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      explanation: '特别条款支持 24 个月。',
     });
     expect(longer.pendingDetails ?? []).not.toContain('PD-545');
   }
@@ -1701,7 +1701,7 @@ test('task 224 keeps the 24 months both bases give to an older secondment draft 
       .checks.find(({ id }) => id === 'NZ-P1-3')!;
     expect(longer).toMatchObject({
       status: 'MET',
-      explanation: '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      explanation: '特别条款支持 24 个月。',
     });
     expect(longer.pendingDetails ?? []).not.toContain('PD-545');
   }
