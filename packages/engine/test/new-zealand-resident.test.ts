@@ -3859,15 +3859,23 @@ describe('task 224: a partner or secondment variation reads permanent residence 
       });
       // Not open where the result does not turn on it: without written
       // support the provision cannot apply, and with breached conditions the
-      // holder cannot qualify on any basis.
+      // holder cannot qualify on any basis. (In New Zealand, so that the
+      // visa is valid on either basis; review224-2.)
       for (const [t, pr] of [
         [
-          { ...partnerBasis, nzCitizenPartnerSupportsInWriting: false },
+          {
+            ...partnerBasis,
+            currentlyInNz: true,
+            nzCitizenPartnerSupportsInWriting: false,
+          },
           unconfirmed,
         ],
-        [partnerBasis, { ...unconfirmed, conditions: 'breached' }],
+        [
+          { ...partnerBasis, currentlyInNz: true },
+          { ...unconfirmed, conditions: 'breached' },
+        ],
       ] as const) {
-        const path = travel(t, req(locale), pr);
+        const path = travel(t, days, pr);
         expect(check(path, 'NZ-P1-3').status).not.toBe('UNKNOWN');
         expect(check(path, 'NZ-P1-3').pendingDetails ?? []).not.toContain(
           'PD-545',
@@ -4118,10 +4126,11 @@ describe('task 224: a variation reads the validity of the visa actually held', (
     australianPrvBasis: 'on-arrival',
     australianPrvGrantedOn: '2026-10-01',
   };
+  // review224-2: dated by the actual lapse.
   const ended = {
     'zh-CN':
-      '凭澳大利亚身份到埠获发的居民签证已在离境时失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。',
-    en: 'The resident visa issued on arrival on an Australian basis ended when you left, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.',
+      '凭澳大利亚身份到埠获发的居民签证已于 2027-05-10 失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。',
+    en: 'The resident visa issued on arrival on an Australian basis ended on 2027-05-10, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.',
   };
   const openNote = {
     'zh-CN':
@@ -4619,6 +4628,102 @@ describe('task 224: a confirmed visa issued on arrival shows the resident entry'
           'NZ-P1-1',
         ).status,
       ).toBe('UNKNOWN');
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 2): travel conditions can be varied
+// only while the visa is valid (SRC-230 RV3.1), so NZ-P1-3 confirms no period
+// while that is open, and a visa issued on arrival that lapsed is dated by
+// its actual lapse (SRC-575; SRC-678 R5.30.1).
+describe('task 224: no period is confirmed while the validity of the visa is open', () => {
+  // Issued on arrival on 2026-10-01 (the first arrival); left on 2027-05-10
+  // and applying from overseas on 2027-05-29 on secondment.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [{ departed: '2027-05-10' }],
+  });
+  const secondment: Travel = {
+    action: 'variation',
+    variationBasis: 'secondment',
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    currentlyInNz: false,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival = (record: Prv): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    ...record,
+  });
+  const special = {
+    'zh-CN': '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    en: 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.',
+  };
+  const caveat = {
+    'zh-CN': '须签证在递交日仍有效，这一点尚未确认（见 NZ-P1-2）。',
+    en: 'This needs the visa to be valid on the application date, which is not confirmed (see NZ-P1-2).',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves the 24 months open while the visa may have lapsed (%s)',
+    (locale) => {
+      // Verified only to 2027-05-09.
+      const open = travel(
+        secondment,
+        req(locale),
+        arrival({ australianPrvVerifiedOn: '2027-05-09' }),
+      );
+      expect(check(open, 'NZ-P1-2')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      expect(check(open, 'NZ-P1-3')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: `${special[locale]} ${caveat[locale]}`,
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // Verified to the application date with no lapse: still valid.
+      expect(
+        check(
+          travel(
+            secondment,
+            req(locale),
+            arrival({ australianPrvVerifiedOn: '2027-05-29' }),
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({ status: 'MET', explanation: special[locale] });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'dates the lapse of a visa issued on arrival by its actual lapse (%s)',
+    (locale) => {
+      // Its travel conditions were varied, so it lapsed on 2027-05-23.
+      const lapsed = check(
+        travel(
+          secondment,
+          req(locale),
+          arrival({
+            australianPrvLapsedOn: '2027-05-23',
+            australianPrvVerifiedOn: '2027-05-23',
+          }),
+        ),
+        'NZ-P1-3',
+      );
+      expect(lapsed).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          locale === 'en'
+            ? 'The resident visa issued on arrival on an Australian basis ended on 2027-05-23, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.'
+            : '凭澳大利亚身份到埠获发的居民签证已于 2027-05-23 失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。',
+      });
     },
   );
 });
