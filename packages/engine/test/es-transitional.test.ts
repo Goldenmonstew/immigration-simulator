@@ -860,3 +860,25 @@ describe('review221-1 problem 4: the first grant in the period keeps the Table 3
     expect(at(episodes('6112', '2025-05-20')).status).toBe('FAIL');
   });
 });
+
+// review221-3 problem 4: £24,000 is below the care worker threshold, so a
+// missing SOC code for the earlier grant cannot change the result.
+describe('review221-3 problem 4: a salary below the threshold settles the care worker rule', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const at = (socCode: string | undefined) =>
+      ruleAt(
+        esTransitionalCareWorker,
+        [
+          grant('2022-01-01', '2024-12-31', socCode),
+          grant('2025-01-01', '2029-12-31', '6135', { salary: 24000 }),
+        ],
+        '2027-01-01',
+        locale,
+      );
+    const blank = at(undefined);
+    expect(blank.status).toBe('FAIL');
+    expect(blank.explanation).toContain('£24,000');
+    for (const socCode of ['6135', '2136'])
+      expect(at(socCode).status).toBe('FAIL');
+  });
+});

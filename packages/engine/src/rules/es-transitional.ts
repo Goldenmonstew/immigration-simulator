@@ -333,6 +333,24 @@ export const esTransitionalCareWorker = defineRule(
         assumptions,
       };
     }
+    // A salary below the threshold settles it whatever missing SOC codes
+    // would show (review221-3 problem 4).
+    if (current.salary !== undefined && current.salary < threshold) {
+      return {
+        status: 'FAIL',
+        explanation: L(
+          `薪资 ${gbp(current.salary)} 低于过渡安排要求的 ${gbp(threshold)}，满 ${es.values.pathwayYears5.value} 年时不能凭此定居。仅限从事该行业真实工作，才可再申请一次 ${es.values.pathwayYears5.value} 年 Health and Care 签证，之后可再申请定居（p43；p45 案例 B）。`,
+          `Salary of ${gbp(current.salary)} is below the ${gbp(threshold)} required, so settlement on this basis is unavailable after ${es.values.pathwayYears5.value} years. A further ${es.values.pathwayYears5.value}-year Health and Care visa can be applied for once, only for genuine work in the sector, before applying again for settlement (p43; p45 Individual B).`,
+        ),
+        sources: [
+          {
+            srcId: 'SRC-001',
+            locator: 'p42–p43, Care workers; p45, Individual B',
+          },
+        ],
+        assumptions,
+      };
+    }
     if (period.missing)
       return {
         status: 'UNKNOWN',
@@ -346,22 +364,6 @@ export const esTransitionalCareWorker = defineRule(
           `自 ${entered} 起在截止点前进入 care worker 路线；未填写薪资，无法判断是否达到 ${gbp(threshold)}。`,
           `Entered the care worker route on ${entered}, before the cut-off; salary not provided, so whether it reaches ${gbp(threshold)} cannot be determined.`,
         ),
-        assumptions,
-      };
-    }
-    if (current.salary < threshold) {
-      return {
-        status: 'FAIL',
-        explanation: L(
-          `薪资 ${gbp(current.salary)} 低于过渡安排要求的 ${gbp(threshold)}，满 ${es.values.pathwayYears5.value} 年时不能凭此定居。仅限从事该行业真实工作，才可再申请一次 ${es.values.pathwayYears5.value} 年 Health and Care 签证，之后可再申请定居（p43；p45 案例 B）。`,
-          `Salary of ${gbp(current.salary)} is below the ${gbp(threshold)} required, so settlement on this basis is unavailable after ${es.values.pathwayYears5.value} years. A further ${es.values.pathwayYears5.value}-year Health and Care visa can be applied for once, only for genuine work in the sector, before applying again for settlement (p43; p45 Individual B).`,
-        ),
-        sources: [
-          {
-            srcId: 'SRC-001',
-            locator: 'p42–p43, Care workers; p45, Individual B',
-          },
-        ],
         assumptions,
       };
     }
