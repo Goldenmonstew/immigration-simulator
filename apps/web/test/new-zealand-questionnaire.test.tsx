@@ -1242,6 +1242,52 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-4, problem 1): the verified days on the current
+// visa issued on arrival count in a portion that starts before its grant
+// (RV3.5.1; RV1.15.5), saved or shared.
+test('task 224 counts the verified days from the current grant in an earlier-starting portion', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      travelConditionsEnd: '2022-01-01',
+      trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-05-29',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+});
+
 // Task 224 (Codex review224-3, problem 1): one 12-month portion with 184
 // resident days meets RV3.5.1, so a recent verified visa issued on arrival
 // gives the ordinary 12 months, saved or shared.

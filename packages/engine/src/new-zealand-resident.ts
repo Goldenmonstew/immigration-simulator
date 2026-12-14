@@ -845,7 +845,10 @@ function travelPath(
           const verified = australian
             ? australian.residentDays(from, until)
             : undefined;
-          return Math.max(verified ?? 0, general ?? 0) >= days
+          const floor = australian
+            ? australian.residentDaysAtLeast(from, until)
+            : undefined;
+          return Math.max(verified ?? 0, floor ?? 0, general ?? 0) >= days
             ? true
             : verified !== undefined || presenceIn(ctx, r, from, until) < days
               ? false
@@ -1693,6 +1696,13 @@ function australianPrvTimeline(
     holdingPending: priorVisaUnresolved ? 'PD-547' : 'PD-545',
     counts: [recent, earlier] as CommitmentCounts,
     residentDays,
+    // Without an earlier resident record, the days before the grant are
+    // unknown; those from it on are verified, so a floor for the window.
+    residentDaysAtLeast: (from: string, until: string) =>
+      residentDays(from, until) ??
+      (granted && from < granted && granted < until
+        ? residentDays(granted, until)
+        : undefined),
   };
 }
 

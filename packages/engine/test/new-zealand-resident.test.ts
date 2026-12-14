@@ -5519,3 +5519,59 @@ describe('task 224: the 12-month variation counts calendar months', () => {
     },
   );
 });
+
+// Task 224 (Codex review224-4, problem 1): RV3.5.1 counts the days in New
+// Zealand as a resident in a portion (SRC-230 RV3.5.1; SRC-679 RV1.15.5); the
+// verified days on the current visa issued on arrival count even where the
+// portion starts before its grant.
+describe('task 224: verified days from the current grant count in a portion that starts before it', () => {
+  // A resident from 2020 on another resident visa, which lapsed after
+  // leaving in 2021; back on 2026-10-01 on a visa issued on arrival, verified
+  // to the application date, the first visa issued on arrival not given.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2022-01-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the 240 verified days (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Verified only to 2027-01-31: under 184 days known in the portion,
+      // and the days in New Zealand could still reach it.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            australianPrvVerifiedOn: '2027-01-31',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('UNKNOWN');
+    },
+  );
+});
