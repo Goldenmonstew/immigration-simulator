@@ -858,7 +858,10 @@ describe('review215-1: Immigration Salary List readings (PD-655, PD-656)', () =>
     );
     expect(result?.status).toBe('UNKNOWN');
     expect(result?.pendingDetails).toBeUndefined();
-    expect(result?.assumptions?.join('')).toContain('CoS issue date');
+    // Started after the deletion: the note says why (task 227).
+    expect(result?.assumptions?.join('')).toContain(
+      'The CoS date for the latest grant is blank',
+    );
   });
 });
 
@@ -2345,8 +2348,9 @@ describe('review221-2 problem 3b: a blank CoS does not rule out an HC 791 grant'
     });
     expect(open?.explanation).toContain('row D: £25,000');
     expect(open?.pendingDetails).toBeUndefined();
+    // Started after the deletion: the note says why (task 227).
     expect(open?.assumptions?.join(' ')).toContain(
-      locale === 'en' ? 'Check the CoS issue date' : '请核对 CoS 签发日',
+      locale === 'en' ? 'Add the CoS date' : '请补填 CoS 签发日',
     );
     expect(salary('2027-01-15')).toMatchObject({
       status: 'PASS',
@@ -2490,10 +2494,12 @@ describe('review221-2 suggestion: a confirmed refusal is stated plainly', () => 
 // SW 24.3 result. The game's ending (2134, then 2136 from 2031) passes every
 // row either way; at £28,000 the rows differ, and at £20,000 none is met.
 describe('task 221 follow-up finding 3: the list status is noted only where it matters', () => {
+  // The latest grant started after the deletion without a CoS date (task
+  // 227).
   const open = (locale: Locale) =>
     locale === 'en'
-      ? 'ISL status for the most recent permission is unconfirmed'
-      : '最近一次许可的 ISL 资格待确认';
+      ? 'the start alone cannot settle which, so its ISL status is to be confirmed'
+      : '仅凭起始日不能确定，ISL 资格待确认';
   const ending = (salary: number) => [
     sw('2024-01-15', '2027-01-14', 38000, '2134'),
     sw('2027-01-15', '2030-01-14', 39520, '2134'),

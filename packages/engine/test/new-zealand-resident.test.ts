@@ -4535,8 +4535,8 @@ describe('task 224: an unconfirmed basis keeps what both bases give', () => {
             status: 'MET',
             explanation:
               locale === 'en'
-                ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
-                : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+                ? 'The special provision supports 24 months.'
+                : '特别条款支持 24 个月。',
           });
           expect(longer.pendingDetails ?? []).not.toContain('PD-545');
         }
@@ -4718,15 +4718,16 @@ describe('task 224: no period is confirmed while the validity of the visa is ope
     australianPrvGrantedOn: '2026-10-01',
     ...record,
   });
+  // On secondment: no Australian half (task 227).
   const special = {
-    'zh-CN': '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
-    en: 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.',
+    'zh-CN': '特别条款支持 24 个月。',
+    en: 'The special provision supports 24 months.',
   };
   // review224-3: stated as a condition.
   const conditional = {
     'zh-CN':
-      '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
-    en: 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months; the Australian period runs from the current resident visa grant.',
+      '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月。',
+    en: 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months.',
   };
 
   it.each(['zh-CN', 'en'] as const)(
@@ -4903,8 +4904,8 @@ describe('task 224: too few days in New Zealand leave permanent residence out of
           status: 'MET',
           explanation:
             locale === 'en'
-              ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
-              : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+              ? 'The special provision supports 24 months.'
+              : '特别条款支持 24 个月。',
         });
         expect(longer.pendingDetails ?? []).not.toContain('PD-545');
       }
@@ -6442,4 +6443,128 @@ describe('task 226: RV3.15 counts 24 calendar months', () => {
       });
     }
   });
+});
+
+// Task 227: the special period's note gives RV3.20.1's start from the
+// current resident visa grant only on the Australian basis; RV3.15,
+// RV3.20.5 and RV3.20.10 say nothing of it (SRC-230).
+describe('task 227: the special period note follows the basis', () => {
+  // A first resident visa granted on 2026-10-01, in New Zealand since.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [],
+  });
+  const variation: Travel = {
+    action: 'variation',
+    restrictedEntry: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+
+  it.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const plain =
+      locale === 'en'
+        ? 'The special provision supports 24 months.'
+        : '特别条款支持 24 个月。';
+    const notes = {
+      partner: travel(
+        {
+          ...variation,
+          variationBasis: 'partner',
+          nzCitizenPartnerSupportsInWriting: true,
+          sameOngoingSponsoredPartnership: false,
+          genuineCohabitationMonths: 12,
+        },
+        req(locale),
+      ),
+      secondment: travel(
+        {
+          ...variation,
+          variationBasis: 'secondment',
+          employerConfirmsSecondmentAndResidence: true,
+          totalSecondmentYears: 4,
+        },
+        req(locale),
+      ),
+      // RV3.15 from a first day as a resident 24 months back.
+      'old-investor': travel(
+        {
+          ...variation,
+          variationBasis: 'old-investor',
+          firstResidentEntry: '2024-03-01',
+        },
+        {
+          simulationDate: '2026-03-01',
+          residentVisa: { granted: '2024-03-01', category: 'general' },
+          locale,
+        },
+      ),
+    };
+    for (const [basis, path] of Object.entries(notes))
+      expect(check(path, 'NZ-P1-3'), basis).toMatchObject({
+        status: 'MET',
+        explanation: plain,
+      });
+    const australian = travel(
+      {
+        ...variation,
+        variationBasis: 'australian',
+        previouslyUsedAustralianVariation: false,
+      },
+      req(locale),
+      {
+        ...prvReady,
+        australianPrvBasis: 'on-arrival',
+        australianPrvGrantedOn: '2026-10-01',
+        australianPrvVerifiedOn: '2027-05-29',
+      },
+    );
+    expect(check(australian, 'NZ-P1-3')).toMatchObject({
+      status: 'MET',
+      explanation:
+        locale === 'en'
+          ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+          : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    });
+  });
+
+  // review227-1 suggestion 1: while the validity on the application date is
+  // open the period is stated as a condition, still with the Australian half
+  // on that basis. Issued on arrival on 2026-10-01 and verified only to
+  // 2027-05-09; away from 2027-05-10, applying from overseas on 2027-05-29.
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps the Australian half while the validity is open (%s)',
+    (locale) => {
+      const open = travel(
+        {
+          ...variation,
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+          currentlyInNz: false,
+        },
+        {
+          ...req(locale),
+          travelConditionsEnd: '2027-06-01',
+          trips: [{ departed: '2027-05-10' }],
+        },
+        {
+          ...prvReady,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-05-09',
+        },
+      );
+      expect(check(open, 'NZ-P1-3')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation:
+          locale === 'en'
+            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      });
+    },
+  );
 });

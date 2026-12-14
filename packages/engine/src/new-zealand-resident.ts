@@ -1305,6 +1305,10 @@ function travelPath(
     // open, no period is confirmed either.
     // While the visa's validity is open, a period is stated as a condition.
     const ifValid = valid === undefined && months !== undefined;
+    // RV3.20.1's period runs from the current resident visa grant; the other
+    // special provisions (RV3.15, RV3.20.5, RV3.20.10) say nothing of it
+    // (task 227).
+    const fromGrant = basis === 'australian';
     const longerCheck = ctx.check(
       'NZ-P1-3',
       '较长及特别旅行期限',
@@ -1327,7 +1331,7 @@ function travelPath(
           ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
           : `${ifValid ? '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，' : ''}${
               extended && long
-                ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
+                ? `特别条款支持 ${travel.extendedMonths} 个月${fromGrant ? '，澳洲条款从当前居民签获批日起算' : ''}。`
                 : ordinary && long
                   ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
                   : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。'
@@ -1341,11 +1345,11 @@ function travelPath(
           : ifValid
             ? `Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, ${
                 extended && long
-                  ? `the special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+                  ? `the special provision supports ${travel.extendedMonths} months${fromGrant ? '; the Australian period runs from the current resident visa grant' : ''}.`
                   : `presence or tax residence supports ${travel.annualMonths} months.`
               }`
             : extended && long
-              ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+              ? `The special provision supports ${travel.extendedMonths} months${fromGrant ? '; the Australian period runs from the current resident visa grant' : ''}.`
               : ordinary && long
                 ? `Presence or tax residence supports ${travel.annualMonths} months.`
                 : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
