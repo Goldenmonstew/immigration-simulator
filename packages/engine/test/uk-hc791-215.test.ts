@@ -2838,3 +2838,31 @@ describe('review221-3 problem 1: the filing the engine checks can be answered', 
     expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
   });
 });
+
+// Codex review of task 221, round 4 (review221-4).
+
+// Problem: the questionnaire on 2027-06-01 asks for 2028-12-04, after the
+// last recorded grant (renewal assumed); the answers it takes are kept from
+// the questions it shows, not dropped for finding no grant on that day.
+describe('review221-4 problem: answers for a filing after the last grant are kept', () => {
+  const episodes = [
+    sw('2022-01-01', '2023-12-31', 26000),
+    sw('2024-01-01', '2027-12-31', 26000, '6135'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const answers = { date: '2028-12-04', refused: false, careEarnings: true };
+    expect(
+      skilledWorkerFiveYearFields(timeline({ episodes }), '2027-06-01'),
+    ).toMatchObject({ date: '2028-12-04', refused: true, careEarnings: true });
+    const facts = timeline({ episodes, skilledWorkerFiveYear: answers });
+    const kept = activeSkilledWorkerFiveYear(facts, '2027-06-01');
+    expect(kept).toEqual(answers);
+    const a = current(
+      { episodes, skilledWorkerFiveYear: kept },
+      '2027-06-01',
+      locale,
+    );
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+    expect(rule(a, 'CL-SW-ONE-OFF')?.pendingDetails).toEqual(['PD-662']);
+  });
+});

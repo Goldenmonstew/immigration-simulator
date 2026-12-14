@@ -1009,3 +1009,59 @@ describe('review221-3', () => {
     },
   );
 });
+
+// Codex review of task 221, round 4 (review221-4).
+describe('review221-4', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  // Problem: answers for 2028-12-04, after the last recorded grant, reach
+  // the result page and both links as the questionnaire took them.
+  test.each(locales)(
+    'problem: answers for a filing after the last grant are kept (%s)',
+    (locale) => {
+      let draft = base('2027-06-01');
+      draft.timeline.episodes = [
+        job('2022-01-01', '2023-12-31', 26000),
+        job('2024-01-01', '2027-12-31', 26000, '6135'),
+      ];
+      const answer = (id: string, value: string) => {
+        const dispatch = vi.fn();
+        const element = SkilledWorkerFiveYearFields({
+          form: form(draft, locale, dispatch),
+        });
+        (node(element, id)!.props.onChange as (event: unknown) => void)({
+          target: { value },
+        });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      answer('sw-five-year-refused', 'no');
+      answer('sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2028-12-04',
+        refused: false,
+        careEarnings: true,
+      });
+      const read = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'PASS' }],
+      });
+    },
+  );
+});

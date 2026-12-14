@@ -2414,7 +2414,15 @@ export function activeSkilledWorkerFiveYear(
 ): PersonTimeline['skilledWorkerFiveYear'] {
   const answer = timeline.skilledWorkerFiveYear;
   const now = answer && skilledWorkerFiveYearFields(timeline, date);
-  const fields = now && skilledWorkerFiveYearFields(timeline, answer.date);
+  // Answers for the date the questionnaire asks for on `date` keep what it
+  // asks there, also for a filing after the last recorded grant (review221-4
+  // problem); answers for another date are kept while they would be asked
+  // on that date, for when it is chosen again (task 189).
+  const fields =
+    now &&
+    (now.date === answer.date
+      ? now
+      : skilledWorkerFiveYearFields(timeline, answer.date));
   if (!answer || !now || !fields) return undefined;
   const pick = (
     asked: Partial<
