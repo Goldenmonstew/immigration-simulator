@@ -5475,3 +5475,47 @@ describe('task 224: NZ-P1-3 states a period as a condition while validity is ope
     },
   );
 });
+
+// Task 224 (Codex review224-4, risk 3): RV3.5 is written in calendar months
+// (SRC-230 RV3.5, RV3.5.1); Visa Pak 588 counts 365 days only for PRV
+// applications under RV2 (SRC-073 Visa Pak 588 p1). So the first day as a
+// resident must be 12 calendar months back, across a leap day too.
+describe('task 224: the 12-month variation counts calendar months', () => {
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // First a resident on 2027-03-01 and in New Zealand since.
+  const at = (
+    simulationDate: string,
+    locale: 'zh-CN' | 'en',
+  ): Partial<NzFullRequest> => ({
+    simulationDate,
+    locale,
+    firstArrival: '2027-03-01',
+    residentVisa: { granted: '2027-03-01', category: 'general' },
+    travelConditionsEnd: '2029-03-01',
+    trips: [],
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months only from the same day a year on (%s)',
+    (locale) => {
+      // 2027-03-01 to 2028-02-29 is 365 days but under 12 months.
+      expect(
+        check(travel(ordinary, at('2028-02-29', locale)), 'NZ-P1-3').status,
+      ).toBe('NOT_MET');
+      expect(
+        check(travel(ordinary, at('2028-03-01', locale)), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+    },
+  );
+});

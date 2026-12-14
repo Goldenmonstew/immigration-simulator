@@ -826,21 +826,28 @@ function travelPath(
   if (action === 'variation') {
     // RV3.5: the first day in New Zealand as a resident at least 12 months
     // back, and enough days there as a resident in at least one of the two
-    // 12-month portions (RV3.5.1, RV3.5.5), counted across visas (RV1.15.5).
-    // On an Australian basis the verified record of the visas issued on
-    // arrival gives a portion's days; without it, the days on the
-    // questionnaire's resident visa are a floor and the days in New Zealand
-    // a ceiling.
-    const general = r.portions(ctx.date);
-    const most = presenceAtMost(ctx, r);
+    // 12-month portions of the 24 months before applying (RV3.5.1,
+    // RV3.5.5), counted across visas (RV1.15.5). These are calendar months:
+    // Visa Pak 588 counts days only for RV2. On an Australian basis the
+    // verified record of the visas issued on arrival gives a portion's days;
+    // without it, the days on the questionnaire's resident visa are a floor
+    // and the days in New Zealand a ceiling.
+    const yearAgo = addMonths(ctx.date, -travel.annualMonths);
+    const portions = [
+      [yearAgo, ctx.date],
+      [addMonths(yearAgo, -travel.annualMonths), yearAgo],
+    ] as const;
     const inPortion = (onArrival: boolean, days: number) =>
       any(
-        ...([0, 1] as const).map((i) => {
-          if (!onArrival) return atLeast(general?.[i], days);
-          const verified = australian ? australian.counts[i] : undefined;
-          return Math.max(verified ?? 0, general?.[i] ?? 0) >= days
+        ...portions.map(([from, until]) => {
+          const general = r.residentDays(from, until);
+          if (!onArrival) return atLeast(general, days);
+          const verified = australian
+            ? australian.residentDays(from, until)
+            : undefined;
+          return Math.max(verified ?? 0, general ?? 0) >= days
             ? true
-            : verified !== undefined || most[i] < days
+            : verified !== undefined || presenceIn(ctx, r, from, until) < days
               ? false
               : undefined;
         }),
@@ -851,7 +858,7 @@ function travelPath(
     const yearBack = (day: string | undefined) =>
       day === undefined
         ? undefined
-        : daysBetween(day, ctx.date) >= time.prvPeriodDays.value;
+        : addMonths(day, travel.annualMonths) <= ctx.date;
     const firstDay = (known: string | undefined, earliest = known) =>
       yearBack(known) || (yearBack(earliest) === false ? false : undefined);
     const ordinaryOn = (onArrival: boolean, first: boolean | undefined) =>
@@ -1560,22 +1567,28 @@ function religiousYearsPending(ctx: NzContext, r: ResidentRecord) {
 // Days in New Zealand after the first arrival on any visa, in the two
 // portions before the application: at most the days there as a resident,
 // on either basis of the resident visa.
-function presenceAtMost(ctx: NzContext, r: ResidentRecord): [number, number] {
+function presenceIn(
+  ctx: NzContext,
+  r: ResidentRecord,
+  from: string,
+  until: string,
+) {
   const { firstArrival } = ctx.time;
-  const days = (from: string, until: string) => {
-    let count = 0;
-    for (let on = from; on < until; on = addDays(on, 1))
-      if (
-        (firstArrival === undefined || on >= firstArrival) &&
-        !r.trips?.some((trip) => nzTripAwayOn(trip, on))
-      )
-        count++;
-    return count;
-  };
+  let count = 0;
+  for (let on = from; on < until; on = addDays(on, 1))
+    if (
+      (firstArrival === undefined || on >= firstArrival) &&
+      !r.trips?.some((trip) => nzTripAwayOn(trip, on))
+    )
+      count++;
+  return count;
+}
+
+function presenceAtMost(ctx: NzContext, r: ResidentRecord): [number, number] {
   const split = addDays(ctx.date, -time.prvPeriodDays.value);
   return [
-    days(split, ctx.date),
-    days(addDays(ctx.date, -time.prvHeldDays.value), split),
+    presenceIn(ctx, r, split, ctx.date),
+    presenceIn(ctx, r, addDays(ctx.date, -time.prvHeldDays.value), split),
   ];
 }
 
@@ -1679,6 +1692,7 @@ function australianPrvTimeline(
         : sameVisaHolding,
     holdingPending: priorVisaUnresolved ? 'PD-547' : 'PD-545',
     counts: [recent, earlier] as CommitmentCounts,
+    residentDays,
   };
 }
 
