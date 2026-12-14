@@ -906,8 +906,23 @@ function travelPath(
     // the grant is not known.
     const lapsedOn = pr.australianPrvLapsedOn;
     const recordLapsed = !!lapsedOn && lapsedOn <= ctx.date;
+    // Nor one left and come back on after its last verified day: it may have
+    // ended on leaving and a new one been issued on return (SRC-575).
+    const verifiedOn = pr.australianPrvVerifiedOn;
+    const knownTo = verifiedOn ?? pr.australianPrvGrantedOn;
+    const mayBeReplaced =
+      !recordLapsed &&
+      !!knownTo &&
+      !!r.trips?.some(
+        (trip) =>
+          trip.departed >= knownTo &&
+          trip.returned !== undefined &&
+          trip.returned <= ctx.date,
+      );
     const currentGrant =
-      australian && !recordLapsed ? pr.australianPrvGrantedOn : undefined;
+      australian && !recordLapsed && !mayBeReplaced
+        ? pr.australianPrvGrantedOn
+        : undefined;
     const inAustralianPeriod =
       currentGrant && currentGrant <= ctx.date
         ? ctx.date <= addMonths(currentGrant, travel.extendedMonths)
@@ -1065,10 +1080,15 @@ function travelPath(
                   `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 ${lapsedOn} 失效，返境时另获的居民签证的获批日未填，特别期限能否适用待定。`,
                   `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. The visa you entered ended on ${lapsedOn} and the grant of the one issued when you came back is not given, so the special period is open.`,
                 )
-              : ctx.L(
-                  `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。`,
-                  `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.`,
-                ));
+              : mayBeReplaced
+                ? ctx.L(
+                    `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；${verifiedOn ? `所填的到埠签证只核实到 ${verifiedOn}，此后` : '所填的到埠签证未核实，获批后'}曾离境再返境，可能已在离境时失效、返境时另获新签，特别期限能否适用待定。`,
+                    `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. ${verifiedOn ? `The visa you entered is verified only to ${verifiedOn}, and you have since left and come back` : 'The visa you entered is not verified, and you have left and come back since its grant'}, so it may have ended on leaving and a new one been issued on return; the special period is open.`,
+                  )
+                : ctx.L(
+                    `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。`,
+                    `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.`,
+                  ));
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
     // (PD-660: investment, including the former Business Investor category,

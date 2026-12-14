@@ -5622,3 +5622,61 @@ describe('task 224: NZ-P1-3 says why the 12 months are open with the special per
     expect(open.pendingDetails).toContain('PD-545');
   });
 });
+
+// Task 224 (Codex review224-4, risk 1): a visa issued on arrival ends on
+// leaving unless its travel conditions were varied (SRC-575), and a new one
+// is issued on return (SRC-678 R5.30.1). Left and back after the last
+// verified day, the recorded grant may not be the current one, so RV3.20.1
+// (SRC-230 and SRC-677) leaves the special period open (PD-545).
+describe('task 224: an unverified departure and return leave the Australian period open', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // Issued on arrival on 2025-01-01, verified to 2026-08-31; left on
+  // 2026-09-01 and back on 2026-10-01.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2025-01-01',
+    residentVisa: { granted: '2025-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const recorded: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2025-01-01',
+    firstAustralianPrvVisaOn: '2025-01-01',
+    australianPrvVerifiedOn: '2026-08-31',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and says why the special period is open (%s)',
+    (locale) => {
+      expect(
+        check(travel(australianBasis, req(locale), recorded), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered is verified only to 2026-08-31, and you have since left and come back, so it may have ended on leaving and a new one been issued on return; the special period is open."
+            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证只核实到 2026-08-31，此后曾离境再返境，可能已在离境时失效、返境时另获新签，特别期限能否适用待定。',
+        pendingDetails: ['PD-545'],
+      });
+      // Verified past the return, the same visa holds: past its 24 months.
+      const held = check(
+        travel(australianBasis, req(locale), {
+          ...recorded,
+          australianPrvVerifiedOn: '2027-05-29',
+        }),
+        'NZ-P1-3',
+      );
+      expect(held.status).toBe('MET');
+      expect(held.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
