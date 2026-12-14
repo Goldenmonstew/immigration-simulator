@@ -396,9 +396,10 @@ export const currentLaw2026_11 = {
       ],
     },
     // HC 217 amended Appendix Immigration Salary List from this date (SRC-019
-    // page history). A CoS issued before was assessed under the list as HC 590
-    // inserted it (SRC-060 APP ISL1); this tool does not hold the amended
-    // version, which applied until the next date.
+    // page history), renaming two entries only, so the list as HC 590
+    // inserted it (SRC-060 APP ISL1) decides a CoS issued until the next date
+    // too. The date still separates the versions a grant without a CoS date
+    // may have been sponsored under.
     skilledWorkerIslHc217From: {
       value: '2024-10-08',
       sources: [

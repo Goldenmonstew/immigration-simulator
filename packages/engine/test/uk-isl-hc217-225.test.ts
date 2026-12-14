@@ -1,0 +1,261 @@
+import { describe, expect, test } from 'vitest';
+import { addDays } from '../src/dates';
+import { evaluate } from '../src/evaluate';
+import type { ImmigrationEpisode, Locale } from '../src/types';
+import { timeline } from './helpers';
+
+// Task 225: Appendix Immigration Salary List as HC 217 amended it, for a CoS
+// issued from 2024-10-08 to 2025-07-21. HC 217 only renamed the 2112 and 5235
+// entries (SRC-816 APP ISL1–ISL2, p57), so the list as HC 590 inserted it
+// (SRC-060 APP ISL1) decides it; HC 997 substituted the list from 2025-07-22
+// (SRC-817 Implementation, APP ISL1), as on SRC-019.
+
+const locales = ['zh-CN', 'en'] as const;
+
+const sw = (
+  validFrom: string,
+  validTo: string,
+  salary: number,
+  socCode: string,
+  extra: Partial<ImmigrationEpisode> = {},
+): ImmigrationEpisode => ({
+  route: 'SKILLED_WORKER',
+  role: 'MAIN',
+  validFrom,
+  validTo,
+  salary,
+  socCode,
+  ...extra,
+});
+
+const salaryRule = (
+  locale: Locale,
+  episodes: ImmigrationEpisode[],
+  simulationDate: string,
+) =>
+  evaluate({
+    timeline: timeline({ incomeYears: [], episodes }),
+    simulationDate,
+    locale,
+  }).byRuleSet['current-law-2026-11']!.rules.find(
+    (rule) => rule.id === 'CL-SW-SALARY',
+  );
+
+/**
+ * CL-SW-SALARY on 2026-06-01 for a latest grant from `from` with CoS `cos`
+ * (blank when undefined), continuing a first grant from `firstFrom`. A
+ * first grant from 2021 keeps SW 4.2(b)(ii), so rows C and D apply; one
+ * from 2024-06-01 does not, so for a job off the Health and Care ASHE list
+ * rows A and B apply.
+ */
+const salary = (
+  locale: Locale,
+  socCode: string,
+  from: string,
+  cos: string | undefined,
+  amount: number,
+  firstFrom = '2021-06-01',
+) =>
+  salaryRule(
+    locale,
+    [
+      sw(firstFrom, addDays(from, -1), amount, socCode, {
+        sponsorshipCertificateDate: addDays(firstFrom, -31),
+      }),
+      sw(from, '2028-12-31', amount, socCode, {
+        ...(cos && { sponsorshipCertificateDate: cos }),
+      }),
+    ],
+    '2026-06-01',
+  );
+
+const row = (status: 'PASS' | 'FAIL', letter: string) => ({
+  status,
+  explanation: expect.stringContaining(`row ${letter}`),
+});
+
+describe('task 225: a CoS in the HC 217 period is assessed on HC 590’s list', () => {
+  test.each(locales)('rows C and D, CoS dated (%s)', (locale) => {
+    // £30,000 lies between row D (£25,000) and row C (£31,300).
+    for (const cos of ['2024-10-08', '2024-11-15', '2025-07-21']) {
+      const from = addDays(cos, 31);
+      const listed = salary(locale, '2112', from, cos, 30000);
+      expect(listed).toMatchObject(row('PASS', 'D'));
+      const note = listed?.assumptions?.join(' ') ?? '';
+      expect(note).toContain('SRC-060 APP ISL1');
+      expect(note).toContain(
+        locale === 'en'
+          ? 'That list applies to a CoS issued on or after 2024-04-04 and before 2025-07-22; HC 217 only renamed the 2112 and 5235 entries from 2024-10-08 (SRC-816 APP ISL1–ISL2)'
+          : '这份清单适用于 2024-04-04 起、2025-07-22 前签发的 CoS，其间 HC 217 自 2024-10-08 起只改了 2112、5235 两条的职业名称（SRC-816 APP ISL1–ISL2）',
+      );
+      // Not on HC 590's list, though on SRC-019 (1232), or on neither.
+      for (const socCode of ['1232', '2136'])
+        expect(salary(locale, socCode, from, cos, 30000)).toMatchObject(
+          row('FAIL', 'C'),
+        );
+    }
+    // An entry with conditions stays open, as under HC 590 and SRC-019.
+    const care = salary(locale, '6135', '2024-12-01', '2024-11-15', 28000);
+    expect(care?.status).toBe('UNKNOWN');
+    expect(care?.assumptions).toEqual(
+      salary(locale, '6135', '2024-07-01', '2024-06-01', 28000)?.assumptions,
+    );
+    expect(care?.assumptions?.join(' ')).not.toContain('HC 217');
+  });
+
+  test.each(locales)('rows A and B, CoS dated (%s)', (locale) => {
+    // £36,000 lies between row B (£33,400) and row A (£41,700).
+    expect(
+      salary(locale, '2112', '2024-12-01', '2024-11-15', 36000, '2024-06-01'),
+    ).toMatchObject(row('PASS', 'B'));
+    expect(
+      salary(locale, '2136', '2024-12-01', '2024-11-15', 36000, '2024-06-01'),
+    ).toMatchObject(row('FAIL', 'A'));
+  });
+
+  test.each(locales)('a blank CoS (%s)', (locale) => {
+    // A start in the HC 217 period: HC 590's version and HC 217's agree.
+    expect(
+      salary(locale, '2112', '2024-11-15', undefined, 30000),
+    ).toMatchObject(row('PASS', 'D'));
+    expect(
+      salary(locale, '1232', '2024-11-15', undefined, 30000),
+    ).toMatchObject(row('FAIL', 'C'));
+    // A start from 2025-07-22: HC 217's version or SRC-019.
+    const both = salary(locale, '2112', '2025-08-01', undefined, 30000);
+    expect(both).toMatchObject(row('PASS', 'D'));
+    expect(both?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'but both have an entry covering all jobs in that SOC across the UK'
+        : '但两版都有适用全英国及该 SOC 全部岗位的条目',
+    );
+    const differ = salary(locale, '1232', '2025-08-01', undefined, 30000);
+    expect(differ?.status).toBe('UNKNOWN');
+    expect(differ?.pendingDetails).toBeUndefined();
+    const note = differ?.assumptions?.join(' ') ?? '';
+    expect(note).toContain(
+      locale === 'en'
+        ? 'the two give different results for SOC 1232'
+        : '两版对 SOC 1232 的结论不同',
+    );
+    expect(note).not.toContain(
+      locale === 'en' ? 'does not hold' : '本工具未收录',
+    );
+    // A start in the HC 590 period may still have a CoS before 2024-04-04.
+    const early = salary(locale, '2112', '2024-06-01', undefined, 30000);
+    expect(early?.status).toBe('UNKNOWN');
+    expect(early?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'this tool does not hold the former'
+        : '前者本工具未收录',
+    );
+  });
+
+  test.each(locales)('the 2024-04-03 and 2025-07-22 sides (%s)', (locale) => {
+    const sol = salary(locale, '2112', '2024-05-01', '2024-04-03', 30000);
+    expect(sol?.status).toBe('UNKNOWN');
+    expect(sol?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The latest grant was made before 2024-04-04'
+        : '最近一次许可在 2024-04-04 前获批',
+    );
+    expect(
+      salary(locale, '1232', '2025-08-01', '2025-07-22', 30000),
+    ).toMatchObject(row('PASS', 'D'));
+    expect(
+      salary(locale, '2136', '2025-08-01', '2025-07-22', 30000),
+    ).toMatchObject(row('FAIL', 'C'));
+  });
+});
+
+// SW 11.1(a) for a grant made under HC 791: the previous grant was sponsored
+// in the HC 217 period, on HC 590's list as renamed. 2112 is off the Health
+// and Care ASHE list (rows A and B at £36,000), 1232 on it (rows C and D at
+// £28,000).
+describe('task 225: SW 11.1(a) for a previous grant in the HC 217 period', () => {
+  const salary = (
+    locale: Locale,
+    socCode: string,
+    amount: number,
+    cos?: string,
+  ) =>
+    salaryRule(
+      locale,
+      [
+        sw('2024-12-01', '2027-01-31', amount, socCode, {
+          ...(cos && { sponsorshipCertificateDate: cos }),
+        }),
+        sw('2027-02-01', '2032-01-31', amount, socCode, {
+          sponsorshipCertificateDate: '2027-01-15',
+        }),
+      ],
+      '2031-06-01',
+    );
+
+  test.each(locales)('%s', (locale) => {
+    const listed = salary(locale, '2112', 36000, '2024-11-15');
+    expect(listed).toMatchObject(row('PASS', 'B'));
+    expect(listed?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'was on the list in force for its CoS (the version as amended by HC 217 from 2024-10-08 (only the 2112 and 5235 entries renamed, the same occupations as HC 590 inserted; SRC-816 APP ISL1–ISL2, SRC-060 APP ISL1))'
+        : '按其 CoS 签发日在当时的清单上（2024-10-08 起 HC 217 修改后的版本（只改了 2112、5235 两条的职业名称，职业与 HC 590 插入的清单相同；SRC-816 APP ISL1–ISL2、SRC-060 APP ISL1））',
+    );
+    // Without a CoS date the start also allows HC 590's version, which lists
+    // the same occupations.
+    const blank = salary(locale, '2112', 36000);
+    expect(blank).toMatchObject(row('PASS', 'B'));
+    expect(blank?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'has no CoS date, but its job was on both versions that may apply from its start, the list as HC 590 inserted it (SRC-060 APP ISL1) and the version as amended by HC 217'
+        : '未填 CoS 签发日，但按其起始日可能适用的 HC 590 插入的清单（SRC-060 APP ISL1）与 2024-10-08 起 HC 217 修改后的版本',
+    );
+    expect(salary(locale, '1232', 28000, '2024-11-15')).toMatchObject(
+      row('FAIL', 'C'),
+    );
+  });
+});
+
+// A previous grant without a CoS date: from 2025-07-22, HC 217's version and
+// SRC-019 differ for SOC 1232, which the note says; one made after the
+// deletion is not read from the list at all (PD-656), so no version note.
+describe('task 225: the list versions of a previous grant without a CoS date', () => {
+  const salary = (locale: Locale, previousFrom: string) =>
+    salaryRule(
+      locale,
+      [
+        sw('2023-01-01', addDays(previousFrom, -1), 28000, '1232', {
+          sponsorshipCertificateDate: '2022-12-01',
+        }),
+        sw(previousFrom, '2028-05-31', 28000, '1232'),
+        sw('2028-06-01', '2033-05-31', 28000, '1232', {
+          sponsorshipCertificateDate: '2028-05-01',
+        }),
+      ],
+      '2032-06-01',
+    );
+
+  test.each(locales)('%s', (locale) => {
+    const differ = salary(locale, '2025-09-01');
+    expect(differ?.status).toBe('UNKNOWN');
+    expect(differ?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The CoS date for the previous grant is blank. The list is the version in force when the CoS was issued, and the start on 2025-09-01 does not settle whether that was the version as amended by HC 217'
+        : '上一段许可未填 CoS 签发日。清单按 CoS 签发当时的版本判断，仅凭许可起始日 2025-09-01 不能确定适用的是 2024-10-08 起 HC 217 修改后的版本',
+    );
+    expect(differ?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'the two give different results for SOC 1232'
+        : '两版对 SOC 1232 的结论不同',
+    );
+    const chain = salary(locale, '2027-02-01');
+    expect(chain).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-656'],
+    });
+    expect(chain?.assumptions?.join(' ')).not.toContain(
+      locale === 'en'
+        ? 'The CoS date for the previous grant is blank'
+        : '上一段许可未填 CoS 签发日',
+    );
+  });
+});

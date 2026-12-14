@@ -2,10 +2,12 @@ import type { SourceRef } from '../types';
 import type { ImmigrationSalaryListEntry } from './immigration-salary-list';
 
 // SRC-060 APP ISL1: Appendix Immigration Salary List as HC 590 inserted it,
-// for a CoS issued from 2024-04-04 until HC 217 amended the list on
-// 2024-10-08 (SRC-019 page history). Same form as SRC-019's data: every
-// occupation row in source order; criteria keep the source wording, nations
-// join the country headers whose cells contain Yes. No removal dates.
+// for a CoS issued from 2024-04-04 until HC 997 substituted the list on
+// 2025-07-22 (SRC-817 Implementation, APP ISL1). HC 217 only renamed the 2112
+// and 5235 entries from 2024-10-08 (SRC-816 APP ISL1–ISL2); the names here
+// follow SRC-060. Same form as SRC-019's data: every occupation row in source
+// order; criteria keep the source wording, nations join the country headers
+// whose cells contain Yes. No removal dates.
 export const immigrationSalaryListHc590: {
   source: SourceRef;
   entries: Omit<ImmigrationSalaryListEntry, 'removalDate'>[];
