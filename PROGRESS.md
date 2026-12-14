@@ -2729,3 +2729,9 @@
 | 3809 | 审核修正（Gemini review224-6 建议 2）：NZ-P2-2 一段有核实天数、另一段由首次入境后的实际在境日上限判定不满足时（SRC-676 RV2.5.1；SRC-679 RV1.15.5），括号里的明细对未核实的那一段显示上限"至多 N"（英文 "at most N"），不再写"待确认"。例：首次以到埠签证入境 2026-05-01、核实至递交日，明细为"365, 至多 28"。中英文回归，修正前失败；政策页与旧档不变 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts` |
 | 3820 | 统筹补充（Gemini review224-6 之后，浏览器验收发现）：凭澳大利亚身份到埠获发的居民签证已失效、递交时人在境外时，NZ-P1-2 不满足，原先只显示一般规则文字；现在写明原因"凭澳大利亚身份到埠获发的居民签证已于 {日期} 失效，递交时你在境外，不能再变更旅行条件"（中英文），来源加引 SRC-575（SRC-230 RV3.1）。中英文回归，修正前失败；政策页与旧档不变 | `packages/engine/src/new-zealand-resident.ts`、`packages/engine/test/new-zealand-resident.test.ts` |
 | 3821 | 任务 224 报告补「审核修正（Gemini review224-6）」一节（agy 的 Gemini 4 Neon 只读审核，统筹浏览器验收的第 8 项作统筹补充）：8 项逐项用探针对照代码复现，全部成立，没有不成立的项；逐项复现与修正前后结果表、按 commit 的修正说明、验证（定向测试、逐 commit 的政策页与旧档比较均不变、`pnpm baselines:update` 退出码 0 且无快照变化故无基线 commit、完整门禁一次退出码 0：engine 8,029 项通过 1 项跳过、web 5,278、game 1,633、policy-data 77、error-report 3、仓库脚本 34，构建 96 页）、没做或没验证的。没有新增 PD | `docs/tasks/reports/224-nz-travel-australian-basis.md` |
+
+## 2026-12-14 任务 225
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3770 | 登记统筹归档的三份来源：SRC-816 HC 217（PDF，Implementation p5 的 2024-10-08 一组含 APP ISL1–ISL2、无过渡条款；p57 APP ISL1–ISL2 只改 2112、5235 两行名称）、SRC-817 HC 997 accessible（`#implementation` 2025-07-22 生效与 CoS 过渡；APP ISL1 整体替换清单，较此前新增 1232、6131，与 SRC-019 快照只差 6131 行 HC 1333 改的措辞）、SRC-818 清单页 Content API（`change_history` 四条）。SRC-019 版本沿革、SRC-060 APP ISL1 备注改写 HC 217 版本的结论；网页 `ukSourceUrls` 补三条地址。核对：三份快照大小与 sha256 与登记一致（`parseRegister` 取到的地址与快照对应）；policy-data 来源测试、网页来源链接与政策页测试通过 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`PROGRESS.md` |
