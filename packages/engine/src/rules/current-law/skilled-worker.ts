@@ -941,11 +941,13 @@ function settlementSalaryRows({
     (underHc791SalaryList(current) || byFiling !== byCos);
   // PD-655: the readings differ, or the third is open while the first is not.
   // A Table 3 job uses row D whatever its list status (SW 24.3), so no
-  // reading can change its result (task 226).
-  const islPending = [
-    ...(!table3 && byCos !== undefined && byFiling !== byCos ? ['PD-655'] : []),
-    ...(isl === undefined && chain ? ['PD-656'] : []),
-  ];
+  // reading can change its result (task 226, review226-1 suggestion 1).
+  const islPending = table3
+    ? []
+    : [
+        ...(byCos !== undefined && byFiling !== byCos ? ['PD-655'] : []),
+        ...(isl === undefined && chain ? ['PD-656'] : []),
+      ];
   const hc791List =
     isl === undefined &&
     (underHc791SalaryList(current) || islPending.length > 0);
