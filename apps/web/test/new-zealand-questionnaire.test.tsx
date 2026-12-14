@@ -1242,6 +1242,53 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-3, problem 1): one 12-month portion with 184
+// resident days meets RV3.5.1, so a recent verified visa issued on arrival
+// gives the ordinary 12 months, saved or shared.
+test('task 224 gives the ordinary 12 months from one verified portion', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      residentVisa: undefined,
+      firstArrival: '2026-05-01',
+      trips: [],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-05-01',
+          australianPrvVerifiedOn: '2027-05-29',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+});
+
 // Task 224 (Codex review224-2, problem 1): a confirmed visa issued on arrival
 // shows the resident entry (R5.30.1), so a travel-only draft with the
 // resident visa question left blank is decided, saved or shared.

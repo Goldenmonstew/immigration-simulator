@@ -5145,3 +5145,58 @@ describe('task 224: NZ-P2-1 states why a recent first arrival leaves it unmet', 
     },
   );
 });
+
+// Task 224 (Codex review224-3, problem 1): RV3.5.1 needs 184 days in New
+// Zealand as a resident in at least one of the two 12-month portions (SRC-230
+// RV3.5, RV3.5.1), so a verified portion that has them decides, whatever the
+// other portion's figure.
+describe('task 224: one portion with enough resident days meets RV3.5.1', () => {
+  // First arrived on 2026-05-01 on a visa issued on arrival, in New Zealand
+  // since and verified to the application date; neither the questionnaire's
+  // resident visa nor the first visa issued on arrival is given.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-05-01',
+    residentVisa: undefined,
+    trips: [],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-05-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the recent portion alone (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Verified only to 2026-11-30: neither portion is known, and the days
+      // in New Zealand could still reach 184 in the recent one.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            australianPrvVerifiedOn: '2026-11-30',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('UNKNOWN');
+    },
+  );
+});

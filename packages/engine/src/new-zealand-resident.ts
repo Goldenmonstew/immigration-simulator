@@ -824,18 +824,27 @@ function travelPath(
   const complies = currentCompliance(ctx, a);
   const restricted = t.restrictedEntry;
   if (action === 'variation') {
-    // RV3.5 reads the first day in New Zealand as a resident and the days
-    // there as a resident across visas (RV1.15.5). On an Australian basis
-    // the confirmed record of the visas issued on arrival adds both.
+    // RV3.5: the first day in New Zealand as a resident at least 12 months
+    // back, and enough days there as a resident in at least one of the two
+    // 12-month portions (RV3.5.1, RV3.5.5), counted across visas (RV1.15.5).
+    // On an Australian basis the verified record of the visas issued on
+    // arrival gives a portion's days; without it, the days on the
+    // questionnaire's resident visa are a floor and the days in New Zealand
+    // a ceiling.
     const general = r.portions(ctx.date);
-    const across = australian?.counts.every((days) => days !== undefined)
-      ? (australian.counts as [number, number])
-      : undefined;
-    const counts =
-      across && general
-        ? across.map((days, i) => Math.max(days, general[i]))
-        : (across ?? general);
-    const annualPresence = counts && Math.max(...counts);
+    const most = presenceAtMost(ctx, r);
+    const inPortion = (days: number) =>
+      any(
+        ...([0, 1] as const).map((i) => {
+          if (!australian) return atLeast(general?.[i], days);
+          const verified = australian.counts[i];
+          return Math.max(verified ?? 0, general?.[i] ?? 0) >= days
+            ? true
+            : verified !== undefined || most[i] < days
+              ? false
+              : undefined;
+        }),
+      );
     const arrivedFirst = australian?.confirmedFirst;
     const firstResident =
       arrivedFirst && (!r.first || arrivedFirst < r.first)
@@ -846,9 +855,9 @@ function travelPath(
         ? daysBetween(firstResident, ctx.date) >= time.prvPeriodDays.value
         : undefined,
       any(
-        atLeast(annualPresence, time.prvPortionDays.value),
+        inPortion(time.prvPortionDays.value),
         all(
-          atLeast(annualPresence, time.prvTaxPortionDays.value),
+          inPortion(time.prvTaxPortionDays.value),
           t.taxConfirmedForAnnualVariation,
         ),
       ),
