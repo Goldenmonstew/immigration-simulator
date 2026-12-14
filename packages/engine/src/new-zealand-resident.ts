@@ -2087,11 +2087,17 @@ function prvPath(
         (australian === undefined
           ? oldPortions?.map((check) => check.text).join(' / ')
           : undefined) ??
-        (counts?.some((days) => days !== undefined)
-          ? counts.map((days) => days ?? ctx.L('待确认', 'unknown')).join(', ')
-          : bounded && commitment === false
-            ? most
-                .map((days) => ctx.L(`至多 ${days}`, `at most ${days}`))
+        // Where the ceiling decided it, an unknown portion shows its ceiling.
+        (bounded && commitment === false
+          ? most
+              .map(
+                (ceiling, i) =>
+                  counts?.[i] ?? ctx.L(`至多 ${ceiling}`, `at most ${ceiling}`),
+              )
+              .join(', ')
+          : counts?.some((days) => days !== undefined)
+            ? counts
+                .map((days) => days ?? ctx.L('待确认', 'unknown'))
                 .join(', ')
             : undefined);
       checks.push(

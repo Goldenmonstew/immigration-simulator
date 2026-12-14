@@ -6303,3 +6303,37 @@ describe('task 224: both readings open still list PD-545 where the basis decides
     },
   );
 });
+
+// Task 224 (Gemini review224-6, suggestion 2): where the days in New Zealand
+// bound a portion's unverified resident days and so decide NZ-P2-2 (SRC-676
+// RV2.5.1; SRC-679 RV1.15.5), the detail shows that ceiling rather than
+// "unknown".
+describe('task 224: NZ-P2-2 shows the ceiling of a bounded portion', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'shows the verified days and the ceiling (%s)',
+    (locale) => {
+      const commitment = check(
+        prv(
+          {
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-05-01',
+            australianPrvVerifiedOn: '2027-05-29',
+          },
+          {
+            simulationDate: '2027-05-29',
+            locale,
+            firstArrival: '2026-05-01',
+            trips: [],
+          },
+        ),
+        'NZ-P2-2',
+      );
+      expect(commitment.status).toBe('NOT_MET');
+      expect(commitment.explanation).toContain(
+        locale === 'en'
+          ? 'Each portion needs 184 resident days (365, at most 28).'
+          : '两个区间各需 184 天（365, 至多 28）。',
+      );
+    },
+  );
+});
