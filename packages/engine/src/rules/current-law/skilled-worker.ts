@@ -1659,7 +1659,13 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       const run = currentResidence(renewed, date, fits(job), FIVE, {
         appliesOn: fits(last),
       });
-      return run?.applicationDate === date ? run : undefined;
+      // SW 21.2(b)(i): the last grant of the period is the one held on the
+      // day it is counted back from (CR 1.1(b)), not only on the
+      // application (review221-7 problem).
+      const end = run && episodeOn(renewed, run.referenceDate);
+      return run?.applicationDate === date && (!end || fits(last)(end))
+        ? run
+        : undefined;
     };
     const facts = (found: CurrentResidence) => {
       const back = addYears(found.referenceDate, -FIVE);

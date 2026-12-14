@@ -3033,3 +3033,50 @@ describe('review221-6 follow-up: the shared refusal counts on a later filing not
     expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('UNKNOWN');
   });
 });
+
+// Codex review of task 221, round 7 (review221-7).
+
+// Problem: filed on 2028-05-05, the 5 years count back from 2028-06-01 (CR
+// 1.1(b)), when the last grant is the nurse job from 2028-05-20, so SW
+// 21.2(b)(i) (latest job a care worker) is not met and row A does not apply.
+describe('review221-7 problem: the last job is the one at the day counted back from', () => {
+  test.each(locales)('%s', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2023-06-01', '2028-05-19', 26000, '6135'),
+          sw('2028-05-20', '2031-05-19', 35000, '2237'),
+        ],
+        skilledWorkerFiveYear: {
+          date: '2028-05-05',
+          refused: false,
+          careEarnings: true,
+        },
+      },
+      '2028-05-05',
+      locale,
+    );
+    expect(a.outcome).not.toBe('LIKELY_ELIGIBLE');
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.explanation).not.toContain('row A');
+    // Still a care worker on the day counted back from: row A applies.
+    const kept = current(
+      {
+        episodes: [
+          sw('2023-06-01', '2028-06-30', 26000, '6135'),
+          sw('2028-07-01', '2031-06-30', 35000, '2237'),
+        ],
+        skilledWorkerFiveYear: {
+          date: '2028-05-05',
+          refused: false,
+          careEarnings: true,
+        },
+      },
+      '2028-05-05',
+      locale,
+    );
+    expect(rule(kept, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+  });
+});
