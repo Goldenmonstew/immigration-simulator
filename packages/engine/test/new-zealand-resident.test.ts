@@ -4034,8 +4034,9 @@ describe('task 224: the Australian variation counts from the grant of the curren
         months: undefined,
         open: true,
       });
-      // The questionnaire's resident visa is that latest one, so no earlier
-      // resident time is recorded (review224-2).
+      // The questionnaire's resident visa and the first visa issued on
+      // arrival are that latest one, so no earlier resident time is recorded
+      // (review224-2, review224-3).
       expect(
         outcome(
           travel(
@@ -4044,7 +4045,10 @@ describe('task 224: the Australian variation counts from the grant of the curren
               ...short,
               residentVisa: { granted: '2027-05-01', category: 'general' },
             },
-            onArrival('2027-05-01'),
+            {
+              ...onArrival('2027-05-01'),
+              firstAustralianPrvVisaOn: '2027-05-01',
+            },
           ),
         ),
       ).toEqual({
@@ -4823,8 +4827,8 @@ describe('task 224: the 12-month variation counts across visas issued on arrival
             ? 'Presence or tax residence supports 12 months.'
             : '在境或税务证明支持 12 个月。',
       });
-      // Without the first visa issued on arrival, only the current one
-      // counts: under 12 months as a resident.
+      // Without the date of the first visa issued on arrival, an earlier one
+      // could go back to the first arrival in 2020 (review224-3): open.
       expect(
         check(
           travel(ordinary, req(locale), {
@@ -4832,8 +4836,16 @@ describe('task 224: the 12-month variation counts across visas issued on arrival
             firstAustralianPrvVisaOn: undefined,
           }),
           'NZ-P1-3',
-        ).status,
-      ).toBe('NOT_MET');
+        ),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'The date of your first visa issued on arrival is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
+            : '首张到埠签证的日期未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
+        ),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
       // So too on another resident visa.
       expect(check(travel(ordinary, req(locale)), 'NZ-P1-3').status).toBe(
         'NOT_MET',
@@ -5272,6 +5284,81 @@ describe('task 224: an unconfirmed basis leaves the 12-month variation open wher
       expect(same.status).toBe('NOT_MET');
       expect(same.explanation).not.toContain(note[locale]);
       expect(same.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Codex review224-3, problem 3): without the date of the first
+// visa issued on arrival, an unrecorded earlier one could go back to the
+// first arrival (SRC-678 R5.30.1), so RV3.20.1(b)(i) leaves the special
+// period open there too (SRC-230 and SRC-677 RV3.20.1; PD-545).
+describe('task 224: an undated first visa issued on arrival leaves the Australian period open', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // First arrived in 2020; left on 2026-09-01 and back on 2026-10-01 on the
+  // current visa issued on arrival, verified to the application date.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    granted = '2026-10-01',
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted, category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const possible = {
+    'zh-CN':
+      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请；首张到埠签证的日期未填，而你在 2020-01-01 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。',
+    en: 'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa. The date of your first visa issued on arrival is not given and you first arrived on 2020-01-01, so you may have been a resident before your current visa and the special period is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'does not confirm 24 months while earlier residence is possible (%s)',
+    (locale) => {
+      const open = check(
+        travel(australianBasis, req(locale), arrival),
+        'NZ-P1-3',
+      );
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(possible[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // A resident since 2020 on the questionnaire's visa: 12 months, the
+      // special period open (review224-2).
+      const resident = check(
+        travel(australianBasis, req(locale, '2020-01-01'), arrival),
+        'NZ-P1-3',
+      );
+      expect(resident).toMatchObject({
+        status: 'MET',
+        pendingDetails: ['PD-545'],
+      });
+      expect(resident.explanation).toMatch(/12 (个月|months)/);
+      // The first visa issued on arrival dated as the current one: 24 months.
+      const dated = check(
+        travel(australianBasis, req(locale), {
+          ...arrival,
+          firstAustralianPrvVisaOn: '2026-10-01',
+        }),
+        'NZ-P1-3',
+      );
+      expect(dated.status).toBe('MET');
+      expect(dated.explanation).toMatch(/24 (个月|months)/);
+      expect(dated.pendingDetails ?? []).not.toContain('PD-545');
     },
   );
 });

@@ -865,28 +865,26 @@ function travelPath(
           ),
         ),
       );
-    const arrivedFirst = australian?.confirmedFirst;
-    const firstResident =
-      arrivedFirst && (!r.first || arrivedFirst < r.first)
-        ? arrivedFirst
-        : r.first;
+    const earliest = (one: string | undefined, other: string | undefined) =>
+      one && (!other || one < other) ? one : other;
+    const firstResident = earliest(australian?.confirmedFirst, r.first);
+    // Without the date of the first visa issued on arrival, or with the basis
+    // unconfirmed, an unrecorded earlier one could go back to the first
+    // arrival.
+    const { firstArrival } = ctx.time;
+    const earliestResident =
+      australian?.first === undefined
+        ? earliest(firstArrival, firstResident)
+        : firstResident;
     const ordinaryGeneral = ordinaryOn(false, firstDay(r.first));
     // With the basis unconfirmed only what both readings give is kept.
-    const { firstArrival } = ctx.time;
     const ordinary =
       australian === undefined
         ? ordinaryGeneral
         : australian
-          ? ordinaryOn(true, firstDay(firstResident))
-          : ordinaryOn(
-                true,
-                firstDay(
-                  r.first,
-                  firstArrival && (!r.first || firstArrival < r.first)
-                    ? firstArrival
-                    : r.first,
-                ),
-              ) === ordinaryGeneral
+          ? ordinaryOn(true, firstDay(firstResident, earliestResident))
+          : ordinaryOn(true, firstDay(r.first, earliestResident)) ===
+              ordinaryGeneral
             ? ordinaryGeneral
             : undefined;
     // RV3.20.1: only for a resident visa held because of Australian status
@@ -908,14 +906,18 @@ function travelPath(
     // months elsewhere without saying whether time before the current visa
     // counts (PD-545): open for a resident before it whose first resident
     // day is over 24 months back.
-    const heldBefore =
+    const heldSince = (day: string | undefined) =>
       australian &&
       currentGrant &&
-      firstResident &&
-      firstResident < currentGrant &&
-      ctx.date > addMonths(firstResident, travel.extendedMonths)
-        ? firstResident
+      day &&
+      day < currentGrant &&
+      ctx.date > addMonths(day, travel.extendedMonths)
+        ? day
         : undefined;
+    // A resident before the current visa on the record, or possibly so from
+    // the first arrival without the date of the first visa issued on arrival.
+    const heldConfirmed = heldSince(firstResident);
+    const heldBefore = heldConfirmed ?? heldSince(earliestResident);
     const australianVariation = all(
       inAustralianPeriod,
       notUsedBefore,
@@ -1153,17 +1155,28 @@ function travelPath(
       'PD-221',
     );
     // Whether the resident time on an earlier visa issued on arrival counts
-    // for RV3.5, with the basis unconfirmed, where it changes the period.
+    // for RV3.5, with the basis unconfirmed or the first such visa not
+    // dated, where it changes the period.
+    const ordinaryKnown =
+      australian === null
+        ? ordinaryGeneral
+        : australian
+          ? ordinaryOn(true, firstDay(firstResident))
+          : undefined;
     const ordinaryNote =
-      australian === null &&
       ordinary === undefined &&
-      ordinaryGeneral !== undefined &&
+      ordinaryKnown !== undefined &&
       valid !== false &&
-      changes(longer(extended, ordinaryGeneral), longer(extended)) &&
-      ctx.L(
-        '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
-        'The 12-month variation counts the first day as a resident and the days as a resident across visas. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so the resident time that counts is open.',
-      );
+      changes(longer(extended, ordinaryKnown), longer(extended)) &&
+      (australian === null
+        ? ctx.L(
+            '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
+            'The 12-month variation counts the first day as a resident and the days as a resident across visas. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so the resident time that counts is open.',
+          )
+        : ctx.L(
+            `首张到埠签证的日期未填，而你在 ${earliestResident} 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。`,
+            `The date of your first visa issued on arrival is not given and you first arrived on ${earliestResident}, so your first day as a resident may be earlier and the 12-month variation is open.`,
+          ));
     // Whether the partnership route of RV3.20.5(a)(i) counts, with the basis
     // unconfirmed, where it changes the period.
     const sponsoredNote =
@@ -1189,10 +1202,15 @@ function travelPath(
       basis === 'australian' &&
       heldBefore &&
       turnsOn(all(inAustralianPeriod, notUsedBefore)) &&
-      ctx.L(
-        `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（${heldBefore} 起），特别期限能否适用待定。`,
-        `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from ${heldBefore}), so the special period is open.`,
-      );
+      (heldConfirmed
+        ? ctx.L(
+            `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（${heldBefore} 起），特别期限能否适用待定。`,
+            `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from ${heldBefore}), so the special period is open.`,
+          )
+        : ctx.L(
+            `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请；首张到埠签证的日期未填，而你在 ${heldBefore} 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。`,
+            `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa. The date of your first visa issued on arrival is not given and you first arrived on ${heldBefore}, so you may have been a resident before your current visa and the special period is open.`,
+          ));
     const notes = [
       validityNote,
       openNote,
