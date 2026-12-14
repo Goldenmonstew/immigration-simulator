@@ -227,13 +227,13 @@
       "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0xMi0wMyIsInZhbGlkVG8iOiIyMDI1LTEyLTAyIiwic3BvbnNvcnNoaXBDZXJ0aWZpY2F0ZURhdGUiOiIyMDIwLTExLTMwIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDI1LTEyLTAzIiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6NTUwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
       "expected": {
         "en": {
-          "fingerprint": "eefb7a345b17d8e304026bf6a4b23b7a7f2a6fae7b8bef878033d907d94f0672",
+          "fingerprint": "937a230bcf3368f63d6e09b567ffb41f8ae999c04cf061d492ef22b7c53fa64a",
           "statuses": [
             "MET"
           ]
         },
         "zh-CN": {
-          "fingerprint": "0aa4ca33cd2eed3231425f076c6186d4d6b4cfb316111e881bff1f7d5117cb08",
+          "fingerprint": "6c1d904d05a1d47dec81fa9d2fc4977a5ab1fea56a3317b7376b126b055115c0",
           "statuses": [
             "MET"
           ]
@@ -289,13 +289,13 @@
       "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMyIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMS0xMi0wMyIsInZhbGlkVG8iOiIyMDI1LTEyLTAyIiwic3BvbnNvcnNoaXBDZXJ0aWZpY2F0ZURhdGUiOiIyMDIxLTAxLTAxIn0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDI1LTEyLTAzIiwidmFsaWRUbyI6IjIwMjktMTEtMzAiLCJzb2NDb2RlIjoiMjExNCIsInNhbGFyeSI6NTUwMDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
       "expected": {
         "en": {
-          "fingerprint": "eefb7a345b17d8e304026bf6a4b23b7a7f2a6fae7b8bef878033d907d94f0672",
+          "fingerprint": "937a230bcf3368f63d6e09b567ffb41f8ae999c04cf061d492ef22b7c53fa64a",
           "statuses": [
             "MET"
           ]
         },
         "zh-CN": {
-          "fingerprint": "0aa4ca33cd2eed3231425f076c6186d4d6b4cfb316111e881bff1f7d5117cb08",
+          "fingerprint": "6c1d904d05a1d47dec81fa9d2fc4977a5ab1fea56a3317b7376b126b055115c0",
           "statuses": [
             "MET"
           ]

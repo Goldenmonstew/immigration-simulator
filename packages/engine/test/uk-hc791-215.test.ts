@@ -2626,3 +2626,77 @@ describe('review221-3 problem 3: a gap does not drop the previous permission fro
       });
   });
 });
+
+// Problem 2: without a CoS date, the start cannot exclude a CoS issued under
+// the earlier list (a grant from 2024-05-01 may have one from before
+// 2024-04-04), so where the two versions may differ the status stays open.
+describe('review221-3 problem 2: a blank CoS keeps the earlier list version open', () => {
+  test.each(locales)('%s', (locale) => {
+    const middle = (extra: Partial<ImmigrationEpisode>) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2022-01-01', '2024-04-30', 28000, '2134', {
+                sponsorshipCertificateDate: '2021-12-15',
+              }),
+              sw('2024-05-01', '2027-01-31', 28000, '2134', extra),
+              sw('2027-02-01', '2032-01-31', 28000, '2134', {
+                sponsorshipCertificateDate: '2027-01-15',
+              }),
+            ],
+          },
+          '2031-03-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+    const open = middle({});
+    expect(open?.status).toBe('UNKNOWN');
+    expect(open?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The CoS date for the previous grant is blank'
+        : '上一段许可未填 CoS 签发日',
+    );
+    // Under HC 590's list 2134 was not listed; on the old list it may be.
+    expect(middle({ sponsorshipCertificateDate: '2024-04-10' })).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(middle({ sponsorshipCertificateDate: '2024-04-01' })?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(
+      middle({
+        sponsorshipCertificateDate: '2024-04-01',
+        immigrationSalaryList: true,
+      }),
+    ).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    // The latest grant's own list alike: 2112 on HC 590's list, the old one
+    // not held.
+    const own = (extra: Partial<ImmigrationEpisode>) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2021-06-01', '2024-04-30', 30000, '2112', {
+                sponsorshipCertificateDate: '2021-05-01',
+              }),
+              sw('2024-05-01', '2028-12-31', 30000, '2112', extra),
+            ],
+          },
+          '2026-06-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+    expect(own({})?.status).toBe('UNKNOWN');
+    expect(own({ sponsorshipCertificateDate: '2024-04-10' })).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+  });
+});
