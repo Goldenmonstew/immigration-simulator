@@ -923,6 +923,36 @@ function travelPath(
               ordinaryGeneral
             ? ordinaryGeneral
             : undefined;
+    // The route the 12 months rest on, read as `ordinary` is: the days in New
+    // Zealand (RV3.5.1), else tax residence with fewer days (RV3.5.5);
+    // unnamed where the readings rest on different routes (task 228).
+    const routeOn = (onArrival: boolean, first: boolean | undefined) =>
+      all(first, inPortion(onArrival, time.prvPortionDays.value))
+        ? 'presence'
+        : ordinaryOn(onArrival, first)
+          ? 'tax'
+          : undefined;
+    const routeGeneral = routeOn(false, firstDay(r.first, r.first));
+    const route =
+      australian === undefined
+        ? routeGeneral
+        : australian
+          ? routeOn(true, firstDay(firstResident, earliestResident))
+          : routeOn(true, firstDay(r.first, earliestResident)) === routeGeneral
+            ? routeGeneral
+            : undefined;
+    const annualZh =
+      route === 'presence'
+        ? `在境天数支持 ${travel.annualMonths} 个月（RV3.5.1）。`
+        : route === 'tax'
+          ? `税务居民身份支持 ${travel.annualMonths} 个月（RV3.5.5）。`
+          : `在境或税务证明支持 ${travel.annualMonths} 个月。`;
+    const annualEn =
+      route === 'presence'
+        ? `presence supports ${travel.annualMonths} months (RV3.5.1).`
+        : route === 'tax'
+          ? `tax residence supports ${travel.annualMonths} months (RV3.5.5).`
+          : `presence or tax residence supports ${travel.annualMonths} months.`;
     // RV3.20.1: only for a resident visa held because of Australian status
     // (a), unless held for over 24 months, counted in calendar months from
     // the grant of the current one (b). A visa is issued on each arrival on
@@ -1333,7 +1363,7 @@ function travelPath(
               extended && long
                 ? `特别条款支持 ${travel.extendedMonths} 个月${fromGrant ? '，澳洲条款从当前居民签获批日起算' : ''}。`
                 : ordinary && long
-                  ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
+                  ? annualZh
                   : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。'
             }`,
       valid === false
@@ -1346,12 +1376,12 @@ function travelPath(
             ? `Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, ${
                 extended && long
                   ? `the special provision supports ${travel.extendedMonths} months${fromGrant ? '; the Australian period runs from the current resident visa grant' : ''}.`
-                  : `presence or tax residence supports ${travel.annualMonths} months.`
+                  : annualEn
               }`
             : extended && long
               ? `The special provision supports ${travel.extendedMonths} months${fromGrant ? '; the Australian period runs from the current resident visa grant' : ''}.`
               : ordinary && long
-                ? `Presence or tax residence supports ${travel.annualMonths} months.`
+                ? annualEn.charAt(0).toUpperCase() + annualEn.slice(1)
                 : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
       'PD-221',
     );

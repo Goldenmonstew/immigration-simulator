@@ -1340,7 +1340,7 @@ test('task 224 counts the verified days in a portion that runs past the verified
         .checks.find(({ id }) => id === 'NZ-P1-3'),
     ).toMatchObject({
       status: 'MET',
-      explanation: '在境或税务证明支持 12 个月。',
+      explanation: '在境天数支持 12 个月（RV3.5.1）。',
     });
 });
 
@@ -1378,7 +1378,7 @@ test('task 224 lists no PD-545 for an older partner draft where both readings gi
       .checks.find(({ id }) => id === 'NZ-P1-3')!;
     expect(longer).toMatchObject({
       status: 'MET',
-      explanation: '在境或税务证明支持 12 个月。',
+      explanation: '在境天数支持 12 个月（RV3.5.1）。',
     });
     expect(longer.pendingDetails ?? []).not.toContain('PD-545');
   }
@@ -1474,7 +1474,7 @@ test('task 224 counts the verified days from the current grant in an earlier-sta
         .checks.find(({ id }) => id === 'NZ-P1-3'),
     ).toMatchObject({
       status: 'MET',
-      explanation: '在境或税务证明支持 12 个月。',
+      explanation: '在境天数支持 12 个月（RV3.5.1）。',
     });
 });
 
@@ -1521,7 +1521,7 @@ test('task 224 gives the ordinary 12 months from one verified portion', () => {
         .checks.find(({ id }) => id === 'NZ-P1-3'),
     ).toMatchObject({
       status: 'MET',
-      explanation: '在境或税务证明支持 12 个月。',
+      explanation: '在境天数支持 12 个月（RV3.5.1）。',
     });
 });
 
