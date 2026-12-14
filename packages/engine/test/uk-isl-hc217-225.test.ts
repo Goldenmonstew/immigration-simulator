@@ -94,10 +94,20 @@ describe('task 225: a CoS in the HC 217 period is assessed on HC 590’s list', 
           row('FAIL', 'C'),
         );
     }
-    // An entry with conditions stays open, as under HC 590 and SRC-019.
+    // An entry with conditions stays open, as under HC 590 and SRC-019; from
+    // task 226 the note also cites HC 217's renames.
     const care = salary(locale, '6135', '2024-12-01', '2024-11-15', 28000);
     expect(care?.status).toBe('UNKNOWN');
-    expect(care?.assumptions).toEqual(
+    expect(
+      care?.assumptions?.map((a) =>
+        a.replace(
+          locale === 'en'
+            ? ', SRC-816 APP ISL1–ISL2'
+            : '、SRC-816 APP ISL1–ISL2',
+          '',
+        ),
+      ),
+    ).toEqual(
       salary(locale, '6135', '2024-07-01', '2024-06-01', 28000)?.assumptions,
     );
     expect(care?.assumptions?.join(' ')).not.toContain('HC 217');
@@ -308,6 +318,44 @@ describe('task 225: the list versions of a previous grant without a CoS date', (
       locale === 'en'
         ? 'The CoS date for the previous grant is blank'
         : '上一段许可未填 CoS 签发日',
+    );
+  });
+});
+
+// Task 226: the general note on an open list status (an entry with
+// conditions, such as 6135's CQC condition for England or 5235's Scotland
+// only) cites the list in force: HC 590's (SRC-060 APP ISL1) for a CoS from
+// 2024-04-04, with HC 217's renames (SRC-816 APP ISL1–ISL2) from 2024-10-08,
+// and SRC-019 from 2025-07-22; without a CoS date, each version compared.
+describe('task 226: the open list note cites the list in force', () => {
+  const note = (
+    locale: Locale,
+    socCode: string,
+    from: string,
+    cos: string | undefined,
+  ) => {
+    const result = salary(locale, socCode, from, cos, 28000);
+    expect(result?.status).toBe('UNKNOWN');
+    return result?.assumptions?.join(' ') ?? '';
+  };
+  const cites = (locale: Locale, ...ids: string[]) =>
+    locale === 'en'
+      ? `the sponsorship record for that grant (SW 24.3 rows B/D, ${ids.join(', ')}).`
+      : `最近一次许可的担保记录（SW 24.3 rows B/D，${ids.join('、')}）。`;
+
+  test.each(locales)('%s', (locale) => {
+    expect(note(locale, '6135', '2024-07-01', '2024-06-01')).toContain(
+      cites(locale, 'SRC-060 APP ISL1'),
+    );
+    for (const socCode of ['6135', '5235'])
+      expect(note(locale, socCode, '2024-12-01', '2024-11-15')).toContain(
+        cites(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2'),
+      );
+    expect(note(locale, '6135', '2025-08-01', '2025-07-22')).toContain(
+      cites(locale, 'SRC-019'),
+    );
+    expect(note(locale, '6135', '2025-08-01', undefined)).toContain(
+      cites(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019'),
     );
   });
 });

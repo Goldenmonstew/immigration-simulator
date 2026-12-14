@@ -630,6 +630,14 @@ const EARLIER_LIST: Record<ListVersion, ListVersion | undefined> = {
   SRC019: 'HC217',
 };
 
+/** Where each version of the list is set out, to cite (task 226). */
+const LIST_SOURCES: Record<ListVersion, string[]> = {
+  SOL: ['SRC-060 APP SOL1'],
+  HC590: ['SRC-060 APP ISL1'],
+  HC217: ['SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2'],
+  SRC019: ['SRC-019'],
+};
+
 /**
  * The versions a grant may have been sponsored under: the one for its CoS
  * date, or, without one, the one in force on its start and the list before
@@ -950,8 +958,12 @@ function settlementSalaryRows({
     current.skilledWorkerSponsorshipException === 'OPTION_I';
   const optionWithoutCosDate = confirmedOption && removalUnknown(current);
   const lowerRows = ashe || transitional;
-  // The versions of the list the latest grant may have been sponsored under.
+  // The versions of the list the latest grant may have been sponsored under,
+  // and where they are set out (task 226).
   const versions = listVersions(current);
+  const listCitations = [
+    ...new Set(versions.flatMap((version) => LIST_SOURCES[version])),
+  ];
   const assumptions: string[] = [];
   // The PD-655 readings are explained with their results (settlementSalary).
   if (
@@ -1022,8 +1034,8 @@ function settlementSalaryRows({
                       : (!afterSalaryListDeletion(current) &&
                           openListNote(L, current, false)) ||
                         L(
-                          '最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-019）。',
-                          'ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-019).',
+                          `最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${listCitations.join('、')}）。`,
+                          `ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${listCitations.join(', ')}).`,
                         ),
     );
   }
