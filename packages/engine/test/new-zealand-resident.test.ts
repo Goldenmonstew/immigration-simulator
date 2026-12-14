@@ -3722,12 +3722,15 @@ describe('task 224: a partner or secondment variation reads permanent residence 
     australianPrvVerifiedOn: '2027-05-29',
   };
   const unconfirmed: Prv = { ...onArrival, australianPrvBasis: undefined };
+  // A year together (RV3.20.5(a)(ii)), which counts on any basis; the
+  // sponsored partnership route does not cover a visa issued on arrival
+  // (review224-2).
   const partnerBasis: Travel = {
     action: 'variation',
     variationBasis: 'partner',
     currentlyInNz: false,
     nzCitizenPartnerSupportsInWriting: true,
-    sameOngoingSponsoredPartnership: true,
+    genuineCohabitationMonths: 12,
     conditionsCompliedWithToDate: true,
   };
   const secondment: Travel = {
@@ -4454,12 +4457,13 @@ describe('task 224: an unconfirmed basis keeps what both bases give', () => {
     travelConditionsEnd: '2028-10-01',
     trips: [],
   });
+  // A year together counts on any basis (RV3.20.5(a)(ii); review224-2).
   const variation = (variationBasis: 'partner' | 'secondment'): Travel => ({
     action: 'variation',
     variationBasis,
     currentlyInNz: true,
     nzCitizenPartnerSupportsInWriting: true,
-    sameOngoingSponsoredPartnership: true,
+    genuineCohabitationMonths: 12,
     employerConfirmsSecondmentAndResidence: true,
     totalSecondmentYears: 4,
     conditionsCompliedWithToDate: true,
@@ -4877,6 +4881,82 @@ describe('task 224: too few days in New Zealand leave permanent residence out of
           'NZ-P2-2',
         ).status,
       ).toBe('UNKNOWN');
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 5): RV3.20.5(a)(i) needs the current
+// resident visa to have been granted on the partnership with the same New
+// Zealand citizen (SRC-677 RV3.20.5); one issued on arrival on an Australian
+// basis was not (SRC-678 R5.30.1).
+describe('task 224: a visa issued on arrival cannot use the sponsored partnership route', () => {
+  // In New Zealand throughout since a first resident visa on 2026-01-01, so
+  // a permanent resident visa is out of reach on any basis; 12 months from
+  // presence either way.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-01-01',
+    residentVisa: { granted: '2026-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [],
+  });
+  const partner: Travel = {
+    action: 'variation',
+    variationBasis: 'partner',
+    currentlyInNz: true,
+    nzCitizenPartnerSupportsInWriting: true,
+    sameOngoingSponsoredPartnership: true,
+    genuineCohabitationMonths: 6,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-01-01',
+    firstAustralianPrvVisaOn: '2026-01-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const months = (path: ReturnType<typeof travel>) =>
+    /(?:支持|supports) (\d+)/.exec(check(path, 'NZ-P1-3').explanation)?.[1];
+  const note = {
+    'zh-CN':
+      '按公民伴侣依据，「本次居民签证凭这段伴侣关系获批」一项只适用于不是凭澳大利亚身份到埠获发的居民签证；所依据的居民签证是否这样获发尚未确认，这一项能否适用待定。',
+    en: 'The route for a resident visa granted on this partnership does not cover one issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so that route is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months only where the visa can have been granted on the partnership (%s)',
+    (locale) => {
+      // Issued on arrival: six months together is not the year (a)(ii)
+      // needs, so 12 months.
+      expect(months(travel(partner, req(locale), arrival))).toBe('12');
+      // A year together meets (a)(ii) on any basis.
+      expect(
+        months(
+          travel(
+            { ...partner, genuineCohabitationMonths: 12 },
+            req(locale),
+            arrival,
+          ),
+        ),
+      ).toBe('24');
+      // Another resident visa, granted on the partnership: 24 months.
+      expect(months(travel(partner, req(locale), prvReady))).toBe('24');
+      // Unconfirmed: 12 months confirmed, the route open with PD-545.
+      const open = check(
+        travel(partner, req(locale), {
+          ...prvReady,
+          australianPrvBasis: undefined,
+        }),
+        'NZ-P1-3',
+      );
+      expect(open).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(note[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      expect(/(?:支持|supports) (\d+)/.exec(open.explanation)?.[1]).toBe('12');
     },
   );
 });

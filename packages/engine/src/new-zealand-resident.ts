@@ -653,13 +653,10 @@ function currentCompliance(ctx: NzContext, a: NzResidentAnswers) {
   );
 }
 
-function partnerVariation(t: TravelEvidence) {
+function partnerVariation(t: TravelEvidence, sponsored: boolean | undefined) {
   return all(
     t.nzCitizenPartnerSupportsInWriting,
-    any(
-      t.sameOngoingSponsoredPartnership,
-      atLeast(t.genuineCohabitationMonths, travel.annualMonths),
-    ),
+    any(sponsored, atLeast(t.genuineCohabitationMonths, travel.annualMonths)),
   );
 }
 
@@ -873,10 +870,18 @@ function travelPath(
         : !t.previouslyUsedAustralianVariation;
     const australianVariation = all(inAustralianPeriod, notUsedBefore);
     const basis = t.variationBasis;
+    // RV3.20.5(a)(i) needs the current resident visa to have been granted on
+    // the partnership, which one issued on arrival on an Australian basis was
+    // not; unconfirmed, only what both readings give is kept.
+    const sponsored = australian
+      ? false
+      : australian === null && t.sameOngoingSponsoredPartnership
+        ? undefined
+        : t.sameOngoingSponsoredPartnership;
     // The other requirements of RV3.20.5 and RV3.20.10.
     const special =
       basis === 'partner'
-        ? partnerVariation(t)
+        ? partnerVariation(t, sponsored)
         : basis === 'secondment'
           ? all(
               t.employerConfirmsSecondmentAndResidence,
@@ -969,7 +974,11 @@ function travelPath(
     const openNote =
       australian === null && usesPrv
         ? cannotGetPrv(permanent) === undefined &&
-          turnsOn(special) &&
+          turnsOn(
+            basis === 'partner'
+              ? partnerVariation(t, t.sameOngoingSponsoredPartnership)
+              : special,
+          ) &&
           ctx.L(
             '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
             'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
@@ -1091,6 +1100,20 @@ function travelPath(
               : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
       'PD-221',
     );
+    // Whether the partnership route of RV3.20.5(a)(i) counts, with the basis
+    // unconfirmed, where it changes the period.
+    const sponsoredNote =
+      sponsored === undefined &&
+      t.sameOngoingSponsoredPartnership === true &&
+      valid !== false &&
+      changes(
+        longer(all(cannotGetPrv(permanent), partnerVariation(t, true))),
+        longer(all(cannotGetPrv(permanent), partnerVariation(t, false))),
+      ) &&
+      ctx.L(
+        '按公民伴侣依据，「本次居民签证凭这段伴侣关系获批」一项只适用于不是凭澳大利亚身份到埠获发的居民签证；所依据的居民签证是否这样获发尚未确认，这一项能否适用待定。',
+        'The route for a resident visa granted on this partnership does not cover one issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so that route is open.',
+      );
     const validityNote =
       valid === undefined &&
       long !== false &&
@@ -1098,7 +1121,7 @@ function travelPath(
         '须签证在递交日仍有效，这一点尚未确认（见 NZ-P1-2）。',
         'This needs the visa to be valid on the application date, which is not confirmed (see NZ-P1-2).',
       );
-    const notes = [validityNote, openNote].filter(Boolean);
+    const notes = [validityNote, openNote, sponsoredNote].filter(Boolean);
     checks.push(
       withCommitmentReadings(
         notes.length
@@ -1108,7 +1131,9 @@ function travelPath(
               pendingDetails: [
                 ...new Set([
                   ...(longerCheck.pendingDetails ?? []),
-                  ...(openNote || (validityNote && validityOpen)
+                  ...(openNote ||
+                  sponsoredNote ||
+                  (validityNote && validityOpen)
                     ? ['PD-545']
                     : []),
                 ]),
@@ -1139,7 +1164,7 @@ function travelPath(
               : false;
     const special =
       t.variationBasis === 'partner'
-        ? partnerVariation(t)
+        ? partnerVariation(t, t.sameOngoingSponsoredPartnership)
         : t.variationBasis === 'secondment'
           ? all(
               expiry?.secondmentQualified,

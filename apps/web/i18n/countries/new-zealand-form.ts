@@ -113,7 +113,10 @@ export const nzFormZh = {
   'nz.f.variationBasis': '申请变更旅行条件的依据',
   'nz.f.previouslyUsedAustralianVariation': '以前用过澳大利亚依据的变更',
   'nz.f.nzCitizenPartnerSupportsInWriting': '新西兰公民伴侣书面支持本次申请',
-  'nz.f.sameOngoingSponsoredPartnership': '仍是当初获担保的同一段伴侣关系',
+  'nz.f.sameOngoingSponsoredPartnership':
+    '目前的居民签证是凭与这位新西兰公民的伴侣关系获批的，且关系仍在持续',
+  'nz.h.sameOngoingSponsoredPartnership':
+    '凭澳大利亚公民或永久居民身份到埠获发的居民签证不属于这种情形；后面答到埠获发时，这一题不再计入。',
   'nz.f.genuineCohabitationMonths': '真实稳定同居的月数',
   'nz.f.employerConfirmsSecondmentAndResidence':
     '雇主书面确认外派及结束后回新西兰居住',
@@ -840,7 +843,9 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.nzCitizenPartnerSupportsInWriting':
     'Your NZ citizen partner supports the application in writing',
   'nz.f.sameOngoingSponsoredPartnership':
-    'Still the same partnership that was sponsored',
+    'Your current resident visa was granted on your partnership with this New Zealand citizen, and the partnership is ongoing',
+  'nz.h.sameOngoingSponsoredPartnership':
+    'A resident visa issued on arrival as an Australian citizen or permanent resident is not one. If you later answer that yours was issued that way, this answer no longer counts.',
   'nz.f.genuineCohabitationMonths':
     'Months living together in a genuine, stable partnership',
   'nz.f.employerConfirmsSecondmentAndResidence':

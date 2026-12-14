@@ -106,6 +106,31 @@ const dependants: NzField = {
   fields: dependantFields,
 };
 
+// RV3.20.5(a)(i) needs the current resident visa to have been granted on the
+// partnership, which one issued on arrival on an Australian basis was not.
+function travelSections(): NzSection[] {
+  const at = travelFields.findIndex(
+    ({ name }) => name === 'sameOngoingSponsoredPartnership',
+  );
+  const path = ['resident', 'travel'];
+  return [
+    { path, fields: travelFields.slice(0, at) },
+    {
+      path,
+      fields: [travelFields[at]],
+      when: ({ answers, simulationDate }) =>
+        !(
+          nzAustralianPrvApplies(
+            answers,
+            answers.resident?.prv ?? {},
+            simulationDate,
+          ) && answers.resident?.prv?.australianPrvBasis === 'on-arrival'
+        ),
+    },
+    { path, fields: travelFields.slice(at + 1) },
+  ];
+}
+
 // Steps without goals apply to every selection.
 export const nzStepDefinitions: {
   key: string;
@@ -133,7 +158,7 @@ export const nzStepDefinitions: {
   {
     key: 'travel',
     goals: nzGoalGroups.resident,
-    sections: [{ path: ['resident', 'travel'], fields: travelFields }],
+    sections: travelSections(),
   },
   {
     key: 'prv',

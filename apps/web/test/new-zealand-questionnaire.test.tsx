@@ -1313,7 +1313,8 @@ test('task 224 keeps the 24 months both bases give to an older travel-only partn
         action: 'variation',
         variationBasis: 'partner',
         nzCitizenPartnerSupportsInWriting: true,
-        sameOngoingSponsoredPartnership: true,
+        // A year together counts on any basis (RV3.20.5(a)(ii); review224-2).
+        genuineCohabitationMonths: 12,
         conditionsCompliedWithToDate: true,
       },
       prv: { ...prv, australianPrvBasis: undefined },
@@ -1376,6 +1377,48 @@ test('task 224 keeps the 24 months both bases give to an older secondment draft 
     });
     expect(longer.pendingDetails ?? []).not.toContain('PD-545');
   }
+});
+
+// Task 224 (Codex review224-2, problem 5): an answer that the current
+// resident visa was granted on the partnership is not sent once the visa is
+// confirmed as issued on arrival (RV3.20.5(a)(i)); kept locally, it returns
+// if that answer changes.
+test('task 224 drops the sponsored partnership answer for a visa issued on arrival', () => {
+  const draft = residentDraft(['travel']);
+  const partner = (australianPrvBasis: string) =>
+    withAnswers(draft, {
+      trips: [],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'partner',
+          nzCitizenPartnerSupportsInWriting: true,
+          sameOngoingSponsoredPartnership: true,
+          genuineCohabitationMonths: 6,
+        },
+        prv: { ...prv, australianPrvBasis },
+      },
+    });
+  const arrival = partner('on-arrival');
+  expect(nzRequest(arrival, 'zh-CN').resident?.travel).not.toHaveProperty(
+    'sameOngoingSponsoredPartnership',
+  );
+  expect(
+    decodeDraft(nz, encodeDraft(nz, arrival))?.answers.resident?.travel,
+  ).not.toHaveProperty('sameOngoingSponsoredPartnership');
+  expect(
+    readStoredDraft(nz, arrival)?.answers.resident?.travel
+      ?.sameOngoingSponsoredPartnership,
+  ).toBe(true);
+  expect(
+    nzRequest(partner('other'), 'zh-CN').resident?.travel
+      ?.sameOngoingSponsoredPartnership,
+  ).toBe(true);
+  expect(form(arrival, 'travel').ids).not.toContain(
+    'nz-resident-travel-sameOngoingSponsoredPartnership',
+  );
 });
 
 // Task 224 (Codex review224-1, problem 3): the latest visa issued on arrival
