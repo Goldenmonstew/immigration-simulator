@@ -2527,53 +2527,30 @@ function firstFiveYearQuestions(timeline: PersonTimeline, date: IsoDate) {
 }
 
 /**
- * The HC 791 answers kept while their questions apply: those asked on
- * `date`, and those asked on their own date, for when it is chosen again
- * (task 189). The refusal is kept with them, one answer for every date
- * (review221-7).
+ * The HC 791 answers kept on `date` for the result page and both links:
+ * while any HC 791 question is asked on it (task 189), all of them, each
+ * with its own filing date, so that they survive a change of simulation
+ * date, also for a filing after the last recorded grant (review221-7;
+ * review221-8 risk 2). evaluate reads only those asked on the simulation
+ * date (`withAskedFiveYear`).
  */
 export function activeSkilledWorkerFiveYear(
   timeline: PersonTimeline,
   date: IsoDate,
 ): PersonTimeline['skilledWorkerFiveYear'] {
   const stored = timeline.skilledWorkerFiveYear;
-  const now = stored && skilledWorkerFiveYearFields(timeline, date);
-  if (!stored || !now) return undefined;
-  const entries = [stored, ...(stored.filings ?? [])];
-  const groups: (Questions & { date: IsoDate; refused?: boolean })[] = [
-    now,
-    ...now.later,
-    ...entries.flatMap((entry) => {
-      const own =
-        entry.date === date
-          ? undefined
-          : firstFiveYearQuestions(timeline, entry.date);
-      return own ? [own] : [];
-    }),
-  ];
-  const kept = (entry: SkilledWorkerFiveYearFiling) => {
-    const asked = groups.filter((group) => group.date === entry.date);
-    return pickDated({
-      appliedBefore: asked.some((group) => group.appliedBefore)
-        ? entry.appliedBefore
-        : undefined,
-      careEarnings: asked.some((group) => group.careEarnings)
-        ? entry.careEarnings
-        : undefined,
-    });
-  };
-  const refused = groups.some((group) => group.refused)
-    ? stored.refused
-    : undefined;
+  if (!stored || !firstFiveYearQuestions(timeline, date)) return undefined;
   const filings = (stored.filings ?? []).flatMap((entry) => {
-    const values = kept(entry);
+    const values = pickDated(entry);
     return Object.keys(values).length ? [{ date: entry.date, ...values }] : [];
   });
-  const own = kept(stored);
-  return refused !== undefined || Object.keys(own).length || filings.length
+  const own = pickDated(stored);
+  return stored.refused !== undefined ||
+    Object.keys(own).length ||
+    filings.length
     ? {
         date: stored.date,
-        ...(refused !== undefined && { refused }),
+        ...(stored.refused !== undefined && { refused: stored.refused }),
         ...own,
         ...(filings.length && { filings }),
       }

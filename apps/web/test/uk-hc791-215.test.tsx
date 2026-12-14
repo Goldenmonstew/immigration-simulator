@@ -1677,4 +1677,63 @@ describe('review221-8', () => {
       });
     },
   );
+  // Risk 2: the earnings "no" on 2027-05-20 moves the filing to 2027-06-02,
+  // after the last recorded grant (renewal assumed). Its answer stays in
+  // both links made on another, unanswered date and counts again once
+  // 2027-05-20 is chosen back.
+  test.each(locales)(
+    'risk 2: answers for a filing after the last grant stay in the links (%s)',
+    (locale) => {
+      let draft = base('2027-05-20');
+      draft.timeline.episodes = [
+        job('2022-05-20', '2027-06-01', 26500, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      draft = answerOn(
+        draft,
+        locale,
+        'sw-five-year-later-0-care-earnings',
+        'yes',
+      );
+      const stored = {
+        date: '2027-05-20',
+        refused: false,
+        careEarnings: false,
+        filings: [{ date: '2027-06-02', careEarnings: true }],
+      };
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual(stored);
+      const filed = {
+        pathwayYears: 5,
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'PASS' }],
+      };
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject(
+        filed,
+      );
+      draft = draftReducer(draft, { type: 'date', date: '2027-05-21' });
+      // readBacks checks that both links keep every answer.
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject({
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'UNKNOWN' }],
+      });
+      const encoded = encodeDraft(draft);
+      for (const key of ['s', 'draft']) {
+        const linked = linkedResultDraft(
+          ukModule,
+          `#${key}=${encoded}`,
+        )!.draft!;
+        expect(linked.timeline.skilledWorkerFiveYear).toEqual(stored);
+        const back = draftReducer(linked, { type: 'date', date: '2027-05-20' });
+        const column = runSimulation(activeUkAnswers(back), locale).byRuleSet[
+          CL
+        ]!;
+        expect(column).toMatchObject({
+          pathwayYears: 5,
+          earliestDate: '2027-06-02',
+        });
+        expect(
+          column.rules.find((rule) => rule.id === 'CL-SW-FIVE-YEAR')?.status,
+        ).toBe('PASS');
+      }
+    },
+  );
 });
