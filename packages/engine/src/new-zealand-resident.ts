@@ -1067,13 +1067,17 @@ function travelPath(
             onArrival ? false : t.sameOngoingSponsoredPartnership,
           )
         : special;
-    const prvOn =
+    const prvPaths =
       australian === null && usesPrv
         ? {
-            general: cannotGetPrv(prvWith(a, 'general')),
-            arrival: cannotGetPrv(prvWith(a, 'arrival')),
+            general: prvWith(a, 'general'),
+            arrival: prvWith(a, 'arrival'),
           }
         : undefined;
+    const prvOn = prvPaths && {
+      general: cannotGetPrv(prvPaths.general),
+      arrival: cannotGetPrv(prvPaths.arrival),
+    };
     const readOn = prvOn && {
       general: all(prvOn.general, specialOn(false)),
       arrival: all(prvOn.arrival, specialOn(true)),
@@ -1157,11 +1161,25 @@ function travelPath(
     // Where the two readings of a partner or secondment variation differ, say
     // which part turns on the basis: permanent residence, or the
     // partnership route.
+    // Both readings can be open for another reason too; the basis still
+    // matters where the checks it decides read differently and the period
+    // turns on the provision.
+    const basisChecksDiffer =
+      !!prvPaths &&
+      ['NZ-P2-1', 'NZ-P2-2', 'NZ-P2-6'].some(
+        (id) =>
+          prvPaths.general.checks.find((check) => check.id === id)?.status !==
+          prvPaths.arrival.checks.find((check) => check.id === id)?.status,
+      );
     const readingsDiffer =
       !!prvOn &&
       !!readOn &&
       valid !== false &&
-      !sameOutcome(readOn.general, readOn.arrival);
+      (!sameOutcome(readOn.general, readOn.arrival) ||
+        (readOn.general === undefined &&
+          readOn.arrival === undefined &&
+          basisChecksDiffer &&
+          changes(longer(true), longer(false))));
     const prvDiffers =
       !!prvOn &&
       !sameOutcome(

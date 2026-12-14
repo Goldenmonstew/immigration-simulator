@@ -6256,3 +6256,50 @@ describe('task 224: a portion adds the days on two successive visas', () => {
     },
   );
 });
+
+// Task 224 (Gemini review224-6, risk 4): with the basis unconfirmed and
+// another answer missing, both readings of a partner variation are open; the
+// basis still decides part of permanent residence (SRC-676 RV2.5; SRC-677
+// RV3.20.5), so PD-545 is listed where the period turns on it.
+describe('task 224: both readings open still list PD-545 where the basis decides part of it', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'lists PD-545 with the deportation answer missing too (%s)',
+    (locale) => {
+      const longer = check(
+        travel(
+          {
+            action: 'variation',
+            variationBasis: 'partner',
+            currentlyInNz: true,
+            nzCitizenPartnerSupportsInWriting: true,
+            genuineCohabitationMonths: 18,
+            conditionsCompliedWithToDate: true,
+          },
+          {
+            simulationDate: '2027-05-29',
+            locale,
+            firstArrival: '2020-01-01',
+            residentVisa: { granted: '2020-01-01', category: 'general' },
+            travelConditionsEnd: '2028-01-01',
+            trips: [],
+          },
+          {
+            ...prvReady,
+            australianPrvBasis: undefined,
+            deportationLiability: undefined,
+          },
+        ),
+        'NZ-P1-3',
+      );
+      expect(longer).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.'
+            : '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+        ),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+    },
+  );
+});
