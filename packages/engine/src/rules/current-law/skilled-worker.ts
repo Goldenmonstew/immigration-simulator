@@ -657,6 +657,9 @@ function openList(episode?: ImmigrationEpisode) {
     return undefined;
   const versions = listVersions(episode);
   if (versions.includes('SOL')) return versions;
+  // A start on or after a removal date leaves SRC-019 open by itself; the
+  // general note asks for the CoS date (review225-1 suggestion 1).
+  if (removalUnknown(episode)) return undefined;
   const [first, ...others] = versions.map((version) =>
     listedUnder(version, episode),
   );

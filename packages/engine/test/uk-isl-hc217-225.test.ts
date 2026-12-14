@@ -167,6 +167,33 @@ describe('task 225: a CoS in the HC 217 period is assessed on HC 590’s list', 
     );
   });
 
+  // review225-1 suggestion 1: a start on 2026-12-31, SRC-019's removal date
+  // for 2112, leaves SRC-019 open by itself; HC 217's version lists 2112.
+  // The general note asks for the CoS date instead of calling the versions
+  // different.
+  test.each(locales)('a blank CoS on a removal date (%s)', (locale) => {
+    const open = salaryRule(
+      locale,
+      [
+        sw('2021-06-01', '2026-12-30', 30000, '2112', {
+          sponsorshipCertificateDate: '2021-05-01',
+        }),
+        sw('2026-12-31', '2029-12-30', 30000, '2112'),
+      ],
+      '2026-12-31',
+    );
+    expect(open?.status).toBe('UNKNOWN');
+    const note = open?.assumptions?.join(' ') ?? '';
+    expect(note).toContain(
+      locale === 'en'
+        ? 'ISL status for the most recent permission is unconfirmed. Check the CoS issue date'
+        : '最近一次许可的 ISL 资格待确认。请核对 CoS 签发日',
+    );
+    expect(note).not.toContain(
+      locale === 'en' ? 'different results' : '结论不同',
+    );
+  });
+
   test.each(locales)('the 2024-04-03 and 2025-07-22 sides (%s)', (locale) => {
     const sol = salary(locale, '2112', '2024-05-01', '2024-04-03', 30000);
     expect(sol?.status).toBe('UNKNOWN');
