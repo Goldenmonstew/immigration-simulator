@@ -493,7 +493,8 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                     </select>
                     {/* The list as HC 590 inserted it for a CoS from
                         2024-04-04 until HC 997 replaced it on 2025-07-22,
-                        HC 217 having renamed two entries only (task 225);
+                        with a note from 2024-10-08 that HC 217 only renamed
+                        two entries (task 225, review225-1 suggestion 2);
                         otherwise the list as it stood from 2025-07-22
                         (review221-4 suggestion). */}
                     {(() => {
@@ -502,6 +503,9 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                         cos >=
                           cl.values.skilledWorkerPre2024RulesBefore.value &&
                         cos < cl.values.skilledWorkerIslVersionFrom.value;
+                      const hc217 =
+                        hc590 &&
+                        cos >= cl.values.skilledWorkerIslHc217From.value;
                       return (
                         <a
                           className={styles.hint}
@@ -514,9 +518,11 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                           rel="noreferrer"
                         >
                           {t(
-                            hc590
-                              ? 'episodes.immigrationSalaryListHc590Link'
-                              : 'episodes.immigrationSalaryListLink',
+                            hc217
+                              ? 'episodes.immigrationSalaryListHc217Link'
+                              : hc590
+                                ? 'episodes.immigrationSalaryListHc590Link'
+                                : 'episodes.immigrationSalaryListLink',
                           )}
                         </a>
                       );

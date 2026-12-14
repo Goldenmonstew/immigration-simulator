@@ -379,7 +379,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry; for a CoS issued before ${pre2024Rules}, that is the Appendix Shortage Occupation List then in force. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
   'episodes.immigrationSalaryListLink':
     'See Appendix Immigration Salary List (GOV.UK)',
-  'episodes.immigrationSalaryListHc590Link': `See Appendix Immigration Salary List as HC 590 inserted it, in force on this CoS date (GOV.UK; from ${islHc217From} HC 217 only renamed two occupations)`,
+  'episodes.immigrationSalaryListHc590Link':
+    'See Appendix Immigration Salary List as HC 590 inserted it, in force on this CoS date (GOV.UK)',
+  'episodes.immigrationSalaryListHc217Link': `See Appendix Immigration Salary List as HC 590 inserted it, in force on this CoS date (GOV.UK; from ${islHc217From} HC 217 only renamed two occupations)`,
   'episodes.dependantOf': 'Dependant relationship',
   'episodes.partnerDependant': 'Partner dependant (principal is your partner)',
   'episodes.childDependant': 'Child dependant (principal is your parent)',
