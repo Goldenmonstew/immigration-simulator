@@ -418,3 +418,56 @@
 - lint、typecheck 全部通过；
 - 测试全部通过：error-report 3、policy-data 78、engine 8,028（跳过 1）、game 1,633、web 5,273，`node --test scripts/` 34；
 - web build 通过（96 个静态页）。
+
+## 审核修正（Codex review221-4）
+
+审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `0e1745ec`），结论"需要修改"，1 项问题、2 项风险、1 项建议，统筹要求全部修正。每一条先用临时文件 `packages/engine/test/zz-review221f-repro.test.ts` 按审核输入复现（已删除）。没有新 PD；HC 217 不接入（任务 225）。PROGRESS 第 3723–3727 条。
+
+### 做了什么（按提交）
+
+- `187993da` 问题：结果页、`#s`、`#draft` 用的答项过滤（`activeSkilledWorkerFiveYear`）有两种情形。
+  - 答项日期正是模拟日问卷所问的递交日：按模拟日算出的题组保留。原先改用答项日期重新模拟；预计递交日晚于最后一段已录入许可时，原始许可在当天查不到许可，整组答项因此被丢弃。
+  - 答项属于其他日期：仍按该日期判断，以便改回日期时恢复（任务 189）。
+  - 审核复现（2136 转 6135，£26,000，模拟 2027-06-01，预计 2028-12-04）：过滤后收入为 `PASS`，一次性窗口仍为 PD-662 的 `UNKNOWN`，与直接评估一致。
+- `20868847` 风险 1：模拟日改为已作答的后续递交日后，这一天成为首个核对日。
+  - `fiveYearAnswers` 取后续递交日答项时，带上首个递交日的"是否被拒"答项。
+  - 过滤器保留三类题组问到的后续答项：模拟日的首个核对日、模拟日的后续题组、答项原日期的后续题组。
+  - 审核复现：模拟日改为 2027-02-15 后，由 `UNKNOWN` 改为 `LIKELY_ELIGIBLE`，问卷、结果页与两个链接一致；改回 2027-02-01 仍为 5 年 2027-02-15。
+- `833e100f` 风险 2：伴侣按 SW 39.1(b) 推算时，主申请人的递交期限改取 `oneOffFacts` 的两种读法（PD-662）。
+  - 主申请人最早可递交日到较早期限之间，伴侣没有许可、只在较晚期限内有许可时，也保留这条路径（`principalWider`）。
+  - 此时 CL-SW-PARTNER-5Y 为 `UNKNOWN` 并挂 PD-662，说明写明较晚期限与读法分歧。
+  - 审核复现（伴侣 2028-12-20 起）：由 `FAIL`、转十年，改为 5 年 2033-11-22、`UNKNOWN`（PD-662）。自 2028-12-04 起时不需该读法，不挂 PD-662。
+- `b7cd8176` 建议：签证历史里的清单链接按这次 CoS 的签发日决定指向。
+  - 2024-04-04 起、2024-10-08 前：指向 HC 590 插入清单的原文（SRC-060 `#insertion-of-appendix-immigration-salary-list`，新文案）。
+  - 其余情形：仍指向 SRC-019。
+- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3727 条。
+
+### 逐条处理表
+
+| 条目 | 复现（改动前） | 处理 | 提交 | 回归（中英文） |
+| --- | --- | --- | --- | --- |
+| 问题 | 成立：过滤后整组答项被丢弃，收入 `UNKNOWN` | 修正 | `187993da` | 引擎 `review221-4 problem`；网页 `review221-4 › problem`（组件回调逐题作答，再核对本机草稿、`#s`、`#draft`） |
+| 风险 1 | 成立：改日后 `UNKNOWN` | 修正 | `20868847` | 引擎 `review221-4 risk 1`；网页 `review221-4 › risk 1`（问卷回显、本机草稿、`#s`、`#draft`） |
+| 风险 2 | 成立：伴侣 `FAIL`、转十年 | 修正（`UNKNOWN`，PD-662） | `833e100f` | 引擎 `review221-4 risk 2` |
+| 建议 | 成立：链接一律指向 SRC-019 | 采纳 | `b7cd8176` | 网页 `review221-4 › suggestion` |
+
+### 怎么验证的
+
+- **复现**：四条都按审核输入复现，结果与审核描述一致。
+- **反证**：每条新回归在换回改动前的代码后都失败，复原后通过。
+- **每个代码提交后**：跑引擎全量、`pnpm baselines:update`、任务 191 与 HC 791 网页测试；风险 2 后另跑 family 网页测试，建议后另跑 i18n 相关测试。
+- **基线与快照**：四个提交在 `pnpm baselines:update`、golden 与任务 191 固定指纹下都没有差异。中途一次 `baselines:update` 因本机负载高，日本游戏结局例超过 5 秒时限，重跑即通过，与本任务无关。
+- **门禁**：见本节末"门禁结果"。
+
+### 没做或没验证的
+
+- 浏览器视觉验收与 e2e 未做，留给统筹。
+- 链接只在 HC 590 窗口换成 SRC-060；HC 217 期间与旧清单时期仍指向 SRC-019（统筹要求，HC 217 留给任务 225）。
+
+### 门禁结果
+
+在 `b7cd8176` 加本提交的文档上，先跑 `pnpm baselines:update`（无差异），再跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0：
+
+- lint、typecheck 全部通过；
+- 测试全部通过：error-report 3、policy-data 78、engine 8,034（跳过 1）、game 1,633、web 5,279，`node --test scripts/` 34；
+- web build 通过（96 个静态页）。
