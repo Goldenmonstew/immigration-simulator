@@ -1338,6 +1338,46 @@ test('task 224 keeps the 24 months both bases give to an older travel-only partn
   }
 });
 
+// Task 224 (Codex review224-2, problem 4): an older travel-only secondment
+// draft after a long absence keeps the 24 months both bases give: too few
+// days in New Zealand leave permanent residence out of reach either way
+// (RV2.5.1; RV3.20.10).
+test('task 224 keeps the 24 months both bases give to an older secondment draft after a long absence', () => {
+  const draft = residentDraft(['travel']);
+  const legacy = withAnswers(draft, {
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2024-12-01', returned: '2026-04-01' }],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'variation',
+        variationBasis: 'secondment',
+        employerConfirmsSecondmentAndResidence: true,
+        totalSecondmentYears: 4,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    const longer = pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer).toMatchObject({
+      status: 'MET',
+      explanation: '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    });
+    expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+  }
+});
+
 // Task 224 (Codex review224-1, problem 3): the latest visa issued on arrival
 // cannot have been granted after the simulation date (RV3.20.1). The
 // questionnaire flags it; an older completed draft or link that carries one

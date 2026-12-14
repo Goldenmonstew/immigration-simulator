@@ -1421,6 +1421,28 @@ function religiousYearsPending(ctx: NzContext, r: ResidentRecord) {
   );
 }
 
+// Days in New Zealand after the first arrival on any visa, in the two
+// portions before the application: at most the days there as a resident,
+// on either basis of the resident visa.
+function presenceAtMost(ctx: NzContext, r: ResidentRecord): [number, number] {
+  const { firstArrival } = ctx.time;
+  const days = (from: string, until: string) => {
+    let count = 0;
+    for (let on = from; on < until; on = addDays(on, 1))
+      if (
+        (firstArrival === undefined || on >= firstArrival) &&
+        !r.trips?.some((trip) => nzTripAwayOn(trip, on))
+      )
+        count++;
+    return count;
+  };
+  const split = addDays(ctx.date, -time.prvPeriodDays.value);
+  return [
+    days(split, ctx.date),
+    days(addDays(ctx.date, -time.prvHeldDays.value), split),
+  ];
+}
+
 // RV2.5(b) counts from the first day in New Zealand as a resident, which is
 // no earlier than the first arrival on any visa (a visa issued on arrival is
 // first held on arriving, R5.30.1). Until that is far enough back the
@@ -1680,28 +1702,68 @@ function prvPath(
             ? r.portions(ctx.date)
             : undefined
           : australian?.counts;
+      const commitmentWith = (
+        days: CommitmentCounts | undefined,
+        first: string | undefined,
+      ) =>
+        commitmentMet(
+          pr,
+          first,
+          ctx.time.residentVisa?.granted,
+          ctx.date,
+          days,
+          australian === undefined ? legacyDaysMet : undefined,
+          answeredOn,
+        );
+      let commitment = commitmentWith(
+        counts,
+        australian === undefined ? r.first : australian?.first,
+      );
+      // Resident days not verified on a visa issued on arrival, or with the
+      // basis unconfirmed, are at most the days in New Zealand: too few even
+      // then leaves the commitments unmet (the result only rises with them).
+      const most =
+        australian === undefined ? undefined : presenceAtMost(ctx, r);
+      const bounded =
+        most &&
+        commitment === undefined &&
+        commitmentWith(
+          most.map((days, i) => counts?.[i] ?? days) as CommitmentCounts,
+          australian?.first,
+        ) === false;
+      if (bounded) commitment = false;
+      // With the basis unconfirmed only what both readings give is kept.
+      if (
+        australian === null &&
+        commitmentMet(
+          pr,
+          r.first,
+          ctx.time.residentVisa?.granted,
+          ctx.date,
+          r.portions(ctx.date),
+          undefined,
+          answeredOn,
+        ) !== commitment
+      )
+        commitment = undefined;
       const details =
         (australian === undefined
           ? oldPortions?.map((check) => check.text).join(' / ')
           : undefined) ??
         (counts?.some((days) => days !== undefined)
           ? counts.map((days) => days ?? ctx.L('待确认', 'unknown')).join(', ')
-          : undefined);
+          : bounded && commitment === false
+            ? most
+                .map((days) => ctx.L(`至多 ${days}`, `at most ${days}`))
+                .join(', ')
+            : undefined);
       checks.push(
         withCommitmentReadings(
           ctx.check(
             'NZ-P2-2',
             '对新西兰的五种承诺证明',
             'Five ways to show commitment',
-            commitmentMet(
-              pr,
-              australian === undefined ? r.first : australian?.first,
-              ctx.time.residentVisa?.granted,
-              ctx.date,
-              counts,
-              australian === undefined ? legacyDaysMet : undefined,
-              answeredOn,
-            ),
+            commitment,
             [
               ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
               ...p.commitmentApprovedBefore.sources,

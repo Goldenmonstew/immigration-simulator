@@ -3827,36 +3827,44 @@ describe('task 224: a partner or secondment variation reads permanent residence 
   it.each(['zh-CN', 'en'] as const)(
     'leaves the result open, with PD-545, only where an unconfirmed basis changes it (%s)',
     (locale) => {
+      // review224-2: under 41 days in New Zealand in each portion, so a
+      // permanent resident visa is out of reach on any basis (RV2.5.1) and
+      // the provision applies either way. Only the validity abroad is open.
       for (const basis of [partnerBasis, secondment]) {
         const path = travel(basis, req(locale), unconfirmed);
         expect(check(prv(unconfirmed, req(locale)), 'NZ-P2-1')).toMatchObject({
           status: 'UNKNOWN',
           pendingDetails: ['PD-545'],
         });
+        expect(check(prv(unconfirmed, req(locale)), 'NZ-P2-2').status).toBe(
+          'NOT_MET',
+        );
         expect(outcome(path)).toEqual({
           status: 'UNKNOWN',
           longer: 'UNKNOWN',
-          months: undefined,
+          months: 24,
           pending: ['PD-545'],
           notes: 0,
         });
-        expect(check(path, 'NZ-P1-3').explanation).toContain(note[locale]);
+        expect(check(path, 'NZ-P1-3').explanation).not.toContain(note[locale]);
       }
       // In New Zealand throughout: 12 months either way, 24 if the
       // provision applies, so only the months are open (review224-1: and,
       // being in New Zealand, the visa is valid on either basis).
       const days = { ...req(locale), trips: [] };
-      expect(
-        outcome(
-          travel({ ...partnerBasis, currentlyInNz: true }, days, unconfirmed),
-        ),
-      ).toEqual({
+      const inNz = travel(
+        { ...partnerBasis, currentlyInNz: true },
+        days,
+        unconfirmed,
+      );
+      expect(outcome(inNz)).toEqual({
         status: 'MET',
         longer: 'MET',
         months: 12,
         pending: ['PD-545'],
         notes: 0,
       });
+      expect(check(inNz, 'NZ-P1-3').explanation).toContain(note[locale]);
       // Not open where the result does not turn on it: without written
       // support the provision cannot apply, and with breached conditions the
       // holder cannot qualify on any basis. (In New Zealand, so that the
@@ -4785,6 +4793,90 @@ describe('task 224: the 12-month variation counts across visas issued on arrival
       expect(check(travel(ordinary, req(locale)), 'NZ-P1-3').status).toBe(
         'NOT_MET',
       );
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 4): days in New Zealand as a resident
+// cannot exceed the days in New Zealand after the first arrival (SRC-676
+// RV2.5.1; SRC-679 RV1.15.5). With too few in a portion, the presence way of
+// showing commitment is unmet on any basis, so an unconfirmed basis keeps
+// the 24 months a secondment gets on both (SRC-677 RV3.20.10).
+describe('task 224: too few days in New Zealand leave permanent residence out of reach on any basis', () => {
+  // A resident since 2020, overseas from 2025-06-01 to 2026-10-01 and in
+  // New Zealand since; applying in New Zealand on 2027-05-29.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2025-06-01', returned: '2026-10-01' }],
+  });
+  const secondment: Travel = {
+    action: 'variation',
+    variationBasis: 'secondment',
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const readings: Prv[] = [
+    { ...prvReady, australianPrvBasis: undefined },
+    prvReady,
+    {
+      ...prvReady,
+      australianPrvBasis: 'on-arrival',
+      australianPrvGrantedOn: '2026-10-01',
+      firstAustralianPrvVisaOn: '2020-01-01',
+      australianPrvVerifiedOn: '2027-05-29',
+    },
+    // Issued on arrival, with its dates not given.
+    { ...prvReady, australianPrvBasis: 'on-arrival' },
+  ];
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months on every basis after a long absence (%s)',
+    (locale) => {
+      for (const pr of readings) {
+        const longer = check(travel(secondment, req(locale), pr), 'NZ-P1-3');
+        expect(longer, pr.australianPrvBasis).toMatchObject({
+          status: 'MET',
+          explanation:
+            locale === 'en'
+              ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+              : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+        });
+        expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+      }
+      // Unconfirmed, or issued on arrival without dates: the days in New
+      // Zealand bound the resident days.
+      for (const pr of [readings[0], readings[3]]) {
+        const commitment = check(prv(pr, req(locale)), 'NZ-P2-2');
+        expect(commitment.status, pr.australianPrvBasis).toBe('NOT_MET');
+        expect(commitment.explanation).toContain(
+          locale === 'en' ? '(at most 240, at most 4)' : '（至多 240, 至多 4）',
+        );
+      }
+      // A tax residence claim could still be met on another count, so the
+      // unconfirmed basis is open again.
+      expect(
+        check(
+          prv(
+            {
+              ...readings[0],
+              otherCommitments: ['tax'],
+              taxResidenceConfirmedForWholePeriod: true,
+              treatyResidentElsewhere: false,
+            },
+            {
+              ...req(locale),
+              trips: [{ departed: '2025-08-01', returned: '2026-04-01' }],
+            },
+          ),
+          'NZ-P2-2',
+        ).status,
+      ).toBe('UNKNOWN');
     },
   );
 });
