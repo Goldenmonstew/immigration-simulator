@@ -1726,14 +1726,18 @@ function prvPath(
               ? arrivedTooRecently(ctx)
                 ? `首次入境新西兰距今不足 ${time.prvFirstDayDays.value} 天，无论所依据的居民签证是否凭澳大利亚身份到埠获发，首次居民入境期都未满。`
                 : '请确认本次永居申请所依据的居民签证是否凭澳大利亚身份到埠获发。'
-              : `须连续持有同一张到埠居民签证满 ${time.prvHeldDays.value} 天；离境失效后重新获签，从新签证获批日起算。曾持有人按实际失效日核对持签期及 ${p.formerResident.value.ordinaryGraceDays} 天宽限。`,
+              : arrivedTooRecently(ctx)
+                ? `首次入境新西兰距今不足 ${time.prvFirstDayDays.value} 天，首次居民入境期未满；任何前一张居民签证都补不足这段时间。`
+                : `须连续持有同一张到埠居民签证满 ${time.prvHeldDays.value} 天；离境失效后重新获签，从新签证获批日起算。曾持有人按实际失效日核对持签期及 ${p.formerResident.value.ordinaryGraceDays} 天宽限。`,
           australian === undefined
             ? `Check ${time.prvHeldDays.value} days on the visa and since first resident entry. A former holder must meet the holding period before expiry. The ${p.formerResident.value.ordinaryGraceDays}-day grace period needs the actual lapse date.`
             : australian === null
               ? arrivedTooRecently(ctx)
                 ? `You first arrived in New Zealand less than ${time.prvFirstDayDays.value} days ago, so the period since your first day as a resident is not met, however your resident visa was issued.`
                 : 'Confirm whether the resident visa you are relying on was issued on arrival on an Australian basis.'
-              : `You must have held the same resident visa issued on arrival for ${time.prvHeldDays.value} days continuously. If it lapsed and you received a new visa, count from the new grant. For former holders, the actual lapse date determines the holding period and the ${p.formerResident.value.ordinaryGraceDays}-day grace period.`,
+              : arrivedTooRecently(ctx)
+                ? `You first arrived in New Zealand less than ${time.prvFirstDayDays.value} days ago, so the period since your first day as a resident is not met, and no earlier visa can make it up.`
+                : `You must have held the same resident visa issued on arrival for ${time.prvHeldDays.value} days continuously. If it lapsed and you received a new visa, count from the new grant. For former holders, the actual lapse date determines the holding period and the ${p.formerResident.value.ordinaryGraceDays}-day grace period.`,
           australian === undefined
             ? undefined
             : (australian?.holdingPending ?? 'PD-545'),

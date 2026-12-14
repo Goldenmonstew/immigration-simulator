@@ -5087,3 +5087,61 @@ describe('task 224: earlier resident time leaves the Australian period open', ()
     },
   );
 });
+
+// Task 224 (Codex review224-2, suggestion): issued on arrival, a first
+// arrival under two years ago leaves RV2.5(b) unmet however earlier visas
+// ran (SRC-676 RV2.5(a)–(b); SRC-678 R5.30.1), so NZ-P2-1 says so rather than
+// leaving a prior visa open (PD-547).
+describe('task 224: NZ-P2-1 states why a recent first arrival leaves it unmet', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the reason on a confirmed visa issued on arrival (%s)',
+    (locale) => {
+      // First arrival 2026-10-01, latest visa issued on arrival 2026-11-01,
+      // the first one not given.
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2026-12-01',
+        locale,
+        firstArrival: '2026-10-01',
+        residentVisa: { granted: '2026-10-01', category: 'general' },
+        trips: [{ departed: '2026-10-20', returned: '2026-11-01' }],
+      };
+      const held = check(
+        prv(
+          {
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-11-01',
+            australianPrvVerifiedOn: '2026-12-01',
+          },
+          req,
+        ),
+        'NZ-P2-1',
+      );
+      expect(held).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          locale === 'en'
+            ? 'You first arrived in New Zealand less than 730 days ago, so the period since your first day as a resident is not met, and no earlier visa can make it up.'
+            : '首次入境新西兰距今不足 730 天，首次居民入境期未满；任何前一张居民签证都补不足这段时间。',
+      });
+      expect(held.pendingDetails ?? []).toEqual([]);
+      // Two years on, an earlier visa can still count (PD-547).
+      expect(
+        check(
+          prv(
+            {
+              australianPrvBasis: 'on-arrival',
+              australianPrvGrantedOn: '2028-11-01',
+              australianPrvVerifiedOn: '2028-12-01',
+            },
+            {
+              ...req,
+              simulationDate: '2028-12-01',
+              trips: [{ departed: '2028-10-20', returned: '2028-11-01' }],
+            },
+          ),
+          'NZ-P2-1',
+        ),
+      ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-547'] });
+    },
+  );
+});
