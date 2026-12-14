@@ -4419,3 +4419,83 @@ describe('task 224: the Australian period runs 24 calendar months from a grant o
     },
   );
 });
+
+// Task 224 (Codex review224-1, problem 4): with the basis of the resident
+// visa unconfirmed, a result both bases give is kept. RV2.5(b) counts from
+// the first day in New Zealand as a resident, no earlier than the first
+// arrival on any visa (SRC-676 RV2.5; SRC-678 R5.30.1), so a first arrival
+// under two years ago leaves a permanent resident visa out of reach on any
+// basis and the partner or secondment provision applies (RV3.20.5, RV3.20.10).
+describe('task 224: an unconfirmed basis keeps what both bases give', () => {
+  // First entry and first resident visa on 2026-10-01; applying in New
+  // Zealand on 2026-12-01.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2026-12-01',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [],
+  });
+  const variation = (variationBasis: 'partner' | 'secondment'): Travel => ({
+    action: 'variation',
+    variationBasis,
+    currentlyInNz: true,
+    nzCitizenPartnerSupportsInWriting: true,
+    sameOngoingSponsoredPartnership: true,
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    conditionsCompliedWithToDate: true,
+  });
+  const readings: Prv[] = [
+    { ...prvReady, australianPrvBasis: undefined },
+    prvReady,
+    {
+      ...prvReady,
+      australianPrvBasis: 'on-arrival',
+      australianPrvGrantedOn: '2026-10-01',
+      firstAustralianPrvVisaOn: '2026-10-01',
+      australianPrvVerifiedOn: '2026-12-01',
+    },
+    // Issued on arrival, with its dates not given.
+    { ...prvReady, australianPrvBasis: 'on-arrival' },
+  ];
+  const text = {
+    'zh-CN':
+      '首次入境新西兰距今不足 730 天，无论所依据的居民签证是否凭澳大利亚身份到埠获发，首次居民入境期都未满。',
+    en: 'You first arrived in New Zealand less than 730 days ago, so the period since your first day as a resident is not met, however your resident visa was issued.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months on every basis after a first arrival under two years ago (%s)',
+    (locale) => {
+      for (const basis of ['partner', 'secondment'] as const)
+        for (const pr of readings) {
+          const longer = check(
+            travel(variation(basis), req(locale), pr),
+            'NZ-P1-3',
+          );
+          expect(longer, `${basis} ${pr.australianPrvBasis}`).toMatchObject({
+            status: 'MET',
+            explanation:
+              locale === 'en'
+                ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+                : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+          });
+          expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+        }
+      const held = check(prv(readings[0], req(locale)), 'NZ-P2-1');
+      expect(held).toMatchObject({
+        status: 'NOT_MET',
+        explanation: text[locale],
+      });
+      expect(held.pendingDetails ?? []).toEqual([]);
+      // Two years after the first arrival the basis decides it again.
+      const later = { ...req(locale), simulationDate: '2028-10-01' };
+      expect(check(prv(readings[0], later), 'NZ-P2-1')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-545'],
+      });
+    },
+  );
+});

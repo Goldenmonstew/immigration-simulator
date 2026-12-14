@@ -1242,6 +1242,49 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-1, problem 4): an older travel-only draft that
+// never asked the Australian basis keeps the 24 months both bases give: a
+// first arrival under two years ago leaves a permanent resident visa out of
+// reach on any basis (RV2.5(b); RV3.20.5).
+test('task 224 keeps the 24 months both bases give to an older travel-only partner variation', () => {
+  const draft = residentDraft(['travel']);
+  const legacy = withAnswers(draft, {
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'variation',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        conditionsCompliedWithToDate: true,
+      },
+      prv: { ...prv, australianPrvBasis: undefined },
+    },
+  });
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    decodeDraft(nz, encoded)!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(input.answers.resident?.prv?.australianPrvBasis).toBeUndefined();
+    const longer = pathways(input)
+      .find(({ id }) => id === 'NZ-TRAVEL')!
+      .checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer).toMatchObject({
+      status: 'MET',
+      explanation: '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    });
+    expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+  }
+});
+
 // Task 224 (Codex review224-1, problem 3): the latest visa issued on arrival
 // cannot have been granted after the simulation date (RV3.20.1). The
 // questionnaire flags it; an older completed draft or link that carries one

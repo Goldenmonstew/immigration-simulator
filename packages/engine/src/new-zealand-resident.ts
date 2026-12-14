@@ -1371,6 +1371,14 @@ function religiousYearsPending(ctx: NzContext, r: ResidentRecord) {
   );
 }
 
+// RV2.5(b) counts from the first day in New Zealand as a resident, which is
+// no earlier than the first arrival on any visa (a visa issued on arrival is
+// first held on arriving, R5.30.1). Until that is far enough back the
+// requirement is unmet whatever the basis of the resident visa.
+const arrivedTooRecently = ({ time: { firstArrival }, date }: NzContext) =>
+  firstArrival !== undefined &&
+  daysBetween(firstArrival, date) < time.prvFirstDayDays.value;
+
 function australianPrvTimeline(
   ctx: NzContext,
   pr: PrvEvidence,
@@ -1456,7 +1464,11 @@ function australianPrvTimeline(
     expired,
     confirmedFirst,
     first: firstKnown ? first : undefined,
-    holding: priorVisaUnresolved ? undefined : sameVisaHolding,
+    holding: arrivedTooRecently(ctx)
+      ? false
+      : priorVisaUnresolved
+        ? undefined
+        : sameVisaHolding,
     holdingPending: priorVisaUnresolved ? 'PD-547' : 'PD-545',
     counts: [recent, earlier] as CommitmentCounts,
   };
@@ -1566,7 +1578,11 @@ function prvPath(
                       time.prvFirstDayDays.value
                     : undefined),
               )
-            : australian?.holding,
+            : australian
+              ? australian.holding
+              : arrivedTooRecently(ctx)
+                ? false
+                : undefined,
           australian === undefined
             ? [...time.prvHeldDays.sources, ...p.formerResident.sources]
             : [
@@ -1580,12 +1596,16 @@ function prvPath(
           australian === undefined
             ? `持签和首次居民入境分别满 ${time.prvHeldDays.value} 天。曾持有人须在签证失效前满足持签期；${p.formerResident.value.ordinaryGraceDays} 天宽限从实际失效日起算，缺该日期时待确认。`
             : australian === null
-              ? '请确认本次永居申请所依据的居民签证是否凭澳大利亚身份到埠获发。'
+              ? arrivedTooRecently(ctx)
+                ? `首次入境新西兰距今不足 ${time.prvFirstDayDays.value} 天，无论所依据的居民签证是否凭澳大利亚身份到埠获发，首次居民入境期都未满。`
+                : '请确认本次永居申请所依据的居民签证是否凭澳大利亚身份到埠获发。'
               : `须连续持有同一张到埠居民签证满 ${time.prvHeldDays.value} 天；离境失效后重新获签，从新签证获批日起算。曾持有人按实际失效日核对持签期及 ${p.formerResident.value.ordinaryGraceDays} 天宽限。`,
           australian === undefined
             ? `Check ${time.prvHeldDays.value} days on the visa and since first resident entry. A former holder must meet the holding period before expiry. The ${p.formerResident.value.ordinaryGraceDays}-day grace period needs the actual lapse date.`
             : australian === null
-              ? 'Confirm whether the resident visa you are relying on was issued on arrival on an Australian basis.'
+              ? arrivedTooRecently(ctx)
+                ? `You first arrived in New Zealand less than ${time.prvFirstDayDays.value} days ago, so the period since your first day as a resident is not met, however your resident visa was issued.`
+                : 'Confirm whether the resident visa you are relying on was issued on arrival on an Australian basis.'
               : `You must have held the same resident visa issued on arrival for ${time.prvHeldDays.value} days continuously. If it lapsed and you received a new visa, count from the new grant. For former holders, the actual lapse date determines the holding period and the ${p.formerResident.value.ordinaryGraceDays}-day grace period.`,
           australian === undefined
             ? undefined
