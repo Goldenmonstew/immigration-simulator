@@ -968,6 +968,11 @@ function settlementSalaryRows({
   const listCitations = [
     ...new Set(versions.flatMap((version) => LIST_SOURCES[version])),
   ];
+  // Without a CoS date, a grant starting on or after the deletion may have
+  // been made on an earlier CoS under the list then in force, or under HC 791
+  // SW 11.1–11.2; the start cannot settle which (task 227).
+  const deletionOpen =
+    !current.sponsorshipCertificateDate && afterSalaryListDeletion(current);
   const assumptions: string[] = [];
   // The PD-655 readings are explained with their results (settlementSalary).
   if (
@@ -1037,10 +1042,15 @@ function settlementSalaryRows({
                         )
                       : (!afterSalaryListDeletion(current) &&
                           openListNote(L, current, false)) ||
-                        L(
-                          `最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${listCitations.join('、')}）。`,
-                          `ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${listCitations.join(', ')}).`,
-                        ),
+                        (deletionOpen
+                          ? L(
+                              `最近一次许可未填 CoS 签发日，起始日 ${current.validFrom} 在 HC 791 删除清单（${cl.values.skilledWorkerIslDeletedFrom.value}）当日或之后：可能凭删除前签发的 CoS 按当时的清单获批，也可能按 HC 791 的 SW 11.1–11.2 获批，仅凭起始日不能确定，ISL 资格待确认。请补填 CoS 签发日，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${[...listCitations, 'SRC-814 APP SW9', 'APP SW14–SW15'].join('、')}）。`,
+                              `The CoS date for the latest grant is blank, and it started on ${current.validFrom}, on or after HC 791 deleted the list (${cl.values.skilledWorkerIslDeletedFrom.value}). It may have been made on a CoS issued before the deletion, under the list then in force, or under HC 791 SW 11.1–11.2; the start alone cannot settle which, so its ISL status is to be confirmed. Add the CoS date, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${[...listCitations, 'SRC-814 APP SW9', 'APP SW14–SW15'].join(', ')}).`,
+                            )
+                          : L(
+                              `最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${listCitations.join('、')}）。`,
+                              `ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${listCitations.join(', ')}).`,
+                            )),
     );
   }
   // The note just added on an open list status, dropped where the status

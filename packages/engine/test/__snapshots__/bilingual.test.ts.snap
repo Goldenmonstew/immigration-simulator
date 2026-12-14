@@ -22199,7 +22199,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           "status": "UNKNOWN",
           "explanation": "当前年薪 £30,000。核对职业代码、最近一次担保及旧规资格后，才能确定 SW 24.3 的一般薪资门槛（row C: £31,300；row D: £25,000）。",
           "assumptions": [
-            "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-060 APP ISL1、SRC-816 APP ISL1–ISL2、SRC-019）。",
+            "最近一次许可未填 CoS 签发日，起始日 2034-06-06 在 HC 791 删除清单（2027-01-01）当日或之后：可能凭删除前签发的 CoS 按当时的清单获批，也可能按 HC 791 的 SW 11.1–11.2 获批，仅凭起始日不能确定，ISL 资格待确认。请补填 CoS 签发日，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-060 APP ISL1、SRC-816 APP ISL1–ISL2、SRC-019、SRC-814 APP SW9、APP SW14–SW15）。",
             "SOC 6135 属 Health and Care ASHE 职业列表，按 SW A1.1(a)–(m) 假设其担保、雇用或服务安排符合要求。",
             "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。"
           ]
@@ -22451,7 +22451,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
         "期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。",
         "2027-01-27 起递交、不适用 SW 23A.3 的申请须满 10 年（SW 21.1(b)），薪资按 SW 24.3。HC 791 只对 SW 23A.3 rows C、D 写明连续期可由哪些路线组成（SW 21.4），10 年合格期未写明；这里沿用 SW 21.4 所列路线（PD-652）。",
-        "最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-060 APP ISL1、SRC-816 APP ISL1–ISL2、SRC-019）。",
+        "最近一次许可未填 CoS 签发日，起始日 2034-06-06 在 HC 791 删除清单（2027-01-01）当日或之后：可能凭删除前签发的 CoS 按当时的清单获批，也可能按 HC 791 的 SW 11.1–11.2 获批，仅凭起始日不能确定，ISL 资格待确认。请补填 CoS 签发日，或确认最近一次许可的担保记录（SW 24.3 rows B/D，SRC-060 APP ISL1、SRC-816 APP ISL1–ISL2、SRC-019、SRC-814 APP SW9、APP SW14–SW15）。",
         "SOC 6135 属 Health and Care ASHE 职业列表，按 SW A1.1(a)–(m) 假设其担保、雇用或服务安排符合要求。",
         "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",

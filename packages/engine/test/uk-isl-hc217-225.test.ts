@@ -404,3 +404,66 @@ describe('task 226: no PD-655 readings for a Table 3 job', () => {
     expect(other.assumptions?.join(' ')).toContain(readings(locale));
   });
 });
+
+// Task 227: a latest grant without a CoS date that started on or after HC
+// 791 deleted the list (2027-01-01, SRC-814 Implementation) may have been
+// made on an earlier CoS under the list then in force, or under HC 791 SW
+// 11.1–11.2 (APP SW9); the note says so and cites HC 791 too. SOC 1232
+// (rows C and D at £28,000) after a 2021 grant. A start the day before, and
+// a grant with a CoS date, keep the general note.
+describe('task 227: the note for a grant without a CoS date after the deletion', () => {
+  const salary = (
+    locale: Locale,
+    socCode: string,
+    from: string,
+    cos?: string,
+    simulationDate = '2031-06-01',
+  ) =>
+    salaryRule(
+      locale,
+      [
+        sw('2021-06-01', addDays(from, -1), 28000, socCode, {
+          sponsorshipCertificateDate: '2021-05-01',
+        }),
+        sw(from, addDays(from, 5 * 365), 28000, socCode, {
+          ...(cos && { sponsorshipCertificateDate: cos }),
+        }),
+      ],
+      simulationDate,
+    );
+  const cites = (locale: Locale, ...ids: string[]) =>
+    ids.join(locale === 'en' ? ', ' : '、');
+
+  test.each(locales)('%s', (locale) => {
+    for (const from of ['2027-01-01', '2028-01-15']) {
+      const open = salary(locale, '1232', from);
+      expect(open?.status).toBe('UNKNOWN');
+      expect(open?.pendingDetails).toBeUndefined();
+      expect(open?.assumptions).toContain(
+        locale === 'en'
+          ? `The CoS date for the latest grant is blank, and it started on ${from}, on or after HC 791 deleted the list (2027-01-01). It may have been made on a CoS issued before the deletion, under the list then in force, or under HC 791 SW 11.1–11.2; the start alone cannot settle which, so its ISL status is to be confirmed. Add the CoS date, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${cites(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019', 'SRC-814 APP SW9', 'APP SW14–SW15')}).`
+          : `最近一次许可未填 CoS 签发日，起始日 ${from} 在 HC 791 删除清单（2027-01-01）当日或之后：可能凭删除前签发的 CoS 按当时的清单获批，也可能按 HC 791 的 SW 11.1–11.2 获批，仅凭起始日不能确定，ISL 资格待确认。请补填 CoS 签发日，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${cites(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019', 'SRC-814 APP SW9', 'APP SW14–SW15')}）。`,
+      );
+    }
+    const general = (...ids: string[]) =>
+      locale === 'en'
+        ? `ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${cites(locale, ...ids)}).`
+        : `最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${cites(locale, ...ids)}）。`;
+    // The day before the deletion: unchanged.
+    const before = salary(locale, '1232', '2026-12-31');
+    expect(before?.status).toBe('UNKNOWN');
+    expect(before?.assumptions).toContain(
+      general('SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019'),
+    );
+    // A CoS date: unchanged.
+    const dated = salary(
+      locale,
+      '6135',
+      '2025-09-01',
+      '2025-08-01',
+      '2026-06-01',
+    );
+    expect(dated?.status).toBe('UNKNOWN');
+    expect(dated?.assumptions).toContain(general('SRC-019'));
+  });
+});
