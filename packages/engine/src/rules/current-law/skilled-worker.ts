@@ -1795,9 +1795,11 @@ export function appliedBeforeAnswer(
       ? settlementSalaryRows(filing)
       : undefined;
   if (!facts) return undefined;
+  // A grant by its start and job: the projection to a filing after the last
+  // recorded day extends that grant's end (review221-6 problem).
   const key = (list: ImmigrationEpisode[]) =>
     list
-      .map((e) => `${e.validFrom}/${e.validTo}`)
+      .map((e) => `${e.validFrom}/${e.socCode ?? ''}`)
       .sort()
       .join();
   return key(fiveYearRows(filing, facts).appliedGrants) === key(grants)

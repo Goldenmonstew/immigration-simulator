@@ -933,3 +933,45 @@ describe('review221-5 problem: the reform column reads the SW 21.2(a) answer', (
     }
   });
 });
+
+// review221-6 problem: on the last grant's expiry day the current-law
+// projection extends that grant; the answer still concerns the same two
+// grants, so the reform column reads it.
+describe('review221-6 problem: the answer is read on the last grant’s expiry day', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    for (const soc of ['6135', '6112'])
+      for (const [appliedBefore, status] of [
+        [true, 'PASS'],
+        [false, 'FAIL'],
+      ] as const)
+        expect(
+          runRule(
+            soc === '6135'
+              ? esTransitionalCareWorker
+              : esTransitionalHealthEducation,
+            {
+              timeline: timeline({
+                episodes: [
+                  grant('2025-06-01', '2028-05-31', soc, {
+                    salary: 26000,
+                    sponsorshipCertificateDate: '2025-04-01',
+                  }),
+                  grant('2028-06-01', '2030-06-01', soc, {
+                    salary: 26000,
+                    sponsorshipCertificateDate: '2028-05-01',
+                  }),
+                ],
+                skilledWorkerFiveYear: {
+                  date: '2030-06-01',
+                  refused: false,
+                  careEarnings: true,
+                  appliedBefore,
+                },
+              }),
+              simulationDate: '2030-06-01',
+              locale,
+            },
+          ).status,
+        ).toBe(status);
+  });
+});

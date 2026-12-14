@@ -1259,3 +1259,81 @@ describe('review221-5', () => {
     },
   );
 });
+
+// Codex review of task 221, round 6 (review221-6).
+describe('review221-6', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const answerOn = (
+    draft: Draft,
+    locale: Locale,
+    id: string,
+    value: string,
+  ) => {
+    const dispatch = vi.fn();
+    const element = SkilledWorkerFiveYearFields({
+      form: form(draft, locale, dispatch),
+    });
+    (node(element, id)!.props.onChange as (event: unknown) => void)({
+      target: { value },
+    });
+    return draftReducer(draft, dispatch.mock.calls[0][0]);
+  };
+
+  // Problem: on the last grant's expiry day the SW 21.2(a) answer reaches the
+  // reform column, on the result page and both links.
+  test.each(locales)(
+    'problem: the answer counts on the last grant’s expiry day (%s)',
+    (locale) => {
+      for (const [value, status] of [
+        ['yes', 'PASS'],
+        ['no', 'FAIL'],
+      ] as const) {
+        let draft = base('2030-06-01');
+        draft.timeline.episodes = [
+          {
+            ...job('2025-06-01', '2028-05-31', 26000, '6135'),
+            sponsorshipCertificateDate: '2025-04-01',
+          },
+          {
+            ...job('2028-06-01', '2030-06-01', 26000, '6135'),
+            sponsorshipCertificateDate: '2028-05-01',
+          },
+        ];
+        draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+        draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'yes');
+        draft = answerOn(draft, locale, 'sw-five-year-applied-before', value);
+        readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+        const encoded = encodeDraft(draft);
+        for (const answers of [
+          draft,
+          draftStorage().draft!,
+          ...['s', 'draft'].map(
+            (key) => linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+          ),
+        ])
+          expect(
+            runSimulation(activeUkAnswers(answers), locale).byRuleSet[
+              'earned-settlement-2026-11'
+            ]!.rules.find((r) => r.id === 'ES-TRANSITIONAL-CARE-WORKER')
+              ?.status,
+          ).toBe(status);
+      }
+    },
+  );
+});
