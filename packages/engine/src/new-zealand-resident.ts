@@ -827,11 +827,26 @@ function travelPath(
   const complies = currentCompliance(ctx, a);
   const restricted = t.restrictedEntry;
   if (action === 'variation') {
-    const counts = r.portions(ctx.date);
+    // RV3.5 reads the first day in New Zealand as a resident and the days
+    // there as a resident across visas (RV1.15.5). On an Australian basis
+    // the confirmed record of the visas issued on arrival adds both.
+    const general = r.portions(ctx.date);
+    const across = australian?.counts.every((days) => days !== undefined)
+      ? (australian.counts as [number, number])
+      : undefined;
+    const counts =
+      across && general
+        ? across.map((days, i) => Math.max(days, general[i]))
+        : (across ?? general);
     const annualPresence = counts && Math.max(...counts);
+    const arrivedFirst = australian?.confirmedFirst;
+    const firstResident =
+      arrivedFirst && (!r.first || arrivedFirst < r.first)
+        ? arrivedFirst
+        : r.first;
     const ordinary = all(
-      r.first
-        ? daysBetween(r.first, ctx.date) >= time.prvPeriodDays.value
+      firstResident
+        ? daysBetween(firstResident, ctx.date) >= time.prvPeriodDays.value
         : undefined,
       any(
         atLeast(annualPresence, time.prvPortionDays.value),

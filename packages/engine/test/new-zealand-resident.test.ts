@@ -4727,3 +4727,64 @@ describe('task 224: no period is confirmed while the validity of the visa is ope
     },
   );
 });
+
+// Task 224 (Codex review224-2, problem 3): RV3.5 reads the first day in New
+// Zealand as a resident and the days there as a resident across visas
+// (SRC-230 RV3.5, RV3.5.1; SRC-679 RV1.15.5), so the confirmed record of the
+// visas issued on arrival counts, not only the questionnaire's resident visa.
+describe('task 224: the 12-month variation counts across visas issued on arrival', () => {
+  // A resident on arrival from 2020-01-01, away from 2021-01-01 and back on
+  // a new visa issued on arrival on 2026-10-01; the questionnaire's resident
+  // visa is the current one.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    firstAustralianPrvVisaOn: '2020-01-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the first resident day on an earlier visa (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Without the first visa issued on arrival, only the current one
+      // counts: under 12 months as a resident.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            firstAustralianPrvVisaOn: undefined,
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('NOT_MET');
+      // So too on another resident visa.
+      expect(check(travel(ordinary, req(locale)), 'NZ-P1-3').status).toBe(
+        'NOT_MET',
+      );
+    },
+  );
+});
