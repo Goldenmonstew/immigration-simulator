@@ -52,7 +52,10 @@ import {
   clSwGoingRate,
   clSwSalary,
   pendingOnJointDay,
+  principalPeriodStart,
+  principalSkilledWorkerRoute,
   SALARY_RULES,
+  fiveYearBasis,
   skilledWorkerFiling,
   skilledWorkerFiveYearReformed,
   skilledWorkerResidence,
@@ -772,6 +775,7 @@ function assessCurrentLaw(
         [clSwSalary, clSwGoingRate].some(
           (rule) => runRule(rule, ctx).status === 'FAIL',
         ));
+  const swBasis = swReformed ? fiveYearBasis(ctx) : undefined;
   const swTenYears = cl.values.skilledWorkerQualifyingYearsTen.value;
   const swTenFiling =
     swReformed || swOldSalaryFails
@@ -788,7 +792,16 @@ function assessCurrentLaw(
     (swOldSalaryFails && !!swTenDate && underEarnedSettlementRules(swTenDate));
   const lrResidence = longResidence(ctx);
   const swPartnerResidence = skilledWorkerPartnerResidence(ctx);
-  const swChildDate = skilledWorkerChildFiling(ctx)?.applicationDate;
+  const swChildFiling = skilledWorkerChildFiling(ctx);
+  const swChildDate = swChildFiling?.applicationDate;
+  const childYears = principalSkilledWorkerRoute(ctx).years;
+  // The principal's qualifying period, which the child settles with
+  // (review221-1 risk, review221-2 risk 1); a settled principal has none to
+  // project.
+  const swChildStart =
+    swChildFiling && 'principal' in swChildFiling
+      ? principalPeriodStart(ctx, swChildFiling.principal)
+      : swChildDate && addYears(swChildDate, -childYears);
   const presence = applicationPresence(ctx.timeline, ctx.simulationDate, L);
   const privateLife = privateLifeQualifying(ctx);
   // Dependants (contracts §15).
@@ -928,7 +941,10 @@ function assessCurrentLaw(
       ? [
           {
             years: cl.values.skilledWorkerQualifyingYears.value,
-            start: swFiling?.start,
+            // Rows A and B count from the permission in their jobs
+            // (review221-1 suggestion).
+            start:
+              (swBasis?.rowsAB && swBasis.occupationStart) || swFiling?.start,
             applicationDate: swFiling?.applicationDate,
             // Salary checks come from the filing date; English and Life in
             // the UK are rechecked for the projected date below (A6#6).
@@ -1145,18 +1161,13 @@ function assessCurrentLaw(
           },
         ]
       : []),
+    // A child settles with the principal, on the principal's 5 or 10 years
+    // (task 221, risk 2).
     ...(child
       ? [
           {
-            years: childBirth
-              ? 0
-              : cl.values.skilledWorkerQualifyingYears.value,
-            start:
-              swChildDate &&
-              addYears(
-                swChildDate,
-                -cl.values.skilledWorkerQualifyingYears.value,
-              ),
+            years: childBirth ? 0 : childYears,
+            start: swChildStart,
             applicationDate: childBirth ? ctx.simulationDate : swChildDate,
             rules: pick('CL-SW-CHILD', 'CL-ENGLISH', 'CL-KOL'),
           },
@@ -1250,7 +1261,7 @@ function assessCurrentLaw(
     decision.outcome = 'INSUFFICIENT_INFORMATION';
   const shown =
     (partner || child) &&
-    decision.pathwayYears === cl.values.skilledWorkerQualifyingYears.value
+    decision.decidedBy?.includes(partner ? 'CL-SW-PARTNER-5Y' : 'CL-SW-CHILD')
       ? showProjected(
           rules,
           partner ? 'CL-SW-PARTNER-5Y' : 'CL-SW-CHILD',

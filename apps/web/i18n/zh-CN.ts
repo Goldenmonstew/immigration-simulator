@@ -16,6 +16,8 @@ const hc791From =
   currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
 const islDeletedFrom =
   currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
+const pre2024Rules =
+  currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
 
 export const zhCN = {
   ...machineZh,
@@ -48,6 +50,8 @@ export const zhCN = {
     'care worker 与 Appendix Skilled Occupations Table 3a 职业的过渡安排要求合格期包含 {cutoff} 前申请获批的许可（SW 21.2(a)）。许可起始日与担保证明（CoS）签发日无法确定时才问。',
   'swFiveYear.careEarnings':
     '截至递交日 {date} 的 {months} 个月里，你从担保方取得的收入是否至少 £{earnings}？',
+  'swFiveYear.laterDate':
+    '按上面的答复，模拟器改按递交日 {date} 判断。请按该日确认以下情况，暂时无法确认的可留为未知。',
   'swFiveYear.careEarningsHint':
     '按 SW 23A.5–23A.7 计；这 {months} 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，按该条调整计算期间。',
   'swRowE.principal': '主申请人的定居薪资',
@@ -334,9 +338,11 @@ export const zhCN = {
   'principal.settledRoute': '定居时所持签证路线',
   'episodes.immigrationSalaryList':
     '此次获批许可的担保岗位是否在 Immigration Salary List 上',
-  'episodes.immigrationSalaryListHint': `Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。HC 791 自 ${islDeletedFrom} 起删除这份名单；该日或之后递交的定居申请，答“是”或“否”都按原文的几种读法分别核对，结论可能不同时标为待确认。`,
+  'episodes.immigrationSalaryListHint': `Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件；${pre2024Rules} 前签发的 CoS 按当时的 Appendix Shortage Occupation List 核对。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。HC 791 自 ${islDeletedFrom} 起删除这份名单；该日或之后递交的定居申请，答“是”或“否”都按原文的几种读法分别核对，结论可能不同时标为待确认。`,
   'episodes.immigrationSalaryListLink':
     '查看 Appendix Immigration Salary List（GOV.UK）',
+  'episodes.immigrationSalaryListHc590Link':
+    '查看 HC 590 插入的 Appendix Immigration Salary List（GOV.UK，适用于这次 CoS 的签发日）',
   'episodes.dependantOf': '作为谁的 dependant',
   'episodes.partnerDependant': '伴侣的 dependant（本人为伴侣）',
   'episodes.childDependant': '父母的 dependant（本人为子女）',

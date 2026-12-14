@@ -101,9 +101,16 @@ test('A1#4 a permission starting after the change may have been granted under th
   expect(run(clSwSalary, facts('2024-04-04'), filing).status).toBe('FAIL');
   // Task 215: HC 791 (APP SW2) moves the SW 4.2(b)(ii) deadline from
   // 2030-04-04 to 2035-04-04 for applications from 2027-01-27.
+  // Declared off the list, as the earlier list is not held (task 221
+  // follow-up finding 1).
   const longer = (date: string) => ({
     episodes: [
-      { ...first, sponsorshipCertificateDate: date, validTo: '2036-01-01' },
+      {
+        ...first,
+        sponsorshipCertificateDate: date,
+        validTo: '2036-01-01',
+        immigrationSalaryList: false,
+      },
     ],
   });
   expect(run(clSwSalary, longer('2024-04-03'), '2030-04-04').status).toBe(
@@ -502,8 +509,15 @@ test('review33b-1 #2 a joint date recovered on the departure day rechecks the de
 });
 
 test('review33b-1 #3 a day without permission ends the pre-April 2024 salary cohort (SW 4.2(b)(ii))', () => {
+  // The earlier grant stays the most recent permission for SW 11.1(a) across
+  // the gap (review221-3 problem 3); declared off the list here.
   const episodes = [
-    permit({ validFrom: '2023-08-01', validTo: '2024-06-01', salary: 35000 }),
+    permit({
+      validFrom: '2023-08-01',
+      validTo: '2024-06-01',
+      salary: 35000,
+      immigrationSalaryList: false,
+    }),
     permit({
       validFrom: '2024-06-03',
       sponsorshipCertificateDate: '2024-05-15',
@@ -604,6 +618,8 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
   });
   // Task 215: for a CoS from 2027-01-01 HC 791 deletes the list; SW 11.1
   // then needs the previous grant sponsored on it, not the same sponsor.
+  // For a CoS of 2024-05-01 the list as HC 590 inserted it shows 2112 on it
+  // (SRC-060 APP ISL1; task 221 follow-up finding 2).
   const renewal = run(clSwSalary, { episodes: [before, after] }, '2027-06-01');
   expect(renewal).toMatchObject({
     status: 'PASS',
@@ -670,7 +686,7 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
   );
   // review53-4: without a CoS date, a grant starting before the removal
   // still counts as ISL; one starting on or after it stays to be confirmed.
-  const noDate = (validFrom: string) =>
+  const noDate = (validFrom: string, date = '2027-06-01') =>
     current(
       {
         episodes: [
@@ -682,11 +698,19 @@ test('review33b-1 / task 53: a confirmed Option D or I is an ISL job (SW 4.2), a
           }),
         ],
       },
-      '2027-06-01',
+      date,
     );
+  // Task 221 risk 5: the option shows the grant's own job on the list, which
+  // settles it before the deletion; filed after it, the third reading of
+  // PD-655 has no previous grant on the list (was PASS on 2027-06-01).
   expect(
-    noDate('2026-01-01').rules.find((r) => r.id === 'CL-SW-SALARY')?.status,
+    noDate('2026-01-01', '2026-12-01').rules.find(
+      (r) => r.id === 'CL-SW-SALARY',
+    )?.status,
   ).toBe('PASS');
+  expect(
+    noDate('2026-01-01').rules.find((r) => r.id === 'CL-SW-SALARY'),
+  ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-655'] });
   const afterRemoval = noDate('2027-01-15');
   expect(afterRemoval.rules.find((r) => r.id === 'CL-SW-SALARY')?.status).toBe(
     'UNKNOWN',

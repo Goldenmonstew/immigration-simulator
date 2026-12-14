@@ -2,7 +2,10 @@
 
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { immigrationSalaryListOccupations } from '../src/index';
+import {
+  immigrationSalaryListHc590,
+  immigrationSalaryListOccupations,
+} from '../src/index';
 import type { ImmigrationSalaryListEntry } from '../src/index';
 
 const snapshot = readFileSync(
@@ -88,3 +91,23 @@ test.each([
     ).toEqual(expected);
   },
 );
+
+test('the list as HC 590 inserted it keeps its 23 rows, all also on SRC-019', () => {
+  const later = new Set(
+    immigrationSalaryListOccupations.entries.map((entry) => entry.socCode),
+  );
+  expect(immigrationSalaryListHc590.entries).toHaveLength(23);
+  for (const entry of immigrationSalaryListHc590.entries)
+    expect(later.has(entry.socCode)).toBe(true);
+  expect(
+    immigrationSalaryListHc590.entries.map((entry) => entry.socCode),
+  ).not.toContain('1232');
+  expect(
+    immigrationSalaryListHc590.entries.find(
+      (entry) => entry.socCode === '2112',
+    ),
+  ).toMatchObject({
+    criteria: 'all jobs',
+    nations: 'England, Scotland, Wales and Northern Ireland',
+  });
+});

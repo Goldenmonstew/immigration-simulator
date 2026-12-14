@@ -481,7 +481,13 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
       );
       expect(cos.status).toBe('FAIL');
       expect(cos.explanation).toContain('SW 1.2(d)');
-      expect(cos.sources).toContainEqual(REC_16);
+      // Task 221 risk 6: SW 21.2(a) in place of the Recommendation 16
+      // Response.
+      expect(cos.sources).toContainEqual({
+        srcId: 'SRC-814',
+        locator: 'APP SW11, SW 21.2, p16',
+      });
+      expect(cos.sources).not.toContainEqual(REC_16);
     },
   );
 
@@ -664,4 +670,308 @@ describe('review215-2: the SW 21.2(a) window and the CoS hint', () => {
       },
     );
   }
+});
+
+// Task 221 (post-merge review of task 215).
+const HC791_SW_21_2 = {
+  srcId: 'SRC-814',
+  locator: 'APP SW11, SW 21.2, p16',
+};
+const REC_16 = {
+  srcId: 'SRC-813',
+  locator: 'Appendix 4, Recommendation 16 Response, p21',
+};
+const grant = (
+  validFrom: string,
+  validTo: string,
+  socCode: string | undefined,
+  extra: Partial<ImmigrationEpisode> = {},
+): ImmigrationEpisode => ({
+  route: 'SKILLED_WORKER',
+  role: 'MAIN',
+  validFrom,
+  validTo,
+  ...(socCode && { socCode }),
+  salary: 26000,
+  ...extra,
+});
+const RULES = [
+  ['ES-TRANSITIONAL-CARE-WORKER', esTransitionalCareWorker, '6135'],
+  ['ES-TRANSITIONAL-HEALTH-EDUCATION', esTransitionalHealthEducation, '6131'],
+] as const;
+const ruleAt = (
+  rule: typeof esTransitionalCareWorker,
+  episodes: ImmigrationEpisode[],
+  simulationDate: string,
+  locale: 'zh-CN' | 'en',
+) =>
+  runRule(rule, { timeline: timeline({ episodes }), simulationDate, locale });
+
+// Problem 3: HC 791 SW 21.2(b) needs the whole 5-year period the candidate
+// counts (the Earned Settlement qualifying residence, cut at the simulation
+// date) as Skilled Worker permission in those jobs.
+describe('task 221 problem 3: the whole 5-year period is in the transitional jobs (SW 21.2(b))', () => {
+  for (const [name, rule, socCode] of RULES) {
+    test.each(['zh-CN', 'en'] as const)(
+      `${name}: earlier time in another job or route fails until it leaves the period (%s)`,
+      (locale) => {
+        const engineer = [
+          grant('2022-01-01', '2023-12-31', '2136', { salary: 35000 }),
+          grant('2024-01-01', '2029-01-01', socCode),
+        ];
+        const during = ruleAt(rule, engineer, '2027-02-01', locale);
+        expect(during).toMatchObject({
+          status: 'FAIL',
+          explanation: expect.stringContaining(
+            locale === 'en'
+              ? 'includes Skilled Worker permission in SOC 2136 from 2022-01-01'
+              : '含 2022-01-01 起 SOC 2136 的 Skilled Worker 许可',
+          ),
+        });
+        expect(during.sources).toContainEqual(HC791_SW_21_2);
+        const es = evaluate({
+          timeline: timeline({ episodes: engineer }),
+          simulationDate: '2027-02-01',
+          locale,
+        }).byRuleSet['earned-settlement-2026-11']!;
+        expect(es.decidedBy ?? []).not.toContain(name);
+        // From 2029-01-01 the 5 years are all in the job, from 2024-01-01.
+        expect(ruleAt(rule, engineer, '2029-01-01', locale).status).toBe(
+          'PASS',
+        );
+
+        const talent = ruleAt(
+          rule,
+          [
+            grant('2021-01-01', '2023-12-31', undefined, {
+              route: 'GLOBAL_TALENT',
+              salary: undefined,
+            }),
+            grant('2024-01-01', '2029-01-01', socCode),
+          ],
+          '2027-02-01',
+          locale,
+        );
+        expect(talent).toMatchObject({
+          status: 'FAIL',
+          explanation: expect.stringContaining(
+            locale === 'en'
+              ? 'not as a Skilled Worker main applicant'
+              : '不是 Skilled Worker 主申请人许可',
+          ),
+        });
+      },
+    );
+
+    test.each(['zh-CN', 'en'] as const)(
+      `${name}: an earlier grant without a SOC code is unknown, not failed (%s)`,
+      (locale) => {
+        const episodes = (first: string | undefined) => [
+          grant('2023-01-01', '2025-12-31', first),
+          grant('2026-01-01', '2029-01-01', socCode, {
+            sponsorshipCertificateDate: '2025-12-01',
+          }),
+        ];
+        const open = ruleAt(rule, episodes(undefined), '2028-01-01', locale);
+        expect(pd(open)).toMatchObject({ status: 'UNKNOWN', ...NO_PD });
+        expect(open.explanation).toContain(
+          locale === 'en'
+            ? 'the SOC 2020 code for the Skilled Worker permission from 2023-01-01'
+            : '2023-01-01 起那段 Skilled Worker 许可的 SOC 2020 代码',
+        );
+        expect(
+          ruleAt(rule, episodes(socCode), '2028-01-01', locale).status,
+        ).toBe('PASS');
+        expect(
+          ruleAt(rule, episodes('2136'), '2028-01-01', locale).status,
+        ).toBe('FAIL');
+      },
+    );
+  }
+});
+
+// Risk 6: without the current SOC code, the period still decides SW 21.2:
+// arriving before the cut-off no longer keeps it open (PD-650 closed).
+describe('task 221 risk 6: SW 21.2(a) decides without the current SOC code', () => {
+  for (const [name, rule] of RULES) {
+    test.each(['zh-CN', 'en'] as const)(
+      `${name}: a CoS from the cut-off fails whatever the job (%s)`,
+      (locale) => {
+        const switched = grant('2025-08-01', '2028-07-31', undefined, {
+          sponsorshipCertificateDate: '2025-07-01',
+        });
+        for (const episodes of [
+          [
+            grant('2023-09-01', '2025-07-31', undefined, {
+              route: 'STUDENT',
+              salary: undefined,
+            }),
+            switched,
+          ],
+          [switched],
+        ]) {
+          const result = ruleAt(rule, episodes, '2026-12-11', locale);
+          expect(result.status).toBe('FAIL');
+          expect(result.explanation).toContain('SW 1.2(d)');
+          expect(result.sources).toContainEqual(HC791_SW_21_2);
+          expect(result.sources).not.toContainEqual(REC_16);
+        }
+        // An earlier job outside the arrangement fails it too.
+        expect(
+          ruleAt(
+            rule,
+            [
+              grant('2024-01-01', '2025-12-31', '2136'),
+              grant('2026-01-01', '2028-12-31', undefined),
+            ],
+            '2027-02-01',
+            locale,
+          ).status,
+        ).toBe('FAIL');
+      },
+    );
+  }
+});
+
+// Codex review of task 221 (review221-1), problem 4: the first grant, from
+// 2025-06-01 with a CoS of 2025-04-01, may have been applied for before the
+// cut-off and may be in this job, so arriving after the cut-off does not
+// settle the Table 3a arrangement on its own.
+describe('review221-1 problem 4: the first grant in the period keeps the Table 3a rule open', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const episodes = (socCode: string | undefined, cos = '2025-04-01') => [
+      grant('2025-06-01', '2027-05-31', socCode, {
+        sponsorshipCertificateDate: cos,
+      }),
+      grant('2027-06-01', '2031-05-31', '6112'),
+    ];
+    const at = (list: ImmigrationEpisode[]) =>
+      ruleAt(esTransitionalHealthEducation, list, '2030-06-01', locale);
+    const open = at(episodes(undefined));
+    expect(pd(open)).toMatchObject({ status: 'UNKNOWN', ...NO_PD });
+    expect(open.explanation).toContain(
+      locale === 'en'
+        ? 'the SOC 2020 code for the Skilled Worker permission from 2025-06-01'
+        : '2025-06-01 起那段 Skilled Worker 许可的 SOC 2020 代码',
+    );
+    // Filling in the job gives the same answer.
+    expect(at(episodes('6112')).status).toBe('UNKNOWN');
+    // A CoS from the cut-off rules the first grant out as well.
+    expect(at(episodes('6112', '2025-05-20')).status).toBe('FAIL');
+  });
+});
+
+// review221-3 problem 4: £24,000 is below the care worker threshold, so a
+// missing SOC code for the earlier grant cannot change the result.
+describe('review221-3 problem 4: a salary below the threshold settles the care worker rule', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const at = (socCode: string | undefined) =>
+      ruleAt(
+        esTransitionalCareWorker,
+        [
+          grant('2022-01-01', '2024-12-31', socCode),
+          grant('2025-01-01', '2029-12-31', '6135', { salary: 24000 }),
+        ],
+        '2027-01-01',
+        locale,
+      );
+    const blank = at(undefined);
+    expect(blank.status).toBe('FAIL');
+    expect(blank.explanation).toContain('£24,000');
+    for (const socCode of ['6135', '2136'])
+      expect(at(socCode).status).toBe('FAIL');
+  });
+});
+
+// review221-5 problem: the dates leave SW 21.2(a) open (the first grant in
+// the period starts after the cut-off, its CoS before it); the answer given
+// for the same filing about the same grants decides it in the reform column
+// too, for care workers and for Table 3a jobs.
+describe('review221-5 problem: the reform column reads the SW 21.2(a) answer', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const at = (soc: string, appliedBefore?: boolean, date = '2030-06-01') =>
+      runRule(
+        soc === '6135'
+          ? esTransitionalCareWorker
+          : esTransitionalHealthEducation,
+        {
+          timeline: timeline({
+            episodes: [
+              grant('2025-06-01', '2028-05-31', soc, {
+                salary: 26000,
+                sponsorshipCertificateDate: '2025-04-01',
+              }),
+              grant('2028-06-01', '2031-05-31', soc, {
+                salary: 26000,
+                sponsorshipCertificateDate: '2028-05-01',
+              }),
+            ],
+            ...(appliedBefore !== undefined && {
+              skilledWorkerFiveYear: {
+                date,
+                refused: false,
+                careEarnings: true,
+                appliedBefore,
+              },
+            }),
+          }),
+          simulationDate: '2030-06-01',
+          locale,
+        },
+      );
+    for (const soc of ['6135', '6112']) {
+      expect(at(soc).status).toBe('UNKNOWN');
+      expect(at(soc, true)).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining(
+          locale === 'en' ? 'As you answered' : '按你的答复',
+        ),
+      });
+      expect(at(soc, false).status).toBe('FAIL');
+      // An answer for another filing date does not count.
+      expect(at(soc, true, '2030-07-01').status).toBe('UNKNOWN');
+    }
+  });
+});
+
+// review221-6 problem: on the last grant's expiry day the current-law
+// projection extends that grant; the answer still concerns the same two
+// grants, so the reform column reads it.
+describe('review221-6 problem: the answer is read on the last grant’s expiry day', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    for (const soc of ['6135', '6112'])
+      for (const [appliedBefore, status] of [
+        [true, 'PASS'],
+        [false, 'FAIL'],
+      ] as const)
+        expect(
+          runRule(
+            soc === '6135'
+              ? esTransitionalCareWorker
+              : esTransitionalHealthEducation,
+            {
+              timeline: timeline({
+                episodes: [
+                  grant('2025-06-01', '2028-05-31', soc, {
+                    salary: 26000,
+                    sponsorshipCertificateDate: '2025-04-01',
+                  }),
+                  grant('2028-06-01', '2030-06-01', soc, {
+                    salary: 26000,
+                    sponsorshipCertificateDate: '2028-05-01',
+                  }),
+                ],
+                skilledWorkerFiveYear: {
+                  date: '2030-06-01',
+                  refused: false,
+                  careEarnings: true,
+                  appliedBefore,
+                },
+              }),
+              simulationDate: '2030-06-01',
+              locale,
+            },
+          ).status,
+        ).toBe(status);
+  });
 });

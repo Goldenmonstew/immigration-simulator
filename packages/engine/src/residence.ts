@@ -427,6 +427,7 @@ export function currentResidence(
     countedTrips = timeline.absences,
     checkLocation = true,
     allowSection3C = false,
+    endsOn,
   }: {
     longResidence?: boolean;
     appliesOn?: Counts;
@@ -435,6 +436,8 @@ export function currentResidence(
     countedTrips?: Absence[];
     checkLocation?: boolean;
     allowSection3C?: boolean;
+    /** The permission held on the day the period is counted back from. */
+    endsOn?: Counts;
   } = {},
 ): CurrentResidence | undefined {
   const trips = timeline.absences
@@ -608,21 +611,32 @@ export function currentResidence(
       const qualifying = reference > lastRecorded ? lastRun! : runAt(reference);
       const start = qualifying.episodes[0]?.validFrom;
       let completion = start && addYears(start, years);
+      let ends = true;
       if (completion && completion <= reference) {
         const result = asOf(qualifying, reference, applied);
         if (result.completion <= reference) {
-          return section3C ? { ...result, reliesOnSection3C: true } : result;
+          const held =
+            reference > lastRecorded
+              ? lastPermission
+              : episodeOn(timeline, reference);
+          if (!endsOn || !held || endsOn(held))
+            return section3C ? { ...result, reliesOnSection3C: true } : result;
+          ends = false;
         }
         completion = result.completion;
       }
       // Between recorded changes the completion date is stable. Recheck
       // each reference during travel, when the number of absent days changes.
+      // A period complete in another permission than `endsOn` waits for the
+      // next change of permission.
       const change = referenceChanges.find((day) => day > reference);
-      reference = absences.some((a) => a.from <= reference && reference < a.to)
-        ? addDays(reference, 1)
-        : completion && change
-          ? earlier(completion, change)
-          : (completion ?? change ?? addDays(reference, 1));
+      reference = !ends
+        ? (change ?? addDays(lastReference, 1))
+        : absences.some((a) => a.from <= reference && reference < a.to)
+          ? addDays(reference, 1)
+          : completion && change
+            ? earlier(completion, change)
+            : (completion ?? change ?? addDays(reference, 1));
       // CR 3.2 fixed windows have to be recalculated for the next filing.
       if (!fixedWindowsMatter) firstPossibleReference = reference;
     }

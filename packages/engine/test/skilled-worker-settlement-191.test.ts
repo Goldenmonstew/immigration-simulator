@@ -222,6 +222,9 @@ function salary(
           validTo: '2027-01-01',
           salary: 31000,
           socCode,
+          // Off the Shortage Occupation List then in force, which this tool
+          // does not hold (task 221 follow-up finding 1).
+          immigrationSalaryList: false,
           skilledWorkerRowE: answers,
         },
       ],
@@ -503,6 +506,9 @@ describe('SW 24.3 row E salary', () => {
         sponsorshipCertificateDate: '2022-12-01',
         socCode,
         salary: pay,
+        // Off the earlier list, which this tool does not hold (task 221
+        // follow-up finding 1).
+        immigrationSalaryList: false,
         skilledWorkerRowE: {
           date: filing,
           qualifying: true,
@@ -717,6 +723,9 @@ describe('SW 24.3 row E salary', () => {
                 validTo: '2027-01-01',
                 socCode: '2114',
                 salary: 30000,
+                // Off the earlier list, which this tool does not hold (task
+                // 221 follow-up finding 1).
+                immigrationSalaryList: false,
                 skilledWorkerRowE: rowE,
               },
             ],

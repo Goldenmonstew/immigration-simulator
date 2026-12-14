@@ -1,11 +1,13 @@
 'use client';
 
+import { Fragment } from 'react';
 import { skilledWorkerChildBirthFields } from '@uk-immigration/engine';
 import type {
   ImmigrationEpisode,
   PersonTimeline,
   SkilledWorkerChildBirth,
   SkilledWorkerFiveYear,
+  SkilledWorkerFiveYearFiling,
   SkilledWorkerRowE,
 } from '@uk-immigration/engine';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
@@ -140,6 +142,40 @@ export function SkilledWorkerChildBirthFields({ form }: { form: FormKit }) {
 
 const pounds = (value: number) => value.toLocaleString('en-GB');
 
+const answeredOn = (entry?: Partial<SkilledWorkerFiveYearFiling>) =>
+  entry?.appliedBefore !== undefined || entry?.careEarnings !== undefined;
+
+/** `answers` with the answers for a filing on `date` changed. */
+function withFiling(
+  answers: SkilledWorkerFiveYear | undefined,
+  date: string,
+  change: Partial<SkilledWorkerFiveYearFiling>,
+): SkilledWorkerFiveYear {
+  if (!answers) return { date, ...change };
+  if (answers.date === date) return { ...answers, ...change };
+  const filings = answers.filings ?? [];
+  const own = filings.find((entry) => entry.date === date);
+  return {
+    ...answers,
+    filings: [
+      ...filings.filter((entry) => entry !== own),
+      { ...own, date, ...change },
+    ].sort((a, b) => a.date.localeCompare(b.date)),
+  };
+}
+
+/**
+ * Drops the dates left unknown; every question back to unknown leaves no
+ * answer to carry to another date (task 221, suggestion 3).
+ */
+function tidyFiveYear(answers: SkilledWorkerFiveYear) {
+  const filings = answers.filings?.filter(answeredOn);
+  const next = { ...answers, filings: filings?.length ? filings : undefined };
+  return next.refused === undefined && !answeredOn(next) && !next.filings
+    ? undefined
+    : next;
+}
+
 /** HC 791 settlement after 5 years, answered for the simulation date. */
 export function SkilledWorkerFiveYearFields({
   form,
@@ -149,21 +185,32 @@ export function SkilledWorkerFiveYearFields({
   principal?: PersonTimeline;
 }) {
   const { t, active, dispatch } = form;
-  const date = active.simulationDate;
   const timeline = principal ?? active.timeline;
   const fields = skilledWorkerFiveYearQuestions(
     timeline,
-    date,
+    active.simulationDate,
     principal ? form.draft.principalScreening : active.screening,
   );
   if (!fields) return null;
+  // The first filing the engine checks, which can follow the simulation
+  // date when a later grant is needed (review221-1 problem 3).
+  const { date } = fields;
   const answers = fields.confirmed;
-  const patch = (change: Partial<SkilledWorkerFiveYear>) =>
+  const stored = timeline.skilledWorkerFiveYear;
+  const save = (next: SkilledWorkerFiveYear) =>
     dispatch({
       type: 'timeline',
       principal: !!principal,
-      patch: { skilledWorkerFiveYear: { ...answers, date, ...change } },
+      patch: { skilledWorkerFiveYear: tidyFiveYear(next) },
     });
+  // The refusal is one answer for every filing date; the other answers are
+  // kept per filing date, whichever simulation date they were given on
+  // (review221-7).
+  const setRefused = (refused: boolean | undefined) =>
+    save({ date, ...stored, refused });
+  const setOn =
+    (on: string) => (change: Partial<SkilledWorkerFiveYearFiling>) =>
+      save(withFiling(stored, on, change));
   const prefix = `${principal ? 'principal-' : ''}sw-five-year`;
   const values = {
     from: cl.values.skilledWorkerEarnedSettlementFrom.value,
@@ -180,14 +227,20 @@ export function SkilledWorkerFiveYearFields({
       (text, [name, value]) => text.replaceAll(`{${name}}`, value),
       t(key),
     );
+  // Answers given only for other filing dates, where this date asks for
+  // its own; the refusal alone is one answer for every date (review221-8
+  // suggestion).
+  const review =
+    (fields.appliedBefore || fields.careEarnings) &&
+    !answeredOn(answers) &&
+    !!stored &&
+    [stored, ...(stored.filings ?? [])].some(answeredOn);
   return (
     <>
       {principal && <p>{t('swFiveYear.principal')}</p>}
       <p>
         {t(
-          timeline.skilledWorkerFiveYear && !answers
-            ? 'swSettlement.reviewDate'
-            : 'swSettlement.filingDate',
+          review ? 'swSettlement.reviewDate' : 'swSettlement.filingDate',
         ).replace('{date}', date)}
       </p>
       {fields.refused &&
@@ -196,7 +249,7 @@ export function SkilledWorkerFiveYearFields({
           `${prefix}-refused`,
           'swFiveYear.refused',
           answers?.refused,
-          (refused) => patch({ refused }),
+          setRefused,
           hint('swFiveYear.refusedHint'),
           values,
         )}
@@ -206,7 +259,7 @@ export function SkilledWorkerFiveYearFields({
           `${prefix}-applied-before`,
           'swFiveYear.appliedBefore',
           answers?.appliedBefore,
-          (appliedBefore) => patch({ appliedBefore }),
+          (appliedBefore) => setOn(date)({ appliedBefore }),
           hint('swFiveYear.appliedBeforeHint'),
           values,
         )}
@@ -216,10 +269,41 @@ export function SkilledWorkerFiveYearFields({
           `${prefix}-care-earnings`,
           'swFiveYear.careEarnings',
           answers?.careEarnings,
-          (careEarnings) => patch({ careEarnings }),
+          (careEarnings) => setOn(date)({ careEarnings }),
           hint('swFiveYear.careEarningsHint'),
           values,
         )}
+      {fields.later.map((later, index) => {
+        // The answers above move the filing the engine checks to a later
+        // date, asked for here (review221-3 problem 1).
+        const at = { ...values, date: later.date };
+        const id = `${prefix}-later-${index}`;
+        return (
+          <Fragment key={later.date}>
+            <p>{t('swFiveYear.laterDate').replace('{date}', later.date)}</p>
+            {later.appliedBefore &&
+              yesNo(
+                form,
+                `${id}-applied-before`,
+                'swFiveYear.appliedBefore',
+                later.confirmed?.appliedBefore,
+                (appliedBefore) => setOn(later.date)({ appliedBefore }),
+                hint('swFiveYear.appliedBeforeHint'),
+                at,
+              )}
+            {later.careEarnings &&
+              yesNo(
+                form,
+                `${id}-care-earnings`,
+                'swFiveYear.careEarnings',
+                later.confirmed?.careEarnings,
+                (careEarnings) => setOn(later.date)({ careEarnings }),
+                hint('swFiveYear.careEarningsHint'),
+                at,
+              )}
+          </Fragment>
+        );
+      })}
     </>
   );
 }

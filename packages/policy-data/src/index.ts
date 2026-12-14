@@ -112,6 +112,7 @@ export {
 } from './data/occupations';
 export { healthEducationTransitionalExamples } from './data/occupations';
 export { immigrationSalaryListOccupations } from './data/immigration-salary-list';
+export { immigrationSalaryListHc590 } from './data/immigration-salary-list-hc590';
 export type { ImmigrationSalaryListEntry } from './data/immigration-salary-list';
 export {
   asylumSupportRepaymentNames,

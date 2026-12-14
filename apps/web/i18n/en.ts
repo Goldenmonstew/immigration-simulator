@@ -17,6 +17,8 @@ const hc791From =
   currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value;
 const islDeletedFrom =
   currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
+const pre2024Rules =
+  currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
 
 export const en: Record<keyof typeof zhCN, string> = {
   ...machineEn,
@@ -55,6 +57,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The transitional arrangement for care workers and Appendix Skilled Occupations Table 3a jobs needs the period to include a grant applied for before {cutoff} (SW 21.2(a)). Asked only when the permission start and Certificate of Sponsorship (CoS) dates do not settle it.',
   'swFiveYear.careEarnings':
     'In the {months} months to the filing date of {date}, did you earn at least £{earnings} from your sponsor?',
+  'swFiveYear.laterDate':
+    'With the answers above, the filing date checked moves to {date}. Confirm these details for that date, or leave them unknown if you cannot confirm them yet.',
   'swFiveYear.careEarningsHint':
     'Count earnings as in SW 23A.5–23A.7. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under those paragraphs.',
   'swRowE.principal': 'Principal applicant’s settlement salary',
@@ -371,9 +375,11 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Immigration route held when settlement was granted',
   'episodes.immigrationSalaryList':
     'Was the job on the Immigration Salary List for this grant?',
-  'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
+  'episodes.immigrationSalaryListHint': `The Immigration Salary List is a government list of occupations; jobs on it can use a lower salary threshold. Check your SOC code against the version in force when this CoS was issued, including any regional or job conditions in the entry; for a CoS issued before ${pre2024Rules}, that is the Appendix Shortage Occupation List then in force. Leave it blank if unsure: the simulator infers what it can from the SOC code and the list entry and marks the rest as to be confirmed. HC 791 deletes the list from ${islDeletedFrom}; for a settlement application made on or after that date, a "yes" or "no" is still checked under each reading of the rules and marked as to be confirmed where they may give different results.`,
   'episodes.immigrationSalaryListLink':
     'See Appendix Immigration Salary List (GOV.UK)',
+  'episodes.immigrationSalaryListHc590Link':
+    'See Appendix Immigration Salary List as HC 590 inserted it, in force on this CoS date (GOV.UK)',
   'episodes.dependantOf': 'Dependant relationship',
   'episodes.partnerDependant': 'Partner dependant (principal is your partner)',
   'episodes.childDependant': 'Child dependant (principal is your parent)',

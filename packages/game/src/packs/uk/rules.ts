@@ -28,10 +28,16 @@ export type UkRules = EvaluationAdapter<
 export const settlementNotRefused = (
   timeline: GameState['timeline'],
   date: IsoDate,
-): GameState['timeline'] =>
-  skilledWorkerFiveYearFields(timeline, date)?.refused
-    ? { ...timeline, skilledWorkerFiveYear: { date, refused: false } }
+): GameState['timeline'] => {
+  // Answered for the filing the engine checks, which can follow `date`.
+  const fields = skilledWorkerFiveYearFields(timeline, date);
+  return fields?.refused
+    ? {
+        ...timeline,
+        skilledWorkerFiveYear: { date: fields.date, refused: false },
+      }
     : timeline;
+};
 
 function taxYearOf(date: IsoDate) {
   const year = Number(date.slice(0, 4)) - (date.slice(5) < '04-06' ? 1 : 0);

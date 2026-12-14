@@ -7,6 +7,7 @@ import {
 } from '@uk-immigration/policy-data';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { DateStep } from '../app/uk/simulate/steps/date';
+import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
 import { SkilledWorkerFiveYearFields } from '../app/uk/simulate/steps/skilled-worker-settlement';
 import { ResultView } from '../components/result-view';
 import { t } from '../i18n';
@@ -21,6 +22,7 @@ import {
 } from '../lib/questionnaire';
 import type { Draft } from '../lib/questionnaire';
 import { linkedResultDraft } from '../lib/share';
+import { sourceUrls } from '../lib/sources';
 import { ukModule } from '../lib/uk-module';
 import {
   decodeDraft,
@@ -352,7 +354,7 @@ test.each(locales)(
   },
 );
 
-test('a moved simulation date keeps the answers with their date and asks again', () => {
+test('a moved simulation date keeps the answers with their date; the refusal counts on every date', () => {
   const draft = worker();
   draft.timeline.skilledWorkerFiveYear = { date: '2027-06-30', refused: false };
   const moved = draftReducer(draft, { type: 'date', date: '2027-06-01' });
@@ -361,12 +363,26 @@ test('a moved simulation date keeps the answers with their date and asks again',
     date: '2027-06-30',
     refused: false,
   });
+  // One refusal answer for every filing date (review221-7).
   expect(
     runSimulation(activeUkAnswers(shared), 'en').byRuleSet[CL]!.rules.find(
       (rule) => rule.id === 'CL-SW-ONE-OFF',
     )?.status,
-  ).toBe('UNKNOWN');
-  expect(renderToStaticMarkup(<DateStep form={form(shared)} />)).toContain(
+  ).toBe('PASS');
+  const markup = renderToStaticMarkup(<DateStep form={form(shared)} />);
+  expect(markup).not.toContain(
+    'Your earlier answers were for a different date.',
+  );
+  expect(markup).toContain('<option value="no" selected="">');
+  // The earnings answered for another filing date are asked again.
+  const care = careWorker();
+  care.timeline.skilledWorkerFiveYear = {
+    date: '2028-03-01',
+    refused: false,
+    careEarnings: true,
+  };
+  const later = draftReducer(care, { type: 'date', date: '2028-04-01' });
+  expect(renderToStaticMarkup(<DateStep form={form(later)} />)).toContain(
     'Your earlier answers were for a different date.',
   );
   // Before the reform date the question is not asked and nothing is shared.
@@ -682,6 +698,1071 @@ describe('review215-2', () => {
       const hint = t('episodes.immigrationSalaryListHint', locale);
       expect(hint).toContain('HC 791');
       expect(hint).toContain(cl.values.skilledWorkerIslDeletedFrom.value);
+    },
+  );
+});
+
+// Task 221: the post-merge review of task 215.
+describe('task 221', () => {
+  const selects = (draft: Draft, locale: Locale = 'en') =>
+    [
+      ...renderToStaticMarkup(<DateStep form={form(draft, locale)} />).matchAll(
+        /<select id="(sw-five-year-[a-z-]+)"/g,
+      ),
+    ].map((match) => match[1]);
+
+  // Problem 1: a further grant replaces the earlier one, so the questions and
+  // the sharing filter follow the permissions the engine reads.
+  test.each(locales)(
+    'problem 1: the questions and the shared answers follow the replaced permissions (%s)',
+    (locale) => {
+      const moved = base('2027-06-01');
+      moved.timeline.episodes = [
+        job('2022-01-01', '2027-01-01', 35000),
+        job('2022-06-01', '2027-06-01', 26000, '6135'),
+      ];
+      expect(selects(moved, locale)).toEqual([
+        'sw-five-year-refused',
+        'sw-five-year-care-earnings',
+      ]);
+      moved.timeline.skilledWorkerFiveYear = {
+        date: '2027-06-01',
+        refused: false,
+        careEarnings: true,
+      };
+      expect(
+        readBacks(moved, locale, ['CL-SW-FIVE-YEAR', 'CL-SW-ONE-OFF']),
+      ).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+
+      const renewed = base('2027-08-01');
+      renewed.timeline.episodes = [
+        job('2021-01-01', '2028-01-01', 60000),
+        job('2027-06-01', '2030-06-01', 60000),
+      ];
+      expect(selects(renewed, locale)).toEqual([]);
+      renewed.timeline.skilledWorkerFiveYear = {
+        date: '2027-08-01',
+        refused: false,
+      };
+      const late = readBacks(renewed, locale, ['CL-SW-ONE-OFF'], false);
+      expect(late.rules[0]?.status).toBe('FAIL');
+    },
+  );
+
+  // Suggestion 3: setting every question back to unknown clears the answers,
+  // so a later change of date does not ask to confirm them again.
+  test('suggestion 3: all answers back to unknown leave nothing to review', () => {
+    const select = (draft: Draft, dispatch = vi.fn()) => {
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, 'en', dispatch),
+      });
+      return (function find(
+        node: unknown,
+      ): { props: Record<string, unknown> } | undefined {
+        if (!node || typeof node !== 'object') return undefined;
+        const props = (node as { props?: Record<string, unknown> }).props;
+        if (props?.id === 'sw-five-year-care-earnings' && props.onChange)
+          return node as { props: Record<string, unknown> };
+        const children = props?.children;
+        for (const child of Array.isArray(children) ? children : [children]) {
+          const found = find(child);
+          if (found) return found;
+        }
+        return undefined;
+      })(element);
+    };
+    const reset = (answers: Draft['timeline']['skilledWorkerFiveYear']) => {
+      const draft = careWorker();
+      draft.timeline.skilledWorkerFiveYear = answers;
+      const dispatch = vi.fn();
+      (select(draft, dispatch)!.props.onChange as (event: unknown) => void)({
+        target: { value: '' },
+      });
+      return draftReducer(draft, dispatch.mock.calls[0][0]);
+    };
+    const cleared = reset({ date: '2028-03-01', careEarnings: true });
+    expect(cleared.timeline.skilledWorkerFiveYear).toBeUndefined();
+    cleared.simulationDate = '2028-04-01';
+    const markup = renderToStaticMarkup(<DateStep form={form(cleared)} />);
+    expect(markup).not.toContain(
+      'Your earlier answers were for a different date',
+    );
+    // Another answer still given is kept.
+    expect(
+      reset({ date: '2028-03-01', refused: false, careEarnings: true }).timeline
+        .skilledWorkerFiveYear,
+    ).toEqual({ date: '2028-03-01', refused: false });
+  });
+
+  // Problem 4: the list question points to the earlier Shortage Occupation
+  // List for a CoS from before 2024-04-04.
+  test.each(locales)(
+    'problem 4: the list question hint names the earlier list (%s)',
+    (locale) => {
+      const hint = t('episodes.immigrationSalaryListHint', locale);
+      expect(hint).toContain('Appendix Shortage Occupation List');
+      expect(hint).toContain(cl.values.skilledWorkerPre2024RulesBefore.value);
+    },
+  );
+});
+
+// Codex review of task 221 (review221-1).
+describe('review221-1', () => {
+  // Problem 3: the care worker's salary of £23,000 on 2027-01-28 is below row
+  // A, so the candidate files on 2027-02-01 under the next grant; the
+  // questions, the saved answers and the shared answers use that date.
+  const moved = () => {
+    const draft = base('2027-01-28');
+    draft.timeline.episodes = [
+      job('2022-02-01', '2027-01-31', 23000, '6135'),
+      job('2027-02-01', '2030-01-31', 26500, '6135'),
+    ];
+    return draft;
+  };
+  test.each(locales)(
+    'problem 3: the answers are asked, saved and shared for the filing date used (%s)',
+    (locale) => {
+      const markup = renderToStaticMarkup(
+        <DateStep form={form(moved(), locale)} />,
+      );
+      expect(markup).toContain(
+        locale === 'en'
+          ? 'In the 12 months to the filing date of 2027-02-01'
+          : '截至递交日 2027-02-01 的 12 个月里',
+      );
+      const dispatch = vi.fn();
+      const element = SkilledWorkerFiveYearFields({
+        form: form(moved(), locale, dispatch),
+      });
+      const select = (function find(
+        node: unknown,
+      ): { props: Record<string, unknown> } | undefined {
+        if (!node || typeof node !== 'object') return undefined;
+        const props = (node as { props?: Record<string, unknown> }).props;
+        if (props?.id === 'sw-five-year-care-earnings' && props.onChange)
+          return node as { props: Record<string, unknown> };
+        const children = props?.children;
+        for (const child of Array.isArray(children) ? children : [children]) {
+          const found = find(child);
+          if (found) return found;
+        }
+        return undefined;
+      })(element);
+      (select!.props.onChange as (event: unknown) => void)({
+        target: { value: 'yes' },
+      });
+      expect(dispatch.mock.calls[0][0].patch.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        careEarnings: true,
+      });
+
+      const answered = moved();
+      answered.timeline.skilledWorkerFiveYear = {
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: true,
+      };
+      const read = readBacks(answered, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+      });
+      expect(read.rules.map((r) => r?.status)).toEqual(['PASS', 'PASS']);
+    },
+  );
+});
+
+// Codex review of task 221, round 2 (review221-2).
+describe('review221-2', () => {
+  /** The select `id` in a rendered element tree. */
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  // Problem 2: answering in order keeps the questions on 2027-02-01, even
+  // after a "no" on the earnings moves the filing to the next grant.
+  test.each(locales)(
+    'problem 2: the date and the answers stay put while answering (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      const select = (id: string) =>
+        node(SkilledWorkerFiveYearFields({ form: form(draft, locale) }), id);
+      // Through the component's own callback and the reducer.
+      const answer = (id: string, value: string) => {
+        const dispatch = vi.fn();
+        const element = SkilledWorkerFiveYearFields({
+          form: form(draft, locale, dispatch),
+        });
+        (node(element, id)!.props.onChange as (event: unknown) => void)({
+          target: { value },
+        });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      answer('sw-five-year-refused', 'no');
+      answer('sw-five-year-care-earnings', 'no');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+      });
+      expect(select('sw-five-year-care-earnings')!.props.value).toBe('no');
+      expect(
+        renderToStaticMarkup(<DateStep form={form(draft, locale)} />),
+      ).toContain('2027-02-01');
+      answer('sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: true,
+      });
+      const read = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(read).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        pathwayYears: 5,
+      });
+    },
+  );
+});
+
+// Codex review of task 221, round 3 (review221-3).
+describe('review221-3', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  // Problem 1: after a "no" on the earnings for 2027-02-01, the engine checks
+  // 2027-02-15; its earnings are asked as a later filing and kept apart.
+  test.each(locales)(
+    'problem 1: the later filing the engine checks is asked (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      const render = (dispatch = vi.fn()) =>
+        SkilledWorkerFiveYearFields({ form: form(draft, locale, dispatch) });
+      const answer = (id: string, value: string) => {
+        const dispatch = vi.fn();
+        (
+          node(render(dispatch), id)!.props.onChange as (event: unknown) => void
+        )({ target: { value } });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      const later = 'sw-five-year-later-0-care-earnings';
+      answer('sw-five-year-refused', 'no');
+      expect(node(render(), later)).toBeUndefined();
+      answer('sw-five-year-care-earnings', 'no');
+      expect(node(render(), later)).toBeDefined();
+      expect(renderToStaticMarkup(<>{render()}</>)).toContain('2027-02-15');
+      answer(later, 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        filings: [{ date: '2027-02-15', careEarnings: true }],
+      });
+      expect(node(render(), 'sw-five-year-care-earnings')!.props.value).toBe(
+        'no',
+      );
+      const read = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'PASS' }],
+      });
+    },
+  );
+
+  // Problem 1: on 2027-01-26, before the reform date, the engine checks row
+  // A on 2027-02-01, so the earnings question is asked for that date.
+  test.each(locales)(
+    'problem 1: a candidate after the reform date is asked (%s)',
+    (locale) => {
+      const draft = base('2027-01-26');
+      draft.timeline.episodes = [
+        job('2022-01-15', '2027-01-31', 23000, '6135'),
+        job('2027-02-01', '2030-01-31', 29000, '6135'),
+      ];
+      const markup = renderToStaticMarkup(
+        <>{SkilledWorkerFiveYearFields({ form: form(draft, locale) })}</>,
+      );
+      expect(markup).toContain('id="sw-five-year-care-earnings"');
+      expect(markup).toContain('2027-02-01');
+      expect(markup).not.toContain('id="sw-five-year-refused"');
+    },
+  );
+});
+
+// Codex review of task 221, round 4 (review221-4).
+describe('review221-4', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  // Problem: answers for 2028-12-04, after the last recorded grant, reach
+  // the result page and both links as the questionnaire took them.
+  test.each(locales)(
+    'problem: answers for a filing after the last grant are kept (%s)',
+    (locale) => {
+      let draft = base('2027-06-01');
+      draft.timeline.episodes = [
+        job('2022-01-01', '2023-12-31', 26000),
+        job('2024-01-01', '2027-12-31', 26000, '6135'),
+      ];
+      const answer = (id: string, value: string) => {
+        const dispatch = vi.fn();
+        const element = SkilledWorkerFiveYearFields({
+          form: form(draft, locale, dispatch),
+        });
+        (node(element, id)!.props.onChange as (event: unknown) => void)({
+          target: { value },
+        });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      answer('sw-five-year-refused', 'no');
+      answer('sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2028-12-04',
+        refused: false,
+        careEarnings: true,
+      });
+      const read = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'PASS' }],
+      });
+    },
+  );
+
+  // Risk 1: moving the simulation date to the later filing already answered
+  // keeps its answers on the result page and both links.
+  test.each(locales)(
+    'risk 1: a later filing answered before stays answered (%s)',
+    (locale) => {
+      const draft = base('2027-02-15');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft.timeline.skilledWorkerFiveYear = {
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        filings: [{ date: '2027-02-15', careEarnings: true }],
+      };
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, locale),
+      });
+      expect(node(element, 'sw-five-year-refused')!.props.value).toBe('no');
+      expect(node(element, 'sw-five-year-care-earnings')!.props.value).toBe(
+        'yes',
+      );
+      const read = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+    },
+  );
+
+  // Suggestion: the list link follows the CoS date, HC 590's text for a CoS
+  // from 2024-04-04 to 2024-10-07, SRC-019 otherwise.
+  test.each(locales)(
+    'suggestion: the list link follows the CoS date (%s)',
+    (locale) => {
+      const markup = (cos?: string) => {
+        const draft = base('2026-06-01');
+        draft.timeline.episodes = [
+          {
+            ...job('2024-07-01', '2027-06-30', 40000, '2112'),
+            ...(cos && { sponsorshipCertificateDate: cos }),
+          },
+        ];
+        return renderToStaticMarkup(
+          <EpisodesStep form={form(draft, locale)} />,
+        );
+      };
+      const hc590 = `${sourceUrls['SRC-060']}#insertion-of-appendix-immigration-salary-list`;
+      expect(markup('2024-06-01')).toContain(`href="${hc590}"`);
+      expect(markup('2024-06-01')).toContain(
+        t('episodes.immigrationSalaryListHc590Link', locale),
+      );
+      for (const cos of [undefined, '2024-03-01', '2024-10-08', '2025-08-01']) {
+        expect(markup(cos)).toContain(`href="${sourceUrls['SRC-019']}"`);
+        expect(markup(cos)).not.toContain(hc590);
+      }
+    },
+  );
+});
+
+// Codex review of task 221, round 5 (review221-5).
+describe('review221-5', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  // Problem: the SW 21.2(a) answer the questionnaire takes also decides the
+  // reform column, on the result page and both links.
+  test.each(locales)(
+    'problem: the reform column reads the SW 21.2(a) answer (%s)',
+    (locale) => {
+      for (const [value, status] of [
+        ['yes', 'PASS'],
+        ['no', 'FAIL'],
+      ] as const) {
+        let draft = base('2030-06-01');
+        draft.timeline.episodes = [
+          {
+            ...job('2025-06-01', '2028-05-31', 26000, '6135'),
+            sponsorshipCertificateDate: '2025-04-01',
+          },
+          {
+            ...job('2028-06-01', '2031-05-31', 26000, '6135'),
+            sponsorshipCertificateDate: '2028-05-01',
+          },
+        ];
+        const answer = (id: string, choice: string) => {
+          const dispatch = vi.fn();
+          const element = SkilledWorkerFiveYearFields({
+            form: form(draft, locale, dispatch),
+          });
+          (node(element, id)!.props.onChange as (event: unknown) => void)({
+            target: { value: choice },
+          });
+          draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+        };
+        answer('sw-five-year-refused', 'no');
+        answer('sw-five-year-care-earnings', 'yes');
+        answer('sw-five-year-applied-before', value);
+        readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+        const encoded = encodeDraft(draft);
+        // readBacks keeps the stored local draft.
+        for (const answers of [
+          draft,
+          draftStorage().draft!,
+          ...['s', 'draft'].map(
+            (key) => linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+          ),
+        ])
+          expect(
+            runSimulation(activeUkAnswers(answers), locale).byRuleSet[
+              'earned-settlement-2026-11'
+            ]!.rules.find((r) => r.id === 'ES-TRANSITIONAL-CARE-WORKER')
+              ?.status,
+          ).toBe(status);
+      }
+    },
+  );
+
+  // Risk 1: on 2027-02-15, a later filing of the answers given on
+  // 2027-02-01, editing the refusal and the earnings there keeps the
+  // 2027-02-01 answers, which count again once that date is chosen back.
+  test.each(locales)(
+    'risk 1: editing on a later filing keeps the first date (%s)',
+    (locale) => {
+      let draft = base('2027-02-15');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft.timeline.skilledWorkerFiveYear = {
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        filings: [{ date: '2027-02-15', careEarnings: true }],
+      };
+      const answer = (id: string, choice: string) => {
+        const dispatch = vi.fn();
+        const element = SkilledWorkerFiveYearFields({
+          form: form(draft, locale, dispatch),
+        });
+        (node(element, id)!.props.onChange as (event: unknown) => void)({
+          target: { value: choice },
+        });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      answer('sw-five-year-refused', 'yes');
+      answer('sw-five-year-refused', 'no');
+      answer('sw-five-year-care-earnings', 'no');
+      answer('sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        filings: [{ date: '2027-02-15', careEarnings: true }],
+      });
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-01' });
+      const read = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+    },
+  );
+});
+
+// Codex review of task 221, round 6 (review221-6).
+describe('review221-6', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const answerOn = (
+    draft: Draft,
+    locale: Locale,
+    id: string,
+    value: string,
+  ) => {
+    const dispatch = vi.fn();
+    const element = SkilledWorkerFiveYearFields({
+      form: form(draft, locale, dispatch),
+    });
+    (node(element, id)!.props.onChange as (event: unknown) => void)({
+      target: { value },
+    });
+    return draftReducer(draft, dispatch.mock.calls[0][0]);
+  };
+
+  // Problem: on the last grant's expiry day the SW 21.2(a) answer reaches the
+  // reform column, on the result page and both links.
+  test.each(locales)(
+    'problem: the answer counts on the last grant’s expiry day (%s)',
+    (locale) => {
+      for (const [value, status] of [
+        ['yes', 'PASS'],
+        ['no', 'FAIL'],
+      ] as const) {
+        let draft = base('2030-06-01');
+        draft.timeline.episodes = [
+          {
+            ...job('2025-06-01', '2028-05-31', 26000, '6135'),
+            sponsorshipCertificateDate: '2025-04-01',
+          },
+          {
+            ...job('2028-06-01', '2030-06-01', 26000, '6135'),
+            sponsorshipCertificateDate: '2028-05-01',
+          },
+        ];
+        draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+        draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'yes');
+        draft = answerOn(draft, locale, 'sw-five-year-applied-before', value);
+        readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+        const encoded = encodeDraft(draft);
+        for (const answers of [
+          draft,
+          draftStorage().draft!,
+          ...['s', 'draft'].map(
+            (key) => linkedResultDraft(ukModule, `#${key}=${encoded}`)!.draft!,
+          ),
+        ])
+          expect(
+            runSimulation(activeUkAnswers(answers), locale).byRuleSet[
+              'earned-settlement-2026-11'
+            ]!.rules.find((r) => r.id === 'ES-TRANSITIONAL-CARE-WORKER')
+              ?.status,
+          ).toBe(status);
+      }
+    },
+  );
+
+  // Risk: answered on 2027-02-01 with the earnings "no", the questionnaire
+  // asks next for 2027-02-15; moving the simulation date there and
+  // answering it for the first time adds that filing's answer and keeps the
+  // 2027-02-01 answers, which count again once that date is chosen back.
+  test.each(locales)(
+    'risk: a first answer on a later filing keeps the first date (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-15' });
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        filings: [{ date: '2027-02-15', careEarnings: true }],
+      });
+      const at15 = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(at15).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-01' });
+      const read = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+    },
+  );
+
+  // Coordinator's follow-up: before any answer on 2027-02-15, the refusal
+  // answered on 2027-02-01 shows there and counts, alike on the result page
+  // and both links.
+  test.each(locales)(
+    'follow-up: the shared refusal shows on a later filing not yet answered (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-15' });
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, locale),
+      });
+      expect(node(element, 'sw-five-year-refused')!.props.value).toBe('no');
+      expect(node(element, 'sw-five-year-care-earnings')!.props.value).toBe('');
+      expect(readBacks(draft, locale, ['CL-SW-ONE-OFF'])).toMatchObject({
+        rules: [{ id: 'CL-SW-ONE-OFF', status: 'PASS' }],
+      });
+    },
+  );
+});
+
+// Codex review of task 221, round 7 (review221-7).
+describe('review221-7', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const value = (answer?: boolean) =>
+    answer === undefined ? '' : answer ? 'yes' : 'no';
+  const MONTHS = cl.values.skilledWorkerCareEarningsMonths.value;
+
+  // Three care worker grants: after a "no" on the earnings for a filing, the
+  // engine checks the next grant's start.
+  const [D1, D2, D3] = ['2027-02-01', '2027-02-15', '2027-02-20'];
+  const next: Record<string, string> = { [D1]: D2, [D2]: D3 };
+  const start = () => {
+    const draft = base(D1);
+    draft.timeline.episodes = [
+      job('2022-02-01', '2027-02-14', 26500, '6135'),
+      job('2027-02-15', '2027-02-19', 26500, '6135'),
+      job('2027-02-20', '2030-02-19', 26500, '6135'),
+    ];
+    return draft;
+  };
+  type Model = { refused?: boolean; earnings: Record<string, boolean> };
+
+  /** Invariants (a)–(c) for the answers given so far (`model`). */
+  const check = (draft: Draft, locale: Locale, model: Model) => {
+    // The filings the engine checks from the simulation date, in order.
+    const chain = [draft.simulationDate];
+    while (model.earnings[chain.at(-1)!] === false && next[chain.at(-1)!])
+      chain.push(next[chain.at(-1)!]);
+    const element = SkilledWorkerFiveYearFields({ form: form(draft, locale) });
+    const markup = renderToStaticMarkup(<>{element}</>);
+    // (a) The refusal shows its one stored answer.
+    expect(node(element, 'sw-five-year-refused')!.props.value).toBe(
+      value(model.refused),
+    );
+    // (b) Exactly the earnings questions of those filings, in order, each
+    // with the answer for its own date.
+    chain.forEach((date, index) => {
+      const id = index
+        ? `sw-five-year-later-${index - 1}-care-earnings`
+        : 'sw-five-year-care-earnings';
+      expect(node(element, id)!.props.value).toBe(value(model.earnings[date]));
+      if (index)
+        expect(markup).toContain(
+          t('swFiveYear.laterDate', locale).replace('{date}', date),
+        );
+    });
+    expect(
+      node(element, `sw-five-year-later-${chain.length - 1}-care-earnings`),
+    ).toBeUndefined();
+    // (c) The answers are stored per filing date.
+    const stored = draft.timeline.skilledWorkerFiveYear;
+    expect(stored?.refused).toBe(model.refused);
+    expect(
+      Object.fromEntries(
+        (stored ? [stored, ...(stored.filings ?? [])] : []).flatMap((entry) =>
+          entry.careEarnings === undefined
+            ? []
+            : [[entry.date, entry.careEarnings]],
+        ),
+      ),
+    ).toEqual(model.earnings);
+    // (a)–(c) The result page, the local draft, #s and #draft read them
+    // alike: the same refusal on every date, and the earnings of the last
+    // filing checked, or of the first once none can be used.
+    const read = readBacks(draft, locale, ['CL-SW-FIVE-YEAR', 'CL-SW-ONE-OFF']);
+    expect(read.rules[1]?.status).toBe(
+      model.refused === undefined ? 'UNKNOWN' : model.refused ? 'FAIL' : 'PASS',
+    );
+    const assessed =
+      model.refused || model.earnings[chain.at(-1)!] === false
+        ? chain[0]
+        : chain.at(-1)!;
+    expect(read.rules[0]?.explanation).toContain(
+      locale === 'en'
+        ? `${MONTHS} months to ${assessed}`
+        : `截至 ${assessed} 的 ${MONTHS} 个月内`,
+    );
+  };
+
+  type Step =
+    { date: string } | { refused: boolean } | { earnings: boolean; on: string };
+  const walk = (locale: Locale, steps: Step[]) => {
+    let draft = start();
+    const model: Model = { earnings: {} };
+    check(draft, locale, model);
+    for (const step of steps) {
+      if ('date' in step)
+        draft = draftReducer(draft, { type: 'date', date: step.date });
+      else {
+        const dispatch = vi.fn();
+        const element = SkilledWorkerFiveYearFields({
+          form: form(draft, locale, dispatch),
+        });
+        let id = 'sw-five-year-refused';
+        if ('earnings' in step) {
+          // The question for that filing date in the current chain.
+          const dates = [draft.simulationDate];
+          while (model.earnings[dates.at(-1)!] === false && next[dates.at(-1)!])
+            dates.push(next[dates.at(-1)!]);
+          const index = dates.indexOf(step.on);
+          expect(index).toBeGreaterThanOrEqual(0);
+          id = index
+            ? `sw-five-year-later-${index - 1}-care-earnings`
+            : 'sw-five-year-care-earnings';
+          model.earnings[step.on] = step.earnings;
+        } else model.refused = step.refused;
+        const answer = 'earnings' in step ? step.earnings : step.refused;
+        (node(element, id)!.props.onChange as (event: unknown) => void)({
+          target: { value: value(answer) },
+        });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      }
+      check(draft, locale, model);
+    }
+  };
+
+  // Risk 1, then risk 2: a refusal first answered on a later filing date
+  // counts at once; the earnings "no" there asks for the third date.
+  test.each(locales)('risks 1 and 2: refusal first (%s)', (locale) =>
+    walk(locale, [
+      { refused: false },
+      { earnings: false, on: D1 },
+      { date: D2 },
+      { refused: true },
+      { date: D1 },
+      { date: D2 },
+      { refused: false },
+      { earnings: false, on: D2 },
+      { earnings: true, on: D3 },
+      { date: D3 },
+      { date: D1 },
+    ]),
+  );
+
+  // Risk 2, then risk 1: the earnings first, every date answered "no", the
+  // refusal answered on the last date and changed on the first.
+  test.each(locales)('risks 2 and 1: earnings first (%s)', (locale) =>
+    walk(locale, [
+      { earnings: false, on: D1 },
+      { date: D2 },
+      { earnings: false, on: D2 },
+      { earnings: false, on: D3 },
+      { date: D3 },
+      { refused: true },
+      { date: D1 },
+      { refused: false },
+      { earnings: true, on: D3 },
+      { date: D2 },
+    ]),
+  );
+});
+
+// Review of task 221, round 8 (review221-8, Gemini 4 Neon via agy).
+describe('review221-8', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const answerOn = (
+    draft: Draft,
+    locale: Locale,
+    id: string,
+    value: string,
+  ) => {
+    const dispatch = vi.fn();
+    const element = SkilledWorkerFiveYearFields({
+      form: form(draft, locale, dispatch),
+    });
+    (node(element, id)!.props.onChange as (event: unknown) => void)({
+      target: { value },
+    });
+    return draftReducer(draft, dispatch.mock.calls[0][0]);
+  };
+  const MONTHS = cl.values.skilledWorkerCareEarningsMonths.value;
+  const earnings = (locale: Locale, date: string) =>
+    locale === 'en'
+      ? `${MONTHS} months to ${date}`
+      : `截至 ${date} 的 ${MONTHS} 个月内`;
+
+  // Problem: the earnings answered for the earliest filing (2028-02-02) are
+  // not asked on 2027-06-01, before the 5 years are complete, and are not
+  // read there; they stay in the local draft and both links and count again
+  // once 2028-02-02 is chosen back.
+  test.each(locales)(
+    'problem: answers for a projected filing count from its date (%s)',
+    (locale) => {
+      let draft = base('2028-02-02');
+      draft.timeline.episodes = [
+        job('2023-03-01', '2029-02-28', 28000, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject({
+        pathwayYears: 10,
+        rules: [{ status: 'FAIL' }],
+      });
+      draft = draftReducer(draft, { type: 'date', date: '2027-06-01' });
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, locale),
+      });
+      expect(node(element, 'sw-five-year-refused')!.props.value).toBe('no');
+      expect(node(element, 'sw-five-year-care-earnings')).toBeUndefined();
+      const projected = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(projected).toMatchObject({
+        pathwayYears: 5,
+        rules: [{ status: 'UNKNOWN' }],
+      });
+      expect(projected.rules[0]?.explanation).toContain(
+        earnings(locale, '2028-02-02'),
+      );
+      draft = draftReducer(draft, { type: 'date', date: '2028-02-02' });
+      expect(
+        node(
+          SkilledWorkerFiveYearFields({ form: form(draft, locale) }),
+          'sw-five-year-care-earnings',
+        )!.props.value,
+      ).toBe('no');
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject({
+        pathwayYears: 10,
+        rules: [{ status: 'FAIL' }],
+      });
+    },
+  );
+  // Risk 2: the earnings "no" on 2027-05-20 moves the filing to 2027-06-02,
+  // after the last recorded grant (renewal assumed). Its answer stays in
+  // both links made on another, unanswered date and counts again once
+  // 2027-05-20 is chosen back.
+  test.each(locales)(
+    'risk 2: answers for a filing after the last grant stay in the links (%s)',
+    (locale) => {
+      let draft = base('2027-05-20');
+      draft.timeline.episodes = [
+        job('2022-05-20', '2027-06-01', 26500, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      draft = answerOn(
+        draft,
+        locale,
+        'sw-five-year-later-0-care-earnings',
+        'yes',
+      );
+      const stored = {
+        date: '2027-05-20',
+        refused: false,
+        careEarnings: false,
+        filings: [{ date: '2027-06-02', careEarnings: true }],
+      };
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual(stored);
+      const filed = {
+        pathwayYears: 5,
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'PASS' }],
+      };
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject(
+        filed,
+      );
+      draft = draftReducer(draft, { type: 'date', date: '2027-05-21' });
+      // readBacks checks that both links keep every answer.
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject({
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'UNKNOWN' }],
+      });
+      const encoded = encodeDraft(draft);
+      for (const key of ['s', 'draft']) {
+        const linked = linkedResultDraft(
+          ukModule,
+          `#${key}=${encoded}`,
+        )!.draft!;
+        expect(linked.timeline.skilledWorkerFiveYear).toEqual(stored);
+        const back = draftReducer(linked, { type: 'date', date: '2027-05-20' });
+        const column = runSimulation(activeUkAnswers(back), locale).byRuleSet[
+          CL
+        ]!;
+        expect(column).toMatchObject({
+          pathwayYears: 5,
+          earliestDate: '2027-06-02',
+        });
+        expect(
+          column.rules.find((rule) => rule.id === 'CL-SW-FIVE-YEAR')?.status,
+        ).toBe('PASS');
+      }
+    },
+  );
+  // Suggestion: where only the refusal, one answer for every date, is
+  // asked, no prompt says the answers were for another date.
+  test.each(locales)(
+    'suggestion: no other-date prompt over the refusal alone (%s)',
+    (locale) => {
+      const draft = base('2027-06-01');
+      draft.timeline.episodes = [
+        job('2023-03-01', '2029-02-28', 28000, '6135'),
+      ];
+      draft.timeline.skilledWorkerFiveYear = {
+        date: '2028-02-02',
+        refused: false,
+        careEarnings: false,
+      };
+      const markup = (date: string) => {
+        const moved = draftReducer(draft, { type: 'date', date });
+        return renderToStaticMarkup(
+          <>{SkilledWorkerFiveYearFields({ form: form(moved, locale) })}</>,
+        );
+      };
+      const review = t('swSettlement.reviewDate', locale).split('{date}')[0];
+      expect(markup('2027-06-01')).not.toContain(review);
+      expect(markup('2027-06-01')).toContain(
+        t('swSettlement.filingDate', locale).replace('{date}', '2027-06-01'),
+      );
+      // A date asking for its own earnings still says so.
+      expect(markup('2028-03-01')).toContain(review);
     },
   );
 });

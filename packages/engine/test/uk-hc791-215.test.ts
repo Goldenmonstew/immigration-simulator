@@ -412,10 +412,15 @@ describe('one-off window (SW 19.2(e))', () => {
       explanation: expect.stringContaining('is to be confirmed'),
     });
     expect(unanswered.outcome).toBe('INSUFFICIENT_INFORMATION');
-    // An answer for another date is not read (task 189 design).
+    // The refusal is one answer for every filing date (review221-7): given
+    // with another date, it is read on this one too.
     expect(current(held('2027-02-01', false), '2027-03-01').outcome).toBe(
-      'INSUFFICIENT_INFORMATION',
+      'LIKELY_ELIGIBLE',
     );
+    expect(
+      rule(current(held('2027-02-01', true), '2027-03-01'), 'CL-SW-ONE-OFF')
+        ?.status,
+    ).toBe('FAIL');
   });
 });
 
@@ -861,7 +866,13 @@ describe('review215-1: the HC 791 10-year period after an earlier-rules salary f
   test.each(['zh-CN', 'en'] as const)(
     '%s: a 5-year filing before %s failing the salary still gets the 10-year candidate',
     (locale) => {
-      const episodes = [sw('2022-01-10', '2027-03-31', 25000)];
+      // Declared off the list: the earlier list is not held (task 221
+      // follow-up finding 1).
+      const episodes = [
+        sw('2022-01-10', '2027-03-31', 25000, '2136', {
+          immigrationSalaryList: false,
+        }),
+      ];
       const failing = current({ episodes }, '2027-01-10', locale);
       expect(rule(failing, 'CL-SW-SALARY')?.status).toBe('FAIL');
       const ten = rule(failing, 'CL-SW-RESIDENCE-10Y');
@@ -1400,4 +1411,1813 @@ describe('review215-2 risk 3 and suggestion 2: the partner under SW 39.1(b)', ()
       );
     },
   );
+});
+
+// Task 221: the post-merge review of task 215.
+
+// Problem 1: a further grant replaces the earlier one (replaceSuperseded), so
+// the questions and the sharing filter read the permissions as evaluate does.
+describe('task 221 problem 1: the HC 791 questions read the replaced permissions', () => {
+  // Moved to a care job five months into a five-year grant.
+  const moved = (answers?: PersonTimeline['skilledWorkerFiveYear']) => ({
+    episodes: [
+      sw('2022-01-01', '2027-01-01', 35000, '2136'),
+      sw('2022-06-01', '2027-06-01', 26000, '6135'),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+  // Renewed early: the grant held on 2027-01-27 ends on 2027-05-31.
+  const renewed = (answers?: PersonTimeline['skilledWorkerFiveYear']) => ({
+    episodes: [
+      sw('2021-01-01', '2028-01-01', 60000),
+      sw('2027-06-01', '2030-06-01', 60000),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+
+  test.each(locales)(
+    '%s: the row A earnings are asked, kept and read for a care job that replaced the earlier grant',
+    (locale) => {
+      const date = '2027-06-01';
+      const answers = { date, refused: false, careEarnings: true };
+      expect(
+        skilledWorkerFiveYearFields(timeline(moved()), date),
+      ).toMatchObject({ refused: true, careEarnings: true });
+      expect(
+        activeSkilledWorkerFiveYear(timeline(moved(answers)), date),
+      ).toEqual(answers);
+      const met = current(moved(answers), date, locale);
+      expect(met).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        pathwayYears: 5,
+      });
+      expect(rule(met, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+        locale === 'en'
+          ? 'row A, care worker under the transitional arrangement'
+          : 'row A，过渡安排下的 care worker',
+      );
+      // Unanswered, the earnings the engine reads are the ones asked for.
+      expect(
+        current(moved({ date, refused: false }), date, locale).outcome,
+      ).toBe('INSUFFICIENT_INFORMATION');
+    },
+  );
+
+  test.each(locales)(
+    '%s: the refusal is neither asked nor kept once the replaced grant has expired',
+    (locale) => {
+      const date = '2027-08-01';
+      expect(skilledWorkerFiveYearFields(timeline(renewed()), date)).toBe(
+        undefined,
+      );
+      expect(
+        activeSkilledWorkerFiveYear(
+          timeline(renewed({ date, refused: false })),
+          date,
+        ),
+      ).toBeUndefined();
+      const late = rule(current(renewed(), date, locale), 'CL-SW-ONE-OFF');
+      expect(late).toMatchObject({
+        status: 'FAIL',
+        explanation: expect.stringContaining('2027-05-31'),
+      });
+    },
+  );
+});
+
+// Problem 2: a nurse (Table 3) from 2024-07-01 after another SW 21.4 route or
+// another Skilled Worker job. The 5 years counted back from a day up to 28
+// days after the application (CR 1.1(b)) are all in Table 3 from 2029-07-01,
+// so SW 21.3 (row B) applies from 2029-06-03.
+describe('task 221 problem 2: the later 5-year period in Table 3 jobs (SW 21.3, CR 1.1(b))', () => {
+  const earlier = {
+    'Skilled Worker 2136': sw('2022-01-01', '2024-06-30', 60000),
+    'Global Talent': {
+      route: 'GLOBAL_TALENT',
+      role: 'MAIN',
+      validFrom: '2022-01-01',
+      validTo: '2024-06-30',
+    } as ImmigrationEpisode,
+  };
+  const nurse = (first: ImmigrationEpisode, to = '2027-06-30') => ({
+    episodes: [first, sw('2024-07-01', to, 35000, '2237')],
+  });
+
+  for (const [name, first] of Object.entries(earlier))
+    test.each(locales)(`${name}, then Table 3 (%s)`, (locale) => {
+      // From 2027-02-01 the 5-year date is projected, not the 10-year one.
+      const projected = current(nurse(first), '2027-02-01', locale);
+      expect(projected).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2029-06-03',
+      });
+      expect(projected.decidedBy).toContain('CL-SW-FIVE-YEAR');
+
+      // A day before, the period still includes the earlier permission, so
+      // the filing moves to the next day (shown as such since risk 4).
+      const dayBefore = current(
+        nurse(first, '2030-06-30'),
+        '2029-06-02',
+        locale,
+      );
+      expect(dayBefore).toMatchObject({
+        pathwayYears: 5,
+        earliestDate: '2029-06-03',
+      });
+      expect(rule(dayBefore, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+        locale === 'en'
+          ? 'For the projected application on 2029-06-03'
+          : '按预计申请日 2029-06-03',
+      );
+
+      // 16 days before 2029-07-01 the period counts from 2024-07-01.
+      const within = current(nurse(first, '2030-06-30'), '2029-06-15', locale);
+      const fiveYear = rule(within, 'CL-SW-FIVE-YEAR');
+      expect(fiveYear).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining('SW 21.3'),
+      });
+      expect(fiveYear?.assumptions?.join('')).toContain(
+        locale === 'en'
+          ? 'here the 5 years count from 2024-07-01'
+          : '这里自 2024-07-01 起计 5 年',
+      );
+      expect(fiveYear?.sources).toContainEqual({
+        srcId: 'SRC-008',
+        locator: 'CR 1.1',
+      });
+      expect(rule(within, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    });
+});
+
+// Risk 4: the HC 791 rules shown describe the filing the 5-year candidate
+// uses, also when a failing salary moves it past the reform date.
+describe('task 221 risk 4: the HC 791 rules describe the filing actually used', () => {
+  test.each(locales)(
+    '%s: the earlier-rules filing fails on salary and a new grant files under HC 791',
+    (locale) => {
+      const a = current(
+        {
+          episodes: [
+            sw('2022-01-15', '2027-01-31', 28000),
+            sw('2027-02-01', '2030-01-31', 55000),
+          ],
+        },
+        '2026-12-20',
+        locale,
+      );
+      expect(a).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2027-02-01',
+      });
+      expect(rule(a, 'CL-SW-FIVE-YEAR')).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'For the projected application on 2027-02-01: row C'
+            : '按预计申请日 2027-02-01：row C',
+        ),
+      });
+      const window = rule(a, 'CL-SW-ONE-OFF');
+      expect(window?.status).toBe('PASS');
+      expect(window?.explanation).toContain('2027-02-12');
+      expect(window?.explanation).not.toContain(
+        locale === 'en' ? 'earlier rules' : '此前的 Rules',
+      );
+      // The 5-year period is then under HC 791 (SW 21.4).
+      expect(rule(a, 'CL-SW-RESIDENCE-5Y')?.explanation).toContain('SW 21.4');
+    },
+  );
+
+  test.each(locales)(
+    '%s: a later SW 21.3 filing is shown, and the refusal is not asked for it',
+    (locale) => {
+      const episodes = [
+        sw('2022-01-01', '2024-06-30', 60000),
+        sw('2024-07-01', '2027-06-30', 35000, '2237'),
+      ];
+      const a = current({ episodes }, '2027-02-01', locale);
+      expect(rule(a, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+        locale === 'en'
+          ? 'For the projected application on 2029-06-03: row B, the whole period in Table 3 jobs (SW 21.3)'
+          : '按预计申请日 2029-06-03：row B，合格期全部为 Table 3 职业（SW 21.3）',
+      );
+      expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+      expect(
+        skilledWorkerFiveYearFields(timeline({ episodes }), '2027-02-01'),
+      ).toBeUndefined();
+    },
+  );
+});
+
+// Risk 3: a period mixing Table 3 and Table 3a jobs (PD-654) past the window
+// or after a refusal stays open on that reading alone, with its PD.
+describe('task 221 risk 3: the one-off window keeps PD-654 for a mixed period', () => {
+  const mixed = (answers?: PersonTimeline['skilledWorkerFiveYear']) => ({
+    episodes: [
+      sw('2022-03-01', '2025-02-28', 35000, '6131'),
+      sw('2025-03-01', '2028-02-29', 35000, '2237'),
+      sw('2028-03-01', '2031-02-28', 35000, '2237'),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+  test.each(locales)(
+    '%s: late or refused, the 5 years stay possible',
+    (locale) => {
+      for (const a of [
+        current(mixed(), '2028-06-01', locale),
+        current(
+          mixed({ date: '2027-06-01', refused: true }),
+          '2027-06-01',
+          locale,
+        ),
+      ]) {
+        expect(a).toMatchObject({
+          outcome: 'POTENTIALLY_ELIGIBLE',
+          pathwayYears: 5,
+        });
+        const window = rule(a, 'CL-SW-ONE-OFF');
+        expect(window).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-654'],
+          explanation: expect.stringContaining(
+            locale === 'en'
+              ? 'The period mixes Table 3 and Table 3a jobs'
+              : '合格期混有 Table 3 与 Table 3a 职业',
+          ),
+        });
+        expect(window?.explanation).not.toContain(
+          locale === 'en'
+            ? 'Unless a period entirely'
+            : '若合格期全部为 Table 3',
+        );
+      }
+    },
+  );
+});
+
+// Problem 4: SW 11.1 also covers the earlier Shortage Occupation List, which
+// this tool does not hold.
+describe('task 221 problem 4: SW 11.1 beyond the list SRC-019 holds', () => {
+  // Programmers (2136) are not on SRC-019; the earlier grant is from 2023.
+  const sol = (
+    previous: Partial<ImmigrationEpisode>,
+    current: Partial<ImmigrationEpisode> = {
+      sponsorshipCertificateDate: '2027-01-15',
+    },
+  ) => ({
+    episodes: [
+      sw('2023-01-01', '2027-01-31', 28000, '2136', previous),
+      sw('2027-02-01', '2033-01-01', 28000, '2136', current),
+    ],
+  });
+  const salaryRule = (episodes: ReturnType<typeof sol>, locale: Locale) =>
+    rule(current(episodes, '2033-01-01', locale), 'CL-SW-SALARY');
+
+  test.each(locales)(
+    '%s: a previous grant on the earlier list keeps row D for the same SOC',
+    (locale) => {
+      expect(
+        salaryRule(sol({ immigrationSalaryList: true }), locale),
+      ).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('row D'),
+      });
+      expect(
+        salaryRule(sol({ immigrationSalaryList: false }), locale)?.status,
+      ).toBe('FAIL');
+      // Unanswered, the earlier list is not held: open, with no PD.
+      const open = salaryRule(sol({}), locale);
+      expect(open).toMatchObject({ status: 'UNKNOWN' });
+      expect(open?.pendingDetails).toBeUndefined();
+      expect(open?.assumptions?.join('')).toContain(
+        locale === 'en'
+          ? 'under the Appendix Shortage Occupation List then in force (SRC-060 APP SOL1, APP ISL1)'
+          : '当时适用的是 Appendix Shortage Occupation List（SRC-060 APP SOL1、APP ISL1）',
+      );
+      // A grant before the deletion answered "yes", like the previous one,
+      // reads the same under every reading (no PD-655).
+      const both = salaryRule(
+        sol(
+          { immigrationSalaryList: true },
+          {
+            sponsorshipCertificateDate: '2026-12-01',
+            immigrationSalaryList: true,
+          },
+        ),
+        locale,
+      );
+      expect(both).toMatchObject({ status: 'PASS' });
+      expect(both?.pendingDetails).toBeUndefined();
+    },
+  );
+});
+
+// Risk 5: points options D and I on a grant before the deletion show its own
+// job was on the list, not that the previous grant was (PD-655 third reading).
+describe('task 221 risk 5: option D or I and the third reading of the deletion', () => {
+  test.each(locales)(
+    '%s: option D on a grant before the deletion leaves the third reading to the previous grant',
+    (locale) => {
+      const option = (cos: string) => ({
+        episodes: [
+          sw('2025-01-01', '2035-01-01', 36000, '3411', {
+            sponsorshipCertificateDate: cos,
+            skilledWorkerSponsorshipException: 'OPTION_D',
+          }),
+        ],
+      });
+      expect(
+        rule(
+          current(option('2024-12-01'), '2035-01-01', locale),
+          'CL-SW-SALARY',
+        ),
+      ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-655'] });
+      // A grant made under HC 791 with option D met SW 11.1 or SW 11.2.
+      const after = {
+        episodes: [
+          sw('2027-03-01', '2037-03-01', 36000, '3411', {
+            sponsorshipCertificateDate: '2027-02-01',
+            skilledWorkerSponsorshipException: 'OPTION_D',
+          }),
+        ],
+      };
+      expect(
+        rule(current(after, '2037-03-01', locale), 'CL-SW-SALARY'),
+      ).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('row B'),
+      });
+    },
+  );
+});
+
+// Risk 1: the partner's grant ends with the principal's; like every other
+// projected date, the SW 39.1(b) check assumes it is renewed.
+describe('task 221 risk 1: the partner’s last grant is renewed for SW 39.1(b)', () => {
+  test.each(locales)(
+    '%s: a three-year family keeps the 5-year route',
+    (locale) => {
+      const principal = timeline({
+        incomeYears: [],
+        episodes: [sw('2024-01-01', '2026-12-31', 55000)],
+      });
+      const partner = current(
+        {
+          episodes: [
+            {
+              route: 'SKILLED_WORKER',
+              role: 'DEPENDANT',
+              dependantOf: 'PARTNER',
+              validFrom: '2025-01-01',
+              validTo: '2026-12-31',
+            },
+          ],
+        },
+        '2026-12-15',
+        locale,
+        principal,
+      );
+      expect(partner).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2029-12-04',
+      });
+      const rule5 = rule(partner, 'CL-SW-PARTNER-5Y');
+      expect(rule5?.status).not.toBe('FAIL');
+      expect(rule5?.explanation).toContain('SW 39.1(b)');
+    },
+  );
+});
+
+// Risk 2: a principal on the HC 791 10-year route; the partner keeps their
+// own 5 years, and a child settles on the principal's 10.
+describe('task 221 risk 2: dependants of a principal on the 10-year route', () => {
+  const principal = timeline({
+    incomeYears: [],
+    episodes: [sw('2022-02-01', '2028-02-01', 45000)],
+  });
+  const dependant = (dependantOf: 'PARTNER' | 'PARENT') => ({
+    ...(dependantOf === 'PARENT' && { dateOfBirth: '2015-01-01' }),
+    episodes: [
+      {
+        route: 'SKILLED_WORKER' as const,
+        role: 'DEPENDANT' as const,
+        dependantOf,
+        validFrom: '2022-02-01',
+        validTo: '2028-02-01',
+      },
+    ],
+  });
+
+  test.each(locales)('%s: the wording and the child’s pathway', (locale) => {
+    const partner = current(
+      dependant('PARTNER'),
+      '2027-03-01',
+      locale,
+      principal,
+    );
+    expect(partner).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2032-01-04',
+    });
+    expect(rule(partner, 'CL-SW-PARTNER-5Y')?.explanation).toContain(
+      locale === 'en'
+        ? 'based on their own 5-year and the principal applicant’s 10-year qualifying periods'
+        : '按本人 5 年、主申请人 10 年的合格期',
+    );
+
+    const child = current(dependant('PARENT'), '2027-03-01', locale, principal);
+    expect(child).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2032-01-04',
+    });
+    // Review221-1 risk: from the principal's own start, not the earlier
+    // filing date less 10 years (2022-01-04 before).
+    expect(child.assumptions.join('')).toContain(
+      locale === 'en'
+        ? 'residence continues from 2022-02-01'
+        : '自 2022-02-01 起持续居留',
+    );
+    expect(rule(child, 'CL-SW-CHILD')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining(
+        locale === 'en'
+          ? 'Not yet completed by 2027-03-01'
+          : '截至 2027-03-01 尚未满期',
+      ),
+    });
+  });
+});
+
+// Suggestion 1: rows C and D name the national pay scales for Table 3a jobs
+// as for Table 3 (SW 23A.3: Tables 2 to 5, and 1, 1a or 3 to 5).
+describe('task 221 suggestion 1: Table 3a going rates in rows C and D', () => {
+  test.each(locales)('%s: a nursing assistant on row D', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2025-09-01', '2028-08-31', 60000, '6131', {
+            sponsorshipCertificateDate: '2025-08-01',
+          }),
+          sw('2028-09-01', '2031-08-31', 60000, '6131'),
+        ],
+        skilledWorkerFiveYear: { date: '2030-09-01', refused: false },
+      },
+      '2030-09-01',
+      locale,
+    );
+    const fiveYear = rule(a, 'CL-SW-FIVE-YEAR');
+    expect(fiveYear).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-653'],
+      explanation: expect.stringContaining(
+        locale === 'en'
+          ? 'row D, all other cases: salary of £60,000 meets the general salary of £50,271, the going rate follows the national pay scales in Tables 3 to 5'
+          : 'row D，其余情形：年薪 £60,000，达到一般薪资门槛 £50,271，going rate 按 Appendix Skilled Occupations Tables 3–5 的全国薪级',
+      ),
+    });
+    expect(fiveYear?.explanation).not.toContain('6131');
+  });
+});
+
+// Suggestion 2: the Chinese wording includes the deadline day, as the code
+// does (SW 19.2(e)(ii): "no later than", "on or before").
+describe('task 221 suggestion 2: the deadline day is included in the Chinese wording', () => {
+  test('both kinds of deadline', () => {
+    const held = rule(
+      current(
+        {
+          episodes: [
+            sw('2021-01-01', '2024-06-30', 60000),
+            sw('2024-07-01', '2027-06-30', 60000),
+          ],
+          skilledWorkerFiveYear: { date: '2027-06-30', refused: false },
+        },
+        '2027-06-30',
+      ),
+      'CL-SW-ONE-OFF',
+    );
+    expect(held).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining(
+        '2027-01-27 当日持有的许可于 2027-06-30 到期，须在到期当日或之前申请',
+      ),
+    });
+    const days = rule(
+      current(
+        { episodes: [sw('2024-01-01', '2026-12-31', 55000)] },
+        '2026-12-15',
+      ),
+      'CL-SW-ONE-OFF',
+    );
+    expect(days?.explanation).toContain('即 2029-01-29 当日或之前申请');
+  });
+});
+
+// Codex review of task 221 (review221-1).
+
+// Problem 2: counted back from a date after the application (CR 1.1(b)),
+// the period also includes permission recorded from the application up to
+// that date, here a move out of care work or a Table 3 job.
+describe('review221-1 problem 2: both ends of the period move with the date counted back from', () => {
+  const moved = (
+    socCode: string,
+    salary: number,
+    answers: PersonTimeline['skilledWorkerFiveYear'],
+  ) => ({
+    episodes: [
+      sw('2022-02-15', '2027-02-01', salary, socCode),
+      sw('2027-02-02', '2030-02-01', salary, '2136'),
+    ],
+    skilledWorkerFiveYear: answers,
+  });
+  test.each(locales)('%s: care work, then a Table 3 job', (locale) => {
+    const date = '2027-01-28';
+    const care = current(
+      moved('6135', 26000, { date, refused: false, careEarnings: true }),
+      date,
+      locale,
+    );
+    expect(rule(care, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(care.pathwayYears).not.toBe(5);
+    const nurse = current(
+      moved('2231', 35000, { date, refused: true }),
+      date,
+      locale,
+    );
+    // Not SW 21.3, so the one-off rules apply.
+    expect(rule(nurse, 'CL-SW-ONE-OFF')?.status).toBe('FAIL');
+    expect(rule(nurse, 'CL-SW-FIVE-YEAR')?.explanation).toContain('row C');
+  });
+});
+
+// Problem 1: a Skilled Worker from 2022 who moved into care work in 2024.
+// The continuous residence reached 5 years in 2027, the care period does
+// in 2029; which one starts the SW 19.2(e)(ii) window is open (PD-662).
+describe('review221-1 problem 1: two readings of when the one-off window starts (PD-662)', () => {
+  const episodes = [
+    sw('2022-01-01', '2023-12-31', 40000),
+    sw('2024-01-01', '2027-12-31', 26000, '6135'),
+    sw('2028-01-01', '2031-12-31', 26000, '6135'),
+  ];
+  const at = (date: string, locale: Locale) =>
+    current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: true },
+      },
+      date,
+      locale,
+    );
+
+  test.each(locales)('%s: open between the two deadlines', (locale) => {
+    const open = at('2029-01-05', locale);
+    expect(open).toMatchObject({
+      outcome: 'POTENTIALLY_ELIGIBLE',
+      pathwayYears: 5,
+    });
+    const window = rule(open, 'CL-SW-ONE-OFF');
+    expect(window).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-662'],
+    });
+    for (const text of ['2027-12-31', '2029-01-29', 'PD-662'])
+      expect(window?.explanation).toContain(text);
+    // After both deadlines it fails, without the PD.
+    const late = rule(at('2029-03-01', locale), 'CL-SW-ONE-OFF');
+    expect(late?.status).toBe('FAIL');
+    expect(late?.pendingDetails).toBeUndefined();
+  });
+
+  test.each(locales)(
+    '%s: the 5-year date is still projected, not the 10-year one',
+    (locale) => {
+      expect(current({ episodes }, '2027-06-01', locale)).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2028-12-04',
+      });
+    },
+  );
+});
+
+// Suggestion: the residence rule describes the period of the rows applied.
+// Row B (SW 21.3) counts from the Table 3 job; the SW 21.4 routes are for
+// rows C and D.
+describe('review221-1 suggestion: the 5-year residence follows the rows applied', () => {
+  test.each(locales)(
+    '%s: a nurse after another job, and rows C and D',
+    (locale) => {
+      const nurse = current(
+        {
+          episodes: [
+            sw('2022-01-01', '2024-06-30', 60000),
+            sw('2024-07-01', '2027-06-30', 35000, '2237'),
+          ],
+        },
+        '2027-02-01',
+        locale,
+      );
+      const residence = rule(nurse, 'CL-SW-RESIDENCE-5Y');
+      expect(residence).toMatchObject({
+        status: 'FAIL',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'Continuous Skilled Worker permission in the jobs rows A and B require (SW 21.2) since 2024-07-01: expected to complete 5 years on 2029-07-01; the earliest projected application date for the residence requirement is 2029-06-03'
+            : '自 2024-07-01 起连续持所需职业（rows A、B）的 Skilled Worker 许可（SW 21.2），预计 2029-07-01 满 5 年，按 CR 1.1 最早于 2029-06-03',
+        ),
+      });
+      expect(residence?.assumptions?.join('')).not.toContain('Global Talent');
+      expect(nurse.assumptions.join('')).toContain(
+        locale === 'en'
+          ? 'residence continues from 2024-07-01'
+          : '自 2024-07-01 起持续居留',
+      );
+      // Rows C and D keep the SW 21.4 routes.
+      const engineer = current(
+        { episodes: [sw('2022-01-01', '2027-06-30', 60000)] },
+        '2027-02-01',
+        locale,
+      );
+      expect(rule(engineer, 'CL-SW-RESIDENCE-5Y')).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('SW 21.4'),
+      });
+    },
+  );
+});
+
+// Problem 3: on 2027-01-28 the care worker's salary of £23,000 is below row
+// A, so the candidate files on 2027-02-01 under the next grant. The answers
+// are asked, kept and read for that filing.
+describe('review221-1 problem 3: the answers follow the filing the candidate uses', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-01-31', 23000, '6135'),
+    sw('2027-02-01', '2030-01-31', 26500, '6135'),
+  ];
+  const date = '2027-01-28';
+  test.each(locales)('%s: asked for 2027-02-01 and read there', (locale) => {
+    expect(
+      skilledWorkerFiveYearFields(timeline({ episodes }), date),
+    ).toMatchObject({ date: '2027-02-01', refused: true, careEarnings: true });
+    const answers = {
+      date: '2027-02-01',
+      refused: false,
+      careEarnings: true,
+    };
+    expect(
+      activeSkilledWorkerFiveYear(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        date,
+      ),
+    ).toEqual(answers);
+    const a = current(
+      { episodes, skilledWorkerFiveYear: answers },
+      date,
+      locale,
+    );
+    expect(a).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: '2027-02-01',
+    });
+    expect(rule(a, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('2027-02-01'),
+    });
+    expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    // Answers given for the simulation date are not this filing's.
+    const old = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { ...answers, date },
+      },
+      date,
+      locale,
+    );
+    expect(rule(old, 'CL-SW-FIVE-YEAR')?.status).toBe('UNKNOWN');
+  });
+});
+
+// Problem 5: bricklayers (5313) are on SRC-019 today, but the list then in
+// force for a CoS of 2022-12-01 was the earlier Shortage Occupation List,
+// which this tool does not hold, so SRC-019 cannot show the previous grant
+// was on it (SW 11.1(a)).
+describe('review221-1 problem 5: SRC-019 does not show a list status from before 2024-04-04', () => {
+  const bricklayer = (answer?: boolean) => ({
+    episodes: [
+      sw('2023-01-01', '2027-01-31', 28000, '5313', {
+        sponsorshipCertificateDate: '2022-12-01',
+        ...(answer !== undefined && { immigrationSalaryList: answer }),
+      }),
+      sw('2027-02-01', '2033-01-01', 28000, '5313', {
+        sponsorshipCertificateDate: '2027-01-15',
+      }),
+    ],
+  });
+  test.each(locales)('%s: open unless answered', (locale) => {
+    const salary = (answer?: boolean) =>
+      rule(current(bricklayer(answer), '2033-01-01', locale), 'CL-SW-SALARY');
+    const open = salary();
+    expect(open?.status).toBe('UNKNOWN');
+    expect(open?.pendingDetails).toBeUndefined();
+    expect(open?.assumptions?.join('')).toContain(
+      locale === 'en'
+        ? 'Appendix Shortage Occupation List then in force'
+        : '当时适用的是 Appendix Shortage Occupation List',
+    );
+    expect(salary(false)).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(salary(true)).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+  });
+});
+
+// Risk: a child's projected date rests on the principal's own qualifying
+// period, so the residence it assumes starts with the principal's, on the
+// 5-year route as on the 10-year one (see task 221 risk 2 above).
+describe('review221-1 risk: the child’s projection starts with the principal’s period', () => {
+  test.each(locales)('%s: the 5-year route', (locale) => {
+    const principal = timeline({
+      incomeYears: [],
+      episodes: [sw('2022-02-01', '2028-02-01', 60000)],
+    });
+    const child = current(
+      {
+        dateOfBirth: '2015-01-01',
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            dependantOf: 'PARENT',
+            validFrom: '2022-02-01',
+            validTo: '2028-02-01',
+          },
+        ],
+      },
+      '2026-06-01',
+      locale,
+      principal,
+    );
+    expect(child).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2027-01-04',
+    });
+    expect(child.assumptions.join('')).toContain(
+      locale === 'en'
+        ? 'residence continues from 2022-02-01'
+        : '自 2022-02-01 起持续居留',
+    );
+  });
+});
+
+// Codex review of task 221, round 2 (review221-2).
+
+// Problem 1: a 10-day gap between the nurse's grants breaks the period
+// counted back from 2029-07-01 (CR 1.1, CR 4), so SW 21.3 does not apply on
+// 2029-06-03; the Table 3 period starts again on 2029-06-26.
+describe('review221-2 problem 1: continuity inside the period counted back from a later day', () => {
+  test.each(locales)('%s: a gap restarts the Table 3 period', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2022-01-01', '2024-06-30', 60000),
+          sw('2024-07-01', '2029-06-15', 35000, '2237'),
+          sw('2029-06-26', '2032-06-25', 35000, '2237'),
+        ],
+      },
+      '2029-06-03',
+      locale,
+    );
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.explanation).toContain(
+      locale === 'en'
+        ? 'For the projected application on 2034-05-29'
+        : '按预计申请日 2034-05-29',
+    );
+    expect(rule(a, 'CL-SW-RESIDENCE-5Y')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('2029-06-26'),
+    });
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2034-05-29' });
+  });
+});
+
+// Problem 2: a "no" on the earnings moves the filing to the next grant on
+// 2027-02-15, but the answers stay with 2027-02-01, so answering in order
+// cannot make the date they are given for jump back and forth.
+describe('review221-2 problem 2: answering does not move the date the answers are for', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  const date = '2027-02-01';
+  test.each(locales)('%s', (locale) => {
+    const fields = (answers?: PersonTimeline['skilledWorkerFiveYear']) =>
+      skilledWorkerFiveYearFields(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        date,
+      );
+    for (const answers of [
+      undefined,
+      { date, refused: false },
+      { date, refused: false, careEarnings: false },
+      { date, refused: false, careEarnings: true },
+    ])
+      expect(fields(answers)).toMatchObject({
+        date,
+        refused: true,
+        careEarnings: true,
+        confirmed: answers,
+      });
+    const no = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: false },
+      },
+      date,
+      locale,
+    );
+    expect(no).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-15' });
+    const yes = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: true },
+      },
+      date,
+      locale,
+    );
+    expect(yes).toMatchObject({ outcome: 'LIKELY_ELIGIBLE', pathwayYears: 5 });
+  });
+});
+
+// Problem 3a: SRC-019 shows the list from 2025-07-22. SOC 1232 is on it, but
+// was not on the list as HC 590 inserted it (SRC-060 APP ISL1), under which
+// a CoS of 2024-05-01 was assessed, so SW 11.1(a) is not met. Under the
+// HC 217 version, which this tool does not hold, it stays open until
+// answered for that grant (no PD; task 221 follow-up finding 2).
+describe('review221-2 problem 3a: SRC-019 does not confirm a grant sponsored on an earlier list', () => {
+  const episodes = (
+    listed?: boolean,
+    from = '2024-06-01',
+    cos = '2024-05-01',
+  ) => [
+    sw(from, '2027-01-31', 28000, '1232', {
+      sponsorshipCertificateDate: cos,
+      ...(listed !== undefined && { immigrationSalaryList: listed }),
+    }),
+    sw('2027-02-01', '2035-01-31', 28000, '1232', {
+      sponsorshipCertificateDate: '2027-01-15',
+    }),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const salary = (listed?: boolean, from?: string, cos?: string) =>
+      rule(
+        current(
+          { episodes: episodes(listed, from, cos) },
+          '2034-06-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+    expect(salary()).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    const hc217 = ['2024-12-01', '2024-11-15'] as const;
+    const open = salary(undefined, ...hc217);
+    expect(open?.status).toBe('UNKNOWN');
+    expect(open?.pendingDetails).toBeUndefined();
+    expect(open?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The previous grant was sponsored on or after 2024-10-08 and before 2025-07-22'
+        : '上一段许可的 CoS 在 2024-10-08 起、2025-07-22 前签发',
+    );
+    expect(salary(false, ...hc217)).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(salary(true, ...hc217)).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    // From 2025-07-22 the list on SRC-019 applied.
+    expect(salary(undefined, '2025-08-01', '2025-07-22')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+  });
+});
+
+// Problem 3b: the later grant has no CoS date and started after the
+// deletion, so it may have been made under HC 791, where SW 11.1 counts the
+// job through the previous grant confirmed on the earlier list. The salary
+// row stays open; a CoS date settles it either way.
+describe('review221-2 problem 3b: a blank CoS does not rule out an HC 791 grant', () => {
+  const episodes = (cos?: string) => [
+    sw('2023-01-01', '2027-01-31', 28000, '2134', {
+      immigrationSalaryList: true,
+    }),
+    sw(
+      '2027-02-01',
+      '2033-01-01',
+      28000,
+      '2134',
+      cos ? { sponsorshipCertificateDate: cos } : {},
+    ),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const salary = (cos?: string) =>
+      rule(
+        current({ episodes: episodes(cos) }, '2033-01-01', locale),
+        'CL-SW-SALARY',
+      );
+    const open = salary();
+    expect(open).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('row C: £31,300'),
+    });
+    expect(open?.explanation).toContain('row D: £25,000');
+    expect(open?.pendingDetails).toBeUndefined();
+    expect(open?.assumptions?.join(' ')).toContain(
+      locale === 'en' ? 'Check the CoS issue date' : '请核对 CoS 签发日',
+    );
+    expect(salary('2027-01-15')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    // A CoS before the deletion: the PD-655 readings, as before.
+    expect(salary('2026-12-15')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-655'],
+    });
+  });
+});
+
+// Risk 1: the principal switched into a Table 3 job on 2024-07-01 and
+// settles on rows A and B, so the child's projection starts there too, as on
+// the principal's page.
+describe('review221-2 risk 1: the child follows the principal’s Table 3 period', () => {
+  test.each(locales)('%s', (locale) => {
+    const principalEpisodes = [
+      sw('2022-01-01', '2024-06-30', 60000),
+      sw('2024-07-01', '2030-06-30', 35000, '2237'),
+    ];
+    const principal = timeline({
+      incomeYears: [],
+      episodes: principalEpisodes,
+    });
+    const started = (a: SettlementAssessment) =>
+      a.assumptions
+        .join('')
+        .includes(
+          locale === 'en'
+            ? 'residence continues from 2024-07-01'
+            : '自 2024-07-01 起持续居留',
+        );
+    const own = current({ episodes: principalEpisodes }, '2027-02-01', locale);
+    expect(own).toMatchObject({ pathwayYears: 5, earliestDate: '2029-06-03' });
+    expect(started(own)).toBe(true);
+    const child = current(
+      {
+        dateOfBirth: '2015-01-01',
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            dependantOf: 'PARENT',
+            validFrom: '2022-01-01',
+            validTo: '2030-06-30',
+          },
+        ],
+      },
+      '2027-02-01',
+      locale,
+      principal,
+    );
+    expect(child).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2029-06-03',
+    });
+    expect(started(child)).toBe(true);
+  });
+});
+
+// Risk 2: refused once, the switch to a nurse job still settles in 5 years
+// once the whole period is in Table 3 (SW 21.3 lifts SW 19.2(e)), so the
+// search goes on to 2029-06-03 instead of 10 years.
+describe('review221-2 risk 2: a refusal leaves a later SW 21.3 date', () => {
+  const episodes = [
+    sw('2022-01-01', '2024-06-30', 60000),
+    sw('2024-07-01', '2031-01-01', 60000, '2237'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const answers = { date: '2027-02-01', refused: true };
+    const a = current(
+      { episodes, skilledWorkerFiveYear: answers },
+      '2027-02-01',
+      locale,
+    );
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2029-06-03' });
+    expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    expect(a.assumptions.join('')).toContain(
+      locale === 'en'
+        ? 'residence continues from 2024-07-01'
+        : '自 2024-07-01 起持续居留',
+    );
+    // The question stays, with its answer, on the date it was asked for.
+    expect(
+      skilledWorkerFiveYearFields(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        '2027-02-01',
+      ),
+    ).toMatchObject({ refused: true, date: '2027-02-01', confirmed: answers });
+    // Without the Table 3 switch the refusal leaves 10 years.
+    const other = current(
+      {
+        episodes: [sw('2022-01-01', '2031-01-01', 60000)],
+        skilledWorkerFiveYear: answers,
+      },
+      '2027-02-01',
+      locale,
+    );
+    expect(other.pathwayYears).toBe(10);
+  });
+});
+
+// Suggestion: with the refusal confirmed and no SW 21.3, the refusal is the
+// reason; no deadline or PD-662 reading is shown.
+describe('review221-2 suggestion: a confirmed refusal is stated plainly', () => {
+  test.each(locales)('%s', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2022-01-01', '2023-12-31', 40000),
+          sw('2024-01-01', '2027-12-31', 26000, '6135'),
+          sw('2028-01-01', '2031-12-31', 26000, '6135'),
+        ],
+        skilledWorkerFiveYear: {
+          date: '2029-01-05',
+          refused: true,
+          careEarnings: true,
+        },
+      },
+      '2029-01-05',
+      locale,
+    );
+    const oneOff = rule(a, 'CL-SW-ONE-OFF');
+    expect(oneOff).toMatchObject({
+      status: 'FAIL',
+      explanation:
+        locale === 'en'
+          ? 'A Skilled Worker settlement application made on or after 2027-01-27 has been refused, so a 5-year application is no longer possible (SW 19.2(e)(i)). Settlement after 10 years remains possible (SW 21.1(b)).'
+          : '已有 2027-01-27 起递交的 Skilled Worker 定居申请被拒，不能再按 5 年申请（SW 19.2(e)(i)）。之后可按 10 年合格期申请（SW 21.1(b)）。',
+    });
+    expect(oneOff?.pendingDetails).toBeUndefined();
+    expect(a.pathwayYears).toBe(10);
+  });
+});
+
+// Coordinator follow-up on the out-of-scope findings of task 221.
+
+// Finding 3: an open list status is noted only where it can change the
+// SW 24.3 result. The game's ending (2134, then 2136 from 2031) passes every
+// row either way; at £28,000 the rows differ, and at £20,000 none is met.
+describe('task 221 follow-up finding 3: the list status is noted only where it matters', () => {
+  const open = (locale: Locale) =>
+    locale === 'en'
+      ? 'ISL status for the most recent permission is unconfirmed'
+      : '最近一次许可的 ISL 资格待确认';
+  const ending = (salary: number) => [
+    sw('2024-01-15', '2027-01-14', 38000, '2134'),
+    sw('2027-01-15', '2030-01-14', 39520, '2134'),
+    sw('2030-01-15', '2031-04-14', 41101, '2134'),
+    sw('2031-04-15', '2034-04-14', salary, '2136'),
+    sw('2034-04-15', '2037-04-14', salary, '2136'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const salary = (amount: number) =>
+      rule(
+        current({ episodes: ending(amount) }, '2035-01-15', locale),
+        'CL-SW-SALARY',
+      );
+    const passes = salary(48000);
+    expect(passes?.status).toBe('PASS');
+    expect(passes?.assumptions?.join(' ')).not.toContain(open(locale));
+    const fails = salary(20000);
+    expect(fails?.status).toBe('FAIL');
+    expect(fails?.assumptions?.join(' ')).not.toContain(open(locale));
+    // Between the rows the status decides it (row C £31,300, row D £25,000).
+    const between = salary(28000);
+    expect(between?.status).toBe('UNKNOWN');
+    expect(between?.assumptions?.join(' ')).toContain(open(locale));
+  });
+});
+
+// Findings 1–2: a grant's own list status follows the list in force for its
+// CoS (SW 24.3 rows B and D). HC 590's text proves it from 2024-04-04 to
+// 2024-10-07 (SRC-060 APP ISL1); the HC 217 version that followed and the
+// earlier Shortage Occupation List are not held, so they stay open until
+// answered (no PD); SRC-019 applies from 2025-07-22. At £30,000 on rows C
+// and D (SW 4.2(b)(ii)) the status decides the result.
+describe('task 221 follow-up findings 1–2: the list in force for the CoS', () => {
+  const salary = (
+    locale: Locale,
+    socCode: string,
+    cos: string,
+    extra: Partial<ImmigrationEpisode> = {},
+  ) =>
+    rule(
+      current(
+        {
+          episodes: [
+            sw('2021-06-01', addDays(cos, 30), 30000, socCode, {
+              sponsorshipCertificateDate: '2021-05-01',
+            }),
+            sw(addDays(cos, 31), '2028-12-31', 30000, socCode, {
+              sponsorshipCertificateDate: cos,
+              ...extra,
+            }),
+          ],
+        },
+        '2026-06-01',
+        locale,
+      ),
+      'CL-SW-SALARY',
+    );
+  test.each(locales)('%s', (locale) => {
+    const rowC = {
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    };
+    const rowD = {
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    };
+    // HC 590's list: 2112 on it, 1232 not.
+    const listed = salary(locale, '2112', '2024-06-01');
+    expect(listed).toMatchObject(rowD);
+    expect(listed?.assumptions?.join(' ')).toContain('SRC-060 APP ISL1');
+    expect(salary(locale, '1232', '2024-06-01')).toMatchObject(rowC);
+    // The HC 217 version: open either way, also for a job on SRC-019.
+    for (const socCode of ['1232', '2136']) {
+      const open = salary(locale, socCode, '2024-11-15');
+      expect(open?.status).toBe('UNKNOWN');
+      expect(open?.pendingDetails).toBeUndefined();
+      expect(open?.assumptions?.join(' ')).toContain(
+        locale === 'en'
+          ? 'The latest grant was sponsored on or after 2024-10-08 and before 2025-07-22'
+          : '最近一次许可的 CoS 在 2024-10-08 起、2025-07-22 前签发',
+      );
+    }
+    expect(
+      salary(locale, '1232', '2024-11-15', { immigrationSalaryList: false }),
+    ).toMatchObject(rowC);
+    expect(
+      salary(locale, '2136', '2024-11-15', { immigrationSalaryList: true }),
+    ).toMatchObject(rowD);
+    // The earlier Shortage Occupation List.
+    const sol = salary(locale, '2136', '2023-06-01');
+    expect(sol?.status).toBe('UNKNOWN');
+    expect(sol?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The latest grant was made before 2024-04-04'
+        : '最近一次许可在 2024-04-04 前获批',
+    );
+    // SRC-019 from 2025-07-22.
+    expect(salary(locale, '1232', '2025-07-22')).toMatchObject(rowD);
+    expect(salary(locale, '2136', '2025-07-22')).toMatchObject(rowC);
+  });
+});
+
+// Codex review of task 221, round 3 (review221-3).
+
+// Problem 3: SW 11.1(a) looks at the most recent permission before the
+// grant, a gap or not; continuity only matters for SW 4.2(b)(ii).
+describe('review221-3 problem 3: a gap does not drop the previous permission from SW 11.1(a)', () => {
+  test.each(locales)('%s', (locale) => {
+    const salary = (end: string) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2025-08-01', end, 41000, '2112', {
+                sponsorshipCertificateDate: '2025-07-23',
+              }),
+              sw('2027-02-01', '2032-01-31', 41000, '2112', {
+                sponsorshipCertificateDate: '2027-01-15',
+              }),
+            ],
+          },
+          '2031-03-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+    for (const end of ['2027-01-01', '2027-01-31'])
+      expect(salary(end)).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('row B'),
+      });
+  });
+});
+
+// Problem 2: without a CoS date, the start cannot exclude a CoS issued under
+// the earlier list (a grant from 2024-05-01 may have one from before
+// 2024-04-04), so where the two versions may differ the status stays open.
+describe('review221-3 problem 2: a blank CoS keeps the earlier list version open', () => {
+  test.each(locales)('%s', (locale) => {
+    const middle = (extra: Partial<ImmigrationEpisode>) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2022-01-01', '2024-04-30', 28000, '2134', {
+                sponsorshipCertificateDate: '2021-12-15',
+              }),
+              sw('2024-05-01', '2027-01-31', 28000, '2134', extra),
+              sw('2027-02-01', '2032-01-31', 28000, '2134', {
+                sponsorshipCertificateDate: '2027-01-15',
+              }),
+            ],
+          },
+          '2031-03-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+    const open = middle({});
+    expect(open?.status).toBe('UNKNOWN');
+    expect(open?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The CoS date for the previous grant is blank'
+        : '上一段许可未填 CoS 签发日',
+    );
+    // Under HC 590's list 2134 was not listed; on the old list it may be.
+    expect(middle({ sponsorshipCertificateDate: '2024-04-10' })).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+    expect(middle({ sponsorshipCertificateDate: '2024-04-01' })?.status).toBe(
+      'UNKNOWN',
+    );
+    expect(
+      middle({
+        sponsorshipCertificateDate: '2024-04-01',
+        immigrationSalaryList: true,
+      }),
+    ).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    // The latest grant's own list alike: 2112 on HC 590's list, the old one
+    // not held.
+    const own = (extra: Partial<ImmigrationEpisode>) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2021-06-01', '2024-04-30', 30000, '2112', {
+                sponsorshipCertificateDate: '2021-05-01',
+              }),
+              sw('2024-05-01', '2028-12-31', 30000, '2112', extra),
+            ],
+          },
+          '2026-06-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+    expect(own({})?.status).toBe('UNKNOWN');
+    expect(own({ sponsorshipCertificateDate: '2024-04-10' })).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+  });
+});
+
+// Suggestion: rows B and D under HC 791 rest on SW 11.1, here the previous
+// grant confirmed on the earlier list and the same SOC code, which the
+// explanation names instead of SRC-019.
+describe('review221-3 suggestion: the basis of row D under SW 11.1 is named', () => {
+  test.each(locales)('%s', (locale) => {
+    const salary = rule(
+      current(
+        {
+          episodes: [
+            sw('2022-01-01', '2024-04-30', 28000, '2134', {
+              sponsorshipCertificateDate: '2021-12-15',
+            }),
+            sw('2024-05-01', '2027-01-31', 28000, '2134', {
+              sponsorshipCertificateDate: '2024-04-01',
+              immigrationSalaryList: true,
+            }),
+            sw('2027-02-01', '2032-01-31', 28000, '2134', {
+              sponsorshipCertificateDate: '2027-01-15',
+            }),
+          ],
+        },
+        '2031-03-01',
+        locale,
+      ),
+      'CL-SW-SALARY',
+    );
+    expect(salary).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    const notes = salary?.assumptions?.join(' ') ?? '';
+    expect(notes).toContain(
+      locale === 'en'
+        ? 'the previous Skilled Worker grant is confirmed as on the list at the time, and this one keeps its SOC code, which meets SW 11.1'
+        : '上一段 Skilled Worker 许可已确认在当时的清单上，这次保持同一 SOC 代码，满足 SW 11.1',
+    );
+    expect(notes).not.toContain('SRC-019');
+  });
+});
+
+// Risk: 6131 (Table 3a), a grant without a SOC code, then 2237 (Table 3).
+// The missing code may complete a mixed period (PD-654), so the 5-year
+// candidate stays on 2028-06-01, as when it is filled in as 6131.
+describe('review221-3 risk: a missing SOC code keeps a possible mixed period', () => {
+  test.each(locales)('%s', (locale) => {
+    const at = (socCode: string | null) =>
+      current(
+        {
+          episodes: [
+            sw('2022-03-01', '2023-12-31', 35000, '6131'),
+            {
+              ...sw('2024-01-01', '2025-02-28', 35000),
+              socCode: socCode ?? undefined,
+            },
+            sw('2025-03-01', '2028-02-29', 35000, '2237'),
+            sw('2028-03-01', '2031-02-28', 35000, '2237'),
+          ],
+        },
+        '2028-06-01',
+        locale,
+      );
+    for (const socCode of [null, '6131']) {
+      const a = at(socCode);
+      expect(a).toMatchObject({ pathwayYears: 5 });
+      expect(a.earliestDate).toBeUndefined();
+      expect(rule(a, 'CL-SW-FIVE-YEAR')?.pendingDetails).toContain('PD-654');
+      expect(rule(a, 'CL-SW-ONE-OFF')?.pendingDetails).toContain('PD-654');
+    }
+    expect(rule(at(null), 'CL-SW-ONE-OFF')?.explanation).toContain(
+      locale === 'en'
+        ? 'The period may mix Table 3 and Table 3a jobs (a grant has no SOC 2020 code)'
+        : '合格期可能混有 Table 3 与 Table 3a 职业（有许可未填 SOC 2020 代码）',
+    );
+  });
+});
+
+// Problem 1: a "no" on the earnings moves the candidate to the next grant on
+// 2027-02-15, whose earnings are asked as a later filing, keeping the
+// 2027-02-01 answers; and a candidate after the reform date is asked for
+// even when the simulation date is before it.
+describe('review221-3 problem 1: the filing the engine checks can be answered', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  const first = { date: '2027-02-01', refused: false, careEarnings: false };
+  test.each(locales)('%s: a later filing after a "no"', (locale) => {
+    const fields = skilledWorkerFiveYearFields(
+      timeline({ episodes, skilledWorkerFiveYear: first }),
+      '2027-02-01',
+    );
+    expect(fields).toMatchObject({
+      date: '2027-02-01',
+      careEarnings: true,
+      confirmed: first,
+      later: [{ date: '2027-02-15', careEarnings: true }],
+    });
+    const answered = (careEarnings: boolean) =>
+      current(
+        {
+          episodes,
+          skilledWorkerFiveYear: {
+            ...first,
+            filings: [{ date: '2027-02-15', careEarnings }],
+          },
+        },
+        '2027-02-01',
+        locale,
+      );
+    const yes = answered(true);
+    expect(yes).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-15' });
+    expect(rule(yes, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+    expect(answered(false).pathwayYears).toBe(10);
+  });
+  test.each(locales)('%s: a candidate after the reform date', (locale) => {
+    const crossing = [
+      sw('2022-01-15', '2027-01-31', 23000, '6135'),
+      sw('2027-02-01', '2030-01-31', 29000, '6135'),
+    ];
+    expect(
+      skilledWorkerFiveYearFields(
+        timeline({ episodes: crossing }),
+        '2027-01-26',
+      ),
+    ).toMatchObject({ date: '2027-02-01', careEarnings: true, refused: false });
+    const a = current(
+      {
+        episodes: crossing,
+        skilledWorkerFiveYear: { date: '2027-02-01', careEarnings: true },
+      },
+      '2027-01-26',
+      locale,
+    );
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-01' });
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+  });
+});
+
+// Codex review of task 221, round 4 (review221-4).
+
+// Problem: the questionnaire on 2027-06-01 asks for 2028-12-04, after the
+// last recorded grant (renewal assumed); the answers it takes are kept from
+// the questions it shows, not dropped for finding no grant on that day.
+describe('review221-4 problem: answers for a filing after the last grant are kept', () => {
+  const episodes = [
+    sw('2022-01-01', '2023-12-31', 26000),
+    sw('2024-01-01', '2027-12-31', 26000, '6135'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const answers = { date: '2028-12-04', refused: false, careEarnings: true };
+    expect(
+      skilledWorkerFiveYearFields(timeline({ episodes }), '2027-06-01'),
+    ).toMatchObject({ date: '2028-12-04', refused: true, careEarnings: true });
+    const facts = timeline({ episodes, skilledWorkerFiveYear: answers });
+    const kept = activeSkilledWorkerFiveYear(facts, '2027-06-01');
+    expect(kept).toEqual(answers);
+    const a = current(
+      { episodes, skilledWorkerFiveYear: kept },
+      '2027-06-01',
+      locale,
+    );
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+    expect(rule(a, 'CL-SW-ONE-OFF')?.pendingDetails).toEqual(['PD-662']);
+  });
+});
+
+// Risk 1: answered on 2027-02-01 with a later filing on 2027-02-15; moving
+// the simulation date to 2027-02-15 makes it the first filing asked, and
+// its answers (with the refusal answered for 2027-02-01) still count.
+describe('review221-4 risk 1: a later filing answered before stays answered as the first', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  const answers = {
+    date: '2027-02-01',
+    refused: false,
+    careEarnings: false,
+    filings: [{ date: '2027-02-15', careEarnings: true }],
+  };
+  test.each(locales)('%s', (locale) => {
+    const facts = timeline({ episodes, skilledWorkerFiveYear: answers });
+    expect(skilledWorkerFiveYearFields(facts, '2027-02-15')).toMatchObject({
+      date: '2027-02-15',
+      confirmed: { refused: false, careEarnings: true },
+    });
+    for (const date of ['2027-02-01', '2027-02-15']) {
+      const kept = activeSkilledWorkerFiveYear(facts, date);
+      expect(kept).toEqual(answers);
+      const a = current(
+        { episodes, skilledWorkerFiveYear: kept },
+        date,
+        locale,
+      );
+      expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-15' });
+      expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+      expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    }
+  });
+});
+
+// Risk 2: the principal can apply from 2028-12-04 and, on the wider reading
+// of PD-662, until 2029-01-29. The partner holds no permission from
+// 2028-12-01 to 2028-12-19, so SW 39.1(b) rests on that reading: the
+// 5-year path stays open with PD-662 instead of turning to 10 years.
+describe('review221-4 risk 2: the partner keeps the principal’s wider window', () => {
+  const principal = timeline({
+    incomeYears: [],
+    episodes: [
+      sw('2022-01-01', '2023-12-31', 26000),
+      sw('2024-01-01', '2027-12-31', 26000, '6135'),
+      sw('2028-01-01', '2032-12-31', 26000, '6135'),
+    ],
+  });
+  const partner = (from: string): Partial<PersonTimeline> => ({
+    episodes: [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'DEPENDANT',
+        dependantOf: 'PARTNER',
+        validFrom: '2027-02-01',
+        validTo: '2028-11-30',
+      },
+      {
+        route: 'SKILLED_WORKER',
+        role: 'DEPENDANT',
+        dependantOf: 'PARTNER',
+        validFrom: from,
+        validTo: '2032-12-31',
+      },
+    ],
+  });
+  test.each(locales)('%s', (locale) => {
+    const late = current(
+      partner('2028-12-20'),
+      '2027-06-01',
+      locale,
+      principal,
+    );
+    expect(late).toMatchObject({ pathwayYears: 5, earliestDate: '2033-11-22' });
+    expect(rule(late, 'CL-SW-PARTNER-5Y')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-662'],
+      explanation: expect.stringContaining('2029-01-29'),
+    });
+    // Held on the principal's earliest filing: no reading needed.
+    const held = current(
+      partner('2028-12-04'),
+      '2027-06-01',
+      locale,
+      principal,
+    );
+    expect(held.pathwayYears).toBe(5);
+    expect(rule(held, 'CL-SW-PARTNER-5Y')?.pendingDetails).toBeUndefined();
+  });
+});
+
+// Codex review of task 221, round 5 (review221-5).
+
+// Risk 2: counted back from a later day, the period without the grant that
+// has no SOC code fails SW 21.2(a) (CoS 2025-05-13); the earlier period
+// with that grant (from 2024-05-06) may meet it, so row A stays open until
+// the code is added, as it passes once it is 6135.
+describe('review221-5 risk 2: a later window does not hide an open earlier one', () => {
+  test.each(locales)('%s', (locale) => {
+    const fiveYear = (socCode: string | null) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2019-05-06', '2024-05-05', 26000),
+              {
+                ...sw('2024-05-06', '2025-05-20', 26000),
+                socCode: socCode ?? undefined,
+              },
+              sw('2025-05-21', '2028-05-20', 26000, '6135', {
+                sponsorshipCertificateDate: '2025-05-13',
+              }),
+              sw('2028-05-21', '2031-05-20', 26000, '6135'),
+            ],
+            skilledWorkerFiveYear: {
+              date: '2030-05-05',
+              refused: false,
+              careEarnings: true,
+            },
+          },
+          '2030-05-05',
+          locale,
+        ),
+        'CL-SW-FIVE-YEAR',
+      );
+    expect(fiveYear(null)).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('row A'),
+    });
+    expect(fiveYear('6135')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+  });
+});
+
+// Coordinator's follow-up to review221-6: on 2027-02-15, a later filing of
+// the answers given on 2027-02-01 with no answers of its own yet, their
+// refusal answer already shows and counts there.
+describe('review221-6 follow-up: the shared refusal counts on a later filing not yet answered', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  test.each(locales)('%s', (locale) => {
+    const answers = { date: '2027-02-01', refused: false, careEarnings: false };
+    expect(
+      skilledWorkerFiveYearFields(
+        timeline({ episodes, skilledWorkerFiveYear: answers }),
+        '2027-02-15',
+      ),
+    ).toMatchObject({
+      date: '2027-02-15',
+      refused: true,
+      confirmed: { date: '2027-02-15', refused: false },
+    });
+    const a = current(
+      { episodes, skilledWorkerFiveYear: answers },
+      '2027-02-15',
+      locale,
+    );
+    expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    // The earnings for 2027-02-15 are still to be answered.
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('UNKNOWN');
+  });
+});
+
+// Codex review of task 221, round 7 (review221-7).
+
+// Problem: filed on 2028-05-05, the 5 years count back from 2028-06-01 (CR
+// 1.1(b)), when the last grant is the nurse job from 2028-05-20, so SW
+// 21.2(b)(i) (latest job a care worker) is not met and row A does not apply.
+describe('review221-7 problem: the last job is the one at the day counted back from', () => {
+  test.each(locales)('%s', (locale) => {
+    const a = current(
+      {
+        episodes: [
+          sw('2023-06-01', '2028-05-19', 26000, '6135'),
+          sw('2028-05-20', '2031-05-19', 35000, '2237'),
+        ],
+        skilledWorkerFiveYear: {
+          date: '2028-05-05',
+          refused: false,
+          careEarnings: true,
+        },
+      },
+      '2028-05-05',
+      locale,
+    );
+    expect(a.outcome).not.toBe('LIKELY_ELIGIBLE');
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.explanation).not.toContain('row A');
+    // Still a care worker on the day counted back from: row A applies.
+    const kept = current(
+      {
+        episodes: [
+          sw('2023-06-01', '2028-06-30', 26000, '6135'),
+          sw('2028-07-01', '2031-06-30', 35000, '2237'),
+        ],
+        skilledWorkerFiveYear: {
+          date: '2028-05-05',
+          refused: false,
+          careEarnings: true,
+        },
+      },
+      '2028-05-05',
+      locale,
+    );
+    expect(rule(kept, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+  });
+});
+
+// Review of task 221, round 8 (review221-8, Gemini 4 Neon via agy).
+
+// Risk 1: filed on 2028-05-15, the period completes on 2028-06-01 in the
+// nurse job (2237), but on 2028-06-06, still within the 28 days of CR
+// 1.1(b), the care worker job (6135) is held again: counted back from that
+// day, the last grant is a care worker one (SW 21.2(b)(i)).
+describe('review221-8 risk 1: a later day in the 28 days can end the period in the care job', () => {
+  const episodes = [
+    sw('2023-06-01', '2028-05-19', 26000, '6135'),
+    sw('2028-05-20', '2028-06-05', 35000, '2237'),
+    sw('2028-06-06', '2031-06-05', 26000, '6135'),
+  ];
+  const date = '2028-05-15';
+  test.each(locales)('%s', (locale) => {
+    expect(
+      skilledWorkerFiveYearFields(timeline({ episodes }), date),
+    ).toMatchObject({ date, careEarnings: true });
+    const a = current(
+      {
+        episodes,
+        skilledWorkerFiveYear: { date, refused: false, careEarnings: true },
+      },
+      date,
+      locale,
+    );
+    expect(a).toMatchObject({
+      outcome: 'LIKELY_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: date,
+    });
+    expect(rule(a, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+  });
+});
+
+// Problem: before the 5-year period is complete on the simulation date only
+// the refusal is asked (task 189). Answers stored for the projected filing
+// count only once the simulation date reaches it: in both columns and for a
+// dependant's principal, they read as unanswered until then.
+describe('review221-8 problem: answers for a projected filing are read from its date', () => {
+  const care = [sw('2023-03-01', '2029-02-28', 28000, '6135')];
+  const projected = '2027-06-01';
+  test.each(locales)('%s: the row A earnings', (locale) => {
+    const answers = (careEarnings?: boolean) => ({
+      episodes: care,
+      skilledWorkerFiveYear: {
+        date: '2028-02-02',
+        refused: false,
+        ...(careEarnings !== undefined && { careEarnings }),
+      },
+    });
+    const unanswered = current(answers(), projected, locale);
+    expect(unanswered).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2028-02-02',
+    });
+    for (const careEarnings of [false, true]) {
+      expect(current(answers(careEarnings), projected, locale)).toEqual(
+        unanswered,
+      );
+      expect(
+        rule(
+          current(answers(careEarnings), '2028-02-02', locale),
+          'CL-SW-FIVE-YEAR',
+        )?.status,
+      ).toBe(careEarnings ? 'PASS' : 'FAIL');
+    }
+  });
+  test.each(locales)('%s: the SW 21.2(a) answer, in both columns', (locale) => {
+    for (const [soc, id] of [
+      ['6135', 'ES-TRANSITIONAL-CARE-WORKER'],
+      ['6112', 'ES-TRANSITIONAL-HEALTH-EDUCATION'],
+    ] as const) {
+      const run = (date: string, appliedBefore?: boolean) =>
+        evaluate({
+          timeline: timeline({
+            incomeYears: [],
+            episodes: [
+              sw('2025-06-01', '2031-05-31', 28000, soc, {
+                sponsorshipCertificateDate: '2025-04-01',
+              }),
+            ],
+            skilledWorkerFiveYear: {
+              date: '2030-05-04',
+              refused: false,
+              ...(appliedBefore !== undefined && { appliedBefore }),
+            },
+          }),
+          simulationDate: date,
+          locale,
+        }).byRuleSet;
+      for (const appliedBefore of [false, true]) {
+        expect(run(projected, appliedBefore)).toEqual(run(projected));
+        const filed = run('2030-05-04', appliedBefore);
+        expect(
+          filed['earned-settlement-2026-11']!.rules.find((r) => r.id === id)
+            ?.status,
+        ).toBe(appliedBefore ? 'PASS' : 'FAIL');
+        expect(filed['current-law-2026-11']!.pathwayYears).toBe(
+          appliedBefore ? undefined : 10,
+        );
+      }
+    }
+  });
+  test.each(locales)('%s: a dependant’s principal', (locale) => {
+    const partner: Partial<PersonTimeline> = {
+      episodes: [
+        {
+          route: 'SKILLED_WORKER',
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+          validFrom: '2023-03-01',
+          validTo: '2029-02-28',
+        },
+      ],
+    };
+    const principal = (careEarnings?: boolean) =>
+      timeline({
+        incomeYears: [],
+        episodes: care,
+        skilledWorkerFiveYear: {
+          date: '2028-02-02',
+          refused: false,
+          ...(careEarnings !== undefined && { careEarnings }),
+        },
+      });
+    const unanswered = current(partner, projected, locale, principal());
+    for (const careEarnings of [false, true])
+      expect(
+        current(partner, projected, locale, principal(careEarnings)),
+      ).toEqual(unanswered);
+  });
 });

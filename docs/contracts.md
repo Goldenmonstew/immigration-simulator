@@ -1030,7 +1030,67 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 候选：5 年候选在 HC 791 下为 `CL-SW-FIVE-YEAR` + `CL-SW-ONE-OFF` + 英语 + Life in the UK；另加 10 年候选（`CL-SW-RESIDENCE-10Y`）= `CL-SW-SALARY` + `CL-SW-GOING-RATE`（SW 24.3，HC 791 起只用于 10 年，APP SW13）+ 英语 + Life in the UK。`skilledWorkerFiling(ctx, jointFrom, years)` 在 5 年递交日检查 SW 23A.3，并把晚于一次性期限的递交日排除；10 年同 5 年旧写法。5 年递交日早于 2027-01-27、按原规则薪资不通过时，10 年递交日适用 HC 791 的也给出 10 年候选（review215-1 风险 6）。
 - dependant：主申请人结论依据 `CL-SW-RESIDENCE-10Y` 时，伴侣、子女的同时申请日按主申请人 10 年递交日计算。主申请人未定居时只判断同时申请（SW 39.1(a)）；一次性期限过后主申请人不能再按 5 年与之同时申请；这时若伴侣申请日适用 HC 791，假设主申请人自其最早递交日起在期限内先定居，伴侣当日持有其 partner 许可的按 SW 39.1(b) 于本人满 5 年时申请（`principalSettles`，review215-1 决定 5）。review215-2：伴侣的 partner 许可按主申请人可递交的整个区间（最早递交日至一次性期限）核对，任一日持有即可；解释改为中性写法"同日申请不能满足 HC 791 的条件"，主申请人最早递交日早于 2027-01-27 时假设里不写一次性期限。review215-3：只有主申请人受一次性期限约束（最早递交日适用 HC 791 且合格期不全为 Table 3 职业）才用期限截断这一区间；按旧规则递交或 SW 21.3 的，最早递交日之后伴侣持有 partner 许可即可（`principalWindow`）。
 - Immigration Salary List（APP SW9、SW14–SW15、ISL1，CoS 自 `skilledWorkerIslDeletedFrom` = 2027-01-01 签发起）：清单删除，SW 24.3 rows B、D 改指"符合 SW 11.1 或 SW 11.2 的岗位"。care worker（6135、6136）岗位按 SW 11.2 计入；其他岗位须曾在清单上、上一段 Skilled Worker 许可按清单岗位担保（SW 11.1，不再要求同一担保方）；上一段不确定时 `UNKNOWN` 并在假设中说明。之前签发的 CoS 按原判断。删除前按清单获批、删除后递交定居时，按三种读法（CoS 日；递交日、"最近一次许可"为当前许可，结论同 CoS 日；递交日、"最近一次许可"为上一段许可）分别算结论，只在结论不同时 `UNKNOWN`（PD-655），相同时按该结论；问卷对最近一段许可答"是"或"否"的，SW 24.3 同样按三种读法复算（review215-2、review215-3）；第三种读法推不出来时按未定处理，第一种已定而第三种未定时同样挂 PD-655；按清单与否两侧有一侧本身未定时按留空口径合并各行，两侧可能不同时挂 PD；两侧结论相同时解释写明"各读法结论相同"并列出两侧依据；上一段许可也在删除后获批时其清单资格按未定处理（PD-656）。SW 4.2(b)(ii) 与 Table 2a 的旧薪资申请期限 `skilledWorkerPre2024ApplicationsBefore` 改为 2035-04-04（APP SW2、APP SO1）。Appendix Temporary Shortage List 只影响许可申请，定居判断仍按已确认的 `TEMPORARY_SHORTAGE_LIST` 担保例外。
-- 字段：`PersonTimeline.skilledWorkerFiveYear = { date, refused?, appliedBefore?, careEarnings? }`，按问卷递交日绑定（任务 189 的写法），引擎只读 `date` 等于递交日的答项。`skilledWorkerFiveYearFields(timeline, date)` 是问卷显隐、分享过滤（`activeSkilledWorkerFiveYear`）与引擎共用的判断：主申请人当前为 Skilled Worker、递交日不早于 2027-01-27；`refused` 只在 `CL-SW-ONE-OFF` 会读它时问（见上）；`appliedBefore`、`careEarnings` 只在递交日当天已满 5 年、相应的过渡行可能适用时问。问卷在日期一步显示（主申请人另显示一组），分享校验只接受布尔值与有效日期。
+- 字段：`PersonTimeline.skilledWorkerFiveYear = { date, refused?, appliedBefore?, careEarnings?, filings? }`。`refused` 是所有递交日共用的一个答复；`appliedBefore`、`careEarnings` 按递交日绑定（任务 189 的写法）：`date` 一组，其余递交日在 `filings`（`{ date, appliedBefore?, careEarnings? }[]`），引擎只读与所核对递交日相同日期的这两项，且只读问卷在模拟日所问的（review221-7、review221-8 起，见下）。`skilledWorkerFiveYearFields(timeline, date)` 是问卷显隐、分享过滤（`activeSkilledWorkerFiveYear`）与引擎共用的判断：主申请人当前为 Skilled Worker、递交日不早于 2027-01-27；`refused` 只在 `CL-SW-ONE-OFF` 会读它时问（见上）；`appliedBefore`、`careEarnings` 只在递交日当天已满 5 年、相应的过渡行可能适用时问。问卷在日期一步显示（主申请人另显示一组），分享校验只接受布尔值与有效日期。
 - 结果页：Skilled Worker 主申请人的现行法律结论由 5 年连续期决定、最早递交日早于 2027-01-27 时，结果提示加 `result.swHc791Notice`（该日起递交适用 HC 791 的新条件，SRC-814 Implementation p6）。
 - Earned Settlement 栏（review215-1 决定 4）：`ES-TRANSITIONAL-CARE-WORKER` 与 `ES-TRANSITIONAL-HEALTH-EDUCATION` 的群体认定按 SW 21.2(a)–(b)：职业为 care worker（此前可为 Table 3／3a）或全为 Table 3a，连续期首段早于截止点即属群体；否则按申请日推断（CoS 签发日或紧接其前的许可起始日不早于截止点为 `FAIL`，其余 `UNKNOWN`）。PD-036、PD-038、PD-039、PD-650 关闭。review215-2：SW 21.2(a) 改按模拟日前 5 年与连续期起点中较晚者截取的合格期认定（与 `CL-SW-FIVE-YEAR` 同一做法）：合格期内有起始日早于截止点的许可即属群体，全部可推定为截止后申请为 `FAIL`，其余 `UNKNOWN`；`UNKNOWN` 且有许可未填 CoS 签发日时，解释提示补填。
 - 政策核对日期：两套英国规则集的 `asOf` 为 2026-12-11（review215-1 决定 3）。
+- 任务 221（任务 215 合入后复查）：
+  - `skilledWorkerFiveYearFields` 先做 `replaceSuperseded`，问卷、分享过滤、游戏答项与 `evaluate` 读同一组许可（问题 1）。
+  - 5 年合格期的组成按 CR 1.1(b)：可从申请日起 28 天内对申请人最有利的一天倒数，逐个可能的起点判断 rows A、B，任一起点适用即适用；靠较晚起点才适用时，`CL-SW-FIVE-YEAR` 的假设写明自哪天起计，出处加 SRC-008 CR 1.1。`skilledWorkerFiling` 的 5 年递交日不通过时，除许可变更日外，也试"5 年合格期移过各变更日"之日（提前 28 天）（问题 2）。
+  - `CL-SW-FIVE-YEAR`、`CL-SW-ONE-OFF`、5 年连续期段落号、SW 24.3 的 HC 791 说明、问卷"此前被拒"与伴侣的期限判断，都按 5 年候选实际使用的递交日（`skilledWorkerFiling` 的结果；找不到时仍按模拟日或推算的满期日）。`skilledWorkerFiling` 检查递交日的上下文不再回头搜索；默认调用按上下文对象只算一次（风险 4）。
+  - `CL-SW-ONE-OFF` 过期或被拒、只因 Table 3 与 3a 混合（PD-654）可能豁免时挂 PD-654（风险 3）。rows C、D 对 Table 3a 职业也按全国薪级说明 going rate（建议 1）。中文期限写"当日或之前"（建议 2）。
+  - SW 11.1（问题 4）：SOC 不在 SRC-019 时，上一段 Skilled Worker 许可按清单岗位担保（含 2024-04-04 前的 Appendix Shortage Occupation List）且 SOC 相同即满足；按 HC 791 获批的许可，上一段在 2024-04-04 前获批且未答清单问题时为未定（不挂 PD，可在上一段许可补答），假设写明本工具未收录旧清单（review221-1 起不论 SOC 是否在 SRC-019）。PD-655 第三种读法仍按 SRC-019 推断上一段许可（第一种读法与旧规则同此推断）。已确认的 Option D／I 只对按 HC 791 获批的许可视为满足 SW 11.1／11.2；删除前获批的许可按第三种读法复算时仍看上一段许可（风险 5）。
+  - dependant：伴侣按 SW 39.1(b) 推算时，伴侣最后一段许可假设续签到本人递交日（风险 1）。主申请人走 10 年路线时，伴侣解释写"本人 5 年、主申请人 10 年"，子女候选的年数与推算起点按主申请人路线；"尚未满期"标注按结论是否依据伴侣或子女规则判断（风险 2）。
+  - Earned Settlement 栏两条过渡规则按 5 年候选实际计算的合格期（Earned Settlement 合格居留截至模拟日的最近 5 年）整体判断 SW 21.2：含非 Skilled Worker 主申请人许可或已知职业不属 SW 21.2(b) 的许可为 `FAIL`，有未填 SOC 的许可为 `UNKNOWN` 并提示补填；SW 21.2(a) 同按这一合格期。当前许可未填 SOC 时，合格期已能排除即 `FAIL`，失败出处为 SRC-814 SW 21.2（问题 3、风险 6）。
+  - 网页日期一步：三问全改回"未知"时清除 `skilledWorkerFiveYear`（建议 3）。
+- 审核修正（Codex review221-1）：
+  - CR 1.1(b) 的每个倒数日，合格期两端同按该日：申请日之后、倒数日之前已录入的许可也在合格期内（问题 2）。
+  - 一次性期限的"满 5 年"有两种读法（PD-662）：连续居留首次满 5 年，或 rows A、B 所需职业的合格期满 5 年（`fiveYearRows` 的 `occupationStart` 起算）。只按前者已过期时 `CL-SW-ONE-OFF` 为 `UNKNOWN`（PD-662）；`skilledWorkerFiling` 只在两种读法都过期时排除递交日；"此前被拒"只在两种读法都过期时不问（问题 1）。
+  - 只适用 rows A、B 时，`CL-SW-RESIDENCE-5Y` 写 SW 21.2、自所需职业的许可起点计，SW 21.4 的合并路线只用于 rows C、D；5 年候选的推算起点同此（`fiveYearBasis`，建议）。
+  - HC 791 答项的绑定日（`answersDate`）：5 年合格期在模拟日已满时为 5 年候选使用的递交日，否则为模拟日（任务 189）。`skilledWorkerFiveYearFields` 返回 `date`，日期一步按它显示与保存，`CL-SW-ONE-OFF` 按它读"此前被拒"，游戏答项同此（问题 3）。
+  - 改革栏 `ES-TRANSITIONAL-HEALTH-EDUCATION` 的"截止后才来英"判否只用于合格期里全是来英之后获批的许可（问题 4）。
+  - SW 11.1(a)：按 HC 791 获批的许可，上一段在 2024-04-04 前获批、未答清单问题且未确认 Option D／I 的，清单资格未定，不论 SOC 是否在 SRC-019（问题 5）。
+  - 子女候选的推算起点取主申请人这次同时申请所依据的合格期起点（风险）。
+- 审核修正（Codex review221-2）：
+  - rows A、B 的合格期按相应职业的 Skilled Worker 许可单独跑 CR 1.1 连续居留（倒数日至申请日后 28 天），一并核对职业、空档与缺席；未填 SOC 的许可只在宽松一组计入，使该行待定（问题 1）。
+  - HC 791 答项的绑定日与 `skilledWorkerFiveYearFields` 的显隐都按去掉这些答项后的候选递交日求出，作答不会改变题目所属的日期（问题 2）。
+  - SW 11.1(a)：SRC-019 只代表 2025-07-22 起的清单（参数 `skilledWorkerIslVersionFrom`）。上一段许可的 CoS（未填时按起始日）早于该日、只能靠 SRC-019 确认在清单上的，清单资格未定，不挂 PD（`earlierList` 返回 'ISL'，问题 3a）。
+  - 最近一次许可未填 CoS、且在删除 ISL 之日或之后开始的，同时按删除前清单与 HC 791 SW 11.1 判断，不一致即未定（问题 3b）。
+  - 子女候选的推算起点：主申请人在共同递交日只适用 rows A、B 时，取其所需职业的许可起点（`principalPeriodStart`，风险 1）。
+  - 已按绑定日确认"此前被拒"的，`skilledWorkerFiling` 跳过不属 SW 21.3 的 5 年候选，继续找之后的 SW 21.3 递交日（风险 2）；确认被拒且不可能属 SW 21.3 时，`CL-SW-ONE-OFF` 只写拒签限制与 10 年出路（建议）。
+- 范围外发现的修正（review221-2 报告第 4 段）：
+  - 许可的清单资格按其 CoS 签发日（未填时按起始日）当时有效的清单版本判断（`listVersion`）：2024-04-04 前的旧 Shortage Occupation List 与 2024-10-08 起、2025-07-22 前的 HC 217 版本本工具未收录，未作答即待确认，不挂 PD；2024-04-04 至 2024-10-07 按 HC 590 原文（`immigrationSalaryListHc590`，SRC-060 APP ISL1）；2025-07-22 起按 SRC-019。最近一次许可自身（SW 24.3 rows B、D）与 SW 11.1(a) 的上一段许可同用这一判断（发现 1、2）。
+  - 清单资格未定时，只在按清单岗位与不按清单岗位算出的 SW 24.3 结果（一般薪资或 going rate）不同、或其中一种本身待定时，才保留"待确认"说明（`listMatters`，发现 3）。
+- 审核修正（Codex review221-3）：
+  - HC 791 答项可带后续递交日的答项（`SkilledWorkerFiveYear.later`）：答项使 5 年候选改到后续递交日时，问卷按引擎实际改查的日期再问 SW 21.2(a) 与 row A 收入，原日期答项保留；生效日按引擎核对的递交日判断，模拟日早于 2027-01-27 而候选在其后时也问（问题 1）。
+  - 未填 CoS 签发日时，许可的清单资格按起始日所在版本与前一版本分别判断，结论不同即待确认（`listVersions`，问题 2）。
+  - SW 11.1(a)／SW 11.2(a) 的"最近一次许可"是最近一次许可之前、开始日最晚的那段许可，不要求连续（问题 3）。
+  - 改革栏 care worker 过渡安排在年薪低于门槛时先判 FAIL，不因较早许可缺 SOC 待定（问题 4）。
+  - Table 3／3a 混合合格期只因缺 SOC 待定时仍算可能成立，保留 PD-654 候选（风险）。
+  - 按 HC 791 获批时，rows B、D 的说明写 SW 11.1／11.2 的实际依据（`hc791ListBasis`，建议）。
+- 审核修正（Codex review221-4）：
+  - 答项过滤（结果页、`#s`、`#draft`）在答项日期正是模拟日问卷所问的递交日时，按模拟日的题组保留答项；属于其他日期的仍按该日期判断（问题）。
+  - 模拟日改为已作答的后续递交日时，该日的后续答项与首个递交日的"是否被拒"答项一并保留（风险 1）。
+  - 伴侣按 SW 39.1(b) 推算时，主申请人的递交期限按 PD-662 两种读法取较晚者；只落在较晚期限内时 CL-SW-PARTNER-5Y 为 UNKNOWN 并挂 PD-662（风险 2）。
+  - 签证历史的清单链接按 CoS 签发日指向 HC 590 原文（2024-04-04 至 2024-10-07）或 SRC-019（建议）。
+- 审核修正（Codex review221-5）：
+  - 改革栏两条过渡规则在日期证据定不了 SW 21.2(a) 时，读取问卷为同一递交日、同一组许可保存的答项（`appliedBeforeAnswer`；问题）。
+  - 模拟日是原答项的后续递交日时，网页编辑只改该日的后续答项，"是否被拒"改在原答项上（风险 1）。
+  - 按 CR 1.1(b) 取职业合格期时，不含缺 SOC 许可的较晚期间因 SW 21.2(a) 判否、而包含它的较早期间仍可能满足时，该行待定（风险 2）。
+- 审核修正（Codex review221-6）：
+  - 两栏是否用了同一组许可按许可起始日与 SOC 识别，末段许可到期日当天也读 SW 21.2(a) 答项（问题）。
+  - 模拟日改为原答项之后会问到的后续递交日时，首次作答也记入 `later`，不覆盖原日期答复（风险）。
+  - 统筹补充：模拟日停在原答项的后续递交日、该日尚无答项时，评估与问卷回显都沿用原答项的拒签答复（`withChainedFiveYear`）。
+- 审核修正（Codex review221-7）：
+  - SW 21.2(b)(i) 的"最后一段许可为 care worker"在 rows A、B 合格期倒数所用的 CR 1.1 参考日核对：参考日持有的许可已不是 care worker 时 row A 不适用，5 年候选随之排除该递交日（问题）。
+  - 后续递交日答项链按统筹要求重构（风险 1、2），取代此前 `answersDate`、`later`、`withChainedFiveYear` 的写法：
+    - `refused` 是所有递交日共用的一个答复：问卷显示这一题时回显它，引擎在读它的每个递交日都用它（`CL-SW-ONE-OFF`、`skilledWorkerFiling`）。
+    - `appliedBefore`、`careEarnings` 按递交日分别存放，切换模拟日不丢失；在别的递交日作答只新增或修改该日一组，不覆盖其他日期。引擎、问卷回显与保存、答项过滤读同一份逐日答项。
+    - 问卷从模拟日的首个核对日（不含答项求出）起，依次加上各日答项、取引擎改查的递交日，逐组显示其 SW 21.2(a) 与 row A 问题，不论模拟日是否等于原答项日期。展开不看拒签答复：确认被拒时 rows A 与 SW 21.2(b)(ii) 在所有递交日都不可用，逐日答项改变不了结论。
+    - 答项过滤（结果页、`#s`、`#draft`）保留模拟日各题组所问的逐日答项，以及各答项日期作为模拟日时首个题组所问的答项（任务 189）；拒签答复在其中任一题组问到时保留。
+    - 主线旧档 `{ date, refused?, appliedBefore?, careEarnings? }` 照常读取，其拒签答复按共用答复读。
+- 审核修正（Gemini review221-8）：
+  - CR 1.1(b) 的倒数日可取申请后 28 天内任一天：最早满 5 年那天持有的许可不是 SW 21.2(b)(i) 要求的末段职业，而 28 天内较晚的某天又回到 care worker 时，按那天倒数适用 row A（`currentResidence` 的 `endsOn` 选项，风险 1）。
+  - 引擎只读问卷在模拟日所问的 SW 21.2(a) 与 row A 答项（`withAskedFiveYear`，`evaluate` 对申请人与主申请人的时间线都套用）。5 年未满、只问拒签时，为推算递交日保存的答项不读：现行栏、改革栏与家属所依的主申请人结论同未作答；模拟日到该递交日时再读（问题）。
+  - 答项过滤改为：模拟日问到任一 HC 791 题时，保留全部答项（拒签答复与各递交日的逐日答项），取代第 7 轮按日期删减的写法；最后一段许可之后的后续递交日答项因此也随分享保留（风险 2）。
+  - 日期一步只显示拒签题时，不提示"此前的答复对应其他日期"（建议）。
