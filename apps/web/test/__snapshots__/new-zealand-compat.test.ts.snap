@@ -100,10 +100,10 @@ exports[`baseline nz / engine, old draft and share / legacy Australian citizensh
 
 exports[`baseline nz / engine, old draft and share / legacy Australian travel variation basis 1`] = `
 {
-  "direct": "15eb9dcbd36a4f423543ff598e63ae21160a825b2fb9608e407512269435a155",
-  "legacy": "f535f0dec73e73a878771541929b17f918c13cb01f3f1bc0bbd0a6c3a27c9f87",
-  "saved": "f535f0dec73e73a878771541929b17f918c13cb01f3f1bc0bbd0a6c3a27c9f87",
-  "shared": "f535f0dec73e73a878771541929b17f918c13cb01f3f1bc0bbd0a6c3a27c9f87",
+  "direct": "133d0993fc4b27c84743fa1b854fefd4d1afd60cdef6b206e09b0cc78736ebac",
+  "legacy": "ae1f6576f1b8d10d0664942554d4baf78cc037884eb3a65d49772431217e87f8",
+  "saved": "ae1f6576f1b8d10d0664942554d4baf78cc037884eb3a65d49772431217e87f8",
+  "shared": "ae1f6576f1b8d10d0664942554d4baf78cc037884eb3a65d49772431217e87f8",
 }
 `;
 

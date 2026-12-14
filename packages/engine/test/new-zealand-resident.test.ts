@@ -4139,8 +4139,8 @@ describe('task 224: no longer or special period once the resident visa has lapse
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
     },
   );
@@ -4583,8 +4583,8 @@ describe('task 224: the Australian period stays open without a usable grant date
     australianPrvGrantedOn: granted,
   });
   const ordinary = {
-    'zh-CN': '在境或税务证明支持 12 个月。',
-    en: 'Presence or tax residence supports 12 months.',
+    'zh-CN': '在境天数支持 12 个月（RV3.5.1）。',
+    en: 'Presence supports 12 months (RV3.5.1).',
   };
   const note = {
     'zh-CN':
@@ -4827,8 +4827,8 @@ describe('task 224: the 12-month variation counts across visas issued on arrival
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
       // Without the date of the first visa issued on arrival, an earlier one
       // could go back to the first arrival in 2020 (review224-3): open.
@@ -5071,8 +5071,8 @@ describe('task 224: earlier resident time leaves the Australian period open', ()
         status: 'MET',
         explanation: `${
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。'
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。'
         } ${note[locale]}`,
         pendingDetails: ['PD-545'],
       });
@@ -5198,8 +5198,8 @@ describe('task 224: one portion with enough resident days meets RV3.5.1', () => 
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
       // Verified only to 2026-11-27: 183 verified days in the recent portion
       // (review224-5 counts them), and the days in New Zealand could still
@@ -5417,8 +5417,8 @@ describe('task 224: a lapsed visa issued on arrival does not start the Australia
         status: 'MET',
         explanation:
           locale === 'en'
-            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered ended on 2026-09-01; if a new one was issued when you came back, its grant is not given, so the special period is open."
-            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 2026-09-01 失效，若返境时另获新签，其获批日未填，特别期限能否适用待定。',
+            ? "Presence supports 12 months (RV3.5.1). The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered ended on 2026-09-01; if a new one was issued when you came back, its grant is not given, so the special period is open."
+            : '在境天数支持 12 个月（RV3.5.1）。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 2026-09-01 失效，若返境时另获新签，其获批日未填，特别期限能否适用待定。',
         pendingDetails: ['PD-545'],
       });
       // With the new grant entered and verified: 24 months from it.
@@ -5480,8 +5480,8 @@ describe('task 224: NZ-P1-3 states a period as a condition while validity is ope
         status: 'UNKNOWN',
         explanation:
           locale === 'en'
-            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, presence or tax residence supports 12 months.'
-            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，在境或税务证明支持 12 个月。',
+            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, presence supports 12 months (RV3.5.1).'
+            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，在境天数支持 12 个月（RV3.5.1）。',
         pendingDetails: expect.arrayContaining(['PD-545']),
       });
     },
@@ -5525,8 +5525,8 @@ describe('task 224: the 12-month variation counts calendar months', () => {
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
     },
   );
@@ -5570,8 +5570,8 @@ describe('task 224: verified days from the current grant count in a portion that
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
       // Verified only to 2027-01-31: under 184 days known in the portion,
       // and the days in New Zealand could still reach it.
@@ -5675,8 +5675,8 @@ describe('task 224: an unverified departure and return leave the Australian peri
         status: 'MET',
         explanation:
           locale === 'en'
-            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered is verified only to 2026-08-31, and you were overseas after that, coming back on 2026-10-01, so it may have ended in between and a new one been issued on return; the special period is open."
-            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证只核实到 2026-08-31，此后曾在境外，直到 2026-10-01 返境，可能已在此期间失效、返境时另获新签，特别期限能否适用待定。',
+            ? "Presence supports 12 months (RV3.5.1). The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered is verified only to 2026-08-31, and you were overseas after that, coming back on 2026-10-01, so it may have ended in between and a new one been issued on return; the special period is open."
+            : '在境天数支持 12 个月（RV3.5.1）。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证只核实到 2026-08-31，此后曾在境外，直到 2026-10-01 返境，可能已在此期间失效、返境时另获新签，特别期限能否适用待定。',
         pendingDetails: ['PD-545'],
       });
       // Verified past the return, the same visa holds: past its 24 months.
@@ -5733,8 +5733,8 @@ describe('task 224: an unconfirmed basis lists PD-545 only where the two reading
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
       expect(same.pendingDetails ?? []).not.toContain('PD-545');
       // A year together counts on any basis, so issued on arrival the
@@ -5842,8 +5842,8 @@ describe('task 224: verified days count in a portion that runs past the verified
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
       // Verified only to 2027-03-31: 182 days, and the rest could still reach
       // 184.
@@ -5958,8 +5958,8 @@ describe('task 224: a verified day inside an overseas trip leaves the Australian
         status: 'MET',
         explanation:
           locale === 'en'
-            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered is verified only to 2026-09-05, and you were overseas after that, coming back on 2026-10-01, so it may have ended in between and a new one been issued on return; the special period is open."
-            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证只核实到 2026-09-05，此后曾在境外，直到 2026-10-01 返境，可能已在此期间失效、返境时另获新签，特别期限能否适用待定。',
+            ? "Presence supports 12 months (RV3.5.1). The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered is verified only to 2026-09-05, and you were overseas after that, coming back on 2026-10-01, so it may have ended in between and a new one been issued on return; the special period is open."
+            : '在境天数支持 12 个月（RV3.5.1）。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证只核实到 2026-09-05，此后曾在境外，直到 2026-10-01 返境，可能已在此期间失效、返境时另获新签，特别期限能否适用待定。',
         pendingDetails: ['PD-545'],
       });
       // Verified past the return: the same visa, past its 24 months.
@@ -6251,8 +6251,8 @@ describe('task 224: a portion adds the days on two successive visas', () => {
         status: 'MET',
         explanation:
           locale === 'en'
-            ? 'Presence or tax residence supports 12 months.'
-            : '在境或税务证明支持 12 个月。',
+            ? 'Presence supports 12 months (RV3.5.1).'
+            : '在境天数支持 12 个月（RV3.5.1）。',
       });
     },
   );
@@ -6424,8 +6424,8 @@ describe('task 226: RV3.15 counts 24 calendar months', () => {
         : '特别条款支持 24 个月';
     const annual =
       locale === 'en'
-        ? 'Presence or tax residence supports 12 months'
-        : '在境或税务证明支持 12 个月';
+        ? 'Presence supports 12 months (RV3.5.1)'
+        : '在境天数支持 12 个月（RV3.5.1）';
     // From 2024-03-01: 24 months on 2026-03-01, as are 730 days.
     for (const [first, before, on] of [
       ['2024-03-01', '2026-02-28', '2026-03-01'],
@@ -6567,4 +6567,57 @@ describe('task 227: the special period note follows the basis', () => {
       });
     },
   );
+});
+
+// Task 228: NZ-P1-3 names the route the 12-month variation rests on
+// (SRC-230 RV3.5): 184 days in New Zealand as a resident in one of the two
+// 12-month portions (RV3.5.1), or 41 days with tax residence status
+// (RV3.5.5). Meeting both, the days are named.
+describe('task 228: the 12-month variation names its route', () => {
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    restrictedEntry: false,
+    conditionsCompliedWithToDate: true,
+  };
+  // Away from 2025-01-10 to 2026-09-24 with travel conditions current: about
+  // 60 and 48 days as a resident in the two portions before 2026-11-23.
+  const fewDays: Partial<NzFullRequest> = {
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2025-01-10', returned: '2026-09-24' }],
+  };
+  const longer = (
+    tax: boolean,
+    req: Partial<NzFullRequest>,
+    locale: 'zh-CN' | 'en',
+  ) =>
+    check(
+      travel(
+        { ...ordinary, taxConfirmedForAnnualVariation: tax },
+        { ...req, locale },
+      ),
+      'NZ-P1-3',
+    );
+
+  it.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const presence = {
+      status: 'MET',
+      explanation:
+        locale === 'en'
+          ? 'Presence supports 12 months (RV3.5.1).'
+          : '在境天数支持 12 个月（RV3.5.1）。',
+    };
+    // In New Zealand throughout: the days alone, and with tax residence.
+    expect(longer(false, {}, locale)).toMatchObject(presence);
+    expect(longer(true, {}, locale)).toMatchObject(presence);
+    // Too few days for RV3.5.1: tax residence alone.
+    expect(longer(true, fewDays, locale)).toMatchObject({
+      status: 'MET',
+      explanation:
+        locale === 'en'
+          ? 'Tax residence supports 12 months (RV3.5.5).'
+          : '税务居民身份支持 12 个月（RV3.5.5）。',
+    });
+    expect(longer(false, fewDays, locale).status).toBe('NOT_MET');
+  });
 });
