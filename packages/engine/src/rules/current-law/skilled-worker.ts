@@ -729,7 +729,15 @@ function settlementSalaryRows({
   const soc = current.socCode;
   const table3 = inTable(nationalPayScaleOccupations.rows, soc);
   const ashe = inTable(healthAndCareAsheOccupations.occupations, soc);
-  const previous = run.filter((e) => e.validFrom < current.validFrom).at(-1);
+  // SW 11.1(a), SW 11.2(a): the most recent permission before this grant,
+  // whether or not a gap separates them, as a Skilled Worker; continuity
+  // only matters for SW 4.2(b)(ii) (review221-3 problem 3).
+  const mostRecent = timeline.episodes
+    .filter((e) => e !== current && e.validFrom < current.validFrom)
+    .sort((a, b) => a.validFrom.localeCompare(b.validFrom))
+    .at(-1);
+  const previous =
+    mostRecent && isSkilledWorker(mostRecent) ? mostRecent : undefined;
   // HC 791's transitional provision turns on the CoS of a permission
   // application; a settlement application has none (PD-655). Three readings:
   // by the latest grant's CoS (as above); by this application's date with

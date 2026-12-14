@@ -509,8 +509,15 @@ test('review33b-1 #2 a joint date recovered on the departure day rechecks the de
 });
 
 test('review33b-1 #3 a day without permission ends the pre-April 2024 salary cohort (SW 4.2(b)(ii))', () => {
+  // The earlier grant stays the most recent permission for SW 11.1(a) across
+  // the gap (review221-3 problem 3); declared off the list here.
   const episodes = [
-    permit({ validFrom: '2023-08-01', validTo: '2024-06-01', salary: 35000 }),
+    permit({
+      validFrom: '2023-08-01',
+      validTo: '2024-06-01',
+      salary: 35000,
+      immigrationSalaryList: false,
+    }),
     permit({
       validFrom: '2024-06-03',
       sponsorshipCertificateDate: '2024-05-15',

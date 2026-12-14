@@ -2594,3 +2594,35 @@ describe('task 221 follow-up findings 1–2: the list in force for the CoS', () 
     expect(salary(locale, '2136', '2025-07-22')).toMatchObject(rowC);
   });
 });
+
+// Codex review of task 221, round 3 (review221-3).
+
+// Problem 3: SW 11.1(a) looks at the most recent permission before the
+// grant, a gap or not; continuity only matters for SW 4.2(b)(ii).
+describe('review221-3 problem 3: a gap does not drop the previous permission from SW 11.1(a)', () => {
+  test.each(locales)('%s', (locale) => {
+    const salary = (end: string) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2025-08-01', end, 41000, '2112', {
+                sponsorshipCertificateDate: '2025-07-23',
+              }),
+              sw('2027-02-01', '2032-01-31', 41000, '2112', {
+                sponsorshipCertificateDate: '2027-01-15',
+              }),
+            ],
+          },
+          '2031-03-01',
+          locale,
+        ),
+        'CL-SW-SALARY',
+      );
+    for (const end of ['2027-01-01', '2027-01-31'])
+      expect(salary(end)).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining('row B'),
+      });
+  });
+});
