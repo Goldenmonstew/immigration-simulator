@@ -5362,3 +5362,64 @@ describe('task 224: an undated first visa issued on arrival leaves the Australia
     },
   );
 });
+
+// Task 224 (Codex review224-3, risk): a visa issued on arrival that lapsed
+// before the application is not the current one; the next was issued on
+// return (SRC-678 R5.30.1; SRC-575), so its grant cannot start RV3.20.1's 24
+// months, and without the new grant the special period stays open (PD-545).
+describe('task 224: a lapsed visa issued on arrival does not start the Australian period', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // Issued on arrival on 2026-01-01, lapsed on leaving on 2026-09-01, back
+  // on 2026-10-01; the new grant is not entered.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-01-01',
+    residentVisa: { granted: '2026-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const lapsed: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-01-01',
+    firstAustralianPrvVisaOn: '2026-01-01',
+    australianPrvLapsedOn: '2026-09-01',
+    australianPrvVerifiedOn: '2026-09-01',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and the special period open until the new grant is given (%s)',
+    (locale) => {
+      expect(
+        check(travel(australianBasis, req(locale), lapsed), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered ended on 2026-09-01 and the grant of the one issued when you came back is not given, so the special period is open."
+            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 2026-09-01 失效，返境时另获的居民签证的获批日未填，特别期限能否适用待定。',
+        pendingDetails: ['PD-545'],
+      });
+      // With the new grant entered and verified: 24 months from it.
+      const current = check(
+        travel(australianBasis, req(locale), {
+          ...lapsed,
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvLapsedOn: undefined,
+          australianPrvVerifiedOn: '2027-05-29',
+        }),
+        'NZ-P1-3',
+      );
+      expect(current.status).toBe('MET');
+      expect(current.explanation).toMatch(/24 (个月|months)/);
+      expect(current.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});

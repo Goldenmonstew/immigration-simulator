@@ -891,9 +891,13 @@ function travelPath(
     // (a), unless held for over 24 months, counted in calendar months from
     // the grant of the current one (b). A visa is issued on each arrival on
     // that basis (R5.30.1), so the current one is the latest; a grant after
-    // the application date cannot be it, and with the basis unconfirmed the
-    // grant is not known.
-    const currentGrant = australian ? pr.australianPrvGrantedOn : undefined;
+    // the application date cannot be it, nor one whose visa lapsed before
+    // then (the next was issued on return), and with the basis unconfirmed
+    // the grant is not known.
+    const lapsedOn = pr.australianPrvLapsedOn;
+    const recordLapsed = !!lapsedOn && lapsedOn <= ctx.date;
+    const currentGrant =
+      australian && !recordLapsed ? pr.australianPrvGrantedOn : undefined;
     const inAustralianPeriod =
       currentGrant && currentGrant <= ctx.date
         ? ctx.date <= addMonths(currentGrant, travel.extendedMonths)
@@ -1046,10 +1050,15 @@ function travelPath(
                 `按澳大利亚依据变更的 ${travel.extendedMonths} 个月只适用于凭澳大利亚身份获发的居民签证，自最近一张到埠签证获批日起算；所依据的居民签证是否这样获发尚未确认，特别期限能否适用待定。`,
                 `The Australian provision's ${travel.extendedMonths} months apply only to a resident visa held because of Australian status, from the grant of the latest one issued on arrival. Whether yours was issued that way is not confirmed, so the special period is open.`,
               )
-            : ctx.L(
-                `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。`,
-                `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.`,
-              ));
+            : recordLapsed
+              ? ctx.L(
+                  `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 ${lapsedOn} 失效，返境时另获的居民签证的获批日未填，特别期限能否适用待定。`,
+                  `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. The visa you entered ended on ${lapsedOn} and the grant of the one issued when you came back is not given, so the special period is open.`,
+                )
+              : ctx.L(
+                  `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。`,
+                  `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.`,
+                ));
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
     // (PD-660: investment, including the former Business Investor category,
@@ -1115,7 +1124,6 @@ function travelPath(
     // A visa no longer valid cannot be varied for any period (RV3.1); a new
     // resident visa after expiry is assessed under RV4. While its validity is
     // open, no period is confirmed either.
-    const lapsedOn = pr.australianPrvLapsedOn;
     const longerCheck = ctx.check(
       'NZ-P1-3',
       '较长及特别旅行期限',
