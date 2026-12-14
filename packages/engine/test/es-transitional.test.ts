@@ -882,3 +882,54 @@ describe('review221-3 problem 4: a salary below the threshold settles the care w
       expect(at(socCode).status).toBe('FAIL');
   });
 });
+
+// review221-5 problem: the dates leave SW 21.2(a) open (the first grant in
+// the period starts after the cut-off, its CoS before it); the answer given
+// for the same filing about the same grants decides it in the reform column
+// too, for care workers and for Table 3a jobs.
+describe('review221-5 problem: the reform column reads the SW 21.2(a) answer', () => {
+  test.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const at = (soc: string, appliedBefore?: boolean, date = '2030-06-01') =>
+      runRule(
+        soc === '6135'
+          ? esTransitionalCareWorker
+          : esTransitionalHealthEducation,
+        {
+          timeline: timeline({
+            episodes: [
+              grant('2025-06-01', '2028-05-31', soc, {
+                salary: 26000,
+                sponsorshipCertificateDate: '2025-04-01',
+              }),
+              grant('2028-06-01', '2031-05-31', soc, {
+                salary: 26000,
+                sponsorshipCertificateDate: '2028-05-01',
+              }),
+            ],
+            ...(appliedBefore !== undefined && {
+              skilledWorkerFiveYear: {
+                date,
+                refused: false,
+                careEarnings: true,
+                appliedBefore,
+              },
+            }),
+          }),
+          simulationDate: '2030-06-01',
+          locale,
+        },
+      );
+    for (const soc of ['6135', '6112']) {
+      expect(at(soc).status).toBe('UNKNOWN');
+      expect(at(soc, true)).toMatchObject({
+        status: 'PASS',
+        explanation: expect.stringContaining(
+          locale === 'en' ? 'As you answered' : '按你的答复',
+        ),
+      });
+      expect(at(soc, false).status).toBe('FAIL');
+      // An answer for another filing date does not count.
+      expect(at(soc, true, '2030-07-01').status).toBe('UNKNOWN');
+    }
+  });
+});

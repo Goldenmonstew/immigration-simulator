@@ -10,6 +10,7 @@ import { continuousRun, episodeOn } from '../residence';
 import { defineRule, textFor } from '../rule';
 import type { ImmigrationEpisode, PersonTimeline } from '../types';
 import type { Lang } from '../rule';
+import { appliedBeforeAnswer } from './current-law/skilled-worker';
 import { gbp } from './es-contribution';
 import { esQualifyingResidence } from './es-residence';
 
@@ -80,6 +81,7 @@ function appliedBeforeCutoff(
   timeline: PersonTimeline,
   { from, episodes: period, windowed }: Period,
   cutoff: string,
+  date: string,
 ) {
   const before = (e: ImmigrationEpisode) =>
     episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom;
@@ -94,12 +96,19 @@ function appliedBeforeCutoff(
   const results = period.map(applied);
   const earliest = period[0];
   const cos = earliest.sponsorshipCertificateDate;
+  // Where the dates leave it open, the questionnaire's answer for the same
+  // filing and the same grants (review221-5 problem).
+  const answer =
+    !results.includes(true) && results.includes(undefined)
+      ? appliedBeforeAnswer(timeline, date, period)
+      : undefined;
   return {
     applied: results.includes(true)
       ? true
       : results.includes(undefined)
-        ? undefined
+        ? answer
         : false,
+    answered: answer !== undefined,
     earliest,
     from,
     windowed,
@@ -173,7 +182,7 @@ function outsideFailure(L: Lang, { from, outside }: Period, care: boolean) {
 /** SW 21.2(a): every grant in the period applied for from the cut-off. */
 function appliedFailure(
   L: Lang,
-  { earliest, cos, previous }: ReturnType<typeof appliedBeforeCutoff>,
+  { earliest, cos, previous, answered }: ReturnType<typeof appliedBeforeCutoff>,
   scope: string,
   cutoff: string,
   care: boolean,
@@ -182,15 +191,20 @@ function appliedFailure(
   const verdict = notTransitional(L, care);
   return {
     status: 'FAIL' as const,
-    explanation: cos
+    explanation: answered
       ? L(
-          `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），${verdict}（SRC-814 SW 21.2(a)）。`,
-          `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); ${verdict} (SRC-814 SW 21.2(a)).`,
+          `按你的答复，${YEARS} 年合格期内没有一段许可是在截止点 ${cutoff} 前递交申请获批的，${verdict}（SRC-814 SW 21.2(a)）。`,
+          `As you answered, no permission in the ${YEARS}-year qualifying period was granted on an application made before the ${cutoff} cut-off; ${verdict} (SRC-814 SW 21.2(a)).`,
         )
-      : L(
-          `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
-          `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; ${verdict} (SRC-814 SW 21.2(a)).`,
-        ),
+      : cos
+        ? L(
+            `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），${verdict}（SRC-814 SW 21.2(a)）。`,
+            `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); ${verdict} (SRC-814 SW 21.2(a)).`,
+          )
+        : L(
+            `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
+            `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; ${verdict} (SRC-814 SW 21.2(a)).`,
+          ),
     sources: [
       { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
       ...(cos ? [{ srcId: 'SRC-004', locator: 'SW 1.2(d)' }] : []),
@@ -255,7 +269,12 @@ export const esTransitionalCareWorker = defineRule(
       // rule SW 21.2 out.
       const period = qualifyingPeriod(timeline, simulationDate, careOrHealth);
       if (period.outside) return outsideFailure(L, period, true);
-      const facts = appliedBeforeCutoff(timeline, period, cutoff);
+      const facts = appliedBeforeCutoff(
+        timeline,
+        period,
+        cutoff,
+        simulationDate,
+      );
       if (facts.applied === false)
         return appliedFailure(
           L,
@@ -300,7 +319,7 @@ export const esTransitionalCareWorker = defineRule(
     ];
     if (period.outside)
       return { ...outsideFailure(L, period, true), assumptions };
-    const facts = appliedBeforeCutoff(timeline, period, cutoff);
+    const facts = appliedBeforeCutoff(timeline, period, cutoff, simulationDate);
     const { applied, earliest, from, windowed, missingCos } = facts;
     const start = earliest.validFrom;
     if (applied !== true) {
@@ -369,10 +388,15 @@ export const esTransitionalCareWorker = defineRule(
     }
     return {
       status: 'PASS',
-      explanation: L(
-        `自 ${entered} 起在截止点 ${cutoff} 前进入 ${isCareWorker(first) ? 'care worker 路线' : '卫生教育职业、之后转为 care worker'}，薪资 ${gbp(current.salary)} 达到 ${gbp(threshold)}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
-        `Entered ${isCareWorker(first) ? 'the care worker route' : 'a health or education job, later moving to care work,'} on ${entered}, before the cut-off of ${cutoff}, with a salary of ${gbp(current.salary)} that reaches ${gbp(threshold)}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
-      ),
+      explanation: facts.answered
+        ? L(
+            `按你的答复，${YEARS} 年合格期内有一段许可是在截止点 ${cutoff} 前递交申请获批的（SRC-814 SW 21.2(a)）；自 ${entered} 起在 ${isCareWorker(first) ? 'care worker 路线' : '卫生教育职业、之后转为 care worker'}，薪资 ${gbp(current.salary)} 达到 ${gbp(threshold)}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+            `As you answered, a permission in the ${YEARS}-year qualifying period was granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)); in ${isCareWorker(first) ? 'the care worker route' : 'a health or education job, later moving to care work,'} since ${entered}, with a salary of ${gbp(current.salary)} that reaches ${gbp(threshold)}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+          )
+        : L(
+            `自 ${entered} 起在截止点 ${cutoff} 前进入 ${isCareWorker(first) ? 'care worker 路线' : '卫生教育职业、之后转为 care worker'}，薪资 ${gbp(current.salary)} 达到 ${gbp(threshold)}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+            `Entered ${isCareWorker(first) ? 'the care worker route' : 'a health or education job, later moving to care work,'} on ${entered}, before the cut-off of ${cutoff}, with a salary of ${gbp(current.salary)} that reaches ${gbp(threshold)}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+          ),
       assumptions: [
         ...assumptions,
         L(
@@ -443,7 +467,12 @@ export const esTransitionalHealthEducation = defineRule(
         // the arrangement out whatever the current job.
         const period = qualifyingPeriod(timeline, simulationDate, table3a);
         if (period.outside) return outsideFailure(L, period, false);
-        const facts = appliedBeforeCutoff(timeline, period, cutoff);
+        const facts = appliedBeforeCutoff(
+          timeline,
+          period,
+          cutoff,
+          simulationDate,
+        );
         if (facts.applied === false)
           return appliedFailure(
             L,
@@ -545,7 +574,7 @@ export const esTransitionalHealthEducation = defineRule(
     }
     if (period.outside)
       return { ...outsideFailure(L, period, false), assumptions };
-    const facts = appliedBeforeCutoff(timeline, period, cutoff);
+    const facts = appliedBeforeCutoff(timeline, period, cutoff, simulationDate);
     const { applied, earliest, from, windowed, missingCos } = facts;
     const start = earliest.validFrom;
     const scope =
@@ -567,10 +596,15 @@ export const esTransitionalHealthEducation = defineRule(
     if (applied === true) {
       return {
         status: 'PASS',
-        explanation: L(
-          `自 ${inJob} 起以 ${first.socCode === soc ? `SOC ${soc}` : `Table 3a 职业（当前 SOC ${soc}）`}持 Skilled Worker 签证，早于 White Paper 发布日 ${cutoff}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
-          `Has held a Skilled Worker visa in ${first.socCode === soc ? `SOC ${soc}` : `Table 3a jobs (now SOC ${soc})`} since ${inJob}, before the White Paper publication date of ${cutoff}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
-        ),
+        explanation: facts.answered
+          ? L(
+              `按你的答复，${YEARS} 年合格期内有一段许可是在截止点 ${cutoff} 前递交申请获批的（SRC-814 SW 21.2(a)）；自 ${inJob} 起以 ${first.socCode === soc ? `SOC ${soc}` : `Table 3a 职业（当前 SOC ${soc}）`}持 Skilled Worker 签证，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+              `As you answered, a permission in the ${YEARS}-year qualifying period was granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)); a Skilled Worker visa in ${first.socCode === soc ? `SOC ${soc}` : `Table 3a jobs (now SOC ${soc})`} has been held since ${inJob}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+            )
+          : L(
+              `自 ${inJob} 起以 ${first.socCode === soc ? `SOC ${soc}` : `Table 3a 职业（当前 SOC ${soc}）`}持 Skilled Worker 签证，早于 White Paper 发布日 ${cutoff}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+              `Has held a Skilled Worker visa in ${first.socCode === soc ? `SOC ${soc}` : `Table 3a jobs (now SOC ${soc})`} since ${inJob}, before the White Paper publication date of ${cutoff}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+            ),
         sources: [
           ...esTransitionalHealthEducation.meta.sources,
           RESPONSE_REC_4,

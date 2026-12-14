@@ -1664,7 +1664,13 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     const strict = period(false);
     const found = strict ?? period(true);
     const status: Maybe = strict ? true : found ? undefined : false;
-    if (!found) return { status, fromDates: false as Maybe, before: false };
+    if (!found)
+      return {
+        status,
+        fromDates: false as Maybe,
+        before: false,
+        grants: [] as ImmigrationEpisode[],
+      };
     const back = addYears(found.referenceDate, -FIVE);
     const from = found.start > back ? found.start : back;
     const grants = renewed.episodes.filter(
@@ -1678,7 +1684,13 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       : grants.some((e) => applied(e) === undefined)
         ? undefined
         : false;
-    return { status, period: found, fromDates, before: fromDates ?? answer };
+    return {
+      status,
+      period: found,
+      fromDates,
+      before: fromDates ?? answer,
+      grants,
+    };
   };
   // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker or
   // Table 3 / 3a health and education jobs; (ii) Table 3a jobs.
@@ -1749,7 +1761,39 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     asksApplied:
       (careRun.status !== false && careRun.fromDates === undefined) ||
       (table3aRun.status !== false && table3aRun.fromDates === undefined),
+    // The grants the SW 21.2(a) question is about.
+    appliedGrants: (careRun.status !== false ? careRun : table3aRun).grants,
   };
+}
+
+/**
+ * The SW 21.2(a) answer for a filing on `date` about exactly `grants`, so
+ * that the reform column reads it for the same filing and the same grants
+ * the questionnaire asked about (review221-5 problem).
+ */
+export function appliedBeforeAnswer(
+  timeline: PersonTimeline,
+  date: IsoDate,
+  grants: ImmigrationEpisode[],
+) {
+  const answer = fiveYearAnswers(timeline, date)?.appliedBefore;
+  const filing = {
+    timeline: timelineAtFiling(timeline, date),
+    simulationDate: date,
+  };
+  const facts =
+    answer !== undefined && skilledWorkerResidence(filing)
+      ? settlementSalaryRows(filing)
+      : undefined;
+  if (!facts) return undefined;
+  const key = (list: ImmigrationEpisode[]) =>
+    list
+      .map((e) => `${e.validFrom}/${e.validTo}`)
+      .sort()
+      .join();
+  return key(fiveYearRows(filing, facts).appliedGrants) === key(grants)
+    ? answer
+    : undefined;
 }
 
 const ROW_BASIS: Record<FiveYearRow, [string, string]> = {
