@@ -107,7 +107,9 @@ const dependants: NzField = {
 };
 
 // RV3.20.5(a)(i) needs the current resident visa to have been granted on the
-// partnership, which one issued on arrival on an Australian basis was not.
+// partnership, which one issued on arrival on an Australian basis was not;
+// the question drops out only for a variation, where that basis is asked.
+// RV4 reads the partnership the earlier visa was granted on.
 function travelSections(): NzSection[] {
   const at = travelFields.findIndex(
     ({ name }) => name === 'sameOngoingSponsoredPartnership',
@@ -120,11 +122,13 @@ function travelSections(): NzSection[] {
       fields: [travelFields[at]],
       when: ({ answers, simulationDate }) =>
         !(
+          answers.resident?.travel?.action === 'variation' &&
           nzAustralianPrvApplies(
             answers,
             answers.resident?.prv ?? {},
             simulationDate,
-          ) && answers.resident?.prv?.australianPrvBasis === 'on-arrival'
+          ) &&
+          answers.resident?.prv?.australianPrvBasis === 'on-arrival'
         ),
     },
     { path, fields: travelFields.slice(at + 1) },

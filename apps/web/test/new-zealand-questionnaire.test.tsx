@@ -1242,6 +1242,54 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-4, problem 2): the RV4 re-application reads the
+// partnership the earlier visa was granted on (SRC-230 RV4.20.1), so a hidden
+// answer that the current visa was issued on arrival leaves it in place; it
+// is dropped only for a variation, where that answer is asked.
+test('task 224 keeps the sponsored partnership answer for a further resident visa under RV4', () => {
+  const draft = residentDraft(['travel']);
+  const rv4 = withAnswers(draft, {
+    travelConditionsEnd: '2024-01-01',
+    trips: [{ departed: '2023-06-01', returned: '2024-06-01' }],
+    resident: {
+      ...draft.answers.resident,
+      travel: {
+        ...draft.answers.resident!.travel,
+        action: 'subsequent',
+        variationBasis: 'partner',
+        nzCitizenPartnerSupportsInWriting: true,
+        sameOngoingSponsoredPartnership: true,
+        genuineCohabitationMonths: 8,
+        conditionsCompliedWithToDate: true,
+      },
+      // Answered earlier for a variation, now hidden.
+      prv: { ...prv, australianPrvBasis: 'on-arrival' },
+    },
+  });
+  expect(
+    nzRequest(rv4, 'zh-CN').resident?.travel?.sameOngoingSponsoredPartnership,
+  ).toBe(true);
+  expect(form(rv4, 'travel').ids).toContain(
+    'nz-resident-travel-sameOngoingSponsoredPartnership',
+  );
+  const encoded = encodeDraft(nz, rv4);
+  for (const input of [
+    rv4,
+    readStoredDraft(nz, rv4)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    expect(
+      input.answers.resident?.travel?.sameOngoingSponsoredPartnership,
+    ).toBe(true);
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-4')!.status,
+    ).toBe('MET');
+  }
+});
+
 // Task 224 (Codex review224-4, problem 1): the verified days on the current
 // visa issued on arrival count in a portion that starts before its grant
 // (RV3.5.1; RV1.15.5), saved or shared.
