@@ -3637,8 +3637,8 @@ describe('task 222: a partner or secondment variation that rests on the permanen
   );
 
   // review222-3 (Codex): a visa that expired abroad cannot be varied
-  // (RV3.1), so nothing in the result turns on the readings, even though
-  // NZ-P1-3 still gives 12 or 24 months with or without the investment.
+  // (RV3.1), so nothing in the result turns on the readings. Since task 224
+  // NZ-P1-3 gives no months either and points to RV4.
   it.each(['zh-CN', 'en'] as const)(
     'lists neither reading once the visa has expired abroad (%s)',
     (locale) => {
@@ -3656,9 +3656,9 @@ describe('task 222: a partner or secondment variation that rests on the permanen
       for (const basis of [partnerBasis, secondment]) {
         const claimed = travel(basis, req, { ...former, ...invest });
         const unclaimed = travel(basis, req, former);
-        expect(monthsOf(claimed)).toBe(12);
-        expect(monthsOf(unclaimed)).toBe(24);
         for (const path of [claimed, unclaimed]) {
+          expect(monthsOf(path)).toBeUndefined();
+          expect(check(path, 'NZ-P1-3').status).toBe('NOT_MET');
           expect(path.status).toBe('NOT_MET');
           expect(check(path, 'NZ-P1-2').status).toBe('NOT_MET');
           expect(readings(path)).toEqual(none);
@@ -3686,4 +3686,2706 @@ describe('task 222: a partner or secondment variation that rests on the permanen
       onCheck: ['PD-660'],
     });
   });
+});
+
+// Task 224: RV3.20.5 and RV3.20.10 ask whether the holder qualifies for a
+// permanent resident visa (RV2); the travel variation now reads that as
+// NZ-PRV does, on an Australian basis where it applies (SRC-230 RV3.20;
+// SRC-676 RV2.5(a); SRC-678 R5.30.1).
+describe('task 224: a partner or secondment variation reads permanent residence on the basis NZ-PRV uses', () => {
+  const invest: Prv = {
+    otherCommitments: ['investment'],
+    qualifyingNzInvestmentNzd: 1_000_000,
+    investmentMonthsAfterGrant: 24,
+  };
+  // Resident since 2020 by the questionnaire's resident visa; the latest
+  // resident visa issued on arrival was granted on 2026-10-01 and is
+  // verified to the simulation date. In New Zealand under 41 days in each
+  // 12-month portion, and overseas since 2027-05-10.
+  const req = (locale: 'zh-CN' | 'en' = 'zh-CN'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [
+      { departed: '2025-06-01', returned: '2026-01-01' },
+      { departed: '2026-02-01', returned: '2026-10-01' },
+      { departed: '2026-10-15', returned: '2027-05-01' },
+      { departed: '2027-05-10' },
+    ],
+  });
+  const onArrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const unconfirmed: Prv = { ...onArrival, australianPrvBasis: undefined };
+  // A year together (RV3.20.5(a)(ii)), which counts on any basis; the
+  // sponsored partnership route does not cover a visa issued on arrival
+  // (review224-2).
+  const partnerBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'partner',
+    currentlyInNz: false,
+    nzCitizenPartnerSupportsInWriting: true,
+    genuineCohabitationMonths: 12,
+    conditionsCompliedWithToDate: true,
+  };
+  const secondment: Travel = {
+    action: 'variation',
+    variationBasis: 'secondment',
+    currentlyInNz: false,
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    conditionsCompliedWithToDate: true,
+  };
+  const monthsOf = (path: ReturnType<typeof travel>) => {
+    const found = /(?:支持|supports) (\d+) (?:个月|months)/.exec(
+      check(path, 'NZ-P1-3').explanation,
+    );
+    return found ? Number(found[1]) : undefined;
+  };
+  const outcome = (path: ReturnType<typeof travel>) => ({
+    status: path.status,
+    longer: check(path, 'NZ-P1-3').status,
+    months: monthsOf(path),
+    pending: (check(path, 'NZ-P1-3').pendingDetails ?? []).filter(
+      (pd) => pd !== 'PD-221',
+    ),
+    notes: path.assumptions.filter((text) => /PD-66[01]/.test(text)).length,
+  });
+  const note = {
+    'zh-CN':
+      '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+    en: 'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the same answer as NZ-PRV for a visa issued on arrival (%s)',
+    (locale) => {
+      for (const basis of [partnerBasis, secondment])
+        for (const pr of [onArrival, { ...onArrival, ...invest }]) {
+          // The same visa issued on arrival is held under 24 months.
+          const permanent = prv(pr, req(locale));
+          expect(permanent.status).toBe('NOT_MET');
+          expect(check(permanent, 'NZ-P2-1').status).toBe('NOT_MET');
+          // So the holder does not qualify and the provision applies; the
+          // investment changes nothing, so no reading is stated.
+          expect(outcome(travel(basis, req(locale), pr))).toEqual({
+            status: 'MET',
+            longer: 'MET',
+            months: 24,
+            pending: [],
+            notes: 0,
+          });
+        }
+      // Confirmed another visa: the general assessment, unchanged.
+      const other: Prv = { ...onArrival, australianPrvBasis: 'other' };
+      expect(outcome(travel(partnerBasis, req(locale), other))).toEqual({
+        status: 'MET',
+        longer: 'MET',
+        months: 24,
+        pending: [],
+        notes: 0,
+      });
+      expect(
+        outcome(travel(partnerBasis, req(locale), { ...other, ...invest })),
+      ).toEqual({
+        status: 'NOT_MET',
+        longer: 'NOT_MET',
+        months: undefined,
+        pending: ['PD-660', 'PD-661'],
+        notes: 2,
+      });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'reads the investment on the same basis when it decides (%s)',
+    (locale) => {
+      // The same visa issued on arrival has been held since 2025-01-01.
+      const held: Prv = {
+        ...onArrival,
+        ...invest,
+        australianPrvGrantedOn: '2025-01-01',
+      };
+      expect(check(prv(held, req(locale)), 'NZ-P2-1').status).toBe('MET');
+      expect(outcome(travel(partnerBasis, req(locale), held))).toEqual({
+        status: 'NOT_MET',
+        longer: 'NOT_MET',
+        months: undefined,
+        pending: ['PD-660', 'PD-661'],
+        notes: 2,
+      });
+      expect(
+        outcome(
+          travel(partnerBasis, req(locale), { ...held, otherCommitments: [] }),
+        ),
+      ).toMatchObject({ status: 'MET', months: 24, pending: [], notes: 0 });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves the result open, with PD-545, only where an unconfirmed basis changes it (%s)',
+    (locale) => {
+      // review224-2: under 41 days in New Zealand in each portion, so a
+      // permanent resident visa is out of reach on any basis (RV2.5.1) and
+      // the provision applies either way. Only the validity abroad is open.
+      for (const basis of [partnerBasis, secondment]) {
+        const path = travel(basis, req(locale), unconfirmed);
+        expect(check(prv(unconfirmed, req(locale)), 'NZ-P2-1')).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-545'],
+        });
+        expect(check(prv(unconfirmed, req(locale)), 'NZ-P2-2').status).toBe(
+          'NOT_MET',
+        );
+        expect(outcome(path)).toEqual({
+          status: 'UNKNOWN',
+          longer: 'UNKNOWN',
+          months: 24,
+          pending: ['PD-545'],
+          notes: 0,
+        });
+        expect(check(path, 'NZ-P1-3').explanation).not.toContain(note[locale]);
+      }
+      // In New Zealand throughout: 12 months either way, 24 if the
+      // provision applies, so only the months are open (review224-1: and,
+      // being in New Zealand, the visa is valid on either basis).
+      const days = { ...req(locale), trips: [] };
+      const inNz = travel(
+        { ...partnerBasis, currentlyInNz: true },
+        days,
+        unconfirmed,
+      );
+      expect(outcome(inNz)).toEqual({
+        status: 'MET',
+        longer: 'MET',
+        months: 12,
+        pending: ['PD-545'],
+        notes: 0,
+      });
+      expect(check(inNz, 'NZ-P1-3').explanation).toContain(note[locale]);
+      // Not open where the result does not turn on it: without written
+      // support the provision cannot apply, and with breached conditions the
+      // holder cannot qualify on any basis. (In New Zealand, so that the
+      // visa is valid on either basis; review224-2.)
+      for (const [t, pr] of [
+        [
+          {
+            ...partnerBasis,
+            currentlyInNz: true,
+            nzCitizenPartnerSupportsInWriting: false,
+          },
+          unconfirmed,
+        ],
+        [
+          { ...partnerBasis, currentlyInNz: true },
+          { ...unconfirmed, conditions: 'breached' },
+        ],
+      ] as const) {
+        const path = travel(t, days, pr);
+        expect(check(path, 'NZ-P1-3').status).not.toBe('UNKNOWN');
+        expect(check(path, 'NZ-P1-3').pendingDetails ?? []).not.toContain(
+          'PD-545',
+        );
+        expect(check(path, 'NZ-P1-3').explanation).not.toContain(note[locale]);
+      }
+    },
+  );
+});
+
+// Task 224: RV3.20.1 grants a variation for 24 months from the grant of the
+// current resident visa. A resident visa is issued on each arrival on an
+// Australian basis, so there the current one is the latest (SRC-230 and
+// SRC-677 RV3.20.1; SRC-678 R5.30.1).
+describe('task 224: the Australian variation counts from the grant of the current resident visa', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // The questionnaire's resident visa dates from 2020; back in New Zealand
+  // since 2026-10-01 on a new visa issued on arrival.
+  const settled = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const onArrival = (grantedOn: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: grantedOn,
+    australianPrvVerifiedOn: '2027-05-29',
+  });
+  const unconfirmed: Prv = { ...prvReady, australianPrvBasis: undefined };
+  const monthsOf = (path: ReturnType<typeof travel>) => {
+    const found = /(?:支持|supports) (\d+) (?:个月|months)/.exec(
+      check(path, 'NZ-P1-3').explanation,
+    );
+    return found ? Number(found[1]) : undefined;
+  };
+  const outcome = (path: ReturnType<typeof travel>) => ({
+    longer: check(path, 'NZ-P1-3').status,
+    months: monthsOf(path),
+    open: (check(path, 'NZ-P1-3').pendingDetails ?? []).includes('PD-545'),
+  });
+  const note = {
+    'zh-CN':
+      '按澳大利亚依据变更的 24 个月只适用于凭澳大利亚身份获发的居民签证，自最近一张到埠签证获批日起算；所依据的居民签证是否这样获发尚未确认，特别期限能否适用待定。',
+    en: "The Australian provision's 24 months apply only to a resident visa held because of Australian status, from the grant of the latest one issued on arrival. Whether yours was issued that way is not confirmed, so the special period is open.",
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months within the period of the latest visa issued on arrival (%s)',
+    (locale) => {
+      const req = settled(locale);
+      // review224-2: a resident since 2020 before it, so whether that time
+      // counts under RV3.20.1(b)(i) is open; 12 months are confirmed.
+      expect(
+        outcome(travel(australianBasis, req, onArrival('2026-10-01'))),
+      ).toEqual({ longer: 'MET', months: 12, open: true });
+      // First a resident on it: 24 months.
+      expect(
+        outcome(
+          travel(
+            australianBasis,
+            {
+              ...req,
+              firstArrival: '2026-10-01',
+              residentVisa: { granted: '2026-10-01', category: 'general' },
+              trips: [],
+            },
+            onArrival('2026-10-01'),
+          ),
+        ),
+      ).toEqual({ longer: 'MET', months: 24, open: false });
+      // The same visa since 2025-01-01: past its 24 months.
+      expect(
+        outcome(travel(australianBasis, req, onArrival('2025-01-01'))),
+      ).toEqual({ longer: 'MET', months: 12, open: false });
+      // Used once already (RV3.20.1(b)).
+      expect(
+        outcome(
+          travel(
+            { ...australianBasis, previouslyUsedAustralianVariation: true },
+            req,
+            onArrival('2026-10-01'),
+          ),
+        ),
+      ).toEqual({ longer: 'MET', months: 12, open: false });
+      // review224-1: another resident visa is not held because of
+      // Australian status (RV3.20.1(a)), however recent its grant.
+      for (const granted of ['2020-01-01', '2026-01-01'])
+        expect(
+          outcome(
+            travel(
+              australianBasis,
+              { ...req, residentVisa: { granted, category: 'general' } },
+              prvReady,
+            ),
+          ),
+        ).toEqual({ longer: 'MET', months: 12, open: false });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves the start open, with PD-545, only where an unconfirmed basis changes the result (%s)',
+    (locale) => {
+      const req = settled(locale);
+      // Issued on arrival it could give 24 months, otherwise not
+      // (review224-1: RV3.20.1(a)).
+      const open = travel(australianBasis, req, unconfirmed);
+      expect(outcome(open)).toEqual({ longer: 'MET', months: 12, open: true });
+      expect(check(open, 'NZ-P1-3').explanation).toContain(note[locale]);
+      // Used once already: no period to start.
+      expect(
+        outcome(
+          travel(
+            { ...australianBasis, previouslyUsedAustralianVariation: true },
+            req,
+            unconfirmed,
+          ),
+        ),
+      ).toEqual({ longer: 'MET', months: 12, open: false });
+      // Too few days in New Zealand for 12 months: the start decides
+      // whether a longer period is available at all.
+      const short = {
+        ...req,
+        trips: [
+          { departed: '2025-06-01', returned: '2026-01-01' },
+          { departed: '2026-02-01', returned: '2026-10-01' },
+          { departed: '2026-10-15', returned: '2027-05-01' },
+        ],
+      };
+      const fewDays = {
+        ...australianBasis,
+        taxConfirmedForAnnualVariation: false,
+      };
+      expect(outcome(travel(fewDays, short, unconfirmed))).toEqual({
+        longer: 'UNKNOWN',
+        months: undefined,
+        open: true,
+      });
+      // The questionnaire's resident visa and the first visa issued on
+      // arrival are that latest one, so no earlier resident time is recorded
+      // (review224-2, review224-3).
+      expect(
+        outcome(
+          travel(
+            fewDays,
+            {
+              ...short,
+              residentVisa: { granted: '2027-05-01', category: 'general' },
+            },
+            {
+              ...onArrival('2027-05-01'),
+              firstAustralianPrvVisaOn: '2027-05-01',
+            },
+          ),
+        ),
+      ).toEqual({
+        longer: 'MET',
+        months: 24,
+        open: false,
+      });
+      expect(outcome(travel(fewDays, short, prvReady))).toEqual({
+        longer: 'NOT_MET',
+        months: undefined,
+        open: false,
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review222-3/4): travel conditions can be varied only while
+// the resident visa is valid (SRC-230 RV3.1), so once it has lapsed NZ-P1-3
+// offers no period and points to a new resident visa under RV4.
+describe('task 224: no longer or special period once the resident visa has lapsed', () => {
+  // Overseas since 2027-05-10, after travel conditions that ended on
+  // 2027-05-22; otherwise the 12 or 24 months of a partner variation.
+  const lapsed = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-05-22',
+    trips: [
+      { departed: '2025-06-01', returned: '2026-04-01' },
+      { departed: '2027-05-10' },
+    ],
+  });
+  const text = {
+    'zh-CN':
+      '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。',
+    en: 'The resident visa is no longer valid, so its travel conditions cannot be varied for any period. Apply again for a resident visa under RV4.',
+  };
+  const former: Prv = { ...prvReady, formerResidentIssue: 'none' };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'points to RV4 instead of 12 or 24 months (%s)',
+    (locale) => {
+      for (const variationBasis of [
+        'ordinary',
+        'partner',
+        'secondment',
+        'australian',
+      ] as const) {
+        const path = travel(
+          {
+            action: 'variation',
+            variationBasis,
+            currentlyInNz: false,
+            nzCitizenPartnerSupportsInWriting: true,
+            sameOngoingSponsoredPartnership: true,
+            employerConfirmsSecondmentAndResidence: true,
+            totalSecondmentYears: 4,
+            previouslyUsedAustralianVariation: false,
+            conditionsCompliedWithToDate: true,
+          },
+          lapsed(locale),
+          former,
+        );
+        expect(path.status, variationBasis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-2').status, variationBasis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-3'), variationBasis).toMatchObject({
+          status: 'NOT_MET',
+          explanation: text[locale],
+          sources: [{ srcId: 'SRC-230', locator: 'RV3.1, RV4.1' }],
+        });
+        expect(check(path, 'NZ-P1-3').explanation).not.toMatch(
+          /\d+ (个月|months)/,
+        );
+      }
+      // Still valid until 2027-06-01: the months are given as before.
+      const valid = travel(
+        {
+          action: 'variation',
+          variationBasis: 'ordinary',
+          currentlyInNz: false,
+          conditionsCompliedWithToDate: true,
+        },
+        { ...lapsed(locale), travelConditionsEnd: '2027-06-01' },
+        former,
+      );
+      expect(check(valid, 'NZ-P1-3')).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review224-1, problem 1): travel conditions can be varied
+// only while the visa actually held is valid (SRC-230 RV3.1). A visa issued
+// on arrival on an Australian basis ends on departure unless its travel
+// conditions were varied (SRC-575), and a new one is granted on the next
+// arrival (SRC-678 R5.30.1), so its own record decides, not the travel
+// conditions entered for the resident visa.
+describe('task 224: a variation reads the validity of the visa actually held', () => {
+  const variation = (variationBasis: NonNullable<Travel['variationBasis']>) =>
+    ({
+      action: 'variation',
+      variationBasis,
+      nzCitizenPartnerSupportsInWriting: true,
+      sameOngoingSponsoredPartnership: true,
+      employerConfirmsSecondmentAndResidence: true,
+      totalSecondmentYears: 4,
+      previouslyUsedAustralianVariation: false,
+      conditionsCompliedWithToDate: true,
+    }) satisfies Travel;
+  const bases = ['ordinary', 'partner', 'secondment', 'australian'] as const;
+  const arrival: Prv = {
+    ...prvReady,
+    formerResidentIssue: 'none',
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+  };
+  // review224-2: dated by the actual lapse.
+  const ended = {
+    'zh-CN':
+      '凭澳大利亚身份到埠获发的居民签证已于 2027-05-10 失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。',
+    en: 'The resident visa issued on arrival on an Australian basis ended on 2027-05-10, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.',
+  };
+  const openNote = {
+    'zh-CN':
+      '签证是否仍有效，取决于所依据的居民签证是否凭澳大利亚身份到埠获发：这样获发的签证离境即失效，除非旅行条件已获变更；这一点尚未确认。',
+    en: 'Whether your resident visa is still valid depends on whether it was issued on arrival on an Australian basis, as such a visa ends on departure unless its travel conditions were varied. That is not confirmed.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'treats a visa issued on arrival that ended on departure as no longer valid (%s)',
+    (locale) => {
+      // Back on 2026-10-01, left again on 2027-05-10 and not yet returned;
+      // the lapse on departure is verified. The travel conditions entered
+      // for the resident visa run to 2027-06-01.
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2027-05-29',
+        locale,
+        travelConditionsEnd: '2027-06-01',
+        trips: [
+          { departed: '2026-09-01', returned: '2026-10-01' },
+          { departed: '2027-05-10' },
+        ],
+      };
+      const lapsed: Prv = {
+        ...arrival,
+        australianPrvLapsedOn: '2027-05-10',
+        australianPrvVerifiedOn: '2027-05-10',
+      };
+      for (const basis of bases) {
+        const path = travel(
+          { ...variation(basis), currentlyInNz: false },
+          req,
+          lapsed,
+        );
+        expect(path.status, basis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-2').status, basis).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-3'), basis).toMatchObject({
+          status: 'NOT_MET',
+          explanation: ended[locale],
+          sources: [
+            { srcId: 'SRC-230', locator: 'RV3.1' },
+            {
+              srcId: 'SRC-575',
+              locator: 'While you are in New Zealand → Travel',
+            },
+            { srcId: 'SRC-678', locator: 'R5.30.1' },
+          ],
+        });
+      }
+      // The same visa kept valid abroad, verified to the application date.
+      const kept = travel(
+        { ...variation('partner'), currentlyInNz: false },
+        req,
+        { ...arrival, australianPrvVerifiedOn: '2027-05-29' },
+      );
+      expect(check(kept, 'NZ-P1-2').status).toBe('MET');
+      // Not verified that far: whether it is still valid stays open.
+      const unverified = travel(
+        { ...variation('partner'), currentlyInNz: false },
+        req,
+        { ...arrival, australianPrvVerifiedOn: '2027-05-01' },
+      );
+      expect(check(unverified, 'NZ-P1-2')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'treats a new visa issued on arrival as valid after the travel conditions entered have ended (%s)',
+    (locale) => {
+      // The travel conditions entered ended on 2026-06-01 while away; back
+      // on 2026-10-01 on a new visa issued on arrival, verified to date.
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2027-05-29',
+        locale,
+        travelConditionsEnd: '2026-06-01',
+        trips: [{ departed: '2026-05-01', returned: '2026-10-01' }],
+      };
+      const current: Prv = {
+        ...arrival,
+        australianPrvVerifiedOn: '2027-05-29',
+      };
+      for (const basis of bases) {
+        const path = travel(
+          { ...variation(basis), currentlyInNz: true },
+          req,
+          current,
+        );
+        expect(path.status, basis).toBe('MET');
+        expect(check(path, 'NZ-P1-2').status, basis).toBe('MET');
+        expect(check(path, 'NZ-P1-3').explanation, basis).not.toContain('RV4');
+      }
+      // Entered as another resident visa, the same dates leave it lapsed.
+      expect(
+        check(
+          travel({ ...variation('ordinary'), currentlyInNz: true }, req, {
+            ...prvReady,
+            formerResidentIssue: 'none',
+          }),
+          'NZ-P1-2',
+        ).status,
+      ).toBe('NOT_MET');
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'with the basis unconfirmed keeps the validity both readings give (%s)',
+    (locale) => {
+      const unconfirmed: Prv = {
+        ...prvReady,
+        formerResidentIssue: 'none',
+        australianPrvBasis: undefined,
+      };
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2027-05-29',
+        locale,
+        travelConditionsEnd: '2027-06-01',
+        trips: [{ departed: '2027-05-10' }],
+      };
+      // In New Zealand: valid either way.
+      const home = travel(
+        { ...variation('ordinary'), currentlyInNz: true },
+        { ...req, trips: [] },
+        unconfirmed,
+      );
+      expect(check(home, 'NZ-P1-2')).toMatchObject({ status: 'MET' });
+      expect(check(home, 'NZ-P1-2').explanation).not.toContain(
+        openNote[locale],
+      );
+      // Abroad: valid under the travel conditions entered, ended on
+      // departure if issued on arrival.
+      const away = travel(
+        { ...variation('ordinary'), currentlyInNz: false },
+        req,
+        unconfirmed,
+      );
+      expect(check(away, 'NZ-P1-2')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(openNote[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      expect(away.status).toBe('UNKNOWN');
+      // Confirmed as another resident visa, it is valid.
+      expect(
+        check(
+          travel({ ...variation('ordinary'), currentlyInNz: false }, req, {
+            ...unconfirmed,
+            australianPrvBasis: 'other',
+          }),
+          'NZ-P1-2',
+        ).status,
+      ).toBe('MET');
+    },
+  );
+});
+
+// Task 224 (Codex review224-1, problem 2): RV3.20.1(a) covers only a resident
+// visa held (or deemed held) because of Australian citizenship or permanent
+// residence. Choosing the Australian basis for the variation does not show
+// that: another resident visa gets no special period (SRC-230 and SRC-677
+// RV3.20.1).
+describe('task 224: the Australian variation needs a resident visa held because of Australian status', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // A first resident visa granted on 2026-10-01, in New Zealand since.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [],
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives no special period to another resident visa (%s)',
+    (locale) => {
+      const other = travel(australianBasis, req(locale), prvReady);
+      expect(check(other, 'NZ-P1-3').status).toBe('NOT_MET');
+      expect(check(other, 'NZ-P1-3').explanation).not.toMatch(
+        /24 (个月|months)/,
+      );
+      // Nor to a resident visa of another category, which the Australian
+      // basis questions do not reach.
+      const parent = travel(
+        australianBasis,
+        {
+          ...req(locale),
+          residentVisa: { granted: '2026-10-01', category: 'parent' },
+        },
+        { ...prvReady, australianPrvBasis: undefined },
+      );
+      expect(check(parent, 'NZ-P1-3').status).toBe('NOT_MET');
+      // Issued on arrival on 2026-10-01, it does.
+      const arrival = travel(australianBasis, req(locale), {
+        ...prvReady,
+        australianPrvBasis: 'on-arrival',
+        australianPrvGrantedOn: '2026-10-01',
+        australianPrvVerifiedOn: '2027-05-29',
+      });
+      expect(check(arrival, 'NZ-P1-3')).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+            : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review224-1, problem 3): RV3.20.1(b) excludes a visa held
+// for over 24 months, counted in calendar months from its grant, not the 730
+// days Visa Pak 588 gives for RV2 (SRC-230 and SRC-677 RV3.20.1; SRC-073).
+// A grant after the application date cannot be the current visa.
+describe('task 224: the Australian period runs 24 calendar months from a grant on or before the application date', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const onArrival = (grantedOn: string, verifiedOn: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: grantedOn,
+    australianPrvVerifiedOn: verifiedOn,
+  });
+  const monthsOf = (path: ReturnType<typeof travel>) => {
+    const found = /(?:支持|supports) (\d+) (?:个月|months)/.exec(
+      check(path, 'NZ-P1-3').explanation,
+    );
+    return found ? Number(found[1]) : undefined;
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months up to the same day two years on, across a leap day (%s)',
+    (locale) => {
+      // 2023-05-29 to 2025-05-29 is 731 days but exactly 24 months. First a
+      // resident on that visa (review224-2: no earlier resident time).
+      const at = (simulationDate: string): Partial<NzFullRequest> => ({
+        simulationDate,
+        locale,
+        firstArrival: '2023-05-29',
+        residentVisa: { granted: '2023-05-29', category: 'general' },
+        travelConditionsEnd: '2026-01-01',
+        trips: [],
+      });
+      expect(
+        monthsOf(
+          travel(
+            australianBasis,
+            at('2025-05-29'),
+            onArrival('2023-05-29', '2025-05-29'),
+          ),
+        ),
+      ).toBe(24);
+      expect(
+        monthsOf(
+          travel(
+            australianBasis,
+            at('2025-05-30'),
+            onArrival('2023-05-29', '2025-05-30'),
+          ),
+        ),
+      ).toBe(12);
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'does not count a grant after the application date (%s)',
+    (locale) => {
+      const path = travel(
+        australianBasis,
+        {
+          simulationDate: '2027-05-29',
+          locale,
+          firstArrival: '2020-01-01',
+          residentVisa: { granted: '2020-01-01', category: 'general' },
+          travelConditionsEnd: '2027-06-01',
+          trips: [],
+        },
+        onArrival('2027-06-01', '2027-05-29'),
+      );
+      expect(monthsOf(path)).toBe(12);
+      expect(check(path, 'NZ-P1-3').explanation).not.toMatch(
+        /24 (个月|months)；|supports 24/,
+      );
+    },
+  );
+});
+
+// Task 224 (Codex review224-1, problem 4): with the basis of the resident
+// visa unconfirmed, a result both bases give is kept. RV2.5(b) counts from
+// the first day in New Zealand as a resident, no earlier than the first
+// arrival on any visa (SRC-676 RV2.5; SRC-678 R5.30.1), so a first arrival
+// under two years ago leaves a permanent resident visa out of reach on any
+// basis and the partner or secondment provision applies (RV3.20.5, RV3.20.10).
+describe('task 224: an unconfirmed basis keeps what both bases give', () => {
+  // First entry and first resident visa on 2026-10-01; applying in New
+  // Zealand on 2026-12-01.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2026-12-01',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [],
+  });
+  // A year together counts on any basis (RV3.20.5(a)(ii); review224-2).
+  const variation = (variationBasis: 'partner' | 'secondment'): Travel => ({
+    action: 'variation',
+    variationBasis,
+    currentlyInNz: true,
+    nzCitizenPartnerSupportsInWriting: true,
+    genuineCohabitationMonths: 12,
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    conditionsCompliedWithToDate: true,
+  });
+  const readings: Prv[] = [
+    { ...prvReady, australianPrvBasis: undefined },
+    prvReady,
+    {
+      ...prvReady,
+      australianPrvBasis: 'on-arrival',
+      australianPrvGrantedOn: '2026-10-01',
+      firstAustralianPrvVisaOn: '2026-10-01',
+      australianPrvVerifiedOn: '2026-12-01',
+    },
+    // Issued on arrival, with its dates not given.
+    { ...prvReady, australianPrvBasis: 'on-arrival' },
+  ];
+  const text = {
+    'zh-CN':
+      '首次入境新西兰距今不足 730 天，无论所依据的居民签证是否凭澳大利亚身份到埠获发，首次居民入境期都未满。',
+    en: 'You first arrived in New Zealand less than 730 days ago, so the period since your first day as a resident is not met, however your resident visa was issued.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months on every basis after a first arrival under two years ago (%s)',
+    (locale) => {
+      for (const basis of ['partner', 'secondment'] as const)
+        for (const pr of readings) {
+          const longer = check(
+            travel(variation(basis), req(locale), pr),
+            'NZ-P1-3',
+          );
+          expect(longer, `${basis} ${pr.australianPrvBasis}`).toMatchObject({
+            status: 'MET',
+            explanation:
+              locale === 'en'
+                ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+                : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+          });
+          expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+        }
+      const held = check(prv(readings[0], req(locale)), 'NZ-P2-1');
+      expect(held).toMatchObject({
+        status: 'NOT_MET',
+        explanation: text[locale],
+      });
+      expect(held.pendingDetails ?? []).toEqual([]);
+      // Two years after the first arrival the basis decides it again.
+      const later = { ...req(locale), simulationDate: '2028-10-01' };
+      expect(check(prv(readings[0], later), 'NZ-P2-1')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-545'],
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review224-1, risk): for a visa issued on arrival the
+// Australian provision runs from the grant of the latest one (SRC-230 and
+// SRC-677 RV3.20.1; SRC-678 R5.30.1). Without that date, or with one after
+// the application date, the 12 months that can be confirmed are kept and the
+// special period is noted as open (PD-545).
+describe('task 224: the Australian period stays open without a usable grant date for the latest visa issued on arrival', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [],
+  });
+  const arrival = (granted?: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: granted,
+  });
+  const ordinary = {
+    'zh-CN': '在境或税务证明支持 12 个月。',
+    en: 'Presence or tax residence supports 12 months.',
+  };
+  const note = {
+    'zh-CN':
+      '按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。',
+    en: "The Australian provision's 24 months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.",
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and notes the special period as open (%s)',
+    (locale) => {
+      for (const granted of [undefined, '2027-06-01'])
+        expect(
+          check(
+            travel(australianBasis, req(locale), arrival(granted)),
+            'NZ-P1-3',
+          ),
+          granted,
+        ).toMatchObject({
+          status: 'MET',
+          explanation: `${ordinary[locale]} ${note[locale]}`,
+          pendingDetails: ['PD-545'],
+        });
+      // Used once already, or granted within the period to someone first a
+      // resident on it: nothing is open.
+      for (const [t, pr, at] of [
+        [
+          { ...australianBasis, previouslyUsedAustralianVariation: true },
+          arrival(),
+          req(locale),
+        ],
+        [
+          australianBasis,
+          arrival('2026-10-01'),
+          {
+            ...req(locale),
+            firstArrival: '2026-10-01',
+            residentVisa: { granted: '2026-10-01', category: 'general' },
+          },
+        ],
+      ] as const) {
+        const longer = check(travel(t, at, pr), 'NZ-P1-3');
+        expect(longer.status).toBe('MET');
+        expect(longer.explanation).not.toContain(note[locale]);
+        expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+      }
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 1): a resident visa issued on arrival
+// on an Australian basis is granted on entering (SRC-678 R5.30.1), so its
+// confirmed record shows the resident entry a variation needs, even with the
+// questionnaire's resident visa left blank.
+describe('task 224: a confirmed visa issued on arrival shows the resident entry', () => {
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: undefined,
+    trips: [],
+  });
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    firstAustralianPrvVisaOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'meets NZ-P1-1 from the record of the visa issued on arrival (%s)',
+    (locale) => {
+      const path = travel(australianBasis, req(locale), arrival);
+      expect(check(path, 'NZ-P1-1')).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'A resident visa issued on arrival on an Australian basis means you entered as a resident on 2026-10-01.'
+            : '凭澳大利亚身份到埠获发居民签证，即在 2026-10-01 以居民身份入境。',
+        sources: [{ srcId: 'SRC-678', locator: 'R5.30.1' }],
+      });
+      expect(path.status).toBe('MET');
+      // Without a confirmed record, the questionnaire's resident visa decides.
+      expect(
+        check(
+          travel(australianBasis, req(locale), {
+            ...arrival,
+            firstAustralianPrvVisaOn: undefined,
+            australianPrvVerifiedOn: undefined,
+          }),
+          'NZ-P1-1',
+        ).status,
+      ).toBe('UNKNOWN');
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 2): travel conditions can be varied
+// only while the visa is valid (SRC-230 RV3.1), so NZ-P1-3 confirms no period
+// while that is open, and a visa issued on arrival that lapsed is dated by
+// its actual lapse (SRC-575; SRC-678 R5.30.1).
+describe('task 224: no period is confirmed while the validity of the visa is open', () => {
+  // Issued on arrival on 2026-10-01 (the first arrival); left on 2027-05-10
+  // and applying from overseas on 2027-05-29 on secondment.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [{ departed: '2027-05-10' }],
+  });
+  const secondment: Travel = {
+    action: 'variation',
+    variationBasis: 'secondment',
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    currentlyInNz: false,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival = (record: Prv): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    ...record,
+  });
+  const special = {
+    'zh-CN': '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    en: 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.',
+  };
+  // review224-3: stated as a condition.
+  const conditional = {
+    'zh-CN':
+      '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    en: 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months; the Australian period runs from the current resident visa grant.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves the 24 months open while the visa may have lapsed (%s)',
+    (locale) => {
+      // Verified only to 2027-05-09.
+      const open = travel(
+        secondment,
+        req(locale),
+        arrival({ australianPrvVerifiedOn: '2027-05-09' }),
+      );
+      expect(check(open, 'NZ-P1-2')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      expect(check(open, 'NZ-P1-3')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: conditional[locale],
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // Verified to the application date with no lapse: still valid.
+      expect(
+        check(
+          travel(
+            secondment,
+            req(locale),
+            arrival({ australianPrvVerifiedOn: '2027-05-29' }),
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({ status: 'MET', explanation: special[locale] });
+    },
+  );
+
+  it.each(['zh-CN', 'en'] as const)(
+    'dates the lapse of a visa issued on arrival by its actual lapse (%s)',
+    (locale) => {
+      // Its travel conditions were varied, so it lapsed on 2027-05-23.
+      const lapsed = check(
+        travel(
+          secondment,
+          req(locale),
+          arrival({
+            australianPrvLapsedOn: '2027-05-23',
+            australianPrvVerifiedOn: '2027-05-23',
+          }),
+        ),
+        'NZ-P1-3',
+      );
+      expect(lapsed).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          locale === 'en'
+            ? 'The resident visa issued on arrival on an Australian basis ended on 2027-05-23, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.'
+            : '凭澳大利亚身份到埠获发的居民签证已于 2027-05-23 失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。',
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 3): RV3.5 reads the first day in New
+// Zealand as a resident and the days there as a resident across visas
+// (SRC-230 RV3.5, RV3.5.1; SRC-679 RV1.15.5), so the confirmed record of the
+// visas issued on arrival counts, not only the questionnaire's resident visa.
+describe('task 224: the 12-month variation counts across visas issued on arrival', () => {
+  // A resident on arrival from 2020-01-01, away from 2021-01-01 and back on
+  // a new visa issued on arrival on 2026-10-01; the questionnaire's resident
+  // visa is the current one.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    firstAustralianPrvVisaOn: '2020-01-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the first resident day on an earlier visa (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Without the date of the first visa issued on arrival, an earlier one
+      // could go back to the first arrival in 2020 (review224-3): open.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            firstAustralianPrvVisaOn: undefined,
+          }),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? '"First day in New Zealand as a resident" is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
+            : '「首次以居民身份在新西兰的日期」未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
+        ),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // So too on another resident visa.
+      expect(check(travel(ordinary, req(locale)), 'NZ-P1-3').status).toBe(
+        'NOT_MET',
+      );
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 4): days in New Zealand as a resident
+// cannot exceed the days in New Zealand after the first arrival (SRC-676
+// RV2.5.1; SRC-679 RV1.15.5). With too few in a portion, the presence way of
+// showing commitment is unmet on any basis, so an unconfirmed basis keeps
+// the 24 months a secondment gets on both (SRC-677 RV3.20.10).
+describe('task 224: too few days in New Zealand leave permanent residence out of reach on any basis', () => {
+  // A resident since 2020, overseas from 2025-06-01 to 2026-10-01 and in
+  // New Zealand since; applying in New Zealand on 2027-05-29.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2025-06-01', returned: '2026-10-01' }],
+  });
+  const secondment: Travel = {
+    action: 'variation',
+    variationBasis: 'secondment',
+    employerConfirmsSecondmentAndResidence: true,
+    totalSecondmentYears: 4,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const readings: Prv[] = [
+    { ...prvReady, australianPrvBasis: undefined },
+    prvReady,
+    {
+      ...prvReady,
+      australianPrvBasis: 'on-arrival',
+      australianPrvGrantedOn: '2026-10-01',
+      firstAustralianPrvVisaOn: '2020-01-01',
+      australianPrvVerifiedOn: '2027-05-29',
+    },
+    // Issued on arrival, with its dates not given.
+    { ...prvReady, australianPrvBasis: 'on-arrival' },
+  ];
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months on every basis after a long absence (%s)',
+    (locale) => {
+      for (const pr of readings) {
+        const longer = check(travel(secondment, req(locale), pr), 'NZ-P1-3');
+        expect(longer, pr.australianPrvBasis).toMatchObject({
+          status: 'MET',
+          explanation:
+            locale === 'en'
+              ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+              : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+        });
+        expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+      }
+      // Unconfirmed, or issued on arrival without dates: the days in New
+      // Zealand bound the resident days.
+      for (const pr of [readings[0], readings[3]]) {
+        const commitment = check(prv(pr, req(locale)), 'NZ-P2-2');
+        expect(commitment.status, pr.australianPrvBasis).toBe('NOT_MET');
+        expect(commitment.explanation).toContain(
+          locale === 'en' ? '(at most 240, at most 4)' : '（至多 240, 至多 4）',
+        );
+      }
+      // A tax residence claim could still be met on another count, so the
+      // unconfirmed basis is open again.
+      expect(
+        check(
+          prv(
+            {
+              ...readings[0],
+              otherCommitments: ['tax'],
+              taxResidenceConfirmedForWholePeriod: true,
+              treatyResidentElsewhere: false,
+            },
+            {
+              ...req(locale),
+              trips: [{ departed: '2025-08-01', returned: '2026-04-01' }],
+            },
+          ),
+          'NZ-P2-2',
+        ).status,
+      ).toBe('UNKNOWN');
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, problem 5): RV3.20.5(a)(i) needs the current
+// resident visa to have been granted on the partnership with the same New
+// Zealand citizen (SRC-677 RV3.20.5); one issued on arrival on an Australian
+// basis was not (SRC-678 R5.30.1).
+describe('task 224: a visa issued on arrival cannot use the sponsored partnership route', () => {
+  // In New Zealand throughout since a first resident visa on 2026-01-01, so
+  // a permanent resident visa is out of reach on any basis; 12 months from
+  // presence either way.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-01-01',
+    residentVisa: { granted: '2026-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [],
+  });
+  const partner: Travel = {
+    action: 'variation',
+    variationBasis: 'partner',
+    currentlyInNz: true,
+    nzCitizenPartnerSupportsInWriting: true,
+    sameOngoingSponsoredPartnership: true,
+    genuineCohabitationMonths: 6,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-01-01',
+    firstAustralianPrvVisaOn: '2026-01-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const months = (path: ReturnType<typeof travel>) =>
+    /(?:支持|supports) (\d+)/.exec(check(path, 'NZ-P1-3').explanation)?.[1];
+  const note = {
+    'zh-CN':
+      '按公民伴侣依据，「本次居民签证凭这段伴侣关系获批」一项只适用于不是凭澳大利亚身份到埠获发的居民签证；所依据的居民签证是否这样获发尚未确认，这一项能否适用待定。',
+    en: 'The route for a resident visa granted on this partnership does not cover one issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so that route is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 24 months only where the visa can have been granted on the partnership (%s)',
+    (locale) => {
+      // Issued on arrival: six months together is not the year (a)(ii)
+      // needs, so 12 months.
+      expect(months(travel(partner, req(locale), arrival))).toBe('12');
+      // A year together meets (a)(ii) on any basis.
+      expect(
+        months(
+          travel(
+            { ...partner, genuineCohabitationMonths: 12 },
+            req(locale),
+            arrival,
+          ),
+        ),
+      ).toBe('24');
+      // Another resident visa, granted on the partnership: 24 months.
+      expect(months(travel(partner, req(locale), prvReady))).toBe('24');
+      // Unconfirmed: 12 months confirmed, the route open with PD-545.
+      const open = check(
+        travel(partner, req(locale), {
+          ...prvReady,
+          australianPrvBasis: undefined,
+        }),
+        'NZ-P1-3',
+      );
+      expect(open).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(note[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      expect(/(?:支持|supports) (\d+)/.exec(open.explanation)?.[1]).toBe('12');
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, risk): RV3.20.1(b)(i) sends Australian
+// citizens and residents who have held a resident visa for over 24 months to
+// RV3.5, RV3.10 or a permanent resident visa, without saying whether time
+// before the current visa counts (SRC-230 and SRC-677 RV3.20.1; PD-545).
+describe('task 224: earlier resident time leaves the Australian period open', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // A resident on arrival from the first visa until leaving on 2026-09-01,
+  // and on a new visa issued on arrival from 2026-10-01.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    first: string,
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: first,
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const arrival = (first: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    firstAustralianPrvVisaOn: first,
+    australianPrvVerifiedOn: '2027-05-29',
+  });
+  const note = {
+    'zh-CN':
+      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（2020-01-01 起），特别期限能否适用待定。',
+    en: 'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from 2020-01-01), so the special period is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and notes the special period as open (%s)',
+    (locale) => {
+      expect(
+        check(
+          travel(
+            australianBasis,
+            req(locale, '2020-01-01'),
+            arrival('2020-01-01'),
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'MET',
+        explanation: `${
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。'
+        } ${note[locale]}`,
+        pendingDetails: ['PD-545'],
+      });
+      // First a resident under 24 months ago: 24 months on any reading.
+      const recent = check(
+        travel(
+          australianBasis,
+          req(locale, '2025-09-01'),
+          arrival('2025-09-01'),
+        ),
+        'NZ-P1-3',
+      );
+      expect(recent).toMatchObject({ status: 'MET' });
+      expect(recent.explanation).toMatch(/24 (个月|months)/);
+      expect(recent.pendingDetails ?? []).not.toContain('PD-545');
+      // Used once already: excluded on any reading, nothing open.
+      const used = check(
+        travel(
+          { ...australianBasis, previouslyUsedAustralianVariation: true },
+          req(locale, '2020-01-01'),
+          arrival('2020-01-01'),
+        ),
+        'NZ-P1-3',
+      );
+      expect(used.explanation).not.toContain(note[locale]);
+      expect(used.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, suggestion): issued on arrival, a first
+// arrival under two years ago leaves RV2.5(b) unmet however earlier visas
+// ran (SRC-676 RV2.5(a)–(b); SRC-678 R5.30.1), so NZ-P2-1 says so rather than
+// leaving a prior visa open (PD-547).
+describe('task 224: NZ-P2-1 states why a recent first arrival leaves it unmet', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the reason on a confirmed visa issued on arrival (%s)',
+    (locale) => {
+      // First arrival 2026-10-01, latest visa issued on arrival 2026-11-01,
+      // the first one not given.
+      const req: Partial<NzFullRequest> = {
+        simulationDate: '2026-12-01',
+        locale,
+        firstArrival: '2026-10-01',
+        residentVisa: { granted: '2026-10-01', category: 'general' },
+        trips: [{ departed: '2026-10-20', returned: '2026-11-01' }],
+      };
+      const held = check(
+        prv(
+          {
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-11-01',
+            australianPrvVerifiedOn: '2026-12-01',
+          },
+          req,
+        ),
+        'NZ-P2-1',
+      );
+      expect(held).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          locale === 'en'
+            ? 'You first arrived in New Zealand less than 730 days ago, so the period since your first day as a resident is not met, and no earlier visa can make it up.'
+            : '首次入境新西兰距今不足 730 天，首次居民入境期未满；任何前一张居民签证都补不足这段时间。',
+      });
+      expect(held.pendingDetails ?? []).toEqual([]);
+      // Two years on, an earlier visa can still count (PD-547).
+      expect(
+        check(
+          prv(
+            {
+              australianPrvBasis: 'on-arrival',
+              australianPrvGrantedOn: '2028-11-01',
+              australianPrvVerifiedOn: '2028-12-01',
+            },
+            {
+              ...req,
+              simulationDate: '2028-12-01',
+              trips: [{ departed: '2028-10-20', returned: '2028-11-01' }],
+            },
+          ),
+          'NZ-P2-1',
+        ),
+      ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-547'] });
+    },
+  );
+});
+
+// Task 224 (Codex review224-3, problem 1): RV3.5.1 needs 184 days in New
+// Zealand as a resident in at least one of the two 12-month portions (SRC-230
+// RV3.5, RV3.5.1), so a verified portion that has them decides, whatever the
+// other portion's figure.
+describe('task 224: one portion with enough resident days meets RV3.5.1', () => {
+  // First arrived on 2026-05-01 on a visa issued on arrival, in New Zealand
+  // since and verified to the application date; neither the questionnaire's
+  // resident visa nor the first visa issued on arrival is given.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-05-01',
+    residentVisa: undefined,
+    trips: [],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-05-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the recent portion alone (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Verified only to 2026-11-27: 183 verified days in the recent portion
+      // (review224-5 counts them), and the days in New Zealand could still
+      // reach 184.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            australianPrvVerifiedOn: '2026-11-27',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('UNKNOWN');
+      // To 2026-11-28: 184 verified days.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            australianPrvVerifiedOn: '2026-11-28',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('MET');
+    },
+  );
+});
+
+// Task 224 (Codex review224-3, problem 2): RV3.5 counts the first day in New
+// Zealand as a resident and the days there as a resident across visas
+// (SRC-230 RV3.5; SRC-679 RV1.15.5). With the basis of the resident visa
+// unconfirmed, an earlier visa issued on arrival could count, so where the
+// two bases differ the 12 months are open (PD-545), not refused.
+describe('task 224: an unconfirmed basis leaves the 12-month variation open where the bases differ', () => {
+  // First arrived in 2020, overseas from 2021-01-01 and back on 2026-10-01;
+  // the questionnaire's resident visa is the current one.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    firstArrival = '2020-01-01',
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival,
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const unconfirmed: Prv = { ...prvReady, australianPrvBasis: undefined };
+  const note = {
+    'zh-CN':
+      '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
+    en: 'The 12-month variation counts the first day as a resident and the days as a resident across visas. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so the resident time that counts is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves it open, with PD-545, only where the bases differ (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), unconfirmed), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(note[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // Another resident visa: under 12 months as a resident.
+      expect(check(travel(ordinary, req(locale)), 'NZ-P1-3').status).toBe(
+        'NOT_MET',
+      );
+      // Issued on arrival, first in 2020: 12 months.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-10-01',
+            firstAustralianPrvVisaOn: '2020-01-01',
+            australianPrvVerifiedOn: '2027-05-29',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('MET');
+      // First arrived on the current visa: under 12 months on either basis.
+      const same = check(
+        travel(
+          ordinary,
+          { ...req(locale, '2026-10-01'), trips: [] },
+          unconfirmed,
+        ),
+        'NZ-P1-3',
+      );
+      expect(same.status).toBe('NOT_MET');
+      expect(same.explanation).not.toContain(note[locale]);
+      expect(same.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Codex review224-3, problem 3): without the date of the first
+// visa issued on arrival, an unrecorded earlier one could go back to the
+// first arrival (SRC-678 R5.30.1), so RV3.20.1(b)(i) leaves the special
+// period open there too (SRC-230 and SRC-677 RV3.20.1; PD-545).
+describe('task 224: an undated first visa issued on arrival leaves the Australian period open', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // First arrived in 2020; left on 2026-09-01 and back on 2026-10-01 on the
+  // current visa issued on arrival, verified to the application date.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    granted = '2026-10-01',
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted, category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const possible = {
+    'zh-CN':
+      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」未填，而你在 2020-01-01 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。',
+    en: 'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa. "First day in New Zealand as a resident" is not given and you first arrived on 2020-01-01, so you may have been a resident before your current visa and the special period is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'does not confirm 24 months while earlier residence is possible (%s)',
+    (locale) => {
+      const open = check(
+        travel(australianBasis, req(locale), arrival),
+        'NZ-P1-3',
+      );
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(possible[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // A resident since 2020 on the questionnaire's visa: 12 months, the
+      // special period open (review224-2).
+      const resident = check(
+        travel(australianBasis, req(locale, '2020-01-01'), arrival),
+        'NZ-P1-3',
+      );
+      expect(resident).toMatchObject({
+        status: 'MET',
+        pendingDetails: ['PD-545'],
+      });
+      expect(resident.explanation).toMatch(/12 (个月|months)/);
+      // The first visa issued on arrival dated as the current one: 24 months.
+      const dated = check(
+        travel(australianBasis, req(locale), {
+          ...arrival,
+          firstAustralianPrvVisaOn: '2026-10-01',
+        }),
+        'NZ-P1-3',
+      );
+      expect(dated.status).toBe('MET');
+      expect(dated.explanation).toMatch(/24 (个月|months)/);
+      expect(dated.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Codex review224-3, risk): a visa issued on arrival that lapsed
+// before the application is not the current one; the next was issued on
+// return (SRC-678 R5.30.1; SRC-575), so its grant cannot start RV3.20.1's 24
+// months, and without the new grant the special period stays open (PD-545).
+describe('task 224: a lapsed visa issued on arrival does not start the Australian period', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // Issued on arrival on 2026-01-01, lapsed on leaving on 2026-09-01, back
+  // on 2026-10-01; the new grant is not entered.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-01-01',
+    residentVisa: { granted: '2026-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const lapsed: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-01-01',
+    firstAustralianPrvVisaOn: '2026-01-01',
+    australianPrvLapsedOn: '2026-09-01',
+    australianPrvVerifiedOn: '2026-09-01',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and the special period open until the new grant is given (%s)',
+    (locale) => {
+      expect(
+        check(travel(australianBasis, req(locale), lapsed), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered ended on 2026-09-01; if a new one was issued when you came back, its grant is not given, so the special period is open."
+            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 2026-09-01 失效，若返境时另获新签，其获批日未填，特别期限能否适用待定。',
+        pendingDetails: ['PD-545'],
+      });
+      // With the new grant entered and verified: 24 months from it.
+      const current = check(
+        travel(australianBasis, req(locale), {
+          ...lapsed,
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvLapsedOn: undefined,
+          australianPrvVerifiedOn: '2027-05-29',
+        }),
+        'NZ-P1-3',
+      );
+      expect(current.status).toBe('MET');
+      expect(current.explanation).toMatch(/24 (个月|months)/);
+      expect(current.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Codex review224-3, suggestion): while the visa's validity is
+// open (SRC-230 RV3.1), NZ-P1-3 states a period only as a condition.
+describe('task 224: NZ-P1-3 states a period as a condition while validity is open', () => {
+  // A resident since 2020 on a visa issued on arrival, verified only to
+  // 2027-05-09; overseas since 2027-05-10, applying on 2027-05-29.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2027-05-10' }],
+  });
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2020-01-01',
+    firstAustralianPrvVisaOn: '2020-01-01',
+    australianPrvVerifiedOn: '2027-05-09',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'puts the open validity before the 12 months (%s)',
+    (locale) => {
+      expect(
+        check(
+          travel(
+            {
+              action: 'variation',
+              variationBasis: 'ordinary',
+              currentlyInNz: false,
+              conditionsCompliedWithToDate: true,
+            },
+            req(locale),
+            arrival,
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation:
+          locale === 'en'
+            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, presence or tax residence supports 12 months.'
+            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，在境或税务证明支持 12 个月。',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review224-4, risk 3): RV3.5 is written in calendar months
+// (SRC-230 RV3.5, RV3.5.1); Visa Pak 588 counts 365 days only for PRV
+// applications under RV2 (SRC-073 Visa Pak 588 p1). So the first day as a
+// resident must be 12 calendar months back, across a leap day too.
+describe('task 224: the 12-month variation counts calendar months', () => {
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // First a resident on 2027-03-01 and in New Zealand since.
+  const at = (
+    simulationDate: string,
+    locale: 'zh-CN' | 'en',
+  ): Partial<NzFullRequest> => ({
+    simulationDate,
+    locale,
+    firstArrival: '2027-03-01',
+    residentVisa: { granted: '2027-03-01', category: 'general' },
+    travelConditionsEnd: '2029-03-01',
+    trips: [],
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months only from the same day a year on (%s)',
+    (locale) => {
+      // 2027-03-01 to 2028-02-29 is 365 days but under 12 months.
+      expect(
+        check(travel(ordinary, at('2028-02-29', locale)), 'NZ-P1-3').status,
+      ).toBe('NOT_MET');
+      expect(
+        check(travel(ordinary, at('2028-03-01', locale)), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+    },
+  );
+});
+
+// Task 224 (Codex review224-4, problem 1): RV3.5.1 counts the days in New
+// Zealand as a resident in a portion (SRC-230 RV3.5.1; SRC-679 RV1.15.5); the
+// verified days on the current visa issued on arrival count even where the
+// portion starts before its grant.
+describe('task 224: verified days from the current grant count in a portion that starts before it', () => {
+  // A resident from 2020 on another resident visa, which lapsed after
+  // leaving in 2021; back on 2026-10-01 on a visa issued on arrival, verified
+  // to the application date, the first visa issued on arrival not given.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2022-01-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the 240 verified days (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Verified only to 2027-01-31: under 184 days known in the portion,
+      // and the days in New Zealand could still reach it.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            australianPrvVerifiedOn: '2027-01-31',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('UNKNOWN');
+    },
+  );
+});
+
+// Task 224 (Codex review224-4, suggestion): where NZ-P1-3 is open because the
+// first day as a resident is not confirmed (an undated first visa issued on
+// arrival, SRC-678 R5.30.1), it says why the 12 months are open too (SRC-230
+// RV3.5), not only the special period.
+describe('task 224: NZ-P1-3 says why the 12 months are open with the special period', () => {
+  it.each(['zh-CN', 'en'] as const)('explains both periods (%s)', (locale) => {
+    const open = check(
+      travel(
+        {
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+          currentlyInNz: true,
+          conditionsCompliedWithToDate: true,
+        },
+        {
+          simulationDate: '2027-05-29',
+          locale,
+          firstArrival: '2020-01-01',
+          residentVisa: { granted: '2026-10-01', category: 'general' },
+          travelConditionsEnd: '2028-10-01',
+          trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+        },
+        {
+          ...prvReady,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-05-29',
+        },
+      ),
+      'NZ-P1-3',
+    );
+    expect(open.status).toBe('UNKNOWN');
+    expect(open.explanation).toContain(
+      locale === 'en'
+        ? '"First day in New Zealand as a resident" is not given and you first arrived on 2020-01-01, so your first day as a resident may be earlier and the 12-month variation is open.'
+        : '「首次以居民身份在新西兰的日期」未填，而你在 2020-01-01 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。',
+    );
+    expect(open.explanation).toContain(
+      locale === 'en'
+        ? 'so you may have been a resident before your current visa and the special period is open.'
+        : '当前到埠签证之前可能已是居民，特别期限能否适用待定。',
+    );
+    expect(open.pendingDetails).toContain('PD-545');
+  });
+});
+
+// Task 224 (Codex review224-4, risk 1): a visa issued on arrival ends on
+// leaving unless its travel conditions were varied (SRC-575), and a new one
+// is issued on return (SRC-678 R5.30.1). Left and back after the last
+// verified day, the recorded grant may not be the current one, so RV3.20.1
+// (SRC-230 and SRC-677) leaves the special period open (PD-545).
+describe('task 224: an unverified departure and return leave the Australian period open', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // Issued on arrival on 2025-01-01, verified to 2026-08-31; left on
+  // 2026-09-01 and back on 2026-10-01.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2025-01-01',
+    residentVisa: { granted: '2025-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const recorded: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2025-01-01',
+    firstAustralianPrvVisaOn: '2025-01-01',
+    australianPrvVerifiedOn: '2026-08-31',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and says why the special period is open (%s)',
+    (locale) => {
+      expect(
+        check(travel(australianBasis, req(locale), recorded), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered is verified only to 2026-08-31, and you were overseas after that, coming back on 2026-10-01, so it may have ended in between and a new one been issued on return; the special period is open."
+            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证只核实到 2026-08-31，此后曾在境外，直到 2026-10-01 返境，可能已在此期间失效、返境时另获新签，特别期限能否适用待定。',
+        pendingDetails: ['PD-545'],
+      });
+      // Verified past the return, the same visa holds: past its 24 months.
+      const held = check(
+        travel(australianBasis, req(locale), {
+          ...recorded,
+          australianPrvVerifiedOn: '2027-05-29',
+        }),
+        'NZ-P1-3',
+      );
+      expect(held.status).toBe('MET');
+      expect(held.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Codex review224-4, risk 2): with the basis unconfirmed, a partner
+// variation is read on both bases together. On another resident visa the
+// holder already qualifies for a permanent resident visa; issued on arrival,
+// the sponsored partnership route is not open (SRC-677 RV3.20.5; SRC-678
+// R5.30.1). Both readings give 12 months, so no PD-545.
+describe('task 224: an unconfirmed basis lists PD-545 only where the two readings differ', () => {
+  // In New Zealand throughout since 2020; written support, the sponsored
+  // partnership ongoing, six months living together.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [],
+  });
+  const partner: Travel = {
+    action: 'variation',
+    variationBasis: 'partner',
+    currentlyInNz: true,
+    nzCitizenPartnerSupportsInWriting: true,
+    sameOngoingSponsoredPartnership: true,
+    genuineCohabitationMonths: 6,
+    conditionsCompliedWithToDate: true,
+  };
+  const unconfirmed: Prv = { ...prvReady, australianPrvBasis: undefined };
+  const note = {
+    'zh-CN':
+      '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+    en: 'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months without PD-545 where both readings do (%s)',
+    (locale) => {
+      const same = check(travel(partner, req(locale), unconfirmed), 'NZ-P1-3');
+      expect(same).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      expect(same.pendingDetails ?? []).not.toContain('PD-545');
+      // A year together counts on any basis, so issued on arrival the
+      // provision could give 24 months: the readings differ.
+      const differ = check(
+        travel(
+          { ...partner, genuineCohabitationMonths: 12 },
+          req(locale),
+          unconfirmed,
+        ),
+        'NZ-P1-3',
+      );
+      expect(differ).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(note[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+    },
+  );
+});
+
+// Task 224 (review224-4, coordinator addition): the RV4 re-application can
+// rest on a 12-month variation available at expiry (SRC-230 RV4.10), read
+// under RV3.5 in calendar months as a variation is (SRC-230 RV3.5, RV3.5.1;
+// Visa Pak 588 counts days only for RV2), so the two paths agree across a
+// leap day.
+describe('task 224: the 12-month variation at expiry counts calendar months for RV4', () => {
+  // First a resident on 2023-03-01; overseas from 2024-02-20 until
+  // 2024-06-01, when the travel conditions ended, so the visa lapsed the day
+  // after; applying again on 2024-07-01.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    travelConditionsEnd: string,
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2024-07-01',
+    locale,
+    firstArrival: '2023-03-01',
+    residentVisa: { granted: '2023-03-01', category: 'general' },
+    travelConditionsEnd,
+    trips: [{ departed: '2024-02-20', returned: '2024-06-01' }],
+  });
+  const again: Travel = {
+    action: 'subsequent',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+    atExpiry: {
+      conditionsCompliedWith: true,
+      noEntryRestrictions: true,
+      eligibleForPrv: false,
+    },
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'needs 12 calendar months as a resident at the lapse (%s)',
+    (locale) => {
+      // Lapsed on 2024-02-29: 365 days but under 12 months as a resident.
+      expect(
+        check(travel(again, req(locale, '2024-02-28')), 'NZ-P1-4').status,
+      ).toBe('NOT_MET');
+      // Lapsed on 2024-03-01: 12 months.
+      expect(
+        check(travel(again, req(locale, '2024-02-29')), 'NZ-P1-4').status,
+      ).toBe('MET');
+    },
+  );
+});
+
+// Task 224 (Codex review224-5, problem 1): RV3.5.1 needs 184 days in New
+// Zealand as a resident in one of the two portions (SRC-230 RV3.5.1; SRC-679
+// RV1.15.5); the verified days count even where the portion runs past the
+// last verified day.
+describe('task 224: verified days count in a portion that runs past the verified day', () => {
+  // A resident from 2020 on another resident visa, lapsed after leaving in
+  // 2021; back on 2026-10-01 on a visa issued on arrival, verified only to
+  // 2027-04-30.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2022-01-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival = (verified: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: verified,
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from 212 verified days (%s)',
+    (locale) => {
+      // 2026-10-01 to 2027-04-30: 212 verified days.
+      expect(
+        check(travel(ordinary, req(locale), arrival('2027-04-30')), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Verified only to 2027-03-31: 182 days, and the rest could still reach
+      // 184.
+      expect(
+        check(travel(ordinary, req(locale), arrival('2027-03-31')), 'NZ-P1-3')
+          .status,
+      ).toBe('UNKNOWN');
+    },
+  );
+});
+
+// Task 224 (Codex review224-5, problem 2): an entered actual lapse with the
+// holder overseas since settles that the visa issued on arrival can no
+// longer be varied (SRC-230 RV3.1; SRC-575), even without a verified date: a
+// new one is issued only on arrival (SRC-678 R5.30.1).
+describe('task 224: an entered lapse with the holder away since settles the validity', () => {
+  // Issued on arrival on 2026-10-01; left on 2027-05-10, when it lapsed,
+  // and still overseas on 2027-05-29; no verified date.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-10-01',
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2027-05-10' }],
+  });
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: false,
+    conditionsCompliedWithToDate: true,
+  };
+  const lapsed: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    firstAustralianPrvVisaOn: '2026-10-01',
+    australianPrvLapsedOn: '2027-05-10',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'refuses the variation without claiming a return (%s)',
+    (locale) => {
+      const path = travel(australianBasis, req(locale), lapsed);
+      expect(check(path, 'NZ-P1-2').status).toBe('NOT_MET');
+      expect(check(path, 'NZ-P1-3')).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          locale === 'en'
+            ? 'The resident visa issued on arrival on an Australian basis ended on 2027-05-10, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.'
+            : '凭澳大利亚身份到埠获发的居民签证已于 2027-05-10 失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。',
+      });
+      // Back in New Zealand since 2027-05-20: a new visa on arrival.
+      expect(
+        check(
+          travel(
+            { ...australianBasis, currentlyInNz: true },
+            {
+              ...req(locale),
+              trips: [{ departed: '2027-05-10', returned: '2027-05-20' }],
+            },
+            lapsed,
+          ),
+          'NZ-P1-2',
+        ).status,
+      ).toBe('MET');
+    },
+  );
+});
+
+// Task 224 (Codex review224-5, risk): verified only to a day while overseas,
+// the visa issued on arrival may have ended before the return (SRC-575) and a
+// new one been issued then (SRC-678 R5.30.1), so RV3.20.1 (SRC-230 and
+// SRC-677) leaves the special period open (PD-545) rather than counting from
+// the old grant.
+describe('task 224: a verified day inside an overseas trip leaves the Australian period open', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // Issued on arrival on 2025-01-01; left on 2026-08-20, verified to
+  // 2026-09-05 while away, back on 2026-10-01.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2025-01-01',
+    residentVisa: { granted: '2025-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2026-08-20', returned: '2026-10-01' }],
+  });
+  const recorded = (verified: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2025-01-01',
+    firstAustralianPrvVisaOn: '2025-01-01',
+    australianPrvVerifiedOn: verified,
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and says why the special period is open (%s)',
+    (locale) => {
+      expect(
+        check(
+          travel(australianBasis, req(locale), recorded('2026-09-05')),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? "Presence or tax residence supports 12 months. The Australian provision's 24 months run from the grant of your latest visa issued on arrival. The visa you entered is verified only to 2026-09-05, and you were overseas after that, coming back on 2026-10-01, so it may have ended in between and a new one been issued on return; the special period is open."
+            : '在境或税务证明支持 12 个月。 按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；所填的到埠签证只核实到 2026-09-05，此后曾在境外，直到 2026-10-01 返境，可能已在此期间失效、返境时另获新签，特别期限能否适用待定。',
+        pendingDetails: ['PD-545'],
+      });
+      // Verified past the return: the same visa, past its 24 months.
+      const held = check(
+        travel(australianBasis, req(locale), recorded('2026-10-15')),
+        'NZ-P1-3',
+      );
+      expect(held.status).toBe('MET');
+      expect(held.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Gemini review224-6, problem): with neither the first day in New
+// Zealand as a resident nor the first arrival given, how early residence
+// began is unknown, not the current grant (SRC-678 R5.30.1). So neither
+// RV3.20.1's special period (SRC-230 and SRC-677; PD-545) nor RV3.5's first
+// day (SRC-230 RV3.5) is decided from the current visa alone.
+describe('task 224: an unknown first arrival leaves earlier residence open', () => {
+  // Back on 2026-10-01 on a visa issued on arrival, verified to date; the
+  // first arrival, the questionnaire's resident visa and the first day as a
+  // resident are not given.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    over: Partial<NzFullRequest> = {},
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: undefined,
+    residentVisa: undefined,
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+    ...over,
+  });
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: '2027-05-29',
+  };
+  const variation = (variationBasis: 'australian' | 'ordinary'): Travel => ({
+    action: 'variation',
+    variationBasis,
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  });
+  const notes = {
+    'zh-CN': [
+      '「首次以居民身份在新西兰的日期」和首次入境日都未填；首次居民在境日可能更早，一般 12 个月变更待定。',
+      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」和首次入境日都未填，当前到埠签证之前可能已是居民，特别期限能否适用待定。',
+    ],
+    en: [
+      'Neither "First day in New Zealand as a resident" nor your first arrival is given, so your first day as a resident may be earlier and the 12-month variation is open.',
+      'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa. Neither "First day in New Zealand as a resident" nor your first arrival is given, so you may have been a resident before your current visa and the special period is open.',
+    ],
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'confirms neither period from the current visa alone (%s)',
+    (locale) => {
+      const special = check(
+        travel(variation('australian'), req(locale), arrival),
+        'NZ-P1-3',
+      );
+      expect(special).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      for (const note of notes[locale])
+        expect(special.explanation).toContain(note);
+      expect(
+        check(travel(variation('ordinary'), req(locale), arrival), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(notes[locale][0]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // Unconfirmed basis, the questionnaire's resident visa being the
+      // current one: the 12 months are open too.
+      expect(
+        check(
+          travel(
+            variation('ordinary'),
+            req(locale, {
+              residentVisa: { granted: '2026-10-01', category: 'general' },
+              travelConditionsEnd: '2028-10-01',
+              trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+            }),
+            { ...prvReady, australianPrvBasis: undefined },
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // First arrived on the current visa: 24 months.
+      const first = check(
+        travel(
+          variation('australian'),
+          req(locale, { firstArrival: '2026-10-01', trips: [] }),
+          arrival,
+        ),
+        'NZ-P1-3',
+      );
+      expect(first.status).toBe('MET');
+      expect(first.explanation).toMatch(/24 (个月|months)/);
+      expect(first.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Gemini review224-6, risk 1): the record of a visa issued on
+// arrival runs from its grant, so a verified day left from an earlier visa
+// says nothing of the current one, a verified day without a grant is no
+// start, and a grant after the application date is not the current visa
+// (SRC-230 and SRC-677 RV3.20.1; SRC-678 R5.30.1).
+describe('task 224: RV3.20.1 reads the verified day and grant of the current visa only', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // First a resident on 2026-01-01; overseas from 2026-08-20, back on
+  // 2026-10-01 on a new visa issued on arrival.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-01-01',
+    residentVisa: { granted: '2026-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2026-08-20', returned: '2026-10-01' }],
+  });
+  const record = (over: Prv): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    firstAustralianPrvVisaOn: '2026-01-01',
+    ...over,
+  });
+  const blank = {
+    'zh-CN':
+      '按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。',
+    en: "The Australian provision's 24 months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.",
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'ignores a verified day from before the grant and a future grant (%s)',
+    (locale) => {
+      // The new grant entered, the old verified day left: 24 months.
+      const stale = check(
+        travel(
+          australianBasis,
+          req(locale),
+          record({
+            australianPrvGrantedOn: '2026-10-01',
+            australianPrvVerifiedOn: '2026-08-31',
+          }),
+        ),
+        'NZ-P1-3',
+      );
+      expect(stale).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+            : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      });
+      expect(stale.pendingDetails ?? []).not.toContain('PD-545');
+      // A verified day without a grant: the grant is what is missing.
+      expect(
+        check(
+          travel(
+            australianBasis,
+            req(locale),
+            record({ australianPrvVerifiedOn: '2026-08-31' }),
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        explanation: expect.stringContaining(blank[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // A grant after the application date, from an older link, with a
+      // resident from 2020: only the grant is noted as open.
+      const future = check(
+        travel(
+          australianBasis,
+          {
+            ...req(locale),
+            firstArrival: '2020-01-01',
+            residentVisa: { granted: '2020-01-01', category: 'general' },
+            trips: [],
+          },
+          record({
+            firstAustralianPrvVisaOn: '2020-01-01',
+            australianPrvGrantedOn: '2027-06-01',
+            australianPrvVerifiedOn: '2027-05-29',
+          }),
+        ),
+        'NZ-P1-3',
+      );
+      expect(future.explanation).toContain(blank[locale]);
+      expect(future.explanation).not.toContain('RV3.20.1');
+    },
+  );
+});
+
+// Task 224 (Gemini review224-6, risk 2): leaving on the day the visa issued
+// on arrival lapsed and applying from overseas that same day, it can no
+// longer be varied (SRC-230 RV3.1; SRC-575), as on any later day.
+describe('task 224: a lapse on the day of leaving settles the validity that day', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'refuses the variation on the day of leaving (%s)',
+    (locale) => {
+      for (const simulationDate of ['2027-05-10', '2027-05-11']) {
+        const path = travel(
+          {
+            action: 'variation',
+            variationBasis: 'australian',
+            previouslyUsedAustralianVariation: false,
+            currentlyInNz: false,
+            conditionsCompliedWithToDate: true,
+          },
+          {
+            simulationDate,
+            locale,
+            firstArrival: '2026-10-01',
+            residentVisa: { granted: '2026-10-01', category: 'general' },
+            travelConditionsEnd: '2028-10-01',
+            trips: [{ departed: '2027-05-10' }],
+          },
+          {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-10-01',
+            firstAustralianPrvVisaOn: '2026-10-01',
+            australianPrvLapsedOn: '2027-05-10',
+          },
+        );
+        expect(check(path, 'NZ-P1-2').status, simulationDate).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-3').status, simulationDate).toBe('NOT_MET');
+      }
+    },
+  );
+});
+
+// Task 224 (Gemini review224-6, risk 3): RV3.5.1 counts the days in New
+// Zealand as a resident in a portion across visas (SRC-230 RV3.5.1; SRC-679
+// RV1.15.5), so the days on an earlier resident visa and the verified days on
+// the current visa issued on arrival add up where they do not overlap.
+describe('task 224: a portion adds the days on two successive visas', () => {
+  // A resident from 2020; that visa lapsed on leaving on 2026-07-01 after its
+  // travel conditions ended; back on 2026-12-15 on a visa issued on arrival,
+  // verified to date. In the recent portion: 34 + 165 = 199 days.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2026-06-01',
+    trips: [
+      { departed: '2025-06-15', returned: '2026-05-15' },
+      { departed: '2026-07-01', returned: '2026-12-15' },
+    ],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from the days on both visas (%s)',
+    (locale) => {
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-12-15',
+            australianPrvVerifiedOn: '2027-05-29',
+          }),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+    },
+  );
+});
+
+// Task 224 (Gemini review224-6, risk 4): with the basis unconfirmed and
+// another answer missing, both readings of a partner variation are open; the
+// basis still decides part of permanent residence (SRC-676 RV2.5; SRC-677
+// RV3.20.5), so PD-545 is listed where the period turns on it.
+describe('task 224: both readings open still list PD-545 where the basis decides part of it', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'lists PD-545 with the deportation answer missing too (%s)',
+    (locale) => {
+      const longer = check(
+        travel(
+          {
+            action: 'variation',
+            variationBasis: 'partner',
+            currentlyInNz: true,
+            nzCitizenPartnerSupportsInWriting: true,
+            genuineCohabitationMonths: 18,
+            conditionsCompliedWithToDate: true,
+          },
+          {
+            simulationDate: '2027-05-29',
+            locale,
+            firstArrival: '2020-01-01',
+            residentVisa: { granted: '2020-01-01', category: 'general' },
+            travelConditionsEnd: '2028-01-01',
+            trips: [],
+          },
+          {
+            ...prvReady,
+            australianPrvBasis: undefined,
+            deportationLiability: undefined,
+          },
+        ),
+        'NZ-P1-3',
+      );
+      expect(longer).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(
+          locale === 'en'
+            ? 'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.'
+            : '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+        ),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+    },
+  );
+});
+
+// Task 224 (Gemini review224-6, suggestion 2): where the days in New Zealand
+// bound a portion's unverified resident days and so decide NZ-P2-2 (SRC-676
+// RV2.5.1; SRC-679 RV1.15.5), the detail shows that ceiling rather than
+// "unknown".
+describe('task 224: NZ-P2-2 shows the ceiling of a bounded portion', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'shows the verified days and the ceiling (%s)',
+    (locale) => {
+      const commitment = check(
+        prv(
+          {
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-05-01',
+            australianPrvVerifiedOn: '2027-05-29',
+          },
+          {
+            simulationDate: '2027-05-29',
+            locale,
+            firstArrival: '2026-05-01',
+            trips: [],
+          },
+        ),
+        'NZ-P2-2',
+      );
+      expect(commitment.status).toBe('NOT_MET');
+      expect(commitment.explanation).toContain(
+        locale === 'en'
+          ? 'Each portion needs 184 resident days (365, at most 28).'
+          : '两个区间各需 184 天（365, 至多 28）。',
+      );
+    },
+  );
+});
+
+// Task 224 (review224-6, coordinator addition): where the visa issued on
+// arrival has lapsed and the holder is overseas, NZ-P1-2 says why it cannot be
+// varied (SRC-230 RV3.1; SRC-575) instead of the general rule.
+describe('task 224: NZ-P1-2 states the lapse of a visa issued on arrival', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'names the lapse date and the absence (%s)',
+    (locale) => {
+      const valid = check(
+        travel(
+          {
+            action: 'variation',
+            variationBasis: 'australian',
+            previouslyUsedAustralianVariation: false,
+            currentlyInNz: false,
+            conditionsCompliedWithToDate: true,
+          },
+          {
+            simulationDate: '2027-05-29',
+            locale,
+            firstArrival: '2026-10-01',
+            residentVisa: { granted: '2026-10-01', category: 'general' },
+            travelConditionsEnd: '2028-10-01',
+            trips: [{ departed: '2027-05-10' }],
+          },
+          {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-10-01',
+            firstAustralianPrvVisaOn: '2026-10-01',
+            australianPrvLapsedOn: '2027-05-10',
+          },
+        ),
+        'NZ-P1-2',
+      );
+      expect(valid).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          locale === 'en'
+            ? 'The resident visa issued on arrival on an Australian basis ended on 2027-05-10, and you are overseas when applying, so its travel conditions cannot be varied.'
+            : '凭澳大利亚身份到埠获发的居民签证已于 2027-05-10 失效，递交时你在境外，不能再变更旅行条件。',
+        sources: [
+          { srcId: 'SRC-230', locator: 'RV3.1, RV3.5, RV3.10, RV3.15' },
+          {
+            srcId: 'SRC-575',
+            locator: 'While you are in New Zealand → Travel',
+          },
+        ],
+      });
+    },
+  );
 });

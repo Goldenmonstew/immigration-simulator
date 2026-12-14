@@ -8,6 +8,7 @@ import {
   nzMixedReturnDepartures,
   nzPrvCommitmentsApply,
   nzTripAwayOn,
+  nzTravelUsesAustralianBasis,
   nzTravelUsesPrvCommitments,
   nzWindowMatches,
   type NzFullRequest,
@@ -105,6 +106,35 @@ const dependants: NzField = {
   fields: dependantFields,
 };
 
+// RV3.20.5(a)(i) needs the current resident visa to have been granted on the
+// partnership, which one issued on arrival on an Australian basis was not;
+// the question drops out only for a variation, where that basis is asked.
+// RV4 reads the partnership the earlier visa was granted on.
+function travelSections(): NzSection[] {
+  const at = travelFields.findIndex(
+    ({ name }) => name === 'sameOngoingSponsoredPartnership',
+  );
+  const path = ['resident', 'travel'];
+  return [
+    { path, fields: travelFields.slice(0, at) },
+    {
+      path,
+      fields: [travelFields[at]],
+      when: ({ answers, simulationDate }) =>
+        !(
+          answers.resident?.travel?.action === 'variation' &&
+          nzAustralianPrvApplies(
+            answers,
+            answers.resident?.prv ?? {},
+            simulationDate,
+          ) &&
+          answers.resident?.prv?.australianPrvBasis === 'on-arrival'
+        ),
+    },
+    { path, fields: travelFields.slice(at + 1) },
+  ];
+}
+
 // Steps without goals apply to every selection.
 export const nzStepDefinitions: {
   key: string;
@@ -132,7 +162,7 @@ export const nzStepDefinitions: {
   {
     key: 'travel',
     goals: nzGoalGroups.resident,
-    sections: [{ path: ['resident', 'travel'], fields: travelFields }],
+    sections: travelSections(),
   },
   {
     key: 'prv',
@@ -156,16 +186,20 @@ export const nzStepDefinitions: {
           );
         },
       },
+      // A variation reads the visa actually held, and permanent residence as
+      // NZ-PRV does, on an Australian basis where it applies.
       {
         path: ['resident', 'prv'],
         fields: australianPrvFields,
-        goals: ['prv'],
-        when: ({ answers, simulationDate }) =>
+        goals: ['travel', 'prv'],
+        when: ({ answers, simulationDate, goals }) =>
           nzAustralianPrvApplies(
             answers,
             answers.resident?.prv ?? {},
             simulationDate,
-          ),
+          ) &&
+          (goals.includes('prv') ||
+            nzTravelUsesAustralianBasis(answers.resident?.travel ?? {})),
       },
     ],
   },
@@ -797,6 +831,20 @@ function checkStep(draft: NzDraft, step: number, validate: boolean) {
   const { answers } = draft;
   const { key } = nzStepDefinitions[step];
   if (validate) conflicts(draft, key, errors);
+  // The current visa issued on arrival cannot have been granted after the
+  // date the conditions are checked on (RV3.20.1(b), RV2.5(a)).
+  const grantedOn =
+    validate && key === 'prv'
+      ? activeNzAnswers(draft).answers.resident?.prv?.australianPrvGrantedOn
+      : undefined;
+  if (
+    typeof grantedOn === 'string' &&
+    validDate(grantedOn) &&
+    validDate(draft.simulationDate) &&
+    grantedOn > draft.simulationDate
+  )
+    errors['nz-resident-prv-australianPrvGrantedOn'] ??=
+      'nz.error.afterSimulation';
   if (validate && key === 'history') {
     if (
       answers.firstArrival &&
@@ -981,12 +1029,15 @@ function decodeNzDraftValue(
 }
 
 // A finished draft must still pass every step it shows. Old completed drafts
-// and links can contain mixed return records: they stay readable so the
-// engine can explain the conflict.
+// and links can contain mixed return records or an arrival visa granted after
+// the simulation date: they stay readable so the engine can explain the
+// conflict or leave the date out.
 const failsStep = (draft: NzDraft) =>
   nzSteps(draft).some(({ step }) =>
     Object.values(checkStep(draft, step, true)).some(
-      (issue) => issue !== 'nz.error.mixedTripReturn',
+      (issue) =>
+        issue !== 'nz.error.mixedTripReturn' &&
+        issue !== 'nz.error.afterSimulation',
     ),
   );
 

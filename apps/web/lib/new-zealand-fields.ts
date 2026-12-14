@@ -15,6 +15,8 @@ export type NzField = {
   name: string;
   label: Label;
   required?: boolean;
+  /** The label, and its hint, where it reads differently by other answers. */
+  labelFor?: (record: Record<string, unknown>) => Label;
   /** Questions for one member of a union; hidden answers are not sent. */
   when?: (record: Record<string, unknown>) => boolean;
   retainWhenHidden?: boolean;
@@ -230,8 +232,16 @@ export const travelFields: NzField[] = [
   ...flags(
     'previouslyUsedAustralianVariation',
     'nzCitizenPartnerSupportsInWriting',
-    'sameOngoingSponsoredPartnership',
   ),
+  // RV3.20.5(a)(i) asks about the current resident visa; RV4.20.1(a)(i) on a
+  // second or subsequent visa about the one that lapsed.
+  {
+    ...bool('sameOngoingSponsoredPartnership'),
+    labelFor: ({ action }) =>
+      action === 'subsequent'
+        ? 'sameOngoingSponsoredPartnershipLapsed'
+        : 'sameOngoingSponsoredPartnership',
+  },
   num('genuineCohabitationMonths'),
   bool('employerConfirmsSecondmentAndResidence'),
   num('totalSecondmentYears'),

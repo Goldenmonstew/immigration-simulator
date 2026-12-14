@@ -578,12 +578,36 @@ test('task 222: the policy page lists PD-222 for NZ-P2-2', () => {
   }
 });
 
+// Task 224: once the resident visa has lapsed NZ-P1-3 cites RV3.1 and RV4.1,
+// or for a visa issued on arrival on an Australian basis RV3.1, SRC-575 and
+// R5.30.1 (review224-1); NZ-P1-2 cites SRC-575 and lists PD-545 when the
+// unconfirmed basis leaves its validity open.
+test('task 224: the policy page cites RV3.1 with RV4.1 or R5.30.1 for NZ-P1-3', () => {
+  const rule = (id: string) =>
+    nz.policy.rules['nz.current-law'].find((item) => item.id === id)!;
+  expect(rule('NZ-P1-3').sources).toEqual([
+    { srcId: 'SRC-230', locator: 'RV3.5, RV3.15, RV3.20.1–.10' },
+    { srcId: 'SRC-230', locator: 'RV3.1, RV4.1' },
+    { srcId: 'SRC-230', locator: 'RV3.1' },
+    { srcId: 'SRC-575', locator: 'While you are in New Zealand → Travel' },
+    { srcId: 'SRC-678', locator: 'R5.30.1' },
+  ]);
+  expect(rule('NZ-P1-2')).toMatchObject({
+    sources: [
+      { srcId: 'SRC-230', locator: 'RV3.1, RV3.5, RV3.10, RV3.15' },
+      { srcId: 'SRC-575', locator: 'While you are in New Zealand → Travel' },
+    ],
+    pendingDetails: ['PD-220', 'PD-545'],
+  });
+});
+
 test('task 222: a partner variation that needs the holder not to qualify for a permanent resident visa states and lists the readings', () => {
-  // The travel sample adds only PD-660 and PD-661, on NZ-P1-3.
+  // The travel samples add only PD-660 and PD-661, and (task 224) PD-545
+  // for an unconfirmed Australian basis, on NZ-P1-3.
   const rule = nz.policy.rules['nz.current-law'].find(
     ({ id }) => id === 'NZ-P1-3',
   )!;
-  expect(rule.pendingDetails).toEqual(['PD-221', 'PD-660', 'PD-661']);
+  expect(rule.pendingDetails).toEqual(['PD-221', 'PD-660', 'PD-661', 'PD-545']);
 
   // Asked under the travel goal alone: the commitment answers are kept for
   // the variation for partners of New Zealand citizens (RV3.20.5).

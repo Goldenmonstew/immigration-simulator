@@ -277,6 +277,14 @@ export function nzTravelUsesPrvCommitments(
   );
 }
 
+// The Australian basis questions matter to every variation: whether the
+// visa is still valid (RV3.1), whether the holder qualifies for a permanent
+// resident visa (RV3.20.5, RV3.20.10) and when the current resident visa was
+// granted (RV3.20.1).
+export function nzTravelUsesAustralianBasis(travel: { action?: unknown }) {
+  return travel.action === 'variation';
+}
+
 type CommitmentCounts = [number | undefined, number | undefined];
 
 const hasDate = (d: string | undefined, by: string) =>
@@ -645,13 +653,24 @@ function currentCompliance(ctx: NzContext, a: NzResidentAnswers) {
   );
 }
 
-function partnerVariation(t: TravelEvidence) {
+// The basis NZ-PRV is read on: as answered, or with it unconfirmed either
+// reading.
+type PrvReading = 'answered' | 'general' | 'arrival';
+
+// RV3.5's two 12-month portions before a date, in calendar months (SRC-230
+// RV3.5, RV3.5.1); Visa Pak 588 counts days only for RV2.
+function annualPortions(on: string) {
+  const yearBefore = addMonths(on, -travel.annualMonths);
+  return [
+    [yearBefore, on],
+    [addMonths(yearBefore, -travel.annualMonths), yearBefore],
+  ] as const;
+}
+
+function partnerVariation(t: TravelEvidence, sponsored: boolean | undefined) {
   return all(
     t.nzCitizenPartnerSupportsInWriting,
-    any(
-      t.sameOngoingSponsoredPartnership,
-      atLeast(t.genuineCohabitationMonths, travel.annualMonths),
-    ),
+    any(sponsored, atLeast(t.genuineCohabitationMonths, travel.annualMonths)),
   );
 }
 
@@ -659,9 +678,12 @@ function travelPath(
   ctx: NzContext,
   a: NzResidentAnswers,
   r: ResidentRecord,
+  // NZ-PRV's own assessment, and the same assessment of other answers: on
+  // an Australian basis where it applies.
   permanent: CountryPathway,
-  old?: NzPathway,
-  oldPrv?: NzPathway,
+  old: NzPathway | undefined,
+  prvWith: (answers: NzResidentAnswers, reading?: PrvReading) => CountryPathway,
+  australian: ReturnType<typeof australianPrvEvidence>,
 ): CountryPathway {
   const t = a.travel ?? {};
   const pr = a.prv ?? {};
@@ -697,16 +719,31 @@ function travelPath(
   const awaitingFirstEntry =
     (plannedEntry && r.entryValid !== false) ||
     (t.firstResidentEntry === null && (!r.deadline || ctx.date <= r.deadline));
-  const firstEntryMet = initial && awaitingFirstEntry ? undefined : r.entered;
+  // A visa issued on arrival on an Australian basis is granted on entering
+  // (R5.30.1), so its confirmed record shows the resident entry a variation
+  // or a later visa needs.
+  const arrivalEntry = initial ? undefined : australian?.confirmedFirst;
+  const firstEntryMet =
+    initial && awaitingFirstEntry
+      ? undefined
+      : arrivalEntry
+        ? hasDate(arrivalEntry, ctx.date)
+        : r.entered;
   checks.push(
     ctx.check(
       'NZ-P1-1',
       '首次居民入境',
       'First resident entry',
       firstEntryMet,
-      ref('SRC-072', 'R5.66(c), R5.66.1, R5.66.5(b)–(c); RV1.5(b), (d)'),
-      `核对抵新日或境内获签日${r.first ?? '（待确认）'}与境外获批首入期限${r.deadline ?? '（见签证或父母条件）'}。若获签与出入境同日，或行程可能覆盖获签日，须确认获签时的所在地或实际首次凭居民签入境的日期。再次申请须曾以居民身份入境。`,
-      `Check the arrival or onshore grant date ${r.first ?? '(unconfirmed)'} against the offshore first-entry deadline ${r.deadline ?? '(see the visa or parent’s conditions)'}. If the holder travelled on the grant day or may have been overseas at grant, confirm the location at grant or the first entry on this visa. A further application requires prior resident entry.`,
+      arrivalEntry
+        ? ref('SRC-678', 'R5.30.1')
+        : ref('SRC-072', 'R5.66(c), R5.66.1, R5.66.5(b)–(c); RV1.5(b), (d)'),
+      arrivalEntry
+        ? `凭澳大利亚身份到埠获发居民签证，即在 ${arrivalEntry} 以居民身份入境。`
+        : `核对抵新日或境内获签日${r.first ?? '（待确认）'}与境外获批首入期限${r.deadline ?? '（见签证或父母条件）'}。若获签与出入境同日，或行程可能覆盖获签日，须确认获签时的所在地或实际首次凭居民签入境的日期。再次申请须曾以居民身份入境。`,
+      arrivalEntry
+        ? `A resident visa issued on arrival on an Australian basis means you entered as a resident on ${arrivalEntry}.`
+        : `Check the arrival or onshore grant date ${r.first ?? '(unconfirmed)'} against the offshore first-entry deadline ${r.deadline ?? '(see the visa or parent’s conditions)'}. If the holder travelled on the grant day or may have been overseas at grant, confirm the location at grant or the first entry on this visa. A further application requires prior resident entry.`,
       'PD-222',
     ),
   );
@@ -801,32 +838,250 @@ function travelPath(
   const complies = currentCompliance(ctx, a);
   const restricted = t.restrictedEntry;
   if (action === 'variation') {
-    const counts = r.portions(ctx.date);
-    const annualPresence = counts && Math.max(...counts);
-    const ordinary = all(
-      r.first
-        ? daysBetween(r.first, ctx.date) >= time.prvPeriodDays.value
-        : undefined,
+    // RV3.5: the first day in New Zealand as a resident at least 12 months
+    // back, and enough days there as a resident in at least one of the two
+    // 12-month portions of the 24 months before applying (RV3.5.1,
+    // RV3.5.5), counted across visas (RV1.15.5). These are calendar months:
+    // Visa Pak 588 counts days only for RV2. On an Australian basis the
+    // verified record of the visas issued on arrival gives a portion's days;
+    // without it, the days on the questionnaire's resident visa are a floor
+    // and the days in New Zealand a ceiling.
+    const inPortion = (onArrival: boolean, days: number) =>
       any(
-        atLeast(annualPresence, time.prvPortionDays.value),
-        all(
-          atLeast(annualPresence, time.prvTaxPortionDays.value),
-          t.taxConfirmedForAnnualVariation,
+        ...annualPortions(ctx.date).map(([from, until]) => {
+          const general = r.residentDays(from, until);
+          if (!onArrival) return atLeast(general, days);
+          const verified = australian
+            ? australian.residentDays(from, until)
+            : undefined;
+          const floor = australian
+            ? australian.residentDaysAtLeast(from, until)
+            : undefined;
+          // Days on the questionnaire's visa before the current grant and
+          // verified days on the current visa from it do not overlap.
+          const grant = pr.australianPrvGrantedOn;
+          const joined =
+            australian && grant && from < grant && grant < until
+              ? (r.residentDays(from, grant) ?? 0) +
+                (australian.residentDaysAtLeast(grant, until) ?? 0)
+              : 0;
+          return Math.max(verified ?? 0, floor ?? 0, general ?? 0, joined) >=
+            days
+            ? true
+            : verified !== undefined || presenceIn(ctx, r, from, until) < days
+              ? false
+              : undefined;
+        }),
+      );
+    // The first day as a resident is the earliest known one, or as early as
+    // the first arrival where an unrecorded visa issued on arrival could
+    // precede it.
+    const yearBack = (day: string | undefined) =>
+      day === undefined
+        ? undefined
+        : addMonths(day, travel.annualMonths) <= ctx.date;
+    // Met from a known first day; not met only where even the earliest it
+    // could be is too recent, which an unknown earliest day never is.
+    const firstDay = (
+      known: string | undefined,
+      earliest: string | undefined,
+    ) =>
+      yearBack(known) ||
+      (earliest !== undefined && yearBack(earliest) === false
+        ? false
+        : undefined);
+    const ordinaryOn = (onArrival: boolean, first: boolean | undefined) =>
+      all(
+        first,
+        any(
+          inPortion(onArrival, time.prvPortionDays.value),
+          all(
+            inPortion(onArrival, time.prvTaxPortionDays.value),
+            t.taxConfirmedForAnnualVariation,
+          ),
         ),
-      ),
+      );
+    const earliest = (one: string | undefined, other: string | undefined) =>
+      one && (!other || one < other) ? one : other;
+    const firstResident = earliest(australian?.confirmedFirst, r.first);
+    // Without the date of the first visa issued on arrival, or with the basis
+    // unconfirmed, an unrecorded earlier one could go back to the first
+    // arrival, and without that too, to an unknown day.
+    const { firstArrival } = ctx.time;
+    const earliestResident =
+      australian?.first === undefined
+        ? firstArrival && earliest(firstArrival, firstResident)
+        : firstResident;
+    const ordinaryGeneral = ordinaryOn(false, firstDay(r.first, r.first));
+    // With the basis unconfirmed only what both readings give is kept.
+    const ordinary =
+      australian === undefined
+        ? ordinaryGeneral
+        : australian
+          ? ordinaryOn(true, firstDay(firstResident, earliestResident))
+          : ordinaryOn(true, firstDay(r.first, earliestResident)) ===
+              ordinaryGeneral
+            ? ordinaryGeneral
+            : undefined;
+    // RV3.20.1: only for a resident visa held because of Australian status
+    // (a), unless held for over 24 months, counted in calendar months from
+    // the grant of the current one (b). A visa is issued on each arrival on
+    // that basis (R5.30.1), so the current one is the latest; a grant after
+    // the application date cannot be it, nor one whose visa lapsed before
+    // then (the next was issued on return), and with the basis unconfirmed
+    // the grant is not known.
+    const lapsedOn = pr.australianPrvLapsedOn;
+    const recordLapsed = !!lapsedOn && lapsedOn <= ctx.date;
+    // Nor one the holder was overseas on after its last verified day, coming
+    // back before applying: it may have ended in between (SRC-575) and a new
+    // one been issued on return.
+    // The record runs from the grant: a verified day before it, left from
+    // an earlier visa, says nothing of this one.
+    const grantedOn = pr.australianPrvGrantedOn;
+    const verifiedOn =
+      grantedOn &&
+      pr.australianPrvVerifiedOn &&
+      pr.australianPrvVerifiedOn >= grantedOn
+        ? pr.australianPrvVerifiedOn
+        : undefined;
+    const knownTo = verifiedOn ?? grantedOn;
+    const returnedSince = knownTo
+      ? r.trips
+          ?.map((trip) => trip.returned)
+          .filter(
+            (returned): returned is string =>
+              returned !== undefined &&
+              returned > knownTo &&
+              returned <= ctx.date,
+          )
+          .sort()
+          .at(-1)
+      : undefined;
+    const mayBeReplaced = !recordLapsed && returnedSince !== undefined;
+    const currentGrant =
+      australian &&
+      !recordLapsed &&
+      !mayBeReplaced &&
+      grantedOn &&
+      grantedOn <= ctx.date
+        ? grantedOn
+        : undefined;
+    const inAustralianPeriod =
+      currentGrant && currentGrant <= ctx.date
+        ? ctx.date <= addMonths(currentGrant, travel.extendedMonths)
+        : undefined;
+    const notUsedBefore =
+      t.previouslyUsedAustralianVariation === undefined
+        ? undefined
+        : !t.previouslyUsedAustralianVariation;
+    // RV3.20.1(b)(i) sends those who have held a resident visa for over 24
+    // months elsewhere without saying whether time before the current visa
+    // counts (PD-545): open for a resident before it whose first resident
+    // day is over 24 months back.
+    const heldSince = (day: string | undefined) =>
+      australian &&
+      currentGrant &&
+      day &&
+      day < currentGrant &&
+      ctx.date > addMonths(day, travel.extendedMonths)
+        ? day
+        : undefined;
+    // A resident before the current visa on the record, or possibly so from
+    // the first arrival without the date of the first visa issued on arrival,
+    // or from an unknown day without either.
+    const heldConfirmed = heldSince(firstResident);
+    const heldFrom = heldConfirmed ?? heldSince(earliestResident);
+    const heldUnknown =
+      !heldFrom &&
+      !!australian &&
+      !!currentGrant &&
+      currentGrant <= ctx.date &&
+      earliestResident === undefined;
+    const heldBefore = !!heldFrom || heldUnknown;
+    const australianVariation = all(
+      inAustralianPeriod,
+      notUsedBefore,
+      heldBefore ? undefined : true,
     );
-    const elapsed = r.granted ? daysBetween(r.granted, ctx.date) : undefined;
     const basis = t.variationBasis;
+    // RV3.20.5(a)(i) needs the current resident visa to have been granted on
+    // the partnership, which one issued on arrival on an Australian basis was
+    // not; unconfirmed, only what both readings give is kept.
+    const sponsored = australian
+      ? false
+      : australian === null && t.sameOngoingSponsoredPartnership
+        ? undefined
+        : t.sameOngoingSponsoredPartnership;
     // The other requirements of RV3.20.5 and RV3.20.10.
     const special =
       basis === 'partner'
-        ? partnerVariation(t)
+        ? partnerVariation(t, sponsored)
         : basis === 'secondment'
           ? all(
               t.employerConfirmsSecondmentAndResidence,
               atMost(t.totalSecondmentYears, travel.maximumSecondmentYears),
             )
           : undefined;
+    const unrestricted = restricted === undefined ? undefined : !restricted;
+    // Whether a longer period is available, and the months NZ-P1-3 gives
+    // for it: 24 under a special provision, otherwise 12.
+    const longer = (extended: boolean | undefined, annual = ordinary) => {
+      const long = all(
+        unrestricted,
+        complies,
+        roleKnown
+          ? linked
+            ? eligiblePrincipal
+            : any(annual, extended)
+          : undefined,
+      );
+      const months =
+        extended && long
+          ? travel.extendedMonths
+          : annual && long
+            ? travel.annualMonths
+            : undefined;
+      return { long, months };
+    };
+    const changes = (
+      one: ReturnType<typeof longer>,
+      other: ReturnType<typeof longer>,
+    ) => one.long !== other.long || one.months !== other.months;
+    // Two readings give the same period if they do whether the provision
+    // turns out to apply or not, where either leaves that open.
+    const sameOutcome = (
+      one: boolean | undefined,
+      other: boolean | undefined,
+    ) =>
+      [true, false].every(
+        (applies) => !changes(longer(one ?? applies), longer(other ?? applies)),
+      );
+    // With the basis unconfirmed, a partner or secondment variation is read
+    // on each basis: whether the holder qualifies for a permanent resident
+    // visa (RV3.20.5, RV3.20.10) and, for a partner, whether the current visa
+    // can have been granted on the partnership (RV3.20.5(a)(i)).
+    const specialOn = (onArrival: boolean) =>
+      basis === 'partner'
+        ? partnerVariation(
+            t,
+            onArrival ? false : t.sameOngoingSponsoredPartnership,
+          )
+        : special;
+    const prvPaths =
+      australian === null && usesPrv
+        ? {
+            general: prvWith(a, 'general'),
+            arrival: prvWith(a, 'arrival'),
+          }
+        : undefined;
+    const prvOn = prvPaths && {
+      general: cannotGetPrv(prvPaths.general),
+      arrival: cannotGetPrv(prvPaths.arrival),
+    };
+    const readOn = prvOn && {
+      general: all(prvOn.general, specialOn(false)),
+      arrival: all(prvOn.arrival, specialOn(true)),
+    };
     let extended: boolean | undefined;
     switch (basis) {
       case 'ordinary':
@@ -838,41 +1093,137 @@ function travelPath(
           : undefined;
         break;
       case 'australian':
-        extended = all(
-          atMost(elapsed, time.prvHeldDays.value),
-          t.previouslyUsedAustralianVariation === undefined
-            ? undefined
-            : !t.previouslyUsedAustralianVariation,
-        );
+        // Another resident visa cannot give it; unconfirmed, only what both
+        // readings give is kept.
+        extended =
+          australian === undefined
+            ? false
+            : australian || australianVariation === false
+              ? australianVariation
+              : undefined;
         break;
       case 'partner':
       case 'secondment':
-        extended = all(cannotGetPrv(permanent), special);
+        extended = readOn
+          ? sameOutcome(readOn.general, readOn.arrival)
+            ? readOn.general
+            : undefined
+          : all(cannotGetPrv(permanent), special);
         break;
     }
-    const unrestricted = restricted === undefined ? undefined : !restricted;
-    // Whether a longer period is available, and the months NZ-P1-3 gives
-    // for it: 24 under a special provision, otherwise 12.
-    const longer = (extended: boolean | undefined) => {
-      const long = all(
-        unrestricted,
-        complies,
-        roleKnown
-          ? linked
-            ? eligiblePrincipal
-            : any(ordinary, extended)
-          : undefined,
-      );
-      const months =
-        extended && long
-          ? travel.extendedMonths
-          : ordinary && long
-            ? travel.annualMonths
-            : undefined;
-      return { long, months };
-    };
     const { long, months } = longer(extended);
-    const valid = r.expired === undefined ? undefined : !r.expired;
+    // RV3.1: a resident visa can be varied only while valid, in New Zealand
+    // or outside it with current travel conditions. One issued on arrival on
+    // an Australian basis ends on departure unless its travel conditions
+    // were varied (SRC-575), so its own record decides; in New Zealand the
+    // holder has one either way (R5.30.1). With the basis unconfirmed only
+    // what both readings give is kept.
+    const validGeneral = r.expired === undefined ? undefined : !r.expired;
+    // An entered actual lapse with the holder overseas since settles it too,
+    // without a verified record: a new one is issued only on arrival.
+    // (Away from leaving until the return, so on the day of leaving too.)
+    const lapsedAway =
+      !!lapsedOn &&
+      lapsedOn <= ctx.date &&
+      !!r.trips?.some(
+        (trip) =>
+          trip.departed <= lapsedOn &&
+          trip.departed <= ctx.date &&
+          (trip.returned === undefined || ctx.date < trip.returned),
+      );
+    const validOnArrival =
+      r.onshore === true
+        ? true
+        : australian && australian.expired !== undefined
+          ? !australian.expired
+          : australian && lapsedAway
+            ? false
+            : undefined;
+    const valid =
+      australian === undefined
+        ? validGeneral
+        : australian
+          ? validOnArrival
+          : validGeneral === validOnArrival
+            ? validGeneral
+            : undefined;
+    const validityOpen =
+      australian !== undefined &&
+      valid === undefined &&
+      any(r.onshore, long) !== false;
+    // With the basis of the resident visa unconfirmed (PD-545), whether the
+    // holder qualifies for a permanent resident visa, or whether the
+    // Australian provision applies, is open; so is the latter for a visa
+    // issued on arrival without a usable grant date for the latest one.
+    // Noted where the longer period or its months turn on the provision.
+    const turnsOn = (provision: boolean | undefined) =>
+      valid !== false && changes(longer(provision), longer(false));
+    // Where the two readings of a partner or secondment variation differ, say
+    // which part turns on the basis: permanent residence, or the
+    // partnership route.
+    // Both readings can be open for another reason too; the basis still
+    // matters where the checks it decides read differently and the period
+    // turns on the provision.
+    const basisChecksDiffer =
+      !!prvPaths &&
+      ['NZ-P2-1', 'NZ-P2-2', 'NZ-P2-6'].some(
+        (id) =>
+          prvPaths.general.checks.find((check) => check.id === id)?.status !==
+          prvPaths.arrival.checks.find((check) => check.id === id)?.status,
+      );
+    const readingsDiffer =
+      !!prvOn &&
+      !!readOn &&
+      valid !== false &&
+      (!sameOutcome(readOn.general, readOn.arrival) ||
+        (readOn.general === undefined &&
+          readOn.arrival === undefined &&
+          basisChecksDiffer &&
+          changes(longer(true), longer(false))));
+    const prvDiffers =
+      !!prvOn &&
+      !sameOutcome(
+        all(prvOn.general, specialOn(false)),
+        all(prvOn.arrival, specialOn(false)),
+      );
+    const routeDiffers =
+      !!prvOn &&
+      basis === 'partner' &&
+      !sameOutcome(
+        all(prvOn.arrival, specialOn(false)),
+        all(prvOn.arrival, specialOn(true)),
+      );
+    const openNote =
+      australian === null && usesPrv
+        ? readingsDiffer &&
+          (prvDiffers || !routeDiffers) &&
+          ctx.L(
+            '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+            'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+          )
+        : basis === 'australian' &&
+          australian !== undefined &&
+          inAustralianPeriod === undefined &&
+          turnsOn(notUsedBefore) &&
+          (australian === null
+            ? ctx.L(
+                `按澳大利亚依据变更的 ${travel.extendedMonths} 个月只适用于凭澳大利亚身份获发的居民签证，自最近一张到埠签证获批日起算；所依据的居民签证是否这样获发尚未确认，特别期限能否适用待定。`,
+                `The Australian provision's ${travel.extendedMonths} months apply only to a resident visa held because of Australian status, from the grant of the latest one issued on arrival. Whether yours was issued that way is not confirmed, so the special period is open.`,
+              )
+            : recordLapsed
+              ? ctx.L(
+                  `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 ${lapsedOn} 失效，若返境时另获新签，其获批日未填，特别期限能否适用待定。`,
+                  `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. The visa you entered ended on ${lapsedOn}; if a new one was issued when you came back, its grant is not given, so the special period is open.`,
+                )
+              : mayBeReplaced
+                ? ctx.L(
+                    `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；${verifiedOn ? `所填的到埠签证只核实到 ${verifiedOn}，此后` : '所填的到埠签证未核实，获批后'}曾在境外，直到 ${returnedSince} 返境，可能已在此期间失效、返境时另获新签，特别期限能否适用待定。`,
+                    `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. ${verifiedOn ? `The visa you entered is verified only to ${verifiedOn}, and you were overseas after that` : 'The visa you entered is not verified, and you were overseas after its grant'}, coming back on ${returnedSince}, so it may have ended in between and a new one been issued on return; the special period is open.`,
+                  )
+                : ctx.L(
+                    `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。`,
+                    `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.`,
+                  ));
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
     // (PD-660: investment, including the former Business Investor category,
@@ -887,58 +1238,205 @@ function travelPath(
         pd === 'PD-660'
           ? ['investment', 'legacy-investment', 'business']
           : ['investment', 'business'];
-      const without = prvPath(
-        ctx,
-        {
-          ...a,
-          prv: {
-            ...pr,
-            otherCommitments: pr.otherCommitments?.filter(
-              (method) => !routes.includes(method),
-            ),
-          },
+      const without = prvWith({
+        ...a,
+        prv: {
+          ...pr,
+          otherCommitments: pr.otherCommitments?.filter(
+            (method) => !routes.includes(method),
+          ),
         },
-        r,
-        oldPrv,
-      );
-      const other = longer(all(cannotGetPrv(without), special));
-      return other.long !== long || other.months !== months;
+      });
+      return changes(longer(all(cannotGetPrv(without), special)), {
+        long,
+        months,
+      });
     });
-    checks.push(
-      ctx.check(
-        'NZ-P1-2',
-        '有效居民签证与旅行变更',
-        'Valid residence and variation',
-        all(valid, any(r.onshore, long)),
-        ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
-        `境内有效居民至少可变更 ${travel.shortDays} 天；境外须无禁令、持续履约并符合较长期限。一般延长 ${travel.annualMonths} 个月。`,
-        `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
-      ),
+    // A visa issued on arrival that has lapsed, with the holder overseas:
+    // say so rather than the general rule.
+    const arrivalLapsed = valid === false && !!australian;
+    const validCheck = ctx.check(
+      'NZ-P1-2',
+      '有效居民签证与旅行变更',
+      'Valid residence and variation',
+      all(valid, any(r.onshore, long)),
+      arrivalLapsed
+        ? [
+            ...ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
+            ...ref('SRC-575', 'While you are in New Zealand → Travel'),
+          ]
+        : ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
+      arrivalLapsed
+        ? `凭澳大利亚身份到埠获发的居民签证已于 ${lapsedOn} 失效，递交时你在境外，不能再变更旅行条件。`
+        : `境内有效居民至少可变更 ${travel.shortDays} 天；境外须无禁令、持续履约并符合较长期限。一般延长 ${travel.annualMonths} 个月。`,
+      arrivalLapsed
+        ? `The resident visa issued on arrival on an Australian basis ended on ${lapsedOn}, and you are overseas when applying, so its travel conditions cannot be varied.`
+        : `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
     );
     checks.push(
-      withCommitmentReadings(
-        ctx.check(
-          'NZ-P1-3',
-          '较长及特别旅行期限',
-          'Longer or special travel period',
-          long,
-          ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
-          restricted === true
-            ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
-            : extended && long
-              ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
-              : ordinary && long
-                ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
-                : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
-          restricted === true
-            ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
+      validityOpen
+        ? {
+            ...validCheck,
+            explanation: `${validCheck.explanation} ${
+              australian === null
+                ? ctx.L(
+                    '签证是否仍有效，取决于所依据的居民签证是否凭澳大利亚身份到埠获发：这样获发的签证离境即失效，除非旅行条件已获变更；这一点尚未确认。',
+                    'Whether your resident visa is still valid depends on whether it was issued on arrival on an Australian basis, as such a visa ends on departure unless its travel conditions were varied. That is not confirmed.',
+                  )
+                : ctx.L(
+                    '凭澳大利亚身份到埠获发的签证离境即失效，除非旅行条件已获变更；已核实的记录不足以确认它在递交日仍有效。',
+                    'A visa issued on arrival on an Australian basis ends on departure unless its travel conditions were varied, and the verified record does not show it is still valid on the application date.',
+                  )
+            }`,
+            sources: [
+              ...validCheck.sources,
+              ...ref('SRC-575', 'While you are in New Zealand → Travel'),
+            ],
+            pendingDetails: [
+              ...new Set([...(validCheck.pendingDetails ?? []), 'PD-545']),
+            ],
+          }
+        : validCheck,
+    );
+    // A visa no longer valid cannot be varied for any period (RV3.1); a new
+    // resident visa after expiry is assessed under RV4. While its validity is
+    // open, no period is confirmed either.
+    // While the visa's validity is open, a period is stated as a condition.
+    const ifValid = valid === undefined && months !== undefined;
+    const longerCheck = ctx.check(
+      'NZ-P1-3',
+      '较长及特别旅行期限',
+      'Longer or special travel period',
+      all(valid, long),
+      valid === false
+        ? australian
+          ? [
+              ...ref('SRC-230', 'RV3.1'),
+              ...ref('SRC-575', 'While you are in New Zealand → Travel'),
+              ...ref('SRC-678', 'R5.30.1'),
+            ]
+          : ref('SRC-230', 'RV3.1, RV4.1')
+        : ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
+      valid === false
+        ? australian
+          ? `凭澳大利亚身份到埠获发的居民签证已于 ${lapsedOn} 失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。`
+          : '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。'
+        : restricted === true
+          ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
+          : `${ifValid ? '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，' : ''}${
+              extended && long
+                ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
+                : ordinary && long
+                  ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
+                  : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。'
+            }`,
+      valid === false
+        ? australian
+          ? `The resident visa issued on arrival on an Australian basis ended on ${lapsedOn}, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.`
+          : 'The resident visa is no longer valid, so its travel conditions cannot be varied for any period. Apply again for a resident visa under RV4.'
+        : restricted === true
+          ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
+          : ifValid
+            ? `Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, ${
+                extended && long
+                  ? `the special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+                  : `presence or tax residence supports ${travel.annualMonths} months.`
+              }`
             : extended && long
               ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
               : ordinary && long
                 ? `Presence or tax residence supports ${travel.annualMonths} months.`
                 : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
-          'PD-221',
-        ),
+      'PD-221',
+    );
+    // Whether the resident time on an earlier visa issued on arrival counts
+    // for RV3.5, with the basis unconfirmed or the first such visa not
+    // dated, where it changes the period.
+    const ordinaryKnown =
+      australian === null
+        ? ordinaryGeneral
+        : australian
+          ? ordinaryOn(true, firstDay(firstResident, firstResident))
+          : undefined;
+    // Also where the special period is open too and the 12 months stay open
+    // for this reason, so that neither period is left unexplained.
+    const ordinaryNote =
+      ordinary === undefined &&
+      ordinaryKnown !== undefined &&
+      valid !== false &&
+      (changes(longer(extended, ordinaryKnown), longer(extended)) ||
+        (extended === undefined &&
+          changes(longer(false, ordinaryKnown), longer(false)))) &&
+      (australian === null
+        ? ctx.L(
+            '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
+            'The 12-month variation counts the first day as a resident and the days as a resident across visas. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so the resident time that counts is open.',
+          )
+        : earliestResident
+          ? ctx.L(
+              `「首次以居民身份在新西兰的日期」未填，而你在 ${earliestResident} 已首次入境；首次居民在境日可能更早，一般 12 个月变更待定。`,
+              `"First day in New Zealand as a resident" is not given and you first arrived on ${earliestResident}, so your first day as a resident may be earlier and the 12-month variation is open.`,
+            )
+          : ctx.L(
+              '「首次以居民身份在新西兰的日期」和首次入境日都未填；首次居民在境日可能更早，一般 12 个月变更待定。',
+              'Neither "First day in New Zealand as a resident" nor your first arrival is given, so your first day as a resident may be earlier and the 12-month variation is open.',
+            ));
+    // Whether the partnership route of RV3.20.5(a)(i) counts, with the basis
+    // unconfirmed, where it changes the period.
+    const sponsoredNote =
+      readingsDiffer &&
+      routeDiffers &&
+      ctx.L(
+        '按公民伴侣依据，「本次居民签证凭这段伴侣关系获批」一项只适用于不是凭澳大利亚身份到埠获发的居民签证；所依据的居民签证是否这样获发尚未确认，这一项能否适用待定。',
+        'The route for a resident visa granted on this partnership does not cover one issued on arrival on an Australian basis. Whether yours was issued that way is not confirmed, so that route is open.',
+      );
+    const validityNote =
+      valid === undefined &&
+      long !== false &&
+      months === undefined &&
+      ctx.L(
+        '须签证在递交日仍有效，这一点尚未确认（见 NZ-P1-2）。',
+        'This needs the visa to be valid on the application date, which is not confirmed (see NZ-P1-2).',
+      );
+    const heldBeforeNote =
+      basis === 'australian' &&
+      heldBefore &&
+      turnsOn(all(inAustralianPeriod, notUsedBefore)) &&
+      (heldConfirmed
+        ? ctx.L(
+            `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（${heldFrom} 起），特别期限能否适用待定。`,
+            `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from ${heldFrom}), so the special period is open.`,
+          )
+        : heldFrom
+          ? ctx.L(
+              `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」未填，而你在 ${heldFrom} 已首次入境，当前到埠签证之前可能已是居民，特别期限能否适用待定。`,
+              `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa. "First day in New Zealand as a resident" is not given and you first arrived on ${heldFrom}, so you may have been a resident before your current visa and the special period is open.`,
+            )
+          : ctx.L(
+              `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」和首次入境日都未填，当前到埠签证之前可能已是居民，特别期限能否适用待定。`,
+              `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa. Neither "First day in New Zealand as a resident" nor your first arrival is given, so you may have been a resident before your current visa and the special period is open.`,
+            ));
+    const notes = [
+      validityNote,
+      openNote,
+      ordinaryNote,
+      sponsoredNote,
+      heldBeforeNote,
+    ].filter(Boolean);
+    const basisPending =
+      notes.some((note) => note && note !== validityNote) ||
+      ((validityNote || ifValid) && validityOpen);
+    checks.push(
+      withCommitmentReadings(
+        {
+          ...longerCheck,
+          explanation: [longerCheck.explanation, ...notes].join(' '),
+          ...(basisPending && {
+            pendingDetails: [
+              ...new Set([...(longerCheck.pendingDetails ?? []), 'PD-545']),
+            ],
+          }),
+        },
         readings,
       ),
     );
@@ -963,7 +1461,7 @@ function travelPath(
               : false;
     const special =
       t.variationBasis === 'partner'
-        ? partnerVariation(t)
+        ? partnerVariation(t, t.sameOngoingSponsoredPartnership)
         : t.variationBasis === 'secondment'
           ? all(
               expiry?.secondmentQualified,
@@ -974,22 +1472,28 @@ function travelPath(
           : t.variationBasis === undefined
             ? undefined
             : false;
-    // At expiry, a 12-month variation can also be established from actual recorded trips.
-    // Current compliance, character and tax answers cannot prove their historical values.
-    const historicalCounts = r.lapse && r.portions(r.lapse);
-    const historicalMax = historicalCounts
-      ? Math.max(...historicalCounts)
-      : undefined;
+    // At expiry, a 12-month variation can also be established from actual
+    // recorded trips, under RV3.5 in calendar months as for a variation.
+    // Current compliance, character and tax answers cannot prove their
+    // historical values.
+    const atLapse = (days: number) =>
+      r.lapse
+        ? any(
+            ...annualPortions(r.lapse).map(([from, until]) =>
+              atLeast(r.residentDays(from, until), days),
+            ),
+          )
+        : undefined;
     const calculatedAnnual = all(
       expiry?.conditionsCompliedWith,
       expiry?.noEntryRestrictions,
       r.first && r.lapse
-        ? daysBetween(r.first, r.lapse) >= time.prvPeriodDays.value
+        ? addMonths(r.first, travel.annualMonths) <= r.lapse
         : undefined,
       any(
-        atLeast(historicalMax, time.prvPortionDays.value),
+        atLapse(time.prvPortionDays.value),
         all(
-          atLeast(historicalMax, time.prvTaxPortionDays.value),
+          atLapse(time.prvTaxPortionDays.value),
           expiry?.taxResidenceConfirmed,
         ),
       ),
@@ -1245,6 +1749,42 @@ function religiousYearsPending(ctx: NzContext, r: ResidentRecord) {
   );
 }
 
+// Days in New Zealand after the first arrival on any visa, in the two
+// portions before the application: at most the days there as a resident,
+// on either basis of the resident visa.
+function presenceIn(
+  ctx: NzContext,
+  r: ResidentRecord,
+  from: string,
+  until: string,
+) {
+  const { firstArrival } = ctx.time;
+  let count = 0;
+  for (let on = from; on < until; on = addDays(on, 1))
+    if (
+      (firstArrival === undefined || on >= firstArrival) &&
+      !r.trips?.some((trip) => nzTripAwayOn(trip, on))
+    )
+      count++;
+  return count;
+}
+
+function presenceAtMost(ctx: NzContext, r: ResidentRecord): [number, number] {
+  const split = addDays(ctx.date, -time.prvPeriodDays.value);
+  return [
+    presenceIn(ctx, r, split, ctx.date),
+    presenceIn(ctx, r, addDays(ctx.date, -time.prvHeldDays.value), split),
+  ];
+}
+
+// RV2.5(b) counts from the first day in New Zealand as a resident, which is
+// no earlier than the first arrival on any visa (a visa issued on arrival is
+// first held on arriving, R5.30.1). Until that is far enough back the
+// requirement is unmet whatever the basis of the resident visa.
+const arrivedTooRecently = ({ time: { firstArrival }, date }: NzContext) =>
+  firstArrival !== undefined &&
+  daysBetween(firstArrival, date) < time.prvFirstDayDays.value;
+
 function australianPrvTimeline(
   ctx: NzContext,
   pr: PrvEvidence,
@@ -1330,9 +1870,24 @@ function australianPrvTimeline(
     expired,
     confirmedFirst,
     first: firstKnown ? first : undefined,
-    holding: priorVisaUnresolved ? undefined : sameVisaHolding,
+    holding: arrivedTooRecently(ctx)
+      ? false
+      : priorVisaUnresolved
+        ? undefined
+        : sameVisaHolding,
     holdingPending: priorVisaUnresolved ? 'PD-547' : 'PD-545',
     counts: [recent, earlier] as CommitmentCounts,
+    residentDays,
+    // The verified days inside a window are a floor for it: without an
+    // earlier resident record those before the grant are unknown, and those
+    // after the verified day are too.
+    residentDaysAtLeast: (from: string, until: string) => {
+      const known = residentDays(from, until);
+      if (known !== undefined || !recordKnown) return known;
+      const start = !hasEarlierResidence && from < granted ? granted : from;
+      const end = until > addDays(verified, 1) ? addDays(verified, 1) : until;
+      return start < end ? residentDays(start, end) : undefined;
+    },
   };
 }
 
@@ -1440,7 +1995,11 @@ function prvPath(
                       time.prvFirstDayDays.value
                     : undefined),
               )
-            : australian?.holding,
+            : australian
+              ? australian.holding
+              : arrivedTooRecently(ctx)
+                ? false
+                : undefined,
           australian === undefined
             ? [...time.prvHeldDays.sources, ...p.formerResident.sources]
             : [
@@ -1454,13 +2013,21 @@ function prvPath(
           australian === undefined
             ? `持签和首次居民入境分别满 ${time.prvHeldDays.value} 天。曾持有人须在签证失效前满足持签期；${p.formerResident.value.ordinaryGraceDays} 天宽限从实际失效日起算，缺该日期时待确认。`
             : australian === null
-              ? '请确认本次永居申请所依据的居民签证是否凭澳大利亚身份到埠获发。'
-              : `须连续持有同一张到埠居民签证满 ${time.prvHeldDays.value} 天；离境失效后重新获签，从新签证获批日起算。曾持有人按实际失效日核对持签期及 ${p.formerResident.value.ordinaryGraceDays} 天宽限。`,
+              ? arrivedTooRecently(ctx)
+                ? `首次入境新西兰距今不足 ${time.prvFirstDayDays.value} 天，无论所依据的居民签证是否凭澳大利亚身份到埠获发，首次居民入境期都未满。`
+                : '请确认本次永居申请所依据的居民签证是否凭澳大利亚身份到埠获发。'
+              : arrivedTooRecently(ctx)
+                ? `首次入境新西兰距今不足 ${time.prvFirstDayDays.value} 天，首次居民入境期未满；任何前一张居民签证都补不足这段时间。`
+                : `须连续持有同一张到埠居民签证满 ${time.prvHeldDays.value} 天；离境失效后重新获签，从新签证获批日起算。曾持有人按实际失效日核对持签期及 ${p.formerResident.value.ordinaryGraceDays} 天宽限。`,
           australian === undefined
             ? `Check ${time.prvHeldDays.value} days on the visa and since first resident entry. A former holder must meet the holding period before expiry. The ${p.formerResident.value.ordinaryGraceDays}-day grace period needs the actual lapse date.`
             : australian === null
-              ? 'Confirm whether the resident visa you are relying on was issued on arrival on an Australian basis.'
-              : `You must have held the same resident visa issued on arrival for ${time.prvHeldDays.value} days continuously. If it lapsed and you received a new visa, count from the new grant. For former holders, the actual lapse date determines the holding period and the ${p.formerResident.value.ordinaryGraceDays}-day grace period.`,
+              ? arrivedTooRecently(ctx)
+                ? `You first arrived in New Zealand less than ${time.prvFirstDayDays.value} days ago, so the period since your first day as a resident is not met, however your resident visa was issued.`
+                : 'Confirm whether the resident visa you are relying on was issued on arrival on an Australian basis.'
+              : arrivedTooRecently(ctx)
+                ? `You first arrived in New Zealand less than ${time.prvFirstDayDays.value} days ago, so the period since your first day as a resident is not met, and no earlier visa can make it up.`
+                : `You must have held the same resident visa issued on arrival for ${time.prvHeldDays.value} days continuously. If it lapsed and you received a new visa, count from the new grant. For former holders, the actual lapse date determines the holding period and the ${p.formerResident.value.ordinaryGraceDays}-day grace period.`,
           australian === undefined
             ? undefined
             : (australian?.holdingPending ?? 'PD-545'),
@@ -1484,28 +2051,74 @@ function prvPath(
             ? r.portions(ctx.date)
             : undefined
           : australian?.counts;
+      const commitmentWith = (
+        days: CommitmentCounts | undefined,
+        first: string | undefined,
+      ) =>
+        commitmentMet(
+          pr,
+          first,
+          ctx.time.residentVisa?.granted,
+          ctx.date,
+          days,
+          australian === undefined ? legacyDaysMet : undefined,
+          answeredOn,
+        );
+      let commitment = commitmentWith(
+        counts,
+        australian === undefined ? r.first : australian?.first,
+      );
+      // Resident days not verified on a visa issued on arrival, or with the
+      // basis unconfirmed, are at most the days in New Zealand: too few even
+      // then leaves the commitments unmet (the result only rises with them).
+      const most =
+        australian === undefined ? undefined : presenceAtMost(ctx, r);
+      const bounded =
+        most &&
+        commitment === undefined &&
+        commitmentWith(
+          most.map((days, i) => counts?.[i] ?? days) as CommitmentCounts,
+          australian?.first,
+        ) === false;
+      if (bounded) commitment = false;
+      // With the basis unconfirmed only what both readings give is kept.
+      if (
+        australian === null &&
+        commitmentMet(
+          pr,
+          r.first,
+          ctx.time.residentVisa?.granted,
+          ctx.date,
+          r.portions(ctx.date),
+          undefined,
+          answeredOn,
+        ) !== commitment
+      )
+        commitment = undefined;
       const details =
         (australian === undefined
           ? oldPortions?.map((check) => check.text).join(' / ')
           : undefined) ??
-        (counts?.some((days) => days !== undefined)
-          ? counts.map((days) => days ?? ctx.L('待确认', 'unknown')).join(', ')
-          : undefined);
+        // Where the ceiling decided it, an unknown portion shows its ceiling.
+        (bounded && commitment === false
+          ? most
+              .map(
+                (ceiling, i) =>
+                  counts?.[i] ?? ctx.L(`至多 ${ceiling}`, `at most ${ceiling}`),
+              )
+              .join(', ')
+          : counts?.some((days) => days !== undefined)
+            ? counts
+                .map((days) => days ?? ctx.L('待确认', 'unknown'))
+                .join(', ')
+            : undefined);
       checks.push(
         withCommitmentReadings(
           ctx.check(
             'NZ-P2-2',
             '对新西兰的五种承诺证明',
             'Five ways to show commitment',
-            commitmentMet(
-              pr,
-              australian === undefined ? r.first : australian?.first,
-              ctx.time.residentVisa?.granted,
-              ctx.date,
-              counts,
-              australian === undefined ? legacyDaysMet : undefined,
-              answeredOn,
-            ),
+            commitment,
             [
               ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
               ...p.commitmentApprovedBefore.sources,
@@ -2683,12 +3296,27 @@ export function residentPathways(
   const pilot = standardProjection(ctx, record);
   const find = (id: NzPathway['id']) =>
     pilot?.result.pathways.find((item) => item.id === id);
-  const permanent = prvPath(ctx, answers, record, find('NZ-PRV'));
   const australian = australianPrvEvidence(ctx, answers, record);
-  const principal =
-    australian === undefined
-      ? permanent
-      : prvPath(ctx, answers, record, undefined, australian);
+  // On an Australian basis only where it applies (R5.30.1), as NZ-PRV is;
+  // with the basis unconfirmed, either reading can be taken.
+  const prvWith = (a: NzResidentAnswers, reading: PrvReading = 'answered') =>
+    reading === 'general' ||
+    (reading === 'answered' && australian === undefined)
+      ? prvPath(ctx, a, record, find('NZ-PRV'))
+      : prvPath(
+          ctx,
+          a,
+          record,
+          undefined,
+          reading === 'arrival'
+            ? australianPrvTimeline(
+                ctx,
+                { ...a.prv, australianPrvBasis: 'on-arrival' },
+                record,
+              )
+            : australian,
+        );
+  const principal = prvWith(answers);
   const explain = (path: CountryPathway) =>
     explainTripConflict(ctx, record, path);
   return [
@@ -2697,9 +3325,10 @@ export function residentPathways(
         ctx,
         answers,
         record,
-        permanent,
+        principal,
         find('NZ-TRAVEL'),
-        find('NZ-PRV'),
+        prvWith,
+        australian,
       ),
     ),
     jointPrvPath(
