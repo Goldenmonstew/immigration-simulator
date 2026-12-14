@@ -657,6 +657,16 @@ function currentCompliance(ctx: NzContext, a: NzResidentAnswers) {
 // reading.
 type PrvReading = 'answered' | 'general' | 'arrival';
 
+// RV3.5's two 12-month portions before a date, in calendar months (SRC-230
+// RV3.5, RV3.5.1); Visa Pak 588 counts days only for RV2.
+function annualPortions(on: string) {
+  const yearBefore = addMonths(on, -travel.annualMonths);
+  return [
+    [yearBefore, on],
+    [addMonths(yearBefore, -travel.annualMonths), yearBefore],
+  ] as const;
+}
+
 function partnerVariation(t: TravelEvidence, sponsored: boolean | undefined) {
   return all(
     t.nzCitizenPartnerSupportsInWriting,
@@ -836,14 +846,9 @@ function travelPath(
     // verified record of the visas issued on arrival gives a portion's days;
     // without it, the days on the questionnaire's resident visa are a floor
     // and the days in New Zealand a ceiling.
-    const yearAgo = addMonths(ctx.date, -travel.annualMonths);
-    const portions = [
-      [yearAgo, ctx.date],
-      [addMonths(yearAgo, -travel.annualMonths), yearAgo],
-    ] as const;
     const inPortion = (onArrival: boolean, days: number) =>
       any(
-        ...portions.map(([from, until]) => {
+        ...annualPortions(ctx.date).map(([from, until]) => {
           const general = r.residentDays(from, until);
           if (!onArrival) return atLeast(general, days);
           const verified = australian
@@ -1371,22 +1376,28 @@ function travelPath(
           : t.variationBasis === undefined
             ? undefined
             : false;
-    // At expiry, a 12-month variation can also be established from actual recorded trips.
-    // Current compliance, character and tax answers cannot prove their historical values.
-    const historicalCounts = r.lapse && r.portions(r.lapse);
-    const historicalMax = historicalCounts
-      ? Math.max(...historicalCounts)
-      : undefined;
+    // At expiry, a 12-month variation can also be established from actual
+    // recorded trips, under RV3.5 in calendar months as for a variation.
+    // Current compliance, character and tax answers cannot prove their
+    // historical values.
+    const atLapse = (days: number) =>
+      r.lapse
+        ? any(
+            ...annualPortions(r.lapse).map(([from, until]) =>
+              atLeast(r.residentDays(from, until), days),
+            ),
+          )
+        : undefined;
     const calculatedAnnual = all(
       expiry?.conditionsCompliedWith,
       expiry?.noEntryRestrictions,
       r.first && r.lapse
-        ? daysBetween(r.first, r.lapse) >= time.prvPeriodDays.value
+        ? addMonths(r.first, travel.annualMonths) <= r.lapse
         : undefined,
       any(
-        atLeast(historicalMax, time.prvPortionDays.value),
+        atLapse(time.prvPortionDays.value),
         all(
-          atLeast(historicalMax, time.prvTaxPortionDays.value),
+          atLapse(time.prvTaxPortionDays.value),
           expiry?.taxResidenceConfirmed,
         ),
       ),

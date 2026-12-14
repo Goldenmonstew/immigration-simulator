@@ -5743,3 +5743,50 @@ describe('task 224: an unconfirmed basis lists PD-545 only where the two reading
     },
   );
 });
+
+// Task 224 (review224-4, coordinator addition): the RV4 re-application can
+// rest on a 12-month variation available at expiry (SRC-230 RV4.10), read
+// under RV3.5 in calendar months as a variation is (SRC-230 RV3.5, RV3.5.1;
+// Visa Pak 588 counts days only for RV2), so the two paths agree across a
+// leap day.
+describe('task 224: the 12-month variation at expiry counts calendar months for RV4', () => {
+  // First a resident on 2023-03-01; overseas from 2024-02-20 until
+  // 2024-06-01, when the travel conditions ended, so the visa lapsed the day
+  // after; applying again on 2024-07-01.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    travelConditionsEnd: string,
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2024-07-01',
+    locale,
+    firstArrival: '2023-03-01',
+    residentVisa: { granted: '2023-03-01', category: 'general' },
+    travelConditionsEnd,
+    trips: [{ departed: '2024-02-20', returned: '2024-06-01' }],
+  });
+  const again: Travel = {
+    action: 'subsequent',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+    atExpiry: {
+      conditionsCompliedWith: true,
+      noEntryRestrictions: true,
+      eligibleForPrv: false,
+    },
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'needs 12 calendar months as a resident at the lapse (%s)',
+    (locale) => {
+      // Lapsed on 2024-02-29: 365 days but under 12 months as a resident.
+      expect(
+        check(travel(again, req(locale, '2024-02-28')), 'NZ-P1-4').status,
+      ).toBe('NOT_MET');
+      // Lapsed on 2024-03-01: 12 months.
+      expect(
+        check(travel(again, req(locale, '2024-02-29')), 'NZ-P1-4').status,
+      ).toBe('MET');
+    },
+  );
+});
