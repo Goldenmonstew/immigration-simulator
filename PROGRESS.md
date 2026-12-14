@@ -2600,6 +2600,7 @@
 | 3763 | 任务 221 报告补"审核修正（Codex review221-5）"一节（逐条处理表、快照差异、门禁结果），`docs/contracts.md` §22 补本轮三点 | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md` |
 | 3764 | 审核修正（Codex review221-6 问题）：`appliedBeforeAnswer` 核对两栏是否用了同一组许可时，改按许可起始日与 SOC 识别许可，不再含到期日：模拟日正是末段许可到期日时，现行栏 CR 1.1(b) 的续签投影会延长末段许可的计算用到期日，原先被当成不同的许可组而不读答项。审核复现（6135 2025-06-01 至 2028-05-31、2028-06-01 至 2030-06-01，CoS 2025-04-01／2028-05-01，£26,000，模拟 2030-06-01）：改革栏答"是"由 UNKNOWN 改为 PASS、答"否"改为 FAIL；6112 同样。基线无差异。引擎回归（中英文）；网页回归经组件回调作答，再核对本机草稿、`#s`、`#draft` 的改革栏（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/es-transitional.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
 | 3765 | 审核修正（Codex review221-6 风险）：模拟日改为原答项之后会问到的后续递交日、而该日还没有 `later` 条目时，网页日期一步首次作答也按后续递交日处理：判断条件除已有条目外，再看原答项日期的题组里是否有该日（`skilledWorkerFiveYearQuestions(..., stored.date).later`），首答时新建该日条目，不再走整组覆盖的分支。审核复现（两段 6135，2027-02-01 答未被拒、收入"否"，改到 2027-02-15 答收入"是"，再改回）：原日期答项保留，2027-02-15 当天为 LIKELY_ELIGIBLE，改回后为 5 年 2027-02-15，CL-SW-FIVE-YEAR 与 CL-SW-ONE-OFF 均 PASS。基线无差异。网页回归经组件回调作答与改日，再核对本机草稿、`#s`、`#draft`（中英文） | `apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/test/uk-hc791-215.test.tsx` |
+| 3766 | 任务 221 报告补"审核修正（Codex review221-6）"一节（逐条处理表、快照差异、门禁结果），`docs/contracts.md` §22 补本轮两点 | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md` |
 ## 2026-12-13 任务 222
 
 | # | 改动描述 | 涉及文件 |

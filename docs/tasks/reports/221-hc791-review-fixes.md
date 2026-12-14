@@ -518,3 +518,43 @@
 - lint、typecheck 全部通过；
 - 测试全部通过：error-report 3、policy-data 78、engine 8,038（跳过 1）、game 1,633、web 5,283，`node --test scripts/` 34；
 - web build 通过（96 个静态页）。
+
+## 审核修正（Codex review221-6）
+
+审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `6f45ddf2`），结论"需要修改"，1 项问题、1 项风险，没有建议，统筹要求全部修正。每一条先复现（引擎例用临时文件 `packages/engine/test/zz-review221h-repro.test.ts`，已删除；网页例先写回归、确认在改动前失败）。没有新 PD。PROGRESS 第 3764–3766 条。
+
+### 做了什么（按提交）
+
+- `cfb7c42d` 问题：`appliedBeforeAnswer` 核对两栏是否用了同一组许可时，改按许可起始日与 SOC 识别，不再包含到期日。原先模拟日正是末段许可到期日时，现行栏 CR 1.1(b) 的续签投影会延长这段许可计算用的到期日，同一组许可被当成不同的两组，改革栏就不读答项。
+  - 审核复现（6135，末段至 2030-06-01，模拟 2030-06-01）：改革栏答"是"由 `UNKNOWN` 改为 `PASS`，答"否"改为 `FAIL`；Table 3a 的 6112 同样。
+- `6488cd60` 风险：模拟日改为原答项之后会问到的后续递交日时，即使该日还没有 `later` 条目，网页日期一步也按后续递交日处理。判断时除已有条目外，再看原答项日期的题组（`skilledWorkerFiveYearQuestions(…, stored.date).later`）里是否有该日；首次作答新建该日条目，不再整组覆盖。
+  - 审核复现（2027-02-01 答未被拒、收入"否"，改到 2027-02-15 首答收入"是"，再改回）：原日期答项保留；2027-02-15 当天为 `LIKELY_ELIGIBLE`，改回后为 5 年 2027-02-15，CL-SW-FIVE-YEAR 与 CL-SW-ONE-OFF 均 `PASS`。
+- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3766 条。
+
+### 逐条处理表
+
+| 条目 | 复现（改动前） | 处理 | 提交 | 回归（中英文） |
+| --- | --- | --- | --- | --- |
+| 问题 | 成立：到期日当天改革栏 `UNKNOWN` | 修正 | `cfb7c42d` | 引擎 `es-transitional` `review221-6 problem`；网页 `review221-6 › problem`（组件回调作答，再核对本机草稿、`#s`、`#draft` 的改革栏） |
+| 风险 | 成立：首答覆盖原日期，改回后 `UNKNOWN` | 修正 | `6488cd60` | 网页 `review221-6 › risk`（组件回调作答与改日，再核对本机草稿、`#s`、`#draft`） |
+
+### 怎么验证的
+
+- **复现**：两条都按审核输入复现，结果与审核描述一致。
+- **反证**：新回归在换回改动前的代码后都失败，复原后通过。
+- **每个代码提交后**：跑 `pnpm baselines:update`、任务 191 与 HC 791 网页测试，问题一条另跑引擎全量。
+- **基线与快照**：两个修正提交在 `pnpm baselines:update`、golden 与任务 191 固定指纹下都没有差异。
+- **门禁**：见本节末"门禁结果"。
+
+### 没做或没验证的
+
+- 浏览器视觉验收与 e2e 未做，留给统筹。
+- 模拟日停在后续递交日、尚未作答时，"是否被拒"一题先显示为未答；首次作答新建该日条目后，才沿用原日期的拒签答复。
+
+### 门禁结果
+
+在 `6488cd60` 加本提交的文档上，先跑 `pnpm baselines:update`（无差异），再跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0：
+
+- lint、typecheck 全部通过；
+- 测试全部通过：error-report 3、policy-data 78、engine 8,040（跳过 1）、game 1,633、web 5,287，`node --test scripts/` 34；
+- web build 通过（96 个静态页）。
