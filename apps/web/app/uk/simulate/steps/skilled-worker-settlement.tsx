@@ -227,8 +227,11 @@ export function SkilledWorkerFiveYearFields({
       (text, [name, value]) => text.replaceAll(`{${name}}`, value),
       t(key),
     );
-  // Answers given only for other filing dates.
+  // Answers given only for other filing dates, where this date asks for
+  // its own; the refusal alone is one answer for every date (review221-8
+  // suggestion).
   const review =
+    (fields.appliedBefore || fields.careEarnings) &&
     !answeredOn(answers) &&
     !!stored &&
     [stored, ...(stored.filings ?? [])].some(answeredOn);

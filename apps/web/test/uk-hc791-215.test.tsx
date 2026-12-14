@@ -1736,4 +1736,33 @@ describe('review221-8', () => {
       }
     },
   );
+  // Suggestion: where only the refusal, one answer for every date, is
+  // asked, no prompt says the answers were for another date.
+  test.each(locales)(
+    'suggestion: no other-date prompt over the refusal alone (%s)',
+    (locale) => {
+      const draft = base('2027-06-01');
+      draft.timeline.episodes = [
+        job('2023-03-01', '2029-02-28', 28000, '6135'),
+      ];
+      draft.timeline.skilledWorkerFiveYear = {
+        date: '2028-02-02',
+        refused: false,
+        careEarnings: false,
+      };
+      const markup = (date: string) => {
+        const moved = draftReducer(draft, { type: 'date', date });
+        return renderToStaticMarkup(
+          <>{SkilledWorkerFiveYearFields({ form: form(moved, locale) })}</>,
+        );
+      };
+      const review = t('swSettlement.reviewDate', locale).split('{date}')[0];
+      expect(markup('2027-06-01')).not.toContain(review);
+      expect(markup('2027-06-01')).toContain(
+        t('swSettlement.filingDate', locale).replace('{date}', '2027-06-01'),
+      );
+      // A date asking for its own earnings still says so.
+      expect(markup('2028-03-01')).toContain(review);
+    },
+  );
 });

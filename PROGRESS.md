@@ -2608,6 +2608,7 @@
 | 3811 | 审核修正（Gemini review221-8 风险 1）：`currentResidence` 加 `endsOn` 选项，倒数日持有的许可不符时改试 28 天内下一次换证的日子；`fiveYearRows` 的 rows A、B 改用它核对 SW 21.2(b)(i) 的末段职业（取代第 7 轮的事后核对），6135 → 2237 → 6135 在 28 天内回到 care worker 时，按较晚的倒数日适用 row A；补中英文回归测试 | `packages/engine/src/residence.ts`、`packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts` |
 | 3812 | 审核修正（Gemini review221-8 问题）：新增 `withAskedFiveYear`，`evaluate` 对申请人与主申请人的时间线只保留问卷在模拟日所问的 SW 21.2(a) 与 row A 答项（拒签答复照留）；5 年未满、只问拒签时，为推算递交日保存的答项不读，现行栏、改革栏与家属所依的主申请人结论都同未作答，答项照常保存与分享，模拟日到该递交日时再读；补中英文引擎与网页回归测试 | `packages/engine/src/evaluate.ts`、`packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/test/uk-hc791-215.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
 | 3813 | 审核修正（Gemini review221-8 风险 2）：答项过滤 `activeSkilledWorkerFiveYear` 改为只要模拟日问到任一 HC 791 题，就保留全部答项（拒签答复与各递交日的逐日答项），不再按"在其本身日期是否会问"逐日删减；落在最后一段已录许可之后的后续递交日答项，改到其他模拟日后仍留在 `#s`、`#draft`，改回后照常计入；引擎只读模拟日所问的答项（`withAskedFiveYear`），多留的答项不影响结论；补中英文网页回归测试 | `packages/engine/src/rules/current-law/skilled-worker.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
+| 3814 | 审核修正（Gemini review221-8 建议）：日期一步只显示共用的拒签题时，不再提示"此前的答复对应其他日期"；只有当日也问逐日题（SW 21.2(a) 或 row A 收入）、而答项只给在其他日期时才提示；补中英文网页回归测试 | `apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/test/uk-hc791-215.test.tsx` |
 ## 2026-12-13 任务 222
 
 | # | 改动描述 | 涉及文件 |
