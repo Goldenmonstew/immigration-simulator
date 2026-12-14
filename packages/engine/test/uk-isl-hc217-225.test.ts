@@ -359,3 +359,48 @@ describe('task 226: the open list note cites the list in force', () => {
     );
   });
 });
+
+// Task 226: a Table 3 job (2231) uses row D whatever its list status (SW
+// 24.3), so the PD-655 readings for a settlement application after the
+// deletion are neither noted nor attached; a job off Table 3 (2136) keeps
+// them where the list can change the row.
+describe('task 226: no PD-655 readings for a Table 3 job', () => {
+  const rules = (locale: Locale, socCode: string, amount: number) => {
+    const assessment = evaluate({
+      timeline: timeline({
+        incomeYears: [],
+        episodes: [
+          sw('2021-07-01', '2024-06-30', amount, socCode, {
+            sponsorshipCertificateDate: '2021-06-01',
+          }),
+          sw('2024-07-01', '2028-06-30', amount, socCode, {
+            sponsorshipCertificateDate: '2024-06-01',
+          }),
+        ],
+      }),
+      simulationDate: '2027-02-15',
+      locale,
+    }).byRuleSet['current-law-2026-11']!;
+    return ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map((id) =>
+      assessment.rules.find((rule) => rule.id === id)!,
+    );
+  };
+  const readings = (locale: Locale) =>
+    locale === 'en' ? 'there are three readings' : '可有三种读法';
+
+  test.each(locales)('%s', (locale) => {
+    const [salary, going] = rules(locale, '2231', 31000);
+    expect(salary).toMatchObject(row('PASS', 'D'));
+    expect(going.status).toBe('UNKNOWN');
+    for (const rule of [salary, going]) {
+      expect(rule.pendingDetails).toBeUndefined();
+      expect(rule.assumptions?.join(' ')).not.toContain(readings(locale));
+    }
+    const [other] = rules(locale, '2136', 30000);
+    expect(other).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-655'],
+    });
+    expect(other.assumptions?.join(' ')).toContain(readings(locale));
+  });
+});
