@@ -159,6 +159,12 @@ export const ukSourceUrls: Record<string, string> = {
     'https://assets.publishing.service.gov.uk/media/6b1a786e03ce23c9c0f8b32b/E03741972__HC_791__-_Immigration_Rules_Changes__Web_Accessible_.pdf',
   'SRC-815':
     'https://assets.publishing.service.gov.uk/media/6b1a797a9155be4b7811ed0a/E03741972__HC_791__-_EXPLANATORY_MEMORANDUM__Web_Accessible_.pdf',
+  'SRC-816':
+    'https://assets.publishing.service.gov.uk/media/6874b77a2cfe301b5fb67b13/E03196141_-_HC_217_-_Immigration_Rules_Changes__Web_Accessible___1_.pdf',
+  'SRC-817':
+    'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025-accessible-version',
+  'SRC-818':
+    'https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-immigration-salary-list',
 };
 
 export const sourceUrls: Record<string, string> = {

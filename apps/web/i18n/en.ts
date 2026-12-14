@@ -19,6 +19,7 @@ const islDeletedFrom =
   currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
 const pre2024Rules =
   currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
+const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 
 export const en: Record<keyof typeof zhCN, string> = {
   ...machineEn,
@@ -380,6 +381,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'See Appendix Immigration Salary List (GOV.UK)',
   'episodes.immigrationSalaryListHc590Link':
     'See Appendix Immigration Salary List as HC 590 inserted it, in force on this CoS date (GOV.UK)',
+  'episodes.immigrationSalaryListHc217Link': `See Appendix Immigration Salary List as HC 590 inserted it, in force on this CoS date (GOV.UK; from ${islHc217From} HC 217 only renamed two occupations)`,
   'episodes.dependantOf': 'Dependant relationship',
   'episodes.partnerDependant': 'Partner dependant (principal is your partner)',
   'episodes.childDependant': 'Child dependant (principal is your parent)',

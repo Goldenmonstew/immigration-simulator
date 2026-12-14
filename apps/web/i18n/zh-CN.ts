@@ -18,6 +18,7 @@ const islDeletedFrom =
   currentLaw2026_11.values.skilledWorkerIslDeletedFrom.value;
 const pre2024Rules =
   currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
+const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 
 export const zhCN = {
   ...machineZh,
@@ -343,6 +344,7 @@ export const zhCN = {
     '查看 Appendix Immigration Salary List（GOV.UK）',
   'episodes.immigrationSalaryListHc590Link':
     '查看 HC 590 插入的 Appendix Immigration Salary List（GOV.UK，适用于这次 CoS 的签发日）',
+  'episodes.immigrationSalaryListHc217Link': `查看 HC 590 插入的 Appendix Immigration Salary List（GOV.UK，适用于这次 CoS 的签发日；HC 217 自 ${islHc217From} 起只改了两条职业名称）`,
   'episodes.dependantOf': '作为谁的 dependant',
   'episodes.partnerDependant': '伴侣的 dependant（本人为伴侣）',
   'episodes.childDependant': '父母的 dependant（本人为子女）',

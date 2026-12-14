@@ -395,27 +395,35 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-815', locator: '§5.22–5.24, pp5–6; §6.6, p10' },
       ],
     },
-    // HC 217 amended Appendix Immigration Salary List from this date (SRC-019
-    // page history). A CoS issued before was assessed under the list as HC 590
-    // inserted it (SRC-060 APP ISL1); this tool does not hold the amended
-    // version, which applied until the next date.
+    // HC 217 amended Appendix Immigration Salary List from this date, with no
+    // transitional provision (SRC-816 Implementation; SRC-818 change history),
+    // renaming two entries only (SRC-816 APP ISL1–ISL2), so the list as HC 590
+    // inserted it (SRC-060 APP ISL1) decides a CoS issued until the next date
+    // too. The date only tells the two versions apart by name; for a grant
+    // without a CoS date the list before either is the earlier Shortage
+    // Occupation List.
     skilledWorkerIslHc217From: {
       value: '2024-10-08',
       sources: [
-        { srcId: 'SRC-019', locator: 'Page history: HC 217 on 2024-10-08' },
+        { srcId: 'SRC-816', locator: 'Implementation, p5' },
+        { srcId: 'SRC-816', locator: 'APP ISL1–ISL2, p57' },
+        { srcId: 'SRC-818', locator: 'change_history, 2024-10-08 (HC 217)' },
         { srcId: 'SRC-060', locator: 'APP ISL1' },
       ],
     },
-    // SRC-019 holds Appendix Immigration Salary List as it stood from this
-    // date: the page was updated for HC 997 on it, and HC 1333 then only
-    // reworded the 6131 criteria. A grant sponsored earlier was under an
-    // earlier version (HC 590's did not list SOC 1232).
+    // SRC-019 holds Appendix Immigration Salary List as HC 997 substituted it
+    // from this date, a CoS issued earlier being under the rules of the day
+    // before (SRC-817 Implementation, APP ISL1; SRC-818 change history); HC
+    // 1333 then only reworded the 6131 criteria (SRC-716 APP ISL1). The
+    // earlier version did not list SOC 1232 (SRC-060 APP ISL1).
     skilledWorkerIslVersionFrom: {
       value: '2025-07-22',
       sources: [
+        { srcId: 'SRC-817', locator: 'Implementation' },
+        { srcId: 'SRC-817', locator: 'APP ISL1' },
         {
-          srcId: 'SRC-019',
-          locator: 'Page history: HC 997 on 2025-07-22, HC 1333 on 2025-11-11',
+          srcId: 'SRC-818',
+          locator: 'change_history, 2025-07-22 (HC 997), 2025-11-11 (HC 1333)',
         },
         { srcId: 'SRC-716', locator: 'APP ISL1' },
         { srcId: 'SRC-060', locator: 'APP ISL1' },
