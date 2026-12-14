@@ -2752,6 +2752,8 @@ export function skilledWorkerPartnerResidence(
       principal?: { requirements?: RuleOutcome[] };
       principalSettles?: IsoDate;
       principalWindow?: boolean;
+      /** P's deadline on the wider reading of SW 19.2(e)(ii)(1) (PD-662). */
+      principalWider?: IsoDate;
     })
   | undefined {
   const { timeline, simulationDate } = ctx;
@@ -2803,35 +2805,38 @@ export function skilledWorkerPartnerResidence(
   // SW 21.3: a filing before the HC 791 date, or a period entirely in
   // Table 3 jobs, has no window to cut the check short (review215-3
   // decision 4).
-  const bound =
-    underEarnedSettlementRules(principalDate!) &&
-    !oneOffFacts({
-      timeline: principalTimeline,
-      simulationDate,
-      locale: ctx.locale,
-    }).exempt;
-  const completion = skilledWorkerResidence({
+  const facts = oneOffFacts({
     timeline: principalTimeline,
     simulationDate,
-  })?.completion;
-  const deadline = completion
-    ? oneOffDeadline(principalTimeline, completion).date
-    : principalDate!;
-  const last = !bound
-    ? undefined
-    : deadline > principalDate!
-      ? deadline
-      : principalDate!;
+    locale: ctx.locale,
+  });
+  const bound = underEarnedSettlementRules(principalDate!) && !facts.exempt;
+  const until = (deadline?: IsoDate) =>
+    !bound
+      ? undefined
+      : deadline && deadline > principalDate!
+        ? deadline
+        : principalDate!;
+  // P may apply up to the later deadline where the readings of "completes
+  // the 5-year qualifying period" differ (PD-662; review221-4 risk 2).
+  const first = until(facts.deadline?.date);
+  const wider = until(facts.occupation?.date);
   // The partner's last grant is assumed renewed up to their own filing, as
   // the dates above assume (task 221, risk 1).
-  return timelineAtFiling(timeline, own.applicationDate).episodes.some(
-    (e) =>
-      counts(e) &&
-      e.validTo >= principalDate! &&
-      (last === undefined || e.validFrom <= last),
-  )
-    ? { ...own, principalSettles: principalDate, principalWindow: bound }
-    : undefined;
+  const renewed = timelineAtFiling(timeline, own.applicationDate);
+  const held = (last?: IsoDate) =>
+    renewed.episodes.some(
+      (e) =>
+        counts(e) &&
+        e.validTo >= principalDate! &&
+        (last === undefined || e.validFrom <= last),
+    );
+  const settles = { principalSettles: principalDate, principalWindow: bound };
+  return held(first)
+    ? { ...own, ...settles }
+    : wider && wider > first! && held(wider)
+      ? { ...own, ...settles, principalWider: wider }
+      : undefined;
 }
 
 export const clSwPartner5Y = defineRule(
@@ -2847,7 +2852,7 @@ export const clSwPartner5Y = defineRule(
       { srcId: 'SRC-004', locator: 'SW 43.1' },
       ...crResidenceSources,
     ],
-    pendingDetails: [],
+    pendingDetails: ['PD-662'],
   },
   (ctx) => {
     const { timeline, simulationDate, principal } = ctx;
@@ -2969,13 +2974,24 @@ export const clSwPartner5Y = defineRule(
         `主申请人按 ${years} 年最早可于 ${settles} 申请定居；在伴侣满 ${years} 年的日期同日申请，不能满足 HC 791 的条件（SW 39.1(a)）。主申请人先定居、伴侣当时持有其 dependent partner 许可的，可在本人满 ${years} 年后于 ${residence.applicationDate} 申请（SW 39.1(b)、SW 42.1）`,
         `The principal applicant can apply for settlement after ${years} years from ${settles}. Applying on the same day once the partner completes ${years} years would not meet the HC 791 requirements (SW 39.1(a)). If the principal settles first while the partner holds permission as their dependent partner, the partner can apply from ${residence.applicationDate} once their own ${years} years are complete (SW 39.1(b), SW 42.1)`,
       );
-      return open.length
+      // Partner permission is held in P's window only on its wider reading
+      // (PD-662; review221-4 risk 2).
+      const wider = residence.principalWider
+        ? L(
+            `。从主申请人最早可递交日到较早的期限，伴侣都没有 dependent partner 许可；只有"满 ${years} 年"指主申请人申请所依据的职业合格期时，主申请人才能在 ${residence.principalWider} 当日或之前、伴侣持有许可期间递交，原文未写明指哪一个（PD-662）`,
+            `. From the principal's earliest filing to the earlier deadline the partner holds no dependent partner permission; only if completing the period means the period in the jobs the principal's application relies on can the principal apply by ${residence.principalWider}, while the partner holds permission, and HC 791 does not say which is meant (PD-662)`,
+          )
+        : '';
+      return open.length || wider
         ? {
             status: 'UNKNOWN',
-            explanation: L(
-              `${text}；前提是主申请人的${open.map((r) => `「${r.title}」`).join('')}得到满足或确认。`,
-              `${text}, if the principal applicant’s ${open.map((r) => `“${r.title}”`).join(', ')} can be met or confirmed.`,
-            ),
+            explanation: open.length
+              ? L(
+                  `${text}${wider}；前提是主申请人的${open.map((r) => `「${r.title}」`).join('')}得到满足或确认。`,
+                  `${text}${wider}, if the principal applicant’s ${open.map((r) => `“${r.title}”`).join(', ')} can be met or confirmed.`,
+                )
+              : L(`${text}${wider}。`, `${text}${wider}.`),
+            ...(wider && { pendingDetails: ['PD-662'] }),
             assumptions,
           }
         : {

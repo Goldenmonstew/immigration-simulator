@@ -2901,3 +2901,59 @@ describe('review221-4 risk 1: a later filing answered before stays answered as t
     }
   });
 });
+
+// Risk 2: the principal can apply from 2028-12-04 and, on the wider reading
+// of PD-662, until 2029-01-29. The partner holds no permission from
+// 2028-12-01 to 2028-12-19, so SW 39.1(b) rests on that reading: the
+// 5-year path stays open with PD-662 instead of turning to 10 years.
+describe('review221-4 risk 2: the partner keeps the principal’s wider window', () => {
+  const principal = timeline({
+    incomeYears: [],
+    episodes: [
+      sw('2022-01-01', '2023-12-31', 26000),
+      sw('2024-01-01', '2027-12-31', 26000, '6135'),
+      sw('2028-01-01', '2032-12-31', 26000, '6135'),
+    ],
+  });
+  const partner = (from: string): Partial<PersonTimeline> => ({
+    episodes: [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'DEPENDANT',
+        dependantOf: 'PARTNER',
+        validFrom: '2027-02-01',
+        validTo: '2028-11-30',
+      },
+      {
+        route: 'SKILLED_WORKER',
+        role: 'DEPENDANT',
+        dependantOf: 'PARTNER',
+        validFrom: from,
+        validTo: '2032-12-31',
+      },
+    ],
+  });
+  test.each(locales)('%s', (locale) => {
+    const late = current(
+      partner('2028-12-20'),
+      '2027-06-01',
+      locale,
+      principal,
+    );
+    expect(late).toMatchObject({ pathwayYears: 5, earliestDate: '2033-11-22' });
+    expect(rule(late, 'CL-SW-PARTNER-5Y')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-662'],
+      explanation: expect.stringContaining('2029-01-29'),
+    });
+    // Held on the principal's earliest filing: no reading needed.
+    const held = current(
+      partner('2028-12-04'),
+      '2027-06-01',
+      locale,
+      principal,
+    );
+    expect(held.pathwayYears).toBe(5);
+    expect(rule(held, 'CL-SW-PARTNER-5Y')?.pendingDetails).toBeUndefined();
+  });
+});
