@@ -1242,6 +1242,62 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-5, problem 2): an entered actual lapse with the
+// holder overseas since settles that the visa issued on arrival can no
+// longer be varied, without a verified date (RV3.1; SRC-575), saved or
+// shared; the verified-date hint says so.
+test('task 224 refuses a variation after an entered lapse while still away', () => {
+  const draft = residentDraft(['travel']);
+  const away: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      firstArrival: '2026-10-01',
+      residentVisa: { granted: '2026-10-01', category: 'general' },
+      travelConditionsEnd: '2028-10-01',
+      trips: [{ departed: '2027-05-10' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          currentlyInNz: false,
+          action: 'variation',
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          firstAustralianPrvVisaOn: '2026-10-01',
+          australianPrvLapsedOn: '2027-05-10',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, away);
+  for (const input of [
+    away,
+    readStoredDraft(nz, away)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ]) {
+    const checks = pathways(input).find(({ id }) => id === 'NZ-TRAVEL')!.checks;
+    expect(checks.find(({ id }) => id === 'NZ-P1-2')!.status).toBe('NOT_MET');
+    const longer = checks.find(({ id }) => id === 'NZ-P1-3')!;
+    expect(longer.status).toBe('NOT_MET');
+    expect(longer.explanation).not.toContain('返境时另获');
+  }
+  expect(t('nz.h.australianPrvVerifiedOn')).toBe(
+    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。已填实际失效日、且行程显示此后一直在境外时，变更旅行条件即按该失效日判断签证已失效；永居的持签期与宽限仍须核实到该失效日。',
+  );
+  expect(t('nz.h.australianPrvVerifiedOn', 'en')).toBe(
+    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If you enter the actual lapse date and the travel record shows you have been overseas since, a variation of travel conditions treats the visa as lapsed on that date; for a permanent resident visa, the holding and grace periods still need the record verified to that date.',
+  );
+});
+
 // Task 224 (Codex review224-5, problem 1): the verified days count in a
 // portion that runs past the last verified day (RV3.5.1; RV1.15.5), saved or
 // shared.

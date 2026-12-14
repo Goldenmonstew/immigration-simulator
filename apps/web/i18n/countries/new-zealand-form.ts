@@ -183,7 +183,7 @@ export const nzFormZh = {
     '按签证记录填写。离境失效后另获一张签证时，填新签证的获批日。旅行条件获批变更后若同一张签证保持有效，填该签证原获批日。',
   'nz.f.australianPrvVerifiedOn': '这张签证的记录已核实到哪一天？',
   'nz.h.australianPrvVerifiedOn':
-    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。若已核实实际失效日且记录显示此后一直未返境，可按该失效日核对宽限。',
+    '填写能确认这张签证从获批起一直有效至该日、或已于所填日期失效的最后一天。已填实际失效日、且行程显示此后一直在境外时，变更旅行条件即按该失效日判断签证已失效；永居的持签期与宽限仍须核实到该失效日。',
   'nz.f.australianPrvLapsedOn': '这张签证的实际失效日（若已失效）',
   'nz.h.australianPrvLapsedOn':
     '填 INZ 记录中的实际失效日。若截至核实日签证仍有效，留空。若无法确认是否失效或失效日期，暂不填核实日。',
@@ -933,7 +933,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.australianPrvVerifiedOn':
     'Latest date covered by your verified record for that visa',
   'nz.h.australianPrvVerifiedOn':
-    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If the lapse date is verified and the travel record shows you have not returned since, the grace period can be checked from that lapse date.',
+    'Enter the last date for which you can verify that this visa remained valid from grant, or that it had lapsed on the date you enter below. If you enter the actual lapse date and the travel record shows you have been overseas since, a variation of travel conditions treats the visa as lapsed on that date; for a permanent resident visa, the holding and grace periods still need the record verified to that date.',
   'nz.f.australianPrvLapsedOn':
     'Actual lapse date of that visa, if it has lapsed',
   'nz.h.australianPrvLapsedOn':

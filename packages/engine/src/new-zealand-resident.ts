@@ -1073,12 +1073,22 @@ function travelPath(
     // holder has one either way (R5.30.1). With the basis unconfirmed only
     // what both readings give is kept.
     const validGeneral = r.expired === undefined ? undefined : !r.expired;
+    // An entered actual lapse with the holder overseas since settles it too,
+    // without a verified record: a new one is issued only on arrival.
+    const lapsedAway =
+      !!lapsedOn &&
+      lapsedOn <= ctx.date &&
+      !!r.trips?.some(
+        (trip) => trip.departed <= lapsedOn && nzTripAwayOn(trip, ctx.date),
+      );
     const validOnArrival =
       r.onshore === true
         ? true
         : australian && australian.expired !== undefined
           ? !australian.expired
-          : undefined;
+          : australian && lapsedAway
+            ? false
+            : undefined;
     const valid =
       australian === undefined
         ? validGeneral
@@ -1138,8 +1148,8 @@ function travelPath(
               )
             : recordLapsed
               ? ctx.L(
-                  `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 ${lapsedOn} 失效，返境时另获的居民签证的获批日未填，特别期限能否适用待定。`,
-                  `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. The visa you entered ended on ${lapsedOn} and the grant of the one issued when you came back is not given, so the special period is open.`,
+                  `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；所填的到埠签证已于 ${lapsedOn} 失效，若返境时另获新签，其获批日未填，特别期限能否适用待定。`,
+                  `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. The visa you entered ended on ${lapsedOn}; if a new one was issued when you came back, its grant is not given, so the special period is open.`,
                 )
               : mayBeReplaced
                 ? ctx.L(
