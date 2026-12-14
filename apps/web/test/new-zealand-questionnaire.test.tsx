@@ -1289,6 +1289,51 @@ test('task 224 gives the ordinary 12 months from one verified portion', () => {
     });
 });
 
+// Task 224 (Codex review224-3, problem 2): an older travel-only draft that
+// never asked the Australian basis leaves the ordinary 12 months open where
+// an earlier visa issued on arrival could count (RV3.5; PD-545).
+test('task 224 leaves the ordinary 12 months open in an older draft where the bases differ', () => {
+  const draft = residentDraft(['travel']);
+  const legacy: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      residentVisa: { granted: '2026-10-01', category: 'general' },
+      travelConditionsEnd: '2028-10-01',
+      trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: { ...prv, australianPrvBasis: undefined },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, legacy);
+  for (const input of [
+    legacy,
+    readStoredDraft(nz, legacy)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining(
+        '所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
+      ),
+      pendingDetails: expect.arrayContaining(['PD-545']),
+    });
+});
+
 // Task 224 (Codex review224-2, problem 1): a confirmed visa issued on arrival
 // shows the resident entry (R5.30.1), so a travel-only draft with the
 // resident visa question left blank is decided, saved or shared.

@@ -833,11 +833,11 @@ function travelPath(
     // a ceiling.
     const general = r.portions(ctx.date);
     const most = presenceAtMost(ctx, r);
-    const inPortion = (days: number) =>
+    const inPortion = (onArrival: boolean, days: number) =>
       any(
         ...([0, 1] as const).map((i) => {
-          if (!australian) return atLeast(general?.[i], days);
-          const verified = australian.counts[i];
+          if (!onArrival) return atLeast(general?.[i], days);
+          const verified = australian ? australian.counts[i] : undefined;
           return Math.max(verified ?? 0, general?.[i] ?? 0) >= days
             ? true
             : verified !== undefined || most[i] < days
@@ -845,23 +845,50 @@ function travelPath(
               : undefined;
         }),
       );
+    // The first day as a resident is the earliest known one, or as early as
+    // the first arrival where an unrecorded visa issued on arrival could
+    // precede it.
+    const yearBack = (day: string | undefined) =>
+      day === undefined
+        ? undefined
+        : daysBetween(day, ctx.date) >= time.prvPeriodDays.value;
+    const firstDay = (known: string | undefined, earliest = known) =>
+      yearBack(known) || (yearBack(earliest) === false ? false : undefined);
+    const ordinaryOn = (onArrival: boolean, first: boolean | undefined) =>
+      all(
+        first,
+        any(
+          inPortion(onArrival, time.prvPortionDays.value),
+          all(
+            inPortion(onArrival, time.prvTaxPortionDays.value),
+            t.taxConfirmedForAnnualVariation,
+          ),
+        ),
+      );
     const arrivedFirst = australian?.confirmedFirst;
     const firstResident =
       arrivedFirst && (!r.first || arrivedFirst < r.first)
         ? arrivedFirst
         : r.first;
-    const ordinary = all(
-      firstResident
-        ? daysBetween(firstResident, ctx.date) >= time.prvPeriodDays.value
-        : undefined,
-      any(
-        inPortion(time.prvPortionDays.value),
-        all(
-          inPortion(time.prvTaxPortionDays.value),
-          t.taxConfirmedForAnnualVariation,
-        ),
-      ),
-    );
+    const ordinaryGeneral = ordinaryOn(false, firstDay(r.first));
+    // With the basis unconfirmed only what both readings give is kept.
+    const { firstArrival } = ctx.time;
+    const ordinary =
+      australian === undefined
+        ? ordinaryGeneral
+        : australian
+          ? ordinaryOn(true, firstDay(firstResident))
+          : ordinaryOn(
+                true,
+                firstDay(
+                  r.first,
+                  firstArrival && (!r.first || firstArrival < r.first)
+                    ? firstArrival
+                    : r.first,
+                ),
+              ) === ordinaryGeneral
+            ? ordinaryGeneral
+            : undefined;
     // RV3.20.1: only for a resident visa held because of Australian status
     // (a), unless held for over 24 months, counted in calendar months from
     // the grant of the current one (b). A visa is issued on each arrival on
@@ -941,20 +968,20 @@ function travelPath(
     const unrestricted = restricted === undefined ? undefined : !restricted;
     // Whether a longer period is available, and the months NZ-P1-3 gives
     // for it: 24 under a special provision, otherwise 12.
-    const longer = (extended: boolean | undefined) => {
+    const longer = (extended: boolean | undefined, annual = ordinary) => {
       const long = all(
         unrestricted,
         complies,
         roleKnown
           ? linked
             ? eligiblePrincipal
-            : any(ordinary, extended)
+            : any(annual, extended)
           : undefined,
       );
       const months =
         extended && long
           ? travel.extendedMonths
-          : ordinary && long
+          : annual && long
             ? travel.annualMonths
             : undefined;
       return { long, months };
@@ -1125,6 +1152,18 @@ function travelPath(
               : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
       'PD-221',
     );
+    // Whether the resident time on an earlier visa issued on arrival counts
+    // for RV3.5, with the basis unconfirmed, where it changes the period.
+    const ordinaryNote =
+      australian === null &&
+      ordinary === undefined &&
+      ordinaryGeneral !== undefined &&
+      valid !== false &&
+      changes(longer(extended, ordinaryGeneral), longer(extended)) &&
+      ctx.L(
+        '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
+        'The 12-month variation counts the first day as a resident and the days as a resident across visas. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so the resident time that counts is open.',
+      );
     // Whether the partnership route of RV3.20.5(a)(i) counts, with the basis
     // unconfirmed, where it changes the period.
     const sponsoredNote =
@@ -1157,6 +1196,7 @@ function travelPath(
     const notes = [
       validityNote,
       openNote,
+      ordinaryNote,
       sponsoredNote,
       heldBeforeNote,
     ].filter(Boolean);
@@ -1170,6 +1210,7 @@ function travelPath(
                 ...new Set([
                   ...(longerCheck.pendingDetails ?? []),
                   ...(openNote ||
+                  ordinaryNote ||
                   sponsoredNote ||
                   heldBeforeNote ||
                   (validityNote && validityOpen)

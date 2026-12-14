@@ -5200,3 +5200,78 @@ describe('task 224: one portion with enough resident days meets RV3.5.1', () => 
     },
   );
 });
+
+// Task 224 (Codex review224-3, problem 2): RV3.5 counts the first day in New
+// Zealand as a resident and the days there as a resident across visas
+// (SRC-230 RV3.5; SRC-679 RV1.15.5). With the basis of the resident visa
+// unconfirmed, an earlier visa issued on arrival could count, so where the
+// two bases differ the 12 months are open (PD-545), not refused.
+describe('task 224: an unconfirmed basis leaves the 12-month variation open where the bases differ', () => {
+  // First arrived in 2020, overseas from 2021-01-01 and back on 2026-10-01;
+  // the questionnaire's resident visa is the current one.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    firstArrival = '2020-01-01',
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival,
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const unconfirmed: Prv = { ...prvReady, australianPrvBasis: undefined };
+  const note = {
+    'zh-CN':
+      '一般 12 个月变更按首次居民在境日和跨签证的居民在境日判断；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，可计入的居民时间因此待定。',
+    en: 'The 12-month variation counts the first day as a resident and the days as a resident across visas. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so the resident time that counts is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'leaves it open, with PD-545, only where the bases differ (%s)',
+    (locale) => {
+      expect(
+        check(travel(ordinary, req(locale), unconfirmed), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(note[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // Another resident visa: under 12 months as a resident.
+      expect(check(travel(ordinary, req(locale)), 'NZ-P1-3').status).toBe(
+        'NOT_MET',
+      );
+      // Issued on arrival, first in 2020: 12 months.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-10-01',
+            firstAustralianPrvVisaOn: '2020-01-01',
+            australianPrvVerifiedOn: '2027-05-29',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('MET');
+      // First arrived on the current visa: under 12 months on either basis.
+      const same = check(
+        travel(
+          ordinary,
+          { ...req(locale, '2026-10-01'), trips: [] },
+          unconfirmed,
+        ),
+        'NZ-P1-3',
+      );
+      expect(same.status).toBe('NOT_MET');
+      expect(same.explanation).not.toContain(note[locale]);
+      expect(same.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
