@@ -1782,13 +1782,16 @@ function australianPrvTimeline(
     holdingPending: priorVisaUnresolved ? 'PD-547' : 'PD-545',
     counts: [recent, earlier] as CommitmentCounts,
     residentDays,
-    // Without an earlier resident record, the days before the grant are
-    // unknown; those from it on are verified, so a floor for the window.
-    residentDaysAtLeast: (from: string, until: string) =>
-      residentDays(from, until) ??
-      (granted && from < granted && granted < until
-        ? residentDays(granted, until)
-        : undefined),
+    // The verified days inside a window are a floor for it: without an
+    // earlier resident record those before the grant are unknown, and those
+    // after the verified day are too.
+    residentDaysAtLeast: (from: string, until: string) => {
+      const known = residentDays(from, until);
+      if (known !== undefined || !recordKnown) return known;
+      const start = !hasEarlierResidence && from < granted ? granted : from;
+      const end = until > addDays(verified, 1) ? addDays(verified, 1) : until;
+      return start < end ? residentDays(start, end) : undefined;
+    },
   };
 }
 

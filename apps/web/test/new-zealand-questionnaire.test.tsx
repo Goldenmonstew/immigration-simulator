@@ -1242,6 +1242,52 @@ test('task 224 keeps an older travel-only partner variation readable, open only 
   expect(longer(unsupported).pendingDetails ?? []).not.toContain('PD-545');
 });
 
+// Task 224 (Codex review224-5, problem 1): the verified days count in a
+// portion that runs past the last verified day (RV3.5.1; RV1.15.5), saved or
+// shared.
+test('task 224 counts the verified days in a portion that runs past the verified day', () => {
+  const draft = residentDraft(['travel']);
+  const arrival: NzDraft = {
+    ...draft,
+    simulationDate: '2027-05-29',
+    answers: {
+      ...draft.answers,
+      travelConditionsEnd: '2022-01-01',
+      trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+      resident: {
+        ...draft.answers.resident,
+        travel: {
+          ...draft.answers.resident!.travel,
+          action: 'variation',
+          variationBasis: 'ordinary',
+          conditionsCompliedWithToDate: true,
+        },
+        prv: {
+          ...prv,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-04-30',
+        },
+      },
+    },
+  };
+  const encoded = encodeDraft(nz, arrival);
+  for (const input of [
+    arrival,
+    readStoredDraft(nz, arrival)!,
+    linkedResultDraft(nz, '#s=' + encoded, 'comparison')!.draft!,
+    linkedResultDraft(nz, '#draft=' + encoded)!.draft!,
+  ])
+    expect(
+      pathways(input)
+        .find(({ id }) => id === 'NZ-TRAVEL')!
+        .checks.find(({ id }) => id === 'NZ-P1-3'),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: '在境或税务证明支持 12 个月。',
+    });
+});
+
 // Task 224 (Codex review224-4, risk 2): an older travel-only partner draft
 // that never asked the Australian basis gets the 12 months both readings
 // give, without PD-545 (RV3.20.5).

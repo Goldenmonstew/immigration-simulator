@@ -5200,17 +5200,28 @@ describe('task 224: one portion with enough resident days meets RV3.5.1', () => 
             ? 'Presence or tax residence supports 12 months.'
             : '在境或税务证明支持 12 个月。',
       });
-      // Verified only to 2026-11-30: neither portion is known, and the days
-      // in New Zealand could still reach 184 in the recent one.
+      // Verified only to 2026-11-27: 183 verified days in the recent portion
+      // (review224-5 counts them), and the days in New Zealand could still
+      // reach 184.
       expect(
         check(
           travel(ordinary, req(locale), {
             ...arrival,
-            australianPrvVerifiedOn: '2026-11-30',
+            australianPrvVerifiedOn: '2026-11-27',
           }),
           'NZ-P1-3',
         ).status,
       ).toBe('UNKNOWN');
+      // To 2026-11-28: 184 verified days.
+      expect(
+        check(
+          travel(ordinary, req(locale), {
+            ...arrival,
+            australianPrvVerifiedOn: '2026-11-28',
+          }),
+          'NZ-P1-3',
+        ).status,
+      ).toBe('MET');
     },
   );
 });
@@ -5787,6 +5798,58 @@ describe('task 224: the 12-month variation at expiry counts calendar months for 
       expect(
         check(travel(again, req(locale, '2024-02-29')), 'NZ-P1-4').status,
       ).toBe('MET');
+    },
+  );
+});
+
+// Task 224 (Codex review224-5, problem 1): RV3.5.1 needs 184 days in New
+// Zealand as a resident in one of the two portions (SRC-230 RV3.5.1; SRC-679
+// RV1.15.5); the verified days count even where the portion runs past the
+// last verified day.
+describe('task 224: verified days count in a portion that runs past the verified day', () => {
+  // A resident from 2020 on another resident visa, lapsed after leaving in
+  // 2021; back on 2026-10-01 on a visa issued on arrival, verified only to
+  // 2027-04-30.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2022-01-01',
+    trips: [{ departed: '2021-01-01', returned: '2026-10-01' }],
+  });
+  const ordinary: Travel = {
+    action: 'variation',
+    variationBasis: 'ordinary',
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const arrival = (verified: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    australianPrvVerifiedOn: verified,
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'gives 12 months from 212 verified days (%s)',
+    (locale) => {
+      // 2026-10-01 to 2027-04-30: 212 verified days.
+      expect(
+        check(travel(ordinary, req(locale), arrival('2027-04-30')), 'NZ-P1-3'),
+      ).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。',
+      });
+      // Verified only to 2027-03-31: 182 days, and the rest could still reach
+      // 184.
+      expect(
+        check(travel(ordinary, req(locale), arrival('2027-03-31')), 'NZ-P1-3')
+          .status,
+      ).toBe('UNKNOWN');
     },
   );
 });
