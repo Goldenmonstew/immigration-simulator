@@ -399,8 +399,9 @@ export const currentLaw2026_11 = {
     // transitional provision (SRC-816 Implementation; SRC-818 change history),
     // renaming two entries only (SRC-816 APP ISL1–ISL2), so the list as HC 590
     // inserted it (SRC-060 APP ISL1) decides a CoS issued until the next date
-    // too. The date still separates the versions a grant without a CoS date
-    // may have been sponsored under.
+    // too. The date only tells the two versions apart by name; for a grant
+    // without a CoS date the list before either is the earlier Shortage
+    // Occupation List.
     skilledWorkerIslHc217From: {
       value: '2024-10-08',
       sources: [

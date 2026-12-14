@@ -836,14 +836,14 @@
       "link": "eyJjb3VudHJ5IjoidWsiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJzdGVwIjo4LCJjb21wbGV0ZWQiOnRydWUsInNpbXVsYXRpb25EYXRlIjoiMjAyNy0wMi0wMSIsInNjcmVlbmluZyI6eyJjcmltaW5hbGl0eSI6Im5vIiwiYnJlYWNoIjoibm8iLCJkZWJ0Ijoibm8ifSwidGltZWxpbmUiOnsiZGF0ZU9mQmlydGgiOiIxOTg1LTAxLTAxIiwibmF0aW9uYWxpdHkiOiJJTkQiLCJlcGlzb2RlcyI6W3sicm91dGUiOiJTS0lMTEVEX1dPUktFUiIsInJvbGUiOiJNQUlOIiwidmFsaWRGcm9tIjoiMjAyMi0wMS0wMSIsInZhbGlkVG8iOiIyMDI0LTEyLTMxIiwic29jQ29kZSI6IjIxMzQiLCJzYWxhcnkiOjQxNTAwfSx7InJvdXRlIjoiU0tJTExFRF9XT1JLRVIiLCJyb2xlIjoiTUFJTiIsInZhbGlkRnJvbSI6IjIwMjUtMDEtMDEiLCJ2YWxpZFRvIjoiMjAyNi0xMi0zMSIsInNvY0NvZGUiOiIyMTM0Iiwic2FsYXJ5Ijo0MTUwMH0seyJyb3V0ZSI6IlNLSUxMRURfV09SS0VSIiwicm9sZSI6Ik1BSU4iLCJ2YWxpZEZyb20iOiIyMDI3LTAxLTAxIiwidmFsaWRUbyI6IjIwMjktMTItMzEiLCJzb2NDb2RlIjoiMjEzNCIsInNhbGFyeSI6NDE1MDB9XSwiYWJzZW5jZXMiOltdLCJpbmNvbWVZZWFycyI6W10sImJlbmVmaXRzIjpbXSwicmVsYXRpb25zaGlwcyI6W10sImNyaW1pbmFsUmVjb3JkIjpbXSwiaW1taWdyYXRpb25CcmVhY2hlcyI6W10sImVuZ2xpc2giOnsiY2VmckxldmVsIjoiQjIifSwibGlmZUluVGhlVWsiOnsicGFzc2VkIjp0cnVlfX19fQ",
       "expected": {
         "en": {
-          "fingerprint": "df2c28f79be297a28cc1219e2d1e8f926701319e4f42abd26c96219c9f4b6142",
+          "fingerprint": "eca35d629aac98367bcb1fc78ccae449356fb8fc7ecf92e49b541b03e81d5d1a",
           "statuses": [
             "LIKELY_NOT_ELIGIBLE",
             "INSUFFICIENT_INFORMATION"
           ]
         },
         "zh-CN": {
-          "fingerprint": "f01e33d4184811124d920df5549b50d79b673e5e9fd90a8d7912487a568f7714",
+          "fingerprint": "e980fee07040f904c10d8014e11e84999a9084fd4b5f78d45575a6f0f5967cdf",
           "statuses": [
             "LIKELY_NOT_ELIGIBLE",
             "INSUFFICIENT_INFORMATION"

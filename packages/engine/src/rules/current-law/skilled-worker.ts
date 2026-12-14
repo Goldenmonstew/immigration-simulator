@@ -598,8 +598,7 @@ const wholeUk = (entry: { criteria?: string; nations: string }) =>
   entry.criteria === 'all jobs' &&
   entry.nations === 'England, Scotland, Wales and Northern Ireland';
 
-const LIST_VERSIONS = ['SOL', 'HC590', 'HC217', 'SRC019'] as const;
-type ListVersion = (typeof LIST_VERSIONS)[number];
+type ListVersion = 'SOL' | 'HC590' | 'HC217' | 'SRC019';
 
 /**
  * The list in force for a CoS issued on `day` (SW 24.3 rows B and D, SW
@@ -620,15 +619,28 @@ const versionOn = (day: IsoDate): ListVersion =>
         : 'SRC019';
 
 /**
+ * The list before each version. HC 217's version is HC 590's list with two
+ * entries renamed, so the list before either is the earlier Shortage
+ * Occupation List (review225-1 risk).
+ */
+const EARLIER_LIST: Record<ListVersion, ListVersion | undefined> = {
+  SOL: undefined,
+  HC590: 'SOL',
+  HC217: 'SOL',
+  SRC019: 'HC217',
+};
+
+/**
  * The versions a grant may have been sponsored under: the one for its CoS
- * date, or, without one, the one in force on its start and the one before,
- * as the start cannot exclude an earlier CoS (review221-3 problem 2).
+ * date, or, without one, the one in force on its start and the list before
+ * it, as the start cannot exclude an earlier CoS (review221-3 problem 2).
  */
 function listVersions(episode: ImmigrationEpisode): ListVersion[] {
   if (episode.sponsorshipCertificateDate)
     return [versionOn(episode.sponsorshipCertificateDate)];
-  const index = LIST_VERSIONS.indexOf(versionOn(episode.validFrom));
-  return LIST_VERSIONS.slice(Math.max(index - 1, 0), index + 1);
+  const version = versionOn(episode.validFrom);
+  const earlier = EARLIER_LIST[version];
+  return earlier ? [earlier, version] : [version];
 }
 
 /**

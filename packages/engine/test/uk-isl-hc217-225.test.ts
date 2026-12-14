@@ -114,13 +114,29 @@ describe('task 225: a CoS in the HC 217 period is assessed on HC 590’s list', 
   });
 
   test.each(locales)('a blank CoS (%s)', (locale) => {
-    // A start in the HC 217 period: HC 590's version and HC 217's agree.
-    expect(
-      salary(locale, '2112', '2024-11-15', undefined, 30000),
-    ).toMatchObject(row('PASS', 'D'));
-    expect(
-      salary(locale, '1232', '2024-11-15', undefined, 30000),
-    ).toMatchObject(row('FAIL', 'C'));
+    // A start in the HC 217 period may still have a CoS before 2024-04-04:
+    // HC 217's version is HC 590's list, so the list before it is the earlier
+    // Shortage Occupation List, not held (review225-1 risk). Open where the
+    // list decides the row, as before task 225.
+    for (const [socCode, from] of [
+      ['2112', '2024-11-15'],
+      ['1232', '2024-11-15'],
+      ['2136', '2024-10-08'],
+    ]) {
+      const open = salary(locale, socCode, from, undefined, 30000);
+      expect(open?.status).toBe('UNKNOWN');
+      expect(open?.assumptions?.join(' ')).toContain(
+        locale === 'en'
+          ? `the start on ${from} does not settle whether that was the Appendix Shortage Occupation List before 2024-04-04 (SRC-060 APP SOL1) or the version as amended by HC 217 from 2024-10-08`
+          : `仅凭许可起始日 ${from} 不能确定适用的是 2024-04-04 前的 Appendix Shortage Occupation List（SRC-060 APP SOL1）还是 2024-10-08 起 HC 217 修改后的版本`,
+      );
+    }
+    // Where the list cannot change the row, nothing is open.
+    const passes = salary(locale, '2136', '2024-10-08', undefined, 36000);
+    expect(passes?.status).toBe('PASS');
+    expect(passes?.assumptions?.join(' ')).not.toContain(
+      locale === 'en' ? 'does not hold' : '本工具未收录',
+    );
     // A start from 2025-07-22: HC 217's version or SRC-019.
     const both = salary(locale, '2112', '2025-08-01', undefined, 30000);
     expect(both).toMatchObject(row('PASS', 'D'));
@@ -178,11 +194,12 @@ describe('task 225: SW 11.1(a) for a previous grant in the HC 217 period', () =>
     socCode: string,
     amount: number,
     cos?: string,
+    previousFrom = '2024-12-01',
   ) =>
     salaryRule(
       locale,
       [
-        sw('2024-12-01', '2027-01-31', amount, socCode, {
+        sw(previousFrom, '2027-01-31', amount, socCode, {
           ...(cos && { sponsorshipCertificateDate: cos }),
         }),
         sw('2027-02-01', '2032-01-31', amount, socCode, {
@@ -200,17 +217,25 @@ describe('task 225: SW 11.1(a) for a previous grant in the HC 217 period', () =>
         ? 'was on the list in force for its CoS (the version as amended by HC 217 from 2024-10-08 (only the 2112 and 5235 entries renamed, the same occupations as HC 590 inserted; SRC-816 APP ISL1–ISL2, SRC-060 APP ISL1))'
         : '按其 CoS 签发日在当时的清单上（2024-10-08 起 HC 217 修改后的版本（只改了 2112、5235 两条的职业名称，职业与 HC 590 插入的清单相同；SRC-816 APP ISL1–ISL2、SRC-060 APP ISL1））',
     );
-    // Without a CoS date the start also allows HC 590's version, which lists
-    // the same occupations.
-    const blank = salary(locale, '2112', 36000);
-    expect(blank).toMatchObject(row('PASS', 'B'));
-    expect(blank?.assumptions?.join(' ')).toContain(
-      locale === 'en'
-        ? 'has no CoS date, but its job was on both versions that may apply from its start, the list as HC 590 inserted it (SRC-060 APP ISL1) and the version as amended by HC 217'
-        : '未填 CoS 签发日，但按其起始日可能适用的 HC 590 插入的清单（SRC-060 APP ISL1）与 2024-10-08 起 HC 217 修改后的版本',
-    );
     expect(salary(locale, '1232', 28000, '2024-11-15')).toMatchObject(
       row('FAIL', 'C'),
+    );
+    // Without a CoS date, a start in the HC 217 period may still have a CoS
+    // under the earlier Shortage Occupation List (review225-1 risk).
+    const blank = salary(locale, '2112', 36000);
+    expect(blank?.status).toBe('UNKNOWN');
+    expect(blank?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'The CoS date for the previous grant is blank. The list is the version in force when the CoS was issued, and the start on 2024-12-01 does not settle whether that was the Appendix Shortage Occupation List before 2024-04-04'
+        : '上一段许可未填 CoS 签发日。清单按 CoS 签发当时的版本判断，仅凭许可起始日 2024-12-01 不能确定适用的是 2024-04-04 前的 Appendix Shortage Occupation List',
+    );
+    // From 2025-07-22, HC 217's version and SRC-019 both list 2112.
+    const both = salary(locale, '2112', 36000, undefined, '2025-09-01');
+    expect(both).toMatchObject(row('PASS', 'B'));
+    expect(both?.assumptions?.join(' ')).toContain(
+      locale === 'en'
+        ? 'has no CoS date, but its job was on both versions that may apply from its start, the version as amended by HC 217 from 2024-10-08'
+        : '未填 CoS 签发日，但按其起始日可能适用的 2024-10-08 起 HC 217 修改后的版本',
     );
   });
 });
