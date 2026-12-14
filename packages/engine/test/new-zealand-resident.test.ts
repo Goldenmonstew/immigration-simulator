@@ -6389,3 +6389,57 @@ describe('task 224: NZ-P1-2 states the lapse of a visa issued on arrival', () =>
     },
   );
 });
+
+// Task 226: RV3.15 gives investor and Parent Retirement holders 24 months
+// where their first day in New Zealand as a resident was at least 24
+// calendar months before the application (SRC-230 RV3.15); Visa Pak 588's
+// 730 days are for RV2 only. Without it, presence gives the 12 months.
+describe('task 226: RV3.15 counts 24 calendar months', () => {
+  const longer = (
+    first: string,
+    simulationDate: string,
+    locale: 'zh-CN' | 'en',
+  ) =>
+    check(
+      travel(
+        {
+          action: 'variation',
+          variationBasis: 'old-investor',
+          restrictedEntry: false,
+          firstResidentEntry: first,
+        },
+        {
+          simulationDate,
+          residentVisa: { granted: first, category: 'general' },
+          locale,
+        },
+      ),
+      'NZ-P1-3',
+    );
+  it.each(['zh-CN', 'en'] as const)('%s', (locale) => {
+    const special =
+      locale === 'en'
+        ? 'The special provision supports 24 months'
+        : '特别条款支持 24 个月';
+    const annual =
+      locale === 'en'
+        ? 'Presence or tax residence supports 12 months'
+        : '在境或税务证明支持 12 个月';
+    // From 2024-03-01: 24 months on 2026-03-01, as are 730 days.
+    for (const [first, before, on] of [
+      ['2024-03-01', '2026-02-28', '2026-03-01'],
+      // From 2023-03-01 the 730 days, across 29 February 2024, end on
+      // 2025-02-28, a day before the 24 months.
+      ['2023-03-01', '2025-02-28', '2025-03-01'],
+    ]) {
+      expect(longer(first, before, locale)).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(annual),
+      });
+      expect(longer(first, on, locale)).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(special),
+      });
+    }
+  });
+});

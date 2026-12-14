@@ -94,10 +94,20 @@ describe('task 225: a CoS in the HC 217 period is assessed on HC 590’s list', 
           row('FAIL', 'C'),
         );
     }
-    // An entry with conditions stays open, as under HC 590 and SRC-019.
+    // An entry with conditions stays open, as under HC 590 and SRC-019; from
+    // task 226 the note also cites HC 217's renames.
     const care = salary(locale, '6135', '2024-12-01', '2024-11-15', 28000);
     expect(care?.status).toBe('UNKNOWN');
-    expect(care?.assumptions).toEqual(
+    expect(
+      care?.assumptions?.map((a) =>
+        a.replace(
+          locale === 'en'
+            ? ', SRC-816 APP ISL1–ISL2'
+            : '、SRC-816 APP ISL1–ISL2',
+          '',
+        ),
+      ),
+    ).toEqual(
       salary(locale, '6135', '2024-07-01', '2024-06-01', 28000)?.assumptions,
     );
     expect(care?.assumptions?.join(' ')).not.toContain('HC 217');
@@ -309,5 +319,88 @@ describe('task 225: the list versions of a previous grant without a CoS date', (
         ? 'The CoS date for the previous grant is blank'
         : '上一段许可未填 CoS 签发日',
     );
+  });
+});
+
+// Task 226: the general note on an open list status (an entry with
+// conditions, such as 6135's CQC condition for England or 5235's Scotland
+// only) cites the list in force: HC 590's (SRC-060 APP ISL1) for a CoS from
+// 2024-04-04, with HC 217's renames (SRC-816 APP ISL1–ISL2) from 2024-10-08,
+// and SRC-019 from 2025-07-22; without a CoS date, each version compared.
+describe('task 226: the open list note cites the list in force', () => {
+  const note = (
+    locale: Locale,
+    socCode: string,
+    from: string,
+    cos: string | undefined,
+  ) => {
+    const result = salary(locale, socCode, from, cos, 28000);
+    expect(result?.status).toBe('UNKNOWN');
+    return result?.assumptions?.join(' ') ?? '';
+  };
+  const cites = (locale: Locale, ...ids: string[]) =>
+    locale === 'en'
+      ? `the sponsorship record for that grant (SW 24.3 rows B/D, ${ids.join(', ')}).`
+      : `最近一次许可的担保记录（SW 24.3 rows B/D，${ids.join('、')}）。`;
+
+  test.each(locales)('%s', (locale) => {
+    expect(note(locale, '6135', '2024-07-01', '2024-06-01')).toContain(
+      cites(locale, 'SRC-060 APP ISL1'),
+    );
+    for (const socCode of ['6135', '5235'])
+      expect(note(locale, socCode, '2024-12-01', '2024-11-15')).toContain(
+        cites(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2'),
+      );
+    expect(note(locale, '6135', '2025-08-01', '2025-07-22')).toContain(
+      cites(locale, 'SRC-019'),
+    );
+    expect(note(locale, '6135', '2025-08-01', undefined)).toContain(
+      cites(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019'),
+    );
+  });
+});
+
+// Task 226: a Table 3 job (2231) uses row D whatever its list status (SW
+// 24.3), so the PD-655 readings for a settlement application after the
+// deletion are neither noted nor attached; a job off Table 3 (2136) keeps
+// them where the list can change the row.
+describe('task 226: no PD-655 readings for a Table 3 job', () => {
+  const rules = (locale: Locale, socCode: string, amount: number) => {
+    const assessment = evaluate({
+      timeline: timeline({
+        incomeYears: [],
+        episodes: [
+          sw('2021-07-01', '2024-06-30', amount, socCode, {
+            sponsorshipCertificateDate: '2021-06-01',
+          }),
+          sw('2024-07-01', '2028-06-30', amount, socCode, {
+            sponsorshipCertificateDate: '2024-06-01',
+          }),
+        ],
+      }),
+      simulationDate: '2027-02-15',
+      locale,
+    }).byRuleSet['current-law-2026-11']!;
+    return ['CL-SW-SALARY', 'CL-SW-GOING-RATE'].map((id) =>
+      assessment.rules.find((rule) => rule.id === id)!,
+    );
+  };
+  const readings = (locale: Locale) =>
+    locale === 'en' ? 'there are three readings' : '可有三种读法';
+
+  test.each(locales)('%s', (locale) => {
+    const [salary, going] = rules(locale, '2231', 31000);
+    expect(salary).toMatchObject(row('PASS', 'D'));
+    expect(going.status).toBe('UNKNOWN');
+    for (const rule of [salary, going]) {
+      expect(rule.pendingDetails).toBeUndefined();
+      expect(rule.assumptions?.join(' ')).not.toContain(readings(locale));
+    }
+    const [other] = rules(locale, '2136', 30000);
+    expect(other).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-655'],
+    });
+    expect(other.assumptions?.join(' ')).toContain(readings(locale));
   });
 });
