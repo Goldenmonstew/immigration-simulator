@@ -6070,3 +6070,100 @@ describe('task 224: an unknown first arrival leaves earlier residence open', () 
     },
   );
 });
+
+// Task 224 (Gemini review224-6, risk 1): the record of a visa issued on
+// arrival runs from its grant, so a verified day left from an earlier visa
+// says nothing of the current one, a verified day without a grant is no
+// start, and a grant after the application date is not the current visa
+// (SRC-230 and SRC-677 RV3.20.1; SRC-678 R5.30.1).
+describe('task 224: RV3.20.1 reads the verified day and grant of the current visa only', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // First a resident on 2026-01-01; overseas from 2026-08-20, back on
+  // 2026-10-01 on a new visa issued on arrival.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2026-01-01',
+    residentVisa: { granted: '2026-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2026-08-20', returned: '2026-10-01' }],
+  });
+  const record = (over: Prv): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    firstAustralianPrvVisaOn: '2026-01-01',
+    ...over,
+  });
+  const blank = {
+    'zh-CN':
+      '按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。',
+    en: "The Australian provision's 24 months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.",
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'ignores a verified day from before the grant and a future grant (%s)',
+    (locale) => {
+      // The new grant entered, the old verified day left: 24 months.
+      const stale = check(
+        travel(
+          australianBasis,
+          req(locale),
+          record({
+            australianPrvGrantedOn: '2026-10-01',
+            australianPrvVerifiedOn: '2026-08-31',
+          }),
+        ),
+        'NZ-P1-3',
+      );
+      expect(stale).toMatchObject({
+        status: 'MET',
+        explanation:
+          locale === 'en'
+            ? 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+            : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      });
+      expect(stale.pendingDetails ?? []).not.toContain('PD-545');
+      // A verified day without a grant: the grant is what is missing.
+      expect(
+        check(
+          travel(
+            australianBasis,
+            req(locale),
+            record({ australianPrvVerifiedOn: '2026-08-31' }),
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        explanation: expect.stringContaining(blank[locale]),
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
+      // A grant after the application date, from an older link, with a
+      // resident from 2020: only the grant is noted as open.
+      const future = check(
+        travel(
+          australianBasis,
+          {
+            ...req(locale),
+            firstArrival: '2020-01-01',
+            residentVisa: { granted: '2020-01-01', category: 'general' },
+            trips: [],
+          },
+          record({
+            firstAustralianPrvVisaOn: '2020-01-01',
+            australianPrvGrantedOn: '2027-06-01',
+            australianPrvVerifiedOn: '2027-05-29',
+          }),
+        ),
+        'NZ-P1-3',
+      );
+      expect(future.explanation).toContain(blank[locale]);
+      expect(future.explanation).not.toContain('RV3.20.1');
+    },
+  );
+});

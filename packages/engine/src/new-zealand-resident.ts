@@ -926,8 +926,16 @@ function travelPath(
     // Nor one the holder was overseas on after its last verified day, coming
     // back before applying: it may have ended in between (SRC-575) and a new
     // one been issued on return.
-    const verifiedOn = pr.australianPrvVerifiedOn;
-    const knownTo = verifiedOn ?? pr.australianPrvGrantedOn;
+    // The record runs from the grant: a verified day before it, left from
+    // an earlier visa, says nothing of this one.
+    const grantedOn = pr.australianPrvGrantedOn;
+    const verifiedOn =
+      grantedOn &&
+      pr.australianPrvVerifiedOn &&
+      pr.australianPrvVerifiedOn >= grantedOn
+        ? pr.australianPrvVerifiedOn
+        : undefined;
+    const knownTo = verifiedOn ?? grantedOn;
     const returnedSince = knownTo
       ? r.trips
           ?.map((trip) => trip.returned)
@@ -942,8 +950,12 @@ function travelPath(
       : undefined;
     const mayBeReplaced = !recordLapsed && returnedSince !== undefined;
     const currentGrant =
-      australian && !recordLapsed && !mayBeReplaced
-        ? pr.australianPrvGrantedOn
+      australian &&
+      !recordLapsed &&
+      !mayBeReplaced &&
+      grantedOn &&
+      grantedOn <= ctx.date
+        ? grantedOn
         : undefined;
     const inAustralianPeriod =
       currentGrant && currentGrant <= ctx.date
