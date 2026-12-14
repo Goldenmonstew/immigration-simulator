@@ -2957,3 +2957,48 @@ describe('review221-4 risk 2: the partner keeps the principal’s wider window',
     expect(rule(held, 'CL-SW-PARTNER-5Y')?.pendingDetails).toBeUndefined();
   });
 });
+
+// Codex review of task 221, round 5 (review221-5).
+
+// Risk 2: counted back from a later day, the period without the grant that
+// has no SOC code fails SW 21.2(a) (CoS 2025-05-13); the earlier period
+// with that grant (from 2024-05-06) may meet it, so row A stays open until
+// the code is added, as it passes once it is 6135.
+describe('review221-5 risk 2: a later window does not hide an open earlier one', () => {
+  test.each(locales)('%s', (locale) => {
+    const fiveYear = (socCode: string | null) =>
+      rule(
+        current(
+          {
+            episodes: [
+              sw('2019-05-06', '2024-05-05', 26000),
+              {
+                ...sw('2024-05-06', '2025-05-20', 26000),
+                socCode: socCode ?? undefined,
+              },
+              sw('2025-05-21', '2028-05-20', 26000, '6135', {
+                sponsorshipCertificateDate: '2025-05-13',
+              }),
+              sw('2028-05-21', '2031-05-20', 26000, '6135'),
+            ],
+            skilledWorkerFiveYear: {
+              date: '2030-05-05',
+              refused: false,
+              careEarnings: true,
+            },
+          },
+          '2030-05-05',
+          locale,
+        ),
+        'CL-SW-FIVE-YEAR',
+      );
+    expect(fiveYear(null)).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('row A'),
+    });
+    expect(fiveYear('6135')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+  });
+});

@@ -1661,35 +1661,44 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       });
       return run?.applicationDate === date ? run : undefined;
     };
+    const facts = (found: CurrentResidence) => {
+      const back = addYears(found.referenceDate, -FIVE);
+      const from = found.start > back ? found.start : back;
+      const grants = renewed.episodes.filter(
+        (e) =>
+          isSkilledWorker(e) &&
+          e.validFrom <= found.referenceDate &&
+          e.validTo >= from,
+      );
+      const fromDates: Maybe = grants.some((e) => applied(e) === true)
+        ? true
+        : grants.some((e) => applied(e) === undefined)
+          ? undefined
+          : false;
+      return { period: found, fromDates, before: fromDates ?? answer, grants };
+    };
     const strict = period(false);
-    const found = strict ?? period(true);
-    const status: Maybe = strict ? true : found ? undefined : false;
-    if (!found)
-      return {
-        status,
-        fromDates: false as Maybe,
-        before: false,
-        grants: [] as ImmigrationEpisode[],
-      };
-    const back = addYears(found.referenceDate, -FIVE);
-    const from = found.start > back ? found.start : back;
-    const grants = renewed.episodes.filter(
-      (e) =>
-        isSkilledWorker(e) &&
-        e.validFrom <= found.referenceDate &&
-        e.validTo >= from,
-    );
-    const fromDates: Maybe = grants.some((e) => applied(e) === true)
-      ? true
-      : grants.some((e) => applied(e) === undefined)
-        ? undefined
-        : false;
+    const lenient = period(true);
+    if (strict) {
+      const own = facts(strict);
+      // A period reaching back over a grant without a SOC code may meet
+      // SW 21.2(a) where the later one without it cannot: open until the
+      // code is added (review221-5 risk 2).
+      const wider =
+        own.before === false && lenient && lenient.start < strict.start
+          ? facts(lenient)
+          : undefined;
+      return wider && wider.before !== false
+        ? { status: undefined as Maybe, ...wider }
+        : { status: true as Maybe, ...own };
+    }
+    if (lenient) return { status: undefined as Maybe, ...facts(lenient) };
     return {
-      status,
-      period: found,
-      fromDates,
-      before: fromDates ?? answer,
-      grants,
+      status: false as Maybe,
+      period: undefined as CurrentResidence | undefined,
+      fromDates: false as Maybe,
+      before: false,
+      grants: [] as ImmigrationEpisode[],
     };
   };
   // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker or
