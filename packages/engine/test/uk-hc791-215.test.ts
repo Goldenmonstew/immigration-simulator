@@ -2866,3 +2866,38 @@ describe('review221-4 problem: answers for a filing after the last grant are kep
     expect(rule(a, 'CL-SW-ONE-OFF')?.pendingDetails).toEqual(['PD-662']);
   });
 });
+
+// Risk 1: answered on 2027-02-01 with a later filing on 2027-02-15; moving
+// the simulation date to 2027-02-15 makes it the first filing asked, and
+// its answers (with the refusal answered for 2027-02-01) still count.
+describe('review221-4 risk 1: a later filing answered before stays answered as the first', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  const answers = {
+    date: '2027-02-01',
+    refused: false,
+    careEarnings: false,
+    later: [{ date: '2027-02-15', careEarnings: true }],
+  };
+  test.each(locales)('%s', (locale) => {
+    const facts = timeline({ episodes, skilledWorkerFiveYear: answers });
+    expect(skilledWorkerFiveYearFields(facts, '2027-02-15')).toMatchObject({
+      date: '2027-02-15',
+      confirmed: { refused: false, careEarnings: true },
+    });
+    for (const date of ['2027-02-01', '2027-02-15']) {
+      const kept = activeSkilledWorkerFiveYear(facts, date);
+      expect(kept).toEqual(answers);
+      const a = current(
+        { episodes, skilledWorkerFiveYear: kept },
+        date,
+        locale,
+      );
+      expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-15' });
+      expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+      expect(rule(a, 'CL-SW-ONE-OFF')?.status).toBe('PASS');
+    }
+  });
+});

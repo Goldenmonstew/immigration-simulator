@@ -1064,4 +1064,41 @@ describe('review221-4', () => {
       });
     },
   );
+
+  // Risk 1: moving the simulation date to the later filing already answered
+  // keeps its answers on the result page and both links.
+  test.each(locales)(
+    'risk 1: a later filing answered before stays answered (%s)',
+    (locale) => {
+      const draft = base('2027-02-15');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft.timeline.skilledWorkerFiveYear = {
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        later: [{ date: '2027-02-15', careEarnings: true }],
+      };
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, locale),
+      });
+      expect(node(element, 'sw-five-year-refused')!.props.value).toBe('no');
+      expect(node(element, 'sw-five-year-care-earnings')!.props.value).toBe(
+        'yes',
+      );
+      const read = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+    },
+  );
 });

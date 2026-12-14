@@ -1545,9 +1545,12 @@ const fiveYearAnswers = (
   date: IsoDate,
 ): Omit<SkilledWorkerFiveYear, 'later'> | undefined => {
   const answers = timeline.skilledWorkerFiveYear;
+  const later = answers?.later?.find((entry) => entry.date === date);
+  // A refusal answered for the first filing holds for the later ones, also
+  // once one of them is the first asked (review221-4 risk 1).
   return answers?.date === date
     ? answers
-    : answers?.later?.find((later) => later.date === date);
+    : later && { refused: answers?.refused, ...later };
 };
 
 /** `ctx` without the HC 791 answers. */
@@ -2436,10 +2439,21 @@ export function activeSkilledWorkerFiveYear(
       ),
     );
   const kept = pick(fields, answer);
-  // Later filings' answers stay while their questions are asked.
-  const later = now.later.flatMap(({ date: on, confirmed, ...asked }) => {
-    const values = confirmed ? pick(asked, confirmed) : {};
-    return Object.keys(values).length ? [{ date: on, ...values }] : [];
+  // Later filings' answers stay while their questions are asked: after the
+  // answers on `date`, on `date` itself once a later filing is the first
+  // asked (review221-4 risk 1), or after the answers on their own date.
+  const groups =
+    now === fields ? now.later : [now, ...now.later, ...fields.later];
+  const later = (answer.later ?? []).flatMap((entry) => {
+    const asked = groups.filter((group) => group.date === entry.date);
+    const values = pick(
+      {
+        appliedBefore: asked.some((group) => group.appliedBefore),
+        careEarnings: asked.some((group) => group.careEarnings),
+      },
+      entry,
+    );
+    return Object.keys(values).length ? [{ date: entry.date, ...values }] : [];
   });
   return Object.keys(kept).length || later.length
     ? { date: answer.date, ...kept, ...(later.length && { later }) }
