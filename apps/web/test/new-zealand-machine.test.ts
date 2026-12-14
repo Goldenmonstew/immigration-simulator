@@ -1244,7 +1244,11 @@ test('the Australian basis is asked for every variation under the travel goal al
       );
       expect(question, variationBasis).toMatchObject({
         type: 'choice',
-        label: t('nz.f.australianPrvBasis', locale),
+        // Worded for both goals (review224-1).
+        label:
+          locale === 'en'
+            ? 'Was the resident visa you are relying on issued on arrival as an Australian citizen or permanent resident?'
+            : '你这次所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
         hint: t('nz.h.australianPrvBasis', locale),
         value: 'other',
       });

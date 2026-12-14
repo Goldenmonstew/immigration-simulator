@@ -166,7 +166,7 @@ export const nzFormZh = {
   'nz.f.capacityException': '行为能力的例外',
   'nz.f.entitlementConfirmed': '无限期居留权已确认',
   'nz.f.australianPrvBasis':
-    '你申请永居所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
+    '你这次所依据的居民签证，是凭澳大利亚公民或永久居民身份到埠获发的吗？',
   'nz.h.australianPrvBasis':
     '请核对 INZ 的获签记录。即使首次入境持临时签证，也可能在后来返境时凭澳大利亚身份获发居民签证。申请变更旅行条件时，签证是否仍有效（到埠获发的签证离境即失效，除非旅行条件已获变更）、按公民伴侣或外派依据时是否符合永居条件、按澳大利亚依据时期限从哪天起算，也都按此判断。',
   'nz.o.australianPrvBasis.on-arrival': '是，凭澳大利亚身份到埠获发',
