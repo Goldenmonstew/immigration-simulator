@@ -348,7 +348,7 @@
 
 ## 审核修正（Codex review221-3）
 
-审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `b9d64041`），结论"需要修改"，4 项问题、1 项风险、1 项建议，统筹要求全部修正。每一条先用临时文件 `packages/engine/test/zz-review221e-repro.test.ts` 按审核输入复现（已删除）。没有新 PD。HC 217 原文已存入私有快照库，按统筹要求本任务不接入，留给任务 225。PROGRESS 第 3716–3722 条。
+审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `b9d64041`），结论"需要修改"，4 项问题、1 项风险、1 项建议，统筹要求全部修正。每一条先用临时文件 `packages/engine/test/zz-review221e-repro.test.ts` 按审核输入复现（已删除）。没有新 PD。HC 217 原文已存入私有快照库，按统筹要求本任务不接入，留给任务 225。PROGRESS 第 3716–3719、3721–3723 条（原 3720–3722，因与任务 220 的 3720 重号顺延一位）。
 
 ### 做了什么（按提交）
 
@@ -369,7 +369,7 @@
   - 生效日改按引擎核对的递交日判断；模拟日早于 2027-01-27、候选在其后时也问 row A 收入。
   - `activeSkilledWorkerFiveYear` 保留仍会问到的后续答项；网页日期一步逐组显示，草稿校验接受 `later`。
   - 审核复现：两段 6135、模拟 2027-02-01 答收入"否"后，问卷出现 2027-02-15 的收入题，答"是"即 5 年 2027-02-15、CL-SW-FIVE-YEAR `PASS`，2027-02-01 的答项保留。跨生效日例（模拟 2027-01-26）出现 2027-02-01 的收入题，答"是"后 `PASS`。
-- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3722 条。
+- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3723 条。
 
 ### 逐条处理表
 
@@ -421,7 +421,7 @@
 
 ## 审核修正（Codex review221-4）
 
-审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `0e1745ec`），结论"需要修改"，1 项问题、2 项风险、1 项建议，统筹要求全部修正。每一条先用临时文件 `packages/engine/test/zz-review221f-repro.test.ts` 按审核输入复现（已删除）。没有新 PD；HC 217 不接入（任务 225）。PROGRESS 第 3723–3727 条。
+审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `0e1745ec`），结论"需要修改"，1 项问题、2 项风险、1 项建议，统筹要求全部修正。每一条先用临时文件 `packages/engine/test/zz-review221f-repro.test.ts` 按审核输入复现（已删除）。没有新 PD；HC 217 不接入（任务 225）。PROGRESS 第 3724–3728 条（原 3723–3727，顺延一位）。
 
 ### 做了什么（按提交）
 
@@ -440,7 +440,7 @@
 - `b7cd8176` 建议：签证历史里的清单链接按这次 CoS 的签发日决定指向。
   - 2024-04-04 起、2024-10-08 前：指向 HC 590 插入清单的原文（SRC-060 `#insertion-of-appendix-immigration-salary-list`，新文案）。
   - 其余情形：仍指向 SRC-019。
-- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3727 条。
+- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3728 条。
 
 ### 逐条处理表
 
