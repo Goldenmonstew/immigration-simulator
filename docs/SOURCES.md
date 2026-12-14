@@ -4116,6 +4116,7 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 - 快照由统筹归档（2026-12-14），12,796 字节。`first_published_at` 为 2024-04-04T11:45:43+01:00，`public_updated_at` 为 2025-11-11T12:42:52+00:00。
 - `details.change_history` 共四条：2024-04-04 “New section added.”；2024-10-08 “Updated to reflect Statement of Changes HC 217”；2025-07-22 “Changes made with reference to Statement of Changes HC 997.”；2025-11-11 “Updated to reflect Statement of Changes HC 1333”。即 2024-10-08 至 2025-07-21 之间本 Appendix 没有其他修改（统筹另逐份核对 HC 334、HC 733、HC 836，都没有改本 Appendix）。引用写 `change_history, 2024-10-08 (HC 217)` 这样的日期与编号。
+- HC 334（2024-11-26）的编号以 GOV.UK 出版页为准：标题为 “Statement of changes to the Immigration Rules: HC 334, 26 November 2024”（统筹核对，按 HC 344 拼出的出版页地址返回 404）；SRC-791 变更记录 2024-12-18 一条也作 “Statement of Changes HC 334”。其后各份 Statement 开篇列举此前 Statement 的段落误印为 “26 November 2024 (HC 344)”（SRC-817、SRC-716 可见，统筹核对 HC 733、HC 836 同样），不要据此改成 HC 344（任务 225 Gemini review225-1）。
 - 快照的 `updated_at`（2026-12-10T15:00:15+00:00）是内容项的技术更新时间，不在变更记录里，不表示本 Appendix 有改动。
 
 ### SRC-790–791 英国 Skilled Worker 子女和 row E（任务 191）
