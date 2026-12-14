@@ -412,10 +412,15 @@ describe('one-off window (SW 19.2(e))', () => {
       explanation: expect.stringContaining('is to be confirmed'),
     });
     expect(unanswered.outcome).toBe('INSUFFICIENT_INFORMATION');
-    // An answer for another date is not read (task 189 design).
+    // The refusal is one answer for every filing date (review221-7): given
+    // with another date, it is read on this one too.
     expect(current(held('2027-02-01', false), '2027-03-01').outcome).toBe(
-      'INSUFFICIENT_INFORMATION',
+      'LIKELY_ELIGIBLE',
     );
+    expect(
+      rule(current(held('2027-02-01', true), '2027-03-01'), 'CL-SW-ONE-OFF')
+        ?.status,
+    ).toBe('FAIL');
   });
 });
 
@@ -2804,7 +2809,7 @@ describe('review221-3 problem 1: the filing the engine checks can be answered', 
           episodes,
           skilledWorkerFiveYear: {
             ...first,
-            later: [{ date: '2027-02-15', careEarnings }],
+            filings: [{ date: '2027-02-15', careEarnings }],
           },
         },
         '2027-02-01',
@@ -2879,7 +2884,7 @@ describe('review221-4 risk 1: a later filing answered before stays answered as t
     date: '2027-02-01',
     refused: false,
     careEarnings: false,
-    later: [{ date: '2027-02-15', careEarnings: true }],
+    filings: [{ date: '2027-02-15', careEarnings: true }],
   };
   test.each(locales)('%s', (locale) => {
     const facts = timeline({ episodes, skilledWorkerFiveYear: answers });

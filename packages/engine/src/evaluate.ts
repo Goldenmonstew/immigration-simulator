@@ -16,7 +16,6 @@ import {
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
-import { withChainedFiveYear } from './rules/current-law/skilled-worker';
 import type {
   RuleContext,
   RuleSet,
@@ -123,10 +122,7 @@ export function evaluate(
   const ids =
     request.ruleSetIds ?? (Object.keys(registry.ruleSets) as RuleSetId[]);
   const { simulationDate, locale } = request;
-  const timeline = withChainedFiveYear(
-    replaceSuperseded(request.timeline),
-    simulationDate,
-  );
+  const timeline = replaceSuperseded(request.timeline);
   const principal = request.principal && replaceSuperseded(request.principal);
   const ctx: RuleContext = {
     timeline,

@@ -142,20 +142,18 @@ const childBirth = (value: unknown) =>
       ),
   );
 
-const laterFiveYear = (value: unknown) =>
+const fiveYearFiling = (value: unknown) =>
   obj(value) &&
   filingDate(value.date) &&
   optional(value.appliedBefore, bool) &&
   optional(value.careEarnings, bool);
 const fiveYear = (value: unknown) =>
   obj(value) &&
-  filingDate(value.date) &&
+  fiveYearFiling(value) &&
   optional(value.refused, bool) &&
-  optional(value.appliedBefore, bool) &&
-  optional(value.careEarnings, bool) &&
   optional(
-    value.later,
-    (later) => Array.isArray(later) && later.every(laterFiveYear),
+    value.filings,
+    (filings) => Array.isArray(filings) && filings.every(fiveYearFiling),
   );
 
 const transitionSocs = skilledWorkerTier2TransitionRates.rows.map(

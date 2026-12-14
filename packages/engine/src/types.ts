@@ -127,22 +127,25 @@ export interface SkilledWorkerChildBirth {
   };
 }
 
-export interface SkilledWorkerFiveYear {
-  date: IsoDate;
+/**
+ * HC 791 answers for a Skilled Worker settlement application: the refusal,
+ * one answer for every filing date, and the SW 21.2(a) and row A answers,
+ * one set per filing date: for `date` here and for other dates in
+ * `filings` (review221-7).
+ */
+export interface SkilledWorkerFiveYear extends SkilledWorkerFiveYearFiling {
   /** SW 19.2(e)(i): refused settlement as a Skilled Worker on an application made on or after 2027-01-27. */
   refused?: boolean;
+  /** The SW 21.2(a) and row A answers for other filing dates, by date. */
+  filings?: SkilledWorkerFiveYearFiling[];
+}
+
+/** The SW 21.2(a) and row A answers for a filing on `date`. */
+export interface SkilledWorkerFiveYearFiling {
+  date: IsoDate;
   /** SW 21.2(a): the 5-year period includes permission granted on an application made before 2025-05-12. */
   appliedBefore?: boolean;
   /** SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the sponsor in the 12 months ending on `date`. */
-  careEarnings?: boolean;
-  /** The answers for the later filing dates these answers move the 5-year candidate to, in order. */
-  later?: SkilledWorkerFiveYearLater[];
-}
-
-/** SW 21.2(a) and row A answers for a later filing date (`SkilledWorkerFiveYear`). */
-export interface SkilledWorkerFiveYearLater {
-  date: IsoDate;
-  appliedBefore?: boolean;
   careEarnings?: boolean;
 }
 
