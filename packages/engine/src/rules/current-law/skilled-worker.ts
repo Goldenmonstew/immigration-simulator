@@ -2441,6 +2441,46 @@ export function skilledWorkerFiveYearFields(
   };
 }
 
+/**
+ * `timeline` with only the SW 21.2(a) and row A answers the questionnaire
+ * asks on `date`, the ones evaluate reads (review221-8 problem). Before the
+ * 5-year period is complete it asks none (task 189), so the answers given
+ * for the projected filing count only once the simulation date reaches it;
+ * they stay stored and shared (review221-7). The refusal, one answer for
+ * every date, is kept.
+ */
+export function withAskedFiveYear(
+  timeline: PersonTimeline,
+  date: IsoDate,
+): PersonTimeline {
+  const stored = timeline.skilledWorkerFiveYear;
+  const entries = stored ? [stored, ...(stored.filings ?? [])] : [];
+  if (!stored || !entries.some((entry) => Object.keys(pickDated(entry)).length))
+    return timeline;
+  const fields = skilledWorkerFiveYearFields(timeline, date);
+  const groups = fields ? [fields, ...fields.later] : [];
+  const asked = (entry: SkilledWorkerFiveYearFiling) => {
+    const group = groups.find((each) => each.date === entry.date);
+    return pickDated({
+      appliedBefore: group?.appliedBefore ? entry.appliedBefore : undefined,
+      careEarnings: group?.careEarnings ? entry.careEarnings : undefined,
+    });
+  };
+  const filings = (stored.filings ?? []).flatMap((entry) => {
+    const values = asked(entry);
+    return Object.keys(values).length ? [{ date: entry.date, ...values }] : [];
+  });
+  return {
+    ...timeline,
+    skilledWorkerFiveYear: {
+      date: stored.date,
+      ...(stored.refused !== undefined && { refused: stored.refused }),
+      ...asked(stored),
+      ...(filings.length && { filings }),
+    },
+  };
+}
+
 type Questions = { appliedBefore: boolean; careEarnings: boolean };
 
 const pickDated = ({

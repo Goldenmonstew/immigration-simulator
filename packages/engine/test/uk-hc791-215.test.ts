@@ -3122,3 +3122,102 @@ describe('review221-8 risk 1: a later day in the 28 days can end the period in t
     });
   });
 });
+
+// Problem: before the 5-year period is complete on the simulation date only
+// the refusal is asked (task 189). Answers stored for the projected filing
+// count only once the simulation date reaches it: in both columns and for a
+// dependant's principal, they read as unanswered until then.
+describe('review221-8 problem: answers for a projected filing are read from its date', () => {
+  const care = [sw('2023-03-01', '2029-02-28', 28000, '6135')];
+  const projected = '2027-06-01';
+  test.each(locales)('%s: the row A earnings', (locale) => {
+    const answers = (careEarnings?: boolean) => ({
+      episodes: care,
+      skilledWorkerFiveYear: {
+        date: '2028-02-02',
+        refused: false,
+        ...(careEarnings !== undefined && { careEarnings }),
+      },
+    });
+    const unanswered = current(answers(), projected, locale);
+    expect(unanswered).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2028-02-02',
+    });
+    for (const careEarnings of [false, true]) {
+      expect(current(answers(careEarnings), projected, locale)).toEqual(
+        unanswered,
+      );
+      expect(
+        rule(
+          current(answers(careEarnings), '2028-02-02', locale),
+          'CL-SW-FIVE-YEAR',
+        )?.status,
+      ).toBe(careEarnings ? 'PASS' : 'FAIL');
+    }
+  });
+  test.each(locales)('%s: the SW 21.2(a) answer, in both columns', (locale) => {
+    for (const [soc, id] of [
+      ['6135', 'ES-TRANSITIONAL-CARE-WORKER'],
+      ['6112', 'ES-TRANSITIONAL-HEALTH-EDUCATION'],
+    ] as const) {
+      const run = (date: string, appliedBefore?: boolean) =>
+        evaluate({
+          timeline: timeline({
+            incomeYears: [],
+            episodes: [
+              sw('2025-06-01', '2031-05-31', 28000, soc, {
+                sponsorshipCertificateDate: '2025-04-01',
+              }),
+            ],
+            skilledWorkerFiveYear: {
+              date: '2030-05-04',
+              refused: false,
+              ...(appliedBefore !== undefined && { appliedBefore }),
+            },
+          }),
+          simulationDate: date,
+          locale,
+        }).byRuleSet;
+      for (const appliedBefore of [false, true]) {
+        expect(run(projected, appliedBefore)).toEqual(run(projected));
+        const filed = run('2030-05-04', appliedBefore);
+        expect(
+          filed['earned-settlement-2026-11']!.rules.find((r) => r.id === id)
+            ?.status,
+        ).toBe(appliedBefore ? 'PASS' : 'FAIL');
+        expect(filed['current-law-2026-11']!.pathwayYears).toBe(
+          appliedBefore ? undefined : 10,
+        );
+      }
+    }
+  });
+  test.each(locales)('%s: a dependant’s principal', (locale) => {
+    const partner: Partial<PersonTimeline> = {
+      episodes: [
+        {
+          route: 'SKILLED_WORKER',
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+          validFrom: '2023-03-01',
+          validTo: '2029-02-28',
+        },
+      ],
+    };
+    const principal = (careEarnings?: boolean) =>
+      timeline({
+        incomeYears: [],
+        episodes: care,
+        skilledWorkerFiveYear: {
+          date: '2028-02-02',
+          refused: false,
+          ...(careEarnings !== undefined && { careEarnings }),
+        },
+      });
+    const unanswered = current(partner, projected, locale, principal());
+    for (const careEarnings of [false, true])
+      expect(
+        current(partner, projected, locale, principal(careEarnings)),
+      ).toEqual(unanswered);
+  });
+});

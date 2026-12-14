@@ -1,6 +1,7 @@
 import { PARAMETERS, RULE_SET_IDS } from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
 import { assess } from './aggregate';
+import { withAskedFiveYear } from './rules/current-law/skilled-worker';
 import { adultIllegalEntry } from './rules/es-requirements';
 import { episodeOn, replaceSuperseded } from './residence';
 import {
@@ -122,8 +123,14 @@ export function evaluate(
   const ids =
     request.ruleSetIds ?? (Object.keys(registry.ruleSets) as RuleSetId[]);
   const { simulationDate, locale } = request;
-  const timeline = replaceSuperseded(request.timeline);
-  const principal = request.principal && replaceSuperseded(request.principal);
+  // Only the HC 791 answers the questionnaire asks on the simulation date.
+  const timeline = withAskedFiveYear(
+    replaceSuperseded(request.timeline),
+    simulationDate,
+  );
+  const principal =
+    request.principal &&
+    withAskedFiveYear(replaceSuperseded(request.principal), simulationDate);
   const ctx: RuleContext = {
     timeline,
     simulationDate,

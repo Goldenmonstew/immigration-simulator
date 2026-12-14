@@ -1592,3 +1592,89 @@ describe('review221-7', () => {
     ]),
   );
 });
+
+// Review of task 221, round 8 (review221-8, Gemini 4 Neon via agy).
+describe('review221-8', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+  const answerOn = (
+    draft: Draft,
+    locale: Locale,
+    id: string,
+    value: string,
+  ) => {
+    const dispatch = vi.fn();
+    const element = SkilledWorkerFiveYearFields({
+      form: form(draft, locale, dispatch),
+    });
+    (node(element, id)!.props.onChange as (event: unknown) => void)({
+      target: { value },
+    });
+    return draftReducer(draft, dispatch.mock.calls[0][0]);
+  };
+  const MONTHS = cl.values.skilledWorkerCareEarningsMonths.value;
+  const earnings = (locale: Locale, date: string) =>
+    locale === 'en'
+      ? `${MONTHS} months to ${date}`
+      : `截至 ${date} 的 ${MONTHS} 个月内`;
+
+  // Problem: the earnings answered for the earliest filing (2028-02-02) are
+  // not asked on 2027-06-01, before the 5 years are complete, and are not
+  // read there; they stay in the local draft and both links and count again
+  // once 2028-02-02 is chosen back.
+  test.each(locales)(
+    'problem: answers for a projected filing count from its date (%s)',
+    (locale) => {
+      let draft = base('2028-02-02');
+      draft.timeline.episodes = [
+        job('2023-03-01', '2029-02-28', 28000, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject({
+        pathwayYears: 10,
+        rules: [{ status: 'FAIL' }],
+      });
+      draft = draftReducer(draft, { type: 'date', date: '2027-06-01' });
+      const element = SkilledWorkerFiveYearFields({
+        form: form(draft, locale),
+      });
+      expect(node(element, 'sw-five-year-refused')!.props.value).toBe('no');
+      expect(node(element, 'sw-five-year-care-earnings')).toBeUndefined();
+      const projected = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(projected).toMatchObject({
+        pathwayYears: 5,
+        rules: [{ status: 'UNKNOWN' }],
+      });
+      expect(projected.rules[0]?.explanation).toContain(
+        earnings(locale, '2028-02-02'),
+      );
+      draft = draftReducer(draft, { type: 'date', date: '2028-02-02' });
+      expect(
+        node(
+          SkilledWorkerFiveYearFields({ form: form(draft, locale) }),
+          'sw-five-year-care-earnings',
+        )!.props.value,
+      ).toBe('no');
+      expect(readBacks(draft, locale, ['CL-SW-FIVE-YEAR'])).toMatchObject({
+        pathwayYears: 10,
+        rules: [{ status: 'FAIL' }],
+      });
+    },
+  );
+});
