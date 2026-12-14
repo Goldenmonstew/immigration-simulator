@@ -930,18 +930,33 @@ function travelPath(
       valid === undefined &&
       any(r.onshore, long) !== false;
     // With the basis of the resident visa unconfirmed (PD-545), whether the
-    // holder qualifies for a permanent resident visa, or when their current
-    // resident visa was granted, is open; noted where the longer period or
-    // its months turn on the provision.
-    const basisOpen =
-      australian === null &&
-      valid !== false &&
-      (usesPrv
+    // holder qualifies for a permanent resident visa, or whether the
+    // Australian provision applies, is open; so is the latter for a visa
+    // issued on arrival without a usable grant date for the latest one.
+    // Noted where the longer period or its months turn on the provision.
+    const turnsOn = (provision: boolean | undefined) =>
+      valid !== false && changes(longer(provision), longer(false));
+    const openNote =
+      australian === null && usesPrv
         ? cannotGetPrv(permanent) === undefined &&
-          changes(longer(special), longer(false))
+          turnsOn(special) &&
+          ctx.L(
+            '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
+            'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
+          )
         : basis === 'australian' &&
-          extended === undefined &&
-          changes(longer(notUsedBefore), longer(false)));
+          australian !== undefined &&
+          inAustralianPeriod === undefined &&
+          turnsOn(notUsedBefore) &&
+          (australian === null
+            ? ctx.L(
+                `按澳大利亚依据变更的 ${travel.extendedMonths} 个月只适用于凭澳大利亚身份获发的居民签证，自最近一张到埠签证获批日起算；所依据的居民签证是否这样获发尚未确认，特别期限能否适用待定。`,
+                `The Australian provision's ${travel.extendedMonths} months apply only to a resident visa held because of Australian status, from the grant of the latest one issued on arrival. Whether yours was issued that way is not confirmed, so the special period is open.`,
+              )
+            : ctx.L(
+                `按澳大利亚依据变更的 ${travel.extendedMonths} 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。`,
+                `The Australian provision's ${travel.extendedMonths} months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.`,
+              ));
     // A reading is kept only if the result turns on it, that is if the longer
     // period or its months change when the routes it covers do not count
     // (PD-660: investment, including the former Business Investor category,
@@ -1046,20 +1061,10 @@ function travelPath(
     );
     checks.push(
       withCommitmentReadings(
-        basisOpen
+        openNote
           ? {
               ...longerCheck,
-              explanation: `${longerCheck.explanation} ${
-                usesPrv
-                  ? ctx.L(
-                      '按公民伴侣或外派依据变更，须不符合永久居民签证条件；所依据的居民签证是否凭澳大利亚身份到埠获发尚未确认，是否符合永居条件待定。',
-                      'The partner and secondment provisions need you not to qualify for a permanent resident visa. Whether your resident visa was issued on arrival on an Australian basis is not confirmed, so this is open.',
-                    )
-                  : ctx.L(
-                      `按澳大利亚依据变更的 ${travel.extendedMonths} 个月只适用于凭澳大利亚身份获发的居民签证，自最近一张到埠签证获批日起算；所依据的居民签证是否这样获发尚未确认，特别期限能否适用待定。`,
-                      `The Australian provision's ${travel.extendedMonths} months apply only to a resident visa held because of Australian status, from the grant of the latest one issued on arrival. Whether yours was issued that way is not confirmed, so the special period is open.`,
-                    )
-              }`,
+              explanation: `${longerCheck.explanation} ${openNote}`,
               pendingDetails: [
                 ...new Set([...(longerCheck.pendingDetails ?? []), 'PD-545']),
               ],

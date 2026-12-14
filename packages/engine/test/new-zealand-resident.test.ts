@@ -4499,3 +4499,71 @@ describe('task 224: an unconfirmed basis keeps what both bases give', () => {
     },
   );
 });
+
+// Task 224 (Codex review224-1, risk): for a visa issued on arrival the
+// Australian provision runs from the grant of the latest one (SRC-230 and
+// SRC-677 RV3.20.1; SRC-678 R5.30.1). Without that date, or with one after
+// the application date, the 12 months that can be confirmed are kept and the
+// special period is noted as open (PD-545).
+describe('task 224: the Australian period stays open without a usable grant date for the latest visa issued on arrival', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2027-06-01',
+    trips: [],
+  });
+  const arrival = (granted?: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: granted,
+  });
+  const ordinary = {
+    'zh-CN': '在境或税务证明支持 12 个月。',
+    en: 'Presence or tax residence supports 12 months.',
+  };
+  const note = {
+    'zh-CN':
+      '按澳大利亚依据变更的 24 个月自最近一张到埠签证的获批日起算；这一日期未填或晚于递交日，特别期限能否适用待定。',
+    en: "The Australian provision's 24 months run from the grant of your latest visa issued on arrival. That date is not given or is after the application date, so the special period is open.",
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and notes the special period as open (%s)',
+    (locale) => {
+      for (const granted of [undefined, '2027-06-01'])
+        expect(
+          check(
+            travel(australianBasis, req(locale), arrival(granted)),
+            'NZ-P1-3',
+          ),
+          granted,
+        ).toMatchObject({
+          status: 'MET',
+          explanation: `${ordinary[locale]} ${note[locale]}`,
+          pendingDetails: ['PD-545'],
+        });
+      // Used once already, or granted within the period: nothing is open.
+      for (const [t, pr] of [
+        [
+          { ...australianBasis, previouslyUsedAustralianVariation: true },
+          arrival(),
+        ],
+        [australianBasis, arrival('2026-10-01')],
+      ] as const) {
+        const longer = check(travel(t, req(locale), pr), 'NZ-P1-3');
+        expect(longer.status).toBe('MET');
+        expect(longer.explanation).not.toContain(note[locale]);
+        expect(longer.pendingDetails ?? []).not.toContain('PD-545');
+      }
+    },
+  );
+});
