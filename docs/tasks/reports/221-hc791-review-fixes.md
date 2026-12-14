@@ -345,3 +345,76 @@
 - lint、typecheck 全部通过；
 - 测试全部通过：error-report 3、policy-data 75、engine 7,993（跳过 1）、game 1,633、web 5,262，`node --test scripts/` 34；
 - web build 通过（96 个静态页）。
+
+## 审核修正（Codex review221-3）
+
+审核：Codex gpt-6.2-sol 只读复审 `origin/main...HEAD`（HEAD `b9d64041`），结论"需要修改"，4 项问题、1 项风险、1 项建议，统筹要求全部修正。每一条先用临时文件 `packages/engine/test/zz-review221e-repro.test.ts` 按审核输入复现（已删除）。没有新 PD。HC 217 原文已存入私有快照库，按统筹要求本任务不接入，留给任务 225。PROGRESS 第 3716–3722 条。
+
+### 做了什么（按提交）
+
+- `4b25be59` 问题 3：`settlementSalaryRows` 的 `previous` 改为最近一次许可之前、开始日最晚的那段许可（任何路线）。它是 Skilled Worker 主申请人许可时才按其担保核对 SW 11.1(a)／SW 11.2(a)；连续持签只用于 SW 4.2(b)(ii)。
+  - 审核复现（两段 2112，上一段至 2027-01-01，新许可自 2027-02-01）：由 row A `FAIL` 改为 row B `PASS`，与无空档时一致。
+- `1e0f42b0` 问题 2：未填 CoS 签发日时，许可起始日不能排除按前一清单版本签发的 CoS。清单资格改按起始日所在版本与前一版本分别判断，结论不同即待确认（`listVersions`、`listedUnder`）。
+  - 旧 Shortage Occupation List 与 HC 217 版本未收录，所以未填 CoS 时实际都待确认，除非作答或已确认 Option D／I。
+  - 说明按版本给出（`unheldListNote`）：未填 CoS 时写明起始日不能确定适用哪一版、哪一版未收录，并请补填 CoS 签发日。
+  - 审核复现（三段 2134，中段 2024-05-01 起、CoS 留空）：由 row C `FAIL` 改为 `UNKNOWN`；中段 CoS 填 2024-04-10 为 row C `FAIL`，填 2024-04-01 为 `UNKNOWN`，再确认在旧清单上为 row D `PASS`。
+- `ba9f061a` 建议：最近一次许可按 HC 791 获批（或无法排除）且按 rows B、D 计时，说明改写实际依据（`hc791ListBasis`）：
+  - care worker 岗位按 SW 11.2；
+  - 其他岗位写上一段许可如何在清单上（已作答、Option D／I，或其 CoS 当时的清单版本），以及这次是同一 SOC 代码还是删除前列在 SRC-019 上，满足 SW 11.1。
+  - 复现的说明由"SRC-019 的全国全岗位条目"改为"上一段许可已确认在当时的清单上，这次保持同一 SOC 代码，满足 SW 11.1"。
+- `8bc1ab50` 问题 4：改革栏 ES-TRANSITIONAL-CARE-WORKER 在年薪低于 care worker 过渡门槛时，先判 `FAIL`，再看较早许可是否缺 SOC。审核复现（首段 SOC 留空、次段 6135 £24,000）由 `UNKNOWN` 改为 `FAIL`，与早期 SOC 填 6135 或 2136 时一致。
+- `cb4e1d16` 风险：混合 Table 3／3a 合格期只因缺 SOC 而待定时，仍算可能成立（`mixed` 改为"不能排除"，另返回 `mixedOpen`），保留 row B 的混合候选。CL-SW-FIVE-YEAR、CL-SW-ONE-OFF 注明有许可未填 SOC、补填后才能确定。
+  - 审核复现（6131、留空、2237）：由跳到 2028-12-04、无 PD-654，改为当天的 5 年候选并挂 PD-654，与留空段填 6131 时一致。
+- `23741951` 问题 1：HC 791 答项新增 `later`，按日期记后续递交日的 SW 21.2(a) 与 row A 收入答项。`skilledWorkerFiveYearFields` 按已作答的答项逐个求出引擎改查的后续递交日，把该日的题目放进 `later`，原日期答项不动。
+  - 生效日改按引擎核对的递交日判断；模拟日早于 2027-01-27、候选在其后时也问 row A 收入。
+  - `activeSkilledWorkerFiveYear` 保留仍会问到的后续答项；网页日期一步逐组显示，草稿校验接受 `later`。
+  - 审核复现：两段 6135、模拟 2027-02-01 答收入"否"后，问卷出现 2027-02-15 的收入题，答"是"即 5 年 2027-02-15、CL-SW-FIVE-YEAR `PASS`，2027-02-01 的答项保留。跨生效日例（模拟 2027-01-26）出现 2027-02-01 的收入题，答"是"后 `PASS`。
+- 本提交：本节、`docs/contracts.md` §22、PROGRESS 第 3722 条。
+
+### 逐条处理表
+
+| 条目 | 复现（改动前） | 处理 | 提交 | 回归（中英文） |
+| --- | --- | --- | --- | --- |
+| 问题 1 | 成立：引擎查 2027-02-15 收入但问卷无题；跨生效日时问卷隐藏收入题 | 修正 | `23741951` | 引擎 `review221-3 problem 1`；网页 `review221-3 › problem 1`（组件回调加 reducer 逐题作答，再核对本机草稿、`#s`、`#draft`） |
+| 问题 2 | 成立：中段 CoS 留空为 row C `FAIL` | 修正（`UNKNOWN`，不挂 PD） | `1e0f42b0` | 引擎 `review221-3 problem 2` |
+| 问题 3 | 成立：有空档时 row A `FAIL` | 修正 | `4b25be59` | 引擎 `review221-3 problem 3` |
+| 问题 4 | 成立：`UNKNOWN`、请补早期 SOC | 修正 | `8bc1ab50` | 引擎 `es-transitional` `review221-3 problem 4` |
+| 风险 | 成立：跳到 2028-12-04、无 PD-654 | 修正 | `cb4e1d16` | 引擎 `review221-3 risk` |
+| 建议 | 成立：说明称由 SRC-019 证明 | 采纳 | `ba9f061a` | 引擎 `review221-3 suggestion` |
+
+改写的旧测试按原意保留了测试的重点，都在测试里注明了原因：
+- `current-law-33b` 的 review33b-1 #3：一天空档结束旧薪资组。第三种读法现在也看空档前那段许可，改为就那段许可答"否"。
+- `residence-dates` 的 review33a-4 #1：新许可未填 CoS，改为就该许可答"否"。
+
+### 怎么验证的
+
+- **复现**：六条都按审核输入复现，结果与审核描述一致（见上表）。
+- **反证**：每条新回归（含问题 1 的网页回归）在换回改动前的代码后都失败，复原后通过。任务 191 旧草稿指纹先用改动前的代码重算，与原值逐一相同，再更新。
+- **每个代码提交后**：跑引擎全量、`pnpm baselines:update`、任务 191 与 HC 791 网页测试。问题 2、问题 1 之后另跑网页全量；问题 2 之后逐例对比游戏与任务 191 旧草稿改动前后的状态；问题 1 之后另跑游戏的 UK 相关测试。
+- **基线与快照**：只有 `1e0f42b0`（问题 2）改变快照，状态都不变，golden 结论不变：
+  - 双语快照：ES-OFFICIAL-P31-INDIVIDUAL-B、P45-INDIVIDUAL-A 的清单说明改为未填 CoS 一句。
+  - 审核包 14 例只有文字变化：ES-OFFICIAL-P31-INDIVIDUAL-B、P45-INDIVIDUAL-A、G-OVERSTAY-BREACH、G-STUDENT-GRADUATE-SW、G-SW-5Y-DAY-BEFORE、G-SW-5Y-ON-DAY、G-SW-AGED-66-NO-ENGLISH、G-SW-CARE-WORKER、G-SW-HC791-CARE-AFTER-CUTOFF、CARE-TRANSITIONAL、NO-REFUSAL-ANSWER、WINDOW-MISSED、WINDOW-OPEN、G-UNIVERSAL-CREDIT。变化分三类：
+    - 多列 row D；
+    - 说明换成未填 CoS 一句，或 HC 217 一句去掉括注；
+    - WINDOW-OPEN、NO-REFUSAL-ANSWER 的 PD-655 读法说明去掉，因为最近一次许可的清单资格本身待定。
+
+    来源清单因新说明引用而增列 SRC-060。
+  - 游戏 skilled-worker 包：11 个季度多列 row D。
+  - 任务 191 旧草稿 later-grant-with-old-cos、later-grant-with-new-cos：中英文指纹更新，只有文字变化。
+
+  其余提交在 `pnpm baselines:update`、golden 与任务 191 固定指纹下无差异。
+- **门禁**：见本节末"门禁结果"。
+
+### 没做或没验证的
+
+- 浏览器视觉验收与 e2e 未做，留给统筹。涉及：日期一步的后续递交日题组、未填 CoS 时的清单说明。
+- HC 217 原文按统筹要求未接入（任务 225）。在此之前，HC 217 期间签发、或未填 CoS 签发日的许可，清单资格都待确认。
+- 问题 1 的后续递交日题组只在合格期于模拟日已满时出现。合格期未满、推算到满期日的，仍按任务 189 的写法不问 row A 与 SW 21.2(a)。
+
+### 门禁结果
+
+在 `23741951` 加本提交的文档上，先跑 `pnpm baselines:update`（无差异），再跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0：
+
+- lint、typecheck 全部通过；
+- 测试全部通过：error-report 3、policy-data 78、engine 8,028（跳过 1）、game 1,633、web 5,273，`node --test scripts/` 34；
+- web build 通过（96 个静态页）。
