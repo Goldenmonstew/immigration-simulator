@@ -2700,3 +2700,43 @@ describe('review221-3 problem 2: a blank CoS keeps the earlier list version open
     });
   });
 });
+
+// Suggestion: rows B and D under HC 791 rest on SW 11.1, here the previous
+// grant confirmed on the earlier list and the same SOC code, which the
+// explanation names instead of SRC-019.
+describe('review221-3 suggestion: the basis of row D under SW 11.1 is named', () => {
+  test.each(locales)('%s', (locale) => {
+    const salary = rule(
+      current(
+        {
+          episodes: [
+            sw('2022-01-01', '2024-04-30', 28000, '2134', {
+              sponsorshipCertificateDate: '2021-12-15',
+            }),
+            sw('2024-05-01', '2027-01-31', 28000, '2134', {
+              sponsorshipCertificateDate: '2024-04-01',
+              immigrationSalaryList: true,
+            }),
+            sw('2027-02-01', '2032-01-31', 28000, '2134', {
+              sponsorshipCertificateDate: '2027-01-15',
+            }),
+          ],
+        },
+        '2031-03-01',
+        locale,
+      ),
+      'CL-SW-SALARY',
+    );
+    expect(salary).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row D'),
+    });
+    const notes = salary?.assumptions?.join(' ') ?? '';
+    expect(notes).toContain(
+      locale === 'en'
+        ? 'the previous Skilled Worker grant is confirmed as on the list at the time, and this one keeps its SOC code, which meets SW 11.1'
+        : '上一段 Skilled Worker 许可已确认在当时的清单上，这次保持同一 SOC 代码，满足 SW 11.1',
+    );
+    expect(notes).not.toContain('SRC-019');
+  });
+});
