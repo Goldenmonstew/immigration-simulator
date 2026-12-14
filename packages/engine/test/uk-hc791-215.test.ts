@@ -2740,3 +2740,39 @@ describe('review221-3 suggestion: the basis of row D under SW 11.1 is named', ()
     expect(notes).not.toContain('SRC-019');
   });
 });
+
+// Risk: 6131 (Table 3a), a grant without a SOC code, then 2237 (Table 3).
+// The missing code may complete a mixed period (PD-654), so the 5-year
+// candidate stays on 2028-06-01, as when it is filled in as 6131.
+describe('review221-3 risk: a missing SOC code keeps a possible mixed period', () => {
+  test.each(locales)('%s', (locale) => {
+    const at = (socCode: string | null) =>
+      current(
+        {
+          episodes: [
+            sw('2022-03-01', '2023-12-31', 35000, '6131'),
+            {
+              ...sw('2024-01-01', '2025-02-28', 35000),
+              socCode: socCode ?? undefined,
+            },
+            sw('2025-03-01', '2028-02-29', 35000, '2237'),
+            sw('2028-03-01', '2031-02-28', 35000, '2237'),
+          ],
+        },
+        '2028-06-01',
+        locale,
+      );
+    for (const socCode of [null, '6131']) {
+      const a = at(socCode);
+      expect(a).toMatchObject({ pathwayYears: 5 });
+      expect(a.earliestDate).toBeUndefined();
+      expect(rule(a, 'CL-SW-FIVE-YEAR')?.pendingDetails).toContain('PD-654');
+      expect(rule(a, 'CL-SW-ONE-OFF')?.pendingDetails).toContain('PD-654');
+    }
+    expect(rule(at(null), 'CL-SW-ONE-OFF')?.explanation).toContain(
+      locale === 'en'
+        ? 'The period may mix Table 3 and Table 3a jobs (a grant has no SOC 2020 code)'
+        : '合格期可能混有 Table 3 与 Table 3a 职业（有许可未填 SOC 2020 代码）',
+    );
+  });
+});

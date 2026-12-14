@@ -1684,7 +1684,9 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     rowB3 === false && table3aRun.status === false
       ? inJobs((soc) => table3(soc) || table3a(soc))
       : undefined;
-  const mixed = healthRun?.status === true;
+  // A missing SOC code that could complete the mix keeps it possible
+  // (review221-3 risk).
+  const mixed = healthRun !== undefined && healthRun.status !== false;
   const rows: FiveYearRow[] = [];
   if (rowA !== false) rows.push('A');
   if (rowB3 !== false) rows.push('B3');
@@ -1713,6 +1715,8 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   return {
     rows,
     mixed,
+    // Only a missing SOC code leaves the mix open.
+    mixedOpen: mixed && healthRun?.status === undefined,
     countedFrom:
       met && met.referenceDate > date && met.start > residence.start
         ? met.start
@@ -1926,8 +1930,14 @@ export const clSwFiveYear = defineRule(
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
     if (!residence?.applicationDate) return noFiveYearDate(L);
     const facts = settlementSalaryRows(filing)!;
-    const { rows, applicationUnknown, mixed, afterCutoff, countedFrom } =
-      fiveYearRows(filing, facts);
+    const {
+      rows,
+      applicationUnknown,
+      mixed,
+      mixedOpen,
+      afterCutoff,
+      countedFrom,
+    } = fiveYearRows(filing, facts);
     const results = rows.map((row) => fiveYearRow(row, filing, facts, L));
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
     const rowsStatus = salaryStatus(results.map((r) => r.status));
@@ -1958,6 +1968,12 @@ export const clSwFiveYear = defineRule(
               `职业或过渡资格未能确定，可能适用：${texts.join('；')}。`,
               `The occupation or transitional eligibility is unconfirmed. Possible rows: ${texts.join('; ')}.`,
             )) +
+        (mixedOpen
+          ? L(
+              '合格期有许可未填 SOC 2020 代码，补填后才能确定是否混有 Table 3 与 Table 3a 职业。',
+              ' A grant in the period has no SOC 2020 code; once it is added, whether the period mixes Table 3 and Table 3a jobs can be settled.',
+            )
+          : '') +
         (doubtful
           ? L(
               `合格期为 SW 21.2(b) 所列职业，但不含 ${cutoff} 前申请获批的许可（SW 21.2(a)）。若 rows A、B 只看职业条件，它们仍是适用的行、因 SW 21.2(a) 不满足而不能按 ${FIVE} 年申请；若以 SW 21.2(a) 为前提，则按上面的 rows C、D 判断。${rowsStatus === 'PASS' ? '原文两种读法结论不同' : `前一种读法不能按 ${FIVE} 年申请，后一种读法还要待上面各项确认`}（PD-653）。`,
@@ -2088,6 +2104,7 @@ function oneOffFacts(ctx: RuleContext) {
       start: basis.occupationStart,
     },
     late,
+    mixedOpen: basis.mixedOpen,
     // Late on the first reading only (PD-662).
     readingsDiffer: lateFirst && !late,
     readsRefusal: ctx.simulationDate > REFORM_FROM && !exempt && !late,
@@ -2215,10 +2232,15 @@ export const clSwOneOff = defineRule(
         L(`${parts.join('；')}。`, `${parts.join('; ')}.`) +
         (mayBeExempt && failed
           ? mixedOnly
-            ? L(
-                '合格期混有 Table 3 与 Table 3a 职业，是否属 SW 21.3、因而不受这一期限限制，原文未写明（PD-654）。',
-                ' The period mixes Table 3 and Table 3a jobs; HC 791 does not say whether that is SW 21.3, which would lift this limit (PD-654).',
-              )
+            ? facts.mixedOpen
+              ? L(
+                  '合格期可能混有 Table 3 与 Table 3a 职业（有许可未填 SOC 2020 代码），是否属 SW 21.3、因而不受这一期限限制，原文未写明（PD-654）。',
+                  ' The period may mix Table 3 and Table 3a jobs (a grant has no SOC 2020 code); HC 791 does not say whether that is SW 21.3, which would lift this limit (PD-654).',
+                )
+              : L(
+                  '合格期混有 Table 3 与 Table 3a 职业，是否属 SW 21.3、因而不受这一期限限制，原文未写明（PD-654）。',
+                  ' The period mixes Table 3 and Table 3a jobs; HC 791 does not say whether that is SW 21.3, which would lift this limit (PD-654).',
+                )
             : L(`若${exempt}。`, ` Unless ${exempt}.`)
           : failed
             ? L(
