@@ -2595,6 +2595,7 @@
 | 3728 | 任务 221 报告补"审核修正（Codex review221-4）"一节（逐条处理表、快照差异、门禁结果），`docs/contracts.md` §22 补本轮四点 | `docs/tasks/reports/221-hc791-review-fixes.md`、`docs/contracts.md` |
 | 3729 | 整理：任务 221 的 PROGRESS 行 3720–3727 与主线任务 220 的 3720 重号，按原顺序顺延为 3721–3728；报告里引用的行号同步更新 | `PROGRESS.md`、`docs/tasks/reports/221-hc791-review-fixes.md` |
 | 3760 | 审核修正（Codex review221-5 问题）：改革栏两条过渡规则在日期证据无法确定 SW 21.2(a) 时，读取问卷为同一递交日、同一组许可保存的"5 年内是否有一段许可在 2025-05-12 前递交申请"答项（新函数 `appliedBeforeAnswer`：答项日期须为改革栏的模拟日，现行栏合格期里核对 SW 21.2(a) 的许可须与改革栏合格期的许可相同；`fiveYearRows` 返回 `appliedGrants`；`appliedBeforeCutoff` 增加 `date` 参数并返回 `answered`）。按答复判定时，FAIL 与 PASS 说明写"按你的答复"。审核复现（两段 6135 2025-06-01 起，CoS 2025-04-01／2028-05-01，£26,000，模拟 2030-06-01）：答"是"由 UNKNOWN 改为 PASS，答"否"改为 FAIL；Table 3a 6112 同样；答项属于其他日期时不读。基线无差异。引擎回归（中英文）；网页回归经组件回调作答，再核对本机草稿、`#s`、`#draft` 的改革栏（中英文） | `packages/engine/src/rules/current-law/skilled-worker.ts`、`packages/engine/src/rules/es-transitional.ts`、`packages/engine/test/es-transitional.test.ts`、`apps/web/test/uk-hc791-215.test.tsx` |
+| 3761 | 审核修正（Codex review221-5 风险 1）：模拟日设为已作答的后续递交日时，网页日期一步的编辑回调改为只改原答项 `later` 里该日的条目（收入、SW 21.2(a)），"是否被拒"改在原答项上（各递交日共用），不再把后续答项写成整组答案覆盖原日期的答复。审核复现（两段 6135，2027-02-01 作答含后续 2027-02-15，再把模拟日改为 2027-02-15、把拒签答项改为"是"再改回"否"）：回到 2027-02-01 后原答项仍在，5 年 2027-02-15、CL-SW-FIVE-YEAR 与 CL-SW-ONE-OFF 均 PASS。基线无差异。网页回归经组件回调编辑，再核对本机草稿、`#s`、`#draft`（中英文） | `apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/test/uk-hc791-215.test.tsx` |
 ## 2026-12-13 任务 222
 
 | # | 改动描述 | 涉及文件 |

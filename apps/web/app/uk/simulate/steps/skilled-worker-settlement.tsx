@@ -162,7 +162,40 @@ export function SkilledWorkerFiveYearFields({
   // a later grant is needed (review221-1 problem 3).
   const { date } = fields;
   const answers = fields.confirmed;
+  // Answers shown from a later filing of answers on another date (a filing
+  // date now chosen as the simulation date) are edited there, keeping the
+  // other date's answers (review221-5 risk 1).
+  const stored = timeline.skilledWorkerFiveYear;
+  const asLater =
+    stored &&
+    stored.date !== date &&
+    stored.later?.some((later) => later.date === date);
   const patch = (change: Partial<SkilledWorkerFiveYear>) => {
+    if (stored && asLater) {
+      const { refused, ...rest } = change;
+      const later = stored
+        .later!.map((entry) =>
+          entry.date === date ? { ...entry, ...rest } : entry,
+        )
+        .filter(
+          (entry) =>
+            entry.appliedBefore !== undefined ||
+            entry.careEarnings !== undefined,
+        );
+      dispatch({
+        type: 'timeline',
+        principal: !!principal,
+        patch: {
+          skilledWorkerFiveYear: {
+            ...stored,
+            // The refusal answered for the first filing holds for all.
+            ...('refused' in change && { refused }),
+            later: later.length ? later : undefined,
+          },
+        },
+      });
+      return;
+    }
     const next = { ...answers, date, ...change };
     dispatch({
       type: 'timeline',

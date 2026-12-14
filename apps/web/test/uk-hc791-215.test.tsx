@@ -1206,4 +1206,56 @@ describe('review221-5', () => {
       }
     },
   );
+
+  // Risk 1: on 2027-02-15, a later filing of the answers given on
+  // 2027-02-01, editing the refusal and the earnings there keeps the
+  // 2027-02-01 answers, which count again once that date is chosen back.
+  test.each(locales)(
+    'risk 1: editing on a later filing keeps the first date (%s)',
+    (locale) => {
+      let draft = base('2027-02-15');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft.timeline.skilledWorkerFiveYear = {
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        later: [{ date: '2027-02-15', careEarnings: true }],
+      };
+      const answer = (id: string, choice: string) => {
+        const dispatch = vi.fn();
+        const element = SkilledWorkerFiveYearFields({
+          form: form(draft, locale, dispatch),
+        });
+        (node(element, id)!.props.onChange as (event: unknown) => void)({
+          target: { value: choice },
+        });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      answer('sw-five-year-refused', 'yes');
+      answer('sw-five-year-refused', 'no');
+      answer('sw-five-year-care-earnings', 'no');
+      answer('sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        later: [{ date: '2027-02-15', careEarnings: true }],
+      });
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-01' });
+      const read = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+    },
+  );
 });
