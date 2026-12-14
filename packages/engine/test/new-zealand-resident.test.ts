@@ -4722,9 +4722,11 @@ describe('task 224: no period is confirmed while the validity of the visa is ope
     'zh-CN': '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
     en: 'The special provision supports 24 months; the Australian period runs from the current resident visa grant.',
   };
-  const caveat = {
-    'zh-CN': '须签证在递交日仍有效，这一点尚未确认（见 NZ-P1-2）。',
-    en: 'This needs the visa to be valid on the application date, which is not confirmed (see NZ-P1-2).',
+  // review224-3: stated as a condition.
+  const conditional = {
+    'zh-CN':
+      '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+    en: 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months; the Australian period runs from the current resident visa grant.',
   };
 
   it.each(['zh-CN', 'en'] as const)(
@@ -4742,7 +4744,7 @@ describe('task 224: no period is confirmed while the validity of the visa is ope
       });
       expect(check(open, 'NZ-P1-3')).toMatchObject({
         status: 'UNKNOWN',
-        explanation: `${special[locale]} ${caveat[locale]}`,
+        explanation: conditional[locale],
         pendingDetails: expect.arrayContaining(['PD-545']),
       });
       // Verified to the application date with no lapse: still valid.
@@ -5420,6 +5422,56 @@ describe('task 224: a lapsed visa issued on arrival does not start the Australia
       expect(current.status).toBe('MET');
       expect(current.explanation).toMatch(/24 (个月|months)/);
       expect(current.pendingDetails ?? []).not.toContain('PD-545');
+    },
+  );
+});
+
+// Task 224 (Codex review224-3, suggestion): while the visa's validity is
+// open (SRC-230 RV3.1), NZ-P1-3 states a period only as a condition.
+describe('task 224: NZ-P1-3 states a period as a condition while validity is open', () => {
+  // A resident since 2020 on a visa issued on arrival, verified only to
+  // 2027-05-09; overseas since 2027-05-10, applying on 2027-05-29.
+  const req = (locale: 'zh-CN' | 'en'): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2028-01-01',
+    trips: [{ departed: '2027-05-10' }],
+  });
+  const arrival: Prv = {
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2020-01-01',
+    firstAustralianPrvVisaOn: '2020-01-01',
+    australianPrvVerifiedOn: '2027-05-09',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'puts the open validity before the 12 months (%s)',
+    (locale) => {
+      expect(
+        check(
+          travel(
+            {
+              action: 'variation',
+              variationBasis: 'ordinary',
+              currentlyInNz: false,
+              conditionsCompliedWithToDate: true,
+            },
+            req(locale),
+            arrival,
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        explanation:
+          locale === 'en'
+            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, presence or tax residence supports 12 months.'
+            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，在境或税务证明支持 12 个月。',
+        pendingDetails: expect.arrayContaining(['PD-545']),
+      });
     },
   );
 });

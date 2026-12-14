@@ -1124,6 +1124,8 @@ function travelPath(
     // A visa no longer valid cannot be varied for any period (RV3.1); a new
     // resident visa after expiry is assessed under RV4. While its validity is
     // open, no period is confirmed either.
+    // While the visa's validity is open, a period is stated as a condition.
+    const ifValid = valid === undefined && months !== undefined;
     const longerCheck = ctx.check(
       'NZ-P1-3',
       '较长及特别旅行期限',
@@ -1144,22 +1146,30 @@ function travelPath(
           : '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。'
         : restricted === true
           ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
-          : extended && long
-            ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
-            : ordinary && long
-              ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
-              : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。',
+          : `${ifValid ? '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，' : ''}${
+              extended && long
+                ? `特别条款支持 ${travel.extendedMonths} 个月，澳洲条款从当前居民签获批日起算。`
+                : ordinary && long
+                  ? `在境或税务证明支持 ${travel.annualMonths} 个月。`
+                  : '核对在境天数、税务、旧投资类、澳籍或澳永居首次变更、公民伴侣或海外外派的书面证明。AIP 单独适用 RV3.15 待确认。'
+            }`,
       valid === false
         ? australian
           ? `The resident visa issued on arrival on an Australian basis ended on ${lapsedOn}, so its travel conditions cannot be varied for any period. A new resident visa can be granted on your next arrival on that basis.`
           : 'The resident visa is no longer valid, so its travel conditions cannot be varied for any period. Apply again for a resident visa under RV4.'
         : restricted === true
           ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
-          : extended && long
-            ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
-            : ordinary && long
-              ? `Presence or tax residence supports ${travel.annualMonths} months.`
-              : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
+          : ifValid
+            ? `Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, ${
+                extended && long
+                  ? `the special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+                  : `presence or tax residence supports ${travel.annualMonths} months.`
+              }`
+            : extended && long
+              ? `The special provision supports ${travel.extendedMonths} months; the Australian period runs from the current resident visa grant.`
+              : ordinary && long
+                ? `Presence or tax residence supports ${travel.annualMonths} months.`
+                : 'Check presence, tax residence, legacy investment, first Australian variation, written partner support or documented secondment. RV3.15 does not expressly cover AIP.',
       'PD-221',
     );
     // Whether the resident time on an earlier visa issued on arrival counts
@@ -1202,6 +1212,7 @@ function travelPath(
     const validityNote =
       valid === undefined &&
       long !== false &&
+      months === undefined &&
       ctx.L(
         '须签证在递交日仍有效，这一点尚未确认（见 NZ-P1-2）。',
         'This needs the visa to be valid on the application date, which is not confirmed (see NZ-P1-2).',
@@ -1226,26 +1237,20 @@ function travelPath(
       sponsoredNote,
       heldBeforeNote,
     ].filter(Boolean);
+    const basisPending =
+      notes.some((note) => note && note !== validityNote) ||
+      ((validityNote || ifValid) && validityOpen);
     checks.push(
       withCommitmentReadings(
-        notes.length
-          ? {
-              ...longerCheck,
-              explanation: [longerCheck.explanation, ...notes].join(' '),
-              pendingDetails: [
-                ...new Set([
-                  ...(longerCheck.pendingDetails ?? []),
-                  ...(openNote ||
-                  ordinaryNote ||
-                  sponsoredNote ||
-                  heldBeforeNote ||
-                  (validityNote && validityOpen)
-                    ? ['PD-545']
-                    : []),
-                ]),
-              ],
-            }
-          : longerCheck,
+        {
+          ...longerCheck,
+          explanation: [longerCheck.explanation, ...notes].join(' '),
+          ...(basisPending && {
+            pendingDetails: [
+              ...new Set([...(longerCheck.pendingDetails ?? []), 'PD-545']),
+            ],
+          }),
+        },
         readings,
       ),
     );
