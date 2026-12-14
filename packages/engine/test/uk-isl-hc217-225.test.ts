@@ -433,6 +433,10 @@ describe('task 227: the note for a grant without a CoS date after the deletion',
     );
   const cites = (locale: Locale, ...ids: string[]) =>
     ids.join(locale === 'en' ? ', ' : '、');
+  const general = (locale: Locale, ...ids: string[]) =>
+    locale === 'en'
+      ? `ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${cites(locale, ...ids)}).`
+      : `最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${cites(locale, ...ids)}）。`;
 
   test.each(locales)('%s', (locale) => {
     for (const from of ['2027-01-01', '2028-01-15']) {
@@ -445,15 +449,11 @@ describe('task 227: the note for a grant without a CoS date after the deletion',
           : `最近一次许可未填 CoS 签发日，起始日 ${from} 在 HC 791 删除清单（2027-01-01）当日或之后：可能凭删除前签发的 CoS 按当时的清单获批，也可能按 HC 791 的 SW 11.1–11.2 获批，仅凭起始日不能确定，ISL 资格待确认。请补填 CoS 签发日，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${cites(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019', 'SRC-814 APP SW9', 'APP SW14–SW15')}）。`,
       );
     }
-    const general = (...ids: string[]) =>
-      locale === 'en'
-        ? `ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, ${cites(locale, ...ids)}).`
-        : `最近一次许可的 ISL 资格待确认。请核对 CoS 签发日、岗位和工作地区，或确认最近一次许可的担保记录（SW 24.3 rows B/D，${cites(locale, ...ids)}）。`;
     // The day before the deletion: unchanged.
     const before = salary(locale, '1232', '2026-12-31');
     expect(before?.status).toBe('UNKNOWN');
     expect(before?.assumptions).toContain(
-      general('SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019'),
+      general(locale, 'SRC-060 APP ISL1', 'SRC-816 APP ISL1–ISL2', 'SRC-019'),
     );
     // A CoS date: unchanged.
     const dated = salary(
@@ -464,6 +464,21 @@ describe('task 227: the note for a grant without a CoS date after the deletion',
       '2026-06-01',
     );
     expect(dated?.status).toBe('UNKNOWN');
-    expect(dated?.assumptions).toContain(general('SRC-019'));
+    expect(dated?.assumptions).toContain(general(locale, 'SRC-019'));
+  });
+
+  // review227-1 suggestion 2: a grant started after the deletion on a CoS
+  // issued before it is assessed under the list then in force (SRC-019);
+  // 6135's CQC condition leaves it open with the general note, not the new
+  // one.
+  test.each(locales)('a CoS issued before the deletion (%s)', (locale) => {
+    const earlierCos = salary(locale, '6135', '2027-02-01', '2026-12-15');
+    expect(earlierCos?.status).toBe('UNKNOWN');
+    expect(earlierCos?.assumptions).toContain(general(locale, 'SRC-019'));
+    expect(earlierCos?.assumptions?.join(' ')).not.toContain(
+      locale === 'en'
+        ? 'on or after HC 791 deleted the list'
+        : '在 HC 791 删除清单',
+    );
   });
 });

@@ -6531,4 +6531,40 @@ describe('task 227: the special period note follows the basis', () => {
           : '特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
     });
   });
+
+  // review227-1 suggestion 1: while the validity on the application date is
+  // open the period is stated as a condition, still with the Australian half
+  // on that basis. Issued on arrival on 2026-10-01 and verified only to
+  // 2027-05-09; away from 2027-05-10, applying from overseas on 2027-05-29.
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps the Australian half while the validity is open (%s)',
+    (locale) => {
+      const open = travel(
+        {
+          ...variation,
+          variationBasis: 'australian',
+          previouslyUsedAustralianVariation: false,
+          currentlyInNz: false,
+        },
+        {
+          ...req(locale),
+          travelConditionsEnd: '2027-06-01',
+          trips: [{ departed: '2027-05-10' }],
+        },
+        {
+          ...prvReady,
+          australianPrvBasis: 'on-arrival',
+          australianPrvGrantedOn: '2026-10-01',
+          australianPrvVerifiedOn: '2027-05-09',
+        },
+      );
+      expect(check(open, 'NZ-P1-3')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation:
+          locale === 'en'
+            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+      });
+    },
+  );
 });
