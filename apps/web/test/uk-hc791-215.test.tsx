@@ -926,3 +926,86 @@ describe('review221-2', () => {
     },
   );
 });
+
+// Codex review of task 221, round 3 (review221-3).
+describe('review221-3', () => {
+  const node = (
+    element: unknown,
+    id: string,
+  ): { props: Record<string, unknown> } | undefined => {
+    if (Array.isArray(element))
+      return element.map((child) => node(child, id)).find(Boolean);
+    if (!element || typeof element !== 'object') return undefined;
+    const props = (element as { props?: Record<string, unknown> }).props;
+    if (props?.id === id && props.onChange)
+      return element as { props: Record<string, unknown> };
+    const children = props?.children;
+    for (const child of Array.isArray(children) ? children : [children]) {
+      const found = node(child, id);
+      if (found) return found;
+    }
+    return undefined;
+  };
+
+  // Problem 1: after a "no" on the earnings for 2027-02-01, the engine checks
+  // 2027-02-15; its earnings are asked as a later filing and kept apart.
+  test.each(locales)(
+    'problem 1: the later filing the engine checks is asked (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      const render = (dispatch = vi.fn()) =>
+        SkilledWorkerFiveYearFields({ form: form(draft, locale, dispatch) });
+      const answer = (id: string, value: string) => {
+        const dispatch = vi.fn();
+        (
+          node(render(dispatch), id)!.props.onChange as (event: unknown) => void
+        )({ target: { value } });
+        draft = draftReducer(draft, dispatch.mock.calls[0][0]);
+      };
+      const later = 'sw-five-year-later-0-care-earnings';
+      answer('sw-five-year-refused', 'no');
+      expect(node(render(), later)).toBeUndefined();
+      answer('sw-five-year-care-earnings', 'no');
+      expect(node(render(), later)).toBeDefined();
+      expect(renderToStaticMarkup(<>{render()}</>)).toContain('2027-02-15');
+      answer(later, 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        later: [{ date: '2027-02-15', careEarnings: true }],
+      });
+      expect(node(render(), 'sw-five-year-care-earnings')!.props.value).toBe(
+        'no',
+      );
+      const read = readBacks(draft, locale, ['CL-SW-FIVE-YEAR']);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [{ id: 'CL-SW-FIVE-YEAR', status: 'PASS' }],
+      });
+    },
+  );
+
+  // Problem 1: on 2027-01-26, before the reform date, the engine checks row
+  // A on 2027-02-01, so the earnings question is asked for that date.
+  test.each(locales)(
+    'problem 1: a candidate after the reform date is asked (%s)',
+    (locale) => {
+      const draft = base('2027-01-26');
+      draft.timeline.episodes = [
+        job('2022-01-15', '2027-01-31', 23000, '6135'),
+        job('2027-02-01', '2030-01-31', 29000, '6135'),
+      ];
+      const markup = renderToStaticMarkup(
+        <>{SkilledWorkerFiveYearFields({ form: form(draft, locale) })}</>,
+      );
+      expect(markup).toContain('id="sw-five-year-care-earnings"');
+      expect(markup).toContain('2027-02-01');
+      expect(markup).not.toContain('id="sw-five-year-refused"');
+    },
+  );
+});

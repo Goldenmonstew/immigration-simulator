@@ -135,6 +135,15 @@ export interface SkilledWorkerFiveYear {
   appliedBefore?: boolean;
   /** SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the sponsor in the 12 months ending on `date`. */
   careEarnings?: boolean;
+  /** The answers for the later filing dates these answers move the 5-year candidate to, in order. */
+  later?: SkilledWorkerFiveYearLater[];
+}
+
+/** SW 21.2(a) and row A answers for a later filing date (`SkilledWorkerFiveYear`). */
+export interface SkilledWorkerFiveYearLater {
+  date: IsoDate;
+  appliedBefore?: boolean;
+  careEarnings?: boolean;
 }
 
 export interface SkilledWorkerRowE {

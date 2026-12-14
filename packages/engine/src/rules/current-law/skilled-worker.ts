@@ -42,6 +42,7 @@ import type {
   ImmigrationEpisode,
   PersonTimeline,
   IsoDate,
+  SkilledWorkerFiveYear,
   RuleContext,
   RuleId,
   RuleOutcome,
@@ -1534,11 +1535,20 @@ export function fiveYearBasis(ctx: RuleContext) {
   };
 }
 
-/** The answers given for an application on `date` (task 189 design). */
-const fiveYearAnswers = (timeline: PersonTimeline, date: IsoDate) =>
-  timeline.skilledWorkerFiveYear?.date === date
-    ? timeline.skilledWorkerFiveYear
-    : undefined;
+/**
+ * The answers given for an application on `date` (task 189 design): the
+ * first filing's, or a later one's the candidate moved to (review221-3
+ * problem 1).
+ */
+const fiveYearAnswers = (
+  timeline: PersonTimeline,
+  date: IsoDate,
+): Omit<SkilledWorkerFiveYear, 'later'> | undefined => {
+  const answers = timeline.skilledWorkerFiveYear;
+  return answers?.date === date
+    ? answers
+    : answers?.later?.find((later) => later.date === date);
+};
 
 /** `ctx` without the HC 791 answers. */
 const unanswered = (ctx: RuleContext): RuleContext =>
@@ -2327,7 +2337,11 @@ export const clSwResidence10Y = defineRule(
  * The HC 791 questions for an application on `date` (questionnaire, sharing
  * and engine): a refusal since the reform date where CL-SW-ONE-OFF reads it
  * (oneOffFacts), and, when the 5-year period is complete, the SW 21.2(a)
- * application date and the row A earnings.
+ * application date and the row A earnings. They are asked for the filing
+ * the engine checks, which can follow the simulation date, also across the
+ * reform date; when answers move the candidate on, the later filing's
+ * questions follow in `later`, each kept apart from the earlier answers
+ * (review221-3 problem 1).
  */
 export function skilledWorkerFiveYearFields(
   timeline: PersonTimeline,
@@ -2336,30 +2350,61 @@ export function skilledWorkerFiveYearFields(
   // The permissions as evaluate reads them: a further grant replaces the
   // earlier one (task 221, problem 1).
   const granted = replaceSuperseded(timeline);
-  if (!onSkilledWorker(granted, date) || !underEarnedSettlementRules(date))
-    return undefined;
+  if (!onSkilledWorker(granted, date)) return undefined;
   // Asked for the filing the engine checks (review221-1 problem 3), and,
   // like that date, without their own answers, so answering one question
   // does not change which are asked (review221-2 problem 2).
   const ctx = unanswered({ timeline: granted, simulationDate: date });
   const answered = answersDate(ctx);
-  const { filing } = atFiveYearFiling(ctx);
-  const basis =
-    skilledWorkerResidence(ctx)?.applicationDate === date
+  if (!underEarnedSettlementRules(answered)) return undefined;
+  const complete = skilledWorkerResidence(ctx)?.applicationDate === date;
+  const asked = (filing: RuleContext) => {
+    const basis = complete
       ? fiveYearRows(filing, settlementSalaryRows(filing)!)
       : undefined;
+    return {
+      appliedBefore: !!basis?.asksApplied,
+      careEarnings: !!basis?.rows.includes('A'),
+    };
+  };
   const fields = {
     refused: !!oneOffFacts(ctx).readsRefusal,
-    appliedBefore: !!basis?.asksApplied,
-    careEarnings: !!basis?.rows.includes('A'),
+    ...asked(atFiveYearFiling(ctx).filing),
   };
-  return fields.refused || fields.appliedBefore || fields.careEarnings
-    ? {
-        ...fields,
-        date: answered,
-        confirmed: fiveYearAnswers(timeline, answered),
-      }
-    : undefined;
+  if (!fields.refused && !fields.appliedBefore && !fields.careEarnings)
+    return undefined;
+  const first = timeline.skilledWorkerFiveYear;
+  // Each answered filing the engine moves on from asks again for the next.
+  const later: (ReturnType<typeof asked> & {
+    date: IsoDate;
+    confirmed?: ReturnType<typeof fiveYearAnswers>;
+  })[] = [];
+  let answers: SkilledWorkerFiveYear | undefined =
+    complete && first?.date === answered ? { ...first, later: [] } : undefined;
+  let previous = answered;
+  while (answers) {
+    const { filing } = atFiveYearFiling({
+      timeline: { ...granted, skilledWorkerFiveYear: answers },
+      simulationDate: date,
+    });
+    const next = filing.simulationDate;
+    if (next <= previous || !underEarnedSettlementRules(next)) break;
+    const questions = asked(filing);
+    if (!questions.appliedBefore && !questions.careEarnings) break;
+    const confirmed = first?.later?.find((entry) => entry.date === next);
+    later.push({ ...questions, date: next, confirmed });
+    answers = confirmed && {
+      ...answers,
+      later: [...(answers.later ?? []), confirmed],
+    };
+    previous = next;
+  }
+  return {
+    ...fields,
+    date: answered,
+    confirmed: fiveYearAnswers(timeline, answered),
+    later,
+  };
 }
 
 /** The HC 791 answers kept while the questions still apply on `date`. */
@@ -2368,23 +2413,28 @@ export function activeSkilledWorkerFiveYear(
   date: IsoDate,
 ): PersonTimeline['skilledWorkerFiveYear'] {
   const answer = timeline.skilledWorkerFiveYear;
-  const fields =
-    answer &&
-    skilledWorkerFiveYearFields(timeline, date) &&
-    skilledWorkerFiveYearFields(timeline, answer.date);
-  if (!fields) return undefined;
-  const kept = {
-    refused: fields.refused ? answer.refused : undefined,
-    appliedBefore: fields.appliedBefore ? answer.appliedBefore : undefined,
-    careEarnings: fields.careEarnings ? answer.careEarnings : undefined,
-  };
-  return Object.values(kept).some((value) => value !== undefined)
-    ? {
-        date: answer.date,
-        ...Object.fromEntries(
-          Object.entries(kept).filter(([, value]) => value !== undefined),
-        ),
-      }
+  const now = answer && skilledWorkerFiveYearFields(timeline, date);
+  const fields = now && skilledWorkerFiveYearFields(timeline, answer.date);
+  if (!answer || !now || !fields) return undefined;
+  const pick = (
+    asked: Partial<
+      Record<'refused' | 'appliedBefore' | 'careEarnings', boolean>
+    >,
+    given: Omit<SkilledWorkerFiveYear, 'later' | 'date'>,
+  ) =>
+    Object.fromEntries(
+      (['refused', 'appliedBefore', 'careEarnings'] as const).flatMap((key) =>
+        asked[key] && given[key] !== undefined ? [[key, given[key]]] : [],
+      ),
+    );
+  const kept = pick(fields, answer);
+  // Later filings' answers stay while their questions are asked.
+  const later = now.later.flatMap(({ date: on, confirmed, ...asked }) => {
+    const values = confirmed ? pick(asked, confirmed) : {};
+    return Object.keys(values).length ? [{ date: on, ...values }] : [];
+  });
+  return Object.keys(kept).length || later.length
+    ? { date: answer.date, ...kept, ...(later.length && { later }) }
     : undefined;
 }
 

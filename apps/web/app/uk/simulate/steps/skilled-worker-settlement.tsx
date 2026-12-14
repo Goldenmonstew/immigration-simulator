@@ -1,11 +1,13 @@
 'use client';
 
+import { Fragment } from 'react';
 import { skilledWorkerChildBirthFields } from '@uk-immigration/engine';
 import type {
   ImmigrationEpisode,
   PersonTimeline,
   SkilledWorkerChildBirth,
   SkilledWorkerFiveYear,
+  SkilledWorkerFiveYearLater,
   SkilledWorkerRowE,
 } from '@uk-immigration/engine';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
@@ -233,6 +235,59 @@ export function SkilledWorkerFiveYearFields({
           hint('swFiveYear.careEarningsHint'),
           values,
         )}
+      {fields.later.map((later, index) => {
+        // The answers above move the filing the engine checks to a later
+        // date, asked for here and kept apart (review221-3 problem 1).
+        const set = (change: Partial<SkilledWorkerFiveYearLater>) => {
+          const first = timeline.skilledWorkerFiveYear!;
+          const entry = { ...later.confirmed, date: later.date, ...change };
+          const others = (first.later ?? []).filter(
+            (other) => other.date !== later.date,
+          );
+          const kept =
+            entry.appliedBefore === undefined &&
+            entry.careEarnings === undefined
+              ? others
+              : [...others, entry].sort((a, b) => a.date.localeCompare(b.date));
+          dispatch({
+            type: 'timeline',
+            principal: !!principal,
+            patch: {
+              skilledWorkerFiveYear: {
+                ...first,
+                later: kept.length ? kept : undefined,
+              },
+            },
+          });
+        };
+        const at = { ...values, date: later.date };
+        const id = `${prefix}-later-${index}`;
+        return (
+          <Fragment key={later.date}>
+            <p>{t('swFiveYear.laterDate').replace('{date}', later.date)}</p>
+            {later.appliedBefore &&
+              yesNo(
+                form,
+                `${id}-applied-before`,
+                'swFiveYear.appliedBefore',
+                later.confirmed?.appliedBefore,
+                (appliedBefore) => set({ appliedBefore }),
+                hint('swFiveYear.appliedBeforeHint'),
+                at,
+              )}
+            {later.careEarnings &&
+              yesNo(
+                form,
+                `${id}-care-earnings`,
+                'swFiveYear.careEarnings',
+                later.confirmed?.careEarnings,
+                (careEarnings) => set({ careEarnings }),
+                hint('swFiveYear.careEarningsHint'),
+                at,
+              )}
+          </Fragment>
+        );
+      })}
     </>
   );
 }

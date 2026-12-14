@@ -2776,3 +2776,65 @@ describe('review221-3 risk: a missing SOC code keeps a possible mixed period', (
     );
   });
 });
+
+// Problem 1: a "no" on the earnings moves the candidate to the next grant on
+// 2027-02-15, whose earnings are asked as a later filing, keeping the
+// 2027-02-01 answers; and a candidate after the reform date is asked for
+// even when the simulation date is before it.
+describe('review221-3 problem 1: the filing the engine checks can be answered', () => {
+  const episodes = [
+    sw('2022-02-01', '2027-02-14', 26500, '6135'),
+    sw('2027-02-15', '2030-02-14', 26500, '6135'),
+  ];
+  const first = { date: '2027-02-01', refused: false, careEarnings: false };
+  test.each(locales)('%s: a later filing after a "no"', (locale) => {
+    const fields = skilledWorkerFiveYearFields(
+      timeline({ episodes, skilledWorkerFiveYear: first }),
+      '2027-02-01',
+    );
+    expect(fields).toMatchObject({
+      date: '2027-02-01',
+      careEarnings: true,
+      confirmed: first,
+      later: [{ date: '2027-02-15', careEarnings: true }],
+    });
+    const answered = (careEarnings: boolean) =>
+      current(
+        {
+          episodes,
+          skilledWorkerFiveYear: {
+            ...first,
+            later: [{ date: '2027-02-15', careEarnings }],
+          },
+        },
+        '2027-02-01',
+        locale,
+      );
+    const yes = answered(true);
+    expect(yes).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-15' });
+    expect(rule(yes, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+    expect(answered(false).pathwayYears).toBe(10);
+  });
+  test.each(locales)('%s: a candidate after the reform date', (locale) => {
+    const crossing = [
+      sw('2022-01-15', '2027-01-31', 23000, '6135'),
+      sw('2027-02-01', '2030-01-31', 29000, '6135'),
+    ];
+    expect(
+      skilledWorkerFiveYearFields(
+        timeline({ episodes: crossing }),
+        '2027-01-26',
+      ),
+    ).toMatchObject({ date: '2027-02-01', careEarnings: true, refused: false });
+    const a = current(
+      {
+        episodes: crossing,
+        skilledWorkerFiveYear: { date: '2027-02-01', careEarnings: true },
+      },
+      '2027-01-26',
+      locale,
+    );
+    expect(a).toMatchObject({ pathwayYears: 5, earliestDate: '2027-02-01' });
+    expect(rule(a, 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+  });
+});
