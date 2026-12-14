@@ -1481,8 +1481,16 @@ test('task 224 flags an arrival visa granted after the simulation date and gives
     );
     expect(monthsOf(input)).toBe('12');
   }
-  // On the simulation date itself, the 24 months apply.
-  expect(monthsOf(withGrant('2026-11-23'))).toBe('24');
+  // On the simulation date itself, the 24 months apply to someone first a
+  // resident on it (review224-2: earlier resident time leaves them open).
+  expect(
+    monthsOf(
+      withAnswers(withGrant('2026-11-23'), {
+        firstArrival: '2026-11-23',
+        residentVisa: { granted: '2026-11-23', category: 'general' },
+      }),
+    ),
+  ).toBe('24');
 });
 
 test('task 161 accepts a recorded open trip in a completed draft and in a v1 link', () => {

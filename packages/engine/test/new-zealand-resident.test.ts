@@ -3947,8 +3947,25 @@ describe('task 224: the Australian variation counts from the grant of the curren
     'gives 24 months within the period of the latest visa issued on arrival (%s)',
     (locale) => {
       const req = settled(locale);
+      // review224-2: a resident since 2020 before it, so whether that time
+      // counts under RV3.20.1(b)(i) is open; 12 months are confirmed.
       expect(
         outcome(travel(australianBasis, req, onArrival('2026-10-01'))),
+      ).toEqual({ longer: 'MET', months: 12, open: true });
+      // First a resident on it: 24 months.
+      expect(
+        outcome(
+          travel(
+            australianBasis,
+            {
+              ...req,
+              firstArrival: '2026-10-01',
+              residentVisa: { granted: '2026-10-01', category: 'general' },
+              trips: [],
+            },
+            onArrival('2026-10-01'),
+          ),
+        ),
       ).toEqual({ longer: 'MET', months: 24, open: false });
       // The same visa since 2025-01-01: past its 24 months.
       expect(
@@ -4017,7 +4034,20 @@ describe('task 224: the Australian variation counts from the grant of the curren
         months: undefined,
         open: true,
       });
-      expect(outcome(travel(fewDays, short, onArrival('2027-05-01')))).toEqual({
+      // The questionnaire's resident visa is that latest one, so no earlier
+      // resident time is recorded (review224-2).
+      expect(
+        outcome(
+          travel(
+            fewDays,
+            {
+              ...short,
+              residentVisa: { granted: '2027-05-01', category: 'general' },
+            },
+            onArrival('2027-05-01'),
+          ),
+        ),
+      ).toEqual({
         longer: 'MET',
         months: 24,
         open: false,
@@ -4387,14 +4417,15 @@ describe('task 224: the Australian period runs 24 calendar months from a grant o
   it.each(['zh-CN', 'en'] as const)(
     'gives 24 months up to the same day two years on, across a leap day (%s)',
     (locale) => {
-      // 2023-05-29 to 2025-05-29 is 731 days but exactly 24 months.
+      // 2023-05-29 to 2025-05-29 is 731 days but exactly 24 months. First a
+      // resident on that visa (review224-2: no earlier resident time).
       const at = (simulationDate: string): Partial<NzFullRequest> => ({
         simulationDate,
         locale,
-        firstArrival: '2020-01-01',
-        residentVisa: { granted: '2020-01-01', category: 'general' },
+        firstArrival: '2023-05-29',
+        residentVisa: { granted: '2023-05-29', category: 'general' },
         travelConditionsEnd: '2026-01-01',
-        trips: [{ departed: '2023-05-01', returned: '2023-05-29' }],
+        trips: [],
       });
       expect(
         monthsOf(
@@ -4572,15 +4603,25 @@ describe('task 224: the Australian period stays open without a usable grant date
           explanation: `${ordinary[locale]} ${note[locale]}`,
           pendingDetails: ['PD-545'],
         });
-      // Used once already, or granted within the period: nothing is open.
-      for (const [t, pr] of [
+      // Used once already, or granted within the period to someone first a
+      // resident on it: nothing is open.
+      for (const [t, pr, at] of [
         [
           { ...australianBasis, previouslyUsedAustralianVariation: true },
           arrival(),
+          req(locale),
         ],
-        [australianBasis, arrival('2026-10-01')],
+        [
+          australianBasis,
+          arrival('2026-10-01'),
+          {
+            ...req(locale),
+            firstArrival: '2026-10-01',
+            residentVisa: { granted: '2026-10-01', category: 'general' },
+          },
+        ],
       ] as const) {
-        const longer = check(travel(t, req(locale), pr), 'NZ-P1-3');
+        const longer = check(travel(t, at, pr), 'NZ-P1-3');
         expect(longer.status).toBe('MET');
         expect(longer.explanation).not.toContain(note[locale]);
         expect(longer.pendingDetails ?? []).not.toContain('PD-545');
@@ -4957,6 +4998,92 @@ describe('task 224: a visa issued on arrival cannot use the sponsored partnershi
         pendingDetails: expect.arrayContaining(['PD-545']),
       });
       expect(/(?:支持|supports) (\d+)/.exec(open.explanation)?.[1]).toBe('12');
+    },
+  );
+});
+
+// Task 224 (Codex review224-2, risk): RV3.20.1(b)(i) sends Australian
+// citizens and residents who have held a resident visa for over 24 months to
+// RV3.5, RV3.10 or a permanent resident visa, without saying whether time
+// before the current visa counts (SRC-230 and SRC-677 RV3.20.1; PD-545).
+describe('task 224: earlier resident time leaves the Australian period open', () => {
+  const australianBasis: Travel = {
+    action: 'variation',
+    variationBasis: 'australian',
+    previouslyUsedAustralianVariation: false,
+    currentlyInNz: true,
+    conditionsCompliedWithToDate: true,
+  };
+  // A resident on arrival from the first visa until leaving on 2026-09-01,
+  // and on a new visa issued on arrival from 2026-10-01.
+  const req = (
+    locale: 'zh-CN' | 'en',
+    first: string,
+  ): Partial<NzFullRequest> => ({
+    simulationDate: '2027-05-29',
+    locale,
+    firstArrival: first,
+    residentVisa: { granted: '2026-10-01', category: 'general' },
+    travelConditionsEnd: '2028-10-01',
+    trips: [{ departed: '2026-09-01', returned: '2026-10-01' }],
+  });
+  const arrival = (first: string): Prv => ({
+    ...prvReady,
+    australianPrvBasis: 'on-arrival',
+    australianPrvGrantedOn: '2026-10-01',
+    firstAustralianPrvVisaOn: first,
+    australianPrvVerifiedOn: '2027-05-29',
+  });
+  const note = {
+    'zh-CN':
+      'RV3.20.1 写明已持有居民签证超过 24 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（2020-01-01 起），特别期限能否适用待定。',
+    en: 'RV3.20.1 sends those who have held a resident visa for over 24 months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from 2020-01-01), so the special period is open.',
+  };
+
+  it.each(['zh-CN', 'en'] as const)(
+    'keeps 12 months and notes the special period as open (%s)',
+    (locale) => {
+      expect(
+        check(
+          travel(
+            australianBasis,
+            req(locale, '2020-01-01'),
+            arrival('2020-01-01'),
+          ),
+          'NZ-P1-3',
+        ),
+      ).toMatchObject({
+        status: 'MET',
+        explanation: `${
+          locale === 'en'
+            ? 'Presence or tax residence supports 12 months.'
+            : '在境或税务证明支持 12 个月。'
+        } ${note[locale]}`,
+        pendingDetails: ['PD-545'],
+      });
+      // First a resident under 24 months ago: 24 months on any reading.
+      const recent = check(
+        travel(
+          australianBasis,
+          req(locale, '2025-09-01'),
+          arrival('2025-09-01'),
+        ),
+        'NZ-P1-3',
+      );
+      expect(recent).toMatchObject({ status: 'MET' });
+      expect(recent.explanation).toMatch(/24 (个月|months)/);
+      expect(recent.pendingDetails ?? []).not.toContain('PD-545');
+      // Used once already: excluded on any reading, nothing open.
+      const used = check(
+        travel(
+          { ...australianBasis, previouslyUsedAustralianVariation: true },
+          req(locale, '2020-01-01'),
+          arrival('2020-01-01'),
+        ),
+        'NZ-P1-3',
+      );
+      expect(used.explanation).not.toContain(note[locale]);
+      expect(used.pendingDetails ?? []).not.toContain('PD-545');
     },
   );
 });

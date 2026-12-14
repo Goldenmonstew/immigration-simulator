@@ -868,7 +868,23 @@ function travelPath(
       t.previouslyUsedAustralianVariation === undefined
         ? undefined
         : !t.previouslyUsedAustralianVariation;
-    const australianVariation = all(inAustralianPeriod, notUsedBefore);
+    // RV3.20.1(b)(i) sends those who have held a resident visa for over 24
+    // months elsewhere without saying whether time before the current visa
+    // counts (PD-545): open for a resident before it whose first resident
+    // day is over 24 months back.
+    const heldBefore =
+      australian &&
+      currentGrant &&
+      firstResident &&
+      firstResident < currentGrant &&
+      ctx.date > addMonths(firstResident, travel.extendedMonths)
+        ? firstResident
+        : undefined;
+    const australianVariation = all(
+      inAustralianPeriod,
+      notUsedBefore,
+      heldBefore ? undefined : true,
+    );
     const basis = t.variationBasis;
     // RV3.20.5(a)(i) needs the current resident visa to have been granted on
     // the partnership, which one issued on arrival on an Australian basis was
@@ -1121,7 +1137,20 @@ function travelPath(
         '须签证在递交日仍有效，这一点尚未确认（见 NZ-P1-2）。',
         'This needs the visa to be valid on the application date, which is not confirmed (see NZ-P1-2).',
       );
-    const notes = [validityNote, openNote, sponsoredNote].filter(Boolean);
+    const heldBeforeNote =
+      basis === 'australian' &&
+      heldBefore &&
+      turnsOn(all(inAustralianPeriod, notUsedBefore)) &&
+      ctx.L(
+        `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请，但没有说明当前签证之前所持签证的时间是否计入；你在当前到埠签证之前已是居民（${heldBefore} 起），特别期限能否适用待定。`,
+        `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa, without saying whether time before the current visa counts. You were a resident before your current visa issued on arrival (from ${heldBefore}), so the special period is open.`,
+      );
+    const notes = [
+      validityNote,
+      openNote,
+      sponsoredNote,
+      heldBeforeNote,
+    ].filter(Boolean);
     checks.push(
       withCommitmentReadings(
         notes.length
@@ -1133,6 +1162,7 @@ function travelPath(
                   ...(longerCheck.pendingDetails ?? []),
                   ...(openNote ||
                   sponsoredNote ||
+                  heldBeforeNote ||
                   (validityNote && validityOpen)
                     ? ['PD-545']
                     : []),
