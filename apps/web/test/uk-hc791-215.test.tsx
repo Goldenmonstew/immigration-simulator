@@ -1336,4 +1336,52 @@ describe('review221-6', () => {
       }
     },
   );
+
+  // Risk: answered on 2027-02-01 with the earnings "no", the questionnaire
+  // asks next for 2027-02-15; moving the simulation date there and
+  // answering it for the first time adds that filing's answer and keeps the
+  // 2027-02-01 answers, which count again once that date is chosen back.
+  test.each(locales)(
+    'risk: a first answer on a later filing keeps the first date (%s)',
+    (locale) => {
+      let draft = base('2027-02-01');
+      draft.timeline.episodes = [
+        job('2022-02-01', '2027-02-14', 26500, '6135'),
+        job('2027-02-15', '2030-02-14', 26500, '6135'),
+      ];
+      draft = answerOn(draft, locale, 'sw-five-year-refused', 'no');
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'no');
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-15' });
+      draft = answerOn(draft, locale, 'sw-five-year-care-earnings', 'yes');
+      expect(draft.timeline.skilledWorkerFiveYear).toEqual({
+        date: '2027-02-01',
+        refused: false,
+        careEarnings: false,
+        later: [{ date: '2027-02-15', careEarnings: true }],
+      });
+      const at15 = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(at15).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+      draft = draftReducer(draft, { type: 'date', date: '2027-02-01' });
+      const read = readBacks(draft, locale, [
+        'CL-SW-FIVE-YEAR',
+        'CL-SW-ONE-OFF',
+      ]);
+      expect(read).toMatchObject({
+        pathwayYears: 5,
+        rules: [
+          { id: 'CL-SW-FIVE-YEAR', status: 'PASS' },
+          { id: 'CL-SW-ONE-OFF', status: 'PASS' },
+        ],
+      });
+    },
+  );
 });

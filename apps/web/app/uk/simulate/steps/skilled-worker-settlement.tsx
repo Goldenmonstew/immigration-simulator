@@ -165,23 +165,35 @@ export function SkilledWorkerFiveYearFields({
   // Answers shown from a later filing of answers on another date (a filing
   // date now chosen as the simulation date) are edited there, keeping the
   // other date's answers (review221-5 risk 1).
+  // So are answers for a later filing the stored answers move on to, still
+  // unanswered (review221-6 risk).
   const stored = timeline.skilledWorkerFiveYear;
   const asLater =
     stored &&
     stored.date !== date &&
-    stored.later?.some((later) => later.date === date);
+    (stored.later?.some((later) => later.date === date) ||
+      skilledWorkerFiveYearQuestions(
+        timeline,
+        stored.date,
+        principal ? form.draft.principalScreening : active.screening,
+      )?.later.some((later) => later.date === date));
   const patch = (change: Partial<SkilledWorkerFiveYear>) => {
     if (stored && asLater) {
       const { refused, ...rest } = change;
-      const later = stored
-        .later!.map((entry) =>
-          entry.date === date ? { ...entry, ...rest } : entry,
-        )
+      const entries = stored.later ?? [];
+      const later = (
+        entries.some((entry) => entry.date === date)
+          ? entries.map((entry) =>
+              entry.date === date ? { ...entry, ...rest } : entry,
+            )
+          : [...entries, { date, ...rest }]
+      )
         .filter(
           (entry) =>
             entry.appliedBefore !== undefined ||
             entry.careEarnings !== undefined,
-        );
+        )
+        .sort((a, b) => a.date.localeCompare(b.date));
       dispatch({
         type: 'timeline',
         principal: !!principal,
