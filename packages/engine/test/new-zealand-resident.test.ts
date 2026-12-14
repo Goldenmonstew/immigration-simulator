@@ -6337,3 +6337,55 @@ describe('task 224: NZ-P2-2 shows the ceiling of a bounded portion', () => {
     },
   );
 });
+
+// Task 224 (review224-6, coordinator addition): where the visa issued on
+// arrival has lapsed and the holder is overseas, NZ-P1-2 says why it cannot be
+// varied (SRC-230 RV3.1; SRC-575) instead of the general rule.
+describe('task 224: NZ-P1-2 states the lapse of a visa issued on arrival', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'names the lapse date and the absence (%s)',
+    (locale) => {
+      const valid = check(
+        travel(
+          {
+            action: 'variation',
+            variationBasis: 'australian',
+            previouslyUsedAustralianVariation: false,
+            currentlyInNz: false,
+            conditionsCompliedWithToDate: true,
+          },
+          {
+            simulationDate: '2027-05-29',
+            locale,
+            firstArrival: '2026-10-01',
+            residentVisa: { granted: '2026-10-01', category: 'general' },
+            travelConditionsEnd: '2028-10-01',
+            trips: [{ departed: '2027-05-10' }],
+          },
+          {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-10-01',
+            firstAustralianPrvVisaOn: '2026-10-01',
+            australianPrvLapsedOn: '2027-05-10',
+          },
+        ),
+        'NZ-P1-2',
+      );
+      expect(valid).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          locale === 'en'
+            ? 'The resident visa issued on arrival on an Australian basis ended on 2027-05-10, and you are overseas when applying, so its travel conditions cannot be varied.'
+            : '凭澳大利亚身份到埠获发的居民签证已于 2027-05-10 失效，递交时你在境外，不能再变更旅行条件。',
+        sources: [
+          { srcId: 'SRC-230', locator: 'RV3.1, RV3.5, RV3.10, RV3.15' },
+          {
+            srcId: 'SRC-575',
+            locator: 'While you are in New Zealand → Travel',
+          },
+        ],
+      });
+    },
+  );
+});

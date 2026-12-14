@@ -1252,14 +1252,26 @@ function travelPath(
         months,
       });
     });
+    // A visa issued on arrival that has lapsed, with the holder overseas:
+    // say so rather than the general rule.
+    const arrivalLapsed = valid === false && !!australian;
     const validCheck = ctx.check(
       'NZ-P1-2',
       '有效居民签证与旅行变更',
       'Valid residence and variation',
       all(valid, any(r.onshore, long)),
-      ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
-      `境内有效居民至少可变更 ${travel.shortDays} 天；境外须无禁令、持续履约并符合较长期限。一般延长 ${travel.annualMonths} 个月。`,
-      `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
+      arrivalLapsed
+        ? [
+            ...ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
+            ...ref('SRC-575', 'While you are in New Zealand → Travel'),
+          ]
+        : ref('SRC-230', 'RV3.1, RV3.5, RV3.10, RV3.15'),
+      arrivalLapsed
+        ? `凭澳大利亚身份到埠获发的居民签证已于 ${lapsedOn} 失效，递交时你在境外，不能再变更旅行条件。`
+        : `境内有效居民至少可变更 ${travel.shortDays} 天；境外须无禁令、持续履约并符合较长期限。一般延长 ${travel.annualMonths} 个月。`,
+      arrivalLapsed
+        ? `The resident visa issued on arrival on an Australian basis ended on ${lapsedOn}, and you are overseas when applying, so its travel conditions cannot be varied.`
+        : `A resident in NZ can obtain at least ${travel.shortDays} days. Offshore applicants need a longer provision, continuing compliance and no ban. The ordinary extension is ${travel.annualMonths} months.`,
     );
     checks.push(
       validityOpen
