@@ -1098,3 +1098,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   - 2024-10-08 至 2025-07-21 签发 CoS 的许可，清单资格按 HC 590 插入的清单判断（`immigrationSalaryListHc590`，SRC-060 APP ISL1）：HC 217 APP ISL1–ISL2 只改了 2112、5235 两条的职业名称（SRC-816 p57），不再因"HC 217 版本未收录"待确认。版本边界（`versionOn`：2024-04-04、2024-10-08、2025-07-22）与未填 CoS 时按起始日所在版本与前一版本比较（`listVersions`）不变；只有 2024-04-04 前的旧 Shortage Occupation List 仍未收录。
   - 未填 CoS、起始日在 2025-07-22 起的许可，比较 HC 217 版本与 SRC-019：结论相同即按该结论，不同才待确认，说明写明两版对该 SOC 结论不同（`openList`，取代 `unheldList`）。SW 11.1(a) 的上一段许可同此；上一段许可在删除清单之后获批时只按 PD-656，不附清单版本说明。
   - 参数 `skilledWorkerIslHc217From` 的出处改为 SRC-816 Implementation p5、APP ISL1–ISL2 p57 与 SRC-818 变更记录，`skilledWorkerIslVersionFrom` 改为 SRC-817 Implementation、APP ISL1 与 SRC-818 变更记录；签证历史的清单链接在 2024-04-04 至 2025-07-21 都指向 SRC-060。
+- 审核修正（Gemini review225-1）：
+  - 未填 CoS 时与起始日所在版本比较的是前一份不同的清单（`EARLIER_LIST`）：HC 217 版本就是 HC 590 的清单，起始日在 2024-04-04 至 2025-07-21 的都与旧 Shortage Occupation List 比较（未收录），清单能改变结论时仍待确认，同任务 225 之前；起始日在 2025-07-22 起仍比较 HC 217 版本与 SRC-019。2024-10-08 只用于区分两版的名称（风险）。
+  - 未填 CoS、起始日在 SRC-019 某条目的移除日当日或之后时，不说"两版结论不同"，用通用的"请核对 CoS 签发日"说明（`removalUnknown`，建议 1）。
+  - 签证历史的清单链接只在 CoS 为 2024-10-08 起时附"HC 217 只改了两条职业名称"（`episodes.immigrationSalaryListHc217Link`），2024-04-04 至 2024-10-07 用原 HC 590 文案（建议 2）。

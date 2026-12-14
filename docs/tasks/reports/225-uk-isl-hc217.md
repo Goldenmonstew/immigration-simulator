@@ -16,6 +16,8 @@
 | 同上，上一段许可在删除清单之后获批且未填 CoS | 附"HC 217 版本未收录"说明与 PD-656 | 只附 PD-656，不再附清单版本说明 | SRC-814 APP SW9（PD-656） |
 | 签证历史的清单链接，CoS 在 2024-10-08 至 2025-07-21 | 指向 SRC-019 | 指向 SRC-060 `#insertion-of-appendix-immigration-salary-list`，文案补"HC 217 自 2024-10-08 起只改了两条职业名称" | SRC-816、SRC-060 |
 
+上表为首轮实现。Gemini review225-1 之后：未填 CoS、起始日在 2024-10-08 至 2025-07-21 的许可（含 SW 11.1(a) 的上一段许可）改回待确认，与旧 Shortage Occupation List 比较；只因 SRC-019 移除日待定时改用通用说明；清单链接的 HC 217 附注只在 CoS 为 2024-10-08 起时显示。见文末「审核修正（Gemini review225-1）」一节。
+
 ## 1. 做了什么（按 commit 列）
 
 ### `dcb311ee` Docs：登记 HC 217、HC 997 与清单页 Content API 变更记录（PROGRESS 3770）
@@ -126,6 +128,56 @@
 
 1. 6131 的附加条件（brief 第 5 项）：HC 997 原文为 "registered nurse roles"，HC 1333 自 2025-11-11 起改为 "registered nurse or other registered healthcare professional roles"（SRC-716 APP ISL1，无过渡条款）。引擎不用这段文字：`wholeUk` 只认 further criteria 恰为 "all jobs" 的条目，6131 的条目带 Note，在 SRC-019 上一律待确认，措辞不影响结论；数据里只存 SRC-019 的措辞，没有在说明里显示。所以没有区分 2025-07-22 至 2025-11-10 签发的 CoS。若以后要按条件判断 6131，须同时区分这两段措辞。
 2. 带条件的条目（6135、6136 的 CQC 条件，1212、2111、5235 只列 Scotland 等）待确认时，说明是通用的"……（SW 24.3 rows B/D，SRC-019）"。CoS 在 2025-07-22 前时当时适用的是 SRC-060 APP ISL1 的清单，出处可改为按版本写（HC 590 期间自任务 221 起已如此，本任务后 HC 217 期间同样）。
-3. PD-655 的三种读法对 Table 3 职业也会列出（如审核包 G-SW-HC791-NURSE，SOC 2231）：Table 3 职业 SW 24.3 只按 row D，清单资格不影响结论。这是既有行为（CoS 在 HC 590 期间的 Table 3 职业同样会列，已用临时测试确认），本任务只是让 HC 217 期间的用例也走到这里。可考虑 Table 3 职业不挂 PD-655 的读法说明。
+3. PD-655 的三种读法对 Table 3 职业也会列出（首轮的审核包 G-SW-HC791-NURSE，SOC 2231；review225-1 后该例未填 CoS，又回到待定，不再列出）：Table 3 职业 SW 24.3 只按 row D，清单资格不影响结论。这是既有行为（CoS 在 HC 590 期间签发的 Table 3 职业同样会列，已用临时测试确认），本任务只是让 CoS 在 HC 217 期间的用例也走到这里。可考虑 Table 3 职业不挂 PD-655 的读法说明。
 4. HC 217 APP ISL1–ISL2 于 2024-10-08 生效、没有按 CoS 签发日的过渡条款，严格说按决定日适用；引擎按 CoS 签发日在 2024-10-08 分版本。两版职业相同，对结论没有影响，记在 SRC-816 的登记备注里。
 5. SRC-060（HC 590 accessible HTML）的 5235 行已作 "Boat and ship builders"，而 HC 217 APP ISL2 是把 "Boat and shop" 改为 "ship"，说明当时生效的规则文本作 "shop"（可能是 HC 590 PDF 版或合并本的笔误）。只影响名称，已记在 SRC-060 备注里。
+
+## 审核修正（Gemini review225-1）
+
+审核：agy 的 Gemini 4 Neon 只读复审本 PR（#97，HEAD `d8cbd1c5`），结论"需要修改"：1 项问题、1 项风险、2 项建议。统筹核对后，问题不采纳（证据见下表），风险与两项建议修正。统筹另在浏览器中核对了首轮的清单链接（CoS 2025-01-05 的 HC 590 链接与 HC 217 附注，换行正常）与结果页（2112 的 SW 11.1 按 SRC-816 判断）。PROGRESS 第 3775–3779 条。没有新增 PD。
+
+### 逐条处理表
+
+| 条目 | 复现 | 处理 | 提交 | 回归（中英文） |
+| --- | --- | --- | --- | --- |
+| 问题：SRC-818 备注与报告里的 HC 334 应为 HC 344 | 不成立 | 不采纳。GOV.UK 出版页标题为 "Statement of changes to the Immigration Rules: HC 334, 26 November 2024"（统筹核对，按 HC 344 拼的出版页地址返回 404），本地 SRC-791 变更记录 2024-12-18 一条也作 "HC 334"。审核引用的是其后 Statement 开篇列举此前 Statement 的段落，SRC-817、SRC-716 中作 "26 November 2024 (HC 344)"，是误印（统筹核对 HC 733、HC 836 同样）。SRC-818 备注与本报告第 3 段补注 | `922537f0` | — |
+| 风险：未填 CoS、起始日在 2024-10-08 起时，不再考虑 2024-04-04 前签发的 CoS | 成立：2136、起始 2024-10-08、未填 CoS、£30,000 为 row C `FAIL` | 修正：与前一份不同的清单比较（`EARLIER_LIST`） | `111d59b9` | 引擎 `uk-isl-hc217-225` 的 "a blank CoS"、SW 11.1(a) 两组 |
+| 建议 1：起始 2026-12-31、未填 CoS 时说"两版对 SOC 2112 的结论不同" | 成立 | 修正：`removalUnknown` 时用通用说明 | `aa036fe3` | 引擎 "a blank CoS on a removal date" |
+| 建议 2：CoS 2024-04-04 至 2024-10-07 也显示 HC 217 附注 | 成立 | 采纳：只在 2024-10-08 起显示 | `b5abd405` | 网页 review221-4 建议一组 |
+
+### 做了什么（按提交）
+
+- `922537f0` 问题（不采纳）：SRC-818 登记备注补一条，说明 HC 334 的编号以 GOV.UK 出版页为准，其后 Statement 开篇的列举误印为 HC 344，不要据此改动；本报告第 3 段同一行补注。
+- `111d59b9` 风险：
+  - `listVersions` 的"前一版本"改为前一份不同的清单（`EARLIER_LIST`：HC590、HC217 之前都是 SOL，SRC019 之前是 HC217），取代按版本数组下标取前一项。HC 217 版本就是 HC 590 的清单，两者之间比较没有意义。起始日在 2024-04-04 至 2025-07-21 的未填 CoS 许可都与旧 Shortage Occupation List 比较；旧清单未收录，清单能改变结论时待确认，与任务 225 之前相同。起始日在 2025-07-22 起与带 CoS 的许可不受影响。
+  - 审核复现由 row C `FAIL` 改为 `UNKNOWN`，说明为"仅凭许可起始日 2024-10-08 不能确定适用的是 2024-04-04 前的 Appendix Shortage Occupation List（SRC-060 APP SOL1）还是 2024-10-08 起 HC 217 修改后的版本（……），前者本工具未收录"。同条件 £36,000（rows C、D 都通过）仍为 `PASS`，不附说明。
+  - SW 11.1(a) 的上一段许可同此：上一段未填 CoS、起始 2024-12-01 的 2112 由 row B `PASS` 改为 `UNKNOWN`，说明指向上一段许可。首轮"两版都列有其岗位"的说明改以起始 2025-09-01（HC 217 版本与 SRC-019）验证。
+  - 参数 `skilledWorkerIslHc217From` 的注释同步：2024-10-08 只用于区分两版的名称（说明文字与网页链接附注），仍在使用。
+- `aa036fe3` 建议 1：`openList` 在 `removalUnknown`（未填 CoS、起始日在该 SOC 的移除日当日或之后）时不返回版本，说明退回通用的"最近一次许可的 ISL 资格待确认。请核对 CoS 签发日……"。删除清单前只有起始日恰为 2026-12-31 时会走到这里，状态不变。起始日在移除日、SOC 又不在 HC 590 清单上（如 1232）时同样用通用说明：两版此时也不同，但补填 CoS 签发日即可同时确定版本与移除日。
+- `b5abd405` 建议 2：`episodes.immigrationSalaryListHc590Link` 恢复为 main 的文案，用于 CoS 2024-04-04 至 2024-10-07；新增 `episodes.immigrationSalaryListHc217Link`（首轮的附注文案），用于 2024-10-08 至 2025-07-21；链接目标不变（中英文）。
+- 本提交：本节、`docs/contracts.md` §22 补"审核修正（Gemini review225-1）"、PROGRESS 第 3779 条。
+
+### 怎么验证的
+
+- 复现：风险与建议 1 按审核给出的输入用引擎复现，结果与审核描述一致；建议 2 在网页回归中复现（CoS 2024-06-01 的链接带附注）。
+- 反证：风险的两组、建议 1 的一组在换回各自修正前的 `skilled-worker.ts` 时失败；建议 2 的一组在换回修正前的 `episodes.tsx` 时失败；复原后都通过。
+- 每个代码提交后：引擎全量（最后一次 8,152 个通过，跳过 1）、`pnpm baselines:update`，以及相关网页测试（任务 191、HC 791、问卷、标点、语言）。
+- 快照差异（本轮，相对 PR 的 `d8cbd1c5`；状态都不变）：
+  - 审核包：G-SW-B1-DAY-BEFORE-B2、G-SW-B1-ON-B2-DATE、G-SW-HC791-DAY-BEFORE、ON-DAY、50271、50270、NURSE 七例恢复与 main 相同（不再附 PD-655 读法说明，DAY-BEFORE、ON-DAY、50270 的薪资说明恢复原文）。这些用例的最近一次许可未填 CoS、起始日在 HC 217 期间，第一种读法又回到待定。相对 main，审核包只剩 CARE-TRANSITIONAL、CARE-AFTER-CUTOFF、ES-OFFICIAL-P45-INDIVIDUAL-A 三处通用说明；`golden-cases.json` 仍无差异。
+  - 任务 191 旧草稿：ordinary-no-cos-renewals 中英文指纹恢复为 main 的值（上一段许可起始 2025-01-01、未填 CoS，又回到待定，说明恢复列 row D）。相对 main 只剩 later-grant-with-old-cos、later-grant-with-new-cos 两例。
+  - 引擎中文基线、游戏 skilled-worker 包、来源链接页与其他网页基线：本轮无变化（与首轮相同）。
+- 门禁：在 `b5abd405` 上先跑 `pnpm baselines:update`（无差异），再跑 `VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`：
+
+- 退出码 0（包装脚本另记的 `GATE EXIT 0`）；
+- lint、typecheck 全部通过；
+- 测试全部通过：error-report 3、policy-data 78、engine 8,152（跳过 1）、game 1,633、web 5,317，`node --test scripts/` 34；
+- web build 通过（96 个静态页）。
+
+### 没做或没验证的
+
+- 浏览器视觉验收与 e2e 未做，留给统筹：CoS 2024-04-04 至 2024-10-07 的链接文案改回原文。
+- 建议 1 没有区分"只因移除日"与"移除日加上两版本身就不同"，两者都用通用说明（理由见上）。
+
+### 发现与建议（范围外，未实现）
+
+- 首轮第 4 段各条仍适用（第 3 条的例子已按本轮结果改写）。
