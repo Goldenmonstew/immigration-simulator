@@ -1108,11 +1108,15 @@ function travelPath(
     const validGeneral = r.expired === undefined ? undefined : !r.expired;
     // An entered actual lapse with the holder overseas since settles it too,
     // without a verified record: a new one is issued only on arrival.
+    // (Away from leaving until the return, so on the day of leaving too.)
     const lapsedAway =
       !!lapsedOn &&
       lapsedOn <= ctx.date &&
       !!r.trips?.some(
-        (trip) => trip.departed <= lapsedOn && nzTripAwayOn(trip, ctx.date),
+        (trip) =>
+          trip.departed <= lapsedOn &&
+          trip.departed <= ctx.date &&
+          (trip.returned === undefined || ctx.date < trip.returned),
       );
     const validOnArrival =
       r.onshore === true

@@ -6167,3 +6167,42 @@ describe('task 224: RV3.20.1 reads the verified day and grant of the current vis
     },
   );
 });
+
+// Task 224 (Gemini review224-6, risk 2): leaving on the day the visa issued
+// on arrival lapsed and applying from overseas that same day, it can no
+// longer be varied (SRC-230 RV3.1; SRC-575), as on any later day.
+describe('task 224: a lapse on the day of leaving settles the validity that day', () => {
+  it.each(['zh-CN', 'en'] as const)(
+    'refuses the variation on the day of leaving (%s)',
+    (locale) => {
+      for (const simulationDate of ['2027-05-10', '2027-05-11']) {
+        const path = travel(
+          {
+            action: 'variation',
+            variationBasis: 'australian',
+            previouslyUsedAustralianVariation: false,
+            currentlyInNz: false,
+            conditionsCompliedWithToDate: true,
+          },
+          {
+            simulationDate,
+            locale,
+            firstArrival: '2026-10-01',
+            residentVisa: { granted: '2026-10-01', category: 'general' },
+            travelConditionsEnd: '2028-10-01',
+            trips: [{ departed: '2027-05-10' }],
+          },
+          {
+            ...prvReady,
+            australianPrvBasis: 'on-arrival',
+            australianPrvGrantedOn: '2026-10-01',
+            firstAustralianPrvVisaOn: '2026-10-01',
+            australianPrvLapsedOn: '2027-05-10',
+          },
+        );
+        expect(check(path, 'NZ-P1-2').status, simulationDate).toBe('NOT_MET');
+        expect(check(path, 'NZ-P1-3').status, simulationDate).toBe('NOT_MET');
+      }
+    },
+  );
+});
