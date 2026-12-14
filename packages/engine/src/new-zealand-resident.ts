@@ -1088,8 +1088,10 @@ function travelPath(
         extended = false;
         break;
       case 'old-investor':
+        // RV3.15: the first day as a resident at least 24 calendar months
+        // before applying (SRC-230); Visa Pak 588's days are for RV2 only.
         extended = r.first
-          ? daysBetween(r.first, ctx.date) >= time.prvFirstDayDays.value
+          ? addMonths(r.first, travel.extendedMonths) <= ctx.date
           : undefined;
         break;
       case 'australian':
