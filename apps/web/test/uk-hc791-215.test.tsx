@@ -7,6 +7,7 @@ import {
 } from '@uk-immigration/policy-data';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { DateStep } from '../app/uk/simulate/steps/date';
+import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
 import { SkilledWorkerFiveYearFields } from '../app/uk/simulate/steps/skilled-worker-settlement';
 import { ResultView } from '../components/result-view';
 import { t } from '../i18n';
@@ -21,6 +22,7 @@ import {
 } from '../lib/questionnaire';
 import type { Draft } from '../lib/questionnaire';
 import { linkedResultDraft } from '../lib/share';
+import { sourceUrls } from '../lib/sources';
 import { ukModule } from '../lib/uk-module';
 import {
   decodeDraft,
@@ -1099,6 +1101,35 @@ describe('review221-4', () => {
           { id: 'CL-SW-ONE-OFF', status: 'PASS' },
         ],
       });
+    },
+  );
+
+  // Suggestion: the list link follows the CoS date, HC 590's text for a CoS
+  // from 2024-04-04 to 2024-10-07, SRC-019 otherwise.
+  test.each(locales)(
+    'suggestion: the list link follows the CoS date (%s)',
+    (locale) => {
+      const markup = (cos?: string) => {
+        const draft = base('2026-06-01');
+        draft.timeline.episodes = [
+          {
+            ...job('2024-07-01', '2027-06-30', 40000, '2112'),
+            ...(cos && { sponsorshipCertificateDate: cos }),
+          },
+        ];
+        return renderToStaticMarkup(
+          <EpisodesStep form={form(draft, locale)} />,
+        );
+      };
+      const hc590 = `${sourceUrls['SRC-060']}#insertion-of-appendix-immigration-salary-list`;
+      expect(markup('2024-06-01')).toContain(`href="${hc590}"`);
+      expect(markup('2024-06-01')).toContain(
+        t('episodes.immigrationSalaryListHc590Link', locale),
+      );
+      for (const cos of [undefined, '2024-03-01', '2024-10-08', '2025-08-01']) {
+        expect(markup(cos)).toContain(`href="${sourceUrls['SRC-019']}"`);
+        expect(markup(cos)).not.toContain(hc590);
+      }
     },
   );
 });

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  currentLaw2026_11 as cl,
   resettlementSchemeNames,
   sustainedActivityNames,
 } from '@uk-immigration/policy-data';
@@ -490,14 +491,35 @@ export function EpisodesStep({ form }: { form: FormKit }) {
                       <option value="yes">{t('form.yes')}</option>
                       <option value="no">{t('form.no')}</option>
                     </select>
-                    <a
-                      className={styles.hint}
-                      href={sourceUrls['SRC-019']}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {t('episodes.immigrationSalaryListLink')}
-                    </a>
+                    {/* The list as HC 590 inserted it for a CoS from
+                        2024-04-04 until HC 217 amended it; otherwise the
+                        list as it stood from 2025-07-22 (review221-4
+                        suggestion). */}
+                    {(() => {
+                      const cos = episode.sponsorshipCertificateDate ?? '';
+                      const hc590 =
+                        cos >=
+                          cl.values.skilledWorkerPre2024RulesBefore.value &&
+                        cos < cl.values.skilledWorkerIslHc217From.value;
+                      return (
+                        <a
+                          className={styles.hint}
+                          href={
+                            hc590
+                              ? `${sourceUrls['SRC-060']}#insertion-of-appendix-immigration-salary-list`
+                              : sourceUrls['SRC-019']
+                          }
+                          target="_blank"
+                          rel="noreferrer"
+                        >
+                          {t(
+                            hc590
+                              ? 'episodes.immigrationSalaryListHc590Link'
+                              : 'episodes.immigrationSalaryListLink',
+                          )}
+                        </a>
+                      );
+                    })()}
                   </Field>
                 )}
               </>
