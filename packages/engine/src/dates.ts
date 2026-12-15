@@ -28,11 +28,61 @@ export function addDays(d: IsoDate, n: number): IsoDate {
 /** Calendar months; the day is clamped to the end of the target month. */
 export function addMonths(d: IsoDate, n: number): IsoDate {
   const [y, m, day] = parts(d);
+  return fromMs(monthsLater(y, m, day, n));
+}
+
+function monthsLater(y: number, m: number, day: number, n: number): number {
   const total = y * 12 + (m - 1) + n;
   const year = Math.floor(total / 12);
   const month = total - year * 12;
-  const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-  return fromMs(Date.UTC(year, month, Math.min(day, lastDay)));
+  // A day past the end of the month rolls over; keep the month's last day.
+  return Math.min(
+    Date.UTC(year, month, day),
+    Date.UTC(year, month + 1, 1) - MS_PER_DAY,
+  );
+}
+
+// Day numbers count days from 1970-01-01. Loops that test many windows use
+// them instead of date strings, which are slow to parse and build (task 236).
+
+export function toDay(d: IsoDate): number {
+  return toMs(d) / MS_PER_DAY;
+}
+
+export function fromDay(day: number): IsoDate {
+  return fromMs(day * MS_PER_DAY);
+}
+
+/**
+ * addMonths(d, n) as a day number for any n. Parses `d` once and keeps each
+ * answer, as callers ask for the same few months many times.
+ */
+export function monthsFrom(d: IsoDate): (n: number) => number {
+  const [y, m, day] = parts(d);
+  const answers = new Map<number, number>();
+  return (n) => {
+    let answer = answers.get(n);
+    if (answer === undefined) {
+      answer = monthsLater(y, m, day, n) / MS_PER_DAY;
+      answers.set(n, answer);
+    }
+    return answer;
+  };
+}
+
+/** addMonths on a day number. */
+export function addMonthsToDay(day: number, n: number): number {
+  const date = new Date(day * MS_PER_DAY);
+  const [y, m] = [date.getUTCFullYear(), date.getUTCMonth() + 1];
+  return monthsLater(y, m, date.getUTCDate(), n) / MS_PER_DAY;
+}
+
+/** The first day of the month after the one containing `day`. */
+export function nextMonthStart(day: number): number {
+  const date = new Date(day * MS_PER_DAY);
+  return (
+    Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 1) / MS_PER_DAY
+  );
 }
 
 export function addYears(d: IsoDate, n: number): IsoDate {
