@@ -12,6 +12,19 @@ import styles from '../app/site.module.css';
 import game from '../app/uk/game/game.module.css';
 import { asset } from '../lib/asset';
 
+/**
+ * A link to a site page. Links to the hub are plain anchors: under a base
+ * path (GitHub Pages) Next's Link drops the slash after it, which leaves the
+ * hub outside the service worker's scope, so it would not open offline.
+ */
+function PageLink({ href, children }: { href: string; children: ReactNode }) {
+  return href === '/' || href.startsWith('/#') ? (
+    <a href={asset(href)}>{children}</a>
+  ) : (
+    <Link href={href}>{children}</Link>
+  );
+}
+
 function focusMain() {
   const main = document.getElementById('main');
   if (!main) return;
@@ -105,10 +118,10 @@ export function SiteShell({ children }: { children: ReactNode }) {
               aria-label={t('site.navigation')}
             >
               {cleanPath !== '/' && (
-                <Link href="/">{t('site.allCountries')}</Link>
+                <PageLink href="/">{t('site.allCountries')}</PageLink>
               )}
-              <Link href={policyLink}>{t('site.policy')}</Link>
-              <Link href={aboutLink}>{t('site.about')}</Link>
+              <PageLink href={policyLink}>{t('site.policy')}</PageLink>
+              <PageLink href={aboutLink}>{t('site.about')}</PageLink>
               <Link href="/progress">{t('site.progress')}</Link>
             </nav>
           )}
@@ -141,8 +154,8 @@ export function SiteShell({ children }: { children: ReactNode }) {
       <footer className={`${styles.footer} ${isGame ? game.siteFooter : ''}`}>
         <p>{t('site.footer')}</p>
         <p className={styles.footerLinks}>
-          <Link href={policyLink}>{t('site.policy')}</Link>
-          <Link href={aboutLink}>{t('site.about')}</Link>
+          <PageLink href={policyLink}>{t('site.policy')}</PageLink>
+          <PageLink href={aboutLink}>{t('site.about')}</PageLink>
           <a href={feedbackUrl} target="_blank" rel="noreferrer">
             {t('site.feedback')}
           </a>

@@ -1,6 +1,6 @@
 # 任务 238 报告：首次离线也能开游戏；离线 e2e 改为核对缓存
 
-分支 `fable/238-offline-game`（从 main `2dc4b779` 建，已含任务 234 的 e2e 夹具）。PROGRESS 第 3940–3942 条。依据体检 `t231/audit-web.md` 的 P3-8 与 P2-2。没有规则语义改动，判断、说明、PD、SRC 都没动。
+分支 `fable/238-offline-game`（从 main `2dc4b779` 建，已含任务 234 的 e2e 夹具）。PROGRESS 第 3940–3943 条。依据体检 `t231/audit-web.md` 的 P3-8 与 P2-2。没有规则语义改动，判断、说明、PD、SRC 都没动。
 
 结论：
 
@@ -9,6 +9,7 @@
 - 预缓存由 200 项 21.74 MiB 增至 397 项 25.55 MiB，多 3.81 MiB（gzip 估算由 5.15 增至 6.52 MiB）。
 - 离线 e2e：86 次离线跳转换成一次缓存核对，本机约 2.4 秒。保留三个真实离线流程：存有草稿的结果页、爱尔兰问卷、两国离线开局。
 - "An unknown error occurred when fetching the script"：本机 Chrome 跑 e2e 时没有出现；用 Chrome 只读打开 GitHub Pages 镜像，SW 能注册、接管页面并预缓存。没有改代码。
+- 第 1 轮审核后：镜像上指向首页的页头、页脚链接改为带结尾斜杠。离线时从政策页点"所有国家"、从"我的进度"点"政策依据""方法说明"，都能打开首页。
 
 ## 1. 做了什么（按 commit 列）
 
@@ -62,9 +63,30 @@
   - `legacy-urls.spec.ts` 里旧链接的首次离线访问没动。
 - 装好 SW 的步骤提成 `installServiceWorker(page)`，4 个用例共用。
 
-### Docs：任务 238 报告（PROGRESS 3942）
+### `e4fafc2e` Docs：任务 238 报告（PROGRESS 3942）
 
 - 本文件。
+
+### Fix（第 1 轮审核）：镜像上指向首页的链接带结尾斜杠，离线也能打开（PROGRESS 3943）
+
+- 问题（原第 4 节第 1 条）：
+  - GitHub Pages 镜像的 base path 是 `/immigration-simulator`，SW 的作用域是 `/immigration-simulator/`。
+  - 页头"所有国家"是 `<Link href="/">`。没有国家的页面（首页、我的进度、404 页）页头、页脚的"政策依据""方法说明"是 `<Link href="/#country-notes">`。
+  - Next 给它们加上 base path，再按 `trailingSlash: false` 去掉路径末尾的斜杠，渲染成 `/immigration-simulator` 与 `/immigration-simulator#country-notes`。它们都在作用域之外，离线点击得到 Chrome 的断网页。线上镜像的 `/progress` 与 404 页 HTML 里正是这样：各有 1 个 `/immigration-simulator` 与 4 个 `/immigration-simulator#country-notes`；首页也有这 4 个。
+- 用 grep 找全指向站点根的内部链接（`href="/"`、`'/'`、`'/#…'`、`asset('/')`、`router.push`、对 `location` 的赋值）：
+  - 只有 `components/site-shell.tsx` 的 5 处："所有国家"，页头、页脚各一对"政策依据""方法说明"。
+  - 页头站名已经是 `<a href={asset('/')}>`，镜像上是 `/immigration-simulator/`，本来就对。
+  - 错误页的"回首页"是 `asset(countryPath('uk'))`，游戏结尾链到结果页，游戏页头链到本国首页，旧链接跳转页链到 `/uk/...`，都不是站点根。
+  - 404 页和错误页的页头、页脚来自同一个 `SiteShell`，随这次修改一起改好。
+- 修法：
+  - `site-shell.tsx` 加一个小组件 `PageLink`。链接指向站点根（`/` 或 `/#…`）时渲染普通的 `<a href={asset(href)}>`，其余仍用 Next 的 `Link`。上面 5 处改用它。
+  - `asset()` 在有 base path 时给出 `/immigration-simulator/`、`/immigration-simulator/#country-notes`；没有时仍是 `/`、`/#country-notes`，Cloudflare 主站的链接不变。
+  - 没有改 `next.config`。
+- 代价：这几个链接点击后整页加载，不再走 Next 的客户端路由。页头站名链接本来就是这样。在首页上点 `#country-notes` 是同一页里的锚点，浏览器直接滚动过去。
+- 新单元测试 `apps/web/test/base-path-links.test.tsx`：
+  - 照 GitHub Pages 的构建设两个环境变量：`__NEXT_ROUTER_BASEPATH`（Next 的 `Link` 加 base path 时读，`next/link` 载入时取值，所以用 `vi.hoisted` 在载入前设）与 `NEXT_PUBLIC_BASE_PATH`（`asset()` 读）；用 `vi.stubEnv` 设，测试结束后还原。
+  - 渲染"我的进度"页的 `SiteShell`，断言指向首页的 6 个链接依次是 2 个 `/immigration-simulator/`（站名、所有国家）与 4 个 `/immigration-simulator/#country-notes`（页头、页脚的政策依据与方法说明）。
+  - 没有 base path 时链接不变，由现有的 `page.test.tsx` 守着：首页 `<a href="/#country-notes">` 仍是 4 个。
 
 ## 2. 怎么验证的
 
@@ -101,6 +123,16 @@
   - 本机 Chrome 跑 e2e（含离线）时没有这条。我从失败用例的 trace 里统计了控制台消息，只有 `Failed to load resource` 与 `ChunkLoadError`。
   - 用本机 Chrome（Playwright 启动）只读打开 GitHub Pages 镜像：SW 注册、激活并接管页面，缓存 `uk-immigration-pwa-c169807` 有 200 项，与修复前的设计相符。在线打开首页、`/uk`、`/uk/simulate`、`/uk/game`、`/malaysia/game`，控制台没有报错。
   - 这条是 Chrome 取不到 worker 脚本 `sw.js` 时给的提示，例如断网或请求被拦。注册代码已经 `catch`，已装好的 worker 照常工作。与统筹的判断一致：多半是内置浏览器对外部站点的限制。没有改代码。
+- 第 1 轮审核（`PageLink`）的验证：
+  - 反证：把 `site-shell.tsx` 临时换回修改前的版本，新单元测试失败，得到的正是线上镜像那 5 个不带斜杠的地址；换回后通过。
+  - 渲染 `SiteShell` 的 19 个单元测试文件（含新文件）1,885 例通过。
+  - 经锁：`pnpm lint`、`pnpm typecheck` 通过。
+  - 经锁，按镜像 base path（`BASE_PATH=/immigration-simulator`）构建，用 `<scratchpad>` 里的小服务器挂在子路径下。Chrome 装好 SW 后离线：
+    - 从 `/uk/policy` 点页头"所有国家"（`/immigration-simulator/`）：打开首页，h1 是"选择国家，了解可能适用的移民路径"；
+    - 从 `/progress` 点页头"政策依据"、页脚"方法说明"（`/immigration-simulator/#country-notes`）：都打开首页；
+    - 从 `/uk/game` 点"← 返回模拟器"（`/immigration-simulator/uk`）：打开英国首页；
+    - 没有页面报错。修改前，在线上镜像离线点"所有国家"得到的是 Chrome 的断网页（见第 4 节第 1 条）。
+  - 经锁，普通构建后跑全部 e2e：246 例通过，4.0 分钟，没有重试；离线相关 5 例另跑一遍，也都通过。
 
 ## 3. 没做或没验证的
 
@@ -111,10 +143,11 @@
 - 开发模式下 SW 安装会失败（没有 `offline-assets.json`），见第 1 节。
 - 首次安装多下载约 1.4 MiB（gzip 估算），没有在真实慢网下量安装用时。
 - 线上部署后的离线开局由统筹在浏览器里再验。
+- 本地 e2e 不带 base path，测不到镜像上的链接；由新单元测试与上面的子路径实测守着。
 
 ## 4. 发现与建议（范围外，不实现）
 
-1. GitHub Pages 镜像离线时，点页头的首页链接进不去。链接是 `/immigration-simulator`（没有结尾斜杠），不在 SW 作用域 `/immigration-simulator/` 里，离线直接出 Chrome 的断网页。我用 Chrome 在线上镜像离线点过，确认如此；直接打开不带斜杠的地址也一样。Cloudflare 主站的首页是 `/`，没有这个问题。可以把首页链接改成带斜杠的地址。
-2. 镜像与旧名字的跳转站同在 GitHub Pages 的同一个来源下。旧路径 `/uk-immigration-simulator/` 的自注销 `sw.js` 激活时删除这个来源的全部缓存（`caches.keys()` 全删），会连带删掉新镜像的离线缓存。只影响以前在旧路径装过 SW、又打开旧链接的浏览器；之后新镜像要等下一次发布换 SW，才会重新预缓存。它在另一个仓库，没改。两边缓存名前缀相同（`uk-immigration-pwa-`），要改得两边一起：旧站只删自己的缓存名，或新站换前缀。
-3. 离线时，Next 预取别页 RSC 数据（`__next.*.txt`）会失败，控制台出现 `Failed to load resource`。点链接时 Next 退回整页加载，页面仍从缓存打开，不影响使用。
-4. 预缓存里 86 页 HTML 占 16 MiB（每页约 190 KB，含内联 CSS 与 RSC 数据），比游戏分块大得多。若要减首次下载量，先看这一块。
+1. （已在本任务处理，见第 1 节第 1 轮审核的提交。）GitHub Pages 镜像离线时，点页头的首页链接进不去。链接是 `/immigration-simulator`（没有结尾斜杠），不在 SW 作用域 `/immigration-simulator/` 里，离线直接出 Chrome 的断网页。我用 Chrome 在线上镜像离线点过，确认如此；直接打开不带斜杠的地址也一样。Cloudflare 主站的首页是 `/`，没有这个问题。可以把首页链接改成带斜杠的地址。
+2. （本任务不做，由统筹转告用户。）镜像与旧名字的跳转站同在 GitHub Pages 的同一个来源下。旧路径 `/uk-immigration-simulator/` 的自注销 `sw.js` 激活时删除这个来源的全部缓存（`caches.keys()` 全删），会连带删掉新镜像的离线缓存。只影响以前在旧路径装过 SW、又打开旧链接的浏览器；之后新镜像要等下一次发布换 SW，才会重新预缓存。它在另一个仓库，没改。两边缓存名前缀相同（`uk-immigration-pwa-`），要改得两边一起：旧站只删自己的缓存名，或新站换前缀。
+3. （统筹决定不做。）离线时，Next 预取别页 RSC 数据（`__next.*.txt`）会失败，控制台出现 `Failed to load resource`。点链接时 Next 退回整页加载，页面仍从缓存打开，不影响使用。
+4. （统筹决定不做。）预缓存里 86 页 HTML 占 16 MiB（每页约 190 KB，含内联 CSS 与 RSC 数据），比游戏分块大得多。若要减首次下载量，先看这一块。
