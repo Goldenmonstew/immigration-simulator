@@ -366,7 +366,7 @@ export const malaysiaFull2026_11 = {
       sources: [
         {
           srcId: 'SRC-517',
-          locator: 'Pembelian Rumah Kediaman p2–3, p7–8, p12–13',
+          locator: 'Pembelian Rumah Kediaman p2–3, p7–8, p13',
         },
         { srcId: 'SRC-518', locator: 'Pembelian Rumah Kediaman p2' },
         { srcId: 'SRC-522', locator: 'A–B p1' },
@@ -407,7 +407,7 @@ export const malaysiaFull2026_11 = {
           srcId: 'SRC-517',
           locator: 'Terma Pembaharuan (Renewal) Pas p6, p11, p16',
         },
-        { srcId: 'SRC-518', locator: 'Terma Pembaharuan (Renewal) Pas p5' },
+        { srcId: 'SRC-518', locator: 'Terma Pembaharuan (Renewal) Pas p4–5' },
         { srcId: 'SRC-524', locator: 'Overview: Renewal Fee' },
       ],
     },
@@ -420,7 +420,7 @@ export const malaysiaFull2026_11 = {
         childMaxAgeOther: 35,
       },
       sources: [
-        { srcId: 'SRC-517', locator: 'Tanggungan p4, p9, p14' },
+        { srcId: 'SRC-517', locator: 'Tanggungan p3–4, p8–9, p14' },
         { srcId: 'SRC-521', locator: 'Dependents' },
       ],
     },
