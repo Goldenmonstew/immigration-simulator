@@ -63,9 +63,21 @@
 - 页首注释原写"失败的包不遮挡其他包的结果"，改为"失败的 job 不遮挡其他 job"。`engine` 一个 job 里各步仍在第一个失败处停下。
 - `engine` job 的注释原称"小包"，改为列出它跑的四组测试。
 
-### `Docs: 任务 235 报告`（3914，本提交）
+### `Docs: 任务 235 报告`（3914，`5e777175`）
 
 本报告。
+
+### `Fix: e2e 产物名带尝试次数，五条 pnpm --filter 测试命令加 --fail-if-no-match（任务 235）`（3915，本提交）
+
+统筹第 1 轮审核提出两处风险，按要求修：
+
+- **重跑时 e2e 产物同名冲突。** 产物名由 `e2e-results` 改为 `e2e-results-${{ github.run_attempt }}`，注释写明原因。
+  - 用 `gh run rerun --failed` 重跑时，同一运行的第二次尝试不再上传同名产物。
+  - 两次尝试的证据都保留，下载时名字为 `e2e-results-1`、`e2e-results-2`……
+- **`pnpm --filter` 匹配不到包时静默通过。** 第 1 节表里的五条 `pnpm --filter … test` 都加了 `--fail-if-no-match`。
+  - 参数放在脚本名 `test` 之前，所以是 pnpm 的参数，不会传给 vitest。
+  - 第一处加了一句注释说明原因。
+- 本报告第 1 至 4 节随之更新。
 
 ## 2. 怎么验证的
 
@@ -91,6 +103,14 @@
    - `pnpm exec prettier --check .github/workflows/ci.yml README.md` 通过，`git diff --check` 通过。
    - 每次提交的 pre-commit、commit-msg hook 都通过，没用 `--no-verify`。
    - 本任务不改代码，按 brief 没跑全量门禁。
+10. **第 1 轮审核修正（3915）。**
+    - `pnpm --filter no-such-package-235 --fail-if-no-match test` 打印 "No projects matched the filters"，退出码 1。
+    - 从 YAML 取出五条命令原文，各接上 `--passWithNoTests no-such-test-file-235` 运行：
+      - 都匹配到各自的包，退出码 0；
+      - vitest 的命令行里没有 `--fail-if-no-match`，engine、web 仍带 `--maxWorkers=4`；
+      - 过滤词不匹配任何文件，所以没有运行测试。
+    - 一次性脚本改为要求五条命令都带这个参数。去掉 game 一条的参数时它报错；恢复后文件的 SHA-256 与改前相同，再跑通过。
+    - YAML 解析、`prettier --check`、`git diff --check` 通过。
 
 ## 3. 没做或没验证的
 
@@ -99,23 +119,15 @@
   - `--maxWorkers=4` 在 CI 机器上的效果；
   - `check` 是否被分支保护认作必需检查；
   - 通过的运行上传的产物大小。
-- **GitHub 表达式没用专门工具检查。** 本机没有 actionlint，按要求不装。`always()`、`join(needs.*.result, ' ')`、`${{ !cancelled() }}` 只按 GitHub 文档的写法核对；汇总 job 在真实失败、取消、跳过下的表现，只在本机用 bash 模拟过。
-- **同名产物在重跑尝试中能否上传，没有验证。**
-  - 现在每次 e2e 都上传 `e2e-results`。"Re-run all jobs" 时，第二次尝试会再传一份同名产物。
-  - upload-artifact 的 README 只说产物名须唯一、同名默认报错，没说重跑尝试算不算冲突；我也没找到权威说明。
-  - 原来"e2e 失败后重跑、再次失败"也会遇到同样的情形，现在出现得更多。
-  - 可以在 PR 的 CI 运行里对 e2e 点一次 "Re-run job" 看看。
+- **GitHub 表达式没用专门工具检查。** 本机没有 actionlint，按要求不装。`always()`、`join(needs.*.result, ' ')`、`${{ !cancelled() }}`、`${{ github.run_attempt }}` 只按 GitHub 文档的写法核对；汇总 job 在真实失败、取消、跳过下的表现，只在本机用 bash 模拟过。
+- **重跑时的同名产物：已用 `run_attempt` 规避（3915）。** 产物名改为 `e2e-results-${{ github.run_attempt }}`，每次尝试的名字不同，不再依赖 GitHub 怎样处理同一运行里的同名产物。
 - **没有新增仓库内的测试或校验脚本。** 本任务只改 YAML，brief 没有要求；按 AGENTS.md，也不加自定义校验脚本。
 
 ## 4. 发现与建议（范围外，不实现）
 
-1. **`pnpm --filter` 匹配不到包时静默通过。** pnpm 10.34.4 下，过滤名写错或包改名时，只打印 "No projects matched the filters"，退出码 0。CI 那一步会变绿，但一个测试都没跑。
-   - 现在五个过滤名都核对过。
-   - 若要防住以后改名，可以给这五步加 `--fail-if-no-match`：本机核对过，不匹配时退出码 1。
+1. **`pnpm --filter` 匹配不到包时静默通过——已在本任务处理（3915）。** pnpm 10.34.4 下，过滤名写错或包改名时，只打印 "No projects matched the filters"，退出码 0，CI 那一步会变绿但一个测试都没跑。五条 `pnpm --filter … test` 都已加 `--fail-if-no-match`，不匹配时退出码 1。
 2. **`engine` 的 `pnpm build` 与 e2e 的构建重复**（体检 P3-2）。拆分后 `engine` 不在关键路径上，删掉它只省运行时长，不缩短墙钟。brief 要求每步都保留，所以没删。
-3. **重跑时的产物名**（见第 3 节）。若同名冲突确实存在，有两种改法：
-   - 产物名改为 `e2e-results-${{ github.run_attempt }}`，两次尝试的证据都保留；
-   - 或加 `overwrite: true`，会删掉上一次尝试的产物。
+3. **重跑时的产物名——已在本任务处理（3915）。** 产物名改为 `e2e-results-${{ github.run_attempt }}`，两次尝试的证据都保留。没有用 `overwrite: true`，因为它会删掉上一次尝试的产物。
 4. **并发占用翻倍。** 每次 CI 运行由 2 个长 job 变为 4 个（engine、game、web、e2e），外加几秒的 `check`。批量合并、多个 PR 同时更新时，若触到账号的并发 job 上限，会出现排队。
 5. **统筹测量的口径。**
    - `check` 现在只是汇总，几秒钟。单元测试用时分别在 `engine`、`game`、`web` 三个 job 里。

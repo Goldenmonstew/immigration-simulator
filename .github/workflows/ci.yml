@@ -23,12 +23,14 @@ jobs:
       - run: node scripts/check-sensitive.mjs --all
       - run: pnpm lint
       - run: pnpm typecheck
-      - run: pnpm --filter error-report test
-      - run: pnpm --filter @uk-immigration/policy-data test
+      # Without --fail-if-no-match, a filter that matches no package (say,
+      # after a rename) passes without running a single test.
+      - run: pnpm --filter error-report --fail-if-no-match test
+      - run: pnpm --filter @uk-immigration/policy-data --fail-if-no-match test
       # vitest defaults to one worker fewer than the CPUs (3 on a 4-CPU
       # runner). The game job is bound by its longest file instead.
       - name: Run engine tests and check baselines
-        run: pnpm --filter @uk-immigration/engine test --maxWorkers=4
+        run: pnpm --filter @uk-immigration/engine --fail-if-no-match test --maxWorkers=4
       - run: node --test scripts/
       - run: pnpm build
 
@@ -43,7 +45,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Run game tests and check baselines
-        run: pnpm --filter @uk-immigration/game test
+        run: pnpm --filter @uk-immigration/game --fail-if-no-match test
 
   web:
     runs-on: ubuntu-latest
@@ -57,7 +59,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # All 4 CPUs, as in the engine job.
       - name: Run web tests and check baselines
-        run: pnpm --filter web test --maxWorkers=4
+        run: pnpm --filter web --fail-if-no-match test --maxWorkers=4
 
   # Branch protection requires "check" and "e2e". GitHub counts a skipped job
   # as passed, so this one always runs and fails unless every test job above
@@ -88,11 +90,13 @@ jobs:
       - run: pnpm --filter e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
       # Also kept when the run passes: a test that failed once and passed on
-      # the retry leaves its trace only here.
+      # the retry leaves its trace only here. The attempt number in the name
+      # lets a re-run (gh run rerun --failed) upload next to the earlier
+      # attempt's artifact instead of clashing with its name.
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: e2e-results
+          name: e2e-results-${{ github.run_attempt }}
           path: |
             apps/e2e/playwright-report
             apps/e2e/test-results
