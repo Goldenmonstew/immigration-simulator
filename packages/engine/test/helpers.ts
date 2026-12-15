@@ -309,24 +309,28 @@ const ISO_DATE = /\d{4}-\d{2}-\d{2}/g;
  * The ISO dates and the numbers above 10 in a text. Smaller numbers are left
  * out because English often spells them ("five-year"). English names the
  * months that Chinese numbers ("11 月"); of those only November and December
- * are above 10.
+ * are above 10. Chinese in turn has names without digits for 29 February
+ * (闰日) and COVID-19 (新冠).
  */
-function figures(text = ''): string[] {
+export function figures(text = ''): string[] {
   const numbers =
     text
       .replace(ISO_DATE, ' ')
       .replace(/\bNovember\b/g, '11')
       .replace(/\bDecember\b/g, '12')
+      .replace(/闰日/g, '29')
+      .replace(/\bCOVID-19\b/g, ' ')
       .match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? [];
   return [
     ...new Set([
-      ...(text.match(ISO_DATE) ?? []),
+      ...(text.match(ISO_DATE) ?? []).sort(),
       ...numbers
         .map((n) => Number(n.replaceAll(',', '')))
         .filter((n) => n > 10)
+        .sort((a, b) => a - b)
         .map(String),
     ]),
-  ].sort();
+  ];
 }
 
 /**

@@ -2,7 +2,6 @@ import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import {
   evaluateIrelandFull,
   evaluatePortugalFull,
-  type CountryResult,
   type Locale,
 } from '@uk-immigration/engine';
 import { ieCountry, ieShell } from '../app/ireland/game/shell';
@@ -11,15 +10,22 @@ import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { irelandRequest, type IrelandDraft } from '../lib/ireland-draft';
 import { irelandModule as ie } from '../lib/ireland-module';
 import type { PortugalDraft } from '../lib/portugal-draft';
-import { portugalModule as pt } from '../lib/portugal-module';
+import {
+  portugalModule as pt,
+  portugalPathwayView,
+} from '../lib/portugal-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import oldIreland from './fixtures/ireland-task163-inputs.json';
 import oldPortugal from './fixtures/portugal-task164-inputs.json';
-import { expectBaseline, fingerprint } from './baseline';
+import {
+  assessment,
+  bothLocales,
+  expectBaseline,
+  mergeEqual,
+} from './baseline';
 import inputs from './fixtures/ie-pt-task174-inputs.json';
 
-const locales = ['en', 'zh-CN'] as const;
 const fragments = ['#s=', '#draft='] as const;
 const gap = { from: '2017-02-01', to: '2021-09-30' };
 const afterGap = { from: '2023-03-01' };
@@ -127,18 +133,29 @@ const portugalCases = [
 ] satisfies readonly (readonly [string, PortugalDraft])[];
 
 const ieDirect = (draft: IrelandDraft, locale: Locale) =>
-  draft.pathways.map((path) =>
-    evaluateIrelandFull({ ...irelandRequest(draft, path), locale }),
+  Object.fromEntries(
+    draft.pathways.map((path) => [
+      `direct ${path}`,
+      assessment(
+        evaluateIrelandFull({ ...irelandRequest(draft, path), locale }),
+      ),
+    ]),
   );
-const ptDirect = (draft: PortugalDraft, locale: Locale) => [
-  evaluatePortugalFull({
+function ptDirect(draft: PortugalDraft, locale: Locale) {
+  const { columns } = evaluatePortugalFull({
     ...draft,
     route: draft.route!,
     permits: draft.permits ?? [],
     trips: draft.trips ?? [],
     locale,
-  }),
-];
+  });
+  // With the kinds the site adds to every engine result.
+  for (const column of columns)
+    column.pathways = column.pathways.map((pathway) =>
+      portugalPathwayView(pathway, locale),
+    );
+  return { direct: assessment({ columns }) };
+}
 
 afterEach(() => vi.unstubAllGlobals());
 beforeAll(async () => {
@@ -152,7 +169,7 @@ function replayLegacy<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
   [name, draft]: readonly [string, D],
   cases: LegacyCase[],
-  direct: (draft: D, locale: Locale) => CountryResult[],
+  direct: (draft: D, locale: Locale) => Record<string, unknown>,
 ) {
   const old = cases.find((entry) => entry.name === name)!;
   const saved = JSON.stringify(draft);
@@ -164,30 +181,23 @@ function replayLegacy<D extends CountryDraft, K>(
   const stored = draftStorage(country).draft!;
   expect(stored).toEqual(JSON.parse(saved));
   const assess = (draft: D) =>
-    Object.fromEntries(
-      locales.map((locale) => [
-        locale,
-        fingerprint(country.run(draft, locale)),
-      ]),
-    );
+    bothLocales((locale) => assessment(country.run(draft, locale)));
   const [shared, legacy] = fragments.map((prefix) => {
     const draftFromLink = linkedResultDraft(country, prefix + old.link)?.draft;
     expect(draftFromLink?.completed).toBe(draft.completed);
     return assess(draftFromLink!);
   });
 
-  const current = encodeDraft(country, stored);
   // General renewal housing (art. 78(2)(b)) remains in the Portuguese links.
-  expect(current).toBe(old.link);
-  expectBaseline({
-    saved: assess(stored),
-    shared,
-    legacy,
-    direct: Object.fromEntries(
-      locales.map((locale) => [locale, direct(draft, locale).map(fingerprint)]),
-    ),
-    encoded: fingerprint(current),
-  });
+  expect(encodeDraft(country, stored)).toBe(old.link);
+  expectBaseline(
+    mergeEqual({
+      saved: assess(stored),
+      shared,
+      legacy,
+      ...bothLocales((locale) => direct(draft, locale)),
+    }),
+  );
 }
 
 test.each(irelandCases.map((entry) => ({ name: entry[0], entry })))(
@@ -224,11 +234,7 @@ test('baseline ie and pt / task 174 game saves and ending links', () => {
   expect(ieDraft.completed).toBe(true);
   expect(ptDraft.completed).toBe(true);
   expectBaseline({
-    ie: Object.fromEntries(
-      locales.map((locale) => [locale, fingerprint(ie.run(ieDraft, locale))]),
-    ),
-    pt: Object.fromEntries(
-      locales.map((locale) => [locale, fingerprint(pt.run(ptDraft, locale))]),
-    ),
+    ie: bothLocales((locale) => assessment(ie.run(ieDraft, locale))),
+    pt: bothLocales((locale) => assessment(pt.run(ptDraft, locale))),
   });
 });

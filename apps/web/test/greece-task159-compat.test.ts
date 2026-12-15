@@ -5,7 +5,14 @@ import { goldenVisaSections } from '../lib/greece-fields';
 import { greeceModule as gr } from '../lib/greece-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import { expectBaseline, fingerprint } from './baseline';
+import {
+  assessment,
+  bothLocales,
+  checkLine,
+  expectBaseline,
+  linkAnswers,
+  mergeEqual,
+} from './baseline';
 import inputs from './fixtures/greece-task159-inputs.json';
 import gv04Inputs from './fixtures/greece-gv04-inputs.json';
 import review159Inputs from './fixtures/greece-review159-6-inputs.json';
@@ -74,19 +81,21 @@ test.each(inputs.cases)(
       const result = gr.run(draft, 'en');
       checkInvestorStatuses(result, changes);
       expectInvestorDetails(result, investorDetails);
-      return fingerprint(result);
+      return assessment(result);
     };
     const [shared, legacy] = ['#s=', '#draft='].map((fragment) => {
       const draft = linkedResultDraft(gr, fragment + link)?.draft;
       expect(draft?.completed).toBe(true);
       return check(draft!);
     });
-    expectBaseline({
-      direct: fingerprint(direct),
-      saved: check(saved!),
-      shared,
-      legacy,
-    });
+    expectBaseline(
+      mergeEqual({
+        direct: assessment(direct),
+        saved: check(saved!),
+        shared,
+        legacy,
+      }),
+    );
   },
 );
 
@@ -130,7 +139,7 @@ test.each(
     const draft = linkedResultDraft(gr, '#s=' + link)?.draft;
     expect(draft?.completed).toBe(true);
     expect(draft?.goldenVisa?.use).toBe(use ?? undefined);
-    const output = (['en', 'zh-CN'] as const).map((locale) => {
+    const output = bothLocales((locale) => {
       const check = investorCheck(draft!, locale, 'GV-04');
       expect(check?.status).toBe(
         use && shortLet.includes(use)
@@ -149,9 +158,9 @@ test.each(
             locator: 'Circular 1/2026, Clarification 7(α), p. 12',
           }),
         );
-      return [locale, fingerprint(check)];
+      return checkLine(check!);
     });
-    expectBaseline(Object.fromEntries(output));
+    expectBaseline(output);
   },
 );
 
@@ -225,9 +234,8 @@ test.each(review159Inputs.cases)(
     const stored = draftStorage(gr).draft;
     expect(stored).toEqual(draft);
     const fresh = encodeDraft(gr, stored!);
-    const sharedAnswers = JSON.parse(
-      Buffer.from(link, 'base64url').toString('utf8'),
-    ).draft;
+    const sharedAnswers = linkAnswers(link);
+    expect(linkAnswers(fresh)).toEqual(sharedAnswers);
     const withNewInitialChecks =
       name === 'initial-current' || name === 'initial-earlier-completed';
     const needsLockIn = name === 'crossing-renewal-transition-without-lock-in';
@@ -239,70 +247,65 @@ test.each(review159Inputs.cases)(
         sharedAnswers.overseasInvestorMandate,
       );
 
-      return Object.fromEntries(
-        (['en', 'zh-CN'] as const).map((locale) => {
-          const result = gr.run(input!, locale);
-          const path = result.columns[0].pathways.find(
-            ({ id }) => id === 'GR-GOLDEN-VISA',
+      return bothLocales((locale) => {
+        const result = gr.run(input!, locale);
+        const path = result.columns[0].pathways.find(
+          ({ id }) => id === 'GR-GOLDEN-VISA',
+        );
+        if (withNewInitialChecks || name === 'initial-before-code')
+          expect(path?.checks.find(({ id }) => id === 'GV-11')?.status).toBe(
+            'UNKNOWN',
           );
-          if (withNewInitialChecks || name === 'initial-before-code')
-            expect(path?.checks.find(({ id }) => id === 'GV-11')?.status).toBe(
-              'UNKNOWN',
-            );
-          if (withNewInitialChecks) {
-            expect(path?.status).toBe('UNKNOWN');
-            expect(path?.checks.find(({ id }) => id === 'GV-12')?.status).toBe(
-              'UNKNOWN',
-            );
-            const answered = {
-              ...input!,
-              goldenVisa: {
-                ...input!.goldenVisa,
-                investorNationality: 'other-nationality',
-                protectionStatus: 'no-protection',
-              } as const,
-            };
-            for (const id of ['GV-11', 'GV-12'])
-              expect(investorCheck(answered, locale, id)?.status, id).toBe(
-                'MET',
-              );
-          }
-          if (needsLockIn) {
-            expect(path).toMatchObject({
+        if (withNewInitialChecks) {
+          expect(path?.status).toBe('UNKNOWN');
+          expect(path?.checks.find(({ id }) => id === 'GV-12')?.status).toBe(
+            'UNKNOWN',
+          );
+          const answered = {
+            ...input!,
+            goldenVisa: {
+              ...input!.goldenVisa,
+              investorNationality: 'other-nationality',
+              protectionStatus: 'no-protection',
+            } as const,
+          };
+          for (const id of ['GV-11', 'GV-12'])
+            expect(investorCheck(answered, locale, id)?.status, id).toBe('MET');
+        }
+        if (needsLockIn) {
+          expect(path).toMatchObject({
+            status: 'UNKNOWN',
+            pendingDetails: ['PD-308'],
+          });
+          expect(path?.earliestDate).toBeUndefined();
+          const answered = {
+            ...input!,
+            goldenVisa: {
+              ...input!.goldenVisa,
+              preliminaryContractByCutoff: true,
+            },
+          };
+          for (const id of ['GV-04', 'GV-10']) {
+            expect(
+              path?.checks.find((check) => check.id === id),
+              id,
+            ).toMatchObject({
               status: 'UNKNOWN',
               pendingDetails: ['PD-308'],
             });
-            expect(path?.earliestDate).toBeUndefined();
-            const answered = {
-              ...input!,
-              goldenVisa: {
-                ...input!.goldenVisa,
-                preliminaryContractByCutoff: true,
-              },
-            };
-            for (const id of ['GV-04', 'GV-10']) {
-              expect(
-                path?.checks.find((check) => check.id === id),
-                id,
-              ).toMatchObject({
-                status: 'UNKNOWN',
-                pendingDetails: ['PD-308'],
-              });
-              expect(investorCheck(answered, locale, id)?.status, id).toBe(
-                'MET',
-              );
-            }
+            expect(investorCheck(answered, locale, id)?.status, id).toBe('MET');
           }
-          return [locale, fingerprint(result)];
-        }),
-      );
+        }
+        return assessment(result);
+      });
     };
-    expectBaseline({
-      saved: assess(stored),
-      shared: assess(linkedResultDraft(gr, '#s=' + link)?.draft),
-      legacy: assess(linkedResultDraft(gr, '#draft=' + link)?.draft),
-      newShare: assess(linkedResultDraft(gr, '#s=' + fresh)?.draft),
-      encoded: fingerprint(fresh),
-    });
+    expectBaseline(
+      mergeEqual({
+        saved: assess(stored),
+        shared: assess(linkedResultDraft(gr, '#s=' + link)?.draft),
+        legacy: assess(linkedResultDraft(gr, '#draft=' + link)?.draft),
+        newShare: assess(linkedResultDraft(gr, '#s=' + fresh)?.draft),
+      }),
+    );
   },
 );

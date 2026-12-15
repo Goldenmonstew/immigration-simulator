@@ -16,7 +16,7 @@ import {
   type UsDraft,
 } from '../lib/united-states-draft';
 import { unitedStatesModule as us } from '../lib/united-states-module';
-import { expectBaseline, fingerprint } from './baseline';
+import { assessment, expectBaseline, mergeEqual } from './baseline';
 import ukInputs from './fixtures/uk-task175-inputs.json';
 import usInputs from './fixtures/us-task175-inputs.json';
 
@@ -69,9 +69,9 @@ test.each(usInputs.usCases)(
       }
       const reshared = decodeDraft(us, encodeDraft(us, draft!), true);
       expect(reshared?.fees).not.toHaveProperty('pendingI485AdvanceParole');
-      return [entry, fingerprint(assessed)];
+      return [entry, assessment(assessed)];
     });
-    expectBaseline(Object.fromEntries(assessedByEntry));
+    expectBaseline(mergeEqual(Object.fromEntries(assessedByEntry)));
   },
 );
 
@@ -159,9 +159,9 @@ test.each(ukInputs.ukCases)(
             locale === 'en' ? /filing date/ : /递交日/,
           ),
         });
-      return [entry, fingerprint(assessed)];
+      return [entry, assessment(assessed)];
     });
-    expectBaseline(Object.fromEntries(assessedByEntry));
+    expectBaseline(mergeEqual(Object.fromEntries(assessedByEntry)));
   },
 );
 
@@ -169,13 +169,16 @@ test('baseline us / task 175 game save and ending link', async () => {
   const old = usInputs.game;
   await game.loadCharacter('spouse');
   loadStorage(old.saveKey, old.save);
-  const state = usShell.previewGameSave('spouse').state;
-  expect(state?.ending).toBe('overstayed');
-  expect(state?.timeline).toEqual(old.save.timeline);
+  // Reading a save back recomputes only its assessment.
+  const { result, ...state } = usShell.previewGameSave('spouse').state!;
+  expect(old.save).toMatchObject(state);
+  expect(state.ending).toBe('overstayed');
   const linked = linkedResultDraft(us, '#s=' + old.link)?.draft;
   expect(linked).toEqual(old.draft);
-  expectBaseline({
-    save: fingerprint(state),
-    result: fingerprint(us.run(linked!, 'en')),
-  });
+  expectBaseline(
+    mergeEqual({
+      save: assessment(result),
+      result: assessment(us.run(linked!, 'en')),
+    }),
+  );
 });
