@@ -10,7 +10,10 @@ import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { irelandRequest, type IrelandDraft } from '../lib/ireland-draft';
 import { irelandModule as ie } from '../lib/ireland-module';
 import type { PortugalDraft } from '../lib/portugal-draft';
-import { portugalModule as pt } from '../lib/portugal-module';
+import {
+  portugalModule as pt,
+  portugalPathwayView,
+} from '../lib/portugal-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import oldIreland from './fixtures/ireland-task163-inputs.json';
@@ -138,17 +141,21 @@ const ieDirect = (draft: IrelandDraft, locale: Locale) =>
       ),
     ]),
   );
-const ptDirect = (draft: PortugalDraft, locale: Locale) => ({
-  direct: assessment(
-    evaluatePortugalFull({
-      ...draft,
-      route: draft.route!,
-      permits: draft.permits ?? [],
-      trips: draft.trips ?? [],
-      locale,
-    }),
-  ),
-});
+function ptDirect(draft: PortugalDraft, locale: Locale) {
+  const { columns } = evaluatePortugalFull({
+    ...draft,
+    route: draft.route!,
+    permits: draft.permits ?? [],
+    trips: draft.trips ?? [],
+    locale,
+  });
+  // With the kinds the site adds to every engine result.
+  for (const column of columns)
+    column.pathways = column.pathways.map((pathway) =>
+      portugalPathwayView(pathway, locale),
+    );
+  return { direct: assessment({ columns }) };
+}
 
 afterEach(() => vi.unstubAllGlobals());
 beforeAll(async () => {

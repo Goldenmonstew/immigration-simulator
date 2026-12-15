@@ -41,24 +41,34 @@ function line(
   );
 }
 
-export function checkLine(check: CountryCheck) {
-  const { id, applicable, status, pendingDetails = [] } = check;
-  return line(
-    id,
-    // The result page shows "not applicable" in place of the status.
-    [applicable === false ? 'NOT_APPLICABLE' : status, ...pendingDetails].join(
-      ' ',
-    ),
-    check,
-    check.title,
-    check.explanation,
+// The kind says whether an open check counts as a gap. It ends the line unless
+// it is the usual one, "requirement".
+export function checkLine(check: CountryCheck, usualKind = 'requirement') {
+  const { id, applicable, status, kind = 'no kind' } = check;
+  // The result page shows "not applicable" in place of the status.
+  const shown = applicable === false ? 'NOT_APPLICABLE' : status;
+  return (
+    line(
+      id,
+      [shown, ...(check.pendingDetails ?? [])].join(' '),
+      check,
+      check.title,
+      check.explanation,
+    ) + (kind === usualKind ? '' : ` {${kind}}`)
   );
 }
 
-const pathwayLines = (pathway: CountryPathway) => [
-  line(pathway.id, pathway.status, pathway, pathway.title, pathway.summary),
-  ...pathway.checks.map((check) => `${pathway.id} / ${checkLine(check)}`),
-];
+function pathwayLines(pathway: CountryPathway) {
+  const { id, status, title, summary, checks } = pathway;
+  // UK checks have no kind, nor do the engine's until the site adds one. The
+  // pathway says so once.
+  const noKinds = checks.length > 0 && !checks.some(({ kind }) => kind);
+  const usualKind = noKinds ? 'no kind' : 'requirement';
+  return [
+    line(id, status, pathway, title, summary) + (noKinds ? ' {no kinds}' : ''),
+    ...checks.map((check) => `${id} / ${checkLine(check, usualKind)}`),
+  ];
+}
 
 /** An assessment as one line per pathway and per check, by column. */
 export const assessment = ({ columns }: Pick<CountryResult, 'columns'>) =>

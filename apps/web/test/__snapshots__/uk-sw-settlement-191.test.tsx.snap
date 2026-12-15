@@ -3,7 +3,7 @@
 exports[`baseline uk / task 191 Skilled Worker ending link 1`] = `
 {
   "current-law-2026-11": [
-    "current-law-2026-11: LIKELY_NOT_ELIGIBLE",
+    "current-law-2026-11: LIKELY_NOT_ELIGIBLE {no kinds}",
     "current-law-2026-11 / CL-SCOPE: MET",
     "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2024-01-15, 21.4]",
     "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [791, 34500, 48000, 50271]",
@@ -16,7 +16,7 @@ exports[`baseline uk / task 191 Skilled Worker ending link 1`] = `
     "current-law-2026-11 / CL-LR-RESIDENCE-10Y: MET [2024-01-15]",
   ],
   "earned-settlement-2026-11": [
-    "earned-settlement-2026-11: LIKELY_NOT_ELIGIBLE",
+    "earned-settlement-2026-11: LIKELY_NOT_ELIGIBLE {no kinds}",
     "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
     "earned-settlement-2026-11 / ES-DEBT: MET",
     "earned-settlement-2026-11 / ES-ENGLISH-B2: NOT_MET",
@@ -42,7 +42,7 @@ exports[`baseline uk / task 191 old draft and link / below-row-e-floor 1`] = `
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2032-12-04",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2032-12-04 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2027-12-04, 791, 24999, 41500, 50271]",
@@ -55,7 +55,7 @@ exports[`baseline uk / task 191 old draft and link / below-row-e-floor 1`] = `
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -82,7 +82,7 @@ exports[`baseline uk / task 191 old draft and link / confirmed-post-closure-cos 
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: MET [2027-12-04, 791, 41500, 50271, 55000]",
@@ -95,7 +95,7 @@ exports[`baseline uk / task 191 old draft and link / confirmed-post-closure-cos 
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -122,7 +122,7 @@ exports[`baseline uk / task 191 old draft and link / every-grant-has-post-closur
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03",
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-12-03, 21.2]",
       "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 31300, 55000]",
@@ -132,7 +132,7 @@ exports[`baseline uk / task 191 old draft and link / every-grant-has-post-closur
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-12-03, 2031-11-05, 2031-12-03]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -159,7 +159,7 @@ exports[`baseline uk / task 191 old draft and link / golden-clicks 1`] = `
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-06-01",
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-06-01 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-06-01, 21.2]",
       "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 52000]",
@@ -169,7 +169,7 @@ exports[`baseline uk / task 191 old draft and link / golden-clicks 1`] = `
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-06-01, 2031-05-04, 2031-06-01]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-06-01",
+      "earned-settlement-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-06-01 {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -196,7 +196,7 @@ exports[`baseline uk / task 191 old draft and link / later-grant-with-new-cos 1`
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03",
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-12-03, 21.2]",
       "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 31300, 55000]",
@@ -206,7 +206,7 @@ exports[`baseline uk / task 191 old draft and link / later-grant-with-new-cos 1`
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-12-03, 2031-11-05, 2031-12-03]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -233,7 +233,7 @@ exports[`baseline uk / task 191 old draft and link / later-grant-with-old-cos 1`
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03",
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-12-03, 21.2]",
       "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 31300, 55000]",
@@ -243,7 +243,7 @@ exports[`baseline uk / task 191 old draft and link / later-grant-with-old-cos 1`
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-12-03, 2031-11-05, 2031-12-03]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -270,7 +270,7 @@ exports[`baseline uk / task 191 old draft and link / new-worker 1`] = `
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: MET [2027-12-04, 791, 41500, 50271, 55000]",
@@ -283,7 +283,7 @@ exports[`baseline uk / task 191 old draft and link / new-worker 1`] = `
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -310,7 +310,7 @@ exports[`baseline uk / task 191 old draft and link / ordinary-no-cos-renewals 1`
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-12-04",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-12-04 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2022-01-01, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [791, 40000, 41500, 50271]",
@@ -323,7 +323,7 @@ exports[`baseline uk / task 191 old draft and link / ordinary-no-cos-renewals 1`
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2022-01-01, 2031-12-04, 2032-01-01]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -350,7 +350,7 @@ exports[`baseline uk / task 191 old draft and link / ordinary-passes-retained-po
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03",
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-01-15, 21.2]",
       "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 43000]",
@@ -360,7 +360,7 @@ exports[`baseline uk / task 191 old draft and link / ordinary-passes-retained-po
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -387,7 +387,7 @@ exports[`baseline uk / task 191 old draft and link / retained-mapped-soc 1`] = `
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-12-18",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-12-18 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-01-15, 21.2]",
       "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15, 21.4, 791]",
@@ -398,7 +398,7 @@ exports[`baseline uk / task 191 old draft and link / retained-mapped-soc 1`] = `
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -425,7 +425,7 @@ exports[`baseline uk / task 191 old draft and link / retained-r-and-d-manager 1`
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-12-18",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-12-18 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-01-15, 21.2]",
       "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15, 21.4, 791]",
@@ -436,7 +436,7 @@ exports[`baseline uk / task 191 old draft and link / retained-r-and-d-manager 1`
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -463,7 +463,7 @@ exports[`baseline uk / task 191 old draft and link / tier2-outside-window 1`] = 
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-10-18",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-10-18 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2020-11-15, 21.2]",
       "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15, 21.4, 791]",
@@ -474,7 +474,7 @@ exports[`baseline uk / task 191 old draft and link / tier2-outside-window 1`] = 
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -501,7 +501,7 @@ exports[`baseline uk / task 191 old draft and link / tier2-still-in-window 1`] =
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-10-18",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-10-18 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2020-11-15, 21.2]",
       "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15, 21.4, 791]",
@@ -512,7 +512,7 @@ exports[`baseline uk / task 191 old draft and link / tier2-still-in-window 1`] =
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
@@ -539,7 +539,7 @@ exports[`baseline uk / task 191 old draft and link / unmapped-current-soc 1`] = 
 {
   "saved, shared": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04 {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: MET [2027-12-04, 791, 40000, 50271, 55000]",
@@ -552,7 +552,7 @@ exports[`baseline uk / task 191 old draft and link / unmapped-current-soc 1`] = 
       "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
     ],
     "earned-settlement-2026-11": [
-      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
       "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
       "earned-settlement-2026-11 / ES-DEBT: MET",
       "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",

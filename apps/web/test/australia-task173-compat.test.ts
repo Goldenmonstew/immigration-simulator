@@ -6,6 +6,7 @@ import * as game from '@uk-immigration/game/au';
 import { afterEach, expect, test, vi } from 'vitest';
 import { auShell } from '../app/australia/game/shell';
 import type { AustraliaDraft } from '../lib/australia-draft';
+import { presentAustraliaResult } from '../lib/australia-machine';
 import { australiaModule as au } from '../lib/australia-module';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
@@ -45,7 +46,10 @@ test.each(inputs.cases)(
         return assessment(au.run(linked!, locale));
       });
       const results = {
-        direct: assessment(evaluateAustraliaFull({ ...draft, locale })),
+        // With the kinds the site adds to every engine result.
+        direct: assessment(
+          presentAustraliaResult(evaluateAustraliaFull({ ...draft, locale })),
+        ),
         saved: assessment(au.run(saved, locale)),
         shared,
         legacy,

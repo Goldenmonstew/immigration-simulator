@@ -134,19 +134,19 @@ exports[`baseline gr / investor draft, old and current shares / applicant-statel
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: MET, earliestDate 2026-11-23",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2026-10-01, 2026-12-01]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2026-10-01, 2027-03-01, 100]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2026-10-01, 2026-12-01] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2026-10-01, 2027-03-01, 100] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET [19, 30]",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2198]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2198] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -160,19 +160,19 @@ exports[`baseline gr / investor draft, old and current shares / applicant-unansw
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: UNKNOWN",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2026-10-01, 2026-12-01]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2026-10-01, 2027-03-01, 100]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2026-10-01, 2026-12-01] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2026-10-01, 2027-03-01, 100] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: UNKNOWN",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET [19, 30]",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2198]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2198] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -186,19 +186,19 @@ exports[`baseline gr / investor draft, old and current shares / crossing-ownersh
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: UNKNOWN [2026-01-20]",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: UNKNOWN [2026-01-20, 150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -212,19 +212,19 @@ exports[`baseline gr / investor draft, old and current shares / crossing-ownersh
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: NOT_MET [2026-01-20]",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: NOT_MET [2026-01-20, 150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -238,19 +238,19 @@ exports[`baseline gr / investor draft, old and current shares / crossing-renewal
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: FUTURE, earliestDate 2026-02-06 [2026-02-06]",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-02-06, 2026-04-06]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-02-06]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-02-06, 2026-04-06] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-02-06] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-02-06, 100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-02-06, 100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2182]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2182] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -264,19 +264,19 @@ exports[`baseline gr / investor draft, old and current shares / crossing-renewal
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: FUTURE, earliestDate 2026-01-20 [2026-01-20]",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -290,19 +290,19 @@ exports[`baseline gr / investor draft, old and current shares / crossing-renewal
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: FUTURE, earliestDate 2026-01-20 [2026-01-20]",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -316,19 +316,19 @@ exports[`baseline gr / investor draft, old and current shares / crossing-renewal
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: UNKNOWN [2025-03-01]",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2025-03-01, 2025-05-01]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2025-03-01]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2025-03-01, 2025-05-01] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2025-03-01] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [2025-03-01, 100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [2025-03-01, 100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: UNKNOWN PD-308 [2025-03-01, 50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308 [2025-03-01]",
@@ -362,7 +362,7 @@ exports[`baseline gr / investor draft, old and current shares / initial-current 
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-04: MET",
       "GR-GOLDEN-VISA / C-05: MET [19, 30]",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
       "GR-GOLDEN-VISA / GV-02: MET [120]",
@@ -370,7 +370,7 @@ exports[`baseline gr / investor draft, old and current shares / initial-current 
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
@@ -392,13 +392,13 @@ exports[`baseline gr / investor draft, old and current shares / initial-earlier-
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-04: MET",
       "GR-GOLDEN-VISA / C-05: MET [11, 12, 19, 30]",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [12]",
       "GR-GOLDEN-VISA / GV-03: MET [2026-04-21]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [11, 12, 19, 30]",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2198]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2198] {budget}",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET [2023-07-31, 2024-04-30, 2024-08-31, 100, 250000, 500000]",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
@@ -418,7 +418,7 @@ exports[`baseline gr / investor draft, old and current shares / investor-unselec
       "GR-WORK / C-FILING: MET",
       "GR-WORK / C-02: UNKNOWN",
       "GR-WORK / C-03: MET [12]",
-      "GR-WORK / C-06: UNKNOWN [100, 200]",
+      "GR-WORK / C-06: UNKNOWN [100, 200] {information}",
       "GR-WORK / C-07: MET [16, 2000]",
       "GR-WORK / WK-TYPE: UNKNOWN",
     ],
@@ -431,19 +431,19 @@ exports[`baseline gr / investor draft, old and current shares / renewal-open-bef
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: MET, earliestDate 2025-11-01",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2025-10-01, 2025-12-01]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2025-10-01, 2026-01-01, 100]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2025-10-01, 2025-12-01] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2025-10-01, 2026-01-01, 100] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -457,19 +457,19 @@ exports[`baseline gr / investor draft, old and current shares / review159-6-cros
   "saved, shared, legacy, newShare": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: FUTURE, earliestDate 2026-01-20 [2026-01-20]",
-      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20]",
-      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20]",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: NOT_MET [2026-01-20, 2026-03-20] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: NOT_MET [2026-01-20] {time}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: MET",
       "GR-GOLDEN-VISA / C-FILING: MET",
       "GR-GOLDEN-VISA / C-03: MET [12]",
       "GR-GOLDEN-VISA / C-05: MET",
-      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [2026-01-20, 100, 200] {information}",
       "GR-GOLDEN-VISA / C-07: MET [16, 2000]",
       "GR-GOLDEN-VISA / GV-04: MET [50000]",
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
-      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: MET [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -492,12 +492,12 @@ exports[`baseline gr / investor draft, old and current shares / stage-unanswered
 
 exports[`baseline gr / task 159 engine, old draft and share / all-pathways 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-LONG-TERM: UNKNOWN",
+      "GR-LONG-TERM: UNKNOWN {no kinds}",
       "GR-LONG-TERM / GR-APPLICANT: MET",
       "GR-LONG-TERM / LT-STAGE: UNKNOWN",
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -518,6 +518,70 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways 1`] =
       "GR-GOLDEN-VISA / GV-10: MET",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+      "GR-NATIONALITY: UNKNOWN {no kinds}",
+      "GR-NATIONALITY / GR-APPLICANT: MET",
+      "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
+      "GR-TEN-YEAR: UNKNOWN {no kinds}",
+      "GR-TEN-YEAR / GR-APPLICANT: MET",
+      "GR-TEN-YEAR / TY-STAGE: UNKNOWN",
+      "GR-GREEK-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-GREEK-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-GREEK-FAMILY-PR / C-01: UNKNOWN",
+      "GR-GREEK-FAMILY-PR / C-FILING: UNKNOWN",
+      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200]",
+      "GR-GREEK-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
+      "GR-GREEK-FAMILY-PR / GF-01: UNKNOWN",
+      "GR-EU-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-EU-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-EU-FAMILY-PR / C-01: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-FILING: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
+      "GR-EU-FAMILY-PR / EF-01: UNKNOWN",
+      "GR-WORK: UNKNOWN {no kinds}",
+      "GR-WORK / GR-APPLICANT: MET",
+      "GR-WORK / C-01: UNKNOWN",
+      "GR-WORK / C-FILING: UNKNOWN",
+      "GR-WORK / C-02: UNKNOWN",
+      "GR-WORK / C-03: UNKNOWN [12]",
+      "GR-WORK / C-06: UNKNOWN [100, 200]",
+      "GR-WORK / C-07: UNKNOWN [16, 2000]",
+      "GR-WORK / WK-TYPE: UNKNOWN",
+      "GR-FAMILY-TCN: UNKNOWN {no kinds}",
+      "GR-FAMILY-TCN / GR-APPLICANT: MET",
+      "GR-FAMILY-TCN / C-01: UNKNOWN",
+      "GR-FAMILY-TCN / C-FILING: UNKNOWN",
+      "GR-FAMILY-TCN / C-03: UNKNOWN [12]",
+      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200]",
+      "GR-FAMILY-TCN / C-07: UNKNOWN [16, 2000]",
+      "GR-FAMILY-TCN / FT-STAGE: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-LONG-TERM: UNKNOWN",
+      "GR-LONG-TERM / GR-APPLICANT: MET",
+      "GR-LONG-TERM / LT-STAGE: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
       "GR-NATIONALITY: UNKNOWN",
       "GR-NATIONALITY / GR-APPLICANT: MET",
       "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
@@ -528,7 +592,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways 1`] =
       "GR-GREEK-FAMILY-PR / GR-APPLICANT: MET",
       "GR-GREEK-FAMILY-PR / C-01: UNKNOWN",
       "GR-GREEK-FAMILY-PR / C-FILING: UNKNOWN",
-      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200]",
+      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200] {information}",
       "GR-GREEK-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
       "GR-GREEK-FAMILY-PR / GF-01: UNKNOWN",
       "GR-EU-FAMILY-PR: UNKNOWN",
@@ -543,7 +607,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways 1`] =
       "GR-WORK / C-FILING: UNKNOWN",
       "GR-WORK / C-02: UNKNOWN",
       "GR-WORK / C-03: UNKNOWN [12]",
-      "GR-WORK / C-06: UNKNOWN [100, 200]",
+      "GR-WORK / C-06: UNKNOWN [100, 200] {information}",
       "GR-WORK / C-07: UNKNOWN [16, 2000]",
       "GR-WORK / WK-TYPE: UNKNOWN",
       "GR-FAMILY-TCN: UNKNOWN",
@@ -551,7 +615,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways 1`] =
       "GR-FAMILY-TCN / C-01: UNKNOWN",
       "GR-FAMILY-TCN / C-FILING: UNKNOWN",
       "GR-FAMILY-TCN / C-03: UNKNOWN [12]",
-      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200]",
+      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200] {information}",
       "GR-FAMILY-TCN / C-07: UNKNOWN [16, 2000]",
       "GR-FAMILY-TCN / FT-STAGE: UNKNOWN",
     ],
@@ -561,7 +625,39 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways 1`] =
 
 exports[`baseline gr / task 159 engine, old draft and share / all-pathways-before-code 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
+    "gr.current-law-2026-11": [
+      "GR-LONG-TERM: UNKNOWN {no kinds}",
+      "GR-LONG-TERM / GR-APPLICANT: MET",
+      "GR-LONG-TERM / GR-LAW-DATE: UNKNOWN PD-300",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / GR-LAW-DATE: UNKNOWN PD-300",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-NATIONALITY: UNKNOWN {no kinds}",
+      "GR-NATIONALITY / GR-APPLICANT: MET",
+      "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
+      "GR-TEN-YEAR: UNKNOWN {no kinds}",
+      "GR-TEN-YEAR / GR-APPLICANT: MET",
+      "GR-TEN-YEAR / GR-LAW-DATE: UNKNOWN PD-300",
+      "GR-GREEK-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-GREEK-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-GREEK-FAMILY-PR / GR-LAW-DATE: UNKNOWN PD-300",
+      "GR-EU-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-EU-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-EU-FAMILY-PR / C-01: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-FILING: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
+      "GR-EU-FAMILY-PR / EF-01: UNKNOWN",
+      "GR-WORK: UNKNOWN {no kinds}",
+      "GR-WORK / GR-APPLICANT: MET",
+      "GR-WORK / GR-LAW-DATE: UNKNOWN PD-300",
+      "GR-FAMILY-TCN: UNKNOWN {no kinds}",
+      "GR-FAMILY-TCN / GR-APPLICANT: MET",
+      "GR-FAMILY-TCN / GR-LAW-DATE: UNKNOWN PD-300",
+    ],
+  },
+  "saved, shared, legacy": {
     "gr.current-law-2026-11": [
       "GR-LONG-TERM: UNKNOWN",
       "GR-LONG-TERM / GR-APPLICANT: MET",
@@ -598,12 +694,12 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-befor
 
 exports[`baseline gr / task 159 engine, old draft and share / all-pathways-before-reform 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-LONG-TERM: UNKNOWN",
+      "GR-LONG-TERM: UNKNOWN {no kinds}",
       "GR-LONG-TERM / GR-APPLICANT: MET",
       "GR-LONG-TERM / LT-STAGE: UNKNOWN",
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -622,6 +718,68 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-befor
       "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+      "GR-NATIONALITY: UNKNOWN {no kinds}",
+      "GR-NATIONALITY / GR-APPLICANT: MET",
+      "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
+      "GR-TEN-YEAR: UNKNOWN {no kinds}",
+      "GR-TEN-YEAR / GR-APPLICANT: MET",
+      "GR-TEN-YEAR / TY-STAGE: UNKNOWN",
+      "GR-GREEK-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-GREEK-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-GREEK-FAMILY-PR / C-01: UNKNOWN",
+      "GR-GREEK-FAMILY-PR / C-FILING: UNKNOWN",
+      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200]",
+      "GR-GREEK-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
+      "GR-GREEK-FAMILY-PR / GF-01: UNKNOWN",
+      "GR-EU-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-EU-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-EU-FAMILY-PR / C-01: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-FILING: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
+      "GR-EU-FAMILY-PR / EF-01: UNKNOWN",
+      "GR-WORK: UNKNOWN {no kinds}",
+      "GR-WORK / GR-APPLICANT: MET",
+      "GR-WORK / C-01: UNKNOWN",
+      "GR-WORK / C-FILING: UNKNOWN",
+      "GR-WORK / C-02: UNKNOWN",
+      "GR-WORK / C-03: UNKNOWN [12]",
+      "GR-WORK / C-06: UNKNOWN [100, 200]",
+      "GR-WORK / C-07: UNKNOWN [16, 2000]",
+      "GR-WORK / WK-TYPE: UNKNOWN",
+      "GR-FAMILY-TCN: UNKNOWN {no kinds}",
+      "GR-FAMILY-TCN / GR-APPLICANT: MET",
+      "GR-FAMILY-TCN / C-01: UNKNOWN",
+      "GR-FAMILY-TCN / C-FILING: UNKNOWN",
+      "GR-FAMILY-TCN / C-03: UNKNOWN [12]",
+      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200]",
+      "GR-FAMILY-TCN / C-07: UNKNOWN [16, 2000]",
+      "GR-FAMILY-TCN / FT-STAGE: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-LONG-TERM: UNKNOWN",
+      "GR-LONG-TERM / GR-APPLICANT: MET",
+      "GR-LONG-TERM / LT-STAGE: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: MET",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
       "GR-NATIONALITY: UNKNOWN",
       "GR-NATIONALITY / GR-APPLICANT: MET",
       "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
@@ -632,7 +790,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-befor
       "GR-GREEK-FAMILY-PR / GR-APPLICANT: MET",
       "GR-GREEK-FAMILY-PR / C-01: UNKNOWN",
       "GR-GREEK-FAMILY-PR / C-FILING: UNKNOWN",
-      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200]",
+      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200] {information}",
       "GR-GREEK-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
       "GR-GREEK-FAMILY-PR / GF-01: UNKNOWN",
       "GR-EU-FAMILY-PR: UNKNOWN",
@@ -647,7 +805,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-befor
       "GR-WORK / C-FILING: UNKNOWN",
       "GR-WORK / C-02: UNKNOWN",
       "GR-WORK / C-03: UNKNOWN [12]",
-      "GR-WORK / C-06: UNKNOWN [100, 200]",
+      "GR-WORK / C-06: UNKNOWN [100, 200] {information}",
       "GR-WORK / C-07: UNKNOWN [16, 2000]",
       "GR-WORK / WK-TYPE: UNKNOWN",
       "GR-FAMILY-TCN: UNKNOWN",
@@ -655,7 +813,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-befor
       "GR-FAMILY-TCN / C-01: UNKNOWN",
       "GR-FAMILY-TCN / C-FILING: UNKNOWN",
       "GR-FAMILY-TCN / C-03: UNKNOWN [12]",
-      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200]",
+      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200] {information}",
       "GR-FAMILY-TCN / C-07: UNKNOWN [16, 2000]",
       "GR-FAMILY-TCN / FT-STAGE: UNKNOWN",
     ],
@@ -665,7 +823,28 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-befor
 
 exports[`baseline gr / task 159 engine, old draft and share / all-pathways-eea-swiss 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
+    "gr.current-law-2026-11": [
+      "GR-LONG-TERM: NOT_APPLICABLE {no kinds}",
+      "GR-LONG-TERM / GR-APPLICANT: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_APPLICABLE {no kinds}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: NOT_MET",
+      "GR-NATIONALITY: UNKNOWN {no kinds}",
+      "GR-NATIONALITY / GR-APPLICANT: MET",
+      "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
+      "GR-TEN-YEAR: NOT_APPLICABLE {no kinds}",
+      "GR-TEN-YEAR / GR-APPLICANT: NOT_MET",
+      "GR-GREEK-FAMILY-PR: NOT_APPLICABLE {no kinds}",
+      "GR-GREEK-FAMILY-PR / GR-APPLICANT: NOT_MET",
+      "GR-EU-FAMILY-PR: NOT_APPLICABLE {no kinds}",
+      "GR-EU-FAMILY-PR / GR-APPLICANT: NOT_MET",
+      "GR-WORK: NOT_APPLICABLE {no kinds}",
+      "GR-WORK / GR-APPLICANT: NOT_MET",
+      "GR-FAMILY-TCN: NOT_APPLICABLE {no kinds}",
+      "GR-FAMILY-TCN / GR-APPLICANT: NOT_MET",
+    ],
+  },
+  "saved, shared, legacy": {
     "gr.current-law-2026-11": [
       "GR-LONG-TERM: NOT_APPLICABLE",
       "GR-LONG-TERM / GR-APPLICANT: NOT_MET",
@@ -691,7 +870,28 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-eea-s
 
 exports[`baseline gr / task 159 engine, old draft and share / all-pathways-eu 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
+    "gr.current-law-2026-11": [
+      "GR-LONG-TERM: NOT_APPLICABLE {no kinds}",
+      "GR-LONG-TERM / GR-APPLICANT: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_APPLICABLE {no kinds}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: NOT_MET",
+      "GR-NATIONALITY: UNKNOWN {no kinds}",
+      "GR-NATIONALITY / GR-APPLICANT: MET",
+      "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
+      "GR-TEN-YEAR: NOT_APPLICABLE {no kinds}",
+      "GR-TEN-YEAR / GR-APPLICANT: NOT_MET",
+      "GR-GREEK-FAMILY-PR: NOT_APPLICABLE {no kinds}",
+      "GR-GREEK-FAMILY-PR / GR-APPLICANT: NOT_MET",
+      "GR-EU-FAMILY-PR: NOT_APPLICABLE {no kinds}",
+      "GR-EU-FAMILY-PR / GR-APPLICANT: NOT_MET",
+      "GR-WORK: NOT_APPLICABLE {no kinds}",
+      "GR-WORK / GR-APPLICANT: NOT_MET",
+      "GR-FAMILY-TCN: NOT_APPLICABLE {no kinds}",
+      "GR-FAMILY-TCN / GR-APPLICANT: NOT_MET",
+    ],
+  },
+  "saved, shared, legacy": {
     "gr.current-law-2026-11": [
       "GR-LONG-TERM: NOT_APPLICABLE",
       "GR-LONG-TERM / GR-APPLICANT: NOT_MET",
@@ -717,7 +917,27 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-eu 1`
 
 exports[`baseline gr / task 159 engine, old draft and share / all-pathways-greek 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
+    "gr.current-law-2026-11": [
+      "GR-LONG-TERM: NOT_APPLICABLE {no kinds}",
+      "GR-LONG-TERM / GR-APPLICANT: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_APPLICABLE {no kinds}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: NOT_MET",
+      "GR-NATIONALITY: NOT_APPLICABLE {no kinds}",
+      "GR-NATIONALITY / GR-APPLICANT: NOT_MET",
+      "GR-TEN-YEAR: NOT_APPLICABLE {no kinds}",
+      "GR-TEN-YEAR / GR-APPLICANT: NOT_MET",
+      "GR-GREEK-FAMILY-PR: NOT_APPLICABLE {no kinds}",
+      "GR-GREEK-FAMILY-PR / GR-APPLICANT: NOT_MET",
+      "GR-EU-FAMILY-PR: NOT_APPLICABLE {no kinds}",
+      "GR-EU-FAMILY-PR / GR-APPLICANT: NOT_MET",
+      "GR-WORK: NOT_APPLICABLE {no kinds}",
+      "GR-WORK / GR-APPLICANT: NOT_MET",
+      "GR-FAMILY-TCN: NOT_APPLICABLE {no kinds}",
+      "GR-FAMILY-TCN / GR-APPLICANT: NOT_MET",
+    ],
+  },
+  "saved, shared, legacy": {
     "gr.current-law-2026-11": [
       "GR-LONG-TERM: NOT_APPLICABLE",
       "GR-LONG-TERM / GR-APPLICANT: NOT_MET",
@@ -742,12 +962,12 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-greek
 
 exports[`baseline gr / task 159 engine, old draft and share / all-pathways-stateless 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-LONG-TERM: UNKNOWN",
+      "GR-LONG-TERM: UNKNOWN {no kinds}",
       "GR-LONG-TERM / GR-APPLICANT: MET",
       "GR-LONG-TERM / LT-STAGE: UNKNOWN",
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -768,6 +988,70 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-state
       "GR-GOLDEN-VISA / GV-10: MET",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+      "GR-NATIONALITY: UNKNOWN {no kinds}",
+      "GR-NATIONALITY / GR-APPLICANT: MET",
+      "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
+      "GR-TEN-YEAR: UNKNOWN {no kinds}",
+      "GR-TEN-YEAR / GR-APPLICANT: MET",
+      "GR-TEN-YEAR / TY-STAGE: UNKNOWN",
+      "GR-GREEK-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-GREEK-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-GREEK-FAMILY-PR / C-01: UNKNOWN",
+      "GR-GREEK-FAMILY-PR / C-FILING: UNKNOWN",
+      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200]",
+      "GR-GREEK-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
+      "GR-GREEK-FAMILY-PR / GF-01: UNKNOWN",
+      "GR-EU-FAMILY-PR: UNKNOWN {no kinds}",
+      "GR-EU-FAMILY-PR / GR-APPLICANT: MET",
+      "GR-EU-FAMILY-PR / C-01: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-FILING: UNKNOWN",
+      "GR-EU-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
+      "GR-EU-FAMILY-PR / EF-01: UNKNOWN",
+      "GR-WORK: UNKNOWN {no kinds}",
+      "GR-WORK / GR-APPLICANT: MET",
+      "GR-WORK / C-01: UNKNOWN",
+      "GR-WORK / C-FILING: UNKNOWN",
+      "GR-WORK / C-02: UNKNOWN",
+      "GR-WORK / C-03: UNKNOWN [12]",
+      "GR-WORK / C-06: UNKNOWN [100, 200]",
+      "GR-WORK / C-07: UNKNOWN [16, 2000]",
+      "GR-WORK / WK-TYPE: UNKNOWN",
+      "GR-FAMILY-TCN: UNKNOWN {no kinds}",
+      "GR-FAMILY-TCN / GR-APPLICANT: MET",
+      "GR-FAMILY-TCN / C-01: UNKNOWN",
+      "GR-FAMILY-TCN / C-FILING: UNKNOWN",
+      "GR-FAMILY-TCN / C-03: UNKNOWN [12]",
+      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200]",
+      "GR-FAMILY-TCN / C-07: UNKNOWN [16, 2000]",
+      "GR-FAMILY-TCN / FT-STAGE: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-LONG-TERM: UNKNOWN",
+      "GR-LONG-TERM / GR-APPLICANT: MET",
+      "GR-LONG-TERM / LT-STAGE: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
       "GR-NATIONALITY: UNKNOWN",
       "GR-NATIONALITY / GR-APPLICANT: MET",
       "GR-NATIONALITY / NAT-STAGE: UNKNOWN",
@@ -778,7 +1062,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-state
       "GR-GREEK-FAMILY-PR / GR-APPLICANT: MET",
       "GR-GREEK-FAMILY-PR / C-01: UNKNOWN",
       "GR-GREEK-FAMILY-PR / C-FILING: UNKNOWN",
-      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200]",
+      "GR-GREEK-FAMILY-PR / C-06: UNKNOWN [100, 200] {information}",
       "GR-GREEK-FAMILY-PR / C-07: UNKNOWN [16, 2000]",
       "GR-GREEK-FAMILY-PR / GF-01: UNKNOWN",
       "GR-EU-FAMILY-PR: UNKNOWN",
@@ -793,7 +1077,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-state
       "GR-WORK / C-FILING: UNKNOWN",
       "GR-WORK / C-02: UNKNOWN",
       "GR-WORK / C-03: UNKNOWN [12]",
-      "GR-WORK / C-06: UNKNOWN [100, 200]",
+      "GR-WORK / C-06: UNKNOWN [100, 200] {information}",
       "GR-WORK / C-07: UNKNOWN [16, 2000]",
       "GR-WORK / WK-TYPE: UNKNOWN",
       "GR-FAMILY-TCN: UNKNOWN",
@@ -801,7 +1085,7 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-state
       "GR-FAMILY-TCN / C-01: UNKNOWN",
       "GR-FAMILY-TCN / C-FILING: UNKNOWN",
       "GR-FAMILY-TCN / C-03: UNKNOWN [12]",
-      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200]",
+      "GR-FAMILY-TCN / C-06: UNKNOWN [100, 200] {information}",
       "GR-FAMILY-TCN / C-07: UNKNOWN [16, 2000]",
       "GR-FAMILY-TCN / FT-STAGE: UNKNOWN",
     ],
@@ -811,9 +1095,9 @@ exports[`baseline gr / task 159 engine, old draft and share / all-pathways-state
 
 exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-incomplete-cover 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -836,14 +1120,39 @@ exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-i
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: UNKNOWN [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: MET [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: UNKNOWN [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-insured 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -866,14 +1175,39 @@ exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-i
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: MET [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-no-answer 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -896,14 +1230,39 @@ exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-n
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: UNKNOWN [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: MET [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: UNKNOWN [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-uninsured 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -926,14 +1285,39 @@ exports[`baseline gr / task 159 engine, old draft and share / completed-abroad-u
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: NOT_MET [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: MET [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: NOT_MET [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / earlier-completed-unknown-count 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -954,14 +1338,37 @@ exports[`baseline gr / task 159 engine, old draft and share / earlier-completed-
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN [2026-04-21]",
+      "GR-GOLDEN-VISA / GV-04: UNKNOWN PD-308 [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308 [2023-07-31, 2024-04-30, 2024-08-31, 100, 250000, 500000]",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / file-abroad-before-circular 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -984,14 +1391,39 @@ exports[`baseline gr / task 159 engine, old draft and share / file-abroad-before
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET [12]",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [11, 12]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: MET [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [11, 12]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / file-abroad-on-circular 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1014,14 +1446,39 @@ exports[`baseline gr / task 159 engine, old draft and share / file-abroad-on-cir
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET [12]",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: MET [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: UNKNOWN PD-535 [11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-deadline-no-completion 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1044,14 +1501,39 @@ exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-deadl
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: UNKNOWN PD-535 [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: UNKNOWN PD-535 [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-future-completion 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1074,14 +1556,39 @@ exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-futur
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: NOT_MET [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-missing-cover 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1104,14 +1611,39 @@ exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-missi
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: UNKNOWN PD-535 [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: UNKNOWN PD-535 [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-overdue-no-completion 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1134,14 +1666,39 @@ exports[`baseline gr / task 159 engine, old draft and share / filed-abroad-overd
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: NOT_MET [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: NOT_MET [2027-05-01, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / initial 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1158,6 +1715,31 @@ exports[`baseline gr / task 159 engine, old draft and share / initial 1`] = `
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
       "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
@@ -1169,9 +1751,9 @@ exports[`baseline gr / task 159 engine, old draft and share / initial 1`] = `
 
 exports[`baseline gr / task 159 engine, old draft and share / initial-foreign-cover-unspecified 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1194,14 +1776,39 @@ exports[`baseline gr / task 159 engine, old draft and share / initial-foreign-co
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: UNKNOWN [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: UNKNOWN [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / initial-foreign-express-cover 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1224,14 +1831,39 @@ exports[`baseline gr / task 159 engine, old draft and share / initial-foreign-ex
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / initial-no-insurance 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1254,14 +1886,39 @@ exports[`baseline gr / task 159 engine, old draft and share / initial-no-insuran
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: UNKNOWN [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: UNKNOWN [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / lawyer-before-decision 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1284,12 +1941,44 @@ exports[`baseline gr / task 159 engine, old draft and share / lawyer-before-deci
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN PD-536",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / no-investor-stage 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / GV-STAGE: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
     "gr.current-law-2026-11": [
       "GR-GOLDEN-VISA: UNKNOWN",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
@@ -1301,9 +1990,9 @@ exports[`baseline gr / task 159 engine, old draft and share / no-investor-stage 
 
 exports[`baseline gr / task 159 engine, old draft and share / receipt-before-guidance 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1326,14 +2015,39 @@ exports[`baseline gr / task 159 engine, old draft and share / receipt-before-gui
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: NOT_MET",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / receipt-on-decision 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1356,14 +2070,39 @@ exports[`baseline gr / task 159 engine, old draft and share / receipt-on-decisio
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / receipt-on-guidance 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1386,14 +2125,39 @@ exports[`baseline gr / task 159 engine, old draft and share / receipt-on-guidanc
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-01: MET [2024-04-05, 2025-11-11, 250000, 400000, 800000]",
+      "GR-GOLDEN-VISA / GV-02: MET [120]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN PD-536",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / renewal 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2026-10-01, 2026-12-01]",
       "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2026-10-01, 2027-03-01, 100]",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
@@ -1412,14 +2176,35 @@ exports[`baseline gr / task 159 engine, old draft and share / renewal 1`] = `
       "GR-GOLDEN-VISA / GV-10: MET",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-TIME-RENEWAL: MET [2026-10-01, 2026-12-01] {alternative}",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: MET [2026-10-01, 2027-03-01, 100] {time}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-08: UNKNOWN [150000]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / renewal-before-insurance-decision 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: UNKNOWN",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
@@ -1437,14 +2222,34 @@ exports[`baseline gr / task 159 engine, old draft and share / renewal-before-ins
       "GR-GOLDEN-VISA / GV-10: MET",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: UNKNOWN {time}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-05: NOT_MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: NOT_MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-08: UNKNOWN [150000]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / renewal-gap-standard-term 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: UNKNOWN",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
@@ -1457,6 +2262,26 @@ exports[`baseline gr / task 159 engine, old draft and share / renewal-gap-standa
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET",
       "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-08: UNKNOWN [150000]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: UNKNOWN {time}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-05: MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-08: UNKNOWN [150000]",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: MET",
@@ -1467,9 +2292,9 @@ exports[`baseline gr / task 159 engine, old draft and share / renewal-gap-standa
 
 exports[`baseline gr / task 159 engine, old draft and share / renewal-on-insurance-decision 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: UNKNOWN",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
@@ -1487,14 +2312,34 @@ exports[`baseline gr / task 159 engine, old draft and share / renewal-on-insuran
       "GR-GOLDEN-VISA / GV-10: MET",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-GOLDEN-VISA-TIME: UNKNOWN {time}",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-05: MET",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-04: MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-08: UNKNOWN [150000]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: MET",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / transition-early-filing 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1515,14 +2360,37 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-early-f
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [2026-01-10, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: UNKNOWN PD-308 [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [2026-01-10, 11, 12, 19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: NOT_MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / transition-high-replacement 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1537,6 +2405,29 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-high-re
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
       "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: UNKNOWN PD-308 [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
@@ -1548,9 +2439,9 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-high-re
 
 exports[`baseline gr / task 159 engine, old draft and share / transition-high-two-properties 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1565,6 +2456,29 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-high-tw
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
       "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: NOT_MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: NOT_MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: NOT_MET",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
@@ -1576,9 +2490,9 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-high-tw
 
 exports[`baseline gr / task 159 engine, old draft and share / transition-late-closing 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA: NOT_MET {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1599,14 +2513,37 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-late-cl
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: NOT_MET",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: NOT_MET [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: NOT_MET",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / transition-ordinary 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1621,6 +2558,29 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-ordinar
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
       "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: UNKNOWN PD-308 [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
@@ -1632,9 +2592,9 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-ordinar
 
 exports[`baseline gr / task 159 engine, old draft and share / transition-other-replacement 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1655,14 +2615,37 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-other-r
       "GR-GOLDEN-VISA / GV-12: UNKNOWN",
     ],
   },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: UNKNOWN PD-308 [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline gr / task 159 engine, old draft and share / transition-unknown-property-count 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct": {
     "gr.current-law-2026-11": [
-      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA: UNKNOWN {no kinds}",
       "GR-GOLDEN-VISA / GR-APPLICANT: MET",
       "GR-GOLDEN-VISA / C-01: UNKNOWN",
       "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
@@ -1677,6 +2660,29 @@ exports[`baseline gr / task 159 engine, old draft and share / transition-unknown
       "GR-GOLDEN-VISA / GV-05: MET",
       "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
       "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016]",
+      "GR-GOLDEN-VISA / GV-09: MET [21]",
+      "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
+      "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
+      "GR-GOLDEN-VISA / GV-12: UNKNOWN",
+    ],
+  },
+  "saved, shared, legacy": {
+    "gr.current-law-2026-11": [
+      "GR-GOLDEN-VISA: UNKNOWN",
+      "GR-GOLDEN-VISA / GR-APPLICANT: MET",
+      "GR-GOLDEN-VISA / C-01: UNKNOWN",
+      "GR-GOLDEN-VISA / C-FILING: UNKNOWN",
+      "GR-GOLDEN-VISA / C-02: MET",
+      "GR-GOLDEN-VISA / C-03: UNKNOWN [12]",
+      "GR-GOLDEN-VISA / C-04: UNKNOWN",
+      "GR-GOLDEN-VISA / C-05: MET [19, 30]",
+      "GR-GOLDEN-VISA / C-06: UNKNOWN [100, 200] {information}",
+      "GR-GOLDEN-VISA / C-07: UNKNOWN [16, 2000]",
+      "GR-GOLDEN-VISA / GV-03: UNKNOWN",
+      "GR-GOLDEN-VISA / GV-04: UNKNOWN PD-308 [50000]",
+      "GR-GOLDEN-VISA / GV-05: MET",
+      "GR-GOLDEN-VISA / GV-06: MET [19, 30]",
+      "GR-GOLDEN-VISA / GV-07: MET [16, 150, 180, 450, 2000, 2016] {budget}",
       "GR-GOLDEN-VISA / GV-09: MET [21]",
       "GR-GOLDEN-VISA / GV-10: UNKNOWN PD-308",
       "GR-GOLDEN-VISA / GV-11: UNKNOWN [2022-02-28, 2022-04-01]",
