@@ -1,3 +1,4 @@
+import { nzSkilledParameters as v } from '@uk-immigration/policy-data/new-zealand';
 import { describe, expect, it } from 'vitest';
 import type { NzCommonAnswers } from '../src/new-zealand-checks';
 import { evaluateNewZealandFull } from '../src/new-zealand-full';
@@ -813,4 +814,55 @@ describe('SMC, Green List and sector residence', () => {
     expectDecision(missingGrant, 'NZ-SECTOR', 'NZ-P6-2', 'UNKNOWN');
     expectDecision(missingGrant, 'NZ-SECTOR', 'NZ-P6-WORK', 'UNKNOWN');
   });
+});
+
+// SR3.10.5 and SR5.15.1 publish each wage table as a multiple of the median
+// wage, on the same dates: a yearly update adds a row to every table.
+describe('wage tables', () => {
+  type Table = { value: Record<string, number> };
+  it.each([
+    [
+      'SMC',
+      v.smcRateBase,
+      [
+        [v.smcRateOrdinary, 1.1],
+        [v.smcRateAmber, 1.2],
+        [v.smcRateOneHalf, 1.5],
+        [v.smcRateTwice, 2],
+        [v.smcRateTriple, 3],
+      ],
+    ],
+    [
+      'Green List',
+      v.greenRateBase,
+      [
+        [v.greenRatePlus15, 1.15],
+        [v.greenRatePlus30, 1.3],
+        [v.greenRatePlus50, 1.5],
+        [v.greenRateTwice, 2],
+      ],
+    ],
+  ] as [string, Table, [Table, number][]][])(
+    '%s tables share their dates and multiples',
+    (_, base, tables) => {
+      // SR5.15.1 lists $31.96, $35.96 and $41.49 from 4 July 2022, not
+      // multiples of $27.76 (checked against the source).
+      const published = new Map([
+        [v.greenRatePlus15, 31.96],
+        [v.greenRatePlus30, 35.96],
+        [v.greenRatePlus50, 41.49],
+      ] as [Table, number][]);
+      for (const [table, factor] of tables) {
+        expect(Object.keys(table.value)).toEqual(Object.keys(base.value));
+        for (const [date, rate] of Object.entries(table.value))
+          if (date === '2022-07-04' && published.has(table))
+            expect(rate).toBe(published.get(table));
+          else
+            expect(
+              Math.abs(rate - base.value[date] * factor),
+              `${date} × ${factor}`,
+            ).toBeLessThan(0.01);
+      }
+    },
+  );
 });
