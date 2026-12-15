@@ -80,9 +80,18 @@ SRC-067 实际 1,430,863 字节，分拣表 1 记 1,429,351 字节。该站每�
     - 同时改了正文其他文字：链接文字、答复文字、"14 days"、类别名、单元格改成非日期文字、补件句改词、页脚链接文字、竖线以外的分隔符；
     - 落在规则范围外：未单独受检的附件、其他表 id、其他 class、其他站点、其他 XML 地址。
 
-### `Docs: 任务 229 报告`（3862，本提交）
+### `Docs: 任务 229 报告`（3862，`69524c60`）
 
 本报告与 PROGRESS 3860–3862。
+
+### `Docs: 比较层说明补 Oireachtas XML 与 GOV.UK Content API JSON（任务 229）`（3863，本提交）
+
+第 1 轮审核风险 1：比较层的说明落后于脚本。
+
+- 改了三处：`docs/versioning.md` §2 第 2 层那句、结果表 `changed` 一行的括号，以及 `docs/SOURCES.md` 页首的同义句。
+- 做第二层比较的来源补上两类：data.oireachtas.ie 的 XML（只比文字节点，R8）和 GOV.UK Content API 的 JSON（`govukContentBody`，任务 218 起）。
+- 只按字节比较的清单里，"XML" 改为"其他 XML"。
+- 本报告同步：第 4 节第 1 条改为已修正，删去第 3 节相应一条。
 
 ### 分拣 17 项的去向
 
@@ -178,6 +187,11 @@ SRC-067 实际 1,430,863 字节，分拣表 1 记 1,429,351 字节。该站每�
 - `node scripts/check-sensitive.mjs --all` 退出码 0。
 - 提交都经 pre-commit 与 commit-msg hook 检查。
 
+**第 1 轮审核修正（只改文档）。** 按统筹要求没有重跑全量门禁。
+
+- `pnpm exec prettier --check docs/versioning.md docs/SOURCES.md` 通过。不过 `.prettierignore` 含 `docs/`，`prettier --file-info` 显示这两个文件被忽略，这项检查实际跳过了它们。
+- `git diff --check` 通过；`changed` 一行仍是三列。
+
 ## 3. 没做或没验证的
 
 - 统筹的步骤没做：没有推送、没开 PR、没跑 e2e。
@@ -185,7 +199,6 @@ SRC-067 实际 1,430,863 字节，分拣表 1 记 1,429,351 字节。该站每�
 - 按 brief 不做的：
   - R6（魁省担保进度日）不做，SRC-275 配偶页直接刷新；
   - 暂缓与等待项不刷新：SRC-010 reference、SRC-426、SRC-247、SRC-269、SRC-271；SRC-339 无需处理。
-- 没改 `docs/versioning.md` §2 与 `docs/SOURCES.md` 页首对比较层的说明，见第 4 节第 1 条。
 - 联网核对只覆盖 brief 列出的条目与 SRC-426，没跑全量检查。
   - R5b 也作用于 SRC-273 requirements 与 SRC-278 req-fr 两页，它们的快照与现网大小标注都已是 241 Kb／241 Ko。
   - requirements 本次为 markup-only；SRC-278 req-fr 未联网核对。
@@ -193,7 +206,7 @@ SRC-067 实际 1,430,863 字节，分拣表 1 记 1,429,351 字节。该站每�
 
 ## 4. 发现与建议（范围外，不实现）
 
-1. 比较层说明需要同步。`docs/versioning.md` §2 与 `docs/SOURCES.md` 页首仍写 XML 只按字节比较，JSON 也只列出 Hansard 与书面问答会比较文字。实际上，R8 之后 data.oireachtas.ie 的 XML 也比较文字节点；任务 218 起 GOV.UK Content API 的 JSON 也有第二层比较（`govukContentBody`）。建议下次改文档时一并补上。
+1. 比较层说明落后于脚本：已在本任务修正（见第 1 节"比较层说明"一次提交）。`docs/versioning.md` §2 与 `docs/SOURCES.md` 页首原写 XML 只按字节比较，JSON 也只列出 Hansard 与书面问答会比较文字。实际上，R8 之后 data.oireachtas.ie 的 XML 也比较文字节点；任务 218 起 GOV.UK Content API 的 JSON 也有第二层比较（`govukContentBody`）。
 2. AU-CIT-police 的旧定位与 11-21、11-23、12-14 三份快照都不符，已在第 1 节改正。其他澳大利亚页面的定位是否也有类似的旧标题，没有普查。immi.homeaffairs.gov.au 的标题在隐藏字段 JSON 里，普查要从那里取。
 3. R9 依赖 TablePress 表 id `tablepress-19`。ISD 换表时页面会重新报变（安全方向），届时按新 id 改规则，或刷新快照。
 4. SRC-566 的 f5849341 地址是官方挂错的 FAQ 更新版，文件名仍是 Policy。官方改正后（换回政策文件或撤下），这份快照会报变或进入"地址失效"，届时更新登记。FAQ 链接位（299fddc3）也可能换成更新版。
