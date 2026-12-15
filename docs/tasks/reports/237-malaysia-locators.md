@@ -16,7 +16,7 @@
 
 - 标题、表名与小节名照快照原文，全大写的标题改为首字母大写。马来文文件用马来文：SRC-500 宪法马来文译本、SRC-505 Permit Masuk 指南、SRC-509 新申请页、SRC-512 与 SRC-513 的 JPN 清单、SRC-517 至 SRC-519 与 SRC-522、SRC-523 的 MOTAC 文件。其余是英文文件，用英文。
 - 清单与表格的编号写作 "item N"，与其他国家的 'Sch 3 items 5–18'、'…, item 2' 一致；页码仍写 "pN"。原来的中文顿号、分号改为英文逗号、分号。
-- 页码与条款号一律沿用原定位。核对中发现几处页码不够准，没有顺手改，见第 4 节。
+- 页码与条款号沿用原定位。核对中发现三处页码不够准，本提交未改，审核后在 3934 改准，见下面"审核修正"。
 - 不含中文的定位一律不动，例如 SRC-500 原有的 'Art. 19(1) p44'（译本原文作 "Perkara"），所以同一来源里会同时出现 'Art.' 与 'Jadual Kedua'。
 
 **逐条对照快照。** PDF 用 `pdftotext -f N -l N` 按物理页读；SRC-505 附录 A2、C1、C3 是图片，用 `pdftoppm` 渲染后目读；网页快照提取正文与各级标题。
@@ -47,7 +47,7 @@
 | SRC-508 | `Residence Pass Categories、Conditions to apply、Payment Rates` | `Residence Pass Categories, Conditions to apply, Payment Rates` | 三个小节标题都在 |
 | SRC-509 | `LTSVP Introduction、Conditions and Regulations for Permission to Work` | `LTSVP Introduction, Conditions and Regulations for Permission to Work` | LTSVP 页两个小节标题都在 |
 | SRC-509 | `公民配偶新申请清单及注` | `Permohonan Baru Isteri Atau Suami Kepada Warganegara, Nota` | 马来文新申请页同名小节（含"Suami atau Isteri mesti hadir bersama"与文件清单）及 "Nota"（中国与非洲国家公民到总部递交） |
-| SRC-509 | `"Husband / Wife to Citizen" 清单` | `Husband / Wife to Citizen` | LTSVP 页按类别列出的清单小节 "Husband / Wife to Citizen"（"Latest Affidavit – the marriage exists and is still valid"）；链接问题见第 4 节 |
+| SRC-509 | `"Husband / Wife to Citizen" 清单` | `Husband / Wife to Citizen` | LTSVP 页按类别列出的清单小节 "Husband / Wife to Citizen"（"Latest Affidavit – the marriage exists and is still valid"）；本提交沿用原选页规则，仍打开马来文新申请页，审核后在 3933 改回 LTSVP 页 |
 | SRC-509 | `续签清单` | `Applications for extension of visit for citizen’s spouses, Note` | 续签页标题与 "Note"（夫妻须一同到场；中国与非洲国家公民到总部递交） |
 | SRC-510 | `费率表及 NOTE` | `Security Bond/Bank Guarantee Rates, NOTE` | 页面标题与 "NOTE"（其他国家 RM1500） |
 | SRC-512 | `Conditions；清单第 4 项` | `Conditions; Senarai Semak item 4` | 网页 "Conditions"；清单 "SENARAI SEMAK…PERKARA 19" 第 4 项 "DOKUMEN (2) ORANG PENYOKONG" |
@@ -62,15 +62,15 @@
 | SRC-517 | `一般条件 (i) p1` 等 4 条 | `Syarat-Syarat Am (i) p1`；`(ii)`、`(iii)–(iv)`、`(iv)` 同 | p1 "SYARAT-SYARAT AM" (i)–(iv) |
 | SRC-517 | `财务条件 p2、p7、p12` | `Syarat Kewangan p2, p7, p12` | 三类的 "SYARAT KEWANGAN" 分别在 p2、p7、p12 |
 | SRC-517 | `参与费 p2、p7、p12` | `Fi Penyertaan p2, p7, p12` | "FI PENYERTAAN (ONE-OFF)" |
-| SRC-517 | `购房 p2–3、p7–8、p12–13` | `Pembelian Rumah Kediaman p2–3, p7–8, p12–13` | "PEMBELIAN RUMAH KEDIAMAN"（Silver 只在 p13，见第 4 节） |
+| SRC-517 | `购房 p2–3、p7–8、p12–13` | `Pembelian Rumah Kediaman p2–3, p7–8, p12–13` | "PEMBELIAN RUMAH KEDIAMAN"（Silver 只在 p13，3934 改为 p13） |
 | SRC-517 | `最低停留 p3、p8、p13` | `Tempoh Tinggal Minima p3, p8, p13` | "TEMPOH TINGGAL MINIMA" |
 | SRC-517 | `准证 p4、p9、p14` | `Pas MM2H p4, p9, p14` | "PAS MM2H" |
-| SRC-517 | `受养人 p4、p9、p14` | `Tanggungan p4, p9, p14` | "TANGGUNGAN"（标题起页见第 4 节） |
+| SRC-517 | `受养人 p4、p9、p14` | `Tanggungan p4, p9, p14` | "TANGGUNGAN"（标题在 p3、p8，3934 改为 p3–4, p8–9, p14） |
 | SRC-517 | `健康检查 p5` | `Saringan Kesihatan p5` | "SARINGAN KESIHATAN" |
 | SRC-517 | `经商与工作 p5、p10、p15` | `Kegiatan Perniagaan/Pelaburan, Peluang Pekerjaan p5, p10, p15` | "KEGIATAN PERNIAGAAN/ PELABURAN"、"PELUANG PEKERJAAN" |
 | SRC-517 | `续签 p6、p11、p16` | `Terma Pembaharuan (Renewal) Pas p6, p11, p16` | "TERMA PEMBAHARUAN (RENEWAL) PAS" |
 | SRC-518 | `年龄、定存 p1` | `Syarat Umur Penyertaan, Syarat Kewangan p1` | p1 "SYARAT UMUR PENYERTAAN"、"SYARAT KEWANGAN" |
-| SRC-518 | `财务条件 p1`、`参与费 p1–2`、`购房 p2`、`最低停留 p2`、`准证 p3`、`续签 p5`、`经商与工作 p4` | `Syarat Kewangan p1`、`Fi Penyertaan p1–2`、`Pembelian Rumah Kediaman p2`、`Tempoh Tinggal Minima p2`、`Pas MM2H p3`、`Terma Pembaharuan (Renewal) Pas p5`、`Kegiatan Perniagaan/Pelaburan, Peluang Pekerjaan p4` | 同名标题，页码逐一核对（续签一节见第 4 节） |
+| SRC-518 | `财务条件 p1`、`参与费 p1–2`、`购房 p2`、`最低停留 p2`、`准证 p3`、`续签 p5`、`经商与工作 p4` | `Syarat Kewangan p1`、`Fi Penyertaan p1–2`、`Pembelian Rumah Kediaman p2`、`Tempoh Tinggal Minima p2`、`Pas MM2H p3`、`Terma Pembaharuan (Renewal) Pas p5`、`Kegiatan Perniagaan/Pelaburan, Peluang Pekerjaan p4` | 同名标题，页码逐一核对（续签一节在 p4–5，3934 改为 p4–5） |
 | SRC-519 | `第 5 项` | `Senarai Semak item 5` | "SENARAI SEMAK PERMOHONAN" 表第 5 项良民证 |
 | SRC-520 | `p12（印刷 p22–23）、p26` | `p12 (printed pp.22–23), p26` | 物理 p12 印刷页 22–23（60 岁及以下的健康保险），p26 印刷页 50–51 |
 | SRC-522 | `第 A–B 点 p1` | `A–B p1` | p1 第 A、B 点（购房期限、Forest City） |
@@ -116,6 +116,43 @@
 
 本报告与 `PROGRESS.md`。
 
+### 审核修正（统筹第 1 轮）
+
+统筹第 1 轮审核通过了定位改写、选页规则、新测试与基线差异，并要求把第 4 节第 1、2、4 条在本任务一并修掉；第 3 条（游戏英文用词）不改。
+
+#### `Fix: SRC-509 的 Husband / Wife to Citizen 清单改回打开 LTSVP 页（任务 237 审核）`（3933，`199d6e33`）
+
+- **对照快照。**
+  - "Husband / Wife to Citizen" 只出现在 LTSVP 英文页 `2026-11-24-my-imi-ltsvp-en.html`，即 SRC-509 的默认地址。它是 "Required conditions and application documents by category" 下的一个清单，含 "Latest Affidavit – the marriage exists and is still valid"，也就是"公民的配偶"一项说明里的"最新宣誓书证明婚姻仍存续"。
+  - 马来文新申请页的两份快照（2026-11-24、2026-12-01）与续签页都没有这一清单，也没有这句话。新申请页只有 "Surat akuan sumpah berserta gambar dan dicop Pesuruhjaya Sumpah"。
+- **改法。** `apps/web/lib/source-pages.ts` 中 SRC-509 新申请页的规则去掉 `Husband \/ Wife to Citizen|`，只剩 `^Permohonan Baru`，该定位落回默认地址。`docs/SOURCES.md` 的 SRC-509 备注写明这份清单在 LTSVP 页、新申请页没有。
+- **结果。** 用同一临时脚本对比：192 个引用中只有这一个的链接变了，由新申请页改为 LTSVP 页；全部输出与定位都不变。
+
+#### `Fix: MM2H 条件书三处定位的页码按快照改准（任务 237 审核）`（3934，`3e98e760`）
+
+只改 `packages/policy-data/src/parameters/malaysia-2026-11.ts` 的三个定位：
+
+| 来源 | 原定位 | 新定位 | 快照依据 | 链接 |
+|---|---|---|---|---|
+| SRC-517 | `Pembelian Rumah Kediaman p2–3, p7–8, p12–13` | `Pembelian Rumah Kediaman p2–3, p7–8, p13` | Silver 一节整段在 p13；p12 只有 Silver 的 "SYARAT KEWANGAN" 与 "FI PENYERTAAN" | 不变（#page=2） |
+| SRC-517 | `Tanggungan p4, p9, p14` | `Tanggungan p3–4, p8–9, p14` | Platinum 的标题与引言在 p3 末、第 i–v 项在 p4；Gold 的标题、引言与第 i 项（配偶）在 p8、第 ii–iv 项在 p9；Silver 整段在 p14 | #page=4 改为 #page=3 |
+| SRC-518 | `Terma Pembaharuan (Renewal) Pas p5` | `Terma Pembaharuan (Renewal) Pas p4–5` | 标题、"Pas boleh diperbaharui bagi tempoh setiap 5 tahun…"与所需文件在 p4，递交与 "Fi pas (renewal) adalah RM300" 在 p5 | #page=5 改为 #page=4 |
+
+`docs/SOURCES.md` 里没有这三个定位：SRC-517 备注只写各类别的页段，SRC-518 备注本来就写"工作与续签 p4–5"，所以不用同步。`docs/pending-details.md` 里也没有这三处页码。用临时脚本对比，只有这三个定位变化，其余输出不变。
+
+#### `Refactor: 删去政策页来源把"版本"换成"version"的死代码（任务 237 审核）`（3935，`3a7f7644`）
+
+- **删前核对。**
+  - 全库 grep "版本"：只出现在说明文字、界面文字、游戏文字与变更日志标题里，没有出现在任何定位里。变更日志的定位已是 'version 2026-10-08'。
+  - `replace('版本'` 只在 `apps/web/components/policy-page.tsx` 这一处，没有测试或其他代码依赖它。
+  - 用临时脚本对 12 国（含日本）按 `references()` 收集全部引用，没有一个定位含"版本"。
+- **改法。** `Sources` 组件直接显示 `{source.srcId} {source.locator}`，删去只为这一替换取的 `locale`。`useTranslation` 在同一文件其他组件里仍在用，没有删。
+- **结果。** 12 国政策页 × 中英文共 24 页，用 `renderToStaticMarkup` 渲染，改前改后 HTML 逐字相同。
+
+#### `Docs: 任务 237 报告补第 1 轮审核修正`（3936）
+
+本报告与 `PROGRESS.md`。
+
 ## 2. 怎么验证的
 
 - **只改了定位文字。** 用临时测试文件（放在 `<scratchpad>`，未提交）在改前、改后各跑一遍，比较 6,007 份输出：
@@ -141,23 +178,35 @@
   这些差异都来自定位文字：上面的改前改后对比表明，输出除定位外逐字相同。
 - **全量门禁**（经锁脚本，`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`）：lint、typecheck 通过；测试 error-report 3、policy-data 86、engine 8,170（跳过 1）、game 1,633、web 5,328（新增的 11 个即本任务的新测试）、scripts 34；web build 96 页；退出码 0。
 - 改动的源文件都经过 `prettier --write`。`packages/engine/test/malaysia-full.test.ts` 在 main 上就不符合 prettier，只手工按 prettier 写法改了这一处，没有格式化全文件。
+- **审核修正的验证**（统筹要求本轮不再跑全量门禁，CI 会跑）：
+  - **基线。** 3933、3934 各在锁内跑了一次 `pnpm baselines:update`，两次都只有 `baseline my / source link targets` 的 sha256 变化，数量仍为 192。
+    - 3934 那次同样遇到日本兼容基线 5 秒超时，按第一轮的做法加 `--testTimeout=60000` 重跑后全部通过（网页 367、引擎中文基线 33、游戏包基线 4）。
+    - 三个 MM2H 定位只在参数里。马来西亚的画像与兼容用例都不评估 MM2H，所以评估指纹不变。
+    - 其他国家、引擎与游戏基线无变化。
+  - **相关测试文件**（`--maxWorkers=2`）：
+    - web `policy-page`、`malaysia`、`source-page-links`、`country-about-pages`：298 个通过；
+    - engine `malaysia-full`、`malaysia-amendment`：174 个通过。
+  - **lint 与 typecheck**（锁内）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck`，6 个包的 lint 与 typecheck（含 `next typegen`）都通过，退出码 0。
+  - `policy-page.tsx` 在 main 上就不完全符合 prettier（文件末尾来源列表里的一处 `SourceCitation` 换行）。只保留本次改动，没有格式化全文件；改动部分本身符合 prettier。
 
 ## 3. 没做或没验证的
 
 - 浏览器验收由统筹做。
-- 页码只核对、不改动；第 4 节列出的几处不准没有修。
-- SRC-509 'Husband / Wife to Citizen' 的链接仍打开马来文新申请页，与改前相同，问题见第 4 节。
+- 审核修正之后没有再跑全量门禁（统筹要求，CI 会跑）。
+- 其余定位的页码在第一轮已逐一核对；本轮只改了统筹指出的三处。
 - `docs/pending-details.md` 的中文说明与游戏包的中文文本里仍有中文写法的出处（如 PD-405 "SRC-509 "Husband / Wife to Citizen" 清单"、PD-411 "SRC-505 附录 B3 p57"、PD-413 "SRC-500 附表二第三部分 s.20(2)(c) p373"）。它们是中文文档或中文界面文字，不在 brief 范围内，未改。
 - 只对照了私有快照库里的快照，没有联网核对现网页面。
 
-## 4. 发现与建议（范围外，未实现）
+## 4. 发现与建议（范围外）
 
-1. **SRC-509 一处链接指错页。** 'Husband / Wife to Citizen'（公民配偶 LTSVP"公民的配偶"一项）因 `source-pages.ts` 的 `Husband \/ Wife to Citizen` 规则打开马来文新申请页。但这一清单，包括说明文字引用的 "Latest Affidavit – the marriage exists and is still valid"，在 LTSVP 英文页（SRC-509 默认地址）上，新申请页里没有。建议删去规则里的 `Husband \/ Wife to Citizen|`，链接即回到 LTSVP 页。
-2. **几处页码不够准（原定位如此，本任务沿用）：**
+第 1、2、4 条已按统筹第 1 轮审核在本任务处理，第 3 条按统筹决定不改。
+
+1. **（已在本任务处理，3933）SRC-509 一处链接指错页。** 'Husband / Wife to Citizen'（公民配偶 LTSVP"公民的配偶"一项）因 `source-pages.ts` 的 `Husband \/ Wife to Citizen` 规则打开马来文新申请页。但这一清单，包括说明文字引用的 "Latest Affidavit – the marriage exists and is still valid"，在 LTSVP 英文页（SRC-509 默认地址）上，新申请页里没有。建议删去规则里的 `Husband \/ Wife to Citizen|`，链接即回到 LTSVP 页。
+2. **（已在本任务处理，3934）几处页码不够准：**
    - SRC-517 Silver 的 "PEMBELIAN RUMAH KEDIAMAN" 只在 p13，定位写 p12–13；
    - SRC-517 "TANGGUNGAN" 的标题在 p3、p8（Gold 的配偶一项在 p8），定位写 p4、p9；
    - SRC-518 "TERMA PEMBAHARUAN (RENEWAL) PAS" 在 p4–5，每 5 年续签一句在 p4，定位只写 p5。
 
-   都不影响链接首页（首个页码不变）。可另开小任务改。
-3. 游戏马来西亚包的英文文字写 "SRC-505 Appendix C1 item 10 p59"、"Appendix C3 items 4–5 p61"、"SRC-509 renewal checklist"，与新定位（Lampiran C1 Dokumen Mandatori item 10 等）用词不同。意思没错，需要时可对齐。
-4. `apps/web/components/policy-page.tsx:34` 在英文下把定位里的 "版本" 换成 "version"。现在任何国家的定位都不含 "版本"（已查参数、引擎与网页数据），这行可以删去。
+   第一轮这里写"都不影响链接首页"有误：改准后 Tanggungan 与 SRC-518 续签的链接首页分别由 p4、p5 改为 p3、p4，只有购房一条不变。
+3. （统筹决定不改）游戏马来西亚包的英文文字写 "SRC-505 Appendix C1 item 10 p59"、"Appendix C3 items 4–5 p61"、"SRC-509 renewal checklist"，与新定位（Lampiran C1 Dokumen Mandatori item 10 等）用词不同。意思没错，需要时可对齐。
+4. （已在本任务处理，3935）`apps/web/components/policy-page.tsx:34` 在英文下把定位里的 "版本" 换成 "version"。现在任何国家的定位都不含 "版本"（已查参数、引擎与网页数据），这行可以删去。
