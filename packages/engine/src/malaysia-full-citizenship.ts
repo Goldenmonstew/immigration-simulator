@@ -270,7 +270,7 @@ function oath(
       : answer === 'yes',
     [
       registration ? v.registrationOathAge.sources[0] : fc('Art. 19(9) p46'),
-      fc('附表一 p359'),
+      fc('Jadual Pertama p359'),
       fc('Art. 24(1) p49'),
       ref('SRC-516', 'p3'),
     ],
@@ -410,8 +410,8 @@ export function assessNaturalisation(
     met,
     [
       fc('Art. 19(3) p46'),
-      fc('附表二第三部分 s.20 p372–373'),
-      ref('SRC-512', 'Conditions；清单第 2 项'),
+      fc('Jadual Kedua, Bahagian III, s.20 p372–373'),
+      ref('SRC-512', 'Conditions; Senarai Semak item 2'),
     ],
     L(
       `申请日前 ${n.windowYears} 年内须累计居住至少 ${n.residenceYears} 年，并包括紧接申请日前的 ${n.recentMonths} 个月。`,
@@ -440,7 +440,7 @@ export function assessNaturalisation(
     'my.cit.character',
     L('品格良好', 'Good character'),
     undefined,
-    [fc('Art. 19(1)(b) p44'), ref('SRC-516', 'p2、p4')],
+    [fc('Art. 19(1)(b) p44'), ref('SRC-516', 'p2, p4')],
     L(
       '宪法未定义"berkelakuan baik"，由政府认定，并经移民局安全审查。',
       'The Constitution does not define "berkelakuan baik"; the Government decides, after Immigration security screening.',
@@ -472,7 +472,7 @@ export function assessNaturalisation(
     'my.cit.referees',
     L('推荐人', 'Referees'),
     refs === undefined ? undefined : refs >= n.referees,
-    [ref('SRC-512', 'Conditions；清单第 4 项')],
+    [ref('SRC-512', 'Conditions; Senarai Semak item 4')],
     L(
       `须有 ${n.referees} 名推荐人：年满 ${n.refereeMinAge} 岁的公民，认识申请人不少于 ${n.refereeKnownYears} 年，非亲属、非受雇者、非律师，递交时到场。`,
       `${n.referees} referees are needed: citizens aged ${n.refereeMinAge} or over who have known the applicant for at least ${n.refereeKnownYears} years, are not relatives, not paid and not lawyers, and attend the filing.`,
@@ -483,7 +483,7 @@ export function assessNaturalisation(
     'my.cit.documents',
     L('护照记录与纳税证明', 'Passport records and tax evidence'),
     c?.completeTravelRecords && c.taxReturnsFiveYears ? true : undefined,
-    [ref('SRC-512', '清单第 2、5 项及注 7')],
+    [ref('SRC-512', 'Senarai Semak items 2, 5; Peringatan 7')],
     L(
       `须本人到国民登记局填 Form C，交清单所列期间内的全部护照及现时护照；辅助材料包括近年所得税或雇主 BE 表、财产与贡献证明。宪法未设收入或财产条件；虚假陈述可被检控。`,
       `Apply in person at the National Registration Department with Form C, every passport held in the period the checklist sets and the current one. Supporting evidence includes recent income tax or employer BE forms, property and community contribution. The Constitution sets no income or property condition; false statements can be prosecuted.`,
@@ -496,7 +496,13 @@ export function assessNaturalisation(
     'my.cit.discretion',
     L('政府批准', 'Government approval'),
     undefined,
-    [fc('Art. 19(1) p44'), ref('SRC-515', 'appeal 一问')],
+    [
+      fc('Art. 19(1) p44'),
+      ref(
+        'SRC-515',
+        'I have fulfilled all application requirements, but why was my application unsuccessful and can I submit an appeal?',
+      ),
+    ],
     L(
       '宪法写政府"boleh"（可以）授予；部长的决定为终局，不能上诉，但可重新申请。处理时限未公布。',
       'The Constitution says the Government "boleh" (may) grant it. The Minister’s decision is final with no appeal, but a new application can be made. No processing time is published.',
@@ -639,7 +645,10 @@ export function assessWifeRegistration(
   const registration = marriageRegistration(
     ctx,
     'my.cit.marriage-registration',
-    [fc('Art. 15(5) p39–40'), ref('SRC-513', 'Description；清单第 2(d) 项')],
+    [
+      fc('Art. 15(5) p39–40'),
+      ref('SRC-513', 'Description; Senarai Semak item 2(d)'),
+    ],
   );
   const until = horizon(ctx, date, w.residenceYears);
   const r = residence(ctx, addDays(until, 1));
@@ -652,8 +661,8 @@ export function assessWifeRegistration(
     met,
     [
       fc('Art. 15(1)(a) p39'),
-      fc('附表二第三部分 s.20 p372–373'),
-      ref('SRC-513', '清单第 2(a) 项及注 5'),
+      fc('Jadual Kedua, Bahagian III, s.20 p372–373'),
+      ref('SRC-513', 'Senarai Semak item 2(a); Peringatan 5'),
     ],
     L(
       `申请日前 ${w.residenceYears} 年须一直在马来西亚居住。宪法未写须先取得永久居留；登记局清单把永久居留身份证列为"mandatori"，清单注 5 把"mandatori"定义为曾持有者须交。`,
@@ -705,7 +714,7 @@ export function assessWifeRegistration(
       [
         ...(amended ? [act('s.2(a) p3–4')] : []),
         fc('Art. 15(1) p39'),
-        ref('SRC-513', 'Conditions、Procedure'),
+        ref('SRC-513', 'Conditions, Procedure'),
       ],
       amended
         ? L(
@@ -836,7 +845,7 @@ export function assessChildRegistration(
     info(
       'my.cit.applicant',
       L('由谁申请', 'Who applies'),
-      [ref('SRC-514', 'Conditions、Procedure')],
+      [ref('SRC-514', 'Conditions, Procedure')],
       L(
         '由父母或监护人以 Form B 申请，申请人与被登记人须一同到国民登记局。',
         'A parent or guardian applies with Form B, and both the applicant and the child attend the National Registration Department.',
@@ -846,7 +855,13 @@ export function assessChildRegistration(
       'my.cit.discretion',
       L('政府批准', 'Government approval'),
       undefined,
-      [fc('Art. 15(2) p39'), ref('SRC-515', 'appeal 一问')],
+      [
+        fc('Art. 15(2) p39'),
+        ref(
+          'SRC-515',
+          'I have fulfilled all application requirements, but why was my application unsuccessful and can I submit an appeal?',
+        ),
+      ],
       L(
         '宪法写政府"boleh"（可以）登记；部长的决定为终局，可重新申请。',
         'The Constitution says the Government "boleh" (may) register the child. The Minister’s decision is final, but a new application can be made.',

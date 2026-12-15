@@ -25,7 +25,7 @@ export const malaysiaA1752 = {
       sources: [
         act('s.6(a) p5'),
         constitution('Art. 19(3) p46'),
-        { srcId: 'SRC-512', locator: 'Conditions；清单第 4 项' },
+        { srcId: 'SRC-512', locator: 'Conditions; Senarai Semak item 4' },
       ],
     },
     // s.2(b) and s.3: Articles 15(2) and 15A "twenty-one years" become
