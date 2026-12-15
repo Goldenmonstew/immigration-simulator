@@ -100,9 +100,12 @@ export function assessSpouseLtsvp(ctx: MyContext): MyPathway {
   const e = req.evidence;
   const page = ref(
     'SRC-509',
-    'LTSVP Introduction、Conditions and Regulations for Permission to Work',
+    'LTSVP Introduction, Conditions and Regulations for Permission to Work',
   );
-  const newApplication = ref('SRC-509', '公民配偶新申请清单及注');
+  const newApplication = ref(
+    'SRC-509',
+    'Permohonan Baru Isteri Atau Suami Kepada Warganegara, Nota',
+  );
   const nationality = req.nationality;
   const bond = v.securityBondRm.value;
   const conflicting = nationality !== undefined && nationality in bond.mdecOnly;
@@ -115,7 +118,7 @@ export function assessSpouseLtsvp(ctx: MyContext): MyPathway {
       'my.pass.category',
       L('公民的配偶', 'Spouse of a citizen'),
       tie === undefined ? undefined : spouse ? subsists.met : false,
-      [page, ref('SRC-509', '"Husband / Wife to Citizen" 清单')],
+      [page, ref('SRC-509', 'Husband / Wife to Citizen')],
       L(
         '依法与马来西亚公民结婚的外籍丈夫或妻子；清单要求最新宣誓书证明婚姻仍存续，离婚者另有单独的准证类别。',
         'A foreign husband or wife lawfully married to a Malaysian citizen. The checklist asks for a recent affidavit that the marriage still exists; divorced spouses have a separate pass category.',
@@ -130,7 +133,13 @@ export function assessSpouseLtsvp(ctx: MyContext): MyPathway {
       'my.pass.sponsor',
       L('公民配偶同到场', 'Citizen spouse attends'),
       req.citizenSponsor,
-      [newApplication, ref('SRC-509', '续签清单')],
+      [
+        newApplication,
+        ref(
+          'SRC-509',
+          'Applications for extension of visit for citizen’s spouses, Note',
+        ),
+      ],
       L(
         '新申请与续签都须由公民配偶一同到移民局递交并作担保声明；中国与非洲国家公民须到移民局总部递交。',
         'For new applications and renewals the citizen spouse attends the Immigration office and signs the sponsor statement. Chinese and African nationals file at Immigration headquarters.',
@@ -217,7 +226,7 @@ export function assessSpouseLtsvp(ctx: MyContext): MyPathway {
         guide('§5.1(c)–(d) p18'),
         guide('§5.2(c)–(d) p19'),
         guide('§8.4 p25'),
-        ref('SRC-500', '附表二第三部分 s.20(2)(c) p373'),
+        ref('SRC-500', 'Jadual Kedua, Bahagian III, s.20(2)(c) p373'),
       ],
       L(
         `公民之妻须结婚满 ${v.prWife.value.marriageYears} 年且持此准证超过 ${v.prWife.value.ltsvpMonths} 个月、递交时仍有效，公民之夫须结婚满 ${v.prHusband.value.marriageYears} 年且连续持此准证 ${v.prHusband.value.ltsvpYears} 年、中断不得超过 ${v.prHusband.value.maxGapMonths} 个月，期间未分居、未离婚，才可申请永久居留；凭准证居留的期间须部长同意才计入公民身份的居住年限。`,
@@ -273,7 +282,7 @@ export function assessMm2h(ctx: MyContext): MyPathway {
       'my.pass.diplomatic-relations',
       L('原籍国与马来西亚的外交关系', 'Diplomatic relations with Malaysia'),
       m.fromCountryWithDiplomaticRelations,
-      [ref('SRC-517', '一般条件 (i) p1')],
+      [ref('SRC-517', 'Syarat-Syarat Am (i) p1')],
       L(
         '只接受与马来西亚有外交关系国家的公民申请。',
         'Only nationals of countries with diplomatic relations with Malaysia may apply.',
@@ -293,7 +302,7 @@ export function assessMm2h(ctx: MyContext): MyPathway {
       'my.pass.licensed-operator',
       L('经持牌 MM2H 业者申请', 'Application through a licensed MM2H operator'),
       m.viaLicensedOperator,
-      [ref('SRC-517', '一般条件 (iii)–(iv) p1')],
+      [ref('SRC-517', 'Syarat-Syarat Am (iii)–(iv) p1')],
       L(
         '须经旅游部依《1992 年旅游业法》发牌的 MM2H 业者向一站式中心递交，不受理个人或现场申请；移民事项与上诉归内政部。',
         'Applications go through a MM2H operator licensed under the Tourism Industry Act 1992 to the one-stop centre; individual or walk-in applications are not accepted. Immigration matters and appeals rest with the Ministry of Home Affairs.',
@@ -352,7 +361,7 @@ export function assessMm2h(ctx: MyContext): MyPathway {
       'my.pass.good-conduct',
       L('良民证', 'Certificate of good conduct'),
       m.goodConductCertificates,
-      [ref('SRC-519', '第 5 项')],
+      [ref('SRC-519', 'Senarai Semak item 5')],
       L(
         `主申请人与 ${screening.minAge} 岁以上受养人须交原籍国或居住国的良民证，距到期至少 ${screening.validMonths} 个月。`,
         `The main applicant and dependants aged ${screening.minAge} or over provide a certificate of good conduct from their home or residence country with at least ${screening.validMonths} months left.`,
@@ -362,7 +371,7 @@ export function assessMm2h(ctx: MyContext): MyPathway {
       'my.pass.security-screening',
       L('警方安全审查', 'Police screening'),
       undefined,
-      [ref('SRC-522', '第 E(i) 点 p2'), ref('SRC-517', '一般条件 (iv) p1')],
+      [ref('SRC-522', 'E(i) p2'), ref('SRC-517', 'Syarat-Syarat Am (iv) p1')],
       L(
         '须通过皇家警察（PDRM）安全审查，并可能被随机面谈，结果无法预判。',
         'Royal Malaysia Police (PDRM) screening, with possible random interviews, cannot be predicted.',
@@ -381,8 +390,8 @@ export function assessMm2h(ctx: MyContext): MyPathway {
             ? true
             : m.healthInsurance),
       [
-        ref('SRC-517', '健康检查 p5'),
-        ref('SRC-520', 'p12（印刷 p22–23）、p26'),
+        ref('SRC-517', 'Saringan Kesihatan p5'),
+        ref('SRC-520', 'p12 (printed pp.22–23), p26'),
       ],
       L(
         `获批后主申请人与受养人须到旅游部指定诊所体检；${screening.insuranceMaxAge} 岁及以下须有马来西亚或外国保险公司承保、全球保障的健康保险，原文未写最低保额。`,
@@ -399,8 +408,11 @@ export function assessMm2h(ctx: MyContext): MyPathway {
       'my.pass.work',
       L('工作与经商', 'Work and business'),
       [
-        ref('SRC-517', '经商与工作 p5、p10、p15'),
-        ref('SRC-518', '经商与工作 p4'),
+        ref(
+          'SRC-517',
+          'Kegiatan Perniagaan/Pelaburan, Peluang Pekerjaan p5, p10, p15',
+        ),
+        ref('SRC-518', 'Kegiatan Perniagaan/Pelaburan, Peluang Pekerjaan p4'),
       ],
       L(
         '只有 Platinum 可经商、投资和工作；其他类别须另申请相关准证。子女可在认可院校读到大学，允许长期就医。',
@@ -516,7 +528,7 @@ export function assessMm2h(ctx: MyContext): MyPathway {
       [
         guide('§2.5 p12'),
         guide('§3.14 p14'),
-        ref('SRC-500', '附表二第三部分 s.20(2)(c) p373'),
+        ref('SRC-500', 'Jadual Kedua, Bahagian III, s.20(2)(c) p373'),
       ],
       L(
         'MM2H 持有人不得申请完全外国人类永久居留，持有期间也不计入；凭准证居留的期间须部长同意才计入公民身份的居住年限。',
@@ -866,7 +878,7 @@ export function assessDeRantau(ctx: MyContext): MyPathway {
           : d.annualIncomeUsd > threshold,
       [
         ...v.deRantauIncomeUsd.sources,
-        ref('SRC-528', 'v11 Section B Q3 p4、Q4 p5'),
+        ref('SRC-528', 'v11 Section B Q3 p4, Q4 p5'),
       ],
       L(
         `科技类（软件、云、网络安全、人工智能、数码营销等）USD${tech}，非科技类（列明的管理、财务、营销、法律等职位）USD${income.nonTech}。科技类门槛自 ${income.techFrom} 版 FAQ 起由 USD${income.techBefore} 提高。Section A 写最低收入为该数，Section B 写须高于该数，收入恰为门槛时待确认。`,
@@ -892,7 +904,7 @@ export function assessDeRantau(ctx: MyContext): MyPathway {
     info(
       'my.pass.term',
       L('准证期限与限制', 'Pass term and limits'),
-      [ref('SRC-528', 'v11 Section A Q4、Q9–Q10 p2、Q16–Q17 p3')],
+      [ref('SRC-528', 'v11 Section A Q4, Q9–Q10 p2, Q16–Q17 p3')],
       L(
         `属专业访问准证，首次 ${p.initialMinMonths} 至 ${p.initialMaxMonths} 个月，最多再续 ${p.renewals} 次、每次 ${p.renewalMonths} 个月，合计不超过 ${p.maxMonths} 个月。可带配偶、${p.childUnderAge} 岁以下子女与父母，配偶不得工作；只可在半岛与纳闽居留；不得由游客准证转换。`,
         `A professional visit pass for ${p.initialMinMonths} to ${p.initialMaxMonths} months at first, renewable up to ${p.renewals} times for ${p.renewalMonths} months each, ${p.maxMonths} months in total. A spouse, children under ${p.childUnderAge} and parents may come, but the spouse may not work. Stays are limited to the Peninsula and Labuan, and a tourist pass cannot be converted.`,
@@ -1005,7 +1017,10 @@ export function assessEmploymentPass(ctx: MyContext): MyPathway {
         '与永久居留及公民身份的关系',
         'Link to permanent residence and citizenship',
       ),
-      [guide('§5.4(b) p21'), ref('SRC-500', '附表二第三部分 s.20(2)(c) p373')],
+      [
+        guide('§5.4(b) p21'),
+        ref('SRC-500', 'Jadual Kedua, Bahagian III, s.20(2)(c) p373'),
+      ],
       L(
         `就业准证计入完全外国人类永久居留所需的连续 ${v.prWas.value.passYears} 年准证（中断不超过 ${v.prWas.value.maxGapMonths} 个月），换雇主的空档是否算中断待确认；凭准证居留的期间须部长同意才计入公民身份的居住年限。`,
         `Employment Pass time counts towards the ${v.prWas.value.passYears} continuous pass years for permanent residence as a fully foreign national (breaks of at most ${v.prWas.value.maxGapMonths} months); whether a gap between employers is a break needs confirmation. Time on a pass counts towards citizenship residence only with the Minister’s consent.`,

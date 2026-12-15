@@ -59,7 +59,10 @@ export const malaysiaFull2026_11 = {
     },
     prReferees: {
       value: 2,
-      sources: [guide('附录 C1 第 10 项 p59'), guide('附录 C3 第 6 项 p61')],
+      sources: [
+        guide('Lampiran C1 Dokumen Mandatori item 10 p59'),
+        guide('Lampiran C3 Dokumen Mandatori item 6 p61'),
+      ],
     },
     prAppealDays: {
       value: 30,
@@ -113,7 +116,7 @@ export const malaysiaFull2026_11 = {
         } as Record<string, number>,
       },
       sources: [
-        guide('附录 B3 p57'),
+        guide('Lampiran B3 p57'),
         guide('§9.2–9.3 p26'),
         rep('§11.3–11.4 p25'),
         rep('Lampiran 9 p36'),
@@ -135,7 +138,7 @@ export const malaysiaFull2026_11 = {
         rep('§4, §5.1–5.3 p16'),
         rep('§5.4–5.7 p17'),
         rep('§11.1 p25'),
-        { srcId: 'SRC-526', locator: '权益第 04 项' },
+        { srcId: 'SRC-526', locator: 'Highlights 04' },
       ],
     },
     // Residence Pass (Immigration Regulations 1963 reg. 16A): Category 3
@@ -154,7 +157,7 @@ export const malaysiaFull2026_11 = {
         {
           srcId: 'SRC-508',
           locator:
-            'Residence Pass Categories、Conditions to apply、Payment Rates',
+            'Residence Pass Categories, Conditions to apply, Payment Rates',
         },
       ],
     },
@@ -173,14 +176,16 @@ export const malaysiaFull2026_11 = {
       sources: [
         constitution('Art. 19(1) p44'),
         constitution('Art. 19(3) p46'),
-        { srcId: 'SRC-512', locator: 'Conditions；清单第 4 项' },
+        { srcId: 'SRC-512', locator: 'Conditions; Senarai Semak item 4' },
       ],
     },
     // Second Schedule Part III s.20(1)(a): absences shorter than this count
     // as residence.
     shortAbsenceMonths: {
       value: 6,
-      sources: [constitution('附表二第三部分 s.20(1)–(3) p372–373')],
+      sources: [
+        constitution('Jadual Kedua, Bahagian III, s.20(1)–(3) p372–373'),
+      ],
     },
     // Article 15(1): residence throughout the years before applying.
     // Article 26(2): marriage dissolved within this many years of the
@@ -240,9 +245,12 @@ export const malaysiaFull2026_11 = {
       sources: [
         {
           srcId: 'SRC-501',
-          locator: 's.1(2) p3、ss.2–3 p3–4、s.5 p4、s.6 p5、s.8 p6、s.12 p8',
+          locator: 's.1(2) p3, ss.2–3 p3–4, s.5 p4, s.6 p5, s.8 p6, s.12 p8',
         },
-        { srcId: 'SRC-502', locator: '修订表 A1752 COMMENCEMENTREMARK' },
+        {
+          srcId: 'SRC-502',
+          locator: 'List of Amendments A1752 COMMENCEMENTREMARK',
+        },
       ],
     },
     // Long-term social visit pass for a citizen's spouse.
@@ -305,7 +313,10 @@ export const malaysiaFull2026_11 = {
         } as Record<string, number>,
       },
       sources: [
-        { srcId: 'SRC-510', locator: '费率表及 NOTE' },
+        {
+          srcId: 'SRC-510',
+          locator: 'Security Bond/Bank Guarantee Rates, NOTE',
+        },
         { srcId: 'SRC-528', locator: 'v11 Section D Q2 p15' },
       ],
     },
@@ -314,8 +325,11 @@ export const malaysiaFull2026_11 = {
     mm2hAge: {
       value: { platinum: 25, gold: 25, silver: 25, sez: 21, sezOlderAge: 50 },
       sources: [
-        { srcId: 'SRC-517', locator: '一般条件 (ii) p1' },
-        { srcId: 'SRC-518', locator: '年龄、定存 p1' },
+        { srcId: 'SRC-517', locator: 'Syarat-Syarat Am (ii) p1' },
+        {
+          srcId: 'SRC-518',
+          locator: 'Syarat Umur Penyertaan, Syarat Kewangan p1',
+        },
       ],
     },
     mm2hDepositUsd: {
@@ -328,15 +342,15 @@ export const malaysiaFull2026_11 = {
         withdrawalPercent: 50,
       },
       sources: [
-        { srcId: 'SRC-517', locator: '财务条件 p2、p7、p12' },
-        { srcId: 'SRC-518', locator: '财务条件 p1' },
+        { srcId: 'SRC-517', locator: 'Syarat Kewangan p2, p7, p12' },
+        { srcId: 'SRC-518', locator: 'Syarat Kewangan p1' },
       ],
     },
     mm2hParticipationFeeRm: {
       value: { platinum: 200_000, gold: 3_000, silver: 1_000, sez: 1_000 },
       sources: [
-        { srcId: 'SRC-517', locator: '参与费 p2、p7、p12' },
-        { srcId: 'SRC-518', locator: '参与费 p1–2' },
+        { srcId: 'SRC-517', locator: 'Fi Penyertaan p2, p7, p12' },
+        { srcId: 'SRC-518', locator: 'Fi Penyertaan p1–2' },
       ],
     },
     // Minimum residence value, years before resale, years after the pass
@@ -350,9 +364,12 @@ export const malaysiaFull2026_11 = {
         purchaseYears: 1,
       },
       sources: [
-        { srcId: 'SRC-517', locator: '购房 p2–3、p7–8、p12–13' },
-        { srcId: 'SRC-518', locator: '购房 p2' },
-        { srcId: 'SRC-522', locator: '第 A–B 点 p1' },
+        {
+          srcId: 'SRC-517',
+          locator: 'Pembelian Rumah Kediaman p2–3, p7–8, p13',
+        },
+        { srcId: 'SRC-518', locator: 'Pembelian Rumah Kediaman p2' },
+        { srcId: 'SRC-522', locator: 'A–B p1' },
       ],
     },
     // Days in Malaysia per year; the website exempts those aged `exemptAge`
@@ -360,16 +377,20 @@ export const malaysiaFull2026_11 = {
     mm2hStay: {
       value: { days: 90, exemptAge: 50 },
       sources: [
-        { srcId: 'SRC-517', locator: '最低停留 p3、p8、p13' },
-        { srcId: 'SRC-518', locator: '最低停留 p2' },
-        { srcId: 'SRC-524', locator: '申请规定 03；总表 Minimum Days' },
+        { srcId: 'SRC-517', locator: 'Tempoh Tinggal Minima p3, p8, p13' },
+        { srcId: 'SRC-518', locator: 'Tempoh Tinggal Minima p2' },
+        {
+          srcId: 'SRC-524',
+          locator:
+            'Requirements and Regulations 03; Overview: Minimum Days in Malaysia per Year',
+        },
       ],
     },
     mm2hPassYears: {
       value: { platinum: 20, gold: 15, silver: 5, sez: 10 },
       sources: [
-        { srcId: 'SRC-517', locator: '准证 p4、p9、p14' },
-        { srcId: 'SRC-518', locator: '准证 p3' },
+        { srcId: 'SRC-517', locator: 'Pas MM2H p4, p9, p14' },
+        { srcId: 'SRC-518', locator: 'Pas MM2H p3' },
       ],
     },
     // Renewed every `everyYears` once the maximum term is reached.
@@ -382,9 +403,12 @@ export const malaysiaFull2026_11 = {
         everyYears: 5,
       },
       sources: [
-        { srcId: 'SRC-517', locator: '续签 p6、p11、p16' },
-        { srcId: 'SRC-518', locator: '续签 p5' },
-        { srcId: 'SRC-524', locator: '总表 Renewal Fee' },
+        {
+          srcId: 'SRC-517',
+          locator: 'Terma Pembaharuan (Renewal) Pas p6, p11, p16',
+        },
+        { srcId: 'SRC-518', locator: 'Terma Pembaharuan (Renewal) Pas p4–5' },
+        { srcId: 'SRC-524', locator: 'Overview: Renewal Fee' },
       ],
     },
     // Children under `childUnconditionalAge`; older children up to
@@ -396,7 +420,7 @@ export const malaysiaFull2026_11 = {
         childMaxAgeOther: 35,
       },
       sources: [
-        { srcId: 'SRC-517', locator: '受养人 p4、p9、p14' },
+        { srcId: 'SRC-517', locator: 'Tanggungan p3–4, p8–9, p14' },
         { srcId: 'SRC-521', locator: 'Dependents' },
       ],
     },
@@ -406,9 +430,9 @@ export const malaysiaFull2026_11 = {
     mm2hScreening: {
       value: { minAge: 18, validMonths: 6, insuranceMaxAge: 60 },
       sources: [
-        { srcId: 'SRC-519', locator: '第 5 项' },
-        { srcId: 'SRC-520', locator: 'p12（印刷 p22–23）、p26' },
-        { srcId: 'SRC-522', locator: '第 E(i) 点 p2' },
+        { srcId: 'SRC-519', locator: 'Senarai Semak item 5' },
+        { srcId: 'SRC-520', locator: 'p12 (printed pp.22–23), p26' },
+        { srcId: 'SRC-522', locator: 'E(i) p2' },
       ],
     },
     // Immigration Regulations Third Schedule V(vii)–(viia) from 2022-03-16.
@@ -420,13 +444,16 @@ export const malaysiaFull2026_11 = {
         dependantIssuance: 2_500,
       },
       sources: [
-        { srcId: 'SRC-504', locator: 'reg. 2，附表三 V(vii)–(viia) p5–6' },
-        { srcId: 'SRC-524', locator: '总表 Processing Fee' },
+        {
+          srcId: 'SRC-504',
+          locator: 'reg. 2, Third Schedule item V(vii)–(viia) p5–6',
+        },
+        { srcId: 'SRC-524', locator: 'Overview: Processing Fee' },
       ],
     },
     mm2hSystemFeeRm: {
       value: { amount: 500, from: '2025-08-01' },
-      sources: [{ srcId: 'SRC-523', locator: '公告正文' }],
+      sources: [{ srcId: 'SRC-523', locator: 'Hebahan' }],
     },
     // Residence Pass-Talent eligibility and term.
     rpt: {
@@ -439,7 +466,7 @@ export const malaysiaFull2026_11 = {
         passYears: 10,
         dependantUnderAge: 18,
       },
-      sources: [{ srcId: 'SRC-525', locator: 'Eligibility 及权益 01–04' }],
+      sources: [{ srcId: 'SRC-525', locator: 'Eligibility, Highlights 01–04' }],
     },
     // DE Rantau: the tech threshold rose in FAQ version 11.
     deRantauIncomeUsd: {
@@ -479,7 +506,7 @@ export const malaysiaFull2026_11 = {
       sources: [
         {
           srcId: 'SRC-528',
-          locator: 'v11 Section A Q4、Q7–Q10 p2、Q13、Q16 p3',
+          locator: 'v11 Section A Q4, Q7–Q10 p2, Q13, Q16 p3',
         },
         { srcId: 'SRC-528', locator: 'v11 Section B Q3 p4–5' },
         { srcId: 'SRC-528', locator: 'v11 Section D Q1 p14' },
@@ -501,11 +528,21 @@ export const malaysiaFull2026_11 = {
         renewalWindowMonths: 3,
       },
       sources: [
-        { srcId: 'SRC-527', locator: 'At a Glance、EP 特征 p3' },
-        { srcId: 'SRC-527', locator: '主要变化 p4' },
-        { srcId: 'SRC-527', locator: '雇佣期 p5' },
-        { srcId: 'SRC-527', locator: '分类表 p6' },
-        { srcId: 'SRC-540', locator: '第 16 问、第 19 问附注 p3' },
+        {
+          srcId: 'SRC-527',
+          locator:
+            'At a Glance, Key Characteristics of the Employment Pass (EP) p3',
+        },
+        {
+          srcId: 'SRC-527',
+          locator: 'Key Changes To Employment Pass Policy p4',
+        },
+        {
+          srcId: 'SRC-527',
+          locator: 'Employment Duration & Existing Employment Pass (EP) p5',
+        },
+        { srcId: 'SRC-527', locator: 'EP Categories – Changes in Policy p6' },
+        { srcId: 'SRC-540', locator: 'Q16, Q19 Note p3' },
       ],
     },
   },

@@ -1472,26 +1472,31 @@ export const sourcePages: Record<
   'SRC-494': [
     [/\bpp?\.?\s*\d+/, 'https://eur-lex.europa.eu/eli/C/2023/1392/oj/eng/pdf'],
   ],
-  'SRC-502': [[/^修订表/, 'https://lom.agc.gov.my/json-amendment-fc-2024.php']],
+  'SRC-502': [
+    [
+      /^List of Amendments/,
+      'https://lom.agc.gov.my/json-amendment-fc-2024.php',
+    ],
+  ],
   'SRC-509': [
     [
-      /Husband \/ Wife to Citizen|公民配偶新申请/,
+      /^Permohonan Baru/,
       'https://www.imi.gov.my/index.php/permohonan-baru-isteri-atau-suami-kepada-warganegara/',
     ],
     [
-      /^续签清单/,
+      /^Applications for extension/,
       'https://www.imi.gov.my/index.php/en/applications-for-extension-of-visit-for-citizens-spouses/',
     ],
   ],
   'SRC-512': [
     [
-      /^清单/,
+      /^Senarai Semak/,
       'https://www.jpn.gov.my/wp-content/uploads/2026/05/checklist_perkara19_2025.pdf',
     ],
   ],
   'SRC-513': [
     [
-      /^清单/,
+      /^Senarai Semak/,
       'https://www.jpn.gov.my/wp-content/uploads/2026/05/Checklist_Perkara_151.pdf',
     ],
   ],
@@ -1501,7 +1506,12 @@ export const sourcePages: Record<
       'https://www.jpn.gov.my/perkhidmatan/warganegara/permohonan-taraf-kewarganegaraan-di-bawah-perkara-15a-perlembagaan-persekutuan-pendaftaran-kewarganegaraan-dalam-keadaan-khas/',
     ],
   ],
-  'SRC-524': [[/^申请规定/, 'https://www.mm2h.gov.my/apply/guidelines']],
+  'SRC-524': [
+    [
+      /^Requirements and Regulations/,
+      'https://www.mm2h.gov.my/apply/guidelines',
+    ],
+  ],
   'SRC-528': [
     [/^v10\b/, 'https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf'],
   ],

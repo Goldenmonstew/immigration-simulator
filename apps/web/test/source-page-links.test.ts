@@ -327,6 +327,20 @@ test.each(siteCountries)(
   },
 );
 
+// Both interfaces show a locator as written, in the cited document's own
+// language and headings. Only Japan's documents are in Japanese.
+test.each(siteCountries.filter(({ id }) => id !== 'jp'))(
+  '$id locators have no Chinese characters or punctuation',
+  ({ id }) => {
+    const chinese = [...references(countries[id])]
+      .filter(({ locator }) =>
+        /[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]/.test(locator),
+      )
+      .map(({ srcId, locator }) => srcId + ' ' + locator);
+    expect(chinese).toEqual([]);
+  },
+);
+
 const usEcfrParagraphs = [
   [
     'SRC-309',
