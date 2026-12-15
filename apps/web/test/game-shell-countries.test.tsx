@@ -10,38 +10,17 @@ import * as au from '@uk-immigration/game/au';
 import * as es from '@uk-immigration/game/es';
 import * as ie from '@uk-immigration/game/ie';
 import type { GameCountry, GameKinds } from '../app/game-shell/types';
-import { auCountry, auShell } from '../app/australia/game/shell';
-import { caCountry, caShell } from '../app/canada/game/shell';
-import { deCountry, deShell } from '../app/germany/game/shell';
+import { auCountry } from '../app/australia/game/shell';
 import { esCountry } from '../app/spain/game/shell';
 import { ieCountry } from '../app/ireland/game/shell';
 import { grCountry, grShell } from '../app/greece/game/shell';
 import { jpCountry, jpShell } from '../app/japan/game/shell';
 import { nzCountry, nzShell } from '../app/new-zealand/game/shell';
-import { ptCountry, ptShell } from '../app/portugal/game/shell';
-import { ukCountry, ukShell } from '../app/uk/game/shell';
-import { usCountry, usShell } from '../app/united-states/game/shell';
-
-/** Countries whose status bar counts down to a document's end date. */
-const countries = [
-  [auCountry, auShell],
-  [caCountry, caShell],
-  [deCountry, deShell],
-  [grCountry, grShell],
-  [jpCountry, jpShell],
-  [nzCountry, nzShell],
-  [ptCountry, ptShell],
-  [ukCountry, ukShell],
-  [usCountry, usShell],
-] as unknown as [
-  GameCountry<GameKinds>,
-  { StatusBar: React.ComponentType<{ state: unknown }> },
-][];
+import { usCountry } from '../app/united-states/game/shell';
+import { countryGames } from './country-games';
 
 beforeAll(async () => {
-  for (const [c] of countries)
-    for (const { id } of c.game.characters) await c.game.loadCharacter(id);
-  for (const c of [esCountry, ieCountry] as unknown as GameCountry<GameKinds>[])
+  for (const [, c] of countryGames)
     for (const { id } of c.game.characters) await c.game.loadCharacter(id);
 });
 
@@ -54,9 +33,14 @@ const render = (node: React.ReactNode, locale: Locale) =>
 const nextDay = (date: string) =>
   new Date(Date.parse(date) + 86_400_000).toISOString().slice(0, 10);
 
-test.each(countries.map(([c, shell]) => [c.id, c, shell] as const))(
+test.each(countryGames)(
   'a %s document that ended earlier in the quarter shows as expired',
   (_, c, shell) => {
+    // Spain shows an expired card through the shell's pending display.
+    const [flag, label] =
+      c.id === 'es'
+        ? (['pending', 'game.visaPending'] as const)
+        : (['expired', 'game.visaExpired'] as const);
     for (const { id } of c.game.characters) {
       const state = c.game.newGame(id, 4, 'zh-CN');
       const to =
@@ -69,16 +53,14 @@ test.each(countries.map(([c, shell]) => [c.id, c, shell] as const))(
       const date = to < state.date ? to : state.date;
       const last = { ...state, date, day: { ...state.day, date: to } };
       const after = { ...last, day: { ...last.day, date: nextDay(to) } };
-      expect(c.visaStatus(last).expired).toBe(false);
-      expect(c.visaStatus(after).expired).toBe(true);
+      expect(c.visaStatus(last)[flag]).toBeFalsy();
+      expect(c.visaStatus(after)[flag]).toBe(true);
       for (const locale of ['zh-CN', 'en'] as const) {
         const hud = render(<shell.StatusBar state={after} />, locale);
-        expect(hud).toContain(t(gameKey(c.id, 'game.visaExpired'), locale));
+        expect(hud).toContain(t(gameKey(c.id, label), locale));
         // The tooltip says expired too, not "ending soon" (review133-1).
-        if (!c.visaStatus(after).renewed)
-          expect(hud).toContain(
-            `title="${t(gameKey(c.id, 'game.visaExpired'), locale)}"`,
-          );
+        if (flag === 'expired' && !c.visaStatus(after).renewed)
+          expect(hud).toContain(`title="${t(gameKey(c.id, label), locale)}"`);
         expect(hud).not.toContain(t(gameKey(c.id, 'game.visaUrgent'), locale));
         expect(hud).not.toContain(
           withCount(t(gameKey(c.id, 'game.visa'), locale), 'count', 0),
@@ -88,12 +70,7 @@ test.each(countries.map(([c, shell]) => [c.id, c, shell] as const))(
   },
 );
 
-test.each(
-  countries
-    .map(([c]) => c)
-    .filter((c) => !c.visaPlace)
-    .map((c) => [c.id, c] as const),
-)(
+test.each(countryGames.filter(([, c]) => !c.visaPlace))(
   'the %s reminder button walks to the office only while it opens today',
   (_, c) => {
     const state = c.game.newGame(c.game.characters[0].id, 4, 'zh-CN');
