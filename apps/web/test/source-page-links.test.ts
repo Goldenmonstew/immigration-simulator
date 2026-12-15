@@ -526,6 +526,16 @@ test('Portugal PD-560 and SRC-730 point to the cited articles and physical pages
   expect(docs[0]).toContain(faq + '#page=12');
 });
 
+test('SRC-298 indexes the I-829 child mailing address under Part 4 of the instructions', () => {
+  const i829 = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  )
+    .split('\n')
+    .find((line) => line.includes('将子女邮寄地址限制'));
+  expect(i829).toContain('物理 p6 `Part 4, Items 7.a–7.h`');
+});
+
 test.each<[SourceRef, string]>([
   [
     { srcId: 'SRC-107', locator: 'Nr. 18c.2.1.3 (p117–p118)' },

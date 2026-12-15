@@ -137,6 +137,22 @@ test('register: dynamic（…） marks the whole row, or only the snapshots it n
   ).toEqual([undefined, '只能在浏览器里访问']);
 });
 
+// Reads the register only: CI has no snapshots, and the weekly check that
+// compares them reports a bad row only when it next runs online. Two sources
+// may share a snapshot.
+test('register: every snapshot in docs/SOURCES.md has a SHA-256 and an https address', () => {
+  const entries = parseRegister(
+    readFileSync(new URL('../../../docs/SOURCES.md', import.meta.url), 'utf8'),
+  );
+  expect(entries.length).toBeGreaterThan(0);
+  expect(
+    entries.filter(
+      ({ expected, url }) =>
+        !/^[0-9a-f]{64}$/.test(expected) || !url?.startsWith('https://'),
+    ),
+  ).toEqual([]);
+});
+
 test('fetch failures are reduced to a short reason', () => {
   expect(failureReason(new Error('HTTP 404 Not Found'))).toBe('HTTP 404');
   const timeout = new Error('fetch failed', {

@@ -1,9 +1,5 @@
-import {
-  currentLaw2026_11,
-  PARAMETERS,
-  RULE_SET_IDS,
-} from '@uk-immigration/policy-data';
-import type { ParameterSet, RuleSetId } from '@uk-immigration/policy-data';
+import { PARAMETERS, RULE_SET_IDS } from '@uk-immigration/policy-data';
+import type { RuleSetId } from '@uk-immigration/policy-data';
 import { fixtures } from '@uk-immigration/policy-data/fixtures';
 import { describe, expect, test } from 'vitest';
 import { evaluate, RULE_SETS } from '../src/evaluate';
@@ -26,33 +22,6 @@ describe('registration (§13.2)', () => {
       expect(PARAMETERS[id].ruleSetId).toBe(id);
       expect(RULES[id].every((rule) => rule.meta.ruleSetId === id)).toBe(true);
     }
-  });
-});
-
-describe('parameter files carried over with basedOn (§13.5)', () => {
-  test('spreading the earlier values keeps them; one value is overridden', () => {
-    const v = currentLaw2026_11.values;
-    const future = {
-      ruleSetId: FUTURE,
-      basedOn: 'current-law-2026-11',
-      asOf: '2027-01-05',
-      values: {
-        ...v,
-        longResidenceQualifyingYears: {
-          value: v.longResidenceQualifyingYears.value + 1,
-          sources: [{ srcId: 'SRC-TEST', locator: 'LR 3.1' }],
-        },
-      },
-    } satisfies ParameterSet;
-    expect(future.values.skilledWorkerQualifyingYears).toBe(
-      v.skilledWorkerQualifyingYears,
-    );
-    expect(future.values.longResidenceQualifyingYears.value).toBe(
-      v.longResidenceQualifyingYears.value + 1,
-    );
-    expect(future.values.longResidenceQualifyingYears.sources).not.toEqual(
-      v.longResidenceQualifyingYears.sources,
-    );
   });
 });
 

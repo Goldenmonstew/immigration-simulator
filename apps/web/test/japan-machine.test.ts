@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { japanRevocation2027_04 } from '@uk-immigration/policy-data/japan';
 import { expect, test, vi } from 'vitest';
+import { reached } from '../../../packages/engine/test/import-graph';
 import { prEvidence } from '../../../packages/engine/test/japan-pr-fixture';
 import { t } from '../i18n';
 import type { JapanDraft } from '../lib/japan-draft';
@@ -77,28 +76,15 @@ const pathways = (draft: JapanDraft, locale: 'zh-CN' | 'en' = 'en') =>
 // The machine runs in the iOS app's JavaScriptCore: no React, what-if,
 // browser API or other country, and no URL or structuredClone.
 test('the Japan machine imports only Japanese and shared pure modules', () => {
-  const web = fileURLToPath(new URL('..', import.meta.url));
-  const seen = new Set<string>();
-  const packages = new Set<string>();
-  const visit = (file: string) => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    const code = readFileSync(join(web, file), 'utf8');
-    for (const [, type, from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
-    )) {
-      if (type) continue;
-      if (from.startsWith('.'))
-        visit(relative(web, join(web, dirname(file), `${from}.ts`)));
-      else packages.add(from);
-    }
-  };
-  visit('lib/japan-machine.ts');
-  expect([...packages].sort()).toEqual([
+  const { files, packages } = reached(
+    fileURLToPath(new URL('..', import.meta.url)),
+    'lib/japan-machine.ts',
+  );
+  expect(packages).toEqual([
     '@uk-immigration/engine/japan',
     '@uk-immigration/policy-data/japan',
   ]);
-  expect([...seen].sort()).toEqual([
+  expect(files).toEqual([
     'i18n/countries/japan-form.ts',
     'i18n/countries/japan-game.ts',
     'i18n/countries/japan-module.ts',

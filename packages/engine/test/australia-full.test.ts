@@ -1042,6 +1042,33 @@ test('820 checks section 48 partner lodgement evidence at the original applicati
   }
 });
 
+// Sch 1 items 1124B(3)(e) and 1214C(3)(a): only a person to whom section 48
+// applies has to lodge this evidence.
+test.each([
+  ['qualifying-refusal', true, 'MET'],
+  ['qualifying-refusal', false, 'NOT_MET'],
+  ['qualifying-refusal', undefined, 'UNKNOWN'],
+  ['none', false, 'MET'],
+  [undefined, false, 'UNKNOWN'],
+  [undefined, true, 'MET'],
+] as const)(
+  'partner lodgement evidence with section 48 history %s, answered %s: %s',
+  (section48History, section48LodgementRequirementsMet, expected) => {
+    const request = combinedPartner('onshore');
+    expect(
+      get('AU-PARTNER', 'AU-PARTNER-s48-documents', {
+        ...request,
+        partner: {
+          ...request.partner,
+          onshoreStatus: 'schedule-3-satisfied',
+          section48History,
+          section48LodgementRequirementsMet,
+        },
+      }).status,
+    ).toBe(expected);
+  },
+);
+
 test('an ordinary long-term partner can qualify on the proposed combined lodgement day', () => {
   const request = combinedPartner('onshore');
   expect(
