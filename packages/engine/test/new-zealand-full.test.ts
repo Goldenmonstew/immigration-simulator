@@ -10,6 +10,7 @@ import {
   type NzDependantAnswers,
   type NzEnglishEvidence,
 } from '../src/new-zealand-checks';
+import { expectSameFigures } from './helpers';
 
 const date = '2026-11-23';
 const time = { simulationDate: date, dateOfBirth: '1986-11-23' };
@@ -66,6 +67,7 @@ test('ten stable pathways are available without assuming an existing visa, regis
     evaluateNewZealandFull({ simulationDate: date, locale });
   const zh = run('zh-CN'),
     en = run('en');
+  expectSameFigures(zh, en);
   const expected = [
     'NZ-TRAVEL',
     'NZ-PRV',

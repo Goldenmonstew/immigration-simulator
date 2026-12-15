@@ -8,6 +8,7 @@ import {
 } from '../src';
 import { commonChecks, type DeCommonAnswers } from '../src/germany-full-common';
 import { feeChecks, type DeFeeAnswers } from '../src/germany-fees';
+import { expectSameFigures } from './helpers';
 
 const day = '2026-11-23';
 const evidence: DeCommonAnswers = {
@@ -91,7 +92,9 @@ describe('German full route results', () => {
     expect(paths.map((p) => p.id)).toEqual(
       DE_FULL_ROUTES.map((r) => 'DE-' + r),
     );
-    const en = result('en').columns[0].pathways;
+    const english = result('en');
+    expectSameFigures(chinese, english);
+    const en = english.columns[0].pathways;
     for (const [i, p] of paths.entries()) {
       expect(p.status, p.id).toBe('UNKNOWN');
       expect(p.earliestDate).toBeUndefined();

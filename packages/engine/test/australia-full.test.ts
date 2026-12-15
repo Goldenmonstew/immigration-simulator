@@ -12,6 +12,7 @@ import {
   type AuFullPathId,
   type AuFullRequest,
 } from '../src';
+import { expectSameFigures } from './helpers';
 
 const date = '2026-11-23';
 const solo: AuFullRequest = {
@@ -63,6 +64,7 @@ function get(id: AuFullPathId, key: string, r: Partial<AuFullRequest>) {
 test('all eleven paths have stable bilingual check IDs, registered locators and no decision on an empty questionnaire', () => {
   const en = evaluateAustraliaFull({ simulationDate: date, locale: 'en' });
   const zh = evaluateAustraliaFull({ simulationDate: date });
+  expectSameFigures(zh, en);
   expect(en.policyAsOf).toBe('2026-11-23');
   expect(en.columns.map((c) => c.id)).toEqual(RULE_SET_IDS_BY_COUNTRY.au);
   expect(

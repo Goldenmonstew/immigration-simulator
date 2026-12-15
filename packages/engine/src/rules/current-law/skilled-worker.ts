@@ -90,7 +90,7 @@ export const clSwResidence5Y = defineRule(
   {
     id: 'CL-SW-RESIDENCE-5Y',
     ruleSetId: RULE_SET,
-    title: 'Skilled Worker 定居的 5 年连续合格居留',
+    title: `Skilled Worker 定居的 ${cl.values.skilledWorkerQualifyingYears.value} 年连续合格居留`,
     titleEn: `${cl.values.skilledWorkerQualifyingYears.value} years of continuous qualifying residence for Skilled Worker settlement`,
     sources: [
       { srcId: 'SRC-004', locator: 'SW 21.1' },
@@ -2998,7 +2998,7 @@ export const clSwPartner5Y = defineRule(
   {
     id: 'CL-SW-PARTNER-5Y',
     ruleSetId: RULE_SET,
-    title: 'Skilled Worker dependent partner 连续 5 年并与主申请人一同定居',
+    title: `Skilled Worker dependent partner 连续 ${cl.values.skilledWorkerQualifyingYears.value} 年并与主申请人一同定居`,
     titleEn: `${cl.values.skilledWorkerQualifyingYears.value} continuous years as a Skilled Worker dependent partner, settling with the principal applicant`,
     sources: [
       { srcId: 'SRC-004', locator: 'SW 39.1' },

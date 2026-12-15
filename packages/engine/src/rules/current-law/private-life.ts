@@ -71,7 +71,7 @@ export const clPrivateLifeResidence = defineRule(
   {
     id: 'CL-PRIVATE-LIFE-RESIDENCE',
     ruleSetId: RULE_SET,
-    title: 'Private Life 连续 5 年或 10 年',
+    title: `Private Life 连续 ${cl.values.privateLifeQualifyingYearsFive.value} 年或 ${cl.values.privateLifeQualifyingYearsTen.value} 年`,
     titleEn: `Private Life: ${cl.values.privateLifeQualifyingYearsFive.value} or ${cl.values.privateLifeQualifyingYearsTen.value} continuous years`,
     sources: [
       { srcId: 'SRC-028', locator: 'PL 14.1' },

@@ -1,11 +1,13 @@
 import { policyChangelog } from '@uk-immigration/policy-data';
 import { fixtures } from '@uk-immigration/policy-data/fixtures';
 import { describe, expect, test } from 'vitest';
+import { adaptUkResult, type CountryResult } from '../src/country-result';
 import { evaluate } from '../src/evaluate';
 import { runRule } from '../src/rule';
 import { RULES } from '../src/rules';
-import type { RuleOutcome, SimulationResult } from '../src/types';
-import { SAMPLES, SIMULATION_DATE } from './helpers';
+import type { Locale, RuleOutcome, SimulationResult } from '../src/types';
+import { goldenCases } from './golden/cases';
+import { expectSameFigures, SAMPLES, SIMULATION_DATE } from './helpers';
 
 // Review changes to the default-locale results against the engine fixtures.
 test.each(fixtures.map((f) => [f.id, f]))(
@@ -42,6 +44,28 @@ function expectEnglishResult(result: SimulationResult) {
 
 const RULE_LIST = Object.values(RULES).flat();
 
+// Ids, statuses, kinds, fees and dates do not depend on the language.
+const shape = ({ columns }: CountryResult) =>
+  columns.map(({ pathways }) =>
+    pathways.map((p) => [
+      p.id,
+      p.status,
+      p.earliestDate,
+      p.checks.map((c) => [c.id, c.status, c.kind, c.fee]),
+    ]),
+  );
+
+test.each([...goldenCases, ...fixtures].map((c) => [c.id, c.request]))(
+  '%s has the same structure, dates and figures in both locales',
+  (_, request) => {
+    const run = (locale: Locale) =>
+      adaptUkResult(evaluate({ ...request, locale }), locale);
+    const [zh, en] = [run('zh-CN'), run('en')];
+    expect(shape(en)).toEqual(shape(zh));
+    expectSameFigures(zh, en);
+  },
+);
+
 describe("locale: 'en'", () => {
   test.each(fixtures.map((f) => [f.id, f]))('%s', (_, fixture) => {
     expectEnglishResult(evaluate({ ...fixture.request, locale: 'en' }));
@@ -55,9 +79,15 @@ describe("locale: 'en'", () => {
     expectEnglishResult(evaluate({ ...ctx, locale: 'en' }));
   });
 
+  // Both titles take their numbers from the same parameters, so a parameter
+  // change cannot leave one language behind.
   test.each(RULE_LIST.map((r) => [r.meta.id, r]))(
-    '%s has an English title',
-    (_, rule) => expectEnglish(rule.meta.titleEn),
+    '%s has an English title with the same numbers',
+    (_, rule) => {
+      expectEnglish(rule.meta.titleEn);
+      const numbers = (title: string) => title.match(/\d+/g)?.sort();
+      expect(numbers(rule.meta.titleEn!)).toEqual(numbers(rule.meta.title));
+    },
   );
 
   test.each(policyChangelog.map((c) => [c.date, c]))(

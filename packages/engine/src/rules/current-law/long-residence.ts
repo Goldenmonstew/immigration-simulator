@@ -82,7 +82,7 @@ export const clLrResidence10Y = defineRule(
   {
     id: 'CL-LR-RESIDENCE-10Y',
     ruleSetId: RULE_SET,
-    title: 'Long Residence 连续合法居留 10 年',
+    title: `Long Residence 连续合法居留 ${cl.values.longResidenceQualifyingYears.value} 年`,
     titleEn: `Long Residence: ${cl.values.longResidenceQualifyingYears.value} years of continuous lawful residence`,
     sources: [
       { srcId: 'SRC-005', locator: 'LR 11.1' },

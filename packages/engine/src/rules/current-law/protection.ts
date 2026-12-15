@@ -26,7 +26,7 @@ export const clProtectionResidence5Y = defineRule(
   {
     id: 'CL-PROTECTION-RESIDENCE-5Y',
     ruleSetId: RULE_SET,
-    title: '连续 5 年持 refugee status 或 humanitarian protection',
+    title: `连续 ${cl.values.protectionQualifyingYears.value} 年持 refugee status 或 humanitarian protection`,
     titleEn: `${cl.values.protectionQualifyingYears.value} continuous years with refugee status or humanitarian protection`,
     sources: [
       { srcId: 'SRC-023', locator: 'STP 1.3' },

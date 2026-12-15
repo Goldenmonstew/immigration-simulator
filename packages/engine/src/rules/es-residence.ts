@@ -168,8 +168,8 @@ export const esRouteGroup = defineRule(
       return {
         status: 'UNKNOWN',
         explanation: L(
-          `经 UK Resettlement Scheme 于 ${arrival} 抵达，早于 ${es.values.legacySafeAndLegalArrivalsBefore.value}，属 Legacy Safe and Legal Routes（p26 注 13）：不在 Earned Settlement 框架内，继续按现有安排 5 年定居；但强化的犯罪记录与英语要求仍适用，除非有现有豁免或保障。`,
-          `Arrived through the UK Resettlement Scheme on ${arrival}, before ${es.values.legacySafeAndLegalArrivalsBefore.value}, so on the Legacy Safe and Legal Routes (p26 note 13): outside the Earned Settlement framework, keeping settlement after five years under the existing arrangements. The strengthened criminality and English requirements still apply, unless an existing exemption or protection applies.`,
+          `经 UK Resettlement Scheme 于 ${arrival} 抵达，早于 ${es.values.legacySafeAndLegalArrivalsBefore.value}，属 Legacy Safe and Legal Routes（p26 注 13）：不在 Earned Settlement 框架内，继续按现有安排 ${cl.values.protectionQualifyingYears.value} 年定居；但强化的犯罪记录与英语要求仍适用，除非有现有豁免或保障。`,
+          `Arrived through the UK Resettlement Scheme on ${arrival}, before ${es.values.legacySafeAndLegalArrivalsBefore.value}, so on the Legacy Safe and Legal Routes (p26 note 13): outside the Earned Settlement framework, keeping settlement after ${cl.values.protectionQualifyingYears.value} years under the existing arrangements. The strengthened criminality and English requirements still apply, unless an existing exemption or protection applies.`,
         ),
         sources: [{ srcId: 'SRC-001', locator: 'p26' }],
         assumptions: [
@@ -253,8 +253,8 @@ export const esRouteGroup = defineRule(
         ) +
         (groups.includes('FAMILY_AND_PRIVATE_LIFE')
           ? L(
-              `${nameIn(L, routeGroupNames.FAMILY_AND_PRIVATE_LIFE)}路线只能走 10 年或 20 年路径。`,
-              ' Family and Private Life routes can only use the 10-year or 20-year pathways.',
+              `${nameIn(L, routeGroupNames.FAMILY_AND_PRIVATE_LIFE)}路线只能走 ${es.values.pathwayYears10.value} 年或 ${es.values.pathwayYears20.value} 年路径。`,
+              ` Family and Private Life routes can only use the ${es.values.pathwayYears10.value}-year or ${es.values.pathwayYears20.value}-year pathways.`,
             )
           : ''),
     };

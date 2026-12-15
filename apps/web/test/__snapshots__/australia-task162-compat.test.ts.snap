@@ -38,28 +38,28 @@ exports[`baseline au / task 162 engine, draft and share / citizenship with no re
 
 exports[`baseline au / task 162 engine, draft and share / day after old cutoff across all pathways 1`] = `
 {
-  "direct": "9348748179b6fd51b18d6b49a4a38ef8aee3026d491b10eff5aa04264728ac56",
-  "legacy": "07ecf49d322856d4c509cbe02775fb6778ce4ea85d06692c219f837e175882a2",
-  "saved": "07ecf49d322856d4c509cbe02775fb6778ce4ea85d06692c219f837e175882a2",
-  "shared": "07ecf49d322856d4c509cbe02775fb6778ce4ea85d06692c219f837e175882a2",
+  "direct": "376a75924dd873fabacbaa2774685f7fe586f31f1f2646f35e29bd82b115349c",
+  "legacy": "cbb63c48f7866122a723b978c4d0bfd4e0268a77730cc892067d994169b26a9c",
+  "saved": "cbb63c48f7866122a723b978c4d0bfd4e0268a77730cc892067d994169b26a9c",
+  "shared": "cbb63c48f7866122a723b978c4d0bfd4e0268a77730cc892067d994169b26a9c",
 }
 `;
 
 exports[`baseline au / task 162 engine, draft and share / historical combined application 1`] = `
 {
-  "direct": "2ac4ef5dad39ba10a8a8e224b760ca48a5d178e439dbeaeb50dccd5bfc765b36",
-  "legacy": "41f16fb386584b4c7017ce529cdfc6dbe9aa435b7679dc50af5189165abcbcf3",
-  "saved": "41f16fb386584b4c7017ce529cdfc6dbe9aa435b7679dc50af5189165abcbcf3",
-  "shared": "41f16fb386584b4c7017ce529cdfc6dbe9aa435b7679dc50af5189165abcbcf3",
+  "direct": "0e2926989ceeb39e803bdabe3be068e6ae622034c6cbd11c60a4cfb8daaa818f",
+  "legacy": "3bc02ce7ec8c44179cfa8bab566076051bc52611f03c3626bab6bbf70e8fd25d",
+  "saved": "3bc02ce7ec8c44179cfa8bab566076051bc52611f03c3626bab6bbf70e8fd25d",
+  "shared": "3bc02ce7ec8c44179cfa8bab566076051bc52611f03c3626bab6bbf70e8fd25d",
 }
 `;
 
 exports[`baseline au / task 162 engine, draft and share / legacy 820 earlier historical summary 1`] = `
 {
-  "direct": "4be00b3a9b6d3dffd4735b51344eec2681c57aa980143c30b64872bc50f008b8",
-  "legacy": "9c2d8c54f3ff9def415706dc8608c02f29847efc65b5a2fb3d8521fe8c33ab76",
-  "saved": "9c2d8c54f3ff9def415706dc8608c02f29847efc65b5a2fb3d8521fe8c33ab76",
-  "shared": "9c2d8c54f3ff9def415706dc8608c02f29847efc65b5a2fb3d8521fe8c33ab76",
+  "direct": "5d0fd5ddd5346d7d5cccab2d5cebc9c04632d65289c6a0ec251d6f302e366b00",
+  "legacy": "040d092b3218b6544596364220b697b20f5b5ce539ae67b0deb8549117c6532c",
+  "saved": "040d092b3218b6544596364220b697b20f5b5ce539ae67b0deb8549117c6532c",
+  "shared": "040d092b3218b6544596364220b697b20f5b5ce539ae67b0deb8549117c6532c",
 }
 `;
 
@@ -74,19 +74,19 @@ exports[`baseline au / task 162 engine, draft and share / legacy 820 same-day hi
 
 exports[`baseline au / task 162 engine, draft and share / legacy proposed 820 overlapping summary… 1`] = `
 {
-  "direct": "dbefad5da2db54fa44dfd0cb5857be8802d8117603b48b250d8fb37c06f3317c",
-  "legacy": "6f99155e05fad220a1b85eda8dcb55c30ac077f3ca16fc49d9e69c33801bfb8e",
-  "saved": "6f99155e05fad220a1b85eda8dcb55c30ac077f3ca16fc49d9e69c33801bfb8e",
-  "shared": "6f99155e05fad220a1b85eda8dcb55c30ac077f3ca16fc49d9e69c33801bfb8e",
+  "direct": "eca7152dea13f95b290620110864b674d26b9fb62666ef68bdb0b2866db8f072",
+  "legacy": "122ce8d0446a1dabc9a866f540ce997930b9f2461397653248063032cd3806db",
+  "saved": "122ce8d0446a1dabc9a866f540ce997930b9f2461397653248063032cd3806db",
+  "shared": "122ce8d0446a1dabc9a866f540ce997930b9f2461397653248063032cd3806db",
 }
 `;
 
 exports[`baseline au / task 162 engine, draft and share / legacy unversioned Australia form 1`] = `
 {
-  "direct": "b4828e96d21938fc8b0b86a5595b03c050f89c9731b7ee8aaf6e687d675b8267",
-  "legacy": "23ee2d3d8c2b694e3c30cf928119bb6f100948c7aa594e660e44284bf161242b",
-  "saved": "23ee2d3d8c2b694e3c30cf928119bb6f100948c7aa594e660e44284bf161242b",
-  "shared": "23ee2d3d8c2b694e3c30cf928119bb6f100948c7aa594e660e44284bf161242b",
+  "direct": "d8740052d8d418fc7ed2c3f9894ef0a86d56304941c2254c4286d8047b73b419",
+  "legacy": "2c9c914c140bc6d0bfbfd7d10abf630f0e1f5e340432c5ee1a8ccc84b0a5c5d5",
+  "saved": "2c9c914c140bc6d0bfbfd7d10abf630f0e1f5e340432c5ee1a8ccc84b0a5c5d5",
+  "shared": "2c9c914c140bc6d0bfbfd7d10abf630f0e1f5e340432c5ee1a8ccc84b0a5c5d5",
 }
 `;
 
@@ -101,10 +101,10 @@ exports[`baseline au / task 162 engine, draft and share / missing fee answers on
 
 exports[`baseline au / task 162 engine, draft and share / offshore lodging before surcharge, simu… 1`] = `
 {
-  "direct": "e1921099a519f6c0578eb459cd5160297a06d439b031b4e18518957bc01c814b",
-  "legacy": "97efda79981c7697ff619b65d0c1578e2c1406a59f21d662692a085ced6f6f1a",
-  "saved": "97efda79981c7697ff619b65d0c1578e2c1406a59f21d662692a085ced6f6f1a",
-  "shared": "97efda79981c7697ff619b65d0c1578e2c1406a59f21d662692a085ced6f6f1a",
+  "direct": "1ceb91a433ab22511872b71adc61d0e219e1ccc8d69395ad7f5c547d73222378",
+  "legacy": "64b4e0f35b2929d23c74d083bb710ddc2421a1ec13a3fcedc805d9237b17c4e3",
+  "saved": "64b4e0f35b2929d23c74d083bb710ddc2421a1ec13a3fcedc805d9237b17c4e3",
+  "shared": "64b4e0f35b2929d23c74d083bb710ddc2421a1ec13a3fcedc805d9237b17c4e3",
 }
 `;
 
@@ -128,10 +128,10 @@ exports[`baseline au / task 162 engine, draft and share / old authorised paper R
 
 exports[`baseline au / task 162 engine, draft and share / old cutoff across all pathways 1`] = `
 {
-  "direct": "d6557c9205d33613cbb8ab5022ddd0af9313e600676aac1ba897da8907de2346",
-  "legacy": "dceafc9cdf7dcb671bd5b282098023c18d7f82d78e24ce078f4a211154d6946e",
-  "saved": "dceafc9cdf7dcb671bd5b282098023c18d7f82d78e24ce078f4a211154d6946e",
-  "shared": "dceafc9cdf7dcb671bd5b282098023c18d7f82d78e24ce078f4a211154d6946e",
+  "direct": "7b35edffe181eeea37056d81dfd661c75284a881d787df6da49aa2523e814c85",
+  "legacy": "b9d61b93d56c6938400b3187309c230d099349b34a6193cddc1f280e26c50985",
+  "saved": "b9d61b93d56c6938400b3187309c230d099349b34a6193cddc1f280e26c50985",
+  "shared": "b9d61b93d56c6938400b3187309c230d099349b34a6193cddc1f280e26c50985",
 }
 `;
 
@@ -155,10 +155,10 @@ exports[`baseline au / task 162 engine, draft and share / older visitor with onl
 
 exports[`baseline au / task 162 engine, draft and share / ordinary onshore at surcharge commencem… 1`] = `
 {
-  "direct": "a0516d9f67ef9a9de983c4bf88e9dae6ba6e07569f15c4da3f58e9d995a6ff3a",
-  "legacy": "c6496f4c0c97e1fc43b4e8c451494a20567a60231c8c52294af9662e6bdf96a5",
-  "saved": "c6496f4c0c97e1fc43b4e8c451494a20567a60231c8c52294af9662e6bdf96a5",
-  "shared": "c6496f4c0c97e1fc43b4e8c451494a20567a60231c8c52294af9662e6bdf96a5",
+  "direct": "739d1b082ef5faa482b52e2a329dd4251eae5f423798b84ce691db91fd4b8064",
+  "legacy": "ebd2e470bc259249730880ca54e7a7ccc42679587dea861a420cb80ce6bbef0e",
+  "saved": "ebd2e470bc259249730880ca54e7a7ccc42679587dea861a420cb80ce6bbef0e",
+  "shared": "ebd2e470bc259249730880ca54e7a7ccc42679587dea861a420cb80ce6bbef0e",
 }
 `;
 

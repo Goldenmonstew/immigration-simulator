@@ -1,4 +1,8 @@
-import { PARAMETERS, RULE_SET_IDS } from '@uk-immigration/policy-data';
+import {
+  earnedSettlement2026_11 as es,
+  PARAMETERS,
+  RULE_SET_IDS,
+} from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
 import { assess } from './aggregate';
 import { withAskedFiveYear } from './rules/current-law/skilled-worker';
@@ -74,8 +78,8 @@ function shortCircuitOf(ctx: RuleContext): ShortCircuit | undefined {
     return {
       reason: 'IMMIGRATION_BREACH',
       message: L(
-        '申报了成年后的非法入境。Earned Settlement 对非法入境的后果前后说法不一（20 年路径或额外加 10 年，PD-044），现行规则下也可能涉及拒绝理由；本工具不作结论，请咨询受监管的移民顾问。',
-        'Illegal entry as an adult has been declared. Earned Settlement is inconsistent about its consequences (the 20-year pathway, or an extra 10 years; PD-044), and under the current rules it may also be a ground for refusal. This tool does not reach a conclusion: please seek advice from a regulated immigration adviser.',
+        `申报了成年后的非法入境。Earned Settlement 对非法入境的后果前后说法不一（${es.values.pathwayYears20.value} 年路径或额外加 ${es.values.illegalEntryAdditionalYears.value} 年，PD-044），现行规则下也可能涉及拒绝理由；本工具不作结论，请咨询受监管的移民顾问。`,
+        `Illegal entry as an adult has been declared. Earned Settlement is inconsistent about its consequences (the ${es.values.pathwayYears20.value}-year pathway, or an extra ${es.values.illegalEntryAdditionalYears.value} years; PD-044), and under the current rules it may also be a ground for refusal. This tool does not reach a conclusion: please seek advice from a regulated immigration adviser.`,
       ),
     };
   }
