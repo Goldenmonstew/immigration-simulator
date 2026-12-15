@@ -1020,7 +1020,7 @@ function citizenshipChecks(
       '按年龄、在澳及海外居住经历提供被要求的警方记录及同意。',
       'Provide the police documents and consent required for the applicant’s age and Australian or overseas residence.',
       'SRC-067',
-      'Gather your documents → Character documents',
+      'Prepare your documents → Good character documents',
     ),
     q(
       'AU-CIT-identity',
