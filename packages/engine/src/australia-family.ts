@@ -473,7 +473,7 @@ function partnerChecks(r: AuFullRequest, answerDate: IsoDate): CountryCheck[] {
         '境内签证与 Schedule 3',
         'Onshore status and Schedule 3',
         '境内递交须核对 771 过境签证，以及无实质签证时适用的 Schedule 3 或豁免决定。',
-        'For an onshore application, check transit visa status and, if there is no substantive visa, Schedule 3 or its waiver.',
+        'For an onshore application, check subclass 771 transit visa status and, if there is no substantive visa, Schedule 3 or its waiver.',
         'SRC-200',
         '820.211(1), (2)(d); Sch 3',
         'PD-214',
