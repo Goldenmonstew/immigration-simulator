@@ -5,8 +5,12 @@ on:
     branches: [main]
   pull_request:
 
+# The unit tests run in three parallel jobs: a failing package does not hide
+# the results of the others, and a re-run repeats only the failed job.
 jobs:
-  check:
+  # The small packages and scripts/, plus the checks and the build: still
+  # shorter than the game and web jobs.
+  engine:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -19,9 +23,53 @@ jobs:
       - run: node scripts/check-sensitive.mjs --all
       - run: pnpm lint
       - run: pnpm typecheck
-      - name: Run tests and check baselines
-        run: pnpm test
+      - run: pnpm --filter error-report test
+      - run: pnpm --filter @uk-immigration/policy-data test
+      - name: Run engine tests and check baselines
+        run: pnpm --filter @uk-immigration/engine test
+      - run: node --test scripts/
       - run: pnpm build
+
+  game:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run game tests and check baselines
+        run: pnpm --filter @uk-immigration/game test
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run web tests and check baselines
+        run: pnpm --filter web test
+
+  # Branch protection requires "check" and "e2e". GitHub counts a skipped job
+  # as passed, so this one always runs and fails unless every test job above
+  # succeeded: a failed, cancelled or skipped test job fails it.
+  check:
+    needs: [engine, game, web]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
+          done
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
 
   e2e:
     runs-on: ubuntu-latest
