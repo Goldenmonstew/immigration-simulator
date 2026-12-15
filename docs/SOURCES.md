@@ -1,7 +1,7 @@
 # 来源登记表（Sources Register）
 
 每周来源核对（每周一 06:00 UTC，也可手动触发）在私有快照库的 GitHub Actions **Check sources** 工作流中运行；自任务 122-A 起公开仓库不再有该工作流。
-比较分两层：原始字节完全一致为 `unchanged`（只差换行符也不算）；字节不同时，HTML、data.oireachtas.ie 的 XML 与 Hansard、书面问答、GOV.UK Content API 的 JSON 再比较读者看到的文字（HTML 为整个文档的文本节点序列，站点导航与页脚也算，只略过登记的站点级动态日期、时间与计数；XML 只比文字节点），文字不同为 `changed`，文字相同为 `markup-only`（文字没变、标记有变化，可能包含结构性改动，按站点抽查）；其他来源（PDF、其他 XML、纯文本、其他 JSON）只按字节比较，只有 `unchanged`／`changed`。运行失败（红灯，退出码 1）有四种情况：有 `changed`；登记表与快照不一致（`register mismatch`，包括登记的 SHA-256 缺失或格式错误）；仓库根没有 `policy-sources/`；没有任何一条来源完成联网比较（断网、被整体拦截或没有可联网核对的来源）。`markup-only` 与抓取失败（`fetch failed`）都按站点汇总为告警，不让运行失败；抓取失败中"地址失效"一组（404／410、PDF 地址返回的不是 PDF）需要人工重新登记地址；状态列标了 `dynamic（理由）` 的来源无法自动核对，只做本地一致性检查。各类别的含义、怎样标注无法自动核对、确认变化后怎样更新快照与登记，见 [docs/versioning.md §2–§3](versioning.md#2-触发与发现)。
+比较分两层：原始字节完全一致为 `unchanged`（只差换行符也不算）；字节不同时，HTML、data.oireachtas.ie 的 XML 与 Hansard、书面问答、GOV.UK Content API 的 JSON 再比较读者看到的文字（HTML 为整个文档的文本节点序列，站点导航与页脚也算，只略过登记的站点级动态日期、时间与计数；immi.homeaffairs.gov.au 藏在隐藏字段 JSON 里的正文也取出来比较；XML 只比文字节点），文字不同为 `changed`，文字相同为 `markup-only`（文字没变、标记有变化，可能包含结构性改动，按站点抽查）；其他来源（PDF、其他 XML、纯文本、其他 JSON）只按字节比较，只有 `unchanged`／`changed`。运行失败（红灯，退出码 1）有四种情况：有 `changed`；登记表与快照不一致（`register mismatch`，包括登记的 SHA-256 缺失或格式错误）；仓库根没有 `policy-sources/`；没有任何一条来源完成联网比较（断网、被整体拦截或没有可联网核对的来源）。`markup-only` 与抓取失败（`fetch failed`）都按站点汇总为告警，不让运行失败；抓取失败中"地址失效"一组（404／410、PDF 地址返回的不是 PDF）需要人工重新登记地址；状态列标了 `dynamic（理由）` 的来源无法自动核对，只做本地一致性检查。各类别的含义、怎样标注无法自动核对、确认变化后怎样更新快照与登记，见 [docs/versioning.md §2–§3](versioning.md#2-触发与发现)。
 
 > 规则引擎里每条规则都必须引用本表中的一个 `SRC-` 编号 + 页码/段落。
 > 快照库不公开：自任务 122-A 起快照不随本仓库分发，各来源的官方 URL 与 SHA-256 仍登记在本表；本机需要时把快照库克隆到仓库根的 `policy-sources/`（已被忽略），各行的 `policy-sources/<文件名>` 即对应路径。
@@ -169,7 +169,7 @@
 | SRC-431 | GUIDANCE | 柏林 LEA：蓝卡定居 | https://service.berlin.de/dienstleistung/326556/ | 见法令版本或页面 | 2026-12-13 | `policy-sources/2026-12-13-de-berlin-blaue-karte.html`（sha256 `3efb6784e8661ae4ed87d938fece3b50addc13be5cd21d0caa9129d6733aacc7`） | archived；ePayment 故障公告滚动 |
 | SRC-432 | GUIDANCE | BAMF：LiD 实施说明及整合课程结业标准 | https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Lehrkraefte/konzeption-fuer-die-zusatzqualifizierung-von-lehrkraeften-neu-pdf.pdf?__blob=publicationFile&v=6 ；https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Integrationskurse/Kurstraeger/Traegerrundschreiben/Anlagen/2023/traegerrundschreiben-20230425-03-anlage2.pdf?__blob=publicationFile&v=3 | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-bamf-daz-abschluss.pdf`（sha256 `cbe90c2b7b72106e7ecd74b422fb2e6f06f1707303a647b4fe50c787b11abbec`）；`policy-sources/2026-11-23-de-bamf-lid.pdf`（sha256 `a88d4672c0a7a25855bc9ae15a4032786818301aae94927700c5f09da774d929`） | archived |
 | SRC-433 | LAW | PAuswGebV 与 2026 年身份证收费修正 | https://www.recht.bund.de/bgbl/1/2026/31/regelungstext.pdf?__blob=publicationFile ；https://www.gesetze-im-internet.de/pauswgebv/__1.html | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-bgbl-ausweis-2026-31.pdf`（sha256 `534eb11e7d599dd95408f2921669866c0275ea5baeb08a3ee06b9920e607e11e`）；`policy-sources/2026-11-23-de-pauswgebv.html`（sha256 `bf93f5f60aac7f5af5aef8611dd780292dc0b24aecde5e1aedd48fccc199b6b0`） | archived |
-| SRC-434 | LAW | 2017 年居留收费调整的议会资料与公报索引、2023 年加急收费公报 | https://www.bgbl.de/xaver/bgbl/start.xav?start=%2F%2F%2A%5B%40attr_id%3D%27I_2017_47_inhaltsverz%27%5D ；https://dserver.bundestag.de/btd/18/120/1812050.pdf ；https://dserver.bundestag.de/btd/18/124/1812402.pdf ；https://www.recht.bund.de/bgbl/1/2023/290/regelungstext.pdf?__blob=publicationFile&v=2 | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-bgbl-gebuehren-2017-index.html`（sha256 `a41c791aa5da3b433bf50f15b738655b4e8a8c19f68acdc9fc7b374816e33079`）；`policy-sources/2026-11-23-de-bt-18-12050.pdf`（sha256 `af2d3347907aff18effc5c956a6a311940625fd32550b4da2ec60fe9bbf0a587`）；`policy-sources/2026-11-23-de-gebuehren-2017-beschluss.pdf`（sha256 `95f583794218a8e430ab5315338b1976627c91ce2667b6d2e6ab52f5ca3a9044`）；`policy-sources/2026-11-23-de-bundesgesetzblatt-2023-290.pdf`（sha256 `e37326bf049797cf32211cc64149f5f4295ff6ae5147c422b8a02fd6cf5d8f1f`） | archived |
+| SRC-434 | LAW | 2017 年居留收费调整的议会资料与公报索引、2023 年加急收费公报 | https://www.bgbl.de/xaver/bgbl/start.xav?start=%2F%2F%2A%5B%40attr_id%3D%27I_2017_47_inhaltsverz%27%5D ；https://dserver.bundestag.de/btd/18/120/1812050.pdf ；https://dserver.bundestag.de/btd/18/124/1812402.pdf ；https://www.recht.bund.de/bgbl/1/2023/290/regelungstext.pdf?__blob=publicationFile&v=2 | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-bgbl-gebuehren-2017-index.html`（sha256 `a41c791aa5da3b433bf50f15b738655b4e8a8c19f68acdc9fc7b374816e33079`）；`policy-sources/2026-11-23-de-bt-18-12050.pdf`（sha256 `af2d3347907aff18effc5c956a6a311940625fd32550b4da2ec60fe9bbf0a587`）；`policy-sources/2026-11-23-de-gebuehren-2017-beschluss.pdf`（sha256 `95f583794218a8e430ab5315338b1976627c91ce2667b6d2e6ab52f5ca3a9044`）；`policy-sources/2026-11-23-de-bundesgesetzblatt-2023-290.pdf`（sha256 `e37326bf049797cf32211cc64149f5f4295ff6ae5147c422b8a02fd6cf5d8f1f`） | archived；dynamic（`policy-sources/2026-11-23-de-bgbl-gebuehren-2017-index.html`：HTML 只有外壳，目录由脚本加载，需在浏览器中核对） |
 | SRC-435 | LAW | BVerwG 1 C 12.10、1 C 21.09（家庭生计） | https://www.bverwg.de/160811U1C12.10.0 ；https://www.bverwg.de/161110U1C21.09.0 | 见法令版本或页面 | 2026-11-29 | `policy-sources/2026-11-29-de-bverwg-1c12-10.html`（sha256 `53727c61eaa0fbd864321b1bb23be7c6c8861200380be1d92278b96941b82bea`）；`policy-sources/2026-11-29-de-bverwg-1c21-09.html`（sha256 `1b0fef406cb4d335598e0fe273a9bfa77f1119a9bed1b7fbce255afb616dcb8c`） | archived |
 | SRC-436 | LAW | SGB VI §§ 159、160（年度养老计费上限） | https://www.gesetze-im-internet.de/sgb_6/__159.html ；https://www.gesetze-im-internet.de/sgb_6/__160.html | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-sgb-vi-159.html`（sha256 `2bfe5d624e0ecf4bf433bcaa18115c8b5ae0b2ffdc6862aac9c2fa507a75856e`）；`policy-sources/2026-11-23-de-sgb-vi-160.html`（sha256 `890e35ad160afed9b4b6c188758e5f19814e6b8473aa86ccffe64797a1cdaebe`） | archived |
 | SRC-437 | LAW | 指令 2003/109/EG（欧盟长期居民，合并文本） | https://publications.europa.eu/resource/cellar/9d5fe9f4-69bd-11f1-ae88-01aa75ed71a1.0005.02/DOC_1 | 见法令版本或页面 | 2026-11-23 | `policy-sources/2026-11-23-de-eu-2003-109-de.html`（sha256 `47037d0a9ad615ecc937ba192ab93b2c6aecf110e7fbb342335fa171991e410c`） | archived |
@@ -1659,33 +1659,33 @@ Salary requirements 小节列出适用财年的 CSIT、AMSR 与保证年收入�
 
 ## SRC-215 内政部入籍面试与考试
 
-About the test 与 Pass the test 小节列出考试题数、价值观题和及格要求。
+Citizenship test 小节列出考试题数、价值观题和及格要求。
 
 ## SRC-216 内政部新西兰公民直接入籍指引
 
-Direct pathway to Australian citizenship 小节解释 SCV 持有人的永久居留起算。
+Applying for Australian citizenship 小节解释 SCV 持有人的永久居留起算。
 
 ## SRC-217 内政部 Form 1298i（07/26）
 
-p1–2 列出入籍费用、优惠卡与豁免，页码按 PDF 物理页序。
+p1 列出入籍费用、优惠卡与豁免（全文 1 页），页码按 PDF 物理页序。
 
 - `policy-sources/2026-11-23-au-immi-citizenship-form1298i.pdf` → <https://immi.homeaffairs.gov.au/form-listing/forms/1298i.pdf>
 
 ## SRC-218 内政部 Significant Cost Threshold
 
-Significant healthcare and community service costs 小节解释 MOC 的评估期限及费用门槛。
+Significant healthcare and community service costs 小节给出费用门槛，How the SCT is used to determine if a visa applicant meets the health requirement 小节解释 MOC 的评估期限。
 
 ## SRC-219 内政部 Health waiver
 
-Health waiver 小节说明 PIC 4007 的个案审查和不可豁免的健康条件。
+Overview 小节列出不可豁免的健康条件，How we exercise health waivers 小节说明 PIC 4007 的个案审查。
 
 ## SRC-220 内政部签证品格审查
 
-Police certificates 与 Character requirements 小节说明刑事记录、警方证明和审查程序。
+Character considerations、When you apply 与 Police certificates 小节说明刑事记录、审查程序和警方证明。
 
 ## SRC-221 内政部签证费率
 
-Current visa pricing 提供费用入口，法定费率按 SRC-200 Schedule 1 和 reg 2.12C 核对。
+Current visa pricing table 小节提供费用入口，法定费率按 SRC-200 Schedule 1 和 reg 2.12C 核对。
 
 ## SRC-225 内政部技术移民职业评估
 

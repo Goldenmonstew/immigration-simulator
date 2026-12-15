@@ -138,7 +138,10 @@ function citizenshipBudget(r: AuFullRequest) {
   );
   result.sources.push(
     ...charges.citizenship.sources.filter((s) => s.srcId !== 'SRC-209'),
-    { srcId: 'SRC-215', locator: 'Citizenship test → Cost' },
+    {
+      srcId: 'SRC-215',
+      locator: 'Citizenship test; After the test → If you fail the test',
+    },
   );
   return result;
 }
@@ -204,7 +207,7 @@ function returnBudget(r: AuFullRequest) {
   );
   result.sources.push({
     srcId: 'SRC-066',
-    locator: 'Step by step → Apply on paper',
+    locator: 'Step by step → Apply for the visa',
   });
   result.sources.push(...charges.returnVisa.sources.slice(1));
   return result;

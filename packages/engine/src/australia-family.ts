@@ -839,7 +839,7 @@ function citizenshipChecks(
         ...result.sources,
         {
           srcId: 'SRC-216',
-          locator: 'Direct pathway to Australian citizenship for SCV holders',
+          locator: 'Applying for Australian citizenship',
         },
       ];
     return result;
@@ -968,7 +968,7 @@ function citizenshipChecks(
         ? 'This statutory category is exempt from the test.'
         : `The official test requires at least ${f.citizenshipTest.value.pass}/${f.citizenshipTest.value.total} correct and every one of the ${f.citizenshipTest.value.values} values questions correct. A pending sitting or resit is unresolved.`,
       'SRC-215',
-      'Pass the test; Citizenship Act ss 21(2A), 23A',
+      'Citizenship test; Citizenship Act ss 21(2A), 23A',
       test === 'retest-pending' ? 'PD-217' : undefined,
     ),
     q(

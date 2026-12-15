@@ -246,7 +246,7 @@ export function commonChecks(
   if (waivable)
     healthCheck.sources.push({
       srcId: 'SRC-219',
-      locator: 'Health waiver → When a health waiver is available',
+      locator: 'Health waivers → Overview',
     });
   checks.push(healthCheck);
 

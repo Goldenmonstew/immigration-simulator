@@ -983,8 +983,8 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
         'Still being a permanent resident at the decision (s21(2)(b)(ii)); any time in prison or court-ordered psychiatric confinement in the 4 years (s22(1C))',
       ),
       L(
-        '居住要求的部长裁量（s22(4A)–(11)、s22A–22C），以及 SCV 444 持有人、部分新西兰 189 签证持有人的特殊起算（SRC-067）',
-        'Ministerial discretion over the residence requirement (s22(4A)–(11), s22A–22C), and the special start dates for SCV 444 holders and some New Zealand 189 visa holders (SRC-067)',
+        '一般居住要求的部长裁量（s22(4A)–(11)）、特殊居住要求（s22A–22C）与国防服役要求（s23），以及 SCV 444 持有人、部分新西兰 189 签证持有人的特殊起算（SRC-067）',
+        'Ministerial discretion over the general residence requirement (s22(4A)–(11)); the special residence requirement (s22A–22C); the defence service requirement (s23); and the special start dates for SCV 444 holders and some New Zealand 189 visa holders (SRC-067)',
       ),
     ];
     if (!visas.some((x) => PERMANENT.has(x.subclass))) {

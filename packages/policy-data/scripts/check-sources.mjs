@@ -380,6 +380,23 @@ export function normalizedHtml(html, url) {
       },
     );
   }
+  // Home Affairs keeps most pages' text as JSON in a hidden field and renders
+  // it with a script: put every string of that JSON, text or HTML, in the
+  // field's place. Some pages have their text in the HTML and no value here.
+  if (host === 'immi.homeaffairs.gov.au') {
+    html = html.replace(/<input\b(?:[^"'<>]|"[^"]*"|'[^']*')*>/gi, (tag) => {
+      const value =
+        hasId(tag, 'ctl00_PlaceHolderMain_PageSchemaHiddenField_Input') &&
+        attributes(tag).get('value');
+      if (!value) return tag;
+      const texts = [];
+      JSON.parse(decodeEntities(value), (key, item) => {
+        if (typeof item === 'string') texts.push(item);
+        return item;
+      });
+      return texts.join('<br>');
+    });
+  }
   const ranges = [];
   for (const rule of renderedElements) {
     if (!rule.hosts.includes(host)) continue;

@@ -1035,7 +1035,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.permanentAtDecision':
     'Permanent resident for citizenship purposes on the decision date',
   'au.field.otherResidenceBasis':
-    'Official finding on a special residence exemption or defence service alternative (s 22A / 22B / 23)',
+    'Official finding on the special residence requirement or the defence service requirement (s 22A / 22B / 23)',
   'au.field.confinementEnded':
     'First day at liberty after the most recent prison or court psychiatric confinement during the residence period',
   'au.field.confinementDiscretion':
