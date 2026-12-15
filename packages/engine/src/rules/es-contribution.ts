@@ -1,5 +1,6 @@
 import {
   annexCOccupations,
+  currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
   publicFundsBenefits,
 } from '@uk-immigration/policy-data';
@@ -362,8 +363,8 @@ export const esBritishConnection = defineRule(
       return {
         status: 'FAIL',
         explanation: L(
-          `Appendix FM 十年伴侣路线依据 Article 8 ECHR，不属 core permission（p23 注 9），只能走 ${es.values.pathwayYears10.value} 年或 ${es.values.pathwayYears20.value} 年路径，不走这条 ${es.values.pathwayYears5.value} 年路径（p50）。`,
-          `The 10-year Appendix FM partner route rests on Article 8 ECHR and is not core permission (p23 note 9), so only the ${es.values.pathwayYears10.value}-year or ${es.values.pathwayYears20.value}-year pathways apply, not this ${es.values.pathwayYears5.value}-year pathway (p50).`,
+          `Appendix FM ${cl.values.familyPartnerQualifyingYearsTen.value} 年伴侣路线依据 Article 8 ECHR，不属 core permission（p23 注 9），只能走 ${es.values.pathwayYears10.value} 年或 ${es.values.pathwayYears20.value} 年路径，不走这条 ${es.values.pathwayYears5.value} 年路径（p50）。`,
+          `The ${cl.values.familyPartnerQualifyingYearsTen.value}-year Appendix FM partner route rests on Article 8 ECHR and is not core permission (p23 note 9), so only the ${es.values.pathwayYears10.value}-year or ${es.values.pathwayYears20.value}-year pathways apply, not this ${es.values.pathwayYears5.value}-year pathway (p50).`,
         ),
         sources: [
           { srcId: 'SRC-001', locator: 'p23 fn 9' },
@@ -401,7 +402,7 @@ export const esBritishConnection = defineRule(
           status: 'PASS',
           explanation: L(
             `家庭许可所依据的家庭成员为 British citizen，属 recognised British connection，可走 ${es.values.pathwayYears5.value} 年路径。`,
-            'The family member on whom the family permission is based is a British citizen, a recognised British connection for the five-year pathway.',
+            `The family member on whom the family permission is based is a British citizen, a recognised British connection for the ${es.values.pathwayYears5.value}-year pathway.`,
           ),
           ...(!current.familyPermission &&
             current.role === 'MAIN' && {

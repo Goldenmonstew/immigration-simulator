@@ -83,8 +83,8 @@ export const esHighestTalent = defineRule(
   (ctx) => ({
     status: 'UNKNOWN',
     explanation: textFor(ctx)(
-      'Table 1 将 Highest Talent Group 列为三年路径的独立入口。资格标准仍待 MAC 报告审查，持 high talent permission 本身不足以确认资格。',
-      'Table 1 lists the Highest Talent Group as a separate route to the three-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility.',
+      `Table 1 将 Highest Talent Group 列为 ${es.values.pathwayYears3.value} 年路径的独立入口。资格标准仍待 MAC 报告审查，持 high talent permission 本身不足以确认资格。`,
+      `Table 1 lists the Highest Talent Group as a separate route to the ${es.values.pathwayYears3.value}-year pathway. Eligibility is subject to review pending the MAC report, and holding a high talent permission alone does not establish eligibility.`,
     ),
     pendingDetails: ['PD-011'],
   }),

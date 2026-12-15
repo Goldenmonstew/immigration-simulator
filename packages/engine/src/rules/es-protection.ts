@@ -103,7 +103,7 @@ export const esProtectionPathway = defineRule(
           status: 'UNKNOWN',
           explanation: L(
             `未填写经哪条 designated Safe and Legal Route 入境（UK Resettlement Scheme 或其他指定的安置 / 担保路线）。先以其他路线合法入境、之后申请庇护的，不走这条 ${v.protectionPathwayYearsSafeAndLegal.value} 年路径（p37）。`,
-            'Not provided which designated Safe and Legal Route the person was admitted on (the UK Resettlement Scheme, or another designated resettlement or sponsorship route). Entering legally on another route and later claiming asylum does not lead to this five-year pathway (p37).',
+            `Not provided which designated Safe and Legal Route the person was admitted on (the UK Resettlement Scheme, or another designated resettlement or sponsorship route). Entering legally on another route and later claiming asylum does not lead to this ${v.protectionPathwayYearsSafeAndLegal.value}-year pathway (p37).`,
           ),
           sources: src('p37', 'p47'),
         };
