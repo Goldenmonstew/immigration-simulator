@@ -1,6 +1,6 @@
 # 任务 241 报告：把哈希基线改成可读的语义基线（体检 audit-web P2-5）
 
-分支 `fable/241-readable-baselines`（从 main `431b04e9` 建），PROGRESS 第 3980–3983 条。只改测试、快照、一份测试夹具与 `package.json` 的 `baselines:update`；引擎、参数、游戏与网页代码一行没动，产品输出不变。
+分支 `fable/241-readable-baselines`（从 main `431b04e9` 建），PROGRESS 第 3980–3986 条；第 1 轮审核要求的两处修正见第 1 节末"第 1 轮审核修正"。只改测试、快照、测试夹具与 `package.json` 的 `baselines:update`；引擎、参数、游戏与网页代码一行没动，产品输出不变。
 
 ## 1. 做了什么（按 commit 列）
 
@@ -21,6 +21,8 @@
   "IE-NATURALISATION / IE-NAT-CONTINUOUS: MET [2025-12-02, 2026-12-01]",
   "IE-NATURALISATION / IE-A07: UNKNOWN PD-322 [150]",
 ```
+
+（第 1 轮审核后，行末还会写检查的 `kind`，例如 ` {time}`，见"第 1 轮审核修正"。）
 
 - 每行自带路径 id（检查行再加检查 id）与状态，差异里的一行就说得清是哪条路径、哪条检查；国家在用例名里。
 - 方括号里是标题与说明（路径是标题与摘要）写出的 ISO 日期和大于 10 的数字。取法就是任务 232 `expectSameFigures` 用的 `figures`，从 `packages/engine/test/helpers.ts` 导出共用，没有另写一份；排列改为日期在前、数字从小到大，方便读。
@@ -60,7 +62,42 @@
 
 `firedEvents` 与事件日志在四个角色里逐项相同，不另存。用例名里的 "final save" 改为 "ending"。
 
-### 本提交 Docs：任务 241 报告（PROGRESS 3983）
+### `b439f259` Docs：任务 241 报告（PROGRESS 3983）
+
+### 第 1 轮审核修正（按 commit 列）
+
+#### `291b1756` Test：删掉两组旧用例里与新组输入相同的部分（审核 2，PROGRESS 3984）
+
+先逐字段核对了同名用例的输入：
+
+| 旧组 | 草稿 | 分享链接 |
+| --- | --- | --- |
+| 澳洲任务 162，18 例 | 与任务 173 读的是同一份夹具草稿 | 6 例逐字节相同，12 例不同 |
+| 葡萄牙任务 164，15 例 | 与任务 174 读的是同一份夹具草稿 | 11 例逐字节相同，4 例不同 |
+
+**删掉的**（输入与新组完全相同，新组照旧存着同样的摘要）：
+
+- 澳洲 6 例：old cutoff across all pathways、day after old cutoff across all pathways、missing fee answers on verification day、old authorised paper RRV for former-pr、legacy proposed 820 overlapping summary answers、legacy 820 same-day historical summaries。
+- 葡萄牙 11 例：all-targets、boundary-ordinary-with-old-negative-evidence、ordinary-positive-under-either-answer、ordinary-integration-failure、ari-family-first-grant、ari-family-renewal-post-reform、ari-investor-renewal、ari-conversion、both-renewals、free-movement、unsubmitted-renewal。
+- 澳洲任务 162 的旧游戏存档与结局链接用例：任务 173 的游戏用例读同一份存档、重放同一条链接，断言也相同。葡萄牙的两个游戏用例结局链接不同，都保留。
+- 其余 16 例里"直接求值"与"本机草稿"两个入口：用的就是上面那份相同的草稿。
+- 夹具里 17 条重复的链接。草稿留着，任务 173、174 还在读。
+
+**保留的**（链接不同，两组都在）：澳洲 12 例、葡萄牙 4 例，只存两种旧链接读出来的结果，用例名改为 `… older share / …`。
+
+- 结果为什么相同：旧链接多带了当时还写进链接、如今不再问的答项（澳洲是 `noFurtherStay` 与 `fees.paperReturnApplication`，葡萄牙是 4 个家庭答项）；澳洲另有一例是没有版本号的旧表单。读链接时这些答项被去掉、旧表单被迁移，所以两条链接解码后的草稿逐字段相同，交给引擎的答案也相同。16 例、`#s=` 与 `#draft=` 两种前缀都用临时测试核对过。
+
+**直接断言没有丢**：任务 162 的费用状态与 PD 汇总、任务 164 的 art. 101 与住房状态，新组里没有。两组的 18 份与 15 份草稿照旧逐份核对，改成不存快照的用例（`task 162 keeps the fee statuses of old drafts / …`、`task 164 keeps the art. 101 and housing statuses of old drafts / …`）。
+
+#### `63025c7e` Test：评估摘要写出检查的 kind（审核 1，PROGRESS 3985）
+
+- `kind` 写在检查行末尾，例如 `AU-CITIZENSHIP / AU-CIT-pledge: UNKNOWN [12] {afterApproval}`。
+- **默认不写的是 `requirement`**。它最常见：有 kind 的路径里共 11,310 行检查，它占 8,145 行（72%）。
+- "没有 kind"不等于 `requirement`（结果页不显示分组标签），所以也写出来：个别检查没有时写 `{no kind}`；整条路径的检查都没有时，只在路径那一行末尾写一次 `{no kinds}`。后一种是英国，以及网站还没加 kind 的引擎直接输出。
+- 澳洲、葡萄牙、希腊、新西兰的 kind 是网站加的，引擎直接输出里没有。澳洲任务 173、葡萄牙任务 174 的 `direct` 改为先过网站现成的显示函数（`presentAustraliaResult`、`portugalPathwayView`，游戏也用它们），照旧与其他入口合成一份。希腊没有导出这样的函数，新西兰的 `direct` 含没选的路径，这两国的 `direct` 仍按引擎原样单独存，希腊因此多 43 KB。
+- 体积没有变大：13 份快照合计 1,501 KB，上一提交删重后 1,398 KB，加 kind 后 1,484 KB，仍比审核前小。增加的 86 KB 里约一半是希腊单独存的 `direct`。
+
+#### 本提交 Docs：报告补第 1 轮审核修正（PROGRESS 3986）
 
 ## 2. 怎么验证的
 
@@ -73,7 +110,7 @@
 
 ### 反证（改坏 → 跑 → 改回）
 
-改的都是源码，跑完改回，最后源码与快照零差异。网页共 382 个基线用例，游戏 4 个。
+改的都是源码，跑完改回，最后源码与快照零差异。网页共 382 个基线用例（第 1 轮审核删重后为 364 个），游戏 4 个。
 
 | 改动 | 失败的用例 | 差异里看到的 |
 | --- | --- | --- |
@@ -92,36 +129,55 @@
 - 临时改三处（改革栏 10 年收入门槛 12571 改 12581、爱尔兰发证费、一个游戏选项）后跑一次：网页更新 32 个快照（含任务 191）、引擎 31 个、游戏 1 个，评审包随之更新。再以比较模式跑全部基线用例，全部通过，没有漏掉的。
 - 改回后再跑一次：零差异。
 
-### 快照大小（KB；压缩后是 gzip 的大小，近似 git 实际存的大小）
+### 第 1 轮审核修正的验证
+
+`kind` 的反证（改网站代码 → 跑网页基线 → 改回）：
+
+| 改动 | 失败的用例 | 差异里看到的 |
+| --- | --- | --- |
+| 澳洲 AU-CIT-pledge 由 afterApproval 改为 requirement | 10 个，都是 au | `- "AU-CITIZENSHIP / AU-CIT-pledge: UNKNOWN [12] {afterApproval}"`<br>`+ "AU-CITIZENSHIP / AU-CIT-pledge: UNKNOWN [12]"` |
+| 加拿大 CA-R01 由 requirement 改为 information | 3 个，都是 ca | `- "CA-RESIDENCY / CA-R01: MET"`<br>`+ "CA-RESIDENCY / CA-R01: MET {information}"` |
+| 美国 US-C06-GMC 丢掉 kind | 3 个，都是 us | `+ "US-NATURALIZATION / US-C06-GMC: MET {no kind}"` |
+| 澳洲的显示函数完全不加 kind | 38 个，都是 au | 各行的 kind 消失，路径行出现 `{no kinds}` |
+
+- 快照名逐个对照：388 个变为 370 个，少的 18 个就是上面删掉的 17 例与 1 个游戏用例；其余文件的名字一个不变。删掉的 17 例，摘要在删之前与新组的同名用例逐字相同；保留的 16 例今天仍与新组相同。
+- `pnpm baselines:update` 与全量门禁（同一次排队里先后跑，用的就是提交的这份文件）：
+  - `baselines:update` 退出码 0，网页、引擎、游戏快照与评审包零差异。
+  - 门禁退出码 0：lint、typecheck 通过；测试 error-report 3、policy-data 86、engine 8,256（另跳过 1）、game 1,645、web 5,343、scripts 34，全部通过；web build 96 页。web 比上一轮多 15 个：两组旧用例各拆成"断言"与"旧链接基线"两种，33 + 16 个，替下原来的 33 + 1 个。
+- `291b1756` 单独成立：只含删重时，网页 364 个基线用例与这两个文件的 50 个用例都通过。
+
+### 快照大小（KB；压缩后是 gzip 的大小，近似 git 实际存的大小；已含第 1 轮审核修正）
 
 | 文件 | 改前 | 改后 | 压缩后 |
 | --- | ---: | ---: | ---: |
-| `australia-task162-compat.test.ts` | 8.0 | 89.3 | 2.3 → 4.6 |
-| `australia-task173-compat.test.ts` | 19.2 | 105.4 | 5.0 → 5.0 |
-| `compare-snapshot-compat.test.ts` | 54.4 | 46.4 | 5.8 → 5.6 |
-| `greece-task159-compat.test.ts` | 45.2 | 67.0 | 6.7 → 2.8 |
-| `ie-pt-task174-compat.test.ts` | 30.4 | 155.8 | 8.5 → 5.3 |
-| `japan-task172-compat.test.ts` | 17.7 | 91.7 | 4.0 → 4.5 |
-| `new-zealand-compat.test.ts` | 10.8 | 167.9 | 2.7 → 4.1 |
-| `portugal-task164-compat.test.ts` | 13.3 | 66.1 | 3.6 → 2.1 |
-| `source-page-links.test.ts` | 23.4 | 543.5 | 4.9 → 67.5 |
-| `task175-compat.test.ts` | 14.1 | 59.3 | 1.9 → 2.6 |
-| `uk-sw-settlement-191.test.tsx` | — | 32.1 | — → 1.8 |
-| `united-states.test.tsx` | 8.2 | 46.8 | 2.0 → 2.5 |
+| `australia-task162-compat.test.ts` | 8.0 | 35.0 | 2.3 → 3.3 |
+| `australia-task173-compat.test.ts` | 19.2 | 107.7 | 5.0 → 5.3 |
+| `compare-snapshot-compat.test.ts` | 54.4 | 47.7 | 5.8 → 5.8 |
+| `greece-task159-compat.test.ts` | 45.2 | 110.3 | 6.7 → 3.6 |
+| `ie-pt-task174-compat.test.ts` | 30.4 | 163.2 | 8.5 → 5.6 |
+| `japan-task172-compat.test.ts` | 17.7 | 100.7 | 4.0 → 4.7 |
+| `new-zealand-compat.test.ts` | 10.8 | 180.5 | 2.7 → 4.8 |
+| `portugal-task164-compat.test.ts` | 13.3 | 18.8 | 3.6 → 1.4 |
+| `source-page-links.test.ts` | 23.4 | 548.7 | 4.9 → 68.1 |
+| `task175-compat.test.ts` | 14.1 | 61.1 | 1.9 → 2.7 |
+| `uk-sw-settlement-191.test.tsx` | — | 32.4 | — → 1.8 |
+| `united-states.test.tsx` | 8.2 | 48.1 | 2.0 → 2.6 |
 | `content-pack-baseline.test.ts` | 1.7 | 30.0 | 0.8 → 4.3 |
+| `australia-task162-inputs.json` | 78.9 | 72.5 | 10.0 → 10.0 |
+| `portugal-task164-inputs.json` | 62.5 | 48.1 | 7.9 → 7.2 |
 | `uk-task191-main-inputs.json` | 35.9 | 29.6 | 3.8 → 2.6 |
-| 合计 | 282.2 | 1530.9 | 52.1 → 115.3 |
+| 合计 | 423.5 | 1634.4 | 70.1 → 133.6 |
 
-- 变大是因为哈希换成了内容。来源链接以外的文件压缩后合计 47.2 → 47.8，与原来相当：哈希本身压不小，重复的检查行很好压。新增的主要是来源链接，每行都带完整 URL。
+- 变大是因为哈希换成了内容。来源链接以外的文件压缩后合计 65.2 → 65.5，与原来相当：哈希本身压不小，重复的检查行很好压。新增的主要是来源链接，每行都带完整 URL。
 - 文件大不等于差异多：改一条检查只动它自己的那几行。
 
 ### 门禁与其他
 
-- 全量门禁（经排队脚本，在提交前的同一份文件上跑）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0。
+- 第 1 轮审核前的全量门禁（经排队脚本，在提交前的同一份文件上跑）：`VITEST_MAX_WORKERS=4 pnpm lint && pnpm typecheck && VITEST_MAX_WORKERS=4 pnpm test && pnpm --filter web build`，退出码 0。
   - lint、typecheck 全部通过。
   - 测试：error-report 3、policy-data 86、engine 8,256（另跳过 1）、game 1,645、web 5,328、scripts 34，全部通过。web 比改前少 1 个，即任务 191 结局链接的中英两个用例合成一个。
   - web build：96 页。
-- 第一个提交单独成立：只含来源链接改动时，`source-page-links.test.ts` 100 个用例通过。
+- `1d9c26b4` 单独成立：只含来源链接改动时，`source-page-links.test.ts` 100 个用例通过。
 - 开发中有一次写成 `vitest run -u <文件>`，`-u` 把文件名当成了自己的取值，误跑了一遍网页全量测试（约 105 秒，没有经过排队脚本）；之后都写 `--update=all`。
 
 ### 措辞变化今后由什么来抓
@@ -135,12 +191,13 @@
 - 上面两份英国全文基线仍会因措辞改动而变，也仍由 `baselines:update` 重算。它们不是哈希，用途就是给人读文案，所以保留。
 - 旧哈希覆盖、新摘要不含的内容：
   - 全部文案，含 `assumptions` 与 `notChecked`。
-  - 检查的分组 `kind`，每条检查引用了哪些来源，`decidedBy`、`routeGroup`、`pathwayYears`、`policyAsOf`。英国的 `decidedBy`、`routeGroup`、`pathwayYears` 由引擎黄金用例看着；来源由来源链接基线按国家看着，但看不出某条检查换了出处。
+  - 每条检查引用了哪些来源，`decidedBy`、`routeGroup`、`pathwayYears`、`policyAsOf`。英国的 `decidedBy`、`routeGroup`、`pathwayYears` 由引擎黄金用例看着；来源由来源链接基线按国家看着，但看不出某条检查换了出处。
   - 游戏存档里的物品、好感、旗标等。
 - 10 以内的数字不在摘要里（英文常写成单词），例如"5 年"改成"6 年"而状态不变时看不出来。
 - 没有在 CI 上跑。
 
 ## 4. 发现与建议（范围外，不实现）
 
-1. 可读之后看得出重复：澳洲任务 162 的 18 个用例与任务 173 的同名用例、葡萄牙任务 164 的 15 个与任务 174 的同名用例，存的摘要逐字相同。162、164 可以只留各自的费用与 art. 101 状态断言，去掉重复的基线，约省 150 KB。
-2. `kind`（检查算不算"差距"）不在摘要里。若想看着它，在 `checkLine` 里加一个字段即可，代价是约 1.7 万行各长十几个字符。
+1. （已在第 1 轮审核修正处理）澳洲任务 162、葡萄牙任务 164 与任务 173、174 的同名用例存着逐字相同的摘要。输入也相同的 17 例已删，链接不同的 16 例保留。
+2. （已在第 1 轮审核修正处理）`kind` 已写进摘要。
+3. 保留的 16 份旧链接基线可以换成一句断言："旧链接与新链接解码后的草稿相同"。这正是它们要看着的事，比各存一份摘要更直接，还能再省约 52 KB。
