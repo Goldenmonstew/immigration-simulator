@@ -155,8 +155,12 @@ const govukDay = day.replaceAll(' ', govukSpace);
 const metadataDefinition = String.raw`<dd\b[^>]*>(?:(?!</?d[dt]\b).)*</dd>`;
 const citationAttributes = String.raw`(?: [\w:-]+=(?:"[^"]*"|'[^']*'))*`;
 const ecli = String.raw`\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]`;
-const quebecFrenchScorePdf =
-  'https://cdn-contenu.quebec.ca/cdn-contenu/immigration/formulaires/fr/PSTQ/TAB_PSTQ_Correspondance_niveaux_francais.pdf';
+// Québec attachments checked separately by bytes: the French score table
+// (SRC-278i) and the list of achievements (SRC-273l).
+const quebecCheckedPdfs = new Set([
+  'https://cdn-contenu.quebec.ca/cdn-contenu/immigration/formulaires/fr/PSTQ/TAB_PSTQ_Correspondance_niveaux_francais.pdf',
+  'https://cdn-contenu.quebec.ca/cdn-contenu/immigration/formulaires/fr/PSTQ/LIS_PSTQ_Accomplissements_exceptionnels.pdf',
+]);
 const renderedElements = [
   // "… is up to date with all changes known to be in force on or before <date>."
   {
@@ -204,7 +208,7 @@ const renderedElements = [
     match: (tag) => hasClass(tag, 'fileSize'),
     pattern: /(?<=\[)\d+(?=\s*KB\])/g,
   },
-  // The French score table (SRC-278i) is checked separately by bytes.
+  // Size labels on links to the attachments checked separately by bytes.
   {
     hosts: ['www.quebec.ca'],
     tag: 'a',
@@ -212,7 +216,7 @@ const renderedElements = [
       const href = attributes(tag).get('href');
       return (
         href &&
-        URL.parse(decodeEntities(href), url)?.href === quebecFrenchScorePdf
+        quebecCheckedPdfs.has(URL.parse(decodeEntities(href), url)?.href)
       );
     },
     child: { tag: 'span', match: (tag) => hasClass(tag, 'infoFichier') },
@@ -279,6 +283,23 @@ const renderedElements = [
       'g',
     ),
   },
+  // ISD renewal page, updated weekly: the submission date of each stamp
+  // category in the processing table (only cells that are a date and
+  // nothing else) and the date of the resubmitted applications queue. The
+  // categories and the rest of the sentence still count.
+  {
+    hosts: ['www.irishimmigration.ie'],
+    tag: 'table',
+    match: (tag) => hasId(tag, 'tablepress-19'),
+    pattern: /^\s*\d{2}\/\d{2}\/\d{2}\s*$/g,
+  },
+  {
+    hosts: ['www.irishimmigration.ie'],
+    tag: 'strong',
+    match: () => true,
+    text: /^\["We are currently processing resubmitted applications received from \d{2}\/\d{2}\/\d{4}\."\]$/,
+    pattern: /\d{2}\/\d{2}\/\d{4}/g,
+  },
   // bverwg.de decisions: only the citation widget can carry the dynamic
   // "BVerwG-RD" suffix. A list item in the reasons can have the same text.
   {
@@ -333,6 +354,14 @@ const renderedElements = [
     tag: 'span',
     match: (tag) => hasClass(tag, 'jpn-last-updated'),
     pattern: new RegExp(day, 'g'),
+  },
+  // LOM footer: the servers behind the site separate the footer links with
+  // "||" or "|" in turn. Only text nodes that are bars and nothing else.
+  {
+    hosts: ['lom.agc.gov.my'],
+    tag: 'div',
+    match: (tag) => hasClass(tag, 'copyright-links'),
+    pattern: /^\s*\|+\s*$/g,
   },
 ];
 
@@ -474,8 +503,8 @@ export function govukContentBody(json) {
 }
 
 // The second comparison layer when the bytes differ: the content a reader
-// sees. Undefined means bytes only (PDF, XML, other JSON, plain text), with
-// just two results, unchanged or changed.
+// sees. Undefined means bytes only (PDF, other XML, other JSON, plain text),
+// with just two results, unchanged or changed.
 export function normalizerFor(snapshot, url) {
   if (snapshot.endsWith('.json')) {
     if (url.startsWith('https://hansard-api.parliament.uk/')) {
@@ -490,6 +519,14 @@ export function normalizerFor(snapshot, url) {
     return undefined;
   }
   if (/\.html?$/.test(snapshot)) return (html) => normalizedHtml(html, url);
+  // Oireachtas reissues a day's written answers with a new publication date
+  // and renumbered eIds: compare the text nodes, not the attributes.
+  if (
+    snapshot.endsWith('.xml') &&
+    url.startsWith('https://data.oireachtas.ie/')
+  ) {
+    return normalizedBody;
+  }
   return undefined;
 }
 

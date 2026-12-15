@@ -15,7 +15,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 每周来源核对（`node packages/policy-data/scripts/check-sources.mjs`，在私有快照库的 **Check sources** 工作流里每周一 06:00 UTC 运行，结果同时写进 job summary）把登记表每个快照的官方 URL 重新抓一遍，与快照分两层比较：
 
 1. **字节**：不做任何归一化，连换行符也不统一。完全一致 → `unchanged`；这是唯一会得出 `unchanged` 的情况。
-2. **读者看到的内容**：只对 HTML 和 Hansard、书面问答 JSON 做这一层；PDF、XML、纯文本和其他 JSON 只按字节比较，只有 `unchanged`／`changed` 两种结果。
+2. **读者看到的内容**：只对 HTML、data.oireachtas.ie 的 XML（只比文字节点）和 Hansard、书面问答、GOV.UK Content API 的 JSON 做这一层；PDF、其他 XML、纯文本和其他 JSON 只按字节比较，只有 `unchanged`／`changed` 两种结果。
    - 文字不同 → `changed`；
    - 文字相同但字节不同 → `markup-only`。
 
@@ -29,7 +29,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 结果 | 含义 | 是否让本次运行失败（退出码 1） |
 |---|---|---|
 | `unchanged` | 原始字节与登记的快照完全一致 | 否 |
-| `changed` | 文本节点序列变了；只按字节比较的来源（PDF、XML、纯文本、其他 JSON）是字节变了。跳转到其他地址的会在明细里写出跳转目标 | 是 |
+| `changed` | 文本节点序列变了；只按字节比较的来源（PDF、其他 XML、纯文本、其他 JSON）是字节变了。跳转到其他地址的会在明细里写出跳转目标 | 是 |
 | `markup-only` | 文字没变，但字节有变化：标签结构、属性、内嵌脚本或数据、链接地址与锚点（如 `#page=7` 改 `#page=8`）、表格跨列、`ol`／`ul` 互换、换行符、或者只是已登记的动态部分（日期、时间、计数）变了。可能包含结构性改动。按站点合并成一行计数，加 `--markup-details` 列出每个快照 | 否，告警；按站点抽查 |
 | `register mismatch` | 登记表与快照不一致：登记的 SHA-256 缺失或格式错误（不是 64 位小写十六进制）、快照文件不存在、快照的 SHA-256 与登记不符、登记里找不到该快照的 URL | 是 |
 | 地址失效（`fetch failed` 的一组） | HTTP 404／410（跳转后才 404／410 的写出最终地址），或 PDF 地址返回的内容不以 `%PDF-` 开头（写出跳转目标）。单独成组 | 否，告警，但要人工处理 |
