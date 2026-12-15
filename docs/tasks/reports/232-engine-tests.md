@@ -1,8 +1,8 @@
 # 任务 232 报告：引擎与政策数据测试补强（体检 P1-1、P2-1、P2-2、P2-3、P2-6）
 
-分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3889、3950–3955 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目；第 1 轮审核（统筹）要求的五条修正见第 1 节末"第 1 轮审核修正"。
+分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3889、3950–3957 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目；第 1 轮审核（统筹）要求的五条修正见第 1 节末"第 1 轮审核修正"，第 2 轮审核要求的英文单词年数改数字见"第 2 轮审核修正"。
 
-第 1 轮审核前，除一处中英数字比对查出的真实不一致（澳洲 AU-PARTNER-onshore-status 的英文说明，见第 2 个 commit）外，没有改变任何输出：英国 15 条规则的中文标题只改模板，逐字不变；其余都是测试。第 1 轮审核后按要求另改了两类中文文案（"N 月"表示期间的改为"N 个月"，日本补"第22条の6"）；改革栏年数改取参数，输出仍逐字节不变。没有新增 PD。
+第 1 轮审核前，除一处中英数字比对查出的真实不一致（澳洲 AU-PARTNER-onshore-status 的英文说明，见第 2 个 commit）外，没有改变任何输出：英国 15 条规则的中文标题只改模板，逐字不变；其余都是测试。第 1 轮审核后按要求另改了两类中文文案（"N 月"表示期间的改为"N 个月"，日本补"第22条の6"）；改革栏年数改取参数，输出仍逐字节不变。第 2 轮审核后，英国改革栏 5 句里写成单词或汉字的年数改为取参数的数字（英文 4 句、中文 2 句的写法变化）。没有新增 PD。
 
 ## 1. 做了什么（按 commit 列）
 
@@ -97,7 +97,7 @@
   - es-residence 2 行：10 年或 20 年路径。
   - es-transitional 8 行："保留 5 年合格期"用文件里已有的 `YEARS`（`pathwayYears5`）。
 - 另含 `evaluate.ts` 非法入境短路提示的同类 2 行（"20 年路径或额外加 10 年"）。它不在 `rules/` 下，是反证时发现的同一类问题，一并改了。
-- 没有改的（改了会变输出，或不是改革参数）：
+- 没有改的（改了会变输出，或不是改革参数；其中前两项第 2 轮已改，见"第 2 轮审核修正"）：
   - 英文写成单词的两处 "five-year pathway"（es-contribution、es-protection；这两句的中文数字已取参数），以及 es-requirements 中英都写成汉字或单词的"三年路径"／"three-year pathway"。
   - es-residence 遗留安排的"继续按现有安排 5 年定居"／"after five years"：说的是现行安排，不随改革参数。
   - p15 原话"至少 3 年"，"第 1 章""第 7 章"等章节号，现行路线名"十年伴侣路线"／"10-year Appendix FM partner route"。
@@ -127,7 +127,27 @@
 
 - 只有 zh-CN 哈希变化，共 13 个快照，逐项见第 2 节"第 1 轮审核修正的验证"。
 
-#### 本提交 Docs：报告补第 1 轮审核修正（PROGRESS 3955）
+#### `bed374a8` Docs：报告补第 1 轮审核修正（PROGRESS 3955）
+
+### 第 2 轮审核修正（按 commit 列）
+
+#### `893e2919` Fix：改革栏 5 句里写成单词或汉字的年数改为取参数的数字（PROGRESS 3956）
+
+中英文都从同一参数取数，英文写成 "5-year pathway"、"after 5 years"：
+
+| 句子（检查） | 参数 | 改动 |
+| --- | --- | --- |
+| ES-HIGHEST-TALENT 说明（`es-requirements.ts`） | `pathwayYears3` | 中文"三年路径"→"3 年路径"；英文 "three-year pathway"→"3-year pathway" |
+| ES-BRITISH-CONNECTION，家庭许可所依据的家庭成员为 British citizen（`es-contribution.ts`） | `pathwayYears5` | 英文 "five-year pathway"→"5-year pathway"（中文第 1 轮已取参数） |
+| ES-BRITISH-CONNECTION，Appendix FM 10 年伴侣路线（`es-contribution.ts`） | 现行法 `familyPartnerQualifyingYearsTen`（SETF 3.1） | 中文"十年伴侣路线"→"10 年伴侣路线"；英文本来就是 "10-year"，只改为取参数 |
+| ES-PROTECTION-PATHWAY，未填 Safe and Legal Route（`es-protection.ts`） | `protectionPathwayYearsSafeAndLegal` | 英文 "five-year pathway"→"5-year pathway"（中文第 1 轮已取参数） |
+| ES-ROUTE-GROUP，Legacy Safe and Legal Routes（`es-residence.ts`） | 现行法 `protectionQualifyingYears`（SRC-023 STP 3.1） | 英文 "after five years"→"after 5 years"；中文"5 年定居"改为取参数，写法不变 |
+
+- Legacy 一句用现行法参数的理由：SRC-001 p26 说这几条遗留路线 "Settlement after five years, subject to route requirements"，即不进改革框架、沿用现有安排。引擎的现行法栏也把 LEGACY_SAFE_AND_LEGAL 按 STP 的 `protectionQualifyingYears` 计。
+- 仍保持原样的（没有对应参数）：
+  - es-contribution 最低收入假设里 p15 的原话"至少 3 年"／"at least 3 years"：这是来源里与 Table 1 不同的另一种说法（PD-041），引擎按 Table 1 的 `bestYears10Year` 计算，没有参数对应 p15。
+  - "第 1 章""第 7 章"／"Chapter 1""Chapter 7"等章节号。
+  - es-contribution 收入说明里"当期收入可能补足缺少的一年"：这里的"一年"是"还差一年"这一判断分支本身（已记录年数 = 所需年数 − 1），不是路径年数。
 
 ## 2. 怎么验证的
 
@@ -223,6 +243,23 @@
   - `japan-task172-compat.test.ts.snap`：18 项中 10 项，都是含永住路径的用例，只有 zh-CN 一组哈希变化。分别是 combined with deemed re-entry、game ending: engineer、game ending: spouse、general at commencement、general before commencement、inactive family stay evidence、pending, included at filing、permanent residence via family、permanent resident，以及 game save and ending link 的 result（中文结果）。
 - 全量门禁（第 1 轮修正后，经排队脚本，在新快照提交前的工作区上跑）：退出码 0。lint、typecheck 6 个包通过；测试 error-report 3、policy-data 86、engine 8,248（另跳过 1）、game 1,633、web 5,317、scripts 34 全部通过；web build 96 页。
 
+### 第 2 轮审核修正的验证
+
+- 文字层面：同样临时让 `textFor` 记下中英两段文字，改前改后各跑同一组 14 个测试文件。改前 3,878 对，变化的只有 8 对，即上表 5 句；Legacy 那句因抵达日不同出现 4 次。其余逐字节相同。
+- 反证（临时改参数）：`pathwayYears3` 改 4、`pathwayYears5` 改 6、`protectionPathwayYearsSafeAndLegal` 改 7、现行法 `familyPartnerQualifyingYearsTen` 改 11、`protectionQualifyingYears` 改 6。这 5 句中英文都随之变成 4、6、7、11、6，旧写法（三年、five-year、after five years、十年等）0 处残留；改回后复原。
+- `pnpm baselines:update`（经排队脚本，一次跑完，退出码 0）共 15 个快照变化；另外黄金用例的评审包（`docs/review/adviser-packet.md`，英文）用 `vitest run test/golden.test.ts -u` 更新：
+  - engine `bilingual.test.ts.snap`：7 个 fixtures 的中文快照各一行，"列为三年路径"→"列为 3 年路径"（ES-HIGHEST-TALENT）。这 7 个是 CL-GLOBAL-TALENT-THREE-YEARS、CL-INNOVATOR-FOUNDER-THREE-YEARS、ES-OFFICIAL-P19-INDIVIDUAL-A、ES-OFFICIAL-P31-INDIVIDUAL-B、ES-OFFICIAL-P45-INDIVIDUAL-A／B／C。
+  - `docs/review/adviser-packet.md`：42 行。37 行 "three-year pathway"→"3-year pathway"，5 行 "British connection for the five-year pathway"→"5-year pathway"。
+  - web `compare-snapshot-compat`："baseline uk / result and comparison snapshot compatibility"（哈希 20 行）。
+  - web `source-page-links`："baseline uk / old draft and share assessment / uk"（en 与 zh-CN 哈希）。
+  - web `task175-compat`：en、zh-CN 各两项（SKILLED_WORKER MAIN；STUDENT MAIN / SKILLED_WORKER MAIN）。
+  - game `content-pack-baseline`：skilled-worker（assessments、state）与 family-partner（assessments）。游戏按英文运行，季度数、事件序列与结局不变，只是评估文字的哈希变化。
+  - 按内容看：英国网页与游戏 skilled-worker 的变化来自 Highest Talent 一句，family-partner 来自 British connection 家庭一句。
+  - 其他国家零差异。
+  - 另有 `apps/web/test/fixtures/uk-task191-main-inputs.json`，是任务 191 冻结的 origin/main 指纹，不在 `baselines:update` 范围内，第一次全量门禁才发现（`uk-sw-settlement-191.test.tsx` 16 个用例失败）。按以往做法（如 `3810459a`）刷新：14 个 Skilled Worker 用例与游戏结尾链接的 en、zh-CN 指纹共 30 个；其余字段（statuses、saveFingerprint 等）不变。
+- 归因核对：只把这 4 个源文件临时改回，上述新快照全部失败（engine 8、web 6、game 2），新指纹也 16 个全部失败；同时换回 main 的快照与指纹，则全部通过（engine 208、web 14、game 4、指纹 16）。可见这些变化只来自这次改动。
+- 全量门禁（经排队脚本，在新快照提交前的工作区上跑）：第一次（基线重算后）只有 web `uk-sw-settlement-191.test.tsx` 16 个用例失败，即上面的任务 191 冻结指纹；刷新后重跑，退出码 0。lint、typecheck 6 个包通过；测试 error-report 3、policy-data 86、engine 8,248（另跳过 1）、game 1,633、web 5,317、scripts 34 全部通过；web build 96 页。
+
 ## 3. 没做或没验证的
 
 - 体检 P1-1 (c) 还建议共用断言一并比较 id、status、kind、fee、earliestDate。第 1 轮审核后已为英国 70 例补上（`644f066e`）；其他国家按审核要求保持各自已有的结构比对。
@@ -234,9 +271,10 @@
 
 ## 4. 发现与建议（范围外，不实现）
 
-1. 【已在本任务处理：`da060a64`，见第 1 节"第 1 轮审核修正"】改革栏 `rules/es-*.ts` 还有约 44 行中英文都写死路径年数（体检 P1-1 的"根本改法"，如 `es-contribution.ts` 的"可走 5 年路径／the 5-year pathway is available"）。两种语言一起写死，比对测试抓不到；Earned Settlement 规则落地改参数时要一并改为取参数。
+1. 【已在本任务处理：`da060a64` 取参数；第 2 轮 `893e2919` 把剩下写成单词或汉字的 5 句改为参数数字，见第 1 节"第 2 轮审核修正"】改革栏 `rules/es-*.ts` 还有约 44 行中英文都写死路径年数（体检 P1-1 的"根本改法"，如 `es-contribution.ts` 的"可走 5 年路径／the 5-year pathway is available"）。两种语言一起写死，比对测试抓不到；Earned Settlement 规则落地改参数时要一并改为取参数。
 2. 【已在本任务处理：`f2b100c7`】中文里"N 月"有两种用法：日历月（加拿大 CA-R30"11 月新规"），以及期间（加拿大 CA-R57"当地居住 16 月"、德国 DE-C19-months"21–27 月"），期间通常写"N 个月"。建议期间统一写"个月"（文案改动）。
 3. 【已在本任务处理：`2860c2ce`】日本 jp.pr.revocation-outcome：英文第二句写 "Article 22-6 calls for conversion"，中文同一句没有写出"第22条の6"。属于译文省略，不影响事实，可顺手补齐。
 4. 美国 US-C36-HEALTH：英文 "COVID-19 vaccination"，中文"新冠疫苗"，数字比对会把 19 当作差异。以后比对覆盖不利请求时，可把中文写成"COVID-19 疫苗"，或在比对里排除病名。
 5. 【已在本任务处理：`31a6f589`，三步都加】`pnpm baselines:update` 的 web 一步没有带 `--testTimeout`，按 vitest 默认 5 s 超时。`japan-task172-compat` 的 "game ending: engineer" 单独跑约 5.2 s（"game ending: spouse" 约 4.2 s），本机两次都超时，`&&` 后的 engine、game 两步因此不跑。建议在根 `package.json` 的这一步加 `--testTimeout=60000`（与 web 的 `test` 脚本一致）。
 6. SRC-304 的 I-864P 快照：正文开头另有一张不带地区标题的表（2 人 $19,720／$24,650，似为 2023 年数），其后才是 2026 年 48 州表（2 人 $21,640／$27,050，与参数一致）。不影响本任务，来源检查时可留意。
+7. 现行法规则里也有写成单词的年数，不在本次"改革栏这几句"的范围内，未改：`rules/current-law/family.ts` 的"五年伴侣许可"／"five-year partner grant"（有 `familyPartnerQualifyingYearsFive` 对应），以及 SETF 3.2 的"至少 1 年"／"at least one year"（没有对应参数）。若要一并改，英国中英快照与评审包会随之变化。
