@@ -1,7 +1,7 @@
 import { policyChangelog } from '@uk-immigration/policy-data';
 import { fixtures } from '@uk-immigration/policy-data/fixtures';
 import { describe, expect, test } from 'vitest';
-import { adaptUkResult } from '../src/country-result';
+import { adaptUkResult, type CountryResult } from '../src/country-result';
 import { evaluate } from '../src/evaluate';
 import { runRule } from '../src/rule';
 import { RULES } from '../src/rules';
@@ -44,12 +44,25 @@ function expectEnglishResult(result: SimulationResult) {
 
 const RULE_LIST = Object.values(RULES).flat();
 
+// Ids, statuses, kinds, fees and dates do not depend on the language.
+const shape = ({ columns }: CountryResult) =>
+  columns.map(({ pathways }) =>
+    pathways.map((p) => [
+      p.id,
+      p.status,
+      p.earliestDate,
+      p.checks.map((c) => [c.id, c.status, c.kind, c.fee]),
+    ]),
+  );
+
 test.each([...goldenCases, ...fixtures].map((c) => [c.id, c.request]))(
-  '%s states the same dates and figures in both locales',
+  '%s has the same structure, dates and figures in both locales',
   (_, request) => {
     const run = (locale: Locale) =>
       adaptUkResult(evaluate({ ...request, locale }), locale);
-    expectSameFigures(run('zh-CN'), run('en'));
+    const [zh, en] = [run('zh-CN'), run('en')];
+    expect(shape(en)).toEqual(shape(zh));
+    expectSameFigures(zh, en);
   },
 );
 
