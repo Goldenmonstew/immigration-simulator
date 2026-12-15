@@ -848,12 +848,19 @@ test('family partner prior-application question covers marriage during processin
   const id = 'id="ca-family-partnerPriorExamOrExceptionConfirmed';
   const questionnaire = form({ ...draft, step });
   expect(questionnaire).toContain(id);
-  expect(questionnaire).toContain(
+  for (const text of [
+    '担保人没有通过以往的永久居民申请取得该身份',
     '从递交 PR 申请到成为永久居民的整个期间始终不属于 IRPR s.1(3) 所称家庭成员',
-  );
-  expect(t('ca.field.partnerPriorExamOrExceptionConfirmed', 'en')).toContain(
+    '始终仅为婚姻性伴侣',
+  ])
+    expect(questionnaire).toContain(text);
+  const english = t('ca.field.partnerPriorExamOrExceptionConfirmed', 'en');
+  for (const text of [
+    'The sponsor has no prior application through which they became a permanent resident',
     'the entire period from filing the PR application to becoming a permanent resident',
-  );
+    'they were only a conjugal partner',
+  ])
+    expect(english).toContain(text);
   expectCitedPages(
     render(
       <ResultView country={ca} result={ca.run(draft, 'zh-CN')} draft={draft} />,
@@ -872,6 +879,42 @@ test('family partner prior-application question covers marriage during processin
     decodeDraft(ca, encodeDraft(ca, child))?.answers.family,
   ).not.toHaveProperty('partnerPriorExamOrExceptionConfirmed');
   expect(r73(child)).toBe('MET');
+});
+
+// Task 148: the result, the child question and the register note (SRC-570)
+// follow the same wording of IRPR s.117(9)(d) and its expired public policy.
+test('R117(9)(d) wording matches in the result, question and register', () => {
+  const draft: CanadaDraft = {
+    ...ca.createDraft(),
+    step: 0,
+    simulationDate: '2026-11-24',
+    goals: ['CA-FAMILY'],
+    answers: { family: { relationship: 'child', quebec: false } },
+  };
+  const result = pathway(draft, 'CA-FAMILY').checks.find(
+    ({ id }) => id === 'CA-R74',
+  )!.explanation;
+  const note = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  )
+    .split('\n### SRC-570 ')[1]
+    .split('\n### ')[0];
+  for (const text of [result, note]) {
+    expect(text).toContain('不随行家庭成员且未接受检查');
+    expect(text).not.toContain('未申报或未接受检查');
+    expect(text).toContain(
+      '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
+    );
+    expect(text).not.toContain('当日已结案');
+  }
+  const question = 'ca.field.priorDisclosureExamOrExceptionConfirmed';
+  expect(t(question, 'zh-CN')).toContain(
+    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）',
+  );
+  expect(t(question, 'en')).toContain(
+    'The sponsor never applied for permanent residence (for example, a Canadian citizen by birth)',
+  );
 });
 
 // review148-2 #2: a cited sub-source opens its own page, not the row's

@@ -1,8 +1,7 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DE_FULL_ROUTES } from '@uk-immigration/engine';
 import { expect, test, vi } from 'vitest';
+import { reached } from '../../../packages/engine/test/import-graph';
 import { t } from '../i18n';
 import {
   createGermanyDraft,
@@ -130,28 +129,15 @@ function sampleDraft(): GermanyDraft {
 // The machine runs in the iOS app's JavaScriptCore: no React, what-if,
 // browser API or other country, and no URL or structuredClone.
 test('the Germany machine imports only German and shared pure modules', () => {
-  const web = fileURLToPath(new URL('..', import.meta.url));
-  const seen = new Set<string>();
-  const packages = new Set<string>();
-  const visit = (file: string) => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    const code = readFileSync(join(web, file), 'utf8');
-    for (const [, type, from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
-    )) {
-      if (type) continue;
-      if (from.startsWith('.'))
-        visit(relative(web, join(web, dirname(file), `${from}.ts`)));
-      else packages.add(from);
-    }
-  };
-  visit('lib/germany-machine.ts');
-  expect([...packages].sort()).toEqual([
+  const { files, packages } = reached(
+    fileURLToPath(new URL('..', import.meta.url)),
+    'lib/germany-machine.ts',
+  );
+  expect(packages).toEqual([
     '@uk-immigration/engine/germany',
     '@uk-immigration/policy-data/germany',
   ]);
-  expect([...seen].sort()).toEqual([
+  expect(files).toEqual([
     'i18n/countries/germany-form.ts',
     'i18n/machine.ts',
     'lib/dates.ts',

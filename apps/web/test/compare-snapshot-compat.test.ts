@@ -17,7 +17,13 @@ import { BEFORE_SHARE_ID, draftStorage, readScenarios } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
 import { readWhatIfDraft } from '../lib/whatif';
-import { expectBaseline, fingerprint as digest } from './baseline';
+import {
+  assessment,
+  bothLocales,
+  expectBaseline,
+  linkAnswers,
+  mergeEqual,
+} from './baseline';
 import inputs from './fixtures/compare-snapshot-inputs.json';
 
 type SampleModule = CountryModule<CountryDraft, never>;
@@ -64,12 +70,14 @@ function resultOutput(
     delete state.kept;
   }
   expect(result?.columns.some(({ pathways }) => pathways.length)).toBe(true);
-  return { state: digest(state), result: digest(result) };
+  return { state, result: assessment(result!) };
 }
 
 function comparisonOutput(country: SampleModule, locale: Locale, hash: string) {
   const { draft, resultHash } = readWhatIfDraft(country, hash);
   expect(draft?.completed).toBe(true);
+  // Only a shared result link is kept, to lead back to that result.
+  expect(resultHash).toBe(hash.startsWith('#s=') ? hash : '');
   const before = readPageResult(country, locale, draft!).result;
   expect(before?.columns.some(({ pathways }) => pathways.length)).toBe(true);
   const controls = country.whatif;
@@ -80,33 +88,38 @@ function comparisonOutput(country: SampleModule, locale: Locale, hash: string) {
     ? undefined
     : readPageResult(country, locale, afterDraft, 'preview').result;
   return {
-    draft: digest(draft),
-    resultHash: digest(resultHash),
-    share: digest(encodeDraft(country, draft!)),
-    before: digest(before),
-    after: digest({ errors, after }),
+    draft,
+    share: linkAnswers(encodeDraft(country, draft!)),
+    before: assessment(before!),
+    errors,
+    after: after && assessment(after),
   };
 }
 
 function outputs(country: SampleModule, encoded: string, snapshotId: string) {
   const shared = '#s=' + encoded;
   const legacy = '#draft=' + encoded;
-  return Object.fromEntries(
-    locales.map((locale) => [
+  const pages = bothLocales((locale) => ({
+    localResult: resultOutput(country, locale, null),
+    sharedResult: resultOutput(country, locale, encoded),
+    localComparison: comparisonOutput(country, locale, ''),
+    sharedComparison: comparisonOutput(country, locale, shared),
+    legacyComparison: comparisonOutput(country, locale, legacy),
+    savedComparison: comparisonOutput(
+      country,
       locale,
-      {
-        localResult: resultOutput(country, locale, null),
-        sharedResult: resultOutput(country, locale, encoded),
-        localComparison: comparisonOutput(country, locale, ''),
-        sharedComparison: comparisonOutput(country, locale, shared),
-        legacyComparison: comparisonOutput(country, locale, legacy),
-        savedComparison: comparisonOutput(
-          country,
-          locale,
-          legacy + '&compare=' + snapshotId,
-        ),
-      },
-    ]),
+      legacy + '&compare=' + snapshotId,
+    ),
+  }));
+  return mergeEqual(
+    Object.fromEntries(
+      Object.entries(pages).flatMap(([page, output]) =>
+        Object.entries(output).map(([part, value]) => [
+          `${page}.${part}`,
+          value,
+        ]),
+      ),
+    ),
   );
 }
 

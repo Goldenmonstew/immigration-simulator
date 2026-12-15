@@ -8,7 +8,7 @@ import {
 import { usePathname } from 'next/navigation';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
-import { expectBaseline, fingerprint } from './baseline';
+import { assessment, expectBaseline, mergeEqual } from './baseline';
 import legacyImmigrantLinks from './fixtures/united-states-legacy-links.json';
 import review166Inputs from './fixtures/united-states-review166-inputs.json';
 import review1663Inputs from './fixtures/united-states-review166-3-inputs.json';
@@ -1855,7 +1855,7 @@ test.each(review166Inputs)(
       });
       expect(fee?.explanation).toContain('USD 3,675');
     }
-    expectBaseline(fingerprint(result));
+    expectBaseline(assessment(result!));
   },
 );
 
@@ -2012,7 +2012,9 @@ test.each(review1663Inputs)(
           ),
         });
     }
-    expectBaseline({ saved: fingerprint(saved), shared: fingerprint(shared) });
+    expectBaseline(
+      mergeEqual({ saved: assessment(saved!), shared: assessment(shared!) }),
+    );
   },
 );
 
@@ -3773,11 +3775,13 @@ test.each(legacyImmigrantLinks)(
     for (const [source, result] of Object.entries(results))
       expect(result?.columns[0].pathways[0], source).toBeDefined();
     expectBaseline(
-      Object.fromEntries(
-        Object.entries(results).map(([source, result]) => [
-          source,
-          fingerprint(result),
-        ]),
+      mergeEqual(
+        Object.fromEntries(
+          Object.entries(results).map(([source, result]) => [
+            source,
+            assessment(result!),
+          ]),
+        ),
       ),
     );
   },

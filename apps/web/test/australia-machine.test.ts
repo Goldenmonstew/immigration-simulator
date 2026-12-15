@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   AU_FULL_PATHWAYS,
@@ -12,6 +10,7 @@ import {
   australiaFull2026_11,
 } from '@uk-immigration/policy-data/australia';
 import { expect, test, vi } from 'vitest';
+import { reached } from '../../../packages/engine/test/import-graph';
 import { t } from '../i18n';
 import {
   activeAustraliaAnswers,
@@ -98,28 +97,15 @@ const publicInterest = {
 // The machine runs in the iOS app's JavaScriptCore: no React, what-if,
 // browser API or other country, and no URL or structuredClone.
 test('the Australia machine imports only Australian and shared pure modules', () => {
-  const web = fileURLToPath(new URL('..', import.meta.url));
-  const seen = new Set<string>();
-  const packages = new Set<string>();
-  const visit = (file: string) => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    const code = readFileSync(join(web, file), 'utf8');
-    for (const [, type, from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
-    )) {
-      if (type) continue;
-      if (from.startsWith('.'))
-        visit(relative(web, join(web, dirname(file), `${from}.ts`)));
-      else packages.add(from);
-    }
-  };
-  visit('lib/australia-machine.ts');
-  expect([...packages].sort()).toEqual([
+  const { files, packages } = reached(
+    fileURLToPath(new URL('..', import.meta.url)),
+    'lib/australia-machine.ts',
+  );
+  expect(packages).toEqual([
     '@uk-immigration/engine/australia',
     '@uk-immigration/policy-data/australia',
   ]);
-  expect([...seen].sort()).toEqual([
+  expect(files).toEqual([
     'i18n/countries/australia-form.ts',
     'i18n/countries/australia-game.ts',
     'i18n/countries/australia-module.ts',
