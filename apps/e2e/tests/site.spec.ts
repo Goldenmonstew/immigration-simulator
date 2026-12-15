@@ -176,7 +176,15 @@ for (const [country, name] of [
     const failed: string[] = [];
     page.on('requestfailed', (request) => {
       const { pathname } = new URL(request.url());
-      if (/^\/(_next\/static|game)\//.test(pathname)) failed.push(pathname);
+      const error = request.failure()?.errorText;
+      // startGame reloads the page it has just opened, which cancels
+      // (ERR_ABORTED) the scripts still loading; the page then asks for them
+      // again. A file missing from the cache fails with ERR_FAILED.
+      if (
+        /^\/(_next\/static|game)\//.test(pathname) &&
+        error !== 'net::ERR_ABORTED'
+      )
+        failed.push(`${pathname} ${error}`);
     });
     await startGame(page, name, 'zh-CN', country);
     expect(failed).toEqual([]);
