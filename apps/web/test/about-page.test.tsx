@@ -148,7 +148,7 @@ test('the service worker precaches about and names its cache after the build', a
     'utf8',
   );
   expect(await offlinePages().json()).toContain('/uk/about');
-  expect(source).toContain("fetch(at('/offline-pages.json')");
+  expect(source).toContain("list('/offline-pages.json')");
   expect(source).toContain(
     'const CACHE_NAME = `${CACHE_PREFIX}__CACHE_VERSION__`;',
   );

@@ -1,11 +1,13 @@
-import { expect, test } from './fixtures';
+import { readdirSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { expect, test, type Page } from './fixtures';
 import { zhCN } from '../../web/i18n/zh-CN';
 import {
   countryPath,
   siteCountries,
   sitePagePaths,
 } from '../../web/lib/site-countries';
-import { completedDraft as draft, pageHeading } from './helpers';
+import { completedDraft as draft, pageHeading, startGame } from './helpers';
 
 test(
   'home page leads into the questionnaire',
@@ -60,21 +62,92 @@ for (const path of siteCountries.flatMap(({ id }) => [
   });
 }
 
-test('the service worker keeps the site pages available offline', async ({
-  page,
-  context,
-}) => {
-  await page.goto('/uk');
+/**
+ * Open the home page and wait until the service worker controls it: its
+ * install has cached the site by then.
+ */
+async function installServiceWorker(page: Page) {
+  await page.goto('/');
   await expect
     .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
     .toBe(true);
+}
+
+// The game's own files, except music and sounds: the game starts muted.
+const gameDir = fileURLToPath(
+  new URL('../../web/public/game/', import.meta.url),
+);
+const gameFiles = readdirSync(gameDir, { encoding: 'utf8', recursive: true })
+  .filter((path) => !path.endsWith('.ogg') && statSync(gameDir + path).isFile())
+  .map((path) => `/game/${path}`);
+
+test('the offline cache holds every page and every file they load', async ({
+  page,
+}) => {
+  await installServiceWorker(page);
+  const { missing, later } = await page.evaluate(
+    async ({ pages, gameFiles }) => {
+      const cache = await caches.open(
+        (await caches.keys()).find((name) =>
+          name.startsWith('uk-immigration-pwa-'),
+        )!,
+      );
+      const missing: string[] = [];
+      const later: string[] = [];
+      const files = new Set(gameFiles);
+      for (const path of pages) {
+        const html = await cache.match(path);
+        if (!html) missing.push(path);
+        for (const [file] of ((await html?.text()) ?? '').matchAll(
+          /\/_next\/static\/[^"'\s\\)]+/g,
+        ))
+          files.add(file);
+      }
+      // Scripts list the chunks they load only when needed, such as each
+      // game's client, stories and town.
+      for (const file of files) {
+        const response = await cache.match(file);
+        if (!response) missing.push(file);
+        else if (file.endsWith('.js'))
+          for (const [chunk] of (await response.text()).matchAll(
+            /static\/chunks\/[\w.-]+/g,
+          ))
+            if (!files.has(`/_next/${chunk}`)) {
+              files.add(`/_next/${chunk}`);
+              later.push(chunk);
+            }
+      }
+      return { missing, later };
+    },
+    { pages: sitePagePaths, gameFiles },
+  );
+  expect(missing).toEqual([]);
+  // The scan did reach them: each of the 12 games loads its client later.
+  expect(later.length).toBeGreaterThanOrEqual(siteCountries.length);
+});
+
+test('a saved result and the Ireland questionnaire work offline', async ({
+  page,
+  context,
+}) => {
+  await installServiceWorker(page);
+  await page.evaluate(
+    (value) =>
+      localStorage.setItem('uk-immigration-draft-v1', JSON.stringify(value)),
+    draft,
+  );
   await context.setOffline(true);
-  const last = countryPath('ie', 'simulate');
-  for (const path of [...sitePagePaths.filter((path) => path !== last), last]) {
-    expect((await page.goto(path))?.ok()).toBe(true);
-  }
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  // The last page's script is cached too: the Ireland questionnaire works offline.
+  await page.goto('/uk/result');
+  await expect(
+    page.getByRole('heading', { name: '你的路径模拟' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: '现行法律' }).first(),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /已公布改革/ }).first(),
+  ).toBeVisible();
+  await page.goto(countryPath('ie', 'simulate'));
   await page.locator('#ie-simulationDate').fill('2026-11-23');
   await page.locator('#ie-pathway-IE-NATURALISATION').check();
   await page.getByRole('button', { name: '继续', exact: true }).click();
@@ -82,6 +155,28 @@ test('the service worker keeps the site pages available offline', async ({
     page.getByRole('heading', { level: 1, name: '许可、出入境与登记' }),
   ).toBeFocused();
 });
+
+// Someone who never opened a game online can start it offline: the game's
+// lazily loaded scripts and its images and maps all come from the cache.
+for (const [country, name] of [
+  ['uk', '林遥'],
+  ['my', '阿南雅·拉奥'],
+] as const) {
+  test(`the ${country} game starts on the first offline visit`, async ({
+    page,
+    context,
+  }) => {
+    await installServiceWorker(page);
+    await context.setOffline(true);
+    const failed: string[] = [];
+    page.on('requestfailed', (request) => {
+      const { pathname } = new URL(request.url());
+      if (/^\/(_next\/static|game)\//.test(pathname)) failed.push(pathname);
+    });
+    await startGame(page, name, 'zh-CN', country);
+    expect(failed).toEqual([]);
+  });
+}
 
 // review129-1 #6: a saved draft the questionnaire cannot read stays saved
 // until the user changes something.
