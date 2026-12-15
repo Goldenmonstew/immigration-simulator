@@ -259,8 +259,9 @@ function greeceRules(): RuleMeta[] {
   }
   for (const [id, key, sources] of timeChecks)
     add(id, t(key), t(key, 'en'), sources);
+  // 'en': every browser must keep the static page's order (React #418).
   return [...rules]
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => a.localeCompare(b, 'en'))
     .map(([id, rule]) => ({
       id,
       title: [...rule.zh].join(' / '),

@@ -262,6 +262,7 @@ function catalogue(
     );
   }
   // A condition titled differently on different routes lists every title.
+  // 'en': every browser must keep the static page's order (React #418).
   return [...rules.values()]
     .map(({ titles: [zh, en], ...rule }): RuleMeta => ({
       ...rule,
@@ -269,7 +270,7 @@ function catalogue(
       titleEn: [...en].join(' / '),
       pendingDetails: rule.pendingDetails.sort(),
     }))
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => a.id.localeCompare(b.id, 'en'));
 }
 
 const set: PolicyRuleSet = {

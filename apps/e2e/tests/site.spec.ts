@@ -46,21 +46,26 @@ test(
   },
 );
 
-for (const path of siteCountries.flatMap(({ id }) => [
-  countryPath(id, 'policy'),
-  countryPath(id, 'about'),
-])) {
-  test(`${path} renders`, async ({ page }) => {
-    expect((await page.goto(path))?.status()).toBe(200);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: pageHeading(path),
-        exact: true,
-      }),
-    ).toBeVisible();
-  });
-}
+// In a Czech browser, which sorts "ch" after "h": a list sorted in the
+// browser's own language would not match the static page (React #418).
+test.describe('in a Czech browser', () => {
+  test.use({ locale: 'cs-CZ' });
+  for (const path of siteCountries.flatMap(({ id }) => [
+    countryPath(id, 'policy'),
+    countryPath(id, 'about'),
+  ])) {
+    test(`${path} renders`, async ({ page }) => {
+      expect((await page.goto(path))?.status()).toBe(200);
+      await expect(
+        page.getByRole('heading', {
+          level: 1,
+          name: pageHeading(path),
+          exact: true,
+        }),
+      ).toBeVisible();
+    });
+  }
+});
 
 /**
  * Open the home page and wait until the service worker controls it: its
