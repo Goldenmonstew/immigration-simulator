@@ -1,6 +1,6 @@
 # 任务 232 报告：引擎与政策数据测试补强（体检 P1-1、P2-1、P2-2、P2-3、P2-6）
 
-分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3889、3950–3957 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目；第 1 轮审核（统筹）要求的五条修正见第 1 节末"第 1 轮审核修正"，第 2 轮审核要求的英文单词年数改数字见"第 2 轮审核修正"。
+分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3889、3950–3961 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目；第 1 轮审核（统筹）要求的五条修正见第 1 节末"第 1 轮审核修正"，第 2 轮审核要求的英文单词年数改数字见"第 2 轮审核修正"，第 3 轮的两条见"第 3 轮审核修正"。
 
 第 1 轮审核前，除一处中英数字比对查出的真实不一致（澳洲 AU-PARTNER-onshore-status 的英文说明，见第 2 个 commit）外，没有改变任何输出：英国 15 条规则的中文标题只改模板，逐字不变；其余都是测试。第 1 轮审核后按要求另改了两类中文文案（"N 月"表示期间的改为"N 个月"，日本补"第22条の6"）；改革栏年数改取参数，输出仍逐字节不变。第 2 轮审核后，英国改革栏 5 句里写成单词或汉字的年数改为取参数的数字（英文 4 句、中文 2 句的写法变化）。没有新增 PD。
 
@@ -149,6 +149,27 @@
   - "第 1 章""第 7 章"／"Chapter 1""Chapter 7"等章节号。
   - es-contribution 收入说明里"当期收入可能补足缺少的一年"：这里的"一年"是"还差一年"这一判断分支本身（已记录年数 = 所需年数 − 1），不是路径年数。
 
+### 第 3 轮审核修正（按 commit 列）
+
+#### `f4d42dbe` Chore：任务 191 冻结指纹纳入 `pnpm baselines:update`（审核 2，PROGRESS 3959）
+
+- `apps/web/test/uk-sw-settlement-191.test.tsx` 加一个开关：
+  - `UPDATE_FINGERPRINTS=1` 时，两组 origin/main 用例不再比较指纹，而是把算得的值写回 `test/fixtures/uk-task191-main-inputs.json`。
+  - 在 `afterAll` 里写一次，`JSON.stringify(…, 2)`，与现有文件格式逐字节一致。
+  - 不设开关时照旧比较。
+- 根 `package.json` 的 `baselines:update` 在网页快照一步之后加一步：`UPDATE_FINGERPRINTS=1` 跑这个文件里名称含 `origin/main` 的用例。
+
+#### `cdb37bdb` Fix：现行法家庭伴侣说明的"五年伴侣许可"改为取参数（审核 1，PROGRESS 3960）
+
+- `rules/current-law/family.ts`（CL-FAMILY-FINANCIAL 的假设）：
+  - 中文"已申报的五年伴侣许可"→"已申报的 5 年伴侣许可"；英文 "five-year partner grant"→"5-year partner grant"。
+  - 都取 `familyPartnerQualifyingYearsFive`（SRC-024 E-ILRP.1.3(1)）。
+- 保持原样：SETF 3.2、SETF 7.3 的"至少 1 年"／"at least one year"（`family.ts` 两处假设）。
+  - policy-data 里没有对应参数：这一年只出现在说明"本工具未核对""本工具未计入"的假设里，引擎不用它判断。
+  - 只为一句说明新增参数不在本次范围。
+
+#### 本提交 Docs：报告补第 3 轮审核修正（PROGRESS 3961）
+
 ## 2. 怎么验证的
 
 ### 输出不变
@@ -260,6 +281,25 @@
 - 归因核对：只把这 4 个源文件临时改回，上述新快照全部失败（engine 8、web 6、game 2），新指纹也 16 个全部失败；同时换回 main 的快照与指纹，则全部通过（engine 208、web 14、game 4、指纹 16）。可见这些变化只来自这次改动。
 - 全量门禁（经排队脚本，在新快照提交前的工作区上跑）：第一次（基线重算后）只有 web `uk-sw-settlement-191.test.tsx` 16 个用例失败，即上面的任务 191 冻结指纹；刷新后重跑，退出码 0。lint、typecheck 6 个包通过；测试 error-report 3、policy-data 86、engine 8,248（另跳过 1）、game 1,633、web 5,317、scripts 34 全部通过；web build 96 页。
 
+### 第 3 轮审核修正的验证
+
+- 审核 2（指纹纳入脚本）：
+  - 零差异：没有文案改动的树上，经排队脚本跑一次 `pnpm baselines:update`。新加的一步跑了 16 个用例并写回 fixture，内容逐字节不变；`git diff` 只剩本次改的两个文件。
+  - 自动刷新：临时把 CL-SW-SALARY 的英文标题改成 "…(general salary threshold)"，经排队脚本再跑一次。
+    - fixture 中 14 个用例与游戏结尾链接的 en 指纹共 15 个被自动改写，zh-CN 不变（中文没改），其他字段不变。
+    - 网页 4 个、游戏 1 个快照也照常更新。
+    - 不设开关跑这两组用例，16 个通过。
+    - 之后用 `git checkout` 复原全部改动。
+- 审核 1（家庭伴侣一句）：
+  - 反证：临时把 `familyPartnerQualifyingYearsFive` 改成 6，3 个家庭 fixture 的中英假设都变成"已申报的 6 年伴侣许可"／"recorded 6-year partner grant"；参数已复原。
+  - 基线（经排队脚本，退出码 0）：
+    - engine 3 个中文快照，即 CL-FAMILY-FIVE-YEAR-SAVINGS-PASS、CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT、CL-FAMILY-PARTNER-FIVE-YEARS，各 2 行（规则假设与汇总假设），"五年"→"5 年"。
+    - 游戏 family-partner 的 assessments 哈希（游戏按英文运行）。
+    - 网页快照与任务 191 指纹不变。
+    - 评审包 `docs/review/adviser-packet.md` 4 行 "five-year partner grant"→"5-year partner grant"，用 `vitest run test/golden.test.ts -u` 更新。
+  - 归因核对：只把 `family.ts` 改回，新快照失败（engine 4、game 1）；同时换回 main 的快照则全部通过（engine 208、game 4）。
+- 全量门禁（经排队脚本，在新快照提交前的工作区上跑）：退出码 0。lint、typecheck 6 个包通过；测试 error-report 3、policy-data 86、engine 8,248（另跳过 1）、game 1,633、web 5,317、scripts 34 全部通过；web build 96 页。
+
 ## 3. 没做或没验证的
 
 - 体检 P1-1 (c) 还建议共用断言一并比较 id、status、kind、fee、earliestDate。第 1 轮审核后已为英国 70 例补上（`644f066e`）；其他国家按审核要求保持各自已有的结构比对。
@@ -277,4 +317,6 @@
 4. 美国 US-C36-HEALTH：英文 "COVID-19 vaccination"，中文"新冠疫苗"，数字比对会把 19 当作差异。以后比对覆盖不利请求时，可把中文写成"COVID-19 疫苗"，或在比对里排除病名。
 5. 【已在本任务处理：`31a6f589`，三步都加】`pnpm baselines:update` 的 web 一步没有带 `--testTimeout`，按 vitest 默认 5 s 超时。`japan-task172-compat` 的 "game ending: engineer" 单独跑约 5.2 s（"game ending: spouse" 约 4.2 s），本机两次都超时，`&&` 后的 engine、game 两步因此不跑。建议在根 `package.json` 的这一步加 `--testTimeout=60000`（与 web 的 `test` 脚本一致）。
 6. SRC-304 的 I-864P 快照：正文开头另有一张不带地区标题的表（2 人 $19,720／$24,650，似为 2023 年数），其后才是 2026 年 48 州表（2 人 $21,640／$27,050，与参数一致）。不影响本任务，来源检查时可留意。
-7. 现行法规则里也有写成单词的年数，不在本次"改革栏这几句"的范围内，未改：`rules/current-law/family.ts` 的"五年伴侣许可"／"five-year partner grant"（有 `familyPartnerQualifyingYearsFive` 对应），以及 SETF 3.2 的"至少 1 年"／"at least one year"（没有对应参数）。若要一并改，英国中英快照与评审包会随之变化。
+7. 【已在本任务处理：`cdb37bdb`；"至少 1 年"没有对应参数，保留，理由见第 1 节"第 3 轮审核修正"】现行法规则里也有写成单词的年数，不在本次"改革栏这几句"的范围内，未改：`rules/current-law/family.ts` 的"五年伴侣许可"／"five-year partner grant"（有 `familyPartnerQualifyingYearsFive` 对应），以及 SETF 3.2 的"至少 1 年"／"at least one year"（没有对应参数）。若要一并改，英国中英快照与评审包会随之变化。
+8. 【已在本任务处理：`f4d42dbe`】任务 191 的冻结指纹（`apps/web/test/fixtures/uk-task191-main-inputs.json`）不在 `pnpm baselines:update` 范围内，英国文案一变要等全量门禁才发现（第 2 轮报告与回报里提出）。
+9. 黄金用例的评审包 `docs/review/adviser-packet.md` 同样不在 `pnpm baselines:update` 范围内：英国英文文案一变，要单独跑 `pnpm --filter @uk-immigration/engine test golden -u`，否则全量门禁的 `golden.test.ts` 失败。可以照第 8 条的办法在脚本里再加一步（本次未做）。
