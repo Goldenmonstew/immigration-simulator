@@ -19,7 +19,7 @@ import {
   type SpainDraft,
 } from '../../../lib/spain-draft';
 import { presentSpainResult, spainModule } from '../../../lib/spain-module';
-import { offeredOnArrival } from '../../game-shell/session';
+import { lapsedBy, offeredOnArrival } from '../../game-shell/session';
 import { createGameShell } from '../../game-shell/shell';
 import type { GameCountry } from '../../game-shell/types';
 import styles from '../../uk/game/game.module.css';
@@ -125,17 +125,15 @@ export const esCountry: GameCountry<EsKinds> = {
       .map((check) => check.title);
     return titles?.length ? [...new Set(titles)] : undefined;
   },
-  // An expired card is shown as such through the shared shell's `pending`
-  // display; the reminder and fast-forward warning still come, with the card
-  // notice. While there is a notice (the card's last office day in this game
-  // is today or past), the fast-forward warning shows this season.
+  // While there is a card notice (the card's last office day in this game is
+  // today or past), the fast-forward warning shows this season.
   visaStatus: (state) => {
     const to = esGame.currentPermit(state).to!;
     return {
       months: esGame.visaMonthsLeft(state),
       renewed: false,
       validTo: esGame.cardNotice(state) ? state.day.date : to,
-      ...(to < state.day.date && { pending: true }),
+      expired: lapsedBy(state, to),
     };
   },
   absences: (state) =>

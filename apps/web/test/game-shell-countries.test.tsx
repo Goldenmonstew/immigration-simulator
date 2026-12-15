@@ -36,11 +36,6 @@ const nextDay = (date: string) =>
 test.each(countryGames)(
   'a %s document that ended earlier in the quarter shows as expired',
   (_, c, shell) => {
-    // Spain shows an expired card through the shell's pending display.
-    const [flag, label] =
-      c.id === 'es'
-        ? (['pending', 'game.visaPending'] as const)
-        : (['expired', 'game.visaExpired'] as const);
     for (const { id } of c.game.characters) {
       const state = c.game.newGame(id, 4, 'zh-CN');
       const to =
@@ -53,14 +48,22 @@ test.each(countryGames)(
       const date = to < state.date ? to : state.date;
       const last = { ...state, date, day: { ...state.day, date: to } };
       const after = { ...last, day: { ...last.day, date: nextDay(to) } };
-      expect(c.visaStatus(last)[flag]).toBeFalsy();
-      expect(c.visaStatus(after)[flag]).toBe(true);
+      expect(c.visaStatus(last).expired).toBeFalsy();
+      expect(c.visaStatus(after).expired).toBe(true);
+      // Once the story is over, its ending date counts, not the last day played.
+      const ended = {
+        ...last,
+        date: nextDay(to),
+        ending: 'overstayed' as const,
+      };
+      expect(c.visaStatus(ended).expired).toBe(true);
       for (const locale of ['zh-CN', 'en'] as const) {
         const hud = render(<shell.StatusBar state={after} />, locale);
-        expect(hud).toContain(t(gameKey(c.id, label), locale));
+        const expired = t(gameKey(c.id, 'game.visaExpired'), locale);
+        expect(hud).toContain(expired);
         // The tooltip says expired too, not "ending soon" (review133-1).
-        if (flag === 'expired' && !c.visaStatus(after).renewed)
-          expect(hud).toContain(`title="${t(gameKey(c.id, label), locale)}"`);
+        if (!c.visaStatus(after).renewed)
+          expect(hud).toContain(`title="${expired}"`);
         expect(hud).not.toContain(t(gameKey(c.id, 'game.visaUrgent'), locale));
         expect(hud).not.toContain(
           withCount(t(gameKey(c.id, 'game.visa'), locale), 'count', 0),
