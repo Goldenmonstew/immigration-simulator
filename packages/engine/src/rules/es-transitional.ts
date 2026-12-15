@@ -226,7 +226,7 @@ export const esTransitionalCareWorker = defineRule(
   {
     id: 'ES-TRANSITIONAL-CARE-WORKER',
     ruleSetId: 'earned-settlement-2026-11',
-    title: 'care worker 过渡安排（保留 5 年）',
+    title: `care worker 过渡安排（保留 ${es.values.pathwayYears5.value} 年）`,
     titleEn: `Care worker transitional arrangements (retain ${es.values.pathwayYears5.value} years)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p42' },
@@ -419,7 +419,7 @@ export const esTransitionalHealthEducation = defineRule(
   {
     id: 'ES-TRANSITIONAL-HEALTH-EDUCATION',
     ruleSetId: 'earned-settlement-2026-11',
-    title: 'RQF6 以下国家薪级医疗 / 教育岗位过渡安排（保留 5 年）',
+    title: `RQF6 以下国家薪级医疗 / 教育岗位过渡安排（保留 ${es.values.pathwayYears5.value} 年）`,
     titleEn: `Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain ${es.values.pathwayYears5.value} years)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p44' },

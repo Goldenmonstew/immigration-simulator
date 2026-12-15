@@ -55,9 +55,15 @@ describe("locale: 'en'", () => {
     expectEnglishResult(evaluate({ ...ctx, locale: 'en' }));
   });
 
+  // Both titles take their numbers from the same parameters, so a parameter
+  // change cannot leave one language behind.
   test.each(RULE_LIST.map((r) => [r.meta.id, r]))(
-    '%s has an English title',
-    (_, rule) => expectEnglish(rule.meta.titleEn),
+    '%s has an English title with the same numbers',
+    (_, rule) => {
+      expectEnglish(rule.meta.titleEn);
+      const numbers = (title: string) => title.match(/\d+/g)?.sort();
+      expect(numbers(rule.meta.titleEn!)).toEqual(numbers(rule.meta.title));
+    },
   );
 
   test.each(policyChangelog.map((c) => [c.date, c]))(

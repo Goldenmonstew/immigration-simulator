@@ -50,7 +50,7 @@ export const clAncestryResidence5Y = defineRule(
   {
     id: 'CL-ANCESTRY-RESIDENCE-5Y',
     ruleSetId: RULE_SET,
-    title: 'UK Ancestry 连续 5 年',
+    title: `UK Ancestry 连续 ${cl.values.ukAncestryQualifyingYears.value} 年`,
     titleEn: `${cl.values.ukAncestryQualifyingYears.value} continuous years on the UK Ancestry route`,
     sources: [
       { srcId: 'SRC-026', locator: 'UKA 10.3' },

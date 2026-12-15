@@ -218,7 +218,7 @@ const EARNINGS_SOURCES: SourceRef[] = [
 
 export const esEarnings3Y = earningsRule(
   'ES-EARNINGS-3Y',
-  `3 年路径收入：${es.values.bestYears3Year.value.window} 年中 ${es.values.bestYears3Year.value.required} 年达到 ${gbp(es.values.earningsThreshold3Year.value)}`,
+  `${es.values.pathwayYears3.value} 年路径收入：${es.values.bestYears3Year.value.window} 年中 ${es.values.bestYears3Year.value.required} 年达到 ${gbp(es.values.earningsThreshold3Year.value)}`,
   `${es.values.pathwayYears3.value}-year pathway earnings: ${gbp(es.values.earningsThreshold3Year.value)} in ${es.values.bestYears3Year.value.required} of ${es.values.bestYears3Year.value.window} years`,
   es.values.earningsThreshold3Year.value,
   es.values.bestYears3Year.value,
@@ -228,7 +228,7 @@ export const esEarnings3Y = earningsRule(
 
 export const esEarnings5Y = earningsRule(
   'ES-EARNINGS-5Y',
-  `5 年路径收入：${es.values.bestYears5Year.value.window} 年中 ${es.values.bestYears5Year.value.required} 年达到 ${gbp(es.values.earningsThreshold5Year.value)}`,
+  `${es.values.pathwayYears5.value} 年路径收入：${es.values.bestYears5Year.value.window} 年中 ${es.values.bestYears5Year.value.required} 年达到 ${gbp(es.values.earningsThreshold5Year.value)}`,
   `${es.values.pathwayYears5.value}-year pathway earnings: ${gbp(es.values.earningsThreshold5Year.value)} in ${es.values.bestYears5Year.value.required} of ${es.values.bestYears5Year.value.window} years`,
   es.values.earningsThreshold5Year.value,
   es.values.bestYears5Year.value,
@@ -334,7 +334,7 @@ export const esBritishConnection = defineRule(
   {
     id: 'ES-BRITISH-CONNECTION',
     ruleSetId: RULE_SET,
-    title: 'British connection（5 年路径）',
+    title: `British connection（${es.values.pathwayYears5.value} 年路径）`,
     titleEn: `British connection (${es.values.pathwayYears5.value}-year pathway)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p18, British Connection' },
@@ -676,7 +676,7 @@ export const esPublicService = defineRule(
   {
     id: 'ES-PUBLIC-SERVICE',
     ruleSetId: RULE_SET,
-    title: '公共服务职业满 5 年（5 年路径）',
+    title: `公共服务职业满 ${es.values.pathwayYears5.value} 年（${es.values.pathwayYears5.value} 年路径）`,
     titleEn: `${es.values.pathwayYears5.value} years in public service occupations (${es.values.pathwayYears5.value}-year pathway)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p16' },
