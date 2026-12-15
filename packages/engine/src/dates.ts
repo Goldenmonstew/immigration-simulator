@@ -7,7 +7,28 @@ const MS_PER_DAY = 86_400_000;
 // UK tax years run from 6 April to 5 April.
 const TAX_YEAR_START = '04-06';
 
+// Every date passes through parts and fromMs, so both read and write the
+// usual 'YYYY-MM-DD' directly (task 236). Anything else takes the general
+// path below them, unchanged, errors included.
+
+const ZERO = '0'.charCodeAt(0);
+
+/** The ASCII digits of d from `from` up to `to` as a number, else NaN. */
+function digits(d: string, from: number, to: number): number {
+  let n = 0;
+  for (let i = from; i < to; i++) {
+    const digit = d.charCodeAt(i) - ZERO;
+    n = digit >= 0 && digit <= 9 ? n * 10 + digit : NaN;
+  }
+  return n;
+}
+
 function parts(d: IsoDate): [number, number, number] {
+  if (typeof d === 'string' && d.length === 10) {
+    const [y, m, day] = [digits(d, 0, 4), digits(d, 5, 7), digits(d, 8, 10)];
+    if (d[4] === '-' && d[7] === '-' && !Number.isNaN(y + m + day))
+      return [y, m, day];
+  }
   const [y, m, day] = d.split('-').map(Number);
   return [y, m, day];
 }
@@ -17,8 +38,16 @@ function toMs(d: IsoDate): number {
   return Date.UTC(y, m - 1, day);
 }
 
+const twoDigits = (n: number) => (n < 10 ? `0${n}` : `${n}`);
+
 function fromMs(ms: number): IsoDate {
-  return new Date(ms).toISOString().slice(0, 10);
+  const date = new Date(ms);
+  const y = date.getUTCFullYear();
+  // eslint-disable-next-line no-restricted-syntax -- four-digit years, not a policy number
+  if (y >= 1000 && y <= 9999) {
+    return `${y}-${twoDigits(date.getUTCMonth() + 1)}-${twoDigits(date.getUTCDate())}`;
+  }
+  return date.toISOString().slice(0, 10);
 }
 
 export function addDays(d: IsoDate, n: number): IsoDate {
