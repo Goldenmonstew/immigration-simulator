@@ -1208,6 +1208,23 @@ describe('residence documents and qualifying categories', () => {
     ).toBe('NOT_MET');
   });
 
+  test('the 2026 I-864 poverty guidelines apply to an application made from 2026-03-01', () => {
+    const income = (i485FiledOn: string) =>
+      condition(
+        { ...f, admission: { ...admission, i485FiledOn } },
+        'C25-SUPPORT-INCOME',
+      );
+    expect(income('2026-02-28')).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.not.stringContaining('USD'),
+    });
+    // 125% of $21,640 for a household of two.
+    expect(income('2026-03-01')).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining('USD 27050'),
+    });
+  });
+
   test('I-864 rounds Alaska and Hawaii thresholds and credits the correct assets', () => {
     const assets = {
       ...f,

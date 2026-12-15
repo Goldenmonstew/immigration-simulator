@@ -709,6 +709,25 @@ describe('initial PR federal checks', () => {
       }).status,
     ).toBe('UNKNOWN');
   });
+  test('the April 30, 2026 fees apply from a payment on that day once the schedule is confirmed (PD-258)', () => {
+    const r27 = (paymentOn: string, newFeeScheduleConfirmed?: boolean) =>
+      c(27, {
+        applications: {
+          'CA-EE-FSW': { ...filed, paymentOn, newFeeScheduleConfirmed },
+        },
+      });
+    for (const open of [r27('2026-04-29'), r27('2026-04-30')])
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-258'],
+      });
+    // 990 + 600 + 85 = 1675.
+    for (const scheduled of [r27('2026-04-30', true), r27('2026-05-01')])
+      expect(scheduled).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining('1675'),
+      });
+  });
 });
 
 describe('full Canadian assessment contract', () => {

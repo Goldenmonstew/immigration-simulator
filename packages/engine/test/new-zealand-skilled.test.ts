@@ -686,6 +686,16 @@ describe('SMC, Green List and sector residence', () => {
       );
     },
   );
+  it('applies a new wage rate from its first day (SR5.15.1)', () => {
+    const input = (accrualStarted: string) =>
+      greenInput(
+        { tier: 'work', accrualStarted },
+        { occupationCode: '721216', hourlyPay: 38.59 },
+      );
+    // The median wage plus 15% is $38.59 to 8 March 2026 and $40.25 from 9 March.
+    expect(check(input('2026-03-08'), 'NZ-P5-3-JOB').status).toBe('MET');
+    expect(check(input('2026-03-09'), 'NZ-P5-3-JOB').status).toBe('NOT_MET');
+  });
   it('honours the five-calendar-month wage lock and the separate fixed care wage and employment list', () => {
     const input = (grant: string) =>
       greenInput(

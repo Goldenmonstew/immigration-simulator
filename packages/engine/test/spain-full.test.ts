@@ -107,6 +107,13 @@ test('historical applications use the filing date for the transition and fee sch
   expect(m.status).toBe('UNKNOWN');
   expect(m.checks.map((c) => c.id)).toEqual(['ES-TRANSITION']);
   expect(l.checks.find((c) => c.id === 'ES-L14')?.status).toBe('UNKNOWN');
+  // RD 1155/2024 applies to applications filed from 2025-05-20 (DF 4, DT 2).
+  const [onTheDay] = full({
+    targets: ['M'],
+    simulationDate: '2025-06-15',
+    mobility: { holder: { filedOn: '2025-05-20' } },
+  });
+  expect(onTheDay.checks.map((c) => c.id)).not.toContain('ES-TRANSITION');
 });
 
 test('a disputed shortened nationality route exposes a separate general-period assessment', () => {
