@@ -1214,6 +1214,181 @@ test('Québec: only the size label on the monitored PDF link is markup-only', ()
     expect(status(local, remote, at)).toBe('changed');
 });
 
+// Task 229: R5b (Québec achievements list), R8 (Oireachtas XML), R9 (ISD
+// renewal page dates), R10 (LOM footer separators).
+
+const quebecInvitation =
+  'https://www.quebec.ca/en/immigration/permanent/skilled-workers/skilled-worker-selection-program/invitation';
+const quebecAttachment = (pdf, name, size) =>
+  page(
+    `<p>See the</p><a href="https://cdn-contenu.quebec.ca/cdn-contenu/${pdf}" target="_blank" rel="noreferrer">${name}<span class="infoFichier">&nbsp;(PDF&nbsp;${size} Kb)</span></a>`,
+  );
+const achievements = (size, name = 'Liste des accomplissements du Ministère') =>
+  quebecAttachment(
+    'immigration/formulaires/fr/PSTQ/LIS_PSTQ_Accomplissements_exceptionnels.pdf',
+    name,
+    size,
+  );
+
+test('task 229 R5b: the size on the achievements list link is markup-only', () => {
+  expect(status(achievements(83), achievements(241), quebecInvitation)).toBe(
+    'markup-only',
+  );
+});
+
+test('task 229 R5b: the link text and other attachment sizes still count', () => {
+  const override = (size) =>
+    quebecAttachment(
+      'adm/min/immigration/publications-adm/gpi/GPI_ch4_sect1_Pouvoirs_derogatoires.pdf',
+      'Pouvoir de dérogation',
+      size,
+    );
+  for (const [before, after, at] of [
+    [
+      achievements(83),
+      achievements(241, 'Liste des accomplissements exceptionnels'),
+      quebecInvitation,
+    ],
+    [override(501), override(607), quebecInvitation],
+    [achievements(83), achievements(241), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const oireachtas =
+  'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml';
+const writtenAnswer = ({
+  published = '2026-12-12',
+  para = 3103,
+  speaker = 'spk_570',
+  answer = 'Existing policy is that time spent on the basis of temporary protection is not reckonable for naturalisation purposes.',
+} = {}) =>
+  `<akomaNtoso><debate name="Official Report"><meta><identification source="#debates"><FRBRManifestation><FRBRdate date="${published}" name="#publication"/></FRBRManifestation></identification></meta><debateBody><debateSection name="question" eId="dbsect_322"><heading>Citizenship Applications</heading><speech by="#Minister" eId="${speaker}"><from>Minister of State</from><p eId="para_${para}">${answer}</p></speech></debateSection></debateBody></debate></akomaNtoso>`;
+const reissued = { published: '2026-12-15', para: 3104, speaker: 'spk_569' };
+const xml = (before, after, url) =>
+  changedStatus('policy-sources/a.xml', before, after, url);
+
+test('task 229 R8: an Oireachtas XML reissued with a new date and eIds is markup-only', () => {
+  expect(xml(writtenAnswer(), writtenAnswer(reissued), oireachtas)).toBe(
+    'markup-only',
+  );
+});
+
+test('task 229 R8: Oireachtas answer text still counts; other XML stays bytes only', () => {
+  for (const [before, after, at] of [
+    [
+      writtenAnswer(),
+      writtenAnswer({
+        ...reissued,
+        answer:
+          'Existing policy is that time spent on the basis of temporary protection is reckonable for naturalisation purposes.',
+      }),
+      oireachtas,
+    ],
+    [writtenAnswer(), writtenAnswer(reissued), 'https://example.gov/a.xml'],
+  ])
+    expect(xml(before, after, at)).toBe('changed');
+});
+
+const isdRenewal =
+  'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/renewing-your-registration-permission-if-you-live-in-the-republic-of-ireland/';
+const renewal = ({
+  id = 'tablepress-19',
+  rows = [
+    ['1, 1H', '10/10/26'],
+    ['4', '20/10/26'],
+  ],
+  queue = 'We are currently processing resubmitted applications received from 17/11/2026.',
+  deadline = '14 days',
+} = {}) =>
+  page(
+    `<table id="${id}" class="tablepress"><thead><tr><th>Stamp Category</th><th>Submission Date*</th></tr></thead><tbody>${rows.map(([category, date]) => `<tr><td>${category}</td><td>${date}</td></tr>`).join('')}</tbody></table><p><strong>Incomplete applications:</strong> further documents enter a separate queue. <strong>${queue} </strong>If we receive no response within ${deadline}, your application will be refused.</p>`,
+  );
+const nextWeek = {
+  rows: [
+    ['1, 1H', '15/10/26'],
+    ['4', '29/10/26'],
+  ],
+  queue:
+    'We are currently processing resubmitted applications received from 19/11/2026.',
+};
+
+test('task 229 R9: the weekly ISD submission and resubmission dates are markup-only', () => {
+  expect(status(renewal(), renewal(nextWeek), isdRenewal)).toBe('markup-only');
+});
+
+test('task 229 R9: categories, other text and other tables or sites still count', () => {
+  for (const [before, after, at] of [
+    [renewal(), renewal({ ...nextWeek, deadline: '21 days' }), isdRenewal],
+    [
+      renewal(),
+      renewal({
+        ...nextWeek,
+        rows: [
+          ['1, 1H', '15/10/26'],
+          ['4, 4D', '29/10/26'],
+        ],
+      }),
+      isdRenewal,
+    ],
+    [
+      renewal(),
+      renewal({
+        ...nextWeek,
+        rows: [
+          ['1, 1H', 'Paused'],
+          ['4', '29/10/26'],
+        ],
+      }),
+      isdRenewal,
+    ],
+    [
+      renewal(),
+      renewal({
+        ...nextWeek,
+        queue:
+          'We are currently processing new applications received from 19/11/2026.',
+      }),
+      isdRenewal,
+    ],
+    [
+      renewal({ id: 'tablepress-20' }),
+      renewal({ ...nextWeek, id: 'tablepress-20' }),
+      isdRenewal,
+    ],
+    [renewal(), renewal(nextWeek), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const lomPage = 'https://lom.agc.gov.my/federal-constitution.php?language=BI';
+const lomFooter = (
+  separator,
+  contact = 'Contact Us',
+  cls = 'copyright-links',
+) =>
+  page(
+    `<div class="${cls}"><a href="tnc.php">Terms & Condition (T&C)</a> ${separator} <a href="faq.php">FAQS</a> ${separator} <a href="contact.php">${contact}</a></div>`,
+  );
+
+test('task 229 R10: the LOM footer link separators are markup-only', () => {
+  expect(status(lomFooter('||'), lomFooter('|'), lomPage)).toBe('markup-only');
+});
+
+test('task 229 R10: footer link text, other separators and other sites still count', () => {
+  for (const [before, after, at] of [
+    [lomFooter('||'), lomFooter('|', 'Contact'), lomPage],
+    [lomFooter('||'), lomFooter('/'), lomPage],
+    [
+      lomFooter('||', 'Contact Us', 'footer-links'),
+      lomFooter('|', 'Contact Us', 'footer-links'),
+      lomPage,
+    ],
+    [lomFooter('||'), lomFooter('|'), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
 test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () => {
   const ecli = (id) =>
     `<span class="inconsolata">[ECLI:DE:BVerwG:${id}]</span>`;
