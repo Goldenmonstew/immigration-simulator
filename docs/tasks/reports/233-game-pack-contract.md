@@ -1,6 +1,6 @@
 # 任务 233 报告：11 国游戏包内容契约测试
 
-分支 `fable/233-game-pack-contract`（从 main `2911a6c3` 建），对应测试体检 audit-web P1-1，PROGRESS 第 3890–3892 条。没有发现内容错误，所以没有修正内容的提交，也没有改任何游戏包、引擎或网页代码。第 1 轮审核后，按统筹要求把原第 4 节第 1、2 条补进本任务（第三个提交）。
+分支 `fable/233-game-pack-contract`（从 main `2911a6c3` 建），对应测试体检 audit-web P1-1，PROGRESS 第 3890–3893 条。没有发现内容错误，所以没有修正内容的提交，也没有改任何游戏包、引擎或网页代码。第 1、2 轮审核后，按统筹要求把原第 4 节第 1、2、5 条补进本任务（第三、四个提交）。
 
 ## 1. 做了什么（按 commit 列）
 
@@ -32,7 +32,7 @@
 
 - 本报告。
 
-### 本提交 Test：契约补全开场、系统事件与心动事件，加说话人、NPC 频道与条件 id 检查（第 1 轮审核，PROGRESS 3892）
+### `df7503cc` Test：契约补全开场、系统事件与心动事件，加说话人、NPC 频道与条件 id 检查（第 1 轮审核，PROGRESS 3892）
 
 - 依据：统筹第 1 轮审核。按用户"能修的风险都修"，把原第 4 节第 1、2 条补进本任务。代码只改了 `pack-contract.test.ts`，另同步本报告与 PROGRESS。
 - 事件清单补全。每个角色在原有的 `pack.events` 与角色事件之外，再加三组：
@@ -53,6 +53,26 @@
   - 去重后 380 个事件、657 个选项，其中不是第一个的选项 277 个。
   - 公共事件与系统事件对两个角色各跑一次，实际共 608 次事件检查、1,042 次 `resolve`。
   - 按角色展开计数：说话人 42 次、NPC 频道 42 次、`when` 的属性 14 次、NPC 2 次。
+- 内容错误：仍然没有发现。
+
+### 本提交 Test：契约补全事件以外的内容 id（第 2 轮审核，PROGRESS 3893）
+
+- 依据：统筹第 2 轮审核。按"能修的风险都修"，把原第 4 节第 5 条补进本任务。只核对 id 引用指向本包里存在的东西，以代码实际的引用关系为准，不加别的检查。
+- 新增的核对如下，括号里是代码中按这个 id 查找的地方：
+  - NPC 的 `characters`（家人只出现在哪个角色的城里）在本包角色 id 里（`townsfolk`、`pool`）。
+  - NPC 礼物偏好 `gifts` 的 loved、liked、disliked 在本包物品里（`gift`）。
+  - NPC 日程规则与台词 `when` 里的 `{ stat }`、`{ npc }`、`{ item }`（`matches`：`npcAt` 选日程、台词能否说）。每个角色只看本角色能见到的居民，属性按该角色的 `stats` 核对。
+  - 食谱 `needs` 的键与 `makes` 在本包物品里（`cook`）。
+  - 种子的 `grows.crop` 在本包物品里（`harvest`）。
+  - 动作的 `place` 在本包地点里（`activities` 按地点筛动作）。
+  - 动作的效果（属性键、好感 NPC、物品）与 `when`（属性、NPC、物品），与事件选项用同一套核对，属性按每个角色的 `stats`（`applyEffects`、`matches`）。
+  - `informationAction`：它的 `place` 上要有这个 id 的动作（`doActivity`、`activities` 都按这两项找它）。
+  - 事件的 `channel: 'place:…'` 在本包地点里（`enter` 按地点投递事件）。这一项是事件上的字段，不在原第 5 条列的范围里；但它与第 1 轮的 `npc:` 频道是同一类引用，就一并加了。如不需要，删去这两行即可。
+- 写法：
+  - 事件、动作与 NPC 规则共用一个小函数 `check`，核对条件与效果里的属性、NPC、物品 id。事件部分的行为与上一提交相同。
+  - `Condition`、`Effect` 改从 `../src/model` 引入：`../src` 导出的是英国版，节日键限定为英国的 `FestivalId`。
+  - 测试名改为 `%s content keeps to the pack contract`。
+- 覆盖面：426 个动作、534 个礼物物品引用、67 个食谱、64 种种子、10 份家人名单、11 个说明动作、21 条台词条件与 8 条日程条件、99 个带地点频道的事件。
 - 内容错误：仍然没有发现。
 
 ## 2. 怎么验证的
@@ -111,10 +131,38 @@
   - 负载低时原版本约 2.3 秒；新版本没能在低负载下测到。
 - 按统筹安排，这次只改了测试文件，没有重跑全量门禁，由 CI 跑全部。
 
+### 第 2 轮审核后的验证
+
+- 只跑这一个文件（`--maxWorkers=2`）：12 个用例通过。
+- 反证：每类新核对各改坏一次，确认失败后用 `git restore` 复原。失败的都只有对应国家的那一个用例。
+
+| # | 临时改动 | 失败信息 |
+| --- | --- | --- |
+| 1 | 家人名单：`pt/npcs.ts:789`，miguel 的 `characters: ['partner']` 改为 `['partnr']` | `miguel: expected [ 'worker', 'partner' ] to include 'partnr'` |
+| 2 | 礼物：`pt/npcs.ts:79`，fatima 的 loved `'caldo-verde'` 改为 `'caldo-verd'` | `fatima: expected [ 'turnip', 'seed-turnip', …(31) ] to include 'caldo-verd'` |
+| 3 | 台词条件：`jp/npcs.ts:325`，misaki 一句台词的 `{ stat: 'japanese' }` 改为 `'japanes'` | `engineer misaki: expected [ 'money', 'mood', 'health', …(2) ] to include 'japanes'` |
+| 4 | 日程条件：`es/npcs.ts:30`，圣胡安节日程的 `when` 临时加 `{ npc: 'segi', heartsMin: 2 }` | `cook amparo: expected [ 'amparo', 'tonet', 'herminia', …(5) ] to include 'segi'` |
+| 5 | 动作地点：`pt/town.ts:405`，动作 `rest` 的 `place: 'home'` 改为 `'hom'` | `rest: expected [ 'home', 'work', 'college', …(15) ] to include 'hom'` |
+| 6 | 动作效果：`pt/town.ts:410`，动作 `rest` 的 `key: 'mood'` 改为 `'mod'` | `worker rest: expected [ 'money', 'mood', 'health', …(2) ] to include 'mod'` |
+| 7 | 动作条件：`ca/town.ts:498`，动作 `permanent-post` 的 `{ stat: 'career' }` 改为 `'carer'` | `citizen permanent-post: expected [ 'money', 'mood', 'health', …(3) ] to include 'carer'` |
+| 8 | 说明动作：`pt/index.ts:44` 的 `place: 'council'` 改为 `'counsil'` | `information action: expected [] to include 'assessment'` |
+| 9 | 食谱：`pt/town.ts:263`，broa 的 `{ corn: 2 }` 改为 `{ con: 2 }` | `broa: expected [ 'turnip', 'seed-turnip', …(31) ] to include 'con'` |
+| 10 | 作物：`pt/town.ts:156`，种子生成处的 `crop: id` 改为 `crop: id + 's'`。葡萄牙的种子与作物共用一个 id，拼错只会出在这里 | `seed-turnip: expected [ 'turnip', 'seed-turnip', …(31) ] to include 'turnips'` |
+| 11 | 地点频道：`pt/events.ts:148`，`pt-flea-market` 的 `channel: 'place:green'` 改为 `'place:gren'` | `worker pt-flea-market: expected [ 'home', 'work', 'college', …(15) ] to include 'gren'` |
+
+- 复原后 `git status` 只剩测试文件的本次改动；测试文件与改动前留存的副本逐字节相同。
+- game 包的 `typecheck` 第一次没过：从 `../src` 引入的 `Condition` 是英国版。改从 `../src/model` 引入后通过。`lint` 与 `prettier --check` 通过。
+- 用时（load average 150–170）：新文件整份 5.5–6.5 秒；同一时段交替运行上一提交的版本，为 6.0–6.3 秒，看不出差别。新核对都不跑引擎。
+
 ## 3. 没做或没验证的
 
 - 第一个提交时，开场（44 个选项）、系统事件（74 个）与马来西亚心动事件（4 个）不在 brief 范围；第 1 轮审核后已纳入，见第 1 节。`datedEvents`、`letters`、`extraEvents` 只有英国用，11 国都没有，所以没有加。
-- 第 1 轮审核的改动只跑了这个测试文件与 game 包的 lint、typecheck，没有重跑全量门禁（统筹安排，由 CI 跑全部）。
+- 第 2 轮核对内容 id 时，以下几项没有加：
+  - NPC 日程停留点 `stops[].at`：真正的引用对象是网页各国地图的 places 与 anchors 图层。11 国的网页游戏测试（`apps/web/test/<国家>-game.test.tsx` 的 "the town map has every place, schedule stop and garden plot"）已经逐个核对，这里不重复。
+  - 节日键（各处 `when` 里的 `{ festival }` 与台词的 `festival`）：各包的节日类型是字面量联合，拼错过不了 typecheck。
+  - 引擎的默认地点 `home`、`pond`（钓鱼）、`allotment`（菜地）：11 国都没有改写，用的是引擎默认值，不是内容里的引用。临时核对过，11 国都有这三个地点。
+  - 包专属效果里的字段，如马来西亚 `referee` 效果的 `npc`：各包字段不同，不在通用效果之内。
+- 第 1、2 轮审核的改动只跑了这个测试文件与 game 包的 lint、typecheck，没有重跑全量门禁（统筹安排，由 CI 跑全部）。
 - 没有跑 `pnpm baselines:update`：本任务只改测试文件，没改内容、引擎或网页，不影响评估输出与快照；第一次门禁里的游戏与网页基线测试照常通过。
 - e2e 与浏览器验收没有做：本任务不改页面。
 
@@ -127,10 +175,4 @@
    - 另外三项指向别的角色的家人时，只是好感记在一个见不到的人身上、条件不成立或事件送不到，不会出错。公共事件也可以有意这样写，例如用 `channel: 'npc:<家人 id>'` 让它只在那个角色家里出现。
    - 现有内容按更严的口径也全部通过。若以后有公共事件用 `eventAvailable` 限定给某个角色，又以该角色的家人为说话人，说话人这条会对另一个角色报错；这时把事件移到该角色自己的事件里即可。
 4. 体检 audit-web P3-3 提到的手写国家清单（`packages/game/test/festival-dates.test.ts:16-27` 漏了 ie，`apps/web/test/game-shell-countries.test.tsx:26-35` 只有 9 国）不在本任务，未改。前者可以改用本文件同样的 exports 派生。
-5. 事件以外的内容 id 也不在契约里：
-   - 动作的效果与 `when`：426 个动作，含 314 个属性效果；
-   - NPC 礼物偏好里的 534 个物品引用，以及 NPC 台词与日程的 `when`；
-   - 67 个食谱的材料与成品；
-   - 64 种种子对应的作物。
-
-   临时核对全部有效（脚本已删除）。要纳入的话，每类加一两行即可。
+5. （已在本任务处理：第 2 轮审核，PROGRESS 3893）事件以外的内容 id 纳入契约：动作的地点、效果与 `when`，NPC 的家人名单、礼物偏好、台词与日程的 `when`，食谱的材料与成品，种子对应的作物，以及说明动作。另加事件的地点频道。不加的几项与原因见第 3 节。
