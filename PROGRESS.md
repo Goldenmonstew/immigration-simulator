@@ -2788,3 +2788,9 @@
 | --- | --- | --- |
 | 3870 | 游戏平衡测试"v3 seeded strategies"（skilled-worker、hong-kong-bno、family-partner 各三种策略）与"13.2 Graduate seeded strategies"两组的单测时限由 135 秒改为 225 秒（本机目标 45 秒 × CI 实测最高约 5 倍），注释同步。先确认不是代码变慢：同一台机器、同样 `--maxWorkers=4`，用临时 worktree 交替各量两轮 477fb976（任务 225 前）、de2ecb29（任务 225）与 main 2911a6c3 的 6 个种子策略，用时相同（skilled-worker fast-forward 六次 30.4–32.3 秒；各项三版两轮平均相差不超过 3.4%，小于同一版两轮之间的差，最大 8.5%）；游戏全套（3 个 worker，同 CI 4 核时的默认）477fb976 与 main 各文件用时也相同（47 个文件合计 324.7 与 333.9 秒）。CI 上 147.7 秒的超时（本机约 32 秒的 4.6 倍）属运行机快慢波动：同一提交重跑即通过，任务 225 前的 299f7f87 也慢到 91 秒。种子数、断言与覆盖面不变，`pnpm baselines:update` 无差异 | `packages/game/test/balance.test.ts`、`PROGRESS.md` |
 | 3871 | 任务 230 报告（四段：按 commit 列，含时限取值理由；验证：三版本机交替两轮对比表、游戏全套 3 个 worker 各文件对比、临时 worktree 用自己引擎的核对、profile 热点，`pnpm baselines:update` 无差异，门禁：lint、typecheck 通过，测试 error-report 3、policy-data 86、engine 8,170〔跳过 1〕、game 1,633、web 5,317、scripts 34，web build 96 页；没做的：CI 上未验证新时限、未做性能优化；范围外发现：`structuredClone`、引擎日期换算与 `gbp` 三处不改输出的性能候选，balance 文件拆分并行，CI 快慢来源的核对办法） | `docs/tasks/reports/230-balance-timeout.md`、`PROGRESS.md` |
+
+## 2026-12-15 任务 234
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3900 | 马来西亚政策页水合报错（React #418）：押金、保证金两张表的国籍名由 `Intl.DisplayNames` 长名生成，静态页（构建时 Node ICU）把 HK、MO 写成"中国香港特别行政区""中国澳门特别行政区"，Chrome 给"香港""澳门"，每次打开该页 React 都丢掉服务端 HTML 在客户端重渲染，并经 `ErrorReporter` 上报一次错误。中文改用短名（42 个代码在 Node 与 Chrome 中英文短名全部一致，中文只有 HK、MO 两个名字变化），英文只在客户端渲染，保持长名。由本任务新加的 e2e 夹具发现 | apps/web/lib/malaysia-policy.ts |
