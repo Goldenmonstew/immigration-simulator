@@ -756,7 +756,7 @@ export function runPrincipalSimulation(
 export type Errors = Record<string, TranslationKey>;
 
 const validNationality = (code: string) =>
-  countries().some((c) => c.code === code);
+  countries.some((c) => c.code === code);
 
 const dateInputTypes = ['date', 'month', 'datetime-local'];
 // The type the page gave an input: a browser without month inputs shows one

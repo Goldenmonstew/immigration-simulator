@@ -418,7 +418,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 
 `australiaMachine` 满足 `QuestionnaireMachine<AustraliaDraft, AuFullPathId>`，`country: 'au'`，草稿格式版本 `1`。网页 `australiaModule` 的新建草稿与结果加工调用它，问卷页 `app/australia/simulate` 按 `steps`、`getQuestions` 渲染，编辑都经 `applyEdit`。
 
-- 值导入只到达澳大利亚引擎与参数的子路径、`lib/{australia-machine,australia-draft,australia-fields,australia-rule-sets,machine,dates,source-link,sources,source-pages}.ts`、`i18n/countries/australia*.ts` 与 `i18n/machine.ts`；`apps/web/test/australia-machine.test.ts` 第一项测试核对这张清单。以 `@uk-immigration/engine/australia` 为入口单独打包时只含 7 个澳大利亚引擎模块、澳大利亚参数和 `dates`、`pilot`、`rule`。
+- 值导入只到达澳大利亚引擎与参数的子路径、`lib/{australia-machine,australia-draft,australia-fields,australia-rule-sets,country-name-table,machine,dates,source-link,sources,source-pages}.ts`、`i18n/countries/australia*.ts` 与 `i18n/machine.ts`；`apps/web/test/australia-machine.test.ts` 第一项测试核对这张清单。以 `@uk-immigration/engine/australia` 为入口单独打包时只含 7 个澳大利亚引擎模块、澳大利亚参数和 `dates`、`pilot`、`rule`。
 - 规则集元数据在 `lib/australia-rule-sets.ts`（一栏，`au.current-law-2026-11`，`CURRENT_LAW`）。
 
 ### 9.1 草稿与范围

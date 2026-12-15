@@ -53,7 +53,7 @@ export function BasicStep({ form }: { form: FormKit }) {
           }}
         />
         <datalist id="nationalities">
-          {countries().map(({ code, zh, en }) => (
+          {countries.map(({ code, zh, en }) => (
             <option key={code} value={code}>
               {zh} · {en}
             </option>
