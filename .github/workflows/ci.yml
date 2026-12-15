@@ -25,8 +25,10 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm --filter error-report test
       - run: pnpm --filter @uk-immigration/policy-data test
+      # vitest defaults to one worker fewer than the CPUs (3 on a 4-CPU
+      # runner). The game job is bound by its longest file instead.
       - name: Run engine tests and check baselines
-        run: pnpm --filter @uk-immigration/engine test
+        run: pnpm --filter @uk-immigration/engine test --maxWorkers=4
       - run: node --test scripts/
       - run: pnpm build
 
@@ -53,8 +55,9 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # All 4 CPUs, as in the engine job.
       - name: Run web tests and check baselines
-        run: pnpm --filter web test
+        run: pnpm --filter web test --maxWorkers=4
 
   # Branch protection requires "check" and "e2e". GitHub counts a skipped job
   # as passed, so this one always runs and fails unless every test job above

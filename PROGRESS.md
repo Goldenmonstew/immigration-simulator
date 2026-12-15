@@ -2787,3 +2787,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 3910 | CI 单元测试拆成三个并行 job（体检 audit-web P2-3 A）：`engine` 跑敏感信息检查、`lint`、`typecheck`，error-report、policy-data、engine 与 `scripts/` 的测试，最后 `build`（原 `check` 除 game、web 测试外的各步都在这里，按原顺序）；`game`、`web` 各跑一个包的测试（各包的快照基线随测试一起检查）。`check` 改为汇总 job：`needs` 三个测试 job，`if: always()`，三个结果都是 success 才通过，失败、取消或跳过都让它失败；不改分支保护设置，`e2e` 与工作流名 `CI` 不变，部署仍只在 CI 成功后进行。拆分前后执行的命令集合相同（只多了每个 job 各自的 `pnpm install`）。README 协作流程一节的 CI 说明同步 | `.github/workflows/ci.yml`、`README.md`、`PROGRESS.md` |
+| 3911 | CI 的 engine、web 测试加 `--maxWorkers=4`（体检 P2-3 B）：vitest 5.1 默认 `availableParallelism() - 1`，4 核的 CI 机器上只开 3 个进程；game 的用时由最长的单文件 `balance.test.ts` 决定（任务 230），不加。本机核对 pnpm 把参数接到 `vitest run --testTimeout=60000 --maxWorkers=4` 后面（用不匹配任何文件的过滤词，没有跑测试）。CI 机器上的效果由统筹在 PR 的 CI 运行里量 | `.github/workflows/ci.yml`、`PROGRESS.md` |
