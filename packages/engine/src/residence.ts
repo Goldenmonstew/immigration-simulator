@@ -1,10 +1,14 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import {
   addDays,
-  addMonths,
+  addMonthsToDay,
   addYears,
   daysBetween,
+  fromDay,
+  monthsFrom,
+  nextMonthStart,
   overlapDays,
+  toDay,
 } from './dates';
 import type {
   Absence,
@@ -243,39 +247,69 @@ function wholeDayAbsences(trips: Absence[]): Absence[] {
   return unionAbsences(wholeDayTrips(trips));
 }
 
-function absenceDays(absences: Absence[], from: IsoDate, to: IsoDate): number {
-  return absences.reduce(
-    (days, a) => days + overlapDays(a.from, a.to, from, to),
-    0,
-  );
+/** Absence dates as day numbers (toDay), both inclusive. */
+interface AbsenceDays {
+  from: number;
+  to: number;
+  /** For the rolling limit: see peaksOf. Worked out on first use. */
+  peaks?: [day: number, windowStart: number][];
 }
 
-function exceedsRollingLimit(
-  absences: Absence[],
-  start: IsoDate,
-  date: IsoDate,
+const absenceDayList = (absences: Absence[]): AbsenceDays[] =>
+  absences.map(({ from, to }) => ({ from: toDay(from), to: toDay(to) }));
+
+/** Days of `a` inside [from, to], both inclusive. */
+const overlap = (a: AbsenceDays, from: number, to: number) =>
+  Math.max(0, Math.min(a.to, to) - Math.max(a.from, from) + 1);
+
+function absenceDays(absences: AbsenceDays[], from: number, to: number) {
+  return absences.reduce((days, a) => days + overlap(a, from, to), 0);
+}
+
+/** The first day of the rolling window of `months` that ends on `day`. */
+const windowStart = (day: number, months: number) =>
+  addMonthsToDay(day, -months) + 1;
+
+/**
+ * Within one month the left edge advances by at most a day per day. While
+ * abroad the count can only fall when the left edge jumps at a month
+ * boundary, so it peaks on a month end or the trip end (A4#1).
+ */
+function peaksOf({ from, to }: AbsenceDays, months: number) {
+  const peaks: [number, number][] = [];
+  for (
+    let month = nextMonthStart(from);
+    month <= to;
+    month = nextMonthStart(month)
+  ) {
+    peaks.push([month - 1, windowStart(month - 1, months)]);
+  }
+  peaks.push([to, windowStart(to, months)]);
+  return peaks;
+}
+
+/** Exported for the equivalence test only. */
+export function exceedsRollingLimit(
+  absences: AbsenceDays[],
+  start: number,
+  date: number,
   { maxDays, windowMonths }: AbsenceLimit,
   checkFrom = start,
 ): boolean {
   if (absenceDays(absences, start, date) <= maxDays) return false;
-  // Within one month the left edge advances by at most a day per day.
-  // While abroad the count can only fall when the left edge jumps at a
-  // month boundary. Check both trip ends and month ends (A4#1).
-  return absences.some(({ from, to }) => {
-    const end = earlier(to, date);
-    let month = `${later(from, checkFrom).slice(0, 7)}-01`;
-    let day = later(from, checkFrom);
-    while (day <= end) {
-      month = addMonths(month, 1);
-      const peak = earlier(end, addDays(month, -1));
-      const windowStart = later(
-        start,
-        addDays(addMonths(peak, -windowMonths), 1),
-      );
-      if (absenceDays(absences, windowStart, peak) > maxDays) return true;
-      day = month;
-    }
-    return false;
+  const exceeds = (peak: number, from: number) =>
+    absenceDays(absences, Math.max(start, from), peak) > maxDays;
+  // Check each peak from `checkFrom`, and `date` while still abroad.
+  return absences.some((a) => {
+    const first = Math.max(a.from, checkFrom);
+    const end = Math.min(a.to, date);
+    return (
+      first <= end &&
+      ((a.peaks ??= peaksOf(a, windowMonths)).some(
+        ([day, from]) => first <= day && day <= end && exceeds(day, from),
+      ) ||
+        (end < a.to && exceeds(end, windowStart(end, windowMonths))))
+    );
   });
 }
 
@@ -291,16 +325,21 @@ export function restartAfterAbsences(
   const relevant = absences
     .filter((a) => a.to >= start && a.from <= date)
     .sort((a, b) => (a.from < b.from ? -1 : 1));
+  // No window here starts before `start`, so the trips can be cut there. An
+  // unknown departure ('') sorts first, so it starts there too.
+  const days = absenceDayList(
+    relevant.map((a) => ({ from: later(a.from, start), to: a.to })),
+  );
   let from = start;
   for (const absence of relevant) {
     if (absence.to < from) continue;
     if (
       exceedsRollingLimit(
-        relevant,
-        from,
-        earlier(absence.to, date),
+        days,
+        toDay(from),
+        toDay(earlier(absence.to, date)),
         calendarLimit,
-        later(from, absence.from),
+        toDay(later(from, absence.from)),
       )
     ) {
       from = addDays(absence.to, 1);
@@ -335,22 +374,27 @@ function partitionByPermission(timeline: PersonTimeline, absences: Absence[]) {
   return { fixed, rolling };
 }
 
-function exceedsFixedLimit(
-  absences: Absence[],
-  start: IsoDate,
-  date: IsoDate,
-  application: IsoDate,
+/**
+ * `anniversary(months)` is the day `months` after the application.
+ * Exported for the equivalence test only.
+ */
+export function exceedsFixedLimit(
+  absences: AbsenceDays[],
+  start: number,
+  date: number,
+  anniversary: (months: number) => number,
 ) {
   const { maxDays, windowMonths } = calendarLimit;
   if (absenceDays(absences, start, date) <= maxDays) return false;
   // CR 3.2: each fixed window ends on an anniversary of the application.
-  let months = date > application ? windowMonths : 0;
-  let end = addMonths(application, months);
+  let months = date > anniversary(0) ? windowMonths : 0;
+  let end = anniversary(months);
   while (end >= start) {
     months -= windowMonths;
-    const from = later(start, addDays(addMonths(application, months), 1));
-    if (absenceDays(absences, from, earlier(end, date)) > maxDays) return true;
-    end = addMonths(application, months);
+    const previous = anniversary(months);
+    const from = Math.max(start, previous + 1);
+    if (absenceDays(absences, from, Math.min(end, date)) > maxDays) return true;
+    end = previous;
   }
   return false;
 }
@@ -443,11 +487,15 @@ export function currentResidence(
   const trips = timeline.absences
     .filter((a) => a.from && a.to && a.from <= a.to)
     .sort((a, b) => a.from.localeCompare(b.from));
-  const absences = wholeDayAbsences(countedTrips);
+  const wholeDays = wholeDayTrips(countedTrips);
+  const absences = unionAbsences(wholeDays);
   const limits: AbsenceLimit = longResidence
     ? longResidenceLimit
     : calendarLimit;
-  const legacy = limits.legacy;
+  const legacy = limits.legacy && {
+    ...limits.legacy,
+    lastDay: toDay(limits.legacy.before) - 1,
+  };
   // CR 3.3: classify each departure before excluding travel days. Keep each
   // departure for the single-trip cap; only totals merge overlapping days.
   const olderTrips = legacy
@@ -462,6 +510,13 @@ export function currentResidence(
         ),
       }
     : partitionByPermission(timeline, absences);
+  // asOf checks the limits for many starts and filing dates; convert once.
+  const [olderTripDays, olderDays, fixedDays, rollingDays] = [
+    olderTrips,
+    older,
+    fixed,
+    rolling,
+  ].map(absenceDayList);
   const treatment = (from: IsoDate, to: IsoDate, reference: IsoDate) =>
     gapTreatment(timeline, trips, { from, to }, longResidence, reference);
   const periods = effectivePeriods(timeline);
@@ -478,39 +533,46 @@ export function currentResidence(
     applied: IsoDate,
   ): CurrentResidence => {
     const first = run.episodes[0].validFrom;
-    const breaks = (start: IsoDate, end = reference) => {
+    const [firstDay, referenceDay] = [first, reference].map(toDay);
+    const anniversary = monthsFrom(applied);
+    const breaks = (start: number, end = referenceDay) => {
       if (legacy) {
         if (
-          olderTrips.some(
-            (a) => overlapDays(a.from, a.to, start, end) > legacy.maxSingleDays,
+          olderTripDays.some(
+            (a) => overlap(a, start, end) > legacy.maxSingleDays,
           ) ||
-          absenceDays(older, start, earlier(end, addDays(legacy.before, -1))) >
+          absenceDays(olderDays, start, Math.min(end, legacy.lastDay)) >
             legacy.maxTotalDays
         )
           return true;
       }
       return (
-        exceedsFixedLimit(fixed, start, end, applied) ||
-        exceedsRollingLimit(rolling, start, end, limits)
+        exceedsFixedLimit(fixedDays, start, end, anniversary) ||
+        exceedsRollingLimit(rollingDays, start, end, limits)
       );
     };
     // Trimming the left edge only removes absence days. Find the first start
     // that fits all limits, including when an older trip straddles that edge.
     let start = first;
-    if (breaks(first)) {
-      let end = reference;
-      while (start < end) {
-        const mid = addDays(start, Math.floor(daysBetween(start, end) / 2));
-        if (breaks(mid)) start = addDays(mid, 1);
+    if (breaks(firstDay)) {
+      let day = firstDay;
+      let end = referenceDay;
+      while (day < end) {
+        const mid = day + Math.floor((end - day) / 2);
+        if (breaks(mid)) day = mid + 1;
         else end = mid;
       }
+      start = fromDay(day);
       // A trip that breaks continuity on its own cannot provide the start
       // of the new period while the applicant is still on that same trip.
-      for (const trip of wholeDayTrips(countedTrips)) {
+      for (const trip of wholeDays) {
         if (
           trip.from <= start &&
           start <= trip.to &&
-          breaks(later(first, trip.from), earlier(reference, trip.to))
+          breaks(
+            toDay(later(first, trip.from)),
+            toDay(earlier(reference, trip.to)),
+          )
         ) {
           start = addDays(trip.to, 1);
         }
@@ -562,8 +624,11 @@ export function currentResidence(
   const renewal = appliesOn(lastPermission) && counts(lastPermission);
   const lastRun = renewal ? runAt(lastRecorded) : undefined;
   const fixedWindowsMatter =
-    absenceDays(fixed, earliestStart, fixed.at(-1)?.to ?? application) >
-    calendarLimit.maxDays;
+    absenceDays(
+      fixedDays,
+      toDay(earliestStart),
+      fixedDays.at(-1)?.to ?? toDay(application),
+    ) > calendarLimit.maxDays;
   const changes = permissionChanges(timeline);
   const referenceChanges = [
     ...changes,
