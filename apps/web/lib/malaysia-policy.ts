@@ -277,8 +277,11 @@ const set: PolicyRuleSet = {
   kind: 'LAW',
   status: 'CURRENT_LAW',
   sources: [
-    { srcId: 'SRC-500', locator: 'Part III、附表一、附表二第三部分' },
-    { srcId: 'SRC-503', locator: 's.8(3) p12–14、s.10 p18' },
+    {
+      srcId: 'SRC-500',
+      locator: 'Bahagian III; Jadual Pertama; Jadual Kedua, Bahagian III',
+    },
+    { srcId: 'SRC-503', locator: 's.8(3) p12–14, s.10 p18' },
     { srcId: 'SRC-505', locator: '§§4–15 p17–34' },
   ],
 };
@@ -293,9 +296,12 @@ const amendmentSet: PolicyRuleSet = {
   sources: [
     {
       srcId: 'SRC-501',
-      locator: 's.1(2) p3、ss.2–3 p3–4、s.5 p4、s.6 p5、s.8 p6、s.12 p8',
+      locator: 's.1(2) p3, ss.2–3 p3–4, s.5 p4, s.6 p5, s.8 p6, s.12 p8',
     },
-    { srcId: 'SRC-502', locator: '修订表 A1752 COMMENCEMENTREMARK' },
+    {
+      srcId: 'SRC-502',
+      locator: 'List of Amendments A1752 COMMENCEMENTREMARK',
+    },
   ],
 };
 
@@ -497,11 +503,16 @@ function displayParameter(
       : unit === 'percent'
         ? `${value}%`
         : `${unit === 'rm' ? 'RM' : 'USD'}\u00a0${value.toLocaleString(locale)}`;
-  const regions = new Intl.DisplayNames([locale], { type: 'region' });
+  // Fixed names (i18n), not Intl.DisplayNames: the static page is rendered by
+  // Node, and a browser's ICU data can name a region differently (Chrome does
+  // for Hong Kong and Macao), so the page failed to hydrate (React #418).
   const country = (code: string) =>
-    code === 'stateless'
-      ? t('my.form.stateless', locale)
-      : (regions.of(code) ?? code);
+    t(
+      code === 'stateless'
+        ? 'my.form.stateless'
+        : (`my.nationality.${code}` as TranslationKey),
+      locale,
+    );
   const value = (values as Record<string, { value: unknown }>)[name]
     ?.value as Record<string, number | string | Record<string, number>>;
   const shown = (layout: Record<string, Field>) =>

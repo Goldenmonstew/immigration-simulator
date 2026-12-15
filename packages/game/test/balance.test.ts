@@ -831,7 +831,7 @@ describe('v3 seeded strategies', () => {
           });
         }
         console.log('BALANCE_V3', JSON.stringify(summary));
-      }, 135_000); // Each 20-seed strategy: local target 45s; CI takes about 3x as long.
+      }, 225_000); // Each 20-seed strategy: local target 45s; CI has taken up to about 5x as long.
     }
   }
   test('full games reproduce across seeds and JSON restoration retains the one random stream', () => {
@@ -905,6 +905,6 @@ describe('13.2 Graduate seeded strategies', () => {
         ).toBeGreaterThanOrEqual(32);
         expect(Math.max(...sceneCounts)).toBeLessThanOrEqual(45);
       }
-    }, 135_000);
+    }, 225_000); // The same budget as the v3 seeded strategies.
   }
 });

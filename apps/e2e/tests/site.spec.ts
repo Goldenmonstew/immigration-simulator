@@ -1,10 +1,11 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
+import { zhCN } from '../../web/i18n/zh-CN';
 import {
   countryPath,
   siteCountries,
   sitePagePaths,
 } from '../../web/lib/site-countries';
-import { completedDraft as draft } from './helpers';
+import { completedDraft as draft, pageHeading } from './helpers';
 
 test(
   'home page leads into the questionnaire',
@@ -48,8 +49,14 @@ for (const path of siteCountries.flatMap(({ id }) => [
   countryPath(id, 'about'),
 ])) {
   test(`${path} renders`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: pageHeading(path),
+        exact: true,
+      }),
+    ).toBeVisible();
   });
 }
 
@@ -95,7 +102,9 @@ for (const country of ['uk', 'ca', 'nz'] as const) {
       [key, rejected],
     );
     await page.goto(countryPath(country, 'simulate'));
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(
+      page.getByText(zhCN['form.draftUnreadable'], { exact: true }),
+    ).toBeVisible();
     await page.waitForTimeout(500);
     expect(await page.evaluate((key) => localStorage.getItem(key), key)).toBe(
       rejected,

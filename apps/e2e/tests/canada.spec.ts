@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { en } from '../../web/i18n/en';
 import { zhCN } from '../../web/i18n/zh-CN';
 import { fieldText } from '../../web/lib/canada-fields';

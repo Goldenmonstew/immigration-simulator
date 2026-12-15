@@ -1,13 +1,16 @@
 import { describe, expect, test } from 'vitest';
 import {
+  addDays,
   addMonths,
   addYears,
   daysBetween,
+  fromDay,
   fullYears,
   fullYearsEn,
   overlapDays,
   taxYearOf,
   taxYearsBefore,
+  toDay,
 } from '../src/dates';
 
 describe('dates', () => {
@@ -48,5 +51,140 @@ describe('dates', () => {
       '2024-25',
       '2025-26',
     ]);
+  });
+});
+
+// Task 236 gave parts and fromMs a fast path for 'YYYY-MM-DD'. The general
+// code they had before is kept here as the reference.
+const DAY_MS = 86_400_000;
+const partsBefore = (d: string) => {
+  const [y, m, day] = d.split('-').map(Number);
+  return [y, m, day];
+};
+const toMsBefore = (d: string) => {
+  const [y, m, day] = partsBefore(d);
+  return Date.UTC(y, m - 1, day);
+};
+const fromMsBefore = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+const before = {
+  addDays: (d: string, n: number) => fromMsBefore(toMsBefore(d) + n * DAY_MS),
+  daysBetween: (from: string, to: string) =>
+    Math.round((toMsBefore(to) - toMsBefore(from)) / DAY_MS),
+  fullYears: (from: string, to: string) => {
+    const [fy, fm, fd] = partsBefore(from);
+    const [ty, tm, td] = partsBefore(to);
+    return ty - fy - (tm < fm || (tm === fm && td < fd) ? 1 : 0);
+  },
+  addMonths: (d: string, n: number) => {
+    const [y, m, day] = partsBefore(d);
+    const total = y * 12 + (m - 1) + n;
+    const year = Math.floor(total / 12);
+    const month = total - year * 12;
+    const lastDay = new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
+    return fromMsBefore(Date.UTC(year, month, Math.min(day, lastDay)));
+  },
+  toDay: (d: string) => toMsBefore(d) / DAY_MS,
+  fromDay: (day: number) => fromMsBefore(day * DAY_MS),
+};
+const now = { addDays, daysBetween, fullYears, addMonths, toDay, fromDay };
+
+/** The value, or the class and message of the error thrown. */
+function outcome(run: () => unknown) {
+  try {
+    return { value: run() };
+  } catch (error) {
+    return { error: `${(error as Error).name}: ${(error as Error).message}` };
+  }
+}
+
+describe('date strings read and written directly (task 236)', () => {
+  test('every day from 1900 to 2100 gives what the general code gave', () => {
+    const wrong: string[] = [];
+    const last = Date.UTC(2100, 11, 31) / DAY_MS;
+    for (let day = Date.UTC(1900, 0, 1) / DAY_MS; day <= last; day++) {
+      const d = fromMsBefore(day * DAY_MS);
+      for (const [name, args] of [
+        ['fromDay', [day]],
+        ['toDay', [d]],
+        ['addDays', [d, 1]],
+        ['addDays', [d, -365]],
+        ['daysBetween', ['1970-01-01', d]],
+        ['fullYears', [d, '2000-02-29']],
+        ['addMonths', [d, 1]],
+        ['addMonths', [d, -12]],
+      ] as const) {
+        const f = (fns: Record<string, unknown>) =>
+          (fns[name] as (...a: unknown[]) => unknown)(...args);
+        if (f(now) !== f(before)) wrong.push(`${name}(${args.join(', ')})`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  test('any other input behaves as before, errors included', () => {
+    const odd: unknown[] = [
+      '',
+      '2024',
+      '2024-1-5',
+      '2024-01-5',
+      '2024-13-01',
+      '2024-02-30',
+      '2024-00-10',
+      ' 2024-01-01',
+      '2024-01-01 ',
+      ' 024-01-01',
+      '-024-01-01',
+      '2024/01/01',
+      '20240101',
+      '2024--1-01',
+      '2024-1a-05',
+      '0x10-01-01',
+      '1e3-01-01',
+      '+02024-01-01',
+      '0099-01-01',
+      '0999-12-31',
+      '9999-12-31',
+      '10000-01-01',
+      'abcd-ef-gh',
+      '\uff12\uff10\uff12\uff14-01-01',
+      '2024-01-01T00:00:00Z',
+      undefined,
+      null,
+      20240101,
+    ];
+    // Years outside 1000–9999 and invalid times keep toISOString's form.
+    const days: unknown[] = [
+      NaN,
+      Infinity,
+      -Infinity,
+      1e9,
+      0.5,
+      ...[
+        '-000001-01-01',
+        '0000-01-01',
+        '0999-12-31',
+        '1000-01-01',
+        '9999-12-31',
+        '+010000-01-01',
+      ].map((d) => Date.parse(d) / DAY_MS),
+    ];
+    const calls = [
+      ...odd.flatMap((x) => [
+        ['toDay', [x]],
+        ['addDays', [x, 1]],
+        ['daysBetween', [x, '2024-06-01']],
+        ['daysBetween', ['2024-06-01', x]],
+        ['fullYears', [x, '2030-06-15']],
+        ['addMonths', [x, 1]],
+      ]),
+      ...days.map((x) => ['fromDay', [x]]),
+    ] as [keyof typeof now, unknown[]][];
+    for (const [name, args] of calls) {
+      const f = (fns: Record<string, unknown>) => () =>
+        (fns[name] as (...a: unknown[]) => unknown)(...args);
+      expect(outcome(f(now)), `${name}(${String(args)})`).toEqual(
+        outcome(f(before)),
+      );
+    }
   });
 });

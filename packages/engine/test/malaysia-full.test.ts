@@ -664,7 +664,10 @@ describe('permanent residence: fully foreign national', () => {
 
   test('the sponsor cites the WAS checklist (review113-1 suggestion 2)', () => {
     expect(cond('my.pr.was', 'my.pr.sponsor', was).sources).toEqual([
-      { srcId: 'SRC-505', locator: '附录 C3 第 4–5 项 p61' },
+      {
+        srcId: 'SRC-505',
+        locator: 'Lampiran C3 Dokumen Mandatori items 4–5 p61',
+      },
       { srcId: 'SRC-505', locator: '§2.6 p12' },
       { srcId: 'SRC-505', locator: '§3.10 p14' },
     ]);
