@@ -5,11 +5,11 @@ on:
     branches: [main]
   pull_request:
 
-# The unit tests run in three parallel jobs: a failing package does not hide
-# the results of the others, and a re-run repeats only the failed job.
+# The unit tests run in three parallel jobs: a failing job does not hide the
+# results of the others, and a re-run repeats only the failed job.
 jobs:
-  # The small packages and scripts/, plus the checks and the build: still
-  # shorter than the game and web jobs.
+  # The error-report, policy-data, engine and scripts/ tests, plus the checks
+  # and the build: together still shorter than the game and web jobs.
   engine:
     runs-on: ubuntu-latest
     steps:
