@@ -6,6 +6,7 @@ import {
 } from '@uk-immigration/policy-data';
 import { evaluateSpainFull, evaluateSpain } from '../src';
 import type { EsFullInput, EsRequest } from '../src';
+import { expectSameFigures } from './helpers';
 
 const day = '2026-11-23';
 const full = (input: Partial<EsFullInput> = {}) =>
@@ -14,6 +15,10 @@ const full = (input: Partial<EsFullInput> = {}) =>
 test('all eight targets have distinct stable pathway IDs and registered bilingual checks for an unanswered form', () => {
   const zh = full(),
     en = full({ locale: 'en' });
+  expectSameFigures(
+    evaluateSpainFull({ simulationDate: day }),
+    evaluateSpainFull({ simulationDate: day, locale: 'en' }),
+  );
   expect(zh.map((p) => p.id)).toEqual([
     'ES-NATIONALITY',
     'ES-LONG-TERM',

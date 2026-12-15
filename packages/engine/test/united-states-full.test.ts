@@ -19,6 +19,7 @@ import type {
   UsSupportAnswers,
   UsTravelAnswers,
 } from '../src';
+import { expectSameFigures } from './helpers';
 
 const time: UsRequest = {
   simulationDate: '2026-11-23',
@@ -854,10 +855,11 @@ test.each(cases)(
     expect(positive.sources.length).toBeGreaterThan(0);
     if (negative.status === 'UNKNOWN')
       expect(negative.pendingDetails?.length).toBeGreaterThan(0);
-    const chinese = evaluateUnitedStatesFull({
-      ...met,
-      locale: 'zh-CN',
-    }).columns[0].pathways[0].checks.find((c) => c.id === positive.id);
+    const zh = evaluateUnitedStatesFull({ ...met, locale: 'zh-CN' });
+    expectSameFigures(zh, evaluateUnitedStatesFull({ ...met, locale: 'en' }));
+    const chinese = zh.columns[0].pathways[0].checks.find(
+      (c) => c.id === positive.id,
+    );
     expect(chinese?.status).toBe(positive.status);
     expect(chinese?.title).not.toBe(positive.title);
     expect(chinese?.explanation).not.toBe(positive.explanation);

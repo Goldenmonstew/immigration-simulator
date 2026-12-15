@@ -5,6 +5,7 @@ import {
 } from '@uk-immigration/policy-data';
 import { evaluateGreece, evaluateGreeceFull } from '../src';
 import type { GrFullPathwayId, GrFullRequest, GrInsurance } from '../src';
+import { expectSameFigures } from './helpers';
 
 const day = '2026-11-23';
 const base = {
@@ -56,6 +57,7 @@ test('one registered Greek law column; eight stable bilingual, sourced pathways 
   const run = (locale: 'en' | 'zh-CN') =>
     evaluateGreeceFull({ simulationDate: day, locale });
   const [zh, en] = [run('zh-CN'), run('en')];
+  expectSameFigures(zh, en);
   expect(RULE_SET_IDS_BY_COUNTRY.gr).toEqual([en.columns[0].id]);
   expect(en.policyAsOf).toBe(
     PARAMETERS_BY_COUNTRY.gr['gr.current-law-2026-11'].asOf,

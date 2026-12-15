@@ -8,6 +8,7 @@ import type {
   FederalPerson,
 } from '../src/canada-full/federal';
 import { federal, filed, person } from './canada-federal-fixture';
+import { expectSameFigures } from './helpers';
 
 const sim = '2026-11-23';
 function result(id: CaFullPathwayId, patch: Partial<CaFullRequest>) {
@@ -716,6 +717,7 @@ describe('full Canadian assessment contract', () => {
       evaluateCanadaFull({ simulationDate: sim, locale });
     const zh = assess('zh-CN'),
       en = assess('en');
+    expectSameFigures(zh, en);
     const register = readFileSync(
       new URL('../../../docs/SOURCES.md', import.meta.url),
       'utf8',

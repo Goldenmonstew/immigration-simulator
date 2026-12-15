@@ -1,11 +1,13 @@
 import { policyChangelog } from '@uk-immigration/policy-data';
 import { fixtures } from '@uk-immigration/policy-data/fixtures';
 import { describe, expect, test } from 'vitest';
+import { adaptUkResult } from '../src/country-result';
 import { evaluate } from '../src/evaluate';
 import { runRule } from '../src/rule';
 import { RULES } from '../src/rules';
-import type { RuleOutcome, SimulationResult } from '../src/types';
-import { SAMPLES, SIMULATION_DATE } from './helpers';
+import type { Locale, RuleOutcome, SimulationResult } from '../src/types';
+import { goldenCases } from './golden/cases';
+import { expectSameFigures, SAMPLES, SIMULATION_DATE } from './helpers';
 
 // Review changes to the default-locale results against the engine fixtures.
 test.each(fixtures.map((f) => [f.id, f]))(
@@ -41,6 +43,15 @@ function expectEnglishResult(result: SimulationResult) {
 }
 
 const RULE_LIST = Object.values(RULES).flat();
+
+test.each([...goldenCases, ...fixtures].map((c) => [c.id, c.request]))(
+  '%s states the same dates and figures in both locales',
+  (_, request) => {
+    const run = (locale: Locale) =>
+      adaptUkResult(evaluate({ ...request, locale }), locale);
+    expectSameFigures(run('zh-CN'), run('en'));
+  },
+);
 
 describe("locale: 'en'", () => {
   test.each(fixtures.map((f) => [f.id, f]))('%s', (_, fixture) => {

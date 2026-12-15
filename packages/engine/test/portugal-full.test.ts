@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { evaluatePortugal, evaluatePortugalFull } from '../src';
 import type { PtFullRequest, PtInvestment, PtNationalityCrime } from '../src';
+import { expectSameFigures } from './helpers';
 
 const adult: PtFullRequest = {
   simulationDate: '2026-11-23',
@@ -996,6 +997,7 @@ describe('country result and existing time checks', () => {
     };
     const en = result(patch);
     const zh = result({ ...patch, locale: 'zh-CN' });
+    expectSameFigures(zh, en);
     expect(en.policyAsOf).toBe('2026-11-23');
     expect(en.columns[0].pathways.map((item) => item.id)).toEqual([
       A,
