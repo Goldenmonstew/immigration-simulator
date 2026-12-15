@@ -2782,6 +2782,16 @@
 | 3862 | 任务 229 报告（四段：按 commit 列，含 8 份快照表、SRC-067 定位逐一核对、分拣 17 项去向与基线差异按用例；验证：本地登记映射与 HEAD 对比只差 7 份替换 1 份新增，联网核对 43 个快照〔刷新的 8 份 unchanged 6、markup-only 2，采纳规则的 4 份 markup-only，暂缓的 SRC-010 reference、SRC-426 仍报变〕，规则前后对比，门禁：lint、typecheck 通过，测试 error-report 3、policy-data 86、engine 8,170〔跳过 1〕、game 1,633、web 5,317、scripts 34，web build 96 页；没做的；范围外发现含分拣第 1–8 条） | `docs/tasks/reports/229-source-refresh-3.md`、`PROGRESS.md` |
 | 3863 | 第 1 轮审核风险 1（比较层说明落后于脚本）：`docs/versioning.md` §2 第 2 层那句、结果表 `changed` 一行的括号与 `docs/SOURCES.md` 页首同义句，补上做第二层的两类来源——data.oireachtas.ie 的 XML（只比文字节点，R8）、GOV.UK Content API 的 JSON（`govukContentBody`，任务 218 起），只按字节比较的清单 "XML" 改为"其他 XML"；报告第 1 节补这次提交，第 4 节第 1 条改为已在本任务修正，删去第 3 节相应一条，第 2 节补本轮检查（`prettier --check` 通过但两文件在 `.prettierignore` 的 `docs/` 下被跳过；`git diff --check` 通过） | `docs/versioning.md`、`docs/SOURCES.md`、`docs/tasks/reports/229-source-refresh-3.md`、`PROGRESS.md` |
 
+## 2026-12-15 任务 235
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3910 | CI 单元测试拆成三个并行 job（体检 audit-web P2-3 A）：`engine` 跑敏感信息检查、`lint`、`typecheck`，error-report、policy-data、engine 与 `scripts/` 的测试，最后 `build`（原 `check` 除 game、web 测试外的各步都在这里，按原顺序）；`game`、`web` 各跑一个包的测试（各包的快照基线随测试一起检查）。`check` 改为汇总 job：`needs` 三个测试 job，`if: always()`，三个结果都是 success 才通过，失败、取消或跳过都让它失败；不改分支保护设置，`e2e` 与工作流名 `CI` 不变，部署仍只在 CI 成功后进行。拆分前后执行的命令集合相同（只多了每个 job 各自的 `pnpm install`）。README 协作流程一节的 CI 说明同步 | `.github/workflows/ci.yml`、`README.md`、`PROGRESS.md` |
+| 3911 | CI 的 engine、web 测试加 `--maxWorkers=4`（体检 P2-3 B）：vitest 5.1 默认 `availableParallelism() - 1`，4 核的 CI 机器上只开 3 个进程；game 的用时由最长的单文件 `balance.test.ts` 决定（任务 230），不加。本机核对 pnpm 把参数接到 `vitest run --testTimeout=60000 --maxWorkers=4` 后面（用不匹配任何文件的过滤词，没有跑测试）。CI 机器上的效果由统筹在 PR 的 CI 运行里量 | `.github/workflows/ci.yml`、`PROGRESS.md` |
+| 3912 | e2e 的 `playwright-report` 与 `test-results` 改为 `${{ !cancelled() }}` 时上传、保留 3 天（体检 P2-4，原为 `failure()` 时上传、保留 7 天）：CI 上 `retries: 1`、`trace: 'retain-on-failure'`，第一次失败、重试通过的用例留下的 trace 只在这份产物里；CI 下 HTML 报告每次都生成，通过的运行也有文件可传 | `.github/workflows/ci.yml`、`PROGRESS.md` |
+| 3913 | `ci.yml` 两处注释改准：拆分后不再互相遮挡的是 job 而不是包（`engine` 一个 job 里各步仍在第一个失败处停下）；`engine` job 的说明列出它跑的四组测试，不再称"小包" | `.github/workflows/ci.yml`、`PROGRESS.md` |
+| 3914 | 任务 235 报告（四段：按 commit 列，含原 `check` 各步去向表、基线检查随各包测试分到三个 job 的说明、静态检查与构建放进 `engine` 的用时依据〔快机器约 4.2 分钟，game 约 6.3、web 约 6.5，原 `check` 约 16.6〕、汇总 job 与部署链核对；验证：PyYAML 解析四个工作流，一次性脚本对照 main 核对命令集合与 `check` 结构〔三处反证都报错〕，汇总脚本按 GitHub 默认 shell 模拟五种结果组合，pnpm 过滤与 `--maxWorkers=4` 传参，只读查看分支保护要求 `check` 与 `e2e`；没在 GitHub 上运行、重跑时同名产物未验证；范围外发现含 `--filter` 不匹配时静默通过、并发占用翻倍） | `docs/tasks/reports/235-ci-parallel.md`、`PROGRESS.md` |
+| 3915 | 第 1 轮审核两处风险：e2e 产物名由 `e2e-results` 改为 `e2e-results-${{ github.run_attempt }}`（`gh run rerun --failed` 重跑时同一运行的第二次尝试不再上传同名产物，两次尝试的证据都保留，注释写明原因）；`ci.yml` 五条 `pnpm --filter … test` 都加 `--fail-if-no-match`（放在脚本名之前，是 pnpm 的参数；匹配不到包时由静默退出 0 改为退出 1）。本机核对：不存在的包名退出码 1；五条命令原文接上不匹配任何文件的测试过滤词都匹配到各自的包、退出码 0，vitest 命令行里没有这个参数，没有运行测试。报告第 1 节补这次提交，第 2 节补本轮检查，第 3 节"重跑同名产物未验证"改为已用 `run_attempt` 规避，第 4 节第 1、3 条标为已在本任务处理 | `.github/workflows/ci.yml`、`docs/tasks/reports/235-ci-parallel.md`、`PROGRESS.md` |
 ## 2026-12-15 任务 230
 
 | # | 改动描述 | 涉及文件 |
