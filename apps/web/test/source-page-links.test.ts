@@ -1,4 +1,3 @@
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterAll, beforeAll, expect, test, vi } from 'vitest';
 import type { Locale } from '@uk-immigration/engine';
@@ -29,7 +28,12 @@ import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
 import main from './fixtures/source-links-task169-inputs.json';
-import { expectBaseline, fingerprint } from './baseline';
+import {
+  assessment,
+  bothLocales,
+  expectBaseline,
+  mergeEqual,
+} from './baseline';
 
 test('review185-1 cites the lodgement waiver provisions for dated visitor confirmations', () => {
   const report = readFileSync(
@@ -149,26 +153,24 @@ function results(country: AssessmentModule) {
 }
 
 // Keep the existing snapshot keys for the twelve country assessment profiles.
-// Ignore only the optional URL on a SourceRef, including nested result checks.
 test.each(siteCountries)(
   '$id keeps the origin/main assessment output',
   ({ id }) => {
-    const cases = results(countries[id]).map(({ result, ...input }) => {
-      expect(result.columns.some(({ pathways }) => pathways.length)).toBe(true);
-      const json = JSON.stringify(
-        result,
-        function (this: { srcId?: string }, key, value) {
-          return key === 'url' && typeof this.srcId === 'string'
-            ? undefined
-            : value;
-        },
-      );
-      return {
-        ...input,
-        sha256: createHash('sha256').update(json).digest('hex'),
-      };
-    });
-    expectBaseline(cases);
+    const cases = results(countries[id]);
+    const output = (simulationDate: string) =>
+      bothLocales((locale) => {
+        const { result } = cases.find(
+          (input) =>
+            input.simulationDate === simulationDate && input.locale === locale,
+        )!;
+        expect(result.columns.some(({ pathways }) => pathways.length)).toBe(
+          true,
+        );
+        return assessment(result);
+      });
+    expectBaseline(
+      mergeEqual(Object.fromEntries(dates.map((date) => [date, output(date)]))),
+    );
   },
 );
 
@@ -212,18 +214,18 @@ test.each(main.cases)(
     const sharedDraft = linkedResultDraft(country, `#s=${encoded}`)?.draft;
     expect(sharedDraft?.completed).toBe(true);
     const assess = (input: CountryDraft | string) =>
-      Object.fromEntries(
-        locales.map((locale) => {
-          const { result } = readPageResult(country, locale, input, 'refresh');
-          expect(result).toBeDefined();
-          return [locale, fingerprint(result)];
-        }),
-      );
-    expectBaseline({
-      saved: assess(saved!),
-      shared: assess(encoded),
-      legacyComparison: assess(comparison!),
-    });
+      bothLocales((locale) => {
+        const { result } = readPageResult(country, locale, input, 'refresh');
+        expect(result).toBeDefined();
+        return assessment(result!);
+      });
+    expectBaseline(
+      mergeEqual({
+        saved: assess(saved!),
+        shared: assess(encoded),
+        legacyComparison: assess(comparison!),
+      }),
+    );
   },
 );
 
@@ -246,15 +248,12 @@ function pstqArticlePage({ srcId, locator }: SourceRef) {
 }
 
 test.each(siteCountries)('baseline $id / source link targets', ({ id }) => {
-  const links = [...references(countries[id])]
-    .map((ref) => {
-      const url = sourceLink(ref, countries[id].policy.sourceUrls);
-      const archive = url && sourceArchiveUrls[sourceDocumentUrl(url)];
-      return [ref, archive ? archive + new URL(url!).hash : url];
-    })
-    .map((entry) => JSON.stringify(entry))
-    .sort();
-  expectBaseline({ count: links.length, sha256: fingerprint(links) });
+  const links = [...references(countries[id])].map((ref) => {
+    const url = sourceLink(ref, countries[id].policy.sourceUrls);
+    const archive = url && sourceArchiveUrls[sourceDocumentUrl(url)];
+    return `${ref.srcId} ${ref.locator} → ${archive ? archive + new URL(url!).hash : url}`;
+  });
+  expectBaseline([...new Set(links)].sort());
 });
 
 // The exceptions are physical PDF pages for locators citing printed gazette

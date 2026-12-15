@@ -1,7 +1,6 @@
-import { writeFileSync } from 'node:fs';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterAll, afterEach, expect, test, vi } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { FormKit } from '../app/uk/simulate/form-kit';
@@ -33,7 +32,12 @@ import { readPageResult } from '../lib/page-result';
 import { linkedResultDraft } from '../lib/share';
 import { sourceLink } from '../lib/source-link';
 import { ukModule } from '../lib/uk-module';
-import { fingerprint } from './baseline';
+import {
+  assessment,
+  bothLocales,
+  expectBaseline,
+  mergeEqual,
+} from './baseline';
 import legacy from './fixtures/uk-task191-main-inputs.json';
 import {
   decodeDraft,
@@ -44,21 +48,6 @@ import {
 
 const date = '2026-11-30';
 afterEach(() => vi.unstubAllGlobals());
-
-// `pnpm baselines:update` sets UPDATE_FINGERPRINTS=1 to rewrite the frozen
-// origin/main fingerprints in the fixture instead of comparing them.
-const updateFingerprints = process.env.UPDATE_FINGERPRINTS === '1';
-afterAll(() => {
-  if (updateFingerprints)
-    writeFileSync(
-      new URL('./fixtures/uk-task191-main-inputs.json', import.meta.url),
-      JSON.stringify(legacy, null, 2) + '\n',
-    );
-});
-function expectFingerprint(value: unknown, expected: { fingerprint: string }) {
-  if (updateFingerprints) expected.fingerprint = fingerprint(value);
-  else expect(fingerprint(value)).toBe(expected.fingerprint);
-}
 
 function basic(): Draft {
   const draft = createDraft();
@@ -1656,9 +1645,11 @@ test.each(['en', 'zh-CN'] as const)(
   },
 );
 
+// The assessment matches origin/main except for missing evidence with known
+// Tier 2 history.
 test.each(legacy.cases)(
-  'matches origin/main old drafts and links except for missing evidence with known Tier 2 history ($name)',
-  ({ name, raw, link, expected }) => {
+  'baseline uk / task 191 old draft and link / $name',
+  ({ name, raw, link }) => {
     vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(raw) });
     const local = draftStorage().draft!;
     const shared = decodeDraft(link)!;
@@ -1677,43 +1668,46 @@ test.each(legacy.cases)(
       'every-grant-has-post-closure-cos': [],
       'ordinary-no-cos-renewals': [0, 1, 2],
     };
-    for (const locale of ['en', 'zh-CN'] as const) {
-      for (const draft of [local, shared]) {
-        const current = draft.timeline.episodes.length - 1;
-        for (const index of draft.timeline.episodes.keys()) {
-          const fields = salaryFields(draft, index);
-          expect(fields.includes(`episode-${index}-row-e-qualifying`)).toBe(
-            knownTier2 && index === current,
-          );
-          expect(
-            fields.includes(`episode-${index}-row-e-retained-application`),
-          ).toBe((retained[name] ?? [0]).includes(index));
-        }
-        const ordinary = structuredClone(draft);
-        if (knownTier2) {
-          for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
-            expect(getCheck(draft, id)?.status).toBe('UNKNOWN');
-          ordinary.timeline.episodes[current].skilledWorkerRowE = {
-            date: ordinary.simulationDate,
-            qualifying: false,
-          };
-        }
-        expectFingerprint(ukModule.run(ordinary, locale), expected[locale]);
+    const assess = (draft: Draft) => {
+      const current = draft.timeline.episodes.length - 1;
+      for (const index of draft.timeline.episodes.keys()) {
+        const fields = salaryFields(draft, index);
+        expect(fields.includes(`episode-${index}-row-e-qualifying`)).toBe(
+          knownTier2 && index === current,
+        );
+        expect(
+          fields.includes(`episode-${index}-row-e-retained-application`),
+        ).toBe((retained[name] ?? [0]).includes(index));
       }
-    }
+      const ordinary = structuredClone(draft);
+      if (knownTier2) {
+        for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
+          expect(getCheck(draft, id)?.status).toBe('UNKNOWN');
+        ordinary.timeline.episodes[current].skilledWorkerRowE = {
+          date: ordinary.simulationDate,
+          qualifying: false,
+        };
+      }
+      return bothLocales((locale) =>
+        assessment(ukModule.run(ordinary, locale)),
+      );
+    };
+    expectBaseline(
+      mergeEqual({ saved: assess(local), shared: assess(shared) }),
+    );
   },
 );
 
-test.each(['en', 'zh-CN'] as const)(
-  'the origin/main Skilled Worker ending link keeps its assessment (%s)',
-  (locale) => {
-    const { link, expected } = legacy.gameEnding;
-    const page = readPageResult(ukModule, locale, link);
-    expect(page.kept).toBe(true);
-    for (const episode of page.draft!.timeline.episodes)
-      expect(episode.retainedTier2Application).toBeUndefined();
-    for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
-      expect(getCheck(page.draft!, id)?.status).toBe('PASS');
-    expectFingerprint(page.result, expected[locale]);
-  },
-);
+test('baseline uk / task 191 Skilled Worker ending link', () => {
+  expectBaseline(
+    bothLocales((locale) => {
+      const page = readPageResult(ukModule, locale, legacy.gameEnding.link);
+      expect(page.kept).toBe(true);
+      for (const episode of page.draft!.timeline.episodes)
+        expect(episode.retainedTier2Application).toBeUndefined();
+      for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
+        expect(getCheck(page.draft!, id)?.status).toBe('PASS');
+      return assessment(page.result!);
+    }),
+  );
+});

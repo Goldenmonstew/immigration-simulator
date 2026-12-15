@@ -1,0 +1,576 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`baseline uk / task 191 Skilled Worker ending link 1`] = `
+{
+  "current-law-2026-11": [
+    "current-law-2026-11: LIKELY_NOT_ELIGIBLE {no kinds}",
+    "current-law-2026-11 / CL-SCOPE: MET",
+    "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2024-01-15, 21.4]",
+    "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [791, 34500, 48000, 50271]",
+    "current-law-2026-11 / CL-SW-ONE-OFF: NOT_MET [2027-01-27, 2029-01-15, 2030-01-14, 2035-01-15, 19.2, 21.1, 791]",
+    "current-law-2026-11 / CL-SW-RESIDENCE-10Y: MET [2024-01-15, 21.4, 791]",
+    "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 48000]",
+    "current-law-2026-11 / CL-SW-GOING-RATE: MET [2136, 34500, 48000]",
+    "current-law-2026-11 / CL-ENGLISH: NOT_MET [2027-03-26]",
+    "current-law-2026-11 / CL-KOL: UNKNOWN",
+    "current-law-2026-11 / CL-LR-RESIDENCE-10Y: MET [2024-01-15]",
+  ],
+  "earned-settlement-2026-11": [
+    "earned-settlement-2026-11: LIKELY_NOT_ELIGIBLE {no kinds}",
+    "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+    "earned-settlement-2026-11 / ES-DEBT: MET",
+    "earned-settlement-2026-11 / ES-ENGLISH-B2: NOT_MET",
+    "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+    "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+    "earned-settlement-2026-11 / ES-RESIDENCE: MET [2024-01-15, 2035-01-15, 11]",
+    "earned-settlement-2026-11 / ES-EARNINGS-3Y: NOT_MET [31, 34, 2030, 2033, 125141]",
+    "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN PD-006 [30, 34, 35, 2029, 2033, 2034, 50271]",
+    "earned-settlement-2026-11 / ES-EARNINGS-10Y: MET [28, 34, 2027, 2033, 12571, 25142]",
+    "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+    "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+    "earned-settlement-2026-11 / ES-BREACH: MET",
+    "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+    "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+    "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+    "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+    "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+  ],
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / below-row-e-floor 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2032-12-04 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2027-12-04, 791, 24999, 41500, 50271]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2027-01-27, 2027-12-04, 2028-01-01, 2029-11-30, 19.2, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: NOT_MET [24.3, 24999, 25000, 31300]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: NOT_MET [2114, 24999, 41500]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2032-12-04, 13.1]",
+      "current-law-2026-11 / CL-KOL: MET [2032-12-04, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-01-01, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / confirmed-post-closure-cos 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: MET [2027-12-04, 791, 41500, 50271, 55000]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2027-01-27, 2027-12-04, 2028-01-01, 2029-11-30, 19.2, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 55000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2114, 41500, 55000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-12-04]",
+      "current-law-2026-11 / CL-KOL: MET [2027-12-04]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-01-01, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / every-grant-has-post-closure-cos 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-12-03, 21.2]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 31300, 55000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2114, 41500, 55000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-03-26, 22]",
+      "current-law-2026-11 / CL-KOL: MET",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-12-03, 2031-11-05, 2031-12-03]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2021-12-03, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / golden-clicks 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-06-01 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-06-01, 21.2]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 52000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2136, 34500, 52000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-03-26, 22]",
+      "current-law-2026-11 / CL-KOL: MET",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-06-01, 2031-05-04, 2031-06-01]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-06-01 {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2021-06-01, 2026-06-01]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: NOT_MET [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: MET [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: MET [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / later-grant-with-new-cos 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-12-03, 21.2]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 31300, 55000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2114, 41500, 55000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-03-26, 22]",
+      "current-law-2026-11 / CL-KOL: MET",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-12-03, 2031-11-05, 2031-12-03]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2021-12-03, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / later-grant-with-old-cos 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-12-03, 21.2]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 31300, 55000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2114, 41500, 55000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-03-26, 22]",
+      "current-law-2026-11 / CL-KOL: MET",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-12-03, 2031-11-05, 2031-12-03]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2021-12-03, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / new-worker 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: MET [2027-12-04, 791, 41500, 50271, 55000]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2027-01-27, 2027-12-04, 2028-01-01, 2029-11-30, 19.2, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 55000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2114, 41500, 55000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-12-04]",
+      "current-law-2026-11 / CL-KOL: MET [2027-12-04]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-01-01, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / ordinary-no-cos-renewals 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-12-04 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2022-01-01, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [791, 40000, 41500, 50271]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: UNKNOWN [2027-01-01, 2027-01-27, 2027-02-01, 2029-12-31, 19.2, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2022-01-01, 2031-12-04, 2032-01-01, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 41500]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2134, 40000, 41500]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2031-12-04]",
+      "current-law-2026-11 / CL-KOL: MET [2031-12-04]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2022-01-01, 2031-12-04, 2032-01-01]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2022-01-01, 2027-02-01]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / ordinary-passes-retained-possible 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_ELIGIBLE, earliestDate 2026-12-03 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-01-15, 21.2]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 43000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2114, 41500, 43000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-03-26, 22]",
+      "current-law-2026-11 / CL-KOL: MET",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2021-01-15, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / retained-mapped-soc 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-12-18 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-01-15, 21.2]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: UNKNOWN [24.3, 25000, 30000, 31300]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: NOT_MET [2162, 30000, 37400]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2030-12-18, 13.1]",
+      "current-law-2026-11 / CL-KOL: MET [2030-12-18, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2021-01-15, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / retained-r-and-d-manager 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-12-18 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2021-01-15, 21.2]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: UNKNOWN [24.3, 25000, 30000, 31300]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: NOT_MET [2161, 30000, 40000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2030-12-18, 13.1]",
+      "current-law-2026-11 / CL-KOL: MET [2030-12-18, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-01-15, 2030-12-18, 2031-01-15]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2021-01-15, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / tier2-outside-window 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-10-18 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2020-11-15, 21.2]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: UNKNOWN [24.3, 25000, 30000, 31300]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: NOT_MET [2114, 30000, 41500]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2030-10-18, 13.1]",
+      "current-law-2026-11 / CL-KOL: MET [2030-10-18, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2020-11-15, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / tier2-still-in-window 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2030-10-18 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: MET [2020-11-15, 21.2]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: UNKNOWN [24.3, 25000, 30000, 31300]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: NOT_MET [2114, 30000, 41500]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2030-10-18, 13.1]",
+      "current-law-2026-11 / CL-KOL: MET [2030-10-18, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2020-11-15, 2030-10-18, 2030-11-15]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2020-11-15, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;
+
+exports[`baseline uk / task 191 old draft and link / unmapped-current-soc 1`] = `
+{
+  "saved, shared": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2027-12-04 {no kinds}",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-01-01, 2027-12-04, 2028-01-01, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: MET [2027-12-04, 791, 40000, 50271, 55000]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2027-01-27, 2027-12-04, 2028-01-01, 2029-11-30, 19.2, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 55000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2134, 40000, 55000]",
+      "current-law-2026-11 / CL-ENGLISH: MET [2027-12-04]",
+      "current-law-2026-11 / CL-KOL: MET [2027-12-04]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-01-01, 2032-12-04, 2033-01-01]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION {no kinds}",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: MET",
+      "earned-settlement-2026-11 / ES-KOL: MET",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-01-01, 2026-12-03]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
+}
+`;

@@ -7,7 +7,13 @@ import { japanModule as jp } from '../lib/japan-module';
 import { readPageResult } from '../lib/page-result';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { readStoredDraft } from '../lib/storage';
-import { expectBaseline, fingerprint } from './baseline';
+import {
+  assessment,
+  bothLocales,
+  expectBaseline,
+  linkAnswers,
+  mergeEqual,
+} from './baseline';
 import inputs from './fixtures/japan-task172-inputs.json';
 
 const family = 'jp.family-stay';
@@ -51,7 +57,7 @@ test.each(inputs.cases)(
           );
         }
       }
-      return fingerprint(result);
+      return assessment(result);
     };
     const output = (locale: 'en' | 'zh-CN') => ({
       engine: checkResult(evaluateJapanFull({ ...raw, locale })),
@@ -62,11 +68,8 @@ test.each(inputs.cases)(
         ]),
       ),
     });
-    expectBaseline({
-      encoded: fingerprint(encodeDraft(jp, raw)),
-      en: output('en'),
-      'zh-CN': output('zh-CN'),
-    });
+    expect(linkAnswers(encodeDraft(jp, raw))).toEqual(linkAnswers(link));
+    expectBaseline(mergeEqual(bothLocales(output)));
   },
 );
 
@@ -78,16 +81,19 @@ test('baseline jp / game save and ending link', async () => {
   });
   try {
     await loadCharacter('engineer');
-    const state = jpShell.previewGameSave('engineer').state;
-    expect(state).toBeDefined();
+    // Reading a save back recomputes only its assessment.
+    const { result, ...state } = jpShell.previewGameSave('engineer').state!;
+    expect(save).toMatchObject(state);
     const page = readPageResult(jp, 'zh-CN', link, 'result');
     expect(page.correction).toBeUndefined();
     expect(page.draft?.completed).toBe(true);
     expect(page.result).toBeDefined();
-    expectBaseline({
-      state: fingerprint(state),
-      result: fingerprint(page.result),
-    });
+    expectBaseline(
+      mergeEqual({
+        state: assessment(result),
+        result: assessment(page.result!),
+      }),
+    );
   } finally {
     vi.unstubAllGlobals();
   }

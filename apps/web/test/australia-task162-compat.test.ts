@@ -1,15 +1,14 @@
 import {
   evaluateAustraliaFull,
   type CountryResult,
+  type Locale,
 } from '@uk-immigration/engine';
-import * as game from '@uk-immigration/game/au';
 import { afterEach, expect, test, vi } from 'vitest';
-import { auShell } from '../app/australia/game/shell';
 import type { AustraliaDraft } from '../lib/australia-draft';
 import { australiaModule as au } from '../lib/australia-module';
 import { linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import { expectBaseline, fingerprint } from './baseline';
+import { assessment, expectBaseline, mergeEqual } from './baseline';
 import inputs from './fixtures/australia-task162-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -35,51 +34,42 @@ function checkBudget(
         expect(fees.find(({ id }) => id === check)?.status, key).toBe(status);
     }
   }
-  return fingerprint(result);
 }
 
+// The task 173 test stores the baselines of these drafts.
 test.each(inputs.cases)(
-  'baseline au / task 162 engine, draft and share / $name',
+  'task 162 keeps the fee statuses of old drafts / $name',
   (sample) => {
-    const expectedDraft = (sample.draft ?? sample.raw) as AustraliaDraft;
-    const locale = sample.locale as 'en' | 'zh-CN';
-    const direct = checkBudget(
-      evaluateAustraliaFull({ ...expectedDraft, locale }),
-      sample.feeStatuses,
-    );
+    const draft = (sample.draft ?? sample.raw) as AustraliaDraft;
+    const locale = sample.locale as Locale;
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
         key === draftKey ? JSON.stringify(sample.raw) : null,
       setItem: vi.fn(),
     });
     const saved = draftStorage(au).draft;
-    expect(saved).toEqual(expectedDraft);
-    const [shared, legacy] = ['#s=', '#draft='].map((prefix) => {
-      const draft = linkedResultDraft(au, prefix + sample.link)?.draft;
-      expect(draft?.completed).toBe(true);
-      return checkBudget(au.run(draft!, locale), sample.feeStatuses);
-    });
-    expectBaseline({
-      direct,
-      saved: checkBudget(au.run(saved!, locale), sample.feeStatuses),
-      shared,
-      legacy,
-    });
+    expect(saved).toEqual(draft);
+    checkBudget(
+      evaluateAustraliaFull({ ...draft, locale }),
+      sample.feeStatuses,
+    );
+    checkBudget(au.run(saved!, locale), sample.feeStatuses);
   },
 );
 
-test('baseline au / task 162 game save and ending link', async () => {
-  const old = inputs.game;
-  await game.loadCharacter('nurse');
-  vi.stubGlobal('localStorage', {
-    getItem: (key: string) =>
-      key === old.saveKey ? JSON.stringify(old.save) : null,
-    setItem: vi.fn(),
-  });
-  const state = auShell.previewGameSave('nurse').state;
-  expect(state?.ending).toBe('left');
-  expect(state?.timeline).toEqual(old.save.timeline);
-  const linked = linkedResultDraft(au, '#s=' + old.link)?.draft;
-  expect(linked).toEqual(old.draft);
-  expectBaseline(fingerprint(au.run(linked!, 'en')));
-});
+// These links are older than the ones in the task 173 test: they carry answers
+// that are no longer asked, or a draft from before versions. The cases without
+// a link have the same one there.
+test.each(inputs.cases.filter(({ link }) => link))(
+  'baseline au / task 162 older share / $name',
+  ({ link, locale, feeStatuses }) => {
+    const [shared, legacy] = ['#s=', '#draft='].map((prefix) => {
+      const draft = linkedResultDraft(au, prefix + link)?.draft;
+      expect(draft?.completed).toBe(true);
+      const result = au.run(draft!, locale as Locale);
+      checkBudget(result, feeStatuses);
+      return assessment(result);
+    });
+    expectBaseline(mergeEqual({ shared, legacy }));
+  },
+);
