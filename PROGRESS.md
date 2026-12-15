@@ -2794,3 +2794,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 3900 | 马来西亚政策页水合报错（React #418）：押金、保证金两张表的国籍名由 `Intl.DisplayNames` 长名生成，静态页（构建时 Node ICU）把 HK、MO 写成"中国香港特别行政区""中国澳门特别行政区"，Chrome 给"香港""澳门"，每次打开该页 React 都丢掉服务端 HTML 在客户端重渲染，并经 `ErrorReporter` 上报一次错误。中文改用短名（42 个代码在 Node 与 Chrome 中英文短名全部一致，中文只有 HK、MO 两个名字变化），英文只在客户端渲染，保持长名。由本任务新加的 e2e 夹具发现 | apps/web/lib/malaysia-policy.ts |
+| 3901 | e2e 识别错误页并收集页面报错（体检 P1-2）：新建 `apps/e2e/tests/fixtures.ts`，`test.extend` 加 `auto: true` 夹具，用 `weberror` 收集默认 context 与测试里另开的 context（`browser.on('context')`）的未捕获报错，收尾断言为空，并断言各页没有错误页标题（`error.title` 中英）；30 份 spec 改从 `./fixtures` 引入；政策页、方法说明页 24 例与无障碍扫描 84 页断言 `page.goto` 为 200、h1 为该页自己的标题（`helpers.ts` 的 `pageHeading` 按页面类型从 i18n 键取）；读不出的本机草稿 3 例先断言 `form.draftUnreadable` 提示可见再查存储 | apps/e2e/tests/fixtures.ts, apps/e2e/tests/helpers.ts, apps/e2e/tests/site.spec.ts, apps/e2e/tests/a11y.spec.ts, apps/e2e/tests/*.spec.ts（import） |

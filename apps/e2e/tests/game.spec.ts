@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { zhCN } from '../../web/i18n/zh-CN';
 import {
   characters,

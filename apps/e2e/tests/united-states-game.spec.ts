@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { dismissCards, noHorizontalScroll, walkTo } from './helpers';
 
 const characters = [

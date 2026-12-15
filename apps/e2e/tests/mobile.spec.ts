@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '@playwright/test';
+import { expect, test, type Locator } from './fixtures';
 import { noHorizontalScroll, startGame, walkTo } from './helpers';
 
 async function tapPlaceInDrawer(button: Locator) {

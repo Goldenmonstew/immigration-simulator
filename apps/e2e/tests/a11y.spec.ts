@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { countryPath, sitePagePaths } from '../../web/lib/site-countries';
-import { completedDraft, startGame } from './helpers';
+import { completedDraft, pageHeading, startGame } from './helpers';
 
 async function seriousViolations(page: Page) {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -15,8 +15,14 @@ for (const path of sitePagePaths.filter(
     ![countryPath('uk', 'result'), countryPath('uk', 'whatif')].includes(path),
 )) {
   test(`no serious accessibility violations on ${path}`, async ({ page }) => {
-    await page.goto(path);
-    await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+    expect((await page.goto(path))?.status()).toBe(200);
+    await expect(
+      page.getByRole('heading', {
+        level: 1,
+        name: pageHeading(path),
+        exact: true,
+      }),
+    ).toBeVisible();
     expect(await seriousViolations(page)).toEqual([]);
   });
 }

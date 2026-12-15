@@ -1,4 +1,45 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import type { TranslationKey } from '../../web/i18n';
+import { zhCN } from '../../web/i18n/zh-CN';
+import { siteCountries, type CountryId } from '../../web/lib/site-countries';
+
+// The first questionnaire step, shown when no draft is saved.
+const firstSteps: Record<CountryId, TranslationKey> = {
+  uk: 'step.basic',
+  au: 'au.form.step0',
+  nz: 'nz.step.basics',
+  ca: 'ca.step.basics',
+  us: 'us.step.start',
+  es: 'es.form.step0',
+  gr: 'gr.form.step0',
+  ie: 'ie.form.step0',
+  pt: 'pt.form.step0',
+  jp: 'jp.form.step0',
+  de: 'de.form.step0',
+  my: 'my.form.step0',
+};
+
+/** The h1 a site page opens with, from the i18n keys the page renders. */
+export function pageHeading(path: string): string {
+  const [slug, page = ''] = path.slice(1).split('/');
+  if (!slug) return zhCN['hub.title'];
+  if (slug === 'progress') return zhCN['site.progress'];
+  const { id } = siteCountries.find((country) => country.slug === slug)!;
+  const text = (own: string, uk: TranslationKey) =>
+    zhCN[id === 'uk' ? uk : (`${id}.${own}` as TranslationKey)];
+  return {
+    '': text('title', 'home.title'),
+    simulate: zhCN[firstSteps[id]],
+    result: zhCN['result.title'],
+    whatif: zhCN['whatif.title'],
+    policy: text('policy.pageTitle', 'policyPage.title'),
+    about:
+      id === 'uk'
+        ? zhCN['about.title']
+        : zhCN['about.country.title'].replace('{country}', zhCN[`${id}.name`]),
+    game: text('game.title', 'game.title'),
+  }[page]!;
+}
 
 export const characters = [
   { id: 'skilled-worker', name: '林遥' },
