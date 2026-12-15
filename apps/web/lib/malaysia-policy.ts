@@ -497,17 +497,16 @@ function displayParameter(
       : unit === 'percent'
         ? `${value}%`
         : `${unit === 'rm' ? 'RM' : 'USD'}\u00a0${value.toLocaleString(locale)}`;
-  // The static page is built in Chinese with Node's ICU, which gives the long
-  // Chinese names of Hong Kong and Macao; Chrome gives the short ones, so the
-  // page failed to hydrate (React #418). Both give the same short names.
-  const regions = new Intl.DisplayNames([locale], {
-    type: 'region',
-    style: locale === 'en' ? 'long' : 'short',
-  });
+  // Fixed names (i18n), not Intl.DisplayNames: the static page is rendered by
+  // Node, and a browser's ICU data can name a region differently (Chrome does
+  // for Hong Kong and Macao), so the page failed to hydrate (React #418).
   const country = (code: string) =>
-    code === 'stateless'
-      ? t('my.form.stateless', locale)
-      : (regions.of(code) ?? code);
+    t(
+      code === 'stateless'
+        ? 'my.form.stateless'
+        : (`my.nationality.${code}` as TranslationKey),
+      locale,
+    );
   const value = (values as Record<string, { value: unknown }>)[name]
     ?.value as Record<string, number | string | Record<string, number>>;
   const shown = (layout: Record<string, Field>) =>

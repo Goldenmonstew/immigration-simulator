@@ -1,10 +1,10 @@
 # 任务 234 报告：e2e 能分辨错误页并收集页面报错；游戏 e2e 去随机
 
-分支 `fable/234-e2e-errors`（从 main `ed6664d7` 建）。PROGRESS 第 3900–3903 条。依据体检 `t231/audit-web.md` 的 P1-2、P2-1。没有规则语义改动，判断、说明、PD、SRC 都没动。
+分支 `fable/234-e2e-errors`（从 main `ed6664d7` 建）。PROGRESS 第 3900–3904 条。依据体检 `t231/audit-web.md` 的 P1-2、P2-1。没有规则语义改动，判断、说明、PD、SRC 都没动。
 
 结论：
 
-- 新夹具第一次运行就抓到一个真问题：`/malaysia/policy` 每次打开都水合失败（React #418），已用最小改动修好。其余页面和用例没有未捕获报错，也没有停在错误页，没有加白名单。
+- 新夹具第一次运行就抓到一个真问题：`/malaysia/policy` 每次打开都水合失败（React #418），已修好。第 1 轮审核后，国籍名改为固定名称表，不再依赖 ICU 数据。其余页面和用例没有未捕获报错，也没有停在错误页，没有加白名单。
 - 游戏 e2e 改为在开局那一刻固定种子，12 份游戏 spec 两次运行的整季事件链逐一相同；快进改为按 45 秒预算推进。brief 写的"开局并关掉开场卡片后写死 randomState"我先用游戏包模拟核对过，做不到"每次事件链一样"，所以改了做法，理由见第 1 节第 3 个提交。
 
 ## 1. 做了什么（按 commit 列）
@@ -23,6 +23,7 @@
   - 中文只有 HK、MO 两个名字变化，变成 Chrome 用户现在看到的"香港""澳门"。
   - 英文只在切换语言后由客户端渲染，不会遇到水合。英文短名会把 US 变成"US"、MM 变成"Myanmar"，所以英文保持长名。
 - 没有加单元测试：单元测试跑在 Node 里，看不出 Node 与浏览器的差别。守住它的是 e2e：`site.spec.ts` 的 `/malaysia/policy renders`、无障碍扫描这一页，以及新夹具。
+- 第 1 轮审核指出：短名仍然依赖各浏览器的 ICU 数据，Safari、Firefox 可能给出别的中文短名。已改为固定名称表，见本节最后一个提交（PROGRESS 3904）。
 
 ### `9bf1fd1c` Test：e2e 收集页面报错并识别错误页，页面用例断言本页标题（PROGRESS 3901）
 
@@ -79,9 +80,22 @@
 
   加拿大、美国原来就是精确值，没动。
 
-### 本提交 Docs：任务 234 报告（PROGRESS 3903）
+### `2131a6e5` Docs：任务 234 报告（PROGRESS 3903）
 
 - 本报告。
+
+### 本提交 Fix：马来西亚政策页国籍名改用固定名称表（第 1 轮审核，PROGRESS 3904）
+
+- 第 1 轮审核的风险：上一版的短名只核对了 Node 与 Chrome。Safari（含 iPhone）、Firefox 的 ICU 若给出不同的中文短名，这一页照样水合失败，而且每次打开都上报一次。
+- 改法：国籍名不再经 `Intl.DisplayNames`，统一取 i18n 里的固定名称表。
+  - 表放在 `apps/web/i18n/countries/malaysia.ts`，紧接同一张表的栏目名 `my.param.*` 之后。键为 `my.nationality.<代码>`，中英文各 42 条。
+  - 这 42 个代码是参数文件里两张表（永久居留押金、保证金含 MDEC 表）与 DE Rantau 不受理国籍用到的全部代码。"无国籍"照旧取 `my.form.stateless`。
+  - 名称取改前 Chrome 的显示：中文港、澳为"香港""澳门"，其余与现在中文界面一致；英文也与 Chrome 用户现在看到的一致，例如 "Hong Kong""Macao""Myanmar (Burma)"。
+  - 英文也用这张表。`myEn` 的类型要求与 `myZh` 同键，所以英文本来就要写；统一后这一页不再有任何依赖 ICU 数据的名字。
+  - `apps/web/lib/malaysia-policy.ts` 的 `country()` 改为 `t('my.nationality.<代码>')`，删掉 `Intl.DisplayNames`。
+- 新的失败方式与守护：以后参数文件若加了新国家而名称表没加，表里这一格会是空的，类型检查拦不住，因为键是拼出来的。
+  - 所以在 `malaysia.test.tsx` 现有的"政策页显示嵌套参数"用例（中英各一）里加一条：每个参数展示出来的值都不是 undefined。
+  - 证明有用：临时把 `my.nationality.MO` 改名，中英两例都失败，报 `prDepositRm: expected [...] to not include undefined`；改回后通过。
 
 ## 2. 怎么验证的
 
@@ -159,14 +173,24 @@
   - Service Worker 离线用例，它逐页打开全部 86 页。
   - 修复前的 run1 里，只有 `/malaysia/policy` 报错。
 - 代码：这两类页面用到 ICU 数据的地方，只有下面三种。
-  - 地区名（`Intl.DisplayNames`）：只有马来西亚政策页，已修。别处的地区名都在问卷里，只在客户端渲染。
+  - 地区名：只有马来西亚政策页用过 `Intl.DisplayNames`，现已改为固定名称表（3904）。别处的地区名都在问卷里，只在客户端渲染。
   - 数字格式：各国参数表里金额的千位分隔、两位小数，以及百分比。
   - 德国 i18n 模块加载时算的 en-GB "月份 年份"。
   - 我取了这些写法的 107 个样例值，在 Node 与 Chrome 两边逐一比对，全部相同。
 - 这两类页面渲染时都不取当天日期（`today()` 只用在问卷草稿和"我的进度"的条目里），所以不会因为构建日与访问日不同而出现同类问题。
 - 统筹提到 GitHub Pages 上出现过"An unknown error occurred when fetching the script"。本机各次运行里夹具没有收到这条，按约定留给任务 238。
 
-### 2.5 截图基线
+### 2.5 第 1 轮审核的修改（3904）
+
+- Node 渲染与改前 Chrome 的比对：
+  - 用临时 vitest 文件（跑完已移到 `<scratchpad>`），从 `displayParameter` 取出两张表与 DE Rantau 的全部国籍名，中英各得 43 个：改前 Chrome 显示的 42 个名字全部在内，一字不差，另一个是"无国籍"／"Stateless"。
+  - 构建出的静态页 `malaysia/policy.html` 就是 Node 的渲染。42 个中文名都在其中：41 个各占一格，以色列在 DE Rantau 那一格的文字里；"中国香港特别行政区""中国澳门特别行政区"都没有出现。
+- `malaysia.test.tsx` 79 例通过，包括新加的检查。
+- `pnpm --filter web lint`、`pnpm --filter web typecheck`、`pnpm --filter e2e typecheck` 通过。
+- 基线：web 的基线用例（`baselines:update` 用的同一组：`compat.test`、`source-page-links`、`greece`、`united-states`，只跑不更新）367 例通过，快照无变化。engine、game 没有改动，所以没跑 `baselines:update`。
+- e2e：用锁构建后跑 `site.spec` 与 `a11y.spec`，116 例全部通过。其中有 `/malaysia/policy renders`、无障碍扫描这一页，以及打开全部 86 页的 Service Worker 离线用例。
+
+### 2.6 截图基线
 
 - 没有改 `apps/e2e/tests/__screenshots__`。
 - 本机按配置不比截图；基线在 Linux 上生成，只在 CI 比较。
@@ -178,13 +202,13 @@
 - 没有泛化 `patchSave`，也没有在开局后写 randomState。理由见第 1 节第 3 个提交。
 - 夹具没用 `page.on('pageerror')`，统一用 context 的 `weberror`。事件相同，覆盖面更大。
 - 夹具不看 `console.error`。被错误边界接住的错误只进 `console.error`，这种情况由错误页标题检查兜住。
-- 马来西亚地区名只在 Chrome 159 与 Node 26.15 上核对过；Safari、Firefox 的短名没有核对。
+- 马来西亚国籍名改为固定名称表后，不再依赖浏览器；Safari、Firefox 上没有实际打开过这一页。
 - 体检报告说 CI 上葡萄牙快进出过 5 次事，具体卡在哪张卡仍不知道：当时没有 trace，新种子下的事件链也与当时不同。以后若再出事，新 helper 的报错会带出那张卡的文字。
 - 种子模拟用的是放在 `packages/game/test` 的临时 vitest 文件，跑完已移到 `<scratchpad>`，没有提交。
 
 ## 4. 发现与建议（范围外，不实现）
 
-- `Intl.DisplayNames` 另外还用在英国问卷的国籍列表、澳大利亚问卷、马来西亚问卷。这几处都只在客户端渲染，没有水合问题，但显示的名字随环境不同：Chrome 显示"香港"，Node 显示"中国香港特别行政区"，其他浏览器未核对。若希望各浏览器一致，要由产品决定用哪套名字，再改成固定的名称表。
+- 马来西亚政策页已不再用 `Intl.DisplayNames`。它还用在英国问卷的国籍列表、澳大利亚问卷与马来西亚问卷：这几处都只在客户端渲染，没有水合问题，但显示的名字随环境不同（Chrome 显示"香港"，Node 显示"中国香港特别行政区"，其他浏览器未核对）。若希望各浏览器一致，要由产品决定用哪套名字，再像政策页这样改成固定的名称表。
 - 静态导出的页面若要渲染依赖 ICU 数据的文字（地区名、语言名、按语言格式化的日期等），都会遇到同类问题，建议避免。这类问题单元测试看不出来，只能靠 e2e 夹具发现。
 - 本机没有 Playwright 自带的浏览器，2.1 的配置只放在 `<scratchpad>`。若希望各实现者在本机跑 e2e 的方式一致，可以二选一：一次性运行 `pnpm --filter e2e exec playwright install chromium`（需要下载），或者把用 `channel: 'chrome'` 跑的办法写进文档。
 - 遇到错误页时，夹具的标题检查用 `toHaveCount(0)`，要等满 15 秒才失败。只影响失败的用例，所以没改。
