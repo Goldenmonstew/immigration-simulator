@@ -1480,7 +1480,7 @@ export const sourcePages: Record<
   ],
   'SRC-509': [
     [
-      /Husband \/ Wife to Citizen|^Permohonan Baru/,
+      /^Permohonan Baru/,
       'https://www.imi.gov.my/index.php/permohonan-baru-isteri-atau-suami-kepada-warganegara/',
     ],
     [

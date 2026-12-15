@@ -3577,7 +3577,7 @@ reg. 1(2) 2022-03-16 起施行；附表三 V(vii)、(viia) 英文本 p5–6（�
 
 ### SRC-509 马来西亚 · 移民局 Long-Term Social Visit Pass 页与公民配偶新申请、续签
 
-LTSVP 页定位用 Introduction 与 Conditions and Regulations for Permission to Work（Spouse of a Malaysian Citizen）；新申请页为马来文"Permohonan Baru Isteri Atau Suami Kepada Warganegara"文件清单及注；续签页为英文清单。
+LTSVP 页定位用 Introduction、Conditions and Regulations for Permission to Work（Spouse of a Malaysian Citizen）与按类别列出的 Husband / Wife to Citizen 清单（"Latest Affidavit – the marriage exists and is still valid"，新申请页没有这一项）；新申请页为马来文"Permohonan Baru Isteri Atau Suami Kepada Warganegara"文件清单及注；续签页为英文清单。
 
 - `policy-sources/2026-11-24-my-imi-ltsvp-en.html` → <https://www.imi.gov.my/index.php/en/main-services/pass/visitor-pass/social-visit-pass/long-term-social-visit-pass/>
 - `policy-sources/2026-12-01-my-imi-spouse-new-application-ms.html` → <https://www.imi.gov.my/index.php/permohonan-baru-isteri-atau-suami-kepada-warganegara/>
