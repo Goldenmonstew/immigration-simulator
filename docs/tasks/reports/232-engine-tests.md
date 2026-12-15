@@ -1,8 +1,8 @@
 # 任务 232 报告：引擎与政策数据测试补强（体检 P1-1、P2-1、P2-2、P2-3、P2-6）
 
-分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3888 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目。
+分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3889、3950–3955 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目；第 1 轮审核（统筹）要求的五条修正见第 1 节末"第 1 轮审核修正"。
 
-除一处中英数字比对查出的真实不一致（澳洲 AU-PARTNER-onshore-status 的英文说明，见第 2 个 commit）外，没有改变任何输出：英国 15 条规则的中文标题只改模板，逐字不变；其余都是测试。没有新增 PD。
+第 1 轮审核前，除一处中英数字比对查出的真实不一致（澳洲 AU-PARTNER-onshore-status 的英文说明，见第 2 个 commit）外，没有改变任何输出：英国 15 条规则的中文标题只改模板，逐字不变；其余都是测试。第 1 轮审核后按要求另改了两类中文文案（"N 月"表示期间的改为"N 个月"，日本补"第22条の6"）；改革栏年数改取参数，输出仍逐字节不变。没有新增 PD。
 
 ## 1. 做了什么（按 commit 列）
 
@@ -86,6 +86,49 @@
 
 - 本报告。
 
+### 第 1 轮审核修正（按 commit 列）
+
+#### `da060a64` Refactor：改革栏说明里写死的路径年数改从参数取（审核 1，PROGRESS 3889）
+
+- `rules/es-*.ts` 共 38 行（commit 信息误写为 37 行），中英都写死的年数改取 Earned Settlement 参数：
+  - es-contribution 15 行：5、10、20 年路径（`pathwayYears5/10/20`），"7 年中 5 年"（`bestYears10Year`），公共资金那条的 20 年（文件里已有的 `fallback`）。
+  - es-requirements 10 行：20 年路径，非法入境加 10 年（`illegalEntryAdditionalYears`）。
+  - es-protection 3 行：非法入境加 10 年，Safe and Legal 5 年路径（`protectionPathwayYearsSafeAndLegal`）。
+  - es-residence 2 行：10 年或 20 年路径。
+  - es-transitional 8 行："保留 5 年合格期"用文件里已有的 `YEARS`（`pathwayYears5`）。
+- 另含 `evaluate.ts` 非法入境短路提示的同类 2 行（"20 年路径或额外加 10 年"）。它不在 `rules/` 下，是反证时发现的同一类问题，一并改了。
+- 没有改的（改了会变输出，或不是改革参数）：
+  - 英文写成单词的两处 "five-year pathway"（es-contribution、es-protection；这两句的中文数字已取参数），以及 es-requirements 中英都写成汉字或单词的"三年路径"／"three-year pathway"。
+  - es-residence 遗留安排的"继续按现有安排 5 年定居"／"after five years"：说的是现行安排，不随改革参数。
+  - p15 原话"至少 3 年"，"第 1 章""第 7 章"等章节号，现行路线名"十年伴侣路线"／"10-year Appendix FM partner route"。
+
+#### `31a6f589` Chore：`baselines:update` 三步都加 `--testTimeout=60000`（审核 4，PROGRESS 3950）
+
+- 根 `package.json` 的 web、engine、game 三步都加，与各包 `test` 脚本一致。
+
+#### `644f066e` Test：英国 70 例中英比对另比结构（审核 5，PROGRESS 3951）
+
+- `bilingual.test.ts`：每条路径的 id、status、earliestDate，与每个检查的 id、status、kind、fee，中英两次运行须完全相同；用例名改为 "has the same structure, dates and figures in both locales"。其他国家已有的结构比对不变。
+
+#### `f2b100c7` Fix：中文表示期间的"N 月"改为"N 个月"（审核 2，PROGRESS 3952）
+
+- grep 引擎与参数全部中文文案里"数字或插值 + 月"共 23 处，表示期间的 6 处改为"个月"：
+  - 加拿大 CA-R57（`canada-full/atlantic.ts`）：当地居住 16 个月。
+  - 德国 DE-C19-months（`germany-mobility.ts`）：期限为 21–27 个月，已确认 … 个月，计入待核月份后至多 … 个月（3 处）。
+  - 希腊 LT-07（`greece-settlement.ts`）：获批后连续离欧满 … 个月；前蓝卡特别注记可连续离欧 … 个月（2 处）。
+- 其余 17 处是日历月，没动：如"11 月新规""2 月 29 日""2026 年 12 月起提交"、勃兰登堡"… 年 … 月初起"、日本"前一年 2 月"。
+- `germany-mobility.test.ts` 断言旧写法的 13 行（16 处）同步改。英文不变。
+
+#### `2860c2ce` Fix：日本 jp.pr.revocation-outcome 中文补"第22条の6"（审核 3，PROGRESS 3953）
+
+- 第二句改为"法务大臣拟依据第8或第9号取消时，按第22条の6，原则上依职权变更为其他在留资格……"，与英文 "Article 22-6 calls for conversion to another status" 一致。英文不变。
+
+#### `77b4ea70` Test：重算日本、德国、希腊网页基线（PROGRESS 3954）
+
+- 只有 zh-CN 哈希变化，共 13 个快照，逐项见第 2 节"第 1 轮审核修正的验证"。
+
+#### 本提交 Docs：报告补第 1 轮审核修正（PROGRESS 3955）
+
 ## 2. 怎么验证的
 
 ### 输出不变
@@ -151,9 +194,38 @@
   - 测试：error-report 3、policy-data 86、engine 8,248（另跳过 1；比体检时的 8,170 多 78 个）、game 1,633、web 5,317、scripts 34，全部通过。
   - web build：96 页。
 
+### 第 1 轮审核修正的验证
+
+- 审核 1（年数取参数）：
+  - 逐字节不变：把 `textFor` 临时改为同时记下每次调用的中英两段文字，改前改后各跑一次同一组测试（es-* 6 个、bilingual、golden、evaluate、aggregate、short-circuit、uk-hc791-215、skilled-worker-settlement-191、country-result，另加一个只为走到 Safe and Legal 非法入境分支的临时用例，不提交）。去重后各 3,880 对，逐字节相同。改动的每一句改前都在记录里出现过。
+  - 反证：把 `pathwayYears5/10/20`、`illegalEntryAdditionalYears`、`bestYears10Year`、`protectionPathwayYearsSafeAndLegal` 临时改成别的值再跑。旧代码有 53 对文字停在旧年数，新代码 0 对。剩下 9 对含"20 年路径"的来自没改的 `protectionPathwayYearsCore`，属正常。
+  - 英国 33 个默认语言快照在 `baselines:update` 中不变。
+- 审核 2（"个月"）：
+  - 只把三处源文件临时改回：`source-page-links` 的 de、gr 两个新快照失败；`germany-mobility.test.ts` 20 个用例失败。
+  - 同时换回 main 的快照，de、gr 用例全部通过。可见德国、希腊的快照变化只来自这一改动。
+  - 加拿大 CA-R57 没有快照或测试覆盖中文说明（网页基线的加拿大档案不含 AIP）。
+- 审核 3（日本条文号）：
+  - 只把这一句临时改回：日本 11 个新快照失败（`japan-task172-compat` 10 个，`source-page-links` 1 个）。
+  - 同时换回 main 的快照，日本 22 个用例全部通过。可见日本的快照变化只来自这一改动。
+- 审核 4（时限）：
+  - `japan-task172-compat.test.ts` 按默认 5 s 跑："game ending: engineer" 超时失败（17 过 1 败）。
+  - 加 `--testTimeout=60000` 后 18 个全部通过。
+  - 改后的 `pnpm baselines:update` 经排队脚本一次跑完，退出码 0：web 12 个文件 367 个，engine 33 个，game 4 个。
+- 审核 5（结构）：
+  - 英文运行时把 ES-KOL 的状态改成 UNKNOWN：70 例中 67 例失败。
+  - 英文运行时去掉路径最早日期：61 例失败。
+  - 英文运行时去掉学生资金检查的 kind：0 例失败。70 例里没有学生，英国检查也都没有 fee，所以 kind、fee 两项今天的用例比不到；id、status、earliestDate 有效。
+- 基线（`pnpm baselines:update` 经排队脚本）：13 个快照变化，都只有 zh-CN 哈希，en 与其他国家零差异。
+  - `source-page-links.test.ts.snap`：
+    - "baseline de / old draft and share assessment / de"：德国 DE-C19-months。
+    - "baseline gr / old draft and share assessment / gr"：希腊 LT-07。
+    - "baseline jp / old draft and share assessment / jp"：日本 jp.pr.revocation-outcome。
+  - `japan-task172-compat.test.ts.snap`：18 项中 10 项，都是含永住路径的用例，只有 zh-CN 一组哈希变化。分别是 combined with deemed re-entry、game ending: engineer、game ending: spouse、general at commencement、general before commencement、inactive family stay evidence、pending, included at filing、permanent residence via family、permanent resident，以及 game save and ending link 的 result（中文结果）。
+- 全量门禁（第 1 轮修正后，经排队脚本，在新快照提交前的工作区上跑）：退出码 0。lint、typecheck 6 个包通过；测试 error-report 3、policy-data 86、engine 8,248（另跳过 1）、game 1,633、web 5,317、scripts 34 全部通过；web build 96 页。
+
 ## 3. 没做或没验证的
 
-- 体检 P1-1 (c) 还建议共用断言一并比较 id、status、kind、fee、earliestDate。brief 只要求日期与数字，没有加；各国已有用例多数已比 id 与 status。
+- 体检 P1-1 (c) 还建议共用断言一并比较 id、status、kind、fee、earliestDate。第 1 轮审核后已为英国 70 例补上（`644f066e`）；其他国家按审核要求保持各自已有的结构比对。
 - 没有比 assumptions 与 `notChecked`（体检建议不比 assumptions）。
 - 其他国家只接在已有的双语用例上，多为空白问卷或单一请求。问卷填得较全时说明里的金额、日期，只有英国 70 例与美国 58 例覆盖。
 - 体检提到新静态测试"可以顺带取代"马来西亚那条与 `rules.test.ts` 逐条规则的 PD 检查。没有删：马来西亚那条还钉住 PD-400–439 的编号段，brief 也没要求删。
@@ -162,9 +234,9 @@
 
 ## 4. 发现与建议（范围外，不实现）
 
-1. 改革栏 `rules/es-*.ts` 还有约 44 行中英文都写死路径年数（体检 P1-1 的"根本改法"，如 `es-contribution.ts` 的"可走 5 年路径／the 5-year pathway is available"）。两种语言一起写死，比对测试抓不到；Earned Settlement 规则落地改参数时要一并改为取参数。
-2. 中文里"N 月"有两种用法：日历月（加拿大 CA-R30"11 月新规"），以及期间（加拿大 CA-R57"当地居住 16 月"、德国 DE-C19-months"21–27 月"），期间通常写"N 个月"。建议期间统一写"个月"（文案改动）。
-3. 日本 jp.pr.revocation-outcome：英文第二句写 "Article 22-6 calls for conversion"，中文同一句没有写出"第22条の6"。属于译文省略，不影响事实，可顺手补齐。
+1. 【已在本任务处理：`da060a64`，见第 1 节"第 1 轮审核修正"】改革栏 `rules/es-*.ts` 还有约 44 行中英文都写死路径年数（体检 P1-1 的"根本改法"，如 `es-contribution.ts` 的"可走 5 年路径／the 5-year pathway is available"）。两种语言一起写死，比对测试抓不到；Earned Settlement 规则落地改参数时要一并改为取参数。
+2. 【已在本任务处理：`f2b100c7`】中文里"N 月"有两种用法：日历月（加拿大 CA-R30"11 月新规"），以及期间（加拿大 CA-R57"当地居住 16 月"、德国 DE-C19-months"21–27 月"），期间通常写"N 个月"。建议期间统一写"个月"（文案改动）。
+3. 【已在本任务处理：`2860c2ce`】日本 jp.pr.revocation-outcome：英文第二句写 "Article 22-6 calls for conversion"，中文同一句没有写出"第22条の6"。属于译文省略，不影响事实，可顺手补齐。
 4. 美国 US-C36-HEALTH：英文 "COVID-19 vaccination"，中文"新冠疫苗"，数字比对会把 19 当作差异。以后比对覆盖不利请求时，可把中文写成"COVID-19 疫苗"，或在比对里排除病名。
-5. `pnpm baselines:update` 的 web 一步没有带 `--testTimeout`，按 vitest 默认 5 s 超时。`japan-task172-compat` 的 "game ending: engineer" 单独跑约 5.2 s（"game ending: spouse" 约 4.2 s），本机两次都超时，`&&` 后的 engine、game 两步因此不跑。建议在根 `package.json` 的这一步加 `--testTimeout=60000`（与 web 的 `test` 脚本一致）。
+5. 【已在本任务处理：`31a6f589`，三步都加】`pnpm baselines:update` 的 web 一步没有带 `--testTimeout`，按 vitest 默认 5 s 超时。`japan-task172-compat` 的 "game ending: engineer" 单独跑约 5.2 s（"game ending: spouse" 约 4.2 s），本机两次都超时，`&&` 后的 engine、game 两步因此不跑。建议在根 `package.json` 的这一步加 `--testTimeout=60000`（与 web 的 `test` 脚本一致）。
 6. SRC-304 的 I-864P 快照：正文开头另有一张不带地区标题的表（2 人 $19,720／$24,650，似为 2023 年数），其后才是 2026 年 48 州表（2 人 $21,640／$27,050，与参数一致）。不影响本任务，来源检查时可留意。
