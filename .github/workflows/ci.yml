@@ -87,11 +87,13 @@ jobs:
       - run: pnpm build
       - run: pnpm --filter e2e exec playwright install --with-deps chromium
       - run: pnpm e2e
-      - if: failure()
+      # Also kept when the run passes: a test that failed once and passed on
+      # the retry leaves its trace only here.
+      - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: e2e-results
           path: |
             apps/e2e/playwright-report
             apps/e2e/test-results
-          retention-days: 7
+          retention-days: 3
