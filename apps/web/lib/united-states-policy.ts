@@ -192,7 +192,8 @@ function catalogue() {
       rules.set(check.id, rule);
     });
   }
-  return [...rules.values()].sort((a, b) => a.id.localeCompare(b.id));
+  // 'en': every browser must keep the static page's order (React #418).
+  return [...rules.values()].sort((a, b) => a.id.localeCompare(b.id, 'en'));
 }
 
 const set: PolicyRuleSet = {

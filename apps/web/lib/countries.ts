@@ -1,6 +1,6 @@
 // Generated from Unicode CLDR 46.0.0 supplemental/codeMappings.json:
 // ISO 3166-1 alpha-3 country codes and their alpha-2 region codes, without
-// private-use, grouping or deprecated codes. Names come from Intl.DisplayNames.
+// private-use, grouping or deprecated codes. Names: country-name-table.ts.
 export const COUNTRY_ALPHA2: Record<string, string> = {
   ABW: 'AW',
   AFG: 'AF',

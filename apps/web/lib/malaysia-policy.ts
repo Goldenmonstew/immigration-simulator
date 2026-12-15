@@ -13,6 +13,7 @@ import {
 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import type { myZh } from '../i18n/countries/malaysia';
+import { COUNTRY_NAMES } from './country-name-table';
 import { MY_TARGETS, myPathwayByTarget } from './malaysia-fields';
 import {
   withPolicySources,
@@ -261,6 +262,7 @@ function catalogue(
     );
   }
   // A condition titled differently on different routes lists every title.
+  // 'en': every browser must keep the static page's order (React #418).
   return [...rules.values()]
     .map(({ titles: [zh, en], ...rule }): RuleMeta => ({
       ...rule,
@@ -268,7 +270,7 @@ function catalogue(
       titleEn: [...en].join(' / '),
       pendingDetails: rule.pendingDetails.sort(),
     }))
-    .sort((a, b) => a.id.localeCompare(b.id));
+    .sort((a, b) => a.id.localeCompare(b.id, 'en'));
 }
 
 const set: PolicyRuleSet = {
@@ -503,16 +505,10 @@ function displayParameter(
       : unit === 'percent'
         ? `${value}%`
         : `${unit === 'rm' ? 'RM' : 'USD'}\u00a0${value.toLocaleString(locale)}`;
-  // Fixed names (i18n), not Intl.DisplayNames: the static page is rendered by
-  // Node, and a browser's ICU data can name a region differently (Chrome does
-  // for Hong Kong and Macao), so the page failed to hydrate (React #418).
   const country = (code: string) =>
-    t(
-      code === 'stateless'
-        ? 'my.form.stateless'
-        : (`my.nationality.${code}` as TranslationKey),
-      locale,
-    );
+    code === 'stateless'
+      ? t('my.form.stateless', locale)
+      : COUNTRY_NAMES[locale][code];
   const value = (values as Record<string, { value: unknown }>)[name]
     ?.value as Record<string, number | string | Record<string, number>>;
   const shown = (layout: Record<string, Field>) =>

@@ -115,6 +115,7 @@ test('the Australia machine imports only Australian and shared pure modules', ()
     'lib/australia-fields.ts',
     'lib/australia-machine.ts',
     'lib/australia-rule-sets.ts',
+    'lib/country-name-table.ts',
     'lib/dates.ts',
     'lib/machine.ts',
     'lib/source-link.ts',

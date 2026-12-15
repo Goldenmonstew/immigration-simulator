@@ -892,28 +892,12 @@ test.each(['zh-CN', 'en'] as const)(
     const hint = html.match(
       new RegExp(`<p id="${id}-hint"[^>]*>([^<]*)</p>`),
     )?.[1];
-    // SRC-200 vol. 1, reg 1.03, "Pacific-regional country" (a)–(m).
-    const codes = [
-      'FM',
-      'FJ',
-      'KI',
-      'NR',
-      'PW',
-      'PG',
-      'MH',
-      'WS',
-      'SB',
-      'TL',
-      'TO',
-      'TV',
-      'VU',
-    ];
-    const names = new Intl.DisplayNames([locale], { type: 'region' });
-    const countries = codes.map((code) => names.of(code));
+    // SRC-200 vol. 1, reg 1.03, "Pacific-regional country" (a)–(m), by the
+    // names Chrome 159 showed (task 240).
     expect(hint).toContain(
       locale === 'en'
-        ? `reg 1.03: ${countries.slice(0, -1).join(', ')} and ${countries.at(-1)}.`
-        : `reg 1.03 所列签发国判断：${countries.join('、')}。`,
+        ? 'reg 1.03: Micronesia, Fiji, Kiribati, Nauru, Palau, Papua New Guinea, Marshall Islands, Samoa, Solomon Islands, Timor-Leste, Tonga, Tuvalu and Vanuatu.'
+        : 'reg 1.03 所列签发国判断：密克罗尼西亚、斐济、基里巴斯、瑙鲁、帕劳、巴布亚新几内亚、马绍尔群岛、萨摩亚、所罗门群岛、东帝汶、汤加、图瓦卢、瓦努阿图。',
     );
   },
 );
