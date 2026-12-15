@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { en } from '../../web/i18n/en';
 import { zhCN } from '../../web/i18n/zh-CN';
@@ -184,6 +185,10 @@ test('Germany questionnaire, result, what-if comparison, share link, and saved s
   // The settlement route's projected date, and the naturalisation route's
   // date on its time requirements alone.
   await expect(result.locator('time[datetime="2027-05-23"]')).toHaveCount(2);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+  ).toEqual([]);
   const originalText = await result.innerText();
 
   // Save scenario and verify persistence across reload
