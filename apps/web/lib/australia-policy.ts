@@ -186,7 +186,7 @@ export const australiaPolicy = withPolicySources({
       sources: [
         ...v.effectiveFrom.sources,
         { srcId: 'SRC-214', locator: 'Core Skills Income Threshold' },
-        { srcId: 'SRC-221', locator: 'Current visa pricing' },
+        { srcId: 'SRC-221', locator: 'Current visa pricing table' },
       ],
     },
     {

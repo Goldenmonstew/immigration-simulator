@@ -1659,33 +1659,33 @@ Salary requirements 小节列出适用财年的 CSIT、AMSR 与保证年收入�
 
 ## SRC-215 内政部入籍面试与考试
 
-About the test 与 Pass the test 小节列出考试题数、价值观题和及格要求。
+Citizenship test 小节列出考试题数、价值观题和及格要求。
 
 ## SRC-216 内政部新西兰公民直接入籍指引
 
-Direct pathway to Australian citizenship 小节解释 SCV 持有人的永久居留起算。
+Applying for Australian citizenship 小节解释 SCV 持有人的永久居留起算。
 
 ## SRC-217 内政部 Form 1298i（07/26）
 
-p1–2 列出入籍费用、优惠卡与豁免，页码按 PDF 物理页序。
+p1 列出入籍费用、优惠卡与豁免（全文 1 页），页码按 PDF 物理页序。
 
 - `policy-sources/2026-11-23-au-immi-citizenship-form1298i.pdf` → <https://immi.homeaffairs.gov.au/form-listing/forms/1298i.pdf>
 
 ## SRC-218 内政部 Significant Cost Threshold
 
-Significant healthcare and community service costs 小节解释 MOC 的评估期限及费用门槛。
+Significant healthcare and community service costs 小节给出费用门槛，How the SCT is used to determine if a visa applicant meets the health requirement 小节解释 MOC 的评估期限。
 
 ## SRC-219 内政部 Health waiver
 
-Health waiver 小节说明 PIC 4007 的个案审查和不可豁免的健康条件。
+Overview 小节列出不可豁免的健康条件，How we exercise health waivers 小节说明 PIC 4007 的个案审查。
 
 ## SRC-220 内政部签证品格审查
 
-Police certificates 与 Character requirements 小节说明刑事记录、警方证明和审查程序。
+Character considerations、When you apply 与 Police certificates 小节说明刑事记录、审查程序和警方证明。
 
 ## SRC-221 内政部签证费率
 
-Current visa pricing 提供费用入口，法定费率按 SRC-200 Schedule 1 和 reg 2.12C 核对。
+Current visa pricing table 小节提供费用入口，法定费率按 SRC-200 Schedule 1 和 reg 2.12C 核对。
 
 ## SRC-225 内政部技术移民职业评估
 

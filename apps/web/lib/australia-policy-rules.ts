@@ -150,7 +150,7 @@ const extraSources: Record<string, SourceRef[]> = {
     { srcId: 'SRC-065', locator: 'Eligibility → Visa requirements' },
   ],
   'AU-FEES-APPLICATION': [
-    { srcId: 'SRC-221', locator: 'Current visa pricing' },
+    { srcId: 'SRC-221', locator: 'Current visa pricing table' },
   ],
 };
 

@@ -512,7 +512,7 @@ function employerChecks(id: EmployerPath, r: AuFullRequest) {
         ? `The CSIT for this nomination date is AUD ${threshold.salary} in guaranteed monetary earnings.`
         : 'Confirm the nomination lodgement date and the published CSIT for that year.',
       'SRC-214',
-      'Core Skills Income Threshold → ENS nominations',
+      'Core Skills Income Threshold, ENS nominations by date lodged',
     ),
     check(
       id + '-market-salary',

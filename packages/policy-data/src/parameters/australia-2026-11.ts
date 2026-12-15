@@ -453,7 +453,7 @@ export const auFamilyParameters = {
   },
   citizenshipTest: {
     value: { total: 20, pass: 15, values: 5, minutes: 45 },
-    sources: [{ srcId: 'SRC-215', locator: 'About the test; Pass the test' }],
+    sources: [{ srcId: 'SRC-215', locator: 'Citizenship test' }],
   },
   sentenceBarYears: {
     value: 2,
@@ -474,7 +474,7 @@ export const auFamilyParameters = {
   scvFrom: {
     value: '2023-07-01',
     sources: [
-      { srcId: 'SRC-216', locator: 'Direct pathway to Australian citizenship' },
+      { srcId: 'SRC-216', locator: 'Applying for Australian citizenship' },
     ],
   },
 };
@@ -504,7 +504,12 @@ export const auPublicCriteria = {
   },
   healthCost: {
     value: 86000,
-    sources: [{ srcId: 'SRC-218', locator: 'Significant cost threshold' }],
+    sources: [
+      {
+        srcId: 'SRC-218',
+        locator: 'Significant healthcare and community service costs',
+      },
+    ],
   },
   documentRefusalYears: {
     value: 3,
