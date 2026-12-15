@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { ENGINE_VERSION, getEngineVersion } from '../src/index';
 
@@ -18,122 +18,27 @@ test('exports the residence helpers the iOS app reads from the package entry', a
   expect(entry.countsForSkilledWorker).toBe(shared.countsForSkilledWorker);
 });
 
-// The modules and packages an entry reaches through value imports.
+// The iOS app bundles one country at a time from the package's per-country
+// entries, so each may reach only its own modules and parameter files, which
+// are named after the country, and three shared modules. A new entry is
+// checked without a list here.
+const { resolve } = createRequire(import.meta.url);
+const { exports } = JSON.parse(
+  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+) as { exports: Record<string, string> };
+const countries = Object.keys(exports)
+  .filter((name) => name !== '.')
+  .map((name) => name.slice(2));
+
+// The files and packages an entry reaches through value imports, followed
+// into the policy-data files behind a package subpath.
 function reached(entry: string) {
-  const src = fileURLToPath(new URL('../src/', import.meta.url));
-  const seen = new Set<string>();
-  const packages = new Set<string>();
-  const visit = (file: string) => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    const code = readFileSync(join(src, file), 'utf8');
-    for (const [, type, from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms,
-    )) {
-      if (type) continue;
-      if (from.startsWith('.'))
-        visit(relative(src, join(src, dirname(file), `${from}.ts`)));
-      else packages.add(from);
-    }
-  };
-  visit(entry);
-  return { files: [...seen], packages: [...packages] };
-}
-
-// The iOS app bundles one country at a time from the per-country entries.
-test('the Canada entry reaches only Canada and shared modules', () => {
-  const { files, packages } = reached('canada-full/index.ts');
-  expect(packages).toEqual(['@uk-immigration/policy-data/canada']);
-  expect(
-    files.filter((file) => !file.startsWith('canada-full/')).sort(),
-  ).toEqual(['canada.ts', 'dates.ts', 'pilot.ts', 'rule.ts']);
-});
-
-// The files and packages an entry reaches through value imports.
-function valueImports(entry: string) {
-  const src = fileURLToPath(new URL('../src/', import.meta.url));
+  const src = dirname(resolve('@uk-immigration/engine'));
   const files = new Set<string>();
   const packages = new Set<string>();
   const visit = (file: string) => {
     if (files.has(file)) return;
     files.add(file);
-    const code = readFileSync(join(src, file), 'utf8');
-    // Also side-effect imports (`import './x'`), re-exports and import().
-    for (const [, type, from] of code.matchAll(
-      /(?:^(?:import|export)\s+(type\s+)?(?:[^;]*?\bfrom\s*)?|\bimport\(\s*)['"]([^'"]+)['"]/gms,
-    )) {
-      if (type) continue;
-      if (from.startsWith('.'))
-        visit(relative(src, join(src, dirname(file), `${from}.ts`)));
-      else packages.add(from);
-    }
-  };
-  visit(entry);
-  return { files, packages };
-}
-
-test('the Ireland entry reaches only Ireland and shared modules', () => {
-  const { files, packages } = valueImports('ireland-full/index.ts');
-  expect([...packages]).toEqual(['@uk-immigration/policy-data/ireland']);
-  expect(
-    [...files].filter((file) => !file.startsWith('ireland-full/')).sort(),
-  ).toEqual(['dates.ts', 'ireland.ts', 'pilot.ts', 'rule.ts']);
-});
-
-test('the Japan entry reaches only Japan and shared modules', () => {
-  const { files, packages } = reached('japan-entry.ts');
-  expect(packages).toEqual(['@uk-immigration/policy-data/japan']);
-  expect(files.sort()).toEqual([
-    'dates.ts',
-    'japan-entry.ts',
-    'japan-full-family-stay.ts',
-    'japan-full-naturalisation.ts',
-    'japan-full-pr.ts',
-    'japan-full-reentry.ts',
-    'japan-full-revocation.ts',
-    'japan-full-shared.ts',
-    'japan-full-talent.ts',
-    'japan-full.ts',
-    'japan-trip-answers.ts',
-    'japan.ts',
-    'pilot.ts',
-    'rule.ts',
-  ]);
-});
-
-test('the Germany entry reaches only Germany and shared modules', async () => {
-  const { files, packages } = reached('germany-index.ts');
-  expect(packages).toEqual(['@uk-immigration/policy-data/germany']);
-  expect(files.filter((file) => !file.startsWith('germany')).sort()).toEqual([
-    'dates.ts',
-    'pilot.ts',
-    'rule.ts',
-  ]);
-  // The entry gives the same functions as the package entry.
-  const entry = await import('../src/index');
-  const germany = await import('../src/germany-index');
-  expect(germany.evaluateGermanyFull).toBe(entry.evaluateGermanyFull);
-  expect(germany.historicalResponsibilityApplies).toBe(
-    entry.historicalResponsibilityApplies,
-  );
-});
-
-test('the New Zealand entry reaches only New Zealand and shared modules', () => {
-  const src = fileURLToPath(new URL('../src/', import.meta.url));
-  // The parameter file behind the policy-data subpath is followed too.
-  const subpaths: Record<string, string> = {
-    '@uk-immigration/policy-data/new-zealand': fileURLToPath(
-      new URL(
-        '../../policy-data/src/parameters/new-zealand-2026-11.ts',
-        import.meta.url,
-      ),
-    ),
-  };
-  const seen = new Set<string>();
-  const packages = new Set<string>();
-  const visit = (file: string) => {
-    if (seen.has(file)) return;
-    seen.add(file);
     const code = readFileSync(file, 'utf8');
     // Side-effect imports are followed; a dynamic import fails.
     expect(code, file).not.toMatch(/\bimport\s*\(/);
@@ -144,35 +49,37 @@ test('the New Zealand entry reaches only New Zealand and shared modules', () => 
       if (from.startsWith('.')) visit(join(dirname(file), `${from}.ts`));
       else {
         packages.add(from);
-        if (subpaths[from]) visit(subpaths[from]);
+        visit(resolve(from));
       }
     }
   };
-  visit(join(src, 'new-zealand-entry.ts'));
-  expect([...packages]).toEqual(['@uk-immigration/policy-data/new-zealand']);
-  expect([...seen].map((file) => relative(src, file)).sort()).toEqual([
-    '../../policy-data/src/parameters/new-zealand-2026-11.ts',
-    'dates.ts',
-    'new-zealand-checks.ts',
-    'new-zealand-entry.ts',
-    'new-zealand-family.ts',
-    'new-zealand-full.ts',
-    'new-zealand-resident.ts',
-    'new-zealand-skilled.ts',
-    'new-zealand.ts',
-    'pilot.ts',
-    'rule.ts',
-  ]);
-});
+  visit(resolve(entry));
+  return {
+    files: [...files].map((file) => relative(src, file)),
+    packages: [...packages],
+  };
+}
 
-test('the Australia entry reaches only Australia and shared modules', () => {
-  const { files, packages } = reached('australia-index.ts');
-  expect(packages).toEqual(['@uk-immigration/policy-data/australia']);
-  expect(files.filter((file) => !file.startsWith('australia')).sort()).toEqual([
-    'dates.ts',
-    'pilot.ts',
-    'rule.ts',
-  ]);
+test.each(countries)(
+  'the %s entry reaches only its own and shared modules',
+  (country) => {
+    const { files, packages } = reached(`@uk-immigration/engine/${country}`);
+    expect(packages).toEqual([`@uk-immigration/policy-data/${country}`]);
+    expect(files.filter((file) => !file.includes(country)).sort()).toEqual([
+      'dates.ts',
+      'pilot.ts',
+      'rule.ts',
+    ]);
+  },
+);
+
+test('the Germany entry gives the same functions as the package entry', async () => {
+  const entry = await import('../src/index');
+  const germany = await import('../src/germany-index');
+  expect(germany.evaluateGermanyFull).toBe(entry.evaluateGermanyFull);
+  expect(germany.historicalResponsibilityApplies).toBe(
+    entry.historicalResponsibilityApplies,
+  );
 });
 
 test('the package entry exports the Australia entry unchanged', async () => {
