@@ -1,7 +1,11 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 import type { TranslationKey } from '../../web/i18n';
 import { zhCN } from '../../web/i18n/zh-CN';
-import { siteCountries, type CountryId } from '../../web/lib/site-countries';
+import {
+  countryPath,
+  siteCountries,
+  type CountryId,
+} from '../../web/lib/site-countries';
 
 // The first questionnaire step, shown when no draft is saved.
 const firstSteps: Record<CountryId, TranslationKey> = {
@@ -72,27 +76,63 @@ export async function dismissCards(page: Page) {
   }
 }
 
+/**
+ * Start a new game in a country's town and close its opening cards. A new
+ * game takes its seed from Date.now() (game-client.tsx), so the clock reads a
+ * fixed seed while the game starts: every run draws the same cards and events.
+ */
 export async function startGame(
   page: Page,
   name: string = '林遥',
   locale: GameLocale = 'zh-CN',
+  country: CountryId = 'uk',
 ) {
-  await page.goto('/uk/game');
-  await page.evaluate(() => {
+  await page.goto(countryPath(country, 'game'));
+  await page.evaluate((saves) => {
     for (const key of Object.keys(localStorage))
-      if (key.startsWith('uk-immigration-life')) localStorage.removeItem(key);
-  });
+      if (key.startsWith(saves)) localStorage.removeItem(key);
+  }, `${country}-immigration-life`);
   await page.reload();
   if (locale === 'en')
     await page.getByRole('button', { name: 'English' }).click();
   const start = locale === 'en' ? 'Start with ' : '和';
+  // Seed 2: every country's English HUD opens at its starting balance and
+  // every fast-forwarded quarter brings at least one card.
+  await page.evaluate(() => {
+    Date.now = () => 2;
+  });
   await page
     .getByRole('button', { name: new RegExp(`^${start}${name}`) })
     .click();
   await expect(page.locator('canvas')).toBeVisible();
+  await page.evaluate(() => {
+    Date.now = () => new Date().getTime();
+  });
   await expect(openDialog(page)).toBeVisible();
   await dismissCards(page);
   await expect(openDialog(page)).toHaveCount(0);
+}
+
+/**
+ * Fast-forward the quarter, taking each card's first choice, until the
+ * quarter summary opens. On timeout the error shows the last dialog.
+ */
+export async function fastForwardToSummary(page: Page) {
+  await page.getByRole('button', { name: /快进/ }).first().click();
+  await openDialog(page).getByRole('button', { name: '确认' }).click();
+  const dialog = openDialog(page);
+  const summary = dialog.getByRole('heading', { name: '这一季的小结' });
+  const choice = dialog
+    .getByRole('button', { disabled: false })
+    .filter({ hasNotText: /关闭|显示整句/ })
+    .first();
+  let last = '';
+  await expect(async () => {
+    if (await summary.isVisible()) return;
+    last = (await dialog.allInnerTexts()).join('\n') || last;
+    if (await choice.isVisible()) await choice.click();
+    throw new Error(`No quarter summary yet. Last dialog:\n${last}`);
+  }).toPass({ timeout: 45_000, intervals: [500] });
 }
 
 /** Rewrite the current save in place, then continue in the selected language. */

@@ -1,5 +1,11 @@
 import { expect, test, type Page } from './fixtures';
-import { dismissCards, noHorizontalScroll, walkTo } from './helpers';
+import {
+  dismissCards,
+  fastForwardToSummary,
+  noHorizontalScroll,
+  startGame,
+  walkTo,
+} from './helpers';
 
 const characters = [
   { id: 'bluecard', zh: '卡里姆·哈达德', en: 'Karim Haddad' },
@@ -7,28 +13,11 @@ const characters = [
 ] as const;
 const openDialog = (page: Page) => page.locator('dialog[open]');
 
-async function startGreeceGame(
+const startGreeceGame = (
   page: Page,
   name: string = characters[0].zh,
   locale: 'zh-CN' | 'en' = 'zh-CN',
-) {
-  await page.goto('/greece/game');
-  await page.evaluate(() => {
-    for (const key of Object.keys(localStorage))
-      if (key.startsWith('gr-immigration-life')) localStorage.removeItem(key);
-  });
-  await page.reload();
-  if (locale === 'en')
-    await page.getByRole('button', { name: 'English' }).click();
-  const start = locale === 'en' ? 'Start with ' : '和';
-  await page
-    .getByRole('button', { name: new RegExp(`^${start}${name}`) })
-    .click();
-  await expect(page.locator('canvas')).toBeVisible();
-  await expect(openDialog(page)).toBeVisible();
-  await dismissCards(page);
-  await expect(openDialog(page)).toHaveCount(0);
-}
+) => startGame(page, name, locale, 'gr');
 
 const save = (page: Page, id: string) =>
   page.evaluate(
@@ -77,22 +66,7 @@ test('fast-forwarding the first spring reaches the summary with Greek routes', a
   await expect(
     page.getByText('最早 2028-05-02 满足条件').first(),
   ).toBeVisible();
-  await page.getByRole('button', { name: /快进/ }).first().click();
-  await openDialog(page).getByRole('button', { name: '确认' }).click();
-  const summary = openDialog(page).getByRole('heading', {
-    name: '这一季的小结',
-  });
-  for (let i = 0; i < 30 && !(await summary.isVisible()); i++) {
-    const dialog = openDialog(page);
-    if (await dialog.isVisible())
-      await dialog
-        .getByRole('button', { disabled: false })
-        .filter({ hasNotText: /关闭|显示整句/ })
-        .first()
-        .click();
-    await page.waitForTimeout(500);
-  }
-  await expect(summary).toBeVisible();
+  await fastForwardToSummary(page);
   await expect(openDialog(page).getByText(/居留卡剩余/)).toBeVisible();
   await openDialog(page).getByRole('button', { name: '迎接下一季' }).click();
   await dismissCards(page);
@@ -107,8 +81,7 @@ test('the English interface shows the residence card and Greek study', async ({
   const hud = page.locator('header').filter({ hasText: 'Karim Haddad' });
   await expect(hud.getByText('Residence card: 6 months left')).toBeVisible();
   await expect(hud.getByText('Greek', { exact: true })).toBeVisible();
-  // The opening card can spend a little, so match the format, not the amount.
-  await expect(hud.getByText(/^€1\d,\d{3}$/)).toBeVisible();
+  await expect(hud.getByText('€14,000', { exact: true })).toBeVisible();
   expect(await hud.innerText()).not.toMatch(/[㐀-鿿]/);
   await walkTo(page, 'Agios Nikolaos square');
 });
