@@ -1,6 +1,7 @@
 import {
   evaluatePortugalFull,
   type CountryResult,
+  type Locale,
 } from '@uk-immigration/engine';
 import { afterEach, beforeAll, expect, test, vi } from 'vitest';
 import { ptCountry, ptShell } from '../app/portugal/game/shell';
@@ -29,13 +30,13 @@ function checkStatuses(
   expect(
     Object.fromEntries(changedChecks.map(({ id, status }) => [id, status])),
   ).toEqual(changes);
-  return assessment(result);
 }
 
 // Retain the art. 101 expectations and the restored general housing checks.
+// The task 174 test stores the baselines of these drafts.
 test.each(inputs.cases)(
-  'baseline pt / task 164 engine, old draft and share / $name',
-  ({ name, draft: captured, link, changed }) => {
+  'task 164 keeps the art. 101 and housing statuses of old drafts / $name',
+  ({ draft: captured, changed }) => {
     const draft = captured as PortugalDraft;
     vi.stubGlobal('localStorage', {
       getItem: (key: string) =>
@@ -44,33 +45,7 @@ test.each(inputs.cases)(
     });
     const stored = draftStorage(pt).draft;
     expect(stored).toEqual(draft);
-    // A new link carries the answers of the old one, except the family answers
-    // to questions that four of the cases are no longer asked.
-    const answers = linkAnswers(link);
-    const answerGroup = ['historical-ordinary', 'ordinary-art-101-4'].includes(
-      name,
-    )
-      ? 'renewal'
-      : [
-            'ari-family-renewal-pre-reform',
-            'ari-family-renewal-version-unknown',
-          ].includes(name)
-        ? 'investment'
-        : undefined;
-    if (answerGroup)
-      for (const key of [
-        'familyHousing',
-        'familyMeasures',
-        'familyKnowledgeAccepted',
-        'familyMeansWithoutSupport',
-      ])
-        delete answers[answerGroup][key];
-    expect(linkAnswers(encodeDraft(pt, stored!))).toEqual(answers);
-    const shared = ['#s=', '#draft='].map(
-      (prefix) => linkedResultDraft(pt, prefix + link)?.draft,
-    );
-    for (const read of shared) expect(read?.completed).toBe(draft.completed);
-    const output = (locale: 'en' | 'zh-CN') => {
+    for (const locale of ['en', 'zh-CN'] as const) {
       const direct = evaluatePortugalFull({
         ...draft,
         route: draft.route!,
@@ -78,12 +53,39 @@ test.each(inputs.cases)(
         trips: draft.trips!,
         locale,
       });
-      return {
-        direct: checkStatuses(direct, changed),
-        saved: checkStatuses(pt.run(stored!, locale), changed),
-        shared: checkStatuses(pt.run(shared[0]!, locale), changed),
-        legacy: checkStatuses(pt.run(shared[1]!, locale), changed),
-      };
+      checkStatuses(direct, changed);
+      checkStatuses(pt.run(stored!, locale), changed);
+    }
+  },
+);
+
+// These links are older than the ones in the task 174 test: they still carry
+// family answers to questions that are no longer asked. The cases without a
+// link have the same one there.
+test.each(inputs.cases.filter(({ link }) => link))(
+  'baseline pt / task 164 older share / $name',
+  ({ name, draft, link, changed }) => {
+    // A new link leaves those answers out.
+    const answers = linkAnswers(link!);
+    for (const key of [
+      'familyHousing',
+      'familyMeasures',
+      'familyKnowledgeAccepted',
+      'familyMeansWithoutSupport',
+    ])
+      delete answers[name.startsWith('ari-') ? 'investment' : 'renewal'][key];
+    expect(linkAnswers(encodeDraft(pt, draft as PortugalDraft))).toEqual(
+      answers,
+    );
+    const output = (locale: Locale) => {
+      const [shared, legacy] = ['#s=', '#draft='].map((prefix) => {
+        const read = linkedResultDraft(pt, prefix + link)?.draft;
+        expect(read?.completed).toBe(draft.completed);
+        const result = pt.run(read!, locale);
+        checkStatuses(result, changed);
+        return assessment(result);
+      });
+      return { shared, legacy };
     };
     expectBaseline(mergeEqual(bothLocales(output)));
   },
