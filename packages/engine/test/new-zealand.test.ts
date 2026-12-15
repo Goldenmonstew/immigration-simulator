@@ -301,6 +301,37 @@ describe('citizenship by grant (s8)', () => {
     expect(p.checks.every((c) => c.met)).toBe(true);
   });
 
+  test('1,350 days in 5 years, and not 1,349', () => {
+    // A resident from 2021-06-01 away about three months a year: each year
+    // counted back from 2026-06-01 has 270 days in New Zealand (the year
+    // with 29 February has one more day away). One more day away leaves
+    // 1,349, with every year still over 240.
+    const at = (returned: string) =>
+      pathway(
+        {
+          simulationDate: '2026-06-01',
+          residentVisa: { granted: '2021-06-01', category: 'general' },
+          permanentResidentVisa: '2023-06-01',
+          trips: [
+            { departed: '2021-09-01', returned: '2021-12-06' },
+            { departed: '2022-09-01', returned: '2022-12-06' },
+            { departed: '2023-09-01', returned: '2023-12-07' },
+            { departed: '2024-09-01', returned: '2024-12-06' },
+            { departed: '2025-09-01', returned },
+          ],
+        },
+        'NZ-CITIZENSHIP',
+      );
+    expect(at('2025-12-06')).toMatchObject({
+      status: 'MET',
+      earliestDate: '2026-06-01',
+    });
+    const short = at('2025-12-07');
+    expect(short.status).toBe('FUTURE');
+    expect(short.checks.map((c) => c.met)).toEqual([true, true, false, true]);
+    expect(short.checks[2].text).toContain('1349');
+  });
+
   test('travel days count as days in New Zealand (DIA calculator)', () => {
     // Away 2020-01-02 to 2020-05-06 (126 days): the year 2019-06-01 to
     // 2020-05-31 has 240 days. Not counting travel days it has 238, and
