@@ -17,12 +17,12 @@ const legacyDestinations = new Map(
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
-      const response = await fetch(at('/offline-pages.json'), {
-        cache: 'reload',
-      });
-      if (!response.ok)
-        throw new Error(`Offline page list: ${response.status}`);
-      const pages = await response.json();
+      const list = async (path) => {
+        const response = await fetch(at(path), { cache: 'reload' });
+        if (!response.ok) throw new Error(`${path}: ${response.status}`);
+        return response.json();
+      };
+      const pages = await list('/offline-pages.json');
       const cache = await caches.open(CACHE_NAME);
       await cache.addAll(
         [
@@ -32,9 +32,15 @@ self.addEventListener('install', (event) => {
           '/icon-512.png',
         ].map(at),
       );
-      // Initial page assets load before the worker controls the tab.
+      // Everything under /_next/static and the game's files
+      // (scripts/list-offline-assets.mjs): pages load some chunks only when
+      // needed, such as a game's client and town, so a game can start
+      // offline without having been opened online.
+      const assets = new Set((await list('/offline-assets.json')).map(at));
+      // Also each page's own assets: a page the HTTP cache kept from an
+      // earlier build (GitHub Pages allows 10 minutes) names files that are
+      // gone, and the install fails rather than keep a page that cannot run.
       // Inlined CSS lists several paths in one data-href; skip those.
-      const assets = new Set();
       for (const page of pages) {
         const html = await (await cache.match(at(page))).text();
         for (const match of html.matchAll(

@@ -1,11 +1,11 @@
-import { expect, test } from './fixtures';
+import { expect, test, type Page } from './fixtures';
 import { zhCN } from '../../web/i18n/zh-CN';
 import {
   countryPath,
   siteCountries,
   sitePagePaths,
 } from '../../web/lib/site-countries';
-import { completedDraft as draft, pageHeading } from './helpers';
+import { completedDraft as draft, pageHeading, startGame } from './helpers';
 
 test(
   'home page leads into the questionnaire',
@@ -82,6 +82,39 @@ test('the service worker keeps the site pages available offline', async ({
     page.getByRole('heading', { level: 1, name: '许可、出入境与登记' }),
   ).toBeFocused();
 });
+
+/**
+ * Open the home page and wait until the service worker controls it: its
+ * install has cached the site by then.
+ */
+async function installServiceWorker(page: Page) {
+  await page.goto('/');
+  await expect
+    .poll(() => page.evaluate(() => !!navigator.serviceWorker.controller))
+    .toBe(true);
+}
+
+// Someone who never opened a game online can start it offline: the game's
+// lazily loaded scripts and its images and maps all come from the cache.
+for (const [country, name] of [
+  ['uk', '林遥'],
+  ['my', '阿南雅·拉奥'],
+] as const) {
+  test(`the ${country} game starts on the first offline visit`, async ({
+    page,
+    context,
+  }) => {
+    await installServiceWorker(page);
+    await context.setOffline(true);
+    const failed: string[] = [];
+    page.on('requestfailed', (request) => {
+      const { pathname } = new URL(request.url());
+      if (/^\/(_next\/static|game)\//.test(pathname)) failed.push(pathname);
+    });
+    await startGame(page, name, 'zh-CN', country);
+    expect(failed).toEqual([]);
+  });
+}
 
 // review129-1 #6: a saved draft the questionnaire cannot read stays saved
 // until the user changes something.
