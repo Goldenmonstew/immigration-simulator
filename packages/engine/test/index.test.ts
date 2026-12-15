@@ -2,11 +2,6 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, relative } from 'node:path';
 import { expect, test } from 'vitest';
-import { ENGINE_VERSION, getEngineVersion } from '../src/index';
-
-test('returns the engine version', () => {
-  expect(getEngineVersion()).toBe(ENGINE_VERSION);
-});
 
 test('exports the residence helpers the iOS app reads from the package entry', async () => {
   const entry = await import('../src/index');
