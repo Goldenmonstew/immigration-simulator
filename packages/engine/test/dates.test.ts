@@ -10,8 +10,10 @@ import {
   overlapDays,
   taxYearOf,
   taxYearsBefore,
+  taxYearsFrom,
   toDay,
 } from '../src/dates';
+import { afterYears, Days, monthSpan } from '../src/pilot';
 
 describe('dates', () => {
   test('addMonths clamps to month end', () => {
@@ -51,6 +53,55 @@ describe('dates', () => {
       '2024-25',
       '2025-26',
     ]);
+  });
+
+  test('taxYearsFrom lists only whole tax years between the two dates', () => {
+    expect(taxYearsFrom('2023-04-06', '2026-11-04')).toEqual([
+      '2023-24',
+      '2024-25',
+      '2025-26',
+    ]);
+    expect(taxYearsFrom('2023-04-07', '2026-11-04')).toEqual([
+      '2024-25',
+      '2025-26',
+    ]);
+    // 2025-26 ends on 5 April 2026, so it is complete from the next day.
+    expect(taxYearsFrom('2025-04-06', '2026-04-05')).toEqual([]);
+    expect(taxYearsFrom('2025-04-06', '2026-04-06')).toEqual(['2025-26']);
+  });
+});
+
+describe('counting helpers the country engines share (pilot.ts)', () => {
+  test('afterYears turns 29 February into 1 March in a year without one', () => {
+    expect(afterYears('2024-02-29', 1)).toBe('2025-03-01');
+    expect(afterYears('2024-02-29', 4)).toBe('2028-02-29');
+    expect(afterYears('2020-01-10', 5)).toBe('2025-01-10');
+  });
+
+  test('Days counts flagged days with both ends included, within its range', () => {
+    const days = new Days('2024-01-01', '2024-01-10');
+    expect(days.count).toBe(10);
+    const flags = Array<boolean>(days.count).fill(false);
+    const total = (from: string, to: string) =>
+      days.total(
+        days.sums((i) => flags[i]),
+        from,
+        to,
+      );
+    days.mark(flags, '2024-01-03', '2024-01-05');
+    expect(total('2024-01-01', '2024-01-10')).toBe(3);
+    expect(total('2024-01-03', '2024-01-03')).toBe(1);
+    expect(total('2023-12-01', '2024-02-01')).toBe(3);
+    expect(total('2024-01-15', '2024-02-01')).toBe(0);
+    // Without an end date, days are flagged to the end of the range.
+    days.mark(flags, '2024-01-09');
+    expect(total('2024-01-01', '2024-01-10')).toBe(5);
+  });
+
+  test('monthSpan gives the fewest and most days in n months', () => {
+    expect(monthSpan(1)).toEqual([28, 31]);
+    expect(monthSpan(12)).toEqual([365, 366]);
+    expect(monthSpan(24)).toEqual([730, 731]);
   });
 });
 

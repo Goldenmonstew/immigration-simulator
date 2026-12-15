@@ -1,7 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
+import { reached } from '../../../packages/engine/test/import-graph';
 import { nzResidentParameters } from '@uk-immigration/policy-data/new-zealand';
 import { t } from '../i18n';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
@@ -116,30 +115,15 @@ function resident(
 // The machine runs in the iOS app's JavaScriptCore: no React, what-if,
 // browser API or other country, and no URL or structuredClone.
 test('the New Zealand machine imports only New Zealand and shared pure modules', () => {
-  const web = fileURLToPath(new URL('..', import.meta.url));
-  const seen = new Set<string>();
-  const packages = new Set<string>();
-  const visit = (file: string) => {
-    if (seen.has(file)) return;
-    seen.add(file);
-    const code = readFileSync(join(web, file), 'utf8');
-    // Side-effect imports are followed; a dynamic import fails.
-    expect(code, file).not.toMatch(/\bimport\s*\(/);
-    for (const [, type, , from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?(?:[^;]*?from\s+)?(['"])([^'"]+)\2;/gms,
-    )) {
-      if (type) continue;
-      if (from.startsWith('.'))
-        visit(relative(web, join(web, dirname(file), `${from}.ts`)));
-      else packages.add(from);
-    }
-  };
-  visit('lib/new-zealand-machine.ts');
-  expect([...packages].sort()).toEqual([
+  const { files, packages } = reached(
+    fileURLToPath(new URL('..', import.meta.url)),
+    'lib/new-zealand-machine.ts',
+  );
+  expect(packages).toEqual([
     '@uk-immigration/engine/new-zealand',
     '@uk-immigration/policy-data/new-zealand',
   ]);
-  expect([...seen].sort()).toEqual([
+  expect(files).toEqual([
     'i18n/countries/new-zealand-form.ts',
     'i18n/countries/new-zealand-game.ts',
     'i18n/countries/new-zealand.ts',

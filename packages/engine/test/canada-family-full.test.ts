@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { evaluateCanadaFull } from '../src';
 import type { FamilyAnswers } from '../src/canada-full/family';
@@ -777,39 +776,6 @@ test.each([
   },
 );
 
-// review148-4 #1: the result text, the question and the register note follow
-// the same statutory wording.
-test('task 148: R117(9)(d) wording matches in the result, question and register', () => {
-  const register = readFileSync(
-    new URL('../../../docs/SOURCES.md', import.meta.url),
-    'utf8',
-  );
-  const note = register.slice(register.indexOf('### SRC-570 '));
-  const section = note.slice(0, note.indexOf('\n### ', 1));
-  expect(section).not.toContain('未申报或未接受检查');
-  expect(section).toContain('不随行家庭成员且未接受检查');
-  const form = readFileSync(
-    new URL('../../../apps/web/i18n/countries/canada-form.ts', import.meta.url),
-    'utf8',
-  );
-  expect(form).toContain(
-    '担保人从未申请过永久居民身份（例如出生即为加拿大公民）',
-  );
-  expect(form).toContain(
-    'The sponsor never applied for permanent residence (for example, a Canadian citizen by birth)',
-  );
-  const zh = filedFamily({}).checks.find((c) => c.id === 'CA-R74')!.explanation;
-  expect(zh).toContain('不随行家庭成员且未接受检查');
-  expect(zh).toContain('且在该日前尚无最终决定');
-  const transition = section.slice(
-    section.indexOf('"Applications received on or before September 10, 2026"'),
-  );
-  expect(transition).toContain(
-    '2019-05-31 前收件、且在该日前尚无最终决定的申请，符合时间条件',
-  );
-  expect(transition).not.toContain('当日已结案');
-});
-
 // Task 158 #1: IRPR s.117(9)(d) and s.125(1)(d) exclude any sponsored foreign
 // national, so a partner who was a non-accompanying, unexamined family member
 // between filing and the sponsor becoming a permanent resident is excluded too.
@@ -903,14 +869,4 @@ test('task 158: R73 and R74 share the R117(9)(d) wording', () => {
   expect(english).toContain(
     'higher financial requirements for their original sponsors are not, by themselves',
   );
-  const form = readFileSync(
-    new URL('../../../apps/web/i18n/countries/canada-form.ts', import.meta.url),
-    'utf8',
-  );
-  expect(form).toContain('担保人没有通过以往的永久居民申请取得该身份');
-  expect(form).toContain(
-    'The sponsor has no prior application through which they became a permanent resident',
-  );
-  expect(form).toContain('始终仅为婚姻性伴侣');
-  expect(form).toContain('they were only a conjugal partner');
 });

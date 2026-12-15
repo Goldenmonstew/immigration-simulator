@@ -188,6 +188,24 @@ describe('Public interest and special return criteria', () => {
     ).toBe('NOT_MET');
   });
 
+  // 189.211 applies PIC 4010 to the other applicants only. 189.225(1) adds
+  // the primary applicant in the points-tested stream.
+  test.each([
+    ['AU-189-HK', 0, 0, 'MET'],
+    ['AU-189-HK', 1, 0, 'UNKNOWN'],
+    ['AU-189-HK', 0, 1, 'UNKNOWN'],
+    ['AU-189-PT', 0, 0, 'UNKNOWN'],
+  ] as const)(
+    'PIC 4010 unanswered on %s with %i other adults and %i minors: %s',
+    (path, additionalAdults, additionalMinors, expected) => {
+      expect(
+        state('AU-PIC-ESTABLISHMENT', {}, path, {
+          fees: { additionalAdults, additionalMinors },
+        }),
+      ).toBe(expected);
+    },
+  );
+
   test('PIC 4020 includes the start date of each lookback and only document issues can be waived', () => {
     const status = (changes: Partial<typeof good.integrity>) =>
       state('AU-PIC-INTEGRITY', {

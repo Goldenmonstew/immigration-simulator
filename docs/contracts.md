@@ -552,7 +552,6 @@ export const currentLaw2027_01 = {
 - 合成规则的 `meta.ruleSetId` 都是合成 ID，原规则不变。
 - 所有 fixture 的 `expected.ruleSetId` 都在 `RULE_SET_IDS` 里，且没有合成 ID。
 - `RULE_SETS`、`RULES`、`PARAMETERS` 的键都等于 `RULE_SET_IDS`，`PARAMETERS[id].ruleSetId === id`。
-- `basedOn` 写法：测试内构造一个合成参数集，展开沿用、覆盖一项，断言沿用值与覆盖值都对。
 - `bilingual` 快照不变（合成规则集只在测试里）。
 
 ## 14. 现行法律栏扩展二：难民、UK Ancestry、Innovator Founder 与 Private Life（Phase 5.2）

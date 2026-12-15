@@ -30,12 +30,16 @@ test('every PD and SRC id in the engine and policy data source is registered', (
   const cited = new Map<string, string>();
   for (const dir of ['../src/', '../../policy-data/src/']) {
     const root = new URL(dir, import.meta.url);
-    for (const file of readdirSync(root, { encoding: 'utf8', recursive: true }))
-      if (file.endsWith('.ts'))
-        for (const [id] of readFileSync(new URL(file, root), 'utf8').matchAll(
-          /\b(?:PD|SRC)-\d+/g,
-        ))
-          cited.set(id, file);
+    const files = readdirSync(root, { encoding: 'utf8', recursive: true });
+    for (const file of files.filter((name) => name.endsWith('.ts'))) {
+      const code = readFileSync(new URL(file, root), 'utf8');
+      for (const [id] of code.matchAll(/\b(?:PD|SRC)-\d+/g))
+        cited.set(id, file);
+      // Germany gives the number alone: src(416, …), src(x ? 101 : 100, …).
+      for (const [source] of code.matchAll(/\bsrc\([^,'"`]+,/g))
+        for (const [number] of source.matchAll(/\d+/g))
+          cited.set(`SRC-${number}`, file);
+    }
   }
   const unregistered = [...cited]
     .filter(
