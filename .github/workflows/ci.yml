@@ -8,8 +8,9 @@ on:
 # The unit tests run in three parallel jobs: a failing job does not hide the
 # results of the others, and a re-run repeats only the failed job.
 jobs:
-  # The error-report, policy-data, engine and scripts/ tests, plus the checks
-  # and the build: together still shorter than the game and web jobs.
+  # The error-report, policy-data, engine and scripts/ tests, plus the checks:
+  # together still shorter than the game and web jobs. The e2e job builds the
+  # same commit, so a broken build fails there.
   engine:
     runs-on: ubuntu-latest
     steps:
@@ -32,7 +33,6 @@ jobs:
       - name: Run engine tests and check baselines
         run: pnpm --filter @uk-immigration/engine --fail-if-no-match test --maxWorkers=4
       - run: node --test scripts/
-      - run: pnpm build
 
   game:
     runs-on: ubuntu-latest
