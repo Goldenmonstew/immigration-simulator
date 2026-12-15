@@ -155,15 +155,15 @@ exports[`baseline de / old draft and share assessment / de 1`] = `
 {
   "legacyComparison": {
     "en": "49873707d86c5f8a6498d58031224f225cc1384d2c301d070ac1ffbd987e6b74",
-    "zh-CN": "1a0b0276169b03540be83f8c55577e8bbb3e2e4c9b5382e016299cad9982e9b0",
+    "zh-CN": "9d22040250e0a5d89bac5e5cf422d8fa997377a4666374368547c0a1c504f5ed",
   },
   "saved": {
     "en": "49873707d86c5f8a6498d58031224f225cc1384d2c301d070ac1ffbd987e6b74",
-    "zh-CN": "1a0b0276169b03540be83f8c55577e8bbb3e2e4c9b5382e016299cad9982e9b0",
+    "zh-CN": "9d22040250e0a5d89bac5e5cf422d8fa997377a4666374368547c0a1c504f5ed",
   },
   "shared": {
     "en": "49873707d86c5f8a6498d58031224f225cc1384d2c301d070ac1ffbd987e6b74",
-    "zh-CN": "1a0b0276169b03540be83f8c55577e8bbb3e2e4c9b5382e016299cad9982e9b0",
+    "zh-CN": "9d22040250e0a5d89bac5e5cf422d8fa997377a4666374368547c0a1c504f5ed",
   },
 }
 `;
@@ -203,15 +203,15 @@ exports[`baseline gr / old draft and share assessment / gr 1`] = `
 {
   "legacyComparison": {
     "en": "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
-    "zh-CN": "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba",
+    "zh-CN": "d7baddcbe99fba87f6bd8b026ea1f9a542fb02cfa1012b61f7cc47c2fb2123d7",
   },
   "saved": {
     "en": "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
-    "zh-CN": "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba",
+    "zh-CN": "d7baddcbe99fba87f6bd8b026ea1f9a542fb02cfa1012b61f7cc47c2fb2123d7",
   },
   "shared": {
     "en": "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
-    "zh-CN": "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba",
+    "zh-CN": "d7baddcbe99fba87f6bd8b026ea1f9a542fb02cfa1012b61f7cc47c2fb2123d7",
   },
 }
 `;
@@ -251,15 +251,15 @@ exports[`baseline jp / old draft and share assessment / jp 1`] = `
 {
   "legacyComparison": {
     "en": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
-    "zh-CN": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "zh-CN": "ed294225402dc6a999b8eb983afa954e937db42210bfc26c126a9b588c88ed23",
   },
   "saved": {
     "en": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
-    "zh-CN": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "zh-CN": "ed294225402dc6a999b8eb983afa954e937db42210bfc26c126a9b588c88ed23",
   },
   "shared": {
     "en": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
-    "zh-CN": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "zh-CN": "ed294225402dc6a999b8eb983afa954e937db42210bfc26c126a9b588c88ed23",
   },
 }
 `;
