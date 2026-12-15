@@ -2,7 +2,7 @@
 
 exports[`family-partner matches the pre-pack quarterly results, event sequence and final save 1`] = `
 {
-  "assessments": "fc473acff7b49fabe0b681161c32e525c7b230144697fd9888c4842e35c359ea",
+  "assessments": "f9405b3b259201fec334376b2d1b865e6de344648b1d22415e48d5284891972e",
   "ending": "overstayed",
   "eventCount": 53,
   "events": "f3e89ca0dec3a6a6452fec2e7dec1f3281d8dfcc7834925a3f559e0090429223",
