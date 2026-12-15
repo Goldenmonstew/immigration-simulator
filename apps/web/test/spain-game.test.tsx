@@ -347,7 +347,7 @@ test.each(['zh-CN', 'en'] as const)(
     const red = `<span class="${styles.urgent} ${styles.visaFlash}" aria-label="${full}" title="${full}">`;
     expect(expired.split(red)).toHaveLength(3);
     expect(expired).toContain(
-      `${t('es.game.visaExpiredShort', locale)}</span>`,
+      `</svg>${t('es.game.visaExpiredShort', locale)}</span>`,
     );
     expect(expired).not.toContain(text('game.visaUrgent'));
     expect(expired).not.toContain(withCount(text('game.visa'), 'count', 0));

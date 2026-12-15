@@ -22,7 +22,7 @@ export const esGameZh = {
   'es.game.chooseCharacter': '谁将搬进维拉马尔？',
   'es.game.visa': '居留卡剩余 {count} 个月',
   'es.game.visaUrgent': '居留卡即将到期',
-  'es.game.visaExpired': '居留卡已过期，递交期见外国人办公室',
+  'es.game.visaExpired': '居留卡已过期',
   'es.game.visaExpiredShort': '卡已过期',
   'es.game.visaReminderTitle': '新一季，看看居留卡',
   'es.game.visaReminder':
@@ -75,7 +75,7 @@ export const esGameEn: Record<keyof typeof esGameZh, string> = {
   'es.game.chooseCharacter': 'Who is moving to Vilamar?',
   'es.game.visa': 'Residence card: {count} month{count:s} left',
   'es.game.visaUrgent': 'Residence card ending soon',
-  'es.game.visaExpired': 'Residence card expired: see the immigration office',
+  'es.game.visaExpired': 'Residence card expired',
   'es.game.visaExpiredShort': 'Card expired',
   'es.game.visaReminderTitle': 'A new quarter: check your residence card',
   'es.game.visaReminder':
