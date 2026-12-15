@@ -2823,3 +2823,9 @@
 | 3959 | 任务 191 的冻结指纹纳入 `pnpm baselines:update`：`uk-sw-settlement-191.test.tsx` 加一个开关，`UPDATE_FINGERPRINTS=1` 时不比较、改为把算得的指纹写回 `test/fixtures/uk-task191-main-inputs.json`（`afterAll` 里写一次，`JSON.stringify(…, 2)` 与现有文件格式一致）；根 `package.json` 的 `baselines:update` 在网页快照一步之后加一步，按 `origin/main` 两组用例跑这个文件。核对：没有文案改动时跑一次，零差异 | `apps/web/test/uk-sw-settlement-191.test.tsx`、`package.json`、`PROGRESS.md` |
 | 3960 | 现行法家庭伴侣说明（CL-FAMILY-FINANCIAL 假设，`family.ts`）"五年伴侣许可"／"five-year partner grant"改为取 `familyPartnerQualifyingYearsFive`（SRC-024 E-ILRP.1.3(1)），写成"5 年伴侣许可"／"5-year partner grant"；SETF 3.2、7.3 的"至少 1 年"／"at least one year"没有对应参数，保留。反证：参数临时改 6，3 个家庭 fixture 中英都随之变。基线：engine 3 个中文快照（各 2 行）、游戏 family-partner、评审包 4 行；网页与任务 191 指纹不变；只把 `family.ts` 改回时新快照失败、main 快照通过 | `packages/engine/src/rules/current-law/family.ts`、`packages/engine/test/__snapshots__/bilingual.test.ts.snap`、`packages/game/test/__snapshots__/content-pack-baseline.test.ts.snap`、`docs/review/adviser-packet.md`、`PROGRESS.md` |
 | 3961 | 任务 232 报告补第 3 轮审核修正：第 1 节加两条提交（指纹开关与脚本一步；家庭伴侣一句取参数及"至少 1 年"保留理由），第 2 节加零差异与临时改文案自动刷新的核对、家庭一句的反证、基线逐项与归因、门禁结果；第 4 节第 7、8 条标为已处理，另记评审包同样不在 `baselines:update` 内（未做） | `docs/tasks/reports/232-engine-tests.md`、`PROGRESS.md` |
+
+## 2026-12-15 任务 232 第 4 轮审核修正
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3962 | 评审包纳入 `pnpm baselines:update`：engine 那一步顺带跑 `test/golden.test.ts`（文件列表加它，名称过滤加 `keeps its conclusion under both rule sets$`），`--update=all` 一并重算 `golden-cases.json` 与 `docs/review/adviser-packet.md`。核对（都经排队脚本）：没有改动时零差异；临时改 CL-SW-SALARY 英文标题后评审包 19 行自动更新，复原。报告补第 4 轮，第 4 节第 9 条标为已处理 | `package.json`、`docs/tasks/reports/232-engine-tests.md`、`PROGRESS.md` |

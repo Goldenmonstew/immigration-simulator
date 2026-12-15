@@ -1,6 +1,6 @@
 # 任务 232 报告：引擎与政策数据测试补强（体检 P1-1、P2-1、P2-2、P2-3、P2-6）
 
-分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3889、3950–3961 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目；第 1 轮审核（统筹）要求的五条修正见第 1 节末"第 1 轮审核修正"，第 2 轮审核要求的英文单词年数改数字见"第 2 轮审核修正"，第 3 轮的两条见"第 3 轮审核修正"。
+分支 `fable/232-engine-tests`（从 main `2911a6c3` 建），PROGRESS 第 3880–3889、3950–3962 条。依据：任务 231 测试体检 `audit-engine.md` 的对应条目；第 1 轮审核（统筹）要求的五条修正见第 1 节末"第 1 轮审核修正"，第 2 轮审核要求的英文单词年数改数字见"第 2 轮审核修正"，第 3 轮的两条见"第 3 轮审核修正"，第 4 轮见"第 4 轮审核修正"。
 
 第 1 轮审核前，除一处中英数字比对查出的真实不一致（澳洲 AU-PARTNER-onshore-status 的英文说明，见第 2 个 commit）外，没有改变任何输出：英国 15 条规则的中文标题只改模板，逐字不变；其余都是测试。第 1 轮审核后按要求另改了两类中文文案（"N 月"表示期间的改为"N 个月"，日本补"第22条の6"）；改革栏年数改取参数，输出仍逐字节不变。第 2 轮审核后，英国改革栏 5 句里写成单词或汉字的年数改为取参数的数字（英文 4 句、中文 2 句的写法变化）。没有新增 PD。
 
@@ -168,7 +168,17 @@
   - policy-data 里没有对应参数：这一年只出现在说明"本工具未核对""本工具未计入"的假设里，引擎不用它判断。
   - 只为一句说明新增参数不在本次范围。
 
-#### 本提交 Docs：报告补第 3 轮审核修正（PROGRESS 3961）
+#### `3c17e70f` Docs：报告补第 3 轮审核修正（PROGRESS 3961）
+
+### 第 4 轮审核修正（按 commit 列）
+
+#### 本提交 Chore：评审包纳入 `pnpm baselines:update`（PROGRESS 3962）
+
+- 根 `package.json` 的 `baselines:update` 里，engine 那一步顺带跑 `test/golden.test.ts`：
+  - 文件列表加上 `test/golden.test.ts`；
+  - 名称过滤从 `' default-locale output is unchanged$'` 改为 `' default-locale output is unchanged$|keeps its conclusion under both rule sets$'`。
+- 这一步本来就带 `--update=all`，所以黄金用例的两份文件快照随之一次重算：`__snapshots__/golden-cases.json` 与 `docs/review/adviser-packet.md`。
+- 只改脚本，没有新增步骤或工具。本报告也在这一提交里补上。
 
 ## 2. 怎么验证的
 
@@ -300,6 +310,17 @@
   - 归因核对：只把 `family.ts` 改回，新快照失败（engine 4、game 1）；同时换回 main 的快照则全部通过（engine 208、game 4）。
 - 全量门禁（经排队脚本，在新快照提交前的工作区上跑）：退出码 0。lint、typecheck 6 个包通过；测试 error-report 3、policy-data 86、engine 8,248（另跳过 1）、game 1,633、web 5,317、scripts 34 全部通过；web build 96 页。
 
+### 第 4 轮审核修正的验证
+
+- 经排队脚本，在没有改动的树上跑一次 `pnpm baselines:update`：
+  - engine 一步跑了 2 个文件 34 个用例（33 个默认语言快照加黄金用例 1 个），退出码 0。
+  - `git diff` 只剩 `package.json`，零差异。
+- 临时把 CL-SW-SALARY 的英文标题改成 "…(general salary threshold)"，经排队脚本再跑：
+  - `docs/review/adviser-packet.md` 被自动更新，19 行标题随之改变；`golden-cases.json`（只记结论）不变。
+  - 网页 4 个、任务 191 指纹、游戏 1 个也照常更新。
+  - 之后用 `git checkout` 复原。
+- 只改了脚本，按审核要求没有再跑全量门禁。
+
 ## 3. 没做或没验证的
 
 - 体检 P1-1 (c) 还建议共用断言一并比较 id、status、kind、fee、earliestDate。第 1 轮审核后已为英国 70 例补上（`644f066e`）；其他国家按审核要求保持各自已有的结构比对。
@@ -319,4 +340,4 @@
 6. SRC-304 的 I-864P 快照：正文开头另有一张不带地区标题的表（2 人 $19,720／$24,650，似为 2023 年数），其后才是 2026 年 48 州表（2 人 $21,640／$27,050，与参数一致）。不影响本任务，来源检查时可留意。
 7. 【已在本任务处理：`cdb37bdb`；"至少 1 年"没有对应参数，保留，理由见第 1 节"第 3 轮审核修正"】现行法规则里也有写成单词的年数，不在本次"改革栏这几句"的范围内，未改：`rules/current-law/family.ts` 的"五年伴侣许可"／"five-year partner grant"（有 `familyPartnerQualifyingYearsFive` 对应），以及 SETF 3.2 的"至少 1 年"／"at least one year"（没有对应参数）。若要一并改，英国中英快照与评审包会随之变化。
 8. 【已在本任务处理：`f4d42dbe`】任务 191 的冻结指纹（`apps/web/test/fixtures/uk-task191-main-inputs.json`）不在 `pnpm baselines:update` 范围内，英国文案一变要等全量门禁才发现（第 2 轮报告与回报里提出）。
-9. 黄金用例的评审包 `docs/review/adviser-packet.md` 同样不在 `pnpm baselines:update` 范围内：英国英文文案一变，要单独跑 `pnpm --filter @uk-immigration/engine test golden -u`，否则全量门禁的 `golden.test.ts` 失败。可以照第 8 条的办法在脚本里再加一步（本次未做）。
+9. 【已在本任务处理：第 4 轮，engine 一步顺带跑 `golden.test.ts`】黄金用例的评审包 `docs/review/adviser-packet.md` 同样不在 `pnpm baselines:update` 范围内：英国英文文案一变，要单独跑 `pnpm --filter @uk-immigration/engine test golden -u`，否则全量门禁的 `golden.test.ts` 失败。可以照第 8 条的办法在脚本里再加一步（本次未做）。
