@@ -1,8 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { zhCN } from '../../web/i18n/zh-CN';
 import {
   characters,
   dismissCards,
+  fastForwardToSummary,
   patchSave,
   quietMorning,
   startGame,
@@ -100,26 +101,7 @@ test('the game resumes after a reload', async ({ page }) => {
 
 test('fast-forwarding a quarter reaches the summary', async ({ page }) => {
   await startGame(page);
-  await page.getByRole('button', { name: /快进/ }).first().click();
-  await page
-    .locator('dialog[open]')
-    .getByRole('button', { name: '确认' })
-    .click();
-  const summary = page
-    .locator('dialog[open]')
-    .getByRole('heading', { name: '这一季的小结' });
-  for (let i = 0; i < 20 && !(await summary.isVisible()); i++) {
-    const dialog = page.locator('dialog[open]');
-    if (await dialog.isVisible()) {
-      await dialog
-        .getByRole('button', { disabled: false })
-        .filter({ hasNotText: /关闭|显示整句/ })
-        .first()
-        .click();
-    }
-    await page.waitForTimeout(500);
-  }
-  await expect(summary).toBeVisible();
+  await fastForwardToSummary(page);
   await page
     .locator('dialog[open]')
     .getByRole('button', { name: '迎接下一季' })
