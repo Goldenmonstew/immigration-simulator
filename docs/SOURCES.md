@@ -3517,7 +3517,7 @@ R5.125(a) 涵盖任一申请人的亲生或收养受抚养子女。(b) 规定未
 
 ### SRC-500 马来西亚 · 联邦宪法马来文译本（2020 年重印本，Part III 与附表一、二）
 
-内政部网站发布的总检察署马来文译本，重印至 2020-10-15（最后修订 Act A1603）。封面注明在依 Art. 160B 宣布为权威文本之前不是法律文本；英文权威重印本在 LOM 返回 HTTP 500，故用本译本加 SRC-501 原文。2020 年后 LOM 修订表在 A1603 与 A1752 之间只列 A1663（2022），其内容未核对。印刷页与物理页的差值不固定（插有修订注释页），常用定位：Art. 15、15A p39–40；Art. 18(1) p42（按登记时的年龄确定是否须先宣誓）；Art. 19(1)–(2) p44，19(3)、(9) p46；Art. 24 p51；Art. 25(1)(c) p52；Art. 25(2)、26(2) p54；附表一誓词 p359；附表二第三部分 s.20 p372–373。
+内政部网站发布的总检察署马来文译本，重印至 2020-10-15（最后修订 Act A1603）。封面注明在依 Art. 160B 宣布为权威文本之前不是法律文本；英文权威重印本在 LOM 返回 HTTP 500，故用本译本加 SRC-501 原文。2020 年后 LOM 修订表在 A1603 与 A1752 之间只列 A1663（2022），其内容未核对。印刷页与物理页的差值不固定（插有修订注释页），常用定位：Art. 15、15A p39–40；Art. 18(1) p42（按登记时的年龄确定是否须先宣誓）；Art. 19(1)–(2) p44，19(3)、(9) p46；Art. 24 p51；Art. 25(1)(c) p52；Art. 25(2)、26(2) p54；Jadual Pertama（誓词）p359；Jadual Kedua, Bahagian III, s.20 p372–373。
 
 - `policy-sources/2020-10-15-my-moha-federal-constitution-bm-reprint2020.pdf` → <https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf>
 
@@ -3552,7 +3552,7 @@ reg. 1(2) 2022-03-16 起施行；附表三 V(vii)、(viia) 英文本 p5–6（�
 
 ### SRC-505 马来西亚 · 移民局《Buku Garis Panduan Permohonan Permit Masuk》第 3 版（Google Drive 托管，移民局页面链接）
 
-文件托管在 drive.google.com，非政府域名；SRC-507 两个移民局官方页面直接链接其所在文件夹（https://drive.google.com/drive/folders/1cnNg9Gkr4nN7ifE-7jxao7ydUtiR92De），据此作为官方文件存档。封面"SEPT '25"、文件名"(V3)"，附录标"Dikemaskini pada: Oktober 2025"，Drive 文件名标"(OKT '26)"，快照文件日期取 PDF 生成日 2026-11-05。物理页 = 印刷页 + 2：§§2.4–2.6 p12；§3.10–3.15 p14；免责声明 p15；§4 p17；§5.1 p18；§5.2 p19；§5.3 p20；§5.4 p21；§6 p22；§7 p24；§8 p25；§9 p26；§10 p28；§11 p29；§§13–15 p32–34；附录 A2 p44；B1–B2 p53–56；B3 押金表 p57；C1 p59；C3 p61。流程图与附录清单为图片，无文字层，按渲染页目读。
+文件托管在 drive.google.com，非政府域名；SRC-507 两个移民局官方页面直接链接其所在文件夹（https://drive.google.com/drive/folders/1cnNg9Gkr4nN7ifE-7jxao7ydUtiR92De），据此作为官方文件存档。封面"SEPT '25"、文件名"(V3)"，附录标"Dikemaskini pada: Oktober 2025"，Drive 文件名标"(OKT '26)"，快照文件日期取 PDF 生成日 2026-11-05。物理页 = 印刷页 + 2：§§2.4–2.6 p12；§3.10–3.15 p14；Penafian（免责声明）p15；§4 p17；§5.1 p18；§5.2 p19；§5.3 p20；§5.4 p21；§6 p22；§7 p24；§8 p25；§9 p26；§10 p28；§11 p29；§§13–15 p32–34；Lampiran A2 p44；B1–B2 p53–56；B3 押金表 p57；C1 p59；C3 p61。流程图与附录清单为图片，无文字层，按渲染页目读。
 
 - `policy-sources/2026-11-05-my-imi-entry-permit-guideline-ebook.pdf` → <https://drive.google.com/uc?export=download&id=1gAWRFlcz4HoZzOMDFaQHPftgx7rVjoSQ>
 
@@ -3564,7 +3564,7 @@ reg. 1(2) 2022-03-16 起施行；附表三 V(vii)、(viia) 英文本 p5–6（�
 
 ### SRC-507 马来西亚 · 移民局 Entry Permit / Permit Masuk 页（英文、马来文）
 
-页面正文定位：英文页"highest privilege granted by the Government of Malaysia"，马来文页"anugerah tertinggi"；两页的指南下载链接指向 SRC-505 的 Google Drive 文件夹。
+定位用 Entry Permit ¶2：英文页"highest privilege granted by the Government of Malaysia"，马来文页"anugerah tertinggi"；两页的指南下载链接指向 SRC-505 的 Google Drive 文件夹。
 
 - `policy-sources/2026-11-24-my-imi-entry-permit-en.html` → <https://www.imi.gov.my/index.php/en/main-services/permit/>
 - `policy-sources/2026-12-01-my-imi-permit-masuk-ms.html` → <https://www.imi.gov.my/index.php/perkhidmatan-utama/permit-masuk/>
@@ -3577,7 +3577,7 @@ reg. 1(2) 2022-03-16 起施行；附表三 V(vii)、(viia) 英文本 p5–6（�
 
 ### SRC-509 马来西亚 · 移民局 Long-Term Social Visit Pass 页与公民配偶新申请、续签
 
-LTSVP 页定位用 Introduction 与 Conditions and Regulations for Permission to Work（Spouse of a Malaysian Citizen）；新申请页为马来文"Permohonan Baru Isteri Atau Suami Kepada Warganegara"文件清单及注；续签页为英文清单。
+LTSVP 页定位用 Introduction、Conditions and Regulations for Permission to Work（Spouse of a Malaysian Citizen）与按类别列出的 Husband / Wife to Citizen 清单（"Latest Affidavit – the marriage exists and is still valid"，新申请页没有这一项）；新申请页为马来文"Permohonan Baru Isteri Atau Suami Kepada Warganegara"文件清单及注；续签页为英文清单。
 
 - `policy-sources/2026-11-24-my-imi-ltsvp-en.html` → <https://www.imi.gov.my/index.php/en/main-services/pass/visitor-pass/social-visit-pass/long-term-social-visit-pass/>
 - `policy-sources/2026-12-01-my-imi-spouse-new-application-ms.html` → <https://www.imi.gov.my/index.php/permohonan-baru-isteri-atau-suami-kepada-warganegara/>
@@ -3651,7 +3651,7 @@ LTSVP 页定位用 Introduction 与 Conditions and Regulations for Permission to
 
 ### SRC-519 马来西亚 · MOTAC MM2H 申请清单
 
-单页，内文"Dikemaskini sehingga 28.01.2024"，PDF 生成于 2025-02-03。第 5 项良民证，末段虚假陈述罚则（引 Act 155 s.56(1)(f)，未在 SRC-503 逐字核对）。
+单页，内文"Dikemaskini sehingga 28.01.2024"，PDF 生成于 2025-02-03。Senarai Semak item 5 为良民证，末段虚假陈述罚则（引 Act 155 s.56(1)(f)，未在 SRC-503 逐字核对）。
 
 - `policy-sources/2024-01-28-my-motac-mm2h-application-checklist.pdf` → <https://www.motac.gov.my/wp-content/uploads/2025/12/Senarai-Semak-Permohonan-MM2H.pdf>
 
@@ -3681,26 +3681,26 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 ### SRC-524 马来西亚 · MM2H 官网类别总表与申请规定
 
-总表定位用行名（Fixed Deposit、MM2H Term、Age Requirement、Participating Fee、Processing Fee、Minimum Days in Malaysia、Renewal Fee）；申请规定定位用编号小节（01 Fixed Deposit、03 Minimum Stay、13 Terms of Renewal of MM2H Pass 等）。页面含访客计数等动态内容。
+总表（Overview）定位用行名（Fixed Deposit、MM2H Term、Age Requirement、Participating Fee、Processing Fee、Minimum Days in Malaysia、Renewal Fee）；申请规定（Requirements and Regulations）定位用编号小节（01 Financial Requirements、03 Minimum Length of Stay、13 Terms of Renewal of MM2H Pass 等）。页面含访客计数等动态内容。
 
 - `policy-sources/2026-11-24-my-mm2h-category-overview.html` → <https://www.mm2h.gov.my/category/overview>
 - `policy-sources/2026-11-24-my-mm2h-guidelines.html` → <https://www.mm2h.gov.my/apply/guidelines>
 
 ### SRC-525 马来西亚 · TalentCorp Residence Pass-Talent（RP-T）页
 
-定位用 Eligibility 与其后四项权益。页面载明 RP-T 由 TalentCorp 与内政部、移民局于 2011 年 4 月共同推出。
+定位用 Eligibility 与其后的 Highlights 01–04。页面载明 RP-T 由 TalentCorp 与内政部、移民局于 2011 年 4 月共同推出。
 
 - `policy-sources/2026-11-24-my-talentcorp-rpt.html` → <https://www.talentcorp.com.my/our-initiatives/for-professionals/rpt/>
 
 ### SRC-526 马来西亚 · TalentCorp Returning Expert Programme（REP）页
 
-定位用权益第 04 项（外籍配偶与 18 岁以下子女可申请 PR，须在递交 REP 申请前已结婚，PR 只适用于半岛）。
+定位用 Highlights 04（外籍配偶与 18 岁以下子女可申请 PR，须在递交 REP 申请前已结婚，PR 只适用于半岛）。
 
 - `policy-sources/2026-11-24-my-talentcorp-rep.html` → <https://www.talentcorp.com.my/our-initiatives/for-professionals/rep/>
 
 ### SRC-527 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Booklet》
 
-物理页 = 印刷页（"Page 01"起）+ 2：At a Glance 与 EP 特征 p3；主要变化 p4；雇佣期 p5；分类表 p6（印刷 Page 04）。
+物理页 = 印刷页（"Page 01"起）+ 2：At a Glance 与 Key Characteristics of the Employment Pass (EP) p3；Key Changes To Employment Pass Policy p4；Employment Duration & Existing Employment Pass (EP) p5；EP Categories – Changes in Policy p6（印刷 Page 04）。
 
 - `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf>
 
@@ -3739,7 +3739,7 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 
 ### SRC-540 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题
 
-共 4 页，表格式问答，页码为物理页。第 16 问 p3：续签申请最早可在准证到期前三个月递交；第 19 问附注 p3：雇主须确保递交续签时就业准证仍有效。任务 115 审核（review115g-1）时登记，用于游戏的就业准证续签窗口。
+共 4 页，表格式问答，页码为物理页。Q16 p3：续签申请最早可在准证到期前三个月递交；Q19 Note p3：雇主须确保递交续签时就业准证仍有效。任务 115 审核（review115g-1）时登记，用于游戏的就业准证续签窗口。
 
 - `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf>
 

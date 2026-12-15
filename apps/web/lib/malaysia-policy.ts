@@ -277,8 +277,11 @@ const set: PolicyRuleSet = {
   kind: 'LAW',
   status: 'CURRENT_LAW',
   sources: [
-    { srcId: 'SRC-500', locator: 'Part III、附表一、附表二第三部分' },
-    { srcId: 'SRC-503', locator: 's.8(3) p12–14、s.10 p18' },
+    {
+      srcId: 'SRC-500',
+      locator: 'Bahagian III; Jadual Pertama; Jadual Kedua, Bahagian III',
+    },
+    { srcId: 'SRC-503', locator: 's.8(3) p12–14, s.10 p18' },
     { srcId: 'SRC-505', locator: '§§4–15 p17–34' },
   ],
 };
@@ -293,9 +296,12 @@ const amendmentSet: PolicyRuleSet = {
   sources: [
     {
       srcId: 'SRC-501',
-      locator: 's.1(2) p3、ss.2–3 p3–4、s.5 p4、s.6 p5、s.8 p6、s.12 p8',
+      locator: 's.1(2) p3, ss.2–3 p3–4, s.5 p4, s.6 p5, s.8 p6, s.12 p8',
     },
-    { srcId: 'SRC-502', locator: '修订表 A1752 COMMENCEMENTREMARK' },
+    {
+      srcId: 'SRC-502',
+      locator: 'List of Amendments A1752 COMMENCEMENTREMARK',
+    },
   ],
 };
 

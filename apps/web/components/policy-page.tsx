@@ -23,16 +23,12 @@ function Sources({
   sources: readonly SourceRef[];
   urls: CountryPolicy['sourceUrls'];
 }) {
-  const { locale } = useTranslation();
   return (
     <ul className={styles.sources}>
       {sources.map((source, index) => (
         <li key={`${source.srcId}-${index}`}>
           <SourceCitation url={sourceLink(source, urls)}>
-            {source.srcId}{' '}
-            {locale === 'en'
-              ? source.locator.replace('版本', 'version')
-              : source.locator}
+            {source.srcId} {source.locator}
           </SourceCitation>
         </li>
       ))}
