@@ -9,7 +9,7 @@ import type { AustraliaDraft } from '../lib/australia-draft';
 import { australiaModule as au } from '../lib/australia-module';
 import { linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import { expectBaseline, fingerprint } from './baseline';
+import { assessment, expectBaseline, mergeEqual } from './baseline';
 import inputs from './fixtures/australia-task162-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -35,7 +35,7 @@ function checkBudget(
         expect(fees.find(({ id }) => id === check)?.status, key).toBe(status);
     }
   }
-  return fingerprint(result);
+  return assessment(result);
 }
 
 test.each(inputs.cases)(
@@ -59,12 +59,14 @@ test.each(inputs.cases)(
       expect(draft?.completed).toBe(true);
       return checkBudget(au.run(draft!, locale), sample.feeStatuses);
     });
-    expectBaseline({
-      direct,
-      saved: checkBudget(au.run(saved!, locale), sample.feeStatuses),
-      shared,
-      legacy,
-    });
+    expectBaseline(
+      mergeEqual({
+        direct,
+        saved: checkBudget(au.run(saved!, locale), sample.feeStatuses),
+        shared,
+        legacy,
+      }),
+    );
   },
 );
 
@@ -81,5 +83,5 @@ test('baseline au / task 162 game save and ending link', async () => {
   expect(state?.timeline).toEqual(old.save.timeline);
   const linked = linkedResultDraft(au, '#s=' + old.link)?.draft;
   expect(linked).toEqual(old.draft);
-  expectBaseline(fingerprint(au.run(linked!, 'en')));
+  expectBaseline(assessment(au.run(linked!, 'en')));
 });

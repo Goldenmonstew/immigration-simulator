@@ -11,7 +11,12 @@ import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import { readWhatIfDraft } from '../lib/whatif';
 import task162 from './fixtures/australia-task162-inputs.json';
-import { expectBaseline, fingerprint } from './baseline';
+import {
+  assessment,
+  bothLocales,
+  expectBaseline,
+  mergeEqual,
+} from './baseline';
 import inputs from './fixtures/australia-task173-inputs.json';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -37,11 +42,11 @@ test.each(inputs.cases)(
       const [shared, legacy] = ['#s=', '#draft='].map((prefix) => {
         const { draft: linked } = linkedResultDraft(au, prefix + link)!;
         expect(linked?.completed).toBe(true);
-        return fingerprint(au.run(linked!, locale));
+        return assessment(au.run(linked!, locale));
       });
       const results = {
-        direct: fingerprint(evaluateAustraliaFull({ ...draft, locale })),
-        saved: fingerprint(au.run(saved, locale)),
+        direct: assessment(evaluateAustraliaFull({ ...draft, locale })),
+        saved: assessment(au.run(saved, locale)),
         shared,
         legacy,
       };
@@ -72,11 +77,11 @@ test.each(inputs.cases)(
       );
       return {
         ...results,
-        oldComparison: fingerprint(oldResult),
-        restored: fingerprint(restored),
+        oldComparison: assessment(oldResult),
+        restored: assessment(restored),
       };
     };
-    expectBaseline({ en: output('en'), 'zh-CN': output('zh-CN') });
+    expectBaseline(mergeEqual(bothLocales(output)));
   },
 );
 
@@ -94,8 +99,8 @@ test('baseline au / task 173 game save and ending links', async () => {
   const endings = [previousGame.link, inputs.endingLink].map((link) => {
     const { draft } = linkedResultDraft(au, '#s=' + link)!;
     expect(draft).toEqual(previousGame.draft);
-    return fingerprint(au.run(draft!, 'en'));
+    return au.run(draft!, 'en');
   });
-  expect(endings[0]).toBe(endings[1]);
-  expectBaseline(endings[0]);
+  expect(endings[0]).toEqual(endings[1]);
+  expectBaseline(assessment(endings[0]));
 });

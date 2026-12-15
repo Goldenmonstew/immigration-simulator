@@ -2,295 +2,1080 @@
 
 exports[`baseline uk / task 175 assessment and student funds / en / SKILLED_WORKER MAIN 1`] = `
 {
-  "legacy": "3d7bc8f80d2431f254d09561b01e2147a5e6d438c103fcf1c4efd4346b6544cd",
-  "raw": "3d7bc8f80d2431f254d09561b01e2147a5e6d438c103fcf1c4efd4346b6544cd",
-  "shared": "3d7bc8f80d2431f254d09561b01e2147a5e6d438c103fcf1c4efd4346b6544cd",
-  "stored": "3d7bc8f80d2431f254d09561b01e2147a5e6d438c103fcf1c4efd4346b6544cd",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-09-04",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-10-02, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-10-02, 791, 40000, 45000, 50271]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2028-10-02, 2028-10-30, 19.2, 28, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-10-02, 2033-09-04, 2033-10-02, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 45000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2134, 40000, 45000]",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2033-09-04]",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2033-09-04]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-10-02, 2033-09-04, 2033-10-02]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-10-02, 2026-12-02]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
 }
 `;
 
 exports[`baseline uk / task 175 assessment and student funds / en / STUDENT DEPENDANT 1`] = `
 {
-  "legacy": "05e41b5ce74a2920313d04fb50d4061c455d7f417903a237dde39dc527110b5e",
-  "raw": "05e41b5ce74a2920313d04fb50d4061c455d7f417903a237dde39dc527110b5e",
-  "shared": "05e41b5ce74a2920313d04fb50d4061c455d7f417903a237dde39dc527110b5e",
-  "stored": "05e41b5ce74a2920313d04fb50d4061c455d7f417903a237dde39dc527110b5e",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: INSUFFICIENT_INFORMATION",
+      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: NOT_MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: NOT_MET",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [16, 22, 2015, 2021, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-DEPENDANT-PATHWAY: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline uk / task 175 assessment and student funds / en / STUDENT MAIN / SKILLED_WORKER MAIN 1`] = `
 {
-  "legacy": "b58cda623909e36520c8a6e1c2283b74db852c2270a8783c4a1f15b14f4596a9",
-  "raw": "b58cda623909e36520c8a6e1c2283b74db852c2270a8783c4a1f15b14f4596a9",
-  "shared": "b58cda623909e36520c8a6e1c2283b74db852c2270a8783c4a1f15b14f4596a9",
-  "stored": "b58cda623909e36520c8a6e1c2283b74db852c2270a8783c4a1f15b14f4596a9",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-10-02, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-10-02, 791, 40000, 45000, 50271]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2028-10-02, 2028-10-30, 19.2, 28, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-10-02, 2033-09-04, 2033-10-02, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 45000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2134, 40000, 45000]",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2031-08-04, 13.1]",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2031-08-04, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-09-01, 2031-08-04, 2031-09-01]",
+      "current-law-2026-11 / UK-STUDENT-FUNDS-1: UNKNOWN",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-10-02, 2026-12-02]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
 }
 `;
 
 exports[`baseline uk / task 175 assessment and student funds / en / STUDENT MAIN 1`] = `
 {
-  "legacy": "5d8af855b6085dcc44e9b6a5560de46511431a0a77dd31be7e096fa48f27e66a",
-  "raw": "5d8af855b6085dcc44e9b6a5560de46511431a0a77dd31be7e096fa48f27e66a",
-  "shared": "5d8af855b6085dcc44e9b6a5560de46511431a0a77dd31be7e096fa48f27e66a",
-  "stored": "5d8af855b6085dcc44e9b6a5560de46511431a0a77dd31be7e096fa48f27e66a",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: INSUFFICIENT_INFORMATION",
+      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298]",
+      "current-law-2026-11 / UK-STUDENT-FUNDS-1: UNKNOWN",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: LIKELY_NOT_ELIGIBLE",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: NOT_MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: NOT_MET",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [19, 22, 2018, 2021, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [18, 22, 2017, 2021, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [16, 22, 2015, 2021, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+    ],
+  },
 }
 `;
 
 exports[`baseline uk / task 175 assessment and student funds / zh-CN / SKILLED_WORKER MAIN 1`] = `
 {
-  "legacy": "f11a1ab3fc76ba48c64b8369066edf7f739a4c46c046c8a7fcd37695c8fa6302",
-  "raw": "f11a1ab3fc76ba48c64b8369066edf7f739a4c46c046c8a7fcd37695c8fa6302",
-  "shared": "f11a1ab3fc76ba48c64b8369066edf7f739a4c46c046c8a7fcd37695c8fa6302",
-  "stored": "f11a1ab3fc76ba48c64b8369066edf7f739a4c46c046c8a7fcd37695c8fa6302",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-09-04",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-10-02, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-10-02, 791, 40000, 45000, 50271]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2028-10-02, 2028-10-30, 19.2, 28, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-10-02, 2033-09-04, 2033-10-02, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 45000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2134, 40000, 45000]",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2033-09-04]",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2033-09-04]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2023-10-02, 2033-09-04, 2033-10-02]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-10-02, 2026-12-02]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
 }
 `;
 
 exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT DEPENDANT 1`] = `
 {
-  "legacy": "61967607b35707515975c58b043737b45a79871a0cf0c8a4cfcc9b623c8f1f4f",
-  "raw": "61967607b35707515975c58b043737b45a79871a0cf0c8a4cfcc9b623c8f1f4f",
-  "shared": "61967607b35707515975c58b043737b45a79871a0cf0c8a4cfcc9b623c8f1f4f",
-  "stored": "61967607b35707515975c58b043737b45a79871a0cf0c8a4cfcc9b623c8f1f4f",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: INSUFFICIENT_INFORMATION",
+      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298]",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: NOT_MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: NOT_MET",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [16, 22, 2015, 2021, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-DEPENDANT-PATHWAY: UNKNOWN",
+    ],
+  },
 }
 `;
 
 exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT MAIN / SKILLED_WORKER M… 1`] = `
 {
-  "legacy": "8491dc1299c4b2ac98a4f870fdc61004b68a59b3e005274b8079eb4b6bebc8b4",
-  "raw": "8491dc1299c4b2ac98a4f870fdc61004b68a59b3e005274b8079eb4b6bebc8b4",
-  "shared": "8491dc1299c4b2ac98a4f870fdc61004b68a59b3e005274b8079eb4b6bebc8b4",
-  "stored": "8491dc1299c4b2ac98a4f870fdc61004b68a59b3e005274b8079eb4b6bebc8b4",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04",
+      "current-law-2026-11 / CL-SCOPE: MET",
+      "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-10-02, 21.4]",
+      "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-10-02, 791, 40000, 45000, 50271]",
+      "current-law-2026-11 / CL-SW-ONE-OFF: MET [2028-10-02, 2028-10-30, 19.2, 28, 791]",
+      "current-law-2026-11 / CL-SW-RESIDENCE-10Y: NOT_MET [2023-10-02, 2033-09-04, 2033-10-02, 21.4, 791]",
+      "current-law-2026-11 / CL-SW-SALARY: MET [24.3, 25000, 31300, 45000]",
+      "current-law-2026-11 / CL-SW-GOING-RATE: MET [2134, 40000, 45000]",
+      "current-law-2026-11 / CL-ENGLISH: UNKNOWN [2031-08-04, 13.1]",
+      "current-law-2026-11 / CL-KOL: UNKNOWN [2031-08-04, 14.1]",
+      "current-law-2026-11 / CL-LR-RESIDENCE-10Y: NOT_MET [2021-09-01, 2031-08-04, 2031-09-01]",
+      "current-law-2026-11 / UK-STUDENT-FUNDS-1: UNKNOWN",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: INSUFFICIENT_INFORMATION",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: MET [2023-10-02, 2026-12-02]",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [23, 26, 2022, 2025, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [22, 26, 2021, 2025, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [20, 26, 2019, 2025, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+      "earned-settlement-2026-11 / ES-HIGHEST-TALENT: UNKNOWN PD-011",
+    ],
+  },
 }
 `;
 
 exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT MAIN 1`] = `
 {
-  "legacy": "931c16ad4c9441a600d8d7e794c8f85a5fe12f57d17c86db8f909ea0e924980b",
-  "raw": "931c16ad4c9441a600d8d7e794c8f85a5fe12f57d17c86db8f909ea0e924980b",
-  "shared": "931c16ad4c9441a600d8d7e794c8f85a5fe12f57d17c86db8f909ea0e924980b",
-  "stored": "931c16ad4c9441a600d8d7e794c8f85a5fe12f57d17c86db8f909ea0e924980b",
+  "raw, stored, shared, legacy": {
+    "current-law-2026-11": [
+      "current-law-2026-11: INSUFFICIENT_INFORMATION",
+      "current-law-2026-11 / CL-SCOPE: UNKNOWN [298]",
+      "current-law-2026-11 / UK-STUDENT-FUNDS-1: UNKNOWN",
+    ],
+    "earned-settlement-2026-11": [
+      "earned-settlement-2026-11: LIKELY_NOT_ELIGIBLE",
+      "earned-settlement-2026-11 / ES-CRIMINALITY: MET",
+      "earned-settlement-2026-11 / ES-DEBT: MET",
+      "earned-settlement-2026-11 / ES-ENGLISH-B2: UNKNOWN",
+      "earned-settlement-2026-11 / ES-KOL: UNKNOWN",
+      "earned-settlement-2026-11 / ES-ROUTE-GROUP: NOT_MET",
+      "earned-settlement-2026-11 / ES-RESIDENCE: NOT_MET",
+      "earned-settlement-2026-11 / ES-EARNINGS-3Y: UNKNOWN [19, 22, 2018, 2021, 125141]",
+      "earned-settlement-2026-11 / ES-EARNINGS-5Y: UNKNOWN [18, 22, 2017, 2021, 50271]",
+      "earned-settlement-2026-11 / ES-EARNINGS-10Y: UNKNOWN [16, 22, 2015, 2021, 12571, 25142]",
+      "earned-settlement-2026-11 / ES-BRITISH-CONNECTION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-FUNDS: MET",
+      "earned-settlement-2026-11 / ES-BREACH: MET",
+      "earned-settlement-2026-11 / ES-ASYLUM-SUPPORT: MET",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-CARE-WORKER: NOT_MET [2020, 6135, 6136]",
+      "earned-settlement-2026-11 / ES-TRANSITIONAL-HEALTH-EDUCATION: NOT_MET",
+      "earned-settlement-2026-11 / ES-PUBLIC-SERVICE: NOT_MET",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / adjustment / asylum-annual / missi… 1`] = `
 {
-  "legacy": "19b339b7c3edab1f6380168ceaf8c427ffaeabcd9661710cf68c396ac2bd7dbe",
-  "raw": "19b339b7c3edab1f6380168ceaf8c427ffaeabcd9661710cf68c396ac2bd7dbe",
-  "shared": "19b339b7c3edab1f6380168ceaf8c427ffaeabcd9661710cf68c396ac2bd7dbe",
-  "stored": "19b339b7c3edab1f6380168ceaf8c427ffaeabcd9661710cf68c396ac2bd7dbe",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / adjustment / no fee selection / mi… 1`] = `
 {
-  "legacy": "d42298185a5e51ee3cd02a9482240a309921bbd91ec792ed4021b757ff5df15a",
-  "raw": "d42298185a5e51ee3cd02a9482240a309921bbd91ec792ed4021b757ff5df15a",
-  "shared": "d42298185a5e51ee3cd02a9482240a309921bbd91ec792ed4021b757ff5df15a",
-  "stored": "d42298185a5e51ee3cd02a9482240a309921bbd91ec792ed4021b757ff5df15a",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / adjustment / parole / false 1`] = `
 {
-  "legacy": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "raw": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "shared": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "stored": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / adjustment / parole / missing 1`] = `
 {
-  "legacy": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "raw": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "shared": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "stored": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / adjustment / parole / true 1`] = `
 {
-  "legacy": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "raw": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "shared": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
-  "stored": "7ccc33db3b0dba00ea4a49f8ba45d8c26bd541d10d25238de52c1426ff49ccf0",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / adjustment / work-initial / true 1`] = `
 {
-  "legacy": "aec25189ade3b5d12e8004970d2ab7dd5644251efbaca64a9a7473efc7d6f656",
-  "raw": "aec25189ade3b5d12e8004970d2ab7dd5644251efbaca64a9a7473efc7d6f656",
-  "shared": "aec25189ade3b5d12e8004970d2ab7dd5644251efbaca64a9a7473efc7d6f656",
-  "stored": "aec25189ade3b5d12e8004970d2ab7dd5644251efbaca64a9a7473efc7d6f656",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: MET [560]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / consular / asylum-annual / missing 1`] = `
 {
-  "legacy": "f9d04432f4734aff48d250c1e53f1aba74206fdc15a714ae00be4666d5b4e220",
-  "raw": "f9d04432f4734aff48d250c1e53f1aba74206fdc15a714ae00be4666d5b4e220",
-  "shared": "f9d04432f4734aff48d250c1e53f1aba74206fdc15a714ae00be4666d5b4e220",
-  "stored": "f9d04432f4734aff48d250c1e53f1aba74206fdc15a714ae00be4666d5b4e220",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / consular / no fee selection / miss… 1`] = `
 {
-  "legacy": "a8380a71760df84177e10fdbaa7c6b496446e1d7f763e8b7ca0c137669a3581b",
-  "raw": "a8380a71760df84177e10fdbaa7c6b496446e1d7f763e8b7ca0c137669a3581b",
-  "shared": "a8380a71760df84177e10fdbaa7c6b496446e1d7f763e8b7ca0c137669a3581b",
-  "stored": "a8380a71760df84177e10fdbaa7c6b496446e1d7f763e8b7ca0c137669a3581b",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / consular / parole / false 1`] = `
 {
-  "legacy": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "raw": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "shared": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "stored": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / consular / parole / missing 1`] = `
 {
-  "legacy": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "raw": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "shared": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "stored": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / consular / parole / true 1`] = `
 {
-  "legacy": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "raw": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "shared": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
-  "stored": "495778fd890bce7e98689561bed4e927fa711326729363d9ee6613bfa292bc03",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / en / consular / work-initial / true 1`] = `
 {
-  "legacy": "e27234eae200b204bcfa12f25ca85e361277f9f5c8232ca057f9d08333152cec",
-  "raw": "e27234eae200b204bcfa12f25ca85e361277f9f5c8232ca057f9d08333152cec",
-  "shared": "e27234eae200b204bcfa12f25ca85e361277f9f5c8232ca057f9d08333152cec",
-  "stored": "e27234eae200b204bcfa12f25ca85e361277f9f5c8232ca057f9d08333152cec",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: MET [560]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / adjustment / asylum-annual / mi… 1`] = `
 {
-  "legacy": "322e5a8eee6c935a9032cd2e709ca532585f4d986b795cd2b7b3dd39734ea14e",
-  "raw": "322e5a8eee6c935a9032cd2e709ca532585f4d986b795cd2b7b3dd39734ea14e",
-  "shared": "322e5a8eee6c935a9032cd2e709ca532585f4d986b795cd2b7b3dd39734ea14e",
-  "stored": "322e5a8eee6c935a9032cd2e709ca532585f4d986b795cd2b7b3dd39734ea14e",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / adjustment / no fee selection /… 1`] = `
 {
-  "legacy": "20f03ebd851cb61fee1bcea3123f068a75358654c25740931dba21cfcb17ab7f",
-  "raw": "20f03ebd851cb61fee1bcea3123f068a75358654c25740931dba21cfcb17ab7f",
-  "shared": "20f03ebd851cb61fee1bcea3123f068a75358654c25740931dba21cfcb17ab7f",
-  "stored": "20f03ebd851cb61fee1bcea3123f068a75358654c25740931dba21cfcb17ab7f",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / adjustment / parole / false 1`] = `
 {
-  "legacy": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "raw": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "shared": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "stored": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / adjustment / parole / missing 1`] = `
 {
-  "legacy": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "raw": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "shared": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "stored": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / adjustment / parole / true 1`] = `
 {
-  "legacy": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "raw": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "shared": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
-  "stored": "59eac55f27be5eaa06dc85fdbd1333b34d2b85248b6eb42c5b7ece85883b2e23",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / adjustment / work-initial / true 1`] = `
 {
-  "legacy": "dc673a626fecb16b20d22e59e154ce3009f5e01d261bb275feddd5305cd62abb",
-  "raw": "dc673a626fecb16b20d22e59e154ce3009f5e01d261bb275feddd5305cd62abb",
-  "shared": "dc673a626fecb16b20d22e59e154ce3009f5e01d261bb275feddd5305cd62abb",
-  "stored": "dc673a626fecb16b20d22e59e154ce3009f5e01d261bb275feddd5305cd62abb",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-TIME-I485-PRESENCE: UNKNOWN PD-272 [485]",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN [12, 2026]",
+      "US-FAMILY / US-C34-ADJUSTMENT-BARS: UNKNOWN PD-274 [180, 245]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-RECEIPT: UNKNOWN PD-520 [212, 485]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245, 485]",
+      "US-FAMILY / US-C35-DISCRETION: UNKNOWN PD-270, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus UNKNOWN [485, 693]",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-261, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus UNKNOWN",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: MET [864]",
+      "US-FAMILY / US-C44-I485: MET [485, 1440]",
+      "US-FAMILY / US-C44-HR1: MET [560]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / consular / asylum-annual / miss… 1`] = `
 {
-  "legacy": "bba516b62c298ffbbe4b669049f90e54bc29a4c223279e605d00da478437052f",
-  "raw": "bba516b62c298ffbbe4b669049f90e54bc29a4c223279e605d00da478437052f",
-  "shared": "bba516b62c298ffbbe4b669049f90e54bc29a4c223279e605d00da478437052f",
-  "stored": "bba516b62c298ffbbe4b669049f90e54bc29a4c223279e605d00da478437052f",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / consular / no fee selection / m… 1`] = `
 {
-  "legacy": "4571144339c5d1f04dce3606ab5068b99d195eb5e70de60c2b6af6956bfc9897",
-  "raw": "4571144339c5d1f04dce3606ab5068b99d195eb5e70de60c2b6af6956bfc9897",
-  "shared": "4571144339c5d1f04dce3606ab5068b99d195eb5e70de60c2b6af6956bfc9897",
-  "stored": "4571144339c5d1f04dce3606ab5068b99d195eb5e70de60c2b6af6956bfc9897",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / consular / parole / false 1`] = `
 {
-  "legacy": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "raw": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "shared": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "stored": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / consular / parole / missing 1`] = `
 {
-  "legacy": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "raw": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "shared": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "stored": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / consular / parole / true 1`] = `
 {
-  "legacy": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "raw": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "shared": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
-  "stored": "46f8c2c269819b6b99012897929b08f59c9d989065f162b9402796c6124e27cf",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: UNKNOWN PD-276 [245]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 assessment and legacy parole / zh-CN / consular / work-initial / true 1`] = `
 {
-  "legacy": "34376ff7082269a2be3a6388eb593da3e40df02e23c795e70ff0d3d92893f273",
-  "raw": "34376ff7082269a2be3a6388eb593da3e40df02e23c795e70ff0d3d92893f273",
-  "shared": "34376ff7082269a2be3a6388eb593da3e40df02e23c795e70ff0d3d92893f273",
-  "stored": "34376ff7082269a2be3a6388eb593da3e40df02e23c795e70ff0d3d92893f273",
+  "raw, stored, shared, legacy": {
+    "us.current-law-2026-11": [
+      "US-FAMILY: UNKNOWN, approvalStatus UNKNOWN",
+      "US-FAMILY / US-C23-RELATIONSHIP: UNKNOWN PD-272",
+      "US-FAMILY / US-C24-PETITION-BARS: UNKNOWN PD-274",
+      "US-FAMILY / US-C25-SUPPORT-INCOME: UNKNOWN PD-260 PD-276 [864]",
+      "US-FAMILY / US-C26-SPONSOR: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C27-SUPPORT-EXEMPTION: MET [40, 864]",
+      "US-FAMILY / US-C33-VISA-AND-ENTRY: UNKNOWN PD-272, filingStatus UNKNOWN",
+      "US-FAMILY / US-NVC-DS-260: UNKNOWN PD-272 [260]",
+      "US-FAMILY / US-NVC-CIVIL-DOCUMENTS: UNKNOWN PD-272",
+      "US-FAMILY / US-ENTRY-SUSPENSION: UNKNOWN, filingStatus NOT_APPLICABLE [10998]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E-APPLICATION: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212]",
+      "US-FAMILY / US-HOME-RESIDENCE-212E: UNKNOWN PD-520, filingStatus NOT_APPLICABLE [212, 245]",
+      "US-FAMILY / US-C36-HEALTH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C37-PUBLIC-CHARGE: UNKNOWN PD-273, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C38-CRIMINAL-INADMISSIBILITY: UNKNOWN PD-269, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C39-SECURITY: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C40-IMMIGRATION-HISTORY: UNKNOWN PD-274, filingStatus NOT_APPLICABLE",
+      "US-FAMILY / US-C44-I130: MET [130, 675]",
+      "US-FAMILY / US-C44-I864: UNKNOWN PD-276 [864]",
+      "US-FAMILY / US-C44-IMMIGRANT-VISA: MET [260, 325]",
+      "US-FAMILY / US-C44-IMMIGRANT-FEE: MET [235]",
+      "US-FAMILY / US-C44-HR1: MET [560]",
+      "US-FAMILY / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
 
 exports[`baseline us / task 175 game save and ending link 1`] = `
 {
-  "result": "6e9c4e125883e011f73bc5cdb4ab3c41ea95ce88394569daff199c37a90f6406",
-  "save": "61a8282e3be2ec3fbfaed4a1b85049496ff17180131323f95db4af3e43722ba2",
+  "result": {
+    "us.current-law-2026-11": [
+      "US-CONDITIONS: NOT_MET, approvalStatus NOT_MET",
+      "US-CONDITIONS / US-TIME-CONDITIONS-FILING: NOT_MET",
+      "US-CONDITIONS / US-CONDITIONS-SPECIAL-TIMING: NOT_MET",
+      "US-CONDITIONS / US-C15-BONA-FIDE-MARRIAGE: MET",
+      "US-CONDITIONS / US-C16-I751-FILING: UNKNOWN PD-274, filingStatus MET [751]",
+      "US-CONDITIONS / US-C44-I751: MET [750, 751]",
+      "US-CONDITIONS / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
+  "save": {
+    "us.current-law-2026-11": [
+      "US-CONDITIONS: NOT_MET, approvalStatus NOT_MET",
+      "US-CONDITIONS / US-TIME-CONDITIONS-FILING: NOT_MET",
+      "US-CONDITIONS / US-CONDITIONS-SPECIAL-TIMING: NOT_MET",
+      "US-CONDITIONS / US-C15-BONA-FIDE-MARRIAGE: MET",
+      "US-CONDITIONS / US-C16-I751-FILING: UNKNOWN PD-274, filingStatus MET [751]",
+      "US-CONDITIONS / US-C44-I751: MET [750, 751]",
+      "US-CONDITIONS / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+      "US-SPOUSE: NOT_MET, approvalStatus NOT_MET",
+      "US-SPOUSE / US-TIME-LPR: NOT_MET [2028-06-17, 2028-09-15, 90]",
+      "US-SPOUSE / US-TIME-CONTINUOUS-RESIDENCE: MET [180, 365]",
+      "US-SPOUSE / US-TIME-PHYSICAL-PRESENCE: MET [548, 807]",
+      "US-SPOUSE / US-TIME-MARRIAGE: MET [2027-05-18]",
+      "US-SPOUSE / US-TIME-SPOUSE-CITIZENSHIP: MET [1994-11-03]",
+      "US-SPOUSE / US-TIME-PAPER-RECEIPT: NOT_MET [2028-06-20]",
+      "US-SPOUSE / US-C01-AGE: MET [18]",
+      "US-SPOUSE / US-C02-LAWFUL-LPR: NOT_MET, filingStatus NOT_MET [400]",
+      "US-SPOUSE / US-C03-ENGLISH: UNKNOWN PD-275, filingStatus NOT_APPLICABLE",
+      "US-SPOUSE / US-C04-CIVICS: UNKNOWN PD-271, filingStatus NOT_APPLICABLE [12, 20, 128, 400]",
+      "US-SPOUSE / US-C05-N648: NOT_APPLICABLE [12, 648]",
+      "US-SPOUSE / US-C06-GMC: MET",
+      "US-SPOUSE / US-C07-PERMANENT-GMC-BARS: MET",
+      "US-SPOUSE / US-C08-STATUTORY-GMC-BARS: MET",
+      "US-SPOUSE / US-C09-ATTACHMENT: MET",
+      "US-SPOUSE / US-C10-SELECTIVE-SERVICE: MET",
+      "US-SPOUSE / US-C11-MILITARY-BARS: MET",
+      "US-SPOUSE / US-C12-OATH: MET, filingStatus NOT_APPLICABLE",
+      "US-SPOUSE / US-C13-MARITAL-UNION: MET, filingStatus MET",
+      "US-SPOUSE / US-C14-TRUTHFULNESS: MET",
+      "US-SPOUSE / US-C14-RESIDENCE-THROUGH-OATH: MET, filingStatus NOT_APPLICABLE",
+      "US-SPOUSE / US-C14-DISTRICT: MET, filingStatus MET [2025-12-15]",
+      "US-SPOUSE / US-TIME-LPR-APPROVAL: NOT_MET, approvalRequirementDate 2028-09-15, filingStatus NOT_APPLICABLE [2028-09-15]",
+      "US-SPOUSE / US-C44-N400: MET [400, 760]",
+      "US-SPOUSE / US-C44-N336: MET [336, 830]",
+      "US-SPOUSE / US-C45-FEE-RELIEF: MET [150, 400, 912]",
+    ],
+  },
 }
 `;
