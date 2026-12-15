@@ -1405,6 +1405,67 @@ test('task 229 R10: footer link text, other separators and other sites still cou
     expect(status(before, after, at)).toBe('changed');
 });
 
+// Task 245: most immi.homeaffairs.gov.au pages keep their text as JSON in a
+// hidden field; the HTML itself has only header, footer and "Last updated".
+const homeAffairs =
+  'https://immi.homeaffairs.gov.au/citizenship/become-a-citizen/permanent-resident';
+const hiddenField = (value = '') =>
+  page(
+    `<input type="hidden" id="ctl00_PlaceHolderMain_PageSchemaHiddenField_Input"${value} /><p>Last updated: 17/11/2026</p>`,
+  );
+const hiddenText = (days, tag = 'p') => {
+  const json = JSON.stringify({
+    title: 'Permanent residents',
+    eligibility: {
+      criteria: [
+        {
+          id: 1,
+          title: 'Residence requirement',
+          description: `<${tag} class="a">No more than ${days}&nbsp;days outside Australia</${tag}>`,
+        },
+      ],
+    },
+  });
+  // Encoded as on the site: \u003c for "<" in the JSON, &quot; in the attribute.
+  return hiddenField(
+    ` value="${json
+      .replace(/[<>&]/g, (char) => `\\u00${char.charCodeAt(0).toString(16)}`)
+      .replaceAll('"', '&quot;')}"`,
+  );
+};
+
+test('task 245: the page text in the Home Affairs hidden field counts', () => {
+  expect(status(hiddenText(90), hiddenText(60), homeAffairs)).toBe('changed');
+});
+
+test('task 245: only markup changes in the hidden field → markup-only', () => {
+  expect(status(hiddenText(90), hiddenText(90, 'li'), homeAffairs)).toBe(
+    'markup-only',
+  );
+});
+
+test('task 245: pages without hidden text and other sites compare as before', () => {
+  // Some pages have their text in the HTML and the field without a value.
+  for (const html of [page('<p>Fee is £100</p>'), hiddenField()])
+    expect(normalizedHtml(html, homeAffairs)).toBe(normalizedHtml(html));
+  expect(status(hiddenText(90), hiddenText(60))).toBe('markup-only');
+});
+
+test('task 245: a hidden field that is not valid JSON is reported', () => {
+  const html = hiddenText(90);
+  const local = Buffer.from(html);
+  expect(
+    compare(
+      entry('policy-sources/a.html', local, homeAffairs),
+      local,
+      Buffer.from(html.replace('&quot;:', '&quot;')),
+    ),
+  ).toMatchObject({
+    status: 'changed',
+    detail: expect.stringContaining('无法解析正文'),
+  });
+});
+
 test('task 217: the bverwg.de citation suffix "BVerwG-RD" is markup-only', () => {
   const ecli = (id) =>
     `<span class="inconsolata">[ECLI:DE:BVerwG:${id}]</span>`;

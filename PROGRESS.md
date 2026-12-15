@@ -2950,3 +2950,9 @@
 | 4013 | 任务 244 报告（由统筹按实现者回报存档，四段：按 commit 列；门禁、整局对照、反证、e2e 与浏览器验收；没做的；发现） | `docs/tasks/reports/244-spain-expired-card.md`、`PROGRESS.md` |
 | 4014 | 第 1 轮审核（统筹）第 2、3 条：西班牙的"已过期"文案改短为"居留卡已过期"／"Residence card expired"，与希腊、葡萄牙一致；手机短文案不变。递交期的说明仍在晨间提醒、快进警告与外国人办公室的提示里。以过期收场时，小结不再写已经没有意义的"递交期见外国人办公室"；1024 px 宽的英文状态栏，年份季节由只露出 41 px（main，全长 178 px）变为全部露出；320 px 宽的英文数值仍重叠 3 px，main 上原来是 2 px，因为手机短文案没改。中文短文案"卡已过期"成了新文案的结尾，原来那条短文案断言在中文里怎样都通过，收紧为紧跟在手机图标之后；反证：手机徽标误用长文案，原断言只有英文一例失败，现在中英文都失败 | `apps/web/i18n/countries/spain-game.ts`、`apps/web/test/spain-game.test.tsx`、`PROGRESS.md` |
 | 4015 | 第 1 轮审核（统筹）第 1 条：共用外壳去掉已经没人用的"待决时若有 `visaNotice` 就照常提醒"，`session.ts` 的 `quiet` 删掉，新季提醒与快进警告直接看 `pending`；`types.ts` 的两处说明同步。这半句原是为西班牙借用 `pending` 加的。核对 12 国：设 `pending` 的只有德国、葡萄牙、爱尔兰、美国，其中只有爱尔兰有 `visaNotice`，而它在续期待决（`renewalPending`，设上后不再清除）时不给提示。行为不变：爱尔兰玩 192 局 4,634 个状态（待决 2,760 个，其中 24 局是在局中真的去续期），改前改后逐字节相同；西班牙 288 局 3,994 个状态，除上一条的文案外逐字节相同。反证：新季提醒、快进警告各自去掉对 `pending` 的判断，德国、美国的测试都失败 | `apps/web/app/game-shell/session.ts`、`apps/web/app/game-shell/types.ts`、`PROGRESS.md` |
+
+## 2026-12-15 任务 245
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4020 | 每周来源检查看得到 immi.homeaffairs.gov.au 藏在页面数据里的正文（任务 229 分拣"发现与建议"第 1 条，用户 2026-12-15 决定修）。这个站点的多数页面把正文以 JSON 放在隐藏字段 `input#ctl00_PlaceHolderMain_PageSchemaHiddenField_Input` 里，原来只比到页头、页尾和"Last updated"，正文改了而日期没改就会漏报。`normalizedHtml` 现在把该 JSON 里的全部文字（含其中的 HTML）放回字段所在的位置一起比较；没有这个字段、字段没有值的页面和其他站点结果不变；JSON 解析不了时报 `changed`（"无法解析正文"）。不排除任何字段：登记的 15 份快照与今日现网逐个字段相同，没有随抓取变化的。测试四条（合成样例），8 种改坏都失败。文档同步：`docs/versioning.md` §2、`docs/SOURCES.md` 页首 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs`、`docs/versioning.md`、`docs/SOURCES.md`、`PROGRESS.md` |

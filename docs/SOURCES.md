@@ -1,7 +1,7 @@
 # 来源登记表（Sources Register）
 
 每周来源核对（每周一 06:00 UTC，也可手动触发）在私有快照库的 GitHub Actions **Check sources** 工作流中运行；自任务 122-A 起公开仓库不再有该工作流。
-比较分两层：原始字节完全一致为 `unchanged`（只差换行符也不算）；字节不同时，HTML、data.oireachtas.ie 的 XML 与 Hansard、书面问答、GOV.UK Content API 的 JSON 再比较读者看到的文字（HTML 为整个文档的文本节点序列，站点导航与页脚也算，只略过登记的站点级动态日期、时间与计数；XML 只比文字节点），文字不同为 `changed`，文字相同为 `markup-only`（文字没变、标记有变化，可能包含结构性改动，按站点抽查）；其他来源（PDF、其他 XML、纯文本、其他 JSON）只按字节比较，只有 `unchanged`／`changed`。运行失败（红灯，退出码 1）有四种情况：有 `changed`；登记表与快照不一致（`register mismatch`，包括登记的 SHA-256 缺失或格式错误）；仓库根没有 `policy-sources/`；没有任何一条来源完成联网比较（断网、被整体拦截或没有可联网核对的来源）。`markup-only` 与抓取失败（`fetch failed`）都按站点汇总为告警，不让运行失败；抓取失败中"地址失效"一组（404／410、PDF 地址返回的不是 PDF）需要人工重新登记地址；状态列标了 `dynamic（理由）` 的来源无法自动核对，只做本地一致性检查。各类别的含义、怎样标注无法自动核对、确认变化后怎样更新快照与登记，见 [docs/versioning.md §2–§3](versioning.md#2-触发与发现)。
+比较分两层：原始字节完全一致为 `unchanged`（只差换行符也不算）；字节不同时，HTML、data.oireachtas.ie 的 XML 与 Hansard、书面问答、GOV.UK Content API 的 JSON 再比较读者看到的文字（HTML 为整个文档的文本节点序列，站点导航与页脚也算，只略过登记的站点级动态日期、时间与计数；immi.homeaffairs.gov.au 藏在隐藏字段 JSON 里的正文也取出来比较；XML 只比文字节点），文字不同为 `changed`，文字相同为 `markup-only`（文字没变、标记有变化，可能包含结构性改动，按站点抽查）；其他来源（PDF、其他 XML、纯文本、其他 JSON）只按字节比较，只有 `unchanged`／`changed`。运行失败（红灯，退出码 1）有四种情况：有 `changed`；登记表与快照不一致（`register mismatch`，包括登记的 SHA-256 缺失或格式错误）；仓库根没有 `policy-sources/`；没有任何一条来源完成联网比较（断网、被整体拦截或没有可联网核对的来源）。`markup-only` 与抓取失败（`fetch failed`）都按站点汇总为告警，不让运行失败；抓取失败中"地址失效"一组（404／410、PDF 地址返回的不是 PDF）需要人工重新登记地址；状态列标了 `dynamic（理由）` 的来源无法自动核对，只做本地一致性检查。各类别的含义、怎样标注无法自动核对、确认变化后怎样更新快照与登记，见 [docs/versioning.md §2–§3](versioning.md#2-触发与发现)。
 
 > 规则引擎里每条规则都必须引用本表中的一个 `SRC-` 编号 + 页码/段落。
 > 快照库不公开：自任务 122-A 起快照不随本仓库分发，各来源的官方 URL 与 SHA-256 仍登记在本表；本机需要时把快照库克隆到仓库根的 `policy-sources/`（已被忽略），各行的 `policy-sources/<文件名>` 即对应路径。
