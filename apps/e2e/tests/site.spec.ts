@@ -46,21 +46,26 @@ test(
   },
 );
 
-for (const path of siteCountries.flatMap(({ id }) => [
-  countryPath(id, 'policy'),
-  countryPath(id, 'about'),
-])) {
-  test(`${path} renders`, async ({ page }) => {
-    expect((await page.goto(path))?.status()).toBe(200);
-    await expect(
-      page.getByRole('heading', {
-        level: 1,
-        name: pageHeading(path),
-        exact: true,
-      }),
-    ).toBeVisible();
-  });
-}
+// In a Czech browser, which sorts "ch" after "h": a list sorted in the
+// browser's own language would not match the static page (React #418).
+test.describe('in a Czech browser', () => {
+  test.use({ locale: 'cs-CZ' });
+  for (const path of siteCountries.flatMap(({ id }) => [
+    countryPath(id, 'policy'),
+    countryPath(id, 'about'),
+  ])) {
+    test(`${path} renders`, async ({ page }) => {
+      expect((await page.goto(path))?.status()).toBe(200);
+      await expect(
+        page.getByRole('heading', {
+          level: 1,
+          name: pageHeading(path),
+          exact: true,
+        }),
+      ).toBeVisible();
+    });
+  }
+});
 
 /**
  * Open the home page and wait until the service worker controls it: its
@@ -171,7 +176,15 @@ for (const [country, name] of [
     const failed: string[] = [];
     page.on('requestfailed', (request) => {
       const { pathname } = new URL(request.url());
-      if (/^\/(_next\/static|game)\//.test(pathname)) failed.push(pathname);
+      const error = request.failure()?.errorText;
+      // startGame reloads the page it has just opened, which cancels
+      // (ERR_ABORTED) the scripts still loading; the page then asks for them
+      // again. A file missing from the cache fails with ERR_FAILED.
+      if (
+        /^\/(_next\/static|game)\//.test(pathname) &&
+        error !== 'net::ERR_ABORTED'
+      )
+        failed.push(`${pathname} ${error}`);
     });
     await startGame(page, name, 'zh-CN', country);
     expect(failed).toEqual([]);

@@ -2159,7 +2159,7 @@ test.each(['zh-CN', 'en'] as const)(
       const shown = my.policy.displayParameter!(name, locale);
       if (typeof parameter.value !== 'object') continue;
       expect(shown, name).toBeDefined();
-      // Every value has text, such as each nationality's fixed name (i18n).
+      // Every value has text, such as each nationality's name.
       expect(leaves(shown), name).not.toContain(undefined);
       const text = JSON.stringify(shown);
       expect(text, name).not.toContain('my.param.');

@@ -3,6 +3,7 @@
 import { malaysiaFull2026_11 } from '@uk-immigration/policy-data';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
+import { COUNTRY_NAMES } from '../../../lib/country-name-table';
 import {
   MY_NATIONALITIES,
   fieldShown,
@@ -24,23 +25,13 @@ export function updateAnswer<T extends object>(
   return next;
 }
 
-// Countries by name in the page language, then "stateless".
-function nationalityOptions(locale: string, stateless: string) {
-  const names = new Intl.DisplayNames([locale], { type: 'region' });
-  return MY_NATIONALITIES.map(
-    (code) =>
-      [
-        code,
-        code === 'stateless' ? stateless : (names.of(code) ?? code),
-      ] as const,
-  ).sort((a, b) =>
-    a[0] === 'stateless'
-      ? 1
-      : b[0] === 'stateless'
-        ? -1
-        : a[1].localeCompare(b[1], locale),
-  );
-}
+// Countries in the page language's order, then "stateless".
+const nationalityOptions = (locale: 'zh-CN' | 'en', stateless: string) => [
+  ...Object.entries(COUNTRY_NAMES[locale]).filter(([code]) =>
+    MY_NATIONALITIES.includes(code),
+  ),
+  ['stateless', stateless],
+];
 
 interface FieldsProps {
   fields: MalaysiaField[];

@@ -904,12 +904,13 @@ export function createGame<
         en: `You began keeping a town diary on ${characterOf(state.characterId).startDate}.`,
       },
     ];
+    // 'en': friends who tie are listed in the same order in every browser.
     const friends = npcs
       .filter((npc) => !npc.characters && (state.friendship[npc.id] ?? 0) > 0)
       .sort(
         (a, c) =>
           (state.friendship[c.id] ?? 0) - (state.friendship[a.id] ?? 0) ||
-          a.id.localeCompare(c.id),
+          a.id.localeCompare(c.id, 'en'),
       )
       .slice(0, 3);
     if (friends.length)

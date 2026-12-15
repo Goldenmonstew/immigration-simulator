@@ -17,6 +17,7 @@ import {
 } from '@uk-immigration/policy-data/australia';
 import type { auFormZh } from '../i18n/countries/australia-form';
 import type { AustraliaDraft } from './australia-draft';
+import { COUNTRY_NAMES } from './country-name-table';
 
 type Suffix<P extends string> =
   Extract<
@@ -816,9 +817,7 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
       '{pacificCountries}',
       list(
         auCharges.pacificRegionalCountries.value.map(
-          (code) =>
-            new Intl.DisplayNames([locale], { type: 'region' }).of(code) ??
-            code,
+          (code) => COUNTRY_NAMES[locale][code],
         ),
         locale,
       ),
