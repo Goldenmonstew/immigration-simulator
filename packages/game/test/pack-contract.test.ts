@@ -28,20 +28,44 @@ test.each(countries)(
     const { newGame, resolve } = createGame(pack);
     const npcs = pack.npcs!.map((npc) => npc.id);
     const items = pack.items!.map((item) => item.id);
+    // A misspelt heart NPC would drop the scene from every character's pool.
+    const hearts = pack.heartEvents ?? [];
+    for (const event of hearts)
+      expect(npcs, event.id).toContain(event.heart!.npc);
     for (const { id } of pack.characters) await pack.loadCharacter(id);
     for (const { id } of pack.characters) {
+      const character = pack.characterOf(id);
+      // Household members live only in their own character's town.
+      const residents = pack
+        .npcs!.filter((npc) => !npc.characters || npc.characters.includes(id))
+        .map((npc) => npc.id);
       const start = newGame(id, 1);
       const stats = Object.keys(start.stats);
-      for (const event of [...pack.events!, ...pack.characterOf(id).events]) {
+      const events = [
+        ...pack.events!,
+        ...character.events,
+        ...pack.systemEvents!,
+        character.opening,
+        ...hearts.filter((event) => residents.includes(event.heart!.npc)),
+      ];
+      for (const event of events) {
         const where = `${id} ${event.id}`;
         const labels = event.choices.map((choice) => choice.label);
         expect(
           [event.title, event.text, ...labels].filter(blank),
           where,
         ).toEqual([]);
-        for (const condition of event.when ?? [])
+        // The dialogue looks the speaker up among this character's townsfolk.
+        if (event.speaker) expect(residents, where).toContain(event.speaker);
+        if (event.channel?.startsWith('npc:'))
+          expect(npcs, where).toContain(event.channel.slice(4));
+        for (const condition of event.when ?? []) {
           if ('stat' in condition)
             expect(stats, where).toContain(condition.stat);
+          if ('npc' in condition) expect(npcs, where).toContain(condition.npc);
+          if ('item' in condition)
+            expect(items, where).toContain(condition.item);
+        }
         for (const choice of event.choices) {
           const at = `${where} ${choice.id}`;
           for (const effect of choice.effects) {
