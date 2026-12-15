@@ -101,7 +101,7 @@ export interface VisaStatus {
   /**
    * A filed application awaits a decision the game does not make, and how
    * long the documents stay valid meanwhile is not known: no countdown,
-   * reminders or expiry warnings, unless `visaNotice` has one for the day.
+   * reminders or expiry warnings.
    */
   pending?: boolean;
   /**
@@ -162,8 +162,7 @@ export interface GameCountry<K extends GameKinds> {
   progressTitle?(state: State<K>, id: K['rule']): TranslationKey | undefined;
   /**
    * Replaces the residence card reminder and fast-forward warning, such as
-   * once a card can no longer be renewed. A notice is shown even while the
-   * visa status is `pending`.
+   * once a card can no longer be renewed.
    */
   visaNotice?(state: State<K>): Text | undefined;
   /**

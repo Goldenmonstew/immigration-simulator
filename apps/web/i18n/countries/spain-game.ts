@@ -22,8 +22,8 @@ export const esGameZh = {
   'es.game.chooseCharacter': '谁将搬进维拉马尔？',
   'es.game.visa': '居留卡剩余 {count} 个月',
   'es.game.visaUrgent': '居留卡即将到期',
-  'es.game.visaPending': '居留卡已过期，递交期见外国人办公室',
-  'es.game.visaPendingShort': '卡已过期',
+  'es.game.visaExpired': '居留卡已过期',
+  'es.game.visaExpiredShort': '卡已过期',
   'es.game.visaReminderTitle': '新一季，看看居留卡',
   'es.game.visaReminder':
     '居留卡还剩 {count} 个月。游戏不办理临时居留续期：有效期内可以递交长期居留或入籍；过期后入籍已不能递交，长期居留只能在到期后的递交期内递交，截止日见外国人办公室。',
@@ -75,8 +75,8 @@ export const esGameEn: Record<keyof typeof esGameZh, string> = {
   'es.game.chooseCharacter': 'Who is moving to Vilamar?',
   'es.game.visa': 'Residence card: {count} month{count:s} left',
   'es.game.visaUrgent': 'Residence card ending soon',
-  'es.game.visaPending': 'Residence card expired: see the immigration office',
-  'es.game.visaPendingShort': 'Card expired',
+  'es.game.visaExpired': 'Residence card expired',
+  'es.game.visaExpiredShort': 'Card expired',
   'es.game.visaReminderTitle': 'A new quarter: check your residence card',
   'es.game.visaReminder':
     'Your residence card has {count} month{count:s} left. The game does not renew temporary permits: while the card is valid you can apply for long-term residence or nationality; once it has expired, nationality can no longer be filed and long-term residence only within the late filing period (see the immigration office for the deadline).',

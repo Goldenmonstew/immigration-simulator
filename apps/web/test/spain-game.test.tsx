@@ -23,6 +23,7 @@ import {
   shownResult as esShown,
 } from '../app/spain/game/shell';
 import { gameKey } from '../app/game-shell/game-ui';
+import styles from '../app/uk/game/game.module.css';
 import town from '../public/game/spain/town.json';
 
 type State = ReturnType<typeof es.newGame>;
@@ -339,9 +340,15 @@ test.each(['zh-CN', 'en'] as const)(
     const soon = render(<esShell.StatusBar state={ending} />, locale);
     expect(soon).toContain(withCount(text('game.visa'), 'count', 0));
     expect(soon).toContain(text('game.visaUrgent'));
-    // Expired on 2027-04-30: shown as expired, not as ending soon.
+    // Expired on 2027-04-30: shown as expired, not as ending soon. The desktop
+    // label and the phone badge are both red, with the full text as tooltip.
     const expired = render(<esShell.StatusBar state={yutong} />, locale);
-    expect(expired).toContain(text('game.visaPending'));
+    const full = t('es.game.visaExpired', locale);
+    const red = `<span class="${styles.urgent} ${styles.visaFlash}" aria-label="${full}" title="${full}">`;
+    expect(expired.split(red)).toHaveLength(3);
+    expect(expired).toContain(
+      `</svg>${t('es.game.visaExpiredShort', locale)}</span>`,
+    );
     expect(expired).not.toContain(text('game.visaUrgent'));
     expect(expired).not.toContain(withCount(text('game.visa'), 'count', 0));
   },
@@ -368,14 +375,14 @@ test('the card reminder and fast-forward warning follow the office days left', (
     months: 0,
     renewed: false,
     validTo: '2027-06-15',
-    pending: true,
+    expired: true,
   });
   expect(notice(last)!.zhCN).toContain('长期居留的递交期到 2027-07-30');
   expect(notice(last)!.zhCN).toContain('入籍已不能递交');
   expect(notice(last)!.zhCN).toContain('快进或跳过今天');
   expect(notice(last)!.en).toContain('the last chance to apply');
   expect(render(<esShell.StatusBar state={last} />)).toContain(
-    t('es.game.visaPending'),
+    t('es.game.visaExpired'),
   );
   expect(esShell.needsVisaReminder(last)).toBe(true);
   expect(esShell.visaExpiresThisSeason(last)).toBe(true);
