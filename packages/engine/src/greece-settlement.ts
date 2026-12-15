@@ -595,7 +595,7 @@ function longTermChecks(r: GrFullRequest, c: GrContext): CountryCheck[] {
         migration('43(4), 145(5), 146, 148(1)'),
         grSource('F36', 'art. 36, art. 148(1)'),
       ],
-      `审批通常 ${p.decisionMonths} 个月，可延 ${p.extensionMonths} 个月。卡期 ${p.validYears} 年；获批后连续离欧满 ${p.lossEuMonths} 月或离希超 ${p.lossGreeceYears} 年影响身份。前蓝卡特别注记可连续离欧 ${v.formerBlueCardEuAbsenceMonths.value} 月。换卡时核查公共秩序威胁、是否已取得其他成员国长期身份，以及其他法定丧失事由。`,
+      `审批通常 ${p.decisionMonths} 个月，可延 ${p.extensionMonths} 个月。卡期 ${p.validYears} 年；获批后连续离欧满 ${p.lossEuMonths} 个月或离希超 ${p.lossGreeceYears} 年影响身份。前蓝卡特别注记可连续离欧 ${v.formerBlueCardEuAbsenceMonths.value} 个月。换卡时核查公共秩序威胁、是否已取得其他成员国长期身份，以及其他法定丧失事由。`,
       `Decision period ${p.decisionMonths} months with a possible ${p.extensionMonths}-month extension. The card lasts ${p.validYears} years. After grant, ${p.lossEuMonths} consecutive months outside the EU or more than ${p.lossGreeceYears} years outside Greece affects retention. The former Blue Card endorsement permits ${v.formerBlueCardEuAbsenceMonths.value} months outside the EU. At renewal check the public-order finding, long-term status acquired in another member state and other statutory grounds for loss.`,
       renewal && r.publicOrder === 'review' ? ['PD-301'] : undefined,
     ),

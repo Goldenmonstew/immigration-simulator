@@ -95,7 +95,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
           {
             status: 'NOT_MET',
             explanation: expect.stringContaining(
-              '已确认 20 月，计入待核月份后至多 20 月',
+              '已确认 20 个月，计入待核月份后至多 20 个月',
             ),
           },
         );
@@ -129,7 +129,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       );
       expect(split.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
         status: checkStatus,
-        explanation: expect.stringContaining(`已确认 ${months} 月`),
+        explanation: expect.stringContaining(`已确认 ${months} 个月`),
       });
       expect(split).toMatchObject({
         status: routeStatus,
@@ -146,7 +146,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       );
       expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
         status: 'NOT_MET',
-        explanation: expect.stringContaining('已确认 11 月'),
+        explanation: expect.stringContaining('已确认 11 个月'),
       });
       expect(path).toMatchObject({
         status: 'FUTURE',
@@ -174,7 +174,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       });
       expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
         status: 'NOT_MET',
-        explanation: expect.stringContaining('已确认 19 月'),
+        explanation: expect.stringContaining('已确认 19 个月'),
       });
       expect(path.status).toBe(routeStatus);
       expect(path.earliestDate).toBe(due);
@@ -195,7 +195,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       const path = fullBlue({ employment: [februaryJob, pending] }, date);
       expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
         status: state,
-        explanation: expect.stringContaining('已确认 20 月'),
+        explanation: expect.stringContaining('已确认 20 个月'),
       });
       expect(path.status).toBe(routeStatus);
       expect(path.earliestDate).toBe(due);
@@ -212,7 +212,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
     const path = fullBlue({ employment: [februaryJob, november] });
     expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
       status: 'NOT_MET',
-      explanation: expect.stringContaining('已确认 20 月'),
+      explanation: expect.stringContaining('已确认 20 个月'),
     });
     expect(path).toMatchObject({
       status: 'FUTURE',
@@ -240,7 +240,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       });
       expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
         status: 'MET',
-        explanation: expect.stringContaining('已确认 21 月'),
+        explanation: expect.stringContaining('已确认 21 个月'),
       });
       expect(path).toMatchObject({ status: 'MET', earliestDate: day });
     }
@@ -254,7 +254,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
         expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject(
           {
             status: 'MET',
-            explanation: expect.stringContaining('已确认 21 月'),
+            explanation: expect.stringContaining('已确认 21 个月'),
           },
         );
         expect(path.checks.find((c) => c.id === 'DE-C21-job')?.status).toBe(
@@ -303,7 +303,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
     });
     expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
       status: 'NOT_MET',
-      explanation: expect.stringContaining('已确认 19 月'),
+      explanation: expect.stringContaining('已确认 19 个月'),
     });
     expect(path).toMatchObject({
       status: 'FUTURE',
@@ -491,7 +491,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       });
       expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
         status: 'MET',
-        explanation: expect.stringContaining('已确认 23 月'),
+        explanation: expect.stringContaining('已确认 23 个月'),
       });
       expect(path).toMatchObject({ status: 'MET', earliestDate: day });
     }
@@ -611,7 +611,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
           {
             status: date < due ? 'NOT_MET' : 'MET',
             explanation: expect.stringContaining(
-              date < due ? '已确认 20 月' : '已确认 21 月',
+              date < due ? '已确认 20 个月' : '已确认 21 个月',
             ),
           },
         );
@@ -662,7 +662,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
         expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject(
           {
             status,
-            explanation: expect.stringContaining(`已确认 ${count} 月`),
+            explanation: expect.stringContaining(`已确认 ${count} 个月`),
           },
         );
         expect(path.status).toBe(routeStatus);
@@ -901,7 +901,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
         status: 'UNKNOWN',
         pendingDetails: expect.arrayContaining(['PD-350']),
         explanation: expect.stringContaining(
-          '已确认 20 月，计入待核月份后至多 21 月',
+          '已确认 20 个月，计入待核月份后至多 21 个月',
         ),
       });
       expect(path.status).toBe('UNKNOWN');
