@@ -97,7 +97,7 @@
   - es-residence 2 行：10 年或 20 年路径。
   - es-transitional 8 行："保留 5 年合格期"用文件里已有的 `YEARS`（`pathwayYears5`）。
 - 另含 `evaluate.ts` 非法入境短路提示的同类 2 行（"20 年路径或额外加 10 年"）。它不在 `rules/` 下，是反证时发现的同一类问题，一并改了。
-- 没有改的（改了会变输出，或不是改革参数；其中前两项第 2 轮已改，见"第 2 轮审核修正"）：
+- 没有改的（改了会变输出，或不是改革参数；前两项与第三项里的"十年伴侣路线"第 2 轮已改，见"第 2 轮审核修正"，p15 原话与章节号仍保留）：
   - 英文写成单词的两处 "five-year pathway"（es-contribution、es-protection；这两句的中文数字已取参数），以及 es-requirements 中英都写成汉字或单词的"三年路径"／"three-year pathway"。
   - es-residence 遗留安排的"继续按现有安排 5 年定居"／"after five years"：说的是现行安排，不随改革参数。
   - p15 原话"至少 3 年"，"第 1 章""第 7 章"等章节号，现行路线名"十年伴侣路线"／"10-year Appendix FM partner route"。
