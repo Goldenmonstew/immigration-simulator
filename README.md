@@ -92,7 +92,7 @@ pnpm --filter e2e e2e
 ## 协作与发布流程
 
 - `main` 受分支保护，所有改动通过 Pull Request 合入。
-- CI（`.github/workflows/ci.yml`）在 push 与 pull request 时运行，分支保护要求 `check` 与 `e2e` 两项检查通过。单元测试分三个 job 并行：`engine`（error-report、policy-data、engine 与 `scripts/` 的测试，另含敏感信息检查、`lint`、`typecheck`、`build`）、`game`、`web`；`check` 汇总这三个 job，任何一个没有成功就失败。
+- CI（`.github/workflows/ci.yml`）在 push 与 pull request 时运行，分支保护要求 `check` 与 `e2e` 两项检查通过。单元测试分三个 job 并行：`engine`（error-report、policy-data、engine 与 `scripts/` 的测试，另含敏感信息检查、`lint`、`typecheck`）、`game`、`web`；`check` 汇总这三个 job，任何一个没有成功就失败。端到端测试分两个并行分片 `e2e-shard`，Playwright 把测试文件按用例数对半分，每片各自 `build` 再测试；`e2e` 汇总两片，任何一片没有成功（含构建失败）就失败。
 - PR 合并到 `main` 且 CI 通过后，自动触发：
   - `.github/workflows/deploy.yml`：构建产物 → 部署至 Cloudflare Pages 预发环境（`staging`）→ 运行 `@smoke` 冒烟测试 → 部署至正式环境 → 创建 GitHub Release。
   - `.github/workflows/github-pages.yml`：以仓库名为 `BASE_PATH` 构建并发布到 GitHub Pages 镜像。

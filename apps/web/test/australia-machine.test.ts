@@ -3,6 +3,7 @@ import {
   AU_FULL_PATHWAYS,
   evaluateAustraliaFull,
   type AuFullPathId,
+  type AuFullRequest,
 } from '@uk-immigration/engine/australia';
 import {
   auCharges,
@@ -2258,19 +2259,17 @@ const feeExtension: AustraliaDraft = {
   partnerApplication: { ...extended.partnerApplication!, lodged: extension },
   fees: { ...extended.fees, partnerOffshoreStandardFeeConfirmedOn: extension },
 };
+const almostNoAnswers: AustraliaDraft = {
+  ...create(),
+  ...temporaryHistory,
+  partnerApplication: { lodged: '2026-10-01', stream: 'onshore' },
+  partner: { noFurtherStay: 'barred' },
+};
 const baseDrafts: [string, AustraliaDraft][] = [
   ['every answer, temporary visas', filled(temporaryHistory, (v) => v[0])],
   ['every answer, permanent visa', filled(permanentHistory, (v) => v.at(-1))],
   ['every answer, fee verification extension', feeExtension],
-  [
-    'almost no answers',
-    {
-      ...create(),
-      ...temporaryHistory,
-      partnerApplication: { lodged: '2026-10-01', stream: 'onshore' },
-      partner: { noFurtherStay: 'barred' },
-    },
-  ],
+  ['almost no answers', almostNoAnswers],
   // Empty lists and nomination list, null dates and literal answers.
   [
     'answers confirmed as none',
@@ -2311,8 +2310,6 @@ const webDraft = (draft: AustraliaDraft, id: AuFullPathId) => ({
   scope: undefined,
   pathway: id,
 });
-const request = (draft: AustraliaDraft) =>
-  JSON.stringify(australiaRequest(draft, 'en'));
 const assessed = (draft: AustraliaDraft) =>
   JSON.stringify(evaluateAustraliaFull(australiaRequest(draft, 'en')));
 
@@ -2335,6 +2332,59 @@ test('the fee verification extension draft reaches the answers read only then', 
   );
 });
 
+/**
+ * No hidden answer changes the result. A given answer changes to the other end
+ * of its values, a blank one to both ends. The draft with almost no answers,
+ * where the most answers are read, changes them one at a time; the others
+ * change them all at once, and one at a time only to name the answer that was
+ * read after all.
+ */
+function expectUnread(
+  base: AustraliaDraft,
+  hidden: Leaf[],
+  toRequest: (draft: AustraliaDraft) => AuFullRequest,
+) {
+  const asked = JSON.stringify(toRequest(base));
+  const result = (draft: AustraliaDraft) =>
+    JSON.stringify(evaluateAustraliaFull(toRequest(draft)));
+  const expected = result(base);
+  const changes = hidden.map(({ path, values }) => {
+    const given = JSON.stringify(valueAt(base, path));
+    const others = values.filter((value) => JSON.stringify(value) !== given);
+    const ends =
+      given === undefined
+        ? [...new Set([others[0], others.at(-1)])]
+        : [others.at(given === JSON.stringify(values[0]) ? -1 : 0)];
+    return { path, ends };
+  });
+  const together = [0, -1].map((end) =>
+    changes.reduce<AustraliaDraft>(
+      (draft, { path, ends }) => setAt(draft, path, ends.at(end)),
+      base,
+    ),
+  );
+  // Hidden answers do reach the assessment.
+  for (const draft of together)
+    expect(JSON.stringify(toRequest(draft))).not.toBe(asked);
+  if (
+    base !== almostNoAnswers &&
+    together.every((draft) => result(draft) === expected)
+  )
+    return;
+  for (const { path, ends } of changes)
+    for (const value of ends) {
+      const draft = setAt(base, path, value);
+      // An answer the web leaves out of the request is not read.
+      if (JSON.stringify(toRequest(draft)) === asked) continue;
+      expect(
+        result(draft),
+        `${path.join('.')} = ${JSON.stringify(value)}`,
+      ).toBe(expected);
+    }
+  for (const draft of together)
+    expect(result(draft), 'all hidden answers together').toBe(expected);
+}
+
 // A scoped draft hides only answers its pathways do not read: on the web,
 // where a draft for one pathway keeps every answer of the steps it shows,
 // no hidden answer changes that pathway's result.
@@ -2346,29 +2396,14 @@ test.each(
   'answers hidden from a %s draft never change its result (%s)',
   (id, _, base) => {
     const webSteps = australiaSteps(webDraft(base, id)).map(({ step }) => step);
-    const expected = assessed(webDraft(base, id));
-    const asked = request(webDraft(base, id));
-    let varied = 0;
-    for (const { step, path, values } of answerLeaves) {
-      if (australiaFieldShown([id], path) || !webSteps.includes(step)) continue;
-      // A given answer changes to the other end of its values; a blank one
-      // to both ends.
-      const given = JSON.stringify(valueAt(base, path));
-      const others = values.filter((value) => JSON.stringify(value) !== given);
-      for (const value of given === undefined
-        ? new Set([others[0], others.at(-1)])
-        : [others.at(given === JSON.stringify(values[0]) ? -1 : 0)]) {
-        const draft = webDraft(setAt(base, path, value), id);
-        // An answer the web leaves out of the request is not read.
-        if (request(draft) === asked) continue;
-        varied++;
-        expect(
-          assessed(draft),
-          `${path.join('.')} = ${JSON.stringify(value)}`,
-        ).toBe(expected);
-      }
-    }
-    expect(varied).toBeGreaterThan(0);
+    expectUnread(
+      base,
+      answerLeaves.filter(
+        ({ step, path }) =>
+          !australiaFieldShown([id], path) && webSteps.includes(step),
+      ),
+      (draft) => australiaRequest(webDraft(draft, id), 'en'),
+    );
     // The scoped draft assesses exactly what the web draft does.
     const scoped = { ...base, pathway: undefined, scope: [id] };
     expect(JSON.stringify(australiaResult(scoped, 'en'))).toBe(
@@ -2443,28 +2478,12 @@ test.each(
 )(
   'answers hidden from a %s draft never change its results (%s, step %i)',
   (_, __, step, scope, base) => {
-    const expected = JSON.stringify(
-      evaluateAustraliaFull(requestFor(base, scope)),
+    expectUnread(
+      base,
+      answerLeaves.filter(
+        (leaf) => leaf.step === step && !australiaFieldShown(scope, leaf.path),
+      ),
+      (draft) => requestFor(draft, scope),
     );
-    const asked = JSON.stringify(requestFor(base, scope));
-    let varied = 0;
-    for (const leaf of answerLeaves) {
-      const { path, values } = leaf;
-      if (leaf.step !== step || australiaFieldShown(scope, path)) continue;
-      const given = JSON.stringify(valueAt(base, path));
-      const others = values.filter((value) => JSON.stringify(value) !== given);
-      for (const value of given === undefined
-        ? new Set([others[0], others.at(-1)])
-        : [others.at(given === JSON.stringify(values[0]) ? -1 : 0)]) {
-        const request = requestFor(setAt(base, path, value), scope);
-        if (JSON.stringify(request) === asked) continue;
-        varied++;
-        expect(
-          JSON.stringify(evaluateAustraliaFull(request)),
-          `${path.join('.')} = ${JSON.stringify(value)}`,
-        ).toBe(expected);
-      }
-    }
-    expect(varied).toBeGreaterThan(0);
   },
 );

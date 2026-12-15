@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from './fixtures';
 import { en } from '../../web/i18n/en';
 import { zhCN } from '../../web/i18n/zh-CN';
@@ -203,6 +204,10 @@ test('English questionnaire on a phone and the Greek policy sources', async ({
   await fillLongTerm(page, en);
   await expectLongTermResult(page, en);
   await noHorizontalScroll(page);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(
+    violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+  ).toEqual([]);
 
   await page.goto(path('policy'));
   await expect(page.locator('h1')).toHaveText(en['gr.policy.pageTitle']);

@@ -1,19 +1,10 @@
-/// <reference types="node" />
-
-import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import type { GameContentPack, Text } from '../src';
+import type { Text } from '../src';
 import { createGame } from '../src/game';
 import type { Condition, Effect } from '../src/model';
+import { countries, loadPack } from './country-packs';
 
-// The UK pack has its own full contract in game.test.ts. The other country
-// packs are read from the package exports, so a new pack needs no list here.
-const { exports } = JSON.parse(
-  readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-) as { exports: Record<string, string> };
-const countries = Object.values(exports).flatMap(
-  (file) => /^\.\/src\/packs\/(\w+)\/index\.ts$/.exec(file)?.[1] ?? [],
-);
+// The UK pack has its own full contract in game.test.ts.
 const blank = (text: Text) => !text.zhCN.trim() || !text.en.trim();
 
 test('the country packs come from the package exports', () => {
@@ -23,9 +14,7 @@ test('the country packs come from the package exports', () => {
 test.each(countries)(
   '%s content keeps to the pack contract',
   async (country) => {
-    const pack: GameContentPack<unknown, unknown> = (
-      await import(`../src/packs/${country}/index.ts`)
-    )[`${country}GameContent`];
+    const pack = await loadPack(country);
     const { newGame, resolve } = createGame(pack);
     const characters = pack.characters.map((character) => character.id);
     const npcs = pack.npcs!.map((npc) => npc.id);
