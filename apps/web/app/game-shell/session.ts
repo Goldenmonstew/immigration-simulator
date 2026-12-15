@@ -208,15 +208,10 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
     };
   }
 
-  // A country's notice for the day stands in for the countdown, so it is
-  // shown even while the status is pending.
-  const quiet = (state: S) =>
-    !!c.visaStatus(state).pending && !c.visaNotice?.(state);
-
   function needsVisaReminder(state: S): boolean {
     const visa = c.visaStatus(state);
     return (
-      !game.isOver(state) && !visa.renewed && !quiet(state) && visa.months <= 6
+      !game.isOver(state) && !visa.renewed && !visa.pending && visa.months <= 6
     );
   }
 
@@ -230,7 +225,7 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
     // ends this season still warns (review40-1 risk).
     return (
       !game.isOver(state) &&
-      !quiet(state) &&
+      !visa.pending &&
       (!visa.validTo || visa.validTo < nextSeason.toISOString().slice(0, 10))
     );
   }
