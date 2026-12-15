@@ -246,15 +246,12 @@ function pstqArticlePage({ srcId, locator }: SourceRef) {
 }
 
 test.each(siteCountries)('baseline $id / source link targets', ({ id }) => {
-  const links = [...references(countries[id])]
-    .map((ref) => {
-      const url = sourceLink(ref, countries[id].policy.sourceUrls);
-      const archive = url && sourceArchiveUrls[sourceDocumentUrl(url)];
-      return [ref, archive ? archive + new URL(url!).hash : url];
-    })
-    .map((entry) => JSON.stringify(entry))
-    .sort();
-  expectBaseline({ count: links.length, sha256: fingerprint(links) });
+  const links = [...references(countries[id])].map((ref) => {
+    const url = sourceLink(ref, countries[id].policy.sourceUrls);
+    const archive = url && sourceArchiveUrls[sourceDocumentUrl(url)];
+    return `${ref.srcId} ${ref.locator} → ${archive ? archive + new URL(url!).hash : url}`;
+  });
+  expectBaseline([...new Set(links)].sort());
 });
 
 // The exceptions are physical PDF pages for locators citing printed gazette
