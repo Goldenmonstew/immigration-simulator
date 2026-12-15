@@ -1,3 +1,5 @@
+import { expect } from 'vitest';
+import type { CountryResult } from '../src/country-result';
 import { runRule } from '../src/rule';
 import type {
   ImmigrationEpisode,
@@ -300,3 +302,55 @@ export const SAMPLES: Record<string, PersonTimeline> = {
     ],
   }),
 };
+
+const ISO_DATE = /\d{4}-\d{2}-\d{2}/g;
+
+/**
+ * The ISO dates and the numbers above 10 in a text. Smaller numbers are left
+ * out because English often spells them ("five-year"). English names the
+ * months that Chinese numbers ("11 月"); of those only November and December
+ * are above 10.
+ */
+function figures(text = ''): string[] {
+  const numbers =
+    text
+      .replace(ISO_DATE, ' ')
+      .replace(/\bNovember\b/g, '11')
+      .replace(/\bDecember\b/g, '12')
+      .match(/\d+(?:,\d{3})*(?:\.\d+)?/g) ?? [];
+  return [
+    ...new Set([
+      ...(text.match(ISO_DATE) ?? []),
+      ...numbers
+        .map((n) => Number(n.replaceAll(',', '')))
+        .filter((n) => n > 10)
+        .map(String),
+    ]),
+  ].sort();
+}
+
+/**
+ * Both locales state the same dates and figures in every pathway title and
+ * summary and in every check title and explanation (a figure may be repeated
+ * more often in one of them).
+ */
+export function expectSameFigures(zh: CountryResult, en: CountryResult) {
+  zh.columns.forEach((column, i) =>
+    column.pathways.forEach((pathway, j) => {
+      const english = en.columns[i].pathways[j];
+      expect(english.id).toBe(pathway.id);
+      for (const field of ['title', 'summary'] as const)
+        expect(figures(english[field]), `${pathway.id} ${field}`).toEqual(
+          figures(pathway[field]),
+        );
+      pathway.checks.forEach((check, k) => {
+        const other = english.checks[k];
+        expect(other.id, pathway.id).toBe(check.id);
+        for (const field of ['title', 'explanation'] as const)
+          expect(figures(other[field]), `${check.id} ${field}`).toEqual(
+            figures(check[field]),
+          );
+      });
+    }),
+  );
+}

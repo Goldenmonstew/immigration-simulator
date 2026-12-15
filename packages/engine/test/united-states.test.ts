@@ -108,19 +108,36 @@ describe('naturalization, INA 316(a)', () => {
     expect(p.earliestDate).toBe('2027-02-01');
   });
 
-  test('913 days in the United States', () => {
-    // Five trips of 170 full days abroad each: 850 days away.
-    const trips = [2022, 2023, 2024, 2025, 2026].map((y) => ({
-      departed: `${y}-04-01`,
-      returned: `${y}-09-19`,
-    }));
-    const p = pathway(
-      { simulationDate: '2027-03-01', trips },
-      'US-NATURALIZATION',
-    );
-    // 2022-03-01 to 2027-02-28 has 1,826 days; less 850 gives 976.
-    expect(p.checks[2].text).toContain('976');
-    expect(p.status).toBe('MET');
+  test('913 days in the United States, and not 912', () => {
+    // Five trips of 170 full days abroad and one of 63: 2022-03-01 to
+    // 2027-02-28 has 1,826 days, less 913 gives 913. One more day away
+    // leaves 912.
+    const at = (returned: string) =>
+      pathway(
+        {
+          simulationDate: '2027-03-01',
+          trips: [
+            ...[2022, 2023, 2024, 2025, 2026].map((y) => ({
+              departed: `${y}-04-01`,
+              returned: `${y}-09-19`,
+            })),
+            { departed: '2026-10-01', returned },
+          ],
+        },
+        'US-NATURALIZATION',
+      );
+    const met = at('2026-12-04');
+    expect(met.checks[2]).toMatchObject({
+      met: true,
+      text: expect.stringContaining('913'),
+    });
+    expect(met.status).toBe('MET');
+    const short = at('2026-12-05');
+    expect(short.checks[2]).toMatchObject({
+      met: false,
+      text: expect.stringContaining('912'),
+    });
+    expect(short.status).toBe('FUTURE');
   });
 });
 

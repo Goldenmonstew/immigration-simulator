@@ -35,7 +35,7 @@ export const clInnovatorResidence3Y = defineRule(
   {
     id: 'CL-INNOVATOR-RESIDENCE-3Y',
     ruleSetId: RULE_SET,
-    title: 'Innovator Founder 连续 3 年',
+    title: `Innovator Founder 连续 ${cl.values.innovatorFounderQualifyingYears.value} 年`,
     titleEn: `${cl.values.innovatorFounderQualifyingYears.value} continuous years as an Innovator Founder`,
     sources: [
       { srcId: 'SRC-027', locator: 'INNF 18.1' },

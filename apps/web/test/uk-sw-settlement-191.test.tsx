@@ -1,6 +1,7 @@
+import { writeFileSync } from 'node:fs';
 import { Children, isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterAll, afterEach, expect, test, vi } from 'vitest';
 import type { ImmigrationEpisode, Locale } from '@uk-immigration/engine';
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { FormKit } from '../app/uk/simulate/form-kit';
@@ -43,6 +44,21 @@ import {
 
 const date = '2026-11-30';
 afterEach(() => vi.unstubAllGlobals());
+
+// `pnpm baselines:update` sets UPDATE_FINGERPRINTS=1 to rewrite the frozen
+// origin/main fingerprints in the fixture instead of comparing them.
+const updateFingerprints = process.env.UPDATE_FINGERPRINTS === '1';
+afterAll(() => {
+  if (updateFingerprints)
+    writeFileSync(
+      new URL('./fixtures/uk-task191-main-inputs.json', import.meta.url),
+      JSON.stringify(legacy, null, 2) + '\n',
+    );
+});
+function expectFingerprint(value: unknown, expected: { fingerprint: string }) {
+  if (updateFingerprints) expected.fingerprint = fingerprint(value);
+  else expect(fingerprint(value)).toBe(expected.fingerprint);
+}
 
 function basic(): Draft {
   const draft = createDraft();
@@ -1682,9 +1698,7 @@ test.each(legacy.cases)(
             qualifying: false,
           };
         }
-        expect(fingerprint(ukModule.run(ordinary, locale))).toBe(
-          expected[locale].fingerprint,
-        );
+        expectFingerprint(ukModule.run(ordinary, locale), expected[locale]);
       }
     }
   },
@@ -1700,6 +1714,6 @@ test.each(['en', 'zh-CN'] as const)(
       expect(episode.retainedTier2Application).toBeUndefined();
     for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE'])
       expect(getCheck(page.draft!, id)?.status).toBe('PASS');
-    expect(fingerprint(page.result)).toBe(expected[locale].fingerprint);
+    expectFingerprint(page.result, expected[locale]);
   },
 );

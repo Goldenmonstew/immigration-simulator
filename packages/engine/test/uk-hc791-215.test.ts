@@ -1,6 +1,6 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { describe, expect, test } from 'vitest';
-import { addDays } from '../src/dates';
+import { addDays, addYears } from '../src/dates';
 import { evaluate } from '../src/evaluate';
 import {
   activeSkilledWorkerFiveYear,
@@ -289,6 +289,33 @@ describe('transitional care workers (SW 21.2(b)(i), row A)', () => {
     expect(
       rule(current(facts(false), '2030-06-01', 'en'), 'CL-SW-FIVE-YEAR'),
     ).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('row C'),
+    });
+  });
+
+  // SW 21.2(a) (SRC-814 APP SW11): an application made before 12 May 2025.
+  test('a grant from the day before the cut-off was applied for before it; one from the cut-off itself, or a CoS assigned on it, was not', () => {
+    const fiveYear = (
+      from: string,
+      first: Partial<ImmigrationEpisode> = {},
+    ) => {
+      const date = addYears(from, 5);
+      const facts = { date, refused: false, careEarnings: true };
+      return rule(
+        current(care(facts, from, first), date, 'en'),
+        'CL-SW-FIVE-YEAR',
+      );
+    };
+    expect(fiveYear(addDays(CUTOFF, -1))).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+    expect(fiveYear(CUTOFF)?.status).toBe('UNKNOWN');
+    const cos = (sponsorshipCertificateDate: string) =>
+      fiveYear('2025-06-01', { sponsorshipCertificateDate });
+    expect(cos(addDays(CUTOFF, -1))?.status).toBe('UNKNOWN');
+    expect(cos(CUTOFF)).toMatchObject({
       status: 'FAIL',
       explanation: expect.stringContaining('row C'),
     });

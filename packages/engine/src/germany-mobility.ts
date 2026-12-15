@@ -951,7 +951,7 @@ function blueCardChecks(
       ],
       'PD-123 / PD-350',
       [
-        `与德语档对应的期限为 ${requiredMonths} 月，已确认 ${months.confirmed ?? '未知'} 月，计入待核月份后至多 ${months.possible ?? '未知'} 月。${b.employment ? '逐月记录只计入模拟日前已结束的缴费月。' : ''}`,
+        `与德语档对应的期限为 ${requiredMonths} 个月，已确认 ${months.confirmed ?? '未知'} 个月，计入待核月份后至多 ${months.possible ?? '未知'} 个月。${b.employment ? '逐月记录只计入模拟日前已结束的缴费月。' : ''}`,
         `The language-dependent period is ${requiredMonths} months. Confirmed: ${months.confirmed ?? 'unknown'}. Including unresolved months: ${months.possible ?? 'unknown'}.${b.employment ? ' Itemised contributions count only after the payroll month has ended.' : ''}`,
       ],
     ),

@@ -9,6 +9,7 @@ import {
 import { MY_FULL_PATHWAYS, evaluateMalaysiaFull } from '../src';
 import { addDays } from '../src/dates';
 import type { MyFullRequest, MyPathwayId } from '../src';
+import { expectSameFigures } from './helpers';
 
 const day = '2026-11-24';
 
@@ -48,6 +49,7 @@ describe('result shape', () => {
     const run = (locale: 'en' | 'zh-CN') =>
       evaluateMalaysiaFull({ ...wife, locale });
     const [zh, en] = [run('zh-CN'), run('en')];
+    expectSameFigures(zh, en);
     // The Act A1752 rule set has its own evaluator (malaysia-amendment.test).
     expect(en.columns).toHaveLength(1);
     expect(RULE_SET_IDS_BY_COUNTRY.my).toEqual([

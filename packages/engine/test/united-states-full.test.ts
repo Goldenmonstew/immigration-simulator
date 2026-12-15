@@ -19,6 +19,7 @@ import type {
   UsSupportAnswers,
   UsTravelAnswers,
 } from '../src';
+import { expectSameFigures } from './helpers';
 
 const time: UsRequest = {
   simulationDate: '2026-11-23',
@@ -854,10 +855,11 @@ test.each(cases)(
     expect(positive.sources.length).toBeGreaterThan(0);
     if (negative.status === 'UNKNOWN')
       expect(negative.pendingDetails?.length).toBeGreaterThan(0);
-    const chinese = evaluateUnitedStatesFull({
-      ...met,
-      locale: 'zh-CN',
-    }).columns[0].pathways[0].checks.find((c) => c.id === positive.id);
+    const zh = evaluateUnitedStatesFull({ ...met, locale: 'zh-CN' });
+    expectSameFigures(zh, evaluateUnitedStatesFull({ ...met, locale: 'en' }));
+    const chinese = zh.columns[0].pathways[0].checks.find(
+      (c) => c.id === positive.id,
+    );
     expect(chinese?.status).toBe(positive.status);
     expect(chinese?.title).not.toBe(positive.title);
     expect(chinese?.explanation).not.toBe(positive.explanation);
@@ -1204,6 +1206,23 @@ describe('residence documents and qualifying categories', () => {
         'C23-RELATIONSHIP',
       ).status,
     ).toBe('NOT_MET');
+  });
+
+  test('the 2026 I-864 poverty guidelines apply to an application made from 2026-03-01', () => {
+    const income = (i485FiledOn: string) =>
+      condition(
+        { ...f, admission: { ...admission, i485FiledOn } },
+        'C25-SUPPORT-INCOME',
+      );
+    expect(income('2026-02-28')).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.not.stringContaining('USD'),
+    });
+    // 125% of $21,640 for a household of two.
+    expect(income('2026-03-01')).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining('USD 27050'),
+    });
   });
 
   test('I-864 rounds Alaska and Hawaii thresholds and credits the correct assets', () => {

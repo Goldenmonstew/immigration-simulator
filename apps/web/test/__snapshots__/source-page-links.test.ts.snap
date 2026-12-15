@@ -4,7 +4,7 @@ exports[`au keeps the origin/main assessment output 1`] = `
 [
   {
     "locale": "en",
-    "sha256": "a153f82934e69d042b6f621641bb2b05477a4a183d5bc81eed6c36b4cbca92d4",
+    "sha256": "ae5b8e0fa8ac40186ad9159eedb7ead8420efc962670cb4738faa3dbfd65811e",
     "simulationDate": "2025-11-21",
   },
   {
@@ -14,7 +14,7 @@ exports[`au keeps the origin/main assessment output 1`] = `
   },
   {
     "locale": "en",
-    "sha256": "1f9f1e8561c35a0429987f9f44558f30b904c61470c39a8358e2a90a0ec8d60b",
+    "sha256": "431357d391490fe7987e12a2f06c2ca8b25eb9347ce6528251198a66723377b7",
     "simulationDate": "2026-12-02",
   },
   {
@@ -24,7 +24,7 @@ exports[`au keeps the origin/main assessment output 1`] = `
   },
   {
     "locale": "en",
-    "sha256": "1f982e08d9e6a05471b389fa8d845b6274444bcc088b01e6ab70c5881425a36b",
+    "sha256": "a80603c5d6b9aa2019eeff1d482891fd845762ead20c4fa229f2d68465c71dc8",
     "simulationDate": "2027-07-01",
   },
   {
@@ -155,15 +155,15 @@ exports[`baseline de / old draft and share assessment / de 1`] = `
 {
   "legacyComparison": {
     "en": "49873707d86c5f8a6498d58031224f225cc1384d2c301d070ac1ffbd987e6b74",
-    "zh-CN": "1a0b0276169b03540be83f8c55577e8bbb3e2e4c9b5382e016299cad9982e9b0",
+    "zh-CN": "9d22040250e0a5d89bac5e5cf422d8fa997377a4666374368547c0a1c504f5ed",
   },
   "saved": {
     "en": "49873707d86c5f8a6498d58031224f225cc1384d2c301d070ac1ffbd987e6b74",
-    "zh-CN": "1a0b0276169b03540be83f8c55577e8bbb3e2e4c9b5382e016299cad9982e9b0",
+    "zh-CN": "9d22040250e0a5d89bac5e5cf422d8fa997377a4666374368547c0a1c504f5ed",
   },
   "shared": {
     "en": "49873707d86c5f8a6498d58031224f225cc1384d2c301d070ac1ffbd987e6b74",
-    "zh-CN": "1a0b0276169b03540be83f8c55577e8bbb3e2e4c9b5382e016299cad9982e9b0",
+    "zh-CN": "9d22040250e0a5d89bac5e5cf422d8fa997377a4666374368547c0a1c504f5ed",
   },
 }
 `;
@@ -203,15 +203,15 @@ exports[`baseline gr / old draft and share assessment / gr 1`] = `
 {
   "legacyComparison": {
     "en": "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
-    "zh-CN": "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba",
+    "zh-CN": "d7baddcbe99fba87f6bd8b026ea1f9a542fb02cfa1012b61f7cc47c2fb2123d7",
   },
   "saved": {
     "en": "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
-    "zh-CN": "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba",
+    "zh-CN": "d7baddcbe99fba87f6bd8b026ea1f9a542fb02cfa1012b61f7cc47c2fb2123d7",
   },
   "shared": {
     "en": "6c35ccda0ff619e9b833d4e885b70b298d74b471506c485d887d7d35972cd6ef",
-    "zh-CN": "34f439f23d7d02cdaa44a691cddc8d3fa1d93da6fe32a22dccbf0329c3468aba",
+    "zh-CN": "d7baddcbe99fba87f6bd8b026ea1f9a542fb02cfa1012b61f7cc47c2fb2123d7",
   },
 }
 `;
@@ -251,15 +251,15 @@ exports[`baseline jp / old draft and share assessment / jp 1`] = `
 {
   "legacyComparison": {
     "en": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
-    "zh-CN": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "zh-CN": "ed294225402dc6a999b8eb983afa954e937db42210bfc26c126a9b588c88ed23",
   },
   "saved": {
     "en": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
-    "zh-CN": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "zh-CN": "ed294225402dc6a999b8eb983afa954e937db42210bfc26c126a9b588c88ed23",
   },
   "shared": {
     "en": "a017355eea5022ba78e769ad78e0874628df913dd58cb9adbae869677de780ea",
-    "zh-CN": "04d6786904d74f2b78179722b87b3a7dac0172ec81f4b731f2e51e0fa49f493c",
+    "zh-CN": "ed294225402dc6a999b8eb983afa954e937db42210bfc26c126a9b588c88ed23",
   },
 }
 `;
@@ -346,16 +346,16 @@ exports[`baseline pt / source link targets 1`] = `
 exports[`baseline uk / old draft and share assessment / uk 1`] = `
 {
   "legacyComparison": {
-    "en": "0f27b9c4bffe8f05ac84623aded5b3c85279593a4474c943ddfd8d987d3be1cc",
-    "zh-CN": "57d929f70a7d512cd7688335c0aea3ddbd02848b97fe7243edbfb56774d1ac30",
+    "en": "6f018db34b54654a25c1920075da6cfb20a48295a2f9f143b033c64a7b3eec02",
+    "zh-CN": "fd8da1c71b3bc39ba2bf22fddde24beafc4adc8a317bbade3db4979975980ca0",
   },
   "saved": {
-    "en": "0f27b9c4bffe8f05ac84623aded5b3c85279593a4474c943ddfd8d987d3be1cc",
-    "zh-CN": "57d929f70a7d512cd7688335c0aea3ddbd02848b97fe7243edbfb56774d1ac30",
+    "en": "6f018db34b54654a25c1920075da6cfb20a48295a2f9f143b033c64a7b3eec02",
+    "zh-CN": "fd8da1c71b3bc39ba2bf22fddde24beafc4adc8a317bbade3db4979975980ca0",
   },
   "shared": {
-    "en": "0f27b9c4bffe8f05ac84623aded5b3c85279593a4474c943ddfd8d987d3be1cc",
-    "zh-CN": "57d929f70a7d512cd7688335c0aea3ddbd02848b97fe7243edbfb56774d1ac30",
+    "en": "6f018db34b54654a25c1920075da6cfb20a48295a2f9f143b033c64a7b3eec02",
+    "zh-CN": "fd8da1c71b3bc39ba2bf22fddde24beafc4adc8a317bbade3db4979975980ca0",
   },
 }
 `;

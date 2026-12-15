@@ -18,6 +18,7 @@ import type {
   IrelandWorkPermit,
   IrelandWorkUpgrade,
 } from '../src';
+import { expectSameFigures } from './helpers';
 
 const day = '2026-11-23';
 const base: IrelandFullRequest = {
@@ -3801,8 +3802,10 @@ test('a projected GEP upgrade date can outlast the employer letter', () => {
 });
 
 test('both locales expose the same stable path and check IDs, with explanations and locators', () => {
-  const en = evaluateIrelandFull(base).columns[0];
-  const zh = evaluateIrelandFull({ ...base, locale: 'zh-CN' }).columns[0];
+  const english = evaluateIrelandFull(base);
+  const chinese = evaluateIrelandFull({ ...base, locale: 'zh-CN' });
+  expectSameFigures(chinese, english);
+  const [en, zh] = [english.columns[0], chinese.columns[0]];
   expect(en.pathways).toHaveLength(16);
   expect(zh.pathways.map((path) => path.id)).toEqual(
     en.pathways.map((path) => path.id),

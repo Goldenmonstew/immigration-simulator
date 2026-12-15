@@ -65,8 +65,8 @@ function illegalEntryRow(route: Route, L: Lang): string {
           'Table 2’s “Core Protection following illegal entry” row',
         )
       : L(
-          '"无论走哪条路线"都加 10 年的规定',
-          'the rule that 10 years are added “regardless of the immigration route”',
+          `"无论走哪条路线"都加 ${v.illegalEntryAdditionalYears.value} 年的规定`,
+          `the rule that ${v.illegalEntryAdditionalYears.value} years are added “regardless of the immigration route”`,
         );
 }
 
@@ -102,8 +102,8 @@ export const esProtectionPathway = defineRule(
         return {
           status: 'UNKNOWN',
           explanation: L(
-            '未填写经哪条 designated Safe and Legal Route 入境（UK Resettlement Scheme 或其他指定的安置 / 担保路线）。先以其他路线合法入境、之后申请庇护的，不走这条 5 年路径（p37）。',
-            'Not provided which designated Safe and Legal Route the person was admitted on (the UK Resettlement Scheme, or another designated resettlement or sponsorship route). Entering legally on another route and later claiming asylum does not lead to this five-year pathway (p37).',
+            `未填写经哪条 designated Safe and Legal Route 入境（UK Resettlement Scheme 或其他指定的安置 / 担保路线）。先以其他路线合法入境、之后申请庇护的，不走这条 ${v.protectionPathwayYearsSafeAndLegal.value} 年路径（p37）。`,
+            `Not provided which designated Safe and Legal Route the person was admitted on (the UK Resettlement Scheme, or another designated resettlement or sponsorship route). Entering legally on another route and later claiming asylum does not lead to this ${v.protectionPathwayYearsSafeAndLegal.value}-year pathway (p37).`,
           ),
           sources: src('p37', 'p47'),
         };

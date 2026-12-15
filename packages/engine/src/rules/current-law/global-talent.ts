@@ -98,7 +98,7 @@ export const clGtResidence = defineRule(
   {
     id: 'CL-GT-RESIDENCE',
     ruleSetId: RULE_SET,
-    title: 'Global Talent 连续 3 年或 5 年',
+    title: `Global Talent 连续 ${cl.values.globalTalentQualifyingYearsShort.value} 年或 ${cl.values.globalTalentQualifyingYearsLong.value} 年`,
     titleEn: `Global Talent: ${cl.values.globalTalentQualifyingYearsShort.value} or ${cl.values.globalTalentQualifyingYearsLong.value} continuous years`,
     sources: [
       { srcId: 'SRC-021', locator: 'GT 11.1' },

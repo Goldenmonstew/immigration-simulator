@@ -393,7 +393,7 @@ function revocationChecks(
         )) +
       ' ' +
       L(
-        `法务大臣拟依据第8或第9号取消时，原则上依职权变更为其他在留资格，多数为「${zh}」；认定不宜继续在留时例外。适用第8号的义务违反或故意不缴时，附則第25条要求充分考虑以往缴费与当前生活等情况。指南列出明显无意履行、情节严重、持永住期间已有拘禁刑前科又因第9号罪名被判拘禁刑等取消相当事例。家族关系与人道因素可支持变更；变更后符合要件可再次申请永住。若永住被取消或变更，以配偶身份持「永住者の配偶者等」的人须改为「定住者」等；持该资格的子女不受影响。`,
+        `法务大臣拟依据第8或第9号取消时，按第22条の6，原则上依职权变更为其他在留资格，多数为「${zh}」；认定不宜继续在留时例外。适用第8号的义务违反或故意不缴时，附則第25条要求充分考虑以往缴费与当前生活等情况。指南列出明显无意履行、情节严重、持永住期间已有拘禁刑前科又因第9号罪名被判拘禁刑等取消相当事例。家族关系与人道因素可支持变更；变更后符合要件可再次申请永住。若永住被取消或变更，以配偶身份持「永住者の配偶者等」的人须改为「定住者」等；持该资格的子女不受影响。`,
         `If the Minister proposes revocation on an item 8 or 9 ground, Article 22-6 calls for conversion to another status, usually ${en}, unless continued stay is deemed inappropriate. For either limb of item 8, Supplementary Article 25 requires due consideration of past payments, current living circumstances and other relevant factors. The guidance envisages revocation in cases such as evident unwillingness to comply, a serious breach, or an item 9 custodial sentence after an earlier custodial sentence during permanent residence. Family ties and humanitarian grounds can favour conversion. A person whose status was converted can apply for permanent residence again once they meet the requirements. If permanent residence is revoked or converted, a spouse holding Spouse or Child of Permanent Resident status as a spouse must change to Long-Term Resident or another status. A child holding that status is unaffected.`,
       ),
     found ? ['PD-501'] : pending,

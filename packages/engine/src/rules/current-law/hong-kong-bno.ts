@@ -82,7 +82,7 @@ export const clHkbnoResidence5Y = defineRule(
   {
     id: 'CL-HKBNO-RESIDENCE-5Y',
     ruleSetId: RULE_SET,
-    title: 'Hong Kong BN(O) 连续 5 年',
+    title: `Hong Kong BN(O) 连续 ${cl.values.hongKongBnoQualifyingYears.value} 年`,
     titleEn: `${cl.values.hongKongBnoQualifyingYears.value} continuous years on the Hong Kong BN(O) route`,
     sources: [
       { srcId: 'SRC-020', locator: 'HK 57.1' },

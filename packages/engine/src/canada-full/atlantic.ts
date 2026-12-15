@@ -271,7 +271,7 @@ export function atlanticChecks({ req, L, check }: Context): Item[] {
       ),
       any(experience.ok, graduate),
       L(
-        `近 ${aip.window} 年至少一年合资格工作、${p.eeWork.value.annualHours} 小时；或近 ${aip.graduateYears} 年当地认可院校毕业，满足全日制、当地居住 ${aip.residenceMonths} 月、授课方式、身份和资助条件。`,
+        `近 ${aip.window} 年至少一年合资格工作、${p.eeWork.value.annualHours} 小时；或近 ${aip.graduateYears} 年当地认可院校毕业，满足全日制、当地居住 ${aip.residenceMonths} 个月、授课方式、身份和资助条件。`,
         `Show a year and ${p.eeWork.value.annualHours} qualifying hours in the past ${aip.window} years, or a recognized recent Atlantic credential within ${aip.graduateYears} years, with full-time study, ${aip.residenceMonths} months' local residence, eligible delivery, status and funding.`,
       ),
       [

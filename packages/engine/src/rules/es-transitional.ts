@@ -226,7 +226,7 @@ export const esTransitionalCareWorker = defineRule(
   {
     id: 'ES-TRANSITIONAL-CARE-WORKER',
     ruleSetId: 'earned-settlement-2026-11',
-    title: 'care worker 过渡安排（保留 5 年）',
+    title: `care worker 过渡安排（保留 ${es.values.pathwayYears5.value} 年）`,
     titleEn: `Care worker transitional arrangements (retain ${es.values.pathwayYears5.value} years)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p42' },
@@ -390,12 +390,12 @@ export const esTransitionalCareWorker = defineRule(
       status: 'PASS',
       explanation: facts.answered
         ? L(
-            `按你的答复，${YEARS} 年合格期内有一段许可是在截止点 ${cutoff} 前递交申请获批的（SRC-814 SW 21.2(a)）；自 ${entered} 起在 ${isCareWorker(first) ? 'care worker 路线' : '卫生教育职业、之后转为 care worker'}，薪资 ${gbp(current.salary)} 达到 ${gbp(threshold)}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
-            `As you answered, a permission in the ${YEARS}-year qualifying period was granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)); in ${isCareWorker(first) ? 'the care worker route' : 'a health or education job, later moving to care work,'} since ${entered}, with a salary of ${gbp(current.salary)} that reaches ${gbp(threshold)}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+            `按你的答复，${YEARS} 年合格期内有一段许可是在截止点 ${cutoff} 前递交申请获批的（SRC-814 SW 21.2(a)）；自 ${entered} 起在 ${isCareWorker(first) ? 'care worker 路线' : '卫生教育职业、之后转为 care worker'}，薪资 ${gbp(current.salary)} 达到 ${gbp(threshold)}，保留 ${YEARS} 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+            `As you answered, a permission in the ${YEARS}-year qualifying period was granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)); in ${isCareWorker(first) ? 'the care worker route' : 'a health or education job, later moving to care work,'} since ${entered}, with a salary of ${gbp(current.salary)} that reaches ${gbp(threshold)}: the ${YEARS}-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
           )
         : L(
-            `自 ${entered} 起在截止点 ${cutoff} 前进入 ${isCareWorker(first) ? 'care worker 路线' : '卫生教育职业、之后转为 care worker'}，薪资 ${gbp(current.salary)} 达到 ${gbp(threshold)}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
-            `Entered ${isCareWorker(first) ? 'the care worker route' : 'a health or education job, later moving to care work,'} on ${entered}, before the cut-off of ${cutoff}, with a salary of ${gbp(current.salary)} that reaches ${gbp(threshold)}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+            `自 ${entered} 起在截止点 ${cutoff} 前进入 ${isCareWorker(first) ? 'care worker 路线' : '卫生教育职业、之后转为 care worker'}，薪资 ${gbp(current.salary)} 达到 ${gbp(threshold)}，保留 ${YEARS} 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+            `Entered ${isCareWorker(first) ? 'the care worker route' : 'a health or education job, later moving to care work,'} on ${entered}, before the cut-off of ${cutoff}, with a salary of ${gbp(current.salary)} that reaches ${gbp(threshold)}: the ${YEARS}-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
           ),
       assumptions: [
         ...assumptions,
@@ -419,7 +419,7 @@ export const esTransitionalHealthEducation = defineRule(
   {
     id: 'ES-TRANSITIONAL-HEALTH-EDUCATION',
     ruleSetId: 'earned-settlement-2026-11',
-    title: 'RQF6 以下国家薪级医疗 / 教育岗位过渡安排（保留 5 年）',
+    title: `RQF6 以下国家薪级医疗 / 教育岗位过渡安排（保留 ${es.values.pathwayYears5.value} 年）`,
     titleEn: `Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain ${es.values.pathwayYears5.value} years)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p44' },
@@ -598,12 +598,12 @@ export const esTransitionalHealthEducation = defineRule(
         status: 'PASS',
         explanation: facts.answered
           ? L(
-              `按你的答复，${YEARS} 年合格期内有一段许可是在截止点 ${cutoff} 前递交申请获批的（SRC-814 SW 21.2(a)）；自 ${inJob} 起以 ${first.socCode === soc ? `SOC ${soc}` : `Table 3a 职业（当前 SOC ${soc}）`}持 Skilled Worker 签证，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
-              `As you answered, a permission in the ${YEARS}-year qualifying period was granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)); a Skilled Worker visa in ${first.socCode === soc ? `SOC ${soc}` : `Table 3a jobs (now SOC ${soc})`} has been held since ${inJob}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+              `按你的答复，${YEARS} 年合格期内有一段许可是在截止点 ${cutoff} 前递交申请获批的（SRC-814 SW 21.2(a)）；自 ${inJob} 起以 ${first.socCode === soc ? `SOC ${soc}` : `Table 3a 职业（当前 SOC ${soc}）`}持 Skilled Worker 签证，保留 ${YEARS} 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+              `As you answered, a permission in the ${YEARS}-year qualifying period was granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)); a Skilled Worker visa in ${first.socCode === soc ? `SOC ${soc}` : `Table 3a jobs (now SOC ${soc})`} has been held since ${inJob}: the ${YEARS}-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
             )
           : L(
-              `自 ${inJob} 起以 ${first.socCode === soc ? `SOC ${soc}` : `Table 3a 职业（当前 SOC ${soc}）`}持 Skilled Worker 签证，早于 White Paper 发布日 ${cutoff}，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
-              `Has held a Skilled Worker visa in ${first.socCode === soc ? `SOC ${soc}` : `Table 3a jobs (now SOC ${soc})`} since ${inJob}, before the White Paper publication date of ${cutoff}: the 5-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
+              `自 ${inJob} 起以 ${first.socCode === soc ? `SOC ${soc}` : `Table 3a 职业（当前 SOC ${soc}）`}持 Skilled Worker 签证，早于 White Paper 发布日 ${cutoff}，保留 ${YEARS} 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。`,
+              `Has held a Skilled Worker visa in ${first.socCode === soc ? `SOC ${soc}` : `Table 3a jobs (now SOC ${soc})`} since ${inJob}, before the White Paper publication date of ${cutoff}: the ${YEARS}-year qualifying period is retained. The strengthened minimum requirements, such as criminality and B2 English, still apply.`,
             ),
         sources: [
           ...esTransitionalHealthEducation.meta.sources,

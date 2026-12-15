@@ -1,5 +1,6 @@
 import {
   annexCOccupations,
+  currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
   publicFundsBenefits,
 } from '@uk-immigration/policy-data';
@@ -218,7 +219,7 @@ const EARNINGS_SOURCES: SourceRef[] = [
 
 export const esEarnings3Y = earningsRule(
   'ES-EARNINGS-3Y',
-  `3 年路径收入：${es.values.bestYears3Year.value.window} 年中 ${es.values.bestYears3Year.value.required} 年达到 ${gbp(es.values.earningsThreshold3Year.value)}`,
+  `${es.values.pathwayYears3.value} 年路径收入：${es.values.bestYears3Year.value.window} 年中 ${es.values.bestYears3Year.value.required} 年达到 ${gbp(es.values.earningsThreshold3Year.value)}`,
   `${es.values.pathwayYears3.value}-year pathway earnings: ${gbp(es.values.earningsThreshold3Year.value)} in ${es.values.bestYears3Year.value.required} of ${es.values.bestYears3Year.value.window} years`,
   es.values.earningsThreshold3Year.value,
   es.values.bestYears3Year.value,
@@ -228,7 +229,7 @@ export const esEarnings3Y = earningsRule(
 
 export const esEarnings5Y = earningsRule(
   'ES-EARNINGS-5Y',
-  `5 年路径收入：${es.values.bestYears5Year.value.window} 年中 ${es.values.bestYears5Year.value.required} 年达到 ${gbp(es.values.earningsThreshold5Year.value)}`,
+  `${es.values.pathwayYears5.value} 年路径收入：${es.values.bestYears5Year.value.window} 年中 ${es.values.bestYears5Year.value.required} 年达到 ${gbp(es.values.earningsThreshold5Year.value)}`,
   `${es.values.pathwayYears5.value}-year pathway earnings: ${gbp(es.values.earningsThreshold5Year.value)} in ${es.values.bestYears5Year.value.required} of ${es.values.bestYears5Year.value.window} years`,
   es.values.earningsThreshold5Year.value,
   es.values.bestYears5Year.value,
@@ -308,8 +309,8 @@ export const esEarnings10Y = defineRule(
     const assumptions = [
       earningsAssumption(L),
       L(
-        '最低收入按 p16 与 Table 1 的"申请前 7 年中 5 年"计算；p15 另有"至少 3 年"的说法（PD-041）。',
-        'Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).',
+        `最低收入按 p16 与 Table 1 的"申请前 ${es.values.bestYears10Year.value.window} 年中 ${es.values.bestYears10Year.value.required} 年"计算；p15 另有"至少 3 年"的说法（PD-041）。`,
+        `Minimum earnings are calculated as “${es.values.bestYears10Year.value.required} of the ${es.values.bestYears10Year.value.window} years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).`,
       ),
     ];
     if (withPartner > 0) {
@@ -334,7 +335,7 @@ export const esBritishConnection = defineRule(
   {
     id: 'ES-BRITISH-CONNECTION',
     ruleSetId: RULE_SET,
-    title: 'British connection（5 年路径）',
+    title: `British connection（${es.values.pathwayYears5.value} 年路径）`,
     titleEn: `British connection (${es.values.pathwayYears5.value}-year pathway)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p18, British Connection' },
@@ -350,8 +351,8 @@ export const esBritishConnection = defineRule(
       return {
         status: 'PASS',
         explanation: L(
-          '持 UK Ancestry 签证，属 recognised British connection，可走 5 年路径。',
-          'Holds a UK Ancestry visa, a recognised British connection: the 5-year pathway is available.',
+          `持 UK Ancestry 签证，属 recognised British connection，可走 ${es.values.pathwayYears5.value} 年路径。`,
+          `Holds a UK Ancestry visa, a recognised British connection: the ${es.values.pathwayYears5.value}-year pathway is available.`,
         ),
       };
     }
@@ -362,8 +363,8 @@ export const esBritishConnection = defineRule(
       return {
         status: 'FAIL',
         explanation: L(
-          'Appendix FM 十年伴侣路线依据 Article 8 ECHR，不属 core permission（p23 注 9），只能走 10 年或 20 年路径，不走这条 5 年路径（p50）。',
-          'The 10-year Appendix FM partner route rests on Article 8 ECHR and is not core permission (p23 note 9), so only the 10-year or 20-year pathways apply, not this 5-year pathway (p50).',
+          `Appendix FM ${cl.values.familyPartnerQualifyingYearsTen.value} 年伴侣路线依据 Article 8 ECHR，不属 core permission（p23 注 9），只能走 ${es.values.pathwayYears10.value} 年或 ${es.values.pathwayYears20.value} 年路径，不走这条 ${es.values.pathwayYears5.value} 年路径（p50）。`,
+          `The ${cl.values.familyPartnerQualifyingYearsTen.value}-year Appendix FM partner route rests on Article 8 ECHR and is not core permission (p23 note 9), so only the ${es.values.pathwayYears10.value}-year or ${es.values.pathwayYears20.value}-year pathways apply, not this ${es.values.pathwayYears5.value}-year pathway (p50).`,
         ),
         sources: [
           { srcId: 'SRC-001', locator: 'p23 fn 9' },
@@ -400,8 +401,8 @@ export const esBritishConnection = defineRule(
         return {
           status: 'PASS',
           explanation: L(
-            '家庭许可所依据的家庭成员为 British citizen，属 recognised British connection，可走 5 年路径。',
-            'The family member on whom the family permission is based is a British citizen, a recognised British connection for the five-year pathway.',
+            `家庭许可所依据的家庭成员为 British citizen，属 recognised British connection，可走 ${es.values.pathwayYears5.value} 年路径。`,
+            `The family member on whom the family permission is based is a British citizen, a recognised British connection for the ${es.values.pathwayYears5.value}-year pathway.`,
           ),
           ...(!current.familyPermission &&
             current.role === 'MAIN' && {
@@ -418,8 +419,8 @@ export const esBritishConnection = defineRule(
     return {
       status: 'FAIL',
       explanation: L(
-        '不属于 British citizen 家属路线或 UK Ancestry，不走这条 5 年路径。',
-        'Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply.',
+        `不属于 British citizen 家属路线或 UK Ancestry，不走这条 ${es.values.pathwayYears5.value} 年路径。`,
+        `Not on a British citizen family route or UK Ancestry, so this ${es.values.pathwayYears5.value}-year pathway does not apply.`,
       ),
     };
   },
@@ -587,8 +588,8 @@ export const esPublicFunds = defineRule(
           ...(pws
             ? [
                 L(
-                  '20 年按 p25 / p38 的"转入新路线重新起算"，自 Protection Work and Study 的合格期起点起算，不含此前的 Core Protection 时间（PD-066）。',
-                  'Following the rule that the count restarts on moving to a new route (p25, p38), the 20 years count from the start of the qualifying period on Protection Work and Study, without earlier Core Protection time (PD-066).',
+                  `${fallback} 年按 p25 / p38 的"转入新路线重新起算"，自 Protection Work and Study 的合格期起点起算，不含此前的 Core Protection 时间（PD-066）。`,
+                  `Following the rule that the count restarts on moving to a new route (p25, p38), the ${fallback} years count from the start of the qualifying period on Protection Work and Study, without earlier Core Protection time (PD-066).`,
                 ),
               ]
             : []),
@@ -676,7 +677,7 @@ export const esPublicService = defineRule(
   {
     id: 'ES-PUBLIC-SERVICE',
     ruleSetId: RULE_SET,
-    title: '公共服务职业满 5 年（5 年路径）',
+    title: `公共服务职业满 ${es.values.pathwayYears5.value} 年（${es.values.pathwayYears5.value} 年路径）`,
     titleEn: `${es.values.pathwayYears5.value} years in public service occupations (${es.values.pathwayYears5.value}-year pathway)`,
     sources: [
       { srcId: 'SRC-001', locator: 'p16' },
@@ -718,8 +719,8 @@ export const esPublicService = defineRule(
       return {
         status: 'FAIL',
         explanation: L(
-          '当前工作不在 Annex C 公共服务职业表中，不走这条 5 年路径。',
-          'The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply.',
+          `当前工作不在 Annex C 公共服务职业表中，不走这条 ${es.values.pathwayYears5.value} 年路径。`,
+          `The current job is not in the Annex C public service occupations list, so this ${es.values.pathwayYears5.value}-year pathway does not apply.`,
         ),
       };
     }
@@ -742,8 +743,8 @@ export const esPublicService = defineRule(
       return {
         status: 'PASS',
         explanation: L(
-          `整个合格期（自 ${residence.start} 起）都在 Annex C 公共服务职业（${title}），可走 5 年路径。`,
-          `The whole qualifying period (since ${residence.start}) has been in an Annex C public service occupation (${title}): the 5-year pathway is available.`,
+          `整个合格期（自 ${residence.start} 起）都在 Annex C 公共服务职业（${title}），可走 ${es.values.pathwayYears5.value} 年路径。`,
+          `The whole qualifying period (since ${residence.start}) has been in an Annex C public service occupation (${title}): the ${es.values.pathwayYears5.value}-year pathway is available.`,
         ),
       };
     }
