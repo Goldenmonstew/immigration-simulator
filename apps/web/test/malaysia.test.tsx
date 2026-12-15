@@ -2151,10 +2151,16 @@ test.each(['zh-CN', 'en'] as const)(
   'the policy page shows nested parameters with named fields and Malaysian sources (%s)',
   (locale) => {
     const values = my.policy.parameters[malaysiaFull2026_11.ruleSetId].values;
+    const leaves = (value: unknown): unknown[] =>
+      value !== null && typeof value === 'object'
+        ? Object.values(value).flatMap(leaves)
+        : [value];
     for (const [name, parameter] of Object.entries(values)) {
       const shown = my.policy.displayParameter!(name, locale);
       if (typeof parameter.value !== 'object') continue;
       expect(shown, name).toBeDefined();
+      // Every value has text, such as each nationality's fixed name (i18n).
+      expect(leaves(shown), name).not.toContain(undefined);
       const text = JSON.stringify(shown);
       expect(text, name).not.toContain('my.param.');
       expect(text, name).not.toContain('my.option.');

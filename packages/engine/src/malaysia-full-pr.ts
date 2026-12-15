@@ -65,7 +65,7 @@ const sponsorParagraph = {
   wife: '§5.1(f) p18',
   husband: '§5.2(f) p19',
   child: '§5.3(e) p20',
-  was: '附录 C3 第 4–5 项 p61',
+  was: 'Lampiran C3 Dokumen Mandatori items 4–5 p61',
 } as const;
 const blacklistParagraph = {
   wife: '§5.1(e) p18',
@@ -609,8 +609,8 @@ function commonChecks(ctx: MyContext, route: PrRoute): MyCheck[] {
       ? true
       : undefined,
     [
-      guide('附录 C1 辅助文件第 3 项 p59'),
-      guide('附录 C3 辅助文件第 7 项 p61'),
+      guide('Lampiran C1 Dokumen Sokongan item 3 p59'),
+      guide('Lampiran C3 Dokumen Sokongan item 7 p61'),
       act('s.8(3)(a) p12'),
     ],
     L(
@@ -628,7 +628,7 @@ function commonChecks(ctx: MyContext, route: PrRoute): MyCheck[] {
     'my.pr.language',
     L('马来语与英语能力', 'Malay and English'),
     undefined,
-    [guide('附录 A2 第 3 节 p44')],
+    [guide('Lampiran A2, 3. Kemahiran Bahasa p44')],
     L(
       '申请表要求自评马来语、英语水平，未规定最低等级，也没有考试。',
       'The form asks for a self-rating of Malay and English with no minimum level and no test.',
@@ -640,7 +640,7 @@ function commonChecks(ctx: MyContext, route: PrRoute): MyCheck[] {
   const health = info(
     'my.pr.health',
     L('健康与体检', 'Health and medical examination'),
-    [act('s.8(3)(b)–(c) p13'), guide('附录 C1、C3 p59、p61')],
+    [act('s.8(3)(b)–(c) p13'), guide('Lampiran C1, C3 p59, p61')],
     L(
       '法定禁止类别包括特定疾病和拒绝体检，申请清单未列体检报告；本工具不收集健康资料。',
       'Prohibited classes include certain illnesses and refusing a medical examination, but the checklists do not list a medical report. This tool collects no health details.',
@@ -654,8 +654,8 @@ function commonChecks(ctx: MyContext, route: PrRoute): MyCheck[] {
     L('移民总监批准', 'Director General’s approval'),
     undefined,
     route === 'rep'
-      ? [act('s.10(2) p18'), ref('SRC-526', '权益第 04 项')]
-      : [act('s.10(2) p18'), ref('SRC-507', '页面正文')],
+      ? [act('s.10(2) p18'), ref('SRC-526', 'Highlights 04')]
+      : [act('s.10(2) p18'), ref('SRC-507', 'Entry Permit ¶2')],
     L(
       '移民法写移民总监"可以"签发，移民局称永久居留是政府给外国人的最高待遇；审批标准未公开，结果无法预判。',
       'The Immigration Act says the Director General "may" issue the permit, and the Department calls it the highest privilege granted to a foreign national. The criteria are not published, so the result cannot be predicted.',
@@ -710,7 +710,7 @@ function commonChecks(ctx: MyContext, route: PrRoute): MyCheck[] {
       ? info(
           'my.pr.region',
           L('有效地区', 'Where the permit is valid'),
-          [ref('SRC-526', '权益第 04 项')],
+          [ref('SRC-526', 'Highlights 04')],
           L(
             'REP 家属的永久居留只适用于半岛马来西亚。',
             'Permanent residence for REP family members applies only in Peninsular Malaysia.',
@@ -719,7 +719,7 @@ function commonChecks(ctx: MyContext, route: PrRoute): MyCheck[] {
       : info(
           'my.pr.region',
           L('有效地区', 'Where the permit is valid'),
-          [guide('免责声明 p15'), guide('§13.4 p32'), guide('§14.5 p33')],
+          [guide('Penafian p15'), guide('§13.4 p32'), guide('§14.5 p33')],
           L(
             '在半岛或纳闽登记的只在半岛有效，不能在沙巴、砂拉越居留；沙巴、砂拉越的申请须州政府支持。指南对沙巴、砂拉越登记者能否在半岛居留前后说法不一。',
             'A permit registered in the Peninsula or Labuan is valid only in the Peninsula, not Sabah or Sarawak; applications there need state support. The guideline is inconsistent on whether Sabah or Sarawak permits are valid in the Peninsula.',
@@ -910,7 +910,7 @@ export function assessPrChild(ctx: MyContext): MyPathway {
       : tie !== 'child-of-citizen'
         ? false
         : biologicalChild(relation),
-    [guide('§4 p17'), guide('§5.3(c) p20'), guide('附录 C2 p60')],
+    [guide('§4 p17'), guide('§5.3(c) p20'), guide('Lampiran C2 p60')],
     L(
       '马来西亚公民的亲生子女；境外出生证须经原籍国使馆与马来西亚外交部认证。',
       'A biological child of a Malaysian citizen; a foreign birth certificate must be certified by the home country’s embassy and the Malaysian Ministry of Foreign Affairs.',
@@ -1150,7 +1150,7 @@ export function assessPrWas(ctx: MyContext): MyPathway {
       'Recognition as an investor, expert or professional',
     ),
     recognised ? true : undefined,
-    [guide('§5.4(c) p21'), guide('附录 B1–B2 p53–56')],
+    [guide('§5.4(c) p21'), guide('Lampiran B1–B2 p53–56')],
     L(
       '只限经马来西亚监管机构认可领域的投资者、专家和专业人士；附录列 10 个监管机构和关键职业清单，所需证明形式未公开。',
       'Only investors, experts and professionals in fields recognised by a Malaysian regulatory agency qualify. The appendices list 10 agencies and critical occupations; the form of proof is not published.',
@@ -1170,7 +1170,7 @@ export function assessPrWas(ctx: MyContext): MyPathway {
     ['PD-408'],
   );
   const deposit = depositCheck(ctx, [
-    guide('附录 B3 p57'),
+    guide('Lampiran B3 p57'),
     guide('§9.2–9.3 p26'),
   ]);
   const dependants = info(
@@ -1290,7 +1290,7 @@ export function assessPrRep(ctx: MyContext): MyPathway {
         'my.pr.rep-marriage-timing',
         L('结婚时间早于 REP 申请', 'Married before the REP application'),
         r?.marriedBeforeRepApplication,
-        [ref('SRC-526', '权益第 04 项')],
+        [ref('SRC-526', 'Highlights 04')],
         L(
           '参与者与外籍配偶须在递交 REP 申请之前已结婚。',
           'The participant and the foreign spouse must have married before the REP application was submitted.',

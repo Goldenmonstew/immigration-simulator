@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { completedDraft } from './helpers';
 
 test('My progress shows the timeline of a finished local draft', async ({
