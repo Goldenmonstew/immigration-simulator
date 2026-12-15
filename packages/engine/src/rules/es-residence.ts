@@ -253,8 +253,8 @@ export const esRouteGroup = defineRule(
         ) +
         (groups.includes('FAMILY_AND_PRIVATE_LIFE')
           ? L(
-              `${nameIn(L, routeGroupNames.FAMILY_AND_PRIVATE_LIFE)}路线只能走 10 年或 20 年路径。`,
-              ' Family and Private Life routes can only use the 10-year or 20-year pathways.',
+              `${nameIn(L, routeGroupNames.FAMILY_AND_PRIVATE_LIFE)}路线只能走 ${es.values.pathwayYears10.value} 年或 ${es.values.pathwayYears20.value} 年路径。`,
+              ` Family and Private Life routes can only use the ${es.values.pathwayYears10.value}-year or ${es.values.pathwayYears20.value}-year pathways.`,
             )
           : ''),
     };

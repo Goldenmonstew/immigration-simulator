@@ -491,16 +491,16 @@ export const esBreach = defineRule(
     const illegalNote =
       protection && adultIllegalEntry(timeline)
         ? L(
-            '成年后非法入境在保护类路线上按 Table 2 额外加 10 年，见"难民定居路径与年限"，不在此计入。',
-            ' On a protection route illegal entry as an adult adds 10 years under Table 2 (see the refugee settlement pathway) and is not counted here.',
+            `成年后非法入境在保护类路线上按 Table 2 额外加 ${es.values.illegalEntryAdditionalYears.value} 年，见"难民定居路径与年限"，不在此计入。`,
+            ` On a protection route illegal entry as an adult adds ${es.values.illegalEntryAdditionalYears.value} years under Table 2 (see the refugee settlement pathway) and is not counted here.`,
           )
         : '';
     if (adultIllegalEntry(timeline) && !protection) {
       return {
         status: 'UNKNOWN',
         explanation: L(
-          `成年后非法入境。第 1 章暗示进入 20 年路径，第 7 章又说无论走哪条路线都额外加 10 年，原文不一致，需由受监管顾问判断。${minorNote}`,
-          `Illegal entry as an adult. Chapter 1 implies the 20-year pathway, while Chapter 7 says an extra 10 years is added whatever the route; the response is inconsistent, and this needs a regulated adviser’s assessment.${minorNote}`,
+          `成年后非法入境。第 1 章暗示进入 ${es.values.pathwayYears20.value} 年路径，第 7 章又说无论走哪条路线都额外加 ${es.values.illegalEntryAdditionalYears.value} 年，原文不一致，需由受监管顾问判断。${minorNote}`,
+          `Illegal entry as an adult. Chapter 1 implies the ${es.values.pathwayYears20.value}-year pathway, while Chapter 7 says an extra ${es.values.illegalEntryAdditionalYears.value} years is added whatever the route; the response is inconsistent, and this needs a regulated adviser’s assessment.${minorNote}`,
         ),
         pendingDetails: ['PD-044'],
       };
@@ -512,20 +512,20 @@ export const esBreach = defineRule(
       return {
         status: 'FAIL',
         explanation: L(
-          `成年后有 qualifying immigration breach（${types.join('、')}）。按计入实施前违规的假设，不论收入多高都进入 20 年路径。${minorNote}${illegalNote}`,
-          `Qualifying immigration breach as an adult (${types.join(', ')}). Assuming pre-implementation breaches count, the 20-year pathway applies however high the earnings.${minorNote}${illegalNote}`,
+          `成年后有 qualifying immigration breach（${types.join('、')}）。按计入实施前违规的假设，不论收入多高都进入 ${es.values.pathwayYears20.value} 年路径。${minorNote}${illegalNote}`,
+          `Qualifying immigration breach as an adult (${types.join(', ')}). Assuming pre-implementation breaches count, the ${es.values.pathwayYears20.value}-year pathway applies however high the earnings.${minorNote}${illegalNote}`,
         ),
         assumptions: [
           historicalEventsAssumption(L, 'breach'),
           L(
-            '20 年按在 qualifying route 上的连续居留计算，违规不设时效（PD-016）。',
-            'The 20 years count continuous residence on a qualifying route; breaches do not expire (PD-016).',
+            `${es.values.pathwayYears20.value} 年按在 qualifying route 上的连续居留计算，违规不设时效（PD-016）。`,
+            `The ${es.values.pathwayYears20.value} years count continuous residence on a qualifying route; breaches do not expire (PD-016).`,
           ),
           ...(protection
             ? [
                 L(
-                  'Table 2 只规定非法入境的后果；其他 qualifying breach 按第 1 章与 Table 1"所有路径适用"进入 20 年路径（叠加非法入境的 10 年），自当前保护类路线的合格期起点起算（PD-065）。',
-                  'Table 2 only sets out the consequence of illegal entry; other qualifying breaches lead to the 20-year pathway under Chapter 1 and Table 1 (“apply to all”), plus 10 years for any illegal entry, counted from the start of the qualifying period on the current protection route (PD-065).',
+                  `Table 2 只规定非法入境的后果；其他 qualifying breach 按第 1 章与 Table 1"所有路径适用"进入 ${es.values.pathwayYears20.value} 年路径（叠加非法入境的 ${es.values.illegalEntryAdditionalYears.value} 年），自当前保护类路线的合格期起点起算（PD-065）。`,
+                  `Table 2 only sets out the consequence of illegal entry; other qualifying breaches lead to the ${es.values.pathwayYears20.value}-year pathway under Chapter 1 and Table 1 (“apply to all”), plus ${es.values.illegalEntryAdditionalYears.value} years for any illegal entry, counted from the start of the qualifying period on the current protection route (PD-065).`,
                 ),
               ]
             : []),

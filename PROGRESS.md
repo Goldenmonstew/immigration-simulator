@@ -2795,3 +2795,9 @@
 | 3886 | 新西兰工资表护栏（体检 P2-6）：`new-zealand-skilled.test.ts` 新增"wage tables"一组，SMC 6 张表（SRC-236 SR3.10.5：Base 与 1.1、1.2、1.5、2、3 倍）与 Green List 5 张表（SRC-237 SR5.15.1：Base 与 1.15、1.3、1.5、2 倍）各自日期键与 Base 相同，每档与 Base 的倍数相差不到 0.01；Green 表 2022-07-04 一档按来源核对为 $31.96、$35.96、$41.49（不是 $27.76 的整倍数），列为例外并钉住原值 | `packages/engine/test/new-zealand-skilled.test.ts`、`PROGRESS.md` |
 | 3887 | 澳洲 AU-PARTNER-onshore-status 英文补 subclass 771 后重算网页基线：只有澳洲 22 个哈希快照变化（`source-page-links` 的 au en 三个日期，`australia-task162-compat` 19 项中 8 项、`australia-task173-compat` 23 项中 13 项，都是含配偶路径的用例）；把那句英文临时改回时三个文件的澳洲用例对 main 快照全部通过，其他国家、英国默认语言快照与游戏内容包基线零差异 | `apps/web/test/__snapshots__/{australia-task162-compat,australia-task173-compat,source-page-links}.test.ts.snap`、`PROGRESS.md` |
 | 3888 | 任务 232 报告（四段：按 commit 列，含 15 条标题、11 国比对接入点、5 处切换日与来源原文、两个门槛的构造；每条新测试的改坏验证共 30 余项；基线只有澳洲 22 个快照及归因核对，`baselines:update` 的 web 一步因日本兼容用例约 5.2 s 超时改加 `--testTimeout=60000` 跑完；全量门禁结果；没做的与范围外发现） | `docs/tasks/reports/232-engine-tests.md`、`PROGRESS.md` |
+
+## 2026-12-15 任务 232 第 1 轮审核修正
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 3889 | 审核 1：改革栏说明中英都写死的年数改从参数取，今天输出逐字节不变。`rules/es-*.ts` 共 37 行（`pathwayYears5`、`pathwayYears10`、`pathwayYears20`、`illegalEntryAdditionalYears`、`protectionPathwayYearsSafeAndLegal`、`bestYears10Year` 的 5 of 7；es-transitional 的"保留 5 年合格期"用文件里已有的 `YEARS`；es-contribution 公共资金那条用已有的 `fallback`），另加 `evaluate.ts` 非法入境提示一处同类文字（2 行）。核对：用改前改后两次运行 16 个测试文件时 `textFor` 产生的全部中英文字对（3,880 对）比较，逐字节相同；把这些参数改成别的值后，旧代码有 53 对文字停在旧年数，新代码 0 对。没改的：英文写成单词的 "five-year"（2 处）、中英都写成汉字或单词的"三年路径／three-year pathway"、遗留安排的"5 年定居／after five years"（现行安排，不随改革参数），以及 p15 原话"至少 3 年"、章节号与"十年伴侣路线"这一现行路线名 | `packages/engine/src/rules/{es-contribution,es-protection,es-requirements,es-residence,es-transitional}.ts`、`packages/engine/src/evaluate.ts`、`PROGRESS.md` |
