@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, relative } from 'node:path';
+import { dirname } from 'node:path';
 import { expect, test } from 'vitest';
+import { reached } from './import-graph';
 
 test('exports the residence helpers the iOS app reads from the package entry', async () => {
   const entry = await import('../src/index');
@@ -25,46 +26,20 @@ const countries = Object.keys(exports)
   .filter((name) => name !== '.')
   .map((name) => name.slice(2));
 
-// The files and packages an entry reaches through value imports, followed
-// into the policy-data files behind a package subpath.
-function reached(entry: string) {
-  const src = dirname(resolve('@uk-immigration/engine'));
-  const files = new Set<string>();
-  const packages = new Set<string>();
-  const visit = (file: string) => {
-    if (files.has(file)) return;
-    files.add(file);
-    const code = readFileSync(file, 'utf8');
-    // Side-effect imports are followed; a dynamic import fails.
-    expect(code, file).not.toMatch(/\bimport\s*\(/);
-    for (const [, type, , from] of code.matchAll(
-      /^(?:import|export)\s+(type\s+)?(?:[^;]*?from\s+)?(['"])([^'"]+)\2;/gms,
-    )) {
-      if (type) continue;
-      if (from.startsWith('.')) visit(join(dirname(file), `${from}.ts`));
-      else {
-        packages.add(from);
-        visit(resolve(from));
-      }
-    }
-  };
-  visit(resolve(entry));
-  return {
-    files: [...files].map((file) => relative(src, file)),
-    packages: [...packages],
-  };
-}
-
 test.each(countries)(
   'the %s entry reaches only its own and shared modules',
   (country) => {
-    const { files, packages } = reached(`@uk-immigration/engine/${country}`);
-    expect(packages).toEqual([`@uk-immigration/policy-data/${country}`]);
-    expect(files.filter((file) => !file.includes(country)).sort()).toEqual([
-      'dates.ts',
-      'pilot.ts',
-      'rule.ts',
-    ]);
+    const src = dirname(resolve('@uk-immigration/engine'));
+    const policyData = `@uk-immigration/policy-data/${country}`;
+    const engine = reached(src, resolve(`@uk-immigration/engine/${country}`));
+    const parameters = reached(src, resolve(policyData));
+    expect(
+      [...engine.files, ...parameters.files].filter(
+        (file) => !file.includes(country),
+      ),
+    ).toEqual(['dates.ts', 'pilot.ts', 'rule.ts']);
+    expect(engine.packages).toEqual([policyData]);
+    expect(parameters.packages).toEqual([]);
   },
 );
 
