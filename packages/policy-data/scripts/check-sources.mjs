@@ -692,6 +692,7 @@ export function parseRegister(register) {
 // One short reason per fetch failure, so a site that is down or blocks the
 // runner shows up as one group instead of one line per page.
 export function failureReason(error) {
+  if (error.challenge) return '人机验证页';
   const cause = error.cause ?? error;
   const code = cause.code ?? '';
   const message = cause.message ?? String(cause);
@@ -734,11 +735,18 @@ async function fetchWithRetry(url, headers) {
         headers,
         signal: AbortSignal.timeout(120000),
       });
-      // AWS WAF answers scripted requests with an empty 202 challenge.
+      // AWS WAF answers scripted requests with an empty 202 challenge;
+      // Cloudflare's managed challenge answers 403 with `cf-mitigated:
+      // challenge` and a challenge page.
       if (response.status !== 200) {
         throw Object.assign(
           new Error(`HTTP ${response.status} ${response.statusText}`),
-          { finalUrl: response.url },
+          {
+            finalUrl: response.url,
+            challenge:
+              response.headers.get('cf-mitigated') === 'challenge' ||
+              isChallengePage(await response.text()),
+          },
         );
       }
       return response;

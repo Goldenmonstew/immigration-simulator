@@ -1,10 +1,12 @@
+/* global Response */
+
 // Synthetic samples only: official page content stays in the private
 // snapshot repository.
 
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
   attributes,
   blockedResponse,
@@ -2128,4 +2130,62 @@ test('task 248 R6: the rest of the sentence, other paragraphs and other sites st
     ],
   ])
     expect(status(before, after, at)).toBe('changed');
+});
+
+// Task 248: Cloudflare's managed challenge answers 403. The reason is the
+// challenge, not the status code, and the page is not fetched twice.
+const testDirectory = new URL('./', import.meta.url);
+async function checkAnswer(body, init) {
+  const snapshot = 'fixtures/README.md';
+  const fetch = vi.fn(async () => new Response(body, init));
+  vi.stubGlobal('fetch', fetch);
+  try {
+    const result = await checkEntry(
+      {
+        id: 'SRC-900',
+        snapshot,
+        url: 'https://example.gov/page',
+        expected: sha256(readFileSync(new URL(snapshot, testDirectory))),
+      },
+      testDirectory,
+    );
+    return { result, fetches: fetch.mock.calls.length };
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
+test('task 248: a 403 bot challenge is reported as 人机验证页, once', async () => {
+  for (const [body, headers] of [
+    [
+      '<html><head><title>Just a moment...</title></head><body></body></html>',
+      {},
+    ],
+    [
+      '<html><head><title>Vérification de sécurité</title></head><body><p>Un instant</p></body></html>',
+      { 'cf-mitigated': 'challenge' },
+    ],
+  ])
+    expect(
+      await checkAnswer(body, {
+        status: 403,
+        statusText: 'Forbidden',
+        headers,
+      }),
+    ).toEqual({
+      result: { status: 'failed', detail: '人机验证页', retired: false },
+      fetches: 1,
+    });
+});
+
+test('task 248: other 403 responses are still reported by status', async () => {
+  expect(
+    await checkAnswer(page('<p>Access denied</p>'), {
+      status: 403,
+      statusText: 'Forbidden',
+    }),
+  ).toEqual({
+    result: { status: 'failed', detail: 'HTTP 403', retired: false },
+    fetches: 1,
+  });
 });
