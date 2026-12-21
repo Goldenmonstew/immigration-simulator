@@ -151,17 +151,25 @@ function statutoryGmc(request: UsFullRequest): Answer {
 }
 
 // Pub. L. 119-60 § 535 (SRC-295): from automaticFrom the Director registers
-// men under endAge automatically. How USCIS treats an earlier failure to
-// register by a man still under endAge at filing is not published (PD-663).
-function automaticRegistration(request: UsFullRequest, date: IsoDate) {
+// men under endAge automatically, so a man who turns endAge on or after
+// automaticFrom should have been registered. How USCIS treats such a man
+// recorded as unregistered is not published (PD-663). Filings decided by
+// age alone (under startAge, or at endAge plus the GMC period) are not
+// affected.
+function automaticRegistration(
+  request: UsFullRequest,
+  gmcYears: number,
+  date: IsoDate,
+) {
   const { startAge, endAge, automaticFrom } = v.selective.value;
   const birth = request.dateOfBirth;
   return (
     request.naturalization?.selectiveService === 'required-unregistered' &&
     !!birth &&
     date >= automaticFrom &&
+    afterYears(birth, endAge) >= automaticFrom &&
     date >= afterYears(birth, startAge) &&
-    date < afterYears(birth, endAge)
+    date < afterYears(birth, endAge + gmcYears)
   );
 }
 
@@ -182,8 +190,8 @@ function selectiveService(
   if (birth && date >= afterYears(birth, endAge + gmcYears)) return true;
   if (!birth || answer?.selectiveService !== 'required-unregistered')
     return undefined;
-  if (automaticRegistration(request, date)) return undefined;
-  if (date < afterYears(birth, endAge)) return false;
+  if (date < afterYears(birth, endAge))
+    return automaticRegistration(request, gmcYears, date) ? undefined : false;
   return reviewed(answer.selectiveNonWillful);
 }
 
@@ -324,7 +332,7 @@ export function naturalizationChecks(
         : undefined),
   );
   const selective = v.selective.value;
-  const automatic = automaticRegistration(request, receipt);
+  const automatic = automaticRegistration(request, gmcYears, receipt);
   return [
     check(
       'C01-AGE',
@@ -483,8 +491,8 @@ export function naturalizationChecks(
       automatic ? 'PD-663' : 'PD-275',
       automatic
         ? [
-            `${selective.automaticFrom} 起，年满 ${selective.startAge} 岁、未满 ${selective.endAge} 岁的男性由 Selective Service 自动登记。递交时未满 ${selective.endAge} 岁、此前应登记而未登记的，USCIS 怎样认定尚未公布。`,
-            `From ${selective.automaticFrom}, the Selective Service System registers men aged at least ${selective.startAge} and under ${selective.endAge} automatically. USCIS has not said how it treats a man under ${selective.endAge} at filing who was required to register earlier but did not.`,
+            `${selective.automaticFrom} 起，年满 ${selective.startAge} 岁、未满 ${selective.endAge} 岁的男性由 Selective Service 自动登记，到 ${selective.automaticFrom} 当天或之后才满 ${selective.endAge} 岁的男性本应已被登记。这些人记录为未登记时，USCIS 怎样认定尚未公布；已满 ${selective.endAge} 岁的另按未登记是否明知或故意核对。`,
+            `From ${selective.automaticFrom}, the Selective Service System registers men aged at least ${selective.startAge} and under ${selective.endAge} automatically, so a man who turns ${selective.endAge} on or after ${selective.automaticFrom} should have been registered. USCIS has not said how it treats such a man recorded as unregistered; for one already ${selective.endAge} or older, whether the failure to register was knowing and willful is also checked.`,
           ]
         : [
             '曾须登记者应核对是否已登记、是否仍可补登、以及明知或故意不登记是否落在本路径的品格期间。',
