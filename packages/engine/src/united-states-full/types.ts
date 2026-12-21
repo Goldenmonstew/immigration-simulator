@@ -627,6 +627,8 @@ export interface UsAdmissionAnswers {
         qualifyingDays: number;
         /** Required for the shorter bar. */
         voluntaryBeforeProceedings?: boolean;
+        /** An advance parole document or TPS travel authorization document obtained before leaving. Read only for a departure before unlawfulPresence.authorizedTravelCountsFrom. */
+        advanceParoleOrTps?: boolean;
       }
     | 'none';
   /** Evidence of the VAWA exception to INA 212(a)(9)(B)(i). */

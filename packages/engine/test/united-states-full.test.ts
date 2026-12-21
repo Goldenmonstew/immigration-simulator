@@ -769,6 +769,7 @@ const cases: CheckCase[] = [
         leftOn: '2025-01-01',
         qualifyingDays: 181,
         voluntaryBeforeProceedings: true,
+        advanceParoleOrTps: false,
       },
     }),
     otherStatus: 'NOT_MET',
@@ -1462,6 +1463,7 @@ describe('admission, fees and pathway results', () => {
         leftOn: '2023-11-23',
         qualifyingDays: 364,
         voluntaryBeforeProceedings: true,
+        advanceParoleOrTps: false,
       },
     });
     expect(
@@ -1476,7 +1478,11 @@ describe('admission, fees and pathway results', () => {
     ).toBe('NOT_MET');
     expect(condition(short, 'C40-IMMIGRATION-HISTORY').status).toBe('MET');
     const long = withAdmission({
-      unlawfulDeparture: { leftOn: '2016-11-23', qualifyingDays: 365 },
+      unlawfulDeparture: {
+        leftOn: '2016-11-23',
+        qualifyingDays: 365,
+        advanceParoleOrTps: false,
+      },
     });
     expect(
       condition(
@@ -3701,7 +3707,11 @@ describe('review86-6 regressions', () => {
         ...authorizedConsular,
         admission: {
           ...authorizedConsular.admission,
-          unlawfulDeparture: { leftOn: '2016-12-01', qualifyingDays: 400 },
+          unlawfulDeparture: {
+            leftOn: '2016-12-01',
+            qualifyingDays: 400,
+            advanceParoleOrTps: false,
+          },
           decisionOn,
         },
       };
@@ -4236,7 +4246,11 @@ describe('review86-9 regressions', () => {
         'C40-IMMIGRATION-HISTORY',
       ).status,
     ).toBe('NOT_MET');
-    const unlawfulDeparture = { leftOn: '2026-01-01', qualifyingDays: 365 };
+    const unlawfulDeparture = {
+      leftOn: '2026-01-01',
+      qualifyingDays: 365,
+      advanceParoleOrTps: false,
+    };
     for (const [vawaUnlawfulPresenceException, status] of [
       [undefined, 'UNKNOWN'],
       ['cleared', 'MET'],
@@ -10400,5 +10414,250 @@ describe('task 155 INA 212(e) two-year home residence requirement', () => {
     expect(homeCheck(goldVisa)!.status).toBe('NOT_MET');
     expect(homeCheck(exchange(p7, 'unmet'))!.status).toBe('NOT_MET');
     expect(homeCheck(exchange(h, 'unmet'))).toBeUndefined();
+  });
+});
+
+// SRC-311, 8 USCIS-PM O.5(B)(3) after Matter of Delcarmen-Lara, 29 I&N Dec.
+// 830 (BIA 2026).
+describe('task 249 leaving with advance parole or TPS travel authorization', () => {
+  type Departure = Exclude<
+    NonNullable<UsAdmissionAnswers['unlawfulDeparture']>,
+    'none'
+  >;
+  const history = 'C40-IMMIGRATION-HISTORY';
+  const law = unitedStatesFull2026_11.values.unlawfulPresence.value;
+  const from = law.authorizedTravelCountsFrom;
+  const long = { qualifyingDays: 399 };
+  const short = { qualifyingDays: 200, voluntaryBeforeProceedings: true };
+  const left = (
+    unlawfulDeparture: Departure,
+    overrides: Partial<UsAdmissionAnswers> = {},
+  ) => withAdmission({ unlawfulDeparture, ...overrides });
+  // The manual's example: an immediate relative files Form I-485 on
+  // 2026-04-06 after 399 days of unlawful presence, then travels on the
+  // advance parole document issued for that application.
+  const leftWhilePending = (unlawfulDeparture: Departure): UsFullRequest => ({
+    ...left(unlawfulDeparture, {
+      i485FiledOn: '2026-04-06',
+      decisionOn: '2026-11-23',
+    }),
+    support: { ...support, sponsorAge: 40 },
+    trips: [
+      {
+        departed: unlawfulDeparture.leftOn,
+        returned: '2026-09-01',
+        i485Travel: { route: 'advance-parole', evidence: 'cleared' },
+      },
+    ],
+  });
+  const explanations = (request: UsFullRequest) =>
+    (['zh-CN', 'en'] as const).map(
+      (locale) =>
+        evaluateUnitedStatesFull({
+          ...request,
+          locale,
+        }).columns[0].pathways[0].checks.find(
+          (item) => item.id === `US-${history}`,
+        )!.explanation,
+    );
+  const cites = (request: UsFullRequest) =>
+    condition(request, history).sources.some(({ locator }) =>
+      locator.startsWith('USCIS-PM 8.O.5(B)(3)'),
+    );
+
+  test.each([
+    ['10-year', long, '2026-08-13', 'MET'],
+    ['10-year', long, '2026-08-14', 'NOT_MET'],
+    ['3-year', short, '2026-08-13', 'MET'],
+    ['3-year', short, '2026-08-14', 'NOT_MET'],
+  ] as const)(
+    'the %s bar after a trip with a document while Form I-485 is pending (%j, left %s) is %s',
+    (_, days, leftOn, status) => {
+      const request = leftWhilePending({
+        ...days,
+        leftOn,
+        advanceParoleOrTps: true,
+      });
+      // The departure had not happened when the application was filed.
+      expect(condition(request, history)).toMatchObject({
+        filingStatus: 'MET',
+        status,
+      });
+      expect(path(request)).toMatchObject({
+        status: 'MET',
+        approvalStatus: status,
+      });
+    },
+  );
+
+  test.each([
+    ['10-year', long],
+    ['3-year', short],
+  ] as const)(
+    'before 2026-08-14 the %s bar follows the document answer',
+    (_, days) => {
+      const departure = { ...days, leftOn: '2026-08-13' };
+      for (const [advanceParoleOrTps, status] of [
+        [true, 'MET'],
+        [false, 'NOT_MET'],
+        [undefined, 'UNKNOWN'],
+      ] as const)
+        expect(
+          condition(left({ ...departure, advanceParoleOrTps }), history),
+          String(advanceParoleOrTps),
+        ).toMatchObject({ filingStatus: status, status });
+      expect(condition(left(departure), history).pendingDetails).toEqual([
+        'PD-274',
+      ]);
+    },
+  );
+
+  test('from 2026-08-14 the document answer changes nothing', () => {
+    const results = [true, false, undefined].map((advanceParoleOrTps) =>
+      condition(
+        left({ ...long, leftOn: '2026-08-14', advanceParoleOrTps }),
+        history,
+      ),
+    );
+    expect(results[0].status).toBe('NOT_MET');
+    expect(results[1]).toEqual(results[0]);
+    expect(results[2]).toEqual(results[0]);
+  });
+
+  test.each([
+    ['180 days or less', { leftOn: '2026-01-01', qualifyingDays: 180 }, {}],
+    ['an expired bar', { leftOn: '2016-11-23', qualifyingDays: 365 }, {}],
+    [
+      'departure after proceedings began',
+      { ...short, leftOn: '2026-01-01', voluntaryBeforeProceedings: false },
+      {},
+    ],
+    [
+      'an approved waiver',
+      { leftOn: '2026-01-01', qualifyingDays: 365 },
+      { immigrationWaiver: 'cleared' },
+    ],
+  ] as const)(
+    'an unanswered document question leaves %s as it was',
+    (_, departure, overrides) => {
+      const request = left(departure, overrides);
+      expect(condition(request, history)).toMatchObject({
+        filingStatus: 'MET',
+        status: 'MET',
+      });
+      expect(cites(request)).toBe(false);
+    },
+  );
+
+  test('an INA 209(c) waiver still settles the bar while the document is unconfirmed', () => {
+    const refugee = (
+      humanitarian: Partial<UsHumanitarianAnswers>,
+    ): UsFullRequest => ({
+      ...h,
+      humanitarian: { ...human, ...humanitarian },
+      admission: {
+        ...admission,
+        unlawfulDeparture: { leftOn: '2026-01-01', qualifyingDays: 365 },
+      },
+    });
+    expect(condition(refugee({ waiver: 'cleared' }), history)).toMatchObject({
+      filingStatus: 'MET',
+      status: 'MET',
+    });
+    // Waiver evidence can accompany the filing before it is decided.
+    expect(condition(refugee({ waiver: 'pending' }), history)).toMatchObject({
+      filingStatus: 'MET',
+      status: 'UNKNOWN',
+    });
+    expect(condition(refugee({ waiver: 'not-needed' }), history)).toMatchObject(
+      { filingStatus: 'UNKNOWN', status: 'UNKNOWN' },
+    );
+  });
+
+  // O.5(B) footnotes 3 and 5: filing within the period is again seeking
+  // admission, whenever the application is decided.
+  test('an I-485 filed within the bar stays barred when it is decided after the bar ends', () => {
+    const request = left(
+      { ...short, leftOn: '2023-08-01', advanceParoleOrTps: false },
+      { i485FiledOn: '2026-07-31', decisionOn: '2026-11-23' },
+    );
+    expect(condition(request, history)).toMatchObject({
+      filingStatus: 'NOT_MET',
+      status: 'NOT_MET',
+    });
+    expect(
+      condition(
+        {
+          ...request,
+          admission: { ...request.admission, i485FiledOn: '2026-08-01' },
+        },
+        history,
+      ),
+    ).toMatchObject({ filingStatus: 'MET', status: 'MET' });
+  });
+
+  test('a departure after the filing never affects the filing stage', () => {
+    const planned = left({ ...long, leftOn: '2026-12-10' });
+    // Without a later decision date the departure may come first.
+    expect(condition(planned, history)).toMatchObject({
+      filingStatus: 'MET',
+      status: 'UNKNOWN',
+    });
+    const asylee = (qualifyingDays: number): UsFullRequest => ({
+      ...h,
+      humanitarian: { ...human, waiver: 'not-needed' },
+      admission: {
+        ...admission,
+        i485FiledOn: '2026-04-06',
+        decisionOn: '2026-11-23',
+        unlawfulDeparture: { leftOn: '2026-08-20', qualifyingDays },
+      },
+    });
+    expect(condition(asylee(399), history)).toMatchObject({
+      filingStatus: 'MET',
+      status: 'NOT_MET',
+    });
+    expect(condition(asylee(180), history)).toMatchObject({
+      filingStatus: 'MET',
+      status: 'MET',
+    });
+  });
+
+  test('the result explains the document rule and cites it only when it matters', () => {
+    const early = { ...long, leftOn: '2026-08-13' };
+    for (const [departure, zh, en] of [
+      [
+        { ...early, advanceParoleOrTps: true },
+        '不算离境，不触发',
+        'It does not count as a departure',
+      ],
+      [early, '请确认离境前是否已取得', 'Confirm whether you had'],
+      [
+        { ...long, leftOn: '2026-08-14' },
+        '也算离境',
+        'also counts as a departure',
+      ],
+    ] as const) {
+      const request = left(departure);
+      const [chinese, english] = explanations(request);
+      expect(chinese).toContain(zh);
+      expect(english).toContain(en);
+      for (const text of [chinese, english]) {
+        expect(text).toContain(from);
+        expect(text).toMatch(
+          new RegExp(`${law.shortBarYears}\\D+${law.longBarYears}`),
+        );
+        expect(text).toMatch(/advance parole/);
+        expect(text).toMatch(/TPS/);
+      }
+      expect(cites(request)).toBe(true);
+    }
+    for (const request of [
+      withAdmission({}),
+      left({ ...early, advanceParoleOrTps: false }),
+    ]) {
+      expect(explanations(request).join()).not.toContain(from);
+      expect(cites(request)).toBe(false);
+    }
   });
 });

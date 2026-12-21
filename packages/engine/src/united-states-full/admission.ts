@@ -175,6 +175,54 @@ function unlawfulPresence(
       : undefined;
 }
 
+/** True for a departure date on which leaving with advance parole or TPS travel authorization did not count for the unlawful-presence bars (SRC-311, 8 USCIS-PM O.5(B)(3)). */
+export function usesUsAuthorizedTravel(leftOn?: IsoDate) {
+  return (
+    !!leftOn && leftOn < v.unlawfulPresence.value.authorizedTravelCountsFrom
+  );
+}
+
+type UnlawfulDeparture = UsAdmissionAnswers['unlawfulDeparture'];
+
+// True when the travel document keeps the bars from applying; undefined when
+// it could, but the question is unanswered.
+function authorizedTravel(departure: UnlawfulDeparture): Answer {
+  return (
+    typeof departure === 'object' &&
+    usesUsAuthorizedTravel(departure.leftOn) &&
+    departure.advanceParoleOrTps
+  );
+}
+
+// What the document rule means for the reported departure: the document
+// settles it, the document is still to be confirmed, or from the rule's date
+// a document no longer prevents the bar. `stages` holds the 9(B) answers.
+function authorizedTravelNote(
+  departure: UnlawfulDeparture,
+  stages: Answer[],
+): [zh: string, en: string] | undefined {
+  if (typeof departure !== 'object') return undefined;
+  const { authorizedTravelCountsFrom: from, ...law } = v.unlawfulPresence.value;
+  const exempt = authorizedTravel(departure);
+  if (exempt)
+    return [
+      `所填离境日早于 ${from}，且离境前已取得 advance parole 文件或 TPS 旅行许可，不算离境，不触发 ${law.shortBarYears} 年或 ${law.longBarYears} 年的非法居留禁令。`,
+      `The departure entered is before ${from}, with an advance parole document or TPS travel authorization obtained beforehand. It does not count as a departure and does not trigger the ${law.shortBarYears}-year or ${law.longBarYears}-year unlawful-presence bar.`,
+    ];
+  if (stages.every((stage) => stage === true)) return undefined;
+  if (exempt === undefined)
+    return [
+      `所填离境日早于 ${from}。请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可。已取得的不算离境，不触发 ${law.shortBarYears} 年或 ${law.longBarYears} 年的非法居留禁令；没有取得的，按天数和日期核对禁令。`,
+      `The departure entered is before ${from}. Confirm whether you had an advance parole document or TPS travel authorization before leaving. If you did, it does not count as a departure and does not trigger the ${law.shortBarYears}-year or ${law.longBarYears}-year unlawful-presence bar. If not, the bar is checked from the days and dates.`,
+    ];
+  return usesUsAuthorizedTravel(departure.leftOn)
+    ? undefined
+    : [
+        `自 ${from} 起，持 advance parole 文件或 TPS 旅行许可离境也算离境，非法居留超过 ${law.shortDays} 天的会触发 ${law.shortBarYears} 年或 ${law.longBarYears} 年禁令。`,
+        `From ${from}, leaving with an advance parole document or TPS travel authorization also counts as a departure. More than ${law.shortDays} days of unlawful presence then triggers the ${law.shortBarYears}-year or ${law.longBarYears}-year bar.`,
+      ];
+}
+
 const immigrationEventGrounds = [
   'immigrationFraud',
   'falseCitizenship',
@@ -323,22 +371,32 @@ function admissionGrounds(
   const otherReview = unexplainedSijBar
     ? undefined
     : completeReview || aggregateReview;
-  const presenceAt = (on: IsoDate | undefined) => {
-    if (isExempt('9(B)')) return true;
-    const presence = unlawfulPresence(a, on);
-    return vawa
-      ? any(presence, reviewed(a?.vawaUnlawfulPresenceException))
-      : presence;
+  // The INA 209(c) waiver is passed for refugees and asylees. Waivers come
+  // before the travel document, so that an approved one settles the bar while
+  // the document is unanswered.
+  const presenceAt = (on: IsoDate | undefined, waiver: Answer = false) => {
+    const bar = any(
+      unlawfulPresence(a, on),
+      vawa && reviewed(a?.vawaUnlawfulPresenceException),
+    );
+    const [presence] = waived(
+      ordinaryWaiver([bar], a?.immigrationWaiver),
+      waiver,
+    );
+    return assessExemption(
+      '9(B)',
+      any(presence, authorizedTravel(a?.unlawfulDeparture)),
+    );
   };
-  const immigration = (bar: Answer) => {
-    const [presence, fraud, other] = ordinaryWaiver(
-      [bar, isExempt('6(C)(i)') ? true : not(a?.immigrationFraud), otherReview],
+  const immigration = (presence: Answer) => {
+    const [fraud, other] = ordinaryWaiver(
+      [isExempt('6(C)(i)') ? true : not(a?.immigrationFraud), otherReview],
       a?.immigrationWaiver,
     );
     return [
       falseClaim,
       not(a?.unlawfulReentryBar),
-      assessExemption('9(B)', presence),
+      presence,
       assessExemption('6(C)(i)', fraud),
       other,
       ...identifiedGrounds,
@@ -511,9 +569,24 @@ export function admissionChecks(
       ? undefined
       : a.securityGround !== 'nonwaivable',
   );
-  const barAtFiling = adjustment ? atFiling.presenceAt(receipt) : true;
-  const barAtDecision = current.presenceAt(approvalDate);
+  const departure = a?.unlawfulDeparture;
+  // A departure after the I-485 receipt had not happened at filing, so it
+  // cannot bar that stage (SRC-311, 8 USCIS-PM O.5(B)(1)).
+  const leftAfterReceipt =
+    typeof departure === 'object' && departure.leftOn > receipt;
+  const barAtFiling =
+    leftAfterReceipt || (!adjustment && !humanitarian)
+      ? true
+      : atFiling.presenceAt(receipt, humanitarian && waiverMaterials);
+  const barAtDecision = current.presenceAt(
+    approvalDate,
+    humanitarian && waiverDecision,
+  );
   const immigrationAtFiling = atFiling.immigration(barAtFiling);
+  const travelNote = authorizedTravelNote(departure, [
+    barAtFiling,
+    barAtDecision,
+  ]);
   const originalExemptionSources =
     transfer &&
     (originalSij ||
@@ -530,6 +603,21 @@ export function admissionChecks(
       : current.immigration(barAtDecision),
     true,
   );
+  const [historyZh, historyEn] =
+    pendingSij && immigrationResult.answer === undefined
+      ? [
+          'SIJ 归类待决。须待分类获批才能确认法定例外，仍须核对独立的不准入事由。',
+          'SIJ classification is pending. Confirm statutory exemptions after classification is approved and assess independent inadmissibility grounds separately.',
+        ]
+      : consularVisa
+        ? [
+            '在签证裁决日核对非法居留禁令是否届满，以及其他移民史不准入事由和可用豁免。',
+            'At visa adjudication, check whether the unlawful-presence bar has expired and assess other immigration-history grounds and available waivers.',
+          ]
+        : [
+            '按申请类别核对适用的移民史事由。若适用非法居留禁令，按合资格天数与离境日期计算。非法再入境及个案豁免另行核对。',
+            'Check the immigration-history grounds that apply to this category. Where the unlawful-presence bar applies, use qualifying days and the departure date. Check unlawful reentry and individual waivers separately.',
+          ];
   return [
     check(
       'C36-HEALTH',
@@ -643,32 +731,19 @@ export function admissionChecks(
       [
         ...s.immigrationBars,
         ...s.otherImmigrationGrounds,
+        ...(travelNote ? s.authorizedTravel : []),
         ...adjustmentSources,
         ...exemptionSources,
         ...originalExemptionSources,
       ],
       humanitarian ? ['PD-274', 'PD-275'] : 'PD-274',
-      pendingSij && immigrationResult.answer === undefined
-        ? [
-            'SIJ 归类待决。须待分类获批才能确认法定例外，仍须核对独立的不准入事由。',
-            'SIJ classification is pending. Confirm statutory exemptions after classification is approved and assess independent inadmissibility grounds separately.',
-          ]
-        : consularVisa
-          ? [
-              '在签证裁决日核对非法居留禁令是否届满，以及其他移民史不准入事由和可用豁免。',
-              'At visa adjudication, check whether the unlawful-presence bar has expired and assess other immigration-history grounds and available waivers.',
-            ]
-          : [
-              '按申请类别核对适用的移民史事由。若适用非法居留禁令，按合资格天数与离境日期计算。非法再入境及个案豁免另行核对。',
-              'Check the immigration-history grounds that apply to this category. Where the unlawful-presence bar applies, use qualifying days and the departure date. Check unlawful reentry and individual waivers separately.',
-            ],
+      travelNote
+        ? [historyZh + travelNote[0], `${historyEn} ${travelNote[1]}`]
+        : [historyZh, historyEn],
       adjustment
         ? checkStatus(all(...immigrationAtFiling))
         : humanitarian
-          ? assessGround(
-              atFiling.immigration(atFiling.presenceAt(receipt)),
-              true,
-            ).filingStatus
+          ? assessGround(immigrationAtFiling, true).filingStatus
           : approvalOnly,
     ),
   ];
