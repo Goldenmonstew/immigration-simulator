@@ -1027,6 +1027,71 @@ describe('naturalization boundaries and pilot reuse', () => {
     ).toBe('MET');
   });
 
+  // Task 248: from 2026-12-18 men under 26 are registered automatically
+  // (SRC-295, Pub. L. 119-60 § 535), so men who turn 26 on or after that day
+  // (born on or after 2000-12-18) should have been registered; USCIS has not
+  // said how it treats them if recorded as unregistered (PD-663).
+  const unregistered = (
+    simulationDate: string,
+    dateOfBirth: string,
+    selectiveNonWillful?: UsNaturalizationAnswers['selectiveNonWillful'],
+  ) =>
+    condition(
+      {
+        ...withNatural({
+          selectiveService: 'required-unregistered',
+          selectiveNonWillful,
+        }),
+        simulationDate,
+        dateOfBirth,
+      },
+      'C10-SELECTIVE-SERVICE',
+    );
+
+  test('an unregistered man under 26 filing from 2026-12-18 is unknown, not unmet', () => {
+    expect(unregistered('2026-12-17', '2004-06-01')).toMatchObject({
+      status: 'NOT_MET',
+    });
+    expect(unregistered('2026-12-18', '2004-06-01')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-663'],
+    });
+  });
+
+  test('the automatic registration group starts with men born on 2000-12-18', () => {
+    expect(unregistered('2027-03-10', '2000-12-17')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-275'],
+    });
+    expect(unregistered('2027-03-10', '2000-12-18')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-663'],
+    });
+  });
+
+  test('in that group the willfulness answer decides from age 26, under PD-663', () => {
+    expect(unregistered('2027-03-10', '2001-03-11', 'barred')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-663'],
+    });
+    expect(unregistered('2027-03-10', '2001-03-10')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-663'],
+    });
+    for (const [answer, status] of [
+      ['cleared', 'MET'],
+      ['barred', 'NOT_MET'],
+    ] as const) {
+      const check = unregistered('2027-03-10', '2001-03-10', answer);
+      expect(check.status).toBe(status);
+      expect(check.explanation).toContain('should have been registered');
+    }
+    // From 26 plus the five-year GMC period, age alone decides as before.
+    const later = unregistered('2032-03-10', '2001-03-10', 'barred');
+    expect(later.status).toBe('MET');
+    expect(later.explanation).not.toContain('should have been registered');
+  });
+
   test('missing spouse and removal-of-conditions answers stay unknown', () => {
     expect(path({ ...n, pathway: 'US-SPOUSE' }).status).toBe('UNKNOWN');
     expect(path({ ...conditions, conditional: undefined }).status).toBe(

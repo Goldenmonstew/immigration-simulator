@@ -611,7 +611,7 @@ export const auCharges = {
       },
       {
         srcId: 'SRC-217',
-        locator: 'p 1, annual fee indexation; form design date 07/26',
+        locator: 'p 1, annual fee indexation; form design date 12/26',
       },
       { srcId: 'SRC-200', locator: 'Sch 1, visa application charges' },
     ],

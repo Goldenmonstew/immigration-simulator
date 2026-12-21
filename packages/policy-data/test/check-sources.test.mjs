@@ -1,10 +1,12 @@
+/* global Response */
+
 // Synthetic samples only: official page content stays in the private
 // snapshot repository.
 
 import { Buffer } from 'node:buffer';
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import {
   attributes,
   blockedResponse,
@@ -1816,4 +1818,412 @@ test('review120-4: angle brackets inside textarea and title are text', () => {
   const titled = (t) =>
     `<html><head><title>${t}</title></head><body><p>Rule</p></body></html>`;
   expect(status(titled('Fees <2026>'), titled('Fees <2027>'))).toBe('changed');
+});
+
+// Task 248: U1, U2 (US Code), G1 (GOV.UK), R4 (BAMF), S1 (SEPE), N1 (INZ),
+// R6 (Québec undertaking pages).
+
+const usCodeSection = 'https://uscode.house.gov/us/usc/t8/s1429/';
+const usCodeVersions = ({
+  through = 'Public Law 119-149 (November 23, 2026)',
+  text = 'No person shall be naturalized unless lawfully admitted.',
+} = {}) =>
+  page(
+    `<div id="notice-banner">Notice: temporary format.<br>The United States Code Online is current through ${through}.</div><span class="lawsInEffect">Text contains those laws in effect through ${through}.</span><p>${text}</p>`,
+  );
+const exceptOne =
+  'Public Law 119-162 (December 12, 2026), except for Public Law 119-155';
+
+test('task 248 U1: an "except for Public Law" clause on the US Code version lines is markup-only', () => {
+  for (const through of [
+    exceptOne,
+    'Public Law 119-162 (December 12, 2026), except for Public Laws 119-155 and 119-158',
+  ])
+    expect(
+      status(usCodeVersions(), usCodeVersions({ through }), usCodeSection),
+    ).toBe('markup-only');
+});
+
+test('task 248 U1: other wording after the version, section text and other sites still count', () => {
+  for (const [before, after, at] of [
+    [
+      usCodeVersions(),
+      usCodeVersions({
+        through:
+          'Public Law 119-162 (December 12, 2026), except for section 1429',
+      }),
+      usCodeSection,
+    ],
+    [
+      usCodeVersions(),
+      usCodeVersions({
+        through: exceptOne,
+        text: 'No person shall be naturalized unless lawfully admitted for permanent residence.',
+      }),
+      usCodeSection,
+    ],
+    [
+      usCodeVersions(),
+      usCodeVersions({ through: exceptOne }),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const usCodeHeading = (headline) =>
+  page(
+    `<div class="contextHeader"><span class="contextHeadline">${headline}</span></div><p>Section text.</p>`,
+  );
+const plainHeading = usCodeHeading(
+  '8 U.S.C. 1429: Prerequisite to naturalization; burden of proof',
+);
+const pagefindHeading = (
+  title = 'Prerequisite to naturalization; burden of proof',
+  filter = 'style="display:none;"',
+) =>
+  usCodeHeading(
+    `<span data-pagefind-meta="citation">8 U.S.C. 1429</span>: <span data-pagefind-meta="title">${title}</span><span data-pagefind-filter="title" ${filter}>8</span>`,
+  );
+
+test('task 248 U2: Pagefind search markup in the US Code heading is markup-only', () => {
+  expect(status(plainHeading, pagefindHeading(), usCodeSection)).toBe(
+    'markup-only',
+  );
+});
+
+test('task 248 U2: the heading text, a visible filter span and other sites still count', () => {
+  for (const [before, after, at] of [
+    [
+      plainHeading,
+      pagefindHeading('Prerequisite to naturalization'),
+      usCodeSection,
+    ],
+    [plainHeading, pagefindHeading(undefined, 'class="filter"'), usCodeSection],
+    [plainHeading, pagefindHeading(), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const govukGuidance =
+  'https://www.gov.uk/government/publications/x/cancellation-and-curtailment-of-permission-accessible';
+const govukTable = (link = '', cell = 'Mandatory cancellation') =>
+  page(
+    `<h4>Entry clearance and permission</h4>${link}<table><tr><th>When</th><td>${cell}</td></tr></table><div id="table-skip-1"></div>`,
+  );
+const skipLink = (
+  label = 'Skip past table 1',
+  href = '#table-skip-1',
+  className = 'gem-c-skip-link govuk-skip-link govuk-!-display-none-print',
+) =>
+  `<a data-module="govuk-skip-link" class="${className}" href="${href}">${label}</a>`;
+
+test('task 248 G1: a GOV.UK "Skip past table" link is markup-only', () => {
+  expect(status(govukTable(), govukTable(skipLink()), govukGuidance)).toBe(
+    'markup-only',
+  );
+});
+
+test('task 248 G1: other link text, other links, table text and other sites still count', () => {
+  for (const [before, after, at] of [
+    [
+      govukTable(),
+      govukTable(skipLink('Skip past table 1 and 2')),
+      govukGuidance,
+    ],
+    [
+      govukTable(),
+      govukTable(skipLink('Skip to main content', '#content')),
+      govukGuidance,
+    ],
+    [
+      govukTable(),
+      govukTable(skipLink(undefined, undefined, 'govuk-link')),
+      govukGuidance,
+    ],
+    [
+      govukTable(),
+      govukTable(skipLink(), 'Discretionary cancellation'),
+      govukGuidance,
+    ],
+    [govukTable(), govukTable(skipLink()), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const bamfSettlement =
+  'https://www.bamf.de/DE/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Daueraufenthalt/niederlassungserlaubnis-node.html';
+const bamfBanner = (
+  headline,
+  body = 'Die Niederlassungserlaubnis ist unbefristet.',
+  id = 'infobanner',
+) =>
+  page(
+    `<div class="c-banner c-banner--info" role="dialog" id="${id}"><div class="row"><h1><a href="/x">${headline}</a></h1><p>Mehr dazu.</p><button>Schließen</button></div></div><p>${body}</p>`,
+  );
+
+test('task 248 R4: the rotating BAMF pop-up banner is markup-only', () => {
+  expect(
+    status(
+      bamfBanner('Kurzanalyse zur Forschungsethik'),
+      bamfBanner('CIC-Thementage 2027'),
+      bamfSettlement,
+    ),
+  ).toBe('markup-only');
+});
+
+test('task 248 R4: text outside the banner, other banners and other sites still count', () => {
+  for (const [before, after, at] of [
+    [
+      bamfBanner('A'),
+      bamfBanner('B', 'Die Niederlassungserlaubnis ist befristet.'),
+      bamfSettlement,
+    ],
+    [
+      bamfBanner('A', undefined, 'teaser'),
+      bamfBanner('B', undefined, 'teaser'),
+      bamfSettlement,
+    ],
+    [bamfBanner('A'), bamfBanner('B'), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const sepeAmounts =
+  'https://www.sepe.es/HomeSepe/prestaciones-desempleo/Cuantias-anuales.html';
+const sepePage = (
+  menu,
+  {
+    amount = '600,00',
+    crumb = 'Cuantías anuales',
+    nav = 'se-navmain js-mainnav',
+  } = {},
+) =>
+  page(
+    `<nav class="${nav}"><ul>${menu.map((item) => `<li><a href="#">${item}</a></li>`).join('')}</ul></nav><nav class="se-breadcrumb"><ol><li>SEPE</li><li>${crumb}</li></ol></nav><table><tr><td>IPREM mensual</td><td>${amount}</td></tr></table>`,
+  );
+const sepeMenus = [
+  ['Qué es el SEPE', 'Modalidades de contratos'],
+  ['Empleo Joven', 'Qué es el SEPE'],
+];
+
+test('task 248 S1: the SEPE main menu is markup-only', () => {
+  expect(
+    status(sepePage(sepeMenus[0]), sepePage(sepeMenus[1]), sepeAmounts),
+  ).toBe('markup-only');
+});
+
+test('task 248 S1: the IPREM table, the breadcrumb, other menus and other sites still count', () => {
+  for (const [before, after, at] of [
+    [
+      sepePage(sepeMenus[0]),
+      sepePage(sepeMenus[1], { amount: '650,00' }),
+      sepeAmounts,
+    ],
+    [
+      sepePage(sepeMenus[0]),
+      sepePage(sepeMenus[1], { crumb: 'Cuantías 2027' }),
+      sepeAmounts,
+    ],
+    [
+      sepePage(sepeMenus[0], { nav: 'se-navsub' }),
+      sepePage(sepeMenus[1], { nav: 'se-navsub' }),
+      sepeAmounts,
+    ],
+    [sepePage(sepeMenus[0]), sepePage(sepeMenus[1]), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const inzVisa =
+  'https://www.immigration.govt.nz/visas/religious-worker-resident-visa/';
+const inzHeader = (
+  time,
+  label = '80% within',
+  item = 'hero__visa-attributes-list-item--time',
+) =>
+  page(
+    `<ul><li class="hero__visa-attributes-list-item ${item}"><h4>Processing time</h4><p>${label}</p><p>${time}</p></li><li class="hero__visa-attributes-list-item hero__visa-attributes-list-item--age"><h4>Age range</h4><p>55 years or younger</p></li></ul>`,
+  );
+
+test('task 248 N1: the INZ processing time in the page header is markup-only', () => {
+  for (const after of ['5 months', '8 weeks', '1.5 months'])
+    expect(status(inzHeader('6 months'), inzHeader(after), inzVisa)).toBe(
+      'markup-only',
+    );
+});
+
+test('task 248 N1: the label, other wording, other header items and other sites still count', () => {
+  for (const [before, after, at] of [
+    [inzHeader('6 months'), inzHeader('5 months', '90% within'), inzVisa],
+    [
+      inzHeader('6 months'),
+      inzHeader('Visa granted at New Zealand border'),
+      inzVisa,
+    ],
+    [
+      inzHeader('6 months', undefined, 'hero__visa-attributes-list-item--cost'),
+      inzHeader('5 months', undefined, 'hero__visa-attributes-list-item--cost'),
+      inzVisa,
+    ],
+    [inzHeader('6 months'), inzHeader('5 months'), 'https://example.gov/x'],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+const quebecUndertaking =
+  'https://www.quebec.ca/en/immigration/permanent/sponsor-family-member/sponsoring-spouse-conjugal-partner/submitting-undertaking-application';
+const reviewProgress = (
+  month,
+  day,
+  {
+    lead = 'We are currently reviewing the undertaking applications for a spouse, partner, or marital partner received on',
+    period = '3 years',
+  } = {},
+) =>
+  page(
+    `<p>${lead} <strong>${month}</strong><span class="nbsp">&nbsp;</span><strong>${day}, 2026.</strong></p><p>The undertaking lasts ${period}.</p>`,
+  );
+
+test('task 248 R6: the date of the Québec undertaking applications under review is markup-only', () => {
+  for (const [month, day] of [
+    ['November', '18'],
+    ['December', '2'],
+  ])
+    expect(
+      status(
+        reviewProgress('November', '1<sup>st</sup>'),
+        reviewProgress(month, day),
+        quebecUndertaking,
+      ),
+    ).toBe('markup-only');
+});
+
+test('task 248 R6: the rest of the sentence, other paragraphs and other sites still count', () => {
+  const child = {
+    lead: 'We are currently reviewing the new undertaking applications for a dependent child received on',
+  };
+  for (const [before, after, at] of [
+    [
+      reviewProgress('November', '4'),
+      reviewProgress('November', '18', child),
+      quebecUndertaking,
+    ],
+    [
+      reviewProgress('November', '4'),
+      reviewProgress('November', '18', { period: '10 years' }),
+      quebecUndertaking,
+    ],
+    [
+      reviewProgress('November', '4', {
+        lead: 'Processing times were updated on',
+      }),
+      reviewProgress('November', '18', {
+        lead: 'Processing times were updated on',
+      }),
+      quebecUndertaking,
+    ],
+    [
+      reviewProgress('November', '4'),
+      reviewProgress('November', '18'),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+// Task 248, review 1: bmas.de shows the month of its page date in German or
+// in English, in turn.
+const bmasArticle =
+  'https://www.bmas.de/DE/Arbeit/Grundsicherung-fuer-Arbeitsuchende/Leistungen-und-Bedarfe-in-der-Grundsicherung-fuer-Arbeitsuchende/leistungen-und-bedarfe-in-der-grundsicherung-fuer-arbeitsuchende-art.html';
+const bmasDated = (date, tag = 'time') =>
+  page(
+    `<div data-slot="pp-text"><${tag} datetime="2026-07-01">${date}</${tag}></div><p>Regelbedarfsstufe 1: 563 Euro</p>`,
+  );
+
+test('task 248 BMAS: a German or English month name in the page date is markup-only', () => {
+  for (const [before, after] of [
+    ['01. Juli 2026', '01. July 2026'],
+    ['15. März 2027', '15. March 2027'],
+  ])
+    expect(status(bmasDated(before), bmasDated(after), bmasArticle)).toBe(
+      'markup-only',
+    );
+});
+
+test('task 248 BMAS: the month itself, the day, the year, other elements and other sites still count', () => {
+  for (const [before, after, at] of [
+    [bmasDated('01. Juli 2026'), bmasDated('01. August 2026'), bmasArticle],
+    [bmasDated('01. Juli 2026'), bmasDated('02. July 2026'), bmasArticle],
+    [bmasDated('01. Juli 2026'), bmasDated('01. July 2027'), bmasArticle],
+    [
+      bmasDated('01. Juli 2026', 'span'),
+      bmasDated('01. July 2026', 'span'),
+      bmasArticle,
+    ],
+    [
+      bmasDated('01. Juli 2026'),
+      bmasDated('01. July 2026'),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
+// Task 248: Cloudflare's managed challenge answers 403. The reason is the
+// challenge, not the status code, and the page is not fetched twice.
+const testDirectory = new URL('./', import.meta.url);
+async function checkAnswer(body, init) {
+  const snapshot = 'fixtures/README.md';
+  const fetch = vi.fn(async () => new Response(body, init));
+  vi.stubGlobal('fetch', fetch);
+  try {
+    const result = await checkEntry(
+      {
+        id: 'SRC-900',
+        snapshot,
+        url: 'https://example.gov/page',
+        expected: sha256(readFileSync(new URL(snapshot, testDirectory))),
+      },
+      testDirectory,
+    );
+    return { result, fetches: fetch.mock.calls.length };
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
+test('task 248: a 403 bot challenge is reported as 人机验证页, once', async () => {
+  for (const [body, headers] of [
+    [
+      '<html><head><title>Just a moment...</title></head><body></body></html>',
+      {},
+    ],
+    [
+      '<html><head><title>Vérification de sécurité</title></head><body><p>Un instant</p></body></html>',
+      { 'cf-mitigated': 'challenge' },
+    ],
+  ])
+    expect(
+      await checkAnswer(body, {
+        status: 403,
+        statusText: 'Forbidden',
+        headers,
+      }),
+    ).toEqual({
+      result: { status: 'failed', detail: '人机验证页', retired: false },
+      fetches: 1,
+    });
+});
+
+test('task 248: other 403 responses are still reported by status', async () => {
+  expect(
+    await checkAnswer(page('<p>Access denied</p>'), {
+      status: 403,
+      statusText: 'Forbidden',
+    }),
+  ).toEqual({
+    result: { status: 'failed', detail: 'HTTP 403', retired: false },
+    fetches: 1,
+  });
 });
