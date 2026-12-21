@@ -38,6 +38,7 @@ import {
   familyFields,
   feeFields,
   processFields,
+  tripFields,
   usStepDefinitions,
   type UsField,
 } from '../lib/united-states-fields';
@@ -2952,6 +2953,8 @@ const historicalWaiver = {
   waiverAuthority: 'homeland-security',
   waiverBasis: 'state-health-agency',
 } as const;
+// Before 2026-08-14 the travel document held matters (task 249).
+const earlierDeparture = { leftOn: '2026-08-13', qualifyingDays: 400 };
 // Between them these drafts show every question an applicant can see.
 const blankContexts: Record<string, UsDraft> = {
   marriageConditions: finished({
@@ -2969,7 +2972,13 @@ const blankContexts: Record<string, UsDraft> = {
     travel: { returnDocument: 'continuous-journey' },
   }),
   spouse: finished({ pathway: 'US-SPOUSE' }),
-  travel: finished({ pathway: 'US-TRAVEL', travel: { returnDocument: 'sb1' } }),
+  travel: finished({
+    pathway: 'US-TRAVEL',
+    travel: {
+      returnDocument: 'sb1',
+      admission: { unlawfulDeparture: earlierDeparture },
+    },
+  }),
   employerAdjustment: finished({
     pathway: 'US-EMPLOYMENT',
     admission: {
@@ -3067,6 +3076,7 @@ const blankContexts: Record<string, UsDraft> = {
       exchangeVisitor: true,
       i485FiledOn: '2026-11-01',
       i485DecisionOn: '2026-11-21',
+      unlawfulDeparture: earlierDeparture,
     },
   }),
 };
@@ -4452,3 +4462,167 @@ test.each([
     }
   },
 );
+
+// SRC-311, 8 USCIS-PM O.5(B)(3)–(4): from 2026-08-14 leaving with advance
+// parole or TPS travel authorization is a departure for the bars (task 249).
+const historyCheck = (draft: UsDraft) =>
+  pathwayOf(draft).checks.find(
+    (check) => check.id === 'US-C40-IMMIGRATION-HISTORY',
+  )!;
+
+test.each(['US-FAMILY', 'US-TRAVEL'] as const)(
+  'the travel document question is shown, kept and shared only for a departure before 2026-08-14 (%s, task 249)',
+  (pathway) => {
+    const returning = pathway === 'US-TRAVEL';
+    const prefix = returning ? 'us-travel-admission' : 'us-admission';
+    const draft = (leftOn: string): UsDraft => {
+      const unlawfulDeparture = {
+        leftOn,
+        qualifyingDays: 400,
+        advanceParoleOrTps: true,
+      };
+      const travel = travelDraft();
+      return returning
+        ? {
+            ...travel,
+            travel: { ...travel.travel, admission: { unlawfulDeparture } },
+          }
+        : spouseAdjustment({ unlawfulDeparture });
+    };
+    const answers = (value?: UsDraft) =>
+      (returning ? value?.travel?.admission : value?.admission)!;
+    const answer = (value?: UsDraft) =>
+      (answers(value).unlawfulDeparture as { advanceParoleOrTps?: boolean })
+        .advanceParoleOrTps;
+    for (const [leftOn, shown] of [
+      ['', false],
+      ['2026-08-13', true],
+      ['2026-08-14', false],
+    ] as const) {
+      const input = draft(leftOn);
+      for (const [locale, wording] of [
+        ['zh-CN', usFormZh],
+        ['en', usFormEn],
+      ] as const)
+        expect(
+          render(
+            <UsFields
+              fields={admissibilityFields}
+              values={answers(input)}
+              draft={input}
+              prefix={prefix}
+              errors={{}}
+              change={() => {}}
+            />,
+            locale,
+          ).includes(
+            `for="${prefix}-unlawfulDeparture-advanceParoleOrTps">${wording['us.field.advanceParoleOrTps']}</label>`,
+          ),
+          `${leftOn} ${locale}`,
+        ).toBe(shown);
+      expect(answer(us.activeAnswers!(input))).toBe(shown || undefined);
+      if (!leftOn) continue;
+      expect(answer(decodeDraft(us, encodeDraft(us, input)))).toBe(
+        shown || undefined,
+      );
+      // The local draft keeps the answer in case the date changes back.
+      expect(us.decodeDraft(input)).toEqual(input);
+    }
+  },
+);
+
+test('drafts and links without the travel document answer open and leave an earlier bar to be confirmed (task 249)', () => {
+  const saved = (leftOn: string, qualifyingDays: number) =>
+    spouseAdjustment({ unlawfulDeparture: { leftOn, qualifyingDays } });
+  for (const [leftOn, days, status] of [
+    ['2026-08-13', 400, 'UNKNOWN'],
+    ['2026-08-13', 180, 'MET'],
+    ['2026-08-14', 400, 'NOT_MET'],
+  ] as const) {
+    const draft = saved(leftOn, days);
+    expect(us.decodeDraft(draft, true)).toEqual(draft);
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    expect(linked).toEqual(draft);
+    for (const opened of [draft, linked])
+      expect(historyCheck(opened).status, `${leftOn} ${days}`).toBe(status);
+  }
+  const answered = (advanceParoleOrTps: unknown) => {
+    const draft = saved('2026-08-13', 400);
+    return {
+      ...draft,
+      admission: {
+        ...draft.admission,
+        unlawfulDeparture: {
+          ...(draft.admission!.unlawfulDeparture as object),
+          advanceParoleOrTps,
+        },
+      },
+    } as UsDraft;
+  };
+  for (const [answer, status] of [
+    [true, 'MET'],
+    [false, 'NOT_MET'],
+  ] as const) {
+    const linked = decodeDraft(us, encodeDraft(us, answered(answer)))!;
+    expect(linked).toEqual(answered(answer));
+    expect(historyCheck(linked).status).toBe(status);
+  }
+  expect(us.decodeDraft(answered('yes'))).toBeUndefined();
+});
+
+test('the departure and pending-travel hints give the travel document rule with its date, days and years (task 249)', () => {
+  const {
+    authorizedTravelCountsFrom: from,
+    shortDays,
+    shortBarYears,
+    longBarYears,
+  } = unitedStatesFull2026_11.values.unlawfulPresence.value;
+  const hint = (fields: UsField[], name: string, locale: 'zh-CN' | 'en') =>
+    render(
+      <UsFields
+        fields={fields.filter((field) => field.name === name)}
+        values={{}}
+        draft={spouseAdjustment()}
+        prefix="us-x"
+        errors={{}}
+        change={() => {}}
+      />,
+      locale,
+    ).split(`id="us-x-${name}-hint"`)[1];
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const departure = hint(admissibilityFields, 'unlawfulDeparture', locale);
+    const travel = hint(tripFields, 'i485Travel', locale);
+    for (const text of [departure, travel]) {
+      expect(text).toContain(from);
+      expect(text).toContain(` ${shortDays} `);
+      expect(text).toMatch(
+        new RegExp(`${shortBarYears}\\D{1,12}${longBarYears}`),
+      );
+      expect(text).toContain('advance parole');
+      expect(text).toContain('TPS');
+    }
+  }
+  expect(usFormZh['us.hint.unlawfulDeparture']).toContain(
+    '在这之前持这两种文件离境的不算。持难民旅行证件离境的，不论日期都算。',
+  );
+  expect(usFormEn['us.hint.unlawfulDeparture']).toContain(
+    'Leaving with either document before that date does not count. Leaving with a refugee travel document counts whatever the date.',
+  );
+  // The travel question names the question to complete in the later step.
+  expect(usFormZh['us.hint.i485Travel']).toContain('非法居留后离境');
+  expect(usFormEn['us.hint.i485Travel']).toContain(
+    'Departure after unlawful presence',
+  );
+});
+
+test('the policy page cites the travel document rule for the immigration-history condition (task 249)', () => {
+  const rule = us.policy.rules['us.current-law-2026-11'].find(
+    ({ id }) => id === 'US-C40-IMMIGRATION-HISTORY',
+  )!;
+  const locators = rule.sources
+    .filter(({ srcId }) => srcId === 'SRC-311')
+    .map(({ locator }) => locator);
+  expect(locators).toEqual(
+    expect.arrayContaining(['USCIS-PM 8.O.5(B)(3)–(4)', 'PA-2026-21 pp1–2']),
+  );
+});

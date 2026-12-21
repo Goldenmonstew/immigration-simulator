@@ -101,6 +101,10 @@ const samples: UsFullRequest[] = [
       process: 'adjustment',
       decisionOn: '2027-06-01',
       i485PendingEvents: [{ on: '2027-02-01', kind: 'procedure' }],
+      unlawfulDeparture: {
+        leftOn: '2027-01-01',
+        qualifyingDays: full.unlawfulPresence.value.longDays,
+      },
     },
     trips: [
       {
