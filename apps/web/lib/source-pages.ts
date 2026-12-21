@@ -1076,6 +1076,14 @@ export const sourcePages: Record<
       undefined,
       'https://www.uscis.gov/sites/default/files/document/forms/i-601instr.pdf',
     ],
+    [
+      undefined,
+      'https://www.uscis.gov/policy-manual/volume-8-part-o-chapter-5',
+    ],
+    [
+      undefined,
+      'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261218-UnlawfulPresence.pdf',
+    ],
   ],
   'SRC-312': [
     [
