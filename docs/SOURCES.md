@@ -2635,7 +2635,7 @@ RBSFV 2026 §§ 1–2、BMAS 的 2026 Regelbedarf 表与 SGB XII § 28a 为基�
 - `policy-sources/2026-11-23-de-rbsfv-2026.pdf` → <https://www.gesetze-im-internet.de/rbsfv_2026/RBSFV_2026.pdf>
 - `policy-sources/2026-11-23-de-sgb-28a.html` → <https://www.gesetze-im-internet.de/sgb_12/__28a.html>
 
-任务 150（2026-11-29）刷新快照，此前版本：`2026-11-23-de-bmas-regelbedarf.html`。bmas.de 日期抬头的月份显示为英文 "July"（服务器语言设置，"01. Juli 2026" → "01. July 2026"），正文与 Regelbedarf 金额未变；若下周又变回德文，按 versioning.md §2 登记为 dynamic。
+任务 150（2026-11-29）刷新快照，此前版本：`2026-11-23-de-bmas-regelbedarf.html`。bmas.de 日期抬头的月份显示为英文 "July"（服务器语言设置，"01. Juli 2026" → "01. July 2026"），正文与 Regelbedarf 金额未变。此后 12-13 又显示为 "Juli"、12-21 再显示为 "July"；任务 248 起来源检查把 bmas.de `<time>` 日期里的德文、英文月名读作同一个月（日、年与月份本身照常比较），只是月名语言来回变时报 markup-only，不必标 dynamic。
 
 ### SRC-427 柏林 LEA：德国公民家属定居
 

@@ -2132,6 +2132,44 @@ test('task 248 R6: the rest of the sentence, other paragraphs and other sites st
     expect(status(before, after, at)).toBe('changed');
 });
 
+// Task 248, review 1: bmas.de shows the month of its page date in German or
+// in English, in turn.
+const bmasArticle =
+  'https://www.bmas.de/DE/Arbeit/Grundsicherung-fuer-Arbeitsuchende/Leistungen-und-Bedarfe-in-der-Grundsicherung-fuer-Arbeitsuchende/leistungen-und-bedarfe-in-der-grundsicherung-fuer-arbeitsuchende-art.html';
+const bmasDated = (date, tag = 'time') =>
+  page(
+    `<div data-slot="pp-text"><${tag} datetime="2026-07-01">${date}</${tag}></div><p>Regelbedarfsstufe 1: 563 Euro</p>`,
+  );
+
+test('task 248 BMAS: a German or English month name in the page date is markup-only', () => {
+  for (const [before, after] of [
+    ['01. Juli 2026', '01. July 2026'],
+    ['15. März 2027', '15. March 2027'],
+  ])
+    expect(status(bmasDated(before), bmasDated(after), bmasArticle)).toBe(
+      'markup-only',
+    );
+});
+
+test('task 248 BMAS: the month itself, the day, the year, other elements and other sites still count', () => {
+  for (const [before, after, at] of [
+    [bmasDated('01. Juli 2026'), bmasDated('01. August 2026'), bmasArticle],
+    [bmasDated('01. Juli 2026'), bmasDated('02. July 2026'), bmasArticle],
+    [bmasDated('01. Juli 2026'), bmasDated('01. July 2027'), bmasArticle],
+    [
+      bmasDated('01. Juli 2026', 'span'),
+      bmasDated('01. July 2026', 'span'),
+      bmasArticle,
+    ],
+    [
+      bmasDated('01. Juli 2026'),
+      bmasDated('01. July 2026'),
+      'https://example.gov/x',
+    ],
+  ])
+    expect(status(before, after, at)).toBe('changed');
+});
+
 // Task 248: Cloudflare's managed challenge answers 403. The reason is the
 // challenge, not the status code, and the page is not fetched twice.
 const testDirectory = new URL('./', import.meta.url);

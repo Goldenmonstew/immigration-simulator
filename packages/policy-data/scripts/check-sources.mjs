@@ -145,8 +145,9 @@ export function normalizedBody(html) {
 }
 
 // Registered dynamic parts. Each rule names a site, selects an element and
-// gives a pattern for the dynamic text. A rule can target a child element
-// within the match. A change confined to these parts is `markup-only`.
+// gives a pattern for the dynamic text, which is blanked (or rewritten by the
+// rule's `replace`). A rule can target a child element within the match. A
+// change confined to these parts is `markup-only`.
 const day = String.raw`\d{1,2} [A-Z][a-z]+ \d{4}`;
 const isoDate = String.raw`\d{4}-\d{2}-\d{2}`;
 const dottedDate = String.raw`\d{2}\.\d{2}\.\d{4}`;
@@ -159,6 +160,24 @@ const ecli = String.raw`\[ECLI:DE:BVerwG:[A-Za-z0-9:.]+\]`;
 // (or "Public Laws <n> and <n>") after the version line.
 const usCodeVersion = String.raw`Public Law \d+-\d+ \([A-Z][a-z]+ \d{1,2}, \d{4}\)(?:, except for Public Laws? \d+-\d+(?:(?:,| and|, and) \d+-\d+)*)?`;
 const monthName = String.raw`(?:January|February|March|April|May|June|July|August|September|October|November|December)`;
+// bmas.de writes the month of a page date in German or in English, in turn:
+// either spelling reads as the month's number.
+const bmasMonths = new Map(
+  [
+    ['Januar', 'January'],
+    ['Februar', 'February'],
+    ['März', 'March'],
+    ['April'],
+    ['Mai', 'May'],
+    ['Juni', 'June'],
+    ['Juli', 'July'],
+    ['August'],
+    ['September'],
+    ['Oktober', 'October'],
+    ['November'],
+    ['Dezember', 'December'],
+  ].flatMap((names, index) => names.map((name) => [name, `${index + 1}`])),
+);
 // Québec attachments checked separately by bytes: the French score table
 // (SRC-278i) and the list of achievements (SRC-273l).
 const quebecCheckedPdfs = new Set([
@@ -249,6 +268,18 @@ const renderedElements = [
     tag: 'div',
     match: (tag) => hasId(tag, 'infobanner'),
     pattern: /[\s\S]+/g,
+  },
+  // The page date in <time>: only the language of the month name; the day,
+  // the year and the month itself still count.
+  {
+    hosts: ['www.bmas.de'],
+    tag: 'time',
+    match: () => true,
+    pattern: new RegExp(
+      String.raw`\b(?:${[...bmasMonths.keys()].join('|')})\b`,
+      'g',
+    ),
+    replace: (month) => bmasMonths.get(month),
   },
   {
     hosts: ['justica.gov.pt'],
@@ -502,7 +533,9 @@ export function normalizedHtml(html, url) {
     const inner = html
       .slice(start + tag.length, end)
       .split(/(<[^>]*>)/)
-      .map((part, index) => (index % 2 ? part : part.replace(rule.pattern, '')))
+      .map((part, index) =>
+        index % 2 ? part : part.replace(rule.pattern, rule.replace ?? ''),
+      )
       .join('');
     result += html.slice(at, start) + tag + inner;
     at = end;
