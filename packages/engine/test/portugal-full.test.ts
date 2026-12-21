@@ -1306,7 +1306,7 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
       A15: 'MET',
       'A15-SUSPENSION': 'MET',
     });
-    expect(condition(A, 'A11-FEE', request).explanation).toContain('EUR 95');
+    expect(condition(A, 'A11-FEE', request).explanation).toContain('EUR 100');
     statuses(
       A,
       {

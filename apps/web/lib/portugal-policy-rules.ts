@@ -121,7 +121,7 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-488', 'arts. 2, 19 (RERN art. 18(2.2.1))'),
       src('SRC-120', 'Lei 37/81 art. 6(3), (12), p3'),
-      src('SRC-482', 'Detalhes do Exame, price observed 2026-11-23'),
+      src('SRC-482', 'Detalhes do Exame, price observed 2026-12-21'),
       src('SRC-489', 'n.os 1–5'),
     ],
     ['PD-384'],

@@ -277,9 +277,9 @@ export const portugalFull2026_11 = {
       'Lei 47/2026 arts. 3–4, 13, 21, pp1, 5, 7',
     ),
     cipleFee: input(
-      95,
+      100,
       'SRC-482',
-      'Detalhes do Exame, price observed 2026-11-23',
+      'Detalhes do Exame, price observed 2026-12-21',
     ),
     panFees: input(
       { from: '2014-10-23', registration: 65, inspection: 20, review: 25 },
