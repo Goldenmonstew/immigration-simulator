@@ -653,7 +653,7 @@ function citizenshipChecks(
       [
         ref('SRC-074', 'Citizenship Act s.5(1)(c)(iii)'),
         ref('SRC-260', 'Citizenship Act s.5(1.2)'),
-        ref('SRC-262', 'CRA: Do you have to file a tax return?'),
+        ref('SRC-262', 'CRA: Canada’s tax system'),
       ],
       ['PD-242'],
     ),
