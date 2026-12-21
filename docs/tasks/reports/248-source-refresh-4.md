@@ -21,6 +21,7 @@
 - 测试：`packages/engine/test/united-states-full.test.ts` 加两个。
   - `an unregistered man under 26 filing from 2026-12-18 is unknown, not unmet`：2026-12-17 为 `NOT_MET`，2026-12-18 为 `UNKNOWN` 并挂 PD-663。
   - `from 2026-12-18 the age 26 line still separates the old rule`：2027-03-10 收件，26 岁生日前一天为 `UNKNOWN`（PD-663）；当天满 26 岁、答"明知或故意"为 `NOT_MET`。
+- 第 1 轮审核后改为按出生日分组，这个测试也随之替换，见下文"第 1 轮审核修正"。
 
 ### `Fix: 葡萄牙 CIPLE 考试报名费改为 100 欧元（SRC-482）`（4041，`e49d94a3`）
 
@@ -122,9 +123,58 @@
   - `task 248: other 403 responses are still reported by status`：普通 403 页仍报 "HTTP 403"。
 - `docs/versioning.md` §2 结果表"fetch failed（其余）"一行同步。
 
-### `Docs: 任务 248 报告`（4046，本提交）
+### `Docs: 任务 248 报告`（4046，`86689442`）
 
 本报告与 PROGRESS 4046。
+
+### 第 1 轮审核修正（统筹）
+
+统筹审核时确认：登记、CIPLE 费用、七条误报规则、人机验证页原因、基线解释与联网核对都通过，PD-663 这个编号可以用。按意见修了三处，各一次提交。
+
+#### `Fix: 兵役自动登记按出生日分组…`（4047，`b3e24010`）
+
+- 依据：SSS 首页把 "Men born on or after December 18, 2000" 单列一组，只叫他们查询记录。这组人在 2026-12-18 到满 26 岁之间本应已被自动登记，所以 2001 年出生、2027 年满 26 岁后才递交的人，不该再看到"核对能否补登"的旧说明。原 brief 写成按递交时的年龄分，统筹改为按出生日分。
+- `automaticRegistration()` 的条件改为：
+  - 记录为"应登记未登记"、有出生日；
+  - N-400 收件日在 `automaticFrom` 当天或之后；
+  - 满 `endAge` 岁的日子不早于 `automaticFrom`，即 2000-12-18 及以后出生。这条界线由现有参数推出，不另设数字。
+  - 不是只凭年龄就有结论的情形：收件日已满 18 岁，且未满 26 岁加品格期间（五年路径为 31 岁）。
+- 这一组的判断：
+  - 收件日未满 26 岁：照旧为 `UNKNOWN`。
+  - 已满 26 岁：按 `selectiveNonWillful` 的答复，`cleared` 满足、`barred` 不满足、未答 `UNKNOWN`；结论与原规则相同，变的是待定细节与说明。
+  - 待定细节与说明都用 PD-663。说明改为对整组成立："…到 2026-12-18 当天或之后才满 26 岁的男性本应已被登记。这些人记录为未登记时，USCIS 怎样认定尚未公布；已满 26 岁的另按未登记是否明知或故意核对。"
+- 不变：2000-12-17 及以前出生的、收件日在 2026-12-18 之前的、未满 18 岁或已满 31 岁等只凭年龄就有结论的。纸质与网上收件日跨过 2026-12-18 时，按统筹决定沿用原有门槛的做法。
+- PD-663 的"对引擎的影响"一栏同步。
+- 测试（`packages/engine/test/united-states-full.test.ts`），原 `from 2026-12-18 the age 26 line still separates the old rule` 换成两个：
+  - `the automatic registration group starts with men born on 2000-12-18`：2027-03-10 收件、未答时，出生 2000-12-17 为 `UNKNOWN`（PD-275），出生 2000-12-18 为 `UNKNOWN`（PD-663）。
+  - `in that group the willfulness answer decides from age 26, under PD-663`：
+    - 出生 2001-03-11（未满 26 岁），答 `barred` 仍为 `UNKNOWN`（PD-663）；
+    - 出生 2001-03-10（当天满 26 岁）：未答为 `UNKNOWN`（PD-663），`cleared` 为满足，`barred` 为不满足，说明都是自动登记的说明；
+    - 同一人 2032-03-10（满 31 岁）递交为满足，说明照旧。
+  - 原有的 2026-12-17／12-18 一例保留。
+- 基线不变：各国评估档案都不进这一组。
+
+#### `Fix: 加拿大 CA-R09 的 CRA 定位改成页面真实标题…`（4048，`74a590f1`）
+
+- CA-R09（逐年报税义务）的 SRC-262 定位，由 "CRA: Do you have to file a tax return?" 改为 "CRA: Canada’s tax system"。
+  - 新定位是 `2026-12-21-ca-cra-newcomers.html` 的 h2；该节写明税年为 1 月 1 日至 12 月 31 日，多数人须在次年 4 月 30 日前报税。
+  - 仍以 "CRA:" 开头，网页链接照旧打开这一页。
+- 改了引擎 `packages/engine/src/canada-full/residence.ts` 与 SOURCES 的 SRC-262 g 项备注。参数文件里没有这条定位：`citTaxYears` 只引 SRC-074。
+- 基线：加拿大来源链接一行。
+
+#### `Fix: 来源检查把 bmas.de 页面日期里的德文、英文月名读作同一个月…`（4049，`b5ea120f`）
+
+- SRC-426 BMAS 页的 `<time datetime="2026-07-01">` 文字在 "01. Juli 2026" 与 "01. July 2026" 之间来回变：11-29 为 July，12-13 为 Juli，12-21 为 July。
+- 新规则只认 www.bmas.de 的 `<time>` 元素，把其中德文、英文两种月名读作同一个月份数（`bmasMonths`，如 Juli、July 都读作 7）。为此规则可带 `replace`，其余规则照旧把匹配部分抹去。
+- 没有简单抹去月名：那样 "01. Juli 2026" 改成 "01. August 2026" 也会被当成只是标记变化。现在日、年与月份本身都照常比较，比统筹说的"只认月名"更窄。
+- 一正一反两个测试：
+  - 正例为 markup-only：Juli／July、März／March；
+  - 反例要报 changed：月份变化、日变化、年变化、`span` 里的日期、其他站点。
+- SRC-426 登记备注里"若下周又变回德文，按 versioning.md §2 登记为 dynamic"一句，改为说明这条规则；`docs/versioning.md` §2 同步。
+
+#### `Docs: 任务 248 报告补第 1 轮审核修正`（4050，本提交）
+
+本节、第 2 节"第 1 轮审核修正的验证"、第 3、4 节的相应更新，与 PROGRESS 4050。
 
 ### 分拣 81 项的去向
 
@@ -151,6 +201,7 @@ R6 这次没有单独消除哪一项（两张担保承诺页因页脚改版本�
 | `e49d94a3` | 葡萄牙 · `baseline pt / source link targets` | SRC-482 一行：`price observed 2026-11-23` → `2026-12-21` | CIPLE 价格定位 |
 | `2185dbee` | 澳大利亚 · `baseline au / source link targets` | SRC-217 一行：`form design date 07/26` → `12/26` | 1298i 设计日 |
 | `2185dbee` | 美国 · `baseline us / source link targets` | SRC-082 两行：`p8, Conditional Permanent Residents → #page=8` 改为 `pp7–8 … → #page=7`；`p8, Naturalization Testing and Exceptions → #page=8` 改为 `p9 … → #page=9` | N-400 新版次页码 |
+| `74a590f1` | 加拿大 · `baseline ca / source link targets` | SRC-262 一行：`CRA: Do you have to file a tax return?` → `CRA: Canada’s tax system` | 第 1 轮审核：CA-R09 定位改为页面真实标题 |
 
 其余基线都没变：
 
@@ -158,7 +209,7 @@ R6 这次没有单独消除哪一项（两张担保承诺页因页脚改版本�
 - 兼容用例、引擎 bilingual 与 golden。
 - 游戏内容包基线：它只跑英国四个角色。
 
-brief 预计游戏葡萄牙包的基线会随 CIPLE 费用变。实际没有任何基线记录葡萄牙考试费：葡萄牙游戏的测试（`packages/game/test/pt-pack.test.ts` 第 184、193 行）读参数值，改后照常通过；葡萄牙评估档案也没走到 A11 的 CIPLE 价格说明。所有提交之后又跑了一次 `pnpm baselines:update`：零差异，工作区干净。
+brief 预计游戏葡萄牙包的基线会随 CIPLE 费用变。实际没有任何基线记录葡萄牙考试费：葡萄牙游戏的测试（`packages/game/test/pt-pack.test.ts` 第 184、193 行）读参数值，改后照常通过；葡萄牙评估档案也没走到 A11 的 CIPLE 价格说明。所有提交之后又跑了一次 `pnpm baselines:update`：零差异，工作区干净。第 1 轮审核修正的三个提交后各跑一次：只有 `74a590f1` 的加拿大一行，其余零差异。
 
 ## 2. 怎么验证的
 
@@ -241,13 +292,40 @@ brief 预计游戏葡萄牙包的基线会随 CIPLE 费用变。实际没有任�
 - `git diff --check` 通过；
 - 每个提交都过了 pre-commit 与 commit-msg hook；hook 副本与仓库的 `scripts/check-sensitive.mjs`、放行清单一致。
 
+**第 1 轮审核修正的验证。**
+
+- 兵役分组（`packages/engine/test/united-states-full.test.ts`，美国完整版 1,137 个测试全部通过）。反证，改坏后都已复原：
+
+  | 临时改坏 | 结果 |
+  |---|---|
+  | 换回第 1 轮前的 `naturalization.ts` | 两个新测试都失败 |
+  | 出生日界线 `>=` 改为 `>` | 2000-12-18 一例失败 |
+  | 去掉出生日分组 | 2000-12-17 一例失败 |
+  | 这一组已满 26 岁时不看答复 | `cleared`、`barred` 一例失败 |
+  | 去掉"未满 26 岁加品格期间"的上限 | 满 31 岁一例失败 |
+
+- CA-R09：加拿大联邦完整版与 rules 测试 85 个通过；`source-page-links` 只有加拿大来源链接一行基线差异，已更新。
+- bmas.de 月名规则（policy-data 107 个测试全部通过）：
+  - 改前的脚本上正例失败；
+  - 把"读作月份数"改成抹去月名时反例失败；
+  - 把元素从 `<time>` 换成 `<p>` 时正例失败。
+- 本地快照对：
+  - 11-23 → 11-29（只差月名）：改前 changed，改后 markup-only；
+  - 12-01 → 12-13、12-13 → 12-21：另有导航文字变化，照常 changed。
+- 现网 SRC-426 页 22:58Z 与 12-21 快照逐字节相同（unchanged）。
+- 全量门禁，用锁跑在 `b5ea120f`（三个修正提交之后）上：
+  - 退出码 0，lint、typecheck 通过；
+  - 测试：error-report 3、policy-data 107（+2）、engine 8,272（跳过 1；兵役测试两个换一个，净 +1）、game 1,647、web 5,364、scripts 34；
+  - web build 96 页，`apps/web/out` 留着这次构建。
+- `pnpm baselines:update`：见第 1 节"基线差异"，最后一次零差异。
+
 ## 3. 没做或没验证的
 
 - 统筹的步骤没做：没推送、没开 PR、没跑 e2e。
 - 没在浏览器里看页面：
   - 美国结果页 C10 的新解释与 PD-663；
   - 葡萄牙游戏考试选项的 €100；
-  - 澳大利亚、美国来源链接的新定位。
+  - 澳大利亚、美国、加拿大来源链接的新定位。
 - 联网核对范围：
   - 被人机验证页拦下的站点只抽查了爱尔兰移民局两页；govt.nz、laws-lois、bverwg 没重新抓。
   - G1 也作用于其他含表格的 GOV.UK HTML 快照，只核对了 SRC-001 与 SRC-059。
@@ -255,17 +333,18 @@ brief 预计游戏葡萄牙包的基线会随 CIPLE 费用变。实际没有任�
 - 按 brief 不处理：
   - SRC-247 横幅、SRC-269 临时说明、SRC-250 假期横幅，等其自清；
   - 魁省两页的 `orderPageUpdatedEn/Fr` 不改。
-- PD 号 brief 没有分配，取 PD-663。统筹若另有编号安排，需要同步改引擎、测试、PD 表与 SRC-295 登记备注。
-- 按 brief，只有"递交时未满 26 岁"的情形改出 `UNKNOWN`。收件日已满 26 岁、但 2000-12-18 及以后出生的人（在 2026-12-18 当天或之后才满 26 岁），引擎照旧按是否明知或故意判断，见第 4 节第 1 条。
+- PD 号 brief 没有分配，取 PD-663，第 1 轮审核时统筹确认可用。
+- 第 1 轮审核修正后，`apps/web/out` 留着门禁里的最新构建，供统筹在浏览器里看。
 
 ## 4. 发现与建议（范围外，不实现）
 
 1. **PD-663 的边界。**
-   - 2000-12-18 及以后出生、2026-12-18 之后已满 26 岁才递交的人，SSS 首页把他们归入自动登记一组，引擎仍按旧规则。USCIS 更新 12 USCIS-PM D.7 后应一并复核。
-   - C10 原本只按网上收件日判断，纸质与网上收件日跨过 2026-12-18 时不出 `UNKNOWN`；原有的 18、26 岁门槛也是这样。
+   - 前半（2000-12-18 及以后出生、已满 26 岁才递交的人）已在第 1 轮审核修正按出生日分组处理。
+   - 后半（纸质与网上收件日跨过 2026-12-18）按统筹决定沿用原有门槛，不改。
+   - USCIS 更新 12 USCIS-PM D.7 后应一并复核。
 2. **SRC-295 的后续。** OLRC 执行 § 3802 改写后，`2026-11-29-us-usc-50usc3802.html` 会报真正的正文变化（新标题 "Automatic Registration"）。USCIS-PM 12 D.7 也可能更新。两者都要再核 C10 与 PD-663。
-3. **SRC-262 的旧定位。** CA-R09 的定位 `CRA: Do you have to file a tax return?` 在 CRA 新移民页 11-23、12-21 两版里都不是标题：页面写 "Who should file a tax return"，另有链接文字 "when you must file a tax return"。这是原有问题，本任务没改，可另行改成页面原标题。
-4. **SRC-426 BMAS 的月名。** 日期抬头 11-29 为 "July"、12-13 为 "Juli"、12-21 又为 "July"。登记备注原写"若下周又变回德文，按 versioning.md §2 登记为 dynamic"，现在已经来回两次。可考虑只针对这个日期抬头加一条窄规则，或按原备注处理，由统筹决定。
+3. **SRC-262 的旧定位。** 已在第 1 轮审核修正改为 "CRA: Canada’s tax system"。
+4. **SRC-426 BMAS 的月名。** 已在第 1 轮审核修正加窄规则。
 5. **人机验证页站点。** 本周报成"人机验证页"后，这些来源仍然没人监看：爱尔兰移民局 48 份，govt.nz、laws-lois、bverwg 各若干。处理选项见分拣专节（人工核对、改看其他官方渠道等），由用户决定。
 6. **分拣发现与建议第 3、4、5、10 条仍未处理。**
    - PA-2026-21（Delcarmen-Lara）：持 advance parole 出境与非法居留禁令的关系，界面没有提示；
