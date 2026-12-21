@@ -4626,3 +4626,56 @@ test('the policy page cites the travel document rule for the immigration-history
     expect.arrayContaining(['USCIS-PM 8.O.5(B)(3)–(4)', 'PA-2026-21 pp1–2']),
   );
 });
+
+test('the policy change log dates the travel document rule and automatic Selective Service registration from the parameters (task 249)', () => {
+  const { unlawfulPresence, selective } = unitedStatesFull2026_11.values;
+  const entry = (date: string) => {
+    const [change, ...others] = us.policy.changelog.filter(
+      (item) => item.date === date,
+    );
+    expect(others).toEqual([]);
+    return change;
+  };
+  const travel = entry(unlawfulPresence.value.authorizedTravelCountsFrom);
+  const registration = entry(selective.value.automaticFrom);
+  const locators = ({ sources }: typeof travel) =>
+    sources.map(({ srcId, locator }) => `${srcId} ${locator}`);
+  expect(locators(travel)).toEqual([
+    'SRC-311 USCIS-PM 8.O.5(B)(3)–(4)',
+    'SRC-311 PA-2026-21 pp1–2',
+  ]);
+  expect(locators(registration)).toEqual([
+    'SRC-295 50 U.S.C. § 3802 note: Pub. L. 119-60, div. A, title V, § 535(a), (c)',
+  ]);
+  const { shortDays, shortBarYears, longBarYears } = unlawfulPresence.value;
+  const { startAge, endAge } = selective.value;
+  // The figures come from the parameters; the date stands beside the entry.
+  for (const [texts, figures] of [
+    [
+      [travel.summary, travel.summaryEn],
+      [shortDays, shortBarYears, longBarYears],
+    ],
+    [
+      [registration.summary, registration.summaryEn],
+      [startAge, endAge],
+    ],
+  ] as const)
+    for (const text of texts) {
+      for (const figure of figures)
+        expect(text).toMatch(new RegExp(`\\b${figure}\\b`));
+      expect(text).not.toMatch(/[{}]|\d{4}-\d{2}-\d{2}/);
+    }
+  expect(travel.summary).toContain('此前持这两种文件离境的不算');
+  expect(travel.summaryEn).toContain(
+    'Leaving with either document before this date did not count.',
+  );
+  expect(registration.summary).toContain('尚未公布');
+  expect(registration.summaryEn).toContain('has not said');
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<UnitedStatesPolicyPage />, locale);
+    for (const change of [travel, registration]) {
+      expect(html).toContain(`data-policy-change="${change.date}"`);
+      expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+    }
+  }
+});
