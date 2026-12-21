@@ -298,6 +298,11 @@ export const unitedStatesFullSources = {
       '50 U.S.C. § 3802(a)',
       'https://uscode.house.gov/us/usc/t50/s3802/',
     ),
+    source(
+      'SRC-295',
+      '50 U.S.C. § 3802 note: Pub. L. 119-60, div. A, title V, § 535(a), (c)',
+      'https://uscode.house.gov/us/usc/t50/s3802/',
+    ),
     pm('SRC-295', 12, 'D', 7, '(B)'),
   ],
   militaryBars: [
@@ -888,8 +893,15 @@ export const unitedStatesFull2026_11 = {
       },
       [...s.attachment, ...s.security],
     ),
+    // From automaticFrom (one year after Pub. L. 119-60 of 2025-12-18) the
+    // Director registers men from startAge to under endAge automatically.
     selective: parameter(
-      { startAge: 18, endAge: 26, registrationDays: 30 },
+      {
+        startAge: 18,
+        endAge: 26,
+        registrationDays: 30,
+        automaticFrom: '2026-12-18',
+      },
       s.selective,
     ),
     natoServiceMonths: parameter(18, s.militaryBars),

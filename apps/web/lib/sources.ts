@@ -673,7 +673,7 @@ export const sourceUrls: Record<string, string> = {
   'SRC-292': 'https://www.uscis.gov/policy-manual/volume-12-part-e-chapter-2',
   'SRC-293': 'https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-2',
   'SRC-294': 'https://uscode.house.gov/us/usc/t8/s1424/',
-  'SRC-295': 'https://www.sss.gov/register/who-needs-to-register/',
+  'SRC-295': 'https://www.sss.gov/required-to-register/',
   'SRC-296': 'https://uscode.house.gov/us/usc/t8/s1448/',
   'SRC-297':
     'https://www.uscis.gov/sites/default/files/document/forms/i-751instr.pdf',

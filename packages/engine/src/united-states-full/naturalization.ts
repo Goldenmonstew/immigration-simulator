@@ -150,6 +150,21 @@ function statutoryGmc(request: UsFullRequest): Answer {
   );
 }
 
+// Pub. L. 119-60 § 535 (SRC-295): from automaticFrom the Director registers
+// men under endAge automatically. How USCIS treats an earlier failure to
+// register by a man still under endAge at filing is not published (PD-663).
+function automaticRegistration(request: UsFullRequest, date: IsoDate) {
+  const { startAge, endAge, automaticFrom } = v.selective.value;
+  const birth = request.dateOfBirth;
+  return (
+    request.naturalization?.selectiveService === 'required-unregistered' &&
+    !!birth &&
+    date >= automaticFrom &&
+    date >= afterYears(birth, startAge) &&
+    date < afterYears(birth, endAge)
+  );
+}
+
 function selectiveService(
   request: UsFullRequest,
   gmcYears: number,
@@ -167,6 +182,7 @@ function selectiveService(
   if (birth && date >= afterYears(birth, endAge + gmcYears)) return true;
   if (!birth || answer?.selectiveService !== 'required-unregistered')
     return undefined;
+  if (automaticRegistration(request, date)) return undefined;
   if (date < afterYears(birth, endAge)) return false;
   return reviewed(answer.selectiveNonWillful);
 }
@@ -307,6 +323,8 @@ export function naturalizationChecks(
         ? receipt >= afterYears(citizenshipSince, legacy.spouseYears.value)
         : undefined),
   );
+  const selective = v.selective.value;
+  const automatic = automaticRegistration(request, receipt);
   return [
     check(
       'C01-AGE',
@@ -462,11 +480,16 @@ export function naturalizationChecks(
       'Selective Service registration',
       selectiveService(request, gmcYears, receipt),
       s.selective,
-      'PD-275',
-      [
-        '曾须登记者应核对是否已登记、是否仍可补登、以及明知或故意不登记是否落在本路径的品格期间。',
-        'If registration was required, check enrollment, whether late registration is still possible, and whether a knowing or willful failure falls within this route’s GMC period.',
-      ],
+      automatic ? 'PD-663' : 'PD-275',
+      automatic
+        ? [
+            `${selective.automaticFrom} 起，年满 ${selective.startAge} 岁、未满 ${selective.endAge} 岁的男性由 Selective Service 自动登记。递交时未满 ${selective.endAge} 岁、此前应登记而未登记的，USCIS 怎样认定尚未公布。`,
+            `From ${selective.automaticFrom}, the Selective Service System registers men aged at least ${selective.startAge} and under ${selective.endAge} automatically. USCIS has not said how it treats a man under ${selective.endAge} at filing who was required to register earlier but did not.`,
+          ]
+        : [
+            '曾须登记者应核对是否已登记、是否仍可补登、以及明知或故意不登记是否落在本路径的品格期间。',
+            'If registration was required, check enrollment, whether late registration is still possible, and whether a knowing or willful failure falls within this route’s GMC period.',
+          ],
     ),
     check(
       'C11-MILITARY-BARS',

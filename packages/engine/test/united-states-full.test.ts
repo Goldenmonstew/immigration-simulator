@@ -1027,6 +1027,40 @@ describe('naturalization boundaries and pilot reuse', () => {
     ).toBe('MET');
   });
 
+  // Task 248: from 2026-12-18 men under 26 are registered automatically
+  // (SRC-295, Pub. L. 119-60 § 535); USCIS has not said how it treats an
+  // earlier failure to register (PD-663).
+  const unregistered = (simulationDate: string, dateOfBirth: string) =>
+    condition(
+      {
+        ...withNatural({
+          selectiveService: 'required-unregistered',
+          selectiveNonWillful: 'barred',
+        }),
+        simulationDate,
+        dateOfBirth,
+      },
+      'C10-SELECTIVE-SERVICE',
+    );
+
+  test('an unregistered man under 26 filing from 2026-12-18 is unknown, not unmet', () => {
+    expect(unregistered('2026-12-17', '2004-06-01')).toMatchObject({
+      status: 'NOT_MET',
+    });
+    expect(unregistered('2026-12-18', '2004-06-01')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-663'],
+    });
+  });
+
+  test('from 2026-12-18 the age 26 line still separates the old rule', () => {
+    expect(unregistered('2027-03-10', '2001-03-11')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-663'],
+    });
+    expect(unregistered('2027-03-10', '2001-03-10').status).toBe('NOT_MET');
+  });
+
   test('missing spouse and removal-of-conditions answers stay unknown', () => {
     expect(path({ ...n, pathway: 'US-SPOUSE' }).status).toBe('UNKNOWN');
     expect(path({ ...conditions, conditional: undefined }).status).toBe(
