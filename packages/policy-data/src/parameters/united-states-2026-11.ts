@@ -233,7 +233,7 @@ export const unitedStatesFullSources = {
     pm('SRC-081', 12, 'D', 2),
     source(
       'SRC-082',
-      'N-400 Instructions p8, Conditional Permanent Residents',
+      'N-400 Instructions pp7–8, Conditional Permanent Residents',
       'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf',
     ),
   ],
@@ -250,8 +250,8 @@ export const unitedStatesFullSources = {
     pm('SRC-292', 12, 'E', 2, '(A)–(C)'),
     source(
       'SRC-082',
-      'N-400 Instructions p8, Naturalization Testing and Exceptions',
-      'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf#page=8',
+      'N-400 Instructions p9, Naturalization Testing and Exceptions',
+      'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf#page=9',
     ),
   ],
   civics: [
