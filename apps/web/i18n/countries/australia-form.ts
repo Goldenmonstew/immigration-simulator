@@ -566,7 +566,7 @@ export const auFormZh = {
   'au.option.singleOrAustralian': '单身，或伴侣为澳大利亚公民 / 永居（10 分）',
   // The new points test's options; points come from its parameters.
   'au.option.diplomaOrTrade': '澳大利亚文凭 / 技工资格或职评认可学历',
-  'au.option.bachelorDegree': '学士学位，含荣誉学士或硕士',
+  'au.option.bachelorDegree': '学士或硕士学位',
   'au.option.doctorateDegree': '博士学位',
   'au.option.noDegree': '没有学士或以上学位',
   'au.option.superior': 'Superior English',
@@ -1319,7 +1319,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Single, or partner is an Australian citizen or permanent resident (10 points)',
   'au.option.diplomaOrTrade':
     'Australian diploma / trade qualification or assessed award',
-  'au.option.bachelorDegree': 'Bachelor degree, including honours or master’s',
+  'au.option.bachelorDegree': 'Bachelor or master’s degree',
   'au.option.doctorateDegree': 'Doctorate degree',
   'au.option.noDegree': 'No bachelor or higher degree',
   'au.option.superior': 'Superior English',

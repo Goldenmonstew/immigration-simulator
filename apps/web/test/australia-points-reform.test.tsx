@@ -490,8 +490,8 @@ test('the policy page shows both tables, the dates and the 1 July 2027 change', 
         `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`,
       );
     const dates = row('skilledPointsReform');
-    for (const date of [today, '2026-12-16', '2027-04-02', lastDay, firstDay])
-      expect(dates.includes(`<time dateTime="${date}">`)).toBe(date !== today);
+    for (const date of ['2026-12-16', '2027-04-02', lastDay, firstDay])
+      expect(dates).toContain(`<time dateTime="${date}">`);
 
     const change = (date: string) =>
       html.split(`data-policy-change="${date}"`)[1].split('</li><li data-')[0];

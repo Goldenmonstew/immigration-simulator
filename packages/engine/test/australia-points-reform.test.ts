@@ -145,7 +145,8 @@ test.each([
 ])('new test: age %i at invitation gives %i points', (age, points) => {
   const year = Number(invited.slice(0, 4)) - age;
   for (const id of paths) {
-    // A birthday on the invitation day, and one the day after the next.
+    // Turning this age on the invitation day, and turning a year older the
+    // day after it.
     expect(score(id, { ...base, dateOfBirth: `${year}-07-01` })).toBe(
       points + 10,
     );
