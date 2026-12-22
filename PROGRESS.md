@@ -3196,6 +3196,7 @@
 | 4238 | 归档并登记葡萄牙三份来源，`todo` 改为 `archived`：SRC-853（DL 10-A/2020、DL 41-A/2024）与 SRC-854（南部中央行政法院判决），补 SHA-256 和"文件 → 网址"行。定位对着原件核过：art. 16 在第 7 页、DL 41-A/2024 art. 2 在第 2 页、判决理由在第 4.1 点。备注补准一处：DL 10-A/2020 原文的 n.º 2 只写施行日起到期的，施行前 15 天内到期的见 DL 22/2020 改写的条文。SRC-848 等用户批准下载，仍为 `todo` | `docs/SOURCES.md`、`PROGRESS.md` |
 | 4239 | 葡萄牙英文说明里的单数改对，原来写成 "1 trips"、"1 days"：入籍说明的出境次数与天数，欧盟长期居民合计出境，已持永久居留的出境检查，黄金签证停留天数的两句。中文与结论不变 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`PROGRESS.md` |
 | 4229 | 任务 264 报告（由统筹存档：葡萄牙居留卡空档，2 轮审核修正） | `docs/tasks/reports/264-pt-card-gaps.md`、`PROGRESS.md` |
+| 4279 | 用户批准后归档 SRC-848（AIMA 常见问题《Títulos de Residência》，3 页 PDF），`todo` 改为 `archived`，补"文件 → 网址"行。大小与 SHA-256 和在线核对时相同，第 1、7 问的引文与页码（第 1、3 页）对着原件核过 | `docs/SOURCES.md`、`PROGRESS.md` |
 
 ## 2026-12-22 任务 265
 
