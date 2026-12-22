@@ -5205,6 +5205,32 @@ test('the policy page cites the suspended I-751 period (task 268)', () => {
   );
 });
 
+test('an earlier year abroad is not listed once the latest return was within a year (task 268)', () => {
+  const recent = returningDraft('2026-10-01');
+  const draft = {
+    ...recent,
+    trips: [
+      { departed: '2023-01-01', returned: '2024-06-01' },
+      ...recent.trips!,
+    ],
+    travel: { ...recent.travel, abandonment: 'pending' as const },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const pathway = pathwayOf(draft, locale);
+    // Whether residence was abandoned is still open over every trip.
+    expect(gapRules(pathway).map(({ id }) => id)).toEqual([
+      'US-C22-RESIDENCE-INTENT',
+    ]);
+    expect(
+      pathway.checks.find(({ id }) => id === 'US-TIME-TRAVEL')!.explanation,
+    ).toContain(
+      locale === 'en'
+        ? 'are not assessed here'
+        : '更早的离境要看当时用什么证件',
+    );
+  }
+});
+
 // USCIS-PM 6.I.3(C)(1), fn. 25 (SRC-297), task 268.
 test('the deployed spouse question follows a joint petition the spouse has not joined (task 268)', () => {
   const draft = (

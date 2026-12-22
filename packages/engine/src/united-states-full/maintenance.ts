@@ -311,26 +311,35 @@ export function usesUsOfficialOrders(request: ReturnFacts) {
   );
 }
 
-/** Every absence under a year, or the latest one excepted by official orders. */
+/**
+ * Whether the latest absence was under a year or excepted by official orders.
+ * The documents used for earlier returns are not known.
+ */
 export function absenceLimit(request: ReturnFacts): {
   met: Answer;
   detail?: [zh: string, en: string];
+  sources?: SourceRef[];
 } {
   const trips = residentTrips(request) ?? [];
   const latest = latestReturn(trips);
-  const met = all(
-    ...trips.map((trip) =>
-      !yearAway(trip)
-        ? true
-        : trip === latest && usesUsOfficialOrders(request)
-          ? request.travel?.officialOrders
-          : false,
-    ),
-  );
-  if (met === false || !latest || !yearAway(latest)) return { met };
   const years = legacy.greenCardReturnYears.value;
+  if (!latest || !yearAway(latest))
+    return {
+      met: true,
+      detail: trips.some(yearAway)
+        ? [
+            `最近一次离境不满 ${years} 年，持有效、未过期的绿卡可凭卡返美。更早的离境要看当时用什么证件返美，这里不判断。`,
+            `The latest trip was under ${years} year, so a valid, unexpired green card can be used to return. Earlier trips depend on the document used at the time and are not assessed here.`,
+          ]
+        : undefined,
+    };
+  const met = usesUsOfficialOrders(request)
+    ? request.travel?.officialOrders
+    : false;
+  if (met === false) return { met };
   return {
     met,
+    sources: s.officialOrders,
     detail: met
       ? [
           `最近一次离境属于美国政府派驻的例外（8 CFR 211.1(a)(6)），满 ${years} 年也可凭绿卡返美。`,

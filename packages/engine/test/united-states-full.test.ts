@@ -11330,17 +11330,44 @@ describe('returning on U.S. government orders (task 267)', () => {
       expect(names(answer)).toBeGreaterThanOrEqual(3);
   });
 
-  test('the exception covers the latest absence, not an earlier one', () => {
-    const request = returning(oneYear, { officialOrders: true });
-    const earlier = {
-      ...request,
-      trips: [
-        ...request.trips!,
-        { departed: '2020-01-01', returned: '2021-01-01' },
-      ],
+  // The questionnaire asks which document the latest return used, not earlier
+  // ones (task 268).
+  test('the absence limit looks at the latest return only', () => {
+    const earlier = { departed: '2020-01-01', returned: '2021-06-01' };
+    const status = (request: UsFullRequest) =>
+      condition(request, 'TIME-TRAVEL').status;
+    const limit = (departed: string, officialOrders?: boolean) => {
+      const request = returning(departed, { officialOrders });
+      const trips = [...request.trips!, earlier];
+      const both = [trips, [...trips].reverse()].map((order) =>
+        status({ ...request, trips: order }),
+      );
+      expect(both[0]).toBe(both[1]);
+      expect(both[0]).toBe(status(request));
+      return both[0];
     };
-    expect(condition(earlier, 'C22-RETURN-DOCUMENT').status).toBe('MET');
-    expect(condition(earlier, 'TIME-TRAVEL').status).toBe('NOT_MET');
+    expect(limit(underYear)).toBe('MET');
+    expect(limit(oneYear)).toBe('UNKNOWN');
+    expect(limit(oneYear, true)).toBe('MET');
+    expect(limit(oneYear, false)).toBe('NOT_MET');
+    const request = returning(underYear, {});
+    const long = { ...request, trips: [earlier, ...request.trips!] };
+    const [zh, en] = explained(long, 'TIME-TRAVEL');
+    expect(zh).toContain('更早的离境要看当时用什么证件返美，这里不判断。');
+    expect(en).toContain('Earlier trips depend on the document used');
+    // Without an earlier year abroad the text stays as it was.
+    expect(explained(request, 'TIME-TRAVEL')[0]).toMatch(/^每次离境不满 1 年/);
+    // The other checks still read every trip.
+    const naturalize = (trips: UsFullRequest['trips']) =>
+      condition(
+        { ...n, permanentResident: '2018-03-01', trips },
+        'TIME-CONTINUOUS-RESIDENCE',
+      ).status;
+    const recent = { departed: '2023-01-01', returned: '2024-06-01' };
+    expect(naturalize([recent])).toBe('NOT_MET');
+    expect(
+      naturalize([recent, { departed: '2026-06-01', returned: '2026-07-01' }]),
+    ).toBe('NOT_MET');
   });
 
   test('both languages say what to confirm, or what the exception allows', () => {

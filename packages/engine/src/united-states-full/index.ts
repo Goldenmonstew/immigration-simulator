@@ -189,7 +189,7 @@ function timeChecks(
   const check = checksFor(req);
   if (req.pathway === 'US-TRAVEL') {
     const trip = legacy?.checks[0];
-    const { met, detail } = absenceLimit(req);
+    const { met, detail, sources = [] } = absenceLimit(req);
     // A reentry permit, SB-1 visa or continuous journey has its own terms in C22.
     const otherDocument =
       (req.travel?.returnDocument ?? 'green-card') !== 'green-card';
@@ -200,9 +200,7 @@ function timeChecks(
           '绿卡作为返美证件的离境时限',
           'Absence limit for relying on the green card alone',
           otherDocument || (trip && met),
-          trip
-            ? [...trip.sources, ...(detail ? s.officialOrders : [])]
-            : s.return,
+          trip ? [...trip.sources, ...sources] : s.return,
           'PD-095',
           otherDocument
             ? [
