@@ -1291,6 +1291,73 @@ describe('residence documents and qualifying categories', () => {
     });
   });
 
+  // No 2027 notice as of 2026-12-22, so the 2026 tables apply to Form I-864
+  // through January 2027 at the earliest (8 CFR 213a.1).
+  test.each([
+    // The day the I-485 was received.
+    ['received', '2026-12-31', 'MET'],
+    ['received', '2027-01-01', 'MET'],
+    ['received', '2027-01-31', 'MET'],
+    ['received', '2027-02-01', 'UNKNOWN'],
+    // The day of the formal consular application.
+    ['consular', '2027-01-31', 'MET'],
+    ['consular', '2027-02-01', 'UNKNOWN'],
+    // Mailed on a Friday, and on a Saturday for receipt on 2027-02-01.
+    ['paper', '2027-01-29', 'MET'],
+    ['paper', '2027-01-30', 'UNKNOWN'],
+  ] as const)(
+    'the 2026 I-864 poverty guidelines still apply in January 2027 (task 259): %s %s is %s',
+    (filing, on, status) => {
+      const income = (incomeUsd: number): UsFullRequest => ({
+        ...f,
+        simulationDate: on,
+        support: {
+          ...support,
+          household: { ...support.household, incomeUsd },
+        },
+        admission: {
+          ...admission,
+          ...(filing === 'received' && { i485FiledOn: on }),
+          ...(filing === 'consular' && {
+            process: 'consular',
+            interviewOn: on,
+            decisionOn: on,
+          }),
+        },
+      });
+      const enough = condition(income(27050), 'C25-SUPPORT-INCOME');
+      const short = condition(income(27049), 'C25-SUPPORT-INCOME');
+      expect([enough.status, short.status]).toEqual([
+        status,
+        status === 'MET' ? 'NOT_MET' : 'UNKNOWN',
+      ]);
+      for (const { explanation } of [enough, short]) {
+        expect(explanation).toContain('2027-01-31');
+        expect(explanation).toContain('the 2027 table');
+        expect(explanation.includes('USD 27050')).toBe(status === 'MET');
+      }
+      if (status === 'UNKNOWN')
+        expect(enough.pendingDetails).toEqual(['PD-260', 'PD-276']);
+      const localized = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...income(27050), locale }),
+      );
+      expectSameFigures(localized[0], localized[1]);
+    },
+  );
+
+  test('a cleared joint sponsor does not wait for the 2027 guidelines (task 259)', () => {
+    const check = condition(
+      {
+        ...f,
+        simulationDate: '2027-02-01',
+        support: { ...support, jointSponsor: 'cleared' },
+      },
+      'C25-SUPPORT-INCOME',
+    );
+    expect(check.status).toBe('MET');
+    expect(check.explanation).not.toContain('2027');
+  });
+
   test('I-864 rounds Alaska and Hawaii thresholds and credits the correct assets', () => {
     const assets = {
       ...f,
@@ -2048,6 +2115,41 @@ describe('admission, fees and pathway results', () => {
       condition({ ...n, fees: { ...reduced, channel: 'online' } }, 'C44-N400')
         .explanation,
     ).toContain('USD 710');
+  });
+
+  // Fee relief has no changeover period: it uses the guidelines in effect at
+  // filing (8 CFR 106.1(f)(4), 106.3(a)(1)(ii)).
+  test('fee relief uses the 2026 poverty guidelines through 2026 only (task 259)', () => {
+    const relief = (filingOn: string, relief: 'waiver' | 'reduced') => {
+      const request: UsFullRequest = {
+        ...n,
+        fees: {
+          channel: 'paper',
+          filingOn,
+          relief,
+          receivesMeansTestedBenefit: false,
+          extremeFinancialHardship: 'barred',
+          household: { region: 'contiguous', size: 2, incomeUsd: 20000 },
+        },
+      };
+      const check = condition(request, 'C45-FEE-RELIEF');
+      expect(check.explanation).toContain('the 2026 table through 2026-12-31');
+      expect(check.explanation).toContain('the 2027 table');
+      return [check.status, condition(request, 'C44-N400').explanation];
+    };
+    expect(relief('2026-12-31', 'waiver')).toEqual([
+      'MET',
+      'Scheduled form fee: USD 0.',
+    ]);
+    expect(relief('2026-12-31', 'reduced')).toEqual([
+      'MET',
+      'Scheduled form fee: USD 380.',
+    ]);
+    for (const kind of ['waiver', 'reduced'] as const)
+      expect(relief('2027-01-01', kind)).toEqual([
+        'UNKNOWN',
+        expect.stringContaining('still to be confirmed'),
+      ]);
   });
 
   test('standard, child and exempt I-485 cases plus petitioner size surcharge', () => {

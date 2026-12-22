@@ -1143,6 +1143,10 @@ export const sourcePages: Record<
       undefined,
       'https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf',
     ],
+    [
+      undefined,
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
+    ],
   ],
   'SRC-319': [
     [

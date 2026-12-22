@@ -4720,3 +4720,18 @@ test('the policy change log dates the travel document rule and automatic Selecti
     }
   }
 });
+
+test('the policy change log says how long the 2026 poverty tables are used (task 259)', () => {
+  const { effective, feeReliefThrough, i864Effective, i864Through } =
+    unitedStatesFull2026_11.values.poverty.value;
+  const change = us.policy.changelog.find((item) => item.date === effective)!;
+  for (const text of [change.summary, change.summaryEn]) {
+    for (const date of [feeReliefThrough, i864Effective, i864Through])
+      expect(text).toContain(date);
+    expect(text).toContain('2027');
+    expect(text).not.toMatch(/[{}]/);
+  }
+  expect(
+    change.sources.map(({ srcId, locator }) => `${srcId} ${locator}`),
+  ).toContain('SRC-303 8 CFR 213a.1, Federal poverty line');
+});

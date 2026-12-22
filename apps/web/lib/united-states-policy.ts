@@ -382,6 +382,8 @@ export const unitedStatesPolicy = withPolicySources({
     }),
     change(full.poverty.value.effective, 'poverty', full.poverty.sources, {
       i864: full.poverty.value.i864Effective,
+      i864Through: full.poverty.value.i864Through,
+      reliefThrough: full.poverty.value.feeReliefThrough,
     }),
     change(full.hr1Fees.value.effective, 'hr1', full.hr1Fees.sources),
     change(full.eb5Fees.value.effective, 'eb5', full.eb5Fees.sources),

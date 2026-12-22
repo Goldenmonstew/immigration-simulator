@@ -27,7 +27,7 @@ export const zhCN = {
     '按 N-400 收件日适用新版考试：题库 {bank} 题，问 {asked} 题，答对 {correct} 题通过。之前收件的申请沿用旧版考试。',
   'us.policy.change.poverty': '2026 年贫困线生效',
   'us.policy.change.poverty.summary':
-    '费用减免按新的贫困线核对；I-864 自 {i864} 起使用 2026 年标准。',
+    '费用减免按递交时有效的贫困线核对，2026 年表核到 {reliefThrough}。I-864 自 {i864} 起用 2026 年表，至少用到 {i864Through}。之后递交的看 2027 年新表。',
   'us.policy.change.hr1': 'H.R. 1 附加费调整',
   'us.policy.change.hr1.summary':
     '庇护、工卡、TPS、假释和 I-94 等附加费按生效日适用新费率。',
@@ -121,7 +121,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The new test applies by N-400 receipt date: a bank of {bank} questions, {asked} asked and {correct} correct answers to pass. Earlier receipts keep the previous test.',
   'us.policy.change.poverty': '2026 poverty guidelines take effect',
   'us.policy.change.poverty.summary':
-    'Fee relief uses the new guidelines. Form I-864 uses the 2026 figures from {i864}.',
+    'Fee relief uses the guidelines in effect at filing, assessed on the 2026 table through {reliefThrough}. Form I-864 uses the 2026 table from {i864} through at least {i864Through}. For later filings, check the 2027 table.',
   'us.policy.change.hr1': 'H.R. 1 fee adjustment',
   'us.policy.change.hr1.summary':
     'New amounts apply from the effective date to asylum, work permit, TPS, parole and I-94 fees.',

@@ -394,6 +394,16 @@ export const unitedStatesFullSources = {
       'https://www.uscis.gov/i-864p',
     ),
   ],
+  // When a filing moves to the next year's guidelines.
+  povertyTiming: [
+    source('SRC-303', '8 CFR 213a.1, Federal poverty line'),
+    source('SRC-304', '91 FR 1797, SUMMARY and DATES'),
+    source(
+      'SRC-316',
+      '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
+    ),
+  ],
   sponsor: [
     usc('SRC-303', '1183a', '(a), (f)'),
     source('SRC-303', '8 CFR 213a.1; 213a.2(c)(1), (c)(2)'),
@@ -977,17 +987,26 @@ export const unitedStatesFull2026_11 = {
       },
       [...s.relationship, ...s.petitionBars],
     ),
+    // There is no 2027 notice as of 2026-12-22. Once it is published, add its
+    // tables and move both end dates:
+    // - Form I-864 changes tables on the first day of the second month after
+    //   publication (8 CFR 213a.1), so the 2026 tables last through January
+    //   2027 at the earliest.
+    // - Fee relief uses the guidelines in effect at filing. HHS updates them
+    //   for the past calendar year's prices, so the next ones come in 2027.
     poverty: parameter(
       {
         year: 2026,
         effective: '2026-01-13',
+        feeReliefThrough: '2026-12-31',
         i864Effective: '2026-03-01',
+        i864Through: '2027-01-31',
         i864ListedHouseholdSize: 8,
         contiguous: { first: 15960, additional: 5680 },
         alaska: { first: 19950, additional: 7100 },
         hawaii: { first: 18360, additional: 6530 },
       },
-      s.poverty,
+      [...s.poverty, ...s.povertyTiming],
     ),
     sponsor: parameter(
       {

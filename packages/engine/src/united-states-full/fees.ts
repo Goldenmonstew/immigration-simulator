@@ -187,7 +187,7 @@ export function feeChecks(
   const baseline = poverty(a?.household);
   const povertyLaw = v.poverty.value;
   const currentPoverty =
-    date >= povertyLaw.effective && date.startsWith(String(povertyLaw.year));
+    date >= povertyLaw.effective && date <= povertyLaw.feeReliefThrough;
   const income = a?.household?.incomeUsd;
   const waiverQualified = any(
     a?.receivesMeansTestedBenefit,
@@ -613,7 +613,14 @@ export function feeChecks(
   } else if (hr1Item) {
     checks.push(fee('HR1', 'H.R. 1', feesByType[hr1Item], s.hr1Fee));
   }
-  if (!filedI485On)
+  if (!filedI485On) {
+    const [guidelineZh, guidelineEn] =
+      a?.relief && a.relief !== 'none'
+        ? [
+            `贫困线按递交时有效的指引：这里用 ${povertyLaw.year} 年表核到 ${povertyLaw.feeReliefThrough}，之后递交的先看 ${povertyLaw.year + 1} 年新表是否已公布。`,
+            ` The guideline in effect at filing applies. This assessment uses the ${povertyLaw.year} table through ${povertyLaw.feeReliefThrough}. For later filings, check whether the ${povertyLaw.year + 1} table has been published.`,
+          ]
+        : ['', ''];
     checks.push(
       check(
         'C45-FEE-RELIEF',
@@ -623,10 +630,11 @@ export function feeChecks(
         [...s.feeRelief, ...s.hr1Fee],
         'PD-276',
         [
-          `适用表格的 I-912 可按资检福利、家庭收入不超过贫困线 ${law.waiverRatio * 100}% 或极端经济困难申请。N-400 纸申减费门槛为 ${law.reducedRatio * 100}%。H.R. 1 费用另核对法定豁免。`,
-          `For eligible forms, I-912 can use means-tested benefits, household income at or below ${law.waiverRatio * 100}% of the poverty guideline, or extreme financial hardship. The paper N-400 reduced fee uses ${law.reducedRatio * 100}%. Check statutory exceptions separately for H.R. 1 fees.`,
+          `适用表格的 I-912 可按资检福利、家庭收入不超过贫困线 ${law.waiverRatio * 100}% 或极端经济困难申请。N-400 纸申减费门槛为 ${law.reducedRatio * 100}%。${guidelineZh}H.R. 1 费用另核对法定豁免。`,
+          `For eligible forms, I-912 can use means-tested benefits, household income at or below ${law.waiverRatio * 100}% of the poverty guideline, or extreme financial hardship. The paper N-400 reduced fee uses ${law.reducedRatio * 100}%.${guidelineEn} Check statutory exceptions separately for H.R. 1 fees.`,
         ],
       ),
     );
+  }
   return checks;
 }
