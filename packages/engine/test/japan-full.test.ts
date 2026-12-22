@@ -2794,6 +2794,36 @@ describe('re-entry and travel documents', () => {
     ).toBe('UNKNOWN');
   });
 
+  test.each([
+    ['2026-07-01', 145, 120],
+    ['2027-03-31', 145, 120],
+    // The next table applies from 1 April, whatever the date of the last check.
+    ['2027-04-01', undefined, undefined],
+  ] as const)(
+    'SRC-462: an extension in mainland China on %s costs CNY %s, or %s for a refugee document',
+    (extensionFeeOn, ordinaryFee, refugeeFee) => {
+      const extension = {
+        departureOn: '2026-06-01',
+        returnOn: '2027-05-01',
+        consularExtension: true,
+        consularArea: 'china-mainland',
+        extensionFeeOn,
+      } as const;
+      for (const [route, amount, range] of [
+        ['ordinary', ordinaryFee, 'JPY 2900–3100'],
+        ['refugee-travel-document', refugeeFee, 'JPY 2400–2600'],
+      ] as const) {
+        const fee = condition(
+          reentry({ ...extension, route }, { simulationDate: '2027-04-10' }),
+          'consular-extension-fee',
+        );
+        expect(fee.status).toBe(amount ? 'MET' : 'UNKNOWN');
+        expect(fee.fee).toEqual(amount && { currency: 'CNY', amount });
+        expect(fee.explanation.includes(range)).toBe(!amount);
+      }
+    },
+  );
+
   test('a refugee document extension remains subject to a separate entry deadline', () => {
     const route = {
       route: 'refugee-travel-document',

@@ -565,8 +565,10 @@ export const japan2026_11 = {
 };
 
 // The last day the consular extension table for mainland China is confirmed
-// for. Later extensions stay open, whatever the date of the last source check.
-export const jpConsularTableConfirmedThrough = '2026-11-23';
+// for. The table in force since 2026-07-01 (SRC-462) has no end date and no
+// later version is published, but a new one replaces it every 1 April. Later
+// extensions stay open, whatever the date of the last source check.
+export const jpConsularTableConfirmedThrough = '2027-03-31';
 
 // Additional permanent residence, naturalisation and travel checks. The pilot
 // continues to use japan2026_11 above, including its original policy date.

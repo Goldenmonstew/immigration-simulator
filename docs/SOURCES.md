@@ -2681,6 +2681,8 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 ## SRC-462 驻外领事费用
 
 - 领事费政令第1条第1項第5・6号，及省令本则与别表。
+- 中国大陆的人民币数额取自省令別表第一「中華人民共和国」栏（单位"元"）：第5行再入国许可延期 145，第6行難民旅行証明書延期 120。香港另有一栏。折算须落在政令的日元范围内（2,900–3,100 与 2,400–2,600）。
+- 适用到哪天（任务 262，2026-12-22 核对）：登记的令和8年外務省令第18号版（2026-07-01 施行）仍是现行版，e-Gov 的[修订列表](https://laws.e-gov.go.jp/api/2/law_revisions/327M50000020004)里没有未施行的后续版本，本则与附則也没有写截止日。修订列表自 2017 年起每年 4 月 1 日都换新表（3 月公布），所以参数 `jpConsularTableConfirmedThrough` 取 2027-03-31。2020、2022、2023、2024、2026 年的 1 月 1 日另有改定，逐版比对，中国一栏的这两行都没有变；现在的两个数自 2025-04-01 版起未变。
 - `policy-sources/2026-11-23-jp-egov-consular-fees-order.xml` → <https://laws.e-gov.go.jp/api/2/law_data/327CO0000000074?response_format=xml&law_full_text_format=xml>
 - `policy-sources/2026-11-23-jp-egov-consular-fees-regulation.xml` → <https://laws.e-gov.go.jp/api/2/law_data/327M50000020004?response_format=xml&law_full_text_format=xml>
 
