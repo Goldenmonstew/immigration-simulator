@@ -3139,6 +3139,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 - **SRC-393** Act ss2–4、9、18、21–24、36(2)(a)、47–48、55；S.I. 444/2024 reg. 7、Parts 6–8、Schedule 1；S.I. 643/2025 Schedule 8。
   - `2026-11-23-ie-permit-mar-regs.pdf` 对应 [官方 PDF](https://www.irishstatutebook.ie/eli/2025/si/643/made/en/pdf)。
 - **SRC-394** Eligibility criteria；Remuneration criteria；Fees；Labour Market Needs Test；What’s next?；General Employment Permit 页的 Renewals（现有许可到期前 4 个月内在 Employment Permits Online 递交续期）。
+  - MAR 总览（minimum annual remuneration 页）2026-12-22 核对：表题改为 Employment permit minimum salary thresholds (2024-2026)，2026 年一栏的 CSEP 由 €40,909 改为 €40,904，毕业生档由 €36,849 改为 €36,848，ICT 与服务合同由 €49,522 改为 €49,523，与 SRC-393 S.I. 643/2025 Schedule 8 一致；其余数额未变，另有几处标签改写。新快照待归档，登记的 `2026-11-23-ie-permit-mar.html` 仍是旧数额（PD-328）。
 - **SRC-395** EMN NCP Ireland 问题 1；爱尔兰未参加 Directive 2003/109/EC。
   - `2026-11-23-ie-eu-commission-ltr.pdf` 对应 [官方 PDF](https://ec.europa.eu/commission/presscorner/api/files/attachment/872342/COM_2022_650_1_EN_ACT_part1_v5.pdf)。
   - `2026-11-23-ie-eu-emn-query-ltr.pdf` 对应 [官方 PDF](https://home-affairs.ec.europa.eu/system/files/2022-06/20221_directive_2003109ec_duration_of_absence_and_loss_of_the_long-term_resident_status%20%281%29.pdf)。

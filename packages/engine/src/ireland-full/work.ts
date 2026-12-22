@@ -224,8 +224,8 @@ export function employmentPermit(
           : true,
     ),
     L(
-      `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule} 分档或历史薪酬冲突见 PD-328。`,
-      `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}See PD-328 for classification or historic remuneration issues.`,
+      `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule} 分档、门槛边界或申请日费率未核实的情形见 PD-328。`,
+      `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}See PD-328 for tier choice, threshold boundaries and application dates without a confirmed rate.`,
     ),
     ['PD-328'],
   );
