@@ -50,7 +50,7 @@ const samples: UsFullRequest[] = [
     ...resident,
     conditional: 'none',
     trips: [],
-    fees: { channel: 'paper' },
+    fees: { channel: 'paper', relief: 'reduced' },
   },
   {
     pathway: 'US-SPOUSE',
@@ -96,6 +96,13 @@ const samples: UsFullRequest[] = [
     trips: [{ departed: '2026-01-01', returned: '2026-11-01' }],
     travel: { feeForm, admissionTriggers: 'triggered' },
   })),
+  {
+    pathway: 'US-TRAVEL',
+    simulationDate: full.cdcEntryOrder.value.effective,
+    ...resident,
+    conditional: 'none',
+    trips: [],
+  },
   immigrant('US-FAMILY', 'adjustment', {
     family: { petitioner: 'citizen', relationship: 'spouse' },
     admission: {
@@ -228,7 +235,8 @@ const change = (
     | 'eb5'
     | 'entrySuspension'
     | 'authorizedTravel'
-    | 'selective',
+    | 'selective'
+    | 'n400Form',
   sources: RuleMeta['sources'],
   values: Record<string, string | number> = {},
 ) => {
@@ -349,6 +357,7 @@ function displayParameter(
 const civics = full.civicsTest.value;
 const presence = full.unlawfulPresence.value;
 const selective = full.selective.value;
+const n400Form = full.n400FormEdition.value;
 export const unitedStatesPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
@@ -382,6 +391,8 @@ export const unitedStatesPolicy = withPolicySources({
     }),
     change(full.poverty.value.effective, 'poverty', full.poverty.sources, {
       i864: full.poverty.value.i864Effective,
+      i864Through: full.poverty.value.i864Through,
+      reliefThrough: full.poverty.value.feeReliefThrough,
     }),
     change(full.hr1Fees.value.effective, 'hr1', full.hr1Fees.sources),
     change(full.eb5Fees.value.effective, 'eb5', full.eb5Fees.sources),
@@ -413,5 +424,9 @@ export const unitedStatesPolicy = withPolicySources({
       ),
       { startAge: selective.startAge, endAge: selective.endAge },
     ),
+    change(n400Form.requiredFrom, 'n400Form', full.n400FormEdition.sources, {
+      current: n400Form.current,
+      previous: n400Form.previous,
+    }),
   ],
 });

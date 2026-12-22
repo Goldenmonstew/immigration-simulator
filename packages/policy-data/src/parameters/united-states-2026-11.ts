@@ -341,6 +341,13 @@ export const unitedStatesFullSources = {
       'https://www.uscis.gov/i-829',
     ),
   ],
+  n400FormEdition: [
+    source(
+      'SRC-082',
+      'Form N-400, Edition Date',
+      'https://www.uscis.gov/n-400',
+    ),
+  ],
   registration: [
     usc('SRC-299', '1304', '(e)'),
     source(
@@ -352,6 +359,9 @@ export const unitedStatesFullSources = {
   address: [
     usc('SRC-299', '1305', '(a)'),
     source('SRC-299', '8 CFR 264.5(b), 265.1'),
+  ],
+  addressNotice: [
+    source('SRC-837', 'PA-2026-19 p7, 1 USCIS-PM A.10(D); pp4–6, A.10(A)–(C)'),
   ],
   addressPenalty: [
     source(
@@ -393,6 +403,15 @@ export const unitedStatesFullSources = {
       'I-864P, 2026 regional tables',
       'https://www.uscis.gov/i-864p',
     ),
+  ],
+  // Which year's guidelines a fee relief request uses.
+  feeReliefGuideline: [
+    source(
+      'SRC-316',
+      '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
+    ),
+    source('SRC-304', '91 FR 1797, SUMMARY and DATES'),
   ],
   sponsor: [
     usc('SRC-303', '1183a', '(a), (f)'),
@@ -613,6 +632,17 @@ export const unitedStatesFullSources = {
     ),
     usc('SRC-311', '1182', '(f)'),
   ],
+  cdcEntryOrder: [
+    source(
+      'SRC-835',
+      'CDC Order of December 10, 2026; 91 FR 82244–82246, 82250 (PDF pp1–3, 7), SUMMARY, DATES and sections II and V',
+    ),
+    source(
+      'SRC-835',
+      'CDC, Order: Suspending the Right to Introduce Certain Persons, list of orders',
+      'https://www.cdc.gov/port-health/legal-authorities/evdorder.html',
+    ),
+  ],
   // INA 212(e): former J-1 and J-2 exchange visitors subject to the two-year
   // home residence requirement cannot get an immigrant visa or adjust status
   // under INA 245 until it is met or waived. INA 209 adjustment is exempt.
@@ -706,6 +736,13 @@ export const unitedStatesFullSources = {
   discretion: [
     source('SRC-310', 'PM-602-0199 pp2–5, fn24'),
     pm('SRC-310', 7, 'A', 10),
+    source('SRC-838', 'PA-2026-18 pp1–3, SIJ-based adjustment'),
+  ],
+  executiveOrder14442: [
+    source(
+      'SRC-836',
+      'Executive Order 14442 §§3–4; 91 FR 82959–82960 (PDF pp1–2)',
+    ),
   ],
   health: [
     usc('SRC-311', '1182', '(a)(1), (g)'),
@@ -947,8 +984,10 @@ export const unitedStatesFull2026_11 = {
         expiresBeforeAge: 16,
         fineUsd: 5000,
         jailDays: 30,
+        // When the Policy Manual text on Postal Service changes takes effect.
+        directNoticeFrom: '2027-01-08',
       },
-      [...s.address, ...s.addressPenalty, ...s.sponsor],
+      [...s.address, ...s.addressPenalty, ...s.sponsor, ...s.addressNotice],
     ),
     deportability: parameter(
       { cimtYears: 5, witnessYears: 10, cimtSentenceMonths: 12 },
@@ -977,17 +1016,31 @@ export const unitedStatesFull2026_11 = {
       },
       [...s.relationship, ...s.petitionBars],
     ),
+    // There is no 2027 notice as of 2026-12-22. Once it is published, add its
+    // tables and move both end dates:
+    // - Form I-864 changes tables on the first day of the second month after
+    //   publication (8 CFR 213a.1), so the 2026 tables last through January
+    //   2027 at the earliest.
+    // - Fee relief uses the guidelines in effect at filing. HHS updates them
+    //   for the past calendar year's prices, so the next ones come in 2027.
+    //   Until they do, this date can follow the latest check in January.
     poverty: parameter(
       {
         year: 2026,
         effective: '2026-01-13',
+        feeReliefThrough: '2026-12-31',
         i864Effective: '2026-03-01',
+        i864Through: '2027-01-31',
         i864ListedHouseholdSize: 8,
         contiguous: { first: 15960, additional: 5680 },
         alaska: { first: 19950, additional: 7100 },
         hawaii: { first: 18360, additional: 6530 },
       },
-      s.poverty,
+      [
+        ...s.poverty,
+        source('SRC-303', '8 CFR 213a.1, Federal poverty line'),
+        ...s.feeReliefGuideline,
+      ],
     ),
     sponsor: parameter(
       {
@@ -1059,6 +1112,16 @@ export const unitedStatesFull2026_11 = {
         requiredFrom: '2027-01-04',
       },
       s.i829FormEdition,
+    ),
+    // From requiredFrom, USCIS rejects earlier editions submitted online or
+    // postmarked on or after that day.
+    n400FormEdition: parameter(
+      {
+        current: '01/30/26',
+        previous: '01/20/25',
+        requiredFrom: '2027-01-19',
+      },
+      s.n400FormEdition,
     ),
     gold: parameter(
       {
@@ -1303,6 +1366,25 @@ export const unitedStatesFull2026_11 = {
         travelDocuments: ['Palestinian Authority'],
       },
       s.entrySuspension,
+    ),
+    // Each order lasts 30 days and has been continued since the first one, so
+    // move both dates when the next one is issued. The questionnaire does not
+    // ask about stays in the three countries: checks only carry a notice
+    // (PD-685).
+    cdcEntryOrder: parameter(
+      {
+        firstIssued: '2026-05-18',
+        effective: '2026-12-10',
+        through: '2027-01-09',
+        lookbackDays: 21,
+      },
+      s.cdcEntryOrder,
+    ),
+    // The order adds what officers weigh, not a ground of its own. USCIS has
+    // not published its guidance as of 2026-12-22 (PD-270).
+    executiveOrder14442: parameter(
+      { order: '14442', signed: '2026-12-09' },
+      s.executiveOrder14442,
     ),
     homeResidence: parameter(
       {

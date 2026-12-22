@@ -1391,6 +1391,10 @@ const messages = {
     '按美国移民法的分类填写，没有记录可填 0。',
     'Use classifications under U.S. immigration law. Enter 0 if there are none.',
   ],
+  'us.hint.addressReportedOn': [
+    '填直接向 USCIS 报备的日期（网上办理或邮寄 AR-11）。只在邮局改地址的，选“尚未报备”。',
+    'Enter the date you reported to USCIS directly, online or by mailing Form AR-11. If you only changed your address with the Postal Service, choose “Not reported”.',
+  ],
   'us.hint.admissionTriggers': [
     '例如放弃身份、境外犯罪或未经查验入境。离境时长按出入境记录另行计算。',
     'For example abandonment, an offense abroad or entry without inspection. Time abroad is calculated separately from your trips.',

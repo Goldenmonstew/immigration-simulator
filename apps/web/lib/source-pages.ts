@@ -117,6 +117,7 @@ export const sourcePages: Record<
       'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf',
     ],
     [undefined, 'https://www.uscis.gov/i-829'],
+    [undefined, 'https://www.uscis.gov/n-400'],
     [
       undefined,
       'https://www.uscis.gov/file-online/forms-available-to-file-online',
@@ -1143,11 +1144,21 @@ export const sourcePages: Record<
       undefined,
       'https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf',
     ],
+    [
+      undefined,
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
+    ],
   ],
   'SRC-319': [
     [
       undefined,
       'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html',
+    ],
+  ],
+  'SRC-835': [
+    [
+      undefined,
+      'https://www.cdc.gov/port-health/legal-authorities/evdorder.html',
     ],
   ],
   'SRC-323': [

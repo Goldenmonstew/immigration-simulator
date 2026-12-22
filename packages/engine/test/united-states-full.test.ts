@@ -1291,6 +1291,73 @@ describe('residence documents and qualifying categories', () => {
     });
   });
 
+  // No 2027 notice as of 2026-12-22, so the 2026 tables apply to Form I-864
+  // through January 2027 at the earliest (8 CFR 213a.1).
+  test.each([
+    // The day the I-485 was received.
+    ['received', '2026-12-31', 'MET'],
+    ['received', '2027-01-01', 'MET'],
+    ['received', '2027-01-31', 'MET'],
+    ['received', '2027-02-01', 'UNKNOWN'],
+    // The day of the formal consular application.
+    ['consular', '2027-01-31', 'MET'],
+    ['consular', '2027-02-01', 'UNKNOWN'],
+    // Mailed on a Friday, and on a Saturday for receipt on 2027-02-01.
+    ['paper', '2027-01-29', 'MET'],
+    ['paper', '2027-01-30', 'UNKNOWN'],
+  ] as const)(
+    'the 2026 I-864 poverty guidelines still apply in January 2027 (task 259): %s %s is %s',
+    (filing, on, status) => {
+      const income = (incomeUsd: number): UsFullRequest => ({
+        ...f,
+        simulationDate: on,
+        support: {
+          ...support,
+          household: { ...support.household, incomeUsd },
+        },
+        admission: {
+          ...admission,
+          ...(filing === 'received' && { i485FiledOn: on }),
+          ...(filing === 'consular' && {
+            process: 'consular',
+            interviewOn: on,
+            decisionOn: on,
+          }),
+        },
+      });
+      const enough = condition(income(27050), 'C25-SUPPORT-INCOME');
+      const short = condition(income(27049), 'C25-SUPPORT-INCOME');
+      expect([enough.status, short.status]).toEqual([
+        status,
+        status === 'MET' ? 'NOT_MET' : 'UNKNOWN',
+      ]);
+      for (const { explanation } of [enough, short]) {
+        expect(explanation).toContain('2027-01-31');
+        expect(explanation).toContain('the 2027 table');
+        expect(explanation.includes('USD 27050')).toBe(status === 'MET');
+      }
+      if (status === 'UNKNOWN')
+        expect(enough.pendingDetails).toEqual(['PD-260', 'PD-276']);
+      const localized = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...income(27050), locale }),
+      );
+      expectSameFigures(localized[0], localized[1]);
+    },
+  );
+
+  test('a cleared joint sponsor does not wait for the 2027 guidelines (task 259)', () => {
+    const check = condition(
+      {
+        ...f,
+        simulationDate: '2027-02-01',
+        support: { ...support, jointSponsor: 'cleared' },
+      },
+      'C25-SUPPORT-INCOME',
+    );
+    expect(check.status).toBe('MET');
+    expect(check.explanation).not.toContain('2027');
+  });
+
   test('I-864 rounds Alaska and Hawaii thresholds and credits the correct assets', () => {
     const assets = {
       ...f,
@@ -2048,6 +2115,46 @@ describe('admission, fees and pathway results', () => {
       condition({ ...n, fees: { ...reduced, channel: 'online' } }, 'C44-N400')
         .explanation,
     ).toContain('USD 710');
+  });
+
+  // Fee relief has no changeover period: it uses the guidelines in effect at
+  // filing (8 CFR 106.1(f)(4), 106.3(a)(1)(ii)).
+  test('fee relief uses the 2026 poverty guidelines through 2026 only (task 259)', () => {
+    const relief = (filingOn: string, relief: 'waiver' | 'reduced') => {
+      const request: UsFullRequest = {
+        ...n,
+        fees: {
+          channel: 'paper',
+          filingOn,
+          relief,
+          receivesMeansTestedBenefit: false,
+          extremeFinancialHardship: 'barred',
+          household: { region: 'contiguous', size: 2, incomeUsd: 20000 },
+        },
+      };
+      const check = condition(request, 'C45-FEE-RELIEF');
+      expect(check.explanation).toContain(
+        'The 2026 table is confirmed only through 2026-12-31.',
+      );
+      expect(check.explanation).toContain('the 2027 table');
+      expect(check.sources.map(({ locator }) => locator)).toContain(
+        '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
+      );
+      return [check.status, condition(request, 'C44-N400').explanation];
+    };
+    expect(relief('2026-12-31', 'waiver')).toEqual([
+      'MET',
+      'Scheduled form fee: USD 0.',
+    ]);
+    expect(relief('2026-12-31', 'reduced')).toEqual([
+      'MET',
+      'Scheduled form fee: USD 380.',
+    ]);
+    for (const kind of ['waiver', 'reduced'] as const)
+      expect(relief('2027-01-01', kind)).toEqual([
+        'UNKNOWN',
+        expect.stringContaining('still to be confirmed'),
+      ]);
   });
 
   test('standard, child and exempt I-485 cases plus petitioner size surcharge', () => {
@@ -5281,6 +5388,40 @@ describe('filing and evidence exceptions', () => {
       url: 'https://www.uscis.gov/i-829',
     });
   });
+
+  test.each([
+    ['general', n],
+    ['spouse', spouse],
+    ['military', m],
+  ])(
+    'the %s N-400 pathway gives the edition USCIS accepts by filing date (task 259)',
+    (_, request) => {
+      for (const simulationDate of ['2027-01-18', '2027-01-19']) {
+        const dated = { ...request, simulationDate };
+        const check = condition(dated, 'N400-EDITION');
+        // A reminder, whatever the answers: it never decides the pathway.
+        expect(check).toMatchObject({ status: 'MET', informational: true });
+        expect(check.explanation).toContain(
+          'From 2027-01-19, USCIS accepts only the 01/30/26 edition',
+        );
+        expect(check.explanation).toContain('Until then the 01/20/25 edition');
+        expect(check.explanation).toMatch(
+          /postmark.*paper.*submission.*online/,
+        );
+        expect(check.sources).toEqual([
+          {
+            srcId: 'SRC-082',
+            locator: 'Form N-400, Edition Date',
+            url: 'https://www.uscis.gov/n-400',
+          },
+        ]);
+      }
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...request, locale }),
+      );
+      expectSameFigures(zh, en);
+    },
+  );
 
   test('ordinary permit expiry and acceptance of qualifying medical or criminal waivers', () => {
     const permit: UsFullRequest = {
@@ -10865,4 +11006,176 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
       expect(cites(request, travel)).toBe(shown);
     },
   );
+});
+
+// Notices from recent documents are added to existing checks from the date
+// they apply. They never change an answer.
+describe('task 259 notices', () => {
+  const values = unitedStatesFull2026_11.values;
+  const both = (request: UsFullRequest, id: string) =>
+    (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({
+        ...request,
+        locale,
+      }).columns[0].pathways[0].checks.find((item) => item.id === `US-${id}`)!,
+    );
+  const cites = (request: UsFullRequest, id: string, srcId: string) =>
+    condition(request, id).sources.some((source) => source.srcId === srcId);
+  const consular = (
+    simulationDate: string,
+    dates: Partial<UsAdmissionAnswers> = {},
+  ): UsFullRequest => ({
+    ...authorizedConsular,
+    simulationDate,
+    admission: { ...authorizedConsular.admission, ...dates },
+  });
+  const returning = (simulationDate: string, returned: string) => ({
+    ...t,
+    simulationDate,
+    trips: [{ departed: '2026-07-10', returned }],
+  });
+
+  test.each([
+    // A planned return counts by its own date, a past one by the assessment.
+    ['C20-SEEKING-ADMISSION', returning('2026-11-23', '2026-12-09'), false],
+    ['C20-SEEKING-ADMISSION', returning('2026-11-23', '2026-12-10'), true],
+    ['C20-SEEKING-ADMISSION', returning('2026-12-09', '2026-08-01'), false],
+    ['C20-SEEKING-ADMISSION', returning('2026-12-10', '2026-08-01'), true],
+    // The earliest the visa could be issued, on or after the assessment.
+    ['ENTRY-SUSPENSION', consular('2026-12-09'), false],
+    ['ENTRY-SUSPENSION', consular('2026-12-10'), true],
+    [
+      'ENTRY-SUSPENSION',
+      consular('2026-11-23', { decisionOn: '2026-12-09' }),
+      false,
+    ],
+    [
+      'ENTRY-SUSPENSION',
+      consular('2026-11-23', { decisionOn: '2026-12-10' }),
+      true,
+    ],
+  ])(
+    '%s carries the CDC entry order from 2026-12-10 (%#)',
+    (id, request, shown) => {
+      const { through, firstIssued, lookbackDays } = values.cdcEntryOrder.value;
+      const checks = both(request, id);
+      expect(checks.map(({ status }) => status)).toEqual(['MET', 'MET']);
+      expect(cites(request, id, 'SRC-835')).toBe(shown);
+      for (const [index, { explanation }] of checks.entries()) {
+        for (const part of [
+          through,
+          firstIssued,
+          `${lookbackDays} `,
+          index ? 'green card holders' : '绿卡持有人也在内',
+          index
+            ? 'Democratic Republic of the Congo, South Sudan or Uganda'
+            : '刚果（金）、南苏丹或乌干达',
+        ])
+          expect(explanation.includes(part), part).toBe(shown);
+      }
+    },
+  );
+
+  const adjusting = (
+    simulationDate: string,
+    dates: Partial<UsAdmissionAnswers> = {},
+  ): UsFullRequest => ({
+    ...p7,
+    simulationDate,
+    admission: { ...admission, ...dates },
+  });
+  test.each([
+    // The day of the decision, or the assessment without one.
+    ['C35-DISCRETION', adjusting('2026-12-08'), false],
+    ['C35-DISCRETION', adjusting('2026-12-09'), true],
+    [
+      'C35-DISCRETION',
+      adjusting('2026-11-23', { decisionOn: '2026-12-08' }),
+      false,
+    ],
+    [
+      'C35-DISCRETION',
+      adjusting('2026-11-23', { decisionOn: '2026-12-09' }),
+      true,
+    ],
+    // The earliest the visa could be issued.
+    ['C39-SECURITY', consular('2026-12-08'), false],
+    ['C39-SECURITY', consular('2026-12-09'), true],
+    [
+      'C39-SECURITY',
+      consular('2026-11-23', { decisionOn: '2026-12-08' }),
+      false,
+    ],
+    [
+      'C39-SECURITY',
+      consular('2026-11-23', { decisionOn: '2026-12-09' }),
+      true,
+    ],
+  ])(
+    '%s carries Executive Order 14442 from 2026-12-09 (%#)',
+    (id, request, shown) => {
+      const { order, signed } = values.executiveOrder14442.value;
+      const checks = both(request, id);
+      expect(checks.map(({ status }) => status)).toEqual(['MET', 'MET']);
+      expect(cites(request, id, 'SRC-836')).toBe(shown);
+      for (const [index, { explanation }] of checks.entries()) {
+        for (const part of [
+          order,
+          signed,
+          index
+            ? 'towards the citizens, culture, Government, institutions or founding principles of the United States'
+            : '是否对美国的公民、文化、政府、机构或建国原则抱有敌意',
+        ])
+          expect(explanation.includes(part), part).toBe(shown);
+        // Only USCIS still has to write its guidance.
+        expect(
+          explanation.includes(index ? 'not yet published' : '尚未公布'),
+        ).toBe(shown && id === 'C35-DISCRETION');
+      }
+    },
+  );
+
+  test('Executive Order 14442 stays out of the security check inside the United States', () => {
+    expect(cites(adjusting('2026-12-22'), 'C39-SECURITY', 'SRC-836')).toBe(
+      false,
+    );
+    const abroad = returning('2026-12-22', '2027-07-01');
+    expect(
+      cites(
+        { ...abroad, travel: { ...travel, admission } },
+        'C39-SECURITY',
+        'SRC-836',
+      ),
+    ).toBe(false);
+  });
+
+  test('discretion also cites the policy alert on SIJ-based adjustment', () => {
+    expect(cites(adjusting('2026-12-08'), 'C35-DISCRETION', 'SRC-838')).toBe(
+      true,
+    );
+  });
+
+  test('address reporting says a Postal Service change is not notice to USCIS', () => {
+    const { days, directNoticeFrom } = values.address.value;
+    for (const simulationDate of ['2027-01-07', '2027-01-08']) {
+      const request: UsFullRequest = {
+        ...t,
+        simulationDate,
+        travel: {
+          ...travel,
+          movedOn: '2026-12-29',
+          addressReportedOn: '2027-01-07',
+        },
+      };
+      const [zh, en] = both(request, 'C19-ADDRESS');
+      expect([zh.status, en.status]).toEqual(['MET', 'MET']);
+      for (const { explanation } of [zh, en])
+        for (const part of [`${days} `, directNoticeFrom, 'AR-11', 'USPS'])
+          expect(explanation).toContain(part);
+      expect(zh.explanation).toContain('不算通知 USCIS');
+      expect(en.explanation).toContain('does not notify USCIS');
+      expect(cites(request, 'C19-ADDRESS', 'SRC-837')).toBe(true);
+    }
+    expect(directNoticeFrom).toBe('2027-01-08');
+  });
 });

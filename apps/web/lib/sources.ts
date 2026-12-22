@@ -710,6 +710,16 @@ export const sourceUrls: Record<string, string> = {
     'https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt',
   'SRC-319':
     'https://www.federalregister.gov/documents/full_text/html/2026/04/29/2026-08333.html',
+  'SRC-835':
+    'https://www.govinfo.gov/content/pkg/FR-2026-12-14/pdf/2026-25288.pdf',
+  'SRC-836':
+    'https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25588.pdf',
+  'SRC-837':
+    'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf',
+  'SRC-838':
+    'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261120-SIJAdjustment.pdf',
+  'SRC-839':
+    'https://www.govinfo.gov/content/pkg/FR-2026-07-02/pdf/2026-13392.pdf',
   'SRC-500':
     'https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf',
   'SRC-501':
