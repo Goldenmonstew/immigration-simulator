@@ -4143,6 +4143,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-820 RNP arts. 20-A(3)(f), 27(2)(b) → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf",
   "SRC-820 RNP arts. 20-A, 36(1) → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf",
   "SRC-820 RNP arts. 25(6), 25-A(5) → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf",
+  "SRC-820 RNP arts. 27-B(1), 32(11) → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf",
   "SRC-820 RNP arts. 56, 57(1), (3) → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf",
 ]
 `;

@@ -296,6 +296,13 @@ export const portugalFull2026_11 = {
       nationalityRegulation,
       'RNP art. 25-C(4), (9)',
     ),
+    // A procedure at a standstill for longer than this for a reason
+    // attributable to the applicant is declared abandoned (deserto).
+    nationalityInactivityMonths: input(
+      3,
+      nationalityRegulation,
+      'RNP arts. 27-B(1), 32(11)',
+    ),
     // Stateless minors answer for crime and security from this age (RNP art.
     // 20-A(2)); the guide gives it for the criminal records to provide.
     criminalResponsibilityAge: input(

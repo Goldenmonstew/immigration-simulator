@@ -16,11 +16,16 @@ import {
 const time = portugal2026_11.values;
 const full = portugalFull2026_11.values;
 const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
-const meansMonths = (text: string) =>
-  text.replace(
-    '{nationalityMeansMonths}',
-    String(full.nationalityMeansMonths.value),
-  );
+const months = (text: string) =>
+  text
+    .replace(
+      '{nationalityMeansMonths}',
+      String(full.nationalityMeansMonths.value),
+    )
+    .replace(
+      '{nationalityInactivityMonths}',
+      String(full.nationalityInactivityMonths.value),
+    );
 const change = (
   key:
     | 'nationality'
@@ -37,8 +42,8 @@ const change = (
   date,
   title: t(`pt.policy.${key}Change`),
   titleEn: t(`pt.policy.${key}Change`, 'en'),
-  summary: meansMonths(t(`pt.policy.${key}Summary`)),
-  summaryEn: meansMonths(t(`pt.policy.${key}Summary`, 'en')),
+  summary: months(t(`pt.policy.${key}Summary`)),
+  summaryEn: months(t(`pt.policy.${key}Summary`, 'en')),
   sources: [...parameter.sources],
 });
 const values = { ...time, ...full };
@@ -281,6 +286,7 @@ export const portugalPolicy = withPolicySources({
             srcId: 'SRC-820',
             locator: 'RNP arts. 14, 25, 25-A, 25-B, 25-C, 56',
           },
+          ...full.nationalityInactivityMonths.sources,
         ],
       },
       full.nationalityRegulationFrom.value,

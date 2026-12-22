@@ -34,6 +34,7 @@ import {
   type PortugalField,
 } from '../lib/portugal-fields';
 import { portugalModule as pt } from '../lib/portugal-module';
+import { portugalPolicy } from '../lib/portugal-policy';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
 import { diffPathways, readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
 import { sourceUrls } from '../lib/sources';
@@ -2567,6 +2568,12 @@ test.each(['zh-CN', 'en'] as const)(
     expect(entry).toContain(t('pt.policy.regulationChange', locale));
     expect(entry).toContain('DL 234/2026');
     expect(entry).toContain(locale === 'en' ? '12 months' : '12 个月');
+    // Waiting applicants are told to answer the registry's notices in time.
+    expect(entry).toContain(
+      locale === 'en'
+        ? 'for more than 3 months for a reason attributable to the applicant'
+        : '因申请人原因停滞超过 3 个月',
+    );
     expect(entry).not.toMatch(/\{\w+\}/);
     expect(entry).toContain('SRC-820');
     const row = (name: string) =>
@@ -2576,6 +2583,14 @@ test.each(['zh-CN', 'en'] as const)(
     expect(row('nationalityRegulationFrom')).toContain('2027-01-01');
     expect(row('languageProofNoticeDays')).toContain('30');
     expect(row('nationalityMeansMonths')).toContain('12');
+    expect(row('nationalityInactivityMonths')).toContain('RNP arts. 27-B(1)');
+    expect(
+      portugalPolicy.changelog.find(({ date }) => date === '2027-01-01')!
+        .sources,
+    ).toContainEqual({
+      srcId: 'SRC-820',
+      locator: 'RNP arts. 27-B(1), 32(11)',
+    });
     expect(html).toContain('data-source="SRC-820"');
   },
 );
