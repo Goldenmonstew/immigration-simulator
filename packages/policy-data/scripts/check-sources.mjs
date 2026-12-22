@@ -1023,7 +1023,7 @@ export async function checkEntry(entry, root) {
 // Check different hosts in parallel and each host's pages one at a time. Law
 // version rows are spaced out, and a failed one gets a second try after the
 // host's other pages: www.pgdlisboa.pt resets the connection after a few quick
-// requests and fails about one request in five.
+// requests, and now and then its own database query fails.
 export async function checkAll(entries, root, concurrency = 6) {
   const results = new Array(entries.length);
   const queues = new Map();
