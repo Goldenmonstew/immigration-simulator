@@ -6621,3 +6621,231 @@ describe('task 228: the 12-month variation names its route', () => {
     expect(longer(false, fewDays, locale).status).toBe('NOT_MET');
   });
 });
+
+// Amendment Circular 2026-41 (SRC-822), from 30 May 2027: those whose resident
+// visa and investment or business date from before 30 November 2026 can apply
+// on them for 24 months of travel conditions (RV3.20.15, RV3.20.20) or, once
+// the visa has expired, a further resident visa (RV4.20.15, RV4.20.20).
+describe('task 256: travel conditions and a further resident visa on an investment or business already held', () => {
+  // Overseas since January 2027, with under 41 days in New Zealand in the two
+  // years before applying: no 12-month variation is open (RV3.5).
+  const variation = (
+    t: Travel,
+    simulationDate = '2027-05-30',
+    req: Partial<NzFullRequest> = {},
+    pr: Prv = prvReady,
+  ) =>
+    travel(
+      {
+        action: 'variation',
+        currentlyInNz: false,
+        conditionsCompliedWithToDate: true,
+        ...t,
+      },
+      {
+        simulationDate,
+        travelConditionsEnd: '2031-01-01',
+        trips: [
+          { departed: '2024-02-01', returned: '2026-12-20' },
+          { departed: '2027-01-15' },
+        ],
+        ...req,
+      },
+      pr,
+    );
+  // The visa expired overseas on 1 March 2027.
+  const further = (t: Travel, simulationDate = '2027-05-30') =>
+    travel(
+      {
+        action: 'subsequent',
+        currentlyInNz: false,
+        conditionsCompliedWithToDate: true,
+        atExpiry: { eligibleForPrv: false, variation: 'none' },
+        ...t,
+      },
+      {
+        simulationDate,
+        travelConditionsEnd: '2027-02-28',
+        trips: [
+          { departed: '2024-02-01', returned: '2026-12-20' },
+          { departed: '2027-01-15' },
+        ],
+      },
+      { ...prvReady, expiredOn: '2027-03-01', formerResidentIssue: 'none' },
+    );
+  const investment: Travel = {
+    variationBasis: 'held-investment',
+    investmentMadeOn: '2025-01-01',
+    investmentKeptToDate: true,
+  };
+  const business: Travel = {
+    variationBasis: 'held-business',
+    businessAcquiredOn: '2026-11-29',
+    businessTradingMonths: 12,
+    businessAccountsCertified: true,
+  };
+  const status = (path: ReturnType<typeof travel>, id: string) =>
+    check(path, id).status;
+
+  it('opens both ways on 30 May 2027, not the day before', () => {
+    for (const held of [investment, business]) {
+      expect(status(variation(held, '2027-05-29'), 'NZ-P1-3')).toBe('NOT_MET');
+      const path = variation(held);
+      expectOutcome(path, 'NZ-P1-2', 'MET', '2027-05-30');
+      expect(check(path, 'NZ-P1-3')).toMatchObject({
+        status: 'MET',
+        explanation: '特别条款支持 24 个月。',
+      });
+      expect(status(further(held, '2027-05-29'), 'NZ-P1-4')).toBe('NOT_MET');
+      expectOutcome(further(held), 'NZ-P1-4', 'MET', '2027-05-30');
+    }
+  });
+
+  it('needs the resident visa granted before 30 November 2026', () => {
+    // Entered on the visa as soon as it was granted, in New Zealand.
+    const granted = (day: string) => ({
+      residentVisa: { granted: day, category: 'general' as const },
+      trips: [{ departed: '2026-12-15' }],
+    });
+    for (const held of [investment, business]) {
+      expect(
+        status(variation(held, '2027-05-30', granted('2026-11-29')), 'NZ-P1-3'),
+      ).toBe('MET');
+      expect(
+        status(variation(held, '2027-05-30', granted('2026-11-30')), 'NZ-P1-3'),
+      ).toBe('NOT_MET');
+    }
+  });
+
+  it.each([
+    // Made before 30 November 2026 and held for 24 calendar months.
+    [{ investmentMadeOn: '2026-11-29' }, '2028-11-29', 'MET'],
+    [{ investmentMadeOn: '2026-11-29' }, '2028-11-28', 'NOT_MET'],
+    [{ investmentMadeOn: '2026-11-30' }, '2028-11-30', 'NOT_MET'],
+    [{ investmentMadeOn: undefined }, '2027-05-30', 'UNKNOWN'],
+    [{ investmentKeptToDate: false }, '2027-05-30', 'NOT_MET'],
+    [{ investmentKeptToDate: undefined }, '2027-05-30', 'UNKNOWN'],
+  ] as const)(
+    'checks the investment (%o) on %s: %s',
+    (change, date, expected) => {
+      const held = { ...investment, ...change };
+      expect(status(variation(held, date), 'NZ-P1-3')).toBe(expected);
+      expect(status(further(held, date), 'NZ-P1-4')).toBe(expected);
+    },
+  );
+
+  it.each([
+    [{ businessAcquiredOn: '2026-11-30' }, 'NOT_MET'],
+    [{ businessAcquiredOn: undefined }, 'UNKNOWN'],
+    [{ businessTradingMonths: 11 }, 'NOT_MET'],
+    [{ businessAccountsCertified: false }, 'NOT_MET'],
+    [{ businessAccountsCertified: undefined }, 'UNKNOWN'],
+  ] as const)('checks the business (%o): %s', (change, expected) => {
+    const held = { ...business, ...change };
+    expect(status(variation(held), 'NZ-P1-3')).toBe(expected);
+    expect(status(further(held), 'NZ-P1-4')).toBe(expected);
+  });
+
+  it('leaves an entry ban, a breach and a lapsed visa as they were', () => {
+    for (const held of [investment, business]) {
+      for (const t of [
+        { ...held, restrictedEntry: true },
+        { ...held, conditionsCompliedWithToDate: false },
+      ]) {
+        expect(status(variation(t), 'NZ-P1-2')).toBe('NOT_MET');
+        expect(status(further(t), 'NZ-P1-4')).toBe('NOT_MET');
+      }
+      // RV3.1: travel conditions are varied only on a valid visa.
+      expect(
+        status(
+          variation(held, '2027-05-30', { travelConditionsEnd: '2027-03-01' }),
+          'NZ-P1-3',
+        ),
+      ).toBe('NOT_MET');
+    }
+  });
+
+  it('follows the principal for someone granted residence with them (RV1.20)', () => {
+    const linked: Prv = { ...prvReady, role: 'linked' };
+    for (const [principalQualifiesForTravel, expected] of [
+      [true, 'MET'],
+      [false, 'NOT_MET'],
+    ] as const) {
+      const path = variation(
+        { ...business, businessTradingMonths: 1, principalQualifiesForTravel },
+        '2027-05-30',
+        {},
+        linked,
+      );
+      expect(status(path, 'NZ-P1-3')).toBe(expected);
+      expect(check(path, 'NZ-P1-3').explanation).not.toContain('RV3.20.20');
+      expect(path.assumptions.join()).not.toContain('PD-661');
+    }
+  });
+
+  it.each(['zh-CN', 'en'] as const)(
+    'states the conditions while they are not met, and which grant date is used (%s)',
+    (locale) => {
+      const en = locale === 'en';
+      const open = variation(
+        { ...investment, investmentKeptToDate: undefined },
+        '2027-05-30',
+        { locale },
+      );
+      expect(check(open, 'NZ-P1-3').explanation).toContain(
+        en
+          ? 'An investment already held can be the basis (RV3.20.15) from 2027-05-30: the resident visa was granted, and at least NZ$1,000,000 of qualifying investment made, before 2026-11-30, and the investment has been held without a break for at least 24 months up to the application.'
+          : '「已在新西兰投资」这一依据（RV3.20.15）自 2027-05-30 起可用：居民签证在 2026-11-30 前获批，在那之前已投入至少 NZ$1,000,000 的合格投资，并从投入之日起连续持有至少 24 个月到申请日。',
+      );
+      const shut = variation(business, '2027-05-29', { locale });
+      expect(check(shut, 'NZ-P1-3').explanation).toContain(
+        en
+          ? 'A business already held can be the basis (RV3.20.20) from 2027-05-30'
+          : '「已在新西兰经营企业」这一依据（RV3.20.20）自 2027-05-30 起可用',
+      );
+      expect(check(shut, 'NZ-P1-3').explanation).toContain(
+        en ? 'at least 25% of its shares' : '买入 25% 以上股份',
+      );
+      // PD-661 is listed where the answer turns on the grant date.
+      const reading = (path: ReturnType<typeof travel>, id: string) => [
+        path.assumptions.filter((text) => text.includes('PD-661')).length,
+        (check(path, id).pendingDetails ?? []).includes('PD-661'),
+      ];
+      expect(reading(open, 'NZ-P1-3')).toEqual([1, true]);
+      expect(reading(shut, 'NZ-P1-3')).toEqual([0, false]);
+      expect(reading(further(business), 'NZ-P1-4')).toEqual([1, true]);
+      expect(
+        reading(further({ ...business, businessTradingMonths: 1 }), 'NZ-P1-4'),
+      ).toEqual([0, false]);
+      expect(check(further(investment), 'NZ-P1-4').sources).toContainEqual({
+        srcId: 'SRC-822',
+        locator: 'RV4.20.15–RV4.20.20, pp11–12',
+      });
+    },
+  );
+
+  it('points a permanent residence claim on investment or business there from 30 May 2027', () => {
+    const at = (simulationDate: string): Partial<NzFullRequest> => ({
+      simulationDate,
+      travelConditionsEnd: '2030-01-01',
+      trips: [{ departed: '2024-02-01', returned: '2027-05-01' }],
+    });
+    const claims: [Prv, boolean][] = [
+      [{ otherCommitments: ['investment'] }, true],
+      [{ otherCommitments: ['legacy-investment'] }, true],
+      [{ otherCommitments: ['business'] }, true],
+      [{ otherCommitments: ['tax'] }, false],
+      [{}, false],
+    ];
+    for (const [claim, pointed] of claims) {
+      const text = (date: string) =>
+        check(prv(claim, at(date)), 'NZ-P2-2').explanation;
+      expect(text('2027-05-29')).not.toContain('RV3.20.15');
+      expect(
+        text('2027-05-30').includes(
+          '已有合格投资或企业的，可改为申请 24 个月旅行条件（RV3.20.15、RV3.20.20）；签证已失效的，可再次申请居民签证（RV4.20.15、RV4.20.20）。',
+        ),
+      ).toBe(pointed);
+    }
+  });
+});

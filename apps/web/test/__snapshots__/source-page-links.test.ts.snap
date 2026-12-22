@@ -3884,6 +3884,11 @@ exports[`baseline nz / source link targets 1`] = `
   "SRC-821 Description of changes, p2 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=2",
   "SRC-821 Description of changes, p2; Appendix 1, effective date, p3 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=2",
   "SRC-821 Description of changes, p2; Appendix 13 Tier 1, teacher rows, p23 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=2",
+  "SRC-822 Description of changes, p2; RV2.5(c), p7 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=2",
+  "SRC-822 RV3.20.15(a), RV3.20.20(a), pp9–10; RV4.20.15(a), RV4.20.20(a), pp11–12 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=9",
+  "SRC-822 RV3.20.15–RV3.20.20, pp9–10 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=9",
+  "SRC-822 RV3.20.15–RV3.20.20, pp9–10; RV4.20.15–RV4.20.20, pp11–12 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=9",
+  "SRC-822 RV4.20.15–RV4.20.20, pp11–12 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=11",
 ]
 `;
 

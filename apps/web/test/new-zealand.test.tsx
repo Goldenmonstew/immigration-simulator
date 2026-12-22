@@ -590,6 +590,7 @@ test('task 224: the policy page cites RV3.1 with RV4.1 or R5.30.1 for NZ-P1-3', 
     nz.policy.rules['nz.current-law'].find((item) => item.id === id)!;
   expect(rule('NZ-P1-3').sources).toEqual([
     { srcId: 'SRC-230', locator: 'RV3.5, RV3.15, RV3.20.1–.10' },
+    { srcId: 'SRC-822', locator: 'RV3.20.15–RV3.20.20, pp9–10' },
     { srcId: 'SRC-230', locator: 'RV3.1, RV4.1' },
     { srcId: 'SRC-230', locator: 'RV3.1' },
     { srcId: 'SRC-575', locator: 'While you are in New Zealand → Travel' },
@@ -699,6 +700,7 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2026-08-28',
     '2026-08-24',
     '2026-11-30',
+    '2027-05-30',
     '2027-05-30',
     '2027-03-08',
   ]);
@@ -900,6 +902,97 @@ test('task 256: a comparison across 8 March 2027 reads each date’s Green List,
     '272111 自 2027-03-08 起移出绿名单，这天起递交的不能再按 Tier 1 申请。',
   );
 });
+
+// Amendment Circular 2026-41 (SRC-822).
+test('task 256: an investment already held gives 24 months of travel conditions from 30 May 2027, in a shared link too', () => {
+  const start = residentDraft();
+  const on = (simulationDate: string, action: 'variation' | 'subsequent') => {
+    const expired = action === 'subsequent';
+    return outcome(
+      {
+        ...start,
+        simulationDate,
+        goals: ['travel'],
+        answers: {
+          ...start.answers,
+          travelConditionsEnd: expired ? '2027-02-28' : '2031-01-01',
+          trips: [
+            { departed: '2024-02-01', returned: '2026-12-20' },
+            { departed: '2027-01-15' },
+          ],
+          resident: {
+            prv: {
+              ...start.answers.resident!.prv,
+              ...(expired && {
+                expiredOn: '2027-03-01',
+                formerResidentIssue: 'none' as const,
+              }),
+            },
+            travel: {
+              currentlyInNz: false,
+              restrictedEntry: false,
+              firstEntryClass: 'standard',
+              action,
+              variationBasis: 'held-investment',
+              investmentMadeOn: '2025-01-01',
+              investmentKeptToDate: true,
+              conditionsCompliedWithToDate: true,
+              ...(expired && {
+                atExpiry: { eligibleForPrv: false, variation: 'none' as const },
+              }),
+            },
+          },
+        },
+      },
+      'NZ-TRAVEL',
+    );
+  };
+  for (const [action, id] of [
+    ['variation', 'NZ-P1-3'],
+    ['subsequent', 'NZ-P1-4'],
+  ] as const) {
+    expect(on('2027-05-29', action), action).toMatchObject({
+      status: 'NOT_MET',
+      checks: { [id]: 'NOT_MET' },
+    });
+    expect(on('2027-05-30', action), action).toMatchObject({
+      status: 'MET',
+      earliestDate: '2027-05-30',
+      checks: { [id]: 'MET' },
+    });
+  }
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page says what an investment or business already held gives instead (%s)',
+  (locale) => {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const entry = html
+      .split('data-policy-change="')
+      .find(
+        (part) =>
+          part.startsWith('2027-05-30"') &&
+          part.includes(t('nz.policy.heldCommitmentChange', locale)),
+      )!;
+    for (const text of ['2026-11-30', 'NZ$1,000,000', '25%', 'RV3.20.15'])
+      expect(entry).toContain(text);
+    for (const page of [9, 11])
+      expect(entry).toContain(`Amendment-Circular-2026-41.pdf#page=${page}"`);
+    const rules = nz.policy.rules['nz.current-law'];
+    const rule = (id: string) => rules.find((item) => item.id === id)!;
+    for (const id of ['NZ-P1-3', 'NZ-P1-4'])
+      expect(rule(id).pendingDetails, id).toContain('PD-661');
+    expect(rule('NZ-P1-4').sources).toContainEqual({
+      srcId: 'SRC-822',
+      locator: 'RV4.20.15–RV4.20.20, pp11–12',
+    });
+    // The suspended ways point to them.
+    expect(rule('NZ-P2-2').sources).toContainEqual({
+      srcId: 'SRC-822',
+      locator: 'RV3.20.15–RV3.20.20, pp9–10; RV4.20.15–RV4.20.20, pp11–12',
+    });
+  },
+);
 
 test('opening a New Zealand share link keeps the local draft, and skipping to the content keeps the link', () => {
   const storage = new Map<string, string>();

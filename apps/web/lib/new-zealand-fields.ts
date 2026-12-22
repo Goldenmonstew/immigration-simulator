@@ -228,7 +228,18 @@ export const travelFields: NzField[] = [
     'secondment',
     'old-investor',
     'aip',
+    'held-investment',
+    'held-business',
   ]),
+  // RV3.20.15–RV3.20.20 and RV4.20.15–RV4.20.20.
+  ...[date('investmentMadeOn'), bool('investmentKeptToDate')].map(
+    when('variationBasis', 'held-investment'),
+  ),
+  ...[
+    date('businessAcquiredOn'),
+    windowed(num('businessTradingMonths')),
+    windowed(bool('businessAccountsCertified')),
+  ].map(when('variationBasis', 'held-business')),
   ...flags(
     'previouslyUsedAustralianVariation',
     'nzCitizenPartnerSupportsInWriting',

@@ -225,6 +225,27 @@ const requests: NzFullRequest[] = [
       },
     },
   },
+  // A resident overseas for most of the last two years claims an investment
+  // after RV2.5 suspends it: NZ-P2-2 points to RV3.20.15 and RV4.20.15, and
+  // applying on it for travel conditions or a further resident visa lists
+  // PD-661 on NZ-P1-3 and NZ-P1-4.
+  ...(['variation', 'subsequent'] as const).map((action): NzFullRequest => ({
+    simulationDate: values.commitmentSuspendedFrom.value,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2030-01-01',
+    trips: [{ departed: '2024-11-01', returned: '2027-05-01' }],
+    resident: {
+      prv: { ...ready, otherCommitments: ['investment'] },
+      travel: {
+        ...onshore,
+        firstEntryClass: 'standard',
+        action,
+        variationBasis: 'held-investment',
+      },
+    },
+  })),
   // An ordinary variation asked after the travel conditions ended overseas:
   // the visa can no longer be varied (RV3.1), so NZ-P1-3 points to RV4.
   {
@@ -489,6 +510,17 @@ export const newZealandPolicy = withPolicySources({
       summary: t('nz.policy.commitmentSuspendedSummary'),
       summaryEn: t('nz.policy.commitmentSuspendedSummary', 'en'),
       sources: [...values.commitmentSuspendedFrom.sources],
+    },
+    {
+      date: values.commitmentSuspendedFrom.value,
+      title: t('nz.policy.heldCommitmentChange'),
+      titleEn: t('nz.policy.heldCommitmentChange', 'en'),
+      summary: t('nz.policy.heldCommitmentSummary'),
+      summaryEn: t('nz.policy.heldCommitmentSummary', 'en'),
+      sources: [
+        { srcId: 'SRC-822', locator: 'RV3.20.15–RV3.20.20, pp9–10' },
+        { srcId: 'SRC-822', locator: 'RV4.20.15–RV4.20.20, pp11–12' },
+      ],
     },
     {
       date: values.greenListChangeFrom.value,

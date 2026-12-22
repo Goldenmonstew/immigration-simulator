@@ -1,5 +1,6 @@
 import {
   nzFamilyParameters,
+  nzResidentParameters,
   nzSkilledParameters,
 } from '@uk-immigration/policy-data/new-zealand';
 
@@ -9,6 +10,11 @@ const police = nzFamilyParameters.sponsorPolice.value;
 // Circular 2026-38 (SRC-821): what changes on the Green List.
 const movedToTierOne = Object.keys(nzSkilledParameters.greenListMoved.value);
 const removed = Object.keys(nzSkilledParameters.greenListRemoved.value).length;
+// RV3.20.15–RV3.20.20 and RV4.20.15–RV4.20.20 (SRC-822).
+const { businessSharePercent, investmentNzd } =
+  nzResidentParameters.commitment.value;
+const investment = `NZ$${investmentNzd.toLocaleString('en')}`;
+const longerTravel = nzResidentParameters.travel.value.extendedMonths;
 export const nzFormZh = {
   'nz.step.basics': '日期与路径',
   'nz.step.history': '居民签证与出入境',
@@ -131,6 +137,11 @@ export const nzFormZh = {
   'nz.f.employerConfirmsSecondmentAndResidence':
     '雇主书面确认外派及结束后回新西兰居住',
   'nz.f.totalSecondmentYears': '外派总年数（含本次申请的期间）',
+  'nz.f.investmentMadeOn': '这笔投资投入的日期',
+  'nz.f.investmentKeptToDate': `从那天起一直持有至少 ${investment}，并符合投资资金的规则`,
+  'nz.f.businessAcquiredOn': `在新西兰创办、收购企业，或买入 ${businessSharePercent}% 以上股份的日期`,
+  'nz.f.businessTradingMonths': '到申请时企业已成功经营的月数',
+  'nz.f.businessAccountsCertified': '最近账目经新西兰特许会计师核证为持续经营',
   'nz.f.taxConfirmedForAnnualVariation': '按年变更所需的税务居民身份已确认',
   'nz.f.conditionsCompliedWithToDate': '至今已遵守居民签证的条件',
   'nz.f.principalQualifiesForTravel':
@@ -494,7 +505,10 @@ export const nzFormZh = {
   'nz.h.citizenshipCharacter':
     '保护令只算法院针对你本人签发的；你是受保护的一方时不要选。',
   'nz.h.otherCommitments':
-    '多选。不勾选表示未回答；确认只按在境天数申请时，勾选「都不主张」。新投资方式（RV2.5.10(a)(ii)）和经营方式只适用于 {approvedBefore} 前获批的居民签证，按「居民签证（Resident Visa）」一项填写的获批日期判断；{suspendedFrom} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式。',
+    '多选。不勾选表示未回答；确认只按在境天数申请时，勾选「都不主张」。新投资方式（RV2.5.10(a)(ii)）和经营方式只适用于 {approvedBefore} 前获批的居民签证，按「居民签证（Resident Visa）」一项填写的获批日期判断；{suspendedFrom} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式。已有合格投资或企业的，从那天起可改为申请旅行条件或再次居民签证：路径加选「旅行条件」，依据选「已在新西兰投资」或「已在新西兰经营企业」。',
+  'nz.h.variationBasis': `「已在新西兰投资」和「已在新西兰经营企业」自 {suspendedFrom} 起可用：{approvedBefore} 前已获居民签证、并已有合格投资或企业的，可申请 ${longerTravel} 个月旅行条件（RV3.20.15、RV3.20.20），签证失效后可再次申请居民签证（RV4.20.15、RV4.20.20）。「旧版投资类别」指凭旧投资移民或父母退休类别获批的居民签证（RV3.15）。`,
+  'nz.h.investmentKeptToDate':
+    '资金须经银行系统转入新西兰，或在新西兰合法赚取或取得；以新西兰元投在新西兰，正常情况下能带来商业回报；不用于自住房、汽车等个人用途；没有用作贷款抵押，借出的钱留在新西兰且为新西兰元的除外。换过投资的，每一项都要符合（RV3.20.15(b)、RV4.20.15(b)）。',
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
   'nz.h.timesActedAsPartner':
     '每一次获批的居民签证申请都算：担保伴侣获批；本人作为伴侣类主申请人获批；本人作为主申请人获批且申请含随行伴侣；本人作为随行伴侣（副申请人）获批。获得居民签证后按 RV 办理的申请不计。',
@@ -540,6 +554,8 @@ export const nzFormZh = {
   'nz.o.secondment': '外派',
   'nz.o.old-investor': '旧版投资类别',
   'nz.o.aip': 'Active Investor Plus',
+  'nz.o.held-investment': '已在新西兰投资',
+  'nz.o.held-business': '已在新西兰经营企业',
   'nz.o.none': '没有',
   'nz.o.14-days': '14 天',
   'nz.o.12-months': '12 个月',
@@ -872,6 +888,13 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'Employer confirms the secondment and your return to live in New Zealand',
   'nz.f.totalSecondmentYears':
     'Total secondment years, including the period applied for',
+  'nz.f.investmentMadeOn': 'Date the investment was made',
+  'nz.f.investmentKeptToDate': `At least ${investment} held ever since, within the rules for investment funds`,
+  'nz.f.businessAcquiredOn': `Date you established or bought the New Zealand business, or bought at least ${businessSharePercent}% of its shares`,
+  'nz.f.businessTradingMonths':
+    'Months the business has been trading successfully at application',
+  'nz.f.businessAccountsCertified':
+    'Latest accounts certified as a going concern by a New Zealand chartered accountant',
   'nz.f.taxConfirmedForAnnualVariation':
     'Tax residence for the annual variation confirmed',
   'nz.f.conditionsCompliedWithToDate':
@@ -1325,7 +1348,10 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.h.citizenshipCharacter':
     'Only a protection order a court made against you counts. Do not choose it if the order protects you.',
   'nz.h.otherCommitments':
-    'Choose any that apply. Nothing ticked means not answered; tick “None claimed” if you rely on days in New Zealand only. The newer investment route (RV2.5.10(a)(ii)) and business count only for a resident visa approved before {approvedBefore}; this calculator uses the date granted entered under Resident visa. Applications made on or after {suspendedFrom} can no longer use investment (including the former Business Investor category) or business.',
+    'Choose any that apply. Nothing ticked means not answered; tick “None claimed” if you rely on days in New Zealand only. The newer investment route (RV2.5.10(a)(ii)) and business count only for a resident visa approved before {approvedBefore}; this calculator uses the date granted entered under Resident visa. Applications made on or after {suspendedFrom} can no longer use investment (including the former Business Investor category) or business. If you already have a qualifying investment or business, from then on you can apply on it for travel conditions or a further resident visa instead: add the travel conditions pathway and choose “Investment already held” or “Business already held” as the basis.',
+  'nz.h.variationBasis': `“Investment already held” and “Business already held” open on {suspendedFrom}. If your resident visa was granted, and you had a qualifying investment or business, before {approvedBefore}, you can apply for ${longerTravel} months of travel conditions (RV3.20.15, RV3.20.20) or, once the visa has expired, for a further resident visa (RV4.20.15, RV4.20.20). “Former investor category” is for resident visas granted under the earlier investor or Parent Retirement categories (RV3.15).`,
+  'nz.h.investmentKeptToDate':
+    'The funds must have come to New Zealand through the banking system, or been lawfully earned or acquired there; be invested in New Zealand in New Zealand dollars and normally able to give a commercial return; not be used for personal assets such as your home or car; and not have secured a loan, unless the money lent stays in New Zealand in New Zealand dollars. If you moved the funds, each investment must meet these rules (RV3.20.15(b), RV4.20.15(b)).',
   'nz.h.monthsInWindow':
     'Count only months of this work inside the lookback period that do not overlap other entries.',
   'nz.h.timesActedAsPartner':
@@ -1374,6 +1400,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.secondment': 'Secondment',
   'nz.o.old-investor': 'Former investor category',
   'nz.o.aip': 'Active Investor Plus',
+  'nz.o.held-investment': 'Investment already held',
+  'nz.o.held-business': 'Business already held',
   'nz.o.none': 'None',
   'nz.o.14-days': '14 days',
   'nz.o.12-months': '12 months',

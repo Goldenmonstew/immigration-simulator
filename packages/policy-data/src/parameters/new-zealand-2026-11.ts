@@ -114,6 +114,10 @@ export const nzResidentParameters = {
         srcId: 'SRC-230',
         locator: 'RV3.5, RV3.10, RV3.15, RV3.20; RV4.10, RV4.15, RV4.20',
       },
+      {
+        srcId: 'SRC-822',
+        locator: 'RV3.20.15–RV3.20.20, pp9–10; RV4.20.15–RV4.20.20, pp11–12',
+      },
     ],
   },
   formerResident: {
@@ -134,11 +138,19 @@ export const nzResidentParameters = {
         srcId: 'SRC-072',
         locator: 'RV2.5.10(a)–(b), RV2.5.15(a)–(c), RV2.5.20(a)–(d)',
       },
+      // The same amounts and periods carry over to these provisions.
+      {
+        srcId: 'SRC-822',
+        locator:
+          'RV3.20.15(a), RV3.20.20(a), pp9–10; RV4.20.15(a), RV4.20.20(a), pp11–12',
+      },
     ],
   },
   // RV2.5 as effective 30/11/2026: the investment (RV2.5.10(a)(ii)) and
   // business (RV2.5.15(a)) commitments need a resident visa approved before
-  // this date.
+  // this date. From commitmentSuspendedFrom, RV3.20.15–RV3.20.20 and
+  // RV4.20.15–RV4.20.20 need the visa, and the investment or business, from
+  // before it too.
   commitmentApprovedBefore: {
     value: '2026-11-30',
     sources: [{ srcId: 'SRC-072', locator: 'RV2.5.10(a)(ii); RV2.5.15(a)' }],
@@ -150,6 +162,10 @@ export const nzResidentParameters = {
     value: '2027-05-30',
     sources: [
       { srcId: 'SRC-072', locator: 'RV2.5 Note' },
+      {
+        srcId: 'SRC-822',
+        locator: 'Description of changes, p2; RV2.5(c), p7',
+      },
       { srcId: 'SRC-071', locator: 's72(1); s4 residence class visa' },
     ],
   },
