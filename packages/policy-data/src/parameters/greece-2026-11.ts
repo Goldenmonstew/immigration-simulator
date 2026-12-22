@@ -907,15 +907,15 @@ export const greeceFull2026_11 = {
       value: 920,
       sources: [grSource('F37', 'ΥΑ 8934/2026, operative point α')],
     },
-    // The minimum wage is set anew each year, by the end of March for 2025 to
-    // 2027, and may not be cut. The decision above gives no end date; each new
-    // rate so far has started on 1 April, so it is used until the day before
-    // (PD-694).
+    // The minimum wage is set anew each year and may not be cut: by the end of
+    // March for 2025 to 2027, then by the end of each year for the next one.
+    // The decision above gives no end date; each new rate so far has started
+    // on 1 April, so it is used until the day before (PD-694).
     minimumWageThrough: {
       value: '2027-03-31',
       sources: [
         grSource('F73', 'Labour Code art. 141Α(1), (2), (8)(β), pp. 60–61'),
-        grSource('F73', 'Labour Code art. 141(1)–(2), pp. 57–58'),
+        grSource('F73', 'Labour Code art. 141(1)–(2), (11)(β), pp. 57–60'),
       ],
     },
     minimumDailyGrossEur: {
