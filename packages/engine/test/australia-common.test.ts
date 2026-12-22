@@ -691,7 +691,7 @@ test('verified fees distinguish the old cutoff, surcharge commencement, and firs
   }
 });
 
-test('moving the source check date changes no fee result on either side of it', () => {
+test('the source check date changes no fee result, whether earlier or later', () => {
   const answers: Partial<AuFullRequest> = {
     english: { passport: 'GB' },
     citizenship: { medicalBranch: 'none' },
@@ -745,8 +745,10 @@ test('moving the source check date changes no fee result on either side of it', 
   const parameters = australiaFull2026_11 as { asOf: string };
   const { asOf } = parameters;
   try {
-    parameters.asOf = '2026-12-21';
-    expect(results()).toEqual(before);
+    for (const moved of ['2026-11-23', '2026-12-28']) {
+      parameters.asOf = moved;
+      expect(results(), moved).toEqual(before);
+    }
   } finally {
     parameters.asOf = asOf;
   }

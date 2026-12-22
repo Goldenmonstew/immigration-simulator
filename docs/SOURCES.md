@@ -1657,6 +1657,8 @@ s 501(6)–(7A) 区分品格测试、刑罚与裁量，信息变更及签证终�
 
 reg 2.13 给出 high income threshold 调整公式。当前年度澳元公告尚待核实，见 PD-206。
 
+有更新、不影响结论、未登记快照：现行 Compilation 59（F2026C01347，2026-12-11 起）把 reg 2.13(3) Step 1–2 的取数改为"7 月 1 日前最近一次公布的季节调整值"，本站只提示核对门槛，没有写金额（2026-12-22 在线核对）。
+
 ## SRC-213 Health Insurance Act 1973
 
 s 3(1) 定义 Australian resident，Medicare 资格与健康 PIC 分别判断。
@@ -3944,6 +3946,7 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - items 7–10、14–15：废止 189 的 New Zealand stream。本站没有这一通道。
 - items 28、30：reg 2.29（priority skills requirement）、reg 2.30（州与领地分组）和新的 Schedule 6D。reg 2.26AC(4) 保留，同一 Part 只计分数最高的一项。新 item 6D71 只适用于 190 与 491，不再排除 distance education。
 - 2026-12-22 查 Federal Register 的 titles 接口（登记到 2026-12-21）：没有新的及格分、州分组、优先技能或职评有效期文书。LIN 19/210（SRC-201）仍有效。版本接口列出的 Compilation 294（2026-11-28 起）与 295（2026-12-05 起）由 SRC-560、SRC-600、SRC-601 和 F2026L01690 修订形成，本条例尚未并入合订本。
+- 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
 
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html>

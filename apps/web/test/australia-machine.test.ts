@@ -7,6 +7,7 @@ import {
 } from '@uk-immigration/engine/australia';
 import {
   auCharges,
+  auFeesFirstCheckedOn,
   australiaFull2026_11,
 } from '@uk-immigration/policy-data/australia';
 import { expect, test, vi } from 'vitest';
@@ -2243,9 +2244,10 @@ const filled = (history: object, pick: (values: unknown[]) => unknown) =>
     (draft, { path, values }) => setAt(draft, path, pick(values)),
     { ...create(), ...history } as AustraliaDraft,
   );
-// After the policy date, up to the day fees were verified through, 189 and
-// 190 also read the Functional English answers for the second instalment,
-// and the partner pathway the standard fee confirmation for its lodgement.
+// After the fee tables were first checked, up to the day they were verified
+// through, 189 and 190 also read the Functional English answers for the second
+// instalment, and the partner pathway the standard fee confirmation for its
+// lodgement.
 const extension = auCharges.verifiedThrough.value;
 const extended = filled(
   { ...temporaryHistory, simulationDate: extension },
@@ -2328,7 +2330,7 @@ const assessed = (draft: AustraliaDraft) =>
   JSON.stringify(evaluateAustraliaFull(australiaRequest(draft, 'en')));
 
 test('the fee verification extension draft reaches the answers read only then', () => {
-  expect(extension > australiaFull2026_11.asOf).toBe(true);
+  expect(extension > auFeesFirstCheckedOn).toBe(true);
   const result = (draft: AustraliaDraft, id: AuFullPathId) =>
     assessed(webDraft(draft, id));
   for (const id of ['AU-189-PT', 'AU-190'] as const)
