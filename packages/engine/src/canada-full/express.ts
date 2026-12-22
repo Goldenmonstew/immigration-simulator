@@ -832,6 +832,9 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   if (actual && round.category) {
     if (round.category === 'general' || round.category === 'program')
       category = true;
+    // Every category-based round leaves out the nominee class of Express Entry
+    // Instructions paragraph 2(d): section 3 of each round's text (SRC-833).
+    else if (id === 'CA-PNP') category = false;
     else if (round.category === 'french') {
       const french =
         a.french ??
@@ -898,14 +901,19 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       'CA-R32',
       L('邀请类别附加要求', 'Additional category requirements'),
       category,
-      L(
-        `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。`,
-        `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions.`,
-      ),
+      id === 'CA-PNP'
+        ? L(
+            '省提名类别的人只在综合轮次或省提名项目轮次获邀。法语、职业、军队招募等类别轮次的部长指令都把省提名类别排除在外。',
+            'Provincial nominees are invited in general rounds or Provincial Nominee Program rounds. The instructions for category-based rounds, such as French, occupation or military recruitment, all leave the nominee class out.',
+          )
+        : L(
+            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。`,
+            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions.`,
+          ),
       [
         ref('SRC-276', 'category-rounds, Who is eligible under each category'),
         ee,
-        ref('SRC-833', 'Each round: full text, member of category'),
+        ref('SRC-833', 'Each round: full text, s. 3, member of category'),
       ],
       ['PD-246'],
     ),

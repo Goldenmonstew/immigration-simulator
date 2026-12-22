@@ -540,6 +540,42 @@ describe('Express Entry application, ranking and evidence', () => {
   });
 });
 
+// SRC-833, s. 3 of each category-based round, #252 to #461: not a member of the
+// class in Express Entry Instructions paragraph 2(d), the provincial nominees.
+test.each([
+  ['general', 'MET'],
+  ['program', 'MET'],
+  ['french', 'NOT_MET'],
+  ['occupation', 'NOT_MET'],
+  ['military', 'NOT_MET'],
+  ['other', 'NOT_MET'],
+] as const)(
+  'R32 a provincial nominee in a %s round is %s',
+  (category, status) => {
+    const round = {
+      ...complete.round!,
+      date: '2026-11-18',
+      category,
+      occupationCategory: 'stem' as const,
+      categoryExperience: [{ noc: '21301', months: 12 }],
+      roundSpecificRequirementsMet: true,
+      otherCategoryRequirementsConfirmed: true,
+    };
+    const french = { ...language, test: 'TEF Canada' as const };
+    const on = (id: 'CA-PNP' | 'CA-EE-FSW') =>
+      evaluateCanadaFull({
+        simulationDate,
+        express: { ...complete, french, invitation: undefined, round },
+        pnp: { mode: 'enhanced' },
+      })
+        .columns[0].pathways.find((p) => p.id === id)!
+        .checks.find((c) => c.id === 'CA-R32')!;
+    expect(on('CA-PNP').status).toBe(status);
+    // The same round stays open to the federal classes.
+    if (category !== 'military') expect(on('CA-EE-FSW').status).toBe('MET');
+  },
+);
+
 describe('Federal Skilled Worker', () => {
   test('R33 a calendar year, the weekly cap, continuous paid primary NOC', () => {
     const oneYear = { ...job, from: '2025-11-23' };
