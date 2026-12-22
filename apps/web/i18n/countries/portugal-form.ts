@@ -116,6 +116,8 @@ export const ptFormZh = {
   'pt.hint.investmentKind':
     '{ariFiledAfter} 之后递交的，条件可能改变：议会已通过的 2027 年预算法把科研降到 EUR {ariResearch}，基金投向葡萄牙公司的比例提到 {ariFundShare}，并新增社会设施（EUR {ariSocial}，准备投这一类的先留空）。它还没有签署公布，不是现行法律（PD-584）。',
   'pt.hint.filedOn': '尚未递交请留空，按模拟日期评估。',
+  'pt.hint.receiptIssuedOn':
+    '最近一张临时居留卡已经到期、AIMA 还没有决定续期的填写。没有申请续期、续期已有决定或许可已被注销的留空。AIMA 说明续期办理期间居留卡在葡萄牙境内继续有效，这段时间算不算居留年限待确认（PD-433）。',
   'pt.hint.releasedOn': '只在服刑结束后申请续期时填写。',
   'pt.hint.permanentRightAcquiredOn': '尚未取得请留空。',
   'pt.hint.applicant': '留空时按所选国籍推定。',
@@ -735,6 +737,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Conditions may change for applications filed after {ariFiledAfter}. The 2027 budget passed by parliament lowers research to EUR {ariResearch}, raises the share funds put into Portuguese companies to {ariFundShare} and adds social facilities (EUR {ariSocial}; leave this blank if you plan that one). It has not been signed or published, so it is not in force (PD-584).',
   'pt.hint.filedOn':
     'Leave blank if you have not applied; the simulation date is used.',
+  'pt.hint.receiptIssuedOn':
+    'Enter this if your latest temporary card has ended and AIMA has not decided the renewal. Leave it blank if you have not applied to renew, the renewal has been decided or the permit has been cancelled. AIMA says a residence card stays valid in Portugal while its renewal is being processed; whether that time counts toward your years of residence is to be confirmed (PD-433).',
   'pt.hint.releasedOn':
     'Only if you are renewing after serving a prison sentence.',
   'pt.hint.permanentRightAcquiredOn': 'Leave blank if not yet acquired.',

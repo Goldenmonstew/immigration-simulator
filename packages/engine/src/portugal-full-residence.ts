@@ -4,6 +4,7 @@ import { monthSpan } from './pilot';
 import {
   all,
   any,
+  cardUnderRenewal,
   compare,
   householdReference,
   p,
@@ -1102,12 +1103,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     `AIMA ${p.pendingRenewalCardFrom.value} 说明：续期办理期间，居留卡在葡萄牙境内继续有效。`,
     `AIMA said on ${p.pendingRenewalCardFrom.value} that a residence card stays valid in Portugal while its renewal is being processed.`,
   );
-  const cardKept =
-    noticed &&
-    !!card &&
-    !!receipt &&
-    receipt <= at &&
-    e?.residencePermitCancelled !== true;
+  const cardKept = noticed && !!cardUnderRenewal(req);
   const notes = [
     ...(receipt && receiptEnds
       ? [

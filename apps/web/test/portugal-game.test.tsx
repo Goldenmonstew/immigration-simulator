@@ -323,7 +323,9 @@ test.each(['worker', 'partner'])(
     expect(render(<ptShell.StatusBar state={later} />, 'en')).toContain(
       t('pt.game.visaPending' as TranslationKey, 'en'),
     );
-    for (const state of [festival, later]) {
+    // More than six months after the card's end, with the renewal pending.
+    const waiting = on(structuredClone(pending), '2029-06-01');
+    for (const state of [festival, later, waiting]) {
       const page = readPageResult(
         portugalModule,
         'zh-CN',

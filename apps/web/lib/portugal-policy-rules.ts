@@ -78,8 +78,9 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-127', 'Regulamentação complementar'),
       src('SRC-120', 'arts. 6, 15; LO 1/2026 art. 7'),
       src('SRC-121', 'arts. 6, 15'),
+      ...pendingRenewal,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145'],
+    ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
   ),
   rule(
     'PT-A02-CURRENT-ALTERNATIVE',
@@ -88,8 +89,9 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'art. 15 n.º 3 (p5)'),
       src('SRC-120', 'art. 15 n.º 1–2 (p5, p14)'),
       src('SRC-122', 'fundamentação D.5'),
+      ...pendingRenewal,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-145'],
+    ['PD-140', 'PD-141', 'PD-142', 'PD-145', 'PD-433'],
   ),
   rule(
     'PT-A03',
@@ -249,8 +251,9 @@ export const portugalRules: RuleMeta[] = [
         'https://aima.gov.pt/pt/noticias/direito-de-residencia',
       ),
       src('SRC-125', 'Decreto Regulamentar 84/2007 art. 63.º n.º 14'),
+      ...pendingRenewal,
     ],
-    ['PD-142', 'PD-145', 'PD-146'],
+    ['PD-142', 'PD-145', 'PD-146', 'PD-433'],
   ),
   rule(
     'PT-B01-CANCELLATION-RISK',
@@ -413,8 +416,9 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-123', 'art. 131 n.º 1 c) (p103)'),
       src('SRC-123', 'art. 131 n.º 1 e) (p103)'),
+      ...pendingRenewal,
     ],
-    ['PD-145', 'PD-147', 'PD-389', 'PD-142'],
+    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433'],
   ),
   rule(
     'PT-C01-CATEGORY',

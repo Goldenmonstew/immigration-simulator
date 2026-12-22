@@ -140,6 +140,7 @@ export {
   ptAmendedNationalityRegulation,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
+  ptLapsedCard,
   ptLongTermProcedure,
   ptPermanentProcedure,
   ptRefugeeSponsorOnDate,

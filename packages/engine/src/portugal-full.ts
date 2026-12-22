@@ -1,7 +1,12 @@
 import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryResult } from './country-result';
 import { evaluatePortugal } from './portugal';
-import { fullContext, time } from './portugal-full-common';
+import {
+  cardUnderRenewal,
+  fullContext,
+  ptLapsedCard,
+  time,
+} from './portugal-full-common';
 import { freeMovementResidence } from './portugal-full-free-movement';
 import { investmentResidence } from './portugal-full-investment';
 import {
@@ -26,23 +31,34 @@ export function evaluatePortugalFull(request: PtFullRequest): CountryResult {
     request.simulationDate < time.lawInForce.value
       ? request.simulationDate
       : undefined);
-  const [nationality, permanent, longTerm, investment] = evaluatePortugal({
-    ...request,
-    pendingApplication: pending,
-  }).pathways;
+  const timed = { ...request, pendingApplication: pending };
+  const renewal = ptLapsedCard(request) && cardUnderRenewal(request);
+  const [asOfNow, permanent, longTerm, investment] = evaluatePortugal(
+    timed,
+    renewal?.card,
+  ).pathways;
+  // An application already filed is judged on its filing day, so a later
+  // receipt does not help it.
+  const nationality =
+    renewal && pending && pending < renewal.receipt
+      ? evaluatePortugal(timed).pathways[0]
+      : asOfNow;
   const term = request.longTerm;
   const longTermTime = term?.acceptedWorkPostings?.length
-    ? evaluatePortugal({
-        ...request,
-        trips: request.trips.filter(
-          (trip) =>
-            !term.acceptedWorkPostings?.some(
-              (accepted) =>
-                trip.departed === accepted.departed &&
-                trip.returned === accepted.returned,
-            ),
-        ),
-      }).pathways[2]
+    ? evaluatePortugal(
+        {
+          ...request,
+          trips: request.trips.filter(
+            (trip) =>
+              !term.acceptedWorkPostings?.some(
+                (accepted) =>
+                  trip.departed === accepted.departed &&
+                  trip.returned === accepted.returned,
+              ),
+          ),
+        },
+        renewal?.card,
+      ).pathways[2]
     : longTerm;
   const permanentPath = permanentResidence(ctx, permanent);
   return {

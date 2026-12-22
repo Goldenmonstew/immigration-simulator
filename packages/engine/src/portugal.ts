@@ -1,4 +1,7 @@
-import { portugal2026_11 as pt } from '@uk-immigration/policy-data';
+import {
+  portugal2026_11 as pt,
+  portugalFull2026_11,
+} from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { Days, HORIZON_YEARS, afterYears, monthSpan } from './pilot';
 import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
@@ -101,7 +104,11 @@ const FULL: PtPermitKind[] = [
 const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
 const earlier = (a: IsoDate, b: IsoDate) => (a < b ? a : b);
 
-export function evaluatePortugal(req: PtRequest): PtResult {
+export function evaluatePortugal(
+  req: PtRequest,
+  /** In the full model, a lapsed card AIMA is still deciding whether to renew. */
+  renewing?: PtPermit,
+): PtResult {
   const L = textFor(req);
   const sim = req.simulationDate;
   const pending = req.pendingApplication;
@@ -141,15 +148,19 @@ export function evaluatePortugal(req: PtRequest): PtResult {
     PT_PERMIT_KINDS.map((k) => [k, flags()]),
   ) as Record<PtPermitKind, boolean[]>;
   // The right of residence lasts some months after a temporary card expires
-  // (SRC-126); how that time counts is uncertain (PD-145). It keeps
-  // continuity, but is a permit to apply with only after a permit other than
-  // study and until a newer permit replaces it.
+  // (SRC-126), or for as long as its renewal is being processed (SRC-845); how
+  // that time counts is uncertain (PD-145, PD-433). It keeps continuity, but is
+  // a permit to apply with only after a permit other than study and until a
+  // newer permit replaces it.
   const grace = flags();
   const graceToApply = flags();
   for (const permit of req.permits) {
     days.mark(byKind[permit.kind], permit.from, lastDay(permit));
     if (!permit.to || !TEMPORARY.includes(permit.kind)) continue;
-    const until = addMonths(permit.to, v.residenceRightMonths.value);
+    const until =
+      permit === renewing
+        ? end
+        : addMonths(permit.to, v.residenceRightMonths.value);
     days.mark(grace, addDays(permit.to, 1), until);
     const next = req.permits
       .filter((p) => p.kind !== 'visa' && p.from > permit.from)
@@ -261,6 +272,14 @@ export function evaluatePortugal(req: PtRequest): PtResult {
             `${zh}，最早可能是 ${possible}，原文未写明（${pds.join('、')}）。`,
             ` ${en}, it could be as early as ${possible}; the rules do not say (${pds.join(', ')}).`,
           );
+  // AIMA's notice covers the card itself while it is renewed, and leaves open
+  // whether that time counts (PD-433).
+  const notice = portugalFull2026_11.values.pendingRenewalCardFrom;
+  const renewalNote = (zh: string, en: string, article: string) =>
+    L(
+      `AIMA ${notice.value} 说明，续期办理期间居留卡在葡萄牙境内继续有效，但没有说这段时间算不算${zh}（${article}，PD-433）。`,
+      `AIMA said on ${notice.value} that a residence card stays valid in Portugal while its renewal is being processed, but not whether that time counts as ${en} (${article}, PD-433).`,
+    );
   const projection = L(
     '最早日期假设模拟日之后一直在葡萄牙（已录入的未来出境除外），没有到期日的许可都按时续期。',
     'Projected dates assume you stay in Portugal after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
@@ -398,8 +417,14 @@ export function evaluatePortugal(req: PtRequest): PtResult {
       const { verdict, from } = at(d);
       const span = tripsUpTo(verdict === 'maybe' ? maybe : sure, from, d);
       const absence = verdict !== 'no' && span.count ? span : undefined;
-      // Trips make a verdict met on the calendar uncertain (PD-144).
-      return { verdict, absence, trips: verdict === 'yes' && !!absence };
+      return {
+        verdict,
+        absence,
+        // Trips make a verdict met on the calendar uncertain (PD-144).
+        trips: verdict === 'yes' && !!absence,
+        // Made while a lapsed card's renewal was being decided (PD-433).
+        renewal: verdict === 'maybe' && !!renewing?.to && d > renewing.to,
+      };
     };
     /** The residence an application was made with, unless it fell short. */
     const whenFiled = (verdict: Verdict, n: number, certain: boolean) =>
@@ -459,6 +484,12 @@ export function evaluatePortugal(req: PtRequest): PtResult {
           `EU, EEA and Swiss citizens register their residence under the free movement rules rather than holding permits under the foreigners law, and the form cannot record that registration; how it counts towards the ${years} years is not modelled (art. 15 n.º 2, PD-140). `,
         )
       : '';
+    const waiting = renewalNote(
+      '入籍要求的合法居留',
+      'the legal residence nationality requires',
+      'art. 15 n.º 1',
+    );
+    const open = !!renewing && !!possible && possible !== earliest;
     const newSummary =
       euNote +
       (earliest === sim && !unsure
@@ -476,18 +507,34 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                 `合法居留满 ${years} 年的最早递交日是 ${earliest}。`,
                 `The earliest application date with ${years} years of legal residence is ${earliest}.`,
               )
-          : L(
-              `按现有记录，${HORIZON_YEARS} 年内达不到 ${years} 年的合法居留。`,
-              `With your record you will not reach ${years} years of legal residence within ${HORIZON_YEARS} years.`,
-            )) +
-      maybeNote(
-        earliest,
-        possible,
-        '若把居留签证期间、居留卡到期后的 6 个月计入，或分段累计时按较宽的年天换算',
-        'Counting time on a residence visa or the months after a card expired, or converting years to days generously when periods are added up',
-        ['PD-140', 'PD-141', 'PD-145'],
-      ) +
+          : open
+            ? ''
+            : L(
+                `按现有记录，${HORIZON_YEARS} 年内达不到 ${years} 年的合法居留。`,
+                `With your record you will not reach ${years} years of legal residence within ${HORIZON_YEARS} years.`,
+              )) +
+      (open
+        ? (earliest ? L('', ' ') : '') +
+          waiting +
+          maybeNote(earliest, possible, '若算', 'If it does', [
+            'PD-140',
+            'PD-141',
+            'PD-145',
+          ])
+        : maybeNote(
+            earliest,
+            possible,
+            '若把居留签证期间、居留卡到期后的 6 个月计入，或分段累计时按较宽的年天换算',
+            'Counting time on a residence visa or the months after a card expired, or converting years to days generously when periods are added up',
+            ['PD-140', 'PD-141', 'PD-145'],
+          )) +
       absenceNote(absence);
+    const newSources = [
+      ...v.nationalityYears.sources,
+      ...v.nationalityIntervalYears.sources,
+      { srcId: 'SRC-120', locator: 'art. 15 n.º 1–2 (p5, p14)' },
+      { srcId: 'SRC-122', locator: 'fundamentação D.5' },
+    ];
     const newCheck = {
       text: L(
         `递交当天合法居留，且前 ${interval} 年内累计合法居留满 ${years} 年（自居留证件起算，中断的期间可以相加）`,
@@ -496,12 +543,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
       // EU registration is not modelled (PD-140).
       met:
         now === 'yes' && !eu ? true : now === 'no' && !eu ? false : undefined,
-      sources: [
-        ...v.nationalityYears.sources,
-        ...v.nationalityIntervalYears.sources,
-        { srcId: 'SRC-120', locator: 'art. 15 n.º 1–2 (p5, p14)' },
-        { srcId: 'SRC-122', locator: 'fundamentação D.5' },
-      ],
+      sources: [...newSources, ...(open ? notice.sources : [])],
     };
     const common = {
       id: 'PT-NATURALISATION' as const,
@@ -538,6 +580,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
       'PD-142',
       ...(absence ? ['PD-144'] : []),
       ...(possible && (!earliest || possible < earliest) ? ['PD-145'] : []),
+      ...(open ? ['PD-433'] : []),
     ];
 
     if (law === 'new' && pending && pending <= sim) {
@@ -561,6 +604,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                 `${eu ? 'counting residence permits alone, ' : ''}you did not have ${years} years of legal residence when you applied, and the time since then does not count.`,
               )
             : whenFiled(filed.verdict, years, met === true)) +
+          (filed.renewal ? L('', ' ') + waiting : '') +
           absenceNote(filed.absence) +
           // Short: when a new application could be made.
           (met === false
@@ -574,7 +618,8 @@ export function evaluatePortugal(req: PtRequest): PtResult {
             ),
             met,
             sources: [
-              ...newCheck.sources,
+              ...newSources,
+              ...(filed.renewal ? notice.sources : []),
               // A stateless applicant proves the years with the application.
               ...(req.route === 'stateless'
                 ? [
@@ -599,6 +644,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                 'PD-142',
                 ...(filed.absence ? ['PD-144'] : []),
                 ...(filed.verdict === 'maybe' ? ['PD-145'] : []),
+                ...(filed.renewal ? ['PD-433'] : []),
               ],
       });
     } else if (law === 'new') {
@@ -670,6 +716,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                   `递交时不满 ${oldYears} 年合法居留。重新递交的申请适用现行法：`,
                   `you did not have ${oldYears} years of legal residence when you applied. A new application falls under the current law: `,
                 ) + newSummary) +
+          (old.renewal ? L('', ' ') + waiting : '') +
           absenceNote(old.absence),
         checks: [
           {
@@ -688,6 +735,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
               ...v.oldIntervalYears.sources,
               { srcId: 'SRC-121', locator: 'art. 15 n.º 1 (p12)' },
               ...v.lawInForce.sources,
+              ...(old.renewal ? notice.sources : []),
             ],
           },
           ...(fallback ? [newCheck] : []),
@@ -704,6 +752,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
           ...(law === 'unclear' ? ['PD-143'] : []),
           ...(old.absence ? ['PD-144'] : []),
           ...(old.verdict === 'maybe' ? ['PD-145'] : []),
+          ...(old.renewal ? ['PD-433'] : []),
         ],
       });
     }
@@ -844,6 +893,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
       const earliest = firstDate(ok(sure));
       const possible = firstDate(ok(maybe));
       const status = statusOf(earliest, possible);
+      const open = !!renewing && !!possible && possible !== earliest;
       // Art. 85 n.º 2 a: within each temporary permit's validity.
       const [fewest, most] = monthSpan(v.temporaryAbsenceTotalMonths.value);
       // Checked with trips up to the simulation date; planned trips that
@@ -893,17 +943,27 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                   `持临时居留许可满 ${years} 年的最早递交日是 ${earliest}。`,
                   `The earliest application date after ${years} years of temporary residence is ${earliest}.`,
                 )
-              : L(
-                  `按现有记录，${HORIZON_YEARS} 年内达不到持临时居留许可满 ${years} 年。`,
-                  `With your record you will not reach ${years} years of temporary residence within ${HORIZON_YEARS} years.`,
-                )) +
-          maybeNote(
-            earliest,
-            possible,
-            `若居留卡到期后 ${v.residenceRightMonths.value} 个月内仍有居留权的期间也算持有许可`,
-            `Counting the ${v.residenceRightMonths.value} months of residence right after a card expires as holding a permit`,
-            ['PD-145'],
-          ) +
+              : open
+                ? ''
+                : L(
+                    `按现有记录，${HORIZON_YEARS} 年内达不到持临时居留许可满 ${years} 年。`,
+                    `With your record you will not reach ${years} years of temporary residence within ${HORIZON_YEARS} years.`,
+                  )) +
+          (open
+            ? (earliest ? L('', ' ') : '') +
+              renewalNote(
+                '永久居留要求的持有年限',
+                'holding temporary residence for the years permanent residence requires',
+                'art. 80 n.º 1 a',
+              ) +
+              maybeNote(earliest, possible, '若算', 'If it does', ['PD-145'])
+            : maybeNote(
+                earliest,
+                possible,
+                `若居留卡到期后 ${v.residenceRightMonths.value} 个月内仍有居留权的期间也算持有许可`,
+                `Counting the ${v.residenceRightMonths.value} months of residence right after a card expires as holding a permit`,
+                ['PD-145'],
+              )) +
           (worst
             ? L(
                 `${worst.p.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销（不自动失效，不改变上面的日期${ariUnclear(worst.p).zh}）。`,
@@ -938,6 +998,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                 url: 'https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o',
               },
               ...v.residenceRightMonths.sources,
+              ...(open ? notice.sources : []),
             ],
           },
           {
@@ -978,7 +1039,12 @@ export function evaluatePortugal(req: PtRequest): PtResult {
           ),
           projection,
         ],
-        pendingDetails: ['PD-142', 'PD-145', 'PD-146'],
+        pendingDetails: [
+          'PD-142',
+          'PD-145',
+          'PD-146',
+          ...(open ? ['PD-433'] : []),
+        ],
       });
     }
   }
@@ -1179,6 +1245,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
       const earliest = firstDate((d) => verdict(d) === 'yes');
       const possible = firstDate((d) => verdict(d) !== 'no');
       const status = statusOf(earliest, possible);
+      const open = !!renewing && !!possible && possible !== earliest;
       const f = facts(sim);
       pathways.push({
         id: 'PT-EU-LONG-TERM',
@@ -1196,17 +1263,30 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                   `满足欧盟长期居民时间条件的最早递交日是 ${earliest}。`,
                   `The earliest application date that meets the time requirements for EU long-term resident status is ${earliest}.`,
                 )
-              : L(
-                  `按现有记录，${HORIZON_YEARS} 年内达不到欧盟长期居民的时间条件。`,
-                  `With your record you will not meet the time requirements for EU long-term resident status within ${HORIZON_YEARS} years.`,
-                )) +
-          maybeNote(
-            earliest,
-            possible,
-            `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，或居留卡到期后 ${v.residenceRightMonths.value} 个月内的期间也算`,
-            `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, or counting the ${v.residenceRightMonths.value} months after a card expires`,
-            ['PD-145', 'PD-147'],
-          ) +
+              : open
+                ? ''
+                : L(
+                    `按现有记录，${HORIZON_YEARS} 年内达不到欧盟长期居民的时间条件。`,
+                    `With your record you will not meet the time requirements for EU long-term resident status within ${HORIZON_YEARS} years.`,
+                  )) +
+          (open
+            ? (earliest ? L('', ' ') : '') +
+              renewalNote(
+                '欧盟长期居民要求的连续合法居留',
+                'the continuous legal residence EU long-term resident status requires',
+                'art. 126 n.º 1 a',
+              ) +
+              maybeNote(earliest, possible, '若算', 'If it does', [
+                'PD-145',
+                'PD-147',
+              ])
+            : maybeNote(
+                earliest,
+                possible,
+                `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，或居留卡到期后 ${v.residenceRightMonths.value} 个月内的期间也算`,
+                `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, or counting the ${v.residenceRightMonths.value} months after a card expires`,
+                ['PD-145', 'PD-147'],
+              )) +
           (breach
             ? L(
                 `按已录入的出境，${breach} 离开葡萄牙满 ${single} 个月，之后递交的，这次出境会打断连续居留（art. 126 n.º 4）。`,
@@ -1231,6 +1311,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                 locator: 'Estatuto de residente de longa duração (art. 125.º)',
                 url: 'https://aima.gov.pt/pt/viver/aquisicao-do-estatuto-de-residente-de-longa-duracao-erld-art-125-o',
               },
+              ...(open ? notice.sources : []),
             ],
           },
           {
@@ -1280,7 +1361,12 @@ export function evaluatePortugal(req: PtRequest): PtResult {
           ),
           projection,
         ],
-        pendingDetails: ['PD-142', 'PD-145', 'PD-147'],
+        pendingDetails: [
+          'PD-142',
+          'PD-145',
+          'PD-147',
+          ...(open ? ['PD-433'] : []),
+        ],
       });
     }
   }
