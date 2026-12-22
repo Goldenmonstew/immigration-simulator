@@ -49,6 +49,14 @@ export function jobsCheck(a?: UsInvestmentAnswers) {
   return all(count, hours, regional);
 }
 
+const { photos, fingerprintCards, fingerprintMinAge, fingerprintMaxAge } =
+  v.i751OverseasItems.value;
+/** What people living abroad on orders add to Form I-751. */
+const overseasItems = [
+  `请愿人和随同家属每人须附 ${photos} 张护照照片；${fingerprintMinAge} 至 ${fingerprintMaxAge} 岁的，每人另附 ${fingerprintCards} 张 FD-258 指纹卡。`,
+  `include ${photos} passport-style photos for the petitioner and each dependent, and ${fingerprintCards} fingerprint cards (Form FD-258) for each of them aged ${fingerprintMinAge} to ${fingerprintMaxAge}.`,
+];
+
 /**
  * Whether orders abroad keep a joint I-751 on time after its usual period.
  * They suspend the period (INA 216(g)(1)), and USCIS starts it on the return
@@ -89,12 +97,10 @@ export function overseasFiling(
       ],
     };
   const posted = until && (until === 'still-posted' || receipt <= until);
-  const { photos, fingerprintCards, fingerprintMinAge, fingerprintMaxAge } =
-    v.i751OverseasItems.value;
   const items = posted
     ? [
-        `奉令住在境外的，递交时请愿人和随同家属每人须附 ${photos} 张护照照片；${fingerprintMinAge} 至 ${fingerprintMaxAge} 岁的，每人另附 ${fingerprintCards} 张 FD-258 指纹卡。`,
-        ` If you live abroad on the orders when you file, include ${photos} passport-style photos for the petitioner and each dependent, and ${fingerprintCards} fingerprint cards (Form FD-258) for each of them aged ${fingerprintMinAge} to ${fingerprintMaxAge}.`,
+        `奉令住在境外的，递交时${overseasItems[0]}`,
+        ` If you live abroad on the orders when you file, ${overseasItems[1]}`,
       ]
     : ['', ''];
   const sources = posted ? v.i751OverseasItems.sources : undefined;
@@ -169,7 +175,12 @@ function withInterview(
     : [`${zh}。`, `${en}.`];
 }
 
-export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
+export function conditionChecks(
+  request: UsFullRequest,
+  decision: IsoDate,
+  /** The filing period check already lists what to add abroad. */
+  itemsListed: boolean,
+) {
   const check = checksFor(request);
   if (request.conditional === 'investor') {
     const a = request.conditions?.investor;
@@ -316,6 +327,11 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
                 '请确认没有最终递解令。',
                 'Confirm that there is no final removal order.',
               ]);
+  const [zh, en] = interview
+    ? (other ?? waivers)
+    : withInterview(interview, other);
+  // A petition filed on time is not asked about orders abroad.
+  const items = a?.filing === 'joint' && !itemsListed;
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
@@ -335,9 +351,18 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
       'I-751 联名、单独递交或豁免',
       'I-751 joint filing, separate child petition or waiver',
       petition,
-      [...s.marriageWaiver, ...(deployed ? s.deployedPetitioner : [])],
+      [
+        ...s.marriageWaiver,
+        ...(deployed ? s.deployedPetitioner : []),
+        ...(items ? v.i751OverseasItems.sources : []),
+      ],
       'PD-274',
-      interview ? (other ?? waivers) : withInterview(interview, other),
+      items
+        ? [
+            `${zh}只有奉美军或联邦政府命令住在境外的人，递交时要多交两样：${overseasItems[0]}`,
+            `${en} Only if you live abroad on U.S. military or federal government orders when you file, ${overseasItems[1]}`,
+          ]
+        : [zh, en],
       checkStatus(filing),
     ),
   ];

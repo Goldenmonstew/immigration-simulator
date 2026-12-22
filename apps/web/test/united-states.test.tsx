@@ -5204,6 +5204,14 @@ test('the policy page cites the suspended I-751 period and what to add abroad (t
       'SRC-297 I-751 Instructions p5, What Initial Evidence Is Required?, Exception',
     ]),
   );
+  // Petitions on time get the same note from the I-751 check.
+  expect(
+    rules
+      .find(({ id }) => id === 'US-C16-I751-FILING')!
+      .sources.map(({ locator }) => locator),
+  ).toContain(
+    'I-751 Instructions p5, What Initial Evidence Is Required?, Exception',
+  );
 });
 
 test('an earlier year abroad is not listed once the latest return was within a year (task 268)', () => {

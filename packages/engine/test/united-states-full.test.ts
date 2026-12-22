@@ -11735,8 +11735,49 @@ describe('orders abroad suspend the joint I-751 period (task 268)', () => {
           locator.startsWith('I-751 Instructions p5'),
         ),
       ).toBe(shown);
+      // Otherwise the general note is in the I-751 check, never in both.
+      expect(general(request)).toEqual([!shown, !shown, !shown]);
     },
   );
+
+  /** Whether the general note is shown in Chinese and English, and cited. */
+  const general = (request: UsFullRequest) => {
+    const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({
+        ...request,
+        locale,
+      }).columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'US-C16-I751-FILING',
+      )!,
+    );
+    return [
+      zh.explanation.endsWith(
+        '。只有奉美军或联邦政府命令住在境外的人，递交时要多交两样：请愿人和随同家属每人须附 2 张护照照片；14 至 79 岁的，每人另附 2 张 FD-258 指纹卡。',
+      ),
+      en.explanation.endsWith(
+        '. Only if you live abroad on U.S. military or federal government orders when you file, include 2 passport-style photos for the petitioner and each dependent, and 2 fingerprint cards (Form FD-258) for each of them aged 14 to 79.',
+      ),
+      en.sources.some(({ locator }) =>
+        locator.startsWith('I-751 Instructions p5'),
+      ),
+    ];
+  };
+
+  test('a joint petition on time gets the general note, others do not', () => {
+    const shown = [true, true, true];
+    for (const on of [opens, closes])
+      expect(general(late(on, { overseasOrders: undefined }))).toEqual(shown);
+    // Whatever the check itself says first.
+    for (const answers of [
+      { interviewRequirement: undefined },
+      { spouseJoins: false },
+      { spouseJoins: false, petitionerDeployed: true },
+      { finalRemovalOrder: true },
+    ])
+      expect(general(late(closes, answers))).toEqual(shown);
+    for (const filing of ['divorce', 'separate-child', undefined] as const)
+      expect(general(late(closes, { filing }))).toEqual([false, false, false]);
+  });
 });
 
 // USCIS-PM 6.I.3(C)(1), fn. 25 (SRC-297): for a U.S. citizen petitioner

@@ -781,7 +781,11 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       requirements =
         eligibility.status === 'NOT_APPLICABLE'
           ? []
-          : conditionChecks(request, eligibility.earliestDate ?? date);
+          : conditionChecks(
+              request,
+              eligibility.earliestDate ?? date,
+              !!conditionFiling.sources,
+            );
       const filingAnswer =
         eligibility.status === 'UNKNOWN'
           ? undefined
