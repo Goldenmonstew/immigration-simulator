@@ -937,6 +937,9 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
       String(australia2026_11.values.citizenshipPermanentMonths.value),
     )
     .replaceAll('{invitationDayFrom}', reform.invitationDayFrom)
+    .replaceAll('{eoiUpdatesFrom}', reform.eoiUpdatesFrom)
+    .replaceAll('{currentTestDays}', String(reform.currentTestInvitationDays))
+    .replaceAll('{currentTestUntil}', reform.currentTestUntil)
     .replaceAll('{newTestFrom}', reform.newTestFrom)
     .replaceAll('{newTestWorkMonths}', String(newTest.workMonths))
     .replaceAll('{newTestWorkYears}', String(newTest.workYearsWindow))

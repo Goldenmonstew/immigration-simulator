@@ -26,6 +26,23 @@ export const auModuleZh = {
     '189 / 190：职评须在获邀当天结束前取得，职评有效期和关系变化另有新规则',
   'au.policy.invitationDaySummary':
     '{invitationDayFrom} 起递交的申请，“获邀时”指发出邀请当天结束时，不再包括整个邀请有效期；获邀后才取得的职业评估不算，职评还没出结果就获邀的会因此不符合条件。以下几点对此前递交、尚未决定的申请也适用：部长可以用文书为个别职业另定职评有效期，目前还没有这样的文书；关系变化使邀请分数里的伴侣加分不再适用的，部长可以不要求达到邀请分数，但没有义务考虑，及格分仍须达到；澳洲学士学位加分不再要求最短学习年限。',
+  'au.policy.newTestChange': '189 / 190 / 491 改用新打分表',
+  'au.policy.newTestSummary':
+    '{newTestFrom} 起递交的申请按新的 Schedule 6D 计分，只看递交日。年龄、英语、学历和伴侣的分数重定，工作经验改按技能等级计，取消职业年和指定 STEM 研究学位加分，新增优先技能加分，州或领地提名按分组加分。按现行打分获邀的，须在获邀后 {currentTestDays} 天内且不晚于 {currentTestUntil} 递交，才按现行打分表审理。{eoiUpdatesFrom} 起可在 SkillSelect 按新表提交或更新 EOI，到时仍未获邀的应当更新。新表的及格分、州与领地分组和优先技能职业尚未公布。',
+  'au.policy.lodged': '适用的递交日',
+  'au.policy.lodgedUntil': '{date} 及以前',
+  'au.policy.lodgedFrom': '{date} 及以后',
+  'au.policy.item': '事项',
+  'au.policy.dateOrDays': '日期或天数',
+  'au.policy.reform.invitationDayFrom':
+    '“获邀时”改指发出邀请当天结束时，适用于从这一天起递交的申请',
+  'au.policy.reform.eoiUpdatesFrom': '可在 SkillSelect 按新表提交或更新 EOI',
+  'au.policy.reform.currentTestInvitationDays':
+    '要按现行打分表审理，获邀后须在这些天内递交',
+  'au.policy.reform.currentTestUntil': '按现行打分表递交的最后一天',
+  'au.policy.reform.newTestFrom': '从这一天起递交的申请按新打分表计分',
+  'au.policy.partnerEducation': '伴侣学历',
+  'au.policy.group': '分组',
   'au.policy.minAge': '年龄下限（周岁）',
   'au.policy.minMonths': '月数下限',
   'au.policy.points': '分数',
@@ -108,6 +125,26 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
     '189 and 190: skills assessment due by the invitation day, and new rules on its validity and on relationship changes',
   'au.policy.invitationDaySummary':
     'For applications lodged on or after {invitationDayFrom}, the time of invitation means the end of the day the invitation is issued, not the whole invitation period. A skills assessment obtained after that day does not count, so anyone invited while an assessment is still pending will not meet the criterion. These changes also cover undecided applications lodged earlier: the Minister may set another assessment validity period for specified occupations by instrument (none has been made yet); if a change of relationship means the partner points in the invited score no longer apply, the Minister may waive the invited score but does not have to consider it, and the pass mark must still be met; and an Australian bachelor degree no longer needs a minimum length of study to earn points.',
+  'au.policy.newTestChange': 'New points test for subclasses 189, 190 and 491',
+  'au.policy.newTestSummary':
+    'Applications lodged on or after {newTestFrom} are scored under a new Schedule 6D; only the lodgement date matters. Points for age, English, education and partners are reset, work experience is scored by skill level, points for a professional year and specified STEM research degrees end, priority skills points are added, and state or territory nominations score by group. An invitation under the current test keeps it only if the application is lodged within {currentTestDays} days of the invitation and by {currentTestUntil}. From {eoiUpdatesFrom}, an EOI can be lodged or updated in SkillSelect for the new test, and anyone still waiting for an invitation should update theirs. The new pass mark, the state and territory groups and the priority skills occupations have not been published.',
+  'au.policy.lodged': 'Lodgement dates covered',
+  'au.policy.lodgedUntil': 'Up to {date}',
+  'au.policy.lodgedFrom': 'From {date}',
+  'au.policy.item': 'Rule',
+  'au.policy.dateOrDays': 'Date or days',
+  'au.policy.reform.invitationDayFrom':
+    'Applications lodged from this day read “time of invitation” as the end of the day the invitation is issued',
+  'au.policy.reform.eoiUpdatesFrom':
+    'EOIs can be lodged or updated in SkillSelect for the new test',
+  'au.policy.reform.currentTestInvitationDays':
+    'Days after the invitation within which to lodge to keep the current test',
+  'au.policy.reform.currentTestUntil':
+    'Last day to lodge under the current test',
+  'au.policy.reform.newTestFrom':
+    'Applications lodged from this day use the new test',
+  'au.policy.partnerEducation': 'Partner’s education',
+  'au.policy.group': 'Group',
   'au.policy.minAge': 'From age',
   'au.policy.minMonths': 'From months',
   'au.policy.points': 'Points',

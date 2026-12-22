@@ -469,3 +469,48 @@ test('the comparison names the English points of the lodgement date', () => {
   expect(controls(firstDay)).toContain('(Proficient English, +20 points)');
   expect(controls(firstDay)).toContain('(Superior English, +40 points)');
 });
+
+test('the policy page shows both tables, the dates and the 1 July 2027 change', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const html = render(<AustraliaPolicyPage />, locale);
+    const row = (name: string) =>
+      html.split(`data-parameter="${name}"`)[1].split('data-parameter=')[0];
+    const lodged = (key: 'lodgedUntil' | 'lodgedFrom', date: string) =>
+      t(`au.policy.${key}`, locale).replace('{date}', date);
+    expect(row('skilledPoints')).toContain(lodged('lodgedUntil', lastDay));
+    const table = row('skilledPoints2027');
+    expect(table).toContain(lodged('lodgedFrom', firstDay));
+    // The first age band, a partner row and the last state group.
+    for (const cells of [
+      ['18', '35'],
+      ['doctorate', '20', '15', '10'],
+      ['5', '25'],
+    ])
+      expect(table).toContain(
+        `<tr>${cells.map((cell) => `<td>${cell}</td>`).join('')}</tr>`,
+      );
+    const dates = row('skilledPointsReform');
+    for (const date of [today, '2026-12-16', '2027-04-02', lastDay, firstDay])
+      expect(dates.includes(`<time dateTime="${date}">`)).toBe(date !== today);
+
+    const change = (date: string) =>
+      html.split(`data-policy-change="${date}"`)[1].split('</li><li data-')[0];
+    expect(change(firstDay)).toContain(t('au.policy.newTestChange', locale));
+    for (const date of [firstDay, lastDay, '2027-04-02', '60'])
+      expect(change(firstDay)).toContain(date);
+    expect(change(firstDay)).toContain('SRC-819');
+    expect(html).not.toMatch(/\{(?:\w+)(?:From|Until|Days)\}/);
+  }
+});
+
+test('the policy catalogue lists the pending details of the new test', () => {
+  const rules = Object.values(au.policy.rules).flat();
+  const pending = (id: string) =>
+    rules.find((rule) => rule.id === id)?.pendingDetails;
+  expect(pending('AU-189-PT-points')).toEqual(
+    expect.arrayContaining(['PD-665', 'PD-667']),
+  );
+  expect(pending('AU-190-points')).toEqual(
+    expect.arrayContaining(['PD-665', 'PD-666', 'PD-667']),
+  );
+});
