@@ -330,6 +330,21 @@ export const unitedStatesFullSources = {
     usc('SRC-079', '1186a', '(c)(1), (c)(4), (d)(2)'),
     pm('SRC-297', 6, 'I', 3),
   ],
+  // A joint I-751 without the signature of a deployed U.S. citizen petitioner.
+  deployedPetitioner: [pm('SRC-297', 6, 'I', 3, '(C)(1), fn. 25')],
+  // Orders abroad suspend the I-751 filing period. USCIS applies this to
+  // civilian federal workers too, and starts the period on the return.
+  overseasFiling: [
+    usc('SRC-079', '1186a', '(g)(1)'),
+    pm('SRC-297', 6, 'I', 3, '(D)'),
+  ],
+  i751OverseasItems: [
+    source(
+      'SRC-297',
+      'I-751 Instructions p5, What Initial Evidence Is Required?, Exception',
+      'https://www.uscis.gov/sites/default/files/document/forms/i-751instr.pdf#page=5',
+    ),
+  ],
   i829: [
     usc('SRC-079', '1186b', '(d)'),
     pm('SRC-298', 6, 'G', 7, '(A), fn. 4'),
@@ -391,7 +406,7 @@ export const unitedStatesFullSources = {
     ),
   ],
   // Conditional residence ends at the second anniversary without a timely
-  // petition. Service abroad in the Armed Forces suspends the I-751 period.
+  // petition. Orders abroad suspend the I-751 period.
   conditionalStatus: [
     source(
       'SRC-080',
@@ -399,6 +414,7 @@ export const unitedStatesFullSources = {
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=216',
     ),
     usc('SRC-079', '1186a', '(c)(2)(A), (g)(1)'),
+    pm('SRC-297', 6, 'I', 3, '(D)'),
   ],
   relationship: [
     usc('SRC-302', '1151', '(b)(2)(A)(i), (f)(1)–(2)'),
@@ -1140,6 +1156,17 @@ export const unitedStatesFull2026_11 = {
         reservedPct: { rural: 20, unemployment: 10, infrastructure: 2 },
       },
       [...s.eb5, ...s.i829],
+    ),
+    // Added to Form I-751 by people living abroad on military or government
+    // orders: photos and FD-258 cards for each petitioner and dependent.
+    i751OverseasItems: parameter(
+      {
+        photos: 2,
+        fingerprintCards: 2,
+        fingerprintMinAge: 14,
+        fingerprintMaxAge: 79,
+      },
+      s.i751OverseasItems,
     ),
     i829FormEdition: parameter(
       {

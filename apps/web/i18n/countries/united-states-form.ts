@@ -13,6 +13,7 @@ const historic212e =
 const presence = unitedStatesFull2026_11.values.unlawfulPresence.value;
 const greenCardYears = unitedStates2026_11.values.greenCardReturnYears.value;
 const { followingMonths } = unitedStatesFull2026_11.values.officialOrders.value;
+const filingDays = unitedStates2026_11.values.conditionsWindowDays.value;
 
 // Questionnaire wording for the United States: [Chinese, English].
 const messages = {
@@ -420,6 +421,10 @@ const messages = {
   ],
   'us.field.filing': ['递交方式', 'Filing basis'],
   'us.field.spouseJoins': ['配偶一同递交', 'Spouse joins the petition'],
+  'us.field.petitionerDeployed': [
+    '公民配偶随美军现役派驻境外',
+    'U.S. citizen spouse deployed abroad on active duty',
+  ],
   'us.field.finalRemovalOrder': [
     '已有最终递解令',
     'Subject to a final removal order',
@@ -428,6 +433,15 @@ const messages = {
   'us.field.interviewRequirement': [
     '面谈要求已满足或获免',
     'Interview requirement met or waived',
+  ],
+  'us.field.overseasOrders': [
+    '美国政府派驻境外（含配偶、继父母）',
+    'Posted abroad by the U.S. government (you, a spouse or a stepparent)',
+  ],
+  'us.field.overseasFrom': ['派驻开始日', 'Posting start date'],
+  'us.field.overseasUntil': [
+    '派驻结束日（返美或离职）',
+    'Posting end date (return or end of service)',
   ],
   'us.field.lateFilingExcuse': [
     '逾期递交有正当理由并获接受',
@@ -1412,6 +1426,14 @@ const messages = {
     '离境未超过规定时长时可凭有效绿卡返美，时限在结果中另行核对。绿卡已过期、也没有收据延期的，仍选“绿卡”，下一题填“否”。',
     'A valid green card can be used to return after a shorter absence. The time limit is checked separately in the results. If your green card has expired and no receipt notice extends it, still choose Green card and answer No to the next question.',
   ],
+  'us.hint.petitionerDeployed': [
+    '联名 I-751 通常须有配偶签名。例外：配偶是美国公民、正随美军现役派驻境外的，没有签名也会受理，但要附派驻证明。持绿卡的配偶和文职雇员不算。',
+    'A joint Form I-751 normally needs the spouse’s signature. USCIS makes an exception for a U.S. citizen spouse deployed abroad on active duty with the U.S. armed forces if you include evidence of the assignment. It does not cover a spouse with a green card or a civilian employee.',
+  ],
+  'us.hint.overseasOrders': [
+    `按所填日期，I-751 的 ${filingDays} 天递交期已经过了。这段时间里，你、一起递交的配偶或继父母奉美军或联邦政府命令驻外的，选“是”。递交期在驻外期间暂停计算，驻外期间也可以递交。`,
+    `By the dates entered, the ${filingDays}-day filing period for Form I-751 has passed. Choose Yes if you, the spouse filing with you or a stepparent was abroad on U.S. military or federal government orders during that time. The period is suspended during the posting, and the petition can also be filed then.`,
+  ],
   'us.hint.officialOrders': [
     `选“是”的两种情形：本人是美国政府雇员或军人，奉令驻外；或者配偶、父母奉令驻外期间你住在境外，并先于他们返美、与他们同行，或在他们返美后 ${followingMonths} 个月内返美。这时绿卡过期或离境满 ${greenCardYears} 年也能用。`,
     `Choose Yes if you are a U.S. government employee or service member who was abroad on official orders. Also choose Yes if you lived abroad while your spouse or parent was posted on such orders, and you return before them, with them or within ${followingMonths} months after them. The green card then works even if it has expired or you were away for ${greenCardYears} year or more.`,
@@ -1726,6 +1748,7 @@ const messages = {
   'us.option.n426': ['经认证的 N-426', 'Certified Form N-426'],
   'us.option.dd214-or-ngb22': ['DD-214 或 NGB-22', 'DD-214 or NGB-22'],
   'us.option.serving': ['仍在服役', 'Still serving'],
+  'us.option.still-posted': ['仍在派驻', 'Still posted'],
   'us.option.pending': ['待决／待审', 'Pending'],
   'us.option.final': ['已有最终递解令', 'Final order'],
   'us.option.passed': ['已通过', 'Passed'],

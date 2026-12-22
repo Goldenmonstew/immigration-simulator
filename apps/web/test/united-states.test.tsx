@@ -37,6 +37,7 @@ import {
   employmentFields,
   familyFields,
   feeFields,
+  marriageConditionFields,
   processFields,
   travelFields,
   tripFields,
@@ -2958,6 +2959,7 @@ const refused = (draft: UsDraft, field: string, answer: unknown) =>
 const enteredAnswers = [
   'military.separatedOn',
   'naturalization.aggravatedFelonyConvictedOn',
+  'conditions.marriage.overseasUntil',
   'travel.movedOn',
   'travel.addressReportedOn',
   'travel.replacementFiledOn',
@@ -2993,6 +2995,14 @@ const blankContexts: Record<string, UsDraft> = {
     pathway: 'US-CONDITIONS',
     conditional: 'investor',
     travel: { returnDocument: 'continuous-journey' },
+  }),
+  lateJointPetition: finished({
+    pathway: 'US-CONDITIONS',
+    conditional: 'marriage',
+    permanentResident: '2024-06-05',
+    conditions: {
+      marriage: { filing: 'joint', spouseJoins: false, overseasOrders: true },
+    },
   }),
   spouse: finished({ pathway: 'US-SPOUSE' }),
   travel: finished({
@@ -4956,7 +4966,7 @@ test('the gap summary names what to confirm about a posting (task 267)', () => {
     /^请确认条件居留身份没有终止：.*暂停计算。$/,
   );
   expect(missing(conditional, 'en')).toMatch(
-    /^Confirm that conditional residence .* U\.S\. military\.$/,
+    /^Confirm that conditional residence .* federal government orders\.$/,
   );
 });
 
@@ -4997,4 +5007,363 @@ test('the civil documents question says what does not count as missing (task 267
         locale,
       ),
     ).toContain(hint);
+});
+
+test.each(['reentry-permit', 'sb1'] as const)(
+  'a year abroad with %s is not listed as a missed green card limit (task 268)',
+  (document) => {
+    const draft = returningDraft('2025-10-01', {
+      returnDocument: document,
+      permitAppliedInUs: true,
+      permitBiometricsInUs: true,
+      sb1OutsideControl: 'cleared',
+    });
+    const pathway = pathwayOf(draft);
+    // Other conditions are still open, so the gap list is shown.
+    expect(pathway.status).toBe('UNKNOWN');
+    expect(returnDocument(draft).status).toBe('MET');
+    const gaps = gapRules(pathway).map(({ id }) => id);
+    expect(gaps).not.toContain('US-TIME-TRAVEL');
+    expect(gaps.length).toBeGreaterThan(0);
+    // The result page puts it with the conditions that do not apply.
+    const title = '绿卡作为返美证件的离境时限';
+    const groups = [
+      ...render(
+        <ResultView
+          country={us}
+          result={us.run(draft, 'zh-CN')}
+          draft={draft}
+        />,
+      ).matchAll(/<li[^>]*data-status="([^"]+)"><strong>([^<]+)<\/strong>/g),
+    ].filter(([, , name]) => name === title);
+    expect(groups.map(([, group]) => group)).toEqual(['NOT_APPLICABLE']);
+    // A comparison does not bring it back when the return date moves.
+    const later = us.whatif.apply(draft, {
+      ...us.whatif.initial(draft),
+      returnOn: '2026-12-01',
+    });
+    const diff = diffPathways(pathway, pathwayOf(later));
+    for (const group of [
+      diff.becameMet,
+      diff.becameUnmet,
+      diff.stillUnmet,
+      diff.becameInapplicable,
+    ])
+      expect(group.map(({ id }) => id)).not.toContain('US-TIME-TRAVEL');
+  },
+);
+
+// INA 216(g)(1) (SRC-079) and USCIS-PM 6.I.3(D) (SRC-297): orders abroad
+// suspend the I-751 filing period, here 2026-03-07 to 2026-06-04 (task 268).
+const lateJointDraft = (
+  answers: NonNullable<UsDraft['conditions']>['marriage'] = {},
+  simulationDate = '2026-12-22',
+): UsDraft => ({
+  ...conditionsDraft,
+  simulationDate,
+  permanentResident: '2024-06-05',
+  conditions: {
+    marriage: { ...conditionsDraft.conditions!.marriage, ...answers },
+  },
+});
+const filingPeriod = (draft: UsDraft, locale: 'zh-CN' | 'en' = 'zh-CN') =>
+  pathwayOf(draft, locale).checks.find(
+    ({ id }) => id === 'US-TIME-CONDITIONS-FILING',
+  )!;
+const postingAnswers = {
+  overseasOrders: true,
+  overseasFrom: '2025-01-01',
+  overseasUntil: 'still-posted',
+} as const;
+
+test('the I-751 posting question appears only once the joint period has passed (task 268)', () => {
+  const asked = (draft: UsDraft, locale: 'zh-CN' | 'en') => {
+    const html = render(
+      <UsFields
+        fields={marriageConditionFields}
+        values={{ ...draft.conditions?.marriage }}
+        prefix="us-conditions-marriage"
+        draft={draft}
+        errors={{}}
+        change={() => {}}
+      />,
+      locale,
+    );
+    return (['overseasOrders', 'overseasFrom', 'overseasUntil'] as const).map(
+      (name) => html.includes(`for="us-conditions-marriage-${name}"`),
+    );
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const at = (
+      on: string,
+      answers: Parameters<typeof lateJointDraft>[0],
+      extra: Partial<UsDraft> = {},
+    ) => asked({ ...lateJointDraft(answers, on), ...extra }, locale);
+    expect(at('2026-06-04', postingAnswers)).toEqual([false, false, false]);
+    expect(at('2026-06-05', postingAnswers)).toEqual([true, true, true]);
+    // The dates follow a Yes only.
+    expect(at('2026-06-05', {})).toEqual([true, false, false]);
+    expect(at('2026-06-05', { overseasOrders: false })).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    for (const filing of ['divorce', 'separate-child'] as const)
+      expect(at('2026-06-05', { ...postingAnswers, filing })).toEqual([
+        false,
+        false,
+        false,
+      ]);
+    // Dates still to enter in an earlier step hide it.
+    for (const extra of [
+      { permanentResident: undefined },
+      { permanentResident: '2024-06' },
+      { principalConditional: '' },
+    ])
+      expect(at('2026-06-05', postingAnswers, extra)).toEqual([
+        false,
+        false,
+        false,
+      ]);
+  }
+});
+
+test('posting answers travel in a link only while they are asked for (task 268)', () => {
+  const draft = lateJointDraft(postingAnswers);
+  expect(decodeDraft(us, encodeDraft(us, draft))).toEqual(draft);
+  expect(filingPeriod(draft).status).toBe('MET');
+  expect(pathwayOf(draft).earliestDate).toBe('2026-12-22');
+  const inPeriod = lateJointDraft(postingAnswers, '2026-04-01');
+  const linked = decodeDraft(us, encodeDraft(us, inPeriod))!;
+  for (const name of Object.keys(postingAnswers))
+    expect(linked.conditions?.marriage).not.toHaveProperty(name);
+  expect(filingPeriod(linked).status).toBe('MET');
+  // Links from before the question leave a refused reason to confirm.
+  const earlier = lateJointDraft({ lateFilingExcuse: 'barred' });
+  expect(decodeDraft(us, encodeDraft(us, earlier))).toEqual(earlier);
+  expect(filingPeriod(earlier).status).toBe('UNKNOWN');
+  expect(
+    filingPeriod(
+      lateJointDraft({ lateFilingExcuse: 'barred', overseasOrders: false }),
+    ).status,
+  ).toBe('NOT_MET');
+});
+
+test('a posting must end after it starts, while its dates are shown (task 268)', () => {
+  const step = usStepDefinitions.findIndex(
+    ({ title }) => title === 'conditions',
+  );
+  const errors = (answers: Parameters<typeof lateJointDraft>[0]) =>
+    us.validateStep({ ...lateJointDraft(answers), step });
+  const reversed = {
+    overseasOrders: true,
+    overseasFrom: '2026-10-01',
+    overseasUntil: '2026-09-30',
+  } as const;
+  expect(errors(reversed)).toEqual({
+    'us-conditions-marriage-overseasUntil': 'us.error.order',
+  });
+  expect(errors({ ...reversed, overseasUntil: 'still-posted' })).toEqual({});
+  expect(errors({ ...reversed, overseasOrders: false })).toEqual({});
+});
+
+test('the gap summary asks about a posting, then for its dates (task 268)', () => {
+  const missing = (draft: UsDraft, locale: 'zh-CN' | 'en') =>
+    firstSentence(
+      gapRules(pathwayOf(draft, locale)).find(
+        ({ id }) => id === 'US-TIME-CONDITIONS-FILING',
+      )!.explanation,
+      locale,
+    );
+  const asked = lateJointDraft();
+  expect(missing(asked, 'zh-CN')).toBe(
+    '请确认在递交期（2026-03-07 至 2026-06-04）内，你、一起递交的配偶或继父母是否奉美军或联邦政府命令驻外。',
+  );
+  expect(missing(asked, 'en')).toBe(
+    'Confirm whether you, the spouse filing with you or a stepparent was abroad on U.S. military or federal government orders during the filing period (2026-03-07 to 2026-06-04).',
+  );
+  const undated = lateJointDraft({ overseasOrders: true });
+  expect(missing(undated, 'zh-CN')).toBe(
+    '请补齐驻外的开始日和结束日，才能算出最后递交日。',
+  );
+  expect(missing(undated, 'en')).toBe(
+    'Enter when the posting started and ended so that the last filing day can be worked out.',
+  );
+});
+
+test('the policy page cites the suspended I-751 period and what to add abroad (task 268)', () => {
+  const rules = us.policy.rules['us.current-law-2026-11'];
+  expect(
+    rules
+      .find(({ id }) => id === 'US-TIME-CONDITIONS-FILING')!
+      .sources.map(({ srcId, locator }) => `${srcId} ${locator}`),
+  ).toEqual(
+    expect.arrayContaining([
+      'SRC-079 8 U.S.C. § 1186a(g)(1)',
+      'SRC-297 USCIS-PM 6.I.3(D)',
+      'SRC-297 I-751 Instructions p5, What Initial Evidence Is Required?, Exception',
+    ]),
+  );
+  // Petitions on time get the same note from the I-751 check.
+  expect(
+    rules
+      .find(({ id }) => id === 'US-C16-I751-FILING')!
+      .sources.map(({ locator }) => locator),
+  ).toContain(
+    'I-751 Instructions p5, What Initial Evidence Is Required?, Exception',
+  );
+});
+
+test('an earlier year abroad is not listed once the latest return was within a year (task 268)', () => {
+  const recent = returningDraft('2026-10-01');
+  const draft = {
+    ...recent,
+    trips: [
+      { departed: '2023-01-01', returned: '2024-06-01' },
+      ...recent.trips!,
+    ],
+    travel: { ...recent.travel, abandonment: 'pending' as const },
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const pathway = pathwayOf(draft, locale);
+    // Whether residence was abandoned is still open over every trip.
+    expect(gapRules(pathway).map(({ id }) => id)).toEqual([
+      'US-C22-RESIDENCE-INTENT',
+    ]);
+    expect(
+      pathway.checks.find(({ id }) => id === 'US-TIME-TRAVEL')!.explanation,
+    ).toContain(
+      locale === 'en'
+        ? 'are not assessed here'
+        : '更早的离境要看当时用什么证件',
+    );
+  }
+});
+
+// USCIS-PM 6.I.3(C)(1), fn. 25 (SRC-297), task 268.
+test('the deployed spouse question follows a joint petition the spouse has not joined (task 268)', () => {
+  const draft = (
+    answers: NonNullable<UsDraft['conditions']>['marriage'],
+  ): UsDraft => ({
+    ...conditionsDraft,
+    conditions: {
+      marriage: {
+        ...conditionsDraft.conditions!.marriage,
+        interviewRequirement: 'cleared',
+        ...answers,
+      },
+    },
+  });
+  const signature = (value: UsDraft) =>
+    pathwayOf(value).checks.find(({ id }) => id === 'US-C16-I751-FILING')!
+      .status;
+  for (const [answers, asked] of [
+    [{ spouseJoins: false }, true],
+    [{ spouseJoins: true }, false],
+    [{ spouseJoins: undefined }, false],
+    [{ spouseJoins: false, filing: 'divorce' }, false],
+    [{ spouseJoins: false, filing: undefined }, false],
+  ] as const) {
+    const value = draft({ ...answers, petitionerDeployed: true });
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const html = render(
+        <UsFields
+          fields={marriageConditionFields}
+          values={{ ...value.conditions!.marriage }}
+          prefix="us-conditions-marriage"
+          draft={value}
+          errors={{}}
+          change={() => {}}
+        />,
+        locale,
+      );
+      for (const key of [
+        'us.field.petitionerDeployed',
+        'us.hint.petitionerDeployed',
+      ] as const)
+        expect(html.includes(t(key, locale)), key).toBe(asked);
+    }
+    const linked = decodeDraft(us, encodeDraft(us, value))!;
+    expect(linked.conditions?.marriage?.petitionerDeployed).toBe(
+      asked ? true : undefined,
+    );
+  }
+  expect(
+    signature(draft({ spouseJoins: false, petitionerDeployed: true })),
+  ).toBe('MET');
+  expect(
+    signature(draft({ spouseJoins: false, petitionerDeployed: false })),
+  ).toBe('NOT_MET');
+  // Links from before the question leave it to confirm.
+  expect(signature(draft({ spouseJoins: false }))).toBe('UNKNOWN');
+  const rules = us.policy.rules['us.current-law-2026-11'];
+  expect(
+    rules
+      .find(({ id }) => id === 'US-C16-I751-FILING')!
+      .sources.map(({ locator }) => locator),
+  ).toContain('USCIS-PM 6.I.3(C)(1), fn. 25');
+});
+
+test('the gap summary names the interview, with what else the I-751 lacks (task 268)', () => {
+  const missing = (
+    answers: NonNullable<UsDraft['conditions']>['marriage'],
+    locale: 'zh-CN' | 'en',
+  ) =>
+    firstSentence(
+      gapRules(
+        pathwayOf(
+          {
+            ...conditionsDraft,
+            conditions: {
+              marriage: { ...conditionsDraft.conditions!.marriage, ...answers },
+            },
+          },
+          locale,
+        ),
+      ).find(({ id }) => id === 'US-C16-I751-FILING')!.explanation,
+      locale,
+    );
+  for (const [answers, zh, en] of [
+    [
+      {},
+      '请确认面谈要求已满足或获免。',
+      'Confirm that the interview requirement has been met or waived.',
+    ],
+    [
+      { spouseJoins: false },
+      '请确认面谈要求已满足或获免；请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。',
+      'Confirm that the interview requirement has been met or waived; confirm whether the spouse who has not signed is a U.S. citizen deployed abroad on active duty with the U.S. armed forces.',
+    ],
+    [
+      { spouseJoins: false, interviewRequirement: 'barred' },
+      '面谈要求没有满足，也没有获免；联名递交须有配偶签名。',
+      'The interview requirement has not been met or waived; a joint petition needs the spouse’s signature.',
+    ],
+    [
+      {
+        spouseJoins: false,
+        petitionerDeployed: false,
+        interviewRequirement: 'cleared',
+      },
+      '联名递交须有配偶签名。',
+      'A joint petition needs the spouse’s signature.',
+    ],
+    [
+      { finalRemovalOrder: true, interviewRequirement: 'cleared' },
+      '已有最终递解令。',
+      'There is a final removal order.',
+    ],
+    [
+      {
+        filing: 'divorce',
+        waiverBasis: 'barred',
+        interviewRequirement: 'cleared',
+      },
+      '单独递交或申请豁免的，须证明依据成立。',
+      'A separate petition or waiver needs evidence of its basis.',
+    ],
+  ] as const) {
+    expect(missing(answers, 'zh-CN')).toBe(zh);
+    expect(missing(answers, 'en')).toBe(en);
+  }
 });

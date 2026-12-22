@@ -530,6 +530,15 @@ function checkStep(draft: UsDraft, step: number, submitting: boolean): Errors {
         period.to,
       ),
     );
+  if (title === 'conditions') {
+    const posting = activeUnitedStatesAnswers(draft).conditions?.marriage;
+    checkOrder(
+      errors,
+      'us-conditions-marriage-overseasUntil',
+      posting?.overseasFrom,
+      posting?.overseasUntil,
+    );
+  }
   if (title === 'employment') {
     const order = draft.employment?.permRecruitment?.stateJobOrder;
     checkOrder(

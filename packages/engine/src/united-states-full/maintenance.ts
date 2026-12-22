@@ -22,6 +22,7 @@ import {
 } from './check';
 import type { Answer } from './check';
 import type {
+  UsConditionsAnswers,
   UsFullRequest,
   UsInvestmentAnswers,
   UsTravelAnswers,
@@ -48,7 +49,138 @@ export function jobsCheck(a?: UsInvestmentAnswers) {
   return all(count, hours, regional);
 }
 
-export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
+const { photos, fingerprintCards, fingerprintMinAge, fingerprintMaxAge } =
+  v.i751OverseasItems.value;
+/** What people living abroad on orders add to Form I-751. */
+const overseasItems = [
+  `请愿人和随同家属每人须附 ${photos} 张护照照片；${fingerprintMinAge} 至 ${fingerprintMaxAge} 岁的，每人另附 ${fingerprintCards} 张 FD-258 指纹卡。`,
+  `include ${photos} passport-style photos for the petitioner and each dependent, and ${fingerprintCards} fingerprint cards (Form FD-258) for each of them aged ${fingerprintMinAge} to ${fingerprintMaxAge}.`,
+];
+
+/**
+ * Whether orders abroad keep a joint I-751 on time after its usual period.
+ * They suspend the period (INA 216(g)(1)), and USCIS starts it on the return
+ * (USCIS-PM 6.I.3(D)). Orders that began before the period give the same last
+ * day either way. Orders that began inside it leave the days in between open.
+ * People who live abroad on the orders when they file add the form's items.
+ */
+export function overseasFiling(
+  a: NonNullable<UsConditionsAnswers['marriage']>,
+  period: { opens: IsoDate; closes: IsoDate; receipt: IsoDate },
+  lastDay: (day: IsoDate) => IsoDate,
+): {
+  onTime: Answer;
+  detail?: [zh: string, en: string];
+  sources?: SourceRef[];
+} {
+  const { opens, closes, receipt } = period;
+  const { overseasFrom: from, overseasUntil: until } = a;
+  const days = legacy.conditionsWindowDays.value;
+  if (a.overseasOrders === false) return { onTime: false };
+  if (a.overseasOrders === undefined)
+    return {
+      onTime: undefined,
+      detail: [
+        `请确认在递交期（${opens} 至 ${closes}）内，你、一起递交的配偶或继父母是否奉美军或联邦政府命令驻外。驻外期间，I-751 的 ${days} 天递交期暂停计算（INA 216(g)(1)）。`,
+        `Confirm whether you, the spouse filing with you or a stepparent was abroad on U.S. military or federal government orders during the filing period (${opens} to ${closes}). The ${days}-day period for Form I-751 is suspended during such a posting (INA 216(g)(1)).`,
+      ],
+    };
+  if (
+    (from && from > closes) ||
+    (until && until !== 'still-posted' && until < opens)
+  )
+    return {
+      onTime: false,
+      detail: [
+        `所填驻外时间没有落在递交期（${opens} 至 ${closes}）内，期限不变。逾期递交须证明有正当理由。`,
+        `The posting dates fall outside the filing period (${opens} to ${closes}), so the deadline does not change. A late petition needs good cause.`,
+      ],
+    };
+  const posted = until && (until === 'still-posted' || receipt <= until);
+  const items = posted
+    ? [
+        `奉令住在境外的，递交时${overseasItems[0]}`,
+        ` If you live abroad on the orders when you file, ${overseasItems[1]}`,
+      ]
+    : ['', ''];
+  const sources = posted ? v.i751OverseasItems.sources : undefined;
+  if (from && until === 'still-posted')
+    return {
+      onTime: true,
+      detail: [
+        `驻外期间 ${days} 天的递交期暂停计算，也可以在驻外期间递交（INA 216(g)(1)）。${items[0]}`,
+        `The ${days}-day filing period is suspended during the posting, and the petition can be filed during it (INA 216(g)(1)).${items[1]}`,
+      ],
+      sources,
+    };
+  const latest =
+    until && until !== 'still-posted' ? addDays(until, days) : undefined;
+  if (latest && receipt > lastDay(latest))
+    return {
+      onTime: false,
+      detail: [
+        `算上驻外期间的暂停，递交期也已在 ${lastDay(latest)} 结束。逾期递交须证明有正当理由。`,
+        `Even allowing for the posting, the filing period ended on ${lastDay(latest)}. A late petition needs good cause.`,
+      ],
+    };
+  if (!latest || !from)
+    return {
+      onTime: undefined,
+      detail: [
+        `请补齐驻外的开始日和结束日，才能算出最后递交日。驻外期间，I-751 的 ${days} 天递交期暂停计算（INA 216(g)(1)）。`,
+        `Enter when the posting started and ended so that the last filing day can be worked out. The ${days}-day period for Form I-751 is suspended during the posting (INA 216(g)(1)).`,
+      ],
+    };
+  // Days of the period that had run before the orders.
+  const used = Math.max(0, daysBetween(opens, from));
+  const last = lastDay(addDays(latest, -used));
+  return receipt <= last
+    ? {
+        onTime: true,
+        detail: [
+          `递交期在驻外期间暂停，返美或离职后继续计算，最晚到 ${last}（INA 216(g)(1)）。${items[0]}`,
+          `The filing period was suspended during the posting and runs again after the return or the end of service, until ${last} (INA 216(g)(1)).${items[1]}`,
+        ],
+        sources,
+      }
+    : {
+        onTime: undefined,
+        detail: [
+          `请向 USCIS 确认最后递交日是 ${last} 还是 ${lastDay(latest)}。驻外前递交期已过了 ${used} 天：法条从那里接着算，得出前一个日子（INA 216(g)(1)）；USCIS 政策手册从返美或离职后才开始算，得出后一个。`,
+          `Confirm with USCIS whether the last filing day is ${last} or ${lastDay(latest)}. ${used} days of the period had run before the posting. The statute counts on from there, which gives the earlier date (INA 216(g)(1)). The USCIS Policy Manual starts the period after the return or the end of service, which gives the later one.`,
+        ],
+      };
+}
+
+/** The interview first. Gap lists show one sentence, so the rest joins it. */
+function withInterview(
+  interview: Answer,
+  other?: [zh: string, en: string],
+): [zh: string, en: string] {
+  const [zh, en] =
+    interview === false
+      ? [
+          '面谈要求没有满足，也没有获免',
+          'The interview requirement has not been met or waived',
+        ]
+      : [
+          '请确认面谈要求已满足或获免',
+          'Confirm that the interview requirement has been met or waived',
+        ];
+  return other
+    ? [
+        `${zh}；${other[0]}`,
+        `${en}; ${other[1][0].toLowerCase()}${other[1].slice(1)}`,
+      ]
+    : [`${zh}。`, `${en}.`];
+}
+
+export function conditionChecks(
+  request: UsFullRequest,
+  decision: IsoDate,
+  /** The filing period check already lists what to add abroad. */
+  itemsListed: boolean,
+) {
   const check = checksFor(request);
   if (request.conditional === 'investor') {
     const a = request.conditions?.investor;
@@ -134,10 +266,12 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
       ? married <= lpr &&
         lpr < afterYears(married, legacy.conditionalYears.value)
       : undefined;
-  const filing = all(
-    not(a?.finalRemovalOrder),
+  const unsigned = a?.filing === 'joint' && a.spouseJoins === false;
+  const basis =
     a?.filing === 'joint'
-      ? a.spouseJoins
+      ? unsigned
+        ? a.petitionerDeployed
+        : a.spouseJoins
       : a?.filing === 'separate-child'
         ? any(
             request.separatePetition,
@@ -150,8 +284,54 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
           )
         : a?.filing
           ? reviewed(a.waiverBasis)
-          : undefined,
-  );
+          : undefined;
+  const filing = all(not(a?.finalRemovalOrder), basis);
+  const interview = reviewed(a?.interviewRequirement);
+  const petition = all(filing, interview);
+  const deployed: [zh: string, en: string] | undefined =
+    !unsigned || petition === false
+      ? undefined
+      : a.petitionerDeployed
+        ? [
+            '须附上配偶派驻境外的证明，以及表格说明要求的证据。请愿配偶是美国公民、随美军现役派驻境外的，没有其签名的 I-751 也会受理。',
+            'Include evidence of your spouse’s assignment abroad and the evidence the form instructions require. USCIS accepts Form I-751 without the signature of a U.S. citizen petitioner deployed on active duty with the U.S. armed forces.',
+          ]
+        : [
+            '请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。是的话，附上派驻证明，没有其签名的 I-751 也会受理；不是的话，联名递交须有配偶签名。',
+            'Confirm whether the spouse who has not signed is a U.S. citizen deployed abroad on active duty with the U.S. armed forces. If so, USCIS accepts Form I-751 without that signature, with evidence of the assignment. If not, a joint petition needs the spouse’s signature.',
+          ];
+  const waivers: [zh: string, en: string] = [
+    '死亡、最终离婚或撤销、家暴或极端残忍、以及条件居留期间出现的极端困难各有不同举证条件。',
+    'Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.',
+  ];
+  // What the petition lacks besides the interview.
+  const other: [zh: string, en: string] | undefined =
+    deployed ??
+    (filing
+      ? undefined
+      : a?.finalRemovalOrder
+        ? ['已有最终递解令。', 'There is a final removal order.']
+        : !basis
+          ? a?.filing === 'joint'
+            ? [
+                '联名递交须有配偶签名。',
+                'A joint petition needs the spouse’s signature.',
+              ]
+            : [
+                `单独递交或申请豁免的，须证明依据成立。${waivers[0]}`,
+                `A separate petition or waiver needs evidence of its basis. ${waivers[1]}`,
+              ]
+          : interview === false
+            ? undefined
+            : [
+                '请确认没有最终递解令。',
+                'Confirm that there is no final removal order.',
+              ]);
+  const [zh, en] = interview
+    ? (other ?? waivers)
+    : withInterview(interview, other);
+  // A petition filed on time is not asked about orders abroad.
+  const items = a?.filing === 'joint' && !itemsListed;
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
@@ -170,13 +350,19 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
       'C16-I751-FILING',
       'I-751 联名、单独递交或豁免',
       'I-751 joint filing, separate child petition or waiver',
-      all(filing, reviewed(a?.interviewRequirement)),
-      s.marriageWaiver,
-      'PD-274',
+      petition,
       [
-        '死亡、最终离婚或撤销、家暴或极端残忍、以及条件居留期间出现的极端困难各有不同举证条件。',
-        'Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.',
+        ...s.marriageWaiver,
+        ...(deployed ? s.deployedPetitioner : []),
+        ...(items ? v.i751OverseasItems.sources : []),
       ],
+      'PD-274',
+      items
+        ? [
+            `${zh}只有奉美军或联邦政府命令住在境外的人，递交时要多交两样：${overseasItems[0]}`,
+            `${en} Only if you live abroad on U.S. military or federal government orders when you file, ${overseasItems[1]}`,
+          ]
+        : [zh, en],
       checkStatus(filing),
     ),
   ];
@@ -214,26 +400,35 @@ export function usesUsOfficialOrders(request: ReturnFacts) {
   );
 }
 
-/** Every absence under a year, or the latest one excepted by official orders. */
+/**
+ * Whether the latest absence was under a year or excepted by official orders.
+ * The documents used for earlier returns are not known.
+ */
 export function absenceLimit(request: ReturnFacts): {
   met: Answer;
   detail?: [zh: string, en: string];
+  sources?: SourceRef[];
 } {
   const trips = residentTrips(request) ?? [];
   const latest = latestReturn(trips);
-  const met = all(
-    ...trips.map((trip) =>
-      !yearAway(trip)
-        ? true
-        : trip === latest && usesUsOfficialOrders(request)
-          ? request.travel?.officialOrders
-          : false,
-    ),
-  );
-  if (met === false || !latest || !yearAway(latest)) return { met };
   const years = legacy.greenCardReturnYears.value;
+  if (!latest || !yearAway(latest))
+    return {
+      met: true,
+      detail: trips.some(yearAway)
+        ? [
+            `最近一次离境不满 ${years} 年，持有效、未过期的绿卡可凭卡返美。更早的离境要看当时用什么证件返美，这里不判断。`,
+            `The latest trip was under ${years} year, so a valid, unexpired green card can be used to return. Earlier trips depend on the document used at the time and are not assessed here.`,
+          ]
+        : undefined,
+    };
+  const met = usesUsOfficialOrders(request)
+    ? request.travel?.officialOrders
+    : false;
+  if (met === false) return { met };
   return {
     met,
+    sources: s.officialOrders,
     detail: met
       ? [
           `最近一次离境属于美国政府派驻的例外（8 CFR 211.1(a)(6)），满 ${years} 年也可凭绿卡返美。`,
@@ -268,8 +463,8 @@ function officialOrdersFinding(request: UsFullRequest): {
     return {
       sources: [...s.officialOrders, ...s.conditionalStatus],
       detail: [
-        '请确认条件居留身份没有终止：I-751 或 I-829 已按时递交；或者夫妻一方是美军，在海外现役期间 I-751 的递交期限暂停计算。属于美国政府派驻的例外，条件绿卡过期本身不妨碍返美。',
-        'Confirm that conditional residence has not ended: Form I-751 or I-829 was filed on time, or the I-751 filing period is suspended while either spouse is on active duty abroad with the U.S. military. The exception for U.S. government postings applies, so the expired card itself does not prevent the return.',
+        '请确认条件居留身份没有终止：I-751 或 I-829 已按时递交；或者你、配偶或继父母奉美军或联邦政府命令驻外，I-751 的递交期在驻外期间暂停计算。属于美国政府派驻的例外，条件绿卡过期本身不妨碍返美。',
+        'Confirm that conditional residence has not ended: Form I-751 or I-829 was filed on time, or the I-751 filing period is suspended while you, your spouse or a stepparent is abroad on U.S. military or federal government orders. The exception for U.S. government postings applies, so the expired card itself does not prevent the return.',
       ],
     };
   return {

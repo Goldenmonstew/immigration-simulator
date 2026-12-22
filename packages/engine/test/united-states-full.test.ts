@@ -3,6 +3,7 @@ import {
   entrySuspensionDate,
   evaluateUnitedStates,
   evaluateUnitedStatesFull,
+  usesUsOverseasOrders,
 } from '../src';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type {
@@ -1183,7 +1184,11 @@ describe('residence documents and qualifying categories', () => {
         admission,
       },
     };
-    expect(condition(permit, 'TIME-TRAVEL').status).toBe('NOT_MET'); // pilot's green-card-alone check
+    // The limit is for the green card alone (task 268).
+    expect(condition(permit, 'TIME-TRAVEL')).toMatchObject({
+      status: 'MET',
+      applicable: false,
+    });
     expect(condition(permit, 'C22-RETURN-DOCUMENT').status).toBe('MET');
     expect(path(permit).status).toBe('MET');
   });
@@ -5361,7 +5366,9 @@ describe('filing and evidence exceptions', () => {
     ] as const) {
       const request = {
         ...online,
-        conditions: { marriage: { ...marriage, lateFilingExcuse } },
+        conditions: {
+          marriage: { ...marriage, overseasOrders: false, lateFilingExcuse },
+        },
       };
       expect(condition(request, 'TIME-CONDITIONS-FILING').status).toBe(status);
       expect(path(request)).toMatchObject({ status, approvalStatus: status });
@@ -11323,17 +11330,44 @@ describe('returning on U.S. government orders (task 267)', () => {
       expect(names(answer)).toBeGreaterThanOrEqual(3);
   });
 
-  test('the exception covers the latest absence, not an earlier one', () => {
-    const request = returning(oneYear, { officialOrders: true });
-    const earlier = {
-      ...request,
-      trips: [
-        ...request.trips!,
-        { departed: '2020-01-01', returned: '2021-01-01' },
-      ],
+  // The questionnaire asks which document the latest return used, not earlier
+  // ones (task 268).
+  test('the absence limit looks at the latest return only', () => {
+    const earlier = { departed: '2020-01-01', returned: '2021-06-01' };
+    const status = (request: UsFullRequest) =>
+      condition(request, 'TIME-TRAVEL').status;
+    const limit = (departed: string, officialOrders?: boolean) => {
+      const request = returning(departed, { officialOrders });
+      const trips = [...request.trips!, earlier];
+      const both = [trips, [...trips].reverse()].map((order) =>
+        status({ ...request, trips: order }),
+      );
+      expect(both[0]).toBe(both[1]);
+      expect(both[0]).toBe(status(request));
+      return both[0];
     };
-    expect(condition(earlier, 'C22-RETURN-DOCUMENT').status).toBe('MET');
-    expect(condition(earlier, 'TIME-TRAVEL').status).toBe('NOT_MET');
+    expect(limit(underYear)).toBe('MET');
+    expect(limit(oneYear)).toBe('UNKNOWN');
+    expect(limit(oneYear, true)).toBe('MET');
+    expect(limit(oneYear, false)).toBe('NOT_MET');
+    const request = returning(underYear, {});
+    const long = { ...request, trips: [earlier, ...request.trips!] };
+    const [zh, en] = explained(long, 'TIME-TRAVEL');
+    expect(zh).toContain('更早的离境要看当时用什么证件返美，这里不判断。');
+    expect(en).toContain('Earlier trips depend on the document used');
+    // Without an earlier year abroad the text stays as it was.
+    expect(explained(request, 'TIME-TRAVEL')[0]).toMatch(/^每次离境不满 1 年/);
+    // The other checks still read every trip.
+    const naturalize = (trips: UsFullRequest['trips']) =>
+      condition(
+        { ...n, permanentResident: '2018-03-01', trips },
+        'TIME-CONTINUOUS-RESIDENCE',
+      ).status;
+    const recent = { departed: '2023-01-01', returned: '2024-06-01' };
+    expect(naturalize([recent])).toBe('NOT_MET');
+    expect(
+      naturalize([recent, { departed: '2026-06-01', returned: '2026-07-01' }]),
+    ).toBe('NOT_MET');
   });
 
   test('both languages say what to confirm, or what the exception allows', () => {
@@ -11419,5 +11453,545 @@ describe('National Visa Center and medical exam reminders (task 267)', () => {
     const [zh, en] = texts('C36-HEALTH');
     expect(zh.explanation).toContain('并在面谈日之前做完。');
     expect(en.explanation).toContain('complete it before the interview date.');
+  });
+});
+
+test.each(['reentry-permit', 'sb1', 'continuous-journey', 'none'] as const)(
+  'the limit for the green card alone does not apply to a return on %s (task 268)',
+  (returnDocument) => {
+    for (const departed of ['2025-07-01', '2026-06-01']) {
+      const request: UsFullRequest = {
+        ...t,
+        trips: [{ departed, returned: '2026-07-01' }],
+        travel: {
+          ...travel,
+          admission,
+          returnDocument,
+          permitAppliedInUs: true,
+          permitBiometricsInUs: true,
+          sb1OutsideControl: 'cleared',
+          continuousJourneyStartedInTime: true,
+        },
+      };
+      expect(condition(request, 'TIME-TRAVEL')).toMatchObject({
+        status: 'MET',
+        applicable: false,
+      });
+      // The document's own condition still decides the pathway.
+      const document = returnDocument === 'none' ? 'NOT_MET' : 'MET';
+      expect(condition(request, 'C22-RETURN-DOCUMENT').status).toBe(document);
+      expect(path(request).status).toBe(document);
+      for (const other of ['green-card', undefined] as const) {
+        const limit = condition(
+          {
+            ...request,
+            travel: {
+              ...request.travel,
+              returnDocument: other,
+              officialOrders: false,
+            },
+          },
+          'TIME-TRAVEL',
+        );
+        expect(limit.applicable).toBeUndefined();
+        expect(limit.status).toBe(
+          departed === '2025-07-01' ? 'NOT_MET' : 'MET',
+        );
+      }
+    }
+  },
+);
+
+// INA 216(g)(1) (SRC-079) suspends the I-751 period during service abroad.
+// USCIS-PM 6.I.3(D) (SRC-297) applies it to civilian federal workers and
+// starts the period on the return.
+describe('orders abroad suspend the joint I-751 period (task 268)', () => {
+  // The period is 2026-03-07 to 2026-06-04.
+  const opens = '2026-03-07';
+  const closes = '2026-06-04';
+  const late = (
+    simulationDate: string,
+    answers: Partial<NonNullable<UsConditionsAnswers['marriage']>>,
+    extra: Partial<UsFullRequest> = {},
+  ): UsFullRequest => ({
+    ...conditions,
+    simulationDate,
+    permanentResident: '2024-06-05',
+    conditions: {
+      marriage: {
+        ...marriage,
+        overseasOrders: true,
+        lateFilingExcuse: 'barred',
+        ...answers,
+      },
+    },
+    fees: { channel: 'online', relief: 'none' },
+    ...extra,
+  });
+  const timing = (request: UsFullRequest) =>
+    condition(request, 'TIME-CONDITIONS-FILING').status;
+
+  test.each([
+    // Still posted: only a start by the last day of the period suspends it.
+    ['2025-01-01', 'still-posted', '2026-12-22', 'MET'],
+    [closes, 'still-posted', '2026-12-22', 'MET'],
+    ['2026-06-05', 'still-posted', '2026-12-22', 'NOT_MET'],
+    [undefined, 'still-posted', '2026-12-22', 'UNKNOWN'],
+    // Posted before the period: all 90 days follow the return.
+    ['2025-01-01', '2026-09-30', '2026-12-29', 'MET'],
+    ['2025-01-01', '2026-09-30', '2026-12-30', 'NOT_MET'],
+    [opens, '2026-09-30', '2026-12-29', 'MET'],
+    // A posting still to end keeps the period suspended.
+    ['2025-01-01', '2027-03-01', '2026-12-22', 'MET'],
+    // Posted after 30 of the 90 days: 60 are left under the statute, while the
+    // manual starts the period on the return.
+    ['2026-04-06', '2026-09-30', '2026-11-29', 'MET'],
+    ['2026-04-06', '2026-09-30', '2026-11-30', 'UNKNOWN'],
+    ['2026-04-06', '2026-09-30', '2026-12-29', 'UNKNOWN'],
+    ['2026-04-06', '2026-09-30', '2026-12-30', 'NOT_MET'],
+    // Over before the period.
+    ['2025-01-01', '2026-03-06', '2026-06-05', 'NOT_MET'],
+    ['2025-01-01', opens, '2026-06-05', 'MET'],
+    ['2025-01-01', opens, '2026-06-06', 'NOT_MET'],
+    // A missing date matters only where it can change the answer.
+    [undefined, '2026-09-30', '2026-12-29', 'UNKNOWN'],
+    [undefined, '2026-09-30', '2026-12-30', 'NOT_MET'],
+    ['2025-01-01', undefined, '2026-12-22', 'UNKNOWN'],
+    ['2026-06-05', undefined, '2026-12-22', 'NOT_MET'],
+  ] as const)(
+    'posted from %s until %s, filing on %s is %s',
+    (overseasFrom, overseasUntil, on, status) => {
+      const request = late(on, { overseasFrom, overseasUntil });
+      expect(timing(request)).toBe(status);
+      const result = path(request);
+      expect(result.status).toBe(status);
+      expect(result.earliestDate).toBe(status === 'MET' ? on : undefined);
+      // On time, it needs no accepted reason for filing late.
+      expect(
+        result.checks.some(({ id }) => id === 'US-CONDITIONS-SPECIAL-TIMING'),
+      ).toBe(status !== 'MET');
+    },
+  );
+
+  test('an accepted reason, No and no answer', () => {
+    const on = '2026-12-22';
+    for (const [overseasOrders, lateFilingExcuse, status] of [
+      [undefined, 'barred', 'UNKNOWN'],
+      [undefined, undefined, 'UNKNOWN'],
+      [undefined, 'cleared', 'MET'],
+      [false, 'barred', 'NOT_MET'],
+      [false, undefined, 'UNKNOWN'],
+      [false, 'cleared', 'MET'],
+      [true, 'cleared', 'MET'],
+    ] as const)
+      expect(
+        timing(late(on, { overseasOrders, lateFilingExcuse })),
+        `${overseasOrders} ${lateFilingExcuse}`,
+      ).toBe(status);
+  });
+
+  test('a last day on a weekend moves for paper filings only', () => {
+    // 90 days after 2026-10-04 is Saturday 2027-01-02.
+    const answers = {
+      overseasFrom: '2025-01-01',
+      overseasUntil: '2026-10-04',
+    } as const;
+    const paper = { fees: { channel: 'paper', relief: 'none' } } as const;
+    expect(timing(late('2027-01-02', answers))).toBe('MET');
+    expect(timing(late('2027-01-04', answers))).toBe('NOT_MET');
+    expect(timing(late('2027-01-04', answers, paper))).toBe('MET');
+    expect(timing(late('2027-01-05', answers, paper))).toBe('NOT_MET');
+  });
+
+  test('it is asked only about a joint I-751 past its usual period', () => {
+    const posted = {
+      overseasFrom: '2025-01-01',
+      overseasUntil: 'still-posted',
+    } as const;
+    expect(usesUsOverseasOrders(late('2026-06-05', posted))).toBe(true);
+    const others = [
+      late(closes, posted),
+      late('2026-12-22', { ...posted, filing: 'divorce' }),
+      late('2026-12-22', posted, { separatePetition: true }),
+      late('2026-12-22', posted, {
+        conditional: 'investor',
+        conditions: { investor },
+      }),
+      late('2026-12-22', posted, { conditional: 'none' }),
+    ];
+    for (const request of others)
+      expect(usesUsOverseasOrders(request)).toBe(false);
+    // Form I-829 has no such rule: a late one still needs an accepted reason.
+    const i829Late = late('2026-12-22', posted, {
+      conditional: 'investor',
+      conditions: {
+        marriage: { ...marriage, ...posted, overseasOrders: true },
+        investor: { ...investor, lateFilingExcuse: 'barred' },
+      },
+      fees: { channel: 'paper', relief: 'none' },
+    });
+    expect(timing(i829Late)).toBe('NOT_MET');
+  });
+
+  test('both languages give the same dates and put what is missing first', () => {
+    const texts = (request: UsFullRequest) => {
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...request, locale }),
+      );
+      expectSameFigures(zh, en);
+      return [zh, en].map(
+        (result) =>
+          result.columns[0].pathways[0].checks.find(
+            ({ id }) => id === 'US-TIME-CONDITIONS-FILING',
+          )!.explanation,
+      );
+    };
+    const [asked, askedEn] = texts(
+      late('2026-12-22', { overseasOrders: undefined }),
+    );
+    expect(asked).toMatch(/^请确认在递交期（2026-03-07 至 2026-06-04）内/);
+    expect(askedEn).toMatch(/^Confirm whether you, the spouse filing with you/);
+    const [open, openEn] = texts(
+      late('2026-12-10', {
+        overseasFrom: '2026-04-06',
+        overseasUntil: '2026-09-30',
+      }),
+    );
+    expect(open).toMatch(
+      /^请向 USCIS 确认最后递交日是 2026-11-29 还是 2026-12-29。.*30 天/,
+    );
+    expect(openEn).toMatch(
+      /^Confirm with USCIS whether the last filing day is 2026-11-29 or 2026-12-29\. 30 days/,
+    );
+    const [dates, datesEn] = texts(late('2026-12-22', {}));
+    expect(dates).toMatch(/^请补齐驻外的开始日和结束日/);
+    expect(datesEn).toMatch(/^Enter when the posting started and ended/);
+    const [timely, timelyEn] = texts(
+      late('2026-12-22', {
+        overseasFrom: '2025-01-01',
+        overseasUntil: '2026-09-30',
+      }),
+    );
+    expect(timely).toContain('最晚到 2026-12-29');
+    expect(timelyEn).toContain('until 2026-12-29');
+    // A posting outside the period leaves the usual last day.
+    for (const [overseasFrom, overseasUntil] of [
+      ['2025-01-01', '2026-03-06'],
+      ['2026-06-05', '2026-09-30'],
+    ] as const) {
+      const [outside, outsideEn] = texts(
+        late('2026-12-22', { overseasFrom, overseasUntil }),
+      );
+      expect(outside).toContain('期限不变');
+      expect(outsideEn).toContain('the deadline does not change');
+    }
+    // No, or an accepted reason, leaves the texts as they were.
+    for (const answers of [
+      { overseasOrders: false },
+      { overseasOrders: undefined, lateFilingExcuse: 'cleared' },
+    ] as const)
+      for (const text of texts(late('2026-12-22', answers)))
+        expect(text).not.toMatch(/216\(g\)/);
+  });
+
+  // I-751 Instructions p5 (SRC-297): what people living abroad on orders add.
+  test.each([
+    [{ overseasFrom: '2025-01-01', overseasUntil: 'still-posted' }, true],
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2027-03-01' }, true],
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2026-12-22' }, true],
+    // Back in the United States, or not known to be abroad on orders.
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2026-12-21' }, false],
+    [{ overseasFrom: '2026-04-06', overseasUntil: '2026-09-30' }, false],
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2026-09-01' }, false],
+    [{ overseasFrom: '2026-06-05', overseasUntil: 'still-posted' }, false],
+    [{ overseasFrom: '2025-01-01' }, false],
+    [{ overseasOrders: undefined }, false],
+    [{ overseasOrders: false }, false],
+  ] as const)(
+    'the photos and fingerprint cards with %o: %s',
+    (answers, shown) => {
+      const request = late('2026-12-22', answers);
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...request, locale }),
+      );
+      expectSameFigures(zh, en);
+      const [check, checkEn] = [zh, en].map((result) =>
+        result.columns[0].pathways[0].checks.find(
+          ({ id }) => id === 'US-TIME-CONDITIONS-FILING',
+        )!,
+      );
+      expect(
+        check.explanation.includes(
+          '每人须附 2 张护照照片；14 至 79 岁的，每人另附 2 张 FD-258 指纹卡。',
+        ),
+      ).toBe(shown);
+      expect(
+        checkEn.explanation.includes(
+          ' include 2 passport-style photos for the petitioner and each dependent, and 2 fingerprint cards (Form FD-258) for each of them aged 14 to 79.',
+        ),
+      ).toBe(shown);
+      expect(
+        check.sources.some(({ locator }) =>
+          locator.startsWith('I-751 Instructions p5'),
+        ),
+      ).toBe(shown);
+      // Otherwise the general note is in the I-751 check, never in both.
+      expect(general(request)).toEqual([!shown, !shown, !shown]);
+    },
+  );
+
+  /** Whether the general note is shown in Chinese and English, and cited. */
+  const general = (request: UsFullRequest) => {
+    const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({
+        ...request,
+        locale,
+      }).columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'US-C16-I751-FILING',
+      )!,
+    );
+    return [
+      zh.explanation.endsWith(
+        '。只有奉美军或联邦政府命令住在境外的人，递交时要多交两样：请愿人和随同家属每人须附 2 张护照照片；14 至 79 岁的，每人另附 2 张 FD-258 指纹卡。',
+      ),
+      en.explanation.endsWith(
+        '. Only if you live abroad on U.S. military or federal government orders when you file, include 2 passport-style photos for the petitioner and each dependent, and 2 fingerprint cards (Form FD-258) for each of them aged 14 to 79.',
+      ),
+      en.sources.some(({ locator }) =>
+        locator.startsWith('I-751 Instructions p5'),
+      ),
+    ];
+  };
+
+  test('a joint petition on time gets the general note, others do not', () => {
+    const shown = [true, true, true];
+    for (const on of [opens, closes])
+      expect(general(late(on, { overseasOrders: undefined }))).toEqual(shown);
+    // Whatever the check itself says first.
+    for (const answers of [
+      { interviewRequirement: undefined },
+      { spouseJoins: false },
+      { spouseJoins: false, petitionerDeployed: true },
+      { finalRemovalOrder: true },
+    ])
+      expect(general(late(closes, answers))).toEqual(shown);
+    for (const filing of ['divorce', 'separate-child', undefined] as const)
+      expect(general(late(closes, { filing }))).toEqual([false, false, false]);
+  });
+});
+
+// USCIS-PM 6.I.3(C)(1), fn. 25 (SRC-297): for a U.S. citizen petitioner
+// deployed on active duty, USCIS accepts Form I-751 without their signature.
+describe('a joint I-751 without the signature of a deployed spouse (task 268)', () => {
+  const joint = (
+    answers: Partial<NonNullable<UsConditionsAnswers['marriage']>>,
+  ): UsFullRequest => ({
+    ...conditions,
+    conditions: { marriage: { ...marriage, ...answers } },
+  });
+  const signing = (request: UsFullRequest) =>
+    condition(request, 'C16-I751-FILING');
+
+  test.each([
+    // spouse joins, deployed, final removal order, result
+    [true, undefined, false, 'MET'],
+    [true, false, false, 'MET'],
+    [undefined, true, false, 'UNKNOWN'],
+    [false, true, false, 'MET'],
+    [false, false, false, 'NOT_MET'],
+    [false, undefined, false, 'UNKNOWN'],
+    // A final order decides it whatever the signature.
+    [false, undefined, true, 'NOT_MET'],
+    [false, true, true, 'NOT_MET'],
+  ] as const)(
+    'spouse joins %s, deployed %s, final order %s: %s',
+    (spouseJoins, petitionerDeployed, finalRemovalOrder, status) => {
+      const request = joint({
+        spouseJoins,
+        petitionerDeployed,
+        finalRemovalOrder,
+      });
+      expect(signing(request)).toMatchObject({ status, filingStatus: status });
+      expect(path(request).status).toBe(status);
+      // It is explained and cited only where the exception is in play.
+      const cited = signing(request).sources.some(({ locator }) =>
+        locator.includes('fn. 25'),
+      );
+      expect(cited).toBe(
+        spouseJoins === false && status !== 'NOT_MET' ? true : false,
+      );
+    },
+  );
+
+  test('a refused interview decides it, with no deployment to confirm', () => {
+    for (const petitionerDeployed of [undefined, true, false]) {
+      const barred = {
+        petitionerDeployed,
+        interviewRequirement: 'barred',
+      } as const;
+      const refused = signing(joint({ spouseJoins: false, ...barred }));
+      expect(refused.status).toBe('NOT_MET');
+      expect(refused.explanation).not.toMatch(/deployed|assignment/);
+      const signed = signing(joint({ spouseJoins: true, ...barred }));
+      expect(refused.sources).toEqual(signed.sources);
+    }
+    // An open interview requirement still leaves the signature to confirm.
+    const open = signing(
+      joint({ spouseJoins: false, interviewRequirement: 'pending' }),
+    );
+    expect(open.status).toBe('UNKNOWN');
+    expect(open.sources.map(({ locator }) => locator)).toContain(
+      'USCIS-PM 6.I.3(C)(1), fn. 25',
+    );
+  });
+
+  test('a waiver or separate petition does not read the answer', () => {
+    for (const filing of ['divorce', 'separate-child', undefined] as const) {
+      const request = joint({
+        filing,
+        spouseJoins: false,
+        waiverBasis: 'cleared',
+      });
+      for (const petitionerDeployed of [true, false])
+        expect(
+          signing(
+            joint({
+              filing,
+              spouseJoins: false,
+              waiverBasis: 'cleared',
+              petitionerDeployed,
+            }),
+          ),
+        ).toEqual(signing(request));
+    }
+  });
+
+  test('both languages say what to confirm, or what to attach', () => {
+    const texts = (petitionerDeployed?: boolean) =>
+      (['zh-CN', 'en'] as const).map(
+        (locale) =>
+          evaluateUnitedStatesFull({
+            ...joint({ spouseJoins: false, petitionerDeployed }),
+            locale,
+          }).columns[0].pathways[0].checks.find(
+            ({ id }) => id === 'US-C16-I751-FILING',
+          )!.explanation,
+      );
+    const [open, openEn] = texts();
+    expect(open).toMatch(
+      /^请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。/,
+    );
+    expect(openEn).toMatch(
+      /^Confirm whether the spouse who has not signed is a U\.S\. citizen deployed abroad/,
+    );
+    const [yes, yesEn] = texts(true);
+    expect(yes).toMatch(/^须附上配偶派驻境外的证明，以及表格说明要求的证据。/);
+    expect(yesEn).toMatch(/^Include evidence of your spouse’s assignment/);
+    const [no, noEn] = texts(false);
+    expect(no).not.toContain('派驻');
+    expect(noEn).not.toContain('deployed');
+  });
+});
+
+describe('the I-751 check names the interview first (task 268)', () => {
+  type Marriage = NonNullable<UsConditionsAnswers['marriage']>;
+  const waiver = (answers: Partial<Marriage>) =>
+    ({ filing: 'divorce', ...answers }) as const;
+  const signature = [
+    '联名递交须有配偶签名。',
+    'a joint petition needs the spouse’s signature.',
+  ];
+  const basis = [
+    '单独递交或申请豁免的，须证明依据成立。',
+    'a separate petition or waiver needs evidence of its basis.',
+  ];
+  const order = ['已有最终递解令。', 'there is a final removal order.'];
+  // Answers, then what else is missing with the interview open or met, and
+  // with it refused.
+  test.each<[Partial<Marriage>, string[]?, string[]?]>([
+    [{}, undefined, undefined],
+    [waiver({ waiverBasis: 'cleared' }), undefined, undefined],
+    [{ spouseJoins: undefined }, signature, signature],
+    [{ spouseJoins: false, petitionerDeployed: false }, signature, signature],
+    [
+      { spouseJoins: false },
+      [
+        '请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。',
+        'confirm whether the spouse who has not signed is a U.S. citizen deployed abroad on active duty with the U.S. armed forces.',
+      ],
+      signature,
+    ],
+    [
+      { spouseJoins: false, petitionerDeployed: true },
+      [
+        '须附上配偶派驻境外的证明，以及表格说明要求的证据。',
+        'include evidence of your spouse’s assignment abroad and the evidence the form instructions require.',
+      ],
+      undefined,
+    ],
+    [waiver({ waiverBasis: 'pending' }), basis, basis],
+    [{ filing: undefined }, basis, basis],
+    [{ finalRemovalOrder: true }, order, order],
+    [waiver({ waiverBasis: 'barred', finalRemovalOrder: true }), order, order],
+    [
+      { finalRemovalOrder: undefined },
+      [
+        '请确认没有最终递解令。',
+        'confirm that there is no final removal order.',
+      ],
+      undefined,
+    ],
+  ])('%o', (answers, open, refused) => {
+    const texts = (interviewRequirement: Marriage['interviewRequirement']) => {
+      const request: UsFullRequest = {
+        ...conditions,
+        conditions: {
+          marriage: { ...marriage, ...answers, interviewRequirement },
+        },
+      };
+      return (['zh-CN', 'en'] as const).map((locale) => {
+        const { explanation } = evaluateUnitedStatesFull({
+          ...request,
+          locale,
+        }).columns[0].pathways[0].checks.find(
+          ({ id }) => id === 'US-C16-I751-FILING',
+        )!;
+        // The gap list shows this much of it.
+        const sentences = new Intl.Segmenter(locale, {
+          granularity: 'sentence',
+        }).segment(explanation);
+        return [...sentences][0].segment.trim();
+      });
+    };
+    const joined = ([zh, en]: string[], more?: string[]) =>
+      more ? [`${zh}；${more[0]}`, `${en}; ${more[1]}`] : [`${zh}。`, `${en}.`];
+    for (const interview of [undefined, 'pending'] as const)
+      expect(texts(interview)).toEqual(
+        joined(
+          [
+            '请确认面谈要求已满足或获免',
+            'Confirm that the interview requirement has been met or waived',
+          ],
+          open,
+        ),
+      );
+    expect(texts('barred')).toEqual(
+      joined(
+        [
+          '面谈要求没有满足，也没有获免',
+          'The interview requirement has not been met or waived',
+        ],
+        refused,
+      ),
+    );
+    // Met, it is not mentioned and the rest stands alone.
+    expect(texts('cleared')).toEqual(
+      open
+        ? [open[0], open[1][0].toUpperCase() + open[1].slice(1)]
+        : [
+            '死亡、最终离婚或撤销、家暴或极端残忍、以及条件居留期间出现的极端困难各有不同举证条件。',
+            'Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.',
+          ],
+    );
   });
 });
