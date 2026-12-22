@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ruleSetStatusText } from './policy-status';
 import { SourceCitation } from './source-citation';
@@ -221,17 +222,21 @@ export function PolicyPage({
           ))}
         </div>
         {uncheckedSites && (
-          <p id="unchecked-sites">
-            {t('policyPage.uncheckedSites').replace(
-              '{sites}',
-              uncheckedSites
-                .map(({ site, checkedOn }) =>
-                  t('policyPage.uncheckedSite')
-                    .replace('{site}', site)
-                    .replace('{date}', checkedOn),
-                )
-                .join(p.list),
-            )}
+          <p id="unchecked-sites" className={site.afterCards}>
+            {t('policyPage.uncheckedSites')}
+            {p.colon}
+            {uncheckedSites.map(({ site: host, checkedOn }, index) => (
+              <Fragment key={host}>
+                {index > 0 && p.list}
+                {host}
+                {p.openParen}
+                {t('policyPage.lastChecked')}{' '}
+                <time className={styles.date} dateTime={checkedOn}>
+                  {checkedOn}
+                </time>
+                {p.closeParen}
+              </Fragment>
+            ))}
           </p>
         )}
       </section>

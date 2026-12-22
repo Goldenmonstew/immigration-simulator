@@ -570,12 +570,12 @@ describe('official sites that could not be checked', () => {
   test.each([
     [
       'zh-CN',
-      '<p id="unchecked-sites">以下官网该日无法自动核对：www.govt.nz（上次核对 2026-12-07）、www.legislation.govt.nz（上次核对 2026-12-01）。</p>',
+      '以下官网该日无法自动核对：www.govt.nz（上次核对 2026-12-07）、www.legislation.govt.nz（上次核对 2026-12-01）',
       '</time>（<a href="/new-zealand/policy#unchecked-sites">部分官网除外</a>）</p>',
     ],
     [
       'en',
-      '<p id="unchecked-sites">Official sites that could not be checked automatically on that date: www.govt.nz (last checked 2026-12-07), www.legislation.govt.nz (last checked 2026-12-01).</p>',
+      'Official sites that could not be checked automatically on that date: www.govt.nz (last checked 2026-12-07), www.legislation.govt.nz (last checked 2026-12-01)',
       '</time> (<a href="/new-zealand/policy#unchecked-sites">except some official sites</a>)</p>',
     ],
   ] as const)(
@@ -585,7 +585,10 @@ describe('official sites that could not be checked', () => {
         { site: 'www.govt.nz', checkedOn: '2026-12-07' },
         { site: 'www.legislation.govt.nz', checkedOn: '2026-12-01' },
       ]);
-      expect(policyPage('nz', locale)).toContain(sentence);
+      const [, line] = policyPage('nz', locale).match(
+        /<p id="unchecked-sites"[^>]*>(.*?)<\/p>/,
+      )!;
+      expect(line.replace(/<[^>]*>/g, '')).toBe(sentence);
       for (const status of statuses('nz', locale))
         expect(status).toContain(phrase);
     },

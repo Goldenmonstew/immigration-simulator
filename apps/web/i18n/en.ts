@@ -407,8 +407,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'policyPage.notDisplayed': 'Not shown on the results page',
   'policyPage.ruleSets': 'Rule sets',
   'policyPage.uncheckedSites':
-    'Official sites that could not be checked automatically on that date: {sites}.',
-  'policyPage.uncheckedSite': '{site} (last checked {date})',
+    'Official sites that could not be checked automatically on that date',
+  'policyPage.lastChecked': 'last checked',
   'policyPage.parameters': 'Parameters',
   'policyPage.name': 'Name',
   'policyPage.value': 'Value',
