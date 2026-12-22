@@ -1,5 +1,4 @@
 import {
-  caAmountsConfirmedThrough,
   canadaFull2026_11 as ca,
   canadaSourcePages as pages,
 } from '@uk-immigration/policy-data/canada';
@@ -9,6 +8,7 @@ import {
   accompanyingChildrenEligible,
   all,
   any,
+  currentTableAmount,
   dependentChildEligible,
   filingDatesForRoute,
   minorRelocationConsent,
@@ -269,20 +269,20 @@ export function familyChecks({ req, L, check }: Context): Item[] {
   );
   const needIncome = f.multigenerationalDependants;
   const household = f.federalIncome;
-  const fedThreshold = scale(
-    household?.unduplicatedHouseholdSize,
-    v.familyIncomeTable.value,
-    v.familyIncomeExtra.value,
-  );
-  const matches = (income: number | undefined, min: number | undefined) =>
-    min === undefined || income === undefined ? undefined : income >= min;
-  const fedIncome =
-    date.slice(0, 4) === caAmountsConfirmedThrough.slice(0, 4)
-      ? any(
-          matches(household?.eligibleNoaIncome, fedThreshold),
-          matches(household?.eligibleLastYearIncome, fedThreshold),
+  const fedThreshold =
+    date >= v.familyIncomePublished.value
+      ? scale(
+          household?.unduplicatedHouseholdSize,
+          v.familyIncomeTable.value,
+          v.familyIncomeExtra.value,
         )
       : undefined;
+  const matches = (income: number | undefined, min: number | undefined) =>
+    min === undefined || income === undefined ? undefined : income >= min;
+  const fedIncome = any(
+    matches(household?.eligibleNoaIncome, fedThreshold),
+    matches(household?.eligibleLastYearIncome, fedThreshold),
+  );
   const incomeOk = (met: boolean | undefined) =>
     needIncome === undefined ? undefined : !needIncome || met;
   const aAmount = scale(q?.ownHouseholdSize, fundTable.own, fundTable.ownExtra);
@@ -589,7 +589,11 @@ export function familyChecks({ req, L, check }: Context): Item[] {
             'Check the signed undertaking and applicable agreement. With multigenerational dependants, compare the higher eligible NOA or preceding twelve-month income against the IMM 1283 household amount.',
           ) +
             (needIncome && fedThreshold !== undefined
-              ? ` CAD ${fedThreshold}.`
+              ? currentTableAmount(
+                  L,
+                  v.familyIncomePublished.value,
+                  fedThreshold,
+                )
               : '') +
             (fedEnd
               ? L(

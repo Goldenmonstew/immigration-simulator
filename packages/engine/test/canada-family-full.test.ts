@@ -460,9 +460,25 @@ test('federal undertaking: only nested dependants trigger MNI and the higher eli
       federalIncome: { ...f.federalIncome, eligibleLastYearIncome: 89007 },
     }).status,
   ).toBe('NOT_MET');
-  expect(
-    inspect('76', { ...f, filingDate: '2027-01-01' }).pendingDetails,
-  ).toContain('PD-248');
+  // IMM 1283's 2025 table has no end date: it applies until IRCC updates it.
+  const on = (filingDate: string, eligibleLastYearIncome = 89008) =>
+    inspect('76', {
+      ...f,
+      filingDate,
+      federalIncome: { ...f.federalIncome, eligibleLastYearIncome },
+    });
+  const earlier = on('2025-07-28');
+  expect(earlier.status).toBe('UNKNOWN');
+  expect(earlier.pendingDetails).toContain('PD-248');
+  expect(earlier.explanation).not.toContain('CAD');
+  for (const date of ['2025-07-29', '2026-12-31', '2027-01-01', '2028-06-30'])
+    expect([on(date).status, on(date, 89007).status], date).toEqual([
+      'MET',
+      'NOT_MET',
+    ]);
+  expect(on('2027-01-01').explanation).toContain(
+    'updated 2025-07-29, requires CAD 89008; a newer IRCC table',
+  );
   expect(
     inspect(
       '76',

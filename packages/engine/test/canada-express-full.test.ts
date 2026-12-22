@@ -660,9 +660,24 @@ describe('Federal Skilled Worker', () => {
         funds: { ...funds, atIssuance: true, availableAtIssue: 44503 },
       }).status,
     ).toBe('NOT_MET');
-    expect(
-      rule('R38', { applicationDate: '2027-01-01', funds }).pendingDetails,
-    ).toContain('PD-248');
+    // The July 7, 2025 table has no end date: it applies until IRCC updates it.
+    const on = (applicationDate: string, availableAtApplication = 44504) =>
+      rule('R38', {
+        applicationDate,
+        funds: { ...funds, availableAtApplication },
+      });
+    expect(on('2025-07-06')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-248'],
+    });
+    for (const date of ['2025-07-07', '2026-12-31', '2027-01-01', '2028-06-30'])
+      expect([on(date).status, on(date, 44503).status], date).toEqual([
+        'MET',
+        'NOT_MET',
+      ]);
+    expect(on('2027-01-01').explanation).toContain(
+      'updated 2025-07-07, requires CAD 44504; a newer IRCC table',
+    );
     expect(rule('R39').status).toBe('MET');
     expect(rule('R39', { intendsOutsideQuebec: false }).status).toBe('NOT_MET');
   });

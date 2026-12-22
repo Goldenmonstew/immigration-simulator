@@ -387,6 +387,16 @@ export const canadaFull2026_11 = {
         { srcId: 'SRC-274', locator: 'IMM 1283: Federal Income Table, 2025' },
       ],
     },
+    // This table and the two funds tables carry no end date, and the law
+    // follows the latest low income cut-offs, whatever the year: each applies
+    // from its date until IRCC updates it (PD-248).
+    familyIncomePublished: {
+      value: '2025-07-29',
+      sources: [
+        { srcId: 'SRC-274', locator: 'IMM 1283: Page details, date modified' },
+        { srcId: 'SRC-261', locator: 'IRPR s.2: minimum necessary income' },
+      ],
+    },
     familyIncomeExtra: {
       value: 8224,
       sources: [{ srcId: 'SRC-274', locator: 'IMM 1283: More than 7 persons' }],
@@ -717,6 +727,10 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-268',
           locator: 'ee-funds, How much money you need, July 7 2025 table',
         },
+        {
+          srcId: 'SRC-261',
+          locator: 'IRPR ss.2 (minimum necessary income), 76(1)(b)(i)',
+        },
       ],
     },
     atlanticWork: {
@@ -752,6 +766,7 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-270',
           locator: 'aip-funds, How much money you need, July 29 2025 table',
         },
+        { srcId: 'SRC-261', locator: 'IRPR s.87.3(2)(g)' },
       ],
     },
 

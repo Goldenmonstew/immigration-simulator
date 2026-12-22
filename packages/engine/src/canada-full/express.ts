@@ -6,6 +6,7 @@ import { addDays, addYears, fullYears } from '../dates';
 import {
   all,
   any,
+  currentTableAmount,
   filingDatesForRoute,
   receivedBy,
   ref,
@@ -256,9 +257,7 @@ export function fundsAssessment(
       ? table.amounts[Math.min(size, table.amounts.length) - 1] +
         Math.max(0, size - table.amounts.length) * table.additional
       : undefined;
-  // An annual table cannot establish an amount for a different, unverified year.
-  const applicable =
-    when >= table.published && when.slice(0, 4) <= confirmedThrough.slice(0, 4);
+  const applicable = when >= table.published;
   const enough =
     applicable && amount !== undefined
       ? all(
@@ -1004,9 +1003,15 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         L('联邦安家资金', 'Federal settlement funds'),
         funds.ok,
         L(
-          `按适用家庭人数核对无债务、可转移的资金（申请及发签时）；合法工作及有效报价的豁免须已确认。${funds.amount !== undefined ? ' 当前表要求 CAD ' + funds.amount + '。' : ' 需确认人数与适用年度金额。'}`,
-          `Verify transferable, unencumbered funds at application and visa issue, or a confirmed exemption for authorized work and a valid offer.${funds.amount !== undefined ? ' Required CAD ' + funds.amount + '.' : ' Confirm family size and the applicable annual amount.'}`,
-        ),
+          '按适用家庭人数核对无债务、可转移的资金（申请及发签时）；合法工作及有效报价的豁免须已确认。',
+          'Verify transferable, unencumbered funds at application and visa issue, or a confirmed exemption for authorized work and a valid offer.',
+        ) +
+          (funds.amount === undefined
+            ? L(
+                ' 需确认家庭人数和适用的资金表。',
+                ' Confirm family size and the funds table that applies.',
+              )
+            : currentTableAmount(L, p.eeFunds.value.published, funds.amount)),
         [
           ref(
             'SRC-268',
