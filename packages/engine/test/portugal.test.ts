@@ -1135,6 +1135,11 @@ describe('the time after a card ended', () => {
     from,
     to,
   });
+  const study = (from: string) => ({
+    kind: 'study' as const,
+    from,
+    to: '2022-08-31',
+  });
 
   test.each([
     ['2018-01-01', '2020-02-21', '2023-01-01', 'FUTURE', 'FUTURE'],
@@ -1173,28 +1178,38 @@ describe('the time after a card ended', () => {
     expect(at('2026-03-01', renewed)).toEqual(over);
   });
 
-  test('past the first months, the time after a study card counts at half for EU status', () => {
-    const study = (from: string) => ({
-      kind: 'study' as const,
-      from,
-      to: '2022-08-31',
-    });
-    const eu = (simulationDate: string, ...permits: PtRequest['permits']) =>
-      pathway({ simulationDate, permits }, 'PT-EU-LONG-TERM');
-    // For 2026-12-03 the 1,827 days from 2021-12-02 need 3,654 half days: 823
-    // days of work give 1,646, the 181 days to 2023-02-28 362, the 550 after
-    // them 550, and the 1,096 days of study the rest.
+  // Each date's five years are 1,827 days, or 3,654 half days. Study gives
+  // 1,096, the gap one for each of its days, and work two for each day.
+  test.each([
+    // Within six months: 122 days, then 1,218 days of work.
+    ['2023-01-01', '2026-05-02', '2026-05-03', '2028-01-02'],
+    // 731 days, then 914 days of work.
+    ['2024-09-01', '2027-03-03', '2027-03-04', '2029-09-02'],
+  ])(
+    'the time after a study card counts at half for EU status: work from %s',
+    (workFrom, before, day, sure) => {
+      const record = [study('2019-09-01'), card(workFrom)];
+      const eu = (simulationDate: string) =>
+        pathway({ simulationDate, permits: record }, 'PT-EU-LONG-TERM');
+      expect(eu(before)).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: sure,
+        summary: expect.stringContaining(`也可能提前到 ${day}`),
+      });
+      expect(eu(day).status).toBe('UNKNOWN');
+    },
+  );
+
+  test('the time after a study card counts in full elsewhere, but is no permit to apply for EU status with', () => {
     const record = [study('2019-09-01'), card('2024-09-01')];
-    expect(eu('2026-12-02', ...record)).toMatchObject({
-      status: 'FUTURE',
-      earliestDate: '2029-09-02',
-      summary: expect.stringContaining('也可能提前到 2026-12-03'),
-    });
-    // For nationality and permanent residence it counts like any other.
-    expect(at('2026-12-03', record)).toEqual(['UNKNOWN', 'UNKNOWN', 'UNKNOWN']);
-    // It is no permit to apply with, whatever the years (art. 125 n.º 2 a).
+    expect(at('2026-12-22', record)).toEqual(['UNKNOWN', 'UNKNOWN', 'FUTURE']);
+    // Whatever the years (art. 125 n.º 2 a).
     for (const day of ['2022-10-01', '2026-04-15'])
-      expect(eu(day, study('2010-01-01')).status, day).toBe('NOT_MET');
+      expect(at(day, [study('2010-01-01')]), day).toEqual([
+        'UNKNOWN',
+        'UNKNOWN',
+        'NOT_MET',
+      ]);
   });
 
   test('an application already made is judged on the day it was made', () => {

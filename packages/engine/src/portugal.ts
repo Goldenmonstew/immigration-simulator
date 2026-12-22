@@ -203,16 +203,9 @@ export function evaluatePortugal(
     const next = ptNextTitle(req.permits, permit);
     const until = next ? earlier(addDays(next, -1), right) : right;
     // The first months need no such cut: a newer card's own run past them.
-    const months = addMonths(permit.to, v.residenceRightMonths.value);
-    const to = later(until, months);
-    if (permit.kind === 'study') {
-      // Past the first months these days count at half for EU status.
-      days.mark(grace, from, months);
-      days.mark(studyGrace, from, to);
-    } else {
-      days.mark(grace, from, to);
-      days.mark(graceToApply, from, until);
-    }
+    const to = later(until, addMonths(permit.to, v.residenceRightMonths.value));
+    days.mark(permit.kind === 'study' ? studyGrace : grace, from, to);
+    if (permit.kind !== 'study') days.mark(graceToApply, from, until);
     lapses.push({
       from,
       to,
@@ -1433,8 +1426,8 @@ export function evaluatePortugal(
       const full = holds(FULL);
       const study = holds(['study']);
       const sureFrom = halfCredit(full, study);
-      // The time after a temporary card expires is uncertain (PD-145); past
-      // the first months, that after a study card counts at half as well.
+      // The time after a temporary card expires is uncertain (PD-145); after
+      // a study card it counts at half, as the card did.
       const maybeFrom = halfCredit(
         (i) => full(i) || grace[i],
         (i) => study(i) || studyGrace[i],
@@ -1624,8 +1617,8 @@ export function evaluatePortugal(
             `The ${years} years are counted back from the application date, and the start day does not count (Código Civil art. 279, PD-142); departure and return days count as days in Portugal. A single absence is measured in calendar months from the day you left, and total absence has no day count in the law (PD-147).`,
           ),
           L(
-            `学习等期间按一半计，按半天精确折算（art. 126 n.º 3，PD-147）；折半使计入期间超过 ${years} 年时，出境上限按整段期间检查。合法居民指持居留证件的人（art. 3 n.º 1 v），居留签证期间不计；许可之间有空档即中断；居留卡到期后仍有居留权的时间不作为满足条件的依据，计入后的日期另列，学习卡到期 ${v.residenceRightMonths.value} 个月以后的按一半计（PD-145）。`,
-            `Study and similar time counts at half, worked out in half days (art. 126 n.º 3, PD-147); when that makes the counted period longer than ${years} years, the absence limits are checked over all of it. A legal resident holds a residence title (art. 3 n.º 1 v), so time on a residence visa does not count; any gap between permits breaks continuity. Time after a card ends while the right of residence goes on is not relied on, and the date counting it is shown separately; more than ${v.residenceRightMonths.value} months after a study card ends, it counts at half (PD-145).`,
+            `学习等期间按一半计，按半天精确折算（art. 126 n.º 3，PD-147）；折半使计入期间超过 ${years} 年时，出境上限按整段期间检查。合法居民指持居留证件的人（art. 3 n.º 1 v），居留签证期间不计；许可之间有空档即中断；居留卡到期后仍有居留权的时间不作为满足条件的依据，计入后的日期另列，学习卡到期后的也按一半计（PD-145）。`,
+            `Study and similar time counts at half, worked out in half days (art. 126 n.º 3, PD-147); when that makes the counted period longer than ${years} years, the absence limits are checked over all of it. A legal resident holds a residence title (art. 3 n.º 1 v), so time on a residence visa does not count; any gap between permits breaks continuity. Time after a card ends while the right of residence goes on is not relied on, and the date counting it is shown separately, at half after a study card (PD-145).`,
           ),
           projection,
         ],
