@@ -367,6 +367,21 @@ export const australiaSkilledParameters = {
       },
     ],
   },
+  // Migration Amendment (Points Test Reform) Regulations 2026 (F2026L01742).
+  pointsReform: {
+    value: {
+      // For applications lodged from this date, the "time of invitation" is
+      // the end of the day the invitation is made.
+      invitationDayFrom: '2026-12-16',
+    },
+    sources: [
+      {
+        srcId: 'SRC-680',
+        locator:
+          'F2026L01742 s 2; Sch 1 items 6, 31 (reg 2.31; Sch 13 cl 17401(1))',
+      },
+    ],
+  },
   innovation: {
     value: { adultAge: 18, exceptionalBenefitAge: 55 },
     sources: [
@@ -807,6 +822,7 @@ export const australiaFull2026_11 = {
     skilledEmployer: australiaSkilledParameters.employer,
     skilledInnovation: australiaSkilledParameters.innovation,
     skilledPoints: australiaSkilledParameters.points,
+    skilledPointsReform: australiaSkilledParameters.pointsReform,
     skilledEnglish: australiaSkilledParameters.english,
   },
 } as const;

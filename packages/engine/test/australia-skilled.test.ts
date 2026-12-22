@@ -369,7 +369,11 @@ test.each(['AU-189-PT', 'AU-190'] as const)(
       const p = result({ kind: 'positive', issued });
       const check = p.checks.find((c) => c.id === assessmentId)!;
       expect(check.status).toBe('MET');
-      expect(check.sources.map((s) => s.srcId)).toEqual(['SRC-200', 'SRC-225']);
+      expect(check.sources.map((s) => s.srcId)).toEqual([
+        'SRC-200',
+        'SRC-225',
+        'SRC-680',
+      ]);
       expect(check.pendingDetails).toBeUndefined();
       expect(p).toMatchObject({ status: 'MET', earliestDate: '2026-11-23' });
     }

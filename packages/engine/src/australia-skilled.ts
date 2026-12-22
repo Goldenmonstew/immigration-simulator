@@ -8,6 +8,7 @@ import type { IsoDate } from './types';
 const language = australiaSkilledParameters.english.value;
 const ens = australiaSkilledParameters.employer.value;
 const scale = australiaSkilledParameters.points.value;
+const reform = australiaSkilledParameters.pointsReform.value;
 const niv = australiaSkilledParameters.innovation.value;
 
 type Finding = boolean | undefined;
@@ -34,7 +35,15 @@ type Assessment = {
   expires?: IsoDate;
 };
 type Invitation =
-  { issued: IsoDate; deadline?: IsoDate; score?: number } | 'awaiting';
+  | {
+      issued: IsoDate;
+      deadline?: IsoDate;
+      score?: number;
+      // For points visas: the score stated counts partner points that a change
+      // of relationship after the invitation has since ended.
+      partnerPointsLost?: boolean;
+    }
+  | 'awaiting';
 
 export interface AuSkilledAnswers {
   english?: {
@@ -788,11 +797,26 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
   const occupation = written
     ? all(listed, skills.occupationInInvitation?.[id])
     : listed;
-  const issued = skills.assessment?.issued;
-  let assessment = assessmentAt(skills.assessment, date, scale.assessmentYears);
+  const assessed = skills.assessment;
+  const issued = assessed?.issued;
+  const outstanding = assessed?.kind === 'awaiting';
+  // Reg 2.31, for lodgements from this date: the assessment must exist by the
+  // end of the invitation day. Before it, one obtained in the invitation
+  // period also counts (Thapa).
+  const byInvitationDay = r.simulationDate >= reform.invitationDayFrom;
+  const late =
+    byInvitationDay &&
+    written !== undefined &&
+    (outstanding
+      ? written.issued < r.simulationDate
+      : assessed?.kind === 'positive' && !!issued && issued > written.issued);
+  let assessment = late
+    ? false
+    : assessmentAt(assessed, date, scale.assessmentYears);
   if (
+    !byInvitationDay &&
     written &&
-    skills.assessment?.kind === 'positive' &&
+    assessed?.kind === 'positive' &&
     issued &&
     issued > written.issued
   ) {
@@ -801,11 +825,7 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
       issued <= windowEnd && (!written.deadline || issued <= written.deadline),
       issued > r.simulationDate
         ? undefined
-        : assessmentAt(
-            skills.assessment,
-            r.simulationDate,
-            scale.assessmentYears,
-          ),
+        : assessmentAt(assessed, r.simulationDate, scale.assessmentYears),
     );
   }
   const assessmentCheck = check(
@@ -813,20 +833,96 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
     assessment,
     '受邀职业的技能评估',
     'Skills assessment for the invited occupation',
-    `条文以获邀时为基准。按 Thapa 的办理口径，递交时也可提供在 ${scale.assessmentInvitationDays} 天邀请期内取得的有效正面职评。评估须由指定机构针对受邀职业作出，符合有效期、非 485 用途及适用的注册课程要求。`,
-    `The regulations refer to the time of invitation. Under Thapa, Home Affairs also accepts a suitable assessment obtained in the ${scale.assessmentInvitationDays}-day invitation period and provided at lodgement. Check the assessing authority, occupation, validity, non-485 purpose and any registered-course requirement.`,
+    (byInvitationDay
+      ? `${
+          late
+            ? `获邀日是 ${date}，职评${outstanding ? `到 ${r.simulationDate} 仍未取得` : `到 ${issued} 才取得`}，不算获邀时已有职评。`
+            : '正面职评须在获邀当天结束前取得，之后取得的不算。'
+        } ${reform.invitationDayFrom} 起递交的申请，“获邀时”指发出邀请当天结束时（reg 2.31），不是整个邀请有效期。职评须由指定机构针对受邀职业作出，获邀时仍有效，不是 485 用途，并符合适用的注册课程要求。`
+      : `条文以获邀时为基准。按 Thapa 的办理口径，递交时也可提供在 ${scale.assessmentInvitationDays} 天邀请期内取得的有效正面职评。评估须由指定机构针对受邀职业作出，符合有效期、非 485 用途及适用的注册课程要求。`) +
+      ' 部长可以用文书为个别职业另定职评有效期，目前还没有这样的文书（PD-668）。',
+    (byInvitationDay
+      ? `${
+          late
+            ? `The invitation was issued on ${date}, but the skills assessment was ${outstanding ? `still outstanding on ${r.simulationDate}` : `only obtained on ${issued}`}, so it was not in place at the time of invitation.`
+            : 'A positive skills assessment must be in place by the end of the day the invitation is issued; a later one does not count.'
+        } For applications lodged from ${reform.invitationDayFrom}, the time of invitation means the end of the day the invitation is issued (reg 2.31), not the whole invitation period. The assessment must come from the relevant authority for the invited occupation, still be valid at invitation, not be for a subclass 485 visa and meet any registered-course requirement.`
+      : `The regulations refer to the time of invitation. Under Thapa, Home Affairs also accepts a suitable assessment obtained in the ${scale.assessmentInvitationDays}-day invitation period and provided at lodgement. Check the assessing authority, occupation, validity, non-485 purpose and any registered-course requirement.`) +
+      ' The Minister may set another validity period for specified occupations by instrument; none has been made yet (PD-668).',
     'SRC-200',
     state ? 'vol 2 cl 190.212(1)–(2)' : 'vol 2 cl 189.222(1)–(2)',
-    written &&
-      (skills.assessment?.kind === 'awaiting' ||
-        (issued && issued > r.simulationDate))
+    !byInvitationDay &&
+      written &&
+      (outstanding || (issued && issued > r.simulationDate))
       ? 'PD-210'
       : undefined,
   );
-  assessmentCheck.sources.push({
-    srcId: 'SRC-225',
-    locator: 'Visas → General Skilled Migration (GSM) visas, Thapa',
-  });
+  assessmentCheck.sources.push(
+    byInvitationDay
+      ? {
+          srcId: 'SRC-680',
+          locator:
+            'F2026L01742 Sch 1 items 6, 31 (reg 2.31; Sch 13 cl 17401(1))',
+        }
+      : {
+          srcId: 'SRC-225',
+          locator: 'Visas → General Skilled Migration (GSM) visas, Thapa',
+        },
+    {
+      srcId: 'SRC-680',
+      locator: state
+        ? 'F2026L01742 Sch 1 items 16–17 (190.212(1)(c)–(e), (1A))'
+        : 'F2026L01742 Sch 1 items 11–12 (189.222(1)(c)–(e), (1A))',
+    },
+  );
+  const required = written?.score;
+  const partner = skills.points?.partner;
+  let invited = meetsScore(score, possibleEnglish, required);
+  let [invitedZh, invitedEn] =
+    required === undefined
+      ? [
+          '需核对书面邀请中列明的分数。',
+          'Confirm the score specified on the written invitation.',
+        ]
+      : [
+          `${reasonZh} 邀请函要求 ${required} 分。`,
+          `${reasonEn} The invitation requires ${required}.`,
+        ];
+  // 189.224(1A)–(1B), 190.214(1A)–(1B): the Minister may excuse a shortfall
+  // that comes from partner points lost with a change of relationship.
+  const lost =
+    written?.partnerPointsLost && partner
+      ? scale.partner.singleOrAustralian - scale.partner[partner]
+      : 0;
+  const partnerShortfall = invited === false && lost > 0;
+  if (partnerShortfall) {
+    if (meetsScore(score, possibleEnglish + lost, required) !== false) {
+      invited = undefined;
+      invitedZh = `与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${lost} 分），部长可以不要求达到邀请分数，但没有义务考虑。及格分仍须达到。 ${invitedZh}`;
+      invitedEn = `The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}), so the Minister may waive the invited score but does not have to consider it. The pass mark must still be met. ${invitedEn}`;
+    } else {
+      invitedZh += ` 差额超过获邀后不再适用的伴侣加分（最多 ${lost} 分），仍须达到邀请分数。`;
+      invitedEn += ` The shortfall exceeds the partner points that no longer apply after the invitation (up to ${lost}), so the invited score must still be met.`;
+    }
+  }
+  const invitedCheck = check(
+    id + '-invited-score',
+    invited,
+    '邀请函声明分数',
+    'Score stated in the invitation',
+    invitedZh,
+    invitedEn,
+    'SRC-200',
+    state ? 'vol 2 cl 190.214(1)' : 'vol 2 cl 189.224(1)',
+    partnerShortfall ? 'PD-669' : undefined,
+  );
+  if (partnerShortfall)
+    invitedCheck.sources.push({
+      srcId: 'SRC-680',
+      locator: state
+        ? 'F2026L01742 Sch 1 item 18 (190.214(1)–(1B))'
+        : 'F2026L01742 Sch 1 item 13 (189.224(1)–(1B))',
+    });
   const checks = [
     invitationCheck(id, r, invitation),
     check(
@@ -866,20 +962,7 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
       's 6, pool and pass marks',
       pendingNominationPoints ? 'PD-211' : undefined,
     ),
-    check(
-      id + '-invited-score',
-      meetsScore(score, possibleEnglish, written?.score),
-      '邀请函声明分数',
-      'Score stated in the invitation',
-      written?.score === undefined
-        ? '需核对书面邀请中列明的分数。'
-        : `${reasonZh} 邀请函要求 ${written.score} 分。`,
-      written?.score === undefined
-        ? 'Confirm the score specified on the written invitation.'
-        : `${reasonEn} The invitation requires ${written.score}.`,
-      'SRC-200',
-      state ? 'vol 2 cl 190.214(1)' : 'vol 2 cl 189.224(1)',
-    ),
+    invitedCheck,
   ];
   checks
     .find((c) => c.id === id + '-points')!

@@ -520,7 +520,7 @@ export const employerCommonFields: AustraliaField[] = [
 const invitationUnion = (
   name: string,
   label: AuFieldName,
-  includeScore = true,
+  pointsTested = true,
 ): AustraliaField => ({
   name,
   label,
@@ -529,7 +529,15 @@ const invitationUnion = (
   fields: [
     date('issued', true),
     date('deadline'),
-    ...(includeScore ? [integer('score')] : []),
+    ...(pointsTested
+      ? [
+          integer('score'),
+          {
+            ...bool('partnerPointsLost'),
+            hint: 'partnerPointsLostHint' as const,
+          },
+        ]
+      : []),
   ],
 });
 
