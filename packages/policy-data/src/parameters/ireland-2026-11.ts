@@ -646,7 +646,7 @@ export const irelandFull2026_11 = {
             'How do I apply?; Medical insurance; Police clearance; Who can sponsor me?',
         },
         { srcId: 'SRC-384', locator: 'First registration: Stamp 4' },
-        { srcId: 'SRC-406', locator: 'Visa Fees; Visa fee exemptions' },
+        { srcId: 'SRC-406', locator: 'Visa fees; Visa fee exemptions' },
         { srcId: 'SRC-399', locator: 'Independent immigration permission' },
       ],
     },

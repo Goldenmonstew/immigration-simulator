@@ -1269,8 +1269,8 @@ export const sourcePages: Record<
       'https://www.irishimmigration.ie/wp-content/uploads/citizenship/residency-affidavit-proof-form-citizenship-0092026.pdf',
     ],
     [
-      /Change of address form/,
-      'https://www.irishimmigration.ie/how-to-become-a-citizen/become-an-irish-citizen-by%20-naturalisation/',
+      /^Change of Address/,
+      'https://www.irishimmigration.ie/how-to-become-a-citizen/change-of-address/',
     ],
   ],
   'SRC-383': [

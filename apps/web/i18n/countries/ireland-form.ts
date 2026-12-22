@@ -535,8 +535,8 @@ const messages = {
   'ie.field.deadline': ['补件截止日', 'Deadline'],
   'ie.field.suppliedOn': ['补交日期', 'Supplied on'],
   'ie.field.addressUpdated': [
-    '地址变更已通知 ISD',
-    'Address changes have been notified to ISD',
+    '地址变更已在 ISD 网站提交',
+    'Address changes have been submitted on the ISD portal',
   ],
   'ie.field.spouse': ['配偶或民事伴侣', 'Spouse or civil partner'],
   'ie.field.spouseRelationship': ['与对方的关系', 'Your relationship'],

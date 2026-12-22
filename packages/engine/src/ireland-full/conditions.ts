@@ -99,7 +99,7 @@ const conditions = {
     [
       ['SRC-091', 'ss15–18'],
       ['SRC-095', 'Deadlines for Additional Documents'],
-      ['SRC-381', 'Change of address form'],
+      ['SRC-381', 'Change of Address'],
     ],
   ],
   A13: [
@@ -370,15 +370,15 @@ const conditions = {
     [
       ['SRC-387', 'June 2026 §§2–3, 12–15'],
       ['SRC-409', 'Join non-EEA family member §9'],
-      ['SRC-406', 'Visa Fees'],
+      ['SRC-406', 'Visa fees'],
     ],
   ],
   'FAMILY-ENTRY-FEE': [
     '家庭签证或预审费用',
     'Family visa or preclearance fee',
     [
-      ['SRC-406', 'Visa Fees and Visa fee exemptions'],
-      ['SRC-388', 'Overseas de facto: Fees'],
+      ['SRC-406', 'Visa fees and Visa fee exemptions'],
+      ['SRC-388', 'Overseas de facto: Evidence of Fee Payment; Information on Visa fee exemptions'],
     ],
   ],
   B21: [
