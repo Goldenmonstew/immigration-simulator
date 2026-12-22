@@ -3786,3 +3786,58 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
     }
   });
 });
+
+// Task 252: the nationality law asks for its requirements "no momento do
+// pedido" (art. 6(1)), so waiting for the decision adds no residence.
+test('a filed application is judged on the years it was made with', () => {
+  const filed = (
+    pendingApplication: string,
+    patch: Partial<PtFullRequest> = {},
+  ): Partial<PtFullRequest> => ({
+    route: 'cplp',
+    simulationDate: '2027-01-05',
+    permits: [{ kind: 'temporary', from: '2019-12-01' }],
+    nationality,
+    pendingApplication,
+    ...patch,
+  });
+  // Seven years are complete on 2026-12-02.
+  const early = filed('2026-10-01');
+  statuses(A, early, { A02: 'NOT_MET', 'A02-CURRENT-ALTERNATIVE': 'MET' });
+  expect(pathway(A, early).status).toBe('NOT_MET');
+  expect(condition(A, 'A02', early).explanation).toMatch(
+    /^The application was made on 2026-10-01 .* you did not have 7 years of legal residence when you applied, and the time since then does not count\. /,
+  );
+  const inTime = pathway(A, filed('2026-12-02'));
+  expect(inTime.checks.map(({ id }) => id)).not.toContain(
+    'PT-A02-CURRENT-ALTERNATIVE',
+  );
+  expect(inTime.checks[0]).toMatchObject({ id: 'PT-A02', status: 'MET' });
+  expect(inTime.status).toBe('UNKNOWN');
+  // The relationship is counted the same way, up to the declaration.
+  const declared = (pendingApplication: string) =>
+    condition(G, 'G01', {
+      simulationDate: '2027-01-05',
+      partner: {
+        ...partner,
+        relationshipFrom: '2023-12-01',
+        marriageRegistered: true,
+        pendingApplication,
+      },
+    }).status;
+  expect(declared('2026-12-01')).toBe('NOT_MET');
+  expect(declared('2026-12-02')).toBe('MET');
+  for (const patch of [
+    early,
+    filed('2026-12-02'),
+    filed('2026-12-01', {
+      route: 'stateless',
+      permits: [{ kind: 'temporary', from: '2022-12-01' }],
+    }),
+    filed('2026-10-01', { route: 'eu' }),
+    filed('2026-12-02', {
+      trips: [{ departed: '2025-01-01', returned: '2025-02-01' }],
+    }),
+  ])
+    expectSameFigures(result({ ...patch, locale: 'zh-CN' }), result(patch));
+});

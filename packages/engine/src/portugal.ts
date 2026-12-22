@@ -386,6 +386,44 @@ export function evaluatePortugal(req: PtRequest): PtResult {
           : pending === inForce
             ? 'unclear'
             : 'new';
+    /**
+     * The record on the day a pending application was made. The requirements
+     * must hold then (art. 6 n.º 1, "no momento do pedido"), so time spent
+     * waiting for the decision does not count.
+     */
+    const onFiling = (
+      { sure, maybe, at }: ReturnType<typeof assess>,
+      d: IsoDate,
+    ) => {
+      const { verdict, from } = at(d);
+      const span = tripsUpTo(verdict === 'maybe' ? maybe : sure, from, d);
+      const absence = verdict !== 'no' && span.count ? span : undefined;
+      // Trips make a verdict met on the calendar uncertain (PD-144).
+      return { verdict, absence, trips: verdict === 'yes' && !!absence };
+    };
+    /** The residence an application was made with, unless it fell short. */
+    const whenFiled = (verdict: Verdict, n: number, certain: boolean) =>
+      verdict === 'maybe'
+        ? L(
+            `递交时的 ${n} 年合法居留待确认（居留签证、居留卡到期后的期间或年天换算，PD-140、PD-141、PD-145）。`,
+            `whether you had ${n} years of legal residence when you applied is uncertain (time on a residence visa, after a card expired, or converting years to days, PD-140, PD-141, PD-145).`,
+          )
+        : certain
+          ? L(
+              `递交时已有 ${n} 年合法居留。`,
+              `you had ${n} years of legal residence when you applied.`,
+            )
+          : L(
+              `仅按居留记录计算，递交时已满 ${n} 年合法居留。`,
+              `counting your residence record alone, you had ${n} years of legal residence when you applied.`,
+            );
+    const absenceNote = (span?: ReturnType<typeof tripsUpTo>) =>
+      span
+        ? L(
+            `计入的期间里有 ${span.count} 次出境、合计 ${span.absent} 天；国籍法没有规定缺席上限，影响待确认（PD-144）。`,
+            ` In the counted period you have ${span.count} trips abroad, ${span.absent} days in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
+          )
+        : '';
     const years = v.nationalityYears.value[req.route];
     const interval = v.nationalityIntervalYears.value[req.route];
     const current = assess(years, interval);
@@ -415,13 +453,14 @@ export function evaluatePortugal(req: PtRequest): PtResult {
     const newStatus: PilotStatus = unsure
       ? 'UNKNOWN'
       : statusOf(earliest, possible);
+    const euNote = eu
+      ? L(
+          `欧盟、欧洲经济区与瑞士公民按自由流动制度登记居留，不持外国人法的居留许可，表单也无法录入这类登记；它怎么计入 ${years} 年，本计算没有建模（art. 15 n.º 2，PD-140）。`,
+          `EU, EEA and Swiss citizens register their residence under the free movement rules rather than holding permits under the foreigners law, and the form cannot record that registration; how it counts towards the ${years} years is not modelled (art. 15 n.º 2, PD-140). `,
+        )
+      : '';
     const newSummary =
-      (eu
-        ? L(
-            `欧盟、欧洲经济区与瑞士公民按自由流动制度登记居留，不持外国人法的居留许可，表单也无法录入这类登记；它怎么计入 ${years} 年，本计算没有建模（art. 15 n.º 2，PD-140）。`,
-            `EU, EEA and Swiss citizens register their residence under the free movement rules rather than holding permits under the foreigners law, and the form cannot record that registration; how it counts towards the ${years} years is not modelled (art. 15 n.º 2, PD-140). `,
-          )
-        : '') +
+      euNote +
       (earliest === sim && !unsure
         ? L(
             `模拟日已有 ${years} 年合法居留（${interval} 年内累计）。`,
@@ -448,12 +487,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
         'Counting time on a residence visa or the months after a card expired, or converting years to days generously when periods are added up',
         ['PD-140', 'PD-141', 'PD-145'],
       ) +
-      (absence
-        ? L(
-            `计入的期间里有 ${absence.count} 次出境、合计 ${absence.absent} 天；国籍法没有规定缺席上限，影响待确认（PD-144）。`,
-            ` In the counted period you have ${absence.count} trips abroad, ${absence.absent} days in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
-          )
-        : '');
+      absenceNote(absence);
     const newCheck = {
       text: L(
         `递交当天合法居留，且前 ${interval} 年内累计合法居留满 ${years} 年（自居留证件起算，中断的期间可以相加）`,
@@ -487,7 +521,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
         ),
       ],
     };
-    const newAssumptions = [
+    const counting = [
       L(
         '法条：合法居留指持外国人法规定的证件、签证或许可在葡萄牙的人（art. 15 n.º 1），"自申请居留许可之日起算"的旧 art. 15 n.º 4 已废止。判决理由：宪法法院认为取得居留证件即开始计算（D.5）。本计算的假设：按录入的许可生效日起算；居留签证期间、居留卡到期后 6 个月内的居留权不作为满足条件的依据，计入后的日期另列（PD-140、PD-145）。递交当天须合法居留。',
         'The law: legal residence means being in Portugal on a title, visa or permit under the foreigners law (art. 15 n.º 1), and old art. 15 n.º 4, counting from the residence application, was repealed. The Constitutional Court’s reasoning: the count starts when the residence title is obtained (D.5). The calculator’s assumption: the count starts on the permit dates you entered; time on a residence visa and the right of residence in the months after a card expires are not relied on, and the date counting them is shown separately (PD-140, PD-145). You must be legally resident on the application day.',
@@ -496,8 +530,8 @@ export function evaluatePortugal(req: PtRequest): PtResult {
         `连续居留按日历计：起算日当天不计，满 ${years} 年对应日的次日起可以递交（Código Civil art. 279，PD-142）。有空档时把 ${interval} 年内各段（每段起算日不计）的天数相加，按以递交日为终点的 ${interval} 年计（PD-141）。`,
         `Unbroken residence is counted by the calendar: the start day does not count, and you can apply from the day after the same date ${years} years on (Código Civil art. 279, PD-142). With gaps, the days of each period (without its start day) within ${interval} years are added up, taking the ${interval} years as those ending on the application date (PD-141).`,
       ),
-      projection,
     ];
+    const newAssumptions = [...counting, projection];
     const newPending = [
       'PD-140',
       'PD-141',
@@ -506,7 +540,68 @@ export function evaluatePortugal(req: PtRequest): PtResult {
       ...(possible && (!earliest || possible < earliest) ? ['PD-145'] : []),
     ];
 
-    if (law === 'new') {
+    if (law === 'new' && pending && pending <= sim) {
+      const filed = onFiling(current, pending);
+      const met =
+        eu || filed.trips || filed.verdict === 'maybe'
+          ? undefined
+          : filed.verdict === 'yes';
+      pathways.push({
+        ...common,
+        status: met ? 'MET' : met === false ? 'NOT_MET' : 'UNKNOWN',
+        summary:
+          euNote +
+          L(
+            `申请在 ${pending} 递交（${inForce} 起递交的适用现行法）：`,
+            `The application was made on ${pending} (the current law applies from ${inForce}): `,
+          ) +
+          (filed.verdict === 'no'
+            ? L(
+                `${eu ? '仅按居留许可计算，' : ''}递交时不满 ${years} 年合法居留，递交后等待审理的时间不计。`,
+                `${eu ? 'counting residence permits alone, ' : ''}you did not have ${years} years of legal residence when you applied, and the time since then does not count.`,
+              )
+            : whenFiled(filed.verdict, years, met === true)) +
+          absenceNote(filed.absence) +
+          // Short: when a new application could be made.
+          (met === false
+            ? L('重新递交的申请：', ' For a new application: ') + newSummary
+            : ''),
+        checks: [
+          {
+            text: L(
+              `递交日（${pending}）当天合法居留，且前 ${interval} 年内累计合法居留满 ${years} 年（自居留证件起算，中断的期间可以相加）`,
+              `Legal residence on the application date (${pending}), and ${years} years of legal residence within the ${interval} years before (counted from the residence title; periods with gaps add up)`,
+            ),
+            met,
+            sources: [
+              ...newCheck.sources,
+              // A stateless applicant proves the years with the application.
+              ...(req.route === 'stateless'
+                ? [
+                    { srcId: 'SRC-470', locator: 'RNP art. 27(2)(b), p42' },
+                    {
+                      srcId: 'SRC-820',
+                      locator: 'RNP arts. 20-A(3)(f), 27(2)(b)',
+                    },
+                  ]
+                : [{ srcId: 'SRC-120', locator: 'art. 6 n.º 1 (p2, p9)' }]),
+            ],
+          },
+          ...(met === false ? [newCheck] : []),
+        ],
+        assumptions: met === false ? newAssumptions : counting,
+        pendingDetails:
+          met === false
+            ? newPending
+            : [
+                'PD-140',
+                'PD-141',
+                'PD-142',
+                ...(filed.absence ? ['PD-144'] : []),
+                ...(filed.verdict === 'maybe' ? ['PD-145'] : []),
+              ],
+      });
+    } else if (law === 'new') {
       pathways.push({
         ...common,
         status: newStatus,
@@ -538,20 +633,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
       const oldYears = v.oldNationalityYears.value;
       const oldInterval = v.oldIntervalYears.value;
       const at = pending as IsoDate;
-      const oldLaw = assess(oldYears, oldInterval, applied);
-      const old = oldLaw.at(at);
-      const oldSpan = tripsUpTo(oldLaw.sure, old.from, at);
-      const oldTrips = old.verdict === 'yes' && oldSpan.count > 0;
-      // Resting on an uncertain reading: name its trips too (PD-144).
-      const oldMaybeSpan =
-        old.verdict === 'maybe'
-          ? tripsUpTo(oldLaw.maybe, old.from, at)
-          : undefined;
-      const oldAbsence = oldTrips
-        ? oldSpan
-        : oldMaybeSpan?.count
-          ? oldMaybeSpan
-          : undefined;
+      const old = onFiling(assess(oldYears, oldInterval, applied), at);
       // Short on permit time alone: the residence application may make it up.
       const ask = old.verdict === 'no' && !appliedOn;
       // Short anyway: a new application falls under the current law, which
@@ -562,7 +644,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
         ...common,
         status: fallback
           ? newStatus
-          : old.verdict === 'yes' && law === 'old' && !oldTrips
+          : old.verdict === 'yes' && law === 'old' && !old.trips
             ? 'MET'
             : 'UNKNOWN',
         earliestDate:
@@ -577,36 +659,18 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                 `申请在 ${at} 递交、${inForce} 仍在审理，适用旧法：`,
                 `The application was made on ${at} and was pending on ${inForce}, so the earlier text applies: `,
               )) +
-          (old.verdict === 'yes'
-            ? law === 'old' && !oldTrips
+          (old.verdict !== 'no'
+            ? whenFiled(old.verdict, oldYears, law === 'old' && !old.trips)
+            : ask
               ? L(
-                  `递交时已有 ${oldYears} 年合法居留。`,
-                  `you had ${oldYears} years of legal residence when you applied.`,
+                  `仅按许可生效日计算，递交时不满 ${oldYears} 年；旧法从申请首张临时居留许可之日起算，请填写这个日期再算。`,
+                  `counting from the permit start alone, you had less than ${oldYears} years when you applied; the earlier text counts from the application for your first temporary residence permit, so enter that date and try again.`,
                 )
               : L(
-                  `仅按居留记录计算，递交时已满 ${oldYears} 年合法居留。`,
-                  `counting your residence record alone, you had ${oldYears} years of legal residence when you applied.`,
-                )
-            : old.verdict === 'maybe'
-              ? L(
-                  `递交时的 ${oldYears} 年合法居留待确认（居留签证、居留卡到期后的期间或年天换算，PD-140、PD-141、PD-145）。`,
-                  `whether you had ${oldYears} years of legal residence when you applied is uncertain (time on a residence visa, after a card expired, or converting years to days, PD-140, PD-141, PD-145).`,
-                )
-              : ask
-                ? L(
-                    `仅按许可生效日计算，递交时不满 ${oldYears} 年；旧法从申请首张临时居留许可之日起算，请填写这个日期再算。`,
-                    `counting from the permit start alone, you had less than ${oldYears} years when you applied; the earlier text counts from the application for your first temporary residence permit, so enter that date and try again.`,
-                  )
-                : L(
-                    `递交时不满 ${oldYears} 年合法居留。重新递交的申请适用现行法：`,
-                    `you did not have ${oldYears} years of legal residence when you applied. A new application falls under the current law: `,
-                  ) + newSummary) +
-          (oldAbsence
-            ? L(
-                `计入的期间里有 ${oldAbsence.count} 次出境、合计 ${oldAbsence.absent} 天；国籍法没有规定缺席上限，影响待确认（PD-144）。`,
-                ` In the counted period you have ${oldAbsence.count} trips abroad, ${oldAbsence.absent} days in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
-              )
-            : ''),
+                  `递交时不满 ${oldYears} 年合法居留。重新递交的申请适用现行法：`,
+                  `you did not have ${oldYears} years of legal residence when you applied. A new application falls under the current law: `,
+                ) + newSummary) +
+          absenceNote(old.absence),
         checks: [
           {
             text: L(
@@ -614,7 +678,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
               `Legal residence on the application date (${at}), and ${oldYears} years of it within the ${oldInterval} years before (earlier text; an approved temporary residence permit counts from its application)`,
             ),
             met:
-              old.verdict === 'yes' && !oldTrips
+              old.verdict === 'yes' && !old.trips
                 ? true
                 : old.verdict !== 'no' || ask
                   ? undefined
@@ -638,7 +702,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
         pendingDetails: [
           ...(showNew ? newPending : ['PD-140', 'PD-141', 'PD-142']),
           ...(law === 'unclear' ? ['PD-143'] : []),
-          ...(oldAbsence ? ['PD-144'] : []),
+          ...(old.absence ? ['PD-144'] : []),
           ...(old.verdict === 'maybe' ? ['PD-145'] : []),
         ],
       });

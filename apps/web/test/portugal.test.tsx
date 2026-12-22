@@ -1358,6 +1358,14 @@ const branches: PtFullRequest[] = [
     trips: [],
     freeMovement: { basis: 'retained-family', relationship: 'other-family' },
   },
+  // Filed under the current law: the residence at filing decides (task 252).
+  ...(['cplp', 'stateless'] as const).map((route): PtFullRequest => ({
+    simulationDate: '2026-11-23',
+    route,
+    permits: [{ kind: 'temporary', from: '2015-10-01' }],
+    trips: [],
+    pendingApplication: '2026-10-01',
+  })),
   // Under the nationality regulation as amended from 2027-01-01 (task 252).
   {
     simulationDate: '2027-02-01',

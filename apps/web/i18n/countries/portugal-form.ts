@@ -87,7 +87,7 @@ export const ptFormZh = {
   'pt.hint.trips':
     '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。',
   'pt.hint.pendingApplication':
-    '尚未递交请留空，按模拟日期评估。{lawInForce} 新国籍法施行前递交、施行时仍在审的适用旧法。',
+    '尚未递交请留空，按模拟日期评估。已递交的，居留年限只算到递交日。{lawInForce} 新国籍法施行前递交、施行时仍在审的适用旧法。',
   'pt.hint.residenceApplied':
     '旧法从申请首张临时居留许可之日起算（以获批为前提）；留空则从许可生效日起算。',
   'pt.hint.emancipation': '只在申请时尚未成年的情况下相关。',
@@ -698,7 +698,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.trips':
     'Add a row for each time you left Portugal. You can include planned trips. If you live mostly abroad, enter each whole stretch from leaving to coming back.',
   'pt.hint.pendingApplication':
-    'Leave blank if you have not applied; the simulation date is used. An application made before the new nationality law came into force on {lawInForce} and still pending then falls under the earlier law.',
+    'Leave blank if you have not applied; the simulation date is used. If you have, your years of residence are counted only up to the day you applied. An application made before the new nationality law came into force on {lawInForce} and still pending then falls under the earlier law.',
   'pt.hint.residenceApplied':
     'The earlier law counts from the application for the first temporary residence permit, once granted. If blank, it counts from the permit start.',
   'pt.hint.emancipation':
