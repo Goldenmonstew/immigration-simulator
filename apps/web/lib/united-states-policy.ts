@@ -7,6 +7,7 @@ import {
 import {
   unitedStates2026_11,
   unitedStatesFull2026_11,
+  unitedStatesFullSources,
 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import {
@@ -101,6 +102,10 @@ const samples: UsFullRequest[] = [
       process: 'adjustment',
       decisionOn: '2027-06-01',
       i485PendingEvents: [{ on: '2027-02-01', kind: 'procedure' }],
+      unlawfulDeparture: {
+        leftOn: '2027-01-01',
+        qualifyingDays: full.unlawfulPresence.value.longDays,
+      },
     },
     trips: [
       {
@@ -158,6 +163,12 @@ const samples: UsFullRequest[] = [
     admission: {
       decisionOn: '2027-06-01',
       i485PendingEvents: [{ on: '2027-02-01', kind: 'procedure' }],
+      // Filed during a bar that ends before the decision.
+      unlawfulDeparture: {
+        leftOn: '2017-01-01',
+        qualifyingDays: full.unlawfulPresence.value.longDays,
+        advanceParoleOrTps: false,
+      },
     },
     fees: { travelForm: 'refugee-document' },
   },
@@ -210,7 +221,14 @@ const set: PolicyRuleSet = {
 
 const change = (
   on: string,
-  key: 'civics' | 'poverty' | 'hr1' | 'eb5' | 'entrySuspension',
+  key:
+    | 'civics'
+    | 'poverty'
+    | 'hr1'
+    | 'eb5'
+    | 'entrySuspension'
+    | 'authorizedTravel'
+    | 'selective',
   sources: RuleMeta['sources'],
   values: Record<string, string | number> = {},
 ) => {
@@ -329,6 +347,8 @@ function displayParameter(
 }
 
 const civics = full.civicsTest.value;
+const presence = full.unlawfulPresence.value;
+const selective = full.selective.value;
 export const unitedStatesPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
@@ -370,6 +390,24 @@ export const unitedStatesPolicy = withPolicySources({
           full.entrySuspension.value.full.length +
           full.entrySuspension.value.partial.length,
       },
+    ),
+    change(
+      presence.authorizedTravelCountsFrom,
+      'authorizedTravel',
+      unitedStatesFullSources.authorizedTravel,
+      {
+        shortDays: presence.shortDays,
+        shortBarYears: presence.shortBarYears,
+        longBarYears: presence.longBarYears,
+      },
+    ),
+    change(
+      selective.automaticFrom,
+      'selective',
+      full.selective.sources.filter(({ locator }) =>
+        locator.includes('Pub. L. 119-60'),
+      ),
+      { startAge: selective.startAge, endAge: selective.endAge },
     ),
   ],
 });

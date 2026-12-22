@@ -47,6 +47,7 @@ export { historicalHomeResidenceUses } from './historical-home-residence';
 export {
   entrySuspensionDate,
   entrySuspensionVersions,
+  usesUsAuthorizedTravel,
   usesUsNvcFilingOpening,
 } from './admission';
 export {
