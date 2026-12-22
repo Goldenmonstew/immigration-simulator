@@ -3067,3 +3067,9 @@
 | 4135 | SRC-426 登记备注补一条：Haushaltsbegleitgesetz 2027 Art. 8（p21）同日修订 SGB II § 20 Abs. 1a，SGB II 沿用同一套数额。定居与入籍的家庭预算按 SGB II 口径核算，这条说明沿用对它同样成立。只改登记，基线不变 | `docs/SOURCES.md` |
 | 4136 | 第 1 轮审核第 1 条：爱尔兰 CSEP 高薪档改为达到 €68,911 即满足，各档统一用"达到"比较。依据 SRC-393：S.I. 444/2024 reg. 26 写的是 "minimum amount of remuneration payable"，S.I. 643/2025 Schedule 8 Part 1 的 "Minimum annual remuneration" 为 €68,911。原来按 CSEP 专页的 "over €68,911" 要求高于它，同页讲报酬组成时又写 "to achieve the minimum remuneration threshold of … €68,911"，所以以条例为准。PD-328 同步。问卷、政策页和游戏爱尔兰包都没有"高于 €68,911"一类文字；没有旧测试写死原判断。新测试：正好 €68,911 且时薪 €33.98 满足，年薪少 1 分或时薪少 1 分都不满足 | `packages/engine/src/ireland-full/work.ts`、`packages/engine/test/ireland-full.test.ts`、`docs/pending-details.md` |
 | 4137 | 第 1 轮审核第 2 条：德国入籍 C49 与定居 C03 用同一套家庭预算数额，补上 SRC-426 的两条出处，政策页同步。模拟日超出适用期、因此算不出预算时，C49 说明开头写与 C03 同一句话，后面照旧写全职例外等核对要点；此时待定细节加 PD-341。两处共用新函数 `needsPeriodNote`：只有预算已填齐、只差数额时才返回这句话，所以 C03 没填齐预算的，超出适用期时也恢复原来的"仍需核实家庭范围、可计金额或收入能否持续"。生计已另有答案、领取福利已排除预算、福利一题未答、豁免待决等情形的说明都不变，状态全部不变。PD-341 写明定居与入籍共用。基线：4131 里 2025-11-21 样本多出的两个日期随之消失（样本没填预算）；相对任务开始时只剩来源链接的 3 增 1 改 | `packages/engine/src/{germany-citizenship,germany-full-common}.ts`、`packages/engine/test/germany-full.test.ts`、`apps/web/lib/germany-policy-rules.ts`、`apps/web/test/germany.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/pending-details.md` |
+
+## 2026-12-22 任务 262
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4200 | 登记四份来源。SRC-849 入管法施行規則 2027-03-19 施行版（令和7年法務省令第43号，e-Gov XML）：与现行版逐条逐表比对，只改第22条第1項、別表第三、別表第三の七，备注列出永住、家族滞在、就劳资格等各类申请多出的收入、税与社保文件，附則只写施行日、没有过渡规定；与 2027-04-01 版（SRC-556）的两个施行日分开写清。SRC-850 该省令的意见募集结果別紙：社保只指日本的社会保险，是否省略看个案。SRC-851 ESD 接班计划常见问题、SRC-852 ESD 停止被拒申请退费的公告。新增 PD-699：施行日前已递交的要不要补交、具体证明与年限未定。SRC-849 至 851 按"已归档"写好 SHA-256（读到内存里核对，没有保存文件），由统筹归档时再核对；SRC-852 是网页，标 `todo` | `docs/{SOURCES,pending-details}.md`、`apps/web/lib/{sources,source-link}.ts` |
