@@ -1486,6 +1486,49 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
+// BD2.1(c), BD9.70 (SRC-825).
+test('task 256: a Business Investor work visa is asked about unacceptable risk, the resident visa is not', () => {
+  const at = 'nz-family-investment-business-';
+  const work = edit(
+    create(['NZ-P9']),
+    set('nz-family-investment-route', 'business'),
+    set(at + 'stage', 'work'),
+  );
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const en = locale === 'en';
+    const asked = find(
+      questions(work, 'investor', locale),
+      at + 'unacceptableRisk',
+    )!;
+    expect(asked.label).toBe(
+      en ? 'Unacceptable risk (BD9.70)' : '不可接受的风险（BD9.70）',
+    );
+    expect(asked).toMatchObject({
+      options: expect.arrayContaining([
+        {
+          value: 'declined',
+          label: en
+            ? 'Offered by such a person, or INZ finds the risk unacceptable'
+            : '商机由这类人提供，或 INZ 认为风险不可接受',
+        },
+      ]),
+    });
+    expect(asked.hint).toContain(en ? 'international reputation' : '国际声誉');
+    expect(asked.hint).toContain('BD2.1(c)');
+  }
+  // It alone rules the work visa out, whatever else is unanswered.
+  const visa = (draft: NzDraft) =>
+    pathway(draft, 'NZ-P9').checks.find(({ id }) => id === 'NZ-P9-3-WORK')!;
+  expect(visa(work).status).toBe('UNKNOWN');
+  const declined = edit(work, set(at + 'unacceptableRisk', 'declined'));
+  expect(visa(declined).status).toBe('NOT_MET');
+  const residence = edit(declined, set(at + 'stage', 'residence'));
+  expect(
+    find(questions(residence, 'investor'), at + 'unacceptableRisk'),
+  ).toBeUndefined();
+  expect(visa(residence).explanation).not.toContain('BD9.70');
+});
+
 test('the commitment hint states the RV2.5 dates from the parameters', () => {
   const draft: NzDraft = {
     ...create(),

@@ -143,6 +143,7 @@ const business: NonNullable<
   },
   cleanBankruptcyYears: 5,
   fitAndProper: 'accepted',
+  unacceptableRisk: 'none',
   reserveFunds: 500000,
   experience: [
     {
@@ -1138,7 +1139,7 @@ describe('BD2 and BI stages', () => {
       const settled = applied('2026-11-24', [manager], { locale });
       expect(settled.explanation).toContain(definition);
       expect(settled.explanation).not.toContain('PD-672');
-      expect(settled.sources.slice(1)).toEqual([
+      expect(settled.sources.slice(3)).toEqual([
         { srcId: 'SRC-823', locator: 'BD2.25(b), p4' },
         { srcId: 'SRC-823', locator: 'BD9.60, p6' },
         { srcId: 'SRC-824', locator: 'BD2.5(a), p4' },
@@ -1146,7 +1147,80 @@ describe('BD2 and BI stages', () => {
       ]);
       const earlier = applied('2026-11-23', [owner], { locale });
       expect(earlier.explanation).not.toContain(definition);
-      expect(earlier.sources).toHaveLength(1);
+      expect(earlier.sources).toHaveLength(3);
+    },
+  );
+  // BD2.1(c) and BD9.70 (SRC-825), since the category opened on 24 November
+  // 2025. The resident visa instructions (BI) have no such rule.
+  const atRisk = (
+    workApplicationDate: string,
+    unacceptableRisk: (typeof business)['unacceptableRisk'],
+    changes: Partial<typeof business> = {},
+    r: Partial<Request> = {},
+  ) =>
+    check(
+      'NZ-P9-3-WORK',
+      f({
+        workApplicationDate,
+        unacceptableRisk,
+        principalEnglish: {
+          method: 'test',
+          type: 'ielts',
+          overall: 5,
+          date: '2025-01-01',
+          atTestCentre: true,
+        },
+        ...changes,
+      }),
+      r,
+    );
+  it.each([
+    ['2025-11-23', undefined, 'MET'],
+    ['2025-11-23', 'declined', 'MET'],
+    ['2025-11-24', undefined, 'UNKNOWN'],
+    ['2025-11-24', 'pending', 'UNKNOWN'],
+    ['2025-11-24', 'declined', 'NOT_MET'],
+    ['2025-11-24', 'accepted', 'MET'],
+    ['2025-11-24', 'none', 'MET'],
+  ] as const)(
+    'decides on unacceptable risk for a work visa applied for on %s (%s): %s',
+    (applied, answer, status) => {
+      expect(atRisk(applied, answer).status).toBe(status);
+    },
+  );
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the BD9.70 rule first while it is open, for the work visa only (%s)',
+    (locale) => {
+      const rule =
+        locale === 'en'
+          ? /^INZ must decline if .+ immigration or employment laws or policies, or to its international reputation \(BD2\.1\(c\), BD9\.70\)\. /
+          : /^INZ 认为.+移民或雇佣法律、政策，或国际声誉.+必须拒签（BD2\.1\(c\)、BD9\.70）。/;
+      const open = atRisk('2025-11-24', undefined, {}, { locale });
+      expect(open.explanation).toMatch(rule);
+      expect(open.explanation).toContain(
+        locale === 'en'
+          ? 'someone whose main business is helping people enter New Zealand'
+          : '主业是协助他人入境新西兰的人',
+      );
+      expect(open.pendingDetails).toEqual(['PD-228']);
+      const risk = [
+        { srcId: 'SRC-825', locator: 'BD2.1(c), p8' },
+        { srcId: 'SRC-825', locator: 'BD9.70, p60' },
+      ];
+      expect(open.sources.slice(1)).toEqual(risk);
+      const cleared = atRisk('2025-11-24', 'none', {}, { locale });
+      expect(cleared.explanation).not.toMatch(rule);
+      expect(cleared.sources.slice(1)).toEqual(risk);
+      // The visa held when applying for residence was already granted.
+      const resident = atRisk(
+        '2025-11-24',
+        undefined,
+        { stage: 'residence' },
+        { locale },
+      );
+      expect(resident.status).toBe('MET');
+      expect(resident.explanation).not.toMatch(rule);
+      expect(resident.sources).toHaveLength(1);
     },
   );
   it('lists what a new work visa holder must show within nine months', () => {

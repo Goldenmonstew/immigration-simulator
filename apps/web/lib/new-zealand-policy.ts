@@ -570,5 +570,13 @@ export const newZealandPolicy = withPolicySources({
       summaryEn: t('nz.policy.businessInvestorSummary', 'en'),
       sources: [...values.businessInvestorChangeFrom.sources],
     },
+    {
+      date: values.businessInvestorRiskFrom.value,
+      title: t('nz.policy.businessRiskChange'),
+      titleEn: t('nz.policy.businessRiskChange', 'en'),
+      summary: t('nz.policy.businessRiskSummary'),
+      summaryEn: t('nz.policy.businessRiskSummary', 'en'),
+      sources: [...values.businessInvestorRiskFrom.sources],
+    },
   ],
 });
