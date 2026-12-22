@@ -213,17 +213,17 @@ test('a work Stamp 4 questionnaire shows conditions, saves, shares and compares 
   await expect(comparison).toHaveText('2027-02-20→2027-06-10');
 });
 
-// Task 151: the draft bill column (General Scheme 2026) beside the current law.
+// Task 151: the Citizenship Bill column (No. 122 of 2026) beside the current law.
 const draftColumn = (page: Page, dict: Dict) =>
   page.getByRole('region', {
     name:
       dict === en
-        ? 'Draft bill (General Scheme 2026, not law)'
-        : '修法草案（General Scheme 2026，尚未立法）',
+        ? 'Citizenship Bill (No. 122 of 2026, not law)'
+        : '入籍法案（2026 年第 122 号，尚未立法）',
     exact: true,
   });
 
-test('naturalisation shows the draft bill column beside the current law, and the comparison updates both', async ({
+test('naturalisation shows the Citizenship Bill column beside the current law, and the comparison updates both', async ({
   page,
 }) => {
   await begin(page, zhCN);
@@ -250,11 +250,7 @@ test('naturalisation shows the draft bill column beside the current law, and the
   });
   await button(page, zhCN['form.continue']).click();
   await openSection(page, zhCN['ie.form.section.natDraftBill']);
-  await answer(page, {
-    'ie-citizenship-draftScheduleOffence': 'no',
-    'ie-citizenship-draftWelfare': 'none',
-    'ie-citizenship-draftStateDebt': 'no',
-  });
+  await answer(page, { 'ie-citizenship-draftStateDebt': 'no' });
   await button(page, zhCN['form.results']).click();
 
   await expect(page).toHaveURL(path('result'));
@@ -271,7 +267,8 @@ test('naturalisation shows the draft bill column beside the current law, and the
   await expect(
     law.getByText(zhCN['policy.CURRENT_LAW'], { exact: true }),
   ).toBeVisible();
-  // Each column works out its own absence rule.
+  // Each column counts absences over its own period: 81 days are over 70 in
+  // the final year and in the Bill's final two years.
   await expect(
     law
       .locator('[data-status="UNKNOWN"]')
@@ -286,9 +283,9 @@ test('naturalisation shows the draft bill column beside the current law, and the
   await expect(
     bill
       .locator('[data-status="PASS"]')
-      .getByText('未犯附表 1 所列罪行', { exact: true }),
+      .getByText('不欠政府部长的款项或法院罚款', { exact: true }),
   ).toHaveCount(1);
-  await expect(bill).toContainText('PD-491');
+  await expect(bill).toContainText('这 2 年里合计不在境内 81 天');
 
   await page
     .getByRole('main')

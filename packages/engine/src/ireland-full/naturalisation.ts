@@ -1,7 +1,7 @@
 import {
   ireland2026_11 as pilot,
+  irelandBill2026,
   irelandFull2026_11 as full,
-  irelandGeneralScheme2026,
 } from '@uk-immigration/policy-data/ireland';
 import { addDays, addYears, daysBetween } from '../dates';
 import {
@@ -76,17 +76,10 @@ export interface IrelandCitizenship {
    */
   dependentYoungAdult?: boolean;
   /**
-   * Read only by the 2026 draft bill column (SRC-098): committed an offence
-   * listed in its Schedule 1 (draft s15(1)(g), s15A(1)(i)).
+   * Read only by the 2026 Bill column for ordinary naturalisation (SRC-826
+   * s4(a)(iv): s15(1)(cb)): owes a debt to a Minister of the Government or
+   * has an unpaid fine.
    */
-  draftScheduleOffence?: boolean;
-  /**
-   * Ordinary naturalisation, draft s15(3)(b), (4): welfare payments or
-   * housing support in the 2 years before filing, within the 6 months the
-   * Minister may accept and none now, or more or still received.
-   */
-  draftWelfare?: 'none' | 'within-limit' | 'over-limit';
-  /** Draft s15(3)(c): owes Revenue or social protection debt, or an unpaid court fine. */
   draftStateDebt?: boolean;
   /** Actual legal and factual residence. Record permission validity and trips separately. */
   residence?: (IrelandResidencePeriod & {
@@ -595,94 +588,73 @@ function residenceEvidence(
   return { met, finalYears, covered, need, missing, strongOnly, absentYears };
 }
 
-/** Conditions the 2026 draft bill adds to s15 and s15A (SRC-098 Heads 5–8). */
+/** Conditions the 2026 Bill adds to s15 and s15A (SRC-826 ss4–7, 11). */
 function draftConditions(
   a: IrelandAssessment,
   isSpouse: boolean,
   c: IrelandCitizenship,
 ) {
   const { add, L } = a;
-  const { welfareWindowYears: years, discretionMonths: months } =
-    irelandGeneralScheme2026.values.selfSufficiency.value;
-  // Self-sufficiency is added to s15 only; Head 6 gives s15A no such condition.
-  if (!isSpouse) {
-    add(
-      'DRAFT-INCOME',
-      undefined,
-      L(
-        '申请时及申请过程中收入不低于部长规定的最低收入；数额尚未规定（PD-493）。',
-        'Income at or above a minimum the Minister will prescribe, on applying and throughout the application; no amount is set yet (PD-493).',
-      ),
-      ['PD-493'],
-    );
-    const welfare = c.draftWelfare;
-    add(
-      'DRAFT-WELFARE',
-      welfare === 'none' ? true : undefined,
-      welfare === 'none'
-        ? L(
-            `递交前 ${years} 年内和现在都没有领取社会福利或住房支持。`,
-            `No welfare payment or housing support in the ${years} years before filing or now.`,
-          )
-        : welfare === 'within-limit'
-          ? L(
-              `递交前 ${years} 年内领取过、合计不超过 ${months} 个月，现在没有领取：是否属于规定的福利或住房支持要看尚未公布的清单，属于时部长可酌情批准（s15(4)，PD-493）。`,
-              `Received in the ${years} years before filing for no more than ${months} months in all, and not now: whether it is a prescribed payment or support depends on a list not yet published, and if it is, the Minister may still grant (s15(4), PD-493).`,
-            )
-          : welfare === 'over-limit'
-            ? L(
-                `递交前 ${years} 年内领取合计超过 ${months} 个月，或现在仍在领取。若属于规定的福利或住房支持，s15(3)(b) 的通常条件要求递交时及审理期间都不领取。若递交前累计不超过 ${months} 个月但仍在领取，s15(4) 是否允许部长酌情批准仍待确认。规定的清单也待公布（PD-493）。`,
-                `You received payments or support for more than ${months} months in the ${years} years before filing, or you still receive them. For prescribed payments or support, s15(3)(b) ordinarily requires no receipt at filing or during the application. If the pre-filing total is within ${months} months, whether s15(4) allows the Minister to grant while payments continue is unclear. The prescribed list is still pending (PD-493).`,
-              )
-            : L(
-                `缺少递交前 ${years} 年内是否领取社会福利或住房支持的回答；规定的清单尚未公布（PD-493）。`,
-                `Answer whether you received welfare payments or housing support in the ${years} years before filing; the prescribed list is not yet published (PD-493).`,
-              ),
-      ['PD-493'],
-    );
-    add(
-      'DRAFT-DEBTS',
-      c.draftStateDebt === undefined ? undefined : !c.draftStateDebt,
-      L(
-        '申请时及申请过程中不欠 Revenue 或社会保障部的债务，也没有未缴的法院罚款。',
-        'No debt to the Revenue Commissioners or the Department of Social Protection and no unpaid court fine, on applying and throughout the application.',
-      ),
-      ['PD-493'],
-    );
-  }
+  const { sufficientResources, stage } = irelandBill2026.values;
+  const { supportWindowYears: years, supportMonths: months } =
+    sufficientResources.value;
   add(
-    'DRAFT-OFFENCES',
-    c.draftScheduleOffence === undefined ? undefined : !c.draftScheduleOffence,
+    'DRAFT-IMMIGRATION-HISTORY',
+    undefined,
     L(
-      '递交前后任何时候都没有犯草案附表 1 所列的移民相关罪行。本项按自报核对，如何认定以及是否需要定罪仍待确认（PD-495）。',
-      'No immigration-related offence listed in Schedule 1 of the draft at any time before or after applying. This check uses self-reported answers. The standard for establishing an offence is still to be confirmed, including whether a conviction is required (PD-495).',
+      '法案要求有令人满意的移民记录（satisfactory immigration history），但没有写怎样才算，由部长按个案判断（PD-495）。这一条在法案颁布时生效。',
+      'The Bill requires a satisfactory immigration history but does not say what that means; the Minister judges each case (PD-495). This condition starts when the Bill is enacted.',
     ),
     ['PD-495'],
   );
+  // s15 only: the Bill gives s15A no resources or debt condition.
+  if (!isSpouse) {
+    add(
+      'DRAFT-RESOURCES',
+      undefined,
+      L(
+        `须有足够的资源，现在和以后都不会成为国家社会救助的不合理负担。部长可以考虑：收入是否达到规定的最低额；现在是否领取规定的福利或住房支持；递交前 ${years} 年内领过的，合计是否不超过 ${months} 个月。数额和清单都没有公布，部长也可以豁免（PD-493）。这一条由部长令另定生效日。`,
+        `You must have sufficient resources not to be, or be likely to become, an unreasonable burden on the State’s social assistance. The Minister may look at whether your income reaches a prescribed minimum, whether you receive prescribed welfare payments or housing support now, and whether any in the ${years} years before filing came to no more than ${months} months. No amount or list is published yet, and the Minister may waive the condition (PD-493). It starts on a date set by ministerial order.`,
+      ),
+      ['PD-490', 'PD-493'],
+    );
+    const debt = c.draftStateDebt;
+    add(
+      'DRAFT-DEBTS',
+      // Clear of debt, the condition is met whenever it starts. With a debt,
+      // it matters only once the order is made, and the Minister may waive it.
+      debt === false ? true : undefined,
+      L(
+        `不得欠任何政府部长的款项（例如欠税、须退还的社会福利多付款），也不得有未缴的法院罚款。${debt ? '你答有：这一条一旦生效就不满足，除非已还清或获部长豁免。' : ''}这一条由部长令另定生效日${debt === false ? '。' : '（PD-490）。'}`,
+        `You must not owe a debt to any Minister of the Government (such as unpaid tax or a welfare overpayment to be repaid) or have an unpaid court fine. ${debt ? 'You answered yes: once this starts it is not met, unless you have paid or the Minister waives it. ' : ''}The condition starts on a date set by ministerial order${debt === false ? '.' : ' (PD-490).'}`,
+      ),
+      ['PD-490'],
+    );
+  }
   add(
     'DRAFT-LANGUAGE',
     undefined,
     L(
-      '爱尔兰语、英语或爱尔兰手语能力：标准与核验方式由部长规定，尚未公布；部长可按规定情形豁免（PD-494）。',
-      'Proficiency in Irish, English or Irish Sign Language: the standard and how it is verified will be prescribed by the Minister and are not yet published; prescribed cases may be waived (PD-494).',
+      '须有足够的爱尔兰语或英语能力。标准和证明方式由部长规定，尚未公布；以爱尔兰手语或其他手语为主要语言的人可以另作规定，部长也可以豁免（PD-494）。这一条由部长令另定生效日。',
+      'You must have adequate proficiency in Irish or English. The standard and how to show it will be prescribed by the Minister and are not published yet; people whose primary language is Irish Sign Language or another sign language may have their own rules, and the Minister may waive the condition (PD-494). It starts on a date set by ministerial order.',
     ),
-    ['PD-494'],
+    ['PD-490', 'PD-494'],
   );
   add(
     'DRAFT-CIVICS',
     undefined,
     L(
-      '爱尔兰公民知识：标准与核验方式由部长规定，尚未公布；部长可按规定情形豁免（PD-494）。',
-      'Knowledge and understanding of Irish civics: the standard and how it is verified will be prescribed by the Minister and are not yet published; prescribed cases may be waived (PD-494).',
+      '须了解国家、国家机构、民主价值和公民的权利义务，达到规定的标准。标准和证明方式尚未公布，部长可以豁免（PD-494）。这一条由部长令另定生效日。',
+      'You must show knowledge and understanding of the State, its institutions, its democratic values and citizens’ rights and duties to a prescribed standard. The standard and how to show it are not published yet, and the Minister may waive the condition (PD-494). It starts on a date set by ministerial order.',
     ),
-    ['PD-494'],
+    ['PD-490', 'PD-494'],
   );
   add(
     'DRAFT-COMMENCEMENT',
     undefined,
     L(
-      '草案由部长令生效，各条款可以分批生效，日期待定（Head 2）。对于生效前已递交的申请，Heads 5、6 未写明适用哪套年限。Head 9 则写明，s16A 的可计居住变更不适用于这些申请（PD-490）。本栏假设递交时草案已按现文本生效。',
-      'Commencement is by ministerial order, and different provisions may start on different dates (Head 2). The dates are still pending. Heads 5 and 6 do not say which periods apply to applications already filed when the changes commence. Head 9 says its s16A changes do not apply to applications already filed before those changes commence (PD-490). This column assumes the draft is in force as written on the filing date.',
+      `法案还没有成为法律，颁布日未定。颁布时就生效的有：居住${isSpouse ? '与婚姻' : ''}年限、缺席天数、移民记录和不计入的期间；${isSpouse ? '语言和公民知识' : '资源、欠款与罚款、语言和公民知识'}由部长令另定日期。法案没有写已递交的申请怎么办；部长 ${stage.value.secondStageOn} 在众议院口头说，已递交的按旧制审理，但这不是条文（PD-490）。本栏假设递交时法案已按现文本颁布，等部长令的几项按待确认显示。`,
+      `The Bill is not law and has no enactment date. On enactment the ${isSpouse ? 'residence and marriage periods' : 'residence periods'}, absences, immigration history and excluded residence start; ${isSpouse ? 'language and civics' : 'resources, debts and fines, language and civics'} start on dates set by ministerial order. The Bill does not say what happens to applications already made. The Minister told the Dáil on ${stage.value.secondStageOn} that they will be considered under the old system, but that is not in the text (PD-490). This column assumes the Bill has been enacted as it stands by the filing date, and shows the conditions awaiting an order as to be confirmed.`,
     ),
     ['PD-490'],
     false,
@@ -707,6 +679,8 @@ export function naturalisation(
   const associated = route === 'IE-IRISH-ASSOCIATIONS';
   const protection = route === 'IE-PROTECTION';
   const publicService = route === 'IE-PUBLIC-SERVICE';
+  const periods = req.naturalisationClock ?? IE_CURRENT_CLOCK;
+  const draftBill = periods.draftBill === true;
   const exemptRegistration = registration?.basis === 'exempt';
   const unregistered = c.unregisteredResidenceEvidence;
   const residence = residenceWithTrips(
@@ -806,8 +780,6 @@ export function naturalisation(
       : [];
   let claim: EvidenceClaim | undefined;
   if (route === 'IE-NATURALISATION' || isSpouse) {
-    const periods = req.naturalisationClock ?? IE_CURRENT_CLOCK;
-    const draftBill = periods.draftBill === true;
     const timingWaivers = draftBill ? waiver : [];
     const spouseWithoutDate = isSpouse && !req.marriedOn;
     const clockRequest = spouseWithoutDate ? { ...req, marriedOn: day } : req;
@@ -892,8 +864,8 @@ export function naturalisation(
     }
     if (draftBill && waiver.length) {
       const note = L(
-        '本栏的时间预测假设现行法律下已获批的豁免同样适用于草案对应条件。实际适用范围待确认（PD-498）。',
-        'This timing projection assumes the waiver granted under current law also applies to the corresponding draft conditions. Its scope under the draft is still to be confirmed (PD-498).',
+        '本栏的时间预测假设已获批的豁免也适用于法案改后的年限。法案没有改 s15A(2) 的豁免条文，也没有写已获批的豁免是否继续有效（PD-498）。',
+        'This timing projection assumes a waiver already granted also covers the periods the Bill changes. The Bill leaves the waiver power in s15A(2) as it is and does not say whether a waiver already granted carries over (PD-498).',
       );
       clock.summary = `${clock.summary} ${note}`;
       clock.pendingDetails = [...(clock.pendingDetails ?? []), 'PD-498'];
@@ -925,15 +897,15 @@ export function naturalisation(
     };
     const ids = ['NAT-CONTINUOUS', 'NAT-ABSENCES', 'NAT-PRIOR'];
     const clockDetails = [
-      ...(req.permissions.some(({ kind }) => kind === 'temporary-protection')
-        ? [draftBill ? 'PD-496' : 'PD-460']
+      ...(!draftBill && req.permissions.some(({ kind }) => kind === 'temporary-protection')
+        ? ['PD-460']
         : []),
       ...(covidExtensions(req.permissions, day).length ? ['PD-461'] : []),
       ...(!isSpouse && req.dependentYoungAdultBorn ? ['PD-462'] : []),
     ];
     const pending = [
       ['PD-114', 'PD-321', ...(evidence ? ['PD-323'] : []), ...clockDetails],
-      [draftBill ? 'PD-491' : 'PD-111'],
+      ['PD-111'],
       [
         'PD-112',
         'PD-113',
@@ -1144,25 +1116,28 @@ export function naturalisation(
   const missing = list(proof?.missing);
   const strongOnly = list(proof?.strongOnly);
   const absent = list(proof?.absentYears);
+  // The continuous period before filing: one year now, two under the Bill.
+  const finalSpan = periods.continuousYears.value;
+  const finalZh = finalSpan === 1 ? '一年' : ` ${finalSpan} 年`;
   add(
     'A08',
     proof?.met === false && evidence?.affidavit ? undefined : proof?.met,
     L(
-      `每个申报年份至少一件强证明并达 ${p.proof.value.minimum} 分。递交前一年涉及 ${finalYears} 年` +
+      `每个申报年份至少一件强证明并达 ${p.proof.value.minimum} 分。递交前${finalZh}涉及 ${finalYears} 年` +
         (claim?.prior
           ? `；此前期间有合格证明的可计居住 ${proof?.covered ?? 0} 天，需 ${proof?.need ?? claim.prior.need} 天`
           : '') +
         (missing ? `；缺 ${missing} 年的资料` : '') +
         (strongOnly ? `；${strongOnly} 年只有强证明、没有辅助证明，两份 ISD 指引口径不同，待确认` : '') +
-        (absent ? `；${absent} 年在递交前一年内全部处于出境期，是否需单列证明待确认` : '') +
+        (absent ? `；${absent} 年在递交前${finalZh}内全部处于出境期，是否需单列证明待确认` : '') +
         '。宣誓书、北爱或替代材料待 ISD 确认（PD-322）。',
-      `Each year of residence claimed needs strong evidence and at least ${p.proof.value.minimum} points. The year before filing spans ${finalYears}` +
+      `Each year of residence claimed needs strong evidence and at least ${p.proof.value.minimum} points. ${finalSpan === 1 ? 'The year before filing spans' : `The ${finalSpan} years before filing span`} ${finalYears}` +
         (claim?.prior
           ? `; evidenced reckonable residence covers ${proof?.covered ?? 0} of the ${proof?.need ?? claim.prior.need} days needed before it`
           : '') +
         (missing ? `; evidence for ${missing} is missing` : '') +
         (strongOnly ? `; ${strongOnly} has strong documents only and no supporting document, on which two ISD guides differ` : '') +
-        (absent ? `; within the year before filing, ${absent} falls wholly within a trip abroad, and whether it needs its own evidence is unconfirmed` : '') +
+        (absent ? `; within the ${finalSpan === 1 ? 'year' : `${finalSpan} years`} before filing, ${absent} falls wholly within a trip abroad, and whether it needs its own evidence is unconfirmed` : '') +
         '. ISD assesses affidavits and alternative or Northern Ireland evidence (PD-322).',
     ),
     ['PD-322'],
@@ -1217,7 +1192,8 @@ export function naturalisation(
     ['PD-323', 'PD-339'],
     false,
   );
-  add(
+  // The Bill adds language, civics and resources conditions of its own.
+  if (!draftBill) add(
     'A11',
     true,
     L(

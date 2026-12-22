@@ -20,18 +20,15 @@ export const irelandRuleSets: PolicyRuleSet[] = [
       { srcId: 'SRC-392', locator: 'S.I. 728/2020' },
     ],
   },
-  // A draft at pre-legislative scrutiny: announced, not law, no commencement
-  // date (SRC-098 Head 2(2); PD-490).
+  // A Bill before the Dáil: announced, not law, no enactment date (SRC-826,
+  // SRC-827; PD-490).
   {
-    id: 'ie.general-scheme-2026-09',
+    id: 'ie.citizenship-bill-2026-12',
     title: title('ie.policy.draftTitle'),
     kind: 'ANNOUNCED',
     status: 'ANNOUNCED_NOT_IN_FORCE',
     sources: [
-      {
-        srcId: 'SRC-098',
-        locator: 'General Scheme Heads 2, 5–9 and Schedule 1 (p4–p22)',
-      },
+      { srcId: 'SRC-826', locator: 'ss4–9, 11 (pp7–13)' },
     ],
   },
 ];
@@ -50,7 +47,7 @@ export const irelandTimeRuleTitles: Record<string, TranslationKey> = {
   'IE-WCATT-TIME': 'ie.policy.rule.wcattTime',
 };
 
-/** Draft bill column titles that differ from the current law's. */
+/** Bill column titles that differ from the current law's. */
 export const irelandDraftTimeRuleTitles: Record<string, TranslationKey> = {
   'IE-NAT-ABSENCES': 'ie.policy.rule.draftAbsences',
 };

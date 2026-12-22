@@ -3,7 +3,7 @@ import type { Parameter } from '../types';
 // Ireland pilot (phase 19, task 68): Irish Nationality and Citizenship Act
 // 1956 as revised (SRC-091), with Immigration Service Delivery guidance on
 // counting (SRC-095) and on Stamp 4 and Stamp 5 (SRC-096, SRC-097), which
-// are policy, not statute. The 2026 General Scheme (SRC-098) is a draft.
+// are policy, not statute. The 2026 citizenship Bill (SRC-826) is not law.
 const ISD_GUIDE =
   'https://www.irishimmigration.ie/how-to-become-an-irish-citizen-guide/';
 const ISD_CALCULATOR = 'https://irishimmigration.ie/residency-calculator';
@@ -11,8 +11,6 @@ const ISD_STAMPS =
   'https://www.irishimmigration.ie/registering-your-immigration-permission/information-on-registering/immigration-permission-stamps/';
 const ISD_STAMP4 =
   'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/information-on-stamp-4-upgrades/';
-const GENERAL_SCHEME =
-  'https://assets.gov.ie/static/documents/cadca21c/General_Scheme_of_the_Irish_Nationality_and_Citizenship_Amendment_Bill_2026.pdf';
 
 export const ireland2026_11 = {
   asOf: '2026-11-22',
@@ -160,36 +158,6 @@ export const ireland2026_11 = {
         },
       ],
     },
-    // Draft only (General Scheme, Heads 5 and 6): not used in any date.
-    draftBill: {
-      value: {
-        continuousYears: 2,
-        windowYears: 10,
-        totalYears: 6,
-        spouseMarriageYears: 5,
-        spouseContinuousYears: 2,
-        spouseWindowYears: 5,
-        spouseTotalYears: 3,
-      },
-      sources: [
-        {
-          srcId: 'SRC-098',
-          locator: 'General Scheme Head 5 (p7)',
-          url: GENERAL_SCHEME,
-        },
-        {
-          srcId: 'SRC-098',
-          locator: 'General Scheme Head 6 (p11)',
-          url: GENERAL_SCHEME,
-        },
-        {
-          srcId: 'SRC-098',
-          locator:
-            'Oireachtas press release 2026-11-19 (pre-legislative scrutiny)',
-          url: 'https://www.oireachtas.ie/en/press-centre/press-releases/20261119-joint-committee-on-justice-home-affairs-and-migration-to-meet-for-pre-legislative-scrutiny-of-the-general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
-        },
-      ],
-    },
   },
 } satisfies {
   asOf: string;
@@ -197,8 +165,12 @@ export const ireland2026_11 = {
 };
 
 // The last application day the employment permit pay rates are confirmed for.
-// Later applications stay open, whatever the date of the last source check.
-export const iePermitPayConfirmedThrough = '2026-11-23';
+// The roadmap puts the next change in January 2027 (SRC-404 Figure 6, p38),
+// and the Minister of State said on 2026-12-15 that the 2027 increases "will
+// not be implemented in January 2027" (SRC-829, PQ 318). No later date is
+// given, so applications from February stay open (PD-328), whatever the date
+// of the last source check.
+export const iePermitPayConfirmedThrough = '2027-01-31';
 
 // Task 89 uses the same time rules as ireland2026_11 where the pathways overlap.
 export const irelandFull2026_11 = {
@@ -227,9 +199,9 @@ export const irelandFull2026_11 = {
       ],
     },
     // Temporary protection (IPA 2026 s237(8)): the Department says it is
-    // not reckonable (SRC-565, SRC-590), but s16A(1) does not list it and
-    // the draft bill would add it, sparing applications already made
-    // (SRC-098 Head 9). The strict reading leaves it out, the wider one
+    // not reckonable (SRC-565, SRC-590), but s16A(1) does not list it; s9 of
+    // the 2026 Bill would add it, with no exception for applications already
+    // made (SRC-826). The strict reading leaves it out, the wider one
     // counts it (PD-460). The Transition Scheme grants Stamp 4 from the
     // grant letter, to be registered within this many days (PD-463).
     temporaryProtection: {
@@ -257,9 +229,8 @@ export const irelandFull2026_11 = {
         { srcId: 'SRC-091', locator: 's16A(1)(a)–(d) (p26)' },
         { srcId: 'SRC-408', locator: 'ss236(1)(e), 237(8)' },
         {
-          srcId: 'SRC-098',
-          locator:
-            'General Scheme Head 9 subhead 1(b)(e) (p18); Explanatory Note (p19); subhead 2 note (p20)',
+          srcId: 'SRC-826',
+          locator: 's9(c): new s16A(1)(e) (p12)',
         },
         {
           srcId: 'SRC-566',
@@ -522,6 +493,12 @@ export const irelandFull2026_11 = {
           locator:
             'Eligibility criteria; Remuneration criteria; Labour Market Needs Test',
         },
+        { srcId: 'SRC-404', locator: 'Figure 6: next change, Jan 2027 (p38)' },
+        {
+          srcId: 'SRC-829',
+          locator:
+            'Dáil written answer 2026-12-15, PQ 318 [89822/26]: not in January 2027',
+        },
       ],
     },
     fees: {
@@ -602,6 +579,37 @@ export const irelandFull2026_11 = {
         {
           srcId: 'SRC-388',
           locator: 'Irish spouse scheme: Am I eligible? — Where you do not have permission to be in Ireland; Overseas de facto: Who can sponsor me?',
+        },
+      ],
+    },
+    // Category C sponsors with children: the policy ties the net income to
+    // the Working Family Payment limits (§10.13), and ISD's 2026 table above
+    // is the 2026 weekly limits times 52. ISD's 2027 table has not been seen
+    // (irishimmigration.ie refuses automated access), so the 2027 limits
+    // times 52 are an estimate, used only to sort 2027 applications into
+    // above it, at or below the 2026 amount, and in between (PD-331).
+    workingFamilyPayment: {
+      value: {
+        from: '2027-01-01',
+        weeklyLimits: [795, 896, 997, 1088, 1214, 1330, 1466, 1562],
+        weeks: 52,
+      },
+      sources: [
+        {
+          srcId: 'SRC-828',
+          locator: 'Social Welfare Bill 2026 s10: new s228 (pp9–10)',
+        },
+        {
+          srcId: 'SRC-828',
+          locator: 'Budget 2027: Working Family Payment Thresholds',
+        },
+        {
+          srcId: 'SRC-828',
+          locator: 'Act 19 of 2025 s9: the 2026 weekly limits',
+        },
+        {
+          srcId: 'SRC-387',
+          locator: 'June 2026 §10.13 (p20) and Appendix D (p32)',
         },
       ],
     },

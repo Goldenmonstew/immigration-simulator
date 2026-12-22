@@ -20,7 +20,7 @@ import {
   ltrRenewalGapEvidence,
   type IrelandFullPathwayId,
 } from '@uk-immigration/engine/ireland';
-import { irelandGeneralScheme2026 } from '@uk-immigration/policy-data/ireland';
+import { irelandBill2026 } from '@uk-immigration/policy-data/ireland';
 import { en as ieEn, zhCN as ieZh } from '../i18n/countries/ireland';
 import { machineEn, machineZh } from '../i18n/machine';
 import { MAX_DATE } from './dates';
@@ -90,7 +90,7 @@ const pathwayTitle = (id: IrelandFullPathwayId, locale: Locale) =>
 
 // ---------- Results ----------
 
-const draftBillColumn = 'ie.general-scheme-2026-09';
+const draftBillColumn = irelandBill2026.ruleSetId;
 const draftBillPaths: readonly IrelandFullPathwayId[] =
   IRELAND_DRAFT_BILL_PATHWAYS;
 
@@ -164,8 +164,8 @@ export function irelandResult(draft: IrelandDraft, locale: Locale) {
       evaluateIrelandFull({ ...irelandRequest(draft, id), locale }).columns[0]
         .pathways,
   );
-  // The draft bill column assesses its two pathways the same way and lists
-  // the other selected pathways as not assessed there.
+  // The Bill column assesses its two pathways the same way and lists the
+  // other selected pathways as not assessed there.
   const bill = evaluateIrelandDraftBill({
     ...empty,
     pathways: selected.filter((id) => !draftBillPaths.includes(id)),
@@ -183,7 +183,7 @@ export function irelandResult(draft: IrelandDraft, locale: Locale) {
   result.columns.push(bill);
   result.policyAsOf = [
     result.policyAsOf,
-    irelandGeneralScheme2026.asOf,
+    irelandBill2026.asOf,
   ].sort()[1];
   return presentIrelandResult(result, draft, locale);
 }
@@ -216,9 +216,6 @@ const blockers: Partial<Record<IrelandFullPathwayId, string[]>> = {
   // that are judged again on filing, so neither blocks.
   'IE-LTR-PRINCIPAL': ['IE-C03', 'IE-C06'],
 };
-// The draft bill also bars a Schedule 1 offence (SRC-098 Head 5 subhead
-// 1(c), Head 6 subhead 5, Schedule 1).
-const draftBillBlockers = ['IE-DRAFT-OFFENCES'];
 
 // What a pathway's own step says it assesses. A first registration follows a
 // grant and a renewal opens with the IRP renewal window (IRP-RENEWAL-WINDOW),
@@ -266,10 +263,7 @@ function blockersOn(
 ) {
   const id = pathway.id as IrelandFullPathwayId;
   const draftBill = column === draftBillColumn;
-  const ids = [
-    ...(blockers[id] ?? []),
-    ...(draftBill ? draftBillBlockers : []),
-  ];
+  const ids = blockers[id] ?? [];
   const failing = pathway.checks
     .filter((check) => ids.includes(check.id) && check.status === 'NOT_MET')
     .map((check) => check.id);
@@ -292,8 +286,8 @@ function datesOf(
   draft: IrelandDraft,
   locale: Locale,
 ): DateView[] {
-  // A pathway that does not apply has no date to keep, nor do the draft
-  // bill column's rows for the pathways it does not assess.
+  // A pathway that does not apply has no date to keep, nor do the Bill
+  // column's rows for the pathways it does not assess.
   if (pathway.status === 'NOT_APPLICABLE') return [];
   const id = pathway.id as IrelandFullPathwayId;
   const stage = stageOf(draft, id);
@@ -360,8 +354,8 @@ function pathwayView(
     assumptions: pathway.assumptions,
     notChecked: pathway.notChecked ?? [],
     pendingDetails: pathway.pendingDetails ?? [],
-    // A pathway that does not apply has no timing either, though the draft
-    // bill column's engine gives one.
+    // A pathway that does not apply has no timing either, though the Bill
+    // column's engine gives one.
     ...(pathway.timeStatus &&
       pathway.status !== 'NOT_APPLICABLE' && { timeStatus: pathway.timeStatus }),
     dates: datesOf(pathway, column, draft, locale),
@@ -382,7 +376,7 @@ function run(draft: IrelandDraft, locale: Locale): MachineResult {
         pathwayView(pathway, column.id, draft, locale),
       ),
     })),
-    // The draft bill column is not law.
+    // The Bill column is not law.
     resultNotes: [say('ie.result.draftBillNotice', locale)],
   };
 }
@@ -941,8 +935,8 @@ function visibleSections(draft: IrelandDraft, step: number) {
   );
 }
 
-// The scenario date. SRC-098 Head 5 subhead 3 (p8): welfare and debt
-// answers are for the filing date, so changing it clears them.
+// The scenario date. The debt answer (SRC-826 s4(a)(iv), p7) is for the
+// filing date, so changing it clears the answer.
 function simulationDateQuestion(ctx: Context): Question {
   const { draft, locale } = ctx;
   handle(ctx, 'ie-simulationDate', {
@@ -1040,7 +1034,7 @@ function sectionQuestions(ctx: Context, section: SectionTable): Question[] {
         group,
         outer && Object.keys(outer).length ? outer : undefined,
       );
-      // Welfare and debt answers keep the filing date they were given for.
+      // The debt answer keeps the filing date it was given for.
       if (
         group === 'citizenship' &&
         filingDateAnswerFields.some((field) => field === name)
@@ -1179,8 +1173,8 @@ const stepHint = (draft: IrelandDraft, step: number) =>
     : `ie.form.intro${step}`;
 
 // Kept beside the answers but not answers: the step, completion and the
-// filing date the welfare answers were given for (the simulation date
-// whenever they are shown).
+// filing date the debt answer was given for (the simulation date whenever
+// it is shown).
 const notAnswers = ['version', 'step', 'completed', 'draftSelfSufficiencyDate'];
 
 export const irelandMachine: QuestionnaireMachine<

@@ -221,10 +221,6 @@ export const sourcePages: Record<
   'SRC-098': [
     [
       undefined,
-      'https://www.oireachtas.ie/en/press-centre/press-releases/20261119-joint-committee-on-justice-home-affairs-and-migration-to-meet-for-pre-legislative-scrutiny-of-the-general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
-    ],
-    [
-      undefined,
       'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/publications/general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
     ],
   ],
@@ -1612,6 +1608,28 @@ export const sourcePages: Record<
     [
       undefined,
       'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml',
+    ],
+  ],
+  'SRC-826': [
+    [
+      /^Explanatory Memorandum/,
+      'https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/memo/b12226d-memo.pdf',
+    ],
+  ],
+  'SRC-827': [
+    [
+      /^Dáil 2026-12-15/,
+      'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-12-15/debate/mul@/main.xml',
+    ],
+  ],
+  'SRC-828': [
+    [
+      /^Budget 2027/,
+      'https://www.gov.ie/en/department-of-social-protection/publications/budget-2027/',
+    ],
+    [
+      /^Act 19 of 2025/,
+      'https://www.irishstatutebook.ie/eli/2025/act/19/enacted/en/print',
     ],
   ],
   'SRC-650': [

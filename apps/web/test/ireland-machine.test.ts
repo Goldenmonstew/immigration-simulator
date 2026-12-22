@@ -742,25 +742,18 @@ test('edits write answers back, clear blanks and leave hidden or unknown questio
   }
 });
 
-test('the filing date and the welfare and debt answers stay together', () => {
-  // SRC-098 Head 5 subhead 3 (p8): those answers are for the filing date.
+test('the filing date and the debt answer stay together', () => {
+  // SRC-826 s4(a)(iv) (p7): the debt answer is for the filing date.
+  const id = 'ie-citizenship-draftStateDebt';
   const draft = naturalisation({ step: 2 });
-  const welfare = edit(draft, {
-    type: 'set',
-    id: 'ie-citizenship-draftWelfare',
-    value: 'none',
-  });
-  expect(welfare).toMatchObject({
+  const debt = edit(draft, { type: 'set', id, value: 'no' });
+  expect(debt).toMatchObject({
     draftSelfSufficiencyDate: today,
-    citizenship: { draftWelfare: 'none' },
+    citizenship: { draftStateDebt: false },
   });
-  const cleared = edit(welfare, {
-    type: 'set',
-    id: 'ie-citizenship-draftWelfare',
-    value: null,
-  });
+  const cleared = edit(debt, { type: 'set', id, value: null });
   expect(cleared).not.toHaveProperty('draftSelfSufficiencyDate');
-  const moved = edit(welfare, {
+  const moved = edit(debt, {
     type: 'set',
     id: 'ie-simulationDate',
     value: '2027-01-01',
@@ -770,8 +763,8 @@ test('the filing date and the welfare and debt answers stay together', () => {
   expect(moved).not.toHaveProperty('draftSelfSufficiencyDate');
   // The same date leaves the draft as it is; a cleared date is blank.
   expect(
-    edit(welfare, { type: 'set', id: 'ie-simulationDate', value: today }),
-  ).toBe(welfare);
+    edit(debt, { type: 'set', id: 'ie-simulationDate', value: today }),
+  ).toBe(debt);
   expect(
     edit(draft, { type: 'set', id: 'ie-simulationDate', value: null })
       .simulationDate,
@@ -814,7 +807,7 @@ test('active answers drop the step, completion and hidden answers, with sorted k
     trips: [],
     dateOfBirth: '1985-01-01',
     citizenship: {
-      draftWelfare: 'none',
+      draftStateDebt: false,
       spouse: { irishCitizen: true },
       intendToReside: 'state',
     },
@@ -824,7 +817,7 @@ test('active answers drop the step, completion and hidden answers, with sorted k
   const active = machine.activeAnswers(draft);
   expect(active).toEqual({
     answers: {
-      citizenship: { draftWelfare: 'none', intendToReside: 'state' },
+      citizenship: { draftStateDebt: false, intendToReside: 'state' },
       dateOfBirth: '1985-01-01',
       trips: [],
     },
@@ -846,7 +839,7 @@ test('active answers drop the step, completion and hidden answers, with sorted k
     pathways: ['IE-NATURALISATION', 'IE-STAMP5'],
     citizenship: {
       intendToReside: 'state',
-      draftWelfare: 'none',
+      draftStateDebt: false,
     },
     dateOfBirth: '1985-01-01',
   };
@@ -891,9 +884,9 @@ test('the result gives both columns with their rule sets, typed dates and struct
       { id: 'ie.current-law-2026-11', kind: 'LAW', status: 'CURRENT_LAW' },
     ],
     [
-      'ie.general-scheme-2026-09',
+      'ie.citizenship-bill-2026-12',
       {
-        id: 'ie.general-scheme-2026-09',
+        id: 'ie.citizenship-bill-2026-12',
         kind: 'ANNOUNCED',
         status: 'ANNOUNCED_NOT_IN_FORCE',
       },
@@ -1130,7 +1123,7 @@ test('family date types follow the engine’s reading of a first registration', 
   });
 });
 
-test('naturalisation template: barriers as answered, age on the date and the draft bill column', () => {
+test('naturalisation template: barriers as answered, age on the date and the Bill column', () => {
   // Not living in the State (A04) bars both columns' time-only dates.
   const abroad = naturalisation({ currentLocation: 'elsewhere' });
   expect(pathwayOf(abroad, 'IE-NATURALISATION').dates).toMatchObject([
@@ -1139,26 +1132,23 @@ test('naturalisation template: barriers as answered, age on the date and the dra
   expect(pathwayOf(abroad, 'IE-NATURALISATION', 1).dates).toMatchObject([
     date('timeOnly', '2030-06-02', false, ['IE-A04']),
   ]);
-  // The draft bill column: same types, its own periods and its own bar on
-  // a Schedule 1 offence.
+  // The Bill column: same types and its own periods. Its debt condition is
+  // not in force until an order is made, so a debt bars no date.
   const draftBill = pathwayOf(naturalisation(), 'IE-NATURALISATION', 1);
   expect(draftBill).toMatchObject({
     status: 'UNKNOWN',
     timeStatus: 'FUTURE',
     dates: [date('timeOnly', '2030-06-02', true)],
   });
-  const offence = naturalisation({
-    citizenship: {
-      entitlement: 'none',
-      character: good,
-      draftScheduleOffence: true,
-    },
+  const debt = naturalisation({
+    citizenship: { entitlement: 'none', character: good, draftStateDebt: true },
+    draftSelfSufficiencyDate: today,
   });
-  expect(pathwayOf(offence, 'IE-NATURALISATION').dates).toMatchObject([
+  expect(pathwayOf(debt, 'IE-NATURALISATION').dates).toMatchObject([
     date('timeOnly', '2027-06-02', true),
   ]);
-  expect(pathwayOf(offence, 'IE-NATURALISATION', 1).dates).toMatchObject([
-    date('timeOnly', '2030-06-02', false, ['IE-DRAFT-OFFENCES']),
+  expect(pathwayOf(debt, 'IE-NATURALISATION', 1).dates).toMatchObject([
+    date('timeOnly', '2030-06-02', true),
   ]);
   // Age is judged on the date itself: 17 today, 18 by 2027-06-02.
   const comingOfAge = naturalisation({ dateOfBirth: '2009-03-01' });
@@ -1178,7 +1168,7 @@ test('naturalisation template: barriers as answered, age on the date and the dra
     date('timeOnly', '2030-06-02', true),
   ]);
   // Time requirements already met add no date; a pathway that does not
-  // apply has none, nor do the draft bill column's other rows.
+  // apply has none, nor do the Bill column's other rows.
   const met = naturalisation({
     permissions: [{ kind: 'stamp4', from: '2016-01-01' }],
   });
@@ -1193,8 +1183,8 @@ test('naturalisation template: barriers as answered, age on the date and the dra
   const citizen = naturalisation({
     citizenship: { entitlement: 'already-citizen' },
   });
-  // review212-2 risk 5: nor a time status, which the draft bill column's
-  // engine still gives.
+  // review212-2 risk 5: nor a time status, which the Bill column's engine
+  // still gives.
   for (const column of [0, 1]) {
     const notApplicable = pathwayOf(citizen, 'IE-NATURALISATION', column);
     expect(notApplicable).toMatchObject({ status: 'NOT_APPLICABLE', dates: [] });
@@ -1428,15 +1418,15 @@ test('a restored list, date list or group whose every entry was dropped is unans
       'ie-citizenship-residenceEvidence-requiredYears-1',
     ],
   });
-  // Welfare and debt answers given for another filing date are dropped.
+  // A debt answer given for another filing date is dropped.
   expect(
     restore({
-      citizenship: { draftWelfare: 'none', draftStateDebt: false },
+      citizenship: { draftStateDebt: false },
       draftSelfSufficiencyDate: '2024-01-01',
     }),
   ).toMatchObject({
     status: 'partial',
-    dropped: ['ie-citizenship-draftWelfare', 'ie-citizenship-draftStateDebt'],
+    dropped: ['ie-citizenship-draftStateDebt'],
   });
   // A scope fixes the pathways: others are corrected and listed.
   expect(
