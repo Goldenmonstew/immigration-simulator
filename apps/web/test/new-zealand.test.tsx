@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { nzResidentParameters } from '@uk-immigration/policy-data';
+import {
+  nzResidentParameters,
+  nzSkilledParameters,
+} from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
 import NewZealandPage from '../app/new-zealand/page';
@@ -587,6 +590,7 @@ test('task 224: the policy page cites RV3.1 with RV4.1 or R5.30.1 for NZ-P1-3', 
     nz.policy.rules['nz.current-law'].find((item) => item.id === id)!;
   expect(rule('NZ-P1-3').sources).toEqual([
     { srcId: 'SRC-230', locator: 'RV3.5, RV3.15, RV3.20.1–.10' },
+    { srcId: 'SRC-822', locator: 'RV3.20.15–RV3.20.20, pp9–10' },
     { srcId: 'SRC-230', locator: 'RV3.1, RV4.1' },
     { srcId: 'SRC-230', locator: 'RV3.1' },
     { srcId: 'SRC-575', locator: 'While you are in New Zealand → Travel' },
@@ -697,6 +701,10 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2026-08-24',
     '2026-11-30',
     '2027-05-30',
+    '2027-05-30',
+    '2027-03-08',
+    '2026-11-24',
+    '2026-11-24',
   ]);
   const html = render(<NewZealandPolicyPage />, 'en');
   expect(html.match(/data-pathway=/g)).toHaveLength(10);
@@ -745,6 +753,300 @@ test('task 222: the policy changelog lists the RV2.5 approval date limit and sus
     }
   }
 });
+
+// Amendment Circular 2026-38 (SRC-821): from 8 March 2027 18 occupations are
+// off the Green List and the special needs teachers are on Tier 1.
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page shows both Green List editions and names every occupation that changes (%s)',
+  (locale) => {
+    const { greenListRemoved, greenListMoved, ...lists } = nzSkilledParameters;
+    const [oneBefore, oneSince] = Object.values(lists.greenTierOneCodes.value);
+    const [twoBefore, twoSince] = Object.values(lists.greenTierTwoCodes.value);
+    const html = render(<NewZealandPolicyPage />, locale);
+    const list = locale === 'en' ? ', ' : '、';
+    const row = (name: string) =>
+      html.split(`data-parameter="${name}"`)[1].split('</tbody>')[0];
+    for (const [name, before, since] of [
+      ['greenTierOneCodes', oneBefore, oneSince],
+      ['greenTierTwoCodes', twoBefore, twoSince],
+    ] as const) {
+      expect(row(name)).toContain(
+        `<time dateTime="2026-11-23">2026-11-23</time></td><td>${before.join(list)}</td>`,
+      );
+      expect(row(name)).toContain(
+        `<time dateTime="2027-03-08">2027-03-08</time></td><td>${since.join(list)}</td>`,
+      );
+    }
+    expect(row('greenListRemoved')).toContain('<td>322313</td><td>Welder</td>');
+    expect(row('greenListMoved')).toContain(
+      '<td>241511</td><td>Special Needs Teacher</td>',
+    );
+    const entry = html
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2027-03-08"'))!;
+    // The codes the entry names are the ones that differ, then the four whose
+    // requirements change.
+    const named = [...entry.split('</p>')[0].matchAll(/\d{6}/g)].map(
+      ([code]) => code,
+    );
+    const changed = [...oneBefore, ...twoBefore].filter(
+      (code) =>
+        oneBefore.includes(code) !== oneSince.includes(code) ||
+        twoBefore.includes(code) !== twoSince.includes(code),
+    );
+    expect(named.slice(0, 22).sort()).toEqual(changed.sort());
+    expect(named.slice(22)).toEqual(['232212', '233213', '234212', '711914']);
+    for (const [code, title] of Object.entries({
+      ...greenListRemoved.value,
+      ...greenListMoved.value,
+    }))
+      expect(entry).toContain(
+        locale === 'en' ? `${title} (${code})` : `${title}（${code}）`,
+      );
+    expect(entry).toContain('PD-671');
+    // The circular opens on the page cited.
+    expect(entry).toContain('Amendment-Circular-2026-38.pdf#page=2"');
+    const rules = nz.policy.rules['nz.current-law'];
+    for (const id of ['NZ-P5-3-JOB', 'NZ-P5-3', 'NZ-P6-WORK'])
+      expect(
+        rules.find((rule) => rule.id === id)!.pendingDetails,
+        id,
+      ).toContain('PD-671');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the Green List questions state the change, with its date from the parameters (%s)',
+  (locale) => {
+    const html = render(
+      NewZealandSimulatePage().props.children({
+        draft: {
+          ...residentDraft(),
+          goals: ['green'],
+          step: nzStepDefinitions.findIndex(({ key }) => key === 'green'),
+        },
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    const hint = (name: string) =>
+      html.match(
+        new RegExp(`<p id="nz-skilled-green-${name}-hint"[^>]*>([^<]*)</p>`),
+      )?.[1];
+    expect(hint('tier')).toContain(
+      locale === 'en'
+        ? 'The list changes on 2027-03-08: special needs teachers (241511, 241512, 241513, 241599) move from Tier 2 to Tier 1 and 18 occupations are removed.'
+        : '2027-03-08 起名单换新：特教老师（241511、241512、241513、241599）由 Tier 2 移到 Tier 1，另有 18 个职业移出。',
+    );
+    expect(hint('maintainedRemovedOccupation')).toContain(
+      locale === 'en'
+        ? 'Answer yes if you began counting before it was removed, have worked in it ever since (a new employer is fine)'
+        : '移出前已开始累计，之后一直做这个职业（可以换雇主），并一直符合移出前要求（包括工资）的，选「是」',
+    );
+    expect(hint('archivedHourlyFloor')).toContain('2027-03-08');
+    for (const name of [
+      'tier',
+      'maintainedRemovedOccupation',
+      'archivedHourlyFloor',
+    ])
+      expect(hint(name), name).not.toContain('{');
+  },
+);
+
+test('task 256: a comparison across 8 March 2027 reads each date’s Green List, as a shared link does', () => {
+  const draft = (occupationCode: string): NzDraft => ({
+    ...residentDraft(),
+    simulationDate: '2027-03-07',
+    goals: ['green'],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      skilled: {
+        job: {
+          occupationCode,
+          genuineOfferInNZ: true,
+          employerCompliant: true,
+          accreditedAtApplication: true,
+          guaranteedWeeklyHours: 40,
+          contract: 'permanent',
+          hourlyPay: 60,
+          occupationMatch: true,
+        },
+        green: { tier: 'straight', rowRequirementsVerified: true },
+      },
+    },
+  });
+  for (const [code, before, since] of [
+    ['272111', 'MET', 'NOT_MET'],
+    ['241511', 'NOT_MET', 'MET'],
+  ] as const) {
+    const start = draft(code);
+    const moved = nz.whatif.apply(start, {
+      ...nz.whatif.initial(start),
+      date: '2027-03-08',
+    });
+    expect(outcome(start, 'NZ-GREEN-LIST').checks['NZ-P5-2']).toBe(before);
+    expect(outcome(moved, 'NZ-GREEN-LIST').checks['NZ-P5-2']).toBe(since);
+  }
+  // The list of what is missing gives the reason, not the general rule.
+  const removed = nz.whatif.apply(draft('272111'), {
+    ...nz.whatif.initial(draft('272111')),
+    date: '2027-03-08',
+  });
+  const html = render(
+    <ResultView
+      country={nz}
+      result={nz.run(removed, 'zh-CN')}
+      draft={removed}
+    />,
+  );
+  expect(html.match(/Tier 1 职业、合同与薪酬<\/strong>：([^<]*)/)?.[1]).toBe(
+    '272111 自 2027-03-08 起移出绿名单，这天起递交的不能再按 Tier 1 申请。',
+  );
+});
+
+// Amendment Circular 2026-41 (SRC-822).
+test('task 256: an investment already held gives 24 months of travel conditions from 30 May 2027, in a shared link too', () => {
+  const start = residentDraft();
+  const on = (simulationDate: string, action: 'variation' | 'subsequent') => {
+    const expired = action === 'subsequent';
+    return outcome(
+      {
+        ...start,
+        simulationDate,
+        goals: ['travel'],
+        answers: {
+          ...start.answers,
+          travelConditionsEnd: expired ? '2027-02-28' : '2031-01-01',
+          trips: [
+            { departed: '2024-02-01', returned: '2026-12-20' },
+            { departed: '2027-01-15' },
+          ],
+          resident: {
+            prv: {
+              ...start.answers.resident!.prv,
+              ...(expired && {
+                expiredOn: '2027-03-01',
+                formerResidentIssue: 'none' as const,
+              }),
+            },
+            travel: {
+              currentlyInNz: false,
+              restrictedEntry: false,
+              firstEntryClass: 'standard',
+              action,
+              variationBasis: 'held-investment',
+              investmentMadeOn: '2025-01-01',
+              investmentKeptToDate: true,
+              conditionsCompliedWithToDate: true,
+              ...(expired && {
+                atExpiry: { eligibleForPrv: false, variation: 'none' as const },
+              }),
+            },
+          },
+        },
+      },
+      'NZ-TRAVEL',
+    );
+  };
+  for (const [action, id] of [
+    ['variation', 'NZ-P1-3'],
+    ['subsequent', 'NZ-P1-4'],
+  ] as const) {
+    expect(on('2027-05-29', action), action).toMatchObject({
+      status: 'NOT_MET',
+      checks: { [id]: 'NOT_MET' },
+    });
+    expect(on('2027-05-30', action), action).toMatchObject({
+      status: 'MET',
+      earliestDate: '2027-05-30',
+      checks: { [id]: 'MET' },
+    });
+  }
+});
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page says what an investment or business already held gives instead (%s)',
+  (locale) => {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const entry = html
+      .split('data-policy-change="')
+      .find(
+        (part) =>
+          part.startsWith('2027-05-30"') &&
+          part.includes(t('nz.policy.heldCommitmentChange', locale)),
+      )!;
+    for (const text of ['2026-11-30', 'NZ$1,000,000', '25%', 'RV3.20.15'])
+      expect(entry).toContain(text);
+    for (const page of [9, 11])
+      expect(entry).toContain(`Amendment-Circular-2026-41.pdf#page=${page}"`);
+    const rules = nz.policy.rules['nz.current-law'];
+    const rule = (id: string) => rules.find((item) => item.id === id)!;
+    for (const id of ['NZ-P1-3', 'NZ-P1-4'])
+      expect(rule(id).pendingDetails, id).toContain('PD-661');
+    expect(rule('NZ-P1-4').sources).toContainEqual({
+      srcId: 'SRC-822',
+      locator: 'RV4.20.15–RV4.20.20, pp11–12',
+    });
+    // The suspended ways point to them.
+    expect(rule('NZ-P2-2').sources).toContainEqual({
+      srcId: 'SRC-822',
+      locator: 'RV3.20.15–RV3.20.20, pp9–10; RV4.20.15–RV4.20.20, pp11–12',
+    });
+  },
+);
+
+// Amendment Circular 2026-40 (SRC-823).
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page states the unacceptable risk rule and the limits on borrowed funds (%s)',
+  (locale) => {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const entry = html
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2026-11-24"'))!;
+    for (const text of ['BN3.5', 'BN8.10(f)']) expect(entry).toContain(text);
+    for (const page of [9, 11])
+      expect(entry).toContain(`Amendment-Circular-2026-40.pdf#page=${page}"`);
+    const rule = nz.policy.rules['nz.current-law'].find(
+      ({ id }) => id === 'NZ-P9-1-FUNDS',
+    )!;
+    expect(rule.sources).toEqual([
+      { srcId: 'SRC-244', locator: 'BN6, BN6.5, BM1–2' },
+      { srcId: 'SRC-823', locator: 'BN3.5, p9' },
+      { srcId: 'SRC-823', locator: 'BN8.10(f), p11' },
+    ]);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page states the Business Investor change and its open point (%s)',
+  (locale) => {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const entry = html
+      .split('data-policy-change="')
+      .find(
+        (part) =>
+          part.startsWith('2026-11-24"') &&
+          part.includes(t('nz.policy.businessInvestorChange', locale)),
+      )!;
+    for (const text of ['25%', 'BD9.60', 'BD6.1(a)(ii)–(iii)', 'PD-672'])
+      expect(entry).toContain(text);
+    for (const page of [4, 5, 6, 7])
+      expect(entry).toContain(`Amendment-Circular-2026-40.pdf#page=${page}"`);
+    const rules = nz.policy.rules['nz.current-law'];
+    expect(rules.find(({ id }) => id === 'NZ-P9-3-WORK')).toMatchObject({
+      sources: expect.arrayContaining([
+        { srcId: 'SRC-823', locator: 'BD9.60, p6' },
+        { srcId: 'SRC-824', locator: 'BD2.5(a), p4' },
+      ]),
+      pendingDetails: ['PD-228', 'PD-672'],
+    });
+    expect(rules.find(({ id }) => id === 'NZ-P9-3')!.sources).toContainEqual({
+      srcId: 'SRC-823',
+      locator: 'BD6.1(a), p5',
+    });
+  },
+);
 
 test('opening a New Zealand share link keeps the local draft, and skipping to the content keeps the link', () => {
   const storage = new Map<string, string>();

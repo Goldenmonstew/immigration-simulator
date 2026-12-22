@@ -1,8 +1,26 @@
-import { nzFamilyParameters } from '@uk-immigration/policy-data/new-zealand';
+import {
+  nzFamilyParameters,
+  nzResidentParameters,
+  nzSkilledParameters,
+} from '@uk-immigration/policy-data/new-zealand';
 
 // Questionnaire labels: nz.f.<label>, options nz.o.[<set>.]<value>, hints nz.h.<label>.
 // R5.95.1(b)–(c) (SRC-242): the sponsor's overseas police certificates.
 const police = nzFamilyParameters.sponsorPolice.value;
+// Circular 2026-38 (SRC-821): what changes on the Green List.
+const movedToTierOne = Object.keys(nzSkilledParameters.greenListMoved.value);
+const removed = Object.keys(nzSkilledParameters.greenListRemoved.value).length;
+// RV3.20.15–RV3.20.20 and RV4.20.15–RV4.20.20 (SRC-822).
+const { businessSharePercent, investmentNzd } =
+  nzResidentParameters.commitment.value;
+const investment = `NZ$${investmentNzd.toLocaleString('en')}`;
+const longerTravel = nzResidentParameters.travel.value.extendedMonths;
+// BN3.5 and BN8.10(f) (SRC-823).
+const riskFrom = nzFamilyParameters.investorRiskFrom.value;
+// Business Investor (SRC-823, SRC-824).
+const { employees, fullTimeHours, ownershipPercent } =
+  nzFamilyParameters.businessInvestor.value;
+const businessFrom = nzFamilyParameters.businessInvestorChangeFrom.value;
 export const nzFormZh = {
   'nz.step.basics': '日期与路径',
   'nz.step.history': '居民签证与出入境',
@@ -125,6 +143,11 @@ export const nzFormZh = {
   'nz.f.employerConfirmsSecondmentAndResidence':
     '雇主书面确认外派及结束后回新西兰居住',
   'nz.f.totalSecondmentYears': '外派总年数（含本次申请的期间）',
+  'nz.f.investmentMadeOn': '这笔投资投入的日期',
+  'nz.f.investmentKeptToDate': `从那天起一直持有至少 ${investment}，并符合投资资金的规则`,
+  'nz.f.businessAcquiredOn': `在新西兰创办、收购企业，或买入 ${businessSharePercent}% 以上股份的日期`,
+  'nz.f.businessTradingMonths': '到申请时企业已成功经营的月数',
+  'nz.f.businessAccountsCertified': '最近账目经新西兰特许会计师核证为持续经营',
   'nz.f.taxConfirmedForAnnualVariation': '按年变更所需的税务居民身份已确认',
   'nz.f.conditionsCompliedWithToDate': '至今已遵守居民签证的条件',
   'nz.f.principalQualifiesForTravel':
@@ -270,7 +293,8 @@ export const nzFormZh = {
   'nz.f.minimumHourlyPay': '期间最低保证时薪（NZ$）',
   'nz.f.periodVisa': '当时持有的签证',
   'nz.f.occupationRequirementsVerified': '职业的资质要求已核实',
-  'nz.f.maintainedRemovedOccupation': '职业移出名单后仍做同一份工作',
+  'nz.f.maintainedRemovedOccupation':
+    '职业移出名单前已在做，移出后一直留在这个职业',
   'nz.f.archivedHourlyFloor': '已核实的存档工资下限（NZ$/小时）',
   'nz.f.telecomLevelThreeCertificate': '持有电信 Level 3 证书',
   'nz.f.visaAppliedOn': '该签证的申请日期',
@@ -363,6 +387,7 @@ export const nzFormZh = {
   'nz.f.qualifyingPhilanthropy': '合格慈善捐赠（NZ$）',
   'nz.f.cleanFundsAndTransfer': '资金来源合法并已转入',
   'nz.f.fitAndProper': '商业品格（fit and proper）',
+  'nz.f.unacceptableRisk': '不可接受的风险（BN3.5）',
   'nz.f.approvalInPrinciple': '原则批准（AIP）日期',
   'nz.f.allInvestmentsCompleted': '全部投资完成日期',
   'nz.f.extensionGranted': '投资期限已获延期',
@@ -487,7 +512,18 @@ export const nzFormZh = {
   'nz.h.citizenshipCharacter':
     '保护令只算法院针对你本人签发的；你是受保护的一方时不要选。',
   'nz.h.otherCommitments':
-    '多选。不勾选表示未回答；确认只按在境天数申请时，勾选「都不主张」。新投资方式（RV2.5.10(a)(ii)）和经营方式只适用于 {approvedBefore} 前获批的居民签证，按「居民签证（Resident Visa）」一项填写的获批日期判断；{suspendedFrom} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式。',
+    '多选。不勾选表示未回答；确认只按在境天数申请时，勾选「都不主张」。新投资方式（RV2.5.10(a)(ii)）和经营方式只适用于 {approvedBefore} 前获批的居民签证，按「居民签证（Resident Visa）」一项填写的获批日期判断；{suspendedFrom} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式。{approvedBefore} 前已获居民签证、并已有合格投资或企业的，暂停后可改为申请旅行条件或再次居民签证：路径加选「旅行条件」，依据选「已在新西兰投资」或「已在新西兰经营企业」。',
+  'nz.h.variationBasis': `「已在新西兰投资」和「已在新西兰经营企业」自 {suspendedFrom} 起可用：{approvedBefore} 前已获居民签证、并已有合格投资或企业的，可申请 ${longerTravel} 个月旅行条件（RV3.20.15、RV3.20.20），签证失效后可再次申请居民签证（RV4.20.15、RV4.20.20）。「旧版投资类别」指凭旧投资移民或父母退休类别获批的居民签证（RV3.15）。`,
+  'nz.h.investmentKeptToDate':
+    '资金须经银行系统转入新西兰，或在新西兰合法赚取或取得；以新西兰元投在新西兰，正常情况下能带来商业回报；除利息外，不用于自住房、汽车等个人用途；没有用作贷款抵押，借出的钱留在新西兰且为新西兰元的除外。换过投资的，每一项都要符合（RV3.20.15(b)、RV4.20.15(b)）。',
+  'nz.h.cleanFundsAndTransfer': `${riskFrom} 起递交的申请，借款只在原则批准后，因你无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用，须来自 INZ 认可的银行或商业贷款机构，在资产所在国取得，并以提名资产担保；原则批准时已有的税费和限制不算这种变化（BN6(d)、BN8.10(f)）。`,
+  'nz.h.unacceptableRisk': `${riskFrom} 起递交的申请，有下列任一情形的由 INZ 专员综合判断，认为风险不可接受的必须拒签：曾在成人娱乐业（含商业陪伴、性服务、色情内容）有权益，或从中取得资金、收益；权益或资金来自受国际制裁的个人、实体、资产或活动；曾因欺诈或不当行为涉及民事或刑事程序，或正因此面临引渡等程序；现在或过去与鼓吹或犯有严重罪行的政府、团体或个人有私人、商业或家族关联（BN3.5(b)）。`,
+  'nz.h.experienceRole': `「企业主」指自雇：持有该企业 ${ownershipPercent}% 以上股权，并全职参与经营管理；取得或可以取得工资、利润、提取款或留存收益的都算有报酬，被动或投机性的参与不算（BD9.60；${businessFrom} 起申请工签的，BD2.25(b) 写明按这个定义）。不符合的，只能按「高级管理人员」核对。`,
+  'nz.h.weeklyHours': `每周 ${fullTimeHours} 小时算全职，超过的不多计，不足的按比例折算（BD2.25(d)–(f)）。${businessFrom} 起申请工签的，企业主的兼职能否折算，条文没有写明，要靠它才够年限时显示待确认（PD-672）。`,
+  'nz.h.fullTimeEmployees':
+    '高级管理人员只填由你直接管理的全职员工（BD2.25(a)(ii)）。',
+  'nz.h.targetAndDueDiligence': `目标企业不能是你或家人已经持有的，通过新西兰实体、信托、合伙或代持的也算（BD2.5(a)(viii)、BD9.85）；须有至少 ${employees} 个全职当量岗位，不计业主（BD2.5(a)(ii)）。`,
+  'nz.h.currentFte': `每周至少 ${fullTimeHours} 小时的长期岗位算一个，长期兼职可以合并折算，合同工和临时工不算（BD9.35）。工签经营阶段不计业主和家人（BD6.1(a)(vii)）；居民申请的条文没有重复这一句，要靠他们的岗位才够 ${employees} 个的，请留空，显示待确认。`,
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
   'nz.h.timesActedAsPartner':
     '每一次获批的居民签证申请都算：担保伴侣获批；本人作为伴侣类主申请人获批；本人作为主申请人获批且申请含随行伴侣；本人作为随行伴侣（副申请人）获批。获得居民签证后按 RV 办理的申请不计。',
@@ -498,6 +534,11 @@ export const nzFormZh = {
     '包括每位申请人的亲生或收养受抚养子女，不论是否随行。确认没有时请点「确认没有」。',
   'nz.h.convictions': '确认没有须申报的判刑时请点「确认没有」。',
   'nz.h.occupationCode': '例如 261313（软件工程师）。',
+  'nz.h.tier': `按递交日的名单核对。{greenListFrom} 起名单换新：特教老师（${movedToTierOne.join('、')}）由 Tier 2 移到 Tier 1，另有 ${removed} 个职业移出。移出的职业见「政策依据」页的政策变更日志。`,
+  'nz.h.maintainedRemovedOccupation':
+    '只在职业已移出名单时填写。移出前已开始累计，之后一直做这个职业（可以换雇主），并一直符合移出前要求（包括工资）的，选「是」，移出后的工作仍可计入（SR5.15(l)、SR6.15(j)）。后来离开了这个职业，或移出后才开始做的，选「否」。',
+  'nz.h.archivedHourlyFloor':
+    '{greenListFrom} 起移出绿名单的职业不用填，按已公布的工资表计算。更早移出的职业，填 INZ 存档中起算时的时薪要求。',
   'nz.h.medicalCostNzd': '只在 INZ 已给出评估金额时填写。',
 
   'nz.o.band.A': 'Band A',
@@ -528,6 +569,8 @@ export const nzFormZh = {
   'nz.o.secondment': '外派',
   'nz.o.old-investor': '旧版投资类别',
   'nz.o.aip': 'Active Investor Plus',
+  'nz.o.held-investment': '已在新西兰投资',
+  'nz.o.held-business': '已在新西兰经营企业',
   'nz.o.none': '没有',
   'nz.o.14-days': '14 天',
   'nz.o.12-months': '12 个月',
@@ -648,6 +691,10 @@ export const nzFormZh = {
   'nz.o.direct-prv': '海外伴侣直接获永居',
   'nz.o.accepted': '已获认可',
   'nz.o.pending': '待定',
+  'nz.o.unacceptableRisk.none': `没有这些情形，或在 ${riskFrom} 前已递交申请`,
+  'nz.o.unacceptableRisk.accepted': '有，INZ 认为风险可以接受',
+  'nz.o.unacceptableRisk.declined': '有，INZ 认为风险不可接受',
+  'nz.o.unacceptableRisk.pending': '有，等待 INZ 判断',
   'nz.o.separation.none': '没有分居',
   'nz.o.separation.accepted': '有分居，解释已获接受',
   'nz.o.separation.declined': '有分居，解释未获接受',
@@ -860,6 +907,13 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'Employer confirms the secondment and your return to live in New Zealand',
   'nz.f.totalSecondmentYears':
     'Total secondment years, including the period applied for',
+  'nz.f.investmentMadeOn': 'Date the investment was made',
+  'nz.f.investmentKeptToDate': `At least ${investment} held ever since, within the rules for investment funds`,
+  'nz.f.businessAcquiredOn': `Date you established or bought the New Zealand business, or bought at least ${businessSharePercent}% of its shares`,
+  'nz.f.businessTradingMonths':
+    'Months the business has been trading successfully at application',
+  'nz.f.businessAccountsCertified':
+    'Latest accounts certified as a going concern by a New Zealand chartered accountant',
   'nz.f.taxConfirmedForAnnualVariation':
     'Tax residence for the annual variation confirmed',
   'nz.f.conditionsCompliedWithToDate':
@@ -1044,7 +1098,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.periodVisa': 'Visa held then',
   'nz.f.occupationRequirementsVerified': 'Occupation requirements verified',
   'nz.f.maintainedRemovedOccupation':
-    'Same job kept after the occupation was removed from the list',
+    'In this occupation before it left the list, and ever since',
   'nz.f.archivedHourlyFloor': 'Verified archived hourly pay floor (NZ$)',
   'nz.f.telecomLevelThreeCertificate': 'Telecommunications Level 3 certificate',
   'nz.f.visaAppliedOn': 'Date that visa was applied for',
@@ -1155,6 +1209,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.qualifyingPhilanthropy': 'Qualifying philanthropy (NZ$)',
   'nz.f.cleanFundsAndTransfer': 'Lawful source of funds and transfer',
   'nz.f.fitAndProper': 'Fit and proper business character',
+  'nz.f.unacceptableRisk': 'Unacceptable risk (BN3.5)',
   'nz.f.approvalInPrinciple': 'Approval in principle date',
   'nz.f.allInvestmentsCompleted': 'Date all investments were completed',
   'nz.f.extensionGranted': 'Investment deadline extended',
@@ -1313,7 +1368,18 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.h.citizenshipCharacter':
     'Only a protection order a court made against you counts. Do not choose it if the order protects you.',
   'nz.h.otherCommitments':
-    'Choose any that apply. Nothing ticked means not answered; tick “None claimed” if you rely on days in New Zealand only. The newer investment route (RV2.5.10(a)(ii)) and business count only for a resident visa approved before {approvedBefore}; this calculator uses the date granted entered under Resident visa. Applications made on or after {suspendedFrom} can no longer use investment (including the former Business Investor category) or business.',
+    'Choose any that apply. Nothing ticked means not answered; tick “None claimed” if you rely on days in New Zealand only. The newer investment route (RV2.5.10(a)(ii)) and business count only for a resident visa approved before {approvedBefore}; this calculator uses the date granted entered under Resident visa. Applications made on or after {suspendedFrom} can no longer use investment (including the former Business Investor category) or business. If your resident visa was granted, and you had a qualifying investment or business, before {approvedBefore}, you can then apply on it for travel conditions or a further resident visa instead: add the travel conditions pathway and choose “Investment already held” or “Business already held” as the basis.',
+  'nz.h.variationBasis': `“Investment already held” and “Business already held” open on {suspendedFrom}. If your resident visa was granted, and you had a qualifying investment or business, before {approvedBefore}, you can apply for ${longerTravel} months of travel conditions (RV3.20.15, RV3.20.20) or, once the visa has expired, for a further resident visa (RV4.20.15, RV4.20.20). “Former investor category” is for resident visas granted under the earlier investor or Parent Retirement categories (RV3.15).`,
+  'nz.h.investmentKeptToDate':
+    'The funds must have come to New Zealand through the banking system, or been lawfully earned or acquired there; be invested in New Zealand in New Zealand dollars and normally able to give a commercial return; not be used, apart from the interest, for personal assets such as your home or car; and not have secured a loan, unless the money lent stays in New Zealand in New Zealand dollars. If you moved the funds, each investment must meet these rules (RV3.20.15(b), RV4.20.15(b)).',
+  'nz.h.cleanFundsAndTransfer': `For applications made from ${riskFrom}, borrowed funds are accepted only after approval in principle, where a change outside your control means selling the nominated assets is no longer viable or practical. They must come from a bank or commercial lender INZ accepts, be obtained in the country where the assets are, and be secured against those assets. Taxes, fees and restrictions that already existed at approval in principle are not such a change (BN6(d), BN8.10(f)).`,
+  'nz.h.unacceptableRisk': `For applications made from ${riskFrom}, an INZ specialist weighs the risk if any of these applies, and must decline if it is unacceptable: you have had an interest in, or received capital or a financial benefit from, adult entertainment (including commercial companionship, sexual services or sexual material); you hold an interest in, or received capital derived from, a person, entity, asset or activity under international sanctions; you have been the subject of civil or criminal proceedings relating to fraud or impropriety, or face extradition or similar action over it; you have or had a personal, business or family connection with a government, group or person that has advocated or committed serious offences (BN3.5(b)).`,
+  'nz.h.experienceRole': `“Owner” means self-employment: holding ${ownershipPercent}% or more of the business and working full time in managing and running it. Salary, profit, drawings or retained earnings that you get or may get all count as pay; passive or speculative involvement does not count (BD9.60, which BD2.25(b) applies to work visa applications made from ${businessFrom}). Otherwise only the senior manager conditions can be met.`,
+  'nz.h.weeklyHours': `${fullTimeHours} hours a week is full time: extra hours do not count, and part-time work counts in proportion (BD2.25(d)–(f)). For work visa applications made from ${businessFrom}, the instructions do not say whether an owner’s part-time work still counts, so it is shown as to be confirmed where the years depend on it (PD-672).`,
+  'nz.h.fullTimeEmployees':
+    'For a senior manager, enter only full-time employees under your direct management control (BD2.25(a)(ii)).',
+  'nz.h.targetAndDueDiligence': `The nominated business must not already be owned by you or a family member, including through a New Zealand entity, a trust, a partnership or a nominee (BD2.5(a)(viii), BD9.85). It must have at least ${employees} full-time equivalent jobs, not counting its owners (BD2.5(a)(ii)).`,
+  'nz.h.currentFte': `Count permanent jobs of at least ${fullTimeHours} hours a week; permanent part-time jobs can be combined, contract and casual roles do not count (BD9.35). At the work visa’s operating stage, owners and family members are not counted (BD6.1(a)(vii)). The resident visa instructions do not repeat this: if you need their jobs to reach ${employees}, leave this blank and it is shown as to be confirmed.`,
   'nz.h.monthsInWindow':
     'Count only months of this work inside the lookback period that do not overlap other entries.',
   'nz.h.timesActedAsPartner':
@@ -1326,6 +1392,11 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.h.convictions':
     'If you have no disclosable sentences, choose “Confirm there are none”.',
   'nz.h.occupationCode': 'For example 261313 (Software Engineer).',
+  'nz.h.tier': `Checked against the list in force on the application date. The list changes on {greenListFrom}: special needs teachers (${movedToTierOne.join(', ')}) move from Tier 2 to Tier 1 and ${removed} occupations are removed. The policy changelog on the policy page lists them.`,
+  'nz.h.maintainedRemovedOccupation':
+    'Answer only if the occupation has left the list. Answer yes if you began counting before it was removed, have worked in it ever since (a new employer is fine) and have kept meeting the requirements listed before the removal, including pay: work after the removal then still counts (SR5.15(l), SR6.15(j)). Answer no if you have left the occupation, or took it up only after the removal.',
+  'nz.h.archivedHourlyFloor':
+    'Leave blank for an occupation that left the Green List on {greenListFrom}: the published pay table is used. For one removed earlier, enter the hourly rate INZ’s archived instructions required when you began counting.',
   'nz.h.medicalCostNzd': 'Enter only an amount INZ has assessed.',
 
   'nz.o.band.A': 'Band A',
@@ -1357,6 +1428,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.secondment': 'Secondment',
   'nz.o.old-investor': 'Former investor category',
   'nz.o.aip': 'Active Investor Plus',
+  'nz.o.held-investment': 'Investment already held',
+  'nz.o.held-business': 'Business already held',
   'nz.o.none': 'None',
   'nz.o.14-days': '14 days',
   'nz.o.12-months': '12 months',
@@ -1483,6 +1556,10 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.direct-prv': 'Permanent resident visa directly (offshore partner)',
   'nz.o.accepted': 'Accepted',
   'nz.o.pending': 'Pending',
+  'nz.o.unacceptableRisk.none': `None of these, or applied before ${riskFrom}`,
+  'nz.o.unacceptableRisk.accepted': 'Yes, and INZ accepts the risk',
+  'nz.o.unacceptableRisk.declined': 'Yes, and INZ finds the risk unacceptable',
+  'nz.o.unacceptableRisk.pending': 'Yes, INZ decision pending',
   'nz.o.separation.none': 'No separation',
   'nz.o.separation.accepted': 'Separated, explanation accepted',
   'nz.o.separation.declined': 'Separated, explanation not accepted',

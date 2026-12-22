@@ -2409,7 +2409,13 @@ function rollingWindowDraft(): NzDraft {
     ...withAnswers(original, {
       resident: {
         prv: { ...commitments, role: 'principal' },
-        travel: { action: 'variation', taxConfirmedForAnnualVariation: false },
+        travel: {
+          action: 'variation',
+          variationBasis: 'held-business',
+          businessTradingMonths: 12,
+          businessAccountsCertified: false,
+          taxConfirmedForAnnualVariation: false,
+        },
         citizenship: {
           presenceException: 'exceptional',
           exceptionalResidentDaysInWindow: 450,
@@ -2468,6 +2474,9 @@ function rollingWindowDraft(): NzDraft {
               prv: { ...commitments, role: 'independent' },
               travel: {
                 action: 'variation',
+                variationBasis: 'held-business',
+                businessTradingMonths: 0,
+                businessAccountsCertified: true,
                 taxConfirmedForAnnualVariation: true,
               },
             },

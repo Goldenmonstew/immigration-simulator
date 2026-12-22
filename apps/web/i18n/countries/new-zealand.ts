@@ -1,5 +1,47 @@
+import {
+  nzFamilyParameters,
+  nzResidentParameters,
+  nzSkilledParameters,
+} from '@uk-immigration/policy-data/new-zealand';
 import { nzFormEn, nzFormZh } from './new-zealand-form';
 import { nzGameEn, nzGameZh } from './new-zealand-game';
+
+// Circular 2026-38 (SRC-821): the occupations that leave the Green List and
+// those that move to Tier 1.
+const {
+  greenListRemoved,
+  greenListMoved,
+  greenTierOneCodes,
+  workResidenceMonths,
+} = nzSkilledParameters;
+const titles: Record<string, string> = {
+  ...greenListRemoved.value,
+  ...greenListMoved.value,
+};
+const moved = Object.keys(greenListMoved.value);
+const removed = Object.keys(greenListRemoved.value);
+const [tierOne] = Object.values(greenTierOneCodes.value);
+const fromTierOne = removed.filter((code) => tierOne.includes(code));
+const fromTierTwo = removed.filter((code) => !tierOne.includes(code));
+const months = workResidenceMonths.value.required;
+const namesZh = (codes: string[]) =>
+  codes.map((code) => `${titles[code]}（${code}）`).join('、');
+const namesEn = (codes: string[]) =>
+  codes.map((code) => `${titles[code]} (${code})`).join('; ');
+
+// Circular 2026-41 (SRC-822): what an investment or business already held
+// gives once permanent residence no longer takes it.
+const { commitment, commitmentApprovedBefore, travel } = nzResidentParameters;
+const held = {
+  ...commitment.value,
+  before: commitmentApprovedBefore.value,
+  amount: `NZ$${commitment.value.investmentNzd.toLocaleString('en')}`,
+  travelMonths: travel.value.extendedMonths,
+};
+
+// Circular 2026-40 (SRC-823): Business Investor work visas.
+const { operatingEvidenceMonths, ownershipPercent } =
+  nzFamilyParameters.businessInvestor.value;
 
 export const zhCN = {
   ...nzFormZh,
@@ -26,6 +68,7 @@ export const zhCN = {
   'nz.policy.lowToHigh': '由低到高',
   'nz.policy.from': '起始日',
   'nz.policy.occupation': 'ANZSCO 职业代码',
+  'nz.policy.occupationTitle': '职业',
   'nz.policy.hourlyRate': '时薪（NZD）',
   'nz.policy.medianWage': '年化中位工资（NZD）',
   'nz.policy.unlawfulChildChange': '居民签证新增非法居留受抚养子女的筛查',
@@ -44,6 +87,18 @@ export const zhCN = {
   'nz.policy.commitmentSuspendedChange': '永居的投资与经营承诺方式暂停',
   'nz.policy.commitmentSuspendedSummary':
     '该日起递交的永久居民签证申请不能再以投资（含旧 Business Investor 类别）或经营表明对新西兰的承诺（RV2.5 Note）。申请按递交时适用的条文决定（Immigration Act 2009 s72(1)），此前递交的按暂停前的条文核对；递交在前、决定在后的申请能否仍用这两种方式，原文没有直说（PD-660）。',
+  'nz.policy.heldCommitmentChange':
+    '已有投资或企业的居民可变更旅行条件，或再次申请居民签证',
+  'nz.policy.heldCommitmentSummary': `适用于 ${held.before} 前已获居民签证，并在那之前已投入至少 ${held.amount} 的合格投资，或已在新西兰创办、收购企业或买入 ${held.businessSharePercent}% 以上股份的人。投资须从投入之日起连续持有至少 ${held.investmentMonths} 个月到申请日；企业须在申请时已成功经营至少 ${held.businessMonths} 个月，并有新西兰特许会计师核证的账目。该日起可申请 ${held.travelMonths} 个月旅行条件（RV3.20.15、RV3.20.20）；签证已失效的，可再次申请居民签证，附 ${held.travelMonths} 个月多次往返条件（RV4.20.15、RV4.20.20）。随同获批的家属按 RV1.20 处理。`,
+  'nz.policy.greenListChange': `Green List 换新：${removed.length} 个职业移出，特教老师移到 Tier 1`,
+  'nz.policy.greenListSummary': `该日起递交的申请按新名单核对。移出 Tier 1 的职业：${namesZh(fromTierOne)}。移出 Tier 2 的职业：${namesZh(fromTierTwo)}。由 Tier 2 移到 Tier 1、可以直接申请的职业：${namesZh(moved)}。移出 Tier 2 前已开始累计、之后一直做这个职业的，移出后的工作仍可计入 ${months} 个月；后来离开这个职业的，移出前的月份能否计入，条文没有写明（PD-671）。另有 4 个职业的资格或注册要求小改：Surveyor（232212）、Quantity Surveyor（233213）、Food Technologist（234212）、Sterilisation Technician（711914）。`,
+  'nz.policy.investorRiskChange':
+    'Active Investor Plus：新增风险拒签理由，并限定借款条件',
+  'nz.policy.investorRiskSummary':
+    '该日起递交的申请，INZ 认为获批会对新西兰移民法律或政策造成不可接受的风险的，必须拒签（BN3.5）。涉及成人娱乐业、国际制裁、欺诈或不当行为的程序，或与严重罪行有关联的，由 INZ 专员综合判断。借款只在原则批准后，因申请人无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用，须来自 INZ 认可的银行或商业贷款机构，在资产所在国取得，并以提名资产担保（BN8.10(f)）。此前递交的按递交时的条文审理（Immigration Act 2009 s72(1)）。',
+  'nz.policy.businessInvestorChange':
+    'Business Investor：写明自雇的定义与通过新西兰实体收购的条件',
+  'nz.policy.businessInvestorSummary': `该日起申请工签的，企业主经验按自雇的定义核对：持有该企业 ${ownershipPercent}% 以上股权，并全职参与经营管理，被动或投机性的参与不算（BD2.25(b)、BD9.60）；兼职自雇能否按比例计入，条文没有写明（PD-672）。工签获批后 ${operatingEvidenceMonths} 个月内交证时，目标企业可以直接买，也可以通过新西兰实体买，该实体的股份须全由主申请人持有，或与同一申请的随行人共同持有（BD6.1(a)(ii)–(iii)）。`,
   'nz.whatif.date': '模拟日期（假设在这一天递交）',
   'nz.whatif.dateHint':
     '年龄、证明有效期和在境天数都按这一天重新计算；问卷中的其他事实保持不变。',
@@ -81,6 +136,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'nz.policy.lowToHigh': 'Lowest to highest',
   'nz.policy.from': 'From',
   'nz.policy.occupation': 'ANZSCO code',
+  'nz.policy.occupationTitle': 'Occupation',
   'nz.policy.hourlyRate': 'Hourly rate (NZD)',
   'nz.policy.medianWage': 'Annualised median wage (NZD)',
   'nz.policy.unlawfulChildChange':
@@ -101,6 +157,18 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Investment and business commitment routes to permanent residence suspended',
   'nz.policy.commitmentSuspendedSummary':
     'Permanent resident visa applications made on or after this date can no longer show commitment to New Zealand through investment (including the former Business Investor category) or a business (RV2.5 Note). Applications are decided under the instructions in force when they are made (Immigration Act 2009 s72(1)), so earlier ones are checked against the instructions before the suspension. Whether one made earlier but decided later can still rely on these routes is not stated expressly (PD-660).',
+  'nz.policy.heldCommitmentChange':
+    'Residents with an investment or business already held can vary travel conditions or get a further resident visa',
+  'nz.policy.heldCommitmentSummary': `For people whose resident visa was granted before ${held.before} and who by then had made a qualifying investment of at least ${held.amount}, or had established or bought a New Zealand business or bought at least ${held.businessSharePercent}% of its shares. The investment must be held without a break for at least ${held.investmentMonths} months up to the application; the business must have been trading successfully for at least ${held.businessMonths} months, with accounts certified by a New Zealand chartered accountant. From this date they can apply for ${held.travelMonths} months of travel conditions (RV3.20.15, RV3.20.20) or, once the visa has expired, for a further resident visa with ${held.travelMonths} months of multiple-entry travel conditions (RV4.20.15, RV4.20.20). Family members granted residence with them follow RV1.20.`,
+  'nz.policy.greenListChange': `Green List replaced: ${removed.length} occupations removed, special needs teachers moved to Tier 1`,
+  'nz.policy.greenListSummary': `Applications made from this date are checked against the new list. Removed from Tier 1: ${namesEn(fromTierOne)}. Removed from Tier 2: ${namesEn(fromTierTwo)}. Moved from Tier 2 to Tier 1, where they can apply directly: ${namesEn(moved)}. If you began counting before an occupation left Tier 2 and have worked in it ever since, later work still counts towards the ${months} months. Whether the months before the removal count for someone who then left the occupation is not stated (PD-671). The qualification or registration requirements change slightly for Surveyor (232212), Quantity Surveyor (233213), Food Technologist (234212) and Sterilisation Technician (711914).`,
+  'nz.policy.investorRiskChange':
+    'Active Investor Plus: a new risk ground for declining, and limits on borrowed funds',
+  'nz.policy.investorRiskSummary':
+    'Applications made from this date must be declined if INZ considers that granting the visa would create an unacceptable risk to New Zealand’s immigration laws or policies (BN3.5). An INZ specialist weighs links to adult entertainment, international sanctions, proceedings over fraud or impropriety, and serious offences. Borrowed funds are accepted only after approval in principle, where a change outside the applicant’s control means selling the nominated assets is no longer viable or practical; they must come from a bank or commercial lender INZ accepts, be obtained in the country where the assets are, and be secured against them (BN8.10(f)). Earlier applications are decided under the instructions in force when they were made (Immigration Act 2009 s72(1)).',
+  'nz.policy.businessInvestorChange':
+    'Business Investor: self-employment defined, and conditions for buying through a New Zealand entity',
+  'nz.policy.businessInvestorSummary': `For work visa applications made from this date, owner experience is checked against the definition of self-employment: holding ${ownershipPercent}% or more of the business and working full time in managing and running it; passive or speculative involvement does not count (BD2.25(b), BD9.60). Whether part-time self-employment still counts in proportion is not stated (PD-672). The evidence due within ${operatingEvidenceMonths} months of the work visa being granted can show the nominated business was bought directly or through a New Zealand resident entity, whose shares must all be held by the principal applicant, alone or jointly with a secondary applicant (BD6.1(a)(ii)–(iii)).`,
   'nz.whatif.date': 'Simulation date (as if you applied that day)',
   'nz.whatif.dateHint':
     'Age, certificate validity and days in New Zealand are worked out for this date; your other answers stay the same.',

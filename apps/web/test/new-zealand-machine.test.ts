@@ -1348,6 +1348,144 @@ test('the sponsored partnership question names the visa the action reads', () =>
   }
 });
 
+// Circular 2026-41 (SRC-822): RV3.20.15–RV3.20.20 and RV4.20.15–RV4.20.20
+// open on 30 May 2027 for an investment or business from before 30 November
+// 2026. Each basis asks only its own questions.
+test('task 256: an investment or business already held is a basis with its own questions', () => {
+  const travelling = edit(
+    { ...resident('2020-01-01'), goals: ['travel'] },
+    set('nz-resident-travel-action', 'variation'),
+  );
+  const at = 'nz-resident-travel-';
+  const own = {
+    'held-investment': ['investmentMadeOn', 'investmentKeptToDate'],
+    'held-business': [
+      'businessAcquiredOn',
+      'businessTradingMonths',
+      'businessAccountsCertified',
+    ],
+  };
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const basis = find(
+      questions(travelling, 'travel', locale),
+      at + 'variationBasis',
+    );
+    expect(basis).toMatchObject({
+      options: expect.arrayContaining([
+        {
+          value: 'held-investment',
+          label: locale === 'en' ? 'Investment already held' : '已在新西兰投资',
+        },
+        {
+          value: 'held-business',
+          label:
+            locale === 'en' ? 'Business already held' : '已在新西兰经营企业',
+        },
+      ]),
+      hint: expect.stringContaining(
+        locale === 'en'
+          ? 'open on 2027-05-30. If your resident visa was granted, and you had a qualifying investment or business, before 2026-11-30, you can apply for 24 months of travel conditions'
+          : '自 2027-05-30 起可用：2026-11-30 前已获居民签证、并已有合格投资或企业的，可申请 24 个月旅行条件',
+      ),
+    });
+    expect(basis!.hint).not.toContain('{');
+  }
+  for (const chosen of ['ordinary', 'held-investment', 'held-business']) {
+    const draft = edit(travelling, set(at + 'variationBasis', chosen));
+    for (const [basis, names] of Object.entries(own))
+      for (const name of names)
+        expect(
+          !!find(questions(draft, 'travel'), at + name),
+          `${chosen}: ${name}`,
+        ).toBe(basis === chosen);
+  }
+  // Answers of a basis no longer chosen are dropped.
+  const switched = edit(
+    travelling,
+    set(at + 'variationBasis', 'held-business'),
+    set(at + 'businessTradingMonths', '12'),
+    set(at + 'variationBasis', 'held-investment'),
+  );
+  expect(switched.answers.resident!.travel).not.toHaveProperty(
+    'businessTradingMonths',
+  );
+});
+
+// Circular 2026-40 (SRC-823): BN3.5 for applications from 24 November 2026.
+test('task 256: an Active Investor Plus application is asked about unacceptable risk, investment conditions are not', () => {
+  const at = 'nz-family-investment-active-';
+  const applying = edit(
+    { ...create(['NZ-P9']), simulationDate: '2026-11-24' },
+    set('nz-family-investment-route', 'active'),
+    set(at + 'goal', 'resident'),
+    set(at + 'cleanFundsAndTransfer', 'accepted'),
+    set(at + 'fitAndProper', 'accepted'),
+  );
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const ask = (name: string) =>
+      find(questions(applying, 'investor', locale), at + name)!;
+    expect(ask('unacceptableRisk')).toMatchObject({
+      options: expect.arrayContaining([
+        {
+          value: 'none',
+          label:
+            locale === 'en'
+              ? 'None of these, or applied before 2026-11-24'
+              : '没有这些情形，或在 2026-11-24 前已递交申请',
+        },
+      ]),
+      hint: expect.stringContaining('BN3.5(b)'),
+    });
+    expect(ask('cleanFundsAndTransfer').hint).toContain('BN8.10(f)');
+  }
+  const funds = (draft: NzDraft) =>
+    pathway(draft, 'NZ-P9').checks.find(({ id }) => id === 'NZ-P9-1-FUNDS')!
+      .status;
+  expect(funds(applying)).toBe('UNKNOWN');
+  const answered = edit(applying, set(at + 'unacceptableRisk', 'declined'));
+  expect(funds(answered)).toBe('NOT_MET');
+  expect(funds(edit(applying, set(at + 'unacceptableRisk', 'none')))).toBe(
+    'MET',
+  );
+  const retaining = edit(answered, set(at + 'goal', 'investment-conditions'));
+  expect(
+    find(questions(retaining, 'investor'), at + 'unacceptableRisk'),
+  ).toBeUndefined();
+  expect(funds(retaining)).toBe('MET');
+});
+
+// Circulars 2026-40 and 2026-17 (SRC-823, SRC-824).
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the Business Investor questions say what counts as owning, hours and jobs (%s)',
+  (locale) => {
+    const at = 'nz-family-investment-business-';
+    const draft = edit(
+      create(['NZ-P9']),
+      set('nz-family-investment-route', 'business'),
+      { type: 'addRow', id: at + 'experience' },
+    );
+    const hint = (name: string) =>
+      find(questions(draft, 'investor', locale), at + name)!.hint!;
+    const en = locale === 'en';
+    for (const [name, texts] of Object.entries({
+      'experience-0-role': [
+        en ? 'holding 25% or more of the business' : '持有该企业 25% 以上股权',
+        'BD9.60',
+        '2026-11-24',
+      ],
+      'experience-0-weeklyHours': [
+        en ? '30 hours a week is full time' : '每周 30 小时算全职',
+        'PD-672',
+        '2026-11-24',
+      ],
+      'experience-0-fullTimeEmployees': ['BD2.25(a)(ii)'],
+      targetAndDueDiligence: ['BD2.5(a)(viii)', 'BD9.85'],
+      currentFte: ['BD9.35', 'BD6.1(a)(vii)'],
+    }))
+      for (const text of texts) expect(hint(name), name).toContain(text);
+  },
+);
+
 test('the commitment hint states the RV2.5 dates from the parameters', () => {
   const draft: NzDraft = {
     ...create(),

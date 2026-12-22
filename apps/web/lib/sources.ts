@@ -615,6 +615,14 @@ export const sourceUrls: Record<string, string> = {
     'https://www.linz.govt.nz/sites/default/files/doc/guidance-investor-visa-holders-long-form-march2026-v3.pdf',
   'SRC-251': 'https://opmanual.immigration.govt.nz/#/showid/88409',
   'SRC-252': 'https://opmanual.immigration.govt.nz/#/showid/91965',
+  'SRC-821':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf',
+  'SRC-822':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf',
+  'SRC-823':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-40.pdf',
+  'SRC-824':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-17.pdf',
   'SRC-575': 'https://www.immigration.govt.nz/visas/australian-resident-visa/',
   'SRC-350':
     'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2007/20070100135.pdf',
