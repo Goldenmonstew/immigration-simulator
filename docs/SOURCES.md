@@ -2806,6 +2806,7 @@ Haushaltsbegleitgesetz 2027（BGBl. 2026 I Nr. 393，2026-12-21 签署并公布�
 - § 134 Abs. 2（同页）：下次调整在 2028-07-01，以新测算的数额为基础。
 - § 28a Abs. 1（Art. 10 Nr. 2，p21）：不重新测算的年份，每年 7 月 1 日调整；此前是 1 月 1 日。
 - § 40（Art. 10 Nr. 5，p22）：调整条例最迟在当年 4 月 30 日定。
+- 同一部法律的 Art. 8（p21，同日生效）把 SGB II § 20 Abs. 1a 里"当年适用"的条例改成"相应期间适用"的条例，SGB II 的 Regelbedarf 因此沿用同一套数额。
 
 重新测算数额的法律（RBEG 2027）还没有通过。[联邦劳动部进度页](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/regelbedarfsermittlungsgesetz-2027.html)（2026-12-22 核对）列出内阁 2026-12-21 通过的[政府草案](https://www.bmas.de/SharedDocs/Downloads/DE/Gesetze/Regierungsentwuerfe/regelbedarfsermittlungsgesetz-2027.pdf?__blob=publicationFile&v=1)（183 页，1,795,813 字节，sha256 `7adf218f65ae6f59d6f03737e0e600eedfeadea15749158b1881d39d0da51a31`）。两者都还没有归档，要点如下：
 
