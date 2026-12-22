@@ -1,4 +1,4 @@
-import { auCharges } from '@uk-immigration/policy-data';
+import { auCharges, australiaFull2026_11 } from '@uk-immigration/policy-data';
 import { describe, expect, test } from 'vitest';
 import { commonChecks, auNotes } from '../src/australia-common';
 import type { AuFullPathId, AuFullRequest } from '../src/australia-full';
@@ -688,6 +688,69 @@ test('verified fees distinguish the old cutoff, surcharge commencement, and firs
       status,
       explanation: expect.stringContaining('Family total AUD ' + amount),
     });
+  }
+});
+
+test('the source check date changes no fee result, whether earlier or later', () => {
+  const answers: Partial<AuFullRequest> = {
+    english: { passport: 'GB' },
+    citizenship: { medicalBranch: 'none' },
+    fees: {
+      ...fees,
+      partnerCategory: 'ordinary',
+      paperReturnApplication: true,
+      employerAnnualTurnover: 10000000,
+      citizenship: {
+        concessionCard: 'none',
+        otherExemption: false,
+        qualifyingPermanentForcesDays: 0,
+        previousApplicationWithTest: 'none',
+      },
+    },
+  };
+  const paths: AuFullPathId[] = [
+    'AU-186-DE',
+    'AU-189-PT',
+    'AU-190',
+    'AU-PARTNER',
+    'AU-CITIZENSHIP',
+    'AU-RRV',
+  ];
+  const results = () =>
+    ['2026-11-23', '2026-11-24', '2026-12-01', '2026-12-21', '2026-12-22'].map(
+      (simulationDate) =>
+        paths.map((id) =>
+          feeChecks(id, {
+            ...base,
+            ...answers,
+            simulationDate,
+            partnerApplication: { lodged: simulationDate, stream: 'onshore' },
+          }),
+        ),
+    );
+  const before = results();
+  // The first check of the fee tables and the later one still split the dates.
+  const citizenship = before.map((day) => day[4][0]);
+  expect(citizenship.map((check) => check.status)).toEqual([
+    'MET',
+    'UNKNOWN',
+    'UNKNOWN',
+    'UNKNOWN',
+    'UNKNOWN',
+  ]);
+  for (const check of citizenship)
+    expect(check.explanation).toContain('AUD 595');
+  expect(citizenship[3].explanation).toContain('checked on 2026-12-01');
+
+  const parameters = australiaFull2026_11 as { asOf: string };
+  const { asOf } = parameters;
+  try {
+    for (const moved of ['2026-11-23', '2026-12-28']) {
+      parameters.asOf = moved;
+      expect(results(), moved).toEqual(before);
+    }
+  } finally {
+    parameters.asOf = asOf;
   }
 });
 

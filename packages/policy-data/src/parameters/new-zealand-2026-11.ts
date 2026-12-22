@@ -1233,7 +1233,7 @@ export const nzCommonParameters = {
 
 export const newZealandFull2026_11 = {
   ruleSetId: 'nz.current-law',
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   values: {
     ...newZealand2026_11.values,
     ...nzCommonParameters,

@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { canadaFull2026_11 } from '@uk-immigration/policy-data/canada';
 import { describe, expect, test } from 'vitest';
 import { evaluateCanadaFull, evaluateCanada } from '../src';
 import type { CaFullPathwayId, CaFullRequest } from '../src';
@@ -743,7 +744,7 @@ describe('full Canadian assessment contract', () => {
     )
       .split('## 一级来源')[1]
       .split('\n## ')[0];
-    expect(zh.policyAsOf).toBe('2026-11-23');
+    expect(zh.policyAsOf).toBe(canadaFull2026_11.asOf);
     expect(zh.columns[0].id).toBe('ca.current-law-2026-11');
     expect(zh.columns[0].pathways).toHaveLength(10);
     for (const [i, pathway] of zh.columns[0].pathways.entries()) {

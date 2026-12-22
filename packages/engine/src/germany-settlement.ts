@@ -1,4 +1,5 @@
 import {
+  dePracticeConfirmedFrom,
   germany2026_11,
   germanyFull2026_11,
 } from '@uk-immigration/policy-data/germany';
@@ -295,7 +296,7 @@ function refugeeShare(req: DeFullRequest, fast: boolean) {
   const thresholds = v.refugeeBerlinBenefitShare.value;
   const berlinTest =
     income?.berlin &&
-    req.simulationDate >= germanyFull2026_11.asOf &&
+    req.simulationDate >= dePracticeConfirmedFrom &&
     total !== undefined &&
     publicFunds !== undefined &&
     total > 0
@@ -651,12 +652,13 @@ export function settlementChecks(
           req.birthDate === undefined
             ? undefined
             : fullYears(req.birthDate, first.appliedOn);
-        const inYear = Number(first.appliedOn.split('-')[0]) === limits.year;
+        const pay: Record<string, number> = v.initialSkilledPay.value;
+        const annualGross = pay[first.appliedOn.slice(0, 4)];
         const financial = any(
           age === undefined ? undefined : age < limits.age,
-          inYear
-            ? atLeast(first.annualGrossSalary, limits.annualGross)
-            : undefined,
+          annualGross === undefined
+            ? undefined
+            : atLeast(first.annualGrossSalary, annualGross),
           first.adequatePension,
           first.publicInterestException
             ? decided(first.publicInterestException)
@@ -675,6 +677,7 @@ export function settlementChecks(
           '§ 18 Abs. 2 Satz 1 Nr. 1–5, Sätze 2–3',
           'PD-346',
           src(425, 'BAnz AT 18.12.2025 B2 p.1'),
+          src(425, 'SVBezGrV 2027 § 5 Abs. 1 Nr. 1, § 6 (p2)'),
         );
       }
       break;

@@ -1,4 +1,7 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data/canada';
+import {
+  caAmountsConfirmedThrough,
+  canadaFull2026_11 as ca,
+} from '@uk-immigration/policy-data/canada';
 import { evaluateCanada } from '../canada';
 import { addDays, addYears, fullYears, overlapDays } from '../dates';
 import { afterYears } from '../pilot';
@@ -559,7 +562,7 @@ function citizenshipChecks(
   );
   const chargeKnown =
     typeof age === 'number' &&
-    date <= ca.asOf &&
+    date <= caAmountsConfirmedThrough &&
     date >= v.citRightFeeFrom.value;
   const fee = minor
     ? v.citMinorApplicationFee.value

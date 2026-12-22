@@ -640,7 +640,7 @@ export const malaysiaPolicy = withPolicySources({
       age: values.naturalisation.value.minAge,
       newAge: amendment.value.newMinAge,
     }),
-    change('amendmentColumn', amended.asOf, amendmentSet.sources, {
+    change('amendmentColumn', '2026-11-29', amendmentSet.sources, {
       age: values.naturalisation.value.minAge,
       newAge: amended.values.naturalisation.value.minAge,
     }),

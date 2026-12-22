@@ -1,4 +1,5 @@
 import {
+  iePermitPayConfirmedThrough,
   ireland2026_11 as pilot,
   irelandFull2026_11 as full,
 } from '@uk-immigration/policy-data/ireland';
@@ -134,7 +135,7 @@ export function employmentPermit(
   const pay =
     !date ||
     date < values.from ||
-    date > full.asOf ||
+    date > iePermitPayConfirmedThrough ||
     data.publicPayAgreementUnconfirmed ||
     !rate ||
     annual === undefined ||

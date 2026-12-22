@@ -1,4 +1,7 @@
-import { germanyFull2026_11 as policy } from '@uk-immigration/policy-data/germany';
+import {
+  dePracticeConfirmedFrom,
+  germanyFull2026_11 as policy,
+} from '@uk-immigration/policy-data/germany';
 import { fullYears } from './dates';
 import type { CountryCheck } from './country-result';
 import type { DeFullRequest } from './germany-full';
@@ -167,7 +170,7 @@ export function feeChecks(route: string, req: DeFullRequest): CountryCheck[] {
       else if (minor === true)
         due =
           route === 'R11'
-            ? day >= policy.asOf
+            ? day >= dePracticeConfirmedFrom
               ? schedule.familyChild
               : undefined
             : base * schedule.minorShare;
@@ -314,10 +317,13 @@ export function feeChecks(route: string, req: DeFullRequest): CountryCheck[] {
             : f.qualifyingChildren === 1
               ? thresholds.oneChildAddition
               : thresholds.multipleChildrenAddition);
-        const eligible = day.startsWith(p.monthlyNeedsYear.value + '-')
-          ? Math.round(f.employeeGrossAnnual * 100) <=
-            Math.round(p.pensionCeiling2026.value * fraction * 100)
-          : undefined;
+        const ceilings: Record<string, number> = p.pensionCeiling.value;
+        const ceiling = ceilings[day.slice(0, 4)];
+        const eligible =
+          ceiling === undefined
+            ? undefined
+            : Math.round(f.employeeGrossAnnual * 100) <=
+              Math.round(ceiling * fraction * 100);
         results.push(
           check(
             req.locale,
@@ -325,10 +331,7 @@ export function feeChecks(route: string, req: DeFullRequest): CountryCheck[] {
             '按子女人数及受雇工资申请整合课费用豁免',
             'Employee earnings threshold for a course contribution exemption',
             eligible,
-            [
-              ...p.integrationCourseShare.sources,
-              ...p.pensionCeiling2026.sources,
-            ],
+            [...p.integrationCourseShare.sources, ...p.pensionCeiling.sources],
             'PD-359',
           ),
         );

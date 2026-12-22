@@ -744,9 +744,10 @@ export const deFormZh = {
   'de.option.equivalent-tertiary':
     '满 3 年、DQR/EQF 6 级以上等同高等教育资格（§ 18g Abs. 1 Satz 3）',
 
-  'de.option.standard': '标准薪资档（§ 18g Abs. 1 Satz 1，2026 年为 €50,700）',
+  'de.option.standard':
+    '标准薪资档（§ 18g Abs. 1 Satz 1，2026 年为 €50,700，2027 年为 €53,100）',
   'de.option.reduced':
-    '紧缺职业／应届毕业生／IT 经验低薪资档（§ 18g Abs. 1 Satz 2 / Abs. 2，2026 年为 €45,934.20）',
+    '紧缺职业／应届毕业生／IT 经验低薪资档（§ 18g Abs. 1 Satz 2 / Abs. 2，2026 年为 €45,934.20，2027 年为 €48,108.60）',
 
   'de.option.suspended': '机关已通知暂停换岗并处于 30 天审查期内',
   'de.option.rejected': '机关已在法定审查期内拒绝该次换岗',
@@ -1918,9 +1919,9 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
     'Equivalent 3-year tertiary programme at DQR/EQF level 6 or above (§ 18g Abs. 1 Satz 3)',
 
   'de.option.standard':
-    'Standard salary band (§ 18g Abs. 1 Satz 1, €50,700 in 2026)',
+    'Standard salary band (§ 18g Abs. 1 Satz 1, €50,700 in 2026, €53,100 in 2027)',
   'de.option.reduced':
-    'Reduced salary band for shortage occupations, recent graduates or IT experience (§ 18g Abs. 1 Satz 2 / Abs. 2, €45,934.20 in 2026)',
+    'Reduced salary band for shortage occupations, recent graduates or IT experience (§ 18g Abs. 1 Satz 2 / Abs. 2, €45,934.20 in 2026, €48,108.60 in 2027)',
 
   'de.option.suspended':
     'Authority notified a 30-day suspension of the job change',

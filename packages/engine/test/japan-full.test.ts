@@ -1,3 +1,4 @@
+import { japanRevocation2027_04 } from '@uk-immigration/policy-data/japan';
 import { describe, expect, test } from 'vitest';
 import { prEvidence } from './japan-pr-fixture';
 import {
@@ -2910,8 +2911,8 @@ test('multiple goals return stable bilingual pathway and condition IDs with sour
   const en = evaluateJapanFull(request);
   const zh = evaluateJapanFull({ ...request, locale: 'zh-CN' });
   expectSameFigures(zh, en);
-  // With a permanent residence route the reform column's later date applies.
-  expect(zh.policyAsOf).toBe('2026-11-29');
+  // With a permanent residence route the reform column's date applies.
+  expect(zh.policyAsOf).toBe(japanRevocation2027_04.asOf);
   expect(zh.columns[0].pathways.map((p) => p.id)).toEqual(
     en.columns[0].pathways.map((p) => p.id),
   );

@@ -1352,6 +1352,10 @@ export const sourcePages: Record<
       /^SVBezGrV 2024/,
       'https://www.gesetze-im-internet.de/svbezgrv_2024/BJNR1420A0023.html',
     ],
+    [
+      /^SVBezGrV 2027/,
+      'https://www.recht.bund.de/bgbl/1/2026/387/regelungstext.pdf?__blob=publicationFile',
+    ],
   ],
   'SRC-426': [
     [

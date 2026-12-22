@@ -161,6 +161,7 @@ export const germanyRules: RuleMeta[] = [
     [
       aufenthG('§ 18 Abs. 2 Satz 1 Nr. 1–5, Sätze 2–3'),
       ref('SRC-425', 'BAnz AT 18.12.2025 B2 p.1'),
+      ref('SRC-425', 'SVBezGrV 2027 § 5 Abs. 1 Nr. 1, § 6 (p2)'),
     ],
     ['PD-346'],
   ),
@@ -741,10 +742,7 @@ export const germanyRules: RuleMeta[] = [
   ),
   rule(
     'DE-C71-exemption',
-    [
-      ...full.integrationCourseShare.sources,
-      ...full.pensionCeiling2026.sources,
-    ],
+    [...full.integrationCourseShare.sources, ...full.pensionCeiling.sources],
     ['PD-359'],
   ),
 ];

@@ -25,6 +25,8 @@ import {
   type DeSettlementAnswers,
 } from './germany-settlement';
 import {
+  blueCardFloors,
+  blueCardPayGap,
   blueCardTimeInputs,
   blueTier,
   mobilityChecks,
@@ -664,11 +666,24 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
       if (route === 'R03') timeOnly.add('DE-C19-months');
       if (route === 'R01') timeOnly.add('DE-C05');
       if (route === 'R02') timeOnly.add('DE-C17');
-      const date = checks.some(
+      const projected = checks.some(
         (c) => timeOnly.has(c.id) && c.status === 'UNKNOWN',
       )
         ? undefined
         : time?.old?.earliestDate;
+      const months = checks.find(
+        (c) => c.id === 'DE-C19-months' && c.status === 'NOT_MET',
+      );
+      const payGap = months && blueCardPayGap(req, projected);
+      const date = payGap ? undefined : projected;
+      if (payGap) {
+        const floors = blueCardFloors(payGap);
+        months.explanation += L(
+          ` 评估日当年工资达标。按现在的工资，${payGap} 年须达到 ${floors.standard}（低档 ${floors.reduced}）才能继续计入，所以暂不给出日期。工资提高后，结论和日期会重新计算。`,
+          ` Your pay meets this year’s threshold. At your current pay, months from ${payGap} on count only once it reaches ${floors.standard} (${floors.reduced} for the reduced band), so no date is projected. After a raise, the result and the date are recalculated.`,
+        );
+        months.sources.push(src(107, 'Nr. 18c.2.1.2, pp117–118'));
+      }
       const uncertainDeparture =
         time?.old?.status === 'UNKNOWN' &&
         time.old.pendingDetails?.includes('PD-353');

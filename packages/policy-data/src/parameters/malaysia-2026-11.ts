@@ -14,7 +14,7 @@ const constitution = (locator: string): SourceRef => ({
 });
 
 export const malaysiaFull2026_11 = {
-  asOf: '2026-11-24',
+  asOf: '2026-12-21',
   ruleSetId: 'my.current-law-2026-11',
   values: {
     // Permit Masuk: passport validity at application, for every category.

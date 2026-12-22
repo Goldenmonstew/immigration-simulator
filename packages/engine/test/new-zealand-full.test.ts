@@ -80,7 +80,6 @@ test('ten stable pathways are available without assuming an existing visa, regis
     'NZ-P9',
     'NZ-P10',
   ];
-  expect(zh.policyAsOf).toBe('2026-11-23');
   const [column] = zh.columns;
   expect(PARAMETERS_BY_COUNTRY.nz[column.id as 'nz.current-law'].asOf).toBe(
     zh.policyAsOf,

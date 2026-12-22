@@ -326,7 +326,7 @@ const m: UsFullRequest = {
 
 function path(request: UsFullRequest) {
   const result = evaluateUnitedStatesFull({ ...request, locale: 'en' });
-  expect(result.policyAsOf).toBe('2026-11-23');
+  expect(result.policyAsOf).toBe(unitedStatesFull2026_11.asOf);
   expect(result.columns).toHaveLength(1);
   const [pathway] = result.columns[0].pathways;
   expect(pathway.id).toBe(request.pathway);

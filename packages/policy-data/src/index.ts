@@ -36,6 +36,7 @@ export {
   australiaSkilledParameters,
   auPublicCriteria,
   auCharges,
+  auFeesFirstCheckedOn,
 } from './parameters/australia-2026-11';
 export {
   newZealand2026_11,

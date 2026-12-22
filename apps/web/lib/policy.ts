@@ -40,6 +40,11 @@ export interface CountryPolicy {
       >;
     }
   >;
+  /**
+   * Official sites the last source check (`asOf`) could not open, each with
+   * the latest day by which every cited page had been checked.
+   */
+  uncheckedSites?: readonly { site: string; checkedOn: string }[];
   pathways?: { id: string; title: DisplayName }[];
   rules: Record<string, RuleMeta[]>;
   changelog: PolicyChange[];

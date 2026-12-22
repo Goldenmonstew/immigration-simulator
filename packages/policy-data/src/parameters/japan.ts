@@ -4,6 +4,7 @@ export {
   japan2026_11,
   japanFull2026_11,
   japanImmigrationGuidance,
+  jpConsularTableConfirmedThrough,
 } from './japan-2026-11';
 export { japanRevocation2027_04 } from './japan-revocation-2027-04';
 export {

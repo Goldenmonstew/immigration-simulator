@@ -1,3 +1,4 @@
+import { germanyFull2026_11 } from '@uk-immigration/policy-data/germany';
 import { describe, expect, test } from 'vitest';
 import {
   DE_FULL_ROUTES,
@@ -86,7 +87,7 @@ describe('German full route results', () => {
     const result = (locale: 'en' | 'zh-CN') =>
       evaluateGermanyFull({ simulationDate: day, locale });
     const chinese = result('zh-CN');
-    expect(chinese.policyAsOf).toBe(day);
+    expect(chinese.policyAsOf).toBe(germanyFull2026_11.asOf);
     expect(chinese.columns[0].id).toBe('de.current-law-2026-11');
     const paths = chinese.columns[0].pathways;
     expect(paths.map((p) => p.id)).toEqual(
@@ -523,6 +524,21 @@ describe('application and exam fee information', () => {
       fee('R01', 'C71-exemption', { ...course, employeeGrossAnnual: 43602.01 })
         ?.status,
     ).toBe('NOT_MET');
+    // 43% of the 2027 ceiling of €106,200; 2028 has no published ceiling.
+    for (const [employeeGrossAnnual, applicationDate, expected] of [
+      [45666, '2027-01-01', 'MET'],
+      [45666.01, '2027-01-01', 'NOT_MET'],
+      [45666, '2026-12-31', 'NOT_MET'],
+      [45666, '2028-01-01', 'UNKNOWN'],
+    ] as const)
+      expect(
+        fee('R01', 'C71-exemption', {
+          ...course,
+          employeeGrossAnnual,
+          applicationDate,
+        })?.status,
+        `${employeeGrossAnnual} ${applicationDate}`,
+      ).toBe(expected);
     expect(fee('R01', 'C65-paid', { paid: 112.99 })?.status).toBe('NOT_MET');
     expect(fee('R01', 'C65-paid', { paid: 113 })?.status).toBe('MET');
   });

@@ -65,7 +65,7 @@ test('all eleven paths have stable bilingual check IDs, registered locators and 
   const en = evaluateAustraliaFull({ simulationDate: date, locale: 'en' });
   const zh = evaluateAustraliaFull({ simulationDate: date });
   expectSameFigures(zh, en);
-  expect(en.policyAsOf).toBe('2026-11-23');
+  expect(en.policyAsOf).toBe(australiaFull2026_11.asOf);
   expect(en.columns.map((c) => c.id)).toEqual(RULE_SET_IDS_BY_COUNTRY.au);
   expect(
     PARAMETERS_BY_COUNTRY.au[

@@ -1,6 +1,13 @@
 import { isValidElement, type ReactElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import {
+  afterEach,
+  beforeEach,
+  expect,
+  onTestFinished,
+  test,
+  vi,
+} from 'vitest';
 import type { CountryCheck, CountryResult } from '@uk-immigration/engine';
 import ProgressRoute, { metadata } from '../app/progress/page';
 import HubPage from '../app/page';
@@ -575,6 +582,13 @@ test.each(locales)(
 test.each(locales)(
   'Malaysia shows each rule set’s check date and its fee amounts, and a policy change names the rule set in %s',
   (locale) => {
+    // Each rule set has its own line when the check dates differ.
+    const second = my.policy.parameters[my.policy.displayedRuleSets[1].id];
+    const { asOf: secondAsOf } = second;
+    onTestFinished(() => {
+      second.asOf = secondAsOf;
+    });
+    second.asOf = '2026-11-29';
     const result = my.run(malaysiaDraft(), locale);
     const policy = policyDates(my, result);
     expect(policy.eachDate).toBe(true);

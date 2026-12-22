@@ -76,7 +76,7 @@ describe('skilled settlement, German families and refugees', () => {
       ),
     ).toBe('UNKNOWN');
   });
-  test('initial skilled permit salary first applies on the 45th birthday and only in the sourced calendar year', () => {
+  test('initial skilled permit salary first applies on the 45th birthday and only in the sourced calendar years', () => {
     const facts = {
       appliedOn: day,
       jobAndQualificationRecognised: true,
@@ -100,7 +100,9 @@ describe('skilled settlement, German families and refugees', () => {
     expect(run('1981-11-24', 0)).toBe('MET');
     expect(run('1981-11-23', 55769.99)).toBe('NOT_MET');
     expect(run('1981-11-23', 55770)).toBe('MET');
-    expect(run('1981-11-23', 55770, '2027-01-01')).toBe('UNKNOWN');
+    expect(run('1981-11-23', 58409.99, '2027-01-01')).toBe('NOT_MET');
+    expect(run('1981-11-23', 58410, '2027-01-01')).toBe('MET');
+    expect(run('1981-11-23', 58410, '2028-01-01')).toBe('UNKNOWN');
   });
   test('German family life, unmarried minor in parental care and the narrow personal-income exception', () => {
     const a: DeSettlementAnswers = {
