@@ -2393,10 +2393,11 @@ describe('a lapsed card whose renewal is still being decided', () => {
     for (const [path, rule] of years) {
       const open = condition(path, rule, request);
       expect(open.explanation, rule).toMatch(
-        /^AIMA said on 2026-12-18 that a residence card stays valid in Portugal while its renewal is being processed, but not whether that time counts/,
+        /^You may already .*, depending on whether the time after a card ended counts\. AIMA says a card stays valid in Portugal while its renewal is being processed, but not whether that time counts toward .* \(PD-433\)\./,
       );
-      expect(open.explanation, rule).toContain('you may already qualify');
-      expect(open.explanation, rule).not.toContain('will not');
+      expect(open.explanation, rule).toContain(
+        'If it does not count, you do not qualify yet.',
+      );
       expect(open.pendingDetails, rule).toEqual(
         expect.arrayContaining(['PD-145', 'PD-433']),
       );
@@ -2405,9 +2406,6 @@ describe('a lapsed card whose renewal is still being decided', () => {
         rule,
       ).toContain('SRC-845');
     }
-    expect(condition('PT-PERMANENT', 'B01', request).explanation).toContain(
-      '(art. 80 n.º 1 a, PD-433)',
-    );
     expectSameFigures(result({ ...request, locale: 'zh-CN' }), result(request));
   });
 
@@ -2479,7 +2477,9 @@ describe('a lapsed card whose renewal is still being decided', () => {
       );
     const waiting = filed('2026-11-01', '2025-12-01');
     expect(waiting.status).toBe('UNKNOWN');
-    expect(waiting.explanation).toContain('AIMA said on 2026-12-18');
+    expect(waiting.explanation).toContain(
+      'you may have had 7 years of legal residence when you applied, depending on whether the time after a card ended counts. AIMA says a card stays valid',
+    );
     expect(waiting.pendingDetails).toContain('PD-433');
     // The renewal was not under way yet.
     expect(filed('2026-11-01', '2026-11-15').status).toBe('NOT_MET');
@@ -2498,7 +2498,7 @@ describe('a lapsed card whose renewal is still being decided', () => {
     expect(earlier({}).status).toBe('NOT_MET');
     expect(earlier(receipt('2025-07-01'))).toMatchObject({
       status: 'UNKNOWN',
-      explanation: expect.stringContaining('AIMA said on 2026-12-18'),
+      explanation: expect.stringContaining('AIMA says a card stays valid'),
     });
   });
 });

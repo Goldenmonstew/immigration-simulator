@@ -7,6 +7,12 @@ import type { Parameter, SourceRef } from '../types';
 const LEI_62_2026 =
   'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf';
 
+const AIMA_RESIDENCE_RIGHT: SourceRef = {
+  srcId: 'SRC-126',
+  locator: 'Esclarecimento: Direito de Residência',
+  url: 'https://aima.gov.pt/pt/noticias/direito-de-residencia',
+};
+
 export const portugalFamilyRefugeeSource: SourceRef = {
   srcId: 'SRC-688',
   locator: 'Lei 18/2022, annex: Lei 23/2007 art. 98(3), p79; art. 101(2), p81',
@@ -163,15 +169,20 @@ export const portugal2026_11 = {
     residenceRightMonths: {
       value: 6,
       sources: [
-        {
-          srcId: 'SRC-126',
-          locator: 'Esclarecimento: Direito de Residência',
-          url: 'https://aima.gov.pt/pt/noticias/direito-de-residencia',
-        },
+        AIMA_RESIDENCE_RIGHT,
         {
           srcId: 'SRC-125',
           locator: 'Decreto Regulamentar 84/2007 art. 63.º n.º 14',
         },
+      ],
+    },
+    // For cards that ended in DL 85-B/2025's range (expiredPermitRenewal) it
+    // lasts until this date instead: six months after the decree's extension.
+    residenceRightExtendedUntil: {
+      value: '2026-04-15',
+      sources: [
+        AIMA_RESIDENCE_RIGHT,
+        { srcId: 'SRC-546', locator: 'DL 85-B/2025 art. 2(1), p2' },
       ],
     },
     // Renewal: apply no later than this many days before expiry...

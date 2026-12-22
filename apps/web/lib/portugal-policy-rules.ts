@@ -1,5 +1,6 @@
 import type { RuleMeta } from '@uk-immigration/engine';
 import {
+  portugal2026_11,
   portugalFamilyRefugeeSource,
   portugalFull2026_11,
 } from '@uk-immigration/policy-data';
@@ -22,6 +23,19 @@ const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
 const approvedReform = portugalFull2026_11.values.ariApprovedReform.sources;
 const pendingRenewal =
   portugalFull2026_11.values.pendingRenewalCardFrom.sources;
+// Each ground on which time after a card ended may count.
+const lapsedCard = [
+  ...new Set([
+    ...portugal2026_11.values.residenceRightMonths.sources,
+    ...portugal2026_11.values.residenceRightExtendedUntil.sources,
+    ...pendingRenewal,
+  ]),
+];
+// AIMA proves the years of residence for nationality.
+const residenceProof = [
+  src('SRC-470', 'RNP art. 19(2)(b), p34'),
+  amendment('RNP arts. 19(2)(c), 27-A(1)(c), pp7, 26'),
+];
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -78,7 +92,8 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-127', 'Regulamentação complementar'),
       src('SRC-120', 'arts. 6, 15; LO 1/2026 art. 7'),
       src('SRC-121', 'arts. 6, 15'),
-      ...pendingRenewal,
+      ...lapsedCard,
+      ...residenceProof,
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
   ),
@@ -89,7 +104,8 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'art. 15 n.º 3 (p5)'),
       src('SRC-120', 'art. 15 n.º 1–2 (p5, p14)'),
       src('SRC-122', 'fundamentação D.5'),
-      ...pendingRenewal,
+      ...lapsedCard,
+      ...residenceProof,
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-145', 'PD-433'],
   ),
@@ -245,13 +261,7 @@ export const portugalRules: RuleMeta[] = [
         'Autorização de Residência Permanente (art. 80.º)',
         'https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o',
       ),
-      src(
-        'SRC-126',
-        'Esclarecimento: Direito de Residência',
-        'https://aima.gov.pt/pt/noticias/direito-de-residencia',
-      ),
-      src('SRC-125', 'Decreto Regulamentar 84/2007 art. 63.º n.º 14'),
-      ...pendingRenewal,
+      ...lapsedCard,
     ],
     ['PD-142', 'PD-145', 'PD-146', 'PD-433'],
   ),
@@ -416,7 +426,7 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-123', 'art. 131 n.º 1 c) (p103)'),
       src('SRC-123', 'art. 131 n.º 1 e) (p103)'),
-      ...pendingRenewal,
+      ...lapsedCard,
     ],
     ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433'],
   ),

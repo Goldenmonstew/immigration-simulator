@@ -1409,6 +1409,26 @@ const branches: PtFullRequest[] = [
     pendingApplication: '2026-10-01',
     renewal: { receiptIssuedOn: '2025-12-01' },
   },
+  // Time after a card ended that counts on the other grounds (task 264): the
+  // longer right of residence of a card that ended by 2025-06-30, and the six
+  // months of a later one. Not yet filed, and filed too early.
+  ...(
+    [
+      [
+        { kind: 'temporary', from: '2019-07-01', to: '2024-03-01' },
+        { kind: 'temporary', from: '2025-06-01', to: '2027-05-31' },
+      ],
+      [{ kind: 'temporary', from: '2019-07-01', to: '2026-08-01' }],
+    ] satisfies PtFullRequest['permits'][]
+  ).flatMap((permits) =>
+    [undefined, '2026-06-10'].map((pendingApplication): PtFullRequest => ({
+      simulationDate: '2026-12-18',
+      route: 'cplp',
+      permits,
+      trips: [],
+      pendingApplication,
+    })),
+  ),
   // Filed after the date of the 2027 budget, which is passed but not
   // published (task 261): each option it would change.
   ...(
@@ -2627,12 +2647,12 @@ test('the residence routes ask for the renewal receipt once a temporary card has
       <ResultView country={pt} result={pt.run(draft, locale)} draft={draft} />,
       locale,
     );
-    // The summary of gaps shows the first sentence only.
-    expect(html).toContain(
+    // The summary of gaps shows the first sentence only: the conclusion.
+    const lead =
       locale === 'en'
-        ? 'not whether that time counts as holding temporary residence for the years permanent residence requires (art. 80 n.º 1 a, PD-433).'
-        : '但没有说这段时间算不算永久居留要求的持有年限（art. 80 n.º 1 a，PD-433）。',
-    );
+        ? 'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts.'
+        : '模拟日可能已经持临时居留许可满 5 年，要看居留卡到期后的时间算不算。';
+    expect(html).toContain(lead);
     expect(
       firstSentence(
         pt
@@ -2641,7 +2661,7 @@ test('the residence routes ask for the renewal receipt once a temporary card has
           .explanation,
         locale,
       ),
-    ).toMatch(/PD-433[)）][.。]$/);
+    ).toBe(lead);
   }
 });
 
