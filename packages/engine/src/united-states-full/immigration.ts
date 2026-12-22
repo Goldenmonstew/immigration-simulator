@@ -1033,10 +1033,15 @@ export function employmentChecks(
               '沿用获批投资请愿对本金的认定。',
               'The approved investor petition establishes the original capital requirement.',
             ]
-          : [
-              `本版标准项目 USD ${law.standardUsd}，合资格 TEA 或基建 USD ${law.reducedUsd}。自 ${law.firstAdjustment} 起需核对新门槛。`,
-              `This schedule uses USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects. Confirm the new amounts from ${law.firstAdjustment}.`,
-            ],
+          : petitionReceipt && petitionReceipt >= law.firstAdjustment
+            ? [
+                `${law.firstAdjustment} 起的投资额官方还没公布，所以待确认。标准项目 USD ${law.standardUsd}、合资格 TEA 或基建 USD ${law.reducedUsd}，只适用于此前收件的请愿。`,
+                `The investment amounts from ${law.firstAdjustment} have not been officially published, so the minimum is still to be confirmed. USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects apply only to petitions received before that date.`,
+              ]
+            : [
+                `本版标准项目 USD ${law.standardUsd}，合资格 TEA 或基建 USD ${law.reducedUsd}。自 ${law.firstAdjustment} 起需核对新门槛。`,
+                `This schedule uses USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects. Confirm the new amounts from ${law.firstAdjustment}.`,
+              ],
       ),
       check(
         'C31-INVESTMENT-PROJECT',

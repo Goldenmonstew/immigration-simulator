@@ -50,7 +50,7 @@ import type { UnitedStatesWhatIf } from '../lib/united-states-whatif';
 import { diffPathways, readWhatIfDraft } from '../lib/whatif';
 import { japanModule } from '../lib/japan-module';
 import { sourceUrls } from '../lib/sources';
-import { gapRules } from '../lib/gap-summary';
+import { firstSentence, gapRules } from '../lib/gap-summary';
 import { earliestLabelFor, pathwayDate } from '../lib/country-module';
 import { readPageResult } from '../lib/page-result';
 import {
@@ -4761,3 +4761,61 @@ test('the policy change log dates the required N-400 edition from the parameters
     expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
   }
 });
+
+test.each([
+  ['2026-12-31', 'MET'],
+  ['2027-01-01', 'UNKNOWN'],
+] as const)(
+  'the gap summary names the unpublished amounts for an EB-5 petition received from 2027 (task 259): %s is %s',
+  (on, status) => {
+    const employment: UsDraft['employment'] = {
+      category: 'eb5',
+      investment: { regionalCenter: false, project: 'tea', capitalUsd: 800000 },
+    };
+    const drafts = [
+      // Already received, and still to be filed with Form I-485.
+      immigrantDraft(
+        'US-EMPLOYMENT',
+        {
+          process: 'adjustment',
+          petitionStatus: 'pending',
+          petitionFiledOn: on,
+        },
+        { simulationDate: '2027-01-04', employment },
+      ),
+      immigrantDraft(
+        'US-EMPLOYMENT',
+        { process: 'adjustment', petitionStatus: 'filed-with-i485' },
+        { simulationDate: on, employment },
+      ),
+    ];
+    for (const draft of drafts)
+      for (const [locale, missing, limit] of [
+        [
+          'zh-CN',
+          '2027-01-01 起的投资额官方还没公布，所以待确认。',
+          '只适用于此前收件的请愿',
+        ],
+        [
+          'en',
+          'The investment amounts from 2027-01-01 have not been officially published, so the minimum is still to be confirmed.',
+          'apply only to petitions received before that date',
+        ],
+      ] as const) {
+        const pathway = pathwayOf(draft, locale);
+        const id = 'US-C31-INVESTMENT-AMOUNT';
+        const check = pathway.checks.find((item) => item.id === id)!;
+        expect(check.status).toBe(status);
+        // The gap summary shows only the first sentence.
+        const gap = gapRules(pathway).find((item) => item.id === id);
+        const open = status === 'UNKNOWN';
+        expect(gap && firstSentence(gap.explanation, locale)).toBe(
+          open ? missing : undefined,
+        );
+        expect(check.explanation.includes(missing)).toBe(open);
+        expect(check.explanation.includes(limit)).toBe(open);
+        expect(check.explanation).toContain('USD 1,050,000');
+        expect(check.explanation).toContain('USD 800,000');
+      }
+  },
+);
