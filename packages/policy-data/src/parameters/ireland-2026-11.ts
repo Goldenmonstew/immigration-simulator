@@ -158,26 +158,6 @@ export const ireland2026_11 = {
         },
       ],
     },
-    // The 2026 Bill's periods, for the note beside the current law only: not
-    // used in any date.
-    draftBill: {
-      value: {
-        continuousYears: 2,
-        windowYears: 10,
-        totalYears: 6,
-        spouseMarriageYears: 5,
-        spouseContinuousYears: 2,
-        spouseWindowYears: 5,
-        spouseTotalYears: 3,
-      },
-      sources: [
-        { srcId: 'SRC-826', locator: 's4(a)(ii): new s15(1)(c) (p7)' },
-        {
-          srcId: 'SRC-826',
-          locator: 's5(a)(ii)–(iv): s15A(1)(c), (e)–(f) (p9)',
-        },
-      ],
-    },
   },
 } satisfies {
   asOf: string;

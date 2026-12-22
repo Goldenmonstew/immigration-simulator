@@ -462,7 +462,6 @@ export function evaluateIrelandTimeline(
   const has = (kinds: IePermissionKind[]) =>
     req.permissions.some((p) => kinds.includes(p.kind));
   const pathways: IePathway[] = [];
-  const draft = v.draftBill.value;
 
   // ---------- Naturalisation, s15 and s15A ----------
   const naturalise = (
@@ -644,12 +643,12 @@ export function evaluateIrelandTimeline(
             )
           : spouse
           ? L(
-              `另：入籍法案（2026 年第 122 号，尚未成为法律）拟改为婚姻满 ${draft.spouseMarriageYears} 年、${draft.spouseContinuousYears} 年连续居住加此前 ${draft.spouseWindowYears} 年内累计 ${draft.spouseTotalYears} 年，颁布时生效；本结果按现行法（PD-119）。`,
-              ` Note: the Citizenship Bill (No. 122 of 2026, not law) would require ${draft.spouseMarriageYears} years of marriage, ${draft.spouseContinuousYears} years’ continuous residence and ${draft.spouseTotalYears} years in the ${draft.spouseWindowYears} years before that, from enactment; this result follows the current law (PD-119).`,
+              `另：入籍法案（2026 年第 122 号，尚未成为法律）拟改为婚姻满 ${bill.marriageYears.value} 年、${bill.continuousYears.value} 年连续居住加此前 ${bill.priorWindowYears.value.spouse} 年内累计 ${bill.priorResidenceYears.value.spouse} 年，颁布时生效；本结果按现行法（PD-119）。`,
+              ` Note: the Citizenship Bill (No. 122 of 2026, not law) would require ${bill.marriageYears.value} years of marriage, ${bill.continuousYears.value} years’ continuous residence and ${bill.priorResidenceYears.value.spouse} years in the ${bill.priorWindowYears.value.spouse} years before that, from enactment; this result follows the current law (PD-119).`,
             )
           : L(
-              `另：入籍法案（2026 年第 122 号，尚未成为法律）拟改为 ${draft.continuousYears} 年连续居住加此前 ${draft.windowYears} 年内累计 ${draft.totalYears} 年，颁布时生效；本结果按现行法（PD-119）。`,
-              ` Note: the Citizenship Bill (No. 122 of 2026, not law) would require ${draft.continuousYears} years’ continuous residence and ${draft.totalYears} years in the ${draft.windowYears} years before that, from enactment; this result follows the current law (PD-119).`,
+              `另：入籍法案（2026 年第 122 号，尚未成为法律）拟改为 ${bill.continuousYears.value} 年连续居住加此前 ${bill.priorWindowYears.value.general} 年内累计 ${bill.priorResidenceYears.value.general} 年，颁布时生效；本结果按现行法（PD-119）。`,
+              ` Note: the Citizenship Bill (No. 122 of 2026, not law) would require ${bill.continuousYears.value} years’ continuous residence and ${bill.priorResidenceYears.value.general} years in the ${bill.priorWindowYears.value.general} years before that, from enactment; this result follows the current law (PD-119).`,
             )),
       checks: [
         {

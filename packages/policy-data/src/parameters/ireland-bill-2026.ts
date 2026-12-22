@@ -11,6 +11,7 @@ const GENERAL_SCHEME =
   'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/publications/general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/';
 const ISD_CALCULATOR = 'https://irishimmigration.ie/residency-calculator';
 const bill = (locator: string) => ({ srcId: 'SRC-826', locator });
+const priorYears = { general: 6, spouse: 3 };
 
 export const irelandBill2026 = {
   ruleSetId: 'ie.citizenship-bill-2026-12',
@@ -77,11 +78,21 @@ export const irelandBill2026 = {
         bill('s5(a)(iv): new s15A(1)(f) (p9)'),
       ],
     },
-    // ...of six years (general) or three years (spouse), in days at 365 a
-    // year as ISD counts the current periods; the strict reading adds a day
-    // for each 29 February (PD-492, PD-113).
+    // ...of this many years...
+    priorResidenceYears: {
+      value: priorYears,
+      sources: [
+        bill('s4(a)(ii): "six years" (p7)'),
+        bill('s5(a)(iv): "3 years" (p9)'),
+      ],
+    },
+    // ...counted in days at 365 a year as ISD counts the current periods;
+    // the strict reading adds a day for each 29 February (PD-492, PD-113).
     priorResidenceDays: {
-      value: { general: 2190, spouse: 1095 },
+      value: {
+        general: priorYears.general * 365,
+        spouse: priorYears.spouse * 365,
+      },
       sources: [
         bill('s4(a)(ii) (p7); s5(a)(iv) (p9)'),
         bill('s4(a)(ii): "six years" (p7)'),

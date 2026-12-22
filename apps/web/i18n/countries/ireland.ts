@@ -21,8 +21,15 @@ const oneChildAmount = euro(categoryCWithChildren[0]);
 const registrationFee = euro(irelandFull2026_11.registration.value.fee);
 const minor = irelandFull2026_11.naturalisation.minor.value;
 const minorContinuous = ireland2026_11.values.continuousYears.value;
-const draft = ireland2026_11.values.draftBill.value;
-const { stage, absenceDays, exceptionalDays } = irelandBill2026.values;
+const {
+  stage,
+  continuousYears,
+  marriageYears,
+  priorWindowYears,
+  priorResidenceYears,
+  absenceDays,
+  exceptionalDays,
+} = irelandBill2026.values;
 const { introducedOn, secondStageOn, checkedOn } = stage.value;
 
 export const zhCN = {
@@ -65,7 +72,7 @@ export const zhCN = {
   'ie.policy.draftTitle': '入籍法案（2026 年第 122 号，尚未立法）',
   'ie.policy.rule.draftAbsences': '最后两年的缺席（70 天规则）',
   'ie.policy.change.citizenshipBill': '入籍法案提交众议院（2026 年第 122 号）',
-  'ie.policy.change.citizenshipBillSummary': `法案还不是法律：${secondStageOn} 众议院二读通过，之后还有委员会等阶段、参议院和总统签署（${checkedOn} 核对）。颁布时生效的改动：一般入籍为递交前 ${draft.continuousYears} 年连续居住加此前 ${draft.windowYears} 年内累计 ${draft.totalYears} 年；配偶入籍为婚姻满 ${draft.spouseMarriageYears} 年、${draft.spouseContinuousYears} 年连续居住加此前 ${draft.spouseWindowYears} 年内累计 ${draft.spouseTotalYears} 年；连续居住的 ${draft.continuousYears} 年里合计可缺席 ${absenceDays.value} 天，例外情况另加 ${exceptionalDays.value} 天；要有令人满意的移民记录；临时保护期间不计入。由部长令另定日期的：语言和公民知识；一般入籍还要有足够的资源、不欠政府部长的款项或法院罚款。9 月大纲里的附表 1 罪行条件和对已递交申请的例外没有写进法案；部长 ${secondStageOn} 口头说，已递交的按旧制审理。结果页的「入籍法案」一栏按此计算，现行法律一栏不变。`,
+  'ie.policy.change.citizenshipBillSummary': `法案还不是法律：${secondStageOn} 众议院二读通过，之后还有委员会等阶段、参议院和总统签署（${checkedOn} 核对）。颁布时生效的改动：一般入籍为递交前 ${continuousYears.value} 年连续居住加此前 ${priorWindowYears.value.general} 年内累计 ${priorResidenceYears.value.general} 年；配偶入籍为婚姻满 ${marriageYears.value} 年、${continuousYears.value} 年连续居住加此前 ${priorWindowYears.value.spouse} 年内累计 ${priorResidenceYears.value.spouse} 年；连续居住的 ${continuousYears.value} 年里合计可缺席 ${absenceDays.value} 天，例外情况另加 ${exceptionalDays.value} 天；要有令人满意的移民记录；临时保护期间不计入。由部长令另定日期的：语言和公民知识；一般入籍还要有足够的资源、不欠政府部长的款项或法院罚款。9 月大纲里的附表 1 罪行条件和对已递交申请的例外没有写进法案；部长 ${secondStageOn} 口头说，已递交的按旧制审理。结果页的「入籍法案」一栏按此计算，现行法律一栏不变。`,
   'ie.policy.change.generalScheme': '入籍修法大纲（General Scheme）公布',
   'ie.policy.change.generalSchemeSummary': `政府公布修法大纲，拟延长入籍的居住和婚姻年限，增加自足、语言和公民知识等条件，并把临时保护期间排除在外。它后来改成了法案，内容以 ${introducedOn} 一条为准。`,
   'ie.result.draftBillNotice': `「入籍法案」一栏不是现行法律。它按 2026 年第 122 号法案计算：${introducedOn} 提交众议院，${secondStageOn} 二读通过，之后还有委员会等阶段、参议院和总统签署，条文可能修改（${checkedOn} 核对）。怎样算令人满意的移民记录、收入和语言等标准都还没有定，该栏的结论最多为「待确认」。现在递交以现行法律一栏为准。`,
@@ -157,7 +164,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.policy.rule.draftAbsences':
     'Absences in the final two years (70-day rule)',
   'ie.policy.change.citizenshipBill': 'Citizenship Bill introduced in the Dáil (No. 122 of 2026)',
-  'ie.policy.change.citizenshipBillSummary': `The Bill is not law. The Dáil passed it at Second Stage on ${secondStageOn}; Committee and later stages, the Seanad and the President’s signature are still to come (checked ${checkedOn}). Starting on enactment: ordinary naturalisation needs ${draft.continuousYears} years’ continuous residence before filing plus ${draft.totalYears} years in the ${draft.windowYears} before that; spouses need ${draft.spouseMarriageYears} years of marriage, ${draft.spouseContinuousYears} years’ continuous residence and ${draft.spouseTotalYears} years in the ${draft.spouseWindowYears} before that; absences in the ${draft.continuousYears} continuous years may total ${absenceDays.value} days, plus ${exceptionalDays.value} in exceptional circumstances; a satisfactory immigration history is required; and time on temporary protection does not count. Starting on dates set by ministerial order: language and civic knowledge, and for ordinary naturalisation also sufficient resources and no debt to a Minister or unpaid court fine. The Schedule 1 offences condition and the exception for applications already made in the September outline are not in the Bill; the Minister said on ${secondStageOn} that applications already made will be considered under the old system. The Citizenship Bill column on the result page uses the Bill; the current law column is unchanged.`,
+  'ie.policy.change.citizenshipBillSummary': `The Bill is not law. The Dáil passed it at Second Stage on ${secondStageOn}; Committee and later stages, the Seanad and the President’s signature are still to come (checked ${checkedOn}). Starting on enactment: ordinary naturalisation needs ${continuousYears.value} years’ continuous residence before filing plus ${priorResidenceYears.value.general} years in the ${priorWindowYears.value.general} before that; spouses need ${marriageYears.value} years of marriage, ${continuousYears.value} years’ continuous residence and ${priorResidenceYears.value.spouse} years in the ${priorWindowYears.value.spouse} before that; absences in the ${continuousYears.value} continuous years may total ${absenceDays.value} days, plus ${exceptionalDays.value} in exceptional circumstances; a satisfactory immigration history is required; and time on temporary protection does not count. Starting on dates set by ministerial order: language and civic knowledge, and for ordinary naturalisation also sufficient resources and no debt to a Minister or unpaid court fine. The Schedule 1 offences condition and the exception for applications already made in the September outline are not in the Bill; the Minister said on ${secondStageOn} that applications already made will be considered under the old system. The Citizenship Bill column on the result page uses the Bill; the current law column is unchanged.`,
   'ie.policy.change.generalScheme': 'Outline of the citizenship reform (General Scheme) published',
   'ie.policy.change.generalSchemeSummary': `The Government published an outline that would lengthen the residence and marriage periods, add self-sufficiency, language and civics conditions, and exclude time on temporary protection. It has since become a Bill: see the entry for ${introducedOn}.`,
   'ie.result.draftBillNotice': `The Citizenship Bill column is not the current law. It follows Bill No. 122 of 2026, introduced in the Dáil on ${introducedOn} and passed at Second Stage on ${secondStageOn}. Committee and later stages, the Seanad and the President’s signature are still to come, and the text may change (checked ${checkedOn}). What counts as a satisfactory immigration history and the income, language and other standards are not settled, so that column can at best show “to be confirmed”. If you apply now, the current law column is what counts.`,

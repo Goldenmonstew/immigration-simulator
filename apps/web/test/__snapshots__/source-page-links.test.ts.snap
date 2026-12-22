@@ -3039,7 +3039,6 @@ exports[`baseline ie / source link targets 1`] = `
   "SRC-826 s4(b): s15(1D) (p8) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf#page=8",
   "SRC-826 s5(a)(i): s15A(1)(ba) (p9) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf#page=9",
   "SRC-826 s5(a)(ii): s15A(1)(c) "5 years" (p9) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf#page=9",
-  "SRC-826 s5(a)(ii)–(iv): s15A(1)(c), (e)–(f) (p9) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf#page=9",
   "SRC-826 s5(a)(iii): s15A(1)(e) "two years" (p9) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf#page=9",
   "SRC-826 s5(a)(iv): "3 years" (p9) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf#page=9",
   "SRC-826 s5(a)(iv): new s15A(1)(f) (p9) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf#page=9",
