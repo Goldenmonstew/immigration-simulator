@@ -423,6 +423,45 @@ describe('Spanish mobility from another EU Member State (arts. 179–181)', () =
       }
     },
   );
+  it('tells a salary checked against the 2026 minimum wage what 2027 requires', () => {
+    for (const [locale, note] of [
+      ['zh-CN', '2027 年起的工资还须达到当年最低工资，全年 EUR 18004。'],
+      [
+        'en',
+        'Pay from 2027 must also reach that year’s minimum wage, EUR 18004 for the full year.',
+      ],
+    ] as const) {
+      const salary = (simulationDate: string, annualGrossSalary: number) =>
+        run(
+          'M',
+          {
+            purpose: 'employment',
+            holder: {
+              ...holder,
+              employment: { ...employment, annualGrossSalary },
+            },
+          },
+          { simulationDate, locale },
+        ).row('ES-M04')!;
+      for (const day of ['2026-01-01', '2026-12-31']) {
+        // The 2026 amount still decides.
+        for (const [amount, status] of [
+          [17094, 'MET'],
+          [17093.99, 'NOT_MET'],
+        ] as const) {
+          const check = salary(day, amount);
+          expect(check.status, `${day} ${amount}`).toBe(status);
+          expect(check.explanation.endsWith(note), check.explanation).toBe(
+            true,
+          );
+        }
+      }
+      for (const day of ['2025-12-31', '2027-01-01', '2028-01-01'])
+        expect(salary(day, 18004).explanation, day).not.toMatch(
+          /年起的工资还须|Pay from/,
+        );
+    }
+  });
   it('uses evidence of self-employment or a specific exemption without using the employed salary threshold', () => {
     const business = {
       businessPermits: true,

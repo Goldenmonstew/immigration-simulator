@@ -591,6 +591,15 @@ function mobilityApplication(
       ),
     );
     checks.at(-1)!.explanation += floor.note;
+    // Work goes on into next year, when a new minimum wage may already be set.
+    const annual: Record<string, number | undefined> = v.smiAnnual.value;
+    const nextYear = Number(floor.year) + 1;
+    const next = annual[nextYear];
+    if (floor.published && next && next !== floor.amount)
+      checks.at(-1)!.explanation += L(
+        `${nextYear} 年起的工资还须达到当年最低工资，全年 EUR ${next}。`,
+        ` Pay from ${nextYear} must also reach that year’s minimum wage, EUR ${next} for the full year.`,
+      );
     const employer = e.employer ?? {};
     const { householdSize, monthlyResourcesAfterGrossSalary } = employer;
     const factors = v.employerSmiFactors.value;
