@@ -26,6 +26,7 @@ import { familyChecks, employmentChecks, supportChecks } from './immigration';
 import {
   absenceLimit,
   conditionChecks,
+  overseasFiling,
   travelChecks,
   usesUsOfficialOrders,
 } from './maintenance';
@@ -248,7 +249,50 @@ function timeChecks(
 }
 
 type FilingTiming = Pick<UsFullPathway, 'status' | 'earliestDate'>;
-type ConditionsTiming = FilingTiming & { special?: boolean };
+type ConditionsTiming = FilingTiming & {
+  special?: boolean;
+  /** The effect of orders abroad on a joint I-751 after its usual period. */
+  detail?: [zh: string, en: string];
+};
+
+/** Filing dates to remove conditions. A single I-751 can be filed at any time. */
+function conditionsPeriod(req: UsFullRequest, lpr: IsoDate) {
+  const marriage = req.conditions?.marriage;
+  const single =
+    req.conditional === 'marriage' &&
+    ((marriage?.filing && marriage.filing !== 'joint') ||
+      req.separatePetition ||
+      (req.principalConditional &&
+        lpr >
+          addDays(req.principalConditional, time.childConcurrentDays.value)));
+  const anniversary = afterYears(
+    req.principalConditional ?? lpr,
+    time.conditionalYears.value,
+  );
+  const opens = single
+    ? lpr
+    : addDays(anniversary, -time.conditionsWindowDays.value);
+  return {
+    single: !!single,
+    opens,
+    closes: addDays(anniversary, -1),
+    candidate: req.simulationDate < opens ? opens : req.simulationDate,
+  };
+}
+
+/** USCIS takes paper filings on business days only. */
+const receivedOn = (paper: boolean) => (day: IsoDate) =>
+  paper ? nextUsBusinessDay(day) : day;
+
+/** Whether a joint I-751 misses its usual period, which orders abroad suspend. */
+export function usesUsOverseasOrders(request: UsFullRequest) {
+  const lpr = request.permanentResident;
+  if (request.conditional !== 'marriage' || !lpr) return false;
+  const { single, closes, candidate } = conditionsPeriod(request, lpr);
+  const { paper } = applicationTiming(request, adjustmentCategory(request));
+  const received = receivedOn(paper);
+  return !single && received(candidate) > received(closes);
+}
 
 function conditionsTiming(
   req: UsFullRequest,
@@ -262,43 +306,38 @@ function conditionsTiming(
     return { status: 'UNKNOWN' };
 
   const investor = req.conditional === 'investor';
-  const single =
-    !investor &&
-    ((marriage?.filing && marriage.filing !== 'joint') ||
-      req.separatePetition ||
-      (req.principalConditional &&
-        lpr >
-          addDays(req.principalConditional, time.childConcurrentDays.value)));
-  const anniversary = afterYears(
-    req.principalConditional ?? lpr,
-    time.conditionalYears.value,
-  );
-  const opens = single
-    ? lpr
-    : addDays(anniversary, -time.conditionsWindowDays.value);
-  const closes = addDays(anniversary, -1);
+  const { single, opens, closes, candidate } = conditionsPeriod(req, lpr);
   const excuse = reviewed(
     investor
       ? req.conditions?.investor?.lateFilingExcuse
       : marriage?.lateFilingExcuse,
   );
-  const candidate = req.simulationDate < opens ? opens : req.simulationDate;
   const onChannel = (paper: boolean): ConditionsTiming => {
-    const receipt = paper ? nextUsBusinessDay(candidate) : candidate;
-    const deadline = paper ? nextUsBusinessDay(closes) : closes;
-    const late = !single && receipt > deadline;
-    if (late && excuse !== true)
+    const received = receivedOn(paper);
+    const receipt = received(candidate);
+    const late = !single && receipt > received(closes);
+    // INA 216A has no such rule for Form I-829.
+    const { onTime, detail } = !late
+      ? { onTime: true }
+      : investor
+        ? { onTime: false }
+        : overseasFiling(marriage ?? {}, { opens, closes, receipt }, received);
+    if (onTime !== true && excuse !== true)
       return {
         status:
-          excuse === false && (investor || marriage?.filing === 'joint')
+          onTime === false &&
+          excuse === false &&
+          (investor || marriage?.filing === 'joint')
             ? 'NOT_MET'
             : 'UNKNOWN',
         special: true,
+        detail,
       };
     return {
       status: receipt === req.simulationDate ? 'MET' : 'FUTURE',
       earliestDate: receipt,
-      special: !!single || late,
+      special: single || onTime !== true,
+      detail: onTime ? detail : undefined,
     };
   };
   if (paper) return onChannel(true);
@@ -307,7 +346,11 @@ function conditionsTiming(
   const paperTiming = onChannel(true);
   return paperTiming.status === online.status
     ? online
-    : { status: 'UNKNOWN', special: online.special || paperTiming.special };
+    : {
+        status: 'UNKNOWN',
+        special: online.special || paperTiming.special,
+        detail: online.detail,
+      };
 }
 
 function onlineFilingAvailability(
@@ -754,6 +797,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
                 'Dependents filing a separate I-829 use the investor’s filing period. Enter the date the investor became a conditional resident.',
               ]
             : undefined;
+      const overseas = conditionFiling.detail;
       if (eligibility.status !== 'NOT_APPLICABLE') {
         timingChecks.push(
           check(
@@ -761,13 +805,21 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
             '取消条件递交时间',
             'Removal of conditions filing period',
             filingAnswer,
-            legacy?.checks[0]?.sources ?? [
-              ...time.conditionsWindowDays.sources,
-              ...s.paperReceipt,
-              ...(separateInvestor ? separateRule.sources : []),
+            [
+              ...(legacy?.checks[0]?.sources ?? [
+                ...time.conditionsWindowDays.sources,
+                ...s.paperReceipt,
+                ...(separateInvestor ? separateRule.sources : []),
+              ]),
+              ...(overseas ? s.overseasFiling : []),
             ],
             ['PD-094', 'PD-274'],
-            filingDetail,
+            overseas && filingDetail
+              ? [
+                  filingDetail[0] + overseas[0],
+                  `${filingDetail[1]} ${overseas[1]}`,
+                ]
+              : (overseas ?? filingDetail),
           ),
         );
       }

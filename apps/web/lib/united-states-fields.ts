@@ -12,6 +12,7 @@ import {
   usesUsHr1FilingOn,
   usesUsNvcFilingOpening,
   usesUsOfficialOrders,
+  usesUsOverseasOrders,
   type UsAdmissionAnswers,
   type UsFullPathwayId,
   type UsFullRequest,
@@ -43,6 +44,8 @@ export interface UsAnswers extends Partial<
     | 'fees'
     | 'conditional'
     | 'permanentResident'
+    | 'principalConditional'
+    | 'separatePetition'
   >
 > {
   pathway?: UsFullPathwayId;
@@ -560,6 +563,30 @@ const investmentFields: UsField[] = [
   number('indirectJobsPct'),
   number('shortConstructionIndirectJobsPct'),
 ];
+// By the dates entered, a joint I-751 misses its usual filing period.
+const missesFilingPeriod = ({ draft, record }: FieldContext) => {
+  const { pathway, simulationDate, permanentResident, principalConditional } =
+    draft;
+  return (
+    !!pathway &&
+    !!simulationDate &&
+    [simulationDate, permanentResident ?? '', principalConditional]
+      .filter((day) => day !== undefined)
+      .every(validDate) &&
+    usesUsOverseasOrders({
+      pathway,
+      simulationDate,
+      permanentResident,
+      principalConditional,
+      conditional: draft.conditional,
+      separatePetition: draft.separatePetition,
+      fees: draft.fees,
+      conditions: { marriage: record },
+    })
+  );
+};
+const wasPosted = (context: FieldContext) =>
+  missesFilingPeriod(context) && context.record.overseasOrders === true;
 export const marriageConditionFields: UsField[] = [
   date('marriedOn'),
   review('bonaFide'),
@@ -575,6 +602,9 @@ export const marriageConditionFields: UsField[] = [
   ...flags('spouseJoins', 'finalRemovalOrder'),
   review('waiverBasis'),
   review('interviewRequirement'),
+  bool('overseasOrders', { hint: 'overseasOrders', when: missesFilingPeriod }),
+  date('overseasFrom', { when: wasPosted }),
+  date('overseasUntil', { alternatives: ['still-posted'], when: wasPosted }),
   review('lateFilingExcuse'),
 ];
 export const investorConditionFields: UsField[] = [

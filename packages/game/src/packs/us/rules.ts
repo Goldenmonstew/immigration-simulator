@@ -142,6 +142,9 @@ export function usRequest(
         marriage: {
           ...answers.conditions.marriage,
           interviewRequirement: undefined,
+          // Neither spouse serves abroad, so nothing suspends the filing
+          // period (SRC-079 8 U.S.C. 1186a(g)(1)).
+          overseasOrders: false,
         },
       },
     }),

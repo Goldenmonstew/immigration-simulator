@@ -3,6 +3,7 @@ import {
   entrySuspensionDate,
   evaluateUnitedStates,
   evaluateUnitedStatesFull,
+  usesUsOverseasOrders,
 } from '../src';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import type {
@@ -5365,7 +5366,9 @@ describe('filing and evidence exceptions', () => {
     ] as const) {
       const request = {
         ...online,
-        conditions: { marriage: { ...marriage, lateFilingExcuse } },
+        conditions: {
+          marriage: { ...marriage, overseasOrders: false, lateFilingExcuse },
+        },
       };
       expect(condition(request, 'TIME-CONDITIONS-FILING').status).toBe(status);
       expect(path(request)).toMatchObject({ status, approvalStatus: status });
@@ -11471,3 +11474,196 @@ test.each(['reentry-permit', 'sb1', 'continuous-journey', 'none'] as const)(
     }
   },
 );
+
+// INA 216(g)(1) (SRC-079) suspends the I-751 period during service abroad.
+// USCIS-PM 6.I.3(D) (SRC-297) applies it to civilian federal workers and
+// starts the period on the return.
+describe('orders abroad suspend the joint I-751 period (task 268)', () => {
+  // The period is 2026-03-07 to 2026-06-04.
+  const opens = '2026-03-07';
+  const closes = '2026-06-04';
+  const late = (
+    simulationDate: string,
+    answers: Partial<NonNullable<UsConditionsAnswers['marriage']>>,
+    extra: Partial<UsFullRequest> = {},
+  ): UsFullRequest => ({
+    ...conditions,
+    simulationDate,
+    permanentResident: '2024-06-05',
+    conditions: {
+      marriage: {
+        ...marriage,
+        overseasOrders: true,
+        lateFilingExcuse: 'barred',
+        ...answers,
+      },
+    },
+    fees: { channel: 'online', relief: 'none' },
+    ...extra,
+  });
+  const timing = (request: UsFullRequest) =>
+    condition(request, 'TIME-CONDITIONS-FILING').status;
+
+  test.each([
+    // Still posted: only a start by the last day of the period suspends it.
+    ['2025-01-01', 'still-posted', '2026-12-22', 'MET'],
+    [closes, 'still-posted', '2026-12-22', 'MET'],
+    ['2026-06-05', 'still-posted', '2026-12-22', 'NOT_MET'],
+    [undefined, 'still-posted', '2026-12-22', 'UNKNOWN'],
+    // Posted before the period: all 90 days follow the return.
+    ['2025-01-01', '2026-09-30', '2026-12-29', 'MET'],
+    ['2025-01-01', '2026-09-30', '2026-12-30', 'NOT_MET'],
+    [opens, '2026-09-30', '2026-12-29', 'MET'],
+    // A posting still to end keeps the period suspended.
+    ['2025-01-01', '2027-03-01', '2026-12-22', 'MET'],
+    // Posted after 30 of the 90 days: 60 are left under the statute, while the
+    // manual starts the period on the return.
+    ['2026-04-06', '2026-09-30', '2026-11-29', 'MET'],
+    ['2026-04-06', '2026-09-30', '2026-11-30', 'UNKNOWN'],
+    ['2026-04-06', '2026-09-30', '2026-12-29', 'UNKNOWN'],
+    ['2026-04-06', '2026-09-30', '2026-12-30', 'NOT_MET'],
+    // Over before the period.
+    ['2025-01-01', '2026-03-06', '2026-06-05', 'NOT_MET'],
+    ['2025-01-01', opens, '2026-06-05', 'MET'],
+    ['2025-01-01', opens, '2026-06-06', 'NOT_MET'],
+    // A missing date matters only where it can change the answer.
+    [undefined, '2026-09-30', '2026-12-29', 'UNKNOWN'],
+    [undefined, '2026-09-30', '2026-12-30', 'NOT_MET'],
+    ['2025-01-01', undefined, '2026-12-22', 'UNKNOWN'],
+    ['2026-06-05', undefined, '2026-12-22', 'NOT_MET'],
+  ] as const)(
+    'posted from %s until %s, filing on %s is %s',
+    (overseasFrom, overseasUntil, on, status) => {
+      const request = late(on, { overseasFrom, overseasUntil });
+      expect(timing(request)).toBe(status);
+      const result = path(request);
+      expect(result.status).toBe(status);
+      expect(result.earliestDate).toBe(status === 'MET' ? on : undefined);
+      // On time, it needs no accepted reason for filing late.
+      expect(
+        result.checks.some(({ id }) => id === 'US-CONDITIONS-SPECIAL-TIMING'),
+      ).toBe(status !== 'MET');
+    },
+  );
+
+  test('an accepted reason, No and no answer', () => {
+    const on = '2026-12-22';
+    for (const [overseasOrders, lateFilingExcuse, status] of [
+      [undefined, 'barred', 'UNKNOWN'],
+      [undefined, undefined, 'UNKNOWN'],
+      [undefined, 'cleared', 'MET'],
+      [false, 'barred', 'NOT_MET'],
+      [false, undefined, 'UNKNOWN'],
+      [false, 'cleared', 'MET'],
+      [true, 'cleared', 'MET'],
+    ] as const)
+      expect(
+        timing(late(on, { overseasOrders, lateFilingExcuse })),
+        `${overseasOrders} ${lateFilingExcuse}`,
+      ).toBe(status);
+  });
+
+  test('a last day on a weekend moves for paper filings only', () => {
+    // 90 days after 2026-10-04 is Saturday 2027-01-02.
+    const answers = {
+      overseasFrom: '2025-01-01',
+      overseasUntil: '2026-10-04',
+    } as const;
+    const paper = { fees: { channel: 'paper', relief: 'none' } } as const;
+    expect(timing(late('2027-01-02', answers))).toBe('MET');
+    expect(timing(late('2027-01-04', answers))).toBe('NOT_MET');
+    expect(timing(late('2027-01-04', answers, paper))).toBe('MET');
+    expect(timing(late('2027-01-05', answers, paper))).toBe('NOT_MET');
+  });
+
+  test('it is asked only about a joint I-751 past its usual period', () => {
+    const posted = {
+      overseasFrom: '2025-01-01',
+      overseasUntil: 'still-posted',
+    } as const;
+    expect(usesUsOverseasOrders(late('2026-06-05', posted))).toBe(true);
+    const others = [
+      late(closes, posted),
+      late('2026-12-22', { ...posted, filing: 'divorce' }),
+      late('2026-12-22', posted, { separatePetition: true }),
+      late('2026-12-22', posted, {
+        conditional: 'investor',
+        conditions: { investor },
+      }),
+      late('2026-12-22', posted, { conditional: 'none' }),
+    ];
+    for (const request of others)
+      expect(usesUsOverseasOrders(request)).toBe(false);
+    // Form I-829 has no such rule: a late one still needs an accepted reason.
+    const i829Late = late('2026-12-22', posted, {
+      conditional: 'investor',
+      conditions: {
+        marriage: { ...marriage, ...posted, overseasOrders: true },
+        investor: { ...investor, lateFilingExcuse: 'barred' },
+      },
+      fees: { channel: 'paper', relief: 'none' },
+    });
+    expect(timing(i829Late)).toBe('NOT_MET');
+  });
+
+  test('both languages give the same dates and put what is missing first', () => {
+    const texts = (request: UsFullRequest) => {
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...request, locale }),
+      );
+      expectSameFigures(zh, en);
+      return [zh, en].map(
+        (result) =>
+          result.columns[0].pathways[0].checks.find(
+            ({ id }) => id === 'US-TIME-CONDITIONS-FILING',
+          )!.explanation,
+      );
+    };
+    const [asked, askedEn] = texts(
+      late('2026-12-22', { overseasOrders: undefined }),
+    );
+    expect(asked).toMatch(/^请确认在递交期（2026-03-07 至 2026-06-04）内/);
+    expect(askedEn).toMatch(/^Confirm whether you, the spouse filing with you/);
+    const [open, openEn] = texts(
+      late('2026-12-10', {
+        overseasFrom: '2026-04-06',
+        overseasUntil: '2026-09-30',
+      }),
+    );
+    expect(open).toMatch(
+      /^请向 USCIS 确认最后递交日是 2026-11-29 还是 2026-12-29。.*30 天/,
+    );
+    expect(openEn).toMatch(
+      /^Confirm with USCIS whether the last filing day is 2026-11-29 or 2026-12-29\. 30 days/,
+    );
+    const [dates, datesEn] = texts(late('2026-12-22', {}));
+    expect(dates).toMatch(/^请补齐驻外的开始日和结束日/);
+    expect(datesEn).toMatch(/^Enter when the posting started and ended/);
+    const [timely, timelyEn] = texts(
+      late('2026-12-22', {
+        overseasFrom: '2025-01-01',
+        overseasUntil: '2026-09-30',
+      }),
+    );
+    expect(timely).toContain('最晚到 2026-12-29');
+    expect(timelyEn).toContain('until 2026-12-29');
+    // A posting outside the period leaves the usual last day.
+    for (const [overseasFrom, overseasUntil] of [
+      ['2025-01-01', '2026-03-06'],
+      ['2026-06-05', '2026-09-30'],
+    ] as const) {
+      const [outside, outsideEn] = texts(
+        late('2026-12-22', { overseasFrom, overseasUntil }),
+      );
+      expect(outside).toContain('期限不变');
+      expect(outsideEn).toContain('the deadline does not change');
+    }
+    // No, or an accepted reason, leaves the texts as they were.
+    for (const answers of [
+      { overseasOrders: false },
+      { overseasOrders: undefined, lateFilingExcuse: 'cleared' },
+    ] as const)
+      for (const text of texts(late('2026-12-22', answers)))
+        expect(text).not.toMatch(/216\(g\)/);
+  });
+});

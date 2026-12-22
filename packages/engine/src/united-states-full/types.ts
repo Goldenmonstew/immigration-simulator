@@ -197,6 +197,14 @@ export interface UsConditionsAnswers {
     finalRemovalOrder?: boolean;
     waiverBasis?: UsReview;
     interviewRequirement?: UsReview;
+    /**
+     * INA 216(g)(1): the conditional resident, petitioning spouse or stepparent
+     * was abroad on U.S. military or government orders during the filing period.
+     */
+    overseasOrders?: boolean;
+    overseasFrom?: IsoDate;
+    /** The return to the United States or the end of service. */
+    overseasUntil?: IsoDate | 'still-posted';
     lateFilingExcuse?: UsReview;
   };
   investor?: UsInvestmentAnswers & {

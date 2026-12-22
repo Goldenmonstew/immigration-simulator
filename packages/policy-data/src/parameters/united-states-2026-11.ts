@@ -330,6 +330,12 @@ export const unitedStatesFullSources = {
     usc('SRC-079', '1186a', '(c)(1), (c)(4), (d)(2)'),
     pm('SRC-297', 6, 'I', 3),
   ],
+  // Orders abroad suspend the I-751 filing period. USCIS applies this to
+  // civilian federal workers too, and starts the period on the return.
+  overseasFiling: [
+    usc('SRC-079', '1186a', '(g)(1)'),
+    pm('SRC-297', 6, 'I', 3, '(D)'),
+  ],
   i829: [
     usc('SRC-079', '1186b', '(d)'),
     pm('SRC-298', 6, 'G', 7, '(A), fn. 4'),
@@ -391,7 +397,7 @@ export const unitedStatesFullSources = {
     ),
   ],
   // Conditional residence ends at the second anniversary without a timely
-  // petition. Service abroad in the Armed Forces suspends the I-751 period.
+  // petition. Orders abroad suspend the I-751 period.
   conditionalStatus: [
     source(
       'SRC-080',
@@ -399,6 +405,7 @@ export const unitedStatesFullSources = {
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=216',
     ),
     usc('SRC-079', '1186a', '(c)(2)(A), (g)(1)'),
+    pm('SRC-297', 6, 'I', 3, '(D)'),
   ],
   relationship: [
     usc('SRC-302', '1151', '(b)(2)(A)(i), (f)(1)–(2)'),

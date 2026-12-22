@@ -22,6 +22,7 @@ import {
 } from './check';
 import type { Answer } from './check';
 import type {
+  UsConditionsAnswers,
   UsFullRequest,
   UsInvestmentAnswers,
   UsTravelAnswers,
@@ -46,6 +47,86 @@ export function jobsCheck(a?: UsInvestmentAnswers) {
           )
         : undefined;
   return all(count, hours, regional);
+}
+
+/**
+ * Whether orders abroad keep a joint I-751 on time after its usual period.
+ * They suspend the period (INA 216(g)(1)), and USCIS starts it on the return
+ * (USCIS-PM 6.I.3(D)). Orders that began before the period give the same last
+ * day either way. Orders that began inside it leave the days in between open.
+ */
+export function overseasFiling(
+  a: NonNullable<UsConditionsAnswers['marriage']>,
+  period: { opens: IsoDate; closes: IsoDate; receipt: IsoDate },
+  lastDay: (day: IsoDate) => IsoDate,
+): { onTime: Answer; detail?: [zh: string, en: string] } {
+  const { opens, closes, receipt } = period;
+  const { overseasFrom: from, overseasUntil: until } = a;
+  const days = legacy.conditionsWindowDays.value;
+  if (a.overseasOrders === false) return { onTime: false };
+  if (a.overseasOrders === undefined)
+    return {
+      onTime: undefined,
+      detail: [
+        `请确认在递交期（${opens} 至 ${closes}）内，你、一起递交的配偶或继父母是否奉美军或联邦政府命令驻外。驻外期间，I-751 的 ${days} 天递交期暂停计算（INA 216(g)(1)）。`,
+        `Confirm whether you, the spouse filing with you or a stepparent was abroad on U.S. military or federal government orders during the filing period (${opens} to ${closes}). The ${days}-day period for Form I-751 is suspended during such a posting (INA 216(g)(1)).`,
+      ],
+    };
+  if (
+    (from && from > closes) ||
+    (until && until !== 'still-posted' && until < opens)
+  )
+    return {
+      onTime: false,
+      detail: [
+        `所填驻外时间没有落在递交期（${opens} 至 ${closes}）内，期限不变。逾期递交须证明有正当理由。`,
+        `The posting dates fall outside the filing period (${opens} to ${closes}), so the deadline does not change. A late petition needs good cause.`,
+      ],
+    };
+  if (from && until === 'still-posted')
+    return {
+      onTime: true,
+      detail: [
+        `驻外期间 ${days} 天的递交期暂停计算，也可以在驻外期间递交（INA 216(g)(1)）。`,
+        `The ${days}-day filing period is suspended during the posting, and the petition can be filed during it (INA 216(g)(1)).`,
+      ],
+    };
+  const latest =
+    until && until !== 'still-posted' ? addDays(until, days) : undefined;
+  if (latest && receipt > lastDay(latest))
+    return {
+      onTime: false,
+      detail: [
+        `算上驻外期间的暂停，递交期也已在 ${lastDay(latest)} 结束。逾期递交须证明有正当理由。`,
+        `Even allowing for the posting, the filing period ended on ${lastDay(latest)}. A late petition needs good cause.`,
+      ],
+    };
+  if (!latest || !from)
+    return {
+      onTime: undefined,
+      detail: [
+        `请补齐驻外的开始日和结束日，才能算出最后递交日。驻外期间，I-751 的 ${days} 天递交期暂停计算（INA 216(g)(1)）。`,
+        `Enter when the posting started and ended so that the last filing day can be worked out. The ${days}-day period for Form I-751 is suspended during the posting (INA 216(g)(1)).`,
+      ],
+    };
+  // Days of the period that had run before the orders.
+  const used = Math.max(0, daysBetween(opens, from));
+  const last = lastDay(addDays(latest, -used));
+  return receipt <= last
+    ? {
+        onTime: true,
+        detail: [
+          `递交期在驻外期间暂停，返美或离职后继续计算，最晚到 ${last}（INA 216(g)(1)）。`,
+          `The filing period was suspended during the posting and runs again after the return or the end of service, until ${last} (INA 216(g)(1)).`,
+        ],
+      }
+    : {
+        onTime: undefined,
+        detail: [
+          `请向 USCIS 确认最后递交日是 ${last} 还是 ${lastDay(latest)}。驻外前递交期已过了 ${used} 天：法条从那里接着算，得出前一个日子（INA 216(g)(1)）；USCIS 政策手册从返美或离职后才开始算，得出后一个。`,
+          `Confirm with USCIS whether the last filing day is ${last} or ${lastDay(latest)}. ${used} days of the period had run before the posting. The statute counts on from there, which gives the earlier date (INA 216(g)(1)). The USCIS Policy Manual starts the period after the return or the end of service, which gives the later one.`,
+        ],
+      };
 }
 
 export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
@@ -268,8 +349,8 @@ function officialOrdersFinding(request: UsFullRequest): {
     return {
       sources: [...s.officialOrders, ...s.conditionalStatus],
       detail: [
-        '请确认条件居留身份没有终止：I-751 或 I-829 已按时递交；或者夫妻一方是美军，在海外现役期间 I-751 的递交期限暂停计算。属于美国政府派驻的例外，条件绿卡过期本身不妨碍返美。',
-        'Confirm that conditional residence has not ended: Form I-751 or I-829 was filed on time, or the I-751 filing period is suspended while either spouse is on active duty abroad with the U.S. military. The exception for U.S. government postings applies, so the expired card itself does not prevent the return.',
+        '请确认条件居留身份没有终止：I-751 或 I-829 已按时递交；或者你、配偶或继父母奉美军或联邦政府命令驻外，I-751 的递交期在驻外期间暂停计算。属于美国政府派驻的例外，条件绿卡过期本身不妨碍返美。',
+        'Confirm that conditional residence has not ended: Form I-751 or I-829 was filed on time, or the I-751 filing period is suspended while you, your spouse or a stepparent is abroad on U.S. military or federal government orders. The exception for U.S. government postings applies, so the expired card itself does not prevent the return.',
       ],
     };
   return {
