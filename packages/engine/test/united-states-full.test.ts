@@ -10596,6 +10596,65 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
     ).toMatchObject({ filingStatus: 'MET', status: 'MET' });
   });
 
+  // The same footnotes cover an INA 209 application, where an INA 209(c)
+  // waiver granted at the decision can lift the bar (7 USCIS-PM M.3(B)(2)).
+  test.each([
+    ['2026-07-31', 'not-needed', 'NOT_MET', 'NOT_MET'],
+    ['2026-07-31', 'pending', 'MET', 'UNKNOWN'],
+    ['2026-07-31', 'cleared', 'MET', 'MET'],
+    ['2026-08-01', 'not-needed', 'MET', 'MET'],
+  ] as const)(
+    'INA 209 application filed %s, bar ending 2026-08-01, waiver %s: filing %s, approval %s',
+    (i485FiledOn, waiver, filingStatus, status) => {
+      const request: UsFullRequest = {
+        ...h,
+        humanitarian: { ...human, waiver },
+        admission: {
+          ...admission,
+          i485FiledOn,
+          decisionOn: '2026-11-23',
+          unlawfulDeparture: {
+            ...short,
+            leftOn: '2023-08-01',
+            advanceParoleOrTps: false,
+          },
+        },
+      };
+      expect(condition(request, history)).toMatchObject({
+        filingStatus,
+        status,
+      });
+      // An unanswered document question still explains an open approval.
+      const unanswered = {
+        ...request,
+        admission: {
+          ...request.admission,
+          unlawfulDeparture: { ...short, leftOn: '2023-08-01' },
+        },
+      };
+      expect(cites(unanswered)).toBe(
+        i485FiledOn === '2026-07-31' && waiver !== 'cleared',
+      );
+    },
+  );
+
+  test('a granted INA 209(c) waiver settles the approval when filing and departure share a day', () => {
+    const request: UsFullRequest = {
+      ...h,
+      humanitarian: { ...human, waiver: 'cleared' },
+      admission: {
+        ...admission,
+        i485FiledOn: '2026-08-14',
+        decisionOn: '2026-11-23',
+        unlawfulDeparture: { ...long, leftOn: '2026-08-14' },
+      },
+    };
+    expect(condition(request, history)).toMatchObject({
+      filingStatus: 'UNKNOWN',
+      status: 'MET',
+    });
+  });
+
   test('a departure after the filing never affects the filing stage', () => {
     const planned = left({ ...long, leftOn: '2026-12-10' });
     // Without a later decision date the departure may come first.

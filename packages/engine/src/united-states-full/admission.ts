@@ -574,10 +574,19 @@ export function admissionChecks(
   // cannot bar that stage (SRC-311, 8 USCIS-PM O.5(B)(1)).
   const leftAfterReceipt =
     typeof departure === 'object' && departure.leftOn > receipt;
+  const barAtReceipt = (waiver?: Answer) =>
+    leftAfterReceipt || atFiling.presenceAt(receipt, waiver);
   const barAtFiling =
-    leftAfterReceipt || (!adjustment && !humanitarian)
+    !adjustment && !humanitarian
       ? true
-      : atFiling.presenceAt(receipt, humanitarian && waiverMaterials);
+      : barAtReceipt(humanitarian && waiverMaterials);
+  // Filing within the bar is again seeking admission, and a decision after the
+  // bar ends does not cure it (SRC-311, 8 USCIS-PM O.5(B) fn. 3, 5). An INA 245
+  // approval repeats every filing answer below. An INA 209 approval adds this
+  // one, unless the INA 209(c) waiver was granted (SRC-314, 7 USCIS-PM
+  // M.3(B)(2)).
+  const receiptBarAtDecision =
+    humanitarian && !waiverDecision ? barAtReceipt() : true;
   const barAtDecision = current.presenceAt(
     approvalDate,
     humanitarian && waiverDecision,
@@ -585,6 +594,7 @@ export function admissionChecks(
   const immigrationAtFiling = atFiling.immigration(barAtFiling);
   const travelNote = authorizedTravelNote(departure, [
     barAtFiling,
+    receiptBarAtDecision,
     barAtDecision,
   ]);
   const originalExemptionSources =
@@ -598,9 +608,10 @@ export function admissionChecks(
         ? (originalExemptions?.sources ?? [])
         : [];
   const immigrationResult = assessGround(
-    adjustment
-      ? [...immigrationAtFiling, ...current.immigration(barAtDecision)]
-      : current.immigration(barAtDecision),
+    [
+      ...(adjustment ? immigrationAtFiling : [receiptBarAtDecision]),
+      ...current.immigration(barAtDecision),
+    ],
     true,
   );
   const [historyZh, historyEn] =
