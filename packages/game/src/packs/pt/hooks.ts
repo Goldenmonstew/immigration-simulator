@@ -225,8 +225,8 @@ export function actionDetails(state: PtState, action: PtActivity): void {
       );
       notes.push(
         t(
-          `居留卡已于 ${card} 到期，续期仍待 AIMA 决定。AIMA 说明续期办理期间，居留卡在葡萄牙境内继续有效（SRC-845）；这份申请能否受理，待 AIMA 核对（PD-433）。`,
-          `Your card ended on ${card} and the renewal still awaits AIMA. AIMA says a residence card stays valid in Portugal while its renewal is being processed (SRC-845); whether this application is accepted is for AIMA to check (PD-433).`,
+          `居留卡已于 ${card} 到期，续期仍待 AIMA 决定；这份申请能否受理，待 AIMA 核对（PD-433）。`,
+          `Your card ended on ${card} and the renewal still awaits AIMA; whether this application is accepted is for AIMA to check (PD-433).`,
         ),
       );
     }

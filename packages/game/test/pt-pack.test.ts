@@ -567,8 +567,7 @@ test('a pending renewal rests on AIMA’s notice, and the application is marked 
     .find(({ id }) => id === 'settle')!;
   expect(apply.label.en).toContain('AIMA');
   expect(apply.label.en).toContain('PD-433');
-  expect(apply.note?.en).toContain('stays valid in Portugal');
-  expect(apply.note?.en).toContain('SRC-845');
+  expect(apply.note?.en).toContain('the renewal still awaits AIMA');
 });
 
 test('a trip brings the player back on the workday of the first quarter that starts on or after the return', () => {
