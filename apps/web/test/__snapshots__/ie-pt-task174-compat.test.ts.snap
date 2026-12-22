@@ -1230,7 +1230,7 @@ exports[`baseline ie and pt / task 174 game saves and ending links 1`] = `
       "PT-PERMANENT / PT-B04: MET",
       "PT-PERMANENT / PT-B05: NOT_MET",
       "PT-PERMANENT / PT-B02-GENERAL: MET",
-      "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET [2026-09-02] {information}",
+      "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET {information}",
       "PT-PERMANENT / PT-B06: NOT_MET",
       "PT-PERMANENT / PT-B07-FEE: NOT_MET [133, 351.1] {budget}",
     ],
