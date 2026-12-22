@@ -13,10 +13,18 @@ import {
   type PolicyRuleSet,
 } from './policy';
 
+const time = portugal2026_11.values;
+const full = portugalFull2026_11.values;
 const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
+const meansMonths = (text: string) =>
+  text.replace(
+    '{nationalityMeansMonths}',
+    String(full.nationalityMeansMonths.value),
+  );
 const change = (
   key:
     | 'nationality'
+    | 'regulation'
     | 'ari'
     | 'blueCard'
     | 'fee'
@@ -29,13 +37,10 @@ const change = (
   date,
   title: t(`pt.policy.${key}Change`),
   titleEn: t(`pt.policy.${key}Change`, 'en'),
-  summary: t(`pt.policy.${key}Summary`),
-  summaryEn: t(`pt.policy.${key}Summary`, 'en'),
+  summary: meansMonths(t(`pt.policy.${key}Summary`)),
+  summaryEn: meansMonths(t(`pt.policy.${key}Summary`, 'en')),
   sources: [...parameter.sources],
 });
-
-const time = portugal2026_11.values;
-const full = portugalFull2026_11.values;
 const values = { ...time, ...full };
 const set: PolicyRuleSet = {
   id: 'pt.current-law',
@@ -267,6 +272,19 @@ export const portugalPolicy = withPolicySources({
   displayParameter,
   changelog: [
     change('nationality', time.lawInForce, time.lawInForce.value),
+    change(
+      'regulation',
+      {
+        sources: [
+          ...full.nationalityRegulationFrom.sources,
+          {
+            srcId: 'SRC-820',
+            locator: 'RNP arts. 14, 25, 25-A, 25-B, 25-C, 56',
+          },
+        ],
+      },
+      full.nationalityRegulationFrom.value,
+    ),
     change('fee', full.aimaFeeDates, full.aimaFeeDates.value.from),
     change('blueCard', full.blueCard, full.blueCard.value.from),
     change('ari', full.ariInvestmentReform, full.ariInvestmentReform.value),

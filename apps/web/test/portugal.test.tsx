@@ -1358,6 +1358,26 @@ const branches: PtFullRequest[] = [
     trips: [],
     freeMovement: { basis: 'retained-family', relationship: 'other-family' },
   },
+  // Under the nationality regulation as amended from 2027-01-01 (task 252).
+  {
+    simulationDate: '2027-02-01',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2015-10-01' }],
+    trips: [],
+    nationality: {
+      means: { region: 'madeira', otherAdults: 0, dependantChildren: 0 },
+    },
+    partner: { kind: 'civil-partnership' },
+  },
+  {
+    simulationDate: '2027-02-01',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2015-10-01' }],
+    trips: [],
+    nationality: {
+      means: { region: 'azores', otherAdults: 0, dependantChildren: 0 },
+    },
+  },
 ];
 
 // Shared check groups from task 93. Fees are a budget, the obligations in an
@@ -1518,7 +1538,8 @@ test('the policy page lists exactly the sources and pending details the engine c
         (n >= 470 && n <= 499) ||
         n === 545 ||
         n === 546 ||
-        n === 688,
+        n === 688 ||
+        n === 820,
       id,
     ).toBe(true);
   }
@@ -2525,5 +2546,28 @@ test.each(['zh-CN', 'en'] as const)(
     expect(culture.explanation).toContain('2027-01-01');
     expect(culture.explanation).not.toContain(culture.title + '」');
     expect(culture.explanation).not.toContain(culture.title + '”');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the policy page dates the amended nationality regulation (%s)',
+  (locale) => {
+    const html = render(<PortugalPolicyPage />, locale);
+    const entry = html.match(
+      /<li data-policy-change="2027-01-01">[\s\S]*?<\/li>/,
+    )![0];
+    expect(entry).toContain(t('pt.policy.regulationChange', locale));
+    expect(entry).toContain('DL 234/2026');
+    expect(entry).toContain(locale === 'en' ? '12 months' : '12 个月');
+    expect(entry).not.toMatch(/\{\w+\}/);
+    expect(entry).toContain('SRC-820');
+    const row = (name: string) =>
+      html.match(
+        new RegExp(`<tr data-parameter="${name}">[\\s\\S]*?</tr>`),
+      )![0];
+    expect(row('nationalityRegulationFrom')).toContain('2027-01-01');
+    expect(row('languageProofNoticeDays')).toContain('30');
+    expect(row('nationalityMeansMonths')).toContain('12');
+    expect(html).toContain('data-source="SRC-820"');
   },
 );

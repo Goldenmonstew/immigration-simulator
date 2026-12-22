@@ -370,12 +370,6 @@ export const sourcePages: Record<
       'https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari',
     ],
   ],
-  'SRC-127': [
-    [
-      /Conselho de Ministros/,
-      'https://www.portugal.gov.pt/pt/gc25/governo/comunicados-do-conselho-de-ministros/comunicado-do-conselho-de-ministros-de-29-de-outubro-de-2026',
-    ],
-  ],
   'SRC-150': [
     [
       /BGBl\. 2025 I Nr\. 364/,
