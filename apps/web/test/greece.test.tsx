@@ -387,6 +387,43 @@ test('a trip list is used only once it is confirmed complete', () => {
   expect(confirmed.earliestDate).toBe('2030-09-01');
 });
 
+// Task 261: ΦΕΚ Β΄ 7460/2026 (SRC-846) is told as a notice only.
+test.each(['zh-CN', 'en'] as const)(
+  'residence results tell who may travel on a pending application, in %s',
+  (locale) => {
+    const shown = (patch: Partial<GreeceDraft>) => {
+      const draft = { ...longTermDraft(), ...patch };
+      return render(
+        <ResultView
+          country={gr}
+          result={gr.run(draft, locale)}
+          draft={draft}
+        />,
+        locale,
+      );
+    };
+    const notice = t('gr.result.pendingTravel', locale);
+    for (const part of [
+      '2027-01-01',
+      '2027-12-31',
+      '2026-01-01',
+      locale === 'en' ? 'outside the Schengen area' : '申根区以外',
+      locale === 'en' ? 'art. 16(5) are excluded' : '第 16 条第 5 款',
+      'ΦΕΚ Β΄ 7460/11-12-2026',
+    ])
+      expect(notice).toContain(part);
+    expect(shown({})).toContain(notice);
+    expect(shown({ simulationDate: '2027-12-31' })).toContain(notice);
+    for (const patch of [
+      { simulationDate: '2028-01-01' },
+      { simulationDate: '2025-12-31' },
+      { pathways: ['GR-NATIONALITY', 'GR-EU-FAMILY-PR'] },
+      { citizenship: 'eu' },
+    ] satisfies Partial<GreeceDraft>[])
+      expect(shown(patch), JSON.stringify(patch)).not.toContain(notice);
+  },
+);
+
 test('what-if knobs change a copy of the draft and point conditions at controls', () => {
   const draft = longTermDraft();
   const knobs = gr.whatif.initial(draft);

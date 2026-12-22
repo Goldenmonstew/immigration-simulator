@@ -2721,6 +2721,9 @@ exports[`baseline gr / source link targets 1`] = `
   "SRC-670 announcement of 28 February 2022, first paragraph → https://migration.gov.gr/en/anastoli-ekdosis-i-ananeosis-adeion-diamonis-ependytikoy-skopoy-gia-polites-tis-rosikis-omospondias-mechri-neoteras/",
   "SRC-671 art. 2, p. 2 → https://api.et.gr/apiFEK/2/2024/2724/pdf#page=2",
   "SRC-671 arts. 1–2, pp. 1–2 → https://api.et.gr/apiFEK/2/2024/2724/pdf#page=1",
+  "SRC-846 art. 1(1), p. 1 → https://api.et.gr/apiFEK/2/2026/7460/pdf#page=1",
+  "SRC-846 art. 1(1)–(2), p. 1 → https://api.et.gr/apiFEK/2/2026/7460/pdf#page=1",
+  "SRC-846 art. 1(2), p. 1 → https://api.et.gr/apiFEK/2/2026/7460/pdf#page=1",
   "SRC-847 Labour Code art. 141(1)–(2), pp. 57–58 → https://api.et.gr/apiFEK/1/2025/121/pdf#page=57",
   "SRC-847 Labour Code art. 141Α(1), (2), (8)(β), pp. 60–61 → https://api.et.gr/apiFEK/1/2025/121/pdf#page=60",
 ]

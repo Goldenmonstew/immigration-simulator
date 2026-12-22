@@ -306,6 +306,7 @@ const official = {
     'https://migration.gov.gr/wp-content/uploads/2025/03/DEC2024_%CE%94%CE%B9%CE%B5%CF%85%CE%BA%CF%81%CE%B9%CE%BD%CE%B9%CF%83%CF%84%CE%B9%CE%BA%CF%8C-%CE%AD%CE%B3%CE%B3%CF%81%CE%B1%CF%86%CE%BF-%CF%83%CF%87%CE%B5%CF%84%CE%B9%CE%BA%CE%AC-%CE%BC%CF%8C%CE%BD%CE%B9%CE%BC%CE%B7-%CE%B1%CE%B4%CE%B5%CE%B9%CE%B1-%CE%B4%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%B7%CF%82-%CE%B5%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%AE_FINAL4.pdf',
   ],
   F73: ['SRC-847', 'https://api.et.gr/apiFEK/1/2025/121/pdf'],
+  F74: ['SRC-846', 'https://api.et.gr/apiFEK/2/2026/7460/pdf'],
 } as const;
 
 export function grSource(
@@ -409,6 +410,22 @@ export const greeceFull2026_11 = {
   values: {
     ...greece2026_11.values,
     ...commencements,
+    // With a valid filing certificate or special certificate, applicants may
+    // leave for a country outside the Schengen area and return in this period.
+    // Those who left earlier, from the third date on, may still return by its
+    // end. It is shown as a notice and changes no result.
+    pendingTravelFrom: {
+      value: '2027-01-01',
+      sources: [grSource('F74', 'art. 1(1), p. 1')],
+    },
+    pendingTravelThrough: {
+      value: '2027-12-31',
+      sources: [grSource('F74', 'art. 1(1)–(2), p. 1')],
+    },
+    pendingTravelLeftFrom: {
+      value: '2026-01-01',
+      sources: [grSource('F74', 'art. 1(2), p. 1')],
+    },
     passport: {
       value: { remainingMonths: 3, blankPages: 2, issueYears: 10 },
       sources: [grSource('F16', 'art. 8(a)')],
