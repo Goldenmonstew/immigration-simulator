@@ -4230,7 +4230,7 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 
 任务 262 补读雇佣期各问。Q11（p2）：雇佣期按雇主计算，"effective from 1 June 2026"。Q12（p2）：换雇主从新公司入职日、换类别从新准证签发日起算。Q13（p3）：上限是 5 年或 10 年，每次最多申请 60 个月。
 
-内政部问答由 ESD 2026-01-15 的公告链接，页码为物理页（任务 262）。Q14（p4）：延长雇佣期 "subject to case-by-case evaluation based on national interest"。Q27（p5）：现有外籍人士 "will be subject to transitional regulations that will be announced"。Q28（p5）：政策不溯及既往。
+内政部问答由 ESD 2026-01-15 的公告链接，页码为物理页（任务 262）。Q14（p4）：延长雇佣期 "subject to case-by-case evaluation based on national interest"。Q20（p4，任务 265）：雇主没有落实 replacement plan 的，"Future applications may be affected or rejected"；没有提到按期申报。replacement plan 就是接班计划：第 2 问（p1–2）的定义与上面 ESD 问答 Q4（p1）的 succession plan 相同。Q27（p5）：现有外籍人士 "will be subject to transitional regulations that will be announced"。Q28（p5）：政策不溯及既往。
 
 - `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf>
 - `policy-sources/2026-01-16-my-moha-revised-ep-policy-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf>
@@ -4242,7 +4242,7 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 - Q2（p1）：用来支持人力规划与本地人才培养，"not intended to serve as a determining factor in the approval of expatriate applications"。
 - Q3、Q4（p1）：自 2027-01-01 起，雇用就业准证 Category II、III 外籍人士的公司须每年申报（"annual Expatriate Succession Plan declaration"）；其他公司不用。Q5（p2）：按公司编制，不用为每名外籍人士各交一份。
 - Q6、Q7（p2）：经 Xpats Gateway 申报；2027 年全年可交，2028 年起须在每年第四季度交。
-- Q9（p2）：没有按期申报或没有执行的，可能影响申请的评估（"an impact on the evaluation of the application"）。它与 Q2 并列，没有写影响到什么程度。
+- Q9（p2）：没有按期申报或没有执行的，可能影响申请的评估（"an impact on the evaluation of the application"）。它与 Q2 并列，没有写影响到什么程度；没有落实的，内政部问答 Q20 写以后的申请可能被拒（SRC-540）。
 - Q21（p6）：只适用于在 ESD 注册的公司；归 MDEC、MIDA、IRDA 的公司向各自机构查询。
 
 - `policy-sources/2026-12-01-my-esd-succession-plan-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf>
