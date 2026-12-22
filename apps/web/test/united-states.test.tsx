@@ -38,6 +38,7 @@ import {
   familyFields,
   feeFields,
   processFields,
+  travelFields,
   tripFields,
   usStepDefinitions,
   type UsField,
@@ -3001,6 +3002,11 @@ const blankContexts: Record<string, UsDraft> = {
       admission: { unlawfulDeparture: earlierDeparture },
     },
   }),
+  travelYearAway: finished({
+    pathway: 'US-TRAVEL',
+    trips: [{ departed: '2025-10-01', returned: '2026-11-01' }],
+    travel: { returnDocument: 'green-card' },
+  }),
   employerAdjustment: finished({
     pathway: 'US-EMPLOYMENT',
     admission: {
@@ -4817,5 +4823,156 @@ test.each([
         expect(check.explanation).toContain('USD 1,050,000');
         expect(check.explanation).toContain('USD 800,000');
       }
+  },
+);
+
+// 8 CFR 211.1(a)(6) (SRC-080) and the State Department's returning resident
+// page (SRC-300): a green card serves for a return on U.S. government orders
+// even if it has expired or the absence reached a year (task 267).
+const returningDraft = (
+  departed: string,
+  answers: UsDraft['travel'] = {},
+): UsDraft => {
+  const draft = travelDraft();
+  return {
+    ...draft,
+    trips: [{ departed, returned: '2026-11-01' }],
+    travel: { ...draft.travel, ...answers },
+  };
+};
+const returnDocument = (draft: UsDraft, locale: 'zh-CN' | 'en' = 'zh-CN') =>
+  pathwayOf(draft, locale).checks.find(
+    ({ id }) => id === 'US-C22-RETURN-DOCUMENT',
+  )!;
+
+test.each([
+  ['2025-11-02', true, false],
+  ['2025-11-01', true, true],
+  ['2026-10-01', false, true],
+] as const)(
+  'leaving on %s with the card valid %s asks about a government posting: %s (task 267)',
+  (departed, documentValidAtReturn, asked) => {
+    const draft = returningDraft(departed, {
+      documentValidAtReturn,
+      officialOrders: true,
+    });
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const html = render(
+        <UsFields
+          fields={travelFields}
+          values={{ ...draft.travel }}
+          prefix="us-travel"
+          draft={draft}
+          errors={{}}
+          change={() => {}}
+        />,
+        locale,
+      );
+      for (const key of [
+        'us.field.officialOrders',
+        'us.hint.officialOrders',
+      ] as const)
+        expect(html.includes(t(key, locale)), key).toBe(asked);
+    }
+    // A link carries the answer only while the question is asked.
+    const linked = decodeDraft(us, encodeDraft(us, draft))!;
+    expect(linked.travel?.officialOrders).toBe(asked ? true : undefined);
+    expect(returnDocument(linked).status).toBe('MET');
+    // Links from before the question leave it to confirm when it matters.
+    const earlier = returningDraft(departed, { documentValidAtReturn });
+    expect(returnDocument(earlier).status).toBe(asked ? 'UNKNOWN' : 'MET');
+  },
+);
+
+test('the posting question needs a complete trip and a green card (task 267)', () => {
+  const draft = returningDraft('2025-01-01', {
+    documentValidAtReturn: false,
+    officialOrders: true,
+  });
+  expect(us.activeAnswers!(draft).travel?.officialOrders).toBe(true);
+  for (const other of [
+    { ...draft, trips: [] },
+    { ...draft, trips: [{ departed: '2025-01-01' }] as UsDraft['trips'] },
+    { ...draft, trips: [{ returned: '2026-11-01' }] as UsDraft['trips'] },
+    {
+      ...draft,
+      travel: { ...draft.travel, returnDocument: 'reentry-permit' as const },
+    },
+  ])
+    expect(us.activeAnswers!(other).travel).not.toHaveProperty(
+      'officialOrders',
+    );
+});
+
+test('a comparison keeps the posting answer, or asks for it, as the return date moves (task 267)', () => {
+  const returning = (draft: UsDraft, returnOn: string) =>
+    us.whatif.apply(draft, { ...us.whatif.initial(draft), returnOn });
+  const posted = returningDraft('2025-06-01', { officialOrders: true });
+  for (const returnOn of ['2026-05-31', '2026-06-01'])
+    expect(returnDocument(returning(posted, returnOn)).status).toBe('MET');
+  const refused = returningDraft('2025-06-01', { officialOrders: false });
+  expect(returnDocument(returning(refused, '2026-05-31')).status).toBe('MET');
+  expect(returnDocument(returning(refused, '2026-06-01')).status).toBe(
+    'NOT_MET',
+  );
+  // An ordinary trip stretched to a year was never asked about.
+  const ordinary = travelDraft();
+  const { becameUnmet } = diffPathways(
+    pathwayOf(ordinary, 'en'),
+    pathwayOf(returning(ordinary, '2027-11-01'), 'en'),
+  );
+  const flipped = (id: string) => becameUnmet.find((item) => item.id === id)!;
+  for (const id of ['US-C22-RETURN-DOCUMENT', 'US-TIME-TRAVEL']) {
+    expect(flipped(id).status, id).toBe('UNKNOWN');
+    expect(firstSentence(flipped(id).explanation, 'en'), id).toMatch(
+      /^Confirm whether .*U\.S\. government postings/,
+    );
+  }
+});
+
+test('the gap summary names what to confirm about a posting (task 267)', () => {
+  const missing = (draft: UsDraft, locale: 'zh-CN' | 'en') => {
+    const gap = gapRules(pathwayOf(draft, locale)).find(
+      ({ id }) => id === 'US-C22-RETURN-DOCUMENT',
+    )!;
+    return firstSentence(gap.explanation, locale);
+  };
+  const expired = returningDraft('2026-10-01', {
+    documentValidAtReturn: false,
+  });
+  expect(missing(expired, 'zh-CN')).toMatch(
+    /^请确认是否属于美国政府派驻的例外：.*个月内返美。$/,
+  );
+  expect(missing(expired, 'en')).toMatch(
+    /^Confirm whether the exception .* months after them\.$/,
+  );
+  // The conditional status behind an expired card may have ended.
+  const conditional: UsDraft = {
+    ...expired,
+    conditional: 'marriage',
+    travel: { ...expired.travel, officialOrders: true },
+  };
+  expect(missing(conditional, 'zh-CN')).toMatch(
+    /^请确认条件居留身份没有终止：.*暂停计算。$/,
+  );
+  expect(missing(conditional, 'en')).toMatch(
+    /^Confirm that conditional residence .* U\.S\. military\.$/,
+  );
+});
+
+test.each([
+  ['officialOrders', 'followingMonths 4', 'US-C22-RETURN-DOCUMENT'],
+] as const)(
+  'the policy page lists %s (%s) and its sources for %s (task 267)',
+  (name, value, id) => {
+    const html = render(<UnitedStatesPolicyPage />, 'en');
+    const row = html.match(
+      new RegExp(`<tr data-parameter="${name}">[\\s\\S]*?</tr>`),
+    )![0];
+    expect(row.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ')).toContain(value);
+    const rules = us.policy.rules['us.current-law-2026-11'];
+    expect(rules.find((rule) => rule.id === id)!.sources).toEqual(
+      expect.arrayContaining(unitedStatesFull2026_11.values[name].sources),
+    );
   },
 );

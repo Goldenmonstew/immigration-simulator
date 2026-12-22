@@ -447,6 +447,7 @@ export {
   usesUsParoleFee,
   usesUsHr1FilingOn,
   usesUsNvcFilingOpening,
+  usesUsOfficialOrders,
 } from './united-states-full';
 export type * from './united-states-full';
 export { MY_FULL_PATHWAYS, evaluateMalaysiaFull } from './malaysia-full';

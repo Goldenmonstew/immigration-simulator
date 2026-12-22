@@ -381,6 +381,25 @@ export const unitedStatesFullSources = {
       'https://fam.state.gov/FAM/09FAM/09FAM050207.html',
     ),
   ],
+  // A green card, expired or not, after time abroad on official orders.
+  officialOrders: [
+    source('SRC-080', '8 CFR 211.1(a)(6)'),
+    source(
+      'SRC-300',
+      'DOS Returning Resident Visas, Overview',
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/returning-resident.html',
+    ),
+  ],
+  // Conditional residence ends at the second anniversary without a timely
+  // petition. Service abroad in the Armed Forces suspends the I-751 period.
+  conditionalStatus: [
+    source(
+      'SRC-080',
+      '8 CFR 216.1, 216.4(a)(1), (6), 216.6(a)(1), (5)',
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=216',
+    ),
+    usc('SRC-079', '1186a', '(c)(2)(A), (g)(1)'),
+  ],
   relationship: [
     usc('SRC-302', '1151', '(b)(2)(A)(i), (f)(1)–(2)'),
     usc('SRC-302', '1153', '(a), (h)'),
@@ -1002,6 +1021,8 @@ export const unitedStatesFull2026_11 = {
       },
       s.return,
     ),
+    // A spouse or child may return this many months after the employee.
+    officialOrders: parameter({ followingMonths: 4 }, s.officialOrders),
     familyAge: parameter(
       {
         adultSponsor: 21,

@@ -556,6 +556,7 @@ const cases: CheckCase[] = [
     other: {
       ...t,
       trips: [{ departed: '2025-07-01', returned: '2026-07-01' }],
+      travel: { ...travel, officialOrders: false },
     },
     otherStatus: 'NOT_MET',
   },
@@ -2833,7 +2834,11 @@ describe('review86-2 regressions', () => {
     expect(path(returning).approvalStatus).toBeUndefined();
     const noDocument = {
       ...returning,
-      travel: { ...returning.travel, documentValidAtReturn: false },
+      travel: {
+        ...returning.travel,
+        documentValidAtReturn: false,
+        officialOrders: false,
+      },
     };
     expect(path(noDocument).status).toBe('NOT_MET');
     expect(path(noDocument).earliestDate).toBeUndefined();
@@ -3615,7 +3620,11 @@ describe('review86-5 regressions', () => {
     });
     const invalid = path({
       ...request,
-      travel: { ...request.travel, documentValidAtReturn: false },
+      travel: {
+        ...request.travel,
+        documentValidAtReturn: false,
+        officialOrders: false,
+      },
     });
     expect(invalid.status).toBe('NOT_MET');
     expect(invalid.earliestDate).toBeUndefined();
@@ -11186,4 +11195,199 @@ describe('task 259 notices', () => {
     }
     expect(directNoticeFrom).toBe('2027-01-08');
   });
+});
+
+// 8 CFR 211.1(a)(6): a green card, expired or not, serves for the return of a
+// U.S. government employee abroad on orders, or the employee's spouse or child.
+describe('returning on U.S. government orders (task 267)', () => {
+  const back = '2026-07-01';
+  const underYear = '2025-07-02';
+  const oneYear = '2025-07-01';
+  const returning = (
+    departed: string,
+    answers: UsTravelAnswers,
+    extra: Partial<UsFullRequest> = {},
+  ): UsFullRequest => ({
+    ...t,
+    trips: [{ departed, returned: back }],
+    // More than 180 days away is a new admission, which these answers clear.
+    travel: { ...travel, admission, ...answers },
+    ...extra,
+  });
+  const explained = (request: UsFullRequest, id = 'C22-RETURN-DOCUMENT') =>
+    (['zh-CN', 'en'] as const).map(
+      (locale) =>
+        evaluateUnitedStatesFull({
+          ...request,
+          locale,
+        }).columns[0].pathways[0].checks.find((c) => c.id === `US-${id}`)!
+          .explanation,
+    );
+
+  test.each([
+    // departed, card valid on return, answer, C22, absence limit
+    [underYear, true, undefined, 'MET', 'MET'],
+    [underYear, true, false, 'MET', 'MET'],
+    [oneYear, true, undefined, 'UNKNOWN', 'UNKNOWN'],
+    [oneYear, true, true, 'MET', 'MET'],
+    [oneYear, true, false, 'NOT_MET', 'NOT_MET'],
+    [underYear, false, undefined, 'UNKNOWN', 'MET'],
+    [underYear, false, true, 'MET', 'MET'],
+    [underYear, false, false, 'NOT_MET', 'MET'],
+    [oneYear, false, true, 'MET', 'MET'],
+    [oneYear, undefined, true, 'MET', 'MET'],
+    [oneYear, undefined, undefined, 'UNKNOWN', 'UNKNOWN'],
+    // Whether the card was valid is still open, so the exception is not needed yet.
+    [underYear, undefined, true, 'UNKNOWN', 'MET'],
+  ] as const)(
+    'left %s, card valid %s, on orders %s: document %s, absence limit %s',
+    (departed, documentValidAtReturn, officialOrders, document, limit) => {
+      const request = returning(departed, {
+        documentValidAtReturn,
+        officialOrders,
+      });
+      expect(condition(request, 'C22-RETURN-DOCUMENT').status).toBe(document);
+      expect(condition(request, 'TIME-TRAVEL').status).toBe(limit);
+      const result = path(request);
+      expect(result.status).toBe(document);
+      expect(result.earliestDate).toBe(
+        document === 'MET' ? time.simulationDate : undefined,
+      );
+    },
+  );
+
+  test('a planned return has a date only once the exception is confirmed', () => {
+    const planned = (officialOrders?: boolean) =>
+      path({
+        ...returning('2026-01-05', { officialOrders }),
+        trips: [{ departed: '2026-01-05', returned: '2027-01-05' }],
+      });
+    expect(planned(true)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-01-05',
+    });
+    expect(planned().status).toBe('UNKNOWN');
+    expect(planned().earliestDate).toBeUndefined();
+  });
+
+  test('residence must still not have been given up', () => {
+    for (const [abandonment, status] of [
+      ['barred', 'NOT_MET'],
+      ['pending', 'UNKNOWN'],
+    ] as const) {
+      const request = returning(oneYear, { officialOrders: true, abandonment });
+      expect(condition(request, 'C22-RESIDENCE-INTENT').status).toBe(status);
+      expect(condition(request, 'C22-RETURN-DOCUMENT').status).toBe('MET');
+      expect(path(request).status).toBe(status);
+    }
+  });
+
+  test('an answer changes nothing while the question is not asked', () => {
+    const others = [
+      'reentry-permit',
+      'sb1',
+      'continuous-journey',
+      'none',
+      undefined,
+    ] as const;
+    for (const request of [
+      ...others.map((returnDocument) =>
+        returning(
+          oneYear,
+          { returnDocument, documentValidAtReturn: false },
+          { conditional: 'marriage' },
+        ),
+      ),
+      returning(
+        underYear,
+        { documentValidAtReturn: undefined },
+        { conditional: 'marriage' },
+      ),
+      returning(underYear, {}),
+      { ...returning(oneYear, { documentValidAtReturn: false }), trips: [] },
+    ])
+      for (const officialOrders of [true, false])
+        expect(
+          path({ ...request, travel: { ...request.travel, officialOrders } }),
+        ).toEqual(path(request));
+  });
+
+  test('only an answer other than No brings the exception into the texts', () => {
+    const names = (officialOrders?: boolean) =>
+      JSON.stringify(path(returning(oneYear, { officialOrders }))).split(
+        '211.1(a)(6)',
+      ).length - 1;
+    expect(names(false)).toBe(0);
+    // The document and absence checks cite it, and the timing note names it.
+    for (const answer of [undefined, true])
+      expect(names(answer)).toBeGreaterThanOrEqual(3);
+  });
+
+  test('the exception covers the latest absence, not an earlier one', () => {
+    const request = returning(oneYear, { officialOrders: true });
+    const earlier = {
+      ...request,
+      trips: [
+        ...request.trips!,
+        { departed: '2020-01-01', returned: '2021-01-01' },
+      ],
+    };
+    expect(condition(earlier, 'C22-RETURN-DOCUMENT').status).toBe('MET');
+    expect(condition(earlier, 'TIME-TRAVEL').status).toBe('NOT_MET');
+  });
+
+  test('both languages say what to confirm, or what the exception allows', () => {
+    for (const officialOrders of [undefined, true]) {
+      const request = returning(oneYear, { officialOrders });
+      expectSameFigures(
+        evaluateUnitedStatesFull({ ...request, locale: 'zh-CN' }),
+        evaluateUnitedStatesFull({ ...request, locale: 'en' }),
+      );
+    }
+    const [zh, en] = explained(returning(oneYear, {}));
+    // The gap list shows the first sentence only.
+    expect(zh).toMatch(/^请确认是否属于美国政府派驻的例外：/);
+    expect(en).toMatch(/^Confirm whether the exception for U\.S\. government/);
+    expect(zh).toContain('返美后 4 个月内');
+    expect(en).toContain('within 4 months after them');
+    const [allowed, allowedEn] = explained(
+      returning(oneYear, { officialOrders: true }),
+    );
+    expect(allowed).toContain('前提是没有放弃永久居民身份');
+    expect(allowedEn).toContain('not have given up permanent residence');
+  });
+
+  // 8 CFR 216.1 gives conditional residents the same rights, but the status
+  // ends without a timely petition (216.4(a)(6), 216.6(a)(5)), and service
+  // abroad in the Armed Forces suspends the I-751 period (INA 216(g)(1)).
+  test.each([
+    ['marriage', false, 'UNKNOWN'],
+    ['investor', false, 'UNKNOWN'],
+    ['marriage', undefined, 'UNKNOWN'],
+    ['marriage', true, 'MET'],
+    ['none', false, 'MET'],
+    [undefined, false, 'MET'],
+  ] as const)(
+    'a %s green card valid on return %s, after a year on orders, is %s',
+    (conditional, documentValidAtReturn, status) => {
+      const request = returning(
+        oneYear,
+        { documentValidAtReturn, officialOrders: true },
+        { conditional },
+      );
+      const document = condition(request, 'C22-RETURN-DOCUMENT');
+      expect(document.status).toBe(status);
+      const open = status === 'UNKNOWN';
+      for (const text of explained(request))
+        expect(/I-751.*I-829/.test(text)).toBe(open);
+      expect(
+        document.sources.some(({ locator }) => locator.includes('1186a')),
+      ).toBe(open);
+      const no = {
+        ...request,
+        travel: { ...request.travel, officialOrders: false },
+      };
+      expect(condition(no, 'C22-RETURN-DOCUMENT').status).toBe('NOT_MET');
+    },
+  );
 });

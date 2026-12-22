@@ -98,6 +98,18 @@ const samples: UsFullRequest[] = [
   })),
   {
     pathway: 'US-TRAVEL',
+    simulationDate: date,
+    ...resident,
+    conditional: 'marriage',
+    trips: [{ departed: '2025-01-01', returned: '2026-11-01' }],
+    travel: {
+      returnDocument: 'green-card',
+      documentValidAtReturn: false,
+      officialOrders: true,
+    },
+  },
+  {
+    pathway: 'US-TRAVEL',
     simulationDate: full.cdcEntryOrder.value.effective,
     ...resident,
     conditional: 'none',

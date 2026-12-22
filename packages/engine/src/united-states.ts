@@ -101,6 +101,8 @@ export function evaluateUnitedStates(req: UsRequest): UsResult {
 export function evaluateUnitedStatesTiming(
   req: UsRequest,
   earlyFilingReceipt?: (date: IsoDate) => IsoDate,
+  /** Whether the latest return may fall under 8 CFR 211.1(a)(6). */
+  postingException = false,
 ): UsResult {
   const L = textFor(req);
   const sim = req.simulationDate;
@@ -724,8 +726,8 @@ export function evaluateUnitedStatesTiming(
       summary:
         (yearLong.length
           ? L(
-              `${yearLong.map((t) => `${t.departed} 至 ${t.returned}`).join('、')} 离境满 1 年：除周年前出发、连续行程在周年当天或之后抵达的情形（8 CFR 211.3）外，仅凭绿卡不能回美，须有有效的回美证（签发起 2 年内）或申请返美居民签证 SB-1，是否放弃永居要个案判断。`,
-              `Away a year or more (${yearLong.map((t) => `${t.departed} to ${t.returned}`).join(', ')}): unless a continuous journey that set out before the anniversary arrives on or after it (8 CFR 211.3), a green card alone cannot be used to return; you need a valid reentry permit (2 years from issue) or a returning resident (SB-1) visa, and whether you abandoned residence is decided case by case.`,
+              `${yearLong.map((t) => `${t.departed} 至 ${t.returned}`).join('、')} 离境满 1 年：除周年前出发、连续行程在周年当天或之后抵达的情形（8 CFR 211.3）${postingException ? '和美国政府派驻的例外（8 CFR 211.1(a)(6)）' : ''}外，仅凭绿卡不能回美，须有有效的回美证（签发起 2 年内）或申请返美居民签证 SB-1，是否放弃永居要个案判断。`,
+              `Away a year or more (${yearLong.map((t) => `${t.departed} to ${t.returned}`).join(', ')}): unless a continuous journey that set out before the anniversary arrives on or after it (8 CFR 211.3),${postingException ? ' or the exception for U.S. government postings applies (8 CFR 211.1(a)(6)),' : ''} a green card alone cannot be used to return; you need a valid reentry permit (2 years from issue) or a returning resident (SB-1) visa, and whether you abandoned residence is decided case by case.`,
             )
           : L(
               '录入的每次离境都不满 1 年：持有效、未过期的绿卡可凭卡回美（条件绿卡过期后，凭取消条件申请的收据可延期使用）。',

@@ -1,4 +1,7 @@
-import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  unitedStates2026_11,
+  unitedStatesFull2026_11,
+} from '@uk-immigration/policy-data';
 
 const { skillsListFrom, years } =
   unitedStatesFull2026_11.values.homeResidence.value;
@@ -8,6 +11,8 @@ const suspension10998 = unitedStatesFull2026_11.values.entrySuspension.value;
 const historic212e =
   unitedStatesFull2026_11.values.historicalHomeResidence.value;
 const presence = unitedStatesFull2026_11.values.unlawfulPresence.value;
+const greenCardYears = unitedStates2026_11.values.greenCardReturnYears.value;
+const { followingMonths } = unitedStatesFull2026_11.values.officialOrders.value;
 
 // Questionnaire wording for the United States: [Chinese, English].
 const messages = {
@@ -502,6 +507,10 @@ const messages = {
   'us.field.documentValidAtReturn': [
     '证件在返美时有效',
     'Document valid on return',
+  ],
+  'us.field.officialOrders': [
+    '美国政府派驻境外（含配偶、父母）',
+    'Posted abroad by the U.S. government (you, a spouse or a parent)',
   ],
   'us.field.permitFiledOn': [
     '回美证 I-131 收件日',
@@ -1400,8 +1409,12 @@ const messages = {
     'For example abandonment, an offense abroad or entry without inspection. Time abroad is calculated separately from your trips.',
   ],
   'us.hint.returnDocument': [
-    '离境未超过规定时长时可凭有效绿卡返美，时限在结果中另行核对。',
-    'A valid green card can be used to return after a shorter absence. The time limit is checked separately in the results.',
+    '离境未超过规定时长时可凭有效绿卡返美，时限在结果中另行核对。绿卡已过期、也没有收据延期的，仍选“绿卡”，下一题填“否”。',
+    'A valid green card can be used to return after a shorter absence. The time limit is checked separately in the results. If your green card has expired and no receipt notice extends it, still choose Green card and answer No to the next question.',
+  ],
+  'us.hint.officialOrders': [
+    `选“是”的两种情形：本人是美国政府雇员或军人，奉令驻外；或者配偶、父母奉令驻外期间你住在境外，并先于他们返美、与他们同行，或在他们返美后 ${followingMonths} 个月内返美。这时绿卡过期或离境满 ${greenCardYears} 年也能用。`,
+    `Choose Yes if you are a U.S. government employee or service member who was abroad on official orders. Also choose Yes if you lived abroad while your spouse or parent was posted on such orders, and you return before them, with them or within ${followingMonths} months after them. The green card then works even if it has expired or you were away for ${greenCardYears} year or more.`,
   ],
   'us.hint.abandonment': [
     '例如保留住所、工作、报税及离境目的的证据。',
@@ -1785,7 +1798,7 @@ const messages = {
     'USCIS error or card not delivered',
   ],
   'us.option.triggered': ['已触发', 'Triggered'],
-  'us.option.green-card': ['有效绿卡', 'Valid green card'],
+  'us.option.green-card': ['绿卡', 'Green card'],
   'us.option.reentry-permit': ['回美证', 'Reentry permit'],
   'us.option.sb1': ['SB-1 返美签证', 'SB-1 returning resident visa'],
   'us.option.continuous-journey': ['连续行程', 'Continuous journey'],

@@ -1406,6 +1406,9 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 
 - 快照取 eCFR versioner API 的 2026-11-19 时点全文（XML）。
 - `8 CFR 316.2(a)`：(1) 18 岁以上，(3) 连续居住 5 年，(4) 实际在美 30 个月，(5) 州或辖区居住 3 个月。`316.5(c)(1)`：(i) 离境 6 个月至 1 年推定中断、可反驳；(ii) 1 年以上中断，返美后 4 年零 1 天（3 年类为 2 年零 1 天）可再递交。`334.2(b)`：可在居住期满前 90 天递交。`216.4(a)(1)`、`216.6(a)(1)(i)`：取消条件的申请在两周年前 90 天内递交。`211.1(a)(2)`：绿卡用于离境不满 1 年后的返美。
+- `8 CFR 211.1(a)(6)`：美国政府文职或军职雇员奉令在境外的，凭 I-551 返美，不论是否过期。其配偶、子女在雇员海外任职期间住在境外，并先于雇员返美、与其同行或在其后 4 个月内返美的，同样适用。前提是返回没有放弃的永久居留（(a) 开头；国务院 SB-1 页也写明，SRC-300）。问卷只在绿卡过期或离境满 1 年时问（任务 267）。
+- 有条件绿卡也适用 `211.1(a)(6)`：`216.1` 写明，没有另行规定时，本章对永久居民的规定同样适用于条件永久居民。但它只解决证件过期，不能恢复已终止的身份：两周年前没有递交 I-751 或 I-829 的，身份自动终止（`216.4(a)(6)`、`216.6(a)(5)`）；递交后自动延长到裁决（`216.4(a)(1)`、`216.6(a)(1)`）。夫妻一方是美军、在海外现役期间，I-751 的递交期暂停计算（8 U.S.C. 1186a(g)(1)，SRC-079；投资人的 1186b 没有这一条）。
+- `211.1(a)` 另有两类很少见的例外，问卷不问：(a)(2) 在美国籍船舶、航空器上任职的船员、机组人员，因职务离境的不受 1 年限制，绿卡仍须有效；(a)(7) 贝鲁特美国大学的雇员，绿卡过期也可以用。
 - `8 CFR 216.4(b)(1)`：USCIS 审查联名 I-751 后决定是否免面谈，不满意则安排夫妻面谈；游戏角色不预设这一决定（任务 132）。
 
 ## SRC-081 USCIS Policy Manual
@@ -2014,7 +2017,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 - `policy-sources/2026-11-19-us-ecfr-22cfr42.22.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=42.22>
 - `policy-sources/2026-11-21-us-9fam502.7.html` → <https://fam.state.gov/FAM/09FAM/09FAM050207.html>
 - `policy-sources/2026-11-23-us-i131instr.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/i-131instr.pdf>
-- `policy-sources/2026-12-22-us-state-returning-resident.html` → <https://travel.state.gov/content/travel/en/us-visas/immigrate/returning-resident.html>（101,977 字节），2026-12-22 由用户在浏览器里存回。本节引用的说法逐条对照过，都相符；SB-1 的三个条件与 22 CFR §42.22(a) 相同（任务 267）。
+- `policy-sources/2026-12-22-us-state-returning-resident.html` → <https://travel.state.gov/content/travel/en/us-visas/immigrate/returning-resident.html>（101,977 字节），2026-12-22 由用户在浏览器里存回。本节引用的说法逐条对照过，都相符；SB-1 的三个条件与 22 CFR §42.22(a) 相同（任务 267）。Overview 一节写明的军人与文职雇员家属例外，本站原来没有，已按 8 CFR 211.1(a)(6) 补上（见 SRC-080 备注）。
 - 8 CFR §223.2(b)(1) 和 I-131 Instructions p4「Reentry Permit」要求在美国递交回美证申请。§223.2(b)(2)(i)–(ii) 另列难民旅行证通常在美国递交及可裁量接受的境外递交情形。见 [8 CFR §223.2](https://www.ecfr.gov/current/title-8/section-223.2#p-223.2(b))。
 - 8 CFR §§223.1(a)、223.3(a)(1) 以返美时的回美证有效期为准。核对同一回美证的 I-131 收件、签发和返美日期。收件日与签发或返美日期冲突时，须核对个案证件与收据。见 [8 CFR §223.3(a)](https://www.ecfr.gov/current/title-8/section-223.3#p-223.3(a))。
 - I-131A 在 USCIS 网上付费，表格须在使领馆当面递交。DS-117 向办理该案的使领馆提交，SB-1 的后续 DS-260 按使领馆通知办理。见 [I-131A Payment，Before You Start The Payment Process](https://my.uscis.gov/accounts/travel-document/start/overview)、[Returning Resident Visas，Required Documentation 与 Step 2](https://travel.state.gov/content/travel/en/us-visas/immigrate/returning-resident.html)。

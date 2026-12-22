@@ -1,7 +1,11 @@
-import { unitedStates2026_11 } from '@uk-immigration/policy-data';
+import {
+  unitedStates2026_11,
+  type SourceRef,
+} from '@uk-immigration/policy-data';
 import { addDays, addMonths, daysBetween } from '../dates';
 import { afterYears } from '../pilot';
 import type { IsoDate } from '../types';
+import type { UsTrip } from '../united-states';
 import { withCdcEntryOrder } from './admission';
 import {
   all,
@@ -178,6 +182,105 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
   ];
 }
 
+type ReturnFacts = Pick<
+  UsFullRequest,
+  'permanentResident' | 'trips' | 'travel'
+>;
+const residentTrips = ({ permanentResident, trips }: ReturnFacts) =>
+  trips?.filter(
+    (trip) => !permanentResident || trip.returned > permanentResident,
+  );
+const latestReturn = (trips: UsTrip[] = []) =>
+  trips.reduce<UsTrip | undefined>(
+    (latest, trip) =>
+      !latest || trip.returned > latest.returned ? trip : latest,
+    undefined,
+  );
+const yearAway = (trip: UsTrip) =>
+  trip.returned >= afterYears(trip.departed, legacy.greenCardReturnYears.value);
+
+/**
+ * Whether the green card had expired or the latest absence reached a year, so
+ * that it serves for the return only under 8 CFR 211.1(a)(6).
+ */
+export function usesUsOfficialOrders(request: ReturnFacts) {
+  const trips = residentTrips(request);
+  const latest = latestReturn(trips);
+  return (
+    request.travel?.returnDocument === 'green-card' &&
+    trips?.length !== 0 &&
+    (request.travel.documentValidAtReturn === false ||
+      (latest !== undefined && yearAway(latest)))
+  );
+}
+
+/** Every absence under a year, or the latest one excepted by official orders. */
+export function absenceLimit(request: ReturnFacts): {
+  met: Answer;
+  detail?: [zh: string, en: string];
+} {
+  const trips = residentTrips(request) ?? [];
+  const latest = latestReturn(trips);
+  const met = all(
+    ...trips.map((trip) =>
+      !yearAway(trip)
+        ? true
+        : trip === latest && usesUsOfficialOrders(request)
+          ? request.travel?.officialOrders
+          : false,
+    ),
+  );
+  if (met === false || !latest || !yearAway(latest)) return { met };
+  const years = legacy.greenCardReturnYears.value;
+  return {
+    met,
+    detail: met
+      ? [
+          `最近一次离境属于美国政府派驻的例外（8 CFR 211.1(a)(6)），满 ${years} 年也可凭绿卡返美。`,
+          `The latest absence falls under the exception for U.S. government postings (8 CFR 211.1(a)(6)), so the green card still works after ${years} year or more.`,
+        ]
+      : [
+          `请确认最近一次离境是否属于美国政府派驻的例外（8 CFR 211.1(a)(6)）。不属于的，离境满 ${years} 年后，通常不能只凭绿卡返美。`,
+          `Confirm whether the latest absence falls under the exception for U.S. government postings (8 CFR 211.1(a)(6)). If not, a green card alone generally cannot be used after ${years} year away.`,
+        ],
+  };
+}
+
+// Without a valid conditional card, the status behind it may have ended.
+const conditionalStatusOpen = ({ conditional, travel }: UsFullRequest) =>
+  (conditional ?? 'none') !== 'none' && travel?.documentValidAtReturn !== true;
+
+function officialOrdersFinding(request: UsFullRequest): {
+  detail: [zh: string, en: string];
+  sources: SourceRef[];
+} {
+  const years = legacy.greenCardReturnYears.value;
+  const months = v.officialOrders.value.followingMonths;
+  if (!request.travel?.officialOrders)
+    return {
+      sources: s.officialOrders,
+      detail: [
+        `请确认是否属于美国政府派驻的例外：本人奉令驻外；或在配偶、父母奉令驻外期间住在境外，并先于他们返美、与他们同行，或在他们返美后 ${months} 个月内返美。不属于的，绿卡过期或离境满 ${years} 年后，通常不能只凭它返美。`,
+        `Confirm whether the exception for U.S. government postings applies: you were abroad on official orders, or you lived abroad during your spouse’s or parent’s posting and return before them, with them or within ${months} months after them. If not, a green card alone generally cannot be used once it has expired or after ${years} year away.`,
+      ],
+    };
+  if (conditionalStatusOpen(request))
+    return {
+      sources: [...s.officialOrders, ...s.conditionalStatus],
+      detail: [
+        '请确认条件居留身份没有终止：I-751 或 I-829 已按时递交；或者夫妻一方是美军，在海外现役期间 I-751 的递交期限暂停计算。属于美国政府派驻的例外，条件绿卡过期本身不妨碍返美。',
+        'Confirm that conditional residence has not ended: Form I-751 or I-829 was filed on time, or the I-751 filing period is suspended while either spouse is on active duty abroad with the U.S. military. The exception for U.S. government postings applies, so the expired card itself does not prevent the return.',
+      ],
+    };
+  return {
+    sources: s.officialOrders,
+    detail: [
+      `属于美国政府派驻的例外，绿卡过期或离境满 ${years} 年仍可用来返美。前提是没有放弃永久居民身份，另行核对。`,
+      `The exception for U.S. government postings applies, so the green card works even if it has expired or you were away for ${years} year or more. You must also not have given up permanent residence, which is checked separately.`,
+    ],
+  };
+}
+
 function deportabilityCheck(date: IsoDate, a?: UsTravelAnswers) {
   const facts = a?.deportabilityFacts;
   if (!facts) return reviewed(a?.deportability);
@@ -281,19 +384,9 @@ export function travelChecks(request: UsFullRequest) {
           ? filed <= date
           : undefined;
 
-  const trips = request.trips?.filter(
-    (trip) =>
-      !request.permanentResident || trip.returned > request.permanentResident,
-  );
-  const trip = trips?.reduce<(typeof trips)[number] | undefined>(
-    (latest, item) =>
-      !latest || item.returned > latest.returned ? item : latest,
-    undefined,
-  );
-  const oneYear = trip
-    ? trip.returned >=
-      afterYears(trip.departed, legacy.greenCardReturnYears.value)
-    : undefined;
+  const trips = residentTrips(request);
+  const trip = latestReturn(trips);
+  const oneYear = trip ? yearAway(trip) : undefined;
   const longTrip = trip
     ? daysBetween(trip.departed, trip.returned) - 1 >
       legacy.seekingAdmissionDays.value
@@ -310,9 +403,15 @@ export function travelChecks(request: UsFullRequest) {
               : undefined,
         );
   const noTravel = trips?.length === 0;
+  const needsOrders = usesUsOfficialOrders(request);
   let document: Answer;
   if (noTravel) {
     document = true;
+  } else if (needsOrders) {
+    document = all(
+      a?.officialOrders,
+      conditionalStatusOpen(request) ? undefined : true,
+    );
   } else if (a?.returnDocument === 'reentry-permit') {
     const issuance = a.permitIssuedOn;
     const filedOn = a.permitFiledOn;
@@ -364,6 +463,10 @@ export function travelChecks(request: UsFullRequest) {
               : undefined,
     );
   }
+  const orders =
+    needsOrders && document !== false
+      ? officialOrdersFinding(request)
+      : undefined;
   return {
     seekingAdmission,
     returnedOn: trip?.returned,
@@ -450,8 +553,9 @@ export function travelChecks(request: UsFullRequest) {
         '返美证件及适用例外',
         'Return documents and applicable exceptions',
         document,
-        s.return,
+        [...s.return, ...(orders?.sources ?? [])],
         ['PD-095', 'PD-274'],
+        orders?.detail,
       ),
       check(
         'C22-RESIDENCE-INTENT',

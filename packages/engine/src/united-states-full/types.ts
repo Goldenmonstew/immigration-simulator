@@ -258,6 +258,11 @@ export interface UsTravelAnswers {
   returnDocument?:
     'green-card' | 'reentry-permit' | 'sb1' | 'continuous-journey' | 'none';
   documentValidAtReturn?: boolean;
+  /**
+   * 8 CFR 211.1(a)(6): away on U.S. government orders, as the employee or as a
+   * spouse or child who lived abroad with one and returns when the rule allows.
+   */
+  officialOrders?: boolean;
   /** Actual USCIS receipt date for a previously filed I-131 reentry permit. */
   permitFiledOn?: IsoDate;
   permitAppliedInUs?: boolean;
