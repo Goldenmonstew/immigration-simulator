@@ -1,4 +1,5 @@
 import {
+  addDays,
   evaluateGreeceFull,
   type GrFullRequest,
   type RuleMeta,
@@ -118,6 +119,16 @@ const probes: GrFullRequest[] = [
     pathways: ['GR-FAMILY-TCN' as const],
     familyTcn: { stage, sponsor: 'ordinary' as const },
   })),
+  // Beyond the last published minimum wage, the checks that use it also cite
+  // the law on setting the next one.
+  {
+    simulationDate: addDays(v.minimumWageThrough.value, 1),
+    pathways: ['GR-LONG-TERM', 'GR-TEN-YEAR', 'GR-WORK', 'GR-FAMILY-TCN'],
+    longTerm: { stage: 'initial' },
+    tenYear: { stage: 'renewal', basis: 'residence' },
+    work: { permit: 'E4', stage: 'initial', admission: 'ordinary' },
+    familyTcn: { stage: 'initial', sponsor: 'ordinary' },
+  },
   {
     simulationDate: day,
     pathways: ['GR-LONG-TERM'],
@@ -184,12 +195,12 @@ const pendingDetails: Record<string, string[]> = {
   'LT-TIME-SINGLE-ABSENCE': ['PD-102', 'PD-305'],
   'LT-TIME-TOTAL-ABSENCE': ['PD-102', 'PD-305'],
   'LT-01': ['PD-101'],
-  'LT-02': ['PD-304'],
+  'LT-02': ['PD-304', 'PD-694'],
   'LT-05': ['PD-301'],
   'LT-07': ['PD-301'],
   'TY-01': ['PD-312'],
   'TY-02': ['PD-305'],
-  'TY-04': ['PD-102', 'PD-304'],
+  'TY-04': ['PD-102', 'PD-304', 'PD-694'],
   'TY-05': ['PD-312'],
   'TY-06': ['PD-313'],
   'NAT-TIME-RESIDENCE': ['PD-106', 'PD-109'],
@@ -215,10 +226,11 @@ const pendingDetails: Record<string, string[]> = {
   'EF-07': ['PD-316'],
   'EF-08': ['PD-302'],
   'WK-01': ['PD-317'],
+  'WK-04': ['PD-694'],
   'WK-05': ['PD-317'],
   'WK-07': ['PD-303'],
   'FT-01': ['PD-319'],
-  'FT-02': ['PD-304'],
+  'FT-02': ['PD-304', 'PD-694'],
   'FT-03': ['PD-318'],
 };
 
