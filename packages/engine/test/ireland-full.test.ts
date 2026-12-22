@@ -4165,7 +4165,7 @@ test('Stamp 5 counts a scheme Stamp 4 from the recorded registration even for a 
 });
 
 // Task 212: as for Canada, the current law column gives the timing alone where
-// other requirements change the outcome. The draft bill column always does.
+// other requirements change the outcome. The Bill column always does.
 describe('current law timing beside the outcome', () => {
   const clock = {
     permissions: [{ kind: 'stamp1-csep', from: '2025-09-10' }],
@@ -4268,7 +4268,7 @@ describe('current law timing beside the outcome', () => {
     );
   });
 
-  test('the draft bill column still dates its timing when it is already met', () => {
+  test('the Bill column still dates its timing when it is already met', () => {
     expect(
       evaluateIrelandDraftBill({
         ...base,

@@ -345,7 +345,7 @@ test('Chinese wording for the Bill column', () => {
     locale: 'zh-CN',
     pathways: ['IE-NATURALISATION'],
   }).columns[0];
-  expect(zh.title).toBe('入籍法案（2026 年第 122 号，尚未成为法律）');
+  expect(zh.title).toBe('入籍法案（2026 年第 122 号，尚未立法）');
   expect(zh.pathways[0].summary).toContain('尚未成为法律');
   expect(check(zh.pathways[0], 'IE-NAT-ABSENCES')?.title).toContain('这 2 年里合计不在境内 0 天');
 });

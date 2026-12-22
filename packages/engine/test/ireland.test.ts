@@ -180,7 +180,7 @@ describe('naturalisation (s15(1)(c), s15C, s16A)', () => {
     expect(p.summary).toContain('2026-02-28');
   });
 
-  test('the draft bill is a note only', () => {
+  test('the Citizenship Bill is a note only', () => {
     const p = pathway({ locale: 'en' }, 'IE-NATURALISATION');
     expect(p.summary).toContain('2 years’ continuous residence');
     expect(p.pendingDetails).toContain('PD-119');

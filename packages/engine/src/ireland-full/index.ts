@@ -487,7 +487,7 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
       {
         id: irelandBill2026.ruleSetId,
         title: L(
-          '入籍法案（2026 年第 122 号，尚未成为法律）',
+          '入籍法案（2026 年第 122 号，尚未立法）',
           'Citizenship Bill (No. 122 of 2026, not law)',
         ),
         pathways: [

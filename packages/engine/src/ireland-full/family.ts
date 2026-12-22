@@ -525,8 +525,8 @@ function familyApplication(
       ),
       estimated
         ? L(
-            `移民局的 ${estimateYear} 年收入表还没有看到。政策按 Working Family Payment 的限额定门槛：此家庭 ${estimateYear} 年每周 €${weekly}，乘 ${wfp.weeks} 推算为一年 €${estimate}；${inc.childrenTableYear} 年表是 €${threshold}。上个税年的净收入高于推算数为满足，不高于 ${inc.childrenTableYear} 年数额为不满足，两者之间待确认（PD-331）。`,
-            `ISD’s ${estimateYear} table has not been seen. The policy sets the amount by the Working Family Payment limit: €${weekly} a week for this household in ${estimateYear}, or an estimated €${estimate} a year (times ${wfp.weeks}). The ${inc.childrenTableYear} table says €${threshold}. Net income in the previous tax year above the estimate is met, at or below the ${inc.childrenTableYear} amount is not met, and anything between is to be confirmed (PD-331).`,
+            `本站还没有看到 ISD 的 ${estimateYear} 年收入表。政策按 Working Family Payment 的限额定门槛：此家庭 ${estimateYear} 年每周 €${weekly}，乘 ${wfp.weeks} 推算为一年 €${estimate}；${inc.childrenTableYear} 年表是 €${threshold}。上个税年的净收入高于推算数为满足，不高于 ${inc.childrenTableYear} 年数额为不满足，两者之间待确认（PD-331）。`,
+            `This site has not seen ISD’s ${estimateYear} table. The policy sets the amount by the Working Family Payment limit: €${weekly} a week for this household in ${estimateYear}, or an estimated €${estimate} a year (times ${wfp.weeks}). The ${inc.childrenTableYear} table says €${threshold}. Net income in the previous tax year above the estimate is met, at or below the ${inc.childrenTableYear} amount is not met, and anything between is to be confirmed (PD-331).`,
           )
         : L(
             `${inc.childrenTableYear} 年表：此家庭上个税年的净收入须超过 €${threshold}。未公布的年度待确认（PD-331）。`,

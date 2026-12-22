@@ -4112,7 +4112,7 @@ PDF 31 页，页码为物理页。p5 关于许可的说明："Dependent children
 
 - 2026 年：2025 年第 19 号法 s9 换新 s228，2026-01-01 施行。乘 52 与 SRC-386 Table 1、SRC-387 附录 D 的 2026 年表逐档相同。
 - 2027 年：Social Welfare Bill 2026 s10（pp9–10，PDF 物理页序）换新 s228，"This section comes into operation on 1 January 2027"。[法案页](https://www.oireachtas.ie/en/bills/bill/2026/105/)显示 2026-12-16 完成参议院最后阶段，2026-12-22 还没签署；参议院没有修改，开放数据接口也没有列更晚的文本。Budget 2027 页的 Working Family Payment Thresholds 表（2027 Weekly Income Limit）与它相同，只写年份没写日期。
-- 乘 52 的 2027 年数是推算，不是移民局公布的数额。irishimmigration.ie 拒绝自动访问，移民局有没有更新 2027 年表没有看到（PD-331）。
+- 乘 52 的 2027 年数是推算，不是 ISD 公布的数额。irishimmigration.ie 拒绝自动访问，ISD 有没有更新 2027 年表没有看到（PD-331）。
 - 待归档：Social Welfare Bill 2026 PDF（521,299 字节，sha256 `277ce9e9b5f3b0f39ec2fd12bb5dbe4d7cc9c24eb0f9424010983bc37735095d`）、Budget 2027 页、2025 年第 19 号法。
 
 ### SRC-829 爱尔兰 · 就业许可最低报酬 2027 年的调整

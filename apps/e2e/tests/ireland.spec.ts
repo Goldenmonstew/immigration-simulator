@@ -219,7 +219,7 @@ const draftColumn = (page: Page, dict: Dict) =>
     name:
       dict === en
         ? 'Citizenship Bill (No. 122 of 2026, not law)'
-        : '入籍法案（2026 年第 122 号，尚未成为法律）',
+        : '入籍法案（2026 年第 122 号，尚未立法）',
     exact: true,
   });
 
