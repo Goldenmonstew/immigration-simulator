@@ -1,3 +1,4 @@
+import { germanyFull2026_11 } from '@uk-immigration/policy-data/germany';
 import { describe, expect, test } from 'vitest';
 import { evaluateGermanyFull, type DeFullRequest } from '../src/germany-full';
 import {
@@ -42,35 +43,41 @@ const active: Blue = {
   countableAnnualGross: 50700,
 };
 
-const fullBlue = (overrides: Partial<Blue>, simulationDate = day) =>
-  evaluateGermanyFull({
-    simulationDate,
-    routes: ['R03'],
-    firstEntry: '2024-08-01',
-    permits: [{ kind: 'blue-card', from: '2024-08-01' }],
-    trips: [],
-    common: {
-      identityEstablished: true,
-      nationalityEstablishedOrNotRequired: true,
-      capableOrRepresented: true,
-      passport: 'valid',
-      entry: 'required-visa-and-disclosed',
-      livelihoodConfirmed: true,
-      insurance: ['statutory'],
-      security: 'no-known-ground',
-      employmentAuthorisedOrNotRequired: true,
-      permanentProfessionalPermissionOrNotRequired: true,
-      knowledgeEvidence: 'school',
-      housing: { authorityAccepted: true },
-    },
-    mobility: { blueCard: { ...active, ...overrides } },
-  }).columns[0].pathways[0];
+const fullRequest = (
+  overrides: Partial<Blue>,
+  simulationDate = day,
+  locale: 'en' | 'zh-CN' = 'zh-CN',
+): DeFullRequest => ({
+  simulationDate,
+  locale,
+  routes: ['R03'],
+  firstEntry: '2024-08-01',
+  permits: [{ kind: 'blue-card', from: '2024-08-01' }],
+  trips: [],
+  common: {
+    identityEstablished: true,
+    nationalityEstablishedOrNotRequired: true,
+    capableOrRepresented: true,
+    passport: 'valid',
+    entry: 'required-visa-and-disclosed',
+    livelihoodConfirmed: true,
+    insurance: ['statutory'],
+    security: 'no-known-ground',
+    employmentAuthorisedOrNotRequired: true,
+    permanentProfessionalPermissionOrNotRequired: true,
+    knowledgeEvidence: 'school',
+    housing: { authorityAccepted: true },
+  },
+  mobility: { blueCard: { ...active, ...overrides } },
+});
+const fullBlue = (...args: Parameters<typeof fullRequest>) =>
+  evaluateGermanyFull(fullRequest(...args)).columns[0].pathways[0];
 
 const employment = {
   firstMonth: '2025-01',
   lastMonth: '2025-10',
   payBand: 'standard' as const,
-  countableAnnualGross: 51000,
+  countableAnnualGross: 56000,
   qualifyingWork: true,
   pensionForSameMonths: true,
 };
@@ -375,7 +382,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       firstMonth: '2024-01',
       lastMonth: '2024-12',
       payBand: 'standard' as const,
-      countableAnnualGross: 51000,
+      countableAnnualGross: 56000,
       qualifyingWork: true,
       pensionForSameMonths: true,
     };
@@ -487,7 +494,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
       const path = fullBlue({
         employment: [{ ...first, historicalPayAccepted }, raised],
         employmentStartedOn: '2024-12-01',
-        countableAnnualGross: 51000,
+        countableAnnualGross: 56000,
       });
       expect(path.checks.find((c) => c.id === 'DE-C19-months')).toMatchObject({
         status: 'MET',
@@ -522,7 +529,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
     expect(differentJobs.earliestDate).toBe('2027-01-01');
     const payCut = fullBlue({
       employment: [
-        { ...first, lastMonth: '2024-12', countableAnnualGross: 51000 },
+        { ...first, lastMonth: '2024-12', countableAnnualGross: 56000 },
         { ...first, firstMonth: '2025-01' },
         raised,
       ],
@@ -603,7 +610,7 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
           {
             employmentStartedOn: start,
             employment: periods,
-            countableAnnualGross: 51000,
+            countableAnnualGross: 56000,
           },
           date,
         );
@@ -998,7 +1005,120 @@ describe('Blue Card employment and pay, § 18c(2), § 18g', () => {
     expect(blue('C21-pay', { ...active, countableAnnualGross: 50699.99 })).toBe(
       'NOT_MET',
     );
-    expect(blue('C21-pay', active, '2027-01-01')).toBe('UNKNOWN');
+  });
+
+  test('2027 floors are the statutory shares of that year’s contribution ceiling', () => {
+    const { pensionCeiling, blueCardCeilingShares, ...v } =
+      germanyFull2026_11.values;
+    for (const year of ['2026', '2027'] as const)
+      for (const [pay, share] of [
+        [v.blueCardStandardPay, blueCardCeilingShares.value.standard],
+        [v.blueCardReducedPay, blueCardCeilingShares.value.reduced],
+        [v.initialSkilledPay, v.initialSkilledSalary.value.ceilingShare],
+      ] as const)
+        expect(pay.value[year]).toBeCloseTo(
+          pensionCeiling.value[year] * share,
+          6,
+        );
+    const reduced = { employmentAgencyApproved: true, isco: '2111' };
+    for (const [fields, date, expected] of [
+      [{ countableAnnualGross: 50700 }, '2026-12-31', 'MET'],
+      [{ countableAnnualGross: 50700 }, '2027-01-01', 'NOT_MET'],
+      [{ countableAnnualGross: 53099.99 }, '2027-01-01', 'NOT_MET'],
+      [{ countableAnnualGross: 53100 }, '2027-01-01', 'MET'],
+      [{ ...reduced, countableAnnualGross: 48108.59 }, '2027-01-01', 'NOT_MET'],
+      [{ ...reduced, countableAnnualGross: 48108.6 }, '2027-01-01', 'MET'],
+      [{ countableAnnualGross: 60000 }, '2028-01-01', 'UNKNOWN'],
+      [{ recognisedQualification: false }, '2028-01-01', 'NOT_MET'],
+    ] as const)
+      expect(
+        blue('C21-pay', { ...active, ...fields }, date),
+        `${JSON.stringify(fields)} ${date}`,
+      ).toBe(expected);
+    const pay = (date: string) =>
+      mobilityChecks(
+        'R03',
+        request({ blueCard: { ...active, countableAnnualGross: 53100 } }, date),
+      ).find((c) => c.id === 'DE-C21-pay')!.explanation;
+    expect(pay('2027-01-01')).toContain('一般 €53,100，低档 €48,108.60');
+    expect(pay('2027-01-01')).toContain('年度公告尚未见到');
+    expect(pay('2026-12-31')).not.toContain('公告');
+  });
+
+  test('a date after the turn of the year needs the 2027 floor, with the reason stated', () => {
+    const job = {
+      ...employment,
+      firstMonth: '2025-05',
+      lastMonth: '2026-11',
+      startedOn: '2025-05-01',
+    };
+    const run = (
+      gross: number,
+      extra: Partial<Blue> = {},
+      date = '2026-12-22',
+      locale: 'en' | 'zh-CN' = 'zh-CN',
+    ) => {
+      const path = fullBlue(
+        {
+          countableAnnualGross: gross,
+          employment: [{ ...job, countableAnnualGross: gross }],
+          ...extra,
+        },
+        date,
+        locale,
+      );
+      return {
+        status: path.status,
+        date: path.earliestDate,
+        months: path.checks.find((c) => c.id === 'DE-C19-months')!,
+      };
+    };
+    // On the 2026 evaluation date €51,000 meets the pay condition, but no
+    // month of 2027 does.
+    const short = run(51000);
+    expect(short).toMatchObject({ status: 'NOT_MET', date: undefined });
+    expect(short.months.explanation).toContain(
+      '2027 年须达到 €53,100（低档 €48,108.60）才能继续计入',
+    );
+    expect(short.months.explanation).toContain('工资提高后');
+    expect(short.months.sources).toContainEqual({
+      srcId: 'SRC-107',
+      locator: 'Nr. 18c.2.1.2, pp117–118',
+    });
+    expect(run(51000, {}, '2026-12-22', 'en').months.explanation).toContain(
+      'only once it reaches €53,100 (€48,108.60 for the reduced band)',
+    );
+    for (const gross of [53100, 60000]) {
+      const kept = run(gross);
+      expect(kept).toMatchObject({ status: 'FUTURE', date: '2027-02-01' });
+      expect(kept.months.explanation).not.toContain('须达到');
+    }
+    // A recorded raise from January brings the date back.
+    expect(
+      run(51000, {
+        employment: [
+          { ...job, countableAnnualGross: 51000 },
+          {
+            ...job,
+            firstMonth: '2027-01',
+            lastMonth: '2027-01',
+            countableAnnualGross: 53100,
+          },
+        ],
+      }),
+    ).toMatchObject({ status: 'FUTURE', date: '2027-02-01' });
+    // A total of months, without payslips, follows the same rule.
+    const total = (gross: number, months: number) =>
+      evaluateGermanyFull({
+        ...fullRequest({ countableAnnualGross: gross }, '2026-12-22'),
+        blueCardEmploymentMonths: months,
+      }).columns[0].pathways[0];
+    expect(total(51000, 19)).toMatchObject({ status: 'NOT_MET' });
+    expect(total(51000, 19).earliestDate).toBeUndefined();
+    expect(total(53100, 19)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-02-22',
+    });
   });
 
   test('2026 reduced band and approval, shortage ISCO and graduation limits', () => {

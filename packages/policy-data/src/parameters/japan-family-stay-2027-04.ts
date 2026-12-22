@@ -4,7 +4,7 @@ const table = '別表第一の四「家族滞在」下欄';
 const studentCourseTable = '本則の表「家族滞在」、「留学」第1号イ・ロ・ハ';
 
 export const japanFamilyStay2027_04 = {
-  asOf: '2026-12-01',
+  asOf: '2026-12-21',
   effectiveFrom: japanRevocation2027_04.values.effectiveFrom,
   simultaneousCoeSource: {
     srcId: 'SRC-673',

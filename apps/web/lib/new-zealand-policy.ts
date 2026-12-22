@@ -397,6 +397,10 @@ const [set] = newZealandRuleSets;
 export const newZealandPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
+  uncheckedSites: [
+    { site: 'www.govt.nz', checkedOn: '2026-12-07' },
+    { site: 'www.legislation.govt.nz', checkedOn: '2026-12-01' },
+  ],
   pathways: engine.pathways,
   parameters: { [set.id]: full },
   rules: { [set.id]: engine.rules },

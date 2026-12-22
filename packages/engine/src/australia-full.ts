@@ -919,9 +919,18 @@ function assess(
       trusted &&
       trusted.checks.length > 0 &&
       (id !== 'AU-CITIZENSHIP' || generalResidence);
+    // The points test changes between the simulation date and the projected one.
+    const { newTestFrom } = policy.values.skilledPointsReform.value;
+    const newTestThen =
+      (id === 'AU-189-PT' || id === 'AU-190') &&
+      status === 'UNKNOWN' &&
+      due !== undefined &&
+      r.simulationDate < newTestFrom &&
+      newTestFrom <= due;
     const pendingDetails = [
       ...new Set([
         ...checks.flatMap((c) => c.pendingDetails ?? []),
+        ...(newTestThen ? ['PD-665'] : []),
         ...(trusted &&
         trusted.checks.length &&
         (id === 'AU-186-TRT' || generalResidence)
@@ -943,6 +952,13 @@ function assess(
         L(
           `按现有记录，时间条件的预计满期日为 ${due}。其余条件须另行满足。`,
           `The projected time milestone is ${due} on the supplied history. The remaining conditions must also be met.`,
+        ),
+      );
+    if (newTestThen)
+      assumptions.push(
+        L(
+          `${due} 递交的申请按新打分表计分（${newTestFrom} 起适用），新表的及格分尚未公布，因此还不能推算何时满足全部条件。`,
+          `An application lodged on ${due} is scored under the new points test, which applies from ${newTestFrom}. Its pass mark has not been published, so the day every requirement is met cannot be projected yet.`,
         ),
       );
     if (generalResidence && trusted?.pendingDetails?.includes('PD-084'))

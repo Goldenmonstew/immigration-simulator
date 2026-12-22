@@ -345,13 +345,20 @@ export const unitedStatesFullSources = {
     usc('SRC-299', '1304', '(e)'),
     source(
       'SRC-299',
-      '8 CFR 264.1; Alien Registration Requirement, Who Must Register and What to Do',
+      '8 CFR 264.1; Alien Registration Requirement, Who Must Register?; What to Expect After Registering, Criminal Penalties for Failure to Carry Evidence of Registration',
       'https://www.uscis.gov/alienregistration',
     ),
   ],
   address: [
     usc('SRC-299', '1305', '(a)'),
     source('SRC-299', '8 CFR 264.5(b), 265.1'),
+  ],
+  addressPenalty: [
+    source(
+      'SRC-299',
+      'Alien Registration Requirement, What to Expect After Registering, Address Updates',
+      'https://www.uscis.gov/alienregistration',
+    ),
   ],
   seekingAdmission: [usc('SRC-079', '1101', '(a)(13)(C)')],
   removal: [usc('SRC-301', '1227', '(a)')],
@@ -853,7 +860,7 @@ const parameter = <T>(value: T, sources: SourceRef[]): Parameter<T> => ({
 });
 
 export const unitedStatesFull2026_11 = {
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   values: {
     englishExemptions: parameter(
       [
@@ -915,15 +922,18 @@ export const unitedStatesFull2026_11 = {
     ),
     natoServiceMonths: parameter(18, s.militaryBars),
     denaturalizationInquiryYears: parameter(10, s.district),
+    // The $100, $1,000 and $200 maximum fines in 8 U.S.C. 1304(e) and 1306
+    // have been superseded by the general fine provisions. The fines here and
+    // in `address` follow the USCIS page.
     registration: parameter(
       {
         carryAge: 18,
         renewAge: 14,
         reRegisterDays: 30,
         stayDays: 30,
-        carryFineUsd: 100,
+        carryFineUsd: 5000,
         carryJailDays: 30,
-        registrationFineUsd: 1000,
+        registrationFineUsd: 5000,
         registrationJailMonths: 6,
       },
       s.registration,
@@ -935,10 +945,10 @@ export const unitedStatesFull2026_11 = {
         renewalMonths: 6,
         cardYears: 10,
         expiresBeforeAge: 16,
-        fineUsd: 200,
+        fineUsd: 5000,
         jailDays: 30,
       },
-      [...s.address, ...s.sponsor],
+      [...s.address, ...s.addressPenalty, ...s.sponsor],
     ),
     deportability: parameter(
       { cimtYears: 5, witnessYears: 10, cimtSentenceMonths: 12 },

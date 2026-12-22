@@ -378,7 +378,7 @@ test('settling uses the engine’s assessment and the scheduled fee', () => {
 
 test('a year without a published Blue Card pay threshold leaves that check to the office too', () => {
   const state = certified(settle(de.newGame('bluecard', 5, 'en')));
-  state.date = '2027-03-01';
+  state.date = '2028-03-01';
   state.timeline.blueCardEmploymentMonths = 25;
   state.result = de.deRules.evaluate(state);
   const settlement = pathway(state, 'settle');

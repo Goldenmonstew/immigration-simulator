@@ -138,6 +138,60 @@ const probes: AuFullRequest[] = [
     trips: [],
     citizenship: { bornInAustraliaOrFormerCitizen: 'born-in-australia' },
   },
+  // Lodged under reg 2.31, after a change of relationship ended the partner
+  // points in the invited score.
+  {
+    simulationDate:
+      australiaFull2026_11.values.skilledPointsReform.value.invitationDayFrom,
+    pathways: ['AU-189-PT', 'AU-190'],
+    dateOfBirth: '1995-01-01',
+    english: { passport: 'GB', test: 'none' },
+    skills: {
+      invitations: Object.fromEntries(
+        ['AU-189-PT', 'AU-190'].map((id) => [
+          id,
+          {
+            issued: '2026-12-01',
+            deadline: '2027-01-30',
+            score: 65,
+            partnerPointsLost: true,
+          },
+        ]),
+      ),
+      nomination: 'withdrawn',
+      points: {
+        overseasMonths: 60,
+        australianMonths: 0,
+        professionalMonths: 0,
+        education: 'bachelor',
+        specialistStudyYears: 0,
+        australianStudy: { qualifying: false },
+        communityLanguageCredential: false,
+        partner: 'none',
+      },
+    },
+  },
+  // Awaiting an invitation under the points test for lodgements from
+  // 2027-07-01, with every answer it reads.
+  {
+    simulationDate:
+      australiaFull2026_11.values.skilledPointsReform.value.newTestFrom,
+    pathways: ['AU-189-PT', 'AU-190'],
+    dateOfBirth: '1995-01-01',
+    english: { passport: 'GB', test: 'none' },
+    skills: {
+      invitations: { 'AU-189-PT': 'awaiting', 'AU-190': 'awaiting' },
+      nomination: 'awaiting',
+      points: {
+        skillLevel1Months: 24,
+        skillLevel2Months: 0,
+        education: 'bachelor',
+        australianStudy: { qualifying: false },
+        communityLanguageCredential: false,
+        partnerAtInvitation: 'notIncluded',
+      },
+    },
+  },
 ];
 
 const extraSources: Record<string, SourceRef[]> = {

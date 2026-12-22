@@ -13,7 +13,7 @@ const constitution = (locator: string): SourceRef => ({
 const v = base.values;
 
 export const malaysiaA1752 = {
-  asOf: '2026-11-29',
+  asOf: '2026-12-21',
   ruleSetId: 'my.constitution-amendment-2025',
   basedOn: base.ruleSetId,
   values: {

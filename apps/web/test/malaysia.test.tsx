@@ -2862,7 +2862,8 @@ test.each(['zh-CN', 'en'] as const)(
     expect(html).toContain(
       t('my.policy.change.amendmentColumn', locale).replaceAll('"', '&quot;'),
     );
-    expect(html).toContain(`data-policy-change="${malaysiaA1752.asOf}"`);
+    // The day the results page gained this column, not the source check date.
+    expect(html).toContain('data-policy-change="2026-11-29"');
     for (const id of ['SRC-501', 'SRC-502'])
       expect(html).toContain(`data-source="${id}"`);
     expect(my.policy.rules[AMENDMENT].map((rule) => rule.id)).toEqual(

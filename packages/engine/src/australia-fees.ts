@@ -1,7 +1,7 @@
 import {
   auCharges as charges,
+  auFeesFirstCheckedOn,
   auPublicCriteria,
-  australiaFull2026_11,
 } from '@uk-immigration/policy-data/australia';
 import { australiaNamedPathways, checker } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
@@ -104,7 +104,7 @@ function citizenshipBudget(r: AuFullRequest) {
   // Items 7–8 can apply even without a prior test. The questionnaire does
   // not establish the refusal ground or either of the reapplication deadlines.
   const possibleFreeReapplication =
-    r.simulationDate > australiaFull2026_11.asOf &&
+    r.simulationDate > auFeesFirstCheckedOn &&
     total !== undefined &&
     total !== 0;
   const adviceZh = possibleFreeReapplication
@@ -337,9 +337,7 @@ export function australiaPartnerStandardFeeField(
 }
 
 function inFeeVerificationExtension(date: IsoDate) {
-  return (
-    date > australiaFull2026_11.asOf && date <= charges.verifiedThrough.value
-  );
+  return date > auFeesFirstCheckedOn && date <= charges.verifiedThrough.value;
 }
 
 function currentBudget(
@@ -545,7 +543,7 @@ export function feeChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
   const asOf = charges.verifiedThrough.value;
   const historical = date < from;
   const projected = date > asOf;
-  const afterOriginalCutoff = date > australiaFull2026_11.asOf;
+  const afterOriginalCutoff = date > auFeesFirstCheckedOn;
   return currentBudget(id, r, date).map((check) => {
     const en = r.locale === 'en';
     const timing = historical

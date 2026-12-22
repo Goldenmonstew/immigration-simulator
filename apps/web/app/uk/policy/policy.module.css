@@ -16,6 +16,9 @@
 .announcedCard {
   border-top-color: #b58800;
 }
+.date {
+  white-space: nowrap;
+}
 .sources {
   display: flex;
   flex-wrap: wrap;

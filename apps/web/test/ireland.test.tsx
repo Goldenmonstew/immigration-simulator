@@ -42,7 +42,10 @@ import type { Question } from '../lib/machine';
 import { readPageResult } from '../lib/page-result';
 import { decodeDraft, encodeDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
-import { irelandFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  irelandFull2026_11,
+  irelandGeneralScheme2026,
+} from '@uk-immigration/policy-data';
 
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('next/navigation')>()),
@@ -2566,8 +2569,8 @@ test('task 151: the result has a current law column and a draft bill column, eac
   expect(html).toContain(t('policy.CURRENT_LAW'));
   expect(html).toContain(t('ie.result.draftBillNotice'));
   expect(html).toContain(t('ie.policy.rule.draftAbsences'));
-  expect(result.policyAsOf).toBe('2026-11-29');
-  expect(html).toContain('2026-11-29');
+  expect(result.policyAsOf).toBe(irelandGeneralScheme2026.asOf);
+  expect(html).toContain(`dateTime="${result.policyAsOf}"`);
   expect(html).toContain('id="ie.general-scheme-2026-09-heading"');
   const en = render(
     <ResultView country={ie} result={ie.run(spouse, 'en')} draft={spouse} />,
@@ -2753,9 +2756,9 @@ test('task 151: the comparison updates both columns', () => {
   const later = ie.whatif.apply(draft, { ...knobs, simulationDate: '2028-11-23' });
   const before = ie.run(draft, 'zh-CN');
   const after = ie.run(later, 'zh-CN');
-  expect(before.policyAsOf).toBe('2026-11-29');
+  expect(before.policyAsOf).toBe(irelandGeneralScheme2026.asOf);
   expect(after.policyAsOf).toBe(before.policyAsOf);
-  expect(render(<WhatIfView country={ie} draft={draft} />)).toContain('2026-11-29');
+  expect(render(<WhatIfView country={ie} draft={draft} />)).toContain(`dateTime="${before.policyAsOf}"`);
   expect(after.columns.map(({ id }) => id)).toEqual(
     before.columns.map(({ id }) => id),
   );

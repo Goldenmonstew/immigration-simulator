@@ -9,6 +9,26 @@ const brandenburgMonthAndYear = new Intl.DateTimeFormat('en-GB', {
   timeZone: 'UTC',
 }).format(new Date(`${brandenburgStart}-01T00:00:00Z`));
 
+const {
+  pensionCeiling,
+  blueCardStandardPay,
+  blueCardReducedPay,
+  initialSkilledPay,
+  initialSkilledSalary,
+} = germanyFull2026_11.values;
+const euro = (amount: number) =>
+  '€' +
+  amount.toLocaleString('en', {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  });
+const pay2027 = {
+  ceiling: euro(pensionCeiling.value['2027']),
+  standard: euro(blueCardStandardPay.value['2027']),
+  reduced: euro(blueCardReducedPay.value['2027']),
+  skilled: euro(initialSkilledPay.value['2027']),
+  age: initialSkilledSalary.value.age,
+};
+
 export const zhCN = {
   'de.policy.pageTitle': '德国政策依据',
   'de.policy.skilledChange': '技术人员定居年限与养老缴费期下调',
@@ -25,6 +45,8 @@ export const zhCN = {
   'de.policy.protectionNoticeChange': '难民定居的 BAMF 机关间通知条件修订',
   'de.policy.protectionNoticeSummary':
     'BGBl. 2026 I Nr. 111 修订 AufenthG § 26 Abs. 3，自 2026-06-12 起区分难民定居普通档与加速档对 BAMF 剥夺（Entzug）、废止与撤回通知的核查标准。',
+  'de.policy.pay2027Change': '2027 年蓝卡与首次技术许可的工资线上调',
+  'de.policy.pay2027Summary': `2027 年一般养老保险缴费上限为每年 ${pay2027.ceiling}。按 § 18g 与 § 18 Abs. 2 规定的比例，蓝卡年薪门槛为 ${pay2027.standard}，低档 ${pay2027.reduced}；年满 ${pay2027.age} 岁首次申请技术许可的年薪线为 ${pay2027.skilled}。这些数额按法律比例算出，内政部的 2027 年公告尚未见到。年薪达到 2026 年门槛、没有达到 2027 年门槛的，2027 年起的月份不计入蓝卡定居所需月数，推算的日期会改变或暂不给出。`,
   'de.whatif.date': '模拟日期',
   'de.whatif.noTrips': '假设居留期间没有出境记录',
   'de.whatif.dateHint':
@@ -76,6 +98,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Revised BAMF notification rules for refugee settlement',
   'de.policy.protectionNoticeSummary':
     'BGBl. 2026 I Nr. 111 amended AufenthG § 26 Abs. 3 from 2026-06-12, distinguishing ordinary and accelerated refugee settlement checks for BAMF deprivation, revocation and withdrawal notifications.',
+  'de.policy.pay2027Change':
+    'Higher pay lines for the Blue Card and first skilled worker permits in 2027',
+  'de.policy.pay2027Summary': `The general pension contribution ceiling is ${pay2027.ceiling} a year for 2027. At the shares set in § 18g and § 18 Abs. 2, the Blue Card pay thresholds are ${pay2027.standard} and, in the reduced band, ${pay2027.reduced}. The salary line for a first skilled worker permit from age ${pay2027.age} is ${pay2027.skilled} a year. These amounts are worked out from the statutory shares; the Interior Ministry’s 2027 notice has not been seen yet. If pay meets the 2026 threshold but not the 2027 one, months from 2027 do not count towards Blue Card settlement, and the projected date changes or is withheld.`,
   'de.whatif.date': 'Simulation date',
   'de.whatif.noTrips': 'Assume no trips abroad during residence',
   'de.whatif.dateHint':
@@ -537,12 +562,12 @@ export const germanyParameterText = {
     calendarYear: ['{n}', '{n}'],
     eur: ['€{n}', '€{n}'],
     eurMonth: ['每月 €{n}', '€{n} a month'],
-    eurYear: ['每年 €{n}', '€{n} a year'],
   },
   item: ['项目', 'Item'],
   value: ['数值', 'Value'],
   year: ['年份', 'Year'],
   annualPay: ['税前年薪下限', 'Minimum gross annual salary'],
+  annualCeiling: ['每年上限', 'Annual ceiling'],
   birthYear: ['出生年份', 'Year of birth'],
   addedMonths: ['在 {n} 岁基础上增加', 'Added to age {n}'],
   blueCardTrack: ['就业 {n} 个月档', '{n}-month track'],
@@ -997,8 +1022,6 @@ export const germanyParameterLabels: Record<
       'From this age at first application, salary or pension provision is needed',
       'age',
     ],
-    year: ['工资线年份', 'Threshold year', 'calendarYear'],
-    annualGross: ['税前年薪下限', 'Minimum gross annual salary', 'eur'],
     ceilingShare: [
       '占养老保险缴费上限',
       'Share of the pension contribution ceiling',

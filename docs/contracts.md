@@ -63,6 +63,7 @@ const threshold = es.values.earningsThreshold5Year.value; // 50271, SRC-001 p15/
 ```
 
 - 参数集用 `satisfies ParameterSet` 声明，名字保持字面量类型，拼错直接编译失败。门槛随税制变动时只改参数文件。
+- `asOf` 是政策核对日，页面写作"政策核对截至 D"：在 D 这天，该国结果所依据的登记来源都与官网核对过，变化已处理；例外的官网单独列出（`CountryPolicy.uncheckedSites`），并写上次核对到的日期。`asOf` 只用于显示，不参与规则判断；费用等数额核实到哪天另有参数（如 `auCharges.verifiedThrough`、`caAmountsConfirmedThrough`）。
 - 路线分类在 `policy-data/src/routes.ts`：`ROUTE_GROUPS` 把每条 `Route` 映射到一个或多个 `RouteGroup`（Skilled Worker 同时是 core 和 high talent），`ROUTE_GROUP_SOURCES` 给每组来源。表外路线填 `OTHER`。
 - 数据表在 `policy-data/src/data/`，从包入口导出：
   - `publicFundsBenefits`：`{ publicFunds, notPublicFunds }`，每项 `{ benefitType, name, source }`，来自 SRC-006 各小节。**`benefitType` 命名约定**：SRC-006 上的英文福利名，去掉撇号与括号说明，转大写蛇形（`Universal Credit` → `UNIVERSAL_CREDIT`，`Carer’s Allowance` → `CARERS_ALLOWANCE`，`Statutory Maternity Pay` → `STATUTORY_MATERNITY_PAY`）；原文一条列了两种福利的拆成两项（`CHILD_TAX_CREDIT`、`WORKING_TAX_CREDIT`），英格兰 / 北爱尔兰重复列出的 Social Fund 支付只保留一项；`Job Seekers` / `Jobseeker’s` 统一为 `JOBSEEKERS`，`&` 写作 `AND`；按法条描述的长条目用简称（`COUNCIL_TAX_REDUCTION`、`LOCAL_AUTHORITY_DISCRETIONARY_PAYMENT`、`SCOTTISH_WELFARE_FUND_PAYMENT` 等）。取值以数据表为准。`BenefitEpisode.benefitType` 填这里的值；不在两张表里的值，`ES-PUBLIC-FUNDS` 给 `UNKNOWN`（PD-013）。问卷下拉直接用 `name` 显示。
@@ -1032,7 +1033,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 字段：`PersonTimeline.skilledWorkerFiveYear = { date, refused?, appliedBefore?, careEarnings?, filings? }`。`refused` 是所有递交日共用的一个答复；`appliedBefore`、`careEarnings` 按递交日绑定（任务 189 的写法）：`date` 一组，其余递交日在 `filings`（`{ date, appliedBefore?, careEarnings? }[]`），引擎只读与所核对递交日相同日期的这两项，且只读问卷在模拟日所问的（review221-7、review221-8 起，见下）。`skilledWorkerFiveYearFields(timeline, date)` 是问卷显隐、分享过滤（`activeSkilledWorkerFiveYear`）与引擎共用的判断：主申请人当前为 Skilled Worker、递交日不早于 2027-01-27；`refused` 只在 `CL-SW-ONE-OFF` 会读它时问（见上）；`appliedBefore`、`careEarnings` 只在递交日当天已满 5 年、相应的过渡行可能适用时问。问卷在日期一步显示（主申请人另显示一组），分享校验只接受布尔值与有效日期。
 - 结果页：Skilled Worker 主申请人的现行法律结论由 5 年连续期决定、最早递交日早于 2027-01-27 时，结果提示加 `result.swHc791Notice`（该日起递交适用 HC 791 的新条件，SRC-814 Implementation p6）。
 - Earned Settlement 栏（review215-1 决定 4）：`ES-TRANSITIONAL-CARE-WORKER` 与 `ES-TRANSITIONAL-HEALTH-EDUCATION` 的群体认定按 SW 21.2(a)–(b)：职业为 care worker（此前可为 Table 3／3a）或全为 Table 3a，连续期首段早于截止点即属群体；否则按申请日推断（CoS 签发日或紧接其前的许可起始日不早于截止点为 `FAIL`，其余 `UNKNOWN`）。PD-036、PD-038、PD-039、PD-650 关闭。review215-2：SW 21.2(a) 改按模拟日前 5 年与连续期起点中较晚者截取的合格期认定（与 `CL-SW-FIVE-YEAR` 同一做法）：合格期内有起始日早于截止点的许可即属群体，全部可推定为截止后申请为 `FAIL`，其余 `UNKNOWN`；`UNKNOWN` 且有许可未填 CoS 签发日时，解释提示补填。
-- 政策核对日期：两套英国规则集的 `asOf` 为 2026-12-11（review215-1 决定 3）。
+- 政策核对日期：本任务把两套英国规则集的 `asOf` 改为 2026-12-11（review215-1 决定 3）；以后随每次来源核对更新（`docs/versioning.md` §2）。
 - 任务 221（任务 215 合入后复查）：
   - `skilledWorkerFiveYearFields` 先做 `replaceSuperseded`，问卷、分享过滤、游戏答项与 `evaluate` 读同一组许可（问题 1）。
   - 5 年合格期的组成按 CR 1.1(b)：可从申请日起 28 天内对申请人最有利的一天倒数，逐个可能的起点判断 rows A、B，任一起点适用即适用；靠较晚起点才适用时，`CL-SW-FIVE-YEAR` 的假设写明自哪天起计，出处加 SRC-008 CR 1.1。`skilledWorkerFiling` 的 5 年递交日不通过时，除许可变更日外，也试"5 年合格期移过各变更日"之日（提前 28 天）（问题 2）。

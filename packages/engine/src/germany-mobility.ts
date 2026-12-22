@@ -236,6 +236,9 @@ function payrollPeriods(
     .map((row) => ({ ...row, endedOn: row.job.endedOn }));
 }
 
+// Both pay bands cover the same years.
+const lastPayYear = Object.keys(v.blueCardStandardPay.value).at(-1)!;
+
 function salaryMeets(
   year: string,
   gross: number | undefined,
@@ -615,12 +618,16 @@ function employmentMonths(
         return raises[band].get(month);
     }
     // Project continued qualifying pay beyond published annual floors only as
-    // an assumption for an already qualifying salary, never as historical credit.
+    // an assumption for a salary that also meets the latest published floor,
+    // never as historical credit.
     return forecast &&
       month > period.lastMonth &&
       pay === undefined &&
       month.slice(0, 4) > sim.slice(0, 4)
-      ? salaryMeets(sim.slice(0, 4), period.countableAnnualGross, band)
+      ? all(
+          salaryMeets(sim.slice(0, 4), period.countableAnnualGross, band),
+          salaryMeets(lastPayYear, period.countableAnnualGross, band),
+        )
       : pay;
   }
   const reported = ordered.flatMap(([month, records]) =>
@@ -766,10 +773,12 @@ export function blueTier(req: DeFullRequest): Answer {
     : req.germanB1;
 }
 
-function currentBlueCardPay(req: DeFullRequest): Answer {
+function currentBlueCardPay(
+  req: DeFullRequest,
+  year = req.simulationDate.slice(0, 4),
+): Answer {
   const b = req.mobility?.blueCard ?? {};
   const p = v.blueCardJob.value;
-  const year = req.simulationDate.slice(0, 4);
   const shortage =
     b.isco === undefined
       ? undefined
@@ -821,6 +830,39 @@ function currentBlueCardPay(req: DeFullRequest): Answer {
     ),
   );
   return any(standard, reduced);
+}
+
+/**
+ * The first later year whose published floor the current pay misses, when
+ * that keeps the months from giving `date`. Every counted month and the
+ * decision itself need the floor of their own year (BMI Nr. 18c.2.1.2).
+ */
+export function blueCardPayGap(req: DeFullRequest, date?: IsoDate) {
+  if (currentBlueCardPay(req) !== true) return undefined;
+  const year = Object.keys(v.blueCardStandardPay.value).find(
+    (y) =>
+      y > req.simulationDate.slice(0, 4) &&
+      currentBlueCardPay(req, y) === false,
+  );
+  // Itemised payslips are already projected on each year's own floor. A
+  // total of months is not.
+  const withheld = req.mobility?.blueCard?.employment
+    ? !date
+    : !!date && !!year && date.slice(0, 4) >= year;
+  return withheld ? year : undefined;
+}
+
+const euro = (amount: number) =>
+  '€' +
+  amount.toLocaleString('en', {
+    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
+  });
+
+/** Both pay floors of a year, for explanations. */
+export function blueCardFloors(year: string) {
+  const standard: Record<string, number> = v.blueCardStandardPay.value;
+  const reduced: Record<string, number> = v.blueCardReducedPay.value;
+  return { standard: euro(standard[year]), reduced: euro(reduced[year]) };
 }
 
 export function blueCardTimeInputs(req: DeFullRequest) {
@@ -923,6 +965,19 @@ function blueCardChecks(
         `核实工作、职业许可与当前状态。首 ${p.jobChangeMonths} 个月换岗可被暂停 ${p.suspensionDays} 天。`,
         `Check the job, licence and current decision. During the first ${p.jobChangeMonths} months a job change can be suspended for ${p.suspensionDays} days.`,
       ];
+  // The ministry's yearly notice repeats the statutory shares. Say so while
+  // the floors of the decision year rest on those shares alone.
+  const year = req.simulationDate.slice(0, 4);
+  const floors =
+    decisionPay !== undefined &&
+    year > v.blueCardNoticeThrough.value &&
+    year <= lastPayYear
+      ? blueCardFloors(year)
+      : undefined;
+  const payNote: [string, string] | undefined = floors && [
+    `按 ${year} 年门槛核对：一般 ${floors.standard}，低档 ${floors.reduced}。两者按 § 18g 规定的比例与当年养老保险缴费上限算出，内政部的年度公告尚未见到。`,
+    `Checked against the ${year} thresholds: ${floors.standard} standard, ${floors.reduced} reduced. Both are the shares in § 18g of that year’s pension contribution ceiling. The Interior Ministry’s yearly notice has not been seen yet.`,
+  ];
   const c = req.locale;
   return [
     check(
@@ -998,6 +1053,7 @@ function blueCardChecks(
         ...v.blueCardJob.sources,
       ],
       'PD-350',
+      payNote,
     ),
   ];
 }

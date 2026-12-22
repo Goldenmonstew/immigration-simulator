@@ -14,6 +14,10 @@ const stAG = (locator: string, section: string): SourceRef => ({
   locator,
   url: `https://www.gesetze-im-internet.de/stag/__${section}.html`,
 });
+const ceiling2027: SourceRef = {
+  srcId: 'SRC-425',
+  locator: 'SVBezGrV 2027 § 5 Abs. 1 Nr. 1, § 6 (p2)',
+};
 
 export const germany2026_11 = {
   asOf: '2026-11-22',
@@ -259,9 +263,13 @@ export const germany2026_11 = {
   values: Record<string, Parameter<number | string | Record<string, number>>>;
 };
 
+// The first day Berlin's benefit share for refugees and the reduced fee for a
+// German's child are confirmed for. Earlier dates stay open.
+export const dePracticeConfirmedFrom = '2026-11-23';
+
 export const germanyFull2026_11 = {
   ruleSetId: 'de.current-law-2026-11',
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   values: {
     ...germany2026_11.values,
     monthlyNeeds2026: {
@@ -280,13 +288,17 @@ export const germanyFull2026_11 = {
         },
       ],
     },
-    pensionCeiling2026: {
-      value: 101400,
+    // Annual contribution ceiling of the general pension insurance. The Blue
+    // Card and first-permit salary lines below are statutory shares of it.
+    pensionCeiling: {
+      value: { '2026': 101400, '2027': 106200 },
       sources: [
         { srcId: 'SRC-425', locator: 'SVBezGrV 2026 § 4 Abs. 1–2, § 5' },
+        ceiling2027,
         { srcId: 'SRC-436', locator: 'SGB VI §§ 159–160' },
       ],
     },
+    pensionCeiling2027From: { value: '2027-01-01', sources: [ceiling2027] },
     monthlyNeedsYear: {
       value: '2026',
       sources: [{ srcId: 'SRC-426', locator: 'RBSFV 2026 § 2' }],
@@ -571,13 +583,14 @@ export const germanyFull2026_11 = {
       ],
     },
     blueCardStandardPay: {
-      value: { '2024': 45300, '2025': 48300, '2026': 50700 },
+      value: { '2024': 45300, '2025': 48300, '2026': 50700, '2027': 53100 },
       sources: [
         aufenthG('§ 18g Abs. 1 Satz 1, Abs. 7', '18g'),
         {
           srcId: 'SRC-425',
           locator: 'SVBezGrV 2024 § 4 Abs. 1 Nr. 1; SVBezGrV 2026 § 4 Abs. 1',
         },
+        ceiling2027,
         {
           srcId: 'SRC-420',
           locator: 'BAnz AT 04.12.2024 B2, 18.12.2025 B3, jeweils p1',
@@ -585,15 +598,26 @@ export const germanyFull2026_11 = {
       ],
     },
     blueCardReducedPay: {
-      value: { '2024': 41041.8, '2025': 43759.8, '2026': 45934.2 },
+      value: {
+        '2024': 41041.8,
+        '2025': 43759.8,
+        '2026': 45934.2,
+        '2027': 48108.6,
+      },
       sources: [
         aufenthG('§ 18g Abs. 1 Satz 2, Abs. 2 Nr. 1, Abs. 7', '18g'),
         { srcId: 'SRC-425', locator: 'SVBezGrV 2024 § 4 Abs. 1 Nr. 1' },
+        ceiling2027,
         {
           srcId: 'SRC-420',
           locator: 'BAnz AT 04.12.2024 B2, 18.12.2025 B3, jeweils p1',
         },
       ],
+    },
+    // The last year whose floors the Interior Ministry's notice confirms.
+    blueCardNoticeThrough: {
+      value: '2026',
+      sources: [{ srcId: 'SRC-420', locator: 'BAnz AT 18.12.2025 B3, p1' }],
     },
     blueCardJob: {
       value: {
@@ -784,10 +808,15 @@ export const germanyFull2026_11 = {
       sources: [aufenthG('§ 19c Abs. 4 Satz 3', '19c')],
     },
     initialSkilledSalary: {
-      value: { age: 45, year: 2026, annualGross: 55770, ceilingShare: 0.55 },
+      value: { age: 45, ceilingShare: 0.55 },
+      sources: [aufenthG('§ 18 Abs. 2 Satz 1 Nr. 5, Sätze 2–3', '18')],
+    },
+    initialSkilledPay: {
+      value: { '2026': 55770, '2027': 58410 },
       sources: [
         aufenthG('§ 18 Abs. 2 Satz 1 Nr. 5, Sätze 2–3', '18'),
         { srcId: 'SRC-425', locator: 'BAnz AT 18.12.2025 B2 p.1' },
+        ceiling2027,
       ],
     },
     initialEntrepreneurPensionAge: {

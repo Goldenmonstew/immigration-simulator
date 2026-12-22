@@ -7,6 +7,7 @@ import {
 } from '@uk-immigration/engine/australia';
 import {
   auCharges,
+  auFeesFirstCheckedOn,
   australiaFull2026_11,
 } from '@uk-immigration/policy-data/australia';
 import { expect, test, vi } from 'vitest';
@@ -2243,9 +2244,10 @@ const filled = (history: object, pick: (values: unknown[]) => unknown) =>
     (draft, { path, values }) => setAt(draft, path, pick(values)),
     { ...create(), ...history } as AustraliaDraft,
   );
-// After the policy date, up to the day fees were verified through, 189 and
-// 190 also read the Functional English answers for the second instalment,
-// and the partner pathway the standard fee confirmation for its lodgement.
+// After the fee tables were first checked, up to the day they were verified
+// through, 189 and 190 also read the Functional English answers for the second
+// instalment, and the partner pathway the standard fee confirmation for its
+// lodgement.
 const extension = auCharges.verifiedThrough.value;
 const extended = filled(
   { ...temporaryHistory, simulationDate: extension },
@@ -2259,6 +2261,19 @@ const feeExtension: AustraliaDraft = {
   partnerApplication: { ...extended.partnerApplication!, lodged: extension },
   fees: { ...extended.fees, partnerOffshoreStandardFeeConfirmedOn: extension },
 };
+// The points test from 1 July 2027, with the study its regional answer needs.
+const newPointsTest: AustraliaDraft = setAt(
+  filled(
+    {
+      ...temporaryHistory,
+      simulationDate:
+        australiaFull2026_11.values.skilledPointsReform.value.newTestFrom,
+    },
+    (v) => v.at(-1),
+  ),
+  ['skills', 'points', 'australianStudy'],
+  { qualifying: true, academicYears: 2, calendarMonths: 16 },
+);
 const almostNoAnswers: AustraliaDraft = {
   ...create(),
   ...temporaryHistory,
@@ -2269,6 +2284,7 @@ const baseDrafts: [string, AustraliaDraft][] = [
   ['every answer, temporary visas', filled(temporaryHistory, (v) => v[0])],
   ['every answer, permanent visa', filled(permanentHistory, (v) => v.at(-1))],
   ['every answer, fee verification extension', feeExtension],
+  ['every answer, new points test', newPointsTest],
   ['almost no answers', almostNoAnswers],
   // Empty lists and nomination list, null dates and literal answers.
   [
@@ -2314,7 +2330,7 @@ const assessed = (draft: AustraliaDraft) =>
   JSON.stringify(evaluateAustraliaFull(australiaRequest(draft, 'en')));
 
 test('the fee verification extension draft reaches the answers read only then', () => {
-  expect(extension > australiaFull2026_11.asOf).toBe(true);
+  expect(extension > auFeesFirstCheckedOn).toBe(true);
   const result = (draft: AustraliaDraft, id: AuFullPathId) =>
     assessed(webDraft(draft, id));
   for (const id of ['AU-189-PT', 'AU-190'] as const)

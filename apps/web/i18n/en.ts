@@ -406,6 +406,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'policyPage.title': 'Policy basis',
   'policyPage.notDisplayed': 'Not shown on the results page',
   'policyPage.ruleSets': 'Rule sets',
+  'policyPage.uncheckedSites':
+    'Official sites that could not be checked automatically on that date',
+  'policyPage.lastChecked': 'last checked',
   'policyPage.parameters': 'Parameters',
   'policyPage.name': 'Name',
   'policyPage.value': 'Value',
@@ -474,6 +477,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'home.disclaimer':
     'Based on the information you entered, these rules may be relevant. This simulator provides general policy information and hypothetical scenario modelling. It does not determine your legal immigration status, is not immigration or legal advice, and does not guarantee the outcome of an application.',
   'policy.asOf': 'Policy checked as of',
+  'policy.exceptSites': 'except some official sites',
   'policy.LAW': 'Current law',
   'policy.ANNOUNCED': 'Announced reforms',
   'policy.CURRENT_LAW': 'Current law',

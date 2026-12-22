@@ -1,4 +1,5 @@
 import {
+  caAmountsConfirmedThrough,
   canadaFull2026_11 as ca,
   canadaSourcePages as pages,
 } from '@uk-immigration/policy-data/canada';
@@ -273,7 +274,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
   const matches = (income: number | undefined, min: number | undefined) =>
     min === undefined || income === undefined ? undefined : income >= min;
   const fedIncome =
-    date.slice(0, 4) === ca.asOf.slice(0, 4)
+    date.slice(0, 4) === caAmountsConfirmedThrough.slice(0, 4)
       ? any(
           matches(household?.eligibleNoaIncome, fedThreshold),
           matches(household?.eligibleLastYearIncome, fedThreshold),

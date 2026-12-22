@@ -1,5 +1,6 @@
 'use client';
 
+import { Fragment } from 'react';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ruleSetStatusText } from './policy-status';
 import { SourceCitation } from './source-citation';
@@ -171,6 +172,7 @@ export function PolicyPage({
     rules,
     changelog,
     sourceUrls,
+    uncheckedSites,
   } = country.policy;
   const { t, locale } = useTranslation();
   const p = punct(locale);
@@ -219,6 +221,24 @@ export function PolicyPage({
             </article>
           ))}
         </div>
+        {uncheckedSites && (
+          <p id="unchecked-sites" className={site.afterCards}>
+            {t('policyPage.uncheckedSites')}
+            {p.colon}
+            {uncheckedSites.map(({ site: host, checkedOn }, index) => (
+              <Fragment key={host}>
+                {index > 0 && p.list}
+                {host}
+                {p.openParen}
+                {t('policyPage.lastChecked')}{' '}
+                <time className={styles.date} dateTime={checkedOn}>
+                  {checkedOn}
+                </time>
+                {p.closeParen}
+              </Fragment>
+            ))}
+          </p>
+        )}
       </section>
       {pathways && (
         <section className={site.section} aria-labelledby="pathways-heading">

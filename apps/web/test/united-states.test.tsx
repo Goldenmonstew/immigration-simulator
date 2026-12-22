@@ -1797,6 +1797,23 @@ test('the policy page shows nested parameters by meaning and keeps years ungroup
   }
 });
 
+test('the policy table gives the current maximum registration fines and cites the USCIS page', () => {
+  const html = render(<UnitedStatesPolicyPage />, 'en');
+  for (const [name, fines, heading] of [
+    [
+      'registration',
+      ['carryFineUsd', 'registrationFineUsd'],
+      'Criminal Penalties for Failure to Carry Evidence of Registration',
+    ],
+    ['address', ['fineUsd'], 'Address Updates'],
+  ] as const) {
+    const row = html.split(`data-parameter="${name}"`)[1].split('</tr>')[0];
+    for (const fine of fines) expect(row).toContain(`${fine} 5,000, `);
+    expect(row).toContain('href="https://www.uscis.gov/alienregistration"');
+    expect(row).toContain(heading);
+  }
+});
+
 test('task 166: the EB-5 policy note distinguishes postmarks and annual regional center fees', () => {
   const en = render(<UnitedStatesPolicyPage />, 'en');
   const zh = render(<UnitedStatesPolicyPage />, 'zh-CN');

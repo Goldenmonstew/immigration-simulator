@@ -1,4 +1,5 @@
 import {
+  caAmountsConfirmedThrough,
   canadaFull2026_11 as ca,
   canadaSourcePages as pages,
 } from '@uk-immigration/policy-data/canada';
@@ -607,7 +608,7 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
   const fee =
     a.region === undefined ||
     provincialDate < on.eoiOpens ||
-    provincialDate > ca.asOf
+    provincialDate > caAmountsConfirmedThrough
       ? undefined
       : a.region === 'gta'
         ? on.gtaFee

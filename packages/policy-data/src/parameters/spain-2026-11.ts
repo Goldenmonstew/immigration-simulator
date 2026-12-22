@@ -365,7 +365,7 @@ const mobilityValues = {
 
 export const spainFull2026_11 = {
   ruleSetId: 'es.current-law',
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   values: {
     ...spain2026_11.values,
     ...nationalityValues,
