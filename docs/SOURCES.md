@@ -4164,10 +4164,11 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - items 11–12、16–17（189.222(1)(c)–(e)、(1A)，190.212(1)(c)–(e)、(1A)）：部长可用文书为指定职业另定职评有效期，或不设期限。文书没有列明的职业，按评估书写明的期限（不超过 3 年）或 3 年计算。
 - items 13、18（189.224(1)–(1B)、190.214(1)–(1B)）：邀请分数含伴侣加分、后因关系变化不再适用的，部长可以不要求达到邀请分数，但没有义务考虑。ES 写明仍须达到 qualifying score。item 29 自 2027-07-01 起把所引的 Part 6D.11 改为 Part 6D.8。
 - item 5（reg 2.26AC(6) degree）：澳洲学士学位不再要求至少 3 年全日制学习。
-- items 7–10、14–15：废止 189 的 New Zealand stream。本站没有这一通道。
+- items 7–10、14–15：废止 189 的 New Zealand stream，包括 item 1137(4E)–(4F) 该通道的签证费。本站没有这一通道，所用的 item 1137(3)–(4)、(4J)–(4K) 收费不变。
 - items 28、30：reg 2.29（priority skills requirement）、reg 2.30（州与领地分组）和新的 Schedule 6D。reg 2.26AC(4) 保留，同一 Part 只计分数最高的一项。新 item 6D71 只适用于 190 与 491，不再排除 distance education。
 - 2026-12-22 查 Federal Register 的 titles 接口（登记到 2026-12-21）：没有新的及格分、州分组、优先技能或职评有效期文书。LIN 19/210（SRC-201）仍有效。版本接口列出的 Compilation 294（2026-11-28 起）与 295（2026-12-05 起）由 SRC-560、SRC-600、SRC-601 和 F2026L01690 修订形成，本条例尚未并入合订本。
-- 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
+- 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，没有改任何收费；本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
+- 费用核实延到 2026-12-21（任务 258，2026-12-22 核对）：网站用到的 regs 2.12C、5.19、5.37 与 Sch 1 items 1113、1114B、1124B、1128、1129、1137、1138、1139、1214C、1220A，第 295 版（F2026C01333）与第 293 版逐条比对，只多出 SRC-600 的 onshore application charge。版本目录此后只有 F2026L01742；SRC-682 仍是第 2 版，SRC-683 仍是第 23 版。
 
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html>

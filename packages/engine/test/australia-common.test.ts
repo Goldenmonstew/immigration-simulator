@@ -668,7 +668,7 @@ test('fees distinguish a historical combined lodgement, current tariff and futur
 test('verified fees distinguish the old cutoff, surcharge commencement, and first unverified day', () => {
   const app = (lodged: string) =>
     cost('AU-PARTNER', {
-      simulationDate: '2026-12-15',
+      simulationDate: '2026-12-23',
       fees: {
         ...fees,
         partnerCategory: 'ordinary',
@@ -681,8 +681,8 @@ test('verified fees distinguish the old cutoff, surcharge commencement, and firs
     ['2026-11-24', 'MET', '20,505'],
     ['2026-11-27', 'MET', '20,505'],
     ['2026-11-28', 'MET', '25,005'],
-    ['2026-12-01', 'MET', '25,005'],
-    ['2026-12-02', 'UNKNOWN', '25,005'],
+    ['2026-12-21', 'MET', '25,005'],
+    ['2026-12-22', 'UNKNOWN', '25,005'],
   ]) {
     expect(app(lodged), lodged).toMatchObject({
       status,
@@ -740,7 +740,7 @@ test('the source check date changes no fee result, whether earlier or later', ()
   ]);
   for (const check of citizenship)
     expect(check.explanation).toContain('AUD 595');
-  expect(citizenship[3].explanation).toContain('checked on 2026-12-01');
+  expect(citizenship[4].explanation).toContain('checked on 2026-12-21');
 
   const parameters = australiaFull2026_11 as { asOf: string };
   const { asOf } = parameters;

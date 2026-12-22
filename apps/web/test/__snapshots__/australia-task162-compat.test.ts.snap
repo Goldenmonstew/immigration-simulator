@@ -39,7 +39,7 @@ exports[`baseline au / task 162 older share / Pacific combined lodgement on veri
 }
 `;
 
-exports[`baseline au / task 162 older share / after verification day 1`] = `
+exports[`baseline au / task 162 older share / after the first verification day 1`] = `
 {
   "shared, legacy": {
     "au.current-law-2026-11": [
@@ -68,7 +68,7 @@ exports[`baseline au / task 162 older share / after verification day 1`] = `
       "AU-191 / AU-PIC-ESTABLISHMENT: UNKNOWN [189]",
       "AU-191 / AU-PIC-CHILDREN: UNKNOWN",
       "AU-191 / AU-RETURN-5010: UNKNOWN [12]",
-      "AU-191 / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2026-12-01, 2026-12-02, 135, 160, 260, 315, 515, 630, 1105] {budget}",
+      "AU-191 / AU-FEES-APPLICATION: MET [2026-07-01, 135, 160, 260, 315, 515, 630, 1105] {budget}",
     ],
   },
 }

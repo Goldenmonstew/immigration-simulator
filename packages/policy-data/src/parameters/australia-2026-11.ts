@@ -673,12 +673,17 @@ export const auFeesFirstCheckedOn = '2026-11-23';
 // The second instalment is per chargeable adult, subject to each item's exemptions.
 export const auCharges = {
   verifiedThrough: {
-    value: '2026-12-01',
+    value: '2026-12-21',
     sources: [
       {
         srcId: 'SRC-680',
         locator:
           'All versions; Compilation 293 vol 1, regs 2.12C, 5.37 and Sch 1',
+      },
+      {
+        srcId: 'SRC-680',
+        locator:
+          'F2026L01742 Sch 1 items 7–9 (item 1137: only the New Zealand stream and its charge repealed)',
       },
       { srcId: 'SRC-600', locator: 'Sch 1 items 7, 11, 17–18' },
       { srcId: 'SRC-601', locator: 'Schs 1–3 (417 and 462)' },

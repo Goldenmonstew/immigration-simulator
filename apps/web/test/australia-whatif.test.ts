@@ -72,7 +72,7 @@ test.each([false, true] as const)(
 
 test.each(
   (['onshore', 'offshore'] as const).flatMap((stream) =>
-    ['2026-11-24', '2026-12-01', '2026-12-02'].map(
+    ['2026-11-24', '2026-12-21', '2026-12-22'].map(
       (simulationDate) => [stream, simulationDate] as const,
     ),
   ),

@@ -227,7 +227,8 @@ test.each(['onshore', 'offshore'] as const)(
     );
     for (const current of [
       { ...withOtherStream, pathway: 'AU-RRV' as const },
-      { ...edited, fees: { ...edited.fees, [field]: '2026-12-02' } },
+      // A date past the verified range confirms nothing.
+      { ...edited, fees: { ...edited.fees, [field]: '2026-12-22' } },
       {
         ...edited,
         partnerApplication: { lodged: date, stream: 'onshore' as const },
