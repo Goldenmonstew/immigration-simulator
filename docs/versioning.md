@@ -76,6 +76,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 
 | 国家 | 来源 | 为什么不能自动核对 | 怎么看 | 频率 |
 |---|---|---|---|---|
+| 爱尔兰、新西兰、美国、葡萄牙、德国 | irishimmigration.ie、www.govt.nz、www.legislation.govt.nz、travel.state.gov、fam.state.gov、justica.gov.pt、www.make-it-in-germany.com 上登记的现行页面 | 每周核对的脚本打不开，不绕过：fam.state.gov 连不上，justica.gov.pt 返回 HTTP 500，其余返回人机验证 | 在浏览器里把每页各存一份，用 `check-sources.mjs` 的 `normalizedHtml` 与快照比文字，变了的按内容变化处理；没核对到的站点按 §2 第 6 条写进 `uncheckedSites`。上次核对 2026-12-22，没核对到的：fam.state.gov 7 页（没有响应）、justica.gov.pt 3 页（打开报错） | 每月 |
 | 德国 | 下一年数额：养老保险缴费上限（SRC-425）、内政部蓝卡与专业人才工资公告（SRC-420、425） | 每年各发一份新文件，没有可以查版本的接口 | recht.bund.de 与 bundesanzeiger.de | 每年 12 月 |
 | 德国 | 基本生活标准（SRC-426） | 每次调整发一份新条例；现行数额用到 2028-06-30，下次调整在 2028-07-01（SGB XII § 134） | [RBEG 2027 进度页](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/regelbedarfsermittlungsgesetz-2027.html)：通过后核对沿用期内的数额、生效日和 § 134 有没有改；2028 年的调整条例在 recht.bund.de，最迟 2028-04-30 定（SGB XII § 40） | RBEG 2027 公布前每月；2028 年 5 月 |
 | 德国 | gesetze-im-internet.de 上不在「法规版本核对」表里的法律（SRC-102、103、413、423、424、426、433、436） | 登记的是现行地址，但每周核对的运行器经常连不上（`connect timeout`） | 在本机跑一次 `check-sources.mjs` | 每月 |
@@ -98,7 +99,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令；命令页有快照，更新时每周核对会报 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |
 | 日本 | 入管厅"家族滞在"页的提交资料清单（PD-699） | 2026-12-22 看时还是旧清单，没有引用，也没有登记快照；新省令（SRC-849）2027-03-19 施行，哪天换清单没有公布 | 浏览器打开[该页](https://www.moj.go.jp/isa/applications/status/dependent.html)：现在只要扶养者的职业、收入和住民税证明，看有没有加上社保文件和家属本人的文件，有没有写施行前已递交的怎么办；有了就登记来源并更新 PD-699 | 2027 年 3 月 |
 | 西班牙 | 下一年数额：最低工资（SRC-840）、非缴费型养老金与 IPREM（SRC-326、841）、DELE 与 CCSE 价格（SRC-843） | 每年各发一份新法令；价格页由脚本显示 | 在 boe.es 按标题查 "salario mínimo interprofesional" 和 "revalorización de las pensiones"；价格按 SRC-843 备注的步骤在浏览器里看 | 每年 11、12 月 |
-| 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期 | 每月 |
+| 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期；换了就把全文存回，与登记的版本逐条比对。2026-12-22 看到的是 2026-06-06 版（SRC-070）和 2026-11-27 版（SRC-071） | 每月 |
 | 新西兰 | INZ 修订通函（Amendment Circular，SRC-821–825） | 未来生效的改动先发通函，到生效日才写进操作手册，每周核对手册页看不到；官网有时对脚本返回人机验证页（2026-12-22 用 curl 下载通函 PDF 被拦，每周核对的脚本能取到） | 在浏览器里按编号打开 `https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-43.pdf`（下一号 2026-43），打不开就是还没发；编号会空缺（2026-20、24、29 都打不开），所以再往后试三号；每年从 01 起编。看 p2 的改动说明与生效日，看完把这里的下一号改掉 | 每周 |
 
 ## 3. 登记（sol）

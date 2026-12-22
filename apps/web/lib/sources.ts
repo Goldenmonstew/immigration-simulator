@@ -578,7 +578,7 @@ export const sourceUrls: Record<string, string> = {
   'SRC-405':
     'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-register-your-immigration-permission-for-the-first-time/registration-requirements-for-minors/',
   'SRC-406':
-    'https://www.irishimmigration.ie/preclearance-and-entry-visas-fees/',
+    'https://www.ireland.ie/en/greatbritain/london/services/visas/latest-visa-updates/',
   'SRC-407': 'https://www.irishstatutebook.ie/eli/isbc/2024_17.html',
   'SRC-408':
     'https://www.irishstatutebook.ie/eli/2026/act/9/enacted/en/print.html',

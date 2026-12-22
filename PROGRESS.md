@@ -3202,3 +3202,13 @@
 | 4241 | 补登记用户在浏览器里下载的 9 份官方文件，此前因下载被官网拦住没有归档。INZ 修订通函五份（SRC-821 至 825）与日本意见募集结果（SRC-850）的大小、SHA-256 和在线核对时相同，`todo` 改为 `archived`；柏林两页（SRC-429、431）换成 12-22 的快照，与 12-13 版相比只多一条 12 月 3–4 日的 ePayment 故障公告，旧版列为此前版本；爱尔兰 Budget 2027 页（SRC-828）补上快照，八档限额与登记的表一致。引用这几份的页码和引文已对着原件核对，都相符；通函备注里"物理页序与印刷页码相同"补上 2025-35 除外（该份印刷页码小 1），SRC-244 备注写明手册 BN8.10 与通函差两个词。每周检查的脚本联网比对：8 份字节相同，柏林蓝卡页只有标记变化，四个网站脚本都能取到，不用标 `dynamic` | `docs/SOURCES.md`、`docs/versioning.md`、`PROGRESS.md` |
 | 4242 | 来源登记表 13 行的状态由 `todo` 改为 `archived`（SRC-653、662、685、686、795 至 801、803、804）：快照早已随任务 158、160、161、163、191、192 存进私有快照库，逐个核对文件存在、SHA-256 与登记相符，只是状态没有更新 | `docs/SOURCES.md`、`PROGRESS.md` |
 | 4243 | SRC-249（INZ 1028 Fees Guide，2026 年 5 月版）归档并登记，`todo` 改为 `archived`；三个投资者类别的费用合计对照原件核过，与 PD-225 相同 | `docs/SOURCES.md`、`PROGRESS.md` |
+
+## 2026-12-22 任务 266
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4250 | 英国 Finance Bill 2026–27（SRC-049）的官方 PDF 归档并登记，`todo` 改为 `archived`，去掉"命令行复取返回 403、只存元数据"的说明。469 页，第 15 条在 p21，豁免雇主付的 CoS 费和 ISC、2026-10-28 起支付的适用，与登记相同。每周核对的脚本能取到这份 PDF，与归档的字节相同。议会接口当天显示法案在下议院委员会阶段，文本仍只有初版 | `docs/SOURCES.md`、`PROGRESS.md` |
+| 4251 | 新西兰两部法律和 govt.nz 公共医疗页按用户在浏览器里存回的官网页面核对。Immigration Act 2009 换成 2026-11-27 版：与 2026-07-10 版逐词比对，只改了 ss322、324B、324C、324F、388、389，新增 ss324J、324K、383B，都是电子监控，本站用到的条文没有变；网页没有页码，备注和 PD-088、PD-660 里的旧页码去掉。Citizenship Act 1977 仍是 2026-06-06 版。公共医疗页换快照，规则、问卷和游戏都没有用到。人工核对表写明这次看到的版本 | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/versioning.md`、`PROGRESS.md` |
+| 4252 | 德国 Make it in Germany 两页换成用户在浏览器里存回的 12-22 快照（SRC-420 蓝卡英文页、SRC-421 定居德文页），原来的定居页是渲染后的 DOM 副本，这次是官网原始 HTML。逐段比对，只有导航、文字稿、目录、错字、项目名称和咨询服务一句变了，条件和金额没有变 | `docs/SOURCES.md`、`PROGRESS.md` |
+| 4253 | 爱尔兰两处出处改到能打开的官方页。签证费（SRC-406）：移民局的费用页已 404，改引驻伦敦大使馆 12-15 更新的页面，单次 €60、多次 €100 与原来相同，家庭签证费一项另指向移民局列免缴国家的页面（SRC-388）。入籍的地址更新一项（IE-A12）：旧入籍页已跳转到入籍指南，指南没有换地址这一段，改引移民局的 Change of Address 页，说明和问卷字段按该页原文写（在 Customer Service Portal 提交，附一份新地址的居住证明），判断不变。登记备注写明 30 份现行文件与快照文字相同；爱尔兰的临时保护和过渡计划文字没有写到期日，不用改 | `packages/engine/src/ireland-full/conditions.ts`、`packages/engine/src/ireland-full/naturalisation.ts`、`packages/policy-data/src/parameters/ireland-2026-11.ts`、`apps/web/lib/sources.ts`、`apps/web/lib/source-pages.ts`、`apps/web/i18n/countries/ireland-form.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
+| 4254 | 爱尔兰、新西兰政策页去掉"以下官网该日无法自动核对"，首页、结果页核对日后面的"部分官网除外"随之消失：irishimmigration.ie、www.govt.nz、www.legislation.govt.nz 已在 12-22 用浏览器存回的页面核对过。人工核对表加一行：脚本打不开的七个官网每月在浏览器里存一次现行页面比文字，写明上次核对日和没核对到的 | `apps/web/lib/ireland-policy.ts`、`apps/web/lib/new-zealand-policy.ts`、`apps/web/test/country-about-pages.test.tsx`、`docs/versioning.md`、`PROGRESS.md` |
