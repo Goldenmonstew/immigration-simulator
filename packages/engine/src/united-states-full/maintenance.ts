@@ -307,15 +307,15 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
                 'A joint petition needs the spouse’s signature.',
               ]
             : [
-                `单独递交或申请豁免的，也须证明依据成立。${waivers[0]}`,
-                `A separate petition or waiver also needs evidence of its basis. ${waivers[1]}`,
+                `单独递交或申请豁免的，须证明依据成立。${waivers[0]}`,
+                `A separate petition or waiver needs evidence of its basis. ${waivers[1]}`,
               ]
-          : interview === undefined
-            ? [
+          : interview === false
+            ? undefined
+            : [
                 '请确认没有最终递解令。',
                 'Confirm that there is no final removal order.',
-              ]
-            : undefined);
+              ]);
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
@@ -337,7 +337,7 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
       petition,
       [...s.marriageWaiver, ...(deployed ? s.deployedPetitioner : [])],
       'PD-274',
-      interview ? (deployed ?? waivers) : withInterview(interview, other),
+      interview ? (other ?? waivers) : withInterview(interview, other),
       checkStatus(filing),
     ),
   ];

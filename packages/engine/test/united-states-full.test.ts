@@ -11861,11 +11861,12 @@ describe('the I-751 check names the interview first (task 268)', () => {
     'a joint petition needs the spouse’s signature.',
   ];
   const basis = [
-    '单独递交或申请豁免的，也须证明依据成立。',
-    'a separate petition or waiver also needs evidence of its basis.',
+    '单独递交或申请豁免的，须证明依据成立。',
+    'a separate petition or waiver needs evidence of its basis.',
   ];
   const order = ['已有最终递解令。', 'there is a final removal order.'];
-  // Answers, then what else is missing with the interview open and refused.
+  // Answers, then what else is missing with the interview open or met, and
+  // with it refused.
   test.each<[Partial<Marriage>, string[]?, string[]?]>([
     [{}, undefined, undefined],
     [waiver({ waiverBasis: 'cleared' }), undefined, undefined],
@@ -11942,7 +11943,14 @@ describe('the I-751 check names the interview first (task 268)', () => {
         refused,
       ),
     );
-    for (const text of texts('cleared'))
-      expect(text).not.toMatch(/面谈|interview/);
+    // Met, it is not mentioned and the rest stands alone.
+    expect(texts('cleared')).toEqual(
+      open
+        ? [open[0], open[1][0].toUpperCase() + open[1].slice(1)]
+        : [
+            '死亡、最终离婚或撤销、家暴或极端残忍、以及条件居留期间出现的极端困难各有不同举证条件。',
+            'Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.',
+          ],
+    );
   });
 });

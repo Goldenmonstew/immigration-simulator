@@ -5331,6 +5331,29 @@ test('the gap summary names the interview, with what else the I-751 lacks (task 
       '面谈要求没有满足，也没有获免；联名递交须有配偶签名。',
       'The interview requirement has not been met or waived; a joint petition needs the spouse’s signature.',
     ],
+    [
+      {
+        spouseJoins: false,
+        petitionerDeployed: false,
+        interviewRequirement: 'cleared',
+      },
+      '联名递交须有配偶签名。',
+      'A joint petition needs the spouse’s signature.',
+    ],
+    [
+      { finalRemovalOrder: true, interviewRequirement: 'cleared' },
+      '已有最终递解令。',
+      'There is a final removal order.',
+    ],
+    [
+      {
+        filing: 'divorce',
+        waiverBasis: 'barred',
+        interviewRequirement: 'cleared',
+      },
+      '单独递交或申请豁免的，须证明依据成立。',
+      'A separate petition or waiver needs evidence of its basis.',
+    ],
   ] as const) {
     expect(missing(answers, 'zh-CN')).toBe(zh);
     expect(missing(answers, 'en')).toBe(en);
