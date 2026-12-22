@@ -372,6 +372,17 @@ export const nzFamilyParameters = {
       },
     ],
   },
+  // BN3.5 on unacceptable risk and BN8.10(f) on borrowed funds, for Active
+  // Investor Plus applications made from this date (SRC-071 s72(1)).
+  investorRiskFrom: {
+    value: '2026-11-24',
+    sources: [
+      { srcId: 'SRC-823', locator: 'Description of changes, p2' },
+      { srcId: 'SRC-823', locator: 'BN3.5, p9' },
+      { srcId: 'SRC-823', locator: 'BN8.10(f), p11' },
+      { srcId: 'SRC-071', locator: 's72(1); s4 residence class visa' },
+    ],
+  },
   businessInvestor: {
     value: {
       maxAge: 55,
@@ -425,7 +436,7 @@ export const nzFamilyParameters = {
       },
     ],
   },
-} satisfies Record<string, Parameter<Record<string, number>>>;
+} satisfies Record<string, Parameter<string | Record<string, number>>>;
 
 // Green List (Appendix 13) occupations. Amendment Circular 2026-38 replaces the
 // list on this day: 18 occupations leave it and the special needs teachers move

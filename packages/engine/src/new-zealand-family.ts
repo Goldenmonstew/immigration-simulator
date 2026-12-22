@@ -21,6 +21,7 @@ const parent = nzFamilyParameters.parentSponsorship.value;
 const parentEnglish = nzFamilyParameters.parentEnglish.value;
 const english = nzFamilyParameters.familyEnglishOverall.value;
 const investor = nzFamilyParameters.activeInvestor.value;
+const riskFrom = nzFamilyParameters.investorRiskFrom.value;
 const business = nzFamilyParameters.businessInvestor.value;
 const religious = nzFamilyParameters.religiousWorker.value;
 const historicFees = nzFamilyParameters.familyHistoricFeeProposals.value;
@@ -130,6 +131,8 @@ interface ActiveInvestorAnswers {
   qualifyingPhilanthropy?: number;
   cleanFundsAndTransfer?: Assessment;
   fitAndProper?: Assessment;
+  // BN3.5(b): none of the circumstances listed, or INZ's view of the risk.
+  unacceptableRisk?: 'none' | Assessment;
   approvalInPrinciple?: string;
   allInvestmentsCompleted?: string;
   extensionGranted?: boolean;
@@ -780,6 +783,23 @@ function activeChecks(
       ),
     );
   }
+  // BN3.5 and BN8.10(f) apply to applications made from riskFrom: not one
+  // approved in principle before then, nor a resident visa already granted.
+  const riskApplies =
+    a.goal !== 'investment-conditions' &&
+    ctx.date >= riskFrom &&
+    !(a.approvalInPrinciple && a.approvalInPrinciple < riskFrom);
+  const risk =
+    !riskApplies || a.unacceptableRisk === 'none'
+      ? true
+      : assessed(a.unacceptableRisk);
+  const riskNote =
+    risk === true
+      ? ''
+      : ctx.L(
+          `${riskFrom} 起递交的申请，INZ 认为获批会对新西兰移民法律或政策造成不可接受的风险的，必须拒签（BN3.5）。先确认没有该条列出的情形，或 INZ 已认为风险可以接受。`,
+          `For applications made from ${riskFrom}, INZ must decline if it considers that granting the visa would create an unacceptable risk to New Zealand’s immigration laws or policies (BN3.5). Confirm that none of the circumstances listed there applies, or that INZ accepts the risk. `,
+        );
   const transferTime = any(
     transferWithin(investor.transferMonths),
     all(a.extensionGranted, transferWithin(investor.extendedMonths)),
@@ -877,10 +897,18 @@ function activeChecks(
       'NZ-P9-1-FUNDS',
       '资金来源、转移与商业品格',
       'Source of funds, transfer and business conduct',
-      all(assessed(a.cleanFundsAndTransfer), assessed(a.fitAndProper)),
-      ref('BN6, BN6.5, BM1–2'),
-      '核对权属、无负担或获准的融资、合法所得与换汇转款、企业移民劳动税务合规及本人商业品格。提名的资金或资产须真实打算变现、经银行系统转入（BN8.10）并投向 BN7.10 的认可投资（BN6）。跨境来源与估值未经审验时需复核。',
-      'Verify title, encumbrances or authorised financing, lawful acquisition and banking transfer, company compliance and business conduct. Nominated funds or assets must be genuinely intended to be liquidated, transferred through the banking system (BN8.10) and invested in acceptable investments under BN7.10 (BN6). Unresolved valuation or foreign-exchange evidence requires review.',
+      all(assessed(a.cleanFundsAndTransfer), assessed(a.fitAndProper), risk),
+      [
+        ...ref('BN6, BN6.5, BM1–2'),
+        ...(riskApplies
+          ? [
+              ...source('SRC-823', 'BN3.5, p9'),
+              ...source('SRC-823', 'BN8.10(f), p11'),
+            ]
+          : []),
+      ],
+      `${riskNote}核对权属、无负担或获准的融资、合法所得与换汇转款、企业移民劳动税务合规及本人商业品格。提名的资金或资产须真实打算变现、经银行系统转入（BN8.10）并投向 BN7.10 的认可投资（BN6）。${riskApplies ? '借款只在原则批准后，因申请人无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用（BN8.10(f)）。' : ''}跨境来源与估值未经审验时需复核。`,
+      `${riskNote}Verify title, encumbrances or authorised financing, lawful acquisition and banking transfer, company compliance and business conduct. Nominated funds or assets must be genuinely intended to be liquidated, transferred through the banking system (BN8.10) and invested in acceptable investments under BN7.10 (BN6). ${riskApplies ? 'Borrowed funds are accepted only after approval in principle, where a change outside your control means selling the nominated assets is no longer viable or practical (BN8.10(f)). ' : ''}Unresolved valuation or foreign-exchange evidence requires review.`,
       'PD-228',
     ),
     c(

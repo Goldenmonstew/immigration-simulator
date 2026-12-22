@@ -886,6 +886,74 @@ describe('BN Active Investor Plus', () => {
       }).status,
     ).toBe('NOT_MET');
   });
+  // Amendment Circular 2026-40 (SRC-823): BN3.5 for applications made from
+  // 24 November 2026.
+  it.each([
+    ['2026-11-23', undefined, 'MET'],
+    ['2026-11-23', 'declined', 'MET'],
+    ['2026-11-24', undefined, 'UNKNOWN'],
+    ['2026-11-24', 'pending', 'UNKNOWN'],
+    ['2026-11-24', 'declined', 'NOT_MET'],
+    ['2026-11-24', 'accepted', 'MET'],
+    ['2026-11-24', 'none', 'MET'],
+  ] as const)(
+    'decides on unacceptable risk for an application made on %s (%s): %s',
+    (simulationDate, unacceptableRisk, status) => {
+      expect(
+        check(
+          'NZ-P9-1-FUNDS',
+          f({ approvalInPrinciple: undefined, unacceptableRisk }),
+          { simulationDate },
+        ).status,
+      ).toBe(status);
+    },
+  );
+  it('leaves unacceptable risk out for an application approved in principle before the change and for a visa already granted', () => {
+    const funds = (changes: Partial<typeof investor>) =>
+      check('NZ-P9-1-FUNDS', f(changes), { simulationDate: '2026-12-22' })
+        .status;
+    expect(funds({ approvalInPrinciple: '2026-11-23' })).toBe('MET');
+    expect(funds({ approvalInPrinciple: '2026-11-24' })).toBe('UNKNOWN');
+    expect(
+      funds({
+        approvalInPrinciple: '2026-11-24',
+        goal: 'investment-conditions',
+      }),
+    ).toBe('MET');
+  });
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the unacceptable risk rule first while it is open, and the limits on borrowed funds (%s)',
+    (locale) => {
+      const funds = (
+        simulationDate: string,
+        unacceptableRisk?: (typeof investor)['unacceptableRisk'],
+      ) =>
+        check(
+          'NZ-P9-1-FUNDS',
+          f({ approvalInPrinciple: undefined, unacceptableRisk }),
+          { simulationDate, locale },
+        );
+      const rule =
+        locale === 'en'
+          ? /^For applications made from 2026-11-24, INZ must decline if .+ \(BN3\.5\)\. /
+          : /^2026-11-24 起递交的申请，INZ 认为.+必须拒签（BN3\.5）。/;
+      const borrowed =
+        locale === 'en'
+          ? 'Borrowed funds are accepted only after approval in principle'
+          : '借款只在原则批准后';
+      expect(funds('2026-11-24').explanation).toMatch(rule);
+      expect(funds('2026-11-24').explanation).toContain(borrowed);
+      expect(funds('2026-11-24', 'none').explanation).not.toMatch(rule);
+      expect(funds('2026-11-24', 'none').explanation).toContain(borrowed);
+      expect(funds('2026-11-23').explanation).not.toContain('BN3.5');
+      expect(funds('2026-11-23').explanation).not.toContain(borrowed);
+      expect(funds('2026-11-24').sources.slice(1)).toEqual([
+        { srcId: 'SRC-823', locator: 'BN3.5, p9' },
+        { srcId: 'SRC-823', locator: 'BN8.10(f), p11' },
+      ]);
+      expect(funds('2026-11-23').sources).toHaveLength(1);
+    },
+  );
   it('states the BN7.10 Build-to-Rent exclusion and the BN6 intention for nominated funds in both languages', () => {
     const zh = (id: string) => check(id, f()).explanation;
     const en = (id: string) => check(id, f(), { locale: 'en' }).explanation;

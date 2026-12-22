@@ -533,5 +533,13 @@ export const newZealandPolicy = withPolicySources({
         { srcId: 'SRC-237', locator: 'SR5.10(b); SR5.15(l)' },
       ],
     },
+    {
+      date: values.investorRiskFrom.value,
+      title: t('nz.policy.investorRiskChange'),
+      titleEn: t('nz.policy.investorRiskChange', 'en'),
+      summary: t('nz.policy.investorRiskSummary'),
+      summaryEn: t('nz.policy.investorRiskSummary', 'en'),
+      sources: [...values.investorRiskFrom.sources],
+    },
   ],
 });

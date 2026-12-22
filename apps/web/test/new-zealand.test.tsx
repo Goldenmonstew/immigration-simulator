@@ -703,6 +703,7 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2027-05-30',
     '2027-05-30',
     '2027-03-08',
+    '2026-11-24',
   ]);
   const html = render(<NewZealandPolicyPage />, 'en');
   expect(html.match(/data-pathway=/g)).toHaveLength(10);
@@ -991,6 +992,28 @@ test.each(['zh-CN', 'en'] as const)(
       srcId: 'SRC-822',
       locator: 'RV3.20.15–RV3.20.20, pp9–10; RV4.20.15–RV4.20.20, pp11–12',
     });
+  },
+);
+
+// Amendment Circular 2026-40 (SRC-823).
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page states the unacceptable risk rule and the limits on borrowed funds (%s)',
+  (locale) => {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const entry = html
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2026-11-24"'))!;
+    for (const text of ['BN3.5', 'BN8.10(f)']) expect(entry).toContain(text);
+    for (const page of [9, 11])
+      expect(entry).toContain(`Amendment-Circular-2026-40.pdf#page=${page}"`);
+    const rule = nz.policy.rules['nz.current-law'].find(
+      ({ id }) => id === 'NZ-P9-1-FUNDS',
+    )!;
+    expect(rule.sources).toEqual([
+      { srcId: 'SRC-244', locator: 'BN6, BN6.5, BM1–2' },
+      { srcId: 'SRC-823', locator: 'BN3.5, p9' },
+      { srcId: 'SRC-823', locator: 'BN8.10(f), p11' },
+    ]);
   },
 );
 

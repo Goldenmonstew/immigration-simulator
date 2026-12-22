@@ -15,6 +15,8 @@ const { businessSharePercent, investmentNzd } =
   nzResidentParameters.commitment.value;
 const investment = `NZ$${investmentNzd.toLocaleString('en')}`;
 const longerTravel = nzResidentParameters.travel.value.extendedMonths;
+// BN3.5 and BN8.10(f) (SRC-823).
+const riskFrom = nzFamilyParameters.investorRiskFrom.value;
 export const nzFormZh = {
   'nz.step.basics': '日期与路径',
   'nz.step.history': '居民签证与出入境',
@@ -381,6 +383,7 @@ export const nzFormZh = {
   'nz.f.qualifyingPhilanthropy': '合格慈善捐赠（NZ$）',
   'nz.f.cleanFundsAndTransfer': '资金来源合法并已转入',
   'nz.f.fitAndProper': '商业品格（fit and proper）',
+  'nz.f.unacceptableRisk': '不可接受的风险（BN3.5）',
   'nz.f.approvalInPrinciple': '原则批准（AIP）日期',
   'nz.f.allInvestmentsCompleted': '全部投资完成日期',
   'nz.f.extensionGranted': '投资期限已获延期',
@@ -509,6 +512,8 @@ export const nzFormZh = {
   'nz.h.variationBasis': `「已在新西兰投资」和「已在新西兰经营企业」自 {suspendedFrom} 起可用：{approvedBefore} 前已获居民签证、并已有合格投资或企业的，可申请 ${longerTravel} 个月旅行条件（RV3.20.15、RV3.20.20），签证失效后可再次申请居民签证（RV4.20.15、RV4.20.20）。「旧版投资类别」指凭旧投资移民或父母退休类别获批的居民签证（RV3.15）。`,
   'nz.h.investmentKeptToDate':
     '资金须经银行系统转入新西兰，或在新西兰合法赚取或取得；以新西兰元投在新西兰，正常情况下能带来商业回报；不用于自住房、汽车等个人用途；没有用作贷款抵押，借出的钱留在新西兰且为新西兰元的除外。换过投资的，每一项都要符合（RV3.20.15(b)、RV4.20.15(b)）。',
+  'nz.h.cleanFundsAndTransfer': `${riskFrom} 起递交的申请，借款只在原则批准后，因你无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用，须来自 INZ 认可的银行或商业贷款机构，在资产所在国取得，并以提名资产担保；原则批准时已有的税费和限制不算这种变化（BN6(d)、BN8.10(f)）。`,
+  'nz.h.unacceptableRisk': `${riskFrom} 起递交的申请，有下列任一情形的由 INZ 专员综合判断，认为风险不可接受的必须拒签：曾在成人娱乐业（含商业陪伴、性服务、色情内容）有权益，或从中取得资金、收益；权益或资金来自受国际制裁的个人、实体、资产或活动；曾因欺诈或不当行为涉及民事或刑事程序，或正因此面临引渡等程序；现在或过去与鼓吹或犯有严重罪行的政府、团体或个人有私人、商业或家族关联（BN3.5(b)）。`,
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
   'nz.h.timesActedAsPartner':
     '每一次获批的居民签证申请都算：担保伴侣获批；本人作为伴侣类主申请人获批；本人作为主申请人获批且申请含随行伴侣；本人作为随行伴侣（副申请人）获批。获得居民签证后按 RV 办理的申请不计。',
@@ -676,6 +681,10 @@ export const nzFormZh = {
   'nz.o.direct-prv': '海外伴侣直接获永居',
   'nz.o.accepted': '已获认可',
   'nz.o.pending': '待定',
+  'nz.o.unacceptableRisk.none': `没有这些情形，或在 ${riskFrom} 前已递交申请`,
+  'nz.o.unacceptableRisk.accepted': '有，INZ 认为风险可以接受',
+  'nz.o.unacceptableRisk.declined': '有，INZ 认为风险不可接受',
+  'nz.o.unacceptableRisk.pending': '有，等待 INZ 判断',
   'nz.o.separation.none': '没有分居',
   'nz.o.separation.accepted': '有分居，解释已获接受',
   'nz.o.separation.declined': '有分居，解释未获接受',
@@ -1190,6 +1199,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.qualifyingPhilanthropy': 'Qualifying philanthropy (NZ$)',
   'nz.f.cleanFundsAndTransfer': 'Lawful source of funds and transfer',
   'nz.f.fitAndProper': 'Fit and proper business character',
+  'nz.f.unacceptableRisk': 'Unacceptable risk (BN3.5)',
   'nz.f.approvalInPrinciple': 'Approval in principle date',
   'nz.f.allInvestmentsCompleted': 'Date all investments were completed',
   'nz.f.extensionGranted': 'Investment deadline extended',
@@ -1352,6 +1362,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.h.variationBasis': `“Investment already held” and “Business already held” open on {suspendedFrom}. If your resident visa was granted, and you had a qualifying investment or business, before {approvedBefore}, you can apply for ${longerTravel} months of travel conditions (RV3.20.15, RV3.20.20) or, once the visa has expired, for a further resident visa (RV4.20.15, RV4.20.20). “Former investor category” is for resident visas granted under the earlier investor or Parent Retirement categories (RV3.15).`,
   'nz.h.investmentKeptToDate':
     'The funds must have come to New Zealand through the banking system, or been lawfully earned or acquired there; be invested in New Zealand in New Zealand dollars and normally able to give a commercial return; not be used for personal assets such as your home or car; and not have secured a loan, unless the money lent stays in New Zealand in New Zealand dollars. If you moved the funds, each investment must meet these rules (RV3.20.15(b), RV4.20.15(b)).',
+  'nz.h.cleanFundsAndTransfer': `For applications made from ${riskFrom}, borrowed funds are accepted only after approval in principle, where a change outside your control means selling the nominated assets is no longer viable or practical. They must come from a bank or commercial lender INZ accepts, be obtained in the country where the assets are, and be secured against those assets. Taxes, fees and restrictions that already existed at approval in principle are not such a change (BN6(d), BN8.10(f)).`,
+  'nz.h.unacceptableRisk': `For applications made from ${riskFrom}, an INZ specialist weighs the risk if any of these applies, and must decline if it is unacceptable: you have had an interest in, or received capital or a financial benefit from, adult entertainment (including commercial companionship, sexual services or sexual material); you hold an interest in, or received capital derived from, a person, entity, asset or activity under international sanctions; you have been the subject of civil or criminal proceedings relating to fraud or impropriety, or face extradition or similar action over it; you have or had a personal, business or family connection with a government, group or person that has advocated or committed serious offences (BN3.5(b)).`,
   'nz.h.monthsInWindow':
     'Count only months of this work inside the lookback period that do not overlap other entries.',
   'nz.h.timesActedAsPartner':
@@ -1528,6 +1540,10 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.direct-prv': 'Permanent resident visa directly (offshore partner)',
   'nz.o.accepted': 'Accepted',
   'nz.o.pending': 'Pending',
+  'nz.o.unacceptableRisk.none': `None of these, or applied before ${riskFrom}`,
+  'nz.o.unacceptableRisk.accepted': 'Yes, and INZ accepts the risk',
+  'nz.o.unacceptableRisk.declined': 'Yes, and INZ finds the risk unacceptable',
+  'nz.o.unacceptableRisk.pending': 'Yes, INZ decision pending',
   'nz.o.separation.none': 'No separation',
   'nz.o.separation.accepted': 'Separated, explanation accepted',
   'nz.o.separation.declined': 'Separated, explanation not accepted',

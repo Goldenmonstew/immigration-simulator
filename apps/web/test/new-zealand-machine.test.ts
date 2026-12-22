@@ -1411,6 +1411,49 @@ test('task 256: an investment or business already held is a basis with its own q
   );
 });
 
+// Circular 2026-40 (SRC-823): BN3.5 for applications from 24 November 2026.
+test('task 256: an Active Investor Plus application is asked about unacceptable risk, investment conditions are not', () => {
+  const at = 'nz-family-investment-active-';
+  const applying = edit(
+    { ...create(['NZ-P9']), simulationDate: '2026-11-24' },
+    set('nz-family-investment-route', 'active'),
+    set(at + 'goal', 'resident'),
+    set(at + 'cleanFundsAndTransfer', 'accepted'),
+    set(at + 'fitAndProper', 'accepted'),
+  );
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const ask = (name: string) =>
+      find(questions(applying, 'investor', locale), at + name)!;
+    expect(ask('unacceptableRisk')).toMatchObject({
+      options: expect.arrayContaining([
+        {
+          value: 'none',
+          label:
+            locale === 'en'
+              ? 'None of these, or applied before 2026-11-24'
+              : '没有这些情形，或在 2026-11-24 前已递交申请',
+        },
+      ]),
+      hint: expect.stringContaining('BN3.5(b)'),
+    });
+    expect(ask('cleanFundsAndTransfer').hint).toContain('BN8.10(f)');
+  }
+  const funds = (draft: NzDraft) =>
+    pathway(draft, 'NZ-P9').checks.find(({ id }) => id === 'NZ-P9-1-FUNDS')!
+      .status;
+  expect(funds(applying)).toBe('UNKNOWN');
+  const answered = edit(applying, set(at + 'unacceptableRisk', 'declined'));
+  expect(funds(answered)).toBe('NOT_MET');
+  expect(funds(edit(applying, set(at + 'unacceptableRisk', 'none')))).toBe(
+    'MET',
+  );
+  const retaining = edit(answered, set(at + 'goal', 'investment-conditions'));
+  expect(
+    find(questions(retaining, 'investor'), at + 'unacceptableRisk'),
+  ).toBeUndefined();
+  expect(funds(retaining)).toBe('MET');
+});
+
 test('the commitment hint states the RV2.5 dates from the parameters', () => {
   const draft: NzDraft = {
     ...create(),

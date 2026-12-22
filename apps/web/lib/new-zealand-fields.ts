@@ -705,6 +705,13 @@ export const investorFields: NzField[] = [
       num('qualifyingPhilanthropy'),
       choice('cleanFundsAndTransfer', assessment),
       choice('fitAndProper', assessment),
+      // BN3.5 is decided when the resident visa is granted.
+      {
+        ...choice('unacceptableRisk', ['none', ...assessment], {
+          set: 'unacceptableRisk',
+        }),
+        when: (record) => record.goal !== 'investment-conditions',
+      },
       date('approvalInPrinciple'),
       date('allInvestmentsCompleted'),
       bool('extensionGranted'),

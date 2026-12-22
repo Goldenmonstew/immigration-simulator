@@ -3889,6 +3889,9 @@ exports[`baseline nz / source link targets 1`] = `
   "SRC-822 RV3.20.15–RV3.20.20, pp9–10 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=9",
   "SRC-822 RV3.20.15–RV3.20.20, pp9–10; RV4.20.15–RV4.20.20, pp11–12 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=9",
   "SRC-822 RV4.20.15–RV4.20.20, pp11–12 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf#page=11",
+  "SRC-823 BN3.5, p9 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-40.pdf#page=9",
+  "SRC-823 BN8.10(f), p11 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-40.pdf#page=11",
+  "SRC-823 Description of changes, p2 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-40.pdf#page=2",
 ]
 `;
 
