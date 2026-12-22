@@ -438,6 +438,7 @@ export {
   isUsImmigrantPathway,
   usApplicationMethod,
   usHomeResidenceFields,
+  usesUsAuthorizedTravel,
   usesUsEb5Postmark,
   usParoleAdjustmentReturnAnswer,
   usesUsParoleAdjustmentReturn,
