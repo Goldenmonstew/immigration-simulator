@@ -1118,6 +1118,10 @@ export const sourcePages: Record<
       undefined,
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/appointment.html',
     ],
+    [
+      undefined,
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview.html',
+    ],
   ],
   'SRC-313': [
     [undefined, 'https://fam.state.gov/FAM/09FAM/09FAM030208.html'],

@@ -587,6 +587,15 @@ export const unitedStatesFullSources = {
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/national-visa-center.html',
     ),
   ],
+  // INA 203(g): the registration ends when visa notices go unanswered.
+  visaRegistration: [
+    usc('SRC-302', '1153', '(g)'),
+    source(
+      'SRC-309',
+      'DOS NVC Processing, Step 2, Important Notice: Termination of Registration',
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-1-submit-a-petition/step-2-begin-nvc-processing.html',
+    ),
+  ],
   consularApplication: [
     source(
       'SRC-309',
@@ -790,6 +799,11 @@ export const unitedStatesFullSources = {
       'SRC-312',
       'DOS Appointment, Medical Examination',
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/appointment.html',
+    ),
+    source(
+      'SRC-312',
+      'DOS Interview Preparation, Step 10, Schedule and Complete a Medical Examination',
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview.html',
     ),
   ],
   publicCharge: [
@@ -1023,6 +1037,7 @@ export const unitedStatesFull2026_11 = {
     ),
     // A spouse or child may return this many months after the employee.
     officialOrders: parameter({ followingMonths: 4 }, s.officialOrders),
+    visaRegistration: parameter({ responseYears: 1 }, s.visaRegistration),
     familyAge: parameter(
       {
         adultSponsor: 21,

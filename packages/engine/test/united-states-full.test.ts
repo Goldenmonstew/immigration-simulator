@@ -11391,3 +11391,33 @@ describe('returning on U.S. government orders (task 267)', () => {
     },
   );
 });
+
+describe('National Visa Center and medical exam reminders (task 267)', () => {
+  const texts = (id: string) =>
+    (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({
+        ...authorizedConsular,
+        locale,
+      }).columns[0].pathways[0].checks.find((c) => c.id === `US-${id}`)!,
+    );
+
+  test('the DS-260 check warns that unanswered notices can end the petition', () => {
+    const [zh, en] = texts('NVC-DS-260');
+    expect(zh.status).toBe('MET');
+    expect(zh.explanation).toContain(
+      '收到 NVC 通知后 1 年内不回应的，请愿可能被终止（INA 203(g)）。',
+    );
+    expect(en.explanation).toContain(
+      'do not respond to NVC notices within 1 year, the petition may be terminated (INA 203(g)).',
+    );
+    expect(zh.sources.map(({ locator }) => locator)).toContain(
+      '8 U.S.C. § 1153(g)',
+    );
+  });
+
+  test('the consular exam is done before the interview date', () => {
+    const [zh, en] = texts('C36-HEALTH');
+    expect(zh.explanation).toContain('并在面谈日之前做完。');
+    expect(en.explanation).toContain('complete it before the interview date.');
+  });
+});

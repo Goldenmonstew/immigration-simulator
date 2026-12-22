@@ -681,8 +681,8 @@ export function admissionChecks(
       'PD-275',
       consularVisa
         ? [
-            '收到面谈通知后安排指定医生体检。健康结论、疫苗及体检材料在签证核准前核对。',
-            'Arrange the panel physician exam after receiving the interview notice. Health findings, vaccination and the exam report are checked before visa issuance.',
+            '收到面谈通知后安排指定医生体检，并在面谈日之前做完。健康结论、疫苗及体检材料在签证核准前核对。',
+            'Arrange the panel physician exam after receiving the interview notice and complete it before the interview date. Health findings, vaccination and the exam report are checked before visa issuance.',
           ]
         : i693
           ? i693.requiredAtFiling
@@ -1523,6 +1523,7 @@ export function adjustmentChecks(
         visaAtDecision,
       );
   const civilDocuments = a?.nvcCivilDocuments;
+  const { responseYears } = v.visaRegistration.value;
   const originalBars = original?.adjustmentBasis
     ? carryForward(
         original.qualifyingBasisAtFiling === 'cleared',
@@ -1581,11 +1582,11 @@ export function adjustmentChecks(
             'NVC 费用与 DS-260 提交',
             'NVC fees and DS-260 submission',
             ds260 === undefined ? undefined : ds260 === 'submitted',
-            s.consularApplication,
+            [...s.consularApplication, ...s.visaRegistration],
             'PD-272',
             [
-              '适用费用经 NVC 处理后，须在 CEAC 提交本案各签证申请人的 DS-260，才能上传民事文件。',
-              'Once NVC has processed the applicable fees, submit Form DS-260 in CEAC for each visa applicant in the case before uploading civil documents.',
+              `适用费用经 NVC 处理后，须在 CEAC 提交本案各签证申请人的 DS-260，才能上传民事文件。收到 NVC 通知后 ${responseYears} 年内不回应的，请愿可能被终止（INA 203(g)）。`,
+              `Once NVC has processed the applicable fees, submit Form DS-260 in CEAC for each visa applicant in the case before uploading civil documents. If you do not respond to NVC notices within ${responseYears} year, the petition may be terminated (INA 203(g)).`,
             ],
           ),
           check(

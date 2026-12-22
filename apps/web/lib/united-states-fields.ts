@@ -959,9 +959,7 @@ export const processFields: UsField[] = [
   choice(
     'nvcCivilDocuments',
     ['complete', 'missing', 'nonavailability-explained'],
-    {
-      when: onlyConsular,
-    },
+    { hint: 'nvcCivilDocuments', when: onlyConsular },
   ),
   bool('entrySuspension10949Covered', {
     hint: 'entrySuspension10949Covered',

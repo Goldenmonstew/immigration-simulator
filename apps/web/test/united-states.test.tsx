@@ -4962,6 +4962,7 @@ test('the gap summary names what to confirm about a posting (task 267)', () => {
 
 test.each([
   ['officialOrders', 'followingMonths 4', 'US-C22-RETURN-DOCUMENT'],
+  ['visaRegistration', 'responseYears 1', 'US-NVC-DS-260'],
 ] as const)(
   'the policy page lists %s (%s) and its sources for %s (task 267)',
   (name, value, id) => {
@@ -4976,3 +4977,24 @@ test.each([
     );
   },
 );
+
+test('the civil documents question says what does not count as missing (task 267)', () => {
+  const draft = immigrantDraft('US-FAMILY', { process: 'consular' });
+  for (const [locale, hint] of [
+    ['zh-CN', '列为无法取得的文件，不算“缺少”。'],
+    ['en', 'lists as unavailable does not count as missing.'],
+  ] as const)
+    expect(
+      render(
+        <UsFields
+          fields={processFields}
+          values={draft.admission!}
+          prefix="us-admission"
+          draft={draft}
+          errors={{}}
+          change={() => {}}
+        />,
+        locale,
+      ),
+    ).toContain(hint);
+});

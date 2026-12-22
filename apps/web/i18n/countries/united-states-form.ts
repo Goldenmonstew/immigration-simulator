@@ -1492,6 +1492,10 @@ const messages = {
     '境内递交按收件月份的 USCIS 指定排期表；领馆按 NVC 是否授权递件。',
     'In the U.S., use the chart USCIS designates for the receipt month. For consular cases, use whether NVC has authorized submission.',
   ],
+  'us.hint.nvcCivilDocuments': [
+    '国务院的各国文件清单（Reciprocity Table）列为无法取得的文件，不算“缺少”。',
+    'A document the State Department’s Reciprocity Table lists as unavailable does not count as missing.',
+  ],
   'us.hint.visaAtDecision': [
     '按评估日所在月份的 Final Action Dates。',
     'Use Final Action Dates for the month of the assessment date.',
