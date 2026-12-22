@@ -3,6 +3,7 @@
 import { useTranslation } from '../../../i18n/locale';
 import type { AustraliaDraft } from '../../../lib/australia-draft';
 import {
+  australiaEnglishPoints,
   australiaFocusControls as ids,
   type AustraliaWhatIf,
 } from '../../../lib/australia-whatif';
@@ -27,6 +28,7 @@ export function AustraliaWhatIfControls({
   errors,
 }: WhatIfControlsProps<AustraliaDraft, AustraliaWhatIf>) {
   const { t } = useTranslation();
+  const english = australiaEnglishPoints(afterDraft.simulationDate);
   const nominations = afterDraft.employer?.nominations;
   const nominated = !!(
     nominations?.['AU-186-TRT'] || nominations?.['AU-186-DE']
@@ -88,8 +90,15 @@ export function AustraliaWhatIfControls({
           <option value="">{t('au.whatif.englishBaseline')}</option>
           <option value="4.5">{t('au.whatif.english45')}</option>
           <option value="6">{t('au.whatif.english6')}</option>
-          <option value="7">{t('au.whatif.english7')}</option>
-          <option value="8">{t('au.whatif.english8')}</option>
+          <option value="7">
+            {t('au.whatif.english7').replace(
+              '{points}',
+              `${english.proficient}`,
+            )}
+          </option>
+          <option value="8">
+            {t('au.whatif.english8').replace('{points}', `${english.superior}`)}
+          </option>
         </select>
       </div>
 

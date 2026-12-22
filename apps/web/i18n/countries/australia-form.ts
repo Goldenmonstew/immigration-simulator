@@ -72,6 +72,15 @@ export const auFormZh = {
     '按 Migration Regulations reg 1.03 所列签发国判断：{pacificCountries}。以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。',
   'au.form.noTripsAssumed':
     '按没有离境记录评估（来自对比页的假设），上面的出境记录暂不计入。取消勾选后按所填记录评估。',
+  'au.form.optionPoints': '（{points} 分）',
+  'au.form.newTestHint':
+    '{newTestFrom} 起递交的申请改用新打分表，以下按新表提问。请按获邀时的情况填写；还没获邀的，按现在的情况填写。',
+  'au.form.skillLevelHint':
+    '计获邀前 {newTestWorkYears} 年内在提名职业或密切相关职业的工作，境内外合计。满 {newTestWorkMonths} 个月可加分，两个等级只计分数较高的一项。技能等级按 ANZSCO 划分。',
+  'au.form.priorityOccupationHint':
+    '优先技能的职业和条件尚未公布。内政部目前只说明，从事优先住房建造职业的技工与博士学位同分。确定不属于的选“否”，不确定请留空。',
+  'au.form.partnerAtInvitationHint':
+    '伴侣没有和你一起申请的，包括获邀后已经分开的，选“伴侣不一起申请”。',
   'au.form.partnerPointsLostHint':
     '选“是”的，下面的伴侣一项请填现在仍能计分的情况。差额只来自伴侣加分时，部长可以不要求达到邀请分数，但没有义务考虑。',
   'au.form.nominationsHint':
@@ -227,8 +236,12 @@ export const auFormZh = {
   'au.field.points': 'Schedule 6D 技术移民加分资料',
   'au.field.overseasMonths': '获邀前 10 年内海外相关技术工作月数',
   'au.field.australianMonths': '获邀前 10 年内澳洲境内相关技术工作月数',
+  'au.field.skillLevel1Months': '技能等级 1（Skill Level 1）的相关工作月数',
+  'au.field.skillLevel2Months': '技能等级 2（Skill Level 2）的相关工作月数',
   'au.field.professionalMonths': '获邀前 48 个月内已完成的指定职业年课程月数',
   'au.field.pointsEducation': '最高获认可学历类别',
+  'au.field.priorityOccupation':
+    '提名职业是否可能属于优先技能（priority skills）',
   'au.field.specialistStudyYears':
     '在澳完成的 STEM 指定研究型硕士或博士学习学制年数',
   'au.field.australianStudy':
@@ -239,9 +252,15 @@ export const auFormZh = {
   'au.field.calendarMonths': '在澳大利亚境内实际学习月数',
   'au.field.regionalCampusAndResidenceNoDistanceStudy':
     '上述澳洲学习是否全程在指定偏远地区居住并就读且无远程学习',
+  'au.field.regionalCampusAndResidence':
+    '190：上述澳洲学习的校区和期间住处是否都在指定偏远地区',
   'au.field.communityLanguageCredential':
     '是否持有获认可的社区语言（NAATI）资格',
   'au.field.partnerPoints': '配偶或伴侣加分类别',
+  'au.field.partnerAtInvitation': '获邀时的伴侣情况',
+  'au.field.partnerUnder45': '获邀时伴侣是否未满 {partnerMaxAge} 岁',
+  'au.field.partnerEducation': '伴侣的最高学历',
+  'au.field.partnerEnglish': '伴侣的英语水平',
 
   'au.field.invitation': '书面邀请状态',
   'au.field.achievement': '858 国际杰出成就与在澳发展认定',
@@ -545,6 +564,17 @@ export const auFormZh = {
   'au.option.competent': '伴侣具 Competent English（5 分）',
   'au.option.skilled': '伴侣具 Competent English、职评与适龄条件（10 分）',
   'au.option.singleOrAustralian': '单身，或伴侣为澳大利亚公民 / 永居（10 分）',
+  // The new points test's options; points come from its parameters.
+  'au.option.diplomaOrTrade': '澳大利亚文凭 / 技工资格或职评认可学历',
+  'au.option.bachelorDegree': '学士或硕士学位',
+  'au.option.doctorateDegree': '博士学位',
+  'au.option.noDegree': '没有学士或以上学位',
+  'au.option.superior': 'Superior English',
+  'au.option.proficient': 'Proficient English',
+  'au.option.belowProficient': '未达到 Proficient English',
+  'au.option.singleOrAustralianPartner': '单身，或伴侣为澳大利亚公民 / 永居',
+  'au.option.notIncluded': '伴侣不一起申请',
+  'au.option.partnerIncluded': '伴侣一起申请，且不是公民或永居（填写具体情况）',
   'au.option.accepted': '已获审理机关正式认可 / 接受',
   'au.option.submitted': '已提交证据，等待审理认定',
   'au.option.confirmed': '已获正式确认 / 认定满足',
@@ -694,6 +724,15 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Pacific-regional countries as listed in Migration Regulations reg 1.03: {pacificCountries}. Use the valid passport the primary applicant (for a Resident Return visa, the applicant) holds at lodgement.',
   'au.form.noTripsAssumed':
     'Assess as if there were no trips (an assumption from the comparison page); the trips above are not counted. Untick to use them.',
+  'au.form.optionPoints': ' ({points} points)',
+  'au.form.newTestHint':
+    'Applications lodged from {newTestFrom} use a new points test, and these questions follow it. Answer for the time of invitation, or for now if you have not been invited.',
+  'au.form.skillLevelHint':
+    'Count work in your nominated or a closely related occupation in the {newTestWorkYears} years before invitation, in or outside Australia. Points start at {newTestWorkMonths} months, and only the higher-scoring skill level counts. Skill levels are set by ANZSCO.',
+  'au.form.priorityOccupationHint':
+    'The priority skills occupations and requirements have not been published. So far Home Affairs says only that skilled tradespeople in priority housing construction occupations will get the same points as a PhD. Choose No if you are sure yours is not one, and leave this blank if you are unsure.',
+  'au.form.partnerAtInvitationHint':
+    'If your partner is not applying with you, including because you have separated since the invitation, choose “Partner not applying with me”.',
   'au.form.partnerPointsLostHint':
     'If yes, answer the partner question below with what still counts now. If the shortfall comes only from partner points, the Minister may waive the invited score but does not have to consider it.',
   'au.form.nominationsHint':
@@ -883,9 +922,13 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Months of qualifying overseas skilled employment in the 10 years before invitation',
   'au.field.australianMonths':
     'Months of qualifying Australian skilled employment in the 10 years before invitation',
+  'au.field.skillLevel1Months': 'Months of relevant work at Skill Level 1',
+  'au.field.skillLevel2Months': 'Months of relevant work at Skill Level 2',
   'au.field.professionalMonths':
     'Months of a completed prescribed professional year in the 48 months before invitation',
   'au.field.pointsEducation': 'Highest recognised educational qualification',
+  'au.field.priorityOccupation':
+    'Nominated occupation may count as priority skills',
   'au.field.specialistStudyYears':
     'Academic years of qualifying Australian STEM master’s by research or doctoral study',
   'au.field.australianStudy': 'Australian study requirement',
@@ -895,9 +938,15 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.calendarMonths': 'Calendar months of study in Australia',
   'au.field.regionalCampusAndResidenceNoDistanceStudy':
     'Australian study completed while living and studying at a regional campus with no distance education',
+  'au.field.regionalCampusAndResidence':
+    '190: campus and home during that Australian study were both in designated regional areas',
   'au.field.communityLanguageCredential':
     'Hold a recognised credentialed community language (NAATI) qualification',
   'au.field.partnerPoints': 'Partner points category',
+  'au.field.partnerAtInvitation': 'Partner situation at invitation',
+  'au.field.partnerUnder45': 'Partner was under {partnerMaxAge} at invitation',
+  'au.field.partnerEducation': 'Partner’s highest qualification',
+  'au.field.partnerEnglish': 'Partner’s English level',
 
   'au.field.invitation': 'Written invitation status',
   'au.field.achievement':
@@ -1268,6 +1317,19 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Partner meets age, Competent English and skills assessment criteria (10 points)',
   'au.option.singleOrAustralian':
     'Single, or partner is an Australian citizen or permanent resident (10 points)',
+  'au.option.diplomaOrTrade':
+    'Australian diploma / trade qualification or assessed award',
+  'au.option.bachelorDegree': 'Bachelor or master’s degree',
+  'au.option.doctorateDegree': 'Doctorate degree',
+  'au.option.noDegree': 'No bachelor or higher degree',
+  'au.option.superior': 'Superior English',
+  'au.option.proficient': 'Proficient English',
+  'au.option.belowProficient': 'Below Proficient English',
+  'au.option.singleOrAustralianPartner':
+    'Single, or partner is an Australian citizen or permanent resident',
+  'au.option.notIncluded': 'Partner not applying with me',
+  'au.option.partnerIncluded':
+    'Partner applying with me, not a citizen or permanent resident (enter details)',
   'au.option.accepted': 'Formally accepted by the decision-maker',
   'au.option.submitted': 'Evidence submitted, awaiting assessment',
   'au.option.confirmed': 'Formally confirmed / satisfied',

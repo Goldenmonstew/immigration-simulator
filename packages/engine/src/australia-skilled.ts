@@ -3,11 +3,13 @@ import { checker } from './australia-check';
 import type { AuFullPathId, AuFullRequest } from './australia-full';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, fullYears } from './dates';
+import { textFor } from './rule';
 import type { IsoDate } from './types';
 
 const language = australiaSkilledParameters.english.value;
 const ens = australiaSkilledParameters.employer.value;
 const scale = australiaSkilledParameters.points.value;
+const scale2027 = australiaSkilledParameters.points2027.value;
 const reform = australiaSkilledParameters.pointsReform.value;
 const niv = australiaSkilledParameters.innovation.value;
 
@@ -124,6 +126,28 @@ export interface AuSkilledAnswers {
       // "skilled" includes co-application, age, nominated occupation, suitable
       // assessment and competent English as specified in item 6D111.
       partner?: keyof typeof scale.partner;
+      // Applications lodged from pointsReform.newTestFrom use the answers below
+      // in place of the employment, professional year, specialist, regional
+      // study and partner answers above.
+      // Months of employment in the nominated/closely related occupation by
+      // ANZSCO skill level, anywhere, during the lookback before invitation.
+      skillLevel1Months?: number;
+      skillLevel2Months?: number;
+      // Whether the occupation may be a priority skills one (reg 2.29). Its
+      // points are possible until this is answered no.
+      priorityOccupation?: boolean;
+      // Campus and residence as in the new item 6D71 (subclass 190).
+      regionalCampusAndResidence?: boolean;
+      // An object describes a partner applying for the same visa who is not an
+      // Australian citizen or permanent resident.
+      partnerAtInvitation?:
+        | 'singleOrAustralian'
+        | 'notIncluded'
+        | {
+            under45?: boolean;
+            education?: keyof typeof scale2027.partner.included;
+            english?: keyof typeof scale2027.partner.included.other;
+          };
     };
   };
   innovation?: {
@@ -643,6 +667,21 @@ function bandsFor(value: number, bands: number[][]) {
   return points;
 }
 
+type PointsAnswers = NonNullable<
+  NonNullable<AuSkilledAnswers['skills']>['points']
+>;
+
+function studyRequirement({ australianStudy: study }: PointsAnswers): Finding {
+  return (
+    study &&
+    all(
+      study.qualifying,
+      atLeast(study.academicYears, scale.studyYears),
+      atLeast(study.calendarMonths, scale.studyMonths),
+    )
+  );
+}
+
 function minimumPointsAt(
   r: AuFullRequest,
   age: number | undefined,
@@ -659,16 +698,11 @@ function minimumPointsAt(
     p.professionalMonths === undefined ||
     !p.education ||
     p.specialistStudyYears === undefined ||
-    !p.australianStudy ||
     p.communityLanguageCredential === undefined ||
     !p.partner
   )
     return undefined;
-  const study = all(
-    p.australianStudy.qualifying,
-    atLeast(p.australianStudy.academicYears, scale.studyYears),
-    atLeast(p.australianStudy.calendarMonths, scale.studyMonths),
-  );
+  const study = studyRequirement(p);
   const regionalStudy = all(study, p.regionalCampusAndResidenceNoDistanceStudy);
   if (study === undefined || regionalStudy === undefined) return undefined;
   const work = Math.min(
@@ -695,6 +729,59 @@ function minimumPointsAt(
   );
 }
 
+function partnerPoints2027(partner: PointsAnswers['partnerAtInvitation']) {
+  const { singleOrAustralian, included } = scale2027.partner;
+  if (partner === undefined) return undefined;
+  if (partner === 'singleOrAustralian') return singleOrAustralian;
+  if (partner === 'notIncluded' || partner.under45 === false) return 0;
+  return partner.under45 && partner.education && partner.english
+    ? included[partner.education][partner.english]
+    : undefined;
+}
+
+// Schedule 6D from 1 July 2027, without the state nomination and priority
+// skills points: both wait for instruments (regs 2.29 and 2.30).
+function minimumPoints2027(
+  id: SkilledPath,
+  r: AuFullRequest,
+  age: number | undefined,
+  level: EnglishLevel | undefined,
+) {
+  const p = r.skills?.points;
+  const partner = partnerPoints2027(p?.partnerAtInvitation);
+  if (
+    !p ||
+    age === undefined ||
+    p.skillLevel1Months === undefined ||
+    p.skillLevel2Months === undefined ||
+    !p.education ||
+    p.communityLanguageCredential === undefined ||
+    partner === undefined
+  )
+    return undefined;
+  const study = studyRequirement(p);
+  const regionalStudy =
+    id === 'AU-190' ? all(study, p.regionalCampusAndResidence) : false;
+  if (study === undefined || regionalStudy === undefined) return undefined;
+  // One Part holds both skill levels: only the higher score counts.
+  const work =
+    p.skillLevel1Months >= scale2027.workMonths
+      ? scale2027.skillLevel1
+      : p.skillLevel2Months >= scale2027.workMonths
+        ? scale2027.skillLevel2
+        : 0;
+  return (
+    bandsFor(age, scale2027.ageBands) +
+    scale2027.english[level ?? 'below'] +
+    work +
+    scale2027.education[p.education] +
+    (study ? scale2027.study : 0) +
+    (p.communityLanguageCredential ? scale2027.communityLanguage : 0) +
+    (regionalStudy ? scale2027.regionalStudy : 0) +
+    partner
+  );
+}
+
 function meetsScore(
   confirmed: number | undefined,
   possibleExtra: number,
@@ -715,7 +802,7 @@ function invitationCheck(
     actual && actual.deadline !== undefined
       ? actual.issued <= r.simulationDate && r.simulationDate <= actual.deadline
       : undefined;
-  return checker(r.locale)(
+  const result = checker(r.locale)(
     id + '-invitation',
     valid,
     '书面邀请及其期限',
@@ -738,6 +825,204 @@ function invitationCheck(
         : 'PD-209'
       : undefined,
   );
+  if (invitation === 'awaiting' && id !== 'AU-858') {
+    const { eoiUpdatesFrom, newTestFrom } = reform;
+    result.explanation += textFor(r)(
+      ` ${newTestFrom} 起递交的申请一律按新打分表计分。到 ${eoiUpdatesFrom} 仍未获邀的，请在 SkillSelect 按新表更新 EOI。`,
+      ` Applications lodged from ${newTestFrom} are all scored under a new points test. If you have not been invited by ${eoiUpdatesFrom}, update your EOI in SkillSelect for the new test.`,
+    );
+    result.sources.push({
+      srcId: 'SRC-819',
+      locator:
+        'If you have submitted an EOI but have not been invited to apply for a visa; Important dates',
+    });
+  }
+  return result;
+}
+
+/** A Schedule 6D score and what the points checks say about it. */
+interface TestScore {
+  /** Undefined until every answer the test reads is given. */
+  confirmed?: number;
+  /** What an unconfirmed English test, nomination or priority skills could add. */
+  possible: number;
+  /** Partner points an invitation may count beyond those confirmed. */
+  partnerLost: number;
+  pass: Finding;
+  passPending: string[];
+  invitedPending: string[];
+  /** The explanations, in Chinese and English. */
+  passText: [string, string];
+  invitedText: (required: number) => [string, string];
+}
+
+function currentTest(
+  id: SkilledPath,
+  r: AuFullRequest,
+  date: IsoDate | undefined,
+): TestScore {
+  const skills = r.skills ?? {};
+  const state = id === 'AU-190';
+  const invitation = skills.invitations?.[id];
+  const age = ageAt(r, date);
+  const level = testedLevel(r, date);
+  const nomination = state
+    ? skills.nomination === undefined
+      ? undefined
+      : skills.nomination === 'active' && typeof invitation === 'object'
+    : false;
+  const score = minimumPointsAt(r, age, level, nomination);
+  const possibleEnglish = level === undefined ? scale.english.superior : 0;
+  const possibleNomination =
+    state && invitation === 'awaiting' && skills.nomination !== 'withdrawn'
+      ? scale.nomination
+      : 0;
+  const possible = possibleEnglish + possibleNomination;
+  const pass = meetsScore(score, possible, scale.pass);
+  const pendingNominationPoints =
+    pass === undefined &&
+    score !== undefined &&
+    score + possibleEnglish < scale.pass;
+  let zh =
+    score === undefined
+      ? '需核对获邀日期或 EOI 状态、年龄及各项加分资料。'
+      : `按 ${date} 的 Schedule 6D 已确认${possibleEnglish ? '至少' : ''} ${score} 分，及格线为 ${scale.pass} 分。工作经验取前 ${scale.workYearsWindow} 年，职业年取前 ${scale.professionalWindowMonths} 个月。`;
+  let en =
+    score === undefined
+      ? 'Confirm the invitation date or pending EOI, age and points evidence.'
+      : `Schedule 6D awards ${possibleEnglish ? 'at least ' : ''}${score} points on ${date}. The statutory pass mark is ${scale.pass}. Employment covers the previous ${scale.workYearsWindow} years and the professional year the preceding ${scale.professionalWindowMonths} months.`;
+  if (score !== undefined && possibleEnglish) {
+    zh += ' 尚未核实的英语考试成绩可能带来额外加分。';
+    en += ' A qualifying English test could add points.';
+  }
+  if (pendingNominationPoints) {
+    zh += ` 若取得邀请且提名仍有效，可再计 ${scale.nomination} 分。`;
+    en += ` Invitation with an active nomination would add ${scale.nomination} points.`;
+  }
+  const partner = skills.points?.partner;
+  return {
+    confirmed: score,
+    possible,
+    partnerLost: partner
+      ? scale.partner.singleOrAustralian - scale.partner[partner]
+      : 0,
+    pass,
+    passPending: pendingNominationPoints ? ['PD-211'] : [],
+    invitedPending: [],
+    passText: [zh, en],
+    invitedText: (required) => [
+      `${zh} 邀请函要求 ${required} 分。`,
+      `${en} The invitation requires ${required}.`,
+    ],
+  };
+}
+
+// The test for applications lodged from reform.newTestFrom. Its pass mark is
+// still to be set (PD-665): a score that cannot reach the current one fails,
+// any other stays open.
+function newTest(
+  id: SkilledPath,
+  r: AuFullRequest,
+  date: IsoDate | undefined,
+): TestScore {
+  const skills = r.skills ?? {};
+  const p = skills.points;
+  const state = id === 'AU-190';
+  const invitation = skills.invitations?.[id];
+  const written = typeof invitation === 'object' ? invitation : undefined;
+  const level = testedLevel(r, date);
+  const score = minimumPoints2027(id, r, ageAt(r, date), level);
+  const groups = scale2027.nominationGroups;
+  const english = level === undefined ? scale2027.english.superior : 0;
+  const nomination =
+    state && skills.nomination !== 'withdrawn' ? Math.max(...groups) : 0;
+  const prioritySkills =
+    p?.education && p.priorityOccupation !== false
+      ? scale2027.prioritySkills - scale2027.education[p.education]
+      : 0;
+  const possible = english + nomination + prioritySkills;
+  const fails = score !== undefined && score + possible < scale.pass;
+  const pending =
+    score === undefined
+      ? []
+      : [
+          ...(nomination ? ['PD-666'] : []),
+          ...(prioritySkills ? ['PD-667'] : []),
+        ];
+
+  const { newTestFrom, currentTestInvitationDays, currentTestUntil } = reform;
+  const notes: [zh: string, en: string][] = [
+    [
+      `新打分表适用于 ${newTestFrom} 及以后递交的申请，按${written ? `获邀日 ${date} ` : date ? ` ${date} ` : '获邀时'}的情况计分。`,
+      `The new test applies to applications lodged on or after ${newTestFrom} and scores your circumstances ${written ? `on the invitation date, ${date}` : date ? `as at ${date}` : 'at the time of invitation'}.`,
+    ],
+  ];
+  if (score === undefined)
+    notes.push([
+      `计分需要获邀日期或 EOI 状态、出生日期、技能等级 1 和 2 的工作月数、学历、澳洲学习${state ? '（含偏远地区学习）' : ''}、社区语言资格和伴侣情况。`,
+      `It needs the invitation date or EOI status, date of birth, months of work at Skill Levels 1 and 2, education, Australian study${state ? ' (including regional study)' : ''}, any community language credential and partner details.`,
+    ]);
+  else {
+    if (english)
+      notes.push([
+        `英语成绩尚未核实，最多可再加 ${english} 分。`,
+        `An English test still to be confirmed could add up to ${english}.`,
+      ]);
+    if (nomination)
+      notes.push([
+        `州或领地提名按所在分组加 ${Math.min(...groups)} 至 ${nomination} 分，分组尚未公布。`,
+        `A state or territory nomination adds ${Math.min(...groups)} to ${nomination} by group; the groups have not been published.`,
+      ]);
+    if (prioritySkills)
+      notes.push([
+        `优先技能最多可再加 ${prioritySkills} 分，职业和条件尚未公布。`,
+        `Priority skills could add up to ${prioritySkills}; the occupations and requirements have not been published.`,
+      ]);
+  }
+  if (written && written.issued < newTestFrom)
+    notes.push([
+      `邀请在新表生效前发出，但用哪张表只看递交日：获邀后 ${currentTestInvitationDays} 天内且不晚于 ${currentTestUntil} 递交的，才按现行打分表审理。`,
+      `The invitation was issued before the new test starts, but the lodgement date decides which test applies: only applications lodged within ${currentTestInvitationDays} days of the invitation and by ${currentTestUntil} are assessed under the current test.`,
+    ]);
+  const [zhScore, enScore] =
+    score === undefined
+      ? [
+          '还缺少按新打分表计分所需的资料',
+          'Some answers the new points test needs are missing',
+        ]
+      : [
+          `按新打分表已确认 ${score} 分${possible ? `，加上可能的加分最多 ${score + possible} 分` : ''}`,
+          `The new points test confirms ${score} points${possible ? `, or up to ${score + possible} with possible extra points` : ''}`,
+        ];
+  // The conclusion comes first: the gap list shows only the first sentence.
+  const text = (zhEnd: string, enEnd: string): [string, string] => [
+    [zhScore + zhEnd, ...notes.map(([zh]) => zh)].join(' '),
+    [enScore + enEnd, ...notes.map(([, en]) => en)].join(' '),
+  ];
+  return {
+    confirmed: score,
+    possible,
+    partnerLost:
+      scale2027.partner.singleOrAustralian -
+      (partnerPoints2027(p?.partnerAtInvitation) ?? 0),
+    pass: fails ? false : undefined,
+    passPending: ['PD-665', ...pending],
+    invitedPending: pending,
+    passText: fails
+      ? text(
+          `，低于现行及格分 ${scale.pass} 分（新表的及格分尚未公布）。`,
+          `, below the current pass mark of ${scale.pass} (the new test’s own has not been published).`,
+        )
+      : text(
+          `；新表的及格分尚未公布（现行为 ${scale.pass} 分），暂时不能判断是否及格。`,
+          `; its pass mark has not been published (the current one is ${scale.pass}), so the outcome cannot be determined yet.`,
+        ),
+    invitedText: (required) =>
+      text(
+        `；邀请函要求 ${required} 分。`,
+        `; the invitation requires ${required}.`,
+      ),
+  };
 }
 
 function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
@@ -752,43 +1037,8 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
     written?.issued ??
     (invitation === 'awaiting' ? r.simulationDate : undefined);
   const age = ageAt(r, date);
-  const level = testedLevel(r, date);
-  const nomination = state
-    ? skills.nomination === undefined
-      ? undefined
-      : skills.nomination === 'active' && written !== undefined
-    : false;
-  const score = minimumPointsAt(r, age, level, nomination);
-  const possibleEnglish = level === undefined ? scale.english.superior : 0;
-  const possibleNomination =
-    state && invitation === 'awaiting' && skills.nomination !== 'withdrawn'
-      ? scale.nomination
-      : 0;
-  const pass = meetsScore(
-    score,
-    possibleEnglish + possibleNomination,
-    scale.pass,
-  );
-  const pendingNominationPoints =
-    pass === undefined &&
-    score !== undefined &&
-    score + possibleEnglish < scale.pass;
-  let reasonZh =
-    score === undefined
-      ? '需核对获邀日期或 EOI 状态、年龄及各项加分资料。'
-      : `按 ${date} 的 Schedule 6D 已确认${possibleEnglish ? '至少' : ''} ${score} 分，及格线为 ${scale.pass} 分。工作经验取前 ${scale.workYearsWindow} 年，职业年取前 ${scale.professionalWindowMonths} 个月。`;
-  let reasonEn =
-    score === undefined
-      ? 'Confirm the invitation date or pending EOI, age and points evidence.'
-      : `Schedule 6D awards ${possibleEnglish ? 'at least ' : ''}${score} points on ${date}. The statutory pass mark is ${scale.pass}. Employment covers the previous ${scale.workYearsWindow} years and the professional year the preceding ${scale.professionalWindowMonths} months.`;
-  if (score !== undefined && possibleEnglish) {
-    reasonZh += ' 尚未核实的英语考试成绩可能带来额外加分。';
-    reasonEn += ' A qualifying English test could add points.';
-  }
-  if (pendingNominationPoints) {
-    reasonZh += ` 若取得邀请且提名仍有效，可再计 ${scale.nomination} 分。`;
-    reasonEn += ` Invitation with an active nomination would add ${scale.nomination} points.`;
-  }
+  const underNewTest = r.simulationDate >= reform.newTestFrom;
+  const test = (underNewTest ? newTest : currentTest)(id, r, date);
   const listed =
     skills.occupationList === undefined
       ? undefined
@@ -876,27 +1126,20 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
     },
   );
   const required = written?.score;
-  const partner = skills.points?.partner;
-  let invited = meetsScore(score, possibleEnglish, required);
+  let invited = meetsScore(test.confirmed, test.possible, required);
   let [invitedZh, invitedEn] =
     required === undefined
       ? [
           '需核对书面邀请中列明的分数。',
           'Confirm the score specified on the written invitation.',
         ]
-      : [
-          `${reasonZh} 邀请函要求 ${required} 分。`,
-          `${reasonEn} The invitation requires ${required}.`,
-        ];
+      : test.invitedText(required);
   // 189.224(1A)–(1B), 190.214(1A)–(1B): the Minister may excuse a shortfall
   // that comes from partner points lost with a change of relationship.
-  const lost =
-    written?.partnerPointsLost && partner
-      ? scale.partner.singleOrAustralian - scale.partner[partner]
-      : 0;
+  const lost = written?.partnerPointsLost ? test.partnerLost : 0;
   const partnerShortfall = invited === false && lost > 0;
   if (partnerShortfall) {
-    if (meetsScore(score, possibleEnglish + lost, required) !== false) {
+    if (meetsScore(test.confirmed, test.possible + lost, required) !== false) {
       invited = undefined;
       invitedZh = `与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${lost} 分），部长可以不要求达到邀请分数，但没有义务考虑。及格分仍须达到。 ${invitedZh}`;
       invitedEn = `The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}), so the Minister may waive the invited score but does not have to consider it. The pass mark must still be met. ${invitedEn}`;
@@ -914,7 +1157,7 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
     invitedEn,
     'SRC-200',
     state ? 'vol 2 cl 190.214(1)' : 'vol 2 cl 189.224(1)',
-    partnerShortfall ? 'PD-669' : undefined,
+    partnerShortfall ? 'PD-669' : test.invitedPending,
   );
   if (partnerShortfall)
     invitedCheck.sources.push({
@@ -953,20 +1196,31 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
     competentCheck(id, r, date),
     check(
       id + '-points',
-      pass,
+      test.pass,
       '法定打分及格线',
       'Statutory points pass mark',
-      reasonZh,
-      reasonEn,
+      ...test.passText,
       'SRC-201',
       's 6, pool and pass marks',
-      pendingNominationPoints ? 'PD-211' : undefined,
+      test.passPending,
     ),
     invitedCheck,
   ];
-  checks
-    .find((c) => c.id === id + '-points')!
-    .sources.push({
+  const { sources } = checks.find((c) => c.id === id + '-points')!;
+  if (underNewTest) {
+    const table = {
+      srcId: 'SRC-680',
+      locator:
+        'F2026L01742 Sch 1 items 28, 30–31 (regs 2.29–2.30; Sch 6D; Sch 13 cl 17401(3))',
+    };
+    sources.push(table, {
+      srcId: 'SRC-819',
+      locator:
+        'If you have submitted an Expression of Interest (EOI) and been invited to apply for a visa; Important dates',
+    });
+    if (required !== undefined) invitedCheck.sources.push(table);
+  } else
+    sources.push({
       srcId: 'SRC-200',
       locator: 'vol 1 reg 2.26AC; vol 3 Sch 6D Parts 1–12',
     });
@@ -984,7 +1238,7 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
         '已获正式提名且未被撤回才满足。各州遴选标准和剩余配额需核查。',
         'Confirm a formal nomination remains in effect. State selection criteria and quotas vary.',
         'SRC-200',
-        'vol 2 cl 190.215; vol 3 Sch 6D item 6D121',
+        `vol 2 cl 190.215${underNewTest ? '' : '; vol 3 Sch 6D item 6D121'}`,
         skills.nomination === 'awaiting' ? 'PD-211' : undefined,
       ),
     );

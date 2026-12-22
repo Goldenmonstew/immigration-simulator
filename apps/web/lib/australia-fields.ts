@@ -32,6 +32,13 @@ export type AuFieldName = Suffix<'field'>;
 export type AuOption = Suffix<'option'>;
 export type AuSectionName = Suffix<'section'>;
 
+export interface OptionTexts {
+  /** Option labels that differ from the shared option text. */
+  labels?: Partial<Record<AuOption, AuOption>>;
+  /** Points added to the option labels. */
+  points?: Partial<Record<AuOption, number>>;
+}
+
 export type AustraliaField = {
   name: string;
   label: AuFieldName;
@@ -53,14 +60,12 @@ export type AustraliaField = {
       type: 'status-date';
       literals: readonly ('none' | 'never' | 'ongoing')[];
     }
-  | {
+  | ({
       type: 'choice';
       options: readonly AuOption[];
       displayValue?: string;
       hintDate?: string;
-      /** Option labels that differ from the shared option text. */
-      labels?: Partial<Record<AuOption, AuOption>>;
-    }
+    } & OptionTexts)
   | { type: 'group'; fields: AustraliaField[] }
   | {
       type: 'list';
@@ -68,11 +73,11 @@ export type AustraliaField = {
       rowFields?: (row: object) => AustraliaField[];
       editRow?: (row: object, name: string, value: unknown) => object;
     }
-  | {
+  | ({
       type: 'union-group';
       literals: readonly AuOption[];
       fields: AustraliaField[];
-    }
+    } & OptionTexts)
 );
 
 const bool = (name: AuFieldName, required = false): AustraliaField => ({
@@ -542,6 +547,9 @@ const invitationUnion = (
   ],
 });
 
+const newTest = australiaSkilledParameters.points2027.value;
+const reform = australiaSkilledParameters.pointsReform.value;
+
 export const skillsFields: AustraliaField[] = [
   group('invitations', [
     invitationUnion('AU-189-PT', 'invitation189'),
@@ -557,12 +565,15 @@ export const skillsFields: AustraliaField[] = [
   group('points', [
     integer('overseasMonths'),
     integer('australianMonths'),
+    { ...integer('skillLevel1Months'), hint: 'skillLevelHint' },
+    integer('skillLevel2Months'),
     integer('professionalMonths'),
     choice(
       'education',
       ['none', 'diplomaTradeOrAssessed', 'bachelor', 'doctorate'],
       'pointsEducation',
     ),
+    { ...bool('priorityOccupation'), hint: 'priorityOccupationHint' },
     number('specialistStudyYears'),
     group('australianStudy', [
       bool('qualifying', true),
@@ -570,14 +581,103 @@ export const skillsFields: AustraliaField[] = [
       integer('calendarMonths'),
     ]),
     bool('regionalCampusAndResidenceNoDistanceStudy'),
+    bool('regionalCampusAndResidence'),
     bool('communityLanguageCredential'),
     choice(
       'partner',
       ['none', 'competent', 'skilled', 'singleOrAustralian'],
       'partnerPoints',
     ),
+    {
+      name: 'partnerAtInvitation',
+      label: 'partnerAtInvitation',
+      hint: 'partnerAtInvitationHint',
+      type: 'union-group',
+      literals: ['singleOrAustralian', 'notIncluded'],
+      labels: {
+        singleOrAustralian: 'singleOrAustralianPartner',
+        details: 'partnerIncluded',
+      },
+      points: { singleOrAustralian: newTest.partner.singleOrAustralian },
+      fields: [
+        { ...bool('partnerUnder45'), name: 'under45' },
+        {
+          ...choice(
+            'education',
+            ['doctorate', 'bachelor', 'other'],
+            'partnerEducation',
+          ),
+          labels: {
+            doctorate: 'doctorateDegree',
+            bachelor: 'bachelorDegree',
+            other: 'noDegree',
+          },
+        },
+        {
+          ...choice(
+            'english',
+            ['superior', 'proficient', 'other'],
+            'partnerEnglish',
+          ),
+          labels: { other: 'belowProficient' },
+        },
+      ],
+    },
   ]),
 ];
+
+// Each Schedule 6D reads some points answers the other does not.
+const currentTestOnly = [
+  'overseasMonths',
+  'australianMonths',
+  'professionalMonths',
+  'specialistStudyYears',
+  'regionalCampusAndResidenceNoDistanceStudy',
+  'partner',
+] as const;
+const newTestOnly = [
+  'skillLevel1Months',
+  'skillLevel2Months',
+  'priorityOccupation',
+  'regionalCampusAndResidence',
+  'partnerAtInvitation',
+] as const;
+
+/** The points answers the test for a lodgement date does not read. */
+export const australiaUnreadPoints = (simulationDate: string) =>
+  simulationDate >= reform.newTestFrom ? currentTestOnly : newTestOnly;
+
+/** The skills questions for the draft's lodgement date. */
+export function australiaSkillsFields({
+  simulationDate,
+}: Pick<AustraliaDraft, 'simulationDate'>): AustraliaField[] {
+  const unread = australiaUnreadPoints(simulationDate);
+  const underNewTest = unread === currentTestOnly;
+  return skillsFields.map((field) => {
+    if (field.name !== 'points' || field.type !== 'group') return field;
+    const fields = field.fields.filter(
+      ({ name }) => !unread.some((other) => other === name),
+    );
+    if (!underNewTest) return { ...field, fields };
+    return {
+      ...field,
+      hint: 'newTestHint',
+      fields: fields.map((child) =>
+        child.name === 'education' && child.type === 'choice'
+          ? {
+              ...child,
+              labels: {
+                diplomaTradeOrAssessed: 'diplomaOrTrade',
+                bachelor: 'bachelorDegree',
+                doctorate: 'doctorateDegree',
+              },
+              points: newTest.education,
+            }
+          : child,
+      ),
+    };
+  });
+}
 
 export const innovationFields: AustraliaField[] = [
   invitationUnion('invitation', 'invitation', false),
@@ -805,6 +905,7 @@ const list = (items: readonly string[], locale: 'zh-CN' | 'en') =>
 
 /** Fills policy dates, visa lists and periods in questionnaire and policy text. */
 export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
+  if (!text.includes('{')) return text;
   const { appliedFrom, subclasses } =
     auPublicCriteria.visitorNoFurtherStay.value;
   const skilled = auPublicCriteria.skilledWaiverVisas.value;
@@ -835,10 +936,14 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
       '{permanentMonths}',
       String(australia2026_11.values.citizenshipPermanentMonths.value),
     )
-    .replaceAll(
-      '{invitationDayFrom}',
-      australiaSkilledParameters.pointsReform.value.invitationDayFrom,
-    );
+    .replaceAll('{invitationDayFrom}', reform.invitationDayFrom)
+    .replaceAll('{eoiUpdatesFrom}', reform.eoiUpdatesFrom)
+    .replaceAll('{currentTestDays}', String(reform.currentTestInvitationDays))
+    .replaceAll('{currentTestUntil}', reform.currentTestUntil)
+    .replaceAll('{newTestFrom}', reform.newTestFrom)
+    .replaceAll('{newTestWorkMonths}', String(newTest.workMonths))
+    .replaceAll('{newTestWorkYears}', String(newTest.workYearsWindow))
+    .replaceAll('{partnerMaxAge}', String(newTest.partner.maxAge));
 }
 
 /** The s22(2) question applies only while citizenship is assessed. */
@@ -1001,6 +1106,8 @@ export const australiaFieldPathways: Readonly<
   'skills.assessment': points,
   'skills.nomination': ['AU-190'],
   'skills.points': points,
+  // The new test gives regional study points to state nominees only.
+  'skills.points.regionalCampusAndResidence': ['AU-190'],
   innovation: ['AU-858'],
   'regional.assessmentYears': ['AU-191'],
   'regional.disputedAssessment': ['AU-191'],
