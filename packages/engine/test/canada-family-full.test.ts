@@ -541,12 +541,20 @@ test('Québec undertaking, income tables, income-only base amount and separate s
       },
     }).explanation,
   ).toContain('91283');
-  expect(
+  // Tables A and B run to December 31, 2026; the 2027 ones are not published
+  // (SRC-830, PD-680).
+  const submitted = (submissionDate: string) =>
     inspect('78', {
       ...input,
-      province: { ...qc, submissionDate: '2027-01-01' },
-    }).status,
-  ).toBe('UNKNOWN');
+      province: { ...qc, submissionDate, eligibleCanadianIncome: 200000 },
+    });
+  expect(submitted('2026-12-31').status).toBe('MET');
+  const unpublished = submitted('2027-01-01');
+  expect(unpublished.status).toBe('UNKNOWN');
+  expect(unpublished.pendingDetails).toContain('PD-680');
+  expect(unpublished.explanation).toContain('3.15%');
+  expect(unpublished.explanation).not.toMatch(/CAD/);
+  expect(submitted('2026-12-31').pendingDetails).toBeUndefined();
 });
 test('Québec intake separates schedule, actual capacity, exemptions and fees', () => {
   const phase = (p: FamilyAnswers['province']) => ({
@@ -589,9 +597,21 @@ test('Québec intake separates schedule, actual capacity, exemptions and fees', 
     inspect('80', phase({ applications: 2, additionalPersons: 0 })).explanation,
   ).toContain('670');
   expect(inspect('80', phase({ feesPaid: false })).status).toBe('NOT_MET');
-  const unpublished = inspect('80', phase({ submissionDate: '2027-01-01' }));
+  // SRC-830 p.1: 346 and 139 from January 1, 2027, by filing date.
+  for (const [submissionDate, first, total] of [
+    ['2026-12-31', '335', '470'],
+    ['2027-01-01', '346', '485'],
+    ['2027-12-31', '346', '485'],
+  ] as const) {
+    const fee = inspect('80', phase({ submissionDate }));
+    expect(fee.status, submissionDate).toBe('MET');
+    expect(fee.explanation).toContain(`CAD ${first}, plus`);
+    expect(fee.explanation).toContain(`Total CAD ${total}.`);
+  }
+  const unpublished = inspect('80', phase({ submissionDate: '2028-01-01' }));
+  expect(unpublished.status).toBe('UNKNOWN');
   expect(unpublished.pendingDetails).toContain('PD-258');
-  expect(unpublished.explanation).not.toContain('335');
+  expect(unpublished.explanation).not.toMatch(/CAD/);
 });
 
 test('sponsor conviction exception turns on jurisdiction and the fifth anniversary', () => {

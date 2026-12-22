@@ -176,6 +176,14 @@ function displayParameter(
         couple: byChildren(rates.couple),
       };
     }
+    case 'quebecSelectionFees':
+    case 'familyQcFees':
+      return v[name].value.map(({ from, to, first, other }) => ({
+        [label('ca.policy.filedFrom')]: from,
+        [label('ca.policy.filedThrough')]: to,
+        [label('ca.policy.firstPerson')]: first,
+        [label('ca.policy.otherPerson')]: other,
+      }));
     case 'familyQcIntakeSchedule':
       return v.familyQcIntakeSchedule.value.map(
         ({ opens, lettersThrough }) => ({
@@ -185,6 +193,21 @@ function displayParameter(
       );
   }
 }
+
+const selectionFees = v.quebecSelectionFees.value.at(-1)!;
+const sponsorFees = v.familyQcFees.value.at(-1)!;
+const quebecFeeSummary = (locale: Locale) =>
+  Object.entries({
+    applicant: selectionFees.first,
+    member: selectionFees.other,
+    firstSponsored: sponsorFees.first,
+    otherSponsored: sponsorFees.other,
+    percent: v.quebecScaleIncrease.value.percent,
+    tableThrough: v.quebecSelection2026.value.to,
+  }).reduce(
+    (text, [name, value]) => text.replace(`{${name}}`, String(value)),
+    t('ca.policy.quebecFeeSummary', locale),
+  );
 
 export const canadaPolicy = withPolicySources({
   ruleSets: [set],
@@ -197,6 +220,18 @@ export const canadaPolicy = withPolicySources({
   rules: { [set.id]: conditions() },
   displayParameter,
   changelog: [
+    {
+      date: selectionFees.from,
+      title: t('ca.policy.quebecFeeChange'),
+      titleEn: t('ca.policy.quebecFeeChange', 'en'),
+      summary: quebecFeeSummary('zh-CN'),
+      summaryEn: quebecFeeSummary('en'),
+      sources: [
+        ...v.quebecSelectionFees.sources,
+        ...v.familyQcFees.sources,
+        ...v.quebecScaleIncrease.sources,
+      ],
+    },
     {
       date: v.citRightFeeFrom.value,
       title: t('ca.policy.rightFeeChange'),

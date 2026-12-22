@@ -174,6 +174,14 @@ export function filingDatesForRoute(
   }
 }
 
+/** The yearly Québec fee that applies on a filing date, if it is published. */
+export function quebecFee(
+  rows: typeof ca.values.quebecSelectionFees.value,
+  filed: IsoDate,
+) {
+  return rows.find((row) => row.from <= filed && filed <= row.to);
+}
+
 export interface DependentChildAnswers {
   /** From the lock-in date through processing as of the simulation date. */
   unmarriedAndUnpartnered?: boolean;

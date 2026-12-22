@@ -1592,8 +1592,11 @@ test('policy conditions list pending details from later fee years and the time b
   const rules = ca.policy.rules[ca.policy.displayedRuleSets[0].id];
   const pending = (id: string) =>
     rules.find((rule) => rule.id === id)!.pendingDetails;
-  for (const id of ['CA-R27', 'CA-R28', 'CA-R80'])
+  for (const id of ['CA-R27', 'CA-R28', 'CA-R70', 'CA-R80'])
     expect(pending(id), id).toContain('PD-258');
+  // Québec's 2027 amounts are not published yet (SRC-830).
+  for (const id of ['CA-R62', 'CA-R78'])
+    expect(pending(id), id).toContain('PD-680');
   expect(pending('CA-R02')).toEqual(
     expect.arrayContaining(['PD-089', 'PD-091']),
   );
@@ -1616,11 +1619,28 @@ test('the policy page lists Canadian routes, all conditions and only Canadian so
   expect(listed).toContain('SRC-279');
   expect(listed).not.toContain('SRC-001');
   expect(listed).not.toContain('SRC-110');
-  expect(html.match(/data-policy-change=/g)).toHaveLength(3);
+  expect(html.match(/data-policy-change=/g)).toHaveLength(4);
   const english = render(<CanadaPolicyPage />, 'en');
   expect(english).toContain('Physical residency baseline');
   expect(english).toContain(t('ca.goal.CA-AIP', 'en'));
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'the changelog gives the 2027 Québec fees and the scales still to come in %s',
+  (locale) => {
+    const change = render(<CanadaPolicyPage />, locale)
+      .split('data-policy-change="2027-01-01"')[1]
+      .split('data-policy-change=')[0];
+    expect(change).toContain(t('ca.policy.quebecFeeChange', locale));
+    for (const amount of [970, 207, 346, 139])
+      expect(change).toContain(`CAD ${amount}`);
+    expect(change).toContain('3.15%');
+    expect(change).toContain('2026-12-31');
+    expect(change).toContain('PD-680');
+    expect(change).toContain('SRC-830');
+    expect(change).not.toMatch(/\{\w+\}/);
+  },
+);
 
 // review95-1 risk 3: a scenario link opens without replacing the draft on
 // this device, and result, edit and comparison links carry the scenario.
@@ -1853,6 +1873,20 @@ test.each(['zh-CN', 'en'] as const)(
         [amount]: value,
       })),
     });
+    const fees = (year: number, first: number, other: number) => ({
+      [label('ca.policy.filedFrom')]: `${year}-01-01`,
+      [label('ca.policy.filedThrough')]: `${year}-12-31`,
+      [label('ca.policy.firstPerson')]: first,
+      [label('ca.policy.otherPerson')]: other,
+    });
+    expect(shown('quebecSelectionFees')).toEqual([
+      fees(2026, 940, 201),
+      fees(2027, 970, 207),
+    ]);
+    expect(shown('familyQcFees')).toEqual([
+      fees(2026, 335, 135),
+      fees(2027, 346, 139),
+    ]);
     expect(
       (shown('familyQcIntakeSchedule') as Record<string, string>[])[0],
     ).toEqual({

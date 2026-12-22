@@ -104,6 +104,13 @@ export const zhCN = {
   'ca.policy.minorChildren': '随行未成年子女人数',
   'ca.policy.intakeOpens': '开始收件',
   'ca.policy.lettersThrough': '本档信件截止',
+  'ca.policy.filedFrom': '递交日自',
+  'ca.policy.filedThrough': '递交日至',
+  'ca.policy.firstPerson': '第一人（CAD）',
+  'ca.policy.otherPerson': '其余每人（CAD）',
+  'ca.policy.quebecFeeChange': '魁省移民费用上调',
+  'ca.policy.quebecFeeSummary':
+    '自该日起递交的申请按新费用：技术移民甄选申请人 CAD {applicant}，随行每人 CAD {member}；家庭担保承诺第一人 CAD {firstSponsored}，其余每人 CAD {otherSponsored}。魁省宣布担保收入表与财政自足数额也上调 {percent}%，但新表还没有公布，递交日在 {tableThrough} 之后的，这两项待确认（PD-680）。',
   'ca.policy.feeChange': '联邦永居申请费调整',
   'ca.policy.feeSummary':
     '永居处理费、永久居留权费、担保费和生物识别费按该日起的费表核对，下一次调整日为 {date}。',
@@ -227,6 +234,13 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.policy.minorChildren': 'Accompanying minor children',
   'ca.policy.intakeOpens': 'Intake opens',
   'ca.policy.lettersThrough': 'Letter cutoff',
+  'ca.policy.filedFrom': 'Filed from',
+  'ca.policy.filedThrough': 'Filed through',
+  'ca.policy.firstPerson': 'First person (CAD)',
+  'ca.policy.otherPerson': 'Each other person (CAD)',
+  'ca.policy.quebecFeeChange': 'Québec immigration fees go up',
+  'ca.policy.quebecFeeSummary':
+    'Applications filed from this date pay the new fees: CAD {applicant} for the skilled selection applicant and CAD {member} for each accompanying person; CAD {firstSponsored} for the first person in a family sponsorship undertaking and CAD {otherSponsored} for each other person. Québec has announced that the sponsor income tables and the financial self-sufficiency amounts also rise by {percent}%, but the new tables are not out yet. For applications filed after {tableThrough}, both stay to be confirmed (PD-680).',
   'ca.policy.feeChange': 'Federal permanent residence fees adjusted',
   'ca.policy.feeSummary':
     'Processing, right of permanent residence, sponsorship and biometrics fees are checked against the schedule from this date. The next adjustment is on {date}.',

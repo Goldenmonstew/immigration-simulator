@@ -12,6 +12,7 @@ import {
   dependentChildEligible,
   filingDatesForRoute,
   minorRelocationConsent,
+  quebecFee,
   receivedBy,
   ref,
   type Context,
@@ -153,6 +154,8 @@ export function familyChecks({ req, L, check }: Context): Item[] {
   const fundTable = v.familyQuebecIncome.value;
   const currentQuebecTable =
     provDate >= fundTable.fromDate && provDate <= fundTable.toDate;
+  const tableUnpublished = provDate > fundTable.toDate;
+  const increase = v.quebecScaleIncrease;
   const adult = v.familyAdultAge.value;
   const partner =
     f.relationship === undefined ? undefined : f.relationship !== 'child';
@@ -380,10 +383,10 @@ export function familyChecks({ req, L, check }: Context): Item[] {
         )
       : undefined,
   );
-  const fees = v.familyQcFees.value;
+  const fees = quebecFee(v.familyQcFees.value, provDate);
   const amount =
-    q?.applications !== undefined && q.additionalPersons !== undefined
-      ? q.applications * fees.principal + q.additionalPersons * fees.additional
+    fees && q?.applications !== undefined && q.additionalPersons !== undefined
+      ? q.applications * fees.first + q.additionalPersons * fees.other
       : undefined;
   const qcOnly = (value: boolean | undefined) =>
     qc === undefined ? undefined : !qc || value;
@@ -639,18 +642,25 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       qcOnly(incomeOk(qcIncome)),
       qc === false || needIncome === false
         ? ex
-        : L(
-            '表 A 须用加拿大收入；表 B 按每组现有及新增承诺分别计算，余额可用在加资产，须证明承诺期间持续有能力负担。',
-            'Table A requires Canadian income. Add a separate table B amount for each existing and new group. Canadian assets may cover the remaining table B amount, with proof of sustainable means.',
-          ) +
+        : (tableUnpublished
+            ? L(
+                `魁省 ${provDate.slice(0, 4)} 年的担保收入表还没有公布，暂时不能核对金额。魁省移民与融合部（MII）只宣布自 ${increase.value.from} 起与费用一起上调 ${increase.value.percent}%。`,
+                `Québec has not published its sponsor income tables for ${provDate.slice(0, 4)}, so the amounts cannot be checked yet. The Ministère de l’Immigration et de l’Intégration (MII) has only announced that they rise by ${increase.value.percent}%, like its fees, from ${increase.value.from}. `,
+              )
+            : '') +
+            L(
+              '表 A 须用加拿大收入；表 B 按每组现有及新增承诺分别计算，余额可用在加资产，须证明承诺期间持续有能力负担。',
+              'Table A requires Canadian income. Add a separate table B amount for each existing and new group. Canadian assets may cover the remaining table B amount, with proof of sustainable means.',
+            ) +
             (currentQuebecTable && total !== undefined
               ? ` A: CAD ${aAmount}; A+B: CAD ${total}.`
               : ''),
       [
         ref('SRC-261', 'IRPR ss.133(1)(j)(ii), 137'),
         ref('SRC-275', 'Calculating the amounts you need: Tables A and B'),
+        ...(tableUnpublished ? increase.sources : []),
       ],
-      ['PD-255'],
+      ['PD-255', ...(tableUnpublished ? ['PD-680'] : [])],
     ),
     check(
       'CA-R79',
@@ -680,25 +690,23 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     check(
       'CA-R80',
       L('魁省家庭担保费用', 'Québec sponsorship fees'),
-      qcOnly(
-        currentQuebecTable && amount !== undefined ? q?.feesPaid : undefined,
-      ),
+      qcOnly(amount !== undefined ? q?.feesPaid : undefined),
       qc === false
         ? ex
-        : !currentQuebecTable
+        : !fees
           ? L(
               '请核对该受理年度的魁省收费公告。',
               'Check the Québec fee schedule for this intake year.',
             )
           : L(
-              `每份申请 CAD ${fees.principal}，每名附加人员 CAD ${fees.additional}。单独担保多名子女时逐份收费。`,
-              `Each application costs CAD ${fees.principal}, plus CAD ${fees.additional} per additional person. Separately sponsored children each require an application.`,
+              `按递交日的费率，每份申请 CAD ${fees.first}，每名附加人员 CAD ${fees.other}。单独担保多名子女时逐份收费。`,
+              `At the rates on the filing date, each application costs CAD ${fees.first}, plus CAD ${fees.other} per additional person. Separately sponsored children each require an application.`,
             ) +
-            (currentQuebecTable && amount !== undefined
+            (amount !== undefined
               ? L(` 合计 CAD ${amount}。`, ` Total CAD ${amount}.`)
               : ''),
-      [ref('SRC-275', 'Spouse/child undertaking: Paying the fees')],
-      !currentQuebecTable ? ['PD-258'] : undefined,
+      v.familyQcFees.sources,
+      fees ? undefined : ['PD-258'],
       true,
     ),
   ];

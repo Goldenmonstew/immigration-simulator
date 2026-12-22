@@ -413,12 +413,22 @@ export const canadaFull2026_11 = {
         },
       ],
     },
+    // Québec fees go up every January 1. The rate on the filing date applies,
+    // as the fee goes in with the application (SRC-275, SRC-660).
     familyQcFees: {
-      value: { principal: 335, additional: 135 },
+      value: [
+        { from: '2026-01-01', to: '2026-12-31', first: 335, other: 135 },
+        { from: '2027-01-01', to: '2027-12-31', first: 346, other: 139 },
+      ],
       sources: [
         {
           srcId: 'SRC-275',
           locator: 'Spouse / dependent child: Paying the fees, January 1, 2026',
+        },
+        {
+          srcId: 'SRC-830',
+          locator:
+            'p.1, Demande d’engagement: premier ressortissant étranger; chaque autre',
         },
       ],
     },
@@ -902,14 +912,46 @@ export const canadaFull2026_11 = {
         extraMinorSingle: 685,
         extraMinorCouple: 516,
         extraAdultCouple: 1845,
-        principalFee: 940,
-        memberFee: 201,
       },
       sources: [
         {
           srcId: 'SRC-273',
           locator:
-            'Financial self-sufficiency scale 2026 (quebec-funds.pdf), p.1; Applying: Paying the fees for examining an application',
+            'Financial self-sufficiency scale 2026 (quebec-funds.pdf), p.1',
+        },
+      ],
+    },
+    // The 2027 scale and sponsor income tables are not published yet, only the
+    // increase that applies to them (PD-680).
+    quebecScaleIncrease: {
+      value: { from: '2027-01-01', percent: 3.15 },
+      sources: [
+        {
+          srcId: 'SRC-830',
+          locator:
+            'Announcement, December 21, 2026: the increase also applies to the financial capacity scales',
+        },
+      ],
+    },
+    quebecSelectionFees: {
+      value: [
+        { from: '2026-01-01', to: '2026-12-31', first: 940, other: 201 },
+        { from: '2027-01-01', to: '2027-12-31', first: 970, other: 207 },
+      ],
+      sources: [
+        {
+          srcId: 'SRC-273',
+          locator: 'Applying: Paying the fees for examining an application',
+        },
+        {
+          srcId: 'SRC-830',
+          locator:
+            'p.1, Demande de sélection à titre permanent: Travailleur qualifié; Chaque membre de la famille',
+        },
+        {
+          srcId: 'SRC-660',
+          locator:
+            'GPI 3.9 §5.3: fees due when the application is filed (p.12)',
         },
       ],
     },
