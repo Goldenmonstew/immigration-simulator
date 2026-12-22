@@ -54,8 +54,8 @@ export const auModuleZh = {
   'au.whatif.englishBaseline': '保持问卷所填英语证据',
   'au.whatif.english45': 'IELTS 4.5（Functional English）',
   'au.whatif.english6': 'IELTS 6.0（Competent English）',
-  'au.whatif.english7': 'IELTS 7.0（Proficient English，+10 分）',
-  'au.whatif.english8': 'IELTS 8.0（Superior English，+20 分）',
+  'au.whatif.english7': 'IELTS 7.0（Proficient English，+{points} 分）',
+  'au.whatif.english8': 'IELTS 8.0（Superior English，+{points} 分）',
   'au.whatif.salary':
     '186 提名保证年薪（AUD；问卷未填市场薪资时同时作为市场薪资）',
   'au.whatif.taxYears': '191 已备齐 ATO 评税通知的已结束合资格财年数',
@@ -138,8 +138,8 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
   'au.whatif.englishBaseline': 'Keep questionnaire English evidence',
   'au.whatif.english45': 'IELTS 4.5 (Functional English)',
   'au.whatif.english6': 'IELTS 6.0 (Competent English)',
-  'au.whatif.english7': 'IELTS 7.0 (Proficient English, +10 points)',
-  'au.whatif.english8': 'IELTS 8.0 (Superior English, +20 points)',
+  'au.whatif.english7': 'IELTS 7.0 (Proficient English, +{points} points)',
+  'au.whatif.english8': 'IELTS 8.0 (Superior English, +{points} points)',
   'au.whatif.salary':
     '186 nomination guaranteed annual earnings (AUD; also used as the market rate when the questionnaire has none)',
   'au.whatif.taxYears':

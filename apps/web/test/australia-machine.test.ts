@@ -2259,6 +2259,19 @@ const feeExtension: AustraliaDraft = {
   partnerApplication: { ...extended.partnerApplication!, lodged: extension },
   fees: { ...extended.fees, partnerOffshoreStandardFeeConfirmedOn: extension },
 };
+// The points test from 1 July 2027, with the study its regional answer needs.
+const newPointsTest: AustraliaDraft = setAt(
+  filled(
+    {
+      ...temporaryHistory,
+      simulationDate:
+        australiaFull2026_11.values.skilledPointsReform.value.newTestFrom,
+    },
+    (v) => v.at(-1),
+  ),
+  ['skills', 'points', 'australianStudy'],
+  { qualifying: true, academicYears: 2, calendarMonths: 16 },
+);
 const almostNoAnswers: AustraliaDraft = {
   ...create(),
   ...temporaryHistory,
@@ -2269,6 +2282,7 @@ const baseDrafts: [string, AustraliaDraft][] = [
   ['every answer, temporary visas', filled(temporaryHistory, (v) => v[0])],
   ['every answer, permanent visa', filled(permanentHistory, (v) => v.at(-1))],
   ['every answer, fee verification extension', feeExtension],
+  ['every answer, new points test', newPointsTest],
   ['almost no answers', almostNoAnswers],
   // Empty lists and nomination list, null dates and literal answers.
   [

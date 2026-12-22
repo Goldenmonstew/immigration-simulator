@@ -34,6 +34,7 @@ import {
   australiaFieldShown,
   australiaHistoricalPartnerVisaFields,
   australiaPartnerFeeFields,
+  australiaSkillsFields,
   australiaStep0Fields,
   australiaVisibleFeeFields,
   citizenshipExemptionFields,
@@ -53,7 +54,9 @@ import {
   skillsFields,
   step0Fields,
   withAustraliaPolicy,
+  type AuOption,
   type AustraliaField,
+  type OptionTexts,
 } from './australia-fields';
 import { australiaRuleSets } from './australia-rule-sets';
 import { MAX_DATE } from './dates';
@@ -428,13 +431,24 @@ function fieldQuestions(
   write: Write,
 ): Question[] {
   const text = (key: string) => say(key, ctx.locale);
-  const label = text(`au.field.${field.label}`);
+  const label = withAustraliaPolicy(
+    text(`au.field.${field.label}`),
+    ctx.locale,
+  );
   let hint =
     field.hint &&
     withAustraliaPolicy(text(`au.form.${field.hint}`), ctx.locale);
   if (field.type === 'choice' && field.hintDate)
     hint = hint?.replace('{lodgementDate}', field.hintDate);
   const question = base(ctx, id, label, field.required, hint);
+  const named = (item: AuOption, { labels, points }: OptionTexts) =>
+    option(
+      item,
+      text(`au.option.${labels?.[item] ?? item}`) +
+        (points?.[item]
+          ? text('au.form.optionPoints').replace('{points}', `${points[item]}`)
+          : ''),
+    );
   switch (field.type) {
     case 'boolean': {
       const shown = value === true ? 'yes' : value === false ? 'no' : undefined;
@@ -475,9 +489,7 @@ function fieldQuestions(
         {
           ...question,
           type: 'choice',
-          options: field.options.map((item) =>
-            option(item, text(`au.option.${field.labels?.[item] ?? item}`)),
-          ),
+          options: field.options.map((item) => named(item, field)),
           ...(shown && { value: shown }),
           state: stateOf(shown),
         },
@@ -694,12 +706,9 @@ function fieldQuestions(
         {
           ...question,
           type: 'group',
-          options: [
-            ...field.literals.map((item) =>
-              option(item, text(`au.option.${item}`)),
-            ),
-            option('details', text('au.option.details')),
-          ],
+          options: [...field.literals, 'details' as const].map((item) =>
+            named(item, field),
+          ),
           ...(shown && { value: shown }),
           // Details left blank are still details.
           children: details
@@ -974,7 +983,13 @@ const sectionSpecs: Record<number, SectionSpec[]> = {
     {
       id: 'skills',
       titled: true,
-      parts: [{ record: ['skills'], fields: skillsFields }],
+      parts: [
+        {
+          record: ['skills'],
+          fields: skillsFields,
+          shown: australiaSkillsFields,
+        },
+      ],
     },
     {
       id: 'innovation',

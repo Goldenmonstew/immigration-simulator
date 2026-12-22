@@ -18,7 +18,9 @@ import {
   australiaDraftPathways,
   australiaFieldShown,
   australiaScoped,
+  australiaSkillsFields,
   australiaStepRecords,
+  australiaUnreadPoints,
   citizenshipExemptionField,
   citizenshipExemptionFields,
   citizenshipFields,
@@ -213,7 +215,8 @@ const stepAnswers: Record<number, (keyof AustraliaDraft)[]> = {
   5: ['partnerApplication', 'partner', 'rrv'],
 };
 
-export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
+// The answers to assess, with those of both points tests.
+function shownAnswers(draft: AustraliaDraft): AustraliaDraft {
   const request = australiaScoped(draft);
   const visible = new Set(australiaSteps(draft).map(({ step }) => step));
   const next = { ...draft };
@@ -254,6 +257,19 @@ export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
   return draft.scope ? scopedAnswers(next) : next;
 }
 
+/** The answers a draft assesses: only those the questionnaire asks for. */
+export function activeAustraliaAnswers(draft: AustraliaDraft): AustraliaDraft {
+  const next = shownAnswers(draft);
+  const points = answersAt(next, ['skills', 'points']);
+  const unread = australiaUnreadPoints(draft.simulationDate).filter(
+    (name) => points && name in points,
+  );
+  if (!unread.length) return next;
+  const read = { ...points };
+  for (const name of unread) delete read[name];
+  return withAnswersAt(next, ['skills', 'points'], read);
+}
+
 /** The engine request for the answers a draft assesses. */
 export function australiaRequest(
   draft: AustraliaDraft,
@@ -267,10 +283,12 @@ export function australiaRequest(
   };
 }
 
+// A comparison can move the lodgement date to the other points test and back,
+// so it keeps the answers to both.
 export function comparisonAustraliaAnswers(
   draft: AustraliaDraft,
 ): AustraliaDraft {
-  const next = activeAustraliaAnswers(draft);
+  const next = shownAnswers(draft);
   const from = draft.visitorEvidenceFrom;
   if (next.visas && from && from !== draft.simulationDate) {
     next.visitorEvidenceFrom = from;
@@ -694,8 +712,10 @@ export function checkAustraliaStep(
       if (draft.skills !== undefined) {
         if (!isRecord(draft.skills)) errors['au-skills'] = 'au.form.required';
         else {
+          // The other points test's answers are kept but not asked: only
+          // their types are checked, when a draft is read.
           checkFields(
-            skillsFields,
+            submitting ? australiaSkillsFields(draft) : skillsFields,
             draft.skills,
             'au-skills',
             submitting,
