@@ -1183,7 +1183,11 @@ describe('residence documents and qualifying categories', () => {
         admission,
       },
     };
-    expect(condition(permit, 'TIME-TRAVEL').status).toBe('NOT_MET'); // pilot's green-card-alone check
+    // The limit is for the green card alone (task 268).
+    expect(condition(permit, 'TIME-TRAVEL')).toMatchObject({
+      status: 'MET',
+      applicable: false,
+    });
     expect(condition(permit, 'C22-RETURN-DOCUMENT').status).toBe('MET');
     expect(path(permit).status).toBe('MET');
   });
@@ -11421,3 +11425,49 @@ describe('National Visa Center and medical exam reminders (task 267)', () => {
     expect(en.explanation).toContain('complete it before the interview date.');
   });
 });
+
+test.each(['reentry-permit', 'sb1', 'continuous-journey', 'none'] as const)(
+  'the limit for the green card alone does not apply to a return on %s (task 268)',
+  (returnDocument) => {
+    for (const departed of ['2025-07-01', '2026-06-01']) {
+      const request: UsFullRequest = {
+        ...t,
+        trips: [{ departed, returned: '2026-07-01' }],
+        travel: {
+          ...travel,
+          admission,
+          returnDocument,
+          permitAppliedInUs: true,
+          permitBiometricsInUs: true,
+          sb1OutsideControl: 'cleared',
+          continuousJourneyStartedInTime: true,
+        },
+      };
+      expect(condition(request, 'TIME-TRAVEL')).toMatchObject({
+        status: 'MET',
+        applicable: false,
+      });
+      // The document's own condition still decides the pathway.
+      const document = returnDocument === 'none' ? 'NOT_MET' : 'MET';
+      expect(condition(request, 'C22-RETURN-DOCUMENT').status).toBe(document);
+      expect(path(request).status).toBe(document);
+      for (const other of ['green-card', undefined] as const) {
+        const limit = condition(
+          {
+            ...request,
+            travel: {
+              ...request.travel,
+              returnDocument: other,
+              officialOrders: false,
+            },
+          },
+          'TIME-TRAVEL',
+        );
+        expect(limit.applicable).toBeUndefined();
+        expect(limit.status).toBe(
+          departed === '2025-07-01' ? 'NOT_MET' : 'MET',
+        );
+      }
+    }
+  },
+);

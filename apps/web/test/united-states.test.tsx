@@ -4998,3 +4998,47 @@ test('the civil documents question says what does not count as missing (task 267
       ),
     ).toContain(hint);
 });
+
+test.each(['reentry-permit', 'sb1'] as const)(
+  'a year abroad with %s is not listed as a missed green card limit (task 268)',
+  (document) => {
+    const draft = returningDraft('2025-10-01', {
+      returnDocument: document,
+      permitAppliedInUs: true,
+      permitBiometricsInUs: true,
+      sb1OutsideControl: 'cleared',
+    });
+    const pathway = pathwayOf(draft);
+    // Other conditions are still open, so the gap list is shown.
+    expect(pathway.status).toBe('UNKNOWN');
+    expect(returnDocument(draft).status).toBe('MET');
+    const gaps = gapRules(pathway).map(({ id }) => id);
+    expect(gaps).not.toContain('US-TIME-TRAVEL');
+    expect(gaps.length).toBeGreaterThan(0);
+    // The result page puts it with the conditions that do not apply.
+    const title = '绿卡作为返美证件的离境时限';
+    const groups = [
+      ...render(
+        <ResultView
+          country={us}
+          result={us.run(draft, 'zh-CN')}
+          draft={draft}
+        />,
+      ).matchAll(/<li[^>]*data-status="([^"]+)"><strong>([^<]+)<\/strong>/g),
+    ].filter(([, , name]) => name === title);
+    expect(groups.map(([, group]) => group)).toEqual(['NOT_APPLICABLE']);
+    // A comparison does not bring it back when the return date moves.
+    const later = us.whatif.apply(draft, {
+      ...us.whatif.initial(draft),
+      returnOn: '2026-12-01',
+    });
+    const diff = diffPathways(pathway, pathwayOf(later));
+    for (const group of [
+      diff.becameMet,
+      diff.becameUnmet,
+      diff.stillUnmet,
+      diff.becameInapplicable,
+    ])
+      expect(group.map(({ id }) => id)).not.toContain('US-TIME-TRAVEL');
+  },
+);

@@ -189,18 +189,31 @@ function timeChecks(
   if (req.pathway === 'US-TRAVEL') {
     const trip = legacy?.checks[0];
     const { met, detail } = absenceLimit(req);
+    // A reentry permit, SB-1 visa or continuous journey has its own terms in C22.
+    const otherDocument =
+      (req.travel?.returnDocument ?? 'green-card') !== 'green-card';
     return [
-      check(
-        'TIME-TRAVEL',
-        '绿卡作为返美证件的离境时限',
-        'Absence limit for relying on the green card alone',
-        trip && met,
-        trip
-          ? [...trip.sources, ...(detail ? s.officialOrders : [])]
-          : s.return,
-        'PD-095',
-        trip ? (detail ?? [trip.text, trip.text]) : undefined,
-      ),
+      {
+        ...check(
+          'TIME-TRAVEL',
+          '绿卡作为返美证件的离境时限',
+          'Absence limit for relying on the green card alone',
+          otherDocument || (trip && met),
+          trip
+            ? [...trip.sources, ...(detail ? s.officialOrders : [])]
+            : s.return,
+          'PD-095',
+          otherDocument
+            ? [
+                '不是只凭绿卡返美，这项时限不适用。所选证件能否使用，见“返美证件及适用例外”。',
+                'You are not relying on the green card alone, so this limit does not apply. See “Return documents and applicable exceptions” for the document chosen.',
+              ]
+            : trip
+              ? (detail ?? [trip.text, trip.text])
+              : undefined,
+        ),
+        ...(otherDocument ? { applicable: false } : {}),
+      },
     ];
   }
   const spouse = req.pathway === 'US-SPOUSE';

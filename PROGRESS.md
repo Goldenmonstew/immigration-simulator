@@ -3222,3 +3222,9 @@
 | 4263 | 第 1 轮第 1 条：美国政府派驻境外的人凭绿卡返美，不再因绿卡过期或离境满 1 年一律判不满足（`US-C22-RETURN-DOCUMENT`、`US-TIME-TRAVEL`）。依据 8 CFR 211.1(a)(6)（SRC-080）与国务院 SB-1 页（SRC-300）：本人是奉令驻外的政府雇员或军人；或配偶、父母驻外期间住在境外，并先行、同行或在其返美后 4 个月内返美。问卷只在绿卡过期或离境满 1 年时问一题：答是满足，答否照旧，没回答待确认；是否放弃永居仍另行核对。有条件绿卡按 8 CFR 216.1 同样适用，但不能确认仍有效的，答是也待确认，因为没有按时递交 I-751 或 I-829 的身份已终止，夫妻一方是在海外现役的美军时 I-751 期限暂停计算（8 U.S.C. 1186a(g)(1)）。返美证件的选项"有效绿卡"改为"绿卡"。4 个月放进参数 `officialOrders` | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/{src/{index,united-states}.ts,src/united-states-full/{index,maintenance,types}.ts,test/united-states-full.test.ts}`、`apps/web/{lib/{source-pages,united-states-fields,united-states-policy}.ts,i18n/countries/united-states-form.ts,test/united-states.test.tsx,test/__snapshots__/source-page-links.test.ts.snap}`、`docs/{SOURCES,pending-details}.md`、`PROGRESS.md` |
 | 4264 | 第 1 轮第 2 至 4 条，领馆案三处提示，判断不变：民事文件一题说明各国文件清单（Reciprocity Table）列为无法取得的不算"缺少"；DS-260 一项加收到 NVC 通知后 1 年内不回应的，请愿可能被终止（INA 203(g)，新参数 `visaRegistration`）；体检一项加要在面谈日之前做完（SRC-312，Interview Preparation，Step 10） | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/{src/united-states-full/admission,test/united-states-full.test}.ts`、`apps/web/{lib/{source-pages,united-states-fields}.ts,i18n/countries/united-states-form.ts,test/united-states.test.tsx,test/__snapshots__/{source-page-links.test.ts,united-states.test.tsx}.snap}`、`docs/{SOURCES,pending-details}.md`、`PROGRESS.md` |
 | 4265 | 第 1 轮第 5 条：SRC-650 的 9 FAM 302.13 与 SRC-652 的 9 FAM 504.11 两份快照照其他 fam.state.gov 快照标 `dynamic`，每周检查只做本地核对 | `docs/SOURCES.md`、`PROGRESS.md` |
+
+## 2026-12-22 任务 268
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4270 | 用回美证、SB-1 等绿卡以外的方式返美的，"绿卡作为返美证件的离境时限"（`US-TIME-TRAVEL`）改为不适用，不再显示未满足，也不进"还差什么"和 What-if 的对比；证件能不能用仍由"返美证件及适用例外"判断，路径结论不变 | `packages/engine/{src/united-states-full/index,test/united-states-full.test}.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md` |
