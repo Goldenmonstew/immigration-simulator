@@ -1373,6 +1373,7 @@ test('fees, approval terms and notes are labelled apart and left out of the gaps
   }
   expect(kinds.get('my.pr.fee')).toEqual(new Set(['budget']));
   expect(kinds.get('my.pass.security-bond')).toEqual(new Set(['budget']));
+  expect(kinds.get('my.pass.refund')).toEqual(new Set(['budget']));
   expect(kinds.get('my.pr.after-approval')).toEqual(new Set(['afterApproval']));
   expect(kinds.get('my.cit.after-grant')).toEqual(new Set(['afterApproval']));
   expect(kinds.get('my.pr.processing')).toEqual(new Set(['information']));
@@ -2118,7 +2119,7 @@ test('the policy page lists exactly the titles, sources and pending details the 
     ]),
   );
   expect(listed).toEqual(cited);
-  expect(cited.size).toBe(92);
+  expect(cited.size).toBe(93);
   expect(
     new Map(
       [...rules.values()].map((rule) => [
@@ -2199,6 +2200,8 @@ test.each([
       '就业准证的公司须每年申报接班计划',
       '不随每份准证申请提交；2027 年全年可交，2028 年起在每年第四季度交',
       '自此日起在每年第四季度申报',
+      '就业准证等申请被拒后不再退费',
+      '自此日起不再受理被拒申请的退费请求',
     ],
   ],
   [
@@ -2207,6 +2210,8 @@ test.each([
       'Yearly company succession plan declaration for Employment Passes',
       'at any time in 2027, and in the fourth quarter from 2028',
       'Declared in the fourth quarter each year from',
+      'No more refunds for refused Employment Pass and related applications',
+      'Refund requests for refused applications not accepted from',
     ],
   ],
 ] as const)(
@@ -2216,7 +2221,7 @@ test.each([
       my.policy.changelog
         .filter(({ date }) => date === '2027-01-01')
         .flatMap(({ sources }) => sources.map(({ srcId }) => srcId)),
-    ).toEqual(['SRC-851']);
+    ).toEqual(['SRC-851', 'SRC-852']);
     const html = render(<MalaysiaPolicyPage />, locale);
     for (const text of texts) expect(html).toContain(text);
     expect(html).toContain('2028-01-01');

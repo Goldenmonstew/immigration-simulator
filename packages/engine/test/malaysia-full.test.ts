@@ -3113,6 +3113,51 @@ describe('long-term passes', () => {
       }
     }
   });
+
+  test('SRC-852: refund requests for refused ESD Online applications end on 2027-01-01, whenever the application was filed', () => {
+    for (const [locale, texts] of [
+      [
+        'zh-CN',
+        [
+          '就业准证、家属准证（Dependant Pass）、长期社交访问准证和专业访问准证',
+          '2027-01-01 起提出的退费请求不再受理，不论原申请何时递交；此前提出的照旧办理',
+        ],
+      ],
+      [
+        'en',
+        [
+          'an Employment Pass, Dependant Pass, long-term social visit pass or professional visit pass',
+          'refund requests made from 2027-01-01 are no longer accepted, whenever the application was filed. Requests made earlier are still processed.',
+        ],
+      ],
+    ] as const)
+      // Applications filed before and after that day can both be refused later.
+      for (const simulationDate of ['2026-12-31', '2027-01-01']) {
+        const { pathways } = evaluateMalaysiaFull({
+          simulationDate,
+          work: { basicMonthlySalaryRm: 5_000 },
+          locale,
+        }).columns[0];
+        // Only passes filed through ESD Online: not DE Rantau, RP-T, MM2H or
+        // the pass of a citizen's spouse.
+        expect(
+          pathways
+            .filter(({ checks }) =>
+              checks.some(({ id }) => id === 'my.pass.refund'),
+            )
+            .map(({ id }) => id),
+        ).toEqual(['my.pass.employment']);
+        const pass = pathways.find(({ id }) => id === 'my.pass.employment')!;
+        expect(pass.status).toBe('MET');
+        const refund = pass.checks.find(({ id }) => id === 'my.pass.refund')!;
+        expect(refund).toMatchObject({
+          kind: 'information',
+          status: 'MET',
+          sources: [{ srcId: 'SRC-852' }],
+        });
+        for (const text of texts) expect(refund.explanation).toContain(text);
+      }
+  });
 });
 
 describe('direct answers', () => {

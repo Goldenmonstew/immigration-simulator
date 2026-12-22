@@ -483,6 +483,7 @@ const fields: Record<string, Record<string, Field>> = {
     from: ['successionPlanFrom'],
     fourthQuarterFrom: ['successionPlanFourthQuarterFrom'],
   },
+  refusedRefund: { endsFrom: ['refusedRefundEndsFrom'] },
 };
 // Amounts payable by nationality (deposit and security bond).
 const byNationality: Record<string, Record<string, Field>> = {
@@ -576,6 +577,7 @@ const change = (
     | 'deRantau'
     | 'mm2hSystem'
     | 'successionPlan'
+    | 'refusedRefund'
     | 'amendment'
     | 'amendmentColumn',
   on: string,
@@ -644,6 +646,12 @@ export const malaysiaPolicy = withPolicySources({
       year: plan.value.from.slice(0, 4),
       quarterYear: plan.value.fourthQuarterFrom.slice(0, 4),
     }),
+    change(
+      'refusedRefund',
+      values.refusedRefund.value.endsFrom,
+      values.refusedRefund.sources,
+      {},
+    ),
     change('amendment', amendment.value.gazetted, amendment.sources, {
       assent: amendment.value.royalAssent,
       age: values.naturalisation.value.minAge,

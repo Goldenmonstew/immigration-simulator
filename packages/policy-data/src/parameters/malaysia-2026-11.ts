@@ -551,6 +551,13 @@ export const malaysiaFull2026_11 = {
       value: { from: '2027-01-01', fourthQuarterFrom: '2028-01-01' },
       sources: [{ srcId: 'SRC-851', locator: 'Q2–Q4 p1, Q5, Q7, Q9 p2, Q21 p6' }],
     },
+    // Refused ESD Online applications (Employment Pass, Dependant Pass,
+    // long-term social visit pass, professional visit pass): refund requests
+    // made from this day are not accepted, whenever the application was filed.
+    refusedRefund: {
+      value: { endsFrom: '2027-01-01' },
+      sources: [{ srcId: 'SRC-852', locator: 'Announcement, 23 November 2026' }],
+    },
   },
 } satisfies {
   asOf: string;

@@ -56,6 +56,9 @@ export const myZh = {
   'my.policy.change.successionPlan': '就业准证的公司须每年申报接班计划',
   'my.policy.change.successionPlan.summary':
     '自此日起，雇用第 2、3 类（Category II、III）外籍人士的公司每年申报一次接班计划。按公司申报，不随每份准证申请提交；{year} 年全年可交，{quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报可能影响申请的评估。',
+  'my.policy.change.refusedRefund': '就业准证等申请被拒后不再退费',
+  'my.policy.change.refusedRefund.summary':
+    '经 ESD Online 递交的就业准证、家属准证（Dependant Pass）、长期社交访问准证和专业访问准证申请被拒后，此日起提出的退费请求不再受理，不论原申请何时递交；此前提出的照旧办理。重复付款、选错准证类型等情形仍可个案申请退费。',
   'my.policy.change.amendment': '2025 年宪法修正案刊宪（尚未生效）',
   'my.policy.change.amendment.summary':
     'Act A1752 于 {assent} 御准、此日刊宪，生效日另行公告。生效后归化年龄由 {age} 岁降为 {newAge} 岁，公民之妻登记须有马来语知识；生效前已递交、生效时仍在审理的申请按旧法处理。现行规则一栏仍按现行条文评估。',
@@ -155,6 +158,7 @@ export const myZh = {
   'my.param.revisedFrom': '新薪资门槛起始日',
   'my.param.successionPlanFrom': '公司每年申报接班计划，起始日',
   'my.param.successionPlanFourthQuarterFrom': '自此日起在每年第四季度申报',
+  'my.param.refusedRefundEndsFrom': '自此日起不再受理被拒申请的退费请求',
   'my.param.minPassMonths': '最短准证期限（月）',
   'my.param.maxPassMonths': '最长准证期限（月）',
   'my.param.otherCountries': '其他国家',
@@ -232,6 +236,10 @@ export const myEn: Record<keyof typeof myZh, string> = {
     'Yearly company succession plan declaration for Employment Passes',
   'my.policy.change.successionPlan.summary':
     'From this date a company employing Category 2 or 3 (II or III) expatriates declares a succession plan once a year. The plan covers the company and is not part of each pass application. It can be declared at any time in {year}, and in the fourth quarter from {quarterYear}. It is not meant to decide approvals, but failing to declare on time may affect how applications are evaluated.',
+  'my.policy.change.refusedRefund':
+    'No more refunds for refused Employment Pass and related applications',
+  'my.policy.change.refusedRefund.summary':
+    'When an Employment Pass, Dependant Pass, long-term social visit pass or professional visit pass application filed through ESD Online is refused, refund requests made from this date are no longer accepted, whenever the application was filed. Requests made earlier are still processed. Duplicate payments, a wrong pass type and similar cases can still be considered individually.',
   'my.policy.change.amendment':
     'Constitution (Amendment) Act 2025 gazetted (not yet in force)',
   'my.policy.change.amendment.summary':
@@ -340,6 +348,8 @@ export const myEn: Record<keyof typeof myZh, string> = {
     'Yearly company succession plan declaration from',
   'my.param.successionPlanFourthQuarterFrom':
     'Declared in the fourth quarter each year from',
+  'my.param.refusedRefundEndsFrom':
+    'Refund requests for refused applications not accepted from',
   'my.param.minPassMonths': 'Shortest pass (months)',
   'my.param.maxPassMonths': 'Longest pass (months)',
   'my.param.otherCountries': 'Other countries',
