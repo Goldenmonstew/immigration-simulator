@@ -346,6 +346,10 @@
 | SRC-347 | LAW | BOE · Ley 9/2011，领事收费 | https://www.boe.es/buscar/act.php?id=BOE-A-2011-8222 | 各文书版本见原件 | 2026-11-23 | `policy-sources/2026-11-23-es-visa-tasas-consulares.html`（sha256 `d7fccaf0dabceb9814b1b79ce642a40f1b5e7f09914502c4339826ea0d9f4833`） | archived |
 | SRC-348 | GUIDANCE | TJUE · C-432/20 判决官方公报摘要 | https://curia.europa.eu/jcms/upload/docs/application/pdf/2022-01/cp220010es.pdf | 各文书版本见原件 | 2026-11-23 | `policy-sources/2026-11-23-es-tjue-ltr-ausencias.pdf`（sha256 `ed464a5c124d4efd127aad177e2345a9f7ff2045f4da2c9dafa61520c0a4865e`） | archived |
 | SRC-349 | LAW | BOE · RDL 3/2004，IPREM 制定机制 | https://www.boe.es/buscar/act.php?id=BOE-A-2004-12010 | 各文书版本见原件 | 2026-11-23 | `policy-sources/2026-11-23-es-iprem-ley-base.html`（sha256 `81b9fa9060ee47b2b08dd0f1a6303cb9cd97ef8ad6f749b977234ddafdbe641e`） | archived |
+| SRC-840 | LAW | BOE · RD 1013/2026，2027 年最低工资（SMI），4 页；2027-01-01 至 2027-12-31 有效 | https://www.boe.es/boe/dias/2026/11/19/pdfs/BOE-A-2026-24189.pdf | 2026-11-19 | 2026-12-22 | `policy-sources/2026-11-19-es-boe-rd-1013-2026.pdf`（sha256 `d1e097c8460c9f7978aaf2cd50daacdcc06e4686868669c620bce93034446ce5`） | archived |
+| SRC-841 | LAW | BOE · RDL 46/2026，2027 年养老金数额与 2023 年预算法延期，18 页；2026-12-16 生效，数额自 2027-01-01 起 | https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf | 2026-12-16 | 2026-12-22 | `policy-sources/2026-12-16-es-boe-rdl-46-2026.pdf`（sha256 `2288831f6787f40768858587f7a2804ced7e62a7bafc8eb22318202e2c37ad39`） | archived |
+| SRC-842 | LAW | BOE · RDLeg 8/2015，社会保障法（LGSS）过渡条款 7：退休年龄与缴费期年度表 | https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#dtseptima | 2015-10-31 | 2026-12-22（在线核对） | 待归档，见登记备注 | todo |
+| SRC-843 | GUIDANCE | Instituto Cervantes · 官方商店，2027 年考期的 DELE A2 与 CCSE 价格 | https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CdiplomasDele ；https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CpruebaCcse | —（动态页面） | 2026-12-22（在浏览器中核对） | 无快照：页面由脚本显示，抓到的 HTML 没有价格 | todo；dynamic（页面由脚本显示，需在浏览器中核对） |
 | SRC-350 | LAW | Π.Δ. 106/2007 欧盟公民及家属在希腊自由流动与永久居留（含第 13–17、21、26 条），ΦΕΚ Α' 135 | https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2007/20070100135.pdf ；https://api.et.gr/apiFEK/1/2012/85/pdf | 2007-06-21；修法 2012-04-11 | 2026-11-24 | `policy-sources/2007-06-21-gr-fek-a135-2007-pd106.pdf`（sha256 `8c862624cde63ecc3ab6eb7d76f64ab45484d822ff42c3aec856974f5cfc9b8d`）；`policy-sources/2012-04-11-gr-fek-a85-2012-n4071.pdf`（sha256 `3d0f3290a544da047ff477b3e4258a799648af149d8b0948353e75a26fe33b0f`） | archived |
 | SRC-351 | LAW | Π.Δ. 16/2014 领事收费标准（D 签 €180/€90、同胞归化等），ΦΕΚ Α' 24 | https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2014/20140100024.pdf | 2014-01-31 | 2026-11-23 | `policy-sources/2014-01-31-gr-fek-a24-2014-pd16.pdf`（sha256 `09dcbea2f6a9b49a3a85f2b3526d4b6a3c8ff5f8a7270985baff4d796d642792`） | archived |
 | SRC-352 | LAW | ΚΥΑ 53821/2014 居留许可私人医疗保险最低保额与自付上限标准，ΦΕΚ Β' 2962 | https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2014/20140202962.pdf | 2014-11-04 | 2026-11-23 | `policy-sources/2014-11-04-gr-fek-b2962-2014-kya53821.pdf`（sha256 `4306ad1e6d3d93d0ff3b1637cafc8f0a452f9784f456880c901dc0610705fd79`） | archived |
@@ -671,6 +675,8 @@ BOE 的 XML，取后来修改、更正、延长或转化它的文件编号；`<p
 | SRC-322 Resolución de 7 de noviembre de 2022（考试豁免表） | <https://www.boe.es/buscar/xml.php?id=BOE-A-2022-19664> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
 | SRC-329 Orden PRE/1490/2012 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2012-9218> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
 | SRC-338 Real Decreto 316/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-8284> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
+| SRC-840 Real Decreto 1013/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-24189> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
+| SRC-841 Real Decreto-ley 46/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-26373> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 众议院的认可决议还没有公布；公布后会报新版本，按 PD-690 处理 |
 | SRC-330 Directiva 2004/38/CE | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2004-81147> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `DOUE-L-2011-81015 DOUE-L-2026-80969 DOUE-L-2004-81655 BOE-A-2015-12090 BOE-A-2007-4184` | 登记 2004 年重刊本；2026-06-26 的更正只改 art. 35 一处措辞，不影响结论 |
 | SRC-543 Directiva 2001/55/CE | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2001-81926> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `BOE-A-2003-19714` | 只有西班牙的转化法令 |
 | SRC-542 Decisión de Ejecución (UE) 2022/382 | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2022-80366> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `DOUE-L-2026-81261 DOUE-L-2025-81119 DOUE-L-2024-81023 DOUE-L-2023-81500 DOUE-L-2022-80383` | 四次延长都已登记，另一份是 2022-03-09 的更正 |
@@ -2292,6 +2298,8 @@ SRC-326b SEPE · Cuantías anuales，现行 IPREM／SMI 表。
 
 任务 150（2026-11-29）刷新快照，此前版本：`2026-11-23-es-ley31-2022.html`。BOE 页面把 "artículo N del" 等文字移入相邻链接（分段位置变化），Ley 31/2022 正文文字未变。
 
+任务 260（2026-12-22）：2027 年没有新预算法，DA 90 的 IPREM 继续用（SRC-841 preámbulo I，p1）。SEPE 页仍只列 2026 年的数额，2027 年的表出来后再核对一次。
+
 ## SRC-327 BOE · RD 240/2007，EU／EEA／瑞士自由流动制度
 
 SRC-327 BOE · RD 240/2007，EU／EEA／瑞士自由流动制度。
@@ -2378,6 +2386,8 @@ SRC-335d Instituto Cervantes · Precio de la prueba CCSE。[官方原件的历�
 
 任务 150（2026-11-29）：examenes.cervantes.es 的 CCSE 指南 PDF（SRC-335b）、报名条款页（SRC-335c）与价格页（SRC-335d）都跳转到 cervantes.org 的维护期总页 <https://cervantes.org/es/examenes/dele>（"Información para las convocatorias DELE y CCSE 2027"），官方已撤下，保留 2026-11-23 的快照，三个快照标 dynamic。新总页与 <https://cervantes.org/es/examenes/ccse> 只列 2027 年各期考试与报名日期，没有考试结构、价格与重考条款；所链的《manual de preparación CCSE 2026》（<https://cervantes.org/sites/public/produccion/files/2026-10/manual-preparacion-prueba-ccse-2026.pdf>，102 页）是题库与学习材料，不重述 25 题、15 题及格。未找到 2027 年度的官方指南或价目，参数 `nationalityCcseQuestions`、`nationalityCcsePass`、`nationalityCcseRetakeMonths` 与 `nationalityExamPriceYear`（2026）维持原值。SRC-335a 布鲁塞尔中心页（2026-11-29 联网比较字节未变）仍写 CCSE 报名费 85 欧元，`nationalityCcseFee` 增列该页定位。
 
+任务 260（2026-12-22）：总页的手册换成 2027 年版《Manual de preparación de la prueba CCSE 2027》（<https://cervantes.org/sites/public/produccion/files/2026-12/Manual_CCSE_2027.pdf>，104 页，34,077,365 字节，sha256 `1490c98dae8f4268ff2a6f697e75163b557be83ad0a78aec7132607fde88b1ab`），2027 年 1 月起的考试用它。它也是题库与学习材料，没有写题数、及格线和价格，没有归档。2027 年考期的价格见 SRC-843。`nationalityExamPriceYear` 改名为 `nationalityExamPriceYears`，列 2026、2027 两年。
+
 ## SRC-336 Instituto Cervantes · DELE 2026 各国考试费表
 
 SRC-336 Instituto Cervantes · DELE 2026 各国考试费表。PDF 物理第 4 页 España 行 A2 栏。[Internet Archive 存档副本](https://web.archive.org/web/20260521205136id_/https://examenes.cervantes.es/sites/default/files/ic-tabla-precios-dele-2026.pdf)
@@ -2386,13 +2396,13 @@ SRC-336 Instituto Cervantes · DELE 2026 各国考试费表。PDF 物理第 4 �
 
 任务 169（2026-12-02）：原 PDF 地址跳转到 DELE／CCSE 2027 资讯页。检索到的 [Instituto Cervantes 新站价目表地址](https://pro.cervantes.es/documents/d/global/ic-tabla-precios-dele-2026?download=true) 实测返回 HTTP 503。上列存档以 HTTP 200 返回 PDF，与 2026-11-23 快照 SHA-256 一致，网页通过存档打开第 4 页。
 
-任务 180（2026-12-03）：直接请求上列带 `id_` 的存档地址，HTTP 200、`application/pdf`、801730 字节。远端响应与本地 PDF 均独立复算为 `dc9a9f33ff66b4f060ca3c988198abb7368d812996a356e7aa5e578dc5996aeb`，二进制比较相同。Cervantes 的 [2027 年届次页](https://cervantes.org/es/examenes/dele) 列出 DELE 日程及报名入口，下载区的 2027 年手册为 CCSE，未查到 DELE 正式价目表或 2027 年版 DELE 考试指南。旧站 DELE 指南与拟用的价目表路径重定向至届次页，新站文件路径的探测结果见任务 180 报告。
+任务 180（2026-12-03）：直接请求上列带 `id_` 的存档地址，HTTP 200、`application/pdf`、801730 字节。远端响应与本地 PDF 均独立复算为 `dc9a9f33ff66b4f060ca3c988198abb7368d812996a356e7aa5e578dc5996aeb`，二进制比较相同。Cervantes 的 [2027 年届次页](https://cervantes.org/es/examenes/dele) 列出 DELE 日程及报名入口，下载区的 2027 年手册为 CCSE，未查到 DELE 正式价目表或 2027 年版 DELE 考试指南。旧站 DELE 指南与拟用的价目表路径重定向至届次页，新站文件路径的探测结果见任务 180 报告。2027 年考期的价格见 SRC-843。
 
 ## SRC-337 西班牙完整版关联文书
 
 SRC-337a BOE · Ley 19/2021，IMV。
 
-- `policy-sources/2026-11-23-es-ley19-2021.html` → <https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007>
+- `policy-sources/2026-11-23-es-ley19-2021.html` → <https://www.boe.es/buscar/act.php?id=BOE-A-2021-21007>。art. 13.2.a：单人的担保收入是非缴费型养老金年额的 100%，除以十二为月额；所以 IMV 单人年额等于每年规定的养老金年额（2027 年见 SRC-841 art. 2.5）。
 
 SRC-337b BOE · RDL 3/2026，2026 非缴费型养老金金额。
 
@@ -2475,7 +2485,7 @@ SRC-343c BOE · Ley 18/2014，民事登记公共服务费用。
 
 SRC-344 Seguridad Social · Jubilación ordinaria，法定退休年龄。
 
-- `policy-sources/2026-11-23-es-edad-jubilacion.html` → <https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396/28472?changeLanguage=es>
+- `policy-sources/2026-11-23-es-edad-jubilacion.html` → <https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396/28472?changeLanguage=es>。页面的表从 2013 年列到“2027 年起”，法律原文见 SRC-842。
 
 ## SRC-345 西班牙完整版关联文书
 
@@ -2516,6 +2526,34 @@ SRC-348 TJUE · C-432/20 判决官方公报摘要。
 SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 
 - `policy-sources/2026-11-23-es-iprem-ley-base.html` → <https://www.boe.es/buscar/act.php?id=BOE-A-2004-12010>
+
+## SRC-840 BOE · RD 1013/2026，2027 年最低工资
+
+- art. 1（p2）：2027 年每天 42.87 欧元或每月 1,286 欧元，按法定全职工时；工时较短的按比例。art. 3.1（p2）：全年不低于 18,004 欧元。
+- DF tercera（p4）：2027-01-01 生效，2027-01-01 至 2027-12-31 有效。
+- DT única（p3）：新数额不用于自治区、地方法规和私人合同里拿最低工资作参照的情形。RD 1155/2024（SRC-083）是国家法规，arts. 74、76 的门槛跟着变。
+- `policy-sources/2026-11-19-es-boe-rd-1013-2026.pdf` → <https://www.boe.es/boe/dias/2026/11/19/pdfs/BOE-A-2026-24189.pdf>（224,593 字节）
+
+## SRC-841 BOE · RDL 46/2026，2027 年养老金数额与预算法延期
+
+- preámbulo I（p1）：2027 年没有通过新预算法，按宪法 art. 134.4，2023 年预算法 Ley 31/2022（SRC-326）自动延期，到新预算法通过为止。所以 DA 90 的 IPREM（每月 600、每年 7,200 欧元）2027 年继续用。
+- art. 2.5（p6）：非缴费型失能与退休养老金每年 10,045.00 欧元。art. 2 开头写明从 2027-01-01 用到新预算法通过为止。按 Ley 19/2021 art. 13.2.a（SRC-337），单人 IMV 的担保收入等于这个年额。
+- DA segunda（p9）：Ley 31/2022 的 títulos IV、VIII 及相关附加条款继续有效。DF tercera（p10）：公布当天生效，数额自 2027-01-01 起算。
+- 众议院认可（[宪法 art. 86.2](https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a86)，30 天内表决）：2026-12-22 查 BOE，这件 RDL 的记录里没有后续文件，12-17 至 12-21 各期也没有认可或废止的决议。众议院网站拒绝脚本访问，没有看。先例：2026 年的数额原由 RDL 16/2025 规定，没有获得认可，2026-01-28 被废止，再由 RDL 3/2026 重新规定，效力追溯到 2026-01-01（RDL 3/2026 preámbulo I、DF 4，SRC-337；它在 2026-02-26 获得认可）。处理见 PD-690。
+- `policy-sources/2026-12-16-es-boe-rdl-46-2026.pdf` → <https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf>（418,162 字节）
+
+## SRC-842 BOE · LGSS 过渡条款 7，退休年龄年度表
+
+- 按年列出 65 岁退休所需的缴费期，以及不够时的退休年龄，从 2013 年到 2026 年，再到“2027 年起”：满 38 年 6 个月为 65 岁，否则 67 岁，以后不再变。
+- SRC-344 页面上的表与它逐行相同。SRC-344 另写明例外：适用 2013 年前旧法的人（LGSS DT 4）仍为 65 岁。
+- 待归档：建议存 BOE 数据接口里这一条的 XML，文件名 `2026-12-22-es-lgss-dt7.xml`，地址 <https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2015-11724/texto/bloque/dtseptima>（请求头须写 `Accept: application/xml`；10,133 字节，2026-12-22 抓两次 SHA-256 都是 `b910bbbc56b67d030706af1b0af53b792000f8829763e881ac34a8247c58030c`）。整部法律的网页约 2.7 MB，不用存。
+
+## SRC-843 Instituto Cervantes · 官方商店，2027 年考试价格
+
+- 2026-12-22 在浏览器中核对：DELE A2 的 2027-03-05 与 2027-11-13 两期（2027 年的第一期与最后一期）都是 138.00 欧元，CCSE 2027 年 2 月与 11 月两期都是 85.00 欧元，与 2026 年相同（SRC-335、336）。都是西班牙境内考点。
+- 看价格的步骤：左侧 Exámenes 下选 Diplomas DELE，填考试、考期和地区后点 Buscar，展开一个考点再点 Ver detalles，价格在右侧。CCSE 在 Prueba CCSE，另填起止日期。链接里的 `path` 有时不起作用，要自己点左侧菜单。
+- 页面由脚本显示，抓到的 HTML 只有外壳，不能按网页快照归档；需要留底时，可在浏览器里把 Ver detalles 页存成 PDF。没有找到 2027 年的官方价目表。
+- 交叉核对：莱昂大学（DELE 官方考点）的页面列出塞万提斯学院理事会批准的 2027 年价格，DELE A2 为 €138：<https://spanish.unileon.es/en/dele.htm>。不作依据。
 
 ## SRC-440 入管法施行规则
 
