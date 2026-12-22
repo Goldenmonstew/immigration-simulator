@@ -360,6 +360,9 @@ export const unitedStatesFullSources = {
     usc('SRC-299', '1305', '(a)'),
     source('SRC-299', '8 CFR 264.5(b), 265.1'),
   ],
+  addressNotice: [
+    source('SRC-837', 'PA-2026-19 p7, 1 USCIS-PM A.10(D); pp4–6, A.10(A)–(C)'),
+  ],
   addressPenalty: [
     source(
       'SRC-299',
@@ -982,8 +985,10 @@ export const unitedStatesFull2026_11 = {
         expiresBeforeAge: 16,
         fineUsd: 5000,
         jailDays: 30,
+        // The Policy Manual text on Postal Service changes takes effect.
+        directNoticeFrom: '2027-01-08',
       },
-      [...s.address, ...s.addressPenalty, ...s.sponsor],
+      [...s.address, ...s.addressPenalty, ...s.sponsor, ...s.addressNotice],
     ),
     deportability: parameter(
       { cimtYears: 5, witnessYears: 10, cimtSentenceMonths: 12 },

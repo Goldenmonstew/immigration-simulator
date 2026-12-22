@@ -392,11 +392,11 @@ export function travelChecks(request: UsFullRequest) {
         '地址变更申报',
         'Change-of-address reporting',
         addressMet,
-        s.address,
+        [...s.address, ...s.addressNotice],
         'PD-274',
         [
-          `搬家后 ${address.days} 天内报备，尚在期限内的可及时提交。`,
-          `Report a move within ${address.days} days. A report can still be timely while the deadline is open.`,
+          `搬家后 ${address.days} 天内直接向 USCIS 报备，可在网上办理或邮寄 AR-11，尚在期限内的可及时提交。自 ${address.directNoticeFrom} 起的 USCIS 政策手册写明，只在邮局（USPS）改地址不算通知 USCIS。`,
+          `Report a move directly to USCIS within ${address.days} days, online or by mailing Form AR-11. A report can still be timely while the deadline is open. The USCIS Policy Manual from ${address.directNoticeFrom} says that changing your address only with the Postal Service (USPS) does not notify USCIS.`,
         ],
       ),
       obligation(

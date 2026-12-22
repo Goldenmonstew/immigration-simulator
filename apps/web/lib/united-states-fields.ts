@@ -593,7 +593,10 @@ export const travelFields: UsField[] = [
   ]),
   bool('carryingEvidence'),
   date('movedOn', { alternatives: ['no-move'] }),
-  date('addressReportedOn', { alternatives: ['not-reported'] }),
+  date('addressReportedOn', {
+    alternatives: ['not-reported'],
+    hint: 'addressReportedOn',
+  }),
   date('cardExpiresOn'),
   bool('otherReplacementGround'),
   date('replacementFiledOn', { alternatives: ['not-filed'] }),

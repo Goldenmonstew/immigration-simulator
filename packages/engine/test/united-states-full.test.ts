@@ -11149,4 +11149,28 @@ describe('task 259 notices', () => {
       true,
     );
   });
+
+  test('address reporting says a Postal Service change is not notice to USCIS', () => {
+    const { days, directNoticeFrom } = values.address.value;
+    for (const simulationDate of ['2027-01-07', '2027-01-08']) {
+      const request: UsFullRequest = {
+        ...t,
+        simulationDate,
+        travel: {
+          ...travel,
+          movedOn: '2026-12-29',
+          addressReportedOn: '2027-01-07',
+        },
+      };
+      const [zh, en] = both(request, 'C19-ADDRESS');
+      expect([zh.status, en.status]).toEqual(['MET', 'MET']);
+      for (const { explanation } of [zh, en])
+        for (const part of [`${days} `, directNoticeFrom, 'AR-11', 'USPS'])
+          expect(explanation).toContain(part);
+      expect(zh.explanation).toContain('不算通知 USCIS');
+      expect(en.explanation).toContain('does not notify USCIS');
+      expect(cites(request, 'C19-ADDRESS', 'SRC-837')).toBe(true);
+    }
+    expect(directNoticeFrom).toBe('2027-01-08');
+  });
 });
