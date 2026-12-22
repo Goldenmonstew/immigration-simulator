@@ -1410,8 +1410,9 @@ const branches: PtFullRequest[] = [
     renewal: { receiptIssuedOn: '2025-12-01' },
   },
   // Time after a card ended that counts on the other grounds (task 264): the
-  // longer right of residence of a card that ended by 2025-06-30, and the six
-  // months of a later one. Not yet filed, and filed too early.
+  // longer right of residence of a card that ended by 2025-06-30, the six
+  // months of a later one, and a visa that ended before the first card. Not
+  // yet filed, and filed too early.
   ...(
     [
       [
@@ -1419,6 +1420,10 @@ const branches: PtFullRequest[] = [
         { kind: 'temporary', from: '2025-06-01', to: '2027-05-31' },
       ],
       [{ kind: 'temporary', from: '2019-07-01', to: '2026-08-01' }],
+      [
+        { kind: 'visa', from: '2020-01-01', to: '2020-04-30' },
+        { kind: 'temporary', from: '2020-12-01' },
+      ],
     ] satisfies PtFullRequest['permits'][]
   ).flatMap((permits) =>
     [undefined, '2026-06-10'].map((pendingApplication): PtFullRequest => ({
@@ -1629,7 +1634,8 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 820 ||
         n === 844 ||
         n === 845 ||
-        n === 848,
+        n === 848 ||
+        n === 853,
       id,
     ).toBe(true);
   }

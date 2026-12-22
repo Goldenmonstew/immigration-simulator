@@ -1279,6 +1279,77 @@ describe('the time after a card ended', () => {
   });
 });
 
+// Task 264, round 1: visas that ended from 2020-02-22 on were accepted until
+// 2025-06-30 (DL 41-A/2024), which only nationality might count (PD-140).
+describe('the time after a residence visa ended', () => {
+  const visa = (from: string, to: string) => ({
+    kind: 'visa' as const,
+    from,
+    to,
+  });
+  const card = (from: string) => ({ kind: 'temporary' as const, from });
+  const nationality = (
+    simulationDate: string,
+    permits: PtRequest['permits'],
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    pathway(
+      { route: 'cplp', simulationDate, permits, locale },
+      'PT-NATURALISATION',
+    );
+
+  test('it reaches the first card, from 2020-02-22 to 2025-06-30', () => {
+    // The first card starts on 2020-12-01; the visa alone is not enough.
+    const ended = (to: string) =>
+      nationality('2027-01-10', [visa('2019-10-25', to), card('2020-12-01')]);
+    expect(ended('2020-02-21')).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-12-02',
+    });
+    expect(ended('2020-02-22')).toMatchObject({
+      status: 'UNKNOWN',
+      summary:
+        '模拟日可能已经有 7 年合法居留，要看签证到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认在 2020-02-22 及以后到期的签证，有效到 2025-06-30，但没有说这段时间算不算入籍要求的合法居留（PD-140）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2027-12-02。',
+    });
+  });
+
+  test('it ends on 2025-06-30 when the first card comes later', () => {
+    // 171 days to 2025-06-30, then 2,385 from 2025-09-02: 2,556 days, the
+    // fewest seven years can have.
+    const p = nationality(
+      '2026-12-18',
+      [visa('2025-01-10', '2025-05-09'), card('2025-09-01')],
+      'en',
+    );
+    expect(p.status).toBe('FUTURE');
+    expect(p.summary).toContain(
+      'It could be as early as 2032-03-14, depending on whether the time after your visa ended counts',
+    );
+    expect(p.summary).toContain(
+      'AIMA says visas that ended on or after 2020-02-22 are valid until 2025-06-30, but not whether that time counts',
+    );
+  });
+
+  test('next to time after a card, both are named', () => {
+    const { summary } = nationality('2027-01-10', [
+      visa('2020-01-01', '2020-04-30'),
+      { ...card('2020-12-01'), to: '2024-03-01' },
+      card('2025-06-01'),
+    ]);
+    expect(summary).toContain('要看签证和居留卡到期后的时间算不算');
+    expect(summary).toContain('（PD-145、PD-140）');
+  });
+
+  test('permanent and EU long-term residence count from the first card', () => {
+    const permits = [visa('2021-01-01', '2021-04-30'), card('2022-02-01')];
+    for (const simulationDate of ['2026-12-18', '2027-02-02'])
+      for (const id of ['PT-PERMANENT', 'PT-EU-LONG-TERM'] as const)
+        expect(pathway({ simulationDate, permits }, id), id).toEqual(
+          pathway({ simulationDate, permits: permits.slice(1) }, id),
+        );
+  });
+});
+
 describe('golden visa (ARI) renewal and minimum stays', () => {
   const card = {
     permits: [

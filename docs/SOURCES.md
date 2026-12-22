@@ -3510,9 +3510,9 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 ## SRC-853 葡萄牙 · 过期证件的延期（DL 10-A/2020 art. 16）
 
 - DL 10-A/2020 art. 16（p7）：n.º 1 公共机关"aceitam, para todos os efeitos legais, a exibição de documentos suscetíveis de renovação"，指施行日起或之前 15 天内到期的证件；n.º 2 居留证件与签证"são aceites, nos mesmos termos, até 30 de junho de 2020"。
-- DL 41-A/2024 art. 2（p2）改 art. 16 n.º 8–9：居留证件与签证接受至 2025-06-30，此后凭续期预约的证明继续接受。
+- DL 41-A/2024 art. 2（p2）改 art. 16 n.º 8–9："Os documentos e vistos relativos à permanência em território nacional"接受至 2025-06-30，此后凭续期预约的证明继续接受。签证到此为止：DL 85-B/2025 art. 1、2(1) 只写"autorizações de residência"（SRC-546）。
 - 中间各次改动的止日：2020-10-30（DL 22/2020，公报 1.ª série n.º 95-A/2020，整期 PDF p6）、2021-03-31（DL 87-A/2020）、2021-12-31（DL 22-A/2021）、2022-03-31（DL 119-A/2021）、2022-06-30（DL 23-A/2022）、2022-12-31（DL 42-A/2022）、2023-12-31（DL 90/2022）、2024-06-30（DL 109/2023）。DL 22/2020 核对了公报，其余见南部中央行政法院判决里的引文（<https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/07740509ba39aeac802589ad00338028>，DL 109/2023 见 <https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/cdc0dde6265e0d8580258bbf00469d0d>），前后没有断开。之后由 DL 85-B/2025 接上（SRC-546）。
-- 写的是接受出示过期证件，没有说这段时间算不算居留年限（PD-145）。
+- 写的是接受出示过期证件，没有说这段时间算不算居留年限（PD-140、PD-145）。
 
 ## SRC-854 葡萄牙 · 南部中央行政法院判决（Processo 39043/24.1BELSB）
 

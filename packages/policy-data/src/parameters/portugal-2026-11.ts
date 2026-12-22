@@ -185,6 +185,19 @@ export const portugal2026_11 = {
         { srcId: 'SRC-546', locator: 'DL 85-B/2025 art. 2(1), p2' },
       ],
     },
+    // Visas that ended from the start of that range on were accepted until
+    // this date; DL 85-B/2025 extends residence permits alone.
+    visaAcceptedUntil: {
+      value: '2025-06-30',
+      sources: [
+        {
+          srcId: 'SRC-853',
+          locator: 'DL 41-A/2024 art. 2 (DL 10-A/2020 art. 16(8)), p2',
+          url: 'https://files.diariodarepublica.pt/1s/2024/06/12401/0000200007.pdf',
+        },
+        { srcId: 'SRC-848', locator: 'Títulos de Residência, pergunta 1, p1' },
+      ],
+    },
     // Renewal: apply no later than this many days before expiry...
     renewalDeadlineDays: {
       value: 30,

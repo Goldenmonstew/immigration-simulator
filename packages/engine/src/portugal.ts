@@ -102,8 +102,8 @@ const v = pt.values;
 const { expiredPermitRenewal, pendingRenewalCardFrom } =
   portugalFull2026_11.values;
 type Verdict = 'yes' | 'maybe' | 'no';
-/** Why time after a card ended may count: see `accepted` below. */
-type Ground = 'months' | 'extended' | 'renewal';
+/** Why time after a card or visa ended may count: see `accepted` below. */
+type Ground = 'months' | 'extended' | 'renewal' | 'visa';
 
 // Kinds of residence title each count rests on.
 const TITLES: PtPermitKind[] = [
@@ -211,9 +211,15 @@ export function evaluatePortugal(
   const grace = flags();
   const studyGrace = flags();
   const graceToApply = flags();
+  // Visas were accepted for a time after they ended too (SRC-853), which only
+  // nationality might count (PD-140).
+  const visaGrace = flags();
   const lapses: { from: IsoDate; to: IsoDate; ground: Ground }[] = [];
   for (const permit of req.permits) {
     days.mark(byKind[permit.kind], permit.from, lastDay(permit));
+    // No cut where a card follows: its own time after it ends runs longer.
+    if (permit.kind === 'visa' && permit.to && permit.to >= expiredFrom)
+      days.mark(visaGrace, addDays(permit.to, 1), v.visaAcceptedUntil.value);
     if (!permit.to || !TEMPORARY.includes(permit.kind)) continue;
     const from = addDays(permit.to, 1);
     const kept = renewing.includes(permit) || asked.includes(permit);
@@ -341,8 +347,8 @@ export function evaluatePortugal(
             `${zh}，最早可能是 ${possible}，原文未写明（${pds.join('、')}）。`,
             ` ${en}, it could be as early as ${possible}; the rules do not say (${pds.join(', ')}).`,
           );
-  // What AIMA accepts about the time after a card ends. It has not said
-  // whether that time counts.
+  // What AIMA accepts about the time after a card or visa ends. It has not
+  // said whether that time counts.
   const accepted: Record<
     Ground,
     { text: string; pending: string; sources: SourceRef[] }
@@ -371,6 +377,14 @@ export function evaluatePortugal(
       pending: 'PD-433',
       sources: pendingRenewalCardFrom.sources,
     },
+    visa: {
+      text: L(
+        `在 ${expiredFrom} 及以后到期的签证，有效到 ${v.visaAcceptedUntil.value}`,
+        `visas that ended on or after ${expiredFrom} are valid until ${v.visaAcceptedUntil.value}`,
+      ),
+      pending: 'PD-140',
+      sources: v.visaAcceptedUntil.sources,
+    },
   };
   const lapseSources = (grounds: Ground[]) =>
     grounds.length
@@ -379,7 +393,7 @@ export function evaluatePortugal(
           certificate,
         ]
       : [];
-  /** An uncertain reading that counts time after a card ended. */
+  /** An uncertain reading that counts time after a card or visa ended. */
   interface LapseReading {
     grounds: Ground[];
     /** Its other open points. */
@@ -400,6 +414,11 @@ export function evaluatePortugal(
   ) => {
     const facts = grounds.map((ground) => accepted[ground]);
     const pds = [...new Set(facts.map(({ pending }) => pending))];
+    const ended = !grounds.includes('visa')
+      ? ['居留卡', 'a card']
+      : grounds.length === 1
+        ? ['签证', 'your visa']
+        : ['签证和居留卡', 'your visa and a card'];
     return sentences(
       may +
         (asked.length
@@ -408,8 +427,8 @@ export function evaluatePortugal(
               ', depending on whether the renewal was being processed the whole time between your cards; please answer this in the questionnaire',
             )
           : L(
-              '，要看居留卡到期后的时间算不算',
-              ', depending on whether the time after a card ended counts',
+              `，要看${ended[0]}到期后的时间算不算`,
+              `, depending on whether the time after ${ended[1]} ended counts`,
             )) +
         (also.length
           ? L(`（另外${also.join('；')}）`, ` (also ${also.join('; ')})`)
@@ -525,11 +544,14 @@ export function evaluatePortugal(
     const assess = (years: number, interval: number, extra?: boolean[]) => {
       const sure = count((i) => titled(i) || !!extra?.[i]);
       // Residence visas are listed in art. 15 n.º 1, but the count now
-      // starts with the residence title (PD-140); the time after a card
-      // expires is uncertain too (PD-145).
+      // starts with the residence title (PD-140); the time after a visa or a
+      // card ended is uncertain too (PD-140, PD-145).
       const withVisa = count((i) => sure.held(i) || byKind.visa[i]);
-      const maybe = count((i) => withVisa.held(i) || lapsed(i));
+      const maybe = count((i) => withVisa.held(i) || lapsed(i) || visaGrace[i]);
       const visa = days.sums((i) => byKind.visa[i] && !sure.held(i));
+      const visaEnded = days.sums(
+        (i) => visaGrace[i] && !withVisa.held(i) && !lapsed(i),
+      );
       const [fewest, most] = monthSpan(years * 12);
       const judge = (c: Count, d: IsoDate): Assessment => {
         const unbroken = yearsBefore(d, years);
@@ -559,12 +581,20 @@ export function evaluatePortugal(
             from: b.from,
           };
         },
-        /** What a verdict on `d` takes when it needs time after a card. */
+        /** What a verdict on `d` takes when it needs such time. */
         reading: (d: IsoDate): LapseReading => {
           const { verdict, from } = judge(maybe, d);
-          const needed = judge(withVisa, d).verdict === 'no';
+          const needed =
+            verdict !== 'no' && judge(withVisa, d).verdict === 'no';
           return {
-            grounds: needed && verdict !== 'no' ? groundsIn(from, d) : [],
+            grounds: needed
+              ? [
+                  ...groundsIn(from, d),
+                  ...(days.total(visaEnded, from, d) > 0
+                    ? ['visa' as const]
+                    : []),
+                ]
+              : [],
             also: [
               ...(days.total(visa, from, d) > 0
                 ? [
@@ -791,8 +821,8 @@ export function evaluatePortugal(
     };
     const counting = [
       L(
-        '法条：合法居留指持外国人法规定的证件、签证或许可在葡萄牙的人（art. 15 n.º 1），"自申请居留许可之日起算"的旧 art. 15 n.º 4 已废止。判决理由：宪法法院认为取得居留证件即开始计算（D.5）。本计算的假设：按录入的许可生效日起算；居留签证期间、居留卡到期后仍有居留权的时间不作为满足条件的依据，计入后的日期另列（PD-140、PD-145）。递交当天须合法居留。',
-        'The law: legal residence means being in Portugal on a title, visa or permit under the foreigners law (art. 15 n.º 1), and old art. 15 n.º 4, counting from the residence application, was repealed. The Constitutional Court’s reasoning: the count starts when the residence title is obtained (D.5). The calculator’s assumption: the count starts on the permit dates you entered; time on a residence visa, and time after a card ends while the right of residence goes on, are not relied on, and the date counting them is shown separately (PD-140, PD-145). You must be legally resident on the application day.',
+        '法条：合法居留指持外国人法规定的证件、签证或许可在葡萄牙的人（art. 15 n.º 1），"自申请居留许可之日起算"的旧 art. 15 n.º 4 已废止。判决理由：宪法法院认为取得居留证件即开始计算（D.5）。本计算的假设：按录入的许可生效日起算；居留签证期间、签证或居留卡到期后官方仍承认的时间不作为满足条件的依据，计入后的日期另列（PD-140、PD-145）。递交当天须合法居留。',
+        'The law: legal residence means being in Portugal on a title, visa or permit under the foreigners law (art. 15 n.º 1), and old art. 15 n.º 4, counting from the residence application, was repealed. The Constitutional Court’s reasoning: the count starts when the residence title is obtained (D.5). The calculator’s assumption: the count starts on the permit dates you entered; time on a residence visa, and time still recognised after a visa or card ends, are not relied on, and the date counting them is shown separately (PD-140, PD-145). You must be legally resident on the application day.',
       ),
       L(
         `连续居留按日历计：起算日当天不计，满 ${years} 年对应日的次日起可以递交（Código Civil art. 279，PD-142）。有空档时把 ${interval} 年内各段（每段起算日不计）的天数相加，按以递交日为终点的 ${interval} 年计（PD-141）。`,

@@ -33,6 +33,7 @@ const lapsedCard = [
   ]),
   src('SRC-848', 'Títulos de Residência, pergunta 7, p3'),
 ];
+const visaEnded = portugal2026_11.values.visaAcceptedUntil.sources;
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -90,6 +91,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'arts. 6, 15; LO 1/2026 art. 7'),
       src('SRC-121', 'arts. 6, 15'),
       ...lapsedCard,
+      ...visaEnded,
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
   ),
@@ -101,6 +103,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'art. 15 n.º 1–2 (p5, p14)'),
       src('SRC-122', 'fundamentação D.5'),
       ...lapsedCard,
+      ...visaEnded,
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-145', 'PD-433'],
   ),
