@@ -1433,6 +1433,34 @@ describe('Ireland work upgrades, registration and Stamp 5', () => {
     ).toBeUndefined();
   });
 
+  // S.I. 444/2024 reg. 26 and S.I. 643/2025 Schedule 8 Part 1 (SRC-393) set a
+  // minimum, so exactly €68,911 a year at €33.98 an hour is enough.
+  test.each([
+    [68911, 33.98, 'MET'],
+    [68910.99, 33.98, 'NOT_MET'],
+    [68911, 33.97, 'NOT_MET'],
+  ] as const)(
+    'the higher-paid CSEP tier at €%s a year and €%s an hour is %s',
+    (eligibleAnnualRemuneration, eligibleHourlyRemuneration, status) => {
+      checks(
+        id,
+        {
+          ...shortClock,
+          work: {
+            ...work,
+            permitApplication: {
+              ...permit,
+              tier: 'csepHigh',
+              eligibleAnnualRemuneration,
+              eligibleHourlyRemuneration,
+            },
+          },
+        },
+        { B07: status },
+      );
+    },
+  );
+
   // The rates start on 2026-03-01 (S.I. 643/2025) and are confirmed to the
   // end of January 2027: the 2027 increases will not come that month and no
   // later date is published (SRC-829, PD-328).

@@ -106,7 +106,9 @@ export interface DeCommonAnswers {
 const needsSetOn = (day: IsoDate) =>
   day >= p.monthlyNeedsFrom.value && day <= p.monthlyNeedsThrough.value;
 
-export function householdBudget(req: DeFullRequest): boolean | undefined {
+// The budget on the amounts held, whatever the day; open while an answer is
+// missing.
+function budgetMet(req: DeFullRequest): boolean | undefined {
   const h = req.common?.household;
   if (
     !h ||
@@ -115,8 +117,7 @@ export function householdBudget(req: DeFullRequest): boolean | undefined {
     h.countableMonthlyIncome === undefined ||
     h.warmRent === undefined ||
     h.additionalNeeds === undefined ||
-    h.uncoveredPremiums === undefined ||
-    !needsSetOn(req.simulationDate)
+    h.uncoveredPremiums === undefined
   )
     return undefined;
   const basic = h.members.reduce(
@@ -129,6 +130,27 @@ export function householdBudget(req: DeFullRequest): boolean | undefined {
     Math.round(h.countableMonthlyIncome * 100) >= Math.round(need * 100),
     h.sustainable,
   );
+}
+
+export function householdBudget(req: DeFullRequest): boolean | undefined {
+  return needsSetOn(req.simulationDate) ? budgetMet(req) : undefined;
+}
+
+/**
+ * The days the amounts cover, when only the simulation date keeps a complete
+ * budget open.
+ */
+export function needsPeriodNote(
+  req: DeFullRequest,
+): readonly [zh: string, en: string] | undefined {
+  if (needsSetOn(req.simulationDate) || budgetMet(req) === undefined)
+    return undefined;
+  const from = p.monthlyNeedsFrom.value;
+  const through = p.monthlyNeedsThrough.value;
+  return [
+    `家庭预算所用的基本生活标准（Regelbedarf）数额适用于 ${from} 至 ${through}，不能核算这个模拟日的预算。`,
+    `The standard needs amounts (Regelbedarf) in the household budget apply from ${from} to ${through}, so the budget cannot be calculated for this simulation date.`,
+  ];
 }
 
 function waiver(decision?: Ruling) {
@@ -259,18 +281,9 @@ export function commonChecks(
       src(435, '1 C 21.09, Leitsätze; 1 C 12.10, Leitsatz'),
     );
     const livelihoodCheck = tests[tests.length - 1];
-    if (
-      livelihoodCheck.status === 'UNKNOWN' &&
-      livelihood === undefined &&
-      !needsSetOn(req.simulationDate)
-    ) {
-      const from = p.monthlyNeedsFrom.value;
-      const through = p.monthlyNeedsThrough.value;
-      livelihoodCheck.explanation =
-        req.locale === 'en'
-          ? `The standard needs amounts (Regelbedarf) in the household budget apply from ${from} to ${through}, so the budget cannot be calculated for this simulation date.`
-          : `家庭预算所用的基本生活标准（Regelbedarf）数额适用于 ${from} 至 ${through}，不能核算这个模拟日的预算。`;
-    }
+    const note = livelihood === undefined ? needsPeriodNote(req) : undefined;
+    if (note && livelihoodCheck.status === 'UNKNOWN')
+      livelihoodCheck.explanation = note[req.locale === 'en' ? 1 : 0];
   }
   if (route !== 'R11')
     record(

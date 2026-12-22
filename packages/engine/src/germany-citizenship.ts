@@ -6,7 +6,7 @@ import type { CefrLevel } from '@uk-immigration/policy-data';
 import type { CountryCheck } from './country-result';
 import { addDays, addYears, daysBetween, fullYears } from './dates';
 import type { DeFullRequest } from './germany-full';
-import { householdBudget } from './germany-full-common';
+import { householdBudget, needsPeriodNote } from './germany-full-common';
 import { all, any, check, src } from './germany-full-shared';
 import { afterYears } from './pilot';
 import type { IsoDate } from './types';
@@ -906,19 +906,29 @@ export function citizenshipChecks(
           : ''),
     ],
   );
+  const livelihoodMet = livelihood(a, req);
+  // Without an answer on support the household budget decides, unless benefits
+  // already rule it out.
+  const note =
+    livelihoodMet === undefined &&
+    a.sustainableHouseholdSupport === undefined &&
+    a.withoutSgbIIorXII !== false
+      ? needsPeriodNote(req)
+      : undefined;
   add(
     'C49',
     '家庭生计及法定福利例外',
     'Family maintenance and statutory benefit exceptions',
-    livelihood(a, req),
+    livelihoodMet,
     [
       src(101, '§ 10 Abs. 1 Satz 1 Nr. 3a–c; § 40a'),
       src(106, 'Nr. 10.1.3 Rdn. 61–121'),
+      ...p.monthlyNeeds.sources,
     ],
-    'PD-358',
+    note ? 'PD-341 PD-358' : 'PD-358',
     [
-      `核对家庭生计、SGB II/XII、历史劳工及过渡申请；全职例外要求决定时为全职并在近 ${p.citizenshipFullTime.value.window} 个月中全职至少 ${p.citizenshipFullTime.value.required} 个月，另看持续性。`,
-      `Check family support, SGB II/XII, historical workers and transitional filings. The work exception requires full time at decision and at least ${p.citizenshipFullTime.value.required} of the last ${p.citizenshipFullTime.value.window} months, with a sustainable outlook.`,
+      `${note?.[0] ?? ''}核对家庭生计、SGB II/XII、历史劳工及过渡申请；全职例外要求决定时为全职并在近 ${p.citizenshipFullTime.value.window} 个月中全职至少 ${p.citizenshipFullTime.value.required} 个月，另看持续性。`,
+      `${note ? note[1] + ' ' : ''}Check family support, SGB II/XII, historical workers and transitional filings. The work exception requires full time at decision and at least ${p.citizenshipFullTime.value.required} of the last ${p.citizenshipFullTime.value.window} months, with a sustainable outlook.`,
     ],
   );
   add(
