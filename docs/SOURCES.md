@@ -3964,9 +3964,9 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 | Engagement pour le premier ressortissant étranger | 335 | 346 |
 | Pour chaque autre ressortissant étranger | 135 | 139 |
 
-- **按递交日适用**：费用须随申请一起缴付（PSTQ 见 SRC-660 §5.3，p12；担保承诺见 SRC-275f “Paying the fees required to review your application”），每年 1 月 1 日调整（SRC-273d、SRC-275f）。2027 年的数额因此用到 2027-12-31。
+- **按递交日适用**：费用须随申请一起缴付（PSTQ 见 SRC-660 §5.3，p12；担保承诺见 SRC-275f “Paying the fees required to review your application”），每年 1 月 1 日调整（SRC-273d、SRC-275f）。2027 年的数额因此用到 2027-12-31。《Loi sur l’immigration au Québec》art. 79 的[公布文本](https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/fr/2016/2016C3F.PDF)（2016 年第 3 号，p18）也写费用在递交申请时缴付，部长条例另有规定的除外；现行合并版所在的网站拒绝脚本访问，没有核对。
 - **财力标准**：公告（2026-12-21，35,103 字节，待归档）写明 3.15% 的上调也适用于移民项目里 “l’ensemble des barèmes servant à déterminer la capacité financière”。2027 年的担保收入表与财政自足数额表到 2026-12-22 还没有公布：SRC-275d 与 SRC-273f 仍是 2026-01-01 至 12-31 的数额（PD-680）。
-- 往年费用与各项标准的正式通知登在《Gazette officielle du Québec》第 1 部分的 “Avis d’indexation”，2026 年的在 2025-12-20 第 51 期。今年第 48 至 51 期（最近一期 2026-12-19）还没有移民一项。
+- 往年费用与各项标准的正式通知登在《Gazette officielle du Québec》第 1 部分的 “Avis d’indexation”，2026 年的在 [2025-12-20 第 51 期](https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/avis_juridiques/2551.pdf)，附件 B、C、D 的数额也在里面（PDF pp5–7）。其中附件 D 的 1 名成人、无未成年人一格印作 24 682；[前一年](https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/avis_juridiques/2452.pdf)是 21 246，上调 2.05% 应为 21 682，与 SRC-275d 一致，本站用 21 682。今年第 48 至 51 期（最近一期 2026-12-19）还没有移民一项。
 
 - `policy-sources/2026-12-21-ca-quebec-frais-2027.pdf` → <https://cdn-contenu.quebec.ca/cdn-contenu/immigration/publications/fr/TAB_frais_2027.pdf>
 
