@@ -197,5 +197,29 @@ export const australiaPolicy = withPolicySources({
       summaryEn: t('au.policy.onshoreChargeSummary', 'en'),
       sources: v.onshoreApplication.sources,
     },
+    {
+      date: v.skilledPointsReform.value.invitationDayFrom,
+      title: t('au.policy.invitationDayChange'),
+      titleEn: t('au.policy.invitationDayChange', 'en'),
+      summary: withAustraliaPolicy(
+        t('au.policy.invitationDaySummary'),
+        'zh-CN',
+      ),
+      summaryEn: withAustraliaPolicy(
+        t('au.policy.invitationDaySummary', 'en'),
+        'en',
+      ),
+      sources: [
+        {
+          srcId: 'SRC-680',
+          locator:
+            'F2026L01742 s 2; Sch 1 items 5–6, 11–13, 16–18, 31 (regs 2.26AC(6), 2.31; 189.222, 189.224, 190.212, 190.214; Sch 13 cl 17401(1)–(2))',
+        },
+        {
+          srcId: 'SRC-680',
+          locator: 'F2026L01742 ES, Background; Items 5–6, 11–13, 16–18',
+        },
+      ],
+    },
   ],
 });

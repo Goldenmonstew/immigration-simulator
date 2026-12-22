@@ -14,6 +14,7 @@ import {
   auCharges,
   auPublicCriteria,
   australia2026_11,
+  australiaSkilledParameters,
 } from '@uk-immigration/policy-data/australia';
 import type { auFormZh } from '../i18n/countries/australia-form';
 import type { AustraliaDraft } from './australia-draft';
@@ -520,7 +521,7 @@ export const employerCommonFields: AustraliaField[] = [
 const invitationUnion = (
   name: string,
   label: AuFieldName,
-  includeScore = true,
+  pointsTested = true,
 ): AustraliaField => ({
   name,
   label,
@@ -529,7 +530,15 @@ const invitationUnion = (
   fields: [
     date('issued', true),
     date('deadline'),
-    ...(includeScore ? [integer('score')] : []),
+    ...(pointsTested
+      ? [
+          integer('score'),
+          {
+            ...bool('partnerPointsLost'),
+            hint: 'partnerPointsLostHint' as const,
+          },
+        ]
+      : []),
   ],
 });
 
@@ -825,6 +834,10 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
     .replaceAll(
       '{permanentMonths}',
       String(australia2026_11.values.citizenshipPermanentMonths.value),
+    )
+    .replaceAll(
+      '{invitationDayFrom}',
+      australiaSkilledParameters.pointsReform.value.invitationDayFrom,
     );
 }
 

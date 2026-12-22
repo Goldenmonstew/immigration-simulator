@@ -512,10 +512,11 @@
 | SRC-660 | GUIDANCE | MII《Guide des procédures d’immigration》第 3 章 3.9 节 Programme de sélection des travailleurs qualifiés（封面 2026-10-21，PDF 生成于 2026-12-10，共 41 页）：§6.5.7.3 认可的全法语中学文凭视为听说读写 Échelle 9 级 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf | 2026-10-21 | 2026-11-29；2026-12-13 刷新 | `policy-sources/2026-12-10-ca-quebec-gpi-pstq.pdf`（sha256 `606d985046abc7e4269d8c39548a0d531ce6c5d5a4f79682253ce566b41c5a47`） | archived |
 | SRC-661 | GUIDANCE | MIFI 信息公开答复 29342 与 PSTQ 问答，PDF 第 1、3、19 页 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf | 2025-07-29 | 2026-12-01 | `policy-sources/2026-12-01-ca-quebec-mifi-pstq-disclosure-29342.pdf`（sha256 `4839acc723ce80b6b72c9a3d34441be0ece544ed3be923f5df5c966937c61267`） | archived |
 | SRC-662 | GUIDANCE | 加拿大移民与难民委员会（IRB）《Sponsorship Appeals》第 7 章，第 5 页及注 29 | https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5 | 2008-01-01 | 2026-12-01 | `policy-sources/2008-01-01-ca-irb-sponsorship-appeals-ch7.pdf`（sha256 `f5ae3289712cd466f02cc185c5627d49cc40bc71f2a3376bfb83e5a5e37b7a2a`） | todo |
-| SRC-680 | LAW | 澳大利亚 · Migration Regulations 1994，Compilation 293（F2026C01242，卷 1–4）和 Federal Register 的版本目录 | https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_3/document_3.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html ；https://www.legislation.gov.au/series/f1996b03551?ctl00_MainContent_SeriesCompilations_RadGrid1ChangePage=10 | 2026-11-13（Compilation 293），版本目录随登记更新 | 2026-12-01 | `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html`（sha256 `29ede794d693b1b2d34c9b0d9cd1033b5049ac64ff40314a27bb083d74e93df6`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html`（sha256 `ad45a25a1bca160aa3d4e0cea673e6391149357c7990389a7e672d5d71f97387`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol3.html`（sha256 `7d8ba6dcb073af499d2730c87c8d5bf983624399f1ef781d56636759ca442a65`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol4.html`（sha256 `770085bb0ecd7d057236e839faf561a36777d6508b3347adf717c0b355e2fd65`）、`policy-sources/2026-12-01-au-migration-regulations-register.html`（sha256 `6c48d461952cb44c90f0c07e7354425ad311526d2511a5c6c32a74d7a2c9ee0d`） | dynamic（`policy-sources/2026-12-01-au-migration-regulations-register.html`：版本目录随登记更新） |
+| SRC-680 | LAW | 澳大利亚 · Migration Regulations 1994，Compilation 293（F2026C01242，卷 1–4）和 Federal Register 的版本目录；修订条例 Migration Amendment (Points Test Reform) Regulations 2026（F2026L01742）正文与 Explanatory Statement（Sch 1 Parts 1、3 自 2026-12-16、Part 2 自 2027-07-01 施行） | https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_3/document_3.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html ；https://www.legislation.gov.au/series/f1996b03551?ctl00_MainContent_SeriesCompilations_RadGrid1ChangePage=10 ；https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/es/original/epub/OEBPS/document_1/document_1.html | 2026-11-13（Compilation 293），版本目录随登记更新；F2026L01742 于 2026-12-10 签署、2026-12-15 登记 | 2026-12-01；2026-12-22 加 F2026L01742 | `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html`（sha256 `29ede794d693b1b2d34c9b0d9cd1033b5049ac64ff40314a27bb083d74e93df6`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html`（sha256 `ad45a25a1bca160aa3d4e0cea673e6391149357c7990389a7e672d5d71f97387`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol3.html`（sha256 `7d8ba6dcb073af499d2730c87c8d5bf983624399f1ef781d56636759ca442a65`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol4.html`（sha256 `770085bb0ecd7d057236e839faf561a36777d6508b3347adf717c0b355e2fd65`）、`policy-sources/2026-12-01-au-migration-regulations-register.html`（sha256 `6c48d461952cb44c90f0c07e7354425ad311526d2511a5c6c32a74d7a2c9ee0d`）、`policy-sources/2026-12-15-au-points-test-reform-regs.html`（sha256 `1909afbf9d83c09643fd32948f867632fd1bacfc10f2ddf5a6e396891d565a9d`）、`policy-sources/2026-12-15-au-points-test-reform-es.html`（sha256 `58d39896369b5f307c9695e91314d053690287c827314610b2408d52a30951ee`） | dynamic（`policy-sources/2026-12-01-au-migration-regulations-register.html`：版本目录随登记更新） |
 | SRC-681 | GUIDANCE | 澳大利亚 · Department of Home Affairs 的 No further stay waiver 指引和表格 1447 | https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver ；https://immi.homeaffairs.gov.au/form-listing/forms/1447.pdf | 指引无固定版号，表格设计日 2024-09 | 2026-12-01；2026-12-02 重抓指引 | `policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`（sha256 `f7ec18c37b466520b95479ac0aa6ef60796bf27c77799eb1e861d622b88304a7`）、`policy-sources/2026-12-01-au-no-further-stay-waiver-form.pdf`（sha256 `76481a647820df23efc2e26d0ed013e82c91841b7e14cf875241e71e0b79edd0`）；`policy-sources/2026-12-02-au-home-affairs-no-further-stay-waiver.html`（sha256 `d3c5c90fba6b6bf63541ad05d94929dfb87217f4ec111b1b96e13e7e46523cae`） | dynamic（`policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`与 2026-12-02 重抓版均为动态发布的部门网页） |
 | SRC-682 | LAW | 澳大利亚 · Migration (Skilling Australians Fund) Charges Regulations 2018，现行版本登记 | https://www.legislation.gov.au/F2018L01092/latest/details | 2024-12-07（Compilation 2） | 2026-12-01 | `policy-sources/2026-12-01-au-saf-charges-register.html`（sha256 `124b6f161ce4edfd39953e4f03b7294b07a6d0d83c8d5b6e43858080b5dbd8a1`） | dynamic（`policy-sources/2026-12-01-au-saf-charges-register.html`：现行版本登记页） |
 | SRC-683 | LAW | 澳大利亚 · Australian Citizenship Regulation 2016，现行版本登记 | https://www.legislation.gov.au/F2016L01916/latest/details | 2026-07-01（Compilation 23） | 2026-12-01 | `policy-sources/2026-12-01-au-citizenship-regulation-register.html`（sha256 `7d3aad03a1e362900e96334353a508c6821f918ba5bebb33136aeac5e2609796`） | dynamic（`policy-sources/2026-12-01-au-citizenship-regulation-register.html`：现行版本登记页） |
+| SRC-819 | GUIDANCE | 澳大利亚 · 内政部新闻页 New skilled visa points test: What you need to know：新打分的主要变化、已获邀与未获邀者的过渡安排、2027-04-02／2027-06-30／2027-07-01 三个日期 | https://www.homeaffairs.gov.au/news-subsite/Pages/2026-Dec/new-skilled-visa-points-test-what-you-need-to-know.aspx | 2026-12-15（页面 Last updated 15/12/2026） | 2026-12-22 | `policy-sources/2026-12-22-au-homeaffairs-points-test.html`（sha256 `1cc5f3abdc8d175340e1d01ee8470b9b3b9e28594a545599fe7d769125356cbd`） | archived |
 | SRC-684 | PARLIAMENT | Dáil Éireann PQ 455 [12988/22]，书面答复 paras 5326–5329：COVID 自动延期沿用原许可条件，合格期间计入 Long Term Residency；重新取得 SRC-568 的同一 XML | https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml | 2022-03-08 | 2026-12-01 | `policy-sources/2022-03-08-ie-pq-455-covid-extension-ltr.xml`（sha256 `20d52e931961fe9e56974ed8fa7b1d7a3b5575e38cf60e57bc47e86eb7e56164`） | archived |
 | SRC-685 | GUIDANCE | 爱尔兰企业部旧就业许可公告汇编：2021-12-17 司法部延期公告及 2021-12-24 给雇主的通知 | https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/archived-employment-permits-notices.html | 各条日期见正文 | 2026-12-01 | `policy-sources/2026-12-01-ie-dete-archived-employment-notices.html`（sha256 `f21c2f63a7821aa7820037bffb3fa47777a86ccda3649d14c6fa8af18bfcec44`） | todo |
 | SRC-686 | POLICY | European Migration Network 爱尔兰联络点 2020 年移民与庇护年度报告，§3.3（PDF p77、印刷 p48）：确认第四次公告发布日期及自动延期沿用原条件 | https://emn.ie/wp-content/uploads/2022/07/ARM-2020-Ireland.pdf | 2022-07-20 | 2026-12-01 | `policy-sources/2022-07-20-ie-emn-migration-report-2020.pdf`（sha256 `63a673d787b9fcfdfc41c037b7d11a6c0d5a41deef728f874a5791471ba66354`） | todo |
@@ -1695,6 +1696,8 @@ Current visa pricing table 小节提供费用入口，法定费率按 SRC-200 Sc
 ## SRC-225 内政部技术移民职业评估
 
 Visas 下的 General Skilled Migration (GSM) visas 小节说明，按 *Thapa* [2021] FCCA 686 的现行办理口径，指定职业的合格职评可在 60 天邀请期内取得。递交时提供职评。条文的获邀时点见 SRC-200 189.222(1)、190.212(1)。
+
+这一口径只用于 2026-12-16 之前递交的申请。该日及以后递交的，reg 2.31 规定 time of invitation 为发出邀请当天结束时（SRC-680，F2026L01742 Sch 1 item 6；Sch 13 cl 17401(1)），获邀后才取得的职评不算（任务 251）。
 
 ## SRC-226 内政部 Competent English 考试和成绩
 
@@ -3925,11 +3928,25 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - Reg 2.05(4)(a)–(c) 为一般豁免依据。曾被拒时，须有实质不同的情况。如向部长提出请求，须使用书面形式。(4AA) 为 8503 的技术类别豁免。(4AB)(a)–(b) 适用于符合 reg 2.06AAB(2) 的 Safe Haven Enterprise visa 现持有人，或曾持有该签证且仍有合法身份的非公民。总题和逐签证题均可按相应依据记录正式获准的 8503 豁免。本卷 reg 2.05 正文没有 (5) 和 (5AB)，SRC-560、SRC-600、SRC-601 也未增设这两款。(5A) 仅对 8534。
 - Reg 2.07AG(1) 对按 (4AA) 获 8503 豁免的人限制可有效递交的实质签证类别，条文没有 s 46(1A)(b) 的最近入境条件。(2) 单列按 (5A) 获 8534 豁免的人。境外效力按 PD-455 处理。
 
+修订条例 F2026L01742（任务 251 逐条核对）2026-12-10 签署，2026-12-15 登记。正文引用写 `F2026L01742 Sch 1 item N`，Explanatory Statement 写 `F2026L01742 ES`。
+
+- s 2：Sch 1 Part 1（items 1–21）与 Part 3（item 31）自 2026-12-16 施行，Part 2（items 22–30）自 2027-07-01 施行。
+- item 31 新增 Sch 13 cl 17401。(1) items 1–4、6 适用于 2026-12-16 及以后递交的申请。(2) items 5、11–13、16–21 另适用于该日前递交、尚未最终决定的申请。(3) Part 2 适用于 2027-07-01 及以后递交的申请。
+- item 6（reg 2.31）：打分签证的 time of invitation 指部长发出邀请当天结束时。ES 的 Background 写明不是整个邀请有效期。
+- items 11–12、16–17（189.222(1)(c)–(e)、(1A)，190.212(1)(c)–(e)、(1A)）：部长可用文书为指定职业另定职评有效期，或不设期限。文书没有列明的职业，按评估书写明的期限（不超过 3 年）或 3 年计算。
+- items 13、18（189.224(1)–(1B)、190.214(1)–(1B)）：邀请分数含伴侣加分、后因关系变化不再适用的，部长可以不要求达到邀请分数，但没有义务考虑。ES 写明仍须达到 qualifying score。item 29 自 2027-07-01 起把所引的 Part 6D.11 改为 Part 6D.8。
+- item 5（reg 2.26AC(6) degree）：澳洲学士学位不再要求至少 3 年全日制学习。
+- items 7–10、14–15：废止 189 的 New Zealand stream。本站没有这一通道。
+- items 28、30：reg 2.29（priority skills requirement）、reg 2.30（州与领地分组）和新的 Schedule 6D。reg 2.26AC(4) 保留，同一 Part 只计分数最高的一项。新 item 6D71 只适用于 190 与 491，不再排除 distance education。
+- 2026-12-22 查 Federal Register 的 titles 接口（登记到 2026-12-21）：没有新的及格分、州分组、优先技能或职评有效期文书。LIN 19/210（SRC-201）仍有效。版本接口列出的 Compilation 294（2026-11-28 起）与 295（2026-12-05 起）由 SRC-560、SRC-600、SRC-601 和 F2026L01690 修订形成，本条例尚未并入合订本。
+
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol3.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_3/document_3.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol4.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html>
 - `policy-sources/2026-12-01-au-migration-regulations-register.html` → <https://www.legislation.gov.au/series/f1996b03551?ctl00_MainContent_SeriesCompilations_RadGrid1ChangePage=10>
+- `policy-sources/2026-12-15-au-points-test-reform-regs.html` → <https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html>
+- `policy-sources/2026-12-15-au-points-test-reform-es.html` → <https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/es/original/epub/OEBPS/document_1/document_1.html>
 
 ### SRC-681 澳大利亚 · Department of Home Affairs 的 No further stay waiver 指引和表格 1447
 
@@ -3950,6 +3967,18 @@ Details 列 C02（F2024C01233）。同日复取正文，SHA-256 与 SRC-204 快�
 Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快照一致。Sch 3 items 5–18 核对 conferral 的普通、优惠、其他类别、免缴及重新申请口径。 Items 7–8 的重申免缴要核对类别、拒绝原因与重申期限。Item 8 不以参加前次入籍考试为前提。Items 17–18 另列曾参加考试的重申费率，须先核对 item 8 等除外条款（PD-551）。
 
 - `policy-sources/2026-12-01-au-citizenship-regulation-register.html` → <https://www.legislation.gov.au/F2016L01916/latest/details>
+
+### SRC-819 澳大利亚 · 内政部新打分说明页（任务 251）
+
+2026-12-15 发布的新闻页，说明 SRC-680 所载 F2026L01742 的主要变化与过渡安排。定位用页内标题。
+
+- Key changes：从事优先住房建造职业的技工与博士学位同分。伴侣可凭学历加分，不再需要职评，按英语加分的仍须有英语成绩。取消 Professional Year 加分。申请州或领地提名签证的，可继续凭偏远地区学习加分。
+- If you have submitted an Expression of Interest (EOI) and been invited to apply for a visa：按现行打分获邀的，须在获邀后 60 天内且不晚于 2027-06-30 递交，才按现行打分审理。
+- If you have submitted an EOI but have not been invited to apply for a visa：仍未获邀的，应在 2027-04-02 之后更新 SkillSelect 中的 EOI。
+- Important dates：2027-04-02 起可按新打分提交或更新 EOI；2027-06-30 为按现行打分递交的最后一天；2027-07-01 起递交的一律按新打分审理。
+- 页面没有说明新打分的及格分、州与领地分组或优先职业清单。
+
+- `policy-sources/2026-12-22-au-homeaffairs-points-test.html` → <https://www.homeaffairs.gov.au/news-subsite/Pages/2026-Dec/new-skilled-visa-points-test-what-you-need-to-know.aspx>
 
 ### SRC-672 日本 · 令和6年法律第60号（家族滞在）
 

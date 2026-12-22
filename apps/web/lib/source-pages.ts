@@ -1611,6 +1611,16 @@ export const sourcePages: Record<
       'https://www.landtag.sachsen-anhalt.de/fileadmin/files/drs/wp8/drs/d3609aan.pdf',
     ],
   ],
+  'SRC-680': [
+    [
+      /^F2026L01742 ES\b/,
+      'https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/es/original/epub/OEBPS/document_1/document_1.html',
+    ],
+    [
+      /^F2026L01742\b/,
+      'https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html',
+    ],
+  ],
   'SRC-656': [
     [
       undefined,
