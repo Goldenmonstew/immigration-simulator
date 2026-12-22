@@ -3065,3 +3065,9 @@
 | 4133 | 爱尔兰 PD-328 收窄。就业部 MAR 总览（SRC-394）已把 2026 年的三个数额改成 €40,904、€36,848、€49,523，与 SRC-393 S.I. 643/2025 Schedule 8 和网站现用数额一致，"官方差额"一项删去。保留仍成立的部分：分档；比较用词（CSEP 专页高薪档写 "over €68,911"，GEP 专页一处写 "generally above €36,605"，ICT 专页一段还留着旧数 €46k、€34k）；申请日不在已核实费率期间内的为 `UNKNOWN`。B07–B09 结果说明末句由"分档或历史薪酬冲突见 PD-328"改为"分档、门槛边界或申请日费率未核实的情形见 PD-328"，中英文同步；判断不变。SRC-394 登记备注写明总览的变化，新快照待归档 | `docs/{SOURCES,pending-details}.md`、`packages/engine/src/ireland-full/work.ts` |
 | 4134 | 核对 2026-12-22 本机整跑报出的另外三处变化。SRC-316 的 I-912 说明换成 12/03/26 版：与登记的 07/22/25 版逐字比对，适用表格、资检福利、贫困线 150%、经济困难四节的条件和页码都没变；原定位写的 "Who May File" 两版都没有，改为 "Forms Eligible for Fee Waiver and Parts 4–6 (pp1–2, 5–10)"，链接打开第 1 页，登记备注写明新版的字节数与 SHA-256，待归档。SRC-429、SRC-431（柏林）只多一条 2026-12-03 至 12-04 ePayment 支付故障公告，定居条件与费用没变，刷新快照待归档。基线：美国来源链接改一行；爱尔兰（4133）零差异 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/SOURCES.md` |
 | 4135 | SRC-426 登记备注补一条：Haushaltsbegleitgesetz 2027 Art. 8（p21）同日修订 SGB II § 20 Abs. 1a，SGB II 沿用同一套数额。定居与入籍的家庭预算按 SGB II 口径核算，这条说明沿用对它同样成立。只改登记，基线不变 | `docs/SOURCES.md` |
+
+## 2026-12-22 任务 257
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4150 | 登记爱尔兰四份新来源。SRC-826：入籍法案（2026 年第 122 号，2026-12-14 提交众议院）正文、说明备忘录、影响分析，逐条写要点、页码和与 General Scheme（SRC-098）的差别；三份 PDF 的 sha256 用管道算过，与普查一致。SRC-827：12-15、12-16 众议院二读记录，含表决（125 比 26）与部长关于已递交申请的口头说明。SRC-828：Working Family Payment 2026、2027 年每周限额，2026 年乘 52 与移民局的表逐档相同，2027 年自 01-01 起。SRC-829：12-15 书面答复，就业许可最低报酬 1 月不调。后三项待归档，状态 `todo`。「法规版本核对」加一行，看法案的阶段与文本版本；用实际脚本联网核对两次，值相同。SRC-393 备注写明 S.I. 213/2026、558/2026 没有动本站用的各档报酬 | `docs/SOURCES.md`、`apps/web/lib/sources.ts`、`apps/web/lib/source-pages.ts` |
