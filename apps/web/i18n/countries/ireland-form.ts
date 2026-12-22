@@ -174,8 +174,8 @@ const messages = {
   ],
 
   'ie.hint.simulationDate': [
-    '按这一天（递交日）判断，默认今天。规则按 2026-11 核对的现行版本。',
-    'Results are worked out for this date (the filing date). It starts as today. The rules are the current ones checked in 2026-11.',
+    `按这一天（递交日）判断，默认今天。规则按 ${irelandFull2026_11.asOf} 核对的现行版本。`,
+    `Results are worked out for this date (the filing date). It starts as today. The rules are the current ones checked on ${irelandFull2026_11.asOf}.`,
   ],
   'ie.hint.currentLocation': [
     '模拟日当天你在哪里。在境内登记、续期和多数入籍条件按这一天判断。',
