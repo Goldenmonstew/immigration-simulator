@@ -5,6 +5,7 @@ import {
   isUsImmigrantPathway,
   usApplicationMethod,
   usHomeResidenceFields,
+  usesUsAuthorizedTravel,
   usesUsEb5Postmark,
   usesUsParoleAdjustmentReturn,
   usesUsParoleFee,
@@ -1163,10 +1164,14 @@ export const admissibilityFields: UsField[] = [
     'unlawfulDeparture',
     [
       date('leftOn', { required: true }),
+      bool('advanceParoleOrTps', {
+        when: ({ record }) =>
+          usesUsAuthorizedTravel(record.leftOn as string | undefined),
+      }),
       integer('qualifyingDays', { required: true }),
       bool('voluntaryBeforeProceedings'),
     ],
-    { alternatives: ['none'] },
+    { alternatives: ['none'], hint: 'unlawfulDeparture' },
   ),
   review('vawaUnlawfulPresenceException'),
   bool('unlawfulReentryBar'),
