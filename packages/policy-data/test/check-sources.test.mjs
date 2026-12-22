@@ -2338,3 +2338,25 @@ test('task 253: a new law version fails the run, with its address', () => {
     `- ${versionRow.id}: 有新版本：登记值 A，现值 B\n  ${versionRow.url}`,
   );
 });
+
+// Reads the table only, like the snapshot test above: a row that is written
+// wrongly would otherwise first show up in the weekly run.
+test('task 253: every row of the law version table is well formed', () => {
+  const text = readFileSync(
+    new URL('../../../docs/SOURCES.md', import.meta.url),
+    'utf8',
+  );
+  const registered = new Set(
+    Array.from(text.matchAll(/^\| (SRC-\d+) \|/gm), ([, id]) => id),
+  );
+  const rows = parseVersions(text);
+  expect(rows.length).toBeGreaterThan(0);
+  for (const { id, url, pattern, expected } of rows) {
+    expect(id).toMatch(/^SRC-\d+(?:、SRC-\d+)* \S/);
+    for (const [source] of id.matchAll(/SRC-\d+/g))
+      expect(registered, id).toContain(source);
+    expect(url, id).toMatch(/^https:\/\/[^\s`]+$/);
+    expect(() => new RegExp(pattern), id).not.toThrow();
+    expect(expected, id).toMatch(/^[^`]+$/);
+  }
+});

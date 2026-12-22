@@ -1,7 +1,7 @@
 # 来源登记表（Sources Register）
 
 每周来源核对（每周一 06:00 UTC，也可手动触发）在私有快照库的 GitHub Actions **Check sources** 工作流中运行；自任务 122-A 起公开仓库不再有该工作流。
-比较分两层：原始字节完全一致为 `unchanged`（只差换行符也不算）；字节不同时，HTML、data.oireachtas.ie 的 XML 与 Hansard、书面问答、GOV.UK Content API 的 JSON 再比较读者看到的文字（HTML 为整个文档的文本节点序列，站点导航与页脚也算，只略过登记的站点级动态部分（日期、时间、计数、轮换的横幅或菜单等）；immi.homeaffairs.gov.au 藏在隐藏字段 JSON 里的正文也取出来比较；XML 只比文字节点），文字不同为 `changed`，文字相同为 `markup-only`（文字没变、标记有变化，可能包含结构性改动，按站点抽查）；其他来源（PDF、其他 XML、纯文本、其他 JSON）只按字节比较，只有 `unchanged`／`changed`。运行失败（红灯，退出码 1）有四种情况：有 `changed`；登记表与快照不一致（`register mismatch`，包括登记的 SHA-256 缺失或格式错误）；仓库根没有 `policy-sources/`；没有任何一条来源完成联网比较（断网、被整体拦截或没有可联网核对的来源）。`markup-only` 与抓取失败（`fetch failed`）都按站点汇总为告警，不让运行失败；抓取失败中"地址失效"一组（404／410、PDF 地址返回的不是 PDF）需要人工重新登记地址；状态列标了 `dynamic（理由）` 的来源无法自动核对，只做本地一致性检查。各类别的含义、怎样标注无法自动核对、确认变化后怎样更新快照与登记，见 [docs/versioning.md §2–§3](versioning.md#2-触发与发现)。
+比较分两层：原始字节完全一致为 `unchanged`（只差换行符也不算）；字节不同时，HTML、data.oireachtas.ie 的 XML 与 Hansard、书面问答、GOV.UK Content API 的 JSON 再比较读者看到的文字（HTML 为整个文档的文本节点序列，站点导航与页脚也算，只略过登记的站点级动态部分（日期、时间、计数、轮换的横幅或菜单等）；immi.homeaffairs.gov.au 藏在隐藏字段 JSON 里的正文也取出来比较；XML 只比文字节点），文字不同为 `changed`，文字相同为 `markup-only`（文字没变、标记有变化，可能包含结构性改动，按站点抽查）；其他来源（PDF、其他 XML、纯文本、其他 JSON）只按字节比较，只有 `unchanged`／`changed`。登记固定版本的法规另按下面「法规版本核对」去官方查有没有新版本。运行失败（红灯，退出码 1）有五种情况：有 `changed`；法规有新版本或取不到版本值（`new law version`）；登记表与快照不一致（`register mismatch`，包括登记的 SHA-256 缺失或格式错误）；仓库根没有 `policy-sources/`；没有任何一条来源完成联网比较（断网、被整体拦截或没有可联网核对的来源）。`markup-only` 与抓取失败（`fetch failed`）都按站点汇总为告警，不让运行失败；抓取失败中"地址失效"一组（404／410、PDF 地址返回的不是 PDF）需要人工重新登记地址；状态列标了 `dynamic（理由）` 的来源无法自动核对，只做本地一致性检查。各类别的含义、怎样标注无法自动核对、确认变化后怎样更新快照与登记，见 [docs/versioning.md §2–§3](versioning.md#2-触发与发现)。
 
 > 规则引擎里每条规则都必须引用本表中的一个 `SRC-` 编号 + 页码/段落。
 > 快照库不公开：自任务 122-A 起快照不随本仓库分发，各来源的官方 URL 与 SHA-256 仍登记在本表；本机需要时把快照库克隆到仓库根的 `policy-sources/`（已被忽略），各行的 `policy-sources/<文件名>` 即对应路径。
@@ -548,6 +548,156 @@
 | SRC-807 | GUIDANCE | 出入国在留管理庁 · 新冠期间原永住者再入国指南（p1 ①–②、p2 ※2），附永住者及特別永住者咨询通知（p1 §1(2)、p2 首段与 §2） | https://www.moj.go.jp/isa/content/930006015.pdf；https://www.moj.go.jp/isa/content/001346698.pdf | 2020-06-26 发布，2022-10-07 更新；咨询通知 2022-01-24 更新 | 2026-12-03 | `policy-sources/2022-10-07-jp-isa-covid-former-permanent-residents.pdf`（sha256 `f45892dab5829db9c8fd2c091762e825692c733afdfebcab151a1334a9c13ce5`）；`policy-sources/2022-01-24-jp-isa-covid-special-permanent-residents.pdf`（sha256 `7e270de3f32c5a00ccaff6df59615ea9c96a84fe7624bb67bac40413e0fba4e3`） | archived；dynamic（`policy-sources/2022-01-24-jp-isa-covid-special-permanent-residents.pdf`：官方 PDF 已撤下，2026-12-11 核对返回 404，无替代地址，沿用本地快照） |
 | SRC-808 | GUIDANCE | 出入国在留管理庁 · 新冠期间出国者赴日手续 Q&A（pp1–3 Q1–Q5） | https://www.moj.go.jp/isa/content/001352482.pdf | 2022-10-07 更新 | 2026-12-03 | `policy-sources/2022-10-07-jp-isa-covid-reentry-qa.pdf`（sha256 `a5268a63d24ce5b6dde62bce3424b77dacbf070f141a6e43a87337ad2b160e8a`） | archived |
 | SRC-809 | GUIDANCE | 出入国在留管理庁 · 新冠赴日及再入国措施总览（p1 §2–3）与入管厅索引（正文的原永住者、永住连续性、COE、赴日措施四节） | https://www.moj.go.jp/isa/content/930005850.pdf；https://www.moj.go.jp/isa/nyuukokukanri01_00155_2.html | 2020-06-26 发布，2022-10-07 更新；索引快照见文件名 | 2026-12-03；2026-12-13 刷新 | `policy-sources/2022-10-07-jp-isa-covid-entry-measures.pdf`（sha256 `caab1a8d77c9dbad87e9d00eb25af0d8f7d5d830eb001c4cc59d5794d578ad24`）；`policy-sources/2026-12-13-jp-isa-covid-reentry-index.html`（sha256 `0fca4e103fb95d9d96dad2e326b82323320c7dff442b4a89aaa29451fd125597`） | archived |
+
+## 法规版本核对
+
+有些法规登记的是带日期的固定版本，或公布时的原文。官方出了新版本，登记地址的内容也不会变，按快照比较报不出来。这里给它们各写一个官方查版本的地址：每周来源核对逐行抓取，取出版本值与登记值比较，不同或取不到都让运行变红。怎么处理，以及哪些来源仍要人工看，见 `docs/versioning.md` §2。
+
+- **版本值**：返回内容里"取值正则"的全部匹配，按出现顺序用空格连起来。正则里的竖线写成 `\|`。
+- **不用列的**：
+  - 用现行地址登记的，包括 SRC-125 的 PGDL 合并文本页（葡萄牙外国人法实施条例 DR 84/2007 由它覆盖）；
+  - 登记页自己会显示后续修订的：SRC-811 页上的版本时间线，BOE `doc.php` 页的 Referencias posteriores（指令 2003/109 由 SRC-331 覆盖，SRC-437 不另列）；
+  - 修订目录已经作快照登记的：爱尔兰 SRC-091、380、390、407，日本 SRC-443、556、724；
+  - 公布后不再变的公报、判决和历史版本。
+
+### 澳大利亚
+
+Federal Register of Legislation 的官方接口。从登记时的现行版起，每个版本依次为生效日、合并版编号（还没有合并版时没有）、修订它的法规编号，未来生效的也在内；`C2004A01224` 是 Legislation Act 2003，表示文书到那天自动失效。最后一行按授权条文查文书，多出编号就是出了新文书。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-061 Australian Citizenship Act 2007 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'C2007A00020'%20and%20start%20ge%202026-06-04&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-06-04 C2026C00236 C2025A00075` | 登记第 37 版，即现行版 |
+| SRC-062、SRC-200、SRC-680 Migration Regulations 1994 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F1996B03551'%20and%20start%20ge%202026-12-05&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-12-05 F2026C01333 F2026L01690 2026-12-16 F2026L01742 2027-07-01 F2026L01742` | 登记第 291–293 版与 F2026L01742；第 295 版（F2026L01690）不影响结论 |
+| SRC-069、SRC-211 Migration Act 1958 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'C1958A00062'%20and%20start%20ge%202026-11-27&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-11-27 C2026C00522 C2026A00110` | 登记第 172 版与 C2026A00110；第 173 版只并入该法 |
+| SRC-201 LIN 19/210 技术签证及格线 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2019L01400'%20and%20start%20ge%202019-10-31&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2019-10-31 F2019L01400 2030-04-01 C2004A01224` | 登记版即现行版 |
+| SRC-202 LIN 22/022 指定偏远地区 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2022L00231'%20and%20start%20ge%202022-03-02&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2022-03-02 F2022L00231 2032-04-01 C2004A01224` | 登记版即现行版 |
+| SRC-203 LIN 19/216 雇主提名类别豁免 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2019L01404'%20and%20start%20ge%202024-12-07&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2024-12-07 F2024C01274 F2024L01621 2030-04-01 C2004A01224` | 登记第 4 版，即现行版 |
+| SRC-204、SRC-682 Migration (Skilling Australians Fund) Charges Regulations 2018 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2018L01092'%20and%20start%20ge%202024-12-07&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2024-12-07 F2024C01233 F2024L01589 2028-10-01 C2004A01224` | 登记第 2 版，即现行版 |
+| SRC-205 LIN 25/014 Functional English | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2025L00904'%20and%20start%20ge%202025-08-06&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2025-08-06 F2025L00904 2035-10-01 C2004A01224` | 登记版即现行版 |
+| SRC-206 LIN 25/016 英语考试、成绩与护照 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2025L00905'%20and%20start%20ge%202025-08-06&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2025-08-06 F2025L00905 2035-10-01 C2004A01224` | 登记版即现行版 |
+| SRC-207 LIN 19/051 技术职业与评估机构 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2019L00278'%20and%20start%20ge%202026-03-28&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-03-28 F2026C00265 F2026L00369 2029-04-01 C2004A01224` | 登记第 5 版，即现行版 |
+| SRC-208 LIN 24/089 雇主提名职业清单 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2024L01618'%20and%20start%20ge%202026-03-28&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-03-28 F2026C00263 F2026L00369 2035-04-01 C2004A01224` | 登记第 4 版，即现行版 |
+| SRC-209、SRC-683 Australian Citizenship Regulation 2016 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2016L01916'%20and%20start%20ge%202026-07-01&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-07-01 F2026C00596 F2026L00874 2029-04-01 C2004A01224 F2026L00258` | 登记第 23 版，即现行版 |
+| SRC-210 IMMI 18/033 市场年薪 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2018L00284'%20and%20start%20ge%202026-07-01&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-07-01 F2026C00695 F2026L00877 2028-04-01 C2004A01224` | 登记第 7 版，即现行版 |
+| SRC-212 Fair Work Regulations 2009 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2009L02356'%20and%20start%20ge%202026-12-11&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-12-11 F2026C01347 F2026L01707 2027-01-01 F2026L01707` | 登记第 58 版；F2026L01707（第 59 版与 2027-01-01 生效的部分）不影响结论 |
+| SRC-213 Health Insurance Act 1973 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'C2004A00101'%20and%20start%20ge%202026-11-04&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-11-04 C2026C00491 C2025A00054` | 登记第 138 版，即现行版 |
+| SRC-700 IMMI 16/099 非网上申请费 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2016L01779'%20and%20start%20ge%202016-11-18&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2016-11-18 F2016L01779 2027-04-01 C2004A01224` | 登记版即现行版，2027-04-01 自动失效 |
+| SRC-201、SRC-680 新打分表待公布的文书 | <https://api.prod.legislation.gov.au/v1/titles/search(criteria='or(authorises(%22C1958A00062%22,contains,%2296%22),authorises(%22F1996B03551%22,contains,%222.29%22),authorises(%22F1996B03551%22,contains,%222.30%22),authorises(%22F1996B03551%22,contains,%22189.222%22),authorises(%22F1996B03551%22,contains,%22190.212%22))')?$filter=asMadeRegisteredAt%20ge%202019-10-31&$orderby=asMadeRegisteredAt&$select=id> | `(?<="id":")[^"]+` | `F2019L01400` | 现在只有 LIN 19/210；待公布的是及格分（Migration Act s 96，PD-665）、州与领地分组（reg 2.30，PD-666）、优先技能（reg 2.29，PD-667）、职评有效期（cl 189.222、190.212，PD-668） |
+
+### 美国
+
+eCFR 的 `versions` 接口，取登记用到的 Part 或条文最近一次修订的日期。已公布、还没生效的修订，公布日也算一次。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-080 8 CFR Part 211 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=211> | `(?<="latest_amendment_date":")[^"]+` | `2020-10-02` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-080 8 CFR Part 216 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=216> | `(?<="latest_amendment_date":")[^"]+` | `2026-11-30` | 登记 2026-11-19 版；§ 216.6 的 2026-11-30 修订见 SRC-318 |
+| SRC-080 8 CFR Part 316 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=316> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-080 8 CFR Part 334 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=334> | `(?<="latest_amendment_date":")[^"]+` | `2020-10-02` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-291 8 CFR Part 312 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=312> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-294 8 CFR Part 313 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=313> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-294 8 CFR Part 315 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=315> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-296 8 CFR Part 337 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=337> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-299 8 CFR Part 264 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=264> | `(?<="latest_amendment_date":")[^"]+` | `2026-10-13` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-299 8 CFR Part 265 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=265> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-300 8 CFR Part 223 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=223> | `(?<="latest_amendment_date":")[^"]+` | `2020-10-02` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-302 8 CFR Part 204 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=204> | `(?<="latest_amendment_date":")[^"]+` | `2025-01-16` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-303 8 CFR Part 213a | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=213a> | `(?<="latest_amendment_date":")[^"]+` | `2020-10-02` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-309 8 CFR Part 245 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=245> | `(?<="latest_amendment_date":")[^"]+` | `2024-08-28` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-311 8 CFR Part 212 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=212> | `(?<="latest_amendment_date":")[^"]+` | `2026-09-18` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-314 8 CFR Part 209 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=209> | `(?<="latest_amendment_date":")[^"]+` | `2020-06-18` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-315 8 CFR Part 328 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=328> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-315 8 CFR Part 329 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=329> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-23` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-316 8 CFR Part 106 | <https://www.ecfr.gov/api/versioner/v1/versions/title-8.json?part=106> | `(?<="latest_amendment_date":")[^"]+` | `2026-11-30` | 登记 2026-11-19 版；§ 106.2 的 2026-11-30 修订见 SRC-318 |
+| SRC-305 20 CFR Part 656 | <https://www.ecfr.gov/api/versioner/v1/versions/title-20.json?part=656> | `(?<="latest_amendment_date":")[^"]+` | `2026-12-11` | 登记 2026-11-19 版；§ 656.40 的修订（91 FR 82032，2027-02-09 生效）不影响结论 |
+| SRC-312 42 CFR Part 34 | <https://www.ecfr.gov/api/versioner/v1/versions/title-42.json?part=34> | `(?<="latest_amendment_date":")[^"]+` | `2015-12-19` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-317 22 CFR § 22.1 | <https://www.ecfr.gov/api/versioner/v1/versions/title-22.json?section=22.1> | `(?<="latest_amendment_date":")[^"]+` | `2026-07-01` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-650 22 CFR § 40.202 | <https://www.ecfr.gov/api/versioner/v1/versions/title-22.json?section=40.202> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-31` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-650 22 CFR § 41.63 | <https://www.ecfr.gov/api/versioner/v1/versions/title-22.json?section=41.63> | `(?<="latest_amendment_date":")[^"]+` | `2019-08-01` | 登记 2026-11-19 版，之后没有修订 |
+| SRC-300 22 CFR § 42.22 | <https://www.ecfr.gov/api/versioner/v1/versions/title-22.json?section=42.22> | `(?<="latest_amendment_date":")[^"]+` | `2016-12-31` | 登记 2026-11-19 版，之后没有修订 |
+
+### 日本
+
+e-Gov 法令 API 的修订列表。从登记时的现行版起，每个版本为施行日与修订法令编号，未施行版也在内。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-110、SRC-441 出入国管理及び難民認定法 | <https://laws.e-gov.go.jp/api/2/law_revisions/326CO0000000319?amendment_date_from=2026-12-18> | `(?<="law_revision_id":"326CO0000000319_)[^"]+` | `20290331_508AC0000000032 20281031_508AC0000000032 20280617_508AC0000000098 20270401_506AC0000000060 20270331_507AC0000000039 20261218_508AC0000000098` | 登记现行版与 2027-04-01 版 |
+| SRC-442 入管特例法 | <https://laws.e-gov.go.jp/api/2/law_revisions/403AC0000000071?amendment_date_from=2026-06-14> | `(?<="law_revision_id":"403AC0000000071_)[^"]+` | `20260614_507AC0000000039 20260614_506AC0000000059` | 登记版即现行版 |
+| SRC-761 令和7年政令第341号 | <https://laws.e-gov.go.jp/api/2/law_revisions/507CO0000000341?amendment_date_from=2026-05-13> | `(?<="law_revision_id":"507CO0000000341_)[^"]+` | `20270401_000000000000000 20260513_508CO0000000144` | 登记 2027-04-01 版 |
+
+### 加拿大
+
+联邦法规登记的是现行地址，但 laws-lois.justice.gc.ca 会拒绝每周核对的运行器（HTTP 403），所以看司法部 GitHub 仓库 `justicecanada/laws-lois-xml` 里同一份 XML 最近一次提交的时间；仓库每隔几周更新一次，内容没变的文件没有提交。安大略取 e-Laws 接口里现行版的起始日。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-074、SRC-260 Citizenship Act | <https://github.com/justicecanada/laws-lois-xml/commits/main/eng/acts/C-29.xml.atom> | `(?<=Recent Commits to [^<]*</title>\s*<updated>)[^<]+` | `2026-01-27T18:33:01Z` | 与登记的 XML 同一版 |
+| SRC-260 Citizenship Regulations（SOR/93-246） | <https://github.com/justicecanada/laws-lois-xml/commits/main/eng/regulations/SOR-93-246.xml.atom> | `(?<=Recent Commits to [^<]*</title>\s*<updated>)[^<]+` | `2026-11-16T15:21:51Z` | 与登记的 XML 同一版 |
+| SRC-260 Citizenship Regulations, No. 2（SOR/2015-124） | <https://github.com/justicecanada/laws-lois-xml/commits/main/eng/regulations/SOR-2015-124.xml.atom> | `(?<=Recent Commits to [^<]*</title>\s*<updated>)[^<]+` | `2026-09-11T15:45:30Z` | 与登记的 XML 同一版 |
+| SRC-075、SRC-261 Immigration and Refugee Protection Act | <https://github.com/justicecanada/laws-lois-xml/commits/main/eng/acts/I-2.5.xml.atom> | `(?<=Recent Commits to [^<]*</title>\s*<updated>)[^<]+` | `2026-12-11T15:53:51Z` | 与登记的 XML 同一版 |
+| SRC-261 Immigration and Refugee Protection Regulations | <https://github.com/justicecanada/laws-lois-xml/commits/main/eng/regulations/SOR-2002-227.xml.atom> | `(?<=Recent Commits to [^<]*</title>\s*<updated>)[^<]+` | `2026-12-11T15:53:51Z` | 与登记的 XML 同一版 |
+| SRC-272、SRC-571 O. Reg. 422/17 | <https://www.ontario.ca/laws/api/v2/legislation/en/act-versions/regulation/170422> | `(?<="state":\{"en":"current"\},"title":\{"en":"[^"]*"\},"dateFrom":\{"en":")[^T]+` | `2026-06-25` | 最近修订 O. Reg. 204/26 |
+
+### 英国
+
+议会 Bills API 的发布记录，取法案文本（类型 5）与法律（类型 6）的记录编号；多出编号就是有新印本，或者已成为法律。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-049 Finance Bill 2026–27 | <https://bills-api.parliament.uk/api/v1/Bills/4316/Publications> | `(?<="id":)\d+(?=,"title":"[^"]*","publicationType":\{"id":[56],)` | `68588 68589 68590 68591 68603 68366 68367` | 登记 Bill 173（提交时的文本） |
+
+### 爱尔兰
+
+eISB 的修订目录（Legislation Directory）。行政法规取目录里该行的状态；法律取修订或适用它的法律编号（编号/年份），没有时为 `Not affected`。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-380 S.I. No. 498 of 2023 | <https://www.irishstatutebook.ie/eli/isbc/si2023_451-500.html> | `(?<=/si/0498\.html">[^<]*</a>\s*</b>\s*</td>\s*<td valign="top">)[^<]+` | `Not affected` | 没有修订 |
+| SRC-383 S.I. No. 421 of 2025 | <https://www.irishstatutebook.ie/eli/isbc/si2025_401-450.html> | `(?<=/si/0421\.html">[^<]*</a>\s*</b>\s*</td>\s*<td valign="top">)[^<]+` | `Not affected` | 没有修订 |
+| SRC-392 S.I. No. 728 of 2020 | <https://www.irishstatutebook.ie/eli/isbc/si2020_701-750.html> | `(?<=/si/0728\.html">[^<]*</a>\s*</b>\s*</td>\s*<td valign="top">)[^<]+` | `Not affected` | 没有修订 |
+| SRC-393 S.I. No. 643 of 2025 | <https://www.irishstatutebook.ie/eli/isbc/si2025_601-650.html> | `(?<=/si/0643\.html">[^<]*</a>\s*</b>\s*</td>\s*<td valign="top">)[^<]+` | `Not affected` | 没有修订 |
+| SRC-094 Interpretation Act 2005 | <https://www.irishstatutebook.ie/eli/isbc/2005_23.html> | `(?:Not affected\|\d+/\d{4})(?=\s*<)` | `9/2006 8/2019 19/2007 38/2014 38/2014 27/2009 46/2009 28/2007 4/2006 27/2009 8/2019` | 都不涉及所引内容 |
+| SRC-401 Age of Majority Act 1985 | <https://www.irishstatutebook.ie/eli/isbc/1985_2.html> | `(?:Not affected\|\d+/\d{4})(?=\s*<)` | `39/1997 13/1986 39/1997 13/1986 39/1997` | 都不涉及所引内容 |
+| SRC-093、SRC-408 International Protection Act 2026 | <https://www.irishstatutebook.ie/eli/isbc/2026_9.html> | `(?:Not affected\|\d+/\d{4})(?=\s*<)` | `Not affected` | 没有修订 |
+
+### 西班牙与欧盟
+
+BOE 的 XML，取后来修改、更正、延长或转化它的文件编号；`<posteriores/>` 表示没有。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-322 Resolución de 7 de noviembre de 2022（考试豁免表） | <https://www.boe.es/buscar/xml.php?id=BOE-A-2022-19664> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
+| SRC-329 Orden PRE/1490/2012 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2012-9218> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
+| SRC-338 Real Decreto 316/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-8284> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
+| SRC-330 Directiva 2004/38/CE | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2004-81147> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `DOUE-L-2011-81015 DOUE-L-2026-80969 DOUE-L-2004-81655 BOE-A-2015-12090 BOE-A-2007-4184` | 登记 2004 年重刊本；2026-06-26 的更正只改 art. 35 一处措辞，不影响结论 |
+| SRC-543 Directiva 2001/55/CE | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2001-81926> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `BOE-A-2003-19714` | 只有西班牙的转化法令 |
+| SRC-542 Decisión de Ejecución (UE) 2022/382 | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2022-80366> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `DOUE-L-2026-81261 DOUE-L-2025-81119 DOUE-L-2024-81023 DOUE-L-2023-81500 DOUE-L-2022-80383` | 四次延长都已登记，另一份是 2022-03-09 的更正 |
+
+### 葡萄牙
+
+里斯本检察院（PGDL）合并文本页，取它收录的最近一次修订。PGDL 比公报晚：DL 234/2026 在 2026-12-18 公布，2026-12-22 还没有收录。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-120 Lei 37/81（国籍法） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=614A0001&nid=614&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `Lei Orgânica n.º 1/2026, de 18/05` | 登记 LO 1/2026，即最近一次修订 |
+| SRC-470 DL 237-A/2006（国籍条例） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=895A0001&nid=895&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `DL n.º 41/2023, de 02/06` | 登记 DL 26/2022 重刊本；DL 41/2023 只移转 AIMA 职权（SRC-485）；DL 234/2026 已知，PGDL 收录时会报一次 |
+| SRC-123 Lei 23/2007（外国人法） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=920A0001&nid=920&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `Lei n.º 62/2026, de 10/09` | 登记到 Lei 62/2026，即最近一次修订 |
+| SRC-478 Lei 37/2006（欧盟公民自由流动） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=873A0001&nid=873&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `DL n.º 41/2023, de 02/06` | 登记 2006 年原文；DL 41/2023 只移转 AIMA 职权（SRC-485） |
+| SRC-545 Lei 47/2026（无国籍身份认定） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=4066A0001&nid=4066&tabela=leis> | `ainda não sofreu alterações` | `ainda não sofreu alterações` | 没有修订 |
+
+### 德国
+
+联邦法律信息门户（司法部，试运行）的接口，取现行版的日期与序号。这些法律登记的是 gesetze-im-internet.de 的现行地址，但每周核对的运行器经常连不上那个网站（`connect timeout`），所以在这里另看版本。接口还在试运行，格式可能变，收录也不全：没有 AsylG、BMG、SGB VI、SGB XII。
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| SRC-100 AufenthG | <https://testphase.rechtsinformationen.bund.de/v1/legislation?eli=eli/bund/bgbl-1/2004/s1950> | `(?<="legislationIdentifier":"eli/bund/bgbl-1/2004/s1950/)[^"]+(?=/deu")` | `2026-10-22/1` | 与登记快照的 "Zuletzt geändert" 同一天 |
+| SRC-101 StAG | <https://testphase.rechtsinformationen.bund.de/v1/legislation?eli=eli/bund/hist/1913/0722-102-1> | `(?<="legislationIdentifier":"eli/bund/hist/1913/0722-102-1/)[^"]+(?=/deu")` | `2026-07-21/1` | 与登记快照的 "Zuletzt geändert" 同一天 |
+| SRC-410 AufenthV | <https://testphase.rechtsinformationen.bund.de/v1/legislation?eli=eli/bund/bgbl-1/2004/s2945> | `(?<="legislationIdentifier":"eli/bund/bgbl-1/2004/s2945/)[^"]+(?=/deu")` | `2026-10-22/2` | 与登记快照的 "Zuletzt geändert" 同一天 |
+| SRC-411 EinbTestV | <https://testphase.rechtsinformationen.bund.de/v1/legislation?eli=eli/bund/bgbl-1/2008/s1649> | `(?<="legislationIdentifier":"eli/bund/bgbl-1/2008/s1649/)[^"]+(?=/deu")` | `2024-06-21/1` | 与登记快照的 "Zuletzt geändert" 同一天 |
+| SRC-412 IntV | <https://testphase.rechtsinformationen.bund.de/v1/legislation?eli=eli/bund/bgbl-1/2004/s3370> | `(?<="legislationIdentifier":"eli/bund/bgbl-1/2004/s3370/)[^"]+(?=/deu")` | `2026-07-22/1` | 与登记快照的 "Zuletzt geändert" 同一天 |
+| SRC-422 FreizügG/EU | <https://testphase.rechtsinformationen.bund.de/v1/legislation?eli=eli/bund/bgbl-1/2004/s1986> | `(?<="legislationIdentifier":"eli/bund/bgbl-1/2004/s1986/)[^"]+(?=/deu")` | `2026-10-22/1` | 与登记快照的 "Zuletzt geändert" 同一天 |
 
 ## 登记备注（按 SRC）
 
