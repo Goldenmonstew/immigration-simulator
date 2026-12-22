@@ -1396,6 +1396,45 @@ test.each([
   },
 );
 
+test.each([
+  [
+    'zh-CN',
+    '家庭基本生活标准沿用 2026 年数额，到 2028-06-30',
+    '通过的文本可能不同（PD-341）',
+  ],
+  [
+    'en',
+    'Standard needs in household budgets stay at the 2026 amounts until 2028-06-30',
+    'the final text may differ (PD-341)',
+  ],
+] as const)(
+  'the policy changelog says how long the standard needs amounts apply (%s)',
+  (locale, title, draftLaw) => {
+    const html = renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <GermanyPolicyPage />
+      </LocaleContext>,
+    );
+    const entry = html
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2026-12-22"'));
+    expect(entry).toContain(`<h3>${title}</h3>`);
+    expect(entry).toContain('€563');
+    expect(entry).toContain(draftLaw);
+    // The act's sections 28a and 134 and its commencement, on their pages.
+    for (const [locator, page] of [
+      ['SGB XII § 134 Abs. 1–2 (BGBl. 2026 I Nr. 393 Art. 10 Nr. 6, p22)', 22],
+      ['SGB XII § 28a Abs. 1 (BGBl. 2026 I Nr. 393 Art. 10 Nr. 2, p21)', 21],
+      ['BGBl. 2026 I Nr. 393 Art. 18 Abs. 2 Nr. 2 (p25)', 25],
+    ] as const) {
+      const link = entry?.split('<a ').find((part) => part.includes(locator));
+      expect(link, locator).toContain(
+        `/bgbl/1/2026/393/regelungstext.pdf?__blob=publicationFile#page=${page}"`,
+      );
+    }
+  },
+);
+
 test.each(['zh-CN', 'en'] as const)(
   'the policy page shows nested parameters by meaning, with units and euro amounts (%s)',
   (locale) => {

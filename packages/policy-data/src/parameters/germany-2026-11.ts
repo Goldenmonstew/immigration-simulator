@@ -301,6 +301,15 @@ export const germanyFull2026_11 = {
       sources: [{ srcId: 'SRC-426', locator: 'RBSFV 2026 § 2' }],
     },
     monthlyNeedsThrough: { value: '2028-06-30', sources: [needsCarriedOver] },
+    monthlyNeedsCarriedOverFrom: {
+      value: '2026-12-22',
+      sources: [
+        {
+          srcId: 'SRC-426',
+          locator: 'BGBl. 2026 I Nr. 393 Art. 18 Abs. 2 Nr. 2 (p25)',
+        },
+      ],
+    },
     // Annual contribution ceiling of the general pension insurance. The Blue
     // Card and first-permit salary lines below are statutory shares of it.
     pensionCeiling: {

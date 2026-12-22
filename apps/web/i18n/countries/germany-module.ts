@@ -15,6 +15,9 @@ const {
   blueCardReducedPay,
   initialSkilledPay,
   initialSkilledSalary,
+  monthlyNeeds,
+  monthlyNeedsThrough,
+  monthlyNeedsCarriedOverFrom,
 } = germanyFull2026_11.values;
 const euro = (amount: number) =>
   '€' +
@@ -27,6 +30,11 @@ const pay2027 = {
   reduced: euro(blueCardReducedPay.value['2027']),
   skilled: euro(initialSkilledPay.value['2027']),
   age: initialSkilledSalary.value.age,
+};
+const needs = {
+  single: euro(monthlyNeeds.value.single),
+  through: monthlyNeedsThrough.value,
+  lawFrom: monthlyNeedsCarriedOverFrom.value,
 };
 
 export const zhCN = {
@@ -45,6 +53,8 @@ export const zhCN = {
   'de.policy.protectionNoticeChange': '难民定居的 BAMF 机关间通知条件修订',
   'de.policy.protectionNoticeSummary':
     'BGBl. 2026 I Nr. 111 修订 AufenthG § 26 Abs. 3，自 2026-06-12 起区分难民定居普通档与加速档对 BAMF 剥夺（Entzug）、废止与撤回通知的核查标准。',
+  'de.policy.needsChange': `家庭基本生活标准沿用 2026 年数额，到 ${needs.through}`,
+  'de.policy.needsSummary': `Haushaltsbegleitgesetz 2027（BGBl. 2026 I Nr. 393）修订了 SGB XII §§ 28a、134，${needs.lawFrom} 起施行。家庭预算所用的基本生活标准（Regelbedarf）继续用 2026 年的数额，单身成年人每月 ${needs.single}，到 ${needs.through} 为止，此后每年 7 月 1 日调整。因此 2027 年和 2028 年上半年的模拟日也能核算家庭预算；更晚的数额未定，仍待确认。重新测算数额的法律（RBEG 2027）还是政府草案，草案在这段时间内也用同样的数额，但通过的文本可能不同（PD-341）。`,
   'de.policy.pay2027Change': '2027 年蓝卡与首次技术许可的工资线上调',
   'de.policy.pay2027Summary': `2027 年一般养老保险缴费上限为每年 ${pay2027.ceiling}。按 § 18g 与 § 18 Abs. 2 规定的比例，蓝卡年薪门槛为 ${pay2027.standard}，低档 ${pay2027.reduced}；年满 ${pay2027.age} 岁首次申请技术许可的年薪线为 ${pay2027.skilled}。这些数额按法律比例算出，内政部的 2027 年公告尚未见到。年薪达到 2026 年门槛、没有达到 2027 年门槛的，2027 年起的月份不计入蓝卡定居所需月数，推算的日期会改变或暂不给出。`,
   'de.whatif.date': '模拟日期',
@@ -98,6 +108,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Revised BAMF notification rules for refugee settlement',
   'de.policy.protectionNoticeSummary':
     'BGBl. 2026 I Nr. 111 amended AufenthG § 26 Abs. 3 from 2026-06-12, distinguishing ordinary and accelerated refugee settlement checks for BAMF deprivation, revocation and withdrawal notifications.',
+  'de.policy.needsChange': `Standard needs in household budgets stay at the 2026 amounts until ${needs.through}`,
+  'de.policy.needsSummary': `The Haushaltsbegleitgesetz 2027 (BGBl. 2026 I Nr. 393) amended SGB XII §§ 28a and 134 from ${needs.lawFrom}. The standard needs (Regelbedarf) in the household budget stay at the 2026 amounts, ${needs.single} a month for a single adult, until ${needs.through} and are then adjusted each 1 July. Household budgets can therefore also be calculated for simulation dates in 2027 and the first half of 2028. Later amounts are not set yet, so those budgets stay unconfirmed. The act recalculating the amounts (RBEG 2027) is still a government draft. The draft keeps the same amounts for this period, but the final text may differ (PD-341).`,
   'de.policy.pay2027Change':
     'Higher pay lines for the Blue Card and first skilled worker permits in 2027',
   'de.policy.pay2027Summary': `The general pension contribution ceiling is ${pay2027.ceiling} a year for 2027. At the shares set in § 18g and § 18 Abs. 2, the Blue Card pay thresholds are ${pay2027.standard} and, in the reduced band, ${pay2027.reduced}. The salary line for a first skilled worker permit from age ${pay2027.age} is ${pay2027.skilled} a year. These amounts are worked out from the statutory shares; the Interior Ministry’s 2027 notice has not been seen yet. If pay meets the 2026 threshold but not the 2027 one, months from 2027 do not count towards Blue Card settlement, and the projected date changes or is withheld.`,
