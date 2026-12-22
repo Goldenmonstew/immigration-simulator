@@ -669,10 +669,11 @@ function evaluateFilingOnDate(
   id: GrFullPathwayId,
   req: GrFullRequest,
   scope: CountryCheck,
+  assessedOn: IsoDate,
   times?: GrPathway[],
   investorQuestions?: Set<InvestorQuestion>,
 ) {
-  const c = grContext(req.locale, investorQuestions);
+  const c = grContext(req.locale, investorQuestions, assessedOn);
   const rules = [
     scope,
     ...commonChecks(id, req, c),
@@ -736,10 +737,18 @@ function filingUnderApplicableLaw(
   id: GrFullPathwayId,
   req: GrFullRequest,
   scope: CountryCheck,
+  assessedOn: IsoDate,
   times: GrPathway[],
   investorQuestions?: Set<InvestorQuestion>,
 ) {
-  let filing = evaluateFilingOnDate(id, req, scope, times, investorQuestions);
+  let filing = evaluateFilingOnDate(
+    id,
+    req,
+    scope,
+    assessedOn,
+    times,
+    investorQuestions,
+  );
   let on = req.simulationDate;
   let horizon = filing.candidate;
   const waitsFromReview = new Map<string, IsoDate>();
@@ -767,6 +776,7 @@ function filingUnderApplicableLaw(
       id,
       { ...req, simulationDate: on },
       scope,
+      assessedOn,
       undefined,
       investorQuestions,
     );
@@ -829,20 +839,29 @@ function renewalCardRequest(req: GrFullRequest) {
   };
 }
 
-export function evaluateGreeceFull(req: GrFullRequest): CountryResult {
-  return evaluateGreece(req);
+/**
+ * Amounts published for a limited time are known as of `assessedOn`, the
+ * simulation date unless given. The game passes the day its rules were checked,
+ * as it plays later years under the rules published so far.
+ */
+export function evaluateGreeceFull(
+  req: GrFullRequest,
+  assessedOn = req.simulationDate,
+): CountryResult {
+  return evaluateGreece(req, assessedOn);
 }
 
 // Use the same card allocation, filing window and candidate dates as the result.
 export function greeceInvestorQuestionFields(req: GrFullRequest) {
   const questions = new Set<InvestorQuestion>();
   if (req.goldenVisa?.stage && greeceInvestorPathApplies(req))
-    evaluateGreece(req, questions);
+    evaluateGreece(req, req.simulationDate, questions);
   return questions;
 }
 
 function evaluateGreece(
   req: GrFullRequest,
+  assessedOn: IsoDate,
   investorQuestions?: Set<InvestorQuestion>,
 ): CountryResult {
   const requestFor = renewalCardRequest(req);
@@ -915,6 +934,7 @@ function evaluateGreece(
       id,
       requestFor(id),
       scope,
+      assessedOn,
       times,
       investorQuestions,
     );

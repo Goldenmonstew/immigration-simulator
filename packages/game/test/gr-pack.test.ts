@@ -666,13 +666,24 @@ test('a naturalisation filing ends with the naturalisation story', () => {
       dependants: 0,
     };
   state.result = gr.grRules.evaluate({ ...state, locale: 'en' });
+  const statuses = ({ columns }: State['result']) =>
+    columns[0].pathways.map(({ status }) => status);
+  // The game plays on with the last published minimum wage and says so. The
+  // site leaves Μ.1 open on that day until the wage is published (PD-694).
+  expect(statuses(state.result)).toEqual(['MET', 'MET']);
   expect(
-    evaluateGreeceFull({
-      ...state.timeline,
-      simulationDate: state.date,
-      locale: 'en',
-    }).columns[0].pathways.map(({ status }) => status),
-  ).toEqual(['MET', 'MET']);
+    gr.pathwayOf(state.result, 'pr')!.checks.find(({ id }) => id === 'LT-02')!
+      .explanation,
+  ).toContain('PD-694');
+  expect(
+    statuses(
+      evaluateGreeceFull({
+        ...state.timeline,
+        simulationDate: state.date,
+        locale: 'en',
+      }),
+    ),
+  ).toEqual(['UNKNOWN', 'MET']);
   const bureau = visit(state, 'bureau', 600);
   const ended = gr.doActivity(bureau, 'naturalise');
   expect(ended.ending).toBe('settled');

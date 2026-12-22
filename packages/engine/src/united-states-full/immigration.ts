@@ -308,9 +308,9 @@ export function supportChecks(
   );
   const household = a?.household;
   const povertyLaw = v.poverty.value;
+  const afterTable = formalApplicationOn > povertyLaw.i864Through;
   const applicable =
-    formalApplicationOn >= povertyLaw.i864Effective &&
-    formalApplicationOn.startsWith(String(povertyLaw.year));
+    formalApplicationOn >= povertyLaw.i864Effective && !afterTable;
   const listedSize = povertyLaw.i864ListedHouseholdSize;
   const baseline = household?.size
     ? poverty({ ...household, size: Math.min(household.size, listedSize) })
@@ -369,18 +369,25 @@ export function supportChecks(
       : active
         ? atActiveRate
         : atRegularRate;
+  const supported = any(exempt, financial, reviewed(a?.jointSponsor));
+  const nextYear = povertyLaw.year + 1;
   return [
     incomeCheck(
-      any(exempt, financial, reviewed(a?.jointSponsor)),
+      supported,
       minimum !== undefined
         ? [
-            `按地区与家庭人口，年收入门槛 USD ${minimum}。适用资产须补足收入差额的 ${ratio} 倍，或有独立达标共同担保人。`,
-            `The regional household threshold is USD ${minimum} per year. Use qualifying assets worth ${ratio} times any income shortfall or an independently qualified joint sponsor.`,
+            `按地区与家庭人口，年收入门槛 USD ${minimum}。适用资产须补足收入差额的 ${ratio} 倍，或有独立达标共同担保人。${povertyLaw.year} 年贫困线表至少用到 ${povertyLaw.i864Through}，之后递交的看 ${nextYear} 年新表。`,
+            `The regional household threshold is USD ${minimum} per year. Use qualifying assets worth ${ratio} times any income shortfall or an independently qualified joint sponsor. The ${povertyLaw.year} poverty guideline table applies through at least ${povertyLaw.i864Through}. For later filings, check the ${nextYear} table.`,
           ]
-        : [
-            '按可能适用的收入门槛核对所填资料。补充足以改变判断的担保证据。',
-            'The income assessment uses the rates that may apply. Supply sponsor evidence where it could change the result.',
-          ],
+        : afterTable && supported === undefined
+          ? [
+              `I-485 收件日或领馆正式申请日晚于 ${povertyLaw.i864Through}，收入门槛待确认。${povertyLaw.year} 年贫困线表只确认用到这一天，之后要看 ${nextYear} 年新表。新表公布后第二个月的第一天起，I-864 改用新表。`,
+              `The I-485 receipt or formal consular application is after ${povertyLaw.i864Through}, so the income threshold is still to be confirmed. The ${povertyLaw.year} poverty guideline table is confirmed only through that date, so check the ${nextYear} table. Form I-864 uses the new table from the first day of the second month after it is published.`,
+            ]
+          : [
+              '按可能适用的收入门槛核对所填资料。补充足以改变判断的担保证据。',
+              'The income assessment uses the rates that may apply. Supply sponsor evidence where it could change the result.',
+            ],
     ),
     sponsorCheck(any(exempt, sponsor)),
     exemptionCheck(
@@ -1026,10 +1033,15 @@ export function employmentChecks(
               '沿用获批投资请愿对本金的认定。',
               'The approved investor petition establishes the original capital requirement.',
             ]
-          : [
-              `本版标准项目 USD ${law.standardUsd}，合资格 TEA 或基建 USD ${law.reducedUsd}。自 ${law.firstAdjustment} 起需核对新门槛。`,
-              `This schedule uses USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects. Confirm the new amounts from ${law.firstAdjustment}.`,
-            ],
+          : petitionReceipt && petitionReceipt >= law.firstAdjustment
+            ? [
+                `${law.firstAdjustment} 起的投资额官方还没公布，所以待确认。标准项目 USD ${law.standardUsd}、合资格 TEA 或基建 USD ${law.reducedUsd}，只适用于此前收件的请愿。`,
+                `The investment amounts from ${law.firstAdjustment} have not been officially published, so the minimum is still to be confirmed. USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects apply only to petitions received before that date.`,
+              ]
+            : [
+                `本版标准项目 USD ${law.standardUsd}，合资格 TEA 或基建 USD ${law.reducedUsd}。自 ${law.firstAdjustment} 起需核对新门槛。`,
+                `This schedule uses USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects. Confirm the new amounts from ${law.firstAdjustment}.`,
+              ],
       ),
       check(
         'C31-INVESTMENT-PROJECT',

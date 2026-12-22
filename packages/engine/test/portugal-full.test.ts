@@ -1956,6 +1956,176 @@ describe('D · investment residence', () => {
     );
   });
 
+  // Task 261: the 2027 budget (SRC-844) is passed but not published, so it is
+  // not law. It covers applications filed after 1 May 2027 (art. 383).
+  const fund = {
+    kind: 'fund',
+    eur: 500000,
+    maturityYears: 5,
+    portugueseLaw: true,
+  } as const;
+  test.each([
+    ['jobs', { kind: 'jobs', jobs: 10 }, 'D06A', 'MET', 'MET'],
+    [
+      'research at the present minimum',
+      { kind: 'research', eur: 500000, recipientQualified: true },
+      'D06B',
+      'MET',
+      'MET',
+    ],
+    [
+      'research at the approved minimum',
+      { kind: 'research', eur: 250000, recipientQualified: true },
+      'D06B',
+      'NOT_MET',
+      'UNKNOWN',
+    ],
+    [
+      'research at the approved low-density minimum',
+      {
+        kind: 'research',
+        eur: 200000,
+        lowDensity: true,
+        recipientQualified: true,
+      },
+      'D06B',
+      'NOT_MET',
+      'UNKNOWN',
+    ],
+    [
+      'research below both minimums',
+      {
+        kind: 'research',
+        eur: 199999,
+        lowDensity: true,
+        recipientQualified: true,
+      },
+      'D06B',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'research with an unqualified recipient',
+      { kind: 'research', eur: 500000, recipientQualified: false },
+      'D06B',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'culture with a recipient on the present list',
+      { kind: 'culture', eur: 250000, recipientQualified: true },
+      'D06C',
+      'MET',
+      'MET',
+    ],
+    [
+      'culture with a recipient that may join the list',
+      { kind: 'culture', eur: 250000, recipientQualified: false },
+      'D06C',
+      'NOT_MET',
+      'UNKNOWN',
+    ],
+    [
+      'culture below the minimum',
+      { kind: 'culture', eur: 199999, recipientQualified: false },
+      'D06C',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'a fund with 60% in Portugal',
+      { ...fund, portugalShare: 0.6 },
+      'D06D',
+      'MET',
+      'UNKNOWN',
+    ],
+    [
+      'a fund with 70% in Portugal, whose form is not asked',
+      { ...fund, portugalShare: 0.7 },
+      'D06D',
+      'MET',
+      'UNKNOWN',
+    ],
+    [
+      'a fund under the present share',
+      { ...fund, portugalShare: 0.59 },
+      'D06D',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'company capital',
+      {
+        kind: 'company',
+        eur: 500000,
+        transaction: 'incorporation',
+        permanentJobsCreated: 5,
+        portugueseCompany: true,
+        jobPeriodConfirmed: true,
+      },
+      'D06E',
+      'MET',
+      'MET',
+    ],
+  ] as const satisfies readonly (readonly [
+    string,
+    PtInvestment,
+    string,
+    string,
+    string,
+  ])[])(
+    'an answer the approved 2027 budget would change is open from 2027-05-02: %s',
+    (_name, option, rule, onTheDate, dayAfter) => {
+      const on = (simulationDate: string) =>
+        condition(D, rule, {
+          simulationDate,
+          investment: { ...investment, investment: option },
+        });
+      expect(on('2027-05-01').status).toBe(onTheDate);
+      const after = on('2027-05-02');
+      expect(after.status).toBe(dayAfter);
+      expect(after.pendingDetails).toEqual(
+        dayAfter === 'UNKNOWN' ? ['PD-584'] : undefined,
+      );
+      if (dayAfter === 'UNKNOWN')
+        expect(after.explanation).toMatch(/^The rule in force and the change/);
+    },
+  );
+
+  test('the approved ARI changes are told from the day parliament passed them, as not in force', () => {
+    const request = (simulationDate: string, option?: PtInvestment) => ({
+      simulationDate,
+      investment: { ...investment, investment: option },
+    });
+    const research = { kind: 'research', eur: 250000 } as const;
+    const before = condition(D, 'D06B', request('2026-11-23', research));
+    expect(before.explanation).not.toContain('2027');
+    expect(before.sources.map(({ srcId }) => srcId)).not.toContain('SRC-844');
+    const told = condition(D, 'D06B', request('2026-11-24', research));
+    expect(told.status).toBe('NOT_MET');
+    expect(told.explanation).toContain('not in force');
+    expect(told.explanation).toContain('filed after 2027-05-01');
+    expect(told.explanation).toContain('EUR 250000');
+    expect(told.explanation).toContain('EUR 200000');
+    expect(told.sources.map(({ srcId }) => srcId)).toContain('SRC-844');
+    // The new option for social facilities is not on the questionnaire yet.
+    const none = condition(D, 'D06', request('2026-12-22'));
+    expect(none.status).toBe('UNKNOWN');
+    expect(none.explanation).toContain('social facilities');
+    expect(none.pendingDetails).toContain('PD-584');
+    for (const option of [
+      research,
+      { kind: 'culture', eur: 250000 } as const,
+      { ...fund, portugalShare: 0.6 },
+      undefined,
+    ])
+      for (const date of ['2026-12-22', '2027-05-02'])
+        expectSameFigures(
+          result({ ...request(date, option), locale: 'zh-CN' }),
+          result(request(date, option)),
+        );
+  });
+
   test('legacy old/current dates and official transition outcomes', () => {
     const legacy = {
       kind: 'legacy' as const,
@@ -2162,6 +2332,177 @@ describe('D · investment residence', () => {
   });
 });
 
+// Task 261: AIMA said on 2026-12-18 that a card stays valid in Portugal while
+// its renewal is being processed (SRC-845), but not whether that time counts as
+// residence (PD-433).
+describe('a lapsed card whose renewal is still being decided', () => {
+  const years = [
+    ['PT-PERMANENT', 'B01'],
+    ['PT-EU-LONG-TERM', 'C01'],
+    ['PT-NATURALISATION', 'A02'],
+  ] as const;
+  const card = (to: string, from = '2018-01-01') => [
+    { kind: 'temporary' as const, from, to },
+  ];
+  const receipt = (receiptIssuedOn: string) => ({
+    renewal: { receiptIssuedOn },
+  });
+  // Seven years for nationality, as for a Portuguese-speaking country.
+  const at = (simulationDate: string, patch: Partial<PtFullRequest>) => ({
+    simulationDate,
+    route: 'cplp' as const,
+    ...patch,
+  });
+
+  test.each([
+    // The six months end on 2027-01-01.
+    ['2026-07-01', '2027-01-01', undefined, 'UNKNOWN'],
+    ['2026-07-01', '2027-01-02', undefined, 'NOT_MET'],
+    ['2026-07-01', '2027-01-01', '2026-05-10', 'UNKNOWN'],
+    ['2026-07-01', '2027-01-02', '2026-05-10', 'UNKNOWN'],
+    // They ended on 2026-12-01, before AIMA's notice.
+    ['2026-06-01', '2026-12-17', undefined, 'NOT_MET'],
+    ['2026-06-01', '2026-12-18', undefined, 'NOT_MET'],
+    ['2026-06-01', '2026-12-17', '2026-05-10', 'NOT_MET'],
+    ['2026-06-01', '2026-12-18', '2026-05-10', 'UNKNOWN'],
+    // A receipt that came more than six months after the card ended.
+    ['2026-01-01', '2026-12-18', '2026-12-10', 'UNKNOWN'],
+  ])(
+    'a card to %s, assessed on %s with the receipt of %s: the years are %s',
+    (to, simulationDate, receiptIssuedOn, status) => {
+      for (const [path, rule] of years)
+        expect(
+          condition(
+            path,
+            rule,
+            at(simulationDate, {
+              permits: card(to),
+              ...(receiptIssuedOn && receipt(receiptIssuedOn)),
+            }),
+          ).status,
+          rule,
+        ).toBe(status);
+    },
+  );
+
+  test('the open years say what AIMA confirms and what it leaves out', () => {
+    const request = at('2026-12-18', {
+      permits: card('2026-06-01'),
+      ...receipt('2026-05-10'),
+    });
+    for (const [path, rule] of years) {
+      const open = condition(path, rule, request);
+      expect(open.explanation, rule).toMatch(
+        /^AIMA said on 2026-12-18 that a residence card stays valid in Portugal while its renewal is being processed, but not whether that time counts/,
+      );
+      expect(open.explanation, rule).toContain('you may already qualify');
+      expect(open.explanation, rule).not.toContain('will not');
+      expect(open.pendingDetails, rule).toEqual(
+        expect.arrayContaining(['PD-145', 'PD-433']),
+      );
+      expect(
+        open.sources.map(({ srcId }) => srcId),
+        rule,
+      ).toContain('SRC-845');
+    }
+    expect(condition('PT-PERMANENT', 'B01', request).explanation).toContain(
+      '(art. 80 n.º 1 a, PD-433)',
+    );
+    expectSameFigures(result({ ...request, locale: 'zh-CN' }), result(request));
+  });
+
+  test('a cancelled permit, a decided renewal or a later receipt changes nothing', () => {
+    const lapsed = at('2026-12-18', { permits: card('2026-06-01') });
+    const same = (patch: Partial<PtFullRequest>, base = lapsed) => {
+      for (const [path, rule] of years)
+        expect(condition(path, rule, { ...base, ...patch }), rule).toEqual(
+          condition(path, rule, base),
+        );
+    };
+    same({
+      renewal: {
+        receiptIssuedOn: '2026-05-10',
+        residencePermitCancelled: true,
+      },
+    });
+    same(receipt('2026-12-19'));
+    const barred = { statusCancellation: 'barred' as const };
+    same(receipt('2026-05-10'), { ...lapsed, residence: barred });
+    // The card that followed shows the renewal was decided, whether or not it
+    // has ended too.
+    for (const [ended, issued, next] of [
+      ['2026-06-01', '2026-05-10', card('2029-12-10', '2026-12-10')],
+      ['2025-01-01', '2024-12-01', card('2026-06-01', '2025-03-01')],
+    ] as const)
+      same(receipt(issued), { ...lapsed, permits: [...card(ended), ...next] });
+    // Before the card ends, the receipt does not matter.
+    same(receipt('2026-12-01'), { ...lapsed, permits: card('2026-12-18') });
+  });
+
+  test('the years still have to be there, and a study card cannot apply for EU status', () => {
+    const short = at('2026-12-18', {
+      permits: card('2026-06-01', '2023-01-01'),
+      ...receipt('2026-05-10'),
+    });
+    expect(condition('PT-PERMANENT', 'B01', short)).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining('as early as 2028-01-02'),
+    });
+    expect(pathway('PT-PERMANENT', short).status).toBe('NOT_MET');
+    for (const [kind, euStatus] of [
+      ['golden-visa', 'UNKNOWN'],
+      ['study', 'NOT_MET'],
+    ] as const) {
+      const request = at('2026-12-18', {
+        permits: [{ kind, from: '2010-01-01', to: '2026-06-01' }],
+        ...receipt('2026-05-10'),
+      });
+      expect(condition('PT-PERMANENT', 'B01', request).status, kind).toBe(
+        'UNKNOWN',
+      );
+      expect(condition('PT-EU-LONG-TERM', 'C01', request).status, kind).toBe(
+        euStatus,
+      );
+    }
+  });
+
+  test('a nationality application already filed is judged on its filing day', () => {
+    const filed = (pendingApplication: string, receiptIssuedOn: string) =>
+      condition(
+        'PT-NATURALISATION',
+        'A02',
+        at('2026-12-18', {
+          permits: card('2026-01-01'),
+          pendingApplication,
+          ...receipt(receiptIssuedOn),
+        }),
+      );
+    const waiting = filed('2026-11-01', '2025-12-01');
+    expect(waiting.status).toBe('UNKNOWN');
+    expect(waiting.explanation).toContain('AIMA said on 2026-12-18');
+    expect(waiting.pendingDetails).toContain('PD-433');
+    // The renewal was not under way yet.
+    expect(filed('2026-11-01', '2026-11-15').status).toBe('NOT_MET');
+    // Under the earlier law too, eight months after the card ended.
+    const earlier = (patch: Partial<PtFullRequest>) =>
+      condition(
+        'PT-NATURALISATION',
+        'A02',
+        at('2026-12-18', {
+          permits: card('2025-08-01'),
+          pendingApplication: '2026-04-01',
+          residenceApplied: '2017-06-01',
+          ...patch,
+        }),
+      );
+    expect(earlier({}).status).toBe('NOT_MET');
+    expect(earlier(receipt('2025-07-01'))).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('AIMA said on 2026-12-18'),
+    });
+  });
+});
+
 describe('E · ordinary temporary renewal', () => {
   const resources = {
     ...residence,
@@ -2301,6 +2642,48 @@ describe('E · ordinary temporary renewal', () => {
       },
       { E01: 'NOT_MET' },
     );
+  });
+
+  // Task 261: AIMA said on 2026-12-18 that a card stays valid in Portugal
+  // while its renewal is being processed (SRC-845).
+  test('from 2026-12-18 a pending renewal keeps its effect after the receipt’s 60 days', () => {
+    const card = {
+      kind: 'temporary' as const,
+      from: '2023-07-01',
+      to: '2026-09-01',
+    };
+    const lapsed = (simulationDate: string, patch = {}, permits = [card]) =>
+      condition(E, 'E01-RECEIPT', {
+        permits,
+        simulationDate,
+        renewal: { ...renewal, receiptIssuedOn: '2026-07-20', ...patch },
+      });
+    const before = lapsed('2026-12-17');
+    expect(before.status).toBe('NOT_MET');
+    expect(before.explanation).toContain('until 2026-09-18');
+    expect(before.explanation).not.toContain('AIMA');
+    expect(before.sources.map(({ srcId }) => srcId)).toEqual(['SRC-123']);
+    const kept = lapsed('2026-12-18');
+    expect(kept.status).toBe('MET');
+    expect(kept.explanation).toContain('until 2026-09-18');
+    expect(kept.explanation).toContain('AIMA said on 2026-12-18');
+    expect(kept.explanation).toContain('stays valid in Portugal');
+    expect(kept.explanation).toContain('cites no article');
+    expect(kept.explanation).toContain('PD-433');
+    expect(kept.sources.map(({ srcId }) => srcId)).toEqual([
+      'SRC-123',
+      'SRC-845',
+    ]);
+    // It covers a permit that is still being renewed.
+    expect(
+      lapsed('2026-12-18', { residencePermitCancelled: true }).status,
+    ).toBe('NOT_MET');
+    expect(lapsed('2026-12-18', { receiptIssuedOn: '2026-12-19' }).status).toBe(
+      'NOT_MET',
+    );
+    // A new card means the renewal is decided.
+    const renewed = { ...card, from: '2026-12-01', to: '2029-12-01' };
+    expect(lapsed('2026-12-18', {}, [card, renewed]).status).toBe('NOT_MET');
   });
 
   // review141-1 #2–#3: the art. 78(7) receipt, the card's transitional

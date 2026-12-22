@@ -16,6 +16,7 @@ import {
 import {
   all,
   any,
+  currentTableAmount,
   filingDatesForRoute,
   receivedBy,
   receivedInWindow,
@@ -304,9 +305,19 @@ export function atlanticChecks({ req, L, check }: Context): Item[] {
       L('大西洋安家资金', 'Atlantic settlement funds'),
       funds.ok,
       L(
-        `核对家庭规模、申请及发签时无债务的可转资金；已获授权且正于加拿大工作可获豁免。${funds.amount === undefined ? ' 人数或年度表待确认。' : ' 所需金额 CAD ' + funds.amount + '。'}`,
-        `Check family size and available, transferable, unencumbered funds at filing and issue, or confirmed authorized work already underway in Canada.${funds.amount === undefined ? ' Family size or annual table needed.' : ' Required CAD ' + funds.amount + '.'}`,
-      ),
+        '核对家庭规模、申请及发签时无债务的可转资金；已获授权且正于加拿大工作可获豁免。',
+        'Check family size and available, transferable, unencumbered funds at filing and issue, or confirmed authorized work already underway in Canada.',
+      ) +
+        (funds.amount === undefined
+          ? L(
+              ' 需确认家庭人数和适用的资金表。',
+              ' Confirm family size and the funds table that applies.',
+            )
+          : currentTableAmount(
+              L,
+              p.atlanticFunds.value.published,
+              funds.amount,
+            )),
       [
         irpr,
         ref(

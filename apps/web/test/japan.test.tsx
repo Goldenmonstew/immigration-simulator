@@ -1755,6 +1755,44 @@ test('Japan policy changelog describes the 2027-04-01 statuses with their maximu
     expect(t(`jp.option.${kind}`, 'en')).not.toContain('2027');
 });
 
+test.each(['zh-CN', 'en'] as const)(
+  'Japan policy lists the documents required from 2027-03-19 and links the ordinance in %s',
+  (locale) => {
+    const entry = jp.policy.changelog.find(
+      (c) => c.title === t('jp.policy.documentsChange'),
+    )!;
+    expect(entry.date).toBe('2027-03-19');
+    expect(entry.date).toBe(
+      japanFull2026_11.values.filingDocuments.value.from,
+    );
+    expect(entry.sources.map(({ srcId }) => srcId)).toEqual([
+      'SRC-849',
+      'SRC-849',
+      'SRC-850',
+    ]);
+    const html = renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <JapanPolicyPage />
+      </LocaleContext>,
+    );
+    expect(html).toContain('data-policy-change="2027-03-19"');
+    expect(html).toContain(t('jp.policy.documentsSummary', locale));
+    expect(html).toContain('data-rule="jp.family-stay.documents"');
+    expect(html).toContain(
+      'href="https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043"',
+    );
+    expect(html).toContain(
+      'href="https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298339#page=1"',
+    );
+    // Both document notes name the open question about pending applications.
+    const rules = Object.values(jp.policy.rules).flat();
+    for (const id of ['jp.pr.filing-documents', 'jp.family-stay.documents'])
+      expect(rules.find((rule) => rule.id === id)?.pendingDetails).toContain(
+        'PD-699',
+      );
+  },
+);
+
 test('Japan policy links every SRC-116 locator to its official document', () => {
   const html = renderToStaticMarkup(<JapanPolicyPage />);
   const links = [

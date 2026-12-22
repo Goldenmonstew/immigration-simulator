@@ -492,6 +492,11 @@ export const sourceUrls: Record<string, string> = {
     'https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf',
   'SRC-542': 'https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366',
   'SRC-543': 'https://www.boe.es/doue/2001/212/L00012-00023.pdf',
+  'SRC-840': 'https://www.boe.es/boe/dias/2026/11/19/pdfs/BOE-A-2026-24189.pdf',
+  'SRC-841': 'https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf',
+  'SRC-842': 'https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#dtseptima',
+  'SRC-843':
+    'https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CdiplomasDele',
   'SRC-260': 'https://laws-lois.justice.gc.ca/eng/XML/C-29.xml',
   'SRC-261': 'https://laws-lois.justice.gc.ca/eng/XML/I-2.5.xml',
   'SRC-262':
@@ -610,6 +615,16 @@ export const sourceUrls: Record<string, string> = {
     'https://www.linz.govt.nz/sites/default/files/doc/guidance-investor-visa-holders-long-form-march2026-v3.pdf',
   'SRC-251': 'https://opmanual.immigration.govt.nz/#/showid/88409',
   'SRC-252': 'https://opmanual.immigration.govt.nz/#/showid/91965',
+  'SRC-821':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf',
+  'SRC-822':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-41.pdf',
+  'SRC-823':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-40.pdf',
+  'SRC-824':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-17.pdf',
+  'SRC-825':
+    'https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2025-35.pdf',
   'SRC-575': 'https://www.immigration.govt.nz/visas/australian-resident-visa/',
   'SRC-350':
     'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2007/20070100135.pdf',
@@ -710,6 +725,16 @@ export const sourceUrls: Record<string, string> = {
     'https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt',
   'SRC-319':
     'https://www.federalregister.gov/documents/full_text/html/2026/04/29/2026-08333.html',
+  'SRC-835':
+    'https://www.govinfo.gov/content/pkg/FR-2026-12-14/pdf/2026-25288.pdf',
+  'SRC-836':
+    'https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25588.pdf',
+  'SRC-837':
+    'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf',
+  'SRC-838':
+    'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261120-SIJAdjustment.pdf',
+  'SRC-839':
+    'https://www.govinfo.gov/content/pkg/FR-2026-07-02/pdf/2026-13392.pdf',
   'SRC-500':
     'https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf',
   'SRC-501':
@@ -766,6 +791,9 @@ export const sourceUrls: Record<string, string> = {
     'https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf',
   'SRC-540':
     'https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf',
+  'SRC-851': 'https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf',
+  'SRC-852':
+    'https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/',
   'SRC-545':
     'https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf',
   'SRC-546':
@@ -803,6 +831,10 @@ export const sourceUrls: Record<string, string> = {
   'SRC-555': 'https://www.moj.go.jp/isa/03_00163.html',
   'SRC-556':
     'https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml',
+  'SRC-849':
+    'https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043',
+  'SRC-850':
+    'https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298339',
   'SRC-560': 'https://www.legislation.gov.au/F2026L01503/asmade/text',
   'SRC-565':
     'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-colm-brophy-launches-new-immigration-permission-scheme-for-people-with-temporary-protection-status/',
@@ -819,6 +851,14 @@ export const sourceUrls: Record<string, string> = {
   'SRC-571': 'https://www.ontario.ca/laws/regulation/170422',
   'SRC-590':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-10-01/writtens/mul@/dbsect_322.xml',
+  'SRC-826':
+    'https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf',
+  'SRC-827':
+    'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-12-16/debate/mul@/main.xml',
+  'SRC-828':
+    'https://data.oireachtas.ie/ie/oireachtas/bill/2026/105/eng/ver_a/b105a26d.pdf',
+  'SRC-829':
+    'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-12-15/writtens/mul@/dbsect_296.xml',
   'SRC-600':
     'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html',
   'SRC-601':
@@ -849,6 +889,16 @@ export const sourceUrls: Record<string, string> = {
     'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf',
   'SRC-662':
     'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
+  'SRC-830':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/immigration/publications/fr/TAB_frais_2027.pdf',
+  'SRC-831':
+    'https://gazette.gc.ca/rp-pr/p1/2026/2026-06-13/html/order-decret-eng.html',
+  'SRC-832':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/fees-report/2025-2026.html',
+  'SRC-833':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html',
+  'SRC-834':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/GPI_ch3_sect6_Regroupement_familial.pdf',
   'SRC-680':
     'https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html',
   'SRC-681':
@@ -909,6 +959,12 @@ export const sourceUrls: Record<string, string> = {
     'https://www.congress.gov/101/statute/STATUTE-104/STATUTE-104-Pg4978.pdf',
   'SRC-820':
     'https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf',
+  'SRC-844':
+    'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/147',
+  'SRC-845':
+    'https://aima.gov.pt/pt/noticias/aima-reforca-transformacao-digital-com-novos-servicos-para-cidadaos-estrangeiros',
+  'SRC-846': 'https://api.et.gr/apiFEK/2/2026/7460/pdf',
+  'SRC-847': 'https://api.et.gr/apiFEK/1/2025/121/pdf',
 };
 
 export { sourcePages } from './source-pages';

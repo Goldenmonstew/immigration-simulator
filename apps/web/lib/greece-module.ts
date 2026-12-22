@@ -3,6 +3,7 @@ import {
   type CountryCheck,
   type Locale,
 } from '@uk-immigration/engine';
+import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import { t } from '../i18n';
 import type { CountryModule } from './country-module';
 import {
@@ -89,6 +90,25 @@ export const greeceModule: CountryModule<GreeceDraft, GreeceWhatIf> = {
   restoreStoredDraft: restoreStoredGreeceDraft,
   validateStep: validateGreeceStep,
   decodeDraft: decodeGreeceDraft,
+  // Travel on a pending application rests on Migration Code arts. 10–11 and 16,
+  // which do not govern naturalisation or family of EU citizens.
+  resultNotes(draft, result) {
+    const { pendingTravelLeftFrom, pendingTravelThrough } =
+      greeceFull2026_11.values;
+    const covered =
+      draft &&
+      draft.simulationDate >= pendingTravelLeftFrom.value &&
+      draft.simulationDate <= pendingTravelThrough.value &&
+      result?.columns.some(({ pathways }) =>
+        pathways.some(
+          ({ id, status }) =>
+            status !== 'NOT_APPLICABLE' &&
+            id !== 'GR-NATIONALITY' &&
+            id !== 'GR-EU-FAMILY-PR',
+        ),
+      );
+    return { notices: covered ? ['gr.result.pendingTravel'] : [] };
+  },
   incompleteResultMessage(_draft, locale) {
     return t('gr.result.finishQuestionnaire', locale);
   },

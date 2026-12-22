@@ -152,8 +152,8 @@ export const ptCountry: GameCountry<PtKinds> = {
         .map((check) => check.title);
     return titles?.length ? [...new Set(titles)] : undefined;
   },
-  // AIMA decides a filed renewal after the game, and the receipt's validity
-  // meanwhile is not tracked (PD-433): no countdown or expiry warnings.
+  // AIMA decides a filed renewal after the game, and the card stays valid in
+  // Portugal meanwhile (SRC-845): no countdown or expiry warnings.
   visaStatus: (state) => ({
     months: ptGame.visaMonthsLeft(state),
     renewed: state.flags.includes('quarter-visa-renewed'),
@@ -212,8 +212,8 @@ export const ptCountry: GameCountry<PtKinds> = {
     const filed = state.timeline.steps.renewal;
     return filed
       ? {
-          zhCN: `续期申请已于 ${filed} 递交，正等待 AIMA 决定，待决期间游戏继续。游戏没有记录回执的签发与续展：卡到期后回执是否仍与居留卡效力相同（SRC-123 art. 78 n.º 7）、永久居留能否受理，都待 AIMA 核对（PD-433）。`,
-          en: `Your renewal application went in on ${filed} and awaits AIMA’s decision; the game goes on meanwhile. The game does not record the receipt being issued or renewed: whether it still has the card’s effects after the card ends (SRC-123 art. 78(7)), and whether a permanent residence application is accepted, are for AIMA to check (PD-433).`,
+          zhCN: `续期申请已于 ${filed} 递交，正等待 AIMA 决定，待决期间游戏继续。AIMA 说明续期办理期间，居留卡在葡萄牙境内继续有效（SRC-845）。这段时间算不算永久居留要求的年限、这时申请永久居留能否受理，待 AIMA 核对（PD-433）。`,
+          en: `Your renewal application went in on ${filed} and awaits AIMA’s decision; the game goes on meanwhile. AIMA says a residence card stays valid in Portugal while its renewal is being processed (SRC-845). Whether this time counts toward the years for permanent residence, and whether an application for it is accepted then, are for AIMA to check (PD-433).`,
         }
       : ptGame.cardNote;
   },

@@ -187,7 +187,8 @@ test('every question, option, section and step has text in both languages', () =
   for (const { title, sections } of portugalSteps) {
     keys.add(title);
     for (const section of sections) {
-      if (section.id !== 'basics' && section.id !== 'history')
+      // Shown without a heading of their own.
+      if (!['basics', 'history', 'receipt'].includes(section.id))
         keys.add(`pt.section.${section.id}`);
       collect(section.fields);
     }
@@ -1387,6 +1388,53 @@ const branches: PtFullRequest[] = [
       means: { region: 'azores', otherAdults: 0, dependantChildren: 0 },
     },
   },
+  // AIMA's notice on cards during a renewal (task 261).
+  {
+    simulationDate: '2026-12-18',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+    renewal: {
+      receiptIssuedOn: '2026-10-01',
+      paymentProofIssuedOn: '2026-10-01',
+    },
+  },
+  // An application filed too early, while a lapsed card's renewal is pending:
+  // a new one may now have the years (task 261).
+  {
+    simulationDate: '2026-12-18',
+    route: 'cplp',
+    permits: [{ kind: 'temporary', from: '2019-11-15', to: '2026-01-01' }],
+    trips: [],
+    pendingApplication: '2026-10-01',
+    renewal: { receiptIssuedOn: '2025-12-01' },
+  },
+  // Filed after the date of the 2027 budget, which is passed but not
+  // published (task 261): each option it would change.
+  ...(
+    [
+      undefined,
+      { kind: 'research', eur: 250000, recipientQualified: true },
+      { kind: 'culture', eur: 250000, recipientQualified: false },
+      {
+        kind: 'fund',
+        eur: 500000,
+        maturityYears: 5,
+        portugalShare: 0.6,
+        portugueseLaw: true,
+      },
+    ] as const
+  ).map((option): PtFullRequest => ({
+    simulationDate: '2027-05-02',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2015-10-01' }],
+    trips: [],
+    investment: {
+      operation: 'grant',
+      realEstateExposure: false,
+      investment: option,
+    },
+  })),
 ];
 
 // Shared check groups from task 93. Fees are a budget, the obligations in an
@@ -1548,7 +1596,9 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 545 ||
         n === 546 ||
         n === 688 ||
-        n === 820,
+        n === 820 ||
+        n === 844 ||
+        n === 845,
       id,
     ).toBe(true);
   }
@@ -1578,7 +1628,7 @@ test.each(['zh-CN', 'en'] as const)(
     const nested = Object.entries(values).filter(
       ([, parameter]) => typeof parameter.value === 'object',
     );
-    expect(nested.map(([name]) => name)).toHaveLength(29);
+    expect(nested.map(([name]) => name)).toHaveLength(30);
     for (const [name, parameter] of nested) {
       const shown = pt.policy.displayParameter?.(name, locale);
       expect(shown, name).toBeDefined();
@@ -2513,6 +2563,88 @@ test('answers to the amended regulation follow the date, and earlier links still
   }
 });
 
+// Task 261: only the renewal step asked for the receipt, so the routes that
+// count the years asked nobody whose card had lapsed.
+test('the residence routes ask for the renewal receipt once a temporary card has lapsed', () => {
+  const lapsed = (patch: Partial<PortugalDraft> = {}): PortugalDraft => ({
+    ...pt.createDraft(),
+    step: 1,
+    simulationDate: '2026-12-22',
+    targets: ['permanent'],
+    route: 'cplp',
+    permits: [{ kind: 'temporary', from: '2018-01-01', to: '2026-06-01' }],
+    trips: [],
+    ...patch,
+  });
+  const id = 'id="pt-renewal-receiptIssuedOn"';
+  const asked = (patch?: Partial<PortugalDraft>) =>
+    step(lapsed(patch)).includes(id);
+  for (const target of ['permanent', 'long-term', 'naturalisation'] as const)
+    expect(asked({ targets: [target] }), target).toBe(true);
+  // The ARI procedure is chosen later; only a conversion counts the years.
+  const investor = (operation?: 'convert' | 'renew') =>
+    asked({ targets: ['investment'], investment: { operation } });
+  expect([investor(), investor('convert'), investor('renew')]).toEqual([
+    true,
+    true,
+    false,
+  ]);
+  for (const patch of [
+    { targets: ['permanent', 'renewal'] },
+    { targets: ['free-movement'] },
+    { simulationDate: '2026-12-17' },
+    { permits: [{ kind: 'temporary', from: '2018-01-01', to: '2026-12-22' }] },
+    {
+      permits: [
+        { kind: 'temporary', from: '2018-01-01', to: '2026-06-01' },
+        { kind: 'temporary', from: '2026-10-01', to: '2029-10-01' },
+      ],
+    },
+    { permits: [{ kind: 'permanent', from: '2018-01-01', to: '2026-06-01' }] },
+  ] satisfies Partial<PortugalDraft>[])
+    expect(asked(patch), JSON.stringify(patch)).toBe(false);
+
+  // The answer reaches the assessment, a shared link and a comparison.
+  const draft = {
+    ...lapsed({ renewal: { receiptIssuedOn: '2026-05-10' } }),
+    completed: true,
+  };
+  const years = (from: PortugalDraft) =>
+    pathway(from, 'PT-PERMANENT').checks.find(({ id }) => id === 'PT-B01')!;
+  expect(years(draft).status).toBe('UNKNOWN');
+  expect(years({ ...draft, renewal: {} }).status).toBe('NOT_MET');
+  const link = decodeDraft(pt, encodeDraft(pt, draft))!;
+  expect(link.renewal).toEqual({ receiptIssuedOn: '2026-05-10' });
+  const knobs = pt.whatif.initial(draft);
+  const moved = (simulationDate: string) =>
+    years(pt.whatif.apply(draft, { ...knobs, simulationDate })).status;
+  expect([moved('2026-12-17'), moved('2027-06-01')]).toEqual([
+    'NOT_MET',
+    'UNKNOWN',
+  ]);
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(
+      <ResultView country={pt} result={pt.run(draft, locale)} draft={draft} />,
+      locale,
+    );
+    // The summary of gaps shows the first sentence only.
+    expect(html).toContain(
+      locale === 'en'
+        ? 'not whether that time counts as holding temporary residence for the years permanent residence requires (art. 80 n.º 1 a, PD-433).'
+        : '但没有说这段时间算不算永久居留要求的持有年限（art. 80 n.º 1 a，PD-433）。',
+    );
+    expect(
+      firstSentence(
+        pt
+          .run(draft, locale)
+          .columns[0].pathways[0].checks.find(({ id }) => id === 'PT-B01')!
+          .explanation,
+        locale,
+      ),
+    ).toMatch(/PD-433[)）][.。]$/);
+  }
+});
+
 // The summary of gaps shows only the first sentence of an explanation.
 test.each(['zh-CN', 'en'] as const)(
   'each open nationality requirement leads with a whole sentence on what is missing (%s)',
@@ -2555,6 +2687,64 @@ test.each(['zh-CN', 'en'] as const)(
     expect(culture.explanation).toContain('2027-01-01');
     expect(culture.explanation).not.toContain(culture.title + '」');
     expect(culture.explanation).not.toContain(culture.title + '”');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the policy page and questionnaire tell the approved ARI conditions as not yet law (%s)',
+  (locale) => {
+    const html = render(<PortugalPolicyPage />, locale);
+    const entry = html.match(
+      /<li data-policy-change="2026-11-24">[\s\S]*?<\/li>/,
+    )![0];
+    expect(entry).toContain(t('pt.policy.ariApprovedChange', locale));
+    expect(entry).toContain(
+      locale === 'en' ? 'has not been published' : '也没有在公报公布',
+    );
+    for (const figure of [
+      '2027-05-01',
+      '500,000',
+      '250,000',
+      '200,000',
+      '60%',
+      '70%',
+    ])
+      expect(entry, figure).toContain(figure);
+    expect(entry).not.toMatch(/\{\w+\}/);
+    expect(entry).toContain('SRC-844');
+    const draft: PortugalDraft = {
+      ...pt.createDraft(),
+      step: 5,
+      targets: ['investment'],
+      investment: { operation: 'grant' },
+    };
+    const hint = render(
+      PortugalSimulatePage().props.children({
+        draft,
+        errors: [],
+        update: () => {},
+      }),
+      locale,
+    );
+    expect(hint).toContain('2027-05-01');
+    expect(hint).toContain('EUR 250,000');
+    expect(hint).toContain('70%');
+    expect(hint).not.toMatch(/\{ari\w+\}/);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the policy page dates AIMA’s notice on cards during a renewal (%s)',
+  (locale) => {
+    const entry = render(<PortugalPolicyPage />, locale).match(
+      /<li data-policy-change="2026-12-18">[\s\S]*?<\/li>/,
+    )![0];
+    expect(entry).toContain(t('pt.policy.pendingRenewalChange', locale));
+    expect(entry).toContain(locale === 'en' ? '6 months' : '6 个月');
+    expect(entry).toContain(locale === 'en' ? '60 days' : '60 天');
+    expect(entry).not.toMatch(/\{\w+\}/);
+    expect(entry).toContain('PD-433');
+    expect(entry).toContain('SRC-845');
   },
 );
 

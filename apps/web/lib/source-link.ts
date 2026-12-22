@@ -37,7 +37,7 @@ export function isPdfSource(srcId: string, url: string) {
   return (
     /(?:\.pdf|\/pdf)\/?$/i.test(path) ||
     /\/TXT\/PDF\//i.test(path) ||
-    (srcId === 'SRC-115' && path === '/pcm/download') ||
+    (['SRC-115', 'SRC-850'].includes(srcId) && path === '/pcm/download') ||
     (srcId === 'SRC-323' &&
       path.endsWith('/nota-entrada-en-vigor-ley-8-2021')) ||
     (srcId === 'SRC-343' &&

@@ -43,6 +43,8 @@ export const zhCN = {
     '按签署日（未填时按模拟日期）之前的计算期间列出日历年；签署日不是 1 月 1 日时也列出签署当年。未列出的年份不影响结果。',
   'ca.form.equityShareHint':
     '持股比例按百分数填写。门槛为三分之一，百分数写不出恰好三分之一，持股恰为三分之一时请填 {percent}。',
+  'ca.form.canadianAssetsHint':
+    '活期账户的钱、公司名下的资产、首饰和艺术品不能算。储蓄账户的余额要大致稳定满 {savingsStableYears} 年才算；房产填扣掉贷款后的净值。',
   'ca.form.tupleHint': '请填写全部数值，或全部留空。',
   'ca.form.add': '添加',
   'ca.form.remove': '删除',
@@ -104,6 +106,12 @@ export const zhCN = {
   'ca.policy.minorChildren': '随行未成年子女人数',
   'ca.policy.intakeOpens': '开始收件',
   'ca.policy.lettersThrough': '本档信件截止',
+  'ca.policy.filingYear': '递交年份',
+  'ca.policy.firstPerson': '第一人（CAD）',
+  'ca.policy.otherPerson': '其余每人（CAD）',
+  'ca.policy.quebecFeeChange': '魁省移民费用上调',
+  'ca.policy.quebecFeeSummary':
+    '自该日起递交的申请按新费用：技术移民甄选申请人 CAD {applicant}，随行每人 CAD {member}；家庭担保承诺第一人 CAD {firstSponsored}，其余每人 CAD {otherSponsored}。魁省宣布担保收入表与财政自足数额也上调 {percent}%，但新表还没有公布，递交日在 {tableThrough} 之后的，这两项待确认（PD-680）。',
   'ca.policy.feeChange': '联邦永居申请费调整',
   'ca.policy.feeSummary':
     '永居处理费、永久居留权费、担保费和生物识别费按该日起的费表核对，下一次调整日为 {date}。',
@@ -162,6 +170,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Calendar years in the period before the signing date (or the simulation date if none), including the signing year unless you sign on 1 January. Years not listed do not affect the result.',
   'ca.form.equityShareHint':
     'Enter the equity share as a percentage. The threshold is one third, which a percentage cannot state exactly, so for a share of exactly one third enter {percent}.',
+  'ca.form.canadianAssetsHint':
+    'Do not count money in a chequing account, assets owned by a company, jewellery or art. A savings account counts only if its balance has been reasonably stable for {savingsStableYears} years; enter property at its net value, after any mortgage.',
   'ca.form.tupleHint': 'Fill in every value, or leave them all blank.',
   'ca.form.add': 'Add',
   'ca.form.remove': 'Remove',
@@ -227,6 +237,12 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.policy.minorChildren': 'Accompanying minor children',
   'ca.policy.intakeOpens': 'Intake opens',
   'ca.policy.lettersThrough': 'Letter cutoff',
+  'ca.policy.filingYear': 'Filing year',
+  'ca.policy.firstPerson': 'First person (CAD)',
+  'ca.policy.otherPerson': 'Each other person (CAD)',
+  'ca.policy.quebecFeeChange': 'Québec immigration fees go up',
+  'ca.policy.quebecFeeSummary':
+    'Applications filed from this date pay the new fees: CAD {applicant} for the skilled selection applicant and CAD {member} for each accompanying person; CAD {firstSponsored} for the first person in a family sponsorship undertaking and CAD {otherSponsored} for each other person. Québec has announced that the sponsor income tables and the financial self-sufficiency amounts also rise by {percent}%, but the new tables are not out yet. For applications filed after {tableThrough}, both stay to be confirmed (PD-680).',
   'ca.policy.feeChange': 'Federal permanent residence fees adjusted',
   'ca.policy.feeSummary':
     'Processing, right of permanent residence, sponsorship and biometrics fees are checked against the schedule from this date. The next adjustment is on {date}.',

@@ -4,6 +4,7 @@ import { monthSpan } from './pilot';
 import {
   all,
   any,
+  cardUnderRenewal,
   compare,
   householdReference,
   p,
@@ -1092,19 +1093,40 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     card.to >= expired.expiredFrom &&
     card.to <= expired.expiredUntil;
   const proof = e?.paymentProofIssuedOn;
+  const receipt = e?.receiptIssuedOn;
+  const receiptEnds =
+    receipt &&
+    (e?.receiptExtendedThrough ?? addDays(receipt, p.renewalReceiptDays.value));
+  // AIMA's notice that a card stays valid in Portugal during its renewal.
+  const noticed = at >= p.pendingRenewalCardFrom.value;
+  const notice = L(
+    `AIMA ${p.pendingRenewalCardFrom.value} 说明：续期办理期间，居留卡在葡萄牙境内继续有效。`,
+    `AIMA said on ${p.pendingRenewalCardFrom.value} that a residence card stays valid in Portugal while its renewal is being processed.`,
+  );
+  const cardKept = noticed && !!cardUnderRenewal(req);
   const notes = [
-    ...(e?.receiptIssuedOn
+    ...(receipt && receiptEnds
       ? [
           check(
             'E01-RECEIPT',
-            e.receiptIssuedOn <= at &&
-              at <=
-                (e.receiptExtendedThrough ??
-                  addDays(e.receiptIssuedOn, p.renewalReceiptDays.value)),
-            '续期回执的效力期限',
-            'Validity period of the renewal receipt',
-            p.renewalReceiptDays.sources,
+            receipt <= at && (at <= receiptEnds || cardKept),
+            '续期待决期间回执与居留卡的效力',
+            'Effect of the receipt and the card while the renewal is pending',
+            [
+              ...p.renewalReceiptDays.sources,
+              ...(cardKept ? p.pendingRenewalCardFrom.sources : []),
+            ],
             ['PD-145'],
+            L(
+              `续期回执自 ${receipt} 起与居留卡效力相同，到 ${receiptEnds} 为止。`,
+              `The renewal receipt has the card’s effects from ${receipt} until ${receiptEnds}.`,
+            ) +
+              (cardKept
+                ? L(
+                    `${notice}这以续期还没有决定、居留许可没有被取消为前提。说明没有引用法条，也没有说这段时间算不算永久居留要求的年限（PD-433）。`,
+                    ` ${notice} This holds while the renewal is undecided and the permit has not been cancelled. AIMA cites no article and does not say whether this time counts toward the years needed for permanent residence (PD-433).`,
+                  )
+                : ''),
           ),
         ]
       : []),
@@ -1121,9 +1143,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
                   : undefined,
             '过期卡的过渡效力与 AIMA 续期缴费凭证',
             'Transitional acceptance of an expired card and AIMA’s renewal payment proof',
-            p.expiredPermitRenewal.sources,
+            [
+              ...p.expiredPermitRenewal.sources,
+              ...(noticed ? p.pendingRenewalCardFrom.sources : []),
+            ],
             inRange ? [] : ['PD-442'],
-            inRange
+            (inRange
               ? L(
                   `卡在 ${expired.expiredFrom} 至 ${expired.expiredUntil} 之间到期：接受至 ${expired.acceptedUntil}（含），此后凭 AIMA 续期缴费凭证，自签发起 ${expired.proofDays} 天有效。`,
                   `The card ended between ${expired.expiredFrom} and ${expired.expiredUntil}: it is accepted until ${expired.acceptedUntil} (inclusive), then with AIMA’s renewal payment proof, valid ${expired.proofDays} days from issue.`,
@@ -1131,7 +1156,13 @@ export function ordinaryRenewal(ctx: PtFullContext) {
               : L(
                   'DL 85-B/2025 的缴费凭证期限写在所列期间到期的卡之下；其他卡的缴费凭证效力待确认。',
                   'DL 85-B/2025 sets the payment proof’s validity for cards that ended in the listed period; for other cards it is pending.',
-                ),
+                )) +
+              (noticed
+                ? L(
+                    `这里只看这部法令的期限。${notice}`,
+                    ` This looks only at the decree’s time limits. ${notice}`,
+                  )
+                : ''),
           ),
         ]
       : []),

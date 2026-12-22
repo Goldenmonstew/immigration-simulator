@@ -15,6 +15,22 @@ import { withPolicySources, type PolicyParameterValue } from './policy';
 
 const values = full.values;
 
+// A welder who began counting work before the Green List change of 8 March
+// 2027 and has since left the occupation (PD-671).
+const leftWelding = {
+  accrualStarted: '2025-03-01',
+  maintainedRemovedOccupation: false,
+  periods: [
+    {
+      kind: 'tier2' as const,
+      monthsInWindow: 24,
+      occupationCode: '322313',
+      accrualStarted: '2025-03-01',
+      maintainedRemovedOccupation: false,
+    },
+  ],
+};
+
 // Answers that reach every condition the engine can return. Conditions are
 // read from the engine so the policy page shares its titles and sources.
 const date = full.asOf;
@@ -98,9 +114,41 @@ const requests: NzFullRequest[] = [
     },
     family: { investment: { route: 'business', business: { stage: 'work' } } },
   },
+  // An owner whose three years rest on part-time work (PD-672).
+  {
+    simulationDate: date,
+    family: {
+      investment: {
+        route: 'business',
+        business: {
+          stage: 'work',
+          experience: [
+            {
+              role: 'owner',
+              years: 6,
+              weeklyHours: 15,
+              fullTimeEmployees: 5,
+              revenue: 0,
+            },
+          ],
+        },
+      },
+    },
+  },
   {
     simulationDate: date,
     skilled: { smc: { route: 'trades' }, green: { tier: 'straight' } },
+  },
+  {
+    simulationDate: values.greenListChangeFrom.value,
+    skilled: {
+      job: { occupationCode: '322313' },
+      green: { tier: 'work', ...leftWelding },
+      sector: {
+        category: 'care',
+        periods: [...leftWelding.periods, { kind: 'care', monthsInWindow: 6 }],
+      },
+    },
   },
   // A resident of three years, in New Zealand throughout, who also claims
   // the investment and business commitments before the suspension: NZ-P2-2
@@ -198,6 +246,27 @@ const requests: NzFullRequest[] = [
       },
     },
   },
+  // A resident overseas for most of the last two years claims an investment
+  // after RV2.5 suspends it: NZ-P2-2 points to RV3.20.15 and RV4.20.15, and
+  // applying on it for travel conditions or a further resident visa lists
+  // PD-661 on NZ-P1-3 and NZ-P1-4.
+  ...(['variation', 'subsequent'] as const).map((action): NzFullRequest => ({
+    simulationDate: values.commitmentSuspendedFrom.value,
+    dateOfBirth: '1990-01-01',
+    firstArrival: '2020-01-01',
+    residentVisa: { granted: '2020-01-01', category: 'general' },
+    travelConditionsEnd: '2030-01-01',
+    trips: [{ departed: '2024-11-01', returned: '2027-05-01' }],
+    resident: {
+      prv: { ...ready, otherCommitments: ['investment'] },
+      travel: {
+        ...onshore,
+        firstEntryClass: 'standard',
+        action,
+        variationBasis: 'held-investment',
+      },
+    },
+  })),
   // An ordinary variation asked after the travel conditions ended overseas:
   // the visa can no longer be varied (RV3.1), so NZ-P1-3 points to RV4.
   {
@@ -358,7 +427,7 @@ function displayParameter(
 ): PolicyParameterValue | undefined {
   const label = (key: TranslationKey) => t(key, locale);
   const rows = (
-    rates: Readonly<Record<string, number>>,
+    rates: Readonly<Record<string, number | string>>,
     key: TranslationKey,
     amount: TranslationKey,
   ) =>
@@ -377,6 +446,23 @@ function displayParameter(
       values[name].value,
       'nz.policy.occupation',
       'nz.policy.hourlyRate',
+    );
+  if (name === 'greenListRemoved' || name === 'greenListMoved')
+    return rows(
+      values[name].value,
+      'nz.policy.occupation',
+      'nz.policy.occupationTitle',
+    );
+  if (name === 'greenTierOneCodes' || name === 'greenTierTwoCodes')
+    return rows(
+      Object.fromEntries(
+        Object.entries(values[name].value).map(([from, codes]) => [
+          from,
+          codes.join(punct(locale).list),
+        ]),
+      ),
+      'nz.policy.from',
+      'nz.policy.occupation',
     );
   const hourly = hourlyByDate.find((id) => id === name);
   if (hourly)
@@ -445,6 +531,52 @@ export const newZealandPolicy = withPolicySources({
       summary: t('nz.policy.commitmentSuspendedSummary'),
       summaryEn: t('nz.policy.commitmentSuspendedSummary', 'en'),
       sources: [...values.commitmentSuspendedFrom.sources],
+    },
+    {
+      date: values.commitmentSuspendedFrom.value,
+      title: t('nz.policy.heldCommitmentChange'),
+      titleEn: t('nz.policy.heldCommitmentChange', 'en'),
+      summary: t('nz.policy.heldCommitmentSummary'),
+      summaryEn: t('nz.policy.heldCommitmentSummary', 'en'),
+      sources: [
+        { srcId: 'SRC-822', locator: 'RV3.20.15–RV3.20.20, pp9–10' },
+        { srcId: 'SRC-822', locator: 'RV4.20.15–RV4.20.20, pp11–12' },
+      ],
+    },
+    {
+      date: values.greenListChangeFrom.value,
+      title: t('nz.policy.greenListChange'),
+      titleEn: t('nz.policy.greenListChange', 'en'),
+      summary: t('nz.policy.greenListSummary'),
+      summaryEn: t('nz.policy.greenListSummary', 'en'),
+      sources: [
+        ...values.greenListChangeFrom.sources,
+        { srcId: 'SRC-237', locator: 'SR5.10(b); SR5.15(l)' },
+      ],
+    },
+    {
+      date: values.investorRiskFrom.value,
+      title: t('nz.policy.investorRiskChange'),
+      titleEn: t('nz.policy.investorRiskChange', 'en'),
+      summary: t('nz.policy.investorRiskSummary'),
+      summaryEn: t('nz.policy.investorRiskSummary', 'en'),
+      sources: [...values.investorRiskFrom.sources],
+    },
+    {
+      date: values.businessInvestorChangeFrom.value,
+      title: t('nz.policy.businessInvestorChange'),
+      titleEn: t('nz.policy.businessInvestorChange', 'en'),
+      summary: t('nz.policy.businessInvestorSummary'),
+      summaryEn: t('nz.policy.businessInvestorSummary', 'en'),
+      sources: [...values.businessInvestorChangeFrom.sources],
+    },
+    {
+      date: values.businessInvestorRiskFrom.value,
+      title: t('nz.policy.businessRiskChange'),
+      titleEn: t('nz.policy.businessRiskChange', 'en'),
+      summary: t('nz.policy.businessRiskSummary'),
+      summaryEn: t('nz.policy.businessRiskSummary', 'en'),
+      sources: [...values.businessInvestorRiskFrom.sources],
     },
   ],
 });

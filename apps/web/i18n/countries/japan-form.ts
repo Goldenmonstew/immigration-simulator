@@ -19,6 +19,10 @@ const messages = {
     '核对截至评估日和模拟日中较早一天已知的、持永住期间的情况。包括明知应申报却未申报而未缴、本人实际掌管的法人未缴，以及未在上面三项缴费题覆盖的公租公課。',
     'Use the facts known by the earlier of the assessment date and the simulation date during your period of permanent residence. Include non-payment through known required filings that were missed, unpaid charges of a company you effectively run or manage, and public charges outside the three payment answers above.',
   ],
+  'jp.form.prDocumentsHint': [
+    '{documentsFrom} 起递交的，要包括年间收入、课税与纳税、社保加入和缴费的文件。',
+    'For applications filed from {documentsFrom}, this includes documents on annual income, tax assessment and payment, and social insurance enrolment and contributions.',
+  ],
   'jp.form.optionalGroup': [
     '本组可留空。如果填写了组内资料，请同时完成标星号的项目。',
     'You can leave this group blank. If you enter details, also complete the fields marked with an asterisk.',

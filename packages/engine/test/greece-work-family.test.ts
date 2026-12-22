@@ -2175,6 +2175,33 @@ describe('Gr employment routes', () => {
     ).toBe('NOT_MET');
     expect(work('WK-04', { payBasis: undefined }).status).toBe('UNKNOWN');
   });
+  // Task 261: the wage after 2027-03-31 has not been published, and the law
+  // allows no cut (PD-694).
+  test('pay is open from 2027-04-01 unless it is below the last published minimum wage', () => {
+    const on = (simulationDate: string, answers: Work = {}) =>
+      work('WK-04', answers, { simulationDate });
+    expect(on('2027-03-31').status).toBe('MET');
+    expect(on('2027-04-01')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-694'],
+      explanation: expect.stringMatching(
+        /^The minimum wage is reset every year and the rate after 2027-03-31 has not been published/,
+      ),
+    });
+    expect(on('2027-04-01', { grossPayEur: 919.99 })).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '€920 (until 2027-03-31; the law does not allow a cut)',
+      ),
+    });
+    const daily = { payBasis: 'daily' } as const;
+    expect(on('2027-04-01', { ...daily, grossPayEur: 41.09 }).status).toBe(
+      'UNKNOWN',
+    );
+    expect(on('2027-04-01', { ...daily, grossPayEur: 41.08 }).status).toBe(
+      'NOT_MET',
+    );
+  });
   test('turnover multiplies by headcount and agency capital is independent of turnover', () => {
     expect(work('WK-05').status).toBe('MET');
     expect(
@@ -2445,6 +2472,21 @@ describe('Gr third-country family', () => {
     expect(family('FT-02', { childrenIncluded: undefined }).status).toBe(
       'UNKNOWN',
     );
+  });
+  test('the sponsor’s income is open from 2027-04-01, after the last published minimum wage (PD-694)', () => {
+    const on = (simulationDate: string, sponsorPersonalNetEur = 19320) =>
+      family('FT-02', { sponsorPersonalNetEur }, { simulationDate });
+    expect(on('2027-03-31').status).toBe('MET');
+    expect(on('2027-04-01')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-694'],
+      explanation: expect.stringMatching(/^The minimum wage is reset/),
+    });
+    expect(on('2027-04-01', 19319.99).pendingDetails).toEqual([
+      'PD-304',
+      'PD-694',
+    ]);
+    expect(on('2027-04-01', 0).status).toBe('NOT_MET');
   });
   test('registered housing and actual family insurance coverage', () => {
     for (const housingDocument of ['E9', 'E2', 'Taxisnet'] as const)

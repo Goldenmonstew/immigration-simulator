@@ -7,7 +7,7 @@ import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import type { GrPermit } from './greece';
 import type { GrFullRequest } from './greece-full';
-import { wageFloor } from './greece-work-family';
+import { wageFloor, wageOpen, withWagePeriod } from './greece-work-family';
 import {
   absenceEvidence,
   absencePeriods,
@@ -506,19 +506,23 @@ function longTermChecks(r: GrFullRequest, c: GrContext): CountryCheck[] {
         'Confirm a qualifying category on filing. The asylum interval counts when protection has been granted.',
         e.category === 'investor' ? ['PD-101'] : undefined,
       ),
-      c.check(
-        'LT-02',
-        '上一税年稳定净收入',
-        'Regular net resources in the preceding tax year',
-        income,
-        incomeSources,
-        `按家庭净收入、普通失业金、完税及缴保凭证核算。有受养人合计只加 ${supplement}%。净额达到对应毛工资上界足以通过；临界值缺统一扣缴额和跨年口径。`,
-        `Include family contributions and ordinary unemployment benefits supported by tax and insurance records. Add ${supplement}% once for all dependants. The gross wage is a sufficient upper bound; the official net conversion and treatment of annual increases are unresolved.`,
-        income === undefined &&
-          r.residenceIncome?.netEur !== undefined &&
-          r.residenceIncome.dependants !== undefined
-          ? ['PD-304']
-          : undefined,
+      withWagePeriod(
+        c.check(
+          'LT-02',
+          '上一税年稳定净收入',
+          'Regular net resources in the preceding tax year',
+          income && wageOpen(r, c) ? undefined : income,
+          incomeSources,
+          `按家庭净收入、普通失业金、完税及缴保凭证核算。有受养人合计只加 ${supplement}%。净额达到对应毛工资上界足以通过；临界值缺统一扣缴额和跨年口径。`,
+          `Include family contributions and ordinary unemployment benefits supported by tax and insurance records. Add ${supplement}% once for all dependants. The gross wage is a sufficient upper bound; the official net conversion and treatment of annual increases are unresolved.`,
+          income === undefined &&
+            r.residenceIncome?.netEur !== undefined &&
+            r.residenceIncome.dependants !== undefined
+            ? ['PD-304']
+            : undefined,
+        ),
+        r,
+        c,
       ),
       c.check(
         'LT-03',
@@ -808,6 +812,7 @@ function tenYearChecks(r: GrFullRequest, c: GrContext): CountryCheck[] {
   const filing =
     expiry && expiry > r.simulationDate ? expiry : r.simulationDate;
   const income = legacy ? true : conversion ? incomeMet(r, filing) : undefined;
+  const comparesWage = conversion && !legacy;
   const pending: string[] = [];
   if (conversion && absent === undefined && r.trips && expiry)
     pending.push('PD-102');
@@ -822,7 +827,10 @@ function tenYearChecks(r: GrFullRequest, c: GrContext): CountryCheck[] {
     e.basis === undefined
       ? undefined
       : conversion
-        ? all(absent, income)
+        ? all(
+            absent,
+            income && comparesWage && wageOpen(r, c) ? undefined : income,
+          )
         : youth
           ? orderMet(r)
           : undefined,
@@ -847,24 +855,23 @@ function tenYearChecks(r: GrFullRequest, c: GrContext): CountryCheck[] {
       ),
     );
   }
-  checks.push(
-    c.check(
-      'TY-04',
-      '到期转换或续期',
-      'Conversion or renewal at expiry',
-      conversion
-        ? c.whenDue(renewalMet, expiry, r.simulationDate)
-        : !renewal || renewalMet,
-      [...tenYearLaw, grSource('F36', 'art. 45(18), p. 478'), ...incomeSources],
-      legacy
-        ? `依原第 161(3) 条，到期时凭旧卡核查最后 ${pilot.longTermYears.value} 年离境后转 Μ.1。`
-        : `普通 Μ.2 到期时查最后 ${pilot.longTermYears.value} 年离境和 Μ.1 收入，达标后凭旧卡转 Μ.1；否则可申请其他类别。出生或学籍类每 ${p.years} 年续卡，查连续离境与公共秩序。`,
-      legacy
-        ? `Former article 161(3) allows conversion at expiry on the previous card and qualifying absences over the final ${pilot.longTermYears.value} years.`
-        : `Ordinary M.2 holders may convert at expiry with their previous card, qualifying absences over the final ${pilot.longTermYears.value} years and M.1 income. Others may seek a different category. Birth/school cards renew every ${p.years} years subject to absence and public-order rules.`,
-      pending,
-    ),
+  const atExpiry = c.check(
+    'TY-04',
+    '到期转换或续期',
+    'Conversion or renewal at expiry',
+    conversion
+      ? c.whenDue(renewalMet, expiry, r.simulationDate)
+      : !renewal || renewalMet,
+    [...tenYearLaw, grSource('F36', 'art. 45(18), p. 478'), ...incomeSources],
+    legacy
+      ? `依原第 161(3) 条，到期时凭旧卡核查最后 ${pilot.longTermYears.value} 年离境后转 Μ.1。`
+      : `普通 Μ.2 到期时查最后 ${pilot.longTermYears.value} 年离境和 Μ.1 收入，达标后凭旧卡转 Μ.1；否则可申请其他类别。出生或学籍类每 ${p.years} 年续卡，查连续离境与公共秩序。`,
+    legacy
+      ? `Former article 161(3) allows conversion at expiry on the previous card and qualifying absences over the final ${pilot.longTermYears.value} years.`
+      : `Ordinary M.2 holders may convert at expiry with their previous card, qualifying absences over the final ${pilot.longTermYears.value} years and M.1 income. Others may seek a different category. Birth/school cards renew every ${p.years} years subject to absence and public-order rules.`,
+    pending,
   );
+  checks.push(comparesWage ? withWagePeriod(atExpiry, r, c, filing) : atExpiry);
   if (!conversion) {
     // Article 161(3) governs initial grants; (7) governs the specified renewals.
     const start = renewal

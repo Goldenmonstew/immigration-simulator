@@ -37,6 +37,7 @@ const budget = new Set([
   'my.pass.pass-fees',
   'my.pass.annual-fee',
   'my.pass.system-fee',
+  'my.pass.refund',
 ]);
 const afterApproval = new Set([
   'my.pr.after-approval',

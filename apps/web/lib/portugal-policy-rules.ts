@@ -18,6 +18,10 @@ const familyRenewalSources = [
 // DL 234/2026 amends the nationality regulation (RNP).
 const amendment = (locator: string) => src('SRC-820', locator);
 const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
+// The 2027 budget passed by parliament, not yet law.
+const approvedReform = portugalFull2026_11.values.ariApprovedReform.sources;
+const pendingRenewal =
+  portugalFull2026_11.values.pendingRenewalCardFrom.sources;
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -74,8 +78,9 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-127', 'Regulamentação complementar'),
       src('SRC-120', 'arts. 6, 15; LO 1/2026 art. 7'),
       src('SRC-121', 'arts. 6, 15'),
+      ...pendingRenewal,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145'],
+    ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
   ),
   rule(
     'PT-A02-CURRENT-ALTERNATIVE',
@@ -84,8 +89,9 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'art. 15 n.º 3 (p5)'),
       src('SRC-120', 'art. 15 n.º 1–2 (p5, p14)'),
       src('SRC-122', 'fundamentação D.5'),
+      ...pendingRenewal,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-145'],
+    ['PD-140', 'PD-141', 'PD-142', 'PD-145', 'PD-433'],
   ),
   rule(
     'PT-A03',
@@ -245,8 +251,9 @@ export const portugalRules: RuleMeta[] = [
         'https://aima.gov.pt/pt/noticias/direito-de-residencia',
       ),
       src('SRC-125', 'Decreto Regulamentar 84/2007 art. 63.º n.º 14'),
+      ...pendingRenewal,
     ],
-    ['PD-142', 'PD-145', 'PD-146'],
+    ['PD-142', 'PD-145', 'PD-146', 'PD-433'],
   ),
   rule(
     'PT-B01-CANCELLATION-RISK',
@@ -409,8 +416,9 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-123', 'art. 131 n.º 1 c) (p103)'),
       src('SRC-123', 'art. 131 n.º 1 e) (p103)'),
+      ...pendingRenewal,
     ],
-    ['PD-145', 'PD-147', 'PD-389', 'PD-142'],
+    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433'],
   ),
   rule(
     'PT-C01-CATEGORY',
@@ -666,8 +674,9 @@ export const portugalRules: RuleMeta[] = [
         'Lei 56/2023 arts. 42–44, 55',
         'https://files.diariodarepublica.pt/1s/2023/10/19400/0000200050.pdf',
       ),
+      ...approvedReform,
     ],
-    ['PD-393', 'PD-394'],
+    ['PD-393', 'PD-394', 'PD-584'],
   ),
   rule(
     'PT-D06A',
@@ -694,8 +703,9 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-471', 'DR 84/2007 arts. 65-A, 65-D'),
       src('SRC-490', 'Portaria 208/2017 arts. 1–2 and annex'),
+      ...approvedReform,
     ],
-    ['PD-393'],
+    ['PD-393', 'PD-584'],
   ),
   rule(
     'PT-D06C',
@@ -708,8 +718,9 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-471', 'DR 84/2007 arts. 65-A, 65-D'),
       src('SRC-490', 'Portaria 208/2017 arts. 1–2 and annex'),
+      ...approvedReform,
     ],
-    ['PD-393'],
+    ['PD-393', 'PD-584'],
   ),
   rule(
     'PT-D06D',
@@ -720,8 +731,9 @@ export const portugalRules: RuleMeta[] = [
         'https://files.diariodarepublica.pt/1s/2023/10/19400/0000200050.pdf',
       ),
       src('SRC-471', 'DR 84/2007 art. 65-D(9)'),
+      ...approvedReform,
     ],
-    ['PD-393'],
+    ['PD-393', 'PD-584'],
   ),
   rule(
     'PT-D06E',
@@ -851,10 +863,13 @@ export const portugalRules: RuleMeta[] = [
     ],
     ['PD-145', 'PD-149'],
   ),
-  rule('PT-E01-RECEIPT', [src('SRC-123', 'Lei 23/2007 art. 78(7), p67')]),
+  rule('PT-E01-RECEIPT', [
+    src('SRC-123', 'Lei 23/2007 art. 78(7), p67'),
+    ...pendingRenewal,
+  ]),
   rule(
     'PT-E01-PAYMENT-PROOF',
-    [src('SRC-546', 'DL 85-B/2025 arts. 2(1)–(2), 3, p2')],
+    [src('SRC-546', 'DL 85-B/2025 arts. 2(1)–(2), 3, p2'), ...pendingRenewal],
     ['PD-442'],
   ),
   rule('PT-E01-RELEASE', [src('SRC-123', 'Lei 23/2007 art. 79(2), p67')]),

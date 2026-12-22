@@ -223,6 +223,9 @@ function examFindings(n: EsNationalityFacts, date: IsoDate, age?: number) {
   };
 }
 
+const examPriced = (sitting: IsoDate) =>
+  v.nationalityExamPriceYears.value.includes(sitting.slice(0, 4));
+
 function examBudget(
   n: EsNationalityFacts,
   date: IsoDate,
@@ -231,11 +234,7 @@ function examBudget(
 ): number | undefined {
   if (language === true && civic === true) return 0;
   const booking = n.examBooking;
-  if (
-    !booking?.date ||
-    booking.date < date ||
-    !booking.date.startsWith(v.nationalityExamPriceYear.value)
-  )
+  if (!booking?.date || booking.date < date || !examPriced(booking.date))
     return undefined;
   if (language === undefined || civic === undefined) return undefined;
   if (
@@ -787,6 +786,7 @@ function assessNationality(
     ),
   );
   const budget = examBudget(n, date, exams.language, exams.civic);
+  const sitting = n.examBooking?.date;
   info.push(
     rule(
       'N16',
@@ -802,6 +802,7 @@ function assessNationality(
         ...v.nationalityDeleSpainFee.sources,
         ...v.nationalityCcseRetakeMonths.sources,
       ],
+      sitting && !examPriced(sitting) ? ['PD-690'] : [],
     ),
   );
 

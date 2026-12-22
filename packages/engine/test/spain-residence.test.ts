@@ -742,17 +742,22 @@ describe('EU long-term residence under art. 176', () => {
     ]);
     expect(p.pendingDetails).toContain('PD-285');
   });
-  test('an unpublished filing-year resource threshold leaves only the residence candidate', () => {
-    const p = project('2026-11-23', {
-      periods: [{ territory: 'spain', kind: 'residence', from: '2022-01-01' }],
-      resources: ready.resources,
-    });
+  test('a filing date needs a resource threshold published for its year', () => {
+    const from = (start: string) =>
+      project('2026-11-23', {
+        periods: [{ territory: 'spain', kind: 'residence', from: start }],
+        resources: ready.resources,
+      });
+    const next = from('2022-01-01');
+    expect([next.status, next.earliestDate]).toEqual(['FUTURE', '2027-01-01']);
+    // The 2028 amount is unpublished: only the residence candidate is left.
+    const p = from('2023-01-01');
     expect([p.status, p.pathwayCompletionDate, p.earliestDate]).toEqual([
       'UNKNOWN',
-      '2027-01-01',
+      '2028-01-01',
       undefined,
     ]);
-    expect(p.pendingDetails).toContain('PD-290');
+    expect(p.pendingDetails).toContain('PD-690');
   });
   test('ordinary fifth anniversary, gap and special purpose-only permits', () => {
     const p = assess('E');
@@ -950,13 +955,33 @@ describe('EU long-term residence under art. 176', () => {
         expect(calc(n, threshold - 0.01)).toBe('NOT_MET');
       }
       expect(calc(1, 2400)).toBe('UNKNOWN');
-      expect(
+      const on = (simulationDate: string, eligibleMonthlyIncome: number) =>
         familyResourcesCheck(
-          { ...base, simulationDate: '2027-01-01' },
-          ready.resources,
+          { ...base, simulationDate },
+          { ...ready.resources, eligibleMonthlyIncome },
           id,
-        ).status,
-      ).toBe('UNKNOWN');
+        );
+      for (const [day, year] of [
+        ['2026-12-31', '2026'],
+        ['2027-01-01', '2027'],
+        ['2027-12-31', '2027'],
+      ]) {
+        expect(on(day, 900).status, day).toBe('MET');
+        expect(on(day, 899.99).status, day).toBe('NOT_MET');
+        expect(on(day, 900).title).toContain(`(${year}: EUR 900/month)`);
+        expect(
+          on(day, 900).explanation.includes('until a new Budget Act passes'),
+        ).toBe(year === '2027');
+      }
+      for (const [day, year] of [
+        ['2025-12-31', '2026'],
+        ['2028-01-01', '2027'],
+      ])
+        expect(on(day, 9000)).toMatchObject({
+          status: 'UNKNOWN',
+          title: expect.stringContaining(`(${year}: EUR 900/month)`),
+          pendingDetails: ['PD-290', 'PD-690'],
+        });
       expect(
         familyResourcesCheck(
           base,

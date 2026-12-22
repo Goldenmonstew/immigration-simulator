@@ -715,7 +715,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 |---|---|
 | 爱尔兰状态机 | `apps/web/lib/ireland-machine.ts` 导出的 `irelandMachine`；网页另用 `irelandResult`、`presentIrelandResult`（城镇游戏经 `ireland-module.ts` 转导出）与 `irelandSectionFieldIds`（问卷页判断分段是否因错误展开） |
 | 爱尔兰引擎（按国家） | `@uk-immigration/engine/ireland`（`packages/engine/src/ireland-full/index.ts`），另转导出 `IE_PERMISSION_KINDS`、LTR 证据 helper、家庭首次登记的判定 `isFirstFamilyRegistration` 与 `IePermission`、`IeTrip` 等类型 |
-| 爱尔兰参数（按国家） | `@uk-immigration/policy-data/ireland`（`packages/policy-data/src/parameters/ireland.ts`，只转导出现行法 `ireland-2026-11.ts` 与修法草案 `ireland-general-scheme-2026.ts`） |
+| 爱尔兰参数（按国家） | `@uk-immigration/policy-data/ireland`（`packages/policy-data/src/parameters/ireland.ts`，只转导出现行法 `ireland-2026-11.ts` 与入籍法案 `ireland-bill-2026.ts`） |
 | 规则集元数据 | `apps/web/lib/ireland-rule-sets.ts`（两栏的规则集与时间检查项的短标题） |
 
 - 值导入只到达爱尔兰引擎与参数子路径、`i18n/countries/ireland*.ts`、`i18n/machine.ts`、`lib/ireland-{draft,fields,rule-sets}.ts` 与加拿大同样的共享纯模块；`apps/web/test/ireland-machine.test.ts` 第一项测试核对。以爱尔兰引擎为入口单独打包时只含 8 个 `ireland-full` 模块、`ireland.ts`、`dates`、`pilot`、`rule` 与爱尔兰参数，`packages/engine/test/index.test.ts` 核对。
@@ -723,7 +723,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 
 ### 11.2 草稿与范围
 
-草稿就是网页的 `IrelandDraft`（第 1 版）：答案平铺在草稿顶层（`dateOfBirth`、`permissions`、`citizenship`、`ltr`……），`pathways` 即目标，`draftSelfSufficiencyDate` 记下草案福利、债务两题是按哪个递交日回答的。只新增可选 `scope`：
+草稿就是网页的 `IrelandDraft`（第 1 版）：答案平铺在草稿顶层（`dateOfBirth`、`permissions`、`citizenship`、`ltr`……），`pathways` 即目标，`draftSelfSufficiencyDate` 记下法案欠款一题是按哪个递交日回答的。只新增可选 `scope`：
 
 ```json
 { "version": 1, "step": 0, "completed": false, "simulationDate": "2026-12-09",
@@ -740,7 +740,7 @@ App 三个模板建议的范围：
 |---|---|---|---|
 | 就业 Stamp 4 | `['IE-STAMP4-21', 'IE-STAMP4-57']` | 0、1、3 | 两条路径同一组题（第 3 步），按所持许可（`work.basis`）和许可记录区分：持 CSEP 一类许可时 57 个月一条的 B03 与它自己的受雇时间都不满足，没有日期，反之亦然；用户不必先知道自己属于哪一组 |
 | 长期居留 | `['IE-LTR-PRINCIPAL']` | 0、1、5 | 60 个月合格登记（C01）按所填登记推算满期日，熬年限时也有日期。家属路径（`IE-LTR-FAMILY`）是另一位申请人：主申请人须已持 LTR Stamp 4（C07），题目（`ltr.family`）也只对它显示，并入会给主申请人多出一组不相干的题和一条待确认的路径；家属可单独用 `['IE-LTR-FAMILY']`，但不推算（见下） |
-| 一般入籍 | `['IE-NATURALISATION']` | 0、1、2 | 结果另有修法草案栏（见下） |
+| 一般入籍 | `['IE-NATURALISATION']` | 0、1、2 | 结果另有入籍法案栏（见下） |
 
 ### 11.3 步骤、分段与题目
 
@@ -755,16 +755,17 @@ App 三个模板建议的范围：
   - 续期空档 `renewalGapEvidence`（`choice`）：提示写明空档日期，写成 `{ from, to, registrationFrom, registrationTo, answer }`；
   - 依亲居住起始 `dependentResidenceEvidence`（`date`，`canConfirmNone`）：写成 `{ from, to?, starts }`，`confirmNone` 时 `starts: false`（这段登记没有以该身份合法居住）。
 - WA 的起始时间 `ie-wa-wa-relevantStart` 是 `datetime`。
-- 改评估日期时清掉草案福利、债务两题的答案（SRC-098 Head 5 subhead 3，p8）；答这两题时 `draftSelfSufficiencyDate` 记为当时的评估日期。
+- 改评估日期时清掉法案欠款一题的答案（SRC-826 s4(a)(iv)，p7）；答这一题时 `draftSelfSufficiencyDate` 记为当时的评估日期。
+- 附表 1 罪行（`draftScheduleOffence`）与福利（`draftWelfare`）两题自任务 257 起不再有：法案没有前一项条件，后一项只是部长可以考虑的因素。旧草稿与旧链接里的这两个答案不影响读取，也不参与评估。
 - 爱尔兰没有可不适用的组，`switchGroup` 一律不改草稿。
-- 规范化答案不含 `draftSelfSufficiencyDate`：只要显示这两题，它就等于评估日期。
+- 规范化答案不含 `draftSelfSufficiencyDate`：只要显示欠款一题，它就等于评估日期。
 
 ### 11.4 结果
 
-- 两栏都总有：现行法（`ie.current-law-2026-11`，`LAW`／`CURRENT_LAW`）与修法草案（`ie.general-scheme-2026-09`，`ANNOUNCED`／`ANNOUNCED_NOT_IN_FORCE`，没有生效日）。草案栏只评估一般入籍与配偶入籍，其他所选路径合成"本栏未评估的入籍路径"（`IE-DRAFT-OTHER-CITIZENSHIP`）或"草案未涉及的路径"（`IE-DRAFT-NOT-COVERED`）两行。
-- `policyAsOf` 取两份参数较晚的核对日期；`resultNotes` 是草案栏说明（不是现行法律、新增标准尚未规定）；没有短路与 `advice`。
+- 两栏都总有：现行法（`ie.current-law-2026-11`，`LAW`／`CURRENT_LAW`）与入籍法案（`ie.citizenship-bill-2026-12`，`ANNOUNCED`／`ANNOUNCED_NOT_IN_FORCE`，没有生效日；任务 257 前为 `ie.general-scheme-2026-09`）。法案栏只评估一般入籍与配偶入籍，其他所选路径合成"本栏未评估的入籍路径"（`IE-DRAFT-OTHER-CITIZENSHIP`）或"法案未涉及的路径"（`IE-DRAFT-NOT-COVERED`）两行。
+- `policyAsOf` 取两份参数较晚的核对日期；`resultNotes` 是法案栏说明（不是现行法律、进行到哪一步、新增标准尚未规定）；没有短路与 `advice`。
 - 来源：爱尔兰用到的 40 个来源都是政府发布（法律、ISD、DETE、gov.ie、议会），逐条核对后没有登记为 `secondary`。
-- 现行法栏的 `timeStatus` 与加拿大相同：路径未定局、只按时间条件的状态不是待确认，且状态或日期与路径不同时才给，日期只在时间条件尚未满足时给。草案栏总是给出（新增条件无法满足，时间单独显示）。不适用（`NOT_APPLICABLE`）的路径两栏都没有 `timeStatus`（网页草案栏仍按引擎原样显示）。
+- 现行法栏的 `timeStatus` 与加拿大相同：路径未定局、只按时间条件的状态不是待确认，且状态或日期与路径不同时才给，日期只在时间条件尚未满足时给。法案栏总是给出（新增条件无法满足，时间单独显示）。不适用（`NOT_APPLICABLE`）的路径两栏都没有 `timeStatus`（网页法案栏仍按引擎原样显示）。
 - 有时间条件的是一般入籍、配偶入籍（居住年限）、就业 Stamp 4 升级（受雇月数）、Stamp 5 首次申请（合格许可月数）与 LTR 主申请首次申请（C01，60 个月合格登记，`kind: 'time'`；推算时说明里写出日期）。
 
 ### 11.5 日期类型与回写
@@ -778,17 +779,16 @@ App 三个模板建议的范围：
 | `IE-STAMP4-21`、`IE-STAMP4-57`、两条家庭路径的首次登记 | 首次登记可办理的日期 | `approval` | 否 |
 | 各路径的续期阶段 | 续期开放日或评估日 | `renewalWindow` | 否 |
 | 其余入籍路径、LTR 家属、家庭、EU／WA | 不推算未来的时间条件，只有上面的 `filing`（多为评估日） | — | — |
-| 不适用（`NOT_APPLICABLE`）的路径，草案栏"本栏未评估""草案未涉及"两行 | 不给日期 | — | — |
+| 不适用（`NOT_APPLICABLE`）的路径，法案栏"本栏未评估""法案未涉及"两行 | 不给日期 | — | — |
 
 - 时间条件在评估日已满足时，不另给 `timeOnly`（同加拿大）。
-- 修法草案栏同样归类（实际只会有 `timeOnly`，因为草案的最低收入、语言与公民知识标准尚未规定，路径最多是待确认）。它的 `ruleSet.status` 是 `ANNOUNCED_NOT_IN_FORCE`：App 只对现行法栏（`CURRENT_LAW`）的日期开提醒，草案栏的日期只显示，不提醒。
+- 入籍法案栏同样归类（实际只会有 `timeOnly`，因为法案没有写怎样算令人满意的移民记录，资源、语言与公民知识标准也没有规定，路径最多是待确认）。它的 `ruleSet.status` 是 `ANNOUNCED_NOT_IN_FORCE`：App 只对现行法栏（`CURRENT_LAW`）的日期开提醒，法案栏的日期只显示，不提醒。
 
 阻断项（`blockedBy`，只阻断 `timeOnly`；`filing` 那天全部已评估条件都满足）：
 
 | 路径 | 阻断项 | 依据 |
 |---|---|---|
-| `IE-NATURALISATION`、`IE-SPOUSE` | `IE-A01`（成年且不是已有国籍或可循出生、血统、FBR 取得），`IE-A02`（品格与如实披露），`IE-A04`（递交时居住与合法身份） | SRC-091 ss14、15(1)(a)–(c)、15A(1)(a)–(b)、(e)–(f) |
-| 草案栏的上述两条 | 另加 `IE-DRAFT-OFFENCES`（附表 1 罪行） | SRC-098 Head 5 subhead 1(c)、Head 6 subhead 5、Schedule 1 |
+| `IE-NATURALISATION`、`IE-SPOUSE`（两栏相同） | `IE-A01`（成年且不是已有国籍或可循出生、血统、FBR 取得），`IE-A02`（品格与如实披露），`IE-A04`（递交时居住与合法身份） | SRC-091 ss14、15(1)(a)–(c)、15A(1)(a)–(b)、(e)–(f) |
 | `IE-STAMP4-21`、`IE-STAMP4-57` | `IE-B03`（在境内受雇并持对应的有效许可），`IE-B05`（遵守许可条件、未被撤销、品格） | SRC-096 Stamp 4 upgrades: Eligibility criteria；SRC-383 s4(6)；SRC-394 |
 | `IE-STAMP5` | `IE-B24`（非 EEA、在境内合法递交并在办理期间维持许可），`IE-B25`（合规与品格） | SRC-097 Eligibility；SRC-383 s5 |
 | `IE-LTR-PRINCIPAL` | `IE-C03`（在境内受雇、持有效许可并能持续受雇），`IE-C06`（品格、案情与披露） | SRC-398 Eligibility 与申请表 p1；SRC-398 定罪与待审 FAQ |
@@ -801,4 +801,4 @@ App 三个模板建议的范围：
 ### 11.6 本地存取
 
 - `encodeStoredDraft` → `{ country: 'ie', draft }`。
-- `decodeStoredDraft` 与网页的严格读取用同一套类型检查：严格读取有一处不合即整份不读；宽松恢复逐题丢弃并按问卷顺序列出 ID（值的类型不对、选项不存在、日期顺序颠倒、列表或日期列表的某一行读不了），整段被丢空的列表、日期列表与组回到未答。评估日期读不出时用 `today`；不是本递交日回答的草案福利、债务答案丢弃并列出；`scope` 与 `pathways` 不一致时改为范围并列出 `ie-pathways`；已完成但过不了现在校验的草稿改回未完成。不是爱尔兰草稿、版本不是 1 或范围无效时为 `unreadable`。
+- `decodeStoredDraft` 与网页的严格读取用同一套类型检查：严格读取有一处不合即整份不读；宽松恢复逐题丢弃并按问卷顺序列出 ID（值的类型不对、选项不存在、日期顺序颠倒、列表或日期列表的某一行读不了），整段被丢空的列表、日期列表与组回到未答。评估日期读不出时用 `today`；不是本递交日回答的法案欠款答案丢弃并列出；`scope` 与 `pathways` 不一致时改为范围并列出 `ie-pathways`；已完成但过不了现在校验的草稿改回未完成。不是爱尔兰草稿、版本不是 1 或范围无效时为 `unreadable`。

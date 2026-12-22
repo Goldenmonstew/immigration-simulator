@@ -56,7 +56,9 @@ interface TravelEvidence {
     | 'partner'
     | 'secondment'
     | 'old-investor'
-    | 'aip';
+    | 'aip'
+    | 'held-investment'
+    | 'held-business';
   previouslyUsedAustralianVariation?: boolean;
   nzCitizenPartnerSupportsInWriting?: boolean;
   sameOngoingSponsoredPartnership?: boolean;
@@ -64,6 +66,14 @@ interface TravelEvidence {
   employerConfirmsSecondmentAndResidence?: boolean;
   /** Total including the period applied for. */
   totalSecondmentYears?: number;
+  /** RV3.20.15, RV4.20.15: the day the qualifying investment was made. */
+  investmentMadeOn?: string;
+  /** Held at the qualifying amount since then, within the rules for funds. */
+  investmentKeptToDate?: boolean;
+  /** RV3.20.20, RV4.20.20: founded, purchased or the qualifying share bought. */
+  businessAcquiredOn?: string;
+  businessTradingMonths?: number;
+  businessAccountsCertified?: boolean;
   taxConfirmedForAnnualVariation?: boolean;
   conditionsCompliedWithToDate?: boolean;
   /** The principal's underlying eligibility or confirmed varied travel end, RV1.20. */
@@ -674,6 +684,62 @@ function partnerVariation(t: TravelEvidence, sponsored: boolean | undefined) {
   );
 }
 
+// RV3.20.15–RV3.20.20 and RV4.20.15–RV4.20.20, from the day investment and
+// business no longer show commitment for a permanent resident visa: travel
+// conditions or a further resident visa for those whose resident visa was
+// granted, and who had made the investment or acquired the business, before
+// the approval date limit. Undefined for any other basis.
+function heldCommitment(ctx: NzContext, t: TravelEvidence, chapter: 3 | 4) {
+  const investment = t.variationBasis === 'held-investment';
+  if (!investment && t.variationBasis !== 'held-business') return undefined;
+  const from = p.commitmentSuspendedFrom.value;
+  const limit = p.commitmentApprovedBefore.value;
+  const before = (day: string | undefined) =>
+    day === undefined ? undefined : day < limit;
+  const kept = investment
+    ? all(
+        before(t.investmentMadeOn),
+        t.investmentKeptToDate,
+        t.investmentMadeOn === undefined
+          ? undefined
+          : addMonths(t.investmentMadeOn, commitment.investmentMonths) <=
+              ctx.date,
+      )
+    : all(
+        before(t.businessAcquiredOn),
+        atLeast(t.businessTradingMonths, commitment.businessMonths),
+        t.businessAccountsCertified,
+      );
+  const open = ctx.date >= from;
+  const amount = `NZ$${commitment.investmentNzd.toLocaleString('en')}`;
+  return {
+    met: open && all(before(ctx.time.residentVisa?.granted), kept),
+    // The instructions do not say which grant counts for someone who has held
+    // more than one resident visa.
+    readings:
+      open && kept !== false
+        ? [
+            {
+              pd: 'PD-661',
+              text: ctx.L(
+                `居民签证是否在 ${limit} 前获批，按问卷「居民签证（Resident Visa）」一项填写的获批日期判断。持有过多张居民签证时，原文没有说明以哪一张为准（PD-661）。`,
+                `Whether the resident visa was granted before ${limit} uses the date granted entered under Resident visa in the questionnaire. The instructions do not say which visa counts if you have held more than one (PD-661).`,
+              ),
+            },
+          ]
+        : [],
+    conditions: investment
+      ? ctx.L(
+          `「已在新西兰投资」这一依据（RV${chapter}.20.15）自 ${from} 起可用：居民签证在 ${limit} 前获批，在那之前已投入至少 ${amount} 的合格投资，并从投入之日起连续持有至少 ${commitment.investmentMonths} 个月到申请日。`,
+          `An investment already held can be the basis (RV${chapter}.20.15) from ${from}: the resident visa was granted, and at least ${amount} of qualifying investment made, before ${limit}, and the investment has been held without a break for at least ${commitment.investmentMonths} months up to the application.`,
+        )
+      : ctx.L(
+          `「已在新西兰经营企业」这一依据（RV${chapter}.20.20）自 ${from} 起可用：居民签证在 ${limit} 前获批，在那之前已在新西兰创办或收购企业、或买入 ${commitment.businessSharePercent}% 以上股份，申请时企业已成功经营至少 ${commitment.businessMonths} 个月，最近账目经新西兰特许会计师核证为持续经营。`,
+          `A business already held can be the basis (RV${chapter}.20.20) from ${from}: the resident visa was granted, and the New Zealand business established, bought or at least ${commitment.businessSharePercent}% of its shares purchased, before ${limit}, the business has been trading successfully for at least ${commitment.businessMonths} months, and a New Zealand chartered accountant certifies its latest accounts as a going concern.`,
+        ),
+  };
+}
+
 function travelPath(
   ctx: NzContext,
   a: NzResidentAnswers,
@@ -835,6 +901,9 @@ function travelPath(
   // resident visa today, which can rest on how NZ-PRV reads their claimed
   // commitments; kept below only where the result turns on them.
   let readings = usesPrv ? commitmentReadings(ctx, pr) : [];
+  const held = linked
+    ? undefined
+    : heldCommitment(ctx, t, action === 'variation' ? 3 : 4);
   const complies = currentCompliance(ctx, a);
   const restricted = t.restrictedEntry;
   if (action === 'variation') {
@@ -1142,6 +1211,10 @@ function travelPath(
             : undefined
           : all(cannotGetPrv(permanent), special);
         break;
+      case 'held-investment':
+      case 'held-business':
+        extended = held?.met;
+        break;
     }
     const { long, months } = longer(extended);
     // RV3.1: a resident visa can be varied only while valid, in New Zealand
@@ -1284,6 +1357,7 @@ function travelPath(
         months,
       });
     });
+    if (held && valid !== false) readings = held.readings;
     // A visa issued on arrival that has lapsed, with the holder overseas:
     // say so rather than the general rule.
     const arrivalLapsed = valid === false && !!australian;
@@ -1352,7 +1426,10 @@ function travelPath(
               ...ref('SRC-678', 'R5.30.1'),
             ]
           : ref('SRC-230', 'RV3.1, RV4.1')
-        : ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
+        : [
+            ...ref('SRC-230', 'RV3.5, RV3.15, RV3.20.1–.10'),
+            ...ref('SRC-822', 'RV3.20.15–RV3.20.20, pp9–10'),
+          ],
       valid === false
         ? australian
           ? `凭澳大利亚身份到埠获发的居民签证已于 ${lapsedOn} 失效，不能再变更旅行条件，也就没有较长或特别期限；回到新西兰时可凭澳大利亚身份另获居民签证。`
@@ -1452,15 +1529,23 @@ function travelPath(
               `RV3.20.1 写明已持有居民签证超过 ${travel.extendedMonths} 个月者改按 RV3.5、RV3.10 或永居申请；「首次以居民身份在新西兰的日期」和首次入境日都未填，当前到埠签证之前可能已是居民，特别期限能否适用待定。`,
               `RV3.20.1 sends those who have held a resident visa for over ${travel.extendedMonths} months to RV3.5, RV3.10 or a permanent resident visa. Neither "First day in New Zealand as a resident" nor your first arrival is given, so you may have been a resident before your current visa and the special period is open.`,
             ));
+    const heldNote =
+      valid !== false &&
+      restricted !== true &&
+      held?.met !== true &&
+      held?.conditions;
     const notes = [
       validityNote,
       openNote,
       ordinaryNote,
       sponsoredNote,
       heldBeforeNote,
+      heldNote,
     ].filter(Boolean);
     const basisPending =
-      notes.some((note) => note && note !== validityNote) ||
+      notes.some(
+        (note) => note && note !== validityNote && note !== heldNote,
+      ) ||
       ((validityNote || ifValid) && validityOpen);
     checks.push(
       withCommitmentReadings(
@@ -1505,9 +1590,11 @@ function travelPath(
               atMost(t.totalSecondmentYears, travel.maximumSecondmentYears),
               within(travel.extendedMonths),
             )
-          : t.variationBasis === undefined
-            ? undefined
-            : false;
+          : held
+            ? held.met
+            : t.variationBasis === undefined
+              ? undefined
+              : false;
     // At expiry, a 12-month variation can also be established from actual
     // recorded trips, under RV3.5 in calendar months as for a variation.
     // Current compliance, character and tax answers cannot prove their
@@ -1546,21 +1633,29 @@ function travelPath(
             all(expiry?.eligibleForPrv, within(travel.extendedMonths)),
             special,
           );
+    readings = held?.readings ?? [];
+    const heldNote = held && held.met !== true ? held.conditions : '';
     checks.push(
-      ctx.check(
-        'NZ-P1-4',
-        '失效后的再次居民签证',
-        'Second or subsequent residence',
-        all(
-          r.expired,
-          basis,
-          complies,
-          restricted === undefined ? undefined : !restricted,
+      withCommitmentReadings(
+        ctx.check(
+          'NZ-P1-4',
+          '失效后的再次居民签证',
+          'Second or subsequent residence',
+          all(
+            r.expired,
+            basis,
+            complies,
+            restricted === undefined ? undefined : !restricted,
+          ),
+          [
+            ...ref('SRC-230', 'RV4.1, RV4.5, RV4.10, RV4.15, RV4.20'),
+            ...ref('SRC-822', 'RV4.20.15–RV4.20.20, pp11–12'),
+          ],
+          `须为旅行原因失效且未违反附加条件，失效时符合的变更至今有效、当时符合永居且距今未满 ${travel.extendedMonths} 个月，或符合特别条款。${heldNote}`,
+          `The visa must have expired through travel, without a breach. A variation available at expiry must still run, PRV eligibility at expiry must be less than ${travel.extendedMonths} months ago, or a special provision must apply.${heldNote && ' ' + heldNote}`,
+          'PD-221',
         ),
-        ref('SRC-230', 'RV4.1, RV4.5, RV4.10, RV4.15, RV4.20'),
-        `须为旅行原因失效且未违反附加条件，失效时符合的变更至今有效、当时符合永居且距今未满 ${travel.extendedMonths} 个月，或符合特别条款。`,
-        `The visa must have expired through travel, without a breach. A variation available at expiry must still run, PRV eligibility at expiry must be less than ${travel.extendedMonths} months ago, or a special provision must apply.`,
-        'PD-221',
+        readings,
       ),
     );
     const character = ctx.character();
@@ -1610,6 +1705,12 @@ function travelPath(
     assumptions: [...path.assumptions, ...readings.map(({ text }) => text)],
   };
 }
+
+// The ways to show commitment that RV2.5 suspends.
+const suspendable = (method: Commitment) =>
+  method === 'investment' ||
+  method === 'legacy-investment' ||
+  method === 'business';
 
 function commitmentMet(
   pr: PrvEvidence,
@@ -2148,6 +2249,12 @@ function prvPath(
                 .map((days) => days ?? ctx.L('待确认', 'unknown'))
                 .join(', ')
             : undefined);
+      // RV3.20.15–RV3.20.20 and RV4.20.15–RV4.20.20 take the place of the two
+      // suspended ways.
+      const instead =
+        ctx.date >= p.commitmentSuspendedFrom.value &&
+        commitment !== true &&
+        pr.otherCommitments?.some((method) => suspendable(method));
       checks.push(
         withCommitmentReadings(
           ctx.check(
@@ -2159,11 +2266,17 @@ function prvPath(
               ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),
               ...p.commitmentApprovedBefore.sources,
               ...p.commitmentSuspendedFrom.sources,
+              ...(instead
+                ? ref(
+                    'SRC-822',
+                    'RV3.20.15–RV3.20.20, pp9–10; RV4.20.15–RV4.20.20, pp11–12',
+                  )
+                : []),
               ...ref('SRC-247', 'Becoming a New Zealand tax resident'),
               ...(australian === undefined ? [] : ref('SRC-679', 'RV1.15.5')),
             ],
-            `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 ${p.commitmentApprovedBefore.value} 前获批居民签证的人；${p.commitmentSuspendedFrom.value} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式，此前递交的按递交时的条文审理。`,
-            `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records. The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before ${p.commitmentApprovedBefore.value}. Applications made on or after ${p.commitmentSuspendedFrom.value} can no longer rely on investment (including the former Business Investor category) or a business; earlier applications are decided under the instructions in force when they were made.`,
+            `两个区间各需 ${time.prvPortionDays.value} 天（${details ?? '待填写'}）。${australian === undefined ? '' : '可合计各张居民签证下已核实的实际在境日。'}未达时可选择税务居民、投资、经营或安家，以 IRD 证明、合规投资、认证账目或家庭及工作证据核对。新投资方式（RV2.5.10(a)(ii)）和经营（RV2.5.15）只适用于 ${p.commitmentApprovedBefore.value} 前获批居民签证的人；${p.commitmentSuspendedFrom.value} 起递交的申请不能再用投资（含旧商业投资类别）或经营方式，此前递交的按递交时的条文审理。${instead ? `在 ${p.commitmentApprovedBefore.value} 前已获居民签证、并已有合格投资或企业的，可改为申请 ${travel.extendedMonths} 个月旅行条件（RV3.20.15、RV3.20.20）；签证已失效的，可再次申请居民签证（RV4.20.15、RV4.20.20）。` : ''}`,
+            `Each portion needs ${time.prvPortionDays.value} resident days (${details ?? 'unknown'}). ${australian === undefined ? '' : 'Verified days physically in New Zealand as a resident can count across visas. '}Alternative evidence is confirmed tax residence, qualifying investment, certified business accounts, or family and work/home records. The newer investment route (RV2.5.10(a)(ii)) and business (RV2.5.15) count only if your resident visa was approved before ${p.commitmentApprovedBefore.value}. Applications made on or after ${p.commitmentSuspendedFrom.value} can no longer rely on investment (including the former Business Investor category) or a business; earlier applications are decided under the instructions in force when they were made.${instead ? ` If your resident visa was granted, and you had a qualifying investment or business, before ${p.commitmentApprovedBefore.value}, you can apply instead for ${travel.extendedMonths} months of travel conditions (RV3.20.15, RV3.20.20) or, once the visa has expired, for a further resident visa (RV4.20.15, RV4.20.20).` : ''}`,
             australian !== undefined && (!counts || counts.includes(undefined))
               ? 'PD-546'
               : 'PD-222',
@@ -2594,10 +2707,6 @@ function jointPrvResult(
     // RV2.5 Note: the principal, or a member assessed in their own right,
     // shows commitment only through routes that cannot be used for an
     // application made on the projected date.
-    const suspendable = (method: Commitment) =>
-      method === 'investment' ||
-      method === 'legacy-investment' ||
-      method === 'business';
     const commitment = (path: CountryPathway | undefined) =>
       path?.checks.find((check) => check.id === 'NZ-P2-2')?.status;
     const suspendedOnly = (

@@ -120,9 +120,9 @@ interface WorkPeriod extends WageLock {
   minimumHourlyPay?: number;
   visa?: Visa;
   occupationRequirementsVerified?: boolean;
-  // Same job, retained on removal, carrying on under its archived row.
+  // Still in the occupation since it left the list, under its archived row.
   maintainedRemovedOccupation?: boolean;
-  // Actual archived wage verified for a removed role.
+  // Actual archived wage verified for a role removed before the lists on file.
   archivedHourlyFloor?: number;
   telecomLevelThreeCertificate?: boolean;
   visaAppliedOn?: string;
@@ -165,6 +165,60 @@ const sectorRef = (locator: string) => ref('SRC-238', locator);
 const points = v.skilledPoints.value;
 const knownIn = (code: string | undefined, list: string[]) =>
   code === undefined ? undefined : list.includes(code);
+
+// Green List occupations before and from the day circular 2026-38 replaces
+// Appendix 13. A residence application is decided under the instructions in
+// force when it is made (SRC-071 s72(1)), so its date chooses the list.
+const greenListChange = v.greenListChangeFrom.value;
+const [tierOneBefore, tierOneSince] = Object.values(v.greenTierOneCodes.value);
+const [tierTwoBefore, tierTwoSince] = Object.values(v.greenTierTwoCodes.value);
+const tierOneOn = (date: string) =>
+  date < greenListChange ? tierOneBefore : tierOneSince;
+const tierTwoOn = (date: string) =>
+  date < greenListChange ? tierTwoBefore : tierTwoSince;
+// Off Tier 2 on this date, but listed until the change.
+const leftTierTwo = (code: string | undefined, date: string) =>
+  code !== undefined &&
+  tierTwoBefore.includes(code) &&
+  !tierTwoOn(date).includes(code);
+
+// Whether an occupation counts for Tier 2 in an application made on `date`.
+// One that left the list still counts if the applicant began counting work in
+// it before the change, inside the 30 months, and has stayed in it (SR5.10(b),
+// SR5.15(a), (l)): this work, or for a later period `begun` earlier work in
+// the same occupation. An occupation removed before the lists on file is for
+// the applicant to confirm.
+type Retained = Pick<
+  WorkPeriod,
+  'accrualStarted' | 'maintainedRemovedOccupation'
+>;
+function tierTwoOccupation(
+  code: string | undefined,
+  date: string,
+  { accrualStarted, maintainedRemovedOccupation: stayed }: Retained,
+  begun: boolean | undefined = false,
+) {
+  if (code === undefined) return undefined;
+  if (!leftTierTwo(code, date))
+    return tierTwoOn(date).includes(code) || (stayed ?? false);
+  const before =
+    accrualStarted === undefined ? undefined : accrualStarted < greenListChange;
+  return all(
+    addMonths(date, -v.workResidenceMonths.value.window) < greenListChange,
+    any(before, begun),
+    // Whether months before the change still count for someone who then left
+    // the occupation is not stated (PD-671).
+    before === false ? stayed : stayed || undefined,
+  );
+}
+const leftOccupation = (code: string | undefined, date: string, a: Retained) =>
+  a.maintainedRemovedOccupation === false &&
+  leftTierTwo(code, date) &&
+  !!tierTwoOccupation(code, date, { ...a, maintainedRemovedOccupation: true });
+const leftInPeriods = (a: WorkResidenceAnswers, date: string) =>
+  !!a.periods?.some(
+    (p) => p.kind === 'tier2' && leftOccupation(p.occupationCode, date, p),
+  );
 
 function rateAt(table: Record<string, number>, date?: string) {
   if (!date) return undefined;
@@ -713,7 +767,8 @@ function qualifyingPeriod(
   p: WorkPeriod,
   date: string,
   currentPay: number | undefined,
-) {
+  begun?: boolean,
+): boolean | undefined {
   const lock = lockDate(p, date);
   const visa =
     p.visa === undefined
@@ -748,9 +803,9 @@ function qualifyingPeriod(
       transportEvidence(code, p.transport, true),
       paid(p.minimumHourlyPay, transportFloor(code, lock)),
     );
-  const listed = knownIn(code, v.greenTierTwoCodes.value);
+  const onFile = code !== undefined && tierTwoBefore.includes(code);
   let wage =
-    !listed && p.maintainedRemovedOccupation
+    !onFile && p.maintainedRemovedOccupation
       ? paid(p.minimumHourlyPay, p.archivedHourlyFloor)
       : greenPay(
           p.minimumHourlyPay,
@@ -761,8 +816,7 @@ function qualifyingPeriod(
   if (
     p.visaAppliedOn &&
     p.visaAppliedOn < v.greenWageExceptionBefore.value &&
-    code &&
-    listed &&
+    onFile &&
     ![
       ...v.tierTwoPlus15Codes.value,
       ...v.tierTwoPlus30Codes.value,
@@ -772,9 +826,7 @@ function qualifyingPeriod(
     wage = any(wage, paid(currentPay, rateAt(v.greenRateBase.value, date)));
   return all(
     base,
-    listed === undefined
-      ? undefined
-      : listed || (p.maintainedRemovedOccupation ?? false),
+    tierTwoOccupation(code, date, p, begun),
     p.occupationRequirementsVerified,
     wage,
   );
@@ -792,8 +844,28 @@ function monthsRequirement(
   let possible = 0;
   let hasRouteWork: boolean | undefined =
     requiredKind === undefined ? undefined : false;
-  for (const p of a.periods.filter(accept)) {
-    const status = qualifyingPeriod(p, date, currentPay);
+  const periods = a.periods.filter(accept);
+  // Qualifying Tier 2 work in the same occupation from before the change.
+  const begun = (code: string | undefined) =>
+    any(
+      ...periods
+        .filter(
+          (p) =>
+            p.kind === 'tier2' &&
+            p.occupationCode === code &&
+            p.monthsInWindow > 0 &&
+            p.accrualStarted &&
+            p.accrualStarted < greenListChange,
+        )
+        .map((p) => qualifyingPeriod(p, date, currentPay)),
+    );
+  for (const p of periods) {
+    const status = qualifyingPeriod(
+      p,
+      date,
+      currentPay,
+      begun(p.occupationCode),
+    );
     // An accrual date cannot support a larger number of elapsed whole months.
     if (
       p.accrualStarted &&
@@ -811,6 +883,66 @@ function monthsRequirement(
     hasRouteWork,
     met >= required ? true : undefined,
     a.distinctMonthsAndEarningsVerified,
+  );
+}
+
+// How the change of 8 March 2027 affects the occupations a check is about, put
+// before the check's own explanation.
+function tierOneNote(ctx: NzContext, code: string | undefined) {
+  if (!code || tierOneBefore.includes(code) === tierOneSince.includes(code))
+    return '';
+  const moved = tierOneSince.includes(code);
+  if (moved === ctx.date >= greenListChange) return '';
+  return moved
+    ? ctx.L(
+        `${code} 到 ${greenListChange} 才由 Tier 2 移到 Tier 1，在那之前递交须选 Tier 2。`,
+        `Occupation ${code} moves from Tier 2 to Tier 1 only on ${greenListChange}; choose Tier 2 for an earlier application. `,
+      )
+    : ctx.L(
+        `${code} 自 ${greenListChange} 起移出绿名单，这天起递交的不能再按 Tier 1 申请。`,
+        `Occupation ${code} left the Green List on ${greenListChange}, so applications made from then on cannot use Tier 1. `,
+      );
+}
+
+const leftNote = (ctx: NzContext) =>
+  ctx.L(
+    '后来离开该职业的，移出前的月份能否计入，条文没有写明（PD-671）。',
+    'The instructions do not say whether the months before the removal still count for someone who then left the occupation (PD-671). ',
+  );
+
+function tierTwoNote(
+  ctx: NzContext,
+  code: string | undefined,
+  g: WorkResidenceAnswers,
+) {
+  if (!code || !leftTierTwo(code, ctx.date)) return '';
+  const months = v.workResidenceMonths.value.required;
+  if (tierOneSince.includes(code))
+    return ctx.L(
+      `${code} 自 ${greenListChange} 起由 Tier 2 移到 Tier 1，可改选 Tier 1 直接申请，不用先做满 ${months} 个月。`,
+      `Occupation ${code} moved from Tier 2 to Tier 1 on ${greenListChange}; choose Tier 1 to apply directly, without the ${months} months of work. `,
+    );
+  return (
+    ctx.L(
+      `${code} 自 ${greenListChange} 起移出绿名单，只有移出前已开始累计、现在仍做这个职业并已做满 ${months} 个月的，才能继续按 Tier 2 申请（SR5.10(b)）。`,
+      `Occupation ${code} left the Green List on ${greenListChange}; Tier 2 stays open only if you began counting before then, still work in it and have completed ${months} months (SR5.10(b)). `,
+    ) + (leftOccupation(code, ctx.date, g) ? leftNote(ctx) : '')
+  );
+}
+
+function removedWorkNote(ctx: NzContext, a: WorkResidenceAnswers) {
+  const codes = new Set(
+    a.periods
+      ?.filter((p) => p.kind === 'tier2')
+      .map((p) => p.occupationCode)
+      .filter((code) => leftTierTwo(code, ctx.date)),
+  );
+  if (!codes.size) return '';
+  return (
+    ctx.L(
+      `${[...codes].join('、')} 自 ${greenListChange} 起不在 Tier 2，只有在那之前已开始累计、之后一直留在该职业的，才能继续计入（SR5.15(l)）。`,
+      `Work as ${[...codes].join(', ')}, off Tier 2 since ${greenListChange}, counts only if you began counting before then and have stayed in the occupation (SR5.15(l)). `,
+    ) + (leftInPeriods(a, ctx.date) ? leftNote(ctx) : '')
   );
 }
 
@@ -863,23 +995,28 @@ function greenPath(ctx: NzContext, input: NzSkilledAnswers) {
         'Tier 1 职业、合同与薪酬',
         'Tier 1 occupation, contract and pay',
         all(
-          knownIn(code, v.greenTierOneCodes.value),
+          knownIn(code, tierOneOn(ctx.date)),
           g.rowRequirementsVerified,
           jobEvidence(job, contract(job, services)),
           paid(rate, specialPay || rateAt(v.greenRateBase.value, ctx.date)),
         ),
-        greenRef('SR4.10(a)–(c); Appendix 13 Tier 1, selected occupation row'),
-        '按所选职业核对 ANZSCO 职责、工资、资格、注册与合同。仅知道职业位于绿名单不足以确认该行的要求。',
-        'Verify duties, pay, credentials, registration and contract against the selected occupation row. List membership alone leaves its requirements unresolved.',
+        [
+          ...greenRef(
+            'SR4.10(a)–(c); Appendix 13 Tier 1, selected occupation row',
+          ),
+          ...ref('SRC-821', 'Appendix 13 Tier 1 from 8 March 2027, pp4–25'),
+        ],
+        `${tierOneNote(ctx, code)}按所选职业核对 ANZSCO 职责、工资、资格、注册与合同。仅知道职业位于绿名单不足以确认该行的要求。`,
+        `${tierOneNote(ctx, code)}Verify duties, pay, credentials, registration and contract against the selected occupation row. List membership alone leaves its requirements unresolved.`,
         'PD-226',
       ),
     );
   }
   if (tier === 'work') {
     const lock = lockDate(g, ctx.date);
-    const listed = knownIn(code, v.greenTierTwoCodes.value);
+    const listed = knownIn(code, tierTwoOn(ctx.date));
     const retained = all(
-      g.maintainedRemovedOccupation ?? false,
+      tierTwoOccupation(code, ctx.date, g),
       monthsRequirement(
         g,
         ctx.date,
@@ -889,7 +1026,7 @@ function greenPath(ctx: NzContext, input: NzSkilledAnswers) {
       ),
     );
     const wage =
-      !listed && g.maintainedRemovedOccupation
+      g.maintainedRemovedOccupation && !knownIn(code, tierTwoBefore)
         ? paid(rate, g.archivedHourlyFloor)
         : greenPay(rate, code, lock, g.telecomLevelThreeCertificate);
     checks.push(
@@ -903,12 +1040,15 @@ function greenPath(ctx: NzContext, input: NzSkilledAnswers) {
           jobEvidence(job, contract(job, false)),
           wage,
         ),
-        greenRef(
-          'SR5.5(b)(iv), SR5.10, SR5.15.1; Appendix 13 Tier 2, selected occupation row',
-        ),
-        '核对该行规定的资格与起算时工资；从清单移除的现职须在原岗位累计满规定月份。',
-        'Check the row’s credentials and applicable locked wage. A removed current role requires the qualifying months in that occupation.',
-        'PD-226',
+        [
+          ...greenRef(
+            'SR5.5(b)(iv), SR5.10, SR5.15.1; Appendix 13 Tier 2, selected occupation row',
+          ),
+          ...ref('SRC-821', 'Appendix 13 Tier 2 from 8 March 2027, pp26–28'),
+        ],
+        `${tierTwoNote(ctx, code, g)}核对该行规定的资格与起算时工资；从清单移除的现职须在该职业累计满规定月份。`,
+        `${tierTwoNote(ctx, code, g)}Check the row’s credentials and applicable locked wage. A removed current role requires the qualifying months in that occupation.`,
+        leftOccupation(code, ctx.date, g) ? 'PD-671' : 'PD-226',
       ),
     );
     checks.push(
@@ -924,8 +1064,9 @@ function greenPath(ctx: NzContext, input: NzSkilledAnswers) {
           (p) => p.kind === 'tier2' || p.kind === 'high-pay',
         ),
         [...greenRef('SR5.15(a)–(m), SR5.20'), ...ref('SRC-235', 'SR2.15.1')],
-        `过去 ${v.workResidenceMonths.value.window} 个月内累计 ${v.workResidenceMonths.value.required} 个不重叠的合格月。须有 Tier 2 合格工作经历，其余月份可用两倍中位数工资的工作补足。`,
-        `Count ${v.workResidenceMonths.value.required} distinct qualifying months in the last ${v.workResidenceMonths.value.window}. Some qualifying Tier 2 work is required. Work at twice the median wage can cover the balance.`,
+        `${removedWorkNote(ctx, g)}过去 ${v.workResidenceMonths.value.window} 个月内累计 ${v.workResidenceMonths.value.required} 个不重叠的合格月。须有 Tier 2 合格工作经历，其余月份可用两倍中位数工资的工作补足。`,
+        `${removedWorkNote(ctx, g)}Count ${v.workResidenceMonths.value.required} distinct qualifying months in the last ${v.workResidenceMonths.value.window}. Some qualifying Tier 2 work is required. Work at twice the median wage can cover the balance.`,
+        leftInPeriods(g, ctx.date) ? 'PD-671' : undefined,
       ),
     );
   }
@@ -1042,8 +1183,9 @@ function sectorPath(ctx: NzContext, input: NzSkilledAnswers) {
         ...greenRef('SR5.15, SR5.20'),
         ...ref('SRC-235', 'SR2.15.1'),
       ],
-      `过去 ${v.workResidenceMonths.value.window} 个月内累计 ${v.workResidenceMonths.value.required} 个不重叠的合格月。须有所选行业的合格工作经历，其他合格行业、Tier 2 或高薪工作可补足其余月份。逐段核对工签、工时和薪资。`,
-      `Count ${v.workResidenceMonths.value.required} distinct qualifying months in the last ${v.workResidenceMonths.value.window}. Some work must qualify in the selected sector. Other eligible sector, Tier 2 or high-pay work can cover the balance. Check each period’s visa, hours and wage.`,
+      `${removedWorkNote(ctx, s)}过去 ${v.workResidenceMonths.value.window} 个月内累计 ${v.workResidenceMonths.value.required} 个不重叠的合格月。须有所选行业的合格工作经历，其他合格行业、Tier 2 或高薪工作可补足其余月份。逐段核对工签、工时和薪资。`,
+      `${removedWorkNote(ctx, s)}Count ${v.workResidenceMonths.value.required} distinct qualifying months in the last ${v.workResidenceMonths.value.window}. Some work must qualify in the selected sector. Other eligible sector, Tier 2 or high-pay work can cover the balance. Check each period’s visa, hours and wage.`,
+      leftInPeriods(s, ctx.date) ? 'PD-671' : undefined,
     ),
   );
   checks.push(fee(ctx, feeId, input.feeBand));

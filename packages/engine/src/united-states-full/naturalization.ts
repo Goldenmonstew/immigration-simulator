@@ -333,6 +333,7 @@ export function naturalizationChecks(
   );
   const selective = v.selective.value;
   const automatic = automaticRegistration(request, gmcYears, receipt);
+  const edition = v.n400FormEdition.value;
   return [
     check(
       'C01-AGE',
@@ -545,6 +546,21 @@ export function naturalizationChecks(
       s.district,
       'PD-274',
     ),
+    {
+      ...check(
+        'N400-EDITION',
+        'N-400 表格版次',
+        'Form N-400 edition',
+        true,
+        s.n400FormEdition,
+        undefined,
+        [
+          `USCIS 自 ${edition.requiredFrom} 起只收 ${edition.current} 版 N-400，此前也可用 ${edition.previous} 版。纸质件看邮戳日期，网上递交看提交日期。`,
+          `From ${edition.requiredFrom}, USCIS accepts only the ${edition.current} edition of Form N-400. Until then the ${edition.previous} edition is also accepted. The postmark date counts for paper filings and the submission date for online filings.`,
+        ],
+      ),
+      informational: true as const,
+    },
     ...(!military ||
     (!hostilities && lateMilitaryFiling(request, receipt) !== false)
       ? [

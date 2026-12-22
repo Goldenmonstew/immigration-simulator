@@ -517,9 +517,12 @@ export const malaysiaFull2026_11 = {
     employmentPass: {
       value: {
         revisedFrom: '2026-06-01',
-        successionPlanFrom: '2027-01-01',
         revised: { category1: 20_000, category2: 10_000, category3: 5_000 },
         previous: { category1: 10_000, category2: 5_000, category3: 3_000 },
+        // The revised policy's cap on employment, in years: same employer,
+        // position and category, from the first approval. One application
+        // covers at most `maxPassMonths`.
+        maxEmploymentYears: { category1: 10, category2: 10, category3: 5 },
         minPassMonths: 1,
         maxPassMonths: 60,
         childUnderAge: 18,
@@ -542,8 +545,27 @@ export const malaysiaFull2026_11 = {
           locator: 'Employment Duration & Existing Employment Pass (EP) p5',
         },
         { srcId: 'SRC-527', locator: 'EP Categories – Changes in Policy p6' },
+        { srcId: 'SRC-540', locator: 'Q11–Q12 p2, Q13 p3' },
         { srcId: 'SRC-540', locator: 'Q16, Q19 Note p3' },
+        {
+          srcId: 'SRC-540',
+          locator: 'Ministry of Home Affairs FAQ, Q14 p4, Q27–Q28 p5',
+        },
       ],
+    },
+    // Companies employing Category II or III expatriates declare one
+    // succession plan a year for the whole company: at any time in the first
+    // year, in the fourth quarter from `fourthQuarterFrom`.
+    successionPlan: {
+      value: { from: '2027-01-01', fourthQuarterFrom: '2028-01-01' },
+      sources: [{ srcId: 'SRC-851', locator: 'Q2–Q4 p1, Q5, Q7, Q9 p2, Q21 p6' }],
+    },
+    // Refused ESD Online applications (Employment Pass, Dependant Pass,
+    // long-term social visit pass, professional visit pass): refund requests
+    // made from this day are not accepted, whenever the application was filed.
+    refusedRefund: {
+      value: { endsFrom: '2027-01-01' },
+      sources: [{ srcId: 'SRC-852', locator: 'Announcement, 23 November 2026' }],
     },
   },
 } satisfies {

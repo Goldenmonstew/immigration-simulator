@@ -1433,6 +1433,60 @@ describe('Ireland work upgrades, registration and Stamp 5', () => {
     ).toBeUndefined();
   });
 
+  // S.I. 444/2024 reg. 26 and S.I. 643/2025 Schedule 8 Part 1 (SRC-393) set a
+  // minimum, so exactly €68,911 a year at €33.98 an hour is enough.
+  test.each([
+    [68911, 33.98, 'MET'],
+    [68910.99, 33.98, 'NOT_MET'],
+    [68911, 33.97, 'NOT_MET'],
+  ] as const)(
+    'the higher-paid CSEP tier at €%s a year and €%s an hour is %s',
+    (eligibleAnnualRemuneration, eligibleHourlyRemuneration, status) => {
+      checks(
+        id,
+        {
+          ...shortClock,
+          work: {
+            ...work,
+            permitApplication: {
+              ...permit,
+              tier: 'csepHigh',
+              eligibleAnnualRemuneration,
+              eligibleHourlyRemuneration,
+            },
+          },
+        },
+        { B07: status },
+      );
+    },
+  );
+
+  // The rates start on 2026-03-01 (S.I. 643/2025) and are confirmed to the
+  // end of January 2027: the 2027 increases will not come that month and no
+  // later date is published (SRC-829, PD-328).
+  test.each([
+    ['2026-02-28', 'UNKNOWN'],
+    ['2026-03-01', 'MET'],
+    ['2027-01-31', 'MET'],
+    ['2027-02-01', 'UNKNOWN'],
+  ] as const)('permit pay for an application on %s is %s', (applicationDate, expected) => {
+    const pay = (rest: Partial<IrelandWorkPermit> = {}) =>
+      checkOf(
+        result(id, {
+          ...shortClock,
+          work: { ...work, permitApplication: { ...permit, applicationDate, ...rest } },
+        }).checks,
+        'B07',
+      );
+    expect(pay()?.status).toBe(expected);
+    expect(pay()?.pendingDetails).toEqual(
+      expected === 'UNKNOWN' ? ['PD-328'] : undefined,
+    );
+    expect(pay({ eligibleAnnualRemuneration: 40903.99 })?.status).toBe(
+      expected === 'MET' ? 'NOT_MET' : 'UNKNOWN',
+    );
+  });
+
   test('GEP and ICT use separate salary and prior-work conditions', () => {
     const long = 'IE-STAMP4-57';
     const gep: IrelandWorkPermit = {
@@ -2464,6 +2518,63 @@ describe('Ireland family Stamp 4', () => {
       { B17: 'MET' },
     );
   });
+
+  // §10.13 ties the amount to the Working Family Payment limits, which rise
+  // on 2027-01-01 (SRC-828). ISD's own 2027 table has not been seen, so a
+  // 2027 application is met above the 2027 weekly limit times 52, not met at
+  // or below the 2026 table, and open in between (PD-331).
+  test.each([
+    // The day before the new limits and the day they start, two children:
+    // 45,032 for 2026; 896 × 52 = 46,592 for 2027.
+    ['2026-12-31', 2, 45032, 'NOT_MET'],
+    ['2026-12-31', 2, 45033, 'MET'],
+    ['2026-12-31', 2, 46593, 'MET'],
+    ['2027-01-01', 2, 45032, 'NOT_MET'],
+    ['2027-01-01', 2, 45033, 'UNKNOWN'],
+    ['2027-01-01', 2, 46592, 'UNKNOWN'],
+    ['2027-01-01', 2, 46593, 'MET'],
+    // One child, 795 × 52 = 41,340; eight or more, 1,562 × 52 = 81,224.
+    ['2027-06-30', 1, 41340, 'UNKNOWN'],
+    ['2027-06-30', 1, 41341, 'MET'],
+    ['2027-06-30', 9, 79664, 'NOT_MET'],
+    ['2027-06-30', 9, 81224, 'UNKNOWN'],
+    ['2027-06-30', 9, 81225, 'MET'],
+    // No figures for 2028.
+    ['2027-12-31', 2, 46593, 'MET'],
+    ['2028-01-01', 2, 46593, 'UNKNOWN'],
+    ['2028-01-01', 2, 45032, 'UNKNOWN'],
+  ] as const)(
+    'Category C income applying on %s with %i children and €%i net: %s',
+    (date, minorChildren, previousTaxYearNet, expected) => {
+      const application = {
+        ...familyApplication,
+        date,
+        minorChildren,
+        previousTaxYearNet,
+      };
+      const income = (rest: Partial<typeof application> & { verifiedSavingsMaySupplement?: boolean } = {}) =>
+        checkOf(
+          result('IE-STAMP4-INDEPENDENT-FAMILY', {
+            simulationDate: date,
+            family: {
+              ...family,
+              sponsorCategory: 'C',
+              sponsorIrish: false,
+              application: { ...application, ...rest },
+            },
+          }).checks,
+          'B18',
+        );
+      expect(income()?.status).toBe(expected);
+      if (date < '2027-01-01' || date > '2027-12-31') return;
+      expect(income()?.explanation).toContain('estimated');
+      expect(income()?.sources.map(({ srcId }) => srcId)).toContain('SRC-828');
+      // Savings can still leave a shortfall open, and the income must last.
+      if (expected === 'NOT_MET')
+        expect(income({ verifiedSavingsMaySupplement: true })?.status).toBe('UNKNOWN');
+      expect(income({ incomeMaintained: false })?.status).toBe('NOT_MET');
+    },
+  );
 
   test('independence and eligibility at next renewal differ when the sponsor just naturalised', () => {
     const { application: _application, ...previousFamily } = family;
@@ -4082,7 +4193,7 @@ test('Stamp 5 counts a scheme Stamp 4 from the recorded registration even for a 
 });
 
 // Task 212: as for Canada, the current law column gives the timing alone where
-// other requirements change the outcome. The draft bill column always does.
+// other requirements change the outcome. The Bill column always does.
 describe('current law timing beside the outcome', () => {
   const clock = {
     permissions: [{ kind: 'stamp1-csep', from: '2025-09-10' }],
@@ -4185,7 +4296,7 @@ describe('current law timing beside the outcome', () => {
     );
   });
 
-  test('the draft bill column still dates its timing when it is already met', () => {
+  test('the Bill column still dates its timing when it is already met', () => {
     expect(
       evaluateIrelandDraftBill({
         ...base,

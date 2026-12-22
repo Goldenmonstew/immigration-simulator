@@ -16,7 +16,10 @@ import {
   type NzFullRequest,
   type NzTrip,
 } from '@uk-immigration/engine/new-zealand';
-import { nzResidentParameters } from '@uk-immigration/policy-data/new-zealand';
+import {
+  nzResidentParameters,
+  nzSkilledParameters,
+} from '@uk-immigration/policy-data/new-zealand';
 import { en as nzEn, zhCN as nzZh } from '../i18n/countries/new-zealand';
 import { machineEn, machineZh } from '../i18n/machine';
 import { MAX_DATE, validDate } from './dates';
@@ -85,6 +88,7 @@ const say = (key: string, locale: Locale): string =>
 const hintDates = {
   '{approvedBefore}': nzResidentParameters.commitmentApprovedBefore.value,
   '{suspendedFrom}': nzResidentParameters.commitmentSuspendedFrom.value,
+  '{greenListFrom}': nzSkilledParameters.greenListChangeFrom.value,
 };
 const withDates = (text: string | undefined) =>
   text &&

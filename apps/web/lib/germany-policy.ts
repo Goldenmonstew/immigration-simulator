@@ -153,6 +153,22 @@ export const germanyPolicy = withPolicySources({
       sources: v.protectionNoticeFrom.sources,
     },
     {
+      date: v.monthlyNeedsCarriedOverFrom.value,
+      title: t('de.policy.needsChange'),
+      titleEn: t('de.policy.needsChange', 'en'),
+      summary: t('de.policy.needsSummary'),
+      summaryEn: t('de.policy.needsSummary', 'en'),
+      sources: [
+        ...v.monthlyNeedsThrough.sources,
+        {
+          srcId: 'SRC-426',
+          locator:
+            'SGB XII § 28a Abs. 1 (BGBl. 2026 I Nr. 393 Art. 10 Nr. 2, p21)',
+        },
+        ...v.monthlyNeedsCarriedOverFrom.sources,
+      ],
+    },
+    {
       date: v.pensionCeiling2027From.value,
       title: t('de.policy.pay2027Change'),
       titleEn: t('de.policy.pay2027Change', 'en'),

@@ -1,4 +1,19 @@
-import type { Parameter, ParameterSet } from '../types';
+import type { Parameter, ParameterSet, SourceRef } from '../types';
+
+// The 2027 amounts. No Budget Act was passed for 2027, so Ley 31/2022 and its
+// IPREM carry over.
+const smi2027: SourceRef = {
+  srcId: 'SRC-840',
+  locator: 'RD 1013/2026 arts. 1, 3.1 (p2), DF tercera (p4)',
+};
+const pension2027: SourceRef = {
+  srcId: 'SRC-841',
+  locator: 'RDL 46/2026 art. 2.5 (p6), DF tercera (p10)',
+};
+const budgetCarriedOver: SourceRef = {
+  srcId: 'SRC-841',
+  locator: 'RDL 46/2026 preámbulo I (p1): prórroga de la Ley 31/2022',
+};
 
 // Spain pilot (phase 18, task 63): Reglamento de extranjería (RD 1155/2024,
 // SRC-083) and Código Civil (SRC-084).
@@ -153,6 +168,7 @@ const nationalityValues = {
         srcId: 'SRC-335',
         locator: 'Instituto Cervantes Bruselas, Precio del examen CCSE',
       },
+      { srcId: 'SRC-843', locator: 'Prueba CCSE, convocatorias de 2027' },
     ],
   },
   nationalityCcseRetakeMonths: {
@@ -167,13 +183,19 @@ const nationalityValues = {
   },
   nationalityDeleSpainFee: {
     value: 138,
-    sources: [{ srcId: 'SRC-336', locator: 'DELE 2026 p4 España/A2' }],
+    sources: [
+      { srcId: 'SRC-336', locator: 'DELE 2026 p4 España/A2' },
+      { srcId: 'SRC-843', locator: 'DELE A2, convocatorias de 2027' },
+    ],
   },
-  nationalityExamPriceYear: {
-    value: '2026',
+  // The two exam fees above are published for sittings in these years.
+  nationalityExamPriceYears: {
+    value: ['2026', '2027'],
     sources: [
       { srcId: 'SRC-336', locator: 'DELE 2026 p4 España/A2' },
       { srcId: 'SRC-335', locator: 'Precio de la prueba CCSE' },
+      { srcId: 'SRC-843', locator: 'DELE A2, convocatorias de 2027' },
+      { srcId: 'SRC-843', locator: 'Prueba CCSE, convocatorias de 2027' },
     ],
   },
   nationalityDeclarationDays: {
@@ -260,22 +282,16 @@ const residenceValues = {
       { srcId: 'SRC-083', locator: 'art. 176.a, including 1.º (p128)' },
     ],
   },
+  // Amounts by calendar year. A year without an entry is unpublished.
   ipremMonthly: {
-    value: 600,
+    value: { '2026': 600, '2027': 600 },
     sources: [
-      {
-        srcId: 'SRC-326',
-        locator: 'Ley 31/2022 DA 90.a–c; SEPE Valores mensuales y anuales',
-      },
-    ],
-  },
-  ipremYear: {
-    value: 2026,
-    sources: [
+      { srcId: 'SRC-326', locator: 'Ley 31/2022 DA 90.a–c' },
       {
         srcId: 'SRC-326',
         locator: 'SEPE Cuantías anuales, Valores mensuales y anuales, 2026',
       },
+      budgetCarriedOver,
     ],
   },
   familyResourceFactors: {
@@ -286,13 +302,16 @@ const residenceValues = {
     value: 6,
     sources: [{ srcId: 'SRC-083', locator: 'art. 67.1.d (p56)' }],
   },
+  // The guaranteed IMV income of one person equals the annual non-contributory
+  // pension (Ley 19/2021 art. 13.2.a).
   imvAnnualIndividual: {
-    value: 8803.2,
+    value: { '2026': 8803.2, '2027': 10045 },
     sources: [
       {
         srcId: 'SRC-337',
         locator: 'Ley 19/2021 art. 13.2; RDL 3/2026 art. 2.5, DF 4',
       },
+      pension2027,
     ],
   },
   imvReductionFactors: {
@@ -323,20 +342,18 @@ const mobilityValues = {
     ],
   },
   smiMonthly: {
-    value: 1221,
+    value: { '2026': 1221, '2027': 1286 },
     sources: [
       { srcId: 'SRC-340', locator: 'RD 126/2026 art. 1, DF tercera (2026)' },
+      smi2027,
     ],
   },
   smiAnnual: {
-    value: 17094,
+    value: { '2026': 17094, '2027': 18004 },
     sources: [
       { srcId: 'SRC-340', locator: 'RD 126/2026 art. 3.1, DF tercera (2026)' },
+      smi2027,
     ],
-  },
-  smiYear: {
-    value: 2026,
-    sources: [{ srcId: 'SRC-340', locator: 'RD 126/2026 DF tercera' }],
   },
   employerSmiFactors: {
     value: { single: 0.5, pair: 1, pairSize: 2, extra: 0.25 },
@@ -362,6 +379,33 @@ const mobilityValues = {
     sources: [{ srcId: 'SRC-083', locator: 'art. 180.7 (p133)' }],
   },
 };
+
+const months = (years: number, extra = 0) => years * 12 + extra;
+// LGSS DT 7: year, contributions for retirement at 65, age without them.
+const retirementRows = (
+  [
+    [2013, months(35, 3), months(65, 1)],
+    [2014, months(35, 6), months(65, 2)],
+    [2015, months(35, 9), months(65, 3)],
+    [2016, months(36), months(65, 4)],
+    [2017, months(36, 3), months(65, 5)],
+    [2018, months(36, 6), months(65, 6)],
+    [2019, months(36, 9), months(65, 8)],
+    [2020, months(37), months(65, 10)],
+    [2021, months(37, 3), months(66)],
+    [2022, months(37, 6), months(66, 2)],
+    [2023, months(37, 9), months(66, 4)],
+    [2024, months(38), months(66, 6)],
+    [2025, months(38, 3), months(66, 8)],
+    [2026, months(38, 3), months(66, 10)],
+    [2027, months(38, 6), months(67)],
+  ] as const
+).map(([year, contributionMonths, otherAgeMonths]) => ({
+  year,
+  contributionMonths,
+  ageMonths: months(65),
+  otherAgeMonths,
+}));
 
 export const spainFull2026_11 = {
   ruleSetId: 'es.current-law',
@@ -469,6 +513,12 @@ export const spainFull2026_11 = {
       value: '2025-06-16',
       sources: [{ srcId: 'SRC-325', locator: 'DF 4' }],
     },
+    // IPREM and the non-contributory pension hold until a new Budget Act
+    // passes (RDL 46/2026 preámbulo I, art. 2).
+    amounts2027From: {
+      value: '2027-01-01',
+      sources: [smi2027, pension2027, budgetCarriedOver],
+    },
     tieRenewal: {
       value: { age: 30, olderYears: 10, earlyMonths: 2, lateMonths: 3 },
       sources: [{ srcId: 'SRC-083', locator: 'arts. 178.1–3, 185.1–3' }],
@@ -530,19 +580,14 @@ export const spainFull2026_11 = {
       },
       sources: [{ srcId: 'SRC-327', locator: 'art. 10.2–5' }],
     },
+    // By the year work stops: retirement at `ageMonths` with at least
+    // `contributionMonths` of contributions, otherwise at `otherAgeMonths`.
+    // The last row applies from that year on.
     retirementTable: {
-      value: {
-        year: 2026,
-        contributionMonths: 459,
-        ageMonths: 780,
-        otherAgeMonths: 802,
-      },
+      value: retirementRows,
       sources: [
-        {
-          srcId: 'SRC-344',
-          locator:
-            'Jubilación ordinaria, Edad, 2026: 38 años y 3 meses, 65 años o 66 años y 10 meses',
-        },
+        { srcId: 'SRC-842', locator: 'LGSS DT 7, cuadro' },
+        { srcId: 'SRC-344', locator: 'Jubilación ordinaria, Edad, cuadro' },
       ],
     },
     euDocument: {
@@ -565,4 +610,6 @@ export const spainFull2026_11 = {
       sources: [{ srcId: 'SRC-327', locator: 'art. 15.9' }],
     },
   },
-} satisfies ParameterSet;
+} satisfies ParameterSet<
+  number | string | string[] | Record<string, number> | Record<string, number>[]
+>;

@@ -80,6 +80,20 @@ export function poverty(household?: UsHousehold): number | undefined {
   return first + (household.size - 1) * additional;
 }
 
+/** Adds a notice and its sources to a check. The answer stays the same. */
+export function withNotice(
+  request: UsFullRequest,
+  check: UsFullCheck,
+  [zh, en]: [zh: string, en: string],
+  sources: SourceRef[],
+): UsFullCheck {
+  return {
+    ...check,
+    explanation: check.explanation + textFor(request)(zh, ` ${en}`),
+    sources: [...check.sources, ...sources],
+  };
+}
+
 export function checksFor(request: UsFullRequest) {
   const L = textFor(request);
   return (

@@ -4,6 +4,7 @@ import {
   japanRevocation2027_04,
 } from '@uk-immigration/policy-data';
 import { expect, test } from 'vitest';
+import { expectSameFigures } from './helpers';
 
 const from = japanFamilyStay2027_04.effectiveFrom.value;
 const before = '2027-03-31';
@@ -171,7 +172,10 @@ test.each([
           },
         }).columns;
         const [path] = column.pathways;
-        const [sponsor, transition] = path.checks;
+        const [sponsor] = path.checks;
+        const transition = path.checks.find(
+          ({ id }) => id === 'jp.family-stay.pending-transition',
+        );
         expect(sponsor.status).toBe('MET');
         const needsConfirmation = crossesCommencement;
         const pendingDetail =
@@ -192,9 +196,9 @@ test.each([
             pendingDetails: [pendingDetail],
           });
           expect(
-            transition.explanation.startsWith('The application was filed'),
+            transition!.explanation.startsWith('The application was filed'),
           ).toBe(dateMatches && pending === true);
-          expect(transition.explanation).toContain(simulationDate);
+          expect(transition!.explanation).toContain(simulationDate);
           expect(path.summary).toContain('confirmation');
           expect(path.pendingDetails).toEqual([pendingDetail]);
         } else {
@@ -275,10 +279,11 @@ test('PD-540 does not let an excluded filing-day sponsor determine an unresolved
   const path = familyPath(crossing);
   expect(path.status).toBe('UNKNOWN');
   expect(path.summary).toContain('needs confirmation');
-  expect(path.checks.map(({ status }) => status)).toEqual([
-    'NOT_MET',
-    'UNKNOWN',
-  ]);
+  expect(
+    path.checks
+      .filter(({ kind }) => kind === 'requirement')
+      .map(({ status }) => status),
+  ).toEqual(['NOT_MET', 'UNKNOWN']);
 });
 
 test.each([
@@ -774,5 +779,58 @@ test.each(
       if (unresolvedTransition)
         expect(confirmed.checks[1].status).toBe('UNKNOWN');
     }
+  },
+);
+
+test.each([
+  ['2027-03-18', '2027-03-18', false],
+  ['2027-03-19', '2027-03-19', true],
+  // Filed before the ordinance and still pending: it has no transitional rule (PD-699).
+  ['2027-03-18', after, false],
+] as const)(
+  'SRC-849: a Dependent application filed on %s, seen on %s, lists documents from the dependent and the sponsor (%s)',
+  (applicationDate, simulationDate, listed) => {
+    const pending = simulationDate >= from;
+    const request = {
+      ...base,
+      applicationDate,
+      simulationDate,
+      familyStay: {
+        selected: true,
+        sponsorStatus: 'transfer',
+        sponsorStatusOn: applicationDate,
+        ...(pending && {
+          pending,
+          pendingOn: simulationDate,
+          pendingForFilingOn: applicationDate,
+        }),
+      },
+    } satisfies JpFullRequest;
+    const path = familyPath(request);
+    // The documents do not change the assessment.
+    expect(path.status).toBe(pending ? 'UNKNOWN' : 'MET');
+    expect(path.checks[0]).toMatchObject({
+      id: 'jp.family-stay.sponsor-status',
+      status: 'MET',
+    });
+    const documents = path.checks.find(
+      ({ id }) => id === 'jp.family-stay.documents',
+    );
+    expect(documents !== undefined).toBe(listed);
+    if (documents) {
+      expect(documents).toMatchObject({ kind: 'information', status: 'MET' });
+      expect(documents.explanation).toContain(
+        'both the dependent and the sponsor submit documents',
+      );
+      expect(documents.sources.map(({ srcId }) => srcId)).toEqual([
+        'SRC-849',
+        'SRC-849',
+        'SRC-850',
+      ]);
+    }
+    expectSameFigures(
+      evaluateJapanFull({ ...request, locale: 'zh-CN' }),
+      evaluateJapanFull(request),
+    );
   },
 );

@@ -594,7 +594,8 @@ export const caFormZh = {
   'ca.field.adults': '成年人数',
   'ca.field.children': '儿童人数',
   'ca.field.eligibleCanadianIncome': '合资格的加拿大收入（CAD）',
-  'ca.field.eligibleCanadianAssets': '在加拿大的合资格资产（CAD）',
+  'ca.field.eligibleCanadianAssets':
+    '在加拿大的合资格资产总额（CAD，网站会按承诺年数平摊到每年）',
   'ca.field.resourcesSustainable': '资源可持续',
   'ca.field.intakeExemptionConfirmed': '收件限额豁免已确认',
   'ca.field.intakeCapacityConfirmed': '收件名额已确认',
@@ -1510,7 +1511,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
   'ca.field.adults': 'Adults',
   'ca.field.children': 'Children',
   'ca.field.eligibleCanadianIncome': 'Eligible Canadian income (CAD)',
-  'ca.field.eligibleCanadianAssets': 'Eligible assets in Canada (CAD)',
+  'ca.field.eligibleCanadianAssets':
+    'Total eligible assets in Canada (CAD; divided here by the years of the undertaking)',
   'ca.field.resourcesSustainable': 'Resources are sustainable',
   'ca.field.intakeExemptionConfirmed': 'Intake cap exemption confirmed',
   'ca.field.intakeCapacityConfirmed': 'Intake place confirmed',

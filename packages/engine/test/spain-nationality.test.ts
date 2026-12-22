@@ -635,12 +635,18 @@ describe('Spanish nationality by residence', () => {
     expect(
       row('N16', { ...unpaid, deleEvidence: 'dele', deleLevel: 'B1' }).title,
     ).toContain('85 EUR');
-    expect(
+    // The 2027 sittings cost the same (SRC-843); later prices are unpublished.
+    const sitting = (date: string) =>
       row('N16', {
         ...unpaid,
-        examBooking: { ...unpaid.examBooking, date: '2027-01-01' },
-      }).status,
-    ).toBe('UNKNOWN');
+        examBooking: { ...unpaid.examBooking, date },
+      });
+    for (const date of ['2026-12-31', '2027-01-01', '2027-12-31'])
+      expect(sitting(date).title, date).toContain('223 EUR');
+    expect(sitting('2028-01-01')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-690'],
+    });
     expect(
       row('N16', {
         ...unpaid,

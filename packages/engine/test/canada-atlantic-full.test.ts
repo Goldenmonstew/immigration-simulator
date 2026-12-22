@@ -458,8 +458,23 @@ describe('Atlantic Immigration Program', () => {
     expect(rule(59, { funds: undefined, workingInCanada: true }).status).toBe(
       'UNKNOWN',
     );
-    expect(
-      rule(59, { applicationDate: '2027-01-01', funds }).pendingDetails,
-    ).toContain('PD-248');
+    // The July 29, 2025 table has no end date: it applies until IRCC updates it.
+    const on = (applicationDate: string, availableAtApplication = 11126) =>
+      rule(59, {
+        applicationDate,
+        funds: { ...funds, availableAtApplication },
+      });
+    expect(on('2025-07-28')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-248'],
+    });
+    for (const date of ['2025-07-29', '2026-12-31', '2027-01-01', '2028-06-30'])
+      expect([on(date).status, on(date, 11125).status], date).toEqual([
+        'MET',
+        'NOT_MET',
+      ]);
+    expect(on('2027-01-01').explanation).toContain(
+      'updated 2025-07-29, requires CAD 11126; a newer IRCC table',
+    );
   });
 });

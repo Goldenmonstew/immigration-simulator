@@ -52,7 +52,7 @@ export const germanyRules: RuleMeta[] = [
     [
       aufenthG('§§ 2 Abs. 3, 5 Abs. 1 Nr. 1, 9 Abs. 2; 9c'),
       ref('SRC-415', 'Voraussetzungen / Erforderliche Unterlagen'),
-      ...full.monthlyNeeds2026.sources,
+      ...full.monthlyNeeds.sources,
       ref('SRC-435', '1 C 21.09, Leitsätze; 1 C 12.10, Leitsatz'),
     ],
     ['PD-341', 'PD-342'],
@@ -466,8 +466,9 @@ export const germanyRules: RuleMeta[] = [
     [
       stAG('§ 10 Abs. 1 Satz 1 Nr. 3a–c; § 40a'),
       ref('SRC-106', 'Nr. 10.1.3 Rdn. 61–121'),
+      ...full.monthlyNeeds.sources,
     ],
-    ['PD-358'],
+    ['PD-341', 'PD-358'],
   ),
   rule(
     'DE-C50',

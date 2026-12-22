@@ -225,6 +225,8 @@ export function insuranceMet(
 export function grContext(
   locale?: Locale,
   investorQuestions?: Set<InvestorQuestion>,
+  /** The day the assessment is made, when a later filing date is projected. */
+  assessedOn?: IsoDate,
 ) {
   const L = textFor({ locale });
   const calendarChanges = new Set<IsoDate>();
@@ -286,6 +288,7 @@ export function grContext(
     check,
     L,
     investorQuestions,
+    assessedOn,
     whenDue,
     filingDates,
     filingYear,

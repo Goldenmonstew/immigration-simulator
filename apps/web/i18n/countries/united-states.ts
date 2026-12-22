@@ -27,7 +27,7 @@ export const zhCN = {
     '按 N-400 收件日适用新版考试：题库 {bank} 题，问 {asked} 题，答对 {correct} 题通过。之前收件的申请沿用旧版考试。',
   'us.policy.change.poverty': '2026 年贫困线生效',
   'us.policy.change.poverty.summary':
-    '费用减免按新的贫困线核对；I-864 自 {i864} 起使用 2026 年标准。',
+    '费用减免按递交时有效的贫困线核对，2026 年表确认用到 {reliefThrough}。I-864 自 {i864} 起用 2026 年表，至少用到 {i864Through}。之后递交的看 2027 年新表。',
   'us.policy.change.hr1': 'H.R. 1 附加费调整',
   'us.policy.change.hr1.summary':
     '庇护、工卡、TPS、假释和 I-94 等附加费按生效日适用新费率。',
@@ -44,6 +44,9 @@ export const zhCN = {
   'us.policy.change.selective': 'Selective Service 改为自动登记',
   'us.policy.change.selective.summary':
     '该日起，年满 {startAge} 岁、未满 {endAge} 岁的男性由 Selective Service 自动登记，此前须由本人登记。USCIS 怎样认定此前记录为未登记的人，尚未公布。',
+  'us.policy.change.n400Form': 'N-400 只收新版表格',
+  'us.policy.change.n400Form.summary':
+    '该日起 USCIS 只收 {current} 版 N-400，此前也可用 {previous} 版。纸质件看邮戳日期，网上递交看提交日期。',
   'us.policy.minAge': '年龄下限',
   'us.policy.minLprYears': '永居年数下限',
   'us.policy.periodStart': '开始日',
@@ -121,7 +124,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The new test applies by N-400 receipt date: a bank of {bank} questions, {asked} asked and {correct} correct answers to pass. Earlier receipts keep the previous test.',
   'us.policy.change.poverty': '2026 poverty guidelines take effect',
   'us.policy.change.poverty.summary':
-    'Fee relief uses the new guidelines. Form I-864 uses the 2026 figures from {i864}.',
+    'Fee relief uses the guidelines in effect at filing. The 2026 table is confirmed through {reliefThrough}. Form I-864 uses the 2026 table from {i864} through at least {i864Through}. For later filings, check the 2027 table.',
   'us.policy.change.hr1': 'H.R. 1 fee adjustment',
   'us.policy.change.hr1.summary':
     'New amounts apply from the effective date to asylum, work permit, TPS, parole and I-94 fees.',
@@ -139,6 +142,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Selective Service registration becomes automatic',
   'us.policy.change.selective.summary':
     'From this date, the Selective Service System registers men aged at least {startAge} and under {endAge} automatically. Until then, they had to register themselves. USCIS has not said how it treats men already recorded as unregistered.',
+  'us.policy.change.n400Form': 'New edition of Form N-400 required',
+  'us.policy.change.n400Form.summary':
+    'From this date, USCIS accepts only the {current} edition of Form N-400. Until then the {previous} edition is also accepted. The postmark date counts for paper filings and the submission date for online filings.',
   'us.policy.minAge': 'Minimum age',
   'us.policy.minLprYears': 'Minimum years as a permanent resident',
   'us.policy.periodStart': 'Start',

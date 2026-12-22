@@ -4,6 +4,7 @@ import {
   ptAmendedNationalityRegulation,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
+  ptLapsedCard,
   ptLongTermProcedure,
   ptPermanentProcedure,
   type PtFreeMovementEvidence,
@@ -267,7 +268,10 @@ const investmentKinds = [
 const investmentOption = group(
   'investmentOption',
   [
-    choice('investmentKind', investmentKinds, { name: 'kind' }),
+    choice('investmentKind', investmentKinds, {
+      name: 'kind',
+      hint: 'investmentKind',
+    }),
     integer('jobs', { when: on('kind', 'jobs') }),
     bool('lowDensity', { when: on('kind', 'jobs', 'research', 'culture') }),
     number('eur', {
@@ -327,7 +331,7 @@ export type PtPath = readonly string[];
 
 export interface PortugalSection {
   // The first two steps show their questions without collapsible sections.
-  id: PtSectionId | 'basics' | 'history';
+  id: PtSectionId | 'basics' | 'history' | 'receipt';
   path: PtPath;
   fields: PortugalField[];
   show?: (draft: PtSectionDraft) => boolean;
@@ -398,6 +402,26 @@ function usesAccommodation(draft: PtSectionDraft) {
   );
 }
 
+// Whether the time since a temporary card ended may count depends on its
+// renewal. The renewal step asks for the same receipt.
+function asksPendingRenewal(draft: PtSectionDraft, editing: boolean) {
+  const { operation } = draft.investment;
+  return (
+    !draft.targets.includes('renewal') &&
+    draft.targets.some(
+      (target) =>
+        target === 'naturalisation' ||
+        target === 'permanent' ||
+        target === 'long-term' ||
+        // Conversion reads the permanent residence assessment. The ARI
+        // procedure question is on a later page.
+        (target === 'investment' &&
+          (operation === 'convert' || (editing && operation === undefined))),
+    ) &&
+    ptLapsedCard(draft) !== undefined
+  );
+}
+
 export interface PortugalStep {
   title: Extract<keyof typeof ptFormZh, `pt.form.step${string}`>;
   show: (draft: PtSectionDraft) => boolean;
@@ -413,7 +437,19 @@ export const portugalSteps: PortugalStep[] = [
   {
     title: 'pt.form.step1',
     show: (draft) => draft.targets.some((target) => target !== 'partner'),
-    sections: [{ id: 'history', path: [], fields: historyFields }],
+    sections: [
+      { id: 'history', path: [], fields: historyFields },
+      {
+        id: 'receipt',
+        path: ['renewal'],
+        fields: [
+          date('receiptIssuedOn', {
+            hint: 'receiptIssuedOn',
+            show: asksPendingRenewal,
+          }),
+        ],
+      },
+    ],
   },
   {
     title: 'pt.form.step2',

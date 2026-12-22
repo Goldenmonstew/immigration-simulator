@@ -18,6 +18,11 @@ const ceiling2027: SourceRef = {
   srcId: 'SRC-425',
   locator: 'SVBezGrV 2027 § 5 Abs. 1 Nr. 1, § 6 (p2)',
 };
+// The 2026 amounts of the standard needs carry over to 2028-06-30.
+const needsCarriedOver: SourceRef = {
+  srcId: 'SRC-426',
+  locator: 'SGB XII § 134 Abs. 1–2 (BGBl. 2026 I Nr. 393 Art. 10 Nr. 6, p22)',
+};
 
 export const germany2026_11 = {
   asOf: '2026-11-22',
@@ -272,7 +277,9 @@ export const germanyFull2026_11 = {
   asOf: '2026-12-21',
   values: {
     ...germany2026_11.values,
-    monthlyNeeds2026: {
+    // Standard needs (Regelbedarfsstufen 1 to 6) in the household budget, for
+    // the days from monthlyNeedsFrom to monthlyNeedsThrough.
+    monthlyNeeds: {
       value: {
         single: 563,
         partner: 506,
@@ -285,6 +292,21 @@ export const germanyFull2026_11 = {
         {
           srcId: 'SRC-426',
           locator: 'RBSFV 2026 §§ 1–2; BMAS, Regelbedarf im Jahr 2026',
+        },
+        needsCarriedOver,
+      ],
+    },
+    monthlyNeedsFrom: {
+      value: '2026-01-01',
+      sources: [{ srcId: 'SRC-426', locator: 'RBSFV 2026 § 2' }],
+    },
+    monthlyNeedsThrough: { value: '2028-06-30', sources: [needsCarriedOver] },
+    monthlyNeedsCarriedOverFrom: {
+      value: '2026-12-22',
+      sources: [
+        {
+          srcId: 'SRC-426',
+          locator: 'BGBl. 2026 I Nr. 393 Art. 18 Abs. 2 Nr. 2 (p25)',
         },
       ],
     },
@@ -299,10 +321,6 @@ export const germanyFull2026_11 = {
       ],
     },
     pensionCeiling2027From: { value: '2027-01-01', sources: [ceiling2027] },
-    monthlyNeedsYear: {
-      value: '2026',
-      sources: [{ srcId: 'SRC-426', locator: 'RBSFV 2026 § 2' }],
-    },
     basicGerman: {
       value: 'A1',
       sources: [aufenthG('§ 2 Abs. 9; § 18c Abs. 2 Satz 1', '2')],

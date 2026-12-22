@@ -11,7 +11,7 @@ import {
   src,
   time,
 } from './portugal-full-common';
-import type { PtFullContext } from './portugal-full-common';
+import type { PtFullContext, Verdict } from './portugal-full-common';
 import {
   aimaFees,
   compliance,
@@ -37,6 +37,51 @@ const investmentLaw = () =>
     'https://files.diariodarepublica.pt/1s/2023/10/19400/0000200050.pdf',
   );
 
+const reform = p.ariApprovedReform.value;
+
+/** What the 2027 budget would change, told from the day parliament passed it. */
+function reformNote({ at, L }: PtFullContext, zh: string, en: string) {
+  return at < reform.approvedOn
+    ? ''
+    : L(
+        `议会已通过的 2027 年预算法还没有签署公布，不是现行法律；它规定 ${reform.filedAfter} 之后递交的申请，${zh}。`,
+        ` The 2027 budget passed by parliament has not been signed into law or published, so it is not in force. For applications filed after ${reform.filedAfter}, ${en}.`,
+      );
+}
+
+/**
+ * An option that budget would change, explained after the rule in force. That
+ * rule decides until the budget is published. For an application filed after
+ * its date, an answer the new text would change stays open (PD-584), and the
+ * explanation opens with the reason.
+ */
+function unlessReformed(
+  ctx: PtFullContext,
+  current: Verdict,
+  approved: Verdict,
+  detail: string,
+  zh: string,
+  en: string,
+) {
+  const { at, L } = ctx;
+  const open = at > reform.filedAfter && approved !== current;
+  const note = reformNote(ctx, zh, en);
+  return {
+    result: open ? undefined : current,
+    pending: [open ? 'PD-584' : 'PD-393'],
+    sources: note ? p.ariApprovedReform.sources : [],
+    detail:
+      (open
+        ? L(
+            '现行规定与议会已通过、还没有公布的新规定，结论可能不同，公布前待确认。',
+            'The rule in force and the change parliament has passed but not yet published can give different answers, so this stays open until it is published. ',
+          )
+        : '') +
+      detail +
+      note,
+  };
+}
+
 function investmentOption(
   ctx: PtFullContext,
   investment: Exclude<PtInvestment, { kind: 'legacy' }>,
@@ -50,22 +95,50 @@ function investmentOption(
         : kind === 'research'
           ? p.ariResearchEur
           : p.ariCultureEur;
+    const lowDensity = (floor: number) =>
+      Math.round(floor * (1 - p.ariLowDensity.value.reduction));
     const floor = parameter.value;
-    const reduced = Math.round(floor * (1 - p.ariLowDensity.value.reduction));
+    const reduced = lowDensity(floor);
     const reported = kind === 'jobs' ? investment.jobs : investment.eur;
-    const minimum = compare(
-      reported,
-      (n) => n >= (investment.lowDensity ? reduced : floor),
-    );
-    const applies =
+    const reaches = (floor: number) =>
       investment.lowDensity === undefined &&
       reported !== undefined &&
-      reported >= reduced &&
+      reported >= lowDensity(floor) &&
       reported < floor
         ? undefined
-        : minimum;
+        : compare(
+            reported,
+            (n) => n >= (investment.lowDensity ? lowDensity(floor) : floor),
+          );
     const qualification =
       kind === 'jobs' ? true : investment.recipientQualified;
+    const current = all(reaches(floor), qualification);
+    const unit = kind === 'jobs' ? '' : 'EUR ';
+    const detail = L(
+      `标准门槛 ${unit}${floor}；经确认的低密度地区门槛 ${unit}${reduced}。`,
+      `Standard minimum: ${unit}${floor}. Confirmed low-density minimum: ${unit}${reduced}.`,
+    );
+    const answer =
+      kind === 'research'
+        ? unlessReformed(
+            ctx,
+            current,
+            all(reaches(reform.researchEur), qualification),
+            detail,
+            `科研门槛降到 EUR ${reform.researchEur}，低密度地区 EUR ${lowDensity(reform.researchEur)}`,
+            `the research minimum falls to EUR ${reform.researchEur}, or EUR ${lowDensity(reform.researchEur)} in low-density areas`,
+          )
+        : kind === 'culture'
+          ? unlessReformed(
+              ctx,
+              current,
+              // A recipient outside today's list may be one of the new ones.
+              all(reaches(floor), qualification || undefined),
+              detail,
+              '文化投资的金额不变，也可以投给有公益资格（utilidade pública）的私人协会',
+              'the cultural amount stays the same, and private associations with public-utility status can receive it too',
+            )
+          : { result: current, pending: ['PD-393'], sources: [], detail };
     const names =
       kind === 'jobs'
         ? ['D06A', '创造就业', 'Job creation']
@@ -76,10 +149,9 @@ function investmentOption(
               '艺术或文化遗产投资',
               'Art or cultural-heritage investment',
             ];
-    const unit = kind === 'jobs' ? '' : 'EUR ';
     return check(
       names[0],
-      all(applies, qualification),
+      answer.result,
       names[1],
       names[2],
       [
@@ -87,33 +159,49 @@ function investmentOption(
         ...p.ariLowDensity.sources,
         residenceReg('DR 84/2007 arts. 65-A, 65-D'),
         src('SRC-490', 'Portaria 208/2017 arts. 1–2 and annex'),
+        ...answer.sources,
       ],
-      ['PD-393'],
-      L(
-        `标准门槛 ${unit}${floor}；经确认的低密度地区门槛 ${unit}${reduced}。`,
-        `Standard minimum: ${unit}${floor}. Confirmed low-density minimum: ${unit}${reduced}.`,
-      ),
+      answer.pending,
+      answer.detail,
     );
   }
   if (kind === 'fund') {
     const fund = p.ariFund.value;
-    return check(
-      'D06D',
+    const current = all(
+      compare(investment.eur, (n) => n >= fund.eur),
+      compare(investment.maturityYears, (n) => n >= fund.maturityYears),
+      compare(investment.portugalShare, (n) => n >= fund.portugalShare),
+      investment.portugueseLaw,
+      compare(ctx.req.investment?.realEstateExposure, (value) => !value),
+    );
+    const answer = unlessReformed(
+      ctx,
+      current,
+      // How the fund pays the companies is not asked while this is not law.
       all(
-        compare(investment.eur, (n) => n >= fund.eur),
-        compare(investment.maturityYears, (n) => n >= fund.maturityYears),
-        compare(investment.portugalShare, (n) => n >= fund.portugalShare),
-        investment.portugueseLaw,
-        compare(ctx.req.investment?.realEstateExposure, (value) => !value),
+        current,
+        compare(investment.portugalShare, (n) => n >= reform.fundPortugalShare),
+        undefined,
       ),
-      '葡萄牙非房地产集合投资',
-      'Non-real-estate collective investment governed by Portuguese law',
-      [...p.ariFund.sources, residenceReg('DR 84/2007 art. 65-D(9)')],
-      ['PD-393'],
       L(
         `转资至少 EUR ${fund.eur}，投资时剩余期限至少 ${fund.maturityYears} 年，至少 ${fund.portugalShare * 100}% 投向葡萄牙注册公司。`,
         `Transfer at least EUR ${fund.eur}; maturity at investment must be at least ${fund.maturityYears} years and at least ${fund.portugalShare * 100}% must be invested in Portuguese-registered companies.`,
       ),
+      `基金至少 ${reform.fundPortugalShare * 100}% 的投资须以增资或准资本方式投给总部在葡萄牙的公司`,
+      `at least ${reform.fundPortugalShare * 100}% of the fund’s investments must go to companies based in Portugal as new capital or quasi-capital`,
+    );
+    return check(
+      'D06D',
+      answer.result,
+      '葡萄牙非房地产集合投资',
+      'Non-real-estate collective investment governed by Portuguese law',
+      [
+        ...p.ariFund.sources,
+        residenceReg('DR 84/2007 art. 65-D(9)'),
+        ...answer.sources,
+      ],
+      answer.pending,
+      answer.detail,
     );
   }
   if (kind === 'company') {
@@ -452,6 +540,11 @@ export function investmentResidence(
         : undefined;
   const invested = compare(e?.investedOn, (date) => date <= at);
   const newRegime = at >= p.ariInvestmentReform.value;
+  const social = reformNote(
+    ctx,
+    `还可以投资社会设施，EUR ${reform.socialFacilitiesEur}，没有低密度减免；问卷暂时不列这一类`,
+    `investing EUR ${reform.socialFacilitiesEur} in social facilities also qualifies, with no low-density reduction; the questionnaire does not list that option yet`,
+  );
   const sponsorGrant =
     e?.sponsorAriValid === true
       ? true
@@ -578,8 +671,13 @@ export function investmentResidence(
                       undefined,
                       '合资格投资方式',
                       'Qualifying investment option',
-                      [investmentLaw()],
-                      ['PD-393', 'PD-394'],
+                      [
+                        investmentLaw(),
+                        ...(social ? p.ariApprovedReform.sources : []),
+                      ],
+                      ['PD-393', 'PD-394', ...(social ? ['PD-584'] : [])],
+                      undefined,
+                      social,
                     ),
                   ]),
             ]),

@@ -173,7 +173,8 @@ test.each([undefined, false, true] as const)(
 test.each(['onshore', 'offshore'] as const)(
   'the %s standard partner tariff confirmation follows the actual combined lodgement',
   (stream) => {
-    const date = '2026-12-01';
+    // The last day before the next fee indexation still asks for it.
+    const date = '2027-06-30';
     const onshore = stream === 'onshore';
     const field = onshore
       ? 'partnerOnshoreStandardFeeConfirmedOn'
@@ -205,7 +206,7 @@ test.each(['onshore', 'offshore'] as const)(
     ] as const) {
       const current: AustraliaDraft = {
         ...edited,
-        simulationDate: '2026-12-03',
+        simulationDate: '2027-07-02',
         partnerApplication: { lodged, stream: selectedStream },
       };
       form(current);
@@ -227,7 +228,8 @@ test.each(['onshore', 'offshore'] as const)(
     );
     for (const current of [
       { ...withOtherStream, pathway: 'AU-RRV' as const },
-      { ...edited, fees: { ...edited.fees, [field]: '2026-12-02' } },
+      // A date from the next fee indexation on confirms nothing.
+      { ...edited, fees: { ...edited.fees, [field]: '2027-07-01' } },
       {
         ...edited,
         partnerApplication: { lodged: date, stream: 'onshore' as const },

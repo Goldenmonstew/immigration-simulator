@@ -21,7 +21,10 @@ const parent = nzFamilyParameters.parentSponsorship.value;
 const parentEnglish = nzFamilyParameters.parentEnglish.value;
 const english = nzFamilyParameters.familyEnglishOverall.value;
 const investor = nzFamilyParameters.activeInvestor.value;
+const riskFrom = nzFamilyParameters.investorRiskFrom.value;
 const business = nzFamilyParameters.businessInvestor.value;
+const businessFrom = nzFamilyParameters.businessInvestorChangeFrom.value;
+const businessRiskFrom = nzFamilyParameters.businessInvestorRiskFrom.value;
 const religious = nzFamilyParameters.religiousWorker.value;
 const historicFees = nzFamilyParameters.familyHistoricFeeProposals.value;
 
@@ -130,6 +133,8 @@ interface ActiveInvestorAnswers {
   qualifyingPhilanthropy?: number;
   cleanFundsAndTransfer?: Assessment;
   fitAndProper?: Assessment;
+  // BN3.5(b): none of the circumstances listed, or INZ's view of the risk.
+  unacceptableRisk?: 'none' | Assessment;
   approvalInPrinciple?: string;
   allInvestmentsCompleted?: string;
   extensionGranted?: boolean;
@@ -150,6 +155,9 @@ interface BusinessAnswers {
   principalEnglish?: EnglishEvidence;
   cleanBankruptcyYears?: number;
   fitAndProper?: Assessment;
+  // BD9.70: 'declined' also covers a business offered by someone whose main
+  // business is helping people enter New Zealand.
+  unacceptableRisk?: 'none' | Assessment;
   reserveFunds?: number;
   // Non-overlapping periods of lawful paid work, with annual revenue in NZD.
   experience?: {
@@ -780,6 +788,23 @@ function activeChecks(
       ),
     );
   }
+  // BN3.5 and BN8.10(f) apply to applications made from riskFrom: not one
+  // approved in principle before then, nor a resident visa already granted.
+  const riskApplies =
+    a.goal !== 'investment-conditions' &&
+    ctx.date >= riskFrom &&
+    !(a.approvalInPrinciple && a.approvalInPrinciple < riskFrom);
+  const risk =
+    !riskApplies || a.unacceptableRisk === 'none'
+      ? true
+      : assessed(a.unacceptableRisk);
+  const riskNote =
+    risk === true
+      ? ''
+      : ctx.L(
+          `${riskFrom} 起递交的申请，INZ 认为获批会对新西兰移民法律或政策造成不可接受的风险的，必须拒签（BN3.5）。先确认没有该条列出的情形，或 INZ 已认为风险可以接受。`,
+          `For applications made from ${riskFrom}, INZ must decline if it considers that granting the visa would create an unacceptable risk to New Zealand’s immigration laws or policies (BN3.5). Confirm that none of the circumstances listed there applies, or that INZ accepts the risk. `,
+        );
   const transferTime = any(
     transferWithin(investor.transferMonths),
     all(a.extensionGranted, transferWithin(investor.extendedMonths)),
@@ -877,10 +902,18 @@ function activeChecks(
       'NZ-P9-1-FUNDS',
       '资金来源、转移与商业品格',
       'Source of funds, transfer and business conduct',
-      all(assessed(a.cleanFundsAndTransfer), assessed(a.fitAndProper)),
-      ref('BN6, BN6.5, BM1–2'),
-      '核对权属、无负担或获准的融资、合法所得与换汇转款、企业移民劳动税务合规及本人商业品格。提名的资金或资产须真实打算变现、经银行系统转入（BN8.10）并投向 BN7.10 的认可投资（BN6）。跨境来源与估值未经审验时需复核。',
-      'Verify title, encumbrances or authorised financing, lawful acquisition and banking transfer, company compliance and business conduct. Nominated funds or assets must be genuinely intended to be liquidated, transferred through the banking system (BN8.10) and invested in acceptable investments under BN7.10 (BN6). Unresolved valuation or foreign-exchange evidence requires review.',
+      all(assessed(a.cleanFundsAndTransfer), assessed(a.fitAndProper), risk),
+      [
+        ...ref('BN6, BN6.5, BM1–2'),
+        ...(riskApplies
+          ? [
+              ...source('SRC-823', 'BN3.5, p9'),
+              ...source('SRC-823', 'BN8.10(f), p11'),
+            ]
+          : []),
+      ],
+      `${riskNote}核对权属、无负担或获准的融资、合法所得与换汇转款、企业移民劳动税务合规及本人商业品格。提名的资金或资产须真实打算变现、经银行系统转入（BN8.10）并投向 BN7.10 的认可投资（BN6）。${riskApplies ? '借款只在原则批准后，因申请人无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用（BN8.10(f)）。' : ''}跨境来源与估值未经审验时需复核。`,
+      `${riskNote}Verify title, encumbrances or authorised financing, lawful acquisition and banking transfer, company compliance and business conduct. Nominated funds or assets must be genuinely intended to be liquidated, transferred through the banking system (BN8.10) and invested in acceptable investments under BN7.10 (BN6). ${riskApplies ? 'Borrowed funds are accepted only after approval in principle, where a change outside your control means selling the nominated assets is no longer viable or practical (BN8.10(f)). ' : ''}Unresolved valuation or foreign-exchange evidence requires review.`,
       'PD-228',
     ),
     c(
@@ -906,20 +939,31 @@ function activeChecks(
   ];
 }
 
-function businessExperience(segments: BusinessAnswers['experience']) {
+// BD2.25(d)–(f): 30-hour weeks, with part-time work in proportion. For a work
+// visa applied for from businessFrom, BD2.25(b) takes an owner's experience
+// from BD9.60, self-employment that is full time; whether part-time ownership
+// still counts in proportion is not stated (PD-672).
+function businessExperience(
+  segments: BusinessAnswers['experience'],
+  applied: string | undefined,
+) {
   if (!segments) return undefined;
-  const years = segments.reduce((sum, s) => {
-    const qualifies =
-      s.role === 'owner'
-        ? s.fullTimeEmployees >= business.employees ||
-          s.revenue >= business.ownerRevenue
-        : s.fullTimeEmployees >= business.employees &&
-          s.revenue >= business.managerRevenue;
-    return qualifies
-      ? sum + s.years * Math.min(s.weeklyHours / business.fullTimeHours, 1)
-      : sum;
-  }, 0);
-  return years >= business.experienceYears;
+  const enough = (partTimeOwner: boolean) =>
+    segments.reduce((sum, s) => {
+      const qualifies =
+        s.role === 'owner'
+          ? s.fullTimeEmployees >= business.employees ||
+            s.revenue >= business.ownerRevenue
+          : s.fullTimeEmployees >= business.employees &&
+            s.revenue >= business.managerRevenue;
+      const week = Math.min(s.weeklyHours / business.fullTimeHours, 1);
+      return qualifies && (partTimeOwner || s.role !== 'owner' || week === 1)
+        ? sum + s.years * week
+        : sum;
+    }, 0) >= business.experienceYears;
+  if (enough(false)) return true;
+  if (!enough(true)) return false;
+  return applied && applied < businessFrom ? true : undefined;
 }
 
 function holdsSpecificWorkVisa(
@@ -952,6 +996,24 @@ function businessChecks(ctx: NzContext, a: BusinessAnswers): CountryCheck[] {
   );
   const workDate =
     a.workApplicationDate ?? (a.stage === 'work' ? ctx.date : undefined);
+  const experience = businessExperience(a.experience, workDate);
+  const amended = !!workDate && workDate >= businessFrom;
+  const partTimeOpen = amended && !!a.experience && experience === undefined;
+  // BD2.1(c), BD9.70: for the work visa only, the resident visa instructions
+  // (BI) have no such rule.
+  const riskApplies =
+    a.stage === 'work' && !!workDate && workDate >= businessRiskFrom;
+  const risk =
+    !riskApplies || a.unacceptableRisk === 'none'
+      ? true
+      : assessed(a.unacceptableRisk);
+  const riskNote =
+    risk === true
+      ? ''
+      : ctx.L(
+          'INZ 认为发签会对新西兰移民或雇佣法律、政策，或国际声誉造成不可接受的风险的，必须拒签（BD2.1(c)、BD9.70）。先确认 INZ 没有认定这种风险，目标企业的商机也不是由主业是协助他人入境新西兰的人提供的。',
+          'INZ must decline if it considers that granting the visa would create an unacceptable risk to New Zealand’s immigration or employment laws or policies, or to its international reputation (BD2.1(c), BD9.70). Confirm that INZ finds no such risk and that the business was not offered by someone whose main business is helping people enter New Zealand. ',
+        );
   const eligibility = all(
     atMost(
       a.workApplicationAge ?? (a.stage === 'work' ? ctx.age : undefined),
@@ -971,20 +1033,40 @@ function businessChecks(ctx: NzContext, a: BusinessAnswers): CountryCheck[] {
     atLeast(a.cleanBankruptcyYears, business.bankruptcyYears),
     assessed(a.fitAndProper),
     atLeast(a.reserveFunds, business.reserve),
-    businessExperience(a.experience),
+    experience,
     a.capitalAndOperatingPlan,
     assessed(a.targetAndDueDiligence),
+    risk,
   );
+  // BD6.1, what a new work visa holder must show, as amended from businessFrom.
+  const operating = a.stage === 'work' && ctx.date >= businessFrom;
+  const price = `NZ$${business.standardPrice.toLocaleString('en')}`;
   return [
     c(
       'NZ-P9-3-WORK',
       'Business Investor 前置工作签证',
       'Business Investor work visa',
       eligibility,
-      ref('BD2.1; BD2.20; BD2.25; BD2.30'),
-      '在工签申请日核对年龄及英语、储备金、可认可的企业主或高管经验、近年破产或商业失败、适格品格、尽调与经营计划。行业准入须经 INZ 核实。',
-      'At the work application date check age and English, reserves, qualifying owner or senior-management experience, bankruptcy or failure, business conduct, due diligence and operating plan. The nominated business requires INZ assessment.',
-      'PD-228',
+      [
+        ...ref('BD2.1; BD2.20; BD2.25; BD2.30'),
+        ...(riskApplies
+          ? [
+              ...source('SRC-825', 'BD2.1(c), p8'),
+              ...source('SRC-825', 'BD9.70, p60'),
+            ]
+          : []),
+        ...(amended
+          ? [
+              ...source('SRC-823', 'BD2.25(b), p4'),
+              ...source('SRC-823', 'BD9.60, p6'),
+              ...source('SRC-824', 'BD2.5(a), p4'),
+              ...source('SRC-823', 'BD9.85, p7'),
+            ]
+          : []),
+      ],
+      `${riskNote}${partTimeOpen ? `企业主的兼职经验能否按比例计入，条文没有写明（PD-672）。BD2.25(b) 自 ${businessFrom} 起按 BD9.60 的自雇定义核对，要求全职；BD2.25(e) 又说兼职经验可以按比例认可。` : ''}在工签申请日核对年龄及英语、储备金、可认可的企业主或高管经验、近年破产或商业失败、适格品格、尽调与经营计划。${amended ? `企业主经验须为自雇：持有该企业 ${business.ownershipPercent}% 以上股权，并全职参与经营管理，被动或投机性的参与不算（BD9.60）。目标企业不能是申请人或家人已经持有的，间接持有也算（BD2.5(a)(viii)、BD9.85）。` : ''}行业准入须经 INZ 核实。`,
+      `${riskNote}${partTimeOpen ? `The instructions do not say whether an owner’s part-time experience still counts in proportion (PD-672). From ${businessFrom} BD2.25(b) checks it against the definition of self-employment in BD9.60, which is full time, while BD2.25(e) says part-time experience may be recognised in proportion. ` : ''}At the work application date check age and English, reserves, qualifying owner or senior-management experience, bankruptcy or failure, business conduct, due diligence and operating plan. ${amended ? `Owner experience must be self-employment: holding ${business.ownershipPercent}% or more of the business and working full time in managing and running it; passive or speculative involvement does not count (BD9.60). The nominated business must not already be owned by the applicant or a family member, even indirectly (BD2.5(a)(viii), BD9.85). ` : ''}The nominated business requires INZ assessment.`,
+      partTimeOpen ? 'PD-672' : 'PD-228',
     ),
     c(
       'NZ-P9-3',
@@ -999,9 +1081,13 @@ function businessChecks(ctx: NzContext, a: BusinessAnswers): CountryCheck[] {
         a.retainedOwnershipAndSameApprovedBusiness,
         any(standard, fast),
       ),
-      ref('BI2.1(a)(i)–(iii), BI2.5, BI2.10, BI4.1'),
-      `申请居民签时须持有 Business Investor 工签，保留获批持股比例并亲自经营同一企业。收购额扣除地产。加速轨仍须总共经营 ${business.standardMonths} 个月并在随后 ${business.proofMonths} 个月内交证。`,
-      `Hold the work visa at residence application, retain the approved share and actively operate the same business. Exclude real estate. The fast track still requires ${business.standardMonths} total operating months and proof within the following ${business.proofMonths} months.`,
+      [
+        ...ref('BI2.1(a)(i)–(iii), BI2.5, BI2.10, BI4.1'),
+        ...source('SRC-825', 'BI5, p43'),
+        ...(operating ? source('SRC-823', 'BD6.1(a), p5') : []),
+      ],
+      `申请居民签时须持有 Business Investor 工签，保留获批持股比例并亲自经营同一企业。收购额扣除地产。加速轨仍须总共经营 ${business.standardMonths} 个月并在随后 ${business.proofMonths} 个月内交证。${operating ? `工签获批后 ${business.operatingEvidenceMonths} 个月内还须证明（BD6.1(a)）：资本已合法转入；已按商业计划书（Business Proposal）所列价格（上下 ${business.priceTolerancePercent}%，且不低于 ${price}）买下目标企业，可以直接买，也可以通过新西兰实体买，该实体的股份须全由主申请人持有，或与同一申请的随行人共同持有；已取得所需的执业注册；已开始并亲自经营；企业有至少 ${business.employees} 个全职当量岗位，不计业主和家人。` : ''}`,
+      `Hold the work visa at residence application, retain the approved share and actively operate the same business. Exclude real estate. The fast track still requires ${business.standardMonths} total operating months and proof within the following ${business.proofMonths} months.${operating ? ` Within ${business.operatingEvidenceMonths} months of the work visa being granted, you must also show (BD6.1(a)) that the capital was lawfully transferred; that you bought the nominated business at the price in the Business Proposal (within ${business.priceTolerancePercent}%, and at least ${price}), directly or through a New Zealand resident entity whose shares are all held by the principal applicant, alone or jointly with a secondary applicant; that you obtained any registration required; that you have started and are actively running it; and that it has at least ${business.employees} full-time equivalent jobs, not counting owners or family members.` : ''}`,
       'PD-228',
     ),
     c(

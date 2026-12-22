@@ -71,6 +71,23 @@ const branches: (Omit<CaFullRequest, 'simulationDate' | 'locale'> & {
     },
   },
   { family: { quebec: true } },
+  // A Québec undertaking still undecided the year after filing (PD-682), with
+  // assets that suffice for a short term but not for a long one (PD-683).
+  {
+    simulationDate: addDays(v.familyQuebecIncome.value.toDate, 1),
+    family: {
+      quebec: true,
+      province: {
+        submissionDate: v.familyQuebecIncome.value.toDate,
+        ownHouseholdSize: 1,
+        sponsoredGroups: [{ adults: 1, children: 0 }],
+        eligibleCanadianIncome: v.familyQuebecIncome.value.own[0],
+        eligibleCanadianAssets:
+          v.familyQuebecIncome.value.groups[1][0] *
+          v.familyQcUndertaking.value.youngYears,
+      },
+    },
+  },
 ];
 
 function conditions() {
@@ -176,6 +193,13 @@ function displayParameter(
         couple: byChildren(rates.couple),
       };
     }
+    case 'quebecSelectionFees':
+    case 'familyQcFees':
+      return v[name].value.map(({ from, first, other }) => ({
+        [label('ca.policy.filingYear')]: from.slice(0, 4),
+        [label('ca.policy.firstPerson')]: first,
+        [label('ca.policy.otherPerson')]: other,
+      }));
     case 'familyQcIntakeSchedule':
       return v.familyQcIntakeSchedule.value.map(
         ({ opens, lettersThrough }) => ({
@@ -185,6 +209,21 @@ function displayParameter(
       );
   }
 }
+
+const selectionFees = v.quebecSelectionFees.value.at(-1)!;
+const sponsorFees = v.familyQcFees.value.at(-1)!;
+const quebecFeeSummary = (locale: Locale) =>
+  Object.entries({
+    applicant: selectionFees.first,
+    member: selectionFees.other,
+    firstSponsored: sponsorFees.first,
+    otherSponsored: sponsorFees.other,
+    percent: v.quebecScaleIncrease.value.percent,
+    tableThrough: v.quebecSelection2026.value.to,
+  }).reduce(
+    (text, [name, value]) => text.replace(`{${name}}`, String(value)),
+    t('ca.policy.quebecFeeSummary', locale),
+  );
 
 export const canadaPolicy = withPolicySources({
   ruleSets: [set],
@@ -197,6 +236,18 @@ export const canadaPolicy = withPolicySources({
   rules: { [set.id]: conditions() },
   displayParameter,
   changelog: [
+    {
+      date: selectionFees.from,
+      title: t('ca.policy.quebecFeeChange'),
+      titleEn: t('ca.policy.quebecFeeChange', 'en'),
+      summary: quebecFeeSummary('zh-CN'),
+      summaryEn: quebecFeeSummary('en'),
+      sources: [
+        ...v.quebecSelectionFees.sources,
+        ...v.familyQcFees.sources,
+        ...v.quebecScaleIncrease.sources,
+      ],
+    },
     {
       date: v.citRightFeeFrom.value,
       title: t('ca.policy.rightFeeChange'),

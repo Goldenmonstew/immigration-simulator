@@ -206,7 +206,20 @@ test('a lapsed Blue Card ending shows both routes unmet on the result page', () 
   expect(page.correction).toBeUndefined();
   expect(page.draft).toEqual(gameDraft(state));
   expect(page.draft!.permits?.at(-1)?.to).toBe('2029-09-14');
-  expect(view(page.result!)).toEqual(view(state.result));
+  // The game plays on with the last published minimum wage. On the site the
+  // income stays open until the wage for that year is published (PD-694).
+  const [longTerm, nationality] = view(state.result);
+  expect(longTerm.checks).toContainEqual(['LT-02', 'MET']);
+  expect(view(page.result!)).toEqual([
+    {
+      ...longTerm,
+      checks: longTerm.checks.map(([id, status]) => [
+        id,
+        id === 'LT-02' ? 'UNKNOWN' : status,
+      ]),
+    },
+    nationality,
+  ]);
 });
 
 test('the spouse plays on after her Ο.3 lapses and the link shows the same routes', () => {

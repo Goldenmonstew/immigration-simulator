@@ -15,6 +15,7 @@ import {
   reviewed,
   s,
   v,
+  withNotice,
 } from './check';
 import type { Answer } from './check';
 import {
@@ -36,7 +37,12 @@ import {
   underlyingPetitionApproved,
 } from './petition';
 import type { AdjustmentCategory, preapprovedFacts } from './petition';
-import type { UsAdmissionAnswers, UsFullRequest, UsReview } from './types';
+import type {
+  UsAdmissionAnswers,
+  UsFullCheck,
+  UsFullRequest,
+  UsReview,
+} from './types';
 
 function waived(grounds: Answer[], decision: Answer): Answer[] {
   return grounds.map((ground) => (ground === false ? decision : ground));
@@ -651,6 +657,18 @@ export function admissionChecks(
         ]
       : []),
   ];
+  const securityCheck = check(
+    'C39-SECURITY',
+    '国家安全、出口管制及极权党籍',
+    'National security, export controls and totalitarian-party membership',
+    securityResult.answer,
+    consularVisa
+      ? [...s.security, ...s.consularExecution, ...s.consularSecurity]
+      : [...s.security, ...adjustmentSources],
+    'PD-275',
+    undefined,
+    approvalOnly ?? securityResult.filingStatus,
+  );
   return [
     check(
       'C36-HEALTH',
@@ -744,18 +762,13 @@ export function admissionChecks(
         ? checkStatus(criminalFiling)
         : (approvalOnly ?? criminal.filingStatus),
     ),
-    check(
-      'C39-SECURITY',
-      '国家安全、出口管制及极权党籍',
-      'National security, export controls and totalitarian-party membership',
-      securityResult.answer,
-      consularVisa
-        ? [...s.security, ...s.consularExecution, ...s.consularSecurity]
-        : [...s.security, ...adjustmentSources],
-      'PD-275',
-      undefined,
-      approvalOnly ?? securityResult.filingStatus,
-    ),
+    consularVisa
+      ? withExecutiveOrder14442(
+          request,
+          securityCheck,
+          entrySuspensionDate(request),
+        )
+      : securityCheck,
     check(
       'C40-IMMIGRATION-HISTORY',
       '移民欺诈、虚称公民、非法居留及再入境',
@@ -915,6 +928,50 @@ export function entrySuspensionVersions(
 ): EntrySuspensionVersion[] {
   return entrySuspensionPeriods(request).flatMap(({ version }) =>
     version ? [version] : [],
+  );
+}
+
+/** The CDC order on recent stays in three countries, for an entry on or after a date (SRC-835, PD-685). */
+export function withCdcEntryOrder(
+  request: UsFullRequest,
+  check: UsFullCheck,
+  on: IsoDate,
+): UsFullCheck {
+  const { firstIssued, effective, through, lookbackDays } =
+    v.cdcEntryOrder.value;
+  if (on < effective) return check;
+  return withNotice(
+    request,
+    check,
+    [
+      `另外，赴美前 ${lookbackDays} 天内到过刚果（金）、南苏丹或乌干达的人暂停入境，绿卡持有人也在内，美国公民和国民除外（CDC 埃博拉命令，另有少数例外）。这一期到 ${through}；命令自 ${firstIssued} 起逐月续期，出行前请看 CDC 有没有新的命令。`,
+      `Separately, a CDC Ebola order suspends entry for anyone who was in the Democratic Republic of the Congo, South Sudan or Uganda in the ${lookbackDays} days before traveling to the United States. It covers green card holders but not U.S. citizens or nationals, and has a few other exceptions. The current period ends on ${through}. The order has been renewed monthly since ${firstIssued}, so check for a newer CDC order before you travel.`,
+    ],
+    s.cdcEntryOrder,
+  );
+}
+
+/** Executive Order 14442 for a decision on or after its signing (SRC-836, PD-270). */
+function withExecutiveOrder14442(
+  request: UsFullRequest,
+  check: UsFullCheck,
+  on: IsoDate,
+): UsFullCheck {
+  const { order, signed } = v.executiveOrder14442.value;
+  if (on < signed) return check;
+  return withNotice(
+    request,
+    check,
+    request.admission?.process === 'consular'
+      ? [
+          `行政令 ${order}（${signed} 签署）要求领事官审理移民签证时，考虑申请人是否对美国的公民、文化、政府、机构或建国原则抱有敌意，以及有无实施或支持该令所列的行为，例如性犯罪、贩运人口、针对公职人员的暴力、以虚假陈述取得政府福利。`,
+          `Executive Order ${order}, signed on ${signed}, has consular officers consider whether an immigrant visa applicant bears any animus towards the citizens, culture, Government, institutions or founding principles of the United States, and has engaged in or supported conduct it lists, such as sex crimes, human trafficking, violence against public officials or false statements to obtain government benefits.`,
+        ]
+      : [
+          `行政令 ${order}（${signed} 签署）要求 USCIS 在法律允许的范围内，按该令的目标修改 INA 245(a) 调整身份的指引。该令要求领事官审理移民签证时，考虑申请人是否对美国的公民、文化、政府、机构或建国原则抱有敌意。USCIS 的新指引尚未公布。`,
+          `Executive Order ${order}, signed on ${signed}, directs USCIS to adjust its INA 245(a) adjustment guidance to further the order’s objectives, to the extent the law allows. For immigrant visas, the order has consular officers consider whether the applicant bears any animus towards the citizens, culture, Government, institutions or founding principles of the United States. USCIS has not yet published new guidance.`,
+        ],
+    s.executiveOrder14442,
   );
 }
 
@@ -1548,7 +1605,11 @@ export function adjustmentChecks(
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
-          entrySuspensionCheck(request),
+          withCdcEntryOrder(
+            request,
+            entrySuspensionCheck(request),
+            entrySuspensionDate(request),
+          ),
           ...homeResidenceChecks(request, true, timing),
         ]
       : a?.process === 'adjustment'
@@ -1567,15 +1628,19 @@ export function adjustmentChecks(
               transfer ? checkStatus(originalBars) : undefined,
             ),
             ...homeResidenceChecks(request, false, timing),
-            check(
-              'C35-DISCRETION',
-              '境内调整身份裁量',
-              'Discretionary adjustment of status',
-              reviewed(a?.discretion),
-              s.discretion,
-              'PD-270',
-              undefined,
-              'NOT_APPLICABLE',
+            withExecutiveOrder14442(
+              request,
+              check(
+                'C35-DISCRETION',
+                '境内调整身份裁量',
+                'Discretionary adjustment of status',
+                reviewed(a?.discretion),
+                s.discretion,
+                'PD-270',
+                undefined,
+                'NOT_APPLICABLE',
+              ),
+              decision ?? request.simulationDate,
             ),
           ]
         : []),

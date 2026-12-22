@@ -6,7 +6,7 @@ import { countryPath } from '../../web/lib/site-countries';
 import { noHorizontalScroll } from './helpers';
 
 // The answers match longTermDraft() in apps/web/test/greece.test.tsx, where
-// the module gives Μ.1 the earliest date 2027-06-01 and 2027-07-01 a met result.
+// the module gives Μ.1 the earliest date 2027-02-01 and 2027-03-01 a met result.
 const path = (sub = '') => countryPath('gr', sub);
 type Dict = Record<keyof typeof zhCN, string>;
 
@@ -70,7 +70,7 @@ async function fillLongTerm(page: Page, dict: Dict) {
     })
     .click();
   await select('gr-permits-0-kind', 'regular');
-  await fill('gr-permits-0-from', '2022-06-01');
+  await fill('gr-permits-0-from', '2022-02-01');
   await confirmNone('gr-trips');
   await expect(
     page.locator('#gr-trips').getByText(dict['gr.form.emptyConfirmed']),
@@ -115,12 +115,12 @@ async function expectLongTermResult(page: Page, dict: Dict) {
   const result = assessment(page, dict);
   for (const name of [
     dict['gr.pathway.GR-LONG-TERM'],
-    dict['country.status.FUTURE'].replace('{date}', '2027-06-01'),
+    dict['country.status.FUTURE'].replace('{date}', '2027-02-01'),
   ])
     await expect(
       result.getByRole('heading', { name, exact: true }).first(),
     ).toBeVisible();
-  await expect(result.locator('time[datetime="2027-06-01"]')).toBeVisible();
+  await expect(result.locator('time[datetime="2027-02-01"]')).toBeVisible();
   return result;
 }
 
@@ -182,8 +182,8 @@ test('Greece questionnaire, result, saved scenario, share link and what-if', asy
     .first()
     .click();
   await expect(page.locator('#gr-whatif-date')).toBeFocused();
-  await page.locator('#gr-whatif-date').fill('2027-07-01');
-  await expect(assessment(page, zhCN)).toContainText('2027-06-01→2027-07-01');
+  await page.locator('#gr-whatif-date').fill('2027-03-01');
+  await expect(assessment(page, zhCN)).toContainText('2027-02-01→2027-03-01');
 });
 
 test('English questionnaire on a phone and the Greek policy sources', async ({

@@ -70,7 +70,7 @@ export {
   irelandLtrRenewalGapSource,
   irelandLtrPendingRenewalSource,
 } from './parameters/ireland-2026-11';
-export { irelandGeneralScheme2026 } from './parameters/ireland-general-scheme-2026';
+export { irelandBill2026 } from './parameters/ireland-bill-2026';
 export {
   portugal2026_11,
   portugalFull2026_11,

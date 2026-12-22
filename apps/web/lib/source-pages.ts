@@ -117,6 +117,7 @@ export const sourcePages: Record<
       'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf',
     ],
     [undefined, 'https://www.uscis.gov/i-829'],
+    [undefined, 'https://www.uscis.gov/n-400'],
     [
       undefined,
       'https://www.uscis.gov/file-online/forms-available-to-file-online',
@@ -218,10 +219,6 @@ export const sourcePages: Record<
     ],
   ],
   'SRC-098': [
-    [
-      undefined,
-      'https://www.oireachtas.ie/en/press-centre/press-releases/20261119-joint-committee-on-justice-home-affairs-and-migration-to-meet-for-pre-legislative-scrutiny-of-the-general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
-    ],
     [
       undefined,
       'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/publications/general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
@@ -858,6 +855,24 @@ export const sourcePages: Record<
       'https://gazette.gc.ca/rp-pr/p2/2026/2026-04-08/html/sor-dors63-eng.html',
     ],
   ],
+  'SRC-830': [
+    [
+      /^Announcement\b/,
+      'https://www.quebec.ca/nouvelles/actualites/details/majoration-droits-exigibles-services-ministere-immigration-integration-mii-73625',
+    ],
+  ],
+  'SRC-834': [
+    [
+      /^Règlement\b/,
+      'https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/gaz_entiere/1829-F.pdf',
+    ],
+  ],
+  'SRC-831': [
+    [
+      /^Order No\. 3\b/,
+      'https://gazette.gc.ca/rp-pr/p1/2026/2026-12-05/html/notice-avis-eng.html',
+    ],
+  ],
   'SRC-290': [
     [/^8 U\.S\.C\. 1429\b/, 'https://uscode.house.gov/us/usc/t8/s1429/'],
     [
@@ -1143,11 +1158,21 @@ export const sourcePages: Record<
       undefined,
       'https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf',
     ],
+    [
+      undefined,
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
+    ],
   ],
   'SRC-319': [
     [
       undefined,
       'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html',
+    ],
+  ],
+  'SRC-835': [
+    [
+      undefined,
+      'https://www.cdc.gov/port-health/legal-authorities/evdorder.html',
     ],
   ],
   'SRC-323': [
@@ -1356,6 +1381,10 @@ export const sourcePages: Record<
       /^RBSFV 2026/,
       'https://www.gesetze-im-internet.de/rbsfv_2026/RBSFV_2026.pdf',
     ],
+    [
+      /BGBl\. 2026 I Nr\. 393/,
+      'https://www.recht.bund.de/bgbl/1/2026/393/regelungstext.pdf?__blob=publicationFile',
+    ],
   ],
   'SRC-432': [
     [
@@ -1521,10 +1550,22 @@ export const sourcePages: Record<
   'SRC-528': [
     [/^v10\b/, 'https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf'],
   ],
+  'SRC-540': [
+    [
+      /^Ministry of Home Affairs FAQ\b/,
+      'https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf',
+    ],
+  ],
   'SRC-542': [
     [
       /^Decisión 2022\/382.*\bp6\b/,
       'https://www.boe.es/doue/2022/071/L00001-00006.pdf',
+    ],
+  ],
+  'SRC-843': [
+    [
+      /^Prueba CCSE/,
+      'https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CpruebaCcse',
     ],
   ],
   'SRC-555': [
@@ -1587,6 +1628,28 @@ export const sourcePages: Record<
       'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-02-10/writtens/mul@/dbsect_557.xml',
     ],
   ],
+  'SRC-826': [
+    [
+      /^Explanatory Memorandum/,
+      'https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/memo/b12226d-memo.pdf',
+    ],
+  ],
+  'SRC-827': [
+    [
+      /^Dáil 2026-12-15/,
+      'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-12-15/debate/mul@/main.xml',
+    ],
+  ],
+  'SRC-828': [
+    [
+      /^Budget 2027/,
+      'https://www.gov.ie/en/department-of-social-protection/publications/budget-2027/',
+    ],
+    [
+      /^Act 19 of 2025/,
+      'https://www.irishstatutebook.ie/eli/2025/act/19/enacted/en/print',
+    ],
+  ],
   'SRC-650': [
     [
       undefined,
@@ -1618,6 +1681,22 @@ export const sourcePages: Record<
       /^F2026L01742\b/,
       'https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html',
     ],
+    [
+      /^vol 4\b/,
+      'https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html',
+    ],
+  ],
+  'SRC-600': [
+    [
+      /^ES\b/,
+      'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html',
+    ],
+  ],
+  'SRC-700': [
+    [
+      /^Register\b/,
+      'https://www.legislation.gov.au/F2016L01779/latest/details',
+    ],
   ],
   'SRC-656': [
     [
@@ -1641,6 +1720,12 @@ export const sourcePages: Record<
     [
       /^37 FR 17470\b/,
       'https://www.govinfo.gov/content/pkg/FR-1972-08-29/pdf/FR-1972-08-29.pdf#page=18',
+    ],
+  ],
+  'SRC-844': [
+    [
+      undefined,
+      'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
     ],
   ],
 };

@@ -1069,6 +1069,7 @@ exports[`baseline us / task 175 game save and ending link 1`] = `
       "US-SPOUSE / US-C12-OATH: MET, filingStatus NOT_APPLICABLE",
       "US-SPOUSE / US-C13-MARITAL-UNION: MET, filingStatus MET",
       "US-SPOUSE / US-C14-TRUTHFULNESS: MET",
+      "US-SPOUSE / US-N400-EDITION: MET [2027-01-19, 20, 25, 26, 30, 400]",
       "US-SPOUSE / US-C14-RESIDENCE-THROUGH-OATH: MET, filingStatus NOT_APPLICABLE",
       "US-SPOUSE / US-C14-DISTRICT: MET, filingStatus MET [2025-12-15]",
       "US-SPOUSE / US-TIME-LPR-APPROVAL: NOT_MET, approvalRequirementDate 2028-09-15, filingStatus NOT_APPLICABLE [2028-09-15]",

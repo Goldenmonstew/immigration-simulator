@@ -211,6 +211,52 @@ export function wageFloor(date: string, daily = false) {
   return undefined;
 }
 
+/**
+ * The rate for the year after the last published one is not set yet. Assessed
+ * then, that rate can still show that pay is too low, as the law allows no cut,
+ * but not that pay or income is enough (PD-694). A forecast made before then
+ * for a later filing uses it and says so.
+ */
+export const wageOpen = (
+  req: Pick<GrFullRequest, 'simulationDate'>,
+  { assessedOn = req.simulationDate }: GrContext,
+) => assessedOn > p.minimumWageThrough.value;
+
+/** Tells a check that compares with the minimum wage how long its rate is known. */
+export function withWagePeriod(
+  check: CountryCheck,
+  req: Pick<GrFullRequest, 'simulationDate'>,
+  c: GrContext,
+  filing = req.simulationDate,
+): CountryCheck {
+  const { L } = c;
+  const through = p.minimumWageThrough.value;
+  if (filing <= through) return check;
+  const sources = [...check.sources, ...p.minimumWageThrough.sources];
+  if (!wageOpen(req, c))
+    return {
+      ...check,
+      sources,
+      explanation:
+        check.explanation +
+        L(
+          `这里用的是 ${p.minimumWageEffective.value} 起的法定最低工资。它每年重定，${through} 之后的数额公布后要重新核对（PD-694）。`,
+          ` This uses the minimum wage in force since ${p.minimumWageEffective.value}. It is reset every year; check again once the rate after ${through} is published (PD-694).`,
+        ),
+    };
+  if (check.status !== 'UNKNOWN') return { ...check, sources };
+  return {
+    ...check,
+    sources,
+    explanation:
+      L(
+        `法定最低工资每年重定，${through} 之后的数额还没有公布，工资或收入够不够暂时不能核算。`,
+        `The minimum wage is reset every year and the rate after ${through} has not been published, so whether the pay or income is enough cannot be worked out yet. `,
+      ) + check.explanation,
+    pendingDetails: [...(check.pendingDetails ?? []), 'PD-694'],
+  };
+}
+
 function employerFinance(w: WorkAnswers, reformed: boolean) {
   const limits = p.workEmployer.value;
   const smallEmployer =
@@ -272,10 +318,8 @@ function blueMobilityFiling(w: WorkAnswers, date: IsoDate): Filing {
   );
 }
 
-function workChecks(
-  req: GrFullRequest,
-  { check, filingYear }: GrContext,
-): CountryCheck[] {
+function workChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
+  const { check, filingYear } = c;
   const w = req.work ?? {};
   const checks: CountryCheck[] = [];
   if (!w.permit) {
@@ -425,32 +469,39 @@ function workChecks(
       : contracts.employeeBeforeReform;
     const floor =
       w.payBasis && wageFloor(req.simulationDate, w.payBasis === 'daily');
+    const paid = atLeast(w.grossPayEur, floor);
+    const open = wageOpen(req, c);
+    const through = p.minimumWageThrough.value;
     checks.push(
-      check(
-        'WK-04',
-        '受雇合同与最低工资',
-        'Employment contract and minimum wage',
-        all(
-          contractEvidence,
-          project || w.fullTimeEmployment,
-          atLeast(w.contractMonths, months),
-          atLeast(w.grossPayEur, floor),
+      withWagePeriod(
+        check(
+          'WK-04',
+          '受雇合同与最低工资',
+          'Employment contract and minimum wage',
+          all(
+            contractEvidence,
+            project || w.fullTimeEmployment,
+            atLeast(w.contractMonths, months),
+            paid && open ? undefined : paid,
+          ),
+          [
+            ...p.workContractMonths.sources,
+            grSource('F21', 'art. 7(1)(α), (3)(β)'),
+            ...(w.payBasis === 'daily'
+              ? p.minimumDailyGrossEur
+              : p.minimumMonthlyGrossEur
+            ).sources,
+            ...(w.payBasis === 'daily'
+              ? p.previousDailyGrossEur
+              : p.previousMonthlyGrossEur
+            ).sources,
+            ...p.wage2024GrossEur.sources,
+          ],
+          `提交已签署的希腊工作合同，期限至少 ${months} 个月；普通受雇清单要求全职合同。按雇员月薪或体力劳动者日薪比较${floor === undefined ? '；请核对工资类别及当期费率' : `，相应毛额下限 €${floor}${open ? `（到 ${through} 为止，法律不许下调）` : ''}`}。`,
+          `Provide the signed Greek contract covering at least ${months} months. The ordinary recruitment checklist requires full-time employment. Compare monthly employee pay or daily manual-worker pay${floor === undefined ? ' once the rate and period are known' : ` with a gross minimum of €${floor}${open ? ` (until ${through}; the law does not allow a cut)` : ''}`}.`,
         ),
-        [
-          ...p.workContractMonths.sources,
-          grSource('F21', 'art. 7(1)(α), (3)(β)'),
-          ...(w.payBasis === 'daily'
-            ? p.minimumDailyGrossEur
-            : p.minimumMonthlyGrossEur
-          ).sources,
-          ...(w.payBasis === 'daily'
-            ? p.previousDailyGrossEur
-            : p.previousMonthlyGrossEur
-          ).sources,
-          ...p.wage2024GrossEur.sources,
-        ],
-        `提交已签署的希腊工作合同，期限至少 ${months} 个月；普通受雇清单要求全职合同。按雇员月薪或体力劳动者日薪比较${floor === undefined ? '；请核对工资类别及当期费率' : `，相应毛额下限 €${floor}`}。`,
-        `Provide the signed Greek contract covering at least ${months} months. The ordinary recruitment checklist requires full-time employment. Compare monthly employee pay or daily manual-worker pay${floor === undefined ? ' once the rate and period are known' : ` with a gross minimum of €${floor}`}.`,
+        req,
+        c,
       ),
     );
   }
@@ -794,7 +845,7 @@ function familySponsor(
   );
 }
 
-function familyIncome(f: FamilyAnswers, date: string) {
+function familyIncome(f: FamilyAnswers, date: string, open: boolean) {
   // The gross minimum wage is an upper bound on take-home pay, not a rejection threshold.
   const knownMethod = date >= p.incomeMethodEffective.value;
   const floor = knownMethod ? wageFloor(date) : undefined;
@@ -819,7 +870,7 @@ function familyIncome(f: FamilyAnswers, date: string) {
   const comparison =
     f.sponsorPersonalNetEur !== undefined && f.sponsorPersonalNetEur <= 0
       ? false
-      : enough === true
+      : enough === true && !open
         ? true
         : undefined;
   return {
@@ -1060,10 +1111,8 @@ function autonomous(f: FamilyAnswers, req: GrFullRequest): Filing {
   }
 }
 
-function familyChecks(
-  req: GrFullRequest,
-  { check, L }: GrContext,
-): CountryCheck[] {
+function familyChecks(req: GrFullRequest, c: GrContext): CountryCheck[] {
+  const { check, L } = c;
   const f = req.familyTcn ?? {};
   const age = ageOn(req.birthDate, req.simulationDate);
   const checks: CountryCheck[] = [];
@@ -1165,25 +1214,29 @@ function familyChecks(
       f.sponsor !== 'special-employment' &&
       !f.formedLegallyInGreece
     ) {
-      const income = familyIncome(f, req.simulationDate);
+      const income = familyIncome(f, req.simulationDate, wageOpen(req, c));
       const sponsor = p.familySponsor.value;
       checks.push(
-        check(
-          'FT-02',
-          '担保人个人稳定净收入',
-          'Sponsor’s personal regular net income',
-          income.result,
-          [
-            ...p.familySponsor.sources,
-            ...p.incomeMethodEffective.sources,
-            ...p.annualPayPeriods.sources,
-            ...p.minimumMonthlyGrossEur.sources,
-            ...p.previousMonthlyGrossEur.sources,
-            ...p.wage2024GrossEur.sources,
-          ],
-          `担保人须有经常性个人净收入，剔除社会救助。配偶加 ${sponsor.spousePercent}%，每名子女加 ${sponsor.childPercent}%，父母均在希合法居住免子女加计。${income.ceiling === undefined ? '请核对家庭构成及当期适用的年度净额算法。' : `按现有毛薪计算的充分金额为 €${income.ceiling}，低于该数时仍需核实适用年度净额。`}`,
-          `Show personal recurring net income, excluding social assistance. Add ${sponsor.spousePercent}% for a spouse and ${sponsor.childPercent}% per child unless both parents lawfully reside in Greece. ${income.ceiling === undefined ? 'Confirm household composition and the annual net wage calculation then in force.' : `€${income.ceiling} is a sufficient upper bound based on gross wages. Below that bound verify the applicable annual net wage.`}`,
-          income.netUnresolved ? ['PD-304'] : undefined,
+        withWagePeriod(
+          check(
+            'FT-02',
+            '担保人个人稳定净收入',
+            'Sponsor’s personal regular net income',
+            income.result,
+            [
+              ...p.familySponsor.sources,
+              ...p.incomeMethodEffective.sources,
+              ...p.annualPayPeriods.sources,
+              ...p.minimumMonthlyGrossEur.sources,
+              ...p.previousMonthlyGrossEur.sources,
+              ...p.wage2024GrossEur.sources,
+            ],
+            `担保人须有经常性个人净收入，剔除社会救助。配偶加 ${sponsor.spousePercent}%，每名子女加 ${sponsor.childPercent}%，父母均在希合法居住免子女加计。${income.ceiling === undefined ? '请核对家庭构成及当期适用的年度净额算法。' : `按现有毛薪计算的充分金额为 €${income.ceiling}，低于该数时仍需核实适用年度净额。`}`,
+            `Show personal recurring net income, excluding social assistance. Add ${sponsor.spousePercent}% for a spouse and ${sponsor.childPercent}% per child unless both parents lawfully reside in Greece. ${income.ceiling === undefined ? 'Confirm household composition and the annual net wage calculation then in force.' : `€${income.ceiling} is a sufficient upper bound based on gross wages. Below that bound verify the applicable annual net wage.`}`,
+            income.netUnresolved ? ['PD-304'] : undefined,
+          ),
+          req,
+          c,
         ),
       );
       checks.push(

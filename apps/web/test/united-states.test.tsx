@@ -50,7 +50,7 @@ import type { UnitedStatesWhatIf } from '../lib/united-states-whatif';
 import { diffPathways, readWhatIfDraft } from '../lib/whatif';
 import { japanModule } from '../lib/japan-module';
 import { sourceUrls } from '../lib/sources';
-import { gapRules } from '../lib/gap-summary';
+import { firstSentence, gapRules } from '../lib/gap-summary';
 import { earliestLabelFor, pathwayDate } from '../lib/country-module';
 import { readPageResult } from '../lib/page-result';
 import {
@@ -553,8 +553,9 @@ test('the policy page lists every condition, United States sources only, under a
   const rules = us.policy.rules['us.current-law-2026-11'];
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
-  // Including the pending-I-485 condition (review96-1 #7).
-  expect(ids).toHaveLength(109);
+  // Including the pending-I-485 condition (review96-1 #7) and the N-400
+  // edition reminder (task 259).
+  expect(ids).toHaveLength(110);
   expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-HOME-RESIDENCE-212E');
   expect(ids).toContain('US-HOME-RESIDENCE-212E-APPLICATION');
@@ -580,7 +581,10 @@ test('the policy page lists every condition, United States sources only, under a
         (n >= 290 && n <= 319) ||
         (n >= 650 && n <= 654) ||
         n === 659 ||
-        (n >= 795 && n <= 804)
+        (n >= 795 && n <= 804) ||
+        // The CDC entry order, Executive Order 14442 and two USCIS policy
+        // alerts (task 259).
+        (n >= 835 && n <= 838)
       );
     }),
   ).toBe(true);
@@ -1723,6 +1727,7 @@ test('checks are grouped as time, requirement, budget or information, and only t
                   'US-C18-REGISTRATION',
                   'US-C19-ADDRESS',
                   'US-C19-REPLACEMENT',
+                  'US-N400-EDITION',
                 ].includes(id)
               ? 'information'
               : 'requirement',
@@ -4720,3 +4725,97 @@ test('the policy change log dates the travel document rule and automatic Selecti
     }
   }
 });
+
+test('the policy change log says how long the 2026 poverty tables are used (task 259)', () => {
+  const { effective, feeReliefThrough, i864Effective, i864Through } =
+    unitedStatesFull2026_11.values.poverty.value;
+  const change = us.policy.changelog.find((item) => item.date === effective)!;
+  for (const text of [change.summary, change.summaryEn]) {
+    for (const date of [feeReliefThrough, i864Effective, i864Through])
+      expect(text).toContain(date);
+    expect(text).toContain('2027');
+    expect(text).not.toMatch(/[{}]/);
+  }
+  expect(
+    change.sources.map(({ srcId, locator }) => `${srcId} ${locator}`),
+  ).toContain('SRC-303 8 CFR 213a.1, Federal poverty line');
+});
+
+test('the policy change log dates the required N-400 edition from the parameters (task 259)', () => {
+  const { value, sources } = unitedStatesFull2026_11.values.n400FormEdition;
+  const [change, ...others] = us.policy.changelog.filter(
+    (item) => item.date === value.requiredFrom,
+  );
+  expect(others).toEqual([]);
+  expect(change.sources).toEqual(sources);
+  for (const text of [change.summary, change.summaryEn]) {
+    expect(text).toContain(value.current);
+    expect(text).toContain(value.previous);
+    expect(text).not.toMatch(/[{}]/);
+  }
+  expect(change.summary).toContain('邮戳');
+  expect(change.summaryEn).toContain('postmark');
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<UnitedStatesPolicyPage />, locale);
+    expect(html).toContain(`data-policy-change="${change.date}"`);
+    expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+  }
+});
+
+test.each([
+  ['2026-12-31', 'MET'],
+  ['2027-01-01', 'UNKNOWN'],
+] as const)(
+  'the gap summary names the unpublished amounts for an EB-5 petition received from 2027 (task 259): %s is %s',
+  (on, status) => {
+    const employment: UsDraft['employment'] = {
+      category: 'eb5',
+      investment: { regionalCenter: false, project: 'tea', capitalUsd: 800000 },
+    };
+    const drafts = [
+      // Already received, and still to be filed with Form I-485.
+      immigrantDraft(
+        'US-EMPLOYMENT',
+        {
+          process: 'adjustment',
+          petitionStatus: 'pending',
+          petitionFiledOn: on,
+        },
+        { simulationDate: '2027-01-04', employment },
+      ),
+      immigrantDraft(
+        'US-EMPLOYMENT',
+        { process: 'adjustment', petitionStatus: 'filed-with-i485' },
+        { simulationDate: on, employment },
+      ),
+    ];
+    for (const draft of drafts)
+      for (const [locale, missing, limit] of [
+        [
+          'zh-CN',
+          '2027-01-01 起的投资额官方还没公布，所以待确认。',
+          '只适用于此前收件的请愿',
+        ],
+        [
+          'en',
+          'The investment amounts from 2027-01-01 have not been officially published, so the minimum is still to be confirmed.',
+          'apply only to petitions received before that date',
+        ],
+      ] as const) {
+        const pathway = pathwayOf(draft, locale);
+        const id = 'US-C31-INVESTMENT-AMOUNT';
+        const check = pathway.checks.find((item) => item.id === id)!;
+        expect(check.status).toBe(status);
+        // The gap summary shows only the first sentence.
+        const gap = gapRules(pathway).find((item) => item.id === id);
+        const open = status === 'UNKNOWN';
+        expect(gap && firstSentence(gap.explanation, locale)).toBe(
+          open ? missing : undefined,
+        );
+        expect(check.explanation.includes(missing)).toBe(open);
+        expect(check.explanation.includes(limit)).toBe(open);
+        expect(check.explanation).toContain('USD 1,050,000');
+        expect(check.explanation).toContain('USD 800,000');
+      }
+  },
+);

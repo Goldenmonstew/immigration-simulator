@@ -565,8 +565,10 @@ export const japan2026_11 = {
 };
 
 // The last day the consular extension table for mainland China is confirmed
-// for. Later extensions stay open, whatever the date of the last source check.
-export const jpConsularTableConfirmedThrough = '2026-11-23';
+// for. The table in force since 2026-07-01 (SRC-462) has no end date and no
+// later version is published, but a new one replaces it every 1 April. Later
+// extensions stay open, whatever the date of the last source check.
+export const jpConsularTableConfirmedThrough = '2027-03-31';
 
 // Additional permanent residence, naturalisation and travel checks. The pilot
 // continues to use japan2026_11 above, including its original policy date.
@@ -666,6 +668,14 @@ export const japanFull2026_11 = {
       sources: [
         { srcId: 'SRC-452', locator: '経営・管理、主な改正内容・経過措置' },
       ],
+    },
+    // Applications filed from this day come with income, tax and social
+    // insurance documents: permanent residence, and Dependent status for the
+    // dependent as well as the sponsor. The 2027-04-01 version of the
+    // regulation (SRC-556) keeps them.
+    filingDocuments: {
+      value: { from: '2027-03-19' },
+      sources: [{ srcId: 'SRC-849', locator: '令和7年法務省令第43号附則' }],
     },
     prLanguage: {
       value: { level: 'B1', educationYears: 6 },

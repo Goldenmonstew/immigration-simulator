@@ -211,8 +211,8 @@ export const ptConditionTitles = {
   ],
   'PT-E01': ['临时许可及续期窗口', 'Temporary title and renewal window'],
   'PT-E01-RECEIPT': [
-    '续期回执的效力期限',
-    'Validity period of the renewal receipt',
+    '续期待决期间回执与居留卡的效力',
+    'Effect of the receipt and the card while the renewal is pending',
   ],
   'PT-E01-PAYMENT-PROOF': [
     '过期卡的过渡效力与 AIMA 续期缴费凭证',
@@ -353,9 +353,15 @@ export const zhCN = {
   'pt.policy.expiredPermitsChange': '过期居留许可改凭续期缴费凭证',
   'pt.policy.expiredPermitsSummary':
     'DL 85-B/2025：在所列期间内到期的居留许可接受至过渡期末，此后凭 AIMA 续期缴费凭证接受，凭证自签发起计有效期（见参数表）。其他卡的缴费凭证效力待确认；续期回执仍按 art. 78(7)。',
+  'pt.policy.pendingRenewalChange': '续期办理期间居留卡在境内继续有效',
+  'pt.policy.pendingRenewalSummary':
+    'AIMA 说明：居留卡到期后 {residenceRightMonths} 个月内，或在续期办理期间，在葡萄牙境内继续有效。续期回执过了 {receiptDays} 天、续期还没有决定的，回执一项由未满足改为满足。说明没有引用法条，也没有说这段时间算不算居留年限，所以续期未决、卡到期已满 {residenceRightMonths} 个月的，永久居留、欧盟长期居民和入籍的居留年限由未满足改为待确认（PD-433）。',
   'pt.policy.ariChange': '投资居留 ARI 改革',
   'pt.policy.ariSummary':
     'Lei 56/2023 取消资本转移和购置房产等投资方式，新申请只能选择保留的投资方式；此前的申请与许可按过渡规定处理。',
+  'pt.policy.ariApprovedChange': '投资居留 ARI 新条件：议会已通过，还不是法律',
+  'pt.policy.ariApprovedSummary':
+    '2027 年预算法（Decreto da Assembleia da República n.º 124/XVII）要修改 ARI 的投资条件，只用于 {ariFiledAfter} 之后递交的申请。总统还没有签署，也没有在公报公布，现行条件不变。要改的有：科研由 EUR {researchNow} 降到 EUR {researchThen}，低密度地区 EUR {researchThenLow}；文化仍为 EUR {cultureEur}，也可以投给有公益资格（utilidade pública）的私人协会；基金仍为 EUR {fundEur}，投向葡萄牙公司的比例由 {fundShareNow} 提到 {fundShareThen}，并且须以增资或准资本方式投入；新增社会设施 EUR {socialEur}，没有低密度减免。此日之后递交、按新旧条件结论不同的，结果显示待确认。',
   'pt.policy.blueCardChange': '欧盟蓝卡新规',
   'pt.policy.blueCardSummary':
     'Lei 53/2023 转化新版欧盟蓝卡指令，蓝卡持有人取得欧盟长期居民身份时可合并计算在其他成员国的居留。',
@@ -409,6 +415,12 @@ export const zhCN = {
   'pt.param.minimumTransfer': '最低转资额',
   'pt.param.fundMaturity': '投资时基金剩余期限（年，至少）',
   'pt.param.fundPortugalShare': '投向葡萄牙注册公司的比例（至少）',
+  'pt.param.approvedOn': '议会通过日（还没有签署公布，不是现行法律）',
+  'pt.param.filedAfter': '用于此日之后递交的申请',
+  'pt.param.researchMinimum': '科研最低投资额',
+  'pt.param.fundIncreaseShare':
+    '基金以增资或准资本方式投给葡萄牙公司的比例（至少）',
+  'pt.param.socialFacilities': '社会设施最低投资额（新增）',
   'pt.param.minimumCapital': '最低出资额',
   'pt.param.permanentJobs': '新创造或维持的永久岗位（个）',
   'pt.param.maintainedJobs': '增资时维持的岗位（个）',
@@ -484,9 +496,17 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Expired permits rely on the renewal payment proof',
   'pt.policy.expiredPermitsSummary':
     'DL 85-B/2025: residence permits that ended within the listed period are accepted until the end of the transition, then with AIMA’s renewal payment proof, valid for a set time from issue (see the parameters). For other cards the proof’s effect is pending; renewal receipts still follow art. 78(7).',
+  'pt.policy.pendingRenewalChange':
+    'Cards stay valid in Portugal while a renewal is pending',
+  'pt.policy.pendingRenewalSummary':
+    'AIMA said that a residence card stays valid in Portugal for {residenceRightMonths} months after it ends, or while its renewal is being processed. Where a renewal receipt has passed its {receiptDays} days and the renewal is still undecided, the receipt check changes from not met to met. AIMA cites no article and does not say whether this time counts as residence, so where a card ended more than {residenceRightMonths} months ago and its renewal is undecided, the years of residence for permanent residence, EU long-term resident status and nationality are shown as to be confirmed instead of not met (PD-433).',
   'pt.policy.ariChange': 'Investment residence (ARI) reform',
   'pt.policy.ariSummary':
     'Lei 56/2023 removes the capital transfer and property options. New applications can only use the remaining investment options; earlier applications and permits follow the transitional rules.',
+  'pt.policy.ariApprovedChange':
+    'New ARI conditions passed by parliament, not yet law',
+  'pt.policy.ariApprovedSummary':
+    'The State Budget for 2027 (Decreto da Assembleia da República n.º 124/XVII) would change the ARI investment options, only for applications filed after {ariFiledAfter}. The President has not signed it and it has not been published, so the present conditions stand. It would lower research from EUR {researchNow} to EUR {researchThen}, or EUR {researchThenLow} in low-density areas; keep culture at EUR {cultureEur} and also accept private associations with public-utility status; keep funds at EUR {fundEur} but raise the share invested in Portuguese companies from {fundShareNow} to {fundShareThen}, as new capital or quasi-capital; and add social facilities at EUR {socialEur}, with no low-density reduction. For applications filed after that date, results that the two sets of conditions would decide differently are shown as to be confirmed.',
   'pt.policy.blueCardChange': 'New EU Blue Card rules',
   'pt.policy.blueCardSummary':
     'Lei 53/2023 transposes the revised EU Blue Card directive. Blue Card holders applying for EU long-term resident status can count residence in other Member States.',
@@ -551,6 +571,14 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Remaining fund maturity at investment (years, at least)',
   'pt.param.fundPortugalShare':
     'Share invested in Portuguese-registered companies (at least)',
+  'pt.param.approvedOn':
+    'Passed by parliament on (not signed or published, so not in force)',
+  'pt.param.filedAfter': 'For applications filed after',
+  'pt.param.researchMinimum': 'Minimum research investment',
+  'pt.param.fundIncreaseShare':
+    'Share of the fund invested in Portuguese companies as new capital or quasi-capital (at least)',
+  'pt.param.socialFacilities':
+    'Minimum investment in social facilities (new option)',
   'pt.param.minimumCapital': 'Minimum capital',
   'pt.param.permanentJobs': 'Permanent jobs created or kept',
   'pt.param.maintainedJobs': 'Jobs kept with a capital increase',

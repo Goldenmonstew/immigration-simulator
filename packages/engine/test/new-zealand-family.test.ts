@@ -143,6 +143,7 @@ const business: NonNullable<
   },
   cleanBankruptcyYears: 5,
   fitAndProper: 'accepted',
+  unacceptableRisk: 'none',
   reserveFunds: 500000,
   experience: [
     {
@@ -886,6 +887,74 @@ describe('BN Active Investor Plus', () => {
       }).status,
     ).toBe('NOT_MET');
   });
+  // Amendment Circular 2026-40 (SRC-823): BN3.5 for applications made from
+  // 24 November 2026.
+  it.each([
+    ['2026-11-23', undefined, 'MET'],
+    ['2026-11-23', 'declined', 'MET'],
+    ['2026-11-24', undefined, 'UNKNOWN'],
+    ['2026-11-24', 'pending', 'UNKNOWN'],
+    ['2026-11-24', 'declined', 'NOT_MET'],
+    ['2026-11-24', 'accepted', 'MET'],
+    ['2026-11-24', 'none', 'MET'],
+  ] as const)(
+    'decides on unacceptable risk for an application made on %s (%s): %s',
+    (simulationDate, unacceptableRisk, status) => {
+      expect(
+        check(
+          'NZ-P9-1-FUNDS',
+          f({ approvalInPrinciple: undefined, unacceptableRisk }),
+          { simulationDate },
+        ).status,
+      ).toBe(status);
+    },
+  );
+  it('leaves unacceptable risk out for an application approved in principle before the change and for a visa already granted', () => {
+    const funds = (changes: Partial<typeof investor>) =>
+      check('NZ-P9-1-FUNDS', f(changes), { simulationDate: '2026-12-22' })
+        .status;
+    expect(funds({ approvalInPrinciple: '2026-11-23' })).toBe('MET');
+    expect(funds({ approvalInPrinciple: '2026-11-24' })).toBe('UNKNOWN');
+    expect(
+      funds({
+        approvalInPrinciple: '2026-11-24',
+        goal: 'investment-conditions',
+      }),
+    ).toBe('MET');
+  });
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the unacceptable risk rule first while it is open, and the limits on borrowed funds (%s)',
+    (locale) => {
+      const funds = (
+        simulationDate: string,
+        unacceptableRisk?: (typeof investor)['unacceptableRisk'],
+      ) =>
+        check(
+          'NZ-P9-1-FUNDS',
+          f({ approvalInPrinciple: undefined, unacceptableRisk }),
+          { simulationDate, locale },
+        );
+      const rule =
+        locale === 'en'
+          ? /^For applications made from 2026-11-24, INZ must decline if .+ \(BN3\.5\)\. /
+          : /^2026-11-24 起递交的申请，INZ 认为.+必须拒签（BN3\.5）。/;
+      const borrowed =
+        locale === 'en'
+          ? 'Borrowed funds are accepted only after approval in principle'
+          : '借款只在原则批准后';
+      expect(funds('2026-11-24').explanation).toMatch(rule);
+      expect(funds('2026-11-24').explanation).toContain(borrowed);
+      expect(funds('2026-11-24', 'none').explanation).not.toMatch(rule);
+      expect(funds('2026-11-24', 'none').explanation).toContain(borrowed);
+      expect(funds('2026-11-23').explanation).not.toContain('BN3.5');
+      expect(funds('2026-11-23').explanation).not.toContain(borrowed);
+      expect(funds('2026-11-24').sources.slice(1)).toEqual([
+        { srcId: 'SRC-823', locator: 'BN3.5, p9' },
+        { srcId: 'SRC-823', locator: 'BN8.10(f), p11' },
+      ]);
+      expect(funds('2026-11-23').sources).toHaveLength(1);
+    },
+  );
   it('states the BN7.10 Build-to-Rent exclusion and the BN6 intention for nominated funds in both languages', () => {
     const zh = (id: string) => check(id, f()).explanation;
     const en = (id: string) => check(id, f(), { locale: 'en' }).explanation;
@@ -982,6 +1051,206 @@ describe('BD2 and BI stages', () => {
     expect(
       check('NZ-P9-3-WORK', f({ targetAndDueDiligence: 'pending' })).status,
     ).toBe('UNKNOWN');
+  });
+  // Amendment Circular 2026-40 (SRC-823): for a work visa applied for from
+  // 24 November 2026 an owner's experience is self-employment as BD9.60
+  // defines it, which is full time; whether part-time ownership still counts
+  // in proportion (BD2.25(e)) is not stated (PD-672).
+  const owner = business.experience![0]; // six years of 15-hour weeks
+  const manager = {
+    role: 'senior-manager' as const,
+    years: 6,
+    weeklyHours: 15,
+    fullTimeEmployees: 5,
+    revenue: 5000000,
+  };
+  const applied = (
+    workApplicationDate: string,
+    experience: NonNullable<typeof business.experience>,
+    r: Partial<Request> = {},
+  ) =>
+    check(
+      'NZ-P9-3-WORK',
+      f({
+        workApplicationDate,
+        experience,
+        principalEnglish: {
+          method: 'test',
+          type: 'ielts',
+          overall: 5,
+          date: '2025-01-01',
+          atTestCentre: true,
+        },
+      }),
+      { simulationDate: '2026-12-22', ...r },
+    );
+  it.each([
+    ['part-time owner, applied the day before', '2026-11-23', [owner], 'MET'],
+    ['part-time owner', '2026-11-24', [owner], 'UNKNOWN'],
+    [
+      'full-time owner',
+      '2026-11-24',
+      [{ ...owner, years: 3, weeklyHours: 30 }],
+      'MET',
+    ],
+    [
+      'part-time owner short of three years in any case',
+      '2026-11-24',
+      [{ ...owner, weeklyHours: 14.9 }],
+      'NOT_MET',
+    ],
+    ['part-time senior manager', '2026-11-24', [manager], 'MET'],
+    [
+      'part-time ownership topping up full-time years',
+      '2026-11-24',
+      [
+        { ...owner, years: 2, weeklyHours: 40 },
+        { ...owner, years: 2 },
+      ],
+      'UNKNOWN',
+    ],
+    [
+      'part-time ownership not needed for the three years',
+      '2026-11-24',
+      [manager, owner],
+      'MET',
+    ],
+  ] as const)(
+    'checks business experience: %s (%s)',
+    (_, date, rows, status) => {
+      expect(applied(date, [...rows]).status).toBe(status);
+    },
+  );
+  it.each(['zh-CN', 'en'] as const)(
+    'states the definition of self-employment from the change, and the open point first (%s)',
+    (locale) => {
+      const en = locale === 'en';
+      const open = applied('2026-11-24', [owner], { locale });
+      expect(open.pendingDetails).toEqual(['PD-672']);
+      expect(open.explanation).toMatch(
+        en
+          ? /^The instructions do not say whether an owner’s part-time experience still counts in proportion \(PD-672\)\. /
+          : /^企业主的兼职经验能否按比例计入，条文没有写明（PD-672）。/,
+      );
+      const definition = en
+        ? 'holding 25% or more of the business and working full time in managing and running it'
+        : '持有该企业 25% 以上股权，并全职参与经营管理';
+      expect(open.explanation).toContain(definition);
+      const settled = applied('2026-11-24', [manager], { locale });
+      expect(settled.explanation).toContain(definition);
+      expect(settled.explanation).not.toContain('PD-672');
+      expect(settled.sources.slice(3)).toEqual([
+        { srcId: 'SRC-823', locator: 'BD2.25(b), p4' },
+        { srcId: 'SRC-823', locator: 'BD9.60, p6' },
+        { srcId: 'SRC-824', locator: 'BD2.5(a), p4' },
+        { srcId: 'SRC-823', locator: 'BD9.85, p7' },
+      ]);
+      const earlier = applied('2026-11-23', [owner], { locale });
+      expect(earlier.explanation).not.toContain(definition);
+      expect(earlier.sources).toHaveLength(3);
+    },
+  );
+  // BD2.1(c) and BD9.70 (SRC-825), since the category opened on 24 November
+  // 2025. The resident visa instructions (BI) have no such rule.
+  const atRisk = (
+    workApplicationDate: string,
+    unacceptableRisk: (typeof business)['unacceptableRisk'],
+    changes: Partial<typeof business> = {},
+    r: Partial<Request> = {},
+  ) =>
+    check(
+      'NZ-P9-3-WORK',
+      f({
+        workApplicationDate,
+        unacceptableRisk,
+        principalEnglish: {
+          method: 'test',
+          type: 'ielts',
+          overall: 5,
+          date: '2025-01-01',
+          atTestCentre: true,
+        },
+        ...changes,
+      }),
+      r,
+    );
+  it.each([
+    ['2025-11-23', undefined, 'MET'],
+    ['2025-11-23', 'declined', 'MET'],
+    ['2025-11-24', undefined, 'UNKNOWN'],
+    ['2025-11-24', 'pending', 'UNKNOWN'],
+    ['2025-11-24', 'declined', 'NOT_MET'],
+    ['2025-11-24', 'accepted', 'MET'],
+    ['2025-11-24', 'none', 'MET'],
+  ] as const)(
+    'decides on unacceptable risk for a work visa applied for on %s (%s): %s',
+    (applied, answer, status) => {
+      expect(atRisk(applied, answer).status).toBe(status);
+    },
+  );
+  it.each(['zh-CN', 'en'] as const)(
+    'gives the BD9.70 rule first while it is open, for the work visa only (%s)',
+    (locale) => {
+      const rule =
+        locale === 'en'
+          ? /^INZ must decline if .+ immigration or employment laws or policies, or to its international reputation \(BD2\.1\(c\), BD9\.70\)\. /
+          : /^INZ 认为.+移民或雇佣法律、政策，或国际声誉.+必须拒签（BD2\.1\(c\)、BD9\.70）。/;
+      const open = atRisk('2025-11-24', undefined, {}, { locale });
+      expect(open.explanation).toMatch(rule);
+      expect(open.explanation).toContain(
+        locale === 'en'
+          ? 'someone whose main business is helping people enter New Zealand'
+          : '主业是协助他人入境新西兰的人',
+      );
+      expect(open.pendingDetails).toEqual(['PD-228']);
+      const risk = [
+        { srcId: 'SRC-825', locator: 'BD2.1(c), p8' },
+        { srcId: 'SRC-825', locator: 'BD9.70, p60' },
+      ];
+      expect(open.sources.slice(1)).toEqual(risk);
+      const cleared = atRisk('2025-11-24', 'none', {}, { locale });
+      expect(cleared.explanation).not.toMatch(rule);
+      expect(cleared.sources.slice(1)).toEqual(risk);
+      // The visa held when applying for residence was already granted.
+      const resident = atRisk(
+        '2025-11-24',
+        undefined,
+        { stage: 'residence' },
+        { locale },
+      );
+      expect(resident.status).toBe('MET');
+      expect(resident.explanation).not.toMatch(rule);
+      expect(resident.sources).toHaveLength(1);
+    },
+  );
+  it('lists what a new work visa holder must show within nine months', () => {
+    const term = (
+      stage: 'work' | 'residence',
+      simulationDate: string,
+      locale: 'zh-CN' | 'en' = 'zh-CN',
+    ) => check('NZ-P9-3', f({ stage }), { simulationDate, locale });
+    const work = term('work', '2026-11-24');
+    expect(work.explanation).toContain(
+      '工签获批后 9 个月内还须证明（BD6.1(a)）',
+    );
+    expect(work.explanation).toContain('上下 5%，且不低于 NZ$1,000,000');
+    expect(work.explanation).toContain('至少 5 个全职当量岗位，不计业主和家人');
+    expect(work.sources).toContainEqual({
+      srcId: 'SRC-823',
+      locator: 'BD6.1(a), p5',
+    });
+    expect(term('work', '2026-11-24', 'en').explanation).toContain(
+      'Within 9 months of the work visa being granted',
+    );
+    for (const other of [
+      term('work', '2026-11-23'),
+      term('residence', '2026-11-24'),
+    ]) {
+      expect(other.explanation).not.toContain('BD6.1');
+      expect(other.sources.slice(1)).toEqual([
+        { srcId: 'SRC-825', locator: 'BI5, p43' },
+      ]);
+    }
   });
   it('locks prior age at BD2 and tests standard versus fast-track ownership', () => {
     expect(

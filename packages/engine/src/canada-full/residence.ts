@@ -1,7 +1,4 @@
-import {
-  caAmountsConfirmedThrough,
-  canadaFull2026_11 as ca,
-} from '@uk-immigration/policy-data/canada';
+import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data/canada';
 import { evaluateCanada } from '../canada';
 import { addDays, addYears, fullYears, overlapDays } from '../dates';
 import { afterYears } from '../pilot';
@@ -560,10 +557,9 @@ function citizenshipChecks(
     waiver(a.oathWaiver),
     a.oath === 'taken' ? true : a.oath === 'refused' ? false : undefined,
   );
+  const rightFeeOver = minor === false && date > v.citRightFeeThrough.value;
   const chargeKnown =
-    typeof age === 'number' &&
-    date <= caAmountsConfirmedThrough &&
-    date >= v.citRightFeeFrom.value;
+    typeof age === 'number' && date >= v.citRightFeeFrom.value && !rightFeeOver;
   const fee = minor
     ? v.citMinorApplicationFee.value
     : v.citAdultProcessingFee.value + v.citRightFee.value;
@@ -812,11 +808,21 @@ function citizenshipChecks(
       L('入籍费用', 'Citizenship fees'),
       a.citizenshipFeesPaid,
       (chargeKnown
-        ? L(`应付 CAD ${fee}。`, `Fee due: CAD ${fee}. `)
-        : L(
-            '需确认该申请日适用的官方费表及年龄（PD-258）。',
-            'Confirm the fee schedule for the application date and the age at filing (PD-258). ',
-          )) +
+        ? minor
+          ? L(
+              `按现行费用表应付 CAD ${fee}，IRCC 更新后按新费用。`,
+              `Fee due under the current fee list: CAD ${fee}; a newer IRCC list will replace it. `,
+            )
+          : L(`应付 CAD ${fee}。`, `Fee due: CAD ${fee}. `)
+        : rightFeeOver
+          ? L(
+              `入籍权利费每年 3 月 31 日调整，${addDays(v.citRightFeeThrough.value, 1)} 起申请的按 IRCC 更新后的费用表（PD-258）；审理费 CAD ${v.citAdultProcessingFee.value} 不随之调整。`,
+              `The right of citizenship fee changes every March 31. For an application from ${addDays(v.citRightFeeThrough.value, 1)}, use IRCC’s updated fee list (PD-258); the processing fee of CAD ${v.citAdultProcessingFee.value} does not change with it. `,
+            )
+          : L(
+              '需确认该申请日适用的官方费表及年龄（PD-258）。',
+              'Confirm the fee schedule for the application date and the age at filing (PD-258). ',
+            )) +
         L(
           '申请时须缴清费用并附上凭证。正常考试及宣誓不另收费。',
           'Pay the full application fee and include the receipt when filing. There is no separate charge for the normal test or oath.',
@@ -831,6 +837,7 @@ function citizenshipChecks(
           'SRC-264',
           'Fee list: Citizenship; right of citizenship fee adjustment',
         ),
+        ...v.citRightFeeThrough.sources,
       ],
       chargeKnown ? undefined : ['PD-258'],
     ),

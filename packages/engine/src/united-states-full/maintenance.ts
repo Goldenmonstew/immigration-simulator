@@ -2,6 +2,7 @@ import { unitedStates2026_11 } from '@uk-immigration/policy-data';
 import { addDays, addMonths, daysBetween } from '../dates';
 import { afterYears } from '../pilot';
 import type { IsoDate } from '../types';
+import { withCdcEntryOrder } from './admission';
 import {
   all,
   any,
@@ -391,11 +392,11 @@ export function travelChecks(request: UsFullRequest) {
         '地址变更申报',
         'Change-of-address reporting',
         addressMet,
-        s.address,
+        [...s.address, ...s.addressNotice],
         'PD-274',
         [
-          `搬家后 ${address.days} 天内报备，尚在期限内的可及时提交。`,
-          `Report a move within ${address.days} days. A report can still be timely while the deadline is open.`,
+          `搬家后 ${address.days} 天内直接向 USCIS 报备，可在网上办理或邮寄 AR-11，尚在期限内的可及时提交。自 ${address.directNoticeFrom} 起的 USCIS 政策手册写明，只在邮局（USPS）改地址不算通知 USCIS。`,
+          `Report a move directly to USCIS within ${address.days} days, online or by mailing Form AR-11. A report can still be timely while the deadline is open. The USCIS Policy Manual from ${address.directNoticeFrom} says that changing your address only with the Postal Service (USPS) does not notify USCIS.`,
         ],
       ),
       obligation(
@@ -410,27 +411,31 @@ export function travelChecks(request: UsFullRequest) {
           `Normally apply when an expiring card is within ${address.renewalMonths} months of expiry. Exceptions apply to replacement at age ${reg.renewAge}. Conditional cards use removal of conditions.`,
         ],
       ),
-      check(
-        'C20-SEEKING-ADMISSION',
-        '返美是否进入不予入境审查',
-        'Whether return triggers a new admission examination',
-        seekingAdmission === undefined ? undefined : true,
-        s.seekingAdmission,
-        'PD-269',
-        seekingAdmission
-          ? [
-              '本次返美须按寻求入境审查，下方列出相关准入条件。',
-              'This return requires inspection as an applicant for admission. Admission checks follow.',
-            ]
-          : seekingAdmission === false
+      withCdcEntryOrder(
+        request,
+        check(
+          'C20-SEEKING-ADMISSION',
+          '返美是否进入不予入境审查',
+          'Whether return triggers a new admission examination',
+          seekingAdmission === undefined ? undefined : true,
+          s.seekingAdmission,
+          'PD-269',
+          seekingAdmission
             ? [
-                '所填资料未触发寻求入境。',
-                'The facts entered do not trigger a new admission examination.',
+                '本次返美须按寻求入境审查，下方列出相关准入条件。',
+                'This return requires inspection as an applicant for admission. Admission checks follow.',
               ]
-            : [
-                '需核对离境时间、放弃永居、离境后违法、程序中离境、刑事记录及入境口岸。',
-                'Confirm trip length, abandonment, illegal activity abroad, pending proceedings, criminal grounds and the port of entry.',
-              ],
+            : seekingAdmission === false
+              ? [
+                  '所填资料未触发寻求入境。',
+                  'The facts entered do not trigger a new admission examination.',
+                ]
+              : [
+                  '需核对离境时间、放弃永居、离境后违法、程序中离境、刑事记录及入境口岸。',
+                  'Confirm trip length, abandonment, illegal activity abroad, pending proceedings, criminal grounds and the port of entry.',
+                ],
+        ),
+        trip && trip.returned > date ? trip.returned : date,
       ),
       check(
         'C21-DEPORTABILITY',

@@ -64,6 +64,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 
 1. 打开报告里的地址，看多出来的是哪部修订法规、哪天生效，有没有改到我们引用的条文（引用了哪些见登记备注）。
 2. 改到了，按 §3 登记修订法规或新的合并版，再判断影响面。没改到，在登记备注写一句"有更新、不影响结论"，不用重抓快照。
+   - 澳大利亚的收费条款要当周处理：网站在下一次年度调整（`auCharges.nextIndexation`）之前一直按现行费率给结论，中途改动靠这里发现。没改到收费的，把 `auCharges.verifiedThrough` 后移到核对日。
 3. 两种情况都把该行的登记值改成报告里的现值，并更新说明。澳大利亚、日本的地址带起始日期，可以一起改成新的现行版日期，让值短一些。
 4. 明细写"取不到版本值"的，先在浏览器里打开地址：可能是官网改版，也可能是法规状态变了，正则不再匹配（例如爱尔兰的行政法规被废止、葡萄牙的法律第一次被修订）。按实际情况改地址、正则或登记值。
 
@@ -71,20 +72,34 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 
 ### 2.2 没有接口、要人工定期看的来源
 
-每月第一次处理核对结果时一起看；写明月份的只在那个月看。
+每月第一次处理核对结果时一起看；写明月份的只在那个月看，写明每周的每次处理核对结果时都看。
 
 | 国家 | 来源 | 为什么不能自动核对 | 怎么看 | 频率 |
 |---|---|---|---|---|
 | 德国 | 下一年数额：养老保险缴费上限（SRC-425）、内政部蓝卡与专业人才工资公告（SRC-420、425） | 每年各发一份新文件，没有可以查版本的接口 | recht.bund.de 与 bundesanzeiger.de | 每年 12 月 |
-| 德国 | 基本生活标准（SRC-426） | 每次调整发一份新条例 | 同上；哪天调整以 SGB XII § 28a 的现行条文为准 | 条文写的调整日之前 |
+| 德国 | 基本生活标准（SRC-426） | 每次调整发一份新条例；现行数额用到 2028-06-30，下次调整在 2028-07-01（SGB XII § 134） | [RBEG 2027 进度页](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/regelbedarfsermittlungsgesetz-2027.html)：通过后核对沿用期内的数额、生效日和 § 134 有没有改；2028 年的调整条例在 recht.bund.de，最迟 2028-04-30 定（SGB XII § 40） | RBEG 2027 公布前每月；2028 年 5 月 |
 | 德国 | gesetze-im-internet.de 上不在「法规版本核对」表里的法律（SRC-102、103、413、423、424、426、433、436） | 登记的是现行地址，但每周核对的运行器经常连不上（`connect timeout`） | 在本机跑一次 `check-sources.mjs` | 每月 |
-| 希腊 | 移民法典、国籍法典、总统令与部长决定（SRC-086–088、350–363、370、375、378、379、671） | 政府公报只有各期原文，没有合并版；search.et.gr 的关联查询不全，移民法典（ΦΕΚ Α΄ 81/2023）名下没有列出已登记的 Α΄ 49/2024、17/2026、90/2026 | 在 search.et.gr 按法规编号检索之后的公报 | 每月 |
-| 希腊 | 法定最低工资（SRC-363） | 每年一份新的部长决定 | 同上 | 每年 3 月 |
+| 希腊 | 移民法典、国籍法典、总统令与部长决定（SRC-086–088、350–363、370、375、378、379、671、847） | 政府公报只有各期原文，没有合并版；search.et.gr 的关联查询不全，移民法典（ΦΕΚ Α΄ 81/2023）名下没有列出已登记的 Α΄ 49/2024、17/2026、90/2026 | 在 search.et.gr 按法规编号检索之后的公报 | 每月 |
+| 希腊 | 法定最低工资（SRC-363） | 每年一份新的部长决定；现行数额只用到 2027-03-31，之后待确认（PD-694） | 同上 | 2027 年 3 月；此后每年 12 月（劳动法典第 141 条第 11(β) 项） |
+| 希腊 | 待批期间出入境的年度决定（SRC-846，结果页提示） | 每年一份新的部长决定，现行的用到 2027-12-31 | 同上 | 每年 12 月 |
 | 加拿大魁省 | 移民法规（SRC-278） | 登记的是公报原文；legisquebec.gouv.qc.ca 拒绝脚本访问（HTTP 403） | Gazette officielle du Québec 第 2 部分目录 | 每月 |
+| 加拿大魁省 | 下一年的费用、担保收入表与自足数额表（SRC-273、275、830） | 每年另发一份费用表；正式通知登在新一期公报 | [Gazette officielle du Québec 第 1 部分](https://www.publicationsduquebec.gouv.qc.ca/gazette-officielle/partie-1-avis-juridiques/)的 Avis d’indexation；2027 年的两张数额表见 PD-680 | 每年 12 月中旬至 1 月初 |
+| 加拿大 | 埃博拉暂停令的延期（SRC-831） | 每次延期另发一份修订令，登在新一期公报 | [Canada Gazette 第一部分](https://gazette.gc.ca/rp-pr/publications-eng.html)的移民部公告；现到 2027-02-25，延期就改 `ebolaVisaSuspension` | 2027 年 2 月，之后随新的截止日 |
+| 加拿大 | Express Entry 新轮次（SRC-833） | 每一两周就有一轮，放进每周核对会经常变红，所以两份轮次数据的快照标了 `dynamic`；没登记的轮次在网站上按已核对的指令给结论，新条件只能靠这里发现 | [轮次一览](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html)：逐轮看类别、最低分、并列时间和当轮指令，没有新条件就补登记并后移 `caRoundsRegisteredThrough`（PD-246）；有新条件的先改规则 | 每周 |
 | 马来西亚 | 联邦宪法修订与 Act 155（SRC-501–504） | lom.agc.gov.my 的修订表是 POST 请求返回的加密数据 | 浏览器打开 LOM 的联邦宪法页与 Act 155，看修订表和 A1752 是否生效 | 每月 |
+| 马来西亚 | 现有外籍人士怎么适用就业准证雇佣期上限的过渡规定（PD-700） | 内政部说另行公布，到 2026-12-22 没有查到 | [ESD 公告页](https://esd.imi.gov.my/portal/latest-news/announcement/)的新公告 | 每月 |
+| 爱尔兰 | ISD 的家庭团聚收入表（SRC-386、387，PD-331） | irishimmigration.ie 拒绝脚本访问；2027 年表还没看到，网站先按 Working Family Payment 限额推算 | 浏览器打开家庭团聚政策的收入表，看到 2027 年的就替换推算数 | 2027 年 1 月；此后每年 1 月 |
+| 爱尔兰 | 就业许可最低报酬（SRC-393、394、829，PD-328） | 每次调整发一份新条例；现行数额只确认到 2027-01-31 | 就业部的[许可更新页](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/)和 MAR 总览；没有新规定就把 `iePermitPayConfirmedThrough` 往后移 | 2027-02-01 之前；之后每月 |
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
+| 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 议会已通过，等总统签署和公布 | files.diariodarepublica.pt 第一系列各期目录；总统府网站的签署公告 | 公布前每周；公布后改为现行法 |
+| 美国 | HHS 贫困线（SRC-304） | 每年 1 月一份新公告 | Federal Register 按 "Annual Update of the HHS Poverty Guidelines" 检索：刊出后加新一年的表，按刊出日延 `poverty.i864Through`（I-864 从刊出日之后第二个月的第一天起换表），减免按生效日换表；还没刊出时，把 `poverty.feeReliefThrough` 移到核对那天（PD-260、PD-276） | 每年 1 月，刊出前每周 |
+| 美国 | EB-5 投资额（PD-264） | 2027-01-01 起调整，数额另在 Federal Register 公布；USCIS 页有快照，更新时每周核对会报 | Federal Register 检索 "EB-5"；[USCIS EB-5 页](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification) | 公布前每月 |
+| 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令；命令页有快照，更新时每周核对会报 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |
+| 日本 | 入管厅"家族滞在"页的提交资料清单（PD-699） | 2026-12-22 看时还是旧清单，没有引用，也没有登记快照；新省令（SRC-849）2027-03-19 施行，哪天换清单没有公布 | 浏览器打开[该页](https://www.moj.go.jp/isa/applications/status/dependent.html)：现在只要扶养者的职业、收入和住民税证明，看有没有加上社保文件和家属本人的文件，有没有写施行前已递交的怎么办；有了就登记来源并更新 PD-699 | 2027 年 3 月 |
+| 西班牙 | 下一年数额：最低工资（SRC-840）、非缴费型养老金与 IPREM（SRC-326、841）、DELE 与 CCSE 价格（SRC-843） | 每年各发一份新法令；价格页由脚本显示 | 在 boe.es 按标题查 "salario mínimo interprofesional" 和 "revalorización de las pensiones"；价格按 SRC-843 备注的步骤在浏览器里看 | 每年 11、12 月 |
 | 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期 | 每月 |
+| 新西兰 | INZ 修订通函（Amendment Circular，SRC-821–825） | 未来生效的改动先发通函，到生效日才写进操作手册，每周核对手册页看不到；官网对脚本会返回人机验证页，通函 PDF 也一样（2026-12-22 归档时被拦，这五份的原件还没有归档） | 在浏览器里按编号打开 `https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-43.pdf`（下一号 2026-43），打不开就是还没发；编号会空缺（2026-20、24、29 都打不开），所以再往后试三号；每年从 01 起编。看 p2 的改动说明与生效日，看完把这里的下一号改掉 | 每周 |
 
 ## 3. 登记（sol）
 

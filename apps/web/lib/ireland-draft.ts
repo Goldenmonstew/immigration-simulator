@@ -39,13 +39,13 @@ export interface IrelandDraft
   /** Undefined until answered; an empty list confirms there are none. */
   permissions?: IePermission[];
   trips?: IeTrip[];
-  /** Filing date used when answering the draft bill's welfare and debt questions. */
+  /** Filing date the Bill column's debt question was answered for. */
   draftSelfSufficiencyDate?: string;
   /** Pathways a scoped draft is locked to; its pathways are always these. */
   scope?: IrelandFullPathwayId[];
 }
 
-export const filingDateAnswerFields = ['draftWelfare', 'draftStateDebt'] as const;
+export const filingDateAnswerFields = ['draftStateDebt'] as const;
 
 function hasFilingDateAnswers(citizenship: IrelandDraft['citizenship']) {
   return filingDateAnswerFields.some(
@@ -68,8 +68,8 @@ export function withIrelandFilingDate(
     return draft;
   }
 
-  // SRC-098 Head 5 subhead 3 (p8): welfare and debt depend on the filing date.
-  // Older drafts cannot establish which filing date those answers refer to.
+  // The debt answer (SRC-826 s4(a)(iv), p7) depends on the filing date.
+  // Older drafts cannot establish which filing date it refers to.
   const next = { ...draft, simulationDate };
   delete next.draftSelfSufficiencyDate;
   if (hasAnswers) {
@@ -793,7 +793,7 @@ export function restoreIrelandDraft(
         typeof draft.simulationDate === 'string' ? draft.simulationDate : date,
     }),
   );
-  // Welfare and debt answers given for another filing date.
+  // A debt answer given for another filing date.
   for (const field of answered(value))
     if (draft.citizenship?.[field] === undefined)
       dropped.add(`ie-citizenship-${field}`);
