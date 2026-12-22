@@ -475,11 +475,15 @@ const fields: Record<string, Record<string, Field>> = {
   },
   employmentPass: {
     revisedFrom: ['revisedFrom'],
-    successionPlanFrom: ['successionPlanFrom'],
     minPassMonths: ['minPassMonths'],
     maxPassMonths: ['maxPassMonths'],
     childUnderAge: ['childUnderAge'],
   },
+  successionPlan: {
+    from: ['successionPlanFrom'],
+    fourthQuarterFrom: ['successionPlanFourthQuarterFrom'],
+  },
+  refusedRefund: { endsFrom: ['refusedRefundEndsFrom'] },
 };
 // Amounts payable by nationality (deposit and security bond).
 const byNationality: Record<string, Record<string, Field>> = {
@@ -545,16 +549,20 @@ function displayParameter(
       dissolutionYears: ['dissolutionYearsFromRegistration'],
     });
   if (name !== 'employmentPass') return shown(layout);
-  // Minimum basic monthly salary by category, revised and before.
-  const { revised, previous } = values.employmentPass.value;
+  // Minimum basic monthly salary by category, revised and before, and the
+  // longest employment under the revised policy.
+  const { revised, previous, maxEmploymentYears } = values.employmentPass.value;
+  const categories = ['category1', 'category2', 'category3'] as const;
   return {
     ...shown(layout),
-    [label('salaryByCategory')]: (
-      ['category1', 'category2', 'category3'] as const
-    ).map((key) => ({
+    [label('salaryByCategory')]: categories.map((key) => ({
       [label('category')]: label(key),
       [label('revised')]: format(revised[key], 'rm'),
       [label('previous')]: format(previous[key], 'rm'),
+    })),
+    [label('maxEmploymentYears')]: categories.map((key) => ({
+      [label('category')]: label(key),
+      [label('years')]: maxEmploymentYears[key],
     })),
   };
 }
@@ -572,6 +580,8 @@ const change = (
     | 'employmentPass'
     | 'deRantau'
     | 'mm2hSystem'
+    | 'successionPlan'
+    | 'refusedRefund'
     | 'amendment'
     | 'amendmentColumn',
   on: string,
@@ -588,6 +598,7 @@ const change = (
 
 const ep = values.employmentPass;
 const income = values.deRantauIncomeUsd;
+const plan = values.successionPlan;
 const amendment = values.constitutionAmendment2025;
 export const malaysiaPolicy = withPolicySources({
   ruleSets: [set, amendmentSet],
@@ -634,6 +645,16 @@ export const malaysiaPolicy = withPolicySources({
       values.mm2hSystemFeeRm.value.from,
       values.mm2hSystemFeeRm.sources,
       { amount: values.mm2hSystemFeeRm.value.amount },
+    ),
+    change('successionPlan', plan.value.from, plan.sources, {
+      year: plan.value.from.slice(0, 4),
+      quarterYear: plan.value.fourthQuarterFrom.slice(0, 4),
+    }),
+    change(
+      'refusedRefund',
+      values.refusedRefund.value.endsFrom,
+      values.refusedRefund.sources,
+      {},
     ),
     change('amendment', amendment.value.gazetted, amendment.sources, {
       assent: amendment.value.royalAssent,

@@ -3364,6 +3364,11 @@ exports[`baseline jp / source link targets 1`] = `
   "SRC-741 本則の表「家族滞在」、「留学」第1号イ・ロ・ハ、令和6年法務省令第33号附則第1条 → https://laws.e-gov.go.jp/law/402M50000010016/20240426_506M60000010033",
   "SRC-742 本則の表「家族滞在」、「留学」第1号イ・ロ・ハ、令和8年法務省令第12号附則 → https://laws.e-gov.go.jp/law/402M50000010016/20260401_508M60000010012",
   "SRC-805 「継続在留要件」の取扱い p1, 本文・対象者・末段 → https://www.moj.go.jp/isa/content/930006016.pdf#page=1",
+  "SRC-849 令和7年法務省令第43号附則 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-849 別表第三・別表第三の七「家族滞在」 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-849 第22条第1項第4・5号、別表第三、別表第三の七 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-849 第22条第1項第4・5号・但書、第25条第1項 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-850 第2号・第9号 (p1–2) → https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298339#page=1",
 ]
 `;
 
@@ -3633,7 +3638,11 @@ exports[`baseline my / source link targets 1`] = `
   "SRC-528 v11 Section B Q4 p5 → https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf#page=5",
   "SRC-528 v11 Section D Q1 p14 → https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf#page=14",
   "SRC-528 v11 Section D Q2 p15 → https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf#page=15",
+  "SRC-540 Ministry of Home Affairs FAQ, Q14 p4, Q27–Q28 p5 → https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf#page=4",
+  "SRC-540 Q11–Q12 p2, Q13 p3 → https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf#page=2",
   "SRC-540 Q16, Q19 Note p3 → https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf#page=3",
+  "SRC-851 Q2–Q4 p1, Q5, Q7, Q9 p2, Q21 p6 → https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf#page=1",
+  "SRC-852 Announcement, 23 November 2026 → https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/",
 ]
 `;
 
@@ -5275,7 +5284,8 @@ exports[`my keeps the origin/main assessment output 1`] = `
       "my.cit.naturalisation / my.cit.amendment-saving: UNKNOWN PD-417 [2025-03-07, 2025-03-20, 12, 1752] {information}",
       "my.pass.employment: UNKNOWN",
       "my.pass.employment / my.pass.salary-category: UNKNOWN [2026-06-01, 3000, 5000, 10000]",
-      "my.pass.employment / my.pass.terms: MET [2027-01-01, 18, 60] {afterApproval}",
+      "my.pass.employment / my.pass.terms: MET [2026-06-01, 2027-01-01, 18, 60, 2027, 2028] {afterApproval}",
+      "my.pass.employment / my.pass.refund: MET [2027-01-01] {budget}",
       "my.pass.employment / my.pass.pr-link: UNKNOWN PD-407 {information}",
     ],
     "my.current-law-2026-11": [
@@ -5296,7 +5306,8 @@ exports[`my keeps the origin/main assessment output 1`] = `
       "my.cit.naturalisation / my.cit.constitution-amendment: UNKNOWN PD-417 [2025-03-07, 2025-03-20, 18, 21, 1752, 2025] {information}",
       "my.pass.employment: UNKNOWN",
       "my.pass.employment / my.pass.salary-category: UNKNOWN [2026-06-01, 3000, 5000, 10000]",
-      "my.pass.employment / my.pass.terms: MET [2027-01-01, 18, 60] {afterApproval}",
+      "my.pass.employment / my.pass.terms: MET [2026-06-01, 2027-01-01, 18, 60, 2027, 2028] {afterApproval}",
+      "my.pass.employment / my.pass.refund: MET [2027-01-01] {budget}",
       "my.pass.employment / my.pass.pr-link: UNKNOWN PD-407 {information}",
     ],
   },
@@ -5319,7 +5330,8 @@ exports[`my keeps the origin/main assessment output 1`] = `
       "my.cit.naturalisation / my.cit.amendment-saving: UNKNOWN PD-417 [2025-03-07, 2025-03-20, 12, 1752] {information}",
       "my.pass.employment: UNKNOWN",
       "my.pass.employment / my.pass.salary-category: UNKNOWN [2026-06-01, 5000, 10000, 20000]",
-      "my.pass.employment / my.pass.terms: MET [2027-01-01, 18, 60] {afterApproval}",
+      "my.pass.employment / my.pass.terms: MET [2026-06-01, 2027-01-01, 18, 60, 2027, 2028] {afterApproval}",
+      "my.pass.employment / my.pass.refund: MET [2027-01-01] {budget}",
       "my.pass.employment / my.pass.pr-link: UNKNOWN PD-407 {information}",
     ],
     "my.current-law-2026-11": [
@@ -5340,7 +5352,8 @@ exports[`my keeps the origin/main assessment output 1`] = `
       "my.cit.naturalisation / my.cit.constitution-amendment: UNKNOWN PD-417 [2025-03-07, 2025-03-20, 18, 21, 1752, 2025] {information}",
       "my.pass.employment: UNKNOWN",
       "my.pass.employment / my.pass.salary-category: UNKNOWN [2026-06-01, 5000, 10000, 20000]",
-      "my.pass.employment / my.pass.terms: MET [2027-01-01, 18, 60] {afterApproval}",
+      "my.pass.employment / my.pass.terms: MET [2026-06-01, 2027-01-01, 18, 60, 2027, 2028] {afterApproval}",
+      "my.pass.employment / my.pass.refund: MET [2027-01-01] {budget}",
       "my.pass.employment / my.pass.pr-link: UNKNOWN PD-407 {information}",
     ],
   },

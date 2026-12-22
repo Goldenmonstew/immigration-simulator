@@ -53,6 +53,12 @@ export const myZh = {
   'my.policy.change.mm2hSystem': 'MM2H 改经信息管理系统申请',
   'my.policy.change.mm2hSystem.summary':
     '新申请经 MM2H 系统递交，每宗另收系统处理费 RM{amount}（不含销售与服务税）。',
+  'my.policy.change.successionPlan': '就业准证的公司须每年申报接班计划',
+  'my.policy.change.successionPlan.summary':
+    '自此日起，雇用第 2、3 类（Category II、III）外籍人士的公司每年申报一次接班计划。按公司申报，不随每份准证申请提交；{year} 年全年可交，{quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报可能影响申请的评估。',
+  'my.policy.change.refusedRefund': '就业准证等申请被拒后不再退费',
+  'my.policy.change.refusedRefund.summary':
+    '经 ESD Online 递交的就业准证、家属准证（Dependant Pass）、长期社交访问准证和专业访问准证申请被拒后，此日起提出的退费请求不再受理，不论原申请何时递交；此前提出的照旧办理。重复付款、选错准证类型等情形仍可个案申请退费。',
   'my.policy.change.amendment': '2025 年宪法修正案刊宪（尚未生效）',
   'my.policy.change.amendment.summary':
     'Act A1752 于 {assent} 御准、此日刊宪，生效日另行公告。生效后归化年龄由 {age} 岁降为 {newAge} 岁，公民之妻登记须有马来语知识；生效前已递交、生效时仍在审理的申请按旧法处理。现行规则一栏仍按现行条文评估。',
@@ -150,7 +156,9 @@ export const myZh = {
   'my.param.passFeeQuarter': '准证费（每期）',
   'my.param.passFeeQuarterMonths': '每期月数',
   'my.param.revisedFrom': '新薪资门槛起始日',
-  'my.param.successionPlanFrom': '接班计划要求起始日',
+  'my.param.successionPlanFrom': '公司每年申报接班计划，起始日',
+  'my.param.successionPlanFourthQuarterFrom': '自此日起在每年第四季度申报',
+  'my.param.refusedRefundEndsFrom': '自此日起不再受理被拒申请的退费请求',
   'my.param.minPassMonths': '最短准证期限（月）',
   'my.param.maxPassMonths': '最长准证期限（月）',
   'my.param.otherCountries': '其他国家',
@@ -159,6 +167,8 @@ export const myZh = {
   'my.param.byNationality': '按国籍',
   'my.param.mdecOnly': '只见于 MDEC 费率表',
   'my.param.salaryByCategory': '基本月薪下限',
+  'my.param.maxEmploymentYears': '修订后最长雇佣期（同一雇主、职位和类别）',
+  'my.param.years': '年数',
   'my.param.category': '类别',
   'my.param.category1': '第 1 类',
   'my.param.category2': '第 2 类',
@@ -224,6 +234,14 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.policy.change.mm2hSystem': 'MM2H applications through the new system',
   'my.policy.change.mm2hSystem.summary':
     'New applications are submitted through the MM2H system, with a processing fee of RM{amount} per application (before sales and service tax).',
+  'my.policy.change.successionPlan':
+    'Yearly company succession plan declaration for Employment Passes',
+  'my.policy.change.successionPlan.summary':
+    'From this date a company employing Category 2 or 3 (II or III) expatriates declares a succession plan once a year. The plan covers the company and is not part of each pass application. It can be declared at any time in {year}, and in the fourth quarter of each year from {quarterYear}. It is not meant to decide approvals, but failing to declare on time may affect how applications are evaluated.',
+  'my.policy.change.refusedRefund':
+    'No more refunds for refused Employment Pass and related applications',
+  'my.policy.change.refusedRefund.summary':
+    'When an Employment Pass, Dependant Pass, long-term social visit pass or professional visit pass application filed through ESD Online is refused, refund requests made from this date are no longer accepted, whenever the application was filed. Requests made earlier are still processed. Duplicate payments, a wrong pass type and similar cases can still be considered individually.',
   'my.policy.change.amendment':
     'Constitution (Amendment) Act 2025 gazetted (not yet in force)',
   'my.policy.change.amendment.summary':
@@ -328,7 +346,12 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.param.passFeeQuarter': 'Pass fee (per period)',
   'my.param.passFeeQuarterMonths': 'Months per period',
   'my.param.revisedFrom': 'Revised thresholds from',
-  'my.param.successionPlanFrom': 'Succession plan required from',
+  'my.param.successionPlanFrom':
+    'Yearly company succession plan declaration from',
+  'my.param.successionPlanFourthQuarterFrom':
+    'Declared in the fourth quarter each year from',
+  'my.param.refusedRefundEndsFrom':
+    'Refund requests for refused applications not accepted from',
   'my.param.minPassMonths': 'Shortest pass (months)',
   'my.param.maxPassMonths': 'Longest pass (months)',
   'my.param.otherCountries': 'Other countries',
@@ -338,6 +361,9 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.param.byNationality': 'By nationality',
   'my.param.mdecOnly': 'Only in the MDEC table',
   'my.param.salaryByCategory': 'Minimum basic monthly salary',
+  'my.param.maxEmploymentYears':
+    'Longest employment, revised (same employer, position and category)',
+  'my.param.years': 'Years',
   'my.param.category': 'Category',
   'my.param.category1': 'Category 1',
   'my.param.category2': 'Category 2',

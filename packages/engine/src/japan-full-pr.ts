@@ -1356,6 +1356,8 @@ function assessJapanPrOnDate(
       : e.filer === 'other'
         ? false
         : undefined;
+  const documentsFrom = v.filingDocuments.value.from;
+  const documentsListed = date >= documentsFrom;
   p(
     'filing-documents',
     '窗口递交人与材料',
@@ -1369,9 +1371,18 @@ function assessJapanPrOnDate(
           ? false
           : undefined,
     ),
-    [prProcedure, ...v.prFiling.sources],
-    `核对本人、法定代理人或获准取次、证件和证明。自 ${filing.photoChangeOn} 起一般免未满 ${filing.photoAge} 岁者照片。年满 ${filing.selfFilingAge} 岁通常本人递交，未满 ${filing.collectionAge} 岁等依取次规则。`,
-    `Confirm personal filing, a legal representative or authorised intermediary and the documents. From ${filing.photoChangeOn}, children under ${filing.photoAge} usually need no photo. Filing and intermediary rules differ for minors under ${filing.collectionAge} and adults aged ${filing.selfFilingAge} and over.`,
+    [
+      prProcedure,
+      ...v.prFiling.sources,
+      ...(documentsListed
+        ? [
+            ref('SRC-849', '第22条第1項第4・5号・但書、第25条第1項'),
+            ...v.filingDocuments.sources,
+          ]
+        : []),
+    ],
+    `核对本人、法定代理人或获准取次、证件和证明。自 ${filing.photoChangeOn} 起一般免未满 ${filing.photoAge} 岁者照片。年满 ${filing.selfFilingAge} 岁通常本人递交，未满 ${filing.collectionAge} 岁等依取次规则。${documentsListed ? `${documentsFrom} 起递交的，年间收入、课税与纳税、社保加入和缴费的文件列为必交，配偶者、子女和难民认定者也要交。入管认为可以省略的除外。` : ''}`,
+    `Confirm personal filing, a legal representative or authorised intermediary and the documents. From ${filing.photoChangeOn}, children under ${filing.photoAge} usually need no photo. Filing and intermediary rules differ for minors under ${filing.collectionAge} and adults aged ${filing.selfFilingAge} and over.${documentsListed ? ` For applications filed from ${documentsFrom}, documents on annual income, tax assessment and payment, and social insurance enrolment and contributions are required, also from spouses, children and recognised refugees, unless the office accepts that they can be omitted.` : ''}`,
     ['PD-370'],
   );
 

@@ -696,6 +696,53 @@ describe('permanent residence', () => {
     },
   );
 
+  test.each([
+    ['2027-03-18', false],
+    ['2027-03-19', true],
+    ['2027-04-01', true],
+  ] as const)(
+    'SRC-849: an application filed on %s must include income, tax and social insurance documents (%s)',
+    (applicationDate, listed) => {
+      for (const route of [
+        general,
+        { route: 'spouse', marriedLifeFrom: '2018-01-01' },
+        { route: 'child-birth', bornOn: '2027-03-10' },
+      ] satisfies JpFullPrRoute[])
+        for (const [documentsReady, expected] of [
+          [true, 'MET'],
+          [false, 'NOT_MET'],
+        ] as const)
+          for (const locale of ['zh-CN', 'en'] as const) {
+            const documents = condition(
+              pr(route, { ...prEvidence, documentsReady }, {
+                applicationDate,
+                locale,
+              }),
+              'filing-documents',
+            );
+            // The note never decides the check.
+            expect(documents.status).toBe(expected);
+            expect(
+              documents.explanation.includes(
+                locale === 'en'
+                  ? 'From 2026-06-14, children under 1 usually need no photo.'
+                  : '自 2026-06-14 起一般免未满 1 岁者照片。',
+              ),
+            ).toBe(true);
+            expect(
+              documents.explanation.includes(
+                locale === 'en'
+                  ? 'filed from 2027-03-19, documents on annual income'
+                  : '2027-03-19 起递交的，年间收入、课税与纳税、社保',
+              ),
+            ).toBe(listed);
+            expect(
+              documents.sources.some(({ srcId }) => srcId === 'SRC-849'),
+            ).toBe(listed);
+          }
+    },
+  );
+
   test('formal requirements, adverse factors and unknowns produce distinct outcomes', () => {
     expect(pr().status).toBe('MET');
     expect(
@@ -2746,6 +2793,36 @@ describe('re-entry and travel documents', () => {
       ),
     ).toBe('UNKNOWN');
   });
+
+  test.each([
+    ['2026-07-01', 145, 120],
+    ['2027-03-31', 145, 120],
+    // The next table applies from 1 April, whatever the date of the last check.
+    ['2027-04-01', undefined, undefined],
+  ] as const)(
+    'SRC-462: an extension in mainland China on %s costs CNY %s, or %s for a refugee document',
+    (extensionFeeOn, ordinaryFee, refugeeFee) => {
+      const extension = {
+        departureOn: '2026-06-01',
+        returnOn: '2027-05-01',
+        consularExtension: true,
+        consularArea: 'china-mainland',
+        extensionFeeOn,
+      } as const;
+      for (const [route, amount, range] of [
+        ['ordinary', ordinaryFee, 'JPY 2900–3100'],
+        ['refugee-travel-document', refugeeFee, 'JPY 2400–2600'],
+      ] as const) {
+        const fee = condition(
+          reentry({ ...extension, route }, { simulationDate: '2027-04-10' }),
+          'consular-extension-fee',
+        );
+        expect(fee.status).toBe(amount ? 'MET' : 'UNKNOWN');
+        expect(fee.fee).toEqual(amount && { currency: 'CNY', amount });
+        expect(fee.explanation.includes(range)).toBe(!amount);
+      }
+    },
+  );
 
   test('a refugee document extension remains subject to a separate entry deadline', () => {
     const route = {

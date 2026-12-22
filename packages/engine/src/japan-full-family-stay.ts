@@ -7,6 +7,8 @@ import {
   assemblePathway,
   check,
   filingContext,
+  full,
+  ref,
   type JpFullContext,
 } from './japan-full-shared';
 import type { IsoDate } from './types';
@@ -609,6 +611,26 @@ export function assessJapanFamilyStay(req: JpFullContext & FamilyStayRequest) {
               ? 'PD-565'
               : 'PD-540',
         ],
+      ),
+    );
+  const documentsFrom = full.filingDocuments.value.from;
+  if (filingDate >= documentsFrom)
+    checks.push(
+      check(
+        'jp.family-stay.documents',
+        L('申请文件', 'Application documents'),
+        true,
+        [
+          ref('SRC-849', '別表第三・別表第三の七「家族滞在」'),
+          ...full.filingDocuments.sources,
+          ref('SRC-850', '第2号・第9号 (p1–2)'),
+        ],
+        L(
+          `${documentsFrom} 起递交的 COE、资格变更、资格取得和在留期间更新申请，家属本人和担保人都要交年间收入、课税与纳税、社保加入和缴费的文件。此前只列担保人的职业与收入。社保只指日本的社会保险。入管认为可以省略的除外，具体证明看入管厅的清单。`,
+          `For COE, change of status, acquisition and renewal applications filed from ${documentsFrom}, both the dependent and the sponsor submit documents on annual income, tax assessment and payment, and social insurance enrolment and contributions. Earlier applications list only the sponsor’s occupation and income. Social insurance means Japanese schemes. The office may accept that documents are omitted, and the ISA checklist names the certificates.`,
+        ),
+        [],
+        'information',
       ),
     );
   const pathway = assemblePathway(

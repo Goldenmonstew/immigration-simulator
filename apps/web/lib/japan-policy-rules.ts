@@ -210,8 +210,10 @@ export const japanRules = [
     [
       ...full.prFiling.sources,
       ref('SRC-119', '申請期間・申請提出者・必要書類'),
+      ref('SRC-849', '第22条第1項第4・5号・但書、第25条第1項'),
+      ...full.filingDocuments.sources,
     ],
-    ['PD-370'],
+    ['PD-370', 'PD-699'],
   ),
   rule('jp.pr.approval-fee', full.fees.sources),
   rule('jp.pr.fee-reduction', full.fees.sources, ['PD-372']),
@@ -574,6 +576,15 @@ export const japanRevocationRules = [
       ...japanFamilyStay2027_04.effectiveFrom.sources,
     ],
     ['PD-540', 'PD-565', 'PD-566'],
+  ),
+  reformRule(
+    'jp.family-stay.documents',
+    [
+      ref('SRC-849', '別表第三・別表第三の七「家族滞在」'),
+      ...full.filingDocuments.sources,
+      ref('SRC-850', '第2号・第9号 (p1–2)'),
+    ],
+    ['PD-699'],
   ),
   reformRule('jp.pr.reform-requirements', [
     ref('SRC-441', '第22条第2項'),

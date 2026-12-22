@@ -464,7 +464,9 @@
 | SRC-526 | GUIDANCE | 马来西亚 · TalentCorp Returning Expert Programme（REP）页 | https://www.talentcorp.com.my/our-initiatives/for-professionals/rep/ | 网页见抓取日 | 2026-11-24 | `policy-sources/2026-11-24-my-talentcorp-rep.html`（sha256 `a8e236861efa70c1676e5dc2579cdb34a5c7d385e6a0da1aef0d615be7fa70fa`） | archived |
 | SRC-527 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Booklet》 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf | 2026-06-01 生效；PDF 2026-08-07 | 2026-11-24 | `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf`（sha256 `19e813ad52c807f7fc0cdfc152732a1197033aaea19c095d625b1c9b882303e6`） | archived |
 | SRC-528 | GUIDANCE | 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版） | https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf ；https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf | 2026-11-01；2026-08-28 | 2026-11-24 | `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf`（sha256 `df83e358482888c8edd42e30c7cd29dca6cdec9bc34bf3d79615b85cfe6c282d`）；`policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf`（sha256 `b6b731ddb2d755f3a959667f7427a7e6f9df7fe3437656c22fc9d894c0a7b473`） | archived |
-| SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
+| SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题；ESD 网站所载内政部问答《FAQ: Revised Employment Pass Salary Policy Effective 1 June 2026》（6 页） | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf ；https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf | PDF 2026-02-13；PDF 2026-01-16 | 2026-11-29；2026-12-22 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`）；`policy-sources/2026-01-16-my-moha-revised-ep-policy-faq.pdf`（sha256 `7583e4898af45a9bcf847284cbc930f86cd4d55e0a171350296aee4176da8adb`） | archived |
+| SRC-851 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Expatriate Succession Plan Effective 1 January 2027》常见问题（6 页） | https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf | PDF 2026-12-01 | 2026-12-22 | `policy-sources/2026-12-01-my-esd-succession-plan-faq.pdf`（sha256 `adf984e32792c56213c00040c6f48f868e182c370f8c64d675a0bd9356934459`） | archived |
+| SRC-852 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）公告《Discontinuation of Refunds for Rejected ESD Online Applications Effective 1 January 2027》 | https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/ | 2026-11-23 | 2026-12-22（在线核对） | 已在线核对公告全文，待归档网页 | todo |
 | SRC-541 | GUIDANCE | 西班牙 · 移民国务秘书处 Instrucciones SEM 2/2026（乌克兰临时保护 Decisión de Ejecución (UE) 2022/382 持有人转入其他许可，9 页，2026-06-22 签署，文内无另行生效条款）：第六条第 2 款临时保护期间全额计入国内长期居留 5 年并与后续许可累计（p8）；第二条第 2 款计入 arraigo 的 2 年（p6）；第七条转换后须放弃临时保护（pp8–9）；未涉及入籍与欧盟长期居留 | https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf （索引页：https://inclusion.gob.es/web/migraciones/instrucciones ） | 2026-06-22 | 2026-11-29 | `policy-sources/2026-06-22-es-sem2-2026-proteccion-temporal.pdf`（sha256 `9d2755e5b788d45e63534169a90ceb4cea28c558cc461dc9e41711adc18e2e29`） | archived |
 | SRC-542 | LAW | 欧盟理事会 · 乌克兰临时保护的启动与各次延长：Decisión de Ejecución (UE) 2022/382（DO L 71 de 4.3.2022，6 页）art. 4 公布当日生效（p6）；Decisión 2023/2409（DO L 2023/2409 de 24.10.2023，2 页）art. 1 延长至 2025-03-04（p2）；Decisión 2024/1836（DO L 2024/1836 de 3.7.2024，2 页）art. 1 延长至 2026-03-04（p2）；Decisión 2025/1460（DO L 2025/1460 de 24.7.2025，3 页）art. 1 延长至 2027-03-04（p2）；Decisión 2026/1912（DO L 2026/1912 de 4.8.2026，5 页）art. 1 延长至 2028-03-04（p4），art. 3 自 2027-03-05 适用（p5），序言 (2)–(3) 列出初始一年至 2023-03-04、自动延长至 2024-03-04 及此前各次延长（p1）。引擎按各决定的公布日判断模拟日当时已知的期限 | https://www.boe.es/doue/2022/071/L00001-00006.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366 ）；https://www.boe.es/doue/2023/2409/L00001-00002.pdf ；https://www.boe.es/doue/2024/1836/L00001-00002.pdf ；https://www.boe.es/doue/2025/1460/L00001-00003.pdf ；https://www.boe.es/doue/2026/1912/L00001-00005.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81261 ） | 2022-03-04；2023-10-24；2024-07-03；2025-07-24；2026-08-04 | 2026-11-29 | `policy-sources/2022-03-04-es-doue-decision-2022-382.pdf`（sha256 `6044d6bb561d49d5a3ca7ab8cd870029ad791d38072a37cb2ad53612c50d9726`）；`policy-sources/2023-10-24-es-doue-decision-2023-2409.pdf`（sha256 `091364bbd6558042750a123018c9ccc00460ab1f7cb0b934dd09a84ca28a4e61`）；`policy-sources/2024-07-03-es-doue-decision-2024-1836.pdf`（sha256 `e7a32d967f9be0fba806f594184281c8f34b9b19574280f13a6e4b362b881788`）；`policy-sources/2025-07-24-es-doue-decision-2025-1460.pdf`（sha256 `83724766a85134b22ddb69345638c45058c4813633254628a42c3f04f90ea79c`）；`policy-sources/2026-08-04-es-doue-decision-2026-1912.pdf`（sha256 `3e751915948acf2ba5e9e81c59f3ef3db130995cf9dae53bb9ad4d0a0a365c3a`） | archived |
 | SRC-543 | LAW | 欧盟理事会 · Directiva 2001/55/CE（临时保护最低标准，DO L 212 de 7.8.2001，12 页）：art. 4.1 保护期一年，未终止则每 6 个月自动延长、最长一年（p3）；art. 4.2 理事会可再延长至多一年（p3） | https://www.boe.es/doue/2001/212/L00012-00023.pdf | 2001-08-07 | 2026-11-29 | `policy-sources/2001-08-07-es-doue-directiva-2001-55.pdf`（sha256 `2fea19187d56868cdccbda786c6571c70701f0f5a60037f501601320bc3de1d9`） | archived |
@@ -491,6 +493,8 @@
 | SRC-691 | LAW | 葡萄牙 · Lei 62/2026 arts. 4、6、9 修法及废止范围，art. 6 所修订的 Lei 27/2008 art. 2(1)(i)–(j)（p21）仍区分辅助保护和难民身份 | https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf | 2026-09-10 | 2026-12-01 | `policy-sources/2026-09-10-pt-lei-62-2026-dr176.pdf`（sha256 `3fe455addb53dbe742e0d92ad08db0f7752fc84c3ea004f222cea41c21337a28`） | archived |
 | SRC-555 | LAW | 日本 · 令和6年法律第60号（入管法及技能実習法修正法，育成就労制度，2024-06-21 公布）施行期日：出入国在留管理庁「育成就労制度の制度概要・関係法令」页与「施行期日を定める政令」（政令第三百四十号，施行期日 2027-04-01） | https://www.moj.go.jp/isa/03_00163.html ；https://www.moj.go.jp/isa/content/001447680.pdf | 见快照 | 2026-11-29 | `policy-sources/2026-11-29-jp-isa-ikusei-law-page.html`（sha256 `229bd21165755327f5e8083c36bfb67ebc9afc7613d61b6582212f29c4b8e3e3`）；`policy-sources/2026-11-29-jp-isa-ikusei-shikobi-seirei.pdf`（sha256 `f3cc76c0105e68d844a97b88420384ab5a083685c9f58654463932a656e43d60`） | archived |
 | SRC-556 | LAW | 日本 · 入管法施行規則 2027-04-01 施行版（令和7年法務省令第45号，2025-09-30 公布）：別表第二 在留期間；e-Gov 修订列表 | https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml ；https://laws.e-gov.go.jp/api/2/law_revisions/356M50000010054 | 2027-04-01 | 2026-11-29；2026-12-11 刷新 | `policy-sources/2027-04-01-jp-egov-nyukanho-sekokisoku-r7-45-incl-r8-52.xml`（sha256 `defafd915e97d2b9cf87193e25b7647765a076944e0a18e874e7e7c3275cdadd`）；`policy-sources/2026-12-11-jp-egov-nyukanho-sekokisoku-revisions.json`（sha256 `1c8ad22ce4bff3fdc7d38462b2e3ac3bbf0c40a9fdd8e1d4e56b251f593b523c`） | archived |
+| SRC-849 | LAW | 日本 · 入管法施行規則 2027-03-19 施行版（令和7年法務省令第43号，2025-09-08 公布）：第22条第1項第4・5号（永住许可）、別表第三（认定证明书、变更、取得）与別表第三の七（更新）的收入、课税纳税和社会保险文件；附則 | https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270319_507M60000010043?response_format=xml&law_full_text_format=xml （法令页面：https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043 ） | 2027-03-19 | 2026-12-22 | `policy-sources/2027-03-19-jp-egov-nyukanho-sekokisoku-r7-43.xml`（sha256 `6a0fa444974f61a8af431911a92d0caedd86cc33901d9c39b16edad6ce7ac84d`） | archived |
+| SRC-850 | GUIDANCE | 日本 · 出入国在留管理庁对令和7年法務省令第43号的意见募集结果，別紙（意见与答复 10 项，2 页） | https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298339 （结果页：https://public-comment.e-gov.go.jp/pcm/1040?Mode=1&id=315000111 ） | 2025-09-08 | 2026-12-22 | `policy-sources/2025-09-08-jp-egov-pcm-r7-43-annex.pdf`（sha256 `ccd3553c705b0e8e4c158b088bc958add30ab5f77b390b6da56cc4a3c314d269`） | archived |
 | SRC-560 | LAW | 澳大利亚 · Migration Amendment (Preventing Further Stay for Visitor Visas) Regulations 2026（F2026L01503，2026-11-12 制定，2026-11-28 施行）正文与 Explanatory Statement | https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01503/asmade/2026-11-13/es/original/epub/OEBPS/document_1/document_1.html （登记页：https://www.legislation.gov.au/F2026L01503/asmade/text ） | 2026-11-28 | 2026-11-29 | `policy-sources/2026-11-13-au-f2026l01503-visitor-8503.html`（sha256 `a0fe96f81790a774a7cbc702f73493357ae4f86783d781d2e9b400458d295d6e`）；`policy-sources/2026-11-13-au-f2026l01503-visitor-8503-es.html`（sha256 `03e831462cdf4e8f93956c350c4c55a71a38d07e2292a500210cd214aceae8c9`） | archived |
 | SRC-565 | POLICY | 爱尔兰司法、内政与移民部新闻稿：Minister Colm Brophy launches new immigration permission scheme for people with Temporary Protection status（2026-09-30）：Temporary Protection Transition Scheme 以 Stamp 4 发放，新许可期间计入入籍；Notes for Editors 写明临时保护期间"is not reckonable for this purpose" | https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-colm-brophy-launches-new-immigration-permission-scheme-for-people-with-temporary-protection-status/ | 2026-09-30 | 2026-11-29 | `policy-sources/2026-09-30-ie-doj-pr-tp-transition-scheme.html`（sha256 `755f12f7afa8d0bf9c4558b4065777344c9900cdbe835339c7342377b7949a6f`） | archived |
 | SRC-566 | GUIDANCE | 爱尔兰司法、内政与移民部：A New Permission (EN) 专页（Last updated 2026-12-15）、Temporary Protection Transition Scheme FAQs（PDF 17 页；专页 FAQ 文件位现链更新版）与 Policy（PDF 19 页）：资格、Stamp 4、两年期从批准信日起算、可续 | https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/collections/a-new-permission-en/ ；https://assets.gov.ie/static/documents/299fddc3/Temporary_Protection_Transition_Scheme_FAQs.pdf ；https://assets.gov.ie/static/documents/c46b252f/Temporary_Protection_Transition_Scheme_Policy.pdf ；https://assets.gov.ie/static/documents/104ab4e5/20261214_Temporary_Protection_Transition_Scheme_FAQs.pdf | 专页 2026-12-15；FAQ 2026-09-30（更新版 2026-12-14，PDF 修改日）；Policy 2026-10-02（PDF 修改日） | 2026-11-29；2026-12-15 刷新专页、登记 FAQ 更新版；2026-12-21 刷新专页、FAQ 更新版改按专页现链地址受检 | `policy-sources/2026-12-15-ie-govie-tpts-collection.html`（sha256 `14c9ded8983060d12ab24503c83205ac0c92f2b23a7be34ead07b26610905cb5`）；`policy-sources/2026-09-30-ie-tpts-faqs.pdf`（sha256 `a3240aaebd2262bf8bdfd9931b89b6528c0cb691bec7519481c7efb827cc712f`）；`policy-sources/2026-10-02-ie-tpts-policy.pdf`（sha256 `d948ca2fe0eda4381cdcd7d846126ba0ffccfdf910dd60336e18fbe47cbc476b`）；`policy-sources/2026-12-14-ie-tpts-faqs.pdf`（sha256 `11508157d00de788a0d926e9412d39011154a6e756f62cf699a6c81e57eb48f0`） | archived |
@@ -563,7 +567,7 @@
 - **不用列的**：
   - 用现行地址登记的，包括 SRC-125 的 PGDL 合并文本页（葡萄牙外国人法实施条例 DR 84/2007 由它覆盖）；
   - 登记页自己会显示后续修订的：SRC-811 页上的版本时间线，BOE `doc.php` 页的 Referencias posteriores（指令 2003/109 由 SRC-331 覆盖，SRC-437 不另列）；
-  - 修订目录已经作快照登记的：爱尔兰 SRC-091、380、390、407，日本 SRC-443、556、724；
+  - 修订目录已经作快照登记的：爱尔兰 SRC-091、380、390、407，日本 SRC-443、724；
   - 公布后不再变的公报、判决和历史版本。
 
 ### 澳大利亚
@@ -624,12 +628,14 @@ eCFR 的 `versions` 接口，取登记用到的 Part 或条文最近一次修订
 
 ### 日本
 
-e-Gov 法令 API 的修订列表。从登记时的现行版起，每个版本为施行日与修订法令编号，未施行版也在内。
+e-Gov 法令 API 的修订列表。从登记时的现行版起，每个版本为施行日与修订法令编号，未施行版也在内。领事手续费省令（SRC-462）登记的是现行地址，内容到施行日才变，列在这里是为了提前看到未施行版。
 
 | 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
 |---|---|---|---|---|
 | SRC-110、SRC-441 出入国管理及び難民認定法 | <https://laws.e-gov.go.jp/api/2/law_revisions/326CO0000000319?amendment_date_from=2026-12-18> | `(?<="law_revision_id":"326CO0000000319_)[^"]+` | `20290331_508AC0000000032 20281031_508AC0000000032 20280617_508AC0000000098 20270401_506AC0000000060 20270331_507AC0000000039 20261218_508AC0000000098` | 登记现行版与 2027-04-01 版 |
+| SRC-440、SRC-556、SRC-849 入管法施行規則 | <https://laws.e-gov.go.jp/api/2/law_revisions/356M50000010054?amendment_date_from=2026-11-16> | `(?<="law_revision_id":"356M50000010054_)[^"]+` | `20270401_507M60000010045 20270319_507M60000010043 20261116_508M60000010052` | 登记现行版、2027-03-19 版与 2027-04-01 版 |
 | SRC-442 入管特例法 | <https://laws.e-gov.go.jp/api/2/law_revisions/403AC0000000071?amendment_date_from=2026-06-14> | `(?<="law_revision_id":"403AC0000000071_)[^"]+` | `20260614_507AC0000000039 20260614_506AC0000000059` | 登记版即现行版 |
+| SRC-462 領事官の徴収する手数料の額を定める省令 | <https://laws.e-gov.go.jp/api/2/law_revisions/327M50000020004?amendment_date_from=2026-07-01> | `(?<="law_revision_id":"327M50000020004_)[^"]+` | `20260701_508M60000020018` | 登记版即现行版；报出新版时核对中国两行，再改参数 `jpConsularTableConfirmedThrough` |
 | SRC-761 令和7年政令第341号 | <https://laws.e-gov.go.jp/api/2/law_revisions/507CO0000000341?amendment_date_from=2026-05-13> | `(?<="law_revision_id":"507CO0000000341_)[^"]+` | `20270401_000000000000000 20260513_508CO0000000144` | 登记 2027-04-01 版 |
 
 ### 加拿大
@@ -2561,7 +2567,7 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 
 ## SRC-440 入管法施行规则
 
-- 第22、24、25、29条の4、別表第2。
+- 第22、24、25、29条の4、別表第2。2027-03-19 起第22条第1項、別表第三、別表第三の七加收入、税与社保文件，见 SRC-849。
 - `policy-sources/2026-11-16-jp-egov-nyukanho-sekokisoku-current.xml` → <https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20261116_508M60000010052?response_format=xml&law_full_text_format=xml>（令和8年法務省令第52号版，2026-11-16 施行，1,203,228 字节，2026-12-11 抓取）
 - 2026-12-11（任务 216）：现行版改为令和8年法務省令第52号版。与 2026-10-01 版（令和8年法務省令第47号版）相比，只改別表（代理人）「医療」项的机构范围，加「薬局その他の保健医療サービスを提供する施設若しくは歯科技工所」；新增附則第1–3条（施行日、旧样式申请视同新样式、旧用纸可继续使用），并替换三份样式附件。所引第22、24、25、29条の4 与別表第2 未变。此前版本：`2026-10-01-jp-egov-nyukanho-sekokisoku-current.xml`（sha256 `af8add5f029901391c4b954dc7034812138b2996bf84d4eb26e084058ab0b0fd`，对应 <https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20261001_508M60000010047?response_format=xml&law_full_text_format=xml>，e-Gov 现标为 PreviousEnforced）。
 
@@ -2719,6 +2725,8 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 ## SRC-462 驻外领事费用
 
 - 领事费政令第1条第1項第5・6号，及省令本则与别表。
+- 中国大陆的人民币数额取自省令別表第一「中華人民共和国」栏（单位"元"）：第5行再入国许可延期 145，第6行難民旅行証明書延期 120。香港另有一栏。折算须落在政令的日元范围内（2,900–3,100 与 2,400–2,600）。
+- 适用到哪天（任务 262，2026-12-22 核对）：登记的令和8年外務省令第18号版（2026-07-01 施行）仍是现行版，e-Gov 的[修订列表](https://laws.e-gov.go.jp/api/2/law_revisions/327M50000020004)里没有未施行的后续版本，本则与附則也没有写截止日。修订列表自 2017 年起每年 4 月 1 日都换新表（3 月公布），所以参数 `jpConsularTableConfirmedThrough` 取 2027-03-31。2020、2022、2023、2024、2026 年的 1 月 1 日另有改定，逐版比对，中国一栏的这两行都没有变；现在的两个数自 2025-04-01 版起未变。
 - `policy-sources/2026-11-23-jp-egov-consular-fees-order.xml` → <https://laws.e-gov.go.jp/api/2/law_data/327CO0000000074?response_format=xml&law_full_text_format=xml>
 - `policy-sources/2026-11-23-jp-egov-consular-fees-regulation.xml` → <https://laws.e-gov.go.jp/api/2/law_data/327M50000020004?response_format=xml&law_full_text_format=xml>
 
@@ -3957,6 +3965,16 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 物理页 = 印刷页（"Page 01"起）+ 2：At a Glance 与 Key Characteristics of the Employment Pass (EP) p3；Key Changes To Employment Pass Policy p4；Employment Duration & Existing Employment Pass (EP) p5；EP Categories – Changes in Policy p6（印刷 Page 04）。
 
+p3、p4 写 Category II、III 的申请自 2027-01-01 起"Mandatory submission of a succession plan"，没有说怎么交；SRC-851 写明是公司每年申报一次，不是每份申请各交一份（任务 262）。
+
+雇佣期上限（任务 262）是同一雇主、职位和类别的累计上限，不是每次申请的期限：
+
+- p6 修订后一栏：Category I "Up to 10 years"；II "Up to 10 years"、III "Up to 5 years"，后两类都注 "(with succession plan) effective 1 January 2027"。修订前一栏写的才是每次申请的期限（5 年、2 年、12 个月，"per application"）。
+- p4："Maximum employment duration applies"，"Based on same employer, position and EP category"。同页把 "Effective 1 January 2027" 写在接班计划一栏，所以这一天指接班计划，上限随新政自 2026-06-01 起。
+- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算没有写（PD-700）。
+- 单次申请仍以 60 个月为限（p3；SRC-540 Q13 p3）。
+- 印证（未登记）：MIDA 2026-08-18 的[文章](https://www.mida.gov.my/accelerating-talent-mobility-strengthening-malaysias-expatriate-framework-for-high-value-investments/)写 Category III "valid for a cumulative maximum of 5 years"。
+
 - `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf>
 
 ### SRC-571 Ontario Regulation 422/17（e-Laws，浏览器核对）
@@ -3996,7 +4014,30 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 
 共 4 页，表格式问答，页码为物理页。Q16 p3：续签申请最早可在准证到期前三个月递交；Q19 Note p3：雇主须确保递交续签时就业准证仍有效。任务 115 审核（review115g-1）时登记，用于游戏的就业准证续签窗口。
 
+任务 262 补读雇佣期各问。Q11（p2）：雇佣期按雇主计算，"effective from 1 June 2026"。Q12（p2）：换雇主从新公司入职日、换类别从新准证签发日起算。Q13（p3）：上限是 5 年或 10 年，每次最多申请 60 个月。
+
+内政部问答由 ESD 2026-01-15 的公告链接，页码为物理页（任务 262）。Q14（p4）：延长雇佣期 "subject to case-by-case evaluation based on national interest"。Q27（p5）：现有外籍人士 "will be subject to transitional regulations that will be announced"。Q28（p5）：政策不溯及既往。
+
 - `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf>
+- `policy-sources/2026-01-16-my-moha-revised-ep-policy-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf>
+
+### SRC-851 马来西亚 · 移民局外籍服务司（ESD）《Expatriate Succession Plan》常见问题
+
+共 6 页，表格式问答，页码为物理页（任务 262）。
+
+- Q2（p1）：用来支持人力规划与本地人才培养，"not intended to serve as a determining factor in the approval of expatriate applications"。
+- Q3、Q4（p1）：自 2027-01-01 起，雇用就业准证 Category II、III 外籍人士的公司须每年申报（"annual Expatriate Succession Plan declaration"）；其他公司不用。Q5（p2）：按公司编制，不用为每名外籍人士各交一份。
+- Q6、Q7（p2）：经 Xpats Gateway 申报；2027 年全年可交，2028 年起须在每年第四季度交。
+- Q9（p2）：没有按期申报或没有执行的，可能影响申请的评估（"an impact on the evaluation of the application"）。它与 Q2 并列，没有写影响到什么程度。
+- Q21（p6）：只适用于在 ESD 注册的公司；归 MDEC、MIDA、IRDA 的公司向各自机构查询。
+
+- `policy-sources/2026-12-01-my-esd-succession-plan-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf>
+
+### SRC-852 马来西亚 · 移民局外籍服务司（ESD）停止被拒申请退费的公告
+
+2026-11-23 公告（任务 262）。适用于经 ESD Online 递交的四类准证：Employment Pass、Dependant Pass、Long-Term Social Visit Pass、Professional Visit Pass。"refund requests for rejected applications submitted on or after 1 January 2027 will no longer be accepted, regardless of the original application submission date"，看的是退费请求的日期，不是申请日期；2027-01-01 前提出的退费请求照旧办理。重复付款、选错准证类型等情形仍可个案申请，附理由与证明文件，经邮件提交。
+
+本站其他准证不在此列：公民配偶的长期社交访问准证由公民配偶陪同到移民局递交（SRC-509），DE Rantau 的处理费付给 MDEC、本来就不退（SRC-528），RP-T 经 TalentCorp 申请（SRC-525）。
 
 ### SRC-528 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版）
 
@@ -4036,6 +4077,37 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 - `policy-sources/2027-04-01-jp-egov-nyukanho-sekokisoku-r7-45-incl-r8-52.xml` → <https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270401_507M60000010045?response_format=xml&law_full_text_format=xml>
 - `policy-sources/2026-12-11-jp-egov-nyukanho-sekokisoku-revisions.json` → <https://laws.e-gov.go.jp/api/2/law_revisions/356M50000010054>
 - 2026-12-11（任务 216）：e-Gov 于 2026-12-02 重新生成同一 2027-04-01 版，并入令和8年法務省令第52号的「医療」代理人范围改动与附則第1–3条，附件少三份旧样式；別表第二 在留期間未变。新快照以文件名 `-incl-r8-52` 区分（1,234,270 字节）。修订列表（68,408 字节）新增第52号一条（公布、施行 2026-11-16，CurrentEnforced），2026-10-01 版改为 PreviousEnforced，其余只是 `updated` 时间戳。此前版本：`2027-04-01-jp-egov-nyukanho-sekokisoku-r7-45.xml`（sha256 `def546ef0a6a5b3dfac17a38b7315b3eec2534bfebdb4f8bb0a16d0419957039`）、`2026-11-29-jp-egov-nyukanho-sekokisoku-revisions.json`（sha256 `55118a658c19f91ea945c4ed56afac3018339285fd73eb50a23e41f218067ef4`）。
+- 与 SRC-849 的关系（任务 262）：本版的施行日 2027-04-01 是令和7年法務省令第45号的。第22条第1項第4・5号、別表第三、別表第三の七里的收入、课税纳税与社会保险文件由第43号加入，自 2027-03-19 起施行，本版照样收录；两版的差别只在企業内転勤分为两号、特定技能第2号加日语能力资料、技能実習换成育成就労，永住、家族滞在和其他就劳资格的文件相同。引用这些文件时以 SRC-849 为准。
+
+## SRC-849 入管法施行規則 2027-03-19 施行版（申请文件）
+
+- 与 SRC-440 现行版逐条、逐表比对，只改了第22条第1項、別表第三、別表第三の七，另加附則。
+- 附則（令和7年法務省令第43号）只有一句："この省令は、令和九年三月十九日から施行する。"没有过渡规定。第20条第2項、第21条第2項、第22条第1項要求的是申请时提交，没有写此前已递交、当天仍在审的申请要不要补交（PD-699）。
+- 但書不变：入管局长认为省略一部或全部资料没有妨碍的，可以不交（第20条第2項、第21条第2項、第22条第1項；第6条の2第2項、第25条第1項同）。
+- 各申请多出的文件（"收入"指年間の収入に関する文書，"税与社保"指課税及び納税に関する文書並びに社会保険の加入状況及び社会保険料の納付状況に関する文書）：
+
+| 申请 | 条文 | 2027-03-19 前（SRC-440） | 2027-03-19 起 |
+|---|---|---|---|
+| 永住许可；出生等原因取得永住（第25条第1項引用） | 第22条第1項 | 素行、生计、身元保証書 | 加第4号收入、第5号税与社保。日本人、永住者等的配偶者或子只免第1・2号，难民等只免第2号，第4・5号都要交 |
+| 家族滞在的认定证明书、变更、取得、更新 | 別表第三、別表第三の七 | 身份关系，扶养者的在留卡或护照，扶养者的职业与收入 | 本人加收入、税与社保；扶养者的收入改为年间收入，并加税与社保 |
+| 就劳资格的更新 | 別表第三の七 | 年間の収入及び納税額に関する証明書；特定技能另有社保文件 | 收入，税与社保（多数资格新增的是社保） |
+| 就劳资格的认定证明书、变更、取得 | 別表第三 | 没有本人的收入、纳税文件（技能実習第2・3号的变更除外） | 加收入、税与社保 |
+| 日本人的配偶者等、永住者的配偶者等 | 两表 | 本人"又は"配偶者（或父母）的职业与收入 | 本人"及び"配偶者（或父、母）都要交，各加税与社保 |
+| 定住者、留学、文化活動、非就劳的特定活動 | 两表 | 经费支付能力；更新时，定住者交收入与纳税额证明（没有收入的交扶养者的职业与收入），特定活動交收入与纳税额证明或经费证明 | 本人加收入、税与社保；由他人负担经费或有扶养者的，对方也交 |
+
+- 外交、公用不加。高度専門職引用同表其他各行的文件，所以同样适用。
+- 附則另收录令和7年法務省令第52号（2025-10-16 公布施行），只见于 2027-03-19 与 2027-04-01 两版。
+- 入管厅家族滞在页（<https://www.moj.go.jp/isa/applications/status/dependent.html>）2026-12-22 仍是旧清单，只列扶养者的收入与纳税证明。永住的现行清单（SRC-450）已经按指引收取收入、纳税和社保证明，新条文把它们写进省令。
+- `policy-sources/2027-03-19-jp-egov-nyukanho-sekokisoku-r7-43.xml` → <https://laws.e-gov.go.jp/api/2/law_data/356M50000010054_20270319_507M60000010043?response_format=xml&law_full_text_format=xml>
+
+## SRC-850 令和7年法務省令第43号意见募集结果
+
+- 按意见编号定位，p1 为第1–6号，p2 为第7–10号。意见没有使草案改动。
+- 第2号（p1）：社会保险文件只指日本的社会保险，不含外国的。第4号（p1）：只适用于入管厅的手续（认定证明书、变更、更新），不涉及使领馆的手续。
+- 第7号（p2）：要扶养者、经费负担者的文件，是为了判断扶养或负担能力。第8号（p2）：永住对免除素行、生计要件的配偶者和子女也要这些文件，用来判断是否符合日本国利益。
+- 第9号（p2）：哪些情形可以省略看个案，省令里不举例。第10号（p2）：施行日定在 2027 年 3 月，是为了留出周知与准备时间。没有提到施行日前已递交的申请。
+- 同一案件的[改正の概要](https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298337)与[新旧対照条文](https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298336)已在线核对，与 SRC-849 一致，没有归档。
+- `policy-sources/2025-09-08-jp-egov-pcm-r7-43-annex.pdf` → <https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298339>
 
 ## SRC-560 澳大利亚访客签证一律附 8503
 

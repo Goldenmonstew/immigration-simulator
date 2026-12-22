@@ -87,6 +87,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 美国 | HHS 贫困线（SRC-304） | 每年 1 月一份新公告 | Federal Register 按 "Annual Update of the HHS Poverty Guidelines" 检索：刊出后加新一年的表，按刊出日延 `poverty.i864Through`（I-864 从刊出日之后第二个月的第一天起换表），减免按生效日换表；还没刊出时，把 `poverty.feeReliefThrough` 移到核对那天（PD-260、PD-276） | 每年 1 月，刊出前每周 |
 | 美国 | EB-5 投资额（PD-264） | 2027-01-01 起调整，数额另在 Federal Register 公布 | Federal Register 检索 "EB-5"；[USCIS EB-5 页](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification) | 公布前每月 |
 | 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |
+| 日本 | 入管厅"家族滞在"页的提交资料清单（PD-699） | 2026-12-22 看时还是旧清单，没有引用，也没有登记快照；新省令（SRC-849）2027-03-19 施行，哪天换清单没有公布 | 浏览器打开[该页](https://www.moj.go.jp/isa/applications/status/dependent.html)：现在只要扶养者的职业、收入和住民税证明，看有没有加上社保文件和家属本人的文件，有没有写施行前已递交的怎么办；有了就登记来源并更新 PD-699 | 2027 年 3 月 |
 | 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期 | 每月 |
 
 ## 3. 登记（sol）
