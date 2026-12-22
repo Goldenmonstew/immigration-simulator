@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
+import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import { evaluatePortugal, evaluatePortugalFull } from '../src';
-import type { PtFullRequest, PtInvestment, PtNationalityCrime } from '../src';
+import type {
+  PtFullRequest,
+  PtInvestment,
+  PtLanguageEvidence,
+  PtNationalityCrime,
+} from '../src';
 import { expectSameFigures } from './helpers';
 
 const adult: PtFullRequest = {
@@ -998,7 +1004,7 @@ describe('country result and existing time checks', () => {
     const en = result(patch);
     const zh = result({ ...patch, locale: 'zh-CN' });
     expectSameFigures(zh, en);
-    expect(en.policyAsOf).toBe('2026-11-23');
+    expect(en.policyAsOf).toBe(portugalFull2026_11.asOf);
     expect(en.columns[0].pathways.map((item) => item.id)).toEqual([
       A,
       B,
@@ -3188,3 +3194,651 @@ test.each([
         );
   },
 );
+
+// Task 252: DL 234/2026 (SRC-820) amends the nationality regulation from
+// 2027-01-01. Applications under the earlier law keep the earlier regulation
+// (art. 10); every other application is assessed under the amended one.
+describe('DL 234/2026 · the amended nationality regulation', () => {
+  const before = '2026-12-31';
+  const from = '2027-01-01';
+  const cites = (sources: { srcId: string }[]) =>
+    sources.map(({ srcId }) => srcId);
+
+  test('the tests and the declaration change on 2027-01-01 and are announced before', () => {
+    const answered = {
+      nationality: {
+        ...nationality,
+        newLanguageAccepted: undefined,
+        cultureAccepted: false,
+        civicsAccepted: false,
+      },
+    };
+    statuses(
+      A,
+      { ...answered, simulationDate: before },
+      {
+        A03: 'UNKNOWN',
+        A04: 'NOT_MET',
+        A05: 'NOT_MET',
+        A06: 'MET',
+        A10: 'UNKNOWN',
+        'A11-EXAM-FEE': 'UNKNOWN',
+      },
+    );
+    // CIPLE stays on the list in art. 25(2). The tests cannot be sat before
+    // their order is published, and a declaration must be read aloud.
+    statuses(
+      A,
+      { ...answered, simulationDate: from },
+      {
+        A03: 'MET',
+        A04: 'UNKNOWN',
+        A05: 'UNKNOWN',
+        A06: 'UNKNOWN',
+        A10: 'UNKNOWN',
+        'A11-EXAM-FEE': 'UNKNOWN',
+      },
+    );
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const announced = locale === 'en' ? `From ${from}` : `自 ${from} 起`;
+      const pending =
+        locale === 'en' ? 'not rejected outright' : '不会直接驳回';
+      for (const [rule, pd] of [
+        ['A04', 'PD-380'],
+        ['A05', 'PD-380'],
+        ['A06', 'PD-381'],
+      ] as const) {
+        const request = { nationality: { declaration: 'willing' as const } };
+        for (const simulationDate of [before, from]) {
+          const check = condition(A, rule, {
+            ...request,
+            locale,
+            simulationDate,
+          });
+          expect(check.status).toBe('UNKNOWN');
+          expect(check.pendingDetails).toEqual([pd]);
+          expect(check.explanation).toContain(pending);
+          expect(check.explanation).toContain(
+            locale === 'en'
+              ? 'DL 234/2026, article 11'
+              : 'DL 234/2026 第 11 条',
+          );
+          // Before the start the explanation stays and the change follows it.
+          expect(check.explanation.indexOf(announced)).toBe(
+            simulationDate === from
+              ? -1
+              : locale === 'en'
+                ? `Pending: evidence or an authority finding for “${check.title}” is missing. `
+                    .length
+                : `待确认：缺少「${check.title}」所需资料或主管机关结论。`
+                    .length,
+          );
+          expect(check.sources).toContainEqual(
+            expect.objectContaining({
+              srcId: 'SRC-820',
+              locator: expect.stringContaining('DL 234/2026 arts. 10–12'),
+            }),
+          );
+        }
+      }
+    }
+  });
+
+  test('applications pending under the earlier law are assessed as before', () => {
+    const request = {
+      pendingApplication: '2026-05-18',
+      nationality: {
+        ...nationality,
+        cultureAccepted: false,
+        meansSources: ['solidarity-benefit' as const],
+        means: { incomeBeforeFilingEur: 0 },
+      },
+      partner: {
+        ...partner,
+        pendingApplication: '2026-05-18',
+        connectionReview: 'clear' as const,
+        serviceReview: 'clear' as const,
+      },
+    };
+    for (const id of [A, G]) {
+      const sides = [before, from].map((simulationDate) =>
+        pathway(id, { ...request, simulationDate }),
+      );
+      expect(sides[0].status).toBe('MET');
+      expect(sides[1]).toEqual({ ...sides[0], earliestDate: from });
+      for (const check of sides[1].checks)
+        expect(cites(check.sources), check.id).not.toContain('SRC-820');
+      expect(sides[1].assumptions.join()).not.toContain('PD-670');
+    }
+    // Filed on the first day of the current law: which law applies is open.
+    statuses(
+      A,
+      { pendingApplication: '2026-05-19', simulationDate: from },
+      { 'A-VERSION': 'UNKNOWN' },
+    );
+  });
+
+  test('a current-law application still pending on 2027-01-01 moves to the amended regulation', () => {
+    const request = {
+      pendingApplication: '2026-10-01',
+      nationality: { ...nationality, newLanguageAccepted: undefined },
+      partner: { ...partner, pendingApplication: '2026-10-01' },
+    };
+    statuses(
+      A,
+      { ...request, simulationDate: before },
+      { A03: 'UNKNOWN', A06: 'MET' },
+    );
+    statuses(G, { ...request, simulationDate: before }, { G01: 'MET' });
+    const after = { ...request, simulationDate: from };
+    statuses(A, after, { A03: 'MET', A06: 'UNKNOWN' });
+    statuses(G, after, { G01: 'UNKNOWN' });
+    // The twelve months run back from the filing date.
+    expect(condition(A, 'A10', after).explanation).toContain(
+      '2025-10-01 to 2026-10-01',
+    );
+    for (const id of [A, G]) {
+      const reading = pathway(id, after);
+      expect(reading.assumptions.at(-1)).toContain('PD-670');
+      expect(reading.pendingDetails).toContain('PD-670');
+      for (const patch of [
+        { ...request, simulationDate: before },
+        { simulationDate: from },
+      ]) {
+        const other = pathway(id, patch);
+        expect(other.assumptions.join()).not.toContain('PD-670');
+        expect(other.pendingDetails).not.toContain('PD-670');
+      }
+    }
+  });
+
+  test('nationals of Portuguese-speaking countries are presumed to know Portuguese', () => {
+    const language = (
+      route: 'cplp' | 'other',
+      patch: PtFullRequest['nationality'] = {},
+    ) =>
+      condition(A, 'A03', { route, simulationDate: from, nationality: patch });
+    const presumed = language('cplp');
+    expect(presumed.status).toBe('MET');
+    expect(presumed.explanation).toContain('article 6(10)');
+    expect(presumed.explanation).toContain('article 25(11)–(14)');
+    expect(presumed.explanation).toContain('at most 30 days');
+    expect(presumed.explanation).toContain('an accent');
+    expect(
+      language('other', { officialPortugueseCountryNational: true }).status,
+    ).toBe('MET');
+    // Birth in such a country no longer matters, only nationality.
+    expect(
+      language('other', { bornInOfficialPortugueseCountry: true }).status,
+    ).toBe('UNKNOWN');
+    // Once the registry finds the presumption fails, the usual evidence counts.
+    const disputed = { languagePresumptionDisputed: true };
+    expect(language('cplp', disputed).status).toBe('UNKNOWN');
+    expect(language('cplp', disputed).explanation).toContain('at most 30 days');
+    expect(
+      language('cplp', { ...disputed, language: { kind: 'ciple' } }).status,
+    ).toBe('MET');
+  });
+
+  test.each<[PtLanguageEvidence, string]>([
+    [{ kind: 'ciple' }, 'MET'],
+    [{ kind: 'recognized-ple-test', recognized: true }, 'MET'],
+    [{ kind: 'pla', recognized: true, level: 'A2' }, 'MET'],
+    [{ kind: 'pla', recognized: true, level: 'A1' }, 'NOT_MET'],
+    [
+      { kind: 'portuguese-school', recognized: true, schoolYears: 1 },
+      'NOT_MET',
+    ],
+    [{ kind: 'dual-certificate', recognized: true, courseHours: 100 }, 'MET'],
+    [{ kind: 'foreign-portuguese-school', recognized: true }, 'MET'],
+    [{ kind: 'pan' }, 'UNKNOWN'],
+    [{ kind: 'other' }, 'UNKNOWN'],
+    [{ kind: 'none' }, 'NOT_MET'],
+    [{ kind: 'none', accommodationRequested: true }, 'UNKNOWN'],
+  ])('language evidence %o from 2027-01-01: %s', (language, status) => {
+    const check = condition(A, 'A03', {
+      simulationDate: from,
+      nationality: { language },
+    });
+    expect(check.status).toBe(status);
+    if (language.kind === 'pan')
+      expect(check.explanation).toContain('whether PaN certificates count');
+    if (language.accommodationRequested)
+      expect(check.explanation).toContain('aged 60 or over');
+    // A finding that Portuguese is accepted decides. Without one the listed
+    // evidence does, where before the start "not yet" failed the requirement.
+    const answered = (simulationDate: string, newLanguageAccepted: boolean) =>
+      condition(A, 'A03', {
+        simulationDate,
+        nationality: { language, newLanguageAccepted },
+      });
+    expect(answered(from, true).status).toBe('MET');
+    expect(answered(from, false)).toEqual(check);
+    expect(answered(before, false).status).toBe('NOT_MET');
+  });
+
+  const single = {
+    region: 'mainland',
+    otherAdults: 0,
+    dependantChildren: 0,
+  } as const;
+  test.each([
+    // 800.70 a month is exactly 9,608.40 over twelve months, to the cent.
+    [
+      'at the standard',
+      { incomeBeforeFilingEur: 9608.4, monthlyStandardEur: 800.7 },
+      ['employment'],
+      true,
+      'MET',
+      'Documented income in the 12 months before filing',
+    ],
+    // 818.80 a month is 9,825.60 over twelve months.
+    [
+      'below it with earnings only',
+      { incomeBeforeFilingEur: 9825.59, monthlyStandardEur: 818.8 },
+      ['employment'],
+      true,
+      'NOT_MET',
+      'The income entered is below the standard',
+    ],
+    [
+      'below it with savings',
+      { incomeBeforeFilingEur: 9825.59, monthlyStandardEur: 818.8 },
+      ['employment', 'savings'],
+      true,
+      'UNKNOWN',
+      'The income entered is below the standard',
+    ],
+    [
+      'below it with sources unanswered',
+      { incomeBeforeFilingEur: 9825.59, monthlyStandardEur: 818.8 },
+      undefined,
+      true,
+      'UNKNOWN',
+      'The income entered is below the standard',
+    ],
+    [
+      'benefits only, which do not count',
+      { incomeBeforeFilingEur: 0 },
+      ['solidarity-benefit'],
+      true,
+      'NOT_MET',
+      'The income entered is below the standard',
+    ],
+    [
+      'benefits only with no amount',
+      undefined,
+      ['solidarity-benefit'],
+      true,
+      'UNKNOWN',
+      'None of the income sources you chose counts',
+    ],
+    [
+      'an amount from benefits and support from others only',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 818.8 },
+      ['solidarity-benefit', 'support'],
+      true,
+      'UNKNOWN',
+      'None of the income sources you chose counts',
+    ],
+    [
+      'earnings beside a benefit left out of the amount',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 818.8 },
+      ['employment', 'solidarity-benefit'],
+      true,
+      'MET',
+      'Documented income in the 12 months before filing',
+    ],
+    [
+      'no amount',
+      undefined,
+      ['employment'],
+      true,
+      'UNKNOWN',
+      'Enter your income before filing.',
+    ],
+    [
+      'no documents',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 818.8 },
+      ['employment'],
+      false,
+      'NOT_MET',
+      'Income must be documented.',
+    ],
+    [
+      'documents unanswered',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 818.8 },
+      ['employment'],
+      undefined,
+      'UNKNOWN',
+      'Confirm whether the income is documented.',
+    ],
+    [
+      'no standard for the filing year',
+      { ...single, incomeBeforeFilingEur: 20000 },
+      ['employment'],
+      true,
+      'UNKNOWN',
+      'Enter the monthly means standard',
+    ],
+    [
+      'zero as the standard',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 0 },
+      ['employment'],
+      true,
+      'UNKNOWN',
+      'Enter the monthly means standard',
+    ],
+  ] satisfies [
+    string,
+    NonNullable<PtFullRequest['nationality']>['means'],
+    NonNullable<PtFullRequest['nationality']>['meansSources'],
+    boolean | undefined,
+    string,
+    string,
+  ][])(
+    'means over the last twelve months: %s',
+    (_name, means, meansSources, meansEvidenceAvailable, status, lead) => {
+      const request = {
+        nationality: { means, meansSources, meansEvidenceAvailable },
+      };
+      const check = condition(A, 'A10', { ...request, simulationDate: from });
+      expect(check.status).toBe(status);
+      expect(check.pendingDetails).toEqual(
+        status === 'UNKNOWN' ? ['PD-383', 'PD-385'] : undefined,
+      );
+      expect(check.explanation.startsWith(lead)).toBe(true);
+      expect(check.explanation).toContain('2026-01-01 to 2027-01-01');
+      expect(check.explanation).toContain('unemployment');
+      // Nothing is decided before the amended regulation starts.
+      expect(
+        condition(A, 'A10', { ...request, simulationDate: before }),
+      ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-383'] });
+    },
+  );
+
+  test('the household reference decides only where that year’s wage is known', () => {
+    const means = (
+      incomeBeforeFilingEur: number,
+      patch: Partial<PtFullRequest> = {},
+    ) =>
+      condition(A, 'A10', {
+        simulationDate: '2027-02-01',
+        nationality: {
+          meansSources: ['employment'],
+          meansEvidenceAvailable: true,
+          means: { ...single, incomeBeforeFilingEur },
+        },
+        ...patch,
+      });
+    // Filed in 2026: 920 a month, 11,040 over twelve months before deductions.
+    const filed = { pendingApplication: '2026-12-31' };
+    expect(means(11040, filed).status).toBe('MET');
+    expect(means(11039.99, filed).status).toBe('UNKNOWN');
+    // Filed in 2027 the 2026 wage is shown as a reference only.
+    const later = means(11040);
+    expect(later.status).toBe('UNKNOWN');
+    expect(later.explanation).toContain('EUR 11040.00');
+    expect(later.explanation).toContain('EUR 9825.60');
+    expect(later.explanation).toContain('Enter the monthly means standard');
+    // The residence answers fill in the household, not the income.
+    const shared = means(20000, {
+      ...filed,
+      residence: { means: { ...single, otherAdults: 1 } },
+      nationality: {
+        meansEvidenceAvailable: true,
+        means: { incomeBeforeFilingEur: 20000 },
+      },
+    });
+    expect(shared.status).toBe('MET');
+    expect(shared.explanation).toContain('EUR 1380.00');
+  });
+
+  test('a marriage must be registered in Portugal and a union recognised by a final decision', () => {
+    const union = {
+      ...partner,
+      kind: 'civil-partnership' as const,
+      courtRecognition: true,
+      partnerStatementDate: '2026-11-01',
+    };
+    for (const [rule, evidence, answer] of [
+      ['G01', partner, 'marriageRegistered'],
+      ['G02', union, 'courtDecisionFinal'],
+    ] as const) {
+      const assessed = (simulationDate: string, value?: boolean) =>
+        condition(G, rule, {
+          simulationDate,
+          partner: { ...evidence, [answer]: value },
+        });
+      for (const value of [undefined, true, false])
+        expect(assessed(before, value).status).toBe('MET');
+      expect(assessed(from).status).toBe('UNKNOWN');
+      expect(assessed(from, true).status).toBe('MET');
+      expect(assessed(from, false).status).toBe('NOT_MET');
+      expect(assessed(before).explanation).toContain(`From ${from}`);
+    }
+    // A waiting period counts only with the registration in place.
+    const waiting = (marriageRegistered?: boolean) =>
+      pathway(G, {
+        simulationDate: from,
+        nationality,
+        partner: {
+          ...partner,
+          relationshipFrom: '2024-06-01',
+          commonPortugueseChild: true,
+          marriageRegistered,
+        },
+      });
+    expect(waiting(true)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-06-02',
+    });
+    expect(waiting().status).toBe('NOT_MET');
+    expect(
+      condition(G, 'G06-PARTNER-STATEMENT', {
+        simulationDate: '2027-02-02',
+        partner: union,
+      }),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      sources: expect.arrayContaining([
+        expect.objectContaining({ srcId: 'SRC-820' }),
+      ]),
+    });
+  });
+
+  test('effective links follow the listed criteria, with the exception kept', () => {
+    const links = (commonPortugueseChild: boolean) =>
+      condition(G, 'G04', {
+        simulationDate: from,
+        partner: {
+          ...partner,
+          relationshipFrom: '2023-06-01',
+          commonPortugueseChild,
+        },
+      });
+    expect(links(true).status).toBe('MET');
+    expect(links(false)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-399'],
+    });
+    expect(links(false).explanation).toContain('article 56(2)(a)');
+    expect(links(false).explanation).toContain('not rejected outright');
+  });
+
+  test('a declaration counts once read aloud, or when excused', () => {
+    const declared = (patch: PtFullRequest['nationality']) =>
+      condition(A, 'A06', { simulationDate: from, nationality: patch });
+    const completed = { declaration: 'completed' as const };
+    // Signed under the earlier question: the new one is still to be answered.
+    const ask = /^Please answer .* read aloud in person\. /;
+    expect(declared(completed).explanation).toMatch(ask);
+    expect(declared(completed).status).toBe('UNKNOWN');
+    const unread = declared({ ...completed, declarationReadAloud: false });
+    expect(unread.explanation).not.toMatch(ask);
+    expect(unread.explanation).toContain('read aloud');
+    expect(unread.status).toBe('UNKNOWN');
+    expect(declared({ ...completed, declarationReadAloud: true }).status).toBe(
+      'MET',
+    );
+    expect(declared({ declaration: 'refused' }).status).toBe('NOT_MET');
+  });
+
+  test('stateless status needs the AIMA decision or a convention, and minors are exempt from the knowledge tests', () => {
+    const stateless = (
+      birthDate: string,
+      patch: Partial<PtFullRequest> = {},
+    ): Partial<PtFullRequest> => ({
+      route: 'stateless',
+      simulationDate: from,
+      birthDate,
+      ...patch,
+      nationality: {
+        statelessRecognized: true,
+        statelessRecognitionBasis: 'lei-47-2026',
+        ...patch.nationality,
+      },
+    });
+    const ids = (patch: Partial<PtFullRequest>) =>
+      pathway(A, patch)
+        .checks.map(({ id }) => id)
+        .filter((id) => /^PT-A(0[3-9]|10|11-EXAM-FEE|-STATELESS)$/.test(id));
+    const knowledge = ['PT-A03', 'PT-A04', 'PT-A05', 'PT-A06'];
+    const conduct = ['PT-A07', 'PT-A08', 'PT-A09'];
+    expect(ids(stateless('2009-01-01'))).toEqual([
+      'PT-A-STATELESS',
+      ...knowledge,
+      ...conduct,
+      'PT-A11-EXAM-FEE',
+    ]);
+    // Aged 16 or 17 on the filing date.
+    for (const birthDate of ['2009-01-02', '2011-01-01'])
+      expect(ids(stateless(birthDate))).toEqual(['PT-A-STATELESS', ...conduct]);
+    const child = stateless('2011-01-02');
+    expect(ids(child)).toEqual(['PT-A-STATELESS']);
+    expect(pathway(A, child).status).toBe('MET');
+    // Other minors are waiting for adulthood, with every requirement listed.
+    expect(ids({ simulationDate: from, birthDate: '2009-01-02' })).toEqual([
+      ...knowledge,
+      ...conduct,
+      'PT-A10',
+      'PT-A11-EXAM-FEE',
+    ]);
+    // Before 2027-01-01 the statute alone sets no exemption for minors.
+    expect(ids({ ...child, simulationDate: before })).toEqual([
+      'PT-A-STATELESS',
+      ...knowledge,
+      ...conduct,
+      'PT-A11-EXAM-FEE',
+    ]);
+    // Recognised otherwise and filed before the Lei 47/2026 procedure.
+    const other = stateless('1990-01-01', {
+      pendingApplication: '2026-08-31',
+      nationality: { statelessRecognitionBasis: 'other' },
+    });
+    statuses(A, { ...other, simulationDate: before }, { 'A-STATELESS': 'MET' });
+    statuses(A, other, { 'A-STATELESS': 'UNKNOWN', 'A11-FEE': 'UNKNOWN' });
+    expect(condition(A, 'A-STATELESS', other).explanation).toContain(
+      'article 36(1)',
+    );
+  });
+
+  test('both languages state the same figures under the amended regulation', () => {
+    const request: Partial<PtFullRequest> = {
+      simulationDate: '2027-02-01',
+      nationality: {
+        ...nationality,
+        language: { kind: 'none', accommodationRequested: true },
+        newLanguageAccepted: undefined,
+        crime: { record: 'conviction', years: 4 },
+        meansSources: ['employment'],
+        meansEvidenceAvailable: true,
+        means: {
+          ...single,
+          incomeBeforeFilingEur: 9000,
+          monthlyStandardEur: 850,
+        },
+      },
+      partner: { ...partner, pendingApplication: '2026-10-01' },
+    };
+    for (const patch of [
+      request,
+      { ...request, simulationDate: before },
+      { ...request, route: 'cplp' as const },
+      { ...request, route: 'stateless' as const, birthDate: '2010-06-01' },
+      {
+        ...request,
+        nationality: {
+          language: { kind: 'pan' as const },
+          means: { incomeBeforeFilingEur: 9000 },
+        },
+      },
+    ]) {
+      const en = result(patch);
+      const zh = result({ ...patch, locale: 'zh-CN' });
+      expectSameFigures(zh, en);
+      for (const [i, path] of en.columns[0].pathways.entries())
+        path.checks.forEach((check, j) =>
+          expect(
+            zh.columns[0].pathways[i].checks[j].explanation,
+            check.id,
+          ).not.toBe(check.explanation),
+        );
+    }
+  });
+});
+
+// Task 252: the nationality law asks for its requirements "no momento do
+// pedido" (art. 6(1)), so waiting for the decision adds no residence.
+test('a filed application is judged on the years it was made with', () => {
+  const filed = (
+    pendingApplication: string,
+    patch: Partial<PtFullRequest> = {},
+  ): Partial<PtFullRequest> => ({
+    route: 'cplp',
+    simulationDate: '2027-01-05',
+    permits: [{ kind: 'temporary', from: '2019-12-01' }],
+    nationality,
+    pendingApplication,
+    ...patch,
+  });
+  // Seven years are complete on 2026-12-02.
+  const early = filed('2026-10-01');
+  statuses(A, early, { A02: 'NOT_MET', 'A02-CURRENT-ALTERNATIVE': 'MET' });
+  expect(pathway(A, early).status).toBe('NOT_MET');
+  expect(condition(A, 'A02', early).explanation).toMatch(
+    /^The application was made on 2026-10-01 .* you did not have 7 years of legal residence when you applied, and the time since then does not count\. /,
+  );
+  const inTime = pathway(A, filed('2026-12-02'));
+  expect(inTime.checks.map(({ id }) => id)).not.toContain(
+    'PT-A02-CURRENT-ALTERNATIVE',
+  );
+  expect(inTime.checks[0]).toMatchObject({ id: 'PT-A02', status: 'MET' });
+  expect(inTime.status).toBe('UNKNOWN');
+  // The relationship is counted the same way, up to the declaration.
+  const declared = (pendingApplication: string) =>
+    condition(G, 'G01', {
+      simulationDate: '2027-01-05',
+      partner: {
+        ...partner,
+        relationshipFrom: '2023-12-01',
+        marriageRegistered: true,
+        pendingApplication,
+      },
+    }).status;
+  expect(declared('2026-12-01')).toBe('NOT_MET');
+  expect(declared('2026-12-02')).toBe('MET');
+  for (const patch of [
+    early,
+    filed('2026-12-02'),
+    filed('2026-12-01', {
+      route: 'stateless',
+      permits: [{ kind: 'temporary', from: '2022-12-01' }],
+    }),
+    filed('2026-10-01', { route: 'eu' }),
+    filed('2026-12-02', {
+      trips: [{ departed: '2025-01-01', returned: '2025-02-01' }],
+    }),
+  ])
+    expectSameFigures(result({ ...patch, locale: 'zh-CN' }), result(patch));
+});

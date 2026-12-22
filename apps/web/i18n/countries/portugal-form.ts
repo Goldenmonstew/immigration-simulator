@@ -40,6 +40,7 @@ export const ptFormZh = {
   'pt.section.natStatus': '国籍与出生地',
   'pt.section.natLanguage': '葡语、知识与声明',
   'pt.section.natMeans': '生计与材料',
+  'pt.section.natIncome': '递交前的收入与生计标准',
   'pt.section.natReview': '刑事、安全与限制措施',
   'pt.section.resProcedure': '永久居留手续',
   'pt.section.resMeans': '生计与可计入资金',
@@ -86,7 +87,7 @@ export const ptFormZh = {
   'pt.hint.trips':
     '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。',
   'pt.hint.pendingApplication':
-    '尚未递交请留空，按模拟日期评估。{lawInForce} 新国籍法施行前递交、施行时仍在审的适用旧法。',
+    '尚未递交请留空，按模拟日期评估。已递交的，居留年限只算到递交日。{lawInForce} 新国籍法施行前递交、施行时仍在审的适用旧法。',
   'pt.hint.residenceApplied':
     '旧法从申请首张临时居留许可之日起算（以获批为前提）；留空则从许可生效日起算。',
   'pt.hint.emancipation': '只在申请时尚未成年的情况下相关。',
@@ -120,6 +121,16 @@ export const ptFormZh = {
     '留空时使用第 2 步的出境记录；确认没有离境可点「没有记录」。',
   'pt.hint.partnerPortugueseSince': '出生即为葡籍可填对方出生日期。',
   'pt.hint.partnerPending': '尚未递交请留空，按模拟日期评估。',
+  'pt.hint.declarationReadAloud':
+    '自 {nationalityRegulationFrom} 起，声明要当着登记机关（IRN）、领馆或其指定机构人员的面朗读，才算作出。因残障或疾病依法不必朗读、并已在声明中写明原因的，选“是”。',
+  'pt.hint.incomeBeforeFilingEur':
+    '递交前 {nationalityMeansMonths} 个月里有书面证明的自有净收入，加总填写。他人资助，以及失业、经济困难或社会排斥类的临时或救助性补助不计。',
+  'pt.hint.monthlyStandardEur':
+    '外国人法生计标准部令（Portaria 1563/2007）适用于你家庭的月净额：递交时的最低工资扣除社保份额后，第一名成年人按 {firstAdult}、其他成年人每人 {otherAdult}、受扶养子女每人 {dependant} 计。不确定可留空。',
+  'pt.hint.marriageRegistered':
+    '自 {nationalityRegulationFrom} 起，递交声明时婚姻须已登记。',
+  'pt.hint.courtDecisionFinal':
+    '自 {nationalityRegulationFrom} 起，递交声明前须先有这项确定判决。',
 
   'pt.field.simulationDate': '模拟日期',
   'pt.field.route': '国籍',
@@ -154,9 +165,12 @@ export const ptFormZh = {
   'pt.field.cultureAccepted': '文化、历史与国家象征知识是否已获认可',
   'pt.field.civicsAccepted': '公民权利义务与政治组织知识是否已获认可',
   'pt.field.declaration': '遵守民主法治的庄严声明',
+  'pt.field.declarationReadAloud': '声明是否已当面朗读',
   'pt.field.meansSources': '收入来源',
   'pt.field.meansEvidenceAvailable': '是否有收入证明',
   'pt.field.nationalityDocuments': '出生登记、身份、居留与刑事记录材料是否齐备',
+  'pt.field.incomeBeforeFilingEur': '递交前可计入的收入合计（EUR）',
+  'pt.field.monthlyStandardEur': '适用于你家庭的每月生计标准（EUR）',
   'pt.field.crime': '刑事记录',
   'pt.field.crimeReview': '主管机关对刑事障碍的正式结论',
   'pt.field.crimeRecord': '是否有刑事定罪',
@@ -362,7 +376,11 @@ export const ptFormZh = {
   'pt.field.portuguesePartner': '对方是否为葡萄牙公民',
   'pt.field.partnerPortugueseSince': '对方取得葡籍的日期',
   'pt.field.registrationAccepted': '婚姻是否已在葡萄牙登记或获认可',
+  'pt.field.marriageRegistered':
+    '婚姻是否已登记在葡萄牙民事登记（registo civil）',
   'pt.field.courtRecognition': '事实伴侣关系是否已获葡萄牙法院确认',
+  'pt.field.courtDecisionFinal':
+    '是否已有葡萄牙法院认定事实伴侣关系的确定判决（transitada em julgado）',
   'pt.field.partnerStatementDate': '葡籍伴侣声明的日期',
   'pt.field.partnerPending': '已递交声明的日期',
   'pt.field.effectiveLinksEvidence': '是否有与葡萄牙社会实际联系的证明',
@@ -629,6 +647,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.section.natStatus': 'Nationality and place of birth',
   'pt.section.natLanguage': 'Portuguese, knowledge and declaration',
   'pt.section.natMeans': 'Means and documents',
+  'pt.section.natIncome': 'Income before filing and the means standard',
   'pt.section.natReview': 'Criminal, security and restrictive measures',
   'pt.section.resProcedure': 'Permanent residence procedure',
   'pt.section.resMeans': 'Means and countable resources',
@@ -679,7 +698,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.trips':
     'Add a row for each time you left Portugal. You can include planned trips. If you live mostly abroad, enter each whole stretch from leaving to coming back.',
   'pt.hint.pendingApplication':
-    'Leave blank if you have not applied; the simulation date is used. An application made before the new nationality law came into force on {lawInForce} and still pending then falls under the earlier law.',
+    'Leave blank if you have not applied; the simulation date is used. If you have, your years of residence are counted only up to the day you applied. An application made before the new nationality law came into force on {lawInForce} and still pending then falls under the earlier law.',
   'pt.hint.residenceApplied':
     'The earlier law counts from the application for the first temporary residence permit, once granted. If blank, it counts from the permit start.',
   'pt.hint.emancipation':
@@ -722,6 +741,16 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'If Portuguese from birth, enter their date of birth.',
   'pt.hint.partnerPending':
     'Leave blank if you have not applied; the simulation date is used.',
+  'pt.hint.declarationReadAloud':
+    'From {nationalityRegulationFrom} the declaration counts as made only once you read it aloud before staff of the registry (IRN), a consulate or another body they designate. Choose “Yes” if a disability or illness excuses you by law and the declaration states the reason.',
+  'pt.hint.incomeBeforeFilingEur':
+    'Add up your own net income that you can document for the {nationalityMeansMonths} months before filing. Leave out support from others and temporary or assistance benefits for unemployment, low income or social exclusion.',
+  'pt.hint.monthlyStandardEur':
+    'Net monthly amount for your household under the means order for foreign nationals (Portaria 1563/2007): the minimum wage at filing less social security contributions, at {firstAdult} for the first adult, {otherAdult} for each other adult and {dependant} for each dependent child. Leave blank if unsure.',
+  'pt.hint.marriageRegistered':
+    'From {nationalityRegulationFrom} the marriage must already be registered when you make the declaration.',
+  'pt.hint.courtDecisionFinal':
+    'From {nationalityRegulationFrom} you need this final decision before you make the declaration.',
 
   'pt.field.simulationDate': 'Simulation date',
   'pt.field.route': 'Nationality',
@@ -763,10 +792,15 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.civicsAccepted':
     'Knowledge of civic rights, duties and political institutions accepted',
   'pt.field.declaration': 'Solemn declaration on the democratic rule of law',
+  'pt.field.declarationReadAloud': 'Declaration read aloud in person',
   'pt.field.meansSources': 'Sources of income',
   'pt.field.meansEvidenceAvailable': 'Evidence of income available',
   'pt.field.nationalityDocuments':
     'Birth, identity, residence and criminal-record documents ready',
+  'pt.field.incomeBeforeFilingEur':
+    'Countable income before filing, in total (EUR)',
+  'pt.field.monthlyStandardEur':
+    'Monthly means standard for your household (EUR)',
   'pt.field.crime': 'Criminal record',
   'pt.field.crimeReview': 'Authority finding on criminal bars',
   'pt.field.crimeRecord': 'Criminal convictions',
@@ -1007,8 +1041,12 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.partnerPortugueseSince': 'Date your partner became Portuguese',
   'pt.field.registrationAccepted':
     'Marriage registered or recognised in Portugal',
+  'pt.field.marriageRegistered':
+    'Marriage registered in the Portuguese civil registry (registo civil)',
   'pt.field.courtRecognition':
     'De facto partnership recognised by a Portuguese court',
+  'pt.field.courtDecisionFinal':
+    'Final decision of a Portuguese court recognising the partnership (transitada em julgado)',
   'pt.field.partnerStatementDate': 'Date of the Portuguese partner’s statement',
   'pt.field.partnerPending': 'Date the declaration was made',
   'pt.field.effectiveLinksEvidence':

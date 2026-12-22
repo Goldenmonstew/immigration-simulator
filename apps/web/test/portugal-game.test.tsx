@@ -7,6 +7,7 @@ import * as pt from '@uk-immigration/game/pt';
 import { ptGameArt } from '@uk-immigration/game/pt/presentation';
 import { LocaleContext } from '../i18n/locale';
 import { t, withCount, type TranslationKey } from '../i18n';
+import { activePortugalAnswers } from '../lib/portugal-draft';
 import { portugalModule } from '../lib/portugal-module';
 import { readPageResult } from '../lib/page-result';
 import { sitePagePaths, siteCountries } from '../lib/site-countries';
@@ -57,6 +58,9 @@ const on = (state: State, date: string) => {
   state.result = pt.ptRules.evaluate(state);
   return state;
 };
+// A link carries the questions asked on its date: Celeste's story answers both
+// the earlier and the amended one on registering her marriage (task 252).
+const linked = (state: State) => activePortugalAnswers(gameDraft(state));
 const view = (result: CountryResult) =>
   result.columns[0].pathways.map((pathway) => ({
     id: pathway.id,
@@ -139,7 +143,7 @@ test.each(['worker', 'partner'])(
         'result',
       );
       expect(page.correction).toBeUndefined();
-      expect(page.draft).toEqual(gameDraft(state));
+      expect(page.draft).toEqual(linked(state));
       expect(page.draft!.simulationDate).toBe(state.date);
       expect(view(page.result!)).toEqual(view(state.result));
     }
@@ -326,7 +330,7 @@ test.each(['worker', 'partner'])(
         'result',
       );
       expect(page.correction).toBeUndefined();
-      expect(page.draft).toEqual(gameDraft(state));
+      expect(page.draft).toEqual(linked(state));
       expect(page.draft!.simulationDate).toBe(pt.assessedOn(state));
       expect(view(page.result!)).toEqual(view(pt.currentResult(state)));
     }

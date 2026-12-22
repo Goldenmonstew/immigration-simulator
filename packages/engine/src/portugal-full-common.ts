@@ -8,6 +8,7 @@ import type { PtPathway } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
   PtFullRequest,
+  PtMeansEvidence,
   PtOfficialReview,
 } from './portugal-full-types';
 import { textFor } from './rule';
@@ -154,6 +155,52 @@ export function src(srcId: string, locator: string, url?: string): SourceRef {
   return url ? { srcId, locator, url } : { srcId, locator };
 }
 
+/**
+ * Nominal monthly household amount under Portaria 1563/2007 art. 2, from the
+ * minimum wage on a date, and the same after an ordinary employee's social
+ * security share. Undefined when the household or that year's wage is unknown.
+ */
+export function householdReference(
+  e:
+    | Pick<PtMeansEvidence, 'region' | 'otherAdults' | 'dependantChildren'>
+    | undefined,
+  on: IsoDate,
+) {
+  const floor = p.minimumWage2026.value;
+  if (
+    !e?.region ||
+    e.otherAdults === undefined ||
+    e.dependantChildren === undefined ||
+    on < floor.from ||
+    on >= floor.until
+  )
+    return undefined;
+  const wage =
+    e.region === 'mainland'
+      ? floor.mainland
+      : e.region === 'madeira'
+        ? p.madeiraMinimumWage.value
+        : p.azoresMinimumWage.value;
+  const gross =
+    wage *
+    (p.householdWeights.value.firstAdult +
+      e.otherAdults * p.householdWeights.value.otherAdult +
+      e.dependantChildren * p.householdWeights.value.dependant);
+  return {
+    gross,
+    net: gross * (1 - p.employeeSocialSecurityRate.value),
+    sources: [
+      ...p.minimumWage2026.sources,
+      ...p.employeeSocialSecurityRate.sources,
+      ...(e.region === 'madeira'
+        ? p.madeiraMinimumWage.sources
+        : e.region === 'azores'
+          ? p.azoresMinimumWage.sources
+          : []),
+    ],
+  };
+}
+
 export function fullContext(req: PtFullRequest) {
   const L = textFor(req);
   const at = req.simulationDate;
@@ -165,18 +212,22 @@ export function fullContext(req: PtFullRequest) {
     sources: SourceRef[],
     pd: string[] = [],
     detail?: string,
+    note = '',
   ): CountryCheck => {
     const title = L(zh, en);
     const explanation =
-      detail ??
-      (result === undefined
-        ? L(
-            `待确认：缺少「${zh}」所需资料或主管机关结论。`,
-            `Pending: evidence or an authority finding for “${en}” is missing.`,
-          )
-        : result
-          ? L(`已满足「${zh}」。`, `The evidence satisfies “${en}”.`)
-          : L(`未满足「${zh}」。`, `The evidence does not satisfy “${en}”.`));
+      (detail ??
+        (result === undefined
+          ? L(
+              `待确认：缺少「${zh}」所需资料或主管机关结论。`,
+              `Pending: evidence or an authority finding for “${en}” is missing.`,
+            )
+          : result
+            ? L(`已满足「${zh}」。`, `The evidence satisfies “${en}”.`)
+            : L(
+                `未满足「${zh}」。`,
+                `The evidence does not satisfy “${en}”.`,
+              ))) + note;
     return {
       id: `PT-${id}`,
       title,
@@ -215,6 +266,8 @@ export function fullContext(req: PtFullRequest) {
       waits?: { check: CountryCheck; until: IsoDate }[];
       notes?: CountryCheck[];
       applicable?: Verdict;
+      /** A reading of the law the assessment rests on, with its pending detail. */
+      reading?: { text: string; pendingDetail: string };
     } = {},
   ): CountryPathway => {
     const timing = options.timing ?? options.pilot;
@@ -248,6 +301,7 @@ export function fullContext(req: PtFullRequest) {
       ...new Set([
         ...(options.pilot?.pendingDetails ?? []),
         ...allChecks.flatMap((c) => c.pendingDetails ?? []),
+        ...(options.reading ? [options.reading.pendingDetail] : []),
       ]),
     ];
     const summary =
@@ -292,7 +346,10 @@ export function fullContext(req: PtFullRequest) {
           : status === 'FUTURE'
             ? earliestDate
             : undefined,
-      assumptions: options.pilot?.assumptions ?? [],
+      assumptions: [
+        ...(options.pilot?.assumptions ?? []),
+        ...(options.reading ? [options.reading.text] : []),
+      ],
       ...(pendingDetails.length ? { pendingDetails } : {}),
     };
   };
@@ -307,4 +364,16 @@ export function nationalityLaw(at: IsoDate, pending?: IsoDate) {
   if (filed < time.oldTextFrom.value || pending === time.lawInForce.value)
     return 'uncertain';
   return filed < time.lawInForce.value ? 'old' : 'new';
+}
+
+/**
+ * Whether the nationality regulation as amended by DL 234/2026 governs the
+ * assessment: from its start, for every application under the current law,
+ * filed before that date or not (DL 234/2026 arts. 10–12).
+ */
+export function ptAmendedNationalityRegulation(at: IsoDate, pending?: IsoDate) {
+  return (
+    nationalityLaw(at, pending) === 'new' &&
+    at >= p.nationalityRegulationFrom.value
+  );
 }

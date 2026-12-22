@@ -15,6 +15,9 @@ const familyRenewalSources = [
   ...portugalFull2026_11.values.familyRenewalIntegrationFrom.sources,
   portugalFamilyRefugeeSource,
 ];
+// DL 234/2026 amends the nationality regulation (RNP).
+const amendment = (locator: string) => src('SRC-820', locator);
+const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -37,6 +40,7 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-120', 'art. 6(3), (12), p3'),
       src('SRC-545', 'Lei 47/2026 arts. 3–4, 13, 21, pp1, 5, 7'),
+      amendment('RNP arts. 20-A, 36(1), pp8, 17'),
     ],
     ['PD-384', 'PD-440'],
   ),
@@ -60,6 +64,9 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'art. 15 n.º 3 (p5)'),
       src('SRC-120', 'art. 15 n.º 1–2 (p5, p14)'),
       src('SRC-122', 'fundamentação D.5'),
+      src('SRC-120', 'art. 6 n.º 1 (p2, p9)'),
+      src('SRC-470', 'RNP art. 27(2)(b), p42'),
+      amendment('RNP arts. 20-A(3)(f), 27(2)(b), pp8, 12'),
       src('SRC-121', 'art. 6 n.º 1 b) (p8)'),
       src('SRC-121', 'art. 15 n.º 3–4 (p13)'),
       src('SRC-121', 'art. 15 n.º 1 (p12)'),
@@ -80,13 +87,52 @@ export const portugalRules: RuleMeta[] = [
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-145'],
   ),
-  rule('PT-A03', [src('SRC-120', 'art. 6(1)(c), (10), pp2–3')], ['PD-380']),
-  rule('PT-A04', [src('SRC-120', 'art. 6(1)(c), p2')], ['PD-380']),
-  rule('PT-A05', [src('SRC-120', 'art. 6(1)(d), p2')], ['PD-380']),
-  rule('PT-A06', [src('SRC-120', 'art. 6(1)(e), p2')], ['PD-381']),
+  rule(
+    'PT-A03',
+    [
+      src('SRC-120', 'art. 6(1)(c), (10), pp2–3'),
+      amendment('RNP art. 25(2), (7), (9), (11)–(14), pp10–11'),
+      src('SRC-470', 'RNP art. 25(2)(a), (c)–(f), pp40–41'),
+      src(
+        'SRC-480',
+        'Portaria 183/2020 art. 9, as amended by Portaria 184/2022',
+      ),
+    ],
+    ['PD-380'],
+  ),
+  rule(
+    'PT-A04',
+    [
+      src('SRC-120', 'art. 6(1)(c), p2'),
+      amendment('RNP art. 25(3)–(7), p11'),
+      ...transition,
+    ],
+    ['PD-380'],
+  ),
+  rule(
+    'PT-A05',
+    [
+      src('SRC-120', 'art. 6(1)(d), p2'),
+      amendment('RNP art. 25-A, p24'),
+      ...transition,
+    ],
+    ['PD-380'],
+  ),
+  rule(
+    'PT-A06',
+    [
+      src('SRC-120', 'art. 6(1)(e), p2'),
+      amendment('RNP art. 25-B, pp24–25'),
+      ...transition,
+    ],
+    ['PD-381'],
+  ),
   rule(
     'PT-A07',
-    [src('SRC-120', 'Lei 37/81 art. 6(1)(f), (14)–(16), pp2–4')],
+    [
+      src('SRC-120', 'Lei 37/81 art. 6(1)(f), (14)–(16), pp2–4'),
+      amendment('RNP art. 40-B, pp27–28'),
+    ],
     ['PD-382'],
   ),
   rule('PT-A08', [src('SRC-120', 'art. 6(1)(g), p2')], ['PD-382']),
@@ -95,14 +141,34 @@ export const portugalRules: RuleMeta[] = [
     'PT-A10',
     [
       src('SRC-120', 'art. 6(1)(i), p2'),
-      src('SRC-127', '2026-10-29 Conselho de Ministros, n.º 2'),
+      amendment('RNP art. 25-C, pp25–26'),
+      src('SRC-473', 'Portaria 1563/2007 art. 2'),
+      src('SRC-474', 'DL 139/2025 arts. 2–3, 7'),
+      src(
+        'SRC-474',
+        'DLR 1/2026/M arts. 2, 4',
+        'https://files.diariodarepublica.pt/1s/2026/02/02300/0001400015.pdf',
+      ),
+      src(
+        'SRC-474',
+        'Lei 110/2009 annex art. 53, gazette PDF p12',
+        'https://files.diariodarepublica.pt/gratuitos/1s/2009/09/18000.pdf',
+      ),
+      src(
+        'SRC-474',
+        'Resolução 26/2026, regional comparison, p64',
+        'https://files.diariodarepublica.pt/gratuitos/1s/2026/07/14600.pdf',
+      ),
     ],
-    ['PD-383'],
+    ['PD-383', 'PD-385'],
   ),
   rule(
     'PT-A11',
     [
       src('SRC-470', 'arts. 18–19, 25, 27, 37, 44'),
+      amendment(
+        'RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A, pp7, 12–13, 17, 26, 29–30',
+      ),
       src('SRC-485', 'art. 26'),
       src('SRC-120', 'art. 6(11)–(12)'),
     ],
@@ -112,7 +178,7 @@ export const portugalRules: RuleMeta[] = [
     'PT-A11-EXAM-FEE',
     [
       src('SRC-120', 'art. 6(1)(c)–(d)'),
-      src('SRC-127', '2026-10-29 Conselho de Ministros, n.º 2'),
+      amendment('RNP arts. 25(6), 25-A(5), pp11, 24'),
     ],
     ['PD-380'],
   ),
@@ -148,7 +214,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-480',
         'Portaria 183/2020 art. 9, as amended by Portaria 184/2022',
       ),
-      src('SRC-470', 'art. 25(9), p42'),
+      src('SRC-470', 'art. 25(9), p41'),
     ],
     ['PD-380'],
   ),
@@ -985,6 +1051,7 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-120', 'art. 3(1)–(2)'),
       src('SRC-470', 'art. 14'),
+      amendment('RNP art. 14(1)–(2), p4'),
       src('SRC-121', 'art. 3(1)–(2)'),
     ],
     ['PD-399'],
@@ -994,6 +1061,7 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-120', 'art. 3(3)'),
       src('SRC-470', 'art. 14'),
+      amendment('RNP art. 14(1)–(2), p4'),
       src('SRC-121', 'art. 3(3)'),
     ],
     ['PD-399'],
@@ -1003,6 +1071,7 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-120', 'arts. 3(4), 6(1)(f), (14)–(16)'),
       src('SRC-121', 'art. 9(1)(b), (4), p9'),
+      amendment('RNP art. 40-B, pp27–28'),
     ],
     ['PD-382'],
   ),
@@ -1022,6 +1091,8 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'arts. 9(1)(a), (2), 10(1)'),
       src('SRC-470', 'art. 56'),
       src('SRC-121', 'arts. 9(1)(a), (2)–(3), 10(1)'),
+      amendment('RNP arts. 56, 57(1), (3), pp20–22'),
+      ...transition,
     ],
     ['PD-399'],
   ),
@@ -1032,7 +1103,11 @@ export const portugalRules: RuleMeta[] = [
   ),
   rule(
     'PT-G06',
-    [src('SRC-470', 'arts. 14, 44'), src('SRC-483', 'Documentos necessários')],
+    [
+      src('SRC-470', 'arts. 14, 44'),
+      src('SRC-483', 'Documentos necessários'),
+      amendment('RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30'),
+    ],
     ['PD-399'],
   ),
   rule(
@@ -1042,7 +1117,10 @@ export const portugalRules: RuleMeta[] = [
   ),
   rule(
     'PT-G06-PARTNER-STATEMENT',
-    [src('SRC-483', 'Documentos necessários · união de facto')],
+    [
+      src('SRC-483', 'Documentos necessários · união de facto'),
+      amendment('RNP art. 14(5), p5'),
+    ],
     ['PD-399'],
   ),
 ];

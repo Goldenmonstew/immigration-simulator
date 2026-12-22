@@ -27,12 +27,19 @@ export function updateAnswer<T extends object>(
 }
 
 const full = portugalFull2026_11.values;
-const hintDates = {
+const { firstAdult, otherAdult, dependant } = full.householdWeights.value;
+const percent = (share: number) => `${share * 100}%`;
+const hintValues = {
   lawInForce: portugal2026_11.values.lawInForce.value,
   statelessProcedureFrom: full.statelessProcedureFrom.value,
   familyRenewalFrom: full.familyRenewalIntegrationFrom.value,
   expiredFrom: full.expiredPermitRenewal.value.expiredFrom,
   expiredUntil: full.expiredPermitRenewal.value.expiredUntil,
+  nationalityRegulationFrom: full.nationalityRegulationFrom.value,
+  nationalityMeansMonths: String(full.nationalityMeansMonths.value),
+  firstAdult: percent(firstAdult),
+  otherAdult: percent(otherAdult),
+  dependant: percent(dependant),
 };
 
 interface FieldsProps {
@@ -66,9 +73,9 @@ function Question({
   const label = t(`pt.field.${field.label}`);
   const hint =
     field.hint &&
-    Object.entries(hintDates)
+    Object.entries(hintValues)
       .reduce(
-        (text, [name, date]) => text.replace(`{${name}}`, date),
+        (text, [name, value]) => text.replace(`{${name}}`, value),
         t(`pt.hint.${field.hint}`),
       )
       .replace('{assessmentDate}', evidenceDate ?? '');

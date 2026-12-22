@@ -9,8 +9,8 @@ export const ptConditionTitles = {
   'PT-A01': ['成年', 'Adult status'],
   'PT-A02': ['合法居留时间', 'Qualifying legal residence'],
   'PT-A02-CURRENT-ALTERNATIVE': [
-    '按现行法计算的居留时间（备选）',
-    'Residence time under the current law (alternative)',
+    '按现行法重新递交的居留时间（备选）',
+    'Residence time for a new application under the current law (alternative)',
   ],
   'PT-A03': ['新制葡语能力', 'Portuguese language under the current law'],
   'PT-A04': ['文化、历史与国家象征', 'Culture, history and national symbols'],
@@ -341,6 +341,9 @@ export const zhCN = {
   'pt.policy.nationalityChange': '新国籍法施行',
   'pt.policy.nationalitySummary':
     'LO 1/2026 修改国籍法：入籍年限与起算方式改变，并新增葡语、公民知识、庄严声明与生计条件。施行前递交、施行时仍在审的申请适用旧文本。',
+  'pt.policy.regulationChange': '修订后的国籍条例施行',
+  'pt.policy.regulationSummary':
+    'DL 234/2026 修订国籍条例，适用于新国籍法下的申请；旧国籍法过渡内的在审申请沿用旧条例。官方语言为葡语的国家的国民推定会葡语，明显无法沟通的才须补证明。生计看递交前 {nationalityMeansMonths} 个月有证明的收入是否达到外国人法生计标准部令，临时或救助性补助不计。庄严声明须当面朗读才算作出。以婚姻申请的，婚姻须已登记在葡萄牙民事登记；事实伴侣须先有葡萄牙法院的确定判决。反对取得国籍时，实际联系按入籍各项条件衡量。文化历史与公民知识考试的规则和费用、声明样本都还没公布：只因此无法核实的申请不会直接驳回，保持待审。但因申请人原因停滞超过 {nationalityInactivityMonths} 个月的，按放弃处理（deserção），待审期间收到登记处通知要按时回应。',
   'pt.policy.statelessChange': '无国籍身份认定程序施行',
   'pt.policy.statelessSummary':
     'Lei 47/2026 规定无国籍身份的认定程序（AIMA 主管，主管政府成员决定）。此后递交的无国籍入籍申请，以按该程序取得的认定为准；以其他方式取得的认定待确认。',
@@ -467,6 +470,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.policy.nationalityChange': 'New nationality law in force',
   'pt.policy.nationalitySummary':
     'LO 1/2026 amends the nationality law: the residence period and how it is counted change, and Portuguese, civic knowledge, a solemn declaration and means become requirements. Applications made before it came into force and still pending then fall under the earlier text.',
+  'pt.policy.regulationChange': 'Amended nationality regulation in force',
+  'pt.policy.regulationSummary':
+    'DL 234/2026 amends the nationality regulation for applications under the current nationality law; applications pending under the earlier law keep the earlier regulation. Nationals of countries whose official language is Portuguese are presumed to know it and prove it only if they plainly cannot communicate. Means are assessed on the income documented for the {nationalityMeansMonths} months before filing against the means order for foreign nationals, without temporary or assistance benefits. The solemn declaration counts only once read aloud in person. A marriage must already be registered in the Portuguese civil registry, and a de facto partnership recognised by a final decision of a Portuguese court. Opposition measures effective links by the naturalisation requirements. The rules and fees for the culture and history test and the civic knowledge test, and the declaration form, have not been published: an application that cannot be checked only for that reason is not rejected outright and stays pending. A procedure that stands still for more than {nationalityInactivityMonths} months for a reason attributable to the applicant is declared abandoned (deserção), so respond in time to any notice from the registry while you wait.',
   'pt.policy.statelessChange': 'Stateless status procedure in force',
   'pt.policy.statelessSummary':
     'Lei 47/2026 sets the stateless status procedure (run by AIMA, decided by the minister responsible). Stateless naturalisation applications made from then on rely on recognition under this procedure; a recognition made otherwise is to be confirmed.',
