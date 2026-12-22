@@ -320,8 +320,8 @@ export function fullContext(req: PtFullRequest) {
         c.text,
         c.text,
         c.sources,
-        pilot.pendingDetails,
-        pilot.summary,
+        c.pending ?? pilot.pendingDetails,
+        c.note ?? pilot.summary,
       ),
     );
 

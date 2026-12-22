@@ -275,7 +275,7 @@ export const portugalRules: RuleMeta[] = [
         'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
       ),
     ],
-    ['PD-142', 'PD-145', 'PD-146'],
+    ['PD-146'],
   ),
   rule(
     'PT-B01-TITLE',
@@ -436,7 +436,11 @@ export const portugalRules: RuleMeta[] = [
     ['PD-147'],
   ),
   rule('PT-C01-SINGLE-ABSENCE', [src('SRC-123', 'art. 126 n.º 4 (p101)')]),
-  rule('PT-C01-TOTAL-ABSENCE', [src('SRC-123', 'art. 126 n.º 4 (p101)')]),
+  rule(
+    'PT-C01-TOTAL-ABSENCE',
+    [src('SRC-123', 'art. 126 n.º 4 (p101)')],
+    ['PD-147'],
+  ),
   rule(
     'PT-C02',
     [src('SRC-123', 'art. 127(3), p101; Lei 27/2008 art. 41(1)(a)–(b)')],

@@ -1429,6 +1429,16 @@ const branches: PtFullRequest[] = [
       pendingApplication,
     })),
   ),
+  // Time abroad between the fewest and the most days of 10 months.
+  {
+    simulationDate: '2026-12-18',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2015-10-01' }],
+    trips: [
+      { departed: '2022-04-30', returned: '2022-10-01' },
+      { departed: '2023-01-31', returned: '2023-07-04' },
+    ],
+  },
   // Filed after the date of the 2027 budget, which is passed but not
   // published (task 261): each option it would change.
   ...(
@@ -2767,6 +2777,8 @@ test('the residence routes ask about the renewal between two cards only where it
   expect(html).toContain(
     '模拟日可能已经持临时居留许可满 5 年，要看旧卡到期后、新卡开始前续期是不是一直在办理，请在问卷里补答。',
   );
+  // The years are explained once, not again under the absence check.
+  expect(html.split('AIMA 承认')).toHaveLength(2);
 });
 
 // The summary of gaps shows only the first sentence of an explanation.

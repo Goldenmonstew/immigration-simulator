@@ -5,7 +5,12 @@ import {
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { Days, HORIZON_YEARS, afterYears, monthSpan } from './pilot';
-import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
+import type {
+  PilotCheck,
+  PilotPathway,
+  PilotResult,
+  PilotStatus,
+} from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
 
@@ -78,7 +83,14 @@ export interface PtRequest {
 
 export type PtPathwayId =
   'PT-NATURALISATION' | 'PT-PERMANENT' | 'PT-EU-LONG-TERM' | 'PT-GOLDEN-VISA';
+export interface PtCheck extends PilotCheck {
+  /** What the full model says under the check, if not the whole summary. */
+  note?: string;
+  /** Its own pending details, if not all of the pathway's. */
+  pending?: string[];
+}
 export interface PtPathway extends PilotPathway<PtPathwayId> {
+  checks: PtCheck[];
   /** The first date met under an uncertain reading, up to the sure one. */
   possibleDate?: IsoDate;
 }
@@ -1165,51 +1177,55 @@ export function evaluatePortugal(
       const planned = permits
         .filter((x) => x.breach && x.breach > sim)
         .sort((a, b) => ((a.breach ?? '') < (b.breach ?? '') ? -1 : 1))[0];
+      const held = sentences(
+        grounds.length
+          ? lapseSummary(
+              L(
+                `持临时居留许可满 ${years} 年`,
+                `have held temporary residence for ${years} years`,
+              ),
+              {
+                grounds,
+                also: [],
+                counts: L(
+                  '永久居留要求的持有年限',
+                  'the years permanent residence requires',
+                ),
+                ask: askAima,
+              },
+              sureDate,
+              earliest,
+              possible,
+            )
+          : sureDate,
+        req.permits.some((p) => p.kind === 'eu-long-term' && p.from <= sim)
+          ? L(
+              '记录中已有欧盟长期居民身份（另一种没有期限的身份，见下一项）；国内永久居留仍按 art. 80 另算。',
+              'Your record already has EU long-term resident status (another status without a time limit, see below); national permanent residence is still worked out under art. 80.',
+            )
+          : '',
+      );
+      const absences = sentences(
+        worst
+          ? L(
+              `${worst.p.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销（不自动失效，不改变最早递交日${ariUnclear(worst.p).zh}）。`,
+              `During the permit from ${worst.p.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled (it does not lapse by itself, and the earliest application date is unchanged${ariUnclear(worst.p).en}).`,
+            )
+          : '',
+        planned
+          ? L(
+              `按已录入的计划出境，${planned.p.from} 起的许可期内出境在 ${planned.breach} 达到上限，许可可能被注销（不自动失效，不改变最早递交日${ariUnclear(planned.p).zh}）。`,
+              `With the trips you plan, time abroad during the permit from ${planned.p.from} reaches the limit on ${planned.breach}, and the permit may then be cancelled (it does not lapse by itself, and the earliest application date is unchanged${ariUnclear(planned.p).en}).`,
+            )
+          : '',
+      );
       pathways.push({
         id: 'PT-PERMANENT',
         title,
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
-        summary:
-          (grounds.length
-            ? lapseSummary(
-                L(
-                  `持临时居留许可满 ${years} 年`,
-                  `have held temporary residence for ${years} years`,
-                ),
-                {
-                  grounds,
-                  also: [],
-                  counts: L(
-                    '永久居留要求的持有年限',
-                    'the years permanent residence requires',
-                  ),
-                  ask: askAima,
-                },
-                sureDate,
-                earliest,
-                possible,
-              )
-            : sureDate) +
-          (worst
-            ? L(
-                `${worst.p.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销（不自动失效，不改变上面的日期${ariUnclear(worst.p).zh}）。`,
-                ` During the permit from ${worst.p.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled (it does not lapse by itself, and the date above is unchanged${ariUnclear(worst.p).en}).`,
-              )
-            : '') +
-          (planned
-            ? L(
-                `按已录入的计划出境，${planned.p.from} 起的许可期内出境在 ${planned.breach} 达到上限，许可可能被注销（不自动失效，不改变上面的日期${ariUnclear(planned.p).zh}）。`,
-                ` With the trips you plan, time abroad during the permit from ${planned.p.from} reaches the limit on ${planned.breach}, and the permit may then be cancelled (it does not lapse by itself, and the date above is unchanged${ariUnclear(planned.p).en}).`,
-              )
-            : '') +
-          (req.permits.some((p) => p.kind === 'eu-long-term' && p.from <= sim)
-            ? L(
-                '记录中已有欧盟长期居民身份（另一种没有期限的身份，见下一项）；国内永久居留仍按 art. 80 另算。',
-                ' Your record already has EU long-term resident status (another status without a time limit, see below); national permanent residence is still worked out under art. 80.',
-              )
-            : ''),
+        summary: sentences(held, absences),
         checks: [
           {
             text: L(
@@ -1217,6 +1233,7 @@ export function evaluatePortugal(
               `Temporary residence (golden visa and study included) throughout the ${years} years before applying and on the application day`,
             ),
             met: ok(sure)(sim) ? true : ok(maybe)(sim) ? undefined : false,
+            note: held,
             sources: [
               ...new Set([
                 ...v.permanentYears.sources,
@@ -1242,6 +1259,13 @@ export function evaluatePortugal(
               : flagged.length
                 ? undefined
                 : true,
+            note:
+              absences ||
+              L(
+                '按已录入的出境，没有达到上限。',
+                'The trips you entered do not reach the limits.',
+              ),
+            pending: ['PD-146'],
             sources: [
               ...v.temporaryAbsenceMonths.sources,
               ...v.temporaryAbsenceTotalMonths.sources,
@@ -1506,54 +1530,56 @@ export function evaluatePortugal(
                 `按现有记录，${HORIZON_YEARS} 年内达不到欧盟长期居民的时间条件。`,
                 `With your record you will not meet the time requirements for EU long-term resident status within ${HORIZON_YEARS} years.`,
               );
+      const resident =
+        open && grounds.length
+          ? lapseSummary(
+              L(
+                '满足欧盟长期居民的时间条件',
+                'meet the time requirements for EU long-term resident status',
+              ),
+              {
+                grounds,
+                also:
+                  judge(open.maybe) === 'maybe'
+                    ? [
+                        L(
+                          `出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，PD-147`,
+                          `reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, PD-147`,
+                        ),
+                      ]
+                    : [],
+                counts: L(
+                  '欧盟长期居民要求的连续合法居留',
+                  'the continuous legal residence EU long-term resident status requires',
+                ),
+                ask: askAima,
+              },
+              sureDate,
+              earliest,
+              possible,
+            )
+          : sureDate +
+            maybeNote(
+              earliest,
+              possible,
+              `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径`,
+              `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously`,
+              ['PD-147'],
+            );
+      const planned = breach
+        ? L(
+            `按已录入的出境，${breach} 离开葡萄牙满 ${single} 个月，之后递交的，这次出境会打断连续居留（art. 126 n.º 4）。`,
+            `With the trips you entered, you will have been away ${single} months on ${breach}; after that, this absence breaks continuous residence for an application (art. 126 n.º 4).`,
+          )
+        : '';
+      const long = f.shown.long.length;
       pathways.push({
         id: 'PT-EU-LONG-TERM',
         title,
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
-        summary:
-          (open && grounds.length
-            ? lapseSummary(
-                L(
-                  '满足欧盟长期居民的时间条件',
-                  'meet the time requirements for EU long-term resident status',
-                ),
-                {
-                  grounds,
-                  also:
-                    judge(open.maybe) === 'maybe'
-                      ? [
-                          L(
-                            `出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，PD-147`,
-                            `reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, PD-147`,
-                          ),
-                        ]
-                      : [],
-                  counts: L(
-                    '欧盟长期居民要求的连续合法居留',
-                    'the continuous legal residence EU long-term resident status requires',
-                  ),
-                  ask: askAima,
-                },
-                sureDate,
-                earliest,
-                possible,
-              )
-            : sureDate +
-              maybeNote(
-                earliest,
-                possible,
-                `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径`,
-                `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously`,
-                ['PD-147'],
-              )) +
-          (breach
-            ? L(
-                `按已录入的出境，${breach} 离开葡萄牙满 ${single} 个月，之后递交的，这次出境会打断连续居留（art. 126 n.º 4）。`,
-                ` With the trips you entered, you will have been away ${single} months on ${breach}; after that, this absence breaks continuous residence for an application (art. 126 n.º 4).`,
-              )
-            : ''),
+        summary: sentences(resident, planned),
         checks: [
           {
             text: L(
@@ -1561,6 +1587,7 @@ export function evaluatePortugal(
               `Temporary residence, golden visa or permanent residence throughout the ${years} years before applying (study, unpaid traineeship or volunteering at half), and not a study permit on the application day`,
             ),
             met: f.sure ? true : f.maybe ? undefined : false,
+            note: resident,
             sources: [
               ...v.longTermYears.sources,
               {
@@ -1580,7 +1607,21 @@ export function evaluatePortugal(
               `自 ${f.shown.start} 起每次出境都短于 ${v.longTermSingleAbsenceMonths.value} 个月`,
               `Every absence since ${f.shown.start} shorter than ${v.longTermSingleAbsenceMonths.value} months`,
             ),
-            met: f.shown.long.length === 0,
+            met: long === 0,
+            note: sentences(
+              long
+                ? L(
+                    `有 ${long} 次出境达到 ${single} 个月，会打断连续居留（art. 126 n.º 4）。`,
+                    `${long === 1 ? '1 trip reaches' : `${long} trips reach`} ${single} months, which breaks continuous residence (art. 126 n.º 4).`,
+                  )
+                : planned
+                  ? ''
+                  : L(
+                      `这段时间里没有达到 ${single} 个月的出境。`,
+                      `No trip in this period reaches ${single} months.`,
+                    ),
+              planned,
+            ),
             sources: v.longTermSingleAbsenceMonths.sources,
           },
           {
@@ -1594,6 +1635,22 @@ export function evaluatePortugal(
                 : f.shown.absent > totalMax
                   ? false
                   : undefined,
+            note:
+              f.shown.absent <= totalMin
+                ? L(
+                    `合计没有超过 ${v.longTermTotalAbsenceMonths.value} 个月。`,
+                    `The total is within ${v.longTermTotalAbsenceMonths.value} months.`,
+                  )
+                : f.shown.absent > totalMax
+                  ? L(
+                      `合计超过 ${v.longTermTotalAbsenceMonths.value} 个月，会打断连续居留（art. 126 n.º 4）。`,
+                      `The total is over ${v.longTermTotalAbsenceMonths.value} months, which breaks continuous residence (art. 126 n.º 4).`,
+                    )
+                  : L(
+                      `是否超过 ${v.longTermTotalAbsenceMonths.value} 个月要看怎么换算成天数，原文未写明。`,
+                      `Whether that is over ${v.longTermTotalAbsenceMonths.value} months depends on how they convert to days, which the law does not say.`,
+                    ),
+            pending: ['PD-147'],
             sources: v.longTermTotalAbsenceMonths.sources,
           },
         ],

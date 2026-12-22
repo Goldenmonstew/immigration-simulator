@@ -2611,6 +2611,96 @@ describe('a longer gap between two cards', () => {
   });
 });
 
+// Task 264, round 1: each absence check says what the trips do, and only the
+// check on the years explains how they are counted.
+test.each([
+  [
+    'no trips',
+    [],
+    ['MET', 'The trips you entered do not reach the limits.'],
+    ['MET', 'No trip in this period reaches 6 months.'],
+    ['MET', 'The total is within 10 months.'],
+  ],
+  [
+    'one trip of seven months',
+    [{ departed: '2024-01-10', returned: '2024-08-10' }],
+    [
+      'NOT_MET',
+      'During the permit from 2018-01-01 you were abroad 212 days in all, so the permit may be cancelled (it does not lapse by itself, and the earliest application date is unchanged).',
+    ],
+    [
+      'NOT_MET',
+      '1 trip reaches 6 months, which breaks continuous residence (art. 126 n.º 4).',
+    ],
+    ['MET', 'The total is within 10 months.'],
+  ],
+  [
+    'two trips of 306 days in all',
+    [
+      { departed: '2022-04-30', returned: '2022-10-01' },
+      { departed: '2023-01-31', returned: '2023-07-04' },
+    ],
+    ['NOT_MET', expect.stringContaining('abroad 306 days in all')],
+    ['MET', 'No trip in this period reaches 6 months.'],
+    [
+      'UNKNOWN',
+      'Whether that is over 10 months depends on how they convert to days, which the law does not say. (PD-147)',
+    ],
+  ],
+  [
+    'one day more',
+    [
+      { departed: '2022-04-30', returned: '2022-10-01' },
+      { departed: '2023-01-31', returned: '2023-07-05' },
+    ],
+    ['NOT_MET', expect.stringContaining('abroad 307 days in all')],
+    ['MET', 'No trip in this period reaches 6 months.'],
+    [
+      'NOT_MET',
+      'The total is over 10 months, which breaks continuous residence (art. 126 n.º 4).',
+    ],
+  ],
+  [
+    'a trip that will reach six months',
+    [{ departed: '2026-12-01', returned: '2027-07-01' }],
+    ['MET', 'The trips you entered do not reach the limits.'],
+    [
+      'MET',
+      'With the trips you entered, you will have been away 6 months on 2027-06-01; after that, this absence breaks continuous residence for an application (art. 126 n.º 4).',
+    ],
+    ['MET', 'The total is within 10 months.'],
+  ],
+] as const)(
+  'with %s the absence checks speak of absences alone',
+  (_, trips, risk, single, total) => {
+    // The years rest on a renewal still being decided.
+    const request: Partial<PtFullRequest> = {
+      simulationDate: '2026-12-18',
+      permits: [{ kind: 'temporary', from: '2018-01-01', to: '2026-06-01' }],
+      renewal: { receiptIssuedOn: '2026-05-10' },
+      trips: [...trips],
+    };
+    for (const [path, years, checks] of [
+      ['PT-PERMANENT', 'B01', { 'B01-CANCELLATION-RISK': risk }],
+      [
+        'PT-EU-LONG-TERM',
+        'C01',
+        { 'C01-SINGLE-ABSENCE': single, 'C01-TOTAL-ABSENCE': total },
+      ],
+    ] as const) {
+      expect(condition(path, years, request).explanation).toContain(
+        'AIMA says',
+      );
+      for (const [rule, [status, explanation]] of Object.entries(checks))
+        expect(condition(path, rule, request)).toMatchObject({
+          status,
+          explanation,
+        });
+    }
+    expectSameFigures(result({ ...request, locale: 'zh-CN' }), result(request));
+  },
+);
+
 describe('E · ordinary temporary renewal', () => {
   const resources = {
     ...residence,
