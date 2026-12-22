@@ -83,6 +83,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 加拿大魁省 | 移民法规（SRC-278） | 登记的是公报原文；legisquebec.gouv.qc.ca 拒绝脚本访问（HTTP 403） | Gazette officielle du Québec 第 2 部分目录 | 每月 |
 | 加拿大魁省 | 下一年的费用、担保收入表与自足数额表（SRC-273、275、830） | 每年另发一份费用表；正式通知登在新一期公报 | [Gazette officielle du Québec 第 1 部分](https://www.publicationsduquebec.gouv.qc.ca/gazette-officielle/partie-1-avis-juridiques/)的 Avis d’indexation；2027 年的两张数额表见 PD-680 | 每年 12 月中旬至 1 月初 |
 | 加拿大 | 埃博拉暂停令的延期（SRC-831） | 每次延期另发一份修订令，登在新一期公报 | [Canada Gazette 第一部分](https://gazette.gc.ca/rp-pr/publications-eng.html)的移民部公告；现到 2027-02-25，延期就改 `ebolaVisaSuspension` | 2027 年 2 月，之后随新的截止日 |
+| 加拿大 | Express Entry 新轮次（SRC-833） | 每一两周就有一轮，放进每周核对会经常变红；没登记的轮次在网站上一直是待确认 | [轮次一览](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html)：逐轮看类别、最低分、并列时间和当轮指令，没有新条件就补登记并后移 `caRoundsRegisteredThrough`（PD-246） | 每周 |
 | 马来西亚 | 联邦宪法修订与 Act 155（SRC-501–504） | lom.agc.gov.my 的修订表是 POST 请求返回的加密数据 | 浏览器打开 LOM 的联邦宪法页与 Act 155，看修订表和 A1752 是否生效 | 每月 |
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |

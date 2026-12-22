@@ -777,7 +777,14 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         '以该轮适用部长指令下的 IRCC 分数、已公布的最低分及同分时点核对。11 月新规取加拿大工作经验分（含高薪职业经验分）与合资格高薪工作邀请分中的较高值。已接受的提名由 IRCC 计入总分。未来轮次或未确认新版分数须待核。',
         'Compare IRCC’s score under the instructions for this round with its published cutoff and tie break. The November instructions use the higher of the Canadian work experience score (including high-wage experience) and the score for a qualifying high-wage job offer. Use the score incorporating any accepted nomination. Future rounds and unconfirmed scores remain pending.',
       ),
-      [ee, ref('SRC-269', 'ee-rounds; ee-mi §§15–15.2, 28; ee-high-wage')],
+      [
+        ee,
+        ref('SRC-269', 'ee-rounds; ee-mi §§15–15.2, 28; ee-high-wage'),
+        ref(
+          'SRC-833',
+          'Each round: CRS score of lowest-ranked candidate invited; tie-breaking rule',
+        ),
+      ],
       ['PD-246', 'PD-247'],
     ),
   );
@@ -898,6 +905,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       [
         ref('SRC-276', 'category-rounds, Who is eligible under each category'),
         ee,
+        ref('SRC-833', 'Each round: full text, member of category'),
       ],
       ['PD-246'],
     ),

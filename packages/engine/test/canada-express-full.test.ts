@@ -880,21 +880,21 @@ describe('Class-specific education, evidence and invitation versions', () => {
       }).status,
     ).toBe('NOT_MET');
   });
-  // SRC-269d was registered on November 23, 2026: later rounds stay open even
-  // when the assessment date is past them (PD-246).
+  // SRC-833 covers the rounds through December 21, 2026: later ones stay open
+  // even when the assessment date is past them (PD-246).
   test.each([
-    ['2026-11-23', 'MET'],
-    ['2026-11-24', 'UNKNOWN'],
+    ['2026-12-21', 'MET'],
+    ['2026-12-22', 'UNKNOWN'],
   ] as const)(
-    'on December 22 a round held on %s is assessed as %s',
+    'on December 23 a round held on %s is assessed as %s',
     (date, status) => {
       const { checks } = evaluateCanadaFull({
-        simulationDate: '2026-12-22',
+        simulationDate: '2026-12-23',
         dateOfBirth: '1992-01-01',
         express: {
           ...complete,
           invitation: { date, program: 'CA-EE-FSW' },
-          applicationDate: '2026-12-21',
+          applicationDate: '2026-12-23',
           round: { ...complete.round!, date, confirmedCrs: 900 },
         },
       }).columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!;

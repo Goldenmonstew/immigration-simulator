@@ -1721,6 +1721,8 @@ exports[`baseline ca / source link targets 1`] = `
   "SRC-831 Order No. 3, s. 1: section 7, effective period → https://gazette.gc.ca/rp-pr/p1/2026/2026-12-05/html/notice-avis-eng.html",
   "SRC-831 Order P.C. 2026-500, ss. 2–6 → https://gazette.gc.ca/rp-pr/p1/2026/2026-06-13/html/order-decret-eng.html",
   "SRC-832 Citizenship Program Fees: Annual Adjustments; Table 2, Right of Citizenship Fee, footnote 2 → https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/fees-report/2025-2026.html",
+  "SRC-833 Each round: CRS score of lowest-ranked candidate invited; tie-breaking rule → https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html",
+  "SRC-833 Each round: full text, member of category → https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html",
 ]
 `;
 
