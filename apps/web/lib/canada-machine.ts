@@ -531,6 +531,7 @@ function fieldQuestions(
         {
           ...question,
           type: 'number',
+          ...(field.hint && { hint: fieldText(text(field.hint)) }),
           integer: field.type === 'integer',
           min: 0,
           ...(field.max !== undefined && { max: field.max }),

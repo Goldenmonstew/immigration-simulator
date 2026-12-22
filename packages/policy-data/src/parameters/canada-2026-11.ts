@@ -408,6 +408,17 @@ export const canadaFull2026_11 = {
         },
       ],
     },
+    // How long a savings account balance must have been stable to count.
+    familyQcAssets: {
+      value: { savingsStableYears: 3 },
+      sources: [
+        {
+          srcId: 'SRC-834',
+          locator:
+            'GPI 3.1 Annexe 1: assets that count and those that do not (pp.39–41)',
+        },
+      ],
+    },
     familyIncomeTable: {
       value: [30526, 38002, 46720, 56724, 64336, 72560, 80784],
       sources: [

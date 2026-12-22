@@ -3087,7 +3087,7 @@ describe('long-term passes', () => {
           '不随每份准证申请提交',
           '后两类自 2027-01-01 起须有接班计划',
           '每年申报一次，2027 年全年可交，2028 年起在每年第四季度交',
-          '不作为审批的决定因素',
+          '不作为审批的决定因素，但没有按期申报或没有落实的，可能影响申请的评估；其中没有落实的，以后的申请也可能被拒',
         ],
       ],
       [
@@ -3096,7 +3096,7 @@ describe('long-term passes', () => {
           'not part of each pass application',
           'the last two need a succession plan from 2027-01-01',
           'a company employing Category II or III expatriates declares it once a year, at any time in 2027 and in the fourth quarter of each year from 2028',
-          'not meant to decide approvals',
+          'not meant to decide approvals, but failing to declare on time or to carry out the plan may affect how applications are evaluated, and failing to carry it out may lead to later applications being refused',
         ],
       ],
     ] as const) {
@@ -3112,6 +3112,10 @@ describe('long-term passes', () => {
         expect(terms).toMatchObject({ kind: 'information', status: 'MET' });
         for (const text of texts) expect(terms.explanation).toContain(text);
         expect(terms.sources.map(({ srcId }) => srcId)).toContain('SRC-851');
+        expect(terms.sources).toContainEqual({
+          srcId: 'SRC-540',
+          locator: 'Ministry of Home Affairs FAQ, Q20 p4',
+        });
       }
     }
   });

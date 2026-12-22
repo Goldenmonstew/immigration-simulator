@@ -635,7 +635,7 @@ export const unitedStatesFullSources = {
   cdcEntryOrder: [
     source(
       'SRC-835',
-      'CDC Order of December 10, 2026; 91 FR 82244–82246, 82250 (PDF pp1–3, 7), SUMMARY, DATES and sections II and V',
+      'CDC Order of December 10, 2026; 91 FR 82244–82246, 82249–82250 (PDF pp1–3, 6–7), SUMMARY, DATES and sections II and V',
     ),
     source(
       'SRC-835',

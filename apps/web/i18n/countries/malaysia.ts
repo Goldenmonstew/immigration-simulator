@@ -55,7 +55,7 @@ export const myZh = {
     '新申请经 MM2H 系统递交，每宗另收系统处理费 RM{amount}（不含销售与服务税）。',
   'my.policy.change.successionPlan': '就业准证的公司须每年申报接班计划',
   'my.policy.change.successionPlan.summary':
-    '自此日起，雇用第 2、3 类（Category II、III）外籍人士的公司每年申报一次接班计划。按公司申报，不随每份准证申请提交；{year} 年全年可交，{quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报可能影响申请的评估。',
+    '自此日起，雇用第 2、3 类（Category II、III）外籍人士的公司每年申报一次接班计划。按公司申报，不随每份准证申请提交；{year} 年全年可交，{quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报或没有落实的，可能影响申请的评估；其中没有落实的，以后的申请也可能被拒。',
   'my.policy.change.refusedRefund': '就业准证等申请被拒后不再退费',
   'my.policy.change.refusedRefund.summary':
     '经 ESD Online 递交的就业准证、家属准证（Dependant Pass）、长期社交访问准证和专业访问准证申请被拒后，此日起提出的退费请求不再受理，不论原申请何时递交；此前提出的照旧办理。重复付款、选错准证类型等情形仍可个案申请退费。',
@@ -237,7 +237,7 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.policy.change.successionPlan':
     'Yearly company succession plan declaration for Employment Passes',
   'my.policy.change.successionPlan.summary':
-    'From this date a company employing Category 2 or 3 (II or III) expatriates declares a succession plan once a year. The plan covers the company and is not part of each pass application. It can be declared at any time in {year}, and in the fourth quarter of each year from {quarterYear}. It is not meant to decide approvals, but failing to declare on time may affect how applications are evaluated.',
+    'From this date a company employing Category 2 or 3 (II or III) expatriates declares a succession plan once a year. The plan covers the company and is not part of each pass application. It can be declared at any time in {year}, and in the fourth quarter of each year from {quarterYear}. It is not meant to decide approvals, but failing to declare on time or to carry out the plan may affect how applications are evaluated, and failing to carry it out may lead to later applications being refused.',
   'my.policy.change.refusedRefund':
     'No more refunds for refused Employment Pass and related applications',
   'my.policy.change.refusedRefund.summary':

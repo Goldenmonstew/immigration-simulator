@@ -737,6 +737,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
           'SRC-834',
           'GPI 3.1 §6.3.4: assets divided by the years of the undertaking (p.28), set in §5.8 (pp.18–19)',
         ),
+        ...v.familyQcAssets.sources,
         ...(tableUnpublished ? increase.sources : []),
         ...(examinedLater
           ? [
