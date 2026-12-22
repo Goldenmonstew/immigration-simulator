@@ -694,7 +694,7 @@ export function naturalisation(
             oldLaw('art. 6(1)(c), p8'),
             ...p.oldPortugueseEvidence.sources,
             ...p.basicPortuguese.sources,
-            regulation('art. 25(9), p42'),
+            regulation('art. 25(9), p41'),
           ],
           ['PD-380'],
           portugueseNational &&

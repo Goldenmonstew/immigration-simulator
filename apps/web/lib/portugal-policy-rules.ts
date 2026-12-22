@@ -209,7 +209,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-480',
         'Portaria 183/2020 art. 9, as amended by Portaria 184/2022',
       ),
-      src('SRC-470', 'art. 25(9), p42'),
+      src('SRC-470', 'art. 25(9), p41'),
     ],
     ['PD-380'],
   ),
