@@ -71,12 +71,21 @@ const branches: (Omit<CaFullRequest, 'simulationDate' | 'locale'> & {
     },
   },
   { family: { quebec: true } },
-  // A Québec undertaking still undecided the year after filing (PD-682).
+  // A Québec undertaking still undecided the year after filing (PD-682), with
+  // assets that suffice for a short term but not for a long one (PD-683).
   {
     simulationDate: addDays(v.familyQuebecIncome.value.toDate, 1),
     family: {
       quebec: true,
-      province: { submissionDate: v.familyQuebecIncome.value.toDate },
+      province: {
+        submissionDate: v.familyQuebecIncome.value.toDate,
+        ownHouseholdSize: 1,
+        sponsoredGroups: [{ adults: 1, children: 0 }],
+        eligibleCanadianIncome: v.familyQuebecIncome.value.own[0],
+        eligibleCanadianAssets:
+          v.familyQuebecIncome.value.groups[1][0] *
+          v.familyQcUndertaking.value.youngYears,
+      },
     },
   },
 ];

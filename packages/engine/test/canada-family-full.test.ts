@@ -47,7 +47,8 @@ const qc: NonNullable<FamilyAnswers['province']> = {
   ownHouseholdSize: 1,
   sponsoredGroups: [{ adults: 1, children: 1 }],
   eligibleCanadianIncome: 29642,
-  eligibleCanadianAssets: 29131,
+  // 29,131 a year over 18 years, the longest term.
+  eligibleCanadianAssets: 524358,
   resourcesSustainable: true,
   intakeExemptionConfirmed: false,
   intakeCapacityConfirmed: true,
@@ -532,14 +533,8 @@ test('Québec undertaking, income tables, income-only base amount and separate s
       province: {
         ...qc,
         eligibleCanadianIncome: 29641,
-        eligibleCanadianAssets: 80000,
+        eligibleCanadianAssets: 2000000,
       },
-    }).status,
-  ).toBe('NOT_MET');
-  expect(
-    inspect('78', {
-      ...input,
-      province: { ...qc, eligibleCanadianAssets: 29130 },
     }).status,
   ).toBe('NOT_MET');
   // A = 29,642; B1 = 10,261; B2 = 38,450 + 10,107 + 2,823.
@@ -569,8 +564,76 @@ test('Québec undertaking, income tables, income-only base amount and separate s
   expect(unpublished.status).toBe('UNKNOWN');
   expect(unpublished.pendingDetails).toContain('PD-680');
   expect(unpublished.explanation).toContain('3.15%');
-  expect(unpublished.explanation).not.toMatch(/CAD/);
+  expect(unpublished.explanation).not.toContain('58773');
   expect(submitted('2026-12-31').pendingDetails).toBeUndefined();
+});
+// SRC-834: GPI 3.1 §6.3.4 (p.28) divides assets by the years of the undertaking,
+// three for a partner; §5.8 (pp.18–19) sets a child's by age at landing. Here
+// the income covers table A, and table B asks for 29,131 a year.
+test.each([
+  // A partner alone: three years.
+  ['spouse', 0, [], 3 * 29131 - 1, 'NOT_MET'],
+  ['spouse', 0, [], 3 * 29131, 'MET'],
+  // With a child under 16, ten years or until 18.
+  ['spouse', 1, ['2016-11-23'], 3 * 29131 - 1, 'NOT_MET'],
+  ['spouse', 1, ['2016-11-23'], 3 * 29131, 'UNKNOWN'],
+  ['spouse', 1, ['2016-11-23'], 10 * 29131 - 1, 'UNKNOWN'],
+  ['spouse', 1, ['2016-11-23'], 10 * 29131, 'MET'],
+  ['spouse', 1, ['2020-11-23'], 12 * 29131 - 1, 'UNKNOWN'],
+  ['spouse', 1, ['2020-11-23'], 12 * 29131, 'MET'],
+  // A date of birth is missing: up to 18 years.
+  ['spouse', 2, ['2016-11-23'], 18 * 29131 - 1, 'UNKNOWN'],
+  ['spouse', 2, ['2016-11-23'], 18 * 29131, 'MET'],
+  // A child of 20 alone: until 25, or three years on a later landing.
+  ['child', 0, [], 3 * 29131 - 1, 'NOT_MET'],
+  ['child', 0, [], 5 * 29131 - 1, 'UNKNOWN'],
+  ['child', 0, [], 5 * 29131, 'MET'],
+] as const)(
+  'Québec assets of a %s sponsor with %i others born %j: %i → %s',
+  (
+    relationship,
+    additionalPersons,
+    births,
+    eligibleCanadianAssets,
+    expected,
+  ) => {
+    const income = inspect(
+      '78',
+      {
+        quebec: true,
+        multigenerationalDependants: true,
+        relationship,
+        province: {
+          ...qc,
+          additionalPersons,
+          additionalSponsoredBirthDates: [...births],
+          eligibleCanadianAssets,
+        },
+      },
+      '2006-11-23',
+    );
+    expect(income.status).toBe(expected);
+    if (expected === 'UNKNOWN')
+      expect(income.pendingDetails).toEqual(['PD-255', 'PD-683']);
+  },
+);
+test('the Québec income result shows the assets a year', () => {
+  const income = (changes: FamilyAnswers['province']) =>
+    inspect('78', {
+      quebec: true,
+      multigenerationalDependants: true,
+      province: { ...qc, ...changes },
+    }).explanation;
+  expect(
+    income({ additionalPersons: 0, eligibleCanadianAssets: 100000 }),
+  ).toContain('Your assets over 3 years give CAD 33333 a year.');
+  expect(income({ eligibleCanadianAssets: 100000 })).toContain(
+    'CAD 33333 a year for the shortest possible term, 3 years, and CAD 5555 a year for the longest, 18 years.',
+  );
+  // Assets never count towards table A, so no term can help there.
+  expect(
+    income({ eligibleCanadianIncome: 29641, eligibleCanadianAssets: 100000 }),
+  ).not.toContain('PD-683');
 });
 // SRC-834: GPI 3.1 §6.3.4 (p.29) counts earlier undertakings at the amounts in
 // force at the examination, and art. 77 looks at the 12 months before it.

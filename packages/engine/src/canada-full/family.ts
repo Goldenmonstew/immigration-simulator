@@ -301,25 +301,59 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     aAmount !== undefined && bAmount !== undefined
       ? aAmount + bAmount
       : undefined;
+  const prDate = f.permanentResidenceDate;
+  const fed = v.familyUndertaking.value;
+  const provincial = v.familyQcUndertaking.value;
+  // GPI 3.1 §6.3.4 (p.28) divides assets by the years the undertaking lasts,
+  // but does not say which years when the people sponsored have different terms
+  // (PD-683). A child's term is set by the age at landing, so a later landing
+  // only shortens it; without every date of birth it can reach the longest one.
+  const earliestLanding = prDate ?? [provDate, req.simulationDate].sort()[1];
+  const childTerm = (birth: IsoDate) => {
+    const age = fullYears(birth, earliestLanding);
+    return age < provincial.youngAge
+      ? Math.max(provincial.youngYears, provincial.youngEndAge - age)
+      : Math.max(provincial.olderYears, provincial.olderEndAge - age);
+  };
+  const otherPeople =
+    q?.applications !== undefined && q.additionalPersons !== undefined
+      ? q.applications - 1 + q.additionalPersons
+      : undefined;
+  const otherBirths = q?.additionalSponsoredBirthDates ?? [];
+  const shortestTerm = provincial.olderYears;
+  const longestTerm = Math.max(
+    partner
+      ? fed.partnerYears
+      : partner === false && req.dateOfBirth
+        ? childTerm(req.dateOfBirth)
+        : provincial.youngEndAge,
+    ...(otherPeople === otherBirths.length
+      ? otherBirths.map(childTerm)
+      : [provincial.youngEndAge]),
+  );
+  const assets = q?.eligibleCanadianAssets;
+  const withAssets = (years: number) =>
+    matches(
+      q?.eligibleCanadianIncome === undefined || assets === undefined
+        ? undefined
+        : q.eligibleCanadianIncome + assets / years,
+      total,
+    );
+  const termDecides =
+    currentQuebecTable &&
+    matches(q?.eligibleCanadianIncome, aAmount) === true &&
+    withAssets(shortestTerm) !== withAssets(longestTerm);
   const qcIncome =
     currentQuebecTable && q?.eligibleCanadianIncome !== undefined
       ? all(
           matches(q.eligibleCanadianIncome, aAmount),
           any(
             matches(q.eligibleCanadianIncome, total),
-            matches(
-              q.eligibleCanadianAssets === undefined
-                ? undefined
-                : q.eligibleCanadianIncome + q.eligibleCanadianAssets,
-              total,
-            ),
+            termDecides ? undefined : withAssets(longestTerm),
           ),
           q.resourcesSustainable,
         )
       : undefined;
-  const prDate = f.permanentResidenceDate;
-  const fed = v.familyUndertaking.value;
-  const provincial = v.familyQcUndertaking.value;
   let fedEnd: IsoDate | undefined, provEnd: IsoDate | undefined;
   if (prDate && partner === true) {
     fedEnd = provEnd = addYears(prDate, fed.partnerYears);
@@ -660,9 +694,26 @@ export function familyChecks({ req, L, check }: Context): Item[] {
               )
             : '') +
             L(
-              '表 A 须用加拿大收入；表 B 按每组现有及新增承诺分别计算，余额可用在加资产，须证明承诺期间持续有能力负担。',
-              'Table A requires Canadian income. Add a separate table B amount for each existing and new group. Canadian assets may cover the remaining table B amount, with proof of sustainable means.',
+              '表 A 须用加拿大收入；表 B 按每组现有及新增承诺分别计算，余额可用在加资产，资产总额要按承诺年数平摊到每年。须证明承诺期间持续有能力负担。',
+              'Table A requires Canadian income. Add a separate table B amount for each existing and new group. Canadian assets, divided by the years of the undertaking, may cover the remaining table B amount, with proof of sustainable means.',
             ) +
+            (assets
+              ? shortestTerm === longestTerm
+                ? L(
+                    `你的资产总额按承诺的 ${longestTerm} 年平摊，每年 CAD ${Math.floor(assets / longestTerm)}。`,
+                    ` Your assets over ${longestTerm} years give CAD ${Math.floor(assets / longestTerm)} a year.`,
+                  )
+                : L(
+                    `你的资产总额按承诺年数平摊：最短 ${shortestTerm} 年，每年 CAD ${Math.floor(assets / shortestTerm)}；最长 ${longestTerm} 年，每年 CAD ${Math.floor(assets / longestTerm)}。`,
+                    ` Your assets divided by the years of the undertaking give CAD ${Math.floor(assets / shortestTerm)} a year for the shortest possible term, ${shortestTerm} years, and CAD ${Math.floor(assets / longestTerm)} a year for the longest, ${longestTerm} years.`,
+                  )
+              : '') +
+            (termDecides
+              ? L(
+                  '两种年数的结论不同：请填齐其他被担保人的人数和出生日期，仍不同的向 MII 确认按几年平摊（PD-683）。',
+                  ' The two terms give different results: enter the number and dates of birth of the other people sponsored, and if they still differ, confirm with the MII which term applies (PD-683).',
+                )
+              : '') +
             (examinedLater
               ? L(
                   `${provDate.slice(0, 4)} 年递交、到 ${req.simulationDate.slice(0, 4)} 年还没有决定的，既有承诺改按审查时有效的表 B 计算；本户和本次担保的人按哪年的数额，官方文件说法不一（PD-682），须向 MII 确认。`,
@@ -682,6 +733,10 @@ export function familyChecks({ req, L, check }: Context): Item[] {
         ref('SRC-261', 'IRPR ss.133(1)(j)(ii), 137'),
         ref('SRC-275', 'Calculating the amounts you need: Tables A and B'),
         ref('SRC-834', 'GPI 3.1 §6.3.4: Engagements antérieurs (p.29)'),
+        ref(
+          'SRC-834',
+          'GPI 3.1 §6.3.4: assets divided by the years of the undertaking (p.28), set in §5.8 (pp.18–19)',
+        ),
         ...(tableUnpublished ? increase.sources : []),
         ...(examinedLater
           ? [
@@ -696,6 +751,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
         'PD-255',
         ...(tableUnpublished ? ['PD-680'] : []),
         ...(examinedLater ? ['PD-682'] : []),
+        ...(termDecides ? ['PD-683'] : []),
       ],
     ),
     check(

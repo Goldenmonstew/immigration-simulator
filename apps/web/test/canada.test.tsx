@@ -418,6 +418,9 @@ test('an applying group stays applying when its details are cleared', () => {
 test('Quebec sponsored groups include the new group and the other labels match the form', () => {
   expect(t('ca.field.sponsoredGroups')).toContain('本次新增');
   expect(t('ca.field.sponsoredGroups', 'en')).toContain('this new');
+  // SRC-834 p.28: the total goes in, and the engine divides it by the term.
+  expect(t('ca.field.eligibleCanadianAssets')).toContain('总额');
+  expect(t('ca.field.eligibleCanadianAssets', 'en')).toContain('Total');
   expect(t('ca.option.applicationClass.family')).toBe('家庭类（Family Class）');
   expect(t('ca.option.applicationClass.family', 'en')).toBe('Family class');
   // Signing on any day but 1 January lists the signing year too.
@@ -1597,8 +1600,11 @@ test('policy conditions list pending details from later fee years and the time b
   // Québec's 2027 amounts are not published yet (SRC-830).
   for (const id of ['CA-R62', 'CA-R78'])
     expect(pending(id), id).toContain('PD-680');
-  // A sponsorship examined in a later year than it was filed (SRC-834).
-  expect(pending('CA-R78')).toContain('PD-682');
+  // A sponsorship examined in a later year than it was filed, and assets
+  // divided by the years of the undertaking (SRC-834).
+  expect(pending('CA-R78')).toEqual(
+    expect.arrayContaining(['PD-682', 'PD-683']),
+  );
   expect(pending('CA-R02')).toEqual(
     expect.arrayContaining(['PD-089', 'PD-091']),
   );

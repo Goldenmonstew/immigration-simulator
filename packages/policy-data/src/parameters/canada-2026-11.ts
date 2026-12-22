@@ -401,6 +401,11 @@ export const canadaFull2026_11 = {
           locator:
             'Term of undertaking; form A-0546-GF: Dur\u00e9e de l\u2019engagement; Welcome and integration plan',
         },
+        {
+          srcId: 'SRC-834',
+          locator:
+            'GPI 3.1 §5.8: term by relationship and age (pp.18–19); §2: 3 to 18 years (p.7)',
+        },
       ],
     },
     familyIncomeTable: {
