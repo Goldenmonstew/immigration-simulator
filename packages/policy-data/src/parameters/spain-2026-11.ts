@@ -168,6 +168,7 @@ const nationalityValues = {
         srcId: 'SRC-335',
         locator: 'Instituto Cervantes Bruselas, Precio del examen CCSE',
       },
+      { srcId: 'SRC-843', locator: 'Prueba CCSE, convocatorias de 2027' },
     ],
   },
   nationalityCcseRetakeMonths: {
@@ -182,13 +183,19 @@ const nationalityValues = {
   },
   nationalityDeleSpainFee: {
     value: 138,
-    sources: [{ srcId: 'SRC-336', locator: 'DELE 2026 p4 España/A2' }],
+    sources: [
+      { srcId: 'SRC-336', locator: 'DELE 2026 p4 España/A2' },
+      { srcId: 'SRC-843', locator: 'DELE A2, convocatorias de 2027' },
+    ],
   },
-  nationalityExamPriceYear: {
-    value: '2026',
+  // The two exam fees above are published for sittings in these years.
+  nationalityExamPriceYears: {
+    value: ['2026', '2027'],
     sources: [
       { srcId: 'SRC-336', locator: 'DELE 2026 p4 España/A2' },
       { srcId: 'SRC-335', locator: 'Precio de la prueba CCSE' },
+      { srcId: 'SRC-843', locator: 'DELE A2, convocatorias de 2027' },
+      { srcId: 'SRC-843', locator: 'Prueba CCSE, convocatorias de 2027' },
     ],
   },
   nationalityDeclarationDays: {

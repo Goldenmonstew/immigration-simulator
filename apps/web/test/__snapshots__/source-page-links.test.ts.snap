@@ -2341,6 +2341,8 @@ exports[`baseline es / source link targets 1`] = `
   "SRC-841 RDL 46/2026 art. 2.5 (p6), DF tercera (p10) → https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf#page=6",
   "SRC-841 RDL 46/2026 preámbulo I (p1): prórroga de la Ley 31/2022 → https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf#page=1",
   "SRC-842 LGSS DT 7, cuadro → https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#dtseptima",
+  "SRC-843 DELE A2, convocatorias de 2027 → https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CdiplomasDele",
+  "SRC-843 Prueba CCSE, convocatorias de 2027 → https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CpruebaCcse",
 ]
 `;
 

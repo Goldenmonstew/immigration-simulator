@@ -142,10 +142,16 @@ export const spainRules: RuleMeta[] = [
     ref('SRC-323', 'Nueva tasa desde el 1 de enero de 2022'),
     ref('SRC-334', 'DF 7.4'),
   ]),
-  rule('ES-N16', [
-    ref('SRC-335', 'Precio de la prueba CCSE'),
-    ref('SRC-336', 'DELE 2026 p4 España/A2'),
-  ]),
+  rule(
+    'ES-N16',
+    [
+      ref('SRC-335', 'Precio de la prueba CCSE'),
+      ref('SRC-336', 'DELE 2026 p4 España/A2'),
+      ref('SRC-843', 'DELE A2, convocatorias de 2027'),
+      ref('SRC-843', 'Prueba CCSE, convocatorias de 2027'),
+    ],
+    ['PD-690'],
+  ),
   rule(
     'ES-N17',
     [
