@@ -734,6 +734,18 @@ test('a save from the earliest preview, with papers written into the answers, st
   );
 });
 
+// Task 252: from 2027-01-01 the marriage must be registered in Portugal (DL
+// 234/2026, RNP art. 14(1)). Celeste's declaration falls due after that.
+test('a save from before the registration question still reaches the nationality declaration', () => {
+  const state = on(settle(pt.newGame('partner', 5, 'en')), '2027-06-01');
+  state.timeline.steps = { papers: '2027-03-09' };
+  delete state.timeline.partner!.marriageRegistered;
+  expect(pt.pathwayOf(on(state, '2027-06-01'), 'nat')?.status).toBe('UNKNOWN');
+  state.timeline = pt.restoreTimeline('partner', state.timeline);
+  expect(state.timeline.steps).toEqual({ papers: '2027-03-09' });
+  expect(pt.pathwayOf(on(state, '2027-06-01'), 'nat')?.status).toBe('MET');
+});
+
 test('the 90-day renewal window cites the archived DR 9/2018 text', () => {
   expect(time.renewalWindowDays.sources).toContainEqual(
     expect.objectContaining({

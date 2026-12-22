@@ -64,12 +64,26 @@ export interface PtNationalityEvidence {
   cultureAccepted?: boolean;
   civicsAccepted?: boolean;
   declaration?: 'completed' | 'willing' | 'refused';
+  /** Read aloud before the staff RNP art. 25-B(3) names, or excused by n.º 5. */
+  declarationReadAloud?: boolean;
   crime?: PtNationalityCrime;
   security?: PtOfficialReview;
   sanctions?: PtOfficialReview;
   meansSources?: PtMeansEvidence['sources'];
   meansEvidenceAvailable?: boolean;
+  means?: PtNationalityMeans;
   documentsReady?: boolean;
+}
+
+/** Means for naturalisation (RNP art. 25-C). The residence answers fill in a household left blank here. */
+export interface PtNationalityMeans extends Pick<
+  PtMeansEvidence,
+  'region' | 'otherAdults' | 'dependantChildren'
+> {
+  /** Net income of the 12 months before filing, without the benefits art. 25-C(8) excludes. */
+  incomeBeforeFilingEur?: number;
+  /** Net monthly standard under Portaria 1563/2007 for this household. */
+  monthlyStandardEur?: number;
 }
 
 export interface PtMeansEvidence {
@@ -382,7 +396,11 @@ export interface PtPartnerEvidence {
   portuguesePartner?: boolean;
   partnerPortugueseSince?: IsoDate;
   registrationAccepted?: boolean;
+  /** Registered in the Portuguese civil registry when declaring (RNP art. 14(1), amended). */
+  marriageRegistered?: boolean;
   courtRecognition?: boolean;
+  /** A final decision of a Portuguese court recognises the union (RNP art. 14(2), amended). */
+  courtDecisionFinal?: boolean;
   partnerStatementDate?: IsoDate;
   effectiveLinksEvidence?: boolean;
   commonPortugueseChild?: boolean;

@@ -13,10 +13,23 @@ import {
   type PolicyRuleSet,
 } from './policy';
 
+const time = portugal2026_11.values;
+const full = portugalFull2026_11.values;
 const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
+const months = (text: string) =>
+  text
+    .replace(
+      '{nationalityMeansMonths}',
+      String(full.nationalityMeansMonths.value),
+    )
+    .replace(
+      '{nationalityInactivityMonths}',
+      String(full.nationalityInactivityMonths.value),
+    );
 const change = (
   key:
     | 'nationality'
+    | 'regulation'
     | 'ari'
     | 'blueCard'
     | 'fee'
@@ -29,13 +42,10 @@ const change = (
   date,
   title: t(`pt.policy.${key}Change`),
   titleEn: t(`pt.policy.${key}Change`, 'en'),
-  summary: t(`pt.policy.${key}Summary`),
-  summaryEn: t(`pt.policy.${key}Summary`, 'en'),
+  summary: months(t(`pt.policy.${key}Summary`)),
+  summaryEn: months(t(`pt.policy.${key}Summary`, 'en')),
   sources: [...parameter.sources],
 });
-
-const time = portugal2026_11.values;
-const full = portugalFull2026_11.values;
 const values = { ...time, ...full };
 const set: PolicyRuleSet = {
   id: 'pt.current-law',
@@ -252,6 +262,7 @@ function displayParameter(
 export const portugalPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
+  uncheckedSites: [{ site: 'justica.gov.pt', checkedOn: '2026-12-07' }],
   pathways: PT_TARGETS.map((target) => ({
     id: ptPathwayByTarget[target],
     title: title(`pt.target.${target}`),
@@ -267,6 +278,21 @@ export const portugalPolicy = withPolicySources({
   displayParameter,
   changelog: [
     change('nationality', time.lawInForce, time.lawInForce.value),
+    change(
+      'regulation',
+      {
+        sources: [
+          ...full.nationalityRegulationFrom.sources,
+          {
+            srcId: 'SRC-820',
+            locator:
+              'RNP arts. 14, 25, 25-A, 25-B, 25-C, 56, pp4–5, 10–12, 20–21, 24–26',
+          },
+          ...full.nationalityInactivityMonths.sources,
+        ],
+      },
+      full.nationalityRegulationFrom.value,
+    ),
     change('fee', full.aimaFeeDates, full.aimaFeeDates.value.from),
     change('blueCard', full.blueCard, full.blueCard.value.from),
     change('ari', full.ariInvestmentReform, full.ariInvestmentReform.value),

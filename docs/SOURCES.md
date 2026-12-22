@@ -465,6 +465,7 @@
 | SRC-543 | LAW | 欧盟理事会 · Directiva 2001/55/CE（临时保护最低标准，DO L 212 de 7.8.2001，12 页）：art. 4.1 保护期一年，未终止则每 6 个月自动延长、最长一年（p3）；art. 4.2 理事会可再延长至多一年（p3） | https://www.boe.es/doue/2001/212/L00012-00023.pdf | 2001-08-07 | 2026-11-29 | `policy-sources/2001-08-07-es-doue-directiva-2001-55.pdf`（sha256 `2fea19187d56868cdccbda786c6571c70701f0f5a60037f501601320bc3de1d9`） | archived |
 | SRC-545 | LAW | 葡萄牙 · Lei 47/2026，无国籍身份认定程序（落实 Lei 41/2023；DR 1.ª série n.º 158/2026，7 页） | https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf | 2026-08-17 | 2026-11-29 | `policy-sources/2026-08-17-pt-lei-47-2026.pdf`（sha256 `ea0c123166cd6edd9843d0b0d8fe5df0ed09de19f6e517e7e9bcd970520e4e83`） | archived |
 | SRC-546 | LAW | 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证（DR 1.ª série n.º 123/2025 suplemento，2 页） | https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf | 2025-06-30 | 2026-11-29 | `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf`（sha256 `b1c07a8506ba2dff7430783bc27658f97b7865d04b8d994129548f4352ba18c6`） | archived |
+| SRC-820 | LAW | 葡萄牙 · DL 234/2026，修订国籍条例（Regulamento da Nacionalidade Portuguesa，DL 237-A/2006 附件），落实 LO 1/2026（SRC-120）；2026-12-18 公布，2027-01-01 生效（DR 1.ª série n.º 244/2026，35 页） | https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf | 2026-12-18 | 2026-12-22 | `policy-sources/2026-12-18-pt-dl-234-2026.pdf`（sha256 `e4d55c7e7597f98ec6c8c14f45200edb822daf81d9294974846f0ae3b36276f9`） | archived |
 | SRC-550 | GUIDANCE | 希腊移民与庇护部第 1 号通函（2026 年，文号 72019/21.04.2026，ΑΔΑ ΨΣΙ746ΜΔΨΟ-ΔΧΜ），Β.5 投资者永久居留第 100 条的适用：说明 6 旧门槛投资首次申请（pp8–9），附件门槛与完成期限表（pp24–25） | https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2026-04-21 | 2026-11-29 | `policy-sources/2026-04-21-gr-migration-circular1-2026-golden.pdf`（sha256 `5cde3b5b9321246b11c50d9d94531007907558c4a0e0b615fc33594d49ce1c70`） | archived |
 | SRC-665 | GUIDANCE | 希腊移民与庇护部部长文件 186958/1.4.2022（ΑΔΑ ΡΡ1Ι46ΜΔΨΟ-ΓΣΘ），俄罗斯联邦与白俄罗斯公民按 ν. 4251/2014 第 16、20Β 条的居留申请：解除续期暂停，维持新申请的递交与批准暂停（含家属与投资认证）及其例外 | https://diavgeia.gov.gr/doc/%CE%A1%CE%A11%CE%9946%CE%9C%CE%94%CE%A8%CE%9F-%CE%93%CE%A3%CE%98 （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2022-04-01 | 2026-11-29 | `policy-sources/2022-04-01-gr-migration-ru-by-suspension-186958.pdf`（sha256 `712103f90d0db49dc2cefb1964f50b1c71cf0f2c92dcb5436a3c73045bb6e147`） | archived |
 | SRC-666 | GUIDANCE | 希腊移民与庇护部文件 265272/25.10.2024，第 I 点（pp1–2）为投资者未成年子女入境与生物信息，第 II 点（p2）为律师出具登记、产权、负担与争议的证明 | https://migration.gov.gr/wp-content/uploads/2025/03/2024.10.25_%CE%91%CE%9B%CE%9B%CE%91%CE%93%CE%95%CE%A3-%CE%93%CE%93_%CE%95%CE%B9%CE%B4%CE%B9%CE%BA%CF%8C%CF%84%CE%B5%CF%81%CE%B1-%CE%98%CE%AD%CE%BC%CE%B1%CF%84%CE%B1-%CE%95%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%B9%CE%BA%CF%8E%CE%BD-%CE%91%CE%B4%CE%B5%CE%B9%CF%8E%CE%BD-%CE%94%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82.pdf | 2024-10-25 | 2026-12-01 | `policy-sources/2024-10-25-gr-migration-investor-evidence-265272.pdf`（sha256 `e8b5639a8bb417543c505bcf60abf64286261def4a4c1342c8c6a6e76a01871d`） | archived |
@@ -1731,7 +1732,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 - 司法部新闻（2026-05-19）："Regulamentação complementar"一节写明新规定 2026-05-19 施行，在审程序继续适用旧文本，新规定只适用于施行后递交的申请；正文列出 7 年、10 年。
 - 司法部入籍指南页（2026-11-22 抓取）标题与正文仍写居住满 5 年，是旧法内容，不作为现行规则的依据。
-- 部长会议公报（2026-10-29）第 2 项：通过实施新国籍法的 Decree-Law；截至 2026-11-22 未见公布，新法下居留起算的证明方式待条例明确（PD-140）。
+- 部长会议公报（2026-10-29）第 2 项：通过实施新国籍法的 Decree-Law。该法令已于 2026-12-18 公布为 DL 234/2026（SRC-820），没有写居留起算日（PD-140）；引擎改引 SRC-820，不再引这份公报。
 
 ## SRC-150 入籍 Sperrfrist（StAG § 35a）
 
@@ -3148,7 +3149,8 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 ## SRC-470 葡萄牙 · Regulamento da Nacionalidade Portuguesa（DL 26/2022 重刊）
 
-arts. 6、14、18–19、25、27、37、44、56：无国籍旧程序、婚姻与同居声明、材料、葡语证明、费用与异议。旧制葡语的出生地与国籍推定见 art. 25(9)（公报 p42）。
+arts. 6、14、18–19、25、27、37、44、56：无国籍旧程序、婚姻与同居声明、材料、葡语证明、费用与异议。旧制葡语的出生地与国籍推定见 art. 25(9)（PDF p41，印刷页码 42）。
+DL 234/2026（SRC-820）自 2027-01-01 起修改本条例，没有重新公布全文；没有改动的款项仍引本文件，例如 art. 25(2)(a)、(c)–(f) 的葡语证明清单（PDF pp40–41），原 n.º 7 改编为 n.º 9。旧国籍法过渡内的在审申请继续适用本文本（SRC-820 art. 10）。
 
 - `policy-sources/2022-03-18-pt-dl-26-2022.pdf` → <https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf>
 
@@ -3237,7 +3239,7 @@ FAQ 11–13、23–29：健康、生计、材料、续期和投资类永居。�
 
 ## SRC-483 葡萄牙 · 司法部 · 婚姻与事实伴侣声明取得国籍旧指南
 
-“Documentos necessários / Quanto custa”：司法认定、声明材料与 EUR 250 费目。实体门槛以适用版国籍法为准。
+“Documentos necessários / Quanto custa”：司法认定、声明材料与 EUR 250 费目。实体门槛以适用版国籍法为准。居住国的刑事证明写"onde tenha vivido a partir dos 16 anos"，对应条例的"após ter completado a idade de imputabilidade penal"，用作刑事责任年龄 16 岁的依据（PD-384）。
 
 - `policy-sources/2026-11-23-pt-justica-casamento.html` → <https://justica.gov.pt/Como-obter-nacionalidade-portuguesa/E-casado-ou-vive-em-uniao-de-facto-com-um-portugues-ha-mais-de-3-anos>
 
@@ -3326,6 +3328,23 @@ arts. 1–4（p1）：程序由 AIMA 主管，依申请或依职权启动；art.
 art. 2(1)（p2）：有效期在 2020-02-22 至 2025-06-30 之间届满的居留许可，按原样接受至 2025-10-15；art. 2(2)（p2）：2025-10-15 之后，凭 AIMA 签发的续期缴费凭证（comprovativo do pagamento do pedido da respetiva renovação）接受，凭证自签发起 180 天有效；art. 3（p2）：公布次日生效，即 2025-07-01。本法是过渡安排，没有修改 Lei 23/2007 art. 78(7) 的续期回执 60 天（SRC-123，Lei 18/2022 重新公布 p67；Lei 62/2026 art. 4 未改该款）。
 
 - `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf` → <https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf>
+
+## SRC-820 葡萄牙 · DL 234/2026，国籍条例第六次修订
+
+art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例（RNP，SRC-470）的条号；没有重新公布全文，写"[...]"的款项沿用 SRC-470。页码为 PDF 物理页序。
+
+- **生效与过渡**：art. 12（p35），公布次月第一天，即 2027-01-01；公报的 Análise Jurídica 也注为"a partir de 1 de janeiro de 2027"。art. 10（p34）：2026-05-19 在审、适用旧国籍法过渡制度的，继续用当时有效的旧条例。art. 11（p35）：新国籍法施行后递交的，只因缺配套规定而无法核实要件的，不构成直接驳回（indeferimento liminar）的理由，保持待审，直到配套规定施行后可以核实。arts. 6–9（pp32–34）是塞法迪后裔三个时段与 2026-04-28 至 05-18 在葡出生者的专门规则，本站没有这些路径。
+- **语言**：art. 25(2)（p10）只改 (b) 的葡语考试（由外交、司法、教育三部以部令规定），(a)、(c)–(f) 不变；art. 25(9)（p11）即原 n.º 7；art. 25(11)–(14)（p11）官方语言为葡语的国家的国民推定会葡语、怎样推翻、30 天补证明。n.º 14 写"Verificada a situação prevista no n.º 13"，按上下文指 n.º 12。
+- **文化历史与公民知识**：art. 25(3)–(8)（p11）、art. 25-A（p24），须考试合格，考试规则与费用由部令规定。art. 25(7) 的能力调整只覆盖 n.º 2、n.º 3 的葡语与文化考试。截至 2026-12-22 没有查到这些部令。
+- **庄严声明**：art. 25-B（pp24–25），书面声明，样本由司法部长批示；n.º 3 当面朗读才算作出；n.º 5 因残障或疾病的例外。
+- **生计能力**：art. 25-C（pp25–26），标准引外国人法生计标准部令（SRC-473）；n.º 4 递交前 12 个月；n.º 7–8 不接受的证明与不计的补助；n.º 9 推定。
+- **无国籍**：art. 20-A(1)–(3)（p8；未成年人的豁免在 n.º 2，满 4 年的居留证明在 n.º 3 f）、art. 36(1)（p17）的证明方式、art. 44(3)（p19）免费。
+- **婚姻与事实伴侣**：art. 14(1)–(2)（p4）、(5)–(6)（p5）；art. 56（pp20–21）、art. 57（pp21–22）的反对事由、例外与须附证明。
+- **程序**：art. 19(2)（p7）的材料；art. 27(2)–(3)（pp12–13）、art. 27-A(1)（p26），入籍申请的直接驳回与审查；art. 32(4)（p15）、art. 41(1)（p18），声明的直接驳回，驳回前听取意见；art. 40-B（pp27–28）检察院审查刑事障碍；art. 42-A（pp29–30）生物识别；art. 27-B（p27，入籍）、art. 32(11)–(12)（p16，声明），因申请人的原因停滞超过三个月的，宣告程序终止（deserto）。
+
+公报页（正文由 JavaScript 显示，2026-12-22 逐条核对）：<https://diariodarepublica.pt/dr/detalhe/decreto-lei/234-2026-1206154012>
+
+- `policy-sources/2026-12-18-pt-dl-234-2026.pdf` → <https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf>
 
 ## SRC-600 澳大利亚 · F2026L01607，onshore application charge
 

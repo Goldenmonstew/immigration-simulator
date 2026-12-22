@@ -5,6 +5,7 @@ import {
   all,
   any,
   compare,
+  householdReference,
   p,
   ptFamilyRenewalEvidenceUse,
   ptLongTermProcedure,
@@ -68,28 +69,13 @@ export function means(
       ? undefined
       : compare(e?.monthlyEligibleEur, (n) => n >= net);
   const confirmed = reviewed(e?.officialAssessment);
-  const floor = p.minimumWage2026.value;
-  const reference =
-    e?.region &&
-    e.otherAdults !== undefined &&
-    e.dependantChildren !== undefined &&
-    at >= floor.from &&
-    at < floor.until
-      ? (e.region === 'mainland'
-          ? floor.mainland
-          : e.region === 'madeira'
-            ? p.madeiraMinimumWage.value
-            : p.azoresMinimumWage.value) *
-        (p.householdWeights.value.firstAdult +
-          e.otherAdults * p.householdWeights.value.otherAdult +
-          e.dependantChildren * p.householdWeights.value.dependant)
-      : undefined;
+  const reference = householdReference(e, at);
   const referenceText =
     reference === undefined
       ? ''
       : L(
-          ` 家庭名义月参考 EUR ${reference.toFixed(2)}；普通雇员扣社保示例 EUR ${(reference * (1 - p.employeeSocialSecurityRate.value)).toFixed(2)}。`,
-          ` Nominal monthly household reference: EUR ${reference.toFixed(2)}. Ordinary employee example after social security: EUR ${(reference * (1 - p.employeeSocialSecurityRate.value)).toFixed(2)}.`,
+          ` 家庭名义月参考 EUR ${reference.gross.toFixed(2)}；普通雇员扣社保示例 EUR ${reference.net.toFixed(2)}。`,
+          ` Nominal monthly household reference: EUR ${reference.gross.toFixed(2)}. Ordinary employee example after social security: EUR ${reference.net.toFixed(2)}.`,
         );
   const minimumText =
     net === undefined
@@ -118,17 +104,7 @@ export function means(
         ? p.residenceMeansMonths.sources
         : p.purposeMeans.sources),
       src('SRC-475', 'Montante / Forma de comprovar'),
-      ...(reference === undefined
-        ? []
-        : [
-            ...p.minimumWage2026.sources,
-            ...p.employeeSocialSecurityRate.sources,
-            ...(e?.region === 'madeira'
-              ? p.madeiraMinimumWage.sources
-              : e?.region === 'azores'
-                ? p.azoresMinimumWage.sources
-                : []),
-          ]),
+      ...(reference?.sources ?? []),
     ],
     ['PD-385', ...(id.startsWith('E') ? ['PD-395'] : [])],
     (employment

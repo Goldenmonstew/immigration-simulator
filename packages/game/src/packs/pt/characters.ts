@@ -500,6 +500,7 @@ const partner: PtCharacter = {
       // Miguel is Portuguese from birth.
       partnerPortugueseSince: '1991-07-22',
       registrationAccepted: true,
+      marriageRegistered: true,
       effectiveLinksEvidence: true,
       commonPortugueseChild: true,
       foreignService: 'none',

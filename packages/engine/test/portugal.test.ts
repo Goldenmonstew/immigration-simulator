@@ -375,8 +375,108 @@ describe('naturalisation, application pending on 2026-05-19 (LO 1/2026 art. 7)',
       { ...pending, pendingApplication: '2026-06-01' },
       'PT-NATURALISATION',
     );
-    expect(p.earliestDate).toBe('2031-07-02');
+    expect(p.status).toBe('NOT_MET');
     expect(p.summary).toContain('2026-05-19');
+    // A new application: 10 years from 2021-07-01.
+    expect(p.summary).toContain('2031-07-02');
+  });
+});
+
+// Task 252: art. 6 n.º 1 asks for the years "no momento do pedido".
+describe('naturalisation, application made under the current law', () => {
+  // 7 years from 2019-12-01 are complete on 2026-12-02.
+  const filed: Partial<PtRequest> = {
+    simulationDate: '2027-01-05',
+    route: 'cplp',
+    permits: [{ kind: 'temporary', from: '2019-12-01' }],
+    pendingApplication: '2026-12-02',
+  };
+  const nationality = (req: Partial<PtRequest>) =>
+    pathway({ ...filed, ...req }, 'PT-NATURALISATION');
+
+  test('the years count up to the filing date, not to the assessment', () => {
+    const met = nationality({});
+    expect(met.status).toBe('MET');
+    expect(met.checks.map((c) => c.met)).toEqual([true]);
+    expect(met.assumptions).toHaveLength(2);
+    // Two months or one day short, waiting never makes up for it.
+    for (const pendingApplication of ['2026-10-01', '2026-12-01'])
+      for (const simulationDate of ['2026-12-01', '2027-01-05', '2030-01-05']) {
+        const short = nationality({ pendingApplication, simulationDate });
+        expect(short.status).toBe('NOT_MET');
+        expect(short.summary).toContain('等待审理的时间不计');
+        // The second check is about a new application.
+        expect(short.checks.map((c) => c.met)).toEqual([
+          false,
+          simulationDate > '2026-12-01',
+        ]);
+      }
+    const short = nationality({
+      pendingApplication: '2026-10-01',
+      simulationDate: '2026-11-01',
+    });
+    expect(short.summary).toContain('最早递交日是 2026-12-02');
+  });
+
+  test('nothing after the filing date changes it', () => {
+    // The permit ran out, or a trip was made, while waiting.
+    const permits = [
+      { kind: 'temporary' as const, from: '2019-12-01', to: '2026-12-20' },
+    ];
+    expect(nationality({ permits, simulationDate: '2028-01-05' }).status).toBe(
+      'MET',
+    );
+    const trips = [{ departed: '2026-12-10', returned: '2026-12-20' }];
+    expect(nationality({ trips }).status).toBe('MET');
+    const before = nationality({
+      trips: [{ departed: '2025-12-10', returned: '2025-12-20' }],
+    });
+    expect(before.status).toBe('UNKNOWN');
+    expect(before.summary).toContain('仅按居留记录计算，递交时已满 7 年');
+    expect(before.pendingDetails).toContain('PD-144');
+  });
+
+  test('resting on the months after a card expired stays unknown', () => {
+    const p = nationality({
+      permits: [{ kind: 'temporary', from: '2019-12-01', to: '2026-11-15' }],
+      simulationDate: '2028-01-05',
+    });
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.checks.map((c) => c.met)).toEqual([undefined]);
+    expect(p.pendingDetails).toContain('PD-145');
+  });
+
+  test('stateless applicants: four years on the filing date', () => {
+    const stateless = (pendingApplication: string) =>
+      nationality({
+        route: 'stateless',
+        permits: [{ kind: 'temporary', from: '2022-12-01' }],
+        pendingApplication,
+      });
+    expect(stateless('2026-12-02').status).toBe('MET');
+    const short = stateless('2026-12-01');
+    expect(short.status).toBe('NOT_MET');
+    expect(short.checks[0].sources).toContainEqual({
+      srcId: 'SRC-470',
+      locator: 'RNP art. 27(2)(b), p42',
+    });
+  });
+
+  test('EU citizens stay unknown, whatever the permits show', () => {
+    const p = nationality({ route: 'eu', pendingApplication: '2026-10-01' });
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.checks.map((c) => c.met)).toEqual([undefined]);
+    expect(p.summary).toContain('仅按居留许可计算，递交时不满 7 年');
+  });
+
+  test('not yet filed: the earliest date is projected as before', () => {
+    const p = nationality({
+      pendingApplication: undefined,
+      simulationDate: '2026-10-01',
+    });
+    expect(p.status).toBe('FUTURE');
+    expect(p.earliestDate).toBe('2026-12-02');
+    expect(p.checks).toHaveLength(1);
   });
 });
 
