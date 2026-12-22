@@ -327,7 +327,7 @@ describe('common settlement requirements', () => {
     expect(rule('R01', id, {})?.status).toBe('MET');
     expect(rule('R01', id, answers as DeCommonAnswers)?.status).toBe(expected);
   });
-  test('2026 household budget counts the statutory bands, rent, additional needs and uncovered insurance in cents', () => {
+  test('the household budget counts the statutory bands, rent, additional needs and uncovered insurance in cents', () => {
     const household: DeCommonAnswers['household'] = {
       ...evidence.household,
       members: [
@@ -348,14 +348,86 @@ describe('common settlement requirements', () => {
       })?.status,
     ).toBe('NOT_MET');
     expect(
-      rule('R01', 'C03', { household }, { simulationDate: '2027-01-01' })
-        ?.status,
-    ).toBe('UNKNOWN');
-    expect(
       rule('R01', 'C03', {
         household: { ...household, scopeAndDeductionsConfirmed: false },
       })?.status,
     ).toBe('UNKNOWN');
+  });
+  // SRC-426: RBSFV 2026 § 2 sets the amounts from 2026-01-01. SGB XII § 134
+  // Abs. 1 keeps them until 2028-06-30; Abs. 2 adjusts them on 2028-07-01.
+  test.each([
+    ['2025-12-31', false],
+    ['2026-01-01', true],
+    ['2026-12-31', true],
+    ['2027-01-01', true],
+    ['2028-06-30', true],
+    ['2028-07-01', false],
+  ])(
+    'on %s the amounts are set: %s, for settlement and for naturalisation',
+    (simulationDate, set) => {
+      const livelihood = (income: number, locale?: 'en') => {
+        const { pathways } = evaluateGermanyFull({
+          ...complete,
+          simulationDate,
+          locale,
+          common: {
+            ...evidence,
+            household: {
+              ...evidence.household,
+              countableMonthlyIncome: income,
+            },
+          },
+          citizenship: {
+            withoutSgbIIorXII: true,
+            incomeException: 'none',
+            applicationOn: '2025-12-01',
+          },
+          routes: ['R01', 'R07'],
+        }).columns[0];
+        return ['DE-C03', 'DE-C49'].map((id, i) =>
+          pathways[i].checks.find((c) => c.id === id)!,
+        );
+      };
+      const statuses = (income: number) =>
+        livelihood(income).map(({ status }) => status);
+      // 563 + 550 + 50 + 80 = 1243.
+      expect(statuses(1243)).toEqual(
+        set ? ['MET', 'MET'] : ['UNKNOWN', 'UNKNOWN'],
+      );
+      expect(statuses(1242.99)).toEqual(
+        set ? ['NOT_MET', 'NOT_MET'] : ['UNKNOWN', 'UNKNOWN'],
+      );
+      // The answers are complete, so an open budget is down to the date.
+      expect(
+        livelihood(1243)[0].explanation.includes(
+          '适用于 2026-01-01 至 2028-06-30',
+        ),
+      ).toBe(!set);
+      expect(
+        livelihood(1243, 'en')[0].explanation.includes(
+          'apply from 2026-01-01 to 2028-06-30',
+        ),
+      ).toBe(!set);
+    },
+  );
+  test('an open livelihood blames the date only when the budget waits for the amounts', () => {
+    const open = (answers: DeCommonAnswers, simulationDate: string) =>
+      rule('R01', 'C03', answers, { simulationDate });
+    // Answers are missing on a day with amounts, or a waiver is pending.
+    for (const check of [
+      open({ household: undefined }, '2028-06-30'),
+      open(
+        {
+          livelihoodAuthority: 'insufficient',
+          livelihoodMedicalWaiver: 'pending',
+        },
+        '2028-07-01',
+      ),
+    ])
+      expect(check).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: '仍需核实家庭范围、可计金额或收入能否持续。',
+      });
   });
   test('sixty pension months, spouse, care, education and historic exceptions', () => {
     expect(rule('R01', 'C05', {}, { contributionMonths: 59 })?.status).toBe(

@@ -1,3 +1,7 @@
+import { germanyFull2026_11 } from '@uk-immigration/policy-data/germany';
+
+const needsThrough = germanyFull2026_11.values.monthlyNeedsThrough.value;
+
 export const deFormZh = {
   'de.form.step0': '日期与评估路径',
   'de.form.step1': '居留许可、出境记录与文书存续',
@@ -152,11 +156,11 @@ export const deFormZh = {
   'de.field.registeredOn': '完成住址登记（Anmeldung）的日期',
   'de.field.transition': '2005 年前旧居留文件或过渡条款适用情况（§ 104）',
   'de.field.livelihoodAuthority':
-    '主管机关对家庭生计的核定（§ 9 Abs. 2 Satz 1 Nr. 2；尚未核定时按下方 2026 年家庭预算核算）',
+    '主管机关对家庭生计的核定（§ 9 Abs. 2 Satz 1 Nr. 2；尚未核定时按下方家庭预算核算）',
   'de.field.benefits': '家庭领取公共福利情况（§ 2 Abs. 3）',
   'de.field.livelihoodMedicalWaiver':
     '因疾病或残障免除生计要求的机关决定（§ 9 Abs. 2 Satz 6）',
-  'de.field.household': '2026 年家庭预算核算明细（§ 2 Abs. 3 / RBSFV 2026）',
+  'de.field.household': `家庭预算核算明细（§ 2 Abs. 3 / RBSFV 2026，数额适用至 ${needsThrough}）`,
   'de.field.members': '家庭需求核定单元成员档位（每人添一项）',
   'de.field.countableMonthlyIncome':
     '可计入的家庭月净收入（欧元，含可执行扶养费）',
@@ -1194,12 +1198,11 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
   'de.field.transition':
     'Pre-2005 residence title or transitional provision status (§ 104)',
   'de.field.livelihoodAuthority':
-    'Authority’s assessment of the household livelihood (§ 9 Abs. 2 Satz 1 Nr. 2; until assessed, calculated from the 2026 household budget below)',
+    'Authority’s assessment of the household livelihood (§ 9 Abs. 2 Satz 1 Nr. 2; until assessed, calculated from the household budget below)',
   'de.field.benefits': 'Public benefits received by the household (§ 2 Abs. 3)',
   'de.field.livelihoodMedicalWaiver':
     'Ruling waiving livelihood because of illness or disability (§ 9 Abs. 2 Satz 6)',
-  'de.field.household':
-    '2026 household budget breakdown (§ 2 Abs. 3 / RBSFV 2026)',
+  'de.field.household': `Household budget breakdown (§ 2 Abs. 3 / RBSFV 2026, amounts apply until ${needsThrough})`,
   'de.field.members':
     'Standard need band for each member of the assessed household unit (add one per person)',
   'de.field.countableMonthlyIncome':

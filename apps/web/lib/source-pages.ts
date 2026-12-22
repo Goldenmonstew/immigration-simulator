@@ -1356,6 +1356,10 @@ export const sourcePages: Record<
       /^RBSFV 2026/,
       'https://www.gesetze-im-internet.de/rbsfv_2026/RBSFV_2026.pdf',
     ],
+    [
+      /BGBl\. 2026 I Nr\. 393/,
+      'https://www.recht.bund.de/bgbl/1/2026/393/regelungstext.pdf?__blob=publicationFile',
+    ],
   ],
   'SRC-432': [
     [

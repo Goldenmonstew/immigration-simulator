@@ -14,12 +14,13 @@ import {
   germanFamilyLivelihoodException,
   refugeeMedicalWaiver,
 } from './germany-settlement';
+import type { IsoDate } from './types';
 
 const p = policy.values;
 type Ruling = 'granted' | 'pending' | 'denied';
 type Insurance =
   'statutory' | 'family' | 'equivalent-confirmed' | 'unconfirmed' | 'none';
-type NeedBand = keyof typeof p.monthlyNeeds2026.value;
+type NeedBand = keyof typeof p.monthlyNeeds.value;
 
 export interface DeCommonAnswers {
   identityEstablished?: boolean;
@@ -101,6 +102,10 @@ export interface DeCommonAnswers {
   transition?: 'ordinary' | 'pre-2005' | 'pending' | 'authority-applied';
 }
 
+/** The days the standard needs amounts are set for. */
+const needsSetOn = (day: IsoDate) =>
+  day >= p.monthlyNeedsFrom.value && day <= p.monthlyNeedsThrough.value;
+
 export function householdBudget(req: DeFullRequest): boolean | undefined {
   const h = req.common?.household;
   if (
@@ -111,11 +116,11 @@ export function householdBudget(req: DeFullRequest): boolean | undefined {
     h.warmRent === undefined ||
     h.additionalNeeds === undefined ||
     h.uncoveredPremiums === undefined ||
-    !req.simulationDate.startsWith(p.monthlyNeedsYear.value + '-')
+    !needsSetOn(req.simulationDate)
   )
     return undefined;
   const basic = h.members.reduce(
-    (sum, band) => sum + p.monthlyNeeds2026.value[band],
+    (sum, band) => sum + p.monthlyNeeds.value[band],
     0,
   );
   // Monetary inputs are euros. Compare cents at the budget boundary.
@@ -250,9 +255,22 @@ export function commonChecks(
       '§§ 2 Abs. 3, 5 Abs. 1 Nr. 1, 9 Abs. 2; 9c',
       'PD-341 PD-342',
       src(415, 'Voraussetzungen / Erforderliche Unterlagen'),
-      ...p.monthlyNeeds2026.sources,
+      ...p.monthlyNeeds.sources,
       src(435, '1 C 21.09, Leitsätze; 1 C 12.10, Leitsatz'),
     );
+    const livelihoodCheck = tests[tests.length - 1];
+    if (
+      livelihoodCheck.status === 'UNKNOWN' &&
+      livelihood === undefined &&
+      !needsSetOn(req.simulationDate)
+    ) {
+      const from = p.monthlyNeedsFrom.value;
+      const through = p.monthlyNeedsThrough.value;
+      livelihoodCheck.explanation =
+        req.locale === 'en'
+          ? `The standard needs amounts (Regelbedarf) in the household budget apply from ${from} to ${through}, so the budget cannot be calculated for this simulation date.`
+          : `家庭预算所用的基本生活标准（Regelbedarf）数额适用于 ${from} 至 ${through}，不能核算这个模拟日的预算。`;
+    }
   }
   if (route !== 'R11')
     record(

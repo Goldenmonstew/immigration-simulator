@@ -1445,7 +1445,7 @@ test.each(['zh-CN', 'en'] as const)(
     expect(cell('blueCardItGroups')).toBe(
       l('ISCO-08 职业组：133、25', 'ISCO-08 groups: 133, 25'),
     );
-    expect(cell('monthlyNeeds2026')).toContain(l('每月 €563', '€563 a month'));
+    expect(cell('monthlyNeeds')).toContain(l('每月 €563', '€563 a month'));
     expect(cell('settlementFees')).toContain(
       row(l('定居许可（一般）', 'Settlement permit (general)'), '€113'),
     );
@@ -1859,7 +1859,7 @@ test('the livelihood question separates an assessment not yet made from an adver
     },
   });
 
-  // Not yet assessed: the 2026 household budget still decides (§ 9 Abs. 2 Nr. 2).
+  // Not yet assessed: the household budget still decides (§ 9 Abs. 2 Nr. 2).
   for (const draft of [answered('pending'), shared(answered('pending'))]) {
     const result = de.run(draft, 'zh-CN');
     expect(condition(result, 'DE-R01', 'DE-C03')?.status).toBe('MET');

@@ -604,7 +604,7 @@ export const germanyParameterLabels: Record<
       'years',
     ],
   },
-  monthlyNeeds2026: {
+  monthlyNeeds: {
     single: [
       '单身成年人或单亲家长（Regelbedarfsstufe 1）',
       'Single adult or lone parent (Regelbedarfsstufe 1)',
