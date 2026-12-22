@@ -1,3 +1,25 @@
+import { spainFull2026_11 } from '@uk-immigration/policy-data';
+
+const {
+  smiMonthly,
+  smiAnnual,
+  imvAnnualIndividual,
+  ipremMonthly,
+  retirementTable,
+} = spainFull2026_11.values;
+const euro = (amount: number) => '€' + amount.toLocaleString('en');
+const retirement = retirementTable.value.at(-1)!;
+const amounts2027 = {
+  smiMonth: euro(smiMonthly.value['2027']),
+  smiYear: euro(smiAnnual.value['2027']),
+  pension: euro(imvAnnualIndividual.value['2027']),
+  iprem: euro(ipremMonthly.value['2027']),
+  years: Math.floor(retirement.contributionMonths / 12),
+  months: retirement.contributionMonths % 12,
+  age: retirement.ageMonths / 12,
+  otherAge: retirement.otherAgeMonths / 12,
+};
+
 export const zhCN = {
   'es.policy.title': '西班牙现行法律',
   'es.policy.pageTitle': '西班牙政策依据',
@@ -11,6 +33,9 @@ export const zhCN = {
     'Instrucciones SEM 2/2026 签署：乌克兰临时保护期间计入国内长期居留',
   'es.policy.temporaryProtectionSummary':
     '移民国务秘书处指令第六条：持 Decisión 2022/382 临时保护居留许可的时间全额计入国内长期居留所需的居留年限，并与之后的许可累计。指令未涉及入籍。欧盟长期居留：递交时仍凭临时保护居留的不适用；转为其他许可后，既往临时保护期间能否计入没有直接规定。',
+  'es.policy.amounts2027Change':
+    '2027 年的最低工资、IPREM、养老金数额与退休年龄',
+  'es.policy.amounts2027Summary': `最低工资（SMI）为每月 ${amounts2027.smiMonth}、每年 ${amounts2027.smiYear}。非缴费型养老金为每年 ${amounts2027.pension}，单人最低生活收入（IMV）与它同额。2027 年没有新预算法，IPREM 仍为每月 ${amounts2027.iprem}。2027 年的工资、家庭资源、非工作资金和个人财力，都按这些数额核对。IPREM 和养老金的数额用到新预算法通过为止；规定养老金数额的 RDL 46/2026 还要众议院认可，到 2026-12-21 未见认可决议（PD-690）。退休年龄不再逐年提高：2027 年起停止工作的，缴费满 ${amounts2027.years} 年 ${amounts2027.months} 个月为 ${amounts2027.age} 岁，否则 ${amounts2027.otherAge} 岁。2028 年起的数额未公布，仍待确认。`,
   'es.policy.feeChange': '居留与身份证明费表更新（Orden PJC/617/2025）',
   'es.policy.feeSummary':
     '更新长期居留许可、恢复申请、TIE 卡件及欧盟公民登记证明与家属卡的 790 费表标准。',
@@ -57,6 +82,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Instrucciones SEM 2/2026 signed: Ukraine temporary protection counts for national long-term residence',
   'es.policy.temporaryProtectionSummary':
     'Instruction six of the Secretary of State for Migration: time on a Decision 2022/382 temporary protection permit counts in full towards the residence period for national long-term residence and adds to later permits. The instruction does not cover nationality. EU long-term status does not apply to people still residing on temporary protection when they apply; nothing says directly whether past protection counts after a change of status.',
+  'es.policy.amounts2027Change':
+    'Minimum wage, IPREM, pension amount and retirement age for 2027',
+  'es.policy.amounts2027Summary': `The minimum wage (SMI) is ${amounts2027.smiMonth} a month and ${amounts2027.smiYear} a year. The non-contributory pension is ${amounts2027.pension} a year, and the individual minimum living income (IMV) is the same. With no new Budget Act for 2027, IPREM stays at ${amounts2027.iprem} a month. Wages, household resources, non-work funds and personal means in 2027 are checked against these amounts. IPREM and the pension amount apply until a new Budget Act passes. RDL 46/2026, which sets the pension amount, still needs validation by Congress; none had been published by 2026-12-21 (PD-690). The retirement age stops rising: for work ending from 2027 it is ${amounts2027.age} with ${amounts2027.years} years and ${amounts2027.months} months of contributions, otherwise ${amounts2027.otherAge}. Amounts from 2028 are not published yet and stay unconfirmed.`,
   'es.policy.feeChange':
     'Updated residence and card fee schedule (Orden PJC/617/2025)',
   'es.policy.feeSummary':

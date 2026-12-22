@@ -417,7 +417,7 @@ test.each(['zh-CN', 'en'] as const)(
     );
     expect(policyHtml.match(/data-pathway=/g)).toHaveLength(8);
     expect(policyHtml.match(/data-rule=/g)).toHaveLength(106);
-    expect(policyHtml.match(/data-policy-change=/g)).toHaveLength(4);
+    expect(policyHtml.match(/data-policy-change=/g)).toHaveLength(5);
     expect(policyHtml).toContain('data-source="SRC-083"');
     expect(policyHtml).toContain('data-source="SRC-327"');
     expect(policyHtml).not.toContain('data-source="SRC-001"');
@@ -662,6 +662,52 @@ test.each(['zh-CN', 'en'] as const)(
         cells.map((cell) => `<td>${cell}</td>`).join(''),
       );
     expect(html).not.toContain('2,026');
+  },
+);
+
+test.each([
+  [
+    'zh-CN',
+    '2027 年的最低工资、IPREM、养老金数额与退休年龄',
+    ['还要众议院认可', '用到新预算法通过为止', '满 38 年 6 个月为 65 岁'],
+  ],
+  [
+    'en',
+    'Minimum wage, IPREM, pension amount and retirement age for 2027',
+    [
+      'still needs validation by Congress',
+      'apply until a new Budget Act passes',
+      '65 with 38 years and 6 months of contributions',
+    ],
+  ],
+] as const)(
+  'the policy changelog gives the 2027 amounts and what may still change (%s)',
+  (locale, title, texts) => {
+    const entry = render(<SpainPolicyPage />, locale)
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2027-01-01"'));
+    expect(entry).toContain(`<h3>${title}</h3>`);
+    for (const text of [
+      '€1,286',
+      '€18,004',
+      '€10,045',
+      '€600',
+      'PD-690',
+      ...texts,
+    ])
+      expect(entry).toContain(text);
+    // Each official text opens where the amount is.
+    for (const [locator, target] of [
+      ['RD 1013/2026 arts. 1, 3.1 (p2)', 'BOE-A-2026-24189.pdf#page=2'],
+      ['RDL 46/2026 art. 2.5 (p6)', 'BOE-A-2026-26373.pdf#page=6'],
+      ['RDL 46/2026 preámbulo I (p1)', 'BOE-A-2026-26373.pdf#page=1'],
+      ['LGSS DT 7', 'id=BOE-A-2015-11724#dtseptima'],
+    ]) {
+      const source = entry
+        ?.split('<li>')
+        .find((part) => part.includes(locator));
+      expect(source, locator).toContain(`${target}"`);
+    }
   },
 );
 

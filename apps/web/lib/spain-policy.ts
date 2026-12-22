@@ -125,5 +125,17 @@ export const spainPolicy = withPolicySources({
         { srcId: 'SRC-331', locator: 'Directiva 2003/109/CE art. 3.2.b' },
       ],
     },
+    {
+      date: full.values.amounts2027From.value,
+      title: t('es.policy.amounts2027Change'),
+      titleEn: t('es.policy.amounts2027Change', 'en'),
+      summary: t('es.policy.amounts2027Summary'),
+      summaryEn: t('es.policy.amounts2027Summary', 'en'),
+      sources: [
+        ...full.values.amounts2027From.sources,
+        { srcId: 'SRC-326', locator: 'Ley 31/2022 DA 90.a–c' },
+        ...full.values.retirementTable.sources,
+      ],
+    },
   ],
 });
