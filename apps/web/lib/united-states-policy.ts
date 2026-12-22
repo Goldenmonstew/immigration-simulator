@@ -361,10 +361,7 @@ const n400Form = full.n400FormEdition.value;
 export const unitedStatesPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
-  uncheckedSites: [
-    { site: 'fam.state.gov', checkedOn: '2026-11-21' },
-    { site: 'travel.state.gov', checkedOn: '2026-11-24' },
-  ],
+  uncheckedSites: [{ site: 'fam.state.gov', checkedOn: '2026-11-21' }],
   pathways: usPathways.map((id) => ({
     id,
     title: title(`us.option.${id}`),

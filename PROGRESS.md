@@ -3196,3 +3196,4 @@
 | --- | --- | --- |
 | 4260 | 国务院 travel.state.gov 的 15 页归档登记：网站拒绝脚本，由用户 2026-12-22 在浏览器里存回，字节与 SHA-256 核过。分别挂到 SRC-300（SB-1）、309（NVC 递件到面谈后，9 页）、312（面谈准备与体检，3 页）、650（212(e) 豁免概述）、659（豁免 FAQ，原来没有存档），标 `dynamic`。逐页对照引用的说法，结论都不变；只有缺件一条写得不准：互惠表列为无法取得的文件不用递交，领事官员判断的是因其他原因拿不到的。SRC-659 标题的"在境外服务"改为"在美国或第三国服务"。没有存档的三页写明上次核对日，都只作对照：2025 年与 2026 年两份签证签发公告、2026 年 9 月 Visa Bulletin。行政令 14442 的备注改为：这 15 页没有提到它 | `docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
 | 4261 | 美国领馆案的 NVC 民事文件说明补一句：国务院各国文件清单（Reciprocity Table）列为无法取得的文件不用递交，因其他原因拿不到的才须写说明（SRC-309，Civil Documents FAQs）。判断不变 | `packages/engine/{src/united-states-full/admission,test/united-states-full.test}.ts`、`docs/pending-details.md`、`PROGRESS.md` |
+| 4262 | 美国政策页"以下官网该日无法自动核对"去掉 travel.state.gov，只剩 fam.state.gov（上次核对 2026-11-21） | `apps/web/lib/united-states-policy.ts`、`PROGRESS.md` |
