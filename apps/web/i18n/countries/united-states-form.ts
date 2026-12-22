@@ -1364,8 +1364,8 @@ const messages = {
     'Planned trips can be included.',
   ],
   'us.hint.i485Travel': [
-    `只适用于递交 I-485 之后、裁决之前的出境。自 ${presence.authorizedTravelCountsFrom} 起，持 advance parole 文件或 TPS 旅行许可出境，出境前非法居留超过 ${presence.shortDays} 天的，也会触发 ${presence.shortBarYears} 年或 ${presence.longBarYears} 年禁令；请在“不予入境事由”一步同时填写“非法居留后离境”。`,
-    `Only for trips after I-485 filing and before the decision. From ${presence.authorizedTravelCountsFrom}, leaving with an advance parole document or TPS travel authorization also triggers the ${presence.shortBarYears}-year or ${presence.longBarYears}-year bar after more than ${presence.shortDays} days of unlawful presence. If that applies to you, also complete “Departure after unlawful presence” in the grounds of inadmissibility step.`,
+    `只适用于递交 I-485 之后、裁决之前的出境。自 ${presence.authorizedTravelCountsFrom} 起，持 advance parole 文件或 TPS 旅行许可出境，出境前非法居留超过 ${presence.shortDays} 天的，也会触发 ${presence.shortBarYears} 年或 ${presence.longBarYears} 年禁令；持难民旅行证件出境的，不论日期都算。有这类情形的，请在“不予入境事由”一步同时填写“非法居留后离境”。`,
+    `Only for trips after I-485 filing and before the decision. From ${presence.authorizedTravelCountsFrom}, leaving with an advance parole document or TPS travel authorization also triggers the ${presence.shortBarYears}-year or ${presence.longBarYears}-year bar after more than ${presence.shortDays} days of unlawful presence. Leaving with a refugee travel document counts whatever the date. If either applies to you, also complete “Departure after unlawful presence” in the grounds of inadmissibility step.`,
   ],
   'us.hint.trips': [
     '取得绿卡后（或 I-485 待决期间）每次离开美国填一行。',

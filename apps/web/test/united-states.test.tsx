@@ -4616,11 +4616,23 @@ test('the departure and pending-travel hints give the travel document rule with 
   expect(usFormEn['us.hint.unlawfulDeparture']).toContain(
     'If you left more than once, enter the departure whose bar ends latest. Unlawful presence before a departure that does not count carries over to the next one.',
   );
-  // The travel question names the question to complete in the later step.
-  expect(usFormZh['us.hint.i485Travel']).toContain('非法居留后离境');
-  expect(usFormEn['us.hint.i485Travel']).toContain(
-    'Departure after unlawful presence',
-  );
+  // The travel question covers the refugee travel document too, and names the
+  // question to complete in the later step once.
+  for (const [text, document, question] of [
+    [
+      usFormZh['us.hint.i485Travel'],
+      '持难民旅行证件出境的，不论日期都算。',
+      '非法居留后离境',
+    ],
+    [
+      usFormEn['us.hint.i485Travel'],
+      'Leaving with a refugee travel document counts whatever the date.',
+      'Departure after unlawful presence',
+    ],
+  ]) {
+    expect(text).toContain(document);
+    expect(text.split(question)).toHaveLength(2);
+  }
 });
 
 test('the policy page cites the travel document rule for the immigration-history condition (task 249)', () => {
