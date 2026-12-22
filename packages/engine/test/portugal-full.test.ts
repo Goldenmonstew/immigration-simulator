@@ -2473,6 +2473,42 @@ describe('E · ordinary temporary renewal', () => {
     );
   });
 
+  // Task 261: AIMA said on 2026-12-18 that a card stays valid in Portugal
+  // while its renewal is being processed (SRC-845).
+  test('from 2026-12-18 a pending renewal keeps its effect after the receipt’s 60 days', () => {
+    const lapsed = (simulationDate: string, patch = {}) =>
+      condition(E, 'E01-RECEIPT', {
+        permits: [
+          { kind: 'temporary' as const, from: '2023-07-01', to: '2026-09-01' },
+        ],
+        simulationDate,
+        renewal: { ...renewal, receiptIssuedOn: '2026-07-20', ...patch },
+      });
+    const before = lapsed('2026-12-17');
+    expect(before.status).toBe('NOT_MET');
+    expect(before.explanation).toContain('until 2026-09-18');
+    expect(before.explanation).not.toContain('AIMA');
+    expect(before.sources.map(({ srcId }) => srcId)).toEqual(['SRC-123']);
+    const kept = lapsed('2026-12-18');
+    expect(kept.status).toBe('MET');
+    expect(kept.explanation).toContain('until 2026-09-18');
+    expect(kept.explanation).toContain('AIMA said on 2026-12-18');
+    expect(kept.explanation).toContain('stays valid in Portugal');
+    expect(kept.explanation).toContain('cites no article');
+    expect(kept.explanation).toContain('PD-433');
+    expect(kept.sources.map(({ srcId }) => srcId)).toEqual([
+      'SRC-123',
+      'SRC-845',
+    ]);
+    // It covers a permit that is still being renewed.
+    expect(
+      lapsed('2026-12-18', { residencePermitCancelled: true }).status,
+    ).toBe('NOT_MET');
+    expect(lapsed('2026-12-18', { receiptIssuedOn: '2026-12-19' }).status).toBe(
+      'NOT_MET',
+    );
+  });
+
   // review141-1 #2–#3: the art. 78(7) receipt, the card's transitional
   // acceptance and AIMA's payment proof are separate answers.
   test('a card that ended from 2020-02-22 to 2025-06-30 is accepted until 2025-10-15, then with a 180-day payment proof (DL 85-B/2025)', () => {

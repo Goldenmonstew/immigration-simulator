@@ -23,6 +23,8 @@ const percent = (share: number) => `${share * 100}%`;
 const figures = Object.entries({
   nationalityMeansMonths: String(full.nationalityMeansMonths.value),
   nationalityInactivityMonths: String(full.nationalityInactivityMonths.value),
+  residenceRightMonths: String(time.residenceRightMonths.value),
+  receiptDays: String(full.renewalReceiptDays.value),
   ariFiledAfter: reform.filedAfter,
   researchNow: eur(full.ariResearchEur.value),
   researchThen: eur(reform.researchEur),
@@ -47,7 +49,8 @@ const change = (
     | 'fee'
     | 'stateless'
     | 'familyRenewal'
-    | 'expiredPermits',
+    | 'expiredPermits'
+    | 'pendingRenewal',
   parameter: { sources: readonly SourceRef[] },
   date: string,
 ) => ({
@@ -330,6 +333,11 @@ export const portugalPolicy = withPolicySources({
       'expiredPermits',
       full.expiredPermitRenewal,
       full.expiredPermitRenewal.value.from,
+    ),
+    change(
+      'pendingRenewal',
+      full.pendingRenewalCardFrom,
+      full.pendingRenewalCardFrom.value,
     ),
   ],
 });

@@ -1387,6 +1387,17 @@ const branches: PtFullRequest[] = [
       means: { region: 'azores', otherAdults: 0, dependantChildren: 0 },
     },
   },
+  // AIMA's notice on cards during a renewal (task 261).
+  {
+    simulationDate: '2026-12-18',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+    renewal: {
+      receiptIssuedOn: '2026-10-01',
+      paymentProofIssuedOn: '2026-10-01',
+    },
+  },
   // Filed after the date of the 2027 budget, which is passed but not
   // published (task 261): each option it would change.
   ...(
@@ -1575,7 +1586,8 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 546 ||
         n === 688 ||
         n === 820 ||
-        n === 844,
+        n === 844 ||
+        n === 845,
       id,
     ).toBe(true);
   }
@@ -2625,6 +2637,21 @@ test.each(['zh-CN', 'en'] as const)(
     expect(hint).toContain('EUR 250,000');
     expect(hint).toContain('70%');
     expect(hint).not.toMatch(/\{ari\w+\}/);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the policy page dates AIMA’s notice on cards during a renewal (%s)',
+  (locale) => {
+    const entry = render(<PortugalPolicyPage />, locale).match(
+      /<li data-policy-change="2026-12-18">[\s\S]*?<\/li>/,
+    )![0];
+    expect(entry).toContain(t('pt.policy.pendingRenewalChange', locale));
+    expect(entry).toContain(locale === 'en' ? '6 months' : '6 个月');
+    expect(entry).toContain(locale === 'en' ? '60 days' : '60 天');
+    expect(entry).not.toMatch(/\{\w+\}/);
+    expect(entry).toContain('PD-433');
+    expect(entry).toContain('SRC-845');
   },
 );
 

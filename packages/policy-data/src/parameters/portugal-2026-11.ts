@@ -378,6 +378,13 @@ export const portugalFull2026_11 = {
       'Lei 23/2007 art. 80(1)(b), p67',
     ),
     renewalReceiptDays: input(60, foreigners, 'Lei 23/2007 art. 78(7), p67'),
+    // AIMA announced on this date that a residence card stays valid in Portugal
+    // while its renewal is being processed. It cites no article (PD-433).
+    pendingRenewalCardFrom: input(
+      '2026-12-18',
+      'SRC-845',
+      'Título de residência digital',
+    ),
     // DL 85-B/2025: permits that ended in this range were accepted until
     // acceptedUntil; afterwards with an AIMA renewal payment proof valid for
     // proofDays from issue. In force from the given date.

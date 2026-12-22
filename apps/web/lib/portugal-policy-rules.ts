@@ -20,6 +20,8 @@ const amendment = (locator: string) => src('SRC-820', locator);
 const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
 // The 2027 budget passed by parliament, not yet law.
 const approvedReform = portugalFull2026_11.values.ariApprovedReform.sources;
+const pendingRenewal =
+  portugalFull2026_11.values.pendingRenewalCardFrom.sources;
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -857,10 +859,13 @@ export const portugalRules: RuleMeta[] = [
     ],
     ['PD-145', 'PD-149'],
   ),
-  rule('PT-E01-RECEIPT', [src('SRC-123', 'Lei 23/2007 art. 78(7), p67')]),
+  rule('PT-E01-RECEIPT', [
+    src('SRC-123', 'Lei 23/2007 art. 78(7), p67'),
+    ...pendingRenewal,
+  ]),
   rule(
     'PT-E01-PAYMENT-PROOF',
-    [src('SRC-546', 'DL 85-B/2025 arts. 2(1)–(2), 3, p2')],
+    [src('SRC-546', 'DL 85-B/2025 arts. 2(1)–(2), 3, p2'), ...pendingRenewal],
     ['PD-442'],
   ),
   rule('PT-E01-RELEASE', [src('SRC-123', 'Lei 23/2007 art. 79(2), p67')]),

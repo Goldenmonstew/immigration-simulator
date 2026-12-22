@@ -323,8 +323,8 @@ export const ptRules: EvaluationAdapter<
   // The right of residence runs on for some months after a card expires for
   // those who have not applied to renew (SRC-126); once that has passed too,
   // this story ends, and the engine finds no permit for the permanent
-  // residence period. A pending renewal keeps it going: its receipt has the
-  // card's effects (SRC-123 art. 78(7)), and the game does not decide it.
+  // residence period. A pending renewal keeps it going: the card stays valid
+  // in Portugal meanwhile (SRC-845), and the game does not decide it.
   expired(state) {
     const to = currentCard(state).to;
     return (
