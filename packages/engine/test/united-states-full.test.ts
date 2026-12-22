@@ -11738,7 +11738,7 @@ describe('a joint I-751 without the signature of a deployed spouse (task 268)', 
     },
   );
 
-  test('a refused interview decides it, with nothing to confirm or attach', () => {
+  test('a refused interview decides it, with no deployment to confirm', () => {
     for (const petitionerDeployed of [undefined, true, false]) {
       const barred = {
         petitionerDeployed,
@@ -11746,8 +11746,8 @@ describe('a joint I-751 without the signature of a deployed spouse (task 268)', 
       } as const;
       const refused = signing(joint({ spouseJoins: false, ...barred }));
       expect(refused.status).toBe('NOT_MET');
+      expect(refused.explanation).not.toMatch(/deployed|assignment/);
       const signed = signing(joint({ spouseJoins: true, ...barred }));
-      expect(refused.explanation).toBe(signed.explanation);
       expect(refused.sources).toEqual(signed.sources);
     }
     // An open interview requirement still leaves the signature to confirm.
@@ -11805,5 +11805,100 @@ describe('a joint I-751 without the signature of a deployed spouse (task 268)', 
     const [no, noEn] = texts(false);
     expect(no).not.toContain('派驻');
     expect(noEn).not.toContain('deployed');
+  });
+});
+
+describe('the I-751 check names the interview first (task 268)', () => {
+  type Marriage = NonNullable<UsConditionsAnswers['marriage']>;
+  const waiver = (answers: Partial<Marriage>) =>
+    ({ filing: 'divorce', ...answers }) as const;
+  const signature = [
+    '联名递交须有配偶签名。',
+    'a joint petition needs the spouse’s signature.',
+  ];
+  const basis = [
+    '单独递交或申请豁免的，也须证明依据成立。',
+    'a separate petition or waiver also needs evidence of its basis.',
+  ];
+  const order = ['已有最终递解令。', 'there is a final removal order.'];
+  // Answers, then what else is missing with the interview open and refused.
+  test.each<[Partial<Marriage>, string[]?, string[]?]>([
+    [{}, undefined, undefined],
+    [waiver({ waiverBasis: 'cleared' }), undefined, undefined],
+    [{ spouseJoins: undefined }, signature, signature],
+    [{ spouseJoins: false, petitionerDeployed: false }, signature, signature],
+    [
+      { spouseJoins: false },
+      [
+        '请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。',
+        'confirm whether the spouse who has not signed is a U.S. citizen deployed abroad on active duty with the U.S. armed forces.',
+      ],
+      signature,
+    ],
+    [
+      { spouseJoins: false, petitionerDeployed: true },
+      [
+        '须附上配偶派驻境外的证明，以及表格说明要求的证据。',
+        'include evidence of your spouse’s assignment abroad and the evidence the form instructions require.',
+      ],
+      undefined,
+    ],
+    [waiver({ waiverBasis: 'pending' }), basis, basis],
+    [{ filing: undefined }, basis, basis],
+    [{ finalRemovalOrder: true }, order, order],
+    [waiver({ waiverBasis: 'barred', finalRemovalOrder: true }), order, order],
+    [
+      { finalRemovalOrder: undefined },
+      [
+        '请确认没有最终递解令。',
+        'confirm that there is no final removal order.',
+      ],
+      undefined,
+    ],
+  ])('%o', (answers, open, refused) => {
+    const texts = (interviewRequirement: Marriage['interviewRequirement']) => {
+      const request: UsFullRequest = {
+        ...conditions,
+        conditions: {
+          marriage: { ...marriage, ...answers, interviewRequirement },
+        },
+      };
+      return (['zh-CN', 'en'] as const).map((locale) => {
+        const { explanation } = evaluateUnitedStatesFull({
+          ...request,
+          locale,
+        }).columns[0].pathways[0].checks.find(
+          ({ id }) => id === 'US-C16-I751-FILING',
+        )!;
+        // The gap list shows this much of it.
+        const sentences = new Intl.Segmenter(locale, {
+          granularity: 'sentence',
+        }).segment(explanation);
+        return [...sentences][0].segment.trim();
+      });
+    };
+    const joined = ([zh, en]: string[], more?: string[]) =>
+      more ? [`${zh}；${more[0]}`, `${en}; ${more[1]}`] : [`${zh}。`, `${en}.`];
+    for (const interview of [undefined, 'pending'] as const)
+      expect(texts(interview)).toEqual(
+        joined(
+          [
+            '请确认面谈要求已满足或获免',
+            'Confirm that the interview requirement has been met or waived',
+          ],
+          open,
+        ),
+      );
+    expect(texts('barred')).toEqual(
+      joined(
+        [
+          '面谈要求没有满足，也没有获免',
+          'The interview requirement has not been met or waived',
+        ],
+        refused,
+      ),
+    );
+    for (const text of texts('cleared'))
+      expect(text).not.toMatch(/面谈|interview/);
   });
 });

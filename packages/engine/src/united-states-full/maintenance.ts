@@ -129,6 +129,29 @@ export function overseasFiling(
       };
 }
 
+/** The interview first. Gap lists show one sentence, so the rest joins it. */
+function withInterview(
+  interview: Answer,
+  other?: [zh: string, en: string],
+): [zh: string, en: string] {
+  const [zh, en] =
+    interview === false
+      ? [
+          '面谈要求没有满足，也没有获免',
+          'The interview requirement has not been met or waived',
+        ]
+      : [
+          '请确认面谈要求已满足或获免',
+          'Confirm that the interview requirement has been met or waived',
+        ];
+  return other
+    ? [
+        `${zh}；${other[0]}`,
+        `${en}; ${other[1][0].toLowerCase()}${other[1].slice(1)}`,
+      ]
+    : [`${zh}。`, `${en}.`];
+}
+
 export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
   const check = checksFor(request);
   if (request.conditional === 'investor') {
@@ -216,8 +239,7 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
         lpr < afterYears(married, legacy.conditionalYears.value)
       : undefined;
   const unsigned = a?.filing === 'joint' && a.spouseJoins === false;
-  const filing = all(
-    not(a?.finalRemovalOrder),
+  const basis =
     a?.filing === 'joint'
       ? unsigned
         ? a.petitionerDeployed
@@ -234,9 +256,10 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
           )
         : a?.filing
           ? reviewed(a.waiverBasis)
-          : undefined,
-  );
-  const petition = all(filing, reviewed(a?.interviewRequirement));
+          : undefined;
+  const filing = all(not(a?.finalRemovalOrder), basis);
+  const interview = reviewed(a?.interviewRequirement);
+  const petition = all(filing, interview);
   const deployed: [zh: string, en: string] | undefined =
     !unsigned || petition === false
       ? undefined
@@ -249,6 +272,33 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
             '请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。是的话，附上派驻证明，没有其签名的 I-751 也会受理；不是的话，联名递交须有配偶签名。',
             'Confirm whether the spouse who has not signed is a U.S. citizen deployed abroad on active duty with the U.S. armed forces. If so, USCIS accepts Form I-751 without that signature, with evidence of the assignment. If not, a joint petition needs the spouse’s signature.',
           ];
+  const waivers: [zh: string, en: string] = [
+    '死亡、最终离婚或撤销、家暴或极端残忍、以及条件居留期间出现的极端困难各有不同举证条件。',
+    'Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.',
+  ];
+  // What the petition lacks besides the interview.
+  const other: [zh: string, en: string] | undefined =
+    deployed ??
+    (filing
+      ? undefined
+      : a?.finalRemovalOrder
+        ? ['已有最终递解令。', 'There is a final removal order.']
+        : !basis
+          ? a?.filing === 'joint'
+            ? [
+                '联名递交须有配偶签名。',
+                'A joint petition needs the spouse’s signature.',
+              ]
+            : [
+                `单独递交或申请豁免的，也须证明依据成立。${waivers[0]}`,
+                `A separate petition or waiver also needs evidence of its basis. ${waivers[1]}`,
+              ]
+          : interview === undefined
+            ? [
+                '请确认没有最终递解令。',
+                'Confirm that there is no final removal order.',
+              ]
+            : undefined);
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
@@ -270,10 +320,7 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
       petition,
       [...s.marriageWaiver, ...(deployed ? s.deployedPetitioner : [])],
       'PD-274',
-      deployed ?? [
-        '死亡、最终离婚或撤销、家暴或极端残忍、以及条件居留期间出现的极端困难各有不同举证条件。',
-        'Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.',
-      ],
+      interview ? (deployed ?? waivers) : withInterview(interview, other),
       checkStatus(filing),
     ),
   ];

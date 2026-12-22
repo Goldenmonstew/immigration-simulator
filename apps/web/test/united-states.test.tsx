@@ -5294,3 +5294,44 @@ test('the deployed spouse question follows a joint petition the spouse has not j
       .sources.map(({ locator }) => locator),
   ).toContain('USCIS-PM 6.I.3(C)(1), fn. 25');
 });
+
+test('the gap summary names the interview, with what else the I-751 lacks (task 268)', () => {
+  const missing = (
+    answers: NonNullable<UsDraft['conditions']>['marriage'],
+    locale: 'zh-CN' | 'en',
+  ) =>
+    firstSentence(
+      gapRules(
+        pathwayOf(
+          {
+            ...conditionsDraft,
+            conditions: {
+              marriage: { ...conditionsDraft.conditions!.marriage, ...answers },
+            },
+          },
+          locale,
+        ),
+      ).find(({ id }) => id === 'US-C16-I751-FILING')!.explanation,
+      locale,
+    );
+  for (const [answers, zh, en] of [
+    [
+      {},
+      '请确认面谈要求已满足或获免。',
+      'Confirm that the interview requirement has been met or waived.',
+    ],
+    [
+      { spouseJoins: false },
+      '请确认面谈要求已满足或获免；请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。',
+      'Confirm that the interview requirement has been met or waived; confirm whether the spouse who has not signed is a U.S. citizen deployed abroad on active duty with the U.S. armed forces.',
+    ],
+    [
+      { spouseJoins: false, interviewRequirement: 'barred' },
+      '面谈要求没有满足，也没有获免；联名递交须有配偶签名。',
+      'The interview requirement has not been met or waived; a joint petition needs the spouse’s signature.',
+    ],
+  ] as const) {
+    expect(missing(answers, 'zh-CN')).toBe(zh);
+    expect(missing(answers, 'en')).toBe(en);
+  }
+});
