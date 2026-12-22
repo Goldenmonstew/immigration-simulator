@@ -971,6 +971,7 @@ export function assessEmploymentPass(ctx: MyContext): MyPathway {
   const planYear = plan.from.slice(0, 4);
   const quarterYear = plan.fourthQuarterFrom.slice(0, 4);
   const refundEnds = v.refusedRefund.value.endsFrom;
+  const longest = e.maxEmploymentYears;
   const revised = date >= e.revisedFrom;
   const t = revised ? e.revised : e.previous;
   const salary = req.work?.basicMonthlySalaryRm;
@@ -1008,11 +1009,14 @@ export function assessEmploymentPass(ctx: MyContext): MyPathway {
     ),
     info(
       'my.pass.terms',
-      L('准证期限、家属与接班计划', 'Pass term, family and succession plan'),
+      L(
+        '准证期限、雇佣上限、家属与接班计划',
+        'Pass term, employment cap, family and succession plan',
+      ),
       [...v.employmentPass.sources, ...v.successionPlan.sources],
       L(
-        `准证期 ${e.minPassMonths} 至 ${e.maxPassMonths} 个月，视合同与外籍人士委员会批准；雇佣期自首次批准起按雇主计算，换雇主重新起算。新政下三类均可带配偶与 ${e.childUnderAge} 岁以下子女。现有准证有效至到期。接班计划由公司申报，不随每份准证申请提交：雇用 Category II、III 外籍人士的公司自 ${plan.from} 起每年申报一次，${planYear} 年全年可交，${quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报可能影响申请的评估。MDEC、MIDA、IRDA 主管的公司向各自机构查询。`,
-        `The pass runs for ${e.minPassMonths} to ${e.maxPassMonths} months depending on the contract and the Expatriate Committee. Employment duration runs from the first approval and is tied to the employer, restarting with a new one. Under the revised policy all three categories may bring a spouse and children under ${e.childUnderAge}. Existing passes stay valid until expiry. The succession plan is a company declaration, not part of each pass application: from ${plan.from} a company employing Category II or III expatriates declares it once a year, at any time in ${planYear} and in the fourth quarter of each year from ${quarterYear}. It is not meant to decide approvals, but failing to declare on time may affect how applications are evaluated. Companies under MDEC, MIDA or IRDA ask their own agency.`,
+        `准证期 ${e.minPassMonths} 至 ${e.maxPassMonths} 个月，视合同与外籍人士委员会批准。新政下三类均可带配偶与未满 ${e.childUnderAge} 岁的子女，并设雇佣期上限：Category I ${longest.category1} 年、II ${longest.category2} 年、III ${longest.category3} 年，后两类自 ${plan.from} 起须有接班计划。上限从首次批准起算，按同一雇主、职位和类别计；换雇主或换类别重新起算，超过上限的延长按国家利益逐案审查。${e.revisedFrom} 前已工作的时间算不算在内，官方没有写明（PD-700）。现有准证有效至到期。接班计划由公司申报，不随每份准证申请提交：雇用 Category II、III 外籍人士的公司每年申报一次，${planYear} 年全年可交，${quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报可能影响申请的评估。MDEC、MIDA、IRDA 主管的公司向各自机构查询。`,
+        `The pass runs for ${e.minPassMonths} to ${e.maxPassMonths} months depending on the contract and the Expatriate Committee. Under the revised policy all three categories may bring a spouse and children under ${e.childUnderAge}, and employment is capped at ${longest.category1} years in Category I, ${longest.category2} in Category II and ${longest.category3} in Category III; the last two need a succession plan from ${plan.from}. The cap runs from the first approval, for the same employer, position and category. A new employer or category restarts it, and extensions beyond it are assessed case by case, based on national interest. No official text says whether time worked before ${e.revisedFrom} counts (PD-700). Existing passes stay valid until expiry. The succession plan is a company declaration, not part of each pass application: a company employing Category II or III expatriates declares it once a year, at any time in ${planYear} and in the fourth quarter of each year from ${quarterYear}. It is not meant to decide approvals, but failing to declare on time may affect how applications are evaluated. Companies under MDEC, MIDA or IRDA ask their own agency.`,
       ),
     ),
     info(

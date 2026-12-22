@@ -549,16 +549,20 @@ function displayParameter(
       dissolutionYears: ['dissolutionYearsFromRegistration'],
     });
   if (name !== 'employmentPass') return shown(layout);
-  // Minimum basic monthly salary by category, revised and before.
-  const { revised, previous } = values.employmentPass.value;
+  // Minimum basic monthly salary by category, revised and before, and the
+  // longest employment under the revised policy.
+  const { revised, previous, maxEmploymentYears } = values.employmentPass.value;
+  const categories = ['category1', 'category2', 'category3'] as const;
   return {
     ...shown(layout),
-    [label('salaryByCategory')]: (
-      ['category1', 'category2', 'category3'] as const
-    ).map((key) => ({
+    [label('salaryByCategory')]: categories.map((key) => ({
       [label('category')]: label(key),
       [label('revised')]: format(revised[key], 'rm'),
       [label('previous')]: format(previous[key], 'rm'),
+    })),
+    [label('maxEmploymentYears')]: categories.map((key) => ({
+      [label('category')]: label(key),
+      [label('years')]: maxEmploymentYears[key],
     })),
   };
 }

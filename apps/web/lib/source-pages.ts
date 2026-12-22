@@ -1525,6 +1525,12 @@ export const sourcePages: Record<
   'SRC-528': [
     [/^v10\b/, 'https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf'],
   ],
+  'SRC-540': [
+    [
+      /^Ministry of Home Affairs FAQ\b/,
+      'https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf',
+    ],
+  ],
   'SRC-542': [
     [
       /^Decisión 2022\/382.*\bp6\b/,

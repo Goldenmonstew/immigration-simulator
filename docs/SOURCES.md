@@ -459,7 +459,7 @@
 | SRC-526 | GUIDANCE | 马来西亚 · TalentCorp Returning Expert Programme（REP）页 | https://www.talentcorp.com.my/our-initiatives/for-professionals/rep/ | 网页见抓取日 | 2026-11-24 | `policy-sources/2026-11-24-my-talentcorp-rep.html`（sha256 `a8e236861efa70c1676e5dc2579cdb34a5c7d385e6a0da1aef0d615be7fa70fa`） | archived |
 | SRC-527 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Booklet》 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf | 2026-06-01 生效；PDF 2026-08-07 | 2026-11-24 | `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf`（sha256 `19e813ad52c807f7fc0cdfc152732a1197033aaea19c095d625b1c9b882303e6`） | archived |
 | SRC-528 | GUIDANCE | 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版） | https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf ；https://www.mdec.my/api/media/file/DE-Rantau_Pass_FAQ_v10.pdf | 2026-11-01；2026-08-28 | 2026-11-24 | `policy-sources/2026-11-01-my-mdec-derantau-faq-v11.pdf`（sha256 `df83e358482888c8edd42e30c7cd29dca6cdec9bc34bf3d79615b85cfe6c282d`）；`policy-sources/2026-08-28-my-mdec-derantau-faq-v10.pdf`（sha256 `b6b731ddb2d755f3a959667f7427a7e6f9df7fe3437656c22fc9d894c0a7b473`） | archived |
-| SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题 | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf | PDF 2026-02-13 | 2026-11-29 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`） | archived |
+| SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题；ESD 网站所载内政部问答《FAQ: Revised Employment Pass Salary Policy Effective 1 June 2026》（6 页） | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf ；https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf | PDF 2026-02-13；PDF 2026-01-16 | 2026-11-29；2026-12-22 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`）；`policy-sources/2026-01-16-my-moha-revised-ep-policy-faq.pdf`（sha256 `7583e4898af45a9bcf847284cbc930f86cd4d55e0a171350296aee4176da8adb`） | archived |
 | SRC-851 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Expatriate Succession Plan Effective 1 January 2027》常见问题（6 页） | https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf | PDF 2026-12-01 | 2026-12-22 | `policy-sources/2026-12-01-my-esd-succession-plan-faq.pdf`（sha256 `adf984e32792c56213c00040c6f48f868e182c370f8c64d675a0bd9356934459`） | archived |
 | SRC-852 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）公告《Discontinuation of Refunds for Rejected ESD Online Applications Effective 1 January 2027》 | https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/ | 2026-11-23 | 2026-12-22（在线核对） | 已在线核对公告全文，待归档网页 | todo |
 | SRC-541 | GUIDANCE | 西班牙 · 移民国务秘书处 Instrucciones SEM 2/2026（乌克兰临时保护 Decisión de Ejecución (UE) 2022/382 持有人转入其他许可，9 页，2026-06-22 签署，文内无另行生效条款）：第六条第 2 款临时保护期间全额计入国内长期居留 5 年并与后续许可累计（p8）；第二条第 2 款计入 arraigo 的 2 年（p6）；第七条转换后须放弃临时保护（pp8–9）；未涉及入籍与欧盟长期居留 | https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf （索引页：https://inclusion.gob.es/web/migraciones/instrucciones ） | 2026-06-22 | 2026-11-29 | `policy-sources/2026-06-22-es-sem2-2026-proteccion-temporal.pdf`（sha256 `9d2755e5b788d45e63534169a90ceb4cea28c558cc461dc9e41711adc18e2e29`） | archived |
@@ -3923,6 +3923,14 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 p3、p4 写 Category II、III 的申请自 2027-01-01 起"Mandatory submission of a succession plan"，没有说怎么交；SRC-851 写明是公司每年申报一次，不是每份申请各交一份（任务 262）。
 
+雇佣期上限（任务 262）是同一雇主、职位和类别的累计上限，不是每次申请的期限：
+
+- p6 修订后一栏：Category I "Up to 10 years"；II "Up to 10 years"、III "Up to 5 years"，后两类都注 "(with succession plan) effective 1 January 2027"。修订前一栏写的才是每次申请的期限（5 年、2 年、12 个月，"per application"）。
+- p4："Maximum employment duration applies"，"Based on same employer, position and EP category"。同页把 "Effective 1 January 2027" 写在接班计划一栏，所以这一天指接班计划，上限随新政自 2026-06-01 起。
+- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算没有写（PD-700）。
+- 单次申请仍以 60 个月为限（p3；SRC-540 Q13 p3）。
+- 印证（未登记）：MIDA 2026-08-18 的[文章](https://www.mida.gov.my/accelerating-talent-mobility-strengthening-malaysias-expatriate-framework-for-high-value-investments/)写 Category III "valid for a cumulative maximum of 5 years"。
+
 - `policy-sources/2026-08-07-my-esd-revised-expatriate-salary-policy.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy.pdf>
 
 ### SRC-571 Ontario Regulation 422/17（e-Laws，浏览器核对）
@@ -3962,7 +3970,12 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 
 共 4 页，表格式问答，页码为物理页。Q16 p3：续签申请最早可在准证到期前三个月递交；Q19 Note p3：雇主须确保递交续签时就业准证仍有效。任务 115 审核（review115g-1）时登记，用于游戏的就业准证续签窗口。
 
+任务 262 补读雇佣期各问。Q11（p2）：雇佣期按雇主计算，"effective from 1 June 2026"。Q12（p2）：换雇主从新公司入职日、换类别从新准证签发日起算。Q13（p3）：上限是 5 年或 10 年，每次最多申请 60 个月。
+
+内政部问答由 ESD 2026-01-15 的公告链接，页码为物理页（任务 262）。Q14（p4）：延长雇佣期 "subject to case-by-case evaluation based on national interest"。Q27（p5）：现有外籍人士 "will be subject to transitional regulations that will be announced"。Q28（p5）：政策不溯及既往。
+
 - `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf>
+- `policy-sources/2026-01-16-my-moha-revised-ep-policy-faq.pdf` → <https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf>
 
 ### SRC-851 马来西亚 · 移民局外籍服务司（ESD）《Expatriate Succession Plan》常见问题
 

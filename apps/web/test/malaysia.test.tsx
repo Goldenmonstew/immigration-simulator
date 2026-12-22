@@ -2181,6 +2181,17 @@ test.each(['zh-CN', 'en'] as const)(
         locale === 'en' ? 'Singapore' : '新加坡',
       [t('my.param.amount', locale)]: 'RM 200',
     });
+    const category = t('my.param.category', locale);
+    const years = t('my.param.years', locale);
+    expect(my.policy.displayParameter!('employmentPass', locale)).toMatchObject(
+      {
+        [t('my.param.maxEmploymentYears', locale)]: [
+          { [category]: t('my.param.category1', locale), [years]: 10 },
+          { [category]: t('my.param.category2', locale), [years]: 10 },
+          { [category]: t('my.param.category3', locale), [years]: 5 },
+        ],
+      },
+    );
     const html = render(<MalaysiaPolicyPage />, locale);
     expect(html).toContain(t('my.policy.pageTitle', locale));
     expect(html).toContain('data-source="SRC-500"');

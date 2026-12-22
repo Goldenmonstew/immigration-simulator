@@ -3085,7 +3085,8 @@ describe('long-term passes', () => {
         'zh-CN',
         [
           '不随每份准证申请提交',
-          '自 2027-01-01 起每年申报一次，2027 年全年可交，2028 年起在每年第四季度交',
+          '后两类自 2027-01-01 起须有接班计划',
+          '每年申报一次，2027 年全年可交，2028 年起在每年第四季度交',
           '不作为审批的决定因素',
         ],
       ],
@@ -3093,7 +3094,8 @@ describe('long-term passes', () => {
         'en',
         [
           'not part of each pass application',
-          'from 2027-01-01 a company employing Category II or III expatriates declares it once a year, at any time in 2027 and in the fourth quarter of each year from 2028',
+          'the last two need a succession plan from 2027-01-01',
+          'a company employing Category II or III expatriates declares it once a year, at any time in 2027 and in the fourth quarter of each year from 2028',
           'not meant to decide approvals',
         ],
       ],
@@ -3111,6 +3113,45 @@ describe('long-term passes', () => {
         for (const text of texts) expect(terms.explanation).toContain(text);
         expect(terms.sources.map(({ srcId }) => srcId)).toContain('SRC-851');
       }
+    }
+  });
+
+  test('SRC-527: the revised policy caps employment by category, counted from the first approval', () => {
+    for (const [locale, texts] of [
+      [
+        'zh-CN',
+        [
+          'Category I 10 年、II 10 年、III 5 年',
+          '上限从首次批准起算，按同一雇主、职位和类别计；换雇主或换类别重新起算',
+          '超过上限的延长按国家利益逐案审查',
+          '2026-06-01 前已工作的时间算不算在内，官方没有写明（PD-700）',
+        ],
+      ],
+      [
+        'en',
+        [
+          'employment is capped at 10 years in Category I, 10 in Category II and 5 in Category III',
+          'The cap runs from the first approval, for the same employer, position and category. A new employer or category restarts it',
+          'extensions beyond it are assessed case by case, based on national interest',
+          'No official text says whether time worked before 2026-06-01 counts (PD-700)',
+        ],
+      ],
+    ] as const) {
+      const pass = path('my.pass.employment', {
+        simulationDate: day,
+        work: { basicMonthlySalaryRm: 5_000 },
+        // Over five years on the pass does not decide the route.
+        passes: [{ kind: 'employment', from: '2020-01-01', to: '2027-12-31' }],
+        locale,
+      });
+      expect(pass.status).toBe('MET');
+      const terms = pass.checks.find(({ id }) => id === 'my.pass.terms')!;
+      expect(terms).toMatchObject({ kind: 'information', status: 'MET' });
+      for (const text of texts) expect(terms.explanation).toContain(text);
+      expect(terms.sources).toContainEqual({
+        srcId: 'SRC-527',
+        locator: 'EP Categories – Changes in Policy p6',
+      });
     }
   });
 
