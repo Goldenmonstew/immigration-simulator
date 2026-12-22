@@ -855,6 +855,24 @@ export const sourcePages: Record<
       'https://gazette.gc.ca/rp-pr/p2/2026/2026-04-08/html/sor-dors63-eng.html',
     ],
   ],
+  'SRC-830': [
+    [
+      /^Announcement\b/,
+      'https://www.quebec.ca/nouvelles/actualites/details/majoration-droits-exigibles-services-ministere-immigration-integration-mii-73625',
+    ],
+  ],
+  'SRC-834': [
+    [
+      /^Règlement\b/,
+      'https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/gaz_entiere/1829-F.pdf',
+    ],
+  ],
+  'SRC-831': [
+    [
+      /^Order No\. 3\b/,
+      'https://gazette.gc.ca/rp-pr/p1/2026/2026-12-05/html/notice-avis-eng.html',
+    ],
+  ],
   'SRC-290': [
     [/^8 U\.S\.C\. 1429\b/, 'https://uscode.house.gov/us/usc/t8/s1429/'],
     [
@@ -1662,6 +1680,22 @@ export const sourcePages: Record<
     [
       /^F2026L01742\b/,
       'https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html',
+    ],
+    [
+      /^vol 4\b/,
+      'https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html',
+    ],
+  ],
+  'SRC-600': [
+    [
+      /^ES\b/,
+      'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html',
+    ],
+  ],
+  'SRC-700': [
+    [
+      /^Register\b/,
+      'https://www.legislation.gov.au/F2016L01779/latest/details',
     ],
   ],
   'SRC-656': [

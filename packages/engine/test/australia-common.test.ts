@@ -665,10 +665,10 @@ test('fees distinguish a historical combined lodgement, current tariff and futur
   );
 });
 
-test('verified fees distinguish the old cutoff, surcharge commencement, and first unverified day', () => {
+test('partner fees distinguish the surcharge commencement and the next indexation', () => {
   const app = (lodged: string) =>
     cost('AU-PARTNER', {
-      simulationDate: '2026-12-15',
+      simulationDate: '2027-07-02',
       fees: {
         ...fees,
         partnerCategory: 'ordinary',
@@ -681,13 +681,106 @@ test('verified fees distinguish the old cutoff, surcharge commencement, and firs
     ['2026-11-24', 'MET', '20,505'],
     ['2026-11-27', 'MET', '20,505'],
     ['2026-11-28', 'MET', '25,005'],
-    ['2026-12-01', 'MET', '25,005'],
-    ['2026-12-02', 'UNKNOWN', '25,005'],
+    ['2027-06-30', 'MET', '25,005'],
+    ['2027-07-01', 'UNKNOWN', '25,005'],
   ]) {
     expect(app(lodged), lodged).toMatchObject({
       status,
       explanation: expect.stringContaining('Family total AUD ' + amount),
     });
+  }
+});
+
+// SRC-600 ES, SRC-680 vol 4 Endnote 3 and SRC-217 p 1: charges are indexed
+// each July 1, so the rates last checked decide until June 30, 2027.
+test.each([
+  ['2026-12-21', 'MET', 'Rates effective 2026-07-01.'],
+  [
+    '2026-12-22',
+    'MET',
+    'Current rates (effective 2026-07-01), checked on 2026-12-21; new rates apply once they change.',
+  ],
+  [
+    '2027-06-30',
+    'MET',
+    'Current rates (effective 2026-07-01), checked on 2026-12-21; new rates apply once they change.',
+  ],
+  [
+    '2027-07-01',
+    'UNKNOWN',
+    'Estimate for 2027-07-01 using the 2026-07-01 rates checked on 2026-12-21.',
+  ],
+] as const)('fees lodged on %s are %s', (simulationDate, status, timing) => {
+  const request: AuFullRequest = {
+    ...base,
+    simulationDate,
+    english: { passport: 'GB' },
+    fees: {
+      ...fees,
+      employerAnnualTurnover: 10000000,
+      paperReturnApplication: false,
+    },
+  };
+  for (const id of ['AU-186-DE', 'AU-190', 'AU-858', 'AU-RRV'] as const)
+    for (const check of feeChecks(id, request))
+      expect(check, id + ' ' + check.id).toMatchObject({
+        status,
+        explanation: expect.stringContaining(timing),
+      });
+});
+
+test('questions that leave a fee open still do after the last check', () => {
+  const simulationDate = '2026-12-22';
+  const partner = (partnerApplication?: AuFullRequest['partnerApplication']) =>
+    cost('AU-PARTNER', {
+      simulationDate,
+      partnerApplication,
+      fees: { ...fees, partnerCategory: 'ordinary' },
+    });
+  expect(partner({ lodged: simulationDate, stream: 'onshore' })).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-553'],
+  });
+  expect(partner().status).toBe('UNKNOWN');
+  expect(cost('AU-190', { simulationDate, fees })).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-554'],
+  });
+  expect(
+    cost('AU-RRV', {
+      simulationDate,
+      fees: { ...fees, paperReturnApplication: true },
+    }),
+  ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-552'] });
+});
+
+// SRC-700 sets the paper surcharge and its exemptions, and lapses on April 1,
+// 2027, before the next indexation.
+test('a paper Resident Return lodgement is an estimate once IMMI 16/099 lapses', () => {
+  const status = (
+    simulationDate: string,
+    rrv: 'current-pr' | 'former-citizen',
+    paperReturnApplication?: boolean,
+  ) =>
+    cost('AU-RRV', {
+      simulationDate,
+      rrv: { status: rrv },
+      fees: {
+        pacificRegionalPassport: false,
+        paperReturnApplication,
+        paperReturnChargeExemption: {
+          paperReturnChargeExempt: false,
+          paperReturnChargeEvidenceDate: simulationDate,
+        },
+      },
+    }).status;
+  for (const [date, paper] of [
+    ['2027-03-31', 'MET'],
+    ['2027-04-01', 'UNKNOWN'],
+  ]) {
+    expect(status(date, 'current-pr', true), date).toBe(paper);
+    expect(status(date, 'former-citizen'), date).toBe(paper);
+    expect(status(date, 'current-pr', false), date).toBe('MET');
   }
 });
 
@@ -740,7 +833,7 @@ test('the source check date changes no fee result, whether earlier or later', ()
   ]);
   for (const check of citizenship)
     expect(check.explanation).toContain('AUD 595');
-  expect(citizenship[3].explanation).toContain('checked on 2026-12-01');
+  expect(citizenship[4].explanation).toContain('checked on 2026-12-21');
 
   const parameters = australiaFull2026_11 as { asOf: string };
   const { asOf } = parameters;

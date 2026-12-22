@@ -1,11 +1,12 @@
 import {
-  caAmountsConfirmedThrough as confirmedThrough,
   canadaFull2026_11 as ca,
+  caRoundsRegisteredThrough,
 } from '@uk-immigration/policy-data/canada';
 import { addDays, addYears, fullYears } from '../dates';
 import {
   all,
   any,
+  currentTableAmount,
   filingDatesForRoute,
   receivedBy,
   ref,
@@ -256,9 +257,7 @@ export function fundsAssessment(
       ? table.amounts[Math.min(size, table.amounts.length) - 1] +
         Math.max(0, size - table.amounts.length) * table.additional
       : undefined;
-  // An annual table cannot establish an amount for a different, unverified year.
-  const applicable =
-    when >= table.published && when.slice(0, 4) <= confirmedThrough.slice(0, 4);
+  const applicable = when >= table.published;
   const enough =
     applicable && amount !== undefined
       ? all(
@@ -672,10 +671,15 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   const received = receivedBy(filed, req.simulationDate);
   const when = filed ?? req.simulationDate;
   const { round, invitation, profileDate } = a;
-  const observedThrough =
-    req.simulationDate < confirmedThrough
-      ? req.simulationDate
-      : confirmedThrough;
+  // A round held by the assessment date is judged on the published figures
+  // entered; one not registered yet carries a note (PD-246).
+  const unregistered = (date: string | undefined) =>
+    date && date > caRoundsRegisteredThrough && date <= req.simulationDate
+      ? L(
+          `本站核对到 ${caRoundsRegisteredThrough}，请对照这一轮的部长指令。`,
+          ` This site has checked the rounds through ${caRoundsRegisteredThrough}: compare with the ministerial instructions for this round.`,
+        )
+      : '';
   const fsw = id === 'CA-EE-FSW',
     fst = id === 'CA-EE-FST';
   const ee = ref(
@@ -698,7 +702,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         ? 'ee-fst, Skilled trades work experience / job offer'
         : 'ee-cec, Canadian work experience and language',
   );
-  const issuedInvitationDate = receivedBy(invitation?.date, observedThrough);
+  const issuedInvitationDate = receivedBy(invitation?.date, req.simulationDate);
   const profileValid = validAt(
     profileDate,
     issuedInvitationDate,
@@ -736,7 +740,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       L(
         `须在有效 profile 内获本项目邀请，核对邀请未撤销，并按本申请的实际收件日确认是否按期递交。资格须在邀请和收件时均满足。${deadline ? ' 截止日 ' + deadline + '。' : ' 尚需有效邀请及截止日期。'}`,
         `Confirm an active, updated profile, an unrevoked invitation for this class, and the actual receipt date of the complete application. Qualifications must be met at invitation and receipt.${deadline ? ' Deadline ' + deadline + '.' : ' Supply the issued invitation and deadline.'}`,
-      ),
+      ) + unregistered(invitation?.date),
       [
         ee,
         ref('SRC-261', 'IRPA §§10.1(1), 10.2(5), 11.2'),
@@ -750,7 +754,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   ];
   const actual =
     round &&
-    round.date <= observedThrough &&
+    round.date <= req.simulationDate &&
     (!invitation || invitation.date === round.date);
   let ranking: Answer;
   if (
@@ -777,8 +781,15 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       L(
         '以该轮适用部长指令下的 IRCC 分数、已公布的最低分及同分时点核对。11 月新规取加拿大工作经验分（含高薪职业经验分）与合资格高薪工作邀请分中的较高值。已接受的提名由 IRCC 计入总分。未来轮次或未确认新版分数须待核。',
         'Compare IRCC’s score under the instructions for this round with its published cutoff and tie break. The November instructions use the higher of the Canadian work experience score (including high-wage experience) and the score for a qualifying high-wage job offer. Use the score incorporating any accepted nomination. Future rounds and unconfirmed scores remain pending.',
-      ),
-      [ee, ref('SRC-269', 'ee-rounds; ee-mi §§15–15.2, 28; ee-high-wage')],
+      ) + unregistered(round?.date),
+      [
+        ee,
+        ref('SRC-269', 'ee-rounds; ee-mi §§15–15.2, 28; ee-high-wage'),
+        ref(
+          'SRC-833',
+          'Each round: CRS score of lowest-ranked candidate invited; tie-breaking rule',
+        ),
+      ],
       ['PD-246', 'PD-247'],
     ),
   );
@@ -826,6 +837,9 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   if (actual && round.category) {
     if (round.category === 'general' || round.category === 'program')
       category = true;
+    // Every category-based round leaves out the nominee class of Express Entry
+    // Instructions paragraph 2(d): section 3 of each round's text (SRC-833).
+    else if (id === 'CA-PNP') category = false;
     else if (round.category === 'french') {
       const french =
         a.french ??
@@ -892,13 +906,19 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       'CA-R32',
       L('邀请类别附加要求', 'Additional category requirements'),
       category,
-      L(
-        `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。`,
-        `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions.`,
-      ),
+      (id === 'CA-PNP'
+        ? L(
+            '省提名类别的人只在综合轮次或省提名项目轮次获邀。法语、职业、军队招募等类别轮次的部长指令都把省提名类别排除在外。',
+            'Provincial nominees are invited in general rounds or Provincial Nominee Program rounds. The instructions for category-based rounds, such as French, occupation or military recruitment, all leave the nominee class out.',
+          )
+        : L(
+            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。`,
+            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions.`,
+          )) + unregistered(round?.date),
       [
         ref('SRC-276', 'category-rounds, Who is eligible under each category'),
         ee,
+        ref('SRC-833', 'Each round: full text, s. 3, member of category'),
       ],
       ['PD-246'],
     ),
@@ -1004,9 +1024,15 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         L('联邦安家资金', 'Federal settlement funds'),
         funds.ok,
         L(
-          `按适用家庭人数核对无债务、可转移的资金（申请及发签时）；合法工作及有效报价的豁免须已确认。${funds.amount !== undefined ? ' 当前表要求 CAD ' + funds.amount + '。' : ' 需确认人数与适用年度金额。'}`,
-          `Verify transferable, unencumbered funds at application and visa issue, or a confirmed exemption for authorized work and a valid offer.${funds.amount !== undefined ? ' Required CAD ' + funds.amount + '.' : ' Confirm family size and the applicable annual amount.'}`,
-        ),
+          '按适用家庭人数核对无债务、可转移的资金（申请及发签时）；合法工作及有效报价的豁免须已确认。',
+          'Verify transferable, unencumbered funds at application and visa issue, or a confirmed exemption for authorized work and a valid offer.',
+        ) +
+          (funds.amount === undefined
+            ? L(
+                ' 需确认家庭人数和适用的资金表。',
+                ' Confirm family size and the funds table that applies.',
+              )
+            : currentTableAmount(L, p.eeFunds.value.published, funds.amount)),
         [
           ref(
             'SRC-268',

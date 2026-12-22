@@ -28,7 +28,7 @@ exports[`baseline au / result and comparison snapshot compatibility 1`] = `
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
       "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
     ],
   },
   "localResult.state": {

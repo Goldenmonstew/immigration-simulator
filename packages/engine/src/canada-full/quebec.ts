@@ -9,6 +9,7 @@ import {
   any,
   documentValidAtReceipt,
   filingDatesForRoute,
+  quebecFee,
   receivedBy,
   receivedInWindow,
   ref,
@@ -17,7 +18,8 @@ import {
 } from './shared';
 
 const q = ca.values.quebecSelection.value;
-const rates = ca.values.quebecSelection2026.value;
+const scale2026 = ca.values.quebecSelection2026.value;
+const increase = ca.values.quebecScaleIncrease;
 
 interface QuebecFrench {
   evidence?:
@@ -163,7 +165,7 @@ function inWindow(when: IsoDate, start: IsoDate, end: IsoDate) {
 function amountForHousehold(a: QuebecAnswers, date: IsoDate) {
   if (a.officialContractAmount !== undefined) return a.officialContractAmount;
   if (
-    !inWindow(date, rates.from, rates.to) ||
+    !inWindow(date, scale2026.from, scale2026.to) ||
     a.hasCanadianCitizenDependentChildren !== false ||
     a.accompanyingPartner === undefined ||
     a.accompanyingMinorChildren === undefined ||
@@ -171,15 +173,15 @@ function amountForHousehold(a: QuebecAnswers, date: IsoDate) {
     (!a.accompanyingPartner && a.accompanyingAdultDependants > 0)
   )
     return undefined;
-  const scale = a.accompanyingPartner ? rates.couple : rates.single;
+  const scale = a.accompanyingPartner ? scale2026.couple : scale2026.single;
   const last = scale.length - 1;
   const extraMinor = a.accompanyingPartner
-    ? rates.extraMinorCouple
-    : rates.extraMinorSingle;
+    ? scale2026.extraMinorCouple
+    : scale2026.extraMinorSingle;
   return (
     scale[Math.min(a.accompanyingMinorChildren, last)] +
     Math.max(0, a.accompanyingMinorChildren - last) * extraMinor +
-    a.accompanyingAdultDependants * rates.extraAdultCouple
+    a.accompanyingAdultDependants * scale2026.extraAdultCouple
   );
 }
 
@@ -437,6 +439,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
   const date = filing.provincial ?? sim;
   const age = req.dateOfBirth ? fullYears(req.dateOfBirth, date) : undefined;
   const amount = amountForHousehold(a, date);
+  const scaleUnpublished = amount === undefined && date > scale2026.to;
   const familyCount =
     a.accompanyingPartner === undefined ||
     a.accompanyingAdultDependants === undefined
@@ -542,20 +545,26 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
         'Québec financial self-sufficiency contract and funds',
       ),
       all(a.contractSigned, meets(a.availableFunds, amount)),
-      amount === undefined
+      scaleUnpublished
         ? L(
-            '需确认当年费表适用的家庭组成。单成人带成年依赖子女、公民子女或未公布年度须有魁省移民与融合部（MII）书面确认的金额。',
-            'Confirm the household and year. A single adult with an adult dependant, Canadian citizen dependants or an unpublished year needs an amount confirmed by the Ministère de l’Immigration et de l’Intégration (MII).',
+            `魁省 ${date.slice(0, 4)} 年的财政自足数额表还没有公布，暂时不能核对资金。魁省移民与融合部（MII）只宣布自 ${increase.value.from} 起与费用一起上调 ${increase.value.percent}%。MII 已书面确认金额的，请填写该金额。`,
+            `Québec has not published its financial self-sufficiency amounts for ${date.slice(0, 4)}, so funds cannot be checked yet. The Ministère de l’Immigration et de l’Intégration (MII) has only announced that they rise by ${increase.value.percent}%, like its fees, from ${increase.value.from}. If the MII has confirmed an amount in writing, enter it.`,
           )
-        : L(
-            `本人和随行家庭的三个月所需金额为 CAD ${amount}。须签署合同并有相应可用资金。`,
-            `The three-month requirement for this household is CAD ${amount}. Check the signed contract and available funds.`,
-          ),
+        : amount === undefined
+          ? L(
+              '需确认当年费表适用的家庭组成。单成人带成年依赖子女、公民子女或未公布年度须有魁省移民与融合部（MII）书面确认的金额。',
+              'Confirm the household and year. A single adult with an adult dependant, Canadian citizen dependants or an unpublished year needs an amount confirmed by the Ministère de l’Immigration et de l’Intégration (MII).',
+            )
+          : L(
+              `本人和随行家庭的三个月所需金额为 CAD ${amount}。须签署合同并有相应可用资金。`,
+              `The three-month requirement for this household is CAD ${amount}. Check the signed contract and available funds.`,
+            ),
       [
         guide('PSTQ Requirements: General requirements; quebec-funds.pdf p.1'),
         gazette('art.32.1 para.3'),
+        ...(scaleUnpublished ? increase.sources : []),
       ],
-      ['PD-254'],
+      [scaleUnpublished ? 'PD-680' : 'PD-254'],
     ),
     check(
       'CA-R63',
@@ -781,12 +790,12 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
       ['PD-250', 'PD-253'],
     ),
   );
+  const rate = quebecFee(ca.values.quebecSelectionFees.value, date);
   const fee =
-    inWindow(date, rates.from, rates.to) &&
+    rate &&
     familyCount !== undefined &&
     a.accompanyingMinorChildren !== undefined
-      ? rates.principalFee +
-        (familyCount + a.accompanyingMinorChildren) * rates.memberFee
+      ? rate.first + (familyCount + a.accompanyingMinorChildren) * rate.other
       : undefined;
   checks.push(
     check(
@@ -799,11 +808,11 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
             'Confirm the published rate for the filing year and accompanying family size.',
           )
         : L(
-            `本次魁省甄选费 CAD ${fee}，须核对付款回执。联邦费用另算。`,
-            `Québec selection fees total CAD ${fee}. Verify the receipt; federal fees are separate.`,
+            `按递交日的费率，本次魁省甄选费 CAD ${fee}，须核对付款回执。联邦费用另算。`,
+            `At the rates on the filing date, Québec selection fees total CAD ${fee}. Verify the receipt; federal fees are separate.`,
           ),
-      [guide('Applying: Paying the fees for examining an application')],
-      ['PD-253'],
+      ca.values.quebecSelectionFees.sources,
+      [rate ? 'PD-253' : 'PD-258'],
       true,
     ),
   );

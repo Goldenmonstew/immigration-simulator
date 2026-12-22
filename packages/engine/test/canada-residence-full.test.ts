@@ -280,14 +280,31 @@ describe('Canadian citizenship grants', () => {
       expect(check(result, '17').status).toBe(status);
       expect(result.status).toBe(status);
     }
-    const unquoted = cit(beforeGrant, {
-      ...applicant,
-      simulationDate: '2026-11-24',
-    });
-    expect(check(unquoted, '17').explanation).toContain(
+  });
+  // SRC-832: only the right of citizenship fee changes, every March 31, so
+  // CAD 123 runs to March 30, 2027. Minors pay the CAD 100 processing fee alone.
+  test('the adult fee is quoted up to its next adjustment, the minor fee beyond it', () => {
+    const fee = (id: string, simulationDate: string, dateOfBirth: string) =>
+      check(
+        path(id, { grantDate: undefined }, { simulationDate, dateOfBirth }),
+        '17',
+      );
+    const adult = (date: string) => fee('CA-CITIZENSHIP', date, '1960-01-01');
+    expect(adult('2026-03-30').explanation).toContain(
       'Confirm the fee schedule',
     );
-    expect(unquoted.status).toBe('MET');
+    for (const date of ['2026-03-31', '2026-11-24', '2027-03-30'])
+      expect(adult(date).explanation, date).toContain('Fee due: CAD 653.');
+    const adjusted = adult('2027-03-31').explanation;
+    expect(adjusted).toContain('application from 2027-03-31');
+    expect(adjusted).toContain('PD-258');
+    expect(adjusted).toContain('CAD 530');
+    expect(adjusted).not.toMatch(/653|125/);
+    for (const date of ['2027-03-30', '2027-03-31', '2028-06-30'])
+      expect(
+        fee('CA-CIT-MINOR-52', date, '2015-01-01').explanation,
+        date,
+      ).toContain('current fee list: CAD 100;');
   });
   test('only a projected time requirement gives the whole grant a future date', () => {
     const applicant = { permanentResident: '2024-01-01' };

@@ -887,6 +887,16 @@ export const sourceUrls: Record<string, string> = {
     'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf',
   'SRC-662':
     'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
+  'SRC-830':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/immigration/publications/fr/TAB_frais_2027.pdf',
+  'SRC-831':
+    'https://gazette.gc.ca/rp-pr/p1/2026/2026-06-13/html/order-decret-eng.html',
+  'SRC-832':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/fees-report/2025-2026.html',
+  'SRC-833':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html',
+  'SRC-834':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/GPI_ch3_sect6_Regroupement_familial.pdf',
   'SRC-680':
     'https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html',
   'SRC-681':

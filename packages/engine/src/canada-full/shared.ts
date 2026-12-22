@@ -174,6 +174,26 @@ export function filingDatesForRoute(
   }
 }
 
+/** An amount from an IRCC table that applies until IRCC updates it (PD-248). */
+export function currentTableAmount(
+  L: Lang,
+  published: IsoDate,
+  amount: number,
+) {
+  return L(
+    ` 现行表（${published} 更新）要求 CAD ${amount}；IRCC 更新后按新表。`,
+    ` The current table, updated ${published}, requires CAD ${amount}; a newer IRCC table will replace it.`,
+  );
+}
+
+/** The yearly Québec fee that applies on a filing date, if it is published. */
+export function quebecFee(
+  rows: typeof ca.values.quebecSelectionFees.value,
+  filed: IsoDate,
+) {
+  return rows.find((row) => row.from <= filed && filed <= row.to);
+}
+
 export interface DependentChildAnswers {
   /** From the lock-in date through processing as of the simulation date. */
   unmarriedAndUnpartnered?: boolean;

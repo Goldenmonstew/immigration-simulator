@@ -448,7 +448,7 @@
       }
     },
     {
-      "name": "after verification day",
+      "name": "after the first verification day",
       "raw": {
         "version": 1,
         "completed": true,
@@ -517,7 +517,7 @@
       "locale": "en",
       "link": "eyJjb3VudHJ5IjoiYXUiLCJ2IjoxLCJkcmFmdCI6eyJ2ZXJzaW9uIjoxLCJjb21wbGV0ZWQiOnRydWUsInN0ZXAiOjYsInNpbXVsYXRpb25EYXRlIjoiMjAyNi0xMi0wMiIsImRhdGVPZkJpcnRoIjoiMTk5MC0wNy0xMiIsImZpcnN0QXJyaXZhbCI6IjIwMjAtMDktMDUiLCJ2aXNhcyI6W3sic3ViY2xhc3MiOiJvdGhlci10ZW1wb3JhcnkiLCJmcm9tIjoiMjAyMC0wOC0yOCIsInRvIjoiMjAyMy0wNi0zMCJ9LHsic3ViY2xhc3MiOiI0OTEiLCJmcm9tIjoiMjAyMy0wNy0wMSJ9XSwidHJpcHMiOlt7ImRlcGFydGVkIjoiMjAyMy0wMi0wMSIsInJldHVybmVkIjoiMjAyMy0wMi0xMiJ9XSwibG9jYXRpb25BdEFwcGxpY2F0aW9uIjoib25zaG9yZSIsImxvY2F0aW9uQXREZWNpc2lvbiI6Im9uc2hvcmUiLCJwZXJtaXNzaWJsZU9uc2hvcmVWaXNhIjp0cnVlLCJub0Z1cnRoZXJTdGF5IjoiY2xlYXIiLCJzZWN0aW9uNDhIaXN0b3J5Ijoibm9uZSIsInJlZ2lvbmFsIjp7ImFzc2Vzc21lbnRZZWFycyI6WzIwMjQsMjAyNSwyMDI2XX0sImNpdGl6ZW5zaGlwIjp7Im1lZGljYWxCcmFuY2giOiJub25lIn0sImZlZXMiOnsicGFjaWZpY1JlZ2lvbmFsUGFzc3BvcnQiOmZhbHNlLCJhZGRpdGlvbmFsQWR1bHRzIjoxLCJhZGRpdGlvbmFsTWlub3JzIjoxLCJjaGFyZ2VhYmxlUHJpbWFyeUFwcGxpY2FudCI6ZmFsc2UsImNoYXJnZWFibGVBZGRpdGlvbmFsQWR1bHRzIjowLCJwYXJ0bmVyQ2F0ZWdvcnkiOiJvcmRpbmFyeSIsInBhcGVyUmV0dXJuQXBwbGljYXRpb24iOmZhbHNlLCJyZWdpb25hbFBvc2l0aW9uIjpmYWxzZSwiZW1wbG95ZXJBbm51YWxUdXJub3ZlciI6MTAwMDAwMDAsImNpdGl6ZW5zaGlwIjp7ImNvbmNlc3Npb25DYXJkIjoibm9uZSIsIm90aGVyRXhlbXB0aW9uIjpmYWxzZSwicXVhbGlmeWluZ1Blcm1hbmVudEZvcmNlc0RheXMiOjAsInByZXZpb3VzQXBwbGljYXRpb25XaXRoVGVzdCI6Im5vbmUifX0sImVuZ2xpc2giOnsicGFzc3BvcnQiOiJHQiJ9LCJwYXRod2F5IjoiQVUtMTkxIn19",
       "feeStatuses": {
-        "AU-191/AU-FEES-APPLICATION": "UNKNOWN"
+        "AU-191/AU-FEES-APPLICATION": "MET"
       }
     },
     {

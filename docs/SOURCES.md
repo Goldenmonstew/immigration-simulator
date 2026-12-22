@@ -534,6 +534,11 @@
 | SRC-660 | GUIDANCE | MII《Guide des procédures d’immigration》第 3 章 3.9 节 Programme de sélection des travailleurs qualifiés（封面 2026-10-21，PDF 生成于 2026-12-10，共 41 页）：§6.5.7.3 认可的全法语中学文凭视为听说读写 Échelle 9 级 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/02_GPI_ch3_sect1_PSTQ.pdf | 2026-10-21 | 2026-11-29；2026-12-13 刷新 | `policy-sources/2026-12-10-ca-quebec-gpi-pstq.pdf`（sha256 `606d985046abc7e4269d8c39548a0d531ce6c5d5a4f79682253ce566b41c5a47`） | archived |
 | SRC-661 | GUIDANCE | MIFI 信息公开答复 29342 与 PSTQ 问答，PDF 第 1、3、19 页 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/acces-information/demandes-acces/2025/29342.pdf | 2025-07-29 | 2026-12-01 | `policy-sources/2026-12-01-ca-quebec-mifi-pstq-disclosure-29342.pdf`（sha256 `4839acc723ce80b6b72c9a3d34441be0ece544ed3be923f5df5c966937c61267`） | archived |
 | SRC-662 | GUIDANCE | 加拿大移民与难民委员会（IRB）《Sponsorship Appeals》第 7 章，第 5 页及注 29 | https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5 | 2008-01-01 | 2026-12-01 | `policy-sources/2008-01-01-ca-irb-sponsorship-appeals-ch7.pdf`（sha256 `f5ae3289712cd466f02cc185c5627d49cc40bc71f2a3376bfb83e5a5e37b7a2a`） | todo |
+| SRC-830 | GUIDANCE | 魁省移民与融合部（MII）《Majoration des droits exigibles pour les services du Ministère》2027 年费用表（1 页，2026、2027 两年并列），2027-01-01 生效；附 2026-12-21 公告 | https://cdn-contenu.quebec.ca/cdn-contenu/immigration/publications/fr/TAB_frais_2027.pdf ；https://www.quebec.ca/nouvelles/actualites/details/majoration-droits-exigibles-services-ministere-immigration-integration-mii-73625 | 2026-12-21 | 2026-12-22 | `policy-sources/2026-12-21-ca-quebec-frais-2027.pdf`（sha256 `fd29b64d65d8438c2f0a78359be799205bc49c3cd673016212a8f6ad5cb6c019`） | archived |
+| SRC-831 | LAW | 加拿大公报第一部分 · Minimizing the Risk of Exposure to Ebola Disease in Canada Order (Immigration Applications and Documents)（P.C. 2026-500）及第 3 号修订令，有效期到 2027-02-25 | https://gazette.gc.ca/rp-pr/p1/2026/2026-06-13/html/order-decret-eng.html ；https://gazette.gc.ca/rp-pr/p1/2026/2026-12-05/html/notice-avis-eng.html | 2026-06-13；2026-12-05 | 2026-12-22 | 已在线核对两期原文，待归档原件 | todo |
+| SRC-832 | GUIDANCE | IRCC 2025–2026 Fees Report，表 2（入籍各项费用与每年调整的范围） | https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/fees-report/2025-2026.html | 2026-11-06 | 2026-12-22 | 已在线核对原文，待归档原件 | todo |
+| SRC-833 | LAW | IRCC Express Entry 各轮邀请：轮次一览（类别、人数、最低分、并列时间）与每轮部长指令全文 | https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html ；https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json ；https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_4_en.json | 2026-12-17（数据更新） | 2026-12-22 | 已在线核对原文，待归档原件 | todo |
+| SRC-834 | GUIDANCE | 魁省 MII《Guide des procédures d’immigration》第 3 章 3.1 节 Regroupement familial（封面 Mars 2026，共 42 页），§6.3.4 担保人的财力审核；附《Règlement sur l’immigration au Québec》arts. 76–79、112 的公布文本（Gazette officielle 第 2 部分 2018-07-18 第 29 期） | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/GPI_ch3_sect6_Regroupement_familial.pdf ；https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/gaz_entiere/1829-F.pdf | 2026-03-03；2018-07-18 | 2026-12-22 | 已在线核对原文，待归档原件 | todo |
 | SRC-680 | LAW | 澳大利亚 · Migration Regulations 1994，Compilation 293（F2026C01242，卷 1–4）和 Federal Register 的版本目录；修订条例 Migration Amendment (Points Test Reform) Regulations 2026（F2026L01742）正文与 Explanatory Statement（Sch 1 Parts 1、3 自 2026-12-16、Part 2 自 2027-07-01 施行） | https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_3/document_3.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html ；https://www.legislation.gov.au/series/f1996b03551?ctl00_MainContent_SeriesCompilations_RadGrid1ChangePage=10 ；https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/es/original/epub/OEBPS/document_1/document_1.html | 2026-11-13（Compilation 293），版本目录随登记更新；F2026L01742 于 2026-12-10 签署、2026-12-15 登记 | 2026-12-01；2026-12-22 加 F2026L01742 | `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html`（sha256 `29ede794d693b1b2d34c9b0d9cd1033b5049ac64ff40314a27bb083d74e93df6`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html`（sha256 `ad45a25a1bca160aa3d4e0cea673e6391149357c7990389a7e672d5d71f97387`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol3.html`（sha256 `7d8ba6dcb073af499d2730c87c8d5bf983624399f1ef781d56636759ca442a65`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol4.html`（sha256 `770085bb0ecd7d057236e839faf561a36777d6508b3347adf717c0b355e2fd65`）、`policy-sources/2026-12-01-au-migration-regulations-register.html`（sha256 `6c48d461952cb44c90f0c07e7354425ad311526d2511a5c6c32a74d7a2c9ee0d`）、`policy-sources/2026-12-15-au-points-test-reform-regs.html`（sha256 `1909afbf9d83c09643fd32948f867632fd1bacfc10f2ddf5a6e396891d565a9d`）、`policy-sources/2026-12-15-au-points-test-reform-es.html`（sha256 `58d39896369b5f307c9695e91314d053690287c827314610b2408d52a30951ee`） | dynamic（`policy-sources/2026-12-01-au-migration-regulations-register.html`：版本目录随登记更新） |
 | SRC-681 | GUIDANCE | 澳大利亚 · Department of Home Affairs 的 No further stay waiver 指引和表格 1447 | https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver ；https://immi.homeaffairs.gov.au/form-listing/forms/1447.pdf | 指引无固定版号，表格设计日 2024-09 | 2026-12-01；2026-12-02 重抓指引 | `policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`（sha256 `f7ec18c37b466520b95479ac0aa6ef60796bf27c77799eb1e861d622b88304a7`）、`policy-sources/2026-12-01-au-no-further-stay-waiver-form.pdf`（sha256 `76481a647820df23efc2e26d0ed013e82c91841b7e14cf875241e71e0b79edd0`）；`policy-sources/2026-12-02-au-home-affairs-no-further-stay-waiver.html`（sha256 `d3c5c90fba6b6bf63541ad05d94929dfb87217f4ec111b1b96e13e7e46523cae`） | dynamic（`policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`与 2026-12-02 重抓版均为动态发布的部门网页） |
 | SRC-682 | LAW | 澳大利亚 · Migration (Skilling Australians Fund) Charges Regulations 2018，现行版本登记 | https://www.legislation.gov.au/F2018L01092/latest/details | 2024-12-07（Compilation 2） | 2026-12-01 | `policy-sources/2026-12-01-au-saf-charges-register.html`（sha256 `124b6f161ce4edfd39953e4f03b7294b07a6d0d83c8d5b6e43858080b5dbd8a1`） | dynamic（`policy-sources/2026-12-01-au-saf-charges-register.html`：现行版本登记页） |
@@ -3075,7 +3080,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 ### SRC-268 IRCC Express Entry 资金、语言与学历认证
 
-- a · `2026-11-23-ca-ee-funds.html`（2026-11-18）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html)
+- a · `2026-11-23-ca-ee-funds.html`（2026-11-18）。资金表标 “Updated July 7, 2025”，没有写截止日，IRCC 更新前一直适用；2026-12-22 核对正文未变。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/proof-funds.html)
 - b · `2026-11-23-ca-ee-language.html`（2026-10-16）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/language-test.html)
 - c · `2026-11-23-ca-ee-eca.html`（2026-10-16）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/express-entry/documents/education-assessment.html)
 
@@ -3095,7 +3100,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 - a · `2026-11-23-ca-aip-eligibility.html`（2026-05-28）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/how-to-immigrate/eligibility.html)
 - b · `2026-11-23-ca-aip-job.html`（2026-09-22）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/how-to-immigrate/job-offer.html)
-- c · `2026-11-23-ca-aip-funds.html`（2026-05-28）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/proof-funds.html)
+- c · `2026-11-23-ca-aip-funds.html`（2026-05-28）。资金表标 “Updated July 29, 2025”，没有写截止日，IRCC 更新前一直适用；2026-12-22 核对正文未变。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/proof-funds.html)
 - d · `2026-11-23-ca-aip-program.html`（2026-06-22）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/how-to-immigrate.html)
 - e · `2026-11-23-ca-aip-language.html`（2026-05-28）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/language-testing.html)
 - f · `2026-11-23-ca-aip-work.html`（2026-05-28）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/atlantic-immigration/how-to-immigrate/work-experience.html)
@@ -3117,7 +3122,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 - a · `2026-11-23-ca-ontario-reg.html`（见快照页内版本）。[官方原文](https://www.ontario.ca/laws/regulation/170422)
 - b · `2026-11-29-ca-ontario-workforce.html`（Updated 2026-11-18）。"Work experience" 一节：全职改定义为每周至少 30 小时有偿工作，删去原 "12 个月内 780／390／1,170 小时" 的表述；同岗定义为同一雇主、NOC 代码与工作地点；6／3 个月（连续，12 个月内）与 9 个月（累计，2 年内）不变。"Express Entry" 提名一节改为须保持 Express Entry 档案有效直到收到 IRCC 邀请。此前版本：`2026-11-23-ca-ontario-workforce.html`。[官方原文](https://www.ontario.ca/page/ontario-workforce-priority-stream)
 - c · `2026-12-04-ca-ontario-updates.html`（Updated 2026-12-04，378,050 字节，2026-12-11 抓取）。新增 2026-12-01 三轮 Ontario Workforce Priority 邀请（Healthcare、Francophone、General，附分数线与 NOC 清单，并要求在加拿大持有效工签或学签、与提供工作的雇主至少 13 个月经验）；所引 August 4 条目未变，本项目不建模单轮邀请条件与分数线。此前版本：`2026-11-23-ca-ontario-updates.html`（Updated 2026-11-09，sha256 `1788b951b4b9db8d70f988b4629a17788ca8c07079f0b40670682360a9f548fd`）。[官方原文](https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates)
-- d · `2026-11-23-ca-ontario-application.html`（见快照页内版本）。[官方原文](https://www.ontario.ca/page/oinp-application-process)
+- d · `2026-11-23-ca-ontario-application.html`（Updated 2026-10-20）。“Cost to apply” 列 CAD 1,500 与 2,000，没有写截止日；2026-12-22 核对正文未变，O. Reg. 422/17 也仍是 2026-06-25 起的一版。[官方原文](https://www.ontario.ca/page/oinp-application-process)
 
 ### SRC-273 Québec PSTQ、CSQ、自足金、法语及价值观
 
@@ -3142,7 +3147,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 - a · `2026-11-23-ca-family-sponsor.html`（2026-06-23）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship/spouse-partner-children/eligibility.html)
 - b · `2026-11-23-ca-family-sponsored.html`（2026-09-11）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/immigrate-canada/family-sponsorship/spouse-partner-children/who-you-can-sponsor.html)
 - c · `2026-11-23-ca-family-guide.html`（2026-04-23）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/guide-5289-sponsor-your-spouse-common-law-partner-conjugal-partner-dependent-child-complete-guide.html)
-- d · `2026-11-23-ca-family-income.html`（2025-07-29）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm1283.html)
+- d · `2026-11-23-ca-family-income.html`（2025-07-29）。收入表题为 “Federal Income Table, 2025”，没有写截止日。IRPR s.2 “minimum necessary income” 以加拿大统计局最近一版低收入线为准，不按日历年，所以 IRCC 更新前一直适用；2026-12-22 核对正文未变。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/imm1283.html)
 - e · `2026-11-29-ca-family-status-policy.html`（2026-11-26）。目录中 "Pilot program to exempt …" 改称 "Public policy to exempt …"，该政策正文见 SRC-570。此前版本：`2026-11-23-ca-family-status-policy.html`。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/operational-bulletins-manuals/permanent-residence/non-economic-classes/family-class-spouse.html)
 - f · `2026-11-23-ca-family-lack-status-policy.html`（2018-03-12）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/immigration-refugee-protection-act-spousal-policy.html)
 - g · `2022-09-01-ca-family-spouse-checklist.pdf`。IMM 5533（2022-09），第 6 页第 3 项 “For Minor Child(ren)”。担保人非另一法定家长时，按每名随行未成年人核对同意、监护安排或缺件说明。[官方原文](https://www.canada.ca/content/dam/ircc/documents/pdf/english/kits/forms/imm5533/01-09-2022/imm5533e.pdf)
@@ -3467,6 +3472,8 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 表 item 4 针对 Partner (Residence) (Class BS)，即 801 签证。820/801 合并递交时，相关费用列在 item 1124B，单独递交、落入所列分项的 801 同样适用。表列分项是 SRC-200 卷 1 Sch 1 item 1124B(2)(a)(iii)、(v)、(vii)、(ix)、(xi)、(xiii)、(xv)、(xvii)。太平洋地区护照优惠随适用的第一期费用分项判断，Class BS 合并或拟合并申请的费率随主申请人适用的分项。持指定太平洋地区国家签发的有效护照所对应的 (ii)、(iv)、(vi)、(viii)、(x)、(xii)、(xiv)、(xvi)，以及零费的 (i)（如 445 持有人申请 801），均在表列分项之外。签发国见 SRC-200 卷 1 reg 1.03 “Pacific-regional country” (a)–(m)（参数 `auCharges.pacificRegionalCountries`）。有效递交 Class BS 申请时，申请人本人须在澳大利亚境内且不处于入境检查中（SRC-200 Sch 1 item 1124B(3)(b)）。
 
 其余表项为 Class BT、BU、BP、DG、TK、UU、TU（500、590）、VC（485），820（Class UK）本身与 309/100 在表列类别之外。Part 2 item 17 把 Sch 1 item 1402(2)(a)(i) 表 item 1 的基本申请费从 AUD 570 调为 AUD 580，限于 Refugee and Humanitarian (Class XB) 内的 Subclass 202（Global Special Humanitarian）签证（Explanatory Statement Attachment C，Schedule 1，Item [17]）。Part 3 item 18 插入 Sch 13 Part 169 cl 16901，规定 Parts 1、2 的修订适用于 2026-11-28 及以后递交的申请。引擎只建模本次受影响的 820/801 合并申请费用。
+
+任务 258：Explanatory Statement 写明签证申请费每年随 CPI 调整是长期政策（Consultation 第二段），2017–18 年起按预算案公布的 CPI 预测调整（Attachment B, Overview 第二段），最近一次是 2026-07-01 生效的 F2026L00874。
 
 - `policy-sources/2026-11-29-au-f2026l01607-onshore-application-charge.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-11-29-au-f2026l01607-explanatory-statement.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html>
@@ -4095,6 +4102,70 @@ PDF 共 52 页。物理页 p1 的答复签署于 2025-07-29，p3 附件指向当
 
 PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援引联邦上诉法院 Dela Fuente, 2006 FCA 186 对 IRPR s.117(9)(d) 中 “at the time of that application” 的解释，涵盖从递交 PR 申请到取得永久居民身份的整个期间。CA-R73 按该期间核对是否曾为不随行、未受检的家庭成员，包括在原申请审理期间结婚的配偶。s.125(1)(d) 使用相同的时间措辞（SRC-261b），模拟器也采用这一期间。
 
+### SRC-830 魁省 2027 年费用表与公告（任务 258）
+
+费用表（114,909 字节，1 页）左栏为 2026-12-31 以前的数额，右栏为 2027-01-01 起的数额。本站用到四项：
+
+| 费用表原文 | 2026 年 | 2027 年 |
+|---|---:|---:|
+| Travailleur qualifié | 940 | 970 |
+| Chaque membre de la famille qui accompagne le requérant principal | 201 | 207 |
+| Engagement pour le premier ressortissant étranger | 335 | 346 |
+| Pour chaque autre ressortissant étranger | 135 | 139 |
+
+- **按递交日适用**：费用须随申请一起缴付（PSTQ 见 SRC-660 §5.3，p12；担保承诺见 SRC-275f “Paying the fees required to review your application”），每年 1 月 1 日调整（SRC-273d、SRC-275f）。2027 年的数额因此用到 2027-12-31。《Loi sur l’immigration au Québec》art. 79 的[公布文本](https://www.publicationsduquebec.gouv.qc.ca/fileadmin/Fichiers_client/lois_et_reglements/LoisAnnuelles/fr/2016/2016C3F.PDF)（2016 年第 3 号，p18）也写费用在递交申请时缴付，部长条例另有规定的除外；现行合并版所在的网站拒绝脚本访问，没有核对。
+- **财力标准**：公告（2026-12-21，35,103 字节，待归档）写明 3.15% 的上调也适用于移民项目里 “l’ensemble des barèmes servant à déterminer la capacité financière”。2027 年的担保收入表与财政自足数额表到 2026-12-22 还没有公布：SRC-275d 与 SRC-273f 仍是 2026-01-01 至 12-31 的数额（PD-680）。
+- 往年费用与各项标准的正式通知登在《Gazette officielle du Québec》第 1 部分的 “Avis d’indexation”，2026 年的在 [2025-12-20 第 51 期](https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/avis_juridiques/2551.pdf)，附件 B、C、D 的数额也在里面（PDF pp5–7）。其中附件 D 的 1 名成人、无未成年人一格印作 24 682；[前一年](https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/avis_juridiques/2452.pdf)是 21 246，上调 2.05% 应为 21 682，与 SRC-275d 一致，本站用 21 682。今年第 48 至 51 期（最近一期 2026-12-19）还没有移民一项。
+
+- `policy-sources/2026-12-21-ca-quebec-frais-2027.pdf` → <https://cdn-contenu.quebec.ca/cdn-contenu/immigration/publications/fr/TAB_frais_2027.pdf>
+
+### SRC-831 加拿大公报 · 埃博拉疫情期间暂停移民申请与文件的命令（任务 258）
+
+- [原令](https://gazette.gc.ca/rp-pr/p1/2026/2026-06-13/html/order-decret-eng.html)（P.C. 2026-500，2026-05-27；登于 2026-06-13 一期，90,351 字节）：
+  - s. 2：只适用于人在加拿大境外、且在申请中写明居住在刚果民主共和国、南苏丹或乌干达的外国人。
+  - s. 3：永居签证等申请停在作出是否签发的决定之前，生效时在审的和之后收到的都算。
+  - s. 4：已签发的永居签证等暂停使用，生效时已在途中的除外。
+  - ss. 5–6：部长可以废止、修订或延长本令，也可以按个案豁免。说明部分写明不影响人在加拿大境内的人，命令失效后恢复审理、恢复签证。
+- 三次修订都只改 s. 7 的有效期：[2026-09-05 一期](https://gazette.gc.ca/rp-pr/p1/2026/2026-09-05/html/notice-avis-eng.html)延到 2026-09-28，[2026-10-10 一期](https://gazette.gc.ca/rp-pr/p1/2026/2026-10-10/html/notice-avis-eng.html)延到 2026-11-27，[2026-12-05 一期](https://gazette.gc.ca/rp-pr/p1/2026/2026-12-05/html/notice-avis-eng.html)的第 3 号修订令（54,359 字节）延到美东标准时间 2027-02-25 23:59:59。2026-12-12、12-19 两期没有新的修订。
+- 《Quarantine Act》与《Aeronautics Act》下另有入境、检疫和登机限制，本站没有收录。
+
+### SRC-832 IRCC 2025–2026 Fees Report（任务 258）
+
+页面 Date modified 2026-11-06（87,012 字节）。“Citizenship Program Fees” 一节写明只有 Right of Citizenship Fee 每年 3 月 31 日按 CPI 调整；成年人审理费 530、未成年人 100 不随之调整。
+
+表 2 的 2026–27 年度入籍权利费为 123.00，注 2 说明用到 2027-03-31 调整日之前，所以现行数额用到 2027-03-30。2027–28 年度一栏列 125.25（注 3）；IRCC 的费用表（SRC-264a）还没有换成这个数，更新前本站不采用（PD-258）。
+
+### SRC-833 IRCC Express Entry 各轮邀请（任务 258）
+
+轮次一览页和每轮的指令页都从两份 JSON 取内容：[`ee_rounds_123_en.json`](https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json)（755,093 字节，一览）和 [`ee_rounds_4_en.json`](https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_4_en.json)（1,253,982 字节，指令全文），服务器标的更新时间都是 2026-12-17。2026-12-22 核对，#454（2026-11-23）以后有七轮：
+
+| 轮次 | 日期 | 类别 | 人数 | 最低分 | 并列时间（UTC） |
+|---|---|---|---:|---:|---|
+| 455 | 2026-11-25 | French-Language proficiency 2026-Version 2 | 6,000 | 401 | 2026-09-12 21:59:55 |
+| 456 | 2026-11-26 | STEM occupations, 2026-Version 3 | 600 | 547 | 2025-12-02 16:52:51 |
+| 457 | 2026-12-07 | Provincial Nominee Program | 717 | 688 | 2026-10-09 17:41:43 |
+| 458 | 2026-12-09 | Canadian Experience Class | 6,000 | 550 | 2026-11-30 07:58:29 |
+| 459 | 2026-12-14 | Skilled Military Recruits, 2026-Version 1 | 2 | 367 | 2026-08-08 17:04:31 |
+| 460 | 2026-12-16 | French-Language proficiency 2026-Version 2 | 3,000 | 424 | 2026-11-30 16:33:44 |
+| 461 | 2026-12-17 | Researchers with Canadian Work Experience, 2026-Version 2 | 500 | 518 | 2026-10-06 16:31:49 |
+
+- 没有新规则。#455、457–460 的指令与上一次同类轮次逐字相同，只有日期和人数不同。#456、461 是所用版本第一次抽，职业清单（STEM 11 个、科研人员只有 41200）、近三年满一年经验的要求与类别页（SRC-276a）一致。#461 的 s. 1 把津贴（stipend）和其他货币报酬也算工作，与 2026-11-17 的修订一致（SRC-269b、f）。
+- 类别页、变更页、现行指令与目录、CRS 与高薪职业页（SRC-276a、269a／b／e／g／i）同日与快照逐字一致，现行指令仍是 2026-11-17 起的一版。轮次页（SRC-269d）只有 Date modified 变为 2026-12-21。
+- 类别轮次都不邀请省提名类别的人：从 #252（2023-06-28，第一次）到 #461 的 86 轮类别轮次，s. 3 都要求不属于 Express Entry Instructions 第 2(d) 款的类别，即经 Express Entry 提名的省提名类别（SRC-269e s.2(d)）。
+- 核对时渥太华是 12-22 凌晨，当天的抽签还没有开始，所以登记到 2026-12-21（`caRoundsRegisteredThrough`，PD-246）。
+
+### SRC-834 魁省担保人的财力审核按哪一天的数额（任务 258）
+
+- 指南（829,387 字节；[官网目录](https://www.quebec.ca/gouvernement/ministeres-organismes/immigration/publications/guide-procedures-immigration)现在链接的就是这一版）§6.3.4：
+  - p29 “Engagements antérieurs”：既有承诺每份单独计算，用审查申请时有效的附件 D，不用承诺获批那年的。同页小结重复了一次。
+  - 担保人本户（附件 B，p28）和本次担保的人（附件 D，p28）只写按附件，没有写按哪一天。成员年龄按递交时算。
+  - p28：在加资产只能用于附件 D 的数额，总额要除以承诺的年数（“ils doivent être ventilés en fonction du nombre d’années que durera l’engagement”），例子是 35 万除以父母担保的 10 年。同一份申请里几个人年数不同时除以哪个，没有写（PD-683）。可用的资产种类见 pp39–41。
+  - §5.8（pp18–19）承诺年数：配偶、伴侣 3 年；子女与随行子女在承诺生效（取得永久居民身份）时未满 16 岁的，10 年或到 18 岁，取较长的；满 16 岁的，3 年或到 25 岁，取较长的；父母、祖父母 10 年。§2（p7）写全部在 3 至 18 年之间。
+  - p37（Annexe 1）：津贴类收入看审查申请前 12 个月的。
+- 条例（公报全期 PDF 3,140,752 字节）：art. 77（PDF p25）以审查申请前 12 个月的收入推定财力；art. 79（p26）只说既有承诺要计入；art. 112（p30）规定附件 B、C、D 每年 1 月 1 日调整，没有写在审申请怎么办。2023 年的修订（SRC-278e，PDF pp11–12，arts. 33–35）没有动这几处。现行合并版网站拒绝脚本访问，没有核对。
+- 魁省网页（SRC-275d）的写法不同：三项金额都在递交时证明，收入看递交前 12 个月。
+- 递交和审查在同一年时没有差别；跨年的见 PD-682。
+
 ### SRC-540 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题
 
 共 4 页，表格式问答，页码为物理页。Q16 p3：续签申请最早可在准证到期前三个月递交；Q19 Note p3：雇主须确保递交续签时就业准证仍有效。任务 115 审核（review115g-1）时登记，用于游戏的就业准证续签窗口。
@@ -4382,10 +4453,12 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - items 11–12、16–17（189.222(1)(c)–(e)、(1A)，190.212(1)(c)–(e)、(1A)）：部长可用文书为指定职业另定职评有效期，或不设期限。文书没有列明的职业，按评估书写明的期限（不超过 3 年）或 3 年计算。
 - items 13、18（189.224(1)–(1B)、190.214(1)–(1B)）：邀请分数含伴侣加分、后因关系变化不再适用的，部长可以不要求达到邀请分数，但没有义务考虑。ES 写明仍须达到 qualifying score。item 29 自 2027-07-01 起把所引的 Part 6D.11 改为 Part 6D.8。
 - item 5（reg 2.26AC(6) degree）：澳洲学士学位不再要求至少 3 年全日制学习。
-- items 7–10、14–15：废止 189 的 New Zealand stream。本站没有这一通道。
+- items 7–10、14–15：废止 189 的 New Zealand stream，包括 item 1137(4E)–(4F) 该通道的签证费。本站没有这一通道，所用的 item 1137(3)–(4)、(4J)–(4K) 收费不变。
 - items 28、30：reg 2.29（priority skills requirement）、reg 2.30（州与领地分组）和新的 Schedule 6D。reg 2.26AC(4) 保留，同一 Part 只计分数最高的一项。新 item 6D71 只适用于 190 与 491，不再排除 distance education。
 - 2026-12-22 查 Federal Register 的 titles 接口（登记到 2026-12-21）：没有新的及格分、州分组、优先技能或职评有效期文书。LIN 19/210（SRC-201）仍有效。版本接口列出的 Compilation 294（2026-11-28 起）与 295（2026-12-05 起）由 SRC-560、SRC-600、SRC-601 和 F2026L01690 修订形成，本条例尚未并入合订本。
-- 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
+- 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，没有改任何收费；本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
+- 费用核实延到 2026-12-21（任务 258，2026-12-22 核对）：网站用到的 regs 2.12C、5.19、5.37 与 Sch 1 items 1113、1114B、1124B、1128、1129、1137、1138、1139、1214C、1220A，第 295 版（F2026C01333）与第 293 版逐条比对，只多出 SRC-600 的 onshore application charge。版本目录此后只有 F2026L01742；SRC-682 仍是第 2 版，SRC-683 仍是第 23 版。
+- 下一次年度调整是 2027-07-01（`auCharges.nextIndexation`，PD-681）：卷 4 Endnote 3 里签证申请费的年度修订，2017–2019 年和 2021–2026 年都在 7 月 1 日生效；调整的依据见 SRC-600 的 Explanatory Statement，入籍费见 SRC-217 p 1。
 
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html>
@@ -4454,7 +4527,7 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 ### SRC-700 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099
 
-现行登记列 F2016L01779 在效。PDF p 1 para 2(a)–(b) 将 155 和 157 列入 reg 2.12C(7)(a) 范围。p 2 Schedule items 1–2、5、7–10 为这两类申请列出七项附加费豁免。条款分别涉及官方出入境数据库、最近持临时签入境且此后未获永居、reg 2.05 指定条件的正式豁免、前澳大利亚公民、网上递交所需旅行证件、Migration Act s 48 和网上递交所需的既往签证类别。收费额见 SRC-680 vol 1 reg 2.12C(9)，签证基础费见 Sch 1 item 1128(2)。
+现行登记列 F2016L01779 在效，写明 2027-04-01 到期失效（“Due to sunset on”，PD-552）。PDF p 1 para 2(a)–(b) 将 155 和 157 列入 reg 2.12C(7)(a) 范围。p 2 Schedule items 1–2、5、7–10 为这两类申请列出七项附加费豁免。条款分别涉及官方出入境数据库、最近持临时签入境且此后未获永居、reg 2.05 指定条件的正式豁免、前澳大利亚公民、网上递交所需旅行证件、Migration Act s 48 和网上递交所需的既往签证类别。收费额见 SRC-680 vol 1 reg 2.12C(9)，签证基础费见 Sch 1 item 1128(2)。
 
 - `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf` → <https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf>
 - `policy-sources/2026-12-02-au-immi-16-099-register.html` → <https://www.legislation.gov.au/F2016L01779/latest/details>

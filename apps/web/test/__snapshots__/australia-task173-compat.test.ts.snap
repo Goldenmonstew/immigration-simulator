@@ -39,7 +39,7 @@ exports[`baseline au / task 173 engine, draft and share / Pacific combined lodge
 }
 `;
 
-exports[`baseline au / task 173 engine, draft and share / after verification day 1`] = `
+exports[`baseline au / task 173 engine, draft and share / after the first verification day 1`] = `
 {
   "direct, saved, shared, legacy": {
     "au.current-law-2026-11": [
@@ -68,7 +68,7 @@ exports[`baseline au / task 173 engine, draft and share / after verification day
       "AU-191 / AU-PIC-ESTABLISHMENT: UNKNOWN [189]",
       "AU-191 / AU-PIC-CHILDREN: UNKNOWN",
       "AU-191 / AU-RETURN-5010: UNKNOWN [12]",
-      "AU-191 / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2026-12-01, 2026-12-02, 135, 160, 260, 315, 515, 630, 1105] {budget}",
+      "AU-191 / AU-FEES-APPLICATION: MET [2026-07-01, 135, 160, 260, 315, 515, 630, 1105] {budget}",
     ],
   },
 }
@@ -138,41 +138,7 @@ exports[`baseline au / task 173 engine, draft and share / citizenship with no re
 
 exports[`baseline au / task 173 engine, draft and share / dated offshore standard partner answer 1`] = `
 {
-  "direct, saved, shared, legacy": {
-    "au.current-law-2026-11": [
-      "AU-PARTNER: UNKNOWN [100, 309, 801, 820]",
-      "AU-PARTNER / AU-grant-location: UNKNOWN",
-      "AU-PARTNER / AU-lodgement-s48: UNKNOWN [48]",
-      "AU-PARTNER / AU-PARTNER-relationship: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-evidence: UNKNOWN PD-213",
-      "AU-PARTNER / AU-PARTNER-sponsor-status: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-sponsorship-history: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-parent-visa: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-humanitarian-bar: UNKNOWN [204]",
-      "AU-PARTNER / AU-PARTNER-sponsor-offences: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-disclosure: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-sponsorship: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-location: UNKNOWN [309, 820]",
-      "AU-PARTNER / AU-PARTNER-onshore-status: MET [771]",
-      "AU-PARTNER / AU-PARTNER-temporary-stage: UNKNOWN [309, 820]",
-      "AU-PARTNER / AU-PARTNER-continuity: UNKNOWN [100, 801]",
-      "AU-PARTNER / AU-PARTNER-time: UNKNOWN {time}",
-      "AU-PARTNER / AU-PIC-PASSPORT: UNKNOWN",
-      "AU-PARTNER / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-PARTNER / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-PARTNER / AU-RETURN-5002: UNKNOWN [12]",
-      "AU-PARTNER / AU-PIC-HEALTH: UNKNOWN [4007, 86000]",
-      "AU-PARTNER / AU-PIC-POLICE: UNKNOWN [12, 17, 80]",
-      "AU-PARTNER / AU-PIC-SECURITY: UNKNOWN",
-      "AU-PARTNER / AU-PIC-DEBT: UNKNOWN",
-      "AU-PARTNER / AU-PIC-VALUES: UNKNOWN [18]",
-      "AU-PARTNER / AU-PIC-INTEGRITY: UNKNOWN",
-      "AU-PARTNER / AU-PIC-SETTLEMENT: UNKNOWN",
-      "AU-PARTNER / AU-PIC-CHILDREN: MET",
-      "AU-PARTNER / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2026-11-28, 2026-12-01, 2026-12-02, 300, 801, 1500, 2405, 2935, 4805, 5860, 9600, 11710] {budget}",
-    ],
-  },
-  "oldComparison": {
+  "direct, saved, shared, legacy, oldComparison": {
     "au.current-law-2026-11": [
       "AU-PARTNER: UNKNOWN [100, 309, 801, 820]",
       "AU-PARTNER / AU-grant-location: UNKNOWN",
@@ -245,41 +211,7 @@ exports[`baseline au / task 173 engine, draft and share / dated offshore standar
 
 exports[`baseline au / task 173 engine, draft and share / dated onshore standard partner answer 1`] = `
 {
-  "direct, saved, shared, legacy": {
-    "au.current-law-2026-11": [
-      "AU-PARTNER: UNKNOWN [100, 309, 801, 820]",
-      "AU-PARTNER / AU-grant-location: UNKNOWN",
-      "AU-PARTNER / AU-lodgement-s48: MET [48]",
-      "AU-PARTNER / AU-PARTNER-s48-documents: UNKNOWN [48]",
-      "AU-PARTNER / AU-regional-lock: UNKNOWN {time}",
-      "AU-PARTNER / AU-PARTNER-relationship: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-evidence: UNKNOWN PD-213",
-      "AU-PARTNER / AU-PARTNER-sponsor-status: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-sponsorship-history: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-parent-visa: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-humanitarian-bar: UNKNOWN [204]",
-      "AU-PARTNER / AU-PARTNER-sponsor-offences: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-disclosure: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-sponsorship: UNKNOWN",
-      "AU-PARTNER / AU-PARTNER-location: UNKNOWN [309, 820]",
-      "AU-PARTNER / AU-PARTNER-onshore-status: UNKNOWN PD-214 [2026-11-28, 600, 601, 651, 771, 820, 8503]",
-      "AU-PARTNER / AU-PARTNER-temporary-stage: UNKNOWN [309, 820]",
-      "AU-PARTNER / AU-PARTNER-continuity: UNKNOWN [100, 801]",
-      "AU-PARTNER / AU-PARTNER-time: UNKNOWN {time}",
-      "AU-PARTNER / AU-PIC-PASSPORT: UNKNOWN",
-      "AU-PARTNER / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-PARTNER / AU-PIC-HEALTH: UNKNOWN [4007, 86000]",
-      "AU-PARTNER / AU-PIC-POLICE: UNKNOWN [12, 17, 80]",
-      "AU-PARTNER / AU-PIC-SECURITY: UNKNOWN",
-      "AU-PARTNER / AU-PIC-DEBT: UNKNOWN",
-      "AU-PARTNER / AU-PIC-VALUES: UNKNOWN [18]",
-      "AU-PARTNER / AU-PIC-INTEGRITY: UNKNOWN",
-      "AU-PARTNER / AU-PIC-SETTLEMENT: UNKNOWN",
-      "AU-PARTNER / AU-PIC-CHILDREN: MET",
-      "AU-PARTNER / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2026-11-28, 2026-12-01, 2026-12-02, 300, 801, 1500, 2405, 2935, 4805, 5860, 9600, 11710, 13210] {budget}",
-    ],
-  },
-  "oldComparison": {
+  "direct, saved, shared, legacy, oldComparison": {
     "au.current-law-2026-11": [
       "AU-PARTNER: UNKNOWN [100, 309, 801, 820]",
       "AU-PARTNER / AU-grant-location: UNKNOWN",
@@ -352,7 +284,7 @@ exports[`baseline au / task 173 engine, draft and share / dated onshore standard
 
 exports[`baseline au / task 173 engine, draft and share / dated paper answer false 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct, saved, shared, legacy, oldComparison": {
     "au.current-law-2026-11": [
       "AU-RRV: UNKNOWN [155, 157]",
       "AU-RRV / AU-lodgement-s48: MET [48]",
@@ -367,25 +299,7 @@ exports[`baseline au / task 173 engine, draft and share / dated paper answer fal
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
       "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 2026-12-01, 2026-12-02, 16, 80, 99, 505, 1475] {budget}",
-    ],
-  },
-  "oldComparison": {
-    "au.current-law-2026-11": [
-      "AU-RRV: UNKNOWN [155, 157]",
-      "AU-RRV / AU-lodgement-s48: MET [48]",
-      "AU-RRV / AU-RRV-status: MET",
-      "AU-RRV / AU-RRV-valid-application: UNKNOWN",
-      "AU-RRV / AU-RRV-clearance: UNKNOWN",
-      "AU-RRV / AU-RRV-option-residence: UNKNOWN [155] {alternative}",
-      "AU-RRV / AU-RRV-option-ties: UNKNOWN PD-216 [155] {alternative}",
-      "AU-RRV / AU-RRV-option-family: UNKNOWN [155] {alternative}",
-      "AU-RRV / AU-RRV-option-short: UNKNOWN PD-216 [157] {alternative}",
-      "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
-      "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
-      "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
     ],
   },
   "restored": {
@@ -403,7 +317,7 @@ exports[`baseline au / task 173 engine, draft and share / dated paper answer fal
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
       "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 16, 80, 99, 505, 1475, 1555] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475, 1555] {budget}",
     ],
   },
 }
@@ -411,7 +325,7 @@ exports[`baseline au / task 173 engine, draft and share / dated paper answer fal
 
 exports[`baseline au / task 173 engine, draft and share / dated paper answer true 1`] = `
 {
-  "direct, saved, shared, legacy": {
+  "direct, saved, shared, legacy, oldComparison": {
     "au.current-law-2026-11": [
       "AU-RRV: UNKNOWN [155, 157]",
       "AU-RRV / AU-lodgement-s48: MET [48]",
@@ -426,25 +340,7 @@ exports[`baseline au / task 173 engine, draft and share / dated paper answer tru
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
       "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 2026-12-01, 2026-12-02, 16, 80, 99, 505, 1475] {budget}",
-    ],
-  },
-  "oldComparison": {
-    "au.current-law-2026-11": [
-      "AU-RRV: UNKNOWN [155, 157]",
-      "AU-RRV / AU-lodgement-s48: MET [48]",
-      "AU-RRV / AU-RRV-status: MET",
-      "AU-RRV / AU-RRV-valid-application: UNKNOWN",
-      "AU-RRV / AU-RRV-clearance: UNKNOWN",
-      "AU-RRV / AU-RRV-option-residence: UNKNOWN [155] {alternative}",
-      "AU-RRV / AU-RRV-option-ties: UNKNOWN PD-216 [155] {alternative}",
-      "AU-RRV / AU-RRV-option-family: UNKNOWN [155] {alternative}",
-      "AU-RRV / AU-RRV-option-short: UNKNOWN PD-216 [157] {alternative}",
-      "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
-      "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
-      "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
     ],
   },
   "restored": {
@@ -462,7 +358,7 @@ exports[`baseline au / task 173 engine, draft and share / dated paper answer tru
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
       "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
     ],
   },
 }
@@ -748,7 +644,7 @@ exports[`baseline au / task 173 engine, draft and share / day after old cutoff a
       "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
       "AU-CITIZENSHIP: NOT_MET",
       "AU-CITIZENSHIP / AU-CIT-branch: MET [21]",
       "AU-CITIZENSHIP / AU-CIT-pr: NOT_MET",
@@ -1214,7 +1110,7 @@ exports[`baseline au / task 173 engine, draft and share / legacy unversioned Aus
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
       "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
       "AU-CITIZENSHIP: NOT_MET",
       "AU-CITIZENSHIP / AU-CIT-branch: MET [21]",
       "AU-CITIZENSHIP / AU-CIT-pr: NOT_MET",
@@ -1522,7 +1418,7 @@ exports[`baseline au / task 173 engine, draft and share / missing fee answers on
       "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
       "AU-CITIZENSHIP: NOT_MET",
       "AU-CITIZENSHIP / AU-CIT-branch: MET [21]",
       "AU-CITIZENSHIP / AU-CIT-pr: NOT_MET",
@@ -1605,7 +1501,7 @@ exports[`baseline au / task 173 engine, draft and share / old authorised paper R
       "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
     ],
   },
 }
@@ -1627,7 +1523,7 @@ exports[`baseline au / task 173 engine, draft and share / old authorised paper R
       "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN PD-552 [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
     ],
   },
 }
@@ -1913,7 +1809,7 @@ exports[`baseline au / task 173 engine, draft and share / old cutoff across all 
       "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
       "AU-CITIZENSHIP: NOT_MET",
       "AU-CITIZENSHIP / AU-CIT-branch: MET [21]",
       "AU-CITIZENSHIP / AU-CIT-pr: NOT_MET",

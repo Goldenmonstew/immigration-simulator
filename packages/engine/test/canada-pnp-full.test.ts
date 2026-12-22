@@ -247,6 +247,16 @@ describe('provincial nominee class and Ontario Workforce Priority', () => {
       explanation: expect.stringContaining('2000'),
     });
   });
+  test('the Ontario fee has no end date and applies until the province changes it', () => {
+    expect(on(54, { filed: '2026-08-03' }).status).toBe('UNKNOWN');
+    for (const filed of ['2026-08-04', '2026-11-24', '2027-06-30']) {
+      expect(on(54, { filed }).status, filed).toBe('MET');
+      expect(on(54, { filed, feePaid: 1499 }).status, filed).toBe('NOT_MET');
+    }
+    expect(on(54, { filed: '2027-06-30' }).explanation).toMatch(
+      /现行申请费为 CAD 1500.*安省调整后按新费用/,
+    );
+  });
   test('recent graduate, statutory NOC mappings, obligatory licence, driver and trade exceptions', () => {
     const grad: Ontario['recentGraduate'] = {
       eligibleOntarioInstitution: true,

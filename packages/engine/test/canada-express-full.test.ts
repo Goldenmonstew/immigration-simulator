@@ -540,6 +540,42 @@ describe('Express Entry application, ranking and evidence', () => {
   });
 });
 
+// SRC-833, s. 3 of each category-based round, #252 to #461: not a member of the
+// class in Express Entry Instructions paragraph 2(d), the provincial nominees.
+test.each([
+  ['general', 'MET'],
+  ['program', 'MET'],
+  ['french', 'NOT_MET'],
+  ['occupation', 'NOT_MET'],
+  ['military', 'NOT_MET'],
+  ['other', 'NOT_MET'],
+] as const)(
+  'R32 a provincial nominee in a %s round is %s',
+  (category, status) => {
+    const round = {
+      ...complete.round!,
+      date: '2026-11-18',
+      category,
+      occupationCategory: 'stem' as const,
+      categoryExperience: [{ noc: '21301', months: 12 }],
+      roundSpecificRequirementsMet: true,
+      otherCategoryRequirementsConfirmed: true,
+    };
+    const french = { ...language, test: 'TEF Canada' as const };
+    const on = (id: 'CA-PNP' | 'CA-EE-FSW') =>
+      evaluateCanadaFull({
+        simulationDate,
+        express: { ...complete, french, invitation: undefined, round },
+        pnp: { mode: 'enhanced' },
+      })
+        .columns[0].pathways.find((p) => p.id === id)!
+        .checks.find((c) => c.id === 'CA-R32')!;
+    expect(on('CA-PNP').status).toBe(status);
+    // The same round stays open to the federal classes.
+    if (category !== 'military') expect(on('CA-EE-FSW').status).toBe('MET');
+  },
+);
+
 describe('Federal Skilled Worker', () => {
   test('R33 a calendar year, the weekly cap, continuous paid primary NOC', () => {
     const oneYear = { ...job, from: '2025-11-23' };
@@ -660,9 +696,24 @@ describe('Federal Skilled Worker', () => {
         funds: { ...funds, atIssuance: true, availableAtIssue: 44503 },
       }).status,
     ).toBe('NOT_MET');
-    expect(
-      rule('R38', { applicationDate: '2027-01-01', funds }).pendingDetails,
-    ).toContain('PD-248');
+    // The July 7, 2025 table has no end date: it applies until IRCC updates it.
+    const on = (applicationDate: string, availableAtApplication = 44504) =>
+      rule('R38', {
+        applicationDate,
+        funds: { ...funds, availableAtApplication },
+      });
+    expect(on('2025-07-06')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-248'],
+    });
+    for (const date of ['2025-07-07', '2026-12-31', '2027-01-01', '2028-06-30'])
+      expect([on(date).status, on(date, 44503).status], date).toEqual([
+        'MET',
+        'NOT_MET',
+      ]);
+    expect(on('2027-01-01').explanation).toContain(
+      'updated 2025-07-07, requires CAD 44504; a newer IRCC table',
+    );
     expect(rule('R39').status).toBe('MET');
     expect(rule('R39', { intendsOutsideQuebec: false }).status).toBe('NOT_MET');
   });
@@ -865,6 +916,51 @@ describe('Class-specific education, evidence and invitation versions', () => {
       }).status,
     ).toBe('NOT_MET');
   });
+  // SRC-833 covers the rounds through December 21, 2026. A later one held by
+  // the assessment date is judged on the figures entered, with a note (PD-246).
+  // The invitation period starts the day after a round, so R29 cannot be met
+  // by an application received on December 23 for a round held that day.
+  test.each([
+    ['2026-12-21', 'MET', 'MET', false, {}],
+    ['2026-12-22', 'MET', 'MET', true, {}],
+    ['2026-12-23', 'NOT_MET', 'MET', true, {}],
+    ['2026-12-24', 'UNKNOWN', 'UNKNOWN', false, {}],
+    [
+      '2026-12-22',
+      'MET',
+      'UNKNOWN',
+      true,
+      { cutoff: undefined, category: undefined },
+    ],
+  ] as const)(
+    'on December 23 a round held on %s: R29 %s, R30 and R32 %s (note: %s, blanks: %j)',
+    (date, invited, ranked, noted, blanks) => {
+      const { checks } = evaluateCanadaFull({
+        simulationDate: '2026-12-23',
+        dateOfBirth: '1992-01-01',
+        express: {
+          ...complete,
+          invitation: { date, program: 'CA-EE-FSW' },
+          applicationDate: '2026-12-23',
+          round: { ...complete.round!, date, confirmedCrs: 900, ...blanks },
+        },
+      }).columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!;
+      for (const [id, status] of [
+        ['CA-R29', invited],
+        ['CA-R30', ranked],
+        ['CA-R32', ranked],
+      ]) {
+        const check = checks.find((c) => c.id === id)!;
+        expect(check.status, id).toBe(status);
+        expect(
+          check.explanation.includes(
+            '本站核对到 2026-12-21，请对照这一轮的部长指令。',
+          ),
+          id,
+        ).toBe(noted);
+      }
+    },
+  );
   test('A future invitation cannot establish an exemption or qualified past work under the physician policy', () => {
     const invitation = { date: '2026-12-01', program: 'CA-EE-FSW' as const };
     expect(
@@ -980,8 +1076,8 @@ describe('Published EE categories under the November instructions', () => {
     ])
       expect(testMilitary({ ...military, ...missing }).status).toBe('NOT_MET');
   });
-  test('Moving simulation into the future cannot manufacture a published round or ITA', () => {
-    const future = '2028-01-05';
+  test('A round or ITA after the assessment date stays open, whatever is entered', () => {
+    const future = '2028-01-06';
     const express: ExpressAnswers = {
       ...complete,
       profileDate: '2027-12-01',
@@ -995,7 +1091,7 @@ describe('Published EE categories under the November instructions', () => {
       },
     };
     const result = evaluateCanadaFull({
-      simulationDate: future,
+      simulationDate: '2028-01-05',
       express,
     }).columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!;
     for (const id of ['CA-R29', 'CA-R30', 'CA-R32'])

@@ -309,14 +309,52 @@ describe('Québec PSTQ selection and federal filing', () => {
         officialContractAmount: 3957,
       }).status,
     ).toBe('MET');
-    expect(
-      check(62, { filed: '2027-01-01' }, undefined, '2027-01-01').status,
-    ).toBe('UNKNOWN');
+    // The scale runs to December 31, 2026. The 2027 one is not published
+    // (SRC-830, PD-680), so only an amount confirmed by the MII can decide.
+    const onDate = (filed: string, patch: Partial<QuebecAnswers> = {}) =>
+      check(62, { filed, ...patch }, undefined, '2027-01-02');
+    expect(onDate('2026-12-31').status).toBe('MET');
+    const unpublished = onDate('2027-01-01', { availableFunds: 100000 });
+    expect(unpublished).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-680'],
+    });
+    expect(unpublished.explanation).toContain('3.15%');
+    expect(unpublished.explanation).not.toMatch(/CAD/);
+    expect(unpublished.sources.map(({ srcId }) => srcId)).toContain('SRC-830');
+    expect(onDate('2027-01-01', { officialContractAmount: 3957 }).status).toBe(
+      'MET',
+    );
     expect(check(70, mixed).explanation).toContain('2146'); // 940 + 6 × 201.
     expect(check(70, { feePaid: 939 }).status).toBe('NOT_MET');
+  });
+  // SRC-830 p.1: 970 and 207 from January 1, 2027, by filing date.
+  test.each([
+    ['2026-12-31', 940, 'MET', 939],
+    ['2027-01-01', 970, 'MET', 969],
+    ['2027-12-31', 970, 'MET', 969],
+  ] as const)(
+    'the selection fee for an application filed on %s is CAD %i',
+    (filed, fee, met, short) => {
+      const paid = (feePaid: number, patch: Partial<QuebecAnswers> = {}) =>
+        check(70, { filed, feePaid, ...patch }, undefined, '2028-01-05');
+      expect(paid(fee).status).toBe(met);
+      expect(paid(short).status).toBe('NOT_MET');
+      const family = paid(fee, {
+        accompanyingPartner: true,
+        accompanyingMinorChildren: 1,
+      });
+      expect(family.status).toBe('NOT_MET');
+      expect(family.explanation).toContain(
+        // The applicant and two others.
+        String(fee === 940 ? 940 + 2 * 201 : 970 + 2 * 207),
+      );
+    },
+  );
+  test('the selection fee stays open for a year with no published table', () => {
     expect(
-      check(70, { filed: '2027-01-01' }, undefined, '2027-01-01').status,
-    ).toBe('UNKNOWN');
+      check(70, { filed: '2028-01-01' }, undefined, '2028-01-05'),
+    ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-258'] });
   });
   test('values attestation for every applicable person, dated deadline or formal exemption', () => {
     expect(check(63, { accompanyingPartner: true }).status).toBe('UNKNOWN');

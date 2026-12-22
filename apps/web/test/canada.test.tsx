@@ -418,6 +418,9 @@ test('an applying group stays applying when its details are cleared', () => {
 test('Quebec sponsored groups include the new group and the other labels match the form', () => {
   expect(t('ca.field.sponsoredGroups')).toContain('本次新增');
   expect(t('ca.field.sponsoredGroups', 'en')).toContain('this new');
+  // SRC-834 p.28: the total goes in, and the engine divides it by the term.
+  expect(t('ca.field.eligibleCanadianAssets')).toContain('总额');
+  expect(t('ca.field.eligibleCanadianAssets', 'en')).toContain('Total');
   expect(t('ca.option.applicationClass.family')).toBe('家庭类（Family Class）');
   expect(t('ca.option.applicationClass.family', 'en')).toBe('Family class');
   // Signing on any day but 1 January lists the signing year too.
@@ -1592,8 +1595,16 @@ test('policy conditions list pending details from later fee years and the time b
   const rules = ca.policy.rules[ca.policy.displayedRuleSets[0].id];
   const pending = (id: string) =>
     rules.find((rule) => rule.id === id)!.pendingDetails;
-  for (const id of ['CA-R27', 'CA-R28', 'CA-R80'])
+  for (const id of ['CA-R27', 'CA-R28', 'CA-R70', 'CA-R80'])
     expect(pending(id), id).toContain('PD-258');
+  // Québec's 2027 amounts are not published yet (SRC-830).
+  for (const id of ['CA-R62', 'CA-R78'])
+    expect(pending(id), id).toContain('PD-680');
+  // A sponsorship examined in a later year than it was filed, and assets
+  // divided by the years of the undertaking (SRC-834).
+  expect(pending('CA-R78')).toEqual(
+    expect.arrayContaining(['PD-682', 'PD-683']),
+  );
   expect(pending('CA-R02')).toEqual(
     expect.arrayContaining(['PD-089', 'PD-091']),
   );
@@ -1607,8 +1618,8 @@ test('the policy page lists Canadian routes, all conditions and only Canadian so
   expect(t('ca.policy.pageTitle', 'en')).toBe('Policy basis for Canada');
   const html = render(<CanadaPolicyPage />);
   expect(html.match(/data-pathway=/g)).toHaveLength(canadaGoals.length);
-  expect(html.match(/data-rule=/g)).toHaveLength(80);
-  for (let n = 1; n <= 80; n++)
+  expect(html.match(/data-rule=/g)).toHaveLength(81);
+  for (let n = 1; n <= 81; n++)
     expect(html).toContain(`data-rule="CA-R${String(n).padStart(2, '0')}"`);
   const listed = [...html.matchAll(/data-source="([^"]+)"/g)].map((m) => m[1]);
   expect(listed).toEqual(Object.keys(ca.policy.sourceUrls));
@@ -1616,11 +1627,28 @@ test('the policy page lists Canadian routes, all conditions and only Canadian so
   expect(listed).toContain('SRC-279');
   expect(listed).not.toContain('SRC-001');
   expect(listed).not.toContain('SRC-110');
-  expect(html.match(/data-policy-change=/g)).toHaveLength(3);
+  expect(html.match(/data-policy-change=/g)).toHaveLength(4);
   const english = render(<CanadaPolicyPage />, 'en');
   expect(english).toContain('Physical residency baseline');
   expect(english).toContain(t('ca.goal.CA-AIP', 'en'));
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'the changelog gives the 2027 Québec fees and the scales still to come in %s',
+  (locale) => {
+    const change = render(<CanadaPolicyPage />, locale)
+      .split('data-policy-change="2027-01-01"')[1]
+      .split('data-policy-change=')[0];
+    expect(change).toContain(t('ca.policy.quebecFeeChange', locale));
+    for (const amount of [970, 207, 346, 139])
+      expect(change).toContain(`CAD ${amount}`);
+    expect(change).toContain('3.15%');
+    expect(change).toContain('2026-12-31');
+    expect(change).toContain('PD-680');
+    expect(change).toContain('SRC-830');
+    expect(change).not.toMatch(/\{\w+\}/);
+  },
+);
 
 // review95-1 risk 3: a scenario link opens without replacing the draft on
 // this device, and result, edit and comparison links carry the scenario.
@@ -1770,6 +1798,46 @@ test('checks are grouped by kind and only requirements and time are gaps', () =>
     expect(html).toContain(t(key));
 });
 
+// SRC-831: the Ebola order is information, with its end date and both Gazette
+// pages, and goes once the order has ended.
+test.each(['zh-CN', 'en'] as const)(
+  'the result notes the Ebola visa suspension until its last day in %s',
+  (locale) => {
+    const on = (simulationDate: string) => {
+      const draft: CanadaDraft = {
+        ...ca.createDraft(),
+        completed: true,
+        simulationDate,
+        goals: ['CA-FAMILY', 'CA-CITIZENSHIP'],
+      };
+      const result = ca.run(draft, locale);
+      return {
+        family: result.columns[0].pathways.find(
+          ({ id }) => id === 'CA-FAMILY',
+        )!,
+        html: render(
+          <ResultView country={ca} result={result} draft={draft} />,
+          locale,
+        ),
+      };
+    };
+    const { family, html } = on('2027-02-25');
+    const note = family.checks.find(({ id }) => id === 'CA-R81')!;
+    expect(note.kind).toBe('information');
+    expect(gapRules(family).map(({ id }) => id)).not.toContain('CA-R81');
+    expect(html.split(note.title)).toHaveLength(2);
+    expect(html).toContain(note.explanation);
+    for (const page of [
+      '2026-06-13/html/order-decret-eng',
+      '2026-12-05/html/notice-avis-eng',
+    ])
+      expect(html).toContain(
+        `href="https://gazette.gc.ca/rp-pr/p1/2026/${page}.html"`,
+      );
+    expect(on('2027-02-26').html).not.toContain(note.title);
+  },
+);
+
 // Positional tables (by family size, years of work, adults and children)
 // are shown with labelled rows and columns, never as bare number lists.
 test.each(['zh-CN', 'en'] as const)(
@@ -1853,6 +1921,19 @@ test.each(['zh-CN', 'en'] as const)(
         [amount]: value,
       })),
     });
+    const fees = (year: string, first: number, other: number) => ({
+      [label('ca.policy.filingYear')]: year,
+      [label('ca.policy.firstPerson')]: first,
+      [label('ca.policy.otherPerson')]: other,
+    });
+    expect(shown('quebecSelectionFees')).toEqual([
+      fees('2026', 940, 201),
+      fees('2027', 970, 207),
+    ]);
+    expect(shown('familyQcFees')).toEqual([
+      fees('2026', 335, 135),
+      fees('2027', 346, 139),
+    ]);
     expect(
       (shown('familyQcIntakeSchedule') as Record<string, string>[])[0],
     ).toEqual({

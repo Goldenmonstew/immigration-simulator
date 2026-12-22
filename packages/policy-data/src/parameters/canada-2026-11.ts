@@ -51,10 +51,9 @@ export const canada2026_11 = {
   },
 } satisfies { asOf: string; values: Record<string, Parameter<number>> };
 
-// The last day the published fees, income and fund tables and invitation
-// rounds are confirmed for. Results for later dates stay open until these
-// amounts are reviewed, whatever the date of the last source check (`asOf`).
-export const caAmountsConfirmedThrough = '2026-11-23';
+// The last full day covered by the registered invitation rounds (SRC-833).
+// Results for later rounds say so and point to that round's instructions (PD-246).
+export const caRoundsRegisteredThrough = '2026-12-21';
 
 // Full assessment uses its own policy date; the time-only entry retains its original version.
 export const canadaFull2026_11 = {
@@ -158,6 +157,18 @@ export const canadaFull2026_11 = {
       ],
     },
 
+    // The Ebola order: permanent resident visas for people abroad who live in
+    // three countries. Each extension is a new order in the Canada Gazette.
+    ebolaVisaSuspension: {
+      value: { from: '2026-05-27', through: '2027-02-25' },
+      sources: [
+        { srcId: 'SRC-831', locator: 'Order P.C. 2026-500, ss. 2–6' },
+        {
+          srcId: 'SRC-831',
+          locator: 'Order No. 3, s. 1: section 7, effective period',
+        },
+      ],
+    },
     firstPrCardDays: {
       value: 180,
       sources: [{ srcId: 'SRC-261', locator: 'IRPR s.58(1)\u2013(2)' }],
@@ -229,6 +240,17 @@ export const canadaFull2026_11 = {
         {
           srcId: 'SRC-264',
           locator: '2026 Right of citizenship fee adjustment',
+        },
+      ],
+    },
+    // The only citizenship fee adjusted each March 31. Minors do not pay it.
+    citRightFeeThrough: {
+      value: '2027-03-30',
+      sources: [
+        {
+          srcId: 'SRC-832',
+          locator:
+            'Citizenship Program Fees: Annual Adjustments; Table 2, Right of Citizenship Fee, footnote 2',
         },
       ],
     },
@@ -379,12 +401,27 @@ export const canadaFull2026_11 = {
           locator:
             'Term of undertaking; form A-0546-GF: Dur\u00e9e de l\u2019engagement; Welcome and integration plan',
         },
+        {
+          srcId: 'SRC-834',
+          locator:
+            'GPI 3.1 §5.8: term by relationship and age (pp.18–19); §2: 3 to 18 years (p.7)',
+        },
       ],
     },
     familyIncomeTable: {
       value: [30526, 38002, 46720, 56724, 64336, 72560, 80784],
       sources: [
         { srcId: 'SRC-274', locator: 'IMM 1283: Federal Income Table, 2025' },
+      ],
+    },
+    // This table and the two funds tables carry no end date, and the law
+    // follows the latest low income cut-offs, whatever the year: each applies
+    // from its date until IRCC updates it (PD-248).
+    familyIncomePublished: {
+      value: '2025-07-29',
+      sources: [
+        { srcId: 'SRC-274', locator: 'IMM 1283: Page details, date modified' },
+        { srcId: 'SRC-261', locator: 'IRPR s.2: minimum necessary income' },
       ],
     },
     familyIncomeExtra: {
@@ -413,12 +450,22 @@ export const canadaFull2026_11 = {
         },
       ],
     },
+    // Québec fees go up every January 1. The rate on the filing date applies,
+    // as the fee goes in with the application (SRC-275, SRC-660).
     familyQcFees: {
-      value: { principal: 335, additional: 135 },
+      value: [
+        { from: '2026-01-01', to: '2026-12-31', first: 335, other: 135 },
+        { from: '2027-01-01', to: '2027-12-31', first: 346, other: 139 },
+      ],
       sources: [
         {
           srcId: 'SRC-275',
           locator: 'Spouse / dependent child: Paying the fees, January 1, 2026',
+        },
+        {
+          srcId: 'SRC-830',
+          locator:
+            'p.1, Demande d’engagement: premier ressortissant étranger; chaque autre',
         },
       ],
     },
@@ -707,6 +754,10 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-268',
           locator: 'ee-funds, How much money you need, July 7 2025 table',
         },
+        {
+          srcId: 'SRC-261',
+          locator: 'IRPR ss.2 (minimum necessary income), 76(1)(b)(i)',
+        },
       ],
     },
     atlanticWork: {
@@ -742,6 +793,7 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-270',
           locator: 'aip-funds, How much money you need, July 29 2025 table',
         },
+        { srcId: 'SRC-261', locator: 'IRPR s.87.3(2)(g)' },
       ],
     },
 
@@ -794,10 +846,17 @@ export const canadaFull2026_11 = {
         languageYears: 2,
         ecaYears: 5,
         postsecondaryYears: 1,
+        // The page gives no end date: the fees apply until Ontario changes them.
         gtaFee: 2000,
         outsideFee: 1500,
+        feesCheckedOn: '2026-12-22',
       },
       sources: [
+        {
+          srcId: 'SRC-272',
+          locator:
+            'OINP application process (272d, Updated 2026-10-20): Cost to apply (gtaFee, outsideFee)',
+        },
         {
           srcId: 'SRC-272',
           locator:
@@ -902,14 +961,46 @@ export const canadaFull2026_11 = {
         extraMinorSingle: 685,
         extraMinorCouple: 516,
         extraAdultCouple: 1845,
-        principalFee: 940,
-        memberFee: 201,
       },
       sources: [
         {
           srcId: 'SRC-273',
           locator:
-            'Financial self-sufficiency scale 2026 (quebec-funds.pdf), p.1; Applying: Paying the fees for examining an application',
+            'Financial self-sufficiency scale 2026 (quebec-funds.pdf), p.1',
+        },
+      ],
+    },
+    // The 2027 scale and sponsor income tables are not published yet, only the
+    // increase that applies to them (PD-680).
+    quebecScaleIncrease: {
+      value: { from: '2027-01-01', percent: 3.15 },
+      sources: [
+        {
+          srcId: 'SRC-830',
+          locator:
+            'Announcement, December 21, 2026: the increase also applies to the financial capacity scales',
+        },
+      ],
+    },
+    quebecSelectionFees: {
+      value: [
+        { from: '2026-01-01', to: '2026-12-31', first: 940, other: 201 },
+        { from: '2027-01-01', to: '2027-12-31', first: 970, other: 207 },
+      ],
+      sources: [
+        {
+          srcId: 'SRC-273',
+          locator: 'Applying: Paying the fees for examining an application',
+        },
+        {
+          srcId: 'SRC-830',
+          locator:
+            'p.1, Demande de sélection à titre permanent: Travailleur qualifié; Chaque membre de la famille',
+        },
+        {
+          srcId: 'SRC-660',
+          locator:
+            'GPI 3.9 §5.3: fees due when the application is filed (p.12)',
         },
       ],
     },

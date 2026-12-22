@@ -47,7 +47,8 @@ const qc: NonNullable<FamilyAnswers['province']> = {
   ownHouseholdSize: 1,
   sponsoredGroups: [{ adults: 1, children: 1 }],
   eligibleCanadianIncome: 29642,
-  eligibleCanadianAssets: 29131,
+  // 29,131 a year over 18 years, the longest term.
+  eligibleCanadianAssets: 524358,
   resourcesSustainable: true,
   intakeExemptionConfirmed: false,
   intakeCapacityConfirmed: true,
@@ -460,9 +461,25 @@ test('federal undertaking: only nested dependants trigger MNI and the higher eli
       federalIncome: { ...f.federalIncome, eligibleLastYearIncome: 89007 },
     }).status,
   ).toBe('NOT_MET');
-  expect(
-    inspect('76', { ...f, filingDate: '2027-01-01' }).pendingDetails,
-  ).toContain('PD-248');
+  // IMM 1283's 2025 table has no end date: it applies until IRCC updates it.
+  const on = (filingDate: string, eligibleLastYearIncome = 89008) =>
+    inspect('76', {
+      ...f,
+      filingDate,
+      federalIncome: { ...f.federalIncome, eligibleLastYearIncome },
+    });
+  const earlier = on('2025-07-28');
+  expect(earlier.status).toBe('UNKNOWN');
+  expect(earlier.pendingDetails).toContain('PD-248');
+  expect(earlier.explanation).not.toContain('CAD');
+  for (const date of ['2025-07-29', '2026-12-31', '2027-01-01', '2028-06-30'])
+    expect([on(date).status, on(date, 89007).status], date).toEqual([
+      'MET',
+      'NOT_MET',
+    ]);
+  expect(on('2027-01-01').explanation).toContain(
+    'updated 2025-07-29, requires CAD 89008; a newer IRCC table',
+  );
   expect(
     inspect(
       '76',
@@ -516,14 +533,8 @@ test('Québec undertaking, income tables, income-only base amount and separate s
       province: {
         ...qc,
         eligibleCanadianIncome: 29641,
-        eligibleCanadianAssets: 80000,
+        eligibleCanadianAssets: 2000000,
       },
-    }).status,
-  ).toBe('NOT_MET');
-  expect(
-    inspect('78', {
-      ...input,
-      province: { ...qc, eligibleCanadianAssets: 29130 },
     }).status,
   ).toBe('NOT_MET');
   // A = 29,642; B1 = 10,261; B2 = 38,450 + 10,107 + 2,823.
@@ -541,12 +552,125 @@ test('Québec undertaking, income tables, income-only base amount and separate s
       },
     }).explanation,
   ).toContain('91283');
-  expect(
+  // Tables A and B run to December 31, 2026; the 2027 ones are not published
+  // (SRC-830, PD-680).
+  const submitted = (submissionDate: string) =>
     inspect('78', {
       ...input,
-      province: { ...qc, submissionDate: '2027-01-01' },
-    }).status,
-  ).toBe('UNKNOWN');
+      province: { ...qc, submissionDate, eligibleCanadianIncome: 200000 },
+    });
+  expect(submitted('2026-12-31').status).toBe('MET');
+  const unpublished = submitted('2027-01-01');
+  expect(unpublished.status).toBe('UNKNOWN');
+  expect(unpublished.pendingDetails).toContain('PD-680');
+  expect(unpublished.explanation).toContain('3.15%');
+  expect(unpublished.explanation).not.toContain('58773');
+  expect(submitted('2026-12-31').pendingDetails).toBeUndefined();
+});
+// SRC-834: GPI 3.1 §6.3.4 (p.28) divides assets by the years of the undertaking,
+// three for a partner; §5.8 (pp.18–19) sets a child's by age at landing. Here
+// the income covers table A, and table B asks for 29,131 a year.
+test.each([
+  // A partner alone: three years.
+  ['spouse', 0, [], 3 * 29131 - 1, 'NOT_MET'],
+  ['spouse', 0, [], 3 * 29131, 'MET'],
+  // With a child under 16, ten years or until 18.
+  ['spouse', 1, ['2016-11-23'], 3 * 29131 - 1, 'NOT_MET'],
+  ['spouse', 1, ['2016-11-23'], 3 * 29131, 'UNKNOWN'],
+  ['spouse', 1, ['2016-11-23'], 10 * 29131 - 1, 'UNKNOWN'],
+  ['spouse', 1, ['2016-11-23'], 10 * 29131, 'MET'],
+  ['spouse', 1, ['2020-11-23'], 12 * 29131 - 1, 'UNKNOWN'],
+  ['spouse', 1, ['2020-11-23'], 12 * 29131, 'MET'],
+  // A date of birth is missing: up to 18 years.
+  ['spouse', 2, ['2016-11-23'], 18 * 29131 - 1, 'UNKNOWN'],
+  ['spouse', 2, ['2016-11-23'], 18 * 29131, 'MET'],
+  // A child of 20 alone: until 25, or three years on a later landing.
+  ['child', 0, [], 3 * 29131 - 1, 'NOT_MET'],
+  ['child', 0, [], 5 * 29131 - 1, 'UNKNOWN'],
+  ['child', 0, [], 5 * 29131, 'MET'],
+] as const)(
+  'Québec assets of a %s sponsor with %i others born %j: %i → %s',
+  (
+    relationship,
+    additionalPersons,
+    births,
+    eligibleCanadianAssets,
+    expected,
+  ) => {
+    const income = inspect(
+      '78',
+      {
+        quebec: true,
+        multigenerationalDependants: true,
+        relationship,
+        province: {
+          ...qc,
+          additionalPersons,
+          additionalSponsoredBirthDates: [...births],
+          eligibleCanadianAssets,
+        },
+      },
+      '2006-11-23',
+    );
+    expect(income.status).toBe(expected);
+    if (expected === 'UNKNOWN')
+      expect(income.pendingDetails).toEqual(['PD-255', 'PD-683']);
+  },
+);
+test('the Québec income result shows the assets a year', () => {
+  const income = (changes: FamilyAnswers['province']) =>
+    inspect('78', {
+      quebec: true,
+      multigenerationalDependants: true,
+      province: { ...qc, ...changes },
+    }).explanation;
+  expect(
+    income({ additionalPersons: 0, eligibleCanadianAssets: 100000 }),
+  ).toContain('Your assets over 3 years give CAD 33333 a year.');
+  expect(income({ eligibleCanadianAssets: 100000 })).toContain(
+    'CAD 33333 a year for the shortest possible term, 3 years, and CAD 5555 a year for the longest, 18 years.',
+  );
+  // Assets never count towards table A, so no term can help there.
+  expect(
+    income({ eligibleCanadianIncome: 29641, eligibleCanadianAssets: 100000 }),
+  ).not.toContain('PD-683');
+});
+// SRC-834: GPI 3.1 §6.3.4 (p.29) counts earlier undertakings at the amounts in
+// force at the examination, and art. 77 looks at the 12 months before it.
+test('the filing year’s Québec tables do not settle an application still undecided the next year', () => {
+  const income = (
+    simulationDate: string,
+    changes: FamilyAnswers['province'] = {},
+  ) =>
+    filedFamily(
+      {
+        quebec: true,
+        multigenerationalDependants: true,
+        province: {
+          ...qc,
+          submissionDate: '2026-12-31',
+          mifiDecision: 'pending',
+          ...changes,
+        },
+      },
+      undefined,
+      undefined,
+      simulationDate,
+    ).checks.find((c) => c.id === 'CA-R78')!;
+  const sameYear = income('2026-12-31');
+  expect(sameYear.status).toBe('MET');
+  expect(sameYear.explanation).toContain('审查跨年的，数额会变');
+  for (const mifiDecision of ['pending', undefined] as const)
+    expect(income('2027-01-01', { mifiDecision })).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-255', 'PD-682'],
+      explanation: expect.stringContaining('到 2027 年还没有决定'),
+    });
+  expect(income('2027-01-01', { mifiDecision: 'approved' }).status).toBe('MET');
+  // The amounts only go up, so an income short of 2026 is short of 2027 too.
+  expect(income('2027-01-01', { eligibleCanadianIncome: 29641 }).status).toBe(
+    'NOT_MET',
+  );
 });
 test('Québec intake separates schedule, actual capacity, exemptions and fees', () => {
   const phase = (p: FamilyAnswers['province']) => ({
@@ -589,9 +713,27 @@ test('Québec intake separates schedule, actual capacity, exemptions and fees', 
     inspect('80', phase({ applications: 2, additionalPersons: 0 })).explanation,
   ).toContain('670');
   expect(inspect('80', phase({ feesPaid: false })).status).toBe('NOT_MET');
-  const unpublished = inspect('80', phase({ submissionDate: '2027-01-01' }));
+  // SRC-830 p.1: 346 and 139 from January 1, 2027, by filing date.
+  for (const [submissionDate, first, total] of [
+    ['2026-12-31', '335', '470'],
+    ['2027-01-01', '346', '485'],
+    ['2027-12-31', '346', '485'],
+  ] as const) {
+    const fee = inspect('80', phase({ submissionDate }));
+    expect(fee.status, submissionDate).toBe('MET');
+    expect(fee.explanation).toContain(`CAD ${first}, plus`);
+    expect(fee.explanation).toContain(`Total CAD ${total}.`);
+  }
+  const unpublished = inspect('80', phase({ submissionDate: '2028-01-01' }));
+  expect(unpublished.status).toBe('UNKNOWN');
   expect(unpublished.pendingDetails).toContain('PD-258');
-  expect(unpublished.explanation).not.toContain('335');
+  expect(unpublished.explanation).not.toMatch(/CAD/);
+});
+
+test('the Ebola note leaves a met sponsorship met', () => {
+  const met = filedFamily({});
+  expect(met.checks.map(({ id }) => id)).toContain('CA-R81');
+  expect(met.status).toBe('MET');
 });
 
 test('sponsor conviction exception turns on jurisdiction and the fifth anniversary', () => {

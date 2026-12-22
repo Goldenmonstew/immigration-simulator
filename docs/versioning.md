@@ -64,6 +64,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 
 1. 打开报告里的地址，看多出来的是哪部修订法规、哪天生效，有没有改到我们引用的条文（引用了哪些见登记备注）。
 2. 改到了，按 §3 登记修订法规或新的合并版，再判断影响面。没改到，在登记备注写一句"有更新、不影响结论"，不用重抓快照。
+   - 澳大利亚的收费条款要当周处理：网站在下一次年度调整（`auCharges.nextIndexation`）之前一直按现行费率给结论，中途改动靠这里发现。没改到收费的，把 `auCharges.verifiedThrough` 后移到核对日。
 3. 两种情况都把该行的登记值改成报告里的现值，并更新说明。澳大利亚、日本的地址带起始日期，可以一起改成新的现行版日期，让值短一些。
 4. 明细写"取不到版本值"的，先在浏览器里打开地址：可能是官网改版，也可能是法规状态变了，正则不再匹配（例如爱尔兰的行政法规被废止、葡萄牙的法律第一次被修订）。按实际情况改地址、正则或登记值。
 
@@ -81,6 +82,9 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 希腊 | 移民法典、国籍法典、总统令与部长决定（SRC-086–088、350–363、370、375、378、379、671） | 政府公报只有各期原文，没有合并版；search.et.gr 的关联查询不全，移民法典（ΦΕΚ Α΄ 81/2023）名下没有列出已登记的 Α΄ 49/2024、17/2026、90/2026 | 在 search.et.gr 按法规编号检索之后的公报 | 每月 |
 | 希腊 | 法定最低工资（SRC-363） | 每年一份新的部长决定 | 同上 | 每年 3 月 |
 | 加拿大魁省 | 移民法规（SRC-278） | 登记的是公报原文；legisquebec.gouv.qc.ca 拒绝脚本访问（HTTP 403） | Gazette officielle du Québec 第 2 部分目录 | 每月 |
+| 加拿大魁省 | 下一年的费用、担保收入表与自足数额表（SRC-273、275、830） | 每年另发一份费用表；正式通知登在新一期公报 | [Gazette officielle du Québec 第 1 部分](https://www.publicationsduquebec.gouv.qc.ca/gazette-officielle/partie-1-avis-juridiques/)的 Avis d’indexation；2027 年的两张数额表见 PD-680 | 每年 12 月中旬至 1 月初 |
+| 加拿大 | 埃博拉暂停令的延期（SRC-831） | 每次延期另发一份修订令，登在新一期公报 | [Canada Gazette 第一部分](https://gazette.gc.ca/rp-pr/publications-eng.html)的移民部公告；现到 2027-02-25，延期就改 `ebolaVisaSuspension` | 2027 年 2 月，之后随新的截止日 |
+| 加拿大 | Express Entry 新轮次（SRC-833） | 每一两周就有一轮，放进每周核对会经常变红；没登记的轮次在网站上按已核对的指令给结论，新条件只能靠这里发现 | [轮次一览](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html)：逐轮看类别、最低分、并列时间和当轮指令，没有新条件就补登记并后移 `caRoundsRegisteredThrough`（PD-246）；有新条件的先改规则 | 每周 |
 | 马来西亚 | 联邦宪法修订与 Act 155（SRC-501–504） | lom.agc.gov.my 的修订表是 POST 请求返回的加密数据 | 浏览器打开 LOM 的联邦宪法页与 Act 155，看修订表和 A1752 是否生效 | 每月 |
 | 马来西亚 | 现有外籍人士怎么适用就业准证雇佣期上限的过渡规定（PD-700） | 内政部说另行公布，到 2026-12-22 没有查到 | [ESD 公告页](https://esd.imi.gov.my/portal/latest-news/announcement/)的新公告 | 每月 |
 | 爱尔兰 | ISD 的家庭团聚收入表（SRC-386、387，PD-331） | irishimmigration.ie 拒绝脚本访问；2027 年表还没看到，网站先按 Working Family Payment 限额推算 | 浏览器打开家庭团聚政策的收入表，看到 2027 年的就替换推算数 | 2027 年 1 月；此后每年 1 月 |
