@@ -271,6 +271,8 @@ export interface PtRenewalEvidence extends PtFamilyRenewalEvidence {
   /** AIMA's renewal payment proof under DL 85-B/2025 art. 2(2). */
   paymentProofIssuedOn?: IsoDate;
   receiptExtendedThrough?: IsoDate;
+  /** AIMA was processing the renewal the whole time between two cards. */
+  processedBetweenCards?: boolean;
   /** True when renewed/submitted after a card expiry under an accepted exception. */
   lateSubmissionAccepted?: boolean;
   residencePermitCancelled?: boolean;

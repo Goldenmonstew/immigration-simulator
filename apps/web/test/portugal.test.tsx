@@ -2665,6 +2665,110 @@ test('the residence routes ask for the renewal receipt once a temporary card has
   }
 });
 
+// Task 264: whether a longer gap between two cards may count depends on the
+// renewal being processed throughout, which nothing else in the form tells.
+test('the residence routes ask about the renewal between two cards only where it left a longer gap', () => {
+  const between = (patch: Partial<PortugalDraft> = {}): PortugalDraft => ({
+    ...pt.createDraft(),
+    step: 1,
+    simulationDate: '2026-12-22',
+    targets: ['permanent'],
+    route: 'cplp',
+    permits: [
+      { kind: 'temporary', from: '2018-01-01', to: '2025-08-01' },
+      { kind: 'temporary', from: '2026-10-01' },
+    ],
+    trips: [],
+    ...patch,
+  });
+  const cards = (to: string, next: string): Partial<PortugalDraft> => ({
+    permits: [
+      { kind: 'temporary', from: '2018-01-01', to },
+      { kind: 'temporary', from: next },
+    ],
+  });
+  const asked = (patch?: Partial<PortugalDraft>) =>
+    step(between(patch)).includes('id="pt-renewal-processedBetweenCards"');
+  for (const targets of [
+    ['permanent'],
+    ['long-term'],
+    ['naturalisation'],
+    ['investment'],
+    // The renewal step does not ask it.
+    ['permanent', 'renewal'],
+  ] satisfies PortugalDraft['targets'][])
+    expect(asked({ targets }), targets.join()).toBe(true);
+  expect(asked(cards('2025-06-30', '2026-04-17'))).toBe(true);
+  for (const patch of [
+    { targets: ['free-movement'] },
+    { targets: ['renewal'] },
+    { simulationDate: '2026-12-17' },
+    cards('2025-08-01', '2026-02-02'),
+    cards('2024-03-01', '2025-06-01'),
+    cards('2020-02-21', '2021-06-01'),
+    // The next card is still to come: the renewal receipt is asked instead.
+    cards('2025-08-01', '2027-01-10'),
+    // The form is not filled in yet.
+    { permits: undefined },
+    { permits: [{ kind: 'temporary', to: '2025-08-01' }] },
+  ] as Partial<PortugalDraft>[])
+    expect(asked(patch), JSON.stringify(patch)).toBe(false);
+
+  // The hint names the periods from the parameters.
+  for (const [locale, text] of [
+    ['zh-CN', '一般是 6 个月；2025-06-30 及以前到期的到 2026-04-15'],
+    [
+      'en',
+      'normally 6 months after a card ends, or 2026-04-15 for cards that ended by 2025-06-30',
+    ],
+  ] as const) {
+    const draft = between();
+    const html = render(
+      PortugalSimulatePage().props.children({
+        draft,
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    expect(html).toContain(text);
+    expect(html).toContain(t('pt.field.processedBetweenCards', locale));
+  }
+
+  // The answer reaches the assessment, a shared link and a comparison.
+  const years = (from: PortugalDraft) =>
+    pathway(from, 'PT-PERMANENT').checks.find(({ id }) => id === 'PT-B01')!;
+  const draft = (processedBetweenCards?: boolean) => ({
+    ...between({ renewal: { processedBetweenCards } }),
+    completed: true,
+  });
+  expect([undefined, true, false].map((x) => years(draft(x)).status)).toEqual([
+    'UNKNOWN',
+    'UNKNOWN',
+    'NOT_MET',
+  ]);
+  const link = decodeDraft(pt, encodeDraft(pt, draft(false)))!;
+  expect(link.renewal).toEqual({ processedBetweenCards: false });
+  const knobs = pt.whatif.initial(draft(true));
+  const moved = (simulationDate: string) =>
+    years(pt.whatif.apply(draft(true), { ...knobs, simulationDate })).status;
+  expect([moved('2026-12-17'), moved('2027-06-01')]).toEqual([
+    'NOT_MET',
+    'UNKNOWN',
+  ]);
+  // Without an answer, the list of what is missing asks for it.
+  const html = render(
+    <ResultView
+      country={pt}
+      result={pt.run(draft(), 'zh-CN')}
+      draft={draft()}
+    />,
+  );
+  expect(html).toContain(
+    '模拟日可能已经持临时居留许可满 5 年，要看旧卡到期后、新卡开始前续期是不是一直在办理，请在问卷里补答。',
+  );
+});
+
 // The summary of gaps shows only the first sentence of an explanation.
 test.each(['zh-CN', 'en'] as const)(
   'each open nationality requirement leads with a whole sentence on what is missing (%s)',

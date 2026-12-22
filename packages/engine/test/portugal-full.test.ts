@@ -2503,6 +2503,114 @@ describe('a lapsed card whose renewal is still being decided', () => {
   });
 });
 
+// Task 264: a card replaced only after the right of residence had run out.
+// Whether the gap may count depends on the renewal being processed throughout.
+describe('a longer gap between two cards', () => {
+  const [A02, B01, C01] = [
+    ['PT-NATURALISATION', 'A02'],
+    ['PT-PERMANENT', 'B01'],
+    ['PT-EU-LONG-TERM', 'C01'],
+  ] as const;
+  const gap = (
+    to: string,
+    next: string,
+    patch: Partial<PtFullRequest> = {},
+    from = '2019-12-01',
+  ): Partial<PtFullRequest> => ({
+    simulationDate: '2026-12-18',
+    route: 'cplp',
+    permits: [
+      { kind: 'temporary', from, to },
+      { kind: 'temporary', from: next },
+    ],
+    ...patch,
+  });
+  const answered = (
+    [path, rule]: typeof A02 | typeof B01 | typeof C01,
+    request: Partial<PtFullRequest>,
+  ) =>
+    [undefined, true, false].map((processedBetweenCards) =>
+      condition(path, rule, { ...request, renewal: { processedBetweenCards } }),
+    );
+  const asked = ['UNKNOWN', 'UNKNOWN', 'NOT_MET'];
+  const alike = (status: string) => [status, status, status];
+
+  test.each([
+    // The six months end on 2026-01-01, the longer time on 2026-04-15.
+    ['2025-07-01', '2026-01-02', '2026-12-18', alike('UNKNOWN')],
+    ['2025-07-01', '2026-01-03', '2026-12-18', asked],
+    ['2025-07-01', '2026-01-03', '2026-12-17', alike('NOT_MET')],
+    ['2025-06-30', '2026-04-16', '2026-12-18', alike('UNKNOWN')],
+    ['2025-06-30', '2026-04-17', '2026-12-18', asked],
+    ['2025-06-30', '2026-04-17', '2026-12-17', alike('NOT_MET')],
+    // Before the extensions of 2020: six months, and no question.
+    ['2020-02-21', '2023-01-01', '2026-12-18', alike('NOT_MET')],
+  ])(
+    'a card to %s and the next from %s, assessed on %s: %j without an answer, with yes and with no',
+    (to, next, simulationDate, statuses) => {
+      const request = gap(to, next, { simulationDate }, '2015-01-01');
+      for (const years of [B01, C01])
+        expect(answered(years, request).map((c) => c.status)).toEqual(statuses);
+    },
+  );
+
+  test('the seven years for nationality, also for an application already made', () => {
+    const statuses = (request: Partial<PtFullRequest>) =>
+      answered(A02, request).map((c) => c.status);
+    const long = ['2025-07-01', '2026-10-01'] as const;
+    expect(statuses(gap(...long))).toEqual(asked);
+    expect(
+      statuses(gap(...long, { pendingApplication: '2026-12-10' })),
+    ).toEqual(asked);
+    // Five years under the earlier law, applied for within the gap.
+    const earlier = {
+      pendingApplication: '2026-04-01',
+      residenceApplied: '2019-06-01',
+    };
+    expect(statuses(gap(...long, earlier))).toEqual(asked);
+  });
+
+  test('the question is raised only where the answer matters', () => {
+    // From 2019-03-01 the six months are enough for nationality, not for the
+    // five years without a break.
+    const request = gap('2025-07-01', '2026-10-01', {}, '2019-03-01');
+    const [open, , no] = answered(A02, request);
+    expect(open.status).toBe('UNKNOWN');
+    expect(open).toEqual(no);
+    for (const years of [B01, C01]) {
+      const [unanswered, yes, not] = answered(years, request);
+      expect(unanswered.explanation).toMatch(
+        /^You may already .*, depending on whether the renewal was being processed the whole time between your cards; please answer this in the questionnaire\. AIMA says a card stays valid in Portugal while its renewal is being processed, but not whether/,
+      );
+      expect(yes.explanation).toMatch(
+        /^You may already .*, depending on whether the time after a card ended counts\. AIMA says a card stays valid/,
+      );
+      expect(not.explanation).not.toContain('AIMA says');
+      for (const c of [unanswered, yes]) {
+        expect(c.pendingDetails).toContain('PD-433');
+        expect(c.sources.map(({ srcId }) => srcId)).toContain('SRC-845');
+      }
+    }
+    expectSameFigures(result({ ...request, locale: 'zh-CN' }), result(request));
+    // An earlier date later on is worth asking about too.
+    const later = gap('2025-07-01', '2026-10-01', {}, '2023-01-01');
+    expect(answered(B01, later).map((c) => c.explanation)).toEqual([
+      expect.stringContaining('It could be as early as 2028-01-02'),
+      expect.stringContaining('It could be as early as 2028-01-02'),
+      expect.not.stringContaining('It could be'),
+    ]);
+  });
+
+  test('a work posting left out of the absences keeps the question', () => {
+    const posting = { departed: '2024-01-10', returned: '2024-08-10' };
+    const request = gap('2025-07-01', '2026-10-01', {
+      trips: [posting],
+      longTerm: { acceptedWorkPostings: [posting] },
+    });
+    expect(answered(C01, request).map((c) => c.status)).toEqual(asked);
+  });
+});
+
 describe('E · ordinary temporary renewal', () => {
   const resources = {
     ...residence,

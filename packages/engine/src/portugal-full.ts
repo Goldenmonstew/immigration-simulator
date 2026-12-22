@@ -1,10 +1,12 @@
 import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryResult } from './country-result';
 import { evaluatePortugal } from './portugal';
+import type { PtPermit, PtRequest } from './portugal';
 import {
   cardUnderRenewal,
   fullContext,
   ptLapsedCard,
+  ptRenewedLate,
   time,
 } from './portugal-full-common';
 import { freeMovementResidence } from './portugal-full-free-movement';
@@ -32,20 +34,36 @@ export function evaluatePortugalFull(request: PtFullRequest): CountryResult {
       ? request.simulationDate
       : undefined);
   const timed = { ...request, pendingApplication: pending };
+  const late = ptRenewedLate(request);
+  const processed = request.renewal?.processedBetweenCards;
+  /** The time results, with a card whose renewal is still being decided. */
+  const timePathways = (req: PtRequest, card?: PtPermit) => {
+    const renewing = [...(card ? [card] : []), ...(processed ? late : [])];
+    const { pathways } = evaluatePortugal(req, renewing);
+    if (processed !== undefined || !late.length) return pathways;
+    // Without an answer, the question comes up only where it matters.
+    const asked = evaluatePortugal(req, renewing, late).pathways;
+    return pathways.map((path, i) =>
+      path.status === asked[i].status &&
+      path.possibleDate === asked[i].possibleDate
+        ? path
+        : asked[i],
+    );
+  };
   const renewal = ptLapsedCard(request) && cardUnderRenewal(request);
-  const [asOfNow, permanent, longTerm, investment] = evaluatePortugal(
+  const [asOfNow, permanent, longTerm, investment] = timePathways(
     timed,
     renewal?.card,
-  ).pathways;
+  );
   // An application already filed is judged on its filing day, so a later
   // receipt does not help it.
   const nationality =
     renewal && pending && pending < renewal.receipt
-      ? evaluatePortugal(timed).pathways[0]
+      ? timePathways(timed)[0]
       : asOfNow;
   const term = request.longTerm;
   const longTermTime = term?.acceptedWorkPostings?.length
-    ? evaluatePortugal(
+    ? timePathways(
         {
           ...request,
           trips: request.trips.filter(
@@ -58,7 +76,7 @@ export function evaluatePortugalFull(request: PtFullRequest): CountryResult {
           ),
         },
         renewal?.card,
-      ).pathways[2]
+      )[2]
     : longTerm;
   const permanentPath = permanentResidence(ctx, permanent);
   return {

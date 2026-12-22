@@ -78,8 +78,13 @@ export interface PtRequest {
 
 export type PtPathwayId =
   'PT-NATURALISATION' | 'PT-PERMANENT' | 'PT-EU-LONG-TERM' | 'PT-GOLDEN-VISA';
-export type PtPathway = PilotPathway<PtPathwayId>;
-export type PtResult = PilotResult<PtPathwayId>;
+export interface PtPathway extends PilotPathway<PtPathwayId> {
+  /** The first date met under an uncertain reading, up to the sure one. */
+  possibleDate?: IsoDate;
+}
+export interface PtResult extends PilotResult<PtPathwayId> {
+  pathways: PtPathway[];
+}
 
 const v = pt.values;
 const { expiredPermitRenewal, pendingRenewalCardFrom } =
@@ -117,15 +122,30 @@ const extended = (to: IsoDate) => to >= expiredFrom && to <= expiredUntil;
  * The last day of the right of residence after a temporary card ended on
  * `to`, with no renewal under way (SRC-126, SRC-546).
  */
-const residenceRightEnds = (to: IsoDate) =>
+export const ptResidenceRightEnds = (to: IsoDate) =>
   extended(to)
     ? v.residenceRightExtendedUntil.value
     : addMonths(to, v.residenceRightMonths.value);
 
+/** The day the first newer residence title starts. */
+export const ptNextTitle = (
+  permits: PtPermit[],
+  card: PtPermit,
+): IsoDate | undefined =>
+  permits
+    .filter((p) => p.kind !== 'visa' && p.from > card.from)
+    .map((p) => p.from)
+    .sort()[0];
+
 export function evaluatePortugal(
   req: PtRequest,
-  /** In the full model, a lapsed card AIMA is still deciding whether to renew. */
-  renewing?: PtPermit,
+  /**
+   * In the full model, the ended cards whose renewal AIMA is still deciding,
+   * or was until the next card.
+   */
+  renewing: PtPermit[] = [],
+  /** Cards that may belong there: the question has not been answered. */
+  asked: PtPermit[] = [],
 ): PtResult {
   const L = textFor(req);
   const sim = req.simulationDate;
@@ -178,12 +198,9 @@ export function evaluatePortugal(
     days.mark(byKind[permit.kind], permit.from, lastDay(permit));
     if (!permit.to || !TEMPORARY.includes(permit.kind)) continue;
     const from = addDays(permit.to, 1);
-    const kept = permit === renewing;
-    const right = kept ? end : residenceRightEnds(permit.to);
-    const next = req.permits
-      .filter((p) => p.kind !== 'visa' && p.from > permit.from)
-      .map((p) => p.from)
-      .sort()[0];
+    const kept = renewing.includes(permit) || asked.includes(permit);
+    const right = kept ? end : ptResidenceRightEnds(permit.to);
+    const next = ptNextTitle(req.permits, permit);
     const until = next ? earlier(addDays(next, -1), right) : right;
     // The first months need no such cut: a newer card's own run past them.
     const months = addMonths(permit.to, v.residenceRightMonths.value);
@@ -372,10 +389,15 @@ export function evaluatePortugal(
     const pds = [...new Set(facts.map(({ pending }) => pending))];
     return sentences(
       may +
-        L(
-          '，要看居留卡到期后的时间算不算',
-          ', depending on whether the time after a card ended counts',
-        ) +
+        (asked.length
+          ? L(
+              '，要看旧卡到期后、新卡开始前续期是不是一直在办理，请在问卷里补答',
+              ', depending on whether the renewal was being processed the whole time between your cards; please answer this in the questionnaire',
+            )
+          : L(
+              '，要看居留卡到期后的时间算不算',
+              ', depending on whether the time after a card ended counts',
+            )) +
         (also.length
           ? L(`（另外${also.join('；')}）`, ` (also ${also.join('; ')})`)
           : '') +
@@ -796,6 +818,7 @@ export function evaluatePortugal(
       pathways.push({
         ...common,
         status: met ? 'MET' : met === false ? 'NOT_MET' : 'UNKNOWN',
+        possibleDate: met === false ? possible : undefined,
         summary:
           euNote +
           L(
@@ -855,6 +878,7 @@ export function evaluatePortugal(
         ...common,
         status: newStatus,
         earliestDate: newStatus === 'UNKNOWN' ? undefined : earliest,
+        possibleDate: possible,
         summary:
           (pending
             ? L(
@@ -898,6 +922,7 @@ export function evaluatePortugal(
             : 'UNKNOWN',
         earliestDate:
           fallback && newStatus !== 'UNKNOWN' ? earliest : undefined,
+        possibleDate: showNew ? possible : undefined,
         summary:
           (law === 'unclear'
             ? L(
@@ -1152,6 +1177,7 @@ export function evaluatePortugal(
         title,
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
+        possibleDate: possible,
         summary:
           (grounds.length
             ? lapseSummary(
@@ -1492,6 +1518,7 @@ export function evaluatePortugal(
         title,
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
+        possibleDate: possible,
         summary:
           (open && grounds.length
             ? lapseSummary(

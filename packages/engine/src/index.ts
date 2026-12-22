@@ -144,6 +144,7 @@ export {
   ptLongTermProcedure,
   ptPermanentProcedure,
   ptRefugeeSponsorOnDate,
+  ptRenewedLate,
 } from './portugal-full-common';
 export type {
   PtFamilyRenewalEvidence,
