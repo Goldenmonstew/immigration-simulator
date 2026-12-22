@@ -1247,7 +1247,9 @@ describe('BD2 and BI stages', () => {
       term('residence', '2026-11-24'),
     ]) {
       expect(other.explanation).not.toContain('BD6.1');
-      expect(other.sources).toHaveLength(1);
+      expect(other.sources.slice(1)).toEqual([
+        { srcId: 'SRC-825', locator: 'BI5, p43' },
+      ]);
     }
   });
   it('locks prior age at BD2 and tests standard versus fast-track ownership', () => {

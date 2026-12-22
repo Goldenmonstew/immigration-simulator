@@ -1083,6 +1083,7 @@ function businessChecks(ctx: NzContext, a: BusinessAnswers): CountryCheck[] {
       ),
       [
         ...ref('BI2.1(a)(i)–(iii), BI2.5, BI2.10, BI4.1'),
+        ...source('SRC-825', 'BI5, p43'),
         ...(operating ? source('SRC-823', 'BD6.1(a), p5') : []),
       ],
       `申请居民签时须持有 Business Investor 工签，保留获批持股比例并亲自经营同一企业。收购额扣除地产。加速轨仍须总共经营 ${business.standardMonths} 个月并在随后 ${business.proofMonths} 个月内交证。${operating ? `工签获批后 ${business.operatingEvidenceMonths} 个月内还须证明（BD6.1(a)）：资本已合法转入；已按商业计划书（Business Proposal）所列价格（上下 ${business.priceTolerancePercent}%，且不低于 ${price}）买下目标企业，可以直接买，也可以通过新西兰实体买，该实体的股份须全由主申请人持有，或与同一申请的随行人共同持有；已取得所需的执业注册；已开始并亲自经营；企业有至少 ${business.employees} 个全职当量岗位，不计业主和家人。` : ''}`,

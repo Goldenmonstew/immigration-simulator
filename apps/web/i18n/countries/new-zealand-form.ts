@@ -526,6 +526,7 @@ export const nzFormZh = {
   'nz.h.fullTimeEmployees':
     '高级管理人员只填由你直接管理的全职员工（BD2.25(a)(ii)）。',
   'nz.h.targetAndDueDiligence': `目标企业不能是你或家人已经持有的，通过新西兰实体、信托、合伙或代持的也算（BD2.5(a)(viii)、BD9.85）；须有至少 ${employees} 个全职当量岗位，不计业主（BD2.5(a)(ii)）。`,
+  'nz.h.activeOwnershipMonths': `只计持有该企业 ${ownershipPercent}% 以上股权、全职参与日常经营的月份：BI2.5(a)、BI2.10(a) 要求自雇并参与日常经营，定义见 BD9.60、BD9.1（BI5）。`,
   'nz.h.currentFte': `每周至少 ${fullTimeHours} 小时的长期岗位算一个，长期兼职可以合并折算，合同工和临时工不算（BD9.35）。工签经营阶段不计业主和家人（BD6.1(a)(vii)）；居民申请的条文没有重复这一句，要靠他们的岗位才够 ${employees} 个的，请留空，显示待确认。`,
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
   'nz.h.timesActedAsPartner':
@@ -1389,6 +1390,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.h.fullTimeEmployees':
     'For a senior manager, enter only full-time employees under your direct management control (BD2.25(a)(ii)).',
   'nz.h.targetAndDueDiligence': `The nominated business must not already be owned by you or a family member, including through a New Zealand entity, a trust, a partnership or a nominee (BD2.5(a)(viii), BD9.85). It must have at least ${employees} full-time equivalent jobs, not counting its owners (BD2.5(a)(ii)).`,
+  'nz.h.activeOwnershipMonths': `Count only months in which you held ${ownershipPercent}% or more of the business and worked in it full time, taking part in its daily running: BI2.5(a) and BI2.10(a) require self-employment and active involvement, as defined in BD9.60 and BD9.1 (BI5).`,
   'nz.h.currentFte': `Count permanent jobs of at least ${fullTimeHours} hours a week; permanent part-time jobs can be combined, contract and casual roles do not count (BD9.35). At the work visa’s operating stage, owners and family members are not counted (BD6.1(a)(vii)). The resident visa instructions do not repeat this: if you need their jobs to reach ${employees}, leave this blank and it is shown as to be confirmed.`,
   'nz.h.monthsInWindow':
     'Count only months of this work inside the lookback period that do not overlap other entries.',

@@ -3720,7 +3720,8 @@ INZ 的修订通函（Amendment Circular）附修订后的条文全文。已生�
   - BD9.35（p11）：五个岗位指每周至少 30 小时的长期岗位；固定工时的长期兼职可以合并折算，合同工、临时工不算。
 - `policy-sources/2025-10-20-nz-inz-circular-2025-35.pdf` → <https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2025-35.pdf>（63 页，383,351 字节；页脚印刷页码比物理页序小 1）。2025-11-24 起生效（p2）。这是类别的首版，后来的改动见 SRC-823、SRC-824；引用的两条没有改过，与手册现行页 [BD2.1](https://opmanual.immigration.govt.nz/#/showid/88541)、[BD9.70](https://opmanual.immigration.govt.nz/#/showid/88450) 逐词比对，相同。
   - BD2.1(c)（p8）、BD9.70(a)（p60）：商业移民专员认为发工签会对新西兰移民或雇佣法律、政策的完整性，或国际声誉造成不可接受风险的，必须拒签。BD9.70(b)：商机由主业是协助非新西兰公民、非居民类签证持有人入境的人提供的，不会获批。只列了这一种情形，与积极投资者的 BN3.5(b) 不同。
-  - 居民签证的条文（BI1–BI5）没有这一条。工签期间更换目标企业（BD5.1(c)，p20）和变更经营的企业（BD7.1(e)，p24）有同样的规定，本项目不判断这两步。
+  - BI5（p43）写明 BD9 的定义同样用于居民签证，与手册现行页 [BI5](https://opmanual.immigration.govt.nz/#/showid/88432) 相同。所以 BI2.5(a)、BI2.10(a) 要求的 self-employed 按 BD9.60 理解：全职参与，持股 25% 以上。
+  - 居民签证的条文（BI1–BI5）没有不可接受风险这一条。工签期间更换目标企业（BD5.1(c)，p20）和变更经营的企业（BD7.1(e)，p24）有同样的规定，本项目不判断这两步。
 
 ## 希腊完整版来源登记（任务 88）
 

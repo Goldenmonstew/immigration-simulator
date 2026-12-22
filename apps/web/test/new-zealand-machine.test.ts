@@ -1480,6 +1480,10 @@ test.each(['zh-CN', 'en'] as const)(
       ],
       'experience-0-fullTimeEmployees': ['BD2.25(a)(ii)'],
       targetAndDueDiligence: ['BD2.5(a)(viii)', 'BD9.85'],
+      activeOwnershipMonths: [
+        en ? 'held 25% or more' : '25% 以上股权、全职参与日常经营',
+        'BI5',
+      ],
       currentFte: ['BD9.35', 'BD6.1(a)(vii)'],
     }))
       for (const text of texts) expect(hint(name), name).toContain(text);
