@@ -909,6 +909,12 @@ export const sourceUrls: Record<string, string> = {
     'https://www.congress.gov/101/statute/STATUTE-104/STATUTE-104-Pg4978.pdf',
   'SRC-820':
     'https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf',
+  'SRC-844':
+    'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/147',
+  'SRC-845':
+    'https://aima.gov.pt/pt/noticias/aima-reforca-transformacao-digital-com-novos-servicos-para-cidadaos-estrangeiros',
+  'SRC-846': 'https://api.et.gr/apiFEK/2/2026/7460/pdf',
+  'SRC-847': 'https://api.et.gr/apiFEK/1/2025/121/pdf',
 };
 
 export { sourcePages } from './source-pages';
