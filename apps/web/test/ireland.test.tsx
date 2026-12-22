@@ -44,7 +44,7 @@ import { decodeDraft, encodeDraft } from '../lib/share';
 import { draftStorage } from '../lib/storage';
 import {
   irelandFull2026_11,
-  irelandGeneralScheme2026,
+  irelandBill2026,
 } from '@uk-immigration/policy-data';
 
 vi.mock('next/navigation', async (importOriginal) => ({
@@ -633,10 +633,10 @@ test('the Ireland policy page lists pathways, conditions and only Irish sources'
   const { policy } = ie;
   expect(policy.pathways).toHaveLength(16);
   const rules = policy.rules['ie.current-law-2026-11'].map((rule) => rule.id);
-  const draftRules = policy.rules['ie.general-scheme-2026-09'].map(
+  const draftRules = policy.rules['ie.citizenship-bill-2026-12'].map(
     (rule) => rule.id,
   );
-  // Conditions the draft bill adds are listed only under its rule set.
+  // Conditions the Bill adds are listed only under its rule set.
   for (const id of IRELAND_CONDITION_IDS)
     if (id.startsWith('DRAFT-')) {
       expect(draftRules).toContain(`IE-${id}`);
@@ -2522,7 +2522,7 @@ test('review146-4: a hidden IRP registration date does not block the step', () =
   expect(ie.validateStep(naturalisation)[id]).toBeUndefined();
 });
 
-// Task 151: the draft bill column (General Scheme 2026, SRC-098).
+// Tasks 151 and 257: the Citizenship Bill column (No. 122 of 2026, SRC-826).
 const draftColumn = (draft: IrelandDraft, locale: 'zh-CN' | 'en' = 'zh-CN') =>
   ie.run(draft, locale).columns[1];
 const draftCheck = (route: { checks: { id: string; status: string }[] }, id: string) =>
@@ -2530,7 +2530,7 @@ const draftCheck = (route: { checks: { id: string; status: string }[] }, id: str
 const citizenshipField = (name: string) =>
   (topFields.citizenship as { fields: IrelandFields }).fields[name];
 
-test('task 151: the result has a current law column and a draft bill column, each worked out on its own', () => {
+test('task 151: the result has a current law column and a Bill column, each worked out on its own', () => {
   const spouse: IrelandDraft = {
     ...naturalisationDraft,
     pathways: ['IE-NATURALISATION', 'IE-SPOUSE', 'IE-STAMP5'],
@@ -2539,7 +2539,7 @@ test('task 151: the result has a current law column and a draft bill column, eac
   const result = ie.run(spouse, 'zh-CN');
   expect(result.columns.map(({ id }) => id)).toEqual([
     'ie.current-law-2026-11',
-    'ie.general-scheme-2026-09',
+    'ie.citizenship-bill-2026-12',
   ]);
   const [law, bill] = result.columns;
   expect(law.pathways.map(({ id }) => id)).toEqual([
@@ -2552,8 +2552,8 @@ test('task 151: the result has a current law column and a draft bill column, eac
     'IE-SPOUSE UNKNOWN',
     'IE-DRAFT-NOT-COVERED NOT_APPLICABLE',
   ]);
-  // Current law: met today. Draft: residence met today too (stamp from
-  // 2016), but the income, language and civics standards are not set.
+  // Current law: met today. Bill: residence met today too (stamp from
+  // 2016), but immigration history and the other standards are not set.
   expect(law.pathways[0]).toMatchObject({ status: 'MET', earliestDate: day });
   expect(bill.pathways[0]).toMatchObject({ timeStatus: 'MET', timeEarliestDate: day });
   expect(draftCheck(law.pathways[1], 'IE-SPOUSE-MARRIAGE')).toBe('MET');
@@ -2569,20 +2569,20 @@ test('task 151: the result has a current law column and a draft bill column, eac
   expect(html).toContain(t('policy.CURRENT_LAW'));
   expect(html).toContain(t('ie.result.draftBillNotice'));
   expect(html).toContain(t('ie.policy.rule.draftAbsences'));
-  expect(result.policyAsOf).toBe(irelandGeneralScheme2026.asOf);
+  expect(result.policyAsOf).toBe(irelandBill2026.asOf);
   expect(html).toContain(`dateTime="${result.policyAsOf}"`);
-  expect(html).toContain('id="ie.general-scheme-2026-09-heading"');
+  expect(html).toContain('id="ie.citizenship-bill-2026-12-heading"');
   const en = render(
     <ResultView country={ie} result={ie.run(spouse, 'en')} draft={spouse} />,
     'en',
   );
-  expect(en).toContain('Draft bill (General Scheme 2026, not law)');
+  expect(en).toContain('Citizenship Bill (No. 122 of 2026, not law)');
   expect(en).toContain(t('ie.result.draftBillNotice', 'en'));
 });
 
 test.each([
-  ['zh-CN', '本栏的时间预测假设现行法律下已获批的豁免同样适用于草案对应条件'],
-  ['en', 'This timing projection assumes the waiver granted under current law also applies to the corresponding draft conditions'],
+  ['zh-CN', '本栏的时间预测假设已获批的豁免也适用于法案改后的年限'],
+  ['en', 'This timing projection assumes a waiver already granted also covers the periods the Bill changes'],
 ] as const)('review151-2: the spouse waiver assumption is visible in the result and comparison in %s', (locale, wording) => {
   const draft: IrelandDraft = {
     ...naturalisationDraft,
@@ -2625,71 +2625,81 @@ test('task 151: the current law column is the same as assessing each pathway alo
     expect(conclusions(columns[0].pathways)).toEqual(
       conclusions(order.map((id) => alone.find((route) => route.id === id)!)),
     );
-    expect(columns[1].id).toBe('ie.general-scheme-2026-09');
+    expect(columns[1].id).toBe('ie.citizenship-bill-2026-12');
   }
 }, slow);
 
-test('task 151: the draft bill questions are asked only on the pathways that read them', () => {
-  const offence = citizenshipField('draftScheduleOffence');
-  const welfare = citizenshipField('draftWelfare');
+test('the Bill column’s debt question is asked only for ordinary naturalisation', () => {
   const debt = citizenshipField('draftStateDebt');
-  for (const field of [offence, welfare, debt])
-    expect(shownField(field, { pathways: ['IE-NATURALISATION'] })).toBe(true);
-  expect(shownField(offence, { pathways: ['IE-SPOUSE'] })).toBe(true);
-  // No self-sufficiency condition for spouses (Head 6).
-  expect(shownField(welfare, { pathways: ['IE-SPOUSE'] })).toBe(false);
-  expect(shownField(debt, { pathways: ['IE-SPOUSE'] })).toBe(false);
-  for (const field of [offence, welfare, debt])
-    expect(shownField(field, { pathways: ['IE-PROTECTION'] })).toBe(false);
-  const answers = {
-    draftScheduleOffence: false,
-    draftWelfare: 'within-limit',
-    draftStateDebt: true,
-  } as const;
+  expect(shownField(debt, { pathways: ['IE-NATURALISATION'] })).toBe(true);
+  // The Bill gives spouses no debt condition (s5).
+  for (const id of ['IE-SPOUSE', 'IE-PROTECTION'] as const)
+    expect(shownField(debt, { pathways: [id] })).toBe(false);
   const draft: IrelandDraft = {
     ...naturalisationDraft,
     draftSelfSufficiencyDate: day,
-    citizenship: { ...naturalisationDraft.citizenship, ...answers },
+    citizenship: { ...naturalisationDraft.citizenship, draftStateDebt: true },
   };
-  // Shared only while they are assessed.
+  // Shared only while it is assessed.
   expect(decodeDraft(ie, encodeDraft(ie, draft))).toEqual(draft);
   const spouseOnly = activeIrelandAnswers({ ...draft, pathways: ['IE-SPOUSE'] });
-  expect(spouseOnly.citizenship?.draftScheduleOffence).toBe(false);
-  expect(spouseOnly.citizenship?.draftWelfare).toBeUndefined();
   expect(spouseOnly.citizenship?.draftStateDebt).toBeUndefined();
   expect(spouseOnly.draftSelfSufficiencyDate).toBeUndefined();
   const other = activeIrelandAnswers({ ...draft, pathways: ['IE-STAMP5'] });
   expect(other.citizenship).toBeUndefined();
-  // They reach the draft column only.
-  const bill = draftColumn(draft).pathways[0];
-  expect(draftCheck(bill, 'IE-DRAFT-OFFENCES')).toBe('MET');
-  expect(draftCheck(bill, 'IE-DRAFT-WELFARE')).toBe('UNKNOWN');
-  expect(draftCheck(bill, 'IE-DRAFT-DEBTS')).toBe('NOT_MET');
-  expect(bill.status).toBe('NOT_MET');
+  // It reaches the Bill column only.
+  const explained = (owes: boolean | undefined) =>
+    draftColumn({
+      ...draft,
+      citizenship: { ...draft.citizenship, draftStateDebt: owes },
+    }).pathways[0].checks.find(({ id }) => id === 'IE-DRAFT-DEBTS')!;
+  expect(explained(false).status).toBe('MET');
+  expect(explained(true).status).toBe('UNKNOWN');
+  expect(explained(true).explanation).toContain('你答有');
+  expect(explained(undefined).explanation).not.toContain('你答有');
   expect(ie.run(draft, 'zh-CN').columns[0]).toEqual(
     ie.run(naturalisationDraft, 'zh-CN').columns[0],
   );
-  // A value outside the options is rejected like any other answer.
+  // A value of another type is rejected like any other answer.
   const bad = {
     ...draft,
-    citizenship: { ...draft.citizenship, draftWelfare: 'sometimes' },
+    citizenship: { ...draft.citizenship, draftStateDebt: 'sometimes' },
   } as never as IrelandDraft;
   expect(decodeDraft(ie, encodeDraft(ie, bad))).toBeUndefined();
 });
 
-test.each([
-  ['zh-CN', '草案未说明如何认定「犯过」，包括是否需要定罪'],
-  ['en', 'The draft leaves open how an offence is established, including whether a conviction is required'],
-] as const)('review151-2: the Schedule 1 question shows the pending standard in %s', (locale, wording) => {
-  const html = render(
-    IrelandSimulatePage().props.children({
-      draft: naturalisationDraft,
-      errors: {},
-      update: () => {},
-    }),
-    locale,
-  );
-  expect(html).toContain(wording);
+// Task 257: the Bill has no Schedule 1 condition and makes welfare one of the
+// factors the Minister may look at, so both questions are gone. Links and
+// saved drafts that still carry the answers open as if they had none.
+test('answers to the two dropped General Scheme questions are ignored', () => {
+  const old = {
+    ...naturalisationDraft,
+    draftSelfSufficiencyDate: day,
+    citizenship: {
+      ...naturalisationDraft.citizenship,
+      draftScheduleOffence: true,
+      draftWelfare: 'over-limit',
+    },
+  } as never as IrelandDraft;
+  // As an earlier version stored and shared them.
+  const link = Buffer.from(
+    JSON.stringify({ country: 'ie', v: 1, draft: old }),
+  ).toString('base64url');
+  const storage = new Map([['ie-immigration-draft-v1', JSON.stringify(old)]]);
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, json: string) => storage.set(key, json),
+  });
+  try {
+    for (const page of [readPageResult(ie, 'en', link), readPageResult(ie, 'en')]) {
+      expect(page.result).toEqual(ie.run(naturalisationDraft, 'en'));
+      expect(activeIrelandAnswers(page.draft!)).toEqual(
+        activeIrelandAnswers(naturalisationDraft),
+      );
+    }
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 test('task 151: an old link without the new answers keeps its current law result and leaves them to be confirmed', () => {
@@ -2702,7 +2712,7 @@ test('task 151: an old link without the new answers keeps its current law result
     earliestDate: day,
   });
   const bill = page.result!.columns[1].pathways[0];
-  for (const id of ['IE-DRAFT-OFFENCES', 'IE-DRAFT-WELFARE', 'IE-DRAFT-DEBTS'])
+  for (const id of ['IE-DRAFT-IMMIGRATION-HISTORY', 'IE-DRAFT-RESOURCES', 'IE-DRAFT-DEBTS'])
     expect(draftCheck(bill, id)).toBe('UNKNOWN');
   expect(bill.pendingDetails).toEqual(
     expect.arrayContaining(['PD-490', 'PD-493', 'PD-494', 'PD-495']),
@@ -2756,7 +2766,7 @@ test('task 151: the comparison updates both columns', () => {
   const later = ie.whatif.apply(draft, { ...knobs, simulationDate: '2028-11-23' });
   const before = ie.run(draft, 'zh-CN');
   const after = ie.run(later, 'zh-CN');
-  expect(before.policyAsOf).toBe(irelandGeneralScheme2026.asOf);
+  expect(before.policyAsOf).toBe(irelandBill2026.asOf);
   expect(after.policyAsOf).toBe(before.policyAsOf);
   expect(render(<WhatIfView country={ie} draft={draft} />)).toContain(`dateTime="${before.policyAsOf}"`);
   expect(after.columns.map(({ id }) => id)).toEqual(
@@ -2806,14 +2816,14 @@ function changeIrelandQuestion(draft: IrelandDraft, id: string, value: string) {
   return next;
 }
 
-test('review151-3: changing the filing date on the first questionnaire step clears dated answers from the saved result and share', () => {
+test('review151-3: changing the filing date on the first questionnaire step clears the dated debt answer from the saved result and share', () => {
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, json: string) => storage.set(key, json),
   });
   try {
-    const assess = (draft: IrelandDraft, welfare: string, debt: string) => {
+    const assess = (draft: IrelandDraft, debt: string) => {
       draftStorage(ie, { ...draft, completed: true });
       const local = readPageResult(ie, 'en');
       const shared = readPageResult(ie, 'en', encodeDraft(ie, local.draft!));
@@ -2827,50 +2837,43 @@ test('review151-3: changing the filing date on the first questionnaire step clea
           'en',
         ).columns[0],
       );
-      expect(draftCheck(bill.pathways[0], 'IE-DRAFT-WELFARE')).toBe(welfare);
       expect(draftCheck(bill.pathways[0], 'IE-DRAFT-DEBTS')).toBe(debt);
-      expect(draftCheck(bill.pathways[0], 'IE-DRAFT-OFFENCES')).toBe('MET');
     };
-    const answer = (draft: IrelandDraft, name: string, value: string) =>
+    const answer = (draft: IrelandDraft, value: string) =>
       changeIrelandQuestion(
         { ...draft, step: 2 },
-        `ie-citizenship-${name}`,
+        'ie-citizenship-draftStateDebt',
         value,
       );
-    let draft = answer(naturalisationDraft, 'draftScheduleOffence', 'no');
-    draft = answer(draft, 'draftWelfare', 'none');
-    draft = answer(draft, 'draftStateDebt', 'yes');
-    assess(draft, 'MET', 'NOT_MET');
+    let draft = answer(naturalisationDraft, 'no');
+    assess(draft, 'MET');
 
     draft = changeIrelandQuestion(
       { ...draft, step: 0 },
       'ie-simulationDate',
       '2024-11-23',
     );
-    expect(draft.citizenship?.draftWelfare).toBeUndefined();
     expect(draft.citizenship?.draftStateDebt).toBeUndefined();
-    assess(draft, 'UNKNOWN', 'UNKNOWN');
+    assess(draft, 'UNKNOWN');
 
-    draft = answer(draft, 'draftStateDebt', 'no');
-    assess(draft, 'UNKNOWN', 'MET');
+    draft = answer(draft, 'no');
+    assess(draft, 'MET');
   } finally {
     vi.unstubAllGlobals();
   }
 });
 
 test.each([
-  ['matching', day, 'MET', 'NOT_MET'],
-  ['mismatched', '2024-11-23', 'UNKNOWN', 'UNKNOWN'],
-  ['legacy', undefined, 'UNKNOWN', 'UNKNOWN'],
-] as const)('review151-3: draft and share readback with %s answer dates', (_case, answerDate, welfare, debt) => {
+  ['matching', day, 'MET'],
+  ['mismatched', '2024-11-23', 'UNKNOWN'],
+  ['legacy', undefined, 'UNKNOWN'],
+] as const)('review151-3: draft and share readback with %s answer dates', (_case, answerDate, debt) => {
   const draft = {
     ...naturalisationDraft,
     draftSelfSufficiencyDate: answerDate,
     citizenship: {
       ...naturalisationDraft.citizenship,
-      draftScheduleOffence: true,
-      draftWelfare: 'none',
-      draftStateDebt: true,
+      draftStateDebt: false,
     },
   };
   const storage = new Map([['ie-immigration-draft-v1', JSON.stringify(draft)]]);
@@ -2892,30 +2895,25 @@ test.each([
     );
     const [law, bill] = local.result!.columns;
     expect(law).toEqual(ie.run(naturalisationDraft, 'en').columns[0]);
-    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-WELFARE')).toBe(welfare);
     expect(draftCheck(bill.pathways[0], 'IE-DRAFT-DEBTS')).toBe(debt);
-    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-OFFENCES')).toBe('NOT_MET');
   } finally {
     vi.unstubAllGlobals();
   }
 });
 
-test('review151-2: an ordinary naturalisation comparison only shares welfare and debt answers for their original filing date', () => {
+test('review151-2: an ordinary naturalisation comparison only shares the debt answer for its original filing date', () => {
   const draft: IrelandDraft = {
     ...naturalisationDraft,
     draftSelfSufficiencyDate: day,
     trips: [{ departed: '2023-07-01', returned: '2023-07-12' }],
     citizenship: {
       ...naturalisationDraft.citizenship,
-      draftScheduleOffence: false,
-      draftWelfare: 'none',
-      draftStateDebt: true,
+      draftStateDebt: false,
     },
   };
   const knobs = ie.whatif.initial(draft);
   const before = ie.run(draft, 'en').columns[1].pathways[0];
-  expect(draftCheck(before, 'IE-DRAFT-WELFARE')).toBe('MET');
-  expect(draftCheck(before, 'IE-DRAFT-DEBTS')).toBe('NOT_MET');
+  expect(draftCheck(before, 'IE-DRAFT-DEBTS')).toBe('MET');
 
   for (const simulationDate of ['2024-11-23', day]) {
     const settings = { ...knobs, simulationDate, noTrips: simulationDate === day };
@@ -2930,35 +2928,38 @@ test('review151-2: an ordinary naturalisation comparison only shares welfare and
     expect(shared.draft?.simulationDate).toBe(simulationDate);
     expect(shared.result).toEqual(preview.result);
     const changedDate = simulationDate !== day;
-    expect(shared.draft?.citizenship?.draftWelfare).toBe(changedDate ? undefined : 'none');
-    expect(shared.draft?.citizenship?.draftStateDebt).toBe(changedDate ? undefined : true);
+    expect(shared.draft?.citizenship?.draftStateDebt).toBe(changedDate ? undefined : false);
     const [law, bill] = shared.result!.columns;
-    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-WELFARE')).toBe(changedDate ? 'UNKNOWN' : 'MET');
-    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-DEBTS')).toBe(changedDate ? 'UNKNOWN' : 'NOT_MET');
-    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-OFFENCES')).toBe('MET');
+    expect(draftCheck(bill.pathways[0], 'IE-DRAFT-DEBTS')).toBe(changedDate ? 'UNKNOWN' : 'MET');
     // The previous comparison used the same inputs with only the knobs applied.
     expect(law).toEqual(ie.run({ ...draft, simulationDate, trips: after.trips }, 'en').columns[0]);
   }
   expect(ie.whatif.apply(draft, knobs)).toEqual(activeIrelandAnswers(draft));
 });
 
-test('task 151: the policy page shows the draft rule set, its sources and the change', () => {
+test('the policy page shows the Bill’s rule set, its sources and the changes', () => {
   const { policy } = ie;
   expect(policy.displayedRuleSets.map(({ id, kind, status }) => `${id} ${kind} ${status}`)).toEqual([
     'ie.current-law-2026-11 LAW CURRENT_LAW',
-    'ie.general-scheme-2026-09 ANNOUNCED ANNOUNCED_NOT_IN_FORCE',
+    'ie.citizenship-bill-2026-12 ANNOUNCED ANNOUNCED_NOT_IN_FORCE',
   ]);
   expect(policy.ruleSets[1]).not.toHaveProperty('effectiveFrom');
-  expect(policy.parameters['ie.general-scheme-2026-09'].values.continuousYears.value).toBe(2);
-  expect(policy.changelog.map(({ title }) => title)).toContain(
-    t('ie.policy.change.generalScheme'),
-  );
-  expect(policy.sourceUrls['SRC-098']).toBeDefined();
+  expect(policy.parameters['ie.citizenship-bill-2026-12'].values.continuousYears.value).toBe(2);
+  // The General Scheme stays in the changelog; the Bill has its own entry.
+  expect(
+    policy.changelog
+      .filter(({ title }) =>
+        [t('ie.policy.change.generalScheme'), t('ie.policy.change.citizenshipBill')].includes(title),
+      )
+      .map(({ date }) => date),
+  ).toEqual(['2026-09-21', '2026-12-14']);
   for (const locale of ['zh-CN', 'en'] as const) {
     const html = render(<IrelandPolicyPage />, locale);
     expect(html).toContain(t('ie.policy.draftTitle', locale));
     expect(html).toContain(t('ie.policy.change.generalScheme', locale));
-    expect(html).toContain('data-source="SRC-098"');
+    expect(html).toContain(t('ie.policy.change.citizenshipBillSummary', locale));
+    for (const id of ['SRC-098', 'SRC-826', 'SRC-827'])
+      expect(html).toContain(`data-source="${id}"`);
   }
 });
 
@@ -2970,8 +2971,8 @@ storedReadbackCases(ie, () => structuredClone(naturalisationDraft), {
   'a pathway is unknown': (draft) => {
     draft.pathways = ['IE-X'];
   },
-  'a draft bill answer is outside its options': (draft) => {
-    (draft.citizenship as Record<string, unknown>).draftWelfare = 'sometimes';
+  'the Bill’s debt answer is not yes or no': (draft) => {
+    (draft.citizenship as Record<string, unknown>).draftStateDebt = 'sometimes';
   },
 });
 

@@ -297,16 +297,8 @@ export const citizenshipSections = {
       { paths: ['IE-SPOUSE'] },
     ),
   },
-  // Read only by the 2026 draft bill column (SRC-098 Heads 5–6).
+  // Read only by the 2026 Bill column (SRC-826 s4(a)(iv)).
   natDraftBill: {
-    draftScheduleOffence: bool({
-      hint: 'draftScheduleOffence',
-      paths: ['IE-NATURALISATION', 'IE-SPOUSE'],
-    }),
-    draftWelfare: choice(['none', 'within-limit', 'over-limit'], {
-      hint: 'draftWelfare',
-      paths: ['IE-NATURALISATION'],
-    }),
     draftStateDebt: bool({
       hint: 'draftStateDebt',
       paths: ['IE-NATURALISATION'],

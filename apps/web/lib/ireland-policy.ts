@@ -8,8 +8,8 @@ import {
 } from '@uk-immigration/engine';
 import {
   ireland2026_11,
+  irelandBill2026,
   irelandFull2026_11,
-  irelandGeneralScheme2026,
   irelandLtrTimelineSources,
   type SourceRef,
 } from '@uk-immigration/policy-data';
@@ -30,7 +30,7 @@ const ruleSetId = set.id;
 const draftRuleSetId = draftSet.id;
 const time = ireland2026_11.values;
 const full = irelandFull2026_11;
-const scheme = irelandGeneralScheme2026.values;
+const bill = irelandBill2026.values;
 
 // Pending details each condition can show in results (task 89 report,
 // docs/pending-details.md and the engine's checks; a test keeps them in step).
@@ -174,48 +174,40 @@ const timeRules: [string, readonly SourceRef[], string[]][] = [
   ],
 ];
 
-// The draft bill's time checks: its periods, s15C unchanged (PD-491) and
-// the s16A exclusions it adds (Head 9, PD-496).
+// The Bill's time checks: its periods, s15C's days for the whole two years
+// and the s16A exclusions it adds (PD-496).
 const draftTimeRules: typeof timeRules = [
   [
     'NAT-CONTINUOUS',
     [
-      ...scheme.continuousYears.sources,
+      ...bill.continuousYears.sources,
       { srcId: 'SRC-091', locator: 's16A(1) (p26)' },
-      {
-        srcId: 'SRC-098',
-        locator: 'General Scheme Head 9 subhead 1(b): new s16A(1)(e)–(k) (p18–p19)',
-      },
+      { srcId: 'SRC-826', locator: 's9(c): new s16A(1)(e)–(g) (p12)' },
     ],
     ['PD-114', 'PD-321', 'PD-490', 'PD-496'],
   ],
   [
     'NAT-ABSENCES',
-    [
-      ...scheme.continuousYears.sources,
-      ...time.absenceDays.sources,
-      ...time.exceptionalDays.sources,
-    ],
-    ['PD-491'],
+    [...bill.absenceDays.sources, ...bill.exceptionalDays.sources],
+    ['PD-111'],
   ],
   [
     'NAT-PRIOR',
-    [...scheme.priorWindowYears.sources, ...scheme.priorResidenceDays.sources],
+    [...bill.priorWindowYears.sources, ...bill.priorResidenceDays.sources],
     ['PD-112', 'PD-113', 'PD-114', 'PD-492'],
   ],
   [
     'SPOUSE-MARRIAGE',
-    scheme.marriageYears.sources,
+    bill.marriageYears.sources,
     [],
   ],
 ];
 const draftPending: Record<string, string[]> = {
-  'DRAFT-INCOME': ['PD-493'],
-  'DRAFT-WELFARE': ['PD-493'],
-  'DRAFT-DEBTS': ['PD-493'],
-  'DRAFT-OFFENCES': ['PD-495'],
-  'DRAFT-LANGUAGE': ['PD-494'],
-  'DRAFT-CIVICS': ['PD-494'],
+  'DRAFT-IMMIGRATION-HISTORY': ['PD-495'],
+  'DRAFT-RESOURCES': ['PD-490', 'PD-493'],
+  'DRAFT-DEBTS': ['PD-490'],
+  'DRAFT-LANGUAGE': ['PD-490', 'PD-494'],
+  'DRAFT-CIVICS': ['PD-490', 'PD-494'],
   'DRAFT-COMMENCEMENT': ['PD-490'],
 };
 const isDraftCondition = (id: string) => id.startsWith('DRAFT-');
@@ -326,7 +318,8 @@ function change(
     | 'family2025'
     | 'registrationFee'
     | 'minor'
-    | 'generalScheme',
+    | 'generalScheme'
+    | 'citizenshipBill',
   sources: readonly SourceRef[],
 ) {
   return {
@@ -353,9 +346,9 @@ export const irelandPolicy = withPolicySources({
       values: parameters,
     },
     [draftRuleSetId]: {
-      asOf: irelandGeneralScheme2026.asOf,
+      asOf: irelandBill2026.asOf,
       ruleSetId: draftRuleSetId,
-      values: scheme,
+      values: bill,
     },
   },
   rules: { [ruleSetId]: irelandRules, [draftRuleSetId]: irelandDraftRules },
@@ -379,9 +372,15 @@ export const irelandPolicy = withPolicySources({
       'minor',
       full.naturalisation.minor.sources,
     ),
-    change(scheme.publishedOn.value, 'generalScheme', [
-      ...scheme.publishedOn.sources,
-      ...time.draftBill.sources,
+    change(
+      bill.generalSchemePublishedOn.value,
+      'generalScheme',
+      bill.generalSchemePublishedOn.sources,
+    ),
+    change(bill.stage.value.introducedOn, 'citizenshipBill', [
+      { srcId: 'SRC-826', locator: 'ss4–9 (pp7–12)' },
+      ...irelandCondition('DRAFT-COMMENCEMENT').sources,
+      ...bill.stage.sources,
     ]),
   ],
 });

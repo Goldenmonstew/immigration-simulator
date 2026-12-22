@@ -1,4 +1,7 @@
-import { irelandFull2026_11 } from '@uk-immigration/policy-data/ireland';
+import {
+  irelandBill2026,
+  irelandFull2026_11,
+} from '@uk-immigration/policy-data/ireland';
 import type { CountryResult } from '../country-result';
 import {
   IE_DRAFT_BILL_CLOCK,
@@ -133,13 +136,13 @@ export function evaluateIrelandFull(
   return evaluate(request, false);
 }
 
-/** The pathways the 2026 draft bill (General Scheme, SRC-098) changes. */
+/** The pathways the 2026 Bill (SRC-826) column assesses. */
 export const IRELAND_DRAFT_BILL_PATHWAYS = [
   'IE-NATURALISATION',
   'IE-SPOUSE',
 ] as const satisfies readonly IrelandFullPathwayId[];
-// Citizenship routes the draft reaches only indirectly: s15B, and the s16
-// routes that dispense with s15 conditions (Heads 5, 8 and 9).
+// Citizenship routes the Bill reaches only indirectly: s15B by the s16A
+// exclusions, and the s16 routes, which may dispense with s15 conditions.
 const otherCitizenship: readonly IrelandFullPathwayId[] = [
   'IE-MINOR-BORN-IN-STATE',
   'IE-MINOR-NATURALISED-PARENT',
@@ -149,10 +152,9 @@ const otherCitizenship: readonly IrelandFullPathwayId[] = [
 ];
 
 /**
- * The draft bill column: ordinary and spouse naturalisation under the
- * General Scheme's periods and added conditions, as if in force on the
- * simulation date (PD-490). Other selected pathways are listed as not
- * assessed in this column.
+ * The Bill column: ordinary and spouse naturalisation under its periods and
+ * added conditions, as if enacted by the simulation date (PD-490). Other
+ * selected pathways are listed as not assessed in this column.
  */
 export function evaluateIrelandDraftBill(
   request: IrelandFullRequest,
@@ -399,8 +401,8 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
     const result = a.finish(id, title, applicable);
     const timing = a.timing();
     if (draftBill && timing) {
-      // The draft's added conditions cannot all be met yet, so its residence
-      // timing is shown on its own (PD-493, PD-494).
+      // The Bill's added conditions cannot all be met yet, so its residence
+      // timing is shown on its own (PD-493 to PD-495).
       result.timeStatus = timing.status;
       if (timing.earliestDate) result.timeEarliestDate = timing.earliestDate;
     } else if (
@@ -446,28 +448,18 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
         },
       ],
     };
-  const draftPathways = pathways.map((pathway) => {
-    return {
-      ...pathway,
-      notChecked: [
-        ...(pathway.id === 'IE-NATURALISATION'
-          ? [
-              L(
-                '决定前须继续居住并维持品格、自足与无附表 1 罪行等条件（草案 s15(1)(j)，PD-497）',
-                'Continuing to reside and to meet character, self-sufficiency and the Schedule 1 condition until the decision (draft s15(1)(j), PD-497)',
-              ),
-            ]
-          : []),
-        L(
-          '草案 Head 9 拟排除的其他期间包括 EU Treaty Rights 申请后未获居留的临时许可期、复核后仍被认定无权入境或居住的临时许可期、因欺诈或滥用权利而被拒发或撤销许可的居住期、事后发现本人原本无权行使该权利的居住期，以及部长另行规定的临时或有限期许可（PD-496）。',
-          'Head 9 would also exclude time on temporary permission while an EU Treaty Rights application was pending if residence permission was later refused, or while a review was pending if the person was still found to have no right to enter or reside after review. It would also exclude residence where permission was refused or revoked for fraud or abuse, residence where the person was later found not to have been entitled to exercise that right, and any temporary or limited-duration permissions prescribed by the Minister (PD-496).',
-        ),
-      ],
-      pendingDetails: [
-        ...new Set([...(pathway.pendingDetails ?? []), 'PD-490', 'PD-496']),
-      ],
-    };
-  });
+  const draftPathways = pathways.map((pathway) => ({
+    ...pathway,
+    notChecked: [
+      L(
+        '法案第 9 条还把这些居住期排除在外：按 EU Treaty Rights 申请被拒，没有复核或复核后维持原决定的；复核期间，而原决定被维持的；部长认定以欺诈或滥用权利取得或主张这项权利的；以及部长另行规定的临时或有限期许可（PD-496）。',
+        'Section 9 of the Bill also excludes residence after an EU Treaty Rights application that was refused, with no review or the refusal upheld on review; residence during a review that upheld the decision; residence on a right the Minister finds was claimed or obtained by fraud or abuse of rights; and residence on temporary or limited-duration permissions the Minister prescribes (PD-496).',
+      ),
+    ],
+    pendingDetails: [
+      ...new Set([...(pathway.pendingDetails ?? []), 'PD-490', 'PD-496']),
+    ],
+  }));
   const names = (ids: IrelandFullPathwayId[]) =>
     ids.map((id) => L(titles[id][0], titles[id][1])).join(L('、', '; '));
   const citizenship = requested.filter((id) => otherCitizenship.includes(id));
@@ -493,10 +485,10 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
     policyAsOf: irelandFull2026_11.asOf,
     columns: [
       {
-        id: 'ie.general-scheme-2026-09',
+        id: irelandBill2026.ruleSetId,
         title: L(
-          '修法草案（General Scheme 2026，尚未立法）',
-          'Draft bill (General Scheme 2026, not law)',
+          '入籍法案（2026 年第 122 号，尚未成为法律）',
+          'Citizenship Bill (No. 122 of 2026, not law)',
         ),
         pathways: [
           ...draftPathways,
@@ -507,8 +499,8 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
                   citizenship,
                   L('本栏未评估的入籍路径', 'Citizenship routes not assessed here'),
                   L(
-                    '草案的新条件、s16 豁免范围与 s16A 不计入期间也会影响这些路径，本栏没有评估，请看现行法律一栏：',
-                    'The draft’s new conditions, the scope of s16 waivers and the s16A exclusions also reach these routes, which this column does not assess; see the current law column: ',
+                    '法案给 s15 加的条件和 s16A 不计入的期间也会影响这些路径，本栏没有评估，请看现行法律一栏：',
+                    'The conditions the Bill adds to s15 and the residence s16A would exclude also reach these routes, which this column does not assess; see the current law column: ',
                   ),
                 ),
               ]
@@ -518,10 +510,10 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
                 notCovered(
                   'IE-DRAFT-NOT-COVERED',
                   permissions,
-                  L('草案未涉及的路径', 'Routes the draft does not cover'),
+                  L('法案未涉及的路径', 'Routes the Bill does not cover'),
                   L(
-                    '草案不修改这些许可与居留的条件，沿用现行法律一栏的结论：',
-                    'The draft does not change these permissions; the current law column applies: ',
+                    '法案不修改这些许可与居留的条件，沿用现行法律一栏的结论：',
+                    'The Bill does not change these permissions; the current law column applies: ',
                   ),
                 ),
               ]

@@ -3,7 +3,7 @@ import type { Parameter } from '../types';
 // Ireland pilot (phase 19, task 68): Irish Nationality and Citizenship Act
 // 1956 as revised (SRC-091), with Immigration Service Delivery guidance on
 // counting (SRC-095) and on Stamp 4 and Stamp 5 (SRC-096, SRC-097), which
-// are policy, not statute. The 2026 General Scheme (SRC-098) is a draft.
+// are policy, not statute. The 2026 citizenship Bill (SRC-826) is not law.
 const ISD_GUIDE =
   'https://www.irishimmigration.ie/how-to-become-an-irish-citizen-guide/';
 const ISD_CALCULATOR = 'https://irishimmigration.ie/residency-calculator';
@@ -11,8 +11,6 @@ const ISD_STAMPS =
   'https://www.irishimmigration.ie/registering-your-immigration-permission/information-on-registering/immigration-permission-stamps/';
 const ISD_STAMP4 =
   'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-renew-your-current-permission/information-on-stamp-4-upgrades/';
-const GENERAL_SCHEME =
-  'https://assets.gov.ie/static/documents/cadca21c/General_Scheme_of_the_Irish_Nationality_and_Citizenship_Amendment_Bill_2026.pdf';
 
 export const ireland2026_11 = {
   asOf: '2026-11-22',
@@ -160,7 +158,8 @@ export const ireland2026_11 = {
         },
       ],
     },
-    // Draft only (General Scheme, Heads 5 and 6): not used in any date.
+    // The 2026 Bill's periods, for the note beside the current law only: not
+    // used in any date.
     draftBill: {
       value: {
         continuousYears: 2,
@@ -172,21 +171,10 @@ export const ireland2026_11 = {
         spouseTotalYears: 3,
       },
       sources: [
+        { srcId: 'SRC-826', locator: 's4(a)(ii): new s15(1)(c) (p7)' },
         {
-          srcId: 'SRC-098',
-          locator: 'General Scheme Head 5 (p7)',
-          url: GENERAL_SCHEME,
-        },
-        {
-          srcId: 'SRC-098',
-          locator: 'General Scheme Head 6 (p11)',
-          url: GENERAL_SCHEME,
-        },
-        {
-          srcId: 'SRC-098',
-          locator:
-            'Oireachtas press release 2026-11-19 (pre-legislative scrutiny)',
-          url: 'https://www.oireachtas.ie/en/press-centre/press-releases/20261119-joint-committee-on-justice-home-affairs-and-migration-to-meet-for-pre-legislative-scrutiny-of-the-general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
+          srcId: 'SRC-826',
+          locator: 's5(a)(ii)–(iv): s15A(1)(c), (e)–(f) (p9)',
         },
       ],
     },
@@ -227,9 +215,9 @@ export const irelandFull2026_11 = {
       ],
     },
     // Temporary protection (IPA 2026 s237(8)): the Department says it is
-    // not reckonable (SRC-565, SRC-590), but s16A(1) does not list it and
-    // the draft bill would add it, sparing applications already made
-    // (SRC-098 Head 9). The strict reading leaves it out, the wider one
+    // not reckonable (SRC-565, SRC-590), but s16A(1) does not list it; s9 of
+    // the 2026 Bill would add it, with no exception for applications already
+    // made (SRC-826). The strict reading leaves it out, the wider one
     // counts it (PD-460). The Transition Scheme grants Stamp 4 from the
     // grant letter, to be registered within this many days (PD-463).
     temporaryProtection: {
@@ -257,9 +245,8 @@ export const irelandFull2026_11 = {
         { srcId: 'SRC-091', locator: 's16A(1)(a)–(d) (p26)' },
         { srcId: 'SRC-408', locator: 'ss236(1)(e), 237(8)' },
         {
-          srcId: 'SRC-098',
-          locator:
-            'General Scheme Head 9 subhead 1(b)(e) (p18); Explanatory Note (p19); subhead 2 note (p20)',
+          srcId: 'SRC-826',
+          locator: 's9(c): new s16A(1)(e) (p12)',
         },
         {
           srcId: 'SRC-566',

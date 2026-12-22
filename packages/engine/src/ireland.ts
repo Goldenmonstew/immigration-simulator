@@ -1,7 +1,7 @@
 import {
   ireland2026_11 as ie,
+  irelandBill2026,
   irelandFull2026_11 as ieFull,
-  irelandGeneralScheme2026,
 } from '@uk-immigration/policy-data/ireland';
 import type { Parameter } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
@@ -13,8 +13,8 @@ import type { IsoDate, Locale } from './types';
 // Ireland pilot (phase 19, task 68): naturalisation (Irish Nationality and
 // Citizenship Act 1956 s15, s15C, s16A), naturalisation as the spouse or
 // civil partner of an Irish citizen (s15A), and ISD policy on Stamp 4
-// upgrades and Stamp 5. Character, intention to reside, the ceremony and the
-// 2026 draft bill's longer periods are out of scope.
+// upgrades and Stamp 5. Character, intention to reside and the ceremony are
+// out of scope.
 
 /**
  * stamp1-csep: Stamp 1 or 1H on a Critical Skills Employment Permit, a
@@ -107,17 +107,17 @@ export interface IeRequest {
   locale?: Locale;
 }
 
-/** Residence and marriage periods for naturalisation (s15(1)(c), s15A(1)(c), (e)–(f)). */
+/** Residence and marriage periods for naturalisation (s15(1)(c), s15A(1)(c), (e)–(f), s15C). */
 export interface IeNaturalisationClock {
   continuousYears: Parameter<number>;
+  /** Days absent in the whole continuous period that still count (s15C(3)(a)). */
+  absenceDays: Parameter<number>;
+  /** Further days the Minister may accept (s15C(3)(b)). */
+  exceptionalDays: Parameter<number>;
   priorWindowYears: Parameter<{ general: number; spouse: number }>;
   priorResidenceDays: Parameter<{ general: number; spouse: number }>;
   marriageYears: Parameter<number>;
-  /**
-   * The 2026 General Scheme (SRC-098): s15C's absence allowance is not
-   * extended to the longer period (PD-491), and temporary protection is
-   * excluded (Head 9, PD-496).
-   */
+  /** The 2026 Bill (SRC-826), which also excludes temporary protection (s9). */
   draftBill?: true;
 }
 
@@ -127,18 +127,22 @@ export type IeResult = PilotResult<IePathwayId>;
 export type IeSpouseWaiverCondition = 'marriage' | 'continuous' | 'prior' | 'intent';
 
 const v = ie.values;
-const gs = irelandGeneralScheme2026.values;
+const bill = irelandBill2026.values;
 export const IE_CURRENT_CLOCK: IeNaturalisationClock = {
   continuousYears: v.continuousYears,
+  absenceDays: v.absenceDays,
+  exceptionalDays: v.exceptionalDays,
   priorWindowYears: v.priorWindowYears,
   priorResidenceDays: v.priorResidenceDays,
   marriageYears: v.marriageYears,
 };
 export const IE_DRAFT_BILL_CLOCK: IeNaturalisationClock = {
-  continuousYears: gs.continuousYears,
-  priorWindowYears: gs.priorWindowYears,
-  priorResidenceDays: gs.priorResidenceDays,
-  marriageYears: gs.marriageYears,
+  continuousYears: bill.continuousYears,
+  absenceDays: bill.absenceDays,
+  exceptionalDays: bill.exceptionalDays,
+  priorWindowYears: bill.priorWindowYears,
+  priorResidenceDays: bill.priorResidenceDays,
+  marriageYears: bill.marriageYears,
   draftBill: true,
 };
 type Verdict = 'yes' | 'maybe' | 'no';
@@ -298,8 +302,8 @@ const unregisteredResidenceSource = {
   locator: 'Guide: Reckonable Residence for Citizens of an EEA country, Switzerland or the UK',
 };
 const temporaryProtectionDraftSource = {
-  srcId: 'SRC-098',
-  locator: 'Head 9 subhead 1(b): new s16A(1)(e)–(f) (p18)',
+  srcId: 'SRC-826',
+  locator: 's9(c): new s16A(1)(e) (p12)',
 };
 
 /**
@@ -332,7 +336,7 @@ export function evaluateIrelandTimeline(
   const sim = req.simulationDate;
   const clock = req.naturalisationClock ?? IE_CURRENT_CLOCK;
   const draftBill = clock.draftBill === true;
-  // The draft bill excludes temporary protection outright (Head 9, PD-496).
+  // The Bill excludes temporary protection outright (s9: s16A(1)(e)).
   const uncertain = draftBill
     ? UNCERTAIN.filter((kind) => kind !== 'temporary-protection')
     : UNCERTAIN;
@@ -477,7 +481,7 @@ export function evaluateIrelandTimeline(
         ? route === 'spouse'
         : held(i) || (possible && unconfirmed[i]) ||
           // Generic evidence cannot establish an independent residence basis
-          // for days covered by temporary protection (SRC-098, Head 9).
+          // for days covered by temporary protection (SRC-826 s9).
           (!(draftBill && natByKind['temporary-protection'][i]) &&
             (withoutStamp[i] === true || (possible && possibleWithoutStamp[i] === true)));
     };
@@ -519,28 +523,16 @@ export function evaluateIrelandTimeline(
     const windowYears = clock.priorWindowYears.value[route];
     const priorDays = clock.priorResidenceDays.value[route];
     const year = clock.continuousYears.value;
-    const maxAway = v.absenceDays.value + v.exceptionalDays.value;
-    // s15C allows absences in one year's continuous residence; the draft
-    // does not say how they apply to two (PD-491): none allowed on the
-    // strict reading, s15C's allowance in each year on the wide one.
-    const allowedAway = draftBill ? 0 : v.absenceDays.value;
+    // s15C's days are totals for the whole continuous period: one year now,
+    // two under the Bill (SRC-826 s8).
+    const allowedAway = clock.absenceDays.value;
+    const maxAway = allowedAway + clock.exceptionalDays.value;
     const yearsEn = year === 1 ? `${year} year` : `${year} years`;
     const periodEn = year === 1 ? 'the year' : `the ${year} years`;
+    const thatPeriodEn = year === 1 ? 'that year' : `those ${year} years`;
     const facts = (d: IsoDate) => {
       const from = addYears(d, -year);
       const to = addDays(d, -1);
-      const away = days.total(absentSums, from, to);
-      let yearAway = away;
-      if (draftBill) {
-        yearAway = 0;
-        // Count backwards from filing so clamping a leap-day anniversary
-        // cannot shorten the last year.
-        for (let k = year; k > 0; k--)
-          yearAway = Math.max(
-            yearAway,
-            days.total(absentSums, addYears(d, -k), addDays(addYears(d, 1 - k), -1)),
-          );
-      }
       const priorFrom = addYears(from, -windowYears);
       const priorTo = addDays(from, -1);
       const wideSums = youngOn(d) ? youngMaybe : maybe;
@@ -552,8 +544,7 @@ export function evaluateIrelandTimeline(
         // The whole year and the application day on a reckonable permission.
         sure: covered(sure, from, d),
         maybe: covered(wideSums, from, d),
-        away,
-        yearAway,
+        away: days.total(absentSums, from, to),
         // Strict: days abroad left out; wide: uncertain permissions in.
         strict: days.total(sureHome, priorFrom, priorTo),
         wide: days.total(wideSums, priorFrom, priorTo),
@@ -564,7 +555,7 @@ export function evaluateIrelandTimeline(
       const f = facts(d);
       if (
         (notBefore && d < notBefore) ||
-        (!waiveContinuous && (!f.maybe || f.yearAway > maxAway)) ||
+        (!waiveContinuous && (!f.maybe || f.away > maxAway)) ||
         (!waivePrior && f.wide < priorDays)
       )
         return 'no';
@@ -592,15 +583,10 @@ export function evaluateIrelandTimeline(
       p && (!earliest || possible < earliest)
         ? [
             !waiveContinuous && p.away > allowedAway &&
-              (draftBill
-                ? L(
-                    `那 ${year} 年缺席 ${p.away} 天，草案没有写两年连续居住能否缺席（PD-491）`,
-                    `${p.away} days absent in those ${year} years; the draft does not say whether two years’ continuous residence allows absences (PD-491)`,
-                  )
-                : L(
-                    `那 ${year} 年缺席 ${p.away} 天，须部长认定例外情况（PD-111）`,
-                    `${p.away} days absent in that year, which needs the Minister to accept exceptional circumstances (PD-111)`,
-                  )),
+              L(
+                `那 ${year} 年缺席 ${p.away} 天，须部长认定例外情况（PD-111）`,
+                `${p.away} days absent in ${thatPeriodEn}, which needs the Minister to accept exceptional circumstances (PD-111)`,
+              ),
             !waiveContinuous && !p.sure &&
               (residenceEvidence ? L(
                 '可计的合法居住证明待确认（PD-323）',
@@ -653,17 +639,17 @@ export function evaluateIrelandTimeline(
           : '') +
         (draftBill
           ? L(
-              '本栏按 2026 年修法草案（General Scheme，尚未立法）的年限计算，生效日与过渡安排未定（PD-490）。',
-              ' This column uses the periods in the 2026 draft bill (General Scheme, not yet law); its commencement and transitional rules are not set (PD-490).',
+              '本栏按入籍法案（2026 年第 122 号，尚未成为法律）的年限计算；这些年限在法案颁布时生效，颁布日未定（PD-490）。',
+              ' This column uses the periods in the Citizenship Bill (No. 122 of 2026, not law); they would start when the Bill is enacted, on a date not yet known (PD-490).',
             )
           : spouse
           ? L(
-              `另：2026 年的修法草案（General Scheme，尚在立法前审查、未成为法律）拟改为婚姻满 ${draft.spouseMarriageYears} 年、${draft.spouseContinuousYears} 年连续居住加此前 ${draft.spouseWindowYears} 年内累计 ${draft.spouseTotalYears} 年；本结果按现行法（PD-119）。`,
-              ` Note: the 2026 draft bill (General Scheme, still at pre-legislative scrutiny and not law) would require ${draft.spouseMarriageYears} years of marriage, ${draft.spouseContinuousYears} years’ continuous residence and ${draft.spouseTotalYears} years in the ${draft.spouseWindowYears} years before that; this result follows the current law (PD-119).`,
+              `另：入籍法案（2026 年第 122 号，尚未成为法律）拟改为婚姻满 ${draft.spouseMarriageYears} 年、${draft.spouseContinuousYears} 年连续居住加此前 ${draft.spouseWindowYears} 年内累计 ${draft.spouseTotalYears} 年，颁布时生效；本结果按现行法（PD-119）。`,
+              ` Note: the Citizenship Bill (No. 122 of 2026, not law) would require ${draft.spouseMarriageYears} years of marriage, ${draft.spouseContinuousYears} years’ continuous residence and ${draft.spouseTotalYears} years in the ${draft.spouseWindowYears} years before that, from enactment; this result follows the current law (PD-119).`,
             )
           : L(
-              `另：2026 年的修法草案（General Scheme，尚在立法前审查、未成为法律）拟改为 ${draft.continuousYears} 年连续居住加此前 ${draft.windowYears} 年内累计 ${draft.totalYears} 年；本结果按现行法（PD-119）。`,
-              ` Note: the 2026 draft bill (General Scheme, still at pre-legislative scrutiny and not law) would require ${draft.continuousYears} years’ continuous residence and ${draft.totalYears} years in the ${draft.windowYears} years before that; this result follows the current law (PD-119).`,
+              `另：入籍法案（2026 年第 122 号，尚未成为法律）拟改为 ${draft.continuousYears} 年连续居住加此前 ${draft.windowYears} 年内累计 ${draft.totalYears} 年，颁布时生效；本结果按现行法（PD-119）。`,
+              ` Note: the Citizenship Bill (No. 122 of 2026, not law) would require ${draft.continuousYears} years’ continuous residence and ${draft.totalYears} years in the ${draft.windowYears} years before that, from enactment; this result follows the current law (PD-119).`,
             )),
       checks: [
         {
@@ -671,8 +657,8 @@ export function evaluateIrelandTimeline(
             `核对递交前 ${year} 年（${f.from} 至 ${f.to}）及递交当天的可计合法居住，包括经核实的免登记居住。`,
             `Check reckonable lawful residence in the ${yearsEn} before filing (${f.from} to ${f.to}) and on the filing date, including verified residence without registration.`,
           ) : L(
-            `递交前 ${year} 年（${f.from} 至 ${f.to}）每天都持计入入籍的许可${spouse ? '或在北爱尔兰合法居住' : ''}，递交当天也是（${born ? '学生 Stamp 2／2A 与父母许可覆盖的期间按受扶养青年的酌情规则待确认（PD-462）' : '学生 Stamp 2／2A 不计'}；等待国际保护决定的期间不计；${tp ? (draftBill ? '临时保护按草案 Head 9 不计（PD-496）；' : '临时保护按部门口径不计、法条尚未写明（PD-460）；') : ''}许可之间的空档不计${covid ? '，新冠自动延期期间按原许可计入（PD-461）' : ''}）`,
-            `A reckonable permission${spouse ? ' or lawful residence in Northern Ireland' : ''} on every day of ${periodEn} before applying (${f.from} to ${f.to}) and on the application day (${born ? 'student Stamp 2 or 2A and time covered by a parent’s permission are to be confirmed under the young adult discretion (PD-462)' : 'student Stamp 2 or 2A does not count'}; time waiting for a protection decision does not count; ${tp ? (draftBill ? 'temporary protection does not count under Head 9 of the draft (PD-496); ' : 'temporary protection does not count on the Department’s position, which the law does not yet state (PD-460); ') : ''}gaps between permissions do not count${covid ? ', but COVID-19 automatic extensions count as the permission extended (PD-461)' : ''})`,
+            `递交前 ${year} 年（${f.from} 至 ${f.to}）每天都持计入入籍的许可${spouse ? '或在北爱尔兰合法居住' : ''}，递交当天也是（${born ? '学生 Stamp 2／2A 与父母许可覆盖的期间按受扶养青年的酌情规则待确认（PD-462）' : '学生 Stamp 2／2A 不计'}；等待国际保护决定的期间不计；${tp ? (draftBill ? '临时保护按法案第 9 条不计；' : '临时保护按部门口径不计、法条尚未写明（PD-460）；') : ''}许可之间的空档不计${covid ? '，新冠自动延期期间按原许可计入（PD-461）' : ''}）`,
+            `A reckonable permission${spouse ? ' or lawful residence in Northern Ireland' : ''} on every day of ${periodEn} before applying (${f.from} to ${f.to}) and on the application day (${born ? 'student Stamp 2 or 2A and time covered by a parent’s permission are to be confirmed under the young adult discretion (PD-462)' : 'student Stamp 2 or 2A does not count'}; time waiting for a protection decision does not count; ${tp ? (draftBill ? 'temporary protection does not count under s9 of the Bill; ' : 'temporary protection does not count on the Department’s position, which the law does not yet state (PD-460); ') : ''}gaps between permissions do not count${covid ? ', but COVID-19 automatic extensions count as the permission extended (PD-461)' : ''})`,
           ),
           met: f.sure ? true : f.maybe ? undefined : false,
           sources: [
@@ -688,37 +674,22 @@ export function evaluateIrelandTimeline(
             ...(tp && draftBill ? [temporaryProtectionDraftSource] : []),
           ],
         },
-        draftBill
-          ? {
-              text: L(
-                `这 ${year} 年里不在境内 ${f.away} 天，出入境当天不算。两年连续居住期的法定缺席额度仍待确认（PD-491）。模拟的严格口径要求零缺席，较宽口径逐年套用 s15C：每年 ${v.absenceDays.value} 天，再多 ${v.exceptionalDays.value} 天须部长认定例外情况。${f.yearAway > maxAway ? '本次有一年超过模拟额度，两种模拟口径均未通过。' : ''}`,
-                `${f.away} days absent in those ${year} years, excluding departure and return days. For the two-year period, the legal allowance is still to be confirmed (PD-491). The strict model allows zero days and the wider model applies s15C each year: ${v.absenceDays.value} days, with up to ${v.exceptionalDays.value} more days for the Minister to accept exceptional circumstances.${f.yearAway > maxAway ? ' The absence in one year exceeds both modelled allowances.' : ''}`,
-              ),
-              met:
-                f.away <= allowedAway
-                  ? true
-                  : f.yearAway <= maxAway
-                    ? undefined
-                    : false,
-              sources: [
-                clock.continuousYears.sources[spouse ? 1 : 0],
-                ...v.absenceDays.sources,
-                v.exceptionalDays.sources[0],
-              ],
-            }
-          : {
-              text: L(
-                `这 ${year} 年里不在境内 ${f.away} 天（出入境当天不算；${v.absenceDays.value} 天以内满足，再多 ${v.exceptionalDays.value} 天以内须部长认定例外情况，超过 ${maxAway} 天不符合）`,
-                `${f.away} days absent in that year (departure and return days not included; up to ${v.absenceDays.value} days is fine, up to ${v.exceptionalDays.value} more needs the Minister to accept exceptional circumstances, over ${maxAway} does not qualify)`,
-              ),
-              met:
-                f.away <= v.absenceDays.value
-                  ? true
-                  : f.away <= maxAway
-                    ? undefined
-                    : false,
-              sources: [...v.absenceDays.sources, v.exceptionalDays.sources[0]],
-            },
+        {
+          text: L(
+            `这 ${year} 年里${year === 1 ? '' : '合计'}不在境内 ${f.away} 天（出入境当天不算；${allowedAway} 天以内满足，再多 ${clock.exceptionalDays.value} 天以内须部长认定例外情况，超过 ${maxAway} 天不符合）`,
+            `${f.away} days absent in ${thatPeriodEn}${year === 1 ? '' : ' in total'} (departure and return days not included; up to ${allowedAway} days is fine, up to ${clock.exceptionalDays.value} more needs the Minister to accept exceptional circumstances, over ${maxAway} does not qualify)`,
+          ),
+          met:
+            f.away <= allowedAway
+              ? true
+              : f.away <= maxAway
+                ? undefined
+                : false,
+          sources: [
+            ...clock.absenceDays.sources,
+            clock.exceptionalDays.sources[0],
+          ],
+        },
         {
           text: residenceEvidence ? L(
             `此前 ${windowYears} 年（${f.priorFrom} 至 ${f.priorTo}）已确认可计居住 ${f.strict} 天，所需为 ${f.need} 天（较宽口径 ${f.wide} 天）。`,
@@ -772,23 +743,23 @@ export function evaluateIrelandTimeline(
         ...(draftBill
           ? [
               L(
-                `草案把连续居住改为 ${year} 年，但没有修改只针对一年连续居住的 s15C 缺席规则：本栏严格读法不给缺席额度，较宽读法每一年各按 s15C 的 ${v.absenceDays.value} 天加 ${v.exceptionalDays.value} 天计（PD-491）。累计年数按每年 365 天折算，严格读法每个 2 月 29 日另加 1 天（PD-492）。`,
-                `The draft makes continuous residence ${year} years but does not amend s15C, whose absence rule covers one year’s continuous residence: the strict reading here allows no absences, the wider one applies s15C’s ${v.absenceDays.value} days plus ${v.exceptionalDays.value} to each year (PD-491). Total residence is converted at 365 days a year, with a day added for each 29 February on the strict reading (PD-492).`,
+                `法案第 8 条让 s15C 的缺席额度适用于 ${year} 年连续居住，天数没有改，所以是 ${year} 年合计 ${allowedAway} 天，例外情况另加 ${clock.exceptionalDays.value} 天。累计年数按每年 365 天折算，严格读法每个 2 月 29 日另加 1 天（PD-492）。`,
+                `Section 8 of the Bill applies s15C’s absence allowance to the ${year} years’ continuous residence without changing the days, so ${allowedAway} days, plus ${clock.exceptionalDays.value} in exceptional circumstances, are totals for the ${year} years. Total residence is converted at 365 days a year, with a day added for each 29 February on the strict reading (PD-492).`,
               ),
             ]
           : []),
         ...(tp && draftBill
           ? [
               L(
-                '修法草案 Head 9 拟在 s16A(1) 写入：按 IPA 2026 s237(8) 或 2015 年法 s60(6) 获得的许可（临时保护）期间不计入。本栏两种读法都不计（PD-496）。临时保护过渡计划的 Stamp 4 自批准信日期起计入。',
-                'Head 9 of the draft would add to s16A(1) that time on a permission under s237(8) of the 2026 Act or s60(6) of the 2015 Act (temporary protection) does not count. This column leaves it out on both readings (PD-496). Stamp 4 under the Transition Scheme counts from the date of the grant letter.',
+                '法案第 9 条在 s16A(1) 写入临时保护期间不计入：依欧盟理事会决定获准入境居留的，以及 IPA 2026 s237(8) 或 2015 年法 s60(6) 的许可有效期间。本栏两种读法都不计。临时保护过渡计划的 Stamp 4 自批准信日期起计入。',
+                'Section 9 of the Bill adds to s16A(1) that temporary protection does not count: entry and stay permitted under an EU Council decision, and the time a permission under s237(8) of the 2026 Act or s60(6) of the 2015 Act is valid. This column leaves it out on both readings. Stamp 4 under the Transition Scheme counts from the date of the grant letter.',
               ),
             ]
           : tp
           ? [
               L(
-                '司法、内政与移民部明确表示临时保护期间不计入入籍的 reckonable residence（2026-02-10、2026-10-01 的议会书面答复，2026-09-30 新闻稿），按此口径申请很可能被拒；但 1956 年法 s16A(1) 尚未写明这一排除，修法草案拟写入，并拟不适用于修法生效前已递交的申请（General Scheme Head 9）。因此严格读法不计、较宽读法计入，这段居住决定结论时为待确认（PD-460）。临时保护过渡计划的 Stamp 4 自批准信日期起计入。',
-                'The Department of Justice, Home Affairs and Migration says time on temporary protection is not reckonable residence for naturalisation (Dáil written answers of 2026-02-10 and 2026-10-01; press release of 2026-09-30), so an application relying on it is likely to be refused. But s16A(1) of the 1956 Act does not yet state the exclusion; the draft bill would add it and not apply it to applications already made before it takes effect (General Scheme Head 9). The strict reading leaves it out and the wider one counts it, so where it decides the result, the result is to be confirmed (PD-460). Stamp 4 under the Transition Scheme counts from the date of the grant letter.',
+                '司法、内政与移民部明确表示临时保护期间不计入入籍的 reckonable residence（2026-02-10、2026-10-01 的议会书面答复，2026-09-30 新闻稿），按此口径申请很可能被拒；但 1956 年法 s16A(1) 尚未写明这一排除。入籍法案（2026 年第 122 号，尚未成为法律）第 9 条拟写入，颁布时生效，没有给已递交的申请写例外。因此严格读法不计、较宽读法计入，这段居住决定结论时为待确认（PD-460）。临时保护过渡计划的 Stamp 4 自批准信日期起计入。',
+                'The Department of Justice, Home Affairs and Migration says time on temporary protection is not reckonable residence for naturalisation (Dáil written answers of 2026-02-10 and 2026-10-01; press release of 2026-09-30), so an application relying on it is likely to be refused. But s16A(1) of the 1956 Act does not yet state the exclusion. Section 9 of the Citizenship Bill (No. 122 of 2026, not law) would add it from enactment, with no exception written for applications already made. The strict reading leaves it out and the wider one counts it, so where it decides the result, the result is to be confirmed (PD-460). Stamp 4 under the Transition Scheme counts from the date of the grant letter.',
               ),
             ]
           : []),
@@ -812,11 +783,11 @@ export function evaluateIrelandTimeline(
       ],
       pendingDetails: [
         'PD-110',
-        draftBill ? 'PD-491' : 'PD-111',
+        'PD-111',
         'PD-112',
         'PD-113',
         ...(has(uncertain) ? ['PD-114'] : []),
-        ...(tp ? [draftBill ? 'PD-496' : 'PD-460'] : []),
+        ...(tp && !draftBill ? ['PD-460'] : []),
         ...(covid ? ['PD-461'] : []),
         ...(born ? ['PD-462'] : []),
         ...(spouse ? ['PD-115'] : []),

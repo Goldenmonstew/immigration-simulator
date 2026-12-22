@@ -220,10 +220,6 @@ export const sourcePages: Record<
   'SRC-098': [
     [
       undefined,
-      'https://www.oireachtas.ie/en/press-centre/press-releases/20261119-joint-committee-on-justice-home-affairs-and-migration-to-meet-for-pre-legislative-scrutiny-of-the-general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
-    ],
-    [
-      undefined,
       'https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/publications/general-scheme-of-the-irish-nationality-and-citizenship-amendment-bill-2026/',
     ],
   ],

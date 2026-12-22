@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { evaluateIrelandDraftBill, evaluateIrelandFull } from '../src';
+import { addDays } from '../src/dates';
 import type {
   CountryPathway,
   IrelandCitizenship,
@@ -7,7 +8,7 @@ import type {
   IrelandFullRequest,
 } from '../src';
 
-// The 2026 draft bill column (General Scheme, SRC-098; task 151).
+// The 2026 Citizenship Bill column (No. 122 of 2026, SRC-826; tasks 151, 257).
 const day = '2026-11-23';
 const base: IrelandFullRequest = {
   simulationDate: day,
@@ -18,11 +19,7 @@ const base: IrelandFullRequest = {
   currentLocation: 'state',
   locale: 'en',
 };
-const answered: IrelandCitizenship = {
-  draftScheduleOffence: false,
-  draftWelfare: 'none',
-  draftStateDebt: false,
-};
+const answered: IrelandCitizenship = { draftStateDebt: false };
 
 function draft(
   id: IrelandFullPathwayId,
@@ -43,7 +40,7 @@ const status = (pathway: CountryPathway, id: string) =>
 const check = (pathway: CountryPathway, id: string) =>
   pathway.checks.find((item) => item.id === id);
 
-describe('ordinary naturalisation under the draft bill', () => {
+describe('ordinary naturalisation under the Bill', () => {
   test('two years continuous plus six of the ten before: the earliest date moves to 2029-01-02', () => {
     // Current law: 1 year plus 4 of the 8 before it, met on the simulation date.
     expect(status(current('IE-NATURALISATION'), 'IE-NAT-PRIOR')).toBe('MET');
@@ -62,51 +59,51 @@ describe('ordinary naturalisation under the draft bill', () => {
     expect(pathway.summary).toContain('2028-12-31');
     expect(pathway.summary).toContain('PD-490');
     expect(pathway.pendingDetails).toEqual(
-      expect.arrayContaining(['PD-490', 'PD-491', 'PD-492', 'PD-496']),
+      expect.arrayContaining(['PD-111', 'PD-490', 'PD-492', 'PD-496']),
     );
   });
 
-  test('absences: more than 100 days in either year exceeds both modelled readings', () => {
-    const short = [{ departed: '2025-07-01', returned: '2025-07-12' }];
-    const long = [{ departed: '2025-01-01', returned: '2025-04-15' }];
-    const old = {
-      permissions: [{ kind: 'stamp4' as const, from: '2010-01-01' }],
-    };
-    // A short trip is fine under s15C now, uncertain in two years (PD-491).
-    expect(
-      status(
-        current('IE-NATURALISATION', { ...old, trips: short }),
-        'IE-NAT-ABSENCES',
-      ),
-    ).toBe('MET');
-    const uncertain = draft('IE-NATURALISATION', { ...old, trips: short });
-    expect(status(uncertain, 'IE-NAT-ABSENCES')).toBe('UNKNOWN');
-    expect(check(uncertain, 'IE-NAT-ABSENCES')?.pendingDetails).toEqual([
-      'PD-491',
-    ]);
-    expect(uncertain.timeStatus).toBe('UNKNOWN');
-    // 103 days in the earlier of the two years: outside today's final year,
-    // but over s15C's allowance in that year of the draft's two.
-    expect(
-      status(
-        current('IE-NATURALISATION', { ...old, trips: long }),
-        'IE-NAT-ABSENCES',
-      ),
-    ).toBe('MET');
-    const over = check(
-      draft('IE-NATURALISATION', { ...old, trips: long }),
-      'IE-NAT-ABSENCES',
-    );
-    expect(over).toMatchObject({
-      status: 'NOT_MET',
-      explanation: expect.stringContaining('exceeds both modelled allowances'),
-    });
-    expect(over?.explanation).toContain('the legal allowance is still to be confirmed');
-    expect(over?.explanation).toContain('the Minister to accept exceptional circumstances');
-    expect(status(draft('IE-NATURALISATION', old), 'IE-NAT-ABSENCES')).toBe(
-      'MET',
-    );
-  });
+  // s8 (p11) applies s15C to the two years and leaves its days alone: 70 in
+  // all, and up to 30 more that the Minister may accept. Each trip is `days`
+  // full days, one in each of the two years.
+  test.each([
+    [30, 30, 'MET'],
+    [35, 35, 'MET'],
+    [35, 36, 'UNKNOWN'],
+    [50, 50, 'UNKNOWN'],
+    [50, 51, 'NOT_MET'],
+    [60, 60, 'NOT_MET'],
+  ] as const)(
+    'absences of %i and %i days in the two years are counted together: %s',
+    (first, second, expected) => {
+      const trip = (departed: string, days: number) => ({
+        departed,
+        returned: addDays(departed, days + 1),
+      });
+      const request = {
+        permissions: [{ kind: 'stamp4' as const, from: '2010-01-01' }],
+        trips: [trip('2025-01-10', first), trip('2026-01-10', second)],
+      };
+      for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const) {
+        const pathway = draft(id, { ...request, marriedOn: '2015-01-01' });
+        const absences = check(pathway, 'IE-NAT-ABSENCES');
+        expect(absences).toMatchObject({
+          status: expected,
+          explanation: expect.stringContaining(
+            `${first + second} days absent in those 2 years in total`,
+          ),
+        });
+        expect(absences?.pendingDetails?.includes('PD-111') ?? false).toBe(
+          expected === 'UNKNOWN',
+        );
+        expect(pathway.timeStatus).toBe(expected === 'NOT_MET' ? 'FUTURE' : expected);
+        // The current law counts the final year alone.
+        expect(
+          status(current(id, { ...request, marriedOn: '2015-01-01' }), 'IE-NAT-ABSENCES'),
+        ).toBe('MET');
+      }
+    },
+  );
 
   test('temporary protection is left out on both readings', () => {
     const permissions = [
@@ -124,9 +121,16 @@ describe('ordinary naturalisation under the draft bill', () => {
     const pathway = draft('IE-NATURALISATION', { permissions });
     expect(status(pathway, 'IE-NAT-CONTINUOUS')).toBe('NOT_MET');
     expect(status(pathway, 'IE-NAT-PRIOR')).toBe('NOT_MET');
-    expect(pathway.pendingDetails).toContain('PD-496');
     expect(pathway.pendingDetails).not.toContain('PD-460');
-    expect(pathway.assumptions.join(' ')).toContain('Head 9');
+    expect(check(pathway, 'IE-NAT-CONTINUOUS')?.sources).toContainEqual({
+      srcId: 'SRC-826',
+      locator: 's9(c): new s16A(1)(e) (p12)',
+    });
+    expect(pathway.assumptions.join(' ')).toContain('Section 9 of the Bill');
+    // The Bill has no exception for applications already made.
+    expect(now.assumptions.join(' ')).toContain(
+      'no exception written for applications already made',
+    );
   });
 
   test('registration exemption evidence does not make temporary protection reckonable', () => {
@@ -159,75 +163,85 @@ describe('ordinary naturalisation under the draft bill', () => {
     }
   });
 
-  test('the transition information distinguishes the new periods from the s16A saving', () => {
+  // s11(3) (p13): four conditions wait for a ministerial order, the rest
+  // starts on enactment; the Bill has no transitional provision.
+  test('commencement says what starts when and that applications already made are not covered', () => {
     for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const) {
-      const transition = check(draft(id), 'IE-DRAFT-COMMENCEMENT');
-      expect(transition).toMatchObject({
+      const commencement = check(draft(id), 'IE-DRAFT-COMMENCEMENT');
+      expect(commencement).toMatchObject({
         status: 'UNKNOWN',
         kind: 'information',
         pendingDetails: ['PD-490'],
-        sources: [{ srcId: 'SRC-098', locator: expect.stringContaining('Head 5') }],
       });
-      const explanation = transition?.explanation;
-      expect(explanation).toContain('different provisions may start on different dates');
-      expect(explanation).toContain('do not say which periods apply');
-      expect(explanation).toContain('s16A changes do not apply to applications already filed');
+      expect(commencement?.sources.map(({ srcId }) => srcId)).toEqual([
+        'SRC-826',
+        'SRC-826',
+        'SRC-827',
+      ]);
+      const explanation = commencement?.explanation;
+      expect(explanation).toContain('The Bill is not law');
+      expect(explanation).toContain(
+        id === 'IE-NATURALISATION'
+          ? 'resources, debts and fines, language and civics start on dates set by ministerial order'
+          : '; language and civics start on dates set by ministerial order',
+      );
+      expect(explanation).toContain('does not say what happens to applications already made');
+      expect(explanation).toContain('but that is not in the text');
     }
   });
 
-  test('self-sufficiency, offences, language and civics', () => {
-    const blank = draft('IE-NATURALISATION');
-    for (const id of [
-      'IE-DRAFT-INCOME',
-      'IE-DRAFT-WELFARE',
-      'IE-DRAFT-DEBTS',
-      'IE-DRAFT-OFFENCES',
-      'IE-DRAFT-LANGUAGE',
-      'IE-DRAFT-CIVICS',
-    ])
-      expect(status(blank, id)).toBe('UNKNOWN');
-    expect(check(blank, 'IE-DRAFT-COMMENCEMENT')).toMatchObject({
-      status: 'UNKNOWN',
-      kind: 'information',
-      pendingDetails: ['PD-490'],
-    });
-    const met = draft('IE-NATURALISATION', { citizenship: answered });
-    expect(status(met, 'IE-DRAFT-WELFARE')).toBe('MET');
-    expect(status(met, 'IE-DRAFT-DEBTS')).toBe('MET');
-    expect(status(met, 'IE-DRAFT-OFFENCES')).toBe('MET');
-    // The minimum income and the standards are not prescribed yet.
-    expect(status(met, 'IE-DRAFT-INCOME')).toBe('UNKNOWN');
-    expect(status(met, 'IE-DRAFT-LANGUAGE')).toBe('UNKNOWN');
-    expect(status(met, 'IE-DRAFT-CIVICS')).toBe('UNKNOWN');
-    expect(met.status).toBe('UNKNOWN');
-    for (const welfare of ['within-limit', 'over-limit'] as const)
-      expect(
-        status(
-          draft('IE-NATURALISATION', {
-            citizenship: { ...answered, draftWelfare: welfare },
-          }),
-          'IE-DRAFT-WELFARE',
-        ),
-      ).toBe('UNKNOWN');
-    const stillReceiving = check(
-      draft('IE-NATURALISATION', { citizenship: { draftWelfare: 'over-limit' } }),
-      'IE-DRAFT-WELFARE',
+  test('immigration history, resources, language and civics stay to be confirmed; no debt is met', () => {
+    const pathway = draft('IE-NATURALISATION', { citizenship: answered });
+    expect(
+      pathway.checks
+        .filter(({ id }) => id.startsWith('IE-DRAFT-'))
+        .map((item) => [item.id, item.status, item.pendingDetails]),
+    ).toEqual([
+      ['IE-DRAFT-IMMIGRATION-HISTORY', 'UNKNOWN', ['PD-495']],
+      ['IE-DRAFT-RESOURCES', 'UNKNOWN', ['PD-490', 'PD-493']],
+      ['IE-DRAFT-DEBTS', 'MET', undefined],
+      ['IE-DRAFT-LANGUAGE', 'UNKNOWN', ['PD-490', 'PD-494']],
+      ['IE-DRAFT-CIVICS', 'UNKNOWN', ['PD-490', 'PD-494']],
+      ['IE-DRAFT-COMMENCEMENT', 'UNKNOWN', ['PD-490']],
+    ]);
+    expect(pathway.status).toBe('UNKNOWN');
+    expect(check(pathway, 'IE-DRAFT-RESOURCES')?.explanation).toContain(
+      'whether any in the 2 years before filing came to no more than 6 months',
     );
-    expect(stillReceiving?.explanation).toContain('whether s15(4) allows the Minister to grant while payments continue is unclear');
+    // The duty to keep meeting conditions until the decision is not in the Bill.
+    expect(pathway.notChecked?.join(' ')).not.toContain('until the decision');
+  });
+
+  // A debt matters only once the order is made and may be waived (s15(1D)),
+  // so it does not bar the pathway (PD-490).
+  test('a debt stays to be confirmed and says it would not be met once in force', () => {
     const debt = draft('IE-NATURALISATION', {
-      citizenship: { ...answered, draftStateDebt: true },
+      citizenship: { draftStateDebt: true },
     });
-    expect(status(debt, 'IE-DRAFT-DEBTS')).toBe('NOT_MET');
-    expect(debt.status).toBe('NOT_MET');
-    const offence = draft('IE-NATURALISATION', {
-      citizenship: { ...answered, draftScheduleOffence: true },
+    expect(check(debt, 'IE-DRAFT-DEBTS')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-490'],
+      explanation: expect.stringContaining('once this starts it is not met'),
     });
-    expect(status(offence, 'IE-DRAFT-OFFENCES')).toBe('NOT_MET');
-    expect(offence.notChecked?.join(' ')).toContain('PD-497');
+    expect(debt.status).toBe('UNKNOWN');
+    const blank = check(draft('IE-NATURALISATION'), 'IE-DRAFT-DEBTS');
+    expect(blank?.status).toBe('UNKNOWN');
+    expect(blank?.explanation).not.toContain('You answered yes');
+  });
+
+  // The current law's note that there is no language test or income minimum
+  // would contradict the conditions above; the evidence covers two years.
+  test('the note on other requirements and the evidence period follow the Bill', () => {
+    const now = current('IE-NATURALISATION');
+    const pathway = draft('IE-NATURALISATION');
+    expect(status(now, 'IE-A11')).toBe('MET');
+    expect(check(pathway, 'IE-A11')).toBeUndefined();
+    expect(check(now, 'IE-A08')?.explanation).toContain('The year before filing spans');
+    expect(check(pathway, 'IE-A08')?.explanation).toContain('The 2 years before filing span');
   });
 });
 
-describe('spouse naturalisation under the draft bill', () => {
+describe('spouse naturalisation under the Bill', () => {
   test('five years of marriage, two years continuous and three of the five before', () => {
     const now = current('IE-SPOUSE');
     expect(status(now, 'IE-SPOUSE-MARRIAGE')).toBe('MET');
@@ -242,15 +256,18 @@ describe('spouse naturalisation under the draft bill', () => {
     });
   });
 
-  test('no self-sufficiency condition; offences, language and civics apply', () => {
-    const pathway = draft('IE-SPOUSE', { citizenship: answered });
-    const ids = pathway.checks.map(({ id }) => id);
-    expect(ids).not.toContain('IE-DRAFT-INCOME');
-    expect(ids).not.toContain('IE-DRAFT-WELFARE');
-    expect(ids).not.toContain('IE-DRAFT-DEBTS');
-    expect(status(pathway, 'IE-DRAFT-OFFENCES')).toBe('MET');
-    expect(status(pathway, 'IE-DRAFT-LANGUAGE')).toBe('UNKNOWN');
-    expect(status(pathway, 'IE-DRAFT-CIVICS')).toBe('UNKNOWN');
+  test('no resources or debt condition (s5); immigration history, language and civics apply', () => {
+    const pathway = draft('IE-SPOUSE', { citizenship: { draftStateDebt: true } });
+    expect(
+      pathway.checks
+        .filter(({ id }) => id.startsWith('IE-DRAFT-'))
+        .map(({ id }) => id),
+    ).toEqual([
+      'IE-DRAFT-IMMIGRATION-HISTORY',
+      'IE-DRAFT-LANGUAGE',
+      'IE-DRAFT-CIVICS',
+      'IE-DRAFT-COMMENCEMENT',
+    ]);
   });
 
   test('a marriage waiver projects only the remaining residence conditions', () => {
@@ -282,7 +299,7 @@ test('the column lists other selected pathways as not assessed in it', () => {
     pathways: ['IE-NATURALISATION', 'IE-PROTECTION', 'IE-STAMP5'],
   });
   expect(result.columns).toHaveLength(1);
-  expect(result.columns[0].id).toBe('ie.general-scheme-2026-09');
+  expect(result.columns[0].id).toBe('ie.citizenship-bill-2026-12');
   expect(result.columns[0].title).toContain('not law');
   expect(
     result.columns[0].pathways.map(({ id, status }) => `${id} ${status}`),
@@ -295,46 +312,40 @@ test('the column lists other selected pathways as not assessed in it', () => {
   expect(result.columns[0].pathways[2].summary).toContain('Stamp 5');
 });
 
-test('the current law column ignores the draft bill answers', () => {
+test('the current law column ignores the Bill answer', () => {
   for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const)
-    for (const citizenship of [
-      answered,
-      {
-        draftScheduleOffence: true,
-        draftWelfare: 'over-limit',
-        draftStateDebt: true,
-      } as const,
-    ])
+    for (const draftStateDebt of [true, false])
       expect(
-        evaluateIrelandFull({ ...base, citizenship, pathways: [id] }),
+        evaluateIrelandFull({ ...base, citizenship: { draftStateDebt }, pathways: [id] }),
       ).toEqual(evaluateIrelandFull({ ...base, pathways: [id] }));
 });
 
 test.each([
-  ['zh-CN', '是否需要定罪仍待确认', '复核后仍被认定无权入境或居住', '事后发现本人原本无权行使该权利'],
-  ['en', 'still to be confirmed, including whether a conviction is required', 'still found to have no right to enter or reside after review', 'later found not to have been entitled to exercise that right'],
-] as const)('review151-2: the draft states the pending Schedule 1 standard and Head 9 exclusions in %s', (locale, offence, review, right) => {
+  ['zh-CN', '没有写怎样才算', '按 EU Treaty Rights 申请被拒', '没有写已获批的豁免是否继续有效'],
+  ['en', 'does not say what that means', 'an EU Treaty Rights application that was refused', 'does not say whether a waiver already granted carries over'],
+] as const)('the Bill column states what the Bill leaves open in %s', (locale, history, exclusions, waiver) => {
   for (const id of ['IE-NATURALISATION', 'IE-SPOUSE'] as const) {
     const pathway = draft(id, { locale });
-    expect(check(pathway, 'IE-DRAFT-OFFENCES')).toMatchObject({
-      status: 'UNKNOWN',
-      explanation: expect.stringContaining(offence),
-      pendingDetails: ['PD-495'],
-    });
-    const exclusions = pathway.notChecked?.find((line) => line.includes('PD-496'));
-    expect(exclusions).toContain(review);
-    expect(exclusions).toContain(right);
+    expect(check(pathway, 'IE-DRAFT-IMMIGRATION-HISTORY')?.explanation).toContain(history);
+    expect(pathway.notChecked).toEqual([expect.stringContaining(exclusions)]);
+    expect(pathway.notChecked?.[0]).toContain('PD-496');
     expect(current(id, { locale }).notChecked ?? []).toEqual([]);
   }
+  const waived = draft('IE-SPOUSE', {
+    locale,
+    citizenship: { spouse: { waiver: 'granted', waivedConditions: ['marriage'] } },
+  });
+  expect(waived.summary).toContain(waiver);
+  expect(waived.pendingDetails).toContain('PD-498');
 });
 
-test('Chinese wording for the draft column', () => {
+test('Chinese wording for the Bill column', () => {
   const zh = evaluateIrelandDraftBill({
     ...base,
     locale: 'zh-CN',
     pathways: ['IE-NATURALISATION'],
   }).columns[0];
-  expect(zh.title).toBe('修法草案（General Scheme 2026，尚未立法）');
-  expect(zh.pathways[0].summary).toContain('尚未立法');
-  expect(check(zh.pathways[0], 'IE-NAT-ABSENCES')?.title).toContain('PD-491');
+  expect(zh.title).toBe('入籍法案（2026 年第 122 号，尚未成为法律）');
+  expect(zh.pathways[0].summary).toContain('尚未成为法律');
+  expect(check(zh.pathways[0], 'IE-NAT-ABSENCES')?.title).toContain('这 2 年里合计不在境内 0 天');
 });
