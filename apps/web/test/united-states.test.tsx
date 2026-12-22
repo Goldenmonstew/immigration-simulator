@@ -4631,7 +4631,11 @@ test('the policy page cites the travel document rule for the immigration-history
     .filter(({ srcId }) => srcId === 'SRC-311')
     .map(({ locator }) => locator);
   expect(locators).toEqual(
-    expect.arrayContaining(['USCIS-PM 8.O.5(B)(3)–(4)', 'PA-2026-21 pp1–2']),
+    expect.arrayContaining([
+      'USCIS-PM 8.O.5(B)(3)–(4)',
+      'PA-2026-21 pp1–2',
+      'USCIS-PM 8.O.5(B), fn. 3, 5',
+    ]),
   );
 });
 

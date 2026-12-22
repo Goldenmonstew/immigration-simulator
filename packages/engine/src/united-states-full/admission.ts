@@ -371,23 +371,29 @@ function admissionGrounds(
   const otherReview = unexplainedSijBar
     ? undefined
     : completeReview || aggregateReview;
+  const barAt = (on: IsoDate | undefined) =>
+    any(
+      unlawfulPresence(a, on),
+      vawa && reviewed(a?.vawaUnlawfulPresenceException),
+    );
+  const withDocument = (presence: Answer) =>
+    assessExemption(
+      '9(B)',
+      any(presence, authorizedTravel(a?.unlawfulDeparture)),
+    );
   // The INA 209(c) waiver is passed for refugees and asylees. Waivers come
   // before the travel document, so that an approved one settles the bar while
   // the document is unanswered.
   const presenceAt = (on: IsoDate | undefined, waiver: Answer = false) => {
-    const bar = any(
-      unlawfulPresence(a, on),
-      vawa && reviewed(a?.vawaUnlawfulPresenceException),
-    );
     const [presence] = waived(
-      ordinaryWaiver([bar], a?.immigrationWaiver),
+      ordinaryWaiver([barAt(on)], a?.immigrationWaiver),
       waiver,
     );
-    return assessExemption(
-      '9(B)',
-      any(presence, authorizedTravel(a?.unlawfulDeparture)),
-    );
+    return withDocument(presence);
   };
+  // Barred for certain, whatever a waiver decides.
+  const barredAt = (on: IsoDate | undefined) =>
+    withDocument(barAt(on)) === false;
   const immigration = (presence: Answer) => {
     const [fraud, other] = ordinaryWaiver(
       [isExempt('6(C)(i)') ? true : not(a?.immigrationFraud), otherReview],
@@ -402,7 +408,7 @@ function admissionGrounds(
       ...identifiedGrounds,
     ];
   };
-  return { publicExempt, publicResult, presenceAt, immigration };
+  return { publicExempt, publicResult, presenceAt, barredAt, immigration };
 }
 
 type AdmissionTiming = {
@@ -591,6 +597,12 @@ export function admissionChecks(
     approvalDate,
     humanitarian && waiverDecision,
   );
+  // The filing stays barred, with no waiver granted, although the bar ended by
+  // the decision.
+  const barEndedAfterFiling =
+    (adjustment ? barAtFiling : receiptBarAtDecision) !== true &&
+    atFiling.barredAt(receipt) &&
+    unlawfulPresence(a, approvalDate) === true;
   const immigrationAtFiling = atFiling.immigration(barAtFiling);
   const travelNote = authorizedTravelNote(departure, [
     barAtFiling,
@@ -614,7 +626,7 @@ export function admissionChecks(
     ],
     true,
   );
-  const [historyZh, historyEn] =
+  const historyDetail: [zh: string, en: string][] = [
     pendingSij && immigrationResult.answer === undefined
       ? [
           'SIJ 归类待决。须待分类获批才能确认法定例外，仍须核对独立的不准入事由。',
@@ -628,7 +640,17 @@ export function admissionChecks(
         : [
             '按申请类别核对适用的移民史事由。若适用非法居留禁令，按合资格天数与离境日期计算。非法再入境及个案豁免另行核对。',
             'Check the immigration-history grounds that apply to this category. Where the unlawful-presence bar applies, use qualifying days and the departure date. Check unlawful reentry and individual waivers separately.',
-          ];
+          ],
+    ...(travelNote ? [travelNote] : []),
+    ...(barEndedAfterFiling
+      ? [
+          [
+            '按所填日期，I-485 在禁令期间内递交，就算再次寻求入境；裁决时期间虽已届满，没有获准豁免的仍不准入。',
+            'On the dates entered, Form I-485 is filed during the bar, which counts as again seeking admission. The bar ends before the decision, but the applicant stays inadmissible unless a waiver is granted.',
+          ] satisfies [string, string],
+        ]
+      : []),
+  ];
   return [
     check(
       'C36-HEALTH',
@@ -743,14 +765,16 @@ export function admissionChecks(
         ...s.immigrationBars,
         ...s.otherImmigrationGrounds,
         ...(travelNote ? s.authorizedTravel : []),
+        ...(barEndedAfterFiling ? s.filedDuringBar : []),
         ...adjustmentSources,
         ...exemptionSources,
         ...originalExemptionSources,
       ],
       humanitarian ? ['PD-274', 'PD-275'] : 'PD-274',
-      travelNote
-        ? [historyZh + travelNote[0], `${historyEn} ${travelNote[1]}`]
-        : [historyZh, historyEn],
+      [
+        historyDetail.map(([zh]) => zh).join(''),
+        historyDetail.map(([, en]) => en).join(' '),
+      ],
       adjustment
         ? checkStatus(all(...immigrationAtFiling))
         : humanitarian

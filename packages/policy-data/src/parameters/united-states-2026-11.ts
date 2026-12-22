@@ -770,6 +770,7 @@ export const unitedStatesFullSources = {
       'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261218-UnlawfulPresence.pdf',
     ),
   ],
+  filedDuringBar: [pm('SRC-311', 8, 'O', 5, '(B), fn. 3, 5')],
   otherImmigrationGrounds: [usc('SRC-311', '1182', '(a)(5)–(10)')],
   sijAdmissionExemptions: [usc('SRC-309', '1255', '(h)(2)(A)')],
   vawaAdmissionExemptions: [

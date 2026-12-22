@@ -4704,6 +4704,7 @@ exports[`baseline us / source link targets 1`] = `
   "SRC-311 PA criminal inadmissibility pp1–2 → https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20260923-CriminalInadmissibility.pdf#page=1",
   "SRC-311 PA-2026-21 pp1–2 → https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261218-UnlawfulPresence.pdf#page=1",
   "SRC-311 USCIS-PM 8.O.5(B)(3)–(4) → https://www.uscis.gov/policy-manual/volume-8-part-o-chapter-5",
+  "SRC-311 USCIS-PM 8.O.5(B), fn. 3, 5 → https://www.uscis.gov/policy-manual/volume-8-part-o-chapter-5",
   "SRC-312 42 CFR 34.2–34.3; PA-2025-08 pp1–2 → https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-42.xml?part=34",
   "SRC-312 DOS Applicant Interview, Step 11 → https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/step-11-applicant-interview.html",
   "SRC-312 DOS Appointment, Medical Examination → https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/appointment.html",

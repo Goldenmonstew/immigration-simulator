@@ -163,6 +163,12 @@ const samples: UsFullRequest[] = [
     admission: {
       decisionOn: '2027-06-01',
       i485PendingEvents: [{ on: '2027-02-01', kind: 'procedure' }],
+      // Filed during a bar that ends before the decision.
+      unlawfulDeparture: {
+        leftOn: '2017-01-01',
+        qualifyingDays: full.unlawfulPresence.value.longDays,
+        advanceParoleOrTps: false,
+      },
     },
     fees: { travelForm: 'refugee-document' },
   },

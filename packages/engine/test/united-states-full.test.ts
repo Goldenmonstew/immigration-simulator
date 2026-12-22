@@ -10637,6 +10637,68 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
     },
   );
 
+  test.each([
+    ['INA 245', '2026-07-31', undefined, 'NOT_MET', true],
+    ['INA 245', '2026-07-31', 'pending', 'UNKNOWN', true],
+    ['INA 245', '2026-07-31', 'cleared', 'MET', false],
+    ['INA 245', '2026-08-01', undefined, 'MET', false],
+    ['INA 209', '2026-07-31', 'not-needed', 'NOT_MET', true],
+    ['INA 209', '2026-07-31', 'pending', 'UNKNOWN', true],
+    ['INA 209', '2026-07-31', 'cleared', 'MET', false],
+    ['INA 209', '2026-08-01', 'not-needed', 'MET', false],
+  ] as const)(
+    '%s filed %s, bar ending 2026-08-01, waiver %s: approval %s, says the ended bar still applies: %s',
+    (basis, i485FiledOn, waiver, status, shown) => {
+      const at = (
+        dates: Partial<UsAdmissionAnswers>,
+        advanceParoleOrTps?: boolean,
+      ): UsFullRequest => {
+        const answers = {
+          ...admission,
+          decisionOn: '2026-11-23',
+          ...dates,
+          unlawfulDeparture: {
+            ...short,
+            leftOn: '2023-08-01',
+            advanceParoleOrTps,
+          },
+        };
+        return basis === 'INA 209'
+          ? { ...h, humanitarian: { ...human, waiver }, admission: answers }
+          : {
+              ...p7,
+              admission: {
+                ...answers,
+                immigrationWaiver: waiver,
+              },
+            };
+      };
+      const says = (request: UsFullRequest) => {
+        const [zh, en] = explanations(request);
+        const texts = [
+          zh.includes('裁决时期间虽已届满，没有获准豁免的仍不准入'),
+          en.includes('inadmissible unless a waiver is granted'),
+          condition(request, history).sources.some(
+            ({ locator }) => locator === 'USCIS-PM 8.O.5(B), fn. 3, 5',
+          ),
+        ];
+        expect(new Set(texts).size).toBe(1);
+        return texts[0];
+      };
+      const request = at({ i485FiledOn }, false);
+      expect(condition(request, history).status).toBe(status);
+      expect(says(request)).toBe(shown);
+      // Decided within the bar, the dates speak for themselves.
+      expect(
+        says(
+          at({ i485FiledOn: '2026-07-01', decisionOn: '2026-07-31' }, false),
+        ),
+      ).toBe(false);
+      // Until the travel document is confirmed there may be no bar at all.
+      expect(says(at({ i485FiledOn }))).toBe(false);
+    },
+  );
+
   test('a granted INA 209(c) waiver settles the approval when filing and departure share a day', () => {
     const request: UsFullRequest = {
       ...h,
