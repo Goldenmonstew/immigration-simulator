@@ -626,7 +626,7 @@ export const greeceFull2026_11 = {
       sources: [
         grSource(
           'F14',
-          'arts. 5, 12, legacy A under PD 363/1998 or A2 under PD 60/2010',
+          'arts. 11(1), 12(1), 13(2) (pp6–8), legacy A under PD 363/1998 or A2 under PD 60/2010',
         ),
       ],
     },
