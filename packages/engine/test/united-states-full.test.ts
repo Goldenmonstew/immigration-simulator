@@ -11070,4 +11070,83 @@ describe('task 259 notices', () => {
       }
     },
   );
+
+  const adjusting = (
+    simulationDate: string,
+    dates: Partial<UsAdmissionAnswers> = {},
+  ): UsFullRequest => ({
+    ...p7,
+    simulationDate,
+    admission: { ...admission, ...dates },
+  });
+  test.each([
+    // The day of the decision, or the assessment without one.
+    ['C35-DISCRETION', adjusting('2026-12-08'), false],
+    ['C35-DISCRETION', adjusting('2026-12-09'), true],
+    [
+      'C35-DISCRETION',
+      adjusting('2026-11-23', { decisionOn: '2026-12-08' }),
+      false,
+    ],
+    [
+      'C35-DISCRETION',
+      adjusting('2026-11-23', { decisionOn: '2026-12-09' }),
+      true,
+    ],
+    // The earliest the visa could be issued.
+    ['C39-SECURITY', consular('2026-12-08'), false],
+    ['C39-SECURITY', consular('2026-12-09'), true],
+    [
+      'C39-SECURITY',
+      consular('2026-11-23', { decisionOn: '2026-12-08' }),
+      false,
+    ],
+    [
+      'C39-SECURITY',
+      consular('2026-11-23', { decisionOn: '2026-12-09' }),
+      true,
+    ],
+  ])(
+    '%s carries Executive Order 14442 from 2026-12-09 (%#)',
+    (id, request, shown) => {
+      const { order, signed } = values.executiveOrder14442.value;
+      const checks = both(request, id);
+      expect(checks.map(({ status }) => status)).toEqual(['MET', 'MET']);
+      expect(cites(request, id, 'SRC-836')).toBe(shown);
+      for (const [index, { explanation }] of checks.entries()) {
+        for (const part of [
+          order,
+          signed,
+          index
+            ? 'towards the citizens, culture, Government, institutions or founding principles of the United States'
+            : '是否对美国的公民、文化、政府、机构或建国原则抱有敌意',
+        ])
+          expect(explanation.includes(part), part).toBe(shown);
+        // Only USCIS still has to write its guidance.
+        expect(
+          explanation.includes(index ? 'not yet published' : '尚未公布'),
+        ).toBe(shown && id === 'C35-DISCRETION');
+      }
+    },
+  );
+
+  test('Executive Order 14442 stays out of the security check inside the United States', () => {
+    expect(cites(adjusting('2026-12-22'), 'C39-SECURITY', 'SRC-836')).toBe(
+      false,
+    );
+    const abroad = returning('2026-12-22', '2027-07-01');
+    expect(
+      cites(
+        { ...abroad, travel: { ...travel, admission } },
+        'C39-SECURITY',
+        'SRC-836',
+      ),
+    ).toBe(false);
+  });
+
+  test('discretion also cites the policy alert on SIJ-based adjustment', () => {
+    expect(cites(adjusting('2026-12-08'), 'C35-DISCRETION', 'SRC-838')).toBe(
+      true,
+    );
+  });
 });

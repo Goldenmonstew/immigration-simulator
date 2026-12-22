@@ -734,6 +734,13 @@ export const unitedStatesFullSources = {
   discretion: [
     source('SRC-310', 'PM-602-0199 pp2–5, fn24'),
     pm('SRC-310', 7, 'A', 10),
+    source('SRC-838', 'PA-2026-18 pp1–3, SIJ-based adjustment'),
+  ],
+  executiveOrder14442: [
+    source(
+      'SRC-836',
+      'Executive Order 14442 §§3–4; 91 FR 82959–82960 (PDF pp1–2)',
+    ),
   ],
   health: [
     usc('SRC-311', '1182', '(a)(1), (g)'),
@@ -1363,6 +1370,12 @@ export const unitedStatesFull2026_11 = {
         lookbackDays: 21,
       },
       s.cdcEntryOrder,
+    ),
+    // The order adds what officers weigh, not a ground of its own. USCIS has
+    // not published its guidance as of 2026-12-22 (PD-270).
+    executiveOrder14442: parameter(
+      { order: '14442', signed: '2026-12-09' },
+      s.executiveOrder14442,
     ),
     homeResidence: parameter(
       {
