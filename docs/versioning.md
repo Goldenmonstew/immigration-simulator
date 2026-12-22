@@ -97,7 +97,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 日本 | 入管厅"家族滞在"页的提交资料清单（PD-699） | 2026-12-22 看时还是旧清单，没有引用，也没有登记快照；新省令（SRC-849）2027-03-19 施行，哪天换清单没有公布 | 浏览器打开[该页](https://www.moj.go.jp/isa/applications/status/dependent.html)：现在只要扶养者的职业、收入和住民税证明，看有没有加上社保文件和家属本人的文件，有没有写施行前已递交的怎么办；有了就登记来源并更新 PD-699 | 2027 年 3 月 |
 | 西班牙 | 下一年数额：最低工资（SRC-840）、非缴费型养老金与 IPREM（SRC-326、841）、DELE 与 CCSE 价格（SRC-843） | 每年各发一份新法令；价格页由脚本显示 | 在 boe.es 按标题查 "salario mínimo interprofesional" 和 "revalorización de las pensiones"；价格按 SRC-843 备注的步骤在浏览器里看 | 每年 11、12 月 |
 | 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期 | 每月 |
-| 新西兰 | INZ 修订通函（Amendment Circular，SRC-821–824） | 未来生效的改动先发通函，到生效日才写进操作手册，每周核对手册页看不到；官网的网页对脚本返回人机验证，通函 PDF 可以直接打开 | 按编号打开 `https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-43.pdf`（下一号 2026-43），打不开就是还没发；编号会空缺（2026-20、24、29 都打不开），所以再往后试三号；每年从 01 起编。看 p2 的改动说明与生效日，看完把这里的下一号改掉 | 每周 |
+| 新西兰 | INZ 修订通函（Amendment Circular，SRC-821–825） | 未来生效的改动先发通函，到生效日才写进操作手册，每周核对手册页看不到；官网的网页对脚本返回人机验证，通函 PDF 可以直接打开 | 按编号打开 `https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-43.pdf`（下一号 2026-43），打不开就是还没发；编号会空缺（2026-20、24、29 都打不开），所以再往后试三号；每年从 01 起编。看 p2 的改动说明与生效日，看完把这里的下一号改掉 | 每周 |
 
 ## 3. 登记（sol）
 

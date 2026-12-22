@@ -99,6 +99,10 @@ export const zhCN = {
   'nz.policy.businessInvestorChange':
     'Business Investor：写明自雇的定义与通过新西兰实体收购的条件',
   'nz.policy.businessInvestorSummary': `该日起申请工签的，企业主经验按自雇的定义核对：持有该企业 ${ownershipPercent}% 以上股权，并全职参与经营管理，被动或投机性的参与不算（BD2.25(b)、BD9.60）；兼职自雇能否按比例计入，条文没有写明（PD-672）。工签获批后 ${operatingEvidenceMonths} 个月内交证时，目标企业可以直接买，也可以通过新西兰实体买，该实体的股份须全由主申请人持有，或与同一申请的随行人共同持有（BD6.1(a)(ii)–(iii)）。`,
+  'nz.policy.businessRiskChange':
+    'Business Investor 工签开放，不可接受的风险必须拒签',
+  'nz.policy.businessRiskSummary':
+    '该日起可以申请 Business Investor 工签。INZ 认为发签会对新西兰移民或雇佣法律、政策，或国际声誉造成不可接受的风险的，必须拒签；目标企业的商机由主业是协助他人（非新西兰公民或居民）入境新西兰的人提供的，不会获批（BD2.1(c)、BD9.70）。居民签证的条文没有这一条。',
   'nz.whatif.date': '模拟日期（假设在这一天递交）',
   'nz.whatif.dateHint':
     '年龄、证明有效期和在境天数都按这一天重新计算；问卷中的其他事实保持不变。',
@@ -169,6 +173,10 @@ export const en: Record<keyof typeof zhCN, string> = {
   'nz.policy.businessInvestorChange':
     'Business Investor: self-employment defined, and conditions for buying through a New Zealand entity',
   'nz.policy.businessInvestorSummary': `For work visa applications made from this date, owner experience is checked against the definition of self-employment: holding ${ownershipPercent}% or more of the business and working full time in managing and running it; passive or speculative involvement does not count (BD2.25(b), BD9.60). Whether part-time self-employment still counts in proportion is not stated (PD-672). The evidence due within ${operatingEvidenceMonths} months of the work visa being granted can show the nominated business was bought directly or through a New Zealand resident entity, whose shares must all be held by the principal applicant, alone or jointly with a secondary applicant (BD6.1(a)(ii)–(iii)).`,
+  'nz.policy.businessRiskChange':
+    'Business Investor work visas open, and must be declined for unacceptable risk',
+  'nz.policy.businessRiskSummary':
+    'Business Investor work visas can be applied for from this date. INZ must decline if it considers that granting the visa would create an unacceptable risk to New Zealand’s immigration or employment laws or policies, or to its international reputation. An application is not approved if the business opportunity was offered by someone whose main business is helping people who are not New Zealand citizens or residents enter New Zealand (BD2.1(c), BD9.70). The resident visa instructions have no such rule.',
   'nz.whatif.date': 'Simulation date (as if you applied that day)',
   'nz.whatif.dateHint':
     'Age, certificate validity and days in New Zealand are worked out for this date; your other answers stay the same.',

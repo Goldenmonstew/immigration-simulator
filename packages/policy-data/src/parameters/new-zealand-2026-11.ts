@@ -418,6 +418,16 @@ export const nzFamilyParameters = {
       { srcId: 'SRC-823', locator: 'BD9.60(a), p6' },
     ],
   },
+  // BD2.1(c) and BD9.70: a Business Investor work visa that would create an
+  // unacceptable risk must be declined, since the category opened.
+  businessInvestorRiskFrom: {
+    value: '2025-11-24',
+    sources: [
+      { srcId: 'SRC-825', locator: 'Description of changes, p2' },
+      { srcId: 'SRC-825', locator: 'BD2.1(c), p8' },
+      { srcId: 'SRC-825', locator: 'BD9.70, p60' },
+    ],
+  },
   // BD2.25(b), BD6.1(a)(ii)–(iii), BD9.60 and BD9.85(d) as amended. A work
   // visa application is decided under the instructions in force when it is made
   // (E7.10(a)(ii)).

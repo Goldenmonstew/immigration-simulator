@@ -388,6 +388,7 @@ export const nzFormZh = {
   'nz.f.cleanFundsAndTransfer': '资金来源合法并已转入',
   'nz.f.fitAndProper': '商业品格（fit and proper）',
   'nz.f.unacceptableRisk': '不可接受的风险（BN3.5）',
+  'nz.f.businessRisk': '不可接受的风险（BD9.70）',
   'nz.f.approvalInPrinciple': '原则批准（AIP）日期',
   'nz.f.allInvestmentsCompleted': '全部投资完成日期',
   'nz.f.extensionGranted': '投资期限已获延期',
@@ -518,11 +519,14 @@ export const nzFormZh = {
     '资金须经银行系统转入新西兰，或在新西兰合法赚取或取得；以新西兰元投在新西兰，正常情况下能带来商业回报；除利息外，不用于自住房、汽车等个人用途；没有用作贷款抵押，借出的钱留在新西兰且为新西兰元的除外。换过投资的，每一项都要符合（RV3.20.15(b)、RV4.20.15(b)）。',
   'nz.h.cleanFundsAndTransfer': `${riskFrom} 起递交的申请，借款只在原则批准后，因你无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用，须来自 INZ 认可的银行或商业贷款机构，在资产所在国取得，并以提名资产担保；原则批准时已有的税费和限制不算这种变化（BN6(d)、BN8.10(f)）。`,
   'nz.h.unacceptableRisk': `${riskFrom} 起递交的申请，有下列任一情形的由 INZ 专员综合判断，认为风险不可接受的必须拒签：曾在成人娱乐业（含商业陪伴、性服务、色情内容）有权益，或从中取得资金、收益；权益或资金来自受国际制裁的个人、实体、资产或活动；曾因欺诈或不当行为涉及民事或刑事程序，或正因此面临引渡等程序；现在或过去与鼓吹或犯有严重罪行的政府、团体或个人有私人、商业或家族关联（BN3.5(b)）。`,
+  'nz.h.businessRisk':
+    'INZ 认为发签会对新西兰移民或雇佣法律、政策，或国际声誉造成不可接受的风险的，必须拒签。目标企业的商机由主业是协助他人（非新西兰公民或居民）入境新西兰的人提供的，不会获批（BD2.1(c)、BD9.70）。',
   'nz.h.experienceRole': `「企业主」指自雇：持有该企业 ${ownershipPercent}% 以上股权，并全职参与经营管理；取得或可以取得工资、利润、提取款或留存收益的都算有报酬，被动或投机性的参与不算（BD9.60；${businessFrom} 起申请工签的，BD2.25(b) 写明按这个定义）。不符合的，只能按「高级管理人员」核对。`,
   'nz.h.weeklyHours': `每周 ${fullTimeHours} 小时算全职，超过的不多计，不足的按比例折算（BD2.25(d)–(f)）。${businessFrom} 起申请工签的，企业主的兼职能否折算，条文没有写明，要靠它才够年限时显示待确认（PD-672）。`,
   'nz.h.fullTimeEmployees':
     '高级管理人员只填由你直接管理的全职员工（BD2.25(a)(ii)）。',
   'nz.h.targetAndDueDiligence': `目标企业不能是你或家人已经持有的，通过新西兰实体、信托、合伙或代持的也算（BD2.5(a)(viii)、BD9.85）；须有至少 ${employees} 个全职当量岗位，不计业主（BD2.5(a)(ii)）。`,
+  'nz.h.activeOwnershipMonths': `只计持有该企业 ${ownershipPercent}% 以上股权、全职参与日常经营的月份：BI2.5(a)、BI2.10(a) 要求自雇并参与日常经营，定义见 BD9.60、BD9.1（BI5）。`,
   'nz.h.currentFte': `每周至少 ${fullTimeHours} 小时的长期岗位算一个，长期兼职可以合并折算，合同工和临时工不算（BD9.35）。工签经营阶段不计业主和家人（BD6.1(a)(vii)）；居民申请的条文没有重复这一句，要靠他们的岗位才够 ${employees} 个的，请留空，显示待确认。`,
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
   'nz.h.timesActedAsPartner':
@@ -695,6 +699,10 @@ export const nzFormZh = {
   'nz.o.unacceptableRisk.accepted': '有，INZ 认为风险可以接受',
   'nz.o.unacceptableRisk.declined': '有，INZ 认为风险不可接受',
   'nz.o.unacceptableRisk.pending': '有，等待 INZ 判断',
+  'nz.o.businessRisk.none': '没有这种情形，INZ 也没有提出风险',
+  'nz.o.businessRisk.accepted': 'INZ 提出过风险，已认为可以接受',
+  'nz.o.businessRisk.declined': '商机由这类人提供，或 INZ 认为风险不可接受',
+  'nz.o.businessRisk.pending': 'INZ 提出了风险，等待判断',
   'nz.o.separation.none': '没有分居',
   'nz.o.separation.accepted': '有分居，解释已获接受',
   'nz.o.separation.declined': '有分居，解释未获接受',
@@ -1210,6 +1218,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.cleanFundsAndTransfer': 'Lawful source of funds and transfer',
   'nz.f.fitAndProper': 'Fit and proper business character',
   'nz.f.unacceptableRisk': 'Unacceptable risk (BN3.5)',
+  'nz.f.businessRisk': 'Unacceptable risk (BD9.70)',
   'nz.f.approvalInPrinciple': 'Approval in principle date',
   'nz.f.allInvestmentsCompleted': 'Date all investments were completed',
   'nz.f.extensionGranted': 'Investment deadline extended',
@@ -1374,11 +1383,14 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'The funds must have come to New Zealand through the banking system, or been lawfully earned or acquired there; be invested in New Zealand in New Zealand dollars and normally able to give a commercial return; not be used, apart from the interest, for personal assets such as your home or car; and not have secured a loan, unless the money lent stays in New Zealand in New Zealand dollars. If you moved the funds, each investment must meet these rules (RV3.20.15(b), RV4.20.15(b)).',
   'nz.h.cleanFundsAndTransfer': `For applications made from ${riskFrom}, borrowed funds are accepted only after approval in principle, where a change outside your control means selling the nominated assets is no longer viable or practical. They must come from a bank or commercial lender INZ accepts, be obtained in the country where the assets are, and be secured against those assets. Taxes, fees and restrictions that already existed at approval in principle are not such a change (BN6(d), BN8.10(f)).`,
   'nz.h.unacceptableRisk': `For applications made from ${riskFrom}, an INZ specialist weighs the risk if any of these applies, and must decline if it is unacceptable: you have had an interest in, or received capital or a financial benefit from, adult entertainment (including commercial companionship, sexual services or sexual material); you hold an interest in, or received capital derived from, a person, entity, asset or activity under international sanctions; you have been the subject of civil or criminal proceedings relating to fraud or impropriety, or face extradition or similar action over it; you have or had a personal, business or family connection with a government, group or person that has advocated or committed serious offences (BN3.5(b)).`,
+  'nz.h.businessRisk':
+    'INZ must decline if it considers that granting the visa would create an unacceptable risk to New Zealand’s immigration or employment laws or policies, or to its international reputation. An application is not approved if the business opportunity was offered by someone whose main business is helping people who are not New Zealand citizens or residents enter New Zealand (BD2.1(c), BD9.70).',
   'nz.h.experienceRole': `“Owner” means self-employment: holding ${ownershipPercent}% or more of the business and working full time in managing and running it. Salary, profit, drawings or retained earnings that you get or may get all count as pay; passive or speculative involvement does not count (BD9.60, which BD2.25(b) applies to work visa applications made from ${businessFrom}). Otherwise only the senior manager conditions can be met.`,
   'nz.h.weeklyHours': `${fullTimeHours} hours a week is full time: extra hours do not count, and part-time work counts in proportion (BD2.25(d)–(f)). For work visa applications made from ${businessFrom}, the instructions do not say whether an owner’s part-time work still counts, so it is shown as to be confirmed where the years depend on it (PD-672).`,
   'nz.h.fullTimeEmployees':
     'For a senior manager, enter only full-time employees under your direct management control (BD2.25(a)(ii)).',
   'nz.h.targetAndDueDiligence': `The nominated business must not already be owned by you or a family member, including through a New Zealand entity, a trust, a partnership or a nominee (BD2.5(a)(viii), BD9.85). It must have at least ${employees} full-time equivalent jobs, not counting its owners (BD2.5(a)(ii)).`,
+  'nz.h.activeOwnershipMonths': `Count only months in which you held ${ownershipPercent}% or more of the business and worked in it full time, taking part in its daily running: BI2.5(a) and BI2.10(a) require self-employment and active involvement, as defined in BD9.60 and BD9.1 (BI5).`,
   'nz.h.currentFte': `Count permanent jobs of at least ${fullTimeHours} hours a week; permanent part-time jobs can be combined, contract and casual roles do not count (BD9.35). At the work visa’s operating stage, owners and family members are not counted (BD6.1(a)(vii)). The resident visa instructions do not repeat this: if you need their jobs to reach ${employees}, leave this blank and it is shown as to be confirmed.`,
   'nz.h.monthsInWindow':
     'Count only months of this work inside the lookback period that do not overlap other entries.',
@@ -1560,6 +1572,11 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.unacceptableRisk.accepted': 'Yes, and INZ accepts the risk',
   'nz.o.unacceptableRisk.declined': 'Yes, and INZ finds the risk unacceptable',
   'nz.o.unacceptableRisk.pending': 'Yes, INZ decision pending',
+  'nz.o.businessRisk.none': 'No, and INZ has raised no risk',
+  'nz.o.businessRisk.accepted': 'INZ raised a risk and accepts it',
+  'nz.o.businessRisk.declined':
+    'Offered by such a person, or INZ finds the risk unacceptable',
+  'nz.o.businessRisk.pending': 'INZ raised a risk, decision pending',
   'nz.o.separation.none': 'No separation',
   'nz.o.separation.accepted': 'Separated, explanation accepted',
   'nz.o.separation.declined': 'Separated, explanation not accepted',

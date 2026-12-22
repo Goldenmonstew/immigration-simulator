@@ -705,6 +705,7 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2027-03-08',
     '2026-11-24',
     '2026-11-24',
+    '2025-11-24',
   ]);
   const html = render(<NewZealandPolicyPage />, 'en');
   expect(html.match(/data-pathway=/g)).toHaveLength(10);
@@ -1045,6 +1046,20 @@ test.each(['zh-CN', 'en'] as const)(
       srcId: 'SRC-823',
       locator: 'BD6.1(a), p5',
     });
+    // BD2.1(c), BD9.70: the rule against unacceptable risk since the category
+    // opened.
+    const opened = html
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2025-11-24"'))!;
+    for (const text of ['BD2.1(c)', 'BD9.70']) expect(opened).toContain(text);
+    for (const page of [8, 60])
+      expect(opened).toContain(`Amendment-Circular-2025-35.pdf#page=${page}"`);
+    expect(rules.find(({ id }) => id === 'NZ-P9-3-WORK')!.sources).toEqual(
+      expect.arrayContaining([
+        { srcId: 'SRC-825', locator: 'BD2.1(c), p8' },
+        { srcId: 'SRC-825', locator: 'BD9.70, p60' },
+      ]),
+    );
   },
 );
 

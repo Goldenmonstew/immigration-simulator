@@ -737,6 +737,14 @@ export const investorFields: NzField[] = [
         (record) => record.workApplicationDate,
       ),
       choice('fitAndProper', assessment),
+      // BD9.70 is decided when the work visa is granted.
+      {
+        ...choice('unacceptableRisk', ['none', ...assessment], {
+          label: 'businessRisk',
+          set: 'businessRisk',
+        }),
+        when: (record) => record.stage !== 'residence',
+      },
       num('reserveFunds'),
       list('experience', [
         choice('role', ['owner', 'senior-manager'], {
