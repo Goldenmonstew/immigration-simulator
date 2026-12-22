@@ -3000,7 +3000,9 @@ const blankContexts: Record<string, UsDraft> = {
     pathway: 'US-CONDITIONS',
     conditional: 'marriage',
     permanentResident: '2024-06-05',
-    conditions: { marriage: { filing: 'joint', overseasOrders: true } },
+    conditions: {
+      marriage: { filing: 'joint', spouseJoins: false, overseasOrders: true },
+    },
   }),
   spouse: finished({ pathway: 'US-SPOUSE' }),
   travel: finished({
@@ -5201,4 +5203,68 @@ test('the policy page cites the suspended I-751 period (task 268)', () => {
       'SRC-297 USCIS-PM 6.I.3(D)',
     ]),
   );
+});
+
+// USCIS-PM 6.I.3(C)(1), fn. 25 (SRC-297), task 268.
+test('the deployed spouse question follows a joint petition the spouse has not joined (task 268)', () => {
+  const draft = (
+    answers: NonNullable<UsDraft['conditions']>['marriage'],
+  ): UsDraft => ({
+    ...conditionsDraft,
+    conditions: {
+      marriage: {
+        ...conditionsDraft.conditions!.marriage,
+        interviewRequirement: 'cleared',
+        ...answers,
+      },
+    },
+  });
+  const signature = (value: UsDraft) =>
+    pathwayOf(value).checks.find(({ id }) => id === 'US-C16-I751-FILING')!
+      .status;
+  for (const [answers, asked] of [
+    [{ spouseJoins: false }, true],
+    [{ spouseJoins: true }, false],
+    [{ spouseJoins: undefined }, false],
+    [{ spouseJoins: false, filing: 'divorce' }, false],
+    [{ spouseJoins: false, filing: undefined }, false],
+  ] as const) {
+    const value = draft({ ...answers, petitionerDeployed: true });
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const html = render(
+        <UsFields
+          fields={marriageConditionFields}
+          values={{ ...value.conditions!.marriage }}
+          prefix="us-conditions-marriage"
+          draft={value}
+          errors={{}}
+          change={() => {}}
+        />,
+        locale,
+      );
+      for (const key of [
+        'us.field.petitionerDeployed',
+        'us.hint.petitionerDeployed',
+      ] as const)
+        expect(html.includes(t(key, locale)), key).toBe(asked);
+    }
+    const linked = decodeDraft(us, encodeDraft(us, value))!;
+    expect(linked.conditions?.marriage?.petitionerDeployed).toBe(
+      asked ? true : undefined,
+    );
+  }
+  expect(
+    signature(draft({ spouseJoins: false, petitionerDeployed: true })),
+  ).toBe('MET');
+  expect(
+    signature(draft({ spouseJoins: false, petitionerDeployed: false })),
+  ).toBe('NOT_MET');
+  // Links from before the question leave it to confirm.
+  expect(signature(draft({ spouseJoins: false }))).toBe('UNKNOWN');
+  const rules = us.policy.rules['us.current-law-2026-11'];
+  expect(
+    rules
+      .find(({ id }) => id === 'US-C16-I751-FILING')!
+      .sources.map(({ locator }) => locator),
+  ).toContain('USCIS-PM 6.I.3(C)(1), fn. 25');
 });

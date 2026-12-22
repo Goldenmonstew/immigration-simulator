@@ -11667,3 +11667,116 @@ describe('orders abroad suspend the joint I-751 period (task 268)', () => {
         expect(text).not.toMatch(/216\(g\)/);
   });
 });
+
+// USCIS-PM 6.I.3(C)(1), fn. 25 (SRC-297): for a U.S. citizen petitioner
+// deployed on active duty, USCIS accepts Form I-751 without their signature.
+describe('a joint I-751 without the signature of a deployed spouse (task 268)', () => {
+  const joint = (
+    answers: Partial<NonNullable<UsConditionsAnswers['marriage']>>,
+  ): UsFullRequest => ({
+    ...conditions,
+    conditions: { marriage: { ...marriage, ...answers } },
+  });
+  const signing = (request: UsFullRequest) =>
+    condition(request, 'C16-I751-FILING');
+
+  test.each([
+    // spouse joins, deployed, final removal order, result
+    [true, undefined, false, 'MET'],
+    [true, false, false, 'MET'],
+    [undefined, true, false, 'UNKNOWN'],
+    [false, true, false, 'MET'],
+    [false, false, false, 'NOT_MET'],
+    [false, undefined, false, 'UNKNOWN'],
+    // A final order decides it whatever the signature.
+    [false, undefined, true, 'NOT_MET'],
+    [false, true, true, 'NOT_MET'],
+  ] as const)(
+    'spouse joins %s, deployed %s, final order %s: %s',
+    (spouseJoins, petitionerDeployed, finalRemovalOrder, status) => {
+      const request = joint({
+        spouseJoins,
+        petitionerDeployed,
+        finalRemovalOrder,
+      });
+      expect(signing(request)).toMatchObject({ status, filingStatus: status });
+      expect(path(request).status).toBe(status);
+      // It is explained and cited only where the exception is in play.
+      const cited = signing(request).sources.some(({ locator }) =>
+        locator.includes('fn. 25'),
+      );
+      expect(cited).toBe(
+        spouseJoins === false && status !== 'NOT_MET' ? true : false,
+      );
+    },
+  );
+
+  test('a refused interview decides it, with nothing to confirm or attach', () => {
+    for (const petitionerDeployed of [undefined, true, false]) {
+      const barred = {
+        petitionerDeployed,
+        interviewRequirement: 'barred',
+      } as const;
+      const refused = signing(joint({ spouseJoins: false, ...barred }));
+      expect(refused.status).toBe('NOT_MET');
+      const signed = signing(joint({ spouseJoins: true, ...barred }));
+      expect(refused.explanation).toBe(signed.explanation);
+      expect(refused.sources).toEqual(signed.sources);
+    }
+    // An open interview requirement still leaves the signature to confirm.
+    const open = signing(
+      joint({ spouseJoins: false, interviewRequirement: 'pending' }),
+    );
+    expect(open.status).toBe('UNKNOWN');
+    expect(open.sources.map(({ locator }) => locator)).toContain(
+      'USCIS-PM 6.I.3(C)(1), fn. 25',
+    );
+  });
+
+  test('a waiver or separate petition does not read the answer', () => {
+    for (const filing of ['divorce', 'separate-child', undefined] as const) {
+      const request = joint({
+        filing,
+        spouseJoins: false,
+        waiverBasis: 'cleared',
+      });
+      for (const petitionerDeployed of [true, false])
+        expect(
+          signing(
+            joint({
+              filing,
+              spouseJoins: false,
+              waiverBasis: 'cleared',
+              petitionerDeployed,
+            }),
+          ),
+        ).toEqual(signing(request));
+    }
+  });
+
+  test('both languages say what to confirm, or what to attach', () => {
+    const texts = (petitionerDeployed?: boolean) =>
+      (['zh-CN', 'en'] as const).map(
+        (locale) =>
+          evaluateUnitedStatesFull({
+            ...joint({ spouseJoins: false, petitionerDeployed }),
+            locale,
+          }).columns[0].pathways[0].checks.find(
+            ({ id }) => id === 'US-C16-I751-FILING',
+          )!.explanation,
+      );
+    const [open, openEn] = texts();
+    expect(open).toMatch(
+      /^请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。/,
+    );
+    expect(openEn).toMatch(
+      /^Confirm whether the spouse who has not signed is a U\.S\. citizen deployed abroad/,
+    );
+    const [yes, yesEn] = texts(true);
+    expect(yes).toMatch(/^须附上配偶派驻境外的证明，以及表格说明要求的证据。/);
+    expect(yesEn).toMatch(/^Include evidence of your spouse’s assignment/);
+    const [no, noEn] = texts(false);
+    expect(no).not.toContain('派驻');
+    expect(noEn).not.toContain('deployed');
+  });
+});

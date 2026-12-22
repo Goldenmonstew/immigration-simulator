@@ -77,6 +77,7 @@ const samples: UsFullRequest[] = [
     ...resident,
     permanentResident: '2024-01-01',
     conditional: 'marriage',
+    conditions: { marriage: { filing: 'joint', spouseJoins: false } },
   },
   {
     pathway: 'US-CONDITIONS',

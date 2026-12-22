@@ -421,6 +421,10 @@ const messages = {
   ],
   'us.field.filing': ['递交方式', 'Filing basis'],
   'us.field.spouseJoins': ['配偶一同递交', 'Spouse joins the petition'],
+  'us.field.petitionerDeployed': [
+    '公民配偶随美军现役派驻境外',
+    'U.S. citizen spouse deployed abroad on active duty',
+  ],
   'us.field.finalRemovalOrder': [
     '已有最终递解令',
     'Subject to a final removal order',
@@ -1421,6 +1425,10 @@ const messages = {
   'us.hint.returnDocument': [
     '离境未超过规定时长时可凭有效绿卡返美，时限在结果中另行核对。绿卡已过期、也没有收据延期的，仍选“绿卡”，下一题填“否”。',
     'A valid green card can be used to return after a shorter absence. The time limit is checked separately in the results. If your green card has expired and no receipt notice extends it, still choose Green card and answer No to the next question.',
+  ],
+  'us.hint.petitionerDeployed': [
+    '联名 I-751 通常须有配偶签名。例外：配偶是美国公民、正随美军现役派驻境外的，没有签名也会受理，但要附派驻证明。持绿卡的配偶和文职雇员不算。',
+    'A joint Form I-751 normally needs the spouse’s signature. USCIS makes an exception for a U.S. citizen spouse deployed abroad on active duty with the U.S. armed forces if you include evidence of the assignment. It does not cover a spouse with a green card or a civilian employee.',
   ],
   'us.hint.overseasOrders': [
     `按所填日期，I-751 的 ${filingDays} 天递交期已经过了。这段时间里，你、一起递交的配偶或继父母奉美军或联邦政府命令驻外的，选“是”。递交期在驻外期间暂停计算，驻外期间也可以递交。`,

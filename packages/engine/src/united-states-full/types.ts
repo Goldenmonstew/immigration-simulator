@@ -194,6 +194,11 @@ export interface UsConditionsAnswers {
     filing?:
       'joint' | 'separate-child' | 'death' | 'divorce' | 'abuse' | 'hardship';
     spouseJoins?: boolean;
+    /**
+     * USCIS-PM 6.I.3(C)(1), fn. 25: the spouse who has not signed is a U.S.
+     * citizen deployed abroad on active duty with the armed forces.
+     */
+    petitionerDeployed?: boolean;
     finalRemovalOrder?: boolean;
     waiverBasis?: UsReview;
     interviewRequirement?: UsReview;

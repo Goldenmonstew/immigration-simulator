@@ -599,7 +599,13 @@ export const marriageConditionFields: UsField[] = [
     'abuse',
     'hardship',
   ]),
-  ...flags('spouseJoins', 'finalRemovalOrder'),
+  bool('spouseJoins'),
+  bool('petitionerDeployed', {
+    hint: 'petitionerDeployed',
+    when: ({ record }) =>
+      record.filing === 'joint' && record.spouseJoins === false,
+  }),
+  bool('finalRemovalOrder'),
   review('waiverBasis'),
   review('interviewRequirement'),
   bool('overseasOrders', { hint: 'overseasOrders', when: missesFilingPeriod }),

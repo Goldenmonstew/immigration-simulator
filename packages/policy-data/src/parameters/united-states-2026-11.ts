@@ -330,6 +330,8 @@ export const unitedStatesFullSources = {
     usc('SRC-079', '1186a', '(c)(1), (c)(4), (d)(2)'),
     pm('SRC-297', 6, 'I', 3),
   ],
+  // A joint I-751 without the signature of a deployed U.S. citizen petitioner.
+  deployedPetitioner: [pm('SRC-297', 6, 'I', 3, '(C)(1), fn. 25')],
   // Orders abroad suspend the I-751 filing period. USCIS applies this to
   // civilian federal workers too, and starts the period on the return.
   overseasFiling: [

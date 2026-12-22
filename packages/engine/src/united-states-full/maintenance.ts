@@ -215,10 +215,13 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
       ? married <= lpr &&
         lpr < afterYears(married, legacy.conditionalYears.value)
       : undefined;
+  const unsigned = a?.filing === 'joint' && a.spouseJoins === false;
   const filing = all(
     not(a?.finalRemovalOrder),
     a?.filing === 'joint'
-      ? a.spouseJoins
+      ? unsigned
+        ? a.petitionerDeployed
+        : a.spouseJoins
       : a?.filing === 'separate-child'
         ? any(
             request.separatePetition,
@@ -233,6 +236,19 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
           ? reviewed(a.waiverBasis)
           : undefined,
   );
+  const petition = all(filing, reviewed(a?.interviewRequirement));
+  const deployed: [zh: string, en: string] | undefined =
+    !unsigned || petition === false
+      ? undefined
+      : a.petitionerDeployed
+        ? [
+            '须附上配偶派驻境外的证明，以及表格说明要求的证据。请愿配偶是美国公民、随美军现役派驻境外的，没有其签名的 I-751 也会受理。',
+            'Include evidence of your spouse’s assignment abroad and the evidence the form instructions require. USCIS accepts Form I-751 without the signature of a U.S. citizen petitioner deployed on active duty with the U.S. armed forces.',
+          ]
+        : [
+            '请确认没有签名的配偶是不是美国公民、随美军现役派驻境外。是的话，附上派驻证明，没有其签名的 I-751 也会受理；不是的话，联名递交须有配偶签名。',
+            'Confirm whether the spouse who has not signed is a U.S. citizen deployed abroad on active duty with the U.S. armed forces. If so, USCIS accepts Form I-751 without that signature, with evidence of the assignment. If not, a joint petition needs the spouse’s signature.',
+          ];
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
@@ -251,10 +267,10 @@ export function conditionChecks(request: UsFullRequest, decision: IsoDate) {
       'C16-I751-FILING',
       'I-751 联名、单独递交或豁免',
       'I-751 joint filing, separate child petition or waiver',
-      all(filing, reviewed(a?.interviewRequirement)),
-      s.marriageWaiver,
+      petition,
+      [...s.marriageWaiver, ...(deployed ? s.deployedPetitioner : [])],
       'PD-274',
-      [
+      deployed ?? [
         '死亡、最终离婚或撤销、家暴或极端残忍、以及条件居留期间出现的极端困难各有不同举证条件。',
         'Death, final divorce or annulment, battery or extreme cruelty, and extreme hardship arising during conditional residence have distinct evidence requirements.',
       ],
