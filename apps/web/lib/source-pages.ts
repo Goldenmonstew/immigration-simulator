@@ -1634,6 +1634,22 @@ export const sourcePages: Record<
       /^F2026L01742\b/,
       'https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html',
     ],
+    [
+      /^vol 4\b/,
+      'https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html',
+    ],
+  ],
+  'SRC-600': [
+    [
+      /^ES\b/,
+      'https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html',
+    ],
+  ],
+  'SRC-700': [
+    [
+      /^Register\b/,
+      'https://www.legislation.gov.au/F2016L01779/latest/details',
+    ],
   ],
   'SRC-656': [
     [

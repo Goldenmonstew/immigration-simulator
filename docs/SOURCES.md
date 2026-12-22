@@ -3374,6 +3374,8 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 
 其余表项为 Class BT、BU、BP、DG、TK、UU、TU（500、590）、VC（485），820（Class UK）本身与 309/100 在表列类别之外。Part 2 item 17 把 Sch 1 item 1402(2)(a)(i) 表 item 1 的基本申请费从 AUD 570 调为 AUD 580，限于 Refugee and Humanitarian (Class XB) 内的 Subclass 202（Global Special Humanitarian）签证（Explanatory Statement Attachment C，Schedule 1，Item [17]）。Part 3 item 18 插入 Sch 13 Part 169 cl 16901，规定 Parts 1、2 的修订适用于 2026-11-28 及以后递交的申请。引擎只建模本次受影响的 820/801 合并申请费用。
 
+任务 258：Explanatory Statement 写明签证申请费每年随 CPI 调整是长期政策（Consultation 第二段），2017–18 年起按预算案公布的 CPI 预测调整（Attachment B, Overview 第二段），最近一次是 2026-07-01 生效的 F2026L00874。
+
 - `policy-sources/2026-11-29-au-f2026l01607-onshore-application-charge.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-11-29-au-f2026l01607-explanatory-statement.html` → <https://www.legislation.gov.au/F2026L01607/asmade/2026-11-27/es/original/epub/OEBPS/document_1/document_1.html>
 
@@ -4188,6 +4190,7 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - 2026-12-22 查 Federal Register 的 titles 接口（登记到 2026-12-21）：没有新的及格分、州分组、优先技能或职评有效期文书。LIN 19/210（SRC-201）仍有效。版本接口列出的 Compilation 294（2026-11-28 起）与 295（2026-12-05 起）由 SRC-560、SRC-600、SRC-601 和 F2026L01690 修订形成，本条例尚未并入合订本。
 - 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，没有改任何收费；本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
 - 费用核实延到 2026-12-21（任务 258，2026-12-22 核对）：网站用到的 regs 2.12C、5.19、5.37 与 Sch 1 items 1113、1114B、1124B、1128、1129、1137、1138、1139、1214C、1220A，第 295 版（F2026C01333）与第 293 版逐条比对，只多出 SRC-600 的 onshore application charge。版本目录此后只有 F2026L01742；SRC-682 仍是第 2 版，SRC-683 仍是第 23 版。
+- 下一次年度调整是 2027-07-01（`auCharges.nextIndexation`，PD-681）：卷 4 Endnote 3 里签证申请费的年度修订，2017–2019 年和 2021–2026 年都在 7 月 1 日生效；调整的依据见 SRC-600 的 Explanatory Statement，入籍费见 SRC-217 p 1。
 
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html>
@@ -4256,7 +4259,7 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 
 ### SRC-700 澳大利亚 · Visas Attracting a Non-Internet Application Charge 2016/099
 
-现行登记列 F2016L01779 在效。PDF p 1 para 2(a)–(b) 将 155 和 157 列入 reg 2.12C(7)(a) 范围。p 2 Schedule items 1–2、5、7–10 为这两类申请列出七项附加费豁免。条款分别涉及官方出入境数据库、最近持临时签入境且此后未获永居、reg 2.05 指定条件的正式豁免、前澳大利亚公民、网上递交所需旅行证件、Migration Act s 48 和网上递交所需的既往签证类别。收费额见 SRC-680 vol 1 reg 2.12C(9)，签证基础费见 Sch 1 item 1128(2)。
+现行登记列 F2016L01779 在效，写明 2027-04-01 到期失效（“Due to sunset on”，PD-552）。PDF p 1 para 2(a)–(b) 将 155 和 157 列入 reg 2.12C(7)(a) 范围。p 2 Schedule items 1–2、5、7–10 为这两类申请列出七项附加费豁免。条款分别涉及官方出入境数据库、最近持临时签入境且此后未获永居、reg 2.05 指定条件的正式豁免、前澳大利亚公民、网上递交所需旅行证件、Migration Act s 48 和网上递交所需的既往签证类别。收费额见 SRC-680 vol 1 reg 2.12C(9)，签证基础费见 Sch 1 item 1128(2)。
 
 - `policy-sources/2026-12-02-au-immi-16-099-non-internet-charge.pdf` → <https://www.legislation.gov.au/F2016L01779/asmade/2016-11-18/text/original/pdf>
 - `policy-sources/2026-12-02-au-immi-16-099-register.html` → <https://www.legislation.gov.au/F2016L01779/latest/details>

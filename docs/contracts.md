@@ -63,7 +63,7 @@ const threshold = es.values.earningsThreshold5Year.value; // 50271, SRC-001 p15/
 ```
 
 - 参数集用 `satisfies ParameterSet` 声明，名字保持字面量类型，拼错直接编译失败。门槛随税制变动时只改参数文件。
-- `asOf` 是政策核对日，页面写作"政策核对截至 D"：在 D 这天，该国结果所依据的登记来源都与官网核对过，变化已处理；例外的官网单独列出（`CountryPolicy.uncheckedSites`），并写上次核对到的日期。`asOf` 只用于显示，不参与规则判断；费用等数额核实到哪天另有参数（如 `auCharges.verifiedThrough`、加拿大入籍权利费的 `citRightFeeThrough`）。
+- `asOf` 是政策核对日，页面写作"政策核对截至 D"：在 D 这天，该国结果所依据的登记来源都与官网核对过，变化已处理；例外的官网单独列出（`CountryPolicy.uncheckedSites`），并写上次核对到的日期。`asOf` 只用于显示，不参与规则判断；费用等数额核实到哪天另有参数（如 `auCharges.verifiedThrough`、加拿大入籍权利费的 `citRightFeeThrough`）。澳大利亚的费用在核实日之后、下一次年度调整（`auCharges.nextIndexation`）之前仍按现行费率给结论，说明写核对日。
 - 路线分类在 `policy-data/src/routes.ts`：`ROUTE_GROUPS` 把每条 `Route` 映射到一个或多个 `RouteGroup`（Skilled Worker 同时是 core 和 high talent），`ROUTE_GROUP_SOURCES` 给每组来源。表外路线填 `OTHER`。
 - 数据表在 `policy-data/src/data/`，从包入口导出：
   - `publicFundsBenefits`：`{ publicFunds, notPublicFunds }`，每项 `{ benefitType, name, source }`，来自 SRC-006 各小节。**`benefitType` 命名约定**：SRC-006 上的英文福利名，去掉撇号与括号说明，转大写蛇形（`Universal Credit` → `UNIVERSAL_CREDIT`，`Carer’s Allowance` → `CARERS_ALLOWANCE`，`Statutory Maternity Pay` → `STATUTORY_MATERNITY_PAY`）；原文一条列了两种福利的拆成两项（`CHILD_TAX_CREDIT`、`WORKING_TAX_CREDIT`），英格兰 / 北爱尔兰重复列出的 Social Fund 支付只保留一项；`Job Seekers` / `Jobseeker’s` 统一为 `JOBSEEKERS`，`&` 写作 `AND`；按法条描述的长条目用简称（`COUNCIL_TAX_REDUCTION`、`LOCAL_AUTHORITY_DISCRETIONARY_PAYMENT`、`SCOTTISH_WELFARE_FUND_PAYMENT` 等）。取值以数据表为准。`BenefitEpisode.benefitType` 填这里的值；不在两张表里的值，`ES-PUBLIC-FUNDS` 给 `UNKNOWN`（PD-013）。问卷下拉直接用 `name` 显示。

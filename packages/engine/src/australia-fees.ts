@@ -199,8 +199,8 @@ function returnBudget(r: AuFullRequest) {
     total === undefined ? undefined : true,
     '返程签证申请费用',
     'Resident Return visa application fee',
-    `${unresolvedExemption ? '请核对拟递交日的纸质附加费豁免资格（PD-552）。' : total === undefined ? (exempt === true ? '请确认护照。' : '请确认护照及递交方式。') : `每份申请 ${money(total)}。`} 每人单独申请，标准 ${money(rate.standard)}，太平洋地区护照 ${money(rate.pacific)}。纸质递交且不符合 IMMI 16/099 豁免时加收 ${money(rate.nonInternet)}。`,
-    `${unresolvedExemption ? 'Confirm the paper surcharge exemption at the proposed lodgement date (PD-552).' : total === undefined ? (exempt === true ? 'Confirm the passport.' : 'Confirm passport and lodgement method.') : `Each application costs ${money(total)}.`} Each person applies separately. Standard ${money(rate.standard)}, Pacific-regional passport ${money(rate.pacific)}. Paper lodgement adds ${money(rate.nonInternet)} when no IMMI 16/099 exemption applies.`,
+    `${unresolvedExemption ? '请核对拟递交日的纸质附加费豁免资格（PD-552）。' : total === undefined ? (exempt === true ? '请确认护照。' : '请确认护照及递交方式。') : `每份申请 ${money(total)}。`} 每人单独申请，标准 ${money(rate.standard)}，太平洋地区护照 ${money(rate.pacific)}。纸质递交且不符合 IMMI 16/099 豁免时加收 ${money(rate.nonInternet)}，该文书 ${rate.paperInstrumentLapses} 失效。`,
+    `${unresolvedExemption ? 'Confirm the paper surcharge exemption at the proposed lodgement date (PD-552).' : total === undefined ? (exempt === true ? 'Confirm the passport.' : 'Confirm passport and lodgement method.') : `Each application costs ${money(total)}.`} Each person applies separately. Standard ${money(rate.standard)}, Pacific-regional passport ${money(rate.pacific)}. Paper lodgement adds ${money(rate.nonInternet)} when no IMMI 16/099 exemption applies; that instrument lapses on ${rate.paperInstrumentLapses}.`,
     'SRC-200',
     charges.returnVisa.sources[0].locator,
     unresolvedExemption ? 'PD-552' : undefined,
@@ -337,7 +337,7 @@ export function australiaPartnerStandardFeeField(
 }
 
 function inFeeVerificationExtension(date: IsoDate) {
-  return date > auFeesFirstCheckedOn && date <= charges.verifiedThrough.value;
+  return date > auFeesFirstCheckedOn && date < charges.nextIndexation.value;
 }
 
 function currentBudget(
@@ -542,7 +542,11 @@ export function feeChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
   const from = charges.effectiveFrom.value;
   const asOf = charges.verifiedThrough.value;
   const historical = date < from;
-  const projected = date > asOf;
+  const projected =
+    date >=
+    (id === 'AU-RRV' && r.fees?.paperReturnApplication !== false
+      ? charges.returnVisa.value.paperInstrumentLapses
+      : charges.nextIndexation.value);
   const afterOriginalCutoff = date > auFeesFirstCheckedOn;
   return currentBudget(id, r, date).map((check) => {
     const en = r.locale === 'en';
@@ -554,9 +558,13 @@ export function feeChecks(id: AuFullPathId, r: AuFullRequest): CountryCheck[] {
         ? en
           ? `Estimate for ${date} using the ${from} rates checked on ${asOf}. The charge at future lodgement may change.`
           : `依 ${asOf} 核实的 ${from} 费率估算 ${date} 的预算，实际金额以届时费表为准。`
-        : en
-          ? `Rates effective ${from}.`
-          : `采用 ${from} 生效的费率。`;
+        : date > asOf
+          ? en
+            ? `Current rates (effective ${from}), checked on ${asOf}; new rates apply once they change.`
+            : `现行费率（${from} 生效），${asOf} 核对，调整后按新费率。`
+          : en
+            ? `Rates effective ${from}.`
+            : `采用 ${from} 生效的费率。`;
     const missingPartnerStream =
       afterOriginalCutoff &&
       id === 'AU-PARTNER' &&

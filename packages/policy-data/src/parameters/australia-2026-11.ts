@@ -665,8 +665,8 @@ function australianVisaTariff(
   };
 }
 
-// The day the fee tables below were first checked. Lodgement dates after it, up
-// to `verifiedThrough`, also rest on the amendments checked since then.
+// The day the fee tables below were first checked. Lodgement dates after it,
+// until `nextIndexation`, also rest on the amendments checked since then.
 export const auFeesFirstCheckedOn = '2026-11-23';
 
 // First instalments are ordered primary / additional adult / additional minor.
@@ -689,6 +689,28 @@ export const auCharges = {
       { srcId: 'SRC-601', locator: 'Schs 1–3 (417 and 462)' },
       { srcId: 'SRC-682', locator: 'Current compilation, s 6(2)' },
       { srcId: 'SRC-683', locator: 'Current compilation, Sch 3 items 5–18' },
+    ],
+  },
+  // Visa and citizenship charges are indexed each July 1. Until then the rates
+  // last checked apply: the weekly legislation version check watches these
+  // regulations, their future versions included, and reports any amendment.
+  nextIndexation: {
+    value: '2027-07-01',
+    sources: [
+      {
+        srcId: 'SRC-600',
+        locator:
+          'ES, Consultation; Attachment B, Overview: annual visa application charge indexation',
+      },
+      {
+        srcId: 'SRC-680',
+        locator:
+          'vol 4, Endnote 3: visa application charge amendments commencing 1 July',
+      },
+      {
+        srcId: 'SRC-217',
+        locator: 'p 1, annual fee indexation; form design date 12/26',
+      },
     ],
   },
   effectiveFrom: {
@@ -807,6 +829,8 @@ export const auCharges = {
       standard: 1475,
       pacific: 505,
       nonInternet: 80,
+      // IMMI 16/099 sets both the paper surcharge visas and the exemptions.
+      paperInstrumentLapses: '2027-04-01',
       movementRecordFrom: '1994-09-01',
     },
     sources: [
@@ -815,6 +839,7 @@ export const auCharges = {
         srcId: 'SRC-700',
         locator: 'p 1 para 2(a)–(b); p 2 Schedule items 1–2, 5, 7–10',
       },
+      { srcId: 'SRC-700', locator: 'Register: due to sunset on 1 April 2027' },
     ],
   },
   nomination: {

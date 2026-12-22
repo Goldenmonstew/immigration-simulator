@@ -496,7 +496,7 @@ exports[`baseline au / task 162 older share / legacy unversioned Australia form 
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
       "AU-RRV / AU-RETURN-5001: UNKNOWN [5001]",
-      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: UNKNOWN [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
       "AU-CITIZENSHIP: NOT_MET",
       "AU-CITIZENSHIP / AU-CIT-branch: MET [21]",
       "AU-CITIZENSHIP / AU-CIT-pr: NOT_MET",
@@ -579,7 +579,7 @@ exports[`baseline au / task 162 older share / old authorised paper RRV for forme
       "AU-RRV / AU-RRV-basis: UNKNOWN PD-216 [155, 157]",
       "AU-RRV / AU-PIC-PASSPORT: UNKNOWN",
       "AU-RRV / AU-PIC-CHARACTER: UNKNOWN [12]",
-      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 16, 80, 99, 505, 1475] {budget}",
+      "AU-RRV / AU-FEES-APPLICATION: MET [2026-07-01, 2027-04-01, 16, 80, 99, 505, 1475] {budget}",
     ],
   },
 }
