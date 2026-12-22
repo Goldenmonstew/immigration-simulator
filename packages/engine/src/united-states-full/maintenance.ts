@@ -54,12 +54,17 @@ export function jobsCheck(a?: UsInvestmentAnswers) {
  * They suspend the period (INA 216(g)(1)), and USCIS starts it on the return
  * (USCIS-PM 6.I.3(D)). Orders that began before the period give the same last
  * day either way. Orders that began inside it leave the days in between open.
+ * People who live abroad on the orders when they file add the form's items.
  */
 export function overseasFiling(
   a: NonNullable<UsConditionsAnswers['marriage']>,
   period: { opens: IsoDate; closes: IsoDate; receipt: IsoDate },
   lastDay: (day: IsoDate) => IsoDate,
-): { onTime: Answer; detail?: [zh: string, en: string] } {
+): {
+  onTime: Answer;
+  detail?: [zh: string, en: string];
+  sources?: SourceRef[];
+} {
   const { opens, closes, receipt } = period;
   const { overseasFrom: from, overseasUntil: until } = a;
   const days = legacy.conditionsWindowDays.value;
@@ -83,13 +88,24 @@ export function overseasFiling(
         `The posting dates fall outside the filing period (${opens} to ${closes}), so the deadline does not change. A late petition needs good cause.`,
       ],
     };
+  const posted = until && (until === 'still-posted' || receipt <= until);
+  const { photos, fingerprintCards, fingerprintMinAge, fingerprintMaxAge } =
+    v.i751OverseasItems.value;
+  const items = posted
+    ? [
+        `奉令住在境外的，递交时请愿人和随同家属每人须附 ${photos} 张护照照片；${fingerprintMinAge} 至 ${fingerprintMaxAge} 岁的，每人另附 ${fingerprintCards} 张 FD-258 指纹卡。`,
+        ` If you live abroad on the orders when you file, include ${photos} passport-style photos for the petitioner and each dependent, and ${fingerprintCards} fingerprint cards (Form FD-258) for each of them aged ${fingerprintMinAge} to ${fingerprintMaxAge}.`,
+      ]
+    : ['', ''];
+  const sources = posted ? v.i751OverseasItems.sources : undefined;
   if (from && until === 'still-posted')
     return {
       onTime: true,
       detail: [
-        `驻外期间 ${days} 天的递交期暂停计算，也可以在驻外期间递交（INA 216(g)(1)）。`,
-        `The ${days}-day filing period is suspended during the posting, and the petition can be filed during it (INA 216(g)(1)).`,
+        `驻外期间 ${days} 天的递交期暂停计算，也可以在驻外期间递交（INA 216(g)(1)）。${items[0]}`,
+        `The ${days}-day filing period is suspended during the posting, and the petition can be filed during it (INA 216(g)(1)).${items[1]}`,
       ],
+      sources,
     };
   const latest =
     until && until !== 'still-posted' ? addDays(until, days) : undefined;
@@ -116,9 +132,10 @@ export function overseasFiling(
     ? {
         onTime: true,
         detail: [
-          `递交期在驻外期间暂停，返美或离职后继续计算，最晚到 ${last}（INA 216(g)(1)）。`,
-          `The filing period was suspended during the posting and runs again after the return or the end of service, until ${last} (INA 216(g)(1)).`,
+          `递交期在驻外期间暂停，返美或离职后继续计算，最晚到 ${last}（INA 216(g)(1)）。${items[0]}`,
+          `The filing period was suspended during the posting and runs again after the return or the end of service, until ${last} (INA 216(g)(1)).${items[1]}`,
         ],
+        sources,
       }
     : {
         onTime: undefined,

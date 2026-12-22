@@ -1,6 +1,7 @@
 import {
   unitedStates2026_11,
   unitedStatesFull2026_11,
+  type SourceRef,
 } from '@uk-immigration/policy-data';
 import { addDays, addMonths } from '../dates';
 import { afterYears } from '../pilot';
@@ -251,6 +252,7 @@ type ConditionsTiming = FilingTiming & {
   special?: boolean;
   /** The effect of orders abroad on a joint I-751 after its usual period. */
   detail?: [zh: string, en: string];
+  sources?: SourceRef[];
 };
 
 /** Filing dates to remove conditions. A single I-751 can be filed at any time. */
@@ -315,7 +317,7 @@ function conditionsTiming(
     const receipt = received(candidate);
     const late = !single && receipt > received(closes);
     // INA 216A has no such rule for Form I-829.
-    const { onTime, detail } = !late
+    const { onTime, detail, sources } = !late
       ? { onTime: true }
       : investor
         ? { onTime: false }
@@ -336,6 +338,7 @@ function conditionsTiming(
       earliestDate: receipt,
       special: single || onTime !== true,
       detail: onTime ? detail : undefined,
+      sources,
     };
   };
   if (paper) return onChannel(true);
@@ -810,6 +813,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
                 ...(separateInvestor ? separateRule.sources : []),
               ]),
               ...(overseas ? s.overseasFiling : []),
+              ...(conditionFiling.sources ?? []),
             ],
             ['PD-094', 'PD-274'],
             overseas && filingDetail

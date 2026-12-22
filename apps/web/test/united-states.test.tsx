@@ -5191,7 +5191,7 @@ test('the gap summary asks about a posting, then for its dates (task 268)', () =
   );
 });
 
-test('the policy page cites the suspended I-751 period (task 268)', () => {
+test('the policy page cites the suspended I-751 period and what to add abroad (task 268)', () => {
   const rules = us.policy.rules['us.current-law-2026-11'];
   expect(
     rules
@@ -5201,6 +5201,7 @@ test('the policy page cites the suspended I-751 period (task 268)', () => {
     expect.arrayContaining([
       'SRC-079 8 U.S.C. § 1186a(g)(1)',
       'SRC-297 USCIS-PM 6.I.3(D)',
+      'SRC-297 I-751 Instructions p5, What Initial Evidence Is Required?, Exception',
     ]),
   );
 });

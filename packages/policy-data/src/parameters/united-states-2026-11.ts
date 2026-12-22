@@ -338,6 +338,13 @@ export const unitedStatesFullSources = {
     usc('SRC-079', '1186a', '(g)(1)'),
     pm('SRC-297', 6, 'I', 3, '(D)'),
   ],
+  i751OverseasItems: [
+    source(
+      'SRC-297',
+      'I-751 Instructions p5, What Initial Evidence Is Required?, Exception',
+      'https://www.uscis.gov/sites/default/files/document/forms/i-751instr.pdf#page=5',
+    ),
+  ],
   i829: [
     usc('SRC-079', '1186b', '(d)'),
     pm('SRC-298', 6, 'G', 7, '(A), fn. 4'),
@@ -1149,6 +1156,17 @@ export const unitedStatesFull2026_11 = {
         reservedPct: { rural: 20, unemployment: 10, infrastructure: 2 },
       },
       [...s.eb5, ...s.i829],
+    ),
+    // Added to Form I-751 by people living abroad on military or government
+    // orders: photos and FD-258 cards for each petitioner and dependent.
+    i751OverseasItems: parameter(
+      {
+        photos: 2,
+        fingerprintCards: 2,
+        fingerprintMinAge: 14,
+        fingerprintMaxAge: 79,
+      },
+      s.i751OverseasItems,
     ),
     i829FormEdition: parameter(
       {

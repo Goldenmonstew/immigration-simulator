@@ -11693,6 +11693,50 @@ describe('orders abroad suspend the joint I-751 period (task 268)', () => {
       for (const text of texts(late('2026-12-22', answers)))
         expect(text).not.toMatch(/216\(g\)/);
   });
+
+  // I-751 Instructions p5 (SRC-297): what people living abroad on orders add.
+  test.each([
+    [{ overseasFrom: '2025-01-01', overseasUntil: 'still-posted' }, true],
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2027-03-01' }, true],
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2026-12-22' }, true],
+    // Back in the United States, or not known to be abroad on orders.
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2026-12-21' }, false],
+    [{ overseasFrom: '2026-04-06', overseasUntil: '2026-09-30' }, false],
+    [{ overseasFrom: '2025-01-01', overseasUntil: '2026-09-01' }, false],
+    [{ overseasFrom: '2026-06-05', overseasUntil: 'still-posted' }, false],
+    [{ overseasFrom: '2025-01-01' }, false],
+    [{ overseasOrders: undefined }, false],
+    [{ overseasOrders: false }, false],
+  ] as const)(
+    'the photos and fingerprint cards with %o: %s',
+    (answers, shown) => {
+      const request = late('2026-12-22', answers);
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...request, locale }),
+      );
+      expectSameFigures(zh, en);
+      const [check, checkEn] = [zh, en].map((result) =>
+        result.columns[0].pathways[0].checks.find(
+          ({ id }) => id === 'US-TIME-CONDITIONS-FILING',
+        )!,
+      );
+      expect(
+        check.explanation.includes(
+          '每人须附 2 张护照照片；14 至 79 岁的，每人另附 2 张 FD-258 指纹卡。',
+        ),
+      ).toBe(shown);
+      expect(
+        checkEn.explanation.includes(
+          ' include 2 passport-style photos for the petitioner and each dependent, and 2 fingerprint cards (Form FD-258) for each of them aged 14 to 79.',
+        ),
+      ).toBe(shown);
+      expect(
+        check.sources.some(({ locator }) =>
+          locator.startsWith('I-751 Instructions p5'),
+        ),
+      ).toBe(shown);
+    },
+  );
 });
 
 // USCIS-PM 6.I.3(C)(1), fn. 25 (SRC-297): for a U.S. citizen petitioner
