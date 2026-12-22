@@ -916,14 +916,25 @@ describe('Class-specific education, evidence and invitation versions', () => {
       }).status,
     ).toBe('NOT_MET');
   });
-  // SRC-833 covers the rounds through December 21, 2026: later ones stay open
-  // even when the assessment date is past them (PD-246).
+  // SRC-833 covers the rounds through December 21, 2026. A later one held by
+  // the assessment date is judged on the figures entered, with a note (PD-246).
+  // The invitation period starts the day after a round, so R29 cannot be met
+  // by an application received on December 23 for a round held that day.
   test.each([
-    ['2026-12-21', 'MET'],
-    ['2026-12-22', 'UNKNOWN'],
+    ['2026-12-21', 'MET', 'MET', false, {}],
+    ['2026-12-22', 'MET', 'MET', true, {}],
+    ['2026-12-23', 'NOT_MET', 'MET', true, {}],
+    ['2026-12-24', 'UNKNOWN', 'UNKNOWN', false, {}],
+    [
+      '2026-12-22',
+      'MET',
+      'UNKNOWN',
+      true,
+      { cutoff: undefined, category: undefined },
+    ],
   ] as const)(
-    'on December 23 a round held on %s is assessed as %s',
-    (date, status) => {
+    'on December 23 a round held on %s: R29 %s, R30 and R32 %s (note: %s, blanks: %j)',
+    (date, invited, ranked, noted, blanks) => {
       const { checks } = evaluateCanadaFull({
         simulationDate: '2026-12-23',
         dateOfBirth: '1992-01-01',
@@ -931,11 +942,23 @@ describe('Class-specific education, evidence and invitation versions', () => {
           ...complete,
           invitation: { date, program: 'CA-EE-FSW' },
           applicationDate: '2026-12-23',
-          round: { ...complete.round!, date, confirmedCrs: 900 },
+          round: { ...complete.round!, date, confirmedCrs: 900, ...blanks },
         },
       }).columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!;
-      for (const id of ['CA-R29', 'CA-R30', 'CA-R32'])
-        expect(checks.find((c) => c.id === id)!.status, id).toBe(status);
+      for (const [id, status] of [
+        ['CA-R29', invited],
+        ['CA-R30', ranked],
+        ['CA-R32', ranked],
+      ]) {
+        const check = checks.find((c) => c.id === id)!;
+        expect(check.status, id).toBe(status);
+        expect(
+          check.explanation.includes(
+            '本站核对到 2026-12-21，请对照这一轮的部长指令。',
+          ),
+          id,
+        ).toBe(noted);
+      }
     },
   );
   test('A future invitation cannot establish an exemption or qualified past work under the physician policy', () => {
@@ -1053,8 +1076,8 @@ describe('Published EE categories under the November instructions', () => {
     ])
       expect(testMilitary({ ...military, ...missing }).status).toBe('NOT_MET');
   });
-  test('Moving simulation into the future cannot manufacture a published round or ITA', () => {
-    const future = '2028-01-05';
+  test('A round or ITA after the assessment date stays open, whatever is entered', () => {
+    const future = '2028-01-06';
     const express: ExpressAnswers = {
       ...complete,
       profileDate: '2027-12-01',
@@ -1068,7 +1091,7 @@ describe('Published EE categories under the November instructions', () => {
       },
     };
     const result = evaluateCanadaFull({
-      simulationDate: future,
+      simulationDate: '2028-01-05',
       express,
     }).columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!;
     for (const id of ['CA-R29', 'CA-R30', 'CA-R32'])

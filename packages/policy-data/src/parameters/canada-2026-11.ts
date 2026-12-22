@@ -52,7 +52,7 @@ export const canada2026_11 = {
 } satisfies { asOf: string; values: Record<string, Parameter<number>> };
 
 // The last full day covered by the registered invitation rounds (SRC-833).
-// Rounds and invitations after it stay open until registered (PD-246).
+// Results for later rounds say so and point to that round's instructions (PD-246).
 export const caRoundsRegisteredThrough = '2026-12-21';
 
 // Full assessment uses its own policy date; the time-only entry retains its original version.
