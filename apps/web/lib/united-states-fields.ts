@@ -11,12 +11,14 @@ import {
   usesUsParoleFee,
   usesUsHr1FilingOn,
   usesUsNvcFilingOpening,
+  usesUsOfficialOrders,
   type UsAdmissionAnswers,
   type UsFullPathwayId,
   type UsFullRequest,
   type UsHistoricalHomeResidence,
 } from '@uk-immigration/engine';
 import type { usFormZh } from '../i18n/countries/united-states-form';
+import { validDate } from './dates';
 
 type Suffix<P extends string> =
   Extract<
@@ -40,6 +42,7 @@ export interface UsAnswers extends Partial<
     | 'trips'
     | 'fees'
     | 'conditional'
+    | 'permanentResident'
   >
 > {
   pathway?: UsFullPathwayId;
@@ -628,6 +631,18 @@ export const travelFields: UsField[] = [
     { hint: 'returnDocument' },
   ),
   bool('documentValidAtReturn'),
+  bool('officialOrders', {
+    hint: 'officialOrders',
+    when: ({ draft, record }) =>
+      usesUsOfficialOrders({
+        permanentResident: draft.permanentResident,
+        trips: draft.trips?.filter(
+          ({ departed, returned }) =>
+            validDate(departed) && validDate(returned),
+        ),
+        travel: record,
+      }),
+  }),
   date('permitFiledOn', { when: onReturnDocument('reentry-permit') }),
   bool('permitAppliedInUs', { when: onReturnDocument('reentry-permit') }),
   date('permitIssuedOn', { when: onReturnDocument('reentry-permit') }),
@@ -944,9 +959,7 @@ export const processFields: UsField[] = [
   choice(
     'nvcCivilDocuments',
     ['complete', 'missing', 'nonavailability-explained'],
-    {
-      when: onlyConsular,
-    },
+    { hint: 'nvcCivilDocuments', when: onlyConsular },
   ),
   bool('entrySuspension10949Covered', {
     hint: 'entrySuspension10949Covered',

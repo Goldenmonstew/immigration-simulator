@@ -952,7 +952,13 @@ export const sourcePages: Record<
     [undefined, 'https://www.uscis.gov/alienregistration'],
     [undefined, 'https://uscode.house.gov/us/usc/t8/s1305/'],
   ],
-  'SRC-300': [[undefined, 'https://fam.state.gov/FAM/09FAM/09FAM050207.html']],
+  'SRC-300': [
+    [undefined, 'https://fam.state.gov/FAM/09FAM/09FAM050207.html'],
+    [
+      undefined,
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/returning-resident.html',
+    ],
+  ],
   'SRC-302': [
     [
       /^8 CFR 204\./,
@@ -1111,6 +1117,10 @@ export const sourcePages: Record<
     [
       undefined,
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/appointment.html',
+    ],
+    [
+      undefined,
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview.html',
     ],
   ],
   'SRC-313': [

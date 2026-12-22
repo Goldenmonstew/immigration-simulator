@@ -681,8 +681,8 @@ export function admissionChecks(
       'PD-275',
       consularVisa
         ? [
-            '收到面谈通知后安排指定医生体检。健康结论、疫苗及体检材料在签证核准前核对。',
-            'Arrange the panel physician exam after receiving the interview notice. Health findings, vaccination and the exam report are checked before visa issuance.',
+            '收到面谈通知后安排指定医生体检，并在面谈日之前做完。健康结论、疫苗及体检材料在签证核准前核对。',
+            'Arrange the panel physician exam after receiving the interview notice and complete it before the interview date. Health findings, vaccination and the exam report are checked before visa issuance.',
           ]
         : i693
           ? i693.requiredAtFiling
@@ -1523,6 +1523,7 @@ export function adjustmentChecks(
         visaAtDecision,
       );
   const civilDocuments = a?.nvcCivilDocuments;
+  const { responseYears } = v.visaRegistration.value;
   const originalBars = original?.adjustmentBasis
     ? carryForward(
         original.qualifyingBasisAtFiling === 'cleared',
@@ -1581,11 +1582,11 @@ export function adjustmentChecks(
             'NVC 费用与 DS-260 提交',
             'NVC fees and DS-260 submission',
             ds260 === undefined ? undefined : ds260 === 'submitted',
-            s.consularApplication,
+            [...s.consularApplication, ...s.visaRegistration],
             'PD-272',
             [
-              '适用费用经 NVC 处理后，须在 CEAC 提交本案各签证申请人的 DS-260，才能上传民事文件。',
-              'Once NVC has processed the applicable fees, submit Form DS-260 in CEAC for each visa applicant in the case before uploading civil documents.',
+              `适用费用经 NVC 处理后，须在 CEAC 提交本案各签证申请人的 DS-260，才能上传民事文件。收到 NVC 通知后 ${responseYears} 年内不回应的，请愿可能被终止（INA 203(g)）。`,
+              `Once NVC has processed the applicable fees, submit Form DS-260 in CEAC for each visa applicant in the case before uploading civil documents. If you do not respond to NVC notices within ${responseYears} year, the petition may be terminated (INA 203(g)).`,
             ],
           ),
           check(
@@ -1600,8 +1601,8 @@ export function adjustmentChecks(
             s.consularDocuments,
             'PD-272',
             [
-              '递件须备齐适用的民事文件，包括法院、监狱和警方记录，或所需的缺件说明。若以说明递件，签证核准前仍须由领馆确认能否接受缺件。',
-              'Prepare the required civil documents, including applicable court, prison, and police records, or statements of non-availability. If you submit a statement, the consular officer must confirm whether the visa can be issued without the document.',
+              '递件须备齐适用的民事文件，包括法院、监狱和警方记录，或所需的缺件说明。若以说明递件，签证核准前仍须由领馆确认能否接受缺件。国务院的各国文件清单（Reciprocity Table）列为无法取得的文件不用递交，因其他原因拿不到的才须写说明。',
+              'Prepare the required civil documents, including applicable court, prison, and police records, or statements of non-availability. If you submit a statement, the consular officer must confirm whether the visa can be issued without the document. You do not need to submit a document the State Department’s Reciprocity Table lists as unavailable. A statement is for a document you cannot get for another reason.',
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),

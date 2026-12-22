@@ -23,7 +23,12 @@ import { checksFor, checkStatus, returnFromTrip, reviewed, s } from './check';
 import { feeChecks } from './fees';
 import { historicalHomeResidenceGrounds } from './historical-home-residence';
 import { familyChecks, employmentChecks, supportChecks } from './immigration';
-import { conditionChecks, travelChecks } from './maintenance';
+import {
+  absenceLimit,
+  conditionChecks,
+  travelChecks,
+  usesUsOfficialOrders,
+} from './maintenance';
 import { militaryChecks, naturalizationChecks } from './naturalization';
 import { i485PendencyChecks } from './pendency';
 import {
@@ -58,6 +63,7 @@ export {
   usesUsEb5Postmark,
   usesUsHr1FilingOn,
 } from './fees';
+export { usesUsOfficialOrders };
 export { isUsImmigrantPathway, usApplicationMethod } from './petition';
 
 const titles: Record<UsFullPathwayId, [string, string]> = {
@@ -171,6 +177,7 @@ function legacyPathway(
       trips: trips ?? [],
     },
     naturalization ? receiptOn : undefined,
+    usesUsOfficialOrders(req) && req.travel?.officialOrders !== false,
   ).pathways.find((path) => path.id === req.pathway);
 }
 
@@ -181,15 +188,18 @@ function timeChecks(
   const check = checksFor(req);
   if (req.pathway === 'US-TRAVEL') {
     const trip = legacy?.checks[0];
+    const { met, detail } = absenceLimit(req);
     return [
       check(
         'TIME-TRAVEL',
         '绿卡作为返美证件的离境时限',
         'Absence limit for relying on the green card alone',
-        trip?.met,
-        trip?.sources ?? s.return,
+        trip && met,
+        trip
+          ? [...trip.sources, ...(detail ? s.officialOrders : [])]
+          : s.return,
         'PD-095',
-        trip ? [trip.text, trip.text] : undefined,
+        trip ? (detail ?? [trip.text, trip.text]) : undefined,
       ),
     ];
   }
