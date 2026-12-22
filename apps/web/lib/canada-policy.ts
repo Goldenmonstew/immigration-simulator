@@ -71,6 +71,14 @@ const branches: (Omit<CaFullRequest, 'simulationDate' | 'locale'> & {
     },
   },
   { family: { quebec: true } },
+  // A Québec undertaking still undecided the year after filing (PD-682).
+  {
+    simulationDate: addDays(v.familyQuebecIncome.value.toDate, 1),
+    family: {
+      quebec: true,
+      province: { submissionDate: v.familyQuebecIncome.value.toDate },
+    },
+  },
 ];
 
 function conditions() {

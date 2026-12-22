@@ -1597,6 +1597,8 @@ test('policy conditions list pending details from later fee years and the time b
   // Québec's 2027 amounts are not published yet (SRC-830).
   for (const id of ['CA-R62', 'CA-R78'])
     expect(pending(id), id).toContain('PD-680');
+  // A sponsorship examined in a later year than it was filed (SRC-834).
+  expect(pending('CA-R78')).toContain('PD-682');
   expect(pending('CA-R02')).toEqual(
     expect.arrayContaining(['PD-089', 'PD-091']),
   );

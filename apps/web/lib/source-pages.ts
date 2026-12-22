@@ -864,6 +864,12 @@ export const sourcePages: Record<
       'https://www.quebec.ca/nouvelles/actualites/details/majoration-droits-exigibles-services-ministere-immigration-integration-mii-73625',
     ],
   ],
+  'SRC-834': [
+    [
+      /^Règlement\b/,
+      'https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/gaz_entiere/1829-F.pdf',
+    ],
+  ],
   'SRC-831': [
     [
       /^Order No\. 3\b/,

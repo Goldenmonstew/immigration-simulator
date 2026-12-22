@@ -572,6 +572,43 @@ test('Québec undertaking, income tables, income-only base amount and separate s
   expect(unpublished.explanation).not.toMatch(/CAD/);
   expect(submitted('2026-12-31').pendingDetails).toBeUndefined();
 });
+// SRC-834: GPI 3.1 §6.3.4 (p.29) counts earlier undertakings at the amounts in
+// force at the examination, and art. 77 looks at the 12 months before it.
+test('the filing year’s Québec tables do not settle an application still undecided the next year', () => {
+  const income = (
+    simulationDate: string,
+    changes: FamilyAnswers['province'] = {},
+  ) =>
+    filedFamily(
+      {
+        quebec: true,
+        multigenerationalDependants: true,
+        province: {
+          ...qc,
+          submissionDate: '2026-12-31',
+          mifiDecision: 'pending',
+          ...changes,
+        },
+      },
+      undefined,
+      undefined,
+      simulationDate,
+    ).checks.find((c) => c.id === 'CA-R78')!;
+  const sameYear = income('2026-12-31');
+  expect(sameYear.status).toBe('MET');
+  expect(sameYear.explanation).toContain('审查跨年的，数额会变');
+  for (const mifiDecision of ['pending', undefined] as const)
+    expect(income('2027-01-01', { mifiDecision })).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-255', 'PD-682'],
+      explanation: expect.stringContaining('到 2027 年还没有决定'),
+    });
+  expect(income('2027-01-01', { mifiDecision: 'approved' }).status).toBe('MET');
+  // The amounts only go up, so an income short of 2026 is short of 2027 too.
+  expect(income('2027-01-01', { eligibleCanadianIncome: 29641 }).status).toBe(
+    'NOT_MET',
+  );
+});
 test('Québec intake separates schedule, actual capacity, exemptions and fees', () => {
   const phase = (p: FamilyAnswers['province']) => ({
     quebec: true,
