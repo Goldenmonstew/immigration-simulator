@@ -1,5 +1,29 @@
+import { nzSkilledParameters } from '@uk-immigration/policy-data/new-zealand';
 import { nzFormEn, nzFormZh } from './new-zealand-form';
 import { nzGameEn, nzGameZh } from './new-zealand-game';
+
+// Circular 2026-38 (SRC-821): the occupations that leave the Green List and
+// those that move to Tier 1.
+const {
+  greenListRemoved,
+  greenListMoved,
+  greenTierOneCodes,
+  workResidenceMonths,
+} = nzSkilledParameters;
+const titles: Record<string, string> = {
+  ...greenListRemoved.value,
+  ...greenListMoved.value,
+};
+const moved = Object.keys(greenListMoved.value);
+const removed = Object.keys(greenListRemoved.value);
+const [tierOne] = Object.values(greenTierOneCodes.value);
+const fromTierOne = removed.filter((code) => tierOne.includes(code));
+const fromTierTwo = removed.filter((code) => !tierOne.includes(code));
+const months = workResidenceMonths.value.required;
+const namesZh = (codes: string[]) =>
+  codes.map((code) => `${titles[code]}（${code}）`).join('、');
+const namesEn = (codes: string[]) =>
+  codes.map((code) => `${titles[code]} (${code})`).join('; ');
 
 export const zhCN = {
   ...nzFormZh,
@@ -26,6 +50,7 @@ export const zhCN = {
   'nz.policy.lowToHigh': '由低到高',
   'nz.policy.from': '起始日',
   'nz.policy.occupation': 'ANZSCO 职业代码',
+  'nz.policy.occupationTitle': '职业',
   'nz.policy.hourlyRate': '时薪（NZD）',
   'nz.policy.medianWage': '年化中位工资（NZD）',
   'nz.policy.unlawfulChildChange': '居民签证新增非法居留受抚养子女的筛查',
@@ -44,6 +69,8 @@ export const zhCN = {
   'nz.policy.commitmentSuspendedChange': '永居的投资与经营承诺方式暂停',
   'nz.policy.commitmentSuspendedSummary':
     '该日起递交的永久居民签证申请不能再以投资（含旧 Business Investor 类别）或经营表明对新西兰的承诺（RV2.5 Note）。申请按递交时适用的条文决定（Immigration Act 2009 s72(1)），此前递交的按暂停前的条文核对；递交在前、决定在后的申请能否仍用这两种方式，原文没有直说（PD-660）。',
+  'nz.policy.greenListChange': `Green List 换新：${removed.length} 个职业移出，特教老师移到 Tier 1`,
+  'nz.policy.greenListSummary': `该日起递交的申请按新名单核对。移出 Tier 1 的职业：${namesZh(fromTierOne)}。移出 Tier 2 的职业：${namesZh(fromTierTwo)}。由 Tier 2 移到 Tier 1、可以直接申请的职业：${namesZh(moved)}。移出 Tier 2 前已开始累计、之后一直做这个职业的，移出后的工作仍可计入 ${months} 个月；后来离开这个职业的，移出前的月份能否计入，条文没有写明（PD-671）。另有 4 个职业的资格或注册要求小改：Surveyor（232212）、Quantity Surveyor（233213）、Food Technologist（234212）、Sterilisation Technician（711914）。`,
   'nz.whatif.date': '模拟日期（假设在这一天递交）',
   'nz.whatif.dateHint':
     '年龄、证明有效期和在境天数都按这一天重新计算；问卷中的其他事实保持不变。',
@@ -81,6 +108,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'nz.policy.lowToHigh': 'Lowest to highest',
   'nz.policy.from': 'From',
   'nz.policy.occupation': 'ANZSCO code',
+  'nz.policy.occupationTitle': 'Occupation',
   'nz.policy.hourlyRate': 'Hourly rate (NZD)',
   'nz.policy.medianWage': 'Annualised median wage (NZD)',
   'nz.policy.unlawfulChildChange':
@@ -101,6 +129,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Investment and business commitment routes to permanent residence suspended',
   'nz.policy.commitmentSuspendedSummary':
     'Permanent resident visa applications made on or after this date can no longer show commitment to New Zealand through investment (including the former Business Investor category) or a business (RV2.5 Note). Applications are decided under the instructions in force when they are made (Immigration Act 2009 s72(1)), so earlier ones are checked against the instructions before the suspension. Whether one made earlier but decided later can still rely on these routes is not stated expressly (PD-660).',
+  'nz.policy.greenListChange': `Green List replaced: ${removed.length} occupations removed, special needs teachers moved to Tier 1`,
+  'nz.policy.greenListSummary': `Applications made from this date are checked against the new list. Removed from Tier 1: ${namesEn(fromTierOne)}. Removed from Tier 2: ${namesEn(fromTierTwo)}. Moved from Tier 2 to Tier 1, where they can apply directly: ${namesEn(moved)}. If you began counting before an occupation left Tier 2 and have worked in it ever since, later work still counts towards the ${months} months. Whether the months before the removal count for someone who then left the occupation is not stated (PD-671). The qualification or registration requirements change slightly for Surveyor (232212), Quantity Surveyor (233213), Food Technologist (234212) and Sterilisation Technician (711914).`,
   'nz.whatif.date': 'Simulation date (as if you applied that day)',
   'nz.whatif.dateHint':
     'Age, certificate validity and days in New Zealand are worked out for this date; your other answers stay the same.',

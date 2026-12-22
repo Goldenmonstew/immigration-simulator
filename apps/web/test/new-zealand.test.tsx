@@ -2,7 +2,10 @@ import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
-import { nzResidentParameters } from '@uk-immigration/policy-data';
+import {
+  nzResidentParameters,
+  nzSkilledParameters,
+} from '@uk-immigration/policy-data';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
 import NewZealandPage from '../app/new-zealand/page';
@@ -697,6 +700,7 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2026-08-24',
     '2026-11-30',
     '2027-05-30',
+    '2027-03-08',
   ]);
   const html = render(<NewZealandPolicyPage />, 'en');
   expect(html.match(/data-pathway=/g)).toHaveLength(10);
@@ -744,6 +748,157 @@ test('task 222: the policy changelog lists the RV2.5 approval date limit and sus
       expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
     }
   }
+});
+
+// Amendment Circular 2026-38 (SRC-821): from 8 March 2027 18 occupations are
+// off the Green List and the special needs teachers are on Tier 1.
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page shows both Green List editions and names every occupation that changes (%s)',
+  (locale) => {
+    const { greenListRemoved, greenListMoved, ...lists } = nzSkilledParameters;
+    const [oneBefore, oneSince] = Object.values(lists.greenTierOneCodes.value);
+    const [twoBefore, twoSince] = Object.values(lists.greenTierTwoCodes.value);
+    const html = render(<NewZealandPolicyPage />, locale);
+    const list = locale === 'en' ? ', ' : '、';
+    const row = (name: string) =>
+      html.split(`data-parameter="${name}"`)[1].split('</tbody>')[0];
+    for (const [name, before, since] of [
+      ['greenTierOneCodes', oneBefore, oneSince],
+      ['greenTierTwoCodes', twoBefore, twoSince],
+    ] as const) {
+      expect(row(name)).toContain(
+        `<time dateTime="2026-11-23">2026-11-23</time></td><td>${before.join(list)}</td>`,
+      );
+      expect(row(name)).toContain(
+        `<time dateTime="2027-03-08">2027-03-08</time></td><td>${since.join(list)}</td>`,
+      );
+    }
+    expect(row('greenListRemoved')).toContain('<td>322313</td><td>Welder</td>');
+    expect(row('greenListMoved')).toContain(
+      '<td>241511</td><td>Special Needs Teacher</td>',
+    );
+    const entry = html
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2027-03-08"'))!;
+    // The codes the entry names are the ones that differ, then the four whose
+    // requirements change.
+    const named = [...entry.split('</p>')[0].matchAll(/\d{6}/g)].map(
+      ([code]) => code,
+    );
+    const changed = [...oneBefore, ...twoBefore].filter(
+      (code) =>
+        oneBefore.includes(code) !== oneSince.includes(code) ||
+        twoBefore.includes(code) !== twoSince.includes(code),
+    );
+    expect(named.slice(0, 22).sort()).toEqual(changed.sort());
+    expect(named.slice(22)).toEqual(['232212', '233213', '234212', '711914']);
+    for (const [code, title] of Object.entries({
+      ...greenListRemoved.value,
+      ...greenListMoved.value,
+    }))
+      expect(entry).toContain(
+        locale === 'en' ? `${title} (${code})` : `${title}（${code}）`,
+      );
+    expect(entry).toContain('PD-671');
+    // The circular opens on the page cited.
+    expect(entry).toContain('Amendment-Circular-2026-38.pdf#page=2"');
+    const rules = nz.policy.rules['nz.current-law'];
+    for (const id of ['NZ-P5-3-JOB', 'NZ-P5-3', 'NZ-P6-WORK'])
+      expect(
+        rules.find((rule) => rule.id === id)!.pendingDetails,
+        id,
+      ).toContain('PD-671');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the Green List questions state the change, with its date from the parameters (%s)',
+  (locale) => {
+    const html = render(
+      NewZealandSimulatePage().props.children({
+        draft: {
+          ...residentDraft(),
+          goals: ['green'],
+          step: nzStepDefinitions.findIndex(({ key }) => key === 'green'),
+        },
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    const hint = (name: string) =>
+      html.match(
+        new RegExp(`<p id="nz-skilled-green-${name}-hint"[^>]*>([^<]*)</p>`),
+      )?.[1];
+    expect(hint('tier')).toContain(
+      locale === 'en'
+        ? 'The list changes on 2027-03-08: special needs teachers (241511, 241512, 241513, 241599) move from Tier 2 to Tier 1 and 18 occupations are removed.'
+        : '2027-03-08 起名单换新：特教老师（241511、241512、241513、241599）由 Tier 2 移到 Tier 1，另有 18 个职业移出。',
+    );
+    expect(hint('maintainedRemovedOccupation')).toContain(
+      locale === 'en'
+        ? 'Answer yes if you began counting before it was removed, have worked in it ever since (a new employer is fine)'
+        : '移出前已开始累计，之后一直做这个职业（可以换雇主），并一直符合移出前要求（包括工资）的，选「是」',
+    );
+    expect(hint('archivedHourlyFloor')).toContain('2027-03-08');
+    for (const name of [
+      'tier',
+      'maintainedRemovedOccupation',
+      'archivedHourlyFloor',
+    ])
+      expect(hint(name), name).not.toContain('{');
+  },
+);
+
+test('task 256: a comparison across 8 March 2027 reads each date’s Green List, as a shared link does', () => {
+  const draft = (occupationCode: string): NzDraft => ({
+    ...residentDraft(),
+    simulationDate: '2027-03-07',
+    goals: ['green'],
+    answers: {
+      dateOfBirth: '1990-01-01',
+      skilled: {
+        job: {
+          occupationCode,
+          genuineOfferInNZ: true,
+          employerCompliant: true,
+          accreditedAtApplication: true,
+          guaranteedWeeklyHours: 40,
+          contract: 'permanent',
+          hourlyPay: 60,
+          occupationMatch: true,
+        },
+        green: { tier: 'straight', rowRequirementsVerified: true },
+      },
+    },
+  });
+  for (const [code, before, since] of [
+    ['272111', 'MET', 'NOT_MET'],
+    ['241511', 'NOT_MET', 'MET'],
+  ] as const) {
+    const start = draft(code);
+    const moved = nz.whatif.apply(start, {
+      ...nz.whatif.initial(start),
+      date: '2027-03-08',
+    });
+    expect(outcome(start, 'NZ-GREEN-LIST').checks['NZ-P5-2']).toBe(before);
+    expect(outcome(moved, 'NZ-GREEN-LIST').checks['NZ-P5-2']).toBe(since);
+  }
+  // The list of what is missing gives the reason, not the general rule.
+  const removed = nz.whatif.apply(draft('272111'), {
+    ...nz.whatif.initial(draft('272111')),
+    date: '2027-03-08',
+  });
+  const html = render(
+    <ResultView
+      country={nz}
+      result={nz.run(removed, 'zh-CN')}
+      draft={removed}
+    />,
+  );
+  expect(html.match(/Tier 1 职业、合同与薪酬<\/strong>：([^<]*)/)?.[1]).toBe(
+    '272111 自 2027-03-08 起移出绿名单，这天起递交的不能再按 Tier 1 申请。',
+  );
 });
 
 test('opening a New Zealand share link keeps the local draft, and skipping to the content keeps the link', () => {

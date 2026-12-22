@@ -15,6 +15,22 @@ import { withPolicySources, type PolicyParameterValue } from './policy';
 
 const values = full.values;
 
+// A welder who began counting work before the Green List change of 8 March
+// 2027 and has since left the occupation (PD-671).
+const leftWelding = {
+  accrualStarted: '2025-03-01',
+  maintainedRemovedOccupation: false,
+  periods: [
+    {
+      kind: 'tier2' as const,
+      monthsInWindow: 24,
+      occupationCode: '322313',
+      accrualStarted: '2025-03-01',
+      maintainedRemovedOccupation: false,
+    },
+  ],
+};
+
 // Answers that reach every condition the engine can return. Conditions are
 // read from the engine so the policy page shares its titles and sources.
 const date = full.asOf;
@@ -101,6 +117,17 @@ const requests: NzFullRequest[] = [
   {
     simulationDate: date,
     skilled: { smc: { route: 'trades' }, green: { tier: 'straight' } },
+  },
+  {
+    simulationDate: values.greenListChangeFrom.value,
+    skilled: {
+      job: { occupationCode: '322313' },
+      green: { tier: 'work', ...leftWelding },
+      sector: {
+        category: 'care',
+        periods: [...leftWelding.periods, { kind: 'care', monthsInWindow: 6 }],
+      },
+    },
   },
   // A resident of three years, in New Zealand throughout, who also claims
   // the investment and business commitments before the suspension: NZ-P2-2
@@ -358,7 +385,7 @@ function displayParameter(
 ): PolicyParameterValue | undefined {
   const label = (key: TranslationKey) => t(key, locale);
   const rows = (
-    rates: Readonly<Record<string, number>>,
+    rates: Readonly<Record<string, number | string>>,
     key: TranslationKey,
     amount: TranslationKey,
   ) =>
@@ -377,6 +404,23 @@ function displayParameter(
       values[name].value,
       'nz.policy.occupation',
       'nz.policy.hourlyRate',
+    );
+  if (name === 'greenListRemoved' || name === 'greenListMoved')
+    return rows(
+      values[name].value,
+      'nz.policy.occupation',
+      'nz.policy.occupationTitle',
+    );
+  if (name === 'greenTierOneCodes' || name === 'greenTierTwoCodes')
+    return rows(
+      Object.fromEntries(
+        Object.entries(values[name].value).map(([from, codes]) => [
+          from,
+          codes.join(punct(locale).list),
+        ]),
+      ),
+      'nz.policy.from',
+      'nz.policy.occupation',
     );
   const hourly = hourlyByDate.find((id) => id === name);
   if (hourly)
@@ -445,6 +489,17 @@ export const newZealandPolicy = withPolicySources({
       summary: t('nz.policy.commitmentSuspendedSummary'),
       summaryEn: t('nz.policy.commitmentSuspendedSummary', 'en'),
       sources: [...values.commitmentSuspendedFrom.sources],
+    },
+    {
+      date: values.greenListChangeFrom.value,
+      title: t('nz.policy.greenListChange'),
+      titleEn: t('nz.policy.greenListChange', 'en'),
+      summary: t('nz.policy.greenListSummary'),
+      summaryEn: t('nz.policy.greenListSummary', 'en'),
+      sources: [
+        ...values.greenListChangeFrom.sources,
+        { srcId: 'SRC-237', locator: 'SR5.10(b); SR5.15(l)' },
+      ],
     },
   ],
 });

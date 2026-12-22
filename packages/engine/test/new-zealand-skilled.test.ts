@@ -816,6 +816,288 @@ describe('SMC, Green List and sector residence', () => {
   });
 });
 
+// Amendment Circular 2026-38 (SRC-821) replaces Appendix 13 on 8 March 2027.
+// An application is decided under the list in force when it is made (SRC-071
+// s72(1)); SR5.10(b) and SR5.15(l) let work in an occupation removed from
+// Tier 2 carry on.
+describe('task 256: the Green List of 8 March 2027', () => {
+  const [oneBefore, oneSince] = Object.values(v.greenTierOneCodes.value);
+  const [twoBefore, twoSince] = Object.values(v.greenTierTwoCodes.value);
+  it('takes 18 occupations off the list and moves the special needs teachers to Tier 1', () => {
+    // Read from the circular's two tables (pp4–25 and pp26–28).
+    expect([...twoSince].sort()).toEqual([
+      '121313',
+      '134311',
+      '241111',
+      '249311',
+      '334111',
+      '334113',
+      '334114',
+      '341111',
+      '442111',
+      '721211',
+      '721212',
+      '721213',
+      '721214',
+      '721215',
+      '721216',
+      '831212',
+    ]);
+    // 149 six-digit codes and unit group 2523 (dental specialists).
+    expect(new Set(oneSince).size).toBe(150);
+    expect(new Set(oneBefore).size).toBe(147);
+    expect(new Set(twoBefore).size).toBe(37);
+    const off = (from: string[], to: string[]) =>
+      from.filter((code) => !to.includes(code)).sort();
+    expect(off(oneBefore, oneSince)).toEqual(['272111']);
+    expect(off(oneSince, oneBefore)).toEqual([
+      '241511',
+      '241512',
+      '241513',
+      '241599',
+    ]);
+    expect(off(twoBefore, twoSince)).toEqual(
+      [
+        ...Object.keys(v.greenListRemoved.value).filter((c) => c !== '272111'),
+        ...Object.keys(v.greenListMoved.value),
+      ].sort(),
+    );
+    expect(Object.keys(v.greenListRemoved.value)).toHaveLength(18);
+  });
+
+  const job = { hourlyPay: 60, contract: 'permanent' as const };
+  const straight = (code: string, date: string, locale?: 'zh-CN') =>
+    pathway(greenInput({}, { ...job, occupationCode: code }), 'NZ-GREEN-LIST', {
+      date,
+      locale,
+    }).checks.find((c) => c.id === 'NZ-P5-2')!;
+  it.each([
+    ['272111', 'MET', 'NOT_MET'],
+    ['241511', 'NOT_MET', 'MET'],
+    ['241599', 'NOT_MET', 'MET'],
+    ['254415', 'MET', 'MET'],
+  ] as const)(
+    'reads Tier 1 on the application date: %s is %s on 7 March 2027 and %s from the 8th',
+    (code, before, since) => {
+      expect(straight(code, '2027-03-07').status).toBe(before);
+      expect(straight(code, '2027-03-08').status).toBe(since);
+    },
+  );
+  it('says first why a removed or moved occupation is not on Tier 1', () => {
+    expect(straight('272111', '2027-03-08', 'zh-CN').explanation).toMatch(
+      /^272111 自 2027-03-08 起移出绿名单，这天起递交的不能再按 Tier 1 申请。/,
+    );
+    expect(straight('272111', '2027-03-08').explanation).toMatch(
+      /^Occupation 272111 left the Green List on 2027-03-08/,
+    );
+    expect(straight('241511', '2027-03-07', 'zh-CN').explanation).toMatch(
+      /^241511 到 2027-03-08 才由 Tier 2 移到 Tier 1，在那之前递交须选 Tier 2。/,
+    );
+    expect(straight('241511', '2027-03-07').explanation).toMatch(
+      /^Occupation 241511 moves from Tier 2 to Tier 1 only on 2027-03-08/,
+    );
+    for (const [code, date] of [
+      ['272111', '2027-03-07'],
+      ['241511', '2027-03-08'],
+      ['254415', '2027-03-08'],
+    ])
+      expect(straight(code, date).explanation).not.toContain('2027-03-08');
+  });
+
+  type Kept = Pick<Period, 'accrualStarted' | 'maintainedRemovedOccupation'>;
+  const row = (kept: Kept, update: Partial<Period> = {}): Period => ({
+    kind: 'tier2',
+    monthsInWindow: 24,
+    occupationCode: '322313',
+    visa: 'work',
+    minimumHourlyPay: 60,
+    guaranteedWeeklyHours: 40,
+    occupationRequirementsVerified: true,
+    ...kept,
+    ...update,
+  });
+  const work = (periods: Period[], code = '322313', kept?: Kept) =>
+    greenInput(
+      {
+        tier: 'work',
+        accrualStarted: periods[0].accrualStarted,
+        maintainedRemovedOccupation: periods[0].maintainedRemovedOccupation,
+        ...kept,
+        periods,
+        distinctMonthsAndEarningsVerified: true,
+      },
+      { ...job, occupationCode: code },
+    );
+  const statuses = (input: NzSkilledAnswers, date: string) =>
+    ['NZ-P5-3-JOB', 'NZ-P5-3'].map((id) => check(input, id, date).status);
+
+  it('keeps every conclusion for an application made before the change', () => {
+    for (const maintainedRemovedOccupation of [undefined, false, true])
+      expect(
+        statuses(
+          work([
+            row({ accrualStarted: '2025-03-07', maintainedRemovedOccupation }),
+          ]),
+          '2027-03-07',
+        ),
+      ).toEqual(['MET', 'MET']);
+  });
+  it.each([
+    // Began counting before the change and stayed (SR5.10(b), SR5.15(l)).
+    ['2025-03-08', '2027-03-08', true, 'MET'],
+    ['2027-03-07', '2029-03-07', true, 'MET'],
+    // Began on or after it: not work in a Tier 2 occupation (SR5.15(a)).
+    ['2027-03-08', '2029-03-08', true, 'NOT_MET'],
+    ['2027-03-20', '2029-04-01', true, 'NOT_MET'],
+    ['2027-03-20', '2029-04-01', undefined, 'NOT_MET'],
+    // The 30 months before applying must reach back before the change.
+    ['2026-01-01', '2029-09-07', true, 'MET'],
+    ['2026-01-01', '2029-09-08', true, 'NOT_MET'],
+    // Not answered, or left the occupation (PD-671).
+    ['2025-03-08', '2027-03-08', undefined, 'UNKNOWN'],
+    ['2025-03-08', '2027-03-08', false, 'UNKNOWN'],
+  ] as const)(
+    'counts a welder from %s who applies on %s and stayed in the occupation (%s) as %s',
+    (accrualStarted, date, maintainedRemovedOccupation, status) => {
+      const input = work([
+        row({ accrualStarted, maintainedRemovedOccupation }),
+      ]);
+      expect(statuses(input, date)).toEqual([status, status]);
+      for (const id of ['NZ-P5-3-JOB', 'NZ-P5-3']) {
+        const pending = check(input, id, date).pendingDetails ?? [];
+        expect(pending.includes('PD-671'), id).toBe(
+          maintainedRemovedOccupation === false,
+        );
+      }
+    },
+  );
+  it('carries on to a later job in the same occupation, from work that qualified before the change', () => {
+    const [first, second]: Kept[] = [
+      { accrualStarted: '2026-06-01', maintainedRemovedOccupation: true },
+      { accrualStarted: '2027-07-01', maintainedRemovedOccupation: true },
+    ];
+    const jobs = (update: Partial<Period> = {}, later = second) => [
+      row(first, { monthsInWindow: 12, ...update }),
+      row(later, { monthsInWindow: 12 }),
+    ];
+    const on = '2028-07-01';
+    expect(statuses(work(jobs()), on)).toEqual(['MET', 'MET']);
+    // The first job did not count, so nothing had begun before the change.
+    expect(statuses(work(jobs({ visa: 'WI22' })), on)).toEqual([
+      'NOT_MET',
+      'NOT_MET',
+    ]);
+    // Work in another occupation is not work in this one.
+    expect(
+      check(work(jobs({ occupationCode: '721214' })), 'NZ-P5-3', on).status,
+    ).toBe('NOT_MET');
+    // Months after leaving the occupation do not count.
+    expect(
+      check(
+        work(jobs({}, { ...second, maintainedRemovedOccupation: false })),
+        'NZ-P5-3',
+        on,
+      ).status,
+    ).toBe('NOT_MET');
+  });
+  it('leaves open the months before the change for a welder who moved to an occupation still listed', () => {
+    const input = work(
+      [
+        row(
+          { accrualStarted: '2025-09-01', maintainedRemovedOccupation: false },
+          { monthsInWindow: 17 },
+        ),
+        row(
+          { accrualStarted: '2027-02-01' },
+          { monthsInWindow: 7, occupationCode: '721214' },
+        ),
+      ],
+      '721214',
+      { accrualStarted: '2025-09-01' },
+    );
+    expect(statuses(input, '2027-09-01')).toEqual(['MET', 'UNKNOWN']);
+    const months = check(input, 'NZ-P5-3', '2027-09-01');
+    expect(months.pendingDetails).toEqual(['PD-671']);
+    expect(months.explanation).toMatch(
+      /^Work as 322313, off Tier 2 since 2027-03-08, counts only if you began counting before then and have stayed in the occupation \(SR5\.15\(l\)\)\. The instructions do not say whether the months before the removal still count/,
+    );
+  });
+  it('takes the archived pay of a removed occupation from the published table', () => {
+    // SR5.15.1: a welder earns 1.3 times the median wage, $41.09 from
+    // 28 February 2024 and $43.63 from 18 August 2025.
+    const paid = (minimumHourlyPay: number) => {
+      const kept: Kept = {
+        accrualStarted: '2025-08-17',
+        maintainedRemovedOccupation: true,
+      };
+      const input = work([row(kept, { minimumHourlyPay })]);
+      input.job.hourlyPay = minimumHourlyPay;
+      return statuses(input, '2027-08-17');
+    };
+    expect(paid(41.09)).toEqual(['MET', 'MET']);
+    expect(paid(41.08)).toEqual(['NOT_MET', 'NOT_MET']);
+  });
+  it('points a special needs teacher on Tier 2 to Tier 1, and still counts the work', () => {
+    const kept: Kept = {
+      accrualStarted: '2025-03-08',
+      maintainedRemovedOccupation: true,
+    };
+    const input = work([row(kept, { occupationCode: '241511' })], '241511');
+    expect(statuses(input, '2027-03-08')).toEqual(['MET', 'MET']);
+    expect(check(input, 'NZ-P5-3-JOB', '2027-03-08').explanation).toMatch(
+      /^Occupation 241511 moved from Tier 2 to Tier 1 on 2027-03-08; choose Tier 1 to apply directly/,
+    );
+    expect(check(input, 'NZ-P5-3-JOB', '2027-03-07').explanation).not.toContain(
+      '2027-03-08',
+    );
+  });
+  it('counts Tier 2 work that tops up care work by the same rule', () => {
+    const topUp = (accrualStarted: string, stayed: boolean | undefined) => {
+      const input = sectorInput({
+        accrualStarted: '2025-10-01',
+        periods: [
+          {
+            ...period,
+            accrualStarted: '2025-10-01',
+            monthsInWindow: 12,
+          },
+          row(
+            { accrualStarted, maintainedRemovedOccupation: stayed },
+            { monthsInWindow: 12 },
+          ),
+        ],
+      });
+      return check(input, 'NZ-P6-WORK', '2028-03-08');
+    };
+    expect(topUp('2027-03-07', true).status).toBe('MET');
+    expect(topUp('2027-03-08', true).status).toBe('NOT_MET');
+    expect(topUp('2027-03-07', false)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-671'],
+    });
+  });
+  it('leaves an occupation removed before the lists on file to the archived pay the applicant confirms', () => {
+    const kept: Kept = {
+      accrualStarted: '2025-03-07',
+      maintainedRemovedOccupation: true,
+    };
+    const input = work(
+      [
+        row(kept, {
+          occupationCode: '399999',
+          minimumHourlyPay: 32,
+          archivedHourlyFloor: 32,
+        }),
+      ],
+      '399999',
+    );
+    input.green!.archivedHourlyFloor = 32;
+    input.job.hourlyPay = 32;
+    for (const date of ['2027-03-07', '2027-03-08'])
+      expect(statuses(input, date)).toEqual(['MET', 'MET']);
+  });
+});
+
 // SR3.10.5 and SR5.15.1 publish each wage table as a multiple of the median
 // wage, on the same dates: a yearly update adds a row to every table.
 describe('wage tables', () => {

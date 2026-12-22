@@ -1,8 +1,14 @@
-import { nzFamilyParameters } from '@uk-immigration/policy-data/new-zealand';
+import {
+  nzFamilyParameters,
+  nzSkilledParameters,
+} from '@uk-immigration/policy-data/new-zealand';
 
 // Questionnaire labels: nz.f.<label>, options nz.o.[<set>.]<value>, hints nz.h.<label>.
 // R5.95.1(b)–(c) (SRC-242): the sponsor's overseas police certificates.
 const police = nzFamilyParameters.sponsorPolice.value;
+// Circular 2026-38 (SRC-821): what changes on the Green List.
+const movedToTierOne = Object.keys(nzSkilledParameters.greenListMoved.value);
+const removed = Object.keys(nzSkilledParameters.greenListRemoved.value).length;
 export const nzFormZh = {
   'nz.step.basics': '日期与路径',
   'nz.step.history': '居民签证与出入境',
@@ -270,7 +276,8 @@ export const nzFormZh = {
   'nz.f.minimumHourlyPay': '期间最低保证时薪（NZ$）',
   'nz.f.periodVisa': '当时持有的签证',
   'nz.f.occupationRequirementsVerified': '职业的资质要求已核实',
-  'nz.f.maintainedRemovedOccupation': '职业移出名单后仍做同一份工作',
+  'nz.f.maintainedRemovedOccupation':
+    '职业移出名单前已在做，移出后一直留在这个职业',
   'nz.f.archivedHourlyFloor': '已核实的存档工资下限（NZ$/小时）',
   'nz.f.telecomLevelThreeCertificate': '持有电信 Level 3 证书',
   'nz.f.visaAppliedOn': '该签证的申请日期',
@@ -498,6 +505,11 @@ export const nzFormZh = {
     '包括每位申请人的亲生或收养受抚养子女，不论是否随行。确认没有时请点「确认没有」。',
   'nz.h.convictions': '确认没有须申报的判刑时请点「确认没有」。',
   'nz.h.occupationCode': '例如 261313（软件工程师）。',
+  'nz.h.tier': `按递交日的名单核对。{greenListFrom} 起名单换新：特教老师（${movedToTierOne.join('、')}）由 Tier 2 移到 Tier 1，另有 ${removed} 个职业移出。移出的职业见「政策依据」页的政策变更日志。`,
+  'nz.h.maintainedRemovedOccupation':
+    '只在职业已移出名单时填写。移出前已开始累计，之后一直做这个职业（可以换雇主），并一直符合移出前要求（包括工资）的，选「是」，移出后的工作仍可计入（SR5.15(l)、SR6.15(j)）。后来离开了这个职业，或移出后才开始做的，选「否」。',
+  'nz.h.archivedHourlyFloor':
+    '{greenListFrom} 起移出绿名单的职业不用填，按已公布的工资表计算。更早移出的职业，填 INZ 存档中起算时的时薪要求。',
   'nz.h.medicalCostNzd': '只在 INZ 已给出评估金额时填写。',
 
   'nz.o.band.A': 'Band A',
@@ -1044,7 +1056,7 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.f.periodVisa': 'Visa held then',
   'nz.f.occupationRequirementsVerified': 'Occupation requirements verified',
   'nz.f.maintainedRemovedOccupation':
-    'Same job kept after the occupation was removed from the list',
+    'In this occupation before it left the list, and ever since',
   'nz.f.archivedHourlyFloor': 'Verified archived hourly pay floor (NZ$)',
   'nz.f.telecomLevelThreeCertificate': 'Telecommunications Level 3 certificate',
   'nz.f.visaAppliedOn': 'Date that visa was applied for',
@@ -1326,6 +1338,11 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.h.convictions':
     'If you have no disclosable sentences, choose “Confirm there are none”.',
   'nz.h.occupationCode': 'For example 261313 (Software Engineer).',
+  'nz.h.tier': `Checked against the list in force on the application date. The list changes on {greenListFrom}: special needs teachers (${movedToTierOne.join(', ')}) move from Tier 2 to Tier 1 and ${removed} occupations are removed. The policy changelog on the policy page lists them.`,
+  'nz.h.maintainedRemovedOccupation':
+    'Answer only if the occupation has left the list. Answer yes if you began counting before it was removed, have worked in it ever since (a new employer is fine) and have kept meeting the requirements listed before the removal, including pay: work after the removal then still counts (SR5.15(l), SR6.15(j)). Answer no if you have left the occupation, or took it up only after the removal.',
+  'nz.h.archivedHourlyFloor':
+    'Leave blank for an occupation that left the Green List on {greenListFrom}: the published pay table is used. For one removed earlier, enter the hourly rate INZ’s archived instructions required when you began counting.',
   'nz.h.medicalCostNzd': 'Enter only an amount INZ has assessed.',
 
   'nz.o.band.A': 'Band A',

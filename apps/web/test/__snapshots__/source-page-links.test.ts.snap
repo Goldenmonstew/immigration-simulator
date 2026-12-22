@@ -3785,11 +3785,13 @@ exports[`baseline nz / source link targets 1`] = `
   "SRC-237 Appendix 13 Tier 1, ICT contracts for services → https://opmanual.immigration.govt.nz/#/showid/77204",
   "SRC-237 Appendix 13 Tier 2, Telecommunications Technician → https://opmanual.immigration.govt.nz/#/showid/77204",
   "SRC-237 Appendix 13 Tier 2, remuneration rows; SR5.15.1 → https://opmanual.immigration.govt.nz/#/showid/77204",
+  "SRC-237 Appendix 13, Occupation columns; NZ ANZSCO v1.2 → https://opmanual.immigration.govt.nz/#/showid/77204",
   "SRC-237 Appendix 13, Tier 1 Occupation column; NZ ANZSCO v1.2 → https://opmanual.immigration.govt.nz/#/showid/77204",
   "SRC-237 Appendix 13, Tier 2 Occupation column; NZ ANZSCO v1.2 → https://opmanual.immigration.govt.nz/#/showid/77204",
   "SRC-237 SR4.10(a)–(c); Appendix 13 Tier 1, selected occupation row → https://opmanual.immigration.govt.nz/#/showid/77817",
   "SRC-237 SR4.5(b)(ii), SR5.5(b)(v) → https://opmanual.immigration.govt.nz/#/showid/77816",
   "SRC-237 SR4.5(b)–(c), SR5.5(b)(i) → https://opmanual.immigration.govt.nz/#/showid/77816",
+  "SRC-237 SR5.10(b); SR5.15(l) → https://opmanual.immigration.govt.nz/#/showid/77822",
   "SRC-237 SR5.15(a) → https://opmanual.immigration.govt.nz/#/showid/77823",
   "SRC-237 SR5.15(a)–(m), SR5.20 → https://opmanual.immigration.govt.nz/#/showid/77823",
   "SRC-237 SR5.15(j) → https://opmanual.immigration.govt.nz/#/showid/77823",
@@ -3875,6 +3877,13 @@ exports[`baseline nz / source link targets 1`] = `
   "SRC-677 RV3.20.1(a)–(b) → https://opmanual.immigration.govt.nz/#/showid/30498",
   "SRC-678 R5.30.1 → https://opmanual.immigration.govt.nz/#/showid/30996",
   "SRC-679 RV1.15.5 → https://opmanual.immigration.govt.nz/#/showid/45649",
+  "SRC-821 Appendix 13 Tier 1 from 8 March 2027, pp4–25 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=4",
+  "SRC-821 Appendix 13 Tier 2 from 8 March 2027, pp26–28 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=26",
+  "SRC-821 Appendix 13, Tier 1 Occupation column, pp4–25 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=4",
+  "SRC-821 Appendix 13, Tier 2 Occupation column, pp26–28 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=26",
+  "SRC-821 Description of changes, p2 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=2",
+  "SRC-821 Description of changes, p2; Appendix 1, effective date, p3 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=2",
+  "SRC-821 Description of changes, p2; Appendix 13 Tier 1, teacher rows, p23 → https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-38.pdf#page=2",
 ]
 `;
 
