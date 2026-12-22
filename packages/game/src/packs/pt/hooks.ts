@@ -450,15 +450,26 @@ export function eventAvailable(state: PtState, event: PtEvent) {
  * review112g-1). The earliest preview had no papers record: it wrote CIPLE,
  * the criminal record and the declaration papers into the answers and preset
  * Celeste's schooling as recognised, so those answers restart from the
- * character's preset, with the papers not yet gathered (review112g-3).
+ * character's preset, with the papers not yet gathered (review112g-3). Saves
+ * from before DL 234/2026 lack its question on registering the marriage in
+ * Portugal (task 252); her story has the answer.
  */
 export function restoreTimeline(
   characterId: string,
   timeline: PtTimeline,
 ): PtTimeline {
   const preset = structuredClone(characterOf(characterId).timeline);
-  if (timeline.steps) return { ...timeline, permits: preset.permits };
-  const { residence, nationality, partner } = timeline;
+  const partner = timeline.partner && {
+    ...timeline.partner,
+    marriageRegistered: preset.partner!.marriageRegistered,
+  };
+  if (timeline.steps)
+    return {
+      ...timeline,
+      permits: preset.permits,
+      ...(partner && { partner }),
+    };
+  const { residence, nationality } = timeline;
   return {
     ...timeline,
     permits: preset.permits,

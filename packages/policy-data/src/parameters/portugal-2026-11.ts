@@ -222,6 +222,7 @@ function input<T>(
 
 const nationality = 'SRC-120';
 const formerNationality = 'SRC-121';
+const nationalityRegulation = 'SRC-820';
 const foreigners = 'SRC-123';
 const freeMovement = 'SRC-478';
 const feeTable = 'SRC-476';
@@ -275,6 +276,32 @@ export const portugalFull2026_11 = {
       '2026-09-01',
       'SRC-545',
       'Lei 47/2026 arts. 3–4, 13, 21, pp1, 5, 7',
+    ),
+    // DL 234/2026 amends the nationality regulation (RNP) from this date.
+    // Applications still under the earlier law keep the earlier regulation.
+    nationalityRegulationFrom: input(
+      '2027-01-01',
+      nationalityRegulation,
+      'DL 234/2026 arts. 10–12',
+    ),
+    // Time to prove Portuguese once the registry finds the presumption fails.
+    languageProofNoticeDays: input(
+      30,
+      nationalityRegulation,
+      'RNP art. 25(11)–(14)',
+    ),
+    // Means are assessed over this many months before filing.
+    nationalityMeansMonths: input(
+      12,
+      nationalityRegulation,
+      'RNP art. 25-C(4), (9)',
+    ),
+    // Stateless minors answer for crime and security from this age (RNP art.
+    // 20-A(2)); the guide gives it for the criminal records to provide.
+    criminalResponsibilityAge: input(
+      16,
+      'SRC-483',
+      'Documentos necessários · registo criminal a partir dos 16 anos',
     ),
     cipleFee: input(
       100,

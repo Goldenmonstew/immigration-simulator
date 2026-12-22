@@ -137,6 +137,7 @@ export type {
 } from './portugal';
 export { evaluatePortugalFull } from './portugal-full';
 export {
+  ptAmendedNationalityRegulation,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptLongTermProcedure,
