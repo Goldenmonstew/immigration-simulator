@@ -125,6 +125,8 @@ const FULL: PtPermitKind[] = [
 
 const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
 const earlier = (a: IsoDate, b: IsoDate) => (a < b ? a : b);
+/** English count: "1 trip", "3 trips". */
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 // AIMA's certificate shows the time it counts, for nationality and others.
 const certificate: SourceRef = {
@@ -702,7 +704,7 @@ export function evaluatePortugal(
       span
         ? L(
             `计入的期间里有 ${span.count} 次出境、合计 ${span.absent} 天；国籍法没有规定缺席上限，影响待确认（PD-144）。`,
-            ` In the counted period you have ${span.count} trips abroad, ${span.absent} days in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
+            ` In the counted period you have ${plural(span.count, 'trip')} abroad, ${plural(span.absent, 'day')} in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
           )
         : '';
     const years = v.nationalityYears.value[req.route];
@@ -1112,7 +1114,7 @@ export function evaluatePortugal(
           {
             text: L(
               `没有连续 ${v.permanentAbsenceMonths.value} 个月、或任意 ${windowYears} 年内累计 ${v.permanentAbsenceTotalMonths.value} 个月的出境（最多的 ${windowYears} 年里出境 ${worst} 天；超过时许可可被注销，art. 85 n.º 2 b）`,
-              `No absence of ${v.permanentAbsenceMonths.value} months in a row, or ${v.permanentAbsenceTotalMonths.value} months within any ${windowYears} years (${worst} days abroad in the worst ${windowYears} years; beyond that the permit may be cancelled, art. 85 n.º 2 b)`,
+              `No absence of ${v.permanentAbsenceMonths.value} months in a row, or ${v.permanentAbsenceTotalMonths.value} months within any ${windowYears} years (${plural(worst, 'day')} abroad in the worst ${windowYears} years; beyond that the permit may be cancelled, art. 85 n.º 2 b)`,
             ),
             met:
               breach && breach <= sim
@@ -1650,7 +1652,7 @@ export function evaluatePortugal(
           {
             text: L(
               `自 ${f.shown.start} 起出境合计 ${f.shown.absent} 天（不超过 ${v.longTermTotalAbsenceMonths.value} 个月，即 ${totalMin}–${totalMax} 天以内）`,
-              `${f.shown.absent} days abroad since ${f.shown.start} (${v.longTermTotalAbsenceMonths.value} months at most, ${totalMin}–${totalMax} days)`,
+              `${plural(f.shown.absent, 'day')} abroad since ${f.shown.start} (${v.longTermTotalAbsenceMonths.value} months at most, ${totalMin}–${totalMax} days)`,
             ),
             met:
               f.shown.absent <= totalMin
@@ -1852,7 +1854,7 @@ export function evaluatePortugal(
       }) =>
         L(
           `${p.from} 至 ${p.to} 在葡萄牙 ${p.stayed} 天，少于 ${p.need} 天`,
-          `${p.stayed} days in Portugal from ${p.from} to ${p.to}, fewer than ${p.need}`,
+          `${plural(p.stayed, 'day')} in Portugal from ${p.from} to ${p.to}, fewer than ${p.need}`,
         );
       const pendingText = (p: {
         from: IsoDate;
@@ -1863,7 +1865,7 @@ export function evaluatePortugal(
       }) =>
         L(
           `${p.from} 至 ${p.to} 截至模拟日在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，按之后一直在葡萄牙推算 ${p.date} 达到`,
-          `${p.stayed} days in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
+          `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
         );
       pathways.push(
         switchFirst

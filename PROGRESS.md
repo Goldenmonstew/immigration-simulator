@@ -3193,6 +3193,9 @@
 | 4235 | 第 1 轮审核第 3 条：葡萄牙三项年限的说明里，"请向 AIMA 核对"改成能直接照做的一句：可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。依据是 AIMA 居留证件常见问题第 7 问（新登记 SRC-848，用任务 261 没用上的编号）：任何办事处都能开，用于入籍"e outros fins"。永久居留、欧盟长期居民没有点名，但两项都要交满五年的证明、没有指定哪一种，所以写"可以申请"，不写成必交材料。入籍不再另列国籍条例的出处。规则页、PD-145 同步 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`apps/web/lib/portugal-policy-rules.ts`、`apps/web/lib/sources.ts`、`apps/web/lib/source-pages.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
 | 4236 | 第 1 轮审核第 4 条：葡萄牙入籍的年限，居留签证在 2020-02-22 及以后到期、首张许可在那之后才开始的，中间的时间（最晚到 2025-06-30）按居留签证期间同样的口径可能计入（PD-140）。依据：DL 10-A/2020 到 DL 41-A/2024 的历次延期也包括签证（SRC-853），AIMA 常见问题写这些签证有效到 2025-06-30（SRC-848 第 1 问）；DL 85-B/2025 只写居留许可，已核对原文，签证不再往后延。新参数 `visaAcceptedUntil`。只会由不满足或更晚的日期变为待确认或更早的候选日期：随机比对 2 万条，变化都在入籍一项，179 条候选日期提前，4 条年限由不满足变待确认。永久居留、欧盟长期居民从首张许可算起，不受影响。说明写"要看签证到期后的时间算不算"。规则页、PD-140、PD-145 同步 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`apps/web/lib/portugal-policy-rules.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
 | 4237 | 第 1 轮审核后在本机静态页以 375 宽看葡萄牙结果页：年限说明在每条路径里只出现一次，没有横向溢出。永久居留的说明中文 11 行、英文 18 行；最长的情形（入籍同时有签证、换卡空档和出境）中文 17 行、英文 26 行。英文的居留年限证明一句缩短，签证有效到 2025-06-30 改用过去时 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`PROGRESS.md` |
+| 4238 | 归档并登记葡萄牙三份来源，`todo` 改为 `archived`：SRC-853（DL 10-A/2020、DL 41-A/2024）与 SRC-854（南部中央行政法院判决），补 SHA-256 和"文件 → 网址"行。定位对着原件核过：art. 16 在第 7 页、DL 41-A/2024 art. 2 在第 2 页、判决理由在第 4.1 点。备注补准一处：DL 10-A/2020 原文的 n.º 2 只写施行日起到期的，施行前 15 天内到期的见 DL 22/2020 改写的条文。SRC-848 等用户批准下载，仍为 `todo` | `docs/SOURCES.md`、`PROGRESS.md` |
+| 4239 | 葡萄牙英文说明里的单数改对，原来写成 "1 trips"、"1 days"：入籍说明的出境次数与天数，欧盟长期居民合计出境，已持永久居留的出境检查，黄金签证停留天数的两句。中文与结论不变 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`PROGRESS.md` |
+| 4229 | 任务 264 报告（由统筹存档：葡萄牙居留卡空档，2 轮审核修正） | `docs/tasks/reports/264-pt-card-gaps.md`、`PROGRESS.md` |
 
 ## 2026-12-22 任务 265
 
@@ -3202,6 +3205,7 @@
 | 4241 | 补登记用户在浏览器里下载的 9 份官方文件，此前因下载被官网拦住没有归档。INZ 修订通函五份（SRC-821 至 825）与日本意见募集结果（SRC-850）的大小、SHA-256 和在线核对时相同，`todo` 改为 `archived`；柏林两页（SRC-429、431）换成 12-22 的快照，与 12-13 版相比只多一条 12 月 3–4 日的 ePayment 故障公告，旧版列为此前版本；爱尔兰 Budget 2027 页（SRC-828）补上快照，八档限额与登记的表一致。引用这几份的页码和引文已对着原件核对，都相符；通函备注里"物理页序与印刷页码相同"补上 2025-35 除外（该份印刷页码小 1），SRC-244 备注写明手册 BN8.10 与通函差两个词。每周检查的脚本联网比对：8 份字节相同，柏林蓝卡页只有标记变化，四个网站脚本都能取到，不用标 `dynamic` | `docs/SOURCES.md`、`docs/versioning.md`、`PROGRESS.md` |
 | 4242 | 来源登记表 13 行的状态由 `todo` 改为 `archived`（SRC-653、662、685、686、795 至 801、803、804）：快照早已随任务 158、160、161、163、191、192 存进私有快照库，逐个核对文件存在、SHA-256 与登记相符，只是状态没有更新 | `docs/SOURCES.md`、`PROGRESS.md` |
 | 4243 | SRC-249（INZ 1028 Fees Guide，2026 年 5 月版）归档并登记，`todo` 改为 `archived`；三个投资者类别的费用合计对照原件核过，与 PD-225 相同 | `docs/SOURCES.md`、`PROGRESS.md` |
+| 4244 | 任务 265 报告（由统筹存档：补登记 11 份官方文件、13 行旧状态，马来西亚接班计划一句说明） | `docs/tasks/reports/265-source-registration.md`、`PROGRESS.md` |
 
 ## 2026-12-22 任务 266
 
@@ -3212,6 +3216,7 @@
 | 4252 | 德国 Make it in Germany 两页换成用户在浏览器里存回的 12-22 快照（SRC-420 蓝卡英文页、SRC-421 定居德文页），原来的定居页是渲染后的 DOM 副本，这次是官网原始 HTML。逐段比对，只有导航、文字稿、目录、错字、项目名称和咨询服务一句变了，条件和金额没有变 | `docs/SOURCES.md`、`PROGRESS.md` |
 | 4253 | 爱尔兰两处出处改到能打开的官方页。签证费（SRC-406）：移民局的费用页已 404，改引驻伦敦大使馆 12-15 更新的页面，单次 €60、多次 €100 与原来相同，家庭签证费一项另指向移民局列免缴国家的页面（SRC-388）。入籍的地址更新一项（IE-A12）：旧入籍页已跳转到入籍指南，指南没有换地址这一段，改引移民局的 Change of Address 页，说明和问卷字段按该页原文写（在 Customer Service Portal 提交，附一份新地址的居住证明），判断不变。登记备注写明 30 份现行文件与快照文字相同；爱尔兰的临时保护和过渡计划文字没有写到期日，不用改 | `packages/engine/src/ireland-full/conditions.ts`、`packages/engine/src/ireland-full/naturalisation.ts`、`packages/policy-data/src/parameters/ireland-2026-11.ts`、`apps/web/lib/sources.ts`、`apps/web/lib/source-pages.ts`、`apps/web/i18n/countries/ireland-form.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/SOURCES.md`、`docs/pending-details.md`、`PROGRESS.md` |
 | 4254 | 爱尔兰、新西兰政策页去掉"以下官网该日无法自动核对"，首页、结果页核对日后面的"部分官网除外"随之消失：irishimmigration.ie、www.govt.nz、www.legislation.govt.nz 已在 12-22 用浏览器存回的页面核对过。人工核对表加一行：脚本打不开的七个官网每月在浏览器里存一次现行页面比文字，写明上次核对日和没核对到的 | `apps/web/lib/ireland-policy.ts`、`apps/web/lib/new-zealand-policy.ts`、`apps/web/test/country-about-pages.test.tsx`、`docs/versioning.md`、`PROGRESS.md` |
+| 4255 | 任务 266 报告（由统筹存档：浏览器存回的官网页面登记，去掉爱尔兰、新西兰"无法自动核对"的说明） | `docs/tasks/reports/266-browser-refresh.md`、`PROGRESS.md` |
 ## 2026-12-22 任务 267
 
 | # | 改动描述 | 涉及文件 |
@@ -3222,6 +3227,7 @@
 | 4263 | 第 1 轮第 1 条：美国政府派驻境外的人凭绿卡返美，不再因绿卡过期或离境满 1 年一律判不满足（`US-C22-RETURN-DOCUMENT`、`US-TIME-TRAVEL`）。依据 8 CFR 211.1(a)(6)（SRC-080）与国务院 SB-1 页（SRC-300）：本人是奉令驻外的政府雇员或军人；或配偶、父母驻外期间住在境外，并先行、同行或在其返美后 4 个月内返美。问卷只在绿卡过期或离境满 1 年时问一题：答是满足，答否照旧，没回答待确认；是否放弃永居仍另行核对。有条件绿卡按 8 CFR 216.1 同样适用，但不能确认仍有效的，答是也待确认，因为没有按时递交 I-751 或 I-829 的身份已终止，夫妻一方是在海外现役的美军时 I-751 期限暂停计算（8 U.S.C. 1186a(g)(1)）。返美证件的选项"有效绿卡"改为"绿卡"。4 个月放进参数 `officialOrders` | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/{src/{index,united-states}.ts,src/united-states-full/{index,maintenance,types}.ts,test/united-states-full.test.ts}`、`apps/web/{lib/{source-pages,united-states-fields,united-states-policy}.ts,i18n/countries/united-states-form.ts,test/united-states.test.tsx,test/__snapshots__/source-page-links.test.ts.snap}`、`docs/{SOURCES,pending-details}.md`、`PROGRESS.md` |
 | 4264 | 第 1 轮第 2 至 4 条，领馆案三处提示，判断不变：民事文件一题说明各国文件清单（Reciprocity Table）列为无法取得的不算"缺少"；DS-260 一项加收到 NVC 通知后 1 年内不回应的，请愿可能被终止（INA 203(g)，新参数 `visaRegistration`）；体检一项加要在面谈日之前做完（SRC-312，Interview Preparation，Step 10） | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/{src/united-states-full/admission,test/united-states-full.test}.ts`、`apps/web/{lib/{source-pages,united-states-fields}.ts,i18n/countries/united-states-form.ts,test/united-states.test.tsx,test/__snapshots__/{source-page-links.test.ts,united-states.test.tsx}.snap}`、`docs/{SOURCES,pending-details}.md`、`PROGRESS.md` |
 | 4265 | 第 1 轮第 5 条：SRC-650 的 9 FAM 302.13 与 SRC-652 的 9 FAM 504.11 两份快照照其他 fam.state.gov 快照标 `dynamic`，每周检查只做本地核对 | `docs/SOURCES.md`、`PROGRESS.md` |
+| 4266 | 任务 267 报告（由统筹存档：国务院 15 页逐页核对、绿卡返美例外，1 轮审核修正） | `docs/tasks/reports/267-us-state-pages.md`、`PROGRESS.md` |
 
 ## 2026-12-22 任务 268
 
