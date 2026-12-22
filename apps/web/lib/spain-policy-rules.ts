@@ -7,6 +7,7 @@ const ref = (srcId: string, locator: string, url?: string): SourceRef => ({
   locator,
   ...(url ? { url } : {}),
 });
+const v = spainFull2026_11.values;
 // SRC-345 is two guidance sheets; family rules cite Hoja 52, as the engine's
 // familyGuide does. sourceUrls lists Hoja 51 for the source as a whole.
 const hoja52 =
@@ -315,10 +316,10 @@ export const spainRules: RuleMeta[] = [
     [
       ref('SRC-083', 'arts. 176.b, 67.1'),
       ref('SRC-324', 'Hoja 50, requisitos: recursos'),
-      ref('SRC-326', 'Ley 31/2022 DA 90.a–c'),
-      ref('SRC-337', 'Ley 19/2021 art. 13.2; RDL 3/2026 art. 2.5'),
+      ...v.ipremMonthly.sources,
+      ...v.imvAnnualIndividual.sources,
     ],
-    ['PD-290'],
+    ['PD-290', 'PD-690'],
   ),
   rule(
     'ES-E06',
@@ -361,10 +362,10 @@ export const spainRules: RuleMeta[] = [
     'ES-M02',
     [
       ref('SRC-083', 'arts. 61–62, 179.3.d.1º'),
-      ref('SRC-326', 'Ley 31/2022 DA 90.a–c'),
+      ...v.ipremMonthly.sources,
       ref('SRC-345', 'Hoja 51, requisitos y documentación exigible'),
     ],
-    ['PD-292'],
+    ['PD-292', 'PD-690'],
   ),
   rule(
     'ES-M03',
@@ -375,18 +376,19 @@ export const spainRules: RuleMeta[] = [
     'ES-M04',
     [
       ref('SRC-083', 'arts. 74.1.b–c,f, 179.3.d.2º'),
-      ref('SRC-340', 'RD 126/2026 art. 3.1; RDL 2/2015 arts. 6–7'),
+      ...v.smiAnnual.sources,
+      ...v.employmentAge.sources,
     ],
-    ['PD-293'],
+    ['PD-293', 'PD-690'],
   ),
   rule(
     'ES-M05',
     [
       ref('SRC-083', 'arts. 74.1.d–e, 76, 179.3.d.2º'),
-      ref('SRC-340', 'RD 126/2026 art. 1'),
+      ...v.smiMonthly.sources,
       ref('SRC-345', 'Hoja 51, requisitos y documentación exigible'),
     ],
-    ['PD-293'],
+    ['PD-293', 'PD-690'],
   ),
   rule(
     'ES-M06',
@@ -454,11 +456,11 @@ export const spainRules: RuleMeta[] = [
     'ES-F03',
     [
       ref('SRC-083', 'arts. 180.3.d, 67.1'),
-      ref('SRC-326', 'Ley 31/2022 DA 90.a–c'),
-      ref('SRC-337', 'Ley 19/2021 art. 13.2; RDL 3/2026 art. 2.5'),
+      ...v.ipremMonthly.sources,
+      ...v.imvAnnualIndividual.sources,
       ref('SRC-345', 'Hoja 52, medios económicos', hoja52),
     ],
-    ['PD-290'],
+    ['PD-290', 'PD-690'],
   ),
   rule(
     'ES-F04',
@@ -575,8 +577,9 @@ export const spainRules: RuleMeta[] = [
       ref('SRC-327', 'RD 240/2007 arts. 7.1–4, 7.6–7, 10.1'),
       ref('SRC-329', 'art. 3.2'),
       ref('SRC-337', 'RDL 3/2026 art. 2.5'),
+      ref('SRC-841', 'RDL 46/2026 art. 2.5 (p6), DF tercera (p10)'),
     ],
-    ['PD-298'],
+    ['PD-298', 'PD-690'],
   ),
   rule(
     'ES-U06',

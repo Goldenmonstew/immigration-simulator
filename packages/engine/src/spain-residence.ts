@@ -14,6 +14,7 @@ import {
   byFilingDeadline,
   check,
   firstFutureDate,
+  ipremOn,
   ofCompulsorySchoolAge,
   pathway,
   projectFilingDates,
@@ -64,13 +65,12 @@ export function familyResourcesCheck(
   id: 'ES-E05' | 'ES-F03',
 ): CountryCheck {
   const f = facts ?? {};
+  const L = textFor(req);
   const factors = v.familyResourceFactors.value;
-  const published = req.simulationDate.startsWith(
-    String(v.ipremYear.value) + '-',
-  );
+  const iprem = ipremOn(L, req.simulationDate);
   const threshold =
     f.familySize !== undefined && f.familySize >= factors.baseSize
-      ? v.ipremMonthly.value *
+      ? iprem.amount *
         (factors.base + (f.familySize - factors.baseSize) * factors.additional)
       : undefined;
   const eligible = f.income?.filter(
@@ -94,7 +94,7 @@ export function familyResourcesCheck(
       (item) => !item.eligibleHouseholdMember || item.amount === undefined,
     );
   const ordinary =
-    published && threshold !== undefined && monthly !== undefined
+    iprem.published && threshold !== undefined && monthly !== undefined
       ? monthly >= threshold
       : undefined;
   const amount =
@@ -106,19 +106,15 @@ export function familyResourcesCheck(
             f.additionalAssetsUnderReview ||
             (f.sixMonthAverageAssets ?? 0) > 0 ||
             uncertainIncome ||
-            !published
+            !iprem.published
           ? undefined
           : ordinary;
   const comparison =
-    threshold === undefined
-      ? ''
-      : ` (${v.ipremYear.value}: ${threshold} EUR/月)`;
+    threshold === undefined ? '' : ` (${iprem.year}: ${threshold} EUR/月)`;
   const enComparison =
-    threshold === undefined
-      ? ''
-      : ` (${v.ipremYear.value}: EUR ${threshold}/month)`;
+    threshold === undefined ? '' : ` (${iprem.year}: EUR ${threshold}/month)`;
   const text = check(
-    textFor(req),
+    L,
     id,
     '固定、经常且可核实的家庭资源' +
       comparison +
@@ -142,11 +138,12 @@ export function familyResourcesCheck(
       ...v.ipremMonthly.sources,
       ...v.imvAnnualIndividual.sources,
     ],
-    ['PD-290'],
+    ['PD-290', ...(threshold === undefined ? [] : iprem.pd)],
   );
+  if (threshold !== undefined) text.explanation += iprem.note;
   if (f.reduction === 'pending') {
     const { base, additional } = v.imvReductionFactors.value;
-    text.explanation += textFor(req)(
+    text.explanation += L(
       ` 未成年减额参照为年度 IMV 的 ${Math.round(base * 100)}%（每多一名未成年再加 ${additional * 100} 个百分点），适用基数须由机关确认。`,
       ` The minor-child reduction refers to ${Math.round(base * 100)}% of annual IMV plus ${additional * 100} percentage points for each additional minor. The applicable base needs confirmation.`,
     );

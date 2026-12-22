@@ -1,4 +1,19 @@
-import type { Parameter, ParameterSet } from '../types';
+import type { Parameter, ParameterSet, SourceRef } from '../types';
+
+// The 2027 amounts. No Budget Act was passed for 2027, so Ley 31/2022 and its
+// IPREM carry over.
+const smi2027: SourceRef = {
+  srcId: 'SRC-840',
+  locator: 'RD 1013/2026 arts. 1, 3.1 (p2), DF tercera (p4)',
+};
+const pension2027: SourceRef = {
+  srcId: 'SRC-841',
+  locator: 'RDL 46/2026 art. 2.5 (p6), DF tercera (p10)',
+};
+const budgetCarriedOver: SourceRef = {
+  srcId: 'SRC-841',
+  locator: 'RDL 46/2026 preámbulo I (p1): prórroga de la Ley 31/2022',
+};
 
 // Spain pilot (phase 18, task 63): Reglamento de extranjería (RD 1155/2024,
 // SRC-083) and Código Civil (SRC-084).
@@ -260,22 +275,16 @@ const residenceValues = {
       { srcId: 'SRC-083', locator: 'art. 176.a, including 1.º (p128)' },
     ],
   },
+  // Amounts by calendar year. A year without an entry is unpublished.
   ipremMonthly: {
-    value: 600,
+    value: { '2026': 600, '2027': 600 },
     sources: [
-      {
-        srcId: 'SRC-326',
-        locator: 'Ley 31/2022 DA 90.a–c; SEPE Valores mensuales y anuales',
-      },
-    ],
-  },
-  ipremYear: {
-    value: 2026,
-    sources: [
+      { srcId: 'SRC-326', locator: 'Ley 31/2022 DA 90.a–c' },
       {
         srcId: 'SRC-326',
         locator: 'SEPE Cuantías anuales, Valores mensuales y anuales, 2026',
       },
+      budgetCarriedOver,
     ],
   },
   familyResourceFactors: {
@@ -286,13 +295,16 @@ const residenceValues = {
     value: 6,
     sources: [{ srcId: 'SRC-083', locator: 'art. 67.1.d (p56)' }],
   },
+  // The guaranteed IMV income of one person equals the annual non-contributory
+  // pension (Ley 19/2021 art. 13.2.a).
   imvAnnualIndividual: {
-    value: 8803.2,
+    value: { '2026': 8803.2, '2027': 10045 },
     sources: [
       {
         srcId: 'SRC-337',
         locator: 'Ley 19/2021 art. 13.2; RDL 3/2026 art. 2.5, DF 4',
       },
+      pension2027,
     ],
   },
   imvReductionFactors: {
@@ -323,20 +335,18 @@ const mobilityValues = {
     ],
   },
   smiMonthly: {
-    value: 1221,
+    value: { '2026': 1221, '2027': 1286 },
     sources: [
       { srcId: 'SRC-340', locator: 'RD 126/2026 art. 1, DF tercera (2026)' },
+      smi2027,
     ],
   },
   smiAnnual: {
-    value: 17094,
+    value: { '2026': 17094, '2027': 18004 },
     sources: [
       { srcId: 'SRC-340', locator: 'RD 126/2026 art. 3.1, DF tercera (2026)' },
+      smi2027,
     ],
-  },
-  smiYear: {
-    value: 2026,
-    sources: [{ srcId: 'SRC-340', locator: 'RD 126/2026 DF tercera' }],
   },
   employerSmiFactors: {
     value: { single: 0.5, pair: 1, pairSize: 2, extra: 0.25 },
@@ -468,6 +478,12 @@ export const spainFull2026_11 = {
     feeScheduleFrom: {
       value: '2025-06-16',
       sources: [{ srcId: 'SRC-325', locator: 'DF 4' }],
+    },
+    // IPREM and the non-contributory pension hold until a new Budget Act
+    // passes (RDL 46/2026 preámbulo I, art. 2).
+    amounts2027From: {
+      value: '2027-01-01',
+      sources: [smi2027, pension2027, budgetCarriedOver],
     },
     tieRenewal: {
       value: { age: 30, olderYears: 10, earlyMonths: 2, lateMonths: 3 },

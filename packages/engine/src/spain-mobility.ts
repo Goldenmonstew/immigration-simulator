@@ -6,10 +6,12 @@ import { textFor } from './rule';
 import type { EsFullRequest } from './spain-full';
 import {
   all,
+  amountOn,
   any,
   applicationFee,
   byFilingDeadline,
   check,
+  ipremOn,
   pathway,
   projectFilingDates,
 } from './spain-full-common';
@@ -360,7 +362,6 @@ function mobilityApplication(
   const f = m.family ?? {};
   const app = kind === 'M' ? h : f;
   const day = app.filedOn ?? req.simulationDate;
-  const annual = (year: number) => day.startsWith(String(year) + '-');
   const status =
     m.otherMemberStatus && m.otherMemberStatus !== 'unconfirmed'
       ? m.otherMemberStatus === 'eu-long-term'
@@ -496,10 +497,10 @@ function mobilityApplication(
   if (m.purpose === 'non-working') {
     const n = h.nonWorking ?? {};
     const factors = v.mobilityNonWorkingFactors.value;
+    const iprem = ipremOn(L, day);
     const monthly =
       n.dependants !== undefined && n.dependants >= 0
-        ? v.ipremMonthly.value *
-          (factors.applicant + factors.dependant * n.dependants)
+        ? iprem.amount * (factors.applicant + factors.dependant * n.dependants)
         : undefined;
     const periodTotal =
       monthly !== undefined &&
@@ -508,7 +509,7 @@ function mobilityApplication(
         ? monthly * n.confirmedCoverageMonths
         : undefined;
     let sufficient: boolean | undefined;
-    if (annual(v.ipremYear.value) && monthly !== undefined) {
+    if (iprem.published && monthly !== undefined) {
       const income = n.monthlyNonWorkIncome;
       const capital = n.availableCapitalEur;
       if (income !== undefined && income >= monthly) sufficient = true;
@@ -535,16 +536,19 @@ function mobilityApplication(
       check(
         L,
         'ES-M02',
-        `非营利居住须证明可动用的非工作资金。Hoja 51 另列住所要求，证明形式待确认时须向主管机关核实。${v.ipremYear.value} 年参考${monthly === undefined ? '取决于随行受扶养人数' : '每月 EUR ' + monthly}${periodTotal === undefined ? '' : '，已确认期间合计 EUR ' + periodTotal}；其他年度另核。`,
-        `Document available non-work resources. Hoja 51 also requires accommodation. Check with the competent office if the form of proof is uncertain. The ${v.ipremYear.value} reference ${monthly === undefined ? 'depends on the number of dependants' : 'is EUR ' + monthly + ' a month'}${periodTotal === undefined ? '' : ', EUR ' + periodTotal + ' for the confirmed period'}. Other years need verification.`,
+        `非营利居住须证明可动用的非工作资金。Hoja 51 另列住所要求，证明形式待确认时须向主管机关核实。${iprem.year} 年参考${monthly === undefined ? '取决于随行受扶养人数' : '每月 EUR ' + monthly}${periodTotal === undefined ? '' : '，已确认期间合计 EUR ' + periodTotal}；其他年度另核。`,
+        `Document available non-work resources. Hoja 51 also requires accommodation. Check with the competent office if the form of proof is uncertain. The ${iprem.year} reference ${monthly === undefined ? 'depends on the number of dependants' : 'is EUR ' + monthly + ' a month'}${periodTotal === undefined ? '' : ', EUR ' + periodTotal + ' for the confirmed period'}. Other years need verification.`,
         all(sufficient, n.sourceAndAvailabilityDocumented, accommodation),
         [
           rd('arts. 61–62, 179.3.d.1º (pp51–52, 131)'),
           holderGuide,
           ...v.ipremMonthly.sources,
         ],
-        ['PD-292'],
+        ['PD-292', ...(monthly === undefined ? [] : iprem.pd)],
       ),
+    );
+    if (monthly !== undefined) checks.at(-1)!.explanation += iprem.note;
+    checks.push(
       insuranceCheck({ ...req, simulationDate: day }, h.healthCover, 'ES-M03'),
     );
   }
@@ -559,16 +563,17 @@ function mobilityApplication(
             age >= ageRules.minimum,
             age >= ageRules.unrestricted ? true : e.minorConditionsAndConsent,
           );
+    const floor = amountOn(L, v.smiAnnual.value, day);
     const salary =
-      annual(v.smiYear.value) && e.annualGrossSalary !== undefined
-        ? e.annualGrossSalary >= v.smiAnnual.value
+      floor.published && e.annualGrossSalary !== undefined
+        ? e.annualGrossSalary >= floor.amount
         : undefined;
     checks.push(
       check(
         L,
         'ES-M04',
-        `双方签署持续工作合同，起效与许可挂钩，符合当地集体协议和职业资质。自 ${ageRules.minimum} 岁起可受雇，未满 ${ageRules.unrestricted} 岁另核限制与授权。${v.smiYear.value} 年全时年工资基准 EUR ${v.smiAnnual.value}，兼职也按全年全时基准核对。`,
-        `Signed continuous employment starting on permit effectiveness, compliant with the local collective agreement and professional qualifications. Minimum age ${ageRules.minimum}, with restrictions and consent below ${ageRules.unrestricted}. The ${v.smiYear.value} gross full-time annual floor of EUR ${v.smiAnnual.value} applies to part-time contracts too.`,
+        `双方签署持续工作合同，起效与许可挂钩，符合当地集体协议和职业资质。自 ${ageRules.minimum} 岁起可受雇，未满 ${ageRules.unrestricted} 岁另核限制与授权。${floor.year} 年全时年工资基准 EUR ${floor.amount}，兼职也按全年全时基准核对。`,
+        `Signed continuous employment starting on permit effectiveness, compliant with the local collective agreement and professional qualifications. Minimum age ${ageRules.minimum}, with restrictions and consent below ${ageRules.unrestricted}. The ${floor.year} gross full-time annual floor of EUR ${floor.amount} applies to part-time contracts too.`,
         all(
           ageMet,
           salary,
@@ -582,9 +587,10 @@ function mobilityApplication(
           ...v.smiAnnual.sources,
           ...v.employmentAge.sources,
         ],
-        ['PD-293'],
+        ['PD-293', ...floor.pd],
       ),
     );
+    checks.at(-1)!.explanation += floor.note;
     const employer = e.employer ?? {};
     const { householdSize, monthlyResourcesAfterGrossSalary } = employer;
     const factors = v.employerSmiFactors.value;
@@ -594,14 +600,15 @@ function mobilityApplication(
         : householdSize && householdSize >= factors.pairSize
           ? factors.pair + (householdSize - factors.pairSize) * factors.extra
           : undefined;
+    const smi = amountOn(L, v.smiMonthly.value, day);
     const needed =
       employer.kind === 'individual' && factor !== undefined
-        ? factor * v.smiMonthly.value
+        ? factor * smi.amount
         : undefined;
     const employerMeans =
       employer.kind === 'company'
         ? true
-        : annual(v.smiYear.value) &&
+        : smi.published &&
             needed !== undefined &&
             monthlyResourcesAfterGrossSalary !== undefined
           ? monthlyResourcesAfterGrossSalary >= needed
@@ -610,8 +617,8 @@ function mobilityApplication(
       check(
         L,
         'ES-M05',
-        `雇主税务、社保及项目和工资履约能力已证实。${needed === undefined ? '自然人另查支付总工资后的家户资金。' : v.smiYear.value + ' 年该家户付薪后每月至少 EUR ' + needed.toFixed(2) + '。'}`,
-        `Employer tax, social security, project and payroll obligations are supported. ${needed === undefined ? 'Individual employers must also document household funds after gross payroll.' : 'Monthly resources after payroll for this household in ' + v.smiYear.value + ': EUR ' + needed.toFixed(2) + '.'}`,
+        `雇主税务、社保及项目和工资履约能力已证实。${needed === undefined ? '自然人另查支付总工资后的家户资金。' : smi.year + ' 年该家户付薪后每月至少 EUR ' + needed.toFixed(2) + '。'}`,
+        `Employer tax, social security, project and payroll obligations are supported. ${needed === undefined ? 'Individual employers must also document household funds after gross payroll.' : 'Monthly resources after payroll for this household in ' + smi.year + ': EUR ' + needed.toFixed(2) + '.'}`,
         all(
           employer.taxAndSocialSecurityCurrent,
           employer.projectAndPayrollSupported,
@@ -622,9 +629,10 @@ function mobilityApplication(
           ...v.smiMonthly.sources,
           holderGuide,
         ],
-        ['PD-293'],
+        ['PD-293', ...(needed === undefined ? [] : smi.pd)],
       ),
     );
+    if (needed !== undefined) checks.at(-1)!.explanation += smi.note;
   }
   if (m.purpose === 'self-employment') {
     const s = h.selfEmployment ?? {};

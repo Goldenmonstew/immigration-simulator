@@ -492,6 +492,8 @@ export const sourceUrls: Record<string, string> = {
     'https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf',
   'SRC-542': 'https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366',
   'SRC-543': 'https://www.boe.es/doue/2001/212/L00012-00023.pdf',
+  'SRC-840': 'https://www.boe.es/boe/dias/2026/11/19/pdfs/BOE-A-2026-24189.pdf',
+  'SRC-841': 'https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf',
   'SRC-260': 'https://laws-lois.justice.gc.ca/eng/XML/C-29.xml',
   'SRC-261': 'https://laws-lois.justice.gc.ca/eng/XML/I-2.5.xml',
   'SRC-262':

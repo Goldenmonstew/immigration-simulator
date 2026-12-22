@@ -239,9 +239,6 @@ describe('Spanish mobility from another EU Member State (arts. 179–181)', () =
       'UNKNOWN',
     );
     expect(check({ accommodationDocumented: undefined })).toBe('UNKNOWN');
-    expect(run('M', {}, { simulationDate: '2027-01-01' }).get('ES-M02')).toBe(
-      'UNKNOWN',
-    );
     expect(
       run('M', { holder: { ...holder, healthCover: { kind: 'none' } } }).get(
         'ES-M03',
@@ -300,13 +297,6 @@ describe('Spanish mobility from another EU Member State (arts. 179–181)', () =
     expect(
       work({ compliesWithCollectiveAgreement: undefined }).get('ES-M04'),
     ).toBe('UNKNOWN');
-    expect(
-      run(
-        'M',
-        { purpose: 'employment', holder: { ...holder, employment } },
-        { simulationDate: '2027-01-01' },
-      ).get('ES-M04'),
-    ).toBe('UNKNOWN');
     const emp = employment.employer!;
     for (const [householdSize, minimum] of [
       [1, 610.5],
@@ -342,6 +332,97 @@ describe('Spanish mobility from another EU Member State (arts. 179–181)', () =
       }).get('ES-M05'),
     ).toBe('UNKNOWN');
   });
+  // RD 126/2026 sets the minimum wage for 2026 (SRC-340), RD 1013/2026 for
+  // 2027 (SRC-840). Ley 31/2022 keeps IPREM at EUR 600 in both (SRC-841).
+  it.each([
+    ['2026-12-31', '2026', 17094, 1526.25],
+    ['2027-01-01', '2027', 18004, 1607.5],
+    ['2027-12-31', '2027', 18004, 1607.5],
+  ])(
+    'compares an application filed on %s with the %s amounts',
+    (day, year, annual, household) => {
+      // The filing day decides, not the simulation date.
+      const at = (
+        purpose: 'employment' | 'non-working',
+        facts: Partial<Holder>,
+      ) =>
+        run(
+          'M',
+          { purpose, holder: { ...holder, ...facts, filedOn: day } },
+          { simulationDate: '2028-01-15' },
+        );
+      const work = (annualGrossSalary: number, resources: number) =>
+        at('employment', {
+          employment: {
+            ...employment,
+            annualGrossSalary,
+            employer: {
+              ...employment.employer,
+              monthlyResourcesAfterGrossSalary: resources,
+            },
+          },
+        });
+      const enough = work(annual, household);
+      expect([enough.get('ES-M04'), enough.get('ES-M05')]).toEqual([
+        'MET',
+        'MET',
+      ]);
+      expect(enough.row('ES-M04')?.title).toContain(
+        `${year} 年全时年工资基准 EUR ${annual}`,
+      );
+      expect(enough.row('ES-M05')?.title).toContain(
+        `${year} 年该家户付薪后每月至少 EUR ${household.toFixed(2)}`,
+      );
+      const short = work(annual - 0.01, household - 0.01);
+      expect([short.get('ES-M04'), short.get('ES-M05')]).toEqual([
+        'NOT_MET',
+        'NOT_MET',
+      ]);
+      const funds = (monthlyNonWorkIncome: number) =>
+        at('non-working', {
+          nonWorking: { ...holder.nonWorking, monthlyNonWorkIncome },
+        }).row('ES-M02')!;
+      expect(funds(3000).status).toBe('MET');
+      expect(funds(2999.99).status).toBe('NOT_MET');
+      expect(funds(3000).title).toContain(`${year} 年参考每月 EUR 3000`);
+      expect(funds(3000).explanation.includes('用到新预算法通过为止')).toBe(
+        year === '2027',
+      );
+    },
+  );
+  it.each([
+    ['2025-12-31', '2026'],
+    ['2028-01-01', '2027'],
+  ])(
+    'leaves the amounts open for %s and shows the %s ones for reference',
+    (simulationDate, year) => {
+      const work = run(
+        'M',
+        {
+          purpose: 'employment',
+          holder: {
+            ...holder,
+            employment: { ...employment, annualGrossSalary: 90000 },
+          },
+        },
+        { simulationDate },
+      );
+      const funds = run('M', {}, { simulationDate });
+      for (const check of [
+        work.row('ES-M04'),
+        work.row('ES-M05'),
+        funds.row('ES-M02'),
+      ]) {
+        expect(check).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: expect.arrayContaining(['PD-690']),
+          explanation: expect.stringContaining(
+            `${simulationDate.slice(0, 4)} 年的数额没有收录，这里列 ${year} 年的作参考`,
+          ),
+        });
+      }
+    },
+  );
   it('uses evidence of self-employment or a specific exemption without using the employed salary threshold', () => {
     const business = {
       businessPermits: true,

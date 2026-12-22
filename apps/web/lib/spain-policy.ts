@@ -1,7 +1,11 @@
 import type { Locale } from '@uk-immigration/engine';
 import { spain2026_11, spainFull2026_11 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
-import { spainParameterLabels } from '../i18n/countries/spain-module';
+import {
+  spainParameterLabels,
+  spainYearLabel,
+  spainYearlyAmounts,
+} from '../i18n/countries/spain-module';
 import {
   withPolicySources,
   type PolicyParameterValue,
@@ -48,6 +52,16 @@ function displayParameter(
     return full.values.nationalityDeleExemptCountries.value.map((code) =>
       t(`es.option.${code}` as TranslationKey, locale),
     );
+  const say = ([zh, en]: readonly [string, string]) =>
+    locale === 'en' ? en : zh;
+  const amount = spainYearlyAmounts[name];
+  if (amount)
+    return Object.entries(
+      values[name as keyof typeof values].value as Record<string, number>,
+    ).map(([year, euros]) => ({
+      [say(spainYearLabel)]: year,
+      [say(amount)]: euros,
+    }));
   const labels = spainParameterLabels[name];
   if (!labels) return undefined;
   const value = values[name as keyof typeof values].value as Record<
@@ -55,8 +69,8 @@ function displayParameter(
     number
   >;
   return Object.fromEntries(
-    Object.entries(labels).map(([key, [zh, en]]) => [
-      locale === 'en' ? en : zh,
+    Object.entries(labels).map(([key, label]) => [
+      say(label),
       // The label no longer ends in "year", so keep the calendar year as text.
       key === 'year' ? String(value[key]) : value[key],
     ]),

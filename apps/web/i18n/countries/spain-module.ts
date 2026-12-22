@@ -511,6 +511,15 @@ export const spainConditionTitles = {
   ],
 } as const;
 
+// Amounts by calendar year, with the heading of the amount column.
+export const spainYearLabel = ['年度', 'Year'] as const;
+export const spainYearlyAmounts: Record<string, readonly [string, string]> = {
+  ipremMonthly: ['每月（欧元）', 'Monthly (EUR)'],
+  imvAnnualIndividual: ['每年（欧元）', 'Annual (EUR)'],
+  smiMonthly: ['每月（欧元）', 'Monthly (EUR)'],
+  smiAnnual: ['每年（欧元）', 'Annual (EUR)'],
+};
+
 // Labels for the fields of nested policy parameters, with their units.
 export const spainParameterLabels: Record<
   string,

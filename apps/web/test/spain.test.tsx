@@ -631,7 +631,9 @@ test.each(['zh-CN', 'en'] as const)(
   (locale) => {
     const html = render(<SpainPolicyPage />, locale);
     const row = (name: string) =>
-      html.match(new RegExp(`<tr data-parameter="${name}">.*?</tr>`))![0];
+      html
+        .split('<tr data-parameter="')
+        .find((part) => part.startsWith(`${name}"`))!;
     const values = { ...spain2026_11.values, ...spainFull2026_11.values };
     for (const [name, { value }] of Object.entries(values))
       if (typeof value === 'object' && !Array.isArray(value))
@@ -645,8 +647,16 @@ test.each(['zh-CN', 'en'] as const)(
     expect(row('nationalityDeleExemptCountries')).toContain(
       locale === 'en' ? 'Argentina (AR)' : '阿根廷 (AR)',
     );
-    for (const name of ['ipremYear', 'smiYear', 'retirementTable'])
-      expect(row(name)).toMatch(/\b2026\b/);
+    for (const [name, cells] of [
+      ['ipremMonthly', ['2027', '600']],
+      ['imvAnnualIndividual', ['2026', '8,803.2', '2027', '10,045']],
+      ['smiMonthly', ['2026', '1,221', '2027', '1,286']],
+      ['smiAnnual', ['2026', '17,094', '2027', '18,004']],
+    ] as const)
+      expect(row(name).replaceAll('</tr><tr>', '')).toContain(
+        cells.map((cell) => `<td>${cell}</td>`).join(''),
+      );
+    expect(row('retirementTable')).toMatch(/\b2026\b/);
     expect(html).not.toContain('2,026');
   },
 );

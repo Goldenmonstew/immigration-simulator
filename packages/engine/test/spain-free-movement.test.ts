@@ -1190,6 +1190,30 @@ describe('permanent residence under EU free movement', () => {
       row('U05', { history: [{ ...prior, to: '2026-02-01' }, resources] })
         .status,
     ).toBe('MET');
+    // The reference is set for each calendar year: RDL 3/2026 for 2026
+    // (SRC-337), RDL 46/2026 for 2027 (SRC-841), none yet for 2028.
+    for (const [residenceFrom, simulationDate, annualMeans, expected] of [
+      // Five years completed on 1 January end on 31 December.
+      ['2022-01-01', '2027-01-01', 8803.21, 'MET'],
+      ['2022-01-02', '2027-01-02', 10045, 'UNKNOWN'],
+      ['2022-01-02', '2027-01-02', 10045.01, 'MET'],
+      ['2023-01-01', '2028-01-01', 10045.01, 'MET'],
+      ['2023-01-02', '2028-01-02', 99999, 'UNKNOWN'],
+    ] as const)
+      expect(
+        row(
+          'U05',
+          {
+            residenceFrom,
+            history: [
+              { ...prior, from: residenceFrom },
+              { ...resources, annualMeans },
+            ],
+          },
+          { simulationDate },
+        ).status,
+        `${simulationDate} ${annualMeans}`,
+      ).toBe(expected);
     const student: Period = {
       from: '2026-01-01',
       basis: 'student',

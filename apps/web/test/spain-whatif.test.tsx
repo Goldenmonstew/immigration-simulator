@@ -334,7 +334,7 @@ test('family cover follows the holder purpose that the family route reads', () =
 
 test('income, household size and salary controls change the routes that read them', () => {
   const factors = v.mobilityNonWorkingFactors.value;
-  const single = v.ipremMonthly.value * factors.applicant;
+  const single = v.ipremMonthly.value['2026'] * factors.applicant;
   const draft: SpainDraft = {
     ...base(['M']),
     mobility: {

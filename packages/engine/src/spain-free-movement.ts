@@ -148,6 +148,19 @@ export interface EsFreeMovementFacts extends ResidenceEvidence {
   };
 }
 
+// The annual reference is set for each calendar year: means must exceed it in
+// every year of the period, and a year without a published amount stays open.
+function aboveReference(annualMeans: number, from: IsoDate, to: IsoDate) {
+  const amounts: Record<string, number | undefined> =
+    v.imvAnnualIndividual.value;
+  const last = Number(to.slice(0, 4));
+  for (let year = Number(from.slice(0, 4)); year <= last; year++) {
+    const amount = amounts[year];
+    if (amount === undefined || annualMeans <= amount) return false;
+  }
+  return true;
+}
+
 function periodMet(p: FreeMovementPeriod, end: IsoDate): Evidence {
   let basis: Evidence;
   switch (p.basis) {
@@ -165,14 +178,10 @@ function periodMet(p: FreeMovementPeriod, end: IsoDate): Evidence {
       );
       break;
     case 'resources': {
-      // A current annual reference cannot be carried over other calendar years.
-      const year = String(v.ipremYear.value);
       const above =
         p.singleHousehold === true &&
-        p.from.startsWith(year) &&
-        end.startsWith(year) &&
         p.annualMeans !== undefined &&
-        p.annualMeans > v.imvAnnualIndividual.value;
+        aboveReference(p.annualMeans, p.from, end);
       basis = all(
         p.allRiskInsurance,
         p.sufficientMeansAccepted ?? (above ? true : undefined),
@@ -739,6 +748,10 @@ function assessFreeMovement(
       ...source('7.1–4, 7.6–7, 10.1'),
       { srcId: 'SRC-329', locator: 'art. 3.2' },
       { srcId: 'SRC-337', locator: 'RDL 3/2026 art. 2.5' },
+      {
+        srcId: 'SRC-841',
+        locator: 'RDL 46/2026 art. 2.5 (p6), DF tercera (p10)',
+      },
     ],
     ['PD-298'],
   );
