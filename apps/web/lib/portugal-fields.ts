@@ -1,6 +1,7 @@
 import {
   PT_NATIONALITY_ROUTES,
   PT_PERMIT_KINDS,
+  ptAmendedNationalityRegulation,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptLongTermProcedure,
@@ -238,6 +239,11 @@ const crime = group('crime', [
   ).map((field) => ({ ...field, when: on('record', 'conviction') })),
 ]);
 
+const regions = [
+  'mainland',
+  'madeira',
+  'azores',
+] as const satisfies readonly NonNullable<PtMeansEvidence['region']>[];
 const meansSources = [
   'employment',
   'self-employment',
@@ -334,15 +340,42 @@ export interface PtSectionDraft {
   targets: readonly PtTarget[];
   route?: PtFullRequest['route'];
   permits?: PtFullRequest['permits'];
+  pendingApplication?: PtFullRequest['pendingApplication'];
   permanentOperation?: PtFullRequest['permanentOperation'];
   longTerm: PtLongTermEvidence;
   investment: PtInvestmentEvidence;
   renewal: PtRenewalEvidence;
   freeMovement: PtFreeMovementEvidence;
+  partner: PtPartnerEvidence;
 }
 
 const has = (target: PtTarget) => (draft: PtSectionDraft) =>
   draft.targets.includes(target);
+
+// DL 234/2026 adds questions to the nationality routes, and replaces two on
+// the partner's, from its start.
+const amendedNaturalisation = (draft: PtSectionDraft) =>
+  ptAmendedNationalityRegulation(
+    draft.simulationDate,
+    draft.pendingApplication,
+  );
+const amendedPartner = (draft: PtSectionDraft) =>
+  ptAmendedNationalityRegulation(
+    draft.simulationDate,
+    draft.partner.pendingApplication,
+  );
+const earlierPartner = (draft: PtSectionDraft) => !amendedPartner(draft);
+
+const asksResidence = (draft: PtSectionDraft) =>
+  draft.targets.some(
+    (target) =>
+      target === 'permanent' ||
+      target === 'long-term' ||
+      target === 'investment' ||
+      target === 'renewal',
+  );
+// The residence step asks for the same household.
+const ownHousehold = { show: (draft: PtSectionDraft) => !asksResidence(draft) };
 
 function usesAccommodation(draft: PtSectionDraft) {
   if (draft.targets.includes('renewal')) return true;
@@ -431,6 +464,11 @@ export const portugalSteps: PortugalStep[] = [
           bool('cultureAccepted'),
           bool('civicsAccepted'),
           choice('declaration', ['completed', 'willing', 'refused']),
+          bool('declarationReadAloud', {
+            hint: 'declarationReadAloud',
+            when: on('declaration', 'completed'),
+            show: amendedNaturalisation,
+          }),
         ],
       },
       {
@@ -444,6 +482,21 @@ export const portugalSteps: PortugalStep[] = [
         ],
       },
       {
+        id: 'natIncome',
+        path: ['nationality', 'means'],
+        show: (draft) =>
+          draft.targets.includes('naturalisation') &&
+          draft.route !== 'stateless' &&
+          amendedNaturalisation(draft),
+        fields: [
+          number('incomeBeforeFilingEur', { hint: 'incomeBeforeFilingEur' }),
+          choice('region', regions, ownHousehold),
+          integer('otherAdults', ownHousehold),
+          integer('dependantChildren', ownHousehold),
+          number('monthlyStandardEur', { hint: 'monthlyStandardEur' }),
+        ],
+      },
+      {
         id: 'natReview',
         path: ['nationality'],
         fields: [crime, review('security'), review('sanctions')],
@@ -452,14 +505,7 @@ export const portugalSteps: PortugalStep[] = [
   },
   {
     title: 'pt.form.step3',
-    show: (draft) =>
-      draft.targets.some(
-        (target) =>
-          target === 'permanent' ||
-          target === 'long-term' ||
-          target === 'investment' ||
-          target === 'renewal',
-      ),
+    show: asksResidence,
     sections: [
       {
         id: 'resProcedure',
@@ -475,7 +521,7 @@ export const portugalSteps: PortugalStep[] = [
         id: 'resMeans',
         path: ['residence', 'means'],
         fields: [
-          choice('region', ['mainland', 'madeira', 'azores']),
+          choice('region', regions),
           integer('otherAdults'),
           integer('dependantChildren'),
           number('monthlyEligibleEur', { hint: 'monthlyEligibleEur' }),
@@ -1051,8 +1097,24 @@ export const portugalSteps: PortugalStep[] = [
           bool('current'),
           bool('portuguesePartner'),
           date('partnerPortugueseSince', { hint: 'partnerPortugueseSince' }),
-          bool('registrationAccepted', { when: on('kind', 'marriage') }),
-          bool('courtRecognition', { when: on('kind', 'civil-partnership') }),
+          bool('registrationAccepted', {
+            when: on('kind', 'marriage'),
+            show: earlierPartner,
+          }),
+          bool('marriageRegistered', {
+            hint: 'marriageRegistered',
+            when: on('kind', 'marriage'),
+            show: amendedPartner,
+          }),
+          bool('courtRecognition', {
+            when: on('kind', 'civil-partnership'),
+            show: earlierPartner,
+          }),
+          bool('courtDecisionFinal', {
+            hint: 'courtDecisionFinal',
+            when: on('kind', 'civil-partnership'),
+            show: amendedPartner,
+          }),
           date('partnerStatementDate', {
             when: on('kind', 'civil-partnership'),
           }),

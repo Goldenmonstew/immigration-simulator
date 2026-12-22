@@ -22,7 +22,8 @@ import { portugalPolicy } from './portugal-policy';
 import { portugalWhatIf, type PortugalWhatIf } from './portugal-whatif';
 
 // The engine's fallback sentences quote the condition title, which the result
-// already shows above them, and list pending details that also have a badge.
+// already shows above them, and list pending details that also have a badge. A
+// note may follow a fallback sentence.
 function explanation(check: CountryCheck, locale: Locale) {
   const pending = check.pendingDetails?.length
     ? ` (${check.pendingDetails.join(', ')})`
@@ -44,7 +45,10 @@ function explanation(check: CountryCheck, locale: Locale) {
           `已满足「${title}」。`,
           `未满足「${title}」。`,
         ];
-  return generic.includes(text) ? t(`pt.result.${check.status}`, locale) : text;
+  const fallback = generic.find((sentence) => text.startsWith(sentence));
+  return fallback
+    ? t(`pt.result.${check.status}`, locale) + text.slice(fallback.length)
+    : text;
 }
 
 // Fees are a budget, the obligations listed in an investment decision follow

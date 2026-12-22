@@ -15,7 +15,7 @@ export const zhCN = {
   'pt.intro':
     '选择与你有关的路径，逐项核对法定条件，查看最早可以考虑递交的日期，以及还需要补充哪些材料或主管机关结论。',
   'pt.scope':
-    '入籍涵盖 2026 年新国籍法与施行前在审申请适用的旧文本，以及与葡萄牙公民结婚或为事实伴侣的声明。居留涵盖永久居留、欧盟长期居民身份、投资居留 ARI 的首次申请、续期与转永久，以及一般临时居留续期和欧盟自由流动永久居留权。政府尚未公布细则的事项（如新制葡语考试和生计标准）会标为待确认。',
+    '入籍涵盖 2026 年新国籍法、2027 年起适用的国籍条例修订与新法施行前在审申请适用的旧文本，以及与葡萄牙公民结婚或为事实伴侣的声明。居留涵盖永久居留、欧盟长期居民身份、投资居留 ARI 的首次申请、续期与转永久，以及一般临时居留续期和欧盟自由流动永久居留权。政府尚未公布细则的事项（如文化历史与公民知识考试、庄严声明样本）会标为待确认。',
   'pt.prepare':
     '准备居留证件和出入境日期，以及与所选路径有关的证明，例如收入、住房、医保、葡语证书、税务和社保情况、投资材料或婚姻登记。刑事、安全等事项只需填写有无正式结论，不要填写案件细节。',
   'pt.privacy':
@@ -35,7 +35,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.intro':
     'Choose the routes relevant to you, check their legal requirements and see the earliest date you could consider applying and the evidence or authority findings you still need.',
   'pt.scope':
-    'Naturalisation covers the 2026 nationality law, the earlier text for applications pending when it came into force, and the declaration route for spouses and de facto partners of Portuguese citizens. Residence covers permanent residence, EU long-term resident status, the first grant, renewal and conversion of investment residence (ARI), ordinary temporary residence renewal and permanent residence under EU free movement. Details the government has not yet published, such as the new Portuguese test and means standard, are marked as to be confirmed.',
+    'Naturalisation covers the 2026 nationality law, the nationality regulation as amended from 2027, the earlier text for applications pending when the new law came into force, and the declaration route for spouses and de facto partners of Portuguese citizens. Residence covers permanent residence, EU long-term resident status, the first grant, renewal and conversion of investment residence (ARI), ordinary temporary residence renewal and permanent residence under EU free movement. Details the government has not yet published, such as the culture and civic knowledge tests and the declaration form, are marked as to be confirmed.',
   'pt.prepare':
     'Have your residence permits and travel dates ready, plus evidence for the routes you choose, such as income, accommodation, health cover, Portuguese certificates, tax and social security status, investment documents or marriage registration. For criminal and security matters, only record whether there is a formal finding; do not enter case details.',
   'pt.privacy':

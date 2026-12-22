@@ -19,7 +19,7 @@ import { WhatIfView } from '../components/whatif-lab';
 import { t, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { earliestLabelFor } from '../lib/country-module';
-import { gapRules } from '../lib/gap-summary';
+import { firstSentence, gapRules } from '../lib/gap-summary';
 import { readPageResult } from '../lib/page-result';
 import {
   activePortugalAnswers,
@@ -1026,9 +1026,21 @@ test('what-if controls change copies of the draft and point to their conditions'
   expect(
     whatif.validate(later, { ...knobs, simulationDate: '2028-07-01' }),
   ).toEqual({});
+  // From 2027-01-01 the marriage must be registered in Portugal (task 252). An
+  // answer kept from a later date counts again at the comparison date.
   const after = pathway(later, 'PT-PARTNER-NATIONALITY');
-  expect(after.status).toBe('MET');
-  expect(after.earliestDate).toBe('2028-07-01');
+  expect(after.status).toBe('UNKNOWN');
+  expect(
+    after.checks.filter(({ status }) => status === 'UNKNOWN').map((c) => c.id),
+  ).toContain('PT-G01');
+  const registered = whatif.apply(
+    { ...draft, partner: { ...draft.partner, marriageRegistered: true } },
+    { ...knobs, simulationDate: '2028-07-01' },
+  );
+  expect(pathway(registered, 'PT-PARTNER-NATIONALITY')).toMatchObject({
+    status: 'MET',
+    earliestDate: '2028-07-01',
+  });
   expect(draft.simulationDate).toBe('2026-11-23');
 
   const language = whatif.apply(draft, {
@@ -2299,3 +2311,219 @@ test('PD-560 result notice distinguishes the simulation date evidence from AIMA�
     expect(view({ ...draft, renewal: { purpose: 'employment' } })).not.toContain(notice);
   }
 });
+
+// Task 252: DL 234/2026 (SRC-820) amends the nationality regulation from
+// 2027-01-01. Its questions are asked, and its answers count, only for an
+// assessment under it.
+const amendedDraft = (patch: Partial<PortugalDraft> = {}): PortugalDraft => {
+  const draft = partnerDraft(['naturalisation', 'partner']);
+  return {
+    ...draft,
+    simulationDate: '2027-01-01',
+    permits: [{ kind: 'temporary', from: '2012-01-01' }],
+    nationality: {
+      ...draft.nationality,
+      language: { kind: 'ciple' },
+      declaration: 'completed',
+    },
+    partner: { ...draft.partner, relationshipFrom: '2020-01-01' },
+    ...patch,
+  };
+};
+const statusOf = (draft: PortugalDraft, id: string) =>
+  pt
+    .run(draft, 'en')
+    .columns[0].pathways.flatMap(({ checks }) => checks)
+    .find((check) => check.id === id)?.status;
+
+test('the amended nationality regulation asks its questions from 2027-01-01', () => {
+  const shown = (draft: PortugalDraft, ids: string[]) => {
+    const html = [2, 3, 8]
+      .filter((n) => portugalStepList(draft).some(({ step }) => step === n))
+      .map((n) => step({ ...draft, step: n }))
+      .join('');
+    expect(html).not.toMatch(/\{\w+\}/);
+    return ids.filter((id) => html.includes(`id="pt-${id}"`));
+  };
+  const income = [
+    'nationality-means-incomeBeforeFilingEur',
+    'nationality-means-monthlyStandardEur',
+  ];
+  const household = ['region', 'otherAdults', 'dependantChildren'].map(
+    (field) => `nationality-means-${field}`,
+  );
+  const naturalisation = [
+    'nationality-declarationReadAloud',
+    ...income,
+    ...household,
+  ];
+  const questions = [
+    ...naturalisation,
+    'partner-marriageRegistered',
+    'partner-courtDecisionFinal',
+    'partner-registrationAccepted',
+    'partner-courtRecognition',
+  ];
+  const draft = amendedDraft();
+  expect(shown(draft, questions)).toEqual([
+    ...naturalisation,
+    'partner-marriageRegistered',
+  ]);
+  expect(shown({ ...draft, simulationDate: '2026-12-31' }, questions)).toEqual([
+    'partner-registrationAccepted',
+  ]);
+  // Pending since before the current law: the earlier regulation still applies.
+  const pending = '2026-05-18';
+  expect(
+    shown(
+      {
+        ...draft,
+        pendingApplication: pending,
+        partner: { ...draft.partner, pendingApplication: pending },
+      },
+      questions,
+    ),
+  ).toEqual(['partner-registrationAccepted']);
+  // Filed under the current law and still pending.
+  expect(
+    shown({ ...draft, pendingApplication: '2026-10-01' }, naturalisation),
+  ).toEqual(naturalisation);
+  // The declaration has to be made before it can be read aloud.
+  expect(
+    shown({ ...draft, nationality: { declaration: 'willing' } }, questions),
+  ).not.toContain('nationality-declarationReadAloud');
+  expect(shown({ ...draft, route: 'stateless' }, naturalisation)).toEqual([
+    'nationality-declarationReadAloud',
+  ]);
+  const union = (simulationDate: string): PortugalDraft => ({
+    ...draft,
+    simulationDate,
+    partner: { ...draft.partner, kind: 'civil-partnership' },
+  });
+  expect(shown(union('2027-01-01'), questions)).toContain(
+    'partner-courtDecisionFinal',
+  );
+  expect(shown(union('2026-12-31'), questions)).toEqual([
+    'partner-courtRecognition',
+  ]);
+  // The residence step already asks for the household, and its answers count.
+  const both: PortugalDraft = {
+    ...draft,
+    targets: ['naturalisation', 'permanent'],
+    pendingApplication: '2026-10-01',
+    residence: {
+      means: { region: 'mainland', otherAdults: 0, dependantChildren: 0 },
+    },
+    nationality: {
+      ...draft.nationality,
+      meansEvidenceAvailable: true,
+      means: { incomeBeforeFilingEur: 12000 },
+    },
+  };
+  expect(shown(both, questions)).toEqual([
+    'nationality-declarationReadAloud',
+    ...income,
+  ]);
+  expect(statusOf(both, 'PT-A10')).toBe('MET');
+});
+
+test('answers to the amended regulation follow the date, and earlier links still open', () => {
+  const draft = amendedDraft();
+  const answered = amendedDraft({
+    nationality: {
+      ...draft.nationality,
+      declarationReadAloud: true,
+      meansSources: ['employment'],
+      meansEvidenceAvailable: true,
+      means: { incomeBeforeFilingEur: 12000, monthlyStandardEur: 818.8 },
+    },
+    partner: { ...draft.partner, marriageRegistered: true },
+  });
+  const status = (draft: PortugalDraft) =>
+    ['PT-A03', 'PT-A06', 'PT-A10', 'PT-G01'].map((id) => statusOf(draft, id));
+  expect(status(answered)).toEqual(['MET', 'MET', 'MET', 'MET']);
+  const shared = decodeDraft(pt, encodeDraft(pt, answered))!;
+  expect(shared.partner).toMatchObject({ marriageRegistered: true });
+  expect(shared.partner.registrationAccepted).toBeUndefined();
+  expect(status(shared)).toEqual(status(answered));
+  // The new answers stay in the draft but are left out before the date.
+  const earlier = { ...answered, simulationDate: '2026-12-31' };
+  const active = activePortugalAnswers(earlier);
+  expect(active.nationality.means).toBeUndefined();
+  expect(active.nationality.declarationReadAloud).toBeUndefined();
+  expect(active.partner.marriageRegistered).toBeUndefined();
+  expect(clearHiddenPortugalAnswers(earlier)).toEqual(earlier);
+  expect(status(earlier)).toEqual(['UNKNOWN', 'MET', 'UNKNOWN', 'MET']);
+
+  // A link written before task 252 carries only the earlier questions.
+  for (const [simulationDate, expected] of [
+    ['2026-12-31', ['UNKNOWN', 'MET', 'UNKNOWN', 'MET']],
+    ['2027-01-01', ['MET', 'UNKNOWN', 'UNKNOWN', 'UNKNOWN']],
+  ] as const) {
+    const old = { ...draft, simulationDate };
+    const link = Buffer.from(
+      JSON.stringify({ country: 'pt', v: 1, draft: old }),
+    ).toString('base64url');
+    const read = decodeDraft(pt, link)!;
+    expect(read.completed).toBe(true);
+    expect(status(read)).toEqual(expected);
+    expect(pt.decodeDraft(old)).toEqual(old);
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const page = readPageResult(pt, locale, link, 'refresh');
+      expect(page.result).toBeDefined();
+      const html = render(
+        <ResultView country={pt} result={page.result!} draft={page.draft} />,
+        locale,
+      );
+      expect(html).toContain(
+        locale === 'en' ? 'not rejected outright' : '不会直接驳回',
+      );
+      expect(html).toContain('SRC-820');
+    }
+  }
+});
+
+// The summary of gaps shows only the first sentence of an explanation.
+test.each(['zh-CN', 'en'] as const)(
+  'each open nationality requirement leads with a whole sentence on what is missing (%s)',
+  (locale) => {
+    const lead = (draft: PortugalDraft, id: string) => {
+      const paths = pt.run(draft, locale).columns[0].pathways;
+      for (const rule of paths.flatMap(gapRules))
+        if (/^PT-[AG]/.test(rule.id))
+          expect(firstSentence(rule.explanation, locale), rule.id).not.toMatch(
+            /art\.?$/,
+          );
+      const check = paths
+        .flatMap(({ checks }) => checks)
+        .find((rule) => rule.id === id)!;
+      return firstSentence(check.explanation, locale);
+    };
+    const pick = (zh: string, en: string) => (locale === 'en' ? en : zh);
+    const draft = amendedDraft();
+    expect(lead(draft, 'PT-A04')).toContain(
+      pick(
+        '考试规则和费用还没公布',
+        'its rules and fee have not been published',
+      ),
+    );
+    expect(lead(draft, 'PT-A06')).toContain(
+      pick('请在问卷里补答', 'Please answer in the questionnaire'),
+    );
+    expect(lead(draft, 'PT-A10')).toBe(
+      pick('请填写递交前的收入。', 'Enter your income before filing.'),
+    );
+    expect(lead(draft, 'PT-G01')).toContain(
+      pick('葡萄牙民事登记', 'Portuguese civil registry'),
+    );
+    // Before the start the earlier wording leads and the change follows.
+    const earlier = { ...draft, simulationDate: '2026-12-31' };
+    expect(lead(earlier, 'PT-A04')).toBe(t('pt.result.UNKNOWN', locale));
+    const culture = pt
+      .run(earlier, locale)
+      .columns[0].pathways[0].checks.find(({ id }) => id === 'PT-A04')!;
+    expect(culture.explanation).toContain('2027-01-01');
+    expect(culture.explanation).not.toContain(culture.title + '」');
+    expect(culture.explanation).not.toContain(culture.title + '”');
+  },
+);

@@ -20,7 +20,7 @@ const partnerTitle = {
   en: 'Nationality by marriage or de facto partnership',
 };
 
-async function begin(page: Page, dict: Dict) {
+async function begin(page: Page, dict: Dict, date = '2026-11-23') {
   const main = page.getByRole('main');
   await page.goto('/');
   await main.locator(`a[href="${path()}"]`).click();
@@ -47,7 +47,7 @@ async function begin(page: Page, dict: Dict) {
   await expect(page.locator('#pt-targets')).toContainText(
     dict['pt.form.routeError'],
   );
-  await page.locator('#pt-simulationDate').fill('2026-11-23');
+  await page.locator('#pt-simulationDate').fill(date);
   await page.locator('#pt-route').selectOption('other');
 }
 
@@ -75,7 +75,13 @@ async function fillReview(page: Page, dict: Dict) {
   await page.locator('#pt-nationality-sanctions').selectOption('clear');
 }
 
-async function fillPartner(page: Page, dict: Dict) {
+// From 2027-01-01 the marriage must be registered in Portugal, which replaces
+// the earlier question (task 252).
+async function fillPartner(
+  page: Page,
+  dict: Dict,
+  registration = 'registrationAccepted',
+) {
   await openSection(page, dict['pt.section.partnerRelationship']);
   const field = (name: string) => page.locator(`#pt-partner-${name}`);
   await field('kind').selectOption('marriage');
@@ -83,7 +89,7 @@ async function fillPartner(page: Page, dict: Dict) {
   await field('current').selectOption('yes');
   await field('portuguesePartner').selectOption('yes');
   await field('partnerPortugueseSince').fill('1990-01-01');
-  await field('registrationAccepted').selectOption('yes');
+  await field(registration).selectOption('yes');
   await openSection(page, dict['pt.section.partnerOpposition']);
   await field('connectionReview').selectOption('clear');
   await field('foreignService').selectOption('none');
@@ -253,13 +259,13 @@ test('English mobile questionnaire compares dates and shows Portuguese policy so
   page,
 }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await begin(page, en);
+  await begin(page, en, '2027-03-01');
   await page.locator('#pt-target-partner').check();
   await noHorizontalScroll(page);
   await next(page, en);
   await fillReview(page, en);
   await next(page, en);
-  await fillPartner(page, en);
+  await fillPartner(page, en, 'marriageRegistered');
   await noHorizontalScroll(page);
   await next(page, en, true);
 
