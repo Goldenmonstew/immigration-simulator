@@ -22,6 +22,10 @@ export const auModuleZh = {
   'au.policy.onshoreChargeChange': '境内递交配偶签证另收 onshore application charge',
   'au.policy.onshoreChargeSummary':
     '自生效日起在澳境内递交的 820/801 合并申请，每位申请人的第一期申请费都含一笔固定的 onshore application charge；主申请人持太平洋地区护照的不收，境外递交的 309/100 不收。',
+  'au.policy.invitationDayChange':
+    '189 / 190：职评须在获邀当天结束前取得，职评有效期和关系变化另有新规则',
+  'au.policy.invitationDaySummary':
+    '{invitationDayFrom} 起递交的申请，“获邀时”指发出邀请当天结束时，不再包括整个邀请有效期；获邀后才取得的职业评估不算，职评还没出结果就获邀的会因此不符合条件。以下几点对此前递交、尚未决定的申请也适用：部长可以用文书为个别职业另定职评有效期，目前还没有这样的文书；关系变化使邀请分数里的伴侣加分不再适用的，部长可以不要求达到邀请分数，但没有义务考虑，及格分仍须达到；澳洲学士学位加分不再要求最短学习年限。',
   'au.policy.minAge': '年龄下限（周岁）',
   'au.policy.minMonths': '月数下限',
   'au.policy.points': '分数',
@@ -100,6 +104,10 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
     'Onshore application charge for partner visas lodged in Australia',
   'au.policy.onshoreChargeSummary':
     'From commencement, each applicant in a combined 820/801 application lodged in Australia pays a fixed onshore application charge as part of the first instalment. It does not apply when the primary applicant holds a Pacific-regional passport, or to offshore 309/100 applications.',
+  'au.policy.invitationDayChange':
+    '189 and 190: skills assessment due by the invitation day, and new rules on its validity and on relationship changes',
+  'au.policy.invitationDaySummary':
+    'For applications lodged on or after {invitationDayFrom}, the time of invitation means the end of the day the invitation is issued, not the whole invitation period. A skills assessment obtained after that day does not count, so anyone invited while an assessment is still pending will not meet the criterion. These changes also cover undecided applications lodged earlier: the Minister may set another assessment validity period for specified occupations by instrument (none has been made yet); if a change of relationship means the partner points in the invited score no longer apply, the Minister may waive the invited score but does not have to consider it, and the pass mark must still be met; and an Australian bachelor degree no longer needs a minimum length of study to earn points.',
   'au.policy.minAge': 'From age',
   'au.policy.minMonths': 'From months',
   'au.policy.points': 'Points',

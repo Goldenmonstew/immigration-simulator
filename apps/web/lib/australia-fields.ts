@@ -14,6 +14,7 @@ import {
   auCharges,
   auPublicCriteria,
   australia2026_11,
+  australiaSkilledParameters,
 } from '@uk-immigration/policy-data/australia';
 import type { auFormZh } from '../i18n/countries/australia-form';
 import type { AustraliaDraft } from './australia-draft';
@@ -833,6 +834,10 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
     .replaceAll(
       '{permanentMonths}',
       String(australia2026_11.values.citizenshipPermanentMonths.value),
+    )
+    .replaceAll(
+      '{invitationDayFrom}',
+      australiaSkilledParameters.pointsReform.value.invitationDayFrom,
     );
 }
 

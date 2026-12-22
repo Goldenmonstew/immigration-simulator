@@ -1,7 +1,10 @@
 // The points test changes in force from 16 December 2026 (F2026L01742) on the
-// site: the relationship question and old links.
+// site: the relationship question, old links and the policy page.
+import { renderToStaticMarkup } from 'react-dom/server';
 import { expect, test } from 'vitest';
+import AustraliaPolicyPage from '../app/australia/policy/page';
 import { t } from '../i18n';
+import { LocaleContext } from '../i18n/locale';
 import type { AustraliaDraft } from '../lib/australia-draft';
 import { australiaMachine as machine } from '../lib/australia-machine';
 import { australiaModule as au } from '../lib/australia-module';
@@ -9,6 +12,13 @@ import type { Question } from '../lib/machine';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 
 const today = '2026-12-22';
+const render = (node: React.ReactNode, locale: 'zh-CN' | 'en') =>
+  renderToStaticMarkup(
+    <LocaleContext value={{ locale, setLocale: () => {} }}>
+      {node}
+    </LocaleContext>,
+  );
+
 const walk = (questions: Question[]): Question[] =>
   questions.flatMap((question) => [
     question,
@@ -126,4 +136,30 @@ test('an old link opens as before, and the new answer travels in links', () => {
     status: 'UNKNOWN',
     pendingDetails: ['PD-669'],
   });
+});
+
+test('the policy page dates the change and lists its pending details', () => {
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const html = render(<AustraliaPolicyPage />, locale);
+    const [change] = html
+      .split('data-policy-change="2026-12-16"')[1]
+      .split('</li><li data-');
+    expect(change).toContain(t('au.policy.invitationDayChange', locale));
+    expect(change).toContain('F2026L01742');
+    expect(change).not.toContain('{');
+    expect(html.split('data-parameter="skilledPointsReform"')[1]).toMatch(
+      /^[^]*?2026-12-16/,
+    );
+  }
+  const rules = Object.values(au.policy.rules).flat();
+  for (const id of ['AU-189-PT', 'AU-190']) {
+    const rule = (suffix: string) =>
+      rules.find((item) => item.id === `${id}-${suffix}`)!;
+    expect(rule('invited-score').pendingDetails).toContain('PD-669');
+    expect(
+      rule('assessment').sources.some(({ locator }) =>
+        locator.includes('reg 2.31'),
+      ),
+    ).toBe(true);
+  }
 });
