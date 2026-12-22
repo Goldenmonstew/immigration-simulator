@@ -44,7 +44,7 @@ function reformNote({ at, L }: PtFullContext, zh: string, en: string) {
   return at < reform.approvedOn
     ? ''
     : L(
-        ` 议会已通过的 2027 年预算法还没有签署公布，不是现行法律；它规定 ${reform.filedAfter} 之后递交的申请，${zh}。`,
+        `议会已通过的 2027 年预算法还没有签署公布，不是现行法律；它规定 ${reform.filedAfter} 之后递交的申请，${zh}。`,
         ` The 2027 budget passed by parliament has not been signed into law or published, so it is not in force. For applications filed after ${reform.filedAfter}, ${en}.`,
       );
 }

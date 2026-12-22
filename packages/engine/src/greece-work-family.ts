@@ -240,7 +240,7 @@ export function withWagePeriod(
       explanation:
         check.explanation +
         L(
-          ` 这里用的是 ${p.minimumWageEffective.value} 起的法定最低工资。它每年重定，${through} 之后的数额公布后要重新核对（PD-694）。`,
+          `这里用的是 ${p.minimumWageEffective.value} 起的法定最低工资。它每年重定，${through} 之后的数额公布后要重新核对（PD-694）。`,
           ` This uses the minimum wage in force since ${p.minimumWageEffective.value}. It is reset every year; check again once the rate after ${through} is published (PD-694).`,
         ),
     };
