@@ -43,6 +43,8 @@ export const zhCN = {
     '按签署日（未填时按模拟日期）之前的计算期间列出日历年；签署日不是 1 月 1 日时也列出签署当年。未列出的年份不影响结果。',
   'ca.form.equityShareHint':
     '持股比例按百分数填写。门槛为三分之一，百分数写不出恰好三分之一，持股恰为三分之一时请填 {percent}。',
+  'ca.form.canadianAssetsHint':
+    '活期账户的钱、公司名下的资产、首饰和艺术品不能算。储蓄账户的余额要大致稳定满 {savingsStableYears} 年才算；房产填扣掉贷款后的净值。',
   'ca.form.tupleHint': '请填写全部数值，或全部留空。',
   'ca.form.add': '添加',
   'ca.form.remove': '删除',
@@ -168,6 +170,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Calendar years in the period before the signing date (or the simulation date if none), including the signing year unless you sign on 1 January. Years not listed do not affect the result.',
   'ca.form.equityShareHint':
     'Enter the equity share as a percentage. The threshold is one third, which a percentage cannot state exactly, so for a share of exactly one third enter {percent}.',
+  'ca.form.canadianAssetsHint':
+    'Do not count money in a chequing account, assets owned by a company, jewellery or art. A savings account counts only if its balance has been reasonably stable for {savingsStableYears} years; enter property at its net value, after any mortgage.',
   'ca.form.tupleHint': 'Fill in every value, or leave them all blank.',
   'ca.form.add': 'Add',
   'ca.form.remove': 'Remove',
