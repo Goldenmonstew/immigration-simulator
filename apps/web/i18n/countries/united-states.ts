@@ -44,6 +44,9 @@ export const zhCN = {
   'us.policy.change.selective': 'Selective Service 改为自动登记',
   'us.policy.change.selective.summary':
     '该日起，年满 {startAge} 岁、未满 {endAge} 岁的男性由 Selective Service 自动登记，此前须由本人登记。USCIS 怎样认定此前记录为未登记的人，尚未公布。',
+  'us.policy.change.n400Form': 'N-400 只收新版表格',
+  'us.policy.change.n400Form.summary':
+    '该日起 USCIS 只收 {current} 版 N-400，此前也可用 {previous} 版。纸质件看邮戳日期，网上递交看提交日期。',
   'us.policy.minAge': '年龄下限',
   'us.policy.minLprYears': '永居年数下限',
   'us.policy.periodStart': '开始日',
@@ -139,6 +142,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Selective Service registration becomes automatic',
   'us.policy.change.selective.summary':
     'From this date, the Selective Service System registers men aged at least {startAge} and under {endAge} automatically. Until then, they had to register themselves. USCIS has not said how it treats men already recorded as unregistered.',
+  'us.policy.change.n400Form': 'New edition of Form N-400 required',
+  'us.policy.change.n400Form.summary':
+    'From this date, USCIS accepts only the {current} edition of Form N-400. Until then the {previous} edition is also accepted. The postmark date counts for paper filings and the submission date for online filings.',
   'us.policy.minAge': 'Minimum age',
   'us.policy.minLprYears': 'Minimum years as a permanent resident',
   'us.policy.periodStart': 'Start',

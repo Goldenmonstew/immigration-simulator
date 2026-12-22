@@ -117,6 +117,7 @@ export const sourcePages: Record<
       'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf',
     ],
     [undefined, 'https://www.uscis.gov/i-829'],
+    [undefined, 'https://www.uscis.gov/n-400'],
     [
       undefined,
       'https://www.uscis.gov/file-online/forms-available-to-file-online',

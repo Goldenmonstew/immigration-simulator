@@ -553,8 +553,9 @@ test('the policy page lists every condition, United States sources only, under a
   const rules = us.policy.rules['us.current-law-2026-11'];
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
-  // Including the pending-I-485 condition (review96-1 #7).
-  expect(ids).toHaveLength(109);
+  // Including the pending-I-485 condition (review96-1 #7) and the N-400
+  // edition reminder (task 259).
+  expect(ids).toHaveLength(110);
   expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-HOME-RESIDENCE-212E');
   expect(ids).toContain('US-HOME-RESIDENCE-212E-APPLICATION');
@@ -1723,6 +1724,7 @@ test('checks are grouped as time, requirement, budget or information, and only t
                   'US-C18-REGISTRATION',
                   'US-C19-ADDRESS',
                   'US-C19-REPLACEMENT',
+                  'US-N400-EDITION',
                 ].includes(id)
               ? 'information'
               : 'requirement',
@@ -4734,4 +4736,25 @@ test('the policy change log says how long the 2026 poverty tables are used (task
   expect(
     change.sources.map(({ srcId, locator }) => `${srcId} ${locator}`),
   ).toContain('SRC-303 8 CFR 213a.1, Federal poverty line');
+});
+
+test('the policy change log dates the required N-400 edition from the parameters (task 259)', () => {
+  const { value, sources } = unitedStatesFull2026_11.values.n400FormEdition;
+  const [change, ...others] = us.policy.changelog.filter(
+    (item) => item.date === value.requiredFrom,
+  );
+  expect(others).toEqual([]);
+  expect(change.sources).toEqual(sources);
+  for (const text of [change.summary, change.summaryEn]) {
+    expect(text).toContain(value.current);
+    expect(text).toContain(value.previous);
+    expect(text).not.toMatch(/[{}]/);
+  }
+  expect(change.summary).toContain('邮戳');
+  expect(change.summaryEn).toContain('postmark');
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<UnitedStatesPolicyPage />, locale);
+    expect(html).toContain(`data-policy-change="${change.date}"`);
+    expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+  }
 });

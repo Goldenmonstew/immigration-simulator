@@ -228,7 +228,8 @@ const change = (
     | 'eb5'
     | 'entrySuspension'
     | 'authorizedTravel'
-    | 'selective',
+    | 'selective'
+    | 'n400Form',
   sources: RuleMeta['sources'],
   values: Record<string, string | number> = {},
 ) => {
@@ -349,6 +350,7 @@ function displayParameter(
 const civics = full.civicsTest.value;
 const presence = full.unlawfulPresence.value;
 const selective = full.selective.value;
+const n400Form = full.n400FormEdition.value;
 export const unitedStatesPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
@@ -415,5 +417,9 @@ export const unitedStatesPolicy = withPolicySources({
       ),
       { startAge: selective.startAge, endAge: selective.endAge },
     ),
+    change(n400Form.requiredFrom, 'n400Form', full.n400FormEdition.sources, {
+      current: n400Form.current,
+      previous: n400Form.previous,
+    }),
   ],
 });

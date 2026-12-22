@@ -5384,6 +5384,40 @@ describe('filing and evidence exceptions', () => {
     });
   });
 
+  test.each([
+    ['general', n],
+    ['spouse', spouse],
+    ['military', m],
+  ])(
+    'the %s N-400 pathway gives the edition USCIS accepts by filing date (task 259)',
+    (_, request) => {
+      for (const simulationDate of ['2027-01-18', '2027-01-19']) {
+        const dated = { ...request, simulationDate };
+        const check = condition(dated, 'N400-EDITION');
+        // A reminder, whatever the answers: it never decides the pathway.
+        expect(check).toMatchObject({ status: 'MET', informational: true });
+        expect(check.explanation).toContain(
+          'From 2027-01-19, USCIS accepts only the 01/30/26 edition',
+        );
+        expect(check.explanation).toContain('Until then the 01/20/25 edition');
+        expect(check.explanation).toMatch(
+          /postmark.*paper.*submission.*online/,
+        );
+        expect(check.sources).toEqual([
+          {
+            srcId: 'SRC-082',
+            locator: 'Form N-400, Edition Date',
+            url: 'https://www.uscis.gov/n-400',
+          },
+        ]);
+      }
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...request, locale }),
+      );
+      expectSameFigures(zh, en);
+    },
+  );
+
   test('ordinary permit expiry and acceptance of qualifying medical or criminal waivers', () => {
     const permit: UsFullRequest = {
       ...t,

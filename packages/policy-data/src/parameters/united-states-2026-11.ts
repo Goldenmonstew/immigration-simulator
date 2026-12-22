@@ -341,6 +341,13 @@ export const unitedStatesFullSources = {
       'https://www.uscis.gov/i-829',
     ),
   ],
+  n400FormEdition: [
+    source(
+      'SRC-082',
+      'Form N-400, Edition Date',
+      'https://www.uscis.gov/n-400',
+    ),
+  ],
   registration: [
     usc('SRC-299', '1304', '(e)'),
     source(
@@ -1078,6 +1085,16 @@ export const unitedStatesFull2026_11 = {
         requiredFrom: '2027-01-04',
       },
       s.i829FormEdition,
+    ),
+    // From requiredFrom, USCIS rejects earlier editions submitted online or
+    // postmarked on or after that day.
+    n400FormEdition: parameter(
+      {
+        current: '01/30/26',
+        previous: '01/20/25',
+        requiredFrom: '2027-01-19',
+      },
+      s.n400FormEdition,
     ),
     gold: parameter(
       {
