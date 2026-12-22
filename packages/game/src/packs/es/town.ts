@@ -15,6 +15,7 @@ const t = (zhCN: string, en: string): Text => ({ zhCN, en });
 const eur = (value: number) =>
   `€${value.toLocaleString('en-GB', { maximumFractionDigits: 2 })}`;
 const values = spainFull2026_11.values;
+const examYears = values.nationalityExamPriceYears.value;
 type EsActivity = Activity<EsEffect, EsFestival>;
 
 /**
@@ -455,8 +456,8 @@ export const esActions: EsActivity[] = [
     id: 'ccse',
     place: 'college',
     label: t(
-      `参加 CCSE 公民常识考试（报名费 ${eur(values.nationalityCcseFee.value)}，SRC-335）`,
-      `Sit the CCSE civics exam (fee ${eur(values.nationalityCcseFee.value)}, SRC-335)`,
+      `参加 CCSE 公民常识考试（报名费 ${eur(values.nationalityCcseFee.value)}，SRC-335、SRC-843）`,
+      `Sit the CCSE civics exam (fee ${eur(values.nationalityCcseFee.value)}, SRC-335, SRC-843)`,
     ),
     minutes: b.minutes.exam,
     oncePerDay: true,
@@ -466,8 +467,8 @@ export const esActions: EsActivity[] = [
     id: 'dele',
     place: 'college',
     label: t(
-      `参加 DELE A2 西语考试（${values.nationalityExamPriceYear.value} 年西班牙考点价 ${eur(values.nationalityDeleSpainFee.value)}，SRC-336）`,
-      `Sit the DELE A2 Spanish exam (${values.nationalityExamPriceYear.value} price in Spain ${eur(values.nationalityDeleSpainFee.value)}, SRC-336)`,
+      `参加 DELE A2 西语考试（${examYears.join('、')} 年西班牙考点价 ${eur(values.nationalityDeleSpainFee.value)}，SRC-336、SRC-843）`,
+      `Sit the DELE A2 Spanish exam (${examYears.join(' and ')} price in Spain ${eur(values.nationalityDeleSpainFee.value)}, SRC-336, SRC-843)`,
     ),
     minutes: b.minutes.exam,
     oncePerDay: true,

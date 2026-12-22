@@ -1,3 +1,13 @@
+import { spainFull2026_11 } from '@uk-immigration/policy-data';
+
+// Contribution months for retirement at 65, by the year work stops.
+const [months2026, months2027] = [2026, 2027].map(
+  (year) =>
+    spainFull2026_11.values.retirementTable.value.find(
+      (row) => row.year === year,
+    )!.contributionMonths,
+);
+
 const messages = {
   'es.form.step0': ['模拟日期与评估路径', 'Simulation date and pathways to assess'],
   'es.form.step1': ['居留许可与出入境记录', 'Residence permits and travel history'],
@@ -542,7 +552,7 @@ const messages = {
   'es.field.workerResidenceEvidence': ['在职死亡工人本人的居留与出境记录（U11）', 'Deceased worker’s own residence history and travel evidence (U11)'],
   'es.field.pensionContributionsQualified': ['已满足领取西班牙法定退休养老金的最低缴费期要求', 'Met minimum contribution requirements for a Spanish retirement pension'],
   'es.field.pensionEligibilityDecided': ['社保机关已核准退休养老金领取资格', 'Social security authority confirmed retirement pension entitlement'],
-  'es.field.contributionMonths': ['累计社保退休缴费月数（2026 年满 459 个月适用 65 岁退休）', 'Total retirement contribution months (459 months for age 65 retirement in 2026)'],
+  'es.field.contributionMonths': [`累计社保退休缴费月数（65 岁退休所需：2026 年停止工作为 ${months2026} 个月，2027 年起为 ${months2027} 个月）`, `Total retirement contribution months (for retirement at 65: ${months2026} if work stopped in 2026, ${months2027} from 2027)`],
   'es.field.earlyEmployeeRetirement': ['属于受雇员工依法提前退休（jubilación anticipada）', 'Employee taking statutory early retirement'],
   'es.field.spanishSpouseExemption': ['配偶／伴侣为西班牙公民，或因与该工人结婚而丧失西班牙国籍（豁免年限）', 'Spouse/partner is a Spanish citizen or lost Spanish nationality by marrying the worker'],
   'es.field.permanentIncapacity': ['因永久失能（incapacidad permanente）停止在西工作', 'Ceased working in Spain due to permanent incapacity'],

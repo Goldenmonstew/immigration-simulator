@@ -28,6 +28,45 @@ export function ofCompulsorySchoolAge(
     : month > v.primarySchoolStartMonth.value;
 }
 
+/**
+ * An amount set by calendar year, for the given day. A day in another year
+ * gets the nearest amount for reference, with a note saying so.
+ */
+export function amountOn(
+  L: Lang,
+  amounts: Record<string, number>,
+  day: IsoDate,
+) {
+  const years = Object.keys(amounts);
+  const year = years.filter((y) => y <= day).at(-1) ?? years[0];
+  const published = day.startsWith(year);
+  const own = day.slice(0, 4);
+  return {
+    year,
+    amount: amounts[year],
+    published,
+    note: published
+      ? ''
+      : L(
+          `${own} 年的数额没有收录，这里列 ${year} 年的作参考。`,
+          ` No ${own} amount is on record, so the ${year} one is shown for reference.`,
+        ),
+    pd: published ? [] : ['PD-690'],
+  };
+}
+
+/** Monthly IPREM on a day. The 2027 one waits for a new Budget Act. */
+export function ipremOn(L: Lang, day: IsoDate) {
+  const v = spainFull2026_11.values;
+  const iprem = amountOn(L, v.ipremMonthly.value, day);
+  if (iprem.published && day >= v.amounts2027From.value)
+    iprem.note = L(
+      `${iprem.year} 年的 IPREM 用到新预算法通过为止，届时可能改变。`,
+      ` The ${iprem.year} IPREM applies until a new Budget Act passes and may change then.`,
+    );
+  return iprem;
+}
+
 export function firstFutureDate(
   after: IsoDate,
   through: IsoDate,

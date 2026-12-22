@@ -1548,6 +1548,12 @@ export const sourcePages: Record<
       'https://www.boe.es/doue/2022/071/L00001-00006.pdf',
     ],
   ],
+  'SRC-843': [
+    [
+      /^Prueba CCSE/,
+      'https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CpruebaCcse',
+    ],
+  ],
   'SRC-555': [
     [
       /^施行期日を定める政令/,
