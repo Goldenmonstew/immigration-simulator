@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { freeMovementPath } from '../src/spain-free-movement';
 import type { EsFreeMovementFacts } from '../src/spain-free-movement';
+import { addDays, addMonths } from '../src/dates';
 import { evaluateSpainFull } from '../src/spain-full';
 import type { EsFullRequest } from '../src/spain-full';
 
@@ -1358,6 +1359,64 @@ describe('permanent residence under EU free movement', () => {
       row('U07', { ...retired, pensionContributionsQualified: undefined })
         .status,
     ).toBe('UNKNOWN');
+  });
+  // LGSS DT 7 (SRC-842): contributions for retirement at 65 and the age
+  // without them, by the year work stops. The 2027 row has no end.
+  test.each([
+    ['2013-01-01', 35 * 12 + 3, 65 * 12 + 1],
+    ['2018-12-31', 36 * 12 + 6, 65 * 12 + 6],
+    ['2019-01-01', 36 * 12 + 9, 65 * 12 + 8],
+    ['2025-12-31', 38 * 12 + 3, 66 * 12 + 8],
+    ['2026-12-31', 38 * 12 + 3, 66 * 12 + 10],
+    ['2027-01-01', 38 * 12 + 6, 67 * 12],
+    ['2035-06-30', 38 * 12 + 6, 67 * 12],
+  ])(
+    'U07 applies the retirement table to work ending on %s',
+    (workStopped, contributions, otherAge) => {
+      const status = (contributionMonths: number, birthDate: string) =>
+        row(
+          'U07',
+          {
+            earlyBasis: 'retirement',
+            workStopped,
+            employmentFrom: '2005-01-01',
+            residenceFrom: '2005-01-01',
+            history: undefined,
+            qualifiedWorker: true,
+            earlyEmployeeRetirement: false,
+            contributionMonths,
+            pensionContributionsQualified: true,
+            birthDate,
+          },
+          {
+            simulationDate:
+              workStopped > request.simulationDate
+                ? workStopped
+                : request.simulationDate,
+          },
+        ).status;
+      const born = (age: number) => addMonths(workStopped, -age);
+      expect(status(contributions, born(65 * 12))).toBe('MET');
+      expect(status(contributions, addDays(born(65 * 12), 1))).toBe('NOT_MET');
+      expect(status(contributions - 1, born(otherAge))).toBe('MET');
+      expect(status(contributions - 1, addDays(born(otherAge), 1))).toBe(
+        'NOT_MET',
+      );
+    },
+  );
+  test('U07 leaves the retirement age open for work ending before the table', () => {
+    const retired = row('U07', {
+      earlyBasis: 'retirement',
+      workStopped: '2012-12-31',
+      employmentFrom: '2005-01-01',
+      residenceFrom: '2005-01-01',
+      history: undefined,
+      qualifiedWorker: true,
+      contributionMonths: 480,
+      pensionContributionsQualified: true,
+      birthDate: '1940-01-01',
+    });
+    expect(retired.status).toBe('UNKNOWN');
   });
   test('U08 and U09 have different residence cutoffs and occupational tests', () => {
     const incapacity: EsFreeMovementFacts = {

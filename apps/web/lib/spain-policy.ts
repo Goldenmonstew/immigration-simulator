@@ -2,6 +2,7 @@ import type { Locale } from '@uk-immigration/engine';
 import { spain2026_11, spainFull2026_11 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import {
+  spainFromYear,
   spainParameterLabels,
   spainYearLabel,
   spainYearlyAmounts,
@@ -64,17 +65,21 @@ function displayParameter(
     }));
   const labels = spainParameterLabels[name];
   if (!labels) return undefined;
-  const value = values[name as keyof typeof values].value as Record<
-    string,
-    number
-  >;
-  return Object.fromEntries(
-    Object.entries(labels).map(([key, label]) => [
-      say(label),
-      // The label no longer ends in "year", so keep the calendar year as text.
-      key === 'year' ? String(value[key]) : value[key],
-    ]),
-  );
+  type Row = Record<string, number>;
+  const value = values[name as keyof typeof values].value as Row | Row[];
+  const show = (row: Row) =>
+    Object.fromEntries(
+      Object.entries(labels).map(([key, label]) => [say(label), row[key]]),
+    );
+  if (!Array.isArray(value)) return show(value);
+  // The retirement table: its last row has no end.
+  return value.map((row, i) => ({
+    ...show(row),
+    [say(labels.year)]:
+      i < value.length - 1
+        ? String(row.year)
+        : say(spainFromYear).replace('{year}', String(row.year)),
+  }));
 }
 
 export const spainPolicy = withPolicySources({

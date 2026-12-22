@@ -594,7 +594,7 @@ export const spainRules: RuleMeta[] = [
     [
       ref('SRC-327', 'RD 240/2007 arts. 7, 10.2.a, 10.4, 10.6, 14.3, 15.3'),
       ref('SRC-330', 'arts. 16.3, 17.1.a, 17.2, 21'),
-      ref('SRC-344', 'Jubilación ordinaria, Edad, 2026'),
+      ...v.retirementTable.sources,
     ],
     ['PD-298', 'PD-299'],
   ),

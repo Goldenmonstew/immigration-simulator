@@ -652,11 +652,15 @@ test.each(['zh-CN', 'en'] as const)(
       ['imvAnnualIndividual', ['2026', '8,803.2', '2027', '10,045']],
       ['smiMonthly', ['2026', '1,221', '2027', '1,286']],
       ['smiAnnual', ['2026', '17,094', '2027', '18,004']],
+      ['retirementTable', ['2026', '459', '780', '802']],
+      [
+        'retirementTable',
+        [locale === 'en' ? 'From 2027' : '2027 年起', '462', '780', '804'],
+      ],
     ] as const)
       expect(row(name).replaceAll('</tr><tr>', '')).toContain(
         cells.map((cell) => `<td>${cell}</td>`).join(''),
       );
-    expect(row('retirementTable')).toMatch(/\b2026\b/);
     expect(html).not.toContain('2,026');
   },
 );

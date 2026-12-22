@@ -2320,8 +2320,7 @@ exports[`baseline es / source link targets 1`] = `
   "SRC-342 STS 15-07-2024, fallo → https://www.boe.es/buscar/doc.php?id=BOE-A-2024-18114",
   "SRC-343 Ley 20/2011 art. 68.3 → https://www.boe.es/buscar/act.php?id=BOE-A-2011-12628",
   "SRC-343 Ley 20/2011 art. 68.3; Instrucción DGSJFP pp. 2–4 → https://www.mjusticia.gob.es/documents/d/asset-library-280926/instruccion-dgsjfp-notarias-declaraciones-nacionalidad-residencia#page=2",
-  "SRC-344 Jubilación ordinaria, Edad, 2026 → https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396/28472?changeLanguage=es",
-  "SRC-344 Jubilación ordinaria, Edad, 2026: 38 años y 3 meses, 65 años o 66 años y 10 meses → https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396/28472?changeLanguage=es",
+  "SRC-344 Jubilación ordinaria, Edad, cuadro → https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/PrestacionesPensionesTrabajadores/10963/28393/28396/28472?changeLanguage=es",
   "SRC-345 Hoja 51, requisitos y documentación exigible → https://www.inclusion.gob.es/web/migraciones/w/51.-residencia-de-larga-duracion-en-espana-del-residente-de-larga-duracion-ue-en-otro-eemm-de-la-ue",
   "SRC-345 Hoja 52, medios económicos → https://www.inclusion.gob.es/web/migraciones/w/51.-residencia-de-larga-duracion-en-espana-del-residente-de-larga-duracion-ue-en-otro-eemm-de-la-ue-duplicar-0",
   "SRC-345 Hoja 52, requisitos y documentación a aportar → https://www.inclusion.gob.es/web/migraciones/w/51.-residencia-de-larga-duracion-en-espana-del-residente-de-larga-duracion-ue-en-otro-eemm-de-la-ue-duplicar-0",
@@ -2341,6 +2340,7 @@ exports[`baseline es / source link targets 1`] = `
   "SRC-840 RD 1013/2026 arts. 1, 3.1 (p2), DF tercera (p4) → https://www.boe.es/boe/dias/2026/11/19/pdfs/BOE-A-2026-24189.pdf#page=2",
   "SRC-841 RDL 46/2026 art. 2.5 (p6), DF tercera (p10) → https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf#page=6",
   "SRC-841 RDL 46/2026 preámbulo I (p1): prórroga de la Ley 31/2022 → https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf#page=1",
+  "SRC-842 LGSS DT 7, cuadro → https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#dtseptima",
 ]
 `;
 

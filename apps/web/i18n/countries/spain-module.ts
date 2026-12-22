@@ -513,6 +513,7 @@ export const spainConditionTitles = {
 
 // Amounts by calendar year, with the heading of the amount column.
 export const spainYearLabel = ['年度', 'Year'] as const;
+export const spainFromYear = ['{year} 年起', 'From {year}'] as const;
 export const spainYearlyAmounts: Record<string, readonly [string, string]> = {
   ipremMonthly: ['每月（欧元）', 'Monthly (EUR)'],
   imvAnnualIndividual: ['每年（欧元）', 'Annual (EUR)'],
@@ -706,20 +707,12 @@ export const spainParameterLabels: Record<
       "Worker's residence before death (years)",
     ],
   },
+  // A table of 15 years: short headings, or it outgrows its column.
   retirementTable: {
-    year: ['适用年度', 'Year'],
-    contributionMonths: [
-      '适用较低退休年龄的缴费月数',
-      'Contribution months for the lower retirement age',
-    ],
-    ageMonths: [
-      '缴费达标时的退休年龄（月）',
-      'Retirement age with that record (months)',
-    ],
-    otherAgeMonths: [
-      '其他情形的退休年龄（月）',
-      'Retirement age otherwise (months)',
-    ],
+    year: ['年度', 'Year'],
+    contributionMonths: ['缴费月数', 'Months paid'],
+    ageMonths: ['达标年龄（月）', 'Age if met (months)'],
+    otherAgeMonths: ['不足年龄（月）', 'Age otherwise (months)'],
   },
   euDocument: {
     photos: ['家属卡照片（张）', 'Photographs for a family card'],

@@ -1135,19 +1135,20 @@ function earlyCheck(req: EsFullRequest, f: EsFreeMovementFacts): CountryCheck {
   };
   switch (f.earlyBasis) {
     case 'retirement': {
-      const table = v.retirementTable.value;
-      const months =
-        f.contributionMonths === undefined
-          ? undefined
-          : f.contributionMonths >= table.contributionMonths
-            ? table.ageMonths
-            : table.otherAgeMonths;
-      const reached =
+      // The last row that has begun by the day work stopped.
+      const row =
         end &&
-        end.startsWith(String(table.year)) &&
-        f.birthDate &&
-        months !== undefined
-          ? addMonths(f.birthDate, months) <= end
+        v.retirementTable.value
+          .filter(({ year }) => String(year) <= end)
+          .at(-1);
+      const reached =
+        row && f.birthDate && f.contributionMonths !== undefined
+          ? addMonths(
+              f.birthDate,
+              f.contributionMonths >= row.contributionMonths
+                ? row.ageMonths
+                : row.otherAgeMonths,
+            ) <= end
           : undefined;
       const retirement = any(
         f.earlyEmployeeRetirement,

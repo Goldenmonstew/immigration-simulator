@@ -373,6 +373,33 @@ const mobilityValues = {
   },
 };
 
+const months = (years: number, extra = 0) => years * 12 + extra;
+// LGSS DT 7: year, contributions for retirement at 65, age without them.
+const retirementRows = (
+  [
+    [2013, months(35, 3), months(65, 1)],
+    [2014, months(35, 6), months(65, 2)],
+    [2015, months(35, 9), months(65, 3)],
+    [2016, months(36), months(65, 4)],
+    [2017, months(36, 3), months(65, 5)],
+    [2018, months(36, 6), months(65, 6)],
+    [2019, months(36, 9), months(65, 8)],
+    [2020, months(37), months(65, 10)],
+    [2021, months(37, 3), months(66)],
+    [2022, months(37, 6), months(66, 2)],
+    [2023, months(37, 9), months(66, 4)],
+    [2024, months(38), months(66, 6)],
+    [2025, months(38, 3), months(66, 8)],
+    [2026, months(38, 3), months(66, 10)],
+    [2027, months(38, 6), months(67)],
+  ] as const
+).map(([year, contributionMonths, otherAgeMonths]) => ({
+  year,
+  contributionMonths,
+  ageMonths: months(65),
+  otherAgeMonths,
+}));
+
 export const spainFull2026_11 = {
   ruleSetId: 'es.current-law',
   asOf: '2026-12-21',
@@ -546,19 +573,14 @@ export const spainFull2026_11 = {
       },
       sources: [{ srcId: 'SRC-327', locator: 'art. 10.2–5' }],
     },
+    // By the year work stops: retirement at `ageMonths` with at least
+    // `contributionMonths` of contributions, otherwise at `otherAgeMonths`.
+    // The last row applies from that year on.
     retirementTable: {
-      value: {
-        year: 2026,
-        contributionMonths: 459,
-        ageMonths: 780,
-        otherAgeMonths: 802,
-      },
+      value: retirementRows,
       sources: [
-        {
-          srcId: 'SRC-344',
-          locator:
-            'Jubilación ordinaria, Edad, 2026: 38 años y 3 meses, 65 años o 66 años y 10 meses',
-        },
+        { srcId: 'SRC-842', locator: 'LGSS DT 7, cuadro' },
+        { srcId: 'SRC-344', locator: 'Jubilación ordinaria, Edad, cuadro' },
       ],
     },
     euDocument: {
@@ -581,4 +603,6 @@ export const spainFull2026_11 = {
       sources: [{ srcId: 'SRC-327', locator: 'art. 15.9' }],
     },
   },
-} satisfies ParameterSet;
+} satisfies ParameterSet<
+  number | string | string[] | Record<string, number> | Record<string, number>[]
+>;
