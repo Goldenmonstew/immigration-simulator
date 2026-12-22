@@ -1576,6 +1576,40 @@ test('English text', () => {
   expect(result.pathways[0].summary).toBe(
     'The earliest application date with 7 years of legal residence is 2027-03-16.',
   );
+
+  // One day, then two: abroad, or in Portugal for the golden visa's stays.
+  for (const [n, days] of [
+    [1, '1 day'],
+    [2, '2 days'],
+  ] as const) {
+    const en = (req: Partial<PtRequest>, id: PtPathwayId) =>
+      pathway({ locale: 'en', ...req }, id);
+    const trips = [{ departed: '2022-05-01', returned: `2022-05-0${n + 2}` }];
+    expect(en({ trips }, 'PT-EU-LONG-TERM').checks[2].text).toContain(
+      `${days} abroad since`,
+    );
+    const permits = [{ kind: 'permanent' as const, from: '2021-01-01' }];
+    expect(en({ permits, trips }, 'PT-PERMANENT').checks[0].text).toContain(
+      `(${days} abroad in the worst 3 years;`,
+    );
+    const stay = (departed: string, returned: string) =>
+      en(
+        {
+          simulationDate: '2025-11-01',
+          permits: [
+            { kind: 'golden-visa', from: '2024-01-10', to: '2026-01-09' },
+          ],
+          trips: [{ departed, returned }],
+        },
+        'PT-GOLDEN-VISA',
+      ).summary;
+    expect(stay(`2024-01-${9 + n}`, '2025-01-10')).toContain(
+      `${days} in Portugal from 2024-01-10 to 2025-01-09, fewer than 7`,
+    );
+    expect(stay(`2025-01-${9 + n}`, '2025-11-15')).toContain(
+      `${days} in Portugal from 2025-01-10 up to the simulation date, ${14 - n} short of 14`,
+    );
+  }
 });
 
 test('the golden visa renewal window names its archived regulation text (PD-149)', () => {
