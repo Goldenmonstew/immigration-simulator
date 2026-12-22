@@ -704,6 +704,7 @@ test('the policy page lists every pathway and condition with New Zealand sources
     '2027-05-30',
     '2027-03-08',
     '2026-11-24',
+    '2026-11-24',
   ]);
   const html = render(<NewZealandPolicyPage />, 'en');
   expect(html.match(/data-pathway=/g)).toHaveLength(10);
@@ -1014,6 +1015,36 @@ test.each(['zh-CN', 'en'] as const)(
       { srcId: 'SRC-823', locator: 'BN3.5, p9' },
       { srcId: 'SRC-823', locator: 'BN8.10(f), p11' },
     ]);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the policy page states the Business Investor change and its open point (%s)',
+  (locale) => {
+    const html = render(<NewZealandPolicyPage />, locale);
+    const entry = html
+      .split('data-policy-change="')
+      .find(
+        (part) =>
+          part.startsWith('2026-11-24"') &&
+          part.includes(t('nz.policy.businessInvestorChange', locale)),
+      )!;
+    for (const text of ['25%', 'BD9.60', 'BD6.1(a)(ii)–(iii)', 'PD-672'])
+      expect(entry).toContain(text);
+    for (const page of [4, 5, 6, 7])
+      expect(entry).toContain(`Amendment-Circular-2026-40.pdf#page=${page}"`);
+    const rules = nz.policy.rules['nz.current-law'];
+    expect(rules.find(({ id }) => id === 'NZ-P9-3-WORK')).toMatchObject({
+      sources: expect.arrayContaining([
+        { srcId: 'SRC-823', locator: 'BD9.60, p6' },
+        { srcId: 'SRC-824', locator: 'BD2.5(a), p4' },
+      ]),
+      pendingDetails: ['PD-228', 'PD-672'],
+    });
+    expect(rules.find(({ id }) => id === 'NZ-P9-3')!.sources).toContainEqual({
+      srcId: 'SRC-823',
+      locator: 'BD6.1(a), p5',
+    });
   },
 );
 

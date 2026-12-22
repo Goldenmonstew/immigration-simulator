@@ -114,6 +114,27 @@ const requests: NzFullRequest[] = [
     },
     family: { investment: { route: 'business', business: { stage: 'work' } } },
   },
+  // An owner whose three years rest on part-time work (PD-672).
+  {
+    simulationDate: date,
+    family: {
+      investment: {
+        route: 'business',
+        business: {
+          stage: 'work',
+          experience: [
+            {
+              role: 'owner',
+              years: 6,
+              weeklyHours: 15,
+              fullTimeEmployees: 5,
+              revenue: 0,
+            },
+          ],
+        },
+      },
+    },
+  },
   {
     simulationDate: date,
     skilled: { smc: { route: 'trades' }, green: { tier: 'straight' } },
@@ -540,6 +561,14 @@ export const newZealandPolicy = withPolicySources({
       summary: t('nz.policy.investorRiskSummary'),
       summaryEn: t('nz.policy.investorRiskSummary', 'en'),
       sources: [...values.investorRiskFrom.sources],
+    },
+    {
+      date: values.businessInvestorChangeFrom.value,
+      title: t('nz.policy.businessInvestorChange'),
+      titleEn: t('nz.policy.businessInvestorChange', 'en'),
+      summary: t('nz.policy.businessInvestorSummary'),
+      summaryEn: t('nz.policy.businessInvestorSummary', 'en'),
+      sources: [...values.businessInvestorChangeFrom.sources],
     },
   ],
 });

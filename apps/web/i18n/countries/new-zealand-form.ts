@@ -17,6 +17,10 @@ const investment = `NZ$${investmentNzd.toLocaleString('en')}`;
 const longerTravel = nzResidentParameters.travel.value.extendedMonths;
 // BN3.5 and BN8.10(f) (SRC-823).
 const riskFrom = nzFamilyParameters.investorRiskFrom.value;
+// Business Investor (SRC-823, SRC-824).
+const { employees, fullTimeHours, ownershipPercent } =
+  nzFamilyParameters.businessInvestor.value;
+const businessFrom = nzFamilyParameters.businessInvestorChangeFrom.value;
 export const nzFormZh = {
   'nz.step.basics': '日期与路径',
   'nz.step.history': '居民签证与出入境',
@@ -514,6 +518,12 @@ export const nzFormZh = {
     '资金须经银行系统转入新西兰，或在新西兰合法赚取或取得；以新西兰元投在新西兰，正常情况下能带来商业回报；除利息外，不用于自住房、汽车等个人用途；没有用作贷款抵押，借出的钱留在新西兰且为新西兰元的除外。换过投资的，每一项都要符合（RV3.20.15(b)、RV4.20.15(b)）。',
   'nz.h.cleanFundsAndTransfer': `${riskFrom} 起递交的申请，借款只在原则批准后，因你无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用，须来自 INZ 认可的银行或商业贷款机构，在资产所在国取得，并以提名资产担保；原则批准时已有的税费和限制不算这种变化（BN6(d)、BN8.10(f)）。`,
   'nz.h.unacceptableRisk': `${riskFrom} 起递交的申请，有下列任一情形的由 INZ 专员综合判断，认为风险不可接受的必须拒签：曾在成人娱乐业（含商业陪伴、性服务、色情内容）有权益，或从中取得资金、收益；权益或资金来自受国际制裁的个人、实体、资产或活动；曾因欺诈或不当行为涉及民事或刑事程序，或正因此面临引渡等程序；现在或过去与鼓吹或犯有严重罪行的政府、团体或个人有私人、商业或家族关联（BN3.5(b)）。`,
+  'nz.h.experienceRole': `「企业主」指自雇：持有该企业 ${ownershipPercent}% 以上股权，并全职参与经营管理；取得或可以取得工资、利润、提取款或留存收益的都算有报酬，被动或投机性的参与不算（BD9.60；${businessFrom} 起申请工签的，BD2.25(b) 写明按这个定义）。不符合的，只能按「高级管理人员」核对。`,
+  'nz.h.weeklyHours': `每周 ${fullTimeHours} 小时算全职，超过的不多计，不足的按比例折算（BD2.25(d)–(f)）。${businessFrom} 起申请工签的，企业主的兼职能否折算，条文没有写明，要靠它才够年限时显示待确认（PD-672）。`,
+  'nz.h.fullTimeEmployees':
+    '高级管理人员只填由你直接管理的全职员工（BD2.25(a)(ii)）。',
+  'nz.h.targetAndDueDiligence': `目标企业不能是你或家人已经持有的，通过新西兰实体、信托、合伙或代持的也算（BD2.5(a)(viii)、BD9.85）；须有至少 ${employees} 个全职当量岗位，不计业主（BD2.5(a)(ii)）。`,
+  'nz.h.currentFte': `每周至少 ${fullTimeHours} 小时的长期岗位算一个，长期兼职可以合并折算，合同工和临时工不算（BD9.35）。工签经营阶段不计业主和家人（BD6.1(a)(vii)）；居民申请的条文没有重复这一句，要靠他们的岗位才够 ${employees} 个的，请留空，显示待确认。`,
   'nz.h.monthsInWindow': '只计这段工作落在回溯期内、且与其他记录不重叠的月数。',
   'nz.h.timesActedAsPartner':
     '每一次获批的居民签证申请都算：担保伴侣获批；本人作为伴侣类主申请人获批；本人作为主申请人获批且申请含随行伴侣；本人作为随行伴侣（副申请人）获批。获得居民签证后按 RV 办理的申请不计。',
@@ -1364,6 +1374,12 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
     'The funds must have come to New Zealand through the banking system, or been lawfully earned or acquired there; be invested in New Zealand in New Zealand dollars and normally able to give a commercial return; not be used, apart from the interest, for personal assets such as your home or car; and not have secured a loan, unless the money lent stays in New Zealand in New Zealand dollars. If you moved the funds, each investment must meet these rules (RV3.20.15(b), RV4.20.15(b)).',
   'nz.h.cleanFundsAndTransfer': `For applications made from ${riskFrom}, borrowed funds are accepted only after approval in principle, where a change outside your control means selling the nominated assets is no longer viable or practical. They must come from a bank or commercial lender INZ accepts, be obtained in the country where the assets are, and be secured against those assets. Taxes, fees and restrictions that already existed at approval in principle are not such a change (BN6(d), BN8.10(f)).`,
   'nz.h.unacceptableRisk': `For applications made from ${riskFrom}, an INZ specialist weighs the risk if any of these applies, and must decline if it is unacceptable: you have had an interest in, or received capital or a financial benefit from, adult entertainment (including commercial companionship, sexual services or sexual material); you hold an interest in, or received capital derived from, a person, entity, asset or activity under international sanctions; you have been the subject of civil or criminal proceedings relating to fraud or impropriety, or face extradition or similar action over it; you have or had a personal, business or family connection with a government, group or person that has advocated or committed serious offences (BN3.5(b)).`,
+  'nz.h.experienceRole': `“Owner” means self-employment: holding ${ownershipPercent}% or more of the business and working full time in managing and running it. Salary, profit, drawings or retained earnings that you get or may get all count as pay; passive or speculative involvement does not count (BD9.60, which BD2.25(b) applies to work visa applications made from ${businessFrom}). Otherwise only the senior manager conditions can be met.`,
+  'nz.h.weeklyHours': `${fullTimeHours} hours a week is full time: extra hours do not count, and part-time work counts in proportion (BD2.25(d)–(f)). For work visa applications made from ${businessFrom}, the instructions do not say whether an owner’s part-time work still counts, so it is shown as to be confirmed where the years depend on it (PD-672).`,
+  'nz.h.fullTimeEmployees':
+    'For a senior manager, enter only full-time employees under your direct management control (BD2.25(a)(ii)).',
+  'nz.h.targetAndDueDiligence': `The nominated business must not already be owned by you or a family member, including through a New Zealand entity, a trust, a partnership or a nominee (BD2.5(a)(viii), BD9.85). It must have at least ${employees} full-time equivalent jobs, not counting its owners (BD2.5(a)(ii)).`,
+  'nz.h.currentFte': `Count permanent jobs of at least ${fullTimeHours} hours a week; permanent part-time jobs can be combined, contract and casual roles do not count (BD9.35). At the work visa’s operating stage, owners and family members are not counted (BD6.1(a)(vii)). The resident visa instructions do not repeat this: if you need their jobs to reach ${employees}, leave this blank and it is shown as to be confirmed.`,
   'nz.h.monthsInWindow':
     'Count only months of this work inside the lookback period that do not overlap other entries.',
   'nz.h.timesActedAsPartner':

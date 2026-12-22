@@ -402,12 +402,33 @@ export const nzFamilyParameters = {
       newFte: 1,
       jobMonths: 12,
       proofMonths: 3,
+      // Self-employment: the share of the business held.
+      ownershipPercent: 25,
+      // Operating stage evidence: months from the work visa's grant, and how
+      // far the price paid may be from the Business Proposal's.
+      operatingEvidenceMonths: 9,
+      priceTolerancePercent: 5,
     },
     sources: [
       {
         srcId: 'SRC-245',
         locator: 'BD2.1(a), BD2.20, BD2.25, BI2.1(a), BI2.5, BI2.10, BI4.1',
       },
+      { srcId: 'SRC-823', locator: 'BD6.1(a), p5' },
+      { srcId: 'SRC-823', locator: 'BD9.60(a), p6' },
+    ],
+  },
+  // BD2.25(b), BD6.1(a)(ii)–(iii), BD9.60 and BD9.85(d) as amended. A work
+  // visa application is decided under the instructions in force when it is made
+  // (E7.10(a)(ii)).
+  businessInvestorChangeFrom: {
+    value: '2026-11-24',
+    sources: [
+      { srcId: 'SRC-823', locator: 'Description of changes, p2' },
+      { srcId: 'SRC-823', locator: 'BD2.25(b), p4' },
+      { srcId: 'SRC-823', locator: 'BD6.1(a)(ii)–(iii), p5' },
+      { srcId: 'SRC-823', locator: 'BD9.60, p6' },
+      { srcId: 'SRC-823', locator: 'BD9.85(d), p7' },
     ],
   },
   religiousWorker: {

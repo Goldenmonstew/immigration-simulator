@@ -85,7 +85,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
 | 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期 | 每月 |
-| 新西兰 | INZ 修订通函（Amendment Circular，SRC-821–823） | 未来生效的改动先发通函，到生效日才写进操作手册，每周核对手册页看不到；官网的网页对脚本返回人机验证，通函 PDF 可以直接打开 | 按编号打开 `https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-43.pdf`（下一号 2026-43），打不开就是还没发；编号会空缺（2026-20、24、29 都打不开），所以再往后试三号；每年从 01 起编。看 p2 的改动说明与生效日，看完把这里的下一号改掉 | 每周 |
+| 新西兰 | INZ 修订通函（Amendment Circular，SRC-821–824） | 未来生效的改动先发通函，到生效日才写进操作手册，每周核对手册页看不到；官网的网页对脚本返回人机验证，通函 PDF 可以直接打开 | 按编号打开 `https://www.immigration.govt.nz/assets/inz/documents/amendment-circulars/Amendment-Circular-2026-43.pdf`（下一号 2026-43），打不开就是还没发；编号会空缺（2026-20、24、29 都打不开），所以再往后试三号；每年从 01 起编。看 p2 的改动说明与生效日，看完把这里的下一号改掉 | 每周 |
 
 ## 3. 登记（sol）
 

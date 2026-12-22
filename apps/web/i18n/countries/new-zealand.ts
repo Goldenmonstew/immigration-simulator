@@ -1,4 +1,5 @@
 import {
+  nzFamilyParameters,
   nzResidentParameters,
   nzSkilledParameters,
 } from '@uk-immigration/policy-data/new-zealand';
@@ -37,6 +38,10 @@ const held = {
   amount: `NZ$${commitment.value.investmentNzd.toLocaleString('en')}`,
   travelMonths: travel.value.extendedMonths,
 };
+
+// Circular 2026-40 (SRC-823): Business Investor work visas.
+const { operatingEvidenceMonths, ownershipPercent } =
+  nzFamilyParameters.businessInvestor.value;
 
 export const zhCN = {
   ...nzFormZh,
@@ -91,6 +96,9 @@ export const zhCN = {
     'Active Investor Plus：新增风险拒签理由，并限定借款条件',
   'nz.policy.investorRiskSummary':
     '该日起递交的申请，INZ 认为获批会对新西兰移民法律或政策造成不可接受的风险的，必须拒签（BN3.5）。涉及成人娱乐业、国际制裁、欺诈或不当行为的程序，或与严重罪行有关联的，由 INZ 专员综合判断。借款只在原则批准后，因申请人无法控制的变化、变现提名资产在经济上或实际上不再可行时才可用，须来自 INZ 认可的银行或商业贷款机构，在资产所在国取得，并以提名资产担保（BN8.10(f)）。此前递交的按递交时的条文审理（Immigration Act 2009 s72(1)）。',
+  'nz.policy.businessInvestorChange':
+    'Business Investor：写明自雇的定义与通过新西兰实体收购的条件',
+  'nz.policy.businessInvestorSummary': `该日起申请工签的，企业主经验按自雇的定义核对：持有该企业 ${ownershipPercent}% 以上股权，并全职参与经营管理，被动或投机性的参与不算（BD2.25(b)、BD9.60）；兼职自雇能否按比例计入，条文没有写明（PD-672）。工签获批后 ${operatingEvidenceMonths} 个月内交证时，目标企业可以直接买，也可以通过新西兰实体买，该实体的股份须全由主申请人持有，或与同一申请的随行人共同持有（BD6.1(a)(ii)–(iii)）。`,
   'nz.whatif.date': '模拟日期（假设在这一天递交）',
   'nz.whatif.dateHint':
     '年龄、证明有效期和在境天数都按这一天重新计算；问卷中的其他事实保持不变。',
@@ -158,6 +166,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Active Investor Plus: a new risk ground for declining, and limits on borrowed funds',
   'nz.policy.investorRiskSummary':
     'Applications made from this date must be declined if INZ considers that granting the visa would create an unacceptable risk to New Zealand’s immigration laws or policies (BN3.5). An INZ specialist weighs links to adult entertainment, international sanctions, proceedings over fraud or impropriety, and serious offences. Borrowed funds are accepted only after approval in principle, where a change outside the applicant’s control means selling the nominated assets is no longer viable or practical; they must come from a bank or commercial lender INZ accepts, be obtained in the country where the assets are, and be secured against them (BN8.10(f)). Earlier applications are decided under the instructions in force when they were made (Immigration Act 2009 s72(1)).',
+  'nz.policy.businessInvestorChange':
+    'Business Investor: self-employment defined, and conditions for buying through a New Zealand entity',
+  'nz.policy.businessInvestorSummary': `For work visa applications made from this date, owner experience is checked against the definition of self-employment: holding ${ownershipPercent}% or more of the business and working full time in managing and running it; passive or speculative involvement does not count (BD2.25(b), BD9.60). Whether part-time self-employment still counts in proportion is not stated (PD-672). The evidence due within ${operatingEvidenceMonths} months of the work visa being granted can show the nominated business was bought directly or through a New Zealand resident entity, whose shares must all be held by the principal applicant, alone or jointly with a secondary applicant (BD6.1(a)(ii)–(iii)).`,
   'nz.whatif.date': 'Simulation date (as if you applied that day)',
   'nz.whatif.dateHint':
     'Age, certificate validity and days in New Zealand are worked out for this date; your other answers stay the same.',

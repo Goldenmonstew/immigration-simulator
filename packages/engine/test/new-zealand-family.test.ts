@@ -1051,6 +1051,131 @@ describe('BD2 and BI stages', () => {
       check('NZ-P9-3-WORK', f({ targetAndDueDiligence: 'pending' })).status,
     ).toBe('UNKNOWN');
   });
+  // Amendment Circular 2026-40 (SRC-823): for a work visa applied for from
+  // 24 November 2026 an owner's experience is self-employment as BD9.60
+  // defines it, which is full time; whether part-time ownership still counts
+  // in proportion (BD2.25(e)) is not stated (PD-672).
+  const owner = business.experience![0]; // six years of 15-hour weeks
+  const manager = {
+    role: 'senior-manager' as const,
+    years: 6,
+    weeklyHours: 15,
+    fullTimeEmployees: 5,
+    revenue: 5000000,
+  };
+  const applied = (
+    workApplicationDate: string,
+    experience: NonNullable<typeof business.experience>,
+    r: Partial<Request> = {},
+  ) =>
+    check(
+      'NZ-P9-3-WORK',
+      f({
+        workApplicationDate,
+        experience,
+        principalEnglish: {
+          method: 'test',
+          type: 'ielts',
+          overall: 5,
+          date: '2025-01-01',
+          atTestCentre: true,
+        },
+      }),
+      { simulationDate: '2026-12-22', ...r },
+    );
+  it.each([
+    ['part-time owner, applied the day before', '2026-11-23', [owner], 'MET'],
+    ['part-time owner', '2026-11-24', [owner], 'UNKNOWN'],
+    [
+      'full-time owner',
+      '2026-11-24',
+      [{ ...owner, years: 3, weeklyHours: 30 }],
+      'MET',
+    ],
+    [
+      'part-time owner short of three years in any case',
+      '2026-11-24',
+      [{ ...owner, weeklyHours: 14.9 }],
+      'NOT_MET',
+    ],
+    ['part-time senior manager', '2026-11-24', [manager], 'MET'],
+    [
+      'part-time ownership topping up full-time years',
+      '2026-11-24',
+      [
+        { ...owner, years: 2, weeklyHours: 40 },
+        { ...owner, years: 2 },
+      ],
+      'UNKNOWN',
+    ],
+    [
+      'part-time ownership not needed for the three years',
+      '2026-11-24',
+      [manager, owner],
+      'MET',
+    ],
+  ] as const)(
+    'checks business experience: %s (%s)',
+    (_, date, rows, status) => {
+      expect(applied(date, [...rows]).status).toBe(status);
+    },
+  );
+  it.each(['zh-CN', 'en'] as const)(
+    'states the definition of self-employment from the change, and the open point first (%s)',
+    (locale) => {
+      const en = locale === 'en';
+      const open = applied('2026-11-24', [owner], { locale });
+      expect(open.pendingDetails).toEqual(['PD-672']);
+      expect(open.explanation).toMatch(
+        en
+          ? /^The instructions do not say whether an owner’s part-time experience still counts in proportion \(PD-672\)\. /
+          : /^企业主的兼职经验能否按比例计入，条文没有写明（PD-672）。/,
+      );
+      const definition = en
+        ? 'holding 25% or more of the business and working full time in managing and running it'
+        : '持有该企业 25% 以上股权，并全职参与经营管理';
+      expect(open.explanation).toContain(definition);
+      const settled = applied('2026-11-24', [manager], { locale });
+      expect(settled.explanation).toContain(definition);
+      expect(settled.explanation).not.toContain('PD-672');
+      expect(settled.sources.slice(1)).toEqual([
+        { srcId: 'SRC-823', locator: 'BD2.25(b), p4' },
+        { srcId: 'SRC-823', locator: 'BD9.60, p6' },
+        { srcId: 'SRC-824', locator: 'BD2.5(a), p4' },
+        { srcId: 'SRC-823', locator: 'BD9.85, p7' },
+      ]);
+      const earlier = applied('2026-11-23', [owner], { locale });
+      expect(earlier.explanation).not.toContain(definition);
+      expect(earlier.sources).toHaveLength(1);
+    },
+  );
+  it('lists what a new work visa holder must show within nine months', () => {
+    const term = (
+      stage: 'work' | 'residence',
+      simulationDate: string,
+      locale: 'zh-CN' | 'en' = 'zh-CN',
+    ) => check('NZ-P9-3', f({ stage }), { simulationDate, locale });
+    const work = term('work', '2026-11-24');
+    expect(work.explanation).toContain(
+      '工签获批后 9 个月内还须证明（BD6.1(a)）',
+    );
+    expect(work.explanation).toContain('上下 5%，且不低于 NZ$1,000,000');
+    expect(work.explanation).toContain('至少 5 个全职当量岗位，不计业主和家人');
+    expect(work.sources).toContainEqual({
+      srcId: 'SRC-823',
+      locator: 'BD6.1(a), p5',
+    });
+    expect(term('work', '2026-11-24', 'en').explanation).toContain(
+      'Within 9 months of the work visa being granted',
+    );
+    for (const other of [
+      term('work', '2026-11-23'),
+      term('residence', '2026-11-24'),
+    ]) {
+      expect(other.explanation).not.toContain('BD6.1');
+      expect(other.sources).toHaveLength(1);
+    }
+  });
   it('locks prior age at BD2 and tests standard versus fast-track ownership', () => {
     expect(
       run(

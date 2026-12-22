@@ -1454,6 +1454,38 @@ test('task 256: an Active Investor Plus application is asked about unacceptable 
   expect(funds(retaining)).toBe('MET');
 });
 
+// Circulars 2026-40 and 2026-17 (SRC-823, SRC-824).
+test.each(['zh-CN', 'en'] as const)(
+  'task 256: the Business Investor questions say what counts as owning, hours and jobs (%s)',
+  (locale) => {
+    const at = 'nz-family-investment-business-';
+    const draft = edit(
+      create(['NZ-P9']),
+      set('nz-family-investment-route', 'business'),
+      { type: 'addRow', id: at + 'experience' },
+    );
+    const hint = (name: string) =>
+      find(questions(draft, 'investor', locale), at + name)!.hint!;
+    const en = locale === 'en';
+    for (const [name, texts] of Object.entries({
+      'experience-0-role': [
+        en ? 'holding 25% or more of the business' : '持有该企业 25% 以上股权',
+        'BD9.60',
+        '2026-11-24',
+      ],
+      'experience-0-weeklyHours': [
+        en ? '30 hours a week is full time' : '每周 30 小时算全职',
+        'PD-672',
+        '2026-11-24',
+      ],
+      'experience-0-fullTimeEmployees': ['BD2.25(a)(ii)'],
+      targetAndDueDiligence: ['BD2.5(a)(viii)', 'BD9.85'],
+      currentFte: ['BD9.35', 'BD6.1(a)(vii)'],
+    }))
+      for (const text of texts) expect(hint(name), name).toContain(text);
+  },
+);
+
 test('the commitment hint states the RV2.5 dates from the parameters', () => {
   const draft: NzDraft = {
     ...create(),
