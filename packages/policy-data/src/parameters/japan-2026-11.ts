@@ -667,6 +667,14 @@ export const japanFull2026_11 = {
         { srcId: 'SRC-452', locator: '経営・管理、主な改正内容・経過措置' },
       ],
     },
+    // Applications filed from this day come with income, tax and social
+    // insurance documents: permanent residence, and Dependent status for the
+    // dependent as well as the sponsor. The 2027-04-01 version of the
+    // regulation (SRC-556) keeps them.
+    filingDocuments: {
+      value: { from: '2027-03-19' },
+      sources: [{ srcId: 'SRC-849', locator: '令和7年法務省令第43号附則' }],
+    },
     prLanguage: {
       value: { level: 'B1', educationYears: 6 },
       sources: [{ srcId: 'SRC-114', locator: '第2の5(8) (p8)' }],

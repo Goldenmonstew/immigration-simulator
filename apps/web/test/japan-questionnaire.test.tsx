@@ -17,6 +17,7 @@ import { japanOptionLabel, prStatusSections } from '../lib/japan-fields';
 import {
   evaluateJapanFull,
   japanRevocationEvidenceKeys,
+  type CountryPathway,
 } from '@uk-immigration/engine';
 import { japanFull2026_11 } from '@uk-immigration/policy-data';
 import { japanModule as jp } from '../lib/japan-module';
@@ -51,6 +52,12 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
+
+// Family stay also lists application documents, which are not a requirement.
+const requirementStatuses = ({ checks }: CountryPathway) =>
+  checks
+    .filter(({ kind }) => kind === 'requirement')
+    .map(({ status }) => status);
 
 function form(
   draft: JapanDraft,
@@ -3801,17 +3808,33 @@ test.each([
         .find(({ id }) => id === 'jp.family-stay');
       if (selected) {
         expect(path!.checks[0].status).toBe(useSponsor ? 'MET' : 'UNKNOWN');
-        const transition = path!.checks[1];
+        const transition = path!.checks.find(
+          ({ id }) => id === 'jp.family-stay.pending-transition',
+        );
         if (askPending) {
-          expect(transition.status).toBe('UNKNOWN');
+          expect(transition?.status).toBe('UNKNOWN');
           expect(
-            transition.explanation.startsWith('The application was filed'),
+            transition?.explanation.startsWith('The application was filed'),
           ).toBe(usePending && pending === true);
         } else expect(transition).toBeUndefined();
       } else expect(path).toBeUndefined();
     }
   },
 );
+
+test('the permanent residence documents question names what must be included from 2027-03-19', () => {
+  const draft: JapanDraft = {
+    ...jp.createDraft(),
+    step: 4,
+    permanentResidence: { routes: [{ route: 'child' }], evidence: {} },
+  };
+  expect(form(draft)).toContain(
+    'For applications filed from 2027-03-19, this includes documents on annual income',
+  );
+  expect(form(draft, undefined, undefined, 'zh-CN')).toContain(
+    '2027-03-19 起递交的，要包括年间收入、课税与纳税、社保加入和缴费的文件。',
+  );
+});
 
 test('family stay captures pending independently and restores it after dates are changed back', () => {
   let draft: JapanDraft = {
@@ -3828,10 +3851,7 @@ test('family stay captures pending independently and restores it after dates are
     });
     fields.get(`jp-${key}`)!({ target: { value } });
   };
-  expect(path().checks.map(({ status }) => status)).toEqual([
-    'UNKNOWN',
-    'UNKNOWN',
-  ]);
+  expect(requirementStatuses(path())).toEqual(['UNKNOWN', 'UNKNOWN']);
   edit('family-stay-pending', 'no');
   expect(path().checks[1].pendingDetails).toEqual(['PD-565']);
   expect(draft.familyStay).toEqual({
@@ -3846,19 +3866,16 @@ test('family stay captures pending independently and restores it after dates are
   const recorded = structuredClone(draft.familyStay);
   edit('simulationDate', '2027-04-01');
   expect(draft.familyStay).toEqual(recorded);
-  expect(path().checks.map(({ status }) => status)).toEqual(['MET', 'MET']);
+  expect(requirementStatuses(path())).toEqual(['MET', 'MET']);
   edit('simulationDate', '2027-04-02');
   expect(path().status).toBe('MET');
   edit('applicationDate', '2027-03-30');
   expect(draft.familyStay).toEqual(recorded);
-  expect(path().checks.map(({ status }) => status)).toEqual([
-    'UNKNOWN',
-    'UNKNOWN',
-  ]);
+  expect(requirementStatuses(path())).toEqual(['UNKNOWN', 'UNKNOWN']);
   edit('applicationDate', '2027-03-31');
   expect(path().status).toBe('MET');
   edit('family-stay-pending', 'yes');
-  expect(path().checks.map(({ status }) => status)).toEqual(['MET', 'UNKNOWN']);
+  expect(requirementStatuses(path())).toEqual(['MET', 'UNKNOWN']);
   expect(draft.familyStay?.sponsorStatus).toBe('transfer');
   edit('family-stay-pending', '');
   expect(draft.familyStay?.pending).toBeUndefined();
@@ -4071,20 +4088,14 @@ test.each([
       intendedStatus === 'familyStayStudent',
     );
     if (institution) edit('family-stay-studentInstitution', institution);
-    expect(path().checks.map(({ status }) => status)).toEqual([
-      expected,
-      'UNKNOWN',
-    ]);
+    expect(requirementStatuses(path())).toEqual([expected, 'UNKNOWN']);
 
     edit('family-stay-decisionOn', decision);
     expect(form(draft)).toContain(`simultaneous COE application on ${filing}`);
     expect(fields.has('jp-family-stay-sponsorStatus')).toBe(false);
     expect(fields.has('jp-family-stay-oldInternChange')).toBe(false);
     expect(fields.has('jp-family-stay-joiningFromAbroad')).toBe(false);
-    expect(path().checks.map(({ status }) => status)).toEqual([
-      expected,
-      'MET',
-    ]);
+    expect(requirementStatuses(path())).toEqual([expected, 'MET']);
     expect(path().status).toBe(expected);
     const recorded = structuredClone(draft.familyStay);
     const link = encodeDraft(jp, draft);
@@ -4118,10 +4129,7 @@ test.each([
     );
 
     edit('family-stay-decisionOn', '2027-04-01');
-    expect(path().checks.map(({ status }) => status)).toEqual([
-      expected,
-      'UNKNOWN',
-    ]);
+    expect(requirementStatuses(path())).toEqual([expected, 'UNKNOWN']);
     expect(path().status).toBe('UNKNOWN');
     expect(rawFamilyStay(encodeDraft(jp, draft))).toEqual({
       ...shared,
@@ -4788,7 +4796,7 @@ test.each([
       for (const locale of ['en', 'zh-CN'] as const)
         expect(jp.run(draft, locale)).toEqual(jp.run(movedDraft, locale));
       edit('decisionOn', decision);
-      expect(path(draft).checks.map(({ status }) => status)).toEqual([
+      expect(requirementStatuses(path(draft))).toEqual([
         expected,
         'UNKNOWN',
       ]);

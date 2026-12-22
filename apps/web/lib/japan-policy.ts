@@ -72,6 +72,21 @@ export const japanPolicy = withPolicySources({
       sources: [...full.values.fees.sources],
     },
     {
+      date: full.values.filingDocuments.value.from,
+      title: t('jp.policy.documentsChange'),
+      titleEn: t('jp.policy.documentsChange', 'en'),
+      summary: t('jp.policy.documentsSummary'),
+      summaryEn: t('jp.policy.documentsSummary', 'en'),
+      sources: [
+        {
+          srcId: 'SRC-849',
+          locator: '第22条第1項第4・5号、別表第三、別表第三の七',
+        },
+        ...full.values.filingDocuments.sources,
+        { srcId: 'SRC-850', locator: '第2号・第9号 (p1–2)' },
+      ],
+    },
+    {
       date: time.newGuidelineFrom.value,
       title: t('jp.policy.guidelineChange'),
       titleEn: t('jp.policy.guidelineChange', 'en'),

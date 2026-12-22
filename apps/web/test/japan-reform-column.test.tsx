@@ -616,10 +616,11 @@ test.each(['zh-CN', 'en'] as const)(
       status: 'UNKNOWN',
       pendingDetails: ['PD-540'],
     });
-    expect(family?.checks.map(({ status }) => status)).toEqual([
-      'MET',
-      'UNKNOWN',
-    ]);
+    expect(
+      family?.checks
+        .filter(({ kind }) => kind === 'requirement')
+        .map(({ status }) => status),
+    ).toEqual(['MET', 'UNKNOWN']);
     const html = withLocale(
       locale,
       <ResultView country={jp} result={result!} draft={combined} />,

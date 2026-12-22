@@ -3364,6 +3364,11 @@ exports[`baseline jp / source link targets 1`] = `
   "SRC-741 本則の表「家族滞在」、「留学」第1号イ・ロ・ハ、令和6年法務省令第33号附則第1条 → https://laws.e-gov.go.jp/law/402M50000010016/20240426_506M60000010033",
   "SRC-742 本則の表「家族滞在」、「留学」第1号イ・ロ・ハ、令和8年法務省令第12号附則 → https://laws.e-gov.go.jp/law/402M50000010016/20260401_508M60000010012",
   "SRC-805 「継続在留要件」の取扱い p1, 本文・対象者・末段 → https://www.moj.go.jp/isa/content/930006016.pdf#page=1",
+  "SRC-849 令和7年法務省令第43号附則 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-849 別表第三・別表第三の七「家族滞在」 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-849 第22条第1項第4・5号、別表第三、別表第三の七 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-849 第22条第1項第4・5号・但書、第25条第1項 → https://laws.e-gov.go.jp/law/356M50000010054/20270319_507M60000010043",
+  "SRC-850 第2号・第9号 (p1–2) → https://public-comment.e-gov.go.jp/pcm/download?seqNo=0000298339#page=1",
 ]
 `;
 

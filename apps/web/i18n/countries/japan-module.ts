@@ -7,6 +7,9 @@ export const zhCN = {
   'jp.policy.feeChange': '永住许可手续费调整',
   'jp.policy.feeSummary':
     '永住许可手续费按受理日期确定。符合条件的申请人可以申请人道减额。',
+  'jp.policy.documentsChange': '多数在留申请须交收入、税和社保文件',
+  'jp.policy.documentsSummary':
+    '入管法施行規則修改后自此日施行。资格条件不变，申请时要交的文件增加。永住必交年间收入、课税与纳税、社保（年金、医保）加入和缴费的文件，配偶者、子女和难民认定者也要交。家族滞在原来只列担保人的职业与收入，此后本人和担保人都要交这几类文件。就劳资格的更新多数要加交社保文件，变更、取得和在留資格認定証明書（COE）申请这几类都要交。社保只指日本的社会保险，入管认为可以省略的除外。此日前已递交的申请要不要补交，附則没有写（PD-699）。',
   'jp.policy.guidelineChange': '新版永住许可指南开始适用',
   'jp.policy.guidelineSummary':
     '按递交日期适用新版指南，核对在留、出境、语言、生活规则与适龄子女就学等事项。',
@@ -67,6 +70,10 @@ export const en: Record<keyof typeof zhCN, string> = {
   'jp.policy.feeChange': 'Revised permanent residence fees',
   'jp.policy.feeSummary':
     'The filing date determines the applicable permission fee. Eligible applicants can request a humanitarian reduction.',
+  'jp.policy.documentsChange':
+    'Income, tax and social insurance documents for most residence applications',
+  'jp.policy.documentsSummary':
+    'The amended enforcement regulation takes effect on this date. The eligibility requirements stay the same, but applications need more documents. Permanent residence requires documents on annual income, tax assessment and payment, and social insurance (pension and health) enrolment and contributions, also from spouses, children and recognised refugees. Dependent status used to list only the sponsor’s occupation and income; from now on both the dependent and the sponsor submit all of these. Most renewals of work statuses add social insurance documents, and applications for a change, an acquisition or a Certificate of Eligibility (COE) need all of them. Social insurance means Japanese schemes, and the office may accept that documents are omitted. The ordinance does not say whether applications filed earlier must add them (PD-699).',
   'jp.policy.guidelineChange':
     'Revised permanent residence guidelines take effect',
   'jp.policy.guidelineSummary':
@@ -138,6 +145,7 @@ export const japanConditionTitles = {
     '施行前递交申请的处分适用规则',
     'Rules governing decisions on applications filed before commencement',
   ],
+  'jp.family-stay.documents': ['申请文件', 'Application documents'],
   'jp.pr.continuous-stay': ['连续在留', 'Continuous stay'],
   'jp.pr.qualifying-status-stay': [
     '合资格在留年限',

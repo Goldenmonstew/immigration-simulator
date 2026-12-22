@@ -684,7 +684,11 @@ export const prFilingSections = {
     ]),
     ...flags('guarantorDocumentsReady', 'guarantorAcceptedOrWaived'),
     filer,
-    ...flags('documentsReady', 'photoReady', 'photoRequiredByAuthority'),
+    {
+      ...bool('documentsReady'),
+      hint: 'prDocumentsHint',
+    } satisfies JapanField,
+    ...flags('photoReady', 'photoRequiredByAuthority'),
     group('specialPermission', [
       {
         ...choice(
@@ -772,6 +776,10 @@ export const japanOptionLabel = (text: string) =>
     .replaceAll(
       '{newStatusesFrom}',
       japanFull2026_11.values.longestPeriod.value.newStatusesFrom,
+    )
+    .replaceAll(
+      '{documentsFrom}',
+      japanFull2026_11.values.filingDocuments.value.from,
     )
     .replaceAll(
       '{revocationFrom}',
