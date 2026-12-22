@@ -2479,6 +2479,17 @@ test('the § 35a sources link the law, the correction and the committee report s
 
 // Task 155: the policy page cites the federal guidance and the two state
 // parliaments for the Nr. 1a declaration, without a question by state.
+test('the policy page lists the standard needs under both livelihood rules', () => {
+  const [rules] = Object.values(de.policy.rules);
+  for (const id of ['DE-C03', 'DE-C49']) {
+    const rule = rules.find((item) => item.id === id);
+    expect(rule?.sources, id).toEqual(
+      expect.arrayContaining(germanyFull2026_11.values.monthlyNeeds.sources),
+    );
+    expect(rule?.pendingDetails, id).toContain('PD-341');
+  }
+});
+
 test('the policy page cites the Israel recognition sources for DE-C48 (task 155)', () => {
   const policy = renderToStaticMarkup(
     <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>

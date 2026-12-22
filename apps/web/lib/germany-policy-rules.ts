@@ -466,8 +466,9 @@ export const germanyRules: RuleMeta[] = [
     [
       stAG('§ 10 Abs. 1 Satz 1 Nr. 3a–c; § 40a'),
       ref('SRC-106', 'Nr. 10.1.3 Rdn. 61–121'),
+      ...full.monthlyNeeds.sources,
     ],
-    ['PD-358'],
+    ['PD-341', 'PD-358'],
   ),
   rule(
     'DE-C50',
