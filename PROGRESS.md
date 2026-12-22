@@ -3006,6 +3006,7 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4121 | 每周来源检查加「法规版本核对」：`check-sources.mjs` 读 `docs/SOURCES.md` 的新表，逐行抓官方查版本的地址，用正则取出版本值，与登记值比较。值不同报"有新版本"，写出登记值、现值和地址；正则没有匹配到报"取不到版本值"；两种都让运行变红，Summary 多一项 `new law version`。抓取失败与人机验证沿用原有告警，同站串行、UA、超时和重试都用原有的。www.pgdlisboa.pt 数据库查询失败时以 200 返回一行 "A query falhou!"，记为抓取失败，不当成内容变化。告警里的"N/M 个快照"改为"N/M 项"。测试用替身 `fetch`，值没变、值变了、取不到值、抓取失败、人机验证、表格解析各一例 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 4122 | 版本核对的请求隔开：每行抓取前停 2 秒，抓取失败的在同站其他地址之后再试一次，仍失败才告警。起因是整份脚本实跑时 www.pgdlisboa.pt 连着几个请求就断开连接（7 个地址失败 4 个），隔开后仍约有五分之一的请求返回"A query falhou!"；改后 7 个地址全部成功。只影响版本核对的行，快照比较不变。加一条测试：失败的只再试一次，排在同站其他行之后 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 
 ## 2026-12-22 任务 251
 

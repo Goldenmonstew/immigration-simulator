@@ -15,6 +15,7 @@ import console from 'node:console';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import process from 'node:process';
+import { setTimeout as pause } from 'node:timers/promises';
 import { fileURLToPath, URL } from 'node:url';
 import { TextDecoder } from 'node:util';
 
@@ -1019,8 +1020,11 @@ export async function checkEntry(entry, root) {
   return result;
 }
 
-// Check different hosts in parallel and each host's pages one at a time.
-async function checkAll(entries, root, concurrency = 6) {
+// Check different hosts in parallel and each host's pages one at a time. Law
+// version rows are spaced out, and a failed one gets a second try after the
+// host's other pages: www.pgdlisboa.pt resets the connection after a few quick
+// requests and fails about one request in five.
+export async function checkAll(entries, root, concurrency = 6) {
   const results = new Array(entries.length);
   const queues = new Map();
   for (const [index, entry] of entries.entries()) {
@@ -1031,8 +1035,15 @@ async function checkAll(entries, root, concurrency = 6) {
   const pending = [...queues.values()];
   async function worker() {
     while (pending.length) {
-      for (const index of pending.shift()) {
-        results[index] = await checkEntry(entries[index], root);
+      const queue = pending.shift();
+      for (const index of queue) {
+        const entry = entries[index];
+        const again = index in results;
+        if (entry.pattern) await pause(2000);
+        const result = await checkEntry(entry, root);
+        results[index] = result;
+        if (entry.pattern && !again && result.status === 'failed')
+          queue.push(index);
       }
     }
   }

@@ -10,6 +10,7 @@ import { expect, test, vi } from 'vitest';
 import {
   attributes,
   blockedResponse,
+  checkAll,
   checkEntry,
   compare,
   fetchFailure,
@@ -21,6 +22,9 @@ import {
   report,
   sha256,
 } from '../scripts/check-sources.mjs';
+
+// checkAll spaces out law version rows; no need to wait here.
+vi.mock('node:timers/promises', () => ({ setTimeout: async () => {} }));
 
 const page = (main, extra = '') =>
   `<html><head><title>t</title><script nonce="${extra}">var a=1</script></head><body><header>Site</header><main class="m-${extra}">${main}</main></body></html>`;
@@ -2292,6 +2296,35 @@ test('task 253: a law version row reports a new value, a missing value and a fai
     detail: '官网数据库查询失败',
     retired: false,
   });
+});
+
+test('task 253: a failed law version row gets one second try, after the other rows of its host', async () => {
+  const asked = [];
+  vi.stubGlobal('fetch', async (url) => {
+    const name = url.slice(-1);
+    asked.push(name);
+    // a never answers, b answers the second time, c the first time.
+    return name === 'c' ||
+      (name === 'b' && asked.indexOf('b') < asked.length - 1)
+      ? new Response('[{"start":"2026-01-01","act":"A1"}]')
+      : new Response('', { status: 403, statusText: 'Forbidden' });
+  });
+  try {
+    const results = await checkAll(
+      ['a', 'b', 'c'].map((name) => ({
+        ...versionRow,
+        url: `https://example.gov/${name}`,
+      })),
+    );
+    expect(asked.join('')).toBe('abcab');
+    expect(results.map(({ status }) => status)).toEqual([
+      'failed',
+      'unchanged',
+      'unchanged',
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
 
 test('task 253: a new law version fails the run, with its address', () => {
