@@ -337,14 +337,14 @@ export function checker(locale?: Locale) {
     enExplanation: string,
     srcId: string,
     locator: string,
-    pd?: string,
+    pd?: string | readonly string[],
   ): CountryCheck => ({
     id,
     title: text(zhTitle, enTitle),
     status: met === undefined ? 'UNKNOWN' : met ? 'MET' : 'NOT_MET',
     explanation: text(zhExplanation, enExplanation),
     sources: [{ srcId, locator }],
-    ...(met === undefined && pd ? { pendingDetails: [pd] } : {}),
+    ...(met === undefined && pd?.length ? { pendingDetails: [pd].flat() } : {}),
   });
 }
 
