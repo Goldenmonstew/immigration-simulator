@@ -630,6 +630,17 @@ export const unitedStatesFullSources = {
     ),
     usc('SRC-311', '1182', '(f)'),
   ],
+  cdcEntryOrder: [
+    source(
+      'SRC-835',
+      'CDC Order of December 10, 2026; 91 FR 82244–82246, 82250 (PDF pp1–3, 7), SUMMARY, DATES and sections II and V',
+    ),
+    source(
+      'SRC-835',
+      'CDC, Order: Suspending the Right to Introduce Certain Persons, list of orders',
+      'https://www.cdc.gov/port-health/legal-authorities/evdorder.html',
+    ),
+  ],
   // INA 212(e): former J-1 and J-2 exchange visitors subject to the two-year
   // home residence requirement cannot get an immigrant visa or adjust status
   // under INA 245 until it is met or waived. INA 209 adjustment is exempt.
@@ -1339,6 +1350,19 @@ export const unitedStatesFull2026_11 = {
         travelDocuments: ['Palestinian Authority'],
       },
       s.entrySuspension,
+    ),
+    // Each order lasts 30 days and has been continued since the first one, so
+    // move both dates when the next one is issued. The questionnaire does not
+    // ask about stays in the three countries: checks only carry a notice
+    // (PD-685).
+    cdcEntryOrder: parameter(
+      {
+        firstIssued: '2026-05-18',
+        effective: '2026-12-10',
+        through: '2027-01-09',
+        lookbackDays: 21,
+      },
+      s.cdcEntryOrder,
     ),
     homeResidence: parameter(
       {

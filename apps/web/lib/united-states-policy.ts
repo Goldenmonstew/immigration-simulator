@@ -96,6 +96,13 @@ const samples: UsFullRequest[] = [
     trips: [{ departed: '2026-01-01', returned: '2026-11-01' }],
     travel: { feeForm, admissionTriggers: 'triggered' },
   })),
+  {
+    pathway: 'US-TRAVEL',
+    simulationDate: full.cdcEntryOrder.value.effective,
+    ...resident,
+    conditional: 'none',
+    trips: [],
+  },
   immigrant('US-FAMILY', 'adjustment', {
     family: { petitioner: 'citizen', relationship: 'spouse' },
     admission: {

@@ -15,6 +15,7 @@ import {
   reviewed,
   s,
   v,
+  withNotice,
 } from './check';
 import type { Answer } from './check';
 import {
@@ -36,7 +37,12 @@ import {
   underlyingPetitionApproved,
 } from './petition';
 import type { AdjustmentCategory, preapprovedFacts } from './petition';
-import type { UsAdmissionAnswers, UsFullRequest, UsReview } from './types';
+import type {
+  UsAdmissionAnswers,
+  UsFullCheck,
+  UsFullRequest,
+  UsReview,
+} from './types';
 
 function waived(grounds: Answer[], decision: Answer): Answer[] {
   return grounds.map((ground) => (ground === false ? decision : ground));
@@ -918,6 +924,26 @@ export function entrySuspensionVersions(
   );
 }
 
+/** The CDC order on recent stays in three countries, for an entry on or after a date (SRC-835, PD-685). */
+export function withCdcEntryOrder(
+  request: UsFullRequest,
+  check: UsFullCheck,
+  on: IsoDate,
+): UsFullCheck {
+  const { firstIssued, effective, through, lookbackDays } =
+    v.cdcEntryOrder.value;
+  if (on < effective) return check;
+  return withNotice(
+    request,
+    check,
+    [
+      `另外，赴美前 ${lookbackDays} 天内到过刚果（金）、南苏丹或乌干达的人暂停入境，绿卡持有人也在内，美国公民和国民除外（CDC 埃博拉命令，另有少数例外）。这一期到 ${through}；命令自 ${firstIssued} 起逐月续期，出行前请看 CDC 有没有新的命令。`,
+      `Separately, a CDC Ebola order suspends entry for anyone who was in the Democratic Republic of the Congo, South Sudan or Uganda in the ${lookbackDays} days before traveling to the United States. It covers green card holders but not U.S. citizens or nationals, and has a few other exceptions. The current period ends on ${through}. The order has been renewed monthly since ${firstIssued}, so check for a newer CDC order before you travel.`,
+    ],
+    s.cdcEntryOrder,
+  );
+}
+
 function entrySuspensionCheck(request: UsFullRequest) {
   const check = checksFor(request);
   const a = request.admission;
@@ -1548,7 +1574,11 @@ export function adjustmentChecks(
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
-          entrySuspensionCheck(request),
+          withCdcEntryOrder(
+            request,
+            entrySuspensionCheck(request),
+            entrySuspensionDate(request),
+          ),
           ...homeResidenceChecks(request, true, timing),
         ]
       : a?.process === 'adjustment'

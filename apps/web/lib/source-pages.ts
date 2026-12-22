@@ -1155,6 +1155,12 @@ export const sourcePages: Record<
       'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html',
     ],
   ],
+  'SRC-835': [
+    [
+      undefined,
+      'https://www.cdc.gov/port-health/legal-authorities/evdorder.html',
+    ],
+  ],
   'SRC-323': [
     [
       /^Nota Ley 8\/2021/,

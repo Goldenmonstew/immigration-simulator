@@ -11002,3 +11002,72 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
     },
   );
 });
+
+// Notices from recent documents are added to existing checks from the date
+// they apply. They never change an answer.
+describe('task 259 notices', () => {
+  const values = unitedStatesFull2026_11.values;
+  const both = (request: UsFullRequest, id: string) =>
+    (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({
+        ...request,
+        locale,
+      }).columns[0].pathways[0].checks.find((item) => item.id === `US-${id}`)!,
+    );
+  const cites = (request: UsFullRequest, id: string, srcId: string) =>
+    condition(request, id).sources.some((source) => source.srcId === srcId);
+  const consular = (
+    simulationDate: string,
+    dates: Partial<UsAdmissionAnswers> = {},
+  ): UsFullRequest => ({
+    ...authorizedConsular,
+    simulationDate,
+    admission: { ...authorizedConsular.admission, ...dates },
+  });
+  const returning = (simulationDate: string, returned: string) => ({
+    ...t,
+    simulationDate,
+    trips: [{ departed: '2026-07-10', returned }],
+  });
+
+  test.each([
+    // A planned return counts by its own date, a past one by the assessment.
+    ['C20-SEEKING-ADMISSION', returning('2026-11-23', '2026-12-09'), false],
+    ['C20-SEEKING-ADMISSION', returning('2026-11-23', '2026-12-10'), true],
+    ['C20-SEEKING-ADMISSION', returning('2026-12-09', '2026-08-01'), false],
+    ['C20-SEEKING-ADMISSION', returning('2026-12-10', '2026-08-01'), true],
+    // The earliest the visa could be issued, on or after the assessment.
+    ['ENTRY-SUSPENSION', consular('2026-12-09'), false],
+    ['ENTRY-SUSPENSION', consular('2026-12-10'), true],
+    [
+      'ENTRY-SUSPENSION',
+      consular('2026-11-23', { decisionOn: '2026-12-09' }),
+      false,
+    ],
+    [
+      'ENTRY-SUSPENSION',
+      consular('2026-11-23', { decisionOn: '2026-12-10' }),
+      true,
+    ],
+  ])(
+    '%s carries the CDC entry order from 2026-12-10 (%#)',
+    (id, request, shown) => {
+      const { through, firstIssued, lookbackDays } = values.cdcEntryOrder.value;
+      const checks = both(request, id);
+      expect(checks.map(({ status }) => status)).toEqual(['MET', 'MET']);
+      expect(cites(request, id, 'SRC-835')).toBe(shown);
+      for (const [index, { explanation }] of checks.entries()) {
+        for (const part of [
+          through,
+          firstIssued,
+          `${lookbackDays} `,
+          index ? 'green card holders' : '绿卡持有人也在内',
+          index
+            ? 'Democratic Republic of the Congo, South Sudan or Uganda'
+            : '刚果（金）、南苏丹或乌干达',
+        ])
+          expect(explanation.includes(part), part).toBe(shown);
+      }
+    },
+  );
+});

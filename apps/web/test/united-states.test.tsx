@@ -581,7 +581,10 @@ test('the policy page lists every condition, United States sources only, under a
         (n >= 290 && n <= 319) ||
         (n >= 650 && n <= 654) ||
         n === 659 ||
-        (n >= 795 && n <= 804)
+        (n >= 795 && n <= 804) ||
+        // The CDC entry order, Executive Order 14442 and two USCIS policy
+        // alerts (task 259).
+        (n >= 835 && n <= 838)
       );
     }),
   ).toBe(true);
