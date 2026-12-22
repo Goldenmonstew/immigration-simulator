@@ -1,14 +1,17 @@
 'use client';
 
+import Link from 'next/link';
 import type { CountryResult, Locale } from '@uk-immigration/engine';
 import { t as translate } from '../i18n';
 import { useTranslation } from '../i18n/locale';
+import { punct } from '../i18n/punctuation';
 import {
   policyCheckDates,
   ruleSetTitle,
   type CountryPolicy,
   type PolicyRuleSet,
 } from '../lib/policy';
+import { countryPath, type CountryId } from '../lib/site-countries';
 import styles from '../app/site.module.css';
 
 export function ruleSetStatusText(ruleSet: PolicyRuleSet, locale: Locale) {
@@ -30,18 +33,30 @@ export function PolicyStatus({
   asOf,
   result,
 }: {
-  country: { policy: CountryPolicy };
+  country: { id: CountryId; policy: CountryPolicy };
   asOf: string;
   result?: CountryResult;
 }) {
   const { t, locale } = useTranslation();
+  const p = punct(locale);
   const { eachDate, dates } = policyCheckDates(country.policy, result, asOf);
+  // Links to the sentence on the policy page that names the sites.
+  const exceptions = country.policy.uncheckedSites && (
+    <>
+      {p.openParen}
+      <Link href={`${countryPath(country.id, 'policy')}#unchecked-sites`}>
+        {t('policy.exceptSites')}
+      </Link>
+      {p.closeParen}
+    </>
+  );
   return (
     <section className={styles.policy} aria-label={t('policy.asOf')}>
       {eachDate ? (
         dates.map(({ ruleSet, asOf: date }) => (
           <p key={ruleSet.id}>
             {t('policy.asOf')} <time dateTime={date}>{date}</time>
+            {exceptions}
             {' · '}
             {ruleSetTitle(ruleSet, locale)}
           </p>
@@ -49,6 +64,7 @@ export function PolicyStatus({
       ) : (
         <p>
           {t('policy.asOf')} <time dateTime={asOf}>{asOf}</time>
+          {exceptions}
         </p>
       )}
       <div className={styles.badges}>

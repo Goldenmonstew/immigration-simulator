@@ -171,6 +171,7 @@ export function PolicyPage({
     rules,
     changelog,
     sourceUrls,
+    uncheckedSites,
   } = country.policy;
   const { t, locale } = useTranslation();
   const p = punct(locale);
@@ -219,6 +220,20 @@ export function PolicyPage({
             </article>
           ))}
         </div>
+        {uncheckedSites && (
+          <p id="unchecked-sites">
+            {t('policyPage.uncheckedSites').replace(
+              '{sites}',
+              uncheckedSites
+                .map(({ site, checkedOn }) =>
+                  t('policyPage.uncheckedSite')
+                    .replace('{site}', site)
+                    .replace('{date}', checkedOn),
+                )
+                .join(p.list),
+            )}
+          </p>
+        )}
       </section>
       {pathways && (
         <section className={site.section} aria-labelledby="pathways-heading">

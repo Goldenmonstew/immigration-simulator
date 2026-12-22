@@ -369,6 +369,8 @@ export const zhCN = {
   'policyPage.title': '政策依据',
   'policyPage.notDisplayed': '结果页未显示',
   'policyPage.ruleSets': '规则集',
+  'policyPage.uncheckedSites': '以下官网该日无法自动核对：{sites}。',
+  'policyPage.uncheckedSite': '{site}（上次核对 {date}）',
   'policyPage.parameters': '参数表',
   'policyPage.name': '名称',
   'policyPage.value': '值',
@@ -454,6 +456,7 @@ export const zhCN = {
   'home.disclaimerEnglish':
     'Based on the information you entered, these rules may be relevant. This simulator provides general policy information and hypothetical scenario modelling. It does not determine your legal immigration status, is not immigration or legal advice, and does not guarantee the outcome of an application.',
   'policy.asOf': '政策核对截至',
+  'policy.exceptSites': '部分官网除外',
   'policy.LAW': '现行法律',
   'policy.ANNOUNCED': '已公布改革',
   'policy.CURRENT_LAW': '现行法律',

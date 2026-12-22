@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, test, vi } from 'vitest';
+import { describe, expect, onTestFinished, test, vi } from 'vitest';
 import type { Metadata } from 'next';
 import type { ComponentType } from 'react';
 import type { CountryResult } from '@uk-immigration/engine';
@@ -107,19 +107,46 @@ const secondColumnNotes: Partial<Record<CountryId, TranslationKey[]>> = {
 // rule set title ending in a bracket.
 const adjacentBrackets = /）（|\) \(/;
 
+// Changes one property until the test ends, so these tests do not depend on
+// what the last source check found.
+function setForTest<T extends object, K extends keyof T>(
+  target: T,
+  key: K,
+  value: T[K],
+) {
+  const before = target[key];
+  onTestFinished(() => {
+    target[key] = before;
+  });
+  target[key] = value;
+}
+
+// Pages show a date for each rule set when the dates differ.
+function checkSecondRuleSetEarlier({
+  parameters,
+  displayedRuleSets,
+}: CountryPolicy) {
+  setForTest(parameters[displayedRuleSets[1].id], 'asOf', '2026-11-29');
+}
+
+// After the date, the link to the official sites that could not be checked.
+function exceptions(id: CountryId, locale: 'zh-CN' | 'en') {
+  const p = punct(locale);
+  return pages[id].policy.uncheckedSites
+    ? `${p.openParen}<a href="${countryPath(id, 'policy')}#unchecked-sites">${t('policy.exceptSites', locale)}</a>${p.closeParen}`
+    : '';
+}
+
 // The one-line check date, and the line for each rule set when the rule sets
 // shown were checked on different dates.
-function singleLine(locale: 'zh-CN' | 'en', asOf: string) {
-  return `<p>${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time></p>`;
+function singleLine(id: CountryId, locale: 'zh-CN' | 'en', asOf: string) {
+  return `<p>${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time>${exceptions(id, locale)}</p>`;
 }
-function ruleSetLines(
-  policy: CountryPolicy,
-  ruleSets: PolicyRuleSet[],
-  locale: 'zh-CN' | 'en',
-) {
-  return ruleSets.map((ruleSet) => {
+function ruleSetLines(id: CountryId, locale: 'zh-CN' | 'en') {
+  const { policy } = pages[id];
+  return policy.displayedRuleSets.map((ruleSet) => {
     const asOf = policy.parameters[ruleSet.id].asOf;
-    return `<p>${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time> · ${ruleSetTitle(ruleSet, locale)}</p>`;
+    return `<p>${t('policy.asOf', locale)} <time dateTime="${asOf}">${asOf}</time>${exceptions(id, locale)} · ${ruleSetTitle(ruleSet, locale)}</p>`;
   });
 }
 
@@ -362,8 +389,7 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
   },
 );
 
-// Japan, Ireland and Malaysia show two rule sets that share one scope text
-// and were checked on different dates.
+// Japan, Ireland and Malaysia show two rule sets that share one scope text.
 describe.each(['jp', 'ie', 'my'] as const)(
   '%s about page with two rule sets',
   (id) => {
@@ -384,6 +410,7 @@ describe.each(['jp', 'ie', 'my'] as const)(
     test.each(['zh-CN', 'en'] as const)(
       'gives each rule set its own check date in %s',
       (locale) => {
+        checkSecondRuleSetEarlier(policy);
         const [first, second] = policy.displayedRuleSets.map(
           (ruleSet) => policy.parameters[ruleSet.id].asOf,
         );
@@ -419,9 +446,6 @@ const homes: Record<CountryId, ComponentType> = {
   my: MalaysiaHome,
 };
 
-// Countries whose displayed rule sets were checked on different dates.
-const eachDateCountries: CountryId[] = ['jp', 'ie', 'my'];
-
 describe.each(siteCountries.map((country) => [country.id] as const))(
   '%s home page',
   (id) => {
@@ -435,28 +459,12 @@ describe.each(siteCountries.map((country) => [country.id] as const))(
         const asOfs = policy.displayedRuleSets.map(
           (ruleSet) => policy.parameters[ruleSet.id].asOf,
         );
-        if (eachDateCountries.includes(id)) {
-          // Each rule set as "check date · title", with no brackets side
-          // by side.
-          expect(new Set(asOfs).size).toBe(asOfs.length);
-          // The single line ends with the date; each rule set line ends with its title.
-          expect(status).not.toContain('</time></p>');
-          for (const line of ruleSetLines(
-            policy,
-            policy.displayedRuleSets,
-            locale,
-          ))
-            expect(status).toContain(line);
-          expect(status).not.toMatch(adjacentBrackets);
-          expect(status.split('<time ')).toHaveLength(asOfs.length + 1);
-        } else {
-          // One line, as before.
-          expect(new Set(asOfs).size).toBe(1);
-          expect(status).toContain(
-            singleLine(locale, id === 'uk' ? policyAsOf : asOfs[0]),
-          );
-          expect(status.split('<time ')).toHaveLength(2);
-        }
+        const lines =
+          new Set(asOfs).size === 1
+            ? [singleLine(id, locale, id === 'uk' ? policyAsOf : asOfs[0])]
+            : ruleSetLines(id, locale);
+        for (const line of lines) expect(status).toContain(line);
+        expect(status.split('<time ')).toHaveLength(lines.length + 1);
         expect(html).toContain(
           `<p>${t('home.disclaimer', locale)} <a href="${countryPath(id, 'about')}">${t('about.link', locale)}</a></p>`,
         );
@@ -468,11 +476,12 @@ describe.each(siteCountries.map((country) => [country.id] as const))(
 // The result and What-if pages pass their result to the policy check
 // section, which follows the rule sets that result shows.
 function renderStatus(
-  policy: CountryPolicy,
+  id: CountryId,
   columns: PolicyRuleSet[],
   policyAsOf: string,
   locale: 'zh-CN' | 'en',
 ) {
+  const { policy } = pages[id];
   const result: CountryResult = {
     policyAsOf,
     columns: columns.map(({ id }) => ({ id, title: id, pathways: [] })),
@@ -480,41 +489,43 @@ function renderStatus(
   return policyStatus(
     renderToStaticMarkup(
       <LocaleContext value={{ locale, setLocale: () => {} }}>
-        <PolicyStatus country={{ policy }} asOf={policyAsOf} result={result} />
+        <PolicyStatus
+          country={{ id, policy }}
+          asOf={policyAsOf}
+          result={result}
+        />
       </LocaleContext>,
     ),
     locale,
   );
 }
 
-describe.each(eachDateCountries.map((id) => [id] as const))(
-  '%s result and What-if pages',
+describe.each([['jp'], ['ie'], ['my']] as const)(
+  '%s with rule sets checked on different dates',
   (id) => {
     const { policy } = pages[id];
     const [first] = policy.displayedRuleSets;
     const firstAsOf = policy.parameters[first.id].asOf;
 
     test.each(['zh-CN', 'en'] as const)(
-      'show each rule set check date like the home page in %s',
+      'home, result and What-if pages show each rule set check date in %s',
       (locale) => {
-        const status = renderStatus(
-          policy,
-          policy.displayedRuleSets,
-          firstAsOf,
-          locale,
-        );
-        // The single line ends with the date; each rule set line ends with its title.
-        expect(status).not.toContain('</time></p>');
-        for (const line of ruleSetLines(
-          policy,
-          policy.displayedRuleSets,
-          locale,
-        ))
-          expect(status).toContain(line);
-        expect(status).not.toMatch(adjacentBrackets);
-        expect(status.split('<time ')).toHaveLength(
-          policy.displayedRuleSets.length + 1,
-        );
+        checkSecondRuleSetEarlier(policy);
+        const home = render(countryPath(id), homes[id], locale);
+        for (const status of [
+          policyStatus(home, locale),
+          renderStatus(id, policy.displayedRuleSets, firstAsOf, locale),
+        ]) {
+          // Each rule set as "check date · title", with no brackets side
+          // by side. The single line would end with the date.
+          expect(status).not.toContain(singleLine(id, locale, firstAsOf));
+          for (const line of ruleSetLines(id, locale))
+            expect(status).toContain(line);
+          expect(status).not.toMatch(adjacentBrackets);
+          expect(status.split('<time ')).toHaveLength(
+            policy.displayedRuleSets.length + 1,
+          );
+        }
       },
     );
 
@@ -522,8 +533,9 @@ describe.each(eachDateCountries.map((id) => [id] as const))(
     // there is one rule set and one check date.
     if (id === 'jp')
       test.each(['zh-CN', 'en'] as const)(
-        'show one line when the result shows one rule set in %s',
+        'one line when the result shows one rule set in %s',
         (locale) => {
+          checkSecondRuleSetEarlier(policy);
           const [, second] = policy.displayedRuleSets;
           const secondAsOf = policy.parameters[second.id].asOf;
           for (const [columns, asOf] of [
@@ -531,14 +543,64 @@ describe.each(eachDateCountries.map((id) => [id] as const))(
             [[second], secondAsOf],
             [[], firstAsOf],
           ] as const) {
-            const status = renderStatus(policy, [...columns], asOf, locale);
-            expect(status).toContain(singleLine(locale, asOf));
+            const status = renderStatus(id, [...columns], asOf, locale);
+            expect(status).toContain(singleLine(id, locale, asOf));
             expect(status.split('<time ')).toHaveLength(2);
           }
         },
       );
   },
 );
+
+// Official sites the source check could not open: the policy page names each
+// with the day it was last checked, and the check date on the home, result and
+// What-if pages links to that sentence.
+describe('official sites that could not be checked', () => {
+  const statuses = (id: CountryId, locale: 'zh-CN' | 'en') => [
+    policyStatus(render(countryPath(id), homes[id], locale), locale),
+    renderStatus(id, pages[id].policy.displayedRuleSets, '2026-12-21', locale),
+  ];
+  const policyPage = (id: CountryId, locale: 'zh-CN' | 'en') =>
+    render(
+      countryPath(id, 'policy'),
+      () => <PolicyPage country={{ id, policy: pages[id].policy }} />,
+      locale,
+    );
+
+  test.each([
+    [
+      'zh-CN',
+      '<p id="unchecked-sites">以下官网该日无法自动核对：www.govt.nz（上次核对 2026-12-07）、www.legislation.govt.nz（上次核对 2026-12-01）。</p>',
+      '</time>（<a href="/new-zealand/policy#unchecked-sites">部分官网除外</a>）</p>',
+    ],
+    [
+      'en',
+      '<p id="unchecked-sites">Official sites that could not be checked automatically on that date: www.govt.nz (last checked 2026-12-07), www.legislation.govt.nz (last checked 2026-12-01).</p>',
+      '</time> (<a href="/new-zealand/policy#unchecked-sites">except some official sites</a>)</p>',
+    ],
+  ] as const)(
+    'New Zealand names them and links to them in %s',
+    (locale, sentence, phrase) => {
+      setForTest(pages.nz.policy, 'uncheckedSites', [
+        { site: 'www.govt.nz', checkedOn: '2026-12-07' },
+        { site: 'www.legislation.govt.nz', checkedOn: '2026-12-01' },
+      ]);
+      expect(policyPage('nz', locale)).toContain(sentence);
+      for (const status of statuses('nz', locale))
+        expect(status).toContain(phrase);
+    },
+  );
+
+  test.each(['zh-CN', 'en'] as const)(
+    'Canada, with none, shows neither in %s',
+    (locale) => {
+      setForTest(pages.ca.policy, 'uncheckedSites', undefined);
+      expect(policyPage('ca', locale)).not.toContain('unchecked-sites');
+      for (const status of statuses('ca', locale))
+        expect(status).toContain('</time></p>');
+    },
+  );
+});
 
 test.each(['zh-CN', 'en'] as const)(
   'the hub country notes list is spaced for tapping in %s',
