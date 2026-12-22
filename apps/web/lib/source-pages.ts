@@ -1728,6 +1728,12 @@ export const sourcePages: Record<
       'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
     ],
   ],
+  'SRC-848': [
+    [
+      undefined,
+      'https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/titulos-de-residencia',
+    ],
+  ],
   'SRC-853': [
     [
       undefined,

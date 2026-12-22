@@ -3981,7 +3981,7 @@ exports[`baseline pt / old draft and share assessment / pt 1`] = `
       "PT-PERMANENT / PT-B04: MET",
       "PT-PERMANENT / PT-B05: NOT_MET",
       "PT-PERMANENT / PT-B02-GENERAL: MET",
-      "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET [2026-09-02] {information}",
+      "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET {information}",
       "PT-PERMANENT / PT-B06: NOT_MET",
       "PT-PERMANENT / PT-B07-FEE: NOT_MET [133, 351.1] {budget}",
     ],
@@ -4130,7 +4130,6 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-126 Perguntas frequentes ARI, n.º 24 → https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari",
   "SRC-126 Reagrupamento Familiar · fora/em Território Nacional → https://aima.gov.pt/pt/viver/autorizacao-de-residencia-para-investimento-art-90-o-a",
   "SRC-127 Regulamentação complementar → https://justica.gov.pt/Noticias/Lei-da-Nacionalidade-novas-regras-entram-em-vigor-a-19-de-maio",
-  "SRC-470 RNP art. 19(2)(b), p34 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=34",
   "SRC-470 RNP art. 25(2)(a), (c)–(f), pp40–41 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=40",
   "SRC-470 RNP art. 25(2), (5)–(9) → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf",
   "SRC-470 RNP art. 27(2)(b), p42 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=42",
@@ -4244,7 +4243,6 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-820 RNP art. 40-B, pp27–28 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=27",
   "SRC-820 RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=5",
   "SRC-820 RNP arts. 14, 25, 25-A, 25-B, 25-C, 56, pp4–5, 10–12, 20–21, 24–26 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=4",
-  "SRC-820 RNP arts. 19(2)(c), 27-A(1)(c), pp7, 26 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=7",
   "SRC-820 RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A, pp7, 12–13, 17, 26, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=7",
   "SRC-820 RNP arts. 20-A(3)(f), 27(2)(b), pp8, 12 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=8",
   "SRC-820 RNP arts. 20-A, 36(1), pp8, 17 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=8",
@@ -4254,6 +4252,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-844 Decreto da AR 124/XVII art. 354 (Lei 23/2007 art. 3(1)(d)(v)–(vii), (ix)), p. 147 → https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/147",
   "SRC-844 Decreto da AR 124/XVII art. 383, p. 164 → https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164",
   "SRC-845 Título de residência digital → https://aima.gov.pt/pt/noticias/aima-reforca-transformacao-digital-com-novos-servicos-para-cidadaos-estrangeiros",
+  "SRC-848 Títulos de Residência, pergunta 7, p3 → https://aima.gov.pt/media/pages/documents/15677172d6-1738878548/titulos-de-residencia.pdf#page=3",
 ]
 `;
 

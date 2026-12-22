@@ -126,6 +126,12 @@ const FULL: PtPermitKind[] = [
 const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
 const earlier = (a: IsoDate, b: IsoDate) => (a < b ? a : b);
 
+// AIMA's certificate shows the time it counts, for nationality and others.
+const certificate: SourceRef = {
+  srcId: 'SRC-848',
+  locator: 'Títulos de Residência, pergunta 7, p3',
+};
+
 // Cards that ended in this range keep the right of residence for longer.
 const { expiredFrom, expiredUntil } = expiredPermitRenewal.value;
 const extended = (to: IsoDate) => to >= expiredFrom && to <= expiredUntil;
@@ -366,28 +372,30 @@ export function evaluatePortugal(
       sources: pendingRenewalCardFrom.sources,
     },
   };
-  const lapseSources = (grounds: Ground[]) => [
-    ...new Set(grounds.flatMap((ground) => accepted[ground].sources)),
-  ];
+  const lapseSources = (grounds: Ground[]) =>
+    grounds.length
+      ? [
+          ...new Set(grounds.flatMap((ground) => accepted[ground].sources)),
+          certificate,
+        ]
+      : [];
   /** An uncertain reading that counts time after a card ended. */
   interface LapseReading {
     grounds: Ground[];
     /** Its other open points. */
     also: string[];
-    /** The years in question, and whom to ask about them. */
+    /** The years in question. */
     counts: string;
-    ask: string;
   }
-  const askAima = L('请向 AIMA 核对。', 'Check with AIMA.');
   const sentences = (...parts: string[]) =>
     parts.filter(Boolean).join(L('', ' '));
   /**
    * The conclusion (`may`) of such a reading, what AIMA accepts and leaves
-   * open, whom to ask, and what holds without that time.
+   * open, how to see what it counts, and what holds without that time.
    */
   const lapseNote = (
     may: string,
-    { grounds, also, counts, ask }: LapseReading,
+    { grounds, also, counts }: LapseReading,
     otherwise = '',
   ) => {
     const facts = grounds.map((ground) => accepted[ground]);
@@ -411,7 +419,10 @@ export function evaluatePortugal(
         `AIMA 承认${facts.map(({ text }) => text).join('，也承认')}，但没有说这段时间算不算${counts}（${pds.join('、')}）。`,
         `AIMA says ${facts.map(({ text }) => text).join(' and that ')}, but not whether that time counts toward ${counts} (${pds.join(', ')}).`,
       ),
-      ask,
+      L(
+        '可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。',
+        'You can ask any AIMA office (Loja AIMA) for a certificate of residence time (certidão de contagem de tempo), which shows the time AIMA counts.',
+      ),
       otherwise,
     );
   };
@@ -576,26 +587,10 @@ export function evaluatePortugal(
               '入籍要求的合法居留',
               'the legal residence nationality requires',
             ),
-            // The regulation has AIMA prove the years, to the registry too.
-            ask: L(
-              '入籍用的居留年限证明由 AIMA 开具，请向 AIMA 核对。',
-              'AIMA issues the proof of legal residence for nationality, so check with AIMA.',
-            ),
           };
         },
       };
     };
-    const lapseProof = (grounds: Ground[]): SourceRef[] =>
-      grounds.length
-        ? [
-            ...lapseSources(grounds),
-            { srcId: 'SRC-470', locator: 'RNP art. 19(2)(b), p34' },
-            {
-              srcId: 'SRC-820',
-              locator: 'RNP arts. 19(2)(c), 27-A(1)(c), pp7, 26',
-            },
-          ]
-        : [];
     /**
      * Trips abroad on days of counted residence from `from` up to and
      * including the filing day `d`: being here counts for legal residence
@@ -774,7 +769,7 @@ export function evaluatePortugal(
       // EU registration is not modelled (PD-140).
       met:
         now === 'yes' && !eu ? true : now === 'no' && !eu ? false : undefined,
-      sources: [...newSources, ...lapseProof(grounds)],
+      sources: [...newSources, ...lapseSources(grounds)],
     };
     const common = {
       id: 'PT-NATURALISATION' as const,
@@ -850,7 +845,7 @@ export function evaluatePortugal(
             met,
             sources: [
               ...newSources,
-              ...lapseProof(filed.grounds),
+              ...lapseSources(filed.grounds),
               // A stateless applicant proves the years with the application.
               ...(req.route === 'stateless'
                 ? [
@@ -967,7 +962,7 @@ export function evaluatePortugal(
               ...v.oldIntervalYears.sources,
               { srcId: 'SRC-121', locator: 'art. 15 n.º 1 (p12)' },
               ...v.lawInForce.sources,
-              ...lapseProof(old.grounds),
+              ...lapseSources(old.grounds),
             ],
           },
           ...(fallback ? [newCheck] : []),
@@ -1191,7 +1186,6 @@ export function evaluatePortugal(
                   '永久居留要求的持有年限',
                   'the years permanent residence requires',
                 ),
-                ask: askAima,
               },
               sureDate,
               earliest,
@@ -1552,7 +1546,6 @@ export function evaluatePortugal(
                   '欧盟长期居民要求的连续合法居留',
                   'the continuous legal residence EU long-term resident status requires',
                 ),
-                ask: askAima,
               },
               sureDate,
               earliest,

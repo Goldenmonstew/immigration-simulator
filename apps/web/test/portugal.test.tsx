@@ -1628,7 +1628,8 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 688 ||
         n === 820 ||
         n === 844 ||
-        n === 845,
+        n === 845 ||
+        n === 848,
       id,
     ).toBe(true);
   }

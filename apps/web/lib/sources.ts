@@ -965,6 +965,8 @@ export const sourceUrls: Record<string, string> = {
     'https://aima.gov.pt/pt/noticias/aima-reforca-transformacao-digital-com-novos-servicos-para-cidadaos-estrangeiros',
   'SRC-846': 'https://api.et.gr/apiFEK/2/2026/7460/pdf',
   'SRC-847': 'https://api.et.gr/apiFEK/1/2025/121/pdf',
+  'SRC-848':
+    'https://aima.gov.pt/media/pages/documents/15677172d6-1738878548/titulos-de-residencia.pdf',
   'SRC-853':
     'https://files.diariodarepublica.pt/1s/2020/03/05201/0000200013.pdf',
   'SRC-854':

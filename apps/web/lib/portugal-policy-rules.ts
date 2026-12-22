@@ -23,18 +23,15 @@ const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
 const approvedReform = portugalFull2026_11.values.ariApprovedReform.sources;
 const pendingRenewal =
   portugalFull2026_11.values.pendingRenewalCardFrom.sources;
-// Each ground on which time after a card ended may count.
+// Each ground on which time after a card ended may count, and AIMA's
+// certificate of the time it counts.
 const lapsedCard = [
   ...new Set([
     ...portugal2026_11.values.residenceRightMonths.sources,
     ...portugal2026_11.values.residenceRightExtendedUntil.sources,
     ...pendingRenewal,
   ]),
-];
-// AIMA proves the years of residence for nationality.
-const residenceProof = [
-  src('SRC-470', 'RNP art. 19(2)(b), p34'),
-  amendment('RNP arts. 19(2)(c), 27-A(1)(c), pp7, 26'),
+  src('SRC-848', 'Títulos de Residência, pergunta 7, p3'),
 ];
 function rule(
   id: keyof typeof ptConditionTitles,
@@ -93,7 +90,6 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'arts. 6, 15; LO 1/2026 art. 7'),
       src('SRC-121', 'arts. 6, 15'),
       ...lapsedCard,
-      ...residenceProof,
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
   ),
@@ -105,7 +101,6 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-120', 'art. 15 n.º 1–2 (p5, p14)'),
       src('SRC-122', 'fundamentação D.5'),
       ...lapsedCard,
-      ...residenceProof,
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-145', 'PD-433'],
   ),
