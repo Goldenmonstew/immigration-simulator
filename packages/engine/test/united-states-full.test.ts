@@ -10450,18 +10450,17 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
       },
     ],
   });
-  const explanations = (request: UsFullRequest) =>
-    (['zh-CN', 'en'] as const).map(
-      (locale) =>
-        evaluateUnitedStatesFull({
-          ...request,
-          locale,
-        }).columns[0].pathways[0].checks.find(
-          (item) => item.id === `US-${history}`,
-        )!.explanation,
+  const inBothLanguages = (request: UsFullRequest, id = history) =>
+    (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({
+        ...request,
+        locale,
+      }).columns[0].pathways[0].checks.find((item) => item.id === `US-${id}`)!,
     );
-  const cites = (request: UsFullRequest) =>
-    condition(request, history).sources.some(({ locator }) =>
+  const explanations = (request: UsFullRequest, id = history) =>
+    inBothLanguages(request, id).map(({ explanation }) => explanation);
+  const cites = (request: UsFullRequest, id = history) =>
+    condition(request, id).sources.some(({ locator }) =>
       locator.startsWith('USCIS-PM 8.O.5(B)(3)'),
     );
 
@@ -10719,4 +10718,44 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
       expect(cites(request)).toBe(false);
     }
   });
+
+  // A link saved before the question can report the trip and no unlawful
+  // departure, so the travel result itself points to the bars.
+  test.each([
+    ['INA 245', 'advance-parole', '2026-08-14', true],
+    ['INA 245', 'tps', '2026-08-14', true],
+    ['INA 245', 'advance-parole', '2026-08-13', false],
+    ['INA 245', 'nonimmigrant', '2026-08-14', false],
+    ['INA 209', 'refugee-travel-document', '2026-08-13', true],
+    ['INA 209', 'other-209', '2026-08-14', false],
+  ] as const)(
+    '%s pending travel on %s, last left %s, points to the unlawful-presence bars: %s',
+    (basis, route, leftOn, shown) => {
+      const travel = 'I485-PENDING-TRAVEL';
+      const dates = { i485FiledOn: '2026-04-06', decisionOn: '2026-11-23' };
+      const trip = (departed: string, returned: string) => ({
+        departed,
+        returned,
+        i485Travel: { route, evidence: 'cleared' as const },
+      });
+      const request: UsFullRequest = {
+        ...(basis === 'INA 245'
+          ? withAdmission(dates)
+          : { ...h, admission: { ...admission, ...dates } }),
+        trips: [trip('2026-05-01', '2026-05-08'), trip(leftOn, '2026-09-01')],
+      };
+      expect(condition(request, travel).status).toBe('MET');
+      const [zh, en] = explanations(request, travel);
+      expect(zh.includes('请在问卷填写“非法居留后离境”')).toBe(shown);
+      expect(en.includes('“Departure after unlawful presence”')).toBe(shown);
+      // The condition is named by the title the result shows for it.
+      const titles = inBothLanguages(request).map(({ title }) => title);
+      [zh, en].forEach((text, index) => {
+        expect(text.includes(`“${titles[index]}”`)).toBe(shown);
+        expect(text.includes(from)).toBe(shown && basis === 'INA 245');
+        expect(text.includes(` ${law.shortDays} `)).toBe(shown);
+      });
+      expect(cites(request, travel)).toBe(shown);
+    },
+  );
 });

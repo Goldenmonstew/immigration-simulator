@@ -78,6 +78,30 @@ export function i485PendencyChecks(
   const inWindow = (on: IsoDate) => receipt <= on && on <= decision;
   const trips = request.trips?.filter(({ departed }) => inWindow(departed));
   const travelUnknown = trips === undefined && (filed || receipt < decision);
+  // Keeping the application alive says nothing about the unlawful-presence
+  // bars, which C40 checks from another answer. Point to it for departures
+  // that count for them (SRC-311, 8 USCIS-PM O.5(B)(3)–(4)).
+  const { authorizedTravelCountsFrom: from, shortDays } =
+    v.unlawfulPresence.value;
+  const countsForBars = trips?.some(({ departed, i485Travel }) =>
+    humanitarian
+      ? i485Travel?.route === 'refugee-travel-document'
+      : (i485Travel?.route === 'advance-parole' ||
+          i485Travel?.route === 'tps') &&
+        departed >= from,
+  );
+  const [leavingZh, leavingEn] = humanitarian
+    ? ['持难民旅行证件离境', 'Leaving with a refugee travel document']
+    : [
+        `自 ${from} 起，持 advance parole 文件或 TPS 旅行许可离境`,
+        `From ${from}, leaving with an advance parole document or TPS travel authorization`,
+      ];
+  const [barsZh, barsEn] = countsForBars
+    ? [
+        `${leavingZh}也可能触发非法居留禁令。离境前非法居留超过 ${shortDays} 天的，请在问卷填写“非法居留后离境”，并另看“移民欺诈、虚称公民、非法居留及再入境”一项。`,
+        ` ${leavingEn} can also trigger the unlawful-presence bars. If you had more than ${shortDays} days of unlawful presence before leaving, complete “Departure after unlawful presence” in the questionnaire and see “Immigration fraud, false citizenship, unlawful presence and reentry” separately.`,
+      ]
+    : ['', ''];
   const events = request.admission?.i485PendingEvents?.filter(({ on }) =>
     inWindow(on),
   );
@@ -153,9 +177,12 @@ export function i485PendencyChecks(
                   ),
                 ),
               ),
-            humanitarian
-              ? s.humanitarianPendingTravel
-              : s.adjustmentPendingTravel,
+            [
+              ...(humanitarian
+                ? s.humanitarianPendingTravel
+                : s.adjustmentPendingTravel),
+              ...(countsForBars ? s.authorizedTravel : []),
+            ],
             'PD-274',
             travelUnknown
               ? [
@@ -164,12 +191,12 @@ export function i485PendencyChecks(
                 ]
               : humanitarian
                 ? [
-                    '核对每次离境的难民旅行证件或适用的 INA 209 返美依据，以及裁决前的返美记录。',
-                    'Verify the refugee travel document or applicable INA 209 return basis and the return record for each departure before adjudication.',
+                    `核对每次离境的难民旅行证件或适用的 INA 209 返美依据，以及裁决前的返美记录。${barsZh}`,
+                    `Verify the refugee travel document or applicable INA 209 return basis and the return record for each departure before adjudication.${barsEn}`,
                   ]
                 : [
-                    '逐次核对离境前获批的 Advance Parole 和合资格返美，或适用的非移民身份或 TPS 例外。若确认无适用依据，待决申请视为放弃。',
-                    'For each departure, verify prior Advance Parole and qualifying return, or an applicable nonimmigrant or TPS exception. A departure with no applicable basis abandons the pending application.',
+                    `逐次核对离境前获批的 Advance Parole 和合资格返美，或适用的非移民身份或 TPS 例外。若确认无适用依据，待决申请视为放弃。${barsZh}`,
+                    `For each departure, verify prior Advance Parole and qualifying return, or an applicable nonimmigrant or TPS exception. A departure with no applicable basis abandons the pending application.${barsEn}`,
                   ],
             'NOT_APPLICABLE',
           ),
