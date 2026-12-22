@@ -3085,7 +3085,7 @@ describe('long-term passes', () => {
         'zh-CN',
         [
           '不随每份准证申请提交',
-          '自 2027-01-01 起每年申报一次，2027 年全年可交，2028 年起在第四季度交',
+          '自 2027-01-01 起每年申报一次，2027 年全年可交，2028 年起在每年第四季度交',
           '不作为审批的决定因素',
         ],
       ],
@@ -3093,7 +3093,7 @@ describe('long-term passes', () => {
         'en',
         [
           'not part of each pass application',
-          'from 2027-01-01 a company employing Category II or III expatriates declares it once a year, at any time in 2027 and in the fourth quarter from 2028',
+          'from 2027-01-01 a company employing Category II or III expatriates declares it once a year, at any time in 2027 and in the fourth quarter of each year from 2028',
           'not meant to decide approvals',
         ],
       ],

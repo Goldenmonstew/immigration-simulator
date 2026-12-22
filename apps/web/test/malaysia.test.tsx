@@ -2208,7 +2208,7 @@ test.each([
     'en',
     [
       'Yearly company succession plan declaration for Employment Passes',
-      'at any time in 2027, and in the fourth quarter from 2028',
+      'at any time in 2027, and in the fourth quarter of each year from 2028',
       'Declared in the fourth quarter each year from',
       'No more refunds for refused Employment Pass and related applications',
       'Refund requests for refused applications not accepted from',

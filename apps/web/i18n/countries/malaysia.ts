@@ -235,7 +235,7 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.policy.change.successionPlan':
     'Yearly company succession plan declaration for Employment Passes',
   'my.policy.change.successionPlan.summary':
-    'From this date a company employing Category 2 or 3 (II or III) expatriates declares a succession plan once a year. The plan covers the company and is not part of each pass application. It can be declared at any time in {year}, and in the fourth quarter from {quarterYear}. It is not meant to decide approvals, but failing to declare on time may affect how applications are evaluated.',
+    'From this date a company employing Category 2 or 3 (II or III) expatriates declares a succession plan once a year. The plan covers the company and is not part of each pass application. It can be declared at any time in {year}, and in the fourth quarter of each year from {quarterYear}. It is not meant to decide approvals, but failing to declare on time may affect how applications are evaluated.',
   'my.policy.change.refusedRefund':
     'No more refunds for refused Employment Pass and related applications',
   'my.policy.change.refusedRefund.summary':
