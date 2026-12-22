@@ -10782,40 +10782,85 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
   });
 
   // A link saved before the question can report the trip and no unlawful
-  // departure, so the travel result itself points to the bars.
+  // departure, so the travel result itself points to the bars. Only the travel
+  // document matters, whichever provision the application is filed under.
   test.each([
-    ['INA 245', 'advance-parole', '2026-08-14', true],
-    ['INA 245', 'tps', '2026-08-14', true],
-    ['INA 245', 'advance-parole', '2026-08-13', false],
-    ['INA 245', 'nonimmigrant', '2026-08-14', false],
-    ['INA 209', 'refugee-travel-document', '2026-08-13', true],
-    ['INA 209', 'other-209', '2026-08-14', false],
+    ['INA 245', { 'advance-parole': '2026-08-14' }, 'authorized', 'MET'],
+    ['INA 245', { tps: '2026-08-14' }, 'authorized', 'MET'],
+    ['INA 245', { 'advance-parole': '2026-08-13' }, 'none', 'MET'],
+    ['INA 245', { nonimmigrant: '2026-08-14' }, 'none', 'MET'],
+    [
+      'INA 245',
+      { 'refugee-travel-document': '2026-08-13' },
+      'refugee',
+      'UNKNOWN',
+    ],
+    ['INA 209', { 'refugee-travel-document': '2026-08-13' }, 'refugee', 'MET'],
+    ['INA 209', { 'other-209': '2026-08-14' }, 'none', 'MET'],
+    ['INA 209', { 'advance-parole': '2026-08-14' }, 'authorized', 'UNKNOWN'],
+    ['INA 209', { tps: '2026-08-13' }, 'none', 'UNKNOWN'],
+    [
+      'INA 209',
+      {
+        'refugee-travel-document': '2026-08-13',
+        'advance-parole': '2026-08-14',
+      },
+      'both',
+      'UNKNOWN',
+    ],
   ] as const)(
-    '%s pending travel on %s, last left %s, points to the unlawful-presence bars: %s',
-    (basis, route, leftOn, shown) => {
+    '%s pending travel on %j points to the unlawful-presence bars for: %s',
+    (basis, documents, reminder, status) => {
       const travel = 'I485-PENDING-TRAVEL';
       const dates = { i485FiledOn: '2026-04-06', decisionOn: '2026-11-23' };
-      const trip = (departed: string, returned: string) => ({
+      const trips = Object.entries(documents).map(([route, departed]) => ({
         departed,
-        returned,
-        i485Travel: { route, evidence: 'cleared' as const },
-      });
+        returned: departed,
+        i485Travel: {
+          route: route as keyof typeof documents,
+          evidence: 'cleared' as const,
+        },
+      }));
+      // An earlier trip that never counts leaves the reminder to the others.
       const request: UsFullRequest = {
         ...(basis === 'INA 245'
           ? withAdmission(dates)
           : { ...h, admission: { ...admission, ...dates } }),
-        trips: [trip('2026-05-01', '2026-05-08'), trip(leftOn, '2026-09-01')],
+        trips: [
+          {
+            departed: '2026-05-01',
+            returned: '2026-05-08',
+            i485Travel: {
+              route: basis === 'INA 245' ? 'nonimmigrant' : 'other-209',
+              evidence: 'cleared',
+            },
+          },
+          ...trips,
+        ],
       };
-      expect(condition(request, travel).status).toBe('MET');
+      expect(condition(request, travel).status).toBe(status);
+      const shown = reminder !== 'none';
+      const refugee = reminder === 'refugee' || reminder === 'both';
+      const authorized = reminder === 'authorized' || reminder === 'both';
       const [zh, en] = explanations(request, travel);
-      expect(zh.includes('请在问卷填写“非法居留后离境”')).toBe(shown);
-      expect(en.includes('“Departure after unlawful presence”')).toBe(shown);
-      // The condition is named by the title the result shows for it.
+      expect(zh.includes('持难民旅行证件离境')).toBe(refugee);
+      expect(en.includes('leaving with a refugee travel document')).toBe(
+        refugee,
+      );
+      // One reminder, also for two documents. The condition is named by the
+      // title the result shows for it.
       const titles = inBothLanguages(request).map(({ title }) => title);
+      const questions = [
+        '“非法居留后离境”',
+        '“Departure after unlawful presence”',
+      ];
       [zh, en].forEach((text, index) => {
-        expect(text.includes(`“${titles[index]}”`)).toBe(shown);
-        expect(text.includes(from)).toBe(shown && basis === 'INA 245');
-        expect(text.includes(` ${law.shortDays} `)).toBe(shown);
+        const mentions = (part: string) => text.split(part).length - 1;
+        expect(mentions(questions[index])).toBe(shown ? 1 : 0);
+        expect(mentions(`“${titles[index]}”`)).toBe(shown ? 1 : 0);
+        expect(mentions(` ${law.shortDays} `)).toBe(shown ? 1 : 0);
+        expect(mentions(from)).toBe(authorized ? 1 : 0);
+        expect(mentions('advance parole ')).toBe(authorized ? 1 : 0);
       });
       expect(cites(request, travel)).toBe(shown);
     },

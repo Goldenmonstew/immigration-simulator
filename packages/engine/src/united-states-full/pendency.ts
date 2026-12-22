@@ -79,27 +79,35 @@ export function i485PendencyChecks(
   const trips = request.trips?.filter(({ departed }) => inWindow(departed));
   const travelUnknown = trips === undefined && (filed || receipt < decision);
   // Keeping the application alive says nothing about the unlawful-presence
-  // bars, which C40 checks from another answer. Point to it for departures
-  // that count for them (SRC-311, 8 USCIS-PM O.5(B)(3)–(4)).
+  // bars, which C40 checks from another answer. Point to it for the documents
+  // with which leaving counts (SRC-311, 8 USCIS-PM O.5(B)(3)–(4)).
   const { authorizedTravelCountsFrom: from, shortDays } =
     v.unlawfulPresence.value;
-  const countsForBars = trips?.some(({ departed, i485Travel }) =>
-    humanitarian
-      ? i485Travel?.route === 'refugee-travel-document'
-      : (i485Travel?.route === 'advance-parole' ||
-          i485Travel?.route === 'tps') &&
-        departed >= from,
-  );
-  const [leavingZh, leavingEn] = humanitarian
-    ? ['持难民旅行证件离境', 'Leaving with a refugee travel document']
-    : [
-        `自 ${from} 起，持 advance parole 文件或 TPS 旅行许可离境`,
-        `From ${from}, leaving with an advance parole document or TPS travel authorization`,
-      ];
-  const [barsZh, barsEn] = countsForBars
+  const countsForBars: [zh: string, en: string][] = [];
+  if (
+    trips?.some(
+      ({ i485Travel }) => i485Travel?.route === 'refugee-travel-document',
+    )
+  )
+    countsForBars.push([
+      '持难民旅行证件离境',
+      'leaving with a refugee travel document',
+    ]);
+  if (
+    trips?.some(
+      ({ departed, i485Travel }) =>
+        departed >= from &&
+        (i485Travel?.route === 'advance-parole' || i485Travel?.route === 'tps'),
+    )
+  )
+    countsForBars.push([
+      `自 ${from} 起持 advance parole 文件或 TPS 旅行许可离境`,
+      `leaving on or after ${from} with an advance parole document or TPS travel authorization`,
+    ]);
+  const [barsZh, barsEn] = countsForBars.length
     ? [
-        `${leavingZh}也可能触发非法居留禁令。离境前非法居留超过 ${shortDays} 天的，请在问卷填写“非法居留后离境”，并另看“移民欺诈、虚称公民、非法居留及再入境”一项。`,
-        ` ${leavingEn} can also trigger the unlawful-presence bars. If you had more than ${shortDays} days of unlawful presence before leaving, complete “Departure after unlawful presence” in the questionnaire and see “Immigration fraud, false citizenship, unlawful presence and reentry” separately.`,
+        `${countsForBars.map(([zh]) => zh).join('，或')}，也可能触发非法居留禁令。离境前非法居留超过 ${shortDays} 天的，请在问卷填写“非法居留后离境”，并另看“移民欺诈、虚称公民、非法居留及再入境”一项。`,
+        ` The unlawful-presence bars can also apply after ${countsForBars.map(([, en]) => en).join(' or ')}. If you had more than ${shortDays} days of unlawful presence before leaving, complete “Departure after unlawful presence” in the questionnaire and see “Immigration fraud, false citizenship, unlawful presence and reentry” separately.`,
       ]
     : ['', ''];
   const events = request.admission?.i485PendingEvents?.filter(({ on }) =>
@@ -181,7 +189,7 @@ export function i485PendencyChecks(
               ...(humanitarian
                 ? s.humanitarianPendingTravel
                 : s.adjustmentPendingTravel),
-              ...(countsForBars ? s.authorizedTravel : []),
+              ...(countsForBars.length ? s.authorizedTravel : []),
             ],
             'PD-274',
             travelUnknown
