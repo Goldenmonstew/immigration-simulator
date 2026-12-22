@@ -581,7 +581,7 @@ export function evaluatePortugal(req: PtRequest): PtResult {
                     { srcId: 'SRC-470', locator: 'RNP art. 27(2)(b), p42' },
                     {
                       srcId: 'SRC-820',
-                      locator: 'RNP arts. 20-A(3)(f), 27(2)(b)',
+                      locator: 'RNP arts. 20-A(3)(f), 27(2)(b), pp8, 12',
                     },
                   ]
                 : [{ srcId: 'SRC-120', locator: 'art. 6 n.º 1 (p2, p9)' }]),

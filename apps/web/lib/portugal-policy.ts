@@ -285,7 +285,8 @@ export const portugalPolicy = withPolicySources({
           ...full.nationalityRegulationFrom.sources,
           {
             srcId: 'SRC-820',
-            locator: 'RNP arts. 14, 25, 25-A, 25-B, 25-C, 56',
+            locator:
+              'RNP arts. 14, 25, 25-A, 25-B, 25-C, 56, pp4–5, 10–12, 20–21, 24–26',
           },
           ...full.nationalityInactivityMonths.sources,
         ],

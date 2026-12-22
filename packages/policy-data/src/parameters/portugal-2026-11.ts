@@ -282,26 +282,26 @@ export const portugalFull2026_11 = {
     nationalityRegulationFrom: input(
       '2027-01-01',
       nationalityRegulation,
-      'DL 234/2026 arts. 10–12',
+      'DL 234/2026 arts. 10–12, pp34–35',
     ),
     // Time to prove Portuguese once the registry finds the presumption fails.
     languageProofNoticeDays: input(
       30,
       nationalityRegulation,
-      'RNP art. 25(11)–(14)',
+      'RNP art. 25(11)–(14), p11',
     ),
     // Means are assessed over this many months before filing.
     nationalityMeansMonths: input(
       12,
       nationalityRegulation,
-      'RNP art. 25-C(4), (9)',
+      'RNP art. 25-C(4), (9), pp25–26',
     ),
     // A procedure at a standstill for longer than this for a reason
     // attributable to the applicant is declared abandoned (deserto).
     nationalityInactivityMonths: input(
       3,
       nationalityRegulation,
-      'RNP arts. 27-B(1), 32(11)',
+      'RNP arts. 27-B(1) (p27), 32(11) (p16)',
     ),
     // Stateless minors answer for crime and security from this age (RNP art.
     // 20-A(2)); the guide gives it for the criminal records to provide.

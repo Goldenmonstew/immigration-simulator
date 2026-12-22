@@ -309,7 +309,7 @@ function knowledgeChecks(
       'Portuguese language under the current law',
       [
         newLaw('art. 6(1)(c), (10), pp2–3'),
-        amendment('RNP art. 25(2), (7), (9), (11)–(14)'),
+        amendment('RNP art. 25(2), (7), (9), (11)–(14), pp10–11'),
         regulation('RNP art. 25(2)(a), (c)–(f), pp40–41'),
         ...p.basicPortuguese.sources,
       ],
@@ -323,7 +323,7 @@ function knowledgeChecks(
       'Culture, history and national symbols',
       [
         newLaw('art. 6(1)(c), p2'),
-        amendment('RNP art. 25(3)–(7)'),
+        amendment('RNP art. 25(3)–(7), p11'),
         ...transition,
       ],
       ['PD-380'],
@@ -341,7 +341,11 @@ function knowledgeChecks(
       tested(e?.civicsAccepted),
       '公民权利、义务与政治组织',
       'Civic rights, duties and political institutions',
-      [newLaw('art. 6(1)(d), p2'), amendment('RNP art. 25-A'), ...transition],
+      [
+        newLaw('art. 6(1)(d), p2'),
+        amendment('RNP art. 25-A, p24'),
+        ...transition,
+      ],
       ['PD-380'],
       ...explain(
         L(
@@ -355,7 +359,11 @@ function knowledgeChecks(
       declared,
       '民主法治庄严声明',
       'Solemn declaration on democratic rule of law',
-      [newLaw('art. 6(1)(e), p2'), amendment('RNP art. 25-B'), ...transition],
+      [
+        newLaw('art. 6(1)(e), p2'),
+        amendment('RNP art. 25-B, pp24–25'),
+        ...transition,
+      ],
       ['PD-381'],
       ...explain(
         (amended &&
@@ -492,7 +500,7 @@ function subsistence(ctx: PtFullContext, filing: IsoDate, amended: boolean) {
     'Ability to support oneself under the current law',
     [
       newLaw('art. 6(1)(i), p2'),
-      amendment('RNP art. 25-C'),
+      amendment('RNP art. 25-C, pp25–26'),
       ...p.householdWeights.sources,
       ...((amended && reference?.sources) || []),
     ],
@@ -608,7 +616,11 @@ export function naturalisation(
         regulation('arts. 18–19, 25, 27, 37, 44'),
         ...(old
           ? []
-          : [amendment('RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A')]),
+          : [
+              amendment(
+                'RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A, pp7, 12–13, 17, 26, 29–30',
+              ),
+            ]),
         src('SRC-485', 'art. 26'),
         newLaw('art. 6(11)–(12)'),
       ],
@@ -637,7 +649,10 @@ export function naturalisation(
             undefined,
             '新制考试费用',
             'New examination costs',
-            [newLaw('art. 6(1)(c)–(d)'), amendment('RNP arts. 25(6), 25-A(5)')],
+            [
+              newLaw('art. 6(1)(c)–(d)'),
+              amendment('RNP arts. 25(6), 25-A(5), pp11, 24'),
+            ],
             ['PD-380'],
             ...explain(
               L(
@@ -754,7 +769,7 @@ export function naturalisation(
                 [
                   newLaw('art. 6(3), (12), p3'),
                   ...p.statelessProcedureFrom.sources,
-                  amendment('RNP arts. 20-A, 36(1)'),
+                  amendment('RNP arts. 20-A, 36(1), pp8, 17'),
                 ],
                 ['PD-384', 'PD-440'],
                 ...explain(
@@ -792,7 +807,7 @@ export function naturalisation(
                 'Criminal bar under the current law',
                 [
                   ...p.nationalityPrisonYears.sources,
-                  amendment('RNP art. 40-B'),
+                  amendment('RNP art. 40-B, pp27–28'),
                 ],
                 ['PD-382'],
                 ...(e?.crime?.years === undefined
@@ -1005,7 +1020,7 @@ export function partnerNationality(ctx: PtFullContext) {
     [
       lawSrc(civil ? 'art. 3(3)' : 'art. 3(1)–(2)'),
       regulation('art. 14'),
-      ...(old ? [] : [amendment('RNP art. 14(1)–(2)')]),
+      ...(old ? [] : [amendment('RNP art. 14(1)–(2), p4')]),
     ],
     ['PD-399'],
     ...(old
@@ -1039,7 +1054,7 @@ export function partnerNationality(ctx: PtFullContext) {
           lawSrc(
             old ? 'art. 9(1)(b), (4), p9' : 'arts. 3(4), 6(1)(f), (14)–(16)',
           ),
-          ...(old ? [] : [amendment('RNP art. 40-B')]),
+          ...(old ? [] : [amendment('RNP art. 40-B, pp27–28')]),
         ],
         ['PD-382'],
       ),
@@ -1075,7 +1090,7 @@ export function partnerNationality(ctx: PtFullContext) {
           regulation('art. 56'),
           ...(old
             ? []
-            : [amendment('RNP arts. 56, 57(1), (3)'), ...transition]),
+            : [amendment('RNP arts. 56, 57(1), (3), pp20–22'), ...transition]),
         ],
         ['PD-399'],
         ...(old
@@ -1110,7 +1125,13 @@ export function partnerNationality(ctx: PtFullContext) {
           [
             regulation('arts. 14, 44'),
             src('SRC-483', 'Documentos necessários'),
-            ...(old ? [] : [amendment('RNP arts. 14(6), 32(4), 41(1), 42-A')]),
+            ...(old
+              ? []
+              : [
+                  amendment(
+                    'RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30',
+                  ),
+                ]),
           ],
           ['PD-399'],
           ...(old
@@ -1136,7 +1157,7 @@ export function partnerNationality(ctx: PtFullContext) {
                 'Recent statement from the Portuguese partner',
                 [
                   ...p.partnerStatementMonths.sources,
-                  ...(amended ? [amendment('RNP art. 14(5)')] : []),
+                  ...(amended ? [amendment('RNP art. 14(5), p5')] : []),
                 ],
                 ['PD-399'],
               ),

@@ -2589,7 +2589,7 @@ test.each(['zh-CN', 'en'] as const)(
         .sources,
     ).toContainEqual({
       srcId: 'SRC-820',
-      locator: 'RNP arts. 27-B(1), 32(11)',
+      locator: 'RNP arts. 27-B(1) (p27), 32(11) (p16)',
     });
     expect(html).toContain('data-source="SRC-820"');
     // Its pages did not open in the last source check.
