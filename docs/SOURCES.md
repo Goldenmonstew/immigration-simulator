@@ -484,6 +484,8 @@
 | SRC-820 | LAW | 葡萄牙 · DL 234/2026，修订国籍条例（Regulamento da Nacionalidade Portuguesa，DL 237-A/2006 附件），落实 LO 1/2026（SRC-120）；2026-12-18 公布，2027-01-01 生效（DR 1.ª série n.º 244/2026，35 页） | https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf | 2026-12-18 | 2026-12-22 | `policy-sources/2026-12-18-pt-dl-234-2026.pdf`（sha256 `e4d55c7e7597f98ec6c8c14f45200edb822daf81d9294974846f0ae3b36276f9`） | archived |
 | SRC-844 | PARLIAMENT | 葡萄牙 · 2027 年预算法，Decreto da Assembleia da República n.º 124/XVII（2026-11-24 议会通过，尚未签署、公布）：art. 354 修改 Lei 23/2007 art. 3 的投资居留 ARI 条件，art. 383 写明适用的递交日；议会公报 DAR II série-A n.º 43（XVII/2），第 147–149、164 页 | https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/147 ；https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/148 ；https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/149 ；https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164 | 2026-12-11 | 2026-12-22 | `policy-sources/2026-12-11-pt-dar-2a-43-p147.pdf`（sha256 `7739c2a75354f296fb4171d9caea80682412f80500035356ff47337aba876ceb`）；`policy-sources/2026-12-11-pt-dar-2a-43-p148.pdf`（sha256 `47b765f750a413b6607487f1335d62a39dda818964c46c9dc7d364fbef3e01ea`）；`policy-sources/2026-12-11-pt-dar-2a-43-p149.pdf`（sha256 `fe7710a804c80a0e5c6b1388c3aaec76237c7bc8d02a31929ceb2f2b3ea48938`）；`policy-sources/2026-12-11-pt-dar-2a-43-p164.pdf`（sha256 `b18cab2e570a787ce2c7ea5037dab340a09915d5cd46d5eadd1860ed4c68e914`） | archived（第 147、164 页）；todo（第 148、149 页待归档） |
 | SRC-845 | GUIDANCE | 葡萄牙 · AIMA 2026-12-18 公告《AIMA reforça transformação digital com novos serviços para cidadãos estrangeiros》：居留卡到期后六个月内，或续期办理期间，在葡萄牙境内继续有效 | https://aima.gov.pt/pt/noticias/aima-reforca-transformacao-digital-com-novos-servicos-para-cidadaos-estrangeiros | 2026-12-18 | 2026-12-22 | 待归档，建议文件名 2026-12-18-pt-aima-titulo-digital.html | todo（网页待归档，归档后补 SHA-256）；dynamic（服务器不发送中间证书，脚本无法校验 TLS，需在浏览器中核对） |
+| SRC-853 | LAW | 葡萄牙 · 过期证件的延期：DL 10-A/2020 art. 16（2020-03-13 原文，DR 1.ª série n.º 52/2020 suplemento，12 页）；最后一次改动 DL 41-A/2024 art. 2（DR 1.ª série n.º 124/2024 suplemento，6 页） | https://files.diariodarepublica.pt/1s/2020/03/05201/0000200013.pdf ；https://files.diariodarepublica.pt/1s/2024/06/12401/0000200007.pdf | 2020-03-13；2024-06-28 | 2026-12-22（在线核对原文） | 待归档，建议文件名 2020-03-13-pt-dl-10-a-2020.pdf（1,170,651 字节，sha256 `e9bbbad6b6f046599ea6275b393c0a7e169f618b05ae25388b22e7aa41e51b51`）、2024-06-28-pt-dl-41-a-2024.pdf（134,279 字节，sha256 `05eae92a1ee87bb7a856753b50ff3a203f478177cab77ea80d43e7e499668891`） | todo |
+| SRC-854 | LAW | 葡萄牙 · 南部中央行政法院（TCA Sul）2025-09-11 判决，Processo 39043/24.1BELSB：入籍案的申请人持依 DL 10-A/2020、DL 85-B/2025 延期的居留许可，属合法居留 | https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/d1a422f46a90bcb380258d060050df39?OpenDocument | 2025-09-11 | 2026-12-22（在线核对原文） | 待归档，建议文件名 2025-09-11-pt-tcas-39043-24-1belsb.html | todo |
 | SRC-550 | GUIDANCE | 希腊移民与庇护部第 1 号通函（2026 年，文号 72019/21.04.2026，ΑΔΑ ΨΣΙ746ΜΔΨΟ-ΔΧΜ），Β.5 投资者永久居留第 100 条的适用：说明 6 旧门槛投资首次申请（pp8–9），附件门槛与完成期限表（pp24–25） | https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2026-04-21 | 2026-11-29 | `policy-sources/2026-04-21-gr-migration-circular1-2026-golden.pdf`（sha256 `5cde3b5b9321246b11c50d9d94531007907558c4a0e0b615fc33594d49ce1c70`） | archived |
 | SRC-665 | GUIDANCE | 希腊移民与庇护部部长文件 186958/1.4.2022（ΑΔΑ ΡΡ1Ι46ΜΔΨΟ-ΓΣΘ），俄罗斯联邦与白俄罗斯公民按 ν. 4251/2014 第 16、20Β 条的居留申请：解除续期暂停，维持新申请的递交与批准暂停（含家属与投资认证）及其例外 | https://diavgeia.gov.gr/doc/%CE%A1%CE%A11%CE%9946%CE%9C%CE%94%CE%A8%CE%9F-%CE%93%CE%A3%CE%98 （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2022-04-01 | 2026-11-29 | `policy-sources/2022-04-01-gr-migration-ru-by-suspension-186958.pdf`（sha256 `712103f90d0db49dc2cefb1964f50b1c71cf0f2c92dcb5436a3c73045bb6e147`） | archived |
 | SRC-666 | GUIDANCE | 希腊移民与庇护部文件 265272/25.10.2024，第 I 点（pp1–2）为投资者未成年子女入境与生物信息，第 II 点（p2）为律师出具登记、产权、负担与争议的证明 | https://migration.gov.gr/wp-content/uploads/2025/03/2024.10.25_%CE%91%CE%9B%CE%9B%CE%91%CE%93%CE%95%CE%A3-%CE%93%CE%93_%CE%95%CE%B9%CE%B4%CE%B9%CE%BA%CF%8C%CF%84%CE%B5%CF%81%CE%B1-%CE%98%CE%AD%CE%BC%CE%B1%CF%84%CE%B1-%CE%95%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%B9%CE%BA%CF%8E%CE%BD-%CE%91%CE%B4%CE%B5%CE%B9%CF%8E%CE%BD-%CE%94%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82.pdf | 2024-10-25 | 2026-12-01 | `policy-sources/2024-10-25-gr-migration-investor-evidence-265272.pdf`（sha256 `e8b5639a8bb417543c505bcf60abf64286261def4a4c1342c8c6a6e76a01871d`） | archived |
@@ -1763,7 +1765,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 ## SRC-126 AIMA 页面
 
 - ARI 页 `Reagrupamento Familiar` 段明确允许家属与投资人同时递交，家属的授予取决于投资人主案获批。同名材料小节分列 `fora de Território Nacional` 与 `familiar em Território Nacional` 两条渠道。
-- ARI 页面：第 1 年停留不少于 7 天，"nos anos subsequentes"（此后各年）不少于 14 天；这是简写，AIMA 常见问题第 24 问与 SRC-124 art. 65-C 都写每个 2 年期 14 天，试点按 2 年期计（PD-148）；同页写明符合 art. 80 的持有人获发投资类永久居留（Autorização de Residência para Atividade de Investimento Permanente），不适用因出境注销的规定（引 DR 84/2007 art. 65-K）；另写 ARI 自证件签发日起有效 2 年。永久居留页面：持临时居留许可至少 5 年，证件 5 年换发。ERLD 页面：申请前紧邻 5 年合法、不间断居留。《Direito de Residência》：非欧盟国民的居留权在居留卡到期后 6 个月内仍然保留（引 DR 84/2007 art. 63 n.º 14）；2025-06-30 前到期的卡另延至 2026-04-15（PD-145）。
+- ARI 页面：第 1 年停留不少于 7 天，"nos anos subsequentes"（此后各年）不少于 14 天；这是简写，AIMA 常见问题第 24 问与 SRC-124 art. 65-C 都写每个 2 年期 14 天，试点按 2 年期计（PD-148）；同页写明符合 art. 80 的持有人获发投资类永久居留（Autorização de Residência para Atividade de Investimento Permanente），不适用因出境注销的规定（引 DR 84/2007 art. 65-K）；另写 ARI 自证件签发日起有效 2 年。永久居留页面：持临时居留许可至少 5 年，证件 5 年换发。ERLD 页面：申请前紧邻 5 年合法、不间断居留。《Direito de Residência》：非欧盟国民的居留权在居留卡到期后 6 个月内仍然保留（引 DR 84/2007 art. 63 n.º 14）；2025-06-30 及以前到期的卡从 2025-10-15 起再算 6 个月，保持到 2026-04-15。这两个期限写给还没有申请续期的人，已申请的随身带过期卡和续期回执。没有说这段时间算不算居留年限（PD-145）。
 - AIMA《Perguntas frequentes – Autorização de Residência para Investimento (ARI)》已在 SRC-481 归档。[ARI 官方常见问题](https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari) 第 24 问列第 1 年 7 天、此后每个 2 年期 14 天，与 art. 65-C 一致。
 
 ## SRC-127 葡萄牙政府关于新国籍法的说明
@@ -3449,7 +3451,7 @@ arts. 1–4（p1）：程序由 AIMA 主管，依申请或依职权启动；art.
 
 ## SRC-546 葡萄牙 · DL 85-B/2025，过期居留许可的效力延长与续期缴费凭证
 
-art. 2(1)（p2）：有效期在 2020-02-22 至 2025-06-30 之间届满的居留许可，按原样接受至 2025-10-15；art. 2(2)（p2）：2025-10-15 之后，凭 AIMA 签发的续期缴费凭证（comprovativo do pagamento do pedido da respetiva renovação）接受，凭证自签发起 180 天有效；art. 3（p2）：公布次日生效，即 2025-07-01。本法是过渡安排，没有修改 Lei 23/2007 art. 78(7) 的续期回执 60 天（SRC-123，Lei 18/2022 重新公布 p67；Lei 62/2026 art. 4 未改该款）。
+art. 2(1)（p2）：有效期在 2020-02-22 至 2025-06-30 之间届满的居留许可，按原样接受至 2025-10-15；art. 2(2)（p2）：2025-10-15 之后，凭 AIMA 签发的续期缴费凭证（comprovativo do pagamento do pedido da respetiva renovação）接受，凭证自签发起 180 天有效；art. 3（p2）：公布次日生效，即 2025-07-01。本法是过渡安排，没有修改 Lei 23/2007 art. 78(7) 的续期回执 60 天（SRC-123，Lei 18/2022 重新公布 p67；Lei 62/2026 art. 4 未改该款）。序言（p1）说明 DL 10-A/2020（SRC-853）起“sucessivamente prorrogado”，这次是“prorrogação automática da validade dos documentos entretanto caducados”；没有说延期的时间算不算居留年限（PD-145）。居留权保持到 2026-04-15 是 AIMA 按 art. 2(1) 的止日加 6 个月说明的（SRC-126）。
 
 - `policy-sources/2025-06-30-pt-dl-85-b-2025.pdf` → <https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf>
 
@@ -3485,10 +3487,21 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 
 ## SRC-845 葡萄牙 · AIMA 关于居留卡在续期期间有效的说明
 
-《AIMA reforça transformação digital com novos serviços para cidadãos estrangeiros》（2026-12-18），"Título de residência digital já disponível na aplicação gov.pt" 一节："os títulos de residência mantêm a sua validade em território nacional durante os seis meses seguintes à caducidade ou enquanto decorre o respetivo processo de renovação"。
+《AIMA reforça transformação digital com novos serviços para cidadãos estrangeiros》（2026-12-18），"Título de residência digital já disponível na aplicação gov.pt" 一节："os títulos de residência mantêm a sua validade em território nacional durante os seis meses seguintes à caducidade ou enquanto decorre o respetivo processo de renovação, assegurando a continuidade da comprovação da situação de residência legal"。
 
 - 到期后六个月与 SRC-126《Direito de Residência》、DR 84/2007 art. 63 n.º 14（SRC-125）一致；"续期办理期间"是新写明的。
 - 没有引用法条，没有说这段时间算不算 Lei 23/2007 art. 80 的持有年限，也没有提续期回执（art. 78 n.º 7）和 DL 85-B/2025 的缴费凭证（PD-145、PD-433）。只说葡萄牙境内；同文写明数字居留卡不能代替实体卡用于国际旅行。
+
+## SRC-853 葡萄牙 · 过期证件的延期（DL 10-A/2020 art. 16）
+
+- DL 10-A/2020 art. 16（p7）：n.º 1 公共机关"aceitam, para todos os efeitos legais, a exibição de documentos suscetíveis de renovação"，指施行日起或之前 15 天内到期的证件；n.º 2 居留证件与签证"são aceites, nos mesmos termos, até 30 de junho de 2020"。
+- DL 41-A/2024 art. 2（p2）改 art. 16 n.º 8–9：居留证件与签证接受至 2025-06-30，此后凭续期预约的证明继续接受。
+- 中间各次改动的止日：2020-10-30（DL 22/2020，公报 1.ª série n.º 95-A/2020，整期 PDF p6）、2021-03-31（DL 87-A/2020）、2021-12-31（DL 22-A/2021）、2022-03-31（DL 119-A/2021）、2022-06-30（DL 23-A/2022）、2022-12-31（DL 42-A/2022）、2023-12-31（DL 90/2022）、2024-06-30（DL 109/2023）。DL 22/2020 核对了公报，其余见南部中央行政法院判决里的引文（<https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/07740509ba39aeac802589ad00338028>，DL 109/2023 见 <https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/cdc0dde6265e0d8580258bbf00469d0d>），前后没有断开。之后由 DL 85-B/2025 接上（SRC-546）。
+- 写的是接受出示过期证件，没有说这段时间算不算居留年限（PD-145）。
+
+## SRC-854 葡萄牙 · 南部中央行政法院判决（Processo 39043/24.1BELSB）
+
+法律理由第 4.1 点：申请人的居留许可依 DL 10-A/2020 art. 16 n.º 8–9 和 DL 85-B/2025 art. 2"mantém a sua validade"，所以"tem a sua permanência regularizada em Portugal"、"residindo legalmente em Portugal"。争点是能否用紧急程序催办入籍，没有判居留年限怎么算（PD-145）。网页按月、日、年写判决日期（09/11/2025）。
 
 ## SRC-600 澳大利亚 · F2026L01607，onshore application charge
 
