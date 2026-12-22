@@ -316,6 +316,11 @@
 | SRC-317 | LAW | 领馆办理费用 | https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=22.1 | 见各快照 | 2026-11-23 | `policy-sources/2026-11-19-us-ecfr-22cfr22.1.xml`（sha256 `e92313c52e721dac29b32ad4c78ccbcf699ffdbc650a2048249fecd351fb7eea`） | archived |
 | SRC-318 | LAW | EB-5 费用与 I-829 家属递交最终规则（91 FR 61940–61985，FR Doc. 2026-20016） | https://www.federalregister.gov/documents/full_text/text/2026/09/30/2026-20016.txt ；https://www.govinfo.gov/content/pkg/FR-2026-09-30/pdf/2026-20016.pdf | 2026-09-30 公布，2026-11-30 生效 | 2026-11-23；PDF 2026-12-01 | `policy-sources/2026-09-30-us-fr-2026-20016-eb5-fee-rule.txt`（sha256 `73ff337ef7f191dd493189a2e10cbc8f616944a43cac6fe1c154cd5de79b823c`）；`policy-sources/2026-09-30-us-fr-2026-20016-eb5-fee-rule.pdf`（sha256 `1c781b86544ba568733eb878c7e85d5b50dc615c8f7c272a63572e31bf6766ca`） | archived |
 | SRC-319 | LAW | H.R. 1 基准费率、FY2027 调整与假释费触发规则 | https://www.federalregister.gov/documents/full_text/html/2026/04/29/2026-08333.html ； https://www.federalregister.gov/documents/full_text/html/2026/10/01/2026-20187.html ； https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html | 见各快照 | 2026-12-01 | `policy-sources/2026-04-29-us-fr-2026-08333-hr1-fees.html`（sha256 `aa3d9488dd2a18e8be0a744ce76ca70018aa6e83dfcff7f4a6cd3312e1b7c4d1`）；`policy-sources/2026-10-01-us-fr-2026-20187-hr1-fees-fy2027.html`（sha256 `6343c4f3d3e4fb214b699481522ca489b84e896b91c395a829d8acc30195d4dd`）；`policy-sources/2026-12-01-us-fr-2025-19564-parole-fee.html`（sha256 `2b0df863d650c530014eceba05e744971b365d1337c49e01f8f5a2a64f8896a0`） | archived |
+| SRC-835 | POLICY | CDC 埃博拉入境暂停命令（2026-12-10 签发，91 FR 82244–82250，FR Doc. 2026-25288）：按 42 U.S.C. 265、268 与 42 CFR 71.40，21 天内到过刚果（金）、南苏丹或乌干达的人暂停入境 30 天，永久居民在内 | https://www.govinfo.gov/content/pkg/FR-2026-12-14/pdf/2026-25288.pdf | 2026-12-14（公布）；2026-12-10 生效 | 2026-12-22 | `policy-sources/2026-12-14-us-fr-2026-25288.pdf`（sha256 `43f1297a59381b879a08bcdf6713bf8b7a4bcd1ad981adb2a9e17a3e5fb80381`） | archived |
+| SRC-836 | POLICY | Executive Order 14442（2026-12-09 签署，91 FR 82959–82960，FR Doc. 2026-25588），领事官审理签证时须考虑的事项，以及 USCIS 调整 INA 103(a)(3)、245(a) 指引的要求 | https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25588.pdf | 2026-12-15（公布）；2026-12-09 签署 | 2026-12-22 | `policy-sources/2026-12-15-us-fr-2026-25588.pdf`（sha256 `9f686d0004dd66ea305b41bfe234c8b086779733e1bfdc2cb1fa035de633c904`） | archived |
+| SRC-837 | GUIDANCE | USCIS Policy Alert PA-2026-19：Change of Address Requirements for Aliens in the United States（1 USCIS-PM A.10） | https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf | 2026-12-09（发布）；2027-01-08 生效 | 2026-12-22 | `policy-sources/2026-12-09-us-pa-change-of-address.pdf`（sha256 `53ed438d128f23a7e6ddc1927dac410fbca645e3972b2254c5798b3bd17726b8`） | archived |
+| SRC-838 | GUIDANCE | USCIS Policy Alert PA-2026-18：Special Immigrant Juvenile Adjustment of Status（7 USCIS-PM F.7） | https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261120-SIJAdjustment.pdf | 2026-11-20（发布即生效） | 2026-12-22 | `policy-sources/2026-11-20-us-pa-sij-adjustment.pdf`（sha256 `ec4e560fcadf225f5fe39b18847fa09ef862e4f5cc238afcf59ae0f8c71f8f2a`） | archived |
+| SRC-839 | POLICY | DHS 拟议规则 EB-5 Reform and Integrity Act of 2022; Ensuring the Integrity of the EB-5 Program（91 FR 40676–40802，FR Doc. 2026-13392），尚未定案 | https://www.govinfo.gov/content/pkg/FR-2026-07-02/pdf/2026-13392.pdf | 2026-07-02（公布）；意见截止 2026-08-31 | 2026-12-22 | `policy-sources/2026-07-02-us-fr-2026-13392.pdf`（sha256 `b66ac1ff763a5df43600ff04849c3842750db75272211e2254309f435d81e63f`） | archived |
 | SRC-320 | LAW | BOE · LO 4/2000，外国人组织法 | https://www.boe.es/buscar/act.php?id=BOE-A-2000-544 | 各文书版本见原件 | 2026-11-23 | `policy-sources/2026-11-23-es-lo4-2000.html`（sha256 `f19cbf7f1ceb94fe9ec699240b41afe1ee65f7ff90382c6eece43feaee1e99b2`） | archived |
 | SRC-321 | LAW | BOE · RD 1004/2015，入籍程序条例 | https://www.boe.es/eli/es/rd/2015/11/06/1004/con | 各文书版本见原件 | 2026-12-01 | `policy-sources/2026-12-01-es-rd1004.html`（sha256 `1231d59cab5c6daffbec8ce2d2a922d0dcac4b69672916a52bbe600ffec2dc4f`） | archived |
 | SRC-322 | LAW | BOE · Orden JUS/1625/2016，入籍办理及附件；BOE · Resolución 7/11/2022，考试豁免表 | https://www.boe.es/eli/es/o/2016/09/30/jus1625/con ；https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-19664 | 各文书版本见原件 | 2026-11-23；部分快照 2026-12-01 | `policy-sources/2026-12-01-es-orden-jus1625.html`（sha256 `9bec1fd4e10cad24cbf3f11300f67d7587af83e86d503bd2693954afbbce126b`）；`policy-sources/2026-11-23-es-orden-dispensa.html`（sha256 `a41530c0371f394314885c367e367b56d3732c03e25d9985e71726c0d4818edd`） | archived |
@@ -1392,6 +1397,8 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - N-400 填表说明 2026-12-21 刷新（任务 248）为 `2026-12-01-us-n400instr.pdf`（565,935 字节，PDF 生成日 2026-12-01）：新版次 01/30/26 由 29 页增至 31 页，表格新增父母、兄弟姐妹、过去 5 年的电话与 10 年的电邮等栏，子女一节改为列出全部子女，删去 Early Filing Calculator 一句。所引各段文字未变，只是页码由 01/20/25 版的 p8、p8、p18 改为 pp7–8、p9、pp20–21（实际居住表里 "Part 8." 改为 "Part 10."），p3 提前递交不变。此前版本：`2026-11-21-us-n400instr.pdf`（edition 01/20/25，sha256 `26fd4c556eb7c75b13cbc3e864f18773ab390c9827b0a1a34d23090cd00089d2`）。
 - I-829 表格页：Where to File 只列邮寄地址（Dallas Lockbox）；`Forms Available to File Online` 列有 I-751、没有 I-829，即 I-829 只能纸质递交，USCIS 只在工作日收纸质件（SRC-081 Vol 1 Part B Ch 6(E)）。
 - I-829 表格页 `Edition Date`：公布 11/30/26 版，2027-01-04 起只接受该版，过渡期也可使用 01/20/25 版。相关资讯中的 36 个月延长指 I-90 绿卡续卡收据。
+- I-829 表格页 2026-12-22 再核对（Last Reviewed 2026-12-01）：11/30/26 版、2027-01-04 起只收新版、此前也可用 01/20/25 版，与参数 `i829FormEdition` 一致。
+- N-400 表格页 <https://www.uscis.gov/n-400>（Last Reviewed 2026-12-17，约 118,157 字节，待归档）：页首提示与 `Edition Date` 写明，2026-12-17 公布 01/30/26 版，2027-01-19 起只收这一版，此前也可用 01/20/25 版；2027-01-19 及以后网上递交或盖邮戳的旧版一律拒收。参数 `n400FormEdition`。
 - [Forms Available to File Online，Upload Completed PDF Online，Form I-485](https://www.uscis.gov/file-online/forms-available-to-file-online) 分列可单独网申的亲属、职业和 VAWA 类别，以及可同包网申的 I-130、I-140。I-130 同包需律师或获认可的代表，I-140 同包另允许符合条件的自请人。VAWA 可在 I-360 已递交后单独网申 I-485。清单未列难民／庇护、SIJ 或 EB-5 类 I-485。Form N-400 栏规定申请减费或免缴费的用纸申。I-751 栏列 PDF 网申，I-912 栏亦列可与 I-751 一并上传。
 - `Forms Available to File Online` 2026-12-11 刷新（任务 216）为 `2026-12-07-us-forms-file-online.html`（Last Reviewed 12/07/2026，128,998 字节）：小节标题 "Fill Out Form Online" 改为 "Fill Out and File a Form Online Using a Guided Workflow"，I-765 网申类别增 (c)(5) J-2 与 (c)(9) 按第245条调整身份的申请人，另改 I-131 一句措辞并写出 FRTF 全称。N-400 网申（减费或免缴仍须纸申）、I-485 与 I-751 上传 PDF 网申、I-829 只能纸质递交均未变。此前版本：`2026-11-21-us-forms-file-online.html`（Last Reviewed 10/07/2026，sha256 `1bf0c520ff939f93e908be8cbe1d0bc4ebd66f063c1f2ba03d75a9f36c284f3e`）。
 - `International Travel as a Permanent Resident`：离境超过 1 年须有回美证，回美证有效期 2 年；在外超过 2 年可考虑申请返美居民签证 SB-1。
@@ -2007,6 +2014,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 - I-864 Instructions p3 的 Other Applicants Not Required to Submit Form I-864 items 1–2 列出无适用亲属申请人／持股人、自行递交 I-140 及 I-526／I-526E 的不适用情形。pp8、14 的服役收入门槛只适用担保人请愿的配偶或未婚未满 21 岁子女（INA §101(b)(1)，8 U.S.C. §1183a(f)(3)）。p16 载资产补足倍数。
 
 - 8 CFR §213a.2(a)(1)(v)(A) 的通常收入规则使用正式提出移民签证或调整申请时适用的 Poverty Guidelines 及当年预计收入。另见 §213a.2(a)(1)(v)(B) 个案补证后重核收入的规则、§213a.2(c)(1) 的主担保人资格。 [8 CFR §213a.2(a)(1)(v)](https://www.ecfr.gov/current/title-8/section-213a.2#p-213a.2(a)(1)(v))
+- 8 CFR §213a.1 的 `Federal poverty line` 定义：HHS 新指引在 Federal Register 刊出后，USCIS 与领馆从刊出日之后第二个月的第一天起改用。2026 年版 2026-01-15 刊出、2026-03-01 起用，与 I-864P 一致。2026-12-22 用 Federal Register API 检索（含当天待刊文件），还没有 2027 年公告；即使当月刊出，也要到 2027-02-01 才换表，所以 2026 年表至少用到 2027-01-31（参数 `poverty.i864Through`）。新公告刊出后按刊出日再延。
 
 任务 150（2026-11-29）刷新快照，此前版本：`2026-11-23-us-usc-8usc1183a.html`。uscode.house.gov 页面新增 Chapter／Subchapter／Part 面包屑导航，版本行由 Public Law 119-142（2026-11-10）变为 119-149（2026-11-23）；所引条文、注释与修订记录的文字逐段比对无变化，规则不受影响。
 
@@ -2014,6 +2022,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 
 - `policy-sources/2026-01-15-us-fr-2026-00755-hhs-poverty.txt` → <https://www.federalregister.gov/documents/full_text/text/2026/01/15/2026-00755.txt>
 - `policy-sources/2026-11-23-us-i864p.html` → <https://www.uscis.gov/i-864p>
+- 91 FR 1797 SUMMARY 与 DATES：每年按上一自然年的物价更新，2026 年版 2026-01-13 生效，比刊出早两天。HHS 说明页 <https://aspe.hhs.gov/topics/poverty-economic-mobility/poverty-guidelines/frequently-asked-questions-related-poverty-guidelines-poverty>（约 75,003 字节，待归档）写明每年 1 月、在 BLS 公布上年 12 月 CPI 之后发布，发布后即可使用，具体项目另定生效日的除外。费用减免没有 I-864 的换表缓冲（SRC-316），所以 2026 年表只确认用到 2026-12-31（参数 `poverty.feeReliefThrough`）。
 
 ## SRC-305 PERM 工作及招聘、工资、支付能力
 
@@ -2042,6 +2051,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 - `policy-sources/2026-11-23-us-i526einstr.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/i-526einstr.pdf>
 - I-526 Instructions p9 Item 5 允许以有依据的商业计划证明将创造合资格岗位。INA §203(b)(5)(A)(i) 规定预计持续投资期。
 - [I-526](https://www.uscis.gov/i-526) 与 [I-526E](https://www.uscis.gov/i-526e) 的 *Where to File* 指向邮寄地址，SRC-082 网申清单未列两表。
+- USCIS「About the EB-5 Visa Classification」页 <https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification>（Last Reviewed 2026-11-30，约 95,302 字节，待归档）：投资额表只列到 2022-03-15 及以后递交的一档；写明以后按 CPI-U 自 2022-03-15 起的变化调整，首次调整适用于 2027-01-01 及以后递交的请愿。基期与法条不同，见 PD-264。
 
 ## SRC-308 Gold Card 行政令与 I-140G
 
@@ -2188,6 +2198,7 @@ Form I-485 Part 9 Item 56 列出的境内调整公共负担豁免类别如下。
 - `policy-sources/2026-11-30-us-g1055.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/g-1055.pdf>
 - `policy-sources/2026-11-23-us-i912instr.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf>。快照是 07/22/25 版。USCIS 已换成 12/03/26 版（12 页，495,933 字节，sha256 `1428f611441c0ff5d7b465306941001e0b7e096e29f6543c1439c55dda7a8316`，表格有效期至 12/31/2029），待归档。2026-12-22 逐字比对两版：适用表格（Forms Eligible for Fee Waiver，pp1–2）、资检福利（Part 4，pp5–6）、收入不超过贫困线 150%（Part 5，pp6–9）、经济困难（Part 6，pp9–10）的条件和页码都没变；改动只在收入一项改称 adjusted gross income、网址写法、依据条文与隐私声明。
 - `policy-sources/2026-11-19-us-ecfr-8cfr-part106.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106>
+- 费用减免与 N-400 减费用哪天的贫困线：8 CFR 106.1(f)(4) 指 HHS 在 Federal Register 更新的指引，106.3(a)(1)(ii) 写按递交时（"at the time of filing"），106.2(b)(3)(ii) 的 N-400 减费引用同一指引，都没有写延后换表。I-912 说明 12/03/26 版 p6、N-400 说明 01/30/26 版 p27（SRC-082）同样写按递交时。
 - G-1055 edition 11/30/26 p32 的 N-336 行列明适格 I-912 豁免为 USD 0。
 - 新版物理页码：p2 USCIS Immigrant Fee，pp2–3 区域中心 Integrity Fund 年费（按财政年度），p4 G-325R，p6 I-90，p10 I-130／I-131A，p11 I-140，pp16–18 I-485，p18 I-526／I-526E（含首次递交的诚信基金费及修订费），p19 I-527，p24 I-751，p27 I-829，pp29–30 I-907，p32 N-336／N-400，p42 起 Appendix B。申请费生效日与邮戳见 SRC-318 DATES。此前版本：`2026-11-23-us-g1055.pdf`（edition 11/19/26）。
 
@@ -2219,6 +2230,37 @@ Form I-485 Part 9 Item 56 列出的境内调整公共负担豁免类别如下。
 - SRC-312 使用 USCIS 与联邦法规快照确认体检和疫苗要求。CDC 技术指引的独立原始抓取受阻，个别年龄／剂量交医师核对。
 - SRC-314 的 7 USCIS-PM L.2(B) 与 M.2(A) 在裁决时核对一年实际在美。SRC-315 的 12 USCIS-PM I.3 表将二战指定期列至 1946-12-31。
 - SRC-316 的 G-1055（11/19/26，物理页码）：p2 USCIS Immigrant Fee，p4 G-325R，p5 I-90，p9 I-130 / I-131A，p10 I-140，pp15–16 I-485，p17 I-526 / I-526E，p22 I-751，p26 I-829，pp27–28 I-907，p30 N-336 / N-400，Appendix B 为 I-131 与口岸假释费。N-336 明列纸申及网申两种金额。SRC-318 最终规则将 EB-5 新费应用于生效日及之后邮戳件。SRC-319 91 FR 62541–62542 区分庇护续期工卡加收费与假释／TPS 续期加收费，二者在该次调整均未上涨。
+
+## SRC-835 CDC 埃博拉入境暂停命令
+
+- `policy-sources/2026-12-14-us-fr-2026-25288.pdf` → <https://www.govinfo.gov/content/pkg/FR-2026-12-14/pdf/2026-25288.pdf>
+- PDF 共 7 页，物理页 p<N> 对应 91 FR 82243+N。
+- 对象（II，p3）：21 天内离开或身处刚果（金）、乌干达、南苏丹的人，不看国籍，永久居民在内。p2 对意见的答复写明按启程赴美前的 21 天算。例外（II，p3）：美国公民与国民；美军、海外美国政府人员及相关人员、配偶子女（须有保证）；海关官员经主管批准的个案例外；CDC 经公共卫生评估给予的例外。
+- 期限（SUMMARY、DATES，p1；V，p7）：2026-12-10 17:00 EST 起 30 天，到 2027-01-09 16:59 EST。SUMMARY 把截止年份误印为 2026，"Saturday, January 9" 与 30 天都对应 2027 年。
+- 沿革（p1）：首道命令 2026-05-18 签发，05-22 修订后不再豁免永久居民，06-21、07-13、08-12、09-11、10-11、11-10、12-10 各续一次。CDC 命令页 <https://www.cdc.gov/port-health/legal-authorities/evdorder.html> 列出历次命令，可查有没有续期。
+- 引擎只在返美审查（C20）与领馆程序的入境暂停（ENTRY-SUSPENSION）加提示，不参与判断。参数 `cdcEntryOrder`，见 PD-685。
+
+## SRC-836 Executive Order 14442
+
+- `policy-sources/2026-12-15-us-fr-2026-25588.pdf` → <https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25588.pdf>
+- PDF 共 2 页，p1 = 91 FR 82959。§3(a)（p1）：审理赴美签证时，领事官考虑申请人有无实施、煽动、教唆、威胁，或以其他方式鼓励、主张、认可、支持所列八类行为或观点。§3(b)（p2）：审理移民签证时，考虑申请人是否对美国的公民、文化、政府、机构或建国原则抱有敌意（animus）。§4（p2）：USCIS 在符合现行法律的范围内，按本令目标调整 INA 103(a)(3)、245(a) 的指引。
+- 2026-12-22 查 USCIS 政策手册更新页、备忘录页与新闻页，没有落实 §4 的指引。国务院 travel.state.gov 与 fam.state.gov 打不开，§3 的执行办法未能核对。
+
+## SRC-837 USCIS 地址变更指引 PA-2026-19
+
+- `policy-sources/2026-12-09-us-pa-change-of-address.pdf` → <https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf>
+- PDF 共 7 页，pp4–7 是 1 USCIS-PM A.10 的新文本，2027-01-08 生效。A.10(D)（p7）：USCIS 只认申请人按规定方式直接提供的地址；从邮局（USPS）等其他机构收到的改址通知，不用来寄信、更新系统，也不算履行向 USCIS 报备的义务。A.10(A)–(C)（pp4–6）：网上（USCIS 账户、E-COA）或邮寄 AR-11 报备，搬家后 10 天内。罚则（p1 脚注 4）与参数 `address` 一致。
+
+## SRC-838 USCIS 特殊移民青少年调整身份指引 PA-2026-18
+
+- `policy-sources/2026-11-20-us-pa-sij-adjustment.pdf` → <https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261120-SIJAdjustment.pdf>
+- PDF 共 4 页，发布即生效，适用于待决及之后递交的申请（p1）。pp1–2：依 SIJ 调整身份的，除满足其他条件外，也须获有利裁量。C35 对 INA 245 的调整一律核对裁量，结论不变，只补出处。
+
+## SRC-839 EB-5 拟议规则（2026-07-02）
+
+- `policy-sources/2026-07-02-us-fr-2026-13392.pdf` → <https://www.govinfo.gov/content/pkg/FR-2026-07-02/pdf/2026-13392.pdf>
+- PDF 共 127 页，物理页 p<N> 对应 91 FR 40675+N。p27（40702）脚注 57：投资额 2027-01-01 起按 CPI-U 自 2022-01-01 至调整日的变化自动调整，DHS 定案时再决定是否写入调整后的数额。p28（40703）：向下取整到 5 万美元，在 Federal Register 公布，USCIS 网站同时更新；TEA 与基建为标准额的 75%。
+- 拟议规则没有生效，不作规则依据，只用于 PD-264。
 
 ## SRC-320 BOE · LO 4/2000，外国人组织法
 
