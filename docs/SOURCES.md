@@ -2186,7 +2186,7 @@ Form I-485 Part 9 Item 56 列出的境内调整公共负担豁免类别如下。
 ## SRC-316 USCIS 费用与减免表
 
 - `policy-sources/2026-11-30-us-g1055.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/g-1055.pdf>
-- `policy-sources/2026-11-23-us-i912instr.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf>
+- `policy-sources/2026-11-23-us-i912instr.pdf` → <https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf>。快照是 07/22/25 版。USCIS 已换成 12/03/26 版（12 页，495,933 字节，sha256 `1428f611441c0ff5d7b465306941001e0b7e096e29f6543c1439c55dda7a8316`，表格有效期至 12/31/2029），待归档。2026-12-22 逐字比对两版：适用表格（Forms Eligible for Fee Waiver，pp1–2）、资检福利（Part 4，pp5–6）、收入不超过贫困线 150%（Part 5，pp6–9）、经济困难（Part 6，pp9–10）的条件和页码都没变；改动只在收入一项改称 adjusted gross income、网址写法、依据条文与隐私声明。
 - `policy-sources/2026-11-19-us-ecfr-8cfr-part106.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106>
 - G-1055 edition 11/30/26 p32 的 N-336 行列明适格 I-912 豁免为 USD 0。
 - 新版物理页码：p2 USCIS Immigrant Fee，pp2–3 区域中心 Integrity Fund 年费（按财政年度），p4 G-325R，p6 I-90，p10 I-130／I-131A，p11 I-140，pp16–18 I-485，p18 I-526／I-526E（含首次递交的诚信基金费及修订费），p19 I-527，p24 I-751，p27 I-829，pp29–30 I-907，p32 N-336／N-400，p42 起 Appendix B。申请费生效日与邮戳见 SRC-318 DATES。此前版本：`2026-11-23-us-g1055.pdf`（edition 11/19/26）。

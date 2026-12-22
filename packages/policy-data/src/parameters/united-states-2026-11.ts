@@ -847,7 +847,7 @@ export const unitedStatesFullSources = {
   feeRelief: [
     source(
       'SRC-316',
-      '8 CFR 106.2(b), 106.3; Form I-912 Instructions, Who May File',
+      '8 CFR 106.2(b), 106.3; Form I-912 Instructions, Forms Eligible for Fee Waiver and Parts 4–6 (pp1–2, 5–10)',
       'https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf',
     ),
   ],
