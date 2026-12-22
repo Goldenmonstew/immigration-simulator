@@ -6843,7 +6843,7 @@ describe('task 256: travel conditions and a further resident visa on an investme
       expect(text('2027-05-29')).not.toContain('RV3.20.15');
       expect(
         text('2027-05-30').includes(
-          '已有合格投资或企业的，可改为申请 24 个月旅行条件（RV3.20.15、RV3.20.20）；签证已失效的，可再次申请居民签证（RV4.20.15、RV4.20.20）。',
+          '在 2026-11-30 前已获居民签证、并已有合格投资或企业的，可改为申请 24 个月旅行条件（RV3.20.15、RV3.20.20）；签证已失效的，可再次申请居民签证（RV4.20.15、RV4.20.20）。',
         ),
       ).toBe(pointed);
     }
