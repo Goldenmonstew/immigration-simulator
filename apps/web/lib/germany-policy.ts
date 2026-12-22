@@ -22,13 +22,12 @@ const v = full.values;
 const values: Record<string, { value: unknown }> = v;
 
 // Amounts that stand alone, rather than inside a labelled parameter.
-const amounts: Record<string, 'eur' | 'eurYear'> = {
-  pensionCeiling2026: 'eurYear',
-  expressFee: 'eur',
-  extensionFee: 'eur',
-  testFee: 'eur',
-  externalOrientationFee: 'eur',
-};
+const amounts = new Set([
+  'expressFee',
+  'extensionFee',
+  'testFee',
+  'externalOrientationFee',
+]);
 
 // Show nested parameters as labelled rows with units, and euro amounts with
 // their currency, instead of raw keys and bare arrays.
@@ -54,8 +53,7 @@ function displayParameter(
   };
   const column = (pair: readonly [string, string], n?: number) =>
     say(pair).replace('{n}', String(n));
-  const amount = amounts[name];
-  if (amount) return format(values[name].value as number, amount);
+  if (amounts.has(name)) return format(values[name].value as number, 'eur');
   if (name === 'blueCardShortageGroups' || name === 'blueCardItGroups')
     return say(text.isco).replace(
       '{list}',
@@ -68,10 +66,16 @@ function displayParameter(
         [say(text.value)]: v.blueCardLanguage.value[i],
       }),
     );
-  if (name === 'blueCardStandardPay' || name === 'blueCardReducedPay')
-    return Object.entries(v[name].value).map(([year, pay]) => ({
+  if (
+    name === 'blueCardStandardPay' ||
+    name === 'blueCardReducedPay' ||
+    name === 'initialSkilledPay' ||
+    name === 'pensionCeiling'
+  )
+    return Object.entries(v[name].value).map(([year, amount]) => ({
       [say(text.year)]: year,
-      [say(text.annualPay)]: format(pay, 'eur'),
+      [say(name === 'pensionCeiling' ? text.annualCeiling : text.annualPay)]:
+        format(amount, 'eur'),
     }));
   if (name === 'retirementAdditionalMonths')
     return Object.entries(v.retirementAdditionalMonths.value).map(

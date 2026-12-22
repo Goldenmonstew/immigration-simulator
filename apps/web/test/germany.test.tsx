@@ -1399,8 +1399,9 @@ test.each(['zh-CN', 'en'] as const)(
       row('1959', l('14 个月', '14 months')),
     );
     expect(cell('retirementAge')).toContain('<td>1947</td>');
-    expect(cell('initialSkilledSalary')).toContain('<td>2026</td>');
-    expect(cell('initialSkilledSalary')).toContain('€55,770');
+    expect(cell('initialSkilledPay')).toContain(row('2026', '€55,770'));
+    expect(cell('initialSkilledPay')).toContain(row('2027', '€58,410'));
+    expect(cell('blueCardReducedPay')).toContain(row('2027', '€48,108.60'));
     expect(cell('blueCardLanguage')).toContain(
       row(l('就业 27 个月档', '27-month track'), 'A1'),
     );
@@ -1415,9 +1416,8 @@ test.each(['zh-CN', 'en'] as const)(
     expect(cell('integrationCourseShare')).toContain('<td>33%</td>');
     expect(cell('blueCardCeilingShares')).toContain('<td>45.3%</td>');
     expect(cell('expressFee')).toBe('€35');
-    expect(cell('pensionCeiling2026')).toBe(
-      l('每年 €101,400', '€101,400 a year'),
-    );
+    expect(cell('pensionCeiling')).toContain(row('2026', '€101,400'));
+    expect(cell('pensionCeiling')).toContain(row('2027', '€106,200'));
     for (const year of ['1,947', '1,959', '1,964', '2,024', '2,026'])
       expect(html).not.toContain(year);
   },

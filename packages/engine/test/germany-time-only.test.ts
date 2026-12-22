@@ -81,7 +81,7 @@ const blueCard: NonNullable<DeMobilityAnswers['blueCard']> = {
   applicationOn: day,
   degreeOn: '2015-01-01',
   employmentAgencyApproved: false,
-  countableAnnualGross: 50700,
+  countableAnnualGross: 56000,
 };
 const standard: DeCitizenshipAnswers = {
   applicationOn: '2026-01-01',
