@@ -30,7 +30,7 @@ export type CanadaField = {
   | { type: 'date' | 'text' | 'dates' | 'taxYears' }
   // notRequired: a third answer recording that the condition does not apply.
   | { type: 'boolean'; notRequired?: true }
-  | { type: 'number' | 'integer'; max?: number }
+  | { type: 'number' | 'integer'; max?: number; hint?: string }
   | { type: 'choice' | 'extension'; options: readonly string[]; set: string }
   | { type: 'tuple'; size: number; max: number }
   | { type: 'group'; fields: CanadaField[]; allowFalse?: boolean }
@@ -79,6 +79,7 @@ const labelValues: Record<string, number> = {
   experienceHoursPerWeek: v.ontarioWorkforce.value.experienceHoursPerWeek,
   experienceWindowMonths: v.ontarioWorkforce.value.experienceWindowMonths,
   prAccompanyingChildAge: v.prAccompanyingChildAge.value,
+  savingsStableYears: v.familyQcAssets.value.savingsStableYears,
 };
 export const fieldText = (text: string) =>
   text.replace(/\{(\w+)\}/g, (match, key: string) =>
@@ -1563,7 +1564,12 @@ export const canadaSteps: CanadaStep[] = [
                 nonEmpty: true,
               },
               number('eligibleCanadianIncome'),
-              number('eligibleCanadianAssets'),
+              {
+                name: 'eligibleCanadianAssets',
+                label: 'eligibleCanadianAssets',
+                type: 'number',
+                hint: 'ca.form.canadianAssetsHint',
+              },
               ...flags(
                 'resourcesSustainable',
                 'intakeExemptionConfirmed',

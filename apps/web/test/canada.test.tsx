@@ -1119,6 +1119,39 @@ test.each(['zh-CN', 'en'] as const)(
   },
 );
 
+// SRC-834 pp.39–41: the guide's list, reduced to what is most often miscounted.
+test.each([
+  ['zh-CN', '稳定满 3 年'],
+  ['en', 'stable for 3 years'],
+] as const)(
+  'the Quebec asset question says which assets count in %s',
+  (locale, stable) => {
+    const draft: CanadaDraft = {
+      ...ca.createDraft(),
+      step: 10,
+      goals: ['CA-FAMILY'],
+      answers: { family: { quebec: true } },
+    };
+    const html = render(
+      CanadaSimulatePage().props.children({
+        draft,
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    const id = 'ca-family-province-eligibleCanadianAssets';
+    expect(html).toMatch(
+      new RegExp(`<input id="${id}"[^>]* aria-describedby="${id}-hint"`),
+    );
+    const hint = html.split(`<p id="${id}-hint"`)[1].split('</p>')[0];
+    expect(hint).toContain(stable);
+    expect(hint).toContain(
+      t('ca.form.canadianAssetsHint', locale).split('{')[0],
+    );
+  },
+);
+
 test('the result lists only chosen routes, with a future date, a met case and a pending case', () => {
   const draft = residencyDraft();
   const result = ca.run(draft, 'zh-CN');
