@@ -157,6 +157,18 @@ export const canadaFull2026_11 = {
       ],
     },
 
+    // The Ebola order: permanent resident visas for people abroad who live in
+    // three countries. Each extension is a new order in the Canada Gazette.
+    ebolaVisaSuspension: {
+      value: { from: '2026-05-27', through: '2027-02-25' },
+      sources: [
+        { srcId: 'SRC-831', locator: 'Order P.C. 2026-500, ss. 2–6' },
+        {
+          srcId: 'SRC-831',
+          locator: 'Order No. 3, s. 1: section 7, effective period',
+        },
+      ],
+    },
     firstPrCardDays: {
       value: 180,
       sources: [{ srcId: 'SRC-261', locator: 'IRPR s.58(1)\u2013(2)' }],

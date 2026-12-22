@@ -509,6 +509,26 @@ export function federalChecks(ctx: Context, id: InitialPrRoute): Item[] {
       ['PD-245'],
     ),
   );
+  const suspension = ca.values.ebolaVisaSuspension;
+  const { from, through } = suspension.value;
+  if (from <= req.simulationDate && req.simulationDate <= through)
+    checks.push(
+      check(
+        'CA-R81',
+        L(
+          '刚果（金）、南苏丹、乌干达居民的永居签证暂停',
+          'Permanent resident visas on hold for residents of three countries',
+        ),
+        undefined,
+        L(
+          `人在加拿大境外、申请中填写居住在刚果（金）、南苏丹或乌干达的，永居签证申请停在作出决定前，已签发的永居签证也暂停使用，到 ${through} 止，之后恢复。这是埃博拉疫情期间的命令，部长可以延长、提前结束或个案豁免；人在加拿大境内的不受影响。`,
+          `If you are outside Canada and your application says you live in the Democratic Republic of the Congo, South Sudan or Uganda, your permanent resident visa application is held just before the decision and a visa already issued is suspended, through ${through}; both resume after that. This is an Ebola outbreak order, which the Minister can extend, end early or waive for individuals. People in Canada are not affected.`,
+        ),
+        suspension.sources,
+        undefined,
+        true,
+      ),
+    );
   checks.push(federalFee(ctx, a, family, date));
   return checks;
 }

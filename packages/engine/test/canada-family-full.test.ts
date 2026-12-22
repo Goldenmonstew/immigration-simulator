@@ -630,6 +630,12 @@ test('Québec intake separates schedule, actual capacity, exemptions and fees', 
   expect(unpublished.explanation).not.toMatch(/CAD/);
 });
 
+test('the Ebola note leaves a met sponsorship met', () => {
+  const met = filedFamily({});
+  expect(met.checks.map(({ id }) => id)).toContain('CA-R81');
+  expect(met.status).toBe('MET');
+});
+
 test('sponsor conviction exception turns on jurisdiction and the fifth anniversary', () => {
   const conviction = {
     jurisdiction: 'foreign',

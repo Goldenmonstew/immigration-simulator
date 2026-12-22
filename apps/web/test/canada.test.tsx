@@ -1610,8 +1610,8 @@ test('the policy page lists Canadian routes, all conditions and only Canadian so
   expect(t('ca.policy.pageTitle', 'en')).toBe('Policy basis for Canada');
   const html = render(<CanadaPolicyPage />);
   expect(html.match(/data-pathway=/g)).toHaveLength(canadaGoals.length);
-  expect(html.match(/data-rule=/g)).toHaveLength(80);
-  for (let n = 1; n <= 80; n++)
+  expect(html.match(/data-rule=/g)).toHaveLength(81);
+  for (let n = 1; n <= 81; n++)
     expect(html).toContain(`data-rule="CA-R${String(n).padStart(2, '0')}"`);
   const listed = [...html.matchAll(/data-source="([^"]+)"/g)].map((m) => m[1]);
   expect(listed).toEqual(Object.keys(ca.policy.sourceUrls));
@@ -1789,6 +1789,46 @@ test('checks are grouped by kind and only requirements and time are gaps', () =>
   ] as const)
     expect(html).toContain(t(key));
 });
+
+// SRC-831: the Ebola order is information, with its end date and both Gazette
+// pages, and goes once the order has ended.
+test.each(['zh-CN', 'en'] as const)(
+  'the result notes the Ebola visa suspension until its last day in %s',
+  (locale) => {
+    const on = (simulationDate: string) => {
+      const draft: CanadaDraft = {
+        ...ca.createDraft(),
+        completed: true,
+        simulationDate,
+        goals: ['CA-FAMILY', 'CA-CITIZENSHIP'],
+      };
+      const result = ca.run(draft, locale);
+      return {
+        family: result.columns[0].pathways.find(
+          ({ id }) => id === 'CA-FAMILY',
+        )!,
+        html: render(
+          <ResultView country={ca} result={result} draft={draft} />,
+          locale,
+        ),
+      };
+    };
+    const { family, html } = on('2027-02-25');
+    const note = family.checks.find(({ id }) => id === 'CA-R81')!;
+    expect(note.kind).toBe('information');
+    expect(gapRules(family).map(({ id }) => id)).not.toContain('CA-R81');
+    expect(html.split(note.title)).toHaveLength(2);
+    expect(html).toContain(note.explanation);
+    for (const page of [
+      '2026-06-13/html/order-decret-eng',
+      '2026-12-05/html/notice-avis-eng',
+    ])
+      expect(html).toContain(
+        `href="https://gazette.gc.ca/rp-pr/p1/2026/${page}.html"`,
+      );
+    expect(on('2027-02-26').html).not.toContain(note.title);
+  },
+);
 
 // Positional tables (by family size, years of work, adults and children)
 // are shown with labelled rows and columns, never as bare number lists.

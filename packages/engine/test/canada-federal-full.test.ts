@@ -731,6 +731,37 @@ describe('initial PR federal checks', () => {
   });
 });
 
+// SRC-831: the order runs from May 27, 2026 through February 25, 2027. It
+// holds visas issued abroad, so only the initial PR routes carry the note.
+test('the Ebola visa suspension is noted on the initial PR routes while the order is in force', () => {
+  const noted = (simulationDate: string) =>
+    evaluateCanadaFull({ simulationDate, locale: 'en' })
+      .columns[0].pathways.filter(({ checks }) =>
+        checks.some(({ id }) => id === 'CA-R81'),
+      )
+      .map(({ id }) => id);
+  const initialPr = [
+    'CA-EE-FSW',
+    'CA-EE-CEC',
+    'CA-EE-FST',
+    'CA-PNP',
+    'CA-QC-PSTQ',
+    'CA-AIP',
+    'CA-FAMILY',
+  ];
+  expect(noted('2026-05-26')).toEqual([]);
+  expect(noted('2026-05-27')).toEqual(initialPr);
+  expect(noted('2027-02-25')).toEqual(initialPr);
+  expect(noted('2027-02-26')).toEqual([]);
+  const note = c(81);
+  expect(note).toMatchObject({ status: 'UNKNOWN', advisory: true });
+  expect(note.explanation).toContain('2027-02-25');
+  expect(note.sources.map(({ srcId }) => srcId)).toEqual([
+    'SRC-831',
+    'SRC-831',
+  ]);
+});
+
 describe('full Canadian assessment contract', () => {
   test('ten paths, two locales and published source locators with no fabricated dates or positive defaults', () => {
     const assess = (locale: 'en' | 'zh-CN') =>
