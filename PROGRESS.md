@@ -3000,3 +3000,9 @@
 | 4068 | 第 2 轮审核第 2 条：`I485-PENDING-TRAVEL` 的提醒改为只看持什么文件，不分 INA 245 与 INA 209。advance parole 或 TPS 在 `authorizedTravelCountsFrom` 当天或之后离境才提醒；难民旅行证件不看日期都提醒；两种都有时合成一句，说"持难民旅行证件离境，或自 2026-08-14 起持 advance parole 文件或 TPS 旅行许可离境，也可能触发非法居留禁令"，只提醒一遍。新覆盖 INA 245 持难民旅行证件、INA 209 持 advance parole 或 TPS 两种组合；这一项的判断不变。基线零差异 | `packages/engine/src/united-states-full/pendency.ts`、`packages/engine/test/united-states-full.test.ts`、`PROGRESS.md` |
 | 4069 | 第 2 轮审核后补一句：问卷"I-485 待决期间的出行依据"的提示加上"持难民旅行证件出境的，不论日期都算"（SRC-311，8 USCIS-PM O.5(B)(4)），与结果页的提醒一致；请填写"非法居留后离境"的话仍只说一遍，两类文件都适用。中英文同步，测试钉住 | `apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md` |
 | 4100 | 任务 249 报告（由统筹按实现者回报存档，四段：按 commit 列，含 3 轮审核修正；门禁、逐项比较与反证；没做的；发现） | `docs/tasks/reports/249-us-parole-departure.md`、`PROGRESS.md` |
+
+## 2026-12-22 任务 252
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4101 | 登记葡萄牙 DL 234/2026 为 SRC-820（DR 1.ª série n.º 244/2026，2026-12-18 公布，2027-01-01 生效，第六次修订国籍条例）。条文按公报页全文逐条核对，PDF 原件等用户批准下载，状态先标 `todo`，归档后补 SHA-256 与物理页码。登记备注按条写要点，包括 art. 25(14) 交叉引用的笔误（写 n.º 13，按上下文指 n.º 12）。SRC-470 备注写明没有改动的款项仍引它；SRC-127 写明公报所说的法令已经公布，引擎改引 SRC-820；SRC-483 写明用作刑事责任年龄 16 岁的依据 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |

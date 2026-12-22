@@ -905,6 +905,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.govinfo.gov/content/pkg/FR-1991-07-02/pdf/FR-1991-07-02.pdf',
   'SRC-810':
     'https://www.congress.gov/101/statute/STATUTE-104/STATUTE-104-Pg4978.pdf',
+  'SRC-820':
+    'https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf',
 };
 
 export { sourcePages } from './source-pages';
