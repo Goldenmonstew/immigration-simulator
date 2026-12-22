@@ -952,7 +952,13 @@ export const sourcePages: Record<
     [undefined, 'https://www.uscis.gov/alienregistration'],
     [undefined, 'https://uscode.house.gov/us/usc/t8/s1305/'],
   ],
-  'SRC-300': [[undefined, 'https://fam.state.gov/FAM/09FAM/09FAM050207.html']],
+  'SRC-300': [
+    [undefined, 'https://fam.state.gov/FAM/09FAM/09FAM050207.html'],
+    [
+      undefined,
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/returning-resident.html',
+    ],
+  ],
   'SRC-302': [
     [
       /^8 CFR 204\./,
@@ -1112,6 +1118,10 @@ export const sourcePages: Record<
       undefined,
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/appointment.html',
     ],
+    [
+      undefined,
+      'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview.html',
+    ],
   ],
   'SRC-313': [
     [undefined, 'https://fam.state.gov/FAM/09FAM/09FAM030208.html'],
@@ -1269,8 +1279,8 @@ export const sourcePages: Record<
       'https://www.irishimmigration.ie/wp-content/uploads/citizenship/residency-affidavit-proof-form-citizenship-0092026.pdf',
     ],
     [
-      /Change of address form/,
-      'https://www.irishimmigration.ie/how-to-become-a-citizen/become-an-irish-citizen-by%20-naturalisation/',
+      /^Change of Address/,
+      'https://www.irishimmigration.ie/how-to-become-a-citizen/change-of-address/',
     ],
   ],
   'SRC-383': [
@@ -1726,6 +1736,18 @@ export const sourcePages: Record<
     [
       undefined,
       'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
+    ],
+  ],
+  'SRC-848': [
+    [
+      undefined,
+      'https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/titulos-de-residencia',
+    ],
+  ],
+  'SRC-853': [
+    [
+      undefined,
+      'https://files.diariodarepublica.pt/1s/2024/06/12401/0000200007.pdf',
     ],
   ],
 };

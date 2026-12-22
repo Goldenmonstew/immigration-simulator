@@ -26,12 +26,15 @@ export function updateAnswer<T extends object>(
   return next;
 }
 
+const time = portugal2026_11.values;
 const full = portugalFull2026_11.values;
 const { firstAdult, otherAdult, dependant } = full.householdWeights.value;
 const ariReform = full.ariApprovedReform.value;
 const percent = (share: number) => `${share * 100}%`;
 const hintValues = {
-  lawInForce: portugal2026_11.values.lawInForce.value,
+  lawInForce: time.lawInForce.value,
+  residenceRightMonths: String(time.residenceRightMonths.value),
+  residenceRightExtendedUntil: time.residenceRightExtendedUntil.value,
   statelessProcedureFrom: full.statelessProcedureFrom.value,
   familyRenewalFrom: full.familyRenewalIntegrationFrom.value,
   expiredFrom: full.expiredPermitRenewal.value.expiredFrom,

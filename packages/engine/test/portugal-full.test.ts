@@ -2393,10 +2393,11 @@ describe('a lapsed card whose renewal is still being decided', () => {
     for (const [path, rule] of years) {
       const open = condition(path, rule, request);
       expect(open.explanation, rule).toMatch(
-        /^AIMA said on 2026-12-18 that a residence card stays valid in Portugal while its renewal is being processed, but not whether that time counts/,
+        /^You may already .*, depending on whether the time after a card ended counts\. AIMA says a card stays valid in Portugal while its renewal is being processed, but not whether that time counts toward .* \(PD-433\)\./,
       );
-      expect(open.explanation, rule).toContain('you may already qualify');
-      expect(open.explanation, rule).not.toContain('will not');
+      expect(open.explanation, rule).toContain(
+        'If it does not count, you do not qualify yet.',
+      );
       expect(open.pendingDetails, rule).toEqual(
         expect.arrayContaining(['PD-145', 'PD-433']),
       );
@@ -2405,9 +2406,6 @@ describe('a lapsed card whose renewal is still being decided', () => {
         rule,
       ).toContain('SRC-845');
     }
-    expect(condition('PT-PERMANENT', 'B01', request).explanation).toContain(
-      '(art. 80 n.º 1 a, PD-433)',
-    );
     expectSameFigures(result({ ...request, locale: 'zh-CN' }), result(request));
   });
 
@@ -2479,7 +2477,9 @@ describe('a lapsed card whose renewal is still being decided', () => {
       );
     const waiting = filed('2026-11-01', '2025-12-01');
     expect(waiting.status).toBe('UNKNOWN');
-    expect(waiting.explanation).toContain('AIMA said on 2026-12-18');
+    expect(waiting.explanation).toContain(
+      'you may have had 7 years of legal residence when you applied, depending on whether the time after a card ended counts. AIMA says a card stays valid',
+    );
     expect(waiting.pendingDetails).toContain('PD-433');
     // The renewal was not under way yet.
     expect(filed('2026-11-01', '2026-11-15').status).toBe('NOT_MET');
@@ -2498,10 +2498,208 @@ describe('a lapsed card whose renewal is still being decided', () => {
     expect(earlier({}).status).toBe('NOT_MET');
     expect(earlier(receipt('2025-07-01'))).toMatchObject({
       status: 'UNKNOWN',
-      explanation: expect.stringContaining('AIMA said on 2026-12-18'),
+      explanation: expect.stringContaining('AIMA says a card stays valid'),
     });
   });
 });
+
+// Task 264: a card replaced only after the right of residence had run out.
+// Whether the gap may count depends on the renewal being processed throughout.
+describe('a longer gap between two cards', () => {
+  const [A02, B01, C01] = [
+    ['PT-NATURALISATION', 'A02'],
+    ['PT-PERMANENT', 'B01'],
+    ['PT-EU-LONG-TERM', 'C01'],
+  ] as const;
+  const gap = (
+    to: string,
+    next: string,
+    patch: Partial<PtFullRequest> = {},
+    from = '2019-12-01',
+  ): Partial<PtFullRequest> => ({
+    simulationDate: '2026-12-18',
+    route: 'cplp',
+    permits: [
+      { kind: 'temporary', from, to },
+      { kind: 'temporary', from: next },
+    ],
+    ...patch,
+  });
+  const answered = (
+    [path, rule]: typeof A02 | typeof B01 | typeof C01,
+    request: Partial<PtFullRequest>,
+  ) =>
+    [undefined, true, false].map((processedBetweenCards) =>
+      condition(path, rule, { ...request, renewal: { processedBetweenCards } }),
+    );
+  const asked = ['UNKNOWN', 'UNKNOWN', 'NOT_MET'];
+  const alike = (status: string) => [status, status, status];
+
+  test.each([
+    // The six months end on 2026-01-01, the longer time on 2026-04-15.
+    ['2025-07-01', '2026-01-02', '2026-12-18', alike('UNKNOWN')],
+    ['2025-07-01', '2026-01-03', '2026-12-18', asked],
+    ['2025-07-01', '2026-01-03', '2026-12-17', alike('NOT_MET')],
+    ['2025-06-30', '2026-04-16', '2026-12-18', alike('UNKNOWN')],
+    ['2025-06-30', '2026-04-17', '2026-12-18', asked],
+    ['2025-06-30', '2026-04-17', '2026-12-17', alike('NOT_MET')],
+    // Before the extensions of 2020: six months, and no question.
+    ['2020-02-21', '2023-01-01', '2026-12-18', alike('NOT_MET')],
+  ])(
+    'a card to %s and the next from %s, assessed on %s: %j without an answer, with yes and with no',
+    (to, next, simulationDate, statuses) => {
+      const request = gap(to, next, { simulationDate }, '2015-01-01');
+      for (const years of [B01, C01])
+        expect(answered(years, request).map((c) => c.status)).toEqual(statuses);
+    },
+  );
+
+  test('the seven years for nationality, also for an application already made', () => {
+    const statuses = (request: Partial<PtFullRequest>) =>
+      answered(A02, request).map((c) => c.status);
+    const long = ['2025-07-01', '2026-10-01'] as const;
+    expect(statuses(gap(...long))).toEqual(asked);
+    expect(
+      statuses(gap(...long, { pendingApplication: '2026-12-10' })),
+    ).toEqual(asked);
+    // Five years under the earlier law, applied for within the gap.
+    const earlier = {
+      pendingApplication: '2026-04-01',
+      residenceApplied: '2019-06-01',
+    };
+    expect(statuses(gap(...long, earlier))).toEqual(asked);
+  });
+
+  test('the question is raised only where the answer matters', () => {
+    // From 2019-03-01 the six months are enough for nationality, not for the
+    // five years without a break.
+    const request = gap('2025-07-01', '2026-10-01', {}, '2019-03-01');
+    const [open, , no] = answered(A02, request);
+    expect(open.status).toBe('UNKNOWN');
+    expect(open).toEqual(no);
+    for (const years of [B01, C01]) {
+      const [unanswered, yes, not] = answered(years, request);
+      expect(unanswered.explanation).toMatch(
+        /^You may already .*, depending on whether the renewal was being processed the whole time between your cards; please answer this in the questionnaire\. AIMA says a card stays valid in Portugal while its renewal is being processed, but not whether/,
+      );
+      expect(yes.explanation).toMatch(
+        /^You may already .*, depending on whether the time after a card ended counts\. AIMA says a card stays valid/,
+      );
+      expect(not.explanation).not.toContain('AIMA says');
+      for (const c of [unanswered, yes]) {
+        expect(c.pendingDetails).toContain('PD-433');
+        expect(c.sources.map(({ srcId }) => srcId)).toContain('SRC-845');
+      }
+    }
+    expectSameFigures(result({ ...request, locale: 'zh-CN' }), result(request));
+    // An earlier date later on is worth asking about too.
+    const later = gap('2025-07-01', '2026-10-01', {}, '2023-01-01');
+    expect(answered(B01, later).map((c) => c.explanation)).toEqual([
+      expect.stringContaining('It could be as early as 2028-01-02'),
+      expect.stringContaining('It could be as early as 2028-01-02'),
+      expect.not.stringContaining('It could be'),
+    ]);
+  });
+
+  test('a work posting left out of the absences keeps the question', () => {
+    const posting = { departed: '2024-01-10', returned: '2024-08-10' };
+    const request = gap('2025-07-01', '2026-10-01', {
+      trips: [posting],
+      longTerm: { acceptedWorkPostings: [posting] },
+    });
+    expect(answered(C01, request).map((c) => c.status)).toEqual(asked);
+  });
+});
+
+// Task 264, round 1: each absence check says what the trips do, and only the
+// check on the years explains how they are counted.
+test.each([
+  [
+    'no trips',
+    [],
+    ['MET', 'The trips you entered do not reach the limits.'],
+    ['MET', 'No trip in this period reaches 6 months.'],
+    ['MET', 'The total is within 10 months.'],
+  ],
+  [
+    'one trip of seven months',
+    [{ departed: '2024-01-10', returned: '2024-08-10' }],
+    [
+      'NOT_MET',
+      'During the permit from 2018-01-01 you were abroad 212 days in all, so the permit may be cancelled (it does not lapse by itself, and the earliest application date is unchanged).',
+    ],
+    [
+      'NOT_MET',
+      '1 trip reaches 6 months, which breaks continuous residence (art. 126 n.º 4).',
+    ],
+    ['MET', 'The total is within 10 months.'],
+  ],
+  [
+    'two trips of 306 days in all',
+    [
+      { departed: '2022-04-30', returned: '2022-10-01' },
+      { departed: '2023-01-31', returned: '2023-07-04' },
+    ],
+    ['NOT_MET', expect.stringContaining('abroad 306 days in all')],
+    ['MET', 'No trip in this period reaches 6 months.'],
+    [
+      'UNKNOWN',
+      'Whether that is over 10 months depends on how they convert to days, which the law does not say. (PD-147)',
+    ],
+  ],
+  [
+    'one day more',
+    [
+      { departed: '2022-04-30', returned: '2022-10-01' },
+      { departed: '2023-01-31', returned: '2023-07-05' },
+    ],
+    ['NOT_MET', expect.stringContaining('abroad 307 days in all')],
+    ['MET', 'No trip in this period reaches 6 months.'],
+    [
+      'NOT_MET',
+      'The total is over 10 months, which breaks continuous residence (art. 126 n.º 4).',
+    ],
+  ],
+  [
+    'a trip that will reach six months',
+    [{ departed: '2026-12-01', returned: '2027-07-01' }],
+    ['MET', 'The trips you entered do not reach the limits.'],
+    [
+      'MET',
+      'With the trips you entered, you will have been away 6 months on 2027-06-01; after that, this absence breaks continuous residence for an application (art. 126 n.º 4).',
+    ],
+    ['MET', 'The total is within 10 months.'],
+  ],
+] as const)(
+  'with %s the absence checks speak of absences alone',
+  (_, trips, risk, single, total) => {
+    // The years rest on a renewal still being decided.
+    const request: Partial<PtFullRequest> = {
+      simulationDate: '2026-12-18',
+      permits: [{ kind: 'temporary', from: '2018-01-01', to: '2026-06-01' }],
+      renewal: { receiptIssuedOn: '2026-05-10' },
+      trips: [...trips],
+    };
+    for (const [path, years, checks] of [
+      ['PT-PERMANENT', 'B01', { 'B01-CANCELLATION-RISK': risk }],
+      [
+        'PT-EU-LONG-TERM',
+        'C01',
+        { 'C01-SINGLE-ABSENCE': single, 'C01-TOTAL-ABSENCE': total },
+      ],
+    ] as const) {
+      expect(condition(path, years, request).explanation).toContain(
+        'AIMA says',
+      );
+      for (const [rule, [status, explanation]] of Object.entries(checks))
+        expect(condition(path, rule, request)).toMatchObject({
+          status,
+          explanation,
+        });
+    }
+    expectSameFigures(result({ ...request, locale: 'zh-CN' }), result(request));
+  },
+);
 
 describe('E · ordinary temporary renewal', () => {
   const resources = {

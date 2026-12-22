@@ -7,6 +7,7 @@ import {
   ptLapsedCard,
   ptLongTermProcedure,
   ptPermanentProcedure,
+  ptRenewedLate,
   type PtFreeMovementEvidence,
   type PtFullRequest,
   type PtInvestment,
@@ -402,25 +403,27 @@ function usesAccommodation(draft: PtSectionDraft) {
   );
 }
 
-// Whether the time since a temporary card ended may count depends on its
-// renewal. The renewal step asks for the same receipt.
-function asksPendingRenewal(draft: PtSectionDraft, editing: boolean) {
+function countsYears(draft: PtSectionDraft, editing: boolean) {
   const { operation } = draft.investment;
-  return (
-    !draft.targets.includes('renewal') &&
-    draft.targets.some(
-      (target) =>
-        target === 'naturalisation' ||
-        target === 'permanent' ||
-        target === 'long-term' ||
-        // Conversion reads the permanent residence assessment. The ARI
-        // procedure question is on a later page.
-        (target === 'investment' &&
-          (operation === 'convert' || (editing && operation === undefined))),
-    ) &&
-    ptLapsedCard(draft) !== undefined
+  return draft.targets.some(
+    (target) =>
+      target === 'naturalisation' ||
+      target === 'permanent' ||
+      target === 'long-term' ||
+      // Conversion reads the permanent residence assessment. The ARI
+      // procedure question is on a later page.
+      (target === 'investment' &&
+        (operation === 'convert' || (editing && operation === undefined))),
   );
 }
+// Whether the time after a temporary card ended may count depends on its
+// renewal. The renewal step asks for the same receipt.
+const asksPendingRenewal = (draft: PtSectionDraft, editing: boolean) =>
+  !draft.targets.includes('renewal') &&
+  countsYears(draft, editing) &&
+  ptLapsedCard(draft) !== undefined;
+const asksBetweenCards = (draft: PtSectionDraft, editing: boolean) =>
+  countsYears(draft, editing) && ptRenewedLate(draft).length > 0;
 
 export interface PortugalStep {
   title: Extract<keyof typeof ptFormZh, `pt.form.step${string}`>;
@@ -443,6 +446,10 @@ export const portugalSteps: PortugalStep[] = [
         id: 'receipt',
         path: ['renewal'],
         fields: [
+          bool('processedBetweenCards', {
+            hint: 'processedBetweenCards',
+            show: asksBetweenCards,
+          }),
           date('receiptIssuedOn', {
             hint: 'receiptIssuedOn',
             show: asksPendingRenewal,

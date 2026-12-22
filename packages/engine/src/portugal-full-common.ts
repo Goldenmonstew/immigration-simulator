@@ -4,6 +4,8 @@ import {
 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
+import { addDays } from './dates';
+import { ptNextTitle, ptResidenceRightEnds } from './portugal';
 import type { PtPathway } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -76,6 +78,31 @@ export function ptLapsedCard(req: ResidenceOperationInput) {
     card.to < req.simulationDate
     ? card
     : undefined;
+}
+
+/**
+ * Temporary cards whose holder got the next title only after the right of
+ * residence had run out, unless AIMA was processing the renewal throughout
+ * (SRC-845). Cards that ended before the extensions of 2020 keep the six
+ * months alone (PD-145).
+ */
+export function ptRenewedLate({
+  simulationDate: at,
+  permits = [],
+}: ResidenceOperationInput) {
+  if (at < p.pendingRenewalCardFrom.value) return [];
+  return permits.filter((card) => {
+    if (
+      !['temporary', 'golden-visa', 'study'].includes(card.kind) ||
+      !card.to ||
+      card.to < p.expiredPermitRenewal.value.expiredFrom
+    )
+      return false;
+    const next = ptNextTitle(permits, card);
+    return (
+      !!next && next <= at && next > addDays(ptResidenceRightEnds(card.to), 1)
+    );
+  });
 }
 
 /**
@@ -293,8 +320,8 @@ export function fullContext(req: PtFullRequest) {
         c.text,
         c.text,
         c.sources,
-        pilot.pendingDetails,
-        pilot.summary,
+        c.pending ?? pilot.pendingDetails,
+        c.note ?? pilot.summary,
       ),
     );
 

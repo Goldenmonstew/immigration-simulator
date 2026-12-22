@@ -2210,6 +2210,7 @@ test.each([
     [
       '就业准证的公司须每年申报接班计划',
       '不随每份准证申请提交；2027 年全年可交，2028 年起在每年第四季度交',
+      '没有按期申报或没有落实的，可能影响申请的评估；其中没有落实的，以后的申请也可能被拒',
       '自此日起在每年第四季度申报',
       '就业准证等申请被拒后不再退费',
       '自此日起不再受理被拒申请的退费请求',
@@ -2220,6 +2221,7 @@ test.each([
     [
       'Yearly company succession plan declaration for Employment Passes',
       'at any time in 2027, and in the fourth quarter of each year from 2028',
+      'failing to declare on time or to carry out the plan may affect how applications are evaluated, and failing to carry it out may lead to later applications being refused',
       'Declared in the fourth quarter each year from',
       'No more refunds for refused Employment Pass and related applications',
       'Refund requests for refused applications not accepted from',
@@ -2232,7 +2234,7 @@ test.each([
       my.policy.changelog
         .filter(({ date }) => date === '2027-01-01')
         .flatMap(({ sources }) => sources.map(({ srcId }) => srcId)),
-    ).toEqual(['SRC-851', 'SRC-852']);
+    ).toEqual(['SRC-851', 'SRC-540', 'SRC-852']);
     const html = render(<MalaysiaPolicyPage />, locale);
     for (const text of texts) expect(html).toContain(text);
     expect(html).toContain('2028-01-01');

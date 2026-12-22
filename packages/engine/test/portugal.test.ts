@@ -168,6 +168,21 @@ describe('naturalisation, current law (Lei 37/81 art. 6, 15)', () => {
     expect(p.summary).toContain('2027-03-16');
     expect(p.summary).toContain('合计 13 天');
     expect(p.pendingDetails).toContain('PD-144');
+    // English tells one trip and one day from more.
+    const trips = [
+      { departed: '2022-05-01', returned: '2022-05-03' },
+      { departed: '2022-06-01', returned: '2022-06-04' },
+    ];
+    for (const [n, text] of [
+      [1, 'you have 1 trip abroad, 1 day in all;'],
+      [2, 'you have 2 trips abroad, 3 days in all;'],
+    ] as const)
+      expect(
+        pathway(
+          { route: 'cplp', locale: 'en', trips: trips.slice(0, n) },
+          'PT-NATURALISATION',
+        ).summary,
+      ).toContain(text);
   });
 
   test('trips only inside an uncounted gap leave the result alone', () => {
@@ -523,7 +538,7 @@ describe('permanent residence (Lei 23/2007 art. 80)', () => {
     const p = pathway(
       {
         permits: [
-          { kind: 'temporary', from: '2018-01-01', to: '2020-06-30' },
+          { kind: 'temporary', from: '2018-01-01', to: '2020-01-31' },
           { kind: 'temporary', from: '2021-03-01' },
         ],
       },
@@ -1118,6 +1133,238 @@ describe('EU long-term residence (Lei 23/2007 art. 125–126)', () => {
   });
 });
 
+// Task 264: cards that ended from 2020-02-22 to 2025-06-30 (DL 85-B/2025) keep
+// the right of residence until 2026-04-15, others for six months (PD-145).
+describe('the time after a card ended', () => {
+  const years = [
+    'PT-NATURALISATION',
+    'PT-PERMANENT',
+    'PT-EU-LONG-TERM',
+  ] as const;
+  const at = (simulationDate: string, permits: PtRequest['permits']) =>
+    years.map(
+      (id) => pathway({ route: 'cplp', simulationDate, permits }, id).status,
+    );
+  const card = (from: string, to?: string) => ({
+    kind: 'temporary' as const,
+    from,
+    to,
+  });
+  const study = (from: string) => ({
+    kind: 'study' as const,
+    from,
+    to: '2022-08-31',
+  });
+
+  test.each([
+    ['2018-01-01', '2020-02-21', '2023-01-01', 'FUTURE', 'FUTURE'],
+    ['2018-01-01', '2020-02-22', '2023-01-01', 'UNKNOWN', 'UNKNOWN'],
+    ['2019-12-01', '2025-06-30', '2026-04-15', 'UNKNOWN', 'UNKNOWN'],
+    ['2019-12-01', '2025-06-30', '2026-04-16', 'UNKNOWN', 'UNKNOWN'],
+    // One day without it breaks the five years; the seven add up.
+    ['2019-12-01', '2025-06-30', '2026-04-17', 'UNKNOWN', 'FUTURE'],
+    ['2019-12-01', '2025-07-01', '2026-04-16', 'FUTURE', 'FUTURE'],
+    ['2019-12-01', '2025-07-01', '2026-01-02', 'UNKNOWN', 'UNKNOWN'],
+    ['2019-12-01', '2025-07-01', '2026-01-03', 'UNKNOWN', 'FUTURE'],
+  ])(
+    'a card from %s to %s and the next from %s: nationality %s, the others %s',
+    (from, to, next, nationality, others) => {
+      expect(at('2026-12-22', [card(from, to), card(next)])).toEqual([
+        nationality,
+        others,
+        others,
+      ]);
+    },
+  );
+
+  test('with no new card, the right of residence has to cover the day itself', () => {
+    const last = (to: string, day: string) => at(day, [card('2018-01-01', to)]);
+    const [open, over] = ['UNKNOWN', 'NOT_MET'].map((x) => [x, x, x]);
+    expect(last('2025-06-30', '2026-04-15')).toEqual(open);
+    expect(last('2025-06-30', '2026-04-16')).toEqual(over);
+    expect(last('2025-07-01', '2026-01-01')).toEqual(open);
+    expect(last('2025-07-01', '2026-01-02')).toEqual(over);
+    // The card before does not lend its longer time to the one after it.
+    const renewed = [
+      card('2018-01-01', '2023-08-31'),
+      card('2023-09-01', '2025-08-31'),
+    ];
+    expect(at('2026-02-28', renewed)).toEqual(open);
+    expect(at('2026-03-01', renewed)).toEqual(over);
+  });
+
+  // Each date's five years are 1,827 days, or 3,654 half days. Study gives
+  // 1,096, the gap one for each of its days, and work two for each day.
+  test.each([
+    // Within six months: 122 days, then 1,218 days of work.
+    ['2023-01-01', '2026-05-02', '2026-05-03', '2028-01-02'],
+    // 731 days, then 914 days of work.
+    ['2024-09-01', '2027-03-03', '2027-03-04', '2029-09-02'],
+  ])(
+    'the time after a study card counts at half for EU status: work from %s',
+    (workFrom, before, day, sure) => {
+      const record = [study('2019-09-01'), card(workFrom)];
+      const eu = (simulationDate: string) =>
+        pathway({ simulationDate, permits: record }, 'PT-EU-LONG-TERM');
+      expect(eu(before)).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: sure,
+        summary: expect.stringContaining(`也可能提前到 ${day}`),
+      });
+      expect(eu(day).status).toBe('UNKNOWN');
+    },
+  );
+
+  test('the time after a study card counts in full elsewhere, but is no permit to apply for EU status with', () => {
+    const record = [study('2019-09-01'), card('2024-09-01')];
+    expect(at('2026-12-22', record)).toEqual(['UNKNOWN', 'UNKNOWN', 'FUTURE']);
+    // Whatever the years (art. 125 n.º 2 a).
+    for (const day of ['2022-10-01', '2026-04-15'])
+      expect(at(day, [study('2010-01-01')]), day).toEqual([
+        'UNKNOWN',
+        'UNKNOWN',
+        'NOT_MET',
+      ]);
+  });
+
+  test('an application already made is judged on the day it was made', () => {
+    // Under the earlier law, five years with the card ended in 2025.
+    const filed = (to: string, pendingApplication: string) =>
+      pathway(
+        {
+          route: 'cplp',
+          simulationDate: '2026-11-22',
+          permits: [card('2019-12-01', to)],
+          residenceApplied: '2019-06-01',
+          pendingApplication,
+        },
+        'PT-NATURALISATION',
+      );
+    expect(filed('2025-06-30', '2026-04-15').status).toBe('UNKNOWN');
+    expect(filed('2025-06-30', '2026-04-16').status).toBe('NOT_MET');
+    expect(filed('2025-07-01', '2026-01-01').status).toBe('UNKNOWN');
+    expect(filed('2025-07-01', '2026-01-02').status).toBe('NOT_MET');
+    // Under the current law, seven years with the gap to the next card.
+    const renewed = (to: string) =>
+      pathway(
+        {
+          route: 'cplp',
+          simulationDate: '2026-12-20',
+          permits: [card('2019-10-01', to), card('2026-04-16')],
+          pendingApplication: '2026-12-10',
+        },
+        'PT-NATURALISATION',
+      );
+    expect(renewed('2025-06-30')).toMatchObject({
+      status: 'UNKNOWN',
+      summary: expect.stringContaining('递交时可能已经有 7 年合法居留'),
+    });
+    expect(renewed('2025-07-01').status).toBe('NOT_MET');
+  });
+
+  test('the summary opens with the conclusion and says who recognises what', () => {
+    const text = (
+      locale: 'zh-CN' | 'en',
+      id: PtPathwayId,
+      ...permits: PtRequest['permits']
+    ) =>
+      pathway(
+        { route: 'cplp', simulationDate: '2026-12-22', locale, permits },
+        id,
+      ).summary;
+    const special = [card('2021-01-01', '2024-03-01'), card('2025-06-01')];
+    expect(text('zh-CN', 'PT-PERMANENT', ...special)).toBe(
+      '模拟日可能已经持临时居留许可满 5 年，要看居留卡到期后的时间算不算。AIMA 承认在 2020-02-22 至 2025-06-30 到期的居留卡，居留权保持到 2026-04-15，但没有说这段时间算不算永久居留要求的持有年限（PD-145）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2030-06-02。',
+    );
+    expect(text('en', 'PT-PERMANENT', ...special)).toBe(
+      'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts. AIMA says the right of residence lasts until 2026-04-15 for cards that ended between 2020-02-22 and 2025-06-30, but not whether that time counts toward the years permanent residence requires (PD-145). Any AIMA office (Loja AIMA) can issue a certificate (certidão de contagem de tempo) showing the time it counts. If it does not count, the earliest date is 2030-06-02.',
+    );
+    // Six months for a card that ended later; nationality also counts the
+    // visa here.
+    expect(
+      text(
+        'zh-CN',
+        'PT-NATURALISATION',
+        { kind: 'visa', from: '2019-11-01', to: '2020-02-29' },
+        card('2020-03-01', '2026-10-01'),
+      ),
+    ).toBe(
+      '模拟日可能已经有 7 年合法居留，要看居留卡到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认居留卡到期后 6 个月内居留权还在，但没有说这段时间算不算入籍要求的合法居留（PD-145）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，现在还不满足。',
+    );
+  });
+});
+
+// Task 264, round 1: visas that ended from 2020-02-22 on were accepted until
+// 2025-06-30 (DL 41-A/2024), which only nationality might count (PD-140).
+describe('the time after a residence visa ended', () => {
+  const visa = (from: string, to: string) => ({
+    kind: 'visa' as const,
+    from,
+    to,
+  });
+  const card = (from: string) => ({ kind: 'temporary' as const, from });
+  const nationality = (
+    simulationDate: string,
+    permits: PtRequest['permits'],
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    pathway(
+      { route: 'cplp', simulationDate, permits, locale },
+      'PT-NATURALISATION',
+    );
+
+  test('it reaches the first card, from 2020-02-22 to 2025-06-30', () => {
+    // The first card starts on 2020-12-01; the visa alone is not enough.
+    const ended = (to: string) =>
+      nationality('2027-01-10', [visa('2019-10-25', to), card('2020-12-01')]);
+    expect(ended('2020-02-21')).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-12-02',
+    });
+    expect(ended('2020-02-22')).toMatchObject({
+      status: 'UNKNOWN',
+      summary:
+        '模拟日可能已经有 7 年合法居留，要看签证到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认在 2020-02-22 及以后到期的签证，有效到 2025-06-30，但没有说这段时间算不算入籍要求的合法居留（PD-140）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2027-12-02。',
+    });
+  });
+
+  test('it ends on 2025-06-30 when the first card comes later', () => {
+    // 171 days to 2025-06-30, then 2,385 from 2025-09-02: 2,556 days, the
+    // fewest seven years can have.
+    const p = nationality(
+      '2026-12-18',
+      [visa('2025-01-10', '2025-05-09'), card('2025-09-01')],
+      'en',
+    );
+    expect(p.status).toBe('FUTURE');
+    expect(p.summary).toContain(
+      'It could be as early as 2032-03-14, depending on whether the time after your visa ended counts',
+    );
+    expect(p.summary).toContain(
+      'AIMA says visas that ended on or after 2020-02-22 stayed valid until 2025-06-30, but not whether that time counts',
+    );
+  });
+
+  test('next to time after a card, both are named', () => {
+    const { summary } = nationality('2027-01-10', [
+      visa('2020-01-01', '2020-04-30'),
+      { ...card('2020-12-01'), to: '2024-03-01' },
+      card('2025-06-01'),
+    ]);
+    expect(summary).toContain('要看签证和居留卡到期后的时间算不算');
+    expect(summary).toContain('（PD-145、PD-140）');
+  });
+
+  test('permanent and EU long-term residence count from the first card', () => {
+    const permits = [visa('2021-01-01', '2021-04-30'), card('2022-02-01')];
+    for (const simulationDate of ['2026-12-18', '2027-02-02'])
+      for (const id of ['PT-PERMANENT', 'PT-EU-LONG-TERM'] as const)
+        expect(pathway({ simulationDate, permits }, id), id).toEqual(
+          pathway({ simulationDate, permits: permits.slice(1) }, id),
+        );
+  });
+});
+
 describe('golden visa (ARI) renewal and minimum stays', () => {
   const card = {
     permits: [
@@ -1329,6 +1576,40 @@ test('English text', () => {
   expect(result.pathways[0].summary).toBe(
     'The earliest application date with 7 years of legal residence is 2027-03-16.',
   );
+
+  // One day, then two: abroad, or in Portugal for the golden visa's stays.
+  for (const [n, days] of [
+    [1, '1 day'],
+    [2, '2 days'],
+  ] as const) {
+    const en = (req: Partial<PtRequest>, id: PtPathwayId) =>
+      pathway({ locale: 'en', ...req }, id);
+    const trips = [{ departed: '2022-05-01', returned: `2022-05-0${n + 2}` }];
+    expect(en({ trips }, 'PT-EU-LONG-TERM').checks[2].text).toContain(
+      `${days} abroad since`,
+    );
+    const permits = [{ kind: 'permanent' as const, from: '2021-01-01' }];
+    expect(en({ permits, trips }, 'PT-PERMANENT').checks[0].text).toContain(
+      `(${days} abroad in the worst 3 years;`,
+    );
+    const stay = (departed: string, returned: string) =>
+      en(
+        {
+          simulationDate: '2025-11-01',
+          permits: [
+            { kind: 'golden-visa', from: '2024-01-10', to: '2026-01-09' },
+          ],
+          trips: [{ departed, returned }],
+        },
+        'PT-GOLDEN-VISA',
+      ).summary;
+    expect(stay(`2024-01-${9 + n}`, '2025-01-10')).toContain(
+      `${days} in Portugal from 2024-01-10 to 2025-01-09, fewer than 7`,
+    );
+    expect(stay(`2025-01-${9 + n}`, '2025-11-15')).toContain(
+      `${days} in Portugal from 2025-01-10 up to the simulation date, ${14 - n} short of 14`,
+    );
+  }
 });
 
 test('the golden visa renewal window names its archived regulation text (PD-149)', () => {

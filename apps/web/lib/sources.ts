@@ -578,7 +578,7 @@ export const sourceUrls: Record<string, string> = {
   'SRC-405':
     'https://www.irishimmigration.ie/registering-your-immigration-permission/how-to-register-your-immigration-permission-for-the-first-time/registration-requirements-for-minors/',
   'SRC-406':
-    'https://www.irishimmigration.ie/preclearance-and-entry-visas-fees/',
+    'https://www.ireland.ie/en/greatbritain/london/services/visas/latest-visa-updates/',
   'SRC-407': 'https://www.irishstatutebook.ie/eli/isbc/2024_17.html',
   'SRC-408':
     'https://www.irishstatutebook.ie/eli/2026/act/9/enacted/en/print.html',
@@ -965,6 +965,12 @@ export const sourceUrls: Record<string, string> = {
     'https://aima.gov.pt/pt/noticias/aima-reforca-transformacao-digital-com-novos-servicos-para-cidadaos-estrangeiros',
   'SRC-846': 'https://api.et.gr/apiFEK/2/2026/7460/pdf',
   'SRC-847': 'https://api.et.gr/apiFEK/1/2025/121/pdf',
+  'SRC-848':
+    'https://aima.gov.pt/media/pages/documents/15677172d6-1738878548/titulos-de-residencia.pdf',
+  'SRC-853':
+    'https://files.diariodarepublica.pt/1s/2020/03/05201/0000200013.pdf',
+  'SRC-854':
+    'https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/d1a422f46a90bcb380258d060050df39?OpenDocument',
 };
 
 export { sourcePages } from './source-pages';

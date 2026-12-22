@@ -118,6 +118,8 @@ export const ptFormZh = {
   'pt.hint.filedOn': '尚未递交请留空，按模拟日期评估。',
   'pt.hint.receiptIssuedOn':
     '最近一张临时居留卡已经到期、AIMA 还没有决定续期的填写。没有申请续期、续期已有决定或许可已被注销的留空。AIMA 说明续期办理期间居留卡在葡萄牙境内继续有效，这段时间算不算居留年限待确认（PD-433）。',
+  'pt.hint.processedBetweenCards':
+    '有一张卡到期后，过了官方承认居留权的期限才换到新卡（一般是 {residenceRightMonths} 个月；{expiredUntil} 及以前到期的到 {residenceRightExtendedUntil}）。中间 AIMA 一直在办理续期的选“是”；没有申请，或申请撤回、被拒过的选“否”。有几段这样的空档时，每段都是才选“是”。AIMA 说明续期办理期间居留卡在葡萄牙境内继续有效，这段时间算不算居留年限待确认（PD-433）。',
   'pt.hint.releasedOn': '只在服刑结束后申请续期时填写。',
   'pt.hint.permanentRightAcquiredOn': '尚未取得请留空。',
   'pt.hint.applicant': '留空时按所选国籍推定。',
@@ -304,6 +306,8 @@ export const ptFormZh = {
   'pt.field.permanentTerms': '批件所列持续投资义务的审查结论',
   'pt.field.filedOn': '续期申请的递交日期',
   'pt.field.lateSubmissionAccepted': '逾期递交是否已获受理',
+  'pt.field.processedBetweenCards':
+    '旧卡到期后到新卡开始前，续期是否一直在办理',
   'pt.field.receiptIssuedOn': '续期回执签发日期',
   'pt.field.paymentProofIssuedOn': 'AIMA 续期缴费凭证签发日期',
   'pt.field.receiptExtendedThrough': '回执正式延长至',
@@ -739,6 +743,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Leave blank if you have not applied; the simulation date is used.',
   'pt.hint.receiptIssuedOn':
     'Enter this if your latest temporary card has ended and AIMA has not decided the renewal. Leave it blank if you have not applied to renew, the renewal has been decided or the permit has been cancelled. AIMA says a residence card stays valid in Portugal while its renewal is being processed; whether that time counts toward your years of residence is to be confirmed (PD-433).',
+  'pt.hint.processedBetweenCards':
+    'One of your cards was replaced only after the recognised right of residence had run out (normally {residenceRightMonths} months after a card ends, or {residenceRightExtendedUntil} for cards that ended by {expiredUntil}). Answer yes if AIMA was processing the renewal all that time. Answer no if you had not applied, or the application was withdrawn or refused. With more than one such gap, answer yes only if it is true of each. AIMA says a residence card stays valid in Portugal while its renewal is being processed; whether that time counts toward your years of residence is to be confirmed (PD-433).',
   'pt.hint.releasedOn':
     'Only if you are renewing after serving a prison sentence.',
   'pt.hint.permanentRightAcquiredOn': 'Leave blank if not yet acquired.',
@@ -962,6 +968,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Finding on continuing investment obligations in the decision',
   'pt.field.filedOn': 'Date the renewal was filed',
   'pt.field.lateSubmissionAccepted': 'Late filing accepted',
+  'pt.field.processedBetweenCards':
+    'Renewal being processed the whole time between your cards',
   'pt.field.receiptIssuedOn': 'Renewal receipt issued on',
   'pt.field.paymentProofIssuedOn': 'AIMA renewal payment proof issued on',
   'pt.field.receiptExtendedThrough': 'Receipt formally extended until',

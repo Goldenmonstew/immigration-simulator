@@ -1221,8 +1221,8 @@ export function naturalisation(
             : undefined,
     ),
     L(
-      `核对补件${deadline ? `截止日 ${deadline}` : '和截止日'}及联系方式。最终入籍由部长决定。`,
-      `Check additional evidence${deadline ? ` due ${deadline}` : ' and its deadline'} and contact details. The Minister makes the final naturalisation decision.`,
+      `核对补件${deadline ? `截止日 ${deadline}` : '和截止日'}。换地址的，在 ISD 的 Customer Service Portal 提交更改个人资料的申请，附一份新地址的居住证明。最终入籍由部长决定。`,
+      `Check additional evidence${deadline ? ` due ${deadline}` : ' and its deadline'}. To change your address, submit a change of personal details query on ISD’s Customer Service Portal with one proof of residence at the new address. The Minister makes the final naturalisation decision.`,
     ),
     undefined,
     false,

@@ -558,7 +558,10 @@ export const malaysiaFull2026_11 = {
     // year, in the fourth quarter from `fourthQuarterFrom`.
     successionPlan: {
       value: { from: '2027-01-01', fourthQuarterFrom: '2028-01-01' },
-      sources: [{ srcId: 'SRC-851', locator: 'Q2–Q4 p1, Q5, Q7, Q9 p2, Q21 p6' }],
+      sources: [
+        { srcId: 'SRC-851', locator: 'Q2–Q4 p1, Q5, Q7, Q9 p2, Q21 p6' },
+        { srcId: 'SRC-540', locator: 'Ministry of Home Affairs FAQ, Q20 p4' },
+      ],
     },
     // Refused ESD Online applications (Employment Pass, Dependant Pass,
     // long-term social visit pass, professional visit pass): refund requests
