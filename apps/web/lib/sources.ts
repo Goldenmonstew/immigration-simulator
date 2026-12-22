@@ -855,6 +855,8 @@ export const sourceUrls: Record<string, string> = {
     'https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver',
   'SRC-682': 'https://www.legislation.gov.au/F2018L01092/latest/details',
   'SRC-683': 'https://www.legislation.gov.au/F2016L01916/latest/details',
+  'SRC-819':
+    'https://www.homeaffairs.gov.au/news-subsite/Pages/2026-Dec/new-skilled-visa-points-test-what-you-need-to-know.aspx',
   'SRC-684':
     'https://data.oireachtas.ie/akn/ie/debateRecord/dail/2022-03-08/writtens/mul@/dbsect_422.xml',
   'SRC-685':
