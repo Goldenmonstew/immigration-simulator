@@ -3054,3 +3054,9 @@
 | 4109 | 合入任务 250 分支（含 main 的任务 251 两部分）后，葡萄牙政策核对日由 2026-11-23 改为 2026-12-21（`portugalFull2026_11.asOf`），国籍条例修订已在本任务处理完。例外官网列 `justica.gov.pt`，上次核对 2026-12-07（任务 250 报告：当天 3 个快照比较成功，12-15 与 12-21 连接超时）。只计时间的早期参数不在页面显示，核对日不改。引擎测试改为从参数读核对日。合并与改日期后重算基线，无差异 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`apps/web/lib/portugal-policy.ts`、`packages/engine/test/portugal-full.test.ts`、`apps/web/test/portugal.test.tsx` |
 | 4110 | SRC-820 登记写全：快照文件名、SHA-256（780,800 字节，35 页）、状态 `archived` 与各条的 PDF 物理页码；参数、规则与政策页的 19 处定位加页码，链接直达该页。SHA-256 与页码是把官方 PDF 读到内存里核对的，没有保存文件；快照由统筹在用户批准下载后存入快照库并再核对一次，存入之前本分支不合并。来源链接快照只改这 19 条 | `docs/SOURCES.md`、`packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/src/{portugal,portugal-full-nationality}.ts`、`apps/web/lib/{portugal-policy,portugal-policy-rules}.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
 | 4119 | 任务 252 报告（由统筹按实现者回报存档，四段：按 commit 列，含 2 轮审核修正；门禁、逐项比较、独立核对与反证；没做的；发现） | `docs/tasks/reports/252-pt-nationality-regulation.md`、`PROGRESS.md` |
+
+## 2026-12-22 任务 254
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4130 | 登记 Haushaltsbegleitgesetz 2027（BGBl. 2026 I Nr. 393，2026-12-21 公布）到 SRC-426：Art. 10 修订 SGB XII，2026-12-22 生效。§ 134 规定 2026 年的基本生活标准沿用到 2028-06-30，下次调整在 2028-07-01；§ 28a 把以后每年的调整日改为 7 月 1 日；§ 40 要求调整条例最迟当年 4 月 30 日定。备注另写明重新测算数额的 RBEG 2027 还是政府草案（内阁 2026-12-21 通过）：拟 2027-04-01 生效，沿用期内数额相同，没有改 § 134。PD-341 写明只核算 2026-01-01 至 2028-06-30 的模拟日、草案通过后要重新核对；`docs/versioning.md` §2.2 改为看 RBEG 2027 进度页，并写上下次调整 2028-07-01。PDF 是读到内存里核对的，状态按 brief 写已归档，由统筹归档后再核对一次 SHA-256 | `docs/{SOURCES,pending-details,versioning}.md` |
