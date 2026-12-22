@@ -1728,4 +1728,10 @@ export const sourcePages: Record<
       'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
     ],
   ],
+  'SRC-853': [
+    [
+      undefined,
+      'https://files.diariodarepublica.pt/1s/2024/06/12401/0000200007.pdf',
+    ],
+  ],
 };
