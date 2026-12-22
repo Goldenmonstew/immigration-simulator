@@ -3404,13 +3404,16 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
       expect(check.explanation).toContain('whether PaN certificates count');
     if (language.accommodationRequested)
       expect(check.explanation).toContain('aged 60 or over');
-    // The authority's own finding decides over the listed evidence.
-    expect(
+    // A finding that Portuguese is accepted decides. Without one the listed
+    // evidence does, where before the start "not yet" failed the requirement.
+    const answered = (simulationDate: string, newLanguageAccepted: boolean) =>
       condition(A, 'A03', {
-        simulationDate: from,
-        nationality: { language, newLanguageAccepted: true },
-      }).status,
-    ).toBe('MET');
+        simulationDate,
+        nationality: { language, newLanguageAccepted },
+      });
+    expect(answered(from, true).status).toBe('MET');
+    expect(answered(from, false)).toEqual(check);
+    expect(answered(before, false).status).toBe('NOT_MET');
   });
 
   const single = {
@@ -3467,6 +3470,30 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
       ['solidarity-benefit'],
       true,
       'UNKNOWN',
+      'None of the income sources you chose counts',
+    ],
+    [
+      'an amount from benefits and support from others only',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 818.8 },
+      ['solidarity-benefit', 'support'],
+      true,
+      'UNKNOWN',
+      'None of the income sources you chose counts',
+    ],
+    [
+      'earnings beside a benefit left out of the amount',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 818.8 },
+      ['employment', 'solidarity-benefit'],
+      true,
+      'MET',
+      'Documented income in the 12 months before filing',
+    ],
+    [
+      'no amount',
+      undefined,
+      ['employment'],
+      true,
+      'UNKNOWN',
       'Enter your income before filing.',
     ],
     [
@@ -3488,6 +3515,14 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
     [
       'no standard for the filing year',
       { ...single, incomeBeforeFilingEur: 20000 },
+      ['employment'],
+      true,
+      'UNKNOWN',
+      'Enter the monthly means standard',
+    ],
+    [
+      'zero as the standard',
+      { incomeBeforeFilingEur: 20000, monthlyStandardEur: 0 },
       ['employment'],
       true,
       'UNKNOWN',

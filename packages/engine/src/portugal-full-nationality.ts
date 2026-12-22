@@ -239,7 +239,7 @@ function knowledgeChecks(
   // PaN was the test of the earlier order; art. 25(2)(b) now awaits its own.
   const listed =
     amended && proof?.kind !== 'pan' ? portugueseProof(proof) : undefined;
-  const openProof = !presumed && e?.newLanguageAccepted === undefined;
+  const openProof = !presumed && !e?.newLanguageAccepted;
   const adapted = L(
     `重病、经证明的残障，或满 ${accommodatedAge} 岁且不会读写的，葡语和文化考试须按本人能力调整（第 25(7) 条）。`,
     ` For people with serious health problems or a certified disability, and people aged ${accommodatedAge} or over who cannot read or write, the Portuguese and culture tests must be adapted to their ability (article 25(7)).`,
@@ -289,8 +289,9 @@ function knowledgeChecks(
           : undefined,
       );
 
-  // No test can be sat before its rules are published, so "not yet accepted"
-  // does not fail the requirement (DL 234/2026 art. 11).
+  // Under the amended regulation "not yet accepted" fails nothing by itself:
+  // the listed evidence decides on the language, and no other test can be sat
+  // before its rules are published (DL 234/2026 art. 11).
   const tested = (accepted: Verdict) =>
     amended ? accepted || undefined : accepted;
   // A signed declaration counts as made only once read aloud, or excused.
@@ -303,7 +304,7 @@ function knowledgeChecks(
   return [
     check(
       'A03',
-      presumed ? true : (e?.newLanguageAccepted ?? listed),
+      presumed ? true : (tested(e?.newLanguageAccepted) ?? listed),
       '新制葡语能力',
       'Portuguese language under the current law',
       [
@@ -385,8 +386,9 @@ function subsistence(ctx: PtFullContext, filing: IsoDate, amended: boolean) {
   const months = p.nationalityMeansMonths.value;
   const start = addMonths(filing, -months);
   const household = { ...req.residence?.means, ...e?.means };
-  const { incomeBeforeFilingEur: income, monthlyStandardEur: standard } =
-    household;
+  const income = household.incomeBeforeFilingEur;
+  // Zero is no standard, so it counts as unanswered.
+  const standard = household.monthlyStandardEur || undefined;
   const documented = e?.meansEvidenceAvailable;
   const current = householdReference(household, filing);
   const cents = (amount: number) => Math.round(amount * 100);
@@ -405,8 +407,14 @@ function subsistence(ctx: PtFullContext, filing: IsoDate, amended: boolean) {
     e?.meansSources,
     (sources) => sources.includes('savings') || sources.includes('other'),
   );
+  // Solidarity benefits and support from others are not own income.
+  const own = compare(e?.meansSources, (sources) =>
+    sources.some(
+      (source) => source !== 'solidarity-benefit' && source !== 'support',
+    ),
+  );
   const result = any(
-    all(reached, documented),
+    all(reached, documented, own === false ? undefined : true),
     assets === false ? false : undefined,
   );
 
@@ -423,19 +431,24 @@ function subsistence(ctx: PtFullContext, filing: IsoDate, amended: boolean) {
             '所填收入达不到标准，不能推定满足。',
             'The income entered is below the standard, so nothing is presumed. ',
           )
-        : income === undefined
-          ? L('请填写递交前的收入。', 'Enter your income before filing. ')
-          : reached === undefined
-            ? L(
-                '请填写适用于你家庭的每月生计标准。',
-                'Enter the monthly means standard for your household. ',
-              )
-            : documented
-              ? ''
-              : L(
-                  '请确认收入有没有书面证明。',
-                  'Confirm whether the income is documented. ',
-                );
+        : own === false
+          ? L(
+              '所选的收入来源都不计入，请核对有没有自有收入。',
+              'None of the income sources you chose counts, so check for income of your own. ',
+            )
+          : income === undefined
+            ? L('请填写递交前的收入。', 'Enter your income before filing. ')
+            : reached === undefined
+              ? L(
+                  '请填写适用于你家庭的每月生计标准。',
+                  'Enter the monthly means standard for your household. ',
+                )
+              : documented
+                ? ''
+                : L(
+                    '请确认收入有没有书面证明。',
+                    'Confirm whether the income is documented. ',
+                  );
   const rule = L(
     `看递交前 ${months} 个月有证明的收入是否达到外国人法的生计标准（Portaria 1563/2007）。达到的推定满足，登记官仍会综合判断（国籍条例第 25-C(2)、(4)、(6)、(9) 条）。只算自有的收入和资源，失业、经济困难或社会排斥类的临时或救助性补助不计；没有书面证明的声明、看不出资金来源的单独流水或存款不接受（第 25-C(7)–(8) 条）。`,
     `Documented income in the ${months} months before filing is compared with the means standard for foreign nationals (Portaria 1563/2007). Reaching it gives a presumption, subject to the registrar’s overall assessment (regulation, article 25-C(2), (4), (6), (9)). Only your own income and resources count, without temporary or assistance benefits for unemployment, low income or social exclusion; statements without documents, and isolated statements or deposits that do not show where the money came from, are not accepted (article 25-C(7)–(8)).`,
