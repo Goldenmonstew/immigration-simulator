@@ -18,6 +18,8 @@ const familyRenewalSources = [
 // DL 234/2026 amends the nationality regulation (RNP).
 const amendment = (locator: string) => src('SRC-820', locator);
 const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
+// The 2027 budget passed by parliament, not yet law.
+const approvedReform = portugalFull2026_11.values.ariApprovedReform.sources;
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -666,8 +668,9 @@ export const portugalRules: RuleMeta[] = [
         'Lei 56/2023 arts. 42–44, 55',
         'https://files.diariodarepublica.pt/1s/2023/10/19400/0000200050.pdf',
       ),
+      ...approvedReform,
     ],
-    ['PD-393', 'PD-394'],
+    ['PD-393', 'PD-394', 'PD-584'],
   ),
   rule(
     'PT-D06A',
@@ -694,8 +697,9 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-471', 'DR 84/2007 arts. 65-A, 65-D'),
       src('SRC-490', 'Portaria 208/2017 arts. 1–2 and annex'),
+      ...approvedReform,
     ],
-    ['PD-393'],
+    ['PD-393', 'PD-584'],
   ),
   rule(
     'PT-D06C',
@@ -708,8 +712,9 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-471', 'DR 84/2007 arts. 65-A, 65-D'),
       src('SRC-490', 'Portaria 208/2017 arts. 1–2 and annex'),
+      ...approvedReform,
     ],
-    ['PD-393'],
+    ['PD-393', 'PD-584'],
   ),
   rule(
     'PT-D06D',
@@ -720,8 +725,9 @@ export const portugalRules: RuleMeta[] = [
         'https://files.diariodarepublica.pt/1s/2023/10/19400/0000200050.pdf',
       ),
       src('SRC-471', 'DR 84/2007 art. 65-D(9)'),
+      ...approvedReform,
     ],
-    ['PD-393'],
+    ['PD-393', 'PD-584'],
   ),
   rule(
     'PT-D06E',

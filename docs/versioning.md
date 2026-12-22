@@ -84,6 +84,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 马来西亚 | 联邦宪法修订与 Act 155（SRC-501–504） | lom.agc.gov.my 的修订表是 POST 请求返回的加密数据 | 浏览器打开 LOM 的联邦宪法页与 Act 155，看修订表和 A1752 是否生效 | 每月 |
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
+| 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 议会已通过，等总统签署和公布 | files.diariodarepublica.pt 第一系列各期目录；总统府网站的签署公告 | 公布前每周；公布后改为现行法 |
 | 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期 | 每月 |
 
 ## 3. 登记（sol）

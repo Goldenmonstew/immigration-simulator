@@ -28,6 +28,7 @@ export function updateAnswer<T extends object>(
 
 const full = portugalFull2026_11.values;
 const { firstAdult, otherAdult, dependant } = full.householdWeights.value;
+const ariReform = full.ariApprovedReform.value;
 const percent = (share: number) => `${share * 100}%`;
 const hintValues = {
   lawInForce: portugal2026_11.values.lawInForce.value,
@@ -40,6 +41,10 @@ const hintValues = {
   firstAdult: percent(firstAdult),
   otherAdult: percent(otherAdult),
   dependant: percent(dependant),
+  ariFiledAfter: ariReform.filedAfter,
+  ariResearch: ariReform.researchEur.toLocaleString('en'),
+  ariFundShare: percent(ariReform.fundPortugalShare),
+  ariSocial: ariReform.socialFacilitiesEur.toLocaleString('en'),
 };
 
 interface FieldsProps {

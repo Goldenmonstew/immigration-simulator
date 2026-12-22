@@ -470,6 +470,34 @@ export const portugalFull2026_11 = {
       'Lei 56/2023 arts. 42–44, 55',
       moreHousing,
     ),
+    // The State Budget for 2027 (Decreto da Assembleia da República n.º
+    // 124/XVII) changes these options for applications filed after the date
+    // below. Parliament has passed it, but it is not law until it is
+    // promulgated and published (PD-584). The jobs and company options, the
+    // culture and fund amounts and the low-density reduction stay as above;
+    // that reduction does not cover the new social facilities option.
+    ariApprovedReform: {
+      value: {
+        approvedOn: '2026-11-24',
+        filedAfter: '2027-05-01',
+        researchEur: 250_000,
+        fundPortugalShare: 0.7,
+        socialFacilitiesEur: 250_000,
+      },
+      sources: [
+        {
+          srcId: 'SRC-844',
+          locator:
+            'Decreto da AR 124/XVII art. 354 (Lei 23/2007 art. 3(1)(d)(v)–(vii), (ix)), p. 147',
+          url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/147',
+        },
+        {
+          srcId: 'SRC-844',
+          locator: 'Decreto da AR 124/XVII art. 383, p. 164',
+          url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
+        },
+      ],
+    },
     ariHistoricalInvestment: input(
       {
         capitalEur: 1_500_000,

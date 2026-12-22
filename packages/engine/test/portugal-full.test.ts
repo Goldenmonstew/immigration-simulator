@@ -1956,6 +1956,176 @@ describe('D · investment residence', () => {
     );
   });
 
+  // Task 261: the 2027 budget (SRC-844) is passed but not published, so it is
+  // not law. It covers applications filed after 1 May 2027 (art. 383).
+  const fund = {
+    kind: 'fund',
+    eur: 500000,
+    maturityYears: 5,
+    portugueseLaw: true,
+  } as const;
+  test.each([
+    ['jobs', { kind: 'jobs', jobs: 10 }, 'D06A', 'MET', 'MET'],
+    [
+      'research at the present minimum',
+      { kind: 'research', eur: 500000, recipientQualified: true },
+      'D06B',
+      'MET',
+      'MET',
+    ],
+    [
+      'research at the approved minimum',
+      { kind: 'research', eur: 250000, recipientQualified: true },
+      'D06B',
+      'NOT_MET',
+      'UNKNOWN',
+    ],
+    [
+      'research at the approved low-density minimum',
+      {
+        kind: 'research',
+        eur: 200000,
+        lowDensity: true,
+        recipientQualified: true,
+      },
+      'D06B',
+      'NOT_MET',
+      'UNKNOWN',
+    ],
+    [
+      'research below both minimums',
+      {
+        kind: 'research',
+        eur: 199999,
+        lowDensity: true,
+        recipientQualified: true,
+      },
+      'D06B',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'research with an unqualified recipient',
+      { kind: 'research', eur: 500000, recipientQualified: false },
+      'D06B',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'culture with a recipient on the present list',
+      { kind: 'culture', eur: 250000, recipientQualified: true },
+      'D06C',
+      'MET',
+      'MET',
+    ],
+    [
+      'culture with a recipient that may join the list',
+      { kind: 'culture', eur: 250000, recipientQualified: false },
+      'D06C',
+      'NOT_MET',
+      'UNKNOWN',
+    ],
+    [
+      'culture below the minimum',
+      { kind: 'culture', eur: 199999, recipientQualified: false },
+      'D06C',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'a fund with 60% in Portugal',
+      { ...fund, portugalShare: 0.6 },
+      'D06D',
+      'MET',
+      'UNKNOWN',
+    ],
+    [
+      'a fund with 70% in Portugal, whose form is not asked',
+      { ...fund, portugalShare: 0.7 },
+      'D06D',
+      'MET',
+      'UNKNOWN',
+    ],
+    [
+      'a fund under the present share',
+      { ...fund, portugalShare: 0.59 },
+      'D06D',
+      'NOT_MET',
+      'NOT_MET',
+    ],
+    [
+      'company capital',
+      {
+        kind: 'company',
+        eur: 500000,
+        transaction: 'incorporation',
+        permanentJobsCreated: 5,
+        portugueseCompany: true,
+        jobPeriodConfirmed: true,
+      },
+      'D06E',
+      'MET',
+      'MET',
+    ],
+  ] as const satisfies readonly (readonly [
+    string,
+    PtInvestment,
+    string,
+    string,
+    string,
+  ])[])(
+    'an answer the approved 2027 budget would change is open from 2027-05-02: %s',
+    (_name, option, rule, onTheDate, dayAfter) => {
+      const on = (simulationDate: string) =>
+        condition(D, rule, {
+          simulationDate,
+          investment: { ...investment, investment: option },
+        });
+      expect(on('2027-05-01').status).toBe(onTheDate);
+      const after = on('2027-05-02');
+      expect(after.status).toBe(dayAfter);
+      expect(after.pendingDetails).toEqual(
+        dayAfter === 'UNKNOWN' ? ['PD-584'] : undefined,
+      );
+      if (dayAfter === 'UNKNOWN')
+        expect(after.explanation).toMatch(/^The rule in force and the change/);
+    },
+  );
+
+  test('the approved ARI changes are told from the day parliament passed them, as not in force', () => {
+    const request = (simulationDate: string, option?: PtInvestment) => ({
+      simulationDate,
+      investment: { ...investment, investment: option },
+    });
+    const research = { kind: 'research', eur: 250000 } as const;
+    const before = condition(D, 'D06B', request('2026-11-23', research));
+    expect(before.explanation).not.toContain('2027');
+    expect(before.sources.map(({ srcId }) => srcId)).not.toContain('SRC-844');
+    const told = condition(D, 'D06B', request('2026-11-24', research));
+    expect(told.status).toBe('NOT_MET');
+    expect(told.explanation).toContain('not in force');
+    expect(told.explanation).toContain('filed after 2027-05-01');
+    expect(told.explanation).toContain('EUR 250000');
+    expect(told.explanation).toContain('EUR 200000');
+    expect(told.sources.map(({ srcId }) => srcId)).toContain('SRC-844');
+    // The new option for social facilities is not on the questionnaire yet.
+    const none = condition(D, 'D06', request('2026-12-22'));
+    expect(none.status).toBe('UNKNOWN');
+    expect(none.explanation).toContain('social facilities');
+    expect(none.pendingDetails).toContain('PD-584');
+    for (const option of [
+      research,
+      { kind: 'culture', eur: 250000 } as const,
+      { ...fund, portugalShare: 0.6 },
+      undefined,
+    ])
+      for (const date of ['2026-12-22', '2027-05-02'])
+        expectSameFigures(
+          result({ ...request(date, option), locale: 'zh-CN' }),
+          result(request(date, option)),
+        );
+  });
+
   test('legacy old/current dates and official transition outcomes', () => {
     const legacy = {
       kind: 'legacy' as const,

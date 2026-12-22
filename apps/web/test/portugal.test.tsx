@@ -1387,6 +1387,32 @@ const branches: PtFullRequest[] = [
       means: { region: 'azores', otherAdults: 0, dependantChildren: 0 },
     },
   },
+  // Filed after the date of the 2027 budget, which is passed but not
+  // published (task 261): each option it would change.
+  ...(
+    [
+      undefined,
+      { kind: 'research', eur: 250000, recipientQualified: true },
+      { kind: 'culture', eur: 250000, recipientQualified: false },
+      {
+        kind: 'fund',
+        eur: 500000,
+        maturityYears: 5,
+        portugalShare: 0.6,
+        portugueseLaw: true,
+      },
+    ] as const
+  ).map((option): PtFullRequest => ({
+    simulationDate: '2027-05-02',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2015-10-01' }],
+    trips: [],
+    investment: {
+      operation: 'grant',
+      realEstateExposure: false,
+      investment: option,
+    },
+  })),
 ];
 
 // Shared check groups from task 93. Fees are a budget, the obligations in an
@@ -1548,7 +1574,8 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 545 ||
         n === 546 ||
         n === 688 ||
-        n === 820,
+        n === 820 ||
+        n === 844,
       id,
     ).toBe(true);
   }
@@ -1578,7 +1605,7 @@ test.each(['zh-CN', 'en'] as const)(
     const nested = Object.entries(values).filter(
       ([, parameter]) => typeof parameter.value === 'object',
     );
-    expect(nested.map(([name]) => name)).toHaveLength(29);
+    expect(nested.map(([name]) => name)).toHaveLength(30);
     for (const [name, parameter] of nested) {
       const shown = pt.policy.displayParameter?.(name, locale);
       expect(shown, name).toBeDefined();
@@ -2555,6 +2582,49 @@ test.each(['zh-CN', 'en'] as const)(
     expect(culture.explanation).toContain('2027-01-01');
     expect(culture.explanation).not.toContain(culture.title + '」');
     expect(culture.explanation).not.toContain(culture.title + '”');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the policy page and questionnaire tell the approved ARI conditions as not yet law (%s)',
+  (locale) => {
+    const html = render(<PortugalPolicyPage />, locale);
+    const entry = html.match(
+      /<li data-policy-change="2026-11-24">[\s\S]*?<\/li>/,
+    )![0];
+    expect(entry).toContain(t('pt.policy.ariApprovedChange', locale));
+    expect(entry).toContain(
+      locale === 'en' ? 'has not been published' : '也没有在公报公布',
+    );
+    for (const figure of [
+      '2027-05-01',
+      '500,000',
+      '250,000',
+      '200,000',
+      '60%',
+      '70%',
+    ])
+      expect(entry, figure).toContain(figure);
+    expect(entry).not.toMatch(/\{\w+\}/);
+    expect(entry).toContain('SRC-844');
+    const draft: PortugalDraft = {
+      ...pt.createDraft(),
+      step: 5,
+      targets: ['investment'],
+      investment: { operation: 'grant' },
+    };
+    const hint = render(
+      PortugalSimulatePage().props.children({
+        draft,
+        errors: [],
+        update: () => {},
+      }),
+      locale,
+    );
+    expect(hint).toContain('2027-05-01');
+    expect(hint).toContain('EUR 250,000');
+    expect(hint).toContain('70%');
+    expect(hint).not.toMatch(/\{ari\w+\}/);
   },
 );
 

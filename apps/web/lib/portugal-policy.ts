@@ -16,21 +16,33 @@ import {
 const time = portugal2026_11.values;
 const full = portugalFull2026_11.values;
 const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
-const months = (text: string) =>
-  text
-    .replace(
-      '{nationalityMeansMonths}',
-      String(full.nationalityMeansMonths.value),
-    )
-    .replace(
-      '{nationalityInactivityMonths}',
-      String(full.nationalityInactivityMonths.value),
-    );
+const reform = full.ariApprovedReform.value;
+const eur = (amount: number) => amount.toLocaleString('en');
+const percent = (share: number) => `${share * 100}%`;
+// Figures in the change summaries come from the parameters.
+const figures = Object.entries({
+  nationalityMeansMonths: String(full.nationalityMeansMonths.value),
+  nationalityInactivityMonths: String(full.nationalityInactivityMonths.value),
+  ariFiledAfter: reform.filedAfter,
+  researchNow: eur(full.ariResearchEur.value),
+  researchThen: eur(reform.researchEur),
+  researchThenLow: eur(
+    reform.researchEur * (1 - full.ariLowDensity.value.reduction),
+  ),
+  cultureEur: eur(full.ariCultureEur.value),
+  fundEur: eur(full.ariFund.value.eur),
+  fundShareNow: percent(full.ariFund.value.portugalShare),
+  fundShareThen: percent(reform.fundPortugalShare),
+  socialEur: eur(reform.socialFacilitiesEur),
+});
+const filled = (text: string) =>
+  figures.reduce((out, [name, value]) => out.replace(`{${name}}`, value), text);
 const change = (
   key:
     | 'nationality'
     | 'regulation'
     | 'ari'
+    | 'ariApproved'
     | 'blueCard'
     | 'fee'
     | 'stateless'
@@ -42,8 +54,8 @@ const change = (
   date,
   title: t(`pt.policy.${key}Change`),
   titleEn: t(`pt.policy.${key}Change`, 'en'),
-  summary: months(t(`pt.policy.${key}Summary`)),
-  summaryEn: months(t(`pt.policy.${key}Summary`, 'en')),
+  summary: filled(t(`pt.policy.${key}Summary`)),
+  summaryEn: filled(t(`pt.policy.${key}Summary`, 'en')),
   sources: [...parameter.sources],
 });
 const values = { ...time, ...full };
@@ -137,6 +149,13 @@ const fields: Record<string, Record<string, Field>> = {
     reduction: ['pt.param.lowDensityReduction', 'share'],
     peoplePerKm2: ['pt.param.peoplePerKm2'],
     gdpShare: ['pt.param.gdpShare', 'share'],
+  },
+  ariApprovedReform: {
+    approvedOn: ['pt.param.approvedOn'],
+    filedAfter: ['pt.param.filedAfter'],
+    researchEur: ['pt.param.researchMinimum', 'eur'],
+    fundPortugalShare: ['pt.param.fundIncreaseShare', 'share'],
+    socialFacilitiesEur: ['pt.param.socialFacilities', 'eur'],
   },
   ariHistoricalInvestment: {
     capitalEur: ['pt.param.capitalTransfer', 'eur'],
@@ -296,6 +315,7 @@ export const portugalPolicy = withPolicySources({
     change('fee', full.aimaFeeDates, full.aimaFeeDates.value.from),
     change('blueCard', full.blueCard, full.blueCard.value.from),
     change('ari', full.ariInvestmentReform, full.ariInvestmentReform.value),
+    change('ariApproved', full.ariApprovedReform, reform.approvedOn),
     change(
       'stateless',
       full.statelessProcedureFrom,
