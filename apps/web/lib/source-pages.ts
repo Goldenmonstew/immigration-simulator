@@ -858,6 +858,18 @@ export const sourcePages: Record<
       'https://gazette.gc.ca/rp-pr/p2/2026/2026-04-08/html/sor-dors63-eng.html',
     ],
   ],
+  'SRC-830': [
+    [
+      /^Announcement\b/,
+      'https://www.quebec.ca/nouvelles/actualites/details/majoration-droits-exigibles-services-ministere-immigration-integration-mii-73625',
+    ],
+  ],
+  'SRC-831': [
+    [
+      /^Order No\. 3\b/,
+      'https://gazette.gc.ca/rp-pr/p1/2026/2026-12-05/html/notice-avis-eng.html',
+    ],
+  ],
   'SRC-290': [
     [/^8 U\.S\.C\. 1429\b/, 'https://uscode.house.gov/us/usc/t8/s1429/'],
     [
