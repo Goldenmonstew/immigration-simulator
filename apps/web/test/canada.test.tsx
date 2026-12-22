@@ -1913,19 +1913,18 @@ test.each(['zh-CN', 'en'] as const)(
         [amount]: value,
       })),
     });
-    const fees = (year: number, first: number, other: number) => ({
-      [label('ca.policy.filedFrom')]: `${year}-01-01`,
-      [label('ca.policy.filedThrough')]: `${year}-12-31`,
+    const fees = (year: string, first: number, other: number) => ({
+      [label('ca.policy.filingYear')]: year,
       [label('ca.policy.firstPerson')]: first,
       [label('ca.policy.otherPerson')]: other,
     });
     expect(shown('quebecSelectionFees')).toEqual([
-      fees(2026, 940, 201),
-      fees(2027, 970, 207),
+      fees('2026', 940, 201),
+      fees('2027', 970, 207),
     ]);
     expect(shown('familyQcFees')).toEqual([
-      fees(2026, 335, 135),
-      fees(2027, 346, 139),
+      fees('2026', 335, 135),
+      fees('2027', 346, 139),
     ]);
     expect(
       (shown('familyQcIntakeSchedule') as Record<string, string>[])[0],

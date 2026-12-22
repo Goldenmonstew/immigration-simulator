@@ -178,9 +178,8 @@ function displayParameter(
     }
     case 'quebecSelectionFees':
     case 'familyQcFees':
-      return v[name].value.map(({ from, to, first, other }) => ({
-        [label('ca.policy.filedFrom')]: from,
-        [label('ca.policy.filedThrough')]: to,
+      return v[name].value.map(({ from, first, other }) => ({
+        [label('ca.policy.filingYear')]: from.slice(0, 4),
         [label('ca.policy.firstPerson')]: first,
         [label('ca.policy.otherPerson')]: other,
       }));
