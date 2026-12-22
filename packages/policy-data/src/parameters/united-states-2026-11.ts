@@ -1024,6 +1024,7 @@ export const unitedStatesFull2026_11 = {
     //   2027 at the earliest.
     // - Fee relief uses the guidelines in effect at filing. HHS updates them
     //   for the past calendar year's prices, so the next ones come in 2027.
+    //   Until they do, this date can follow the latest check in January.
     poverty: parameter(
       {
         year: 2026,

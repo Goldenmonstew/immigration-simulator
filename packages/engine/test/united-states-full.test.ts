@@ -2133,7 +2133,9 @@ describe('admission, fees and pathway results', () => {
         },
       };
       const check = condition(request, 'C45-FEE-RELIEF');
-      expect(check.explanation).toContain('the 2026 table through 2026-12-31');
+      expect(check.explanation).toContain(
+        'The 2026 table is confirmed only through 2026-12-31.',
+      );
       expect(check.explanation).toContain('the 2027 table');
       return [check.status, condition(request, 'C44-N400').explanation];
     };

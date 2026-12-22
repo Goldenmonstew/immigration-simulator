@@ -381,8 +381,8 @@ export function supportChecks(
           ]
         : afterTable && supported === undefined
           ? [
-              `I-485 收件日或领馆正式申请日晚于 ${povertyLaw.i864Through}，收入门槛待确认。${povertyLaw.year} 年贫困线表只确认用到这一天。请看 ${nextYear} 年新表，I-864 从新表公布后第二个月的第一天起用它。`,
-              `The I-485 receipt or formal consular application is after ${povertyLaw.i864Through}, so the income threshold is still to be confirmed. The ${povertyLaw.year} poverty guideline table is confirmed only through that date. Check the ${nextYear} table, which Form I-864 uses from the first day of the second month after it is published.`,
+              `I-485 收件日或领馆正式申请日晚于 ${povertyLaw.i864Through}，收入门槛待确认。${povertyLaw.year} 年贫困线表只确认用到这一天，之后要看 ${nextYear} 年新表。新表公布后第二个月的第一天起，I-864 改用新表。`,
+              `The I-485 receipt or formal consular application is after ${povertyLaw.i864Through}, so the income threshold is still to be confirmed. The ${povertyLaw.year} poverty guideline table is confirmed only through that date, so check the ${nextYear} table. Form I-864 uses the new table from the first day of the second month after it is published.`,
             ]
           : [
               '按可能适用的收入门槛核对所填资料。补充足以改变判断的担保证据。',

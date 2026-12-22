@@ -617,8 +617,8 @@ export function feeChecks(
     const [guidelineZh, guidelineEn] =
       a?.relief && a.relief !== 'none'
         ? [
-            `贫困线按递交时有效的指引：这里用 ${povertyLaw.year} 年表核到 ${povertyLaw.feeReliefThrough}，之后递交的先看 ${povertyLaw.year + 1} 年新表是否已公布。`,
-            ` The guideline in effect at filing applies. This assessment uses the ${povertyLaw.year} table through ${povertyLaw.feeReliefThrough}. For later filings, check whether the ${povertyLaw.year + 1} table has been published.`,
+            `贫困线按递交时有效的指引，${povertyLaw.year} 年表只确认用到 ${povertyLaw.feeReliefThrough}；之后递交的，先看 ${povertyLaw.year + 1} 年新表是否已公布。`,
+            ` The guideline in effect at filing applies. The ${povertyLaw.year} table is confirmed only through ${povertyLaw.feeReliefThrough}. For later filings, check whether the ${povertyLaw.year + 1} table has been published.`,
           ]
         : ['', ''];
     checks.push(
