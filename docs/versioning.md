@@ -85,7 +85,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 加拿大魁省 | 移民法规（SRC-278） | 登记的是公报原文；legisquebec.gouv.qc.ca 拒绝脚本访问（HTTP 403） | Gazette officielle du Québec 第 2 部分目录 | 每月 |
 | 加拿大魁省 | 下一年的费用、担保收入表与自足数额表（SRC-273、275、830） | 每年另发一份费用表；正式通知登在新一期公报 | [Gazette officielle du Québec 第 1 部分](https://www.publicationsduquebec.gouv.qc.ca/gazette-officielle/partie-1-avis-juridiques/)的 Avis d’indexation；2027 年的两张数额表见 PD-680 | 每年 12 月中旬至 1 月初 |
 | 加拿大 | 埃博拉暂停令的延期（SRC-831） | 每次延期另发一份修订令，登在新一期公报 | [Canada Gazette 第一部分](https://gazette.gc.ca/rp-pr/publications-eng.html)的移民部公告；现到 2027-02-25，延期就改 `ebolaVisaSuspension` | 2027 年 2 月，之后随新的截止日 |
-| 加拿大 | Express Entry 新轮次（SRC-833） | 每一两周就有一轮，放进每周核对会经常变红；没登记的轮次在网站上按已核对的指令给结论，新条件只能靠这里发现 | [轮次一览](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html)：逐轮看类别、最低分、并列时间和当轮指令，没有新条件就补登记并后移 `caRoundsRegisteredThrough`（PD-246）；有新条件的先改规则 | 每周 |
+| 加拿大 | Express Entry 新轮次（SRC-833） | 每一两周就有一轮，放进每周核对会经常变红，所以两份轮次数据的快照标了 `dynamic`；没登记的轮次在网站上按已核对的指令给结论，新条件只能靠这里发现 | [轮次一览](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html)：逐轮看类别、最低分、并列时间和当轮指令，没有新条件就补登记并后移 `caRoundsRegisteredThrough`（PD-246）；有新条件的先改规则 | 每周 |
 | 马来西亚 | 联邦宪法修订与 Act 155（SRC-501–504） | lom.agc.gov.my 的修订表是 POST 请求返回的加密数据 | 浏览器打开 LOM 的联邦宪法页与 Act 155，看修订表和 A1752 是否生效 | 每月 |
 | 马来西亚 | 现有外籍人士怎么适用就业准证雇佣期上限的过渡规定（PD-700） | 内政部说另行公布，到 2026-12-22 没有查到 | [ESD 公告页](https://esd.imi.gov.my/portal/latest-news/announcement/)的新公告 | 每月 |
 | 爱尔兰 | ISD 的家庭团聚收入表（SRC-386、387，PD-331） | irishimmigration.ie 拒绝脚本访问；2027 年表还没看到，网站先按 Working Family Payment 限额推算 | 浏览器打开家庭团聚政策的收入表，看到 2027 年的就替换推算数 | 2027 年 1 月；此后每年 1 月 |
@@ -94,8 +94,8 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
 | 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 议会已通过，等总统签署和公布 | files.diariodarepublica.pt 第一系列各期目录；总统府网站的签署公告 | 公布前每周；公布后改为现行法 |
 | 美国 | HHS 贫困线（SRC-304） | 每年 1 月一份新公告 | Federal Register 按 "Annual Update of the HHS Poverty Guidelines" 检索：刊出后加新一年的表，按刊出日延 `poverty.i864Through`（I-864 从刊出日之后第二个月的第一天起换表），减免按生效日换表；还没刊出时，把 `poverty.feeReliefThrough` 移到核对那天（PD-260、PD-276） | 每年 1 月，刊出前每周 |
-| 美国 | EB-5 投资额（PD-264） | 2027-01-01 起调整，数额另在 Federal Register 公布 | Federal Register 检索 "EB-5"；[USCIS EB-5 页](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification) | 公布前每月 |
-| 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |
+| 美国 | EB-5 投资额（PD-264） | 2027-01-01 起调整，数额另在 Federal Register 公布；USCIS 页有快照，更新时每周核对会报 | Federal Register 检索 "EB-5"；[USCIS EB-5 页](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification) | 公布前每月 |
+| 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令；命令页有快照，更新时每周核对会报 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |
 | 日本 | 入管厅"家族滞在"页的提交资料清单（PD-699） | 2026-12-22 看时还是旧清单，没有引用，也没有登记快照；新省令（SRC-849）2027-03-19 施行，哪天换清单没有公布 | 浏览器打开[该页](https://www.moj.go.jp/isa/applications/status/dependent.html)：现在只要扶养者的职业、收入和住民税证明，看有没有加上社保文件和家属本人的文件，有没有写施行前已递交的怎么办；有了就登记来源并更新 PD-699 | 2027 年 3 月 |
 | 西班牙 | 下一年数额：最低工资（SRC-840）、非缴费型养老金与 IPREM（SRC-326、841）、DELE 与 CCSE 价格（SRC-843） | 每年各发一份新法令；价格页由脚本显示 | 在 boe.es 按标题查 "salario mínimo interprofesional" 和 "revalorización de las pensiones"；价格按 SRC-843 备注的步骤在浏览器里看 | 每年 11、12 月 |
 | 新西兰 | Citizenship Act 1977、Immigration Act 2009（SRC-070、071） | www.legislation.govt.nz 对脚本返回人机验证，不绕过 | 浏览器打开登记的 `latest` 地址，看 "Version as at" 日期 | 每月 |
