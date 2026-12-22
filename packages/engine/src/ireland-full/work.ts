@@ -143,9 +143,7 @@ export function employmentPermit(
     data.eligibleHourlyRemuneration === undefined
       ? undefined
       : all(
-          tier === 'csepHigh'
-            ? data.eligibleAnnualRemuneration > annual
-            : data.eligibleAnnualRemuneration >= annual,
+          data.eligibleAnnualRemuneration >= annual,
           data.eligibleHourlyRemuneration >= rate.hourly,
           data.baseWageLawMet,
         );
