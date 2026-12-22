@@ -3009,6 +3009,7 @@
 | 4122 | 版本核对的请求隔开：每行抓取前停 2 秒，抓取失败的在同站其他地址之后再试一次，仍失败才告警。起因是整份脚本实跑时 www.pgdlisboa.pt 连着几个请求就断开连接（7 个地址失败 4 个），只隔开时两次实跑仍有 2 个、1 个请求返回"A query falhou!"；加上再试一次后 7 个地址全部成功。只影响版本核对的行，快照比较不变。加一条测试：失败的只再试一次，排在同站其他行之后 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 4123 | 登记「法规版本核对」表 76 行：澳大利亚 17、美国 25、日本 3、加拿大 6、英国 1、爱尔兰 7、西班牙与欧盟 6、葡萄牙 5、德国 6。每行写官方查版本的地址、取值正则、登记值（2026-12-22）和说明，各国开头写明值怎么读。澳大利亚用 Federal Register 的 `versions` 接口，未来生效的修订也列出，另有一行按授权条文查打分表待公布的文书（PD-665 至 PD-668）。加拿大联邦法规看司法部 GitHub 仓库的提交，因为 laws-lois 拒绝运行器访问；安大略用 e-Laws 接口。葡萄牙用 PGDL 合并文本页，它比公报晚。德国六部法律用联邦法律信息门户的试运行接口，因为运行器经常连不上 gesetze-im-internet.de。登记页自己会显示后续修订的和修订目录已作快照登记的不重复列。加一条测试检查每行写法：来源已登记、https 地址、正则能编译 | `docs/SOURCES.md`、`packages/policy-data/test/check-sources.test.mjs` |
 | 4124 | 文档：`docs/versioning.md` §2 加 `new law version` 结果；§2.1 写法规版本核对怎么看、报红后怎么处理（核对改了哪些条文、登记新快照或写备注、更新登记值、取不到值怎么查）；§2.2 列没有接口、要人工定期看的来源与频率：德国年度数额与单条页面、希腊、魁省、马来西亚、葡萄牙部令、新西兰。`docs/SOURCES.md` 开头的红灯情况同步 | `docs/versioning.md`、`docs/SOURCES.md` |
+| 4129 | 任务 253 报告（由统筹按实现者回报存档，四段：76 行版本核对表与报告写法；门禁、反证、真实接口与联网核对；没在运行器上跑过；发现） | `docs/tasks/reports/253-law-version-check.md`、`PROGRESS.md` |
 
 ## 2026-12-22 任务 251
 
