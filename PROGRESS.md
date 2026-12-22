@@ -3116,3 +3116,9 @@
 | 4155 | 第 1 轮审核第 1 条：合入任务 254 的分支（高薪档达到 €68,911 即满足，含 PD-328）后，PD-328 写明现行报酬数额确认到 2027-01-31 及依据（SRC-404 路线图 Figure 6、SRC-829 书面答复），2026-03-01 之前和 2027-02-01 起的申请日待确认。判断不变 | `docs/pending-details.md` |
 | 4156 | 第 1 轮审核第 2 条：爱尔兰问卷"模拟日期"的提示原来写死"规则按 2026-11 核对的现行版本"，改成取现行法参数的 `asOf`，与页面上的"政策核对截至"同一个日期，中英文一起 | `apps/web/i18n/countries/ireland-form.ts` |
 | 4157 | 第 1 轮审核第 3 条：法案的居住与婚姻年限只留 `ireland-bill-2026.ts` 一份。`ireland-2026-11.ts` 的 `draftBill` 只供现行法一栏的提示、变更日志文字和政策页参数表使用，与旧规则集、分享链接无关，删去，两处文字改从 `irelandBill2026` 取值。法案参数加 `priorResidenceYears`（6 年、3 年），原有的天数由它乘 365 得出。结果与文字逐字不变；政策页现行法参数表少 `draftBill` 一行，法案参数表多一行年数 | `packages/policy-data/src/parameters/{ireland-2026-11,ireland-bill-2026}.ts`、`packages/engine/src/ireland.ts`、`apps/web/i18n/countries/ireland.ts`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
+
+## 2026-12-22 任务 263（任务 254、256–262 合并）
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4220 | `docs/versioning.md` §2.2 补三行人工定期看的来源：马来西亚就业准证雇佣期上限的过渡规定（PD-700）、爱尔兰 ISD 的 2027 年家庭团聚收入表（PD-331）、爱尔兰就业许可最低报酬（PD-328，2027-02-01 之前要再查一次） | `docs/versioning.md`、`PROGRESS.md` |

@@ -82,6 +82,9 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 希腊 | 法定最低工资（SRC-363） | 每年一份新的部长决定 | 同上 | 每年 3 月 |
 | 加拿大魁省 | 移民法规（SRC-278） | 登记的是公报原文；legisquebec.gouv.qc.ca 拒绝脚本访问（HTTP 403） | Gazette officielle du Québec 第 2 部分目录 | 每月 |
 | 马来西亚 | 联邦宪法修订与 Act 155（SRC-501–504） | lom.agc.gov.my 的修订表是 POST 请求返回的加密数据 | 浏览器打开 LOM 的联邦宪法页与 Act 155，看修订表和 A1752 是否生效 | 每月 |
+| 马来西亚 | 现有外籍人士怎么适用就业准证雇佣期上限的过渡规定（PD-700） | 内政部说另行公布，到 2026-12-22 没有查到 | [ESD 公告页](https://esd.imi.gov.my/portal/latest-news/announcement/)的新公告 | 每月 |
+| 爱尔兰 | ISD 的家庭团聚收入表（SRC-386、387，PD-331） | irishimmigration.ie 拒绝脚本访问；2027 年表还没看到，网站先按 Working Family Payment 限额推算 | 浏览器打开家庭团聚政策的收入表，看到 2027 年的就替换推算数 | 2027 年 1 月；此后每年 1 月 |
+| 爱尔兰 | 就业许可最低报酬（SRC-393、394、829，PD-328） | 每次调整发一份新条例；现行数额只确认到 2027-01-31 | 就业部的[许可更新页](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/)和 MAR 总览；没有新规定就把 `iePermitPayConfirmedThrough` 往后移 | 2027-02-01 之前；之后每月 |
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
 | 美国 | HHS 贫困线（SRC-304） | 每年 1 月一份新公告 | Federal Register 按 "Annual Update of the HHS Poverty Guidelines" 检索：刊出后加新一年的表，按刊出日延 `poverty.i864Through`（I-864 从刊出日之后第二个月的第一天起换表），减免按生效日换表；还没刊出时，把 `poverty.feeReliefThrough` 移到核对那天（PD-260、PD-276） | 每年 1 月，刊出前每周 |
