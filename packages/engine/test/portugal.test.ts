@@ -168,6 +168,21 @@ describe('naturalisation, current law (Lei 37/81 art. 6, 15)', () => {
     expect(p.summary).toContain('2027-03-16');
     expect(p.summary).toContain('合计 13 天');
     expect(p.pendingDetails).toContain('PD-144');
+    // English tells one trip and one day from more.
+    const trips = [
+      { departed: '2022-05-01', returned: '2022-05-03' },
+      { departed: '2022-06-01', returned: '2022-06-04' },
+    ];
+    for (const [n, text] of [
+      [1, 'you have 1 trip abroad, 1 day in all;'],
+      [2, 'you have 2 trips abroad, 3 days in all;'],
+    ] as const)
+      expect(
+        pathway(
+          { route: 'cplp', locale: 'en', trips: trips.slice(0, n) },
+          'PT-NATURALISATION',
+        ).summary,
+      ).toContain(text);
   });
 
   test('trips only inside an uncounted gap leave the result alone', () => {

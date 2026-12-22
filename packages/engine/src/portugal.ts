@@ -702,7 +702,7 @@ export function evaluatePortugal(
       span
         ? L(
             `计入的期间里有 ${span.count} 次出境、合计 ${span.absent} 天；国籍法没有规定缺席上限，影响待确认（PD-144）。`,
-            ` In the counted period you have ${span.count} trips abroad, ${span.absent} days in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
+            ` In the counted period you have ${span.count} trip${span.count === 1 ? '' : 's'} abroad, ${span.absent} day${span.absent === 1 ? '' : 's'} in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
           )
         : '';
     const years = v.nationalityYears.value[req.route];
