@@ -1433,6 +1433,32 @@ describe('Ireland work upgrades, registration and Stamp 5', () => {
     ).toBeUndefined();
   });
 
+  // The rates start on 2026-03-01 (S.I. 643/2025) and are confirmed to the
+  // end of January 2027: the 2027 increases will not come that month and no
+  // later date is published (SRC-829, PD-328).
+  test.each([
+    ['2026-02-28', 'UNKNOWN'],
+    ['2026-03-01', 'MET'],
+    ['2027-01-31', 'MET'],
+    ['2027-02-01', 'UNKNOWN'],
+  ] as const)('permit pay for an application on %s is %s', (applicationDate, expected) => {
+    const pay = (rest: Partial<IrelandWorkPermit> = {}) =>
+      checkOf(
+        result(id, {
+          ...shortClock,
+          work: { ...work, permitApplication: { ...permit, applicationDate, ...rest } },
+        }).checks,
+        'B07',
+      );
+    expect(pay()?.status).toBe(expected);
+    expect(pay()?.pendingDetails).toEqual(
+      expected === 'UNKNOWN' ? ['PD-328'] : undefined,
+    );
+    expect(pay({ eligibleAnnualRemuneration: 40903.99 })?.status).toBe(
+      expected === 'MET' ? 'NOT_MET' : 'UNKNOWN',
+    );
+  });
+
   test('GEP and ICT use separate salary and prior-work conditions', () => {
     const long = 'IE-STAMP4-57';
     const gep: IrelandWorkPermit = {

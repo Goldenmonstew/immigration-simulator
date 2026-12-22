@@ -185,8 +185,12 @@ export const ireland2026_11 = {
 };
 
 // The last application day the employment permit pay rates are confirmed for.
-// Later applications stay open, whatever the date of the last source check.
-export const iePermitPayConfirmedThrough = '2026-11-23';
+// The roadmap puts the next change in January 2027 (SRC-404 Figure 6, p38),
+// and the Minister of State said on 2026-12-15 that the 2027 increases "will
+// not be implemented in January 2027" (SRC-829, PQ 318). No later date is
+// given, so applications from February stay open (PD-328), whatever the date
+// of the last source check.
+export const iePermitPayConfirmedThrough = '2027-01-31';
 
 // Task 89 uses the same time rules as ireland2026_11 where the pathways overlap.
 export const irelandFull2026_11 = {
@@ -508,6 +512,12 @@ export const irelandFull2026_11 = {
           srcId: 'SRC-394',
           locator:
             'Eligibility criteria; Remuneration criteria; Labour Market Needs Test',
+        },
+        { srcId: 'SRC-404', locator: 'Figure 6: next change, Jan 2027 (p38)' },
+        {
+          srcId: 'SRC-829',
+          locator:
+            'Dáil written answer 2026-12-15, PQ 318 [89822/26]: not in January 2027',
         },
       ],
     },
