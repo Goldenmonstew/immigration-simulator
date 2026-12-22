@@ -169,6 +169,8 @@ export function answersOn(
         ? { ...answers.partner, documentsReady: true }
         : answers.partner,
     }),
+    // The receipt comes with the filing (SRC-123 art. 78(7)).
+    ...(by(steps.renewal) && { renewal: { receiptIssuedOn: steps.renewal } }),
   };
 }
 

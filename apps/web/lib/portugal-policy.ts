@@ -38,7 +38,10 @@ const figures = Object.entries({
   socialEur: eur(reform.socialFacilitiesEur),
 });
 const filled = (text: string) =>
-  figures.reduce((out, [name, value]) => out.replace(`{${name}}`, value), text);
+  figures.reduce(
+    (out, [name, value]) => out.replaceAll(`{${name}}`, value),
+    text,
+  );
 const change = (
   key:
     | 'nationality'

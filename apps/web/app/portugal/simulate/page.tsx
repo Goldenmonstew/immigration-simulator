@@ -100,7 +100,11 @@ function PortugalStep(props: StepProps) {
             }}
           />
         );
-        if (section.id === 'basics' || section.id === 'history')
+        if (
+          section.id === 'basics' ||
+          section.id === 'history' ||
+          section.id === 'receipt'
+        )
           return <div key={section.id}>{fields}</div>;
         const open = Object.keys(errors).some(
           (key) =>

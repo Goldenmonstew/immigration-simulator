@@ -568,6 +568,14 @@ test('a pending renewal rests on AIMA’s notice, and the application is marked 
   expect(apply.label.en).toContain('AIMA');
   expect(apply.label.en).toContain('PD-433');
   expect(apply.note?.en).toContain('the renewal still awaits AIMA');
+  // Six months after the card ended the years stay open, not unmet: AIMA can
+  // still be asked (PD-433).
+  const waiting = on(structuredClone(state), '2029-03-01');
+  expect(pt.currentCard(waiting).to).toBe('2028-08-31');
+  expect(checks(waiting, 'pr')['PT-B01']).toBe('UNKNOWN');
+  expect(
+    pt.activities(visit(waiting, 'visa', 600), 'visa').map(({ id }) => id),
+  ).toContain('settle');
 });
 
 test('a trip brings the player back on the workday of the first quarter that starts on or after the return', () => {

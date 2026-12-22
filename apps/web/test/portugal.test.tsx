@@ -187,7 +187,8 @@ test('every question, option, section and step has text in both languages', () =
   for (const { title, sections } of portugalSteps) {
     keys.add(title);
     for (const section of sections) {
-      if (section.id !== 'basics' && section.id !== 'history')
+      // Shown without a heading of their own.
+      if (!['basics', 'history', 'receipt'].includes(section.id))
         keys.add(`pt.section.${section.id}`);
       collect(section.fields);
     }
@@ -1398,6 +1399,16 @@ const branches: PtFullRequest[] = [
       paymentProofIssuedOn: '2026-10-01',
     },
   },
+  // An application filed too early, while a lapsed card's renewal is pending:
+  // a new one may now have the years (task 261).
+  {
+    simulationDate: '2026-12-18',
+    route: 'cplp',
+    permits: [{ kind: 'temporary', from: '2019-11-15', to: '2026-01-01' }],
+    trips: [],
+    pendingApplication: '2026-10-01',
+    renewal: { receiptIssuedOn: '2025-12-01' },
+  },
   // Filed after the date of the 2027 budget, which is passed but not
   // published (task 261): each option it would change.
   ...(
@@ -2549,6 +2560,88 @@ test('answers to the amended regulation follow the date, and earlier links still
       );
       expect(html).toContain('SRC-820');
     }
+  }
+});
+
+// Task 261: only the renewal step asked for the receipt, so the routes that
+// count the years asked nobody whose card had lapsed.
+test('the residence routes ask for the renewal receipt once a temporary card has lapsed', () => {
+  const lapsed = (patch: Partial<PortugalDraft> = {}): PortugalDraft => ({
+    ...pt.createDraft(),
+    step: 1,
+    simulationDate: '2026-12-22',
+    targets: ['permanent'],
+    route: 'cplp',
+    permits: [{ kind: 'temporary', from: '2018-01-01', to: '2026-06-01' }],
+    trips: [],
+    ...patch,
+  });
+  const id = 'id="pt-renewal-receiptIssuedOn"';
+  const asked = (patch?: Partial<PortugalDraft>) =>
+    step(lapsed(patch)).includes(id);
+  for (const target of ['permanent', 'long-term', 'naturalisation'] as const)
+    expect(asked({ targets: [target] }), target).toBe(true);
+  // The ARI procedure is chosen later; only a conversion counts the years.
+  const investor = (operation?: 'convert' | 'renew') =>
+    asked({ targets: ['investment'], investment: { operation } });
+  expect([investor(), investor('convert'), investor('renew')]).toEqual([
+    true,
+    true,
+    false,
+  ]);
+  for (const patch of [
+    { targets: ['permanent', 'renewal'] },
+    { targets: ['free-movement'] },
+    { simulationDate: '2026-12-17' },
+    { permits: [{ kind: 'temporary', from: '2018-01-01', to: '2026-12-22' }] },
+    {
+      permits: [
+        { kind: 'temporary', from: '2018-01-01', to: '2026-06-01' },
+        { kind: 'temporary', from: '2026-10-01', to: '2029-10-01' },
+      ],
+    },
+    { permits: [{ kind: 'permanent', from: '2018-01-01', to: '2026-06-01' }] },
+  ] satisfies Partial<PortugalDraft>[])
+    expect(asked(patch), JSON.stringify(patch)).toBe(false);
+
+  // The answer reaches the assessment, a shared link and a comparison.
+  const draft = {
+    ...lapsed({ renewal: { receiptIssuedOn: '2026-05-10' } }),
+    completed: true,
+  };
+  const years = (from: PortugalDraft) =>
+    pathway(from, 'PT-PERMANENT').checks.find(({ id }) => id === 'PT-B01')!;
+  expect(years(draft).status).toBe('UNKNOWN');
+  expect(years({ ...draft, renewal: {} }).status).toBe('NOT_MET');
+  const link = decodeDraft(pt, encodeDraft(pt, draft))!;
+  expect(link.renewal).toEqual({ receiptIssuedOn: '2026-05-10' });
+  const knobs = pt.whatif.initial(draft);
+  const moved = (simulationDate: string) =>
+    years(pt.whatif.apply(draft, { ...knobs, simulationDate })).status;
+  expect([moved('2026-12-17'), moved('2027-06-01')]).toEqual([
+    'NOT_MET',
+    'UNKNOWN',
+  ]);
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(
+      <ResultView country={pt} result={pt.run(draft, locale)} draft={draft} />,
+      locale,
+    );
+    // The summary of gaps shows the first sentence only.
+    expect(html).toContain(
+      locale === 'en'
+        ? 'not whether that time counts as holding temporary residence for the years permanent residence requires (art. 80 n.º 1 a, PD-433).'
+        : '但没有说这段时间算不算永久居留要求的持有年限（art. 80 n.º 1 a，PD-433）。',
+    );
+    expect(
+      firstSentence(
+        pt
+          .run(draft, locale)
+          .columns[0].pathways[0].checks.find(({ id }) => id === 'PT-B01')!
+          .explanation,
+        locale,
+      ),
+    ).toMatch(/PD-433[)）][.。]$/);
   }
 });
 

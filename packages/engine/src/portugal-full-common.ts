@@ -52,6 +52,50 @@ export function ptLongTermProcedure({
   return { operation: longTerm?.operation ?? (hasStatus ? 'retain' : 'grant'), hasStatus };
 }
 
+/** The latest residence title begun by the simulation date, if a temporary card. */
+function currentTemporaryCard({
+  simulationDate: at,
+  permits = [],
+}: ResidenceOperationInput) {
+  const latest = permits
+    .filter((card) => card.kind !== 'visa' && card.from <= at)
+    .sort((a, b) => b.from.localeCompare(a.from))[0];
+  return latest && ['temporary', 'golden-visa', 'study'].includes(latest.kind)
+    ? latest
+    : undefined;
+}
+
+/**
+ * That card, when it had ended by a simulation date on or after AIMA's notice:
+ * it stays valid in Portugal if its renewal is still being processed (SRC-845).
+ */
+export function ptLapsedCard(req: ResidenceOperationInput) {
+  const card = currentTemporaryCard(req);
+  return req.simulationDate >= p.pendingRenewalCardFrom.value &&
+    card?.to &&
+    card.to < req.simulationDate
+    ? card
+    : undefined;
+}
+
+/**
+ * The temporary card AIMA is still deciding whether to renew, and the receipt
+ * for it: a title begun after the receipt shows that it has decided.
+ */
+export function cardUnderRenewal(req: PtFullRequest) {
+  const { simulationDate: at, renewal, residence } = req;
+  const card = currentTemporaryCard(req);
+  const receipt = renewal?.receiptIssuedOn;
+  return card &&
+    receipt &&
+    receipt >= card.from &&
+    receipt <= at &&
+    renewal.residencePermitCancelled !== true &&
+    residence?.statusCancellation !== 'barred'
+    ? { card, receipt }
+    : undefined;
+}
+
 export function ptInvestmentProcedure(req: InvestmentProcedureInput) {
   const { permits = [], simulationDate: at, investment } = req;
   const card = permits.some(
