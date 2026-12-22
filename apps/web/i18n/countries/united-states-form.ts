@@ -1496,8 +1496,8 @@ const messages = {
     'Include everyone required, including the sponsored immigrants.',
   ],
   'us.hint.unlawfulDeparture': [
-    `自 ${presence.authorizedTravelCountsFrom} 起，持 advance parole 文件或 TPS 旅行许可离境也算，非法居留超过 ${presence.shortDays} 天的会触发 ${presence.shortBarYears} 年或 ${presence.longBarYears} 年禁令。在这之前持这两种文件离境的不算。持难民旅行证件离境的，不论日期都算。`,
-    `From ${presence.authorizedTravelCountsFrom}, leaving with an advance parole document or TPS travel authorization also counts, and triggers the ${presence.shortBarYears}-year or ${presence.longBarYears}-year bar after more than ${presence.shortDays} days of unlawful presence. Leaving with either document before that date does not count. Leaving with a refugee travel document counts whatever the date.`,
+    `自 ${presence.authorizedTravelCountsFrom} 起，持 advance parole 文件或 TPS 旅行许可离境也算，非法居留超过 ${presence.shortDays} 天的会触发 ${presence.shortBarYears} 年或 ${presence.longBarYears} 年禁令。在这之前持这两种文件离境的不算。持难民旅行证件离境的，不论日期都算。多次离境的，填禁令到期最晚的那一次。因持证而不算的离境，之前累计的天数在下次离境时仍要计入。`,
+    `From ${presence.authorizedTravelCountsFrom}, leaving with an advance parole document or TPS travel authorization also counts, and triggers the ${presence.shortBarYears}-year or ${presence.longBarYears}-year bar after more than ${presence.shortDays} days of unlawful presence. Leaving with either document before that date does not count. Leaving with a refugee travel document counts whatever the date. If you left more than once, enter the departure whose bar ends latest. Unlawful presence before a departure that does not count carries over to the next one.`,
   ],
   'us.hint.ground': ['例如 6 或 6(C)。', 'For example 6 or 6(C).'],
   'us.hint.otherInadmissibilityByGround': [

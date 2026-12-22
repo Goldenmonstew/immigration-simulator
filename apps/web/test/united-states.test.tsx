@@ -4608,6 +4608,14 @@ test('the departure and pending-travel hints give the travel document rule with 
   expect(usFormEn['us.hint.unlawfulDeparture']).toContain(
     'Leaving with either document before that date does not count. Leaving with a refugee travel document counts whatever the date.',
   );
+  // O.5(B) footnote 38: days before a departure that does not count are not
+  // reset, so the next departure can still trigger a bar.
+  expect(usFormZh['us.hint.unlawfulDeparture']).toContain(
+    '多次离境的，填禁令到期最晚的那一次。因持证而不算的离境，之前累计的天数在下次离境时仍要计入。',
+  );
+  expect(usFormEn['us.hint.unlawfulDeparture']).toContain(
+    'If you left more than once, enter the departure whose bar ends latest. Unlawful presence before a departure that does not count carries over to the next one.',
+  );
   // The travel question names the question to complete in the later step.
   expect(usFormZh['us.hint.i485Travel']).toContain('非法居留后离境');
   expect(usFormEn['us.hint.i485Travel']).toContain(
