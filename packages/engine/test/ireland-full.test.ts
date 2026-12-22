@@ -2465,6 +2465,63 @@ describe('Ireland family Stamp 4', () => {
     );
   });
 
+  // §10.13 ties the amount to the Working Family Payment limits, which rise
+  // on 2027-01-01 (SRC-828). ISD's own 2027 table has not been seen, so a
+  // 2027 application is met above the 2027 weekly limit times 52, not met at
+  // or below the 2026 table, and open in between (PD-331).
+  test.each([
+    // The day before the new limits and the day they start, two children:
+    // 45,032 for 2026; 896 × 52 = 46,592 for 2027.
+    ['2026-12-31', 2, 45032, 'NOT_MET'],
+    ['2026-12-31', 2, 45033, 'MET'],
+    ['2026-12-31', 2, 46593, 'MET'],
+    ['2027-01-01', 2, 45032, 'NOT_MET'],
+    ['2027-01-01', 2, 45033, 'UNKNOWN'],
+    ['2027-01-01', 2, 46592, 'UNKNOWN'],
+    ['2027-01-01', 2, 46593, 'MET'],
+    // One child, 795 × 52 = 41,340; eight or more, 1,562 × 52 = 81,224.
+    ['2027-06-30', 1, 41340, 'UNKNOWN'],
+    ['2027-06-30', 1, 41341, 'MET'],
+    ['2027-06-30', 9, 79664, 'NOT_MET'],
+    ['2027-06-30', 9, 81224, 'UNKNOWN'],
+    ['2027-06-30', 9, 81225, 'MET'],
+    // No figures for 2028.
+    ['2027-12-31', 2, 46593, 'MET'],
+    ['2028-01-01', 2, 46593, 'UNKNOWN'],
+    ['2028-01-01', 2, 45032, 'UNKNOWN'],
+  ] as const)(
+    'Category C income applying on %s with %i children and €%i net: %s',
+    (date, minorChildren, previousTaxYearNet, expected) => {
+      const application = {
+        ...familyApplication,
+        date,
+        minorChildren,
+        previousTaxYearNet,
+      };
+      const income = (rest: Partial<typeof application> & { verifiedSavingsMaySupplement?: boolean } = {}) =>
+        checkOf(
+          result('IE-STAMP4-INDEPENDENT-FAMILY', {
+            simulationDate: date,
+            family: {
+              ...family,
+              sponsorCategory: 'C',
+              sponsorIrish: false,
+              application: { ...application, ...rest },
+            },
+          }).checks,
+          'B18',
+        );
+      expect(income()?.status).toBe(expected);
+      if (date < '2027-01-01' || date > '2027-12-31') return;
+      expect(income()?.explanation).toContain('estimated');
+      expect(income()?.sources.map(({ srcId }) => srcId)).toContain('SRC-828');
+      // Savings can still leave a shortfall open, and the income must last.
+      if (expected === 'NOT_MET')
+        expect(income({ verifiedSavingsMaySupplement: true })?.status).toBe('UNKNOWN');
+      expect(income({ incomeMaintained: false })?.status).toBe('NOT_MET');
+    },
+  );
+
   test('independence and eligibility at next renewal differ when the sponsor just naturalised', () => {
     const { application: _application, ...previousFamily } = family;
     void _application;

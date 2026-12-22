@@ -353,6 +353,7 @@ const conditions = {
     [
       ['SRC-387', 'June 2026 §§10.13–10.14 and Appendix D'],
       ['SRC-386', 'Table 1'],
+      ['SRC-828', 'Social Welfare Bill 2026 s10: new s228 (pp9–10)'],
     ],
   ],
   B19: [

@@ -8,9 +8,16 @@ import { ieGameEn, ieGameZh } from './ireland-game';
 
 // Policy figures in the change summaries come from the parameters.
 const euro = (amount: number) => `€${amount.toLocaleString('en')}`;
-const { income, relationship } = irelandFull2026_11.family;
+const { income, relationship, workingFamilyPayment } =
+  irelandFull2026_11.family;
 const { categoryA, previousCategoryA, categoryC, taxYearsA } = income.value;
 const { categoryCWaitMonths } = relationship.value;
+const { from: wfpFrom, weeklyLimits, weeks: wfpWeeks } =
+  workingFamilyPayment.value;
+const wfpYear = wfpFrom.slice(0, 4);
+const { childrenTableYear, categoryCWithChildren } = income.value;
+const oneChildEstimate = euro(weeklyLimits[0] * wfpWeeks);
+const oneChildAmount = euro(categoryCWithChildren[0]);
 const registrationFee = euro(irelandFull2026_11.registration.value.fee);
 const minor = irelandFull2026_11.naturalisation.minor.value;
 const minorContinuous = ireland2026_11.values.continuousYears.value;
@@ -49,6 +56,8 @@ export const zhCN = {
   'ie.policy.change.family2026Summary': `申请日在此日及之后，A 类（爱尔兰公民）担保人须在申请前 ${taxYearsA} 个税年税前合计至少 ${euro(categoryA)}（此前为 ${euro(previousCategoryA)}）。`,
   'ie.policy.change.family2025': '家庭团聚政策 2025 年 11 月修订',
   'ie.policy.change.family2025Summary': `自此日起，C 类担保人按修订版等满 ${categoryCWaitMonths} 个月，无子女伴侣按上一税年税前收入超过 ${euro(categoryC)} 核对。`,
+  'ie.policy.change.childIncome2027': `C 类担保人带子女的收入门槛（${wfpYear} 年）`,
+  'ie.policy.change.childIncome2027Summary': `政策按 Working Family Payment 的限额定这一门槛，限额自此日起上调。移民局的 ${wfpYear} 年收入表还没有看到，先按 ${wfpYear} 年每周限额乘 ${wfpWeeks} 推算：1 名子女为 ${oneChildEstimate}（${childrenTableYear} 年表是 ${oneChildAmount}）。${wfpYear} 年递交的，上一税年净收入高于推算数为满足，不高于 ${childrenTableYear} 年数额为不满足，两者之间待确认。`,
   'ie.policy.change.registrationFee': 'IRP 登记费调整',
   'ie.policy.change.registrationFeeSummary': `自此日起，须缴费的登记或续期按 S.I. 421/2025 收费 ${registrationFee}，法定豁免情形除外。`,
   'ie.policy.change.minor': '境内出生未成年人入籍居住要求',
@@ -68,6 +77,8 @@ export const zhCN = {
   'ie.policy.association.establishment': '在境内立足',
   'ie.policy.children': '子女数',
   'ie.policy.minimumNetIncome': '最低年净收入（{year}）',
+  'ie.policy.weeklyLimit': '每周限额（{year}）',
+  'ie.policy.estimatedNetIncome': '推算的年净收入（× {weeks}）',
   'ie.result.finishQuestionnaire':
     '请返回问卷，完成所选路径的必填项目后再查看结果。',
   'ie.result.projected':
@@ -136,6 +147,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.policy.change.family2025':
     'Family reunification policy, November 2025 revision',
   'ie.policy.change.family2025Summary': `From this date, Category C sponsors wait ${categoryCWaitMonths} months under the revised policy, and a couple without children needs gross income above ${euro(categoryC)} in the previous tax year.`,
+  'ie.policy.change.childIncome2027': `Income for Category C sponsors with children (${wfpYear})`,
+  'ie.policy.change.childIncome2027Summary': `The policy sets this amount by the Working Family Payment limits, which rise on this date. ISD’s ${wfpYear} table has not been seen, so the amount is estimated as the ${wfpYear} weekly limit times ${wfpWeeks}: ${oneChildEstimate} for one child (${childrenTableYear} table: ${oneChildAmount}). For ${wfpYear} applications, net income in the previous tax year above the estimate is met, at or below the ${childrenTableYear} amount is not met, and anything between is to be confirmed.`,
   'ie.policy.change.registrationFee': 'IRP registration fee',
   'ie.policy.change.registrationFeeSummary': `From this date, a registration or renewal that is not exempt costs ${registrationFee} under S.I. 421/2025.`,
   'ie.policy.change.minor': 'Residence for minors born in the State',
@@ -156,6 +169,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.policy.association.establishment': 'Establishment in the State',
   'ie.policy.children': 'Number of children',
   'ie.policy.minimumNetIncome': 'Minimum annual net income ({year})',
+  'ie.policy.weeklyLimit': 'Weekly limit ({year})',
+  'ie.policy.estimatedNetIncome': 'Estimated annual net income (× {weeks})',
   'ie.result.finishQuestionnaire':
     'Return to the questionnaire and complete the required fields for your pathways before viewing results.',
   'ie.result.projected':

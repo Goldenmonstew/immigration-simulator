@@ -495,27 +495,43 @@ function familyApplication(
     );
   }
   if (!inStateSpouse && category === 'C' && children !== undefined && children > 0) {
-    const threshold =
-      inc.categoryCWithChildren[
-        Math.min(children, inc.categoryCWithChildren.length) - 1
-      ];
+    const row = Math.min(children, inc.categoryCWithChildren.length) - 1;
+    const threshold = inc.categoryCWithChildren[row];
+    // 2027, whose ISD table has not been seen: an income above the estimate
+    // is met, one the 2026 table already rules out is not, and the amounts
+    // between stay open (PD-331).
+    const wfp = p.workingFamilyPayment.value;
+    const weekly = wfp.weeklyLimits[row];
+    const estimate = weekly * wfp.weeks;
+    const estimateYear = wfp.from.slice(0, 4);
+    const year = date.slice(0, 4);
+    const estimated = year === estimateYear;
     const net = app.previousTaxYearNet;
     const meets =
       !current ||
-      date.slice(0, 4) !== inc.childrenTableYear ||
+      (year !== inc.childrenTableYear && !estimated) ||
       net === undefined
         ? undefined
-        : net > threshold;
+        : net <= threshold
+          ? false
+          : estimated && net <= estimate
+            ? undefined
+            : true;
     add(
       'B18',
       all(
         meets === false && app.verifiedSavingsMaySupplement ? undefined : meets,
         app.incomeMaintained,
       ),
-      L(
-        `${inc.childrenTableYear} 年表：此家庭上个税年的净收入须超过 €${threshold}。未公布的年度待确认（PD-331）。`,
-        `${inc.childrenTableYear} table: this household's previous tax-year net income must exceed €${threshold}. Unpublished yearly limits need confirmation (PD-331).`,
-      ),
+      estimated
+        ? L(
+            `移民局的 ${estimateYear} 年收入表还没有看到。政策按 Working Family Payment 的限额定门槛：此家庭 ${estimateYear} 年每周 €${weekly}，乘 ${wfp.weeks} 推算为一年 €${estimate}；${inc.childrenTableYear} 年表是 €${threshold}。上个税年的净收入高于推算数为满足，不高于 ${inc.childrenTableYear} 年数额为不满足，两者之间待确认（PD-331）。`,
+            `ISD’s ${estimateYear} table has not been seen. The policy sets the amount by the Working Family Payment limit: €${weekly} a week for this household in ${estimateYear}, or an estimated €${estimate} a year (times ${wfp.weeks}). The ${inc.childrenTableYear} table says €${threshold}. Net income in the previous tax year above the estimate is met, at or below the ${inc.childrenTableYear} amount is not met, and anything between is to be confirmed (PD-331).`,
+          )
+        : L(
+            `${inc.childrenTableYear} 年表：此家庭上个税年的净收入须超过 €${threshold}。未公布的年度待确认（PD-331）。`,
+            `${inc.childrenTableYear} table: this household's previous tax-year net income must exceed €${threshold}. Unpublished yearly limits need confirmation (PD-331).`,
+          ),
       ['PD-329', 'PD-331'],
     );
   }

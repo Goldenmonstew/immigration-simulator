@@ -308,6 +308,22 @@ function displayParameter(
       })),
     };
   }
+  if (name === 'family.workingFamilyPayment') {
+    const { from, weeklyLimits, weeks } =
+      full.family.workingFamilyPayment.value;
+    const euro = (amount: number) => `€${amount.toLocaleString(locale)}`;
+    return {
+      from,
+      weeklyLimits: weeklyLimits.map((limit, i) => ({
+        [label('ie.policy.children')]:
+          `${i + 1}${i === weeklyLimits.length - 1 ? '+' : ''}`,
+        [label('ie.policy.weeklyLimit').replace('{year}', from.slice(0, 4))]:
+          euro(limit),
+        [label('ie.policy.estimatedNetIncome').replace('{weeks}', String(weeks))]:
+          euro(limit * weeks),
+      })),
+    };
+  }
   return undefined;
 }
 
@@ -319,7 +335,8 @@ function change(
     | 'registrationFee'
     | 'minor'
     | 'generalScheme'
-    | 'citizenshipBill',
+    | 'citizenshipBill'
+    | 'childIncome2027',
   sources: readonly SourceRef[],
 ) {
   return {
@@ -382,5 +399,10 @@ export const irelandPolicy = withPolicySources({
       ...irelandCondition('DRAFT-COMMENCEMENT').sources,
       ...bill.stage.sources,
     ]),
+    change(
+      full.family.workingFamilyPayment.value.from,
+      'childIncome2027',
+      full.family.workingFamilyPayment.sources,
+    ),
   ],
 });

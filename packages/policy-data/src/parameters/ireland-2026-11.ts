@@ -592,6 +592,37 @@ export const irelandFull2026_11 = {
         },
       ],
     },
+    // Category C sponsors with children: the policy ties the net income to
+    // the Working Family Payment limits (§10.13), and ISD's 2026 table above
+    // is the 2026 weekly limits times 52. ISD's 2027 table has not been seen
+    // (irishimmigration.ie refuses automated access), so the 2027 limits
+    // times 52 are an estimate, used only to sort 2027 applications into
+    // above it, at or below the 2026 amount, and in between (PD-331).
+    workingFamilyPayment: {
+      value: {
+        from: '2027-01-01',
+        weeklyLimits: [795, 896, 997, 1088, 1214, 1330, 1466, 1562],
+        weeks: 52,
+      },
+      sources: [
+        {
+          srcId: 'SRC-828',
+          locator: 'Social Welfare Bill 2026 s10: new s228 (pp9–10)',
+        },
+        {
+          srcId: 'SRC-828',
+          locator: 'Budget 2027: Working Family Payment Thresholds',
+        },
+        {
+          srcId: 'SRC-828',
+          locator: 'Act 19 of 2025 s9: the 2026 weekly limits',
+        },
+        {
+          srcId: 'SRC-387',
+          locator: 'June 2026 §10.13 (p20) and Appendix D (p32)',
+        },
+      ],
+    },
     housing: {
       value: {
         childrenPerRoom: 2,

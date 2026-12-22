@@ -2906,6 +2906,7 @@ exports[`baseline ie / source link targets 1`] = `
   "SRC-386 Financial thresholds → https://www.irishimmigration.ie/coming-to-join-family-in-ireland/financial-thresholds/",
   "SRC-386 Introduction → https://www.irishimmigration.ie/coming-to-join-family-in-ireland/financial-thresholds/",
   "SRC-386 Table 1 → https://www.irishimmigration.ie/coming-to-join-family-in-ireland/financial-thresholds/",
+  "SRC-387 June 2026 §10.13 (p20) and Appendix D (p32) → https://www.irishimmigration.ie/wp-content/uploads/2026/06/Family-Reunification-Policy-12-June-2026.pdf#page=20",
   "SRC-387 June 2026 §16.2 and footnote 41 → https://www.irishimmigration.ie/wp-content/uploads/2026/06/Family-Reunification-Policy-12-June-2026.pdf",
   "SRC-387 June 2026 §16.2, footnote 41 and Appendix C → https://www.irishimmigration.ie/wp-content/uploads/2026/06/Family-Reunification-Policy-12-June-2026.pdf",
   "SRC-387 June 2026 §6.2 → https://www.irishimmigration.ie/wp-content/uploads/2026/06/Family-Reunification-Policy-12-June-2026.pdf",
@@ -3053,6 +3054,9 @@ exports[`baseline ie / source link targets 1`] = `
   "SRC-827 Dáil 2026-12-15, Second Stage: Minister O’Callaghan on debts and fines → https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-12-15/debate/mul@/main.xml",
   "SRC-827 Dáil 2026-12-16, Second Stage: Minister O’Callaghan in reply → https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-12-16/debate/mul@/main.xml",
   "SRC-827 Dáil 2026-12-16, Second Stage: division (Tá 125, Níl 26) → https://data.oireachtas.ie/akn/ie/debateRecord/dail/2026-12-16/debate/mul@/main.xml",
+  "SRC-828 Act 19 of 2025 s9: the 2026 weekly limits → https://www.irishstatutebook.ie/eli/2025/act/19/enacted/en/print",
+  "SRC-828 Budget 2027: Working Family Payment Thresholds → https://www.gov.ie/en/department-of-social-protection/publications/budget-2027/",
+  "SRC-828 Social Welfare Bill 2026 s10: new s228 (pp9–10) → https://data.oireachtas.ie/ie/oireachtas/bill/2026/105/eng/ver_a/b105a26d.pdf#page=9",
 ]
 `;
 

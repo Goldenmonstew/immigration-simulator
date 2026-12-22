@@ -2963,6 +2963,25 @@ test('the policy page shows the Bill’s rule set, its sources and the changes',
   }
 });
 
+// Task 257: the 2027 amounts are worked out from the weekly limits, and the
+// page says so beside ISD's own 2026 table.
+test('the policy page shows the 2027 Working Family Payment limits and the change', () => {
+  for (const [locale, estimate] of [
+    ['zh-CN', '推算的年净收入（× 52）'],
+    ['en', 'Estimated annual net income (× 52)'],
+  ] as const) {
+    const html = render(<IrelandPolicyPage />, locale);
+    const row = html.slice(html.indexOf('data-parameter="family.workingFamilyPayment"'));
+    const table = row.slice(0, row.indexOf('</table>'));
+    expect(table).toContain(estimate);
+    expect(table).toMatch(/<td>1<\/td><td>€795<\/td><td>€41,340<\/td>/);
+    expect(table).toMatch(/<td>8\+<\/td><td>€1,562<\/td><td>€81,224<\/td>/);
+    expect(html).toContain('data-policy-change="2027-01-01"');
+    expect(html).toContain(t('ie.policy.change.childIncome2027Summary', locale));
+    expect(html).toContain('data-source="SRC-828"');
+  }
+});
+
 storedReadbackCases(ie, () => structuredClone(naturalisationDraft), {
   // recheck 89: a blank string is not an explicit no
   'the declaration answer is a blank string': (draft) => {
