@@ -2137,6 +2137,9 @@ describe('admission, fees and pathway results', () => {
         'The 2026 table is confirmed only through 2026-12-31.',
       );
       expect(check.explanation).toContain('the 2027 table');
+      expect(check.sources.map(({ locator }) => locator)).toContain(
+        '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
+      );
       return [check.status, condition(request, 'C44-N400').explanation];
     };
     expect(relief('2026-12-31', 'waiver')).toEqual([

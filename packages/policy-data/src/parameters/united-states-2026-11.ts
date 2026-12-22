@@ -404,15 +404,14 @@ export const unitedStatesFullSources = {
       'https://www.uscis.gov/i-864p',
     ),
   ],
-  // When a filing moves to the next year's guidelines.
-  povertyTiming: [
-    source('SRC-303', '8 CFR 213a.1, Federal poverty line'),
-    source('SRC-304', '91 FR 1797, SUMMARY and DATES'),
+  // Which year's guidelines a fee relief request uses.
+  feeReliefGuideline: [
     source(
       'SRC-316',
       '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
     ),
+    source('SRC-304', '91 FR 1797, SUMMARY and DATES'),
   ],
   sponsor: [
     usc('SRC-303', '1183a', '(a), (f)'),
@@ -985,7 +984,7 @@ export const unitedStatesFull2026_11 = {
         expiresBeforeAge: 16,
         fineUsd: 5000,
         jailDays: 30,
-        // The Policy Manual text on Postal Service changes takes effect.
+        // When the Policy Manual text on Postal Service changes takes effect.
         directNoticeFrom: '2027-01-08',
       },
       [...s.address, ...s.addressPenalty, ...s.sponsor, ...s.addressNotice],
@@ -1037,7 +1036,11 @@ export const unitedStatesFull2026_11 = {
         alaska: { first: 19950, additional: 7100 },
         hawaii: { first: 18360, additional: 6530 },
       },
-      [...s.poverty, ...s.povertyTiming],
+      [
+        ...s.poverty,
+        source('SRC-303', '8 CFR 213a.1, Federal poverty line'),
+        ...s.feeReliefGuideline,
+      ],
     ),
     sponsor: parameter(
       {

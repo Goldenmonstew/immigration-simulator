@@ -2,7 +2,17 @@ import { addDays } from '../dates';
 import { afterYears } from '../pilot';
 import type { IsoDate } from '../types';
 import { nextUsBusinessDay } from '../united-states';
-import { all, any, atMost, checksFor, poverty, reviewed, s, v } from './check';
+import {
+  all,
+  any,
+  atMost,
+  checksFor,
+  poverty,
+  reviewed,
+  s,
+  v,
+  withNotice,
+} from './check';
 import type { Answer } from './check';
 import { supportExemption } from './immigration';
 import {
@@ -614,26 +624,30 @@ export function feeChecks(
     checks.push(fee('HR1', 'H.R. 1', feesByType[hr1Item], s.hr1Fee));
   }
   if (!filedI485On) {
-    const [guidelineZh, guidelineEn] =
-      a?.relief && a.relief !== 'none'
-        ? [
-            `贫困线按递交时有效的指引，${povertyLaw.year} 年表只确认用到 ${povertyLaw.feeReliefThrough}；之后递交的，先看 ${povertyLaw.year + 1} 年新表是否已公布。`,
-            ` The guideline in effect at filing applies. The ${povertyLaw.year} table is confirmed only through ${povertyLaw.feeReliefThrough}. For later filings, check whether the ${povertyLaw.year + 1} table has been published.`,
-          ]
-        : ['', ''];
+    const feeRelief = check(
+      'C45-FEE-RELIEF',
+      '费用减免及 H.R. 1 附加费',
+      'Fee relief and H.R. 1 additional fees',
+      reliefStatus,
+      [...s.feeRelief, ...s.hr1Fee],
+      'PD-276',
+      [
+        `适用表格的 I-912 可按资检福利、家庭收入不超过贫困线 ${law.waiverRatio * 100}% 或极端经济困难申请。N-400 纸申减费门槛为 ${law.reducedRatio * 100}%。H.R. 1 费用另核对法定豁免。`,
+        `For eligible forms, I-912 can use means-tested benefits, household income at or below ${law.waiverRatio * 100}% of the poverty guideline, or extreme financial hardship. The paper N-400 reduced fee uses ${law.reducedRatio * 100}%. Check statutory exceptions separately for H.R. 1 fees.`,
+      ],
+    );
     checks.push(
-      check(
-        'C45-FEE-RELIEF',
-        '费用减免及 H.R. 1 附加费',
-        'Fee relief and H.R. 1 additional fees',
-        reliefStatus,
-        [...s.feeRelief, ...s.hr1Fee],
-        'PD-276',
-        [
-          `适用表格的 I-912 可按资检福利、家庭收入不超过贫困线 ${law.waiverRatio * 100}% 或极端经济困难申请。N-400 纸申减费门槛为 ${law.reducedRatio * 100}%。${guidelineZh}H.R. 1 费用另核对法定豁免。`,
-          `For eligible forms, I-912 can use means-tested benefits, household income at or below ${law.waiverRatio * 100}% of the poverty guideline, or extreme financial hardship. The paper N-400 reduced fee uses ${law.reducedRatio * 100}%.${guidelineEn} Check statutory exceptions separately for H.R. 1 fees.`,
-        ],
-      ),
+      a?.relief && a.relief !== 'none'
+        ? withNotice(
+            request,
+            feeRelief,
+            [
+              `贫困线按递交时有效的指引，${povertyLaw.year} 年表只确认用到 ${povertyLaw.feeReliefThrough}；之后递交的，先看 ${povertyLaw.year + 1} 年新表是否已公布。`,
+              `The guideline in effect at filing applies. The ${povertyLaw.year} table is confirmed only through ${povertyLaw.feeReliefThrough}. For later filings, check whether the ${povertyLaw.year + 1} table has been published.`,
+            ],
+            s.feeReliefGuideline,
+          )
+        : feeRelief,
     );
   }
   return checks;

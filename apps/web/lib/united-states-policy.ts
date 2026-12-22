@@ -50,7 +50,7 @@ const samples: UsFullRequest[] = [
     ...resident,
     conditional: 'none',
     trips: [],
-    fees: { channel: 'paper' },
+    fees: { channel: 'paper', relief: 'reduced' },
   },
   {
     pathway: 'US-SPOUSE',
