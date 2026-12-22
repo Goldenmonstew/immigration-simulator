@@ -880,6 +880,28 @@ describe('Class-specific education, evidence and invitation versions', () => {
       }).status,
     ).toBe('NOT_MET');
   });
+  // SRC-269d was registered on November 23, 2026: later rounds stay open even
+  // when the assessment date is past them (PD-246).
+  test.each([
+    ['2026-11-23', 'MET'],
+    ['2026-11-24', 'UNKNOWN'],
+  ] as const)(
+    'on December 22 a round held on %s is assessed as %s',
+    (date, status) => {
+      const { checks } = evaluateCanadaFull({
+        simulationDate: '2026-12-22',
+        dateOfBirth: '1992-01-01',
+        express: {
+          ...complete,
+          invitation: { date, program: 'CA-EE-FSW' },
+          applicationDate: '2026-12-21',
+          round: { ...complete.round!, date, confirmedCrs: 900 },
+        },
+      }).columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!;
+      for (const id of ['CA-R29', 'CA-R30', 'CA-R32'])
+        expect(checks.find((c) => c.id === id)!.status, id).toBe(status);
+    },
+  );
   test('A future invitation cannot establish an exemption or qualified past work under the physician policy', () => {
     const invitation = { date: '2026-12-01', program: 'CA-EE-FSW' as const };
     expect(

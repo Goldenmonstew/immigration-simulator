@@ -1,6 +1,6 @@
 import {
-  caAmountsConfirmedThrough as confirmedThrough,
   canadaFull2026_11 as ca,
+  caRoundsRegisteredThrough,
 } from '@uk-immigration/policy-data/canada';
 import { addDays, addYears, fullYears } from '../dates';
 import {
@@ -672,9 +672,9 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   const when = filed ?? req.simulationDate;
   const { round, invitation, profileDate } = a;
   const observedThrough =
-    req.simulationDate < confirmedThrough
+    req.simulationDate < caRoundsRegisteredThrough
       ? req.simulationDate
-      : confirmedThrough;
+      : caRoundsRegisteredThrough;
   const fsw = id === 'CA-EE-FSW',
     fst = id === 'CA-EE-FST';
   const ee = ref(

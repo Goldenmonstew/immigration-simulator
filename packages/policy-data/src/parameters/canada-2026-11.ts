@@ -51,10 +51,9 @@ export const canada2026_11 = {
   },
 } satisfies { asOf: string; values: Record<string, Parameter<number>> };
 
-// The last day the published fees, income and fund tables and invitation
-// rounds are confirmed for. Results for later dates stay open until these
-// amounts are reviewed, whatever the date of the last source check (`asOf`).
-export const caAmountsConfirmedThrough = '2026-11-23';
+// The day the invitation rounds page was registered (SRC-269d). Rounds and
+// invitations after it stay open until later ones are registered (PD-246).
+export const caRoundsRegisteredThrough = '2026-11-23';
 
 // Full assessment uses its own policy date; the time-only entry retains its original version.
 export const canadaFull2026_11 = {
@@ -229,6 +228,17 @@ export const canadaFull2026_11 = {
         {
           srcId: 'SRC-264',
           locator: '2026 Right of citizenship fee adjustment',
+        },
+      ],
+    },
+    // The only citizenship fee adjusted each March 31. Minors do not pay it.
+    citRightFeeThrough: {
+      value: '2027-03-30',
+      sources: [
+        {
+          srcId: 'SRC-832',
+          locator:
+            'Citizenship Program Fees: Annual Adjustments; Table 2, Right of Citizenship Fee, footnote 2',
         },
       ],
     },
@@ -819,10 +829,17 @@ export const canadaFull2026_11 = {
         languageYears: 2,
         ecaYears: 5,
         postsecondaryYears: 1,
+        // The page gives no end date: the fees apply until Ontario changes them.
         gtaFee: 2000,
         outsideFee: 1500,
+        feesCheckedOn: '2026-12-22',
       },
       sources: [
+        {
+          srcId: 'SRC-272',
+          locator:
+            'OINP application process (272d, Updated 2026-10-20): Cost to apply (gtaFee, outsideFee)',
+        },
         {
           srcId: 'SRC-272',
           locator:

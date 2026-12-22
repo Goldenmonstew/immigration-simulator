@@ -1629,6 +1629,7 @@ exports[`baseline ca / source link targets 1`] = `
   "SRC-272 O. Reg. 422/17 ss2.1–7; Ontario Workforce Priority: Steps to apply; OINP application process / Deadlines to apply: Ontario Workforce Priority → https://www.ontario.ca/laws/regulation/170422",
   "SRC-272 O. Reg. 422/17 ss5, 15; Workforce Priority: Language and Education → https://www.ontario.ca/laws/regulation/170422",
   "SRC-272 O. Reg. 422/17 ss6, 15 → https://www.ontario.ca/laws/regulation/170422",
+  "SRC-272 OINP application process (272d, Updated 2026-10-20): Cost to apply (gtaFee, outsideFee) → https://www.ontario.ca/page/oinp-application-process",
   "SRC-272 OINP application process: Cost to apply → https://www.ontario.ca/page/oinp-application-process",
   "SRC-272 Workforce Priority (272b): Applicant requirements; Work experience, job offer under TEER 4 or 5 → https://www.ontario.ca/page/ontario-workforce-priority-stream",
   "SRC-272 Workforce Priority (272b): Work experience, job offer under TEER 0–3 → https://www.ontario.ca/page/ontario-workforce-priority-stream",
@@ -1712,6 +1713,7 @@ exports[`baseline ca / source link targets 1`] = `
   "SRC-830 Announcement, December 21, 2026: the increase also applies to the financial capacity scales → https://www.quebec.ca/nouvelles/actualites/details/majoration-droits-exigibles-services-ministere-immigration-integration-mii-73625",
   "SRC-830 p.1, Demande de sélection à titre permanent: Travailleur qualifié; Chaque membre de la famille → https://cdn-contenu.quebec.ca/cdn-contenu/immigration/publications/fr/TAB_frais_2027.pdf#page=1",
   "SRC-830 p.1, Demande d’engagement: premier ressortissant étranger; chaque autre → https://cdn-contenu.quebec.ca/cdn-contenu/immigration/publications/fr/TAB_frais_2027.pdf#page=1",
+  "SRC-832 Citizenship Program Fees: Annual Adjustments; Table 2, Right of Citizenship Fee, footnote 2 → https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/fees-report/2025-2026.html",
 ]
 `;
 

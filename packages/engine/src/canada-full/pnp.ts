@@ -1,5 +1,4 @@
 import {
-  caAmountsConfirmedThrough,
   canadaFull2026_11 as ca,
   canadaSourcePages as pages,
 } from '@uk-immigration/policy-data/canada';
@@ -606,9 +605,7 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
       ),
     );
   const fee =
-    a.region === undefined ||
-    provincialDate < on.eoiOpens ||
-    provincialDate > caAmountsConfirmedThrough
+    a.region === undefined || provincialDate < on.eoiOpens
       ? undefined
       : a.region === 'gta'
         ? on.gtaFee
@@ -624,8 +621,8 @@ export function pnpChecks({ req, L, check }: Context): Item[] {
             'Confirm the work or practice address and published fee on the filing date.',
           )
         : L(
-            `本次安省费用为 CAD ${fee}，需核对付款凭证。联邦费用另计。`,
-            `Ontario filing fee: CAD ${fee}. Confirm the receipt; federal fees are separate.`,
+            `安省现行申请费为 CAD ${fee}（${on.feesCheckedOn} 核对），安省调整后按新费用。需核对付款凭证，联邦费用另计。`,
+            `Ontario’s current filing fee is CAD ${fee} (checked ${on.feesCheckedOn}); a new fee applies once Ontario changes it. Confirm the receipt; federal fees are separate.`,
           ),
       [ref('SRC-272', 'OINP application process: Cost to apply')],
       ['PD-250'],
