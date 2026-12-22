@@ -1359,6 +1359,43 @@ test('fee budgets, the declaration after approval and procedural notes are label
   expect(html).not.toContain(t('result.pendingDetails'));
 });
 
+test.each([
+  [
+    'zh-CN',
+    '2027 年蓝卡与首次技术许可的工资线上调',
+    '内政部的 2027 年公告尚未见到',
+  ],
+  [
+    'en',
+    'Higher pay lines for the Blue Card and first skilled worker permits in 2027',
+    'the Interior Ministry’s 2027 notice has not been seen yet',
+  ],
+] as const)(
+  'the policy changelog gives the 2027 pay lines and what they rest on (%s)',
+  (locale, title, notice) => {
+    const html = renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <GermanyPolicyPage />
+      </LocaleContext>,
+    );
+    const entry = html
+      .split('data-policy-change="')
+      .find((part) => part.startsWith('2027-01-01"'));
+    expect(entry).toContain(`<h3>${title}</h3>`);
+    for (const amount of ['€106,200', '€53,100', '€48,108.60', '€58,410'])
+      expect(entry).toContain(amount);
+    expect(entry).toContain(notice);
+    for (const source of [
+      'SRC-425 SVBezGrV 2027 § 5 Abs. 1 Nr. 1, § 6',
+      'SRC-100 § 18g Abs. 1 Satz 1',
+      'SRC-100 § 18g Abs. 1 Satz 2',
+      'SRC-100 § 18 Abs. 2 Satz 1 Nr. 5',
+      'SRC-107 Nr. 18c.2.1.2',
+    ])
+      expect(entry).toContain(source);
+  },
+);
+
 test.each(['zh-CN', 'en'] as const)(
   'the policy page shows nested parameters by meaning, with units and euro amounts (%s)',
   (locale) => {

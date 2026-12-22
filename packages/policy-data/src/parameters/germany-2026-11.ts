@@ -298,6 +298,7 @@ export const germanyFull2026_11 = {
         { srcId: 'SRC-436', locator: 'SGB VI §§ 159–160' },
       ],
     },
+    pensionCeiling2027From: { value: '2027-01-01', sources: [ceiling2027] },
     monthlyNeedsYear: {
       value: '2026',
       sources: [{ srcId: 'SRC-426', locator: 'RBSFV 2026 § 2' }],

@@ -1,5 +1,8 @@
 import { DE_FULL_ROUTES, type Locale } from '@uk-immigration/engine';
-import { germanyFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  germanyFull2026_11,
+  type SourceRef,
+} from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
 import { punct } from '../i18n/punctuation';
 import {
@@ -148,6 +151,21 @@ export const germanyPolicy = withPolicySources({
       summary: t('de.policy.protectionNoticeSummary'),
       summaryEn: t('de.policy.protectionNoticeSummary', 'en'),
       sources: v.protectionNoticeFrom.sources,
+    },
+    {
+      date: v.pensionCeiling2027From.value,
+      title: t('de.policy.pay2027Change'),
+      titleEn: t('de.policy.pay2027Change', 'en'),
+      summary: t('de.policy.pay2027Summary'),
+      summaryEn: t('de.policy.pay2027Summary', 'en'),
+      sources: [
+        ...v.pensionCeiling2027From.sources,
+        // The shares of the ceiling set by the Residence Act.
+        ...[v.blueCardStandardPay, v.blueCardReducedPay, v.initialSkilledPay]
+          .flatMap(({ sources }): SourceRef[] => sources)
+          .filter(({ srcId }) => srcId === 'SRC-100'),
+        { srcId: 'SRC-107', locator: 'Nr. 18c.2.1.2, pp117–118' },
+      ],
     },
   ],
 });
