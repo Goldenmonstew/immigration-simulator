@@ -3078,6 +3078,41 @@ describe('long-term passes', () => {
     );
     expect(category(2_999, '2026-05-31').status).toBe('NOT_MET');
   });
+
+  test('SRC-851: the succession plan is a yearly company declaration, not part of each application', () => {
+    for (const [locale, texts] of [
+      [
+        'zh-CN',
+        [
+          '不随每份准证申请提交',
+          '自 2027-01-01 起每年申报一次，2027 年全年可交，2028 年起在第四季度交',
+          '不作为审批的决定因素',
+        ],
+      ],
+      [
+        'en',
+        [
+          'not part of each pass application',
+          'from 2027-01-01 a company employing Category II or III expatriates declares it once a year, at any time in 2027 and in the fourth quarter from 2028',
+          'not meant to decide approvals',
+        ],
+      ],
+    ] as const) {
+      // The day before it starts, that day, and a Category III salary.
+      for (const simulationDate of ['2026-12-31', '2027-01-01']) {
+        const pass = path('my.pass.employment', {
+          simulationDate,
+          work: { basicMonthlySalaryRm: 5_000 },
+          locale,
+        });
+        expect(pass.status).toBe('MET');
+        const terms = pass.checks.find(({ id }) => id === 'my.pass.terms')!;
+        expect(terms).toMatchObject({ kind: 'information', status: 'MET' });
+        for (const text of texts) expect(terms.explanation).toContain(text);
+        expect(terms.sources.map(({ srcId }) => srcId)).toContain('SRC-851');
+      }
+    }
+  });
 });
 
 describe('direct answers', () => {

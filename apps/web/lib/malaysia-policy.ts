@@ -475,10 +475,13 @@ const fields: Record<string, Record<string, Field>> = {
   },
   employmentPass: {
     revisedFrom: ['revisedFrom'],
-    successionPlanFrom: ['successionPlanFrom'],
     minPassMonths: ['minPassMonths'],
     maxPassMonths: ['maxPassMonths'],
     childUnderAge: ['childUnderAge'],
+  },
+  successionPlan: {
+    from: ['successionPlanFrom'],
+    fourthQuarterFrom: ['successionPlanFourthQuarterFrom'],
   },
 };
 // Amounts payable by nationality (deposit and security bond).
@@ -572,6 +575,7 @@ const change = (
     | 'employmentPass'
     | 'deRantau'
     | 'mm2hSystem'
+    | 'successionPlan'
     | 'amendment'
     | 'amendmentColumn',
   on: string,
@@ -588,6 +592,7 @@ const change = (
 
 const ep = values.employmentPass;
 const income = values.deRantauIncomeUsd;
+const plan = values.successionPlan;
 const amendment = values.constitutionAmendment2025;
 export const malaysiaPolicy = withPolicySources({
   ruleSets: [set, amendmentSet],
@@ -635,6 +640,10 @@ export const malaysiaPolicy = withPolicySources({
       values.mm2hSystemFeeRm.sources,
       { amount: values.mm2hSystemFeeRm.value.amount },
     ),
+    change('successionPlan', plan.value.from, plan.sources, {
+      year: plan.value.from.slice(0, 4),
+      quarterYear: plan.value.fourthQuarterFrom.slice(0, 4),
+    }),
     change('amendment', amendment.value.gazetted, amendment.sources, {
       assent: amendment.value.royalAssent,
       age: values.naturalisation.value.minAge,

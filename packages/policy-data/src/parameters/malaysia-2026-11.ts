@@ -517,7 +517,6 @@ export const malaysiaFull2026_11 = {
     employmentPass: {
       value: {
         revisedFrom: '2026-06-01',
-        successionPlanFrom: '2027-01-01',
         revised: { category1: 20_000, category2: 10_000, category3: 5_000 },
         previous: { category1: 10_000, category2: 5_000, category3: 3_000 },
         minPassMonths: 1,
@@ -544,6 +543,13 @@ export const malaysiaFull2026_11 = {
         { srcId: 'SRC-527', locator: 'EP Categories – Changes in Policy p6' },
         { srcId: 'SRC-540', locator: 'Q16, Q19 Note p3' },
       ],
+    },
+    // Companies employing Category II or III expatriates declare one
+    // succession plan a year for the whole company: at any time in the first
+    // year, in the fourth quarter from `fourthQuarterFrom`.
+    successionPlan: {
+      value: { from: '2027-01-01', fourthQuarterFrom: '2028-01-01' },
+      sources: [{ srcId: 'SRC-851', locator: 'Q2–Q4 p1, Q5, Q7, Q9 p2, Q21 p6' }],
     },
   },
 } satisfies {

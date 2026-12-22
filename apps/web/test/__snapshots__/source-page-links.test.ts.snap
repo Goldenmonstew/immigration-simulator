@@ -3639,6 +3639,7 @@ exports[`baseline my / source link targets 1`] = `
   "SRC-528 v11 Section D Q1 p14 → https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf#page=14",
   "SRC-528 v11 Section D Q2 p15 → https://mdec.my/api/media/file/DE-Rantau_Pass_FAQ_Version-11_%2029102026.pdf#page=15",
   "SRC-540 Q16, Q19 Note p3 → https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf#page=3",
+  "SRC-851 Q2–Q4 p1, Q5, Q7, Q9 p2, Q21 p6 → https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf#page=1",
 ]
 `;
 
