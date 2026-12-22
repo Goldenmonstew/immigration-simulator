@@ -1,9 +1,11 @@
 /* global AbortSignal, fetch */
 
 // Weekly source check: re-fetch every registered snapshot URL and compare it
-// with the snapshot in policy-sources/. Exit code 1 means a person has to look:
-// official content changed, the register and the snapshots disagree, the
-// snapshot directory is missing, or no source was compared online at all.
+// with the snapshot in policy-sources/, and look up the latest version of every
+// law registered at a fixed version. Exit code 1 means a person has to look:
+// official content changed, a law has a new version, the register and the
+// snapshots disagree, the snapshot directory is missing, or no source was
+// compared online at all.
 // Markup-only changes and fetch failures are reported as warnings;
 // --markup-details lists the markup-only snapshots one by one. The Check sources workflow
 // runs this file without installing dependencies: use node: built-ins only.
@@ -13,6 +15,7 @@ import console from 'node:console';
 import { createHash } from 'node:crypto';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import process from 'node:process';
+import { setTimeout as pause } from 'node:timers/promises';
 import { fileURLToPath, URL } from 'node:url';
 import { TextDecoder } from 'node:util';
 
@@ -722,6 +725,26 @@ export function parseRegister(register) {
   return entries;
 }
 
+// The table「法规版本核对」: laws registered at a fixed, dated version, whose own
+// address never changes. Each row has an official address that shows the latest
+// version, a pattern for the version value in the response, and the value when
+// the row was last handled.
+export function parseVersions(register) {
+  const table = register.split('\n## 法规版本核对')[1]?.split('\n## ')[0] ?? '';
+  return (table.match(/^\| SRC-.*$/gm) ?? []).map((row) => {
+    // "\|" is a "|" inside a cell; the other cells are <address> and `code`.
+    const [, id, url, pattern, expected] = row
+      .split(/(?<!\\)\|/)
+      .map((cell) => cell.trim().replaceAll('\\|', '|'));
+    return {
+      id,
+      url: url.slice(1, -1),
+      pattern: pattern.slice(1, -1),
+      expected: expected.slice(1, -1),
+    };
+  });
+}
+
 // One short reason per fetch failure, so a site that is down or blocks the
 // runner shows up as one group instead of one line per page.
 export function failureReason(error) {
@@ -801,8 +824,14 @@ async function fetchBytes(url, snapshot) {
       contentType: undefined,
     };
   }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  // www.pgdlisboa.pt now and then answers 200 with this line alone, when its
+  // own database query failed.
+  if (bytes.subarray(0, 15).toString('latin1') === 'A query falhou!') {
+    throw new Error('官网数据库查询失败');
+  }
   return {
-    bytes: Buffer.from(await response.arrayBuffer()),
+    bytes,
     finalUrl: response.url,
     contentType: response.headers.get('content-type') ?? undefined,
   };
@@ -922,7 +951,29 @@ export function compare(entry, local, remote, contentType) {
   };
 }
 
+// The version value is every match of the row's pattern, joined by spaces. No
+// match at all is reported like a new version, never as unchanged.
+async function checkVersion({ url, pattern, expected }) {
+  let fetched;
+  try {
+    fetched = await fetchBytes(url, '');
+  } catch (error) {
+    return fetchFailure(error, url);
+  }
+  const text = decodeHtml(fetched.bytes, fetched.contentType, url) ?? '';
+  if (isChallengePage(text)) return { status: 'failed', detail: '人机验证页' };
+  const value = text.match(new RegExp(pattern, 'g'))?.join(' ');
+  if (value === expected) return { status: 'unchanged', detail: '版本值一致' };
+  return {
+    status: 'version',
+    detail: value
+      ? `有新版本：登记值 ${expected}，现值 ${value}`
+      : `取不到版本值：正则没有匹配到内容，登记值 ${expected}`,
+  };
+}
+
 export async function checkEntry(entry, root) {
+  if (entry.pattern) return checkVersion(entry);
   if (!/^[a-f0-9]{64}$/.test(entry.expected)) {
     return {
       status: 'register',
@@ -969,8 +1020,11 @@ export async function checkEntry(entry, root) {
   return result;
 }
 
-// Check different hosts in parallel and each host's pages one at a time.
-async function checkAll(entries, root, concurrency = 6) {
+// Check different hosts in parallel and each host's pages one at a time. Law
+// version rows are spaced out, and a failed one gets a second try after the
+// host's other pages: www.pgdlisboa.pt resets the connection after a few quick
+// requests, and now and then its own database query fails.
+export async function checkAll(entries, root, concurrency = 6) {
   const results = new Array(entries.length);
   const queues = new Map();
   for (const [index, entry] of entries.entries()) {
@@ -981,8 +1035,15 @@ async function checkAll(entries, root, concurrency = 6) {
   const pending = [...queues.values()];
   async function worker() {
     while (pending.length) {
-      for (const index of pending.shift()) {
-        results[index] = await checkEntry(entries[index], root);
+      const queue = pending.shift();
+      for (const index of queue) {
+        const entry = entries[index];
+        const again = index in results;
+        if (entry.pattern) await pause(2000);
+        const result = await checkEntry(entry, root);
+        results[index] = result;
+        if (entry.pattern && !again && result.status === 'failed')
+          queue.push(index);
       }
     }
   }
@@ -995,6 +1056,7 @@ async function checkAll(entries, root, concurrency = 6) {
 // gone (404/410, a PDF address now serving a web page) need someone to
 // register the new address; the rest are usually transient or site-wide.
 const sections = [
+  ['version', '法规有新版本，或取不到版本值（见 docs/versioning.md §2.1）'],
   ['changed', '内容变化（需要人工核对，见 docs/versioning.md §2）'],
   ['register', '登记表与快照不一致（需要修正登记或快照）'],
   [
@@ -1026,7 +1088,7 @@ function failureGroups(entries, results, name) {
     ).length;
     const ids = [...new Set(group.entries.map((entry) => entry.id))];
     lines.push(
-      `- ${key}：${group.entries.length}/${total} 个快照（${ids.join('、')}）`,
+      `- ${key}：${group.entries.length}/${total} 项（${ids.join('、')}）`,
     );
     if (group.entries.length <= 3) {
       for (const entry of group.entries) lines.push(`  ${entry.url}`);
@@ -1063,6 +1125,7 @@ export function report(entries, results, { markupDetails = false } = {}) {
   const counts = {
     unchanged: 0,
     changed: 0,
+    version: 0,
     'markup-only': 0,
     register: 0,
     retired: 0,
@@ -1084,15 +1147,20 @@ export function report(entries, results, { markupDetails = false } = {}) {
     }
     for (const [index, entry] of entries.entries()) {
       if (results[index].status !== name) continue;
-      lines.push(`- ${entry.id} ${entry.snapshot}: ${results[index].detail}`);
-      if (name === 'changed') lines.push(`  ${entry.url}`);
+      // A law version row has no snapshot.
+      const label = entry.snapshot ? `${entry.id} ${entry.snapshot}` : entry.id;
+      lines.push(`- ${label}: ${results[index].detail}`);
+      if (name === 'changed' || name === 'version')
+        lines.push(`  ${entry.url}`);
     }
   }
-  const summary = `Summary: ${counts.unchanged} unchanged / ${counts.changed} changed / ${counts['markup-only']} markup-only (warning) / ${counts.register} register mismatch / ${counts.retired + counts.failed} fetch failed (warning; ${counts.retired} retired address) / ${counts.dynamic} dynamic`;
-  let exitCode = counts.changed || counts.register ? 1 : 0;
+  const summary = `Summary: ${counts.unchanged} unchanged / ${counts.changed} changed / ${counts.version} new law version / ${counts['markup-only']} markup-only (warning) / ${counts.register} register mismatch / ${counts.retired + counts.failed} fetch failed (warning; ${counts.retired} retired address) / ${counts.dynamic} dynamic`;
+  let exitCode = counts.changed || counts.version || counts.register ? 1 : 0;
   // No source compared online at all (offline, blocked everywhere, or a
   // register with nothing to fetch): the run proves nothing.
-  if (counts.unchanged + counts.changed + counts['markup-only'] === 0) {
+  const compared =
+    counts.unchanged + counts.changed + counts.version + counts['markup-only'];
+  if (compared === 0) {
     lines.push(
       '',
       '没有任何来源完成联网比较：网络不可用、被整体拦截，或登记表里没有可联网核对的来源；本次核对无效。',
@@ -1111,9 +1179,8 @@ async function main() {
     );
     process.exit(1);
   }
-  const entries = parseRegister(
-    readFileSync(new URL('docs/SOURCES.md', root), 'utf8'),
-  );
+  const register = readFileSync(new URL('docs/SOURCES.md', root), 'utf8');
+  const entries = [...parseRegister(register), ...parseVersions(register)];
   const results = await checkAll(entries, root);
   const { text, exitCode } = report(entries, results, {
     markupDetails: process.argv.includes('--markup-details'),
