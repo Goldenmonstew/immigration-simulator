@@ -3001,6 +3001,12 @@
 | 4079 | 第 2 轮审核第 1 条：美国政策页参数表的三处罚款上限改为 5,000 美元：未随身携证 `carryFineUsd`（原 100）、未登记 `registrationFineUsd`（原 1,000）、未报地址 `fineUsd`（原 200），监禁期限不变。依据已登记的 USCIS 页面 Alien Registration Requirement（SRC-299），条文里的旧数额已被一般罚金规定取代，代码注释写明。`registration` 的定位改用页面原标题（原写的 "What to Do" 不是页面上的标题），`address` 补引该页 "Address Updates"。这三个数只在参数表显示，游戏美国包与各处文案没有写旧数。基线：美国改 1 条、加 1 条来源链接 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`apps/web/test/united-states.test.tsx`、来源链接基线、`PROGRESS.md` |
 | 4120 | 任务 250 报告（由统筹按实现者回报存档，四段：日期与例外的依据、德国 2027 年数额与推算、2 轮审核修正；验证；没做的；发现；附固定版本法律来源普查全表） | `docs/tasks/reports/250-checked-dates.md`、`PROGRESS.md` |
 
+## 2026-12-22 任务 253
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4121 | 每周来源检查加「法规版本核对」：`check-sources.mjs` 读 `docs/SOURCES.md` 的新表，逐行抓官方查版本的地址，用正则取出版本值，与登记值比较。值不同报"有新版本"，写出登记值、现值和地址；正则没有匹配到报"取不到版本值"；两种都让运行变红，Summary 多一项 `new law version`。抓取失败与人机验证沿用原有告警，同站串行、UA、超时和重试都用原有的。www.pgdlisboa.pt 数据库查询失败时以 200 返回一行 "A query falhou!"，记为抓取失败，不当成内容变化。告警里的"N/M 个快照"改为"N/M 项"。测试用替身 `fetch`，值没变、值变了、取不到值、抓取失败、人机验证、表格解析各一例 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+
 ## 2026-12-22 任务 251
 
 | # | 改动描述 | 涉及文件 |

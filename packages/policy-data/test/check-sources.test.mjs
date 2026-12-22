@@ -17,6 +17,7 @@ import {
   movedTo,
   normalizedHtml,
   parseRegister,
+  parseVersions,
   report,
   sha256,
 } from '../scripts/check-sources.mjs';
@@ -189,9 +190,9 @@ test('report: fetch failures warn, grouped by host, and do not fail the run', ()
     { status: 'unchanged', detail: '' },
   ]);
   expect(exitCode).toBe(0);
-  expect(text).toContain('- a.gov — HTTP 403：2/2 个快照（SRC-1、SRC-2）');
+  expect(text).toContain('- a.gov — HTTP 403：2/2 项（SRC-1、SRC-2）');
   expect(text).toContain(
-    'Summary: 1 unchanged / 0 changed / 0 markup-only (warning) / 0 register mismatch / 2 fetch failed (warning; 0 retired address) / 0 dynamic',
+    'Summary: 1 unchanged / 0 changed / 0 new law version / 0 markup-only (warning) / 0 register mismatch / 2 fetch failed (warning; 0 retired address) / 0 dynamic',
   );
 });
 
@@ -752,7 +753,7 @@ test('review120-2: markup-only is a warning, one line per site, details on reque
   expect(text).toContain('- a.gov：2 个快照（SRC-1、SRC-2）');
   expect(text).not.toContain('SRC-1 policy-sources/SRC-1.html');
   expect(text).toContain(
-    'Summary: 1 unchanged / 0 changed / 2 markup-only (warning) / 0 register mismatch / 0 fetch failed (warning; 0 retired address) / 0 dynamic',
+    'Summary: 1 unchanged / 0 changed / 0 new law version / 2 markup-only (warning) / 0 register mismatch / 0 fetch failed (warning; 0 retired address) / 0 dynamic',
   );
   expect(report(entries, results, { markupDetails: true }).text).toContain(
     '  - SRC-1 policy-sources/SRC-1.html',
@@ -2226,4 +2227,81 @@ test('task 248: other 403 responses are still reported by status', async () => {
     result: { status: 'failed', detail: 'HTTP 403', retired: false },
     fetches: 1,
   });
+});
+
+// Task 253: laws registered at a fixed version, checked against an official
+// address that shows the latest one.
+const versionRow = {
+  id: 'SRC-900、SRC-901 Example Act',
+  url: "https://example.gov/versions?$filter=id%20eq%20'A1'&$select=start",
+  pattern: '(?<="(?:start|act)":")[^"]+',
+  expected: '2026-01-01 A1',
+};
+
+test('task 253: the law version table is parsed, with escaped pipes in the pattern', () => {
+  const table = `${register('archived')}
+## 法规版本核对
+
+| 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
+|---|---|---|---|---|
+| ${versionRow.id} | <${versionRow.url}> | \`${versionRow.pattern.replace('|', '\\|')}\` | \`${versionRow.expected}\` | 多出一项＝有新修订 |
+
+## 二手来源
+
+| SRC-902 | <https://example.gov/other> |
+`;
+  expect(parseVersions(table)).toEqual([versionRow]);
+  expect(parseRegister(table)).toHaveLength(2);
+});
+
+async function checkVersionAnswer(body, init) {
+  const fetch = vi.fn(async () => new Response(body, init));
+  vi.stubGlobal('fetch', fetch);
+  try {
+    return await checkEntry(versionRow);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+}
+
+test('task 253: a law version row reports a new value, a missing value and a failed fetch', async () => {
+  const registered = '[{"start":"2026-01-01","act":"A1"}]';
+  expect((await checkVersionAnswer(registered)).status).toBe('unchanged');
+  expect(
+    await checkVersionAnswer(
+      '[{"start":"2026-01-01","act":"A1"},{"start":"2027-07-01","act":"A2"}]',
+    ),
+  ).toEqual({
+    status: 'version',
+    detail: '有新版本：登记值 2026-01-01 A1，现值 2026-01-01 A1 2027-07-01 A2',
+  });
+  expect(await checkVersionAnswer('{"value":[]}')).toEqual({
+    status: 'version',
+    detail: '取不到版本值：正则没有匹配到内容，登记值 2026-01-01 A1',
+  });
+  expect(
+    await checkVersionAnswer('', { status: 403, statusText: 'Forbidden' }),
+  ).toEqual({ status: 'failed', detail: 'HTTP 403', retired: false });
+  expect(
+    await checkVersionAnswer(
+      '<html><head><title>Just a moment...</title></head><body></body></html>',
+    ),
+  ).toEqual({ status: 'failed', detail: '人机验证页' });
+  expect(await checkVersionAnswer('A query falhou!\n')).toEqual({
+    status: 'failed',
+    detail: '官网数据库查询失败',
+    retired: false,
+  });
+});
+
+test('task 253: a new law version fails the run, with its address', () => {
+  const entries = [e('SRC-1', 'a.gov'), versionRow];
+  const { text, exitCode } = report(entries, [
+    { status: 'unchanged', detail: '' },
+    { status: 'version', detail: '有新版本：登记值 A，现值 B' },
+  ]);
+  expect(exitCode).toBe(1);
+  expect(text).toContain(
+    `- ${versionRow.id}: 有新版本：登记值 A，现值 B\n  ${versionRow.url}`,
+  );
 });
