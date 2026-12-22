@@ -390,8 +390,8 @@ const cardNote = t(
 );
 /** The renewal: only the filing is recorded, as the game does not decide it. */
 const renewalNote = t(
-  `获批的话，新卡按 art. 75 n.º 1 每次 ${temporaryRenewalYears.value} 年。游戏只记递交和缴费，不模拟 AIMA 的决定，也不写新的到期日；待决期间这一局继续，不因卡到期结束。依据：递交回执在 ${renewalReceiptDays.value} 天内与居留卡效力相同、可续（art. 78 n.º 7）；AIMA 说明卡到期后 ${residenceRightMonths.value} 个月的居留权期限针对尚未申请续期的人（SRC-126）。游戏没有记录回执的签发与续展，卡到期后回执是否仍然有效、永久居留能否受理，都待 AIMA 核对（PD-433）。`,
-  `If granted, a renewed card lasts ${temporaryRenewalYears.value} years at a time (art. 75(1)). The game records only the filing and the fee: it does not decide the application or write a new expiry date, and while it is pending this game goes on past the card’s end. The basis: the receipt has the card’s effects for ${renewalReceiptDays.value} days and can be renewed (art. 78(7)), and AIMA limits the ${residenceRightMonths.value}-month residence right after a card ends to those who have not applied to renew (SRC-126). The game does not record the receipt being issued or renewed, so whether it still runs after the card ends, and whether a permanent residence application is accepted then, are for AIMA to check (PD-433).`,
+  `获批的话，新卡按 art. 75 n.º 1 每次 ${temporaryRenewalYears.value} 年。游戏只记递交和缴费，不模拟 AIMA 的决定，也不写新的到期日；待决期间这一局继续，不因卡到期结束。依据：AIMA 说明续期办理期间，居留卡在葡萄牙境内继续有效（SRC-845）；递交回执在 ${renewalReceiptDays.value} 天内也与居留卡效力相同、可续（art. 78 n.º 7）。这段时间算不算永久居留要求的年限、这时申请永久居留能否受理，待 AIMA 核对（PD-433）。`,
+  `If granted, a renewed card lasts ${temporaryRenewalYears.value} years at a time (art. 75(1)). The game records only the filing and the fee: it does not decide the application or write a new expiry date, and while it is pending this game goes on past the card’s end. The basis: AIMA says a residence card stays valid in Portugal while its renewal is being processed (SRC-845), and the receipt has the card’s effects for ${renewalReceiptDays.value} days and can be renewed (art. 78(7)). Whether this time counts toward the years for permanent residence, and whether an application for it is accepted then, are for AIMA to check (PD-433).`,
 );
 /** The opening reviews are part of each fictional character. */
 const reviewsNote = t(

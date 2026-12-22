@@ -107,8 +107,8 @@ export function actionAvailable(
   const { steps } = state.timeline;
   const today = state.day.date;
   // Fees join the effects only in actionDetails, after this check. An
-  // application goes in today, so the card (or a pending renewal's receipt,
-  // SRC-123 art. 78(7)) must still run today.
+  // application goes in today, so the card must still run today or be under
+  // renewal, when AIMA says it stays valid in Portugal (SRC-845).
   if (action.id === 'settle')
     return (
       permanentFileable(state) &&
@@ -215,8 +215,8 @@ export function actionDetails(state: PtState, action: PtActivity): void {
       ]),
     );
     const notes: Text[] = [];
-    // After the card's end the application rests on the pending renewal,
-    // whose receipt the game does not track (PD-433).
+    // After the card's end the application rests on the pending renewal
+    // (PD-433).
     const card = currentCard(state).to!;
     if (card < today && renewalPending(state)) {
       action.label = t(
@@ -225,8 +225,8 @@ export function actionDetails(state: PtState, action: PtActivity): void {
       );
       notes.push(
         t(
-          `居留卡已于 ${card} 到期，续期仍待 AIMA 决定。游戏没有记录回执的签发与续展：回执是否仍与居留卡效力相同（SRC-123 art. 78 n.º 7）、这份申请能否受理，都待 AIMA 核对（PD-433）。`,
-          `Your card ended on ${card} and the renewal still awaits AIMA. The game does not record the receipt being issued or renewed: whether the receipt still has the card’s effects (SRC-123 art. 78(7)) and whether this application is accepted are for AIMA to check (PD-433).`,
+          `居留卡已于 ${card} 到期，续期仍待 AIMA 决定；这份申请能否受理，待 AIMA 核对（PD-433）。`,
+          `Your card ended on ${card} and the renewal still awaits AIMA; whether this application is accepted is for AIMA to check (PD-433).`,
         ),
       );
     }

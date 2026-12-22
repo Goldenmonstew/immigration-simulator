@@ -79,8 +79,9 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 德国 | 下一年数额：养老保险缴费上限（SRC-425）、内政部蓝卡与专业人才工资公告（SRC-420、425） | 每年各发一份新文件，没有可以查版本的接口 | recht.bund.de 与 bundesanzeiger.de | 每年 12 月 |
 | 德国 | 基本生活标准（SRC-426） | 每次调整发一份新条例；现行数额用到 2028-06-30，下次调整在 2028-07-01（SGB XII § 134） | [RBEG 2027 进度页](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/regelbedarfsermittlungsgesetz-2027.html)：通过后核对沿用期内的数额、生效日和 § 134 有没有改；2028 年的调整条例在 recht.bund.de，最迟 2028-04-30 定（SGB XII § 40） | RBEG 2027 公布前每月；2028 年 5 月 |
 | 德国 | gesetze-im-internet.de 上不在「法规版本核对」表里的法律（SRC-102、103、413、423、424、426、433、436） | 登记的是现行地址，但每周核对的运行器经常连不上（`connect timeout`） | 在本机跑一次 `check-sources.mjs` | 每月 |
-| 希腊 | 移民法典、国籍法典、总统令与部长决定（SRC-086–088、350–363、370、375、378、379、671） | 政府公报只有各期原文，没有合并版；search.et.gr 的关联查询不全，移民法典（ΦΕΚ Α΄ 81/2023）名下没有列出已登记的 Α΄ 49/2024、17/2026、90/2026 | 在 search.et.gr 按法规编号检索之后的公报 | 每月 |
-| 希腊 | 法定最低工资（SRC-363） | 每年一份新的部长决定 | 同上 | 每年 3 月 |
+| 希腊 | 移民法典、国籍法典、总统令与部长决定（SRC-086–088、350–363、370、375、378、379、671、847） | 政府公报只有各期原文，没有合并版；search.et.gr 的关联查询不全，移民法典（ΦΕΚ Α΄ 81/2023）名下没有列出已登记的 Α΄ 49/2024、17/2026、90/2026 | 在 search.et.gr 按法规编号检索之后的公报 | 每月 |
+| 希腊 | 法定最低工资（SRC-363） | 每年一份新的部长决定；现行数额只用到 2027-03-31，之后待确认（PD-694） | 同上 | 2027 年 3 月；此后每年 12 月（劳动法典第 141 条第 11(β) 项） |
+| 希腊 | 待批期间出入境的年度决定（SRC-846，结果页提示） | 每年一份新的部长决定，现行的用到 2027-12-31 | 同上 | 每年 12 月 |
 | 加拿大魁省 | 移民法规（SRC-278） | 登记的是公报原文；legisquebec.gouv.qc.ca 拒绝脚本访问（HTTP 403） | Gazette officielle du Québec 第 2 部分目录 | 每月 |
 | 加拿大魁省 | 下一年的费用、担保收入表与自足数额表（SRC-273、275、830） | 每年另发一份费用表；正式通知登在新一期公报 | [Gazette officielle du Québec 第 1 部分](https://www.publicationsduquebec.gouv.qc.ca/gazette-officielle/partie-1-avis-juridiques/)的 Avis d’indexation；2027 年的两张数额表见 PD-680 | 每年 12 月中旬至 1 月初 |
 | 加拿大 | 埃博拉暂停令的延期（SRC-831） | 每次延期另发一份修订令，登在新一期公报 | [Canada Gazette 第一部分](https://gazette.gc.ca/rp-pr/publications-eng.html)的移民部公告；现到 2027-02-25，延期就改 `ebolaVisaSuspension` | 2027 年 2 月，之后随新的截止日 |
@@ -91,6 +92,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 爱尔兰 | 就业许可最低报酬（SRC-393、394、829，PD-328） | 每次调整发一份新条例；现行数额只确认到 2027-01-31 | 就业部的[许可更新页](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/)和 MAR 总览；没有新规定就把 `iePermitPayConfirmedThrough` 往后移 | 2027-02-01 之前；之后每月 |
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
+| 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 议会已通过，等总统签署和公布 | files.diariodarepublica.pt 第一系列各期目录；总统府网站的签署公告 | 公布前每周；公布后改为现行法 |
 | 美国 | HHS 贫困线（SRC-304） | 每年 1 月一份新公告 | Federal Register 按 "Annual Update of the HHS Poverty Guidelines" 检索：刊出后加新一年的表，按刊出日延 `poverty.i864Through`（I-864 从刊出日之后第二个月的第一天起换表），减免按生效日换表；还没刊出时，把 `poverty.feeReliefThrough` 移到核对那天（PD-260、PD-276） | 每年 1 月，刊出前每周 |
 | 美国 | EB-5 投资额（PD-264） | 2027-01-01 起调整，数额另在 Federal Register 公布 | Federal Register 检索 "EB-5"；[USCIS EB-5 页](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification) | 公布前每月 |
 | 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |

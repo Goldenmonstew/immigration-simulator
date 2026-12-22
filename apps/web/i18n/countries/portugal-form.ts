@@ -113,6 +113,8 @@ export const ptFormZh = {
   'pt.hint.acceptedWorkPostings':
     '只填已获认可的派遣，日期须与第 2 步出境记录中的同一趟一致。',
   'pt.hint.regularizedOn': '法律要求自首次入境起在法定天数内办理。',
+  'pt.hint.investmentKind':
+    '{ariFiledAfter} 之后递交的，条件可能改变：议会已通过的 2027 年预算法把科研降到 EUR {ariResearch}，基金投向葡萄牙公司的比例提到 {ariFundShare}，并新增社会设施（EUR {ariSocial}，准备投这一类的先留空）。它还没有签署公布，不是现行法律（PD-584）。',
   'pt.hint.filedOn': '尚未递交请留空，按模拟日期评估。',
   'pt.hint.releasedOn': '只在服刑结束后申请续期时填写。',
   'pt.hint.permanentRightAcquiredOn': '尚未取得请留空。',
@@ -729,6 +731,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Only postings that have been accepted. The dates must match the same trip in step 2.',
   'pt.hint.regularizedOn':
     'The law requires regularisation within a set number of days of first entry.',
+  'pt.hint.investmentKind':
+    'Conditions may change for applications filed after {ariFiledAfter}. The 2027 budget passed by parliament lowers research to EUR {ariResearch}, raises the share funds put into Portuguese companies to {ariFundShare} and adds social facilities (EUR {ariSocial}; leave this blank if you plan that one). It has not been signed or published, so it is not in force (PD-584).',
   'pt.hint.filedOn':
     'Leave blank if you have not applied; the simulation date is used.',
   'pt.hint.releasedOn':

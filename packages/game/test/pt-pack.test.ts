@@ -548,7 +548,7 @@ test('the fee is recorded as paid only when the game charges it', () => {
   expect(checks(ended, 'pr')['PT-B07-FEE']).toBe('UNKNOWN');
 });
 
-test('a pending renewal does not claim the receipt still runs, and the application is marked for AIMA to accept', () => {
+test('a pending renewal rests on AIMA’s notice, and the application is marked for AIMA to accept', () => {
   const start = on(settle(pt.newGame('worker', 5, 'en')), '2028-06-01');
   start.timeline.steps = { ciple: '2026-09-08', record: '2026-09-08' };
   const office = visit(start, 'visa', 600);
@@ -556,6 +556,8 @@ test('a pending renewal does not claim the receipt still runs, and the applicati
     .activities(office, 'visa')
     .find(({ id }) => id === 'extend')!;
   expect(extend.note?.en).toContain('PD-433');
+  expect(extend.note?.en).toContain('stays valid in Portugal');
+  expect(extend.note?.en).toContain('SRC-845');
   expect(extend.note?.en).not.toMatch(/so this game does not end/);
   const state = pt.doActivity(office, 'extend');
   const later = on(structuredClone(state), '2028-12-01');
@@ -565,7 +567,7 @@ test('a pending renewal does not claim the receipt still runs, and the applicati
     .find(({ id }) => id === 'settle')!;
   expect(apply.label.en).toContain('AIMA');
   expect(apply.label.en).toContain('PD-433');
-  expect(apply.note?.en).toMatch(/whether the receipt/i);
+  expect(apply.note?.en).toContain('the renewal still awaits AIMA');
 });
 
 test('a trip brings the player back on the workday of the first quarter that starts on or after the return', () => {

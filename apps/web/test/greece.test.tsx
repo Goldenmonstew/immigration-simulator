@@ -72,7 +72,7 @@ const render = (node: React.ReactNode, locale: 'zh-CN' | 'en' = 'zh-CN') =>
   );
 
 // The same answers are entered by the e2e walk-through (apps/e2e/tests/greece.spec.ts).
-function longTermDraft(from = '2022-06-01'): GreeceDraft {
+function longTermDraft(from = '2022-02-01'): GreeceDraft {
   return {
     ...createGreeceDraft(),
     step: 3,
@@ -343,10 +343,10 @@ test('run returns met, future and to-be-confirmed routes without repeating condi
 
   const future = longTerm(longTermDraft());
   expect(future.status).toBe('FUTURE');
-  expect(future.earliestDate).toBe('2027-06-01');
+  expect(future.earliestDate).toBe('2027-02-01');
   const residence = future.checks.find((c) => c.id === 'LT-TIME-RESIDENCE')!;
   expect(residence.status).toBe('NOT_MET');
-  expect(residence.explanation).toBe('最早日期为 2027-06-01。');
+  expect(residence.explanation).toBe('最早日期为 2027-02-01。');
 
   const unknown = longTerm({ ...longTermDraft(), insurance: undefined });
   expect(unknown.status).toBe('UNKNOWN');
@@ -387,6 +387,43 @@ test('a trip list is used only once it is confirmed complete', () => {
   expect(confirmed.earliestDate).toBe('2030-09-01');
 });
 
+// Task 261: ΦΕΚ Β΄ 7460/2026 (SRC-846) is told as a notice only.
+test.each(['zh-CN', 'en'] as const)(
+  'residence results tell who may travel on a pending application, in %s',
+  (locale) => {
+    const shown = (patch: Partial<GreeceDraft>) => {
+      const draft = { ...longTermDraft(), ...patch };
+      return render(
+        <ResultView
+          country={gr}
+          result={gr.run(draft, locale)}
+          draft={draft}
+        />,
+        locale,
+      );
+    };
+    const notice = t('gr.result.pendingTravel', locale);
+    for (const part of [
+      '2027-01-01',
+      '2027-12-31',
+      '2026-01-01',
+      locale === 'en' ? 'outside the Schengen area' : '申根区以外',
+      locale === 'en' ? 'art. 16(5) are excluded' : '第 16 条第 5 款',
+      'ΦΕΚ Β΄ 7460/11-12-2026',
+    ])
+      expect(notice).toContain(part);
+    expect(shown({})).toContain(notice);
+    expect(shown({ simulationDate: '2027-12-31' })).toContain(notice);
+    for (const patch of [
+      { simulationDate: '2028-01-01' },
+      { simulationDate: '2025-12-31' },
+      { pathways: ['GR-NATIONALITY', 'GR-EU-FAMILY-PR'] },
+      { citizenship: 'eu' },
+    ] satisfies Partial<GreeceDraft>[])
+      expect(shown(patch), JSON.stringify(patch)).not.toContain(notice);
+  },
+);
+
 test('what-if knobs change a copy of the draft and point conditions at controls', () => {
   const draft = longTermDraft();
   const knobs = gr.whatif.initial(draft);
@@ -412,11 +449,19 @@ test('what-if knobs change a copy of the draft and point conditions at controls'
 
   const later = gr.whatif.apply(draft, {
     ...knobs,
-    simulationDate: '2027-07-01',
+    simulationDate: '2027-03-01',
   });
   expect(draft.simulationDate).toBe('2026-11-23');
   expect(longTerm(later).status).toBe('MET');
-  expect(longTerm(later).earliestDate).toBe('2027-07-01');
+  expect(longTerm(later).earliestDate).toBe('2027-03-01');
+  // Moved past the last published minimum wage, the income is open (PD-694).
+  const beyond = longTerm(
+    gr.whatif.apply(draft, { ...knobs, simulationDate: '2027-04-01' }),
+  );
+  expect(beyond.status).toBe('UNKNOWN');
+  expect(
+    beyond.checks.filter((c) => c.status !== 'MET').map((c) => c.id),
+  ).toEqual(['LT-02']);
 
   const a2 = gr.whatif.apply(draft, { ...knobs, greekLevel: 'A2' });
   expect(a2.integration).toEqual({ basis: 'language', greekLevel: 'A2' });
@@ -481,12 +526,12 @@ test('the result and comparison views show the dates used by the e2e walk-throug
   );
   expect(resultHtml).toContain(t('gr.pathway.GR-LONG-TERM'));
   expect(resultHtml).toContain(
-    t('country.status.FUTURE').replace('{date}', '2027-06-01'),
+    t('country.status.FUTURE').replace('{date}', '2027-02-01'),
   );
-  expect(resultHtml).toContain('dateTime="2027-06-01"');
+  expect(resultHtml).toContain('dateTime="2027-02-01"');
   expect(resultHtml).toContain('focus=date');
 
-  const knobs = { ...gr.whatif.initial(draft), simulationDate: '2027-07-01' };
+  const knobs = { ...gr.whatif.initial(draft), simulationDate: '2027-03-01' };
   const whatIfHtml = render(
     <WhatIfView
       country={{ ...gr, whatif: { ...gr.whatif, initial: () => knobs } }}
@@ -495,7 +540,7 @@ test('the result and comparison views show the dates used by the e2e walk-throug
   );
   expect(whatIfHtml).toContain('id="gr-whatif-date"');
   expect(whatIfHtml).toContain(
-    '2027-06-01</span><span aria-hidden="true">→</span><span>2027-07-01',
+    '2027-02-01</span><span aria-hidden="true">→</span><span>2027-03-01',
   );
 });
 
@@ -2486,7 +2531,7 @@ test('the result date is the projected filing date, so Greece keeps the default 
   );
   expect(gr.earliestLabel).toBeUndefined();
   expect(html).toContain(`<dt>${t('result.earliest')}</dt>`);
-  expect(html).toContain(`${t('result.earliest')}：2027-06-01`);
+  expect(html).toContain(`${t('result.earliest')}：2027-02-01`);
 });
 
 storedReadbackCases(gr, longTermDraft, {

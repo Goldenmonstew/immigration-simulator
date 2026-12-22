@@ -317,7 +317,8 @@ test.each(['worker', 'partner'])(
     const note = ptCountry.placeNote?.(pending, 'visa');
     expect(note?.en).toContain(pending.timeline.steps.renewal);
     expect(note?.en).toContain('PD-433');
-    expect(note?.en).not.toContain('The receipt has the card');
+    expect(note?.en).toContain('stays valid in Portugal');
+    expect(note?.en).toContain('SRC-845');
     const later = on(structuredClone(pending), '2028-12-01');
     expect(render(<ptShell.StatusBar state={later} />, 'en')).toContain(
       t('pt.game.visaPending' as TranslationKey, 'en'),

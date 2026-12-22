@@ -1722,4 +1722,10 @@ export const sourcePages: Record<
       'https://www.govinfo.gov/content/pkg/FR-1972-08-29/pdf/FR-1972-08-29.pdf#page=18',
     ],
   ],
+  'SRC-844': [
+    [
+      undefined,
+      'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
+    ],
+  ],
 };

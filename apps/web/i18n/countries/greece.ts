@@ -1,5 +1,12 @@
+import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import { grFormEn, grFormZh } from './greece-form';
 import { grGameEn, grGameZh } from './greece-game';
+
+const {
+  pendingTravelFrom: { value: from },
+  pendingTravelThrough: { value: through },
+  pendingTravelLeftFrom: { value: leftFrom },
+} = greeceFull2026_11.values;
 
 export const zhCN = {
   ...grFormZh,
@@ -49,6 +56,7 @@ export const zhCN = {
     '内政部 52779/2026 通函适用于新申请和待决申请：综合持续合法的经济活动、生活来源和税保合规，而不只看收入数字。',
   'gr.result.finishQuestionnaire':
     '请返回问卷，完成所选路径的必填项目后再查看结果。',
+  'gr.result.pendingTravel': `待批期间出入境：持有效的首次或续期递件证明，或移民法典第 16 条特别居留证明的第三国公民，${from} 至 ${through} 可以离开希腊前往申根区以外的国家再返回，须带有效护照或希腊认可的其他旅行证件。${leftFrom} 以来按同样安排离境、其间没有被驳回或撤销的，也可以在 ${through} 前返回。按第 16 条第 5 款发的特别证明除外。依据公民保护部决定 ΦΕΚ Β΄ 7460/11-12-2026（SRC-846）；不影响资格判断。`,
   'gr.result.met': '根据所填资料，这项条件已满足。',
   'gr.result.notMet': '根据所填资料，这项条件未满足。',
   'gr.result.moreInformation': '请补充或核实这项条件所需的资料。',
@@ -126,6 +134,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Interior Ministry circular 52779/2026 applies to new and pending applications: continuing lawful economic activity, living resources and tax and insurance compliance are weighed together rather than income figures alone.',
   'gr.result.finishQuestionnaire':
     'Go back to the questionnaire and complete the required items for your routes before viewing results.',
+  'gr.result.pendingTravel': `Travel while an application is pending: third-country nationals with a valid certificate of filing for a first permit or a renewal, or a special certificate of residence under Migration Code art. 16, may leave Greece for a country outside the Schengen area and return from ${from} to ${through}, with a valid passport or another travel document Greece recognises. Those who left since ${leftFrom} under the same arrangement may also return until ${through}, if nothing was refused or revoked meanwhile. Special certificates issued under art. 16(5) are excluded. Source: Ministry of Citizen Protection decision, ΦΕΚ Β΄ 7460/11-12-2026 (SRC-846). It does not affect the eligibility results.`,
   'gr.result.met': 'Met on the answers given.',
   'gr.result.notMet': 'Not met on the answers given.',
   'gr.result.moreInformation':

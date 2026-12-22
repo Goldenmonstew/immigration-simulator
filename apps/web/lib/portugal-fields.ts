@@ -267,7 +267,10 @@ const investmentKinds = [
 const investmentOption = group(
   'investmentOption',
   [
-    choice('investmentKind', investmentKinds, { name: 'kind' }),
+    choice('investmentKind', investmentKinds, {
+      name: 'kind',
+      hint: 'investmentKind',
+    }),
     integer('jobs', { when: on('kind', 'jobs') }),
     bool('lowDensity', { when: on('kind', 'jobs', 'research', 'culture') }),
     number('eur', {

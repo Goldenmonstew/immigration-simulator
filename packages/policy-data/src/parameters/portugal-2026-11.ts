@@ -378,6 +378,13 @@ export const portugalFull2026_11 = {
       'Lei 23/2007 art. 80(1)(b), p67',
     ),
     renewalReceiptDays: input(60, foreigners, 'Lei 23/2007 art. 78(7), p67'),
+    // AIMA announced on this date that a residence card stays valid in Portugal
+    // while its renewal is being processed. It cites no article (PD-433).
+    pendingRenewalCardFrom: input(
+      '2026-12-18',
+      'SRC-845',
+      'Título de residência digital',
+    ),
     // DL 85-B/2025: permits that ended in this range were accepted until
     // acceptedUntil; afterwards with an AIMA renewal payment proof valid for
     // proofDays from issue. In force from the given date.
@@ -470,6 +477,34 @@ export const portugalFull2026_11 = {
       'Lei 56/2023 arts. 42–44, 55',
       moreHousing,
     ),
+    // The State Budget for 2027 (Decreto da Assembleia da República n.º
+    // 124/XVII) changes these options for applications filed after the date
+    // below. Parliament has passed it, but it is not law until it is
+    // promulgated and published (PD-584). The jobs and company options, the
+    // culture and fund amounts and the low-density reduction stay as above;
+    // that reduction does not cover the new social facilities option.
+    ariApprovedReform: {
+      value: {
+        approvedOn: '2026-11-24',
+        filedAfter: '2027-05-01',
+        researchEur: 250_000,
+        fundPortugalShare: 0.7,
+        socialFacilitiesEur: 250_000,
+      },
+      sources: [
+        {
+          srcId: 'SRC-844',
+          locator:
+            'Decreto da AR 124/XVII art. 354 (Lei 23/2007 art. 3(1)(d)(v)–(vii), (ix)), p. 147',
+          url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/147',
+        },
+        {
+          srcId: 'SRC-844',
+          locator: 'Decreto da AR 124/XVII art. 383, p. 164',
+          url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
+        },
+      ],
+    },
     ariHistoricalInvestment: input(
       {
         capitalEur: 1_500_000,

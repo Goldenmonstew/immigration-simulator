@@ -46,7 +46,7 @@ function check(route: Route, id: string, r: Partial<GrFullRequest> = {}) {
 function status(route: Route, id: string, r: Partial<GrFullRequest> = {}) {
   return check(route, id, r).status;
 }
-function full(route: Route, r: Partial<GrFullRequest>) {
+function full(route: Route, r: Partial<GrFullRequest>, assessedOn?: string) {
   return evaluateGreeceFull(
     request(route, {
       citizenship: 'third-country',
@@ -62,6 +62,7 @@ function full(route: Route, r: Partial<GrFullRequest>) {
       },
       pathways: [route],
     }),
+    assessedOn,
   ).columns[0].pathways[0];
 }
 const incomes = (years: number[], taxableEur: number, dependants = 0) =>
@@ -133,6 +134,62 @@ describe('M.1 long-term grant and retention', () => {
       'UNKNOWN',
     );
   });
+  // Task 261: the wage after 2027-03-31 has not been published (PD-694).
+  test('income stays open when assessed after the last published minimum wage', () => {
+    const income = (simulationDate: string, netEur = 12880) =>
+      check(lt, 'LT-02', {
+        simulationDate,
+        residenceIncome: { netEur, dependants: 0, regularAndDocumented: true },
+      });
+    const last = income('2027-03-31');
+    expect(last.status).toBe('MET');
+    expect(last.explanation).not.toContain('2027');
+    expect(last.sources.map((s) => s.srcId)).not.toContain('SRC-847');
+    const open = income('2027-04-01');
+    expect(open).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-694'],
+      explanation: expect.stringMatching(
+        /^The minimum wage is reset every year and the rate after 2027-03-31 has not been published/,
+      ),
+    });
+    expect(open.sources.map((s) => s.srcId)).toContain('SRC-847');
+    expect(income('2027-04-01', 12879.99).pendingDetails).toEqual([
+      'PD-304',
+      'PD-694',
+    ]);
+    expect(income('2027-04-01', 0).status).toBe('NOT_MET');
+  });
+  test('a forecast made by 2027-03-31 keeps the last published minimum wage and says so', () => {
+    const request: Partial<GrFullRequest> = {
+      locale: 'en',
+      permits: [{ kind: 'regular', from: '2022-11-01' }],
+      residenceIncome: {
+        netEur: 12880,
+        dependants: 0,
+        regularAndDocumented: true,
+      },
+    };
+    const before = full(lt, { ...request, simulationDate: '2027-03-31' });
+    expect(before).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-11-01',
+    });
+    expect(before.checks.find((c) => c.id === 'LT-02')).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining(
+        'check again once the rate after 2027-03-31 is published (PD-694)',
+      ),
+    });
+    const after = full(lt, { ...request, simulationDate: '2027-04-01' });
+    expect(after.status).toBe('UNKNOWN');
+    expect(after.earliestDate).toBeUndefined();
+    expect(after.pendingDetails).toContain('PD-694');
+    // Played on under the rules known on an earlier day, as the game does.
+    const later = { ...request, simulationDate: '2028-01-01' };
+    expect(full(lt, later).status).toBe('UNKNOWN');
+    expect(full(lt, later, '2026-12-21').status).toBe('MET');
+  });
   test.each([
     ['2021-04-01', '2026-04-01', 12320, 'UNKNOWN'],
     ['2021-05-01', '2026-05-01', 12320, 'UNKNOWN'],
@@ -203,7 +260,12 @@ describe('M.1 long-term grant and retention', () => {
       status: 'FUTURE',
       earliestDate: filing,
     });
-    expect(full(lt, { ...request, simulationDate: filing }).status).toBe('MET');
+    // On that day only the minimum wage for that year is open (PD-694).
+    expect(
+      full(lt, { ...request, simulationDate: filing })
+        .checks.filter((c) => c.status !== 'MET')
+        .map((c) => c.id),
+    ).toEqual(['LT-02']);
   });
   test('an article 52 credit advances the forecast only when the recorded renewal takes effect', () => {
     const filing = '2026-05-01';
@@ -1107,6 +1169,30 @@ describe('M.2 acquisition and conversion', () => {
         trips: [first, { ...second, returned: '2025-07-09' }],
       }),
     ).toBe('NOT_MET'); // 150 + 157.
+  });
+  test('conversion at expiry leaves the income open after the last published minimum wage (PD-694)', () => {
+    const conversion = (
+      simulationDate: string,
+      basis: 'residence' | 'birth-school' = 'residence',
+    ) =>
+      check(ty, 'TY-04', {
+        simulationDate,
+        tenYear: {
+          stage: 'renewal',
+          basis,
+          hasPriorCard: true,
+          cardExpiresOn: '2027-03-31',
+        },
+      });
+    expect(conversion('2027-03-31').status).toBe('MET');
+    expect(conversion('2027-04-01')).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-694'],
+    });
+    // A birth or school card renews without an income test.
+    const school = conversion('2027-04-01', 'birth-school');
+    expect(school.status).toBe('MET');
+    expect(school.explanation).not.toContain('minimum wage');
   });
   test('a missing prior card prevents renewal on either basis even when the category is unanswered', () => {
     const result = full(ty, {
