@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import { evaluatePortugal, evaluatePortugalFull } from '../src';
 import type {
   PtFullRequest,
@@ -1003,7 +1004,7 @@ describe('country result and existing time checks', () => {
     const en = result(patch);
     const zh = result({ ...patch, locale: 'zh-CN' });
     expectSameFigures(zh, en);
-    expect(en.policyAsOf).toBe('2026-11-23');
+    expect(en.policyAsOf).toBe(portugalFull2026_11.asOf);
     expect(en.columns[0].pathways.map((item) => item.id)).toEqual([
       A,
       B,

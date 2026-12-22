@@ -262,6 +262,7 @@ function displayParameter(
 export const portugalPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
+  uncheckedSites: [{ site: 'justica.gov.pt', checkedOn: '2026-12-07' }],
   pathways: PT_TARGETS.map((target) => ({
     id: ptPathwayByTarget[target],
     title: title(`pt.target.${target}`),

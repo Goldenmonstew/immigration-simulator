@@ -2592,5 +2592,9 @@ test.each(['zh-CN', 'en'] as const)(
       locator: 'RNP arts. 27-B(1), 32(11)',
     });
     expect(html).toContain('data-source="SRC-820"');
+    // Its pages did not open in the last source check.
+    expect(
+      html.match(/<p id="unchecked-sites"[^>]*>(.*?)<\/p>/)![1],
+    ).toMatch(/justica\.gov\.pt.*2026-12-07/);
   },
 );

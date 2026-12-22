@@ -232,7 +232,7 @@ const civilCode =
   'https://files.diariodarepublica.pt/1s/1977/11/27301/00010050.pdf';
 
 export const portugalFull2026_11 = {
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   values: {
     adulthood: input(
       18,
