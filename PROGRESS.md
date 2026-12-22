@@ -2999,6 +2999,7 @@
 | 4077 | 第 1 轮审核第 2 条：澳大利亚政策核对日由 2026-11-23 改为 2026-12-21（任务 251 两部分已合入，C 类变化处理完）。规则依据的 59 个登记快照在 12-21 至 12-22 都比较过或当天新存，没有要列的例外官网。两项更新在线读过原文，不影响结论，在登记备注各写一句、不存快照：F2026L01690 只给 Sch 1 items 1301–1303 的过桥签证申请加条件（SRC-680）；Fair Work Regulations 第 59 版只改 reg 2.13(3) 的取数说明（SRC-212）。费用结论与金额不变，费用说明里的"2026-12-01 核实"也不变；测试改为把 `asOf` 分别移到更早与更晚的日子，费用结果都相同。基线无差异 | `packages/policy-data/src/parameters/australia-2026-11.ts`、`docs/SOURCES.md`、`packages/engine/test/australia-{common,full}.test.ts`、`apps/web/test/australia-machine.test.ts`、`PROGRESS.md` |
 | 4078 | 第 1 轮审核第 3 条：希腊参数 `historyExamGreekLevel`（持旧制 Α 级或 Α2 证书者只考历史文化部分）的 SRC-355 定位由 "arts. 5, 12" 改为 arts. 11(1)、12(1)、13(2)（PDF pp6–8），数值不变。第 5 条是考试组织委员会，与此无关。2024 年修订令（ΦΕΚ Β 1776/2024）没有改这三条。基线：希腊改 1 条来源链接，链接直达第 6 页 | `packages/policy-data/src/parameters/greece-2026-11.ts`、来源链接基线、`PROGRESS.md` |
 | 4079 | 第 2 轮审核第 1 条：美国政策页参数表的三处罚款上限改为 5,000 美元：未随身携证 `carryFineUsd`（原 100）、未登记 `registrationFineUsd`（原 1,000）、未报地址 `fineUsd`（原 200），监禁期限不变。依据已登记的 USCIS 页面 Alien Registration Requirement（SRC-299），条文里的旧数额已被一般罚金规定取代，代码注释写明。`registration` 的定位改用页面原标题（原写的 "What to Do" 不是页面上的标题），`address` 补引该页 "Address Updates"。这三个数只在参数表显示，游戏美国包与各处文案没有写旧数。基线：美国改 1 条、加 1 条来源链接 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`apps/web/test/united-states.test.tsx`、来源链接基线、`PROGRESS.md` |
+| 4120 | 任务 250 报告（由统筹按实现者回报存档，四段：日期与例外的依据、德国 2027 年数额与推算、2 轮审核修正；验证；没做的；发现；附固定版本法律来源普查全表） | `docs/tasks/reports/250-checked-dates.md`、`PROGRESS.md` |
 
 ## 2026-12-22 任务 251
 
