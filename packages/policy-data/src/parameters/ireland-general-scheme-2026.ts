@@ -19,7 +19,7 @@ const head = (locator: string) => ({
 export const irelandGeneralScheme2026 = {
   ruleSetId: 'ie.general-scheme-2026-09',
   basedOn: 'ie.current-law-2026-11',
-  asOf: '2026-11-29',
+  asOf: '2026-12-21',
   values: {
     // The date the Department published the scheme.
     publishedOn: {

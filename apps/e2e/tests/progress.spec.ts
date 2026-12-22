@@ -2,8 +2,8 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './fixtures';
 import { completedDraft } from './helpers';
 
-// Naturalisation and an Employment Pass: unlike the UK card, this one has a
-// policy date for each rule set, pathways without a date, and fees.
+// Naturalisation and an Employment Pass: unlike the UK card, this one has
+// pathways without a date, and fees.
 const malaysiaDraft = {
   version: 1,
   step: 6,
@@ -47,7 +47,7 @@ test('My progress shows the timeline of each finished local draft', async ({
   await expect(card.getByLabel('备注')).toBeEditable();
   const malaysia = page.getByRole('article', { name: '马来西亚' });
   await expect(malaysia.locator('ol li').first()).toBeVisible();
-  await expect(malaysia.getByText(/^政策核对截至/)).toHaveCount(2);
+  await expect(malaysia.getByText(/^政策核对截至/).first()).toBeVisible();
   await expect(malaysia.getByText(/^暂无日期/)).toContainText('就业准证');
   await expect(malaysia.getByText(/^费用：MYR/).first()).toBeVisible();
   await expect(

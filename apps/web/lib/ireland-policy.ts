@@ -342,6 +342,7 @@ function change(
 export const irelandPolicy = withPolicySources({
   ruleSets: [set, draftSet],
   displayedRuleSets: [set, draftSet],
+  uncheckedSites: [{ site: 'irishimmigration.ie', checkedOn: '2026-11-23' }],
   pathways: Object.entries(IRELAND_FULL_PATHWAY_TITLES).map(
     ([id, [zh, en]]) => ({ id, title: { 'zh-CN': zh, en } }),
   ),

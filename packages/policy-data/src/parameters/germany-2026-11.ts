@@ -269,7 +269,7 @@ export const dePracticeConfirmedFrom = '2026-11-23';
 
 export const germanyFull2026_11 = {
   ruleSetId: 'de.current-law-2026-11',
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   values: {
     ...germany2026_11.values,
     monthlyNeeds2026: {

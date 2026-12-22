@@ -10,7 +10,7 @@ const revocationGuideline = (locator: string) => ({
 });
 
 export const japanRevocation2027_04 = {
-  asOf: '2026-11-29',
+  asOf: '2026-12-21',
   ruleSetId: 'jp.pr-revocation-2027-04',
   basedOn: 'jp.current-law-2026-11',
   values: {

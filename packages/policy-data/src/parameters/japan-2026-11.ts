@@ -571,7 +571,7 @@ export const jpConsularTableConfirmedThrough = '2026-11-23';
 // Additional permanent residence, naturalisation and travel checks. The pilot
 // continues to use japan2026_11 above, including its original policy date.
 export const japanFull2026_11 = {
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   ruleSetId: 'jp.current-law-2026-11',
   values: {
     incomeReview: {

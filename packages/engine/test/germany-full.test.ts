@@ -1,3 +1,4 @@
+import { germanyFull2026_11 } from '@uk-immigration/policy-data/germany';
 import { describe, expect, test } from 'vitest';
 import {
   DE_FULL_ROUTES,
@@ -86,7 +87,7 @@ describe('German full route results', () => {
     const result = (locale: 'en' | 'zh-CN') =>
       evaluateGermanyFull({ simulationDate: day, locale });
     const chinese = result('zh-CN');
-    expect(chinese.policyAsOf).toBe(day);
+    expect(chinese.policyAsOf).toBe(germanyFull2026_11.asOf);
     expect(chinese.columns[0].id).toBe('de.current-law-2026-11');
     const paths = chinese.columns[0].pathways;
     expect(paths.map((p) => p.id)).toEqual(

@@ -404,7 +404,7 @@ const majority = {
 
 export const greeceFull2026_11 = {
   ruleSetId: 'gr.current-law-2026-11',
-  asOf: '2026-11-23',
+  asOf: '2026-12-21',
   values: {
     ...greece2026_11.values,
     ...commencements,
