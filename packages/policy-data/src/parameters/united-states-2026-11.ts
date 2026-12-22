@@ -762,6 +762,15 @@ export const unitedStatesFullSources = {
     ),
   ],
   immigrationBars: [usc('SRC-311', '1182', '(a)(6), (a)(9), (i)')],
+  authorizedTravel: [
+    pm('SRC-311', 8, 'O', 5, '(B)(3)–(4)'),
+    source(
+      'SRC-311',
+      'PA-2026-21 pp1–2',
+      'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261218-UnlawfulPresence.pdf',
+    ),
+  ],
+  filedDuringBar: [pm('SRC-311', 8, 'O', 5, '(B), fn. 3, 5')],
   otherImmigrationGrounds: [usc('SRC-311', '1182', '(a)(5)–(10)')],
   sijAdmissionExemptions: [usc('SRC-309', '1255', '(h)(2)(A)')],
   vawaAdmissionExemptions: [
@@ -1114,8 +1123,11 @@ export const unitedStatesFull2026_11 = {
         longBarYears: 10,
         childAge: 18,
         citizenshipBeliefAge: 16,
+        // Leaving with advance parole or TPS travel authorization is a
+        // departure from this date, and was not one before it (O.5(B)(3)).
+        authorizedTravelCountsFrom: '2026-08-14',
       },
-      s.immigrationBars,
+      [...s.immigrationBars, ...s.authorizedTravel],
     ),
     humanitarian: parameter(
       { presenceDays: 365, asyleeRollbackYears: 1 },

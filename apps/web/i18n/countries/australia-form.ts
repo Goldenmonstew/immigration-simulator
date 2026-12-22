@@ -72,6 +72,8 @@ export const auFormZh = {
     '按 Migration Regulations reg 1.03 所列签发国判断：{pacificCountries}。以主申请人（居民返程签证为申请人本人）递交时持有的有效护照为准。',
   'au.form.noTripsAssumed':
     '按没有离境记录评估（来自对比页的假设），上面的出境记录暂不计入。取消勾选后按所填记录评估。',
+  'au.form.partnerPointsLostHint':
+    '选“是”的，下面的伴侣一项请填现在仍能计分的情况。差额只来自伴侣加分时，部长可以不要求达到邀请分数，但没有义务考虑。',
   'au.form.nominationsHint':
     '按提名书所列类别填写。没有任何提名记录时可点击“确认无记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
 
@@ -215,6 +217,8 @@ export const auFormZh = {
   'au.field.invitation190': '190 州担保书面邀请状态',
   'au.field.deadline': '邀请函截止递交日期',
   'au.field.score': '邀请函列明的声明分数',
+  'au.field.partnerPointsLost':
+    '获邀后关系变化，是否使邀请分数里的伴侣加分不再适用',
   'au.field.occupationList': '提名职业所在的法定职业清单',
   'au.field.occupationInInvitation': '申请职业与邀请函所列职业是否一致',
   'au.field.occupationInInvitation189': '189 申请职业是否与 189 邀请函所列一致',
@@ -690,6 +694,8 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'Pacific-regional countries as listed in Migration Regulations reg 1.03: {pacificCountries}. Use the valid passport the primary applicant (for a Resident Return visa, the applicant) holds at lodgement.',
   'au.form.noTripsAssumed':
     'Assess as if there were no trips (an assumption from the comparison page); the trips above are not counted. Untick to use them.',
+  'au.form.partnerPointsLostHint':
+    'If yes, answer the partner question below with what still counts now. If the shortfall comes only from partner points, the Minister may waive the invited score but does not have to consider it.',
   'au.form.nominationsHint':
     'Enter nominations by the stream named in the nomination. Click “Confirm no records” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
 
@@ -862,6 +868,8 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.field.invitation190': '190 Skilled Nominated written invitation status',
   'au.field.deadline': 'Invitation lodgement deadline',
   'au.field.score': 'Points score stated in the invitation',
+  'au.field.partnerPointsLost':
+    'A change of relationship since the invitation means its partner points no longer apply',
   'au.field.occupationList': 'Statutory skilled occupation list',
   'au.field.occupationInInvitation':
     'Nominated occupation matches the occupation in the invitation',

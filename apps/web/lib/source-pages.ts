@@ -1076,6 +1076,14 @@ export const sourcePages: Record<
       undefined,
       'https://www.uscis.gov/sites/default/files/document/forms/i-601instr.pdf',
     ],
+    [
+      undefined,
+      'https://www.uscis.gov/policy-manual/volume-8-part-o-chapter-5',
+    ],
+    [
+      undefined,
+      'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261218-UnlawfulPresence.pdf',
+    ],
   ],
   'SRC-312': [
     [
@@ -1605,6 +1613,16 @@ export const sourcePages: Record<
     [
       undefined,
       'https://www.landtag.sachsen-anhalt.de/fileadmin/files/drs/wp8/drs/d3609aan.pdf',
+    ],
+  ],
+  'SRC-680': [
+    [
+      /^F2026L01742 ES\b/,
+      'https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/es/original/epub/OEBPS/document_1/document_1.html',
+    ],
+    [
+      /^F2026L01742\b/,
+      'https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html',
     ],
   ],
   'SRC-656': [
