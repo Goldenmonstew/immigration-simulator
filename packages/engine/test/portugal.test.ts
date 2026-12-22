@@ -1262,7 +1262,7 @@ describe('the time after a card ended', () => {
       '模拟日可能已经持临时居留许可满 5 年，要看居留卡到期后的时间算不算。AIMA 承认在 2020-02-22 至 2025-06-30 到期的居留卡，居留权保持到 2026-04-15，但没有说这段时间算不算永久居留要求的持有年限（PD-145）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2030-06-02。',
     );
     expect(text('en', 'PT-PERMANENT', ...special)).toBe(
-      'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts. AIMA says the right of residence lasts until 2026-04-15 for cards that ended between 2020-02-22 and 2025-06-30, but not whether that time counts toward the years permanent residence requires (PD-145). You can ask any AIMA office (Loja AIMA) for a certificate of residence time (certidão de contagem de tempo), which shows the time AIMA counts. If it does not count, the earliest date is 2030-06-02.',
+      'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts. AIMA says the right of residence lasts until 2026-04-15 for cards that ended between 2020-02-22 and 2025-06-30, but not whether that time counts toward the years permanent residence requires (PD-145). Any AIMA office (Loja AIMA) can issue a certificate (certidão de contagem de tempo) showing the time it counts. If it does not count, the earliest date is 2030-06-02.',
     );
     // Six months for a card that ended later; nationality also counts the
     // visa here.
@@ -1326,7 +1326,7 @@ describe('the time after a residence visa ended', () => {
       'It could be as early as 2032-03-14, depending on whether the time after your visa ended counts',
     );
     expect(p.summary).toContain(
-      'AIMA says visas that ended on or after 2020-02-22 are valid until 2025-06-30, but not whether that time counts',
+      'AIMA says visas that ended on or after 2020-02-22 stayed valid until 2025-06-30, but not whether that time counts',
     );
   });
 

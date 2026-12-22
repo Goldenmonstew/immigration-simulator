@@ -380,7 +380,7 @@ export function evaluatePortugal(
     visa: {
       text: L(
         `在 ${expiredFrom} 及以后到期的签证，有效到 ${v.visaAcceptedUntil.value}`,
-        `visas that ended on or after ${expiredFrom} are valid until ${v.visaAcceptedUntil.value}`,
+        `visas that ended on or after ${expiredFrom} stayed valid until ${v.visaAcceptedUntil.value}`,
       ),
       pending: 'PD-140',
       sources: v.visaAcceptedUntil.sources,
@@ -440,7 +440,7 @@ export function evaluatePortugal(
       ),
       L(
         '可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。',
-        'You can ask any AIMA office (Loja AIMA) for a certificate of residence time (certidão de contagem de tempo), which shows the time AIMA counts.',
+        'Any AIMA office (Loja AIMA) can issue a certificate (certidão de contagem de tempo) showing the time it counts.',
       ),
       otherwise,
     );
