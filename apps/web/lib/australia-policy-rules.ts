@@ -171,6 +171,27 @@ const probes: AuFullRequest[] = [
       },
     },
   },
+  // Awaiting an invitation under the points test for lodgements from
+  // 2027-07-01, with every answer it reads.
+  {
+    simulationDate:
+      australiaFull2026_11.values.skilledPointsReform.value.newTestFrom,
+    pathways: ['AU-189-PT', 'AU-190'],
+    dateOfBirth: '1995-01-01',
+    english: { passport: 'GB', test: 'none' },
+    skills: {
+      invitations: { 'AU-189-PT': 'awaiting', 'AU-190': 'awaiting' },
+      nomination: 'awaiting',
+      points: {
+        skillLevel1Months: 24,
+        skillLevel2Months: 0,
+        education: 'bachelor',
+        australianStudy: { qualifying: false },
+        communityLanguageCredential: false,
+        partnerAtInvitation: 'notIncluded',
+      },
+    },
+  },
 ];
 
 const extraSources: Record<string, SourceRef[]> = {

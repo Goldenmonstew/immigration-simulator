@@ -367,19 +367,85 @@ export const australiaSkilledParameters = {
       },
     ],
   },
-  // Migration Amendment (Points Test Reform) Regulations 2026 (F2026L01742).
+  // Migration Amendment (Points Test Reform) Regulations 2026 (F2026L01742):
+  // its dates by lodgement, and the Home Affairs transition dates.
   pointsReform: {
     value: {
-      // For applications lodged from this date, the "time of invitation" is
-      // the end of the day the invitation is made.
+      // "Time of invitation" is the end of the day the invitation is made.
       invitationDayFrom: '2026-12-16',
+      eoiUpdatesFrom: '2027-04-02',
+      // An invitation under the current test keeps it only if the application
+      // is lodged within these days and by this date.
+      currentTestInvitationDays: 60,
+      currentTestUntil: '2027-06-30',
+      newTestFrom: '2027-07-01',
     },
     sources: [
       {
         srcId: 'SRC-680',
         locator:
-          'F2026L01742 s 2; Sch 1 items 6, 31 (reg 2.31; Sch 13 cl 17401(1))',
+          'F2026L01742 s 2; Sch 1 items 6, 31 (reg 2.31; Sch 13 cl 17401)',
       },
+      {
+        srcId: 'SRC-819',
+        locator:
+          'If you have submitted an Expression of Interest (EOI) and been invited to apply for a visa; Important dates',
+      },
+    ],
+  },
+  // Schedule 6D for applications lodged from pointsReform.newTestFrom. Only the
+  // highest item in each Part counts, so the two skill levels do not add up and
+  // priority skills replace the education points.
+  points2027: {
+    value: {
+      ageBands: [
+        [18, 35],
+        [21, 40],
+        [30, 32],
+        [34, 24],
+        [37, 16],
+        [40, 8],
+        [42, 4],
+        [44, 0],
+      ],
+      english: { competent: 0, proficient: 20, superior: 40, below: 0 },
+      workYearsWindow: 10,
+      workMonths: 24,
+      skillLevel1: 20,
+      skillLevel2: 10,
+      prioritySkills: 50,
+      education: {
+        none: 0,
+        diplomaTradeOrAssessed: 10,
+        bachelor: 20,
+        doctorate: 50,
+      },
+      study: 5,
+      communityLanguage: 5,
+      // Subclass 190 (and 491) only.
+      regionalStudy: 5,
+      partner: {
+        singleOrAustralian: 20,
+        // An accompanying partner below this age at invitation, by education
+        // and English.
+        maxAge: 45,
+        included: {
+          doctorate: { superior: 20, proficient: 15, other: 10 },
+          bachelor: { superior: 15, proficient: 10, other: 5 },
+          other: { superior: 10, proficient: 5, other: 0 },
+        },
+      },
+      // State and territory Groups 1 to 5; the groups are still to be made.
+      nominationGroups: [5, 10, 15, 20, 25],
+    },
+    sources: [
+      {
+        srcId: 'SRC-680',
+        locator:
+          'F2026L01742 Sch 1 items 28, 30–31 (regs 2.29–2.30; Sch 6D Parts 6D.1–6D.9; Sch 13 cl 17401(3))',
+      },
+      { srcId: 'SRC-680', locator: 'vol 1 reg 2.26AC(4)' },
+      { srcId: 'SRC-819', locator: 'Key changes' },
     ],
   },
   innovation: {
@@ -827,6 +893,7 @@ export const australiaFull2026_11 = {
     skilledInnovation: australiaSkilledParameters.innovation,
     skilledPoints: australiaSkilledParameters.points,
     skilledPointsReform: australiaSkilledParameters.pointsReform,
+    skilledPoints2027: australiaSkilledParameters.points2027,
     skilledEnglish: australiaSkilledParameters.english,
   },
 } as const;

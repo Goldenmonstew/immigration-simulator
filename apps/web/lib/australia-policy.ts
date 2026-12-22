@@ -57,13 +57,47 @@ function displayParameter(
       [label('au.policy.writing')]: writing,
       [label('au.policy.speaking')]: speaking,
     }));
+  // The two points tests say which lodgements they cover.
+  const reform = v.skilledPointsReform.value;
+  const lodged = (key: TranslationKey, date: string) => ({
+    [label('au.policy.lodged')]: label(key).replace('{date}', date),
+  });
   if (name === 'skilledPoints') {
     const points = v.skilledPoints.value;
     return {
+      ...lodged('au.policy.lodgedUntil', reform.currentTestUntil),
       ...points,
       ageBands: bands(points.ageBands, 'au.policy.minAge'),
       overseasMonths: bands(points.overseasMonths, 'au.policy.minMonths'),
       australianMonths: bands(points.australianMonths, 'au.policy.minMonths'),
+    };
+  }
+  if (name === 'skilledPointsReform')
+    return Object.entries(reform).map(([key, value]) => ({
+      [label('au.policy.item')]: label(
+        `au.policy.reform.${key as keyof typeof reform}`,
+      ),
+      [label('au.policy.dateOrDays')]: value,
+    }));
+  if (name === 'skilledPoints2027') {
+    const points = v.skilledPoints2027.value;
+    return {
+      ...lodged('au.policy.lodgedFrom', reform.newTestFrom),
+      ...points,
+      ageBands: bands(points.ageBands, 'au.policy.minAge'),
+      partner: {
+        ...points.partner,
+        included: Object.entries(points.partner.included).map(
+          ([education, english]) => ({
+            [label('au.policy.partnerEducation')]: education,
+            ...english,
+          }),
+        ),
+      },
+      nominationGroups: points.nominationGroups.map((score, i) => ({
+        [label('au.policy.group')]: i + 1,
+        [label('au.policy.points')]: score,
+      })),
     };
   }
   if (name === 'skilledEnglish') {
@@ -219,6 +253,19 @@ export const australiaPolicy = withPolicySources({
           srcId: 'SRC-680',
           locator: 'F2026L01742 ES, Background; Items 5–6, 11–13, 16–18',
         },
+      ],
+    },
+    {
+      date: v.skilledPointsReform.value.newTestFrom,
+      title: t('au.policy.newTestChange'),
+      titleEn: t('au.policy.newTestChange', 'en'),
+      summary: withAustraliaPolicy(t('au.policy.newTestSummary'), 'zh-CN'),
+      summaryEn: withAustraliaPolicy(t('au.policy.newTestSummary', 'en'), 'en'),
+      sources: [
+        ...v.skilledPoints2027.sources,
+        ...v.skilledPointsReform.sources.filter(
+          ({ srcId }) => srcId === 'SRC-819',
+        ),
       ],
     },
   ],

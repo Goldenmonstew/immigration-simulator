@@ -49,6 +49,14 @@ export const australiaFocusControls = {
   health: 'au-whatif-health',
 } as const;
 
+/** English points under the Schedule 6D for a lodgement date. */
+export function australiaEnglishPoints(simulationDate: string) {
+  const { points, points2027, pointsReform } = australiaSkilledParameters;
+  return simulationDate >= pointsReform.value.newTestFrom
+    ? points2027.value.english
+    : points.value.english;
+}
+
 const focusByCondition: Record<string, keyof typeof australiaFocusControls> = {
   'AU-186-TRT-time-held': 'date',
   'AU-186-TRT-time-work': 'date',

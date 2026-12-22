@@ -470,6 +470,8 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
   - 居民返程签证读配偶记录里的两项：没有逐签证证据、一般 8503 题未答时，引擎用 `partner.noFurtherStay` 代替，`partnerApplication.lodged` 决定是否同一递交日（`australia-check.ts` 的 `withNoFurtherStay`）。所以 `['AU-RRV']` 的第 5 步显示这两题。
   - 186 TRT 与直接申请都显示两类提名：提名清单里有任一记录时，没列的类别按"没有提名"处理。
   - 190 不读 `section48History`（SN 类列在 reg 2.12，境内递交不受 s 48 限制）。
+  - `skills.points.regionalCampusAndResidence` 只有 190 读：2027-07-01 起的打分表只给州或领地提名者偏远地区学习加分。
+- 打分题随递交日变化（任务 251，SRC-680 F2026L01742）。`au-skills-points` 在评估日早于 2027-07-01 时按现行打分表提问，该日及以后按新打分表提问（参数 `pointsReform.newTestFrom`；两张表各自独有的字段在 `australia-fields.ts` 的 `currentTestOnly`、`newTestOnly`，`australiaSkillsFields(draft)` 给出当天的题）。学历、澳洲学习和社区语言两张表共用，新表的学历选项后面带新分数。不问的那一套留在草稿里：提交时不检查，`activeAnswers` 和引擎请求里都没有；改回日期时照原样显示。网页的分享链接与对比页保留两套，跨过这一天再改回来仍能评估。
 - 没有范围的草稿就是网页草稿：第 0 步可选单条路径或全部，步骤按所选路径裁剪，步骤内不裁剪。网页不会产生带范围的草稿；分享链接与网页本机草稿用严格读取（`decodeAustraliaDraft`），不保留 `scope`。
 
 多条路径的范围：
@@ -495,7 +497,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 |---|---|---|
 | 可"确认没有"的日期（引擎值 `null`）与带状态的日期（日期或 `none`/`never`/`ongoing`） | `type: 'date'`，新增 `alternatives: Option[]`；`value` 是日期或其中一个选项值，例如 `{ "type": "date", "value": "none", "alternatives": [{ "value": "none", "label": "确认无此记录（或不符合该项期间）" }] }` | `set` 选项值即选它（可"确认没有"的日期存 `null`，带状态的日期存该值），`set` 日期字符串即填日期，`null` 或空串清空。选了选项时 `state` 为 `answered` |
 | 可确认为空的记录（186 提名清单） | `type: 'group'`，新增 `canConfirmNone: true`；`state` 为 `none`（已确认没有提名）、`answered`（有任一类提名记录）或 `unanswered` | `confirmNone` `true` 写入空清单，`false` 清空；清单里已有记录时不接受 |
-| 带字面答案的组（英语学历、考试、邀请、入籍考试、最近刑期等） | `type: 'group'`，`options` 是字面答案加 `details`（"填写具体情况"），选 `details` 时才有 `children` | `switchGroup` 选项值；再次选 `details` 保留已填详情；`null` 清空 |
+| 带字面答案的组（英语学历、考试、邀请、新打分表的伴侣情况、入籍考试、最近刑期等） | `type: 'group'`，`options` 是字面答案加 `details`（默认"填写具体情况"，伴侣一题另有文字），选 `details` 时才有 `children` | `switchGroup` 选项值；再次选 `details` 保留已填详情；`null` 清空 |
 | 成绩四元组 | `type: 'set'`，4 个 `number` 子题 | 对子题 `set`；四项都清空即未答 |
 | 财年列表 | `type: 'list'`，行是 `number`（`integer`，`min` 1900，`max` 2100），空行值为空 | `addRow` 加空行，对行 `set`，`removeRow`；`confirmNone` |
 | 评估范围 `au-pathway` | `type: 'choice'`，第一个选项值为空串，名称是"同时评估全部 11 条路径" | 选空串即清空（评估全部） |

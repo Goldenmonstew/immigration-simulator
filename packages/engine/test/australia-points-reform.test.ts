@@ -1,108 +1,493 @@
 // Migration Amendment (Points Test Reform) Regulations 2026 (F2026L01742,
-// SRC-680): reg 2.31, skills assessment validity and the partner discretion,
-// in force from 16 December 2026.
+// SRC-680): reg 2.31 and the partner discretion from 16 December 2026, and
+// the new Schedule 6D for applications lodged from 1 July 2027.
 import { expect, test } from 'vitest';
-import type { AuFullRequest } from '../src/australia-full';
+import {
+  evaluateAustraliaFull,
+  type AuFullRequest,
+} from '../src/australia-full';
 import { skilledChecks } from '../src/australia-skilled';
 
 type PathId = 'AU-189-PT' | 'AU-190';
 type Skills = NonNullable<AuFullRequest['skills']>;
+type Points = NonNullable<Skills['points']>;
 const paths = ['AU-189-PT', 'AU-190'] as const;
 
 const get = (id: PathId, suffix: string, r: AuFullRequest) =>
   skilledChecks(id, r).find((check) => check.id === `${id}-${suffix}`)!;
+const score = (id: PathId, r: AuFullRequest) =>
+  Number(/confirms (\d+) points/.exec(get(id, 'points', r).explanation)?.[1]);
 
-// 32 at invitation (30), proficient (10) and a bachelor degree (15): 55
-// points before any for a partner.
+const ielts = (band: number): AuFullRequest['english'] => ({
+  passport: 'other',
+  test: {
+    name: 'ielts',
+    date: '2026-09-01',
+    format: 'approved',
+    components: [band, band, band, band],
+  },
+});
+
+// Invited on the first day of the new test: 30 years old (32), Competent
+// English (0), no employment (0), a diploma (10) and a partner who does not
+// apply (0), so 42 points.
+const invited = '2027-07-01';
+const newPoints: Points = {
+  skillLevel1Months: 0,
+  skillLevel2Months: 0,
+  priorityOccupation: false,
+  education: 'diplomaTradeOrAssessed',
+  australianStudy: { qualifying: false },
+  communityLanguageCredential: false,
+  partnerAtInvitation: 'notIncluded',
+};
+const skills: Skills = {
+  invitations: {
+    'AU-189-PT': { issued: invited, deadline: '2027-08-30', score: 65 },
+    'AU-190': { issued: invited, deadline: '2027-08-30', score: 65 },
+  },
+  occupationList: 'MLTSSL',
+  occupationInInvitation: { 'AU-189-PT': true, 'AU-190': true },
+  assessment: { kind: 'positive', issued: '2026-10-01' },
+  nomination: 'withdrawn',
+  points: newPoints,
+};
 const base: AuFullRequest = {
-  simulationDate: '2026-11-23',
-  dateOfBirth: '1994-11-20',
+  simulationDate: '2027-07-02',
+  dateOfBirth: '1997-07-01',
   locale: 'en',
-  english: {
-    passport: 'other',
-    test: {
-      name: 'ielts',
-      date: '2026-09-01',
-      format: 'approved',
-      components: [7, 7, 7, 7],
-    },
-  },
-  skills: {
-    nomination: 'withdrawn',
-    points: {
-      overseasMonths: 0,
-      australianMonths: 0,
-      professionalMonths: 0,
-      education: 'bachelor',
-      specialistStudyYears: 0,
-      australianStudy: { qualifying: false },
-      communityLanguageCredential: false,
-      partner: 'none',
-    },
-  },
+  english: ielts(6),
+  skills,
+};
+const withPoints = (points: Points, r = base): AuFullRequest => ({
+  ...r,
+  skills: { ...r.skills, points: { ...r.skills?.points, ...points } },
+});
+const completedStudy = {
+  qualifying: true,
+  academicYears: 2,
+  calendarMonths: 16,
 };
 
-test('a shortfall from a change of relationship leaves the invited score to the Minister', () => {
-  const r = (
-    id: PathId,
-    required: number,
-    partnerPointsLost: boolean | undefined,
-    partner: NonNullable<Skills['points']>['partner'] = 'none',
-  ): AuFullRequest => ({
+test('the lodgement day decides which Schedule 6D applies to the same person', () => {
+  // Current test: 30–32 (30), bachelor (15), proficient (10), single (10).
+  // New test: 32 + 20 + 20 + 20.
+  const lodged = (simulationDate: string): AuFullRequest => ({
     ...base,
+    simulationDate,
+    dateOfBirth: '1997-06-01',
+    english: ielts(7),
     skills: {
-      ...base.skills,
+      ...skills,
       invitations: {
-        [id]: {
-          issued: '2026-11-20',
-          deadline: '2027-01-19',
-          score: required,
-          partnerPointsLost,
+        'AU-189-PT': {
+          issued: '2027-06-01',
+          deadline: '2027-07-31',
+          score: 65,
         },
+        'AU-190': { issued: '2027-06-01', deadline: '2027-07-31', score: 65 },
       },
-      points: { ...base.skills?.points, partner },
+      nomination: 'active',
+      points: {
+        ...newPoints,
+        overseasMonths: 0,
+        australianMonths: 0,
+        professionalMonths: 0,
+        specialistStudyYears: 0,
+        partner: 'singleOrAustralian',
+        education: 'bachelor',
+        partnerAtInvitation: 'singleOrAustralian',
+      },
     },
   });
+  for (const [id, current] of [
+    ['AU-189-PT', 65],
+    ['AU-190', 70],
+  ] as const) {
+    const last = get(id, 'points', lodged('2027-06-30'));
+    expect(last.status).toBe('MET');
+    expect(last.explanation).toContain(`awards ${current} points`);
+    const first = get(id, 'points', lodged('2027-07-01'));
+    expect(first.status).toBe('UNKNOWN');
+    expect(first.explanation).toContain('confirms 92 points');
+    // The invitation came before the change: both limits are given.
+    expect(first.explanation).toContain(
+      'within 60 days of the invitation and by 2027-06-30',
+    );
+    const zh = get(id, 'points', { ...lodged('2027-07-01'), locale: 'zh-CN' });
+    expect(zh.status).toBe('UNKNOWN');
+    expect(zh.explanation).toContain('按新打分表已确认 92 分');
+    expect(zh.explanation).toContain('获邀后 60 天内且不晚于 2027-06-30 递交');
+    // An invitation under the new test needs no such note.
+    expect(get(id, 'points', base).explanation).not.toContain('2027-06-30');
+  }
+});
+
+test.each([
+  // Items 6D11–6D17, on the last and first day of each band. No item covers
+  // 17 or 44.
+  [17, 0],
+  [18, 35],
+  [20, 35],
+  [21, 40],
+  [29, 40],
+  [30, 32],
+  [33, 32],
+  [34, 24],
+  [36, 24],
+  [37, 16],
+  [39, 16],
+  [40, 8],
+  [41, 8],
+  [42, 4],
+  [43, 4],
+  [44, 0],
+])('new test: age %i at invitation gives %i points', (age, points) => {
+  const year = Number(invited.slice(0, 4)) - age;
   for (const id of paths) {
-    const check = (...answers: [number, boolean?]) =>
-      get(id, 'invited-score', r(id, answers[0], answers[1]));
-    // Unanswered or no: as before.
-    for (const lost of [undefined, false]) {
-      const unchanged = check(56, lost);
-      expect(unchanged.status).toBe('NOT_MET');
-      expect(unchanged.explanation).not.toContain('Minister');
-    }
-    // Yes: open up to the 10 points a partner can give, not beyond.
-    for (const required of [56, 65]) {
-      const excusable = check(required, true);
-      expect([excusable.status, excusable.pendingDetails]).toEqual([
-        'UNKNOWN',
-        ['PD-669'],
-      ]);
-      expect(excusable.explanation).toContain(
-        '(up to 10), so the Minister may waive the invited score but does not have to consider it',
-      );
-      expect(excusable.sources.at(-1)?.srcId).toBe('SRC-680');
-    }
-    const beyond = check(66, true);
-    expect(beyond.status).toBe('NOT_MET');
-    expect(beyond.explanation).toContain('so the invited score must still');
-    // 5 points still count for a partner with competent English: 5 are lost.
-    const competent = (required: number) =>
-      get(id, 'invited-score', r(id, required, true, 'competent')).status;
-    expect([competent(65), competent(66)]).toEqual(['UNKNOWN', 'NOT_MET']);
-    // Nothing to excuse when the score is reached, or for the pass mark.
-    expect(check(55, true).status).toBe('MET');
-    expect(get(id, 'points', r(id, 56, true)).status).toBe('NOT_MET');
-    const zh = get(id, 'invited-score', {
-      ...r(id, 65, true),
-      locale: 'zh-CN',
-    });
-    expect(zh.explanation).toContain(
-      '伴侣加分（最多 10 分），部长可以不要求达到邀请分数，但没有义务考虑',
+    // Turning this age on the invitation day, and turning a year older the
+    // day after it.
+    expect(score(id, { ...base, dateOfBirth: `${year}-07-01` })).toBe(
+      points + 10,
+    );
+    expect(score(id, { ...base, dateOfBirth: `${year - 1}-07-02` })).toBe(
+      points + 10,
     );
   }
 });
+
+test.each<[string, Points, number]>([
+  // 6D31 and 6D32: 24 months at one skill level; one Part, so the higher only.
+  ['23 months at Skill Level 1', { skillLevel1Months: 23 }, 0],
+  ['24 months at Skill Level 1', { skillLevel1Months: 24 }, 20],
+  ['23 months at Skill Level 2', { skillLevel2Months: 23 }, 0],
+  ['24 months at Skill Level 2', { skillLevel2Months: 24 }, 10],
+  ['both skill levels', { skillLevel1Months: 60, skillLevel2Months: 60 }, 20],
+  [
+    'months split between the skill levels',
+    { skillLevel1Months: 12, skillLevel2Months: 12 },
+    0,
+  ],
+  [
+    'Skill Level 2 beside a shorter Skill Level 1',
+    { skillLevel1Months: 23, skillLevel2Months: 24 },
+    10,
+  ],
+  // The current test’s employment, professional year and specialist answers.
+  [
+    'answers only the current test reads',
+    {
+      overseasMonths: 96,
+      australianMonths: 96,
+      professionalMonths: 12,
+      specialistStudyYears: 2,
+      partner: 'singleOrAustralian',
+      regionalCampusAndResidenceNoDistanceStudy: true,
+    },
+    0,
+  ],
+  // 6D42 to 6D46, from the 10 points already counted.
+  ['no qualification', { education: 'none' }, -10],
+  ['a bachelor degree', { education: 'bachelor' }, 10],
+  ['a doctorate', { education: 'doctorate' }, 40],
+  // 6D51 and 6D61.
+  ['Australian study', { australianStudy: completedStudy }, 5],
+  [
+    'Australian study short of 16 months',
+    { australianStudy: { ...completedStudy, calendarMonths: 15 } },
+    0,
+  ],
+  ['a community language', { communityLanguageCredential: true }, 5],
+  // 6D81 to 6D89.
+  ['no partner', { partnerAtInvitation: 'singleOrAustralian' }, 20],
+  ...(
+    [
+      ['doctorate', 'superior', 20],
+      ['doctorate', 'proficient', 15],
+      ['doctorate', 'other', 10],
+      ['bachelor', 'superior', 15],
+      ['bachelor', 'proficient', 10],
+      ['bachelor', 'other', 5],
+      ['other', 'superior', 10],
+      ['other', 'proficient', 5],
+      ['other', 'other', 0],
+    ] as const
+  ).flatMap(([education, english, points]): [string, Points, number][] => [
+    [
+      `a partner under 45 with ${education} education and ${english} English`,
+      { partnerAtInvitation: { under45: true, education, english } },
+      points,
+    ],
+    [
+      `a partner of 45 with ${education} education and ${english} English`,
+      { partnerAtInvitation: { under45: false, education, english } },
+      0,
+    ],
+  ]),
+])('new test: %s', (_, points, extra) => {
+  // The regional answer completes the 190 score; without it, nothing changes.
+  const r = withPoints({ ...points, regionalCampusAndResidence: false });
+  for (const id of paths) expect(score(id, r)).toBe(42 + extra);
+});
+
+test('new test: English levels, and regional study for subclass 190 only', () => {
+  for (const id of paths) {
+    expect(score(id, { ...base, english: ielts(7) })).toBe(42 + 20);
+    expect(score(id, { ...base, english: ielts(8) })).toBe(42 + 40);
+  }
+  const regional = withPoints({
+    australianStudy: completedStudy,
+    regionalCampusAndResidence: true,
+  });
+  expect(score('AU-189-PT', regional)).toBe(42 + 5);
+  expect(score('AU-190', regional)).toBe(42 + 10);
+  // Without the qualifying study, the campus alone gives nothing.
+  expect(
+    score('AU-190', withPoints({ regionalCampusAndResidence: true })),
+  ).toBe(42);
+  // 190 waits for the regional answer; 189 does not read it.
+  const unanswered = withPoints({ australianStudy: completedStudy });
+  expect(score('AU-189-PT', unanswered)).toBe(42 + 5);
+  expect(score('AU-190', unanswered)).toBeNaN();
+});
+
+test('new test: the outcome stays open unless every possible point falls short of 65', () => {
+  const outcome = (id: PathId, r: AuFullRequest) => {
+    const { status, pendingDetails } = get(id, 'points', r);
+    return [status, pendingDetails];
+  };
+  // 42 points and nothing to add; 62 and 67 either side of the current mark.
+  expect(outcome('AU-189-PT', base)).toEqual(['NOT_MET', undefined]);
+  expect(get('AU-189-PT', 'points', base).explanation).toMatch(
+    /^The new points test confirms 42 points, below the current pass mark of 65 /,
+  );
+  const single = withPoints({ partnerAtInvitation: 'singleOrAustralian' });
+  expect(outcome('AU-189-PT', single)).toEqual(['NOT_MET', undefined]);
+  expect(
+    outcome(
+      'AU-189-PT',
+      withPoints({ communityLanguageCredential: true }, single),
+    ),
+  ).toEqual(['UNKNOWN', ['PD-665']]);
+
+  // One point either side: 24 + 40, and 35 + 20 + 10.
+  expect(
+    outcome(
+      'AU-189-PT',
+      withPoints(
+        { education: 'none' },
+        { ...base, dateOfBirth: '1993-07-01', english: ielts(8) },
+      ),
+    ),
+  ).toEqual(['NOT_MET', undefined]);
+  expect(
+    outcome(
+      'AU-189-PT',
+      withPoints(
+        { education: 'bachelor', skillLevel2Months: 24 },
+        { ...base, dateOfBirth: '2007-07-01' },
+      ),
+    ),
+  ).toEqual(['UNKNOWN', ['PD-665']]);
+
+  // State nomination: up to 25 more for 190, unless withdrawn.
+  const nominated = (nomination: Skills['nomination']): AuFullRequest => ({
+    ...base,
+    skills: { ...skills, nomination },
+  });
+  for (const nomination of ['active', 'awaiting', undefined] as const) {
+    expect(outcome('AU-190', nominated(nomination))).toEqual([
+      'UNKNOWN',
+      ['PD-665', 'PD-666'],
+    ]);
+    expect(outcome('AU-189-PT', nominated(nomination))[0]).toBe('NOT_MET');
+  }
+  expect(outcome('AU-190', nominated('withdrawn'))[0]).toBe('NOT_MET');
+  expect(get('AU-190', 'points', nominated('active')).explanation).toContain(
+    '42 points, or up to 67 with possible extra points',
+  );
+  // 38 + 25 is still short.
+  const older = { ...nominated('active'), dateOfBirth: '1987-07-01' };
+  expect(outcome('AU-190', older)).toEqual(['NOT_MET', undefined]);
+
+  // Priority skills replace the education points, up to 50.
+  for (const possible of [true, undefined])
+    expect(
+      outcome('AU-189-PT', withPoints({ priorityOccupation: possible })),
+    ).toEqual(['UNKNOWN', ['PD-665', 'PD-667']]);
+  const top = (education: Points['education']) =>
+    get(
+      'AU-189-PT',
+      'points',
+      withPoints({ priorityOccupation: true, education }),
+    ).explanation;
+  expect(top('none')).toContain('32 points, or up to 82');
+  expect(top('diplomaTradeOrAssessed')).toContain('42 points, or up to 82');
+  expect(top('bachelor')).toContain('52 points, or up to 82');
+  expect(top('doctorate')).toContain('confirms 82 points;');
+
+  // An English test still to be confirmed: up to 40.
+  const untested: AuFullRequest = { ...base, english: { passport: 'GB' } };
+  expect(outcome('AU-189-PT', untested)).toEqual(['UNKNOWN', ['PD-665']]);
+  expect(get('AU-189-PT', 'points', untested).explanation).toContain(
+    '42 points, or up to 82',
+  );
+  expect(
+    outcome('AU-189-PT', { ...untested, dateOfBirth: '1984-07-01' })[0],
+  ).toBe('NOT_MET');
+
+  // Missing answers leave it open whatever the rest.
+  for (const missing of [
+    'skillLevel1Months',
+    'skillLevel2Months',
+    'education',
+    'australianStudy',
+    'communityLanguageCredential',
+    'partnerAtInvitation',
+  ] as const) {
+    const check = get(
+      'AU-189-PT',
+      'points',
+      withPoints({ [missing]: undefined }),
+    );
+    expect([check.status, check.pendingDetails], missing).toEqual([
+      'UNKNOWN',
+      ['PD-665'],
+    ]);
+    expect(check.explanation).toMatch(
+      /^Some answers the new points test needs/,
+    );
+  }
+  expect(
+    outcome(
+      'AU-189-PT',
+      withPoints({ partnerAtInvitation: { under45: true } }),
+    ),
+  ).toEqual(['UNKNOWN', ['PD-665']]);
+});
+
+test('new test: the invited score counts the same possible points', () => {
+  const invitedScore = (id: PathId, required: number, r = base) =>
+    get(id, 'invited-score', {
+      ...r,
+      skills: {
+        ...r.skills,
+        invitations: {
+          [id]: { issued: invited, deadline: '2027-08-30', score: required },
+        },
+      },
+    });
+  expect(invitedScore('AU-189-PT', 42).status).toBe('MET');
+  expect(invitedScore('AU-189-PT', 43).status).toBe('NOT_MET');
+  const nominated = { ...base, skills: { ...skills, nomination: 'active' } };
+  const open = invitedScore('AU-190', 67, nominated as AuFullRequest);
+  expect([open.status, open.pendingDetails]).toEqual(['UNKNOWN', ['PD-666']]);
+  expect(open.explanation).toContain('the invitation requires 67');
+  expect(invitedScore('AU-190', 68, nominated as AuFullRequest).status).toBe(
+    'NOT_MET',
+  );
+});
+
+test.each(['2026-11-23', '2027-07-02'])(
+  'a shortfall from a change of relationship leaves the invited score to the Minister (lodged %s)',
+  (simulationDate) => {
+    const current = simulationDate < '2027-07-01';
+    // Current test: 55 without partner points, up to 10 lost. New: 62 (with
+    // proficient English), up to 20 lost.
+    const [confirmed, most] = current ? [55, 10] : [62, 20];
+    const r = (
+      id: PathId,
+      required: number,
+      partnerPointsLost: boolean | undefined,
+    ): AuFullRequest => ({
+      ...base,
+      simulationDate,
+      dateOfBirth: current ? '1994-11-20' : base.dateOfBirth,
+      english: { ...ielts(7) },
+      skills: {
+        ...skills,
+        invitations: {
+          [id]: {
+            issued: current ? '2026-11-20' : invited,
+            deadline: '2027-08-30',
+            score: required,
+            partnerPointsLost,
+          },
+        },
+        points: {
+          ...newPoints,
+          overseasMonths: 0,
+          australianMonths: 0,
+          professionalMonths: 0,
+          specialistStudyYears: 0,
+          partner: 'none',
+          ...(current && { education: 'bachelor' as const }),
+        },
+      },
+    });
+    for (const id of paths) {
+      const check = (required: number, lost?: boolean) =>
+        get(id, 'invited-score', r(id, required, lost));
+      // Unanswered or no: as before.
+      for (const lost of [undefined, false]) {
+        const unchanged = check(confirmed + 1, lost);
+        expect(unchanged.status).toBe('NOT_MET');
+        expect(unchanged.explanation).not.toContain('Minister');
+      }
+      // Yes: open up to the most partner points, not beyond.
+      for (const required of [confirmed + 1, confirmed + most]) {
+        const excusable = check(required, true);
+        expect([excusable.status, excusable.pendingDetails]).toEqual([
+          'UNKNOWN',
+          ['PD-669'],
+        ]);
+        expect(excusable.explanation).toContain(
+          `(up to ${most}), so the Minister may waive the invited score but does not have to consider it`,
+        );
+        expect(excusable.sources.at(-1)?.srcId).toBe('SRC-680');
+      }
+      // Partner points that still count are not lost: 5 for one with Competent
+      // English, or under the new test with a bachelor degree alone.
+      const partly = (required: number) => {
+        const lost = r(id, required, true);
+        return get(
+          id,
+          'invited-score',
+          withPoints(
+            {
+              partner: 'competent',
+              partnerAtInvitation: {
+                under45: true,
+                education: 'bachelor',
+                english: 'other',
+              },
+            },
+            lost,
+          ),
+        ).status;
+      };
+      expect([partly(confirmed + most), partly(confirmed + most + 1)]).toEqual([
+        'UNKNOWN',
+        'NOT_MET',
+      ]);
+      const beyond = check(confirmed + most + 1, true);
+      expect(beyond.status).toBe('NOT_MET');
+      expect(beyond.explanation).toContain('so the invited score must still');
+      // The score reached anyway, or the pass mark: nothing to excuse.
+      expect(check(confirmed, true).status).toBe('MET');
+      expect(get(id, 'points', r(id, confirmed + 1, true)).status).toBe(
+        'NOT_MET',
+      );
+      const zh = get(id, 'invited-score', {
+        ...r(id, confirmed + most, true),
+        locale: 'zh-CN',
+      });
+      expect(zh.explanation).toContain(
+        `伴侣加分（最多 ${most} 分），部长可以不要求达到邀请分数，但没有义务考虑`,
+      );
+    }
+  },
+);
 
 test.each(paths)(
   '%s: from 16 December 2026 the skills assessment must exist on the invitation day',
@@ -195,3 +580,139 @@ test.each(paths)(
     }
   },
 );
+
+test('people waiting for an invitation are told to update the EOI, whatever the lodgement date', () => {
+  for (const simulationDate of ['2026-11-23', '2027-07-02'])
+    for (const id of paths) {
+      const invitation = (locale: 'en' | 'zh-CN') =>
+        get(id, 'invitation', {
+          ...base,
+          locale,
+          simulationDate,
+          skills: { ...skills, invitations: { [id]: 'awaiting' } },
+        });
+      expect(invitation('en')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-209'],
+      });
+      expect(invitation('en').explanation).toContain(
+        'not been invited by 2027-04-02, update your EOI in SkillSelect',
+      );
+      expect(invitation('zh-CN').explanation).toContain(
+        '到 2027-04-02 仍未获邀的，请在 SkillSelect 按新表更新 EOI',
+      );
+    }
+  // Not once invited, nor for the National Innovation visa, which has no
+  // points test.
+  expect(get('AU-190', 'invitation', base).explanation).not.toContain('EOI');
+  expect(
+    skilledChecks('AU-858', {
+      ...base,
+      innovation: { invitation: 'awaiting' },
+    }).find(({ id }) => id === 'AU-858-invitation')?.explanation,
+  ).not.toContain('SkillSelect');
+});
+
+test('a date projected past the change is assessed under the new test', () => {
+  // A 491 lock that ends on 2027-06-30 or a day later. Everything else is met.
+  const locked = (from: string): AuFullRequest => ({
+    ...base,
+    simulationDate: '2027-06-01',
+    pathway: 'AU-189-PT',
+    visas: [{ subclass: '491', from }],
+    regionalLockException: 'none',
+    firstArrival: '2024-06-01',
+    trips: [],
+    locationAtApplication: 'offshore',
+    locationAtDecision: 'offshore',
+    noFurtherStay: 'clear',
+    fees: { additionalAdults: 0, additionalMinors: 0 },
+    english: ielts(8),
+    skills: {
+      ...skills,
+      invitations: {
+        'AU-189-PT': {
+          issued: '2027-06-01',
+          deadline: '2027-07-31',
+          score: 65,
+        },
+      },
+      points: {
+        ...newPoints,
+        overseasMonths: 0,
+        australianMonths: 0,
+        professionalMonths: 0,
+        specialistStudyYears: 0,
+        partner: 'singleOrAustralian',
+        partnerAtInvitation: 'singleOrAustralian',
+      },
+    },
+    publicInterest: {
+      officialPassport: true,
+      character: 'clear-history',
+      health: 'cleared',
+      policeDocuments: 'supplied',
+      securityAndForeignPolicy: 'cleared',
+      criticalTechnology: 'cleared',
+      commonwealthDebt: 'none',
+      valuesSigned: true,
+      integrity: {
+        identityEstablished: true,
+        accurateDocuments: true,
+        lastIdentityRefusal: null,
+        lastDocumentRefusal: null,
+      },
+      returnBan5001: false,
+      removedOn: null,
+      sponsoredStudy: { applies: false },
+      settlementWithoutUndueDifficulty: true,
+    },
+  });
+  const run = (from: string) =>
+    evaluateAustraliaFull(locked(from)).columns[0].pathways[0];
+  const before = run('2024-06-30');
+  expect(before).toMatchObject({
+    status: 'FUTURE',
+    earliestDate: '2027-06-30',
+  });
+  expect(before.assumptions.join()).not.toContain('new points test');
+  const after = run('2024-07-01');
+  expect(after).toMatchObject({
+    status: 'UNKNOWN',
+    timeStatus: 'FUTURE',
+    timeEarliestDate: '2027-07-01',
+    pendingDetails: ['PD-665'],
+  });
+  expect(after.assumptions.join()).toContain(
+    'An application lodged on 2027-07-01 is scored under the new points test',
+  );
+});
+
+test('every check under the new test is bilingual and sourced', () => {
+  const requests: AuFullRequest[] = [
+    base,
+    {
+      ...base,
+      english: { passport: 'GB' },
+      skills: {
+        ...skills,
+        nomination: 'active',
+        points: { ...newPoints, priorityOccupation: true },
+      },
+    },
+    { simulationDate: base.simulationDate },
+  ];
+  for (const r of requests)
+    for (const id of paths) {
+      const en = skilledChecks(id, { ...r, locale: 'en' });
+      const zh = skilledChecks(id, { ...r, locale: 'zh-CN' });
+      expect(zh.map(({ id, status }) => [id, status])).toEqual(
+        en.map(({ id, status }) => [id, status]),
+      );
+      for (const [index, check] of en.entries()) {
+        expect(check.explanation).not.toMatch(/[一-鿿]|undefined|NaN/);
+        expect(zh[index].explanation).not.toMatch(/undefined|NaN/);
+        expect(check.sources.every((s) => s.srcId && s.locator)).toBe(true);
+      }
+    }
+});
