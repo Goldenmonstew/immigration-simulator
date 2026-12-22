@@ -1600,8 +1600,8 @@ export function adjustmentChecks(
             s.consularDocuments,
             'PD-272',
             [
-              '递件须备齐适用的民事文件，包括法院、监狱和警方记录，或所需的缺件说明。若以说明递件，签证核准前仍须由领馆确认能否接受缺件。',
-              'Prepare the required civil documents, including applicable court, prison, and police records, or statements of non-availability. If you submit a statement, the consular officer must confirm whether the visa can be issued without the document.',
+              '递件须备齐适用的民事文件，包括法院、监狱和警方记录，或所需的缺件说明。若以说明递件，签证核准前仍须由领馆确认能否接受缺件。国务院的各国文件清单（Reciprocity Table）列为无法取得的文件不用递交，因其他原因拿不到的才须写说明。',
+              'Prepare the required civil documents, including applicable court, prison, and police records, or statements of non-availability. If you submit a statement, the consular officer must confirm whether the visa can be issued without the document. You do not need to submit a document the State Department’s Reciprocity Table lists as unavailable. A statement is for a document you cannot get for another reason.',
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),

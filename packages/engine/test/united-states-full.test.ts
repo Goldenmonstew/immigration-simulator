@@ -3705,6 +3705,14 @@ describe('review86-5 regressions', () => {
       expect(condition(request, 'NVC-CIVIL-DOCUMENTS').status).toBe(
         approvalStatus,
       );
+      // SRC-309, DOS Civil Documents FAQs: only other reasons need a statement.
+      for (const [locale, exempt] of [
+        ['en', 'Reciprocity Table lists as unavailable. A statement is for'],
+        ['zh-CN', '列为无法取得的文件不用递交，因其他原因拿不到的才须写说明。'],
+      ] as const)
+        expect(
+          JSON.stringify(evaluateUnitedStatesFull({ ...request, locale })),
+        ).toContain(exempt);
       const result = path(request);
       expect(result).toMatchObject({ status, approvalStatus });
       expect(result.earliestDate).toBe(
