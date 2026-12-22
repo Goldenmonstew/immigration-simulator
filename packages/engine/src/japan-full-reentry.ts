@@ -1,6 +1,6 @@
 import {
-  japanFull2026_11,
   japanImmigrationGuidance,
+  jpConsularTableConfirmedThrough,
 } from '@uk-immigration/policy-data/japan';
 import { addMonths, addYears } from './dates';
 import {
@@ -895,7 +895,7 @@ export function assessJapanReentry(
       extensionOn &&
       full.fees.value.refugeeChange <= extensionOn &&
       extensionOn <= req.simulationDate &&
-      extensionOn <= japanFull2026_11.asOf
+      extensionOn <= jpConsularTableConfirmedThrough
         ? refugee
           ? fees.chinaRefugeeExtension
           : fees.chinaReentryExtension

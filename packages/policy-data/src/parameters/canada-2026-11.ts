@@ -51,6 +51,11 @@ export const canada2026_11 = {
   },
 } satisfies { asOf: string; values: Record<string, Parameter<number>> };
 
+// The last day the published fees, income and fund tables and invitation
+// rounds are confirmed for. Results for later dates stay open until these
+// amounts are reviewed, whatever the date of the last source check (`asOf`).
+export const caAmountsConfirmedThrough = '2026-11-23';
+
 // Full assessment uses its own policy date; the time-only entry retains its original version.
 export const canadaFull2026_11 = {
   ruleSetId: 'ca.current-law-2026-11' as const,

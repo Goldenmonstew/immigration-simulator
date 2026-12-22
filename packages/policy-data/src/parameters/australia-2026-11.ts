@@ -584,6 +584,10 @@ function australianVisaTariff(
   };
 }
 
+// The day the fee tables below were first checked. Lodgement dates after it, up
+// to `verifiedThrough`, also rest on the amendments checked since then.
+export const auFeesFirstCheckedOn = '2026-11-23';
+
 // First instalments are ordered primary / additional adult / additional minor.
 // The second instalment is per chargeable adult, subject to each item's exemptions.
 export const auCharges = {

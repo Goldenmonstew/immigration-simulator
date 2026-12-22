@@ -1,4 +1,7 @@
-import { canadaFull2026_11 as ca } from '@uk-immigration/policy-data/canada';
+import {
+  caAmountsConfirmedThrough as confirmedThrough,
+  canadaFull2026_11 as ca,
+} from '@uk-immigration/policy-data/canada';
 import { addDays, addYears, fullYears } from '../dates';
 import {
   all,
@@ -255,7 +258,7 @@ export function fundsAssessment(
       : undefined;
   // An annual table cannot establish an amount for a different, unverified year.
   const applicable =
-    when >= table.published && when.slice(0, 4) <= ca.asOf.slice(0, 4);
+    when >= table.published && when.slice(0, 4) <= confirmedThrough.slice(0, 4);
   const enough =
     applicable && amount !== undefined
       ? all(
@@ -670,7 +673,9 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   const when = filed ?? req.simulationDate;
   const { round, invitation, profileDate } = a;
   const observedThrough =
-    req.simulationDate < ca.asOf ? req.simulationDate : ca.asOf;
+    req.simulationDate < confirmedThrough
+      ? req.simulationDate
+      : confirmedThrough;
   const fsw = id === 'CA-EE-FSW',
     fst = id === 'CA-EE-FST';
   const ee = ref(

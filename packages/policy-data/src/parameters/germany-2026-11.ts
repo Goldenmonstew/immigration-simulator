@@ -263,6 +263,10 @@ export const germany2026_11 = {
   values: Record<string, Parameter<number | string | Record<string, number>>>;
 };
 
+// The first day Berlin's benefit share for refugees and the reduced fee for a
+// German's child are confirmed for. Earlier dates stay open.
+export const dePracticeConfirmedFrom = '2026-11-23';
+
 export const germanyFull2026_11 = {
   ruleSetId: 'de.current-law-2026-11',
   asOf: '2026-11-23',

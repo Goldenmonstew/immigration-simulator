@@ -564,6 +564,10 @@ export const japan2026_11 = {
   >;
 };
 
+// The last day the consular extension table for mainland China is confirmed
+// for. Later extensions stay open, whatever the date of the last source check.
+export const jpConsularTableConfirmedThrough = '2026-11-23';
+
 // Additional permanent residence, naturalisation and travel checks. The pilot
 // continues to use japan2026_11 above, including its original policy date.
 export const japanFull2026_11 = {

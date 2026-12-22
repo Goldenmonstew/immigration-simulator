@@ -1,4 +1,5 @@
 import {
+  dePracticeConfirmedFrom,
   germany2026_11,
   germanyFull2026_11,
 } from '@uk-immigration/policy-data/germany';
@@ -295,7 +296,7 @@ function refugeeShare(req: DeFullRequest, fast: boolean) {
   const thresholds = v.refugeeBerlinBenefitShare.value;
   const berlinTest =
     income?.berlin &&
-    req.simulationDate >= germanyFull2026_11.asOf &&
+    req.simulationDate >= dePracticeConfirmedFrom &&
     total !== undefined &&
     publicFunds !== undefined &&
     total > 0

@@ -196,6 +196,10 @@ export const ireland2026_11 = {
   values: Record<string, Parameter<number | string | Record<string, number>>>;
 };
 
+// The last application day the employment permit pay rates are confirmed for.
+// Later applications stay open, whatever the date of the last source check.
+export const iePermitPayConfirmedThrough = '2026-11-23';
+
 // Task 89 uses the same time rules as ireland2026_11 where the pathways overlap.
 export const irelandFull2026_11 = {
   asOf: '2026-11-23',
