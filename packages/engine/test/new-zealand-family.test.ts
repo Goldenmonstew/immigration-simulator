@@ -1,3 +1,4 @@
+import { newZealandFull2026_11 } from '@uk-immigration/policy-data/new-zealand';
 import { describe, expect, it } from 'vitest';
 import { evaluateNewZealandFull } from '../src/new-zealand-full';
 import type { NzFamilyAnswers } from '../src/new-zealand-family';
@@ -660,6 +661,41 @@ describe('F4 Parent residence', () => {
         },
       }).status,
     ).toBe('NOT_MET');
+  });
+  // The last row of the F4.35.5.1 tables is open-ended (SRC-243, "30 April
+  // 2026 onwards"): a later period may fall under a median not yet published.
+  it('knows the median up to the day the income tables were checked, whatever the policy check date', () => {
+    const income = (from: string, amount: number) =>
+      check(
+        'NZ-P8-2-INCOME',
+        {
+          parent: {
+            ...parent,
+            selectionDate: '2027-01-15',
+            incomePeriods: [
+              parent.incomePeriods![0],
+              { from, irdIncomePerSponsor: [amount] },
+            ],
+          },
+        },
+        { simulationDate: '2027-01-20' },
+      ).status;
+    // Twelve months ending on 2026-12-21, and on the day after.
+    const results = () => [
+      income('2025-12-22', 109200),
+      income('2025-12-22', 109199.99),
+      income('2025-12-23', 109200),
+    ];
+    const parameters = newZealandFull2026_11 as { asOf: string };
+    const { asOf } = parameters;
+    try {
+      for (const moved of [asOf, '2026-11-23', '2027-01-31']) {
+        parameters.asOf = moved;
+        expect(results(), moved).toEqual(['MET', 'NOT_MET', 'UNKNOWN']);
+      }
+    } finally {
+      parameters.asOf = asOf;
+    }
   });
   it('combines two IRD records for the same periods including parents already sponsored', () => {
     // Two sponsors, six parents = 4.5 x $69,804.80, then 4.5 x $72,800.

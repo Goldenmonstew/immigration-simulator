@@ -52,6 +52,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
    - 当天没能核对、而显示中的规则以它为依据的官网，写进该国 `CountryPolicy` 的 `uncheckedSites`（`apps/web/lib/<国家>-policy.ts`）；重新核对过的站点从清单里删去。
    - `checkedOn` 先对该站每一页取"最近一次比较成功的日子"与抓取日中较晚的一个，再取各页中最早的。
    - 内容不会再变的不列：已撤下只留存档的文件、有固定版本的历史公报与判决、固定版本的欧盟法规合并文本。
+   - 新西兰父母类担保收入的中位数表（SRC-243 F4.35.5.1）最后一行没有截止日，核实到哪天单列在 `parentMedianIncomeVerifiedThrough`：在那之后结束的收入期为待确认。当天核对过、没有新一行的，把它一起后移到核对日；有新一行的，先补进 `parentMedianIncome`。
    - 改完跑 `pnpm baselines:update`，差异应只有日期。
 
 ### 2.1 法规版本核对

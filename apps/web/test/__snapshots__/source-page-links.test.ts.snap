@@ -3894,6 +3894,7 @@ exports[`baseline nz / source link targets 1`] = `
   "SRC-243 F4.25.10, F4.25.45 (test table) → https://opmanual.immigration.govt.nz/#/showid/73242",
   "SRC-243 F4.25.1–10, F4.25.45 → https://opmanual.immigration.govt.nz/#/showid/73242",
   "SRC-243 F4.35.5.1(b)–(d), tables for one and two sponsors → https://opmanual.immigration.govt.nz/#/showid/73244",
+  "SRC-243 F4.35.5.1(b)–(d), “30 April 2026 onwards” → https://opmanual.immigration.govt.nz/#/showid/73244",
   "SRC-243 F4.35.5–5.15, tables F4.35.5.1(b),(c) → https://opmanual.immigration.govt.nz/#/showid/73244",
   "SRC-243 R4.10, F4.15.1(f) → https://opmanual.immigration.govt.nz/#/showid/30983",
   "SRC-243 R4.5(d), F4.1.10, F4.5.3.1, F4.5.5, F4.10.1, F4.20.1–10, F4.35.1–5.1, F4.45 → https://opmanual.immigration.govt.nz/#/showid/46713",
