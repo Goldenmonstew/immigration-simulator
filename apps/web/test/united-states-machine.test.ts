@@ -318,6 +318,45 @@ test('steps give titles, hints and sections, and move forward, back and to a ste
   expect(machine.resume(second.draft, today)).toBe(second.draft);
 });
 
+test('naturalization says why it asks about crimes, party membership and Selective Service', () => {
+  const { party, selective } = unitedStatesFull2026_11.values;
+  for (const pathway of [
+    'US-NATURALIZATION',
+    'US-SPOUSE',
+    'US-MILITARY',
+  ] as const)
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const asked = machine.getQuestions(plain(pathway), 4, locale, today);
+      for (const [name, figures] of [
+        ['statutoryPeriodCrime', []],
+        ['party', [party.value.naturalizationYears, party.value.minimumAge]],
+        [
+          'selectiveService',
+          [
+            selective.value.startAge,
+            selective.value.endAge,
+            selective.value.automaticFrom,
+          ],
+        ],
+      ] as const) {
+        const hint = find(asked, `us-naturalization-${name}`)?.hint;
+        expect(hint).toBe(t(`us.hint.${name}`, locale));
+        for (const figure of figures)
+          expect(hint).toMatch(new RegExp(`\\b${figure}\\b`));
+      }
+    }
+  // The grounds of inadmissibility count other years, so they do not share it.
+  const grounds = questions(
+    plain('US-FAMILY', { admission: { process: 'adjustment' } }),
+    12,
+  );
+  expect(find(grounds, 'us-admission-party')).toBeDefined();
+  expect(find(grounds, 'us-admission-party')).not.toHaveProperty('hint');
+  expect(find(grounds, 'us-admission-crime')?.hint).toBe(
+    t('us.hint.crime', 'en'),
+  );
+});
+
 test('questions use the standard types with their labels, values and states', () => {
   const blankChoice = t('us.form.unknown', 'en');
   // The pathways, each with its description.

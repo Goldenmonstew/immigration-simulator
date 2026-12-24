@@ -534,7 +534,7 @@ export const characterFields: UsField[] = [
     alternatives: ['none', 'unclassified'],
   }),
   bool('persecutionBar'),
-  group('statutoryPeriodCrime', crimeFields, { hint: 'crime' }),
+  group('statutoryPeriodCrime', crimeFields, { hint: 'statutoryPeriodCrime' }),
   review('otherGmcBar'),
   review('duiPresumptionRebutted'),
   bool('falseOralTestimony'),
@@ -546,13 +546,12 @@ export const characterFields: UsField[] = [
     'review',
   ]),
   bool('constitutionalAttachment'),
-  group('party', partyFields),
-  choice('selectiveService', [
-    'not-required',
-    'registered',
-    'required-unregistered',
-    'review',
-  ]),
+  group('party', partyFields, { hint: 'party' }),
+  choice(
+    'selectiveService',
+    ['not-required', 'registered', 'required-unregistered', 'review'],
+    { hint: 'selectiveService' },
+  ),
   review('selectiveNonWillful'),
   review('warDesertionOrAlienageExemption'),
   choice('oath', [

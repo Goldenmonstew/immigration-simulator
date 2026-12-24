@@ -14,6 +14,8 @@ const presence = unitedStatesFull2026_11.values.unlawfulPresence.value;
 const greenCardYears = unitedStates2026_11.values.greenCardReturnYears.value;
 const { followingMonths } = unitedStatesFull2026_11.values.officialOrders.value;
 const filingDays = unitedStates2026_11.values.conditionsWindowDays.value;
+const partyRule = unitedStatesFull2026_11.values.party.value;
+const selective = unitedStatesFull2026_11.values.selective.value;
 
 // Questionnaire wording for the United States: [Chinese, English].
 const messages = {
@@ -1490,6 +1492,21 @@ const messages = {
   'us.hint.crime': [
     '按美国移民法的分类填写，没有记录可填 0。',
     'Use classifications under U.S. immigration law. Enter 0 if there are none.',
+  ],
+  // Why naturalization asks about these: 12 USCIS-PM F.5 (SRC-293);
+  // 8 U.S.C. 1424(a)(2), (c)–(d) (SRC-294); 50 U.S.C. 3802 and 12 USCIS-PM
+  // D.7(B) (SRC-295).
+  'us.hint.statutoryPeriodCrime': [
+    '入籍要求法定期间内品格良好，这些记录会影响结论。按美国移民法的分类填写，没有记录可填 0。',
+    'Naturalization requires good moral character during the statutory period, and these records affect that finding. Use classifications under U.S. immigration law. Enter 0 if there are none.',
+  ],
+  'us.hint.party': [
+    `入籍时会审查党籍。递交前 ${partyRule.naturalizationYears} 年内（到宣誓为止）是或曾是共产党或其他极权政党党员的，可能不能入籍。非自愿加入、${partyRule.minimumAge} 岁前已退出、依法律自动成为党员，或为取得工作、口粮等生活必需而加入的除外。`,
+    `Party membership is reviewed for naturalization. You may not be able to naturalize if you were a member of a communist or other totalitarian party at any time from ${partyRule.naturalizationYears} years before filing through the oath. Exceptions cover membership that was involuntary, ended before age ${partyRule.minimumAge}, was automatic by law, or was needed for work, food rations or other essentials of living.`,
+  ],
+  'us.hint.selectiveService': [
+    `年满 ${selective.startAge} 岁、未满 ${selective.endAge} 岁时住在美国的男性须登记，明知须登记而故意不登记会影响入籍。${selective.automaticFrom} 起改为自动登记。选“无须登记”的情形：女性；这段年龄没有住在美国；这段年龄在美国期间一直持有效的非移民身份。`,
+    `Men living in the United States must register from age ${selective.startAge} until they turn ${selective.endAge}. A knowing and willful failure to register affects naturalization. From ${selective.automaticFrom}, registration is automatic. Choose “Not required to register” if you are a woman, did not live in the U.S. at those ages, or held lawful nonimmigrant status the whole time you were in the U.S. at those ages.`,
   ],
   'us.hint.addressReportedOn': [
     '填直接向 USCIS 报备的日期（网上办理或邮寄 AR-11）。只在邮局改地址的，选“尚未报备”。',

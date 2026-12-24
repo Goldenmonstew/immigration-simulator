@@ -3262,3 +3262,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4290 | 美国 8、20、22、42 CFR 的来源链接改到能读的网页版：登记的 eCFR 接口地址在手机上是一整块没有段落的 XML，`sourceLink` 出口处换成同一日期的网页，定位到 locator 在该 part 引用的第一处条款，条文范围或没有条款的打开整个 part。结果页、政策页（含来源列表）与 App 都用到；登记的接口地址不动，快照与每周检查照旧。链接基线只有美国的 eCFR 链接变化 | `apps/web/lib/source-link.ts`、`apps/web/components/policy-page.tsx`、`apps/web/test/{source-page-links.test.ts,united-states.test.tsx,__snapshots__/source-page-links.test.ts.snap}`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 4291 | 美国入籍"品格"一步的三题说明为什么问：党籍（递交前 10 年内至宣誓、四种除外）、法定期间刑事记录（品格要求）、Selective Service（哪些人须登记、2026-12-18 起自动登记、哪些人选"无须登记"）。年数、年龄与日期取自参数 `party`、`selective`；依据 8 U.S.C. 1424(a)(2)、(c)–(d)（SRC-294）、12 USCIS-PM F.5（SRC-293）、D.7(B) 与 50 U.S.C. 3802（SRC-295）。不予入境事由一步的同名组按另一套年限审查，不共用这些提示。判断不变 | `apps/web/i18n/countries/united-states-form.ts`、`apps/web/lib/united-states-fields.ts`、`apps/web/test/united-states-machine.test.ts`、`PROGRESS.md` |
