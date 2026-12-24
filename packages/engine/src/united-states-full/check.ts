@@ -1,7 +1,7 @@
 import {
   unitedStatesFull2026_11,
   unitedStatesFullSources,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/united-states';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { daysBetween } from '../dates';
 import { textFor } from '../rule';

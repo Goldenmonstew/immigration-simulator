@@ -1,7 +1,5 @@
-import {
-  unitedStates2026_11,
-  type SourceRef,
-} from '@uk-immigration/policy-data';
+import type { SourceRef } from '@uk-immigration/policy-data';
+import { unitedStates2026_11 } from '@uk-immigration/policy-data/united-states';
 import { addDays, addMonths, daysBetween } from '../dates';
 import { afterYears } from '../pilot';
 import type { IsoDate } from '../types';

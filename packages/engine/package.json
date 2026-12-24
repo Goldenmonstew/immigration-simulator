@@ -10,7 +10,8 @@
     "./australia": "./src/australia-index.ts",
     "./germany": "./src/germany-index.ts",
     "./new-zealand": "./src/new-zealand-entry.ts",
-    "./ireland": "./src/ireland-full/index.ts"
+    "./ireland": "./src/ireland-full/index.ts",
+    "./united-states": "./src/united-states-full/index.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

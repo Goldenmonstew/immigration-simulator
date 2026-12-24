@@ -1,8 +1,8 @@
+import type { SourceRef } from '@uk-immigration/policy-data';
 import {
   unitedStates2026_11,
   unitedStatesFull2026_11,
-  type SourceRef,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/united-states';
 import { addDays, addMonths } from '../dates';
 import { afterYears } from '../pilot';
 import type { PilotStatus } from '../pilot';
@@ -992,6 +992,12 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     approvalStatus === 'MET' || approvalStatus === 'FUTURE'
       ? approvalDate
       : undefined;
+  // Timing alone, when other requirements keep the pathway from a filing date.
+  const timeOnly =
+    (request.pathway === 'US-NATURALIZATION' ||
+      request.pathway === 'US-SPOUSE') &&
+    !earliestDate &&
+    (legacy?.status === 'MET' || legacy?.status === 'FUTURE');
   const summary = {
     MET: L(
       request.pathway === 'US-TRAVEL'
@@ -1047,6 +1053,11 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
             ...(approvalStatus ? { approvalStatus } : {}),
             ...(earliestDate ? { earliestDate } : {}),
             ...(approvalEarliestDate ? { approvalEarliestDate } : {}),
+            ...(timeOnly
+              ? receipt > date
+                ? { timeStatus: 'FUTURE', timeEarliestDate: receipt }
+                : { timeStatus: 'MET' }
+              : {}),
             summary: summary[status],
             checks,
             assumptions: [...(legacy?.assumptions ?? []), ...timingNotes],

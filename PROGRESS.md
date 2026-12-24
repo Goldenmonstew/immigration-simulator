@@ -3243,3 +3243,9 @@
 | 4277 | 面谈已满足、I-751 还差别的时，说明先点明差哪一项：配偶签名、最终递解令、单独递交或豁免的依据，不再只显示豁免举证那句；用 4275 的短句，"单独递交或申请豁免的，也须证明依据成立"去掉"也"，单独出现也通顺。判断不变 | `packages/engine/{src/united-states-full/maintenance,test/united-states-full.test}.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md` |
 | 4278 | 联名 I-751 的说明加一句通用的：奉美军或联邦政府命令住在境外的人，递交时请愿人和随同家属每人附 2 张护照照片，14 至 79 岁的另附 2 张 FD-258 指纹卡（SRC-297），按时递交的人也能看到。逾期后递交期那条已写过的不重复；判断不变 | `packages/engine/{src/united-states-full/{index,maintenance},test/united-states-full.test}.ts`、`apps/web/{lib/united-states-policy.ts,test/united-states.test.tsx,test/__snapshots__/task175-compat.test.ts.snap}`、`docs/SOURCES.md`、`PROGRESS.md` |
 | 4274 | 任务 268 报告（由统筹存档：奉令驻外的 I-751 递交期与签名例外、返美离境时限，3 轮审核修正） | `docs/tasks/reports/268-us-followups.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 269
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4280 | 美国入籍两条路径（一般、公民配偶）在品格、考试等没填或未满足时，也给只按时间条件的状态与日期（`timeStatus`、`timeEarliestDate`），取现有计时结果，纸质递交顺延到工作日；判断不变。引擎与政策参数补 `/united-states` 子路径，单独打包只含美国与共享模块 | `packages/engine/src/united-states-full/`、`packages/engine/src/united-states.ts`、`packages/engine/package.json`、`packages/policy-data/package.json`、`packages/engine/test/united-states-time.test.ts`、`PROGRESS.md` |

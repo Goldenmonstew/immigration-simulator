@@ -1,4 +1,4 @@
-import { unitedStates2026_11 as us } from '@uk-immigration/policy-data';
+import { unitedStates2026_11 as us } from '@uk-immigration/policy-data/united-states';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { Days, HORIZON_YEARS, afterYears } from './pilot';
