@@ -25,8 +25,8 @@
   - 中文：入籍时会审查党籍。递交前 10 年内（到宣誓为止）是或曾是共产党或其他极权政党党员的，可能不能入籍。非自愿加入、16 岁前已退出、依法律自动成为党员，或为取得工作、口粮等生活必需而加入的除外。
   - English: Party membership is reviewed for naturalization. You may not be able to naturalize if you were a member of a communist or other totalitarian party at any time from 10 years before filing through the oath. Exceptions cover membership that was involuntary, ended before age 16, was automatic by law, or was needed for work, food rations or other essentials of living.
 - `us-naturalization-statutoryPeriodCrime`
-  - 中文：入籍要求法定期间内品格良好，这些记录会影响结论。按美国移民法的分类填写，没有记录可填 0。
-  - English: Naturalization requires good moral character during the statutory period, and these records affect that finding. Use classifications under U.S. immigration law. Enter 0 if there are none.
+  - 中文：入籍要求法定期间内品格良好，这些记录会影响结论。没有任何记录的，点“确认没有记录”。有记录的按美国移民法的分类填写，没有的项目填 0。
+  - English: Naturalization requires good moral character during the statutory period, and these records affect that finding. If you have no record at all, choose “Confirm there are none”. Otherwise use classifications under U.S. immigration law and enter 0 where there is nothing to report.
 - `us-naturalization-selectiveService`
   - 中文：年满 18 岁、未满 26 岁时住在美国的男性须登记，明知须登记而故意不登记会影响入籍。2026-12-18 起改为自动登记。选“无须登记”的情形：女性；这段年龄没有住在美国；这段年龄在美国期间一直持有效的非移民身份。
   - English: Men living in the United States must register from age 18 until they turn 26. A knowing and willful failure to register affects naturalization. From 2026-12-18, registration is automatic. Choose “Not required to register” if you are a woman, did not live in the U.S. at those ages, or held lawful nonimmigrant status the whole time you were in the U.S. at those ages.
@@ -121,4 +121,10 @@
 
 - 网页的德国本机草稿有同样的损坏时，严格读取 `decodeGermanyDraft` 仍会抛错，由 `draftStorage` 接住，页面提示"无法使用本机存储"，而不是"本机保存的草稿无法读取"。不会崩溃，分享链接照常按无效处理。
 - 一条引用列了几处条文的，链接只能打开第一处。例如 `8 CFR 216.1, 216.4(a)(1), (6), 216.6(a)(1), (5)` 打开的是定义条文 216.1。要各自定位，得拆成几条来源。
-- 刑事记录的提示仍写"没有记录可填 0"。现在有了确认按钮，可以改成提示点按钮。
+- （已改）刑事记录的提示原来写"没有记录可填 0"，统筹审核时改为提示点"确认没有记录"。
+
+## 统筹审核
+
+- 39 个 eCFR 网址在浏览器里逐个取过：都返回 200，带款项的锚点在页面里都找得到，不带款项的标题对得上。
+- 新旧结论独立对照：入籍三条路径各种填法的随机草稿 20,950 份（含次数没填、追问填了的旧草稿），与 `044a22a3` 的状态、说明、时间日期、回写与 `blockedBy` 零差异。
+- 德国、来源链接、状态机与页面的改动逐行读过，结论：通过。

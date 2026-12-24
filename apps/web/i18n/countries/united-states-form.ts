@@ -1497,8 +1497,8 @@ const messages = {
   // 8 U.S.C. 1424(a)(2), (c)–(d) (SRC-294); 50 U.S.C. 3802 and 12 USCIS-PM
   // D.7(B) (SRC-295).
   'us.hint.statutoryPeriodCrime': [
-    '入籍要求法定期间内品格良好，这些记录会影响结论。按美国移民法的分类填写，没有记录可填 0。',
-    'Naturalization requires good moral character during the statutory period, and these records affect that finding. Use classifications under U.S. immigration law. Enter 0 if there are none.',
+    '入籍要求法定期间内品格良好，这些记录会影响结论。没有任何记录的，点“确认没有记录”。有记录的按美国移民法的分类填写，没有的项目填 0。',
+    'Naturalization requires good moral character during the statutory period, and these records affect that finding. If you have no record at all, choose “Confirm there are none”. Otherwise use classifications under U.S. immigration law and enter 0 where there is nothing to report.',
   ],
   'us.hint.party': [
     `入籍时会审查党籍。递交前 ${partyRule.naturalizationYears} 年内（到宣誓为止）是或曾是共产党或其他极权政党党员的，可能不能入籍。非自愿加入、${partyRule.minimumAge} 岁前已退出、依法律自动成为党员，或为取得工作、口粮等生活必需而加入的除外。`,
