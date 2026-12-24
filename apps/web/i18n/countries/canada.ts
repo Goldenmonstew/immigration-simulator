@@ -163,7 +163,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.form.optionalGroup':
     'If you fill in any item in this group, the items marked * are required.',
   'ca.form.tripsHint':
-    'Add a row for each time you left Canada, including planned trips. If you have not left Canada, select “No records”, otherwise your days cannot be counted.',
+    'Add a row for each time you left Canada, including planned trips. If you have not left Canada, select “Confirm there are none”, otherwise your days cannot be counted.',
   'ca.form.periodsHint':
     'Add a row for each period you were in Canada lawfully as a visitor, student, worker or protected person. Do not include time without status or waiting on a refugee claim.',
   'ca.form.taxYearsHint':
@@ -175,9 +175,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.form.tupleHint': 'Fill in every value, or leave them all blank.',
   'ca.form.add': 'Add',
   'ca.form.remove': 'Remove',
-  'ca.form.noRecords': 'No records',
+  'ca.form.noRecords': 'Confirm there are none',
   'ca.form.resetRecords': 'Back to unanswered',
-  'ca.form.emptyConfirmed': 'Confirmed: no records.',
+  'ca.form.emptyConfirmed': 'Confirmed: none.',
   'ca.form.applies': 'Applies, enter details',
   'ca.form.notApplicable': 'Does not apply',
   'ca.form.score': 'Skill {n}',

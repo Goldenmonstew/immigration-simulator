@@ -30,9 +30,9 @@ export const auFormZh = {
   'au.form.no': '否',
   'au.form.add': '添加',
   'au.form.remove': '删除',
-  'au.form.noRecords': '确认无记录',
+  'au.form.noRecords': '确认没有记录',
   'au.form.resetRecords': '改为未确认',
-  'au.form.emptyConfirmed': '已确认没有相关记录。',
+  'au.form.emptyConfirmed': '已确认没有记录。',
   'au.form.noneOption': '无此记录',
   'au.form.neverOption': '从未丧失澳籍',
   'au.form.ongoingOption': '目前仍在持续',
@@ -58,7 +58,7 @@ export const auFormZh = {
   'au.form.visasHint':
     '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
   'au.form.visitorApplicationDateHint':
-    '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
+    '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录；没有出境的，点“确认没有记录”。',
   'au.form.visitorWaiverHint':
     '按这份签证在所评估递交时的状态作答。已有正式决定获准豁免时，按决定选择 reg 2.05(4) 或 reg 2.05(4AB) 的一般豁免，或 reg 2.05(4AA) 的技术类豁免。若确认递交时未获豁免，例如从未申请、申请被拒或仍在等候决定，可选“已确认未获豁免”。该答复只用于 {lodgementDate}，其他递交日期需重新确认。豁免状态或获准依据未确认时请留空。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
   'au.form.visitorWaiverApprovalHint':
@@ -84,7 +84,7 @@ export const auFormZh = {
   'au.form.partnerPointsLostHint':
     '选“是”的，下面的伴侣一项请填现在仍能计分的情况。差额只来自伴侣加分时，部长可以不要求达到邀请分数，但没有义务考虑。',
   'au.form.nominationsHint':
-    '按提名书所列类别填写。没有任何提名记录时可点击“确认无记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
+    '按提名书所列类别填写。没有任何提名记录时可点击“确认没有记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
 
   'au.section.english': '英语语言证据（护照、学历与考试）',
   'au.section.fees': '申请人家庭、雇主与入籍费用',
@@ -677,9 +677,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.no': 'No',
   'au.form.add': 'Add',
   'au.form.remove': 'Remove',
-  'au.form.noRecords': 'Confirm no records',
+  'au.form.noRecords': 'Confirm there are none',
   'au.form.resetRecords': 'Reset to unconfirmed',
-  'au.form.emptyConfirmed': 'Confirmed that there are no records.',
+  'au.form.emptyConfirmed': 'Confirmed: none.',
   'au.form.noneOption': 'No such record',
   'au.form.neverOption': 'Never lost Australian citizenship',
   'au.form.ongoingOption': 'Currently ongoing',
@@ -709,7 +709,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.visasHint':
     'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant.',
   'au.form.visitorApplicationDateHint':
-    'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
+    'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history, or choose “Confirm there are none” if you made no trips.',
   'au.form.visitorWaiverHint':
     'Answer for this visa at the lodgement being assessed. If a formal decision granted a waiver, select the general waiver under reg 2.05(4) or reg 2.05(4AB), or the skilled waiver under reg 2.05(4AA), as stated in the decision. Choose “Confirmed no waiver granted” if you never requested a waiver, your request was refused, or you are still waiting for a decision, and you know no waiver had been granted at lodgement. This answer applies to {lodgementDate}. Confirm the status again for another lodgement date. If you are unsure of the status or the ground for a grant, leave it blank. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
   'au.form.visitorWaiverApprovalHint':
@@ -736,7 +736,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.partnerPointsLostHint':
     'If yes, answer the partner question below with what still counts now. If the shortfall comes only from partner points, the Minister may waive the invited score but does not have to consider it.',
   'au.form.nominationsHint':
-    'Enter nominations by the stream named in the nomination. Click “Confirm no records” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
+    'Enter nominations by the stream named in the nomination. Click “Confirm there are none” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
 
   'au.section.english': 'English language evidence (passport, education, test)',
   'au.section.fees': 'Applicant family, employer and citizenship charges',

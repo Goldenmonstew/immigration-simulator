@@ -1234,14 +1234,18 @@ test('the nomination list is confirmed empty, filled by stream and cleared back'
   }
   expect(t('au.option.nomination-approved')).toBe('已获批准');
   expect(t('au.option.nomination-approved', 'en')).toBe('Approved');
-  // The section hint names the button the list shows.
-  for (const locale of ['zh-CN', 'en'] as const)
+  // The section hint names the button the list shows, as does the visitor
+  // visa hint for the trips list.
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const button = t('au.form.noRecords', locale);
     expect(
       machine
         .steps(base, locale, today)
         .find(({ step }) => step === 2)
         ?.sections.find(({ id }) => id === 'nominations')?.hint,
-    ).toContain(t('au.form.noRecords', locale));
+    ).toContain(button);
+    expect(t('au.form.visitorApplicationDateHint', locale)).toContain(button);
+  }
 });
 
 // The engine reads an empty list as no nomination, a missing one as
