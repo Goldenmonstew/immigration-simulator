@@ -523,10 +523,12 @@ export const employerCommonFields: AustraliaField[] = [
   number('fullTimeExperienceYears'),
 ];
 
+// A points invitation also has the score it states and, with a hint, whether
+// that score's partner points still apply.
 const invitationUnion = (
   name: string,
   label: AuFieldName,
-  pointsTested = true,
+  partnerPointsHint?: Suffix<'form'>,
 ): AustraliaField => ({
   name,
   label,
@@ -535,26 +537,25 @@ const invitationUnion = (
   fields: [
     date('issued', true),
     date('deadline'),
-    ...(pointsTested
+    ...(partnerPointsHint
       ? [
           integer('score'),
-          {
-            ...bool('partnerPointsLost'),
-            hint: 'partnerPointsLostHint' as const,
-          },
+          { ...bool('partnerPointsLost'), hint: partnerPointsHint },
         ]
       : []),
   ],
 });
+const pointsInvitations = (partnerPointsHint: Suffix<'form'>) =>
+  group('invitations', [
+    invitationUnion('AU-189-PT', 'invitation189', partnerPointsHint),
+    invitationUnion('AU-190', 'invitation190', partnerPointsHint),
+  ]);
 
 const newTest = australiaSkilledParameters.points2027.value;
 const reform = australiaSkilledParameters.pointsReform.value;
 
 export const skillsFields: AustraliaField[] = [
-  group('invitations', [
-    invitationUnion('AU-189-PT', 'invitation189'),
-    invitationUnion('AU-190', 'invitation190'),
-  ]),
+  pointsInvitations('partnerPointsLostHint'),
   {
     ...choice('occupationList', ['MLTSSL', 'STSOL', 'other']),
     // The shared "other" option is a passport country.
@@ -658,6 +659,9 @@ export function australiaSkillsFields({
   const unread = australiaUnreadPoints(simulationDate);
   const underNewTest = unread === currentTestOnly;
   return skillsFields.map((field) => {
+    // The new test reads partner points at the invitation, the current one now.
+    if (field.name === 'invitations' && underNewTest)
+      return pointsInvitations('partnerPointsLostNewTestHint');
     if (field.name !== 'points' || field.type !== 'group') return field;
     const fields = field.fields.filter(
       ({ name }) => !unread.some((other) => other === name),
@@ -684,7 +688,7 @@ export function australiaSkillsFields({
 }
 
 export const innovationFields: AustraliaField[] = [
-  invitationUnion('invitation', 'invitation', false),
+  invitationUnion('invitation', 'invitation'),
   choice('achievement', ['accepted', 'submitted', 'none', 'refused']),
   bool('achievementsMatchInvitation'),
   choice('form1000', ['confirmed', 'awaiting-verification', 'missing']),

@@ -322,6 +322,81 @@ test('the new questions give their dates, months, age and points from the parame
   }
 });
 
+// Item 6D81 of the new test reads "at the time of invitation"; the current
+// test's item 6D112 reads whether the applicant has a partner now.
+test('the relationship question tells applicants under the new test to keep the partner answer of the invitation', () => {
+  const hints = (simulationDate: string, locale: 'en' | 'zh-CN') =>
+    ['AU-189-PT', 'AU-190'].map((id) => {
+      const invitation = `au-skills-invitations-${id}`;
+      return skillsQuestions(
+        switchTo(
+          skilled(simulationDate, ['AU-189-PT', 'AU-190']),
+          invitation,
+          'details',
+        ),
+        locale,
+      ).find((item) => item.id === `${invitation}-partnerPointsLost`)?.hint;
+    });
+  for (const [locale, now, atInvitation, marrying] of [
+    [
+      'zh-CN',
+      '填现在仍能计分的情况',
+      '仍按获邀时的情况填',
+      '获邀后结婚不影响加分',
+    ],
+    [
+      'en',
+      'with what still counts now',
+      'still answer the partner question below for that time',
+      'marrying since then does not change them',
+    ],
+  ] as const) {
+    for (const hint of hints(lastDay, locale)) {
+      expect(hint).toContain(now);
+      expect(hint).not.toContain(marrying);
+    }
+    for (const hint of hints(firstDay, locale)) {
+      expect(hint).toContain(atInvitation);
+      expect(hint).toContain(marrying);
+      expect(hint).toContain(t('au.option.notIncluded', locale));
+      expect(hint).not.toContain(now);
+    }
+  }
+  // Invited at 92 while single and married since: the answers the hint asks
+  // for still give 92, those of the current test's hint gave 72.
+  const married = (
+    partnerPointsLost: boolean,
+    partnerAtInvitation: 'singleOrAustralian' | 'notIncluded',
+  ): AustraliaDraft => ({
+    ...before,
+    simulationDate: '2027-08-01',
+    skills: {
+      invitations: {
+        'AU-189-PT': {
+          issued: '2027-07-10',
+          deadline: '2027-09-08',
+          score: 92,
+          partnerPointsLost,
+        },
+      },
+      points: {
+        ...before.skills.points,
+        skillLevel1Months: 0,
+        skillLevel2Months: 0,
+        priorityOccupation: false,
+        partnerAtInvitation,
+      },
+    },
+  });
+  expect(invitedScore(married(false, 'singleOrAustralian'))).toMatchObject({
+    status: 'MET',
+    explanation: expect.stringContaining('confirms 92 points'),
+  });
+  expect(invitedScore(married(true, 'notIncluded')).explanation).toContain(
+    'confirms 72 points',
+  );
+});
+
 test('answers to the other points test stay in the draft without being checked or assessed', () => {
   const old: AustraliaDraft = {
     ...skilled(lastDay),

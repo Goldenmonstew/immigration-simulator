@@ -471,7 +471,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
   - 186 TRT 与直接申请都显示两类提名：提名清单里有任一记录时，没列的类别按"没有提名"处理。
   - 190 不读 `section48History`（SN 类列在 reg 2.12，境内递交不受 s 48 限制）。
   - `skills.points.regionalCampusAndResidence` 只有 190 读：2027-07-01 起的打分表只给州或领地提名者偏远地区学习加分。
-- 打分题随递交日变化（任务 251，SRC-680 F2026L01742）。`au-skills-points` 在评估日早于 2027-07-01 时按现行打分表提问，该日及以后按新打分表提问（参数 `pointsReform.newTestFrom`；两张表各自独有的字段在 `australia-fields.ts` 的 `currentTestOnly`、`newTestOnly`，`australiaSkillsFields(draft)` 给出当天的题）。学历、澳洲学习和社区语言两张表共用，新表的学历选项后面带新分数。不问的那一套留在草稿里：提交时不检查，`activeAnswers` 和引擎请求里都没有；改回日期时照原样显示。网页的分享链接与对比页保留两套，跨过这一天再改回来仍能评估。
+- 打分题随递交日变化（任务 251，SRC-680 F2026L01742）。`au-skills-points` 在评估日早于 2027-07-01 时按现行打分表提问，该日及以后按新打分表提问（参数 `pointsReform.newTestFrom`；两张表各自独有的字段在 `australia-fields.ts` 的 `currentTestOnly`、`newTestOnly`，`australiaSkillsFields(draft)` 给出当天的题）。学历、澳洲学习和社区语言两张表共用，新表的学历选项后面带新分数。不问的那一套留在草稿里：提交时不检查，`activeAnswers` 和引擎请求里都没有；改回日期时照原样显示。网页的分享链接与对比页保留两套，跨过这一天再改回来仍能评估。邀请下的 `partnerPointsLost` 一题两张表都问，提示随之换：现行表的伴侣一项按现在的情况填，新表按获邀时的情况填（任务 274）。
 - 没有范围的草稿就是网页草稿：第 0 步可选单条路径或全部，步骤按所选路径裁剪，步骤内不裁剪。网页不会产生带范围的草稿；分享链接与网页本机草稿用严格读取（`decodeAustraliaDraft`），不保留 `scope`。
 
 多条路径的范围：

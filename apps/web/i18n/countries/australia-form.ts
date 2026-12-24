@@ -83,6 +83,8 @@ export const auFormZh = {
     '伴侣没有和你一起申请的，包括获邀后已经分开的，选“伴侣不一起申请”。',
   'au.form.partnerPointsLostHint':
     '选“是”的，下面的伴侣一项请填现在仍能计分的情况。这样算下来达不到邀请分数的，部长可以不要求达到，但没有义务考虑。',
+  'au.form.partnerPointsLostNewTestHint':
+    '新打分表的伴侣加分看获邀时，获邀后结婚不影响加分：选“否”，下面的伴侣一项仍按获邀时的情况填。原来一起申请的伴侣获邀后分开、不再一起申请的，选“是”，伴侣一项选“伴侣不一起申请”；这样算下来达不到邀请分数的，部长可以不要求达到，但没有义务考虑。',
   'au.form.nominationsHint':
     '按提名书所列类别填写。没有任何提名记录时可点击“确认没有记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
 
@@ -738,6 +740,8 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
     'If your partner is not applying with you, including because you have separated since the invitation, choose “Partner not applying with me”.',
   'au.form.partnerPointsLostHint':
     'If yes, answer the partner question below with what still counts now. If that leaves you short of the invited score, the Minister may waive it but does not have to consider it.',
+  'au.form.partnerPointsLostNewTestHint':
+    'The new points test scores partner points at the time of invitation, so marrying since then does not change them: choose No and still answer the partner question below for that time. If a partner who was applying with you no longer is because you have separated, choose Yes and “Partner not applying with me” below. If that leaves you short of the invited score, the Minister may waive it but does not have to consider it.',
   'au.form.nominationsHint':
     'Enter nominations by the stream named in the nomination. Click “Confirm there are none” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
 
