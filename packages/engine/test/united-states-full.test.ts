@@ -869,6 +869,14 @@ test.each(cases)(
   },
 );
 
+test('a check cites each provision once', () => {
+  for (const request of cases.flatMap(({ met, other }) => [met, other]))
+    for (const { id, sources } of path(request).checks) {
+      const cited = sources.map(({ srcId, locator }) => `${srcId} ${locator}`);
+      expect(cited, id).toEqual([...new Set(cited)]);
+    }
+});
+
 describe('naturalization boundaries and pilot reuse', () => {
   test('same residence checks, one legacy date, all non-time findings still required', () => {
     const req = { ...n, permanentResident: '2022-03-01' };
@@ -2137,8 +2145,8 @@ describe('admission, fees and pathway results', () => {
         'The 2026 table is confirmed only through 2026-12-31.',
       );
       expect(check.explanation).toContain('the 2027 table');
-      expect(check.sources.map(({ locator }) => locator)).toContain(
-        '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
+      expect(check.sources.map(({ locator }) => locator)).toEqual(
+        expect.arrayContaining(['8 CFR 106.1(f)(4)', '8 CFR 106.3(a)(1)(ii)']),
       );
       return [check.status, condition(request, 'C44-N400').explanation];
     };

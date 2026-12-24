@@ -343,6 +343,24 @@ test.each(siteCountries)(
   },
 );
 
+// The page an eCFR link opens is one section, or the part for a range of
+// sections, so another section in the same citation could not be opened.
+test('each eCFR citation of the United States names one section or range', () => {
+  const { policy } = unitedStatesModule;
+  const several = [...references(unitedStatesModule)]
+    .filter((ref) =>
+      sourceLink(ref, policy.sourceUrls)?.startsWith('https://www.ecfr.gov/'),
+    )
+    .map(({ locator }) => locator)
+    .filter(
+      (locator) =>
+        locator.includes(';') ||
+        ([...locator.matchAll(/\d+[a-z]?\.\d+/g)].length > 1 &&
+          !/\.\d+–\d/.test(locator)),
+    );
+  expect(several).toEqual([]);
+});
+
 // Both interfaces show a locator as written, in the cited document's own
 // language and headings. Only Japan's documents are in Japanese.
 test.each(siteCountries.filter(({ id }) => id !== 'jp'))(

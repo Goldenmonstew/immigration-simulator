@@ -1041,18 +1041,12 @@ function entrySuspensionCheck(request: UsFullRequest) {
   const proclamations = results.flatMap(({ proclamation }) =>
     proclamation ? [proclamation] : [],
   );
-  const sources = results.flatMap(({ sources }) => sources ?? []);
   return check(
     'ENTRY-SUSPENSION',
     `公告入境暂停（Proclamation ${proclamations.join('／')}）`,
     `Entry suspension under Proclamation ${proclamations.join(' or ')}`,
     results.every((period) => period.answer === answer) ? answer : undefined,
-    sources.filter(
-      ({ srcId, locator }, index) =>
-        sources.findIndex(
-          (source) => source.srcId === srcId && source.locator === locator,
-        ) === index,
-    ),
+    results.flatMap(({ sources }) => sources ?? []),
     ['PD-236', ...results.flatMap(({ pending }) => (pending ? [pending] : []))],
     [
       `签发日期待定。${results.map(({ detail }) => detail[0]).join('')}`,
