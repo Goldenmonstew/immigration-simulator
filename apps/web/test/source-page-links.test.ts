@@ -286,6 +286,20 @@ const physicalPageCases: Record<
 // The registered Diavgeia PDF endpoints force a file download.
 const pdfDownloadOnly = new Set(['SRC-550', 'SRC-665']);
 
+// An eCFR link opens the web page of a registered API address: the same day
+// and title, and that part, a section in it or that section.
+function registeredForms(url: string) {
+  const document = sourceDocumentUrl(url);
+  const page =
+    /^https:\/\/www\.ecfr\.gov\/on\/([\d-]+)\/(title-\d+)\/(?:part|section)-((\w+)(?:\.\d+)?)$/.exec(
+      document,
+    );
+  if (!page) return [document];
+  const [, date, title, section, part] = page;
+  const api = `https://www.ecfr.gov/api/versioner/v1/full/${date}/${title}.xml`;
+  return [`${api}?part=${part}`, `${api}?section=${section}`];
+}
+
 test.each(siteCountries)(
   '$id references registered documents and PDF pages',
   ({ id }) => {
@@ -301,7 +315,10 @@ test.each(siteCountries)(
         .map(sourceDocumentUrl);
       const url = sourceLink(reference, country.policy.sourceUrls);
       const label = srcId + ' ' + locator;
-      if (!url || !permitted.includes(sourceDocumentUrl(url))) {
+      if (
+        !url ||
+        !registeredForms(url).some((form) => permitted.includes(form))
+      ) {
         failures.push(label + ' → ' + url);
         continue;
       }
@@ -634,12 +651,55 @@ test.each<[SourceRef, string]>([
     { srcId: 'SRC-662', locator: 'Sponsorship Appeals, ch. 7, p. 5 and n. 29' },
     'SpoPar07_e.pdf#page=5',
   ],
+  // eCFR: the web page of the same day, at the first provision of the part.
+  [
+    { srcId: 'SRC-080', locator: '8 CFR 316.2(a)(5)' },
+    'https://www.ecfr.gov/on/2026-11-19/title-8/section-316.2#p-316.2(a)(5)',
+  ],
+  [
+    {
+      srcId: 'SRC-080',
+      locator: '8 CFR 316.5(b)(1)(i), 334.2(b)',
+      url: 'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=334',
+    },
+    'https://www.ecfr.gov/on/2026-11-19/title-8/section-334.2#p-334.2(b)',
+  ],
+  [
+    { srcId: 'SRC-303', locator: '8 CFR 213a.1; 213a.2(c)(1), (c)(2)' },
+    'https://www.ecfr.gov/on/2026-11-19/title-8/section-213a.1',
+  ],
+  // A range of paragraphs opens its first, a range of sections the part.
+  [
+    { srcId: 'SRC-302', locator: '8 CFR 204.5(k)(3)–(4), (l)(3)' },
+    'https://www.ecfr.gov/on/2026-11-19/title-8/section-204.5#p-204.5(k)(3)',
+  ],
+  [
+    { srcId: 'SRC-294', locator: '8 CFR 313.1–313.4' },
+    'https://www.ecfr.gov/on/2026-11-19/title-8/part-313',
+  ],
+  [
+    { srcId: 'SRC-080', locator: '8 CFR' },
+    'https://www.ecfr.gov/on/2026-11-19/title-8/part-316',
+  ],
+  // Addresses registered for one section.
+  [
+    { srcId: 'SRC-317', locator: '22 CFR 22.1, item 35(a)' },
+    'https://www.ecfr.gov/on/2026-11-19/title-22/section-22.1',
+  ],
+  [
+    {
+      srcId: 'SRC-650',
+      locator: '22 CFR 41.63(a)',
+      url: 'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=41.63',
+    },
+    'https://www.ecfr.gov/on/2026-11-19/title-22/section-41.63#p-41.63(a)',
+  ],
 ])('$0 resolves to $1', (source, expectedSuffix) => {
   expect(sourceLink(source, {})?.endsWith(expectedSuffix)).toBe(true);
 });
 
 // The iOS app's JavaScriptCore has no URL object.
-test('PDF detection reads the URL string without the URL object', () => {
+test('links are resolved from the URL string without the URL object', () => {
   vi.stubGlobal('URL', undefined);
   try {
     expect(isPdfSource('SRC-001', sourceUrls['SRC-001'])).toBe(true);
@@ -651,6 +711,9 @@ test('PDF detection reads the URL string without the URL object', () => {
     expect(sourceLink({ srcId: 'SRC-001', locator: 'p16' }, {})).toBe(
       `${sourceUrls['SRC-001']}#page=16`,
     );
+    expect(
+      sourceLink({ srcId: 'SRC-080', locator: '8 CFR 316.2(a)(5)' }, {}),
+    ).toMatch(/\/section-316\.2#p-316\.2\(a\)\(5\)$/);
   } finally {
     vi.unstubAllGlobals();
   }

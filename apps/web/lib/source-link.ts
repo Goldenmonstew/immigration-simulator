@@ -32,6 +32,30 @@ function urlPath(url: string) {
   return rest.split(/[?#]/, 1)[0] || '/';
 }
 
+const ecfrApi =
+  /^https:\/\/www\.ecfr\.gov\/api\/versioner\/v1\/full\/([\d-]+)\/title-(\d+)\.xml\?(part|section)=(.+)$/;
+
+/**
+ * The address a reader opens. The eCFR addresses registered for the snapshots
+ * return XML, which a phone shows as one block of text, so this gives the web
+ * page of the same day, at the first provision of that part or section the
+ * locator cites. A range of sections, or none cited, opens the whole part.
+ */
+export function readableUrl(url: string, locator = '') {
+  const [, date, title, unit, number] = ecfrApi.exec(url) ?? [];
+  if (!number) return url;
+  const page = `https://www.ecfr.gov/on/${date}/title-${title}`;
+  // A section, its paragraphs and whether a range of sections starts there.
+  const cited = [
+    ...locator.matchAll(/(\d+[a-z]?\.\d+)((?:\(\w+\))*)(–\d)?/g),
+  ].find(([, section]) =>
+    unit === 'part' ? section.startsWith(`${number}.`) : section === number,
+  );
+  if (unit === 'part' && (!cited || cited[3])) return `${page}/part-${number}`;
+  const [, section = number, paragraphs] = cited ?? [];
+  return `${page}/section-${section}${paragraphs ? `#p-${section}${paragraphs}` : ''}`;
+}
+
 export function isPdfSource(srcId: string, url: string) {
   const path = urlPath(url);
   return (
@@ -126,7 +150,7 @@ export function sourceLink(
     url.includes('#') ||
     ['SRC-550', 'SRC-665'].includes(srcId)
   )
-    return url;
+    return url && readableUrl(url, locator);
   const page = physicalPage(srcId, locator, url);
   return page === undefined ? url : `${url}#page=${page}`;
 }

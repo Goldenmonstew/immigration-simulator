@@ -1,10 +1,12 @@
 import { fileURLToPath } from 'node:url';
+import { evaluateUnitedStatesFull } from '@uk-immigration/engine';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
 import { expect, test, vi } from 'vitest';
 import { reached } from '../../../packages/engine/test/import-graph';
 import { t } from '../i18n';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 import {
+  unitedStatesRequest,
   validateUnitedStatesStep,
   type UsDraft,
 } from '../lib/united-states-draft';
@@ -316,6 +318,45 @@ test('steps give titles, hints and sections, and move forward, back and to a ste
   expect(finished).toMatchObject({ completed: true, step: 13 });
   expect(machine.resume(finished, today).step).toBe(0);
   expect(machine.resume(second.draft, today)).toBe(second.draft);
+});
+
+test('naturalization says why it asks about crimes, party membership and Selective Service', () => {
+  const { party, selective } = unitedStatesFull2026_11.values;
+  for (const pathway of [
+    'US-NATURALIZATION',
+    'US-SPOUSE',
+    'US-MILITARY',
+  ] as const)
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const asked = machine.getQuestions(plain(pathway), 4, locale, today);
+      for (const [name, figures] of [
+        ['statutoryPeriodCrime', []],
+        ['party', [party.value.naturalizationYears, party.value.minimumAge]],
+        [
+          'selectiveService',
+          [
+            selective.value.startAge,
+            selective.value.endAge,
+            selective.value.automaticFrom,
+          ],
+        ],
+      ] as const) {
+        const hint = find(asked, `us-naturalization-${name}`)?.hint;
+        expect(hint).toBe(t(`us.hint.${name}`, locale));
+        for (const figure of figures)
+          expect(hint).toMatch(new RegExp(`\\b${figure}\\b`));
+      }
+    }
+  // The grounds of inadmissibility count other years, so they do not share it.
+  const grounds = questions(
+    plain('US-FAMILY', { admission: { process: 'adjustment' } }),
+    12,
+  );
+  expect(find(grounds, 'us-admission-party')).toBeDefined();
+  expect(find(grounds, 'us-admission-party')).not.toHaveProperty('hint');
+  expect(find(grounds, 'us-admission-crime')?.hint).toBe(
+    t('us.hint.crime', 'en'),
+  );
 });
 
 test('questions use the standard types with their labels, values and states', () => {
@@ -1003,6 +1044,368 @@ const ready = (english: 'passed' | 'failed'): UsDraft => ({
   },
   conditional: 'none',
   fees: { channel: 'online', relief: 'none' },
+});
+
+const naturalizationPaths = [
+  'US-NATURALIZATION',
+  'US-SPOUSE',
+  'US-MILITARY',
+] as const;
+const character = (name: string) => `us-naturalization-${name}`;
+const crimeId = character('statutoryPeriodCrime');
+const characterIds = (draft: UsDraft) =>
+  all(questions(draft, 4)).map(({ id }) => id);
+const atFirst = [
+  'goodMoralCharacter',
+  'murderConviction',
+  'aggravatedFelonyConvictedOn',
+  'persecutionBar',
+  'statutoryPeriodCrime',
+  'statutoryPeriodCrime-unclassifiedRecord',
+  'statutoryPeriodCrime-cimtCount',
+  'statutoryPeriodCrime-convictionCount',
+  'statutoryPeriodCrime-confinementDays',
+  'statutoryPeriodCrime-controlledSubstance',
+  'statutoryPeriodCrime-duiCount',
+  'otherGmcBar',
+  'falseOralTestimony',
+  'benefitsAndSupport',
+  'constitutionalAttachment',
+  'party',
+  'party-membership',
+  'selectiveService',
+  'warDesertionOrAlienageExemption',
+  'oath',
+  'titlesRenounced',
+  'truthfulApplication',
+].map(character);
+
+test('the character step opens a follow-up only once an answer calls for it', () => {
+  for (const pathway of naturalizationPaths)
+    expect(characterIds(plain(pathway)), pathway).toEqual(atFirst);
+  const { multipleConvictions, duiPresumptionCount } =
+    unitedStatesFull2026_11.values.crime.value;
+  const cimt = [
+    'statutoryPeriodCrime-cimtMaximumMonths',
+    'statutoryPeriodCrime-cimtSentenceMonths',
+  ];
+  const left = ['party-endedOn', 'party-ageEnded', 'party-exception'];
+  for (const [answers, opened] of [
+    [{ 'statutoryPeriodCrime-cimtCount': 0 }, []],
+    [{ 'statutoryPeriodCrime-cimtCount': 1 }, cimt],
+    [{ 'statutoryPeriodCrime-cimtCount': 2 }, []],
+    [{ 'statutoryPeriodCrime-convictionCount': multipleConvictions - 1 }, []],
+    [
+      { 'statutoryPeriodCrime-convictionCount': multipleConvictions },
+      ['statutoryPeriodCrime-combinedSentenceMonths'],
+    ],
+    [{ 'statutoryPeriodCrime-controlledSubstance': 'none' }, []],
+    [{ 'statutoryPeriodCrime-controlledSubstance': 'other' }, []],
+    [
+      { 'statutoryPeriodCrime-controlledSubstance': 'single-simple-cannabis' },
+      ['statutoryPeriodCrime-cannabisGrams'],
+    ],
+    [{ 'statutoryPeriodCrime-duiCount': duiPresumptionCount - 1 }, []],
+    [
+      { 'statutoryPeriodCrime-duiCount': duiPresumptionCount },
+      ['duiPresumptionRebutted'],
+    ],
+    [{ 'party-membership': 'none' }, []],
+    [{ 'party-membership': 'current' }, ['party-exception']],
+    [{ 'party-membership': 'former' }, left],
+    [{ 'party-membership': 'former', 'party-exception': 'involuntary' }, left],
+    [
+      { 'party-membership': 'former', 'party-exception': 'necessities' },
+      [...left, 'party-functionary'],
+    ],
+    [
+      { 'party-membership': 'current', 'party-exception': 'law' },
+      ['party-exception', 'party-functionary'],
+    ],
+    [{ selectiveService: 'registered' }, []],
+    [{ selectiveService: 'review' }, []],
+    [{ selectiveService: 'required-unregistered' }, ['selectiveNonWillful']],
+    [{ oath: 'willing' }, []],
+    [{ oath: 'modified' }, ['oathApproval']],
+    [{ oath: 'disability-waiver' }, ['oathApproval']],
+  ] as [Record<string, string | number>, string[]][]) {
+    const draft = edit(
+      plain('US-NATURALIZATION'),
+      ...Object.entries(answers).map(([name, value]) =>
+        set(character(name), value),
+      ),
+    );
+    const label = JSON.stringify(answers);
+    expect(
+      characterIds(draft).filter((id) => !atFirst.includes(id)),
+      label,
+    ).toEqual(opened.map(character));
+  }
+  // An earlier draft can answer a follow-up and leave its count blank. The
+  // engine reads the follow-up then, so it shows until it is cleared or the
+  // count is given.
+  for (const [naturalization, followUp, count] of [
+    [
+      { statutoryPeriodCrime: { cimtSentenceMonths: 7 } },
+      'statutoryPeriodCrime-cimtSentenceMonths',
+      'statutoryPeriodCrime-cimtCount',
+    ],
+    [
+      { statutoryPeriodCrime: { combinedSentenceMonths: 12 } },
+      'statutoryPeriodCrime-combinedSentenceMonths',
+      'statutoryPeriodCrime-convictionCount',
+    ],
+    [
+      { duiPresumptionRebutted: 'cleared' },
+      'duiPresumptionRebutted',
+      'statutoryPeriodCrime-duiCount',
+    ],
+  ] as const) {
+    const draft = plain('US-NATURALIZATION', { naturalization });
+    const id = character(followUp);
+    expect(characterIds(draft)).toContain(id);
+    expect(characterIds(edit(draft, set(id, null)))).toEqual(atFirst);
+    expect(characterIds(edit(draft, set(character(count), 0)))).toEqual(
+      atFirst,
+    );
+  }
+});
+
+test('leaving out the questions not shown changes no conclusion', () => {
+  const { crime, party } = unitedStatesFull2026_11.values;
+  const law = crime.value;
+  type Values = Record<string, readonly unknown[]>;
+  // The answers of each block are read together; the others are clear.
+  const blocks: Values[] = [
+    {
+      'statutoryPeriodCrime.cimtCount': [undefined, 0, 1, 2],
+      'statutoryPeriodCrime.cimtMaximumMonths': [
+        undefined,
+        law.pettyMaxMonths,
+        law.pettyMaxMonths + 1,
+      ],
+      'statutoryPeriodCrime.cimtSentenceMonths': [
+        undefined,
+        law.pettySentenceMonths,
+        law.pettySentenceMonths + 1,
+      ],
+      // Read only for the grounds of inadmissibility.
+      'statutoryPeriodCrime.cimtAgeAtOffense': [17],
+      'statutoryPeriodCrime.cimtOffenseOrReleaseOn': ['2010-01-01'],
+    },
+    {
+      'statutoryPeriodCrime.convictionCount': [
+        undefined,
+        0,
+        law.multipleConvictions - 1,
+        law.multipleConvictions,
+      ],
+      'statutoryPeriodCrime.combinedSentenceMonths': [
+        undefined,
+        law.combinedSentenceMonths - 1,
+        law.combinedSentenceMonths,
+      ],
+    },
+    {
+      'statutoryPeriodCrime.controlledSubstance': [
+        undefined,
+        'none',
+        'single-simple-cannabis',
+        'other',
+      ],
+      'statutoryPeriodCrime.cannabisGrams': [
+        undefined,
+        law.cannabisGrams,
+        law.cannabisGrams + 1,
+      ],
+    },
+    {
+      'statutoryPeriodCrime.duiCount': [
+        undefined,
+        0,
+        law.duiPresumptionCount - 1,
+        law.duiPresumptionCount,
+      ],
+      duiPresumptionRebutted: [undefined, 'cleared', 'barred', 'pending'],
+    },
+    {
+      'party.membership': [undefined, 'none', 'current', 'former'],
+      'party.endedOn': [undefined, '2010-01-01', '2020-01-01'],
+      'party.ageEnded': [undefined, party.value.minimumAge - 1],
+      'party.exception': [
+        undefined,
+        'involuntary',
+        'unknowing',
+        'law',
+        'necessities',
+        'none',
+      ],
+      'party.functionary': [undefined, true, false],
+      // As above.
+      'party.rulingParty': [true],
+      'party.noSecurityThreat': [true],
+      'party.waiver': ['cleared'],
+    },
+    {
+      selectiveService: [
+        undefined,
+        'not-required',
+        'registered',
+        'required-unregistered',
+        'review',
+      ],
+      selectiveNonWillful: [undefined, 'cleared', 'barred', 'pending'],
+    },
+    {
+      oath: [
+        undefined,
+        'willing',
+        'affirmation',
+        'refuses',
+        'modified',
+        'disability-waiver',
+      ],
+      oathApproval: [undefined, 'cleared', 'barred', 'pending'],
+    },
+  ];
+  const combinations = (block: Values) =>
+    Object.entries(block).reduce<Record<string, unknown>[]>(
+      (made, [name, values]) =>
+        made.flatMap((answers) =>
+          values.map((value) => ({ ...answers, [name]: value })),
+        ),
+      [{}],
+    );
+  const statuses = (request: Parameters<typeof evaluateUnitedStatesFull>[0]) =>
+    evaluateUnitedStatesFull(request).columns[0].pathways[0].checks.map(
+      ({ id, status }) => [id, status] as const,
+    );
+  const changed: string[] = [];
+  const reached = new Map<string, Set<string>>();
+  for (const pathway of naturalizationPaths)
+    for (const block of blocks)
+      for (const answers of combinations(block)) {
+        const naturalization = structuredClone(
+          ready('passed').naturalization,
+        ) as Record<string, unknown>;
+        for (const [name, value] of Object.entries(answers)) {
+          const [group, inner] = name.split('.');
+          if (inner)
+            (naturalization[group] as Record<string, unknown>)[inner] = value;
+          else naturalization[group] = value;
+        }
+        const draft = {
+          ...ready('passed'),
+          pathway,
+          // Old enough to have had to register, young enough for it to count.
+          dateOfBirth: '2000-01-01',
+          military: { basis: 'hostilities' },
+          naturalization,
+        } as UsDraft;
+        const request = unitedStatesRequest(draft, 'en');
+        const shownOnly = statuses(request);
+        const whole = statuses({
+          ...request,
+          naturalization: draft.naturalization,
+        });
+        if (JSON.stringify(shownOnly) !== JSON.stringify(whole))
+          changed.push(`${pathway} ${JSON.stringify(answers)}`);
+        for (const [id, status] of whole)
+          reached.set(id, (reached.get(id) ?? new Set()).add(status));
+      }
+  expect(changed).toEqual([]);
+  // The combinations reach every outcome of the checks that read them.
+  for (const id of [
+    'US-C08-STATUTORY-GMC-BARS',
+    'US-C09-ATTACHMENT',
+    'US-C10-SELECTIVE-SERVICE',
+    'US-C12-OATH',
+  ])
+    expect([...reached.get(id)!].sort(), id).toEqual([
+      'MET',
+      'NOT_MET',
+      'UNKNOWN',
+    ]);
+});
+
+test('the crime group can be confirmed as having no records while nothing in it is answered', () => {
+  const confirm = (none: boolean): EditAction => ({
+    type: 'confirmNone',
+    id: crimeId,
+    none,
+  });
+  const group = (draft: UsDraft) => question(draft, 4, crimeId)!;
+  const blank = plain('US-NATURALIZATION');
+  expect(group(blank)).toMatchObject({
+    type: 'group',
+    canConfirmNone: true,
+    state: 'unanswered',
+  });
+  // Nothing to take back.
+  expect(edit(blank, confirm(false))).toBe(blank);
+  const none = edit(blank, confirm(true));
+  expect(none.naturalization).toEqual({
+    statutoryPeriodCrime: {
+      unclassifiedRecord: false,
+      cimtCount: 0,
+      convictionCount: 0,
+      confinementDays: 0,
+      controlledSubstance: 'none',
+      duiCount: 0,
+    },
+  });
+  expect(group(none)).toMatchObject({
+    canConfirmNone: true,
+    state: 'none',
+    children: [],
+  });
+  expect(edit(none, set(`${crimeId}-cimtCount`, 1))).toBe(none);
+  expect(edit(none, confirm(false))).not.toHaveProperty('naturalization');
+  const stored = machine.encodeStoredDraft(none);
+  expect(machine.decodeStoredDraft(stored, today)).toEqual({
+    status: 'intact',
+    draft: none,
+    dropped: [],
+  });
+  // With an answer showing, neither is taken.
+  const answered = edit(blank, set(`${crimeId}-duiCount`, 1));
+  expect(group(answered).state).toBe('answered');
+  for (const value of [true, false])
+    expect(edit(answered, confirm(value))).toBe(answered);
+  // Answers left from questions no longer asked do not count and are replaced.
+  const earlier = plain('US-NATURALIZATION', {
+    naturalization: {
+      statutoryPeriodCrime: {
+        cimtAgeAtOffense: 17,
+        cimtOffenseOrReleaseOn: '2010-01-01',
+      },
+    },
+  });
+  expect(group(earlier).state).toBe('unanswered');
+  expect(edit(earlier, confirm(false))).toBe(earlier);
+  const replaced = edit(earlier, confirm(true));
+  expect(replaced.naturalization).toEqual(none.naturalization);
+  expect(group(replaced).state).toBe('none');
+  // The record leaves nothing about crimes to confirm.
+  const { statutoryPeriodCrime, ...others } = ready('passed').naturalization!;
+  expect(statutoryPeriodCrime).toBeDefined();
+  const bars = (draft: UsDraft) =>
+    pathwayOf(draft).checks.find(({ id }) => id === 'US-C08-STATUTORY-GMC-BARS')
+      ?.status;
+  const unanswered = { ...ready('passed'), naturalization: others };
+  expect(bars(unanswered)).toBe('UNKNOWN');
+  expect(bars(edit(unanswered, confirm(true)))).toBe('MET');
+  // Only this group offers it.
+  expect(question(blank, 4, character('party'))).not.toHaveProperty(
+    'canConfirmNone',
+  );
+  expect(
+    question(
+      plain('US-FAMILY', { admission: { process: 'adjustment' } }),
+      12,
+      'us-admission-crime',
+    ),
+  ).not.toHaveProperty('canConfirmNone');
 });
 
 test('a filing date has every filing condition met and is checked on the day', () => {

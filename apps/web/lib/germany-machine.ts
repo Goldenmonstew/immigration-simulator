@@ -1149,8 +1149,9 @@ function cleanField(
       return isOption(field.options, value) ? value : read.reject(id);
     case 'nullable-date':
     case 'date':
+      // The questionnaire removes a cleared date, so a blank one is damage.
       return (value === null && field.type === 'nullable-date') ||
-        (typeof value === 'string' && (!value || validDate(value)))
+        (typeof value === 'string' && validDate(value))
         ? value
         : read.reject(id);
     case 'month':
@@ -1317,17 +1318,6 @@ function restoreGermanyDraft(
       ? { ...draft, routes: scope, scope: stored.scope as GermanyPathwayId[] }
       : draft;
   const earlier = earlierAnswers(stored);
-  const intact = decodeGermanyDraft(stored);
-  if (intact && (!scope || sameRoutes(intact.routes, scope)))
-    return {
-      status: earlier.dropped.length
-        ? 'partial'
-        : earlier.changed
-          ? 'migrated'
-          : 'intact',
-      draft: scoped(intact),
-      dropped: earlier.dropped,
-    };
   const read: Reader = {
     dropped: new Set(),
     reject(id) {
@@ -1348,6 +1338,27 @@ function restoreGermanyDraft(
     );
   }
   for (const id of earlier.dropped) read.reject(id);
+  // The types of every answer come first, hidden ones included: the strict
+  // read and the steps' checks rely on them.
+  const answers = cleanAnswers(
+    readEarlierAnswers(stored as never) as never,
+    read,
+  );
+  // At most answers to earlier wordings were dropped.
+  const intact =
+    read.dropped.size === earlier.dropped.length
+      ? decodeGermanyDraft(stored)
+      : undefined;
+  if (intact)
+    return {
+      status: earlier.dropped.length
+        ? 'partial'
+        : earlier.changed
+          ? 'migrated'
+          : 'intact',
+      draft: scoped(intact),
+      dropped: earlier.dropped,
+    };
   const draft = scoped({
     version: 1,
     ...(stored.answerFormat === 'explicit' && {
@@ -1357,7 +1368,7 @@ function restoreGermanyDraft(
     completed: stored.completed === true,
     simulationDate,
     routes,
-    ...cleanAnswers(readEarlierAnswers(stored as never) as never, read),
+    ...answers,
   });
   // A step the draft does not show reopens at the first; a finished draft
   // that fails a step reopens there.

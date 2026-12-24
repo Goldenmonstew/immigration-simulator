@@ -282,7 +282,7 @@ interface SourceView {
 
 - 结果只含草稿目标（或范围）内的路径。加拿大只有现行法一栏（`ca.current-law-2026-11`，`CURRENT_LAW`），规则集元数据来自 `lib/canada-rule-sets.ts`，与政策页的 changelog 分开存放。
 - `kind` 决定网页的分组徽标：只有 `requirement` 与 `time` 是缺口；费用是 `budget`，宣誓是 `afterApproval`，安排就业是 `alternative`，其余指引是 `information`。
-- 来源：`url` 已按定位解析到具体页面和 PDF 页码；官方地址失效时换成存档副本并给出 `officialUrl`，`kind: 'archive'`；登记为非政府机构发布的来源（`lib/sources.ts` 的 `secondarySources`）为 `secondary`。加拿大的来源都是官方来源。
+- 来源：`url` 已按定位解析到具体页面和 PDF 页码，登记为接口地址的 eCFR 换成同一日期的网页版并定位到条款；官方地址失效时换成存档副本并给出 `officialUrl`，`kind: 'archive'`；登记为非政府机构发布的来源（`lib/sources.ts` 的 `secondarySources`）为 `secondary`。加拿大的来源都是官方来源。
 - 短路：已是或可能按血统是加拿大公民时只有短路说明，没有栏，来源为 SRC-260 Citizenship Act s.3。
 
 ### 日期类型与回写
@@ -395,7 +395,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 
 | 情形 | `status` | `dropped` |
 |---|---|---|
-| 严格读取（`decodeGermanyDraft`）通过，没有旧版答案，范围与 `routes` 一致 | `intact` | 空 |
+| 每个答案的类型都对（含隐藏的），严格读取（`decodeGermanyDraft`）通过，没有旧版答案，范围与 `routes` 一致 | `intact` | 空 |
 | 没有版本号的旧时间线草稿，按 `migrateLegacyGermanyDraft` 换写 | `migrated`（换写后已完成却过不了现在校验而改回未完成时为 `partial`） | 空；旧迁移本来就略去读不了的行或数值，不逐项列出 |
 | 旧版生计题（`livelihoodConfirmed`）、§ 51 旧题（`noListedExpulsionInterest`）答"是"，换写为现在的题 | `migrated` | 空 |
 | 上述旧题答"否"，读作未答 | `partial` | `de-common-livelihoodAuthority`、`de-titles-<n>-noDisqualifyingExpulsionInterest` |
@@ -404,7 +404,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 | 有 `scope` 但 `routes` 与范围不一致 | `partial`，`routes` 改为范围 | `de-routes` |
 | 不是德国草稿、版本不认识、答案格式不认识、五段中有不是对象的、范围无效 | `unreadable` | 空 |
 
-- 一个组、列表或选项/数字列表，里面的内容全部被丢弃时回到未答，不会变成"确认没有"。宽松读取只保留问卷里有的题目；草稿不显示的步骤也一并读取，留作隐藏答案。
+- 一个组、列表或选项/数字列表，里面的内容全部被丢弃时回到未答，不会变成"确认没有"。宽松读取只保留问卷里有的题目；草稿不显示的步骤也一并读取，留作隐藏答案。先查每个答案的类型（隐藏的也查），再判断步骤与校验，因为它们要读这些答案。空字符串的日期算无效（问卷清空日期时去掉这一项，只有模拟日期存空字符串）。
 - 网页的分享链接与本机草稿仍用严格读取，严格读取不保留 `scope`。
 
 ## 8. 迁入其他国家时
@@ -840,6 +840,8 @@ App 三个模板建议的范围：
 - `choice`、`boolean` 都带 `blankLabel`（必填"请选择"，选填"不清楚／待确认"）。"已确认符合／已确认不符合／证据已提交，待审核"一类结论题也是 `choice`。
 - 共享类型的两处扩展：`Option` 可带 `description`（选路径时每条的说明，网页把这样的 `choice` 画成单选列表）；可为负的金额（雇主净收入、净流动资产）的 `number` 没有 `min`。App 的两个范围用不到这两处。
 - 评估日期清空时草稿存空字符串，算未答；其他答案清空即去掉。带替代值的日期、数字也一样：网页选了“填写日期”还没填的状态由页面自己记着，不写进草稿。
+- 入籍的品格一步（第 4 步）按答案展开追问：退党日期与年龄、党籍例外与职务、CIMT 刑期、合并刑期、大麻克数、酒驾推定、未登记是否有意、誓词获批，只在引擎会读到它时才问；入籍不读的几项（如 `cimtAgeAtOffense`、`rulingParty`、党籍豁免）不问，旧草稿里的留作隐藏答案。旧草稿里次数没填、追问已有答案的，引擎仍会用，所以照样显示；填了次数就按次数判断，清空这个答案就收起。结论与全部问出时相同。
+- 刑事记录组 `us-naturalization-statutoryPeriodCrime` 带 `canConfirmNone: true`（第 9.3 节）。`state` 为 `unanswered` 时 `confirmNone: true` 写入一份全部为"没有"的记录，组里只剩隐藏的旧答案时也照写并覆盖。草稿里正好是这份记录时 `state` 为 `none`、`children` 为空，`confirmNone: false` 清空整组。组里有显示着的答案时 `state` 为 `answered`，两种都不接受。
 - 加重重罪定罪日期 `us-naturalization-aggravatedFelonyConvictedOn` 是带 `alternatives` 的日期（没有、尚未分类）。`us-travel-admission-unlawfulDeparture`、`us-employment-investment-jobCreationPlan` 等带字面答案的组照第 9.3 节用 `switchGroup`。
 
 ### 12.4 结果与日期

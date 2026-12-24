@@ -248,8 +248,9 @@ function UnitedStatesQuestion({
   );
 }
 
-// A group's questions, or for a group with stated answers, the choice of one
-// of them or of entering the details.
+// A group's questions, after confirming there are none where it offers that,
+// or for a group with stated answers, the choice of one of them or of entering
+// the details.
 function GroupAnswers({
   question,
   errors,
@@ -263,7 +264,18 @@ function GroupAnswers({
       dispatch={dispatch}
     />
   );
-  if (!question.options) return nested;
+  if (!question.options)
+    return (
+      <>
+        {question.state === 'none' && <p>{t('us.form.noneConfirmed')}</p>}
+        {question.canConfirmNone && question.state !== 'answered' && (
+          <div className={form.field}>
+            <ConfirmNone question={question} dispatch={dispatch} />
+          </div>
+        )}
+        {nested}
+      </>
+    );
   const mode = question.value ?? '';
   return (
     <>
@@ -360,23 +372,31 @@ function Rows({
           {t('us.form.add')} · {label}
         </button>
         {!rows.length && (
-          <button
-            type="button"
-            className={form.copyRow}
-            onClick={() =>
-              dispatch({
-                type: 'confirmNone',
-                id,
-                none: question.state !== 'none',
-              })
-            }
-          >
-            {t(
-              question.state === 'none' ? 'us.form.reset' : 'us.form.noRecords',
-            )}
-          </button>
+          <ConfirmNone question={question} dispatch={dispatch} />
         )}
       </div>
     </>
+  );
+}
+
+// Confirms there is nothing to enter, or takes that back.
+function ConfirmNone({
+  question: { id, state },
+  dispatch,
+}: {
+  question: Question;
+  dispatch: Dispatch;
+}) {
+  const { t } = useTranslation();
+  return (
+    <button
+      type="button"
+      className={form.copyRow}
+      onClick={() =>
+        dispatch({ type: 'confirmNone', id, none: state !== 'none' })
+      }
+    >
+      {t(state === 'none' ? 'us.form.reset' : 'us.form.noRecords')}
+    </button>
   );
 }

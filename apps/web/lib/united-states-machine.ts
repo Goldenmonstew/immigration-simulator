@@ -455,6 +455,9 @@ const noneAnswer =
           ? write(undefined)
           : undefined;
 
+const sameRecord = (a: Answers, b: Answers) =>
+  JSON.stringify(sortedKeys(a)) === JSON.stringify(sortedKeys(b));
+
 function handle(ctx: Context, id: string, handlers: Handlers) {
   ctx.handlers?.set(id, handlers);
 }
@@ -725,19 +728,33 @@ function fieldQuestion(
     case 'group': {
       const details = isRecord(value) ? value : undefined;
       if (!field.alternatives) {
+        const { none } = field;
+        const confirmed = !!none && !!details && sameRecord(details, none);
         // Clearing every answer in a group removes it.
-        const children = recordQuestions(
-          ctx,
-          field.fields,
-          details ?? {},
-          id,
-          (next) => write(Object.keys(next).length ? next : undefined),
-        );
+        const children = confirmed
+          ? []
+          : recordQuestions(ctx, field.fields, details ?? {}, id, (next) =>
+              write(Object.keys(next).length ? next : undefined),
+            );
+        const state = confirmed ? 'none' : shownState(children);
+        // Answers no question shows do not count, and are replaced.
+        if (none)
+          handle(ctx, id, {
+            none: (confirm) =>
+              state === 'answered'
+                ? undefined
+                : confirm
+                  ? write({ ...none })
+                  : confirmed
+                    ? write(undefined)
+                    : undefined,
+          });
         return {
           ...question,
           type: 'group',
           children,
-          state: shownState(children),
+          ...(none && { canConfirmNone: true }),
+          state,
         };
       }
       // A stated answer, or the details (contract §9.3).

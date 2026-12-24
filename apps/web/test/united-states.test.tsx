@@ -615,6 +615,11 @@ test('the policy page lists every condition, United States sources only, under a
   expect(html).toContain('data-rule="US-C29-ABILITY-TO-PAY"');
   expect(html).toContain('data-source="SRC-315"');
   expect(html).not.toContain('undefined');
+  // eCFR links, the source list included, open web pages, not the XML.
+  expect(html).not.toContain('ecfr.gov/api/');
+  expect(html).toContain(
+    '>https://www.ecfr.gov/on/2026-11-19/title-8/part-316</a>',
+  );
 });
 
 const immigrantDraft = (
@@ -1307,6 +1312,30 @@ const failedEnglish: UsDraft = {
   },
   fees: { channel: 'paper', relief: 'none' },
 };
+
+test('the crime group offers “no records” until it is answered, then folds away (task 270)', () => {
+  const cimt = 'id="us-naturalization-statutoryPeriodCrime-cimtCount"';
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const page = (statutoryPeriodCrime?: object) =>
+      renderStep(
+        { ...naturalizationDraft, naturalization: { statutoryPeriodCrime } },
+        4,
+        locale,
+      );
+    const shows = (html: string) =>
+      (
+        ['us.form.noRecords', 'us.form.noneConfirmed', 'us.form.reset'] as const
+      ).map((key) => html.includes(`>${t(key, locale)}</`));
+    expect(shows(page())).toEqual([true, false, false]);
+    expect(page()).toContain(cimt);
+    const none: Record<string, unknown> = { ...noCrime };
+    delete none.combinedSentenceMonths;
+    expect(shows(page(none))).toEqual([false, true, true]);
+    expect(page(none)).not.toContain(cimt);
+    expect(shows(page({ cimtCount: 0 }))).toEqual([false, false, false]);
+    expect(page({ cimtCount: 0 })).toContain(cimt);
+  }
+});
 
 test('results show the approval stage and keep procedural notes out of the gaps (review96-1)', () => {
   const failed = pathwayOf(failedEnglish);
@@ -2956,7 +2985,21 @@ const blankContexts: Record<string, UsDraft> = {
       marriage: { filing: 'joint', spouseJoins: false, overseasOrders: true },
     },
   }),
-  spouse: finished({ pathway: 'US-SPOUSE' }),
+  spouse: finished({
+    pathway: 'US-SPOUSE',
+    // The answers that open the character step's follow-up questions.
+    naturalization: {
+      statutoryPeriodCrime: {
+        cimtCount: 1,
+        convictionCount: 2,
+        controlledSubstance: 'single-simple-cannabis',
+        duiCount: 2,
+      },
+      party: { membership: 'former', exception: 'law' },
+      selectiveService: 'required-unregistered',
+      oath: 'modified',
+    },
+  }),
   travel: finished({
     pathway: 'US-TRAVEL',
     travel: {
