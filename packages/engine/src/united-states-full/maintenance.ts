@@ -328,9 +328,6 @@ export function conditionChecks(
   const [zh, en] = interview
     ? (other ?? waivers)
     : withInterview(interview, other);
-  // A petition filed on time is not asked about orders abroad. Until the
-  // filing is chosen, it may still be a joint one.
-  const items = (a?.filing ?? 'joint') === 'joint' && !itemsListed;
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
@@ -353,15 +350,16 @@ export function conditionChecks(
       [
         ...s.marriageWaiver,
         ...(deployed ? s.deployedPetitioner : []),
-        ...(items ? v.i751OverseasItems.sources : []),
+        ...(itemsListed ? [] : v.i751OverseasItems.sources),
       ],
       'PD-274',
-      items
-        ? [
+      // Only a late joint petition is asked about orders abroad.
+      itemsListed
+        ? [zh, en]
+        : [
             `${zh}只有奉美军或联邦政府命令住在境外的人，递交时要多交两样：${overseasItems[0]}`,
             `${en} Only if you live abroad on U.S. military or federal government orders when you file, ${overseasItems[1]}`,
-          ]
-        : [zh, en],
+          ],
       checkStatus(filing),
     ),
   ];

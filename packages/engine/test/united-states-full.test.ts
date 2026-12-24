@@ -11765,7 +11765,7 @@ describe('orders abroad suspend the joint I-751 period (task 268)', () => {
     ];
   };
 
-  test('a joint petition on time or a filing not chosen yet gets the general note, others do not', () => {
+  test('every petition gets the general note unless the filing period lists the items', () => {
     const shown = [true, true, true];
     for (const on of [opens, closes])
       expect(general(late(on, { overseasOrders: undefined }))).toEqual(shown);
@@ -11777,10 +11777,20 @@ describe('orders abroad suspend the joint I-751 period (task 268)', () => {
       { finalRemovalOrder: true },
     ])
       expect(general(late(closes, answers))).toEqual(shown);
-    expect(general(late(closes, { filing: undefined }))).toEqual(shown);
     expect(general({ ...conditions, conditions: undefined })).toEqual(shown);
-    for (const filing of ['divorce', 'separate-child'] as const)
-      expect(general(late(closes, { filing }))).toEqual([false, false, false]);
+    // I-751 Instructions p5 (SRC-297) name everyone who lives abroad on orders.
+    for (const filing of [
+      undefined,
+      'separate-child',
+      'death',
+      'divorce',
+      'abuse',
+      'hardship',
+    ] as const)
+      for (const waiverBasis of [undefined, 'cleared'] as const)
+        expect(general(late(closes, { filing, waiverBasis })), filing).toEqual(
+          shown,
+        );
   });
 });
 
