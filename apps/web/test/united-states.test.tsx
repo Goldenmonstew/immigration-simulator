@@ -4879,6 +4879,14 @@ test('the gap summary names what to confirm about a posting (task 267)', () => {
   expect(missing(conditional, 'en')).toMatch(
     /^Confirm that conditional residence .* federal government orders\.$/,
   );
+  // Without the card type, that comes first (task 271).
+  const untyped = { ...conditional, conditional: undefined };
+  expect(missing(untyped, 'zh-CN')).toMatch(
+    /^请先选择绿卡类型：.*I-751.*暂停计算。$/,
+  );
+  expect(missing(untyped, 'en')).toMatch(
+    /^Choose the green card type first: .*I-751.* during the posting\)\.$/,
+  );
 });
 
 test.each([

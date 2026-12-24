@@ -5634,6 +5634,27 @@ test('consular family fees and optional employment premium processing', () => {
   expect(condition(m, 'C44-N336').explanation).toContain('USD 0');
 });
 
+test('renewal of an expiring card depends on its type', () => {
+  const replacement = (
+    conditional: UsFullRequest['conditional'],
+    simulationDate: string,
+  ) =>
+    condition(
+      {
+        ...t,
+        conditional,
+        simulationDate,
+        travel: { ...travel, cardExpiresOn: '2027-05-23' },
+      },
+      'C19-REPLACEMENT',
+    ).status;
+  // Six months before the card expires is 2026-11-23.
+  expect(replacement('none', '2026-11-23')).toBe('NOT_MET');
+  expect(replacement('marriage', '2026-11-23')).toBe('MET');
+  expect(replacement(undefined, '2026-11-23')).toBe('UNKNOWN');
+  expect(replacement(undefined, '2026-11-22')).toBe('MET');
+});
+
 test('replacement applies within six months and when the card is lost', () => {
   const expiry = { ...t, travel: { ...travel, cardExpiresOn: '2027-05-23' } };
   expect(
@@ -11409,7 +11430,10 @@ describe('returning on U.S. government orders (task 267)', () => {
     ['marriage', undefined, 'UNKNOWN'],
     ['marriage', true, 'MET'],
     ['none', false, 'MET'],
-    [undefined, false, 'MET'],
+    // A card whose type is not given may be conditional.
+    [undefined, false, 'UNKNOWN'],
+    [undefined, undefined, 'UNKNOWN'],
+    [undefined, true, 'MET'],
   ] as const)(
     'a %s green card valid on return %s, after a year on orders, is %s',
     (conditional, documentValidAtReturn, status) => {
