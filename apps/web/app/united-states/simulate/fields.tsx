@@ -1,74 +1,55 @@
 'use client';
 
 import { useState } from 'react';
-import { usParoleAdjustmentReturnAnswer } from '@uk-immigration/engine';
-import { Field } from '../../simulate/field';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import type { UsAnswers, UsField } from '../../../lib/united-states-fields';
-import { isRequired, usMonth } from '../../../lib/united-states-draft';
+import { MAX_DATE } from '../../../lib/dates';
+import type { EditAction, Question } from '../../../lib/machine';
+import { usMonth } from '../../../lib/united-states-draft';
+import { Field } from '../../simulate/field';
 import form from '../../simulate/form.module.css';
 import site from '../../site.module.css';
-import { MAX_DATE } from '../../../lib/dates';
 
-type Answers = Record<string, unknown>;
+// Renders the questions the United States machine returns
+// (lib/united-states-machine.ts) and hands every edit back to it as an
+// action.
 
-export function updateAnswer(record: Answers, name: string, value: unknown) {
-  const next = { ...record, [name]: value };
-  if (value === undefined) delete next[name];
-  if (name === 'paroleAdjustmentReturn') {
-    if (value === undefined) delete next.paroleAdjustmentReturnOn;
-    else next.paroleAdjustmentReturnOn = record.paroleGrantedOn;
-  }
-  return next;
+type Errors = Record<string, TranslationKey>;
+type Dispatch = (action: EditAction) => void;
+
+interface Props {
+  errors: Errors;
+  dispatch: Dispatch;
 }
 
-interface FieldsProps {
-  fields: UsField[];
-  values: Answers;
-  prefix: string;
-  draft: UsAnswers;
-  errors: Record<string, TranslationKey>;
-  change: (name: string, value: unknown) => void;
+export function UnitedStatesQuestions({
+  questions,
+  ...props
+}: Props & { questions: Question[] }) {
+  return questions.map((question) => (
+    <UnitedStatesQuestion key={question.id} question={question} {...props} />
+  ));
 }
 
-export function UsFields(props: FieldsProps) {
-  return props.fields
-    .filter(
-      (field) =>
-        !field.when || field.when({ draft: props.draft, record: props.values }),
-    )
-    .map((field) => <Question key={field.name} {...props} field={field} />);
-}
-
-const isRecord = (value: unknown): value is Answers =>
-  !!value && typeof value === 'object' && !Array.isArray(value);
-
-function Question({
-  field,
-  values,
-  prefix,
-  draft,
+function UnitedStatesQuestion({
+  question,
   errors,
-  change,
-}: FieldsProps & { field: UsField }) {
+  dispatch,
+}: Props & { question: Question }) {
   const { t } = useTranslation();
   // A browser without month inputs shows a month question as a text box.
   // What is typed there stays in the field; the answer is the month once it
   // is whole, and unanswered until then.
   const [typedMonth, setTypedMonth] = useState<string>();
-  const id = prefix + '-' + field.name;
-  const value =
-    field.name === 'paroleAdjustmentReturn'
-      ? usParoleAdjustmentReturnAnswer(draft)
-      : values[field.name];
-  const set = (next: unknown) => change(field.name, next);
-  const required = isRequired(field, draft);
-  const label = t(`us.field.${field.label}`) + (required ? ' *' : '');
-  const hint = field.hint && t(`us.hint.${field.hint}`);
-  const option = (name: string) => t(`us.option.${name}` as TranslationKey);
+  // "Enter a date" or "Enter a number" chosen before anything is entered.
+  const [entering, setEntering] = useState(false);
+  const { id, hint } = question;
+  const label = question.label + (question.required ? ' *' : '');
+  const set = (value: string | null) => dispatch({ type: 'set', id, value });
   const typing =
-    field.type === 'month' && value === undefined ? typedMonth : undefined;
+    question.type === 'month' && question.value === undefined
+      ? typedMonth
+      : undefined;
   // The field's error, shown beside it and announced with its control. A
   // month left as partial text still notes the format when submitted
   // unanswered; any other message comes first.
@@ -85,22 +66,17 @@ function Question({
     'aria-invalid': error ? (true as const) : undefined,
     'aria-describedby': describedBy,
   };
-  const alternative =
-    typeof value === 'string' && field.alternatives?.includes(value as never)
-      ? value
-      : undefined;
 
-  if (field.type === 'group' || field.type === 'list' || field.type === 'dates')
+  if (question.type === 'group' || question.type === 'list') {
+    const group = question.type === 'group';
     return (
       <fieldset
         id={id}
         tabIndex={-1}
-        className={field.type === 'group' ? form.entry : form.fieldset}
+        className={group ? form.entry : form.fieldset}
         aria-describedby={describedBy}
       >
-        <legend className={field.type === 'group' ? undefined : form.legend}>
-          {label}
-        </legend>
+        <legend className={group ? undefined : form.legend}>{label}</legend>
         {hint && (
           <p id={id + '-hint'} className={form.hint}>
             {hint}
@@ -111,30 +87,24 @@ function Question({
             {t(errors[id])}
           </p>
         )}
-        {field.type === 'group' ? (
+        {group ? (
           <GroupAnswers
-            field={field}
-            value={value}
-            alternative={alternative}
-            id={id}
-            draft={draft}
+            question={question}
             errors={errors}
-            set={set}
+            dispatch={dispatch}
           />
         ) : (
-          <Rows
-            field={field}
-            value={value}
-            id={id}
-            draft={draft}
-            errors={errors}
-            set={set}
-          />
+          <Rows question={question} errors={errors} dispatch={dispatch} />
         )}
       </fieldset>
     );
+  }
 
-  if (field.type === 'choice' && field.radio)
+  // The pathways, each with its description.
+  if (
+    question.type === 'choice' &&
+    question.options.some(({ description }) => description)
+  )
     return (
       <fieldset
         id={id}
@@ -155,21 +125,18 @@ function Question({
           </p>
         )}
         <div className={form.checkboxes}>
-          {field.options.map((name) => (
-            <label key={name}>
+          {question.options.map((option) => (
+            <label key={option.value}>
               <input
                 type="radio"
-                id={id + '-' + name}
+                id={id + '-' + option.value}
                 name={id}
-                checked={value === name}
-                onChange={() => set(name)}
+                checked={question.value === option.value}
+                onChange={() => set(option.value)}
               />
               <span>
-                {option(name)}
-                <span className={site.muted}>
-                  {' '}
-                  {t(`us.option.${name}.desc` as TranslationKey)}
-                </span>
+                {option.label}
+                <span className={site.muted}> {option.description}</span>
               </span>
             </label>
           ))}
@@ -177,99 +144,65 @@ function Question({
       </fieldset>
     );
 
-  if (
-    field.type === 'boolean' ||
-    field.type === 'choice' ||
-    field.type === 'review'
-  ) {
-    const options: [string, string][] =
-      field.type === 'choice'
-        ? field.options.map((name) => [
-            name,
-            option(field.labels?.[name] ?? name),
-          ])
-        : field.type === 'review'
-          ? [
-              ...(['cleared', 'barred', 'pending'] as const).map(
-                (name) => [name, t(`us.review.${name}`)] as [string, string],
-              ),
-              ...(field.alternatives ?? []).map(
-                (name) => [name, option(name)] as [string, string],
-              ),
-            ]
-          : [
-              ['yes', t('form.yes')],
-              ['no', t('form.no')],
-            ];
-    const selected =
-      value === true ? 'yes' : value === false ? 'no' : String(value ?? '');
+  if (question.type === 'boolean' || question.type === 'choice')
     return (
       <Field id={id} label={label} hint={hint} error={errors[id]}>
         <select
           {...control}
-          value={selected}
-          onChange={(event) => {
-            const answer = event.target.value;
-            set(
-              answer === ''
-                ? undefined
-                : field.type === 'boolean'
-                  ? answer === 'yes'
-                  : answer,
-            );
-          }}
+          value={question.value ?? ''}
+          onChange={(event) => set(event.target.value || null)}
         >
-          <option value="">
-            {t(required ? 'us.form.choose' : 'us.form.unknown')}
-          </option>
-          {options.map(([name, text]) => (
-            <option key={name} value={name}>
-              {text}
+          <option value="">{question.blankLabel}</option>
+          {question.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
         </select>
       </Field>
     );
-  }
 
-  const isNumber = field.type === 'number' || field.type === 'integer';
+  if (
+    question.type !== 'date' &&
+    question.type !== 'number' &&
+    question.type !== 'month' &&
+    question.type !== 'text'
+  )
+    return null;
+  const isNumber = question.type === 'number';
+  const alternatives = 'alternatives' in question ? question.alternatives : [];
+  const alternative = alternatives?.find(
+    (option) => option.value === question.value,
+  )?.value;
   const input = (
     <input
       {...control}
-      type={
-        isNumber
-          ? 'number'
-          : field.type === 'month'
-            ? 'month'
-            : field.type === 'text'
-              ? 'text'
-              : 'date'
-      }
-      min={isNumber && !field.signed ? 0 : undefined}
+      type={question.type}
+      min={isNumber ? question.min : undefined}
       max={
-        isNumber || field.type === 'text'
-          ? undefined
-          : field.type === 'month'
+        question.type === 'date'
+          ? question.max
+          : question.type === 'month'
             ? MAX_DATE.slice(0, 7)
-            : MAX_DATE
+            : undefined
       }
-      step={isNumber ? (field.type === 'number' ? 'any' : 1) : undefined}
-      value={alternative ? '' : (typing ?? String(value ?? ''))}
+      step={isNumber ? (question.integer ? 1 : 'any') : undefined}
+      value={alternative ? '' : (typing ?? String(question.value ?? ''))}
       onChange={(event) => {
         const text = event.target.value;
-        if (field.type === 'month') {
+        if (question.type === 'month') {
           const whole = text === '' || usMonth.test(text);
           setTypedMonth(whole ? undefined : text);
           // Text that is not yet a month leaves the question unanswered.
-          if (!whole) return set(undefined);
+          if (!whole) return set(null);
         }
-        if (field.alternatives)
-          set(isNumber && text !== '' ? Number(text) : text);
-        else set(text === '' ? undefined : isNumber ? Number(text) : text);
+        // A saved date or number emptied to type another keeps its box.
+        if (alternatives?.length) setEntering(true);
+        set(text || null);
       }}
     />
   );
-  if (!field.alternatives)
+  if (!alternatives?.length)
     return (
       <Field id={id} label={label} hint={hint} error={error}>
         {input}
@@ -277,7 +210,13 @@ function Question({
     );
   // A date or amount can be replaced by a stated alternative, such as none.
   // The label names the entered value, or the choice until one is entered.
-  const mode = value === undefined ? '' : (alternative ?? 'entered');
+  // An older draft may hold a blank entry, which the step reports.
+  const mode =
+    question.value === undefined
+      ? entering || errors[id] === 'us.error.entered'
+        ? 'entered'
+        : ''
+      : (alternative ?? 'entered');
   const entered = mode === 'entered';
   return (
     <Field id={id} label={label} hint={hint} error={errors[id]}>
@@ -289,16 +228,18 @@ function Question({
         value={mode}
         onChange={(event) => {
           const answer = event.target.value;
-          set(answer === '' ? undefined : answer === 'entered' ? '' : answer);
+          setEntering(answer === 'entered');
+          if (answer !== 'entered') set(answer || null);
+          else if (alternative) set(null);
         }}
       >
         <option value="">{t('us.form.unknown')}</option>
         <option value="entered">
           {t(isNumber ? 'us.form.enterNumber' : 'us.form.enterDate')}
         </option>
-        {field.alternatives.map((name) => (
-          <option key={name} value={name}>
-            {option(name)}
+        {alternatives.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
           </option>
         ))}
       </select>
@@ -307,59 +248,44 @@ function Question({
   );
 }
 
+// A group's questions, or for a group with stated answers, the choice of one
+// of them or of entering the details.
 function GroupAnswers({
-  field,
-  value,
-  alternative,
-  id,
-  draft,
+  question,
   errors,
-  set,
-}: {
-  field: Extract<UsField, { type: 'group' | 'list' }>;
-  value: unknown;
-  alternative?: string;
-  id: string;
-  draft: UsAnswers;
-  errors: Record<string, TranslationKey>;
-  set: (value: unknown) => void;
-}) {
+  dispatch,
+}: Props & { question: Extract<Question, { type: 'group' }> }) {
   const { t } = useTranslation();
-  const record = isRecord(value) ? value : {};
   const nested = (
-    <UsFields
-      fields={field.fields}
-      values={record}
-      prefix={id}
-      draft={draft}
+    <UnitedStatesQuestions
+      questions={question.children}
       errors={errors}
-      change={(name, answer) => {
-        const next = updateAnswer(record, name, answer);
-        set(Object.keys(next).length ? next : undefined);
-      }}
+      dispatch={dispatch}
     />
   );
-  if (!field.alternatives) return nested;
-  const mode = value === undefined ? '' : (alternative ?? 'details');
+  if (!question.options) return nested;
+  const mode = question.value ?? '';
   return (
     <>
       <div className={form.field}>
         <select
-          id={id + '-mode'}
-          aria-label={t(`us.field.${field.label}`)}
+          id={question.id + '-mode'}
+          aria-label={question.label}
           value={mode}
-          onChange={(event) => {
-            const answer = event.target.value;
-            set(answer === '' ? undefined : answer === 'details' ? {} : answer);
-          }}
+          onChange={(event) =>
+            dispatch({
+              type: 'switchGroup',
+              id: question.id,
+              option: event.target.value || null,
+            })
+          }
         >
           <option value="">{t('us.form.unknown')}</option>
-          {field.alternatives.map((name) => (
-            <option key={name} value={name}>
-              {t(`us.option.${name}` as TranslationKey)}
+          {question.options.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
             </option>
           ))}
-          <option value="details">{t('us.form.enterDetails')}</option>
         </select>
       </div>
       {mode === 'details' && nested}
@@ -368,34 +294,18 @@ function GroupAnswers({
 }
 
 function Rows({
-  field,
-  value,
-  id,
-  draft,
+  question,
   errors,
-  set,
-}: {
-  field: UsField;
-  value: unknown;
-  id: string;
-  draft: UsAnswers;
-  errors: Record<string, TranslationKey>;
-  set: (value: unknown) => void;
-}) {
+  dispatch,
+}: Props & { question: Extract<Question, { type: 'list' }> }) {
   const { t } = useTranslation();
-  const rows = Array.isArray(value) ? (value as unknown[]) : [];
-  const label = t(`us.field.${field.label}`);
-  const replace = (index: number, row: unknown) =>
-    set(rows.map((old, i) => (i === index ? row : old)));
-  // Removing the last row returns to an unanswered list, not "none".
-  const remove = (index: number) =>
-    set(rows.length === 1 ? undefined : rows.filter((_, i) => i !== index));
-  const removeButton = (index: number) => (
+  const { id, rows, label } = question;
+  const removeButton = (row: Question) => (
     <button
       type="button"
       className={form.remove}
-      aria-label={`${t('us.form.remove')} ${label} ${index + 1}`}
-      onClick={() => remove(index)}
+      aria-label={`${t('us.form.remove')} ${row.label}`}
+      onClick={() => dispatch({ type: 'removeRow', id: row.id })}
     >
       {t('us.form.remove')}
     </button>
@@ -406,56 +316,46 @@ function Rows({
   return (
     <>
       {rows.map((row, index) =>
-        field.type === 'list' ? (
+        row.type === 'group' ? (
           <fieldset key={rowKey(index)} className={form.entry}>
             <legend>
               {label} {index + 1}
             </legend>
-            <UsFields
-              fields={field.fields}
-              values={isRecord(row) ? row : {}}
-              prefix={id + '-' + index}
-              draft={draft}
+            <UnitedStatesQuestions
+              questions={row.children}
               errors={errors}
-              change={(name, answer) =>
-                replace(
-                  index,
-                  updateAnswer(isRecord(row) ? row : {}, name, answer),
-                )
-              }
+              dispatch={dispatch}
             />
-            {removeButton(index)}
+            {removeButton(row)}
           </fieldset>
         ) : (
           <Field
             key={rowKey(index)}
-            id={id + '-' + index}
-            label={`${label} ${index + 1}`}
-            error={errors[id + '-' + index]}
+            id={row.id}
+            label={row.label}
+            error={errors[row.id]}
           >
             <input
-              id={id + '-' + index}
+              id={row.id}
               type="date"
-              aria-invalid={errors[id + '-' + index] ? true : undefined}
-              aria-describedby={
-                errors[id + '-' + index] ? `${id}-${index}-error` : undefined
+              aria-invalid={errors[row.id] ? true : undefined}
+              aria-describedby={errors[row.id] ? `${row.id}-error` : undefined}
+              value={String(('value' in row && row.value) || '')}
+              onChange={(event) =>
+                dispatch({ type: 'set', id: row.id, value: event.target.value })
               }
-              value={String(row ?? '')}
-              onChange={(event) => replace(index, event.target.value)}
               max={MAX_DATE}
             />
-            {removeButton(index)}
+            {removeButton(row)}
           </Field>
         ),
       )}
-      {Array.isArray(value) && !rows.length && (
-        <p>{t('us.form.noneConfirmed')}</p>
-      )}
+      {question.state === 'none' && <p>{t('us.form.noneConfirmed')}</p>}
       <div className={site.actions}>
         <button
           type="button"
           className={site.secondary}
-          onClick={() => set([...rows, field.type === 'list' ? {} : ''])}
+          onClick={() => dispatch({ type: 'addRow', id })}
         >
           {t('us.form.add')} · {label}
         </button>
@@ -463,9 +363,17 @@ function Rows({
           <button
             type="button"
             className={form.copyRow}
-            onClick={() => set(value === undefined ? [] : undefined)}
+            onClick={() =>
+              dispatch({
+                type: 'confirmNone',
+                id,
+                none: question.state !== 'none',
+              })
+            }
           >
-            {t(value === undefined ? 'us.form.noRecords' : 'us.form.reset')}
+            {t(
+              question.state === 'none' ? 'us.form.reset' : 'us.form.noRecords',
+            )}
           </button>
         )}
       </div>

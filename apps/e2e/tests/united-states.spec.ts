@@ -227,6 +227,13 @@ test('English mobile naturalization lists open requirements, links to the Englis
       exact: true,
     }),
   ).toBeVisible();
+  // The time requirements alone still give a date: 90 days before five years
+  // of permanent residence.
+  await expect(
+    result
+      .getByText(en['country.timeDate'], { exact: true })
+      .locator('xpath=following-sibling::dd[1]'),
+  ).toHaveText('2026-12-01');
   await expect(
     result
       .locator('[data-status="UNKNOWN"]')
