@@ -846,8 +846,8 @@ interface TestScore {
   confirmed?: number;
   /** What an unconfirmed English test, nomination or priority skills could add. */
   possible: number;
-  /** Partner points an invitation may count beyond those confirmed. */
-  partnerLost: number;
+  /** The partner points counted in it. */
+  partner: number;
   pass: Finding;
   passPending: string[];
   invitedPending: string[];
@@ -903,9 +903,7 @@ function currentTest(
   return {
     confirmed: score,
     possible,
-    partnerLost: partner
-      ? scale.partner.singleOrAustralian - scale.partner[partner]
-      : 0,
+    partner: partner ? scale.partner[partner] : 0,
     pass,
     passPending: pendingNominationPoints ? ['PD-211'] : [],
     invitedPending: [],
@@ -1002,9 +1000,7 @@ function newTest(
   return {
     confirmed: score,
     possible,
-    partnerLost:
-      scale2027.partner.singleOrAustralian -
-      (partnerPoints2027(p?.partnerAtInvitation) ?? 0),
+    partner: partnerPoints2027(p?.partnerAtInvitation) ?? 0,
     pass: fails ? false : undefined,
     passPending: ['PD-665', ...pending],
     invitedPending: pending,
@@ -1134,19 +1130,30 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
           'Confirm the score specified on the written invitation.',
         ]
       : test.invitedText(required);
-  // 189.224(1A)–(1B), 190.214(1A)–(1B): the Minister may excuse a shortfall
-  // that comes from partner points lost with a change of relationship.
-  const lost = written?.partnerPointsLost ? test.partnerLost : 0;
-  const partnerShortfall = invited === false && lost > 0;
-  if (partnerShortfall) {
-    if (meetsScore(test.confirmed, test.possible + lost, required) !== false) {
-      invited = undefined;
-      invitedZh = `与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${lost} 分），部长可以不要求达到邀请分数，但没有义务考虑。及格分仍须达到。 ${invitedZh}`;
-      invitedEn = `The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}), so the Minister may waive the invited score but does not have to consider it. The pass mark must still be met. ${invitedEn}`;
-    } else {
-      invitedZh += ` 差额超过获邀后不再适用的伴侣加分（最多 ${lost} 分），仍须达到邀请分数。`;
-      invitedEn += ` The shortfall exceeds the partner points that no longer apply after the invitation (up to ${lost}), so the invited score must still be met.`;
-    }
+  // 189.224(1A)–(1B), 190.214(1A)–(1B): once a change of relationship ends the
+  // partner points in the invited score, that score is not required at all, but
+  // the Minister does not have to consider it. Only the Explanatory Statement
+  // ties this to the shortfall the change caused (PD-669).
+  const partnerChanged = invited === false && written?.partnerPointsLost;
+  if (partnerChanged) {
+    // The invited score counted them under the test of the invitation day.
+    const { singleOrAustralian: most } = (
+      written.issued < reform.newTestFrom ? scale : scale2027
+    ).partner;
+    const lost = Math.max(0, most - test.partner);
+    const [zh, en] =
+      meetsScore(test.confirmed, test.possible + lost, required) === false
+        ? [
+            `部长可以不要求达到邀请分数，但没有义务考虑：邀请分数里的伴侣加分因关系变化不再适用时，条文没有限定差额。Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${lost} 分）。`,
+            `The Minister may waive the invited score but does not have to consider it: once a change of relationship ends the partner points in that score, the regulations set no limit on the shortfall. The Explanatory Statement speaks only of a shortfall caused by that change, and this one exceeds those points (up to ${lost}).`,
+          ]
+        : [
+            `与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${lost} 分），部长可以不要求达到邀请分数，但没有义务考虑。`,
+            `The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}), so the Minister may waive the invited score but does not have to consider it.`,
+          ];
+    invited = undefined;
+    invitedZh = `${zh}及格分仍须达到。 ${invitedZh}`;
+    invitedEn = `${en} The pass mark must still be met. ${invitedEn}`;
   }
   const invitedCheck = check(
     id + '-invited-score',
@@ -1157,15 +1164,21 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
     invitedEn,
     'SRC-200',
     state ? 'vol 2 cl 190.214(1)' : 'vol 2 cl 189.224(1)',
-    partnerShortfall ? 'PD-669' : test.invitedPending,
+    partnerChanged ? 'PD-669' : test.invitedPending,
   );
-  if (partnerShortfall)
-    invitedCheck.sources.push({
-      srcId: 'SRC-680',
-      locator: state
-        ? 'F2026L01742 Sch 1 item 18 (190.214(1)–(1B))'
-        : 'F2026L01742 Sch 1 item 13 (189.224(1)–(1B))',
-    });
+  if (partnerChanged)
+    invitedCheck.sources.push(
+      {
+        srcId: 'SRC-680',
+        locator: state
+          ? 'F2026L01742 Sch 1 item 18 (190.214(1)–(1B))'
+          : 'F2026L01742 Sch 1 item 13 (189.224(1)–(1B))',
+      },
+      {
+        srcId: 'SRC-680',
+        locator: 'F2026L01742 ES, Background; Items 13, 18',
+      },
+    );
   const checks = [
     invitationCheck(id, r, invitation),
     check(
