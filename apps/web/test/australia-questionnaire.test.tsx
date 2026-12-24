@@ -880,6 +880,63 @@ test('the "basis unknown" label appears only in the 8503 questions, not in the p
   expect(police.split('</select>')[0]).not.toContain(unspecified);
 });
 
+// These questions share option values with others whose texts do not fit them.
+test.each([
+  [
+    'zh-CN',
+    '不在这两份清单',
+    '审查结论不利',
+    '有欠款，没有还款安排',
+    '其他国家或地区 / 无合资格免考护照',
+    '认定存在违规担保利益交换且未获忽略',
+    '已被要求但尚未完成或未提供',
+  ],
+  [
+    'en',
+    'On neither list',
+    'Adverse assessment',
+    'Outstanding, no arrangement',
+    'Other country / no exempt passport held',
+    'Adverse sponsorship benefit conduct found and not disregarded',
+    'Requested but not yet completed',
+  ],
+] as const)(
+  'the occupation list, clearance and debt options have their own texts (%s)',
+  (
+    locale,
+    unlisted,
+    adverse,
+    debt,
+    otherPassport,
+    sponsorshipConduct,
+    notCompleted,
+  ) => {
+    const option = (step: number, id: string, value: string) =>
+      form({ ...au.createDraft(), step }, undefined, {}, locale)
+        .split(`id="au-${id}"`)[1]
+        .split('</select>')[0]
+        .match(new RegExp(`<option value="${value}">([^<]*)<`))?.[1];
+    expect(option(3, 'skills-occupationList', 'other')).toBe(unlisted);
+    for (const field of ['securityAndForeignPolicy', 'criticalTechnology'])
+      expect(option(6, `publicInterest-${field}`, 'adverse'), field).toBe(
+        adverse,
+      );
+    expect(option(6, 'publicInterest-commonwealthDebt', 'outstanding')).toBe(
+      debt,
+    );
+    // The questions the shared texts were written for keep them.
+    expect(option(1, 'english-passport', 'other')).toBe(otherPassport);
+    expect(option(2, 'employer-sponsorshipConduct', 'adverse')).toBe(
+      sponsorshipConduct,
+    );
+    for (const [step, id] of [
+      [2, 'employer-trtSkillsDemonstration'],
+      [6, 'publicInterest-policeDocuments'],
+    ] as const)
+      expect(option(step, id, 'outstanding'), id).toBe(notCompleted);
+  },
+);
+
 test.each(['zh-CN', 'en'] as const)(
   'the questionnaire renders all reg 1.03 passport countries in %s (review150-2)',
   (locale) => {

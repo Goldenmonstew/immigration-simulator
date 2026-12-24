@@ -556,6 +556,7 @@ export const auFormZh = {
 
   'au.option.MLTSSL': '中长期战略技能清单（MLTSSL）',
   'au.option.STSOL': '短期技能职业清单（STSOL）',
+  'au.option.not-listed': '不在这两份清单',
   'au.option.active': '已获正式提名且仍有效',
   'au.option.diplomaTradeOrAssessed':
     '澳大利亚文凭 / 技工资格或职评认可学历（10 分）',
@@ -633,8 +634,10 @@ export const auFormZh = {
   'au.option.statutory-failure': '触发法定未通过品格测试情形且无有利决定',
   'au.option.favourable-decision': '虽有记录但已获部长或代表作出有利品格决定',
   'au.option.supplied': '已按要求提交全部警方证明与表格',
+  'au.option.adverse-assessment': '审查结论不利',
   'au.option.sensitive-field': '涉及敏感或关键技术领域，待主管机关评估',
   'au.option.arranged': '有欠款但已达成获认可的还款安排',
+  'au.option.debt-outstanding': '有欠款，没有还款安排',
   'au.option.granted': '已获批准 / 已获正式支持或豁免',
   'au.option.maintained': '一直按规定维持合资格医疗保险',
   'au.option.not-applicable': '所持前签无 8501 医疗保险条件',
@@ -1306,6 +1309,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
 
   'au.option.MLTSSL': 'Medium and Long-term Strategic Skills List (MLTSSL)',
   'au.option.STSOL': 'Short-term Skilled Occupation List (STSOL)',
+  'au.option.not-listed': 'On neither list',
   'au.option.active': 'Formal nomination active and not withdrawn',
   'au.option.diplomaTradeOrAssessed':
     'Australian diploma / trade qualification or assessed award (10 points)',
@@ -1410,9 +1414,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.favourable-decision':
     'Favourable ministerial or delegate character decision granted',
   'au.option.supplied': 'All requested police certificates and forms supplied',
+  'au.option.adverse-assessment': 'Adverse assessment',
   'au.option.sensitive-field':
     'Sensitive or critical technology field awaiting assessment',
   'au.option.arranged': 'Debt subject to an accepted repayment arrangement',
+  'au.option.debt-outstanding': 'Outstanding, no arrangement',
   'au.option.granted': 'Support or waiver formally granted',
   'au.option.maintained': 'Adequate health insurance maintained throughout',
   'au.option.not-applicable': 'Condition 8501 did not apply to prior visas',

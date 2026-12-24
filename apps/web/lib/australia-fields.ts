@@ -555,7 +555,11 @@ export const skillsFields: AustraliaField[] = [
     invitationUnion('AU-189-PT', 'invitation189'),
     invitationUnion('AU-190', 'invitation190'),
   ]),
-  choice('occupationList', ['MLTSSL', 'STSOL', 'other']),
+  {
+    ...choice('occupationList', ['MLTSSL', 'STSOL', 'other']),
+    // The shared "other" option is a passport country.
+    labels: { other: 'not-listed' },
+  },
   group('occupationInInvitation', [
     { ...bool('occupationInInvitation189'), name: 'AU-189-PT' },
     { ...bool('occupationInInvitation190'), name: 'AU-190' },
@@ -864,14 +868,25 @@ export const publicInterestFields: AustraliaField[] = [
     'waiver-pending',
     'waived',
   ]),
-  choice('securityAndForeignPolicy', ['cleared', 'adverse', 'pending']),
-  choice('criticalTechnology', [
-    'cleared',
-    'adverse',
-    'pending',
-    'sensitive-field',
-  ]),
-  choice('commonwealthDebt', ['none', 'arranged', 'outstanding']),
+  // The shared "adverse" option is a finding on sponsorship benefits, and the
+  // shared "outstanding" one is evidence still to be supplied.
+  {
+    ...choice('securityAndForeignPolicy', ['cleared', 'adverse', 'pending']),
+    labels: { adverse: 'adverse-assessment' },
+  },
+  {
+    ...choice('criticalTechnology', [
+      'cleared',
+      'adverse',
+      'pending',
+      'sensitive-field',
+    ]),
+    labels: { adverse: 'adverse-assessment' },
+  },
+  {
+    ...choice('commonwealthDebt', ['none', 'arranged', 'outstanding']),
+    labels: { outstanding: 'debt-outstanding' },
+  },
   bool('valuesSigned'),
   bool('noOtherApplicantOfValuesAge'),
   bool('childInterestsSatisfied'),

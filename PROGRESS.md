@@ -3275,3 +3275,9 @@
 | 4300 | 本机草稿里答案的形状坏了（如德国 `mobility.titles` 不是列表）时，按"本机保存的草稿无法读取"处理，不再当成存储不可用。解码与恢复合到共用的 `restoreDraft`，抛错就算内容读不了，本机草稿与已保存情景都走这里，12 国一起生效。原来问卷一打开，空白问卷就把原草稿覆盖了；现在留到用户编辑，结果页、对比页与进度页也会说明读不了。存储真的不能用时提示不变 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` |
 | 4301 | 加拿大英文、澳大利亚中英文的按钮统一为"确认没有记录 / Confirm there are none"，与 App 的开关一致。提到这个按钮的提示（加拿大出境记录，澳大利亚 186 提名与访客签证申请日）和点后的状态句一起改，测试核对提示里写的就是按钮名 | `apps/web/i18n/countries/{canada,australia-form}.ts`、`apps/web/test/{canada,australia}-machine.test.ts`、`PROGRESS.md` |
 | 4302 | 任务 272 报告（草稿损坏时的实际后果与各读取入口清单、按钮叫法对照、逐项换坏值的新旧对照） | `docs/tasks/reports/272-draft-notice-wording.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 274
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4320 | 澳大利亚三处选项文字配错：法定职业清单的 `other` 显示成护照国别那一句，安全与制裁审查、关键技术审查的 `adverse` 显示成担保利益交换的结论，联邦欠款的 `outstanding` 显示成"已被要求但尚未完成"。用现有的 `labels` 另配"不在这两份清单 / On neither list"、"审查结论不利 / Adverse assessment"、"有欠款，没有还款安排 / Outstanding, no arrangement"，原来那几题的文字不动。这些文字只经状态机显示（网页与 App 都用它），政策页与 what-if 不显示这几项。判断不变 | `apps/web/lib/australia-fields.ts`、`apps/web/i18n/countries/australia-form.ts`、`apps/web/test/australia-questionnaire.test.tsx`、`PROGRESS.md` |
