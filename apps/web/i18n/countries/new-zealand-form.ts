@@ -674,7 +674,8 @@ export const nzFormZh = {
   'nz.o.work.transport': '运输',
   'nz.o.work.high-pay': '高薪工作',
   'nz.o.visa.work': '工作签证',
-  'nz.o.visa.critical-purpose-work': '关键用途工作签证',
+  'nz.o.visa.critical-purpose-work':
+    '带工作条件的关键目的访客签证（critical purpose visitor visa）',
   'nz.o.visa.business-investor-work': 'Business Investor 工签',
   'nz.o.visa.religious-work': '宗教工作者工签',
   'nz.o.visa.WI21': 'WI21',
@@ -1546,7 +1547,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.work.transport': 'Transport',
   'nz.o.work.high-pay': 'Highly paid work',
   'nz.o.visa.work': 'Work visa',
-  'nz.o.visa.critical-purpose-work': 'Critical purpose work visa',
+  'nz.o.visa.critical-purpose-work':
+    'Critical purpose visitor visa with work conditions',
   'nz.o.visa.business-investor-work': 'Business Investor work visa',
   'nz.o.visa.religious-work': 'Religious Worker work visa',
   'nz.o.visa.WI21': 'WI21',

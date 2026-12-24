@@ -397,6 +397,25 @@ test('the relationship question tells applicants under the new test to keep the 
   );
 });
 
+// SRC-200 vol 1 reg 2.26AC(6): "employed" in Schedule 6D, both tests.
+test('the work questions say how many paid hours a week count as employment', () => {
+  for (const [date, ids] of [
+    [lastDay, ['overseasMonths', 'australianMonths']],
+    [firstDay, ['skillLevel1Months']],
+  ] as const)
+    for (const [locale, text] of [
+      ['zh-CN', '每周有偿工作至少 20 小时才算受雇'],
+      ['en', 'at least 20 hours a week'],
+    ] as const)
+      for (const id of ids)
+        expect(
+          skillsQuestions(skilled(date), locale).find(
+            (question) => question.id === `au-skills-points-${id}`,
+          )?.hint,
+          `${id} ${locale}`,
+        ).toContain(text);
+});
+
 test('answers to the other points test stay in the draft without being checked or assessed', () => {
   const old: AustraliaDraft = {
     ...skilled(lastDay),

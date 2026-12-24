@@ -1844,6 +1844,34 @@ test('a restored list whose every row was dropped is unanswered, not confirmed e
   });
 });
 
+// SRC-237 SR5.5(b)(i) at lodgement and SR5.15(c) for past work; SRC-238 says
+// the same for care and transport.
+test('the critical purpose option is the visitor visa with work conditions', () => {
+  const draft: NzDraft = {
+    ...create(),
+    goals: nzGoals,
+    answers: { skilled: { green: { periods: [{}] as never } } },
+  };
+  for (const [locale, text] of [
+    ['zh-CN', '带工作条件的关键目的访客签证（critical purpose visitor visa）'],
+    ['en', 'Critical purpose visitor visa with work conditions'],
+  ] as const)
+    for (const [key, id] of [
+      ['filing', 'nz-common-residenceFiling-currentVisa'],
+      ['green', 'nz-skilled-green-periods-0-visa'],
+    ]) {
+      const question = find(questions(draft, key, locale), id);
+      expect(
+        question && 'options' in question
+          ? question.options?.find(
+              ({ value }) => value === 'critical-purpose-work',
+            )?.label
+          : undefined,
+        id,
+      ).toBe(text);
+    }
+});
+
 test('every step, section, question and option has its text in both languages', () => {
   const draft: NzDraft = {
     ...create(),

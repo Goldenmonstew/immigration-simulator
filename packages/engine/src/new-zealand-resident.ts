@@ -2259,8 +2259,8 @@ function prvPath(
         withCommitmentReadings(
           ctx.check(
             'NZ-P2-2',
-            '对新西兰的五种承诺证明',
-            'Five ways to show commitment',
+            '对新西兰的承诺证明',
+            'Commitment to New Zealand',
             commitment,
             [
               ...ref('SRC-072', 'RV2.5.1–RV2.5.20; RV1.15.5, RV1.15.10'),

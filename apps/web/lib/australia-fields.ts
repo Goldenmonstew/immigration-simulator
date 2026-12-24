@@ -551,6 +551,7 @@ const pointsInvitations = (partnerPointsHint: Suffix<'form'>) =>
     invitationUnion('AU-190', 'invitation190', partnerPointsHint),
   ]);
 
+const currentTest = australiaSkilledParameters.points.value;
 const newTest = australiaSkilledParameters.points2027.value;
 const reform = australiaSkilledParameters.pointsReform.value;
 
@@ -568,8 +569,8 @@ export const skillsFields: AustraliaField[] = [
   assessmentGroup,
   choice('nomination', ['active', 'withdrawn', 'awaiting']),
   group('points', [
-    integer('overseasMonths'),
-    integer('australianMonths'),
+    { ...integer('overseasMonths'), hint: 'workMonthsHint' },
+    { ...integer('australianMonths'), hint: 'workMonthsHint' },
     { ...integer('skillLevel1Months'), hint: 'skillLevelHint' },
     integer('skillLevel2Months'),
     integer('professionalMonths'),
@@ -959,9 +960,14 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
     .replaceAll('{eoiUpdatesFrom}', reform.eoiUpdatesFrom)
     .replaceAll('{currentTestDays}', String(reform.currentTestInvitationDays))
     .replaceAll('{currentTestUntil}', reform.currentTestUntil)
+    .replaceAll(
+      '{currentTestWeeklyHours}',
+      String(currentTest.employedWeeklyHours),
+    )
     .replaceAll('{newTestFrom}', reform.newTestFrom)
     .replaceAll('{newTestWorkMonths}', String(newTest.workMonths))
     .replaceAll('{newTestWorkYears}', String(newTest.workYearsWindow))
+    .replaceAll('{newTestWeeklyHours}', String(newTest.employedWeeklyHours))
     .replaceAll('{partnerMaxAge}', String(newTest.partner.maxAge));
 }
 

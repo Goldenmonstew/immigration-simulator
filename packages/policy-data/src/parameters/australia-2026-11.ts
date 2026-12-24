@@ -333,6 +333,8 @@ export const australiaSkilledParameters = {
         [96, 20],
       ],
       workYearsWindow: 10,
+      // "Employed" means paid work of at least these hours a week.
+      employedWeeklyHours: 20,
       workCap: 20,
       english: { competent: 0, proficient: 10, superior: 20, below: 0 },
       professionalYearMonths: 12,
@@ -410,6 +412,7 @@ export const australiaSkilledParameters = {
       ],
       english: { competent: 0, proficient: 20, superior: 40, below: 0 },
       workYearsWindow: 10,
+      employedWeeklyHours: 20,
       workMonths: 24,
       skillLevel1: 20,
       skillLevel2: 10,
@@ -444,7 +447,7 @@ export const australiaSkilledParameters = {
         locator:
           'F2026L01742 Sch 1 items 28, 30–31 (regs 2.29–2.30; Sch 6D Parts 6D.1–6D.9; Sch 13 cl 17401(3))',
       },
-      { srcId: 'SRC-680', locator: 'vol 1 reg 2.26AC(4)' },
+      { srcId: 'SRC-680', locator: 'vol 1 reg 2.26AC(4), (6)' },
       { srcId: 'SRC-819', locator: 'Key changes' },
     ],
   },

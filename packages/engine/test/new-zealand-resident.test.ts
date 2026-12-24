@@ -1312,6 +1312,8 @@ describe('permanent residence', () => {
         const from = check(prv(pr, at('2027-05-30')), 'NZ-P2-2');
         expect(from.status).toBe('NOT_MET');
         expect(from.pendingDetails).toBeUndefined();
+        // Three ways are left of the five, so the title gives no number.
+        expect(from.title).toBe('对新西兰的承诺证明');
       }
     });
 

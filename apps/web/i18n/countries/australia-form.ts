@@ -75,8 +75,10 @@ export const auFormZh = {
   'au.form.optionPoints': '（{points} 分）',
   'au.form.newTestHint':
     '{newTestFrom} 起递交的申请改用新打分表，以下按新表提问。请按获邀时的情况填写；还没获邀的，按现在的情况填写。',
+  'au.form.workMonthsHint':
+    '每周有偿工作至少 {currentTestWeeklyHours} 小时才算受雇（reg 2.26AC(6)）。',
   'au.form.skillLevelHint':
-    '计获邀前 {newTestWorkYears} 年内在提名职业或密切相关职业的工作，境内外合计。满 {newTestWorkMonths} 个月可加分，两个等级只计分数较高的一项。技能等级按 ANZSCO 划分。',
+    '计获邀前 {newTestWorkYears} 年内在提名职业或密切相关职业的工作，境内外合计。每周有偿工作至少 {newTestWeeklyHours} 小时才算受雇（reg 2.26AC(6)）。满 {newTestWorkMonths} 个月可加分，两个等级只计分数较高的一项。技能等级按 ANZSCO 划分。',
   'au.form.priorityOccupationHint':
     '优先技能的职业和条件尚未公布。内政部目前只说明，从事优先住房建造职业的技工与博士学位同分。确定不属于的选“否”，不确定请留空。',
   'au.form.partnerAtInvitationHint':
@@ -732,8 +734,10 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.optionPoints': ' ({points} points)',
   'au.form.newTestHint':
     'Applications lodged from {newTestFrom} use a new points test, and these questions follow it. Answer for the time of invitation, or for now if you have not been invited.',
+  'au.form.workMonthsHint':
+    'Only paid work of at least {currentTestWeeklyHours} hours a week counts as employment (reg 2.26AC(6)).',
   'au.form.skillLevelHint':
-    'Count work in your nominated or a closely related occupation in the {newTestWorkYears} years before invitation, in or outside Australia. Points start at {newTestWorkMonths} months, and only the higher-scoring skill level counts. Skill levels are set by ANZSCO.',
+    'Count work in your nominated or a closely related occupation in the {newTestWorkYears} years before invitation, in or outside Australia. Only paid work of at least {newTestWeeklyHours} hours a week counts as employment (reg 2.26AC(6)). Points start at {newTestWorkMonths} months, and only the higher-scoring skill level counts. Skill levels are set by ANZSCO.',
   'au.form.priorityOccupationHint':
     'The priority skills occupations and requirements have not been published. So far Home Affairs says only that skilled tradespeople in priority housing construction occupations will get the same points as a PhD. Choose No if you are sure yours is not one, and leave this blank if you are unsure.',
   'au.form.partnerAtInvitationHint':
