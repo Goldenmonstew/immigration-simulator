@@ -20,6 +20,7 @@ import type {
   UsFullRequest,
   UsHistoricalHomeResidence,
 } from '@uk-immigration/engine';
+import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data/united-states';
 import type { usFormZh } from '../i18n/countries/united-states-form';
 import { validDate } from './dates';
 
@@ -88,7 +89,12 @@ export type UsField = {
       // Field-specific wording for a shared option value.
       labels?: Partial<Record<UsOption, UsOption>>;
     }
-  | { type: 'group' | 'list'; fields: UsField[] }
+  | {
+      type: 'group' | 'list';
+      fields: UsField[];
+      // What "confirm there are none" writes for a group that offers it.
+      none?: Readonly<Record<string, unknown>>;
+    }
 );
 
 type Plain = Exclude<UsField['type'], 'choice' | 'group' | 'list'>;
@@ -526,6 +532,67 @@ const partyFields: UsField[] = [
   review('waiver', { label: 'partyWaiver' }),
 ];
 
+// Naturalization reads fewer of these answers than the grounds of
+// inadmissibility, and most only after another one (partyCheck, statutoryGmc
+// and the checks in the engine's naturalization.ts). It asks no others.
+const { multipleConvictions, duiPresumptionCount } =
+  unitedStatesFull2026_11.values.crime.value;
+// A question that a count opens. With the count blank, one that is answered
+// still shows: the engine reads it then, so hiding it would change the result
+// of an earlier draft or link.
+const afterCount = (
+  question: UsField,
+  count: readonly string[],
+  opens: (count: number) => boolean,
+): UsField => ({
+  ...question,
+  when: ({ record }) => {
+    const value = get(record, count);
+    return typeof value === 'number'
+      ? opens(value)
+      : record[question.name] !== undefined;
+  },
+});
+// The petty offense exception is for a single CIMT.
+const singleCimt = (question: UsField) =>
+  afterCount(question, ['cimtCount'], (count) => count === 1);
+const naturalizationCrimeFields: UsField[] = [
+  bool('unclassifiedRecord'),
+  integer('cimtCount'),
+  singleCimt(number('cimtMaximumMonths')),
+  singleCimt(number('cimtSentenceMonths')),
+  integer('convictionCount'),
+  afterCount(
+    number('combinedSentenceMonths'),
+    ['convictionCount'],
+    (count) => count >= multipleConvictions,
+  ),
+  integer('confinementDays'),
+  choice('controlledSubstance', ['none', 'single-simple-cannabis', 'other'], {
+    labels: { other: 'otherSubstance' },
+  }),
+  number('cannabisGrams', {
+    when: inRecord('controlledSubstance', ['single-simple-cannabis']),
+  }),
+  integer('duiCount'),
+];
+const isMember = inRecord('membership', ['current', 'former']);
+const wasMember = inRecord('membership', ['former']);
+const joinedOfNecessity = inRecord('exception', ['law', 'necessities']);
+const naturalizationPartyFields: UsField[] = [
+  choice('membership', ['none', 'current', 'former']),
+  date('endedOn', { label: 'partyEndedOn', when: wasMember }),
+  integer('ageEnded', { when: wasMember }),
+  choice(
+    'exception',
+    ['involuntary', 'unknowing', 'law', 'necessities', 'none'],
+    { label: 'partyException', when: isMember },
+  ),
+  bool('functionary', {
+    when: (context) => isMember(context) && joinedOfNecessity(context),
+  }),
+];
+
 // Step 4. Good moral character, attachment and oath.
 export const characterFields: UsField[] = [
   review('goodMoralCharacter', { hint: 'goodMoralCharacter' }),
@@ -534,9 +601,23 @@ export const characterFields: UsField[] = [
     alternatives: ['none', 'unclassified'],
   }),
   bool('persecutionBar'),
-  group('statutoryPeriodCrime', crimeFields, { hint: 'statutoryPeriodCrime' }),
+  group('statutoryPeriodCrime', naturalizationCrimeFields, {
+    hint: 'statutoryPeriodCrime',
+    none: {
+      unclassifiedRecord: false,
+      cimtCount: 0,
+      convictionCount: 0,
+      confinementDays: 0,
+      controlledSubstance: 'none',
+      duiCount: 0,
+    },
+  }),
   review('otherGmcBar'),
-  review('duiPresumptionRebutted'),
+  afterCount(
+    review('duiPresumptionRebutted'),
+    ['statutoryPeriodCrime', 'duiCount'],
+    (count) => count >= duiPresumptionCount,
+  ),
   bool('falseOralTestimony'),
   choice('benefitsAndSupport', [
     'clear',
@@ -546,13 +627,15 @@ export const characterFields: UsField[] = [
     'review',
   ]),
   bool('constitutionalAttachment'),
-  group('party', partyFields, { hint: 'party' }),
+  group('party', naturalizationPartyFields, { hint: 'party' }),
   choice(
     'selectiveService',
     ['not-required', 'registered', 'required-unregistered', 'review'],
     { hint: 'selectiveService' },
   ),
-  review('selectiveNonWillful'),
+  review('selectiveNonWillful', {
+    when: inRecord('selectiveService', ['required-unregistered']),
+  }),
   review('warDesertionOrAlienageExemption'),
   choice('oath', [
     'willing',
@@ -561,7 +644,9 @@ export const characterFields: UsField[] = [
     'modified',
     'disability-waiver',
   ]),
-  review('oathApproval'),
+  review('oathApproval', {
+    when: inRecord('oath', ['modified', 'disability-waiver']),
+  }),
   ...flags('titlesRenounced', 'truthfulApplication'),
 ];
 

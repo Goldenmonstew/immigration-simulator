@@ -207,6 +207,14 @@ test('English mobile naturalization lists open requirements, links to the Englis
   await field(page, 'stateResidenceFrom').fill('2020-01-01');
   await noHorizontalScroll(page);
   await next(page, en);
+  // One answer covers the whole criminal record, and folds its questions away.
+  const crime = field(page, 'naturalization-statutoryPeriodCrime');
+  await expect(crime.locator('select, input')).toHaveCount(6);
+  await crime
+    .getByRole('button', { name: en['us.form.noRecords'], exact: true })
+    .click();
+  await expect(crime).toContainText(en['us.form.noneConfirmed']);
+  await expect(crime.locator('select, input')).toHaveCount(0);
   await noHorizontalScroll(page);
   await next(page, en);
   await questionnaire(page)
