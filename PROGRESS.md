@@ -3267,3 +3267,9 @@
 | 4293 | 美国入籍"品格"一步按答案展开追问，空白时从 38 题降到 22 题：党籍、CIMT、合并刑期、大麻、酒驾推定、未登记是否有意、誓词获批的追问，只在引擎会读到时才问；入籍不读的五项不再问。不予入境事由一步共用的字段表不动。旧草稿与旧链接里"次数没填、追问已填"的照样显示，结论不变（入籍三条路径逐项组合对照）。法定期间刑事记录可以一次确认没有记录；这一步的说明写明可以先不填。步骤号、题目 ID、日期与阻断项都不变，结果基线零差异 | `apps/web/lib/united-states-{fields,machine}.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/united-states{,-machine}.test.{ts,tsx}`、`apps/e2e/tests/united-states.spec.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4294 | 任务 270 报告（eCFR 链接换写与网址清单、美国入籍三题提示与按答案展开追问、德国损坏存档） | `docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
 | 4295 | 刑事记录的提示改为：没有任何记录的点"确认没有记录"，有的按分类填写；报告补统筹审核（39 个 eCFR 网址逐个打开、两万份随机草稿新旧结论零差异） | `apps/web/i18n/countries/united-states-form.ts`、`docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 275
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4330 | 登记用户批准下载的四份官方文件：SRC-855（马来西亚 MDEC 2026-05-20 的就业准证新政公告与常见问题第 1 版，17 页），SRC-856（魁省 MII 的 NPI 2025-001，2026 年附件 B、C、D 数额，3 页，附各年 NPI 目录页）。四份脚本都能取到，纳入每周核对：3 份与快照相同，MDEC 公告页只有标记变化。人工核对表里魁省下一年数额那行，"怎么看"改为先看 NPI 目录页 | `docs/{SOURCES,versioning}.md`、`PROGRESS.md` |
