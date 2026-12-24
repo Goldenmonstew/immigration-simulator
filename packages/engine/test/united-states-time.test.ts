@@ -197,6 +197,7 @@ describe('ten years since party membership ended', () => {
   const left = (endedOn: string, extra: Party = {}): Party => ({
     membership: 'former',
     endedOn,
+    exception: 'none',
     ...extra,
   });
   const check = (request: UsFullRequest, id: string) =>
@@ -281,7 +282,11 @@ describe('ten years since party membership ended', () => {
       left('2018-03-01', { membership: 'current' }),
       'NOT_MET',
     ],
-    ['an exception', left('2018-03-01', { exception: 'law' }), 'UNKNOWN'],
+    [
+      'an exception',
+      left('2018-03-01', { exception: 'involuntary' }),
+      'UNKNOWN',
+    ],
     ['leaving before 16', left('2018-03-01', { ageEnded: 15 }), 'UNKNOWN'],
     ['no date of leaving', { membership: 'former' }, 'UNKNOWN'],
   ] as [string, Party, string][])(
@@ -341,6 +346,61 @@ describe('ten years since party membership ended', () => {
         ]);
         expect(cited(left('2018-03-01'))).toEqual([false, false]);
       });
+    },
+  );
+
+  // Any exemption is enough (8 CFR 313.3(b)), so until one is confirmed or
+  // ruled out nothing says the applicant is barred. For two of them that
+  // takes the answer on a party position.
+  test.each([
+    ['the exception', undefined],
+    ['a party position', 'law'],
+  ] as const)(
+    'with %s unanswered, the years are listed as open and the date stays',
+    (_, exception) => {
+      const request = member(left('2018-03-01', { exception }));
+      expect(dates(request)).toEqual(future('2027-12-02'));
+      expect(check(request, 'US-TIME-PARTY')).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-275'],
+        explanation: expect.stringContaining(
+          'without an exception this is met from 2028-03-02, and with one there is no wait',
+        ),
+      });
+      expect(check(request, 'US-C09-ATTACHMENT')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringMatching(
+          /^Confirm whether an exception applies/,
+        ),
+      });
+      const zh = { ...request, locale: 'zh-CN' } as const;
+      expect(check(zh, 'US-TIME-PARTY')?.explanation).toContain(
+        '没有适用例外的，从 2028-03-02 起满足；有例外的不用等',
+      );
+      expect(check(zh, 'US-C09-ATTACHMENT')?.explanation).toMatch(
+        /^请确认有没有适用的例外/,
+      );
+      // Past the ten years the exception no longer matters.
+      const past = member(left('2016-12-21', { exception }));
+      expect(check(past, 'US-TIME-PARTY')).toBeUndefined();
+      expect(check(past, 'US-C09-ATTACHMENT')?.status).toBe('MET');
+    },
+  );
+
+  test.each(['US-NATURALIZATION', 'US-SPOUSE', 'US-MILITARY'] as const)(
+    'a current member is barred only once no exception applies (%s)',
+    (pathway) => {
+      const attachment = (party: Party) =>
+        check(member(party, { ...spouse, pathway }), 'US-C09-ATTACHMENT');
+      expect(attachment({ membership: 'current' })).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringMatching(
+          /^Confirm whether an exception applies/,
+        ),
+      });
+      expect(
+        attachment({ membership: 'current', exception: 'none' })?.status,
+      ).toBe('NOT_MET');
     },
   );
 

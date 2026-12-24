@@ -41,8 +41,8 @@ import {
 import {
   militaryChecks,
   naturalizationChecks,
-  partyClearFrom,
   partySources,
+  partyWait,
 } from './naturalization';
 import { i485PendencyChecks } from './pendency';
 import {
@@ -683,8 +683,13 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   } = admissionTiming;
   const channel = request.fees?.channel;
   const decisionOn = request.admission?.decisionOn;
-  const partyFrom = partyClearFrom(request, applicationReceipt);
-  const legacy = legacyPathway(request, receiptOn, partyFrom);
+  const wait = partyWait(request, applicationReceipt);
+  // An exemption still to be confirmed does not move the dates.
+  const legacy = legacyPathway(
+    request,
+    receiptOn,
+    wait?.met === false ? wait.from : undefined,
+  );
   const timingChecks = timeChecks(request, legacy);
   const filingChannel =
     usesUscisReceipt &&
@@ -750,7 +755,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
             : (legacy?.status ?? 'UNKNOWN'),
         earliestDate: legacy?.earliestDate,
       };
-      if (partyFrom) {
+      if (wait) {
         const partyYears = v.party.value.naturalizationYears;
         const party = request.naturalization?.party;
         timingChecks.push(
@@ -758,12 +763,12 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
             'TIME-PARTY',
             `退党满 ${partyYears} 年`,
             `${partyYears} years since party membership ended`,
-            false,
+            wait.met,
             partySources(party),
-            undefined,
+            'PD-275',
             [
-              `递交前 ${partyYears} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${party?.endedOn}，这一条从 ${partyFrom} 起满足。`,
-              `Party membership in the ${partyYears} years before filing bars naturalization (INA 313(c)); yours ended on ${party?.endedOn}, so this is met from ${partyFrom}.`,
+              `递交前 ${partyYears} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${party?.endedOn}，${wait.met === false ? `这一条从 ${wait.from} 起满足` : `没有适用例外的，从 ${wait.from} 起满足；有例外的不用等`}。`,
+              `Party membership in the ${partyYears} years before filing bars naturalization (INA 313(c)); yours ended on ${party?.endedOn}, so ${wait.met === false ? `this is met from ${wait.from}` : `without an exception this is met from ${wait.from}, and with one there is no wait`}.`,
             ],
           ),
         );

@@ -989,7 +989,12 @@ describe('naturalization boundaries and pilot reuse', () => {
       ['2016-11-22', 'MET', '2026-11-23'],
       ['2016-11-23', 'FUTURE', '2026-11-24'],
     ] as const) {
-      const party = { membership: 'former', ageEnded: 20, endedOn } as const;
+      const party = {
+        membership: 'former',
+        ageEnded: 20,
+        endedOn,
+        exception: 'none',
+      } as const;
       const request = withNatural({ party });
       expect(path(request)).toMatchObject({ status, earliestDate });
       expect(condition(request, 'C09-ATTACHMENT').status).toBe('MET');
@@ -5911,7 +5916,9 @@ describe('review86-14 regressions', () => {
       ['2023-04-30', '2026-11-23'],
       ['2023-05-01', '2033-05-02'],
     ] as const) {
-      const former = withNatural({ party: { membership: 'former', endedOn } });
+      const former = withNatural({
+        party: { membership: 'former', endedOn, exception: 'none' },
+      });
       expect(path({ ...former, dateOfBirth: birth }).earliestDate).toBe(
         earliestDate,
       );
