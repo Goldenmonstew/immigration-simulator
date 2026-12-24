@@ -5634,6 +5634,25 @@ test('consular family fees and optional employment premium processing', () => {
   expect(condition(m, 'C44-N336').explanation).toContain('USD 0');
 });
 
+// The limit on functionaries is for naturalization (8 CFR 313.3(c)(2)). INA
+// 212(a)(3)(D)(ii) has none.
+test.each(['law', 'necessities'] as const)(
+  'a party position does not matter for a green card with %s chosen',
+  (exception) => {
+    for (const process of ['adjustment', 'consular'] as const)
+      for (const functionary of [true, undefined])
+        expect(
+          condition(
+            withAdmission({
+              process,
+              party: { membership: 'current', exception, functionary },
+            }),
+            'C39-SECURITY',
+          ).status,
+        ).toBe('MET');
+  },
+);
+
 test('renewal of an expiring card depends on its type', () => {
   const replacement = (
     conditional: UsFullRequest['conditional'],
