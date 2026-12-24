@@ -3255,3 +3255,4 @@
 | 4284 | 美国小镇存档的结果基线：公民配偶路径多出只按时间条件的状态与日期（2028-06-20，候选日 06-17 是周六、06-19 是联邦假日，纸质件顺延到周二），其他国家与用例零差异 | `apps/web/test/__snapshots__/task175-compat.test.ts.snap`、`PROGRESS.md` |
 | 4285 | 契约补第 12 节（美国）：两个 App 范围、必填题、日期类型与回写、挡住日期的条件及依据、本地存取 | `docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4286 | 读取损坏的美国存档不再抛错：先查每个答案的类型（隐藏的也查），逐题丢弃并列出，再判断哪些题显示。原来出境记录、评估日期等类型不对时，显示条件先读到它们就出错，整份读不出来 | `apps/web/lib/united-states-draft.ts`、`apps/web/test/united-states-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 4287 | 任务 269 报告（由统筹存档：美国问卷状态机、只看时间条件的日期、新旧页面逐字对照与随机测试） | `docs/tasks/reports/269-state-machine-us.md`、`PROGRESS.md` |
