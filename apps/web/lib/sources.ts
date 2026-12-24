@@ -794,6 +794,8 @@ export const sourceUrls: Record<string, string> = {
   'SRC-851': 'https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf',
   'SRC-852':
     'https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/',
+  'SRC-855':
+    'https://www.mdec.my/api/media/file/FAQ%20Booklet%20-%20Version%201.0%202026.pdf',
   'SRC-545':
     'https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf',
   'SRC-546':

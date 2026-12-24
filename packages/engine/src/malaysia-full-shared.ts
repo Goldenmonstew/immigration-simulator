@@ -181,7 +181,14 @@ export interface MyFullRequest {
     dependants?: number;
     needsToWork?: boolean;
   };
-  work?: { basicMonthlySalaryRm?: number };
+  work?: {
+    basicMonthlySalaryRm?: number;
+    /**
+     * Employment Pass Category III: a manufacturing or MRS company, a
+     * native-language role in Global Business Services, or neither.
+     */
+    employer?: 'manufacturing' | 'gbs-language' | 'other';
+  };
   rpt?: {
     taxYearsPaid?: number;
     qualification?: boolean;

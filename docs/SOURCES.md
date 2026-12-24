@@ -4305,6 +4305,8 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 
 共 4 页，表格式问答，页码为物理页。Q16 p3：续签申请最早可在准证到期前三个月递交；Q19 Note p3：雇主须确保递交续签时就业准证仍有效。任务 115 审核（review115g-1）时登记，用于游戏的就业准证续签窗口。
 
+任务 275 补读薪资与家属两问。Q10（p2）：制造业和制造业相关服务（MRS）公司的 Category III 月薪是 RM7,000 至 9,999，SRC-527 p6 只写了其他公司的 RM5,000 至 9,999。制造业指持有 Manufacturing Licence 或 Manufacturing Exemption Confirmation Letter 的公司；MRS 指 MIDA 主管的指定服务行业里，已获批 Incentives、Status 或 Grants 的公司。Q20（p4）：2026-06-01 前签发的 Category III 准证适用旧政策，"does not allow to bring dependants"。
+
 任务 262 补读雇佣期各问。Q11（p2）：雇佣期按雇主计算，"effective from 1 June 2026"。Q12（p2）：换雇主从新公司入职日、换类别从新准证签发日起算。Q13（p3）：上限是 5 年或 10 年，每次最多申请 60 个月。
 
 内政部问答由 ESD 2026-01-15 的公告链接，页码为物理页（任务 262）。Q14（p4）：延长雇佣期 "subject to case-by-case evaluation based on national interest"。Q20（p4，任务 265）：雇主没有落实 replacement plan 的，"Future applications may be affected or rejected"；没有提到按期申报。replacement plan 就是接班计划：第 2 问（p1–2）的定义与上面 ESD 问答 Q4（p1）的 succession plan 相同。Q27（p5）：现有外籍人士 "will be subject to transitional regulations that will be announced"。Q28（p5）：政策不溯及既往。
@@ -4336,7 +4338,7 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 
 常见问题第 1 版共 17 页，页码为物理页，与印刷页码相同（任务 275）。MDEC 是它主管公司的审批机构；其他公司看 ESD 的册子与问答（SRC-527、SRC-540）。
 
-- **GBS 母语岗位的过渡**：公告与 Q49（p16）、Q50（p17）写，Global Business Services（GBS）行业、要求母语或接近母语水平的 Category III 岗位，"can continue to be assessed under the existing salary requirements until 1 June 2027"，须经 MDEC 评估核实。旧要求是 RM3,000 至 4,999（SRC-527 p6）。没有写含不含 2027-06-01 当天，也没有写看递交日还是审理日。Q29（p10）：公司要证明属 GBS 行业（如 GBS Malaysia、CCAM 的会员资格或 MDEC 认可的其他文件），并说明岗位为什么需要母语水平。
+- **GBS 母语岗位的过渡**：公告与 Q49（p16）、Q50（p17）写，Global Business Services（GBS）行业、要求母语或接近母语水平的 Category III 岗位，"can continue to be assessed under the existing salary requirements until 1 June 2027"，须经 MDEC 评估核实。旧要求是 RM3,000 至 4,999（SRC-527 p6）。没有写含不含 2027-06-01 当天，也没有写看递交日还是审理日（PD-723）。Q29（p10）：公司要证明属 GBS 行业（如 GBS Malaysia、CCAM 的会员资格或 MDEC 认可的其他文件），并说明岗位为什么需要母语水平。
 - **雇佣期上限**：Q36、Q37（p13）按类别计，跟着雇主，不跟着个人。Q42（p14）、Q47（pp15–16）：同一雇主、同一类别内换职位不重新起算，从原来的批准日接着算；SRC-527 p4 把职位也列为计算口径，以这里的说明为准。Q41（p14）、Q45（p15）：换类别从新类别准证签发日起算。Q44（p15）：换雇主从新准证批准日起算；ESD 写的是从新公司入职日起算（SRC-527 p5、SRC-540 Q12）。Q40（p14）：到了上限，一般不能再以同一类别续签。Q38（p13）只写新办法自 2026-06-01 起生效，没有写此前的时间算不算（PD-700）。
 - **每次批准的期限**：Q39（p13）写仍按现行做法，Category I 最长 5 年、II 2 年、III 1 年。ESD 问答 Q13（p3）写每次最多可申请 60 个月。
 - **家属**：Q8（p5）写旧政策下 "EP Category III holders under non-MD companies" 不能带家属，只说没有 Malaysia Digital（MD）资格的公司；ESD 问答 Q20（p4）没有分公司。

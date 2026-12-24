@@ -124,6 +124,7 @@ export const myFormZh = {
   'my.field.mm2hDependants': '随行受养人人数',
   'my.field.needsToWork': '需要在马来西亚工作',
   'my.field.basicMonthlySalaryRm': '基本月薪（马币）',
+  'my.field.employer': '雇主和岗位类型',
   'my.field.taxYearsPaid': '在马来西亚已纳税年数',
   'my.field.qualification': '有学历或专业资格',
   'my.field.totalExperienceYears': '总工作经验（年）',
@@ -169,6 +170,8 @@ export const myFormZh = {
   'my.hint.pendingFiledOn':
     '原递交日早于模拟日时，按原递交日核对申请年龄与居住年限。本栏假设修正案在模拟日已生效，当天或之后递交的按新申请评估。留空时，只有模拟日以前的所有可能递交日结论一致，才给出确定结果。',
   'my.hint.propertyValueRm': '已购或拟购住宅的价值。',
+  'my.hint.employer':
+    '只影响就业准证 Category III 的月薪门槛，基本月薪达到 RM{manufacturingSalary} 的可以留空。制造业指持有制造业执照（Manufacturing Licence）或豁免确认信（Manufacturing Exemption Confirmation Letter）的公司；MRS 指 MIDA 主管的指定服务行业里，已获批奖励、资格或补助（Incentives、Status、Grants）的公司。GBS 母语岗位指 Global Business Services 行业里要求母语或接近母语水平、由 MDEC 评估核实的岗位。',
   'my.hint.contractStart':
     '远程雇员填雇佣合同开始日；自由职业者填最近一份客户合同的开始日。',
 
@@ -226,6 +229,9 @@ export const myFormZh = {
   'my.option.mm2hCategory.gold': 'Gold',
   'my.option.mm2hCategory.silver': 'Silver',
   'my.option.mm2hCategory.sez': '经济特区／金融特区（SEZ/SFZ）',
+  'my.option.employer.manufacturing': '制造业或制造业相关服务（MRS）公司',
+  'my.option.employer.gbs-language': 'GBS 母语岗位（须 MDEC 认可）',
+  'my.option.employer.other': '其他',
   'my.option.talent.tech': '科技类',
   'my.option.talent.non-tech': '非科技类',
   'my.option.workType.remote-employee': '远程雇员',
@@ -381,6 +387,7 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
   'my.field.mm2hDependants': 'Dependants coming with you',
   'my.field.needsToWork': 'Needs to work in Malaysia',
   'my.field.basicMonthlySalaryRm': 'Basic monthly salary (RM)',
+  'my.field.employer': 'Type of employer and role',
   'my.field.taxYearsPaid': 'Years of Malaysian tax paid',
   'my.field.qualification': 'Degree or professional qualification',
   'my.field.totalExperienceYears': 'Total work experience (years)',
@@ -429,6 +436,8 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
     'If you filed before the simulation date, the amendment column checks age and residence on the original filing date. It assumes the amendment is already in force on the simulation date, so a filing on or after the simulation date is assessed as a new application. If you leave this blank, a requirement gets a definite result only if it is the same on every possible filing date before the simulation date.',
   'my.hint.propertyValueRm':
     'The value of the residence bought or to be bought.',
+  'my.hint.employer':
+    'This only affects the Category III salary for the Employment Pass; leave it blank if the basic monthly salary is RM{manufacturingSalary} or more. Manufacturing means a company with a Manufacturing Licence or a Manufacturing Exemption Confirmation Letter. MRS means a company in a selected service sector under MIDA with approval for incentives, status or grants. The GBS option is for a role in Global Business Services that needs native or near-native language skills and is assessed and verified by MDEC.',
   'my.hint.contractStart':
     'For a remote employee, the employment contract’s start; for a freelancer, the start of the latest client contract.',
 
@@ -492,6 +501,11 @@ export const myFormEn: Record<keyof typeof myFormZh, string> = {
   'my.option.mm2hCategory.gold': 'Gold',
   'my.option.mm2hCategory.silver': 'Silver',
   'my.option.mm2hCategory.sez': 'Special economic or financial zone (SEZ/SFZ)',
+  'my.option.employer.manufacturing':
+    'Manufacturing or manufacturing-related services (MRS) company',
+  'my.option.employer.gbs-language':
+    'Native-language role in GBS, subject to MDEC’s approval',
+  'my.option.employer.other': 'Other',
   'my.option.talent.tech': 'Tech',
   'my.option.talent.non-tech': 'Non-tech',
   'my.option.workType.remote-employee': 'Remote employee',

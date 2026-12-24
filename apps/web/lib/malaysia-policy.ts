@@ -133,7 +133,7 @@ const samples: MyFullRequest[] = [
       annualIncomeUsd: 36_000,
       workType: 'freelancer',
     },
-    work: { basicMonthlySalaryRm: 5_000 },
+    work: { basicMonthlySalaryRm: 4_000, employer: 'gbs-language' },
   },
   {
     ...answered,
@@ -479,6 +479,10 @@ const fields: Record<string, Record<string, Field>> = {
     maxPassMonths: ['maxPassMonths'],
     childUnderAge: ['childUnderAge'],
   },
+  category3Pay: {
+    manufacturing: ['manufacturingCategory3', 'rm'],
+    gbsUntil: ['gbsUntil'],
+  },
   successionPlan: {
     from: ['successionPlanFrom'],
     fourthQuarterFrom: ['successionPlanFourthQuarterFrom'],
@@ -597,6 +601,7 @@ const change = (
 });
 
 const ep = values.employmentPass;
+const epSources = [...ep.sources, ...values.category3Pay.sources];
 const income = values.deRantauIncomeUsd;
 const plan = values.successionPlan;
 const amendment = values.constitutionAmendment2025;
@@ -627,8 +632,9 @@ export const malaysiaPolicy = withPolicySources({
   },
   displayParameter,
   changelog: [
-    change('employmentPass', ep.value.revisedFrom, ep.sources, {
+    change('employmentPass', ep.value.revisedFrom, epSources, {
       ...ep.value.revised,
+      ...values.category3Pay.value,
       ...Object.fromEntries(
         Object.entries(ep.value.previous).map(([key, amount]) => [
           `old${key}`,

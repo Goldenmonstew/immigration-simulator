@@ -46,7 +46,7 @@ export const myZh = {
   'my.policy.amendmentTitle': '宪法修正案生效后（Act A1752）',
   'my.policy.change.employmentPass': '就业准证薪资门槛修订',
   'my.policy.change.employmentPass.summary':
-    '此日起递交的就业准证按新的基本月薪分类：第 1 类 RM{category1}、第 2 类 RM{category2}、第 3 类 RM{category3}；此前为 RM{oldcategory1}、RM{oldcategory2}、RM{oldcategory3}。',
+    '此日起递交的就业准证按新的基本月薪分类：第 1 类 RM{category1}、第 2 类 RM{category2}、第 3 类 RM{category3}，其中制造业和制造业相关服务（MRS）公司为 RM{manufacturing}；此前为 RM{oldcategory1}、RM{oldcategory2}、RM{oldcategory3}。GBS（Global Business Services）行业要求母语或接近母语水平的第 3 类岗位，{gbsUntil} 前递交的，经 MDEC 评估核实后仍可按旧门槛审理。',
   'my.policy.change.deRantau': 'DE Rantau 科技类收入门槛提高',
   'my.policy.change.deRantau.summary':
     '科技类申请人的年收入门槛由 USD{before} 提高到 USD{tech}（常见问题第 11 版）。',
@@ -173,6 +173,9 @@ export const myZh = {
   'my.param.category1': '第 1 类',
   'my.param.category2': '第 2 类',
   'my.param.category3': '第 3 类',
+  'my.param.manufacturingCategory3':
+    '修订后第 3 类基本月薪下限：制造业与制造业相关服务（MRS）公司',
+  'my.param.gbsUntil': 'GBS 母语岗位此日前递交的，可按修订前第 3 类门槛审理',
   'my.param.revised': '修订后',
   'my.param.previous': '修订前',
 } as const;
@@ -227,7 +230,7 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.policy.change.employmentPass':
     'Employment Pass salary thresholds revised',
   'my.policy.change.employmentPass.summary':
-    'Employment Pass applications from this date are classed by the revised minimum basic monthly salary: RM{category1} for Category 1, RM{category2} for Category 2 and RM{category3} for Category 3, up from RM{oldcategory1}, RM{oldcategory2} and RM{oldcategory3}.',
+    'Employment Pass applications from this date are classed by the revised minimum basic monthly salary: RM{category1} for Category 1, RM{category2} for Category 2 and RM{category3} for Category 3 (RM{manufacturing} in manufacturing and manufacturing-related services (MRS) companies), up from RM{oldcategory1}, RM{oldcategory2} and RM{oldcategory3}. Category 3 roles in Global Business Services (GBS) that need native or near-native language skills can still be assessed at the previous minimum if they are filed before {gbsUntil} and MDEC verifies them.',
   'my.policy.change.deRantau': 'DE Rantau tech income threshold raised',
   'my.policy.change.deRantau.summary':
     'The annual income threshold for tech applicants rose from USD{before} to USD{tech} (FAQ version 11).',
@@ -368,6 +371,10 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.param.category1': 'Category 1',
   'my.param.category2': 'Category 2',
   'my.param.category3': 'Category 3',
+  'my.param.manufacturingCategory3':
+    'Revised minimum basic salary for Category 3 in manufacturing and manufacturing-related services (MRS) companies',
+  'my.param.gbsUntil':
+    'GBS native-language roles filed before this day may use the previous Category 3 minimum',
   'my.param.revised': 'Revised',
   'my.param.previous': 'Before',
 };
