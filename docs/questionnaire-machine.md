@@ -395,7 +395,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 
 | 情形 | `status` | `dropped` |
 |---|---|---|
-| 严格读取（`decodeGermanyDraft`）通过，没有旧版答案，范围与 `routes` 一致 | `intact` | 空 |
+| 每个答案的类型都对（含隐藏的），严格读取（`decodeGermanyDraft`）通过，没有旧版答案，范围与 `routes` 一致 | `intact` | 空 |
 | 没有版本号的旧时间线草稿，按 `migrateLegacyGermanyDraft` 换写 | `migrated`（换写后已完成却过不了现在校验而改回未完成时为 `partial`） | 空；旧迁移本来就略去读不了的行或数值，不逐项列出 |
 | 旧版生计题（`livelihoodConfirmed`）、§ 51 旧题（`noListedExpulsionInterest`）答"是"，换写为现在的题 | `migrated` | 空 |
 | 上述旧题答"否"，读作未答 | `partial` | `de-common-livelihoodAuthority`、`de-titles-<n>-noDisqualifyingExpulsionInterest` |
@@ -404,7 +404,7 @@ decodeStoredDraft(value, today) // → { status, draft?, dropped }
 | 有 `scope` 但 `routes` 与范围不一致 | `partial`，`routes` 改为范围 | `de-routes` |
 | 不是德国草稿、版本不认识、答案格式不认识、五段中有不是对象的、范围无效 | `unreadable` | 空 |
 
-- 一个组、列表或选项/数字列表，里面的内容全部被丢弃时回到未答，不会变成"确认没有"。宽松读取只保留问卷里有的题目；草稿不显示的步骤也一并读取，留作隐藏答案。
+- 一个组、列表或选项/数字列表，里面的内容全部被丢弃时回到未答，不会变成"确认没有"。宽松读取只保留问卷里有的题目；草稿不显示的步骤也一并读取，留作隐藏答案。先查每个答案的类型（隐藏的也查），再判断步骤与校验，因为它们要读这些答案。空字符串的日期算无效（问卷清空日期时去掉这一项，只有模拟日期存空字符串）。
 - 网页的分享链接与本机草稿仍用严格读取，严格读取不保留 `scope`。
 
 ## 8. 迁入其他国家时

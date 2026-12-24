@@ -1816,6 +1816,58 @@ test('stored drafts restore intact, migrated, partly or not at all, listing drop
     });
 });
 
+test('damaged lists and dates, hidden ones too, are dropped by question', () => {
+  // Neither route asks for R06's periods or R18's freedom of movement; R14
+  // counts years from a date.
+  const draft = { ...sampleDraft(), routes: ['R01', 'R14'], completed: false };
+  const [title] = sampleDraft().mobility!.titles!;
+  const trip = { departed: '2024-01-01', returned: '2024-02-01' };
+  for (const [damage, dropped] of [
+    [{ mobility: { titles: 'x' } }, ['de-titles']],
+    [{ mobility: { titles: [null, title] } }, ['de-titles-0']],
+    [
+      { mobility: { titles: [{ ...title, trips: 'x' }] } },
+      ['de-titles-0-trips'],
+    ],
+    [
+      {
+        mobility: {
+          titles: [{ ...title, trips: [null, { ...trip, outsideArea: 7 }] }],
+        },
+      },
+      ['de-titles-0-trips-0', 'de-titles-0-trips-1-outsideArea'],
+    ],
+    [
+      { mobility: { titles: [title], freedom: { periods: 'x' } } },
+      ['de-route-R18-freedom-periods'],
+    ],
+    [
+      { settlement: { euMobility: { periods: {} } } },
+      ['de-route-R06-euMobility-periods'],
+    ],
+    [
+      { settlement: { civilServicePermitSince: '' } },
+      ['de-route-R14-civilServicePermitSince'],
+    ],
+  ] as const) {
+    const restored = machine.decodeStoredDraft(
+      { country: 'de', draft: { ...draft, ...damage } },
+      today,
+    );
+    expect(restored.status, dropped[0]).toBe('partial');
+    expect(restored.dropped).toEqual(dropped);
+    // What is left reads as intact next time and can be assessed.
+    expect(
+      machine.decodeStoredDraft(
+        machine.encodeStoredDraft(restored.draft!),
+        today,
+      ).status,
+      dropped[0],
+    ).toBe('intact');
+    expect(pathways(restored.draft!)).toHaveLength(2);
+  }
+});
+
 test('every step, section, question and option has its text in both languages', () => {
   const draft: GermanyDraft = {
     ...create(),
