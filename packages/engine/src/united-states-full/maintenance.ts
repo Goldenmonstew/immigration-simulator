@@ -328,8 +328,9 @@ export function conditionChecks(
   const [zh, en] = interview
     ? (other ?? waivers)
     : withInterview(interview, other);
-  // A petition filed on time is not asked about orders abroad.
-  const items = a?.filing === 'joint' && !itemsListed;
+  // A petition filed on time is not asked about orders abroad. Until the
+  // filing is chosen, it may still be a joint one.
+  const items = (a?.filing ?? 'joint') === 'joint' && !itemsListed;
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
