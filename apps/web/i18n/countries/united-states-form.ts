@@ -47,17 +47,6 @@ const messages = {
     '最早递交日（推算）',
     'Earliest projected filing date',
   ],
-  // The approval stage in a pathway's summary, worded as the site's
-  // country.status.* and result.undetermined.
-  'us.result.status.MET': ['已满足条件', 'Requirements met'],
-  'us.result.status.FUTURE': [
-    '最早 {date} 满足条件',
-    'Requirements met from {date}',
-  ],
-  'us.result.status.NOT_MET': ['未满足条件', 'Requirements not met'],
-  'us.result.status.UNKNOWN': ['无法确定', 'Undetermined'],
-  'us.result.status.NOT_APPLICABLE': ['不适用', 'Does not apply'],
-  'us.result.undetermined': ['尚无法确定', 'Not yet determined'],
   'us.error.required': ['请回答这一项。', 'Answer this question.'],
   'us.error.entered': [
     '请填写，或改选其他选项。',

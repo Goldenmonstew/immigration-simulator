@@ -3132,6 +3132,10 @@ const handLink = (draft: UsDraft) =>
   );
 const snapshotId = '0b0c0d0e-0f10-4111-8121-314151617181';
 
+// The questionnaire keeps a cleared assessment date blank, so that the draft
+// still reads (task 269).
+const blankable = [...enteredAnswers, 'simulationDate'];
+
 test('a blank answer is refused wherever a wrong-typed one is, except a date or number being entered (task 198)', () => {
   // Of the answers with alternatives, only these are typed in; groups and
   // reviews are chosen from a list.
@@ -3149,7 +3153,7 @@ test('a blank answer is refused wherever a wrong-typed one is, except a date or 
     Object.entries(blankContexts).flatMap(([name, context]) =>
       refused(context, field, '') ===
       (refused(context, field, wrongTyped(definition)) &&
-        !enteredAnswers.includes(field))
+        !blankable.includes(field))
         ? []
         : [`${field} (${name})`],
     ),
@@ -3216,7 +3220,7 @@ const expectRefused = (answers: UsDraft, blank: UsDraft) => {
 
 test.each(
   blankReach.flatMap(({ field, context }) =>
-    context && !enteredAnswers.includes(field)
+    context && !blankable.includes(field)
       ? [[field, context] as const]
       : [],
   ),
@@ -3248,7 +3252,7 @@ test.each(
 );
 
 test.each([
-  ...enteredAnswers.map((field) => [field, ''] as const),
+  ...blankable.map((field) => [field, ''] as const),
   [
     'employment.permRecruitment.advertisementDates',
     ['2026-01-05', ''],

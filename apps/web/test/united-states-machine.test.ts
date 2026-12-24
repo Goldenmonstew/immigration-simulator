@@ -773,6 +773,32 @@ test('validation messages follow the locale and match the web’s keys', () => {
   }
 });
 
+test('a cleared assessment date is kept blank and unanswered, and the draft still reads', () => {
+  const draft = plain('US-NATURALIZATION', {
+    dateOfBirth: '1990-05-01',
+    permanentResident: '2023-03-01',
+    trips: [],
+  });
+  const cleared = edit(draft, set('us-simulationDate', null));
+  expect(cleared).toEqual({ ...draft, simulationDate: '' });
+  expect(question(cleared, 0, 'us-simulationDate')!.state).toBe('unanswered');
+  expect(machine.validateStep(cleared, 0, 'en', today)).toEqual({
+    'us-simulationDate': t('us.error.required', 'en'),
+  });
+  // Saved and read back with every other answer, also by the web.
+  const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(cleared)));
+  expect(machine.decodeStoredDraft(stored, today)).toEqual({
+    status: 'intact',
+    draft: cleared,
+    dropped: [],
+  });
+  expect(unitedStatesModule.decodeDraft(stored.draft)).toEqual(cleared);
+  // A finished draft still needs the date.
+  expect(
+    unitedStatesModule.decodeDraft({ ...cleared, completed: true }, true),
+  ).toBeUndefined();
+});
+
 test('active answers drop the step, completion, pathway and hidden answers, with sorted keys', () => {
   const draft: UsDraft = {
     ...create('US-SPOUSE'),
@@ -914,6 +940,12 @@ test('structural barriers on the date block writing it back', () => {
     'us-naturalization-spouse-spouseCitizenRequiredPeriod',
     'no',
   );
+  // A citizen since 2015 has the years by any date, so a "no" means
+  // something else, such as citizenship lost, and stands.
+  expect(dateOf(edit(spouse(), notThroughout), 'timeOnly')).toMatchObject({
+    writeBack: false,
+    blockedBy: ['US-C13-MARITAL-UNION'],
+  });
   const recent = edit(spouse('2025-01-01'), notThroughout);
   expect(
     pathwayOf(recent).checks.find(({ id }) => id === 'US-C13-MARITAL-UNION')

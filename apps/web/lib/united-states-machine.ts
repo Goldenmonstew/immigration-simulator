@@ -115,10 +115,9 @@ export function presentUnitedStatesResult(
         separator +
         say('us.result.approval', locale).replace(
           '{status}',
-          say(`us.result.status.${pathway.approvalStatus}`, locale).replace(
+          say(`country.status.${pathway.approvalStatus}`, locale).replace(
             '{date}',
-            pathway.approvalEarliestDate ??
-              say('us.result.undetermined', locale),
+            pathway.approvalEarliestDate ?? say('result.undetermined', locale),
           ),
         );
     // Meeting the filing requirements, now or later, is not meeting the
@@ -176,18 +175,26 @@ const blockers: Partial<Record<UsFullPathwayId, string[]>> = {
 
 // The barriers on a date: the pathway assessed again with that assessment
 // date. Whether the spouse was a citizen throughout the statutory period is
-// answered for the period before the assessment date; with the date the
-// spouse became a citizen, the engine counts the years to the day itself.
-function blockersOn(draft: UsDraft, date: string, locale: Locale) {
+// answered for the period before the assessment date. When the date the
+// spouse became a citizen does not yet give the statutory years on that day
+// (US-TIME-SPOUSE-CITIZENSHIP unmet), a "no" says just that, so the engine
+// counts the years to the date instead. A "no" the date does not explain,
+// such as a spouse who lost citizenship, still stands.
+function blockersOn(
+  pathway: UsFullPathway,
+  draft: UsDraft,
+  date: string,
+  locale: Locale,
+) {
   const ids = blockers[draft.pathway!];
   if (!ids) return [];
   let onDate: UsDraft = { ...draft, simulationDate: date };
   const spouse = draft.naturalization?.spouse;
-  if (
-    draft.pathway === 'US-SPOUSE' &&
-    draft.marriage?.spouseCitizenSince &&
-    spouse
-  ) {
+  const yearsRunning = pathway.checks.some(
+    (check) =>
+      check.id === 'US-TIME-SPOUSE-CITIZENSHIP' && check.status === 'NOT_MET',
+  );
+  if (draft.marriage?.spouseCitizenSince && yearsRunning && spouse) {
     const answers = { ...spouse };
     delete answers.spouseCitizenRequiredPeriod;
     onDate = {
@@ -195,10 +202,10 @@ function blockersOn(draft: UsDraft, date: string, locale: Locale) {
       naturalization: { ...draft.naturalization, spouse: answers },
     };
   }
-  const [pathway] = evaluateUnitedStatesFull(
+  const [checked] = evaluateUnitedStatesFull(
     unitedStatesRequest(onDate, locale),
   ).columns[0].pathways;
-  return pathway.checks
+  return checked.checks
     .filter((check) => ids.includes(check.id) && check.status === 'NOT_MET')
     .map((check) => check.id);
 }
@@ -224,7 +231,7 @@ function datesOf(
         ]
       : [];
   const dated = (type: DateType, date: string, label: string): DateView => {
-    const blockedBy = blockersOn(draft, date, locale);
+    const blockedBy = blockersOn(pathway, draft, date, locale);
     return {
       type,
       date,
@@ -579,7 +586,10 @@ function fieldQuestion(
       handle(ctx, id, {
         set: (next) => {
           const read = readText(next);
-          return read && write(read.value);
+          // A cleared assessment date stays a string, so the draft still
+          // reads; the date is then unanswered.
+          const cleared = field.name === 'simulationDate' ? '' : undefined;
+          return read && write(read.value ?? cleared);
         },
       });
       const shown = typeof value === 'string' && value ? value : undefined;
@@ -775,8 +785,9 @@ const sectionRecord = (draft: UsDraft, section: UsSection) => {
   return isRecord(record) ? record : {};
 };
 
-// The sections a step shows: those whose condition holds and that have a
-// question to ask.
+// The sections a step shows: those whose condition holds, as the page drew
+// them, also when none of their questions is asked (military
+// naturalization's district residence).
 function stepSections(
   draft: UsDraft,
   step: number,
@@ -787,8 +798,6 @@ function stepSections(
   return usStepDefinitions[step].sections.flatMap((section, index) => {
     if (section.when && !section.when(draft)) return [];
     const record = sectionRecord(draft, section);
-    if (!section.fields.some((field) => shownField(field, draft, record)))
-      return [];
     const view: SectionView = {
       id: sectionId(step, section, index),
       ...(section.title && {

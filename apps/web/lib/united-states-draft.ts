@@ -251,7 +251,12 @@ function checkFields(
   for (const field of fields) {
     if (field.when && !field.when({ draft, record })) continue;
     const id = `${prefix}-${field.name}`;
-    const value = record[field.name];
+    // A cleared assessment date is kept as '' so the draft still reads; it
+    // is unanswered.
+    const value =
+      field.name === 'simulationDate' && record[field.name] === ''
+        ? undefined
+        : record[field.name];
     if (value === undefined || value === '') {
       // The questionnaire writes a blank answer only while a date or number
       // with alternatives is being entered, and as a new row of dates, which
