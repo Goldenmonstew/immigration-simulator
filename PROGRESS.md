@@ -3249,3 +3249,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4280 | 美国入籍两条路径（一般、公民配偶）在品格、考试等没填或未满足时，也给只按时间条件的状态与日期（`timeStatus`、`timeEarliestDate`），取现有计时结果，纸质递交顺延到工作日；判断不变。引擎与政策参数补 `/united-states` 子路径，单独打包只含美国与共享模块 | `packages/engine/src/united-states-full/`、`packages/engine/src/united-states.ts`、`packages/engine/package.json`、`packages/policy-data/package.json`、`packages/engine/test/united-states-time.test.ts`、`PROGRESS.md` |
+| 4281 | 美国问卷（9 条路径）做成无头状态机，供 iOS App 使用：取题、编辑、校验、导航、规范化答案、结果加工与本地存取都在 `united-states-machine.ts`，网页的新建草稿与结果改用同一份。App 的两个范围（一般入籍、公民配偶入籍）里现住州起始日与出境记录必填，不问 H.R. 1 附加费；`timeOnly` 日期按那一天核对身份、品格、党籍、兵役与婚姻的法定条件，答了不符合才不回写。规则集元数据与问卷文案拆出，值导入只到美国子路径。共同生活与州内居住两题的提示写清按哪天算 | `apps/web/lib/united-states-{machine,draft,fields,module,policy,rule-sets}.ts`、`apps/web/lib/machine.ts`、`apps/web/i18n/countries/united-states{,-form}.ts`、`apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/united-states-machine.test.ts`、`PROGRESS.md` |

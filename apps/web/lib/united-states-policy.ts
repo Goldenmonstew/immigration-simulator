@@ -10,14 +10,12 @@ import {
   unitedStatesFullSources,
 } from '@uk-immigration/policy-data';
 import { t, type TranslationKey } from '../i18n';
-import {
-  withPolicySources,
-  type PolicyParameterValue,
-  type PolicyRuleSet,
-} from './policy';
+import { withPolicySources, type PolicyParameterValue } from './policy';
 import { usPathways } from './united-states-fields';
+import { unitedStatesRuleSets } from './united-states-rule-sets';
 
-const ruleSetId = 'us.current-law-2026-11';
+const [set] = unitedStatesRuleSets;
+const ruleSetId = set.id;
 const time = unitedStates2026_11.values;
 const full = unitedStatesFull2026_11.values;
 const title = (key: TranslationKey) => ({ 'zh-CN': t(key), en: t(key, 'en') });
@@ -249,18 +247,6 @@ function catalogue() {
   // 'en': every browser must keep the static page's order (React #418).
   return [...rules.values()].sort((a, b) => a.id.localeCompare(b.id, 'en'));
 }
-
-const set: PolicyRuleSet = {
-  id: ruleSetId,
-  title: title('us.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    { srcId: 'SRC-079', locator: '8 U.S.C. (Immigration and Nationality Act)' },
-    { srcId: 'SRC-080', locator: '8 CFR' },
-    { srcId: 'SRC-081', locator: 'USCIS Policy Manual' },
-  ],
-};
 
 const change = (
   on: string,

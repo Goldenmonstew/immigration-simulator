@@ -52,6 +52,8 @@ export interface Option {
   label: string;
   /** Heading for consecutive options shown together. */
   group?: string;
+  /** A sentence beside the option's name (the United States' pathways). */
+  description?: string;
 }
 
 interface QuestionBase {
@@ -108,7 +110,8 @@ export type Question = QuestionBase &
         /** A number, or the value of the alternative chosen. */
         value?: number | string;
         integer: boolean;
-        min: number;
+        /** No minimum: an amount that can be negative (United States). */
+        min?: number;
         max?: number;
         /** Fixed answers in place of a number, such as "indefinite"; as for dates. */
         alternatives?: Option[];

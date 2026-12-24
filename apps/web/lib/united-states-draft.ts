@@ -1,16 +1,20 @@
 import {
   usParoleAdjustmentReturnAnswer,
   usesUsHr1FilingOn,
-  type Locale,
-  type UsAdmissionAnswers,
-  type UsFeeAnswers,
-  type UsFullRequest,
-  type UsReview,
-  type UsTravelAnswers,
+} from '@uk-immigration/engine/united-states';
+import type {
+  Locale,
+  UsAdmissionAnswers,
+  UsFeeAnswers,
+  UsFullPathwayId,
+  UsFullRequest,
+  UsReview,
+  UsTravelAnswers,
 } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
-import { today, validDate } from './dates';
+import { validDate } from './dates';
+import type { Restored } from './machine';
 import {
   decisionDateField,
   feeFilingDateField,
@@ -52,19 +56,43 @@ export type UsDraft = CountryDraft &
     travel?: Omit<UsTravelAnswers, 'admission'> & {
       admission?: UsAdmissionDraft;
     };
+    /**
+     * The one pathway a draft from the iOS app assesses: its pathway is
+     * always this one and the pathway question is not asked.
+     */
+    scope?: UsFullPathwayId[];
   };
 
 type Answers = Record<string, unknown>;
 type Errors = Record<string, TranslationKey>;
 
-const isRecord = (value: unknown): value is Answers =>
+export const isRecord = (value: unknown): value is Answers =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
 // A whole month as the month questions write it.
 export const usMonth = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-export function createUnitedStatesDraft(): UsDraft {
-  return { version: 1, step: 0, completed: false, simulationDate: today() };
+// Each questionnaire assesses one pathway, so a scope is exactly one.
+const scopeOf = (value: unknown) =>
+  Array.isArray(value) &&
+  value.length === 1 &&
+  usPathways.includes(value[0] as never)
+    ? [value[0] as UsFullPathwayId]
+    : undefined;
+
+export function createUnitedStatesDraft(
+  date: string,
+  scope?: readonly UsFullPathwayId[],
+): UsDraft {
+  const pathways = scope && scopeOf(scope);
+  if (scope && !pathways) throw new Error('Invalid United States scope');
+  return {
+    version: 1,
+    step: 0,
+    completed: false,
+    simulationDate: date,
+    ...(pathways && { pathway: pathways[0], scope: pathways }),
+  };
 }
 
 export const isRequired = (field: UsField, draft: UsAnswers) =>
@@ -144,6 +172,8 @@ export function activeUnitedStatesAnswers(input: UsDraft): UsDraft {
   const draft = migrateUnitedStatesDates(input);
   const { version, step, completed, simulationDate } = draft;
   const active: Answers = { version, step, completed, simulationDate };
+  // A scoped draft does not ask for its pathway, which is still assessed.
+  if (draft.scope) active.pathway = draft.pathway;
   for (const section of visibleSections(draft)) {
     const record = valueAt(draft, section.path);
     if (!isRecord(record)) continue;
@@ -286,7 +316,10 @@ function checkFields(
         break;
       case 'date':
         if (typeof value !== 'string' || !validDate(value))
-          errors[id] = 'us.error.date';
+          errors[id] =
+            field.name === 'visaDecisionOn'
+              ? 'us.error.visaDecisionDate'
+              : 'us.error.date';
         break;
       case 'number':
       case 'integer':
@@ -570,9 +603,16 @@ function checkStep(draft: UsDraft, step: number, submitting: boolean): Errors {
   return errors;
 }
 
-export function validateUnitedStatesStep(draft: UsDraft) {
-  return checkStep(migrateUnitedStatesDates(draft), draft.step, true);
+// A step the draft does not show has nothing to check.
+export function unitedStatesStepErrors(input: UsDraft, step: number) {
+  const draft = migrateUnitedStatesDates(input);
+  return unitedStatesSteps(draft).some((item) => item.step === step)
+    ? checkStep(draft, step, true)
+    : {};
 }
+
+export const validateUnitedStatesStep = (draft: UsDraft) =>
+  unitedStatesStepErrors(draft, draft.step);
 
 // The first visible step a completed draft fails, if any.
 export function invalidUnitedStatesStep(input: UsDraft) {
@@ -599,6 +639,12 @@ export function decodeUnitedStatesDraft(
       !usPathways.includes(value.pathway as never))
   )
     return undefined;
+  // Share links and the web's own drafts never carry a scope.
+  let read = value as unknown as UsDraft;
+  if ('scope' in read) {
+    read = { ...read };
+    delete read.scope;
+  }
   // Older answers lack a confirmation tied to this grant.
   if (isRecord(value.fees)) {
     const {
@@ -614,7 +660,7 @@ export function decodeUnitedStatesDraft(
       )
         return undefined;
   }
-  const draft = migrateUnitedStatesDates(value as unknown as UsDraft);
+  const draft = migrateUnitedStatesDates(read);
   // Stored answers must have the types the questions write.
   if (
     usStepDefinitions.some(
@@ -627,6 +673,187 @@ export function decodeUnitedStatesDraft(
   // Results and shared links need a completed, valid questionnaire.
   if (mode) return draft.completed && !invalid ? draft : undefined;
   return invalid ? { ...draft, completed: false, step: invalid.step } : draft;
+}
+
+// Older drafts keep the decision or fee date under a shared key.
+const hasSharedDates = (value: Answers) =>
+  (isRecord(value.admission) && 'decisionOn' in value.admission) ||
+  (isRecord(value.fees) && 'filingOn' in value.fees);
+
+// Answers the type check rejects are dropped by question id. A list, date
+// list or group whose every answer was dropped is left unanswered; a row
+// whose answers were dropped stays.
+function keepTyped(
+  fields: UsField[],
+  record: Answers,
+  prefix: string,
+  errors: Errors,
+  dropped: Set<string>,
+) {
+  const kept = { ...record };
+  for (const field of fields) {
+    const value = record[field.name];
+    if (value === undefined) continue;
+    const id = `${prefix}-${field.name}`;
+    const before = dropped.size;
+    const rows =
+      (field.type === 'list' || field.type === 'dates') && Array.isArray(value);
+    // An error on a list names a row that cannot be read.
+    if (errors[id] && !rows) {
+      dropped.add(id);
+      delete kept[field.name];
+      continue;
+    }
+    let next = value;
+    if (field.type === 'group' && isRecord(value))
+      next = keepTyped(field.fields, value, id, errors, dropped);
+    else if (rows)
+      next = (value as unknown[]).flatMap((row, index): unknown[] => {
+        const rowId = `${id}-${index}`;
+        if (field.type === 'list' && isRecord(row))
+          return [keepTyped(field.fields, row, rowId, errors, dropped)];
+        if (field.type === 'dates' && typeof row === 'string' && !errors[rowId])
+          return [row];
+        dropped.add(rowId);
+        return [];
+      });
+    const empty = Array.isArray(next)
+      ? !next.length
+      : isRecord(next) && !Object.keys(next).length;
+    if (empty && dropped.size > before) delete kept[field.name];
+    else kept[field.name] = next;
+  }
+  return kept;
+}
+
+// The record at a section's path replaced; undefined removes it.
+function withRecord(
+  record: Answers,
+  [key, ...rest]: readonly string[],
+  value: unknown,
+): Answers {
+  const next = {
+    ...record,
+    [key]: rest.length
+      ? withRecord(isRecord(record[key]) ? record[key] : {}, rest, value)
+      : value,
+  };
+  if (next[key] === undefined) delete next[key];
+  return next;
+}
+
+/**
+ * Read a draft the iOS app stored. Unlike share links, it keeps its scope.
+ * Answers that no longer fit are dropped and listed, and a finished draft
+ * that fails a step is reopened. Nothing is restored from another version
+ * or an invalid scope.
+ */
+export function restoreUnitedStatesDraft(
+  value: unknown,
+  date: string,
+): Restored<UsDraft> {
+  const scope = isRecord(value) ? scopeOf(value.scope) : undefined;
+  if (
+    !isRecord(value) ||
+    value.version !== 1 ||
+    (value.scope !== undefined && !scope)
+  )
+    return { status: 'unreadable', dropped: [] };
+  const scoped = (draft: UsDraft): UsDraft =>
+    scope ? { ...draft, pathway: scope[0], scope } : draft;
+  const strict = decodeUnitedStatesDraft(value);
+  const read = strict && scoped(strict);
+  if (
+    read &&
+    (!scope || value.pathway === scope[0]) &&
+    read.step === value.step &&
+    read.completed === value.completed &&
+    !(read.completed && invalidUnitedStatesStep(read))
+  )
+    return {
+      status: hasSharedDates(value) ? 'migrated' : 'intact',
+      draft: read,
+      dropped: [],
+    };
+
+  const dropped = new Set<string>();
+  let draft = migrateUnitedStatesDates({ ...value } as unknown as UsDraft);
+  delete draft.scope;
+  // A scope fixes the pathway; an unknown pathway is dropped.
+  const pathway = scope?.[0] ?? scopeOf([value.pathway])?.[0];
+  if (value.pathway !== pathway) dropped.add('us-pathway');
+  draft = { ...draft, pathway, ...(scope && { scope }) };
+  if (!pathway) delete draft.pathway;
+  // The parole answers are read with their grant date, also when hidden.
+  if (isRecord(draft.fees)) {
+    const fees: Answers = { ...draft.fees };
+    const readable = (key: string) =>
+      fees[key] === undefined ||
+      (typeof fees[key] === 'string' && validDate(fees[key]));
+    if (!readable('paroleGrantedOn')) {
+      dropped.add('us-fees-paroleGrantedOn');
+      delete fees.paroleGrantedOn;
+    }
+    if (
+      !readable('paroleAdjustmentReturnOn') ||
+      (fees.paroleAdjustmentReturn !== undefined &&
+        typeof fees.paroleAdjustmentReturn !== 'boolean')
+    ) {
+      dropped.add('us-fees-paroleAdjustmentReturn');
+      delete fees.paroleAdjustmentReturn;
+      delete fees.paroleAdjustmentReturnOn;
+    }
+    draft = { ...draft, fees };
+  }
+  const errors: Errors = {};
+  usStepDefinitions.forEach((_, step) =>
+    Object.assign(errors, checkStep(draft, step, false)),
+  );
+  let record = draft as unknown as Answers;
+  for (const definition of usStepDefinitions)
+    for (const section of definition.sections) {
+      if (section.when && !section.when(draft)) continue;
+      const prefix = ['us', ...section.path].join('-');
+      const answers = valueAt(record, section.path);
+      if (errors[prefix]) {
+        dropped.add(prefix);
+        record = withRecord(record, section.path, undefined);
+      } else if (isRecord(answers)) {
+        const kept = keepTyped(
+          section.fields,
+          answers,
+          prefix,
+          errors,
+          dropped,
+        );
+        // A record whose every answer was dropped is left unanswered.
+        record = section.path.length
+          ? withRecord(
+              record,
+              section.path,
+              Object.keys(kept).length ? kept : undefined,
+            )
+          : kept;
+      }
+    }
+  draft = record as unknown as UsDraft;
+  // A date that cannot be read is replaced by the given day.
+  if (typeof draft.simulationDate !== 'string') {
+    dropped.add('us-simulationDate');
+    draft = { ...draft, simulationDate: date };
+  }
+  const steps = unitedStatesSteps(draft);
+  draft = {
+    ...draft,
+    version: 1,
+    step: steps.some(({ step }) => step === value.step)
+      ? (value.step as number)
+      : 0,
+    completed: value.completed === true,
+  };
+  const invalid = draft.completed ? invalidUnitedStatesStep(draft) : undefined;
+  if (invalid) draft = { ...draft, completed: false, step: invalid.step };
+  return { status: 'partial', draft, dropped: [...dropped] };
 }
 
 export { isI485 };

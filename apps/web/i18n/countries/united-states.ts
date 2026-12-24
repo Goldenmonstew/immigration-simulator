@@ -21,7 +21,6 @@ export const zhCN = {
   'us.privacy':
     '问卷在浏览器内计算，草稿与保存的方案留在这台设备。分享链接包含所填资料，拿到链接的人可以还原问卷。',
   'us.policy.pageTitle': '美国政策依据',
-  'us.policy.title': '美国现行规则',
   'us.policy.change.civics': '入籍公民知识考试启用新题库',
   'us.policy.change.civics.summary':
     '按 N-400 收件日适用新版考试：题库 {bank} 题，问 {asked} 题，答对 {correct} 题通过。之前收件的申请沿用旧版考试。',
@@ -55,9 +54,6 @@ export const zhCN = {
   'us.policy.from': '{date} 起',
   'us.policy.paper': '纸质递交',
   'us.policy.online': '网上递交',
-  'us.result.approval': '核准阶段：{status}。',
-  'us.result.returnDate': '计划返美日',
-  'us.result.filingDate': '最早递交日（推算）',
   'us.whatif.date': '评估日期',
   'us.whatif.dateHint':
     '按这一天判断能否递交或返美。改动后请核对与日期有关的答案，例如面谈和裁决日。',
@@ -70,31 +66,6 @@ export const zhCN = {
   'us.whatif.income': 'I-864 担保家庭年收入（美元）',
   'us.whatif.decisionOn': '预计裁决日',
   'us.whatif.invalid': '调整后的答案与问卷资料冲突，请核对日期和行程。',
-  'us.error.required': '请回答这一项。',
-  'us.error.entered': '请填写，或改选其他选项。',
-  'us.error.date': '请填写有效日期。',
-  'us.error.visaDecisionDate': '请填写有效的预计领馆裁决／签发日。',
-  'us.error.month': '请填写有效月份。',
-  'us.error.monthFormat': '请按 YYYY-MM 填写月份。',
-  'us.error.number': '请填写零或正数。',
-  'us.error.integer': '请填写整数。',
-  'us.error.order': '这个日期不能早于开始的日期。',
-  'us.error.decisionBeforeI485': '预计裁决日不能早于 I-485 收件日。',
-  'us.error.beforeGreenCard': '只填取得绿卡之后的出境。',
-  'us.error.overlap': '这次出境与前面的出境日期重叠。',
-  'us.error.principalOrder': '主申请人的日期不能晚于你取得绿卡的日期。',
-  'us.error.wageYear': '日期须在这条记录的年度内。',
-  'us.error.year': '请填写四位数的年份。',
-  'us.error.wageOverlap':
-    '同一年度的两条记录期间重叠。请合并，或拆成不重叠的期间；年初至今的累计记录请使用相同的开始日。',
-  'us.error.wageCumulative':
-    '同一开始日的累计工资不能随截止日期减少，请核对金额。',
-  'us.error.wageProration':
-    '未获 USCIS 接受按比例核算时，优先日所在年度的净收入须从 1 月 1 日起算，以便计入优先日前的亏损；按比例核算被拒时，当年所有记录都从 1 月 1 日开始。',
-  'us.error.ground': '请按 INA 212(a) 款项填写，例如 6 或 6(C)。',
-  'us.error.duplicate': '这一项与前面的记录重复。',
-  'us.error.consularPetition':
-    '领馆程序不能与 I-485 一同递交请愿，请选择待审或已获批。',
 } as const;
 
 export const en: Record<keyof typeof zhCN, string> = {
@@ -118,7 +89,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.privacy':
     'Calculations run in your browser. Drafts and saved scenarios stay on this device. Anyone with a share link can read the answers it contains.',
   'us.policy.pageTitle': 'Policy basis for the United States',
-  'us.policy.title': 'Current U.S. rules',
   'us.policy.change.civics': 'New naturalization civics test',
   'us.policy.change.civics.summary':
     'The new test applies by N-400 receipt date: a bank of {bank} questions, {asked} asked and {correct} correct answers to pass. Earlier receipts keep the previous test.',
@@ -153,9 +123,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.policy.from': 'From {date}',
   'us.policy.paper': 'Paper',
   'us.policy.online': 'Online',
-  'us.result.approval': 'Approval stage: {status}.',
-  'us.result.returnDate': 'Planned return date',
-  'us.result.filingDate': 'Earliest projected filing date',
   'us.whatif.date': 'Assessment date',
   'us.whatif.dateHint':
     'Eligibility to file or return is tested on this date. Check date-related answers such as interview and decision dates after changing it.',
@@ -169,32 +136,4 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.whatif.decisionOn': 'Expected decision date',
   'us.whatif.invalid':
     'The changed answers conflict with the questionnaire. Check the dates and trips.',
-  'us.error.required': 'Answer this question.',
-  'us.error.entered': 'Enter a value, or choose another option.',
-  'us.error.date': 'Enter a valid date.',
-  'us.error.visaDecisionDate':
-    'Enter a valid expected visa adjudication / issuance date.',
-  'us.error.month': 'Enter a valid month.',
-  'us.error.monthFormat': 'Enter the month as YYYY-MM.',
-  'us.error.number': 'Enter zero or a positive number.',
-  'us.error.integer': 'Enter a whole number.',
-  'us.error.order': 'This date cannot be before the start date.',
-  'us.error.decisionBeforeI485':
-    'The expected decision date cannot be before the I-485 receipt date.',
-  'us.error.beforeGreenCard': 'Enter only trips after you got your green card.',
-  'us.error.overlap': 'This trip overlaps an earlier one.',
-  'us.error.principalOrder':
-    'The principal applicant’s date cannot be after the date you got your green card.',
-  'us.error.wageYear': 'The date must be within this entry’s year.',
-  'us.error.year': 'Enter a four-digit year.',
-  'us.error.wageOverlap':
-    'Two entries for the same year overlap. Combine them or split them into periods that do not overlap. Year-to-date entries should share the same start date.',
-  'us.error.wageCumulative':
-    'Year-to-date wages from the same start date cannot fall as the end date moves later. Check the amounts.',
-  'us.error.wageProration':
-    'Unless USCIS accepts proration, net income for the priority-date year must start on 1 January so that losses before the priority date are included. If proration was refused, every entry for that year starts on 1 January.',
-  'us.error.ground': 'Use an INA 212(a) paragraph, such as 6 or 6(C).',
-  'us.error.duplicate': 'This repeats an earlier entry.',
-  'us.error.consularPetition':
-    'A consular case cannot have a petition filed with an I-485. Choose pending or approved.',
 };

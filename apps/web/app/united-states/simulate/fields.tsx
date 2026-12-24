@@ -73,12 +73,10 @@ function Question({
   // month left as partial text still notes the format when submitted
   // unanswered; any other message comes first.
   const error =
-    field.name === 'visaDecisionOn' && errors[id] === 'us.error.date'
-      ? 'us.error.visaDecisionDate'
-      : typing !== undefined &&
-          (errors[id] === undefined || errors[id] === 'us.error.required')
-        ? 'us.error.monthFormat'
-        : errors[id];
+    typing !== undefined &&
+    (errors[id] === undefined || errors[id] === 'us.error.required')
+      ? 'us.error.monthFormat'
+      : errors[id];
   const describedBy =
     [hint && id + '-hint', error && id + '-error'].filter(Boolean).join(' ') ||
     undefined;

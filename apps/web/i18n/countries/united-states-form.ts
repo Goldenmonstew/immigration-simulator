@@ -1,7 +1,7 @@
 import {
   unitedStates2026_11,
   unitedStatesFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/united-states';
 
 const { skillsListFrom, years } =
   unitedStatesFull2026_11.values.homeResidence.value;
@@ -39,6 +39,90 @@ const messages = {
   'us.review.pending': [
     '证据已提交，待审核',
     'Evidence submitted, awaiting review',
+  ],
+  'us.policy.title': ['美国现行规则', 'Current U.S. rules'],
+  'us.result.approval': ['核准阶段：{status}。', 'Approval stage: {status}.'],
+  'us.result.returnDate': ['计划返美日', 'Planned return date'],
+  'us.result.filingDate': [
+    '最早递交日（推算）',
+    'Earliest projected filing date',
+  ],
+  // The approval stage in a pathway's summary, worded as the site's
+  // country.status.* and result.undetermined.
+  'us.result.status.MET': ['已满足条件', 'Requirements met'],
+  'us.result.status.FUTURE': [
+    '最早 {date} 满足条件',
+    'Requirements met from {date}',
+  ],
+  'us.result.status.NOT_MET': ['未满足条件', 'Requirements not met'],
+  'us.result.status.UNKNOWN': ['无法确定', 'Undetermined'],
+  'us.result.status.NOT_APPLICABLE': ['不适用', 'Does not apply'],
+  'us.result.undetermined': ['尚无法确定', 'Not yet determined'],
+  'us.error.required': ['请回答这一项。', 'Answer this question.'],
+  'us.error.entered': [
+    '请填写，或改选其他选项。',
+    'Enter a value, or choose another option.',
+  ],
+  'us.error.date': ['请填写有效日期。', 'Enter a valid date.'],
+  'us.error.visaDecisionDate': [
+    '请填写有效的预计领馆裁决／签发日。',
+    'Enter a valid expected visa adjudication / issuance date.',
+  ],
+  'us.error.month': ['请填写有效月份。', 'Enter a valid month.'],
+  'us.error.monthFormat': [
+    '请按 YYYY-MM 填写月份。',
+    'Enter the month as YYYY-MM.',
+  ],
+  'us.error.number': ['请填写零或正数。', 'Enter zero or a positive number.'],
+  'us.error.integer': ['请填写整数。', 'Enter a whole number.'],
+  'us.error.order': [
+    '这个日期不能早于开始的日期。',
+    'This date cannot be before the start date.',
+  ],
+  'us.error.decisionBeforeI485': [
+    '预计裁决日不能早于 I-485 收件日。',
+    'The expected decision date cannot be before the I-485 receipt date.',
+  ],
+  'us.error.beforeGreenCard': [
+    '只填取得绿卡之后的出境。',
+    'Enter only trips after you got your green card.',
+  ],
+  'us.error.overlap': [
+    '这次出境与前面的出境日期重叠。',
+    'This trip overlaps an earlier one.',
+  ],
+  'us.error.principalOrder': [
+    '主申请人的日期不能晚于你取得绿卡的日期。',
+    'The principal applicant’s date cannot be after the date you got your green card.',
+  ],
+  'us.error.wageYear': [
+    '日期须在这条记录的年度内。',
+    'The date must be within this entry’s year.',
+  ],
+  'us.error.year': ['请填写四位数的年份。', 'Enter a four-digit year.'],
+  'us.error.wageOverlap': [
+    '同一年度的两条记录期间重叠。请合并，或拆成不重叠的期间；年初至今的累计记录请使用相同的开始日。',
+    'Two entries for the same year overlap. Combine them or split them into periods that do not overlap. Year-to-date entries should share the same start date.',
+  ],
+  'us.error.wageCumulative': [
+    '同一开始日的累计工资不能随截止日期减少，请核对金额。',
+    'Year-to-date wages from the same start date cannot fall as the end date moves later. Check the amounts.',
+  ],
+  'us.error.wageProration': [
+    '未获 USCIS 接受按比例核算时，优先日所在年度的净收入须从 1 月 1 日起算，以便计入优先日前的亏损；按比例核算被拒时，当年所有记录都从 1 月 1 日开始。',
+    'Unless USCIS accepts proration, net income for the priority-date year must start on 1 January so that losses before the priority date are included. If proration was refused, every entry for that year starts on 1 January.',
+  ],
+  'us.error.ground': [
+    '请按 INA 212(a) 款项填写，例如 6 或 6(C)。',
+    'Use an INA 212(a) paragraph, such as 6 or 6(C).',
+  ],
+  'us.error.duplicate': [
+    '这一项与前面的记录重复。',
+    'This repeats an earlier entry.',
+  ],
+  'us.error.consularPetition': [
+    '领馆程序不能与 I-485 一同递交请愿，请选择待审或已获批。',
+    'A consular case cannot have a petition filed with an I-485. Choose pending or approved.',
   ],
 
   'us.step.start': ['评估日期与路径', 'Date and pathway'],
@@ -1395,8 +1479,12 @@ const messages = {
     'Add a row for each time you left the United States after becoming a permanent resident, or while your I-485 is pending.',
   ],
   'us.hint.stateResidenceFrom': [
-    '入籍须在递交前在该州或 USCIS 辖区住满规定时间。',
-    'Naturalization requires a minimum period in the state or USCIS district before filing.',
+    '入籍须在递交前在该州或 USCIS 辖区住满规定时间。提前递交的，可以到面谈前住满。',
+    'Naturalization requires a minimum period in the state or USCIS district before filing. If you file early, the period can be completed by the interview.',
+  ],
+  'us.hint.livedTogetherRequiredPeriod': [
+    '按预计递交日往前数。婚后一直同住、只是年数还没满的，选“已确认符合”，年数由结婚日期计算。',
+    'Counted back from the expected filing date. If you have lived together since the wedding and only the years are still running, choose “Confirmed: met”. The years are worked out from the marriage date.',
   ],
   'us.hint.interviewOn': [
     '提前递交时，辖区居住按面谈日核对。尚无面谈通知可留空。',
