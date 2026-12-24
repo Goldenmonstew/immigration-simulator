@@ -963,15 +963,32 @@ test('structural barriers on the date block writing it back', () => {
       set('us-naturalization-selectiveNonWillful', 'barred'),
     ),
   ).toEqual(['US-C10-SELECTIVE-SERVICE']);
-  // Ten years since leaving a totalitarian party, counted to the date.
-  const party = (endedOn: string) =>
-    blocked(
-      base,
-      set('us-naturalization-party-membership', 'former'),
-      set('us-naturalization-party-endedOn', endedOn),
-    );
-  expect(party('2017-12-01')).toEqual([]);
-  expect(party('2018-06-01')).toEqual(['US-C09-ATTACHMENT']);
+  // A current member of a totalitarian party stays blocked. For a former one
+  // the date waits for the ten years, so it is written back.
+  const membership = 'us-naturalization-party-membership';
+  const leaving = [
+    set(membership, 'former'),
+    set('us-naturalization-party-endedOn', '2018-06-01'),
+  ];
+  for (const draft of [base, spouse()]) {
+    expect(blocked(draft, set(membership, 'current'))).toEqual([
+      'US-C09-ATTACHMENT',
+    ]);
+    const former = edit(draft, ...leaving);
+    expect(dateOf(former, 'timeOnly')).toMatchObject({
+      date: '2028-06-02',
+      writeBack: true,
+      blockedBy: [],
+    });
+    expect(
+      pathwayOf(former).checks.find(({ id }) => id === 'US-TIME-PARTY'),
+    ).toMatchObject({ kind: 'time', status: 'NOT_MET' });
+  }
+  expect(dateOf(edit(ready('passed'), ...leaving), 'filing')).toMatchObject({
+    date: '2028-06-02',
+    writeBack: true,
+    blockedBy: [],
+  });
   expect(
     blocked(spouse(), set('us-naturalization-spouse-validMarriage', 'no')),
   ).toEqual(['US-C13-MARITAL-UNION']);

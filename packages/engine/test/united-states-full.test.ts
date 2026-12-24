@@ -976,22 +976,16 @@ describe('naturalization boundaries and pilot reuse', () => {
   });
 
   test('party lookback, Selective Service lookbacks and multiple DUI', () => {
-    expect(
-      condition(
-        withNatural({
-          party: { membership: 'former', ageEnded: 20, endedOn: '2016-11-22' },
-        }),
-        'C09-ATTACHMENT',
-      ).status,
-    ).toBe('MET');
-    expect(
-      condition(
-        withNatural({
-          party: { membership: 'former', ageEnded: 20, endedOn: '2016-11-23' },
-        }),
-        'C09-ATTACHMENT',
-      ).status,
-    ).toBe('NOT_MET');
+    // C09 is assessed on the filing date, the first day past the ten years.
+    for (const [endedOn, status, earliestDate] of [
+      ['2016-11-22', 'MET', '2026-11-23'],
+      ['2016-11-23', 'FUTURE', '2026-11-24'],
+    ] as const) {
+      const party = { membership: 'former', ageEnded: 20, endedOn } as const;
+      const request = withNatural({ party });
+      expect(path(request)).toMatchObject({ status, earliestDate });
+      expect(condition(request, 'C09-ATTACHMENT').status).toBe('MET');
+    }
     const filing = {
       ...withNatural({ selectiveService: 'required-unregistered' }),
       dateOfBirth: '1997-11-23',
@@ -5905,14 +5899,14 @@ describe('review86-14 regressions', () => {
     expect(condition(request, 'C05-N648').applicable).toBe(false);
     expect(condition(request, 'C13-MARITAL-UNION').status).toBe('MET');
     const birth = '2007-05-01';
-    for (const [endedOn, status] of [
-      ['2023-04-30', 'MET'],
-      ['2023-05-01', 'NOT_MET'],
+    for (const [endedOn, earliestDate] of [
+      ['2023-04-30', '2026-11-23'],
+      ['2023-05-01', '2033-05-02'],
     ] as const) {
       const former = withNatural({ party: { membership: 'former', endedOn } });
-      expect(
-        condition({ ...former, dateOfBirth: birth }, 'C09-ATTACHMENT').status,
-      ).toBe(status);
+      expect(path({ ...former, dateOfBirth: birth }).earliestDate).toBe(
+        earliestDate,
+      );
     }
   });
 

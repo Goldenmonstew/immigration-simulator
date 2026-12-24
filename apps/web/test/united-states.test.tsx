@@ -449,6 +449,9 @@ test('naturalization with open requirements is pending and lists them with sourc
   expect(us.whatif.focusForRule('US-C03-ENGLISH', 'US-NATURALIZATION')).toBe(
     'english',
   );
+  expect(us.whatif.focusForRule('US-TIME-PARTY', 'US-NATURALIZATION')).toBe(
+    'date',
+  );
   expect(us.whatif.focusForRule('US-TIME-TRAVEL', 'US-TRAVEL')).toBe(
     'returnOn',
   );
@@ -571,9 +574,10 @@ test('the policy page lists every condition, United States sources only, under a
   const rules = us.policy.rules['us.current-law-2026-11'];
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
-  // Including the pending-I-485 condition (review96-1 #7) and the N-400
-  // edition reminder (task 259).
-  expect(ids).toHaveLength(110);
+  // Including the pending-I-485 condition (review96-1 #7), the N-400 edition
+  // reminder (task 259) and the years since leaving a party (task 271).
+  expect(ids).toHaveLength(111);
+  expect(ids).toContain('US-TIME-PARTY');
   expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-HOME-RESIDENCE-212E');
   expect(ids).toContain('US-HOME-RESIDENCE-212E-APPLICATION');

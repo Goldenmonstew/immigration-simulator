@@ -3267,3 +3267,9 @@
 | 4293 | 美国入籍"品格"一步按答案展开追问，空白时从 38 题降到 22 题：党籍、CIMT、合并刑期、大麻、酒驾推定、未登记是否有意、誓词获批的追问，只在引擎会读到时才问；入籍不读的五项不再问。不予入境事由一步共用的字段表不动。旧草稿与旧链接里"次数没填、追问已填"的照样显示，结论不变（入籍三条路径逐项组合对照）。法定期间刑事记录可以一次确认没有记录；这一步的说明写明可以先不填。步骤号、题目 ID、日期与阻断项都不变，结果基线零差异 | `apps/web/lib/united-states-{fields,machine}.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/united-states{,-machine}.test.{ts,tsx}`、`apps/e2e/tests/united-states.spec.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4294 | 任务 270 报告（eCFR 链接换写与网址清单、美国入籍三题提示与按答案展开追问、德国损坏存档） | `docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
 | 4295 | 刑事记录的提示改为：没有任何记录的点"确认没有记录"，有的按分类填写；报告补统筹审核（39 个 eCFR 网址逐个打开、两万份随机草稿新旧结论零差异） | `apps/web/i18n/countries/united-states-form.ts`、`docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 271
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4296 | 美国入籍（一般、公民配偶）把退党满 10 年当作一项时间条件一起推算：曾是党员、填了退党日期、只因这 10 年不满足的，最早日从满 10 年的次日起逐日重算全部时间条件，`timeEarliestDate`、`earliestDate` 都落在那之后，那天的 `US-C09-ATTACHMENT` 为满足，日期可以回写；其他条件都满足时路径由未满足改为等到那天。新增时间检查项 `US-TIME-PARTY`，评估日未满时列入"还差什么"并写明从哪天起满足。依据 8 U.S.C. 1424(c)（SRC-294），年数取参数 `party.naturalizationYears`，满 10 年仍按次日算，纸质递交按收件日。现党员、没填退党日期、有例外的，以及军人入籍都不变；没有被这 10 年挡住的随机草稿新旧输出逐字节相同 | `packages/engine/{src/united-states.ts,src/united-states-full/{index,naturalization}.ts,test/united-states-{time,full}.test.ts}`、`apps/web/{lib/united-states-{policy,whatif}.ts,test/united-states{,-machine}.test.{ts,tsx}}`、`docs/questionnaire-machine.md`、`PROGRESS.md` |

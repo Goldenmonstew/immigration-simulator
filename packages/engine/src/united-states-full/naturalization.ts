@@ -1,5 +1,5 @@
 import { unitedStates2026_11 } from '@uk-immigration/policy-data/united-states';
-import { addMonths } from '../dates';
+import { addDays, addMonths } from '../dates';
 import { afterYears } from '../pilot';
 import {
   all,
@@ -83,6 +83,25 @@ export function partyCheck(
     if (endedAsMinor === undefined) return undefined;
   }
   return naturalizing ? false : reviewed(party.waiver);
+}
+
+/**
+ * The first day a former party member can file, when only the years since
+ * leaving keep an application received on `receipt` from passing partyCheck.
+ */
+export function partyClearFrom(
+  request: UsFullRequest,
+  receipt: IsoDate,
+): IsoDate | undefined {
+  const party = request.naturalization?.party;
+  if (!party?.endedOn) return undefined;
+  const met = (date: IsoDate) =>
+    partyCheck(party, date, true, request.dateOfBirth);
+  const from = addDays(
+    afterYears(party.endedOn, v.party.value.naturalizationYears),
+    1,
+  );
+  return met(receipt) === false && met(from) ? from : undefined;
 }
 
 function disabilityClaim(request: UsFullRequest) {

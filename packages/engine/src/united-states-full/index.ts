@@ -20,7 +20,14 @@ import {
   homeResidenceStages,
   humanitarianChecks,
 } from './admission';
-import { checksFor, checkStatus, returnFromTrip, reviewed, s } from './check';
+import {
+  checksFor,
+  checkStatus,
+  returnFromTrip,
+  reviewed,
+  s,
+  v,
+} from './check';
 import { feeChecks } from './fees';
 import { historicalHomeResidenceGrounds } from './historical-home-residence';
 import { familyChecks, employmentChecks, supportChecks } from './immigration';
@@ -31,7 +38,11 @@ import {
   travelChecks,
   usesUsOfficialOrders,
 } from './maintenance';
-import { militaryChecks, naturalizationChecks } from './naturalization';
+import {
+  militaryChecks,
+  naturalizationChecks,
+  partyClearFrom,
+} from './naturalization';
 import { i485PendencyChecks } from './pendency';
 import {
   adjustmentCategory,
@@ -151,6 +162,7 @@ const naturalizationTime = [
 function legacyPathway(
   req: UsFullRequest,
   receiptOn: (candidate: IsoDate) => IsoDate,
+  partyFrom?: IsoDate,
 ) {
   if (
     req.pathway !== 'US-NATURALIZATION' &&
@@ -180,6 +192,7 @@ function legacyPathway(
     },
     naturalization ? receiptOn : undefined,
     usesUsOfficialOrders(req) && req.travel?.officialOrders !== false,
+    partyFrom,
   ).pathways.find((path) => path.id === req.pathway);
 }
 
@@ -669,7 +682,8 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   } = admissionTiming;
   const channel = request.fees?.channel;
   const decisionOn = request.admission?.decisionOn;
-  const legacy = legacyPathway(request, receiptOn);
+  const partyFrom = partyClearFrom(request, applicationReceipt);
+  const legacy = legacyPathway(request, receiptOn, partyFrom);
   const timingChecks = timeChecks(request, legacy);
   const filingChannel =
     usesUscisReceipt &&
@@ -735,6 +749,24 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
             : (legacy?.status ?? 'UNKNOWN'),
         earliestDate: legacy?.earliestDate,
       };
+      if (partyFrom) {
+        const partyYears = v.party.value.naturalizationYears;
+        const endedOn = request.naturalization?.party?.endedOn;
+        timingChecks.push(
+          check(
+            'TIME-PARTY',
+            `退党满 ${partyYears} 年`,
+            `${partyYears} years since party membership ended`,
+            false,
+            s.attachment,
+            undefined,
+            [
+              `递交前 ${partyYears} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${endedOn}，这一条从 ${partyFrom} 起满足。`,
+              `Party membership in the ${partyYears} years before filing bars naturalization (INA 313(c)); yours ended on ${endedOn}, so this is met from ${partyFrom}.`,
+            ],
+          ),
+        );
+      }
       const naturalizationCandidate = eligibility.earliestDate ?? date;
       const naturalizationReceipt = receiptOn(naturalizationCandidate);
       requirements = naturalizationAt(naturalizationCandidate);
