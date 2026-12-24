@@ -3274,3 +3274,4 @@
 | --- | --- | --- |
 | 4300 | 本机草稿里答案的形状坏了（如德国 `mobility.titles` 不是列表）时，按"本机保存的草稿无法读取"处理，不再当成存储不可用。解码与恢复合到共用的 `restoreDraft`，抛错就算内容读不了，本机草稿与已保存情景都走这里，12 国一起生效。原来问卷一打开，空白问卷就把原草稿覆盖了；现在留到用户编辑，结果页、对比页与进度页也会说明读不了。存储真的不能用时提示不变 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` |
 | 4301 | 加拿大英文、澳大利亚中英文的按钮统一为"确认没有记录 / Confirm there are none"，与 App 的开关一致。提到这个按钮的提示（加拿大出境记录，澳大利亚 186 提名与访客签证申请日）和点后的状态句一起改，测试核对提示里写的就是按钮名 | `apps/web/i18n/countries/{canada,australia-form}.ts`、`apps/web/test/{canada,australia}-machine.test.ts`、`PROGRESS.md` |
+| 4302 | 任务 272 报告（草稿损坏时的实际后果与各读取入口清单、按钮叫法对照、逐项换坏值的新旧对照） | `docs/tasks/reports/272-draft-notice-wording.md`、`PROGRESS.md` |
