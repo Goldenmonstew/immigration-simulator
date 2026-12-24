@@ -874,4 +874,4 @@ App 三个模板建议的范围：
 
 ### 12.5 本地存取
 
-`encodeStoredDraft` 给出 `{ country: 'us', draft }`。`migrated`：旧草稿里几类申请共用的日期键（`admission.decisionOn`、`fees.filingOn`）按当时的办理方式换写。`partial`：丢弃以题目为单位，整段不是对象时丢整段（如 `us-admission`），`pathway` 与范围不一致时改为范围并列 `us-pathway`。`unreadable`：不是美国草稿、版本不认识或范围无效。网页的分享链接与本机草稿仍用严格读取，去掉 `scope`。
+`encodeStoredDraft` 给出 `{ country: 'us', draft }`。`migrated`：旧草稿里几类申请共用的日期键（`admission.decisionOn`、`fees.filingOn`）按当时的办理方式换写。`partial`：丢弃以题目为单位，草稿里隐藏的答案也查类型（哪些题显示要看其他答案，类型不对时没法判断），整段不是对象时丢整段（如 `us-admission`），`pathway` 与范围不一致时改为范围并列 `us-pathway`。`unreadable`：不是美国草稿、版本不认识或范围无效。网页的分享链接与本机草稿仍用严格读取，去掉 `scope`。

@@ -3254,3 +3254,4 @@
 | 4283 | 美国问卷页改用状态机渲染，问卷逻辑只剩一份；显示与操作同原来，只差三处：选了"填写日期／数字"还没填时由页面自己记着，不写进草稿，没填就继续算未答；带"填写详情"的组清空最后一项后不收起；重复选"填写详情"不清掉已填内容。美国入籍的结果页多出只按时间条件推算的日期 | `apps/web/app/united-states/simulate/{page,fields}.tsx`、`apps/web/test/{united-states,share-backup,date-input-max}.test.tsx`、`apps/e2e/tests/united-states.spec.ts`、`PROGRESS.md` |
 | 4284 | 美国小镇存档的结果基线：公民配偶路径多出只按时间条件的状态与日期（2028-06-20，候选日 06-17 是周六、06-19 是联邦假日，纸质件顺延到周二），其他国家与用例零差异 | `apps/web/test/__snapshots__/task175-compat.test.ts.snap`、`PROGRESS.md` |
 | 4285 | 契约补第 12 节（美国）：两个 App 范围、必填题、日期类型与回写、挡住日期的条件及依据、本地存取 | `docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 4286 | 读取损坏的美国存档不再抛错：先查每个答案的类型（隐藏的也查），逐题丢弃并列出，再判断哪些题显示。原来出境记录、评估日期等类型不对时，显示条件先读到它们就出错，整份读不出来 | `apps/web/lib/united-states-draft.ts`、`apps/web/test/united-states-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |

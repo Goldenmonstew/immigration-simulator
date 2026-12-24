@@ -1205,6 +1205,37 @@ test('stored drafts restore intact, migrated, partly or not at all', () => {
     draft: { ...draft, trips: undefined },
     dropped: ['us-trips-0', 'us-naturalization-statutoryPeriodCrime-cimtCount'],
   });
+  // Answers that decide which questions show can be damaged too.
+  for (const [scope, answers, dropped] of [
+    [
+      'US-TRAVEL',
+      { trips: 'x', travel: { cardExpiresOn: 5 } },
+      ['us-trips', 'us-travel-cardExpiresOn'],
+    ],
+    ['US-MILITARY', { dateOfBirth: true }, ['us-dateOfBirth']],
+    [
+      'US-FAMILY',
+      {
+        admission: { process: 'consular', visaDecisionOn: 7, i485FiledOn: [] },
+      },
+      ['us-admission-i485FiledOn', 'us-admission-visaDecisionOn'],
+    ],
+  ] as const) {
+    const saved = { ...create(scope), ...answers };
+    const restored = machine.decodeStoredDraft(
+      { country: 'us', draft: saved },
+      today,
+    );
+    expect(restored.status, scope).toBe('partial');
+    expect([...restored.dropped].sort(), scope).toEqual([...dropped].sort());
+    expect(
+      machine.decodeStoredDraft(
+        machine.encodeStoredDraft(restored.draft!),
+        today,
+      ).status,
+      scope,
+    ).toBe('intact');
+  }
   // A finished draft that fails a step it shows is reopened, also when only
   // the scope asks for the answer.
   const finished = {

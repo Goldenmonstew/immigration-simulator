@@ -247,9 +247,10 @@ function checkFields(
   draft: UsDraft,
   submitting: boolean,
   errors: Errors,
+  hidden = false,
 ) {
   for (const field of fields) {
-    if (field.when && !field.when({ draft, record })) continue;
+    if (!hidden && field.when && !field.when({ draft, record })) continue;
     const id = `${prefix}-${field.name}`;
     // A cleared assessment date is kept as '' so the draft still reads; it
     // is unanswered.
@@ -280,7 +281,15 @@ function checkFields(
     switch (field.type) {
       case 'group':
         if (isRecord(value))
-          checkFields(field.fields, value, id, draft, submitting, errors);
+          checkFields(
+            field.fields,
+            value,
+            id,
+            draft,
+            submitting,
+            errors,
+            hidden,
+          );
         else errors[id] = 'us.error.required';
         break;
       case 'list':
@@ -297,7 +306,15 @@ function checkFields(
             else if ((submitting || row !== '') && !validDate(row))
               errors[rowId] = 'us.error.date';
           } else if (field.type === 'list' && isRecord(row))
-            checkFields(field.fields, row, rowId, draft, submitting, errors);
+            checkFields(
+              field.fields,
+              row,
+              rowId,
+              draft,
+              submitting,
+              errors,
+              hidden,
+            );
           else errors[id] = 'us.error.required';
         });
         break;
@@ -755,7 +772,7 @@ function withRecord(
  */
 export function restoreUnitedStatesDraft(
   value: unknown,
-  date: string,
+  today: string,
 ): Restored<UsDraft> {
   const scope = isRecord(value) ? scopeOf(value.scope) : undefined;
   if (
@@ -764,23 +781,6 @@ export function restoreUnitedStatesDraft(
     (value.scope !== undefined && !scope)
   )
     return { status: 'unreadable', dropped: [] };
-  const scoped = (draft: UsDraft): UsDraft =>
-    scope ? { ...draft, pathway: scope[0], scope } : draft;
-  const strict = decodeUnitedStatesDraft(value);
-  const read = strict && scoped(strict);
-  if (
-    read &&
-    (!scope || value.pathway === scope[0]) &&
-    read.step === value.step &&
-    read.completed === value.completed &&
-    !(read.completed && invalidUnitedStatesStep(read))
-  )
-    return {
-      status: hasSharedDates(value) ? 'migrated' : 'intact',
-      draft: read,
-      dropped: [],
-    };
-
   const dropped = new Set<string>();
   let draft = migrateUnitedStatesDates({ ...value } as unknown as UsDraft);
   delete draft.scope;
@@ -789,64 +789,55 @@ export function restoreUnitedStatesDraft(
   if (value.pathway !== pathway) dropped.add('us-pathway');
   draft = { ...draft, pathway, ...(scope && { scope }) };
   if (!pathway) delete draft.pathway;
-  // The parole answers are read with their grant date, also when hidden.
-  if (isRecord(draft.fees)) {
-    const fees: Answers = { ...draft.fees };
-    const readable = (key: string) =>
-      fees[key] === undefined ||
-      (typeof fees[key] === 'string' && validDate(fees[key]));
-    if (!readable('paroleGrantedOn')) {
-      dropped.add('us-fees-paroleGrantedOn');
-      delete fees.paroleGrantedOn;
-    }
-    if (
-      !readable('paroleAdjustmentReturnOn') ||
-      (fees.paroleAdjustmentReturn !== undefined &&
-        typeof fees.paroleAdjustmentReturn !== 'boolean')
-    ) {
-      dropped.add('us-fees-paroleAdjustmentReturn');
-      delete fees.paroleAdjustmentReturn;
-      delete fees.paroleAdjustmentReturnOn;
-    }
-    draft = { ...draft, fees };
-  }
-  const errors: Errors = {};
-  usStepDefinitions.forEach((_, step) =>
-    Object.assign(errors, checkStep(draft, step, false)),
-  );
   let record = draft as unknown as Answers;
-  for (const definition of usStepDefinitions)
-    for (const section of definition.sections) {
-      if (section.when && !section.when(draft)) continue;
-      const prefix = ['us', ...section.path].join('-');
-      const answers = valueAt(record, section.path);
-      if (errors[prefix]) {
+  // The types of every answer come first, hidden ones included: which
+  // questions show depends on the answers themselves.
+  for (const { sections } of usStepDefinitions)
+    for (const { path, fields } of sections) {
+      const prefix = ['us', ...path].join('-');
+      const answers = valueAt(record, path);
+      if (answers === undefined) continue;
+      if (!isRecord(answers)) {
         dropped.add(prefix);
-        record = withRecord(record, section.path, undefined);
-      } else if (isRecord(answers)) {
-        const kept = keepTyped(
-          section.fields,
-          answers,
-          prefix,
-          errors,
-          dropped,
-        );
-        // A record whose every answer was dropped is left unanswered.
-        record = section.path.length
-          ? withRecord(
-              record,
-              section.path,
-              Object.keys(kept).length ? kept : undefined,
-            )
-          : kept;
+        record = withRecord(record, path, undefined);
+        continue;
       }
+      const errors: Errors = {};
+      checkFields(fields, answers, prefix, draft, false, errors, true);
+      const kept = keepTyped(fields, answers, prefix, errors, dropped);
+      // A record whose every answer was dropped is left unanswered.
+      record = path.length
+        ? withRecord(record, path, Object.keys(kept).length ? kept : undefined)
+        : kept;
     }
+  // The return answer after parole is kept with the grant date it is for.
+  const answeredFor = valueAt(record, ['fees', 'paroleAdjustmentReturnOn']);
+  if (answeredFor !== undefined && !date(answeredFor)) {
+    dropped.add('us-fees-paroleAdjustmentReturn');
+    const fees: Answers = { ...(record.fees as Answers) };
+    delete fees.paroleAdjustmentReturn;
+    delete fees.paroleAdjustmentReturnOn;
+    record = { ...record, fees };
+  }
   draft = record as unknown as UsDraft;
   // A date that cannot be read is replaced by the given day.
   if (typeof draft.simulationDate !== 'string') {
     dropped.add('us-simulationDate');
-    draft = { ...draft, simulationDate: date };
+    draft = { ...draft, simulationDate: today };
   }
+  const strict = dropped.size ? undefined : decodeUnitedStatesDraft(value);
+  if (
+    strict &&
+    strict.step === value.step &&
+    strict.completed === value.completed &&
+    !(draft.completed && invalidUnitedStatesStep(draft))
+  )
+    return {
+      status: hasSharedDates(value) ? 'migrated' : 'intact',
+      draft: { ...strict, ...(scope && { scope }) },
+      dropped: [],
+    };
+
   const steps = unitedStatesSteps(draft);
   draft = {
     ...draft,
