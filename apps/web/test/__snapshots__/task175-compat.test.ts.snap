@@ -1048,7 +1048,7 @@ exports[`baseline us / task 175 game save and ending link 1`] = `
       "US-CONDITIONS / US-C16-I751-FILING: UNKNOWN PD-274, filingStatus MET [14, 79, 258, 751]",
       "US-CONDITIONS / US-C44-I751: MET [750, 751]",
       "US-CONDITIONS / US-C45-FEE-RELIEF: MET [150, 400, 912]",
-      "US-SPOUSE: NOT_MET, approvalStatus NOT_MET {no kinds}",
+      "US-SPOUSE: NOT_MET, approvalStatus NOT_MET, timeEarliestDate 2028-06-20, timeStatus FUTURE {no kinds}",
       "US-SPOUSE / US-TIME-LPR: NOT_MET [2028-06-17, 2028-09-15, 90]",
       "US-SPOUSE / US-TIME-CONTINUOUS-RESIDENCE: MET [180, 365]",
       "US-SPOUSE / US-TIME-PHYSICAL-PRESENCE: MET [548, 807]",
