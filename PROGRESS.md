@@ -3267,3 +3267,9 @@
 | 4293 | 美国入籍"品格"一步按答案展开追问，空白时从 38 题降到 22 题：党籍、CIMT、合并刑期、大麻、酒驾推定、未登记是否有意、誓词获批的追问，只在引擎会读到时才问；入籍不读的五项不再问。不予入境事由一步共用的字段表不动。旧草稿与旧链接里"次数没填、追问已填"的照样显示，结论不变（入籍三条路径逐项组合对照）。法定期间刑事记录可以一次确认没有记录；这一步的说明写明可以先不填。步骤号、题目 ID、日期与阻断项都不变，结果基线零差异 | `apps/web/lib/united-states-{fields,machine}.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/united-states{,-machine}.test.{ts,tsx}`、`apps/e2e/tests/united-states.spec.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4294 | 任务 270 报告（eCFR 链接换写与网址清单、美国入籍三题提示与按答案展开追问、德国损坏存档） | `docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
 | 4295 | 刑事记录的提示改为：没有任何记录的点"确认没有记录"，有的按分类填写；报告补统筹审核（39 个 eCFR 网址逐个打开、两万份随机草稿新旧结论零差异） | `apps/web/i18n/countries/united-states-form.ts`、`docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 272
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4300 | 本机草稿里答案的形状坏了（如德国 `mobility.titles` 不是列表）时，按"本机保存的草稿无法读取"处理，不再当成存储不可用。解码与恢复合到共用的 `restoreDraft`，抛错就算内容读不了，本机草稿与已保存情景都走这里，12 国一起生效。原来问卷一打开，空白问卷就把原草稿覆盖了；现在留到用户编辑，结果页、对比页与进度页也会说明读不了。存储真的不能用时提示不变 | `apps/web/lib/storage.ts`、`apps/web/test/share-backup.test.tsx`、`PROGRESS.md` |

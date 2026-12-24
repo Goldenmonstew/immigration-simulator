@@ -90,6 +90,24 @@ export function readStoredDraft<D extends CountryDraft>(
     : decode(value);
 }
 
+// The draft a saved copy holds, or undefined when it cannot be read. Answers
+// of the wrong shape, such as a list that is not a list, can make a country's
+// checks throw: the content is unreadable, but storage is available.
+function restoreDraft<D extends CountryDraft>(
+  country: DraftModule<D>,
+  stored: unknown,
+  forResult?: boolean,
+): D | undefined {
+  try {
+    const answers = readStoredDraft(country, stored);
+    return (
+      answers && (country.restoreStoredDraft?.(answers, forResult) ?? answers)
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 function parseJSON(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -187,9 +205,8 @@ export function draftStorage<D extends CountryDraft>(
     if (saved !== null) {
       // Broken JSON, another version or an invalid draft is not assessed,
       // nor replaced by an older draft held in memory.
-      const answers = readStoredDraft(country, stored);
-      if (!answers) return { draft: undefined, available, rejected: true };
-      draft = country.restoreStoredDraft?.(answers) ?? answers;
+      draft = restoreDraft(country, stored);
+      if (!draft) return { draft, available, rejected: true };
       memoryDrafts.set(key, draft);
       // Keep the corrections made on reading, such as a reopened step.
       const read = draftJSON(country, draft, beforeShareCommit);
@@ -275,16 +292,9 @@ function restoreScenarioDraft<D extends CountryDraft>(
   country: DraftModule<D>,
   { id, draft: stored }: SavedScenario<D>,
 ): D | undefined {
-  try {
-    const answers = readStoredDraft(country, stored);
-    if (!answers) return undefined;
-    // The backup made before opening a link keeps its progress as saved.
-    const draft =
-      country.restoreStoredDraft?.(answers, id !== BEFORE_SHARE_ID) ?? answers;
-    return needsCorrection(country, stored, draft) ? undefined : draft;
-  } catch {
-    return undefined;
-  }
+  // The backup made before opening a link keeps its progress as saved.
+  const draft = restoreDraft(country, stored, id !== BEFORE_SHARE_ID);
+  return draft && !needsCorrection(country, stored, draft) ? draft : undefined;
 }
 
 function readScenarioEntries<D extends CountryDraft>(

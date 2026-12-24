@@ -2834,6 +2834,117 @@ const writeCountries = [
   ...shellPages,
 ];
 
+// Task 272: answers of the wrong shape can make a country's checks throw, on
+// decoding (Germany, the US) or on restoring (an unfinished Greek draft). The
+// draft cannot be read; storage is available.
+const misshapenAnswers: Record<string, object> = {
+  de: { mobility: { titles: 'x' } },
+  us: {
+    pathway: 'US-FAMILY',
+    admission: {
+      process: 'consular',
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: 'x',
+    },
+  },
+  gr: { pathways: ['GR-LONG-TERM'], permits: [null] },
+};
+const misshapenDrafts = shellPages.flatMap(([id, country, questionnaire]) =>
+  misshapenAnswers[id]
+    ? (['zh-CN', 'en'] as const).map((locale) => {
+        const draft = { ...country.createDraft(), ...misshapenAnswers[id] };
+        return [id, locale, { country, questionnaire, draft }] as const;
+      })
+    : [],
+);
+
+test.each(misshapenDrafts)(
+  'a %s draft whose answers make the checks throw is reported as unreadable, not as unavailable storage, and stays until edited (%s, task 272)',
+  (_, locale, { country, questionnaire, draft }) => {
+    language.locale = locale;
+    const key = draftKeyOf(country);
+    const saved = JSON.stringify(draft);
+    expect(() => {
+      const read = country.decodeDraft(draft);
+      if (read) country.restoreStoredDraft?.(read);
+    }).toThrow();
+    storage.set(key, saved);
+    expect(draftStorage(country)).toEqual({
+      draft: undefined,
+      available: true,
+      rejected: true,
+    });
+    const notice = t('result.draftUnreadable', locale);
+    location.pathname = countryPath(country.id, 'result');
+    const result = mount(() => ResultPage({ country }));
+    result.settle();
+    expect(statuses(result)).toEqual([notice]);
+    result.unmount();
+    location.pathname = countryPath(country.id, 'whatif');
+    const comparison = openComparisonView(country);
+    expect(statuses(comparison)).toEqual([notice]);
+    comparison.unmount();
+    location.pathname = countryPath(country.id, 'simulate');
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([
+      t('form.draftUnreadable', locale),
+      t('form.saved', locale),
+    ]);
+    expect(storage.get(key)).toBe(saved);
+    form.edit({ simulationDate: '2026-01-05' });
+    expect(statuses(form)).toEqual([t('form.saved', locale)]);
+    expect(draftStorage(country).draft?.simulationDate).toBe('2026-01-05');
+    form.unmount();
+
+    // A saved scenario with these answers is marked; the list still shows.
+    const scenario = { id: 'a', name: 'A', savedAt: '2026-12-24', draft };
+    storage.set(scenariosKeyOf(country), JSON.stringify([scenario]));
+    const { scenarios, available } = readScenarios(country);
+    expect(available).toBe(true);
+    expect(scenarios).toMatchObject([{ name: 'A', invalid: true }]);
+
+    // Storage that refuses to be read is still reported as unavailable.
+    storage.set(key, saved);
+    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    const denied = questionnaire();
+    denied.settle();
+    expect(statuses(denied)).toEqual([t('form.storageUnavailable', locale)]);
+    expect(storage.get(key)).toBe(saved);
+    denied.unmount();
+  },
+);
+
+// An unfinished Greek link is checked less strictly and opens for editing.
+test.each(misshapenDrafts.filter(([id]) => id !== 'gr'))(
+  'a link with the same %s answers is a link that cannot be read, beside a local draft that cannot be read either (%s, task 272)',
+  (_, locale, { country, questionnaire, draft }) => {
+    language.locale = locale;
+    const saved = JSON.stringify(draft);
+    storage.set(draftKeyOf(country), saved);
+    const link = Buffer.from(
+      JSON.stringify({ country: country.id, v: country.version, draft }),
+    ).toString('base64url');
+    openLink(country, '#s=' + link);
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([
+      t('share.unreadableForm', locale),
+      t('form.draftUnreadable', locale),
+      t('form.saveOnResults', locale),
+    ]);
+    form.unmount();
+    location.pathname = countryPath(country.id, 'result');
+    const result = mount(() => ResultPage({ country }));
+    result.settle();
+    expect(statuses(result)).toEqual([t('share.unreadable', locale)]);
+    result.unmount();
+    expect(storage.get(draftKeyOf(country))).toBe(saved);
+  },
+);
+
 test.each(writeCountries)(
   'a %s date, month or date and time with a year of more than four digits is stopped with a message on its field, and the saved draft still reads (review201-2)',
   (_, country, questionnaire) => {
