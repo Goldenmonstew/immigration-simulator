@@ -3,44 +3,17 @@
 import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
+import { today } from '../../../lib/dates';
+import type { EditAction } from '../../../lib/machine';
 import {
   unitedStatesSteps,
   type UsDraft,
 } from '../../../lib/united-states-draft';
-import { usStepDefinitions, valueAt } from '../../../lib/united-states-fields';
+import { unitedStatesMachine } from '../../../lib/united-states-machine';
 import { unitedStatesModule } from '../../../lib/united-states-module';
 import form from '../../simulate/form.module.css';
-import { UsFields, updateAnswer } from './fields';
+import { UnitedStatesQuestions } from './fields';
 import styles from './questionnaire.module.css';
-
-type Answers = Record<string, unknown>;
-
-// Return the changed top-level answer for one edited question.
-function patchAt(
-  draft: UsDraft,
-  path: readonly string[],
-  name: string,
-  value: unknown,
-) {
-  if (!path.length) return { [name]: value };
-  const [key, ...rest] = path;
-  const record = updateAnswer(
-    (valueAt(draft, path) ?? {}) as Answers,
-    name,
-    value,
-  );
-  const current = (draft as unknown as Answers)[key];
-  const nested = rest.reduceRight<Answers>((child, childName, index) => {
-    const parent = valueAt(current, rest.slice(0, index)) as
-      Answers | undefined;
-    return updateAnswer(
-      parent ?? {},
-      childName,
-      Object.keys(child).length ? child : undefined,
-    );
-  }, record);
-  return { [key]: Object.keys(nested).length ? nested : undefined };
-}
 
 function UnitedStatesStep({
   draft,
@@ -51,42 +24,37 @@ function UnitedStatesStep({
   errors: Record<string, TranslationKey>;
   update: (patch: Partial<UsDraft>) => void;
 }) {
-  const { t } = useTranslation();
-  const definition = usStepDefinitions[draft.step];
+  const { t, locale } = useTranslation();
+  const day = today();
+  const step = unitedStatesMachine
+    .steps(draft, locale, day)
+    .find((item) => item.step === draft.step);
+  // An edit the machine does not take leaves the draft as it is. The shell
+  // merges the patch, so an answer the machine removed is cleared here.
+  const dispatch = (action: EditAction) => {
+    const next = unitedStatesMachine.applyEdit(draft, action, day);
+    if (next === draft) return;
+    const patch: Partial<UsDraft> = { ...next };
+    for (const key of Object.keys(draft) as (keyof UsDraft)[])
+      if (!(key in next)) patch[key] = undefined;
+    update(patch);
+  };
   return (
     <>
       <p className={form.hint}>{t('us.form.optional')}</p>
-      <p>{t(`us.intro.${definition.title}`)}</p>
-      {definition.sections
-        .filter((section) => !section.when || section.when(draft))
-        .map((section) => {
-          const record = (valueAt(draft, section.path) ?? {}) as Answers;
-          return (
-            <section
-              key={`${section.path.join('.')}:${section.title ?? ''}`}
-              className={styles.section}
-            >
-              {section.title && <h2>{t(`us.section.${section.title}`)}</h2>}
-              <UsFields
-                fields={section.fields}
-                values={record}
-                prefix={['us', ...section.path].join('-')}
-                draft={draft}
-                errors={errors}
-                change={(name, value) =>
-                  update(
-                    patchAt(
-                      draft,
-                      section.path,
-                      name,
-                      value,
-                    ) as Partial<UsDraft>,
-                  )
-                }
-              />
-            </section>
-          );
-        })}
+      {step?.hint && <p>{step.hint}</p>}
+      {unitedStatesMachine
+        .getQuestions(draft, draft.step, locale, day)
+        .map((section) => (
+          <section key={section.id} className={styles.section}>
+            {section.title && <h2>{section.title}</h2>}
+            <UnitedStatesQuestions
+              questions={section.questions}
+              errors={errors}
+              dispatch={dispatch}
+            />
+          </section>
+        ))}
     </>
   );
 }

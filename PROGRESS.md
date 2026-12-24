@@ -3243,3 +3243,16 @@
 | 4277 | 面谈已满足、I-751 还差别的时，说明先点明差哪一项：配偶签名、最终递解令、单独递交或豁免的依据，不再只显示豁免举证那句；用 4275 的短句，"单独递交或申请豁免的，也须证明依据成立"去掉"也"，单独出现也通顺。判断不变 | `packages/engine/{src/united-states-full/maintenance,test/united-states-full.test}.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md` |
 | 4278 | 联名 I-751 的说明加一句通用的：奉美军或联邦政府命令住在境外的人，递交时请愿人和随同家属每人附 2 张护照照片，14 至 79 岁的另附 2 张 FD-258 指纹卡（SRC-297），按时递交的人也能看到。逾期后递交期那条已写过的不重复；判断不变 | `packages/engine/{src/united-states-full/{index,maintenance},test/united-states-full.test}.ts`、`apps/web/{lib/united-states-policy.ts,test/united-states.test.tsx,test/__snapshots__/task175-compat.test.ts.snap}`、`docs/SOURCES.md`、`PROGRESS.md` |
 | 4274 | 任务 268 报告（由统筹存档：奉令驻外的 I-751 递交期与签名例外、返美离境时限，3 轮审核修正） | `docs/tasks/reports/268-us-followups.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 269
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4280 | 美国入籍两条路径（一般、公民配偶）在品格、考试等没填或未满足时，也给只按时间条件的状态与日期（`timeStatus`、`timeEarliestDate`），取现有计时结果，纸质递交顺延到工作日；判断不变。引擎与政策参数补 `/united-states` 子路径，单独打包只含美国与共享模块 | `packages/engine/src/united-states-full/`、`packages/engine/src/united-states.ts`、`packages/engine/package.json`、`packages/policy-data/package.json`、`packages/engine/test/united-states-time.test.ts`、`PROGRESS.md` |
+| 4281 | 美国问卷（9 条路径）做成无头状态机，供 iOS App 使用：取题、编辑、校验、导航、规范化答案、结果加工与本地存取都在 `united-states-machine.ts`，网页的新建草稿与结果改用同一份。App 的两个范围（一般入籍、公民配偶入籍）里现住州起始日与出境记录必填，不问 H.R. 1 附加费；`timeOnly` 日期按那一天核对身份、品格、党籍、兵役与婚姻的法定条件，答了不符合才不回写。规则集元数据与问卷文案拆出，值导入只到美国子路径。共同生活与州内居住两题的提示写清按哪天算 | `apps/web/lib/united-states-{machine,draft,fields,module,policy,rule-sets}.ts`、`apps/web/lib/machine.ts`、`apps/web/i18n/countries/united-states{,-form}.ts`、`apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/united-states-machine.test.ts`、`PROGRESS.md` |
+| 4282 | 美国问卷清空评估日期后刷新，不再整份读不出来：评估日期清空时存空字符串并算未答（原来去掉这个键，严格读取拒绝整份草稿，其他答案跟着丢）。配偶"在法定期间一直是美国公民"答否时，只有按入籍日期还没满年数才改按日期核对，否则照原答案阻断。路径状态几条共用文案移到 `i18n/machine.ts`，键与文案不变 | `apps/web/lib/united-states-{draft,machine}.ts`、`apps/web/i18n/{machine,zh-CN,en}.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/test/united-states{,-machine}.test.{ts,tsx}`、`PROGRESS.md` |
+| 4283 | 美国问卷页改用状态机渲染，问卷逻辑只剩一份；显示与操作同原来，只差三处：选了"填写日期／数字"还没填时由页面自己记着，不写进草稿，没填就继续算未答；带"填写详情"的组清空最后一项后不收起；重复选"填写详情"不清掉已填内容。美国入籍的结果页多出只按时间条件推算的日期 | `apps/web/app/united-states/simulate/{page,fields}.tsx`、`apps/web/test/{united-states,share-backup,date-input-max}.test.tsx`、`apps/e2e/tests/united-states.spec.ts`、`PROGRESS.md` |
+| 4284 | 美国小镇存档的结果基线：公民配偶路径多出只按时间条件的状态与日期（2028-06-20，候选日 06-17 是周六、06-19 是联邦假日，纸质件顺延到周二），其他国家与用例零差异 | `apps/web/test/__snapshots__/task175-compat.test.ts.snap`、`PROGRESS.md` |
+| 4285 | 契约补第 12 节（美国）：两个 App 范围、必填题、日期类型与回写、挡住日期的条件及依据、本地存取 | `docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 4286 | 读取损坏的美国存档不再抛错：先查每个答案的类型（隐藏的也查），逐题丢弃并列出，再判断哪些题显示。原来出境记录、评估日期等类型不对时，显示条件先读到它们就出错，整份读不出来 | `apps/web/lib/united-states-draft.ts`、`apps/web/test/united-states-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 4287 | 任务 269 报告（由统筹存档：美国问卷状态机、只看时间条件的日期、新旧页面逐字对照与随机测试） | `docs/tasks/reports/269-state-machine-us.md`、`PROGRESS.md` |

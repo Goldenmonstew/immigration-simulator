@@ -14,7 +14,7 @@ import PortugalSimulatePage from '../app/portugal/simulate/page';
 import SpainSimulatePage from '../app/spain/simulate/page';
 import UnitedStatesSimulatePage from '../app/united-states/simulate/page';
 import UkSimulatePage from '../app/uk/simulate/page';
-import { UsFields, updateAnswer } from '../app/united-states/simulate/fields';
+import { UnitedStatesQuestions } from '../app/united-states/simulate/fields';
 import { Field } from '../app/simulate/field';
 import type { FormKit } from '../app/uk/simulate/form-kit';
 import { ResultPage } from '../components/result-page';
@@ -26,6 +26,7 @@ import { SiteShell } from '../components/site-shell';
 import { WhatIfPageContent, WhatIfView } from '../components/whatif-lab';
 import { t, type TranslationKey } from '../i18n';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
+import type { EditAction } from '../lib/machine';
 import { japanSteps, type JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
 import type { JapanWhatIf } from '../lib/japan-whatif';
@@ -61,7 +62,7 @@ import {
 import { ukModule as uk } from '../lib/uk-module';
 import { countryPath } from '../lib/site-countries';
 import { unitedStatesSteps, type UsDraft } from '../lib/united-states-draft';
-import { usStepDefinitions, type UsField } from '../lib/united-states-fields';
+import { unitedStatesMachine } from '../lib/united-states-machine';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import { readWhatIfDraft, whatIfDraftHash } from '../lib/whatif';
 import nzLegacyInputs from './fixtures/new-zealand-legacy-inputs.json';
@@ -1807,9 +1808,10 @@ test.each(
     ).href;
     const page = mount(() => ResultPage({ country: pt }));
     page.settle();
-    const saved = local === 'existing'
-      ? unrelated
-      : decodeDraft(pt, legacy, false, 'comparison');
+    const saved =
+      local === 'existing'
+        ? unrelated
+        : decodeDraft(pt, legacy, false, 'comparison');
     expect(JSON.parse(storage.get(storageKey)!)).toEqual(saved);
     expect(draftStorage(pt).draft).toEqual(saved);
     const [edit] = page.find(
@@ -1857,7 +1859,9 @@ test.each(
         );
     location.href = new URL(edit.props.href as string, location).href;
     const render = vi.fn<
-      Parameters<typeof QuestionnaireShell<PortugalDraft, PortugalWhatIf>>[0]['children']
+      Parameters<
+        typeof QuestionnaireShell<PortugalDraft, PortugalWhatIf>
+      >[0]['children']
     >(() => null);
     const editor = mount(() =>
       QuestionnaireShell({
@@ -3020,22 +3024,26 @@ test('removing an earlier US trip whose date was stopped clears the message inst
 test('a US month typed into a text box is the answer once whole and unanswered until then, with a format note meanwhile (review201-4, review201-5)', () => {
   let month: string | undefined;
   let errors: Record<string, TranslationKey> = {};
-  const change = vi.fn((_: string, next: unknown) => {
-    month = next as string | undefined;
+  const dispatch = vi.fn((action: EditAction) => {
+    month = (action as { value: string | null }).value ?? undefined;
     // As in the questionnaire, a write clears the year messages.
     errors = withoutYearErrors(errors);
   });
   const id = 'us-row-month';
   const question = mount(() => {
-    const [element] = UsFields({
-      fields: [
-        { name: 'month', label: 'month', type: 'month', required: true },
-      ] as never,
-      values: { month },
-      prefix: 'us-row',
-      draft: us.createDraft(),
+    const [element] = UnitedStatesQuestions({
+      questions: [
+        {
+          id,
+          label: 'Month',
+          required: true,
+          type: 'month',
+          state: month ? 'answered' : 'unanswered',
+          ...(month && { value: month }),
+        },
+      ],
       errors,
-      change,
+      dispatch,
     }) as unknown as ReactElement<object>[];
     return (element.type as (props: object) => ReactNode)(element.props);
   });
@@ -3060,11 +3068,15 @@ test('a US month typed into a text box is the answer once whole and unanswered u
     expectPartial(partial);
   }
   // Partial text is never written, only an unanswered month.
-  expect(change.mock.calls.map(([, next]) => next)).toEqual(
-    Array(5).fill(undefined),
+  expect(dispatch.mock.calls.map(([action]) => action)).toEqual(
+    Array(5).fill({ type: 'set', id, value: null }),
   );
   type('2026-01');
-  expect(change).toHaveBeenLastCalledWith('month', '2026-01');
+  expect(dispatch).toHaveBeenLastCalledWith({
+    type: 'set',
+    id,
+    value: '2026-01',
+  });
   expect(input().value).toBe('2026-01');
   expect(note()).toBeUndefined();
   expect(input()['aria-invalid']).toBeUndefined();
@@ -3075,7 +3087,7 @@ test('a US month typed into a text box is the answer once whole and unanswered u
   type('2026-02');
   expect(month).toBe('2026-02');
   type('');
-  expect(change).toHaveBeenLastCalledWith('month', undefined);
+  expect(dispatch).toHaveBeenLastCalledWith({ type: 'set', id, value: null });
   expect(input().value).toBe('');
   expect(note()).toBeUndefined();
   // review201-5 risk 2: after a year message, text that is no longer a year
@@ -3088,9 +3100,91 @@ test('a US month typed into a text box is the answer once whole and unanswered u
   expectPartial('12026');
   // A browser with month inputs only ever gives whole months, written at once.
   type('2027-02');
-  expect(change).toHaveBeenLastCalledWith('month', '2027-02');
+  expect(dispatch).toHaveBeenLastCalledWith({
+    type: 'set',
+    id,
+    value: '2027-02',
+  });
   expect(t('us.error.monthFormat', 'zh-CN')).toBe('请按 YYYY-MM 填写月份。');
   expect(t('us.error.monthFormat', 'en')).toBe('Enter the month as YYYY-MM.');
+  question.unmount();
+});
+
+// Task 269: choosing to enter a number (or date) before typing it is kept by
+// the field; the draft stays unanswered until something is entered.
+test('a US number with a stated alternative keeps "enter a number" in the field, not in the draft (task 269)', () => {
+  let value: string | undefined;
+  const dispatch = vi.fn((action: EditAction) => {
+    value = (action as { value: string | null }).value ?? undefined;
+  });
+  const id = 'us-family-cspaAge';
+  const question = mount(() => {
+    const [element] = UnitedStatesQuestions({
+      questions: [
+        {
+          id,
+          label: 'Age',
+          required: false,
+          type: 'number',
+          integer: false,
+          min: 0,
+          alternatives: [{ value: 'pending', label: 'Pending' }],
+          state: value === undefined ? 'unanswered' : 'answered',
+          ...(value !== undefined && { value }),
+        },
+      ],
+      errors: {},
+      dispatch,
+    }) as unknown as ReactElement<object>[];
+    return (element.type as (props: object) => ReactNode)(element.props);
+  });
+  question.settle();
+  const select = () =>
+    question.find((element) => element.type === 'select')[0].props;
+  const input = () =>
+    question.find((element) => element.type === 'input')[0]?.props;
+  const choose = (mode: string) => {
+    (select().onChange as (event: object) => void)({ target: { value: mode } });
+    question.settle();
+  };
+  const type = (text: string) => {
+    (input()!.onChange as (event: object) => void)({ target: { value: text } });
+    question.settle();
+  };
+  expect(input()).toBeUndefined();
+  choose('entered');
+  expect(dispatch).not.toHaveBeenCalled();
+  expect(select().id).toBe(`${id}-mode`);
+  expect(input()!.id).toBe(id);
+  type('12');
+  expect(dispatch).toHaveBeenLastCalledWith({ type: 'set', id, value: '12' });
+  // Emptying the box clears the answer but keeps the box.
+  type('');
+  expect(dispatch).toHaveBeenLastCalledWith({ type: 'set', id, value: null });
+  expect(input()!.id).toBe(id);
+  choose('pending');
+  expect(dispatch).toHaveBeenLastCalledWith({
+    type: 'set',
+    id,
+    value: 'pending',
+  });
+  expect(input()).toBeUndefined();
+  // Back to entering a number clears the stated alternative.
+  choose('entered');
+  expect(dispatch).toHaveBeenLastCalledWith({ type: 'set', id, value: null });
+  expect(input()!.id).toBe(id);
+  choose('');
+  expect(input()).toBeUndefined();
+  expect(dispatch).toHaveBeenCalledTimes(5);
+  // A reopened draft's number, emptied to type another, keeps the box too.
+  value = '12';
+  question.settle();
+  expect(input()!.value).toBe('12');
+  type('');
+  expect(value).toBeUndefined();
+  expect(input()!.id).toBe(id);
+  type('13');
+  expect(input()!.value).toBe('13');
   question.unmount();
 });
 
@@ -3134,17 +3228,7 @@ test.each(['en', 'zh-CN'] as const)(
     location.pathname = countryPath('us', 'simulate');
     vi.stubGlobal('requestAnimationFrame', (run: () => void) => run());
     const jump = vi.spyOn(document, 'getElementById');
-    const step = usStepDefinitions.findIndex(({ sections }) =>
-      sections.some(({ fields }) =>
-        fields.some(({ name }) => name === 'visaAtDecisionByMonth'),
-      ),
-    );
-    const table = usStepDefinitions[step].sections
-      .flatMap(({ fields }) => fields)
-      .find(({ name }) => name === 'visaAtDecisionByMonth') as UsField & {
-      fields: UsField[];
-    };
-    const monthField = table.fields.filter(({ name }) => name === 'month');
+    const step = 10;
     const kept = { month: '2026-01', availability: 'unavailable' };
     const unanswered = { availability: 'unavailable' };
     const finished = finishedUs();
@@ -3165,8 +3249,6 @@ test.each(['en', 'zh-CN'] as const)(
       errors: Record<string, TranslationKey>;
     };
     let latest: Shown | undefined;
-    const rowsOf = (draft: UsDraft) =>
-      draft.admission!.visaAtDecisionByMonth as Record<string, unknown>[];
     // Each row's month question, as the US step renders it.
     const page = mount(() =>
       QuestionnaireShell({
@@ -3174,22 +3256,24 @@ test.each(['en', 'zh-CN'] as const)(
         steps: unitedStatesSteps,
         children: ({ draft, errors, update }) => {
           latest = { draft, errors };
-          return rowsOf(draft).map((row, index) => {
-            const [element] = UsFields({
-              fields: monthField,
-              values: row,
-              prefix: `us-admission-visaAtDecisionByMonth-${index}`,
-              draft,
+          const day = '2026-11-21';
+          const dispatch = (action: EditAction) =>
+            update({
+              admission: unitedStatesMachine.applyEdit(draft, action, day)
+                .admission,
+            });
+          const table = unitedStatesMachine
+            .getQuestions(draft, step, locale, day)
+            .flatMap(({ questions }) => questions)
+            .find(({ id }) => id === 'us-admission-visaAtDecisionByMonth');
+          const rows = table?.type === 'list' ? table.rows : [];
+          return rows.map((row) => {
+            const [element] = UnitedStatesQuestions({
+              questions: (row.type === 'group' ? row.children : []).filter(
+                ({ id }) => id.endsWith('-month'),
+              ),
               errors,
-              change: (name, value) =>
-                update({
-                  admission: {
-                    ...draft.admission,
-                    visaAtDecisionByMonth: rowsOf(draft).map((other, i) =>
-                      i === index ? updateAnswer(other, name, value) : other,
-                    ),
-                  },
-                } as Partial<UsDraft>),
+              dispatch,
             }) as unknown as ReactElement<object>[];
             return (element.type as (props: object) => ReactNode)(
               element.props,
@@ -3298,28 +3382,28 @@ test.each(['en', 'zh-CN'] as const)(
 // A US list remounts its rows when it grows or shrinks, so a row moved up does
 // not show month text typed in another row but not yet written (review201-4).
 test('US list rows take new keys when a row is removed, so the row moved up starts without unwritten text (review201-4)', () => {
-  const field = {
-    name: 'byMonth',
-    label: 'month',
-    type: 'list',
-    fields: [{ name: 'month', label: 'month', type: 'month', required: true }],
-  };
   const rowKeys = (rows: object[]) => {
+    const finished = finishedUs();
+    const draft = {
+      ...finished,
+      admission: { ...finished.admission, visaAtDecisionByMonth: rows },
+    } as UsDraft;
+    const table = unitedStatesMachine
+      .getQuestions(draft, 10, 'en', '2026-11-21')
+      .flatMap(({ questions }) => questions)
+      .find(({ id }) => id === 'us-admission-visaAtDecisionByMonth')!;
     const question = mount(() => {
-      const [element] = UsFields({
-        fields: [field] as never,
-        values: { byMonth: rows },
-        prefix: 'us',
-        draft: us.createDraft(),
+      const [element] = UnitedStatesQuestions({
+        questions: [table],
         errors: {},
-        change: () => {},
+        dispatch: () => {},
       }) as unknown as ReactElement<object>[];
       return (element.type as (props: object) => ReactNode)(element.props);
     });
     question.settle();
     const [list] = question.find(
       (element) =>
-        element.props.field === field && typeof element.type === 'function',
+        element.props.question === table && typeof element.type === 'function',
     );
     question.unmount();
     const shown = mount(() =>
@@ -3445,8 +3529,7 @@ test.each(countryLocales)(
         { jp: japanSteps, us: unitedStatesSteps } as Record<string, unknown>
       )[country.id];
       const Page = steps
-        ? (await import('../components/questionnaire-shell'))
-            .QuestionnaireShell
+        ? (await import('../components/questionnaire-shell')).QuestionnaireShell
         : (await import('../app/uk/simulate/page')).default;
       openLink(country, prefix + encodeDraft(country, finished()));
       const form = mount(() =>
@@ -3513,7 +3596,10 @@ test.each(countryLocales)(
 // The text of each status line, with any parts joined.
 const statusTexts = (page: ReturnType<typeof mount>) =>
   statuses(page).map((children) =>
-    [children].flat().filter((part) => typeof part === 'string').join(''),
+    [children]
+      .flat()
+      .filter((part) => typeof part === 'string')
+      .join(''),
   );
 
 // Answers from a link that could not be saved open as that link, beside the
@@ -3921,9 +4007,7 @@ test.each(countryLocales)(
   },
 );
 
-test.each(
-  shellPages.filter(([id]) => id !== 'jp' && id !== 'us'),
-)(
+test.each(shellPages.filter(([id]) => id !== 'jp' && id !== 'us'))(
   'finishing a %s questionnaire opened from a link keeps the local draft as the backup (task 203)',
   (_, country, questionnaire) => {
     vi.spyOn(country, 'validateStep').mockReturnValue({});

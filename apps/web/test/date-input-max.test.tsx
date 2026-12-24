@@ -16,7 +16,7 @@ import SpainSimulatePage from '../app/spain/simulate/page';
 import { EvidenceFields as SpainFields } from '../app/spain/simulate/evidence-fields';
 import UkSimulatePage from '../app/uk/simulate/page';
 import UnitedStatesSimulatePage from '../app/united-states/simulate/page';
-import { UsFields } from '../app/united-states/simulate/fields';
+import { UnitedStatesQuestions } from '../app/united-states/simulate/fields';
 import * as au from '../app/australia/game/shell';
 import * as ca from '../app/canada/game/shell';
 import * as de from '../app/germany/game/shell';
@@ -270,17 +270,36 @@ test('the date inputs only some answers bring up also stop at a four-digit year 
     ],
     [
       render(
-        <UsFields
-          {...none}
-          fields={
-            [
-              { name: 'dates', label: 'simulationDate', type: 'dates' },
-              { name: 'month', label: 'simulationDate', type: 'month' },
-            ] as never
-          }
-          values={{ dates: [''], month: '' }}
-          prefix="us"
-          draft={country('us').module.createDraft() as never}
+        <UnitedStatesQuestions
+          errors={{}}
+          dispatch={() => {}}
+          questions={[
+            {
+              id: 'us-dates',
+              label: 'dates',
+              required: false,
+              state: 'answered',
+              type: 'list',
+              canConfirmNone: true,
+              rows: [
+                {
+                  id: 'us-dates-0',
+                  label: 'dates 1',
+                  required: false,
+                  state: 'unanswered',
+                  type: 'date',
+                  max: MAX_DATE,
+                },
+              ],
+            },
+            {
+              id: 'us-month',
+              label: 'month',
+              required: false,
+              state: 'unanswered',
+              type: 'month',
+            },
+          ]}
         />,
       ),
       'date month',

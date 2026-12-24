@@ -22,7 +22,7 @@ import { ResultView } from '../components/result-view';
 import { WhatIfView } from '../components/whatif-lab';
 import { SiteShell } from '../components/site-shell';
 import { UnitedStatesWhatIfControls } from '../app/united-states/whatif/controls';
-import { UsFields, updateAnswer } from '../app/united-states/simulate/fields';
+import { UnitedStatesQuestions } from '../app/united-states/simulate/fields';
 import { t } from '../i18n';
 import { usFormEn, usFormZh } from '../i18n/countries/united-states-form';
 import { LocaleContext } from '../i18n/locale';
@@ -32,18 +32,8 @@ import {
   unitedStatesRequest,
   unitedStatesSteps,
 } from '../lib/united-states-draft';
-import {
-  admissibilityFields,
-  employmentFields,
-  familyFields,
-  feeFields,
-  marriageConditionFields,
-  processFields,
-  travelFields,
-  tripFields,
-  usStepDefinitions,
-  type UsField,
-} from '../lib/united-states-fields';
+import { usStepDefinitions, type UsField } from '../lib/united-states-fields';
+import { unitedStatesMachine } from '../lib/united-states-machine';
 import {
   pathwayOutcome,
   unitedStatesModule as us,
@@ -74,6 +64,32 @@ const render = (node: React.ReactNode, locale: 'zh-CN' | 'en' = 'zh-CN') =>
 
 const pathwayOf = (draft: UsDraft, locale: 'zh-CN' | 'en' = 'zh-CN') =>
   us.run(draft, locale).columns[0].pathways[0];
+
+// The questions a step of the draft shows, rendered as the questionnaire
+// renders them.
+const renderStep = (
+  draft: UsDraft,
+  step: number,
+  locale: 'zh-CN' | 'en' = 'zh-CN',
+  errors: Record<string, string> = {},
+) =>
+  render(
+    <UnitedStatesQuestions
+      questions={unitedStatesMachine
+        .getQuestions(draft, step, locale, '2026-11-21')
+        .flatMap(({ questions }) => questions)}
+      errors={errors as never}
+      dispatch={() => {}}
+    />,
+    locale,
+  );
+// One answer given in the questionnaire, which hands it to the machine.
+const editAnswer = (draft: UsDraft, id: string, value: string | null) =>
+  unitedStatesMachine.applyEdit(
+    draft,
+    { type: 'set', id, value },
+    '2026-11-21',
+  );
 
 // A green card holder abroad, returning on a valid card after seven weeks.
 export const travelDraft = (returned = '2026-12-20'): UsDraft => ({
@@ -639,17 +655,7 @@ test.each([
       process: 'consular',
       visaDecisionOn: 'invalid',
     });
-    const form = render(
-      <UsFields
-        fields={processFields}
-        values={draft.admission!}
-        prefix="us-admission"
-        draft={draft}
-        errors={us.validateStep(draft)}
-        change={() => {}}
-      />,
-      locale,
-    );
+    const form = renderStep(draft, 10, locale, us.validateStep(draft));
     expect(form).toContain(
       `for="us-admission-visaDecisionOn">${label}</label>`,
     );
@@ -1552,45 +1558,43 @@ test('the outcome follows the stage that settles it for every pair the engine gi
 });
 
 test('labels, hints, errors and row buttons are tied to their controls (review96-1 suggestion 1)', () => {
-  const fields = (
-    list: UsField[],
-    values: Record<string, unknown>,
-    errors: Record<string, string> = {},
-  ) =>
-    render(
-      <UsFields
-        fields={list}
-        values={values}
-        prefix="us-x"
-        draft={{ pathway: 'US-FAMILY' }}
-        errors={errors as never}
-        change={() => {}}
-      />,
+  const cspa = (family: UsDraft['family'], errors = {}) =>
+    renderStep(
+      immigrantDraft('US-FAMILY', { process: 'adjustment' }, { family }),
+      7,
+      'zh-CN',
+      errors,
     );
-  const cspa = familyFields.filter((field) => field.name === 'cspaAge');
   // Before a number is entered, the label and the descriptions name the choice.
-  const choosing = fields(cspa, {}, { 'us-x-cspaAge': 'us.error.required' });
-  expect(choosing).toContain('for="us-x-cspaAge"');
+  const choosing = cspa({}, { 'us-family-cspaAge': 'us.error.required' });
+  expect(choosing).toContain('for="us-family-cspaAge"');
   expect(choosing).toMatch(
-    /<select id="us-x-cspaAge"[^>]*aria-describedby="us-x-cspaAge-hint us-x-cspaAge-error"/,
+    /<select id="us-family-cspaAge"[^>]*aria-describedby="us-family-cspaAge-hint us-family-cspaAge-error"/,
   );
   // Once entered, the label names the number and the choice keeps its own name.
-  const entered = fields(cspa, { cspaAge: 12 });
-  expect(entered).toMatch(/<select id="us-x-cspaAge-mode" aria-label="/);
-  expect(entered).toMatch(/<input id="us-x-cspaAge"/);
+  const entered = cspa({ cspaAge: 12 });
+  expect(entered).toMatch(/<select id="us-family-cspaAge-mode" aria-label="/);
+  expect(entered).toMatch(/<input id="us-family-cspaAge"/);
+  // An older draft's blank entry shows as entering a number once reported.
+  const blank = cspa(
+    { cspaAge: '' as never },
+    {
+      'us-family-cspaAge': 'us.error.entered',
+    },
+  );
+  expect(blank).toMatch(/<select id="us-family-cspaAge-mode" aria-label="/);
+  expect(blank).toMatch(/<input id="us-family-cspaAge"[^>]*value=""/);
   // Date rows announce their errors, and each remove button names its row.
-  const dates = (
-    employmentFields.find((field) => field.name === 'permRecruitment') as {
-      fields: UsField[];
-    }
-  ).fields.filter((field) => field.name === 'advertisementDates');
-  const rows = fields(
-    dates,
-    { advertisementDates: ['2026-01-05', ''] },
-    { 'us-x-advertisementDates-1': 'us.error.date' },
+  const rows = renderStep(
+    employmentDraft({
+      permRecruitment: { advertisementDates: ['2026-01-05', ''] },
+    }),
+    8,
+    'zh-CN',
+    { 'us-employment-permRecruitment-advertisementDates-1': 'us.error.date' },
   );
   expect(rows).toMatch(
-    /id="us-x-advertisementDates-1"[^>]*aria-describedby="us-x-advertisementDates-1-error"/,
+    /id="us-employment-permRecruitment-advertisementDates-1"[^>]*aria-describedby="us-employment-permRecruitment-advertisementDates-1-error"/,
   );
   expect(rows).toContain(
     `aria-label="${t('us.form.remove')} ${t('us.field.advertisementDates')} 2"`,
@@ -1897,21 +1901,8 @@ test('review166-1: the regional center amendment questions and share distinguish
       eb5FilingOn: '2026-11-30',
     },
   };
-  const fields = feeFields.filter(({ name }) =>
-    name.startsWith('eb5Amendment'),
-  );
   const html = (draft: UsDraft, locale: 'zh-CN' | 'en') =>
-    render(
-      <UsFields
-        fields={fields}
-        values={{ ...draft.fees }}
-        draft={draft}
-        prefix="us-fees"
-        errors={{}}
-        change={() => {}}
-      />,
-      locale,
-    );
+    renderStep(draft, 13, locale);
   expect(html(draft, 'en')).toContain(
     'I-527 (amendment to a qualifying legacy I-526)',
   );
@@ -1950,22 +1941,11 @@ test('review166-2: shared EB-5 results use the petition’s own postmark', () =>
     admission: { ...legacy.admission, process: 'adjustment' },
     fees: { ...legacy.fees, eb5AmendmentForm: 'i527' },
   };
-  const fields = feeFields.filter(({ name }) => name.endsWith('ilingOn'));
   for (const [locale, i485, eb5] of [
     ['en', 'I-485 filing or postmark date', 'Postmark date for this EB-5 form'],
     ['zh-CN', 'I-485 递交或邮戳日期', '本次 EB-5 表格的邮戳日期'],
   ] as const) {
-    const html = render(
-      <UsFields
-        fields={fields}
-        values={{ ...draft.fees }}
-        draft={draft}
-        prefix="us-fees"
-        errors={{}}
-        change={() => {}}
-      />,
-      locale,
-    );
+    const html = renderStep(draft, 13, locale);
     expect(html).toContain(i485);
     expect(html).toContain(eb5);
   }
@@ -2114,23 +2094,15 @@ test.each([
       return draftStorage(us).draft!;
     };
     const check = (draft: UsDraft) => {
-      const { fees, admission } = draft;
+      const { admission } = draft;
       const adjustment = admission?.process === 'adjustment';
-      for (const [prefix, fields, values] of [
-        ['us-fees', feeFields, fees],
-        ['us-admission', [...processFields, ...admissibilityFields], admission],
+      for (const [prefix, steps] of [
+        ['us-fees', [13]],
+        ['us-admission', [10, 12]],
       ] as const) {
-        const html = render(
-          <UsFields
-            fields={[...fields]}
-            values={{ ...values }}
-            draft={draft}
-            prefix={prefix}
-            errors={{}}
-            change={() => {}}
-          />,
-          'en',
-        );
+        const html = steps
+          .map((step) => renderStep(draft, step, 'en'))
+          .join('');
         const visible = (name: string) =>
           html.includes(`id="${prefix}-${name}"`);
         const names =
@@ -2268,17 +2240,7 @@ test.each([
           },
         },
       );
-      const html = render(
-        <UsFields
-          fields={feeFields}
-          values={{ ...draft.fees }}
-          draft={draft}
-          prefix="us-fees"
-          errors={{}}
-          change={() => {}}
-        />,
-        'en',
-      );
+      const html = renderStep(draft, 13, 'en');
       expect(html.includes('id="us-fees-hr1FilingOn"')).toBe(takesDate);
       expect(html.includes('id="us-fees-paroleAdjustmentReturn"')).toBe(
         entry.hr1 === 'parole',
@@ -2370,22 +2332,22 @@ test.each([true, false])(
         fees: { hr1: 'parole' },
       },
     );
-    const change = (draft: UsDraft, name: string, value: unknown): UsDraft => ({
-      ...draft,
-      fees: updateAnswer({ ...draft.fees }, name, value),
+    // An answer given in the questionnaire; the draft stays finished, as the
+    // result pages read it.
+    const change = (
+      draft: UsDraft,
+      name: string,
+      value: string | boolean,
+    ): UsDraft => ({
+      ...editAnswer(
+        draft,
+        `us-fees-${name}`,
+        typeof value === 'boolean' ? (value ? 'yes' : 'no') : value,
+      ),
+      completed: draft.completed,
     });
     const questions = (draft: UsDraft, locale: 'en' | 'zh-CN' = 'en') =>
-      render(
-        <UsFields
-          fields={feeFields}
-          values={{ ...draft.fees }}
-          draft={draft}
-          prefix="us-fees"
-          errors={{}}
-          change={() => {}}
-        />,
-        locale,
-      );
+      renderStep(draft, 13, locale);
     const fee = (draft: UsDraft) =>
       pathwayOf(draft, 'en').checks.find(({ id }) => id === 'US-C44-HR1');
     expect(questions(start)).not.toContain(
@@ -2470,17 +2432,7 @@ test.each(['marriage', 'none'] as const)(
         paroleAdjustmentReturn: true,
       },
     };
-    const html = render(
-      <UsFields
-        fields={feeFields}
-        values={{ ...draft.fees }}
-        draft={draft}
-        prefix="us-fees"
-        errors={{}}
-        change={() => {}}
-      />,
-      'en',
-    );
+    const html = renderStep(draft, 13, 'en');
     const linked = decodeDraft(us, encodeDraft(us, draft), true)!;
     const fee = (value: UsDraft) =>
       pathwayOf(value, 'en').checks.find(({ id }) => id === 'US-C44-HR1');
@@ -3132,6 +3084,10 @@ const handLink = (draft: UsDraft) =>
   );
 const snapshotId = '0b0c0d0e-0f10-4111-8121-314151617181';
 
+// The questionnaire keeps a cleared assessment date blank, so that the draft
+// still reads (task 269).
+const blankable = [...enteredAnswers, 'simulationDate'];
+
 test('a blank answer is refused wherever a wrong-typed one is, except a date or number being entered (task 198)', () => {
   // Of the answers with alternatives, only these are typed in; groups and
   // reviews are chosen from a list.
@@ -3149,7 +3105,7 @@ test('a blank answer is refused wherever a wrong-typed one is, except a date or 
     Object.entries(blankContexts).flatMap(([name, context]) =>
       refused(context, field, '') ===
       (refused(context, field, wrongTyped(definition)) &&
-        !enteredAnswers.includes(field))
+        !blankable.includes(field))
         ? []
         : [`${field} (${name})`],
     ),
@@ -3216,9 +3172,7 @@ const expectRefused = (answers: UsDraft, blank: UsDraft) => {
 
 test.each(
   blankReach.flatMap(({ field, context }) =>
-    context && !enteredAnswers.includes(field)
-      ? [[field, context] as const]
-      : [],
+    context && !blankable.includes(field) ? [[field, context] as const] : [],
   ),
 )(
   'a blank %s is refused from #s, #draft, the local draft, saved scenarios and comparison snapshots (%s, task 198)',
@@ -3248,7 +3202,7 @@ test.each(
 );
 
 test.each([
-  ...enteredAnswers.map((field) => [field, ''] as const),
+  ...blankable.map((field) => [field, ''] as const),
   [
     'employment.permRecruitment.advertisementDates',
     ['2026-01-05', ''],
@@ -3328,8 +3282,8 @@ test.each([true, false])(
       expect(readPageResult(us, locale).result).toEqual(assessed);
       expect(readPageResult(us, locale, link).result).toEqual(assessed);
     }
-    const step = usStepDefinitions.findIndex(({ sections }) =>
-      sections.some(({ fields }) => fields === processFields),
+    const step = usStepDefinitions.findIndex(
+      ({ title }) => title === 'process',
     );
     for (const field of [
       'nvcDs260',
@@ -3356,17 +3310,7 @@ test.each([true, false])(
         expect(
           render(<WhatIfView country={us} draft={compared} />, locale),
         ).toContain(t('whatif.empty', locale));
-        const form = render(
-          <UsFields
-            fields={processFields}
-            values={blank.admission!}
-            prefix="us-admission"
-            draft={blank}
-            errors={errors}
-            change={() => {}}
-          />,
-          locale,
-        );
+        const form = renderStep(blank, step, locale, errors);
         expect(
           form.match(
             new RegExp(`id="us-admission-${field}-error"[^>]*>([^<]*)<`),
@@ -4007,23 +3951,10 @@ test.each<{
       ...dates,
     };
     const draft = immigrantDraft('US-FAMILY', admission, extra);
-    const questions = processFields.filter(({ name }) =>
-      residenceQuestions.some((question) => question === name),
-    );
-    const html = render(
-      <UsFields
-        fields={questions}
-        values={admission}
-        draft={draft}
-        prefix="us-j"
-        errors={{}}
-        change={() => {}}
-      />,
-      'en',
-    );
+    const html = renderStep(draft, 10, 'en');
     const linked = decodeDraft(us, encodeDraft(us, draft))!;
     for (const question of residenceQuestions) {
-      expect(html.includes(`id="us-j-${question}"`), question).toBe(
+      expect(html.includes(`id="us-admission-${question}"`), question).toBe(
         visible.includes(question),
       );
       expect(linked.admission?.[question], question).toBe(
@@ -4124,9 +4055,6 @@ test('historical 10949 answers round-trip and stay separate from the 10998 answe
     ...beforeStart,
     admission: { ...beforeStart.admission, visaDecisionOn: undefined },
   };
-  const versionFields = processFields.filter(({ name }) =>
-    name.startsWith('entrySuspension'),
-  );
   for (const [draft, versions] of [
     [beforeStart, []],
     [undatedBeforeStart, ['entrySuspension10949', 'entrySuspension']],
@@ -4134,17 +4062,7 @@ test('historical 10949 answers round-trip and stay separate from the 10998 answe
     [undated, ['entrySuspension10949', 'entrySuspension']],
     [after, ['entrySuspension']],
   ] as const) {
-    const html = render(
-      <UsFields
-        fields={versionFields}
-        values={draft.admission!}
-        draft={draft}
-        prefix="us-admission"
-        errors={{}}
-        change={() => {}}
-      />,
-      'en',
-    );
+    const html = renderStep(draft, 10, 'en');
     const linked = decodeDraft(us, encodeDraft(us, draft))!;
     for (const version of [
       'entrySuspension10949',
@@ -4212,20 +4130,7 @@ test.each([
       },
       { simulationDate: '2025-06-05' },
     );
-    const fields = processFields.filter(({ name }) =>
-      name.startsWith('entrySuspension'),
-    );
-    const html = render(
-      <UsFields
-        fields={fields}
-        values={draft.admission!}
-        draft={draft}
-        prefix="us-admission"
-        errors={{}}
-        change={() => {}}
-      />,
-      'en',
-    );
+    const html = renderStep(draft, 10, 'en');
     const linked = decodeDraft(us, encodeDraft(us, draft))!;
     for (const [field, answer] of [
       ['entrySuspension10949Covered', earlierCovered],
@@ -4382,19 +4287,7 @@ test.each([
       },
       { simulationDate: visaDecisionOn },
     );
-    const html = render(
-      <UsFields
-        fields={processFields.filter(
-          ({ name }) => name === 'historicalExchange',
-        )}
-        values={draft.admission!}
-        draft={draft}
-        prefix="us-admission"
-        errors={{}}
-        change={() => {}}
-      />,
-      'en',
-    );
+    const html = renderStep(draft, 10, 'en');
     expect(
       html.includes('id="us-admission-historicalExchange-listedSkill"'),
     ).toBe(visible);
@@ -4462,19 +4355,7 @@ test.each([
       };
       const stored = us.decodeDraft(input)!;
       const linked = decodeDraft(us, encodeDraft(us, input))!;
-      const html = render(
-        <UsFields
-          fields={processFields.filter(({ name }) =>
-            fields.some((field) => field === name),
-          )}
-          values={input.admission}
-          draft={input}
-          prefix="us-admission"
-          errors={{}}
-          change={() => {}}
-        />,
-        'en',
-      );
+      const html = renderStep(input, 10, 'en');
       for (const field of fields) {
         expect(stored.admission?.[field]).toEqual(admission[field]);
         expect(html.includes(`id="us-admission-${field}-finding"`)).toBe(
@@ -4543,17 +4424,7 @@ test.each(['US-FAMILY', 'US-TRAVEL'] as const)(
         ['en', usFormEn],
       ] as const)
         expect(
-          render(
-            <UsFields
-              fields={admissibilityFields}
-              values={answers(input)}
-              draft={input}
-              prefix={prefix}
-              errors={{}}
-              change={() => {}}
-            />,
-            locale,
-          ).includes(
+          renderStep(input, 12, locale).includes(
             `for="${prefix}-unlawfulDeparture-advanceParoleOrTps">${wording['us.field.advanceParoleOrTps']}</label>`,
           ),
           `${leftOn} ${locale}`,
@@ -4615,21 +4486,24 @@ test('the departure and pending-travel hints give the travel document rule with 
     shortBarYears,
     longBarYears,
   } = unitedStatesFull2026_11.values.unlawfulPresence.value;
-  const hint = (fields: UsField[], name: string, locale: 'zh-CN' | 'en') =>
-    render(
-      <UsFields
-        fields={fields.filter((field) => field.name === name)}
-        values={{}}
-        draft={spouseAdjustment()}
-        prefix="us-x"
-        errors={{}}
-        change={() => {}}
-      />,
-      locale,
-    ).split(`id="us-x-${name}-hint"`)[1];
+  // The text after a question's hint starts with the hint.
+  const hint = (html: string, id: string) => html.split(`id="${id}-hint"`)[1];
   for (const locale of ['zh-CN', 'en'] as const) {
-    const departure = hint(admissibilityFields, 'unlawfulDeparture', locale);
-    const travel = hint(tripFields, 'i485Travel', locale);
+    const departure = hint(
+      renderStep(spouseAdjustment(), 12, locale),
+      'us-admission-unlawfulDeparture',
+    );
+    const travel = hint(
+      renderStep(
+        {
+          ...spouseAdjustment(),
+          trips: [{ departed: '2026-01-01', returned: '2026-01-10' }],
+        },
+        1,
+        locale,
+      ),
+      'us-trips-0-i485Travel',
+    );
     for (const text of [departure, travel]) {
       expect(text).toContain(from);
       expect(text).toContain(` ${shortDays} `);
@@ -4867,17 +4741,7 @@ test.each([
       officialOrders: true,
     });
     for (const locale of ['zh-CN', 'en'] as const) {
-      const html = render(
-        <UsFields
-          fields={travelFields}
-          values={{ ...draft.travel }}
-          prefix="us-travel"
-          draft={draft}
-          errors={{}}
-          change={() => {}}
-        />,
-        locale,
-      );
+      const html = renderStep(draft, 6, locale);
       for (const key of [
         'us.field.officialOrders',
         'us.hint.officialOrders',
@@ -4994,19 +4858,7 @@ test('the civil documents question says what does not count as missing (task 267
     ['zh-CN', '列为无法取得的文件，不算“缺少”。'],
     ['en', 'lists as unavailable does not count as missing.'],
   ] as const)
-    expect(
-      render(
-        <UsFields
-          fields={processFields}
-          values={draft.admission!}
-          prefix="us-admission"
-          draft={draft}
-          errors={{}}
-          change={() => {}}
-        />,
-        locale,
-      ),
-    ).toContain(hint);
+    expect(renderStep(draft, 10, locale)).toContain(hint);
 });
 
 test.each(['reentry-permit', 'sb1'] as const)(
@@ -5078,17 +4930,7 @@ const postingAnswers = {
 
 test('the I-751 posting question appears only once the joint period has passed (task 268)', () => {
   const asked = (draft: UsDraft, locale: 'zh-CN' | 'en') => {
-    const html = render(
-      <UsFields
-        fields={marriageConditionFields}
-        values={{ ...draft.conditions?.marriage }}
-        prefix="us-conditions-marriage"
-        draft={draft}
-        errors={{}}
-        change={() => {}}
-      />,
-      locale,
-    );
+    const html = renderStep(draft, 5, locale);
     return (['overseasOrders', 'overseasFrom', 'overseasUntil'] as const).map(
       (name) => html.includes(`for="us-conditions-marriage-${name}"`),
     );
@@ -5266,17 +5108,7 @@ test('the deployed spouse question follows a joint petition the spouse has not j
   ] as const) {
     const value = draft({ ...answers, petitionerDeployed: true });
     for (const locale of ['zh-CN', 'en'] as const) {
-      const html = render(
-        <UsFields
-          fields={marriageConditionFields}
-          values={{ ...value.conditions!.marriage }}
-          prefix="us-conditions-marriage"
-          draft={value}
-          errors={{}}
-          change={() => {}}
-        />,
-        locale,
-      );
+      const html = renderStep(value, 5, locale);
       for (const key of [
         'us.field.petitionerDeployed',
         'us.hint.petitionerDeployed',

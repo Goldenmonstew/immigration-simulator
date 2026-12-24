@@ -13,10 +13,12 @@ import {
   usesUsNvcFilingOpening,
   usesUsOfficialOrders,
   usesUsOverseasOrders,
-  type UsAdmissionAnswers,
-  type UsFullPathwayId,
-  type UsFullRequest,
-  type UsHistoricalHomeResidence,
+} from '@uk-immigration/engine/united-states';
+import type {
+  UsAdmissionAnswers,
+  UsFullPathwayId,
+  UsFullRequest,
+  UsHistoricalHomeResidence,
 } from '@uk-immigration/engine';
 import type { usFormZh } from '../i18n/countries/united-states-form';
 import { validDate } from './dates';
@@ -49,6 +51,8 @@ export interface UsAnswers extends Partial<
   >
 > {
   pathway?: UsFullPathwayId;
+  /** The pathway a draft from the iOS app is locked to. */
+  scope?: UsFullPathwayId[];
   admission?: Pick<UsAdmissionAnswers, 'process' | 'adjustmentBasis'>;
 }
 export interface FieldContext {
@@ -330,14 +334,21 @@ const onlyPathway =
   (...pathways: string[]) =>
   ({ draft }: FieldContext) =>
     pathways.includes(draft.pathway ?? '');
+// The app's naturalization scopes need the district and trip dates to give a
+// date, and leave out the H.R. 1 fees, which do not apply to Form N-400.
+const scopedNaturalization = (draft: UsAnswers) =>
+  !!draft.scope &&
+  (draft.pathway === 'US-NATURALIZATION' || draft.pathway === 'US-SPOUSE');
 
 // Step 0. Every questionnaire assesses one pathway.
 export const startFields: UsField[] = [
   date('simulationDate', { required: true, hint: 'simulationDate' }),
+  // A scoped draft's pathway is its scope.
   choice('pathway', usPathways, {
     required: true,
     radio: true,
     hint: 'pathway',
+    when: ({ draft }) => !draft.scope,
   }),
   date('dateOfBirth', {
     hint: 'dateOfBirth',
@@ -420,7 +431,10 @@ export const tripFields: UsField[] = [
     { when: inDraft(isI485), hint: 'i485Travel' },
   ),
 ];
-export const tripList = list('trips', tripFields, { hint: 'trips' });
+export const tripList = list('trips', tripFields, {
+  hint: 'trips',
+  required: scopedNaturalization,
+});
 
 // Step 2. Military naturalization (INA 328 and 329).
 export const militaryFields: UsField[] = [
@@ -444,6 +458,7 @@ export const militaryFields: UsField[] = [
 export const districtFields: UsField[] = [
   date('stateResidenceFrom', {
     hint: 'stateResidenceFrom',
+    required: scopedNaturalization,
     when: onlyPathway('US-NATURALIZATION', 'US-SPOUSE'),
   }),
 ];
@@ -473,7 +488,9 @@ export const naturalizationFields: UsField[] = [
 ];
 export const spouseFields: UsField[] = [
   bool('validMarriage'),
-  review('livedTogetherRequiredPeriod'),
+  review('livedTogetherRequiredPeriod', {
+    hint: 'livedTogetherRequiredPeriod',
+  }),
   ...flags('spouseCitizenRequiredPeriod', 'marriageAndCitizenshipThroughOath'),
 ];
 
@@ -1318,17 +1335,21 @@ export const feeFields: UsField[] = [
   choice('travelForm', ['advance-parole', 'refugee-document'], {
     when: inDraft(isI485),
   }),
-  choice('hr1', [
-    'asylum-initial',
-    'asylum-annual',
-    'work-initial',
-    'work-renewal-asylum',
-    'work-renewal-other',
-    'tps',
-    'sij',
-    'parole',
-    'i94',
-  ]),
+  choice(
+    'hr1',
+    [
+      'asylum-initial',
+      'asylum-annual',
+      'work-initial',
+      'work-renewal-asylum',
+      'work-renewal-other',
+      'tps',
+      'sij',
+      'parole',
+      'i94',
+    ],
+    { when: inDraft((draft) => !scopedNaturalization(draft)) },
+  ),
   date('hr1FilingOn', {
     when: inDraft((draft) => usesUsHr1FilingOn(draft.pathway, draft.fees)),
   }),

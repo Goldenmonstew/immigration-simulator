@@ -148,7 +148,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 | `date` | `YYYY-MM-DD` | `max`（`9999-12-31`）；`canConfirmNone?`：可确认没有这一日期（爱尔兰依亲居住） | `set` 字符串，前后空格去掉，空串、纯空白或 `null` 清空；可确认没有的题另有 `confirmNone` |
 | `datetime` | `YYYY-MM-DDTHH:MMZ`（UTC，到分钟） | `max`（`9999-12-31T23:59Z`） | 同 `date` |
 | `text` | 字符串 | | `set` 字符串，前后空格去掉，只剩空白即清空 |
-| `number` | 数字 | `integer`、`min`、`max?` | `set` 数字或数字字符串，空串或 `null` 清空；非有限数不接受 |
+| `number` | 数字 | `integer`、`min`（美国可为负的金额没有这一项）、`max?` | `set` 数字或数字字符串，空串或 `null` 清空；非有限数不接受 |
 | `group` | 可不适用的组为 `'yes'`/`'no'` | `children`；可不适用的组另有 `options`；`requiredHint?`：与组自己的 `hint` 分开的必填说明（爱尔兰） | `switchGroup` |
 | `set` | — | `children`：一组同类答案（逐年报税、成绩、每周各天工时） | 对子项 `set` |
 | `list` | — | `rows`：每行是 `group`（一条记录）、`date` 或 `number`（爱尔兰）；`canConfirmNone` | `addRow`、`removeRow`、`confirmNone` |
@@ -802,3 +802,76 @@ App 三个模板建议的范围：
 
 - `encodeStoredDraft` → `{ country: 'ie', draft }`。
 - `decodeStoredDraft` 与网页的严格读取用同一套类型检查：严格读取有一处不合即整份不读；宽松恢复逐题丢弃并按问卷顺序列出 ID（值的类型不对、选项不存在、日期顺序颠倒、列表或日期列表的某一行读不了），整段被丢空的列表、日期列表与组回到未答。评估日期读不出时用 `today`；不是本递交日回答的法案欠款答案丢弃并列出；`scope` 与 `pathways` 不一致时改为范围并列出 `ie-pathways`；已完成但过不了现在校验的草稿改回未完成。不是爱尔兰草稿、版本不是 1 或范围无效时为 `unreadable`。
+
+## 12. 美国（任务 269）
+
+美国整份问卷（9 条路径）已迁入，沿用上面的契约，下面只写它自己的部分。代码：`apps/web/lib/united-states-machine.ts`（`unitedStatesMachine`，`country: 'us'`、`version: 1`），草稿与校验在 `united-states-draft.ts`，字段表在 `united-states-fields.ts`，规则集元数据在 `united-states-rule-sets.ts`（一栏，`us.current-law-2026-11`，`CURRENT_LAW`）。
+
+### 12.1 模块与导入
+
+| 用途 | 模块 |
+|---|---|
+| 美国状态机 | `apps/web/lib/united-states-machine.ts` 导出的 `unitedStatesMachine`；网页与城镇游戏另用同文件的 `unitedStatesResult`、`presentUnitedStatesResult`、`pathwayOutcome`（经 `united-states-module.ts` 转导出） |
+| 美国引擎（按国家） | `@uk-immigration/engine/united-states`（`packages/engine/src/united-states-full/index.ts`） |
+| 美国参数（按国家） | `@uk-immigration/policy-data/united-states`（`packages/policy-data/src/parameters/united-states-2026-11.ts`） |
+
+- 值导入只到达上面两个子路径、`lib/united-states-{machine,draft,fields,rule-sets}.ts`、`i18n/countries/united-states-form.ts`、`i18n/machine.ts` 与加拿大同样的共享纯模块；`apps/web/test/united-states-machine.test.ts` 第一项测试核对。以美国引擎为入口单独打包时只含 `united-states.ts`、`united-states-full/`、美国参数和 `dates`、`pilot`、`rule`（`packages/engine/test/index.test.ts`）。
+- `today` 只用作新草稿的评估日期与读不出的评估日期的回退值。
+
+### 12.2 草稿与范围
+
+草稿就是引擎请求的形状（`UsFullRequest`），另有 `version`、`step`、`completed`；按月排期与不予入境事由两类表格在草稿里是行，评估时换成按键的记录。隐藏的答案留在草稿里。
+
+```json
+{ "version": 1, "step": 0, "completed": false, "simulationDate": "2026-12-24",
+  "pathway": "US-NATURALIZATION", "scope": ["US-NATURALIZATION"] }
+```
+
+- 每份问卷只评一条路径，所以 `scope` 恰好一个路径 ID：`US-NATURALIZATION`（一般入籍）、`US-SPOUSE`（公民配偶入籍）、`US-MILITARY`（军人入籍）、`US-CONDITIONS`（取消条件）、`US-TRAVEL`（维持永居与返美）、`US-FAMILY`（亲属移民）、`US-EMPLOYMENT`（职业、投资与 Gold Card）、`US-ADJUSTMENT`（调整身份或领馆移民签证）、`US-HUMANITARIAN`（难民与受庇护者转永居）。为空、多于一个或不认识时 `createDraft` 抛错。
+- 锁定后 `pathway` 恒为该路径，第 0 步不问 `us-pathway`，也没有讲怎样选路径的 `hint`。
+- `US-NATURALIZATION` 与 `US-SPOUSE` 两个范围里：现住州或辖区起始日 `us-stateResidenceFrom` 与出境记录 `us-trips` 必填（出境记录确认没有即算已答），缺一项就算不出日期；费用一步不问 H.R. 1 附加费 `us-fees-hr1`（庇护、工卡、TPS、SIJ、假释与 I-94，与 N-400 无关）。没有范围的网页草稿不变。
+- App 两个模板的步骤都是 0 日期、1 身份与出入境、3 入籍资格与考试、4 品格与宣誓、13 费用与递交方式。填 4 项就有日期：出生日期、绿卡日期、现住州起始日、出境记录（配偶另填结婚日期；配偶入籍的填入籍日期，出生即为公民的留空）。
+- 规范化答案与加拿大同形：`{ answers, goals, simulationDate }`，`goals` 是所选路径（一项或空）。
+
+### 12.3 题目
+
+- 题目 ID 是 `us-` 加答案路径，与网页元素 ID 相同，如 `us-trips-0-departed`、`us-naturalization-spouse-validMarriage`；网页的路径单选钮为 `us-pathway-<路径>`。
+- 分段不折叠；`id` 用分段标题键（如 `greenCard`、`trips`、`spouse`），没有标题的用步骤名加路径（如 `character-naturalization`），第 0 步第一个分段是 `scenario`。
+- `choice`、`boolean` 都带 `blankLabel`（必填"请选择"，选填"不清楚／待确认"）。"已确认符合／已确认不符合／证据已提交，待审核"一类结论题也是 `choice`。
+- 共享类型的两处扩展：`Option` 可带 `description`（选路径时每条的说明，网页把这样的 `choice` 画成单选列表）；可为负的金额（雇主净收入、净流动资产）的 `number` 没有 `min`。App 的两个范围用不到这两处。
+- 评估日期清空时草稿存空字符串，算未答；其他答案清空即去掉。带替代值的日期、数字也一样：网页选了“填写日期”还没填的状态由页面自己记着，不写进草稿。
+- 加重重罪定罪日期 `us-naturalization-aggravatedFelonyConvictedOn` 是带 `alternatives` 的日期（没有、尚未分类）。`us-travel-admission-unlawfulDeparture`、`us-employment-investment-jobCreationPlan` 等带字面答案的组照第 9.3 节用 `switchGroup`。
+
+### 12.4 结果与日期
+
+检查项的 `kind` 同网页：`US-TIME-*` 为 `time`，费用为 `budget`，办理提示为 `information`，其余为 `requirement`。路径状态合并了递交与核准两个阶段（`pathwayOutcome`），核准阶段的情况写在 `summary`。没有短路，`resultNotes` 为空。
+
+| 路径 | 日期 | 类型 | 回写 |
+|---|---|---|---|
+| `US-TRAVEL` | 计划返美日 | `travel` | 否 |
+| 其余 8 条 | 递交阶段已评估的条件在这天都满足（评估日或推算的收件日） | `filing` | 是；两条入籍路径按下表核对 |
+| `US-NATURALIZATION`、`US-SPOUSE` | 只按时间条件推算的最早递交日（`timeEarliestDate`） | `timeOnly` | 按下表核对 |
+
+- 时间条件：永居满 5 年（配偶 3 年）前 90 天起、连续居住、实际在美天数、年满 18 岁、现住州或辖区住满 3 个月，配偶另有结婚与配偶公民身份各满 3 年；数字都在参数里。单次离境超过 6 个月推定中断时按推定中断算，能反驳时更早的日期写在 `assumptions`。提前递交的，辖区 3 个月可以到面谈前才住满，只要在满 5 年（3 年）之前走完（8 CFR 316.2(a)(5)，SRC-080；12 USCIS-PM D.6(D)，SRC-081；PD-096），`US-C14-DISTRICT` 的说明写出住满的日期。纸质递交顺延到 USCIS 工作日。
+- 时间条件在评估日已满足时只给 `timeStatus: 'MET'`，不给日期；没填现住州起始日或出境记录时都不给。
+- 阻断项以那一天为评估日重算一次，`NOT_MET` 即不回写并列入 `blockedBy`，`UNKNOWN` 不阻断：
+
+| 检查项 | 内容 | 依据 |
+|---|---|---|
+| `US-C02-LAWFUL-LPR` | 合法取得永久居民身份；有最终递解令或递解程序未结 | 8 U.S.C. 1429（SRC-290）；8 CFR 316.2(a)(2)（SRC-080）；12 USCIS-PM D.2（SRC-081） |
+| `US-C06-GMC` | 良好品格的整体结论为不符合 | 8 U.S.C. 1427(a)(3)（SRC-079）；8 CFR 316.10(a)（SRC-080）；12 USCIS-PM F.2（SRC-293） |
+| `US-C07-PERMANENT-GMC-BARS` | 谋杀、1990-11-29 起定罪的加重重罪、迫害等永久禁令 | 8 U.S.C. 1101(f)(8)–(9)（SRC-079）；8 CFR 316.10(b)(1)（SRC-080）；12 USCIS-PM F.4（SRC-293） |
+| `US-C08-STATUTORY-GMC-BARS` | 法定期间内的品格禁令 | 8 U.S.C. 1101(f)（SRC-079）；8 CFR 316.10(b)(2)–(3)（SRC-080）；12 USCIS-PM F.5（SRC-293） |
+| `US-C09-ATTACHMENT` | 拥护宪法；共产党或其他极权政党党籍（退出满 10 年按那一天算） | 8 U.S.C. 1424（SRC-294）、1427(a)(3)（SRC-079）；12 USCIS-PM D.7(A)、(D)（SRC-295） |
+| `US-C10-SELECTIVE-SERVICE` | 确认明知故意不登记，仍在品格期间内 | 12 USCIS-PM D.7(B)（SRC-295） |
+| `US-C11-MILITARY-BARS` | 战时逃兵、以外国人身份免除兵役 | 8 U.S.C. 1425、1426（SRC-294） |
+| `US-C13-MARITAL-UNION`（配偶） | 婚姻有效并持续到宣誓、法定期间共同生活、配偶是公民 | 8 U.S.C. 1430(a)（SRC-079）；12 USCIS-PM G.2(C)–(D)（SRC-290）、G.3(A)–(B)（SRC-081） |
+
+- 不阻断：英语与公民考试、医学例外、宣誓、如实填写、居住到宣誓、辖区居住、费用、递交渠道、表格版次。
+- 问卷不记录法定期间内各项行为的日期，所以 `US-C06`、`US-C08` 按评估日的答案一直算到那一天；行为到那一天已在期间之外的，也不回写（保守取舍）。
+- 配偶路径：配偶入籍日期到评估日还没满法定年数时，"配偶在法定期间一直是美国公民"答否说的就是这件事，按那一天核对时改由日期判断；日期早已满却答否、或没填日期的，照答案阻断。答了没有在法定期间共同生活的一律阻断：时间日期只从结婚日起算，没有扣除分居。
+- `run` 也接受还没完成的草稿：校验不过的答案连同它所在的整条答案略去再评估，草稿有任一可见步骤过不了校验时所有日期都不可回写。
+
+### 12.5 本地存取
+
+`encodeStoredDraft` 给出 `{ country: 'us', draft }`。`migrated`：旧草稿里几类申请共用的日期键（`admission.decisionOn`、`fees.filingOn`）按当时的办理方式换写。`partial`：丢弃以题目为单位，草稿里隐藏的答案也查类型（哪些题显示要看其他答案，类型不对时没法判断），整段不是对象时丢整段（如 `us-admission`），`pathway` 与范围不一致时改为范围并列 `us-pathway`。`unreadable`：不是美国草稿、版本不认识或范围无效。网页的分享链接与本机草稿仍用严格读取，去掉 `scope`。
