@@ -10938,6 +10938,54 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
     });
   });
 
+  // The gap list shows the first sentence only, so the question leads there
+  // when its answer is all the check waits for (task 271).
+  test('the document question comes first when nothing else is open', () => {
+    const early = { ...long, leftOn: '2026-08-13' };
+    const consular = {
+      process: 'consular',
+      decisionOn: '2026-12-20',
+    } as const;
+    const returning = (unlawfulDeparture: Departure): UsFullRequest => ({
+      ...t,
+      trips: [{ departed: '2026-01-01', returned: '2026-11-01' }],
+      travel: {
+        ...travel,
+        admissionTriggers: 'triggered',
+        admission: { ...admission, unlawfulDeparture },
+      },
+    });
+    const first = (request: UsFullRequest) => {
+      expect(condition(request, history).status).toBe('UNKNOWN');
+      return explanations(request).map((text) => text.split(/。|\. /)[0]);
+    };
+    const question = [
+      '请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可',
+      'Confirm whether you had an advance parole document or TPS travel authorization before leaving',
+    ];
+    for (const request of [
+      left(early),
+      left(early, consular),
+      returning(early),
+      {
+        ...h,
+        humanitarian: { ...human, waiver: 'not-needed' },
+        admission: { ...admission, unlawfulDeparture: early },
+      } as UsFullRequest,
+    ])
+      expect(first(request), request.pathway).toEqual(question);
+    // Something else is open too, so the text stays as it was.
+    for (const request of [
+      left(early, { immigrationFraud: undefined }),
+      left({ leftOn: '2026-08-13', qualifyingDays: 200 }),
+      left(early, { immigrationWaiver: 'pending' }),
+    ])
+      expect(first(request)).toEqual([
+        '按申请类别核对适用的移民史事由',
+        'Check the immigration-history grounds that apply to this category',
+      ]);
+  });
+
   test('the result explains the document rule and cites it only when it matters', () => {
     const early = { ...long, leftOn: '2026-08-13' };
     for (const [departure, zh, en] of [

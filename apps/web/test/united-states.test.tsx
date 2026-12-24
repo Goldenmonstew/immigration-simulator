@@ -4526,6 +4526,24 @@ test('drafts and links without the travel document answer open and leave an earl
   expect(us.decodeDraft(answered('yes'))).toBeUndefined();
 });
 
+test('the gap summary asks about the travel document when only that is open (task 271)', () => {
+  const draft = spouseAdjustment({
+    unlawfulDeparture: { leftOn: '2026-08-13', qualifyingDays: 400 },
+  });
+  for (const [locale, question] of [
+    ['zh-CN', '请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可。'],
+    [
+      'en',
+      'Confirm whether you had an advance parole document or TPS travel authorization before leaving.',
+    ],
+  ] as const) {
+    const gap = gapRules(pathwayOf(draft, locale)).find(
+      ({ id }) => id === 'US-C40-IMMIGRATION-HISTORY',
+    )!;
+    expect(firstSentence(gap.explanation, locale)).toBe(question);
+  }
+});
+
 test('the departure and pending-travel hints give the travel document rule with its date, days and years (task 249)', () => {
   const {
     authorizedTravelCountsFrom: from,
