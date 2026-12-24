@@ -548,6 +548,7 @@ export const auFormZh = {
   'au.option.demonstrated': '已按要求完成技能证明',
   'au.option.outstanding': '已被要求但尚未完成或未提供',
   'au.option.positive': '有效正面评估（非 485 用途）',
+  'au.option.assessment-485': '只为申请 485 签证作出的评估',
   'au.option.negative': '未通过 / 负面评估',
   'au.option.awaiting': '等待结果 / 等待邀请或审理中',
   'au.option.pending': '已递交，审理待决',
@@ -638,6 +639,7 @@ export const auFormZh = {
   'au.option.statutory-failure': '触发法定未通过品格测试情形且无有利决定',
   'au.option.favourable-decision': '虽有记录但已获部长或代表作出有利品格决定',
   'au.option.supplied': '已按要求提交全部警方证明与表格',
+  'au.option.review-cleared': '已通过审查',
   'au.option.adverse-assessment': '审查结论不利',
   'au.option.sensitive-field': '涉及敏感或关键技术领域，待主管机关评估',
   'au.option.arranged': '有欠款但已达成获认可的还款安排',
@@ -1302,6 +1304,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.demonstrated': 'Skills demonstrated as requested',
   'au.option.outstanding': 'Requested but not yet completed',
   'au.option.positive': 'Valid positive assessment (non-485 purpose)',
+  'au.option.assessment-485': 'Assessment made for a subclass 485 visa',
   'au.option.negative': 'Negative / unsuitable assessment',
   'au.option.awaiting': 'Awaiting outcome / invitation / assessment',
   'au.option.pending': 'Lodged and pending decision',
@@ -1422,6 +1425,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.favourable-decision':
     'Favourable ministerial or delegate character decision granted',
   'au.option.supplied': 'All requested police certificates and forms supplied',
+  'au.option.review-cleared': 'Cleared',
   'au.option.adverse-assessment': 'Adverse assessment',
   'au.option.sensitive-field':
     'Sensitive or critical technology field awaiting assessment',

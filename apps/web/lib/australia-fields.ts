@@ -473,7 +473,16 @@ export function australiaPartnerFeeFields(draft: AustraliaDraft) {
 }
 
 const assessmentGroup = group('assessment', [
-  choice('kind', ['positive', 'negative', '485', 'awaiting'], 'kind', true),
+  {
+    ...choice(
+      'kind',
+      ['positive', 'negative', '485', 'awaiting'],
+      'kind',
+      true,
+    ),
+    // The shared "485" option is the visa itself.
+    labels: { '485': 'assessment-485' },
+  },
   date('issued'),
   date('expires'),
 ]);
@@ -873,11 +882,11 @@ export const publicInterestFields: AustraliaField[] = [
     'waiver-pending',
     'waived',
   ]),
-  // The shared "adverse" option is a finding on sponsorship benefits, and the
-  // shared "outstanding" one is evidence still to be supplied.
+  // The shared "adverse" option is a finding on sponsorship benefits, "cleared"
+  // names the medical officer, and "outstanding" is evidence still to supply.
   {
     ...choice('securityAndForeignPolicy', ['cleared', 'adverse', 'pending']),
-    labels: { adverse: 'adverse-assessment' },
+    labels: { cleared: 'review-cleared', adverse: 'adverse-assessment' },
   },
   {
     ...choice('criticalTechnology', [
@@ -886,7 +895,7 @@ export const publicInterestFields: AustraliaField[] = [
       'pending',
       'sensitive-field',
     ]),
-    labels: { adverse: 'adverse-assessment' },
+    labels: { cleared: 'review-cleared', adverse: 'adverse-assessment' },
   },
   {
     ...choice('commonwealthDebt', ['none', 'arranged', 'outstanding']),

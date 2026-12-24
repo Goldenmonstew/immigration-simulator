@@ -887,6 +887,8 @@ test.each([
     '不在这两份清单',
     '审查结论不利',
     '有欠款，没有还款安排',
+    '已通过审查',
+    '只为申请 485 签证作出的评估',
     '其他国家或地区 / 无合资格免考护照',
     '认定存在违规担保利益交换且未获忽略',
     '已被要求但尚未完成或未提供',
@@ -896,17 +898,21 @@ test.each([
     'On neither list',
     'Adverse assessment',
     'Outstanding, no arrangement',
+    'Cleared',
+    'Assessment made for a subclass 485 visa',
     'Other country / no exempt passport held',
     'Adverse sponsorship benefit conduct found and not disregarded',
     'Requested but not yet completed',
   ],
 ] as const)(
-  'the occupation list, clearance and debt options have their own texts (%s)',
+  'the occupation list, assessment, clearance and debt options have their own texts (%s)',
   (
     locale,
     unlisted,
     adverse,
     debt,
+    cleared,
+    for485,
     otherPassport,
     sponsorshipConduct,
     notCompleted,
@@ -917,10 +923,16 @@ test.each([
         .split('</select>')[0]
         .match(new RegExp(`<option value="${value}">([^<]*)<`))?.[1];
     expect(option(3, 'skills-occupationList', 'other')).toBe(unlisted);
-    for (const field of ['securityAndForeignPolicy', 'criticalTechnology'])
-      expect(option(6, `publicInterest-${field}`, 'adverse'), field).toBe(
-        adverse,
-      );
+    for (const field of ['securityAndForeignPolicy', 'criticalTechnology']) {
+      const id = `publicInterest-${field}`;
+      expect(option(6, id, 'adverse'), field).toBe(adverse);
+      expect(option(6, id, 'cleared'), field).toBe(cleared);
+    }
+    for (const [step, id] of [
+      [2, 'employer-assessment-kind'],
+      [3, 'skills-assessment-kind'],
+    ] as const)
+      expect(option(step, id, '485'), id).toBe(for485);
     expect(option(6, 'publicInterest-commonwealthDebt', 'outstanding')).toBe(
       debt,
     );
