@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ruleSetStatusText } from './policy-status';
 import { SourceCitation } from './source-citation';
-import { sourceLink } from '../lib/source-link';
+import { readableUrl, sourceLink } from '../lib/source-link';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -370,8 +370,8 @@ export function PolicyPage({
           {Object.entries(sourceUrls).map(([id, url]) => (
             <li key={id} data-source={id}>
               <strong>{id}</strong>
-              <SourceCitation url={url}>
-                {url}
+              <SourceCitation url={readableUrl(url)}>
+                {readableUrl(url)}
               </SourceCitation>
             </li>
           ))}

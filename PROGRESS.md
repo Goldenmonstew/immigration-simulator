@@ -3256,3 +3256,9 @@
 | 4285 | 契约补第 12 节（美国）：两个 App 范围、必填题、日期类型与回写、挡住日期的条件及依据、本地存取 | `docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4286 | 读取损坏的美国存档不再抛错：先查每个答案的类型（隐藏的也查），逐题丢弃并列出，再判断哪些题显示。原来出境记录、评估日期等类型不对时，显示条件先读到它们就出错，整份读不出来 | `apps/web/lib/united-states-draft.ts`、`apps/web/test/united-states-machine.test.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4287 | 任务 269 报告（由统筹存档：美国问卷状态机、只看时间条件的日期、新旧页面逐字对照与随机测试） | `docs/tasks/reports/269-state-machine-us.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 270
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4290 | 美国 8、20、22、42 CFR 的来源链接改到能读的网页版：登记的 eCFR 接口地址在手机上是一整块没有段落的 XML，`sourceLink` 出口处换成同一日期的网页，定位到 locator 在该 part 引用的第一处条款，条文范围或没有条款的打开整个 part。结果页、政策页（含来源列表）与 App 都用到；登记的接口地址不动，快照与每周检查照旧。链接基线只有美国的 eCFR 链接变化 | `apps/web/lib/source-link.ts`、`apps/web/components/policy-page.tsx`、`apps/web/test/{source-page-links.test.ts,united-states.test.tsx,__snapshots__/source-page-links.test.ts.snap}`、`docs/questionnaire-machine.md`、`PROGRESS.md` |

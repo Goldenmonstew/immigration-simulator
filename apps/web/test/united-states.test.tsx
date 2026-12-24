@@ -615,6 +615,11 @@ test('the policy page lists every condition, United States sources only, under a
   expect(html).toContain('data-rule="US-C29-ABILITY-TO-PAY"');
   expect(html).toContain('data-source="SRC-315"');
   expect(html).not.toContain('undefined');
+  // eCFR links, the source list included, open web pages, not the XML.
+  expect(html).not.toContain('ecfr.gov/api/');
+  expect(html).toContain(
+    '>https://www.ecfr.gov/on/2026-11-19/title-8/part-316</a>',
+  );
 });
 
 const immigrantDraft = (
