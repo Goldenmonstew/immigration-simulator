@@ -292,6 +292,8 @@ export const unitedStatesFullSources = {
     usc('SRC-294', '1424', '(a)–(d)'),
     source('SRC-294', '8 CFR 313.1–313.4'),
   ],
+  // Operation of law and essentials of living do not exempt a functionary.
+  partyFunctionary: [source('SRC-294', '8 CFR 313.3(c)(2)')],
   selective: [
     source(
       'SRC-295',

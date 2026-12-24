@@ -4744,6 +4744,7 @@ exports[`baseline us / source link targets 1`] = `
   "SRC-293 USCIS-PM 12.F.4 → https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-4",
   "SRC-293 USCIS-PM 12.F.5 → https://www.uscis.gov/policy-manual/volume-12-part-f-chapter-5",
   "SRC-294 8 CFR 313.1–313.4 → https://www.ecfr.gov/on/2026-11-19/title-8/part-313",
+  "SRC-294 8 CFR 313.3(c)(2) → https://www.ecfr.gov/on/2026-11-19/title-8/section-313.3#p-313.3(c)(2)",
   "SRC-294 8 CFR 315.2 → https://www.ecfr.gov/on/2026-11-19/title-8/section-315.2",
   "SRC-294 8 U.S.C. § 1424(a)–(d) → https://uscode.house.gov/us/usc/t8/s1424/",
   "SRC-294 8 U.S.C. § 1425 → https://uscode.house.gov/us/usc/t8/s1425/",

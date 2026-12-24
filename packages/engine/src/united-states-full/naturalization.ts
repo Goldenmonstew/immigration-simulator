@@ -38,6 +38,15 @@ export function multipleConvictionBar(crime?: UsCrime): Answer {
   );
 }
 
+/** The exemptions a party functionary cannot use (8 CFR 313.3(c)(2)). */
+const barsFunctionary = (party?: UsPartyMembership) =>
+  party?.exception === 'law' || party?.exception === 'necessities';
+
+export const partySources = (party?: UsPartyMembership) => [
+  ...s.attachment,
+  ...(barsFunctionary(party) ? s.partyFunctionary : []),
+];
+
 export function partyCheck(
   party: UsPartyMembership | undefined,
   date: IsoDate | undefined,
@@ -47,17 +56,13 @@ export function partyCheck(
   if (!party?.membership) return undefined;
   if (party.membership === 'none') return true;
   const law = v.party.value;
-  if (
-    party.exception === 'involuntary' ||
-    (!naturalizing && ['law', 'necessities'].includes(party.exception ?? ''))
-  )
-    return true;
-  if (
-    naturalizing &&
-    (party.exception === 'law' || party.exception === 'necessities')
-  )
-    return not(party.functionary);
-  if (naturalizing && party.exception === 'unknowing') return true;
+  // One exemption is enough for naturalization (8 CFR 313.3(b)), so without
+  // this one the age or the years since leaving can still do.
+  const exempt = barsFunctionary(party)
+    ? !naturalizing || not(party.functionary)
+    : party.exception === 'involuntary' ||
+      (naturalizing && party.exception === 'unknowing');
+  if (exempt) return true;
   if (party.membership === 'former') {
     const endedAsMinor =
       party.ageEnded !== undefined
@@ -82,7 +87,7 @@ export function partyCheck(
     }
     if (endedAsMinor === undefined) return undefined;
   }
-  return naturalizing ? false : reviewed(party.waiver);
+  return naturalizing ? exempt : reviewed(party.waiver);
 }
 
 /**
@@ -499,7 +504,7 @@ export function naturalizationChecks(
         a?.constitutionalAttachment,
         partyCheck(a?.party, date, true, request.dateOfBirth),
       ),
-      s.attachment,
+      partySources(a?.party),
       'PD-275',
     ),
     check(

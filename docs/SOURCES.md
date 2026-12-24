@@ -1971,6 +1971,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 - `policy-sources/2026-11-29-us-usc-8usc1426.html` → <https://uscode.house.gov/us/usc/t8/s1426/>
 - `policy-sources/2026-11-19-us-ecfr-8cfr-part313.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=313>
 - `policy-sources/2026-11-19-us-ecfr-8cfr-part315.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=315>
+- 8 CFR 313.3(b) 列的豁免任一项成立即可入籍。(c)(2) 只让 (b)(4) 依法律、(b)(5) 为生活必需两项不适用于任过党内职务、或了解并认同其主张的人；(b)(3) 的 16 岁前退出与退出超过 10 年照样适用。问卷只问是否任过职务，后一种情形写在"适用的例外"一题的提示里（任务 271）。
 
 任务 150（2026-11-29）刷新快照，此前版本：`2026-11-23-us-usc-8usc1424.html`、`2026-11-23-us-usc-8usc1425.html`、`2026-11-23-us-usc-8usc1426.html`。uscode.house.gov 页面新增 Chapter／Subchapter／Part 面包屑导航，版本行由 Public Law 119-142（2026-11-10）变为 119-149（2026-11-23）；所引条文、注释与修订记录的文字逐段比对无变化，规则不受影响。
 

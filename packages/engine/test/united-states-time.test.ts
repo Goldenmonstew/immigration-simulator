@@ -293,6 +293,57 @@ describe('ten years since party membership ended', () => {
     },
   );
 
+  // 8 CFR 313.3(b): one exemption is enough. (c)(2) keeps a functionary from
+  // using operation of law and essentials of living, not age or the years.
+  describe.each(['law', 'necessities'] as const)(
+    'with %s chosen',
+    (exception) => {
+      const chosen = (endedOn: string, extra: Party = {}) =>
+        left(endedOn, { exception, ...extra });
+
+      test.each([
+        [chosen('2016-12-21', { functionary: true }), 'MET'],
+        [chosen('2016-12-21'), 'MET'],
+        [chosen('2018-03-01', { functionary: true, ageEnded: 15 }), 'MET'],
+        [chosen('2018-03-01', { functionary: true }), 'NOT_MET'],
+        [chosen('2018-03-01'), 'UNKNOWN'],
+        [chosen('2018-03-01', { functionary: false }), 'MET'],
+        [{ membership: 'former', exception, functionary: true }, 'UNKNOWN'],
+        [{ membership: 'current', exception, functionary: true }, 'NOT_MET'],
+        [{ membership: 'current', exception }, 'UNKNOWN'],
+      ] as [Party, string][])(
+        '%j is %s on the assessment date',
+        (party, status) => {
+          // Military naturalization is assessed on that date.
+          const request = member(party, { ...base, pathway: 'US-MILITARY' });
+          expect(check(request, 'US-C09-ATTACHMENT')?.status).toBe(status);
+        },
+      );
+
+      test('a functionary waits for the years like anyone else', () => {
+        const request = member(chosen('2018-03-01', { functionary: true }));
+        expect(dates(request)).toEqual(future('2028-03-02'));
+        expect(check(request, 'US-TIME-PARTY')?.status).toBe('NOT_MET');
+        expect(check(request, 'US-C09-ATTACHMENT')?.status).toBe('MET');
+      });
+
+      test('the rule on functionaries is cited', () => {
+        const cited = (party: Party) =>
+          ['US-C09-ATTACHMENT', 'US-TIME-PARTY'].map((id) =>
+            check(member(party), id)?.sources.some(
+              ({ srcId, locator }) =>
+                srcId === 'SRC-294' && locator === '8 CFR 313.3(c)(2)',
+            ),
+          );
+        expect(cited(chosen('2018-03-01', { functionary: true }))).toEqual([
+          true,
+          true,
+        ]);
+        expect(cited(left('2018-03-01'))).toEqual([false, false]);
+      });
+    },
+  );
+
   test('military naturalization has no date to move', () => {
     const request = member(left('2018-03-01'), {
       ...base,

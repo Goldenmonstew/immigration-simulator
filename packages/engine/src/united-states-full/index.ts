@@ -42,6 +42,7 @@ import {
   militaryChecks,
   naturalizationChecks,
   partyClearFrom,
+  partySources,
 } from './naturalization';
 import { i485PendencyChecks } from './pendency';
 import {
@@ -751,18 +752,18 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       };
       if (partyFrom) {
         const partyYears = v.party.value.naturalizationYears;
-        const endedOn = request.naturalization?.party?.endedOn;
+        const party = request.naturalization?.party;
         timingChecks.push(
           check(
             'TIME-PARTY',
             `退党满 ${partyYears} 年`,
             `${partyYears} years since party membership ended`,
             false,
-            s.attachment,
+            partySources(party),
             undefined,
             [
-              `递交前 ${partyYears} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${endedOn}，这一条从 ${partyFrom} 起满足。`,
-              `Party membership in the ${partyYears} years before filing bars naturalization (INA 313(c)); yours ended on ${endedOn}, so this is met from ${partyFrom}.`,
+              `递交前 ${partyYears} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${party?.endedOn}，这一条从 ${partyFrom} 起满足。`,
+              `Party membership in the ${partyYears} years before filing bars naturalization (INA 313(c)); yours ended on ${party?.endedOn}, so this is met from ${partyFrom}.`,
             ],
           ),
         );

@@ -359,6 +359,39 @@ test('naturalization says why it asks about crimes, party membership and Selecti
   );
 });
 
+// 8 CFR 313.3(c)(2), which applies to naturalization alone.
+test('the party exceptions say whom two of them leave out, for naturalization only', () => {
+  const member = {
+    membership: 'former',
+    exception: 'law',
+  } as const;
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const asked = (draft: UsDraft, step: number) =>
+      machine.getQuestions(draft, step, locale, today);
+    const hint = find(
+      asked(
+        plain('US-NATURALIZATION', { naturalization: { party: member } }),
+        4,
+      ),
+      'us-naturalization-party-exception',
+    )?.hint;
+    for (const option of ['law', 'necessities'] as const)
+      expect(hint).toContain(t(`us.option.${option}`, locale));
+    expect(hint).toContain('8 CFR 313.3(c)(2)');
+    expect(
+      find(
+        asked(
+          plain('US-FAMILY', {
+            admission: { process: 'adjustment', party: member },
+          }),
+          12,
+        ),
+        'us-admission-party-exception',
+      ),
+    ).not.toHaveProperty('hint');
+  }
+});
+
 test('questions use the standard types with their labels, values and states', () => {
   const blankChoice = t('us.form.unknown', 'en');
   // The pathways, each with its description.
