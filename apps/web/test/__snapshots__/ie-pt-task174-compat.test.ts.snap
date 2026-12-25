@@ -1243,7 +1243,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ARI refugee exempt
   "direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -1449,7 +1449,7 @@ exports[`baseline pt / task 174 engine, old draft and share / all-targets 1`] = 
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -1532,7 +1532,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-conversion 1`]
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -1568,7 +1568,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-conversion 1`]
       "PT-EU-LONG-TERM / PT-C09: UNKNOWN PD-389",
       "PT-EU-LONG-TERM / PT-C09-FEE: UNKNOWN PD-398 [120.4, 126.9, 160.5, 169.2] {budget}",
       "PT-GOLDEN-VISA: NOT_MET",
-      "PT-GOLDEN-VISA / PT-D10: NOT_MET",
+      "PT-GOLDEN-VISA / PT-D10: NOT_MET [23, 80, 2007]",
       "PT-GOLDEN-VISA / PT-D10-TERMS: UNKNOWN PD-394 {afterApproval}",
       "PT-GOLDEN-VISA / PT-D-FEE: UNKNOWN PD-398 [8840, 11786.7] {budget}",
       "PT-TEMPORARY-RENEWAL: UNKNOWN",
@@ -1607,7 +1607,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-family-first-g
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -1688,7 +1688,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-family-renewal
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -1772,7 +1772,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-family-renewal
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -1854,7 +1854,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-family-renewal
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -1938,7 +1938,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-investor-renew
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2020,7 +2020,7 @@ exports[`baseline pt / task 174 engine, old draft and share / both refugee exemp
   "direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2135,7 +2135,7 @@ exports[`baseline pt / task 174 engine, old draft and share / both-renewals 1`] 
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2221,7 +2221,7 @@ exports[`baseline pt / task 174 engine, old draft and share / boundary-ordinary-
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2306,7 +2306,7 @@ exports[`baseline pt / task 174 engine, old draft and share / free-movement 1`] 
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: UNKNOWN",
-      "PT-NATURALISATION / PT-A02: UNKNOWN PD-140 PD-141 PD-142 [15] {time}",
+      "PT-NATURALISATION / PT-A02: UNKNOWN PD-140 PD-141 PD-142 PD-144 [2027-10-02, 15, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2389,7 +2389,7 @@ exports[`baseline pt / task 174 engine, old draft and share / historical-ordinar
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2472,7 +2472,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ordinary exemption
   "direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2587,7 +2587,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ordinary exemption
   "direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2699,7 +2699,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ordinary refugee e
   "direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2801,7 +2801,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ordinary-art-101-4
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2886,7 +2886,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ordinary-integrati
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -2971,7 +2971,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ordinary-positive-
   "saved, shared, legacy, direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -3056,7 +3056,7 @@ exports[`baseline pt / task 174 engine, old draft and share / unsubmitted-renewa
   "direct": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
