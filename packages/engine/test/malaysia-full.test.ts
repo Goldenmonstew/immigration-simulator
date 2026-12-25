@@ -3175,9 +3175,11 @@ describe('long-term passes', () => {
     for (const employer of ['gbs-language', undefined] as const) {
       const zh = text(4_000, employer, day, 'zh-CN');
       expect(zh).toContain('2027-06-01 前递交的，经 MDEC 评估核实后');
-      expect(zh).toContain('没有写明含不含当天，这里按不含处理');
+      expect(zh).toContain(
+        '官方没有写明含不含当天，也没有写明看递交日还是审理日，这里按不含当天、看递交日处理',
+      );
       expect(text(4_000, employer, day, 'en')).toContain(
-        'does not say whether that day counts; it is not counted here',
+        'does not say whether that day counts, or whether the filing or the assessment date matters; here the filing date is used and that day is not counted',
       );
     }
     // Over by then, and not relevant once Category III is met.
@@ -3254,6 +3256,8 @@ describe('long-term passes', () => {
       [
         'zh-CN',
         [
+          // SRC-540 Q13 p3 and SRC-855 Q39 p13–14, side by side.
+          '移民局的问答写每次可申请到 60 个月，MDEC 的问答写目前每次最长批 Category I 5 年、II 2 年、III 1 年',
           'Category I 10 年、II 10 年、III 5 年',
           '上限从首次批准起算，按同一雇主和类别计',
           '同一类别内换职位要不要重新起算，两处写法不同（PD-700）：移民局的册子写按同一雇主、职位和类别计，MDEC 的问答写不重新起算',
@@ -3266,6 +3270,7 @@ describe('long-term passes', () => {
       [
         'en',
         [
+          'The Immigration Department’s FAQ lets one application ask for up to 60 months, while MDEC’s FAQ says one approval currently runs for at most 5 years in Category I, 2 in Category II and 1 in Category III',
           'employment is capped at 10 years in Category I, 10 in Category II and 5 in Category III',
           'The cap runs from the first approval, for the same employer and category',
           'Whether a change of position within the category restarts it is stated in two ways (PD-700): the Immigration Department’s booklet counts the same employer, position and category, while MDEC’s FAQ says it does not restart',

@@ -160,7 +160,7 @@ export const myZh = {
   'my.param.successionPlanFourthQuarterFrom': '自此日起在每年第四季度申报',
   'my.param.refusedRefundEndsFrom': '自此日起不再受理被拒申请的退费请求',
   'my.param.minPassMonths': '最短准证期限（月）',
-  'my.param.maxPassMonths': '最长准证期限（月）',
+  'my.param.maxPassMonths': '每次可申请到（月，移民局的问答）',
   'my.param.otherCountries': '其他国家',
   'my.param.refundYears': '持永久居留满此年数后可退还',
   'my.param.nationality': '国籍',
@@ -169,7 +169,7 @@ export const myZh = {
   'my.param.salaryByCategory': '基本月薪下限',
   'my.param.maxEmploymentYears':
     '修订后最长雇佣期（同一雇主和类别；换职位怎么算，官方写法不一）',
-  'my.param.maxApprovalYears': '目前每次批准最长',
+  'my.param.maxApprovalYears': '目前每次批准最长（MDEC 的问答）',
   'my.param.years': '年数',
   'my.param.category': '类别',
   'my.param.category1': '第 1 类',
@@ -358,7 +358,8 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.param.refusedRefundEndsFrom':
     'Refund requests for refused applications not accepted from',
   'my.param.minPassMonths': 'Shortest pass (months)',
-  'my.param.maxPassMonths': 'Longest pass (months)',
+  'my.param.maxPassMonths':
+    'Longest period per application (months, Immigration Department’s FAQ)',
   'my.param.otherCountries': 'Other countries',
   'my.param.refundYears':
     'Refundable after holding permanent residence (years)',
@@ -368,7 +369,8 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.param.salaryByCategory': 'Minimum basic monthly salary',
   'my.param.maxEmploymentYears':
     'Longest employment, revised (same employer and category; sources differ on a change of position)',
-  'my.param.maxApprovalYears': 'Longest single approval at present',
+  'my.param.maxApprovalYears':
+    'Longest single approval at present (MDEC’s FAQ)',
   'my.param.years': 'Years',
   'my.param.category': 'Category',
   'my.param.category1': 'Category 1',

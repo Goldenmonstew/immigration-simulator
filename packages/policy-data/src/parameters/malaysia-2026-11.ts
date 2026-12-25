@@ -524,7 +524,9 @@ export const malaysiaFull2026_11 = {
         // restarts it is stated in two ways (PD-700). One application covers
         // at most `maxPassMonths`.
         maxEmploymentYears: { category1: 10, category2: 10, category3: 5 },
-        // The longest one approval runs under current practice, in years.
+        // The longest one approval runs under current practice, in years, as
+        // MDEC states it (SRC-855 Q39). The Immigration Department lets one
+        // application ask for `maxPassMonths` (SRC-540 Q13).
         maxApprovalYears: { category1: 5, category2: 2, category3: 1 },
         minPassMonths: 1,
         maxPassMonths: 60,
