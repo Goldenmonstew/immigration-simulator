@@ -1031,15 +1031,20 @@ function partnerChangeText(
   // For lodgements from newTestFrom, (1A)(a) names Part 6D.8 of the new test in
   // place of the Part 6D.11 an earlier invitation counted these points under.
   formerPart: boolean,
-  // The most of them the change can have cost, and whether that covers the
-  // whole shortfall.
+  // The most of them the change can have cost, 0 if as many count now, and
+  // whether that covers the whole shortfall.
   lost: number,
   within: boolean,
 ): [zh: string, en: string] {
-  const statement = [
-    `Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${lost} 分）。`,
-    `The Explanatory Statement speaks only of a shortfall caused by the change of relationship, and this one exceeds those points (up to ${lost}).`,
-  ];
+  const statement = lost
+    ? [
+        `Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${lost} 分）。`,
+        `The Explanatory Statement speaks only of a shortfall caused by the change of relationship, and this one exceeds those points (up to ${lost}).`,
+      ]
+    : [
+        'Explanatory Statement 只说针对关系变化造成的差额，而现在的伴侣加分没有减少，差额来自别的项目。',
+        'The Explanatory Statement speaks only of a shortfall caused by the change of relationship, but the partner points have not gone down, so this one comes from other items.',
+      ];
   if (formerPart) {
     const [zh, en] = within
       ? [

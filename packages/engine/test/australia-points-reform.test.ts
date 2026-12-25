@@ -489,7 +489,19 @@ test.each([
         partner: 'singleOrAustralian',
         partnerAtInvitation: 'singleOrAustralian',
       } as const;
-      open(confirmed + 21, single, beyond(0));
+      open(
+        confirmed + 21,
+        single,
+        'speaks only of a shortfall caused by the change of relationship, but the partner points have not gone down, so this one comes from other items.',
+      );
+      const nothingLost = get(id, 'invited-score', {
+        ...withPoints(single, r(id, confirmed + 21, true)),
+        locale: 'zh-CN',
+      }).explanation;
+      expect(nothingLost).toContain(
+        '只说针对关系变化造成的差额，而现在的伴侣加分没有减少，差额来自别的项目。',
+      );
+      expect(nothingLost).not.toContain('最多 0 分');
       const locators = check(confirmed + 1, true).sources.map(
         ({ locator }) => locator,
       );
