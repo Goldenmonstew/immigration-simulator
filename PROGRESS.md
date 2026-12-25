@@ -3308,6 +3308,8 @@
 | 4384 | 第 3 轮第 4 条：曾是党员、没填退党日期的，`US-C09-ATTACHMENT` 的说明首句请用户补填这个日期，"还差什么"里看得出缺什么；三条入籍路径都一样，判断不变 | `packages/engine/{src/united-states-full/naturalization.ts,test/united-states-time.test.ts}`、`PROGRESS.md` |
 | 4385 | 第 3 轮第 5 条：军人入籍退党未满 10 年、又没有例外的，`US-C09-ATTACHMENT` 写明退党日期和从哪天起满足，措辞与 `US-TIME-PARTY` 相同；结论不变 | `packages/engine/{src/united-states-full/naturalization.ts,test/united-states-time.test.ts}`、`PROGRESS.md` |
 | 4386 | 第 3 轮第 6 条：`US-TIME-PARTY` 满 10 年之后继续列出，为满足，情景对比把日期调过去时"翻转为满足"里看得到它。例外没答的也列，满 10 年后有没有例外都已满足；从没入党、现党员、有适用例外（含未满 16 岁退党）的不列 | `packages/engine/{src/united-states-full/naturalization.ts,test/united-states-time.test.ts}`、`apps/web/test/united-states.test.tsx`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
+| 4391 | 第 3 轮审核后补：答了现在是或曾是党员、党籍一项还待确认的，时间结论一律待确认，不给日期、不回写：曾是党员没填退党日期，现党员没答例外，例外选了"依法律""为获取生活必需"而没答职务。做法与例外没答的一致，计时说明与 `US-TIME-PARTY` 写明缺的是哪一项、请先回答。填了退党日期、推算日不早于满 10 年次日的照旧给日期，党籍整题没答的不变。第 4 步引言改为答了入过党的要把党籍几问答完才给日期。依据 8 CFR 313.3(a)–(b)（SRC-294） | `packages/engine/{src/united-states-full/{index,naturalization}.ts,test/united-states-time.test.ts}`、`apps/web/{i18n/countries/united-states-form.ts,test/united-states-machine.test.ts}`、`docs/{questionnaire-machine,pending-details}.md`、`PROGRESS.md` |
+| 4392 | 第 3 轮审核后补：入籍算不出日期时（没填现住州起始日或出境记录），只差年满 18 岁或辖区住满 3 个月的，路径由不满足改为待确认，与只差绿卡年限、退党年数的一致；`US-C01-AGE`、`US-C14-DISTRICT` 仍列为未满足。面谈日早于住满 3 个月的不是"还没到"，核准阶段照旧不满足；能算出日期的和军人入籍不变 | `packages/engine/{src/united-states-full/index.ts,test/united-states-time.test.ts}`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 ## 2026-12-24 任务 275
 
 | # | 改动描述 | 涉及文件 |

@@ -41,6 +41,7 @@ import {
 import {
   militaryChecks,
   naturalizationChecks,
+  partyQuestion,
   partySources,
   partyWait,
 } from './naturalization';
@@ -683,26 +684,28 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   } = admissionTiming;
   const channel = request.fees?.channel;
   const decisionOn = request.admission?.decisionOn;
+  const naturalizing =
+    request.pathway === 'US-NATURALIZATION' || request.pathway === 'US-SPOUSE';
   const wait = partyWait(request, applicationReceipt);
   const legacy = legacyPathway(
     request,
     receiptOn,
     wait?.met === false ? wait.from : undefined,
   );
-  // While an exemption is still to be confirmed, a date within those years
-  // rests on having one, so timing is left open. `waited` is the timing
-  // without one. Where no date is within reach, that holds either way.
-  const openFrom =
-    wait && wait.met === undefined && legacy?.status !== 'NOT_MET'
-      ? wait.from
+  // While party membership is still to be confirmed, a date rests on what is
+  // missing and timing is left open. A date past the years since leaving does
+  // not, nor does finding none within reach.
+  const ask =
+    naturalizing && legacy?.status !== 'NOT_MET'
+      ? partyQuestion(request, applicationReceipt)
       : undefined;
-  const waited = openFrom
-    ? legacyPathway(request, receiptOn, openFrom)
-    : undefined;
   const partyOpen =
-    !!openFrom &&
+    !!ask &&
     !!legacy?.earliestDate &&
-    receiptOn(legacy.earliestDate) < openFrom;
+    (!wait || receiptOn(legacy.earliestDate) < wait.from);
+  // The timing for a former member without an exemption.
+  const waited =
+    ask && wait ? legacyPathway(request, receiptOn, wait.from) : undefined;
   const partyYears = v.party.value.naturalizationYears;
   const timingChecks = timeChecks(request, legacy);
   const filingChannel =
@@ -767,8 +770,8 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
           partyOpen || legacy?.status === 'NOT_APPLICABLE'
             ? 'UNKNOWN'
             : (legacy?.status ?? 'UNKNOWN'),
-        // Also the date the other requirements are assessed on while the
-        // exemption is open.
+        // Also the date the other requirements are assessed on while party
+        // membership is open.
         earliestDate: legacy?.earliestDate,
       };
       if (wait)
@@ -994,11 +997,19 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       ),
     );
   }
+  // Age and district residence are time requirements. With no date to assess
+  // them on they are only not met yet, and the timing is open already.
+  const notYet = (item: UsFullCheck) =>
+    naturalizing &&
+    timing === 'UNKNOWN' &&
+    (item.id === 'US-C01-AGE' || item.id === 'US-C14-DISTRICT') &&
+    (item.filingStatus ?? item.status) === 'NOT_MET';
   const combine = (filing: boolean): PilotStatus => {
     if (timing === 'NOT_APPLICABLE') return timing;
     const statuses = requirements.flatMap((item) =>
       item.applicable === false ||
       item.informational ||
+      notYet(item) ||
       (!filing && item.approvalRequirementDate)
         ? []
         : [filing ? (item.filingStatus ?? item.status) : item.status],
@@ -1042,10 +1053,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       : undefined;
   // Timing alone, when other requirements keep the pathway from a filing date.
   const timeOnly =
-    (request.pathway === 'US-NATURALIZATION' ||
-      request.pathway === 'US-SPOUSE') &&
-    !earliestDate &&
-    (timing === 'MET' || timing === 'FUTURE');
+    naturalizing && !earliestDate && (timing === 'MET' || timing === 'FUTURE');
   const summary = {
     MET: L(
       request.pathway === 'US-TRAVEL'
@@ -1081,15 +1089,20 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     legacy?.status !== 'NOT_APPLICABLE' &&
     legacy?.summary
       ? [
-          waited && waited.summary !== legacy.summary
+          !ask || waited?.summary === legacy.summary
             ? L(
-                `仅时间评估（没有适用的党籍例外时）：${waited.summary}有例外的不用等满 ${partyYears} 年，请先回答有没有例外。`,
-                `Timing assessment if no party membership exception applies: ${waited.summary} With an exception there is no ${partyYears}-year wait; say first whether one applies.`,
-              )
-            : L(
                 `仅时间评估：${legacy.summary}`,
                 `Timing assessment: ${legacy.summary}`,
-              ),
+              )
+            : waited
+              ? L(
+                  `仅时间评估（没有适用的党籍例外时）：${waited.summary}有例外的不用等满 ${partyYears} 年，${ask[0]}。`,
+                  `Timing assessment if no party membership exception applies: ${waited.summary} With an exception there is no ${partyYears}-year wait; ${ask[1]}.`,
+                )
+              : L(
+                  `仅时间评估：党籍一项待确认，还不能推算递交日期；${ask[0]}。`,
+                  `Timing assessment: Party membership is still to be confirmed, so no filing date is worked out yet; ${ask[1]}.`,
+                ),
         ]
       : [];
   return {

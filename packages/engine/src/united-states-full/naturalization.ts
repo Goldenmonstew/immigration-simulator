@@ -109,6 +109,30 @@ const partyBars = (
   ) === false;
 
 /**
+ * What to answer first while party membership is still to be confirmed for an
+ * application received on `receipt`.
+ */
+export function partyQuestion(
+  { naturalization, dateOfBirth }: UsFullRequest,
+  receipt: IsoDate,
+): [zh: string, en: string] | undefined {
+  const party = naturalization?.party;
+  if (
+    !party?.membership ||
+    partyCheck(party, receipt, true, dateOfBirth) !== undefined
+  )
+    return undefined;
+  if (party.membership === 'former' && !party.endedOn)
+    return ['请先补填退党日期', 'first enter the date membership ended'];
+  return party.exception
+    ? [
+        '请先回答有没有任过党内职务',
+        'first say whether you held a party position',
+      ]
+    : ['请先回答有没有例外', 'first say whether an exception applies'];
+}
+
+/**
  * The years since leaving a party, for an application received on `receipt`:
  * `from` is the first day they no longer bar it. They matter to a former
  * member whom no other exemption is known to cover. `met` is undefined while
@@ -126,13 +150,13 @@ export function partyWait(
   const from = addDays(afterYears(endedOn, years), 1);
   if (!partyBars(request, endedOn) || partyBars(request, from))
     return undefined;
-  const met = partyCheck(party, receipt, true, request.dateOfBirth);
+  const ask = partyQuestion(request, receipt);
   return {
     from,
-    met,
+    met: partyCheck(party, receipt, true, request.dateOfBirth),
     detail: [
-      `递交前 ${years} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${endedOn}，${met === undefined ? `没有适用例外的，从 ${from} 起满足；有例外的不用等，请先回答有没有例外` : `这一条从 ${from} 起满足`}。`,
-      `Party membership in the ${years} years before filing bars naturalization (INA 313(c)); yours ended on ${endedOn}, so ${met === undefined ? `without an exception this is met from ${from}, and with one there is no wait; say first whether one applies` : `this is met from ${from}`}.`,
+      `递交前 ${years} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${endedOn}，${ask ? `没有适用例外的，从 ${from} 起满足；有例外的不用等，${ask[0]}` : `这一条从 ${from} 起满足`}。`,
+      `Party membership in the ${years} years before filing bars naturalization (INA 313(c)); yours ended on ${endedOn}, so ${ask ? `without an exception this is met from ${from}, and with one there is no wait; ${ask[1]}` : `this is met from ${from}`}.`,
     ],
   };
 }

@@ -170,6 +170,67 @@ describe('United States time-only dates', () => {
     expect(timeEarliestDate).toBeUndefined();
   });
 
+  // Age and district residence are time requirements too: with no date to
+  // assess them on they are only not met yet, as the years since the green
+  // card are.
+  test.each([
+    ['age', { dateOfBirth: '2009-06-01' }, 'US-C01-AGE'],
+    ['district', { stateResidenceFrom: '2026-12-01' }, 'US-C14-DISTRICT'],
+  ] as const)(
+    '%s alone does not bar a pathway without a date',
+    (_, own, id) => {
+      const request: UsFullRequest = {
+        ...base,
+        permanentResident: '2018-03-01',
+        ...own,
+        naturalization: complete,
+      };
+      expect(run(request).status).toBe('FUTURE');
+      for (const missing of [
+        { trips: undefined },
+        ...(id === 'US-C01-AGE' ? [{ stateResidenceFrom: undefined }] : []),
+      ]) {
+        const undated = { ...request, ...missing };
+        expect(run(undated)).toMatchObject({
+          status: 'UNKNOWN',
+          approvalStatus: 'UNKNOWN',
+        });
+        expect(run(undated).checks.find((item) => item.id === id)?.status).toBe(
+          'NOT_MET',
+        );
+        expect(
+          run({
+            ...undated,
+            naturalization: { ...complete, murderConviction: true },
+          }).status,
+        ).toBe('NOT_MET');
+      }
+      // Military naturalization has no projected date to wait for.
+      expect(
+        run({
+          ...request,
+          pathway: 'US-MILITARY',
+          dateOfBirth: '2009-06-01',
+          military: { basis: 'peacetime' },
+        }).status,
+      ).toBe('NOT_MET');
+    },
+  );
+
+  test('an interview before the district months end still bars approval', () => {
+    const request: UsFullRequest = {
+      ...base,
+      permanentResident: '2022-03-01',
+      stateResidenceFrom: '2026-12-01',
+      trips: undefined,
+      naturalization: { ...complete, interviewOn: '2027-01-15' },
+    };
+    expect(run(request)).toMatchObject({
+      status: 'UNKNOWN',
+      approvalStatus: 'NOT_MET',
+    });
+  });
+
   test('other pathways give no time-only fields', () => {
     const { timeStatus, timeEarliestDate } = dates({
       ...base,
@@ -204,6 +265,16 @@ describe('ten years since party membership ended', () => {
   });
   const check = (request: UsFullRequest, id: string) =>
     run(request).checks.find((item) => item.id === id);
+  const open = {
+    status: 'UNKNOWN',
+    earliestDate: undefined,
+    timeStatus: undefined,
+    timeEarliestDate: undefined,
+  };
+  const timing = (request: UsFullRequest) =>
+    run(request).assumptions.filter((text) =>
+      /Timing assessment|仅时间评估/.test(text),
+    );
 
   test('ending after the other time requirements, they move the date', () => {
     const request = member(left('2018-03-01'));
@@ -295,12 +366,17 @@ describe('ten years since party membership ended', () => {
       'UNKNOWN',
     ],
     ['leaving before 16', left('2018-03-01', { ageEnded: 15 }), 'UNKNOWN'],
-    ['no date of leaving', { membership: 'former' }, 'UNKNOWN'],
+    [
+      'an exception without the date of leaving',
+      { membership: 'former', exception: 'unknowing' },
+      'UNKNOWN',
+    ],
     [
       'never a member',
       { membership: 'none', endedOn: '2018-03-01' },
       'UNKNOWN',
     ],
+    ['membership unanswered', { endedOn: '2018-03-01' }, 'UNKNOWN'],
   ] as [string, Party, string][])(
     'waiting changes nothing for %s',
     (_, party, status) => {
@@ -406,21 +482,21 @@ describe('ten years since party membership ended', () => {
   // the applicant is barred, nor that a date within the ten years works. For
   // two of the exceptions that takes the answer on a party position.
   describe.each([
-    ['the exception', undefined],
-    ['a party position', 'law'],
-  ] as const)('with %s unanswered', (_, exception) => {
-    const open = {
-      status: 'UNKNOWN',
-      earliestDate: undefined,
-      timeStatus: undefined,
-      timeEarliestDate: undefined,
-    };
+    [
+      'the exception',
+      undefined,
+      '请先回答有没有例外',
+      'first say whether an exception applies',
+    ],
+    [
+      'a party position',
+      'law',
+      '请先回答有没有任过党内职务',
+      'first say whether you held a party position',
+    ],
+  ] as const)('with %s unanswered', (_, exception, zhAsk, enAsk) => {
     const unanswered = (endedOn: string, request = base) =>
       member(left(endedOn, { exception }), request);
-    const timing = (request: UsFullRequest) =>
-      run(request).assumptions.filter((text) =>
-        /Timing assessment|仅时间评估/.test(text),
-      );
 
     test('a date within the ten years is left open', () => {
       // The other time requirements are met on 2027-12-02, then today.
@@ -443,7 +519,7 @@ describe('ten years since party membership ended', () => {
           status: 'UNKNOWN',
           pendingDetails: ['PD-275'],
           explanation: expect.stringContaining(
-            'without an exception this is met from 2028-03-02, and with one there is no wait; say first whether one applies.',
+            `without an exception this is met from 2028-03-02, and with one there is no wait; ${enAsk}.`,
           ),
         });
         expect(check(party, 'US-C09-ATTACHMENT')).toMatchObject({
@@ -453,17 +529,17 @@ describe('ten years since party membership ended', () => {
           ),
         });
         expect(timing(party)).toEqual([
-          'Timing assessment if no party membership exception applies: The earliest date to file your N-400 is 2028-03-02. With an exception there is no 10-year wait; say first whether one applies.',
+          `Timing assessment if no party membership exception applies: The earliest date to file your N-400 is 2028-03-02. With an exception there is no 10-year wait; ${enAsk}.`,
         ]);
         const zh = { ...party, locale: 'zh-CN' } as const;
         expect(check(zh, 'US-TIME-PARTY')?.explanation).toContain(
-          '没有适用例外的，从 2028-03-02 起满足；有例外的不用等，请先回答有没有例外。',
+          `没有适用例外的，从 2028-03-02 起满足；有例外的不用等，${zhAsk}。`,
         );
         expect(check(zh, 'US-C09-ATTACHMENT')?.explanation).toMatch(
           /^请确认有没有适用的例外/,
         );
         expect(timing(zh)).toEqual([
-          '仅时间评估（没有适用的党籍例外时）：入籍申请（N-400）最早可递交日是 2028-03-02。有例外的不用等满 10 年，请先回答有没有例外。',
+          `仅时间评估（没有适用的党籍例外时）：入籍申请（N-400）最早可递交日是 2028-03-02。有例外的不用等满 10 年，${zhAsk}。`,
         ]);
       }
     });
@@ -541,6 +617,63 @@ describe('ten years since party membership ended', () => {
         expect(check(request, id)?.status, id).toBe('MET');
     });
   });
+
+  // With no date of leaving, or none yet, no date is past the ten years.
+  test.each([
+    [
+      'a former member without the date of leaving',
+      { membership: 'former', exception: 'none' },
+      '请先补填退党日期',
+      'first enter the date membership ended',
+    ],
+    [
+      'a former member without that date or the exception',
+      { membership: 'former' },
+      '请先补填退党日期',
+      'first enter the date membership ended',
+    ],
+    [
+      'a current member without the exception',
+      { membership: 'current' },
+      '请先回答有没有例外',
+      'first say whether an exception applies',
+    ],
+    [
+      'a current member without the party position',
+      { membership: 'current', exception: 'necessities' },
+      '请先回答有没有任过党内职务',
+      'first say whether you held a party position',
+    ],
+  ] as [string, Party, string, string][])(
+    'timing is left open for %s',
+    (_, party, zhAsk, enAsk) => {
+      for (const request of [
+        base,
+        { ...base, permanentResident: '2018-03-01' },
+        spouse,
+        { ...base, stateResidenceFrom: undefined },
+      ]) {
+        const asked = member(party, request);
+        expect(dates(asked)).toEqual(open);
+        expect(
+          dates({ ...asked, naturalization: { ...complete, party } }).status,
+        ).toBe('UNKNOWN');
+        expect(check(asked, 'US-C09-ATTACHMENT')?.status).toBe('UNKNOWN');
+        expect(check(asked, 'US-TIME-PARTY')).toBeUndefined();
+        expect(timing(asked)).toEqual([
+          `Timing assessment: Party membership is still to be confirmed, so no filing date is worked out yet; ${enAsk}.`,
+        ]);
+        expect(timing({ ...asked, locale: 'zh-CN' })).toEqual([
+          `仅时间评估：党籍一项待确认，还不能推算递交日期；${zhAsk}。`,
+        ]);
+      }
+      // Other pathways do not read these answers.
+      const travel = { ...base, pathway: 'US-TRAVEL' } as const;
+      expect(run(member(party, travel)).assumptions).toEqual(
+        run(travel).assumptions,
+      );
+    },
+  );
 
   test.each(['US-NATURALIZATION', 'US-SPOUSE', 'US-MILITARY'] as const)(
     'a current member is barred only once no exception applies (%s)',

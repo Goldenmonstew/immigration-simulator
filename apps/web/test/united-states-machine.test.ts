@@ -1008,17 +1008,26 @@ test('structural barriers on the date block writing it back', () => {
   for (const draft of [base, spouse()]) {
     const member = set(membership, 'current');
     expect(blocked(draft, member, noException)).toEqual(['US-C09-ATTACHMENT']);
-    // With the exception unanswered nothing is blocked.
-    expect(blocked(draft, member)).toEqual([]);
-    // A former member's date within the ten years rests on that answer, so
-    // there is none to write back. One past them stays.
-    const open = pathwayOf(edit(draft, ...left));
-    expect(open).toMatchObject({ status: 'UNKNOWN', dates: [] });
-    expect(open).not.toHaveProperty('timeStatus');
-    expect(open.checks.find(({ id }) => id === 'US-TIME-PARTY')).toMatchObject({
-      kind: 'time',
-      status: 'UNKNOWN',
-    });
+    // Once membership is answered, the date rests on the questions after it,
+    // so while one is missing there is none to write back.
+    for (const answers of [
+      [member],
+      [member, set('us-naturalization-party-exception', 'law')],
+      [set(membership, 'former')],
+      [set(membership, 'former'), noException],
+      left,
+      [...left, set('us-naturalization-party-exception', 'necessities')],
+    ]) {
+      const open = pathwayOf(edit(draft, ...answers));
+      expect(open).toMatchObject({ status: 'UNKNOWN', dates: [] });
+      expect(open).not.toHaveProperty('timeStatus');
+    }
+    expect(
+      pathwayOf(edit(draft, ...left)).checks.find(
+        ({ id }) => id === 'US-TIME-PARTY',
+      ),
+    ).toMatchObject({ kind: 'time', status: 'UNKNOWN' });
+    // A date past the ten years since leaving stays.
     expect(
       dateOf(
         edit(
