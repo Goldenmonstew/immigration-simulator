@@ -1008,13 +1008,27 @@ test('structural barriers on the date block writing it back', () => {
   for (const draft of [base, spouse()]) {
     const member = set(membership, 'current');
     expect(blocked(draft, member, noException)).toEqual(['US-C09-ATTACHMENT']);
-    // With the exception unanswered nothing is blocked and the date stays.
+    // With the exception unanswered nothing is blocked.
     expect(blocked(draft, member)).toEqual([]);
-    const open = edit(draft, ...left);
-    expect(dateOf(open, 'timeOnly')).toEqual(dateOf(draft, 'timeOnly'));
+    // A former member's date within the ten years rests on that answer, so
+    // there is none to write back. One past them stays.
+    const open = pathwayOf(edit(draft, ...left));
+    expect(open).toMatchObject({ status: 'UNKNOWN', dates: [] });
+    expect(open).not.toHaveProperty('timeStatus');
+    expect(open.checks.find(({ id }) => id === 'US-TIME-PARTY')).toMatchObject({
+      kind: 'time',
+      status: 'UNKNOWN',
+    });
     expect(
-      pathwayOf(open).checks.find(({ id }) => id === 'US-TIME-PARTY'),
-    ).toMatchObject({ kind: 'time', status: 'UNKNOWN' });
+      dateOf(
+        edit(
+          draft,
+          ...left,
+          set('us-naturalization-party-endedOn', '2017-06-01'),
+        ),
+        'timeOnly',
+      ),
+    ).toEqual(dateOf(draft, 'timeOnly'));
     const former = edit(draft, ...leaving);
     expect(dateOf(former, 'timeOnly')).toMatchObject({
       date: '2028-06-02',
@@ -1029,6 +1043,10 @@ test('structural barriers on the date block writing it back', () => {
     date: '2028-06-02',
     writeBack: true,
     blockedBy: [],
+  });
+  expect(pathwayOf(edit(ready('passed'), ...left))).toMatchObject({
+    status: 'UNKNOWN',
+    dates: [],
   });
   expect(
     blocked(spouse(), set('us-naturalization-spouse-validMarriage', 'no')),

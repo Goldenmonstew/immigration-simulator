@@ -109,26 +109,32 @@ const partyBars = (
   ) === false;
 
 /**
- * The wait for the years since leaving a party, for an application received
- * on `receipt`: the first day they no longer bar it. `met` is false when no
- * other exemption applies, and undefined while one is still to be confirmed.
+ * The years since leaving a party, for an application received on `receipt`:
+ * `from` is the first day they no longer bar it. They matter to a former
+ * member whom no other exemption is known to cover. `met` is undefined while
+ * one is still to be confirmed and would make the difference.
  */
 export function partyWait(
   request: UsFullRequest,
   receipt: IsoDate,
-): { from: IsoDate; met: Answer } | undefined {
+):
+  { from: IsoDate; met: Answer; detail: [zh: string, en: string] } | undefined {
   const party = request.naturalization?.party;
-  if (!party?.endedOn) return undefined;
-  const from = addDays(
-    afterYears(party.endedOn, v.party.value.naturalizationYears),
-    1,
-  );
+  if (!party?.endedOn || partyExemption(party)) return undefined;
+  const { endedOn } = party;
+  const years = v.party.value.naturalizationYears;
+  const from = addDays(afterYears(endedOn, years), 1);
+  if (!partyBars(request, endedOn) || partyBars(request, from))
+    return undefined;
   const met = partyCheck(party, receipt, true, request.dateOfBirth);
-  return met !== true &&
-    partyBars(request, receipt) &&
-    !partyBars(request, from)
-    ? { from, met }
-    : undefined;
+  return {
+    from,
+    met,
+    detail: [
+      `递交前 ${years} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${endedOn}，${met === undefined ? `没有适用例外的，从 ${from} 起满足；有例外的不用等，请先回答有没有例外` : `这一条从 ${from} 起满足`}。`,
+      `Party membership in the ${years} years before filing bars naturalization (INA 313(c)); yours ended on ${endedOn}, so ${met === undefined ? `without an exception this is met from ${from}, and with one there is no wait; say first whether one applies` : `this is met from ${from}`}.`,
+    ],
+  };
 }
 
 function disabilityClaim(request: UsFullRequest) {
@@ -351,7 +357,13 @@ export function naturalizationChecks(
       : a?.removalProcess === 'none'
         ? true
         : undefined;
-  const party = partyCheck(a?.party, date, true, request.dateOfBirth);
+  // Outside military naturalization the years since leaving a party are a time
+  // requirement (US-TIME-PARTY), so they are not held against this one.
+  const wait = partyWait(request, date);
+  const party =
+    !military && wait?.met === false
+      ? true
+      : partyCheck(a?.party, date, true, request.dateOfBirth);
   const attachment = all(a?.constitutionalAttachment, party);
   const oath =
     a?.oath === 'willing' || a?.oath === 'affirmation'
@@ -527,14 +539,21 @@ export function naturalizationChecks(
       attachment,
       partySources(a?.party),
       'PD-275',
-      attachment === undefined &&
-        party === undefined &&
-        partyBars(request, date)
-        ? [
-            `请确认有没有适用的例外（8 CFR 313.3）：没有的，现党员和递交前 ${v.party.value.naturalizationYears} 年内退党的都不能入籍；例外是依法律自动成为党员或为获取生活必需的，还要确认有没有任过党内职务。`,
-            `Confirm whether an exception applies (8 CFR 313.3): without one, current members and anyone who left in the ${v.party.value.naturalizationYears} years before filing cannot naturalize; for membership by operation of law or for necessities of life, also confirm whether you held a party position.`,
-          ]
-        : undefined,
+      attachment === undefined && party === undefined
+        ? a?.party?.membership === 'former' && !a.party.endedOn
+          ? [
+              `请补填退党日期，才能核对递交时退党是否已满 ${v.party.value.naturalizationYears} 年。不满的，要有适用的例外才能入籍（8 CFR 313.3）。`,
+              `Enter the date membership ended, so that the ${v.party.value.naturalizationYears} years before filing can be checked. If it ended within them, you need an exception to naturalize (8 CFR 313.3).`,
+            ]
+          : partyBars(request, date)
+            ? [
+                `请确认有没有适用的例外（8 CFR 313.3）：没有的，现党员和递交前 ${v.party.value.naturalizationYears} 年内退党的都不能入籍；例外是依法律自动成为党员或为获取生活必需的，还要确认有没有任过党内职务。`,
+                `Confirm whether an exception applies (8 CFR 313.3): without one, current members and anyone who left in the ${v.party.value.naturalizationYears} years before filing cannot naturalize; for membership by operation of law or for necessities of life, also confirm whether you held a party position.`,
+              ]
+            : undefined
+        : party === false && a?.constitutionalAttachment !== false
+          ? wait?.detail
+          : undefined,
     ),
     check(
       'C10-SELECTIVE-SERVICE',

@@ -684,12 +684,26 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   const channel = request.fees?.channel;
   const decisionOn = request.admission?.decisionOn;
   const wait = partyWait(request, applicationReceipt);
-  // An exemption still to be confirmed does not move the dates.
   const legacy = legacyPathway(
     request,
     receiptOn,
     wait?.met === false ? wait.from : undefined,
   );
+  // While an exemption is still to be confirmed, a date within those years
+  // rests on having one, so timing is left open. `waited` is the timing
+  // without one. Where no date is within reach, that holds either way.
+  const openFrom =
+    wait && wait.met === undefined && legacy?.status !== 'NOT_MET'
+      ? wait.from
+      : undefined;
+  const waited = openFrom
+    ? legacyPathway(request, receiptOn, openFrom)
+    : undefined;
+  const partyOpen =
+    !!openFrom &&
+    !!legacy?.earliestDate &&
+    receiptOn(legacy.earliestDate) < openFrom;
+  const partyYears = v.party.value.naturalizationYears;
   const timingChecks = timeChecks(request, legacy);
   const filingChannel =
     usesUscisReceipt &&
@@ -750,29 +764,25 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     case 'US-SPOUSE': {
       eligibility = {
         status:
-          legacy?.status === 'NOT_APPLICABLE'
+          partyOpen || legacy?.status === 'NOT_APPLICABLE'
             ? 'UNKNOWN'
             : (legacy?.status ?? 'UNKNOWN'),
+        // Also the date the other requirements are assessed on while the
+        // exemption is open.
         earliestDate: legacy?.earliestDate,
       };
-      if (wait) {
-        const partyYears = v.party.value.naturalizationYears;
-        const party = request.naturalization?.party;
+      if (wait)
         timingChecks.push(
           check(
             'TIME-PARTY',
             `退党满 ${partyYears} 年`,
             `${partyYears} years since party membership ended`,
             wait.met,
-            partySources(party),
+            partySources(request.naturalization?.party),
             'PD-275',
-            [
-              `递交前 ${partyYears} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${party?.endedOn}，${wait.met === false ? `这一条从 ${wait.from} 起满足` : `没有适用例外的，从 ${wait.from} 起满足；有例外的不用等`}。`,
-              `Party membership in the ${partyYears} years before filing bars naturalization (INA 313(c)); yours ended on ${party?.endedOn}, so ${wait.met === false ? `this is met from ${wait.from}` : `without an exception this is met from ${wait.from}, and with one there is no wait`}.`,
-            ],
+            wait.detail,
           ),
         );
-      }
       const naturalizationCandidate = eligibility.earliestDate ?? date;
       const naturalizationReceipt = receiptOn(naturalizationCandidate);
       requirements = naturalizationAt(naturalizationCandidate);
@@ -949,7 +959,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   const { status: timing } = eligibility;
   const candidate = eligibility.earliestDate ?? date;
   const receipt = filedI485On ? date : receiptOn(candidate);
-  if (receipt !== candidate) {
+  if (receipt !== candidate && !partyOpen) {
     timingChecks.push(
       check(
         'TIME-PAPER-RECEIPT',
@@ -1035,7 +1045,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     (request.pathway === 'US-NATURALIZATION' ||
       request.pathway === 'US-SPOUSE') &&
     !earliestDate &&
-    (legacy?.status === 'MET' || legacy?.status === 'FUTURE');
+    (timing === 'MET' || timing === 'FUTURE');
   const summary = {
     MET: L(
       request.pathway === 'US-TRAVEL'
@@ -1071,10 +1081,15 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     legacy?.status !== 'NOT_APPLICABLE' &&
     legacy?.summary
       ? [
-          L(
-            `仅时间评估：${legacy.summary}`,
-            `Timing assessment: ${legacy.summary}`,
-          ),
+          waited && waited.summary !== legacy.summary
+            ? L(
+                `仅时间评估（没有适用的党籍例外时）：${waited.summary}有例外的不用等满 ${partyYears} 年，请先回答有没有例外。`,
+                `Timing assessment if no party membership exception applies: ${waited.summary} With an exception there is no ${partyYears}-year wait; say first whether one applies.`,
+              )
+            : L(
+                `仅时间评估：${legacy.summary}`,
+                `Timing assessment: ${legacy.summary}`,
+              ),
         ]
       : [];
   return {

@@ -162,8 +162,8 @@ const messages = {
     'Tests and medical exceptions are assessed at N-400 receipt. Choose “Preparing” if you have not taken a test.',
   ],
   'us.intro.character': [
-    '品格按本路径的法定期间至宣誓日审查。刑事记录请按美国移民法的分类填写，未分类的可勾选相应项目。这一步可以先不填，没填的列为待确认，不影响按时间算出的日期。',
-    'Character is reviewed over this pathway’s statutory period through the oath. Enter criminal records as classified under U.S. immigration law, or mark them as unclassified. You can leave this step blank for now. Anything unanswered is shown as still to be confirmed and does not change the date based on time requirements.',
+    `品格按本路径的法定期间至宣誓日审查。刑事记录请按美国移民法的分类填写，未分类的可勾选相应项目。这一步可以先不填，没填的列为待确认，不影响按时间算出的日期；只有到那天退党未满 ${partyRule.naturalizationYears} 年的，要先回答有没有适用的例外，才给日期。`,
+    `Character is reviewed over this pathway’s statutory period through the oath. Enter criminal records as classified under U.S. immigration law, or mark them as unclassified. You can leave this step blank for now. Anything unanswered is shown as still to be confirmed and does not change the date based on time requirements, except that if you left a party less than ${partyRule.naturalizationYears} years before that date, no date is given until you say whether an exception applies.`,
   ],
   'us.intro.conditions': [
     '按上一步选择的条件绿卡类型填写 I-751 或 I-829 的资料。',
