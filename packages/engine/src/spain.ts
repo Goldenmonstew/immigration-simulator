@@ -117,11 +117,18 @@ export function spainTimeline(req: EsRequest): EsResult {
   };
   /**
    * Covered from `from` to the day before `d`, or until a permit that expired
-   * at most 3 months before `d` with nothing after it, when the five years
-   * were already complete on its last day: applying for long-term residence
-   * then extends it (art. 184.2).
+   * at most 3 months before `d` with nothing after it: applying for long-term
+   * residence then extends it (art. 184.2). The five years were complete on
+   * its last day or, with `after`, count the days since then too, which the
+   * article does not say (PD-099).
    */
-  const extended = (s: number[], gap: number[], from: IsoDate, d: IsoDate) => {
+  const extended = (
+    s: number[],
+    gap: number[],
+    from: IsoDate,
+    d: IsoDate,
+    after = false,
+  ) => {
     const to = addDays(d, -1);
     const a = days.index(from);
     if (a < 0 || gap[a] > days.index(to)) return covered(s, from, to);
@@ -130,7 +137,8 @@ export function spainTimeline(req: EsRequest): EsResult {
     return (
       days.total(s, addDays(end, 1), to) === 0 &&
       d <= workingDay(addMonths(end, v.longTermLateMonths.value)) &&
-      covered(s, addYears(addDays(end, 1), -v.longTermYears.value), end)
+      (after ||
+        covered(s, addYears(addDays(end, 1), -v.longTermYears.value), end))
     );
   };
   /**
@@ -178,6 +186,8 @@ export function spainTimeline(req: EsRequest): EsResult {
       return {
         legal: extended(sums.residence, gaps.residence, from, d),
         withStudy: extended(sums.withStudy, gaps.withStudy, from, d),
+        extended: extended(sums.withStudy, gaps.withStudy, from, d, true),
+        withoutStudy: extended(sums.residence, gaps.residence, from, d, true),
         long: trips.filter(
           (t) =>
             t.returned > addMonths(t.departed, v.singleAbsenceMonths.value),
@@ -187,12 +197,16 @@ export function spainTimeline(req: EsRequest): EsResult {
     };
     const verdict = (d: IsoDate): Verdict => {
       const f = facts(d);
-      if (f.long.length || f.absent > totalMax || !f.withStudy) return 'no';
+      if (f.long.length || f.absent > totalMax || !f.extended) return 'no';
       return f.legal && f.absent <= totalMin ? 'yes' : 'maybe';
     };
     const earliest = firstDate((d) => verdict(d) === 'yes');
     const possible = firstDate((d) => verdict(d) !== 'no');
     const f = facts(sim);
+    const onPossible = possible ? facts(possible) : undefined;
+    // What the possible date rests on besides the days since expiry.
+    const alsoStudyOrAbsence =
+      !onPossible?.withoutStudy || onPossible.absent > totalMin;
     pathways.push({
       id: 'ES-LONG-TERM',
       title: L(
@@ -223,18 +237,23 @@ export function spainTimeline(req: EsRequest): EsResult {
                   'With your record you will not meet the time requirements for long-term residence within 10 years.',
                 )) +
         (possible && (!earliest || possible < earliest)
-          ? L(
-              `若把学习停留计入、或出境合计按 10 个月的较宽口径，最早 ${possible}，原文未写明（PD-097、PD-098）。`,
-              ` Counting study stays, or reading the 10 months of absence generously, it could be ${possible}; the rules do not say (PD-097, PD-098).`,
-            )
+          ? onPossible?.withStudy
+            ? L(
+                `若把学习停留计入、或出境合计按 10 个月的较宽口径，最早 ${possible}，原文未写明（PD-097、PD-098）。`,
+                ` Counting study stays, or reading the 10 months of absence generously, it could be ${possible}; the rules do not say (PD-097, PD-098).`,
+              )
+            : L(
+                `到期时不满 ${years} 年：若把到期后递交、原许可延长至决定作出的时间计入${alsoStudyOrAbsence ? '，并把学习停留计入、或出境合计按 10 个月的较宽口径' : ''}，最早 ${possible}，art. 184.2 没写这段时间算不算（PD-099${alsoStudyOrAbsence ? '、PD-097、PD-098' : ''}）。`,
+                ` You had less than ${years} years when the permit expired. Counting the time it is extended by applying within the months after${alsoStudyOrAbsence ? ', and counting study stays or reading the 10 months of absence generously' : ''}, it could be ${possible}; art. 184.2 does not say whether that time counts (PD-099${alsoStudyOrAbsence ? ', PD-097, PD-098' : ''}).`,
+              )
           : ''),
       checks: [
         {
           text: L(
-            `前 ${years} 年一直持有居留许可（不含学习停留；到期时已满 ${years} 年、到期后 ${v.longTermLateMonths.value} 个月内递交的，原许可延长至决定作出，art. 184.2）`,
-            `A residence permit throughout the past ${years} years (study stays not included; with ${years} years complete when it expired, applying within ${v.longTermLateMonths.value} months of expiry extends the permit until the decision, art. 184.2)`,
+            `前 ${years} 年一直持有居留许可（不含学习停留；到期后 ${v.longTermLateMonths.value} 个月内递交的，原许可延长至决定作出，art. 184.2；到期时不满 ${years} 年的，延长的时间算不算待确认，PD-099）`,
+            `A residence permit throughout the past ${years} years (study stays not included; applying within ${v.longTermLateMonths.value} months of expiry extends the permit until the decision, art. 184.2; with less than ${years} years when it expired, whether that time counts is uncertain, PD-099)`,
           ),
-          met: f.legal ? true : f.withStudy ? undefined : false,
+          met: f.legal ? true : f.extended ? undefined : false,
           sources: v.longTermYears.sources,
         },
         {

@@ -760,6 +760,20 @@ function euTime(
   }
   let time: Answer =
     assess(false) === true ? true : assess(true) === false ? false : undefined;
+  // Years short when the permit expired: applying within the months after
+  // extends it until the decision, and the article does not say whether the
+  // days since then count (art. 177.2, PD-099).
+  if (
+    expiry &&
+    window === true &&
+    !creditedStart(periods, end, blue, true, f.residentInSpain ?? current)
+  ) {
+    periods = periods.map((p) =>
+      p.to === expiry && residentPermits.includes(p) ? { ...p, to: day } : p,
+    );
+    end = day;
+    if (assess(true) !== false) time = undefined;
+  }
   if (blue) {
     const start = addYears(day, -v.blueSpainYears.value);
     const lawful = f.blueMobility?.exercisedLawfully;
@@ -841,18 +855,29 @@ export function residencePath(
       const expiry = covers(permits, date, date)
         ? undefined
         : lastExpiry(permits, date);
+      const inWindow = expiry
+        ? permitWindow({ ...req, simulationDate: date }, permits, true)
+        : true;
       // Late filing extends the filing window, not the completed residence period.
       const end = expiry ? addDays(expiry, 1) : date;
       const from = addYears(end, -years);
-      const period = recordCertain
-        ? all(
-            covers(permits, from, addDays(end, -1)),
-            expiry
-              ? permitWindow({ ...req, simulationDate: date }, permits, true)
-              : true,
-          )
-        : undefined;
-      return { from, end, period };
+      const held = covers(permits, from, addDays(end, -1));
+      // For years short on expiry it is not stated whether the days since
+      // then, for which the permit is extended, count (art. 184.2, PD-099).
+      const later = addYears(date, -years);
+      if (
+        recordCertain &&
+        expiry &&
+        !held &&
+        inWindow === true &&
+        covers(permits, later, expiry)
+      )
+        return { from: later, end: date, period: undefined };
+      return {
+        from,
+        end,
+        period: recordCertain ? all(held, inWindow) : undefined,
+      };
     }
     const { from, end, period } = windowOn(day);
     const ordinary = recordCertain

@@ -112,14 +112,25 @@ describe('residencia de larga duración nacional (art. 183)', () => {
     expect(at('2027-02-23')).toBe('NOT_MET');
   });
 
-  test('the gap after expiry does not make up missing years', () => {
-    // Under five years when the permit expired on 2026-11-20.
-    const at = (simulationDate: string) =>
+  test('whether the extension makes up years missing on expiry is open (task 273, PD-099)', () => {
+    // Under five years when the permit expired on 2026-11-20; they are
+    // complete on 2026-12-15 if the days it is extended by count.
+    const at = (simulationDate: string, from = '2021-12-15') =>
       pathway(
-        { simulationDate, permits: [{ from: '2021-12-15', to: '2026-11-20' }] },
+        { simulationDate, permits: [{ from, to: '2026-11-20' }] },
         'ES-LONG-TERM',
-      ).status;
-    expect(at('2026-12-15')).toBe('NOT_MET');
+      );
+    for (const day of ['2026-12-01', '2026-12-15', '2027-02-22']) {
+      const p = at(day);
+      expect(p.status).toBe('UNKNOWN');
+      expect(p.earliestDate).toBeUndefined();
+      expect(p.summary).toContain('原许可延长至决定作出的时间');
+      expect(p.summary).toContain(day > '2026-12-15' ? day : '2026-12-15');
+      expect(p.checks[0].met).toBe(day < '2026-12-15' ? false : undefined);
+    }
+    // Past the three months, or not reached within them.
+    expect(at('2027-02-23').status).toBe('NOT_MET');
+    expect(at('2026-12-15', '2022-03-01').status).toBe('NOT_MET');
   });
 
   test('met on the simulation date', () => {

@@ -276,6 +276,34 @@ describe('Spanish national long-term residence, arts. 183–184', () => {
     }
   });
 
+  // The same rule for both statuses (SRC-083 arts. 177.2, 184.2, pp129, 135).
+  test.each(['L', 'E'] as const)(
+    '%s filed after expiry with the years complete only since then is open (task 273, PD-099)',
+    (target) => {
+      const run = (simulationDate: string, from = '2021-10-15') =>
+        evaluateSpainFull({
+          ...base,
+          simulationDate,
+          targets: [target],
+          permits: [{ from, to: '2026-09-24' }],
+          residence: { ...ready, tripDetails: [] },
+        }).columns[0].pathways[0];
+      const time = target === 'L' ? 'L01' : 'E01';
+      for (const day of ['2026-10-15', '2026-12-20']) {
+        const path = run(day);
+        expect(path.status).toBe('UNKNOWN');
+        expect(row(path, time)).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: expect.arrayContaining(['PD-099']),
+        });
+      }
+      // Complete on the last day, not reached yet, or too late to file.
+      expect(run('2026-12-20', '2021-09-25').status).toBe('MET');
+      expect(run('2026-10-14').status).toBe('NOT_MET');
+      expect(run('2026-12-25').status).toBe('NOT_MET');
+    },
+  );
+
   test('projects five continuous years from the return after an overlong ordinary trip', () => {
     const trip = {
       departed: '2022-01-01',
