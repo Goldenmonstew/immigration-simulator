@@ -1568,7 +1568,7 @@ exports[`baseline pt / task 174 engine, old draft and share / ari-conversion 1`]
       "PT-EU-LONG-TERM / PT-C09: UNKNOWN PD-389",
       "PT-EU-LONG-TERM / PT-C09-FEE: UNKNOWN PD-398 [120.4, 126.9, 160.5, 169.2] {budget}",
       "PT-GOLDEN-VISA: NOT_MET",
-      "PT-GOLDEN-VISA / PT-D10: NOT_MET [23, 80, 2007]",
+      "PT-GOLDEN-VISA / PT-D10: NOT_MET",
       "PT-GOLDEN-VISA / PT-D10-TERMS: UNKNOWN PD-394 {afterApproval}",
       "PT-GOLDEN-VISA / PT-D-FEE: UNKNOWN PD-398 [8840, 11786.7] {budget}",
       "PT-TEMPORARY-RENEWAL: UNKNOWN",
