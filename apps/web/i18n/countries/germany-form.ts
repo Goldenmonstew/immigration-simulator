@@ -29,9 +29,9 @@ export const deFormZh = {
   'de.form.no': '否',
   'de.form.add': '添加',
   'de.form.remove': '删除',
-  'de.form.noRecords': '确认无此项记录',
+  'de.form.noRecords': '确认没有记录',
   'de.form.resetRecords': '恢复为待确认',
-  'de.form.emptyConfirmed': '已确认为无记录。',
+  'de.form.emptyConfirmed': '已确认没有记录。',
   'de.form.noExtra': '该路径使用共用居留时间线与通用条件，无额外专用问题。',
   'de.form.validAtSimulation': '已确认有效期覆盖模拟日（无须填具体到期日）',
   'de.form.ordinaryReturnLimit': '无延期决定（适用普通法定返回期限）',
@@ -1042,9 +1042,9 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
   'de.form.no': 'No',
   'de.form.add': 'Add',
   'de.form.remove': 'Remove',
-  'de.form.noRecords': 'Confirm no records',
+  'de.form.noRecords': 'Confirm there are none',
   'de.form.resetRecords': 'Reset to unconfirmed',
-  'de.form.emptyConfirmed': 'Confirmed as no records.',
+  'de.form.emptyConfirmed': 'Confirmed: none.',
   'de.form.noExtra':
     'This pathway uses the shared residence timeline and common requirements with no extra route-specific questions.',
   'de.form.validAtSimulation':

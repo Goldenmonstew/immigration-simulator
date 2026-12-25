@@ -18,9 +18,9 @@ export const grFormZh = {
   'gr.form.choose': '请选择',
   'gr.form.add': '添加',
   'gr.form.remove': '删除',
-  'gr.form.noRecords': '确认无此项记录',
+  'gr.form.noRecords': '确认没有记录',
   'gr.form.resetRecords': '改回未填',
-  'gr.form.emptyConfirmed': '已确认无此项记录。',
+  'gr.form.emptyConfirmed': '已确认没有记录。',
   'gr.form.optionalGroup': '填写本组时，标 * 的项目必填。',
   'gr.form.tripsComplete':
     '我已列出评估期间所有离开希腊的行程（包括计划中的出行）',
@@ -80,24 +80,24 @@ export const grFormZh = {
   'gr.hint.simulationDate':
     '按这一天（视为递交日）评估，默认今天。填将来的日期可以看届时的情况。',
   'gr.hint.permits':
-    '每张希腊居留许可或国家签证填一行，续期后的新卡另起一行。最后一张许可填不填到期日，都按到期后按时续期推算；国家签证只算到到期日。从未持有可点“确认无此项记录”。',
+    '每张希腊居留许可或国家签证填一行，续期后的新卡另起一行。最后一张许可填不填到期日，都按到期后按时续期推算；国家签证只算到到期日。从未持有可点“确认没有记录”。',
   'gr.hint.permitTo': '仍在有效期内或已按时续期可留空。',
   'gr.hint.permitIssuedOn': '卡面上的签发日，可能晚于有效期起始日。',
   'gr.hint.trips':
-    '每次离开希腊填一行，计划中的出行也可以填。没有离境可点“确认无此项记录”；记不全时请留空，依赖离境的条件会显示为待确认。',
+    '每次离开希腊填一行，计划中的出行也可以填。没有离境可点“确认没有记录”；记不全时请留空，依赖离境的条件会显示为待确认。',
   'gr.hint.familyAbsenceReason':
     '家属居留路径分别对待普通离境、服兵役和重大事由离境。不确定时留空。',
   'gr.hint.backlogRenewals':
-    '只填按第 52(1) 条积压处理、已发新卡的续期。没有可点“确认无此项记录”。',
+    '只填按第 52(1) 条积压处理、已发新卡的续期。没有可点“确认没有记录”。',
   'gr.hint.expectedDeparture': '本次申请对应的预计离境日，用于核对护照有效期。',
   'gr.hint.changes':
-    '需要申报的变更，例如住址、个人信息、新生儿或护照换发。没有可点“确认无此项记录”。',
+    '需要申报的变更，例如住址、个人信息、新生儿或护照换发。没有可点“确认没有记录”。',
   'gr.hint.disputedGap':
     '学生卡期间或续期空档能否计入尚无明确规定（PD-305、PD-312）；选“是”时相关条件会显示为待确认。',
   'gr.hint.netEur':
     '上一纳税年度家庭的净收入，包括家属的收入和普通失业金，不含社会救助。',
   'gr.hint.qualifyingResidenceFrom':
-    '期间内有离境、学生卡或空档时，填主管机关核实的合格居留起始日。不确定时留空，结果会按 PD-312 显示为待确认。',
+    '期间内有离境、学生卡或空档时，填主管机关核实的合格居留起始日。不确定时留空，结果会显示为待确认。',
   'gr.hint.travelDocumentPages':
     '按所选手续要求的期间提交旅行证件全部页。出生或学籍首签核对递件前的离境（PD-312）。',
   'gr.hint.pendingApplicationFiledOn':
@@ -894,7 +894,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.hint.netEur':
     'Net family income in the previous tax year, including family members and ordinary unemployment benefit, excluding social assistance.',
   'gr.hint.qualifyingResidenceFrom':
-    'If the period includes absences, study or gaps, enter the start of qualifying residence verified by the authority. Leave blank if unsure; the result then shows PD-312 as to be confirmed.',
+    'If the period includes absences, study or gaps, enter the start of qualifying residence verified by the authority. Leave blank if unsure; the result then shows this as to be confirmed.',
   'gr.hint.travelDocumentPages':
     'All travel document pages for the period the procedure requires. Initial birth or schooling applications check absences before filing (PD-312).',
   'gr.hint.pendingApplicationFiledOn':

@@ -27,6 +27,14 @@ import { siteCountries, type CountryId } from '../lib/site-countries';
 import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
+import { australiaMachine } from '../lib/australia-machine';
+import { canadaMachine } from '../lib/canada-machine';
+import { germanyMachine } from '../lib/germany-machine';
+import { irelandMachine } from '../lib/ireland-machine';
+import { japanMachine } from '../lib/japan-machine';
+import type { QuestionnaireMachine } from '../lib/machine';
+import { newZealandMachine } from '../lib/new-zealand-machine';
+import { unitedStatesMachine } from '../lib/united-states-machine';
 import main from './fixtures/source-links-task169-inputs.json';
 import {
   assessment,
@@ -228,6 +236,38 @@ test.each(main.cases)(
     );
   },
 );
+
+// Rules put together in one check can cite the same provision (task 276).
+test.each(
+  [
+    australiaMachine,
+    canadaMachine,
+    germanyMachine,
+    irelandMachine,
+    japanMachine,
+    newZealandMachine,
+    unitedStatesMachine,
+  ].map((machine) => [
+    machine.country,
+    machine as unknown as QuestionnaireMachine<CountryDraft>,
+  ]) as [string, QuestionnaireMachine<CountryDraft>][],
+)('the app gets each source of a %s check once', (id, machine) => {
+  const { stored } = main.cases.find(({ country }) => country === id)!;
+  const { draft } = machine.decodeStoredDraft(
+    { country: id, draft: stored },
+    dates[1],
+  );
+  const checks = machine
+    .run(draft!, 'en', dates[1])
+    .columns.flatMap(({ pathways }) => pathways.flatMap(({ checks }) => checks));
+  expect(checks.length).toBeGreaterThan(0);
+  for (const check of checks) {
+    const cited = check.sources.map(
+      ({ srcId, locator }) => `${srcId} ${locator}`,
+    );
+    expect(cited, check.id).toEqual([...new Set(cited)]);
+  }
+});
 
 // Gazette arts. 31 and 32.1 start on p3, arts. 32.3 and 32.6 on p4,
 // and arts. 32.11 and 32.13 on p5 (SRC-278e).

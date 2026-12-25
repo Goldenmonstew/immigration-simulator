@@ -309,8 +309,8 @@ export const esEarnings10Y = defineRule(
     const assumptions = [
       earningsAssumption(L),
       L(
-        `最低收入按 p16 与 Table 1 的"申请前 ${es.values.bestYears10Year.value.window} 年中 ${es.values.bestYears10Year.value.required} 年"计算；p15 另有"至少 3 年"的说法（PD-041）。`,
-        `Minimum earnings are calculated as “${es.values.bestYears10Year.value.required} of the ${es.values.bestYears10Year.value.window} years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).`,
+        `最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的"申请前 ${es.values.bestYears10Year.value.window} 年中 ${es.values.bestYears10Year.value.required} 年"计算；第 15 页另有"至少 3 年"的说法（PD-041）。`,
+        `Minimum earnings are calculated as “${es.values.bestYears10Year.value.required} of the ${es.values.bestYears10Year.value.window} years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).`,
       ),
     ];
     if (withPartner > 0) {
@@ -588,8 +588,8 @@ export const esPublicFunds = defineRule(
           ...(pws
             ? [
                 L(
-                  `${fallback} 年按 p25 / p38 的"转入新路线重新起算"，自 Protection Work and Study 的合格期起点起算，不含此前的 Core Protection 时间（PD-066）。`,
-                  `Following the rule that the count restarts on moving to a new route (p25, p38), the ${fallback} years count from the start of the qualifying period on Protection Work and Study, without earlier Core Protection time (PD-066).`,
+                  `${fallback} 年按政府对咨询的回应（CP 1707）第 25、38 页的"转入新路线重新起算"，自 Protection Work and Study 的合格期起点起算，不含此前的 Core Protection 时间（PD-066）。`,
+                  `Following the rule on pages 25 and 38 of the government response to the consultation (CP 1707) that the count restarts on moving to a new route, the ${fallback} years count from the start of the qualifying period on Protection Work and Study, without earlier Core Protection time (PD-066).`,
                 ),
               ]
             : []),

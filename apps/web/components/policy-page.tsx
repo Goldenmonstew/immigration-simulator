@@ -4,7 +4,7 @@ import { Fragment } from 'react';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ruleSetStatusText } from './policy-status';
 import { SourceCitation } from './source-citation';
-import { readableUrl, sourceLink } from '../lib/source-link';
+import { readableUrl, sourceLink, uniqueSources } from '../lib/source-link';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -26,7 +26,7 @@ function Sources({
 }) {
   return (
     <ul className={styles.sources}>
-      {sources.map((source, index) => (
+      {uniqueSources(sources).map((source, index) => (
         <li key={`${source.srcId}-${index}`}>
           <SourceCitation url={sourceLink(source, urls)}>
             {source.srcId} {source.locator}

@@ -354,6 +354,23 @@ test('path columns keep their checks, pending details and country-specific links
   expect(html).not.toContain('Immigration Advice Authority');
 });
 
+// Rules put together in one check can cite the same provision (task 276).
+test('a check on the result page cites each source once', () => {
+  const [first, second] = ['p1', 'p2'].map((locator) => ({
+    srcId: 'SRC-TEST',
+    locator,
+    url: `https://example.org/${locator}`,
+  }));
+  const sources = [first, second, first];
+  const result = country.run(draft, 'en');
+  result.columns[0].pathways[0].checks[0].sources = sources;
+  const html = renderToStaticMarkup(
+    <ResultView country={country} result={result} draft={draft} />,
+  );
+  expect(html.match(/SRC-TEST p\d/g)).toEqual(['SRC-TEST p1', 'SRC-TEST p2']);
+  expect(html).toContain(`${t('result.sources')}（2）`);
+});
+
 test('the policy page lists only the supplied rule sets, parameters, rules, changes and sources', () => {
   const id = 'ca.example';
   const sources = [{ srcId: 'SRC-TEST', locator: 'p1' }];
@@ -395,7 +412,8 @@ test('the policy page lists only the supplied rule sets, parameters, rules, chan
           id: 'check-score',
           ruleSetId: id,
           title: '示例条件',
-          sources,
+          // Listed once, as on the result page (task 276).
+          sources: [...sources, ...sources],
           pendingDetails: [],
         },
       ],
@@ -424,6 +442,8 @@ test('the policy page lists only the supplied rule sets, parameters, rules, chan
     expect(html).toContain(content);
   expect(html).not.toContain('current-law-2026-11');
   expect(html.match(/data-source=/g)).toHaveLength(1);
+  const [rule] = html.split('data-rule="check-score"')[1].split('</section>');
+  expect(rule.match(/SRC-TEST p1/g)).toHaveLength(1);
   // Without a registered country title the page keeps the generic heading.
   expect(html).toContain(`<h1>${t('policyPage.title')}</h1>`);
   expect(

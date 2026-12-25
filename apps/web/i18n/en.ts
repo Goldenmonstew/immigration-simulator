@@ -165,6 +165,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'game.replay': 'Play again',
   'game.changeCharacter': 'Change character',
   'game.saved': 'Saved in this browser. Come back whenever you like.',
+  'game.saveUnreadable':
+    'Your last save could not be read, so it cannot be continued. Starting again will overwrite it.',
   'game.storageUnavailable':
     'Local storage is unavailable. You can keep playing, but progress may be lost when you refresh or close the page.',
   'game.yearQuarter': 'Year {year} · Quarter {quarter}',
@@ -353,6 +355,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'scenarios.confirmDelete': 'Delete scenario “{name}”?',
   'scenarios.unavailable':
     'Unable to read or save scenarios. Check that browser storage is available.',
+  'scenarios.unreadable':
+    'The scenarios saved on this device are damaged, so they cannot be read and new ones cannot be saved. The stored content is unchanged.',
   'step.principal': 'Principal applicant',
   'principal.banner': 'Entering details for: principal applicant',
   'principal.sharedDate': 'Shared simulation date:',

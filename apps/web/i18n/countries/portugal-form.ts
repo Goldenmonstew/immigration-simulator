@@ -13,9 +13,9 @@ export const ptFormZh = {
   'pt.form.scope': '要评估的路径（可多选）',
   'pt.form.routeError': '请至少选择一条路径。',
   'pt.form.required': '请填写这一项。',
-  'pt.form.listRequired': '请添加记录，或点「没有记录」确认没有。',
+  'pt.form.listRequired': '请添加记录，或点「确认没有记录」。',
   'pt.form.add': '添加',
-  'pt.form.noRecords': '没有记录',
+  'pt.form.noRecords': '确认没有记录',
   'pt.form.resetRecords': '撤销「没有记录」',
   'pt.form.emptyConfirmed': '已确认没有记录。',
   'pt.form.multiHint': '可多选；都不适用请留空。',
@@ -124,7 +124,7 @@ export const ptFormZh = {
   'pt.hint.permanentRightAcquiredOn': '尚未取得请留空。',
   'pt.hint.applicant': '留空时按所选国籍推定。',
   'pt.hint.absences':
-    '留空时使用第 2 步的出境记录；确认没有离境可点「没有记录」。',
+    '留空时使用第 2 步的出境记录；没有离境可点「确认没有记录」。',
   'pt.hint.partnerPortugueseSince': '出生即为葡籍可填对方出生日期。',
   'pt.hint.partnerPending':
     '法律以中央登记处（Conservatória dos Registos Centrais）收到之日为作出声明之日。在领馆或其他登记处递交的，收到日会更晚，请填收到日。尚未递交请留空，按模拟日期评估。',
@@ -626,11 +626,11 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.routeError': 'Choose at least one route.',
   'pt.form.required': 'Answer this question.',
   'pt.form.listRequired':
-    'Add a record, or select “No records” to confirm there are none.',
+    'Add a record, or select “Confirm there are none”.',
   'pt.form.add': 'Add',
-  'pt.form.noRecords': 'No records',
-  'pt.form.resetRecords': 'Undo “No records”',
-  'pt.form.emptyConfirmed': 'Confirmed: no records.',
+  'pt.form.noRecords': 'Confirm there are none',
+  'pt.form.resetRecords': 'Undo “none”',
+  'pt.form.emptyConfirmed': 'Confirmed: none.',
   'pt.form.multiHint': 'Choose any that apply; leave blank if none do.',
   'pt.error.date': 'Enter a valid date.',
   'pt.error.order': 'This date cannot be before the start date.',
@@ -751,7 +751,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.permanentRightAcquiredOn': 'Leave blank if not yet acquired.',
   'pt.hint.applicant': 'If blank, it is inferred from your nationality.',
   'pt.hint.absences':
-    'If blank, the trips from step 2 are used. Select “No records” to confirm there were none.',
+    'If blank, the trips from step 2 are used. If there were none, select “Confirm there are none”.',
   'pt.hint.partnerPortugueseSince':
     'If Portuguese from birth, enter their date of birth.',
   'pt.hint.partnerPending':

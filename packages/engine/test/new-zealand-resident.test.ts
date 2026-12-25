@@ -4728,8 +4728,8 @@ describe('task 224: no period is confirmed while the validity of the visa is ope
   // review224-3: stated as a condition.
   const conditional = {
     'zh-CN':
-      '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月。',
-    en: 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months.',
+      '签证在递交日是否仍有效尚未确认（见「有效居民签证与旅行变更」一项）；若仍有效，特别条款支持 24 个月。',
+    en: 'Whether the visa is still valid on the application date is not confirmed (see "Valid residence and variation"). If it is, the special provision supports 24 months.',
   };
 
   it.each(['zh-CN', 'en'] as const)(
@@ -5482,8 +5482,8 @@ describe('task 224: NZ-P1-3 states a period as a condition while validity is ope
         status: 'UNKNOWN',
         explanation:
           locale === 'en'
-            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, presence supports 12 months (RV3.5.1).'
-            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，在境天数支持 12 个月（RV3.5.1）。',
+            ? 'Whether the visa is still valid on the application date is not confirmed (see "Valid residence and variation"). If it is, presence supports 12 months (RV3.5.1).'
+            : '签证在递交日是否仍有效尚未确认（见「有效居民签证与旅行变更」一项）；若仍有效，在境天数支持 12 个月（RV3.5.1）。',
         pendingDetails: expect.arrayContaining(['PD-545']),
       });
     },
@@ -6564,8 +6564,8 @@ describe('task 227: the special period note follows the basis', () => {
         status: 'UNKNOWN',
         explanation:
           locale === 'en'
-            ? 'Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, the special provision supports 24 months; the Australian period runs from the current resident visa grant.'
-            : '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
+            ? 'Whether the visa is still valid on the application date is not confirmed (see "Valid residence and variation"). If it is, the special provision supports 24 months; the Australian period runs from the current resident visa grant.'
+            : '签证在递交日是否仍有效尚未确认（见「有效居民签证与旅行变更」一项）；若仍有效，特别条款支持 24 个月，澳洲条款从当前居民签获批日起算。',
       });
     },
   );

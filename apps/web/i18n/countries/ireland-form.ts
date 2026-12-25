@@ -33,7 +33,7 @@ const messages = {
     'The simulation date is treated as the filing date. Select every pathway to check together. Fields marked with an asterisk are required. Leave others blank if unsure: they usually show as to be confirmed, but a few have a set meaning when blank, explained in their hint.',
   ],
   'ie.form.intro1': [
-    '许可与出境记录用于入籍、Stamp 4／5、LTR 与家庭路径的计时。没有记录时请点「确认没有」，不要直接留空。IRP 登记的问题用于核对现有许可与登记；要评估首次登记或续期，请在对应路径的步骤里选择。',
+    '许可与出境记录用于入籍、Stamp 4／5、LTR 与家庭路径的计时。没有记录时请点「确认没有记录」，不要直接留空。IRP 登记的问题用于核对现有许可与登记；要评估首次登记或续期，请在对应路径的步骤里选择。',
     'Permissions and trips drive the clocks for naturalisation, Stamp 4 or 5, LTR and family pathways. If there are none, choose “Confirm there are none” rather than leaving the list blank. The IRP registration questions check your current permission and registration; to assess a first registration or renewal, choose it on that pathway’s step.',
   ],
   'ie.form.intro1Treaty': [
@@ -165,9 +165,9 @@ const messages = {
   'ie.form.no': ['否', 'No'],
   'ie.form.add': ['添加一条', 'Add'],
   'ie.form.remove': ['删除这一条', 'Remove this entry'],
-  'ie.form.confirmNone': ['确认没有', 'Confirm there are none'],
+  'ie.form.confirmNone': ['确认没有记录', 'Confirm there are none'],
   'ie.form.resetNone': ['改回未回答', 'Mark as unanswered'],
-  'ie.form.noneConfirmed': ['已确认没有。', 'Confirmed: none.'],
+  'ie.form.noneConfirmed': ['已确认没有记录。', 'Confirmed: none.'],
   'ie.form.optionalGroup': [
     '本组可留空。填写组内资料时，请同时完成标星号的项目。',
     'You can leave this group blank. If you enter details, also complete the fields marked with an asterisk.',

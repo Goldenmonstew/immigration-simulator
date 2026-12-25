@@ -25,6 +25,7 @@ export default function SimulatePage() {
     dispatch,
     ready,
     storageAvailable,
+    scenariosRejected,
     editHash,
     notice,
     draftRejected,
@@ -98,7 +99,7 @@ export default function SimulatePage() {
             )}
             <p
               className={
-                storageAvailable
+                storageAvailable && !scenariosRejected
                   ? styles.saved
                   : `${site.notice} ${site.warning}`
               }
@@ -107,14 +108,16 @@ export default function SimulatePage() {
               {t(
                 !storageAvailable
                   ? 'form.storageUnavailable'
-                  : editHash === undefined
-                    ? 'form.saved'
-                    : // A link that could not be read leaves no result to
-                      // edit, and the answers are saved only on viewing the
-                      // results.
-                      notice === 'share.unreadableForm'
-                      ? 'form.saveOnResults'
-                      : 'form.editResult',
+                  : scenariosRejected
+                    ? 'scenarios.unreadable'
+                    : editHash === undefined
+                      ? 'form.saved'
+                      : // A link that could not be read leaves no result to
+                        // edit, and the answers are saved only on viewing the
+                        // results.
+                        notice === 'share.unreadableForm'
+                        ? 'form.saveOnResults'
+                        : 'form.editResult',
               )}
             </p>
             <form

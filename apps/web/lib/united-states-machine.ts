@@ -32,7 +32,7 @@ import {
   type QuestionSection,
   type SectionView,
 } from './machine';
-import { sourceView } from './source-link';
+import { sourceView, uniqueSources } from './source-link';
 import {
   activeUnitedStatesAnswers,
   createUnitedStatesDraft,
@@ -154,8 +154,8 @@ const naturalizationBlockers = [
   // 12 USCIS-PM F.5).
   'US-C08-STATUTORY-GMC-BARS',
   // Attachment to the Constitution, and communist or totalitarian party
-  // membership, whose ten years run to the date (INA 316(a)(3), 313;
-  // 12 USCIS-PM D.7(A), (D)).
+  // membership (INA 316(a)(3), 313; 12 USCIS-PM D.7(A), (D)). The ten years
+  // since leaving are a time requirement, which the date waits for.
   'US-C09-ATTACHMENT',
   // Selective Service: since automatic registration (parameter
   // `selective.automaticFrom`) only a confirmed knowing and wilful failure to
@@ -274,7 +274,7 @@ function checkView(check: CountryCheck): CheckView {
     explanation: check.explanation,
     ...(check.fee && { fee: check.fee }),
     pendingDetails: check.pendingDetails ?? [],
-    sources: check.sources.map((source) => sourceView(source)),
+    sources: uniqueSources(check.sources).map((source) => sourceView(source)),
   };
 }
 

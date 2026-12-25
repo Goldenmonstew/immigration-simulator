@@ -418,8 +418,8 @@ const events: GameEvent[] = [
           { type: 'stat', key: 'mood', delta: 4 },
         ],
         note: {
-          zhCN: '本情节记录已通过；BN(O) 定居的知识要求见 SRC-020 HK 61.1。',
-          en: 'Records a pass in this scenario; the BN(O) settlement knowledge requirement is SRC-020 HK 61.1.',
+          zhCN: '本情节记录已通过；BN(O) 定居的知识要求见 Appendix Hong Kong British National (Overseas) 的 HK 61.1。',
+          en: 'Records a pass in this scenario; the BN(O) settlement knowledge requirement is HK 61.1 of Appendix Hong Kong British National (Overseas).',
         },
       },
       {
@@ -1506,8 +1506,8 @@ const events: GameEvent[] = [
           { type: 'stat', key: 'mood', delta: 2 },
         ],
         note: {
-          zhCN: '找回既有通过证明；要求见 SRC-020 HK 61.1。',
-          en: 'Recovers existing pass evidence; the requirement is SRC-020 HK 61.1.',
+          zhCN: '找回既有通过证明；要求见 Appendix Hong Kong British National (Overseas) 的 HK 61.1。',
+          en: 'Recovers existing pass evidence; the requirement is HK 61.1 of Appendix Hong Kong British National (Overseas).',
         },
       },
       {

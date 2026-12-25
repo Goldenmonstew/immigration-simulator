@@ -612,8 +612,8 @@ export const esTransitionalHealthEducation = defineRule(
         assumptions: [
           ...assumptions,
           L(
-            'p44 本节未提强化最低要求；政府对内政委员会报告 Recommendation 4 的回应（HC 801）写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求，与 Table 1"强制要求适用于所有路径"（p46）一致。同一回应提到的薪资、担保与雇佣要求，以及 p44 的"满足签证要求"，本工具未核实。',
-            'p44 does not mention the strengthened minimum requirements; the government response to Recommendation 4 of the Home Affairs Committee report (HC 801) states that this group must meet the strengthened minimum requirements that apply generally under Earned Settlement, consistent with Table 1, “all mandatory requirements apply to all settlement pathways” (p46). The salary, sponsorship and employment requirements in that response, and whether the visa requirements in p44 are met, are not checked by this tool.',
+            '政府对咨询的回应（CP 1707）第 44 页没有提强化最低要求；政府对内政委员会报告 Recommendation 4 的回应（HC 801）写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求，与 CP 1707 的 Table 1"强制要求适用于所有路径"（p46）一致。HC 801 提到的薪资、担保与雇佣要求，以及 CP 1707 第 44 页的"满足签证要求"，本工具未核实。',
+            'Page 44 of the government response to the consultation (CP 1707) does not mention the strengthened minimum requirements; the government response to Recommendation 4 of the Home Affairs Committee report (HC 801) states that this group must meet the strengthened minimum requirements that apply generally under Earned Settlement, consistent with Table 1 of CP 1707, “all mandatory requirements apply to all settlement pathways” (p46). The salary, sponsorship and employment requirements in HC 801, and whether the visa requirements on page 44 of CP 1707 are met, are not checked by this tool.',
           ),
         ],
       };

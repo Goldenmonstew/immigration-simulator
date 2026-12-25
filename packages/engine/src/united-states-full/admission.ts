@@ -578,12 +578,21 @@ export function admissionChecks(
     not(a?.drugTraffickingBar),
   );
   const criminalFiling = all(not(a?.drugTraffickingBar), ...crimeAtFiling);
-  const securityResult = assessGround(
-    [security, party],
-    a?.securityGround === undefined || a.securityGround === 'pending'
-      ? undefined
-      : a.securityGround !== 'nonwaivable',
-  );
+  // The exceptions to the party bar stand apart from every waiver (INA
+  // 212(a)(3)(D)(ii), (iv)), so one still to be answered may lift the bar
+  // where a waiver is refused.
+  const securityAt = (waiver: Answer) => {
+    const [clear, partyClear] = waived([security, party], waiver);
+    return all(
+      a?.securityGround === undefined || a.securityGround === 'pending'
+        ? undefined
+        : a.securityGround !== 'nonwaivable',
+      clear,
+      a?.party?.exception === undefined
+        ? any(partyClear, undefined)
+        : partyClear,
+    );
+  };
   const departure = a?.unlawfulDeparture;
   // A departure after the I-485 receipt had not happened at filing, so it
   // cannot bar that stage (SRC-311, 8 USCIS-PM O.5(B)(1)).
@@ -689,13 +698,13 @@ export function admissionChecks(
     'C39-SECURITY',
     '国家安全、出口管制及极权党籍',
     'National security, export controls and totalitarian-party membership',
-    securityResult.answer,
+    securityAt(humanitarian && waiverDecision),
     consularVisa
       ? [...s.security, ...s.consularExecution, ...s.consularSecurity]
       : [...s.security, ...adjustmentSources],
     'PD-275',
     undefined,
-    approvalOnly ?? securityResult.filingStatus,
+    humanitarian ? checkStatus(securityAt(waiverMaterials)) : approvalOnly,
   );
   return [
     check(

@@ -624,14 +624,14 @@ test('residence history lists start unanswered so "no trips" differs from "not s
   const unanswered = step1({
     mobility: { titles: [{ kind: 'skilled' }] },
   });
-  expect(count(unanswered, '确认无此项记录')).toBe(3);
-  expect(unanswered).not.toContain('已确认为无记录。');
+  expect(count(unanswered, '确认没有记录')).toBe(3);
+  expect(unanswered).not.toContain('已确认没有记录。');
   const confirmed = step1({
     permits: [],
     trips: [],
     mobility: { titles: [{ kind: 'skilled', trips: [] }] },
   });
-  expect(count(confirmed, '已确认为无记录。')).toBe(3);
+  expect(count(confirmed, '已确认没有记录。')).toBe(3);
   expect(count(confirmed, '恢复为待确认')).toBe(3);
 });
 
@@ -1632,14 +1632,14 @@ test('the per-document review cannot be confirmed empty, which would mark every 
     );
   const titles = (html: string) => html.slice(html.indexOf('id="de-titles"'));
   const unanswered = step1({});
-  expect(unanswered.split('确认无此项记录').length - 1).toBe(2);
-  expect(titles(unanswered)).not.toContain('确认无此项记录');
+  expect(unanswered.split('确认没有记录').length - 1).toBe(2);
+  expect(titles(unanswered)).not.toContain('确认没有记录');
   expect(titles(unanswered)).toContain(
     '留空时，「本路径所依赖的许可仍有效」通常为待确认',
   );
   // A list confirmed empty by an earlier version can still be reset.
   const legacy = titles(step1({ mobility: { titles: [] } }));
-  expect(legacy).toContain('已确认为无记录。');
+  expect(legacy).toContain('已确认没有记录。');
   expect(legacy).toContain('恢复为待确认');
 });
 
