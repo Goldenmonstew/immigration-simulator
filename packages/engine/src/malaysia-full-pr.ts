@@ -1427,8 +1427,8 @@ export function assessResidencePass(ctx: MyContext): MyPathway {
         (spouse ? subsists.text : '') +
         (unlisted
           ? L(
-              '所填与马来西亚公民有问卷未列的亲属关系。第 3 类另列持有效准证的公民公婆、有马来西亚公民亲生子女并获法院监护权的离婚或丧偶者等，本工具未逐项询问；所填关系是否属第 3 类须按 SRC-508 核对，待确认。',
-              ' A family relationship to a Malaysian citizen that the questions do not list is entered. Category 3 also covers a citizen’s parents-in-law holding a valid pass and a divorced or widowed parent of a citizen child with court custody, which are not asked one by one; whether this relationship falls in Category 3 needs checking against SRC-508.',
+              '所填与马来西亚公民有问卷未列的亲属关系。第 3 类另列持有效准证的公民公婆、有马来西亚公民亲生子女并获法院监护权的离婚或丧偶者等，本工具未逐项询问；所填关系是否属第 3 类，须对照移民局 Residence Pass 页的分类核对，待确认。',
+              ' A family relationship to a Malaysian citizen that the questions do not list is entered. Category 3 also covers a citizen’s parents-in-law holding a valid pass and a divorced or widowed parent of a citizen child with court custody, which are not asked one by one; whether this relationship falls in Category 3 needs checking against the categories on the Immigration Department’s Residence Pass page.',
             )
           : '') +
         (divorcee

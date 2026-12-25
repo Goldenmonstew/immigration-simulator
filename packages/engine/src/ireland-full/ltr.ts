@@ -544,8 +544,8 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       'C02',
       specialStatus,
       a.L(
-        `Hosting Agreement 时段可按符合条件的组合计。旧公立医院医师须确认 ${p.doctorTransition} 前的过渡依据及 Medical Council 注册日；复杂医师许可见 PD-335。`,
-        `Qualifying Hosting Agreement combinations may count. Historic public hospital doctors need evidence of the transition before ${p.doctorTransition} and their Medical Council registration date. See PD-335 for complex medical permissions.`,
+        `Hosting Agreement 时段可按符合条件的组合计。旧公立医院医师须确认 ${p.doctorTransition} 前的过渡依据及 Medical Council 注册日。多地点 GEP 医生的许可算不算，ISD 没有写明。`,
+        `Qualifying Hosting Agreement combinations may count. Historic public hospital doctors need evidence of the transition before ${p.doctorTransition} and their Medical Council registration date. ISD does not say whether Multi-Site GEP doctors’ permissions count.`,
       ),
       ['PD-335'],
       false,
