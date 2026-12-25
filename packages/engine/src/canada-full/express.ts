@@ -7,6 +7,7 @@ import {
   all,
   any,
   currentTableAmount,
+  documentValidAtReceipt,
   filingDatesForRoute,
   receivedBy,
   ref,
@@ -845,13 +846,29 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       [languageSource, ref('SRC-261', 'IRPR §§74–75, 79, 87.1–87.2')],
     ),
   );
+  // Every category-based round leaves out the nominee class of Express Entry
+  // Instructions paragraph 2(d): section 3 of each round's text (SRC-833). It
+  // looks at the person, whichever program they would be invited under.
+  const { pnp } = req;
+  const nominated: Answer =
+    !!actual &&
+    round.category !== undefined &&
+    round.category !== 'general' &&
+    round.category !== 'program' &&
+    pnp?.mode === 'enhanced' &&
+    (pnp.nomination === 'valid' || pnp.nomination === 'expired') &&
+    documentValidAtReceipt(
+      pnp.nomination,
+      pnp.nominationIssued,
+      pnp.nominationExpires,
+      round.date,
+      req.simulationDate,
+    );
   let category: Answer;
   if (actual && round.category) {
     if (round.category === 'general' || round.category === 'program')
       category = true;
-    // Every category-based round leaves out the nominee class of Express Entry
-    // Instructions paragraph 2(d): section 3 of each round's text (SRC-833).
-    else if (id === 'CA-PNP') category = false;
+    else if (id === 'CA-PNP' || nominated) category = false;
     else if (round.category === 'french') {
       const french =
         a.french ??
@@ -912,6 +929,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         );
       } else category = round.otherCategoryRequirementsConfirmed;
     }
+    if (nominated === undefined && category) category = undefined;
   }
   result.push(
     check(
@@ -924,8 +942,8 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
             'Provincial nominees are invited in general rounds or Provincial Nominee Program rounds. The instructions for category-based rounds, such as French, occupation or military recruitment, all leave the nominee class out.',
           )
         : L(
-            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。`,
-            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions.`,
+            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。类别轮次不邀请已获 Express Entry 省提名的人，不论以哪个项目获邀。${nominated ? '按所填提名，该轮时已获这种提名。' : nominated === undefined ? '请填写提名的签发日和到期日，以确认该轮时是否已获提名。' : ''}`,
+            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions. Category-based rounds leave out anyone already nominated under a province’s Express Entry stream, whichever program they are invited under.${nominated ? ' On the answers given, the nomination was held at this round.' : nominated === undefined ? ' Enter the nomination’s issue and expiry dates to show whether it was held at this round.' : ''}`,
           )) + unregistered(round?.date),
       [
         ref('SRC-276', 'category-rounds, Who is eligible under each category'),

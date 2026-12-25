@@ -598,6 +598,63 @@ test.each([
   },
 );
 
+// The same s. 3 looks at the person, not the program they are invited under.
+test.each([
+  ['french', undefined, 'MET'],
+  [
+    'french',
+    { nomination: 'valid', nominationIssued: '2026-11-18' },
+    'NOT_MET',
+  ],
+  ['french', { nomination: 'valid', nominationIssued: '2026-11-19' }, 'MET'],
+  ['french', { nomination: 'valid' }, 'UNKNOWN'],
+  ['french', { nomination: 'pending' }, 'MET'],
+  [
+    'french',
+    {
+      nomination: 'expired',
+      nominationIssued: '2026-01-10',
+      nominationExpires: '2026-11-17',
+    },
+    'MET',
+  ],
+  [
+    'french',
+    { mode: 'base', nomination: 'valid', nominationIssued: '2026-10-01' },
+    'MET',
+  ],
+  ['general', { nomination: 'valid', nominationIssued: '2026-10-01' }, 'MET'],
+] as const)(
+  'R32 a federal class member in a %s round with nomination %j is %s',
+  (category, pnp, status) => {
+    const checked = (locale: 'en' | 'zh-CN') =>
+      evaluateCanadaFull({
+        simulationDate,
+        locale,
+        express: {
+          ...complete,
+          french: { ...language, test: 'TEF Canada' },
+          invitation: undefined,
+          round: { ...complete.round!, date: '2026-11-18', category },
+        },
+        pnp: pnp && { mode: 'enhanced', ...pnp },
+      })
+        .columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!
+        .checks.find((c) => c.id === 'CA-R32')!;
+    expect(checked('en').status).toBe(status);
+    expect(checked('zh-CN').explanation.includes('请填写提名的签发日')).toBe(
+      status === 'UNKNOWN',
+    );
+    // Without that answer the limit is still stated.
+    expect(checked('en').explanation).toContain(
+      'leave out anyone already nominated under a province’s Express Entry stream',
+    );
+    expect(checked('zh-CN').explanation).toContain(
+      '类别轮次不邀请已获 Express Entry 省提名的人',
+    );
+  },
+);
+
 describe('Federal Skilled Worker', () => {
   test('R33 a calendar year, the weekly cap, continuous paid primary NOC', () => {
     const oneYear = { ...job, from: '2025-11-23' };
