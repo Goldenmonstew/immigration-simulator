@@ -149,7 +149,8 @@ function earliestResidence(
   const last = r.withConsent[r.withConsent.length - 1];
   const day = last && search(r.withConsent, last.end);
   if (!day) return { first: null };
-  return r.lastPass && day > addDays(r.lastPass, 1)
+  // Filing the day after the last pass still rests on the passes entered.
+  return r.lastPass && addDays(day, -1) > r.lastPass
     ? { lastPass: r.lastPass }
     : {};
 }
