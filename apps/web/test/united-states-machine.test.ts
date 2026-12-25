@@ -359,6 +359,39 @@ test('naturalization says why it asks about crimes, party membership and Selecti
   );
 });
 
+// 8 CFR 313.3(c)(2), which applies to naturalization alone.
+test('the party exceptions say whom two of them leave out, for naturalization only', () => {
+  const member = {
+    membership: 'former',
+    exception: 'law',
+  } as const;
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const asked = (draft: UsDraft, step: number) =>
+      machine.getQuestions(draft, step, locale, today);
+    const hint = find(
+      asked(
+        plain('US-NATURALIZATION', { naturalization: { party: member } }),
+        4,
+      ),
+      'us-naturalization-party-exception',
+    )?.hint;
+    for (const option of ['law', 'necessities'] as const)
+      expect(hint).toContain(t(`us.option.${option}`, locale));
+    expect(hint).toContain('8 CFR 313.3(c)(2)');
+    expect(
+      find(
+        asked(
+          plain('US-FAMILY', {
+            admission: { process: 'adjustment', party: member },
+          }),
+          12,
+        ),
+        'us-admission-party-exception',
+      ),
+    ).not.toHaveProperty('hint');
+  }
+});
+
 test('questions use the standard types with their labels, values and states', () => {
   const blankChoice = t('us.form.unknown', 'en');
   // The pathways, each with its description.
@@ -963,15 +996,40 @@ test('structural barriers on the date block writing it back', () => {
       set('us-naturalization-selectiveNonWillful', 'barred'),
     ),
   ).toEqual(['US-C10-SELECTIVE-SERVICE']);
-  // Ten years since leaving a totalitarian party, counted to the date.
-  const party = (endedOn: string) =>
-    blocked(
-      base,
-      set('us-naturalization-party-membership', 'former'),
-      set('us-naturalization-party-endedOn', endedOn),
-    );
-  expect(party('2017-12-01')).toEqual([]);
-  expect(party('2018-06-01')).toEqual(['US-C09-ATTACHMENT']);
+  // A current member of a totalitarian party without an exception is blocked.
+  // For a former one the date waits for the ten years, so it is written back.
+  const membership = 'us-naturalization-party-membership';
+  const noException = set('us-naturalization-party-exception', 'none');
+  const left = [
+    set(membership, 'former'),
+    set('us-naturalization-party-endedOn', '2018-06-01'),
+  ];
+  const leaving = [...left, noException];
+  for (const draft of [base, spouse()]) {
+    const member = set(membership, 'current');
+    expect(blocked(draft, member, noException)).toEqual(['US-C09-ATTACHMENT']);
+    // With the exception unanswered nothing is blocked and the date stays.
+    expect(blocked(draft, member)).toEqual([]);
+    const open = edit(draft, ...left);
+    expect(dateOf(open, 'timeOnly')).toEqual(dateOf(draft, 'timeOnly'));
+    expect(
+      pathwayOf(open).checks.find(({ id }) => id === 'US-TIME-PARTY'),
+    ).toMatchObject({ kind: 'time', status: 'UNKNOWN' });
+    const former = edit(draft, ...leaving);
+    expect(dateOf(former, 'timeOnly')).toMatchObject({
+      date: '2028-06-02',
+      writeBack: true,
+      blockedBy: [],
+    });
+    expect(
+      pathwayOf(former).checks.find(({ id }) => id === 'US-TIME-PARTY'),
+    ).toMatchObject({ kind: 'time', status: 'NOT_MET' });
+  }
+  expect(dateOf(edit(ready('passed'), ...leaving), 'filing')).toMatchObject({
+    date: '2028-06-02',
+    writeBack: true,
+    blockedBy: [],
+  });
   expect(
     blocked(spouse(), set('us-naturalization-spouse-validMarriage', 'no')),
   ).toEqual(['US-C13-MARITAL-UNION']);

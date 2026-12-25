@@ -85,7 +85,7 @@ export const sourcePages: Record<
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=334',
     ],
     [
-      undefined,
+      /^8 CFR 216\./,
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=216',
     ],
   ],
@@ -949,10 +949,18 @@ export const sourcePages: Record<
       /^8 CFR 264\./,
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=264',
     ],
+    [
+      /^8 CFR 265\./,
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=265',
+    ],
     [undefined, 'https://www.uscis.gov/alienregistration'],
     [undefined, 'https://uscode.house.gov/us/usc/t8/s1305/'],
   ],
   'SRC-300': [
+    [
+      /^22 CFR 42\.22\b/,
+      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-22.xml?section=42.22',
+    ],
     [undefined, 'https://fam.state.gov/FAM/09FAM/09FAM050207.html'],
     [
       undefined,
@@ -1102,6 +1110,10 @@ export const sourcePages: Record<
   ],
   'SRC-312': [
     [
+      /^PA-2025-08\b/,
+      'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20250611-I-693Validity.pdf',
+    ],
+    [
       undefined,
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/step-11-applicant-interview.html',
     ],
@@ -1169,11 +1181,15 @@ export const sourcePages: Record<
       'https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf',
     ],
     [
-      undefined,
+      /^8 CFR 106\./,
       'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
     ],
   ],
   'SRC-319': [
+    [
+      /^91 FR 62540\b/,
+      'https://www.federalregister.gov/documents/full_text/html/2026/10/01/2026-20187.html',
+    ],
     [
       undefined,
       'https://www.federalregister.gov/documents/full_text/html/2025/10/16/2025-19564.html',
@@ -1714,6 +1730,52 @@ export const sourcePages: Record<
       'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf',
     ],
   ],
+  'SRC-797': [
+    [
+      /^Pub\. L\. 95-83\b/,
+      'https://www.govinfo.gov/content/pkg/STATUTE-91/pdf/STATUTE-91-Pg383.pdf',
+    ],
+    [
+      /^43 FR 13504\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1978-03-31/pdf/FR-1978-03-31.pdf',
+    ],
+  ],
+  'SRC-798': [
+    [
+      /^Pub\. L\. 97-241\b/,
+      'https://www.govinfo.gov/content/pkg/STATUTE-96/pdf/STATUTE-96-Pg273.pdf',
+    ],
+    [
+      /^Pub\. L\. 100-525\b/,
+      'https://www.govinfo.gov/content/pkg/STATUTE-102/pdf/STATUTE-102-Pg2609.pdf',
+    ],
+    [
+      /^Pub\. L\. 105-277\b/,
+      'https://www.govinfo.gov/content/pkg/PLAW-105publ277/pdf/PLAW-105publ277.pdf',
+    ],
+  ],
+  'SRC-799': [
+    [
+      /^Pub\. L\. 108-441\b/,
+      'https://www.govinfo.gov/content/pkg/PLAW-108publ441/pdf/PLAW-108publ441.pdf',
+    ],
+    [
+      /^Pub\. L\. 109-477\b/,
+      'https://www.govinfo.gov/content/pkg/PLAW-109publ477/pdf/PLAW-109publ477.pdf',
+    ],
+  ],
+  'SRC-800': [
+    [
+      /^Pub\. L\. 107-273\b/,
+      'https://www.govinfo.gov/content/pkg/PLAW-107publ273/pdf/PLAW-107publ273.pdf',
+    ],
+  ],
+  'SRC-801': [
+    [
+      /^68 FR 10922\b/,
+      'https://www.govinfo.gov/content/pkg/FR-2003-03-06/pdf/03-5146.pdf',
+    ],
+  ],
   'SRC-802': [
     [
       /^37 FR 7156\b/,
@@ -1730,6 +1792,26 @@ export const sourcePages: Record<
     [
       /^37 FR 17470\b/,
       'https://www.govinfo.gov/content/pkg/FR-1972-08-29/pdf/FR-1972-08-29.pdf#page=18',
+    ],
+  ],
+  'SRC-803': [
+    [
+      /^64 FR 54539\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1999-10-07/pdf/99-26081.pdf',
+    ],
+    [
+      /^2006 annual CFR\b/,
+      'https://www.govinfo.gov/content/pkg/CFR-2006-title22-vol1/pdf/CFR-2006-title22-vol1-sec41-63.pdf',
+    ],
+  ],
+  'SRC-804': [
+    [
+      /^61 FR 59184\b/,
+      'https://www.govinfo.gov/content/pkg/FR-1996-11-21/pdf/96-29564.pdf',
+    ],
+    [
+      /^2006 annual CFR\b/,
+      'https://www.govinfo.gov/content/pkg/CFR-2006-title22-vol1/pdf/CFR-2006-title22-vol1-sec40-202.pdf',
     ],
   ],
   'SRC-844': [

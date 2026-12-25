@@ -125,7 +125,13 @@ export function checksFor(request: UsFullRequest) {
               '按所填资料未满足该项。',
               'The answers indicate this requirement is unmet.',
             ),
-    sources,
+    // Rules put together in one check can cite the same provision.
+    sources: sources.filter(
+      ({ srcId, locator }, index) =>
+        sources.findIndex(
+          (source) => source.srcId === srcId && source.locator === locator,
+        ) === index,
+    ),
     ...(filingStatus ? { filingStatus } : {}),
     ...((answer === undefined || filingStatus === 'UNKNOWN') && pending
       ? { pendingDetails: typeof pending === 'string' ? [pending] : pending }

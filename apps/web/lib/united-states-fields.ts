@@ -586,7 +586,7 @@ const naturalizationPartyFields: UsField[] = [
   choice(
     'exception',
     ['involuntary', 'unknowing', 'law', 'necessities', 'none'],
-    { label: 'partyException', when: isMember },
+    { label: 'partyException', hint: 'partyException', when: isMember },
   ),
   bool('functionary', {
     when: (context) => isMember(context) && joinedOfNecessity(context),

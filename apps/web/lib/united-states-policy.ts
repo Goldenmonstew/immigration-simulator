@@ -48,6 +48,9 @@ const samples: UsFullRequest[] = [
     ...resident,
     conditional: 'none',
     trips: [],
+    naturalization: {
+      party: { membership: 'former', endedOn: date, exception: 'law' },
+    },
     fees: { channel: 'paper', relief: 'reduced' },
   },
   {

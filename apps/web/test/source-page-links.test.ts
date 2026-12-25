@@ -343,6 +343,45 @@ test.each(siteCountries)(
   },
 );
 
+// The physical pages were read from the archived files (task 271).
+test.each([
+  ['SRC-797', 'Pub. L. 94-484 §601(c), (f)', 59],
+  ['SRC-797', 'Pub. L. 95-83 §307(q)', 12],
+  ['SRC-799', 'Pub. L. 103-416 §220(a)–(c)', 15],
+  ['SRC-800', 'Pub. L. 104-208, div. C §622', 696],
+  ['SRC-800', 'Pub. L. 107-273 §11018', 69],
+  ['SRC-801', 'Pub. L. 107-296 §§451, 471, 1512, 1517', 61],
+  ['SRC-803', '52 FR 42590', 168],
+  ['SRC-804', '56 FR 30422', 124],
+])('%s %s opens at the cited page', (srcId, cited, page) => {
+  const { policy } = unitedStatesModule;
+  const [ref, ...others] = [...references(unitedStatesModule)].filter(
+    (source) => source.srcId === srcId && source.locator.startsWith(cited),
+  );
+  expect(others).toEqual([]);
+  expect(sourceLink(ref, policy.sourceUrls)).toMatch(
+    new RegExp(`\\.pdf#page=${page}$`),
+  );
+});
+
+// The page an eCFR link opens is one section, or the part for a range of
+// sections, so another section in the same citation could not be opened.
+test('each eCFR citation of the United States names one section or range', () => {
+  const { policy } = unitedStatesModule;
+  const several = [...references(unitedStatesModule)]
+    .filter((ref) =>
+      sourceLink(ref, policy.sourceUrls)?.startsWith('https://www.ecfr.gov/'),
+    )
+    .map(({ locator }) => locator)
+    .filter(
+      (locator) =>
+        locator.includes(';') ||
+        ([...locator.matchAll(/\d+[a-z]?\.\d+/g)].length > 1 &&
+          !/\.\d+–\d/.test(locator)),
+    );
+  expect(several).toEqual([]);
+});
+
 // Both interfaces show a locator as written, in the cited document's own
 // language and headings. Only Japan's documents are in Japanese.
 test.each(siteCountries.filter(({ id }) => id !== 'jp'))(

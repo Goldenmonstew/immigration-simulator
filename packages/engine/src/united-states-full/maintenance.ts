@@ -328,8 +328,6 @@ export function conditionChecks(
   const [zh, en] = interview
     ? (other ?? waivers)
     : withInterview(interview, other);
-  // A petition filed on time is not asked about orders abroad.
-  const items = a?.filing === 'joint' && !itemsListed;
   return [
     check(
       'C15-BONA-FIDE-MARRIAGE',
@@ -352,15 +350,16 @@ export function conditionChecks(
       [
         ...s.marriageWaiver,
         ...(deployed ? s.deployedPetitioner : []),
-        ...(items ? v.i751OverseasItems.sources : []),
+        ...(itemsListed ? [] : v.i751OverseasItems.sources),
       ],
       'PD-274',
-      items
-        ? [
+      // Only a late joint petition is asked about orders abroad.
+      itemsListed
+        ? [zh, en]
+        : [
             `${zh}只有奉美军或联邦政府命令住在境外的人，递交时要多交两样：${overseasItems[0]}`,
             `${en} Only if you live abroad on U.S. military or federal government orders when you file, ${overseasItems[1]}`,
-          ]
-        : [zh, en],
+          ],
       checkStatus(filing),
     ),
   ];
@@ -439,9 +438,10 @@ export function absenceLimit(request: ReturnFacts): {
   };
 }
 
-// Without a valid conditional card, the status behind it may have ended.
+// Without a valid conditional card, the status behind it may have ended. A
+// card whose type is not given may be conditional.
 const conditionalStatusOpen = ({ conditional, travel }: UsFullRequest) =>
-  (conditional ?? 'none') !== 'none' && travel?.documentValidAtReturn !== true;
+  conditional !== 'none' && travel?.documentValidAtReturn !== true;
 
 function officialOrdersFinding(request: UsFullRequest): {
   detail: [zh: string, en: string];
@@ -460,10 +460,15 @@ function officialOrdersFinding(request: UsFullRequest): {
   if (conditionalStatusOpen(request))
     return {
       sources: [...s.officialOrders, ...s.conditionalStatus],
-      detail: [
-        '请确认条件居留身份没有终止：I-751 或 I-829 已按时递交；或者你、配偶或继父母奉美军或联邦政府命令驻外，I-751 的递交期在驻外期间暂停计算。属于美国政府派驻的例外，条件绿卡过期本身不妨碍返美。',
-        'Confirm that conditional residence has not ended: Form I-751 or I-829 was filed on time, or the I-751 filing period is suspended while you, your spouse or a stepparent is abroad on U.S. military or federal government orders. The exception for U.S. government postings applies, so the expired card itself does not prevent the return.',
-      ],
+      detail: !request.conditional
+        ? [
+            `请先选择绿卡类型：属于美国政府派驻的例外，一般绿卡过期或离境满 ${years} 年仍可用来返美；条件绿卡还要确认条件居留身份没有终止，即 I-751 或 I-829 已按时递交，或 I-751 的递交期在驻外期间暂停计算。`,
+            `Choose the green card type first: under the exception for U.S. government postings, a regular green card works even if it has expired or you were away for ${years} year or more, while a conditional one also needs conditional residence not to have ended (Form I-751 or I-829 filed on time, or the I-751 filing period suspended during the posting).`,
+          ]
+        : [
+            '请确认条件居留身份没有终止：I-751 或 I-829 已按时递交；或者你、配偶或继父母奉美军或联邦政府命令驻外，I-751 的递交期在驻外期间暂停计算。属于美国政府派驻的例外，条件绿卡过期本身不妨碍返美。',
+            'Confirm that conditional residence has not ended: Form I-751 or I-829 was filed on time, or the I-751 filing period is suspended while you, your spouse or a stepparent is abroad on U.S. military or federal government orders. The exception for U.S. government postings applies, so the expired card itself does not prevent the return.',
+          ],
     };
   return {
     sources: s.officialOrders,
@@ -561,12 +566,11 @@ export function travelChecks(request: UsFullRequest) {
           ? filed >= birthday && filed <= addDays(birthday, reg.reRegisterDays)
           : undefined
       : not(needsAgeReplacement);
-  const expiryReplacement =
-    request.conditional && request.conditional !== 'none'
-      ? false
-      : expiry
-        ? date >= addMonths(expiry, -address.renewalMonths)
-        : undefined;
+  // Conditional cards are not renewed.
+  const expiryReplacement = all(
+    request.conditional && request.conditional === 'none',
+    expiry ? date >= addMonths(expiry, -address.renewalMonths) : undefined,
+  );
   const renewalNeeded = any(expiryReplacement, a?.otherReplacementGround);
   const renewal =
     renewalNeeded === false

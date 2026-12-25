@@ -103,13 +103,18 @@ export function evaluateUnitedStatesTiming(
   earlyFilingReceipt?: (date: IsoDate) => IsoDate,
   /** Whether the latest return may fall under 8 CFR 211.1(a)(6). */
   postingException = false,
+  /** The first day past party membership no longer bars filing (INA 313(c)). */
+  partyClearFrom?: IsoDate,
 ): UsResult {
   const L = textFor(req);
   const sim = req.simulationDate;
   const lpr = req.permanentResident;
+  // The party bar can last past the horizon, so the search for a date to file
+  // for naturalization starts on the day it ends.
+  const searchFrom = partyClearFrom ?? sim;
   const days = new Days(
     addYears(sim, -v.naturalizationYears.value),
-    addYears(sim, HORIZON_YEARS),
+    addYears(searchFrom, HORIZON_YEARS),
   );
   // Departure and return days are days in the United States (PM 12 D.4;
   // D.3 footnote 24).
@@ -149,7 +154,7 @@ export function evaluateUnitedStatesTiming(
     });
 
   const firstDate = (ok: (d: IsoDate) => boolean): IsoDate | undefined => {
-    for (let i = days.index(sim); i < days.count; i++) {
+    for (let i = days.index(searchFrom); i < days.count; i++) {
       const d = days.date(i);
       if (ok(d)) return d;
     }

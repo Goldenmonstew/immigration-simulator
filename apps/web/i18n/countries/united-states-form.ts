@@ -1504,6 +1504,11 @@ const messages = {
     `入籍时会审查党籍。递交前 ${partyRule.naturalizationYears} 年内（到宣誓为止）是或曾是共产党或其他极权政党党员的，可能不能入籍。非自愿加入、${partyRule.minimumAge} 岁前已退出、依法律自动成为党员，或为取得工作、口粮等生活必需而加入的除外。`,
     `Party membership is reviewed for naturalization. You may not be able to naturalize if you were a member of a communist or other totalitarian party at any time from ${partyRule.naturalizationYears} years before filing through the oath. Exceptions cover membership that was involuntary, ended before age ${partyRule.minimumAge}, was automatic by law, or was needed for work, food rations or other essentials of living.`,
   ],
+  // SRC-294, 8 CFR 313.3(c)(2), which is for naturalization only.
+  'us.hint.partyException': [
+    '“依法律自动成为党员”和“为获取生活必需”两项，对曾任党内职务、或了解并认同其主张的人不适用（8 CFR 313.3(c)(2)）。',
+    '“By operation of law” and “For necessities of life” do not apply if you held a party position, or were aware of and believed in the party’s doctrines (8 CFR 313.3(c)(2)).',
+  ],
   'us.hint.selectiveService': [
     `年满 ${selective.startAge} 岁、未满 ${selective.endAge} 岁时住在美国的男性须登记，明知须登记而故意不登记会影响入籍。${selective.automaticFrom} 起改为自动登记。选“无须登记”的情形：女性；这段年龄没有住在美国；这段年龄在美国期间一直持有效的非移民身份。`,
     `Men living in the United States must register from age ${selective.startAge} until they turn ${selective.endAge}. A knowing and willful failure to register affects naturalization. From ${selective.automaticFrom}, registration is automatic. Choose “Not required to register” if you are a woman, did not live in the U.S. at those ages, or held lawful nonimmigrant status the whole time you were in the U.S. at those ages.`,
@@ -1861,7 +1866,7 @@ const messages = {
   'us.option.former': ['曾是党员', 'Former member'],
   'us.option.involuntary': ['非自愿', 'Involuntary'],
   'us.option.unknowing': ['不知情', 'Without knowledge'],
-  'us.option.law': ['依法强制', 'Required by law'],
+  'us.option.law': ['依法律自动成为党员', 'By operation of law'],
   'us.option.necessities': ['为获取生活必需', 'For necessities of life'],
   'us.option.unclassified': ['尚未分类', 'Not yet classified'],
   'us.option.clear': ['无问题', 'Clear'],
