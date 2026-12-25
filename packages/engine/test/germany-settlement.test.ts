@@ -98,12 +98,57 @@ describe('skilled settlement, German families and refugees', () => {
         { birthDate },
       );
     expect(run('1981-11-24', 0)).toBe('MET');
-    expect(run('1981-11-23', 55769.99)).toBe('NOT_MET');
     expect(run('1981-11-23', 55770)).toBe('MET');
-    expect(run('1981-11-23', 58409.99, '2027-01-01')).toBe('NOT_MET');
     expect(run('1981-11-23', 58410, '2027-01-01')).toBe('MET');
     expect(run('1981-11-23', 58410, '2028-01-01')).toBe('UNKNOWN');
   });
+  // SRC-107 Nr. 18.2.5.1 (pp.101–102): the authority may pass over a salary
+  // at most 5% short, or an age at most two years past 45.
+  test.each([
+    // Aged 50: the salary alone decides.
+    ['1976-11-23', 55769.99, day, undefined, 'UNKNOWN'],
+    ['1976-11-23', 52981.5, day, undefined, 'UNKNOWN'],
+    ['1976-11-23', 52981.49, day, undefined, 'NOT_MET'],
+    ['1976-11-23', 55489.5, '2027-01-01', undefined, 'UNKNOWN'],
+    ['1976-11-23', 55489.49, '2027-01-01', undefined, 'NOT_MET'],
+    // Two years past 45 at the latest, whatever the salary.
+    ['1981-11-23', 30000, day, undefined, 'UNKNOWN'],
+    ['1979-11-23', 30000, day, undefined, 'UNKNOWN'],
+    ['1979-11-22', 30000, day, undefined, 'NOT_MET'],
+    // A decision settles it, inside or outside those margins.
+    ['1979-11-23', 30000, day, 'refused', 'NOT_MET'],
+    ['1979-11-23', 30000, day, 'accepted', 'MET'],
+    ['1979-11-22', 30000, day, 'accepted', 'MET'],
+    ['1979-11-22', 30000, day, 'pending', 'UNKNOWN'],
+  ] as const)(
+    'first skilled permit, born %s, €%s, applied %s, decision %s is %s',
+    (
+      birthDate,
+      annualGrossSalary,
+      appliedOn,
+      publicInterestException,
+      status,
+    ) => {
+      expect(
+        at(
+          'R02',
+          'C16-initial',
+          {
+            initialSkilledPermit: {
+              appliedOn,
+              jobAndQualificationRecognised: true,
+              occupationalLicenceAndBA: true,
+              genuineOfferConfirmed: true,
+              adequatePension: false,
+              annualGrossSalary,
+              publicInterestException,
+            },
+          },
+          { birthDate },
+        ),
+      ).toBe(status);
+    },
+  );
   test('German family life, unmarried minor in parental care and the narrow personal-income exception', () => {
     const a: DeSettlementAnswers = {
       germanFamilyBasis: 'parent',

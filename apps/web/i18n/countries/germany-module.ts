@@ -1039,5 +1039,15 @@ export const germanyParameterLabels: Record<
       'Share of the pension contribution ceiling',
       'share',
     ],
+    minorShortfall: [
+      '主管机关可酌情放行：年薪低于门槛不超过',
+      'The authority may waive a salary short by at most',
+      'share',
+    ],
+    minorAgeYears: [
+      '主管机关可酌情放行：超出年龄线不超过',
+      'The authority may waive an age past the limit by at most',
+      'years',
+    ],
   },
 };

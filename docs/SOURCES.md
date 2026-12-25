@@ -1624,7 +1624,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 ## SRC-107 BMI Anwendungshinweise zum Fachkräfteeinwanderungsgesetz
 
 - `policy-sources/2024-05-28-de-bmi-anwendungshinweise-feg.pdf` → <https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/migration/anwendungshinweise-fachkraefteeinwanderungsgesetz.pdf?__blob=publicationFile&v=5>
-- PDF 277 页，`p<N>` 为物理页序；法律状态为 2024-06-01 起。`Nr. 18c.1.1.5`（p116）起于该页，印刷页编号也是 116。`Nr. 18c.2.1.1`（p117）：欧盟蓝卡就业 27 个月（B1 为 21 个月），旧法蓝卡与此前的国家签证期间计入。`Nr. 18c.2.1.2`（p117 起，p118 续）说明 § 18g 薪资门槛。`Nr. 18c.2.1.3`（p118）说明缴费看效果，允许补缴。`Nr. 20a.5.7`（p200–p201）：找工作用的机会卡可以再次签发，连续签发的几张较短的卡合并看待。`Nr. 20a.6.1–20a.6.2`（p201）：§ 20a Abs. 6 只排除找工作用的机会卡（Such-Chancenkarte）转定居许可，后续机会卡（Abs. 5 Satz 2）不排除；两种机会卡的期间都计入定居许可的年限。
+- PDF 277 页，`p<N>` 为物理页序；法律状态为 2024-06-01 起。`Nr. 18.2.5.1`（pp101–102，任务 275）：45 岁以上首次申请 §§ 18a/b 许可的，年薪略低或年龄略超时可以酌情放行，不必另有公共利益；低于年薪门槛 5% 以上或超龄两年以上，通常不再算“geringfügig”。`Nr. 18c.1.1.5`（p116）起于该页，印刷页编号也是 116。`Nr. 18c.2.1.1`（p117）：欧盟蓝卡就业 27 个月（B1 为 21 个月），旧法蓝卡与此前的国家签证期间计入。`Nr. 18c.2.1.2`（p117 起，p118 续）说明 § 18g 薪资门槛。`Nr. 18c.2.1.3`（p118）说明缴费看效果，允许补缴。`Nr. 20a.5.7`（p200–p201）：找工作用的机会卡可以再次签发，连续签发的几张较短的卡合并看待。`Nr. 20a.6.1–20a.6.2`（p201）：§ 20a Abs. 6 只排除找工作用的机会卡（Such-Chancenkarte）转定居许可，后续机会卡（Abs. 5 Satz 2）不排除；两种机会卡的期间都计入定居许可的年限。
 
 ## SRC-108 AVwV zum Aufenthaltsgesetz（2009）
 
