@@ -10,7 +10,7 @@ import {
   daysBetween,
   overlapDays,
 } from './dates';
-import { HORIZON_YEARS, afterYears, monthSpan } from './pilot';
+import { afterYears, horizonEnd, monthSpan } from './pilot';
 import type {
   PilotCheck,
   PilotPathway,
@@ -589,8 +589,6 @@ export function evaluateJapanTimeline(
   const L = textFor(req);
   // Filing projections move the calculation date, but never the boundary between facts and plans.
   const planned = (on: IsoDate) => on > req.simulationDate;
-  // To the anniversary, so a 29 February date reaches 1 March.
-  const horizon = daysBetween(sim, afterYears(sim, HORIZON_YEARS));
   const assessmentDayZh = sim === req.simulationDate ? '模拟日' : `拟递交日（${sim}）`;
   const assessmentDayEn = sim === req.simulationDate ? 'the simulation date' : `the proposed filing date (${sim})`;
   const switchDate = v.newGuidelineFrom.value;
@@ -617,6 +615,15 @@ export function evaluateJapanTimeline(
       (s, t) => (t.departed < d && t.returned > s ? t.returned : s),
       start,
     );
+  // The ten years last start again on returning from a lapse, or after stays
+  // that do not count towards them.
+  const lastStart = [
+    ...lapsed.map((t) => t.returned),
+    ...(req.pr.route === 'general' ? (req.pr.excluded ?? []) : []).map((p) =>
+      addDays(p.to, 1),
+    ),
+  ].reduce((a, b) => (b > a ? b : a), req.stayStart);
+  const horizon = daysBetween(sim, horizonEnd(sim, lastStart));
   /** Abroad all day on `d`: applications are made in person in Japan. */
   const abroad = (d: IsoDate) =>
     journeys.some((t) => t.departed < d && d < t.returned);

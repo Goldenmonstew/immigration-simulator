@@ -724,6 +724,31 @@ test('the Residence Pass sponsor question states who counts before it is answere
   }
 });
 
+test('the employer question shows for the Employment Pass only, names its salary and reaches the engine', () => {
+  const draft: MalaysiaDraft = {
+    ...naturalisationDraft(['pass-rpt', 'pass-employment']),
+    step: 6,
+    work: { basicMonthlySalaryRm: 6_999, employer: 'manufacturing' },
+  };
+  const html = step(draft);
+  expect(html).toContain('id="my-work-employer"');
+  expect(html).toContain('基本月薪达到 RM7,000 的可以留空');
+  expect(step({ ...draft, targets: ['pass-rpt'] })).not.toContain(
+    'id="my-work-employer"',
+  );
+  const salary = (employer: MalaysiaDraft['work']['employer']) =>
+    check(
+      pathway(
+        { ...draft, work: { ...draft.work, employer } },
+        'pass-employment',
+      ),
+      'my.pass.salary-category',
+    ).status;
+  expect(salary('manufacturing')).toBe('NOT_MET');
+  expect(salary('other')).toBe('MET');
+  expect(salary(undefined)).toBe('UNKNOWN');
+});
+
 test('the family step notes answers shared with the REP route and flags conflicts', () => {
   const family = (
     targets: MyTarget[],
@@ -1227,7 +1252,7 @@ test('blank answers from a share link or storage are unanswered', () => {
         checked++;
       }
   // Every question but the simulation date and the two lists.
-  expect(checked).toBe(65);
+  expect(checked).toBe(66);
 });
 
 test('drafts round-trip in their country envelope and reject other countries', () => {
@@ -2043,6 +2068,9 @@ function randomRequests(count: number, start: number): MyFullRequest[] {
       basicMonthlySalaryRm: maybe(() =>
         pick([3_000, 5_000, 10_000, 15_000, 20_000, 25_000]),
       ),
+      employer: maybe(() =>
+        pick(['manufacturing', 'gbs-language', 'other'] as const),
+      ),
     })),
     rpt: maybe(() => ({
       taxYearsPaid: maybe(() => Math.floor(random() * 4)),
@@ -2139,7 +2167,7 @@ test('the policy page lists exactly the titles, sources and pending details the 
 
   // Only Malaysian sources appear, each with an address.
   for (const [id, url] of Object.entries(my.policy.sourceUrls)) {
-    expect(id).toMatch(/^SRC-(5\d\d|85[12])$/);
+    expect(id).toMatch(/^SRC-(5\d\d|85[125])$/);
     expect(url).toMatch(/^https:\/\//);
   }
   for (const rule of rules.values()) {
@@ -2191,6 +2219,17 @@ test.each(['zh-CN', 'en'] as const)(
           { [category]: t('my.param.category3', locale), [years]: 5 },
         ],
       },
+    );
+    // Each length names the authority that states it.
+    expect(t('my.param.maxPassMonths', locale)).toContain(
+      locale === 'en' ? 'Immigration Department' : '移民局',
+    );
+    expect(t('my.param.maxApprovalYears', locale)).toContain('MDEC');
+    // Whether a new position restarts the cap is not settled (PD-700).
+    expect(t('my.param.maxEmploymentYears', locale)).toContain(
+      locale === 'en'
+        ? 'sources differ on a change of position'
+        : '换职位怎么算，官方写法不一',
     );
     const html = render(<MalaysiaPolicyPage />, locale);
     expect(html).toContain(t('my.policy.pageTitle', locale));

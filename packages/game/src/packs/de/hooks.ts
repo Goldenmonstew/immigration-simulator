@@ -224,8 +224,8 @@ export function actionDetails(state: DeState, action: DeActivity): void {
         `Apply for naturalisation (fee ${eur(amount)}, SRC-101 § 38; holding a title on the day of naturalisation to be checked by the office)`,
       );
       action.note = t(
-        '评估里只剩 DE-C55（居住与入籍时的持证）待确认，由主管机关核对 DE-C55。延期审理期间按合法居留计入入籍年限；有争议的是入籍当天只凭 § 81 Abs. 4 的延续效力，算不算持有 StAG 第 10 条第 1 款第 1 句第 2 项所需的许可（PD-124）。这一项也可能有别的待定原因，以主管机关核对为准。',
-        'Only DE-C55 (residence and the title held on the day) is pending in the assessment, and the authority checks DE-C55. For naturalisation the waiting period counts as lawful residence; what is disputed is whether the § 81 Abs. 4 continuation alone meets the title requirement of StAG § 10 Abs. 1 Satz 1 Nr. 2 on the day (PD-124). The item may also be pending for other reasons; the authority’s check decides.',
+        '评估里只剩居住与入籍时的持证这一项待确认，由主管机关核对。延期审理期间按合法居留计入入籍年限；有争议的是入籍当天只凭 § 81 Abs. 4 的延续效力，算不算持有 StAG 第 10 条第 1 款第 1 句第 2 项所需的许可（PD-124）。这一项也可能有别的待定原因，以主管机关核对为准。',
+        'Only residence and the title held on the day is pending in the assessment, and the authority checks it. For naturalisation the waiting period counts as lawful residence; what is disputed is whether the § 81 Abs. 4 continuation alone meets the title requirement of StAG § 10 Abs. 1 Satz 1 Nr. 2 on the day (PD-124). The item may also be pending for other reasons; the authority’s check decides.',
       );
     }
     action.effects = [{ type: 'money', delta: -amount }, ...action.effects];

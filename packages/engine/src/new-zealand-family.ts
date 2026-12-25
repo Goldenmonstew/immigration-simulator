@@ -538,7 +538,7 @@ function parentIncome(ctx: NzContext, a: ParentAnswers, sponsorCount?: number) {
       end,
       met: all(
         withinWindow,
-        end > ctx.policyAsOf ||
+        end > nzFamilyParameters.parentMedianIncomeVerifiedThrough.value ||
           median === undefined ||
           p.irdIncomePerSponsor.length !== sponsorCount
           ? undefined

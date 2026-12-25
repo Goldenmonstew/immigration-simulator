@@ -47,6 +47,7 @@ const focusByCheck: Record<string, Focus> = {
   'US-TIME-LPR-APPROVAL': 'date',
   'US-TIME-MARRIAGE': 'date',
   'US-TIME-SPOUSE-CITIZENSHIP': 'date',
+  'US-TIME-PARTY': 'date',
   'US-TIME-CONDITIONS-FILING': 'date',
   'US-TIME-PAPER-RECEIPT': 'date',
   'US-C01-AGE': 'date',

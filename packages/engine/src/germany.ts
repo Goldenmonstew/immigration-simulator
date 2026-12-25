@@ -1,7 +1,14 @@
 import { germany2026_11 as de } from '@uk-immigration/policy-data/germany';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { Days, HORIZON_YEARS, afterYears, monthSpan } from './pilot';
+import {
+  Days,
+  HORIZON_YEARS,
+  afterYears,
+  cardToRenew,
+  monthSpan,
+  renewedAfter,
+} from './pilot';
 import type {
   PilotCheck,
   PilotPathway,
@@ -67,6 +74,31 @@ export const DE_UNLIMITED_KINDS: readonly DePermitKind[] = [
   'settlement',
   'eu-long-term',
 ];
+
+// Titles that end for good (SRC-100): § 20 after 18 months, or 12 and 6 more
+// (Abs. 2 Satz 2–4); the opportunity card after a year, the follow-up card
+// after 2 more (§ 20a Abs. 5 Satz 1, 2, 6); permits for a temporary purpose,
+// which have a longest term or cannot be extended (§ 9a Abs. 3 Nr. 5; e.g.
+// § 16d Abs. 1, § 17, § 19 Abs. 4, § 19e Abs. 2); § 24 with the Council's
+// decision (Abs. 1) and § 25 Abs. 4 Satz 1 with its reason. The asylum
+// procedure is no permit. The others are extended (§ 8 Abs. 1).
+const FIXED_TERM: readonly DePermitKind[] = [
+  'job-seeking',
+  'opportunity-card',
+  'follow-up-card',
+  'temporary',
+  'temporary-humanitarian',
+  'asylum',
+];
+
+/** The last permit, when projections take it as renewed on time (cardToRenew). */
+export const dePermitToRenew = (permits: readonly DePermit[], on: IsoDate) =>
+  cardToRenew(
+    permits,
+    on,
+    ({ kind }) =>
+      !DE_UNLIMITED_KINDS.includes(kind) && !FIXED_TERM.includes(kind),
+  );
 
 export const DE_SETTLEMENT_ROUTES = [
   'general',
@@ -456,11 +488,14 @@ export function evaluateGermanyTimeline(
   // counts depends on the renewal being granted; for naturalisation it is
   // lawful residence (PD-124).
   const pending = new Array<boolean>(days.count).fill(false);
+  const renewed = dePermitToRenew(req.permits, sim);
   sorted.forEach((p, n) => {
     const next = sorted.slice(n + 1).find((q) => q.from > p.from);
     const cut = next && addDays(next.from, -1);
     const end =
-      DE_UNLIMITED_KINDS.includes(p.kind) || p.renewing ? undefined : p.to;
+      DE_UNLIMITED_KINDS.includes(p.kind) || p.renewing || p === renewed
+        ? undefined
+        : p.to;
     const to = end && (!cut || end < cut) ? end : cut;
     const a = Math.max(0, days.index(p.from));
     const b = Math.min(days.count - 1, to ? days.index(to) : days.count - 1);
@@ -479,6 +514,10 @@ export function evaluateGermanyTimeline(
     const b = Math.min(days.count - 1, days.index(addDays(t.returned, -1)));
     for (let i = a; i <= b; i++) tripOn[i] = n;
   });
+  // The renewal is assumed for the counts, not for coming back from a trip
+  // under way when the date on the permit passes (§ 51 Abs. 1 Nr. 1).
+  const printedEnd =
+    renewed && !renewed.renewing ? days.index(renewed.to) : undefined;
   // International protection: asylum or refugee status, or subsidiary
   // protection.
   const recognised = req.permits.some(
@@ -542,7 +581,7 @@ export function evaluateGermanyTimeline(
       // A title that runs out while you are away has lapsed by then (§ 51
       // Abs. 1 Nr. 1); the 6 months never reach past it (AVwV 51.1.6.7).
       let k = days.index(trip.departed);
-      while (k + 1 < days.count && kinds[k + 1]) k++;
+      while (k + 1 < days.count && kinds[k + 1] && k !== printedEnd) k++;
       const end =
         !DE_UNLIMITED_KINDS.includes(kind) && k < days.count - 1
           ? days.date(k)
@@ -759,10 +798,17 @@ export function evaluateGermanyTimeline(
   const dateOf = (status: PilotStatus, earliest?: IsoDate) =>
     status === 'MET' || status === 'FUTURE' ? earliest : undefined;
   const held = kindAt(days.index(sim));
-  const projection = L(
-    '最早日期假设模拟日之后一直在德国（已录入的未来出境除外）。新许可生效时之前的许可即结束（不论卡上的到期日）；没有到期日的许可一直延续到下一张许可生效。',
-    'Projected dates assume you stay in Germany after the simulation date (apart from trips you entered). A new permit ends the one before it, whatever that card’s expiry date; a permit without an end date lasts until the next one starts.',
-  );
+  // Taken as renewed on time, the last permit's renewal is not waited for.
+  const undecided = (k: number) => !renewed && pending[k];
+  const projection =
+    L(
+      '最早日期假设模拟日之后一直在德国（已录入的未来出境除外）。新许可生效时之前的许可即结束（不论卡上的到期日）；没有到期日的许可一直延续到下一张许可生效。',
+      'Projected dates assume you stay in Germany after the simulation date (apart from trips you entered). A new permit ends the one before it, whatever that card’s expiry date; a permit without an end date lasts until the next one starts.',
+    ) +
+    // Not when a trip has ended it before.
+    (renewed && kindAt(days.index(renewed.to) + 1)
+      ? renewedAfter(L, renewed.to)
+      : '');
   const counting = L(
     '年限按日历计：从许可生效日（在首次入境前生效的，从首次入境日）起算，到对应的周年日（或月份对应日）满足；若起点当天不计入，晚 1 天（BGB § 187，PD-120）。出入境当天按在德国计。',
     'Periods are calendar periods: counted from the day a permit starts (or your first arrival, if later) and met on the anniversary (or the same day of the month); if the first day does not count, it is one day later (BGB § 187, PD-120). The days you leave and come back count as days in Germany.',
@@ -824,7 +870,7 @@ export function evaluateGermanyTimeline(
       if (!kd) return false;
       const held =
         (!doubt[k] || allow.has('lapse')) &&
-        (!pending[k] || allow.has('pending'));
+        (!undecided(k) || allow.has('pending'));
       if (rule.hold.includes(kd)) return held;
       if (route !== 'general') return false;
       if (kd === 'temporary') return held && allow.has('permit');
@@ -1352,7 +1398,7 @@ export function evaluateGermanyTimeline(
       if (leavesOn(allow, d) && !allow.has('departure')) return false;
       return (
         (got === 'yes' || (got === 'maybe' && allow.has('absence'))) &&
-        (!pending[days.index(d)] || allow.has('pending'))
+        (!undecided(days.index(d)) || allow.has('pending'))
       );
     };
     const verdict = (d: IsoDate): Verdict =>
@@ -1668,7 +1714,7 @@ export function evaluateGermanyTimeline(
       if (!kd) return false;
       const held =
         (!doubt[k] || allow.has('lapse')) &&
-        (!pending[k] || allow.has('pending'));
+        (!undecided(k) || allow.has('pending'));
       if (TITLES.includes(kd) || kd === 'integration') return held;
       return kd === 'temporary' && held && allow.has('permit');
     };

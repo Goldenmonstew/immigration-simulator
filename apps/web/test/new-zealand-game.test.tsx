@@ -398,7 +398,7 @@ test('the bars and their gaps read the same day as the counter', () => {
     t('nz.game.timeFuture', 'en').replace('{date}', '2028-06-14'),
   );
   expect(nzCountry.missingRules(short, 'prv')).toContain(
-    'Five ways to show commitment',
+    'Commitment to New Zealand',
   );
   // Lukas on Waitangi Day 2028: the time requirement was met on 2028-01-20,
   // so only the fee paid with the application is left.

@@ -473,6 +473,10 @@ export const irelandFull2026_11 = {
         ictTrainee: { annual: 36605, hourly: 18.05 },
         graduateLevel: 8,
         graduateMonths: 12,
+        // The longest first GEP, and how long after it ends a renewal can
+        // still be applied for.
+        gepFirstMonths: 24,
+        renewalLateMonths: 1,
         csepOfferYears: 2,
         eeaShare: 0.5,
         ictPriorMonths: 6,
@@ -488,11 +492,13 @@ export const irelandFull2026_11 = {
           locator:
             'Act ss2–4, 21–24, 47–48; S.I. 444/2024 regs. 25–27, 42–46; S.I. 643/2025 regs. 2, 5–9, 21 and Schedule 8 (pp9–11)',
         },
+        { srcId: 'SRC-393', locator: 'S.I. 444/2024 regs. 15–16' },
         {
           srcId: 'SRC-394',
           locator:
             'Eligibility criteria; Remuneration criteria; Labour Market Needs Test',
         },
+        { srcId: 'SRC-394', locator: 'GEP: Renewals' },
         { srcId: 'SRC-404', locator: 'Figure 6: next change, Jan 2027 (p38)' },
         {
           srcId: 'SRC-829',

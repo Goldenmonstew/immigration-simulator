@@ -43,10 +43,22 @@ describe('永住許可, general route (10 years, 5 on a work status)', () => {
     expect(p.checks[1].met).toBe(false);
   });
 
-  test('not within 10 years', () => {
-    const p = pr({ stayStart: '2027-01-01' });
-    expect(p.status).toBe('NOT_MET');
-    expect(p.earliestDate).toBeUndefined();
+  test('the 10 years are followed from a stay or restart after the simulation date (task 273)', () => {
+    expect(pr({ stayStart: '2027-01-01' })).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2037-01-01',
+    });
+    // Counting again after a period that does not count is sure; not
+    // counting it but keeping the time before is not (PD-134).
+    const p = pr({
+      pr: {
+        route: 'general',
+        statusStart: '2019-10-01',
+        excluded: [{ from: '2026-01-01', to: '2027-02-28' }],
+      },
+    });
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.summary).toContain('2037-03-01');
   });
 
   test('a trip under the old guideline, which sets no limit (PD-132)', () => {
@@ -292,9 +304,9 @@ describe('帰化, general (art. 5 and the 10-year practice)', () => {
     expect(p.checks[2].met).toBeUndefined();
   });
 
-  test('not within 10 years, though the law alone is met', () => {
+  test('from a stay after the simulation date, though the law alone is met sooner', () => {
     const p = nat({ stayStart: '2027-01-01' });
-    expect(p.status).toBe('NOT_MET');
+    expect(p).toMatchObject({ status: 'FUTURE', earliestDate: '2037-01-01' });
     expect(p.summary).toContain('2032-01-01');
   });
 });
@@ -900,9 +912,9 @@ describe('review70-7', () => {
     expect(p.summary).toContain('预测历');
   });
 
-  test('no filing day beyond the 10-year search', () => {
+  test('the filing day after 10 years to the day is still found (task 273)', () => {
     // Both reach the time requirement on Saturday 2036-11-29; the next open
-    // day, 2036-12-01, is past the horizon (2036-11-30).
+    // day is 2036-12-01, more than 10 years after the simulation date.
     const req: Partial<JpRequest> = {
       simulationDate: '2026-11-30',
       stayStart: '2026-11-29',
@@ -910,8 +922,8 @@ describe('review70-7', () => {
     };
     for (const p of [pr(req), nat(req)]) {
       expect(p.earliestDate).toBe('2036-11-29');
-      expect(p.summary).toContain('超出本计算的 10 年范围');
-      expect(p.summary).not.toContain('2036-11-30');
+      expect(p.summary).toContain('2036-12-01');
+      expect(p.summary).not.toContain('超出本计算的 10 年范围');
     }
   });
 

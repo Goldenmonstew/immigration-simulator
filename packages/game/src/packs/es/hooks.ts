@@ -15,6 +15,7 @@ import { esBalance as b } from './balance';
 import { esCharacters } from './characters';
 import {
   assessmentDate,
+  currentPermit,
   currentResult,
   esRules,
   freeCcseRetake,
@@ -130,14 +131,19 @@ export function actionAvailable(
       return affords && met('nat');
     case 'settle':
       return affords && met('lt');
-    case 'cita-previa':
+    case 'cita-previa': {
+      // The engine takes the card as renewed when it ends. This game has no
+      // renewal, so an appointment only helps if the card runs that long.
+      const lt = pathwayOf(currentResult(state), 'lt');
+      const reachable =
+        lt?.status === 'FUTURE' &&
+        lt.earliestDate! <= addDays(currentPermit(state).to!, 1);
       return (
         !state.flags.includes('cita-booked') &&
-        ['MET', 'FUTURE'].includes(
-          pathwayOf(currentResult(state), 'lt')?.status ?? '',
-        ) &&
+        (lt?.status === 'MET' || reachable) &&
         !ltFilingClosed(state)
       );
+    }
     case 'ccse':
       return (
         !steps.ccse &&

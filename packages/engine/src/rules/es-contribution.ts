@@ -153,8 +153,8 @@ function bestYears(
       : '') +
     (householdMatters
       ? L(
-          `若可合计伴侣收入，部分年份可达 ${gbp(householdThreshold)}。合计须符合 eligible couple 条件，关系真实且持续，并且只有一方依赖另一方的收入。SRC-813 对 Recommendation 3 的回应另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。`,
-          ` Combined earnings could reach ${gbp(householdThreshold)} in some years. Combining earnings requires an eligible couple in a genuine and subsisting relationship, with only one partner relying on the other’s earnings. The government response to Recommendation 3 (SRC-813) adds that where access to a pathway is based on earnings, the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010).`,
+          `若可合计伴侣收入，部分年份可达 ${gbp(householdThreshold)}。合计须符合 eligible couple 条件，关系真实且持续，并且只有一方依赖另一方的收入。政府对内政委员会报告 Recommendation 3 的回应（HC 801）另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。`,
+          ` Combined earnings could reach ${gbp(householdThreshold)} in some years. Combining earnings requires an eligible couple in a genuine and subsisting relationship, with only one partner relying on the other’s earnings. The government response to Recommendation 3 of the Home Affairs Committee report (HC 801) adds that where access to a pathway is based on earnings, the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010).`,
         )
       : '') +
     (currentUnrecorded
@@ -309,8 +309,8 @@ export const esEarnings10Y = defineRule(
     const assumptions = [
       earningsAssumption(L),
       L(
-        `最低收入按 p16 与 Table 1 的"申请前 ${es.values.bestYears10Year.value.window} 年中 ${es.values.bestYears10Year.value.required} 年"计算；p15 另有"至少 3 年"的说法（PD-041）。`,
-        `Minimum earnings are calculated as “${es.values.bestYears10Year.value.required} of the ${es.values.bestYears10Year.value.window} years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).`,
+        `最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的"申请前 ${es.values.bestYears10Year.value.window} 年中 ${es.values.bestYears10Year.value.required} 年"计算；第 15 页另有"至少 3 年"的说法（PD-041）。`,
+        `Minimum earnings are calculated as “${es.values.bestYears10Year.value.required} of the ${es.values.bestYears10Year.value.window} years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).`,
       ),
     ];
     if (withPartner > 0) {
@@ -513,8 +513,8 @@ export const esPublicFunds = defineRule(
                 ]
               : []),
             L(
-              'specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。SRC-813 对 Recommendation 12 的回应说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。',
-              'Specified public funds are judged by the current public funds definition (SRC-006) for now; the government will set the scope, and protections or exemptions for vulnerable groups, separately. The government response to Recommendation 12 (SRC-813) says exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published, and the questionnaire does not ask whether access was permitted (PD-013).',
+              'specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。政府对内政委员会报告 Recommendation 12 的回应（HC 801）说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。',
+              'Specified public funds are judged by the current public funds definition (SRC-006) for now; the government will set the scope, and protections or exemptions for vulnerable groups, separately. The government response to Recommendation 12 of the Home Affairs Committee report (HC 801) says exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published, and the questionnaire does not ask whether access was permitted (PD-013).',
             ),
           ]
         : [];
@@ -588,8 +588,8 @@ export const esPublicFunds = defineRule(
           ...(pws
             ? [
                 L(
-                  `${fallback} 年按 p25 / p38 的"转入新路线重新起算"，自 Protection Work and Study 的合格期起点起算，不含此前的 Core Protection 时间（PD-066）。`,
-                  `Following the rule that the count restarts on moving to a new route (p25, p38), the ${fallback} years count from the start of the qualifying period on Protection Work and Study, without earlier Core Protection time (PD-066).`,
+                  `${fallback} 年按政府对咨询的回应（CP 1707）第 25、38 页的"转入新路线重新起算"，自 Protection Work and Study 的合格期起点起算，不含此前的 Core Protection 时间（PD-066）。`,
+                  `Following the rule on pages 25 and 38 of the government response to the consultation (CP 1707) that the count restarts on moving to a new route, the ${fallback} years count from the start of the qualifying period on Protection Work and Study, without earlier Core Protection time (PD-066).`,
                 ),
               ]
             : []),

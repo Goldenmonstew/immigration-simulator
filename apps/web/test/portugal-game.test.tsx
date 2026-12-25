@@ -168,13 +168,13 @@ test.each(['zh-CN', 'en'] as const)(
     expect(bars).toContain(t('pt.game.prColumn', locale));
     expect(bars).toContain(t('pt.game.natColumn', locale));
     // Only the time requirement has a date; the bar does not claim the rest.
-    expect(bars).toContain(
-      t('pt.game.timeFuture', locale).replace('{date}', '2026-09-02'),
-    );
+    for (const date of ['2026-09-02', '2031-09-02'])
+      expect(bars).toContain(
+        t('pt.game.timeFuture', locale).replace('{date}', date),
+      );
     expect(bars).not.toContain(
       t('country.status.FUTURE', locale).replace('{date}', '2026-09-02'),
     );
-    expect(bars).toContain(t('country.status.NOT_MET', locale));
     const office = settle(pt.enter(settle(state), 'council'));
     let menu: React.ReactNode;
     function Probe() {

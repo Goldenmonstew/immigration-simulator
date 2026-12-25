@@ -292,6 +292,8 @@ export const unitedStatesFullSources = {
     usc('SRC-294', '1424', '(a)–(d)'),
     source('SRC-294', '8 CFR 313.1–313.4'),
   ],
+  // Operation of law and essentials of living do not exempt a functionary.
+  partyFunctionary: [source('SRC-294', '8 CFR 313.3(c)(2)')],
   selective: [
     source(
       'SRC-295',
@@ -322,8 +324,15 @@ export const unitedStatesFullSources = {
   ],
   earlyDistrict: [
     ...unitedStates2026_11.values.stateResidenceMonths.sources,
-    source('SRC-080', '8 CFR 316.5(b)(1)(i), 334.2(b)'),
+    source('SRC-080', '8 CFR 316.5(b)(1)(i)'),
+    source('SRC-080', '8 CFR 334.2(b)'),
     pm('SRC-081', 12, 'D', 6, '(D)'),
+    // Stricter than the regulations on what must be met when filing early.
+    source(
+      'SRC-082',
+      'N-400 Instructions p3, Early Filing',
+      'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf#page=3',
+    ),
   ],
   marriage: [usc('SRC-079', '1186a', '(a), (d)'), pm('SRC-297', 6, 'I', 2)],
   marriageWaiver: [
@@ -365,15 +374,17 @@ export const unitedStatesFullSources = {
   ],
   registration: [
     usc('SRC-299', '1304', '(e)'),
+    source('SRC-299', '8 CFR 264.1'),
     source(
       'SRC-299',
-      '8 CFR 264.1; Alien Registration Requirement, Who Must Register?; What to Expect After Registering, Criminal Penalties for Failure to Carry Evidence of Registration',
+      'Alien Registration Requirement, Who Must Register?; What to Expect After Registering, Criminal Penalties for Failure to Carry Evidence of Registration',
       'https://www.uscis.gov/alienregistration',
     ),
   ],
   address: [
     usc('SRC-299', '1305', '(a)'),
-    source('SRC-299', '8 CFR 264.5(b), 265.1'),
+    source('SRC-299', '8 CFR 264.5(b)'),
+    source('SRC-299', '8 CFR 265.1'),
   ],
   addressNotice: [
     source('SRC-837', 'PA-2026-19 p7, 1 USCIS-PM A.10(D); pp4–6, A.10(A)–(C)'),
@@ -388,11 +399,14 @@ export const unitedStatesFullSources = {
   seekingAdmission: [usc('SRC-079', '1101', '(a)(13)(C)')],
   removal: [usc('SRC-301', '1227', '(a)')],
   return: [
-    source('SRC-080', '8 CFR 211.1(a), 211.3'),
-    source('SRC-300', '8 CFR 223.2(b), 223.3(a)'),
+    source('SRC-080', '8 CFR 211.1(a)'),
+    source('SRC-080', '8 CFR 211.3'),
+    source('SRC-300', '8 CFR 223.2(b)'),
+    source('SRC-300', '8 CFR 223.3(a)'),
+    source('SRC-300', '22 CFR 42.22(a)'),
     source(
       'SRC-300',
-      '22 CFR 42.22(a); 9 FAM 502.7-2',
+      '9 FAM 502.7-2',
       'https://fam.state.gov/FAM/09FAM/09FAM050207.html',
     ),
   ],
@@ -408,11 +422,9 @@ export const unitedStatesFullSources = {
   // Conditional residence ends at the second anniversary without a timely
   // petition. Orders abroad suspend the I-751 period.
   conditionalStatus: [
-    source(
-      'SRC-080',
-      '8 CFR 216.1, 216.4(a)(1), (6), 216.6(a)(1), (5)',
-      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=216',
-    ),
+    source('SRC-080', '8 CFR 216.1'),
+    source('SRC-080', '8 CFR 216.4(a)(1), (6)'),
+    source('SRC-080', '8 CFR 216.6(a)(1), (5)'),
     usc('SRC-079', '1186a', '(c)(2)(A), (g)(1)'),
     pm('SRC-297', 6, 'I', 3, '(D)'),
   ],
@@ -441,16 +453,15 @@ export const unitedStatesFullSources = {
   ],
   // Which year's guidelines a fee relief request uses.
   feeReliefGuideline: [
-    source(
-      'SRC-316',
-      '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
-      'https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=106',
-    ),
+    source('SRC-316', '8 CFR 106.1(f)(4)'),
+    source('SRC-316', '8 CFR 106.2(b)(3)(ii)'),
+    source('SRC-316', '8 CFR 106.3(a)(1)(ii)'),
     source('SRC-304', '91 FR 1797, SUMMARY and DATES'),
   ],
   sponsor: [
     usc('SRC-303', '1183a', '(a), (f)'),
-    source('SRC-303', '8 CFR 213a.1; 213a.2(c)(1), (c)(2)'),
+    source('SRC-303', '8 CFR 213a.1'),
+    source('SRC-303', '8 CFR 213a.2(c)(1), (c)(2)'),
     source(
       'SRC-303',
       'I-864 Instructions pp8, 14, 16',
@@ -469,8 +480,14 @@ export const unitedStatesFullSources = {
   perm: [
     source(
       'SRC-305',
-      '20 CFR 656.10(c)(1), (d)(1)(i)–(ii), (2)(ii), (3)(iv), (6), 656.12(b)–(c), 656.15(b), (e), 656.17(e), 656.24(b)–(d), 656.30(b), 656.40',
+      '20 CFR 656.10(c)(1), (d)(1)(i)–(ii), (2)(ii), (3)(iv), (6)',
     ),
+    source('SRC-305', '20 CFR 656.12(b)–(c)'),
+    source('SRC-305', '20 CFR 656.15(b), (e)'),
+    source('SRC-305', '20 CFR 656.17(e)'),
+    source('SRC-305', '20 CFR 656.24(b)–(d)'),
+    source('SRC-305', '20 CFR 656.30(b)'),
+    source('SRC-305', '20 CFR 656.40'),
     pm('SRC-305', 6, 'E', 6, '(B)(1)'),
     usc('SRC-302', '1153', '(b)(2)–(3)'),
   ],
@@ -490,8 +507,13 @@ export const unitedStatesFullSources = {
     usc('SRC-302', '1154', '(j)'),
     source(
       'SRC-309',
-      '8 CFR 245.25(a)(2)–(3), (b); I-485 Instructions pp10, 19',
+      '8 CFR 245.25(a)(2)–(3), (b)',
       'https://www.ecfr.gov/current/title-8/section-245.25#p-245.25(a)(2)',
+    ),
+    source(
+      'SRC-309',
+      'I-485 Instructions pp10, 19',
+      'https://www.uscis.gov/sites/default/files/document/forms/i-485instr.pdf',
     ),
   ],
   initialSupplementJ: [
@@ -575,7 +597,8 @@ export const unitedStatesFullSources = {
     ),
   ],
   humanitarianPendingTravel: [
-    source('SRC-300', '8 CFR 223.1(b), 223.2(b)(2)'),
+    source('SRC-300', '8 CFR 223.1(b)'),
+    source('SRC-300', '8 CFR 223.2(b)(2)'),
     source(
       'SRC-309',
       'I-485 Instructions p14, INA 209 pending travel',
@@ -722,7 +745,8 @@ export const unitedStatesFullSources = {
       '9 FAM 302.13-2(A), (B)(1)(c)–(d), (B)(2), (D)',
       'https://fam.state.gov/FAM/09FAM/09FAM030213.html',
     ),
-    source('SRC-314', '8 CFR 209.2(b); USCIS-PM 7.L.2'),
+    source('SRC-314', '8 CFR 209.2(b)'),
+    pm('SRC-314', 7, 'L', 2),
     source('SRC-651', '89 FR 97693–97694 (pp1–2)'),
     source('SRC-652', '9 FAM 504.11-2(A), 504.11-4(B)–(C); 22 CFR 42.81(e)'),
     source('SRC-654', '71 FR 34519, 34521 (pp1, 3), amendatory instruction 18'),
@@ -739,38 +763,45 @@ export const unitedStatesFullSources = {
       'https://www.govinfo.gov/content/pkg/FR-1961-10-10/pdf/FR-1961-10-10.pdf#page=23',
     ),
     source('SRC-796', 'Pub. L. 91-225 §2, 84 Stat. 116–117'),
+    source('SRC-797', 'Pub. L. 94-484 §601(c), (f) (PDF pp59, 61)'),
+    source('SRC-797', 'Pub. L. 95-83 §307(q) (PDF pp12–13)'),
     source(
       'SRC-797',
-      'Pub. L. 94-484 §601(c), (f); Pub. L. 95-83 §307(q); 43 FR 13504–13508, former 22 CFR 63.13(a)(8)–(9), 63.31(a)(1)',
+      '43 FR 13504–13508 (PDF pp28–32), former 22 CFR 63.13(a)(8)–(9), 63.31(a)(1)',
     ),
-    source(
-      'SRC-798',
-      'Reorg. Plan No. 2 of 1977 §7(a)(8), EO 12048 §§1, 9–10; Pub. L. 97-241 §303; Pub. L. 100-525 §9(i)(2); Pub. L. 105-277, div. G §§1301, 1311–1312',
-    ),
+    source('SRC-798', 'Reorg. Plan No. 2 of 1977 §7(a)(8), EO 12048 §§1, 9–10'),
+    source('SRC-798', 'Pub. L. 97-241 §303 (PDF p19)'),
+    source('SRC-798', 'Pub. L. 100-525 §9(i)(2) (PDF p12)'),
+    source('SRC-798', 'Pub. L. 105-277, div. G §§1301, 1311–1312 (PDF p777)'),
     source(
       'SRC-799',
-      'Pub. L. 103-416 §220(a)–(c), 108 Stat. 4319–4320; subsequent extensions to §220(c)',
+      'Pub. L. 103-416 §220(a)–(c), 108 Stat. 4319–4320 (PDF pp15–16)',
     ),
+    source('SRC-799', 'Pub. L. 108-441 §1(a), extension of §220(c)'),
+    source('SRC-799', 'Pub. L. 109-477 §2, extension of §220(c)'),
     source(
       'SRC-800',
-      'Pub. L. 104-208, div. C §622, 110 Stat. 3009-695–696; Pub. L. 107-273 §11018',
+      'Pub. L. 104-208, div. C §622, 110 Stat. 3009-695–696 (PDF pp696–697)',
     ),
+    source('SRC-800', 'Pub. L. 107-273 §11018 (PDF p69)'),
     source(
       'SRC-801',
-      'Pub. L. 107-296 §§451, 471, 1512, 1517; 68 FR 10922–10924, I. Background',
+      'Pub. L. 107-296 §§451, 471, 1512, 1517 (PDF pp61, 71, 176–177)',
     ),
+    source('SRC-801', '68 FR 10922–10924, I. Background'),
     source('SRC-802', '37 FR 7156; former 22 CFR 41.65(b)'),
     source('SRC-802', '37 FR 8099; first Exchange-Visitor Skills List'),
     source('SRC-802', '37 FR 8117 (PDF p67); first Skills List effective date'),
     source('SRC-802', '37 FR 17470–17471; former 22 CFR 41.65(b)–(c)'),
     source(
       'SRC-803',
-      '52 FR 42590, 42596, 42607–42608; 22 CFR 40.7(c), 41.62(c); 64 FR 54539–54540; 2006 annual CFR, 22 CFR 41.63',
+      '52 FR 42590, 42596, 42607–42608 (PDF pp168, 174, 185–186); 22 CFR 40.7(c), 41.62(c)',
     ),
-    source(
-      'SRC-804',
-      '56 FR 30422, 30427, 22 CFR 40.102; 61 FR 59184, redesignation; 2006 annual CFR, 22 CFR 40.202',
-    ),
+    source('SRC-803', '64 FR 54539–54540 (PDF pp2–3)'),
+    source('SRC-803', '2006 annual CFR, 22 CFR 41.63'),
+    source('SRC-804', '56 FR 30422, 30427 (PDF pp124, 129), 22 CFR 40.102'),
+    source('SRC-804', '61 FR 59184 (PDF p3), redesignation'),
+    source('SRC-804', '2006 annual CFR, 22 CFR 40.202'),
     source('SRC-654', '71 FR 34519, 34521 (pp1, 3), amendatory instruction 18'),
   ],
   adjustmentBars: [
@@ -790,7 +821,8 @@ export const unitedStatesFullSources = {
   ],
   health: [
     usc('SRC-311', '1182', '(a)(1), (g)'),
-    source('SRC-312', '42 CFR 34.2–34.3; PA-2025-08 pp1–2'),
+    source('SRC-312', '42 CFR 34.2–34.3'),
+    source('SRC-312', 'PA-2025-08 pp1–2'),
     source(
       'SRC-312',
       'Form I-693, introduction, Dec. 2, 2024 effective date',
@@ -910,7 +942,8 @@ export const unitedStatesFullSources = {
     source('SRC-318', '91 FR 61940 (DATES), 61984 (8 CFR 106.2(d)(3))'),
   ],
   hr1Fee: [
-    source('SRC-319', '91 FR 22952 and 91 FR 62541, DATES and fee tables'),
+    source('SRC-319', '91 FR 22952, DATES and fee tables'),
+    source('SRC-319', '91 FR 62540–62542, DATES and Table 1'),
   ],
   hr1AsylumAnnualFee: [
     source(
@@ -931,9 +964,11 @@ export const unitedStatesFullSources = {
     ),
   ],
   feeRelief: [
+    source('SRC-316', '8 CFR 106.2(b)'),
+    source('SRC-316', '8 CFR 106.3'),
     source(
       'SRC-316',
-      '8 CFR 106.2(b), 106.3; Form I-912 Instructions, Forms Eligible for Fee Waiver and Parts 4–6 (pp1–2, 5–10)',
+      'Form I-912 Instructions, Forms Eligible for Fee Waiver and Parts 4–6 (pp1–2, 5–10)',
       'https://www.uscis.gov/sites/default/files/document/forms/i-912instr.pdf',
     ),
   ],

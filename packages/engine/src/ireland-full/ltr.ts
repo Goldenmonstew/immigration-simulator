@@ -6,7 +6,7 @@ import {
 } from '@uk-immigration/policy-data/ireland';
 import { addDays, addYears, daysBetween } from '../dates';
 import { covidPermissionExpiry } from '../ireland';
-import { HORIZON_YEARS } from '../pilot';
+import { HORIZON_YEARS, cardToRenew, renewedAfter } from '../pilot';
 import type { IsoDate } from '../types';
 import { all, character, mergePeriods, permissionValidity, registeredMonths } from './common';
 import type {
@@ -393,11 +393,12 @@ function pendingRenewalDetail(
 
 /**
  * The first day the registration counted for certain reaches the LTR months
- * (SRC-398 Conditions and Eligibility; ltr.months), if each period carries
- * on as entered: one without an end continues and one with an end stops
- * there, as the other Irish clocks assume. Partial months of split periods
- * count once they certainly make up a month. Registration yet to start
- * counts from its start, within the horizon of the other Irish clocks.
+ * (SRC-398 Conditions and Eligibility; ltr.months), as the other Irish
+ * clocks count it: one without an end continues, the last one is renewed
+ * when its date passes, and one with another after it stops there. Partial
+ * months of split periods count once they certainly make up a month.
+ * Registration yet to start counts from its start, within the horizon of
+ * the other Irish clocks.
  */
 function reachedOn(certain: readonly IrelandResidencePeriod[], day: IsoDate) {
   const reached = (date: IsoDate) =>
@@ -421,21 +422,22 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   let specialStatus: boolean | undefined;
   let special = false;
   let consideredExtensions = false;
-  // Why no date can be projected: evidence left blank, or an end date ahead
-  // given for registration that may well continue.
+  // Why no date can be projected: evidence left blank.
   let evidenceBlank = false;
-  let endsAhead = false;
+  const excluded = (period: LtrPrincipalRegistration) =>
+    period.basis === 'ict' || period.basis === 'other-excluded';
   const timeline = data.registeredPeriods ?? [];
+  // The date on the last IRP is when to renew it (task 273). On an excluded
+  // basis its renewal would not count either.
+  const renewed = cardToRenew(timeline, a.day, (period) => !excluded(period));
   for (const period of timeline) {
-    if (period.basis === 'ict' || period.basis === 'other-excluded') continue;
+    if (excluded(period)) continue;
     const { from, evidence } = principalPeriodFacts(data, period);
     // A Multi-Site doctor or uncertain basis stays unconfirmed either way.
     const confirmable =
       period.basis !== 'multi-site-doctor' && period.basis !== 'uncertain';
     evidenceBlank ||= confirmable && period.evidence === undefined &&
       evidence === undefined;
-    endsAhead ||= confirmable && evidence !== false && !!period.to &&
-      period.to > a.day;
     // Registration from the assessment day on counts towards the projection
     // only (the months on the day end the day before); C02 reads what has
     // started.
@@ -450,8 +452,9 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       specialStatus =
         evidence === true || specialStatus === true ? true : evidence;
     }
-    if (evidence === true) certain.push({ from, to: period.to });
-    if (evidence !== false) possible.push({ from, to: period.to });
+    const to = period === renewed ? undefined : period.to;
+    if (evidence === true) certain.push({ from, to });
+    if (evidence !== false) possible.push({ from, to });
     const scope = scopes.get(period);
     if (addExtension(period, scope, evidence === true, certain, possible))
       consideredExtensions = true;
@@ -498,7 +501,8 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       ? a.L(
           ` 按所填登记计算（未填结束日的视为继续），最早 ${reached} 满 ${p.months} 个月。`,
           ` Counting the registration as entered, with no end date taken as continuing, the ${p.months} months are complete on ${reached}.`,
-        ) + (sooner && sooner < reached
+        ) + (renewed ? renewedAfter(a.L, renewed.to) : '') +
+        (sooner && sooner < reached
           ? a.L(
               ` 算上尚未确认的登记、延期或空档，最早可能在 ${sooner} 满足。`,
               ` Counting registration, extensions or gaps not yet confirmed as well, they may be complete as early as ${sooner}.`,
@@ -520,12 +524,6 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
           ' 有登记未答是否有该许可及对应 Stamp／IRP 的证明，只算作未确认时段，不用于推算日期；有证明的请答「是」。',
           ' Registration with no answer on evidence of the grant and matching stamp or IRP counts only as unconfirmed time and is not used for the date. Answer Yes where you have the evidence.',
         )
-      : '') +
-    (short && !reached && endsAhead
-      ? a.L(
-          ' 有登记填了尚未到来的结束日，只算到该日；仍在持续的登记把结束日留空，才会按继续登记推算日期。',
-          ' Registration with an end date still ahead counts only up to that day. Leave the end date blank for registration that is still continuing to have the date projected.',
-        )
       : ''),
     ['PD-335', ...(consideredExtensions || pendingRenewal ? ['PD-555'] : [])],
     reached,
@@ -544,8 +542,8 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
       'C02',
       specialStatus,
       a.L(
-        `Hosting Agreement 时段可按符合条件的组合计。旧公立医院医师须确认 ${p.doctorTransition} 前的过渡依据及 Medical Council 注册日；复杂医师许可见 PD-335。`,
-        `Qualifying Hosting Agreement combinations may count. Historic public hospital doctors need evidence of the transition before ${p.doctorTransition} and their Medical Council registration date. See PD-335 for complex medical permissions.`,
+        `Hosting Agreement 时段可按符合条件的组合计。旧公立医院医师须确认 ${p.doctorTransition} 前的过渡依据及 Medical Council 注册日。多地点 GEP 医生的许可算不算，ISD 没有写明。`,
+        `Qualifying Hosting Agreement combinations may count. Historic public hospital doctors need evidence of the transition before ${p.doctorTransition} and their Medical Council registration date. ISD does not say whether Multi-Site GEP doctors’ permissions count.`,
       ),
       ['PD-335'],
       false,
@@ -639,8 +637,8 @@ export function longTermResidence(
       data.residenceAndApplicationEvidence,
     ),
     renewal ? L(
-      '核对现有 LTR 许可、登记和当前许可所附条件。上一许可期的证明见 C08。',
-      'Check the existing LTR permission, registration and any conditions of the current grant. See C08 for evidence from the previous grant.',
+      '核对现有 LTR 许可、登记和当前许可所附条件。上一许可期的证明见「LTR 获批后居住和续期」一项。',
+      'Check the existing LTR permission, registration and any conditions of the current grant. See "LTR residence after grant and renewal" for evidence from the previous grant.',
     ) : L(
       '核对有效许可、历次合规、表格、护照与登记、就业／依亲和实际居住材料。',
       'Check permission, compliance, form, passports and registration, work or dependency and actual residence evidence.',
@@ -714,8 +712,8 @@ export function longTermResidence(
         qualifyingHistory,
       ),
       renewal ? L(
-        '核对依亲关系仍适用及担保人仍持 LTR Stamp 4。上一许可期的居住证明见 C08（PD-335）。',
-        'Check that the family relationship still qualifies and that the principal still holds LTR Stamp 4. See C08 for residence evidence from the previous grant (PD-335).',
+        '核对依亲关系仍适用及担保人仍持 LTR Stamp 4。上一许可期的居住证明见「LTR 获批后居住和续期」一项（PD-335）。',
+        'Check that the family relationship still qualifies and that the principal still holds LTR Stamp 4. See "LTR residence after grant and renewal" for residence evidence from the previous grant (PD-335).',
       ) : L(
         `主申请人须持 LTR Stamp 4，家属在同一合格期间合法登记累计 ${p.months} 个月，且在境内递交（PD-335）。`,
         `The principal must hold LTR Stamp 4. The dependant needs ${p.months} months of lawful overlapping registration and must apply in the State (PD-335).`,

@@ -160,6 +160,11 @@ test('steps give titles, sections and hints, and move forward, back and to a ste
       { id: 'prDays', title: t('ca.section.prDays'), collapsible: true },
     ],
   });
+  // The trips hint names the button the empty list shows.
+  for (const locale of ['zh-CN', 'en'] as const)
+    expect(t('ca.form.tripsHint', locale)).toContain(
+      t('ca.form.noRecords', locale),
+    );
   // Step 0 starts with the scenario date and routes, untitled.
   expect(steps[0].sections[0]).toEqual({ id: 'scenario', collapsible: false });
 

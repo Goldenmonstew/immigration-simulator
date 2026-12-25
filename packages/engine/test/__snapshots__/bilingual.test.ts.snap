@@ -2352,7 +2352,7 @@ exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 
           "explanation": "2022-23 至 2028-29 这 7 个 tax year 中，有 1 年收入达到 £12,571，需要 5 年；6 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -2529,7 +2529,7 @@ exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -3177,7 +3177,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`]
           "explanation": "2022-23 至 2028-29 这 7 个 tax year 中，有 1 年收入达到 £12,571，需要 5 年；6 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -3354,7 +3354,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`]
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -4001,7 +4001,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
           "explanation": "2022-23 至 2028-29 这 7 个 tax year 中，有 1 年收入达到 £12,571，需要 5 年；6 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -4178,7 +4178,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -4812,7 +4812,7 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
           "explanation": "2018-19 至 2024-25 这 7 个 tax year 中，有 1 年收入达到 £12,571，需要 5 年；6 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -4989,7 +4989,7 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }
@@ -5497,7 +5497,7 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -5585,7 +5585,7 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ]
     }
   }
@@ -6116,7 +6116,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 3 年收入达到 £12,571，需要 5 年；4 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -6308,7 +6308,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }
@@ -7385,7 +7385,7 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
           "explanation": "2018-19 至 2024-25 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -7562,7 +7562,7 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ]
     }
   },
@@ -8105,7 +8105,7 @@ exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`]
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -8297,7 +8297,7 @@ exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`]
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }
@@ -8827,7 +8827,7 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -9004,7 +9004,7 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "routeGroup": "FAMILY_AND_PRIVATE_LIFE"
     }
@@ -10083,7 +10083,7 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -10260,7 +10260,7 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }
@@ -10808,13 +10808,13 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年。若可合计伴侣收入，部分年份可达 £25,142。合计须符合 eligible couple 条件，关系真实且持续，并且只有一方依赖另一方的收入。SRC-813 对 Recommendation 3 的回应另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。",
+          "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年。若可合计伴侣收入，部分年份可达 £25,142。合计须符合 eligible couple 条件，关系真实且持续，并且只有一方依赖另一方的收入。政府对内政委员会报告 Recommendation 3 的回应（HC 801）另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。",
           "pendingDetails": [
             "PD-010"
           ],
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -10991,7 +10991,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -11582,7 +11582,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 7 年收入达到 £12,571，需要 5 年。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -11633,7 +11633,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "2021-11-04 以来领取过 Universal Credit，属 public funds。短于 20 年的路径要求申请前 5 年未使用 specified public funds。若此后不再使用，自 2028-10-01 起回看期内不再有 public funds，可按较短路径重新评估。",
           "assumptions": [
-            "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。SRC-813 对 Recommendation 12 的回应说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。"
+            "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。政府对内政委员会报告 Recommendation 12 的回应（HC 801）说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。"
           ]
         },
         {
@@ -11768,8 +11768,8 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
         "若不再领取所计入的 public funds，自 2028-10-01 起可按较短路径重新评估。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。SRC-813 对 Recommendation 12 的回应说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
+        "specified public funds 先按现行 public funds 定义（SRC-006）判断；政府将另定纳入范围与弱势群体的保障或豁免。政府对内政委员会报告 Recommendation 12 的回应（HC 801）说，获准使用 public funds 的情形（如为防止赤贫或保护儿童福利）可能适用豁免与保障，条件未公布，问卷不问是否获准（PD-013）。"
       ],
       "pathwayCompletionDate": "2035-06-01",
       "publicFundsReassessmentDate": "2028-10-01",
@@ -12328,7 +12328,7 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -12505,7 +12505,7 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -13157,7 +13157,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -13350,7 +13350,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
         "自 2021-04-06 起连续持 Skilled Worker 许可，早于 2024-04-04，属\\"2024 年 4 月前群体\\"：可按现有薪资条件续签至 2035 年（p44，具体日期未定，PD-040）；本工具按标准路径计算定居年限。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -13901,7 +13901,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -14081,7 +14081,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "未申报家庭许可类别，按已录入的伴侣或子女关系推定许可依据。"
       ],
       "shorterPathwaysNotUsed": [
@@ -14587,7 +14587,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -14676,7 +14676,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-A default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
         "伴侣的收入要求按最低收入（个人 £12,571 或家庭合计 £25,142）判断，不按主申请人的加速门槛（PD-056）。"
       ],
@@ -15285,7 +15285,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -15478,7 +15478,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "自 2021-04-06 起连续持 Skilled Worker 许可，早于 2024-04-04，属\\"2024 年 4 月前群体\\"：可按现有薪资条件续签至 2035 年（p44，具体日期未定，PD-040）；本工具按标准路径计算定居年限。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -15984,7 +15984,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
           "explanation": "2019-20 至 2025-26 这 7 个 tax year 中，有 3 年收入达到 £12,571，需要 5 年；4 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -16074,7 +16074,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
         "伴侣的收入要求按最低收入（个人 £12,571 或家庭合计 £25,142）判断，不按主申请人的加速门槛（PD-056）。",
         "后到伴侣的合格期取主申请人所在路径的年限（5 年），申报的连续 partner dependant 许可按同一主申请人处理（PD-057）。",
@@ -17784,7 +17784,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
             "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
             "\\"家庭符合定居资格时\\"的年龄按主申请人首次满期之日（2031-04-06）计算，不按实际申请日（PD-060）。",
             "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。",
-            "25 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。"
+            "25 岁及以上一般须独立满足定居要求或转入自己的路线；政府对咨询的回应（CP 1707）第 30 页和对内政委员会报告 Recommendation 8 的回应（HC 801）另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。"
           ]
         }
       ],
@@ -17795,7 +17795,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
         "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
         "\\"家庭符合定居资格时\\"的年龄按主申请人首次满期之日（2031-04-06）计算，不按实际申请日（PD-060）。",
         "只按一位主申请人评估，假设另一位家长同时定居或就是主申请人的随行伴侣（PD-061）。",
-        "25 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。"
+        "25 岁及以上一般须独立满足定居要求或转入自己的路线；政府对咨询的回应（CP 1707）第 30 页和对内政委员会报告 Recommendation 8 的回应（HC 801）另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }
@@ -20776,7 +20776,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "explanation": "2021-22 至 2027-28 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -20888,7 +20888,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
           "status": "PASS",
           "explanation": "自 2023-04-06 起在截止点 2025-05-12 前进入 care worker 路线，薪资 £30,000 达到 £25,000，保留 5 年合格期；仍须满足犯罪记录、B2 英语等强化最低要求。",
           "assumptions": [
-            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
+            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
             "过渡安排另要求满足担保与雇佣要求（p42），本工具未核实。"
           ]
         },
@@ -20974,8 +20974,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
         "自 2023-04-06 起连续持 Skilled Worker 许可，早于 2024-04-04，属\\"2024 年 4 月前群体\\"：可按现有薪资条件续签至 2035 年（p44，具体日期未定，PD-040）；本工具按标准路径计算定居年限。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
+        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
         "过渡安排另要求满足担保与雇佣要求（p42），本工具未核实。"
       ],
       "shorterPathwaysNotUsed": [
@@ -21708,7 +21708,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "explanation": "2021-22 至 2027-28 这 7 个 tax year 中，有 5 年收入达到 £12,571，需要 5 年；2 年未填写收入。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -21800,7 +21800,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "薪资 £20,000 低于过渡安排要求的 £25,000，满 5 年时不能凭此定居。仅限从事该行业真实工作，才可再申请一次 5 年 Health and Care 签证，之后可再申请定居（p43；p45 案例 B）。",
           "assumptions": [
-            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
+            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
           ]
         },
         {
@@ -21884,8 +21884,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "自 2023-04-06 起连续持 Skilled Worker 许可，早于 2024-04-04，属\\"2024 年 4 月前群体\\"：可按现有薪资条件续签至 2035 年（p44，具体日期未定，PD-040）；本工具按标准路径计算定居年限。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
+        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
         "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "shorterPathwaysNotUsed": [
@@ -22660,7 +22660,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           "explanation": "2028-29 至 2034-35 这 7 个 tax year 中，有 7 年收入达到 £12,571，需要 5 年。",
           "assumptions": [
             "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。"
+            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
           ]
         },
         {
@@ -22756,7 +22756,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
           "status": "FAIL",
           "explanation": "5 年合格期（2030-06-06 起）内最早的许可自 2028-06-06 起，紧接其前的许可自 2025-06-06 起，都不早于截止点 2025-05-12，申请不可能早于截止点，不属过渡群体（SRC-814 SW 21.2(a)）。",
           "assumptions": [
-            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
+            "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
           ]
         },
         {
@@ -22840,8 +22840,8 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "此前在\\"毕业生\\"路线的时间不计入定居；本工具假设不计入路线的时间同时打断连续居留，而不只是从合格期中扣除（PD-053）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按 p16 与 Table 1 的\\"申请前 7 年中 5 年\\"计算；p15 另有\\"至少 3 年\\"的说法（PD-041）。",
-        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
+        "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。"
       ],
       "shorterPathwaysNotUsed": [
         {

@@ -1487,6 +1487,115 @@ describe('Ireland work upgrades, registration and Stamp 5', () => {
     );
   });
 
+  // The roadmap also gives the graduate GEP rate when renewing a GEP issued
+  // within 12 months of graduating (SRC-404 p33); S.I. 643/2025 Schedule 8
+  // Part 3 only has the 12 months before the application (SRC-393).
+  test.each([
+    ['gepGraduate', '2025-11-23', false, 34009, 'MET'],
+    ['gepGraduate', '2025-11-22', false, 34009, 'NOT_MET'],
+    ['gepGraduate', '2025-11-23', true, 34009, 'MET'],
+    ['gepGraduate', '2025-11-22', true, 34009, 'UNKNOWN'],
+    ['gepGraduate', '2025-11-22', undefined, 34009, 'UNKNOWN'],
+    ['gepGraduate', '2025-11-22', true, 34008.99, 'NOT_MET'],
+    ['csepGraduate', '2025-11-22', true, 36848, 'NOT_MET'],
+  ] as const)(
+    '%s with a qualification awarded on %s, renewal %s, €%s is %s',
+    (
+      tier,
+      graduateAwardOn,
+      renewal,
+      eligibleAnnualRemuneration,
+      status,
+    ) => {
+      const gep = tier === 'gepGraduate';
+      const checked = checkOf(
+        result('IE-STAMP4-57', {
+          work: {
+            ...work,
+            basis: gep ? 'gep' : 'csep',
+            permitApplication: {
+              ...permit,
+              tier,
+              renewal,
+              graduateNfqLevel: 8,
+              graduateAwardOn,
+              irishRegisteredQualification: true,
+              labourMarketTestOrExemption: true,
+              eligibleAnnualRemuneration,
+              eligibleHourlyRemuneration: 20,
+            },
+          },
+        }).checks,
+        gep ? 'B08' : 'B07',
+      )!;
+      expect(checked.status).toBe(status);
+      expect(checked.pendingDetails).toEqual(
+        status === 'UNKNOWN' ? ['PD-328', 'PD-725'] : undefined,
+      );
+      const open =
+        gep && graduateAwardOn === '2025-11-22' && renewal !== false;
+      expect(checked.explanation.includes('PD-725')).toBe(open);
+      // “What is missing” shows the first sentence only.
+      expect(
+        checked.explanation.startsWith(
+          'Two official documents differ on using the graduate tier at renewal, so confirm with the Department (PD-725).',
+        ),
+      ).toBe(status === 'UNKNOWN');
+    },
+  );
+
+  // A GEP issued by 12 months after graduating runs for at most 24 months
+  // (SRC-394, Renewals; S.I. 444/2024 reg. 16), and can be renewed until a
+  // month after it ends (reg. 15(1)(b), SRC-393). Later than that neither
+  // document gives the graduate rate.
+  test.each([
+    // Awarded on 2023-10-23: 12 + 24 + 1 months end on 2026-11-23.
+    ['2023-10-23', true, 'UNKNOWN'],
+    ['2023-10-22', true, 'NOT_MET'],
+    ['2023-10-22', undefined, 'NOT_MET'],
+  ] as const)(
+    'a graduate GEP awarded on %s, renewal %s, applied for on 2026-11-23 is %s',
+    (graduateAwardOn, renewal, status) => {
+      for (const [locale, late] of [
+        [
+          'zh-CN',
+          '毕业已超过 37 个月，续签也不能用毕业生档。',
+        ],
+        [
+          'en',
+          'More than 37 months after graduating, a renewal cannot use the graduate tier either.',
+        ],
+      ] as const) {
+        const checked = checkOf(
+          result('IE-STAMP4-57', {
+            locale,
+            work: {
+              ...work,
+              basis: 'gep',
+              permitApplication: {
+                ...permit,
+                tier: 'gepGraduate',
+                renewal,
+                graduateNfqLevel: 8,
+                graduateAwardOn,
+                irishRegisteredQualification: true,
+                labourMarketTestOrExemption: true,
+                eligibleAnnualRemuneration: 34009,
+                eligibleHourlyRemuneration: 16.77,
+              },
+            },
+          }).checks,
+          'B08',
+        )!;
+        expect(checked.status).toBe(status);
+        expect(checked.explanation.startsWith(late)).toBe(status === 'NOT_MET');
+        expect(checked.explanation.includes('PD-725')).toBe(
+          status === 'UNKNOWN',
+        );
+      }
+    },
+  );
+
   test('GEP and ICT use separate salary and prior-work conditions', () => {
     const long = 'IE-STAMP4-57';
     const gep: IrelandWorkPermit = {
@@ -4313,8 +4422,8 @@ describe('current law timing beside the outcome', () => {
 
 // Task 212 round 1: LTR counts 60 months of qualifying registration (C01;
 // SRC-398 Conditions and Eligibility, ltr.months). Short of them, the first
-// day the registration counted for certain gets there, each period carrying
-// on as entered, as the other Irish clocks assume.
+// day the registration counted for certain gets there, the last one renewed
+// when its date passes (task 273), as the other Irish clocks assume.
 describe('LTR registration months projected', () => {
   const id = 'IE-LTR-PRINCIPAL';
   const principal = (
@@ -4366,18 +4475,38 @@ describe('LTR registration months projected', () => {
     });
   });
 
-  test('an end date stops the count, so the months may not be reached', () => {
-    const until = (to: string) =>
-      principal([{ from: '2022-01-01', to, basis: 'gep', evidence: true }]);
-    expect(until('2027-03-31')).toMatchObject({
-      status: 'FUTURE',
-      earliestDate: '2027-01-01',
-    });
-    const ended = until('2026-06-30');
-    expect(ended).toMatchObject({ status: 'NOT_MET', earliestDate: undefined });
-    expect(ended).not.toHaveProperty('timeStatus');
-    expect(c01(ended)?.explanation).not.toContain('complete on');
-    expect(until('2026-12-30')).toMatchObject({ status: 'NOT_MET' });
+  test('the date on the last IRP is when to renew; a registration that ended stops the count', () => {
+    const until = (
+      to: string,
+      ...next: NonNullable<IrelandLtr['registeredPeriods']>
+    ) =>
+      principal([
+        { from: '2022-01-01', to, basis: 'gep', evidence: true },
+        ...next,
+      ]);
+    for (const to of [day, '2026-12-30', '2027-03-31']) {
+      const pathway = until(to);
+      expect(pathway).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: '2027-01-01',
+      });
+      expect(c01(pathway)?.explanation).toContain(
+        `complete on 2027-01-01. After the date on the last card (${to}), it is taken as renewed on time.`,
+      );
+    }
+    // With an excluded registration after it, it is not renewed.
+    for (const ended of [
+      until('2026-06-30'),
+      until('2026-12-30', { from: '2026-12-31', basis: 'ict' }),
+    ]) {
+      expect(ended).toMatchObject({
+        status: 'NOT_MET',
+        earliestDate: undefined,
+      });
+      expect(ended).not.toHaveProperty('timeStatus');
+      expect(c01(ended)?.explanation).not.toContain('complete on');
+      expect(c01(ended)?.explanation).not.toContain('After the date');
+    }
   });
 
   test('time only unconfirmed records would make up stays unknown and undated', () => {
@@ -4396,11 +4525,9 @@ describe('LTR registration months projected', () => {
     ).toMatchObject({ status: 'UNKNOWN' });
   });
 
-  // review212-1 risks 1 and 2: without a date, say when blank evidence or an
-  // end date still ahead is why.
-  test('without a date, blank evidence or an end date ahead is named as the reason', () => {
+  // review212-1 risk 1: without a date, say when blank evidence is why.
+  test('without a date, blank evidence is named as the reason', () => {
     const evidence = 'Answer Yes where you have the evidence';
-    const end = 'Leave the end date blank';
     const explanation = (periods: IrelandLtr['registeredPeriods']) =>
       c01(principal(periods))?.explanation;
     expect(explanation([{ from: '2023-01-01', basis: 'gep' }])).toContain(evidence);
@@ -4411,33 +4538,8 @@ describe('LTR registration months projected', () => {
     // Yes would not confirm these bases either.
     for (const basis of ['multi-site-doctor', 'uncertain'] as const)
       expect(explanation([{ from: '2023-01-01', basis }])).not.toContain(evidence);
-    const ahead = explanation([
-      { from: '2022-01-01', to: '2026-12-30', basis: 'gep', evidence: true },
-    ]);
-    expect(ahead).toContain(end);
-    expect(ahead).not.toContain(evidence);
-    expect(
-      principal([{ from: '2022-01-01', to: '2026-12-30', basis: 'gep', evidence: true }], {}, {
-        locale: 'zh-CN',
-      }).checks.find((check) => check.id === 'IE-C01')?.explanation,
-    ).toContain('结束日留空');
-    // An end date already past is not a registration still going on.
-    expect(
-      explanation([{ from: '2022-01-01', to: '2026-06-30', basis: 'gep', evidence: true }]),
-    ).not.toContain(end);
-    // review212-2 risk 3: nor is one ending on the assessment day, or one
-    // on a basis that Yes would not confirm.
-    expect(
-      explanation([{ from: '2022-01-01', to: day, basis: 'gep', evidence: true }]),
-    ).not.toContain(end);
-    for (const basis of ['multi-site-doctor', 'uncertain'] as const)
-      expect(
-        explanation([{ from: '2022-01-01', to: '2026-12-30', basis, evidence: true }]),
-      ).not.toContain(end);
-    // With a date projected, neither is said.
-    const dated = explanation([...ongoing]);
-    expect(dated).not.toContain(evidence);
-    expect(dated).not.toContain(end);
+    // With a date projected, it is not said.
+    expect(explanation([...ongoing])).not.toContain(evidence);
   });
 
   // review212-1 risk 3: unconfirmed time that would get there sooner is
@@ -4590,10 +4692,11 @@ describe('LTR registration months projected', () => {
   // partial-month range is unknown for that reason, not for unconfirmed time.
   test('confirmed registration ending in the partial-month range says so', () => {
     // 24 months and 18 days, then 35 months and 11 days to 2026-12-30:
-    // 59 months and 29 days in all (PD-335).
+    // 59 months and 29 days in all (PD-335), before a basis left out.
     const periods = [
       { from: '2017-01-15', to: '2019-02-01', basis: 'gep', evidence: true },
       { from: '2024-01-20', to: '2026-12-30', basis: 'gep', evidence: true },
+      { from: '2026-12-31', basis: 'ict' },
     ] as const;
     const split = principal([...periods]);
     expect(split).toMatchObject({ status: 'UNKNOWN', earliestDate: undefined });

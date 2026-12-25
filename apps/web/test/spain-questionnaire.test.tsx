@@ -270,6 +270,7 @@ test('labels shared across questions read correctly in each place', () => {
       tripDetails: [row],
       resources: { income: [row] },
     },
+    longTermCard: { absences: [row] },
   };
   const step = (n: number, locale: 'zh-CN' | 'en' = 'en') =>
     renderToStaticMarkup(
@@ -311,6 +312,19 @@ test('labels shared across questions read correctly in each place', () => {
   expect(step(4)).toContain('Employer type');
   expect(step(4)).toContain('Relationship category');
   expect(step(6)).toContain('Retirement (early free-movement acquisition)');
+  // Where each absence was spent, not the loss grounds of a recovery.
+  const recovery = step(5);
+  for (const [value, area, ground] of [
+    ['outside-eu', 'Outside the EU', 'Continuous absence from the EU'],
+    [
+      'outside-spain',
+      'Outside Spain, still in the EU',
+      'EU long-term resident absent from Spain',
+    ],
+  ]) {
+    expect(option(recovery, 'es-ltc-absences-0-area', value)).toBe(area);
+    expect(option(recovery, 'es-rec-ground', value)).toContain(ground);
+  }
   expect(step(3, 'zh-CN')).not.toContain('散星');
   // The Spanish-born continuity question names no period in either language.
   for (const locale of ['zh-CN', 'en'] as const)

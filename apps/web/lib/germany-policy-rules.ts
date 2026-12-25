@@ -160,6 +160,7 @@ export const germanyRules: RuleMeta[] = [
     'DE-C16-initial',
     [
       aufenthG('§ 18 Abs. 2 Satz 1 Nr. 1–5, Sätze 2–3'),
+      ref('SRC-107', 'Nr. 18.2.5.1, pp.101–102'),
       ref('SRC-425', 'BAnz AT 18.12.2025 B2 p.1'),
       ref('SRC-425', 'SVBezGrV 2027 § 5 Abs. 1 Nr. 1, § 6 (p2)'),
     ],

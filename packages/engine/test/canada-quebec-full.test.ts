@@ -296,13 +296,38 @@ describe('Québec PSTQ selection and federal filing', () => {
     expect(check(62, { ...mixed, availableFunds: 9891 }).status).toBe(
       'NOT_MET',
     );
-    expect(check(62, { accompanyingAdultDependants: 1 })).toMatchObject({
-      status: 'UNKNOWN',
-      pendingDetails: ['PD-254'],
-    });
+    // SRC-856 p.3 counts people by age, so a single applicant with adult
+    // dependants takes the rows for two or more adults.
+    for (const [
+      accompanyingAdultDependants,
+      accompanyingMinorChildren,
+      amount,
+    ] of [
+      [1, 0, 5803],
+      [1, 1, 6500],
+      [1, 3, 7532],
+      [1, 4, 8048],
+      [2, 0, 7648],
+      [3, 2, 10706],
+    ]) {
+      const household = {
+        accompanyingAdultDependants,
+        accompanyingMinorChildren,
+      };
+      expect(check(62, { ...household, availableFunds: amount })).toMatchObject(
+        {
+          status: 'MET',
+          explanation: expect.stringContaining(String(amount)),
+        },
+      );
+      expect(
+        check(62, { ...household, availableFunds: amount - 1 }).status,
+      ).toBe('NOT_MET');
+    }
+    // Nothing says how Canadian citizen children count.
     expect(
-      check(62, { ...mixed, hasCanadianCitizenDependentChildren: true }).status,
-    ).toBe('UNKNOWN');
+      check(62, { ...mixed, hasCanadianCitizenDependentChildren: true }),
+    ).toMatchObject({ status: 'UNKNOWN', pendingDetails: ['PD-254'] });
     expect(
       check(62, {
         accompanyingAdultDependants: 1,

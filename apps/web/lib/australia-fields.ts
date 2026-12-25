@@ -473,7 +473,16 @@ export function australiaPartnerFeeFields(draft: AustraliaDraft) {
 }
 
 const assessmentGroup = group('assessment', [
-  choice('kind', ['positive', 'negative', '485', 'awaiting'], 'kind', true),
+  {
+    ...choice(
+      'kind',
+      ['positive', 'negative', '485', 'awaiting'],
+      'kind',
+      true,
+    ),
+    // The shared "485" option is the visa itself.
+    labels: { '485': 'assessment-485' },
+  },
   date('issued'),
   date('expires'),
 ]);
@@ -523,10 +532,12 @@ export const employerCommonFields: AustraliaField[] = [
   number('fullTimeExperienceYears'),
 ];
 
+// A points invitation also has the score it states and, with a hint, whether
+// that score's partner points still apply.
 const invitationUnion = (
   name: string,
   label: AuFieldName,
-  pointsTested = true,
+  partnerPointsHint?: Suffix<'form'>,
 ): AustraliaField => ({
   name,
   label,
@@ -535,27 +546,31 @@ const invitationUnion = (
   fields: [
     date('issued', true),
     date('deadline'),
-    ...(pointsTested
+    ...(partnerPointsHint
       ? [
           integer('score'),
-          {
-            ...bool('partnerPointsLost'),
-            hint: 'partnerPointsLostHint' as const,
-          },
+          { ...bool('partnerPointsLost'), hint: partnerPointsHint },
         ]
       : []),
   ],
 });
+const pointsInvitations = (partnerPointsHint: Suffix<'form'>) =>
+  group('invitations', [
+    invitationUnion('AU-189-PT', 'invitation189', partnerPointsHint),
+    invitationUnion('AU-190', 'invitation190', partnerPointsHint),
+  ]);
 
+const currentTest = australiaSkilledParameters.points.value;
 const newTest = australiaSkilledParameters.points2027.value;
 const reform = australiaSkilledParameters.pointsReform.value;
 
 export const skillsFields: AustraliaField[] = [
-  group('invitations', [
-    invitationUnion('AU-189-PT', 'invitation189'),
-    invitationUnion('AU-190', 'invitation190'),
-  ]),
-  choice('occupationList', ['MLTSSL', 'STSOL', 'other']),
+  pointsInvitations('partnerPointsLostHint'),
+  {
+    ...choice('occupationList', ['MLTSSL', 'STSOL', 'other']),
+    // The shared "other" option is a passport country.
+    labels: { other: 'not-listed' },
+  },
   group('occupationInInvitation', [
     { ...bool('occupationInInvitation189'), name: 'AU-189-PT' },
     { ...bool('occupationInInvitation190'), name: 'AU-190' },
@@ -563,8 +578,8 @@ export const skillsFields: AustraliaField[] = [
   assessmentGroup,
   choice('nomination', ['active', 'withdrawn', 'awaiting']),
   group('points', [
-    integer('overseasMonths'),
-    integer('australianMonths'),
+    { ...integer('overseasMonths'), hint: 'workMonthsHint' },
+    { ...integer('australianMonths'), hint: 'workMonthsHint' },
     { ...integer('skillLevel1Months'), hint: 'skillLevelHint' },
     integer('skillLevel2Months'),
     integer('professionalMonths'),
@@ -583,11 +598,16 @@ export const skillsFields: AustraliaField[] = [
     bool('regionalCampusAndResidenceNoDistanceStudy'),
     bool('regionalCampusAndResidence'),
     bool('communityLanguageCredential'),
-    choice(
-      'partner',
-      ['none', 'competent', 'skilled', 'singleOrAustralian'],
-      'partnerPoints',
-    ),
+    {
+      // Being single comes first: the shared "none" option read as if it were
+      // for applicants without a partner, and gives no points.
+      ...choice(
+        'partner',
+        ['singleOrAustralian', 'skilled', 'competent', 'none'],
+        'partnerPoints',
+      ),
+      labels: { none: 'partner-not-qualifying' },
+    },
     {
       name: 'partnerAtInvitation',
       label: 'partnerAtInvitation',
@@ -654,6 +674,9 @@ export function australiaSkillsFields({
   const unread = australiaUnreadPoints(simulationDate);
   const underNewTest = unread === currentTestOnly;
   return skillsFields.map((field) => {
+    // The new test reads partner points at the invitation, the current one now.
+    if (field.name === 'invitations' && underNewTest)
+      return pointsInvitations('partnerPointsLostNewTestHint');
     if (field.name !== 'points' || field.type !== 'group') return field;
     const fields = field.fields.filter(
       ({ name }) => !unread.some((other) => other === name),
@@ -680,7 +703,7 @@ export function australiaSkillsFields({
 }
 
 export const innovationFields: AustraliaField[] = [
-  invitationUnion('invitation', 'invitation', false),
+  invitationUnion('invitation', 'invitation'),
   choice('achievement', ['accepted', 'submitted', 'none', 'refused']),
   bool('achievementsMatchInvitation'),
   choice('form1000', ['confirmed', 'awaiting-verification', 'missing']),
@@ -864,14 +887,25 @@ export const publicInterestFields: AustraliaField[] = [
     'waiver-pending',
     'waived',
   ]),
-  choice('securityAndForeignPolicy', ['cleared', 'adverse', 'pending']),
-  choice('criticalTechnology', [
-    'cleared',
-    'adverse',
-    'pending',
-    'sensitive-field',
-  ]),
-  choice('commonwealthDebt', ['none', 'arranged', 'outstanding']),
+  // The shared "adverse" option is a finding on sponsorship benefits, "cleared"
+  // names the medical officer, and "outstanding" is evidence still to supply.
+  {
+    ...choice('securityAndForeignPolicy', ['cleared', 'adverse', 'pending']),
+    labels: { cleared: 'review-cleared', adverse: 'adverse-assessment' },
+  },
+  {
+    ...choice('criticalTechnology', [
+      'cleared',
+      'adverse',
+      'pending',
+      'sensitive-field',
+    ]),
+    labels: { cleared: 'review-cleared', adverse: 'adverse-assessment' },
+  },
+  {
+    ...choice('commonwealthDebt', ['none', 'arranged', 'outstanding']),
+    labels: { outstanding: 'debt-outstanding' },
+  },
   bool('valuesSigned'),
   bool('noOtherApplicantOfValuesAge'),
   bool('childInterestsSatisfied'),
@@ -940,9 +974,14 @@ export function withAustraliaPolicy(text: string, locale: 'zh-CN' | 'en') {
     .replaceAll('{eoiUpdatesFrom}', reform.eoiUpdatesFrom)
     .replaceAll('{currentTestDays}', String(reform.currentTestInvitationDays))
     .replaceAll('{currentTestUntil}', reform.currentTestUntil)
+    .replaceAll(
+      '{currentTestWeeklyHours}',
+      String(currentTest.employedWeeklyHours),
+    )
     .replaceAll('{newTestFrom}', reform.newTestFrom)
     .replaceAll('{newTestWorkMonths}', String(newTest.workMonths))
     .replaceAll('{newTestWorkYears}', String(newTest.workYearsWindow))
+    .replaceAll('{newTestWeeklyHours}', String(newTest.employedWeeklyHours))
     .replaceAll('{partnerMaxAge}', String(newTest.partner.maxAge));
 }
 

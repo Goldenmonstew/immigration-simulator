@@ -68,13 +68,17 @@ function Question({
     !scope.pending?.includes('cit-wife')
       ? 'wifeRegistrationMalay'
       : field.hint;
-  // The Residence Pass sponsor's minimum age comes from the parameters.
+  // The Residence Pass sponsor's minimum age and the Employment Pass salary
+  // come from the parameters.
+  const { residencePass, category3Pay } = malaysiaFull2026_11.values;
   const hint =
     hintKey &&
-    t(`my.hint.${hintKey}`).replace(
-      '{sponsorAge}',
-      String(malaysiaFull2026_11.values.residencePass.value.sponsorMinAge),
-    );
+    t(`my.hint.${hintKey}`)
+      .replace('{sponsorAge}', String(residencePass.value.sponsorMinAge))
+      .replace(
+        '{manufacturingSalary}',
+        category3Pay.value.manufacturing.toLocaleString('en'),
+      );
   const error = errors[id];
 
   if (field.type === 'list') {

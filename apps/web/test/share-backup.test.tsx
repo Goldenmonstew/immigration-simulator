@@ -428,7 +428,9 @@ test.each([false, true])(
       storage.set(key, value);
     });
 
-    expect(saveDraftFromShare(uk, 'Before share', otherDraft())).toBe(false);
+    expect(saveDraftFromShare(uk, 'Before share', otherDraft())).toEqual({
+      available: false,
+    });
     expect(scenarioReadsBeforeDraftWrite).toBe(1);
     expect(stagedBackup).toEqual(local);
     expect(draftStorage(uk).draft).toEqual(local);
@@ -499,7 +501,9 @@ test.each([
         writeWithinQuota(key, value, quota);
       });
 
-    expect(saveDraftFromShare(uk, 'Same backup name', next)).toBe(!failDraft);
+    expect(saveDraftFromShare(uk, 'Same backup name', next)).toEqual({
+      available: !failDraft,
+    });
     expect(write.mock.calls.filter(([key]) => key === draftKey)).toHaveLength(
       failDraft ? 2 : 1,
     );
@@ -583,7 +587,9 @@ test.each([
     writeWithinQuota(key, value, quota);
   });
 
-  expect(saveDraftFromShare(uk, 'Old backup', nextDraft)).toBe(!fails);
+  expect(saveDraftFromShare(uk, 'Old backup', nextDraft)).toEqual({
+    available: !fails,
+  });
   expect(draftStorage(uk).draft).toEqual(fails ? local : nextDraft);
   expect(readScenarios(uk).scenarios.map(({ draft }) => draft)).toEqual([
     fails ? old : local,
@@ -625,7 +631,9 @@ test.each([false, true])(
       }
     });
 
-    expect(saveDraftFromShare(uk, 'New backup', next)).toBe(true);
+    expect(saveDraftFromShare(uk, 'New backup', next)).toEqual({
+      available: true,
+    });
     expect(readWhileStaged).toBe(true);
     expect(otherTab.draftStorage(uk).draft).toEqual(next);
     expect(otherTab.matchesStoredDraft(uk, next)).toBe(true);
@@ -671,7 +679,9 @@ test.each(
         storage.set(key, value);
       });
 
-    expect(saveDraftFromShare(uk, 'New backup', next)).toBe(committed);
+    expect(saveDraftFromShare(uk, 'New backup', next)).toEqual({
+      available: committed,
+    });
     expect(draftStorage(uk).draft).toEqual(committed ? next : local);
     const staged = JSON.parse(storage.get(scenarioKey)!);
     expect(staged).toHaveLength(3);
@@ -720,7 +730,7 @@ test.each(
         });
       expect(
         reloaded.saveDraftFromShare(uk, 'Retry backup', otherDraft()),
-      ).toBe(false);
+      ).toEqual({ available: false });
       retry.mockRestore();
       expect(storage.get(scenarioKey)).not.toContain('before-share-pending-');
     }
@@ -2834,6 +2844,129 @@ const writeCountries = [
   ...shellPages,
 ];
 
+// Task 272: answers of the wrong shape can make a country's checks throw
+// (Germany, the US); Greece refuses them (task 273). Either way the draft
+// cannot be read; storage is available.
+const misshapenAnswers: Record<string, object> = {
+  de: { mobility: { titles: 'x' } },
+  us: {
+    pathway: 'US-FAMILY',
+    admission: {
+      process: 'consular',
+      visaAtFiling: 'unavailable',
+      nvcFilingOpensOn: 'x',
+    },
+  },
+  gr: { pathways: ['GR-LONG-TERM'], permits: [null] },
+};
+const misshapenDrafts = shellPages.flatMap(([id, country, questionnaire]) =>
+  misshapenAnswers[id]
+    ? (['zh-CN', 'en'] as const).map((locale) => {
+        const draft = { ...country.createDraft(), ...misshapenAnswers[id] };
+        return [id, locale, { country, questionnaire, draft }] as const;
+      })
+    : [],
+);
+
+test.each(misshapenDrafts)(
+  'a %s draft whose answers have the wrong shape is reported as unreadable, not as unavailable storage, and stays until edited (%s, task 272)',
+  (id, locale, { country, questionnaire, draft }) => {
+    language.locale = locale;
+    const key = draftKeyOf(country);
+    const saved = JSON.stringify(draft);
+    if (id === 'gr') expect(country.decodeDraft(draft)).toBeUndefined();
+    else expect(() => country.decodeDraft(draft)).toThrow();
+    storage.set(key, saved);
+    expect(draftStorage(country)).toEqual({
+      draft: undefined,
+      available: true,
+      rejected: true,
+    });
+    const notice = t('result.draftUnreadable', locale);
+    location.pathname = countryPath(country.id, 'result');
+    const result = mount(() => ResultPage({ country }));
+    result.settle();
+    expect(statuses(result)).toEqual([notice]);
+    result.unmount();
+    location.pathname = countryPath(country.id, 'whatif');
+    const comparison = openComparisonView(country);
+    expect(statuses(comparison)).toEqual([notice]);
+    comparison.unmount();
+    location.pathname = countryPath(country.id, 'simulate');
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([
+      t('form.draftUnreadable', locale),
+      t('form.saved', locale),
+    ]);
+    expect(storage.get(key)).toBe(saved);
+    form.edit({ simulationDate: '2026-01-05' });
+    expect(statuses(form)).toEqual([t('form.saved', locale)]);
+    expect(draftStorage(country).draft?.simulationDate).toBe('2026-01-05');
+    form.unmount();
+
+    // A saved scenario with these answers is marked; the list still shows.
+    const scenario = { id: 'a', name: 'A', savedAt: '2026-12-24', draft };
+    storage.set(scenariosKeyOf(country), JSON.stringify([scenario]));
+    const { scenarios, available } = readScenarios(country);
+    expect(available).toBe(true);
+    expect(scenarios).toMatchObject([{ name: 'A', invalid: true }]);
+
+    // Storage that refuses to be read is still reported as unavailable.
+    storage.set(key, saved);
+    vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    const denied = questionnaire();
+    denied.settle();
+    expect(statuses(denied)).toEqual([t('form.storageUnavailable', locale)]);
+    expect(storage.get(key)).toBe(saved);
+    denied.unmount();
+  },
+);
+
+test('a draft that throws while being restored cannot be read; storage is available (task 272)', () => {
+  const country: AnyCountry = {
+    ...shellPages[0][1],
+    restoreStoredDraft: () => {
+      throw new TypeError();
+    },
+  };
+  storage.set(draftKeyOf(country), JSON.stringify(country.createDraft()));
+  expect(draftStorage(country)).toEqual({
+    draft: undefined,
+    available: true,
+    rejected: true,
+  });
+});
+
+test.each(misshapenDrafts)(
+  'a link with the same %s answers is a link that cannot be read, beside a local draft that cannot be read either (%s, task 272)',
+  (_, locale, { country, questionnaire, draft }) => {
+    language.locale = locale;
+    const saved = JSON.stringify(draft);
+    storage.set(draftKeyOf(country), saved);
+    const link = Buffer.from(
+      JSON.stringify({ country: country.id, v: country.version, draft }),
+    ).toString('base64url');
+    openLink(country, '#s=' + link);
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([
+      t('share.unreadableForm', locale),
+      t('form.draftUnreadable', locale),
+      t('form.saveOnResults', locale),
+    ]);
+    form.unmount();
+    location.pathname = countryPath(country.id, 'result');
+    const result = mount(() => ResultPage({ country }));
+    result.settle();
+    expect(statuses(result)).toEqual([t('share.unreadable', locale)]);
+    result.unmount();
+    expect(storage.get(draftKeyOf(country))).toBe(saved);
+  },
+);
+
 test.each(writeCountries)(
   'a %s date, month or date and time with a year of more than four digits is stopped with a message on its field, and the saved draft still reads (review201-2)',
   (_, country, questionnaire) => {
@@ -3603,14 +3736,15 @@ const statusTexts = (page: ReturnType<typeof mount>) =>
   );
 
 // Answers from a link that could not be saved open as that link, beside the
-// unchanged local draft; the questionnaire said storage was unavailable.
+// unchanged local draft; the questionnaire said why.
 function openUnsavedResult(
   country: AnyCountry,
   locale: 'zh-CN' | 'en',
   form: ReturnType<typeof mount> & { draft: () => CountryDraft },
+  problem: TranslationKey = 'form.storageUnavailable',
 ) {
   const opened = complete(form);
-  expect(statuses(form)).toContain(t('form.storageUnavailable', locale));
+  expect(statuses(form)).toContain(t(problem, locale));
   const answers = encodeDraft(country, { ...form.draft(), completed: true });
   form.unmount();
   expect(opened).toBe(countryPath(country.id, 'result') + '#s=' + answers);
@@ -3696,6 +3830,49 @@ test.each(countryLocales)(
       scenarios.unmount();
       page.unmount();
     }
+  },
+);
+
+// Task 276: a damaged list of saved scenarios cannot take the backup, so the
+// local draft stays and the pages name the damaged content, not the storage.
+test.each(countryLocales)(
+  'when the saved scenarios are damaged, finishing a %s questionnaire from a link opens this result as a link and says what is damaged, and nothing stored changes (%s, task 276)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    localDraft(country);
+    const oldDraft = storage.get(draftKeyOf(country));
+    storage.set(scenariosKeyOf(country), '{broken');
+    openLink(country, '#s=' + encodeDraft(country, finished()));
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+    const problem = 'scenarios.unreadable';
+    const opened = openUnsavedResult(country, locale, form, problem);
+    expect(statuses(form)).toEqual([t(problem, locale)]);
+    const notices = () =>
+      (
+        [
+          problem,
+          'scenarios.unavailable',
+          'scenarios.empty',
+          'scenarios.saved',
+        ] as const
+      ).filter(
+        (key) =>
+          opened.scenarios.find(
+            (element) => element.props.children === t(key, locale),
+          ).length,
+      );
+    expect(notices()).toEqual([problem]);
+    // Saving this result as a scenario is refused as well.
+    const [save] = opened.scenarios.find((element) => element.type === 'form');
+    (save.props.onSubmit as (event: object) => void)({ preventDefault() {} });
+    opened.scenarios.settle();
+    expect(notices()).toEqual([problem]);
+    expect(storage.get(scenariosKeyOf(country))).toBe('{broken');
+    expect(storage.get(draftKeyOf(country))).toBe(oldDraft);
+    opened.scenarios.unmount();
+    opened.page.unmount();
   },
 );
 

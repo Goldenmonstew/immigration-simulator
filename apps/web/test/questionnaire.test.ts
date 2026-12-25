@@ -11,6 +11,8 @@ import {
   validateStep,
   visibleIncomeYears,
 } from '../lib/questionnaire';
+import { readStoredDraft } from '../lib/storage';
+import { ukModule } from '../lib/uk-module';
 import { draftStorage } from './uk-scenarios';
 import { en } from '../i18n/en';
 import { zhCN } from '../i18n/zh-CN';
@@ -107,6 +109,25 @@ test('review49-2 #2: a completed draft with a code off the list reopens that per
   expect(both.principalStep).toBeUndefined();
   expect(zhCN['error.nationality']).toContain('名单');
   expect(en['error.nationality']).toContain('from the list');
+});
+
+// Until task 240 Safari did not match names such as 中国 and stored the text.
+test('a draft that stored a typed country name is read with its code', () => {
+  const read = (own: string, principal: string) => {
+    const saved = createDraft();
+    saved.timeline.nationality = own;
+    saved.principal = { ...createDraft().timeline, nationality: principal };
+    return readStoredDraft(ukModule, JSON.parse(JSON.stringify(saved)))!;
+  };
+  const named = read('中国', 'Hong Kong');
+  expect(named.timeline.nationality).toBe('CHN');
+  expect(named.principal!.nationality).toBe('HKG');
+  expect(validateStep(named).nationality).toBeUndefined();
+  // Text that matches no name is still reported.
+  const unmatched = read('Chin', '');
+  expect(unmatched.timeline.nationality).toBe('Chin');
+  expect(unmatched.principal!.nationality).toBe('');
+  expect(validateStep(unmatched).nationality).toBe('error.nationality');
 });
 
 test('an unfinished draft resumes its applicant or principal step', () => {

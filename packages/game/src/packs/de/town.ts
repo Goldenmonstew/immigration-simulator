@@ -433,8 +433,8 @@ export const deActions: Activity<DeEffect, DeFestival>[] = [
       `Take the Leben in Deutschland test (${eur(lidFee)})`,
     ),
     note: t(
-      `${test.total} 道题。定居要答对 ${values.orientationPass.value} 题（SRC-432、SRC-412 IntV 第 17 条），入籍要答对 ${test.required} 题（SRC-411、SRC-412 第 17 条第 5 款）；外部考生费用见 SRC-432。游戏按德语水平折算答对题数，重考取最好成绩。`,
-      `${test.total} questions. Settlement needs ${values.orientationPass.value} right (SRC-432, SRC-412 IntV § 17) and naturalisation ${test.required} (SRC-411, SRC-412 § 17(5)); the fee for external candidates is in SRC-432. The game counts right answers from your German, and a retake keeps your best score.`,
+      `${test.total} 道题。定居要答对 ${values.orientationPass.value} 题（SRC-432、SRC-412 IntV 第 17 条），入籍要答对 ${test.required} 题（SRC-411、SRC-412 第 17 条第 5 款）；外部考生费用见 BAMF 的「在德国生活」测试实施说明。游戏按德语水平折算答对题数，重考取最好成绩。`,
+      `${test.total} questions. Settlement needs ${values.orientationPass.value} right (SRC-432, SRC-412 IntV § 17) and naturalisation ${test.required} (SRC-411, SRC-412 § 17(5)); the fee for external candidates is in BAMF’s guidelines for the Leben in Deutschland test. The game counts right answers from your German, and a retake keeps your best score.`,
     ),
     minutes: b.minutes.exam,
     oncePerDay: true,

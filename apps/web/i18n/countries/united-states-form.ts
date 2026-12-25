@@ -32,10 +32,7 @@ const messages = {
   'us.form.add': ['添加', 'Add'],
   'us.form.noRecords': ['确认没有记录', 'Confirm there are none'],
   'us.form.reset': ['撤销“没有记录”', 'Undo “none”'],
-  'us.form.noneConfirmed': [
-    '已确认没有记录。',
-    'You have confirmed there are none.',
-  ],
+  'us.form.noneConfirmed': ['已确认没有记录。', 'Confirmed: none.'],
   'us.review.cleared': ['已确认符合', 'Confirmed: met'],
   'us.review.barred': ['已确认不符合', 'Confirmed: not met'],
   'us.review.pending': [
@@ -162,8 +159,8 @@ const messages = {
     'Tests and medical exceptions are assessed at N-400 receipt. Choose “Preparing” if you have not taken a test.',
   ],
   'us.intro.character': [
-    '品格按本路径的法定期间至宣誓日审查。刑事记录请按美国移民法的分类填写，未分类的可勾选相应项目。这一步可以先不填，没填的列为待确认，不影响按时间算出的日期。',
-    'Character is reviewed over this pathway’s statutory period through the oath. Enter criminal records as classified under U.S. immigration law, or mark them as unclassified. You can leave this step blank for now. Anything unanswered is shown as still to be confirmed and does not change the date based on time requirements.',
+    '品格按本路径的法定期间至宣誓日审查。刑事记录请按美国移民法的分类填写，未分类的可勾选相应项目。这一步可以先不填，没填的列为待确认，不影响按时间算出的日期；但答了“现在是党员”或“曾是党员”的，要把党籍几问答完才给日期。',
+    'Character is reviewed over this pathway’s statutory period through the oath. Enter criminal records as classified under U.S. immigration law, or mark them as unclassified. You can leave this step blank for now. Anything unanswered is shown as still to be confirmed and does not change the date based on time requirements, but if you answer “Current member” or “Former member”, finish the party membership questions to get a date.',
   ],
   'us.intro.conditions': [
     '按上一步选择的条件绿卡类型填写 I-751 或 I-829 的资料。',
@@ -1470,8 +1467,8 @@ const messages = {
     'Add a row for each time you left the United States after becoming a permanent resident, or while your I-485 is pending.',
   ],
   'us.hint.stateResidenceFrom': [
-    '入籍须在递交前在该州或 USCIS 辖区住满规定时间。提前递交的，可以到面谈前住满。',
-    'Naturalization requires a minimum period in the state or USCIS district before filing. If you file early, the period can be completed by the interview.',
+    '入籍须在递交前在该州或 USCIS 辖区住满规定时间。提前递交的，法规允许到面谈前住满，但 N-400 填表说明要求递交时就住满，没住满可能被退件。',
+    'Naturalization requires a minimum period in the state or USCIS district before filing. If you file early, the regulations let you complete it by the interview, but the Form N-400 instructions require it when you file and an application without it may be rejected.',
   ],
   'us.hint.livedTogetherRequiredPeriod': [
     '按预计递交日往前数。婚后一直同住、只是年数还没满的，选“已确认符合”，年数由结婚日期计算。',
@@ -1503,6 +1500,11 @@ const messages = {
   'us.hint.party': [
     `入籍时会审查党籍。递交前 ${partyRule.naturalizationYears} 年内（到宣誓为止）是或曾是共产党或其他极权政党党员的，可能不能入籍。非自愿加入、${partyRule.minimumAge} 岁前已退出、依法律自动成为党员，或为取得工作、口粮等生活必需而加入的除外。`,
     `Party membership is reviewed for naturalization. You may not be able to naturalize if you were a member of a communist or other totalitarian party at any time from ${partyRule.naturalizationYears} years before filing through the oath. Exceptions cover membership that was involuntary, ended before age ${partyRule.minimumAge}, was automatic by law, or was needed for work, food rations or other essentials of living.`,
+  ],
+  // SRC-294, 8 CFR 313.3(c)(2), which is for naturalization only.
+  'us.hint.partyException': [
+    '“依法律自动成为党员”和“为获取生活必需”两项，对曾任党内职务、或了解并认同其主张的人不适用（8 CFR 313.3(c)(2)）。',
+    '“By operation of law” and “For necessities of life” do not apply if you held a party position, or were aware of and believed in the party’s doctrines (8 CFR 313.3(c)(2)).',
   ],
   'us.hint.selectiveService': [
     `年满 ${selective.startAge} 岁、未满 ${selective.endAge} 岁时住在美国的男性须登记，明知须登记而故意不登记会影响入籍。${selective.automaticFrom} 起改为自动登记。选“无须登记”的情形：女性；这段年龄没有住在美国；这段年龄在美国期间一直持有效的非移民身份。`,
@@ -1861,7 +1863,7 @@ const messages = {
   'us.option.former': ['曾是党员', 'Former member'],
   'us.option.involuntary': ['非自愿', 'Involuntary'],
   'us.option.unknowing': ['不知情', 'Without knowledge'],
-  'us.option.law': ['依法强制', 'Required by law'],
+  'us.option.law': ['依法律自动成为党员', 'By operation of law'],
   'us.option.necessities': ['为获取生活必需', 'For necessities of life'],
   'us.option.unclassified': ['尚未分类', 'Not yet classified'],
   'us.option.clear': ['无问题', 'Clear'],

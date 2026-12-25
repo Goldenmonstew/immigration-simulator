@@ -26,6 +26,7 @@ const figures = Object.entries({
   residenceRightMonths: String(time.residenceRightMonths.value),
   receiptDays: String(full.renewalReceiptDays.value),
   ariFiledAfter: reform.filedAfter,
+  ariCheckedOn: portugalFull2026_11.asOf,
   researchNow: eur(full.ariResearchEur.value),
   researchThen: eur(reform.researchEur),
   researchThenLow: eur(

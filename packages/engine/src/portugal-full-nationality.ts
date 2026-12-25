@@ -17,7 +17,7 @@ import type {
   PtNationalityCrime,
   PtNationalityEvidence,
 } from './portugal-full-types';
-import { evaluatePortugal } from './portugal';
+import { evaluatePortugal, ptWithRenewal } from './portugal';
 import type { PtPathway } from './portugal';
 import type { CountryPathway } from './country-result';
 import type { IsoDate } from './types';
@@ -115,6 +115,11 @@ function portugueseProof(proof: PtNationalityEvidence['language']): Verdict {
   }
 }
 
+/** Under the old law, a sentence short of the bar that suspends the procedure. */
+const suspendsOldProcedure = (years = 0) =>
+  years > p.oldSuspensionPrisonYears.value &&
+  years < p.oldNationalityPrisonYears.value;
+
 function nationalityCrime(
   crime: PtNationalityCrime | undefined,
   old: boolean,
@@ -131,6 +136,8 @@ function nationalityCrime(
   )
     return true;
   if (old) {
+    // The date of the final judgment is not asked, nor so when it ends (PD-703).
+    if (suspendsOldProcedure(crime.years)) return undefined;
     if (
       crime.years !== undefined &&
       crime.years < p.oldNationalityPrisonYears.value
@@ -151,6 +158,26 @@ function nationalityCrime(
     return true;
   // A conviction within the new statute creates a rebuttable presumption.
   return undefined;
+}
+
+/** What a conviction under the old law adds to its check. */
+function oldSuspension(
+  { L }: PtFullContext,
+  crime: PtNationalityCrime | undefined,
+) {
+  const applies =
+    nationalityCrime(crime, true) === undefined &&
+    suspendsOldProcedure(crime?.years);
+  return {
+    sources: p.oldSuspensionYears.sources,
+    pending: applies ? ['PD-382', 'PD-703'] : ['PD-382'],
+    text: applies
+      ? L(
+          `刑期单独或合计超过 ${p.oldSuspensionPrisonYears.value} 年的，程序中止到判决确定后 ${p.oldSuspensionYears.value} 年（第 13(1) 条）。问卷没有问判决确定的日期，请核对中止是否已经结束。`,
+          `With prison sentences of more than ${p.oldSuspensionPrisonYears.value} year, alone or together, the procedure is suspended until ${p.oldSuspensionYears.value} years after the judgment became final (article 13(1)). The questionnaire does not ask for that date, so check whether the suspension has ended.`,
+        )
+      : '',
+  };
 }
 
 function nationalityFee(
@@ -551,6 +578,7 @@ export function naturalisation(
       : at;
   const e = req.nationality;
   const old = law === 'old';
+  const suspension = oldSuspension(ctx, e?.crime);
   const amended = ptAmendedNationalityRegulation(at, req.pendingApplication);
   const stateless = !old && req.route === 'stateless';
   // From Lei 47/2026's start, recognition comes from its procedure (run by
@@ -726,14 +754,15 @@ export function naturalisation(
           nationalityCrime(e?.crime, true),
           '旧制终局刑事判决',
           'Final convictions under the earlier law',
-          p.oldNationalityPrisonYears.sources,
-          ['PD-382'],
+          [...p.oldNationalityPrisonYears.sources, ...suspension.sources],
+          suspension.pending,
           e?.crime?.years === undefined
             ? undefined
-            : L(
-                `旧制门槛为符合条文的监禁刑至少 ${p.oldNationalityPrisonYears.value} 年。`,
-                `The earlier threshold is a qualifying prison sentence of at least ${p.oldNationalityPrisonYears.value} years.`,
-              ),
+            : suspension.text ||
+                L(
+                  `旧制门槛为符合条文的监禁刑至少 ${p.oldNationalityPrisonYears.value} 年。`,
+                  `The earlier threshold is a qualifying prison sentence of at least ${p.oldNationalityPrisonYears.value} years.`,
+                ),
         ),
         check(
           'A15',
@@ -748,7 +777,7 @@ export function naturalisation(
           e?.sanctions === 'clear' ? true : undefined,
           '旧制限制措施程序中止',
           'Suspension of the earlier procedure for restrictive measures',
-          [oldLaw('art. 13(2)–(4), p10')],
+          [oldLaw('art. 13(2)–(4), p12')],
           ['PD-382'],
           e?.sanctions === 'barred'
             ? L(
@@ -813,7 +842,7 @@ export function naturalisation(
                 ...(e?.crime?.years === undefined
                   ? []
                   : explain(
-                      (amended ? threshold : '') +
+                      (amended ? threshold + L('', ' ') : '') +
                         L(
                           '达到门槛的，登记处移送检察院表态，期间暂停办理；检察院认为应构成障碍的，你可以起诉（国籍条例第 40-B 条）。',
                           'Above the threshold the registry refers the case to the public prosecutor and pauses the application; if the prosecutor finds the bar applies, you can challenge it in court (regulation, article 40-B).',
@@ -873,7 +902,11 @@ export function naturalisation(
     projectedAt &&
     projectedAt >= time.lawInForce.value
   ) {
-    const projectionRequest = { ...req, simulationDate: projectedAt };
+    const projectionRequest = {
+      ...req,
+      simulationDate: projectedAt,
+      permits: ptWithRenewal(req),
+    };
     const projected = naturalisation(
       fullContext(projectionRequest),
       evaluatePortugal(projectionRequest).pathways[0],
@@ -974,6 +1007,7 @@ export function partnerNationality(ctx: PtFullContext) {
           ? true
           : undefined;
   const conviction = nationalityCrime(n?.crime, old);
+  const suspension = oldSuspension(ctx, n?.crime);
   const oppositionPeriod = old
     ? p.oldOppositionYears.value.period
     : p.oppositionYears.value.period;
@@ -989,8 +1023,8 @@ export function partnerNationality(ctx: PtFullContext) {
         )
       : '');
   const lasting = L(
-    `声明时关系须仍持续且超过 ${p.relationshipYears.value} 年。登记、法院认定或伴侣后取得葡籍的个案须核对。`,
-    `The relationship must still subsist at declaration and exceed ${p.relationshipYears.value} years. Check registration, judicial recognition or later acquisition of Portuguese nationality where relevant.`,
+    `声明时关系须仍持续且超过 ${p.relationshipYears.value} 年；声明以中央登记处收到之日为准。登记、法院认定或伴侣后取得葡籍的个案须核对。`,
+    `The relationship must still subsist at declaration and exceed ${p.relationshipYears.value} years; a declaration is made on the day the Central Registry Office receives it. Check registration, judicial recognition or later acquisition of Portuguese nationality where relevant.`,
   );
   const registered = marriage
     ? L(
@@ -1020,7 +1054,13 @@ export function partnerNationality(ctx: PtFullContext) {
     [
       lawSrc(civil ? 'art. 3(3)' : 'art. 3(1)–(2)'),
       regulation('art. 14'),
-      ...(old ? [] : [amendment('RNP art. 14(1)–(2), p4')]),
+      regulation('art. 32(3), p45'),
+      ...(old
+        ? []
+        : [
+            amendment('RNP art. 14(1)–(2), p4'),
+            amendment('RNP art. 32(4), p15'),
+          ]),
     ],
     ['PD-399'],
     ...(old
@@ -1052,11 +1092,12 @@ export function partnerNationality(ctx: PtFullContext) {
           : 'Substantive criminal bar',
         [
           lawSrc(
-            old ? 'art. 9(1)(b), (4), p9' : 'arts. 3(4), 6(1)(f), (14)–(16)',
+            old ? 'art. 9(1)(b), (4), p10' : 'arts. 3(4), 6(1)(f), (14)–(16)',
           ),
-          ...(old ? [] : [amendment('RNP art. 40-B, pp27–28')]),
+          ...(old ? suspension.sources : [amendment('RNP art. 40-B, pp27–28')]),
         ],
-        ['PD-382'],
+        old ? suspension.pending : ['PD-382'],
+        (old && suspension.text) || undefined,
       ),
       check(
         'G03-SECURITY',

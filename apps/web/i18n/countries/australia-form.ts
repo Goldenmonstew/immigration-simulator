@@ -30,9 +30,9 @@ export const auFormZh = {
   'au.form.no': '否',
   'au.form.add': '添加',
   'au.form.remove': '删除',
-  'au.form.noRecords': '确认无记录',
+  'au.form.noRecords': '确认没有记录',
   'au.form.resetRecords': '改为未确认',
-  'au.form.emptyConfirmed': '已确认没有相关记录。',
+  'au.form.emptyConfirmed': '已确认没有记录。',
   'au.form.noneOption': '无此记录',
   'au.form.neverOption': '从未丧失澳籍',
   'au.form.ongoingOption': '目前仍在持续',
@@ -56,9 +56,9 @@ export const auFormZh = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     '只须满足最后 {permanentMonths} 个月以永久居民身份在澳。曾是公民但在境外出生的，请填写首次入境日，否则最后 {permanentMonths} 个月无法判断。',
   'au.form.visasHint':
-    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
+    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。最后一份签证填了将来的到期日的，457、482 在那天之后按按时续期推算（香港类别仍须持有原来那份签证），其他临时签证只算到那天。永久签证可以填旅行便利截止日，也可以留空：它只限制返澳，过了这一天也不影响在澳大利亚境内的永久居民身份。',
   'au.form.visitorApplicationDateHint':
-    '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录，确认没有出境也可明确勾选。',
+    '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录；没有出境的，点“确认没有记录”。',
   'au.form.visitorWaiverHint':
     '按这份签证在所评估递交时的状态作答。已有正式决定获准豁免时，按决定选择 reg 2.05(4) 或 reg 2.05(4AB) 的一般豁免，或 reg 2.05(4AA) 的技术类豁免。若确认递交时未获豁免，例如从未申请、申请被拒或仍在等候决定，可选“已确认未获豁免”。该答复只用于 {lodgementDate}，其他递交日期需重新确认。豁免状态或获准依据未确认时请留空。技术类豁免可能在再次入境或改为境外递交后仍限制签证类别。',
   'au.form.visitorWaiverApprovalHint':
@@ -75,16 +75,20 @@ export const auFormZh = {
   'au.form.optionPoints': '（{points} 分）',
   'au.form.newTestHint':
     '{newTestFrom} 起递交的申请改用新打分表，以下按新表提问。请按获邀时的情况填写；还没获邀的，按现在的情况填写。',
+  'au.form.workMonthsHint':
+    '每周有偿工作至少 {currentTestWeeklyHours} 小时才算受雇（reg 2.26AC(6)）。',
   'au.form.skillLevelHint':
-    '计获邀前 {newTestWorkYears} 年内在提名职业或密切相关职业的工作，境内外合计。满 {newTestWorkMonths} 个月可加分，两个等级只计分数较高的一项。技能等级按 ANZSCO 划分。',
+    '计获邀前 {newTestWorkYears} 年内在提名职业或密切相关职业的工作，境内外合计。每周有偿工作至少 {newTestWeeklyHours} 小时才算受雇（reg 2.26AC(6)）。满 {newTestWorkMonths} 个月可加分，两个等级只计分数较高的一项。技能等级按 ANZSCO 划分。',
   'au.form.priorityOccupationHint':
     '优先技能的职业和条件尚未公布。内政部目前只说明，从事优先住房建造职业的技工与博士学位同分。确定不属于的选“否”，不确定请留空。',
   'au.form.partnerAtInvitationHint':
-    '伴侣没有和你一起申请的，包括获邀后已经分开的，选“伴侣不一起申请”。',
+    '获邀时单身，或伴侣是澳大利亚公民或永居的，选“单身，或伴侣为澳大利亚公民 / 永居”，之后结婚或分开都不影响。伴侣不是公民或永居、没有和你一起申请的（包括获邀后分开的），选“伴侣不一起申请”。',
   'au.form.partnerPointsLostHint':
-    '选“是”的，下面的伴侣一项请填现在仍能计分的情况。差额只来自伴侣加分时，部长可以不要求达到邀请分数，但没有义务考虑。',
+    '选“是”的，下面的伴侣一项请填现在仍能计分的情况。这样算下来达不到邀请分数的，部长可以不要求达到，但没有义务考虑。',
+  'au.form.partnerPointsLostNewTestHint':
+    '新打分表的伴侣加分看获邀时。获邀后结婚，或与当时是澳大利亚公民或永居的伴侣分开，都不影响加分：选“否”，下面的伴侣一项仍按获邀时的情况填。与当时一起申请、不是公民或永居的伴侣分开的，选“是”，伴侣一项选“伴侣不一起申请”；这样算下来达不到邀请分数的，部长可以不要求达到，但没有义务考虑。',
   'au.form.nominationsHint':
-    '按提名书所列类别填写。没有任何提名记录时可点击“确认无记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
+    '按提名书所列类别填写。没有任何提名记录时可点击“确认没有记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
 
   'au.section.english': '英语语言证据（护照、学历与考试）',
   'au.section.fees': '申请人家庭、雇主与入籍费用',
@@ -544,6 +548,7 @@ export const auFormZh = {
   'au.option.demonstrated': '已按要求完成技能证明',
   'au.option.outstanding': '已被要求但尚未完成或未提供',
   'au.option.positive': '有效正面评估（非 485 用途）',
+  'au.option.assessment-485': '只为申请 485 签证作出的评估',
   'au.option.negative': '未通过 / 负面评估',
   'au.option.awaiting': '等待结果 / 等待邀请或审理中',
   'au.option.pending': '已递交，审理待决',
@@ -556,14 +561,17 @@ export const auFormZh = {
 
   'au.option.MLTSSL': '中长期战略技能清单（MLTSSL）',
   'au.option.STSOL': '短期技能职业清单（STSOL）',
+  'au.option.not-listed': '不在这两份清单',
   'au.option.active': '已获正式提名且仍有效',
   'au.option.diplomaTradeOrAssessed':
     '澳大利亚文凭 / 技工资格或职评认可学历（10 分）',
   'au.option.bachelor': '学士学位（含荣誉学士或硕士，15 分）',
   'au.option.doctorate': '博士学位（20 分）',
-  'au.option.competent': '伴侣具 Competent English（5 分）',
-  'au.option.skilled': '伴侣具 Competent English、职评与适龄条件（10 分）',
   'au.option.singleOrAustralian': '单身，或伴侣为澳大利亚公民 / 永居（10 分）',
+  'au.option.skilled':
+    '伴侣一起申请，具 Competent English、职评与适龄条件（10 分）',
+  'au.option.competent': '伴侣一起申请，具 Competent English（5 分）',
+  'au.option.partner-not-qualifying': '伴侣不符合加分条件（0 分）',
   // The new points test's options; points come from its parameters.
   'au.option.diplomaOrTrade': '澳大利亚文凭 / 技工资格或职评认可学历',
   'au.option.bachelorDegree': '学士或硕士学位',
@@ -633,8 +641,11 @@ export const auFormZh = {
   'au.option.statutory-failure': '触发法定未通过品格测试情形且无有利决定',
   'au.option.favourable-decision': '虽有记录但已获部长或代表作出有利品格决定',
   'au.option.supplied': '已按要求提交全部警方证明与表格',
+  'au.option.review-cleared': '已通过审查',
+  'au.option.adverse-assessment': '审查结论不利',
   'au.option.sensitive-field': '涉及敏感或关键技术领域，待主管机关评估',
   'au.option.arranged': '有欠款但已达成获认可的还款安排',
+  'au.option.debt-outstanding': '有欠款，没有还款安排',
   'au.option.granted': '已获批准 / 已获正式支持或豁免',
   'au.option.maintained': '一直按规定维持合资格医疗保险',
   'au.option.not-applicable': '所持前签无 8501 医疗保险条件',
@@ -677,9 +688,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.no': 'No',
   'au.form.add': 'Add',
   'au.form.remove': 'Remove',
-  'au.form.noRecords': 'Confirm no records',
+  'au.form.noRecords': 'Confirm there are none',
   'au.form.resetRecords': 'Reset to unconfirmed',
-  'au.form.emptyConfirmed': 'Confirmed that there are no records.',
+  'au.form.emptyConfirmed': 'Confirmed: none.',
   'au.form.noneOption': 'No such record',
   'au.form.neverOption': 'Never lost Australian citizenship',
   'au.form.ongoingOption': 'Currently ongoing',
@@ -707,9 +718,9 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     'Only the final {permanentMonths} months as a permanent resident in Australia then apply. A former citizen born abroad should enter the first arrival date, or the final {permanentMonths} months cannot be assessed.',
   'au.form.visasHint':
-    'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant.',
+    'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant. If the last visa has an end date still ahead, a 457 or 482 is taken as renewed on time after it (the Hong Kong streams still need the original visa), and any other temporary visa counts only up to it. For a permanent visa, you can enter the last day of its travel facility or leave it blank: even once passed, it limits coming back, not your permanent resident status in Australia.',
   'au.form.visitorApplicationDateHint':
-    'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history or confirm you made no trips.',
+    'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history, or choose “Confirm there are none” if you made no trips.',
   'au.form.visitorWaiverHint':
     'Answer for this visa at the lodgement being assessed. If a formal decision granted a waiver, select the general waiver under reg 2.05(4) or reg 2.05(4AB), or the skilled waiver under reg 2.05(4AA), as stated in the decision. Choose “Confirmed no waiver granted” if you never requested a waiver, your request was refused, or you are still waiting for a decision, and you know no waiver had been granted at lodgement. This answer applies to {lodgementDate}. Confirm the status again for another lodgement date. If you are unsure of the status or the ground for a grant, leave it blank. A skilled waiver can still restrict the visa class after re-entry or when lodging offshore.',
   'au.form.visitorWaiverApprovalHint':
@@ -727,16 +738,20 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.optionPoints': ' ({points} points)',
   'au.form.newTestHint':
     'Applications lodged from {newTestFrom} use a new points test, and these questions follow it. Answer for the time of invitation, or for now if you have not been invited.',
+  'au.form.workMonthsHint':
+    'Only paid work of at least {currentTestWeeklyHours} hours a week counts as employment (reg 2.26AC(6)).',
   'au.form.skillLevelHint':
-    'Count work in your nominated or a closely related occupation in the {newTestWorkYears} years before invitation, in or outside Australia. Points start at {newTestWorkMonths} months, and only the higher-scoring skill level counts. Skill levels are set by ANZSCO.',
+    'Count work in your nominated or a closely related occupation in the {newTestWorkYears} years before invitation, in or outside Australia. Only paid work of at least {newTestWeeklyHours} hours a week counts as employment (reg 2.26AC(6)). Points start at {newTestWorkMonths} months, and only the higher-scoring skill level counts. Skill levels are set by ANZSCO.',
   'au.form.priorityOccupationHint':
     'The priority skills occupations and requirements have not been published. So far Home Affairs says only that skilled tradespeople in priority housing construction occupations will get the same points as a PhD. Choose No if you are sure yours is not one, and leave this blank if you are unsure.',
   'au.form.partnerAtInvitationHint':
-    'If your partner is not applying with you, including because you have separated since the invitation, choose “Partner not applying with me”.',
+    'If you were single at invitation, or your partner was an Australian citizen or permanent resident, choose “Single, or partner is an Australian citizen or permanent resident”; marrying or separating since does not matter. If your partner was neither and is not applying with you, including because you have separated since, choose “Partner not applying with me”.',
   'au.form.partnerPointsLostHint':
-    'If yes, answer the partner question below with what still counts now. If the shortfall comes only from partner points, the Minister may waive the invited score but does not have to consider it.',
+    'If yes, answer the partner question below with what still counts now. If that leaves you short of the invited score, the Minister may waive it but does not have to consider it.',
+  'au.form.partnerPointsLostNewTestHint':
+    'The new points test scores partner points at the time of invitation. Marrying since then, or separating from a partner who was an Australian citizen or permanent resident, does not change them: choose No and still answer the partner question below for that time. If you have separated from a partner who was neither and was applying with you, choose Yes and “Partner not applying with me” below. If that leaves you short of the invited score, the Minister may waive it but does not have to consider it.',
   'au.form.nominationsHint':
-    'Enter nominations by the stream named in the nomination. Click “Confirm no records” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
+    'Enter nominations by the stream named in the nomination. Click “Confirm there are none” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
 
   'au.section.english': 'English language evidence (passport, education, test)',
   'au.section.fees': 'Applicant family, employer and citizenship charges',
@@ -1291,6 +1306,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.demonstrated': 'Skills demonstrated as requested',
   'au.option.outstanding': 'Requested but not yet completed',
   'au.option.positive': 'Valid positive assessment (non-485 purpose)',
+  'au.option.assessment-485': 'Assessment made for a subclass 485 visa',
   'au.option.negative': 'Negative / unsuitable assessment',
   'au.option.awaiting': 'Awaiting outcome / invitation / assessment',
   'au.option.pending': 'Lodged and pending decision',
@@ -1306,17 +1322,20 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
 
   'au.option.MLTSSL': 'Medium and Long-term Strategic Skills List (MLTSSL)',
   'au.option.STSOL': 'Short-term Skilled Occupation List (STSOL)',
+  'au.option.not-listed': 'On neither list',
   'au.option.active': 'Formal nomination active and not withdrawn',
   'au.option.diplomaTradeOrAssessed':
     'Australian diploma / trade qualification or assessed award (10 points)',
   'au.option.bachelor':
     'Bachelor degree (including honours or master’s, 15 points)',
   'au.option.doctorate': 'Doctorate degree (20 points)',
-  'au.option.competent': 'Partner has Competent English (5 points)',
-  'au.option.skilled':
-    'Partner meets age, Competent English and skills assessment criteria (10 points)',
   'au.option.singleOrAustralian':
     'Single, or partner is an Australian citizen or permanent resident (10 points)',
+  'au.option.skilled':
+    'Partner applying with me meets the age, Competent English and skills assessment criteria (10 points)',
+  'au.option.competent':
+    'Partner applying with me has Competent English (5 points)',
+  'au.option.partner-not-qualifying': 'Partner does not qualify for points (0)',
   'au.option.diplomaOrTrade':
     'Australian diploma / trade qualification or assessed award',
   'au.option.bachelorDegree': 'Bachelor or master’s degree',
@@ -1410,9 +1429,12 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.favourable-decision':
     'Favourable ministerial or delegate character decision granted',
   'au.option.supplied': 'All requested police certificates and forms supplied',
+  'au.option.review-cleared': 'Cleared',
+  'au.option.adverse-assessment': 'Adverse assessment',
   'au.option.sensitive-field':
     'Sensitive or critical technology field awaiting assessment',
   'au.option.arranged': 'Debt subject to an accepted repayment arrangement',
+  'au.option.debt-outstanding': 'Outstanding, no arrangement',
   'au.option.granted': 'Support or waiver formally granted',
   'au.option.maintained': 'Adequate health insurance maintained throughout',
   'au.option.not-applicable': 'Condition 8501 did not apply to prior visas',

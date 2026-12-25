@@ -20,7 +20,14 @@ import {
   homeResidenceStages,
   humanitarianChecks,
 } from './admission';
-import { checksFor, checkStatus, returnFromTrip, reviewed, s } from './check';
+import {
+  checksFor,
+  checkStatus,
+  returnFromTrip,
+  reviewed,
+  s,
+  v,
+} from './check';
 import { feeChecks } from './fees';
 import { historicalHomeResidenceGrounds } from './historical-home-residence';
 import { familyChecks, employmentChecks, supportChecks } from './immigration';
@@ -31,7 +38,13 @@ import {
   travelChecks,
   usesUsOfficialOrders,
 } from './maintenance';
-import { militaryChecks, naturalizationChecks } from './naturalization';
+import {
+  militaryChecks,
+  naturalizationChecks,
+  partyQuestion,
+  partySources,
+  partyWait,
+} from './naturalization';
 import { i485PendencyChecks } from './pendency';
 import {
   adjustmentCategory,
@@ -151,6 +164,7 @@ const naturalizationTime = [
 function legacyPathway(
   req: UsFullRequest,
   receiptOn: (candidate: IsoDate) => IsoDate,
+  partyFrom?: IsoDate,
 ) {
   if (
     req.pathway !== 'US-NATURALIZATION' &&
@@ -180,6 +194,7 @@ function legacyPathway(
     },
     naturalization ? receiptOn : undefined,
     usesUsOfficialOrders(req) && req.travel?.officialOrders !== false,
+    partyFrom,
   ).pathways.find((path) => path.id === req.pathway);
 }
 
@@ -460,8 +475,8 @@ function districtCheck(
       'PD-096',
       early && complete
         ? [
-            `符合提前递交规则时，按面谈前 ${months} 个日历月核对辖区居住。若持续居住，最早于 ${complete} 住满，面谈日须另行确认。`,
-            `For eligible early filing, verify ${months} calendar months of district residence before the examination. Continued residence reaches the minimum on ${complete}; confirm the examination date.`,
+            `法规允许提前递交的人到面谈前才住满 ${months} 个日历月（最早 ${complete} 住满），但 N-400 填表说明要求递交时就住满，否则会被退件或拒批。想稳妥，等到 ${complete} 再递交；面谈日须另行确认。`,
+            `The regulations let early filers complete the ${months} calendar months by the examination (on ${complete} at the earliest), but the Form N-400 instructions require them when you file, or the application will be rejected or denied. To be safe, file from ${complete}; confirm the examination date separately.`,
           ]
         : complete
           ? [
@@ -669,7 +684,29 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   } = admissionTiming;
   const channel = request.fees?.channel;
   const decisionOn = request.admission?.decisionOn;
-  const legacy = legacyPathway(request, receiptOn);
+  const naturalizing =
+    request.pathway === 'US-NATURALIZATION' || request.pathway === 'US-SPOUSE';
+  const wait = partyWait(request, applicationReceipt);
+  const legacy = legacyPathway(
+    request,
+    receiptOn,
+    wait?.met === false ? wait.from : undefined,
+  );
+  // While party membership is still to be confirmed, a date rests on what is
+  // missing and timing is left open. A date past the years since leaving does
+  // not, nor does finding none within reach.
+  const ask =
+    naturalizing && legacy?.status !== 'NOT_MET'
+      ? partyQuestion(request, applicationReceipt)
+      : undefined;
+  const partyOpen =
+    !!ask &&
+    !!legacy?.earliestDate &&
+    (!wait || receiptOn(legacy.earliestDate) < wait.from);
+  // The timing for a former member without an exemption.
+  const waited =
+    ask && wait ? legacyPathway(request, receiptOn, wait.from) : undefined;
+  const partyYears = v.party.value.naturalizationYears;
   const timingChecks = timeChecks(request, legacy);
   const filingChannel =
     usesUscisReceipt &&
@@ -730,11 +767,25 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     case 'US-SPOUSE': {
       eligibility = {
         status:
-          legacy?.status === 'NOT_APPLICABLE'
+          partyOpen || legacy?.status === 'NOT_APPLICABLE'
             ? 'UNKNOWN'
             : (legacy?.status ?? 'UNKNOWN'),
+        // Also the date the other requirements are assessed on while party
+        // membership is open.
         earliestDate: legacy?.earliestDate,
       };
+      if (wait)
+        timingChecks.push(
+          check(
+            'TIME-PARTY',
+            `退党满 ${partyYears} 年`,
+            `${partyYears} years since party membership ended`,
+            wait.met,
+            partySources(request.naturalization?.party),
+            'PD-275',
+            wait.detail,
+          ),
+        );
       const naturalizationCandidate = eligibility.earliestDate ?? date;
       const naturalizationReceipt = receiptOn(naturalizationCandidate);
       requirements = naturalizationAt(naturalizationCandidate);
@@ -911,7 +962,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   const { status: timing } = eligibility;
   const candidate = eligibility.earliestDate ?? date;
   const receipt = filedI485On ? date : receiptOn(candidate);
-  if (receipt !== candidate) {
+  if (receipt !== candidate && !partyOpen) {
     timingChecks.push(
       check(
         'TIME-PAPER-RECEIPT',
@@ -946,11 +997,19 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       ),
     );
   }
+  // Age and district residence are time requirements. With no date to assess
+  // them on they are only not met yet, and the timing is open already.
+  const notYet = (item: UsFullCheck) =>
+    naturalizing &&
+    timing === 'UNKNOWN' &&
+    (item.id === 'US-C01-AGE' || item.id === 'US-C14-DISTRICT') &&
+    (item.filingStatus ?? item.status) === 'NOT_MET';
   const combine = (filing: boolean): PilotStatus => {
     if (timing === 'NOT_APPLICABLE') return timing;
     const statuses = requirements.flatMap((item) =>
       item.applicable === false ||
       item.informational ||
+      notYet(item) ||
       (!filing && item.approvalRequirementDate)
         ? []
         : [filing ? (item.filingStatus ?? item.status) : item.status],
@@ -994,10 +1053,7 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       : undefined;
   // Timing alone, when other requirements keep the pathway from a filing date.
   const timeOnly =
-    (request.pathway === 'US-NATURALIZATION' ||
-      request.pathway === 'US-SPOUSE') &&
-    !earliestDate &&
-    (legacy?.status === 'MET' || legacy?.status === 'FUTURE');
+    naturalizing && !earliestDate && (timing === 'MET' || timing === 'FUTURE');
   const summary = {
     MET: L(
       request.pathway === 'US-TRAVEL'
@@ -1033,10 +1089,20 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
     legacy?.status !== 'NOT_APPLICABLE' &&
     legacy?.summary
       ? [
-          L(
-            `仅时间评估：${legacy.summary}`,
-            `Timing assessment: ${legacy.summary}`,
-          ),
+          !ask || waited?.summary === legacy.summary
+            ? L(
+                `仅时间评估：${legacy.summary}`,
+                `Timing assessment: ${legacy.summary}`,
+              )
+            : waited
+              ? L(
+                  `仅时间评估（没有适用的党籍例外时）：${waited.summary}有例外的不用等满 ${partyYears} 年，${ask[0]}。`,
+                  `Timing assessment if no party membership exception applies: ${waited.summary} With an exception there is no ${partyYears}-year wait; ${ask[1]}.`,
+                )
+              : L(
+                  `仅时间评估：党籍一项待确认，还不能推算递交日期；${ask[0]}。`,
+                  `Timing assessment: Party membership is still to be confirmed, so no filing date is worked out yet; ${ask[1]}.`,
+                ),
         ]
       : [];
   return {

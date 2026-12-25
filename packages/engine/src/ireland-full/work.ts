@@ -148,15 +148,28 @@ export function employmentPermit(
           data.baseWageLawMet,
         );
   const graduate = tier === 'csepGraduate' || tier === 'gepGraduate';
+  const awardedOver = (months: number) =>
+    data.graduateAwardOn && date
+      ? date > addMonths(data.graduateAwardOn, months)
+      : undefined;
+  const graduatedLongAgo = awardedOver(values.graduateMonths);
+  // The roadmap keeps the graduate GEP rate when renewing a GEP issued within
+  // those months (SRC-404 p33); the Regulations only look at the application
+  // (SRC-393, S.I. 643/2025 Schedule 8 Part 3) (PD-725). By
+  // `lastRenewalMonths` such a GEP has ended and can no longer be renewed.
+  const lastRenewalMonths =
+    values.graduateMonths + values.gepFirstMonths + values.renewalLateMonths;
+  const gepRenewal = tier === 'gepGraduate' && data.renewal !== false;
+  const renewalTooLate = gepRenewal && awardedOver(lastRenewalMonths);
+  const renewalOpen = gepRenewal && graduatedLongAgo && !renewalTooLate;
   const degree = !graduate
     ? true
     : all(
         data.graduateNfqLevel === undefined
           ? undefined
           : data.graduateNfqLevel >= values.graduateLevel,
-        data.graduateAwardOn && date
-          ? data.graduateAwardOn <= date &&
-              date <= addMonths(data.graduateAwardOn, values.graduateMonths)
+        data.graduateAwardOn && date && !renewalOpen
+          ? data.graduateAwardOn <= date && !graduatedLongAgo
           : undefined,
         tier === 'gepGraduate' ? data.irishRegisteredQualification : true,
       );
@@ -200,32 +213,50 @@ export function employmentPermit(
           `For a new ICT permit, at least ${values.eeaShare * 100}% of the connected entity's employees must be EEA, Swiss or UK nationals unless a statutory exemption applies.`,
         )
       : '';
+  const met = all(
+    matches,
+    pay,
+    degree,
+    data.occupationEligible,
+    data.recognisedQualifications,
+    data.employerEligible,
+    ict ? ictTerms : true,
+    ict && data.renewal !== false
+      ? data.renewal === true || ratio === true
+        ? true
+        : undefined
+      : ratio,
+    basis === 'csep'
+      ? offer
+      : basis === 'gep' || basis === 'multi-site-doctor'
+        ? data.labourMarketTestOrExemption
+        : true,
+  );
+  const renewalNote = renewalOpen
+    ? L(
+        `续签能不能用毕业生档，两份官方文件写法不一致，请向就业部确认（PD-725）。条例要求学历在申请前 ${values.graduateMonths} 个月内取得；就业部的路线图说，续签毕业后 ${values.graduateMonths} 个月内签发的 GEP 也可以用。`,
+        `Two official documents differ on using the graduate tier at renewal, so confirm with the Department (PD-725). The Regulations require the qualification to be awarded within ${values.graduateMonths} months before the application, while the Department’s roadmap also allows it when renewing a GEP issued within ${values.graduateMonths} months of graduating. `,
+      )
+    : '';
+  // The gap summary shows the first sentence, so the reason comes first.
+  const noteFirst = renewalTooLate
+    ? L(
+        `毕业已超过 ${lastRenewalMonths} 个月，续签也不能用毕业生档。就业部的路线图只说到续签毕业后 ${values.graduateMonths} 个月内签发的 GEP，首张 GEP 最长 ${values.gepFirstMonths} 个月，到期后 ${values.renewalLateMonths} 个月内还可以申请续签。`,
+        `More than ${lastRenewalMonths} months after graduating, a renewal cannot use the graduate tier either. The Department’s roadmap only covers renewing a GEP issued within ${values.graduateMonths} months of graduating; a first GEP lasts at most ${values.gepFirstMonths} months, and a renewal can be applied for up to ${values.renewalLateMonths} month after it ends. `,
+      )
+    : met === undefined
+      ? renewalNote
+      : '';
+  const noteAfter = noteFirst ? '' : renewalNote;
   add(
     category,
-    all(
-      matches,
-      pay,
-      degree,
-      data.occupationEligible,
-      data.recognisedQualifications,
-      data.employerEligible,
-      ict ? ictTerms : true,
-      ict && data.renewal !== false
-        ? data.renewal === true || ratio === true
-          ? true
-          : undefined
-        : ratio,
-      basis === 'csep'
-        ? offer
-        : basis === 'gep' || basis === 'multi-site-doctor'
-          ? data.labourMarketTestOrExemption
-          : true,
-    ),
-    L(
-      `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule} 分档、门槛边界或申请日费率未核实的情形见 PD-328。`,
-      `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}See PD-328 for tier choice, threshold boundaries and application dates without a confirmed rate.`,
-    ),
-    ['PD-328'],
+    met,
+    noteFirst +
+      L(
+        `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule}${noteAfter}门槛按条例，达到即可；属哪一档要另核职业限制和行业例外。数额只核实了 ${values.from} 至 ${iePermitPayConfirmedThrough} 的申请，之后何时调整、调到多少尚未公布。`,
+        `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}${noteAfter}Under the Regulations, reaching the threshold is enough; the tier depends on occupation limits and sector exceptions, to be checked separately. The amounts are confirmed only for applications from ${values.from} to ${iePermitPayConfirmedThrough}; when they next change, and to what, has not been published.`,
+      ),
+    ['PD-328', ...(renewalOpen ? ['PD-725'] : [])],
   );
   const fee = p.fees.value;
   const term = data.termMonths;
@@ -318,8 +349,8 @@ export function workUpgrade(
       input.recordsConsistent === false ? undefined : input.recordsConsistent,
     ),
     L(
-      `核对护照、IRP、许可、工资单、Revenue 记录及最近 ${n.employerLetterMonths} 个月雇主信；ICT 清单及记录冲突见 PD-326。`,
-      `Check passport, IRP, permits, payslip, Revenue records and an employer letter within ${n.employerLetterMonths} months. See PD-326 for ICT and conflicting records.`,
+      `核对护照、IRP、许可、工资单、Revenue 记录及最近 ${n.employerLetterMonths} 个月雇主信。ISD 的材料清单没有列 ICT，各份记录对不上时怎样处理也没有写明。`,
+      `Check passport, IRP, permits, payslip, Revenue records and an employer letter within ${n.employerLetterMonths} months. ISD’s document list does not cover ICT permits or say what happens where the records conflict.`,
     ),
     ['PD-326'],
   );
@@ -348,8 +379,8 @@ export function workUpgrade(
     'B06',
     input.isdApproved,
     L(
-      `线上升级，通常每 ${renewal} 年续期。登记费见 B02；升级流程未另列考试、私保或固定个人收入门槛。`,
-      `Apply online. Renewal is generally every ${renewal} year(s). See B02 for registration fees. The upgrade procedure lists no separate test, private insurance or personal income threshold.`,
+      `线上升级，通常每 ${renewal} 年续期。登记费见「登记费及法定豁免」一项；升级流程未另列考试、私保或固定个人收入门槛。`,
+      `Apply online. Renewal is generally every ${renewal} year(s). See "Registration fee and statutory exemptions" for registration fees. The upgrade procedure lists no separate test, private insurance or personal income threshold.`,
     ),
     ['PD-326'],
     false,
@@ -409,11 +440,19 @@ export function wcatt(
     return;
   }
   // The details the clock names (PD-114, PD-460, PD-463) and the gap.
-  a.time(clock, ['WCATT-TIME'], [[
-    ...(clock.pendingDetails ?? []).filter((id) => ['PD-114', 'PD-460', 'PD-463'].includes(id)),
-    'PD-118',
-    'PD-321',
-  ]]);
+  a.time(
+    clock,
+    ['WCATT-TIME'],
+    [
+      [
+        ...(clock.pendingDetails ?? []).filter((id) =>
+          ['PD-114', 'PD-460', 'PD-463'].includes(id),
+        ),
+        'PD-118',
+        'PD-321',
+      ],
+    ],
+  );
   add(
     'B24',
     all(data.nonEea, inState, data.validPermissionWhileProcessing),

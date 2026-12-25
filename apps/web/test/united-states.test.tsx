@@ -449,6 +449,9 @@ test('naturalization with open requirements is pending and lists them with sourc
   expect(us.whatif.focusForRule('US-C03-ENGLISH', 'US-NATURALIZATION')).toBe(
     'english',
   );
+  expect(us.whatif.focusForRule('US-TIME-PARTY', 'US-NATURALIZATION')).toBe(
+    'date',
+  );
   expect(us.whatif.focusForRule('US-TIME-TRAVEL', 'US-TRAVEL')).toBe(
     'returnOn',
   );
@@ -571,9 +574,10 @@ test('the policy page lists every condition, United States sources only, under a
   const rules = us.policy.rules['us.current-law-2026-11'];
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
-  // Including the pending-I-485 condition (review96-1 #7) and the N-400
-  // edition reminder (task 259).
-  expect(ids).toHaveLength(110);
+  // Including the pending-I-485 condition (review96-1 #7), the N-400 edition
+  // reminder (task 259) and the years since leaving a party (task 271).
+  expect(ids).toHaveLength(111);
+  expect(ids).toContain('US-TIME-PARTY');
   expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-HOME-RESIDENCE-212E');
   expect(ids).toContain('US-HOME-RESIDENCE-212E-APPLICATION');
@@ -4522,6 +4526,24 @@ test('drafts and links without the travel document answer open and leave an earl
   expect(us.decodeDraft(answered('yes'))).toBeUndefined();
 });
 
+test('the gap summary asks about the travel document when only that is open (task 271)', () => {
+  const draft = spouseAdjustment({
+    unlawfulDeparture: { leftOn: '2026-08-13', qualifyingDays: 400 },
+  });
+  for (const [locale, question] of [
+    ['zh-CN', '请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可。'],
+    [
+      'en',
+      'Confirm whether you had an advance parole document or TPS travel authorization before leaving.',
+    ],
+  ] as const) {
+    const gap = gapRules(pathwayOf(draft, locale)).find(
+      ({ id }) => id === 'US-C40-IMMIGRATION-HISTORY',
+    )!;
+    expect(firstSentence(gap.explanation, locale)).toBe(question);
+  }
+});
+
 test('the departure and pending-travel hints give the travel document rule with its date, days and years (task 249)', () => {
   const {
     authorizedTravelCountsFrom: from,
@@ -4875,7 +4897,45 @@ test('the gap summary names what to confirm about a posting (task 267)', () => {
   expect(missing(conditional, 'en')).toMatch(
     /^Confirm that conditional residence .* federal government orders\.$/,
   );
+  // Without the card type, that comes first (task 271).
+  const untyped = { ...conditional, conditional: undefined };
+  expect(missing(untyped, 'zh-CN')).toMatch(
+    /^请先选择绿卡类型：.*I-751.*暂停计算。$/,
+  );
+  expect(missing(untyped, 'en')).toMatch(
+    /^Choose the green card type first: .*I-751.* during the posting\)\.$/,
+  );
 });
+
+test.each([
+  ['none', 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'a comparison past the ten years since leaving a party shows them as met (%s, task 271)',
+  (exception, status) => {
+    const draft: UsDraft = {
+      ...naturalizationDraft,
+      naturalization: {
+        party: { membership: 'former', endedOn: '2020-01-01', exception },
+      },
+    };
+    const on = (simulationDate: string) =>
+      pathwayOf(
+        us.whatif.apply(draft, {
+          ...us.whatif.initial(draft),
+          simulationDate,
+        }),
+      );
+    const years = (group: CountryPathway['checks']) =>
+      group.find(({ id }) => id === 'US-TIME-PARTY')?.status;
+    const before = pathwayOf(draft);
+    expect(years(before.checks)).toBe(status);
+    expect(
+      years(diffPathways(before, on('2030-01-01')).becameMet),
+    ).toBeUndefined();
+    expect(years(diffPathways(before, on('2030-01-02')).becameMet)).toBe('MET');
+  },
+);
 
 test.each([
   ['officialOrders', 'followingMonths 4', 'US-C22-RETURN-DOCUMENT'],

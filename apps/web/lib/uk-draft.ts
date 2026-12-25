@@ -7,6 +7,7 @@ import {
   sustainedActivityNames,
 } from '@uk-immigration/policy-data';
 import type { DraftReadMode } from './country-module';
+import { nationalityFromInput } from './country-names';
 import {
   type Draft,
   familyMaintenanceInputErrors,
@@ -52,6 +53,20 @@ function unansweredStep(draft: Draft) {
     return 9;
 }
 
+// Until task 240 Safari did not match a typed name such as 中国 and stored
+// the text itself. Text that matches no country is left for the field's error.
+function withNationalityCodes(draft: Draft): Draft {
+  const coded = (person: Draft['timeline']) => ({
+    ...person,
+    nationality: nationalityFromInput(person.nationality) ?? person.nationality,
+  });
+  return {
+    ...draft,
+    timeline: coded(draft.timeline),
+    ...(draft.principal && { principal: coded(draft.principal) }),
+  };
+}
+
 export function decodeUkDraft(
   value: unknown,
   mode: DraftReadMode = false,
@@ -90,10 +105,11 @@ export function decodeUkDraft(
   // A finished questionnaire is assessed on its simulation date.
   if (draft.completed && !validDate(draft.simulationDate)) return undefined;
   const step = draft.completed ? unansweredStep(draft) : undefined;
-  if (step === undefined) return draft;
+  const read = withNationalityCodes(draft);
+  if (step === undefined) return read;
   if (mode !== 'show-correction') return undefined;
   return {
-    ...draft,
+    ...read,
     completed: false,
     step,
     principalStep: undefined,

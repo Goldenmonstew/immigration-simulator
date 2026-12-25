@@ -1,3 +1,4 @@
+import { addMonths } from '../src/dates';
 import { describe, expect, test } from 'vitest';
 import {
   entrySuspensionDate,
@@ -16,6 +17,7 @@ import type {
   UsHumanitarianAnswers,
   UsMilitaryAnswers,
   UsNaturalizationAnswers,
+  UsPartyMembership,
   UsRequest,
   UsSupportAnswers,
   UsTravelAnswers,
@@ -869,6 +871,14 @@ test.each(cases)(
   },
 );
 
+test('a check cites each provision once', () => {
+  for (const request of cases.flatMap(({ met, other }) => [met, other]))
+    for (const { id, sources } of path(request).checks) {
+      const cited = sources.map(({ srcId, locator }) => `${srcId} ${locator}`);
+      expect(cited, id).toEqual([...new Set(cited)]);
+    }
+});
+
 describe('naturalization boundaries and pilot reuse', () => {
   test('same residence checks, one legacy date, all non-time findings still required', () => {
     const req = { ...n, permanentResident: '2022-03-01' };
@@ -976,22 +986,21 @@ describe('naturalization boundaries and pilot reuse', () => {
   });
 
   test('party lookback, Selective Service lookbacks and multiple DUI', () => {
-    expect(
-      condition(
-        withNatural({
-          party: { membership: 'former', ageEnded: 20, endedOn: '2016-11-22' },
-        }),
-        'C09-ATTACHMENT',
-      ).status,
-    ).toBe('MET');
-    expect(
-      condition(
-        withNatural({
-          party: { membership: 'former', ageEnded: 20, endedOn: '2016-11-23' },
-        }),
-        'C09-ATTACHMENT',
-      ).status,
-    ).toBe('NOT_MET');
+    // C09 is assessed on the filing date, the first day past the ten years.
+    for (const [endedOn, status, earliestDate] of [
+      ['2016-11-22', 'MET', '2026-11-23'],
+      ['2016-11-23', 'FUTURE', '2026-11-24'],
+    ] as const) {
+      const party = {
+        membership: 'former',
+        ageEnded: 20,
+        endedOn,
+        exception: 'none',
+      } as const;
+      const request = withNatural({ party });
+      expect(path(request)).toMatchObject({ status, earliestDate });
+      expect(condition(request, 'C09-ATTACHMENT').status).toBe('MET');
+    }
     const filing = {
       ...withNatural({ selectiveService: 'required-unregistered' }),
       dateOfBirth: '1997-11-23',
@@ -2143,8 +2152,8 @@ describe('admission, fees and pathway results', () => {
         'The 2026 table is confirmed only through 2026-12-31.',
       );
       expect(check.explanation).toContain('the 2027 table');
-      expect(check.sources.map(({ locator }) => locator)).toContain(
-        '8 CFR 106.1(f)(4), 106.2(b)(3)(ii), 106.3(a)(1)(ii)',
+      expect(check.sources.map(({ locator }) => locator)).toEqual(
+        expect.arrayContaining(['8 CFR 106.1(f)(4)', '8 CFR 106.3(a)(1)(ii)']),
       );
       return [check.status, condition(request, 'C44-N400').explanation];
     };
@@ -3333,11 +3342,25 @@ describe('review86-3 regressions', () => {
         approvalStatus: 'UNKNOWN',
       });
       expect(path(moved).approvalEarliestDate).toBeUndefined();
-      expect(condition(moved, 'C14-DISTRICT')).toMatchObject({
+      const district = condition(moved, 'C14-DISTRICT')!;
+      expect(district).toMatchObject({
         filingStatus: 'MET',
         status: 'UNKNOWN',
         pendingDetails: ['PD-096'],
       });
+      // The form instructions ask for the 3 months when filing, so the result
+      // also gives the day they are complete.
+      const complete = addMonths(moved.stateResidenceFrom!, 3);
+      expect(district.explanation).toContain(
+        'the Form N-400 instructions require them when you file',
+      );
+      expect(district.explanation).toContain(`file from ${complete}`);
+      expect(district.sources).toContainEqual(
+        expect.objectContaining({
+          srcId: 'SRC-082',
+          locator: 'N-400 Instructions p3, Early Filing',
+        }),
+      );
       const withInterview = (interviewOn: string) =>
         path({
           ...moved,
@@ -5627,6 +5650,110 @@ test('consular family fees and optional employment premium processing', () => {
   expect(condition(m, 'C44-N336').explanation).toContain('USD 0');
 });
 
+// The limit on functionaries is for naturalization (8 CFR 313.3(c)(2)). INA
+// 212(a)(3)(D)(ii) has none.
+test.each(['law', 'necessities'] as const)(
+  'a party position does not matter for a green card with %s chosen',
+  (exception) => {
+    for (const process of ['adjustment', 'consular'] as const)
+      for (const functionary of [true, undefined])
+        expect(
+          condition(
+            withAdmission({
+              process,
+              party: { membership: 'current', exception, functionary },
+            }),
+            'C39-SECURITY',
+          ).status,
+        ).toBe('MET');
+  },
+);
+
+// The exceptions in INA 212(a)(3)(D)(ii) stand apart from the waivers in (iv)
+// and, for refugees and asylees, in INA 209(c).
+test('a refused waiver settles party membership only once the exception is answered', () => {
+  const members: UsPartyMembership[] = [
+    { membership: 'current' },
+    // Within the years since leaving, then past them but a security threat.
+    {
+      membership: 'former',
+      endedOn: '2025-01-01',
+      ageEnded: 30,
+      rulingParty: true,
+      noSecurityThreat: true,
+    },
+    {
+      membership: 'former',
+      endedOn: '2015-01-01',
+      ageEnded: 30,
+      rulingParty: true,
+      noSecurityThreat: false,
+    },
+  ];
+  for (const process of ['adjustment', 'consular'] as const)
+    for (const member of members)
+      for (const [exception, status] of [
+        [undefined, 'UNKNOWN'],
+        ['none', 'NOT_MET'],
+        ['unknowing', 'NOT_MET'],
+        ['involuntary', 'MET'],
+      ] as const)
+        expect(
+          condition(
+            withAdmission({
+              process,
+              decisionOn: '2026-12-10',
+              party: { ...member, exception, waiver: 'barred' },
+            }),
+            'C39-SECURITY',
+          ).status,
+          `${process} ${JSON.stringify(member)} ${exception}`,
+        ).toBe(status);
+  for (const [exception, waiver, status, filingStatus] of [
+    [undefined, 'not-needed', 'UNKNOWN', 'UNKNOWN'],
+    [undefined, 'barred', 'UNKNOWN', 'UNKNOWN'],
+    [undefined, 'pending', 'UNKNOWN', 'MET'],
+    [undefined, 'cleared', 'MET', 'MET'],
+    ['none', 'not-needed', 'NOT_MET', 'NOT_MET'],
+    ['none', 'cleared', 'MET', 'MET'],
+  ] as const)
+    expect(
+      condition(
+        {
+          ...h,
+          humanitarian: { ...human, waiver },
+          admission: {
+            ...admission,
+            party: { membership: 'current', exception, waiver: 'barred' },
+          },
+        },
+        'C39-SECURITY',
+      ),
+      `${exception} ${waiver}`,
+    ).toMatchObject({ status, filingStatus });
+});
+
+test('renewal of an expiring card depends on its type', () => {
+  const replacement = (
+    conditional: UsFullRequest['conditional'],
+    simulationDate: string,
+  ) =>
+    condition(
+      {
+        ...t,
+        conditional,
+        simulationDate,
+        travel: { ...travel, cardExpiresOn: '2027-05-23' },
+      },
+      'C19-REPLACEMENT',
+    ).status;
+  // Six months before the card expires is 2026-11-23.
+  expect(replacement('none', '2026-11-23')).toBe('NOT_MET');
+  expect(replacement('marriage', '2026-11-23')).toBe('MET');
+  expect(replacement(undefined, '2026-11-23')).toBe('UNKNOWN');
+  expect(replacement(undefined, '2026-11-22')).toBe('MET');
+});
+
 test('replacement applies within six months and when the card is lost', () => {
   const expiry = { ...t, travel: { ...travel, cardExpiresOn: '2027-05-23' } };
   expect(
@@ -5905,14 +6032,16 @@ describe('review86-14 regressions', () => {
     expect(condition(request, 'C05-N648').applicable).toBe(false);
     expect(condition(request, 'C13-MARITAL-UNION').status).toBe('MET');
     const birth = '2007-05-01';
-    for (const [endedOn, status] of [
-      ['2023-04-30', 'MET'],
-      ['2023-05-01', 'NOT_MET'],
+    for (const [endedOn, earliestDate] of [
+      ['2023-04-30', '2026-11-23'],
+      ['2023-05-01', '2033-05-02'],
     ] as const) {
-      const former = withNatural({ party: { membership: 'former', endedOn } });
-      expect(
-        condition({ ...former, dateOfBirth: birth }, 'C09-ATTACHMENT').status,
-      ).toBe(status);
+      const former = withNatural({
+        party: { membership: 'former', endedOn, exception: 'none' },
+      });
+      expect(path({ ...former, dateOfBirth: birth }).earliestDate).toBe(
+        earliestDate,
+      );
     }
   });
 
@@ -10908,6 +11037,54 @@ describe('task 249 leaving with advance parole or TPS travel authorization', () 
     });
   });
 
+  // The gap list shows the first sentence only, so the question leads there
+  // when its answer is all the check waits for (task 271).
+  test('the document question comes first when nothing else is open', () => {
+    const early = { ...long, leftOn: '2026-08-13' };
+    const consular = {
+      process: 'consular',
+      decisionOn: '2026-12-20',
+    } as const;
+    const returning = (unlawfulDeparture: Departure): UsFullRequest => ({
+      ...t,
+      trips: [{ departed: '2026-01-01', returned: '2026-11-01' }],
+      travel: {
+        ...travel,
+        admissionTriggers: 'triggered',
+        admission: { ...admission, unlawfulDeparture },
+      },
+    });
+    const first = (request: UsFullRequest) => {
+      expect(condition(request, history).status).toBe('UNKNOWN');
+      return explanations(request).map((text) => text.split(/。|\. /)[0]);
+    };
+    const question = [
+      '请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可',
+      'Confirm whether you had an advance parole document or TPS travel authorization before leaving',
+    ];
+    for (const request of [
+      left(early),
+      left(early, consular),
+      returning(early),
+      {
+        ...h,
+        humanitarian: { ...human, waiver: 'not-needed' },
+        admission: { ...admission, unlawfulDeparture: early },
+      } as UsFullRequest,
+    ])
+      expect(first(request), request.pathway).toEqual(question);
+    // Something else is open too, so the text stays as it was.
+    for (const request of [
+      left(early, { immigrationFraud: undefined }),
+      left({ leftOn: '2026-08-13', qualifyingDays: 200 }),
+      left(early, { immigrationWaiver: 'pending' }),
+    ])
+      expect(first(request)).toEqual([
+        '按申请类别核对适用的移民史事由',
+        'Check the immigration-history grounds that apply to this category',
+      ]);
+  });
+
   test('the result explains the document rule and cites it only when it matters', () => {
     const early = { ...long, leftOn: '2026-08-13' };
     for (const [departure, zh, en] of [
@@ -11400,7 +11577,10 @@ describe('returning on U.S. government orders (task 267)', () => {
     ['marriage', undefined, 'UNKNOWN'],
     ['marriage', true, 'MET'],
     ['none', false, 'MET'],
-    [undefined, false, 'MET'],
+    // A card whose type is not given may be conditional.
+    [undefined, false, 'UNKNOWN'],
+    [undefined, undefined, 'UNKNOWN'],
+    [undefined, true, 'MET'],
   ] as const)(
     'a %s green card valid on return %s, after a year on orders, is %s',
     (conditional, documentValidAtReturn, status) => {
@@ -11763,7 +11943,7 @@ describe('orders abroad suspend the joint I-751 period (task 268)', () => {
     ];
   };
 
-  test('a joint petition on time gets the general note, others do not', () => {
+  test('every petition gets the general note unless the filing period lists the items', () => {
     const shown = [true, true, true];
     for (const on of [opens, closes])
       expect(general(late(on, { overseasOrders: undefined }))).toEqual(shown);
@@ -11775,8 +11955,20 @@ describe('orders abroad suspend the joint I-751 period (task 268)', () => {
       { finalRemovalOrder: true },
     ])
       expect(general(late(closes, answers))).toEqual(shown);
-    for (const filing of ['divorce', 'separate-child', undefined] as const)
-      expect(general(late(closes, { filing }))).toEqual([false, false, false]);
+    expect(general({ ...conditions, conditions: undefined })).toEqual(shown);
+    // I-751 Instructions p5 (SRC-297) name everyone who lives abroad on orders.
+    for (const filing of [
+      undefined,
+      'separate-child',
+      'death',
+      'divorce',
+      'abuse',
+      'hardship',
+    ] as const)
+      for (const waiverBasis of [undefined, 'cleared'] as const)
+        expect(general(late(closes, { filing, waiverBasis })), filing).toEqual(
+          shown,
+        );
   });
 });
 

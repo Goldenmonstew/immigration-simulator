@@ -1356,8 +1356,11 @@ function assessJapanPrOnDate(
       : e.filer === 'other'
         ? false
         : undefined;
+  // Also when only the projected date falls under the new list.
   const documentsFrom = v.filingDocuments.value.from;
-  const documentsListed = date >= documentsFrom;
+  const documentsListed =
+    date >= documentsFrom ||
+    (projectedPilot.earliestDate ?? '') >= documentsFrom;
   p(
     'filing-documents',
     '窗口递交人与材料',

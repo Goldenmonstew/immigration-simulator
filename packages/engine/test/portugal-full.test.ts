@@ -1274,9 +1274,57 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
     );
     statuses(
       A,
-      { pendingApplication, nationality: { crime: { ...crime, years: 2.99 } } },
+      { pendingApplication, nationality: { crime: { ...crime, years: 1 } } },
       { A14: 'MET' },
     );
+  });
+
+  // SRC-121 art. 13(1), p12: five years from the final judgment, a date the
+  // questionnaire does not ask for (PD-703).
+  test('a sentence over a year short of the bar leaves an old application suspended (task 273)', () => {
+    const pendingApplication = '2026-05-18';
+    const crime: PtNationalityCrime = {
+      record: 'conviction',
+      final: true,
+      imprisonment: true,
+      punishableInPortugal: true,
+    };
+    const assessed = (id: 'naturalisation' | 'partner', years: number) => {
+      const answers = { nationality: { crime: { ...crime, years } } };
+      return id === 'partner'
+        ? condition(G, 'G03-CRIME', {
+            ...answers,
+            partner: { ...partner, pendingApplication },
+          })
+        : condition(A, 'A14', { ...answers, pendingApplication });
+    };
+    for (const id of ['naturalisation', 'partner'] as const) {
+      for (const years of [1.01, 2.99]) {
+        const check = assessed(id, years);
+        expect(check).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-382', 'PD-703'],
+        });
+        expect(check.explanation).toMatch(
+          /^With prison sentences [^.]* suspended until 5 years after the judgment became final/,
+        );
+        expect(check.sources).toContainEqual({
+          srcId: 'SRC-121',
+          locator: 'Lei 37/81 art. 13(1), p12',
+        });
+      }
+      const short = assessed(id, 1);
+      expect(short.status).toBe('MET');
+      expect(short.explanation).not.toContain('suspended until');
+      expect(assessed(id, 3).status).toBe('NOT_MET');
+    }
+    // No longer all met.
+    expect(
+      pathway(A, {
+        pendingApplication,
+        nationality: { ...nationality, crime: { ...crime, years: 2 } },
+      }).status,
+    ).not.toBe('MET');
   });
 
   test('an old application cannot borrow the current-law time result', () => {
@@ -2104,6 +2152,17 @@ describe('D · investment residence', () => {
     const told = condition(D, 'D06B', request('2026-11-24', research));
     expect(told.status).toBe('NOT_MET');
     expect(told.explanation).toContain('not in force');
+    // Said as of the date the rules were last checked (task 273).
+    expect(told.explanation).toContain(
+      `published by ${portugalFull2026_11.asOf}`,
+    );
+    expect(
+      condition(
+        D,
+        'D06D',
+        request('2026-12-22', { ...fund, portugalShare: 0.6 }),
+      ).explanation,
+    ).toContain('set up to capitalise companies');
     expect(told.explanation).toContain('filed after 2027-05-01');
     expect(told.explanation).toContain('EUR 250000');
     expect(told.explanation).toContain('EUR 200000');
@@ -2124,6 +2183,185 @@ describe('D · investment residence', () => {
           result({ ...request(date, option), locale: 'zh-CN' }),
           result(request(date, option)),
         );
+  });
+
+  test('converting gives the reasons of the permanent-residence conditions (task 273)', () => {
+    const convert = (patch: Partial<PtFullRequest>) =>
+      condition(D, 'D10', {
+        simulationDate: '2026-12-24',
+        permits: [
+          { kind: 'golden-visa', from: '2019-01-10', to: '2025-06-30' },
+          { kind: 'golden-visa', from: '2026-08-01' },
+        ],
+        residence,
+        investment: { operation: 'convert' },
+        ...patch,
+      });
+    // The renewal between the cards: unanswered, answered no.
+    const answers = [undefined, false].map((processedBetweenCards) => {
+      const check = convert({ renewal: { processedBetweenCards } });
+      expect(check.status).not.toBe('MET');
+      expect(check.explanation).not.toContain('pathway');
+      return check;
+    });
+    expect(answers[0].explanation).toContain(
+      'whether the renewal was being processed the whole time between your cards',
+    );
+    // The result page quotes only the first sentence under what is missing.
+    expect(answers[1].explanation).toMatch(
+      /^After your card ended on 2025-06-30 [^.]* the years start again on 2026-08-01\./,
+    );
+    expect(answers[1].explanation).toContain('2031-08-02');
+    const missing = convert({
+      permits: [{ kind: 'golden-visa', from: '2019-01-10' }],
+      residence: { ...residence, language: { kind: 'none' } },
+    });
+    expect(missing.status).toBe('NOT_MET');
+    expect(missing.explanation).toMatch(
+      /^Conditions for permanent residence not met: Evidence of basic Portuguese\./,
+    );
+    expect(
+      convert({ permits: [{ kind: 'golden-visa', from: '2019-01-10' }] }),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining('are met'),
+    });
+    expect(
+      convert({ permits: [{ kind: 'temporary', from: '2019-01-10' }] })
+        .explanation,
+    ).toContain('no golden visa card');
+  });
+
+  test('the years go past the date on the card unless the investment is given up (task 273)', () => {
+    const run = (patch: Partial<PtFullRequest> = {}) => {
+      const request = {
+        simulationDate: '2026-11-01',
+        permits: [
+          { kind: 'golden-visa', from: '2023-01-10', to: '2025-01-09' },
+          { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
+        ],
+        ...patch,
+      } satisfies Partial<PtFullRequest>;
+      return {
+        renewal: pathway(D, request).status,
+        years: condition(B, 'B01', request).explanation,
+        assumed: [A, B, C].map((id) => pathway(id, request).assumptions.at(-1)),
+      };
+    };
+    const renewed = 'it is taken as renewed on time. ';
+    // Still to be confirmed; or conditions that can still be put right.
+    for (const [open, note] of [
+      [run(), 'This depends on the renewal of the golden visa being granted.'],
+      ...[
+        { residence: { ...residence, accommodation: 'none' as const } },
+        { residence: { ...residence, healthCoverage: 'none' as const } },
+        { simulationDate: '2026-12-24' },
+      ].map(
+        (patch) =>
+          [
+            run(patch),
+            'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+          ] as const,
+      ),
+    ] as const) {
+      expect(open.renewal).toBe(
+        note.startsWith('Some') ? 'NOT_MET' : 'UNKNOWN',
+      );
+      expect(open.years).toContain('2028-01-11');
+      for (const text of open.assumed) expect(text).toContain(renewed + note);
+    }
+    // Given up, as answered or as found on review, even next to those.
+    for (const patch of [
+      { investment: { maintenance: 'ended' as const } },
+      { investment: { investmentReview: 'barred' as const } },
+      {
+        simulationDate: '2026-12-24',
+        investment: { maintenance: 'ended' as const },
+      },
+    ]) {
+      const ended = run(patch);
+      expect(ended.renewal).toBe('NOT_MET');
+      expect(ended.years).not.toMatch(/2028-01-11|It could be as early/);
+      for (const text of ended.assumed) {
+        expect(text).toContain(
+          'investment has not been kept, so the card is not taken as renewed and counts only to the date on it (2027-01-09)',
+        );
+        expect(text).not.toContain(renewed);
+      }
+    }
+    // The stays are past making up: that comes first, whatever else is open.
+    const away = run({
+      residence: { ...residence, accommodation: 'none' },
+      trips: [{ departed: '2025-02-01', returned: '2026-12-28' }],
+    });
+    expect(away.years).not.toContain('2028-01-11');
+    for (const text of away.assumed)
+      expect(text).toContain('can no longer be met by the date on the card');
+  });
+
+  test('the renewal reads when it was filed (task 273)', () => {
+    const request = {
+      simulationDate: '2026-12-20',
+      permits: [
+        { kind: 'golden-visa' as const, from: '2024-01-23', to: '2026-12-31' },
+      ],
+      residence: resources,
+      investment: {
+        operation: 'renew' as const,
+        holder: 'investor' as const,
+        maintenance: 'maintained' as const,
+        documentsReady: true,
+      },
+      renewal,
+    };
+    // Renewal is applied for by 2026-12-01.
+    statuses(D, request, { 'D07-WINDOW': 'NOT_MET', 'D07-STAY': 'MET' });
+    expect(pathway(D, request).status).toBe('NOT_MET');
+    for (const filed of [
+      { filedOn: '2026-11-10' },
+      { receiptIssuedOn: '2026-11-10' },
+      { paymentProofIssuedOn: '2026-11-10' },
+      // A receipt that came later does not undo the filing.
+      { filedOn: '2026-11-10', receiptIssuedOn: '2026-12-15' },
+    ]) {
+      const answered = { ...request, renewal: { ...renewal, ...filed } };
+      statuses(D, answered, { 'D07-WINDOW': 'MET', 'D07-STAY': 'MET' });
+      expect(pathway(D, answered).status).toBe('MET');
+      expect(condition(D, 'D07-WINDOW', answered).explanation).toMatch(
+        /^By the date you entered \(2026-11-10\), the renewal was filed within its period/,
+      );
+    }
+  });
+
+  test('converting names what its date assumes (task 273)', () => {
+    const convert = (patch: Partial<PtFullRequest> = {}) =>
+      pathway(D, {
+        locale: 'zh-CN',
+        simulationDate: '2026-12-24',
+        permits: [
+          { kind: 'golden-visa', from: '2024-03-01', to: '2026-02-28' },
+          { kind: 'golden-visa', from: '2026-03-01', to: '2028-02-29' },
+        ],
+        residence,
+        investment: { operation: 'convert' },
+        ...patch,
+      });
+    expect(convert()).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2029-03-02',
+      assumptions: [
+        expect.stringContaining(
+          '最后一张许可的卡面到期日（2028-02-29）之后按按时续期推算。这以黄金签证续期获准为前提。',
+        ),
+      ],
+    });
+    // Replacing a permanent card gives no date.
+    expect(
+      convert({
+        permits: [{ kind: 'ari-permanent', from: '2024-03-01' }],
+        investment: { operation: 'replace-permanent' },
+      }).assumptions,
+    ).toEqual([]);
   });
 
   test('legacy old/current dates and official transition outcomes', () => {
@@ -4226,6 +4464,39 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
         expect.objectContaining({ srcId: 'SRC-820' }),
       ]),
     });
+  });
+
+  test('a declaration is made on the day the Central Registry receives it (task 273)', () => {
+    const cited = (rule: 'G01' | 'G02', simulationDate: string) => {
+      const { explanation, sources } = condition(G, rule, {
+        simulationDate,
+        partner: {
+          ...partner,
+          kind: rule === 'G01' ? 'marriage' : 'civil-partnership',
+        },
+      });
+      expect(explanation).toContain('receives it');
+      return sources.map(({ srcId, locator }) => `${srcId} ${locator}`);
+    };
+    const [republished, amended] = [
+      'SRC-470 art. 32(3), p45',
+      'SRC-820 RNP art. 32(4), p15',
+    ];
+    for (const rule of ['G01', 'G02'] as const) {
+      expect(cited(rule, before)).toContain(republished);
+      expect(cited(rule, from)).toContain(amended);
+    }
+  });
+
+  test('the note on a serious conviction keeps its sentences apart', () => {
+    const { explanation } = condition(A, 'A07', {
+      simulationDate: from,
+      nationality: {
+        ...nationality,
+        crime: { record: 'conviction', years: 4 },
+      },
+    });
+    expect(explanation).toContain('can be challenged. Above the threshold');
   });
 
   test('effective links follow the listed criteria, with the exception kept', () => {

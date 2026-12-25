@@ -13,9 +13,9 @@ export const ptFormZh = {
   'pt.form.scope': '要评估的路径（可多选）',
   'pt.form.routeError': '请至少选择一条路径。',
   'pt.form.required': '请填写这一项。',
-  'pt.form.listRequired': '请添加记录，或点「没有记录」确认没有。',
+  'pt.form.listRequired': '请添加记录，或点「确认没有记录」。',
   'pt.form.add': '添加',
-  'pt.form.noRecords': '没有记录',
+  'pt.form.noRecords': '确认没有记录',
   'pt.form.resetRecords': '撤销「没有记录」',
   'pt.form.emptyConfirmed': '已确认没有记录。',
   'pt.form.multiHint': '可多选；都不适用请留空。',
@@ -82,7 +82,7 @@ export const ptFormZh = {
   'pt.hint.birthDate':
     '用于入籍的成年条件、自由流动后代的年龄和证明费用。可留空。',
   'pt.hint.permits':
-    '每张证件填一行，按时续期的接着填下一张；拿到许可前持居留签证的期间也可以填。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
+    '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
   'pt.hint.permitTo': '仍有效可留空；黄金签证请填卡上的到期日。',
   'pt.hint.trips':
     '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。',
@@ -96,6 +96,8 @@ export const ptFormZh = {
     'AIMA 签发的续期缴费凭证（DL 85-B/2025 art. 2(2)），与上面的续期回执分开填。卡在 {expiredFrom} 至 {expiredUntil} 之间到期的，凭证自签发起有固定有效期；其他卡的凭证效力待确认（PD-442）。',
   'pt.hint.statelessRecognitionBasis':
     '{statelessProcedureFrom} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（PD-440）。',
+  'pt.hint.crimeYears':
+    '多次判刑的填最长的一次。旧国籍法（{lawInForce} 前递交、施行时仍在审的申请）按单独或合计的刑期决定是否中止程序（art. 13(1)）：每次都不超过 {suspensionYears} 年的，请填合计。',
   'pt.hint.familyNotAttributable':
     '{familyRenewalFrom} 起开始的家庭团聚续期须证明 art. 101 的条件（Lei 61/2025 修订），除非未满足的原因不可归责于家属。这里问 AIMA 是否已认可这一例外（PD-441）。',
   'pt.hint.familyRefugeeSponsor':
@@ -114,7 +116,7 @@ export const ptFormZh = {
     '只填已获认可的派遣，日期须与第 2 步出境记录中的同一趟一致。',
   'pt.hint.regularizedOn': '法律要求自首次入境起在法定天数内办理。',
   'pt.hint.investmentKind':
-    '{ariFiledAfter} 之后递交的，条件可能改变：议会已通过的 2027 年预算法把科研降到 EUR {ariResearch}，基金投向葡萄牙公司的比例提到 {ariFundShare}，并新增社会设施（EUR {ariSocial}，准备投这一类的先留空）。它还没有签署公布，不是现行法律（PD-584）。',
+    '{ariFiledAfter} 之后递交的，条件可能改变：议会已通过的 2027 年预算法把科研降到 EUR {ariResearch}，基金须用于企业资本化、投向葡萄牙公司的比例提到 {ariFundShare}，并新增社会设施（EUR {ariSocial}，准备投这一类的先留空）。截至 {ariCheckedOn} 它还没有签署公布，不是现行法律（PD-584）。',
   'pt.hint.filedOn': '尚未递交请留空，按模拟日期评估。',
   'pt.hint.receiptIssuedOn':
     '最近一张临时居留卡已经到期、AIMA 还没有决定续期的填写。没有申请续期、续期已有决定或许可已被注销的留空。AIMA 说明续期办理期间居留卡在葡萄牙境内继续有效，这段时间算不算居留年限待确认（PD-433）。',
@@ -124,9 +126,10 @@ export const ptFormZh = {
   'pt.hint.permanentRightAcquiredOn': '尚未取得请留空。',
   'pt.hint.applicant': '留空时按所选国籍推定。',
   'pt.hint.absences':
-    '留空时使用第 2 步的出境记录；确认没有离境可点「没有记录」。',
+    '留空时使用第 2 步的出境记录；没有离境可点「确认没有记录」。',
   'pt.hint.partnerPortugueseSince': '出生即为葡籍可填对方出生日期。',
-  'pt.hint.partnerPending': '尚未递交请留空，按模拟日期评估。',
+  'pt.hint.partnerPending':
+    '法律以中央登记处（Conservatória dos Registos Centrais）收到之日为作出声明之日。在领馆或其他登记处递交的，收到日会更晚，请填收到日。尚未递交请留空，按模拟日期评估。',
   'pt.hint.declarationReadAloud':
     '自 {nationalityRegulationFrom} 起，声明要当着登记机关（IRN）、领馆或其指定机构人员的面朗读，才算作出。因残障或疾病依法不必朗读、并已在声明中写明原因的，选“是”。',
   'pt.hint.incomeBeforeFilingEur':
@@ -390,7 +393,7 @@ export const ptFormZh = {
   'pt.field.courtDecisionFinal':
     '是否已有葡萄牙法院认定事实伴侣关系的确定判决（transitada em julgado）',
   'pt.field.partnerStatementDate': '葡籍伴侣声明的日期',
-  'pt.field.partnerPending': '已递交声明的日期',
+  'pt.field.partnerPending': '中央登记处收到声明的日期',
   'pt.field.effectiveLinksEvidence': '是否有与葡萄牙社会实际联系的证明',
   'pt.field.commonPortugueseChild': '是否有共同的葡籍子女',
   'pt.field.connectionReview': '关于实际联系的正式结论',
@@ -625,11 +628,11 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.routeError': 'Choose at least one route.',
   'pt.form.required': 'Answer this question.',
   'pt.form.listRequired':
-    'Add a record, or select “No records” to confirm there are none.',
+    'Add a record, or select “Confirm there are none”.',
   'pt.form.add': 'Add',
-  'pt.form.noRecords': 'No records',
-  'pt.form.resetRecords': 'Undo “No records”',
-  'pt.form.emptyConfirmed': 'Confirmed: no records.',
+  'pt.form.noRecords': 'Confirm there are none',
+  'pt.form.resetRecords': 'Undo “none”',
+  'pt.form.emptyConfirmed': 'Confirmed: none.',
   'pt.form.multiHint': 'Choose any that apply; leave blank if none do.',
   'pt.error.date': 'Enter a valid date.',
   'pt.error.order': 'This date cannot be before the start date.',
@@ -700,7 +703,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.birthDate':
     'Used for adulthood in naturalisation, the age of free-movement descendants and certificate charges. Optional.',
   'pt.hint.permits':
-    'Add a row for each permit, then the next one if renewed on time. You can also add time on a residence visa before your first permit. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
+    'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date. You can also add time on a residence visa before your first permit. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
   'pt.hint.permitTo':
     'Leave blank if still valid. For a golden visa, enter the expiry on the card.',
   'pt.hint.trips':
@@ -717,6 +720,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'AIMA’s renewal payment proof (DL 85-B/2025 art. 2(2)), entered apart from the renewal receipt above. For a card that ended between {expiredFrom} and {expiredUntil} the proof is valid for a set time from issue; for other cards its effect is pending (PD-442).',
   'pt.hint.statelessRecognitionBasis':
     'From {statelessProcedureFrom} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (PD-440).',
+  'pt.hint.crimeYears':
+    'With several sentences, enter the longest. Under the earlier nationality law (applications made before {lawInForce} and still pending then), sentences count alone or together towards suspending the procedure (article 13(1)): if none is over {suspensionYears} year, enter the total.',
   'pt.hint.familyNotAttributable':
     'A family reunification renewal started from {familyRenewalFrom} must show the art. 101 conditions (as amended by Lei 61/2025), unless the shortfall has a cause not attributable to the family. This asks whether AIMA has accepted that exception (PD-441).',
   'pt.hint.familyRefugeeSponsor':
@@ -738,7 +743,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.regularizedOn':
     'The law requires regularisation within a set number of days of first entry.',
   'pt.hint.investmentKind':
-    'Conditions may change for applications filed after {ariFiledAfter}. The 2027 budget passed by parliament lowers research to EUR {ariResearch}, raises the share funds put into Portuguese companies to {ariFundShare} and adds social facilities (EUR {ariSocial}; leave this blank if you plan that one). It has not been signed or published, so it is not in force (PD-584).',
+    'Conditions may change for applications filed after {ariFiledAfter}. The 2027 budget passed by parliament lowers research to EUR {ariResearch}, requires funds set up to capitalise companies, raises the share they put into Portuguese companies to {ariFundShare} and adds social facilities (EUR {ariSocial}; leave this blank if you plan that one). It had not been signed or published by {ariCheckedOn}, so it is not in force (PD-584).',
   'pt.hint.filedOn':
     'Leave blank if you have not applied; the simulation date is used.',
   'pt.hint.receiptIssuedOn':
@@ -750,11 +755,11 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.permanentRightAcquiredOn': 'Leave blank if not yet acquired.',
   'pt.hint.applicant': 'If blank, it is inferred from your nationality.',
   'pt.hint.absences':
-    'If blank, the trips from step 2 are used. Select “No records” to confirm there were none.',
+    'If blank, the trips from step 2 are used. If there were none, select “Confirm there are none”.',
   'pt.hint.partnerPortugueseSince':
     'If Portuguese from birth, enter their date of birth.',
   'pt.hint.partnerPending':
-    'Leave blank if you have not applied; the simulation date is used.',
+    'By law the declaration is made on the day the Central Registry Office (Conservatória dos Registos Centrais) receives it. If you filed at a consulate or another registry, it arrives later, so enter that day. Leave blank if you have not applied; the simulation date is used.',
   'pt.hint.declarationReadAloud':
     'From {nationalityRegulationFrom} the declaration counts as made only once you read it aloud before staff of the registry (IRN), a consulate or another body they designate. Choose “Yes” if a disability or illness excuses you by law and the declaration states the reason.',
   'pt.hint.incomeBeforeFilingEur':
@@ -1064,7 +1069,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.courtDecisionFinal':
     'Final decision of a Portuguese court recognising the partnership (transitada em julgado)',
   'pt.field.partnerStatementDate': 'Date of the Portuguese partner’s statement',
-  'pt.field.partnerPending': 'Date the declaration was made',
+  'pt.field.partnerPending':
+    'Date the Central Registry received the declaration',
   'pt.field.effectiveLinksEvidence':
     'Evidence of effective links to the Portuguese community',
   'pt.field.commonPortugueseChild': 'A Portuguese child together',

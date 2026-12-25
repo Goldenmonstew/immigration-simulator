@@ -623,8 +623,8 @@ describe('ES-DEPENDANT-PATHWAY: age 25 with other pending details', () => {
       expect(rule.pendingDetails).toEqual(['PD-060', 'PD-651']);
       expect(rule.explanation).toContain(
         locale === 'en'
-          ? 'if the age on the application date applies, the safeguards in p30 and the government response to Recommendation 8 (SRC-813) have not been published either (PD-651)'
-          : '按申请日年龄判断时，p30 与 SRC-813 对 Recommendation 8 的回应所说的保障范围也未公布（PD-651）',
+          ? 'if the age on the application date applies, the safeguards on page 30 of the government response to the consultation (CP 1707) and in the government response to Recommendation 8 of the Home Affairs Committee report (HC 801) have not been published either (PD-651)'
+          : '按申请日年龄判断时，政府对咨询的回应（CP 1707）第 30 页和对内政委员会报告 Recommendation 8 的回应（HC 801）所说的保障范围也未公布（PD-651）',
       );
     },
   );

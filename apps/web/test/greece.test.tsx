@@ -219,6 +219,93 @@ test('decoding rejects malformed drafts and reopens incomplete result links', ()
   expect(decodeGreeceDraft(inProgress)).toEqual(inProgress);
 });
 
+test('the permit list says when a golden visa counts only to its date (task 273)', () => {
+  const draft = { ...longTermDraft(), completed: false, step: 1 };
+  for (const [locale, text] of [
+    ['zh-CN', '国家签证和续期无望的黄金签证只算到到期日。'],
+    [
+      'en',
+      'a national visa, or a golden visa that can no longer be renewed, counts only up to its date.',
+    ],
+  ] as const)
+    expect(
+      render(
+        GreeceSimulatePage().props.children({
+          draft,
+          errors: {},
+          update: () => {},
+        }),
+        locale,
+      ),
+    ).toContain(text);
+});
+
+test('an unfinished draft is refused only for answers that cannot be read (task 273)', () => {
+  const storage = new Map<string, string>();
+  vi.stubGlobal('localStorage', {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  const unfinished = (patch: object): GreeceDraft => ({
+    ...longTermDraft(),
+    completed: false,
+    step: 1,
+    ...patch,
+  });
+  const stored = (draft: GreeceDraft) => {
+    storage.set('gr-immigration-draft-v1', JSON.stringify(draft));
+    return draftStorage(gr);
+  };
+  const investor = {
+    pathways: ['GR-GOLDEN-VISA'],
+    goldenVisa: { stage: 'initial' },
+  };
+  for (const patch of [
+    { ...investor, birthDate: 'x' },
+    { permits: [null] },
+    { trips: ['x'] },
+    { passport: { issuedOn: 5 } },
+    { nationality: { incomeYears: [null] }, pathways: ['GR-NATIONALITY'] },
+    // Not a list: with a golden visa chosen, its step runs the engine on them.
+    {
+      ...investor,
+      nationality: { incomeYears: 5 },
+      pathways: ['GR-NATIONALITY', 'GR-GOLDEN-VISA'],
+    },
+    {
+      ...investor,
+      blueCardMobility: { priorMemberPeriods: {} },
+      pathways: ['GR-LONG-TERM', 'GR-GOLDEN-VISA'],
+    },
+  ]) {
+    const draft = unfinished(patch);
+    expect(decodeGreeceDraft(draft), JSON.stringify(patch)).toBeUndefined();
+    expect(decodeDraft(gr, rawGreekShare(draft))).toBeUndefined();
+    // Nor is it reopened for correction once finished.
+    for (const completed of [false, true])
+      expect(stored({ ...draft, completed })).toMatchObject({
+        draft: undefined,
+        available: true,
+        rejected: true,
+      });
+  }
+  // What a step would ask to correct stays for the user to correct there.
+  for (const patch of [
+    { permits: [{}] },
+    { permits: [{ kind: 'regular', from: '2025-01-01', to: '2024-12-31' }] },
+    { ...investor, birthDate: '2027-01-01' },
+    { step: 2, passport: { blankPages: -1 } },
+  ]) {
+    const draft = unfinished(patch);
+    expect(decodeGreeceDraft(draft), JSON.stringify(patch)).toEqual(draft);
+    // Read back at the step to correct.
+    const read = stored(draft).draft!;
+    expect(read).toEqual({ ...draft, step: read.step });
+    expect(gr.validateStep(read)).not.toEqual({});
+  }
+});
+
 test('each step validates its answers with Chinese and English messages', () => {
   const blank = { ...createGreeceDraft(), simulationDate: '' };
   expect(gr.validateStep(blank)).toEqual({

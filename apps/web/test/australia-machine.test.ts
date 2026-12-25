@@ -1234,14 +1234,18 @@ test('the nomination list is confirmed empty, filled by stream and cleared back'
   }
   expect(t('au.option.nomination-approved')).toBe('已获批准');
   expect(t('au.option.nomination-approved', 'en')).toBe('Approved');
-  // The section hint names the button the list shows.
-  for (const locale of ['zh-CN', 'en'] as const)
+  // The section hint names the button the list shows, as does the visitor
+  // visa hint for the trips list.
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const button = t('au.form.noRecords', locale);
     expect(
       machine
         .steps(base, locale, today)
         .find(({ step }) => step === 2)
         ?.sections.find(({ id }) => id === 'nominations')?.hint,
-    ).toContain(t('au.form.noRecords', locale));
+    ).toContain(button);
+    expect(t('au.form.visitorApplicationDateHint', locale)).toContain(button);
+  }
 });
 
 // The engine reads an empty list as no nomination, a missing one as
@@ -1714,6 +1718,47 @@ test.each([
     expect(dates(barred())[0].dates).toEqual([timeOnly(date, [...barriers])]);
   },
 );
+
+// The date takes the last 482 as renewed on time and a permanent visa as held
+// in Australia after its travel facility, on the projected day too, so the
+// date on it is no barrier (task 278). A bridging visa ends on its date.
+test('the date on the last visa does not block the date projected past it', () => {
+  const at = (draft: AustraliaDraft, visas: AustraliaDraft['visas']) =>
+    dates({ ...draft, visas, section48History: 'qualifying-refusal' })[0].dates;
+  expect(
+    at(employerTrt(), [
+      { subclass: '482', from: '2025-06-01', to: '2027-03-31' },
+    ]),
+  ).toEqual([timeOnly('2027-06-01')]);
+  expect(
+    at(employerTrt(), [
+      { subclass: '482', from: '2025-06-01', to: '2026-10-31' },
+      { subclass: 'bridging-trt', from: '2026-11-01', to: '2027-03-31' },
+    ]),
+  ).toEqual([]);
+  const permanent: AustraliaDraft['visas'] = [
+    { subclass: '482', from: '2023-06-01', to: '2025-06-30' },
+    { subclass: '155', from: '2025-07-01', to: '2027-03-31' },
+  ];
+  expect(at(citizenship(), permanent)).toEqual([timeOnly('2027-06-01')]);
+  // Nor does one that had passed by the simulation date.
+  expect(
+    at(citizenship(), [
+      permanent[0],
+      { subclass: '155', from: '2025-07-01', to: '2026-06-30' },
+    ]),
+  ).toEqual([timeOnly('2027-06-01')]);
+  // Leaving after the travel facility ends the visa.
+  expect(
+    at(
+      {
+        ...citizenship(),
+        trips: [{ departed: '2027-04-10', returned: '2027-04-20' }],
+      },
+      permanent,
+    ),
+  ).toEqual([]);
+});
 
 // australia-check.ts withNoFurtherStay: with the general 8503 answer blank, no
 // per-visa evidence and no combined lodgement on another day, a visa pathway

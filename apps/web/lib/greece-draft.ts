@@ -307,6 +307,59 @@ function hasInvalidEnum(fields: GreeceField[], record: unknown): boolean {
   });
 }
 
+// Answers no step can show or check: a date that is none, a number that is
+// text, a list that is none or has an empty row. The page and the engine would
+// fail on them; other invalid answers reopen a finished draft at their step.
+function hasUnreadable(fields: GreeceField[], record: unknown): boolean {
+  if (!isRecord(record)) return false;
+  return fields.some((field) => {
+    const value = record[field.name];
+    if (value === undefined || value === '') return false;
+    switch (field.type) {
+      case 'group':
+        return !isRecord(value) || hasUnreadable(field.fields, value);
+      case 'list':
+        // The investor step can open on a family list that is none.
+        return Array.isArray(value)
+          ? value.some(
+              (row) => !isRecord(row) || hasUnreadable(field.fields, row),
+            )
+          : field.name !== 'family';
+      case 'date':
+        return typeof value !== 'string' || !validDate(value);
+      case 'date-or':
+        return enumError(field, value) !== undefined;
+      case 'number':
+      case 'integer':
+        return typeof value !== 'number' || !Number.isFinite(value);
+      default:
+        return false;
+    }
+  });
+}
+
+// Whether `test` finds any answer of the draft, shown or hidden.
+const anyAnswer = (
+  draft: GreeceDraft,
+  test: (fields: GreeceField[], record: unknown) => boolean,
+) =>
+  test([...draftFields, tripList(true)], draft) ||
+  test(
+    Object.values(
+      goldenVisaSections(
+        undefined,
+        draft.goldenVisa?.investorNationality === 'russian-belarusian',
+      ),
+    ).flat(),
+    draft.goldenVisa,
+  ) ||
+  Object.entries(groupSections).some(([key, sections]) =>
+    test(
+      Object.values(sections).flatMap((fields) => fields ?? []),
+      draft[key as keyof typeof groupSections],
+    ),
+  );
+
 function checkFields(
   fields: GreeceField[],
   record: unknown,
@@ -616,7 +669,7 @@ export function decodeGreeceDraft(
   mode: DraftReadMode = false,
 ): GreeceDraft | undefined {
   const draft = parseGreeceDraft(value);
-  if (!draft) return undefined;
+  if (!draft || anyAnswer(draft, hasUnreadable)) return undefined;
   const steps = greeceSteps(draft);
   if (!steps.some(({ step }) => step === draft.step)) return undefined;
   // A draft in progress can omit answers. Check the supplied enums on every read.
@@ -630,22 +683,7 @@ export function decodeGreeceDraft(
     }
   if (
     draft.pathways.some((id) => !GR_PATHWAYS.includes(id)) ||
-    hasInvalidEnum(draftFields, draft) ||
-    hasInvalidEnum(
-      Object.values(
-        goldenVisaSections(
-          undefined,
-          draft.goldenVisa?.investorNationality === 'russian-belarusian',
-        ),
-      ).flat(),
-      draft.goldenVisa,
-    ) ||
-    Object.entries(groupSections).some(([key, sections]) =>
-      hasInvalidEnum(
-        Object.values(sections).flatMap((fields) => fields ?? []),
-        draft[key as keyof typeof groupSections],
-      ),
-    )
+    anyAnswer(draft, hasInvalidEnum)
   )
     return undefined;
   return draft;

@@ -7,11 +7,15 @@ import type {
 import { addDays } from './dates';
 import { textFor } from './rule';
 import type { Lang } from './rule';
-import { evaluateSpain } from './spain';
+import { esWithRenewal, spainTimeline } from './spain';
 import type { EsPermit, EsRequest } from './spain';
 import { nationalityPath } from './spain-nationality';
 import type { EsNationalityFacts } from './spain-nationality';
-import { residencePath, tripsWithFacts } from './spain-residence';
+import {
+  esPeriodsWithRenewal,
+  residencePath,
+  tripsWithFacts,
+} from './spain-residence';
 import type { EsEuPeriod, EsResidenceFacts } from './spain-residence';
 import { mobilityPath } from './spain-mobility';
 import type { EsMobilityFacts } from './spain-mobility';
@@ -239,7 +243,7 @@ function nationalityWithProtection(
   L: Lang,
 ): CountryPathway {
   const { path, unsure } = protectionAware(req, variants, (r) =>
-    nationalityPath(r, evaluateSpain(r).pathways[1], routeConfirmed),
+    nationalityPath(r, spainTimeline(r).pathways[1], routeConfirmed),
   );
   return unsure
     ? withRow(
@@ -294,8 +298,17 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
       ])
     : [];
   const later = subtract(timeline.days, known);
+  // Renewed once here, so that every later filing date sees the same cards.
+  // A permit with protection after it is not, however those days are read.
+  const renewals = esWithRenewal(
+    permitsWith(entered ?? [], timeline.days, timeline.invalid),
+    input.simulationDate,
+  ).filter((p) => p.assumed);
   const permitsFor = (tp: Range[], drop: Range[]) =>
-    entered && permitsWith(entered, tp, union([...timeline.invalid, ...drop]));
+    entered && [
+      ...permitsWith(entered, tp, union([...timeline.invalid, ...drop])),
+      ...renewals,
+    ];
   const permits = permitsFor(known, later);
   const tripsRecorded =
     input.trips !== undefined || input.residence?.tripDetails !== undefined;
@@ -351,7 +364,7 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
               : []),
             ...extended,
           ],
-          (r) => residencePath(r, evaluateSpain(r).pathways[0], 'L'),
+          (r) => residencePath(r, spainTimeline(r).pathways[0], 'L'),
         );
         p = hasProtection
           ? withRow(
@@ -392,32 +405,42 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
             territory: 'spain' as const,
             kind: q.study ? 'study' : 'residence',
           }));
-        const withKind = (kind: EsEuPeriod['kind']) => ({
-          ...eu,
-          residence: {
-            ...input.residence,
-            periods: hasProtection
-              ? [
-                  ...periodsWith(
-                    history,
-                    known,
-                    kind,
-                    union([...timeline.invalid, ...later]),
+        const periodsAs = (kind: EsEuPeriod['kind']) =>
+          hasProtection
+            ? [
+                ...periodsWith(
+                  history,
+                  known,
+                  kind,
+                  union([...timeline.invalid, ...later]),
+                ),
+                ...later.map((r) =>
+                  withRange<EsEuPeriod>(
+                    {
+                      from: r[0],
+                      territory: 'spain',
+                      kind: 'temporary-protection',
+                    },
+                    r,
                   ),
-                  ...later.map((r) =>
-                    withRange<EsEuPeriod>(
-                      {
-                        from: r[0],
-                        territory: 'spain',
-                        kind: 'temporary-protection',
-                      },
-                      r,
-                    ),
-                  ),
-                ].sort(byStart)
-              : input.residence?.periods,
-          },
-        });
+                ),
+              ].sort(byStart)
+            : input.residence?.periods;
+        // As for the permits above.
+        const renewed = esPeriodsWithRenewal(
+          periodsAs('temporary-protection') ?? [],
+          req.simulationDate,
+        ).filter((q) => q.assumed);
+        const withKind = (kind: EsEuPeriod['kind']) => {
+          const periods = periodsAs(kind);
+          return {
+            ...eu,
+            residence: {
+              ...input.residence,
+              periods: periods && [...periods, ...renewed],
+            },
+          };
+        };
         // Directive 2003/109 art. 4.2 excludes only art. 3.2.e–f periods; nothing
         // says whether past protection counts after a change of status (PD-435).
         // ES-E11 concerns past protection after a change of status, not
@@ -431,7 +454,7 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
         const { path, unsure } = protectionAware(
           withKind('temporary-protection'),
           hasProtection && !heldOnFiling ? [withKind('residence')] : [],
-          (r) => residencePath(r, evaluateSpain(r).pathways[0], 'E'),
+          (r) => residencePath(r, spainTimeline(r).pathways[0], 'E'),
         );
         p = unsure
           ? withRow(

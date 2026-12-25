@@ -65,9 +65,9 @@ export const nzFormZh = {
   'nz.form.no': '否',
   'nz.form.add': '添加',
   'nz.form.remove': '删除',
-  'nz.form.noRecords': '确认没有',
+  'nz.form.noRecords': '确认没有记录',
   'nz.form.resetRecords': '改回未回答',
-  'nz.form.emptyConfirmed': '已确认没有。',
+  'nz.form.emptyConfirmed': '已确认没有记录。',
   'nz.form.noneOfThese': '都不主张（确认为空）',
   'nz.form.addValue': '添加一项',
   'nz.form.value': '第 {n} 项',
@@ -533,10 +533,10 @@ export const nzFormZh = {
     '每一次获批的居民签证申请都算：担保伴侣获批；本人作为伴侣类主申请人获批；本人作为主申请人获批且申请含随行伴侣；本人作为随行伴侣（副申请人）获批。获得居民签证后按 RV 办理的申请不计。',
   'nz.h.sponsorPoliceCertificates': `新西兰警方证明由 INZ 调取。担保人 ${police.fromAge} 岁后的近 ${police.lookbackYears} 年内在某国累计住满 ${police.residenceMonths} 个月的，须提交该国签发未满 ${police.certificateMonths} 个月的警方证明。签证官有理由怀疑担保人不符合品格要求时，还可要求提交其 ${police.fromAge} 岁后累计住满 ${police.residenceMonths} 个月的任何国家的证明。`,
   'nz.h.dependants':
-    '列出本次申请纳入的伴侣和子女。没有随行人时请点「确认没有」，不要留空。',
+    '列出本次申请纳入的伴侣和子女。没有随行人时请点「确认没有记录」，不要留空。',
   'nz.h.dependentChildrenUnlawfullyInNz':
-    '包括每位申请人的亲生或收养受抚养子女，不论是否随行。确认没有时请点「确认没有」。',
-  'nz.h.convictions': '确认没有须申报的判刑时请点「确认没有」。',
+    '包括每位申请人的亲生或收养受抚养子女，不论是否随行。没有时请点「确认没有记录」。',
+  'nz.h.convictions': '没有须申报的判刑时请点「确认没有记录」。',
   'nz.h.occupationCode': '例如 261313（软件工程师）。',
   'nz.h.tier': `按递交日的名单核对。{greenListFrom} 起名单换新：特教老师（${movedToTierOne.join('、')}）由 Tier 2 移到 Tier 1，另有 ${removed} 个职业移出。移出的职业见「政策依据」页的政策变更日志。`,
   'nz.h.maintainedRemovedOccupation':
@@ -674,7 +674,8 @@ export const nzFormZh = {
   'nz.o.work.transport': '运输',
   'nz.o.work.high-pay': '高薪工作',
   'nz.o.visa.work': '工作签证',
-  'nz.o.visa.critical-purpose-work': '关键用途工作签证',
+  'nz.o.visa.critical-purpose-work':
+    '带工作条件的关键目的访客签证（critical purpose visitor visa）',
   'nz.o.visa.business-investor-work': 'Business Investor 工签',
   'nz.o.visa.religious-work': '宗教工作者工签',
   'nz.o.visa.WI21': 'WI21',
@@ -1546,7 +1547,8 @@ export const nzFormEn: Record<keyof typeof nzFormZh, string> = {
   'nz.o.work.transport': 'Transport',
   'nz.o.work.high-pay': 'Highly paid work',
   'nz.o.visa.work': 'Work visa',
-  'nz.o.visa.critical-purpose-work': 'Critical purpose work visa',
+  'nz.o.visa.critical-purpose-work':
+    'Critical purpose visitor visa with work conditions',
   'nz.o.visa.business-investor-work': 'Business Investor work visa',
   'nz.o.visa.religious-work': 'Religious Worker work visa',
   'nz.o.visa.WI21': 'WI21',

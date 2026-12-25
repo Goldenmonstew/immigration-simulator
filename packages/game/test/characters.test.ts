@@ -189,10 +189,11 @@ describe('additional character timelines and decisions', () => {
     expect(residence(refresh(before))?.status).toBe('PASS');
     before.pendingEvent = 'family-british-connection';
     const { zhCN, en } = currentEvent(before)!.choices[1].note!;
-    expect(zhCN).toContain('按 PD-054 的模拟假设沿用现行离境口径');
-    expect(en).toContain('simulation assumption under PD-054');
+    expect(zhCN).toContain('改革栏先按现行口径模拟');
+    expect(en).toContain('the current limit as a simulation assumption');
     for (const copy of [zhCN, en]) {
       expect(copy).toContain('SRC-001');
+      expect(copy).toContain('PD-054');
       expect(copy).toContain('British connection');
       expect(copy).toMatch(/SRC-001,? p9/);
       expect(copy).toMatch(/SRC-008,? CR 3\.1/);

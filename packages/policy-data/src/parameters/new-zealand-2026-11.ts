@@ -319,6 +319,17 @@ export const nzFamilyParameters = {
       },
     ],
   },
+  // The day those tables were last checked. Their last row is open-ended, so a
+  // period that ends later may fall under a median not yet published.
+  parentMedianIncomeVerifiedThrough: {
+    value: '2026-12-21',
+    sources: [
+      {
+        srcId: 'SRC-243',
+        locator: 'F4.35.5.1(b)–(d), “30 April 2026 onwards”',
+      },
+    ],
+  },
   parentEnglish: {
     value: {
       skillsNeeded: 2,

@@ -752,7 +752,11 @@ describe('Stamp 4 and Stamp 5 (ISD policy)', () => {
     const p = pathway(
       {
         simulationDate: '2026-11-23',
-        permissions: [{ kind: 'stamp4', from: '2018-12-01', to: '2026-12-05' }],
+        // Graduate 1G is not renewed (task 273).
+        permissions: [
+          { kind: 'stamp4', from: '2018-12-01', to: '2025-12-05' },
+          { kind: 'stamp1g-graduate', from: '2025-12-06', to: '2026-12-05' },
+        ],
         trips: [{ departed: '2026-11-29', returned: '2026-12-10' }],
         stamp4Route: 'wcatt',
       },
@@ -1411,4 +1415,82 @@ describe('temporary protection and COVID-19 extensions (task 146)', () => {
       expect(p.earliestDate).toBe('2036-10-14');
     },
   );
+});
+
+describe('the date on the last card (task 273)', () => {
+  const at = (
+    permissions: IeRequest['permissions'],
+    stamp4Route: IeRequest['stamp4Route'],
+  ) => {
+    const req = {
+      simulationDate: '2026-12-24',
+      permissions,
+      stamp4Route,
+      employmentStart: '2023-07-01',
+    };
+    return [pathway(req, 'IE-NATURALISATION'), pathway(req, 'IE-STAMP4')];
+  };
+
+  test('it is when to renew: the projection goes on after it', () => {
+    const cards = (to?: string): IeRequest['permissions'] => [
+      { kind: 'stamp1-gep', from: '2023-07-01', to: '2025-06-30' },
+      { kind: 'stamp1-gep', from: '2025-07-01', to },
+    ];
+    // 57 months from 2023-07-01, and five years with 29 February 2028.
+    const [naturalisation, stamp4] = at(cards('2027-06-30'), 'gep');
+    expect(stamp4.earliestDate).toBe('2028-04-01');
+    expect(naturalisation.earliestDate).toBe('2028-07-02');
+    expect(at(cards(), 'gep').map((p) => p.earliestDate)).toEqual([
+      '2028-07-02',
+      '2028-04-01',
+    ]);
+    expect(at(cards('2027-06-30'), 'wcatt')[1].earliestDate).toBe('2031-07-01');
+    for (const p of [naturalisation, stamp4])
+      expect(p.assumptions.at(-1)).toContain(
+        '最后一张许可的卡面到期日（2027-06-30）之后按按时续期推算。',
+      );
+  });
+
+  test.each([
+    'stamp1g-graduate',
+    'student',
+    'stamp1a',
+    'temporary-protection',
+  ] as const)('%s ends for good', (kind) => {
+    const [naturalisation, stamp5] = at(
+      [
+        { kind: 'stamp1-gep', from: '2023-07-01', to: '2025-12-31' },
+        { kind, from: '2026-01-01', to: '2027-12-31' },
+      ],
+      'wcatt',
+    );
+    expect(naturalisation).toMatchObject({ status: 'NOT_MET' });
+    expect(stamp5).toMatchObject({ status: 'NOT_MET' });
+    expect(naturalisation.assumptions.join()).not.toContain('卡面到期日');
+  });
+
+  test('Stamp 1 names the Working Holiday Authorisation, not renewed', () => {
+    const [p] = at(
+      [{ kind: 'stamp1', from: '2023-07-01', to: '2027-06-30' }],
+      'none',
+    );
+    expect(p.earliestDate).toBe('2028-07-02');
+    expect(p.assumptions.at(-1)).toContain('Working Holiday Authorisation');
+  });
+
+  test('a scheme Stamp 4 renewed on time stays registered (PD-463)', () => {
+    const [, p] = at(
+      [
+        {
+          kind: 'stamp4-tpts',
+          from: '2026-10-05',
+          to: '2028-10-04',
+          registeredOn: '2026-10-05',
+        },
+      ],
+      'wcatt',
+    );
+    expect(p.earliestDate).toBe('2034-10-05');
+    expect(p.pendingDetails).not.toContain('PD-463');
+  });
 });

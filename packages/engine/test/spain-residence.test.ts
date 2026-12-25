@@ -115,6 +115,120 @@ describe('Spanish national long-term residence, arts. 183–184', () => {
     ]);
   });
 
+  test.each(['permits', 'periods'] as const)(
+    'the date on the last card is when to renew, in the %s too (task 273)',
+    (record) => {
+      const cards = [
+        { from: '2023-02-01', to: '2024-01-31' },
+        { from: '2024-02-01', to: '2027-01-31' },
+      ];
+      const run = (kind: 'residence' | 'study', locale?: 'en') =>
+        evaluateSpainFull({
+          simulationDate: '2026-12-24',
+          targets: ['L', 'E'],
+          trips: [],
+          locale,
+          residence: {
+            ...ready,
+            insurance: { ...ready.insurance, validFrom: '2023-01-01' },
+            residentInSpain: true,
+            ...(record === 'periods' && {
+              periods: cards.map((card) => ({
+                ...card,
+                territory: 'spain' as const,
+                kind,
+              })),
+            }),
+          },
+          ...(record === 'permits' && {
+            permits: cards.map((card) => ({
+              ...card,
+              study: kind === 'study',
+            })),
+          }),
+        }).columns[0].pathways;
+      for (const p of run('residence')) {
+        expect(p.pathwayCompletionDate).toBe('2028-02-01');
+        expect(p.assumptions.at(-1)).toContain(
+          '最后一张许可的卡面到期日（2027-01-31）之后按按时续期推算。',
+        );
+      }
+      expect(run('residence', 'en')[1].assumptions).toEqual([
+        'After the date on the last card (2027-01-31), it is taken as renewed on time.',
+      ]);
+      // Study stays are extended twice at most (art. 55.5).
+      for (const p of run('study')) {
+        expect(p.pathwayCompletionDate).toBeUndefined();
+        expect(p.assumptions.join()).not.toContain('卡面到期日');
+      }
+    },
+  );
+
+  test('the EU history says so too when the last card may be one to look for work (task 273)', () => {
+    const note = (kind: EsEuPeriod['kind'], before: Partial<EsEuPeriod>) =>
+      evaluateSpainFull({
+        simulationDate: '2026-12-24',
+        targets: ['E'],
+        trips: [],
+        residence: {
+          ...ready,
+          periods: [
+            {
+              from: '2023-09-01',
+              to: '2026-08-31',
+              territory: 'spain',
+              kind: 'study',
+              ...before,
+            },
+            { from: '2026-09-01', to: '2028-08-31', territory: 'spain', kind },
+          ],
+        },
+      }).columns[0].pathways[0].assumptions.join();
+    expect(note('residence', {})).toContain('最长 24 个月、不能延长');
+    expect(note('unclassified', {})).toContain('最长 24 个月、不能延长');
+    expect(note('blue-card', {})).not.toContain('找工作');
+    expect(note('residence', { kind: 'residence' })).not.toContain('找工作');
+    expect(note('residence', { territory: 'other-eu' })).not.toContain(
+      '找工作',
+    );
+  });
+
+  test('a Spanish card is not renewed once living in another Member State is entered after it (task 273)', () => {
+    const run = (elsewhere?: { from: string; to?: string }) => {
+      const [p] = evaluateSpainFull({
+        simulationDate: '2026-12-24',
+        targets: ['E'],
+        trips: [],
+        residence: {
+          ...ready,
+          insurance: { ...ready.insurance, validFrom: '2023-01-01' },
+          periods: [
+            {
+              from: '2023-02-01',
+              to: '2027-01-31',
+              territory: 'spain',
+              kind: 'residence',
+            },
+            ...(elsewhere
+              ? [
+                  {
+                    ...elsewhere,
+                    territory: 'other-eu' as const,
+                    kind: 'blue-card' as const,
+                  },
+                ]
+              : []),
+          ],
+        },
+      }).columns[0].pathways;
+      return p.pathwayCompletionDate;
+    };
+    expect(run()).toBe('2028-02-01');
+    expect(run({ from: '2027-02-01' })).toBeUndefined();
+    // One that ended before today was before Spain.
+    expect(run({ from: '2020-01-01', to: '2023-01-31' })).toBe('2028-02-01');
+  });
+
   test('a child in the primary entry cohort needs enrolment evidence by the residence anniversary', () => {
     const run = (simulationDate: string, primarySchoolStartsOn?: string) =>
       evaluateSpainFull({
@@ -226,6 +340,34 @@ describe('Spanish national long-term residence, arts. 183–184', () => {
       });
     }
   });
+
+  // The same rule for both statuses (SRC-083 arts. 177.2, 184.2, pp129, 135).
+  test.each(['L', 'E'] as const)(
+    '%s filed after expiry with the years complete only since then is open (task 273, PD-099)',
+    (target) => {
+      const run = (simulationDate: string, from = '2021-10-15') =>
+        evaluateSpainFull({
+          ...base,
+          simulationDate,
+          targets: [target],
+          permits: [{ from, to: '2026-09-24' }],
+          residence: { ...ready, tripDetails: [] },
+        }).columns[0].pathways[0];
+      const time = target === 'L' ? 'L01' : 'E01';
+      for (const day of ['2026-10-15', '2026-12-20']) {
+        const path = run(day);
+        expect(path.status).toBe('UNKNOWN');
+        expect(row(path, time)).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: expect.arrayContaining(['PD-099']),
+        });
+      }
+      // Complete on the last day, not reached yet, or too late to file.
+      expect(run('2026-12-20', '2021-09-25').status).toBe('MET');
+      expect(run('2026-10-14').status).toBe('NOT_MET');
+      expect(run('2026-12-25').status).toBe('NOT_MET');
+    },
+  );
 
   test('projects five continuous years from the return after an overlong ordinary trip', () => {
     const trip = {

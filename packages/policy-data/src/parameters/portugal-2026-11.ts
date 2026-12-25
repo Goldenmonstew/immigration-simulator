@@ -69,6 +69,16 @@ export const portugal2026_11 = {
       value: 5,
       sources: [{ srcId: 'SRC-123', locator: 'art. 80 n.º 1 a) (p67)' }],
     },
+    // After higher education or research, a permit to look for work or start
+    // a business lasts this many years at most. It is renewed only once the
+    // holder is in work.
+    jobSearchYears: {
+      value: 1,
+      sources: [
+        { srcId: 'SRC-123', locator: 'art. 122 n.º 1 p) (p93)' },
+        { srcId: 'SRC-471', locator: 'DR 84/2007 art. 63 n.º 15 (p23)' },
+      ],
+    },
     // A temporary permit may be cancelled after an absence of this many
     // months in a row, or this many in all, while it is valid...
     temporaryAbsenceMonths: {
@@ -273,7 +283,19 @@ export const portugalFull2026_11 = {
     oldNationalityPrisonYears: input(
       3,
       formerNationality,
-      'Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8–9',
+      'Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8, 10',
+    ),
+    // Prison terms over this, alone or together, suspend the procedure for
+    // the years below from the final judgment.
+    oldSuspensionPrisonYears: input(
+      1,
+      formerNationality,
+      'Lei 37/81 art. 13(1), p12',
+    ),
+    oldSuspensionYears: input(
+      5,
+      formerNationality,
+      'Lei 37/81 art. 13(1), p12',
     ),
     basicPortuguese: input(
       'A2',
@@ -433,11 +455,7 @@ export const portugalFull2026_11 = {
     ),
     renewalReleaseDays: input(30, foreigners, 'Lei 23/2007 art. 79(2), p67'),
     renewalPrisonYears: input(1, foreigners, 'Lei 23/2007 art. 78(2)(d), p66'),
-    ariPunishableYears: input(
-      1,
-      foreigners,
-      'Lei 23/2007 art. 77(1)(g), pp65–66',
-    ),
+    ariPunishableYears: input(1, foreigners, 'Lei 23/2007 art. 77(1)(g), p66'),
     generalRefusal: input(
       { prisonYears: 1, repeatedSentences: 2 },
       'SRC-491',

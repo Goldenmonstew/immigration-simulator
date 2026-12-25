@@ -14,7 +14,7 @@ import { useTranslation } from '../i18n/locale';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath } from '../lib/site-countries';
 import { sourceUrls as registeredSources } from '../lib/sources';
-import { sourceLink } from '../lib/source-link';
+import { sourceLink, uniqueSources } from '../lib/source-link';
 import { SourceCitation } from './source-citation';
 import { punct } from '../i18n/punctuation';
 import { routeGroupNames, routeLabel } from '../i18n/routes';
@@ -526,11 +526,13 @@ function RuleGroups({
       checkStatus === 'NOT_APPLICABLE'
         ? checkStatus
         : checkLabelStatus[checkStatus];
-    const rules = all.filter(
-      (rule) =>
-        (rule.applicable === false ? 'NOT_APPLICABLE' : rule.status) ===
-        checkStatus,
-    );
+    const rules = all
+      .filter(
+        (rule) =>
+          (rule.applicable === false ? 'NOT_APPLICABLE' : rule.status) ===
+          checkStatus,
+      )
+      .map((rule) => ({ ...rule, sources: uniqueSources(rule.sources) }));
     if ((collapsed || status === 'NOT_APPLICABLE') && !rules.length)
       return null;
     return (

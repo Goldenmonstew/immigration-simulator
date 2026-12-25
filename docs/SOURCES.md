@@ -476,6 +476,7 @@
 | SRC-540 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题；ESD 网站所载内政部问答《FAQ: Revised Employment Pass Salary Policy Effective 1 June 2026》（6 页） | https://esd.imi.gov.my/portal/pdf/Revised_Expatriate_Salary_Policy_FAQ.pdf ；https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf | PDF 2026-02-13；PDF 2026-01-16 | 2026-11-29；2026-12-22 | `policy-sources/2026-02-13-my-esd-revised-expatriate-salary-policy-faq.pdf`（sha256 `149317412a05ad58df3c084f79bdd0c4b21611c742d60680b3b94f3bb3db104f`）；`policy-sources/2026-01-16-my-moha-revised-ep-policy-faq.pdf`（sha256 `7583e4898af45a9bcf847284cbc930f86cd4d55e0a171350296aee4176da8adb`） | archived |
 | SRC-851 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）《Expatriate Succession Plan Effective 1 January 2027》常见问题（6 页） | https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf | PDF 2026-12-01 | 2026-12-22 | `policy-sources/2026-12-01-my-esd-succession-plan-faq.pdf`（sha256 `adf984e32792c56213c00040c6f48f868e182c370f8c64d675a0bd9356934459`） | archived |
 | SRC-852 | GUIDANCE | 马来西亚 · 移民局外籍服务司（ESD）公告《Discontinuation of Refunds for Rejected ESD Online Applications Effective 1 January 2027》 | https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/ | 2026-11-23 | 2026-12-22 | `policy-sources/2026-11-23-my-esd-rejected-application-refund.html`（sha256 `6ed1bc3c103b79a6a482d2e533e8b9e7e2c1cc01445b61a4a4e188907694e030`） | archived |
+| SRC-855 | GUIDANCE | 马来西亚 · 数字经济机构（MDEC）《Revised Expatriate Salary & Employment Pass Policy – Compiled Questions & Answers》第 1 版（17 页）；附 2026-05-20 公告 | https://www.mdec.my/api/media/file/FAQ%20Booklet%20-%20Version%201.0%202026.pdf ；https://www.mdec.my/expats-announcements/revised-expatriate-salary-and-employment-pass-policy-faq-and-briefing-deck | 2026-05-20 | 2026-12-24 | `policy-sources/2026-05-20-my-mdec-ep-policy-faq-v1.pdf`（sha256 `6edf757d2f01f765adc6c2582d9ebe7356dbd9e25be668c4b7a2be18c4f97f09`）；`policy-sources/2026-05-20-my-mdec-ep-policy-faq-notice.html`（sha256 `9736ed679a515b8be84eb753ce70a8dee6973e2d76666409c454ac38c0b83ddf`） | archived |
 | SRC-541 | GUIDANCE | 西班牙 · 移民国务秘书处 Instrucciones SEM 2/2026（乌克兰临时保护 Decisión de Ejecución (UE) 2022/382 持有人转入其他许可，9 页，2026-06-22 签署，文内无另行生效条款）：第六条第 2 款临时保护期间全额计入国内长期居留 5 年并与后续许可累计（p8）；第二条第 2 款计入 arraigo 的 2 年（p6）；第七条转换后须放弃临时保护（pp8–9）；未涉及入籍与欧盟长期居留 | https://inclusion.gob.es/documents/d/migraciones/instrucciones_transicion_desde_la_proteccion_temporal.pdf （索引页：https://inclusion.gob.es/web/migraciones/instrucciones ） | 2026-06-22 | 2026-11-29 | `policy-sources/2026-06-22-es-sem2-2026-proteccion-temporal.pdf`（sha256 `9d2755e5b788d45e63534169a90ceb4cea28c558cc461dc9e41711adc18e2e29`） | archived |
 | SRC-542 | LAW | 欧盟理事会 · 乌克兰临时保护的启动与各次延长：Decisión de Ejecución (UE) 2022/382（DO L 71 de 4.3.2022，6 页）art. 4 公布当日生效（p6）；Decisión 2023/2409（DO L 2023/2409 de 24.10.2023，2 页）art. 1 延长至 2025-03-04（p2）；Decisión 2024/1836（DO L 2024/1836 de 3.7.2024，2 页）art. 1 延长至 2026-03-04（p2）；Decisión 2025/1460（DO L 2025/1460 de 24.7.2025，3 页）art. 1 延长至 2027-03-04（p2）；Decisión 2026/1912（DO L 2026/1912 de 4.8.2026，5 页）art. 1 延长至 2028-03-04（p4），art. 3 自 2027-03-05 适用（p5），序言 (2)–(3) 列出初始一年至 2023-03-04、自动延长至 2024-03-04 及此前各次延长（p1）。引擎按各决定的公布日判断模拟日当时已知的期限 | https://www.boe.es/doue/2022/071/L00001-00006.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2022-80366 ）；https://www.boe.es/doue/2023/2409/L00001-00002.pdf ；https://www.boe.es/doue/2024/1836/L00001-00002.pdf ；https://www.boe.es/doue/2025/1460/L00001-00003.pdf ；https://www.boe.es/doue/2026/1912/L00001-00005.pdf （条目：https://www.boe.es/buscar/doc.php?id=DOUE-L-2026-81261 ） | 2022-03-04；2023-10-24；2024-07-03；2025-07-24；2026-08-04 | 2026-11-29 | `policy-sources/2022-03-04-es-doue-decision-2022-382.pdf`（sha256 `6044d6bb561d49d5a3ca7ab8cd870029ad791d38072a37cb2ad53612c50d9726`）；`policy-sources/2023-10-24-es-doue-decision-2023-2409.pdf`（sha256 `091364bbd6558042750a123018c9ccc00460ab1f7cb0b934dd09a84ca28a4e61`）；`policy-sources/2024-07-03-es-doue-decision-2024-1836.pdf`（sha256 `e7a32d967f9be0fba806f594184281c8f34b9b19574280f13a6e4b362b881788`）；`policy-sources/2025-07-24-es-doue-decision-2025-1460.pdf`（sha256 `83724766a85134b22ddb69345638c45058c4813633254628a42c3f04f90ea79c`）；`policy-sources/2026-08-04-es-doue-decision-2026-1912.pdf`（sha256 `3e751915948acf2ba5e9e81c59f3ef3db130995cf9dae53bb9ad4d0a0a365c3a`） | archived |
 | SRC-543 | LAW | 欧盟理事会 · Directiva 2001/55/CE（临时保护最低标准，DO L 212 de 7.8.2001，12 页）：art. 4.1 保护期一年，未终止则每 6 个月自动延长、最长一年（p3）；art. 4.2 理事会可再延长至多一年（p3） | https://www.boe.es/doue/2001/212/L00012-00023.pdf | 2001-08-07 | 2026-11-29 | `policy-sources/2001-08-07-es-doue-directiva-2001-55.pdf`（sha256 `2fea19187d56868cdccbda786c6571c70701f0f5a60037f501601320bc3de1d9`） | archived |
@@ -547,6 +548,7 @@
 | SRC-832 | GUIDANCE | IRCC 2025–2026 Fees Report，表 2（入籍各项费用与每年调整的范围） | https://www.canada.ca/en/immigration-refugees-citizenship/corporate/publications-manuals/fees-report/2025-2026.html | 2026-11-06 | 2026-12-22 | `policy-sources/2026-11-06-ca-ircc-fees-report-2025-2026.html`（sha256 `2e97890c2549dc0b705422ddde2d5feed0b34f293610285b6ae31f5ab34cf81b`） | archived |
 | SRC-833 | LAW | IRCC Express Entry 各轮邀请：轮次一览（类别、人数、最低分、并列时间）与每轮部长指令全文 | https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html ；https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_123_en.json ；https://www.canada.ca/content/dam/ircc/documents/json/ee_rounds_4_en.json | 2026-12-14（一览页）；2026-12-17（数据） | 2026-12-22 | `policy-sources/2026-12-14-ca-ee-rounds-list.html`（sha256 `85e50e99c10f5fb4d7774cdc0ba78e26236c1edf24ba8b2476e3bd63c70d4d2c`）；`policy-sources/2026-12-17-ca-ee-rounds.json`（sha256 `5e387b915a3cdd6d4781881cc867edd31546b068804b93455a6f4ab65d49c9db`）；`policy-sources/2026-12-17-ca-ee-round-instructions.json`（sha256 `1064a2af76579f9d0e1ea2432bba565a74dfe9d9a0063fc3ec19161e01f4d041`） | archived；dynamic（`policy-sources/2026-12-17-ca-ee-rounds.json`、`policy-sources/2026-12-17-ca-ee-round-instructions.json`：每一两周开一轮，数据随之更新，按 docs/versioning.md §2.2 每周人工看新轮次） |
 | SRC-834 | GUIDANCE | 魁省 MII《Guide des procédures d’immigration》第 3 章 3.1 节 Regroupement familial（封面 Mars 2026，共 42 页），§6.3.4 担保人的财力审核；附《Règlement sur l’immigration au Québec》arts. 76–79、112 的公布文本（Gazette officielle 第 2 部分 2018-07-18 第 29 期） | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/GPI_ch3_sect6_Regroupement_familial.pdf ；https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/gaz_entiere/1829-F.pdf | 2026-03-03；2018-07-18 | 2026-12-22 | `policy-sources/2026-03-03-ca-quebec-gpi-family.pdf`（sha256 `3da8168e66188ece060a6078c556ed6eb25a0c242a659e982015dc544548448d`）；`policy-sources/2018-07-18-ca-quebec-gazette-29.pdf`（sha256 `b51435e518f1829617f4a8b4d7668ee931337ad82d516150dd454ef51e8a46d4`） | archived |
+| SRC-856 | GUIDANCE | 魁省 MII《Note sur les procédures d’immigration》NPI n° 2025-001：Indexation des barèmes（移民条例附件 B、C、D 的 2026 年数额，3 页），2026-01-01 至 2026-12-31 有效；附各年 NPI 的目录页 | https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/npi/2026/NPI_2025-001_Indexation_Baremes_2026.pdf ；https://www.quebec.ca/gouvernement/ministeres-organismes/immigration/publications/guide-procedures-immigration/notes-procedures-immigration | PDF 2025-12-15；目录页 2026-12-15 | 2026-12-24 | `policy-sources/2025-12-15-ca-qc-npi-2025-001-baremes-2026.pdf`（sha256 `ab45214e855ff1f7e03098029f36af336462cceb3bf96564f5c1a914b4951afd`）；`policy-sources/2026-12-24-ca-qc-npi-index.html`（sha256 `ce62ac266fcf24f76d9f821f91524d95d811fd9d51f070f1d970a2f263c3771b`） | archived |
 | SRC-680 | LAW | 澳大利亚 · Migration Regulations 1994，Compilation 293（F2026C01242，卷 1–4）和 Federal Register 的版本目录；修订条例 Migration Amendment (Points Test Reform) Regulations 2026（F2026L01742）正文与 Explanatory Statement（Sch 1 Parts 1、3 自 2026-12-16、Part 2 自 2027-07-01 施行） | https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_2/document_2.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_3/document_3.html ；https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_4/document_4.html ；https://www.legislation.gov.au/series/f1996b03551?ctl00_MainContent_SeriesCompilations_RadGrid1ChangePage=10 ；https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/text/original/epub/OEBPS/document_1/document_1.html ；https://www.legislation.gov.au/F2026L01742/asmade/2026-12-15/es/original/epub/OEBPS/document_1/document_1.html | 2026-11-13（Compilation 293），版本目录随登记更新；F2026L01742 于 2026-12-10 签署、2026-12-15 登记 | 2026-12-01；2026-12-22 加 F2026L01742 | `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html`（sha256 `29ede794d693b1b2d34c9b0d9cd1033b5049ac64ff40314a27bb083d74e93df6`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol2.html`（sha256 `ad45a25a1bca160aa3d4e0cea673e6391149357c7990389a7e672d5d71f97387`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol3.html`（sha256 `7d8ba6dcb073af499d2730c87c8d5bf983624399f1ef781d56636759ca442a65`）、`policy-sources/2026-12-01-au-migration-regulations-c293-vol4.html`（sha256 `770085bb0ecd7d057236e839faf561a36777d6508b3347adf717c0b355e2fd65`）、`policy-sources/2026-12-01-au-migration-regulations-register.html`（sha256 `6c48d461952cb44c90f0c07e7354425ad311526d2511a5c6c32a74d7a2c9ee0d`）、`policy-sources/2026-12-15-au-points-test-reform-regs.html`（sha256 `1909afbf9d83c09643fd32948f867632fd1bacfc10f2ddf5a6e396891d565a9d`）、`policy-sources/2026-12-15-au-points-test-reform-es.html`（sha256 `58d39896369b5f307c9695e91314d053690287c827314610b2408d52a30951ee`） | dynamic（`policy-sources/2026-12-01-au-migration-regulations-register.html`：版本目录随登记更新） |
 | SRC-681 | GUIDANCE | 澳大利亚 · Department of Home Affairs 的 No further stay waiver 指引和表格 1447 | https://immi.homeaffairs.gov.au/visas/already-have-a-visa/check-visa-details-and-conditions/waivers-and-permissions/no-further-stay-waiver ；https://immi.homeaffairs.gov.au/form-listing/forms/1447.pdf | 指引无固定版号，表格设计日 2024-09 | 2026-12-01；2026-12-02 重抓指引 | `policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`（sha256 `f7ec18c37b466520b95479ac0aa6ef60796bf27c77799eb1e861d622b88304a7`）、`policy-sources/2026-12-01-au-no-further-stay-waiver-form.pdf`（sha256 `76481a647820df23efc2e26d0ed013e82c91841b7e14cf875241e71e0b79edd0`）；`policy-sources/2026-12-02-au-home-affairs-no-further-stay-waiver.html`（sha256 `d3c5c90fba6b6bf63541ad05d94929dfb87217f4ec111b1b96e13e7e46523cae`） | dynamic（`policy-sources/2026-12-01-au-home-affairs-no-further-stay-waiver.html`与 2026-12-02 重抓版均为动态发布的部门网页） |
 | SRC-682 | LAW | 澳大利亚 · Migration (Skilling Australians Fund) Charges Regulations 2018，现行版本登记 | https://www.legislation.gov.au/F2018L01092/latest/details | 2024-12-07（Compilation 2） | 2026-12-01 | `policy-sources/2026-12-01-au-saf-charges-register.html`（sha256 `124b6f161ce4edfd39953e4f03b7294b07a6d0d83c8d5b6e43858080b5dbd8a1`） | dynamic（`policy-sources/2026-12-01-au-saf-charges-register.html`：现行版本登记页） |
@@ -1315,7 +1317,8 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - ss 41(2)(a)、41(2A)、46(1A)(a)–(d) 规定，申请人自最近一次入境以来所持签证若附有禁止取得拟申请签证的条件，境内递交时须已获豁免。SRC-200 卷 3 Sch 8 列出条件 8503、8534、8535、8540 各自限制的签证，卷 2 第 600.612 条要求 Sponsored Family 类 600 签证附加 8503。
 - ss 5(1)、46(1)(d)(i)、48(1)、(1A) 规定，在 migration zone 内没有实质签证，最近一次入境后本人或他人代为申请的签证遭法定拒签，或其签证按列明条款被撤销时，只能申请 reg 2.12 列明的类别。拒签尚在复审也计入。拒发过桥签或依据 ss 501、501A、501B 作出的拒签不计入此项。撤签限 ss 109、116、133A、133C、134、137J、137Q。ss 48(1B)–(3) 规定视为连续在境内的情形，包括持过桥签离境并再入境。
 - `s82(2)`：另一份实质签证（特殊目的签证除外）生效时，原实质签证终止；`s82(2AA)` 另有船员签证的例外。`s82(3)`：其他签证（特殊目的签证、船员签证除外）生效时，bridging visa 终止。引擎据此让每份签证在下一份（实质签证，或对 bridging visa 而言任何签证）生效前一天结束，同日生效的按录入顺序；问卷收录访客签证（含 ETA），特殊目的签证及船员签证仍不入表。`s68(4)` 下部分 bridging visa 可恢复生效，试点不建模。
-- `s82(5)`–`(6)`：带有效期旅行便利的签证，期满时不在澳，或期满后离境，即终止。引擎对旅行便利为 5 年的永久签证（100.511、186.511、189.511、190.511、191.511、801.511），按完整出入境记录判断：期满当天结束时不在澳（包括尚未入境）即在当天终止，否则在期满后第一次出境当天终止。
+- `s82(5)`–`(6)`：带有效期旅行便利的签证，期满时不在澳，或期满后离境，即终止。引擎对旅行便利为 5 年的永久签证（100.511、186.511、189.511、190.511、191.511、801.511），按完整出入境记录判断：期满当天结束时不在澳（包括尚未入境）即在当天终止，否则在期满后第一次出境当天终止。最后一份永久签证（含 155 和其他永久签证，后面没有别的签证）填了到期日时，不论那天过没过，都以它为期满日，判断相同；旅行便利为 5 年的几类最多算到批准满 5 年（任务 278）。
+- `s33(5)`：特殊目的签证随所依据的身份终止，问卷不收。
 
 ## SRC-070 Citizenship Act 1977（新西兰）
 
@@ -1435,6 +1438,7 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 - `policy-sources/2024-09-12-us-cpr-joint-filing-fact-sheet.pdf` → <https://www.uscis.gov/sites/default/files/document/fact-sheets/OP%26S_Family-BasedCPR_JointFiling.pdf>
 - 联名递交事实单（PDF 4 页，2024-09-12）：p2 条件居民子女在父母取得身份当天或之后 90 天内取得的，可纳入父母的 I-751；须单独递交的子女（如晚于父母 90 天以上取得）可随时递交，不必等到两周年前 90 天，前提是没有最终递解令。
 - N-400 填表说明（edition 01/30/26，PDF 31 页）：p3 提前 90 天递交；pp7–8「Conditional Permanent Residents」须在条件身份到期前 90 天内递交 I-751／I-829，多数情形须先获批才能核准入籍，INA 329 军人与 319(b) 配偶例外（p8）；p9「Naturalization Testing and Exceptions」按 N-400 收件日核对英语豁免的 50 岁／累计在美 LPR 居住 20 年、55 岁／累计在美 LPR 居住 15 年；pp20–21「Physical Presence」写"递交前所需连续居住期间内"在美的天数（p20），表列 913／548 天（p21），与 PD-092 的保守计法相关。
+- N-400 填表说明第 3 页 Early Filing：提前 90 天递交的人递交时仍须满足其他全部入籍条件，否则会被退件或拒批；同页资格清单列着递交前在州或辖区住满 3 个月。8 CFR 316.2(a)(5) 与 12 USCIS-PM D.6(D) 则允许到面谈前住满。日期按法规算，结果里写明两种说法（PD-096，2026-12-25 由 App 会话发现）。
 - N-400 填表说明 2026-12-21 刷新（任务 248）为 `2026-12-01-us-n400instr.pdf`（565,935 字节，PDF 生成日 2026-12-01）：新版次 01/30/26 由 29 页增至 31 页，表格新增父母、兄弟姐妹、过去 5 年的电话与 10 年的电邮等栏，子女一节改为列出全部子女，删去 Early Filing Calculator 一句。所引各段文字未变，只是页码由 01/20/25 版的 p8、p8、p18 改为 pp7–8、p9、pp20–21（实际居住表里 "Part 8." 改为 "Part 10."），p3 提前递交不变。此前版本：`2026-11-21-us-n400instr.pdf`（edition 01/20/25，sha256 `26fd4c556eb7c75b13cbc3e864f18773ab390c9827b0a1a34d23090cd00089d2`）。
 - I-829 表格页：Where to File 只列邮寄地址（Dallas Lockbox）；`Forms Available to File Online` 列有 I-751、没有 I-829，即 I-829 只能纸质递交，USCIS 只在工作日收纸质件（SRC-081 Vol 1 Part B Ch 6(E)）。
 - I-829 表格页 `Edition Date`：公布 11/30/26 版，2027-01-04 起只接受该版，过渡期也可使用 01/20/25 版。相关资讯中的 36 个月延长指 I-90 绿卡续卡收据。
@@ -1490,6 +1494,7 @@ SRC-085b 移民部 · Hoja 49，国内长居。
 - `ν. 5100/2024 άρθ. 64`（άρθ. 100 παρ. 1 在 p48、παρ. 4 在 p49）重述 `άρθ. 100`：Β.5 许可 5 年、可续期；续期年限相同，须仍持有房产，离境不妨碍续期；投资门槛不在试点范围。
 - 同法第 64(1) 条重述的第 100(6) 条末句要求经产权转让取得房产者在首签时提供投资者的 Ε9 副本（p49，公报第 1199 页）。第 69(1) 条规定自公布日 2024-04-05 起施行。此前 SRC-086 原第 100(6) 条（p69，公报第 4171 页）及 SRC-356 第 31 条第 2.1 项列出了公证和登记等材料，均未列 Ε9。[官方公报](https://www.aade.gr/sites/default/files/2024-04/%CE%9D%20_5100_2024_A_49.pdf#page=49)
 - `ν. 5275/2026 άρθ. 12`（p18，印刷页 450）改 `άρθ. 11 παρ. 1`：续期在到期前 2 个月内递交；逾期最迟到期后 3 个月，每逾期一个月罚款 100 欧元。同法 άρθ. 52（p51–p52）规定部分积压续期从递交到新许可生效的期间同时计入 Μ.1 和 Μ.2。同法 άρθ. 29 改 άρθ. 95 παρ. 2（家属许可与主申请人同日到期，子女满 21 岁另发许可），άρθ. 37 新增 άρθ. 160 παρ. 1 η（连续 12 年合法居留可证明融入）。
+- 任务 273：`ν. 5275/2026 άρθ. 32`（p36，印刷页 468）重述 `άρθ. 119 παρ. 3`：学习或研究结束后找工作、创业的许可（Η.11）有效期一年，按 άρθ. 12 παρ. 5 续期并转为 Ε.1、Ε.3、Ε.4 或 Β.2；一年的期间见原 `άρθ. 119 παρ. 1`（SRC-086 p78）。
 - ν. 5275/2026 第 38 条重述第 161(5)、(7) 条。普通 Μ.2 到期转 Μ.1 须核离境与长期居民收入，出生／学籍类可按本类别续期。第 45(18) 条明确，依 ν. 4251/2014 获发的十年卡申请续期及转长期居民，适用递件时的第 161 条。第 69 条规定自 2026-02-06 公布日起生效。[第 38 条，p40](https://api.et.gr/apiFEK/1/2026/17/pdf#page=40) · [第 45(18) 条，p46](https://api.et.gr/apiFEK/1/2026/17/pdf#page=46) · [第 69 条，p63](https://api.et.gr/apiFEK/1/2026/17/pdf#page=63)
 - `ν. 5307/2026 άρθ. 179`（p93，印刷页 4217）重述 `άρθ. 144`：παρ. 1 申请前紧邻的 5 年合法且不间断居留；παρ. 2 άρθ. 143 παρ. 2 ε、στ 所列期间不计，学习或职业培训期间只按一半计；παρ. 3 单次短于 6 个连续月、5 年内合计不超过 10 个月的缺席计入 5 年。
 - 国家印刷局存储可直接下载，每周核对可自动比对。
@@ -1622,7 +1627,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 ## SRC-107 BMI Anwendungshinweise zum Fachkräfteeinwanderungsgesetz
 
 - `policy-sources/2024-05-28-de-bmi-anwendungshinweise-feg.pdf` → <https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/migration/anwendungshinweise-fachkraefteeinwanderungsgesetz.pdf?__blob=publicationFile&v=5>
-- PDF 277 页，`p<N>` 为物理页序；法律状态为 2024-06-01 起。`Nr. 18c.1.1.5`（p116）起于该页，印刷页编号也是 116。`Nr. 18c.2.1.1`（p117）：欧盟蓝卡就业 27 个月（B1 为 21 个月），旧法蓝卡与此前的国家签证期间计入。`Nr. 18c.2.1.2`（p117 起，p118 续）说明 § 18g 薪资门槛。`Nr. 18c.2.1.3`（p118）说明缴费看效果，允许补缴。`Nr. 20a.5.7`（p200–p201）：找工作用的机会卡可以再次签发，连续签发的几张较短的卡合并看待。`Nr. 20a.6.1–20a.6.2`（p201）：§ 20a Abs. 6 只排除找工作用的机会卡（Such-Chancenkarte）转定居许可，后续机会卡（Abs. 5 Satz 2）不排除；两种机会卡的期间都计入定居许可的年限。
+- PDF 277 页，`p<N>` 为物理页序；法律状态为 2024-06-01 起。`Nr. 18.2.5.1`（pp101–102，任务 275）：45 岁以上首次申请 §§ 18a/b 许可的，年薪略低或年龄略超时可以酌情放行，不必另有公共利益；低于年薪门槛 5% 以上或超龄两年以上，通常不再算“geringfügig”。`Nr. 18c.1.1.5`（p116）起于该页，印刷页编号也是 116。`Nr. 18c.2.1.1`（p117）：欧盟蓝卡就业 27 个月（B1 为 21 个月），旧法蓝卡与此前的国家签证期间计入。`Nr. 18c.2.1.2`（p117 起，p118 续）说明 § 18g 薪资门槛。`Nr. 18c.2.1.3`（p118）说明缴费看效果，允许补缴。`Nr. 20a.5.7`（p200–p201）：找工作用的机会卡可以再次签发，连续签发的几张较短的卡合并看待。`Nr. 20a.6.1–20a.6.2`（p201）：§ 20a Abs. 6 只排除找工作用的机会卡（Such-Chancenkarte）转定居许可，后续机会卡（Abs. 5 Satz 2）不排除；两种机会卡的期间都计入定居许可的年限。
 
 ## SRC-108 AVwV zum Aufenthaltsgesetz（2009）
 
@@ -1735,7 +1740,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 ## SRC-121 Lei Orgânica n.º 1/2024（旧国籍法文本）
 
-- 任务 92：附件 arts. 3、6、9、10、13（pp7–10）为旧制关系、成年或 emancipação、葡语、刑事、安全、异议及程序中止条件。
+- 任务 92：附件 art. 3（p7）、art. 6（pp7–9）、arts. 9–10（p10）、art. 13（p12）为旧制关系、成年或 emancipação、葡语、刑事、安全、异议及程序中止条件。art. 13(1)：判刑单独或合计超过 1 年的，程序自判决确定之日起中止 5 年；(2) 限制措施适用期间中止（PD-703）。
 
 - `policy-sources/2024-03-05-pt-lo-1-2024-dr46.pdf` → <https://files.diariodarepublica.pt/1s/2024/03/04600/0000200019.pdf>
 - 第 9 条（p5）：公布次月首日施行，即 2024-04-01。附件重新公布的 `art. 6 n.º 1 b)`（p8）：居住满 5 年；`art. 15 n.º 1`（p12）：合法居留指持外国人法规定的证件、签证或许可在葡萄牙的人；`art. 15 n.º 3`（p13）：15 年区间；`n.º 4`（p13）：自申请临时居留许可之日起算，以获批为前提。第 6 条（p4–p5）只涉及塞法迪后裔的在审申请；2024-04-01 前递交的普通入籍申请适用更早的文本，试点没有建模（PD-143）。
@@ -1748,7 +1753,8 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 - 任务 141：Lei 61/2025 art. 2 修订的 art. 101（PDF p5）：n.º 1 a)–b) 住房与不靠社会救助（sem recurso a apoios sociais）的生计；n.º 3 获准团聚后的家属须参加葡语与宪法原则价值培训、未成年人入读义务教育，具体由 decreto regulamentar 规定；n.º 4 除非原因不可归责于家属，家庭团聚许可续期须证明符合前几款的条件与措施（含不计社会救助）以及对葡语和宪法原则价值的认识；n.º 5 可经主管移民事务的政府成员以人道理由豁免融入措施。同法 art. 8（p9）：art. 2、3 适用于其施行后开始的行政程序；art. 9（p9）：公布次日（2025-10-23）施行。Lei 62/2026 未改 art. 101。
 - ARI 境外家属由担保人提出入境及居留申请，见 Lei 18/2022 附件 art. 103(1)、(3)（p81）。境内申请适用 Lei 61/2025 art. 2 修订的 art. 103(2)（p5），担保人的许可有效性及 ARI 等待期豁免见同法修订的 art. 98(1)、(3)(c)（p4）。
-- 任务 92：Lei 18/2022 附件 arts. 77–82（pp65–68）、90-A（p72）、121-I、125–131（pp100–104）分别用于授予、续期、永久居留、ARI、蓝卡与 ERLD。ERLD 因缺席丧失后的恢复条件与决定期限见 art. 131(4)–(5)（p104）。投资选五项与历史过渡查 Lei 56/2023 arts. 42–44、55，蓝卡与通用拒绝的中间修订查 SRC-491。ARI 家庭团聚的资格及等待期例外见 Lei 61/2025 art. 2 对 arts. 98(1)、98(3)(c)、99、103(2) 的修订（pp4–6）。Lei 62/2026 arts. 2、4 为后续修订。
+- 任务 273：art. 122 n.º 1 p)（p93）：完成高等教育或研究后，找工作或创业的期间最长一年（período máximo de um ano）；Lei 61/2025（p6–p7）与 Lei 62/2026（p10）未改这一项。续期条件见 SRC-471。
+- 任务 92：Lei 18/2022 附件 arts. 77–82（pp66–68）、90-A（p72）、121-I、125–131（pp100–104）分别用于授予、续期、永久居留、ARI、蓝卡与 ERLD。ERLD 因缺席丧失后的恢复条件与决定期限见 art. 131(4)–(5)（p104）。投资选五项与历史过渡查 Lei 56/2023 arts. 42–44、55，蓝卡与通用拒绝的中间修订查 SRC-491。ARI 家庭团聚的资格及等待期例外见 Lei 61/2025 art. 2 对 arts. 98(1)、98(3)(c)、99、103(2) 的修订（pp4–6）。Lei 62/2026 arts. 2、4 为后续修订。
 
 - `policy-sources/2022-08-25-pt-lei-18-2022-dr164.pdf` → <https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf>
 - `policy-sources/2023-10-06-pt-lei-56-2023-dr194.pdf` → <https://files.diariodarepublica.pt/1s/2023/10/19400/0000200050.pdf>
@@ -1801,6 +1807,8 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 卷 1 reg 2.12(a)、(b)、(s) 分别列出境内配偶 UK、BS 及州提名 SN。Sch 1 items 1113、1114B、1124B、1128、1137–1139、1214C 界定本引擎涉及的境内签证类别。s 48 适用时，境内配偶合并递交另按 item 1124B(3)(e)、(3A) 核对既往指定拒签、随件表格及声明。
 
 卷 2 第 100.221(2)(c)、801.221(2)(d) 条从普通合并递交日计算两年。两类的 (2A)(a)–(c) 均从部长依 s 351、501J 或已废止 s 417 作出临时签证决定之日计算两年。等待期例外见 100.221(5)–(7)、801.221(6A)–(7)，永久阶段提名或持续担保见 100.226(a)–(b)、801.221(2)(b)、(2A)。
+
+签证有效期（任务 278，推算时只有 457、482 按到期后按时续期，其他临时签证只算到到期日）：`482.511` 到提名所列停留期届满；凭新的获批提名可以再次获批（`482.212`，卷 1 Sch 1 item 1240(3)），没有次数限制。`485.211(b)`–`(d)` 持过的一般不再批，第二份限在偏远地区学习并居住的人（`485.232`–`485.235`）。`491.511`、`494.511` 自批准起 5 年，满 3 年可申请 191。`600.511`、`601.511`、`651.511` 为访客停留期，`600.215` 规定连续停留超过 12 个月须有特殊情形。`010.511`、`020.511`、`030.511` 过桥签证到所附申请了结为止。`820.511`、`309.511` 到 801、100 决定或申请撤回为止。
 
 - `policy-sources/2026-11-12-au-migration-regulations-1994-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-12/2026-11-12/text/original/epub/OEBPS/document_1/document_1.html>
 - `policy-sources/2026-11-12-au-migration-regulations-1994-vol2.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-12/2026-11-12/text/original/epub/OEBPS/document_2/document_2.html>
@@ -1971,6 +1979,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 - `policy-sources/2026-11-29-us-usc-8usc1426.html` → <https://uscode.house.gov/us/usc/t8/s1426/>
 - `policy-sources/2026-11-19-us-ecfr-8cfr-part313.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=313>
 - `policy-sources/2026-11-19-us-ecfr-8cfr-part315.xml` → <https://www.ecfr.gov/api/versioner/v1/full/2026-11-19/title-8.xml?part=315>
+- 8 CFR 313.3(b) 列的豁免任一项成立即可入籍。(c)(2) 只让 (b)(4) 依法律、(b)(5) 为生活必需两项不适用于任过党内职务、或了解并认同其主张的人；(b)(3) 的 16 岁前退出与退出超过 10 年照样适用。问卷只问是否任过职务，后一种情形写在"适用的例外"一题的提示里（任务 271）。
 
 任务 150（2026-11-29）刷新快照，此前版本：`2026-11-23-us-usc-8usc1424.html`、`2026-11-23-us-usc-8usc1425.html`、`2026-11-23-us-usc-8usc1426.html`。uscode.house.gov 页面新增 Chapter／Subchapter／Part 面包屑导航，版本行由 Public Law 119-142（2026-11-10）变为 119-149（2026-11-23）；所引条文、注释与修订记录的文字逐段比对无变化，规则不受影响。
 
@@ -2001,7 +2010,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 - `policy-sources/2026-11-21-us-pm-v6-i-ch3.html` → <https://www.uscis.gov/policy-manual/volume-6-part-i-chapter-3>
 - `6 USCIS-PM I.3(D)`（Overseas on Military or Government Orders）：条件居民、联名配偶或继父母奉军方或政府命令驻外的，I-751 的递交期要等其返美或不再现役后才开始；90 天递交期开始后，现役期间也可以递交（脚注 31 引 INA 216(g)(1)）。D.1 的范围是美军现役、Selected Reserve，以及被征召的预备役与国民警卫队。D.4 把同样办法用于奉令在境外工作的联邦文职雇员，比法条宽。8 CFR 216.4 没有写这一条，I-829 的 8 U.S.C. 1186b 与 6 USCIS-PM G.7 也没有。
 - `6 USCIS-PM I.3(C)(1)` 要求表格妥为签名，脚注 25 给一个例外：美国公民请愿人随美军现役派驻时，没有其签名的 I-751 附上表格说明要求的证据和派驻境外的证明，也会受理。只限公民请愿人和现役美军，不含绿卡配偶和文职雇员。问卷只在联名递交、"配偶一同递交"答否时问（任务 268）。
-- I-751 填表说明第 5 页（What Initial Evidence Is Required? 的 Exception）：奉军方或政府命令住在境外的，随表另交两样——请愿人和随同家属每人 2 张护照照片，不分年龄；14 至 79 岁的，每人另交 2 张 FD-258 指纹卡。派驻期包含递交日的，写进奉令驻外的说明；其余联名 I-751 不问驻外，在 I-751 那条检查里写一句通用的（任务 268）。
+- I-751 填表说明第 5 页（What Initial Evidence Is Required? 的 Exception）：奉军方或政府命令住在境外的，随表另交两样——请愿人和随同家属每人 2 张护照照片，不分年龄；14 至 79 岁的，每人另交 2 张 FD-258 指纹卡。不分联名、单独递交还是申请豁免。派驻期包含递交日的，写进奉令驻外的说明；其余的不问驻外，在 I-751 那条检查里写一句通用的（任务 268、271）。
 - 最后递交日的算法（任务 268）：法条只写 90 天递交期暂停，两周年本身不停；手册写返美后才开始。派驻结束日不计入，从次日起数（天数算法见 SRC-081 Vol 1 Part B Ch 6(E) 的 33 天例子）。递交期开始时已在派驻的，两种说法得出同一天，即结束日后第 90 天。递交期内才派驻的，按法条只剩没用完的天数，按手册有完整 90 天，两个日子之间待确认（PD-094）。递交期过后才派驻的，不影响期限。
 
 ## SRC-298 EB-5 条件移除、持续投资与就业
@@ -2442,6 +2451,8 @@ SRC-331b DOUE／BOE · Directiva 2003/109/CE 原始公布。
 ## SRC-332 BOE · Ley 14/2013，蓝卡及流动
 
 SRC-332 BOE · Ley 14/2013，蓝卡及流动。
+
+- 任务 273：DA 17ª.1，完成高等教育（MEC 6 级及以上）后找工作或创业的居留最长 24 个月，不可延长（máximo improrrogable）；期间找到工作或创业的，另申请相应的许可（DA 17ª.6）。
 
 - `policy-sources/2026-11-23-es-ley14-2013.html` → <https://www.boe.es/buscar/act.php?id=BOE-A-2013-10074>
 
@@ -3247,7 +3258,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 沿用 SRC-091 的编纂版 ss14–18、29A（PDF pp19–28、35–36）、SRC-095 的 ISD 身份与居住评分、签发及补件指引、SRC-096 的升级与家庭团聚 FAQ，以及 SRC-097 的申请表与维持条件。以下 PDF 页码按物理页序。
 
-2026-12-22 核对（任务 266）：irishimmigration.ie 拒绝脚本，登记的 30 份现行文件由用户在浏览器里存回，按每周核对的办法逐份比文字，都与快照相同，网页上的 PDF 链接也没有换。30 份是 29 个网页和居住计算器脚本，属于 SRC-095 至 097、381、382、384 至 386、388、389、398 至 400、405、409。没有重复归档，各行抓取日不改。PDF 没有逐份重下；SRC-392 的 Brexit FAQ 与 SRC-569 的 Form 8 不在这些网页的链接里。旧入籍页和签证费页有变动，见 SRC-381、SRC-406。
+2026-12-22 核对（任务 266）：irishimmigration.ie 拒绝脚本，登记的 30 份现行文件由用户在浏览器里存回，按每周核对的办法逐份比文字，都与快照相同，网页上的 PDF 链接也没有换。30 份是 29 个网页和居住计算器脚本，属于 SRC-095 至 097、381、382、384 至 386、388、389、398 至 400、405、409。没有重复归档，各行抓取日不改。PDF 没有逐份重下；SRC-392 的 Brexit FAQ 与 SRC-569 的 Form 8 不在这些网页的链接里。2026-12-24 用户在浏览器里存回这两份 PDF，sha256 与快照相同；Brexit FAQ 的官网页面现在链的是 `…/uploads/2022/04/…`，与登记的 `…/uploads/2022/03/…` 是同一文件。旧入籍页和签证费页有变动，见 SRC-381、SRC-406。
 
 - **SRC-380** regs. 9–10、13；Forms 8–11；替换 Form 8 §§8、11–12 与 Form 11 §5。
 - **SRC-381** Proof of identity、Proof of residence；Residency Affidavit；Changes to citizenship for people granted International Protection；Change of Address。
@@ -3283,10 +3294,10 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 - **SRC-392** S.I. regs. 2–7、10–12、14–23，其中 reg. 10(3)–(4) 为非欧盟非英国籍家属及过渡前后的可计居留和失权，regs. 11–12 涉及永久居留证件的首次签发与续期；Agreement Arts. 9–10、13、15–17。
   - `2026-11-23-ie-wa-agreement.pdf` 对应 [官方 PDF](https://assets.publishing.service.gov.uk/media/5daaab7fed915d42a05eea12/Agreement_on_the_withdrawal_of_the_United_Kingdom_of_Great_Britain_and_Northern_Ireland_from_the_European_Union_and_the_European_Atomic_Energy_Community.pdf)。
   - `2026-11-23-ie-wa-brexit-faq.pdf` 对应 [官方 PDF](https://www.irishimmigration.ie/wp-content/uploads/2022/03/Impact-of-Brexit-on-UK-Nationals-in-Ireland-and-their-non-EEA-national-family-members-March-2022.pdf)。
-- **SRC-393** Act ss2–4、9、18、21–24、36(2)(a)、47–48、55；S.I. 444/2024 reg. 7、Parts 6–8、Schedule 1；S.I. 643/2025 Schedule 8。
+- **SRC-393** Act ss2–4、9、18、21–24、36(2)(a)、47–48、55；S.I. 444/2024 reg. 7、Parts 6–8、Schedule 1；S.I. 643/2025 Schedule 8。S.I. 444/2024 reg. 15(1)：续签在到期前 4 个月内或到期后 1 个月内申请；reg. 16：许可最长 2 年，自签发日或许可写明的生效日起算。
   - `2026-11-23-ie-permit-mar-regs.pdf` 对应 [官方 PDF](https://www.irishstatutebook.ie/eli/2025/si/643/made/en/pdf)。
   - S.I. 643/2025 在 2026-12-22 的 eISB 目录里仍为 Not affected。其后修订同一套条例的两份都没有动本站用的各档报酬：[S.I. 213/2026](https://www.irishstatutebook.ie/eli/2026/si/213/made/en/print) 没有报酬条文，[S.I. 558/2026](https://www.irishstatutebook.ie/eli/2026/si/558/made/en/print) reg. 8 只换 Schedule 8 Part 10（季节工许可）。
-- **SRC-394** Eligibility criteria；Remuneration criteria；Fees；Labour Market Needs Test；What’s next?；General Employment Permit 页的 Renewals（现有许可到期前 4 个月内在 Employment Permits Online 递交续期）。
+- **SRC-394** Eligibility criteria；Remuneration criteria；Fees；Labour Market Needs Test；What’s next?；General Employment Permit 页的 Renewals（现有许可到期前 4 个月内在 Employment Permits Online 递交续期；首次最长 24 个月，之后最多再续 3 年）。
   - [MAR 总览](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/economic-migration-policy/minimum-annual-remuneration/)（minimum annual remuneration 页）2026-12-22 刷新（任务 263）为 `2026-12-22-ie-permit-mar.html`（26,555 字节）：表题改为 Employment permit minimum salary thresholds (2024-2026)，2026 年一栏的 CSEP 由 €40,909 改为 €40,904，毕业生档由 €36,849 改为 €36,848，ICT 与服务合同由 €49,522 改为 €49,523，与 SRC-393 S.I. 643/2025 Schedule 8 一致；其余数额未变，另有几处标签改写（PD-328）。此前版本：`2026-11-23-ie-permit-mar.html`（旧数额，sha256 `04234a9ffab9f237d9c7ae7987880cc06266c7f153f10e8379abfccf54875d72`）。
 - **SRC-395** EMN NCP Ireland 问题 1；爱尔兰未参加 Directive 2003/109/EC。
   - `2026-11-23-ie-eu-commission-ltr.pdf` 对应 [官方 PDF](https://ec.europa.eu/commission/presscorner/api/files/attachment/872342/COM_2022_650_1_EN_ACT_part1_v5.pdf)。
@@ -3302,7 +3313,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
   - `2026-11-23-ie-irish-assoc-dec-2025.pdf` 对应 [官方 PDF](https://www.irishimmigration.ie/wp-content/uploads/2025/12/IA-Guidance-footnote-updated-03-12-2025.pdf)。
 - **SRC-401** s2(1)–(2)。
 - **SRC-402** s63：overcrowding。
-- **SRC-404** Indexation；Figure 6（p38）各档 2024 至 2027 年数额。2027 年一栏写 Jan 2027：多数档为 TBD，两档毕业生为 Index Only，护理与肉类园艺岗位为 GEP 的 92.5%。2027 年 1 月不调见 SRC-829。
+- **SRC-404** Indexation；p33 毕业生档：毕业后 12 个月内申请的适用，续签在这段时间里签发的 GEP 也适用（与 S.I. 643/2025 不一致，PD-725）；Figure 6（p38）各档 2024 至 2027 年数额。2027 年一栏写 Jan 2027：多数档为 TBD，两档毕业生为 Index Only，护理与肉类园艺岗位为 GEP 的 92.5%。2027 年 1 月不调见 SRC-829。
   - `2026-11-23-ie-permit-roadmap.pdf` 对应 [官方 PDF](https://enterprise.gov.ie/en/publications/publication-files/employment-permits-minimum-annual-remuneration-outcome-of-the-roadmap-review-2025.pdf)。
 - **SRC-405** Registration requirements for minors；Registering for the first time at 16 years of age 与 Minors (under 16 years) travelling to and from Ireland。免登记情形的入籍连续居住仍按 SRC-091 ss15B–15C 核对。
 - **SRC-406** Visa fees；Visa fee exemptions。
@@ -3314,14 +3325,14 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 ## SRC-470 葡萄牙 · Regulamento da Nacionalidade Portuguesa（DL 26/2022 重刊）
 
-arts. 6、14、18–19、25、27、37、44、56：无国籍旧程序、婚姻与同居声明、材料、葡语证明、费用与异议。旧制葡语的出生地与国籍推定见 art. 25(9)（PDF p41，印刷页码 42）。
+arts. 6、14、18–19、25、27、37、44、56：无国籍旧程序、婚姻与同居声明、材料、葡语证明、费用与异议。旧制葡语的出生地与国籍推定见 art. 25(9)（PDF p41，印刷页码 42）。art. 32(3)（PDF p45）：声明只在中央登记处（Conservatória dos Registos Centrais）收到之日才算作出，可在其他登记处或领馆递交。
 DL 234/2026（SRC-820）自 2027-01-01 起修改本条例，没有重新公布全文；没有改动的款项仍引本文件，例如 art. 25(2)(a)、(c)–(f) 的葡语证明清单（PDF pp40–41），原 n.º 7 改编为 n.º 9。旧国籍法过渡内的在审申请继续适用本文本（SRC-820 art. 10）。
 
 - `policy-sources/2022-03-18-pt-dl-26-2022.pdf` → <https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf>
 
 ## SRC-471 葡萄牙 · DR 1/2024，外国人法实施条例修订
 
-arts. 63–65、65-A、65-D/E/K、74（DR 84/2007）：续期、永居、ARI 与 ERLD。第 5 条第 5–8 款处理旧 ARI 项目过渡。
+arts. 63–65、65-A、65-D/E/K、74（DR 84/2007）：续期、永居、ARI 与 ERLD。第 5 条第 5–8 款处理旧 ARI 项目过渡。art. 63 n.º 15（p23）：学习或研究结束后找工作、创业的许可（Lei 23/2007 art. 122 n.º 1 p）只有确认已经就业才续期，须附雇佣或服务关系仍在的证明（任务 273）。
 
 - `policy-sources/2024-01-17-pt-dr-1-2024.pdf` → <https://files.diariodarepublica.pt/1s/2024/01/01200/0000600050.pdf>
 
@@ -3501,6 +3512,7 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 - **生效与过渡**：art. 12（p35），公布次月第一天，即 2027-01-01；公报的 Análise Jurídica 也注为"a partir de 1 de janeiro de 2027"。art. 10（p34）：2026-05-19 在审、适用旧国籍法过渡制度的，继续用当时有效的旧条例。art. 11（p35）：新国籍法施行后递交的，只因缺配套规定而无法核实要件的，不构成直接驳回（indeferimento liminar）的理由，保持待审，直到配套规定施行后可以核实。arts. 6–9（pp32–34）是塞法迪后裔三个时段与 2026-04-28 至 05-18 在葡出生者的专门规则，本站没有这些路径。
 - **语言**：art. 25(2)（p10）只改 (b) 的葡语考试（由外交、司法、教育三部以部令规定），(a)、(c)–(f) 不变；art. 25(9)（p11）即原 n.º 7；art. 25(11)–(14)（p11）官方语言为葡语的国家的国民推定会葡语、怎样推翻、30 天补证明。n.º 14 写"Verificada a situação prevista no n.º 13"，按上下文指 n.º 12。
 - **文化历史与公民知识**：art. 25(3)–(8)（p11）、art. 25-A（p24），须考试合格，考试规则与费用由部令规定。art. 25(7) 的能力调整只覆盖 n.º 2、n.º 3 的葡语与文化考试。截至 2026-12-22 没有查到这些部令。
+- **作出声明之日**：art. 32(4)（p15），即原 n.º 3，仍以中央登记处收到之日为准；婚姻与事实伴侣取得国籍的声明按这一天核对关系年限与适用的国籍法。
 - **庄严声明**：art. 25-B（pp24–25），书面声明，样本由司法部长批示；n.º 3 当面朗读才算作出；n.º 5 因残障或疾病的例外。
 - **生计能力**：art. 25-C（pp25–26），标准引外国人法生计标准部令（SRC-473）；n.º 4 递交前 12 个月；n.º 7–8 不接受的证明与不计的补助；n.º 9 推定。
 - **无国籍**：art. 20-A(1)–(3)（p8；未成年人的豁免在 n.º 2，满 4 年的居留证明在 n.º 3 f）、art. 36(1)（p17）的证明方式、art. 44(3)（p19）免费。
@@ -3515,7 +3527,7 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 
 议会公报按页提供 PDF，每个文件只有一页，定位写公报印刷页码。art. 354 的条号与首句在第 146 页，没有归档。2026-11-24 通过（p164 末行），2026-12-11 刊在议会公报。到 2026-12-22 没有总统签署公告，Diário da República 也没有刊出，所以还不是法律，只用来说明将要怎样改，现行条件仍以 SRC-123 为准（PD-584）。
 
-- art. 354（p147）改 Lei 23/2007 art. 3(1)(d)：(v) 科研 250,000 欧元（现行 500,000）；(vi) 文化仍为 250,000，接收方增加 "associações privadas com fins altruísticos e estatuto de utilidade pública"；(vii) 基金仍为 500,000、投资时剩余期限至少五年，比例由 60% 改为 "pelo menos, 70 % do valor dos investimentos seja concretizado através de reforço de capital ou quase-capital de sociedades comerciais sediadas em território nacional"；(ix) 新增社会设施 250,000。(ii)、(viii) 不变。
+- art. 354（p147）改 Lei 23/2007 art. 3(1)(d)：(v) 科研 250,000 欧元（现行 500,000）；(vi) 文化仍为 250,000，接收方增加 "associações privadas com fins altruísticos e estatuto de utilidade pública"；(vii) 基金仍为 500,000、投资时剩余期限至少五年，增加 "vocacionados para a capitalização de empresas"（用于企业资本化），比例由 60% 改为 "pelo menos, 70 % do valor dos investimentos seja concretizado através de reforço de capital ou quase-capital de sociedades comerciais sediadas em território nacional"；(ix) 新增社会设施 250,000。(ii)、(viii) 不变。
 - art. 354（p148）：n.º 2、n.º 3 不变，低密度地区减 20% 只适用于 (ii)、(v)、(vi)，不含 (ix)；n.º 4 的定期评估改为 "ii) e v) a ix)"。n.º 5 不变（p149 首行），仍写 n.º 4 所列的投资不得直接或间接投向房地产，所以字面上也套到 (ix) 的建造或修缮。
 - art. 383（p164）："aplicam-se aos pedidos de autorização de residência para atividade de investimento apresentados após 1 de maio de 2027"。art. 386（p164）：本法 2027-01-01 生效。
 
@@ -4164,11 +4176,11 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 p3、p4 写 Category II、III 的申请自 2027-01-01 起"Mandatory submission of a succession plan"，没有说怎么交；SRC-851 写明是公司每年申报一次，不是每份申请各交一份（任务 262）。
 
-雇佣期上限（任务 262）是同一雇主、职位和类别的累计上限，不是每次申请的期限：
+雇佣期上限（任务 262）是同一雇主和类别的累计上限，不是每次申请的期限：
 
 - p6 修订后一栏：Category I "Up to 10 years"；II "Up to 10 years"、III "Up to 5 years"，后两类都注 "(with succession plan) effective 1 January 2027"。修订前一栏写的才是每次申请的期限（5 年、2 年、12 个月，"per application"）。
 - p4："Maximum employment duration applies"，"Based on same employer, position and EP category"。同页把 "Effective 1 January 2027" 写在接班计划一栏，所以这一天指接班计划，上限随新政自 2026-06-01 起。
-- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算没有写（PD-700）。
+- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算这里没有写；p4 把职位列为计算口径，MDEC 的问答写不重新起算（SRC-855），两处写法不同（PD-700）。
 - 单次申请仍以 60 个月为限（p3；SRC-540 Q13 p3）。
 - 印证（未登记）：MIDA 2026-08-18 的[文章](https://www.mida.gov.my/accelerating-talent-mobility-strengthening-malaysias-expatriate-framework-for-high-value-investments/)写 Category III "valid for a cumulative maximum of 5 years"。
 
@@ -4286,9 +4298,24 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 - `policy-sources/2026-03-03-ca-quebec-gpi-family.pdf` → <https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/GPI_ch3_sect6_Regroupement_familial.pdf>（42 页，页脚印刷页码与物理页序相同）
 - `policy-sources/2018-07-18-ca-quebec-gazette-29.pdf` → <https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/gaz_entiere/1829-F.pdf>（228 页，页码为物理页序，印刷页码 = 物理页 + 4916）
 
+### SRC-856 魁省 NPI 2025-001：2026 年附件 B、C、D 的数额（任务 275）
+
+3 页，页码为物理页。p1：移民条例 art. 112 规定附件 B、C、D 每年 1 月 1 日按上一年 10 月至当年 9 月的物价调整，用于担保人的财力和各甄选项目（含 PSTQ）的 "Capacité d’autonomie financière"。p2：2026 年上调 2.05%。p3 是三张表，有效期 2026-01-01 至 2026-12-31。
+
+- **附件 C 第二张表**（三个月的基本需要）按人数列数：18 岁以上几人、未满 18 岁几人，不分配偶还是成年子女。1 名成人加 1 名成年子女是 5,803，与夫妻两人相同；第 3 名成人起每人加 1,845，2 名成人带 3 名以上未成年人的每人加 516。
+- 与 SRC-273f 的合同附表相比，只有 2 名成人加 3 名未成年人差 1 元：这里 7,532，附表 7,531。夫妻按附表，单成人带成年子女的按这里。
+- 附件 B 与 SRC-275d 相同。附件 D 的 1 名成人、无未成年人是 21,682，也相同（见 SRC-830 的说明）；但带 1 名未成年人的一列印得与没有未成年人的一样（1 名成人 21,682、2 名成人 31,796），SRC-275d 是 29,131、35,617，本站仍用 SRC-275d。
+
+目录页列出每年的 NPI，"Dernière mise à jour : 15 décembre 2026"，还没有 2027 年的。新年的数额会先列在这里，所以每周核对也比对这一页（PD-680）。
+
+- `policy-sources/2025-12-15-ca-qc-npi-2025-001-baremes-2026.pdf` → <https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/npi/2026/NPI_2025-001_Indexation_Baremes_2026.pdf>（229,254 字节）
+- `policy-sources/2026-12-24-ca-qc-npi-index.html` → <https://www.quebec.ca/gouvernement/ministeres-organismes/immigration/publications/guide-procedures-immigration/notes-procedures-immigration>（36,283 字节）
+
 ### SRC-540 马来西亚 · 移民局外籍服务司（ESD）《Revised Expatriate Salary Policy》常见问题
 
 共 4 页，表格式问答，页码为物理页。Q16 p3：续签申请最早可在准证到期前三个月递交；Q19 Note p3：雇主须确保递交续签时就业准证仍有效。任务 115 审核（review115g-1）时登记，用于游戏的就业准证续签窗口。
+
+任务 275 补读薪资与家属两问。Q10（p2）：制造业和制造业相关服务（MRS）公司的 Category III 月薪是 RM7,000 至 9,999，SRC-527 p6 只写了其他公司的 RM5,000 至 9,999。制造业指持有 Manufacturing Licence 或 Manufacturing Exemption Confirmation Letter 的公司；MRS 指 MIDA 主管的指定服务行业里，已获批 Incentives、Status 或 Grants 的公司。Q20（p4）：2026-06-01 前签发的 Category III 准证适用旧政策，"does not allow to bring dependants"。
 
 任务 262 补读雇佣期各问。Q11（p2）：雇佣期按雇主计算，"effective from 1 June 2026"。Q12（p2）：换雇主从新公司入职日、换类别从新准证签发日起算。Q13（p3）：上限是 5 年或 10 年，每次最多申请 60 个月。
 
@@ -4316,6 +4343,19 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 本站其他准证不在此列：公民配偶的长期社交访问准证由公民配偶陪同到移民局递交（SRC-509），DE Rantau 的处理费付给 MDEC、本来就不退（SRC-528），RP-T 经 TalentCorp 申请（SRC-525）。
 
 - `policy-sources/2026-11-23-my-esd-rejected-application-refund.html` → <https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/>（28,774 字节）
+
+### SRC-855 马来西亚 · MDEC 就业准证新政的公告与常见问题
+
+常见问题第 1 版共 17 页，页码为物理页，与印刷页码相同（任务 275）。MDEC 是它主管公司的审批机构；其他公司看 ESD 的册子与问答（SRC-527、SRC-540）。
+
+- **GBS 母语岗位的过渡**：公告与 Q49（p16）、Q50（p17）写，Global Business Services（GBS）行业、要求母语或接近母语水平的 Category III 岗位，"can continue to be assessed under the existing salary requirements until 1 June 2027"，须经 MDEC 评估核实。旧要求是 RM3,000 至 4,999（SRC-527 p6）。没有写含不含 2027-06-01 当天，也没有写看递交日还是审理日（PD-723）。Q29（p10）：公司要证明属 GBS 行业（如 GBS Malaysia、CCAM 的会员资格或 MDEC 认可的其他文件），并说明岗位为什么需要母语水平。
+- **雇佣期上限**：Q36、Q37（p13）按类别计，跟着雇主，不跟着个人。Q42（p14）、Q47（pp15–16）：同一雇主、同一类别内换职位不重新起算，从原来的批准日接着算；移民局较晚的册子 p4 把职位也列为计算口径，两处写法不同（SRC-527，PD-700）。Q41（p14）、Q45（p15）：换类别从新类别准证签发日起算。Q44（p15）：换雇主从新准证批准日起算；ESD 写的是从新公司入职日起算（SRC-527 p5、SRC-540 Q12）。Q40（p14）：到了上限，一般不能再以同一类别续签。Q38（p13）只写新办法自 2026-06-01 起生效，没有写此前的时间算不算（PD-700）。
+- **每次批准的期限**：Q39（p13）写仍按现行做法，Category I 最长 5 年、II 2 年、III 1 年。ESD 问答 Q13（p3）写每次最多可申请 60 个月。
+- **家属**：Q8（p5）写旧政策下 "EP Category III holders under non-MD companies" 不能带家属，只说没有 Malaysia Digital（MD）资格的公司；ESD 问答 Q20（p4）没有分公司。
+- Q1（p3）的 Category III 只写 RM5,000 至 9,999，没有提制造业与 MRS 的 RM7,000（SRC-540 Q10）。
+
+- `policy-sources/2026-05-20-my-mdec-ep-policy-faq-v1.pdf` → <https://www.mdec.my/api/media/file/FAQ%20Booklet%20-%20Version%201.0%202026.pdf>（205,150 字节）
+- `policy-sources/2026-05-20-my-mdec-ep-policy-faq-notice.html` → <https://www.mdec.my/expats-announcements/revised-expatriate-salary-and-employment-pass-policy-faq-and-briefing-deck>（公告，106,689 字节）
 
 ### SRC-528 马来西亚 · MDEC DE Rantau Nomad Pass FAQ（第 11 版、第 10 版）
 

@@ -97,7 +97,7 @@ export const zhCN = {
   'ie.result.checkNotMet': '按所填资料不满足。',
   'ie.result.checkUnknown': '还缺少可以确认这一项的资料。',
   'ie.error.required': '请填写或选择这一项。',
-  'ie.error.list': '请添加记录，或点「确认没有」。',
+  'ie.error.list': '请添加记录，或点「确认没有记录」。',
   'ie.error.date': '请填写有效日期。',
   'ie.error.number': '请填写不小于 0 的数字（件数、人数等须为整数）。',
   'ie.error.fraction': '请填写 0 到 1 之间的比例，例如 0.25 表示 25%。',

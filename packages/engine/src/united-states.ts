@@ -103,13 +103,18 @@ export function evaluateUnitedStatesTiming(
   earlyFilingReceipt?: (date: IsoDate) => IsoDate,
   /** Whether the latest return may fall under 8 CFR 211.1(a)(6). */
   postingException = false,
+  /** The first day past party membership no longer bars filing (INA 313(c)). */
+  partyClearFrom?: IsoDate,
 ): UsResult {
   const L = textFor(req);
   const sim = req.simulationDate;
   const lpr = req.permanentResident;
+  // The party bar can last past the horizon, so the search for a date to file
+  // for naturalization starts on the day it ends.
+  const searchFrom = partyClearFrom ?? sim;
   const days = new Days(
     addYears(sim, -v.naturalizationYears.value),
-    addYears(sim, HORIZON_YEARS),
+    addYears(searchFrom, HORIZON_YEARS),
   );
   // Departure and return days are days in the United States (PM 12 D.4;
   // D.3 footnote 24).
@@ -149,7 +154,7 @@ export function evaluateUnitedStatesTiming(
     });
 
   const firstDate = (ok: (d: IsoDate) => boolean): IsoDate | undefined => {
-    for (let i = days.index(sim); i < days.count; i++) {
+    for (let i = days.index(searchFrom); i < days.count; i++) {
       const d = days.date(i);
       if (ok(d)) return d;
     }
@@ -352,11 +357,11 @@ export function evaluateUnitedStatesTiming(
     L(
       '"超过 6 个月"PM 正文写 180 天，示例按日历月计：两种读法都不推定中断才算无须反驳，按月计更早的日期另列；"满 1 年"按 365 天计（PD-093）。' +
         (earlyFilingReceipt
-          ? '辖区居住按日历月计，符合提前递交条件时可按面谈前的居住核对（PD-096）。'
+          ? '辖区居住按日历月计，符合提前递交条件时按法规核对面谈前的居住；N-400 填表说明写得更严，见辖区居住一项（PD-096）。'
           : '3 个月州居住按日历月计，提前递交时也要求递交前住满（PD-096）。'),
       '"More than 6 months" is 180 days in the PM text but calendar months in its examples: no rebuttal is needed only when neither reading presumes a break, and the earlier date by months is shown separately; "1 year" is 365 days (PD-093).' +
         (earlyFilingReceipt
-          ? ' District residence is measured in calendar months and may be assessed before the examination for eligible early filings (PD-096).'
+          ? ' District residence is measured in calendar months and, for eligible early filings, is assessed before the examination as the regulations allow; the Form N-400 instructions are stricter, as the district residence item explains (PD-096).'
           : ' The 3 months in your state are calendar months, and are required before filing even when filing early (PD-096).'),
     ),
   ];

@@ -1,5 +1,5 @@
 import { unitedStates2026_11 } from '@uk-immigration/policy-data/united-states';
-import { addMonths } from '../dates';
+import { addDays, addMonths } from '../dates';
 import { afterYears } from '../pilot';
 import {
   all,
@@ -38,6 +38,22 @@ export function multipleConvictionBar(crime?: UsCrime): Answer {
   );
 }
 
+// Operation of law and essentials of living, which do not exempt a party
+// functionary (8 CFR 313.3(c)(2)).
+const barsFunctionary = (party?: UsPartyMembership) =>
+  party?.exception === 'law' || party?.exception === 'necessities';
+
+export const partySources = (party?: UsPartyMembership) => [
+  ...s.attachment,
+  ...(barsFunctionary(party) ? s.partyFunctionary : []),
+];
+
+/** Whether an exemption for naturalization applies (8 CFR 313.3(b)). */
+const partyExemption = (party: UsPartyMembership): Answer =>
+  barsFunctionary(party)
+    ? not(party.functionary)
+    : party.exception && party.exception !== 'none';
+
 export function partyCheck(
   party: UsPartyMembership | undefined,
   date: IsoDate | undefined,
@@ -47,17 +63,12 @@ export function partyCheck(
   if (!party?.membership) return undefined;
   if (party.membership === 'none') return true;
   const law = v.party.value;
-  if (
-    party.exception === 'involuntary' ||
-    (!naturalizing && ['law', 'necessities'].includes(party.exception ?? ''))
-  )
-    return true;
-  if (
-    naturalizing &&
-    (party.exception === 'law' || party.exception === 'necessities')
-  )
-    return not(party.functionary);
-  if (naturalizing && party.exception === 'unknowing') return true;
+  // One exemption is enough for naturalization, and age or the years since
+  // leaving are exemptions too.
+  const exempt = naturalizing
+    ? partyExemption(party)
+    : party.exception === 'involuntary' || barsFunctionary(party);
+  if (exempt) return true;
   if (party.membership === 'former') {
     const endedAsMinor =
       party.ageEnded !== undefined
@@ -82,7 +93,72 @@ export function partyCheck(
     }
     if (endedAsMinor === undefined) return undefined;
   }
-  return naturalizing ? false : reviewed(party.waiver);
+  return naturalizing ? exempt : reviewed(party.waiver);
+}
+
+/** Whether the party bar applies on a date unless another exemption does. */
+const partyBars = (
+  { naturalization, dateOfBirth }: UsFullRequest,
+  date: IsoDate,
+) =>
+  partyCheck(
+    { ...naturalization?.party, exception: 'none' },
+    date,
+    true,
+    dateOfBirth,
+  ) === false;
+
+/**
+ * What to answer first while party membership is still to be confirmed for an
+ * application received on `receipt`.
+ */
+export function partyQuestion(
+  { naturalization, dateOfBirth }: UsFullRequest,
+  receipt: IsoDate,
+): [zh: string, en: string] | undefined {
+  const party = naturalization?.party;
+  if (
+    !party?.membership ||
+    partyCheck(party, receipt, true, dateOfBirth) !== undefined
+  )
+    return undefined;
+  if (party.membership === 'former' && !party.endedOn)
+    return ['请先补填退党日期', 'first enter the date membership ended'];
+  return party.exception
+    ? [
+        '请先回答有没有任过党内职务',
+        'first say whether you held a party position',
+      ]
+    : ['请先回答有没有例外', 'first say whether an exception applies'];
+}
+
+/**
+ * The years since leaving a party, for an application received on `receipt`:
+ * `from` is the first day they no longer bar it. They matter to a former
+ * member whom no other exemption is known to cover. `met` is undefined while
+ * one is still to be confirmed and would make the difference.
+ */
+export function partyWait(
+  request: UsFullRequest,
+  receipt: IsoDate,
+):
+  { from: IsoDate; met: Answer; detail: [zh: string, en: string] } | undefined {
+  const party = request.naturalization?.party;
+  if (!party?.endedOn || partyExemption(party)) return undefined;
+  const { endedOn } = party;
+  const years = v.party.value.naturalizationYears;
+  const from = addDays(afterYears(endedOn, years), 1);
+  if (!partyBars(request, endedOn) || partyBars(request, from))
+    return undefined;
+  const ask = partyQuestion(request, receipt);
+  return {
+    from,
+    met: partyCheck(party, receipt, true, request.dateOfBirth),
+    detail: [
+      `递交前 ${years} 年内有过党籍的不能入籍（INA 313(c)）；退党日期是 ${endedOn}，${ask ? `没有适用例外的，从 ${from} 起满足；有例外的不用等，${ask[0]}` : `这一条从 ${from} 起满足`}。`,
+      `Party membership in the ${years} years before filing bars naturalization (INA 313(c)); yours ended on ${endedOn}, so ${ask ? `without an exception this is met from ${from}, and with one there is no wait; ${ask[1]}` : `this is met from ${from}`}.`,
+    ],
+  };
 }
 
 function disabilityClaim(request: UsFullRequest) {
@@ -305,6 +381,14 @@ export function naturalizationChecks(
       : a?.removalProcess === 'none'
         ? true
         : undefined;
+  // Outside military naturalization the years since leaving a party are a time
+  // requirement (US-TIME-PARTY), so they are not held against this one.
+  const wait = partyWait(request, date);
+  const party =
+    !military && wait?.met === false
+      ? true
+      : partyCheck(a?.party, date, true, request.dateOfBirth);
+  const attachment = all(a?.constitutionalAttachment, party);
   const oath =
     a?.oath === 'willing' || a?.oath === 'affirmation'
       ? true
@@ -476,12 +560,24 @@ export function naturalizationChecks(
       'C09-ATTACHMENT',
       '宪法依附与极权党籍',
       'Constitutional attachment and totalitarian-party membership',
-      all(
-        a?.constitutionalAttachment,
-        partyCheck(a?.party, date, true, request.dateOfBirth),
-      ),
-      s.attachment,
+      attachment,
+      partySources(a?.party),
       'PD-275',
+      attachment === undefined && party === undefined
+        ? a?.party?.membership === 'former' && !a.party.endedOn
+          ? [
+              `请补填退党日期，才能核对递交时退党是否已满 ${v.party.value.naturalizationYears} 年。不满的，要有适用的例外才能入籍（8 CFR 313.3）。`,
+              `Enter the date membership ended, so that the ${v.party.value.naturalizationYears} years before filing can be checked. If it ended within them, you need an exception to naturalize (8 CFR 313.3).`,
+            ]
+          : partyBars(request, date)
+            ? [
+                `请确认有没有适用的例外（8 CFR 313.3）：没有的，现党员和递交前 ${v.party.value.naturalizationYears} 年内退党的都不能入籍；例外是依法律自动成为党员或为获取生活必需的，还要确认有没有任过党内职务。`,
+                `Confirm whether an exception applies (8 CFR 313.3): without one, current members and anyone who left in the ${v.party.value.naturalizationYears} years before filing cannot naturalize; for membership by operation of law or for necessities of life, also confirm whether you held a party position.`,
+              ]
+            : undefined
+        : party === false && a?.constitutionalAttachment !== false
+          ? wait?.detail
+          : undefined,
     ),
     check(
       'C10-SELECTIVE-SERVICE',

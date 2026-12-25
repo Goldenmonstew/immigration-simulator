@@ -388,13 +388,22 @@ test('new test: the invited score counts the same possible points', () => {
   );
 });
 
-test.each(['2026-11-23', '2027-07-02'])(
-  'a shortfall from a change of relationship leaves the invited score to the Minister (lodged %s)',
-  (simulationDate) => {
+// 189.224(1A)–(1B) and 190.214(1A)–(1B) take subclause (1) away as a whole;
+// only the Explanatory Statement ties it to the shortfall the change caused.
+test.each([
+  // Current test: 30 + 10 + 15 without partner points.
+  ['2026-11-20', '2026-11-23', 55, 10],
+  // New test: 32 + 20 + 10 without partner points.
+  [invited, '2027-07-02', 62, 20],
+  // Invited under the current test and lodged under the new one: 40 + 20 + 10,
+  // while the invited score counted up to 10 partner points. Item 29 and cl
+  // 17401(3): (1A)(a) then names Part 6D.8 alone, not the Part 6D.11 used.
+  ['2027-06-15', '2027-07-02', 70, 10],
+])(
+  'a change of relationship leaves the invited score to the Minister, whatever the shortfall (invited %s, lodged %s)',
+  (issued, simulationDate, confirmed, most) => {
     const current = simulationDate < '2027-07-01';
-    // Current test: 55 without partner points, up to 10 lost. New: 62 (with
-    // proficient English), up to 20 lost.
-    const [confirmed, most] = current ? [55, 10] : [62, 20];
+    const formerPart = !current && issued < '2027-07-01';
     const r = (
       id: PathId,
       required: number,
@@ -408,7 +417,7 @@ test.each(['2026-11-23', '2027-07-02'])(
         ...skills,
         invitations: {
           [id]: {
-            issued: current ? '2026-11-20' : invited,
+            issued,
             deadline: '2027-08-30',
             score: required,
             partnerPointsLost,
@@ -425,66 +434,114 @@ test.each(['2026-11-23', '2027-07-02'])(
         },
       },
     });
+    const within = (lost: number) =>
+      formerPart
+        ? `there is no duty to consider it. The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}).`
+        : `(up to ${lost}), so the Minister may waive the invited score but does not have to consider it`;
+    const beyond = (lost: number) =>
+      `${formerPart ? 'there is no duty to consider it' : 'the regulations set no limit on the shortfall'}. The Explanatory Statement speaks only of a shortfall caused by the change of relationship, and this one exceeds those points (up to ${lost}).`;
     for (const id of paths) {
       const check = (required: number, lost?: boolean) =>
         get(id, 'invited-score', r(id, required, lost));
-      // Unanswered or no: as before.
+      // Unanswered or no: the score must be met.
       for (const lost of [undefined, false]) {
         const unchanged = check(confirmed + 1, lost);
         expect(unchanged.status).toBe('NOT_MET');
         expect(unchanged.explanation).not.toContain('Minister');
       }
-      // Yes: open up to the most partner points, not beyond.
-      for (const required of [confirmed + 1, confirmed + most]) {
-        const excusable = check(required, true);
+      // Yes: open, with the text saying on which side of the lost partner
+      // points the shortfall is.
+      const open = (required: number, points: Points, text: string) => {
+        const excusable = get(
+          id,
+          'invited-score',
+          withPoints(points, r(id, required, true)),
+        );
         expect([excusable.status, excusable.pendingDetails]).toEqual([
           'UNKNOWN',
           ['PD-669'],
         ]);
-        expect(excusable.explanation).toContain(
-          `(up to ${most}), so the Minister may waive the invited score but does not have to consider it`,
-        );
-        expect(excusable.sources.at(-1)?.srcId).toBe('SRC-680');
-      }
+        expect(excusable.explanation).toContain(text);
+        expect(excusable.explanation).toContain('The pass mark must still');
+        // The reason comes first: the gap list shows only that sentence.
+        const uncertain = `It is uncertain whether the Minister can waive the invited score: its partner points were given under Part 6D.11 of the previous test, but for applications lodged from 2027-07-01, ${id === 'AU-190' ? '190.214' : '189.224'}(1A)(a) refers only to Part 6D.8 of the new one. `;
+        expect(excusable.explanation.startsWith(uncertain)).toBe(formerPart);
+      };
+      open(confirmed + 1, {}, within(most));
+      open(confirmed + most, {}, within(most));
+      open(confirmed + most + 1, {}, beyond(most));
+      open(confirmed + most + 100, {}, beyond(most));
       // Partner points that still count are not lost: 5 for one with Competent
       // English, or under the new test with a bachelor degree alone.
-      const partly = (required: number) => {
-        const lost = r(id, required, true);
-        return get(
-          id,
-          'invited-score',
-          withPoints(
-            {
-              partner: 'competent',
-              partnerAtInvitation: {
-                under45: true,
-                education: 'bachelor',
-                english: 'other',
-              },
-            },
-            lost,
-          ),
-        ).status;
+      const five: Points = {
+        partner: 'competent',
+        partnerAtInvitation: {
+          under45: true,
+          education: 'bachelor',
+          english: 'other',
+        },
       };
-      expect([partly(confirmed + most), partly(confirmed + most + 1)]).toEqual([
-        'UNKNOWN',
-        'NOT_MET',
-      ]);
-      const beyond = check(confirmed + most + 1, true);
-      expect(beyond.status).toBe('NOT_MET');
-      expect(beyond.explanation).toContain('so the invited score must still');
-      // The score reached anyway, or the pass mark: nothing to excuse.
-      expect(check(confirmed, true).status).toBe('MET');
-      expect(get(id, 'points', r(id, confirmed + 1, true)).status).toBe(
-        'NOT_MET',
+      open(confirmed + most, five, within(most - 5));
+      open(confirmed + most + 1, five, beyond(most - 5));
+      // Separated from a skilled partner and single since: nothing is lost,
+      // but the points of the invitation no longer apply all the same.
+      const single = {
+        partner: 'singleOrAustralian',
+        partnerAtInvitation: 'singleOrAustralian',
+      } as const;
+      open(
+        confirmed + 21,
+        single,
+        'speaks only of a shortfall caused by the change of relationship, but the partner points have not gone down, so this one comes from other items.',
       );
-      const zh = get(id, 'invited-score', {
-        ...r(id, confirmed + most, true),
+      const nothingLost = get(id, 'invited-score', {
+        ...withPoints(single, r(id, confirmed + 21, true)),
         locale: 'zh-CN',
-      });
-      expect(zh.explanation).toContain(
-        `伴侣加分（最多 ${most} 分），部长可以不要求达到邀请分数，但没有义务考虑`,
+      }).explanation;
+      expect(nothingLost).toContain(
+        '只说针对关系变化造成的差额，而现在的伴侣加分没有减少，差额来自别的项目。',
       );
+      expect(nothingLost).not.toContain('最多 0 分');
+      const locators = check(confirmed + 1, true).sources.map(
+        ({ locator }) => locator,
+      );
+      expect(locators).toEqual(
+        expect.arrayContaining([
+          id === 'AU-190'
+            ? 'F2026L01742 Sch 1 item 18 (190.214(1)–(1B))'
+            : 'F2026L01742 Sch 1 item 13 (189.224(1)–(1B))',
+          'F2026L01742 ES, Background; Items 13, 18',
+        ]),
+      );
+      expect(
+        locators.includes(
+          'F2026L01742 Sch 1 items 29, 31 (Part 6D.8 in place of Part 6D.11; Sch 13 cl 17401(3))',
+        ),
+      ).toBe(formerPart);
+      // The score reached anyway: nothing to excuse. The pass mark is judged
+      // as it is without the change.
+      expect(check(confirmed, true).status).toBe('MET');
+      expect(get(id, 'points', r(id, confirmed + 1, true))).toEqual(
+        get(id, 'points', r(id, confirmed + 1, false)),
+      );
+      const zh = (required: number) =>
+        get(id, 'invited-score', {
+          ...r(id, required, true),
+          locale: 'zh-CN',
+        }).explanation;
+      expect(zh(confirmed + most)).toContain(
+        formerPart
+          ? `部长也没有义务考虑。与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${most} 分）。`
+          : `伴侣加分（最多 ${most} 分），部长可以不要求达到邀请分数，但没有义务考虑`,
+      );
+      expect(zh(confirmed + most + 1)).toContain(
+        `${formerPart ? '部长也没有义务考虑' : '条文没有限定差额'}。Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${most} 分）。`,
+      );
+      expect(
+        zh(confirmed + most).startsWith(
+          `部长能不能不要求达到邀请分数还不确定：邀请分数里的伴侣加分按旧表 Part 6D.11 计，而 2027-07-01 起递交的申请，${id === 'AU-190' ? '190.214' : '189.224'}(1A)(a) 只提新表的 Part 6D.8。`,
+        ),
+      ).toBe(formerPart);
     }
   },
 );

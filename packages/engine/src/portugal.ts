@@ -4,8 +4,21 @@ import {
 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { Days, HORIZON_YEARS, afterYears, monthSpan } from './pilot';
+import {
+  Days,
+  HORIZON_YEARS,
+  afterYears,
+  cardToRenew,
+  firstStart,
+  goldenVisaNote,
+  horizonEnd,
+  monthSpan,
+  renewalNote,
+  withRenewal,
+} from './pilot';
 import type {
+  DatedTitle,
+  GoldenVisaBar,
   PilotCheck,
   PilotPathway,
   PilotResult,
@@ -53,11 +66,8 @@ export const PT_NATIONALITY_ROUTES = [
 ] as const;
 export type PtNationalityRoute = (typeof PT_NATIONALITY_ROUTES)[number];
 
-export interface PtPermit {
+export interface PtPermit extends DatedTitle {
   kind: PtPermitKind;
-  from: IsoDate;
-  /** Last day of the card; absent = renewed on time. */
-  to?: IsoDate;
 }
 
 /** Left Portugal on `departed`, came back on `returned`. */
@@ -78,6 +88,20 @@ export interface PtRequest {
   pendingApplication?: IsoDate;
   /** The first temporary residence permit was applied for on this date. */
   residenceApplied?: IsoDate;
+  /**
+   * Dates that show when the renewal of the card held was filed: the filing
+   * itself, AIMA's receipt or its payment proof.
+   */
+  renewal?: {
+    filedOn?: IsoDate;
+    receiptIssuedOn?: IsoDate;
+    paymentProofIssuedOn?: IsoDate;
+  };
+  /**
+   * Set by the calculator: why the golden visa held cannot be renewed as
+   * things stand.
+   */
+  goldenVisaBar?: GoldenVisaBar;
   locale?: Locale;
 }
 
@@ -147,6 +171,50 @@ export const ptResidenceRightEnds = (to: IsoDate) =>
     ? v.residenceRightExtendedUntil.value
     : addMonths(to, v.residenceRightMonths.value);
 
+type PermitsOnDate = Pick<
+  PtRequest,
+  'permits' | 'simulationDate' | 'goldenVisaBar'
+>;
+
+/**
+ * Temporary permits are renewable (SRC-123 art. 75 n.º 1, p65), golden visas
+ * (art. 90-A n.º 2, p72) and student permits (arts. 91 n.º 2, 92 n.º 2, p73,
+ * p76) included. A residence visa is not: it lasts four months and is extended
+ * by 90 days at most (art. 58 n.º 2, p57; art. 72 n.º 1 c, p64). Permits
+ * without a time limit need no renewal.
+ */
+const renewable =
+  ({ goldenVisaBar }: PermitsOnDate) =>
+  ({ kind }: PtPermit) =>
+    kind === 'visa'
+      ? undefined
+      : TEMPORARY.includes(kind) &&
+        !(goldenVisaBar?.lost && kind === 'golden-visa');
+
+/** The permits with the last temporary card renewed when it ends. */
+export const ptWithRenewal = (req: PermitsOnDate) =>
+  withRenewal(req.permits, req.simulationDate, renewable(req));
+
+/**
+ * The golden visa cards, and the one held: each renewal replaces the card
+ * before it, so the latest started by the simulation date, else the first one
+ * to come.
+ */
+function goldenVisas({ permits, simulationDate }: PermitsOnDate) {
+  const cards = permits
+    .filter((p) => p.kind === 'golden-visa' && !p.assumed)
+    .sort((a, b) => (a.from < b.from ? -1 : 1));
+  const held =
+    cards.filter((p) => p.from <= simulationDate).at(-1) ?? cards.at(0);
+  return { cards, held };
+}
+
+/** The golden visa held, when projections take it as renewed. */
+export function ptGoldenVisaToRenew(req: PermitsOnDate) {
+  const card = cardToRenew(req.permits, req.simulationDate, renewable(req));
+  return card === goldenVisas(req).held ? card : undefined;
+}
+
 /** The day the first newer residence title starts. */
 export const ptNextTitle = (
   permits: PtPermit[],
@@ -170,6 +238,7 @@ export function evaluatePortugal(
   const L = textFor(req);
   const sim = req.simulationDate;
   const pending = req.pendingApplication;
+  const permits = ptWithRenewal(req);
   // Free movement: outside the foreigners law (art. 4 n.º 2 a).
   const eu = req.route === 'eu' || req.route === 'eea';
   const longest = Math.max(
@@ -177,9 +246,11 @@ export function evaluatePortugal(
     ...Object.values(v.nationalityIntervalYears.value),
   );
   const first = pending && pending < sim ? pending : sim;
+  // Time on a residence visa is not relied on (PD-140).
+  const counted = permits.filter((p) => p.kind !== 'visa');
   const days = new Days(
     addDays(addYears(first, -longest), -1),
-    addYears(sim, HORIZON_YEARS),
+    horizonEnd(sim, firstStart(counted, sim)),
   );
   const end = days.date(days.count - 1);
   const flags = () => new Array<boolean>(days.count).fill(false);
@@ -196,7 +267,7 @@ export function evaluatePortugal(
       permit.kind === 'eu-long-term'
     )
       return end;
-    const next = req.permits
+    const next = permits
       .filter((p) => p.kind === permit.kind && p.from > permit.from)
       .map((p) => p.from)
       .sort()[0];
@@ -217,7 +288,7 @@ export function evaluatePortugal(
   // nationality might count (PD-140).
   const visaGrace = flags();
   const lapses: { from: IsoDate; to: IsoDate; ground: Ground }[] = [];
-  for (const permit of req.permits) {
+  for (const permit of permits) {
     days.mark(byKind[permit.kind], permit.from, lastDay(permit));
     // No cut where a card follows: its own time after it ends runs longer.
     if (permit.kind === 'visa' && permit.to && permit.to >= expiredFrom)
@@ -226,7 +297,7 @@ export function evaluatePortugal(
     const from = addDays(permit.to, 1);
     const kept = renewing.includes(permit) || asked.includes(permit);
     const right = kept ? end : ptResidenceRightEnds(permit.to);
-    const next = ptNextTitle(req.permits, permit);
+    const next = ptNextTitle(permits, permit);
     const until = next ? earlier(addDays(next, -1), right) : right;
     // The first months need no such cut: a newer card's own run past them.
     const to = later(until, addMonths(permit.to, v.residenceRightMonths.value));
@@ -486,6 +557,30 @@ export function evaluatePortugal(
     '最早日期假设模拟日之后一直在葡萄牙（已录入的未来出境除外），没有到期日的许可都按时续期。',
     'Projected dates assume you stay in Portugal after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
   );
+  // Study permits cover traineeships, renewed once at most, and volunteering,
+  // not renewed (SRC-123 art. 93 n.º 2, p76; art. 94 n.º 2, p77).
+  const residenceProjection =
+    projection +
+    renewalNote(L, permits) +
+    (req.goldenVisaBar?.lost ||
+    permits.some((p) => p.assumed && p.kind === 'golden-visa')
+      ? goldenVisaNote(L, req.goldenVisaBar)
+      : '') +
+    (permits.some((p) => p.assumed && p.kind === 'study')
+      ? L(
+          '学习类许可中，实习许可最多续一次，志愿者许可不能续期（Lei 23/2007 art. 93 n.º 2、art. 94 n.º 2），不适用这样的推算。',
+          ' Among study permits, one for a traineeship can be renewed once at most and one for volunteering not at all (Lei 23/2007 art. 93 n.º 2, art. 94 n.º 2), so this does not hold for them.',
+        )
+      : '') +
+    // The form has no kind for a permit to look for work, so it is entered as
+    // an ordinary one after study.
+    (permits.some((p) => p.assumed && p.kind === 'temporary') &&
+    permits.some((p) => p.kind === 'study')
+      ? L(
+          `学习或研究结束后找工作或创业用的许可最长 ${v.jobSearchYears.value} 年（Lei 23/2007 art. 122 n.º 1 p），有雇佣或服务合同才能续期（DR 84/2007 art. 63 n.º 15），没有的不适用这样的推算。`,
+          ` A permit to look for work or start a business after study or research lasts ${plural(v.jobSearchYears.value, 'year')} at most (Lei 23/2007 art. 122 n.º 1 p) and is renewed only with an employment or service contract (DR 84/2007 art. 63 n.º 15), so this does not hold without one.`,
+        )
+      : '');
   const notForEu = (id: PtPathwayId, title: string, extra = '') => ({
     id,
     title,
@@ -662,11 +757,18 @@ export function evaluatePortugal(
       const absence = verdict !== 'no' && span.count ? span : undefined;
       return {
         verdict,
+        /** Legally resident that day, for all the permits can tell. */
+        resident: eu || maybe.held(days.index(d)),
         absence,
         // Trips make a verdict met on the calendar uncertain (PD-144).
         trips: verdict === 'yes' && !!absence,
         ...reading(d),
       };
+    };
+    // Why an application fell short, whatever the years counted before.
+    const unlawful = {
+      zh: '递交当天没有有效的居留许可，不符合递交时须合法居留的要求',
+      en: 'you held no valid residence permit on that day, though legal residence is required when applying',
     };
     /** The residence an application was made with, unless it fell short. */
     const whenFiled = (
@@ -761,7 +863,13 @@ export function evaluatePortugal(
                 `合法居留满 ${years} 年的最早递交日是 ${earliest}。`,
                 `The earliest application date with ${years} years of legal residence is ${earliest}.`,
               )
-          : L(
+          : (eu || current.maybe.held(days.index(sim))
+              ? ''
+              : L(
+                  '模拟日没有有效的居留许可，而递交当天须合法居留。',
+                  'You hold no valid residence permit on the simulation date, and legal residence is required when applying. ',
+                )) +
+            L(
               `按现有记录，${HORIZON_YEARS} 年内达不到 ${years} 年的合法居留。`,
               `With your record you will not reach ${years} years of legal residence within ${HORIZON_YEARS} years.`,
             );
@@ -831,7 +939,7 @@ export function evaluatePortugal(
         `Unbroken residence is counted by the calendar: the start day does not count, and you can apply from the day after the same date ${years} years on (Código Civil art. 279, PD-142). With gaps, the days of each period (without its start day) within ${interval} years are added up, taking the ${interval} years as those ending on the application date (PD-141).`,
       ),
     ];
-    const newAssumptions = [...counting, projection];
+    const newAssumptions = [...counting, residenceProjection];
     const newPending = [
       'PD-140',
       'PD-141',
@@ -859,8 +967,8 @@ export function evaluatePortugal(
           ) +
           (filed.verdict === 'no'
             ? L(
-                `${eu ? '仅按居留许可计算，' : ''}递交时不满 ${years} 年合法居留，递交后等待审理的时间不计。`,
-                `${eu ? 'counting residence permits alone, ' : ''}you did not have ${years} years of legal residence when you applied, and the time since then does not count.`,
+                `${eu ? '仅按居留许可计算，' : ''}${filed.resident ? `递交时不满 ${years} 年合法居留` : unlawful.zh}，递交后等待审理的时间不计。`,
+                `${eu ? 'counting residence permits alone, ' : ''}${filed.resident ? `you did not have ${years} years of legal residence when you applied` : unlawful.en}, and the time since then does not count.`,
               )
             : whenFiled(filed, years, met === true)) +
           absenceNote(filed.absence) +
@@ -939,8 +1047,13 @@ export function evaluatePortugal(
       const oldInterval = v.oldIntervalYears.value;
       const at = pending as IsoDate;
       const old = onFiling(assess(oldYears, oldInterval, applied), at);
-      // Short on permit time alone: the residence application may make it up.
-      const ask = old.verdict === 'no' && !appliedOn;
+      // Short on permit time alone: the residence application may make it up,
+      // but not for a filing day without a permit after the first was granted.
+      const granted = req.permits.some(
+        (p) => TEMPORARY.includes(p.kind) && p.from <= at,
+      );
+      const ask =
+        old.verdict === 'no' && !appliedOn && (old.resident || !granted);
       // Short anyway: a new application falls under the current law, which
       // decides the status when the earlier text clearly applied.
       const showNew = old.verdict === 'no' && !ask;
@@ -973,8 +1086,8 @@ export function evaluatePortugal(
                   `counting from the permit start alone, you had less than ${oldYears} years when you applied; the earlier text counts from the application for your first temporary residence permit, so enter that date and try again.`,
                 )
               : L(
-                  `递交时不满 ${oldYears} 年合法居留。重新递交的申请适用现行法：`,
-                  `you did not have ${oldYears} years of legal residence when you applied. A new application falls under the current law: `,
+                  `${old.resident ? `递交时不满 ${oldYears} 年合法居留` : unlawful.zh}。重新递交的申请适用现行法：`,
+                  `${old.resident ? `you did not have ${oldYears} years of legal residence when you applied` : unlawful.en}. A new application falls under the current law: `,
                 ) + newSummary) +
           absenceNote(old.absence),
         checks: [
@@ -1175,7 +1288,7 @@ export function evaluatePortugal(
       const [fewest, most] = monthSpan(v.temporaryAbsenceTotalMonths.value);
       // Checked with trips up to the simulation date; planned trips that
       // would reach a limit later are a forecast.
-      const permits = req.permits
+      const cards = permits
         .filter((p) => TEMPORARY.includes(p.kind))
         .map((p) => {
           const to = lastDay(p);
@@ -1191,7 +1304,7 @@ export function evaluatePortugal(
           const over = !!breach && breach <= sim;
           return { p, absent, breach, over, near: !over && absent >= fewest };
         });
-      const flagged = permits.filter((x) => x.over || x.near);
+      const flagged = cards.filter((x) => x.over || x.near);
       // Whether the general limit applies to the golden visa is unclear.
       const ariUnclear = (p: PtPermit) =>
         p.kind === 'golden-visa'
@@ -1201,7 +1314,7 @@ export function evaluatePortugal(
             }
           : { zh: '', en: '' };
       const worst = flagged.find((x) => x.over) ?? flagged[0];
-      const planned = permits
+      const planned = cards
         .filter((x) => x.breach && x.breach > sim)
         .sort((a, b) => ((a.breach ?? '') < (b.breach ?? '') ? -1 : 1))[0];
       const held = sentences(
@@ -1317,7 +1430,7 @@ export function evaluatePortugal(
             '出境只作注销风险提示（"可以"注销，art. 85 n.º 2），按每张许可的有效期分开计：月数没有换算成天数的规定，介于最少与最多天数之间的待确认；出入境当天按在葡萄牙计；对黄金签证是否适用不明（PD-146）。',
             'Absences are only a cancellation risk (the permit "may" be cancelled, art. 85 n.º 2), counted separately for each permit: months have no day count in the law, so totals between the fewest and most days are uncertain; departure and return days count as days in Portugal; whether this applies to the golden visa is unclear (PD-146).',
           ),
-          projection,
+          residenceProjection,
         ],
         pendingDetails: [
           'PD-142',
@@ -1702,7 +1815,7 @@ export function evaluatePortugal(
             `学习等期间按一半计，按半天精确折算（art. 126 n.º 3，PD-147）；折半使计入期间超过 ${years} 年时，出境上限按整段期间检查。合法居民指持居留证件的人（art. 3 n.º 1 v），居留签证期间不计；许可之间有空档即中断；居留卡到期后仍有居留权的时间不作为满足条件的依据，计入后的日期另列，学习卡到期后的也按一半计（PD-145）。`,
             `Study and similar time counts at half, worked out in half days (art. 126 n.º 3, PD-147); when that makes the counted period longer than ${years} years, the absence limits are checked over all of it. A legal resident holds a residence title (art. 3 n.º 1 v), so time on a residence visa does not count; any gap between permits breaks continuity. Time after a card ends while the right of residence goes on is not relied on, and the date counting it is shown separately, at half after a study card (PD-145).`,
           ),
-          projection,
+          residenceProjection,
         ],
         pendingDetails: [
           'PD-142',
@@ -1720,12 +1833,7 @@ export function evaluatePortugal(
       '黄金签证（ARI）的最低停留与续期',
       'Golden visa (ARI): minimum stays and renewal',
     );
-    // Each renewal replaces the card before it: the latest card started by
-    // the simulation date, else the first one to come.
-    const cards = req.permits
-      .filter((p) => p.kind === 'golden-visa')
-      .sort((a, b) => (a.from < b.from ? -1 : 1));
-    const current = cards.filter((p) => p.from <= sim).at(-1) ?? cards[0];
+    const { cards, held: current } = goldenVisas(req);
     // From the day permanent residence for investment starts, the temporary
     // golden visa is no longer renewed (DR 84/2007 art. 65-K).
     const ariPermanent = req.permits.find(
@@ -1827,14 +1935,39 @@ export function evaluatePortugal(
           date: short ? undefined : later(opens, pending?.date ?? sim),
         };
       })();
+      // A renewal filed in time is checked on that day, and is not past the
+      // deadline later on.
+      const { filedOn, receiptIssuedOn, paymentProofIssuedOn } =
+        req.renewal ?? {};
+      const filed = [filedOn, receiptIssuedOn, paymentProofIssuedOn].find(
+        (d) => d && d >= opens && d <= deadline && d <= sim,
+      );
+      const passed = !filed && sim > deadline;
       // Stays met only after the renewal deadline: not met.
-      const late = !!stays.date && stays.date > deadline;
+      const late = !!stays.pending && stays.pending.date > deadline;
       const status: PilotStatus =
-        stays.short || sim > deadline || late
+        stays.short || passed || late
           ? 'NOT_MET'
           : stays.date === sim
             ? 'MET'
             : 'FUTURE';
+      // The projections above took it as renewed if that is granted. Say so
+      // when a condition is not met, or end it with the card once the days
+      // cannot be made up by then.
+      const lost =
+        stays.short || (stays.pending && stays.pending.date > expiry)
+          ? ('stays' as const)
+          : undefined;
+      if (
+        status === 'NOT_MET' &&
+        ptGoldenVisaToRenew(req) &&
+        (!req.goldenVisaBar || lost)
+      )
+        return evaluatePortugal(
+          { ...req, goldenVisaBar: { expiry, lost } },
+          renewing,
+          asked,
+        );
       // A switch recorded before renewal is possible makes it unnecessary.
       const switchOn = req.permits
         .filter((p) => p.kind === 'ari-permanent')
@@ -1885,15 +2018,20 @@ export function evaluatePortugal(
                     ? sim
                     : undefined,
               summary:
-                (sim > deadline
+                (filed
                   ? L(
-                      `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
-                      `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+                      `按所填日期 ${filed}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                      `By the date you entered (${filed}), the renewal was filed within its period (${opens} to ${deadline}; the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
                     )
-                  : L(
-                      `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
-                      `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
-                    )) +
+                  : passed
+                    ? L(
+                        `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
+                        `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+                      )
+                    : L(
+                        `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                        `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+                      )) +
                 (stays.short
                   ? L(
                       `最低停留不足：${shortText(stays.short)}，续期可能被拒。`,
@@ -1915,7 +2053,7 @@ export function evaluatePortugal(
                     `在续期期间内（${opens} 至 ${deadline}）`,
                     `Within the renewal period (${opens} to ${deadline})`,
                   ),
-                  met: sim >= opens && sim <= deadline,
+                  met: !!filed || (sim >= opens && sim <= deadline),
                   sources: [
                     ...v.renewalDeadlineDays.sources,
                     ...v.renewalWindowDays.sources,
@@ -1946,8 +2084,8 @@ export function evaluatePortugal(
                   'The grant date is taken as the start of your first golden visa card; the first year and each later 2-year period run from it by the calendar (AIMA’s FAQ n.º 24 also uses 2-year periods). Only days up to the simulation date count as spent, and a period not yet met gets the date it would be met if you stay on, which must come by the renewal deadline; departure and return days count as days in Portugal. The regulation’s periods follow the old one-year first card, and how they fit today’s two-year first card is not stated (PD-148).',
                 ),
                 L(
-                  `到期前 ${v.renewalDeadlineDays.value} 天是法律期限（art. 78 n.º 1）；最早到期前 ${v.renewalWindowDays.value} 天见条例 art. 63 n.º 16，由 DR 9/2018 第 2 条加入，公报原文见 SRC-472（PD-149）。`,
-                  `${v.renewalDeadlineDays.value} days before expiry is the legal deadline (art. 78 n.º 1); the earliest date, ${v.renewalWindowDays.value} days before, is in art. 63 n.º 16 of the regulation, added by DR 9/2018 art. 2, whose gazette text is SRC-472 (PD-149).`,
+                  `到期前 ${v.renewalDeadlineDays.value} 天是法律期限（art. 78 n.º 1）；最早到期前 ${v.renewalWindowDays.value} 天见条例 art. 63 n.º 16，由 DR 9/2018 第 2 条加入（PD-149）。`,
+                  `${v.renewalDeadlineDays.value} days before expiry is the legal deadline (art. 78 n.º 1); the earliest date, ${v.renewalWindowDays.value} days before, is in art. 63 n.º 16 of the regulation, added by DR 9/2018 art. 2 (PD-149).`,
                 ),
                 projection,
               ],

@@ -59,6 +59,7 @@ const pendingByDetail: Record<string, string[]> = {
   'PD-326': ['B03', 'B04', 'B06'],
   'PD-327': ['B05'],
   'PD-328': ['B07', 'B08', 'B09'],
+  'PD-725': ['B08'],
   'PD-329': [
     'B11',
     'B12',

@@ -277,27 +277,27 @@ export const esDependantPathway = defineRule(
             assumptions: [
               ...assumptions,
               L(
-                `${independentAge} 岁及以上一般须独立满足定居要求或转入自己的路线；p30 与 SRC-813 对 Recommendation 8 的回应另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。`,
-                `From ${independentAge}, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).`,
+                `${independentAge} 岁及以上一般须独立满足定居要求或转入自己的路线；政府对咨询的回应（CP 1707）第 30 页和对内政委员会报告 Recommendation 8 的回应（HC 801）另说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布。未申报身心状况豁免时按一般规则判断，问卷不采集其他相关情况（PD-651）。`,
+                `From ${independentAge}, a young adult is normally expected to qualify independently or move onto a route of their own. Page 30 of the government response to the consultation (CP 1707) and the government response to Recommendation 8 of the Home Affairs Committee report (HC 801) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).`,
               ),
             ],
           };
         }
         explanation += L(
-          `已申报因身心状况无法满足最低收入要求。p30 与 SRC-813 对 Recommendation 8 的回应说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布（PD-651）。`,
-          ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared. p30 and the government response to Recommendation 8 (SRC-813) refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published (PD-651).`,
+          `已申报因身心状况无法满足最低收入要求。政府对咨询的回应（CP 1707）第 30 页和对内政委员会报告 Recommendation 8 的回应（HC 801）说，对情况使这一要求不合理者（包括残障青年）有适当保障，范围与条件未公布（PD-651）。`,
+          ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared. Page 30 of the government response to the consultation (CP 1707) and the government response to Recommendation 8 of the Home Affairs Committee report (HC 801) refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published (PD-651).`,
         );
         ageDetails.push('PD-651');
       } else if (ageNow >= independentAge) {
         explanation = L(
-          `家庭 ${familyEligible} 符合定居资格时 ${age} 岁，未满 ${independentAge} 岁；申请日 ${simulationDate} 已满 ${ageNow} 岁，家庭尚未定居。本工具按家庭首次符合资格日计算年龄（PD-060），但 SRC-813 对 Recommendation 8 的回应写"从 ${independentAge} 岁起，未随家庭定居者"一般须独立申请；按申请日计算则不能随家庭定居，原文未说明按哪一天。`,
-          `Aged ${age} when the family becomes eligible for settlement on ${familyEligible}, under ${independentAge}, but ${ageNow} on the application date of ${simulationDate}, with the family not yet settled. This tool takes the age on the family’s first eligible date (PD-060), while the government response to Recommendation 8 (SRC-813) says that “from the age of ${independentAge}, those who have not settled with their family” are normally expected to qualify independently. Taken on the application date, they could not settle with the family; the response does not say which date applies.`,
+          `家庭 ${familyEligible} 符合定居资格时 ${age} 岁，未满 ${independentAge} 岁；申请日 ${simulationDate} 已满 ${ageNow} 岁，家庭尚未定居。本工具按家庭首次符合资格日计算年龄（PD-060），但政府对内政委员会报告 Recommendation 8 的回应（HC 801）写"从 ${independentAge} 岁起，未随家庭定居者"一般须独立申请；按申请日计算则不能随家庭定居，原文未说明按哪一天。`,
+          `Aged ${age} when the family becomes eligible for settlement on ${familyEligible}, under ${independentAge}, but ${ageNow} on the application date of ${simulationDate}, with the family not yet settled. This tool takes the age on the family’s first eligible date (PD-060), while the government response to Recommendation 8 of the Home Affairs Committee report (HC 801) says that “from the age of ${independentAge}, those who have not settled with their family” are normally expected to qualify independently. Taken on the application date, they could not settle with the family; the response does not say which date applies.`,
         );
         ageDetails.push('PD-060');
         if (timeline.earningsExemptHealth) {
           explanation += L(
-            `已申报因身心状况无法满足最低收入要求，按申请日年龄判断时，p30 与 SRC-813 对 Recommendation 8 的回应所说的保障范围也未公布（PD-651）。`,
-            ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared; if the age on the application date applies, the safeguards in p30 and the government response to Recommendation 8 (SRC-813) have not been published either (PD-651).`,
+            `已申报因身心状况无法满足最低收入要求，按申请日年龄判断时，政府对咨询的回应（CP 1707）第 30 页和对内政委员会报告 Recommendation 8 的回应（HC 801）所说的保障范围也未公布（PD-651）。`,
+            ` A physical or mental condition that prevents meeting the minimum earnings requirement has been declared; if the age on the application date applies, the safeguards on page 30 of the government response to the consultation (CP 1707) and in the government response to Recommendation 8 of the Home Affairs Committee report (HC 801) have not been published either (PD-651).`,
           );
           ageDetails.push('PD-651');
         }

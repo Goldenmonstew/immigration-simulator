@@ -202,10 +202,12 @@ function authorizedTravel(departure: UnlawfulDeparture): Answer {
 
 // What the document rule means for the reported departure: the document
 // settles it, the document is still to be confirmed, or from the rule's date
-// a document no longer prevents the bar. `stages` holds the 9(B) answers.
+// a document no longer prevents the bar. `stages` holds the 9(B) answers, and
+// `asked` puts the question to be confirmed first.
 function authorizedTravelNote(
   departure: UnlawfulDeparture,
   stages: Answer[],
+  asked: boolean,
 ): [zh: string, en: string] | undefined {
   if (typeof departure !== 'object') return undefined;
   const { authorizedTravelCountsFrom: from, ...law } = v.unlawfulPresence.value;
@@ -216,6 +218,11 @@ function authorizedTravelNote(
       `The departure entered is before ${from}, with an advance parole document or TPS travel authorization obtained beforehand. It does not count as a departure and does not trigger the ${law.shortBarYears}-year or ${law.longBarYears}-year unlawful-presence bar.`,
     ];
   if (stages.every((stage) => stage === true)) return undefined;
+  if (exempt === undefined && asked)
+    return [
+      `请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可。所填离境日早于 ${from}，已取得的不算离境，不触发 ${law.shortBarYears} 年或 ${law.longBarYears} 年的非法居留禁令；没有取得的，按天数和日期核对禁令。`,
+      `Confirm whether you had an advance parole document or TPS travel authorization before leaving. The departure entered is before ${from}, so with one it does not count as a departure and does not trigger the ${law.shortBarYears}-year or ${law.longBarYears}-year unlawful-presence bar. Without one, the bar is checked from the days and dates.`,
+    ];
   if (exempt === undefined)
     return [
       `所填离境日早于 ${from}。请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可。已取得的不算离境，不触发 ${law.shortBarYears} 年或 ${law.longBarYears} 年的非法居留禁令；没有取得的，按天数和日期核对禁令。`,
@@ -428,16 +435,12 @@ type AdmissionTiming = {
 export function admissionChecks(
   request: UsFullRequest,
   scope: 'immigrant' | 'return' | 'humanitarian',
-  {
-    receipt,
-    decision,
-    formalApplicationOn,
-    postmark,
-    filedI485On,
-  }: AdmissionTiming,
+  timing: AdmissionTiming,
   category?: AdjustmentCategory,
   facts?: ReturnType<typeof preapprovedFacts>,
-) {
+): UsFullCheck[] {
+  const { receipt, decision, formalApplicationOn, postmark, filedI485On } =
+    timing;
   const check = checksFor(request);
   const a = scope === 'return' ? request.travel?.admission : request.admission;
   const adjustment = scope === 'immigrant' && a?.process === 'adjustment';
@@ -575,12 +578,21 @@ export function admissionChecks(
     not(a?.drugTraffickingBar),
   );
   const criminalFiling = all(not(a?.drugTraffickingBar), ...crimeAtFiling);
-  const securityResult = assessGround(
-    [security, party],
-    a?.securityGround === undefined || a.securityGround === 'pending'
-      ? undefined
-      : a.securityGround !== 'nonwaivable',
-  );
+  // The exceptions to the party bar stand apart from every waiver (INA
+  // 212(a)(3)(D)(ii), (iv)), so one still to be answered may lift the bar
+  // where a waiver is refused.
+  const securityAt = (waiver: Answer) => {
+    const [clear, partyClear] = waived([security, party], waiver);
+    return all(
+      a?.securityGround === undefined || a.securityGround === 'pending'
+        ? undefined
+        : a.securityGround !== 'nonwaivable',
+      clear,
+      a?.party?.exception === undefined
+        ? any(partyClear, undefined)
+        : partyClear,
+    );
+  };
   const departure = a?.unlawfulDeparture;
   // A departure after the I-485 receipt had not happened at filing, so it
   // cannot bar that stage (SRC-311, 8 USCIS-PM O.5(B)(1)).
@@ -610,11 +622,6 @@ export function admissionChecks(
     atFiling.barredAt(receipt) &&
     unlawfulPresence(a, approvalDate) === true;
   const immigrationAtFiling = atFiling.immigration(barAtFiling);
-  const travelNote = authorizedTravelNote(departure, [
-    barAtFiling,
-    receiptBarAtDecision,
-    barAtDecision,
-  ]);
   const originalExemptionSources =
     transfer &&
     (originalSij ||
@@ -632,7 +639,37 @@ export function admissionChecks(
     ],
     true,
   );
+  // Gap lists show the first sentence, so the travel document is asked about
+  // there when either answer would settle the check.
+  const documentAsked =
+    immigrationResult.answer === undefined &&
+    typeof departure === 'object' &&
+    authorizedTravel(departure) === undefined &&
+    [true, false].every((advanceParoleOrTps) => {
+      const admission = {
+        ...a,
+        unlawfulDeparture: { ...departure, advanceParoleOrTps },
+      };
+      return admissionChecks(
+        scope === 'return'
+          ? { ...request, travel: { ...request.travel, admission } }
+          : { ...request, admission },
+        scope,
+        timing,
+        category,
+        facts,
+      ).some(
+        ({ id, status }) =>
+          id === 'US-C40-IMMIGRATION-HISTORY' && status !== 'UNKNOWN',
+      );
+    });
+  const travelNote = authorizedTravelNote(
+    departure,
+    [barAtFiling, receiptBarAtDecision, barAtDecision],
+    documentAsked,
+  );
   const historyDetail: [zh: string, en: string][] = [
+    ...(travelNote && documentAsked ? [travelNote] : []),
     pendingSij && immigrationResult.answer === undefined
       ? [
           'SIJ 归类待决。须待分类获批才能确认法定例外，仍须核对独立的不准入事由。',
@@ -647,7 +684,7 @@ export function admissionChecks(
             '按申请类别核对适用的移民史事由。若适用非法居留禁令，按合资格天数与离境日期计算。非法再入境及个案豁免另行核对。',
             'Check the immigration-history grounds that apply to this category. Where the unlawful-presence bar applies, use qualifying days and the departure date. Check unlawful reentry and individual waivers separately.',
           ],
-    ...(travelNote ? [travelNote] : []),
+    ...(travelNote && !documentAsked ? [travelNote] : []),
     ...(barEndedAfterFiling
       ? [
           [
@@ -661,13 +698,13 @@ export function admissionChecks(
     'C39-SECURITY',
     '国家安全、出口管制及极权党籍',
     'National security, export controls and totalitarian-party membership',
-    securityResult.answer,
+    securityAt(humanitarian && waiverDecision),
     consularVisa
       ? [...s.security, ...s.consularExecution, ...s.consularSecurity]
       : [...s.security, ...adjustmentSources],
     'PD-275',
     undefined,
-    approvalOnly ?? securityResult.filingStatus,
+    humanitarian ? checkStatus(securityAt(waiverMaterials)) : approvalOnly,
   );
   return [
     check(
@@ -1041,18 +1078,12 @@ function entrySuspensionCheck(request: UsFullRequest) {
   const proclamations = results.flatMap(({ proclamation }) =>
     proclamation ? [proclamation] : [],
   );
-  const sources = results.flatMap(({ sources }) => sources ?? []);
   return check(
     'ENTRY-SUSPENSION',
     `公告入境暂停（Proclamation ${proclamations.join('／')}）`,
     `Entry suspension under Proclamation ${proclamations.join(' or ')}`,
     results.every((period) => period.answer === answer) ? answer : undefined,
-    sources.filter(
-      ({ srcId, locator }, index) =>
-        sources.findIndex(
-          (source) => source.srcId === srcId && source.locator === locator,
-        ) === index,
-    ),
+    results.flatMap(({ sources }) => sources ?? []),
     ['PD-236', ...results.flatMap(({ pending }) => (pending ? [pending] : []))],
     [
       `签发日期待定。${results.map(({ detail }) => detail[0]).join('')}`,

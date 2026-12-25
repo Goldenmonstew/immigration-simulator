@@ -586,7 +586,12 @@ test('v3 saves restore inventories and random cursor; v2 and invalid saves are n
       `uk-immigration-life-v3:${state.characterId}`,
       JSON.stringify({ ...state, clientVersion: 1, ...change }),
     );
-    expect(previewGameSave(state.characterId).available).toBe(false);
+    // Damaged content is not a storage failure (task 276).
+    expect(previewGameSave(state.characterId)).toEqual({
+      state: undefined,
+      available: true,
+      rejected: true,
+    });
   }
   vi.stubGlobal('localStorage', {
     getItem: () => {
@@ -595,6 +600,10 @@ test('v3 saves restore inventories and random cursor; v2 and invalid saves are n
     setItem: () => {
       throw Error();
     },
+  });
+  expect(previewGameSave(state.characterId)).toEqual({
+    state: undefined,
+    available: false,
   });
   expect(gameStorage(state.characterId, state)).toEqual({
     state,

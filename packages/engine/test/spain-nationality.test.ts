@@ -56,6 +56,23 @@ function row(
   return assess(facts, request).checks.find((c) => c.id === 'ES-' + id)!;
 }
 describe('Spanish nationality by residence', () => {
+  test('the assumed renewal of a card is no new candidate date (task 273)', () => {
+    const summary = (to?: string) =>
+      assess(
+        { examRelief: 'none', deleEvidence: 'none' },
+        {
+          route: 'ibero',
+          simulationDate: '2026-03-01',
+          permits: [
+            { from: '2024-09-02', to: '2025-09-01' },
+            { from: '2025-09-02', to },
+          ],
+        },
+      ).summary;
+    expect(summary('2027-08-31')).toContain('2027-09-02');
+    expect(summary('2027-08-31')).toBe(summary());
+  });
+
   test('separates filing eligibility, time candidate, exam budget, grant formalities and registration', () => {
     const accepted = assess();
     expect(accepted.status).toBe('MET');
@@ -104,7 +121,7 @@ describe('Spanish nationality by residence', () => {
     expect(expires.status).toBe('NOT_MET');
     expect(expires.earliestDate).toBeUndefined();
     expect(expires.pathwayCompletionDate).toBe('2027-01-01');
-    expect(expires.summary).toContain('ES-N12');
+    expect(expires.summary).toContain('「CCSE 有正式、有效的合格证明');
   });
   test('N keeps the permit anniversary when continuity through a short trip is confirmed', () => {
     const req = {

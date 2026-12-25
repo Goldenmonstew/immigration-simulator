@@ -90,6 +90,24 @@ export function readStoredDraft<D extends CountryDraft>(
     : decode(value);
 }
 
+// The draft a saved copy holds, or undefined when it cannot be read. Answers
+// of the wrong shape, such as a list that is not a list, can make a country's
+// checks throw: the content is unreadable, but storage is available.
+function restoreDraft<D extends CountryDraft>(
+  country: DraftModule<D>,
+  stored: unknown,
+  forResult?: boolean,
+): D | undefined {
+  try {
+    const answers = readStoredDraft(country, stored);
+    return (
+      answers && (country.restoreStoredDraft?.(answers, forResult) ?? answers)
+    );
+  } catch {
+    return undefined;
+  }
+}
+
 function parseJSON(text: string): unknown {
   try {
     return JSON.parse(text);
@@ -187,9 +205,8 @@ export function draftStorage<D extends CountryDraft>(
     if (saved !== null) {
       // Broken JSON, another version or an invalid draft is not assessed,
       // nor replaced by an older draft held in memory.
-      const answers = readStoredDraft(country, stored);
-      if (!answers) return { draft: undefined, available, rejected: true };
-      draft = country.restoreStoredDraft?.(answers) ?? answers;
+      draft = restoreDraft(country, stored);
+      if (!draft) return { draft, available, rejected: true };
       memoryDrafts.set(key, draft);
       // Keep the corrections made on reading, such as a reopened step.
       const read = draftJSON(country, draft, beforeShareCommit);
@@ -275,16 +292,24 @@ function restoreScenarioDraft<D extends CountryDraft>(
   country: DraftModule<D>,
   { id, draft: stored }: SavedScenario<D>,
 ): D | undefined {
-  try {
-    const answers = readStoredDraft(country, stored);
-    if (!answers) return undefined;
-    // The backup made before opening a link keeps its progress as saved.
-    const draft =
-      country.restoreStoredDraft?.(answers, id !== BEFORE_SHARE_ID) ?? answers;
-    return needsCorrection(country, stored, draft) ? undefined : draft;
-  } catch {
-    return undefined;
-  }
+  // The backup made before opening a link keeps its progress as saved.
+  const draft = restoreDraft(country, stored, id !== BEFORE_SHARE_ID);
+  return draft && !needsCorrection(country, stored, draft) ? draft : undefined;
+}
+
+// The saved records, or undefined when the text is not a list of them.
+function parseScenarioList<D extends CountryDraft>(text: string) {
+  const scenarios = parseJSON(text);
+  return Array.isArray(scenarios) &&
+    scenarios.every(
+      (item) =>
+        item &&
+        typeof item.id === 'string' &&
+        typeof item.name === 'string' &&
+        typeof item.savedAt === 'string',
+    )
+    ? (scenarios as SavedScenario<D>[])
+    : undefined;
 }
 
 function readScenarioEntries<D extends CountryDraft>(
@@ -295,26 +320,14 @@ function readScenarioEntries<D extends CountryDraft>(
     const key = storageKey(country, 'scenarios');
     const raw = localStorage.getItem(key);
     const saved = raw || '[]';
-    const scenarios = JSON.parse(saved);
-    if (
-      !Array.isArray(scenarios) ||
-      scenarios.some(
-        (item) =>
-          !item ||
-          typeof item.id !== 'string' ||
-          typeof item.name !== 'string' ||
-          typeof item.savedAt !== 'string',
-      )
-    )
-      return undefined;
+    const scenarios = parseScenarioList<D>(saved);
+    if (!scenarios) return undefined;
     const texts = scenarioTexts(saved);
     if (recover) {
-      const records = (scenarios as SavedScenario<D>[]).map(
-        (scenario, index) => ({
-          scenario,
-          json: texts[index],
-        }),
-      );
+      const records = scenarios.map((scenario, index) => ({
+        scenario,
+        json: texts[index],
+      }));
       const pending = records.filter(({ scenario }) =>
         isPendingBackup(scenario.id),
       );
@@ -347,7 +360,7 @@ function readScenarioEntries<D extends CountryDraft>(
       }
     }
     let changed = false;
-    const entries = (scenarios as SavedScenario<D>[]).map((stored, index) => {
+    const entries = scenarios.map((stored, index) => {
       const { id, name, savedAt } = stored;
       if (isPendingBackup(id)) return { scenario: stored, json: texts[index] };
       const draft = restoreScenarioDraft(country, stored);
@@ -384,10 +397,36 @@ function readScenarioEntries<D extends CountryDraft>(
   }
 }
 
-export function readScenarios<D extends CountryDraft>(country: DraftModule<D>) {
-  return scenarioState(
-    readScenarioEntries(country, { migrate: true, recover: true })?.entries,
-  );
+// Whether the list can be used. Content that cannot be read (`rejected`) is
+// not a storage failure: it stays as it is, and nothing is written over it.
+interface ScenarioAccess {
+  available: boolean;
+  rejected?: true;
+}
+
+export interface ScenarioList<D extends CountryDraft> extends ScenarioAccess {
+  scenarios: SavedScenario<D>[];
+}
+
+// Why `readScenarioEntries` gave nothing.
+function scenarioFailure(country: StorageCountry): ScenarioAccess {
+  try {
+    const raw = localStorage.getItem(storageKey(country, 'scenarios'));
+    if (raw && !parseScenarioList(raw))
+      return { available: true, rejected: true };
+  } catch {
+    // Storage is unavailable.
+  }
+  return { available: false };
+}
+
+export function readScenarios<D extends CountryDraft>(
+  country: DraftModule<D>,
+): ScenarioList<D> {
+  const stored = readScenarioEntries(country, { migrate: true, recover: true });
+  return stored
+    ? scenarioState(stored.entries)
+    : { scenarios: [], ...scenarioFailure(country) };
 }
 
 function scenarioState<D extends CountryDraft>(entries?: ScenarioEntry<D>[]) {
@@ -440,9 +479,9 @@ export function saveScenario<D extends CountryDraft>(
   country: DraftModule<D>,
   name: string,
   draft: D,
-) {
+): ScenarioList<D> {
   const stored = readScenarioEntries(country);
-  if (!stored) return { scenarios: [], available: false };
+  if (!stored) return { scenarios: [], ...scenarioFailure(country) };
   return writeScenarios(country, [
     ...stored.entries,
     {
@@ -561,9 +600,9 @@ export function saveDraftFromShare<D extends CountryDraft>(
   name: string,
   next: D,
   hash?: string,
-) {
+): ScenarioAccess {
   const previous = draftStorage(country);
-  if (!previous.available) return false;
+  if (!previous.available) return { available: false };
   // The answers a link carries, as `encodeDraft` takes them, in any field
   // order; step and completion are not answers.
   const answers = (draft: D) =>
@@ -598,11 +637,11 @@ export function saveDraftFromShare<D extends CountryDraft>(
     ) {
       writeDraft(country, draftKey, localStorage.getItem(draftKey), next);
       cacheDraft(draftKey, next);
-      return true;
+      return { available: true };
     }
     const nextJSON = draftJSON(country, next);
     const original = readScenarioEntries(country, { recover: true });
-    if (!original) return false;
+    if (!original) return scenarioFailure(country);
 
     const scenario = beforeShareScenario(name, previous.draft);
     const pendingId = PENDING_BEFORE_SHARE_PREFIX + crypto.randomUUID();
@@ -632,7 +671,7 @@ export function saveDraftFromShare<D extends CountryDraft>(
     } else if (stagedBackup) {
       try {
         const current = readScenarioEntries(country);
-        if (!current) return false;
+        if (!current) return { available: false };
         const backup = current.entries.find(
           ({ scenario }) => scenario.id === pendingId,
         );
@@ -650,7 +689,7 @@ export function saveDraftFromShare<D extends CountryDraft>(
         }
       } catch {
         // Leave the pending record for the next read or submission.
-        return false;
+        return { available: false };
       }
     }
     if (!committed && quotaExceeded)
@@ -660,18 +699,18 @@ export function saveDraftFromShare<D extends CountryDraft>(
         nextJSON,
       );
     if (committed) cacheDraft(draftKey, next);
-    return committed;
+    return { available: committed };
   } catch {
-    return false;
+    return { available: false };
   }
 }
 
 export function deleteScenario<D extends CountryDraft>(
   country: DraftModule<D>,
   id: string,
-) {
+): ScenarioList<D> {
   const stored = readScenarioEntries(country);
-  if (!stored) return { scenarios: [], available: false };
+  if (!stored) return { scenarios: [], ...scenarioFailure(country) };
   return writeScenarios(
     country,
     stored.entries.filter(({ scenario }) => scenario.id !== id),

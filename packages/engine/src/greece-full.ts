@@ -14,7 +14,7 @@ import {
   blueMobilityTiming,
   type GrBlueCardMobility,
 } from './greece-blue-mobility';
-import { greeceFilingPeriods } from './greece';
+import { grRenewalNote, grWithRenewal, greeceFilingPeriods } from './greece';
 import { recordedCardExpiry } from './greece-permit-history';
 import type {
   GrPathway,
@@ -106,6 +106,12 @@ export interface GrFullRequest
     /** Last day excluded under article 144(2A), or confirmation that no exclusion applies. */
     priorResidenceExcludedThrough?: IsoDate | 'none';
   };
+  /**
+   * The permits and the Greek Blue Card as projections count them, the last
+   * one renewed when its date passes. Set by evaluateGreeceFull once, so that
+   * every later filing date sees the same cards.
+   */
+  renewed?: { permits?: GrPermit[]; blueCard: GrPermit[] };
 }
 
 const timeIds = {
@@ -183,12 +189,7 @@ function longTermPeriods(
       });
     }
   }
-  if (req.blueCardMobility?.greekBlueCardFrom)
-    credits.push({
-      kind: 'regular',
-      from: req.blueCardMobility.greekBlueCardFrom,
-      to: req.blueCardMobility.greekBlueCardThrough,
-    });
+  credits.push(...(req.renewed?.blueCard ?? []));
   if (!credits.length && !excludedThrough) return permits;
   // Resolve open original cards before inserting credits so the latter cannot shorten a card.
   const periods = permits.map((period) => {
@@ -206,6 +207,7 @@ function longTermPeriods(
       .sort((a, b) => a.from.localeCompare(b.from))) {
       const last = merged.at(-1);
       if (
+        !period.assumed &&
         last?.kind === kind &&
         (!last.to || addDays(last.to, 1) >= period.from)
       ) {
@@ -428,6 +430,7 @@ function routeTiming(
   ) {
     const mobile = blueMobilityTiming(
       req.blueCardMobility,
+      req.renewed?.blueCard ?? [],
       req.trips,
       req.simulationDate,
       c,
@@ -560,10 +563,11 @@ function nationalityWithPosting(
 
 function pilotTimes(req: GrFullRequest, required: GrPathwayId[], c: GrContext) {
   let times: GrPathway[] = [];
-  if (required.length && req.permits) {
+  const recorded = req.renewed?.permits;
+  if (required.length && recorded) {
     const base = {
       ...req,
-      permits: req.permits,
+      permits: recorded,
       trips: req.trips ?? [],
       route: req.route ?? ('general' as const),
     };
@@ -608,10 +612,10 @@ function pilotTimes(req: GrFullRequest, required: GrPathwayId[], c: GrContext) {
       const answer = protection?.priorResidenceExcludedThrough;
       const permits = longTermPeriods(
         req,
-        req.permits,
+        recorded,
         exclusionApplies && answer !== 'none' ? answer : undefined,
       );
-      if (permits !== req.permits) {
+      if (permits !== recorded) {
         const lt = greeceFilingPeriods({ ...base, permits }).pathways[0];
         if (req.grantedProtection)
           lt.checks[0].sources.push(
@@ -634,7 +638,7 @@ function pilotTimes(req: GrFullRequest, required: GrPathwayId[], c: GrContext) {
           const lastTrip = addDays(abroad.until, -1);
           const possible = greeceFilingPeriods({
             ...base,
-            permits: longTermPeriods(req, req.permits, lastTrip),
+            permits: longTermPeriods(req, recorded, lastTrip),
           }).pathways[0];
           const ordinary = times[0];
           if (
@@ -860,10 +864,29 @@ export function greeceInvestorQuestionFields(req: GrFullRequest) {
 }
 
 function evaluateGreece(
-  req: GrFullRequest,
+  input: GrFullRequest,
   assessedOn: IsoDate,
   investorQuestions?: Set<InvestorQuestion>,
 ): CountryResult {
+  const { simulationDate: today, permits, blueCardMobility: blue } = input;
+  const req: GrFullRequest = {
+    ...input,
+    renewed: {
+      permits: permits && grWithRenewal(permits, today, input.goldenVisaBar),
+      blueCard: blue?.greekBlueCardFrom
+        ? grWithRenewal(
+            [
+              {
+                kind: 'regular',
+                from: blue.greekBlueCardFrom,
+                to: blue.greekBlueCardThrough,
+              },
+            ],
+            today,
+          )
+        : [],
+    },
+  };
   const requestFor = renewalCardRequest(req);
   const c = grContext(req.locale, investorQuestions);
   const ids = investorQuestions
@@ -979,7 +1002,19 @@ function evaluateGreece(
           : status === 'MET'
             ? time?.earliestDate
             : undefined,
-      assumptions: time?.assumptions ?? [],
+      assumptions:
+        time?.assumptions ??
+        (id === 'GR-TEN-YEAR' &&
+        req.tenYear?.stage === 'initial' &&
+        req.tenYear.basis === 'residence'
+          ? [
+              grRenewalNote(
+                c.L,
+                req.renewed?.permits ?? [],
+                req.goldenVisaBar,
+              ).trim(),
+            ].filter(Boolean)
+          : []),
       ...(summary ? { summary } : {}),
       pendingDetails: [
         ...new Set([
@@ -989,6 +1024,33 @@ function evaluateGreece(
       ],
     };
   });
+  // Projections took a golden visa as renewed if that is granted. Tell them
+  // when a condition is not met: an investment given up ends it with the card,
+  // the others can still be put right.
+  const renewal = req.renewed?.permits?.find((p) => p.assumed);
+  const expiry = recordedCardExpiry(input, 'investor');
+  if (
+    !input.goldenVisaBar &&
+    renewal?.kind === 'investor' &&
+    expiry &&
+    renewal.from === addDays(expiry, 1) &&
+    input.goldenVisa?.stage === 'renewal' &&
+    pathways.some((p) => p.id === 'GR-GOLDEN-VISA' && p.status === 'NOT_MET')
+  )
+    return evaluateGreece(
+      {
+        ...input,
+        goldenVisaBar: {
+          expiry,
+          lost:
+            input.goldenVisa.retainsInvestment === false
+              ? 'investment'
+              : undefined,
+        },
+      },
+      assessedOn,
+      investorQuestions,
+    );
   return {
     policyAsOf: policy.asOf,
     columns: [

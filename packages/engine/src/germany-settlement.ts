@@ -509,7 +509,12 @@ function childPermissionTime(req: DeFullRequest) {
 }
 
 // A case-dependent answer should tell the applicant which evidence can resolve it.
+const firstSkilled = v.initialSkilledSalary.value;
 const evidenceForReview: Record<string, readonly [string, string]> = {
+  'C16-initial': [
+    `请核实岗位、资格认可、执业许可、就业局同意，以及申请时的年龄、年薪或养老保障。年薪比门槛低不超过 ${firstSkilled.minorShortfall * 100}%，或申请时比 ${firstSkilled.age} 岁的年龄线超出不超过 ${firstSkilled.minorAgeYears} 年的，主管机关可以酌情放行；有决定后请填写。`,
+    `Confirm the job, recognition, licences and employment approval, and the age, salary or pension provision at application. If the salary is at most ${firstSkilled.minorShortfall * 100}% below the minimum, or the applicant is at most ${firstSkilled.minorAgeYears} years past ${firstSkilled.age}, the authority may waive the requirement at its discretion; enter its decision once made.`,
+  ],
   C17: [
     '需核实德国合格毕业经历、本人养老记录或等值／医疗豁免决定。',
     'Confirm the qualifying German graduation, personal contribution record or ruling on equivalent provision or a medical exception.',
@@ -654,13 +659,27 @@ export function settlementChecks(
             : fullYears(req.birthDate, first.appliedOn);
         const pay: Record<string, number> = v.initialSkilledPay.value;
         const annualGross = pay[first.appliedOn.slice(0, 4)];
+        // A minor deviation is for the authority to decide, with or without a
+        // public interest (SRC-107 Nr. 18.2.5.1).
+        const minor = any(
+          annualGross === undefined
+            ? undefined
+            : atLeast(
+                first.annualGrossSalary,
+                annualGross * (1 - limits.minorShortfall),
+              ),
+          req.birthDate === undefined
+            ? undefined
+            : first.appliedOn <=
+                addYears(req.birthDate, limits.age + limits.minorAgeYears),
+        );
         const financial = any(
           age === undefined ? undefined : age < limits.age,
           annualGross === undefined
             ? undefined
             : atLeast(first.annualGrossSalary, annualGross),
           first.adequatePension,
-          first.publicInterestException
+          first.publicInterestException || minor
             ? decided(first.publicInterestException)
             : false,
         );
@@ -676,6 +695,7 @@ export function settlementChecks(
           ),
           '§ 18 Abs. 2 Satz 1 Nr. 1–5, Sätze 2–3',
           'PD-346',
+          src(107, 'Nr. 18.2.5.1, pp.101–102'),
           src(425, 'BAnz AT 18.12.2025 B2 p.1'),
           src(425, 'SVBezGrV 2027 § 5 Abs. 1 Nr. 1, § 6 (p2)'),
         );
