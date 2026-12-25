@@ -67,7 +67,7 @@ import {
   type Restored,
   type SectionView,
 } from './machine';
-import { sourceView } from './source-link';
+import { sourceView, uniqueSources } from './source-link';
 
 const dictionaries = {
   'zh-CN': { ...deFormZh, ...machineZh },
@@ -343,7 +343,7 @@ function checkView(check: CountryCheck): CheckView {
     explanation: check.explanation,
     ...(check.fee && { fee: check.fee }),
     pendingDetails: check.pendingDetails ?? [],
-    sources: check.sources.map((source) => sourceView(source)),
+    sources: uniqueSources(check.sources).map((source) => sourceView(source)),
   };
 }
 

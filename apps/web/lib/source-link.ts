@@ -162,6 +162,19 @@ export function archivedLink(url: string) {
   return archive && (fragment ? `${archive}#${fragment}` : archive);
 }
 
+/**
+ * Each source once, in order: rules put together in one check can cite the
+ * same provision. The pages and the app's results both list sources this way.
+ */
+export function uniqueSources(sources: readonly SourceRef[]) {
+  return sources.filter(
+    ({ srcId, locator }, index) =>
+      sources.findIndex(
+        (source) => source.srcId === srcId && source.locator === locator,
+      ) === index,
+  );
+}
+
 /** A cited source with its link resolved, as a result shows it. */
 export interface SourceView {
   srcId: string;
