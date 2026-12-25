@@ -547,14 +547,10 @@ export const malaysiaFull2026_11 = {
         { srcId: 'SRC-527', locator: 'EP Categories – Changes in Policy p6' },
         { srcId: 'SRC-540', locator: 'Q11–Q12 p2, Q13 p3' },
         { srcId: 'SRC-540', locator: 'Q16, Q19 Note p3' },
-        { srcId: 'SRC-540', locator: 'Q20 p4' },
         {
           srcId: 'SRC-540',
           locator: 'Ministry of Home Affairs FAQ, Q14 p4, Q27–Q28 p5',
         },
-        { srcId: 'SRC-855', locator: 'FAQ Q8 p5' },
-        { srcId: 'SRC-855', locator: 'FAQ Q36–Q38 p13, Q41–Q42 p14' },
-        { srcId: 'SRC-855', locator: 'FAQ Q44–Q45 p15, Q47 p15–16' },
       ],
     },
     // Category III under the revised policy: a higher minimum in manufacturing
