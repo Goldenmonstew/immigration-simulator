@@ -696,11 +696,18 @@ export function evaluatePortugal(
       const absence = verdict !== 'no' && span.count ? span : undefined;
       return {
         verdict,
+        /** Legally resident that day, for all the permits can tell. */
+        resident: eu || maybe.held(days.index(d)),
         absence,
         // Trips make a verdict met on the calendar uncertain (PD-144).
         trips: verdict === 'yes' && !!absence,
         ...reading(d),
       };
+    };
+    // Why an application fell short, whatever the years counted before.
+    const unlawful = {
+      zh: '递交当天没有有效的居留许可，不符合递交时须合法居留的要求',
+      en: 'you held no valid residence permit on that day, though legal residence is required when applying',
     };
     /** The residence an application was made with, unless it fell short. */
     const whenFiled = (
@@ -795,7 +802,13 @@ export function evaluatePortugal(
                 `合法居留满 ${years} 年的最早递交日是 ${earliest}。`,
                 `The earliest application date with ${years} years of legal residence is ${earliest}.`,
               )
-          : L(
+          : (eu || current.maybe.held(days.index(sim))
+              ? ''
+              : L(
+                  '模拟日没有有效的居留许可，而递交当天须合法居留。',
+                  'You hold no valid residence permit on the simulation date, and legal residence is required when applying. ',
+                )) +
+            L(
               `按现有记录，${HORIZON_YEARS} 年内达不到 ${years} 年的合法居留。`,
               `With your record you will not reach ${years} years of legal residence within ${HORIZON_YEARS} years.`,
             );
@@ -893,8 +906,8 @@ export function evaluatePortugal(
           ) +
           (filed.verdict === 'no'
             ? L(
-                `${eu ? '仅按居留许可计算，' : ''}递交时不满 ${years} 年合法居留，递交后等待审理的时间不计。`,
-                `${eu ? 'counting residence permits alone, ' : ''}you did not have ${years} years of legal residence when you applied, and the time since then does not count.`,
+                `${eu ? '仅按居留许可计算，' : ''}${filed.resident ? `递交时不满 ${years} 年合法居留` : unlawful.zh}，递交后等待审理的时间不计。`,
+                `${eu ? 'counting residence permits alone, ' : ''}${filed.resident ? `you did not have ${years} years of legal residence when you applied` : unlawful.en}, and the time since then does not count.`,
               )
             : whenFiled(filed, years, met === true)) +
           absenceNote(filed.absence) +
@@ -973,8 +986,13 @@ export function evaluatePortugal(
       const oldInterval = v.oldIntervalYears.value;
       const at = pending as IsoDate;
       const old = onFiling(assess(oldYears, oldInterval, applied), at);
-      // Short on permit time alone: the residence application may make it up.
-      const ask = old.verdict === 'no' && !appliedOn;
+      // Short on permit time alone: the residence application may make it up,
+      // but not for a filing day without a permit after the first was granted.
+      const granted = req.permits.some(
+        (p) => TEMPORARY.includes(p.kind) && p.from <= at,
+      );
+      const ask =
+        old.verdict === 'no' && !appliedOn && (old.resident || !granted);
       // Short anyway: a new application falls under the current law, which
       // decides the status when the earlier text clearly applied.
       const showNew = old.verdict === 'no' && !ask;
@@ -1007,8 +1025,8 @@ export function evaluatePortugal(
                   `counting from the permit start alone, you had less than ${oldYears} years when you applied; the earlier text counts from the application for your first temporary residence permit, so enter that date and try again.`,
                 )
               : L(
-                  `递交时不满 ${oldYears} 年合法居留。重新递交的申请适用现行法：`,
-                  `you did not have ${oldYears} years of legal residence when you applied. A new application falls under the current law: `,
+                  `${old.resident ? `递交时不满 ${oldYears} 年合法居留` : unlawful.zh}。重新递交的申请适用现行法：`,
+                  `${old.resident ? `you did not have ${oldYears} years of legal residence when you applied` : unlawful.en}. A new application falls under the current law: `,
                 ) + newSummary) +
           absenceNote(old.absence),
         checks: [

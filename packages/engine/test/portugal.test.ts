@@ -1746,3 +1746,72 @@ test.each([
     expect(p).toMatchObject({ status: 'FUTURE', earliestDate: date });
   },
 );
+
+describe('no valid residence permit on the filing day (task 273)', () => {
+  const run = (req: Partial<PtRequest>) => {
+    const p = pathway(
+      { simulationDate: '2026-12-24', ...req },
+      'PT-NATURALISATION',
+    );
+    return { ...p, met: p.checks.map((c) => c.met) };
+  };
+  const temporary = (from: string, to?: string) =>
+    ({ kind: 'temporary', from, to }) as const;
+  const reason = '递交当天没有有效的居留许可';
+
+  test('under the current law the reason is the permit, not the years', () => {
+    const permits = [
+      temporary('2012-01-01', '2025-12-31'),
+      temporary('2026-09-01'),
+    ];
+    const p = run({ permits, pendingApplication: '2026-07-15' });
+    expect(p.met).toEqual([false, true]);
+    expect(p.summary).toContain(reason);
+    expect(p.summary).not.toContain('不满 10 年');
+    // Short while holding one: the years.
+    const short = run({
+      permits: [temporary('2020-01-01')],
+      pendingApplication: '2026-07-15',
+    });
+    expect(short.summary).toContain('递交时不满 10 年合法居留');
+    expect(short.summary).not.toContain(reason);
+  });
+
+  test('under the earlier law no application date is asked for once a first permit was held', () => {
+    const permits = [
+      temporary('2018-10-01', '2025-09-30'),
+      temporary('2026-09-01'),
+    ];
+    const pendingApplication = '2026-05-10';
+    const p = run({ permits, pendingApplication });
+    for (const answer of [
+      p,
+      run({ permits, pendingApplication, residenceApplied: '2018-01-10' }),
+    ]) {
+      expect(answer.summary).toContain(reason);
+      expect(answer.summary).not.toContain('请填写这个日期');
+      expect(answer.summary).not.toContain('不满 5 年');
+      expect(answer.met).toEqual([false, false]);
+      expect(answer).toMatchObject({ status: p.status });
+    }
+    // Before the first permit, that date can still cover the filing day.
+    const first = { permits: [temporary('2026-06-10')], pendingApplication };
+    expect(run(first).summary).toContain('请填写这个日期');
+    expect(run({ ...first, residenceApplied: '2020-01-10' }).status).toBe(
+      'MET',
+    );
+  });
+
+  test('so is a simulation date without one', () => {
+    const p = run({ permits: [temporary('2012-01-01', '2025-12-31')] });
+    expect(p.status).toBe('NOT_MET');
+    expect(p.summary).toContain('模拟日没有有效的居留许可');
+    // A date is given, or free movement leaves permits no say.
+    for (const answer of [
+      run({ permits: [temporary('2030-01-01')] }),
+      run({ permits: [], route: 'eu' }),
+      run({ permits: [], route: 'eu', pendingApplication: '2026-07-15' }),
+    ])
+      expect(answer.summary).not.toContain('没有有效');
+  });
+});
