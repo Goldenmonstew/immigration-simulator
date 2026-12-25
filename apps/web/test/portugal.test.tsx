@@ -1205,6 +1205,7 @@ const branches: PtFullRequest[] = [
       earlyWorker: { reason: 'retirement' },
     },
     partner: { pendingApplication: '2026-01-15' },
+    nationality: { crime: { record: 'conviction', years: 2 } },
   },
   {
     simulationDate: '2026-11-23',

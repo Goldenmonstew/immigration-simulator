@@ -1274,9 +1274,57 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
     );
     statuses(
       A,
-      { pendingApplication, nationality: { crime: { ...crime, years: 2.99 } } },
+      { pendingApplication, nationality: { crime: { ...crime, years: 1 } } },
       { A14: 'MET' },
     );
+  });
+
+  // SRC-121 art. 13(1), p12: five years from the final judgment, a date the
+  // questionnaire does not ask for (PD-703).
+  test('a sentence over a year short of the bar leaves an old application suspended (task 273)', () => {
+    const pendingApplication = '2026-05-18';
+    const crime: PtNationalityCrime = {
+      record: 'conviction',
+      final: true,
+      imprisonment: true,
+      punishableInPortugal: true,
+    };
+    const assessed = (id: 'naturalisation' | 'partner', years: number) => {
+      const answers = { nationality: { crime: { ...crime, years } } };
+      return id === 'partner'
+        ? condition(G, 'G03-CRIME', {
+            ...answers,
+            partner: { ...partner, pendingApplication },
+          })
+        : condition(A, 'A14', { ...answers, pendingApplication });
+    };
+    for (const id of ['naturalisation', 'partner'] as const) {
+      for (const years of [1.01, 2.99]) {
+        const check = assessed(id, years);
+        expect(check).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-382', 'PD-703'],
+        });
+        expect(check.explanation).toContain(
+          'suspended until 5 years after the judgment became final',
+        );
+        expect(check.sources).toContainEqual({
+          srcId: 'SRC-121',
+          locator: 'Lei 37/81 art. 13(1), p12',
+        });
+      }
+      const short = assessed(id, 1);
+      expect(short.status).toBe('MET');
+      expect(short.explanation).not.toContain('suspended until');
+      expect(assessed(id, 3).status).toBe('NOT_MET');
+    }
+    // No longer all met.
+    expect(
+      pathway(A, {
+        pendingApplication,
+        nationality: { ...nationality, crime: { ...crime, years: 2 } },
+      }).status,
+    ).not.toBe('MET');
   });
 
   test('an old application cannot borrow the current-law time result', () => {

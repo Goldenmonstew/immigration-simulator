@@ -240,8 +240,11 @@ export const portugalRules: RuleMeta[] = [
   ),
   rule(
     'PT-A14',
-    [src('SRC-121', 'Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8–9')],
-    ['PD-382'],
+    [
+      src('SRC-121', 'Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8, 10'),
+      src('SRC-121', 'Lei 37/81 art. 13(1), p12'),
+    ],
+    ['PD-382', 'PD-703'],
   ),
   rule('PT-A15', [src('SRC-121', 'art. 6(1)(e), p8')], ['PD-382']),
   rule(
@@ -1101,10 +1104,11 @@ export const portugalRules: RuleMeta[] = [
     'PT-G03-CRIME',
     [
       src('SRC-120', 'arts. 3(4), 6(1)(f), (14)–(16)'),
-      src('SRC-121', 'art. 9(1)(b), (4), p9'),
+      src('SRC-121', 'art. 9(1)(b), (4), p10'),
+      src('SRC-121', 'Lei 37/81 art. 13(1), p12'),
       amendment('RNP art. 40-B, pp27–28'),
     ],
-    ['PD-382'],
+    ['PD-382', 'PD-703'],
   ),
   rule(
     'PT-G03-SANCTIONS',

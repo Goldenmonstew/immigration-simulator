@@ -273,7 +273,19 @@ export const portugalFull2026_11 = {
     oldNationalityPrisonYears: input(
       3,
       formerNationality,
-      'Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8–9',
+      'Lei 37/81 arts. 6(1)(d), 9(1)(b), pp8, 10',
+    ),
+    // Prison terms over this, alone or together, suspend the procedure for
+    // the years below from the final judgment.
+    oldSuspensionPrisonYears: input(
+      1,
+      formerNationality,
+      'Lei 37/81 art. 13(1), p12',
+    ),
+    oldSuspensionYears: input(
+      5,
+      formerNationality,
+      'Lei 37/81 art. 13(1), p12',
     ),
     basicPortuguese: input(
       'A2',
