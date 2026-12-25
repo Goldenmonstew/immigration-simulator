@@ -1444,6 +1444,35 @@ describe('the date on the last card (task 273)', () => {
     expect(p.earliestDate).toBe('2029-09-02');
     expect(p.assumptions.at(-1)).toContain('志愿者许可不能续期');
   });
+
+  test('an ordinary permit after study may be one to look for work, with its own limit', () => {
+    const last = (
+      before: PtRequest['permits'][number]['kind'],
+      kind: PtRequest['permits'][number]['kind'],
+      locale?: 'en',
+    ) =>
+      pathway(
+        {
+          simulationDate: '2026-12-24',
+          locale,
+          permits: [
+            { kind: before, from: '2023-09-01', to: '2026-08-31' },
+            { kind, from: '2026-09-01', to: '2027-08-31' },
+          ],
+        },
+        'PT-PERMANENT',
+      ).assumptions.at(-1);
+    expect(last('study', 'temporary')).toContain(
+      '学习或研究结束后找工作或创业用的许可最长 1 年（Lei 23/2007 art. 122 n.º 1 p），有雇佣或服务合同才能续期（DR 84/2007 art. 63 n.º 15），没有的不适用这样的推算。',
+    );
+    expect(last('study', 'temporary', 'en')).toContain('lasts 1 year at most');
+    for (const text of [
+      last('temporary', 'temporary'),
+      last('study', 'study'),
+      last('study', 'golden-visa'),
+    ])
+      expect(text).not.toContain('找工作');
+  });
 });
 
 describe('the time after a residence visa ended', () => {

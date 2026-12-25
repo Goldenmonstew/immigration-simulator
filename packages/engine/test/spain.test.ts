@@ -246,6 +246,23 @@ describe('the date on the last permit (task 273)', () => {
     );
   });
 
+  test('a permit after study may be one to look for work, not extended', () => {
+    const last = (study: boolean, locale?: 'en') =>
+      at(
+        [
+          { from: '2023-09-01', to: '2026-08-31', study },
+          { from: '2026-09-01', to: '2028-08-31' },
+        ],
+        locale,
+      ).map((p) => p.assumptions.at(-1));
+    for (const text of last(true))
+      expect(text).toContain(
+        '学习结束后找工作或创业用的许可最长 24 个月、不能延长（Ley 14/2013 DA 17ª.1），不适用这样的推算。',
+      );
+    expect(last(true, 'en')[0]).toContain('lasts 24 months at most');
+    expect(last(false).join()).not.toContain('找工作');
+  });
+
   test.each([
     ['a study stay', { study: true }],
     ['temporary protection', { temporaryProtection: true }],

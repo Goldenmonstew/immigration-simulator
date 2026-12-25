@@ -104,6 +104,15 @@ export const grRenewalNote = (
   renewalNote(L, permits) +
   (goldenVisaEnds || permits.some((p) => p.assumed && p.kind === 'investor')
     ? goldenVisaNote(L, goldenVisaEnds)
+    : '') +
+  // The form has no kind for a permit to look for work, so it is entered as
+  // an ordinary one after study.
+  (permits.some((p) => p.assumed && p.kind === 'regular') &&
+  permits.some((p) => p.kind === 'study')
+    ? L(
+        `学习或研究结束后找工作或创业用的许可（Η.11）有效期 ${v.jobSearchYears.value} 年，续期须转为工作或创业类许可（Ε.1、Ε.3、Ε.4 或 Β.2，ν. 5038/2023 άρθ. 119 παρ. 3），不转的不适用这样的推算。`,
+        ` A permit to look for work or start a business after study or research (Η.11) lasts ${v.jobSearchYears.value} year and is renewed only as a work or business permit (Ε.1, Ε.3, Ε.4 or Β.2; ν. 5038/2023 άρθ. 119 παρ. 3), so this does not hold without that change.`,
+      )
     : '');
 
 export function evaluateGreece(req: GrRequest): GrResult {

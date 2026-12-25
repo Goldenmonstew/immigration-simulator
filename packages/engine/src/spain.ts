@@ -15,6 +15,7 @@ import type {
   PilotStatus,
 } from './pilot';
 import { textFor } from './rule';
+import type { Lang } from './rule';
 import type { IsoDate, Locale } from './types';
 
 // Spain pilot (phase 18, task 63): residencia de larga duración nacional
@@ -70,6 +71,24 @@ type Verdict = 'yes' | 'maybe' | 'no';
  */
 export const esWithRenewal = (permits: EsPermit[], on: IsoDate) =>
   withRenewal(permits, on, (p) => !p.study && !p.temporaryProtection);
+
+/**
+ * What projections make of the last of `titles`, as withRenewal gave them. The
+ * form has no kind for a permit to look for work after studies, which may be
+ * entered as an ordinary one after a study stay.
+ */
+export const esRenewalNote = (
+  L: Lang,
+  titles: readonly DatedTitle[],
+  ordinaryAfterStudy: boolean,
+) =>
+  renewalNote(L, titles) +
+  (ordinaryAfterStudy
+    ? L(
+        `学习结束后找工作或创业用的许可最长 ${v.jobSearchMonths.value} 个月、不能延长（Ley 14/2013 DA 17ª.1），不适用这样的推算。`,
+        ` A permit to look for work or start a business after your studies lasts ${v.jobSearchMonths.value} months at most and cannot be extended (Ley 14/2013 DA 17ª.1), so this does not hold for it.`,
+      )
+    : '');
 
 export function evaluateSpain(req: EsRequest): EsResult {
   const permits = esWithRenewal(req.permits, req.simulationDate);
@@ -172,7 +191,12 @@ export function spainTimeline(req: EsRequest): EsResult {
     L(
       '最早日期假设模拟日之后一直在西班牙（已录入的未来出境除外），没有到期日的许可都按时续期。',
       'Projected dates assume you stay in Spain after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
-    ) + renewalNote(L, req.permits);
+    ) +
+    esRenewalNote(
+      L,
+      req.permits,
+      req.permits.some((p) => p.assumed) && req.permits.some((p) => p.study),
+    );
   const pathways: EsPathway[] = [];
 
   // ---------- Residencia de larga duración nacional (art. 183) ----------

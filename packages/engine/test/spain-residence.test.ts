@@ -164,6 +164,35 @@ describe('Spanish national long-term residence, arts. 183–184', () => {
     },
   );
 
+  test('the EU history says so too when the last card may be one to look for work (task 273)', () => {
+    const note = (kind: EsEuPeriod['kind'], before: Partial<EsEuPeriod>) =>
+      evaluateSpainFull({
+        simulationDate: '2026-12-24',
+        targets: ['E'],
+        trips: [],
+        residence: {
+          ...ready,
+          periods: [
+            {
+              from: '2023-09-01',
+              to: '2026-08-31',
+              territory: 'spain',
+              kind: 'study',
+              ...before,
+            },
+            { from: '2026-09-01', to: '2028-08-31', territory: 'spain', kind },
+          ],
+        },
+      }).columns[0].pathways[0].assumptions.join();
+    expect(note('residence', {})).toContain('最长 24 个月、不能延长');
+    expect(note('unclassified', {})).toContain('最长 24 个月、不能延长');
+    expect(note('blue-card', {})).not.toContain('找工作');
+    expect(note('residence', { kind: 'residence' })).not.toContain('找工作');
+    expect(note('residence', { territory: 'other-eu' })).not.toContain(
+      '找工作',
+    );
+  });
+
   test('a Spanish card is not renewed once living in another Member State is entered after it (task 273)', () => {
     const run = (elsewhere?: { from: string; to?: string }) => {
       const [p] = evaluateSpainFull({

@@ -35,6 +35,12 @@ export const spain2026_11 = {
         { srcId: 'SRC-090', locator: 'art. 30.2, 30.4, 30.5 (p29–p30)' },
       ],
     },
+    // After higher education, a permit to look for work or start a business
+    // lasts this many months at most and cannot be extended.
+    jobSearchMonths: {
+      value: 24,
+      sources: [{ srcId: 'SRC-332', locator: 'DA 17ª.1' }],
+    },
     // Absences that do not break continuity: each up to this many months...
     singleAbsenceMonths: {
       value: 6,

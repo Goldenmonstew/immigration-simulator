@@ -560,6 +560,15 @@ export function evaluatePortugal(
           '学习类许可中，实习许可最多续一次，志愿者许可不能续期（Lei 23/2007 art. 93 n.º 2、art. 94 n.º 2），不适用这样的推算。',
           ' Among study permits, one for a traineeship can be renewed once at most and one for volunteering not at all (Lei 23/2007 art. 93 n.º 2, art. 94 n.º 2), so this does not hold for them.',
         )
+      : '') +
+    // The form has no kind for a permit to look for work, so it is entered as
+    // an ordinary one after study.
+    (permits.some((p) => p.assumed && p.kind === 'temporary') &&
+    permits.some((p) => p.kind === 'study')
+      ? L(
+          `学习或研究结束后找工作或创业用的许可最长 ${v.jobSearchYears.value} 年（Lei 23/2007 art. 122 n.º 1 p），有雇佣或服务合同才能续期（DR 84/2007 art. 63 n.º 15），没有的不适用这样的推算。`,
+          ` A permit to look for work or start a business after study or research lasts ${plural(v.jobSearchYears.value, 'year')} at most (Lei 23/2007 art. 122 n.º 1 p) and is renewed only with an employment or service contract (DR 84/2007 art. 63 n.º 15), so this does not hold without one.`,
+        )
       : '');
   const notForEu = (id: PtPathwayId, title: string, extra = '') => ({
     id,

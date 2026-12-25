@@ -365,6 +365,33 @@ describe('long-term eligibility through the public entry point', () => {
     ).toContain('2026-12-28');
   });
 
+  test('an ordinary permit after study may be one to look for work (task 273)', () => {
+    const last = (
+      before: 'study' | 'regular',
+      kind: 'regular' | 'investor',
+      locale?: 'en',
+    ) =>
+      ([id, 'GR-NATIONALITY', 'GR-TEN-YEAR'] as const).map((route) =>
+        path(route, {
+          locale,
+          permits: [
+            { kind: before, from: '2023-09-01', to: '2026-08-31' },
+            { kind, from: '2026-09-01', to: '2027-08-31' },
+          ],
+          tenYear: { stage: 'initial', basis: 'residence' },
+        }).assumptions.at(-1),
+      );
+    for (const text of last('study', 'regular'))
+      expect(text).toContain(
+        '学习或研究结束后找工作或创业用的许可（Η.11）有效期 1 年，续期须转为工作或创业类许可（Ε.1、Ε.3、Ε.4 或 Β.2，ν. 5038/2023 άρθ. 119 παρ. 3），不转的不适用这样的推算。',
+      );
+    expect(last('study', 'regular', 'en')[0]).toContain(
+      'lasts 1 year and is renewed only as a work or business permit',
+    );
+    for (const texts of [last('regular', 'regular'), last('study', 'investor')])
+      expect(texts.join()).not.toContain('找工作');
+  });
+
   test('a golden visa is renewed only while its own renewal can be met (task 273)', () => {
     const run = (
       goldenVisa: GrFullRequest['goldenVisa'],

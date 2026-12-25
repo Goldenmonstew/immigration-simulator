@@ -3375,6 +3375,7 @@
 | 4317 | 任务 273 报告（逐国不能续期的证件清单、随机对照、基线逐类解释、澳大利亚同类问题） | `docs/tasks/reports/273-pt-es-gr-review.md`、`PROGRESS.md` |
 | 4398 | 已被换掉的旧卡不再续期：共用的 `cardToRenew` 先取起始日最晚的那张（居留签证等不算证件的行除外），它已经到期的就不假设续期。原来只在还没到期的卡里挑，会把更早开始、卡面日期更晚的旧卡当成可以续期，葡萄牙一例的永居日期因此凭空出现。德国原有的同样处理并入共用函数，马来西亚入籍的“部长同意计入准证”读法也改用它；葡、西、希、爱、马各加一例 | `packages/engine/src/{pilot,germany,malaysia-full-citizenship}.ts`、`packages/engine/test/renewal.test.ts`、`PROGRESS.md` |
 | 4399 | 黄金签证的续期已判不满足的，不再假设按时续期：葡萄牙过了续期期限、停留天数不够，或希腊、葡萄牙续期一项里别的条件不满足（如投资已不再持有），居留年限只算到卡面到期日，推算说明写明原因。没有判不满足的照旧按续期推算，说明里加一句“这以黄金签证续期获准为前提”。原例（2025-01-10 至 2027-01-09，期限已过）不再给出 2028-01-11 | `packages/engine/src/{pilot,portugal,portugal-full,portugal-full-nationality,greece,greece-full}.ts`、`packages/engine/test/{portugal,portugal-full,greece-full}.test.ts`、`PROGRESS.md` |
+| 4400 | 毕业后找工作或创业用的居留在问卷里没有单独的选项，会填成普通居留而被当成可以续期。葡、西、希假定续期的是普通居留、录入里又有学习类证件的，推算说明补一句。核对原文后三国写法不同：西班牙最长 24 个月、不能延长；葡萄牙最长 1 年，条例写明有雇佣或服务合同才能续期；希腊（Η.11）有效期 1 年，续期须转为工作或创业类许可。年限进参数文件并带来源，日期计算不变 | `packages/policy-data/src/parameters/{portugal,spain,greece}-2026-11.ts`、`packages/engine/src/{portugal,spain,spain-residence,greece}.ts`、`packages/engine/test/{portugal,spain,spain-residence,greece-full}.test.ts`、`docs/SOURCES.md`、`PROGRESS.md` |
 ## 2026-12-25 任务 276
 
 | # | 改动描述 | 涉及文件 |
