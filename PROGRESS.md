@@ -3320,3 +3320,9 @@
 | 4341 | 看过页面后调整来源：马来西亚就业准证的雇佣期上限、旧 Category III 不能带家属两处的出处只挂在“准证期限、雇佣上限、家属与接班计划”一项，“基本月薪与类别”一项由 15 条来源减到 11 条。说明与判断不变，基线不变 | `packages/policy-data/src/parameters/malaysia-2026-11.ts`、`packages/engine/src/malaysia-full-passes.ts`、`PROGRESS.md` |
 | 4342 | 任务 275 报告（马来西亚、加拿大、爱尔兰、德国、日本复审意见的修正，四份官方文件登记，英国旧草稿国名） | `docs/tasks/reports/275-my-ca-ie-de-review.md`、`PROGRESS.md` |
 | 4343 | 马来西亚就业准证说明补一句每次批准最长几年（Category I 5 年、II 2 年、III 1 年，SRC-855 Q39 p13–14），政策页同列；`docs/versioning.md` §2.2 加一行：GBS 母语岗位的过渡写到 2027-06-01，4、5 月看有没有延期 | `packages/policy-data/src/parameters/malaysia-2026-11.ts`、`packages/engine/src/malaysia-full-passes.ts`、`apps/web/lib/malaysia-policy.ts`、`apps/web/i18n/countries/malaysia.ts`、`docs/versioning.md` |
+
+## 2026-12-25 任务 277
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4360 | 英国结果里直接拿来源编号当主语或依据的句子，改写用户认得的文件名：SRC-814 写成"HC 791 的 SW 21.2(a)"，SRC-813 写成"政府对内政委员会报告 Recommendation N 的回应（HC 801）"，SRC-019 写成 Appendix Immigration Salary List；经 UK Resettlement Scheme 抵达者那句的"见 PD-045"移到"原文不一致"后的括号里（这类说明没有待定编号字段）。中英文叫法一致，结论、日期与来源不变 | `packages/engine/src/{evaluate,rules/es-transitional,rules/es-contribution,rules/es-dependant,rules/current-law/skilled-worker}.ts`、`packages/engine/test/{es-transitional,es-dependant,es-contribution}.test.ts`、`apps/web/test/uk-hc801-205.test.ts`、`PROGRESS.md` |

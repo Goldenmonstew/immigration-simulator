@@ -143,8 +143,8 @@ const cosHint = (L: Lang, missing?: ImmigrationEpisode) =>
 const socHint = (L: Lang, care: boolean, missing?: ImmigrationEpisode) =>
   missing
     ? L(
-        `请补充 ${missing.validFrom} 起那段 Skilled Worker 许可的 SOC 2020 代码：SRC-814 ${care ? 'SW 21.2(b)(i) 要求合格期全部为 care worker 或 Table 3／3a 卫生教育职业' : 'SW 21.2(b)(ii) 要求合格期全部为 Table 3a 职业'}的 Skilled Worker 许可。`,
-        ` Provide the SOC 2020 code for the Skilled Worker permission from ${missing.validFrom}: SRC-814 ${care ? 'SW 21.2(b)(i) requires the whole period as Skilled Worker permission as a care worker or in Table 3 / 3a health and education jobs' : 'SW 21.2(b)(ii) requires the whole period as Skilled Worker permission in Table 3a jobs'}.`,
+        `请补充 ${missing.validFrom} 起那段 Skilled Worker 许可的 SOC 2020 代码：HC 791 的 ${care ? 'SW 21.2(b)(i) 要求合格期全部为 care worker 或 Table 3／3a 卫生教育职业' : 'SW 21.2(b)(ii) 要求合格期全部为 Table 3a 职业'}的 Skilled Worker 许可。`,
+        ` Provide the SOC 2020 code for the Skilled Worker permission from ${missing.validFrom}: HC 791 ${care ? 'SW 21.2(b)(i) requires the whole period as Skilled Worker permission as a care worker or in Table 3 / 3a health and education jobs' : 'SW 21.2(b)(ii) requires the whole period as Skilled Worker permission in Table 3a jobs'}.`,
       )
     : '';
 
@@ -169,8 +169,8 @@ function outsideFailure(L: Lang, { from, outside }: Period, care: boolean) {
           `${scope} includes Skilled Worker permission in SOC ${e.socCode} from ${e.validFrom}, ${care ? 'not as a care worker or in a Table 3 / 3a health or education job (SRC-814 SW 21.2(b)(i))' : 'outside Table 3a (SRC-814 SW 21.2(b)(ii))'}, so ${verdict}.`,
         )
       : L(
-          `${scope}含 ${e.validFrom} 起的许可，不是 Skilled Worker 主申请人许可；SRC-814 SW 21.2 要求合格期全部为 Skilled Worker 许可，${verdict}。`,
-          `${scope} includes permission from ${e.validFrom} not as a Skilled Worker main applicant; SRC-814 SW 21.2 requires the whole period as a Skilled Worker, so ${verdict}.`,
+          `${scope}含 ${e.validFrom} 起的许可，不是 Skilled Worker 主申请人许可；HC 791 的 SW 21.2 要求合格期全部为 Skilled Worker 许可，${verdict}。`,
+          `${scope} includes permission from ${e.validFrom} not as a Skilled Worker main applicant; HC 791 SW 21.2 requires the whole period as a Skilled Worker, so ${verdict}.`,
         ),
     sources: [
       { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
@@ -313,8 +313,8 @@ export const esTransitionalCareWorker = defineRule(
     const period = qualifyingPeriod(timeline, simulationDate, careOrHealth);
     const assumptions = [
       L(
-        `截止点取 Immigration White Paper 的发布日 ${cutoff}（PD-035）。按 SRC-814 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 ${CARE_CODES}），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。`,
-        `The cut-off is the Immigration White Paper publication date, ${cutoff} (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 ${CARE_CODES}), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.`,
+        `截止点取 Immigration White Paper 的发布日 ${cutoff}（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 ${CARE_CODES}），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。`,
+        `The cut-off is the Immigration White Paper publication date, ${cutoff} (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 ${CARE_CODES}), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.`,
       ),
     ];
     if (period.outside)
@@ -344,8 +344,8 @@ export const esTransitionalCareWorker = defineRule(
         status: 'UNKNOWN',
         explanation:
           L(
-            `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
-            `${scope} starts on ${start}, on or after the ${cutoff} cut-off. SRC-814 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
+            `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。HC 791 的 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
+            `${scope} starts on ${start}, on or after the ${cutoff} cut-off. HC 791 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
           ) +
           cosHint(L, missingCos) +
           socHint(L, true, period.missing),
@@ -549,8 +549,8 @@ export const esTransitionalHealthEducation = defineRule(
     const inJob = first.validFrom;
     const assumptions = [
       L(
-        `截止点取 Immigration White Paper 的发布日 ${cutoff}。按 SRC-814 SW 21.2(a)、(b)(ii)：连续的 Skilled Worker 许可全部为 Appendix Skilled Occupations Table 3a 职业，且其中有截止前递交申请获批的许可。`,
-        `The cut-off is taken as the Immigration White Paper publication date, ${cutoff}. Under SRC-814 SW 21.2(a) and (b)(ii), the continuous Skilled Worker permission is entirely in Appendix Skilled Occupations Table 3a jobs and includes a grant applied for before the cut-off.`,
+        `截止点取 Immigration White Paper 的发布日 ${cutoff}。按 HC 791 的 SW 21.2(a)、(b)(ii)：连续的 Skilled Worker 许可全部为 Appendix Skilled Occupations Table 3a 职业，且其中有截止前递交申请获批的许可。`,
+        `The cut-off is taken as the Immigration White Paper publication date, ${cutoff}. Under HC 791 SW 21.2(a) and (b)(ii), the continuous Skilled Worker permission is entirely in Appendix Skilled Occupations Table 3a jobs and includes a grant applied for before the cut-off.`,
       ),
     ];
     const period = qualifyingPeriod(timeline, simulationDate, table3a);
@@ -612,8 +612,8 @@ export const esTransitionalHealthEducation = defineRule(
         assumptions: [
           ...assumptions,
           L(
-            'p44 本节未提强化最低要求；SRC-813 对 Recommendation 4 的回应写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求，与 Table 1"强制要求适用于所有路径"（p46）一致。同一回应提到的薪资、担保与雇佣要求，以及 p44 的"满足签证要求"，本工具未核实。',
-            'p44 does not mention the strengthened minimum requirements; the government response to Recommendation 4 (SRC-813) states that this group must meet the strengthened minimum requirements that apply generally under Earned Settlement, consistent with Table 1, “all mandatory requirements apply to all settlement pathways” (p46). The salary, sponsorship and employment requirements in that response, and whether the visa requirements in p44 are met, are not checked by this tool.',
+            'p44 本节未提强化最低要求；政府对内政委员会报告 Recommendation 4 的回应（HC 801）写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求，与 Table 1"强制要求适用于所有路径"（p46）一致。同一回应提到的薪资、担保与雇佣要求，以及 p44 的"满足签证要求"，本工具未核实。',
+            'p44 does not mention the strengthened minimum requirements; the government response to Recommendation 4 of the Home Affairs Committee report (HC 801) states that this group must meet the strengthened minimum requirements that apply generally under Earned Settlement, consistent with Table 1, “all mandatory requirements apply to all settlement pathways” (p46). The salary, sponsorship and employment requirements in that response, and whether the visa requirements in p44 are met, are not checked by this tool.',
           ),
         ],
       };
@@ -624,12 +624,12 @@ export const esTransitionalHealthEducation = defineRule(
         // An earlier grant without a SOC code may start the period.
         (windowed || start < inJob
           ? L(
-              `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
-              `${scope} starts on ${start}, on or after the ${cutoff} cut-off. SRC-814 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
+              `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。HC 791 的 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
+              `${scope} starts on ${start}, on or after the ${cutoff} cut-off. HC 791 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
             )
           : L(
-              `Table 3a 职业的连续 Skilled Worker 许可自 ${inJob} 起，位于截止点 ${cutoff} 当日或之后。SRC-814 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
-              `Continuous Skilled Worker permission in Table 3a jobs starts on ${inJob}, on or after the ${cutoff} cut-off. SRC-814 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
+              `Table 3a 职业的连续 Skilled Worker 许可自 ${inJob} 起，位于截止点 ${cutoff} 当日或之后。HC 791 的 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
+              `Continuous Skilled Worker permission in Table 3a jobs starts on ${inJob}, on or after the ${cutoff} cut-off. HC 791 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
             )) +
         cosHint(L, missingCos) +
         socHint(L, false, period.missing),

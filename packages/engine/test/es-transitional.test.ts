@@ -311,8 +311,8 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
       });
       expect(rule.explanation).toContain(
         locale === 'en'
-          ? 'SRC-814 SW 21.2(a) turns on an application made before the cut-off'
-          : 'SRC-814 SW 21.2(a) 以截止前递交的申请为准',
+          ? 'HC 791 SW 21.2(a) turns on an application made before the cut-off'
+          : 'HC 791 的 SW 21.2(a) 以截止前递交的申请为准',
       );
     },
   );
@@ -329,8 +329,8 @@ describe('ES-TRANSITIONAL-HEALTH-EDUCATION', () => {
       const assumptions = rule.assumptions!.join('');
       expect(assumptions).toContain(
         locale === 'en'
-          ? 'the government response to Recommendation 4 (SRC-813) states that this group must meet the strengthened minimum requirements'
-          : 'SRC-813 对 Recommendation 4 的回应写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求',
+          ? 'the government response to Recommendation 4 of the Home Affairs Committee report (HC 801) states that this group must meet the strengthened minimum requirements'
+          : '政府对内政委员会报告 Recommendation 4 的回应（HC 801）写明这一群体须满足 Earned Settlement 普遍适用的强化最低要求',
       );
       expect(assumptions).not.toContain(
         locale === 'en' ? 'they are applied following Table 1' : '按 Table 1',

@@ -743,8 +743,8 @@ function hc791ListBasis(
     previous.socCode === current.socCode
       ? L('这次保持同一 SOC 代码', 'this one keeps its SOC code')
       : L(
-          '这次的岗位在删除清单前列在 SRC-019 上',
-          'this job was on SRC-019 before the deletion',
+          '这次的岗位在清单删除前列在 Appendix Immigration Salary List 上',
+          'this job was on Appendix Immigration Salary List before its deletion',
         );
   return L(
     `最近一次许可按 HC 791 获批（或无法排除）：上一段 Skilled Worker 许可${how}，${job}，满足 SW 11.1（SRC-814 APP SW9），SW 24.3 按 rows B／D 计。`,
@@ -1027,8 +1027,8 @@ function settlementSalaryRows({
               : isl && afterSalaryListDeletion(current)
                 ? (hc791ListBasis(L, current, previous) ??
                   L(
-                    '按最近一次许可的 CoS 签发日（未填时以早于移除日的许可起始日佐证）和 SRC-019 上适用全英国及该 SOC 全部岗位的条目判断 ISL。',
-                    'ISL is assessed for the latest grant from its CoS issue date (or a permission start before removal) and the SRC-019 entry covering all jobs in that SOC across the UK.',
+                    '按最近一次许可的 CoS 签发日（未填时以早于移除日的许可起始日佐证）和 Appendix Immigration Salary List 上适用全英国及该 SOC 全部岗位的条目判断 ISL。',
+                    'ISL is assessed for the latest grant from its CoS issue date (or a permission start before removal) and the Appendix Immigration Salary List entry covering all jobs in that SOC across the UK.',
                   ))
                 : isl && versions.every((v) => v === 'HC590' || v === 'HC217')
                   ? L(
@@ -1042,8 +1042,8 @@ function settlementSalaryRows({
                       )
                     : isl
                       ? L(
-                          '按最近一次许可的 CoS 签发日（未填时以早于移除日的许可起始日佐证）和 SRC-019 上适用全英国及该 SOC 全部岗位的条目判断 ISL。',
-                          'ISL is assessed for the latest grant from its CoS issue date (or a permission start before removal) and the SRC-019 entry covering all jobs in that SOC across the UK.',
+                          '按最近一次许可的 CoS 签发日（未填时以早于移除日的许可起始日佐证）和 Appendix Immigration Salary List 上适用全英国及该 SOC 全部岗位的条目判断 ISL。',
+                          'ISL is assessed for the latest grant from its CoS issue date (or a permission start before removal) and the Appendix Immigration Salary List entry covering all jobs in that SOC across the UK.',
                         )
                       : (!afterSalaryListDeletion(current) &&
                           openListNote(L, current, false)) ||
