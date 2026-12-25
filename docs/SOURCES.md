@@ -3516,7 +3516,7 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 
 议会公报按页提供 PDF，每个文件只有一页，定位写公报印刷页码。art. 354 的条号与首句在第 146 页，没有归档。2026-11-24 通过（p164 末行），2026-12-11 刊在议会公报。到 2026-12-22 没有总统签署公告，Diário da República 也没有刊出，所以还不是法律，只用来说明将要怎样改，现行条件仍以 SRC-123 为准（PD-584）。
 
-- art. 354（p147）改 Lei 23/2007 art. 3(1)(d)：(v) 科研 250,000 欧元（现行 500,000）；(vi) 文化仍为 250,000，接收方增加 "associações privadas com fins altruísticos e estatuto de utilidade pública"；(vii) 基金仍为 500,000、投资时剩余期限至少五年，比例由 60% 改为 "pelo menos, 70 % do valor dos investimentos seja concretizado através de reforço de capital ou quase-capital de sociedades comerciais sediadas em território nacional"；(ix) 新增社会设施 250,000。(ii)、(viii) 不变。
+- art. 354（p147）改 Lei 23/2007 art. 3(1)(d)：(v) 科研 250,000 欧元（现行 500,000）；(vi) 文化仍为 250,000，接收方增加 "associações privadas com fins altruísticos e estatuto de utilidade pública"；(vii) 基金仍为 500,000、投资时剩余期限至少五年，增加 "vocacionados para a capitalização de empresas"（用于企业资本化），比例由 60% 改为 "pelo menos, 70 % do valor dos investimentos seja concretizado através de reforço de capital ou quase-capital de sociedades comerciais sediadas em território nacional"；(ix) 新增社会设施 250,000。(ii)、(viii) 不变。
 - art. 354（p148）：n.º 2、n.º 3 不变，低密度地区减 20% 只适用于 (ii)、(v)、(vi)，不含 (ix)；n.º 4 的定期评估改为 "ii) e v) a ix)"。n.º 5 不变（p149 首行），仍写 n.º 4 所列的投资不得直接或间接投向房地产，所以字面上也套到 (ix) 的建造或修缮。
 - art. 383（p164）："aplicam-se aos pedidos de autorização de residência para atividade de investimento apresentados após 1 de maio de 2027"。art. 386（p164）：本法 2027-01-01 生效。
 

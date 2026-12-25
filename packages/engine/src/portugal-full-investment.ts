@@ -1,4 +1,5 @@
-import type { CountryPathway } from './country-result';
+import { portugalFull2026_11 } from '@uk-immigration/policy-data';
+import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addMonths } from './dates';
 import {
   all,
@@ -7,6 +8,7 @@ import {
   p,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
+  ptRenewedLate,
   reviewed,
   src,
   time,
@@ -25,6 +27,7 @@ import {
   renewalCrime,
   residenceReg,
 } from './portugal-full-residence';
+import { ptNextTitle } from './portugal';
 import type { PtPathway } from './portugal';
 import type { PtInvestment } from './portugal-full-types';
 
@@ -38,14 +41,16 @@ const investmentLaw = () =>
   );
 
 const reform = p.ariApprovedReform.value;
+// The gazette was searched for the budget up to this date (PD-584).
+const checkedOn = portugalFull2026_11.asOf;
 
 /** What the 2027 budget would change, told from the day parliament passed it. */
 function reformNote({ at, L }: PtFullContext, zh: string, en: string) {
   return at < reform.approvedOn
     ? ''
     : L(
-        `议会已通过的 2027 年预算法还没有签署公布，不是现行法律；它规定 ${reform.filedAfter} 之后递交的申请，${zh}。`,
-        ` The 2027 budget passed by parliament has not been signed into law or published, so it is not in force. For applications filed after ${reform.filedAfter}, ${en}.`,
+        `议会已通过的 2027 年预算法截至 ${checkedOn} 还没有签署公布，不是现行法律；它规定 ${reform.filedAfter} 之后递交的申请，${zh}。`,
+        ` The 2027 budget passed by parliament had not been signed into law or published by ${checkedOn}, so it is not in force. For applications filed after ${reform.filedAfter}, ${en}.`,
       );
 }
 
@@ -187,8 +192,8 @@ function investmentOption(
         `转资至少 EUR ${fund.eur}，投资时剩余期限至少 ${fund.maturityYears} 年，至少 ${fund.portugalShare * 100}% 投向葡萄牙注册公司。`,
         `Transfer at least EUR ${fund.eur}; maturity at investment must be at least ${fund.maturityYears} years and at least ${fund.portugalShare * 100}% must be invested in Portuguese-registered companies.`,
       ),
-      `基金至少 ${reform.fundPortugalShare * 100}% 的投资须以增资或准资本方式投给总部在葡萄牙的公司`,
-      `at least ${reform.fundPortugalShare * 100}% of the fund’s investments must go to companies based in Portugal as new capital or quasi-capital`,
+      `基金须用于企业资本化（vocacionados para a capitalização de empresas），且至少 ${reform.fundPortugalShare * 100}% 的投资以增资或准资本方式投给总部在葡萄牙的公司`,
+      `the fund must be one set up to capitalise companies (vocacionados para a capitalização de empresas), and at least ${reform.fundPortugalShare * 100}% of its investments must go to companies based in Portugal as new capital or quasi-capital`,
     );
     return check(
       'D06D',
@@ -280,6 +285,71 @@ function legacyInvestment(
   );
 }
 
+// Checks of the permanent-residence pathway that do not decide its status.
+const permanentNotes = [
+  'PT-B01-CANCELLATION-RISK',
+  'PT-B06',
+  'PT-B07-ABSENCE',
+  'PT-B07-FEE',
+];
+
+/**
+ * What the conditions for permanent residence come to, for a page that shows
+ * only this pathway: why the years are short or open, then the other
+ * conditions not met or still open.
+ */
+function permanentConditions(
+  { req, L }: PtFullContext,
+  permanent: CountryPathway,
+): string {
+  if (permanent.status === 'MET')
+    return L(
+      '永久居留的条件（Lei 23/2007 art. 80）都已满足。',
+      'The conditions for permanent residence (Lei 23/2007 art. 80) are met. ',
+    );
+  const years = permanent.checks.find(
+    (c) => c.id === 'PT-B01' && c.status !== 'MET',
+  );
+  // Answered no: the renewal was not processed throughout, so the years start
+  // again with the card after the gap.
+  const late =
+    req.renewal?.processedBetweenCards === false && ptRenewedLate(req).at(-1);
+  const others = (status: CountryCheck['status']) =>
+    permanent.checks
+      .filter(
+        (c) =>
+          c.status === status &&
+          c.id !== 'PT-B01' &&
+          !permanentNotes.includes(c.id),
+      )
+      .map((c) => c.title);
+  const [failed, open] = [others('NOT_MET'), others('UNKNOWN')];
+  return (
+    L(
+      '须符合永久居留的条件（Lei 23/2007 art. 80）。',
+      'The conditions for permanent residence apply (Lei 23/2007 art. 80). ',
+    ) +
+    (years && late
+      ? L(
+          `旧卡 ${late.to} 到期后，续期没有一直办理到新卡开始，中间算中断，年限从 ${ptNextTitle(req.permits, late)} 起重新算。`,
+          `After your card ended on ${late.to} the renewal was not being processed the whole time until the next one, so there is a gap and the years start again on ${ptNextTitle(req.permits, late)}. `,
+        )
+      : '') +
+    (years
+      ? years.explanation.replace(/ \(PD-[^)]*\)$/, '') + L('', ' ')
+      : '') +
+    (failed.length
+      ? L(`未满足：${failed.join('、')}。`, `Not met: ${failed.join('; ')}. `)
+      : '') +
+    (open.length
+      ? L(
+          `待确认：${open.join('、')}。`,
+          `To be confirmed: ${open.join('; ')}. `,
+        )
+      : '')
+  );
+}
+
 export function investmentResidence(
   ctx: PtFullContext,
   pilot: PtPathway,
@@ -343,10 +413,17 @@ export function investmentResidence(
       ['PD-394'],
       replacing
         ? undefined
-        : L(
-            '适用 B 路径的永久居留检查；投资类永居适用专门的缺席规则。',
-            'See the permanent-residence pathway for the applicable checks. Permanent investment residence has special absence rules.',
-          ),
+        : (card
+            ? ''
+            : L(
+                '记录中没有已生效的黄金签证卡。',
+                'Your record has no golden visa card that has started. ',
+              )) +
+            permanentConditions(ctx, permanent) +
+            L(
+              '投资类永居适用专门的缺席规则。',
+              'Permanent investment residence has special absence rules.',
+            ),
     );
     const waitUntil =
       link && !replacing && permanent.status === 'FUTURE'

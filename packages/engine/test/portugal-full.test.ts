@@ -2152,6 +2152,17 @@ describe('D · investment residence', () => {
     const told = condition(D, 'D06B', request('2026-11-24', research));
     expect(told.status).toBe('NOT_MET');
     expect(told.explanation).toContain('not in force');
+    // Said as of the date the rules were last checked (task 273).
+    expect(told.explanation).toContain(
+      `published by ${portugalFull2026_11.asOf}`,
+    );
+    expect(
+      condition(
+        D,
+        'D06D',
+        request('2026-12-22', { ...fund, portugalShare: 0.6 }),
+      ).explanation,
+    ).toContain('set up to capitalise companies');
     expect(told.explanation).toContain('filed after 2027-05-01');
     expect(told.explanation).toContain('EUR 250000');
     expect(told.explanation).toContain('EUR 200000');
@@ -2172,6 +2183,52 @@ describe('D · investment residence', () => {
           result({ ...request(date, option), locale: 'zh-CN' }),
           result(request(date, option)),
         );
+  });
+
+  test('converting gives the reasons of the permanent-residence conditions (task 273)', () => {
+    const convert = (patch: Partial<PtFullRequest>) =>
+      condition(D, 'D10', {
+        simulationDate: '2026-12-24',
+        permits: [
+          { kind: 'golden-visa', from: '2019-01-10', to: '2025-06-30' },
+          { kind: 'golden-visa', from: '2026-08-01' },
+        ],
+        residence,
+        investment: { operation: 'convert' },
+        ...patch,
+      });
+    // The renewal between the cards: unanswered, answered no.
+    const answers = [undefined, false].map((processedBetweenCards) => {
+      const check = convert({ renewal: { processedBetweenCards } });
+      expect(check.status).not.toBe('MET');
+      expect(check.explanation).not.toContain('pathway');
+      return check;
+    });
+    expect(answers[0].explanation).toContain(
+      'whether the renewal was being processed the whole time between your cards',
+    );
+    expect(answers[1].explanation).toContain(
+      'the years start again on 2026-08-01',
+    );
+    expect(answers[1].explanation).toContain('2031-08-02');
+    const missing = convert({
+      permits: [{ kind: 'golden-visa', from: '2019-01-10' }],
+      residence: { ...residence, language: { kind: 'none' } },
+    });
+    expect(missing.status).toBe('NOT_MET');
+    expect(missing.explanation).toContain(
+      'Not met: Evidence of basic Portuguese.',
+    );
+    expect(
+      convert({ permits: [{ kind: 'golden-visa', from: '2019-01-10' }] }),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining('are met'),
+    });
+    expect(
+      convert({ permits: [{ kind: 'temporary', from: '2019-01-10' }] })
+        .explanation,
+    ).toContain('no golden visa card');
   });
 
   test('legacy old/current dates and official transition outcomes', () => {
