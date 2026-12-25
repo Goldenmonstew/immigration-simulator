@@ -44,13 +44,16 @@ const HORIZON_MARGIN_DAYS = 14;
 
 /**
  * The last day searched: that long after `on`, or after `start` when the time
- * to count only starts then (task 273).
+ * to count only starts then (task 273). A start past the search itself, such
+ * as a mistyped year, does not lengthen it.
  */
-export const horizonEnd = (on: IsoDate, start = on) =>
-  addDays(
-    addYears(start > on ? start : on, HORIZON_YEARS),
+export const horizonEnd = (on: IsoDate, start = on) => {
+  const end = addYears(on, HORIZON_YEARS);
+  return addDays(
+    start > on && start <= end ? addYears(start, HORIZON_YEARS) : end,
     HORIZON_MARGIN_DAYS,
   );
+};
 
 /** A permit or card with its dates; without `to` it is renewed on time. */
 export interface DatedTitle {
@@ -73,7 +76,8 @@ export const firstStart = (titles: readonly DatedTitle[], on: IsoDate) =>
  * when to renew, not when the stay ends, so projections take it as renewed
  * on time (task 273). A card with another after it ends as entered.
  * `renewable` is false for a title the law does not renew or caps, and
- * undefined for a row that is no title and replaces none.
+ * undefined for a row that is no title and replaces none. An end no projection
+ * reaches, such as 9999-12-31 for none at all, needs no renewal.
  */
 export function cardToRenew<T extends DatedTitle>(
   titles: readonly T[],
@@ -89,7 +93,9 @@ export function cardToRenew<T extends DatedTitle>(
           : a,
       undefined,
     );
-  return last?.to && renewable(last)
+  return last?.to &&
+    last.to < addYears(on, 2 * HORIZON_YEARS) &&
+    renewable(last)
     ? (last as T & { to: IsoDate })
     : undefined;
 }
