@@ -3302,6 +3302,7 @@
 | 4349 | 第 1 轮补充第 5 条：绿卡类型没填时不当一般绿卡。奉令驻外返美、绿卡过期或离境满 1 年而类型留空的，`US-C22-RETURN-DOCUMENT` 由满足改为待确认，说明先选绿卡类型，并写清一般绿卡与条件绿卡各要什么（8 CFR 211.1(a)(6)、216.4(a)(6)、216.6(a)(5)，SRC-080）；填了有效证件的不变。换卡提醒 `US-C19-REPLACEMENT` 口径对齐：快到期而类型留空的改为待确认，它只是提示，不影响路径结论 | `packages/engine/{src/united-states-full/maintenance,test/united-states-full.test}.ts`、`apps/web/test/united-states.test.tsx`、`docs/pending-details.md`、`PROGRESS.md` |
 | 4350 | 第 1 轮补充第 6 条：移民史一项（`US-C40-IMMIGRATION-HISTORY`）只等离境旅行文件那一问时，把"请确认离境前是否已取得 advance parole 文件或 TPS 旅行许可"放到说明最前，"还差什么"只取第一句也看得出要答什么。这一问答是或答否都能定下结论才算；还有别的没答时说明照旧，判断不变 | `packages/engine/{src/united-states-full/admission,test/united-states-full.test}.ts`、`apps/web/test/united-states.test.tsx`、`PROGRESS.md` |
 | 4351 | 党籍例外 `law` 一项的叫法改准：法条是 by operation of law，原来写成"依法强制／Required by law"，与组提示不一致，改为"依法律自动成为党员／By operation of law"，选项、提示、C09 说明与契约一起改 | `apps/web/i18n/countries/united-states-form.ts`、`packages/engine/src/united-states-full/naturalization.ts`、`docs/questionnaire-machine.md` |
+| 4383 | 第 3 轮第 3 条：调整身份与移民签证（含难民、受庇护者）的党籍例外没答、党籍豁免已确认不符合的，`US-C39-SECURITY` 由不满足改为待确认。8 U.S.C. 1182(a)(3)(D)(ii)–(iii) 的例外与 (iv) 的豁免各自独立（SRC-311）。例外选"无"的不变，INA 209(c) 豁免已获准的仍为满足 | `packages/engine/{src/united-states-full/admission.ts,test/united-states-full.test.ts}`、`docs/pending-details.md`、`PROGRESS.md` |
 ## 2026-12-24 任务 275
 
 | # | 改动描述 | 涉及文件 |
