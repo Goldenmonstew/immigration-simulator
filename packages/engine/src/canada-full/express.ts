@@ -676,9 +676,14 @@ function nominationHeld(
   }: PnpAnswers,
   on: string,
 ): Answer {
-  if (nomination !== 'valid' && nomination !== 'expired') return false;
+  if (!nomination || nomination === 'pending' || nomination === 'refused')
+    return false;
   if ((issued && issued > on) || (expires && expires < on)) return false;
-  return !issued || issued === on || (nomination === 'expired' && !expires)
+  // The day a nomination was withdrawn is not asked.
+  return !issued ||
+    issued === on ||
+    nomination === 'withdrawn' ||
+    (nomination === 'expired' && !expires)
     ? undefined
     : true;
 }
@@ -973,10 +978,15 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
               '提名签发日就是这一轮的日期，当天先后不清楚，请对照 IRCC 账户里的记录：该轮之前已获 Express Entry 省提名的人不在邀请范围内。',
               'The nomination was issued on the day of this round, so which came first is not known: check your IRCC account, as anyone already nominated through Express Entry by then was left out. ',
             )
-          : L(
-              `请填写提名的签发日${pnp.nomination === 'expired' ? '和到期日' : ''}，以确认该轮时是否已获 Express Entry 省提名，已获的人不在类别轮次的邀请范围内。`,
-              `Enter the nomination’s issue ${pnp.nomination === 'expired' ? 'and expiry dates' : 'date'} to show whether you were already nominated through Express Entry at this round, as category-based rounds leave out anyone who was. `,
-            );
+          : pnp.nomination === 'withdrawn' && pnp.nominationIssued
+            ? L(
+                '提名已被撤回，请对照撤回日期：该轮时仍持有 Express Entry 省提名的人不在邀请范围内。',
+                'The nomination has been withdrawn, so check the date: anyone still nominated through Express Entry at this round was left out. ',
+              )
+            : L(
+                `请填写提名的签发日${pnp.nomination === 'expired' ? '和到期日' : ''}，以确认该轮时是否已获 Express Entry 省提名，已获的人不在类别轮次的邀请范围内。`,
+                `Enter the nomination’s issue ${pnp.nomination === 'expired' ? 'and expiry dates' : 'date'} to show whether you were already nominated through Express Entry at this round, as category-based rounds leave out anyone who was. `,
+              );
   result.push(
     check(
       'CA-R32',

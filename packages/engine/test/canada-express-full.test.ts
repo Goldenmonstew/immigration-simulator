@@ -636,6 +636,10 @@ const mode = [
   '请选择提名方式：经 Express Entry 获提名的人不在类别轮次的邀请范围内。',
   'Choose the nomination type: anyone nominated through Express Entry is left out of category-based rounds.',
 ] as const;
+const withdrawn = [
+  '提名已被撤回，请对照撤回日期：该轮时仍持有 Express Entry 省提名的人不在邀请范围内。',
+  'The nomination has been withdrawn, so check the date: anyone still nominated through Express Entry at this round was left out.',
+] as const;
 test.each([
   ['french', undefined, 'MET', general],
   // The order on the day of the round is not known.
@@ -678,6 +682,19 @@ test.each([
     expiryDate,
   ],
   ['french', { nomination: 'pending' }, 'MET', general],
+  // The day it was withdrawn is not asked, so it may still have been held.
+  [
+    'french',
+    { nomination: 'withdrawn', nominationIssued: '2026-10-01' },
+    'UNKNOWN',
+    withdrawn,
+  ],
+  [
+    'french',
+    { nomination: 'withdrawn', nominationIssued: '2026-11-19' },
+    'MET',
+    general,
+  ],
   [
     'french',
     {
