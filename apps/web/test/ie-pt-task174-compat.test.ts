@@ -165,11 +165,16 @@ beforeAll(async () => {
 
 type LegacyCase = (typeof inputs.portugal)[number];
 
+const linkAnswers = (link: string) =>
+  JSON.parse(Buffer.from(link, 'base64url').toString('utf8'));
+
 function replayLegacy<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
   [name, draft]: readonly [string, D],
   cases: LegacyCase[],
   direct: (draft: D, locale: Locale) => Record<string, unknown>,
+  /** Answers a new link carries besides, to questions shown since. */
+  added?: object,
 ) {
   const old = cases.find((entry) => entry.name === name)!;
   const saved = JSON.stringify(draft);
@@ -189,7 +194,14 @@ function replayLegacy<D extends CountryDraft, K>(
   });
 
   // General renewal housing (art. 78(2)(b)) remains in the Portuguese links.
-  expect(encodeDraft(country, stored)).toBe(old.link);
+  const link = encodeDraft(country, stored);
+  if (added) {
+    const before = linkAnswers(old.link);
+    expect(linkAnswers(link)).toEqual({
+      ...before,
+      draft: { ...before.draft, ...added },
+    });
+  } else expect(link).toBe(old.link);
   expectBaseline(
     mergeEqual({
       saved: assess(stored),
@@ -207,7 +219,18 @@ test.each(irelandCases.map((entry) => ({ name: entry[0], entry })))(
 
 test.each(portugalCases.map((entry) => ({ name: entry[0], entry })))(
   'baseline pt / task 174 engine, old draft and share / $name',
-  ({ entry }) => replayLegacy(pt, entry, inputs.portugal, ptDirect),
+  ({ name, entry }) =>
+    replayLegacy(
+      pt,
+      entry,
+      inputs.portugal,
+      ptDirect,
+      // Renewing the investment asks when it was filed too (task 273), so the
+      // date left from an ordinary renewal goes along. It changes no result.
+      name === 'ARI refugee exemption'
+        ? { renewal: { filedOn: bothRenewals.renewal.filedOn } }
+        : undefined,
+    ),
 );
 
 test('baseline ie and pt / task 174 game saves and ending links', () => {
