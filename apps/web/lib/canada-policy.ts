@@ -70,6 +70,17 @@ const branches: (Omit<CaFullRequest, 'simulationDate' | 'locale'> & {
       french: { evidence: 'accepted-education' },
     },
   },
+  // An Express Entry application received on the day the invitation period
+  // leaves open (PD-724).
+  {
+    express: {
+      invitation: {
+        date: addDays(ca.asOf, -v.eeProcedure.value.invitationDays - 1),
+        program: 'CA-EE-FSW',
+      },
+      applicationDate: ca.asOf,
+    },
+  },
   { family: { quebec: true } },
   // A Québec undertaking still undecided the year after filing (PD-682), with
   // assets that suffice for a short term but not for a long one (PD-683).

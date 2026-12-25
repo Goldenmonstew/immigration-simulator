@@ -708,17 +708,22 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
     issuedInvitationDate,
     procedure.profileYears,
   );
-  // SRC-269e §6 counts from the day after issue through the 60th day after that start.
   const invitationStart = invitation && addDays(invitation.date, 1);
   const deadline =
     invitation?.deadline ??
-    (invitationStart && addDays(invitationStart, procedure.invitationDays));
+    (invitation && addDays(invitation.date, procedure.invitationDays));
+  // SRC-269e s.6 ends the period "on the 60th day after that day". If "that
+  // day" is the day after issue, it runs one day longer (PD-724).
+  const extraDay =
+    invitation && !invitation.deadline && received
+      ? received === addDays(invitation.date, procedure.invitationDays + 1)
+      : false;
   const invitationValid =
     invitation && issuedInvitationDate && invitationStart
       ? all(
           invitation.program === id,
           !invitation.revoked,
-          received && deadline
+          received && deadline && !extraDay
             ? invitationStart <= received && received <= deadline
             : undefined,
         )
@@ -740,7 +745,14 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       L(
         `须在有效 profile 内获本项目邀请，核对邀请未撤销，并按本申请的实际收件日确认是否按期递交。资格须在邀请和收件时均满足。${deadline ? ' 截止日 ' + deadline + '。' : ' 尚需有效邀请及截止日期。'}`,
         `Confirm an active, updated profile, an unrevoked invitation for this class, and the actual receipt date of the complete application. Qualifications must be met at invitation and receipt.${deadline ? ' Deadline ' + deadline + '.' : ' Supply the issued invitation and deadline.'}`,
-      ) + unregistered(invitation?.date),
+      ) +
+        (invitation && !invitation.deadline
+          ? L(
+              `这一天按邀请日加 ${procedure.invitationDays} 天算；部长指令的写法也可以读成再多一天，以邀请函或账户显示的截止日为准。${extraDay ? '收件日正好是多出的那一天，请填写邀请函或账户显示的截止日。' : ''}`,
+              ` This counts ${procedure.invitationDays} days from the invitation date. The ministerial instructions can also be read as one day more, so go by the deadline shown in the invitation or your account.${extraDay ? ' The application was received on that extra day: enter the deadline shown there.' : ''}`,
+            )
+          : '') +
+        unregistered(invitation?.date),
       [
         ee,
         ref('SRC-261', 'IRPA §§10.1(1), 10.2(5), 11.2'),
@@ -749,7 +761,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
           'ee-apply, 1. Fill out the application form; 4. Submit your application',
         ),
       ],
-      ['PD-246'],
+      ['PD-246', ...(extraDay ? ['PD-724'] : [])],
     ),
   ];
   const actual =

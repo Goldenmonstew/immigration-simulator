@@ -217,12 +217,33 @@ describe('Express Entry application, ranking and evidence', () => {
       ['2026-09-01', 'NOT_MET'],
       ['2026-09-02', 'MET'],
       ['2026-10-31', 'MET'],
-      ['2026-11-01', 'MET'],
+      // SRC-269e s.6 can be read as one day more than 60 (PD-724).
+      ['2026-11-01', 'UNKNOWN'],
       ['2026-11-02', 'NOT_MET'],
-    ] as const)
-      expect(rule('R29', { invitation, applicationDate }).status).toBe(
-        expected,
+    ] as const) {
+      const checked = rule('R29', { invitation, applicationDate });
+      expect(checked.status).toBe(expected);
+      expect(checked.explanation).toContain('Deadline 2026-10-31.');
+      expect(checked.explanation).toContain(
+        'go by the deadline shown in the invitation or your account',
       );
+      expect(checked.pendingDetails).toEqual(
+        expected === 'UNKNOWN' ? ['PD-246', 'PD-724'] : undefined,
+      );
+    }
+    // The deadline in the letter settles that day.
+    for (const [deadline, expected] of [
+      ['2026-11-01', 'MET'],
+      ['2026-10-31', 'NOT_MET'],
+    ] as const) {
+      const checked = rule('R29', {
+        invitation: { ...invitation, deadline },
+        applicationDate: '2026-11-01',
+      });
+      expect(checked.status).toBe(expected);
+      expect(checked.explanation).toContain(`Deadline ${deadline}.`);
+      expect(checked.explanation).not.toContain('one day more');
+    }
     expect(rule('R29', { invitation: undefined }).pendingDetails).toContain(
       'PD-246',
     );
@@ -235,7 +256,8 @@ describe('Express Entry application, ranking and evidence', () => {
     ['2026-11-03', '2026-12-05', false, 'UNKNOWN'],
     ['2026-04-29', null, false, 'UNKNOWN'],
     ['2026-04-29', '2026-06-10', false, 'MET'],
-    ['2026-04-29', '2026-06-29', false, 'MET'],
+    ['2026-04-29', '2026-06-28', false, 'MET'],
+    ['2026-04-29', '2026-06-29', false, 'UNKNOWN'],
     ['2026-04-29', '2026-06-30', false, 'NOT_MET'],
     ['2026-04-29', '2026-06-10', true, 'NOT_MET'],
   ] as const)(
