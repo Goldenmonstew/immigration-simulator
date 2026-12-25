@@ -82,7 +82,7 @@ export const ptFormZh = {
   'pt.hint.birthDate':
     '用于入籍的成年条件、自由流动后代的年龄和证明费用。可留空。',
   'pt.hint.permits':
-    '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算。拿到许可前持居留签证的期间也可以填。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
+    '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
   'pt.hint.permitTo': '仍有效可留空；黄金签证请填卡上的到期日。',
   'pt.hint.trips':
     '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。',
@@ -96,6 +96,8 @@ export const ptFormZh = {
     'AIMA 签发的续期缴费凭证（DL 85-B/2025 art. 2(2)），与上面的续期回执分开填。卡在 {expiredFrom} 至 {expiredUntil} 之间到期的，凭证自签发起有固定有效期；其他卡的凭证效力待确认（PD-442）。',
   'pt.hint.statelessRecognitionBasis':
     '{statelessProcedureFrom} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（PD-440）。',
+  'pt.hint.crimeYears':
+    '多次判刑的填最长的一次。旧国籍法（{lawInForce} 前递交、施行时仍在审的申请）按单独或合计的刑期决定是否中止程序（art. 13(1)）：每次都不超过 {suspensionYears} 年的，请填合计。',
   'pt.hint.familyNotAttributable':
     '{familyRenewalFrom} 起开始的家庭团聚续期须证明 art. 101 的条件（Lei 61/2025 修订），除非未满足的原因不可归责于家属。这里问 AIMA 是否已认可这一例外（PD-441）。',
   'pt.hint.familyRefugeeSponsor':
@@ -701,7 +703,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.birthDate':
     'Used for adulthood in naturalisation, the age of free-movement descendants and certificate charges. Optional.',
   'pt.hint.permits':
-    'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time. You can also add time on a residence visa before your first permit. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
+    'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date. You can also add time on a residence visa before your first permit. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
   'pt.hint.permitTo':
     'Leave blank if still valid. For a golden visa, enter the expiry on the card.',
   'pt.hint.trips':
@@ -718,6 +720,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'AIMA’s renewal payment proof (DL 85-B/2025 art. 2(2)), entered apart from the renewal receipt above. For a card that ended between {expiredFrom} and {expiredUntil} the proof is valid for a set time from issue; for other cards its effect is pending (PD-442).',
   'pt.hint.statelessRecognitionBasis':
     'From {statelessProcedureFrom} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (PD-440).',
+  'pt.hint.crimeYears':
+    'With several sentences, enter the longest. Under the earlier nationality law (applications made before {lawInForce} and still pending then), sentences count alone or together towards suspending the procedure (article 13(1)): if none is over {suspensionYears} year, enter the total.',
   'pt.hint.familyNotAttributable':
     'A family reunification renewal started from {familyRenewalFrom} must show the art. 101 conditions (as amended by Lei 61/2025), unless the shortfall has a cause not attributable to the family. This asks whether AIMA has accepted that exception (PD-441).',
   'pt.hint.familyRefugeeSponsor':

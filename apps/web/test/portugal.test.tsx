@@ -199,6 +199,55 @@ test('every question, option, section and step has text in both languages', () =
       expect(t(key as TranslationKey, locale), `${key} ${locale}`).toBeTruthy();
 });
 
+test('the permit list says when a golden visa counts only to its date (task 273)', () => {
+  const draft = { ...permanentDraft(), step: 1 };
+  for (const [locale, text] of [
+    ['zh-CN', '都按到期后按时续期推算，黄金签证续期无望的只算到到期日。'],
+    [
+      'en',
+      'as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date.',
+    ],
+  ] as const)
+    expect(
+      render(
+        PortugalSimulatePage().props.children({
+          draft,
+          errors: {},
+          update: () => {},
+        }),
+        locale,
+      ),
+    ).toContain(text);
+});
+
+test('the sentence question says which figure several sentences take (task 273)', () => {
+  const draft = {
+    ...partnerDraft(['partner']),
+    step: 2,
+    nationality: { crime: { record: 'conviction' as const } },
+  };
+  for (const [locale, text] of [
+    [
+      'zh-CN',
+      '多次判刑的填最长的一次。旧国籍法（2026-05-19 前递交、施行时仍在审的申请）按单独或合计的刑期决定是否中止程序（art. 13(1)）：每次都不超过 1 年的，请填合计。',
+    ],
+    [
+      'en',
+      'With several sentences, enter the longest. Under the earlier nationality law (applications made before 2026-05-19 and still pending then), sentences count alone or together towards suspending the procedure (article 13(1)): if none is over 1 year, enter the total.',
+    ],
+  ] as const)
+    expect(
+      render(
+        PortugalSimulatePage().props.children({
+          draft,
+          errors: {},
+          update: () => {},
+        }),
+        locale,
+      ),
+    ).toContain(text);
+});
+
 test('steps follow the chosen routes', () => {
   const draft = pt.createDraft();
   const steps = (targets: PortugalDraft['targets'], patch = {}) =>
@@ -2682,6 +2731,62 @@ test('the residence routes ask for the renewal receipt once a temporary card has
       ),
     ).toBe(lead);
   }
+});
+
+test('an investment renewal asks when it was filed, and reads the answer (task 273)', () => {
+  const renewal = (patch: Partial<PortugalDraft> = {}): PortugalDraft => ({
+    ...pt.createDraft(),
+    step: 6,
+    completed: true,
+    simulationDate: '2026-12-24',
+    route: 'other',
+    targets: ['investment'],
+    // Applied for from 2026-10-11 to 2026-12-10.
+    permits: [
+      { kind: 'golden-visa', from: '2023-01-10', to: '2025-01-09' },
+      { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
+    ],
+    trips: [],
+    investment: { operation: 'renew', holder: 'investor' },
+    ...patch,
+  });
+  const asked = (draft: PortugalDraft) =>
+    [...step(draft).matchAll(/id="pt-renewal-(\w+)"/g)]
+      .map(([, name]) => name)
+      .filter((name) => /On$|Accepted$|Through$/.test(name));
+  const filing = ['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'];
+  expect(asked(renewal())).toEqual(filing);
+  // The rest concerns an ordinary renewal.
+  expect(asked(renewal({ targets: ['investment', 'renewal'] }))).toEqual([
+    'filedOn',
+    'lateSubmissionAccepted',
+    'receiptIssuedOn',
+    'receiptExtendedThrough',
+    'paymentProofIssuedOn',
+    'releasedOn',
+  ]);
+  // With the card lapsed, the routes that count years ask for the receipt on
+  // the history step already.
+  const lapsed = renewal({
+    targets: ['permanent', 'investment'],
+    simulationDate: '2027-01-20',
+  });
+  expect(asked({ ...lapsed, step: 1 })).toEqual(['receiptIssuedOn']);
+  expect(asked(lapsed)).toEqual(['filedOn', 'paymentProofIssuedOn']);
+
+  const inTime = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-GOLDEN-VISA').checks.find(
+      ({ id }) => id === 'PT-D07-WINDOW',
+    )!.status;
+  expect(inTime(renewal())).toBe('NOT_MET');
+  for (const name of filing) {
+    const draft = renewal({ renewal: { [name]: '2026-11-20' } });
+    expect(inTime(draft), name).toBe('MET');
+    expect(inTime(decodeDraft(pt, encodeDraft(pt, draft))!), name).toBe('MET');
+  }
+  expect(
+    inTime({ ...lapsed, renewal: { receiptIssuedOn: '2026-11-20' } }),
+  ).toBe('MET');
 });
 
 // Task 264: whether a longer gap between two cards may count depends on the

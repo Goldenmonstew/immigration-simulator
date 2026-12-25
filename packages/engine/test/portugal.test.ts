@@ -1373,6 +1373,162 @@ describe('the date on the last card (task 273)', () => {
     ).toMatchObject({ status: 'NOT_MET', possibleDate: undefined });
   });
 
+  describe('a golden visa, whose renewal is checked on its own', () => {
+    // Renewal is applied for from 2026-10-11 to 2026-12-10. The two years from
+    // 2026-01-10 need 14 days in Portugal.
+    const permits = [
+      ari('2023-01-10', '2025-01-09'),
+      ari('2025-01-10', '2027-01-09'),
+    ];
+    const years = [
+      'PT-NATURALISATION',
+      'PT-PERMANENT',
+      'PT-EU-LONG-TERM',
+    ] as const;
+    const at = (
+      simulationDate: string,
+      trips: PtRequest['trips'],
+      id: PtPathwayId,
+      locale?: 'en',
+    ) => pathway({ simulationDate, permits, trips, locale }, id);
+    const renewed =
+      '最后一张许可的卡面到期日（2027-01-09）之后按按时续期推算。';
+    const unmet =
+      '黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。';
+
+    test('in time and with the days: renewed, if that is granted', () => {
+      const open = at('2026-11-01', [], 'PT-PERMANENT');
+      expect(open.earliestDate).toBe('2028-01-11');
+      expect(open.assumptions.at(-1)).toContain(
+        renewed + '这以黄金签证续期获准为前提。',
+      );
+    });
+
+    // Home on 27 December, the 14th day is the date on the card.
+    test.each([
+      ['past the deadline', '2026-12-24', []],
+      [
+        'the days complete after the deadline, on the last day of the card',
+        '2026-11-01',
+        [{ departed: '2025-02-01', returned: '2026-12-27' }],
+      ],
+    ])('%s: still renewed, saying a condition is not met', (_, day, trips) => {
+      expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
+      expect(at(day, trips, 'PT-PERMANENT').earliestDate).toBe('2028-01-11');
+      for (const id of years)
+        expect(at(day, trips, id).assumptions.at(-1), id).toContain(
+          renewed + unmet,
+        );
+      expect(at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1)).toContain(
+        'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+      );
+    });
+
+    test.each([
+      [
+        'the days complete the day after the card ends',
+        '2026-11-01',
+        [{ departed: '2025-02-01', returned: '2026-12-28' }],
+      ],
+      [
+        'the first year is over with 3 days',
+        '2026-11-01',
+        [{ departed: '2023-01-12', returned: '2024-02-01' }],
+      ],
+      [
+        'the same past the deadline',
+        '2026-12-24',
+        [{ departed: '2025-02-01', returned: '2026-12-28' }],
+      ],
+    ])('%s: it ends on the date on the card', (_, day, trips) => {
+      expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
+      for (const id of years) {
+        const p = at(day, trips, id);
+        expect(p, id).toMatchObject({
+          status: 'NOT_MET',
+          earliestDate: undefined,
+        });
+        expect(p.assumptions.at(-1)).toContain(
+          '按录入的出境，黄金签证的最低停留天数到卡面到期日（2027-01-09）已补不够，续期无望，只算到那天。',
+        );
+        expect(p.assumptions.at(-1)).not.toContain('按按时续期推算');
+      }
+      expect(at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1)).toContain(
+        'can no longer be met by the date on the card (2027-01-09)',
+      );
+    });
+
+    test('with the next card on record, the deadline of the one before is no bar', () => {
+      expect(
+        pathway(
+          {
+            simulationDate: '2026-12-24',
+            permits: [...permits, ari('2027-01-10', '2029-01-09')],
+          },
+          'PT-NATURALISATION',
+        ),
+      ).toMatchObject({
+        earliestDate: '2033-01-11',
+        assumptions: expect.arrayContaining([
+          expect.stringContaining('这以黄金签证续期获准为前提'),
+        ]),
+      });
+    });
+
+    // Filed, or with AIMA's receipt or payment proof of that day.
+    test.each(['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+      'a renewal filed in time is checked on that day: %s',
+      (date) => {
+        const renewal = (day: string, simulationDate = '2026-12-24') =>
+          pathway(
+            { simulationDate, permits, renewal: { [date]: day } },
+            'PT-GOLDEN-VISA',
+          );
+        for (const day of ['2026-10-11', '2026-12-10']) {
+          const filed = renewal(day);
+          expect(filed.status, day).toBe('MET');
+          expect(filed.checks[0].met).toBe(true);
+          expect(filed.summary).toMatch(
+            new RegExp(`^按所填日期 ${day}，续期已在期限内递交`),
+          );
+        }
+        // After the card has ended too, while AIMA decides.
+        expect(renewal('2026-11-20', '2027-01-20').checks[0].met).toBe(true);
+        // Too early, too late or still to come: the simulation date decides.
+        for (const day of ['2026-10-10', '2026-12-11', '2026-12-25'])
+          expect(renewal(day), day).toMatchObject({
+            status: 'NOT_MET',
+            summary: expect.stringContaining('这一期限已过'),
+          });
+        expect(
+          pathway(
+            {
+              simulationDate: '2026-12-24',
+              permits,
+              renewal: { [date]: '2026-11-20' },
+            },
+            'PT-PERMANENT',
+          ).assumptions.at(-1),
+        ).toContain(renewed + '这以黄金签证续期获准为前提。');
+      },
+    );
+
+    test('filed in time, the days must still be complete by the deadline', () => {
+      const late = pathway(
+        {
+          simulationDate: '2026-12-24',
+          permits,
+          trips: [{ departed: '2025-02-01', returned: '2026-12-20' }],
+          renewal: { filedOn: '2026-11-20' },
+        },
+        'PT-GOLDEN-VISA',
+      );
+      expect(late.status).toBe('NOT_MET');
+      expect(late.checks.map((c) => c.met)).toEqual([true, false]);
+      expect(late.summary).toContain('晚于续期期限 2026-12-10');
+    });
+  });
+
   test('student permits are renewed, traineeships and volunteers noted', () => {
     const p = pathway(
       {
@@ -1383,6 +1539,35 @@ describe('the date on the last card (task 273)', () => {
     );
     expect(p.earliestDate).toBe('2029-09-02');
     expect(p.assumptions.at(-1)).toContain('志愿者许可不能续期');
+  });
+
+  test('an ordinary permit after study may be one to look for work, with its own limit', () => {
+    const last = (
+      before: PtRequest['permits'][number]['kind'],
+      kind: PtRequest['permits'][number]['kind'],
+      locale?: 'en',
+    ) =>
+      pathway(
+        {
+          simulationDate: '2026-12-24',
+          locale,
+          permits: [
+            { kind: before, from: '2023-09-01', to: '2026-08-31' },
+            { kind, from: '2026-09-01', to: '2027-08-31' },
+          ],
+        },
+        'PT-PERMANENT',
+      ).assumptions.at(-1);
+    expect(last('study', 'temporary')).toContain(
+      '学习或研究结束后找工作或创业用的许可最长 1 年（Lei 23/2007 art. 122 n.º 1 p），有雇佣或服务合同才能续期（DR 84/2007 art. 63 n.º 15），没有的不适用这样的推算。',
+    );
+    expect(last('study', 'temporary', 'en')).toContain('lasts 1 year at most');
+    for (const text of [
+      last('temporary', 'temporary'),
+      last('study', 'study'),
+      last('study', 'golden-visa'),
+    ])
+      expect(text).not.toContain('找工作');
   });
 });
 

@@ -91,22 +91,14 @@ const FIXED_TERM: readonly DePermitKind[] = [
   'asylum',
 ];
 
-/**
- * The last permit, when projections take it as renewed on time (cardToRenew).
- * A new permit ends the one before it, whatever date that card shows.
- */
-export function dePermitToRenew(permits: readonly DePermit[], on: IsoDate) {
-  const last = permits.reduce<DePermit | undefined>(
-    (a, b) => (a && a.from > b.from ? a : b),
-    undefined,
-  );
-  return cardToRenew(
-    last ? [last] : [],
+/** The last permit, when projections take it as renewed on time (cardToRenew). */
+export const dePermitToRenew = (permits: readonly DePermit[], on: IsoDate) =>
+  cardToRenew(
+    permits,
     on,
     ({ kind }) =>
       !DE_UNLIMITED_KINDS.includes(kind) && !FIXED_TERM.includes(kind),
   );
-}
 
 export const DE_SETTLEMENT_ROUTES = [
   'general',

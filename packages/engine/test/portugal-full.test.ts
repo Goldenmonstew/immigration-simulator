@@ -2232,6 +2232,138 @@ describe('D · investment residence', () => {
     ).toContain('no golden visa card');
   });
 
+  test('the years go past the date on the card unless the investment is given up (task 273)', () => {
+    const run = (patch: Partial<PtFullRequest> = {}) => {
+      const request = {
+        simulationDate: '2026-11-01',
+        permits: [
+          { kind: 'golden-visa', from: '2023-01-10', to: '2025-01-09' },
+          { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
+        ],
+        ...patch,
+      } satisfies Partial<PtFullRequest>;
+      return {
+        renewal: pathway(D, request).status,
+        years: condition(B, 'B01', request).explanation,
+        assumed: [A, B, C].map((id) => pathway(id, request).assumptions.at(-1)),
+      };
+    };
+    const renewed = 'it is taken as renewed on time. ';
+    // Still to be confirmed; or conditions that can still be put right.
+    for (const [open, note] of [
+      [run(), 'This depends on the renewal of the golden visa being granted.'],
+      ...[
+        { residence: { ...residence, accommodation: 'none' as const } },
+        { residence: { ...residence, healthCoverage: 'none' as const } },
+        { simulationDate: '2026-12-24' },
+      ].map(
+        (patch) =>
+          [
+            run(patch),
+            'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+          ] as const,
+      ),
+    ] as const) {
+      expect(open.renewal).toBe(
+        note.startsWith('Some') ? 'NOT_MET' : 'UNKNOWN',
+      );
+      expect(open.years).toContain('2028-01-11');
+      for (const text of open.assumed) expect(text).toContain(renewed + note);
+    }
+    // Given up, as answered or as found on review, even next to those.
+    for (const patch of [
+      { investment: { maintenance: 'ended' as const } },
+      { investment: { investmentReview: 'barred' as const } },
+      {
+        simulationDate: '2026-12-24',
+        investment: { maintenance: 'ended' as const },
+      },
+    ]) {
+      const ended = run(patch);
+      expect(ended.renewal).toBe('NOT_MET');
+      expect(ended.years).not.toMatch(/2028-01-11|It could be as early/);
+      for (const text of ended.assumed) {
+        expect(text).toContain(
+          'investment has not been kept, so the card is not taken as renewed and counts only to the date on it (2027-01-09)',
+        );
+        expect(text).not.toContain(renewed);
+      }
+    }
+    // The stays are past making up: that comes first, whatever else is open.
+    const away = run({
+      residence: { ...residence, accommodation: 'none' },
+      trips: [{ departed: '2025-02-01', returned: '2026-12-28' }],
+    });
+    expect(away.years).not.toContain('2028-01-11');
+    for (const text of away.assumed)
+      expect(text).toContain('can no longer be met by the date on the card');
+  });
+
+  test('the renewal reads when it was filed (task 273)', () => {
+    const request = {
+      simulationDate: '2026-12-20',
+      permits: [
+        { kind: 'golden-visa' as const, from: '2024-01-23', to: '2026-12-31' },
+      ],
+      residence: resources,
+      investment: {
+        operation: 'renew' as const,
+        holder: 'investor' as const,
+        maintenance: 'maintained' as const,
+        documentsReady: true,
+      },
+      renewal,
+    };
+    // Renewal is applied for by 2026-12-01.
+    statuses(D, request, { 'D07-WINDOW': 'NOT_MET', 'D07-STAY': 'MET' });
+    expect(pathway(D, request).status).toBe('NOT_MET');
+    for (const filed of [
+      { filedOn: '2026-11-10' },
+      { receiptIssuedOn: '2026-11-10' },
+      { paymentProofIssuedOn: '2026-11-10' },
+      // A receipt that came later does not undo the filing.
+      { filedOn: '2026-11-10', receiptIssuedOn: '2026-12-15' },
+    ]) {
+      const answered = { ...request, renewal: { ...renewal, ...filed } };
+      statuses(D, answered, { 'D07-WINDOW': 'MET', 'D07-STAY': 'MET' });
+      expect(pathway(D, answered).status).toBe('MET');
+      expect(condition(D, 'D07-WINDOW', answered).explanation).toMatch(
+        /^By the date you entered \(2026-11-10\), the renewal was filed within its period/,
+      );
+    }
+  });
+
+  test('converting names what its date assumes (task 273)', () => {
+    const convert = (patch: Partial<PtFullRequest> = {}) =>
+      pathway(D, {
+        locale: 'zh-CN',
+        simulationDate: '2026-12-24',
+        permits: [
+          { kind: 'golden-visa', from: '2024-03-01', to: '2026-02-28' },
+          { kind: 'golden-visa', from: '2026-03-01', to: '2028-02-29' },
+        ],
+        residence,
+        investment: { operation: 'convert' },
+        ...patch,
+      });
+    expect(convert()).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2029-03-02',
+      assumptions: [
+        expect.stringContaining(
+          '最后一张许可的卡面到期日（2028-02-29）之后按按时续期推算。这以黄金签证续期获准为前提。',
+        ),
+      ],
+    });
+    // Replacing a permanent card gives no date.
+    expect(
+      convert({
+        permits: [{ kind: 'ari-permanent', from: '2024-03-01' }],
+        investment: { operation: 'replace-permanent' },
+      }).assumptions,
+    ).toEqual([]);
+  });
+
   test('legacy old/current dates and official transition outcomes', () => {
     const legacy = {
       kind: 'legacy' as const,

@@ -2,16 +2,10 @@ import { spain2026_11, spainFull2026_11 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import {
-  afterYears,
-  HORIZON_YEARS,
-  monthSpan,
-  renewalNote,
-  withRenewal,
-} from './pilot';
+import { afterYears, HORIZON_YEARS, monthSpan, withRenewal } from './pilot';
 import type { DatedTitle } from './pilot';
 import { textFor } from './rule';
-import { spainTimeline } from './spain';
+import { esRenewalNote, spainTimeline } from './spain';
 import type { EsPathway, EsTrip } from './spain';
 import type { EsFullInput, EsFullRequest } from './spain-full';
 import {
@@ -841,7 +835,16 @@ export function residencePath(
     ? []
     : isL
       ? pilot.assumptions
-      : [renewalNote(L, periods).trim()].filter(Boolean);
+      : [
+          esRenewalNote(
+            L,
+            periods,
+            periods.some(
+              (p) =>
+                p.assumed && ['residence', 'unclassified'].includes(p.kind),
+            ) && periods.some((p) => p.territory === 'spain' && isPartial(p)),
+          ).trim(),
+        ].filter(Boolean);
   let durationDate: IsoDate | undefined;
   const filingDates: (IsoDate | undefined)[] = [];
   let priorRequired: Answer = true;

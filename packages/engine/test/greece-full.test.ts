@@ -365,6 +365,94 @@ describe('long-term eligibility through the public entry point', () => {
     ).toContain('2026-12-28');
   });
 
+  test('an ordinary permit after study may be one to look for work (task 273)', () => {
+    const last = (
+      before: 'study' | 'regular',
+      kind: 'regular' | 'investor',
+      locale?: 'en',
+    ) =>
+      ([id, 'GR-NATIONALITY', 'GR-TEN-YEAR'] as const).map((route) =>
+        path(route, {
+          locale,
+          permits: [
+            { kind: before, from: '2023-09-01', to: '2026-08-31' },
+            { kind, from: '2026-09-01', to: '2027-08-31' },
+          ],
+          tenYear: { stage: 'initial', basis: 'residence' },
+        }).assumptions.at(-1),
+      );
+    for (const text of last('study', 'regular'))
+      expect(text).toContain(
+        '学习或研究结束后找工作或创业用的许可（Η.11）有效期 1 年，续期须转为工作或创业类许可（Ε.1、Ε.3、Ε.4 或 Β.2，ν. 5038/2023 άρθ. 119 παρ. 3），不转的不适用这样的推算。',
+      );
+    expect(last('study', 'regular', 'en')[0]).toContain(
+      'lasts 1 year and is renewed only as a work or business permit',
+    );
+    for (const texts of [last('regular', 'regular'), last('study', 'investor')])
+      expect(texts.join()).not.toContain('找工作');
+  });
+
+  test('a golden visa is renewed unless the investment is given up (task 273)', () => {
+    const run = (patch: Partial<GrFullRequest>) => {
+      const { columns } = evaluateGreeceFull({
+        ...base,
+        locale: 'en',
+        permits: [{ kind: 'investor', from: '2022-03-01', to: '2027-02-28' }],
+        tenYear: { stage: 'initial', basis: 'residence' },
+        insurance: undefined,
+        ...patch,
+      });
+      const found = (route: GrFullPathwayId) =>
+        columns[0].pathways.find((p) => p.id === route)!;
+      return {
+        renewal: found('GR-GOLDEN-VISA')?.status,
+        years: found('GR-NATIONALITY').checks.find(
+          (c) => c.id === 'GR-NATIONALITY-TIME',
+        )?.explanation,
+        assumed: (['GR-NATIONALITY', id, 'GR-TEN-YEAR'] as const).map((route) =>
+          found(route).assumptions.at(-1),
+        ),
+      };
+    };
+    const goldenVisa = { stage: 'renewal' } as const;
+    const renewed = 'it is taken as renewed on time. ';
+    const granted =
+      'This depends on the renewal of the golden visa being granted.';
+    for (const [open, status, note] of [
+      [run({ goldenVisa }), 'UNKNOWN', granted],
+      // The renewal is not looked at.
+      [
+        run({
+          goldenVisa: undefined,
+          pathways: ['GR-NATIONALITY', id, 'GR-TEN-YEAR'],
+        }),
+        undefined,
+        granted,
+      ],
+      // Public cover does not suit an investor, who can still take out other.
+      [
+        run({ goldenVisa, insurance: base.insurance }),
+        'NOT_MET',
+        'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+      ],
+    ] as const) {
+      expect(open.renewal).toBe(status);
+      expect(open.years).toContain('2029-03-01');
+      for (const text of open.assumed) expect(text).toContain(renewed + note);
+    }
+    const sold = run({
+      goldenVisa: { ...goldenVisa, retainsInvestment: false },
+    });
+    expect(sold.renewal).toBe('NOT_MET');
+    expect(sold.years).toContain('will not reach 7 years');
+    for (const text of sold.assumed) {
+      expect(text).toContain(
+        'investment has not been kept, so the card is not taken as renewed and counts only to the date on it (2027-02-28)',
+      );
+      expect(text).not.toContain(renewed);
+    }
+  });
+
   test('Article 43 assesses the final Greek residence independently of the Member State total', () => {
     const blueCardMobility: NonNullable<GrFullRequest['blueCardMobility']> = {
       usedLongTermMobility: true,

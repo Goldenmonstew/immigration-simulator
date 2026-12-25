@@ -72,9 +72,10 @@ export const firstStart = (titles: readonly DatedTitle[], on: IsoDate) =>
     .at(0);
 
 /**
- * The last card still running on `on` or starting later. The date on it is
- * when to renew, not when the stay ends, so projections take it as renewed
- * on time (task 273). A card with another after it ends as entered.
+ * The last card entered, if it is still running on `on` or starts later. The
+ * date on it is when to renew, not when the stay ends, so projections take it
+ * as renewed on time (task 273). A newer card replaces the ones before it,
+ * whatever date they show: once it has ended, none of them is renewed instead.
  * `renewable` is false for a title the law does not renew or caps, and
  * undefined for a row that is no title and replaces none. An end no projection
  * reaches, such as 9999-12-31 for none at all, needs no renewal.
@@ -85,7 +86,7 @@ export function cardToRenew<T extends DatedTitle>(
   renewable: (title: T) => boolean | undefined,
 ) {
   const last = titles
-    .filter((t) => renewable(t) !== undefined && (!t.to || t.to >= on))
+    .filter((t) => renewable(t) !== undefined)
     .reduce<T | undefined>(
       (a, b) =>
         !a || b.from > a.from || (b.from === a.from && (!b.to || b.to > a.to!))
@@ -94,6 +95,7 @@ export function cardToRenew<T extends DatedTitle>(
       undefined,
     );
   return last?.to &&
+    last.to >= on &&
     last.to < addYears(on, 2 * HORIZON_YEARS) &&
     renewable(last)
     ? (last as T & { to: IsoDate })
@@ -127,6 +129,43 @@ export function renewalNote(L: Lang, titles: readonly DatedTitle[]) {
   const renewal = titles.find((t) => t.assumed);
   return renewal ? renewedAfter(L, addDays(renewal.from, -1)) : '';
 }
+
+/**
+ * What stands in the way of renewing a golden visa, whose renewal is checked
+ * on its own (task 273).
+ */
+export interface GoldenVisaBar {
+  /** The date on the card. */
+  expiry: IsoDate;
+  /**
+   * What can no longer be put right, so that projections end with the card:
+   * the days to spend in the country, or an investment given up. Absent, a
+   * condition is not met yet and they still take the card as renewed.
+   */
+  lost?: 'stays' | 'investment';
+}
+
+/** What projections make of a golden visa taken as renewed, or lost. */
+export const goldenVisaNote = (L: Lang, bar?: GoldenVisaBar) =>
+  !bar
+    ? L(
+        '这以黄金签证续期获准为前提。',
+        ' This depends on the renewal of the golden visa being granted.',
+      )
+    : bar.lost === 'stays'
+      ? L(
+          `按录入的出境，黄金签证的最低停留天数到卡面到期日（${bar.expiry}）已补不够，续期无望，只算到那天。`,
+          ` With the trips entered, the minimum stays for the golden visa can no longer be met by the date on the card (${bar.expiry}), so it is not taken as renewed and counts only to that date.`,
+        )
+      : bar.lost
+        ? L(
+            `黄金签证的投资没有维持，续期无望，只算到卡面到期日（${bar.expiry}）。`,
+            ` The golden visa’s investment has not been kept, so the card is not taken as renewed and counts only to the date on it (${bar.expiry}).`,
+          )
+        : L(
+            '黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。',
+            ' Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+          );
 
 /**
  * The `n`th anniversary of `d`; from 29 February, 1 March in a year

@@ -428,21 +428,26 @@ export function investmentResidence(
       link && !replacing && permanent.status === 'FUTURE'
         ? permanent.earliestDate
         : undefined;
-    return pathway(id, title, waitUntil ? [] : [conversion], {
-      applicable,
-      waits: waitUntil ? [{ check: conversion, until: waitUntil }] : [],
-      notes: [
-        check(
-          'D10-TERMS',
-          reviewed(e?.permanentTerms),
-          '批件所列持续投资义务',
-          'Continuing investment obligations under the decision',
-          [residenceReg('DR 84/2007 art. 65-K'), ariFaq('FAQ 26–29')],
-          ['PD-394'],
-        ),
-        fee,
-      ],
-    });
+    return {
+      ...pathway(id, title, waitUntil ? [] : [conversion], {
+        applicable,
+        waits: waitUntil ? [{ check: conversion, until: waitUntil }] : [],
+        notes: [
+          check(
+            'D10-TERMS',
+            reviewed(e?.permanentTerms),
+            '批件所列持续投资义务',
+            'Continuing investment obligations under the decision',
+            [residenceReg('DR 84/2007 art. 65-K'), ariFaq('FAQ 26–29')],
+            ['PD-394'],
+          ),
+          fee,
+        ],
+      }),
+      // The years are projected as for permanent residence, whose last
+      // assumption says how.
+      assumptions: replacing ? [] : permanent.assumptions.slice(-1),
+    };
   }
   const investment = e?.investment;
   const legacy =

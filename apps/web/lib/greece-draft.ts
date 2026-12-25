@@ -308,8 +308,8 @@ function hasInvalidEnum(fields: GreeceField[], record: unknown): boolean {
 }
 
 // Answers no step can show or check: a date that is none, a number that is
-// text, a list row that is empty. The page and the engine would fail on them;
-// other invalid answers reopen a finished draft at their step.
+// text, a list that is none or has an empty row. The page and the engine would
+// fail on them; other invalid answers reopen a finished draft at their step.
 function hasUnreadable(fields: GreeceField[], record: unknown): boolean {
   if (!isRecord(record)) return false;
   return fields.some((field) => {
@@ -319,12 +319,12 @@ function hasUnreadable(fields: GreeceField[], record: unknown): boolean {
       case 'group':
         return !isRecord(value) || hasUnreadable(field.fields, value);
       case 'list':
-        return (
-          Array.isArray(value) &&
-          value.some(
-            (row) => !isRecord(row) || hasUnreadable(field.fields, row),
-          )
-        );
+        // The investor step can open on a family list that is none.
+        return Array.isArray(value)
+          ? value.some(
+              (row) => !isRecord(row) || hasUnreadable(field.fields, row),
+            )
+          : field.name !== 'family';
       case 'date':
         return typeof value !== 'string' || !validDate(value);
       case 'date-or':

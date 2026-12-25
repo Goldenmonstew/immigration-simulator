@@ -39,6 +39,20 @@ export const greece2026_11 = {
         },
       ],
     },
+    // After studies or research, a permit to look for work or start a business
+    // (Η.11) lasts this many years. Renewing it turns it into a work or
+    // business permit.
+    jobSearchYears: {
+      value: 1,
+      sources: [
+        { srcId: 'SRC-086', locator: 'άρθ. 119 παρ. 1 (p78)' },
+        {
+          srcId: 'SRC-087',
+          locator: 'ν. 5275/2026 άρθ. 32 (άρθ. 119 παρ. 3, p36)',
+          url: 'https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2026/20260100017.pdf',
+        },
+      ],
+    },
     // Golden visa (Β.5): permit and each renewal last this many years.
     goldenVisaYears: {
       value: 5,

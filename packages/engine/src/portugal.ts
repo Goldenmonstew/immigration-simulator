@@ -8,7 +8,9 @@ import {
   Days,
   HORIZON_YEARS,
   afterYears,
+  cardToRenew,
   firstStart,
+  goldenVisaNote,
   horizonEnd,
   monthSpan,
   renewalNote,
@@ -16,6 +18,7 @@ import {
 } from './pilot';
 import type {
   DatedTitle,
+  GoldenVisaBar,
   PilotCheck,
   PilotPathway,
   PilotResult,
@@ -85,6 +88,20 @@ export interface PtRequest {
   pendingApplication?: IsoDate;
   /** The first temporary residence permit was applied for on this date. */
   residenceApplied?: IsoDate;
+  /**
+   * Dates that show when the renewal of the card held was filed: the filing
+   * itself, AIMA's receipt or its payment proof.
+   */
+  renewal?: {
+    filedOn?: IsoDate;
+    receiptIssuedOn?: IsoDate;
+    paymentProofIssuedOn?: IsoDate;
+  };
+  /**
+   * Set by the calculator: why the golden visa held cannot be renewed as
+   * things stand.
+   */
+  goldenVisaBar?: GoldenVisaBar;
   locale?: Locale;
 }
 
@@ -154,18 +171,49 @@ export const ptResidenceRightEnds = (to: IsoDate) =>
     ? v.residenceRightExtendedUntil.value
     : addMonths(to, v.residenceRightMonths.value);
 
+type PermitsOnDate = Pick<
+  PtRequest,
+  'permits' | 'simulationDate' | 'goldenVisaBar'
+>;
+
 /**
- * The permits with the last temporary card renewed when it ends. Temporary
- * permits are renewable (SRC-123 art. 75 n.º 1, p65), golden visas (art. 90-A
- * n.º 2, p72) and student permits (arts. 91 n.º 2, 92 n.º 2, p73, p76)
- * included. A residence visa is not: it lasts four months and is extended by
- * 90 days at most (art. 58 n.º 2, p57; art. 72 n.º 1 c, p64). Permits without
- * a time limit need no renewal.
+ * Temporary permits are renewable (SRC-123 art. 75 n.º 1, p65), golden visas
+ * (art. 90-A n.º 2, p72) and student permits (arts. 91 n.º 2, 92 n.º 2, p73,
+ * p76) included. A residence visa is not: it lasts four months and is extended
+ * by 90 days at most (art. 58 n.º 2, p57; art. 72 n.º 1 c, p64). Permits
+ * without a time limit need no renewal.
  */
-export const ptWithRenewal = (permits: PtPermit[], on: IsoDate) =>
-  withRenewal(permits, on, (p) =>
-    p.kind === 'visa' ? undefined : TEMPORARY.includes(p.kind),
-  );
+const renewable =
+  ({ goldenVisaBar }: PermitsOnDate) =>
+  ({ kind }: PtPermit) =>
+    kind === 'visa'
+      ? undefined
+      : TEMPORARY.includes(kind) &&
+        !(goldenVisaBar?.lost && kind === 'golden-visa');
+
+/** The permits with the last temporary card renewed when it ends. */
+export const ptWithRenewal = (req: PermitsOnDate) =>
+  withRenewal(req.permits, req.simulationDate, renewable(req));
+
+/**
+ * The golden visa cards, and the one held: each renewal replaces the card
+ * before it, so the latest started by the simulation date, else the first one
+ * to come.
+ */
+function goldenVisas({ permits, simulationDate }: PermitsOnDate) {
+  const cards = permits
+    .filter((p) => p.kind === 'golden-visa' && !p.assumed)
+    .sort((a, b) => (a.from < b.from ? -1 : 1));
+  const held =
+    cards.filter((p) => p.from <= simulationDate).at(-1) ?? cards.at(0);
+  return { cards, held };
+}
+
+/** The golden visa held, when projections take it as renewed. */
+export function ptGoldenVisaToRenew(req: PermitsOnDate) {
+  const card = cardToRenew(req.permits, req.simulationDate, renewable(req));
+  return card === goldenVisas(req).held ? card : undefined;
+}
 
 /** The day the first newer residence title starts. */
 export const ptNextTitle = (
@@ -190,7 +238,7 @@ export function evaluatePortugal(
   const L = textFor(req);
   const sim = req.simulationDate;
   const pending = req.pendingApplication;
-  const permits = ptWithRenewal(req.permits, sim);
+  const permits = ptWithRenewal(req);
   // Free movement: outside the foreigners law (art. 4 n.º 2 a).
   const eu = req.route === 'eu' || req.route === 'eea';
   const longest = Math.max(
@@ -514,10 +562,23 @@ export function evaluatePortugal(
   const residenceProjection =
     projection +
     renewalNote(L, permits) +
+    (req.goldenVisaBar?.lost ||
+    permits.some((p) => p.assumed && p.kind === 'golden-visa')
+      ? goldenVisaNote(L, req.goldenVisaBar)
+      : '') +
     (permits.some((p) => p.assumed && p.kind === 'study')
       ? L(
           '学习类许可中，实习许可最多续一次，志愿者许可不能续期（Lei 23/2007 art. 93 n.º 2、art. 94 n.º 2），不适用这样的推算。',
           ' Among study permits, one for a traineeship can be renewed once at most and one for volunteering not at all (Lei 23/2007 art. 93 n.º 2, art. 94 n.º 2), so this does not hold for them.',
+        )
+      : '') +
+    // The form has no kind for a permit to look for work, so it is entered as
+    // an ordinary one after study.
+    (permits.some((p) => p.assumed && p.kind === 'temporary') &&
+    permits.some((p) => p.kind === 'study')
+      ? L(
+          `学习或研究结束后找工作或创业用的许可最长 ${v.jobSearchYears.value} 年（Lei 23/2007 art. 122 n.º 1 p），有雇佣或服务合同才能续期（DR 84/2007 art. 63 n.º 15），没有的不适用这样的推算。`,
+          ` A permit to look for work or start a business after study or research lasts ${plural(v.jobSearchYears.value, 'year')} at most (Lei 23/2007 art. 122 n.º 1 p) and is renewed only with an employment or service contract (DR 84/2007 art. 63 n.º 15), so this does not hold without one.`,
         )
       : '');
   const notForEu = (id: PtPathwayId, title: string, extra = '') => ({
@@ -1772,12 +1833,7 @@ export function evaluatePortugal(
       '黄金签证（ARI）的最低停留与续期',
       'Golden visa (ARI): minimum stays and renewal',
     );
-    // Each renewal replaces the card before it: the latest card started by
-    // the simulation date, else the first one to come.
-    const cards = req.permits
-      .filter((p) => p.kind === 'golden-visa' && !p.assumed)
-      .sort((a, b) => (a.from < b.from ? -1 : 1));
-    const current = cards.filter((p) => p.from <= sim).at(-1) ?? cards[0];
+    const { cards, held: current } = goldenVisas(req);
     // From the day permanent residence for investment starts, the temporary
     // golden visa is no longer renewed (DR 84/2007 art. 65-K).
     const ariPermanent = req.permits.find(
@@ -1879,14 +1935,39 @@ export function evaluatePortugal(
           date: short ? undefined : later(opens, pending?.date ?? sim),
         };
       })();
+      // A renewal filed in time is checked on that day, and is not past the
+      // deadline later on.
+      const { filedOn, receiptIssuedOn, paymentProofIssuedOn } =
+        req.renewal ?? {};
+      const filed = [filedOn, receiptIssuedOn, paymentProofIssuedOn].find(
+        (d) => d && d >= opens && d <= deadline && d <= sim,
+      );
+      const passed = !filed && sim > deadline;
       // Stays met only after the renewal deadline: not met.
-      const late = !!stays.date && stays.date > deadline;
+      const late = !!stays.pending && stays.pending.date > deadline;
       const status: PilotStatus =
-        stays.short || sim > deadline || late
+        stays.short || passed || late
           ? 'NOT_MET'
           : stays.date === sim
             ? 'MET'
             : 'FUTURE';
+      // The projections above took it as renewed if that is granted. Say so
+      // when a condition is not met, or end it with the card once the days
+      // cannot be made up by then.
+      const lost =
+        stays.short || (stays.pending && stays.pending.date > expiry)
+          ? ('stays' as const)
+          : undefined;
+      if (
+        status === 'NOT_MET' &&
+        ptGoldenVisaToRenew(req) &&
+        (!req.goldenVisaBar || lost)
+      )
+        return evaluatePortugal(
+          { ...req, goldenVisaBar: { expiry, lost } },
+          renewing,
+          asked,
+        );
       // A switch recorded before renewal is possible makes it unnecessary.
       const switchOn = req.permits
         .filter((p) => p.kind === 'ari-permanent')
@@ -1937,15 +2018,20 @@ export function evaluatePortugal(
                     ? sim
                     : undefined,
               summary:
-                (sim > deadline
+                (filed
                   ? L(
-                      `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
-                      `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+                      `按所填日期 ${filed}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                      `By the date you entered (${filed}), the renewal was filed within its period (${opens} to ${deadline}; the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
                     )
-                  : L(
-                      `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
-                      `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
-                    )) +
+                  : passed
+                    ? L(
+                        `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
+                        `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+                      )
+                    : L(
+                        `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                        `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+                      )) +
                 (stays.short
                   ? L(
                       `最低停留不足：${shortText(stays.short)}，续期可能被拒。`,
@@ -1967,7 +2053,7 @@ export function evaluatePortugal(
                     `在续期期间内（${opens} 至 ${deadline}）`,
                     `Within the renewal period (${opens} to ${deadline})`,
                   ),
-                  met: sim >= opens && sim <= deadline,
+                  met: !!filed || (sim >= opens && sim <= deadline),
                   sources: [
                     ...v.renewalDeadlineDays.sources,
                     ...v.renewalWindowDays.sources,
