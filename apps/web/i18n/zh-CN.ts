@@ -142,6 +142,7 @@ export const zhCN = {
   'game.replay': '再玩一次',
   'game.changeCharacter': '换角色',
   'game.saved': '已保存在此浏览器，可随时回来继续。',
+  'game.saveUnreadable': '上次的存档无法读取，不能继续；重新开始会覆盖它。',
   'game.storageUnavailable':
     '本机存储不可用，仍可继续玩；刷新或关闭页面后，这局进度可能丢失。',
   'game.yearQuarter': '第 {year} 年 · 第 {quarter} 季',

@@ -165,6 +165,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'game.replay': 'Play again',
   'game.changeCharacter': 'Change character',
   'game.saved': 'Saved in this browser. Come back whenever you like.',
+  'game.saveUnreadable':
+    'Your last save could not be read, so it cannot be continued. Starting again will overwrite it.',
   'game.storageUnavailable':
     'Local storage is unavailable. You can keep playing, but progress may be lost when you refresh or close the page.',
   'game.yearQuarter': 'Year {year} · Quarter {quarter}',
