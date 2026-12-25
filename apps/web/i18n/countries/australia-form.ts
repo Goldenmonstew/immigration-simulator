@@ -567,9 +567,11 @@ export const auFormZh = {
     '澳大利亚文凭 / 技工资格或职评认可学历（10 分）',
   'au.option.bachelor': '学士学位（含荣誉学士或硕士，15 分）',
   'au.option.doctorate': '博士学位（20 分）',
-  'au.option.competent': '伴侣具 Competent English（5 分）',
-  'au.option.skilled': '伴侣具 Competent English、职评与适龄条件（10 分）',
   'au.option.singleOrAustralian': '单身，或伴侣为澳大利亚公民 / 永居（10 分）',
+  'au.option.skilled':
+    '伴侣一起申请，具 Competent English、职评与适龄条件（10 分）',
+  'au.option.competent': '伴侣一起申请，具 Competent English（5 分）',
+  'au.option.partner-not-qualifying': '伴侣不符合加分条件（0 分）',
   // The new points test's options; points come from its parameters.
   'au.option.diplomaOrTrade': '澳大利亚文凭 / 技工资格或职评认可学历',
   'au.option.bachelorDegree': '学士或硕士学位',
@@ -1327,11 +1329,13 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.option.bachelor':
     'Bachelor degree (including honours or master’s, 15 points)',
   'au.option.doctorate': 'Doctorate degree (20 points)',
-  'au.option.competent': 'Partner has Competent English (5 points)',
-  'au.option.skilled':
-    'Partner meets age, Competent English and skills assessment criteria (10 points)',
   'au.option.singleOrAustralian':
     'Single, or partner is an Australian citizen or permanent resident (10 points)',
+  'au.option.skilled':
+    'Partner applying with me meets the age, Competent English and skills assessment criteria (10 points)',
+  'au.option.competent':
+    'Partner applying with me has Competent English (5 points)',
+  'au.option.partner-not-qualifying': 'Partner does not qualify for points (0)',
   'au.option.diplomaOrTrade':
     'Australian diploma / trade qualification or assessed award',
   'au.option.bachelorDegree': 'Bachelor or master’s degree',

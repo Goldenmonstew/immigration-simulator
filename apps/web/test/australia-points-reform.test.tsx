@@ -397,6 +397,53 @@ test('the relationship question tells applicants under the new test to keep the 
   );
 });
 
+// Part 6D.11 of the current test (SRC-200 vol 3): 6D112 gives a single
+// applicant 10 points, 6D111 and 6D113 need the partner in the application.
+test('the current partner options put being single first and keep 0 points for a partner', () => {
+  const id = 'au-skills-points-partner';
+  for (const [locale, options] of [
+    [
+      'zh-CN',
+      [
+        ['singleOrAustralian', '单身，或伴侣为澳大利亚公民 / 永居（10 分）'],
+        [
+          'skilled',
+          '伴侣一起申请，具 Competent English、职评与适龄条件（10 分）',
+        ],
+        ['competent', '伴侣一起申请，具 Competent English（5 分）'],
+        ['none', '伴侣不符合加分条件（0 分）'],
+      ],
+    ],
+    [
+      'en',
+      [
+        [
+          'singleOrAustralian',
+          'Single, or partner is an Australian citizen or permanent resident (10 points)',
+        ],
+        [
+          'skilled',
+          'Partner applying with me meets the age, Competent English and skills assessment criteria (10 points)',
+        ],
+        [
+          'competent',
+          'Partner applying with me has Competent English (5 points)',
+        ],
+        ['none', 'Partner does not qualify for points (0)'],
+      ],
+    ],
+  ] as const)
+    expect(
+      skillsQuestions(skilled(lastDay), locale).find((item) => item.id === id),
+    ).toMatchObject({
+      options: options.map(([value, label]) => ({ value, label })),
+    });
+  // Single at 65 points: the option for a partner costs 10 of them.
+  const single: AustraliaDraft = { ...before, simulationDate: lastDay };
+  expect(invitedScore(single).status).toBe('MET');
+  expect(invitedScore(set(single, id, 'none')).status).toBe('NOT_MET');
+});
+
 // SRC-200 vol 1 reg 2.26AC(6): "employed" in Schedule 6D, both tests.
 test('the work questions say how many paid hours a week count as employment', () => {
   for (const [date, ids] of [
