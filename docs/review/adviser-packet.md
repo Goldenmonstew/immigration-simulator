@@ -872,7 +872,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The transitional arrangements also require the sponsorship and employment requirements to be met (p42); this tool does not check them.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -1829,7 +1829,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- Specified public funds are judged by the current public funds definition (SRC-006) for now; the government will set the scope, and protections or exemptions for vulnerable groups, separately. The government response to Recommendation 12 (SRC-813) says exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published, and the questionnaire does not ask whether access was permitted (PD-013).
+- Specified public funds are judged by the current public funds definition (SRC-006) for now; the government will set the scope, and protections or exemptions for vulnerable groups, separately. The government response to Recommendation 12 of the Home Affairs Committee report (HC 801) says exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published, and the questionnaire does not ask whether access was permitted (PD-013).
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -2250,7 +2250,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The transitional arrangements also require the sponsorship and employment requirements to be met (p42); this tool does not check them.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -2334,7 +2334,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The earliest application date is projected on the basis that residence continues from 2025-07-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -2404,7 +2404,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -2726,7 +2726,7 @@ Decisive rules:
 - `ES-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-001 p21)_
 - `ES-ROUTE-GROUP` Current route counts towards settlement — **PASS**. The current route, Family Partner or Parent, is in the Core permission / British connection groups and counts towards settlement. _(SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-001 p26)_
 - `ES-RESIDENCE` Continuous residence counting towards settlement — **PASS**. Continuous residence counting towards settlement since 2016-09-01: 10 full years by 2026-11-04. _(SRC-001 p22; SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-008 CR 3.1)_
-- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed. Combined earnings could reach £25,142 in some years. Combining earnings requires an eligible couple in a genuine and subsisting relationship, with only one partner relying on the other’s earnings. The government response to Recommendation 3 (SRC-813) adds that where access to a pathway is based on earnings, the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010). _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29; SRC-813 Appendix 4, Recommendation 3 Response, p12)_
+- `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed. Combined earnings could reach £25,142 in some years. Combining earnings requires an eligible couple in a genuine and subsisting relationship, with only one partner relying on the other’s earnings. The government response to Recommendation 3 of the Home Affairs Committee report (HC 801) adds that where access to a pathway is based on earnings, the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010). _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29; SRC-813 Appendix 4, Recommendation 3 Response, p12)_
 - `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
 - `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
 - `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
@@ -2824,7 +2824,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- Specified public funds are judged by the current public funds definition (SRC-006) for now; the government will set the scope, and protections or exemptions for vulnerable groups, separately. The government response to Recommendation 12 (SRC-813) says exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published, and the questionnaire does not ask whether access was permitted (PD-013).
+- Specified public funds are judged by the current public funds definition (SRC-006) for now; the government will set the scope, and protections or exemptions for vulnerable groups, separately. The government response to Recommendation 12 of the Home Affairs Committee report (HC 801) says exemptions and safeguards may apply where access to public funds was permitted, such as to prevent destitution or protect a child’s welfare; the conditions have not been published, and the questionnaire does not ask whether access was permitted (PD-013).
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -3441,7 +3441,7 @@ Assumptions:
 - The dependant’s pathway and date follow from the principal applicant’s Earned Settlement assessment on the same application date; see the principal applicant’s own result for their rules.
 - Age “when the family becomes eligible for settlement” is taken on the date the principal applicant first completes their pathway (2031-04-06), not the actual application date (PD-060).
 - Assessed against one principal applicant only, assuming the other parent settles at the same time or is the principal applicant’s accompanying partner (PD-061).
-- From 25, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 (SRC-813) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).
+- From 25, a young adult is normally expected to qualify independently or move onto a route of their own. p30 and the government response to Recommendation 8 of the Home Affairs Committee report (HC 801) also refer to appropriate safeguards where circumstances make this unreasonable, including for disabled young adults; their scope and conditions have not been published. Without a declared health exemption the general rule is applied, and the questionnaire does not collect other such circumstances (PD-651).
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -3781,7 +3781,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The transitional arrangements also require the sponsorship and employment requirements to be met (p42); this tool does not check them.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -3867,7 +3867,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 - The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
@@ -3949,7 +3949,7 @@ Assumptions:
 - The earlier time on Graduate does not count towards settlement; this tool assumes that time on a non-counting route also breaks continuous residence, rather than only being deducted from the qualifying period (PD-053).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as in p16 and Table 1; p15 also says “at least 3 years” (PD-041).
-- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under SRC-814 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
+- The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 

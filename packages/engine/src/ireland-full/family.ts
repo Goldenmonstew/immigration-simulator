@@ -485,10 +485,10 @@ function familyApplication(
       gross === false && app.verifiedSavingsMaySupplement ? undefined : gross,
       L(
         category === 'A'
-          ? `A 类按 ${inc.taxYearsA} 个税年税前合计 €${current ? inc.categoryA : inc.previousCategoryA}；专门渠道仍列 €${inc.specializedCategoryA}，冲突见 PD-330。`
+          ? `A 类按 ${inc.taxYearsA} 个税年税前合计 €${current ? inc.categoryA : inc.previousCategoryA}${current ? `；专门渠道的页面仍写 €${inc.specializedCategoryA}，以哪个为准没有写明` : ''}。`
           : `B 类核对就业及继续满足许可；C 类无子女伴侣按适用版本核对上一税年税前收入是否超过 €${inc.categoryC}。`,
         category === 'A'
-          ? `Category A uses €${current ? inc.categoryA : inc.previousCategoryA} gross over ${inc.taxYearsA} tax years. Dedicated pages still list €${inc.specializedCategoryA}; see PD-330.`
+          ? `Category A uses €${current ? inc.categoryA : inc.previousCategoryA} gross over ${inc.taxYearsA} tax years.${current ? ` Dedicated pages still list €${inc.specializedCategoryA}, and it is not stated which figure applies.` : ''}`
           : `Category B checks employment and continued permit eligibility. For a category C partner without children, check whether prior tax-year gross income exceeds €${inc.categoryC} under the applicable version.`,
       ),
       ['PD-329', 'PD-330', 'PD-331'],

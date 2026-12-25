@@ -410,8 +410,8 @@ function minorResidence(
           lower >= priorDays ? true : upper < priorDays ? false : undefined,
         ),
     a.L(
-      `递交前连续居住自 ${from} 起，缺席 ${away} 天。此前 ${windowYears} 年累计已确认 ${lower} 天，需 ${priorYears} 年（本窗口按 ${priorDays} 天）。许可、出境和酌情认定见 PD-110–114、PD-323。`,
-      `The continuous period starts on ${from}, with ${away} days absent. ${lower} days are confirmed in the preceding ${windowYears} years. The ${priorYears}-year requirement is ${priorDays} days in this window. See PD-110–114 and PD-323 for permissions, trips and discretion.`,
+      `递交前连续居住自 ${from} 起，缺席 ${away} 天。此前 ${windowYears} 年累计已确认 ${lower} 天，需 ${priorYears} 年（本窗口按 ${priorDays} 天）。官方没有写明 ISD 未列出的许可算不算、此前几年的出境要不要扣、闰日怎样加；递交前一年缺席 ${v.absenceDays.value + 1} 至 ${v.absenceDays.value + v.exceptionalDays.value} 天的，由部长酌情认定。`,
+      `The continuous period starts on ${from}, with ${away} days absent. ${lower} days are confirmed in the preceding ${windowYears} years. The ${priorYears}-year requirement is ${priorDays} days in this window. It is not stated whether permissions that ISD does not list count, whether trips in the earlier years are deducted or how 29 February is counted; an absence of ${v.absenceDays.value + 1} to ${v.absenceDays.value + v.exceptionalDays.value} days in the year before filing is for the Minister to decide.`,
     ),
     ['PD-110', 'PD-111', 'PD-112', 'PD-113', 'PD-114', 'PD-323'],
   );

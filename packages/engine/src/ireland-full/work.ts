@@ -253,8 +253,8 @@ export function employmentPermit(
     met,
     noteFirst +
       L(
-        `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule}${noteAfter} 分档、门槛边界或申请日费率未核实的情形见 PD-328。`,
-        `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}${noteAfter}See PD-328 for tier choice, threshold boundaries and application dates without a confirmed rate.`,
+        `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule}${noteAfter}门槛按条例，达到即可；属哪一档要另核职业限制和行业例外。数额只核实了 ${values.from} 至 ${iePermitPayConfirmedThrough} 的申请，之后何时调整、调到多少尚未公布。`,
+        `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}${noteAfter}Under the Regulations, reaching the threshold is enough; the tier depends on occupation limits and sector exceptions, to be checked separately. The amounts are confirmed only for applications from ${values.from} to ${iePermitPayConfirmedThrough}; when they next change, and to what, has not been published.`,
       ),
     ['PD-328', ...(renewalOpen ? ['PD-725'] : [])],
   );
@@ -349,8 +349,8 @@ export function workUpgrade(
       input.recordsConsistent === false ? undefined : input.recordsConsistent,
     ),
     L(
-      `核对护照、IRP、许可、工资单、Revenue 记录及最近 ${n.employerLetterMonths} 个月雇主信；ICT 清单及记录冲突见 PD-326。`,
-      `Check passport, IRP, permits, payslip, Revenue records and an employer letter within ${n.employerLetterMonths} months. See PD-326 for ICT and conflicting records.`,
+      `核对护照、IRP、许可、工资单、Revenue 记录及最近 ${n.employerLetterMonths} 个月雇主信。ISD 的材料清单没有列 ICT，各份记录对不上时怎样处理也没有写明。`,
+      `Check passport, IRP, permits, payslip, Revenue records and an employer letter within ${n.employerLetterMonths} months. ISD’s document list does not cover ICT permits or say what happens where the records conflict.`,
     ),
     ['PD-326'],
   );
@@ -440,11 +440,19 @@ export function wcatt(
     return;
   }
   // The details the clock names (PD-114, PD-460, PD-463) and the gap.
-  a.time(clock, ['WCATT-TIME'], [[
-    ...(clock.pendingDetails ?? []).filter((id) => ['PD-114', 'PD-460', 'PD-463'].includes(id)),
-    'PD-118',
-    'PD-321',
-  ]]);
+  a.time(
+    clock,
+    ['WCATT-TIME'],
+    [
+      [
+        ...(clock.pendingDetails ?? []).filter((id) =>
+          ['PD-114', 'PD-460', 'PD-463'].includes(id),
+        ),
+        'PD-118',
+        'PD-321',
+      ],
+    ],
+  );
   add(
     'B24',
     all(data.nonEea, inState, data.validPermissionWhileProcessing),

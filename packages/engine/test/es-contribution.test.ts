@@ -173,8 +173,8 @@ describe('ES-EARNINGS-10Y', () => {
       });
       expect(rule.explanation).toContain(
         locale === 'en'
-          ? 'The government response to Recommendation 3 (SRC-813) adds that where access to a pathway is based on earnings, the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010).'
-          : 'SRC-813 对 Recommendation 3 的回应另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。',
+          ? 'The government response to Recommendation 3 of the Home Affairs Committee report (HC 801) adds that where access to a pathway is based on earnings, the principal applicant must still meet the relevant individual threshold, without saying whether this includes the minimum earnings threshold (PD-010).'
+          : '政府对内政委员会报告 Recommendation 3 的回应（HC 801）另说，按收入取得的路径主申请人仍须达到相应的个人门槛，未写明是否包括最低收入门槛（PD-010）。',
       );
     },
   );

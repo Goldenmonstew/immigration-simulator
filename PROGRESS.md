@@ -3337,3 +3337,12 @@
 | 4375 | 马来西亚就业准证两处出处与口径写清楚。每次批准最长几年注明是 MDEC 的问答（SRC-855 Q39），与移民局问答的“每次可申请到 60 个月”（SRC-540 Q13）并列，政策页两个标签也各写明出自哪家。GBS 母语岗位的过渡补上：官方也没有写明看递交日还是审理日，这里按递交日 | `packages/policy-data/src/parameters/malaysia-2026-11.ts`、`packages/engine/{src/malaysia-full-passes,test/malaysia-full.test}.ts`、`apps/web/{i18n/countries/malaysia.ts,test/malaysia.test.tsx}`、`PROGRESS.md` |
 | 4376 | 重算基线（状态不变，只有爱尔兰来源链接变了 3 行：S.I. 444/2024 regs. 15–16 与 GEP 页 Renewals），任务 275 报告补“合并前复审”一节 | `apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/tasks/reports/275-my-ca-ie-de-review.md`、`PROGRESS.md` |
 | 4387 | 加拿大省提名填"已被省方撤回"、又在类别轮次之前签发的，`CA-R32` 由按没有提名处理改为待确认：撤回日期没有问，该轮时可能仍持有提名 | `packages/engine/src/canada-full/express.ts` |
+## 2026-12-25 任务 277
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4360 | 英国结果里直接拿来源编号当主语或依据的句子，改写用户认得的文件名：SRC-814 写成"HC 791 的 SW 21.2(a)"，SRC-813 写成"政府对内政委员会报告 Recommendation N 的回应（HC 801）"，SRC-019 写成 Appendix Immigration Salary List；经 UK Resettlement Scheme 抵达者那句的"见 PD-045"移到"原文不一致"后的括号里（这类说明没有待定编号字段）。中英文叫法一致，结论、日期与来源不变 | `packages/engine/src/{evaluate,rules/es-transitional,rules/es-contribution,rules/es-dependant,rules/current-law/skilled-worker}.ts`、`packages/engine/test/{es-transitional,es-dependant,es-contribution}.test.ts`、`apps/web/test/uk-hc801-205.test.ts`、`PROGRESS.md` |
+| 4361 | 爱尔兰、马来西亚结果里的"见 PD-xxx""按 SRC-508 核对"改为直接写清没定的是什么。爱尔兰：就业许可薪资（IE-B07 至 B09）写门槛达到即可、数额核实到哪天、之后的尚未公布；Stamp 4 升级材料（IE-B04）写 ISD 清单没有列 ICT、记录对不上时怎样处理没有写明；A 类收入（IE-B17）写专门渠道页面的数额与新政策以哪个为准没有写明，只在两者不同的新政策下才写；LTR 医生（IE-C02）与未成年人入籍居住（IE-A04）同样改写。马来西亚居留准证类别写对照移民局 Residence Pass 页。编号都已在各项的待定字段里，状态与来源不变 | `packages/engine/src/{ireland-full/{work,family,ltr,naturalisation},malaysia-full-pr}.ts`、`packages/engine/test/malaysia-full.test.ts`、`PROGRESS.md` |
+| 4362 | 守护测试：九国用基线测试的分享链接，英国另加官方案例和走到改写句子的请求，爱尔兰、马来西亚各加一份草稿，中英文结果去掉括号后不得再出现来源或待定编号。葡萄牙、西班牙、希腊由任务 273 修改，先列为待做 | `apps/web/test/plain-references.test.ts`、`PROGRESS.md` |
+| 4363 | 重算基线，只有文字变化：爱尔兰旧草稿 IE-A04 说明里的数字 4 处由编号残留的 114 变为 29、71、100；英国默认语言全文基线 6 个案例共 11 句、顾问审阅包 11 句换成文件名。状态、日期与来源不变，其他国家与游戏零差异 | `apps/web/test/__snapshots__/ie-pt-task174-compat.test.ts.snap`、`packages/engine/test/__snapshots__/bilingual.test.ts.snap`、`docs/review/adviser-packet.md`、`PROGRESS.md` |
+| 4364 | 任务 277 报告（九国改前改后对照、命名依据、新旧引擎对照与门禁；葡萄牙、西班牙、希腊待任务 273 合入后接着做） | `docs/tasks/reports/277-plain-references.md`、`PROGRESS.md` |

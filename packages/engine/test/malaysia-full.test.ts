@@ -834,7 +834,9 @@ describe('Residence Pass', () => {
     for (const locale of ['zh-CN', 'en'] as const) {
       const c = cond('my.rp.family', 'my.rp.category', { ...other, locale });
       expect([c.status, c.pendingDetails]).toEqual(['UNKNOWN', undefined]);
-      expect(c.explanation).toContain('SRC-508');
+      expect(c.explanation).toContain(
+        locale === 'en' ? 'Residence Pass page' : 'Residence Pass 页',
+      );
       expect(c.explanation).toMatch(
         locale === 'en' ? /parents-in-law/ : /公婆/,
       );

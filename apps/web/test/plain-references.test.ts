@@ -1,0 +1,258 @@
+import {
+  evaluate,
+  type ImmigrationEpisode,
+  type Locale,
+  type SimulationRequest,
+} from '@uk-immigration/engine';
+import { fixtures } from '@uk-immigration/policy-data/fixtures';
+import { expect, test } from 'vitest';
+import { esP31IndividualDYoungAdultDependant as individualD } from '../../../packages/policy-data/fixtures/es-p31-individual-d-young-adult-dependant';
+import { esP31IndividualEDependantAt25 as individualE } from '../../../packages/policy-data/fixtures/es-p31-individual-e-dependant-at-25';
+import { australiaModule } from '../lib/australia-module';
+import { canadaModule } from '../lib/canada-module';
+import type { CountryDraft, CountryModule } from '../lib/country-module';
+import { germanyModule } from '../lib/germany-module';
+import { IRELAND_PATHWAYS, type IrelandDraft } from '../lib/ireland-draft';
+import { irelandModule } from '../lib/ireland-module';
+import { japanModule } from '../lib/japan-module';
+import type { MalaysiaDraft } from '../lib/malaysia-draft';
+import { malaysiaModule } from '../lib/malaysia-module';
+import { newZealandModule } from '../lib/new-zealand-module';
+import { linkedResultDraft } from '../lib/share';
+import { ukModule } from '../lib/uk-module';
+import { unitedStatesModule } from '../lib/united-states-module';
+import australia from './fixtures/australia-task173-inputs.json';
+import compare from './fixtures/compare-snapshot-inputs.json';
+import irelandPortugal from './fixtures/ie-pt-task174-inputs.json';
+import ireland from './fixtures/ireland-task163-inputs.json';
+import japan from './fixtures/japan-task172-inputs.json';
+import newZealand from './fixtures/new-zealand-legacy-inputs.json';
+import ukTask175 from './fixtures/uk-task175-inputs.json';
+import ukTask191 from './fixtures/uk-task191-main-inputs.json';
+import usLegacy from './fixtures/united-states-legacy-links.json';
+import usReview166 from './fixtures/united-states-review166-inputs.json';
+import usReview166b from './fixtures/united-states-review166-3-inputs.json';
+import usTask175 from './fixtures/us-task175-inputs.json';
+
+// Readers do not know the numbers of the source register (SRC) and of the
+// list of open points (PD). A result names the document or says what is open
+// (task 277); a number stays in brackets or in the fields that list them.
+
+type SampleModule = CountryModule<CountryDraft, never>;
+const countries = [
+  australiaModule,
+  canadaModule,
+  germanyModule,
+  irelandModule,
+  japanModule,
+  malaysiaModule,
+  newZealandModule,
+  ukModule,
+  unitedStatesModule,
+] as unknown as SampleModule[];
+
+// The links of the baseline tests. Each one names its country.
+const links = [
+  australia,
+  compare,
+  irelandPortugal,
+  ireland,
+  japan,
+  newZealand,
+  ukTask175,
+  ukTask191,
+  usLegacy,
+  usReview166,
+  usReview166b,
+  usTask175,
+].flatMap((inputs) =>
+  [...JSON.stringify(inputs).matchAll(/"(?:link|encoded)":"([\w-]+)"/g)].map(
+    ([, link]) => ({
+      link,
+      country: JSON.parse(Buffer.from(link, 'base64url').toString()).country,
+    }),
+  ),
+);
+
+const permission = (
+  validFrom: string,
+  validTo: string,
+  extra: Partial<ImmigrationEpisode> = {},
+): ImmigrationEpisode => ({
+  route: 'SKILLED_WORKER',
+  role: 'MAIN',
+  validFrom,
+  validTo,
+  salary: 36000,
+  ...extra,
+});
+
+function person(
+  simulationDate: string,
+  episodes: ImmigrationEpisode[],
+  extra: Partial<SimulationRequest['timeline']> = {},
+): SimulationRequest {
+  return {
+    simulationDate,
+    timeline: {
+      dateOfBirth: '1990-01-15',
+      nationality: 'IND',
+      episodes,
+      absences: [],
+      incomeYears: [],
+      benefits: [],
+      relationships: [],
+      english: { cefrLevel: 'B2' },
+      lifeInTheUk: { passed: true },
+      criminalRecord: [],
+      immigrationBreaches: [],
+      governmentDebt: { outstanding: false },
+      ...extra,
+    },
+  };
+}
+
+// Requests that reach the sentences the fixtures do not.
+const ukRequests: SimulationRequest[] = [
+  // Transitional jobs (HC 791 SW 21.2): a care worker, then a Table 3a job.
+  ...['6135', '6131'].flatMap((socCode) => [
+    person('2026-11-04', [permission('2024-03-01', '2029-02-28', { socCode })]),
+    person('2027-06-01', [permission('2025-06-01', '2031-05-31', { socCode })]),
+    person('2030-07-01', [
+      permission('2021-06-01', '2025-05-31', { socCode }),
+      permission('2025-06-01', '2031-05-31', { socCode }),
+    ]),
+    person('2027-06-01', [
+      permission('2024-05-06', '2025-05-20'),
+      permission('2025-05-21', '2031-05-20', { socCode }),
+    ]),
+    person('2026-11-04', [
+      permission('2021-09-01', '2026-09-01', { route: 'UK_ANCESTRY' }),
+      permission('2026-09-02', '2031-12-31', { socCode }),
+    ]),
+  ]),
+  // The Immigration Salary List, before and after its deletion.
+  person('2026-12-15', [
+    permission('2026-06-01', '2031-05-31', {
+      socCode: '2112',
+      sponsorshipCertificateDate: '2026-05-01',
+    }),
+  ]),
+  person('2027-06-01', [
+    permission('2025-09-15', '2027-02-28', {
+      socCode: '5313',
+      sponsorshipCertificateDate: '2025-09-01',
+    }),
+    permission('2027-03-01', '2030-02-28', {
+      socCode: '5314',
+      sponsorshipCertificateDate: '2027-02-01',
+    }),
+  ]),
+  // Combined household earnings.
+  person(
+    '2026-11-04',
+    [permission('2016-11-04', '2027-10-31', { socCode: '2136' })],
+    {
+      incomeYears: [
+        '2019-20',
+        '2020-21',
+        '2021-22',
+        '2022-23',
+        '2023-24',
+        '2024-25',
+        '2025-26',
+      ].map((taxYear) => ({
+        taxYear,
+        earnings: 9000,
+        partnerEarnings: 16142,
+      })),
+    },
+  ),
+  // Dependants aged 25 when the family becomes eligible, or by the
+  // application date, with a declared health condition.
+  {
+    ...individualE.request,
+    timeline: { ...individualE.request.timeline, earningsExemptHealth: true },
+  },
+  {
+    ...individualD.request,
+    simulationDate: '2027-04-01',
+    timeline: {
+      ...individualD.request.timeline,
+      dateOfBirth: '2001-05-01',
+      earningsExemptHealth: true,
+    },
+  },
+  // Outside the framework: UK Resettlement Scheme before 2027-04-06.
+  person('2026-11-04', [
+    permission('2024-01-01', '2029-01-01', {
+      route: 'SAFE_AND_LEGAL',
+      resettlementScheme: 'UK_RESETTLEMENT_SCHEME',
+    }),
+  ]),
+];
+
+const irelandDraft: IrelandDraft = {
+  ...irelandModule.createDraft(),
+  completed: true,
+  simulationDate: '2026-12-01',
+  pathways: IRELAND_PATHWAYS,
+  permissions: [{ kind: 'stamp4', from: '2016-01-01' }],
+  trips: [],
+  work: { basis: 'csep', permitApplication: { tier: 'csep' } },
+  family: { sponsorCategory: 'A' },
+  ltr: {
+    registeredPeriods: [{ from: '2022-01-01', basis: 'multi-site-doctor' }],
+  },
+};
+const malaysiaDraft: MalaysiaDraft = {
+  ...malaysiaModule.createDraft(),
+  completed: true,
+  simulationDate: '2026-11-24',
+  targets: ['rp-family'],
+  family: { tie: 'other-citizen-family' },
+};
+const drafts: Record<string, CountryDraft[]> = {
+  ie: [irelandDraft],
+  my: [malaysiaDraft],
+};
+
+const withoutBrackets = (text: string): string => {
+  const outer = text.replace(/[（(][^（()）]*[)）]/g, '');
+  return outer === text ? text : withoutBrackets(outer);
+};
+
+/** The texts of a result that use a register number outside brackets. */
+function bareNumbers(result: unknown) {
+  const texts: string[] = [];
+  JSON.stringify(result, (key, value) => {
+    if (key === 'sources' || key === 'pendingDetails') return undefined;
+    if (typeof value === 'string') texts.push(value);
+    return value;
+  });
+  return texts.filter((text) => /(SRC|PD)-\d+/.test(withoutBrackets(text)));
+}
+
+test.each(countries)(
+  '$id results keep SRC and PD numbers out of their sentences',
+  (country) => {
+    const linked = links
+      .filter((link) => link.country === country.id)
+      .map(({ link }) => linkedResultDraft(country, `#s=${link}`)!.draft!);
+    expect(linked.length).toBeGreaterThan(0);
+    for (const locale of ['zh-CN', 'en'] satisfies Locale[]) {
+      for (const draft of [...linked, ...(drafts[country.id] ?? [])])
+        expect(bareNumbers(country.run(draft, locale))).toEqual([]);
+      if (country.id === 'uk')
+        for (const request of [
+          ...fixtures.map((fixture) => fixture.request),
+          ...ukRequests,
+        ])
+          expect(bareNumbers(evaluate({ ...request, locale }))).toEqual([]);
+    }
+  },
+);
+
+test.todo(
+  'es, gr and pt results keep SRC and PD numbers out of their sentences',
+);
