@@ -577,7 +577,8 @@ function absenceVerdict(
 // Spanish permits the law does not renew without a limit: study, volunteering
 // and training stays (SRC-083 art. 55.5, p46), temporary protection (SRC-542)
 // and stays for a temporary purpose only (SRC-331 art. 3.2.e). Waiting for a
-// protection decision is no permit.
+// protection decision is no permit; residence in another Member State later
+// on ends the Spanish one.
 const FIXED_TERM: EsEuPeriod['kind'][] = [
   'study',
   'training',
@@ -589,9 +590,9 @@ const FIXED_TERM: EsEuPeriod['kind'][] = [
 /** The EU history with the last Spanish residence permit renewed, as esWithRenewal. */
 export const esPeriodsWithRenewal = (periods: EsEuPeriod[], on: IsoDate) =>
   withRenewal(periods, on, (p) =>
-    p.territory !== 'spain' || p.kind === 'asylum-wait'
+    p.kind === 'asylum-wait'
       ? undefined
-      : !FIXED_TERM.includes(p.kind),
+      : p.territory === 'spain' && !FIXED_TERM.includes(p.kind),
   );
 
 function lastExpiry(periods: Period[], day: IsoDate) {

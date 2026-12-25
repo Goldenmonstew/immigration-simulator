@@ -164,6 +164,42 @@ describe('Spanish national long-term residence, arts. 183–184', () => {
     },
   );
 
+  test('a Spanish card is not renewed once living in another Member State is entered after it (task 273)', () => {
+    const run = (elsewhere?: { from: string; to?: string }) => {
+      const [p] = evaluateSpainFull({
+        simulationDate: '2026-12-24',
+        targets: ['E'],
+        trips: [],
+        residence: {
+          ...ready,
+          insurance: { ...ready.insurance, validFrom: '2023-01-01' },
+          periods: [
+            {
+              from: '2023-02-01',
+              to: '2027-01-31',
+              territory: 'spain',
+              kind: 'residence',
+            },
+            ...(elsewhere
+              ? [
+                  {
+                    ...elsewhere,
+                    territory: 'other-eu' as const,
+                    kind: 'blue-card' as const,
+                  },
+                ]
+              : []),
+          ],
+        },
+      }).columns[0].pathways;
+      return p.pathwayCompletionDate;
+    };
+    expect(run()).toBe('2028-02-01');
+    expect(run({ from: '2027-02-01' })).toBeUndefined();
+    // One that ended before today was before Spain.
+    expect(run({ from: '2020-01-01', to: '2023-01-31' })).toBe('2028-02-01');
+  });
+
   test('a child in the primary entry cohort needs enrolment evidence by the residence anniversary', () => {
     const run = (simulationDate: string, primarySchoolStartsOn?: string) =>
       evaluateSpainFull({
