@@ -32,10 +32,7 @@ const messages = {
   'us.form.add': ['添加', 'Add'],
   'us.form.noRecords': ['确认没有记录', 'Confirm there are none'],
   'us.form.reset': ['撤销“没有记录”', 'Undo “none”'],
-  'us.form.noneConfirmed': [
-    '已确认没有记录。',
-    'You have confirmed there are none.',
-  ],
+  'us.form.noneConfirmed': ['已确认没有记录。', 'Confirmed: none.'],
   'us.review.cleared': ['已确认符合', 'Confirmed: met'],
   'us.review.barred': ['已确认不符合', 'Confirmed: not met'],
   'us.review.pending': [

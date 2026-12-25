@@ -42,6 +42,11 @@ export function createCharacterSelect<K extends GameKinds>(
               <div className={styles.characterBody}>
                 <h3>{localText(character.name, locale)}</h3>
                 <p>{localText(character.intro, locale)}</p>
+                {saves[character.id]?.rejected && (
+                  <p className={styles.notice} role="status">
+                    {t('game.saveUnreadable')}
+                  </p>
+                )}
                 <div className={styles.buttons}>
                   {saves[character.id]?.state && (
                     <button

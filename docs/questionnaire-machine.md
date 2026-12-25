@@ -282,7 +282,7 @@ interface SourceView {
 
 - 结果只含草稿目标（或范围）内的路径。加拿大只有现行法一栏（`ca.current-law-2026-11`，`CURRENT_LAW`），规则集元数据来自 `lib/canada-rule-sets.ts`，与政策页的 changelog 分开存放。
 - `kind` 决定网页的分组徽标：只有 `requirement` 与 `time` 是缺口；费用是 `budget`，宣誓是 `afterApproval`，安排就业是 `alternative`，其余指引是 `information`。
-- 来源：`url` 已按定位解析到具体页面和 PDF 页码，登记为接口地址的 eCFR 换成同一日期的网页版并定位到条款；官方地址失效时换成存档副本并给出 `officialUrl`，`kind: 'archive'`；登记为非政府机构发布的来源（`lib/sources.ts` 的 `secondarySources`）为 `secondary`。加拿大的来源都是官方来源。
+- 来源：同一检查项里 `srcId` 与 `locator` 都相同的只列一次。`url` 已按定位解析到具体页面和 PDF 页码，登记为接口地址的 eCFR 换成同一日期的网页版并定位到条款；官方地址失效时换成存档副本并给出 `officialUrl`，`kind: 'archive'`；登记为非政府机构发布的来源（`lib/sources.ts` 的 `secondarySources`）为 `secondary`。加拿大的来源都是官方来源。
 - 短路：已是或可能按血统是加拿大公民时只有短路说明，没有栏，来源为 SRC-260 Citizenship Act s.3。
 
 ### 日期类型与回写

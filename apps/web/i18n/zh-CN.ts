@@ -142,6 +142,7 @@ export const zhCN = {
   'game.replay': '再玩一次',
   'game.changeCharacter': '换角色',
   'game.saved': '已保存在此浏览器，可随时回来继续。',
+  'game.saveUnreadable': '上次的存档无法读取，不能继续；重新开始会覆盖它。',
   'game.storageUnavailable':
     '本机存储不可用，仍可继续玩；刷新或关闭页面后，这局进度可能丢失。',
   'game.yearQuarter': '第 {year} 年 · 第 {quarter} 季',
@@ -319,6 +320,8 @@ export const zhCN = {
   'scenarios.delete': '删除',
   'scenarios.confirmDelete': '删除情景“{name}”？',
   'scenarios.unavailable': '无法读取或保存本机情景。请检查浏览器存储是否可用。',
+  'scenarios.unreadable':
+    '本机保存的情景已损坏，无法读取，也不能保存新的；原内容没有改动。',
   'step.principal': '主申请人',
   'principal.banner': '正在填写：主申请人',
   'principal.sharedDate': '共用模拟日期：',

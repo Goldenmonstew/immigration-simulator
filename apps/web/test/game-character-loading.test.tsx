@@ -109,6 +109,8 @@ test('continue rejects the same foreign event IDs before and after loading their
       const rejected = h.render();
       expect(rejected.html).toContain(t('game.chooseCharacter'));
       expect(rejected.html).not.toContain(t('game.continue'));
+      expect(rejected.html).toContain(t('game.saveUnreadable'));
+      expect(rejected.html).toContain(saveStatus(''));
       h.flush();
       expect(localStorage.getItem(key)).toBe(raw);
       h.dispose();
@@ -155,3 +157,38 @@ test('a rejected story load reaches the route error boundary', async () => {
   expect(() => h.render()).toThrow(error);
   h.dispose();
 });
+
+// Task 276: damaged content is not a storage failure.
+test.each(['zh-CN', 'en'] as const)(
+  'a save that cannot be read is reported on its own character, and stays until a new game with that character (%s)',
+  async (locale) => {
+    const key = 'uk-immigration-life-v3:graduate';
+    const notice = t('game.saveUnreadable', locale);
+    localStorage.setItem(key, '{broken');
+    const start = async (id: string) => {
+      const h = mountClient(locale);
+      const picker = h.render();
+      const reported = picker.html
+        .split('</article>')
+        .flatMap((card, i) =>
+          card.includes(notice) ? [core.characters[i]?.id] : [],
+        );
+      expect(reported).toEqual(['graduate']);
+      expect(picker.html).not.toContain(t('game.continue', locale));
+      // Neither unavailable storage nor a save to come back to.
+      expect(picker.html).toContain(saveStatus(''));
+      await picker.props(CharacterSelect).onSelect(id, 'new');
+      expect(h.render().html).toContain(saveStatus(t('game.saved', locale)));
+      h.flush();
+      h.dispose();
+    };
+    await start('family-partner');
+    expect(localStorage.getItem(key)).toBe('{broken');
+    localStorage.setItem('uk-immigration-life-v3:family-partner', '');
+    await start('graduate');
+    expect(JSON.parse(localStorage.getItem(key)!)).toMatchObject({
+      characterId: 'graduate',
+      year: 1,
+    });
+  },
+);

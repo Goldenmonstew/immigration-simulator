@@ -381,10 +381,9 @@ export function createGameClient<K extends GameKinds>(
           if (saved?.state && hasKnownEvents(saved.state)) {
             choose(withGameLocale(saved.state, locale), saved);
           } else {
-            setAvailable(false);
             setSaves((prev) => ({
               ...prev,
-              [id]: { state: undefined, available: false },
+              [id]: { state: undefined, available: true, rejected: true },
             }));
           }
         }
@@ -543,6 +542,9 @@ export function createGameClient<K extends GameKinds>(
           ))}
       </nav>
     );
+    // The character list reports a save that cannot be read on its card.
+    const damaged =
+      !current && Object.values(saves).some(({ rejected }) => rejected);
     if (loadError) throw loadError;
     return (
       <div
@@ -1003,7 +1005,8 @@ export function createGameClient<K extends GameKinds>(
           </>
         )}
         <p className={styles.saveStatus} role="status">
-          {ready && t(available ? 'game.saved' : 'game.storageUnavailable')}
+          {ready && !available && t('game.storageUnavailable')}
+          {ready && available && !damaged && t('game.saved')}
         </p>
         {ready && <p className={styles.disclaimer}>{t('game.disclaimer')}</p>}
       </div>
