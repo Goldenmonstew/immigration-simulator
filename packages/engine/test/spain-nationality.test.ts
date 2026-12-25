@@ -121,7 +121,7 @@ describe('Spanish nationality by residence', () => {
     expect(expires.status).toBe('NOT_MET');
     expect(expires.earliestDate).toBeUndefined();
     expect(expires.pathwayCompletionDate).toBe('2027-01-01');
-    expect(expires.summary).toContain('ES-N12');
+    expect(expires.summary).toContain('「CCSE 有正式、有效的合格证明');
   });
   test('N keeps the permit anniversary when continuity through a short trip is confirmed', () => {
     const req = {

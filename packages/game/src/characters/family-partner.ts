@@ -10,8 +10,8 @@ import type { Character, GameEvent, Text } from '../types';
 const t = (zhCN: string, en: string): Text => ({ zhCN, en });
 const law = currentLaw2026_11.values;
 const financialNote = t(
-  `SRC-024 E-LTRP.3.1、E-ILRP.1.3(1A)：一般收入门槛 £${law.familyPartnerMinimumIncome.value.toLocaleString('en-GB')}，定居储蓄为基数 £${law.familyPartnerSavingsBase.value.toLocaleString('en-GB')} 加收入缺口，结果由引擎计算。`,
-  `SRC-024 E-LTRP.3.1 and E-ILRP.1.3(1A): general income requirement £${law.familyPartnerMinimumIncome.value.toLocaleString('en-GB')}; settlement savings are the £${law.familyPartnerSavingsBase.value.toLocaleString('en-GB')} base plus the income shortfall; the engine assesses the result.`,
+  `Appendix FM E-LTRP.3.1、E-ILRP.1.3(1A)：一般收入门槛 £${law.familyPartnerMinimumIncome.value.toLocaleString('en-GB')}，定居储蓄为基数 £${law.familyPartnerSavingsBase.value.toLocaleString('en-GB')} 加收入缺口，结果由引擎计算。`,
+  `Appendix FM E-LTRP.3.1 and E-ILRP.1.3(1A): general income requirement £${law.familyPartnerMinimumIncome.value.toLocaleString('en-GB')}; settlement savings are the £${law.familyPartnerSavingsBase.value.toLocaleString('en-GB')} base plus the income shortfall; the engine assesses the result.`,
 );
 
 // Fictional household facts and life events, adapted from the family fixtures.
@@ -481,8 +481,8 @@ const events: GameEvent[] = [
         ],
         sets: ['family-pip-applied'],
         note: t(
-          'SRC-024 E-LTRP.3.3(a)：这里申请的是英国伴侣杰米的 PIP，尚不记录获批。',
-          'SRC-024 E-LTRP.3.3(a): this is British partner Jamie’s PIP application; no award is recorded yet.',
+          'Appendix FM E-LTRP.3.3(a)：这里申请的是英国伴侣杰米的 PIP，尚不记录获批。',
+          'Appendix FM E-LTRP.3.3(a): this is British partner Jamie’s PIP application; no award is recorded yet.',
         ),
       },
       {
@@ -516,8 +516,8 @@ const events: GameEvent[] = [
         ],
         sets: ['family-pip-awarded'],
         note: t(
-          'SRC-024 E-LTRP.3.3：记录伴侣领取指定福利；adequate maintenance 仍为 PD-075，不代表财务自动通过。',
-          'SRC-024 E-LTRP.3.3: the partner receives a specified benefit; adequate maintenance remains PD-075, so finances do not automatically pass.',
+          'Appendix FM E-LTRP.3.3：记录伴侣领取指定福利；供养是否充分（adequate maintenance）还待确认（PD-075），不代表财务自动通过。',
+          'Appendix FM E-LTRP.3.3: the partner receives a specified benefit; adequate maintenance is still to be confirmed (PD-075), so finances do not automatically pass.',
         ),
       },
       {
@@ -558,8 +558,8 @@ const events: GameEvent[] = [
           { type: 'stat', key: 'mood', delta: 3 },
         ],
         note: t(
-          'SRC-024 E-LTRP.3.3：仅更新伴侣领取状态，充分供养与住宿仍需另行核实。',
-          'SRC-024 E-LTRP.3.3: updates the partner’s receipt only; adequate maintenance and accommodation still need checking.',
+          'Appendix FM E-LTRP.3.3：仅更新伴侣领取状态，充分供养与住宿仍需另行核实。',
+          'Appendix FM E-LTRP.3.3: updates the partner’s receipt only; adequate maintenance and accommodation still need checking.',
         ),
       },
       {
@@ -598,8 +598,8 @@ const events: GameEvent[] = [
         ],
         sets: ['family-b2-plan'],
         note: t(
-          `SRC-025 KoLL 2.2(c)(ii)：伴侣定居自 ${law.familyPartnerSettlementEnglish.value.applicationsFrom} 起要求 ${law.familyPartnerSettlementEnglish.value.cefrLevel}，豁免另计。`,
-          `SRC-025 KoLL 2.2(c)(ii): partner settlement requires ${law.familyPartnerSettlementEnglish.value.cefrLevel} from ${law.familyPartnerSettlementEnglish.value.applicationsFrom}, subject to exemptions.`,
+          `Appendix KoLL 2.2(c)(ii)：伴侣定居自 ${law.familyPartnerSettlementEnglish.value.applicationsFrom} 起要求 ${law.familyPartnerSettlementEnglish.value.cefrLevel}，豁免另计。`,
+          `Appendix KoLL 2.2(c)(ii): partner settlement requires ${law.familyPartnerSettlementEnglish.value.cefrLevel} from ${law.familyPartnerSettlementEnglish.value.applicationsFrom}, subject to exemptions.`,
         ),
       },
       {
@@ -665,8 +665,8 @@ const events: GameEvent[] = [
           { type: 'stat', key: 'mood', delta: 4 },
         ],
         note: t(
-          'SRC-025 KoLL 2.2(c)(ii)：本情节记录通过的 B2 英语证明。',
-          'SRC-025 KoLL 2.2(c)(ii): this scenario records evidence that you passed a B2 English test.',
+          'Appendix KoLL 2.2(c)(ii)：本情节记录通过的 B2 英语证明。',
+          'Appendix KoLL 2.2(c)(ii): this scenario records evidence that you passed a B2 English test.',
         ),
       },
       {
@@ -677,8 +677,8 @@ const events: GameEvent[] = [
           { type: 'stat', key: 'mood', delta: 3 },
         ],
         note: t(
-          'SRC-025 KoLL 2.2(c)(ii)：本情节记录通过的 B2 英语证明。',
-          'SRC-025 KoLL 2.2(c)(ii): this scenario records evidence that you passed a B2 English test.',
+          'Appendix KoLL 2.2(c)(ii)：本情节记录通过的 B2 英语证明。',
+          'Appendix KoLL 2.2(c)(ii): this scenario records evidence that you passed a B2 English test.',
         ),
       },
     ],
@@ -757,8 +757,8 @@ const events: GameEvent[] = [
           { type: 'stat', key: 'mood', delta: 5 },
         ],
         note: t(
-          'SRC-025 KoLL 2.3：记录 Life in the UK 通过，不代替其他定居条件。',
-          'SRC-025 KoLL 2.3: records a Life in the UK pass; other settlement conditions still apply.',
+          'Appendix KoLL 2.3：记录 Life in the UK 通过，不代替其他定居条件。',
+          'Appendix KoLL 2.3: records a Life in the UK pass; other settlement conditions still apply.',
         ),
       },
       {
@@ -959,8 +959,8 @@ const events: GameEvent[] = [
         ],
         sets: ['family-baby-arrived'],
         note: t(
-          '这里只叙事且只评估你本人；子女如需定居评估另见 SRC-029 para 298。',
-          'This is narrative only and assesses you alone; any child settlement assessment is separate under SRC-029 para 298.',
+          '这里只叙事且只评估你本人；子女如需定居评估另见 Immigration Rules Part 8 第 298 段。',
+          'This is narrative only and assesses you alone; any child settlement assessment is separate under paragraph 298 of Immigration Rules Part 8.',
         ),
       },
       {
@@ -972,8 +972,8 @@ const events: GameEvent[] = [
         ],
         sets: ['family-baby-arrived'],
         note: t(
-          '不新增子女时间线；SRC-029 para 298 的子女条件须另行评估。',
-          'No child timeline is added; child conditions under SRC-029 para 298 need a separate assessment.',
+          '不新增子女时间线；Immigration Rules Part 8 第 298 段的子女条件须另行评估。',
+          'No child timeline is added; the child conditions in paragraph 298 of Immigration Rules Part 8 need a separate assessment.',
         ),
       },
     ],
@@ -1098,8 +1098,8 @@ const events: GameEvent[] = [
         ),
         effects: [{ type: 'criminal', event: {} }],
         note: t(
-          'SRC-001 p11–p12：仅记录虚构定罪事实，犯罪后果由引擎计算。',
-          'SRC-001 pp11–12: records a fictional conviction; the engine calculates criminality consequences.',
+          '政府对咨询的回应（CP 1707）第 11–12 页：仅记录虚构定罪事实，犯罪后果由引擎计算。',
+          'Pages 11–12 of the government response to the consultation (CP 1707): records a fictional conviction; the engine calculates criminality consequences.',
         ),
       },
     ],
@@ -1125,8 +1125,8 @@ const events: GameEvent[] = [
         effects: [{ type: 'stat', key: 'mood', delta: -2 }],
         sets: ['family-renewal-planned'],
         note: t(
-          'SRC-031 §9 Leave to remain - Other（伴侣境内申请）行；这里只安排材料，续签与 IHS 在签证中心扣费。',
-          'SRC-031 §9, Leave to remain - Other (in-country partner application) row; this only prepares papers, with the renewal fee and IHS charged at the visa centre.',
+          '内政部移民与国籍收费表第 9 节“Leave to remain - Other”（伴侣境内申请）一行；这里只安排材料，续签与 IHS 在签证中心扣费。',
+          'Home Office immigration and nationality fees, section 9, “Leave to remain - Other” (in-country partner application) row; this only prepares papers, with the renewal fee and IHS charged at the visa centre.',
         ),
       },
       {
@@ -1188,8 +1188,8 @@ const events: GameEvent[] = [
         effects: [{ type: 'stat', key: 'mood', delta: 2 }],
         sets: ['family-funds-checked'],
         note: t(
-          'SRC-006 public funds 指引：资格和许可条件须单独核实，打开传单不等于已经领取。',
-          'SRC-006 public funds guidance: entitlement and permission conditions need separate checking; opening a leaflet is not receipt.',
+          '内政部 public funds 指引：资格和许可条件须单独核实，打开传单不等于已经领取。',
+          'Home Office public funds guidance: entitlement and permission conditions need separate checking; opening a leaflet is not receipt.',
         ),
       },
       {
@@ -1235,8 +1235,8 @@ const events: GameEvent[] = [
           { type: 'money', delta: 900 },
         ],
         note: t(
-          'SRC-006 Universal Credit；SRC-001 p18：仅记录本人已领取的虚构事实，不表示有资格，政策后果交引擎。',
-          'SRC-006 Universal Credit; SRC-001 p18: records fictional personal receipt, without asserting entitlement; the engine assesses consequences.',
+          '内政部 public funds 指引（Universal Credit）与政府对咨询的回应（CP 1707）第 18 页：仅记录本人已领取的虚构事实，不表示有资格，政策后果交引擎。',
+          'Home Office public funds guidance (Universal Credit) and page 18 of the government response to the consultation (CP 1707): records fictional personal receipt, without asserting entitlement; the engine assesses consequences.',
         ),
       },
       {
@@ -1411,8 +1411,8 @@ const events: GameEvent[] = [
         ),
         effects: [{ type: 'stat', key: 'english', delta: 2 }],
         note: t(
-          `SRC-001 p18、p46：British connection 对应改革 ${earnedSettlement2026_11.values.pathwayYears5.value} 年候选路径，其他条件仍由引擎判断。`,
-          `SRC-001 pp18, 46: British connection supports a proposed ${earnedSettlement2026_11.values.pathwayYears5.value}-year candidate pathway; the engine still checks the other conditions.`,
+          `政府对咨询的回应（CP 1707）第 18、46 页：British connection 对应改革 ${earnedSettlement2026_11.values.pathwayYears5.value} 年候选路径，其他条件仍由引擎判断。`,
+          `Pages 18 and 46 of the government response to the consultation (CP 1707): British connection supports a proposed ${earnedSettlement2026_11.values.pathwayYears5.value}-year candidate pathway; the engine still checks the other conditions.`,
         ),
       },
       {
@@ -1426,8 +1426,8 @@ const events: GameEvent[] = [
           { type: 'stat', key: 'mood', delta: 2 },
         ],
         note: t(
-          '把这次离境记入时间线。改革仍要求合法、连续的居留（SRC-001 p9「Residence」；Ch. 2，British connection）。改革栏按 PD-054 的模拟假设沿用现行离境口径（SRC-008 CR 3.1）。',
-          'Record this trip in your timeline. The reform still requires lawful, continuous residence (SRC-001, p9, “Residence”; Ch. 2, British connection). The reform column uses the current absence limit (SRC-008, CR 3.1) as a simulation assumption under PD-054.',
+          '把这次离境记入时间线。改革仍要求合法、连续的居留（SRC-001 p9「Residence」；Ch. 2，British connection）。改革没有写明离境多少天会打断连续居留（PD-054），改革栏先按现行口径模拟（SRC-008 CR 3.1）。',
+          'Record this trip in your timeline. The reform still requires lawful, continuous residence (SRC-001, p9, “Residence”; Ch. 2, British connection). The reform does not state how many days away break continuous residence (PD-054); the reform column uses the current limit as a simulation assumption (SRC-008, CR 3.1).',
         ),
       },
     ],
@@ -1452,8 +1452,8 @@ const events: GameEvent[] = [
         ),
         effects: [{ type: 'stat', key: 'career', delta: 2 }],
         note: t(
-          `SRC-024 E-ILRP.1.3：本人走 ${law.familyPartnerQualifyingYearsFive.value} 年伴侣路径，满年数不等于其他条件已满足。`,
-          `SRC-024 E-ILRP.1.3: Sofia is on the ${law.familyPartnerQualifyingYearsFive.value}-year partner pathway; completing the period does not satisfy the other conditions.`,
+          `Appendix FM E-ILRP.1.3：本人走 ${law.familyPartnerQualifyingYearsFive.value} 年伴侣路径，满年数不等于其他条件已满足。`,
+          `Appendix FM E-ILRP.1.3: Sofia is on the ${law.familyPartnerQualifyingYearsFive.value}-year partner pathway; completing the period does not satisfy the other conditions.`,
         ),
       },
       {

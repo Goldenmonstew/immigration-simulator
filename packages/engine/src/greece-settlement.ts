@@ -1054,10 +1054,10 @@ function nationalityIncomeCheck(r: GrFullRequest, c: GrContext) {
     ],
     holistic
       ? `新申请和待决案须核验${years ? years + ' 个' : '相应'}税年材料、在希持续合法工作或其他经济活动、合法生活资源及税保合规。可举证重复季节工、家庭供养、已申报储蓄及自住房；年度金额不足仍可综合满足，反复出现无解释的支出差额须个案审查。`
-      : `按当时指引核验${years ? years + ' 个' : '相应'}税年的应税收入及税保记录。已刊普通表止于 ${income.lastYear} 年；指南对认证残障 ≥${exam.disabilityPercent}% 允许福利并采用 €${income.disability}，临界比例见 PD-311。`,
+      : `按当时指引核验${years ? ` ${years} 个` : '相应'}税年的应税收入及税保记录。已刊普通表止于 ${income.lastYear} 年；指南对认证残障 ≥${exam.disabilityPercent}% 允许福利并采用 €${income.disability}，部令 29845/2021 写的是超过 ${exam.disabilityPercent}%，恰好 ${exam.disabilityPercent}% 的待确认（PD-311）。`,
     holistic
       ? `New and pending files require evidence for ${years ?? 'the applicable'} tax years, sustained lawful work or other economic activity in Greece, substantiated resources and tax/insurance compliance. Recurrent seasonal work, family support, documented savings and an owner-occupied home can count. A shortfall alone does not prevent a positive finding; repeated unexplained spending discrepancies need review.`
-      : `Under the earlier guidance, check taxable income and compliance for ${years ?? 'the applicable'} tax years. The ordinary table ends in ${income.lastYear}. Ministry guidance counts welfare and uses €${income.disability} at certified disability ≥${exam.disabilityPercent}% (PD-311 at the boundary).`,
+      : `Under the earlier guidance, check taxable income and compliance for ${years ?? 'the applicable'} tax years. The ordinary table ends in ${income.lastYear}. Ministry guidance counts welfare and uses €${income.disability} at certified disability ≥${exam.disabilityPercent}%; Ministerial Decision 29845/2021 says over ${exam.disabilityPercent}%, so exactly ${exam.disabilityPercent}% is to be confirmed (PD-311).`,
     financial === undefined &&
       e.incomeByTaxYear &&
       (!holistic ||

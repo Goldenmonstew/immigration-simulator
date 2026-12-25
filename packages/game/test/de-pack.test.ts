@@ -555,7 +555,9 @@ test('after five years under the pending extension, naturalisation waits only fo
     'holding a title on the day of naturalisation to be checked by the office',
   );
   // The office checks DE-C55; the game does not claim it is the only reason.
-  expect(apply.note?.zhCN).toContain('由主管机关核对 DE-C55');
+  expect(apply.note?.zhCN).toContain(
+    '居住与入籍时的持证这一项待确认，由主管机关核对',
+  );
   expect(apply.note?.zhCN).toContain('延期审理期间按合法居留计入入籍年限');
   expect(apply.note?.zhCN).not.toContain('能否计入');
   expect(apply.note?.en).toContain('PD-124');
