@@ -2087,7 +2087,7 @@ exports[`baseline es / old draft and share assessment / es 1`] = `
       "ES-LONG-TERM / ES-L14: UNKNOWN [21.87, 52, 790] {budget}",
       "ES-LONG-TERM / ES-T01: UNKNOWN PD-294 PD-099 [21.87] {afterApproval}",
       "ES-LONG-TERM / ES-T02: UNKNOWN PD-295 [12, 24] {afterApproval}",
-      "ES-NATIONALITY: NOT_MET, pathwayCompletionDate 2026-09-02 [2027-09-02, 26, 790]",
+      "ES-NATIONALITY: NOT_MET, pathwayCompletionDate 2026-09-02 [2027-09-02]",
       "ES-NATIONALITY / ES-N01: NOT_MET {time}",
       "ES-NATIONALITY / ES-N03: MET",
       "ES-NATIONALITY / ES-N09: MET",

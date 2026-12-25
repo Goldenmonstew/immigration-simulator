@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { evaluateAustralia } from '../src';
-import type { AuPathwayId, AuRequest } from '../src';
+import type { AuPathwayId, AuRequest, AuVisa } from '../src';
 
 const base: AuRequest = {
   simulationDate: '2026-11-21',
@@ -368,7 +368,10 @@ describe('subclass 186 TRT (186.221, 186.226, 186.227)', () => {
     const p = pathway(
       {
         firstArrival: '2024-11-21',
-        visas: [{ subclass: '482', from: '2024-11-21', to: '2027-01-31' }],
+        visas: [
+          { subclass: '482', from: '2024-11-21', to: '2026-10-31' },
+          { subclass: 'bridging-trt', from: '2026-11-01', to: '2027-01-31' },
+        ],
         trips: [{ departed: '2025-05-01', returned: '2025-08-01' }],
         sponsoredFullTime: true,
       },
@@ -406,7 +409,10 @@ describe('subclass 186 TRT (186.221, 186.226, 186.227)', () => {
     const p = pathway(
       {
         firstArrival: '2025-06-01',
-        visas: [{ subclass: '482', from: '2024-11-21', to: '2027-01-31' }],
+        visas: [
+          { subclass: '482', from: '2024-11-21', to: '2026-10-31' },
+          { subclass: 'bridging-trt', from: '2026-11-01', to: '2027-01-31' },
+        ],
         sponsoredFullTime: true,
       },
       'AU-186-TRT',
@@ -561,7 +567,7 @@ describe('Resident Return visa (155.212(2))', () => {
       'AU-RRV',
     );
     expect(p.checks[0].text).toContain('366');
-    expect(p.status).toBe('NOT_MET');
+    expect(p.earliestDate).toBe('2028-01-01');
   });
 
   test('a permanent visa ends on leaving after its travel facility (s82(6))', () => {
@@ -607,6 +613,8 @@ describe('Resident Return visa (155.212(2))', () => {
       {
         firstArrival: '2024-11-25',
         visas: [{ subclass: '189', from: '2024-11-25', to: '2026-11-23' }],
+        // Leaving after the travel facility, a day short of 730 (s82(6)).
+        trips: [{ departed: '2026-11-24', returned: '2026-12-01' }],
       },
       'AU-RRV',
     );
@@ -1134,24 +1142,225 @@ describe('citizenship, general residence requirement (s21(2), s22)', () => {
   });
 });
 
-test('a permanent visa holder does not need the permanent residence pathways', () => {
-  const result = evaluateAustralia({
-    ...base,
-    visas: [
-      { subclass: '482', from: '2021-02-01', to: '2023-08-31' },
-      { subclass: '186', from: '2023-09-01' },
-    ],
-    partnerApplication: {
-      lodged: '2023-01-01',
-      stream: 'onshore',
-      longTermRelationship: false,
-    },
+describe('the date on the last visa (task 278)', () => {
+  const trt = (visas: AuRequest['visas'], extra: Partial<AuRequest> = {}) =>
+    pathway({ visas, sponsoredFullTime: true, ...extra }, 'AU-186-TRT');
+
+  test('a 457 or 482 is taken as renewed on time after it', () => {
+    for (const subclass of ['457', '482'] as const)
+      for (const to of ['2027-01-31', '2027-05-31', undefined]) {
+        const visas = [{ subclass, from: '2025-06-01', to }];
+        const p = trt(visas);
+        expect(p).toMatchObject({
+          status: 'FUTURE',
+          earliestDate: '2027-06-01',
+        });
+        const en = trt(visas, { locale: 'en' });
+        if (to) {
+          expect(p.assumptions.at(-1)).toContain(
+            `卡面到期日（${to}）之后按按时续期推算。`,
+          );
+          expect(en.assumptions.at(-1)).toContain(
+            `After the date on the last card (${to})`,
+          );
+        } else expect(p.assumptions.join()).not.toContain('卡面到期日');
+      }
   });
-  for (const id of ['AU-191', 'AU-186-TRT', 'AU-PARTNER'])
-    expect(result.pathways.find((p) => p.id === id)?.status).toBe(
-      'NOT_APPLICABLE',
+
+  test('it still ends a visa the law does not renew', () => {
+    const visas = (to?: string) => [
+      { subclass: '482' as const, from: '2025-06-01', to: '2026-10-31' },
+      { subclass: 'bridging-trt' as const, from: '2026-11-01', to },
+    ];
+    expect(trt(visas()).earliestDate).toBe('2027-06-01');
+    const p = trt(visas('2027-03-31'));
+    expect(p.status).toBe('NOT_MET');
+    expect(p.assumptions.join()).not.toContain('卡面到期日');
+  });
+
+  test('it ends a visa with another after it, or once it has passed', () => {
+    const first = { subclass: '482' as const, from: '2025-06-01' };
+    expect(
+      trt([
+        { ...first, to: '2027-01-31' },
+        { subclass: 'other-temporary', from: '2027-02-01' },
+      ]).status,
+    ).toBe('NOT_MET');
+    // The later visa ended the 482 (s82(2)), whatever its date.
+    expect(
+      trt([
+        { ...first, to: '2027-05-31' },
+        { subclass: 'other-temporary', from: '2026-01-01', to: '2026-06-30' },
+      ]).status,
+    ).toBe('NOT_APPLICABLE');
+    const ended = pathway(
+      {
+        visas: [
+          { subclass: '189', from: '2023-09-01', to: '2028-08-31' },
+          { subclass: '600', from: '2026-01-01', to: '2026-03-31' },
+        ],
+      },
+      'AU-CITIZENSHIP',
     );
+    expect(ended.status).toBe('NOT_MET');
+    expect(ended.assumptions.join()).not.toContain('旅行便利到期');
+    // A visa entered after a permanent one whose date has passed, held or
+    // planned: as entered.
+    for (const later of [
+      { subclass: 'bridging' as const, from: '2026-07-15' },
+      { subclass: '155' as const, from: '2027-02-01' },
+    ]) {
+      const visas = [
+        { subclass: '189' as const, from: '2022-01-15', to: '2026-06-30' },
+        later,
+      ];
+      expect(pathway({ visas }, 'AU-RRV').status).toBe('NOT_APPLICABLE');
+      expect(
+        pathway({ visas }, 'AU-CITIZENSHIP').assumptions.join(),
+      ).not.toContain('旅行便利到期');
+    }
+    expect(
+      trt([{ ...first, to: '2027-01-31' }], { simulationDate: '2027-02-01' })
+        .status,
+    ).toBe('NOT_APPLICABLE');
+  });
+
+  test('the Hong Kong streams need the visa held, not a renewed one', () => {
+    // 4 years on 2026-12-01, a day after this 482 ends.
+    const p = pathway(
+      {
+        visas: [{ subclass: '482', from: '2022-12-01', to: '2026-11-30' }],
+        hongKong: {},
+      },
+      'AU-189-HK',
+    );
+    expect(p.status).toBe('NOT_MET');
+    expect(p.summary).toContain('2026-11-30');
+    expect(p.assumptions.join()).not.toContain('卡面到期日');
+  });
+
+  // Assessed before and after the last day of the travel facility.
+  const assessed = ['2026-11-21', '2027-06-01'];
+  const permanent = (
+    simulationDate: string,
+    subclass: AuVisa['subclass'],
+    trips: AuRequest['trips'] = [],
+  ): Partial<AuRequest> => ({
+    simulationDate,
+    firstArrival: '2024-01-15',
+    visas: [
+      { subclass: '482', from: '2024-01-15' },
+      { subclass, from: '2026-03-01', to: '2027-03-01' },
+    ],
+    trips,
+  });
+
+  test.each(
+    assessed.flatMap((on) =>
+      (['189', '155', 'other-permanent'] as const).map(
+        (subclass) => [on, subclass] as const,
+      ),
+    ),
+  )(
+    'on %s, a permanent %s stays in effect in Australia after its travel facility',
+    (on, subclass) => {
+      const request = permanent(on, subclass);
+      const citizen = pathway(request, 'AU-CITIZENSHIP');
+      expect(citizen).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: '2028-01-15',
+      });
+      const rrv = pathway(request, 'AU-RRV');
+      expect(rrv).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: '2028-02-29',
+      });
+      for (const p of [citizen, rrv]) {
+        expect(p.assumptions.at(-1)).toContain(
+          '旅行便利到期（2027-03-01）不影响在澳大利亚境内的永久居民身份',
+        );
+        expect(p.assumptions.join()).not.toContain('卡面到期日');
+        // Once the date has passed, it may be the day the visa was cancelled.
+        expect(
+          p.assumptions.at(-1)!.endsWith('签证已被取消或已放弃的不适用。'),
+        ).toBe(on > '2027-03-01');
+      }
+      const en = pathway({ ...request, locale: 'en' }, 'AU-RRV');
+      expect(en.assumptions.at(-1)).toContain('2027-03-01');
+      expect(en.assumptions.at(-1)!.includes('cancelled or given up')).toBe(
+        on > '2027-03-01',
+      );
+    },
+  );
+
+  test.each([
+    // Outside Australia when it ends (s82(5)).
+    ['2027-02-20', '2027-03-02', undefined, undefined],
+    ['2027-03-01', '2027-03-05', undefined, undefined],
+    // Leaving after it (s82(6)).
+    ['2027-03-02', '2027-03-02', undefined, undefined],
+    ['2028-01-20', '2028-01-25', '2028-01-15', undefined],
+    // Back on its last day.
+    ['2027-02-20', '2027-03-01', '2028-01-15', '2028-03-08'],
+  ])(
+    'a trip from %s to %s ends the permanent visa unless back by its date',
+    (departed, returned, citizenship, rrv) => {
+      for (const on of assessed)
+        for (const subclass of ['189', '155'] as const) {
+          const request = permanent(on, subclass, [{ departed, returned }]);
+          expect(pathway(request, 'AU-CITIZENSHIP').earliestDate).toBe(
+            citizenship,
+          );
+          expect(pathway(request, 'AU-RRV').earliestDate).toBe(rrv);
+        }
+    },
+  );
+
+  test('a travel facility lasts 5 years from grant, whatever date is entered', () => {
+    const at = (to: string) =>
+      pathway(
+        {
+          firstArrival: '2022-01-10',
+          visas: [{ subclass: '189', from: '2022-01-10', to }],
+          trips: [{ departed: '2027-01-05', returned: '2027-01-10' }],
+          simulationDate: '2026-02-01',
+        },
+        'AU-RRV',
+      ).assumptions.at(-1);
+    expect(at('2027-01-10')).toContain('（2027-01-10）');
+    expect(at('2030-01-10')).toContain('（2027-01-09）');
+  });
 });
+
+test.each([undefined, '2026-08-31'])(
+  'a permanent visa holder does not need the permanent residence pathways (travel facility to %s)',
+  (to) => {
+    const result = evaluateAustralia({
+      ...base,
+      visas: [
+        { subclass: '482', from: '2021-02-01', to: '2023-08-31' },
+        { subclass: '186', from: '2023-09-01', to },
+      ],
+      partnerApplication: {
+        lodged: '2023-01-01',
+        stream: 'onshore',
+        longTermRelationship: false,
+      },
+      hongKong: {},
+    });
+    for (const id of [
+      'AU-191',
+      'AU-189-HK',
+      'AU-191-HK',
+      'AU-186-TRT',
+      'AU-PARTNER',
+    ])
+      expect(result.pathways.find((p) => p.id === id)).toMatchObject({
+        status: 'NOT_APPLICABLE',
+        summary: '模拟日已持永久签证，不需要这条转永居路径。',
+      });
+  },
+);
 
 test('a 482 that ended before the simulation date does not apply', () => {
   const p = pathway(

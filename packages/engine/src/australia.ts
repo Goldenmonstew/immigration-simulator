@@ -3,7 +3,13 @@ import {
   australia2026_11 as au,
 } from '@uk-immigration/policy-data/australia';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { Days, HORIZON_YEARS, afterYears } from './pilot';
+import {
+  Days,
+  HORIZON_YEARS,
+  afterYears,
+  cardToRenew,
+  renewedAfter,
+} from './pilot';
 import type {
   PilotCheck,
   PilotPathway,
@@ -48,7 +54,10 @@ export interface AuVisa {
   subclass: AuSubclass;
   /** First day in effect. */
   from: IsoDate;
-  /** Last day in effect; absent = still in effect. */
+  /**
+   * Last day in effect, or of the travel facility for a permanent visa with
+   * none after it; absent = still in effect.
+   */
   to?: IsoDate;
   /** Date this visitor visa application was made, rather than when it was granted. */
   visitorApplicationDate?: IsoDate;
@@ -122,6 +131,22 @@ export type AuResult = PilotResult<AuPathwayId>;
 
 const v = au.values;
 const PERMANENT = new Set<AuSubclass>(AU_PERMANENT_SUBCLASSES);
+// Also the temporary visas taken as renewed on time after the date on them
+// (task 278): the holder can be granted another 482 on a new nomination, with
+// no limit on how many (SRC-200 Sch 1 item 1240(3), 482.212, 482.511). The
+// others count only up to that date:
+// - 485: not granted again, except a second one after regional study
+//   (485.211(b)–(d), 485.232–485.235);
+// - 491, 494: 5 years from grant, to lead to a 191 after 3 (491.511, 494.511,
+//   Sch 1 item 1139(3)(c));
+// - 600, 601, 651: a visitor's stay (600.215, 600.511, 601.511, 651.511), with
+//   no further stay if applied for from 28 November 2026 (SRC-560);
+// - bridging visas: until the application behind them is over (010.511,
+//   020.511, 030.511);
+// - 820, 309: until the 801 or 100 is decided (820.511, 309.511);
+// - other-temporary: a mix of visas that no date here builds on. A special
+//   purpose visa, which the questionnaire leaves out, ends with the status it
+//   comes from (SRC-069 s 33(5)).
 const TRT_VISAS = new Set<AuSubclass>(['457', '482']);
 // Visas the Hong Kong streams build on (Sch 1 items 1137(4M), 1139(3A)).
 const HK_VISAS = new Set<AuSubclass>(['457', '482', '485']);
@@ -147,7 +172,14 @@ export interface AuCitizenshipResidence {
   previousYear: boolean;
 }
 
-export function evaluateAustraliaTimeline(req: AuRequest) {
+/**
+ * The dates for one filing day. The visas are those held on `answerDate`: the
+ * date on the last of them does not end it for a later filing day either.
+ */
+export function evaluateAustraliaTimeline(
+  req: AuRequest,
+  answerDate = req.simulationDate,
+) {
   const L = textFor(req);
   const sim = req.simulationDate;
   const days = new Days(
@@ -185,6 +217,21 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
   // visa, and any later visa ends a bridging visa (visas starting the same
   // day are taken in the order entered).
   const sorted = [...req.visas].sort((a, b) => (a.from < b.from ? -1 : 1));
+  // The date on the last visa is not when the stay ends: a 457 or 482 is
+  // renewed, and a permanent visa stays in effect in Australia. For a
+  // permanent visa with none after it, the date may also have passed.
+  const latest = sorted.at(-1);
+  const passed =
+    latest?.to && latest.to < answerDate && PERMANENT.has(latest.subclass)
+      ? latest.to
+      : undefined;
+  const card = passed
+    ? latest
+    : cardToRenew(
+        req.visas,
+        answerDate,
+        ({ subclass }) => TRT_VISAS.has(subclass) || PERMANENT.has(subclass),
+      );
   const visas = sorted.map((x, n) => {
     const next = sorted
       .slice(n + 1)
@@ -193,32 +240,44 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
       next && (departsOn(next.from) ? next.from : addDays(next.from, -1));
     // Replaced only if still in effect when the next visa starts.
     const isReplaced = !!next && (!x.to || next.from <= x.to);
-    const to = isReplaced ? replaced : x.to;
-    // s82(5)–(6): a 5-year travel facility ends the visa if you are outside
-    // Australia when it runs out without a new visa having started, or when
-    // you leave after it.
-    if (FIVE_YEAR_FACILITY.has(x.subclass)) {
-      const after = afterYears(x.from, v.travelFacilityYears.value);
-      const last = addDays(after, -1);
-      if (
-        !inAustraliaAtEnd(last) &&
-        (!next || next.from > last) &&
-        (!x.to || x.to >= last)
-      )
-        return { ...x, to: last, replacedBy: undefined, left: undefined };
-      const left = req.trips
-        .map((trip) => trip.departed)
-        .filter((d) => d >= after)
-        .sort()[0];
-      if (left && (!to || left <= to))
-        return { ...x, to: left, replacedBy: undefined, left };
-    }
-    return {
+    const entered = x === card && !isReplaced ? x.to : undefined;
+    const isPermanent = PERMANENT.has(x.subclass);
+    // The last day of a permanent visa's travel facility: the date entered on
+    // the last visa, within the 5 years from grant of those that have them.
+    const fiveYears = FIVE_YEAR_FACILITY.has(x.subclass)
+      ? afterYears(x.from, v.travelFacilityYears.value)
+      : undefined;
+    const facility =
+      isPermanent && entered && (!fiveYears || entered <= fiveYears)
+        ? entered
+        : fiveYears && addDays(fiveYears, -1);
+    const to = isReplaced ? replaced : entered ? undefined : x.to;
+    const row = {
       ...x,
       to,
       replacedBy: isReplaced ? next : undefined,
-      left: undefined,
+      left: undefined as IsoDate | undefined,
+      // The date on that last visa: a 457 or 482 is renewed after it, and a
+      // permanent visa stays in effect.
+      expiry: isPermanent ? undefined : entered,
+      travelUntil: isPermanent && entered ? facility : undefined,
     };
+    if (!facility) return row;
+    // s82(5)–(6): it ends the visa if you are outside Australia when it runs
+    // out without a new visa having started, or when you leave after it.
+    if (
+      !inAustraliaAtEnd(facility) &&
+      (!next || next.from > facility) &&
+      (!x.to || x.to >= facility)
+    )
+      return { ...row, to: facility, replacedBy: undefined };
+    const left = req.trips
+      .map((trip) => trip.departed)
+      .filter((d) => d > facility)
+      .sort()[0];
+    if (left && (!to || left <= to))
+      return { ...row, to: left, replacedBy: undefined, left };
+    return row;
   });
   // Each kind of visa held on a day, and held from before the day (so also
   // while still in Australia when leaving that day).
@@ -329,6 +388,22 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
     '最早日期假设模拟日之后一直在澳（已录入的未来出境除外），签证按录入的起止日。',
     'Projected dates assume you stay in Australia after the simulation date (apart from trips you entered) and that each visa runs for the dates entered.',
   );
+  // What that assumes about the date on the last visa.
+  const expiry = visas.find((x) => x.expiry)?.expiry;
+  const renewal = expiry ? renewedAfter(L, expiry) : '';
+  const travelUntil = visas.find((x) => x.travelUntil)?.travelUntil;
+  const travelFacility = travelUntil
+    ? L(
+        `永久签证的旅行便利到期（${travelUntil}）不影响在澳大利亚境内的永久居民身份，之后仍按持有这份签证推算；到期时在境外，或到期后离境的，按签证从那时起终止（s82(5)–(6)），除非另填了新的永久签证。`,
+        ` The end of your permanent visa’s travel facility (${travelUntil}) does not affect your permanent resident status in Australia, so the visa is taken as still held after it. If you are outside Australia then, or leave after it, the visa is taken to end at that point (s82(5)–(6)) unless you entered a new permanent visa.`,
+      ) +
+      (passed
+        ? L(
+            '签证已被取消或已放弃的不适用。',
+            ' This does not apply if the visa was cancelled or given up.',
+          )
+        : '')
+    : '';
 
   const pathways: AuPathway[] = [];
   const statusOf = (earliest?: IsoDate): AuStatus =>
@@ -500,7 +575,10 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
         current.from >= v.hongKongNewVisaFrom.value
           ? addDays(afterYears(current.from, v.hongKongVisaYears.value), -1)
           : v.hongKongOldVisaUntil.value;
-      const end = current.to && current.to < cap ? current.to : cap;
+      // The stream builds on this very visa, so one renewed after it does not
+      // count (Sch 1 items 1137(4L)(e), 1139(3)(ca)).
+      const to = current.expiry ?? current.to;
+      const end = to && to < cap ? to : cap;
       const holding = (d: IsoDate) => d >= heldDue && end >= d;
       // Usually resident in Australia throughout the years before applying.
       const resident = (d: IsoDate) =>
@@ -777,7 +855,7 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
             '"相关 bridging visa" 指因申请 457、482、186 或 187 而获发、且上一份实质签证是 457／482 的 bridging visa（186.226(1)(d)）。',
             'A "related bridging visa" is one granted for a 457, 482, 186 or 187 application when your last substantive visa was a 457 or 482 (186.226(1)(d)).',
           ),
-          projection,
+          projection + renewal,
         ],
         pendingDetails: ['PD-085'],
       });
@@ -961,7 +1039,7 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
             '出境当天生效的签证视为离境后才生效；在旅行便利期满后离境的当天递交，按离境前递交计。',
             'A visa starting on a departure day is taken to start after you left; applying on the day you leave after the travel facility ends is taken to be before leaving.',
           ),
-          projection,
+          projection + travelFacility,
         ],
       });
     }
@@ -1146,11 +1224,15 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
             '离境时已持永久签证、且新旧永久签证之间没有空档的，在境外换发的新永久签证仍连续算永久居民；旧签证先终止、新签证后获发的，空档当天不算。离境时没有永久签证的，在境外获发的永久签证要等持签入境后才算（s5(1)）。出境当天生效的签证视为离境后才生效。',
             'If you held a permanent visa when you left and the new one granted abroad follows it with no gap, you stay a permanent resident; where the old visa ended before the new one was granted, the day of the gap does not count. If you held none when you left, a permanent visa granted abroad counts only once you enter Australia on it (s5(1)). A visa starting on a departure day is taken to start after you left.',
           ),
-          L(
-            '155 和其他永久签证的旅行便利期不推算：若在其期满后离境，永居可能已终止（s82(5)–(6)），请以签证通知或 VEVO 为准。',
-            'The travel facility of a 155 or other permanent visa is not worked out: leaving after it ends may have ended your permanent visa (s82(5)–(6)), so check your grant notice or VEVO.',
-          ),
-          projection,
+          ...(travelFacility
+            ? []
+            : [
+                L(
+                  '155 和其他永久签证的旅行便利期不推算：若在其期满后离境，永居可能已终止（s82(5)–(6)），请以签证通知或 VEVO 为准。',
+                  'The travel facility of a 155 or other permanent visa is not worked out: leaving after it ends may have ended your permanent visa (s82(5)–(6)), so check your grant notice or VEVO.',
+                ),
+              ]),
+          projection + travelFacility,
         ],
         pendingDetails: example === earliest ? undefined : ['PD-084'],
       });
@@ -1159,13 +1241,26 @@ export function evaluateAustraliaTimeline(req: AuRequest) {
 
   return {
     result: { policyAsOf: au.asOf, pathways },
-    holdsSubstantiveVisaOn: (date: IsoDate) =>
-      visas.some(
-        (visa) =>
+    /**
+     * `entered`: a lodgement day that was entered assumes no renewal. Unknown
+     * after a cancellation (`cancelled`) that may be of the permanent visa
+     * taken as held past its date.
+     */
+    holdsSubstantiveVisaOn: (
+      date: IsoDate,
+      entered: boolean,
+      cancelled: boolean,
+    ) => {
+      const holds = visas.some((visa) => {
+        const to = (entered && visa.expiry) || visa.to;
+        return (
           !BRIDGING.has(visa.subclass) &&
           visa.from <= date &&
-          (!visa.to || date <= visa.to),
-      ),
+          (!to || date <= to)
+        );
+      });
+      return holds && cancelled && passed && date > passed ? undefined : holds;
+    },
     citizenshipResidence: {
       atApplication: permanentAtApplication,
       previousYear:

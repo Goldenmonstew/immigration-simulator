@@ -56,7 +56,7 @@ export const auFormZh = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     '只须满足最后 {permanentMonths} 个月以永久居民身份在澳。曾是公民但在境外出生的，请填写首次入境日，否则最后 {permanentMonths} 个月无法判断。',
   'au.form.visasHint':
-    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。',
+    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。最后一份签证填了将来的到期日的，457、482 在那天之后按按时续期推算（香港类别仍须持有原来那份签证），其他临时签证只算到那天。永久签证可以填旅行便利截止日，也可以留空：它只限制返澳，过了这一天也不影响在澳大利亚境内的永久居民身份。',
   'au.form.visitorApplicationDateHint':
     '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录；没有出境的，点“确认没有记录”。',
   'au.form.visitorWaiverHint':
@@ -718,7 +718,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     'Only the final {permanentMonths} months as a permanent resident in Australia then apply. A former citizen born abroad should enter the first arrival date, or the final {permanentMonths} months cannot be assessed.',
   'au.form.visasHint':
-    'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant.',
+    'Enter Australian visas in date order, including bridging and visitor visas. Exclude special purpose and maritime crew visas. A new substantive visa ends an earlier one. Leave the end date blank if the visa is still in effect or was ended by a later grant. If the last visa has an end date still ahead, a 457 or 482 is taken as renewed on time after it (the Hong Kong streams still need the original visa), and any other temporary visa counts only up to it. For a permanent visa, you can enter the last day of its travel facility or leave it blank: even once passed, it limits coming back, not your permanent resident status in Australia.',
   'au.form.visitorApplicationDateHint':
     'Enter the date you applied for this visitor visa. If you applied on or after {visitorFrom} and held this visa since your last entry, you need an applicable waiver before applying in Australia for another substantive visa. Record your travel history, or choose “Confirm there are none” if you made no trips.',
   'au.form.visitorWaiverHint':

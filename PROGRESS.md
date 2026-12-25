@@ -3378,6 +3378,16 @@
 | 4315 | 西班牙欧盟长期居留：西班牙许可之后又录入了在其他成员国居留的，说明已经搬走，不再假定西班牙许可到期后续期；来西班牙之前的其他成员国居留不受影响 | `packages/engine/src/spain-residence.ts`、`packages/engine/test/spain-residence.test.ts` |
 | 4316 | 极端日期不再出错：到期日填 9999-12-31（当作无期限）等远在 20 年以后的日期时，按到期后续期推算会算出五位数年份而抛错，现在不加续期，与留空结果相同；起始日手误填到很远的年份时，推算范围不跟着拉长（原来要算几秒） | `packages/engine/src/pilot.ts`、`packages/engine/test/renewal.test.ts` |
 | 4317 | 任务 273 报告（逐国不能续期的证件清单、随机对照、基线逐类解释、澳大利亚同类问题） | `docs/tasks/reports/273-pt-es-gr-review.md`、`PROGRESS.md` |
+
+## 2026-12-25 任务 278
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4393 | 澳大利亚也按"最后一份签证到期后按时续期"推算（接任务 273）。模拟日仍有效、后面没有别的签证的 457／482 填了将来的到期日的，186 TRT 在那天之后按按时续期计；永久签证的到期日是旅行便利截止日，在境内不终止，入籍与 RRV 继续算，那天在境外或之后离境的才按签证终止（SRC-069 s 82(5)–(6)），旅行便利为 5 年的几类最多算到批准满 5 年。485、491、494、600、601、651、820、309、过桥签证和其他临时签证仍只算到到期日，依据写在引擎的清单旁；香港类别仍只算原来那份签证。推算日重新核对（s 48、状态机的阻断项）与推算同一口径，填了递交日的配偶签仍看所填到期日。推算说明、签证列表提示、契约文档与来源备注同步 | `packages/engine/src/{australia,australia-full}.ts`、`packages/engine/test/{australia,australia-full,australia-family}.test.ts`、`apps/web/{i18n/countries/australia-form.ts,test/australia-machine.test.ts}`、`docs/{questionnaire-machine,SOURCES}.md`、`PROGRESS.md` |
+| 4394 | 重算基线：澳大利亚与其他国家零差异。只有西班牙入籍小结两处少了后几项里的数字（26、790），来自并入的复审修正分支（小结只列前三项待满足的条件和总数），那边还没有重算 | `apps/web/test/__snapshots__/{compare-snapshot-compat,source-page-links}.test.ts.snap`、`PROGRESS.md` |
+| 4395 | 任务 278 报告（不能续期的签证清单与来源、新旧引擎对照、门禁，永久签证旅行便利已过期的同类问题） | `docs/tasks/reports/278-au-card-expiry.md`、`PROGRESS.md` |
+| 4396 | 澳大利亚永久签证的旅行便利在评估日之前已经到期、人一直在境内的，仍按持有这份签证算（原来当成没有永居，入籍判不满足）。只限录入里最后一份、后面没有别的签证的永久签证：到期日当天在境外的在那天终止，之后离过境的在离境那天终止（SRC-069 s 82(5)–(6)），境外期间不计入；后面另有签证的照录入算。入籍、RRV、s 48 与"已持永久签证"的判断同步，推算说明加一句"签证已被取消或已放弃的不适用"；又答了最近入境后有撤签记录的，s 48 一项改为待确认。签证列表提示改为旅行便利截止日可填可留空，契约与来源备注同步 | `packages/engine/src/{australia,australia-full}.ts`、`packages/engine/test/{australia,australia-full,australia-family}.test.ts`、`apps/web/{i18n/countries/australia-form.ts,test/australia-machine.test.ts}`、`docs/{questionnaire-machine,SOURCES}.md`、`docs/tasks/reports/278-au-card-expiry.md`、`PROGRESS.md` |
+
 ## 2026-12-25 任务 276
 
 | # | 改动描述 | 涉及文件 |
