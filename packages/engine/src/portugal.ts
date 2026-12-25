@@ -8,7 +8,9 @@ import {
   Days,
   HORIZON_YEARS,
   afterYears,
+  cardToRenew,
   firstStart,
+  goldenVisaNote,
   horizonEnd,
   monthSpan,
   renewalNote,
@@ -85,6 +87,11 @@ export interface PtRequest {
   pendingApplication?: IsoDate;
   /** The first temporary residence permit was applied for on this date. */
   residenceApplied?: IsoDate;
+  /**
+   * The golden visa held does not meet its renewal conditions, so projections
+   * take it only to this date, on the card (task 273). Set by the calculator.
+   */
+  goldenVisaEnds?: IsoDate;
   locale?: Locale;
 }
 
@@ -154,18 +161,48 @@ export const ptResidenceRightEnds = (to: IsoDate) =>
     ? v.residenceRightExtendedUntil.value
     : addMonths(to, v.residenceRightMonths.value);
 
+type PermitsOnDate = Pick<
+  PtRequest,
+  'permits' | 'simulationDate' | 'goldenVisaEnds'
+>;
+
 /**
- * The permits with the last temporary card renewed when it ends. Temporary
- * permits are renewable (SRC-123 art. 75 n.º 1, p65), golden visas (art. 90-A
- * n.º 2, p72) and student permits (arts. 91 n.º 2, 92 n.º 2, p73, p76)
- * included. A residence visa is not: it lasts four months and is extended by
- * 90 days at most (art. 58 n.º 2, p57; art. 72 n.º 1 c, p64). Permits without
- * a time limit need no renewal.
+ * Temporary permits are renewable (SRC-123 art. 75 n.º 1, p65), golden visas
+ * (art. 90-A n.º 2, p72) and student permits (arts. 91 n.º 2, 92 n.º 2, p73,
+ * p76) included. A residence visa is not: it lasts four months and is extended
+ * by 90 days at most (art. 58 n.º 2, p57; art. 72 n.º 1 c, p64). Permits
+ * without a time limit need no renewal.
  */
-export const ptWithRenewal = (permits: PtPermit[], on: IsoDate) =>
-  withRenewal(permits, on, (p) =>
-    p.kind === 'visa' ? undefined : TEMPORARY.includes(p.kind),
-  );
+const renewable =
+  ({ goldenVisaEnds }: PermitsOnDate) =>
+  ({ kind }: PtPermit) =>
+    kind === 'visa'
+      ? undefined
+      : TEMPORARY.includes(kind) && !(goldenVisaEnds && kind === 'golden-visa');
+
+/** The permits with the last temporary card renewed when it ends. */
+export const ptWithRenewal = (req: PermitsOnDate) =>
+  withRenewal(req.permits, req.simulationDate, renewable(req));
+
+/**
+ * The golden visa cards, and the one held: each renewal replaces the card
+ * before it, so the latest started by the simulation date, else the first one
+ * to come.
+ */
+function goldenVisas({ permits, simulationDate }: PermitsOnDate) {
+  const cards = permits
+    .filter((p) => p.kind === 'golden-visa' && !p.assumed)
+    .sort((a, b) => (a.from < b.from ? -1 : 1));
+  const held =
+    cards.filter((p) => p.from <= simulationDate).at(-1) ?? cards.at(0);
+  return { cards, held };
+}
+
+/** The golden visa held, when projections take it as renewed. */
+export function ptGoldenVisaToRenew(req: PermitsOnDate) {
+  const card = cardToRenew(req.permits, req.simulationDate, renewable(req));
+  return card === goldenVisas(req).held ? card : undefined;
+}
 
 /** The day the first newer residence title starts. */
 export const ptNextTitle = (
@@ -190,7 +227,7 @@ export function evaluatePortugal(
   const L = textFor(req);
   const sim = req.simulationDate;
   const pending = req.pendingApplication;
-  const permits = ptWithRenewal(req.permits, sim);
+  const permits = ptWithRenewal(req);
   // Free movement: outside the foreigners law (art. 4 n.º 2 a).
   const eu = req.route === 'eu' || req.route === 'eea';
   const longest = Math.max(
@@ -514,6 +551,10 @@ export function evaluatePortugal(
   const residenceProjection =
     projection +
     renewalNote(L, permits) +
+    (req.goldenVisaEnds ||
+    permits.some((p) => p.assumed && p.kind === 'golden-visa')
+      ? goldenVisaNote(L, req.goldenVisaEnds)
+      : '') +
     (permits.some((p) => p.assumed && p.kind === 'study')
       ? L(
           '学习类许可中，实习许可最多续一次，志愿者许可不能续期（Lei 23/2007 art. 93 n.º 2、art. 94 n.º 2），不适用这样的推算。',
@@ -1772,12 +1813,7 @@ export function evaluatePortugal(
       '黄金签证（ARI）的最低停留与续期',
       'Golden visa (ARI): minimum stays and renewal',
     );
-    // Each renewal replaces the card before it: the latest card started by
-    // the simulation date, else the first one to come.
-    const cards = req.permits
-      .filter((p) => p.kind === 'golden-visa' && !p.assumed)
-      .sort((a, b) => (a.from < b.from ? -1 : 1));
-    const current = cards.filter((p) => p.from <= sim).at(-1) ?? cards[0];
+    const { cards, held: current } = goldenVisas(req);
     // From the day permanent residence for investment starts, the temporary
     // golden visa is no longer renewed (DR 84/2007 art. 65-K).
     const ariPermanent = req.permits.find(
@@ -1887,6 +1923,13 @@ export function evaluatePortugal(
           : stays.date === sim
             ? 'MET'
             : 'FUTURE';
+      // The projections above took it as renewed, which it cannot be.
+      if (status === 'NOT_MET' && ptGoldenVisaToRenew(req))
+        return evaluatePortugal(
+          { ...req, goldenVisaEnds: expiry },
+          renewing,
+          asked,
+        );
       // A switch recorded before renewal is possible makes it unnecessary.
       const switchOn = req.permits
         .filter((p) => p.kind === 'ari-permanent')

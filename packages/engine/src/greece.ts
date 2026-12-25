@@ -4,6 +4,7 @@ import { residenceBreaks } from './greece-rules';
 import {
   Days,
   HORIZON_YEARS,
+  goldenVisaNote,
   monthSpan,
   renewalNote,
   withRenewal,
@@ -15,6 +16,7 @@ import type {
   PilotStatus,
 } from './pilot';
 import { textFor } from './rule';
+import type { Lang } from './rule';
 import type { IsoDate, Locale } from './types';
 
 // Greece pilot (phase 18, task 64): long-term residence (Μ1, Migration Code
@@ -55,6 +57,11 @@ export interface GrRequest {
   permits: GrPermit[];
   trips: GrTrip[];
   route: GrNationalityRoute;
+  /**
+   * The golden visa held does not meet its renewal conditions, so projections
+   * take it only to this date, on the card (task 273). Set by the calculator.
+   */
+  goldenVisaEnds?: IsoDate;
   locale?: Locale;
 }
 
@@ -76,8 +83,28 @@ interface NationalityCredit {
  * ν. 5275/2026 άρθ. 30, p34). A national visa stay (Ζ) is not: it lasts as
  * long as its purpose (SRC-086 άρθ. 67, p52).
  */
-export const grWithRenewal = (permits: GrPermit[], on: IsoDate) =>
-  withRenewal(permits, on, (p) => p.kind !== 'temporary');
+export const grWithRenewal = (
+  permits: GrPermit[],
+  on: IsoDate,
+  goldenVisaEnds?: IsoDate,
+) =>
+  withRenewal(
+    permits,
+    on,
+    ({ kind }) =>
+      kind !== 'temporary' && !(goldenVisaEnds && kind === 'investor'),
+  );
+
+/** What projections make of the last of `permits`, as grWithRenewal gave them. */
+export const grRenewalNote = (
+  L: Lang,
+  permits: readonly GrPermit[],
+  goldenVisaEnds?: IsoDate,
+) =>
+  renewalNote(L, permits) +
+  (goldenVisaEnds || permits.some((p) => p.assumed && p.kind === 'investor')
+    ? goldenVisaNote(L, goldenVisaEnds)
+    : '');
 
 export function evaluateGreece(req: GrRequest): GrResult {
   return evaluatePeriods(req);
@@ -98,7 +125,7 @@ function evaluatePeriods(
   const credit = filing?.credit;
   const L = textFor(req);
   const sim = req.simulationDate;
-  const permits = grWithRenewal(req.permits, sim);
+  const permits = grWithRenewal(req.permits, sim, req.goldenVisaEnds);
   const longest = Math.max(...Object.values(v.nationalityYears.value));
   const days = new Days(
     addDays(addYears(sim, -longest), -1),
@@ -193,7 +220,7 @@ function evaluatePeriods(
     L(
       '最早日期假设模拟日之后一直在希腊（已录入的未来出境除外），没有到期日的许可都按时续期。',
       'Projected dates assume you stay in Greece after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
-    ) + renewalNote(L, permits);
+    ) + grRenewalNote(L, permits, req.goldenVisaEnds);
   const hasInvestor = req.permits.some((p) => p.kind === 'investor');
   const pathways: GrPathway[] = [];
 

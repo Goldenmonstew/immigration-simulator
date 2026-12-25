@@ -9,12 +9,12 @@ import type {
   CountryResult,
 } from './country-result';
 import { addDays, addMonths, addYears } from './dates';
-import { HORIZON_YEARS, renewalNote } from './pilot';
+import { HORIZON_YEARS } from './pilot';
 import {
   blueMobilityTiming,
   type GrBlueCardMobility,
 } from './greece-blue-mobility';
-import { grWithRenewal, greeceFilingPeriods } from './greece';
+import { grRenewalNote, grWithRenewal, greeceFilingPeriods } from './greece';
 import { recordedCardExpiry } from './greece-permit-history';
 import type {
   GrPathway,
@@ -872,7 +872,7 @@ function evaluateGreece(
   const req: GrFullRequest = {
     ...input,
     renewed: {
-      permits: permits && grWithRenewal(permits, today),
+      permits: permits && grWithRenewal(permits, today, input.goldenVisaEnds),
       blueCard: blue?.greekBlueCardFrom
         ? grWithRenewal(
             [
@@ -1007,9 +1007,13 @@ function evaluateGreece(
         (id === 'GR-TEN-YEAR' &&
         req.tenYear?.stage === 'initial' &&
         req.tenYear.basis === 'residence'
-          ? [renewalNote(c.L, req.renewed?.permits ?? []).trim()].filter(
-              Boolean,
-            )
+          ? [
+              grRenewalNote(
+                c.L,
+                req.renewed?.permits ?? [],
+                req.goldenVisaEnds,
+              ).trim(),
+            ].filter(Boolean)
           : []),
       ...(summary ? { summary } : {}),
       pendingDetails: [
@@ -1020,6 +1024,21 @@ function evaluateGreece(
       ],
     };
   });
+  // A golden visa whose renewal is not met ends on the date on the card.
+  const renewal = req.renewed?.permits?.find((p) => p.assumed);
+  const held = recordedCardExpiry(input, 'investor');
+  if (
+    renewal?.kind === 'investor' &&
+    held &&
+    renewal.from === addDays(held, 1) &&
+    input.goldenVisa?.stage === 'renewal' &&
+    pathways.some((p) => p.id === 'GR-GOLDEN-VISA' && p.status === 'NOT_MET')
+  )
+    return evaluateGreece(
+      { ...input, goldenVisaEnds: held },
+      assessedOn,
+      investorQuestions,
+    );
   return {
     policyAsOf: policy.asOf,
     columns: [

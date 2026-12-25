@@ -1,10 +1,11 @@
 import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryResult } from './country-result';
-import { evaluatePortugal } from './portugal';
+import { evaluatePortugal, ptGoldenVisaToRenew } from './portugal';
 import type { PtPermit, PtRequest } from './portugal';
 import {
   cardUnderRenewal,
   fullContext,
+  ptInvestmentProcedure,
   ptLapsedCard,
   ptRenewedLate,
   time,
@@ -79,6 +80,16 @@ export function evaluatePortugalFull(request: PtFullRequest): CountryResult {
       )[2]
     : longTerm;
   const permanentPath = permanentResidence(ctx, permanent);
+  const investmentPath = investmentResidence(ctx, investment, permanentPath);
+  // The time results know only the dates and stays of a golden visa. Once any
+  // condition for renewing it is not met, they stop at the date on the card.
+  const goldenVisa = ptGoldenVisaToRenew(request);
+  if (
+    goldenVisa &&
+    investmentPath.status === 'NOT_MET' &&
+    ptInvestmentProcedure(request).operation === 'renew'
+  )
+    return evaluatePortugalFull({ ...request, goldenVisaEnds: goldenVisa.to });
   return {
     policyAsOf: portugalFull2026_11.asOf,
     columns: [
@@ -89,7 +100,7 @@ export function evaluatePortugalFull(request: PtFullRequest): CountryResult {
           naturalisation(ctx, nationality),
           permanentPath,
           longTermResidence(ctx, longTermTime),
-          investmentResidence(ctx, investment, permanentPath),
+          investmentPath,
           ordinaryRenewal(ctx),
           freeMovementResidence(ctx),
           partnerNationality(ctx),

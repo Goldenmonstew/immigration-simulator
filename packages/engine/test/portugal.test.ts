@@ -1373,6 +1373,66 @@ describe('the date on the last card (task 273)', () => {
     ).toMatchObject({ status: 'NOT_MET', possibleDate: undefined });
   });
 
+  test('a golden visa is renewed only while its own renewal can be met', () => {
+    const permits = [
+      ari('2023-01-10', '2025-01-09'),
+      ari('2025-01-10', '2027-01-09'),
+    ];
+    const abroad = [
+      { departed: '2023-02-01', returned: '2024-12-28' },
+      { departed: '2025-02-01', returned: '2026-12-20' },
+    ];
+    const at = (
+      simulationDate: string,
+      trips: PtRequest['trips'],
+      id: PtPathwayId,
+      locale?: 'en',
+    ) => pathway({ simulationDate, permits, trips, locale }, id);
+    const ends = '黄金签证的续期不满足条件，只算到卡面到期日（2027-01-09）。';
+    // Past the deadline of 2026-12-10, whatever the stays; or short of days.
+    for (const [day, trips] of [
+      ['2026-12-24', abroad],
+      ['2026-12-24', []],
+      ['2026-11-01', [{ departed: '2025-01-12', returned: '2027-01-08' }]],
+    ] as const) {
+      expect(at(day, [...trips], 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
+      for (const id of [
+        'PT-NATURALISATION',
+        'PT-PERMANENT',
+        'PT-EU-LONG-TERM',
+      ] as const) {
+        const p = at(day, [...trips], id);
+        expect(p, id).toMatchObject({
+          status: 'NOT_MET',
+          earliestDate: undefined,
+        });
+        expect(p.assumptions.at(-1)).toContain(ends);
+        expect(p.assumptions.at(-1)).not.toContain('按按时续期推算');
+      }
+    }
+    expect(
+      at('2026-12-24', [], 'PT-PERMANENT', 'en').assumptions.at(-1),
+    ).toContain(
+      'does not meet its renewal conditions, so it counts only to the date on the card (2027-01-09)',
+    );
+    // In time and with the days: renewed, if that is granted.
+    const open = at('2026-11-01', [], 'PT-PERMANENT');
+    expect(open.earliestDate).toBe('2028-01-11');
+    expect(open.assumptions.at(-1)).toContain(
+      '最后一张许可的卡面到期日（2027-01-09）之后按按时续期推算。这以黄金签证续期获准为前提。',
+    );
+    // The next card is on record: the deadline of the one before is no bar.
+    expect(
+      pathway(
+        {
+          simulationDate: '2026-12-24',
+          permits: [...permits, ari('2027-01-10', '2029-01-09')],
+        },
+        'PT-NATURALISATION',
+      ).earliestDate,
+    ).toBe('2033-01-11');
+  });
+
   test('student permits are renewed, traineeships and volunteers noted', () => {
     const p = pathway(
       {

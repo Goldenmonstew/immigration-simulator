@@ -2232,6 +2232,40 @@ describe('D · investment residence', () => {
     ).toContain('no golden visa card');
   });
 
+  test('the years go past the date on the card only while its renewal is not refused (task 273)', () => {
+    const run = (evidence?: PtFullRequest['investment']) => {
+      const request = {
+        simulationDate: '2026-11-01',
+        permits: [
+          { kind: 'golden-visa', from: '2023-01-10', to: '2025-01-09' },
+          { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
+        ],
+        investment: evidence,
+      } satisfies Partial<PtFullRequest>;
+      return {
+        renewal: pathway(D, request).status,
+        years: condition(B, 'B01', request).explanation,
+        assumed: [A, B, C].map((id) => pathway(id, request).assumptions.at(-1)),
+      };
+    };
+    // Still to be confirmed: assumed, if it is granted.
+    const open = run();
+    expect(open.renewal).toBe('UNKNOWN');
+    expect(open.years).toContain('2028-01-11');
+    for (const text of open.assumed)
+      expect(text).toContain(
+        'it is taken as renewed on time. This depends on the renewal of the golden visa being granted.',
+      );
+    // The investment is over: the dates and stays alone would allow it.
+    const ended = run({ maintenance: 'ended' });
+    expect(ended.renewal).toBe('NOT_MET');
+    expect(ended.years).not.toMatch(/2028-01-11|It could be as early/);
+    for (const text of ended.assumed) {
+      expect(text).toContain('only to the date on the card (2027-01-09)');
+      expect(text).not.toContain('taken as renewed');
+    }
+  });
+
   test('legacy old/current dates and official transition outcomes', () => {
     const legacy = {
       kind: 'legacy' as const,

@@ -905,7 +905,7 @@ export function naturalisation(
     const projectionRequest = {
       ...req,
       simulationDate: projectedAt,
-      permits: ptWithRenewal(req.permits, at),
+      permits: ptWithRenewal(req),
     };
     const projected = naturalisation(
       fullContext(projectionRequest),

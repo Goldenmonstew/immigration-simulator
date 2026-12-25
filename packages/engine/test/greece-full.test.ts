@@ -365,6 +365,54 @@ describe('long-term eligibility through the public entry point', () => {
     ).toContain('2026-12-28');
   });
 
+  test('a golden visa is renewed only while its own renewal can be met (task 273)', () => {
+    const run = (
+      goldenVisa: GrFullRequest['goldenVisa'],
+      pathways?: GrFullPathwayId[],
+    ) => {
+      const { columns } = evaluateGreeceFull({
+        ...base,
+        locale: 'en',
+        permits: [{ kind: 'investor', from: '2022-03-01', to: '2027-02-28' }],
+        // Public cover does not suit an investor.
+        insurance: undefined,
+        goldenVisa,
+        tenYear: { stage: 'initial', basis: 'residence' },
+        pathways,
+      });
+      const found = (route: GrFullPathwayId) =>
+        columns[0].pathways.find((p) => p.id === route)!;
+      return {
+        renewal: found('GR-GOLDEN-VISA')?.status,
+        years: found('GR-NATIONALITY').checks.find(
+          (c) => c.id === 'GR-NATIONALITY-TIME',
+        )?.explanation,
+        assumed: (['GR-NATIONALITY', id, 'GR-TEN-YEAR'] as const).map((route) =>
+          found(route).assumptions.at(-1),
+        ),
+      };
+    };
+    // To be confirmed, or not looked at: assumed, if it is granted.
+    for (const open of [
+      run({ stage: 'renewal' }),
+      run(undefined, ['GR-NATIONALITY', id, 'GR-TEN-YEAR']),
+    ]) {
+      expect(open.renewal).not.toBe('NOT_MET');
+      expect(open.years).toContain('2029-03-01');
+      for (const text of open.assumed)
+        expect(text).toContain(
+          'it is taken as renewed on time. This depends on the renewal of the golden visa being granted.',
+        );
+    }
+    const sold = run({ stage: 'renewal', retainsInvestment: false });
+    expect(sold.renewal).toBe('NOT_MET');
+    expect(sold.years).toContain('will not reach 7 years');
+    for (const text of sold.assumed) {
+      expect(text).toContain('only to the date on the card (2027-02-28)');
+      expect(text).not.toContain('taken as renewed');
+    }
+  });
+
   test('Article 43 assesses the final Greek residence independently of the Member State total', () => {
     const blueCardMobility: NonNullable<GrFullRequest['blueCardMobility']> = {
       usedLongTermMobility: true,

@@ -131,6 +131,21 @@ export function renewalNote(L: Lang, titles: readonly DatedTitle[]) {
 }
 
 /**
+ * What projections make of a golden visa, whose renewal is checked on its
+ * own: renewed if that is granted, or ending on `endsOn` when it is not met.
+ */
+export const goldenVisaNote = (L: Lang, endsOn?: IsoDate) =>
+  endsOn
+    ? L(
+        `黄金签证的续期不满足条件，只算到卡面到期日（${endsOn}）。`,
+        ` The golden visa does not meet its renewal conditions, so it counts only to the date on the card (${endsOn}).`,
+      )
+    : L(
+        '这以黄金签证续期获准为前提。',
+        ' This depends on the renewal of the golden visa being granted.',
+      );
+
+/**
  * The `n`th anniversary of `d`; from 29 February, 1 March in a year
  * without one.
  */
