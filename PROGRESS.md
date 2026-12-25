@@ -3377,6 +3377,7 @@
 | 4399 | 黄金签证的续期已判不满足的，不再假设按时续期：葡萄牙过了续期期限、停留天数不够，或希腊、葡萄牙续期一项里别的条件不满足（如投资已不再持有），居留年限只算到卡面到期日，推算说明写明原因。没有判不满足的照旧按续期推算，说明里加一句“这以黄金签证续期获准为前提”。原例（2025-01-10 至 2027-01-09，期限已过）不再给出 2028-01-11 | `packages/engine/src/{pilot,portugal,portugal-full,portugal-full-nationality,greece,greece-full}.ts`、`packages/engine/test/{portugal,portugal-full,greece-full}.test.ts`、`PROGRESS.md` |
 | 4400 | 毕业后找工作或创业用的居留在问卷里没有单独的选项，会填成普通居留而被当成可以续期。葡、西、希假定续期的是普通居留、录入里又有学习类证件的，推算说明补一句。核对原文后三国写法不同：西班牙最长 24 个月、不能延长；葡萄牙最长 1 年，条例写明有雇佣或服务合同才能续期；希腊（Η.11）有效期 1 年，续期须转为工作或创业类许可。年限进参数文件并带来源，日期计算不变 | `packages/policy-data/src/parameters/{portugal,spain,greece}-2026-11.ts`、`packages/engine/src/{portugal,spain,spain-residence,greece}.ts`、`packages/engine/test/{portugal,spain,spain-residence,greece-full}.test.ts`、`docs/SOURCES.md`、`PROGRESS.md` |
 | 4401 | 两处补上推算用的续期假设。葡萄牙只选投资居留、转为永久居留的，假设清单原来是空的，现在写出到期后按续期推算（以续期获准为前提）；马来西亚入籍（归化、公民之妻登记）没有永居、录入的准证年数不够的，说明写清准证到哪天为止、要到期后继续续签才到规定年数，而且只有经部长同意计入才可能满足；录入的准证本身够年数的说法不变 | `packages/engine/src/{portugal-full-investment,malaysia-full-citizenship}.ts`、`packages/engine/test/{portugal-full,malaysia-full}.test.ts`、`PROGRESS.md` |
+| 4402 | 希腊草稿与分享链接：列表类答案根本不是列表的（如 `incomeYears` 为数字）按读不了处理。原来只查列表里的空行，同时选了黄金签证时，打开那一步会抛 `TypeError`；蓝卡的此前成员国居留（`priorMemberPeriods`）有同样问题，一并修正。投资者家属列表照旧回到那一步更正（原有约定） | `apps/web/lib/greece-draft.ts`、`apps/web/test/greece.test.tsx`、`PROGRESS.md` |
 ## 2026-12-25 任务 276
 
 | # | 改动描述 | 涉及文件 |

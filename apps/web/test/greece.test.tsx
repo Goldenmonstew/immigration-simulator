@@ -246,6 +246,17 @@ test('an unfinished draft is refused only for answers that cannot be read (task 
     { trips: ['x'] },
     { passport: { issuedOn: 5 } },
     { nationality: { incomeYears: [null] }, pathways: ['GR-NATIONALITY'] },
+    // Not a list: with a golden visa chosen, its step runs the engine on them.
+    {
+      ...investor,
+      nationality: { incomeYears: 5 },
+      pathways: ['GR-NATIONALITY', 'GR-GOLDEN-VISA'],
+    },
+    {
+      ...investor,
+      blueCardMobility: { priorMemberPeriods: {} },
+      pathways: ['GR-LONG-TERM', 'GR-GOLDEN-VISA'],
+    },
   ]) {
     const draft = unfinished(patch);
     expect(decodeGreeceDraft(draft), JSON.stringify(patch)).toBeUndefined();
