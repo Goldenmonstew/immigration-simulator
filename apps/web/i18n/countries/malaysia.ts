@@ -168,6 +168,7 @@ export const myZh = {
   'my.param.mdecOnly': '只见于 MDEC 费率表',
   'my.param.salaryByCategory': '基本月薪下限',
   'my.param.maxEmploymentYears': '修订后最长雇佣期（同一雇主和类别）',
+  'my.param.maxApprovalYears': '目前每次批准最长',
   'my.param.years': '年数',
   'my.param.category': '类别',
   'my.param.category1': '第 1 类',
@@ -366,6 +367,7 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.param.salaryByCategory': 'Minimum basic monthly salary',
   'my.param.maxEmploymentYears':
     'Longest employment, revised (same employer and category)',
+  'my.param.maxApprovalYears': 'Longest single approval at present',
   'my.param.years': 'Years',
   'my.param.category': 'Category',
   'my.param.category1': 'Category 1',

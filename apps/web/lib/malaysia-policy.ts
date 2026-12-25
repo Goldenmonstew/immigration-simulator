@@ -554,8 +554,9 @@ function displayParameter(
     });
   if (name !== 'employmentPass') return shown(layout);
   // Minimum basic monthly salary by category, revised and before, and the
-  // longest employment under the revised policy.
-  const { revised, previous, maxEmploymentYears } = values.employmentPass.value;
+  // longest employment under the revised policy and per approval.
+  const { revised, previous, maxEmploymentYears, maxApprovalYears } =
+    values.employmentPass.value;
   const categories = ['category1', 'category2', 'category3'] as const;
   return {
     ...shown(layout),
@@ -567,6 +568,10 @@ function displayParameter(
     [label('maxEmploymentYears')]: categories.map((key) => ({
       [label('category')]: label(key),
       [label('years')]: maxEmploymentYears[key],
+    })),
+    [label('maxApprovalYears')]: categories.map((key) => ({
+      [label('category')]: label(key),
+      [label('years')]: maxApprovalYears[key],
     })),
   };
 }

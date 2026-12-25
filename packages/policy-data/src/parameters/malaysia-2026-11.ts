@@ -523,6 +523,8 @@ export const malaysiaFull2026_11 = {
         // category, from the first approval; a change of position does not
         // restart it. One application covers at most `maxPassMonths`.
         maxEmploymentYears: { category1: 10, category2: 10, category3: 5 },
+        // The longest one approval runs under current practice, in years.
+        maxApprovalYears: { category1: 5, category2: 2, category3: 1 },
         minPassMonths: 1,
         maxPassMonths: 60,
         childUnderAge: 18,
@@ -551,6 +553,7 @@ export const malaysiaFull2026_11 = {
           srcId: 'SRC-540',
           locator: 'Ministry of Home Affairs FAQ, Q14 p4, Q27–Q28 p5',
         },
+        { srcId: 'SRC-855', locator: 'FAQ Q39 p13–14' },
       ],
     },
     // Category III under the revised policy: a higher minimum in manufacturing
@@ -581,7 +584,9 @@ export const malaysiaFull2026_11 = {
     // made from this day are not accepted, whenever the application was filed.
     refusedRefund: {
       value: { endsFrom: '2027-01-01' },
-      sources: [{ srcId: 'SRC-852', locator: 'Announcement, 23 November 2026' }],
+      sources: [
+        { srcId: 'SRC-852', locator: 'Announcement, 23 November 2026' },
+      ],
     },
   },
 } satisfies {
