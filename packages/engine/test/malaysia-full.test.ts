@@ -3232,7 +3232,9 @@ describe('long-term passes', () => {
         'zh-CN',
         [
           'Category I 10 年、II 10 年、III 5 年',
-          '上限从首次批准起算，按同一雇主、职位和类别计；换雇主或换类别重新起算',
+          '上限从首次批准起算，按同一雇主和类别计，同一类别内换职位不重新起算（MDEC 的问答写明）',
+          '换雇主重新起算，移民局写从新公司入职日算，MDEC 写从新准证批准日算',
+          '换类别从新类别准证的签发日重新起算',
           '超过上限的延长按国家利益逐案审查',
           '2026-06-01 前已工作的时间算不算在内，官方没有写明（PD-700）',
         ],
@@ -3241,7 +3243,9 @@ describe('long-term passes', () => {
         'en',
         [
           'employment is capped at 10 years in Category I, 10 in Category II and 5 in Category III',
-          'The cap runs from the first approval, for the same employer, position and category. A new employer or category restarts it',
+          'The cap runs from the first approval, for the same employer and category; a change of position within the category does not restart it (stated in MDEC’s FAQ)',
+          'A new employer restarts it, from the start of employment there according to the Immigration Department and from approval of the new pass according to MDEC',
+          'A new category restarts it from the issue date of that pass',
           'extensions beyond it are assessed case by case, based on national interest',
           'No official text says whether time worked before 2026-06-01 counts (PD-700)',
         ],
@@ -3261,6 +3265,10 @@ describe('long-term passes', () => {
       expect(terms.sources).toContainEqual({
         srcId: 'SRC-527',
         locator: 'EP Categories – Changes in Policy p6',
+      });
+      expect(terms.sources).toContainEqual({
+        srcId: 'SRC-855',
+        locator: 'FAQ Q44–Q45 p15, Q47 p15–16',
       });
     }
   });

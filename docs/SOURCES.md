@@ -4166,11 +4166,11 @@ PDF 为对开页，物理 p12 含印刷页 22–23（健康保险，60 岁及以
 
 p3、p4 写 Category II、III 的申请自 2027-01-01 起"Mandatory submission of a succession plan"，没有说怎么交；SRC-851 写明是公司每年申报一次，不是每份申请各交一份（任务 262）。
 
-雇佣期上限（任务 262）是同一雇主、职位和类别的累计上限，不是每次申请的期限：
+雇佣期上限（任务 262）是同一雇主和类别的累计上限，不是每次申请的期限：
 
 - p6 修订后一栏：Category I "Up to 10 years"；II "Up to 10 years"、III "Up to 5 years"，后两类都注 "(with succession plan) effective 1 January 2027"。修订前一栏写的才是每次申请的期限（5 年、2 年、12 个月，"per application"）。
 - p4："Maximum employment duration applies"，"Based on same employer, position and EP category"。同页把 "Effective 1 January 2027" 写在接班计划一栏，所以这一天指接班计划，上限随新政自 2026-06-01 起。
-- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算没有写（PD-700）。
+- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算这里没有写，MDEC 的问答写明不重新起算（SRC-855）。
 - 单次申请仍以 60 个月为限（p3；SRC-540 Q13 p3）。
 - 印证（未登记）：MIDA 2026-08-18 的[文章](https://www.mida.gov.my/accelerating-talent-mobility-strengthening-malaysias-expatriate-framework-for-high-value-investments/)写 Category III "valid for a cumulative maximum of 5 years"。
 
