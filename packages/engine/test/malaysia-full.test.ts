@@ -1177,22 +1177,38 @@ describe('citizenship by naturalisation', () => {
   });
 
   test('a pass still running is renewed on that reading too (task 273)', () => {
-    const at = (to: string) => {
+    const at = (to: string, locale?: 'en') => {
       const p = path('my.cit.naturalisation', {
         ...nat,
+        locale,
         citizenship: { ...nat.citizenship, permanentResidentSince: null },
         passes: [{ kind: 'employment', from: '2020-06-01', to }],
       });
-      const check = p.checks.find((c) => c.id === 'my.cit.residence')!;
-      return [
-        p.timeStatus,
-        check.explanation.includes('只有经部长同意计入准证期间才可能满足'),
-      ];
+      return {
+        time: p.timeStatus,
+        text: p.checks.find((c) => c.id === 'my.cit.residence')!.explanation,
+      };
     };
-    // Ten of twelve years on passes are reached only in 2030.
-    expect(at('2027-05-31')).toEqual(['UNKNOWN', true]);
-    expect(at('2031-05-31')).toEqual(['UNKNOWN', true]);
-    expect(at('2026-10-31')).toEqual(['NOT_MET', false]);
+    const consent = '只有经部长同意计入准证期间才可能满足';
+    // Ten of twelve years on passes are reached only on 2030-06-01.
+    const renewed = at('2027-05-31');
+    expect(renewed.time).toBe('UNKNOWN');
+    expect(renewed.text).toContain(
+      `录入的准证到 2027-05-31 为止，年数不够，要到期后继续续签才到规定年数，而且${consent}。`,
+    );
+    expect(at('2027-05-31', 'en').text).toContain(
+      'The passes entered run to 2027-05-31, short of the years required, which would take further renewals after that date. Even then, it could be met later only if the Minister consents',
+    );
+    expect(at('2030-05-30').text).toContain('年数不够');
+    for (const to of ['2030-05-31', '2031-05-31']) {
+      const entered = at(to);
+      expect(entered.time).toBe('UNKNOWN');
+      expect(entered.text).toContain(`按已录入的准证，以后${consent}。`);
+      expect(entered.text).not.toContain('年数不够');
+    }
+    const ended = at('2026-10-31');
+    expect(ended.time).toBe('NOT_MET');
+    expect(ended.text).not.toContain(consent);
   });
 
   test('unanswered absences or passes are not confirmed as none (review113-1 #2, #3)', () => {

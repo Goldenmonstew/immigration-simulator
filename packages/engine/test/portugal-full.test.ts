@@ -2266,6 +2266,37 @@ describe('D · investment residence', () => {
     }
   });
 
+  test('converting names what its date assumes (task 273)', () => {
+    const convert = (patch: Partial<PtFullRequest> = {}) =>
+      pathway(D, {
+        locale: 'zh-CN',
+        simulationDate: '2026-12-24',
+        permits: [
+          { kind: 'golden-visa', from: '2024-03-01', to: '2026-02-28' },
+          { kind: 'golden-visa', from: '2026-03-01', to: '2028-02-29' },
+        ],
+        residence,
+        investment: { operation: 'convert' },
+        ...patch,
+      });
+    expect(convert()).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2029-03-02',
+      assumptions: [
+        expect.stringContaining(
+          '最后一张许可的卡面到期日（2028-02-29）之后按按时续期推算。这以黄金签证续期获准为前提。',
+        ),
+      ],
+    });
+    // Replacing a permanent card gives no date.
+    expect(
+      convert({
+        permits: [{ kind: 'ari-permanent', from: '2024-03-01' }],
+        investment: { operation: 'replace-permanent' },
+      }).assumptions,
+    ).toEqual([]);
+  });
+
   test('legacy old/current dates and official transition outcomes', () => {
     const legacy = {
       kind: 'legacy' as const,

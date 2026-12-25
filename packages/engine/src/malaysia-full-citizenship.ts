@@ -71,6 +71,13 @@ function residence(ctx: MyContext, until: IsoDate) {
     // every long absence (s.20(1)(b), (e)).
     withConsent: union([...pr, ...passes]),
     longTrips: longTrips.length,
+    /** The last day of the passes entered, when they are taken as renewed. */
+    lastPass:
+      renewed &&
+      held
+        .map((p) => p.to)
+        .sort()
+        .at(-1),
   };
 }
 
@@ -116,12 +123,14 @@ function firstDay(
 }
 
 /**
- * The first day from `from` to `to` that `ok` is met on the strict reading;
- * undefined while answers are missing, or when only time the Minister may
- * count (on a pass, or long absences) would meet it on some day; null when
+ * `first`: the first day from `from` to `to` that `ok` is met on the strict
+ * reading; undefined while answers are missing, or when only time the Minister
+ * may count (on a pass, or long absences) would meet it on some day; null when
  * nothing entered ever would. Permanent residence always meets it by `to`
  * (see `horizon`), and without it the strict reading counts nothing. No day
  * before `years` after the first day counted can meet it.
+ * `lastPass`: the last day of the passes entered, when they fall short and
+ * only renewing them after it makes up the years.
  */
 function earliestResidence(
   r: Residence,
@@ -129,23 +138,27 @@ function earliestResidence(
   to: IsoDate,
   years: number,
   ok: (spans: Span[], d: IsoDate) => boolean,
-) {
-  if (!answered(r)) return undefined;
+): { first?: IsoDate | null; lastPass?: IsoDate } {
+  if (!answered(r)) return {};
   const search = (spans: Span[], end: IsoDate) => {
     const after = addYears(spans[0].start, years);
     return firstDay(after > from ? after : from, end, (d) => ok(spans, d));
   };
-  if (r.strict.length) return search(r.strict, to);
-  if (!r.passesKnown) return undefined;
+  if (r.strict.length) return { first: search(r.strict, to) };
+  if (!r.passesKnown) return {};
   const last = r.withConsent[r.withConsent.length - 1];
-  return last && search(r.withConsent, last.end) ? undefined : null;
+  const day = last && search(r.withConsent, last.end);
+  if (!day) return { first: null };
+  return r.lastPass && day > addDays(r.lastPass, 1)
+    ? { lastPass: r.lastPass }
+    : {};
 }
 
 function residenceText(
   ctx: MyContext,
   r: Residence,
   met: boolean | undefined,
-  earliest: IsoDate | null | undefined,
+  { first, lastPass }: ReturnType<typeof earliestResidence>,
 ) {
   const { req, L } = ctx;
   const since = req.citizenship?.permanentResidentSince;
@@ -170,10 +183,16 @@ function residenceText(
           '未填出境记录，无法确认居住是否连续。',
           ' No absences were entered, so continuous residence cannot be confirmed.',
         )) +
-    (met === false && earliest === undefined && answered(r)
-      ? L(
-          '按已录入的准证，以后只有经部长同意计入准证期间才可能满足。',
-          ' On the passes entered, it could be met later only if the Minister consents to counting time on a pass.',
+    (met === false && first === undefined && answered(r)
+      ? (lastPass
+          ? L(
+              `录入的准证到 ${lastPass} 为止，年数不够，要到期后继续续签才到规定年数，而且`,
+              ` The passes entered run to ${lastPass}, short of the years required, which would take further renewals after that date. Even then,`,
+            )
+          : L('按已录入的准证，以后', ' On the passes entered,')) +
+        L(
+          '只有经部长同意计入准证期间才可能满足。',
+          ' it could be met later only if the Minister consents to counting time on a pass.',
         )
       : '') +
     (r.passesKnown
@@ -411,7 +430,8 @@ export function assessNaturalisation(
   const r = residence(ctx, addDays(until, 1));
   const ok = (s: Span[], d: IsoDate) => naturalisationResidence(s, d, n);
   const met = verdict(r, (s) => ok(s, date));
-  const first = earliestResidence(r, start, until, n.residenceYears, ok);
+  const earliest = earliestResidence(r, start, until, n.residenceYears, ok);
+  const { first } = earliest;
   const residenceCheck = check(
     'my.cit.residence',
     L('居住年限', 'Residence period'),
@@ -426,7 +446,7 @@ export function assessNaturalisation(
       `At least ${n.residenceYears} years’ residence in the ${n.windowYears} years before applying, including the ${n.recentMonths} months immediately before.`,
     ) +
       residenceRules(ctx) +
-      residenceText(ctx, r, met, first),
+      residenceText(ctx, r, met, earliest),
     consentPending(r) ? ['PD-413', 'PD-429'] : [],
   );
 
@@ -662,7 +682,8 @@ export function assessWifeRegistration(
   const r = residence(ctx, addDays(until, 1));
   const ok = (s: Span[], d: IsoDate) => wifeResidence(s, d, w.residenceYears);
   const met = verdict(r, (s) => ok(s, date));
-  const first = earliestResidence(r, date, until, w.residenceYears, ok);
+  const earliest = earliestResidence(r, date, until, w.residenceYears, ok);
+  const { first } = earliest;
   const residenceCheck = check(
     'my.cit.residence',
     L('居住年限', 'Residence period'),
@@ -677,7 +698,7 @@ export function assessWifeRegistration(
       `Residence in Malaysia throughout the ${w.residenceYears} years before applying. The Constitution does not require permanent residence first; the registration checklist marks the permanent resident identity card "mandatori", which its note 5 defines as required if the person has held one.`,
     ) +
       residenceRules(ctx) +
-      residenceText(ctx, r, met, first),
+      residenceText(ctx, r, met, earliest),
     consentPending(r) ? ['PD-413', 'PD-418', 'PD-429'] : [],
   );
   const intent = req.citizenship?.intendsToResidePermanently;
