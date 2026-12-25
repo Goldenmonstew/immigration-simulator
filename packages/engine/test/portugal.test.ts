@@ -1474,6 +1474,59 @@ describe('the date on the last card (task 273)', () => {
         ]),
       });
     });
+
+    // Filed, or with AIMA's receipt or payment proof of that day.
+    test.each(['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+      'a renewal filed in time is checked on that day: %s',
+      (date) => {
+        const renewal = (day: string, simulationDate = '2026-12-24') =>
+          pathway(
+            { simulationDate, permits, renewal: { [date]: day } },
+            'PT-GOLDEN-VISA',
+          );
+        for (const day of ['2026-10-11', '2026-12-10']) {
+          const filed = renewal(day);
+          expect(filed.status, day).toBe('MET');
+          expect(filed.checks[0].met).toBe(true);
+          expect(filed.summary).toMatch(
+            new RegExp(`^按所填日期 ${day}，续期已在期限内递交`),
+          );
+        }
+        // After the card has ended too, while AIMA decides.
+        expect(renewal('2026-11-20', '2027-01-20').checks[0].met).toBe(true);
+        // Too early, too late or still to come: the simulation date decides.
+        for (const day of ['2026-10-10', '2026-12-11', '2026-12-25'])
+          expect(renewal(day), day).toMatchObject({
+            status: 'NOT_MET',
+            summary: expect.stringContaining('这一期限已过'),
+          });
+        expect(
+          pathway(
+            {
+              simulationDate: '2026-12-24',
+              permits,
+              renewal: { [date]: '2026-11-20' },
+            },
+            'PT-PERMANENT',
+          ).assumptions.at(-1),
+        ).toContain(renewed + '这以黄金签证续期获准为前提。');
+      },
+    );
+
+    test('filed in time, the days must still be complete by the deadline', () => {
+      const late = pathway(
+        {
+          simulationDate: '2026-12-24',
+          permits,
+          trips: [{ departed: '2025-02-01', returned: '2026-12-20' }],
+          renewal: { filedOn: '2026-11-20' },
+        },
+        'PT-GOLDEN-VISA',
+      );
+      expect(late.status).toBe('NOT_MET');
+      expect(late.checks.map((c) => c.met)).toEqual([true, false]);
+      expect(late.summary).toContain('晚于续期期限 2026-12-10');
+    });
   });
 
   test('student permits are renewed, traineeships and volunteers noted', () => {

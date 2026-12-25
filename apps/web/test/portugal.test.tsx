@@ -2733,6 +2733,62 @@ test('the residence routes ask for the renewal receipt once a temporary card has
   }
 });
 
+test('an investment renewal asks when it was filed, and reads the answer (task 273)', () => {
+  const renewal = (patch: Partial<PortugalDraft> = {}): PortugalDraft => ({
+    ...pt.createDraft(),
+    step: 6,
+    completed: true,
+    simulationDate: '2026-12-24',
+    route: 'other',
+    targets: ['investment'],
+    // Applied for from 2026-10-11 to 2026-12-10.
+    permits: [
+      { kind: 'golden-visa', from: '2023-01-10', to: '2025-01-09' },
+      { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
+    ],
+    trips: [],
+    investment: { operation: 'renew', holder: 'investor' },
+    ...patch,
+  });
+  const asked = (draft: PortugalDraft) =>
+    [...step(draft).matchAll(/id="pt-renewal-(\w+)"/g)]
+      .map(([, name]) => name)
+      .filter((name) => /On$|Accepted$|Through$/.test(name));
+  const filing = ['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'];
+  expect(asked(renewal())).toEqual(filing);
+  // The rest concerns an ordinary renewal.
+  expect(asked(renewal({ targets: ['investment', 'renewal'] }))).toEqual([
+    'filedOn',
+    'lateSubmissionAccepted',
+    'receiptIssuedOn',
+    'receiptExtendedThrough',
+    'paymentProofIssuedOn',
+    'releasedOn',
+  ]);
+  // With the card lapsed, the routes that count years ask for the receipt on
+  // the history step already.
+  const lapsed = renewal({
+    targets: ['permanent', 'investment'],
+    simulationDate: '2027-01-20',
+  });
+  expect(asked({ ...lapsed, step: 1 })).toEqual(['receiptIssuedOn']);
+  expect(asked(lapsed)).toEqual(['filedOn', 'paymentProofIssuedOn']);
+
+  const inTime = (draft: PortugalDraft) =>
+    pathway(draft, 'PT-GOLDEN-VISA').checks.find(
+      ({ id }) => id === 'PT-D07-WINDOW',
+    )!.status;
+  expect(inTime(renewal())).toBe('NOT_MET');
+  for (const name of filing) {
+    const draft = renewal({ renewal: { [name]: '2026-11-20' } });
+    expect(inTime(draft), name).toBe('MET');
+    expect(inTime(decodeDraft(pt, encodeDraft(pt, draft))!), name).toBe('MET');
+  }
+  expect(
+    inTime({ ...lapsed, renewal: { receiptIssuedOn: '2026-11-20' } }),
+  ).toBe('MET');
+});
+
 // Task 264: whether a longer gap between two cards may count depends on the
 // renewal being processed throughout, which nothing else in the form tells.
 test('the residence routes ask about the renewal between two cards only where it left a longer gap', () => {

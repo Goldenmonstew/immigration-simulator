@@ -888,14 +888,17 @@ export const portugalSteps: PortugalStep[] = [
       {
         id: 'renFiling',
         path: ['renewal'],
-        show: has('renewal'),
+        // Renewing a golden visa takes only the dates that show when it was
+        // filed. The history step may have asked for the receipt already.
         fields: [
           date('filedOn', { hint: 'filedOn', filed: true }),
-          bool('lateSubmissionAccepted'),
-          date('receiptIssuedOn'),
-          date('receiptExtendedThrough'),
+          bool('lateSubmissionAccepted', { show: has('renewal') }),
+          date('receiptIssuedOn', {
+            show: (draft, editing) => !asksPendingRenewal(draft, editing),
+          }),
+          date('receiptExtendedThrough', { show: has('renewal') }),
           date('paymentProofIssuedOn', { hint: 'paymentProofIssuedOn' }),
-          date('releasedOn', { hint: 'releasedOn' }),
+          date('releasedOn', { hint: 'releasedOn', show: has('renewal') }),
         ],
       },
       {

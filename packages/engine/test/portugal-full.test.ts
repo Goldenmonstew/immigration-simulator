@@ -2299,6 +2299,40 @@ describe('D · investment residence', () => {
       expect(text).toContain('can no longer be met by the date on the card');
   });
 
+  test('the renewal reads when it was filed (task 273)', () => {
+    const request = {
+      simulationDate: '2026-12-20',
+      permits: [
+        { kind: 'golden-visa' as const, from: '2024-01-23', to: '2026-12-31' },
+      ],
+      residence: resources,
+      investment: {
+        operation: 'renew' as const,
+        holder: 'investor' as const,
+        maintenance: 'maintained' as const,
+        documentsReady: true,
+      },
+      renewal,
+    };
+    // Renewal is applied for by 2026-12-01.
+    statuses(D, request, { 'D07-WINDOW': 'NOT_MET', 'D07-STAY': 'MET' });
+    expect(pathway(D, request).status).toBe('NOT_MET');
+    for (const filed of [
+      { filedOn: '2026-11-10' },
+      { receiptIssuedOn: '2026-11-10' },
+      { paymentProofIssuedOn: '2026-11-10' },
+      // A receipt that came later does not undo the filing.
+      { filedOn: '2026-11-10', receiptIssuedOn: '2026-12-15' },
+    ]) {
+      const answered = { ...request, renewal: { ...renewal, ...filed } };
+      statuses(D, answered, { 'D07-WINDOW': 'MET', 'D07-STAY': 'MET' });
+      expect(pathway(D, answered).status).toBe('MET');
+      expect(condition(D, 'D07-WINDOW', answered).explanation).toMatch(
+        /^By the date you entered \(2026-11-10\), the renewal was filed within its period/,
+      );
+    }
+  });
+
   test('converting names what its date assumes (task 273)', () => {
     const convert = (patch: Partial<PtFullRequest> = {}) =>
       pathway(D, {

@@ -89,6 +89,15 @@ export interface PtRequest {
   /** The first temporary residence permit was applied for on this date. */
   residenceApplied?: IsoDate;
   /**
+   * Dates that show when the renewal of the card held was filed: the filing
+   * itself, AIMA's receipt or its payment proof.
+   */
+  renewal?: {
+    filedOn?: IsoDate;
+    receiptIssuedOn?: IsoDate;
+    paymentProofIssuedOn?: IsoDate;
+  };
+  /**
    * Set by the calculator: why the golden visa held cannot be renewed as
    * things stand.
    */
@@ -1926,10 +1935,18 @@ export function evaluatePortugal(
           date: short ? undefined : later(opens, pending?.date ?? sim),
         };
       })();
+      // A renewal filed in time is checked on that day, and is not past the
+      // deadline later on.
+      const { filedOn, receiptIssuedOn, paymentProofIssuedOn } =
+        req.renewal ?? {};
+      const filed = [filedOn, receiptIssuedOn, paymentProofIssuedOn].find(
+        (d) => d && d >= opens && d <= deadline && d <= sim,
+      );
+      const passed = !filed && sim > deadline;
       // Stays met only after the renewal deadline: not met.
       const late = !!stays.pending && stays.pending.date > deadline;
       const status: PilotStatus =
-        stays.short || sim > deadline || late
+        stays.short || passed || late
           ? 'NOT_MET'
           : stays.date === sim
             ? 'MET'
@@ -2001,15 +2018,20 @@ export function evaluatePortugal(
                     ? sim
                     : undefined,
               summary:
-                (sim > deadline
+                (filed
                   ? L(
-                      `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
-                      `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+                      `按所填日期 ${filed}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                      `By the date you entered (${filed}), the renewal was filed within its period (${opens} to ${deadline}; the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
                     )
-                  : L(
-                      `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
-                      `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
-                    )) +
+                  : passed
+                    ? L(
+                        `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
+                        `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+                      )
+                    : L(
+                        `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                        `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+                      )) +
                 (stays.short
                   ? L(
                       `最低停留不足：${shortText(stays.short)}，续期可能被拒。`,
@@ -2031,7 +2053,7 @@ export function evaluatePortugal(
                     `在续期期间内（${opens} 至 ${deadline}）`,
                     `Within the renewal period (${opens} to ${deadline})`,
                   ),
-                  met: sim >= opens && sim <= deadline,
+                  met: !!filed || (sim >= opens && sim <= deadline),
                   sources: [
                     ...v.renewalDeadlineDays.sources,
                     ...v.renewalWindowDays.sources,
