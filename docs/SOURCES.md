@@ -4170,7 +4170,7 @@ p3、p4 写 Category II、III 的申请自 2027-01-01 起"Mandatory submission o
 
 - p6 修订后一栏：Category I "Up to 10 years"；II "Up to 10 years"、III "Up to 5 years"，后两类都注 "(with succession plan) effective 1 January 2027"。修订前一栏写的才是每次申请的期限（5 年、2 年、12 个月，"per application"）。
 - p4："Maximum employment duration applies"，"Based on same employer, position and EP category"。同页把 "Effective 1 January 2027" 写在接班计划一栏，所以这一天指接班计划，上限随新政自 2026-06-01 起。
-- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算这里没有写，MDEC 的问答写明不重新起算（SRC-855）。
+- p5："Employment duration commences from the first EP approval"；换雇主从新公司入职日、换类别从新准证签发日重新起算。换职位怎么算这里没有写；p4 把职位列为计算口径，MDEC 的问答写不重新起算（SRC-855），两处写法不同（PD-700）。
 - 单次申请仍以 60 个月为限（p3；SRC-540 Q13 p3）。
 - 印证（未登记）：MIDA 2026-08-18 的[文章](https://www.mida.gov.my/accelerating-talent-mobility-strengthening-malaysias-expatriate-framework-for-high-value-investments/)写 Category III "valid for a cumulative maximum of 5 years"。
 
@@ -4339,7 +4339,7 @@ PDF 共 17 页，物理第 5 页与印刷页码相同。第 5 页及注 29 援�
 常见问题第 1 版共 17 页，页码为物理页，与印刷页码相同（任务 275）。MDEC 是它主管公司的审批机构；其他公司看 ESD 的册子与问答（SRC-527、SRC-540）。
 
 - **GBS 母语岗位的过渡**：公告与 Q49（p16）、Q50（p17）写，Global Business Services（GBS）行业、要求母语或接近母语水平的 Category III 岗位，"can continue to be assessed under the existing salary requirements until 1 June 2027"，须经 MDEC 评估核实。旧要求是 RM3,000 至 4,999（SRC-527 p6）。没有写含不含 2027-06-01 当天，也没有写看递交日还是审理日（PD-723）。Q29（p10）：公司要证明属 GBS 行业（如 GBS Malaysia、CCAM 的会员资格或 MDEC 认可的其他文件），并说明岗位为什么需要母语水平。
-- **雇佣期上限**：Q36、Q37（p13）按类别计，跟着雇主，不跟着个人。Q42（p14）、Q47（pp15–16）：同一雇主、同一类别内换职位不重新起算，从原来的批准日接着算；SRC-527 p4 把职位也列为计算口径，以这里的说明为准。Q41（p14）、Q45（p15）：换类别从新类别准证签发日起算。Q44（p15）：换雇主从新准证批准日起算；ESD 写的是从新公司入职日起算（SRC-527 p5、SRC-540 Q12）。Q40（p14）：到了上限，一般不能再以同一类别续签。Q38（p13）只写新办法自 2026-06-01 起生效，没有写此前的时间算不算（PD-700）。
+- **雇佣期上限**：Q36、Q37（p13）按类别计，跟着雇主，不跟着个人。Q42（p14）、Q47（pp15–16）：同一雇主、同一类别内换职位不重新起算，从原来的批准日接着算；移民局较晚的册子 p4 把职位也列为计算口径，两处写法不同（SRC-527，PD-700）。Q41（p14）、Q45（p15）：换类别从新类别准证签发日起算。Q44（p15）：换雇主从新准证批准日起算；ESD 写的是从新公司入职日起算（SRC-527 p5、SRC-540 Q12）。Q40（p14）：到了上限，一般不能再以同一类别续签。Q38（p13）只写新办法自 2026-06-01 起生效，没有写此前的时间算不算（PD-700）。
 - **每次批准的期限**：Q39（p13）写仍按现行做法，Category I 最长 5 年、II 2 年、III 1 年。ESD 问答 Q13（p3）写每次最多可申请 60 个月。
 - **家属**：Q8（p5）写旧政策下 "EP Category III holders under non-MD companies" 不能带家属，只说没有 Malaysia Digital（MD）资格的公司；ESD 问答 Q20（p4）没有分公司。
 - Q1（p3）的 Category III 只写 RM5,000 至 9,999，没有提制造业与 MRS 的 RM7,000（SRC-540 Q10）。

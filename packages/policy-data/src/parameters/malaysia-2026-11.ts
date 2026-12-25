@@ -520,8 +520,9 @@ export const malaysiaFull2026_11 = {
         revised: { category1: 20_000, category2: 10_000, category3: 5_000 },
         previous: { category1: 10_000, category2: 5_000, category3: 3_000 },
         // The revised policy's cap on employment, in years: same employer and
-        // category, from the first approval; a change of position does not
-        // restart it. One application covers at most `maxPassMonths`.
+        // category, from the first approval; whether a change of position
+        // restarts it is stated in two ways (PD-700). One application covers
+        // at most `maxPassMonths`.
         maxEmploymentYears: { category1: 10, category2: 10, category3: 5 },
         // The longest one approval runs under current practice, in years.
         maxApprovalYears: { category1: 5, category2: 2, category3: 1 },

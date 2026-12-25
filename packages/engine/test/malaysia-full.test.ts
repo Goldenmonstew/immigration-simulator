@@ -3255,7 +3255,8 @@ describe('long-term passes', () => {
         'zh-CN',
         [
           'Category I 10 年、II 10 年、III 5 年',
-          '上限从首次批准起算，按同一雇主和类别计，同一类别内换职位不重新起算（MDEC 的问答写明）',
+          '上限从首次批准起算，按同一雇主和类别计',
+          '同一类别内换职位要不要重新起算，两处写法不同（PD-700）：移民局的册子写按同一雇主、职位和类别计，MDEC 的问答写不重新起算',
           '换雇主重新起算，移民局写从新公司入职日算，MDEC 写从新准证批准日算',
           '换类别从新类别准证的签发日重新起算',
           '超过上限的延长按国家利益逐案审查',
@@ -3266,7 +3267,8 @@ describe('long-term passes', () => {
         'en',
         [
           'employment is capped at 10 years in Category I, 10 in Category II and 5 in Category III',
-          'The cap runs from the first approval, for the same employer and category; a change of position within the category does not restart it (stated in MDEC’s FAQ)',
+          'The cap runs from the first approval, for the same employer and category',
+          'Whether a change of position within the category restarts it is stated in two ways (PD-700): the Immigration Department’s booklet counts the same employer, position and category, while MDEC’s FAQ says it does not restart',
           'A new employer restarts it, from the start of employment there according to the Immigration Department and from approval of the new pass according to MDEC',
           'A new category restarts it from the issue date of that pass',
           'extensions beyond it are assessed case by case, based on national interest',

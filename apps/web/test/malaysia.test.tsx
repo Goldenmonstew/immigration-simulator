@@ -2220,6 +2220,12 @@ test.each(['zh-CN', 'en'] as const)(
         ],
       },
     );
+    // Whether a new position restarts the cap is not settled (PD-700).
+    expect(t('my.param.maxEmploymentYears', locale)).toContain(
+      locale === 'en'
+        ? 'sources differ on a change of position'
+        : '换职位怎么算，官方写法不一',
+    );
     const html = render(<MalaysiaPolicyPage />, locale);
     expect(html).toContain(t('my.policy.pageTitle', locale));
     expect(html).toContain('data-source="SRC-500"');
