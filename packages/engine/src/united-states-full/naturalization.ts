@@ -531,8 +531,8 @@ export function naturalizationChecks(
         party === undefined &&
         partyBars(request, date)
         ? [
-            `请确认有没有适用的例外（8 CFR 313.3）：没有的，现党员和递交前 ${v.party.value.naturalizationYears} 年内退党的都不能入籍；例外是依法强制或为获取生活必需的，还要确认有没有任过党内职务。`,
-            `Confirm whether an exception applies (8 CFR 313.3): without one, current members and anyone who left in the ${v.party.value.naturalizationYears} years before filing cannot naturalize; for membership required by law or for necessities of life, also confirm whether you held a party position.`,
+            `请确认有没有适用的例外（8 CFR 313.3）：没有的，现党员和递交前 ${v.party.value.naturalizationYears} 年内退党的都不能入籍；例外是依法律自动成为党员或为获取生活必需的，还要确认有没有任过党内职务。`,
+            `Confirm whether an exception applies (8 CFR 313.3): without one, current members and anyone who left in the ${v.party.value.naturalizationYears} years before filing cannot naturalize; for membership by operation of law or for necessities of life, also confirm whether you held a party position.`,
           ]
         : undefined,
     ),

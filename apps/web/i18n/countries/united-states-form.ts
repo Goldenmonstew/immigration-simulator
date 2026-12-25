@@ -1506,8 +1506,8 @@ const messages = {
   ],
   // SRC-294, 8 CFR 313.3(c)(2), which is for naturalization only.
   'us.hint.partyException': [
-    '“依法强制”和“为获取生活必需”两项，对曾任党内职务、或了解并认同其主张的人不适用（8 CFR 313.3(c)(2)）。',
-    '“Required by law” and “For necessities of life” do not apply if you held a party position, or were aware of and believed in the party’s doctrines (8 CFR 313.3(c)(2)).',
+    '“依法律自动成为党员”和“为获取生活必需”两项，对曾任党内职务、或了解并认同其主张的人不适用（8 CFR 313.3(c)(2)）。',
+    '“By operation of law” and “For necessities of life” do not apply if you held a party position, or were aware of and believed in the party’s doctrines (8 CFR 313.3(c)(2)).',
   ],
   'us.hint.selectiveService': [
     `年满 ${selective.startAge} 岁、未满 ${selective.endAge} 岁时住在美国的男性须登记，明知须登记而故意不登记会影响入籍。${selective.automaticFrom} 起改为自动登记。选“无须登记”的情形：女性；这段年龄没有住在美国；这段年龄在美国期间一直持有效的非移民身份。`,
@@ -1866,7 +1866,7 @@ const messages = {
   'us.option.former': ['曾是党员', 'Former member'],
   'us.option.involuntary': ['非自愿', 'Involuntary'],
   'us.option.unknowing': ['不知情', 'Without knowledge'],
-  'us.option.law': ['依法强制', 'Required by law'],
+  'us.option.law': ['依法律自动成为党员', 'By operation of law'],
   'us.option.necessities': ['为获取生活必需', 'For necessities of life'],
   'us.option.unclassified': ['尚未分类', 'Not yet classified'],
   'us.option.clear': ['无问题', 'Clear'],
