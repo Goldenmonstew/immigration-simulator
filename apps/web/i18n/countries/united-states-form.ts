@@ -1470,8 +1470,8 @@ const messages = {
     'Add a row for each time you left the United States after becoming a permanent resident, or while your I-485 is pending.',
   ],
   'us.hint.stateResidenceFrom': [
-    '入籍须在递交前在该州或 USCIS 辖区住满规定时间。提前递交的，可以到面谈前住满。',
-    'Naturalization requires a minimum period in the state or USCIS district before filing. If you file early, the period can be completed by the interview.',
+    '入籍须在递交前在该州或 USCIS 辖区住满规定时间。提前递交的，法规允许到面谈前住满，但 N-400 填表说明要求递交时就住满，没住满可能被退件。',
+    'Naturalization requires a minimum period in the state or USCIS district before filing. If you file early, the regulations let you complete it by the interview, but the Form N-400 instructions require it when you file and an application without it may be rejected.',
   ],
   'us.hint.livedTogetherRequiredPeriod': [
     '按预计递交日往前数。婚后一直同住、只是年数还没满的，选“已确认符合”，年数由结婚日期计算。',

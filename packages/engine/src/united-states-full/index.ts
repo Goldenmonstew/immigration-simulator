@@ -474,8 +474,8 @@ function districtCheck(
       'PD-096',
       early && complete
         ? [
-            `符合提前递交规则时，按面谈前 ${months} 个日历月核对辖区居住。若持续居住，最早于 ${complete} 住满，面谈日须另行确认。`,
-            `For eligible early filing, verify ${months} calendar months of district residence before the examination. Continued residence reaches the minimum on ${complete}; confirm the examination date.`,
+            `法规允许提前递交的人到面谈前才住满 ${months} 个日历月（最早 ${complete} 住满），但 N-400 填表说明要求递交时就住满，否则会被退件或拒批。想稳妥，等到 ${complete} 再递交；面谈日须另行确认。`,
+            `The regulations let early filers complete the ${months} calendar months by the examination (on ${complete} at the earliest), but the Form N-400 instructions require them when you file, or the application will be rejected or denied. To be safe, file from ${complete}; confirm the examination date separately.`,
           ]
         : complete
           ? [

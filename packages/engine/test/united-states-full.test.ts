@@ -1,3 +1,4 @@
+import { addMonths } from '../src/dates';
 import { describe, expect, test } from 'vitest';
 import {
   entrySuspensionDate,
@@ -3340,11 +3341,25 @@ describe('review86-3 regressions', () => {
         approvalStatus: 'UNKNOWN',
       });
       expect(path(moved).approvalEarliestDate).toBeUndefined();
-      expect(condition(moved, 'C14-DISTRICT')).toMatchObject({
+      const district = condition(moved, 'C14-DISTRICT')!;
+      expect(district).toMatchObject({
         filingStatus: 'MET',
         status: 'UNKNOWN',
         pendingDetails: ['PD-096'],
       });
+      // The form instructions ask for the 3 months when filing, so the result
+      // also gives the day they are complete.
+      const complete = addMonths(moved.stateResidenceFrom!, 3);
+      expect(district.explanation).toContain(
+        'the Form N-400 instructions require them when you file',
+      );
+      expect(district.explanation).toContain(`file from ${complete}`);
+      expect(district.sources).toContainEqual(
+        expect.objectContaining({
+          srcId: 'SRC-082',
+          locator: 'N-400 Instructions p3, Early Filing',
+        }),
+      );
       const withInterview = (interviewOn: string) =>
         path({
           ...moved,

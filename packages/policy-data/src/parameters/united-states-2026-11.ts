@@ -327,6 +327,12 @@ export const unitedStatesFullSources = {
     source('SRC-080', '8 CFR 316.5(b)(1)(i)'),
     source('SRC-080', '8 CFR 334.2(b)'),
     pm('SRC-081', 12, 'D', 6, '(D)'),
+    // Stricter than the regulations on what must be met when filing early.
+    source(
+      'SRC-082',
+      'N-400 Instructions p3, Early Filing',
+      'https://www.uscis.gov/sites/default/files/document/forms/n-400instr.pdf#page=3',
+    ),
   ],
   marriage: [usc('SRC-079', '1186a', '(a), (d)'), pm('SRC-297', 6, 'I', 2)],
   marriageWaiver: [
