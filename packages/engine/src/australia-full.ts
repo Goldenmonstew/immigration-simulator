@@ -311,7 +311,7 @@ const section48Classes = {
 function section48Checks(
   id: AuFullPathId,
   r: AuFullRequest,
-  holdsSubstantiveVisaOn?: (date: IsoDate) => boolean,
+  holdsSubstantiveVisaOn?: (date: IsoDate, entered: boolean) => boolean,
 ): CountryCheck[] {
   if (id === 'AU-CITIZENSHIP') return [];
   const partner = id === 'AU-PARTNER';
@@ -336,7 +336,7 @@ function section48Checks(
       ? true
       : partnerStatus === 'schedule-3-satisfied'
         ? false
-        : (holdsSubstantiveVisaOn?.(lodged) ??
+        : (holdsSubstantiveVisaOn?.(lodged, partner) ??
           (id === 'AU-RRV' && r.rrv?.status === 'current-pr'
             ? true
             : undefined));
@@ -781,7 +781,8 @@ function assess(
   let pilots: PilotPathway[] = [];
   let citizenshipPilot: PilotPathway | undefined;
   let citizenshipResidence: AuCitizenshipResidence | undefined;
-  let holdsSubstantiveVisaOn: ((date: IsoDate) => boolean) | undefined;
+  let holdsSubstantiveVisaOn:
+    ((date: IsoDate, entered: boolean) => boolean) | undefined;
   if (
     ids.some(
       (id) => timeFields[id] || id === 'AU-RRV' || id === 'AU-CITIZENSHIP',
@@ -812,7 +813,7 @@ function assess(
             : (r.regional?.hongKongOnlySince ?? r.hongKong?.regionalSince),
       },
     };
-    const timeline = evaluateAustraliaTimeline(base);
+    const timeline = evaluateAustraliaTimeline(base, answerDate);
     if (r.visas) holdsSubstantiveVisaOn = timeline.holdsSubstantiveVisaOn;
     pilots = timeline.result.pathways;
     if (ids.includes('AU-CITIZENSHIP')) {
@@ -822,7 +823,7 @@ function assess(
           : base;
       const scv = citizenshipTimeRequest(r, citizenBase);
       const citizenTimeline =
-        scv === base ? timeline : evaluateAustraliaTimeline(scv);
+        scv === base ? timeline : evaluateAustraliaTimeline(scv, answerDate);
       citizenshipPilot = citizenTimeline.result.pathways.find(
         (p) => p.id === 'AU-CITIZENSHIP',
       );

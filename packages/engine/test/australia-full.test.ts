@@ -1013,6 +1013,27 @@ test.each(['offshore', 'onshore'] as const)(
   },
 );
 
+test('a partner lodgement entered for after the date on the 482 is not assumed to hold it', () => {
+  const request = combinedPartner('onshore');
+  const evidence = (to?: string) =>
+    get('AU-PARTNER', 'AU-PARTNER-s48-documents', {
+      ...request,
+      visas: [{ subclass: '482', from: '2025-06-01', to }],
+      partnerApplication: {
+        ...request.partnerApplication!,
+        lodged: '2027-03-01',
+      },
+      partner: {
+        ...request.partner,
+        onshoreStatus: undefined,
+        section48History: 'qualifying-refusal',
+      },
+    }).status;
+  expect(evidence()).toBe('MET');
+  expect(evidence('2027-03-31')).toBe('MET');
+  expect(evidence('2027-01-31')).toBe('UNKNOWN');
+});
+
 test('820 checks section 48 partner lodgement evidence at the original application only', () => {
   const request = combinedPartner('onshore');
   for (const [requirements, expected] of [
@@ -1263,6 +1284,15 @@ test('TRT projects a confirmed age-exempt worker; an expiring nomination still b
     status: 'FUTURE',
     earliestDate: '2026-11-24',
   });
+  // The date on the 482 passes the day before: renewed on time, it is also a
+  // substantive visa held on the projected day (s 48, task 278).
+  expect(
+    path('AU-186-TRT', {
+      ...r,
+      visas: [{ subclass: '482', from: '2024-11-24', to: date }],
+      section48History: 'qualifying-refusal',
+    }),
+  ).toMatchObject({ status: 'FUTURE', earliestDate: '2026-11-24' });
   const expiring = {
     ...r,
     employer: {

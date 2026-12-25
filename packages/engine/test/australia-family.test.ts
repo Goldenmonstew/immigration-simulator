@@ -553,6 +553,24 @@ describe('citizenship by conferral', () => {
     expect(get(due.checks, 'AU-CIT-pr').status).toBe('MET');
     expect(get(due.checks, 'AU-CIT-time-permanent').status).toBe('MET');
     expect(due).toMatchObject({ status: 'MET', earliestDate: '2027-01-01' });
+    // A travel facility ending the day before changes nothing in Australia, but
+    // ends the visa of someone abroad (task 278).
+    const facility = (trips: AuFullRequest['trips']) =>
+      evaluateAustraliaFull({
+        ...request,
+        visas: [
+          { subclass: '482', from: '2020-01-01' },
+          { subclass: '189', from: '2026-01-01', to: '2026-12-31' },
+        ],
+        trips,
+      }).columns[0].pathways[0];
+    expect(facility([])).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-01-01',
+    });
+    expect(
+      facility([{ departed: '2026-12-20', returned: '2027-01-01' }]),
+    ).toMatchObject({ status: 'NOT_MET' });
     const expired = evaluateAustraliaFull({
       ...request,
       simulationDate: '2027-01-01',
