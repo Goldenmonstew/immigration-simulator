@@ -229,6 +229,20 @@ test('the protection dispute is shown even when another condition already fails 
   expect(has(n, 'ES-N01-TP')).toBe(true);
 });
 
+test('a permit followed by protection is not taken as renewed, however the protection is read (task 273)', () => {
+  const permits = [{ from: '2025-07-01', to: '2027-06-30' }];
+  const last = (rows: EsFullInput['permits']) =>
+    run({ permits: rows, trips: [], residence }, '2026-12-24').map((p) =>
+      p.assumptions.join(),
+    );
+  for (const text of last(permits)) expect(text).toContain('2027-06-30');
+  for (const text of last([
+    ...permits,
+    { from: '2027-07-01', temporaryProtection: true },
+  ]))
+    expect(text).not.toContain('2027-06-30');
+});
+
 test('nationality is assessed normally when counting temporary protection makes no difference', () => {
   const [n] = run(
     {

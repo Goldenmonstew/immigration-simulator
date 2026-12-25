@@ -1,8 +1,19 @@
 import { greece2026_11 as gr } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { residenceBreaks } from './greece-rules';
-import { Days, HORIZON_YEARS, monthSpan } from './pilot';
-import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
+import {
+  Days,
+  HORIZON_YEARS,
+  monthSpan,
+  renewalNote,
+  withRenewal,
+} from './pilot';
+import type {
+  DatedTitle,
+  PilotPathway,
+  PilotResult,
+  PilotStatus,
+} from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
 
@@ -29,11 +40,8 @@ export const GR_NATIONALITY_ROUTES = [
 ] as const;
 export type GrNationalityRoute = (typeof GR_NATIONALITY_ROUTES)[number];
 
-export interface GrPermit {
+export interface GrPermit extends DatedTitle {
   kind: GrPermitKind;
-  from: IsoDate;
-  /** Last day of validity; absent = renewed on time. */
-  to?: IsoDate;
 }
 
 /** Left Greece on `departed`, came back on `returned`. */
@@ -62,6 +70,15 @@ interface NationalityCredit {
   usableFrom: IsoDate;
 }
 
+/**
+ * The permits with the last one renewed when it ends: renewable for as long
+ * again (SRC-086 άρθ. 13 παρ. 1, p20), study while it goes on (SRC-087
+ * ν. 5275/2026 άρθ. 30, p34). A national visa stay (Ζ) is not: it lasts as
+ * long as its purpose (SRC-086 άρθ. 67, p52).
+ */
+export const grWithRenewal = (permits: GrPermit[], on: IsoDate) =>
+  withRenewal(permits, on, (p) => p.kind !== 'temporary');
+
 export function evaluateGreece(req: GrRequest): GrResult {
   return evaluatePeriods(req);
 }
@@ -81,6 +98,7 @@ function evaluatePeriods(
   const credit = filing?.credit;
   const L = textFor(req);
   const sim = req.simulationDate;
+  const permits = grWithRenewal(req.permits, sim);
   const longest = Math.max(...Object.values(v.nationalityYears.value));
   const days = new Days(
     addDays(addYears(sim, -longest), -1),
@@ -92,8 +110,8 @@ function evaluatePeriods(
   ) as Record<GrPermitKind, boolean[]>;
   // A permit without an end date is renewed on time, until a later permit of
   // the same kind (its renewal) replaces it.
-  for (const permit of req.permits) {
-    const next = req.permits
+  for (const permit of permits) {
+    const next = permits
       .filter((p) => p.kind === permit.kind && p.from > permit.from)
       .map((p) => p.from)
       .sort()[0];
@@ -171,10 +189,11 @@ function evaluatePeriods(
   };
   const statusOf = (earliest?: IsoDate): PilotStatus =>
     !earliest ? 'NOT_MET' : earliest === sim ? 'MET' : 'FUTURE';
-  const projection = L(
-    '最早日期假设模拟日之后一直在希腊（已录入的未来出境除外），没有到期日的许可都按时续期。',
-    'Projected dates assume you stay in Greece after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
-  );
+  const projection =
+    L(
+      '最早日期假设模拟日之后一直在希腊（已录入的未来出境除外），没有到期日的许可都按时续期。',
+      'Projected dates assume you stay in Greece after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
+    ) + renewalNote(L, permits);
   const hasInvestor = req.permits.some((p) => p.kind === 'investor');
   const pathways: GrPathway[] = [];
 
@@ -334,7 +353,7 @@ function evaluatePeriods(
     // Each renewal replaces the card before it: the latest card started by
     // the simulation date, else the first one to come.
     const investor = req.permits
-      .filter((p) => p.kind === 'investor')
+      .filter((p) => p.kind === 'investor' && !p.assumed)
       .sort((a, b) => (a.from < b.from ? -1 : 1));
     const current = investor.filter((p) => p.from <= sim).at(-1) ?? investor[0];
     if (!current) {

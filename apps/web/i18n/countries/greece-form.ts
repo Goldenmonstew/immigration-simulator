@@ -81,7 +81,8 @@ export const grFormZh = {
     '按这一天（视为递交日）评估，默认今天。填将来的日期可以看届时的情况。',
   'gr.hint.permits':
     '每张希腊居留许可或国家签证填一行，续期后的新卡另起一行。从未持有可点“确认无此项记录”。',
-  'gr.hint.permitTo': '仍在有效期内或已按时续期可留空。',
+  'gr.hint.permitTo':
+    '填卡上的到期日，仍有效也可留空。最后一张居留许可在到期日之后按按时续期推算，国家签证只算到到期日。',
   'gr.hint.permitIssuedOn': '卡面上的签发日，可能晚于有效期起始日。',
   'gr.hint.trips':
     '每次离开希腊填一行，计划中的出行也可以填。没有离境可点“确认无此项记录”；记不全时请留空，依赖离境的条件会显示为待确认。',
@@ -876,7 +877,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.hint.permits':
     'Add one row per Greek residence permit or national visa, with each renewed card on its own row. If you have never held one, confirm there are none.',
   'gr.hint.permitTo':
-    'Leave blank if it is still valid or was renewed on time.',
+    'Enter the expiry on the card, or leave blank if still valid. Projected dates take the last residence permit as renewed on time after it; a national visa counts only up to its date.',
   'gr.hint.permitIssuedOn':
     'The issue date printed on the card, which can be later than the start of validity.',
   'gr.hint.trips':

@@ -6,6 +6,7 @@ import type {
 } from './country-result';
 import {
   DE_UNLIMITED_KINDS,
+  dePermitToRenew,
   evaluateGermanyTimeline,
   type DeRequest,
   type DePermit,
@@ -611,6 +612,10 @@ function matchDocuments(req: DeFullRequest): {
 export function germanyDocumentPermits(req: DeFullRequest) {
   return matchDocuments(req).req.permits;
 }
+
+/** The permit that projected dates take as renewed on time, if any. */
+export const germanyPermitToRenew = (req: DeFullRequest) =>
+  dePermitToRenew(germanyDocumentPermits(req) ?? [], req.simulationDate);
 
 export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
   const { req, reviews } = matchDocuments(input);

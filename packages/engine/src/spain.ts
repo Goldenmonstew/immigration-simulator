@@ -1,7 +1,18 @@
 import { spain2026_11 as es } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { Days, HORIZON_YEARS, monthSpan } from './pilot';
-import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
+import {
+  Days,
+  HORIZON_YEARS,
+  monthSpan,
+  renewalNote,
+  withRenewal,
+} from './pilot';
+import type {
+  DatedTitle,
+  PilotPathway,
+  PilotResult,
+  PilotStatus,
+} from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
 
@@ -19,10 +30,7 @@ export const ES_NATIONALITY_ROUTES = [
 export type EsNationalityRoute = (typeof ES_NATIONALITY_ROUTES)[number];
 
 /** A residence permit, or a study stay (estancia por estudios). */
-export interface EsPermit {
-  from: IsoDate;
-  /** Absent = still valid and renewed on time. */
-  to?: IsoDate;
+export interface EsPermit extends DatedTitle {
   study?: boolean;
   /** Granted under Decision (EU) 2022/382 (temporary protection for people displaced from Ukraine). */
   temporaryProtection?: boolean;
@@ -52,7 +60,23 @@ const v = es.values;
 
 type Verdict = 'yes' | 'maybe' | 'no';
 
+/**
+ * The permits with the last residence permit renewed when it ends (SRC-083
+ * arts. 64, 71, 80, 86 and 132, pp52, 60, 67, 70, 100). A study stay is not:
+ * it is extended once or twice, a year at most each time (art. 55.5, p46).
+ * Nor is temporary protection, which lasts as long as the Council decides
+ * (SRC-542 Decisión 2026/1912 art. 1, p4).
+ */
+export const esWithRenewal = (permits: EsPermit[], on: IsoDate) =>
+  withRenewal(permits, on, (p) => !p.study && !p.temporaryProtection);
+
 export function evaluateSpain(req: EsRequest): EsResult {
+  const permits = esWithRenewal(req.permits, req.simulationDate);
+  return spainTimeline({ ...req, permits });
+}
+
+/** The same for the permits as given, which the full model renews itself. */
+export function spainTimeline(req: EsRequest): EsResult {
   const L = textFor(req);
   const sim = req.simulationDate;
   const longest = Math.max(...Object.values(v.nationalityYears.value));
@@ -133,10 +157,11 @@ export function evaluateSpain(req: EsRequest): EsResult {
   };
   const statusOf = (earliest?: IsoDate): PilotStatus =>
     !earliest ? 'NOT_MET' : earliest === sim ? 'MET' : 'FUTURE';
-  const projection = L(
-    '最早日期假设模拟日之后一直在西班牙（已录入的未来出境除外），没有到期日的许可都按时续期。',
-    'Projected dates assume you stay in Spain after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
-  );
+  const projection =
+    L(
+      '最早日期假设模拟日之后一直在西班牙（已录入的未来出境除外），没有到期日的许可都按时续期。',
+      'Projected dates assume you stay in Spain after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
+    ) + renewalNote(L, req.permits);
   const pathways: EsPathway[] = [];
 
   // ---------- Residencia de larga duración nacional (art. 183) ----------

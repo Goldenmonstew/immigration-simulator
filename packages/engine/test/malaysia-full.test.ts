@@ -1174,6 +1174,25 @@ describe('citizenship by naturalisation', () => {
     ]);
   });
 
+  test('a pass still running is renewed on that reading too (task 273)', () => {
+    const at = (to: string) => {
+      const p = path('my.cit.naturalisation', {
+        ...nat,
+        citizenship: { ...nat.citizenship, permanentResidentSince: null },
+        passes: [{ kind: 'employment', from: '2020-06-01', to }],
+      });
+      const check = p.checks.find((c) => c.id === 'my.cit.residence')!;
+      return [
+        p.timeStatus,
+        check.explanation.includes('只有经部长同意计入准证期间才可能满足'),
+      ];
+    };
+    // Ten of twelve years on passes are reached only in 2030.
+    expect(at('2027-05-31')).toEqual(['UNKNOWN', true]);
+    expect(at('2031-05-31')).toEqual(['UNKNOWN', true]);
+    expect(at('2026-10-31')).toEqual(['NOT_MET', false]);
+  });
+
   test('unanswered absences or passes are not confirmed as none (review113-1 #2, #3)', () => {
     // #2: residence is only met once absences are answered, even as none.
     const noTrips = { ...nat, trips: undefined };

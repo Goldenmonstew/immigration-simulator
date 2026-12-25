@@ -2728,11 +2728,19 @@ test('review151-1: an old leap-day link includes all 101 days absent in both col
   };
   const { result } = readPageResult(ie, 'en', encodeDraft(ie, draft));
   const [law, bill] = result!.columns.map(({ pathways }) => pathways[0]);
-  // Current-law verdict and check observed on origin/main for this link.
-  expect(law.status).toBe('NOT_MET');
-  expect(law.earliestDate).toBeUndefined();
+  // Check observed on origin/main for this link. The card ends that day and
+  // is taken as renewed: 70 days or fewer are left in the year or two before
+  // filing from these dates (task 273).
+  expect(law.status).toBe('UNKNOWN');
+  expect([law.timeStatus, law.timeEarliestDate]).toEqual([
+    'FUTURE',
+    '2028-12-21',
+  ]);
   expect(draftCheck(law, 'IE-NAT-ABSENCES')).toBe('NOT_MET');
-  expect(bill.timeStatus).toBe('NOT_MET');
+  expect([bill.timeStatus, bill.timeEarliestDate]).toEqual([
+    'FUTURE',
+    '2029-12-21',
+  ]);
   expect(draftCheck(bill, 'IE-NAT-ABSENCES')).toBe('NOT_MET');
   for (const pathway of [law, bill])
     expect(pathway.checks.find(({ id }) => id === 'IE-NAT-ABSENCES')?.explanation)

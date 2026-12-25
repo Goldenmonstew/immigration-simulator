@@ -119,7 +119,6 @@ describe('residencia de larga duración nacional (art. 183)', () => {
         { simulationDate, permits: [{ from: '2021-12-15', to: '2026-11-20' }] },
         'ES-LONG-TERM',
       ).status;
-    expect(at('2026-11-20')).toBe('NOT_MET');
     expect(at('2026-12-15')).toBe('NOT_MET');
   });
 
@@ -156,14 +155,14 @@ describe('nacionalidad por residencia (art. 22)', () => {
 
   test('the permit must still be valid on the application day', () => {
     // Valid 2016-11-21 to 2026-11-20 only: 10 years end the day before.
-    const p = pathway(
-      {
-        simulationDate: '2026-11-15',
-        permits: [{ from: '2016-11-21', to: '2026-11-20' }],
-      },
-      'ES-NATIONALITY',
-    );
-    expect(p.status).toBe('NOT_MET');
+    const at = (simulationDate: string) =>
+      pathway(
+        { simulationDate, permits: [{ from: '2016-11-21', to: '2026-11-20' }] },
+        'ES-NATIONALITY',
+      );
+    expect(at('2026-11-21').status).toBe('NOT_MET');
+    // While it is, the day after its last day is reached by renewing it.
+    expect(at('2026-11-15').earliestDate).toBe('2026-11-21');
   });
 
   test('a trip leaving the day before applying is an absence', () => {
@@ -204,5 +203,49 @@ describe('nacionalidad por residencia (art. 22)', () => {
       'ES-NATIONALITY',
     );
     expect(p.earliestDate).toBe('2022-03-15');
+  });
+});
+
+describe('the date on the last permit (task 273)', () => {
+  const at = (
+    permits: EsRequest['permits'],
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    (['ES-LONG-TERM', 'ES-NATIONALITY'] as const).map((id) =>
+      pathway(
+        { simulationDate: '2026-12-24', route: 'general', permits, locale },
+        id,
+      ),
+    );
+
+  test('it is when to renew: the projection goes on after it', () => {
+    const permits = [
+      { from: '2023-02-01', to: '2024-01-31' },
+      { from: '2024-02-01', to: '2028-01-31' },
+    ];
+    const [residence, nationality] = at(permits);
+    expect(residence.earliestDate).toBe('2028-02-01');
+    expect(nationality.earliestDate).toBe('2033-02-01');
+    for (const p of [residence, nationality])
+      expect(p.assumptions.at(-1)).toContain(
+        '最后一张许可的卡面到期日（2028-01-31）之后按按时续期推算。',
+      );
+    expect(at(permits, 'en')[0].assumptions.at(-1)).toContain(
+      'After the date on the last card (2028-01-31)',
+    );
+  });
+
+  test.each([
+    ['a study stay', { study: true }],
+    ['temporary protection', { temporaryProtection: true }],
+  ])('%s is not renewed', (_, kind) => {
+    const [residence, nationality] = at([
+      { from: '2024-02-01', to: '2028-01-31', ...kind },
+    ]);
+    expect([residence.status, nationality.status]).toEqual([
+      'NOT_MET',
+      'NOT_MET',
+    ]);
+    expect(residence.assumptions.join()).not.toContain('卡面到期日');
   });
 });

@@ -289,7 +289,13 @@ describe('naturalisation (art. 5)', () => {
     expect(later.checks[0].met).toBeUndefined();
     // Only with the Ζ stay are 7 years ever met: unknown, candidate date.
     const only = pathway(
-      { simulationDate: '2026-11-21', permits: permits('2028-12-31') },
+      {
+        simulationDate: '2026-11-21',
+        permits: [
+          ...permits('2028-12-31'),
+          { kind: 'study', from: '2029-01-01' },
+        ],
+      },
       'GR-NATIONALITY',
     );
     expect(only.status).toBe('UNKNOWN');

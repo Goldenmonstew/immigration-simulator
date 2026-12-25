@@ -115,6 +115,55 @@ describe('Spanish national long-term residence, arts. 183–184', () => {
     ]);
   });
 
+  test.each(['permits', 'periods'] as const)(
+    'the date on the last card is when to renew, in the %s too (task 273)',
+    (record) => {
+      const cards = [
+        { from: '2023-02-01', to: '2024-01-31' },
+        { from: '2024-02-01', to: '2027-01-31' },
+      ];
+      const run = (kind: 'residence' | 'study', locale?: 'en') =>
+        evaluateSpainFull({
+          simulationDate: '2026-12-24',
+          targets: ['L', 'E'],
+          trips: [],
+          locale,
+          residence: {
+            ...ready,
+            insurance: { ...ready.insurance, validFrom: '2023-01-01' },
+            residentInSpain: true,
+            ...(record === 'periods' && {
+              periods: cards.map((card) => ({
+                ...card,
+                territory: 'spain' as const,
+                kind,
+              })),
+            }),
+          },
+          ...(record === 'permits' && {
+            permits: cards.map((card) => ({
+              ...card,
+              study: kind === 'study',
+            })),
+          }),
+        }).columns[0].pathways;
+      for (const p of run('residence')) {
+        expect(p.pathwayCompletionDate).toBe('2028-02-01');
+        expect(p.assumptions.at(-1)).toContain(
+          '最后一张许可的卡面到期日（2027-01-31）之后按按时续期推算。',
+        );
+      }
+      expect(run('residence', 'en')[1].assumptions).toEqual([
+        'After the date on the last card (2027-01-31), it is taken as renewed on time.',
+      ]);
+      // Study stays are extended twice at most (art. 55.5).
+      for (const p of run('study')) {
+        expect(p.pathwayCompletionDate).toBeUndefined();
+        expect(p.assumptions.join()).not.toContain('卡面到期日');
+      }
+    },
+  );
+
   test('a child in the primary entry cohort needs enrolment evidence by the residence anniversary', () => {
     const run = (simulationDate: string, primarySchoolStartsOn?: string) =>
       evaluateSpainFull({

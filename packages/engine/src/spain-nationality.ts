@@ -1,7 +1,7 @@
 import { spain2026_11, spainFull2026_11 } from '@uk-immigration/policy-data';
 import type { CefrLevel, SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, fullYears } from './dates';
-import { evaluateSpain } from './spain';
+import { spainTimeline } from './spain';
 import type { EsPathway, EsTrip } from './spain';
 import type { CountryCheck, CountryPathway } from './country-result';
 import type { EsFullRequest } from './spain-full';
@@ -308,7 +308,7 @@ function residenceRecord(
     // for the candidate date and retain the trip record for the N01 finding.
     trips: continuityDecided ? [] : trips,
   };
-  const time = evaluateSpain(residenceRequest).pathways[1];
+  const time = spainTimeline(residenceRequest).pathways[1];
   if (n.continuityDecision === false && time.earliestDate) {
     const years = old.nationalityYears.value[req.route];
     const first = time.earliestDate;
@@ -322,7 +322,7 @@ function residenceRecord(
           (d) =>
             d > first &&
             !tripsInResidenceWindow(trips, d, years) &&
-            evaluateSpain({ ...residenceRequest, simulationDate: d })
+            spainTimeline({ ...residenceRequest, simulationDate: d })
               .pathways[1].checks[0].met === true,
         );
       time.status = time.earliestDate ? 'FUTURE' : 'NOT_MET';
@@ -941,7 +941,7 @@ export function nationalityPath(
       const filing = { ...req, simulationDate };
       return assessNationality(
         filing,
-        evaluateSpain(filing).pathways[1],
+        spainTimeline(filing).pathways[1],
         routeConfirmed,
       ).result;
     },

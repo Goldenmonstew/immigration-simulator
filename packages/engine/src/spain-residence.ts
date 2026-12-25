@@ -2,9 +2,16 @@ import { spain2026_11, spainFull2026_11 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { afterYears, HORIZON_YEARS, monthSpan } from './pilot';
+import {
+  afterYears,
+  HORIZON_YEARS,
+  monthSpan,
+  renewalNote,
+  withRenewal,
+} from './pilot';
+import type { DatedTitle } from './pilot';
 import { textFor } from './rule';
-import { evaluateSpain } from './spain';
+import { spainTimeline } from './spain';
 import type { EsPathway, EsTrip } from './spain';
 import type { EsFullInput, EsFullRequest } from './spain-full';
 import {
@@ -219,9 +226,7 @@ type NationalGround =
   | 'public-care'
   | 'protection'
   | 'contribution';
-export interface EsEuPeriod {
-  from: IsoDate;
-  to?: IsoDate;
+export interface EsEuPeriod extends DatedTitle {
   territory: 'spain' | 'other-eu';
   kind:
     | 'residence'
@@ -569,6 +574,26 @@ function absenceVerdict(
   return assess(false) ? true : assess(true) ? undefined : false;
 }
 
+// Spanish permits the law does not renew without a limit: study, volunteering
+// and training stays (SRC-083 art. 55.5, p46), temporary protection (SRC-542)
+// and stays for a temporary purpose only (SRC-331 art. 3.2.e). Waiting for a
+// protection decision is no permit.
+const FIXED_TERM: EsEuPeriod['kind'][] = [
+  'study',
+  'training',
+  'volunteering',
+  'temporary-protection',
+  'temporary-only',
+];
+
+/** The EU history with the last Spanish residence permit renewed, as esWithRenewal. */
+export const esPeriodsWithRenewal = (periods: EsEuPeriod[], on: IsoDate) =>
+  withRenewal(periods, on, (p) =>
+    p.territory !== 'spain' || p.kind === 'asylum-wait'
+      ? undefined
+      : !FIXED_TERM.includes(p.kind),
+  );
+
 function lastExpiry(periods: Period[], day: IsoDate) {
   return periods
     .filter((p) => p.from <= day && p.to && p.to < day)
@@ -787,6 +812,7 @@ export function residencePath(
     req.permits.map((p) => ({
       from: p.from,
       to: p.to,
+      assumed: p.assumed,
       territory: 'spain',
       kind: p.temporaryProtection
         ? 'temporary-protection'
@@ -796,7 +822,11 @@ export function residencePath(
     }));
   const recordCertain = req.timeRecordsComplete !== false;
   const recordsRisk = ['PD-097', 'PD-099', 'PD-285'];
-  let assumptions = isL && recordCertain ? pilot.assumptions : [];
+  let assumptions = !recordCertain
+    ? []
+    : isL
+      ? pilot.assumptions
+      : [renewalNote(L, periods).trim()].filter(Boolean);
   let durationDate: IsoDate | undefined;
   const filingDates: (IsoDate | undefined)[] = [];
   let priorRequired: Answer = true;
@@ -881,7 +911,7 @@ export function residencePath(
     details.push(base);
     const timeChecks =
       end < day || trips.length !== req.trips.length
-        ? evaluateSpain({ ...req, simulationDate: end, trips }).pathways[0]
+        ? spainTimeline({ ...req, simulationDate: end, trips }).pathways[0]
             .checks
         : pilot.checks;
     if (end < day && recordCertain)

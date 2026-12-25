@@ -4,8 +4,16 @@ import {
 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { Days, HORIZON_YEARS, afterYears, monthSpan } from './pilot';
+import {
+  Days,
+  HORIZON_YEARS,
+  afterYears,
+  monthSpan,
+  renewalNote,
+  withRenewal,
+} from './pilot';
 import type {
+  DatedTitle,
   PilotCheck,
   PilotPathway,
   PilotResult,
@@ -53,11 +61,8 @@ export const PT_NATIONALITY_ROUTES = [
 ] as const;
 export type PtNationalityRoute = (typeof PT_NATIONALITY_ROUTES)[number];
 
-export interface PtPermit {
+export interface PtPermit extends DatedTitle {
   kind: PtPermitKind;
-  from: IsoDate;
-  /** Last day of the card; absent = renewed on time. */
-  to?: IsoDate;
 }
 
 /** Left Portugal on `departed`, came back on `returned`. */
@@ -147,6 +152,19 @@ export const ptResidenceRightEnds = (to: IsoDate) =>
     ? v.residenceRightExtendedUntil.value
     : addMonths(to, v.residenceRightMonths.value);
 
+/**
+ * The permits with the last temporary card renewed when it ends. Temporary
+ * permits are renewable (SRC-123 art. 75 n.º 1, p65), golden visas (art. 90-A
+ * n.º 2, p72) and student permits (arts. 91 n.º 2, 92 n.º 2, p73, p76)
+ * included. A residence visa is not: it lasts four months and is extended by
+ * 90 days at most (art. 58 n.º 2, p57; art. 72 n.º 1 c, p64). Permits without
+ * a time limit need no renewal.
+ */
+export const ptWithRenewal = (permits: PtPermit[], on: IsoDate) =>
+  withRenewal(permits, on, (p) =>
+    p.kind === 'visa' ? undefined : TEMPORARY.includes(p.kind),
+  );
+
 /** The day the first newer residence title starts. */
 export const ptNextTitle = (
   permits: PtPermit[],
@@ -170,6 +188,7 @@ export function evaluatePortugal(
   const L = textFor(req);
   const sim = req.simulationDate;
   const pending = req.pendingApplication;
+  const permits = ptWithRenewal(req.permits, sim);
   // Free movement: outside the foreigners law (art. 4 n.º 2 a).
   const eu = req.route === 'eu' || req.route === 'eea';
   const longest = Math.max(
@@ -196,7 +215,7 @@ export function evaluatePortugal(
       permit.kind === 'eu-long-term'
     )
       return end;
-    const next = req.permits
+    const next = permits
       .filter((p) => p.kind === permit.kind && p.from > permit.from)
       .map((p) => p.from)
       .sort()[0];
@@ -217,7 +236,7 @@ export function evaluatePortugal(
   // nationality might count (PD-140).
   const visaGrace = flags();
   const lapses: { from: IsoDate; to: IsoDate; ground: Ground }[] = [];
-  for (const permit of req.permits) {
+  for (const permit of permits) {
     days.mark(byKind[permit.kind], permit.from, lastDay(permit));
     // No cut where a card follows: its own time after it ends runs longer.
     if (permit.kind === 'visa' && permit.to && permit.to >= expiredFrom)
@@ -226,7 +245,7 @@ export function evaluatePortugal(
     const from = addDays(permit.to, 1);
     const kept = renewing.includes(permit) || asked.includes(permit);
     const right = kept ? end : ptResidenceRightEnds(permit.to);
-    const next = ptNextTitle(req.permits, permit);
+    const next = ptNextTitle(permits, permit);
     const until = next ? earlier(addDays(next, -1), right) : right;
     // The first months need no such cut: a newer card's own run past them.
     const to = later(until, addMonths(permit.to, v.residenceRightMonths.value));
@@ -486,6 +505,17 @@ export function evaluatePortugal(
     '最早日期假设模拟日之后一直在葡萄牙（已录入的未来出境除外），没有到期日的许可都按时续期。',
     'Projected dates assume you stay in Portugal after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
   );
+  // Study permits cover traineeships, renewed once at most, and volunteering,
+  // not renewed (SRC-123 art. 93 n.º 2, p76; art. 94 n.º 2, p77).
+  const residenceProjection =
+    projection +
+    renewalNote(L, permits) +
+    (permits.some((p) => p.assumed && p.kind === 'study')
+      ? L(
+          '学习类许可中，实习许可最多续一次，志愿者许可不能续期（Lei 23/2007 art. 93 n.º 2、art. 94 n.º 2），不适用这样的推算。',
+          ' Among study permits, one for a traineeship can be renewed once at most and one for volunteering not at all (Lei 23/2007 art. 93 n.º 2, art. 94 n.º 2), so this does not hold for them.',
+        )
+      : '');
   const notForEu = (id: PtPathwayId, title: string, extra = '') => ({
     id,
     title,
@@ -831,7 +861,7 @@ export function evaluatePortugal(
         `Unbroken residence is counted by the calendar: the start day does not count, and you can apply from the day after the same date ${years} years on (Código Civil art. 279, PD-142). With gaps, the days of each period (without its start day) within ${interval} years are added up, taking the ${interval} years as those ending on the application date (PD-141).`,
       ),
     ];
-    const newAssumptions = [...counting, projection];
+    const newAssumptions = [...counting, residenceProjection];
     const newPending = [
       'PD-140',
       'PD-141',
@@ -1175,7 +1205,7 @@ export function evaluatePortugal(
       const [fewest, most] = monthSpan(v.temporaryAbsenceTotalMonths.value);
       // Checked with trips up to the simulation date; planned trips that
       // would reach a limit later are a forecast.
-      const permits = req.permits
+      const cards = permits
         .filter((p) => TEMPORARY.includes(p.kind))
         .map((p) => {
           const to = lastDay(p);
@@ -1191,7 +1221,7 @@ export function evaluatePortugal(
           const over = !!breach && breach <= sim;
           return { p, absent, breach, over, near: !over && absent >= fewest };
         });
-      const flagged = permits.filter((x) => x.over || x.near);
+      const flagged = cards.filter((x) => x.over || x.near);
       // Whether the general limit applies to the golden visa is unclear.
       const ariUnclear = (p: PtPermit) =>
         p.kind === 'golden-visa'
@@ -1201,7 +1231,7 @@ export function evaluatePortugal(
             }
           : { zh: '', en: '' };
       const worst = flagged.find((x) => x.over) ?? flagged[0];
-      const planned = permits
+      const planned = cards
         .filter((x) => x.breach && x.breach > sim)
         .sort((a, b) => ((a.breach ?? '') < (b.breach ?? '') ? -1 : 1))[0];
       const held = sentences(
@@ -1317,7 +1347,7 @@ export function evaluatePortugal(
             '出境只作注销风险提示（"可以"注销，art. 85 n.º 2），按每张许可的有效期分开计：月数没有换算成天数的规定，介于最少与最多天数之间的待确认；出入境当天按在葡萄牙计；对黄金签证是否适用不明（PD-146）。',
             'Absences are only a cancellation risk (the permit "may" be cancelled, art. 85 n.º 2), counted separately for each permit: months have no day count in the law, so totals between the fewest and most days are uncertain; departure and return days count as days in Portugal; whether this applies to the golden visa is unclear (PD-146).',
           ),
-          projection,
+          residenceProjection,
         ],
         pendingDetails: [
           'PD-142',
@@ -1702,7 +1732,7 @@ export function evaluatePortugal(
             `学习等期间按一半计，按半天精确折算（art. 126 n.º 3，PD-147）；折半使计入期间超过 ${years} 年时，出境上限按整段期间检查。合法居民指持居留证件的人（art. 3 n.º 1 v），居留签证期间不计；许可之间有空档即中断；居留卡到期后仍有居留权的时间不作为满足条件的依据，计入后的日期另列，学习卡到期后的也按一半计（PD-145）。`,
             `Study and similar time counts at half, worked out in half days (art. 126 n.º 3, PD-147); when that makes the counted period longer than ${years} years, the absence limits are checked over all of it. A legal resident holds a residence title (art. 3 n.º 1 v), so time on a residence visa does not count; any gap between permits breaks continuity. Time after a card ends while the right of residence goes on is not relied on, and the date counting it is shown separately, at half after a study card (PD-145).`,
           ),
-          projection,
+          residenceProjection,
         ],
         pendingDetails: [
           'PD-142',
@@ -1723,7 +1753,7 @@ export function evaluatePortugal(
     // Each renewal replaces the card before it: the latest card started by
     // the simulation date, else the first one to come.
     const cards = req.permits
-      .filter((p) => p.kind === 'golden-visa')
+      .filter((p) => p.kind === 'golden-visa' && !p.assumed)
       .sort((a, b) => (a.from < b.from ? -1 : 1));
     const current = cards.filter((p) => p.from <= sim).at(-1) ?? cards[0];
     // From the day permanent residence for investment starts, the temporary

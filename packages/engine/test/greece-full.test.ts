@@ -303,8 +303,15 @@ describe('long-term eligibility through the public entry point', () => {
     expect(
       tooLong.checks.find((x) => x.id === 'LT-TIME-SINGLE-ABSENCE')?.status,
     ).toBe('NOT_MET');
-    expect(tooLong.status).toBe('NOT_MET');
-    expect(tooLong.earliestDate).toBeUndefined();
+    // The card ends today and is taken as renewed on time (task 273): the
+    // five years run from the return, study at half until 2024-11-22.
+    expect(tooLong).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2028-06-14',
+      assumptions: [
+        '最后一张许可的卡面到期日（2026-11-23）之后按按时续期推算。',
+      ],
+    });
     const tooLittle = run({
       ...mobile,
       priorMemberPeriods: [
@@ -314,8 +321,48 @@ describe('long-term eligibility through the public entry point', () => {
     expect(
       tooLittle.checks.find((x) => x.id === 'LT-TIME-RESIDENCE')?.status,
     ).toBe('NOT_MET');
-    expect(tooLittle.status).toBe('NOT_MET');
-    expect(tooLittle.earliestDate).toBeUndefined();
+    // 1,096 half days of study leave 1,279 days on the card.
+    expect(tooLittle).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2028-05-25',
+    });
+  });
+
+  test('the date on the last card is when to renew (task 273)', () => {
+    const cards = (to?: string): GrFullRequest['permits'] => [
+      { kind: 'regular', from: '2023-02-01', to: '2024-01-31' },
+      { kind: 'regular', from: '2024-02-01', to },
+    ];
+    for (const [route, date] of [
+      [id, '2028-02-01'],
+      ['GR-NATIONALITY', '2030-02-01'],
+    ] as const) {
+      const run = (permits: GrFullRequest['permits']) => {
+        const p = path(route, { permits, route: 'general' });
+        return [
+          p.checks.find((x) => x.id === `${route}-TIME`)?.explanation,
+          p.assumptions.at(-1),
+        ];
+      };
+      const [explanation, assumption] = run(cards('2027-01-31'));
+      expect(explanation).toContain(date);
+      expect(explanation).toBe(run(cards())[0]);
+      expect(assumption).toContain(
+        '最后一张许可的卡面到期日（2027-01-31）之后按按时续期推算。',
+      );
+      // A national visa stay is not renewed.
+      expect(
+        run([{ kind: 'temporary', from: '2024-02-01', to: '2027-01-31' }])[1],
+      ).not.toContain('卡面到期日');
+    }
+    // The renewal window still goes by the date on the card.
+    const renewal = path('GR-GOLDEN-VISA', {
+      permits: [{ kind: 'investor', from: '2022-03-01', to: '2027-02-28' }],
+      goldenVisa: { stage: 'renewal' },
+    });
+    expect(
+      renewal.checks.find((x) => x.id === 'GV-TIME-RENEWAL')?.title,
+    ).toContain('2026-12-28');
   });
 
   test('Article 43 assesses the final Greek residence independently of the Member State total', () => {

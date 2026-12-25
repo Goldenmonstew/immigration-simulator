@@ -641,8 +641,9 @@ function tenYearResidence(r: GrFullRequest): boolean | IsoDate | undefined {
   const legacy = r.simulationDate < v.workReformEffective.value;
   if (legacy && r.tenYear?.legacyTenLawfulYears) return true;
   if (r.tenYear?.disputedPermitGap) return undefined;
-  if (!r.permits) return legacy ? r.tenYear?.legacyTenLawfulYears : undefined;
-  const byDate = [...r.permits].sort((a, b) => a.from.localeCompare(b.from));
+  const recorded = r.renewed?.permits ?? r.permits;
+  if (!recorded) return legacy ? r.tenYear?.legacyTenLawfulYears : undefined;
+  const byDate = [...recorded].sort((a, b) => a.from.localeCompare(b.from));
   const periods = byDate.map((p, i) => {
     const next = byDate
       .slice(i + 1)

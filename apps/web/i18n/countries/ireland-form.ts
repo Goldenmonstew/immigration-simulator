@@ -190,8 +190,8 @@ const messages = {
     `Only when assessing Stamp 5, for Stamp 4 under the Temporary Protection Transition Scheme: the date the IRP was registered, not before the grant letter. From ${schemeRegistrationAge} it must be registered within ${schemeRegistrationDays} days of the grant letter; under ${schemeRegistrationAge} it need not be. Stamp 5 goes by the IRP: with this date it counts from it, without it the whole period shows as to be confirmed.`,
   ],
   'ie.hint.permissionTo': [
-    `仍有效可留空。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。${covidFrom} 至 ${covidTo} 年新冠期间卡已到期、靠自动延期留下的，填卡上的到期日即可，延期期间按规则计入入籍。`,
-    `Leave blank if still valid. If a permission was replaced before the expiry printed on its card, enter its actual last day. If your card expired during COVID-19 (${covidFrom} to ${covidTo}) and you stayed on the automatic extensions, enter the expiry on the card: the rules count the extension for naturalisation.`,
+    `填卡上的到期日，仍有效也可留空。最后一项许可在到期日之后按按时续期推算；毕业生 Stamp 1G、学生 Stamp 2、Stamp 1A 与临时保护有期限，只算到到期日。旧许可在卡上到期日之前就被新许可取代的，填实际的最后一天。${covidFrom} 至 ${covidTo} 年新冠期间卡已到期、靠自动延期留下的，填卡上的到期日即可，延期期间按规则计入入籍。`,
+    `Enter the expiry on the card, or leave blank if still valid. Projected dates take the last permission as renewed on time after it; the graduate Stamp 1G, student Stamp 2, Stamp 1A and temporary protection are limited in time and count only up to their date. If a permission was replaced before the expiry printed on its card, enter its actual last day. If your card expired during COVID-19 (${covidFrom} to ${covidTo}) and you stayed on the automatic extensions, enter the expiry on the card: the rules count the extension for naturalisation.`,
   ],
   'ie.hint.trips': [
     '每次离开爱尔兰填一行，计划中的出行也可以填。出境当天和回来当天不算缺席。',
@@ -299,12 +299,12 @@ const messages = {
     `Add each tax year’s gross income (€), earliest first, so the last row is the latest year. For a Category A (Irish citizen) sponsor, enter exactly the ${taxYearsA} tax years before applying, or the result stays to be confirmed; Category C uses the last row. For the Spouse Unit, exclude State welfare benefits.`,
   ],
   'ie.hint.registeredPeriods': [
-    '每段护照盖章或 IRP 登记许可填一行，填写起始日并选择许可依据。已结束的登记填原结束日；当前仍在持续的登记把结束日留空，不要填 IRP 到期日。LTR 主申请首次申请时，结果按继续登记推算满足日期，只有证明一题答「是」的登记计入推算。新冠自动延期由系统按公告核对。',
-    'Add one row per passport stamp or IRP registration, with its start date and underlying permission. Enter the original end date of a registration that has ended. Leave the end date blank for a registration that is still continuing, rather than entering the IRP expiry. For a first LTR application as principal, the result then projects when you qualify, counting only registration answered Yes on evidence. The simulator checks COVID automatic extensions against the notices.',
+    '每段护照盖章或 IRP 登记许可填一行，填写起始日并选择许可依据。已结束的登记填原结束日；当前仍在持续的登记把结束日留空，或填 IRP 到期日。LTR 主申请首次申请时，结果按到期后按时续期推算满足日期，只有证明一题答「是」的登记计入推算。新冠自动延期由系统按公告核对。',
+    'Add one row per passport stamp or IRP registration, with its start date and underlying permission. Enter the original end date of a registration that has ended. For a registration that is still continuing, leave the end date blank or enter the IRP expiry. For a first LTR application as principal, the result then projects when you qualify, taking it as renewed on time and counting only registration answered Yes on evidence. The simulator checks COVID automatic extensions against the notices.',
   ],
   'ie.hint.ltrTo': [
-    '当前仍在持续的登记留空。LTR 主申请首次申请时按继续登记推算，填了日期的只算到该日。',
-    'Leave blank for a registration that is still continuing. For a first LTR application as principal, it is then projected, and an end date counts only up to that day.',
+    '当前仍在持续的登记留空，或填 IRP 到期日。LTR 主申请首次申请时，最后一段登记在到期日之后按按时续期推算。',
+    'Leave blank for a registration that is still continuing, or enter the IRP expiry. For a first LTR application as principal, the last registration is taken as renewed on time after it.',
   ],
   'ie.hint.grantEvidence': [
     'LTR 主申请首次申请时，有证明选「是」，这段登记才计入推算日期；留空只算未确认时段，选「否」不计入。依据为多地点 GEP 医生或「不确定」时仍按未确认处理。',

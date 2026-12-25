@@ -977,7 +977,7 @@ export const topFields = {
   dateOfBirth: date(),
   birthplace: choice(place),
   currentLocation: choice(place, { hint: 'currentLocation' }),
-  permissions: list<IePermission>(
+  permissions: list<Omit<IePermission, 'assumed'>>(
     {
       kind: choice(IE_PERMISSION_KINDS, {
         label: 'permissionKind',

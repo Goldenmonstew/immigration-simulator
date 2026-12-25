@@ -1296,6 +1296,96 @@ describe('the time after a card ended', () => {
 
 // Task 264, round 1: visas that ended from 2020-02-22 on were accepted until
 // 2025-06-30 (DL 41-A/2024), which only nationality might count (PD-140).
+describe('the date on the last card (task 273)', () => {
+  const dates = (simulationDate: string, permits: PtRequest['permits']) =>
+    (['PT-NATURALISATION', 'PT-PERMANENT', 'PT-EU-LONG-TERM'] as const).map(
+      (id) => pathway({ simulationDate, permits }, id).earliestDate,
+    );
+  const ari = (from: string, to?: string) => ({
+    kind: 'golden-visa' as const,
+    from,
+    to,
+  });
+
+  test('it is when to renew: the projection goes on after it', () => {
+    const permits = [
+      ari('2024-03-01', '2026-02-28'),
+      ari('2026-03-01', '2028-02-29'),
+    ];
+    const renewed = ['2034-03-02', '2029-03-02', '2029-03-02'];
+    expect(dates('2026-12-24', permits)).toEqual(renewed);
+    expect(dates('2026-12-24', [permits[0], ari('2026-03-01')])).toEqual(
+      renewed,
+    );
+    const at = { simulationDate: '2026-12-24', permits };
+    for (const id of ['PT-NATURALISATION', 'PT-PERMANENT'] as const) {
+      expect(pathway(at, id).assumptions.at(-1)).toContain(
+        '最后一张许可的卡面到期日（2028-02-29）之后按按时续期推算。',
+      );
+      expect(pathway({ ...at, locale: 'en' }, id).assumptions.at(-1)).toContain(
+        'After the date on the last card (2028-02-29)',
+      );
+    }
+    // The renewal window still goes by the date on the card.
+    const renewal = pathway(at, 'PT-GOLDEN-VISA');
+    expect(renewal.earliestDate).toBe('2027-12-01');
+    expect(renewal.assumptions.join()).not.toContain('卡面到期日');
+  });
+
+  test('a first card still to start is renewed as well', () => {
+    expect(
+      dates('2026-12-24', [
+        { kind: 'temporary', from: '2027-01-10', to: '2029-01-09' },
+      ]).slice(1),
+    ).toEqual(['2032-01-11', '2032-01-11']);
+  });
+
+  test('a card with another after it ends on its date', () => {
+    const permits = [
+      ari('2024-03-01', '2027-02-28'),
+      ari('2027-06-01', '2029-05-31'),
+    ];
+    expect(dates('2026-12-24', permits).slice(1)).toEqual([
+      '2032-06-02',
+      '2032-06-02',
+    ]);
+  });
+
+  test('nor is a card that has ended, or a residence visa', () => {
+    const ended = pathway(
+      {
+        simulationDate: '2027-01-10',
+        permits: [ari('2024-01-10', '2026-06-30')],
+      },
+      'PT-PERMANENT',
+    );
+    expect(ended.status).toBe('NOT_MET');
+    expect(ended.assumptions.join()).not.toContain('卡面到期日');
+    expect(
+      pathway(
+        {
+          route: 'cplp',
+          simulationDate: '2026-12-24',
+          permits: [{ kind: 'visa', from: '2026-12-01', to: '2027-03-31' }],
+        },
+        'PT-NATURALISATION',
+      ),
+    ).toMatchObject({ status: 'NOT_MET', possibleDate: undefined });
+  });
+
+  test('student permits are renewed, traineeships and volunteers noted', () => {
+    const p = pathway(
+      {
+        simulationDate: '2026-12-24',
+        permits: [{ kind: 'study', from: '2024-09-01', to: '2027-08-31' }],
+      },
+      'PT-PERMANENT',
+    );
+    expect(p.earliestDate).toBe('2029-09-02');
+    expect(p.assumptions.at(-1)).toContain('志愿者许可不能续期');
+  });
+});
+
 describe('the time after a residence visa ended', () => {
   const visa = (from: string, to: string) => ({
     kind: 'visa' as const,

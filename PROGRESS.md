@@ -3267,3 +3267,9 @@
 | 4293 | 美国入籍"品格"一步按答案展开追问，空白时从 38 题降到 22 题：党籍、CIMT、合并刑期、大麻、酒驾推定、未登记是否有意、誓词获批的追问，只在引擎会读到时才问；入籍不读的五项不再问。不予入境事由一步共用的字段表不动。旧草稿与旧链接里"次数没填、追问已填"的照样显示，结论不变（入籍三条路径逐项组合对照）。法定期间刑事记录可以一次确认没有记录；这一步的说明写明可以先不填。步骤号、题目 ID、日期与阻断项都不变，结果基线零差异 | `apps/web/lib/united-states-{fields,machine}.ts`、`apps/web/i18n/countries/united-states-form.ts`、`apps/web/app/united-states/simulate/fields.tsx`、`apps/web/test/united-states{,-machine}.test.{ts,tsx}`、`apps/e2e/tests/united-states.spec.ts`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4294 | 任务 270 报告（eCFR 链接换写与网址清单、美国入籍三题提示与按答案展开追问、德国损坏存档） | `docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
 | 4295 | 刑事记录的提示改为：没有任何记录的点"确认没有记录"，有的按分类填写；报告补统筹审核（39 个 eCFR 网址逐个打开、两万份随机草稿新旧结论零差异） | `apps/web/i18n/countries/united-states-form.ts`、`docs/tasks/reports/270-ecfr-links-us-hints.md`、`PROGRESS.md` |
+
+## 2026-12-24 任务 273
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4303 | 现持证件填了将来的到期日，推算不再停在那天：最后一张可续期的许可在卡面到期日之后按按时续期推算，结果说明写明该日期；到期日照旧用于续期窗口和递交时是否持证。葡萄牙、西班牙、希腊、德国、爱尔兰（含 LTR 登记）改了推算，马来西亚入籍的"部长同意计入准证"读法同样处理；法律不续期或有最长期限的证件（各国清单与来源写在代码旁）填了到期日仍只算到那天。德国状态机核对推算日时同样按已续期看；各国到期日提示改成新口径；西班牙小镇的长居预约仍只在手上这张卡够用时开放 | `packages/engine/src/{pilot,portugal,portugal-full-nationality,spain,spain-full,spain-nationality,spain-residence,greece,greece-full,greece-settlement,greece-blue-mobility,germany,germany-full,germany-index,ireland,malaysia-full-citizenship}.ts`、`packages/engine/src/ireland-full/ltr.ts`、`packages/game/src/packs/es/hooks.ts`、`apps/web/lib/{germany-machine,ireland-fields}.ts`、`apps/web/i18n/countries/{portugal,spain,greece,germany,ireland}-form.ts`、相关测试、`docs/questionnaire-machine.md` |

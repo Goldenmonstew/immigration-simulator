@@ -17,7 +17,7 @@ import type {
   PtNationalityCrime,
   PtNationalityEvidence,
 } from './portugal-full-types';
-import { evaluatePortugal } from './portugal';
+import { evaluatePortugal, ptWithRenewal } from './portugal';
 import type { PtPathway } from './portugal';
 import type { CountryPathway } from './country-result';
 import type { IsoDate } from './types';
@@ -873,7 +873,11 @@ export function naturalisation(
     projectedAt &&
     projectedAt >= time.lawInForce.value
   ) {
-    const projectionRequest = { ...req, simulationDate: projectedAt };
+    const projectionRequest = {
+      ...req,
+      simulationDate: projectedAt,
+      permits: ptWithRenewal(req.permits, at),
+    };
     const projected = naturalisation(
       fullContext(projectionRequest),
       evaluatePortugal(projectionRequest).pathways[0],

@@ -123,8 +123,20 @@ test('the Spanish rules engine sets the long-term residence and nationality bars
       'ES-N14',
     ]),
   );
-  // Without renewals the card ends before five years of residence.
-  expect(es.progress(cook).lt.outcome).toBe('NOT_MET');
+  // Five years from 2024-09-02, past the end of the card, which the engine
+  // takes as renewed on time. This game has no renewal, so there is nothing
+  // to book an appointment for.
+  expect(es.progress(cook).lt).toEqual({
+    outcome: 'FUTURE',
+    earliestDate: '2029-09-02',
+    percent: 30,
+  });
+  expect(ids(visit(settle(cook), 'library', 600), 'library')).not.toContain(
+    'cita-previa',
+  );
+  expect(ids(visit(settle(exporter), 'library', 600), 'library')).toContain(
+    'cita-previa',
+  );
 });
 
 test('the spring festival is the Fallas, with a mascletà in the square', () => {

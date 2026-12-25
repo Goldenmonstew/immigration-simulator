@@ -42,8 +42,8 @@ const messages = {
     'Results are worked out for this date (the proposed filing or observation date). Defaults to today.',
   ],
   'es.form.historyHint': [
-    '逐段填写在西班牙的居留许可与出境记录。仍有效的许可或国内长居许可结束日期可留空；没有记录可点击“确认没有此类记录”。',
-    'Enter each Spanish residence permit and trip abroad. Leave the end date blank for a permit still in force or an indefinite long-term permit. Use “Confirm there are no records” when applicable.',
+    '逐段填写在西班牙的居留许可与出境记录。仍有效的许可可填卡上的到期日，也可留空：最后一张居留许可在到期日之后按按时续期推算，学习停留与临时保护只算到到期日。国内长居许可没有期限，结束日期留空。没有记录可点击“确认没有此类记录”。',
+    'Enter each Spanish residence permit and trip abroad. For a permit still in force, enter the date on the card or leave it blank: projected dates take the last residence permit as renewed on time after it, while a study stay or temporary protection counts only up to its date. Leave the end date blank for an indefinite long-term permit. Use “Confirm there are no records” when applicable.',
   ],
   'es.form.unknown': ['待确认', 'To confirm'],
   'es.form.choose': ['请选择', 'Choose one'],

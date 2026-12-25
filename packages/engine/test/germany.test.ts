@@ -1372,14 +1372,17 @@ describe('Einbürgerung (StAG §§ 9, 10, 12b)', () => {
     const p = pathway(
       {
         simulationDate: '2026-01-01',
-        permits: [{ kind: 'blue-card', from: '2022-03-15', to: '2028-01-01' }],
+        permits: [
+          { kind: 'blue-card', from: '2022-03-15', to: '2028-01-01' },
+          { kind: 'job-seeking', from: '2028-01-02', to: '2029-07-01' },
+        ],
         trips: [{ departed: '2023-01-10', returned: '2023-07-11' }],
       },
       'DE-NATURALISATION',
     );
-    // Starting again on 2023-07-11 needs 2028-07-11, after the card ends.
-    // Crediting the 302 days before the trip: 1,524 + 302 = 1,826 days on
-    // 2027-09-12.
+    // Starting again on 2023-07-11 needs 2028-07-11, after the card is
+    // replaced. Crediting the 302 days before the trip: 1,524 + 302 = 1,826
+    // days on 2027-09-12.
     expect(p.status).toBe('UNKNOWN');
     expect(p.earliestDate).toBeUndefined();
     expect(p.summary).toContain('2027-09-12');
@@ -1519,7 +1522,7 @@ describe('every condition a conditional date rests on (task 73)', () => {
           {
             kind: 'skilled',
             from: '2026-05-15',
-            to: '2027-12-31',
+            to: '2026-10-31',
             renewing: true,
           },
         ],
@@ -1530,6 +1533,81 @@ describe('every condition a conditional date rests on (task 73)', () => {
     expect(p.status).toBe('UNKNOWN');
     expect(p.summary).toContain('2025-09-15 至 2026-05-15');
     expect(p.summary).toContain('§ 81 Abs. 4');
+  });
+});
+
+describe('the date on the last permit (task 273)', () => {
+  const ids = [
+    'DE-SETTLEMENT',
+    'DE-EU-LONG-TERM',
+    'DE-NATURALISATION',
+  ] as const;
+  const at = (req: Partial<DeRequest>) => ids.map((id) => pathway(req, id));
+
+  test('it is when to renew: the projection goes on after it', () => {
+    const card = { kind: 'skilled', from: '2024-01-15' } as const;
+    for (const renewing of [undefined, true]) {
+      const paths = at({ permits: [{ ...card, to: '2027-01-14', renewing }] });
+      for (const p of paths) {
+        expect(p.earliestDate).toBe('2029-01-15');
+        expect(p.assumptions.at(-1)).toContain(
+          '最后一张许可的卡面到期日（2027-01-14）之后按按时续期推算。',
+        );
+      }
+    }
+    expect(at({ permits: [card] }).map((p) => p.earliestDate)).toEqual(
+      Array(3).fill('2029-01-15'),
+    );
+  });
+
+  test.each([
+    'job-seeking',
+    'opportunity-card',
+    'follow-up-card',
+    'temporary',
+    'temporary-humanitarian',
+  ] as const)('%s ends for good', (kind) => {
+    const paths = at({
+      permits: [
+        { kind: 'skilled', from: '2022-03-15', to: '2026-06-30' },
+        { kind, from: '2026-07-01', to: '2027-02-28' },
+      ],
+    });
+    for (const p of paths) {
+      expect(p.earliestDate).toBeUndefined();
+      expect(p.assumptions.join()).not.toContain('卡面到期日');
+    }
+  });
+
+  test('a trip under way on that date is still judged by it (§ 51 Abs. 1 Nr. 1)', () => {
+    const req: Partial<DeRequest> = {
+      permits: [{ kind: 'skilled', from: '2022-03-15', to: '2027-01-31' }],
+      trips: [{ departed: '2027-01-10', returned: '2027-02-20' }],
+    };
+    const travel = pathway(req, 'DE-TRAVEL');
+    expect(travel.status).toBe('NOT_MET');
+    expect(travel.checks[0].text).toContain('2027-01-31');
+    for (const p of at(req)) {
+      expect(p.status).toBe('NOT_MET');
+      expect(p.assumptions.join()).not.toContain('卡面到期日');
+    }
+    // Back before it: renewed.
+    expect(
+      pathway(
+        { ...req, trips: [{ departed: '2027-01-10', returned: '2027-01-30' }] },
+        'DE-SETTLEMENT',
+      ).earliestDate,
+    ).toBe('2027-03-15');
+  });
+
+  test('a permit already replaced does not come back', () => {
+    for (const p of at({
+      permits: [
+        { kind: 'skilled', from: '2020-01-01', to: '2028-12-31' },
+        { kind: 'study', from: '2025-01-01', to: '2026-06-30' },
+      ],
+    }))
+      expect(p.status).toBe('NOT_MET');
   });
 });
 
