@@ -3382,6 +3382,7 @@
 | 4404 | 任务 273 报告补第 2 轮（六条修正、与任务书不同的两处依据、随机对照逐类计数、门禁与浏览器检查）；重算基线，只有来源链接新增 5 条（西 1、希 2、葡 2，都是找工作许可的新参数），各国旧档、评估结果与小镇快照零差异 | `docs/tasks/reports/273-pt-es-gr-review.md`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`PROGRESS.md` |
 | 4407 | 审核后收窄 4399：黄金签证只在续期确实无望时才只算到卡面到期日，即按录入的出境，最低停留天数到卡面到期日已补不够（葡萄牙），或已答投资没有维持（葡、希）。期限已过、住房、医保、材料等还可以补的，照旧按续期推算，说明写“黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提”。两国许可列表的提示补上续期无望的只算到到期日 | `packages/engine/src/{pilot,portugal,portugal-full,greece,greece-full}.ts`、`packages/engine/test/{portugal,portugal-full,greece-full}.test.ts`、`apps/web/i18n/countries/{portugal,greece}-form.ts`、`apps/web/test/{portugal,greece}.test.tsx`、`PROGRESS.md` |
 | 4408 | 葡萄牙黄金签证续期一项读递交日：续期申请的递交日期、回执或缴费凭证的签发日期落在期限内（到期前 90 至 30 天）的，按那天核对期限，之后不再判期限已过；停留天数照旧要在期限前满足。没填、或日期不在期限内的照旧按模拟日。选投资居留续期的，问卷“临时居留续期”一步现在也问这三个日期（原来只问一般临时居留续期的人）；卡已到期、前面已经问过回执的不重复问 | `packages/engine/src/portugal.ts`、`packages/engine/test/{portugal,portugal-full}.test.ts`、`apps/web/lib/portugal-fields.ts`、`apps/web/test/portugal.test.tsx`、`PROGRESS.md` |
+| 4409 | 任务 273 报告补第 2 轮审核后的修改（黄金签证停与不停的界线、读递交日、三轮引擎随机对照） | `docs/tasks/reports/273-pt-es-gr-review.md` |
 ## 2026-12-25 任务 276
 
 | # | 改动描述 | 涉及文件 |
