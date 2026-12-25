@@ -4,6 +4,7 @@ export {
   DE_FULL_ROUTES,
   DE_PROCEDURE_CHECKS,
   evaluateGermanyFull,
+  germanyPermitToRenew,
 } from './germany-full';
 export type { DeFullRequest, DeFullRoute } from './germany-full';
 export { DE_PERMIT_KINDS, DE_UNLIMITED_KINDS } from './germany';

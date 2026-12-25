@@ -45,6 +45,7 @@ const hintValues = {
   otherAdult: percent(otherAdult),
   dependant: percent(dependant),
   ariFiledAfter: ariReform.filedAfter,
+  ariCheckedOn: portugalFull2026_11.asOf,
   ariResearch: ariReform.researchEur.toLocaleString('en'),
   ariFundShare: percent(ariReform.fundPortugalShare),
   ariSocial: ariReform.socialFacilitiesEur.toLocaleString('en'),

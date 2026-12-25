@@ -723,7 +723,10 @@ export const spainLongTermCardFields: SpainField[] = [
   list('absences', [
     date('departed', true),
     date('returned'),
-    choice('area', ['outside-eu', 'outside-spain'], true),
+    choice('area', ['outside-eu', 'outside-spain'], true, {
+      'outside-eu': 'left-eu',
+      'outside-spain': 'left-spain',
+    }),
   ]),
   list('outsideSpainPeriods', [date('departed', true), date('returned')]),
   ...flags(

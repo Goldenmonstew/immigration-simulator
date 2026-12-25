@@ -112,15 +112,25 @@ describe('residencia de larga duración nacional (art. 183)', () => {
     expect(at('2027-02-23')).toBe('NOT_MET');
   });
 
-  test('the gap after expiry does not make up missing years', () => {
-    // Under five years when the permit expired on 2026-11-20.
-    const at = (simulationDate: string) =>
+  test('whether the extension makes up years missing on expiry is open (task 273, PD-099)', () => {
+    // Under five years when the permit expired on 2026-11-20; they are
+    // complete on 2026-12-15 if the days it is extended by count.
+    const at = (simulationDate: string, from = '2021-12-15') =>
       pathway(
-        { simulationDate, permits: [{ from: '2021-12-15', to: '2026-11-20' }] },
+        { simulationDate, permits: [{ from, to: '2026-11-20' }] },
         'ES-LONG-TERM',
-      ).status;
-    expect(at('2026-11-20')).toBe('NOT_MET');
-    expect(at('2026-12-15')).toBe('NOT_MET');
+      );
+    for (const day of ['2026-12-01', '2026-12-15', '2027-02-22']) {
+      const p = at(day);
+      expect(p.status).toBe('UNKNOWN');
+      expect(p.earliestDate).toBeUndefined();
+      expect(p.summary).toContain('原许可延长至决定作出的时间');
+      expect(p.summary).toContain(day > '2026-12-15' ? day : '2026-12-15');
+      expect(p.checks[0].met).toBe(day < '2026-12-15' ? false : undefined);
+    }
+    // Past the three months, or not reached within them.
+    expect(at('2027-02-23').status).toBe('NOT_MET');
+    expect(at('2026-12-15', '2022-03-01').status).toBe('NOT_MET');
   });
 
   test('met on the simulation date', () => {
@@ -156,14 +166,14 @@ describe('nacionalidad por residencia (art. 22)', () => {
 
   test('the permit must still be valid on the application day', () => {
     // Valid 2016-11-21 to 2026-11-20 only: 10 years end the day before.
-    const p = pathway(
-      {
-        simulationDate: '2026-11-15',
-        permits: [{ from: '2016-11-21', to: '2026-11-20' }],
-      },
-      'ES-NATIONALITY',
-    );
-    expect(p.status).toBe('NOT_MET');
+    const at = (simulationDate: string) =>
+      pathway(
+        { simulationDate, permits: [{ from: '2016-11-21', to: '2026-11-20' }] },
+        'ES-NATIONALITY',
+      );
+    expect(at('2026-11-21').status).toBe('NOT_MET');
+    // While it is, the day after its last day is reached by renewing it.
+    expect(at('2026-11-15').earliestDate).toBe('2026-11-21');
   });
 
   test('a trip leaving the day before applying is an absence', () => {
@@ -206,3 +216,70 @@ describe('nacionalidad por residencia (art. 22)', () => {
     expect(p.earliestDate).toBe('2022-03-15');
   });
 });
+
+describe('the date on the last permit (task 273)', () => {
+  const at = (
+    permits: EsRequest['permits'],
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    (['ES-LONG-TERM', 'ES-NATIONALITY'] as const).map((id) =>
+      pathway(
+        { simulationDate: '2026-12-24', route: 'general', permits, locale },
+        id,
+      ),
+    );
+
+  test('it is when to renew: the projection goes on after it', () => {
+    const permits = [
+      { from: '2023-02-01', to: '2024-01-31' },
+      { from: '2024-02-01', to: '2028-01-31' },
+    ];
+    const [residence, nationality] = at(permits);
+    expect(residence.earliestDate).toBe('2028-02-01');
+    expect(nationality.earliestDate).toBe('2033-02-01');
+    for (const p of [residence, nationality])
+      expect(p.assumptions.at(-1)).toContain(
+        '最后一张许可的卡面到期日（2028-01-31）之后按按时续期推算。',
+      );
+    expect(at(permits, 'en')[0].assumptions.at(-1)).toContain(
+      'After the date on the last card (2028-01-31)',
+    );
+  });
+
+  test.each([
+    ['a study stay', { study: true }],
+    ['temporary protection', { temporaryProtection: true }],
+  ])('%s is not renewed', (_, kind) => {
+    const [residence, nationality] = at([
+      { from: '2024-02-01', to: '2028-01-31', ...kind },
+    ]);
+    expect([residence.status, nationality.status]).toEqual([
+      'NOT_MET',
+      'NOT_MET',
+    ]);
+    expect(residence.assumptions.join()).not.toContain('卡面到期日');
+  });
+});
+
+test.each([
+  ['2026-12-24', [{ from: '2026-12-24' }], '2036-12-24'],
+  ['2026-12-25', [{ from: '2026-12-25' }], '2036-12-25'],
+  ['2027-06-01', [{ from: '2027-06-01' }], '2037-06-01'],
+  [
+    '2027-09-01, after a study stay',
+    [
+      { from: '2025-09-01', to: '2027-08-31', study: true },
+      { from: '2027-09-01' },
+    ],
+    '2037-09-01',
+  ],
+] as const)(
+  'ten years from a first permit starting on %s have a date (task 273)',
+  (_, permits, date) => {
+    const p = pathway(
+      { simulationDate: '2026-12-24', permits: [...permits] },
+      'ES-NATIONALITY',
+    );
+    expect(p).toMatchObject({ status: 'FUTURE', earliestDate: date });
+  },
+);

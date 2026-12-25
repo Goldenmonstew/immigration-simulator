@@ -5,8 +5,19 @@ import {
 } from '@uk-immigration/policy-data/ireland';
 import type { Parameter } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
-import { Days, HORIZON_YEARS, afterYears } from './pilot';
-import type { PilotPathway, PilotResult, PilotStatus } from './pilot';
+import {
+  Days,
+  HORIZON_YEARS,
+  afterYears,
+  renewalNote,
+  withRenewal,
+} from './pilot';
+import type {
+  DatedTitle,
+  PilotPathway,
+  PilotResult,
+  PilotStatus,
+} from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
 
@@ -73,11 +84,8 @@ export const IE_STAMP4_ROUTES = [
 ] as const;
 export type IeStamp4Route = (typeof IE_STAMP4_ROUTES)[number];
 
-export interface IePermission {
+export interface IePermission extends DatedTitle {
   kind: IePermissionKind;
-  from: IsoDate;
-  /** Last day of validity; absent = renewed on time. */
-  to?: IsoDate;
   /** stamp4-tpts: the date the permission was registered (IRP). */
   registeredOn?: IsoDate;
 }
@@ -198,15 +206,36 @@ const WCATT: IePermissionKind[] = [
   'stamp5',
 ];
 
+// Permissions that end for good (SRC-096 stamp conditions): graduate 1G after
+// 12 months, or 24 with a master's; student after 7 years; 1A within 4 years.
+// Temporary protection ends with the Council's decision (SRC-566 Policy, p1).
+// The others are renewed. An intra-company transfer runs to 5 years at most
+// (SRC-394 ICT, Renewals), but leads to Stamp 4 after 57 months (SRC-096).
+const FIXED_TERM: IePermissionKind[] = [
+  'stamp1g-graduate',
+  'student',
+  'stamp1a',
+  'temporary-protection',
+];
+
+/** The permissions with the last one renewed when it ends. */
+const withPermissionRenewal = (permissions: IePermission[], on: IsoDate) =>
+  withRenewal(permissions, on, ({ kind }) =>
+    NOT_PERMISSIONS.includes(kind) ? undefined : !FIXED_TERM.includes(kind),
+  );
+
 export function permissionValidity(permissions: IePermission[]): IePermission[] {
   // An open-ended permission is renewed until the next one starts. An Irish
-  // permission can still cover the days before and after a stay in Northern Ireland.
+  // permission can still cover the days before and after a stay in Northern
+  // Ireland, and renewing one does not bring the holder back from there.
   return permissions.map((permission) => {
     const next = permissions
       .filter(
         (other) =>
           other.from > permission.from &&
-          (permission.kind === 'ni-residence' || other.kind !== 'ni-residence'),
+          (permission.kind === 'ni-residence'
+            ? !other.assumed
+            : other.kind !== 'ni-residence'),
       )
       .map((other) => other.from)
       .sort()[0];
@@ -334,6 +363,7 @@ export function evaluateIrelandTimeline(
 ): IeResult {
   const L = textFor(req);
   const sim = req.simulationDate;
+  const permissions = withPermissionRenewal(req.permissions, sim);
   const clock = req.naturalisationClock ?? IE_CURRENT_CLOCK;
   const draftBill = clock.draftBill === true;
   // The Bill excludes temporary protection outright (s9: s16A(1)(e)).
@@ -353,7 +383,7 @@ export function evaluateIrelandTimeline(
   const byKind = Object.fromEntries(
     IE_PERMISSION_KINDS.map((k) => [k, flags()]),
   ) as Record<IePermissionKind, boolean[]>;
-  for (const p of permissionValidity(req.permissions)) {
+  for (const p of permissionValidity(permissions)) {
     days.mark(byKind[p.kind], p.from, p.to);
   }
   // Naturalisation also counts the COVID-19 extensions: confirmed ones as
@@ -455,10 +485,19 @@ export function evaluateIrelandTimeline(
       start.push(!flag(i) ? -1 : i > 0 && start[i - 1] >= 0 ? start[i - 1] : i);
     return start;
   };
-  const projection = L(
-    '最早日期假设模拟日之后一直在爱尔兰（已录入的未来出境除外），没有到期日的许可都按时续期。',
-    'Projected dates assume you stay in Ireland after the simulation date (apart from trips you entered) and that permissions without an end date are renewed on time.',
-  );
+  const projection =
+    L(
+      '最早日期假设模拟日之后一直在爱尔兰（已录入的未来出境除外），没有到期日的许可都按时续期。',
+      'Projected dates assume you stay in Ireland after the simulation date (apart from trips you entered) and that permissions without an end date are renewed on time.',
+    ) +
+    renewalNote(L, permissions) +
+    // SRC-096 Stamp 1, examples when used.
+    (permissions.some((p) => p.assumed && p.kind === 'stamp1')
+      ? L(
+          '凭打工度假许可（Working Holiday Authorisation）的 Stamp 1 不能续期，不适用这样的推算。',
+          ' Stamp 1 on a Working Holiday Authorisation cannot be renewed, so this does not hold for it.',
+        )
+      : '');
   const has = (kinds: IePermissionKind[]) =>
     req.permissions.some((p) => kinds.includes(p.kind));
   const pathways: IePathway[] = [];
@@ -1165,9 +1204,10 @@ export function evaluateIrelandTimeline(
         ieFull.naturalisation.temporaryProtection.value.schemeRegistrationAge;
       const registered = flags();
       let preRegistration = false;
-      for (const row of permissionValidity(req.permissions)) {
+      for (const row of permissionValidity(permissions)) {
         if (row.kind !== 'stamp4-tpts') continue;
-        if (row.registeredOn !== row.from) preRegistration = true;
+        if (row.registeredOn !== row.from && !row.assumed)
+          preRegistration = true;
         if (row.registeredOn && (!row.to || row.registeredOn <= row.to))
           days.mark(
             registered,

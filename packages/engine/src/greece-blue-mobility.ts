@@ -1,12 +1,12 @@
 import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import { addDays, addYears, daysBetween } from './dates';
-import type { GrPathway, GrTrip } from './greece';
+import type { GrPathway, GrPermit, GrTrip } from './greece';
 import {
   absencePeriods,
   residenceBreaks,
   type GrContext,
 } from './greece-rules';
-import { Days, HORIZON_YEARS, monthSpan } from './pilot';
+import { Days, HORIZON_YEARS, monthSpan, renewalNote } from './pilot';
 import type { IsoDate } from './types';
 
 /** Article 45 long-term mobility. The Greek dates describe the current unbroken Blue Card period. */
@@ -35,6 +35,8 @@ export interface GrBlueCardMobility {
 
 export function blueMobilityTiming(
   mobility: GrBlueCardMobility,
+  /** The Greek Blue Card, and its renewal when its date has not passed. */
+  greekCards: GrPermit[],
   greekTrips: GrTrip[] | undefined,
   sim: IsoDate,
   { L }: GrContext,
@@ -66,7 +68,7 @@ export function blueMobilityTiming(
       '请补充长期流动手续、成员国居留及离境记录。',
       'Provide the long-term mobility decision, residence periods and absences in the Member States.',
     ),
-    assumptions: [],
+    assumptions: [renewalNote(L, greekCards).trim()].filter(Boolean),
     notChecked: [],
   };
   if (
@@ -83,7 +85,8 @@ export function blueMobilityTiming(
   );
   const full: boolean[] = [];
   const study: boolean[] = [];
-  days.mark(full, from, mobility.greekBlueCardThrough);
+  for (const card of greekCards) days.mark(full, card.from, card.to);
+  const through = greekCards.at(-1)?.to;
   for (const period of mobility.priorMemberPeriods)
     days.mark(
       period.kind === 'student' ? study : full,
@@ -120,9 +123,7 @@ export function blueMobilityTiming(
         else high = mid - 1;
       }
     } else start = days.index(anniversary);
-    const held =
-      date >= greekAnniversary &&
-      (!mobility.greekBlueCardThrough || date <= mobility.greekBlueCardThrough);
+    const held = date >= greekAnniversary && (!through || date <= through);
     const absence = absenceDays[i] - absenceDays[start];
     const withinSingle =
       !absence ||

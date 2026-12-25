@@ -537,30 +537,24 @@ describe('StAG specific pathways', () => {
       earliestDate: '2027-10-01',
     });
     expect(laterStart.summary).toContain('2027-10-01');
-    const expiredByAnniversary = citizenshipRoute(
-      start,
-      {
-        countedResidenceSince: '2022-10-01',
-      },
-      { permits: [{ kind: 'blue-card', from: start, to: '2027-09-30' }] },
-    );
+    // The date on the card passes the day before: renewed on time (task 273).
     expect(
-      expiredByAnniversary.checks.find((c) => c.id === 'DE-C55')?.status,
-    ).toBe('NOT_MET');
-    expect(expiredByAnniversary.status).toBe('NOT_MET');
-    expect(expiredByAnniversary.earliestDate).toBeUndefined();
+      citizenshipRoute(
+        start,
+        { countedResidenceSince: '2022-10-01' },
+        { permits: [{ kind: 'blue-card', from: start, to: '2027-09-30' }] },
+      ),
+    ).toMatchObject({ status: 'FUTURE', earliestDate: '2027-10-01' });
   });
 
   test.each([
-    [undefined, '2027-09-30', 'NOT_MET'],
-    ['2027-09-30', undefined, 'NOT_MET'],
-    ['2027-11-01', '2027-09-30', 'NOT_MET'],
-    ['2027-09-30', '2027-11-01', 'NOT_MET'],
-    [undefined, '2027-10-01', 'FUTURE'],
-    ['2027-10-01', undefined, 'FUTURE'],
+    [undefined, '2027-09-30', '2027-09-30'],
+    ['2027-09-30', undefined, '2027-09-30'],
+    ['2027-11-01', '2027-09-30', '2027-09-30'],
+    ['2027-09-30', '2027-11-01', '2027-09-30'],
   ] as const)(
-    'the same Blue Card expires at the earlier recorded limit (%s, %s)',
-    (to, validTo, status) => {
+    'the same Blue Card is renewed at the earlier recorded limit (%s, %s)',
+    (to, validTo, limit) => {
       const from = '2022-08-01';
       const route = citizenshipRoute(
         from,
@@ -580,10 +574,11 @@ describe('StAG specific pathways', () => {
       expect(route.checks.find((c) => c.id === 'DE-C55')?.status).toBe(
         'NOT_MET',
       );
-      expect(route.status).toBe(status);
-      expect(route.earliestDate).toBe(
-        status === 'FUTURE' ? '2027-10-01' : undefined,
-      );
+      expect(route).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: '2027-10-01',
+      });
+      expect(route.assumptions.at(-1)).toContain(`（${limit}）之后按按时续期`);
     },
   );
 
@@ -917,31 +912,27 @@ describe('StAG specific pathways', () => {
       expect(path.earliestDate).toBeUndefined();
       expect(path.summary).toBeUndefined();
     }
-    // The start identifies which expiry limits the timeline for naturalisation.
-    for (const [validTo, status] of [
-      ['2027-07-31', 'NOT_MET'],
-      ['2027-08-01', 'FUTURE'],
-    ] as const) {
-      const linked = citizenshipRoute(
-        from,
-        { countedResidenceSince: from },
-        {
-          mobility: {
-            titles: [
-              { ...title, from: '2020-01-01', validTo: '2028-01-01' },
-              { ...title, from, validTo },
-            ],
-          },
+    // The start identifies which date the timeline renews for naturalisation.
+    const linked = citizenshipRoute(
+      from,
+      { countedResidenceSince: from },
+      {
+        mobility: {
+          titles: [
+            { ...title, from: '2020-01-01', validTo: '2028-01-01' },
+            { ...title, from, validTo: '2027-07-31' },
+          ],
         },
-      );
-      expect(linked.checks.find((c) => c.id === 'DE-C63-current')?.status).toBe(
-        'MET',
-      );
-      expect(linked.status).toBe(status);
-      expect(linked.earliestDate).toBe(
-        status === 'FUTURE' ? '2027-08-01' : undefined,
-      );
-    }
+      },
+    );
+    expect(linked.checks.find((c) => c.id === 'DE-C63-current')?.status).toBe(
+      'MET',
+    );
+    expect(linked).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-08-01',
+    });
+    expect(linked.assumptions.at(-1)).toContain('（2027-07-31）之后按按时续期');
   });
 
   test.each([
