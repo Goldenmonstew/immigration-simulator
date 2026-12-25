@@ -1005,6 +1005,23 @@ export function assessEmploymentPass(ctx: MyContext): MyPathway {
     (employer === 'gbs-language' ||
       (employer === undefined && date < pay.gbsUntil));
   const gbsOpen = gbsPay && date < pay.gbsUntil;
+  // First in the explanation: the gap summary shows one sentence.
+  const openReason = employerOpen
+    ? L(
+        '所填月薪在制造业和制造业相关服务（MRS）公司不够，在其他公司属 Category III，请填写雇主和岗位类型。',
+        'The salary entered is too low in a manufacturing or manufacturing-related services (MRS) company and falls in Category III elsewhere, so enter the type of employer and role. ',
+      )
+    : !gbsOpen
+      ? ''
+      : employer
+        ? L(
+            '所填月薪低于现行最低类别，Global Business Services（GBS）行业的母语岗位能不能按旧门槛审理由 MDEC 决定。',
+            'The salary entered is below the lowest category, and whether the previous minimum applies to a native-language role in Global Business Services (GBS) is for MDEC to decide. ',
+          )
+        : L(
+            '所填月薪只有 MDEC 认可的 Global Business Services（GBS）母语岗位可能符合，请填写雇主和岗位类型。',
+            'At the salary entered only a native-language role in Global Business Services (GBS) accepted by MDEC could qualify, so enter the type of employer and role. ',
+          );
   const checks: MyCheck[] = [
     check(
       'my.pass.salary-category',
@@ -1013,42 +1030,30 @@ export function assessEmploymentPass(ctx: MyContext): MyPathway {
         ? undefined
         : category !== null,
       [...v.employmentPass.sources, ...v.category3Pay.sources],
-      L(
-        `${revised ? `${e.revisedFrom} 起递交的新申请与续签` : `${e.revisedFrom} 前递交的申请`}：Category I 至少 RM${t.category1}，Category II 至少 RM${t.category2}，Category III 至少 RM${t.category3}${revised ? `，制造业和制造业相关服务（MRS）公司至少 RM${pay.manufacturing}` : ''}。只计在马应税的基本月薪，不含津贴、奖励、花红与境外支付。`,
-        `${revised ? `New and renewal applications from ${e.revisedFrom}` : `Applications before ${e.revisedFrom}`}: Category I at least RM${t.category1}, Category II at least RM${t.category2}, Category III at least RM${t.category3}${revised ? `, or RM${pay.manufacturing} in manufacturing and manufacturing-related services (MRS) companies` : ''}. Only basic monthly salary taxable in Malaysia counts, excluding allowances, incentives, bonuses and pay from abroad.`,
-      ) +
+      openReason +
+        L(
+          `${revised ? `${e.revisedFrom} 起递交的新申请与续签` : `${e.revisedFrom} 前递交的申请`}：Category I 至少 RM${t.category1}，Category II 至少 RM${t.category2}，Category III 至少 RM${t.category3}${revised ? `，制造业和制造业相关服务（MRS）公司至少 RM${pay.manufacturing}` : ''}。只计在马应税的基本月薪，不含津贴、奖励、花红与境外支付。`,
+          `${revised ? `New and renewal applications from ${e.revisedFrom}` : `Applications before ${e.revisedFrom}`}: Category I at least RM${t.category1}, Category II at least RM${t.category2}, Category III at least RM${t.category3}${revised ? `, or RM${pay.manufacturing} in manufacturing and manufacturing-related services (MRS) companies` : ''}. Only basic monthly salary taxable in Malaysia counts, excluding allowances, incentives, bonuses and pay from abroad.`,
+        ) +
         (gbsPay
           ? L(
               `GBS（Global Business Services）行业要求母语或接近母语水平的 Category III 岗位，${pay.gbsUntil} 前递交的，经 MDEC 评估核实后仍可按旧门槛（至少 RM${e.previous.category3}）审理；官方没有写明含不含当天，这里按不含处理。`,
               ` A Category III role in Global Business Services (GBS) that needs native or near-native language skills can still be assessed at the previous minimum of RM${e.previous.category3} if it is filed before ${pay.gbsUntil} and MDEC verifies it. The official text does not say whether that day counts; it is not counted here.`,
             )
           : '') +
-        (employerOpen
-          ? L(
-              '所填月薪在制造业和 MRS 公司不够，在其他公司属 Category III；未填雇主和岗位类型。',
-              ' The salary entered is too low in a manufacturing or MRS company and falls in Category III elsewhere. The type of employer and role is not entered.',
-            )
-          : gbsOpen
-            ? employer
+        (openReason
+          ? ''
+          : category
+            ? L(
+                `所填月薪属 Category ${category}。`,
+                ` The salary entered falls in Category ${category}.`,
+              )
+            : category === null
               ? L(
-                  '所填月薪低于其他岗位的最低类别，能不能按旧门槛由 MDEC 决定。',
-                  ' The salary entered is below the lowest category for other roles, so whether the previous minimum applies is for MDEC to decide.',
+                  '所填月薪低于最低类别。',
+                  ' The salary entered is below the lowest category.',
                 )
-              : L(
-                  '所填月薪只有这类岗位可能符合；未填雇主和岗位类型。',
-                  ' At the salary entered only such a role could qualify. The type of employer and role is not entered.',
-                )
-            : category
-              ? L(
-                  `所填月薪属 Category ${category}。`,
-                  ` The salary entered falls in Category ${category}.`,
-                )
-              : category === null
-                ? L(
-                    '所填月薪低于最低类别。',
-                    ' The salary entered is below the lowest category.',
-                  )
-                : ''),
+              : ''),
       gbsOpen && employer ? ['PD-723'] : [],
     ),
     info(

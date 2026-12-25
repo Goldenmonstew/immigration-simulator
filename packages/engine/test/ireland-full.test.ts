@@ -1535,6 +1535,12 @@ describe('Ireland work upgrades, registration and Stamp 5', () => {
       const open =
         gep && graduateAwardOn === '2025-11-22' && renewal !== false;
       expect(checked.explanation.includes('PD-725')).toBe(open);
+      // “What is missing” shows the first sentence only.
+      expect(
+        checked.explanation.startsWith(
+          'Two official documents differ on using the graduate tier at renewal, so confirm with the Department (PD-725).',
+        ),
+      ).toBe(status === 'UNKNOWN');
     },
   );
 

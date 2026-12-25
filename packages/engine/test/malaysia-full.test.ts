@@ -3127,6 +3127,29 @@ describe('long-term passes', () => {
         srcId: 'SRC-540',
         locator: 'Q10 p2',
       });
+      // “What is missing” shows the first sentence only.
+      const reason =
+        status !== 'UNKNOWN'
+          ? [
+              '2026-06-01 起递交的',
+              'New and renewal applications from 2026-06-01',
+            ]
+          : employer
+            ? [
+                '所填月薪低于现行最低类别，Global Business Services（GBS）行业的母语岗位能不能按旧门槛审理由 MDEC 决定。',
+                'The salary entered is below the lowest category, and whether the previous minimum applies to a native-language role in Global Business Services (GBS) is for MDEC to decide.',
+              ]
+            : basicMonthlySalaryRm < 5_000
+              ? [
+                  '所填月薪只有 MDEC 认可的 Global Business Services（GBS）母语岗位可能符合，请填写雇主和岗位类型。',
+                  'At the salary entered only a native-language role in Global Business Services (GBS) accepted by MDEC could qualify, so enter the type of employer and role.',
+                ]
+              : [
+                  '所填月薪在制造业和制造业相关服务（MRS）公司不够，在其他公司属 Category III，请填写雇主和岗位类型。',
+                  'The salary entered is too low in a manufacturing or manufacturing-related services (MRS) company and falls in Category III elsewhere, so enter the type of employer and role.',
+                ];
+      expect(zh.explanation.startsWith(reason[0])).toBe(true);
+      expect(en.explanation.startsWith(reason[1])).toBe(true);
       // Only the open transition cites MDEC's undecided points.
       expect(zh.pendingDetails).toEqual(
         status === 'UNKNOWN' && employer === 'gbs-language'
