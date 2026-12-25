@@ -1305,8 +1305,8 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
           status: 'UNKNOWN',
           pendingDetails: ['PD-382', 'PD-703'],
         });
-        expect(check.explanation).toContain(
-          'suspended until 5 years after the judgment became final',
+        expect(check.explanation).toMatch(
+          /^With prison sentences [^.]* suspended until 5 years after the judgment became final/,
         );
         expect(check.sources).toContainEqual({
           srcId: 'SRC-121',
@@ -2207,8 +2207,9 @@ describe('D · investment residence', () => {
     expect(answers[0].explanation).toContain(
       'whether the renewal was being processed the whole time between your cards',
     );
-    expect(answers[1].explanation).toContain(
-      'the years start again on 2026-08-01',
+    // The result page quotes only the first sentence under what is missing.
+    expect(answers[1].explanation).toMatch(
+      /^After your card ended on 2025-06-30 [^.]* the years start again on 2026-08-01\./,
     );
     expect(answers[1].explanation).toContain('2031-08-02');
     const missing = convert({
@@ -2216,8 +2217,8 @@ describe('D · investment residence', () => {
       residence: { ...residence, language: { kind: 'none' } },
     });
     expect(missing.status).toBe('NOT_MET');
-    expect(missing.explanation).toContain(
-      'Not met: Evidence of basic Portuguese.',
+    expect(missing.explanation).toMatch(
+      /^Conditions for permanent residence not met: Evidence of basic Portuguese\./,
     );
     expect(
       convert({ permits: [{ kind: 'golden-visa', from: '2019-01-10' }] }),

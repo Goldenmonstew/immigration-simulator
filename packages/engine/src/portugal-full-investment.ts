@@ -296,7 +296,7 @@ const permanentNotes = [
 /**
  * What the conditions for permanent residence come to, for a page that shows
  * only this pathway: why the years are short or open, then the other
- * conditions not met or still open.
+ * conditions not met or still open. The result quotes the first sentence.
  */
 function permanentConditions(
   { req, L }: PtFullContext,
@@ -304,8 +304,8 @@ function permanentConditions(
 ): string {
   if (permanent.status === 'MET')
     return L(
-      '永久居留的条件（Lei 23/2007 art. 80）都已满足。',
-      'The conditions for permanent residence (Lei 23/2007 art. 80) are met. ',
+      '永久居留的条件都已满足。',
+      'The conditions for permanent residence are met. ',
     );
   const years = permanent.checks.find(
     (c) => c.id === 'PT-B01' && c.status !== 'MET',
@@ -325,10 +325,6 @@ function permanentConditions(
       .map((c) => c.title);
   const [failed, open] = [others('NOT_MET'), others('UNKNOWN')];
   return (
-    L(
-      '须符合永久居留的条件（Lei 23/2007 art. 80）。',
-      'The conditions for permanent residence apply (Lei 23/2007 art. 80). ',
-    ) +
     (years && late
       ? L(
           `旧卡 ${late.to} 到期后，续期没有一直办理到新卡开始，中间算中断，年限从 ${ptNextTitle(req.permits, late)} 起重新算。`,
@@ -339,12 +335,15 @@ function permanentConditions(
       ? years.explanation.replace(/ \(PD-[^)]*\)$/, '') + L('', ' ')
       : '') +
     (failed.length
-      ? L(`未满足：${failed.join('、')}。`, `Not met: ${failed.join('; ')}. `)
+      ? L(
+          `永久居留的条件未满足：${failed.join('、')}。`,
+          `Conditions for permanent residence not met: ${failed.join('; ')}. `,
+        )
       : '') +
     (open.length
       ? L(
-          `待确认：${open.join('、')}。`,
-          `To be confirmed: ${open.join('; ')}. `,
+          `永久居留的条件待确认：${open.join('、')}。`,
+          `Conditions for permanent residence to be confirmed: ${open.join('; ')}. `,
         )
       : '')
   );

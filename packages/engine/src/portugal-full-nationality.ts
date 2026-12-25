@@ -758,10 +758,11 @@ export function naturalisation(
           suspension.pending,
           e?.crime?.years === undefined
             ? undefined
-            : L(
-                `旧制门槛为符合条文的监禁刑至少 ${p.oldNationalityPrisonYears.value} 年。`,
-                `The earlier threshold is a qualifying prison sentence of at least ${p.oldNationalityPrisonYears.value} years.`,
-              ) + (suspension.text && L('', ' ') + suspension.text),
+            : suspension.text ||
+                L(
+                  `旧制门槛为符合条文的监禁刑至少 ${p.oldNationalityPrisonYears.value} 年。`,
+                  `The earlier threshold is a qualifying prison sentence of at least ${p.oldNationalityPrisonYears.value} years.`,
+                ),
         ),
         check(
           'A15',
