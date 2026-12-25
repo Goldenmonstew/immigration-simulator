@@ -3304,7 +3304,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
   - `2026-11-23-ie-irish-assoc-dec-2025.pdf` 对应 [官方 PDF](https://www.irishimmigration.ie/wp-content/uploads/2025/12/IA-Guidance-footnote-updated-03-12-2025.pdf)。
 - **SRC-401** s2(1)–(2)。
 - **SRC-402** s63：overcrowding。
-- **SRC-404** Indexation；Figure 6（p38）各档 2024 至 2027 年数额。2027 年一栏写 Jan 2027：多数档为 TBD，两档毕业生为 Index Only，护理与肉类园艺岗位为 GEP 的 92.5%。2027 年 1 月不调见 SRC-829。
+- **SRC-404** Indexation；p33 毕业生档：毕业后 12 个月内申请的适用，续签在这段时间里签发的 GEP 也适用（与 S.I. 643/2025 不一致，PD-725）；Figure 6（p38）各档 2024 至 2027 年数额。2027 年一栏写 Jan 2027：多数档为 TBD，两档毕业生为 Index Only，护理与肉类园艺岗位为 GEP 的 92.5%。2027 年 1 月不调见 SRC-829。
   - `2026-11-23-ie-permit-roadmap.pdf` 对应 [官方 PDF](https://enterprise.gov.ie/en/publications/publication-files/employment-permits-minimum-annual-remuneration-outcome-of-the-roadmap-review-2025.pdf)。
 - **SRC-405** Registration requirements for minors；Registering for the first time at 16 years of age 与 Minors (under 16 years) travelling to and from Ireland。免登记情形的入籍连续居住仍按 SRC-091 ss15B–15C 核对。
 - **SRC-406** Visa fees；Visa fee exemptions。

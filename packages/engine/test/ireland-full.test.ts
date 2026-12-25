@@ -1487,6 +1487,57 @@ describe('Ireland work upgrades, registration and Stamp 5', () => {
     );
   });
 
+  // The roadmap also gives the graduate GEP rate when renewing a GEP issued
+  // within 12 months of graduating (SRC-404 p33); S.I. 643/2025 Schedule 8
+  // Part 3 only has the 12 months before the application (SRC-393).
+  test.each([
+    ['gepGraduate', '2025-11-23', false, 34009, 'MET'],
+    ['gepGraduate', '2025-11-22', false, 34009, 'NOT_MET'],
+    ['gepGraduate', '2025-11-23', true, 34009, 'MET'],
+    ['gepGraduate', '2025-11-22', true, 34009, 'UNKNOWN'],
+    ['gepGraduate', '2025-11-22', undefined, 34009, 'UNKNOWN'],
+    ['gepGraduate', '2025-11-22', true, 34008.99, 'NOT_MET'],
+    ['csepGraduate', '2025-11-22', true, 36848, 'NOT_MET'],
+  ] as const)(
+    '%s with a qualification awarded on %s, renewal %s, €%s is %s',
+    (
+      tier,
+      graduateAwardOn,
+      renewal,
+      eligibleAnnualRemuneration,
+      status,
+    ) => {
+      const gep = tier === 'gepGraduate';
+      const checked = checkOf(
+        result('IE-STAMP4-57', {
+          work: {
+            ...work,
+            basis: gep ? 'gep' : 'csep',
+            permitApplication: {
+              ...permit,
+              tier,
+              renewal,
+              graduateNfqLevel: 8,
+              graduateAwardOn,
+              irishRegisteredQualification: true,
+              labourMarketTestOrExemption: true,
+              eligibleAnnualRemuneration,
+              eligibleHourlyRemuneration: 20,
+            },
+          },
+        }).checks,
+        gep ? 'B08' : 'B07',
+      )!;
+      expect(checked.status).toBe(status);
+      expect(checked.pendingDetails).toEqual(
+        status === 'UNKNOWN' ? ['PD-328', 'PD-725'] : undefined,
+      );
+      const open =
+        gep && graduateAwardOn === '2025-11-22' && renewal !== false;
+      expect(checked.explanation.includes('PD-725')).toBe(open);
+    },
+  );
+
   test('GEP and ICT use separate salary and prior-work conditions', () => {
     const long = 'IE-STAMP4-57';
     const gep: IrelandWorkPermit = {
