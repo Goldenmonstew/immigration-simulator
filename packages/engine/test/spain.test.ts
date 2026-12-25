@@ -249,3 +249,26 @@ describe('the date on the last permit (task 273)', () => {
     expect(residence.assumptions.join()).not.toContain('卡面到期日');
   });
 });
+
+test.each([
+  ['2026-12-24', [{ from: '2026-12-24' }], '2036-12-24'],
+  ['2026-12-25', [{ from: '2026-12-25' }], '2036-12-25'],
+  ['2027-06-01', [{ from: '2027-06-01' }], '2037-06-01'],
+  [
+    '2027-09-01, after a study stay',
+    [
+      { from: '2025-09-01', to: '2027-08-31', study: true },
+      { from: '2027-09-01' },
+    ],
+    '2037-09-01',
+  ],
+] as const)(
+  'ten years from a first permit starting on %s have a date (task 273)',
+  (_, permits, date) => {
+    const p = pathway(
+      { simulationDate: '2026-12-24', permits: [...permits] },
+      'ES-NATIONALITY',
+    );
+    expect(p).toMatchObject({ status: 'FUTURE', earliestDate: date });
+  },
+);

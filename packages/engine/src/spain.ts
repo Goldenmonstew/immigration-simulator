@@ -2,7 +2,8 @@ import { spain2026_11 as es } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import {
   Days,
-  HORIZON_YEARS,
+  firstStart,
+  horizonEnd,
   monthSpan,
   renewalNote,
   withRenewal,
@@ -80,9 +81,11 @@ export function spainTimeline(req: EsRequest): EsResult {
   const L = textFor(req);
   const sim = req.simulationDate;
   const longest = Math.max(...Object.values(v.nationalityYears.value));
+  // A study stay does not count towards the ten years for nationality.
+  const counted = req.permits.filter((p) => !p.study);
   const days = new Days(
     addDays(addYears(sim, -longest), -1),
-    addYears(sim, HORIZON_YEARS),
+    horizonEnd(sim, firstStart(counted, sim)),
   );
   const flags = () => new Array<boolean>(days.count).fill(false);
   const residence = flags();

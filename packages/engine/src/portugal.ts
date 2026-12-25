@@ -8,6 +8,8 @@ import {
   Days,
   HORIZON_YEARS,
   afterYears,
+  firstStart,
+  horizonEnd,
   monthSpan,
   renewalNote,
   withRenewal,
@@ -196,9 +198,11 @@ export function evaluatePortugal(
     ...Object.values(v.nationalityIntervalYears.value),
   );
   const first = pending && pending < sim ? pending : sim;
+  // Time on a residence visa is not relied on (PD-140).
+  const counted = permits.filter((p) => p.kind !== 'visa');
   const days = new Days(
     addDays(addYears(first, -longest), -1),
-    addYears(sim, HORIZON_YEARS),
+    horizonEnd(sim, firstStart(counted, sim)),
   );
   const end = days.date(days.count - 1);
   const flags = () => new Array<boolean>(days.count).fill(false);

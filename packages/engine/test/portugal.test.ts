@@ -1723,3 +1723,26 @@ test('the golden visa renewal window names its archived regulation text (PD-149)
     expect(note).not.toMatch(/未存档|not archived/);
   }
 });
+
+test.each([
+  ['2026-12-23', [{ kind: 'temporary', from: '2026-12-23' }], '2036-12-24'],
+  ['2026-12-24', [{ kind: 'temporary', from: '2026-12-24' }], '2036-12-25'],
+  ['2027-06-01', [{ kind: 'temporary', from: '2027-06-01' }], '2037-06-02'],
+  [
+    '2027-04-01, after a residence visa',
+    [
+      { kind: 'visa', from: '2026-12-01', to: '2027-03-31' },
+      { kind: 'temporary', from: '2027-04-01' },
+    ],
+    '2037-04-02',
+  ],
+] as const)(
+  'ten years from a first card starting on %s have a date (task 273)',
+  (_, permits, date) => {
+    const p = pathway(
+      { simulationDate: '2026-12-24', permits: [...permits] },
+      'PT-NATURALISATION',
+    );
+    expect(p).toMatchObject({ status: 'FUTURE', earliestDate: date });
+  },
+);

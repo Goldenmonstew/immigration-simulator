@@ -36,8 +36,21 @@ export interface PilotResult<Id extends string = string> {
   pathways: PilotPathway<Id>[];
 }
 
-// Engine search limit for projected dates, not a policy number.
+// Engine search limits for projected dates, not policy numbers. A period as
+// long as the search itself is met on the anniversary or a little later: the
+// next day, or the next open one after the year-end closures.
 export const HORIZON_YEARS = 10;
+const HORIZON_MARGIN_DAYS = 14;
+
+/**
+ * The last day searched: that long after `on`, or after `start` when the time
+ * to count only starts then (task 273).
+ */
+export const horizonEnd = (on: IsoDate, start = on) =>
+  addDays(
+    addYears(start > on ? start : on, HORIZON_YEARS),
+    HORIZON_MARGIN_DAYS,
+  );
 
 /** A permit or card with its dates; without `to` it is renewed on time. */
 export interface DatedTitle {
@@ -46,6 +59,14 @@ export interface DatedTitle {
   /** A renewal added by withRenewal, never one that was entered. */
   assumed?: true;
 }
+
+/** The start of the first of `titles` still running on `on` or starting later. */
+export const firstStart = (titles: readonly DatedTitle[], on: IsoDate) =>
+  titles
+    .filter((t) => !t.to || t.to >= on)
+    .map((t) => t.from)
+    .sort()
+    .at(0);
 
 /**
  * The last card still running on `on` or starting later. The date on it is
