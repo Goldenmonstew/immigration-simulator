@@ -3373,6 +3373,7 @@
 | 4315 | 西班牙欧盟长期居留：西班牙许可之后又录入了在其他成员国居留的，说明已经搬走，不再假定西班牙许可到期后续期；来西班牙之前的其他成员国居留不受影响 | `packages/engine/src/spain-residence.ts`、`packages/engine/test/spain-residence.test.ts` |
 | 4316 | 极端日期不再出错：到期日填 9999-12-31（当作无期限）等远在 20 年以后的日期时，按到期后续期推算会算出五位数年份而抛错，现在不加续期，与留空结果相同；起始日手误填到很远的年份时，推算范围不跟着拉长（原来要算几秒） | `packages/engine/src/pilot.ts`、`packages/engine/test/renewal.test.ts` |
 | 4317 | 任务 273 报告（逐国不能续期的证件清单、随机对照、基线逐类解释、澳大利亚同类问题） | `docs/tasks/reports/273-pt-es-gr-review.md`、`PROGRESS.md` |
+| 4398 | 已被换掉的旧卡不再续期：共用的 `cardToRenew` 先取起始日最晚的那张（居留签证等不算证件的行除外），它已经到期的就不假设续期。原来只在还没到期的卡里挑，会把更早开始、卡面日期更晚的旧卡当成可以续期，葡萄牙一例的永居日期因此凭空出现。德国原有的同样处理并入共用函数，马来西亚入籍的“部长同意计入准证”读法也改用它；葡、西、希、爱、马各加一例 | `packages/engine/src/{pilot,germany,malaysia-full-citizenship}.ts`、`packages/engine/test/renewal.test.ts`、`PROGRESS.md` |
 ## 2026-12-25 任务 276
 
 | # | 改动描述 | 涉及文件 |

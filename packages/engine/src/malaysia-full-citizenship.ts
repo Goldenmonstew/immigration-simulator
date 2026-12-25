@@ -1,6 +1,7 @@
 import { malaysiaA1752 } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { marriageRegistration } from './malaysia-full-pr';
+import { cardToRenew } from './pilot';
 import {
   age,
   assemble,
@@ -47,13 +48,14 @@ function residence(ctx: MyContext, until: IsoDate) {
     (t) => t.returned >= addMonths(t.departed, v.shortAbsenceMonths.value),
   );
   const counted = ['health', 'government-service'];
-  const passes = union(
-    (req.passes ?? []).filter((p) => p.kind !== 'unhcr').map(passSpan),
-  );
-  // A pass still running is renewed on time when its date passes, as the
-  // dates for permanent residence assume (task 273).
-  const last = passes.at(-1);
-  if (last && last.end > ctx.date && last.end < until) last.end = until;
+  const held = (req.passes ?? []).filter((p) => p.kind !== 'unhcr');
+  // The last pass is renewed on time when its date passes, as the dates for
+  // permanent residence assume (task 273).
+  const renewed = cardToRenew(held, ctx.date, () => true);
+  const passes = union([
+    ...held.map(passSpan),
+    ...(renewed ? [{ start: addDays(renewed.to, 1), end: until }] : []),
+  ]);
   return {
     prKnown: since !== undefined,
     noPr: since === null,

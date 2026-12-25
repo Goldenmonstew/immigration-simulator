@@ -72,9 +72,10 @@ export const firstStart = (titles: readonly DatedTitle[], on: IsoDate) =>
     .at(0);
 
 /**
- * The last card still running on `on` or starting later. The date on it is
- * when to renew, not when the stay ends, so projections take it as renewed
- * on time (task 273). A card with another after it ends as entered.
+ * The last card entered, if it is still running on `on` or starts later. The
+ * date on it is when to renew, not when the stay ends, so projections take it
+ * as renewed on time (task 273). A newer card replaces the ones before it,
+ * whatever date they show: once it has ended, none of them is renewed instead.
  * `renewable` is false for a title the law does not renew or caps, and
  * undefined for a row that is no title and replaces none. An end no projection
  * reaches, such as 9999-12-31 for none at all, needs no renewal.
@@ -85,7 +86,7 @@ export function cardToRenew<T extends DatedTitle>(
   renewable: (title: T) => boolean | undefined,
 ) {
   const last = titles
-    .filter((t) => renewable(t) !== undefined && (!t.to || t.to >= on))
+    .filter((t) => renewable(t) !== undefined)
     .reduce<T | undefined>(
       (a, b) =>
         !a || b.from > a.from || (b.from === a.from && (!b.to || b.to > a.to!))
@@ -94,6 +95,7 @@ export function cardToRenew<T extends DatedTitle>(
       undefined,
     );
   return last?.to &&
+    last.to >= on &&
     last.to < addYears(on, 2 * HORIZON_YEARS) &&
     renewable(last)
     ? (last as T & { to: IsoDate })
