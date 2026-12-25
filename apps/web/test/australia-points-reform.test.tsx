@@ -14,6 +14,7 @@ import {
 } from '../lib/australia-draft';
 import { australiaMachine as machine } from '../lib/australia-machine';
 import { australiaModule as au } from '../lib/australia-module';
+import { firstSentence } from '../lib/gap-summary';
 import type { Question } from '../lib/machine';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { readWhatIfDraft } from '../lib/whatif';
@@ -155,6 +156,41 @@ test('an old link opens as before, and the new answer travels in links', () => {
   });
 });
 
+test('an earlier invitation lodged from 1 July 2027 tells the gap list why the waiver is uncertain', () => {
+  const draft: AustraliaDraft = {
+    ...before,
+    simulationDate: firstDay,
+    skills: {
+      invitations: {
+        'AU-189-PT': {
+          issued: '2027-06-15',
+          deadline: '2027-08-14',
+          score: 80,
+          partnerPointsLost: true,
+        },
+      },
+      points: {
+        ...before.skills.points,
+        skillLevel1Months: 0,
+        skillLevel2Months: 0,
+        priorityOccupation: false,
+        partnerAtInvitation: 'notIncluded',
+      },
+    },
+  };
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const { status, explanation } = au
+      .run(draft, locale)
+      .columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'AU-189-PT-invited-score',
+      )!;
+    expect(status).toBe('UNKNOWN');
+    const first = firstSentence(explanation, locale);
+    for (const part of ['189.224(1A)(a)', 'Part 6D.11', 'Part 6D.8', firstDay])
+      expect(first).toContain(part);
+  }
+});
+
 test('the policy page dates the change and lists its pending details', () => {
   for (const locale of ['en', 'zh-CN'] as const) {
     const html = render(<AustraliaPolicyPage />, locale);
@@ -173,6 +209,11 @@ test('the policy page dates the change and lists its pending details', () => {
     const rule = (suffix: string) =>
       rules.find((item) => item.id === `${id}-${suffix}`)!;
     expect(rule('invited-score').pendingDetails).toContain('PD-669');
+    expect(
+      rule('invited-score').sources.some(({ locator }) =>
+        locator.includes('Part 6D.8 in place of Part 6D.11'),
+      ),
+    ).toBe(true);
     expect(
       rule('assessment').sources.some(({ locator }) =>
         locator.includes('reg 2.31'),
@@ -337,33 +378,34 @@ test('the relationship question tells applicants under the new test to keep the 
         locale,
       ).find((item) => item.id === `${invitation}-partnerPointsLost`)?.hint;
     });
-  for (const [locale, now, atInvitation, marrying] of [
+  for (const [locale, now, atInvitation, unchanged] of [
     [
       'zh-CN',
       '填现在仍能计分的情况',
       '仍按获邀时的情况填',
-      '获邀后结婚不影响加分',
+      '获邀后结婚，或与当时是澳大利亚公民或永居的伴侣分开，都不影响加分',
     ],
     [
       'en',
       'with what still counts now',
       'still answer the partner question below for that time',
-      'marrying since then does not change them',
+      'Marrying since then, or separating from a partner who was an Australian citizen or permanent resident, does not change them',
     ],
   ] as const) {
     for (const hint of hints(lastDay, locale)) {
       expect(hint).toContain(now);
-      expect(hint).not.toContain(marrying);
+      expect(hint).not.toContain(unchanged);
     }
     for (const hint of hints(firstDay, locale)) {
       expect(hint).toContain(atInvitation);
-      expect(hint).toContain(marrying);
+      expect(hint).toContain(unchanged);
       expect(hint).toContain(t('au.option.notIncluded', locale));
       expect(hint).not.toContain(now);
     }
   }
-  // Invited at 92 while single and married since: the answers the hint asks
-  // for still give 92, those of the current test's hint gave 72.
+  // Invited at 92 while single and married since, or with a partner who was a
+  // citizen and separated since: the answers the hints ask for still give 92,
+  // "Partner not applying with me" gives 72.
   const married = (
     partnerPointsLost: boolean,
     partnerAtInvitation: 'singleOrAustralian' | 'notIncluded',
@@ -395,6 +437,77 @@ test('the relationship question tells applicants under the new test to keep the 
   expect(invitedScore(married(true, 'notIncluded')).explanation).toContain(
     'confirms 72 points',
   );
+});
+
+// Item 6D81(b) reads the partner of the invitation day, so a separation since
+// then does not turn a citizen or permanent resident into 0 points.
+test('the new partner question keeps a citizen or permanent resident partner of the invitation day', () => {
+  for (const [locale, unaffected, neither] of [
+    ['zh-CN', '之后结婚或分开都不影响', '伴侣不是公民或永居'],
+    [
+      'en',
+      'marrying or separating since does not matter',
+      'If your partner was neither',
+    ],
+  ] as const) {
+    const hint = skillsQuestions(skilled(firstDay), locale).find(
+      ({ id }) => id === 'au-skills-points-partnerAtInvitation',
+    )?.hint;
+    for (const text of [
+      t('au.option.singleOrAustralianPartner', locale),
+      unaffected,
+      neither,
+      t('au.option.notIncluded', locale),
+    ])
+      expect(hint).toContain(text);
+  }
+});
+
+// Part 6D.11 of the current test (SRC-200 vol 3): 6D112 gives a single
+// applicant 10 points, 6D111 and 6D113 need the partner in the application.
+test('the current partner options put being single first and keep 0 points for a partner', () => {
+  const id = 'au-skills-points-partner';
+  for (const [locale, options] of [
+    [
+      'zh-CN',
+      [
+        ['singleOrAustralian', '单身，或伴侣为澳大利亚公民 / 永居（10 分）'],
+        [
+          'skilled',
+          '伴侣一起申请，具 Competent English、职评与适龄条件（10 分）',
+        ],
+        ['competent', '伴侣一起申请，具 Competent English（5 分）'],
+        ['none', '伴侣不符合加分条件（0 分）'],
+      ],
+    ],
+    [
+      'en',
+      [
+        [
+          'singleOrAustralian',
+          'Single, or partner is an Australian citizen or permanent resident (10 points)',
+        ],
+        [
+          'skilled',
+          'Partner applying with me meets the age, Competent English and skills assessment criteria (10 points)',
+        ],
+        [
+          'competent',
+          'Partner applying with me has Competent English (5 points)',
+        ],
+        ['none', 'Partner does not qualify for points (0)'],
+      ],
+    ],
+  ] as const)
+    expect(
+      skillsQuestions(skilled(lastDay), locale).find((item) => item.id === id),
+    ).toMatchObject({
+      options: options.map(([value, label]) => ({ value, label })),
+    });
+  // Single at 65 points: the option for a partner costs 10 of them.
+  const single: AustraliaDraft = { ...before, simulationDate: lastDay };
+  expect(invitedScore(single).status).toBe('MET');
+  expect(invitedScore(set(single, id, 'none')).status).toBe('NOT_MET');
 });
 
 // SRC-200 vol 1 reg 2.26AC(6): "employed" in Schedule 6D, both tests.

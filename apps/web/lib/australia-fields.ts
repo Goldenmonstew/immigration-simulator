@@ -598,11 +598,16 @@ export const skillsFields: AustraliaField[] = [
     bool('regionalCampusAndResidenceNoDistanceStudy'),
     bool('regionalCampusAndResidence'),
     bool('communityLanguageCredential'),
-    choice(
-      'partner',
-      ['none', 'competent', 'skilled', 'singleOrAustralian'],
-      'partnerPoints',
-    ),
+    {
+      // Being single comes first: the shared "none" option read as if it were
+      // for applicants without a partner, and gives no points.
+      ...choice(
+        'partner',
+        ['singleOrAustralian', 'skilled', 'competent', 'none'],
+        'partnerPoints',
+      ),
+      labels: { none: 'partner-not-qualifying' },
+    },
     {
       name: 'partnerAtInvitation',
       label: 'partnerAtInvitation',
