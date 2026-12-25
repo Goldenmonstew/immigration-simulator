@@ -102,8 +102,8 @@ const messages = {
   'jp.form.noNotice': ['已确认尚未申报', 'Confirmed still unreported'],
   'jp.form.indefinite': ['无限期', 'Indefinite'],
   'jp.form.add': ['添加一条记录', 'Add a record'],
-  'jp.form.noRecords': ['确认没有此类记录', 'Confirm there are no records'],
-  'jp.form.emptyConfirmed': ['已确认没有此类记录', 'Confirmed no records'],
+  'jp.form.noRecords': ['确认没有记录', 'Confirm there are none'],
+  'jp.form.emptyConfirmed': ['已确认没有记录。', 'Confirmed: none.'],
   'jp.form.resetRecords': ['改为待确认', 'Mark as unconfirmed'],
   'jp.form.remove': ['删除这条记录', 'Remove this record'],
   'jp.form.noExtra': [

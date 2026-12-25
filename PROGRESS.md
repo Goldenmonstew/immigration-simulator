@@ -3320,3 +3320,9 @@
 | 4341 | 看过页面后调整来源：马来西亚就业准证的雇佣期上限、旧 Category III 不能带家属两处的出处只挂在“准证期限、雇佣上限、家属与接班计划”一项，“基本月薪与类别”一项由 15 条来源减到 11 条。说明与判断不变，基线不变 | `packages/policy-data/src/parameters/malaysia-2026-11.ts`、`packages/engine/src/malaysia-full-passes.ts`、`PROGRESS.md` |
 | 4342 | 任务 275 报告（马来西亚、加拿大、爱尔兰、德国、日本复审意见的修正，四份官方文件登记，英国旧草稿国名） | `docs/tasks/reports/275-my-ca-ie-de-review.md`、`PROGRESS.md` |
 | 4343 | 马来西亚就业准证说明补一句每次批准最长几年（Category I 5 年、II 2 年、III 1 年，SRC-855 Q39 p13–14），政策页同列；`docs/versioning.md` §2.2 加一行：GBS 母语岗位的过渡写到 2027-06-01，4、5 月看有没有延期 | `packages/policy-data/src/parameters/malaysia-2026-11.ts`、`packages/engine/src/malaysia-full-passes.ts`、`apps/web/lib/malaysia-policy.ts`、`apps/web/i18n/countries/malaysia.ts`、`docs/versioning.md` |
+
+## 2026-12-25 任务 276
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4352 | 德国、希腊、西班牙、日本、葡萄牙、马来西亚确认没有记录的按钮统一为"确认没有记录 / Confirm there are none"，爱尔兰、新西兰的中文由"确认没有"改为同一叫法；点后的状态句统一为"已确认没有记录。/ Confirmed: none."（美国英文一起改）。提到这个按钮的提示与报错随之改，葡萄牙、马来西亚英文的撤销按钮由 Undo “No records” 改为 Undo “none”。加一项测试核对 11 国的按钮、状态句，以及提示里写的就是按钮名 | `apps/web/i18n/countries/{germany-form,greece-form,ireland,ireland-form,japan-form,malaysia-form,new-zealand-form,portugal-form,spain-form,united-states-form}.ts`、`apps/web/test/{locale,germany}.test.tsx`、`PROGRESS.md` |

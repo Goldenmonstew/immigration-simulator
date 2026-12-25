@@ -7,7 +7,7 @@ import Home from '../app/uk/page';
 import { PrincipalAssessment, ResultView } from './uk-result-views';
 import { SiteShell } from '../components/site-shell';
 import { WhatIfView } from './uk-whatif';
-import { t, withCount } from '../i18n';
+import { t, withCount, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { routeNames, routeGroupNames, routeLabel } from '../i18n/routes';
 import {
@@ -248,3 +248,63 @@ test('task 34 / A8 #18: English counts switch between singular and plural', () =
   // Chinese has no plural ending to fill.
   expect(withCount(t('game.mailCount'), 'count', 1)).toBe('信箱里有 1 封信');
 });
+
+// The button that confirms there is nothing to list, the line shown once it is
+// pressed, and the hints that point to it. The app has one switch for this, so
+// every country gives it the same name (task 276).
+const confirmNone: TranslationKey[][] = [
+  ['au.form.noRecords', 'au.form.emptyConfirmed'],
+  ['ca.form.noRecords', 'ca.form.emptyConfirmed'],
+  ['de.form.noRecords', 'de.form.emptyConfirmed'],
+  [
+    'es.form.noRecords',
+    'es.form.emptyConfirmed',
+    'es.form.historyHint',
+    'es.field.children',
+  ],
+  [
+    'gr.form.noRecords',
+    'gr.form.emptyConfirmed',
+    'gr.hint.permits',
+    'gr.hint.trips',
+    'gr.hint.backlogRenewals',
+    'gr.hint.changes',
+  ],
+  [
+    'ie.form.confirmNone',
+    'ie.form.noneConfirmed',
+    'ie.form.intro1',
+    'ie.error.list',
+  ],
+  ['jp.form.noRecords', 'jp.form.emptyConfirmed'],
+  ['my.form.noRecords', 'my.form.emptyConfirmed', 'my.form.listRequired'],
+  [
+    'nz.form.noRecords',
+    'nz.form.emptyConfirmed',
+    'nz.h.dependants',
+    'nz.h.dependentChildrenUnlawfullyInNz',
+    'nz.h.convictions',
+  ],
+  [
+    'pt.form.noRecords',
+    'pt.form.emptyConfirmed',
+    'pt.form.listRequired',
+    'pt.hint.absences',
+  ],
+  ['us.form.noRecords', 'us.form.noneConfirmed'],
+];
+test.each(confirmNone)(
+  '%s has the name every country uses, and the hints give it',
+  (button, confirmed, ...hints) => {
+    expect(t(button)).toBe('确认没有记录');
+    expect(t(button, 'en')).toBe('Confirm there are none');
+    expect(t(confirmed)).toBe('已确认没有记录。');
+    expect(t(confirmed, 'en')).toBe('Confirmed: none.');
+    for (const hint of hints) {
+      expect(t(hint)).toContain(t(button));
+      // The English Greek hints describe the step without naming the button.
+      if (!hint.startsWith('gr.'))
+        expect(t(hint, 'en')).toContain(t(button, 'en'));
+    }
+  },
+);
