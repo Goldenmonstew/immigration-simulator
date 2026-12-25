@@ -4355,6 +4355,17 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
     }
   });
 
+  test('the note on a serious conviction keeps its sentences apart', () => {
+    const { explanation } = condition(A, 'A07', {
+      simulationDate: from,
+      nationality: {
+        ...nationality,
+        crime: { record: 'conviction', years: 4 },
+      },
+    });
+    expect(explanation).toContain('can be challenged. Above the threshold');
+  });
+
   test('effective links follow the listed criteria, with the exception kept', () => {
     const links = (commonPortugueseChild: boolean) =>
       condition(G, 'G04', {

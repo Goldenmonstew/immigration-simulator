@@ -445,11 +445,7 @@ export const portugalFull2026_11 = {
     ),
     renewalReleaseDays: input(30, foreigners, 'Lei 23/2007 art. 79(2), p67'),
     renewalPrisonYears: input(1, foreigners, 'Lei 23/2007 art. 78(2)(d), p66'),
-    ariPunishableYears: input(
-      1,
-      foreigners,
-      'Lei 23/2007 art. 77(1)(g), pp65–66',
-    ),
+    ariPunishableYears: input(1, foreigners, 'Lei 23/2007 art. 77(1)(g), p66'),
     generalRefusal: input(
       { prisonYears: 1, repeatedSentences: 2 },
       'SRC-491',

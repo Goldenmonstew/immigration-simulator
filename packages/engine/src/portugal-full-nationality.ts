@@ -776,7 +776,7 @@ export function naturalisation(
           e?.sanctions === 'clear' ? true : undefined,
           '旧制限制措施程序中止',
           'Suspension of the earlier procedure for restrictive measures',
-          [oldLaw('art. 13(2)–(4), p10')],
+          [oldLaw('art. 13(2)–(4), p12')],
           ['PD-382'],
           e?.sanctions === 'barred'
             ? L(
@@ -841,7 +841,7 @@ export function naturalisation(
                 ...(e?.crime?.years === undefined
                   ? []
                   : explain(
-                      (amended ? threshold : '') +
+                      (amended ? threshold + L('', ' ') : '') +
                         L(
                           '达到门槛的，登记处移送检察院表态，期间暂停办理；检察院认为应构成障碍的，你可以起诉（国籍条例第 40-B 条）。',
                           'Above the threshold the registry refers the case to the public prosecutor and pauses the application; if the prosecutor finds the bar applies, you can challenge it in court (regulation, article 40-B).',

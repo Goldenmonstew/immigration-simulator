@@ -741,6 +741,8 @@ const messages = {
   'es.option.outside-eu': ['连续离开欧盟领土满 12 个月（或原蓝卡 24 个月）', 'Continuous absence from the EU for 12 months (or 24m for former Blue Card)'],
   'es.option.another-eu-status': ['在另一欧盟成员国取得了欧盟长期居民身份', 'Acquired EU long-term resident status in another Member State'],
   'es.option.outside-spain': ['欧盟长居持有人连续离开西班牙满 6 年', 'EU long-term resident absent from Spain for 6 consecutive years'],
+  'es.option.left-eu': ['离开欧盟', 'Outside the EU'],
+  'es.option.left-spain': ['离开西班牙，仍在欧盟内', 'Outside Spain, still in the EU'],
   'es.option.voluntary-return': ['已完成自愿返乡计划的 3 年不返西承诺期', 'Completed the 3-year voluntary return non-return commitment'],
   'es.option.expired-card': ['仅 TIE 实体卡片过期（身份未失效，应办换卡而非恢复）', 'TIE card expired only (status not lost; renew card instead of recovery)'],
   'es.option.confirmed': ['原长居身份已确认失效（或与恢复同办）', 'Extinction of prior status confirmed (or decided together with recovery)'],

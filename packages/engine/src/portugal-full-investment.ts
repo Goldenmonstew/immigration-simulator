@@ -455,7 +455,7 @@ export function investmentResidence(
   const resource = means(
     ctx,
     'D02',
-    foreignLaw('arts. 77(1)(d)–(f), 90-A(1)(a), pp65–66, 72'),
+    foreignLaw('arts. 77(1)(d)–(f), 90-A(1)(a), pp66, 72'),
   );
   const accommodation = housing(ctx, 'D02-HOUSING', [
     foreignLaw('arts. 77(1)(e), 78(2)(b)'),
@@ -694,7 +694,7 @@ export function investmentResidence(
         compare(e?.socialRegistration, (value) => value !== 'missing'),
         '按需办理社保登记',
         'Social security registration where required',
-        [foreignLaw('art. 77(1)(f), p65')],
+        [foreignLaw('art. 77(1)(f), p66')],
         ['PD-385'],
       ),
       check(

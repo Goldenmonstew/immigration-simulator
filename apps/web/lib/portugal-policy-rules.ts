@@ -249,7 +249,7 @@ export const portugalRules: RuleMeta[] = [
   rule('PT-A15', [src('SRC-121', 'art. 6(1)(e), p8')], ['PD-382']),
   rule(
     'PT-A15-SUSPENSION',
-    [src('SRC-121', 'art. 13(2)–(4), p10')],
+    [src('SRC-121', 'art. 13(2)–(4), p12')],
     ['PD-382'],
   ),
   rule(
@@ -596,7 +596,7 @@ export const portugalRules: RuleMeta[] = [
   rule(
     'PT-D02',
     [
-      src('SRC-123', 'arts. 77(1)(d)–(f), 90-A(1)(a), pp65–66, 72'),
+      src('SRC-123', 'arts. 77(1)(d)–(f), 90-A(1)(a), pp66, 72'),
       src('SRC-473', 'Portaria 1563/2007 art. 2'),
       src(
         'SRC-473',
@@ -627,11 +627,11 @@ export const portugalRules: RuleMeta[] = [
     [src('SRC-123', 'arts. 77(1)(e), 78(2)(b)'), src('SRC-481', 'FAQ 12, 23')],
     ['PD-386'],
   ),
-  rule('PT-D02-SOCIAL', [src('SRC-123', 'art. 77(1)(f), p65')], ['PD-385']),
+  rule('PT-D02-SOCIAL', [src('SRC-123', 'art. 77(1)(f), p66')], ['PD-385']),
   rule(
     'PT-D03',
     [
-      src('SRC-123', 'Lei 23/2007 art. 77(1)(g), pp65–66'),
+      src('SRC-123', 'Lei 23/2007 art. 77(1)(g), p66'),
       src('SRC-123', 'art. 77(1)(g)–(j), (2)–(7)'),
       src(
         'SRC-123',
