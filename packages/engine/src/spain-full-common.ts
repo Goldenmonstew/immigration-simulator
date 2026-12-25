@@ -90,7 +90,11 @@ function projectFilingDate(
   const outstanding = atFiling.checks.filter(
     (c) => atFiling.decidedBy?.includes(c.id) && c.status !== 'MET',
   );
-  const ids = outstanding.map((c) => c.id).join(', ');
+  // A title can run to several sentences; the first names the requirement.
+  const titles = outstanding.map(
+    ({ title }) =>
+      title.replace(/ ?[（(][^（()）]*[)）]/g, '').split(/。|\. |\.$/)[0],
+  );
   return {
     ...today,
     status: atFiling.status,
@@ -102,8 +106,8 @@ function projectFilingDate(
       ]),
     ],
     summary: textFor({ locale })(
-      `按已填事实，在候选日 ${date} 仍需满足或核实 ${ids}。`,
-      `At the candidate filing date of ${date}, the following requirements still need to be met or confirmed: ${ids}.`,
+      `按已填事实，在候选日 ${date} 仍需满足或核实${titles.map((name) => `「${name}」`).join('')}。`,
+      `At the candidate filing date of ${date}, the following requirements still need to be met or confirmed: ${titles.map((name) => `“${name}”`).join(', ')}.`,
     ),
   };
 }

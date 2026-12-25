@@ -12,17 +12,23 @@ import { australiaModule } from '../lib/australia-module';
 import { canadaModule } from '../lib/canada-module';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import { germanyModule } from '../lib/germany-module';
+import type { GreeceDraft } from '../lib/greece-draft';
+import { greeceModule } from '../lib/greece-module';
 import { IRELAND_PATHWAYS, type IrelandDraft } from '../lib/ireland-draft';
 import { irelandModule } from '../lib/ireland-module';
 import { japanModule } from '../lib/japan-module';
 import type { MalaysiaDraft } from '../lib/malaysia-draft';
 import { malaysiaModule } from '../lib/malaysia-module';
 import { newZealandModule } from '../lib/new-zealand-module';
+import type { PortugalDraft } from '../lib/portugal-draft';
+import { portugalModule } from '../lib/portugal-module';
 import { linkedResultDraft } from '../lib/share';
+import { spainModule } from '../lib/spain-module';
 import { ukModule } from '../lib/uk-module';
 import { unitedStatesModule } from '../lib/united-states-module';
 import australia from './fixtures/australia-task173-inputs.json';
 import compare from './fixtures/compare-snapshot-inputs.json';
+import greece from './fixtures/greece-task159-inputs.json';
 import irelandPortugal from './fixtures/ie-pt-task174-inputs.json';
 import ireland from './fixtures/ireland-task163-inputs.json';
 import japan from './fixtures/japan-task172-inputs.json';
@@ -44,10 +50,13 @@ const countries = [
   australiaModule,
   canadaModule,
   germanyModule,
+  greeceModule,
   irelandModule,
   japanModule,
   malaysiaModule,
   newZealandModule,
+  portugalModule,
+  spainModule,
   ukModule,
   unitedStatesModule,
 ] as unknown as SampleModule[];
@@ -56,6 +65,7 @@ const countries = [
 const links = [
   australia,
   compare,
+  greece,
   irelandPortugal,
   ireland,
   japan,
@@ -238,9 +248,28 @@ const malaysiaDraft: MalaysiaDraft = {
   targets: ['rp-family'],
   family: { tie: 'other-citizen-family' },
 };
+// Naturalisation before circular 52779, and a golden visa up for renewal.
+const greeceDraft: GreeceDraft = {
+  ...greeceModule.createDraft(),
+  completed: true,
+  simulationDate: '2026-09-23',
+  pathways: ['GR-NATIONALITY'],
+  nationality: { stage: 'application' },
+};
+const portugalDraft: PortugalDraft = {
+  ...portugalModule.createDraft(),
+  completed: true,
+  simulationDate: '2026-07-01',
+  targets: ['investment'],
+  route: 'other',
+  permits: [{ kind: 'golden-visa', from: '2024-10-01', to: '2026-09-30' }],
+  trips: [],
+};
 const drafts: Record<string, CountryDraft[]> = {
+  gr: [greeceDraft],
   ie: [irelandDraft, irelandRenewal],
   my: [malaysiaDraft],
+  pt: [portugalDraft],
 };
 
 const withoutBrackets = (text: string): string => {
@@ -305,10 +334,6 @@ test.each(countries)(
     ]);
     expect(numbered(results)).toEqual([]);
   },
-);
-
-test.todo(
-  'es, gr and pt results keep SRC, PD and check numbers out of their sentences',
 );
 
 // These UK sentences cite pages of CP 1707, and say so.

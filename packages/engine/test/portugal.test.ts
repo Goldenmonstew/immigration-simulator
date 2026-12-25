@@ -1719,7 +1719,7 @@ test('the golden visa renewal window names its archived regulation text (PD-149)
     );
     expect(p.checks[0].sources.map(({ srcId }) => srcId)).toContain('SRC-472');
     const note = p.assumptions!.find((text) => text.includes('PD-149'))!;
-    expect(note).toContain('SRC-472');
+    expect(note).toContain('DR 9/2018');
     expect(note).not.toMatch(/未存档|not archived/);
   }
 });

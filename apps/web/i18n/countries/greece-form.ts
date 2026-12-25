@@ -97,7 +97,7 @@ export const grFormZh = {
   'gr.hint.netEur':
     '上一纳税年度家庭的净收入，包括家属的收入和普通失业金，不含社会救助。',
   'gr.hint.qualifyingResidenceFrom':
-    '期间内有离境、学生卡或空档时，填主管机关核实的合格居留起始日。不确定时留空，结果会按 PD-312 显示为待确认。',
+    '期间内有离境、学生卡或空档时，填主管机关核实的合格居留起始日。不确定时留空，结果会显示为待确认。',
   'gr.hint.travelDocumentPages':
     '按所选手续要求的期间提交旅行证件全部页。出生或学籍首签核对递件前的离境（PD-312）。',
   'gr.hint.pendingApplicationFiledOn':
@@ -894,7 +894,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.hint.netEur':
     'Net family income in the previous tax year, including family members and ordinary unemployment benefit, excluding social assistance.',
   'gr.hint.qualifyingResidenceFrom':
-    'If the period includes absences, study or gaps, enter the start of qualifying residence verified by the authority. Leave blank if unsure; the result then shows PD-312 as to be confirmed.',
+    'If the period includes absences, study or gaps, enter the start of qualifying residence verified by the authority. Leave blank if unsure; the result then shows this as to be confirmed.',
   'gr.hint.travelDocumentPages':
     'All travel document pages for the period the procedure requires. Initial birth or schooling applications check absences before filing (PD-312).',
   'gr.hint.pendingApplicationFiledOn':

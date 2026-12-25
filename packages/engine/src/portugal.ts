@@ -1998,8 +1998,8 @@ export function evaluatePortugal(
                   'The grant date is taken as the start of your first golden visa card; the first year and each later 2-year period run from it by the calendar (AIMA’s FAQ n.º 24 also uses 2-year periods). Only days up to the simulation date count as spent, and a period not yet met gets the date it would be met if you stay on, which must come by the renewal deadline; departure and return days count as days in Portugal. The regulation’s periods follow the old one-year first card, and how they fit today’s two-year first card is not stated (PD-148).',
                 ),
                 L(
-                  `到期前 ${v.renewalDeadlineDays.value} 天是法律期限（art. 78 n.º 1）；最早到期前 ${v.renewalWindowDays.value} 天见条例 art. 63 n.º 16，由 DR 9/2018 第 2 条加入，公报原文见 SRC-472（PD-149）。`,
-                  `${v.renewalDeadlineDays.value} days before expiry is the legal deadline (art. 78 n.º 1); the earliest date, ${v.renewalWindowDays.value} days before, is in art. 63 n.º 16 of the regulation, added by DR 9/2018 art. 2, whose gazette text is SRC-472 (PD-149).`,
+                  `到期前 ${v.renewalDeadlineDays.value} 天是法律期限（art. 78 n.º 1）；最早到期前 ${v.renewalWindowDays.value} 天见条例 art. 63 n.º 16，由 DR 9/2018 第 2 条加入（PD-149）。`,
+                  `${v.renewalDeadlineDays.value} days before expiry is the legal deadline (art. 78 n.º 1); the earliest date, ${v.renewalWindowDays.value} days before, is in art. 63 n.º 16 of the regulation, added by DR 9/2018 art. 2 (PD-149).`,
                 ),
                 projection,
               ],
