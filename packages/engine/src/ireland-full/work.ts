@@ -148,15 +148,20 @@ export function employmentPermit(
           data.baseWageLawMet,
         );
   const graduate = tier === 'csepGraduate' || tier === 'gepGraduate';
-  const graduatedLongAgo =
+  const awardedOver = (months: number) =>
     data.graduateAwardOn && date
-      ? date > addMonths(data.graduateAwardOn, values.graduateMonths)
+      ? date > addMonths(data.graduateAwardOn, months)
       : undefined;
+  const graduatedLongAgo = awardedOver(values.graduateMonths);
   // The roadmap keeps the graduate GEP rate when renewing a GEP issued within
   // those months (SRC-404 p33); the Regulations only look at the application
-  // (SRC-393, S.I. 643/2025 Schedule 8 Part 3) (PD-725).
-  const renewalOpen =
-    tier === 'gepGraduate' && data.renewal !== false && graduatedLongAgo;
+  // (SRC-393, S.I. 643/2025 Schedule 8 Part 3) (PD-725). By
+  // `lastRenewalMonths` such a GEP has ended and can no longer be renewed.
+  const lastRenewalMonths =
+    values.graduateMonths + values.gepFirstMonths + values.renewalLateMonths;
+  const gepRenewal = tier === 'gepGraduate' && data.renewal !== false;
+  const renewalTooLate = gepRenewal && awardedOver(lastRenewalMonths);
+  const renewalOpen = gepRenewal && graduatedLongAgo && !renewalTooLate;
   const degree = !graduate
     ? true
     : all(
@@ -208,31 +213,49 @@ export function employmentPermit(
           `For a new ICT permit, at least ${values.eeaShare * 100}% of the connected entity's employees must be EEA, Swiss or UK nationals unless a statutory exemption applies.`,
         )
       : '';
+  const met = all(
+    matches,
+    pay,
+    degree,
+    data.occupationEligible,
+    data.recognisedQualifications,
+    data.employerEligible,
+    ict ? ictTerms : true,
+    ict && data.renewal !== false
+      ? data.renewal === true || ratio === true
+        ? true
+        : undefined
+      : ratio,
+    basis === 'csep'
+      ? offer
+      : basis === 'gep' || basis === 'multi-site-doctor'
+        ? data.labourMarketTestOrExemption
+        : true,
+  );
+  const renewalNote = renewalOpen
+    ? L(
+        `续签能不能用毕业生档，两份官方文件写法不一致，请向就业部确认（PD-725）。条例要求学历在申请前 ${values.graduateMonths} 个月内取得；就业部的路线图说，续签毕业后 ${values.graduateMonths} 个月内签发的 GEP 也可以用。`,
+        `Two official documents differ on using the graduate tier at renewal, so confirm with the Department (PD-725). The Regulations require the qualification to be awarded within ${values.graduateMonths} months before the application, while the Department’s roadmap also allows it when renewing a GEP issued within ${values.graduateMonths} months of graduating. `,
+      )
+    : '';
+  // The gap summary shows the first sentence, so the reason comes first.
+  const noteFirst = renewalTooLate
+    ? L(
+        `毕业已超过 ${lastRenewalMonths} 个月，续签也不能用毕业生档。就业部的路线图只说到续签毕业后 ${values.graduateMonths} 个月内签发的 GEP，首张 GEP 最长 ${values.gepFirstMonths} 个月，到期后 ${values.renewalLateMonths} 个月内还可以申请续签。`,
+        `More than ${lastRenewalMonths} months after graduating, a renewal cannot use the graduate tier either. The Department’s roadmap only covers renewing a GEP issued within ${values.graduateMonths} months of graduating; a first GEP lasts at most ${values.gepFirstMonths} months, and a renewal can be applied for up to ${values.renewalLateMonths} month after it ends. `,
+      )
+    : met === undefined
+      ? renewalNote
+      : '';
+  const noteAfter = noteFirst ? '' : renewalNote;
   add(
     category,
-    all(
-      matches,
-      pay,
-      degree,
-      data.occupationEligible,
-      data.recognisedQualifications,
-      data.employerEligible,
-      ict ? ictTerms : true,
-      ict && data.renewal !== false
-        ? data.renewal === true || ratio === true
-          ? true
-          : undefined
-        : ratio,
-      basis === 'csep'
-        ? offer
-        : basis === 'gep' || basis === 'multi-site-doctor'
-          ? data.labourMarketTestOrExemption
-          : true,
-    ),
-    L(
-      `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule}${renewalOpen ? `续签时能不能用毕业生档，两份官方文件不一致：条例要求学历在申请前 ${values.graduateMonths} 个月内取得；就业部的路线图说，续签毕业后 ${values.graduateMonths} 个月内签发的 GEP 也可以用。请向就业部确认（PD-725）。` : ''} 分档、门槛边界或申请日费率未核实的情形见 PD-328。`,
-      `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}${renewalOpen ? `Two official documents differ on using the graduate tier at renewal: the Regulations require the qualification to be awarded within ${values.graduateMonths} months before the application, while the Department’s roadmap also allows it when renewing a GEP issued within ${values.graduateMonths} months of graduating. Confirm with the Department (PD-725). ` : ''}See PD-328 for tier choice, threshold boundaries and application dates without a confirmed rate.`,
-    ),
+    met,
+    noteFirst +
+      L(
+        `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule}${noteAfter} 分档、门槛边界或申请日费率未核实的情形见 PD-328。`,
+        `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}${noteAfter}See PD-328 for tier choice, threshold boundaries and application dates without a confirmed rate.`,
+      ),
     ['PD-328', ...(renewalOpen ? ['PD-725'] : [])],
   );
   const fee = p.fees.value;

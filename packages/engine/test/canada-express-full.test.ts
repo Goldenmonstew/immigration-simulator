@@ -223,6 +223,11 @@ describe('Express Entry application, ranking and evidence', () => {
     ] as const) {
       const checked = rule('R29', { invitation, applicationDate });
       expect(checked.status).toBe(expected);
+      expect(
+        checked.explanation.startsWith(
+          'The application was received on the one day on which the two readings of the ministerial instructions differ, so enter the deadline shown in the invitation or your account.',
+        ),
+      ).toBe(expected === 'UNKNOWN');
       expect(checked.explanation).toContain('Deadline 2026-10-31.');
       expect(checked.explanation).toContain(
         'go by the deadline shown in the invitation or your account',
@@ -231,6 +236,14 @@ describe('Express Entry application, ranking and evidence', () => {
         expected === 'UNKNOWN' ? ['PD-246', 'PD-724'] : undefined,
       );
     }
+    // Another unmet condition is not hidden behind that day.
+    const incomplete = rule('R29', {
+      invitation,
+      applicationDate: '2026-11-01',
+      completeElectronicApplication: false,
+    });
+    expect(incomplete.status).toBe('NOT_MET');
+    expect(incomplete.explanation).toMatch(/^Confirm an active, updated/);
     // The deadline in the letter settles that day.
     for (const [deadline, expected] of [
       ['2026-11-01', 'MET'],
@@ -599,16 +612,89 @@ test.each([
 );
 
 // The same s. 3 looks at the person, not the program they are invited under.
+const general = [
+  '普通或项目轮次无类别附加门槛',
+  'General and program rounds have no category filter.',
+] as const;
+const nominee = [
+  '已获 Express Entry 省提名的人不在类别轮次的邀请范围内。',
+  'Category-based rounds leave out anyone already nominated through Express Entry.',
+] as const;
+const issueDate = [
+  '请填写提名的签发日，以确认该轮时是否已获 Express Entry 省提名',
+  'Enter the nomination’s issue date to show whether you were already nominated through Express Entry at this round',
+] as const;
+const expiryDate = [
+  '请填写提名的签发日和到期日，以确认该轮时是否已获 Express Entry 省提名',
+  'Enter the nomination’s issue and expiry dates to show whether you were already nominated through Express Entry at this round',
+] as const;
+const sameDay = [
+  '提名签发日就是这一轮的日期，当天先后不清楚，请对照 IRCC 账户里的记录',
+  'The nomination was issued on the day of this round, so which came first is not known: check your IRCC account',
+] as const;
+const mode = [
+  '请选择提名方式：经 Express Entry 获提名的人不在类别轮次的邀请范围内。',
+  'Choose the nomination type: anyone nominated through Express Entry is left out of category-based rounds.',
+] as const;
+const withdrawn = [
+  '提名已被撤回，请对照撤回日期：该轮时仍持有 Express Entry 省提名的人不在邀请范围内。',
+  'The nomination has been withdrawn, so check the date: anyone still nominated through Express Entry at this round was left out.',
+] as const;
 test.each([
-  ['french', undefined, 'MET'],
+  ['french', undefined, 'MET', general],
+  // The order on the day of the round is not known.
   [
     'french',
     { nomination: 'valid', nominationIssued: '2026-11-18' },
-    'NOT_MET',
+    'UNKNOWN',
+    sameDay,
   ],
-  ['french', { nomination: 'valid', nominationIssued: '2026-11-19' }, 'MET'],
-  ['french', { nomination: 'valid' }, 'UNKNOWN'],
-  ['french', { nomination: 'pending' }, 'MET'],
+  // A nomination of a type not entered counts only if it was held.
+  [
+    'french',
+    { mode: undefined, nomination: 'valid', nominationIssued: '2026-10-01' },
+    'UNKNOWN',
+    mode,
+  ],
+  [
+    'french',
+    { mode: undefined, nomination: 'valid', nominationIssued: '2026-11-19' },
+    'MET',
+    general,
+  ],
+  [
+    'french',
+    { nomination: 'valid', nominationIssued: '2026-11-17' },
+    'NOT_MET',
+    nominee,
+  ],
+  [
+    'french',
+    { nomination: 'valid', nominationIssued: '2026-11-19' },
+    'MET',
+    general,
+  ],
+  ['french', { nomination: 'valid' }, 'UNKNOWN', issueDate],
+  [
+    'french',
+    { nomination: 'expired', nominationIssued: '2026-01-10' },
+    'UNKNOWN',
+    expiryDate,
+  ],
+  ['french', { nomination: 'pending' }, 'MET', general],
+  // The day it was withdrawn is not asked, so it may still have been held.
+  [
+    'french',
+    { nomination: 'withdrawn', nominationIssued: '2026-10-01' },
+    'UNKNOWN',
+    withdrawn,
+  ],
+  [
+    'french',
+    { nomination: 'withdrawn', nominationIssued: '2026-11-19' },
+    'MET',
+    general,
+  ],
   [
     'french',
     {
@@ -617,16 +703,23 @@ test.each([
       nominationExpires: '2026-11-17',
     },
     'MET',
+    general,
   ],
   [
     'french',
     { mode: 'base', nomination: 'valid', nominationIssued: '2026-10-01' },
     'MET',
+    general,
   ],
-  ['general', { nomination: 'valid', nominationIssued: '2026-10-01' }, 'MET'],
+  [
+    'general',
+    { nomination: 'valid', nominationIssued: '2026-10-01' },
+    'MET',
+    general,
+  ],
 ] as const)(
   'R32 a federal class member in a %s round with nomination %j is %s',
-  (category, pnp, status) => {
+  (category, pnp, status, reason) => {
     const checked = (locale: 'en' | 'zh-CN') =>
       evaluateCanadaFull({
         simulationDate,
@@ -642,16 +735,16 @@ test.each([
         .columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!
         .checks.find((c) => c.id === 'CA-R32')!;
     expect(checked('en').status).toBe(status);
-    expect(checked('zh-CN').explanation.includes('请填写提名的签发日')).toBe(
-      status === 'UNKNOWN',
-    );
-    // Without that answer the limit is still stated.
-    expect(checked('en').explanation).toContain(
-      'leave out anyone already nominated under a province’s Express Entry stream',
-    );
-    expect(checked('zh-CN').explanation).toContain(
-      '类别轮次不邀请已获 Express Entry 省提名的人',
-    );
+    // “What is missing” shows the first sentence only.
+    const [zh, en] = reason;
+    expect(checked('zh-CN').explanation.startsWith(zh)).toBe(true);
+    expect(checked('en').explanation.startsWith(en)).toBe(true);
+    // Without that answer the limit is still stated, once.
+    expect(
+      checked('en').explanation.match(
+        /through Express Entry|Express Entry stream/g,
+      ),
+    ).toHaveLength(1);
   },
 );
 

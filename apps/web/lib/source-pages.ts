@@ -1342,6 +1342,10 @@ export const sourcePages: Record<
       /S\.I\. 643\/2025.*\(pp9–11\)/,
       'https://www.irishstatutebook.ie/eli/2025/si/643/made/en/pdf',
     ],
+    [
+      /^S\.I\. 444\/2024/,
+      'https://www.irishstatutebook.ie/eli/2024/si/444/made/en/print',
+    ],
   ],
   'SRC-394': [
     [

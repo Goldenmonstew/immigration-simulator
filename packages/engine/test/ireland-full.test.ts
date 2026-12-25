@@ -1535,6 +1535,64 @@ describe('Ireland work upgrades, registration and Stamp 5', () => {
       const open =
         gep && graduateAwardOn === '2025-11-22' && renewal !== false;
       expect(checked.explanation.includes('PD-725')).toBe(open);
+      // “What is missing” shows the first sentence only.
+      expect(
+        checked.explanation.startsWith(
+          'Two official documents differ on using the graduate tier at renewal, so confirm with the Department (PD-725).',
+        ),
+      ).toBe(status === 'UNKNOWN');
+    },
+  );
+
+  // A GEP issued by 12 months after graduating runs for at most 24 months
+  // (SRC-394, Renewals; S.I. 444/2024 reg. 16), and can be renewed until a
+  // month after it ends (reg. 15(1)(b), SRC-393). Later than that neither
+  // document gives the graduate rate.
+  test.each([
+    // Awarded on 2023-10-23: 12 + 24 + 1 months end on 2026-11-23.
+    ['2023-10-23', true, 'UNKNOWN'],
+    ['2023-10-22', true, 'NOT_MET'],
+    ['2023-10-22', undefined, 'NOT_MET'],
+  ] as const)(
+    'a graduate GEP awarded on %s, renewal %s, applied for on 2026-11-23 is %s',
+    (graduateAwardOn, renewal, status) => {
+      for (const [locale, late] of [
+        [
+          'zh-CN',
+          '毕业已超过 37 个月，续签也不能用毕业生档。',
+        ],
+        [
+          'en',
+          'More than 37 months after graduating, a renewal cannot use the graduate tier either.',
+        ],
+      ] as const) {
+        const checked = checkOf(
+          result('IE-STAMP4-57', {
+            locale,
+            work: {
+              ...work,
+              basis: 'gep',
+              permitApplication: {
+                ...permit,
+                tier: 'gepGraduate',
+                renewal,
+                graduateNfqLevel: 8,
+                graduateAwardOn,
+                irishRegisteredQualification: true,
+                labourMarketTestOrExemption: true,
+                eligibleAnnualRemuneration: 34009,
+                eligibleHourlyRemuneration: 16.77,
+              },
+            },
+          }).checks,
+          'B08',
+        )!;
+        expect(checked.status).toBe(status);
+        expect(checked.explanation.startsWith(late)).toBe(status === 'NOT_MET');
+        expect(checked.explanation.includes('PD-725')).toBe(
+          status === 'UNKNOWN',
+        );
+      }
     },
   );
 

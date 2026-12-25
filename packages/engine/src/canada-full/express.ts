@@ -3,11 +3,11 @@ import {
   caRoundsRegisteredThrough,
 } from '@uk-immigration/policy-data/canada';
 import { addDays, addYears, fullYears } from '../dates';
+import type { PnpAnswers } from './pnp';
 import {
   all,
   any,
   currentTableAmount,
-  documentValidAtReceipt,
   filingDatesForRoute,
   receivedBy,
   ref,
@@ -666,6 +666,28 @@ function notLater(a: UtcTime, b: UtcTime) {
   return a.fraction.padEnd(digits, '0') <= b.fraction.padEnd(digits, '0');
 }
 
+// Whether a nomination was in force when a round was held. The order of the two
+// on the same day is not known.
+function nominationHeld(
+  {
+    nomination,
+    nominationIssued: issued,
+    nominationExpires: expires,
+  }: PnpAnswers,
+  on: string,
+): Answer {
+  if (!nomination || nomination === 'pending' || nomination === 'refused')
+    return false;
+  if ((issued && issued > on) || (expires && expires < on)) return false;
+  // The day a nomination was withdrawn is not asked.
+  return !issued ||
+    issued === on ||
+    nomination === 'withdrawn' ||
+    (nomination === 'expired' && !expires)
+    ? undefined
+    : true;
+}
+
 export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   const a = req.express ?? {};
   const filed = filingDatesForRoute(req, id).federal;
@@ -729,6 +751,13 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
             : undefined,
         )
       : undefined;
+  const filedOnTime = all(
+    profileValid,
+    a.profileUpdated,
+    invitationValid,
+    received ? a.completeElectronicApplication : undefined,
+    a.qualificationsRetained,
+  );
   const result: Item[] = [
     check(
       'CA-R29',
@@ -736,21 +765,22 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         'EE 建档、邀请与正式递交',
         'EE profile, invitation and electronic application',
       ),
-      all(
-        profileValid,
-        a.profileUpdated,
-        invitationValid,
-        received ? a.completeElectronicApplication : undefined,
-        a.qualificationsRetained,
-      ),
-      L(
-        `须在有效 profile 内获本项目邀请，核对邀请未撤销，并按本申请的实际收件日确认是否按期递交。资格须在邀请和收件时均满足。${deadline ? ' 截止日 ' + deadline + '。' : ' 尚需有效邀请及截止日期。'}`,
-        `Confirm an active, updated profile, an unrevoked invitation for this class, and the actual receipt date of the complete application. Qualifications must be met at invitation and receipt.${deadline ? ' Deadline ' + deadline + '.' : ' Supply the issued invitation and deadline.'}`,
-      ) +
+      filedOnTime,
+      // The gap summary shows the first sentence, so an open reason comes first.
+      (extraDay && filedOnTime === undefined
+        ? L(
+            '收件日正好是部长指令两种读法相差的那一天，请填写邀请函或账户显示的截止日。',
+            'The application was received on the one day on which the two readings of the ministerial instructions differ, so enter the deadline shown in the invitation or your account. ',
+          )
+        : '') +
+        L(
+          `须在有效 profile 内获本项目邀请，核对邀请未撤销，并按本申请的实际收件日确认是否按期递交。资格须在邀请和收件时均满足。${deadline ? ' 截止日 ' + deadline + '。' : ' 尚需有效邀请及截止日期。'}`,
+          `Confirm an active, updated profile, an unrevoked invitation for this class, and the actual receipt date of the complete application. Qualifications must be met at invitation and receipt.${deadline ? ' Deadline ' + deadline + '.' : ' Supply the issued invitation and deadline.'}`,
+        ) +
         (invitation && !invitation.deadline
           ? L(
-              `这一天按邀请日加 ${procedure.invitationDays} 天算；部长指令的写法也可以读成再多一天，以邀请函或账户显示的截止日为准。${extraDay ? '收件日正好是多出的那一天，请填写邀请函或账户显示的截止日。' : ''}`,
-              ` This counts ${procedure.invitationDays} days from the invitation date. The ministerial instructions can also be read as one day more, so go by the deadline shown in the invitation or your account.${extraDay ? ' The application was received on that extra day: enter the deadline shown there.' : ''}`,
+              `这一天按邀请日加 ${procedure.invitationDays} 天算；部长指令的写法也可以读成再多一天，以邀请函或账户显示的截止日为准。`,
+              ` This counts ${procedure.invitationDays} days from the invitation date. The ministerial instructions can also be read as one day more, so go by the deadline shown in the invitation or your account.`,
             )
           : '') +
         unregistered(invitation?.date),
@@ -850,20 +880,19 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   // Instructions paragraph 2(d): section 3 of each round's text (SRC-833). It
   // looks at the person, whichever program they would be invited under.
   const { pnp } = req;
-  const nominated: Answer =
+  const held =
     !!actual &&
     round.category !== undefined &&
     round.category !== 'general' &&
     round.category !== 'program' &&
-    pnp?.mode === 'enhanced' &&
-    (pnp.nomination === 'valid' || pnp.nomination === 'expired') &&
-    documentValidAtReceipt(
-      pnp.nomination,
-      pnp.nominationIssued,
-      pnp.nominationExpires,
-      round.date,
-      req.simulationDate,
-    );
+    pnp !== undefined &&
+    nominationHeld(pnp, round.date);
+  const nominated: Answer =
+    pnp?.mode === 'base' || held === false
+      ? false
+      : pnp?.mode === undefined
+        ? undefined
+        : held;
   let category: Answer;
   if (actual && round.category) {
     if (round.category === 'general' || round.category === 'program')
@@ -931,6 +960,33 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
     }
     if (nominated === undefined && category) category = undefined;
   }
+  // First in the explanation: the gap summary shows one sentence.
+  const nomineeReason = nominated
+    ? L(
+        '已获 Express Entry 省提名的人不在类别轮次的邀请范围内。按所填提名，该轮时已获提名。',
+        'Category-based rounds leave out anyone already nominated through Express Entry. On the answers given, the nomination was held at this round. ',
+      )
+    : nominated !== undefined || category !== undefined
+      ? ''
+      : pnp?.mode === undefined
+        ? L(
+            '请选择提名方式：经 Express Entry 获提名的人不在类别轮次的邀请范围内。',
+            'Choose the nomination type: anyone nominated through Express Entry is left out of category-based rounds. ',
+          )
+        : pnp.nominationIssued === round?.date
+          ? L(
+              '提名签发日就是这一轮的日期，当天先后不清楚，请对照 IRCC 账户里的记录：该轮之前已获 Express Entry 省提名的人不在邀请范围内。',
+              'The nomination was issued on the day of this round, so which came first is not known: check your IRCC account, as anyone already nominated through Express Entry by then was left out. ',
+            )
+          : pnp.nomination === 'withdrawn' && pnp.nominationIssued
+            ? L(
+                '提名已被撤回，请对照撤回日期：该轮时仍持有 Express Entry 省提名的人不在邀请范围内。',
+                'The nomination has been withdrawn, so check the date: anyone still nominated through Express Entry at this round was left out. ',
+              )
+            : L(
+                `请填写提名的签发日${pnp.nomination === 'expired' ? '和到期日' : ''}，以确认该轮时是否已获 Express Entry 省提名，已获的人不在类别轮次的邀请范围内。`,
+                `Enter the nomination’s issue ${pnp.nomination === 'expired' ? 'and expiry dates' : 'date'} to show whether you were already nominated through Express Entry at this round, as category-based rounds leave out anyone who was. `,
+              );
   result.push(
     check(
       'CA-R32',
@@ -941,9 +997,10 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
             '省提名类别的人只在综合轮次或省提名项目轮次获邀。法语、职业、军队招募等类别轮次的部长指令都把省提名类别排除在外。',
             'Provincial nominees are invited in general rounds or Provincial Nominee Program rounds. The instructions for category-based rounds, such as French, occupation or military recruitment, all leave the nominee class out.',
           )
-        : L(
-            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。类别轮次不邀请已获 Express Entry 省提名的人，不论以哪个项目获邀。${nominated ? '按所填提名，该轮时已获这种提名。' : nominated === undefined ? '请填写提名的签发日和到期日，以确认该轮时是否已获提名。' : ''}`,
-            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions. Category-based rounds leave out anyone already nominated under a province’s Express Entry stream, whichever program they are invited under.${nominated ? ' On the answers given, the nomination was held at this round.' : nominated === undefined ? ' Enter the nomination’s issue and expiry dates to show whether it was held at this round.' : ''}`,
+        : nomineeReason +
+          L(
+            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。${nomineeReason ? '' : '类别轮次不邀请已获 Express Entry 省提名的人，不论以哪个项目获邀。'}`,
+            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions.${nomineeReason ? '' : ' Category-based rounds leave out anyone already nominated through Express Entry, whichever program they are invited under.'}`,
           )) + unregistered(round?.date),
       [
         ref('SRC-276', 'category-rounds, Who is eligible under each category'),
