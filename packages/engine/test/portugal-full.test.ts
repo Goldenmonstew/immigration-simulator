@@ -4228,6 +4228,28 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
     });
   });
 
+  test('a declaration is made on the day the Central Registry receives it (task 273)', () => {
+    const cited = (rule: 'G01' | 'G02', simulationDate: string) => {
+      const { explanation, sources } = condition(G, rule, {
+        simulationDate,
+        partner: {
+          ...partner,
+          kind: rule === 'G01' ? 'marriage' : 'civil-partnership',
+        },
+      });
+      expect(explanation).toContain('receives it');
+      return sources.map(({ srcId, locator }) => `${srcId} ${locator}`);
+    };
+    const [republished, amended] = [
+      'SRC-470 art. 32(3), p45',
+      'SRC-820 RNP art. 32(4), p15',
+    ];
+    for (const rule of ['G01', 'G02'] as const) {
+      expect(cited(rule, before)).toContain(republished);
+      expect(cited(rule, from)).toContain(amended);
+    }
+  });
+
   test('effective links follow the listed criteria, with the exception kept', () => {
     const links = (commonPortugueseChild: boolean) =>
       condition(G, 'G04', {

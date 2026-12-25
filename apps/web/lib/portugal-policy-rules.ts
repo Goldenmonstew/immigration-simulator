@@ -1078,7 +1078,9 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-120', 'art. 3(1)–(2)'),
       src('SRC-470', 'art. 14'),
+      src('SRC-470', 'art. 32(3), p45'),
       amendment('RNP art. 14(1)–(2), p4'),
+      amendment('RNP art. 32(4), p15'),
       src('SRC-121', 'art. 3(1)–(2)'),
     ],
     ['PD-399'],
@@ -1088,7 +1090,9 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-120', 'art. 3(3)'),
       src('SRC-470', 'art. 14'),
+      src('SRC-470', 'art. 32(3), p45'),
       amendment('RNP art. 14(1)–(2), p4'),
+      amendment('RNP art. 32(4), p15'),
       src('SRC-121', 'art. 3(3)'),
     ],
     ['PD-399'],

@@ -127,7 +127,8 @@ export const ptFormZh = {
   'pt.hint.absences':
     '留空时使用第 2 步的出境记录；确认没有离境可点「没有记录」。',
   'pt.hint.partnerPortugueseSince': '出生即为葡籍可填对方出生日期。',
-  'pt.hint.partnerPending': '尚未递交请留空，按模拟日期评估。',
+  'pt.hint.partnerPending':
+    '法律以中央登记处（Conservatória dos Registos Centrais）收到之日为作出声明之日。在领馆或其他登记处递交的，收到日会更晚，请填收到日。尚未递交请留空，按模拟日期评估。',
   'pt.hint.declarationReadAloud':
     '自 {nationalityRegulationFrom} 起，声明要当着登记机关（IRN）、领馆或其指定机构人员的面朗读，才算作出。因残障或疾病依法不必朗读、并已在声明中写明原因的，选“是”。',
   'pt.hint.incomeBeforeFilingEur':
@@ -391,7 +392,7 @@ export const ptFormZh = {
   'pt.field.courtDecisionFinal':
     '是否已有葡萄牙法院认定事实伴侣关系的确定判决（transitada em julgado）',
   'pt.field.partnerStatementDate': '葡籍伴侣声明的日期',
-  'pt.field.partnerPending': '已递交声明的日期',
+  'pt.field.partnerPending': '中央登记处收到声明的日期',
   'pt.field.effectiveLinksEvidence': '是否有与葡萄牙社会实际联系的证明',
   'pt.field.commonPortugueseChild': '是否有共同的葡籍子女',
   'pt.field.connectionReview': '关于实际联系的正式结论',
@@ -755,7 +756,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.partnerPortugueseSince':
     'If Portuguese from birth, enter their date of birth.',
   'pt.hint.partnerPending':
-    'Leave blank if you have not applied; the simulation date is used.',
+    'By law the declaration is made on the day the Central Registry Office (Conservatória dos Registos Centrais) receives it. If you filed at a consulate or another registry, it arrives later, so enter that day. Leave blank if you have not applied; the simulation date is used.',
   'pt.hint.declarationReadAloud':
     'From {nationalityRegulationFrom} the declaration counts as made only once you read it aloud before staff of the registry (IRN), a consulate or another body they designate. Choose “Yes” if a disability or illness excuses you by law and the declaration states the reason.',
   'pt.hint.incomeBeforeFilingEur':
@@ -1065,7 +1066,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.field.courtDecisionFinal':
     'Final decision of a Portuguese court recognising the partnership (transitada em julgado)',
   'pt.field.partnerStatementDate': 'Date of the Portuguese partner’s statement',
-  'pt.field.partnerPending': 'Date the declaration was made',
+  'pt.field.partnerPending':
+    'Date the Central Registry received the declaration',
   'pt.field.effectiveLinksEvidence':
     'Evidence of effective links to the Portuguese community',
   'pt.field.commonPortugueseChild': 'A Portuguese child together',

@@ -993,8 +993,8 @@ export function partnerNationality(ctx: PtFullContext) {
         )
       : '');
   const lasting = L(
-    `声明时关系须仍持续且超过 ${p.relationshipYears.value} 年。登记、法院认定或伴侣后取得葡籍的个案须核对。`,
-    `The relationship must still subsist at declaration and exceed ${p.relationshipYears.value} years. Check registration, judicial recognition or later acquisition of Portuguese nationality where relevant.`,
+    `声明时关系须仍持续且超过 ${p.relationshipYears.value} 年；声明以中央登记处收到之日为准。登记、法院认定或伴侣后取得葡籍的个案须核对。`,
+    `The relationship must still subsist at declaration and exceed ${p.relationshipYears.value} years; a declaration is made on the day the Central Registry Office receives it. Check registration, judicial recognition or later acquisition of Portuguese nationality where relevant.`,
   );
   const registered = marriage
     ? L(
@@ -1024,7 +1024,13 @@ export function partnerNationality(ctx: PtFullContext) {
     [
       lawSrc(civil ? 'art. 3(3)' : 'art. 3(1)–(2)'),
       regulation('art. 14'),
-      ...(old ? [] : [amendment('RNP art. 14(1)–(2), p4')]),
+      regulation('art. 32(3), p45'),
+      ...(old
+        ? []
+        : [
+            amendment('RNP art. 14(1)–(2), p4'),
+            amendment('RNP art. 32(4), p15'),
+          ]),
     ],
     ['PD-399'],
     ...(old
