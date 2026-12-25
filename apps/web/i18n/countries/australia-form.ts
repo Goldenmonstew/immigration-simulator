@@ -82,11 +82,11 @@ export const auFormZh = {
   'au.form.priorityOccupationHint':
     '优先技能的职业和条件尚未公布。内政部目前只说明，从事优先住房建造职业的技工与博士学位同分。确定不属于的选“否”，不确定请留空。',
   'au.form.partnerAtInvitationHint':
-    '伴侣没有和你一起申请的，包括获邀后已经分开的，选“伴侣不一起申请”。',
+    '获邀时单身，或伴侣是澳大利亚公民或永居的，选“单身，或伴侣为澳大利亚公民 / 永居”，之后结婚或分开都不影响。伴侣不是公民或永居、没有和你一起申请的（包括获邀后分开的），选“伴侣不一起申请”。',
   'au.form.partnerPointsLostHint':
     '选“是”的，下面的伴侣一项请填现在仍能计分的情况。这样算下来达不到邀请分数的，部长可以不要求达到，但没有义务考虑。',
   'au.form.partnerPointsLostNewTestHint':
-    '新打分表的伴侣加分看获邀时，获邀后结婚不影响加分：选“否”，下面的伴侣一项仍按获邀时的情况填。原来一起申请的伴侣获邀后分开、不再一起申请的，选“是”，伴侣一项选“伴侣不一起申请”；这样算下来达不到邀请分数的，部长可以不要求达到，但没有义务考虑。',
+    '新打分表的伴侣加分看获邀时。获邀后结婚，或与当时是澳大利亚公民或永居的伴侣分开，都不影响加分：选“否”，下面的伴侣一项仍按获邀时的情况填。与当时一起申请、不是公民或永居的伴侣分开的，选“是”，伴侣一项选“伴侣不一起申请”；这样算下来达不到邀请分数的，部长可以不要求达到，但没有义务考虑。',
   'au.form.nominationsHint':
     '按提名书所列类别填写。没有任何提名记录时可点击“确认没有记录”；已填写其中一类提名而另一类留空时，未填类别按无提名处理。',
 
@@ -745,11 +745,11 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.priorityOccupationHint':
     'The priority skills occupations and requirements have not been published. So far Home Affairs says only that skilled tradespeople in priority housing construction occupations will get the same points as a PhD. Choose No if you are sure yours is not one, and leave this blank if you are unsure.',
   'au.form.partnerAtInvitationHint':
-    'If your partner is not applying with you, including because you have separated since the invitation, choose “Partner not applying with me”.',
+    'If you were single at invitation, or your partner was an Australian citizen or permanent resident, choose “Single, or partner is an Australian citizen or permanent resident”; marrying or separating since does not matter. If your partner was neither and is not applying with you, including because you have separated since, choose “Partner not applying with me”.',
   'au.form.partnerPointsLostHint':
     'If yes, answer the partner question below with what still counts now. If that leaves you short of the invited score, the Minister may waive it but does not have to consider it.',
   'au.form.partnerPointsLostNewTestHint':
-    'The new points test scores partner points at the time of invitation, so marrying since then does not change them: choose No and still answer the partner question below for that time. If a partner who was applying with you no longer is because you have separated, choose Yes and “Partner not applying with me” below. If that leaves you short of the invited score, the Minister may waive it but does not have to consider it.',
+    'The new points test scores partner points at the time of invitation. Marrying since then, or separating from a partner who was an Australian citizen or permanent resident, does not change them: choose No and still answer the partner question below for that time. If you have separated from a partner who was neither and was applying with you, choose Yes and “Partner not applying with me” below. If that leaves you short of the invited score, the Minister may waive it but does not have to consider it.',
   'au.form.nominationsHint':
     'Enter nominations by the stream named in the nomination. Click “Confirm there are none” if there are no nominations at all; if one stream is filled and the other is left blank, the blank stream is treated as having no nomination.',
 

@@ -337,33 +337,34 @@ test('the relationship question tells applicants under the new test to keep the 
         locale,
       ).find((item) => item.id === `${invitation}-partnerPointsLost`)?.hint;
     });
-  for (const [locale, now, atInvitation, marrying] of [
+  for (const [locale, now, atInvitation, unchanged] of [
     [
       'zh-CN',
       '填现在仍能计分的情况',
       '仍按获邀时的情况填',
-      '获邀后结婚不影响加分',
+      '获邀后结婚，或与当时是澳大利亚公民或永居的伴侣分开，都不影响加分',
     ],
     [
       'en',
       'with what still counts now',
       'still answer the partner question below for that time',
-      'marrying since then does not change them',
+      'Marrying since then, or separating from a partner who was an Australian citizen or permanent resident, does not change them',
     ],
   ] as const) {
     for (const hint of hints(lastDay, locale)) {
       expect(hint).toContain(now);
-      expect(hint).not.toContain(marrying);
+      expect(hint).not.toContain(unchanged);
     }
     for (const hint of hints(firstDay, locale)) {
       expect(hint).toContain(atInvitation);
-      expect(hint).toContain(marrying);
+      expect(hint).toContain(unchanged);
       expect(hint).toContain(t('au.option.notIncluded', locale));
       expect(hint).not.toContain(now);
     }
   }
-  // Invited at 92 while single and married since: the answers the hint asks
-  // for still give 92, those of the current test's hint gave 72.
+  // Invited at 92 while single and married since, or with a partner who was a
+  // citizen and separated since: the answers the hints ask for still give 92,
+  // "Partner not applying with me" gives 72.
   const married = (
     partnerPointsLost: boolean,
     partnerAtInvitation: 'singleOrAustralian' | 'notIncluded',
@@ -395,6 +396,30 @@ test('the relationship question tells applicants under the new test to keep the 
   expect(invitedScore(married(true, 'notIncluded')).explanation).toContain(
     'confirms 72 points',
   );
+});
+
+// Item 6D81(b) reads the partner of the invitation day, so a separation since
+// then does not turn a citizen or permanent resident into 0 points.
+test('the new partner question keeps a citizen or permanent resident partner of the invitation day', () => {
+  for (const [locale, unaffected, neither] of [
+    ['zh-CN', '之后结婚或分开都不影响', '伴侣不是公民或永居'],
+    [
+      'en',
+      'marrying or separating since does not matter',
+      'If your partner was neither',
+    ],
+  ] as const) {
+    const hint = skillsQuestions(skilled(firstDay), locale).find(
+      ({ id }) => id === 'au-skills-points-partnerAtInvitation',
+    )?.hint;
+    for (const text of [
+      t('au.option.singleOrAustralianPartner', locale),
+      unaffected,
+      neither,
+      t('au.option.notIncluded', locale),
+    ])
+      expect(hint).toContain(text);
+  }
 });
 
 // Part 6D.11 of the current test (SRC-200 vol 3): 6D112 gives a single
