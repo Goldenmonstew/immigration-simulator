@@ -263,7 +263,7 @@ function residenceBoundaries(req: EsFullRequest, trips: EsTrip[]) {
   const years = old.nationalityYears.value[req.route];
   const postings =
     req.route === 'marriage' ? (req.nationality?.diplomaticPosting ?? []) : [];
-  const permits = req.permits.filter((p) => !p.study);
+  const permits = req.permits.filter((p) => !p.study && !p.assumed);
   const dates = [...permits, ...postings].map((p) => afterYears(p.from, years));
   if (req.nationality?.continuityDecision === false)
     dates.push(...trips.map((t) => afterYears(addDays(t.returned, 1), years)));

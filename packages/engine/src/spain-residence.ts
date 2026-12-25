@@ -989,7 +989,10 @@ export function residencePath(
         const majority = addYears(f.birthDate, v.residenceMajorityAge.value);
         const starts =
           ground === 'spanish-birth'
-            ? [...permits.map((p) => p.from), ...trips.map((t) => t.returned)]
+            ? [
+                ...permits.filter((p) => !p.assumed).map((p) => p.from),
+                ...trips.map((t) => t.returned),
+              ]
             : f.spanishPublicGuardianship
               ? [f.spanishPublicGuardianship.from]
               : [];
