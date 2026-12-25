@@ -1,6 +1,6 @@
 # 任务 277：结果正文里不再拿内部编号当名词（先做九国）
 
-分支 `fable/278-plain-refs`，从 `d1fbed15` 起，PROGRESS 4360–4364。葡萄牙、西班牙、希腊没有动，等统筹把任务 273 合进来后接着做，剩下的句子列在第 3 节。
+分支 `fable/278-plain-refs`，从 `d1fbed15` 起，PROGRESS 4360–4364；第 2 轮从合并后的 `1abadbfb` 起，PROGRESS 4388–4390。葡萄牙、西班牙、希腊没有动，等统筹把任务 273 合进来后接着做，剩下的句子列在第 3 节。
 
 ## 1. 做了什么（按 commit）
 
@@ -55,6 +55,23 @@
 | 爱尔兰 · 未成年人入籍居住 IE-A04 | 许可、出境和酌情认定见 PD-110–114、PD-323。<br>See PD-110–114 and PD-323 for permissions, trips and discretion. | 官方没有写明 ISD 未列出的许可算不算、此前几年的出境要不要扣、闰日怎样加；递交前一年缺席 71 至 100 天的，由部长酌情认定。<br>It is not stated whether permissions that ISD does not list count, whether trips in the earlier years are deducted or how 29 February is counted; an absence of 71 to 100 days in the year before filing is for the Minister to decide. |
 | 马来西亚 · Residence Pass 类别 | 所填关系是否属第 3 类须按 SRC-508 核对，待确认。<br>… needs checking against SRC-508. | 所填关系是否属第 3 类，须对照移民局 Residence Pass 页的分类核对，待确认。<br>… needs checking against the categories on the Immigration Department’s Residence Pass page. |
 
+### 第 2 轮（统筹审核后，4388–4390）
+
+| 位置 | 改前 | 改后 |
+| --- | --- | --- |
+| 英国 · 最低收入年数的假设 | 按 p16 与 Table 1 的…；p15 另有…<br>as in p16 and Table 1; p15 also says … | 按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的…；第 15 页另有…<br>as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says … |
+| 英国 · 难民改路线后 20 年的起算 | 按 p25 / p38 的"转入新路线重新起算"<br>… (p25, p38) | 按政府对咨询的回应（CP 1707）第 25、38 页的"转入新路线重新起算"<br>the rule on pages 25 and 38 of the government response to the consultation (CP 1707) |
+| 英国 · 25 岁以上 dependant 的保障（3 句） | p30 与政府对内政委员会报告 Recommendation 8 的回应（HC 801）另说<br>p30 and the government response to Recommendation 8 … | 政府对咨询的回应（CP 1707）第 30 页和对内政委员会报告 Recommendation 8 的回应（HC 801）另说<br>Page 30 of the government response to the consultation (CP 1707) and the government response to Recommendation 8 … |
+| 英国 · RQF6 以下医疗教育过渡 | p44 本节未提……；同一回应提到的薪资……，以及 p44 的……<br>p44 does not mention …; … in that response, and … in p44 | 政府对咨询的回应（CP 1707）第 44 页没有提……；HC 801 提到的薪资……，以及 CP 1707 第 44 页的……<br>Page 44 of the government response to the consultation (CP 1707) does not mention …; … in HC 801, and … on page 44 of CP 1707 |
+| 爱尔兰 · IE-B06 | 登记费见 B02<br>See B02 for registration fees. | 登记费见「登记费及法定豁免」一项<br>See "Registration fee and statutory exemptions" for registration fees. |
+| 爱尔兰 · IE-C04、IE-C07 续期 | 上一许可期的（居住）证明见 C08<br>See C08 for … | 见「LTR 获批后居住和续期」一项<br>See "LTR residence after grant and renewal" for … |
+| 美国 · US-C31-INVESTMENT-PROJECT | 在 C33 核对当前投资基础和重大变化<br>C33 checks … | 当前投资基础和重大变化另看“移民类别、签证名额与入境查验”一项<br>See “Immigrant basis, visa availability and admission or parole” for … |
+| 新西兰 · NZ-P1-3（2 句） | （见 NZ-P1-2）<br>(see NZ-P1-2) | （见「有效居民签证与旅行变更」一项）<br>(see "Valid residence and variation") |
+
+- **页码指的是哪份文件**：p15、16、25、30、38、44 都是 SRC-001，即政府对咨询的回应（CP 1707）的 PDF 页，逐页对照存档核过。咨询文件本身是另一份（CP 1448，SRC-013），所以没有写成"咨询文件第 30 页"。
+- **游戏的出处小字**：英国家庭 17 条、BN(O) 2 条、德国城镇包 1 条换成 Appendix FM、Appendix KoLL、Immigration Rules Part 8 第 298 段、政府对咨询的回应（CP 1707）、内政部移民与国籍收费表、内政部 public funds 指引、Appendix Hong Kong British National (Overseas)、BAMF 的测试实施说明。其中"adequate maintenance 仍为 PD-075"和"按 PD-054 的模拟假设"改为直接写没定的是什么；德国入籍活动的"只剩 DE-C55"改为"只剩居住与入籍时的持证这一项"。
+- **守护测试**：同一个文件加了检查项编号，编号取自该国全部结果里的路径与检查项 ID（`IE-C08` 也认 `C08`），不另列清单。页码只对上面英国那几句断言，没有写成通用规则。
+
 ## 2. 怎么验证的
 
 - **先找全**：静态扫描引擎、参数、网页代码里的字符串（去掉括号后仍有编号的），再把引擎测试实际传入的 23,986 份请求录下来，用旧引擎跑中英文，逐条列出命中的句子。两边一致：九国只有英国、爱尔兰、马来西亚有；`germany-*.ts`、`australia-skilled.ts` 里的命中是待定字段与来源定位，不是句子。
@@ -71,19 +88,26 @@
 
 - **看页面**（构建产物，本机 Chrome，375 与 1280 像素、中英文）：爱尔兰、英国、马来西亚各一份结果，改写的句子都在，没有横向溢出和页面报错。
 
+第 2 轮：
+
+- **全国扫描**：用录下的 23,986 份请求得到各国真实的检查项编号，再在中英文结果里逐条找。改之前命中爱尔兰 `B02`、`C08`，美国 `C33`，新西兰 `NZ-P1-2`，以及西班牙小结；改之后括号内外都只剩西班牙小结（见第 3 节）。
+- **新旧引擎对照**：英国、爱尔兰、美国、新西兰共 5,650 份请求，新引擎对合并后的旧引擎，中英文各跑一遍，文字以外的差异 0，变化的文字 4,566 处。
+- **守护测试有用**：24 行引擎改动逐行换回旧文字，20 行让守护测试失败；另外 4 行是新西兰写在括号里的，由新西兰引擎测试逐字断言。
+- **受影响的包**（`gate-locked.sh` 排队，期间没有改过已跟踪的文件）：`pnpm baselines:update` 后接 engine、game、web 三个包的 lint、typecheck 和测试，两段退出码都是 0。engine 8,893 项（跳过 1）、game 1,648 项、web 5,577 项（待做 1）通过。
+- **基线**：只变文字。美国 10 行 `US-C31-INVESTMENT-PROJECT` 去掉了由 "C33" 带出的数字 33；英国默认语言全文基线 44 句、顾问审阅包 56 句写明 CP 1707。状态、日期与来源不变，其他国家与游戏零差异。
+
 ## 3. 没做或没验证的
 
 - 葡萄牙、西班牙、希腊没有动。剩下的句子：
   - 葡萄牙 `portugal.ts` 黄金签证续期的一条假设，中英文都写"公报原文见 SRC-472"。
   - 希腊 `greece-settlement.ts` NAT-07 的中文"临界比例见 PD-311"（英文已在括号里）；词典 `gr.hint.qualifyingResidenceFrom` 中英文的"结果会按 PD-312 显示为待确认"。
-  - 西班牙没有命中。
+  - 西班牙的来源与待定编号没有命中，但小结把检查项编号当名词列出："在候选日 … 仍需满足或核实 ES-E07"（`spain-full-common.ts`，中英文）。第 1 轮只找来源与待定编号，第 2 轮扫描才找到。西班牙正由任务 273 修改，基线也会变，所以留到合入后改。另外 `spain-form.ts` 的一些题目后面带着"（L13）""（M04／M05）"这样的内部编号。
 - 接着做时把三国加进守护测试的国家表，去掉 `test.todo`。
-- 没有推送，没有开 PR，没有跑 e2e。
+- 没有推送，没有开 PR，没有跑 e2e。第 2 轮只跑受影响的包，全量门禁与网站构建由统筹最后跑。
 
 ## 4. 发现与建议（范围外，没有实现）
 
-1. 英国结果里还有只写页码的说法，例如"p30 与政府对内政委员会报告……""p44 本节未提……"。页码指政府咨询回应 CP 1707，读者同样看不出是哪份文件。
-2. 游戏的出处小字以编号开头（`family-partner.ts` 17 条、`hong-kong-bno.ts` 2 条、德国城镇包 1 条，例如"SRC-024 E-LTRP.3.3(a)：……"），不属于评估结果，这次没有动。
-3. 澳大利亚游戏词典 `au.game.pendingResidence` 写作"连续通常居住，PD-108"，显示时整段在括号里，按约定没有动。
-4. 还有四处拿检查项的内部编号当名词：爱尔兰 `work.ts`"登记费见 B02"、`ltr.ts` 两处"见 C08"，美国 `immigration.ts`"在 C33 核对"。读者同样看不懂，可以换成那一项的标题。
-5. `skilled-worker.ts` 的 `hc791ListBasis(…) ?? L(…)` 兜底句走不到：没有上一段 Skilled Worker 许可时，清单资格不会判为满足。文字已一起改，要不要删由统筹定。
+第 1 轮提的只写页码、游戏出处小字、检查项编号三条已在第 2 轮改掉。还剩：
+
+1. 澳大利亚游戏词典 `au.game.pendingResidence` 写作"连续通常居住，PD-108"，显示时整段在括号里，按约定没有动。
+2. `skilled-worker.ts` 的 `hc791ListBasis(…) ?? L(…)` 兜底句走不到：没有上一段 Skilled Worker 许可时，清单资格不会判为满足。文字已一起改，要不要删由统筹定。

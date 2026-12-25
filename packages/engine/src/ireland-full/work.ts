@@ -379,8 +379,8 @@ export function workUpgrade(
     'B06',
     input.isdApproved,
     L(
-      `线上升级，通常每 ${renewal} 年续期。登记费见 B02；升级流程未另列考试、私保或固定个人收入门槛。`,
-      `Apply online. Renewal is generally every ${renewal} year(s). See B02 for registration fees. The upgrade procedure lists no separate test, private insurance or personal income threshold.`,
+      `线上升级，通常每 ${renewal} 年续期。登记费见「登记费及法定豁免」一项；升级流程未另列考试、私保或固定个人收入门槛。`,
+      `Apply online. Renewal is generally every ${renewal} year(s). See "Registration fee and statutory exemptions" for registration fees. The upgrade procedure lists no separate test, private insurance or personal income threshold.`,
     ),
     ['PD-326'],
     false,

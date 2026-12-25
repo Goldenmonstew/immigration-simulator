@@ -1436,7 +1436,7 @@ function travelPath(
           : '居民签证已失效，不能再变更旅行条件，也就没有较长或特别期限；须按 RV4 再次申请居民签证。'
         : restricted === true
           ? `受入境禁令限制，仅在境内可批 ${travel.shortDays} 天。`
-          : `${ifValid ? '签证在递交日是否仍有效尚未确认（见 NZ-P1-2）；若仍有效，' : ''}${
+          : `${ifValid ? '签证在递交日是否仍有效尚未确认（见「有效居民签证与旅行变更」一项）；若仍有效，' : ''}${
               extended && long
                 ? `特别条款支持 ${travel.extendedMonths} 个月${fromGrant ? '，澳洲条款从当前居民签获批日起算' : ''}。`
                 : ordinary && long
@@ -1450,7 +1450,7 @@ function travelPath(
         : restricted === true
           ? `An entry restriction permits only ${travel.shortDays} days and only onshore.`
           : ifValid
-            ? `Whether the visa is still valid on the application date is not confirmed (see NZ-P1-2). If it is, ${
+            ? `Whether the visa is still valid on the application date is not confirmed (see "Valid residence and variation"). If it is, ${
                 extended && long
                   ? `the special provision supports ${travel.extendedMonths} months${fromGrant ? '; the Australian period runs from the current resident visa grant' : ''}.`
                   : annualEn
@@ -1508,8 +1508,8 @@ function travelPath(
       long !== false &&
       months === undefined &&
       ctx.L(
-        '须签证在递交日仍有效，这一点尚未确认（见 NZ-P1-2）。',
-        'This needs the visa to be valid on the application date, which is not confirmed (see NZ-P1-2).',
+        '须签证在递交日仍有效，这一点尚未确认（见「有效居民签证与旅行变更」一项）。',
+        'This needs the visa to be valid on the application date, which is not confirmed (see "Valid residence and variation").',
       );
     const heldBeforeNote =
       basis === 'australian' &&

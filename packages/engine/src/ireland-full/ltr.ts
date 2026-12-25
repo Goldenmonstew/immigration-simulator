@@ -639,8 +639,8 @@ export function longTermResidence(
       data.residenceAndApplicationEvidence,
     ),
     renewal ? L(
-      '核对现有 LTR 许可、登记和当前许可所附条件。上一许可期的证明见 C08。',
-      'Check the existing LTR permission, registration and any conditions of the current grant. See C08 for evidence from the previous grant.',
+      '核对现有 LTR 许可、登记和当前许可所附条件。上一许可期的证明见「LTR 获批后居住和续期」一项。',
+      'Check the existing LTR permission, registration and any conditions of the current grant. See "LTR residence after grant and renewal" for evidence from the previous grant.',
     ) : L(
       '核对有效许可、历次合规、表格、护照与登记、就业／依亲和实际居住材料。',
       'Check permission, compliance, form, passports and registration, work or dependency and actual residence evidence.',
@@ -714,8 +714,8 @@ export function longTermResidence(
         qualifyingHistory,
       ),
       renewal ? L(
-        '核对依亲关系仍适用及担保人仍持 LTR Stamp 4。上一许可期的居住证明见 C08（PD-335）。',
-        'Check that the family relationship still qualifies and that the principal still holds LTR Stamp 4. See C08 for residence evidence from the previous grant (PD-335).',
+        '核对依亲关系仍适用及担保人仍持 LTR Stamp 4。上一许可期的居住证明见「LTR 获批后居住和续期」一项（PD-335）。',
+        'Check that the family relationship still qualifies and that the principal still holds LTR Stamp 4. See "LTR residence after grant and renewal" for residence evidence from the previous grant (PD-335).',
       ) : L(
         `主申请人须持 LTR Stamp 4，家属在同一合格期间合法登记累计 ${p.months} 个月，且在境内递交（PD-335）。`,
         `The principal must hold LTR Stamp 4. The dependant needs ${p.months} months of lawful overlapping registration and must apply in the State (PD-335).`,

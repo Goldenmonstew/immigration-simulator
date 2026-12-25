@@ -1065,8 +1065,8 @@ export function employmentChecks(
         'PD-278',
         facts.has('investmentProject')
           ? [
-              '沿用原资金及项目认定，并在 C33 核对当前投资基础和重大变化。',
-              'The original funds and project determinations carry forward. C33 checks the current investment basis and material changes.',
+              '沿用原资金及项目认定；当前投资基础和重大变化另看“移民类别、签证名额与入境查验”一项。',
+              'The original funds and project determinations carry forward. See “Immigrant basis, visa availability and admission or parole” for the current investment basis and material changes.',
             ]
           : [
               `初次申请核对资金预计持续在险至少 ${law.sustainmentYears} 年。`,
