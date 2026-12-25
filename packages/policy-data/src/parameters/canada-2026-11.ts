@@ -969,6 +969,10 @@ export const canadaFull2026_11 = {
         to: '2026-12-31',
         single: [3957, 5318, 6002, 6687],
         couple: [5803, 6500, 7016, 7531],
+        // The NPI counts adults without saying who they are, so this row is
+        // for a single applicant with adult dependants. With three minors it
+        // is a dollar above the couple's in the contract form.
+        singleWithAdults: [5803, 6500, 7016, 7532],
         extraMinorSingle: 685,
         extraMinorCouple: 516,
         extraAdultCouple: 1845,
@@ -978,6 +982,10 @@ export const canadaFull2026_11 = {
           srcId: 'SRC-273',
           locator:
             'Financial self-sufficiency scale 2026 (quebec-funds.pdf), p.1',
+        },
+        {
+          srcId: 'SRC-856',
+          locator: 'NPI 2025-001 p.3, Annexe C, three-month needs',
         },
       ],
     },

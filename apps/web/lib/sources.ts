@@ -794,6 +794,8 @@ export const sourceUrls: Record<string, string> = {
   'SRC-851': 'https://esd.imi.gov.my/portal/pdf/Succession%20Plan%20FAQ.pdf',
   'SRC-852':
     'https://esd.imi.gov.my/portal/latest-news/announcement/rejected-application-refund-2027/',
+  'SRC-855':
+    'https://www.mdec.my/api/media/file/FAQ%20Booklet%20-%20Version%201.0%202026.pdf',
   'SRC-545':
     'https://files.diariodarepublica.pt/1s/2026/08/15800/0004000046.pdf',
   'SRC-546':
@@ -899,6 +901,8 @@ export const sourceUrls: Record<string, string> = {
     'https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html',
   'SRC-834':
     'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/GPI_ch3_sect6_Regroupement_familial.pdf',
+  'SRC-856':
+    'https://cdn-contenu.quebec.ca/cdn-contenu/adm/min/immigration/publications-adm/gpi/npi/2026/NPI_2025-001_Indexation_Baremes_2026.pdf',
   'SRC-680':
     'https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html',
   'SRC-681':

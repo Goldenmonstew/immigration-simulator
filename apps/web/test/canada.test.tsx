@@ -1638,6 +1638,8 @@ test('policy conditions list pending details from later fee years and the time b
   expect(pending('CA-R78')).toEqual(
     expect.arrayContaining(['PD-682', 'PD-683']),
   );
+  // An invitation period that can be read as ending a day later.
+  expect(pending('CA-R29')).toContain('PD-724');
   expect(pending('CA-R02')).toEqual(
     expect.arrayContaining(['PD-089', 'PD-091']),
   );

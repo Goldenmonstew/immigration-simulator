@@ -217,12 +217,33 @@ describe('Express Entry application, ranking and evidence', () => {
       ['2026-09-01', 'NOT_MET'],
       ['2026-09-02', 'MET'],
       ['2026-10-31', 'MET'],
-      ['2026-11-01', 'MET'],
+      // SRC-269e s.6 can be read as one day more than 60 (PD-724).
+      ['2026-11-01', 'UNKNOWN'],
       ['2026-11-02', 'NOT_MET'],
-    ] as const)
-      expect(rule('R29', { invitation, applicationDate }).status).toBe(
-        expected,
+    ] as const) {
+      const checked = rule('R29', { invitation, applicationDate });
+      expect(checked.status).toBe(expected);
+      expect(checked.explanation).toContain('Deadline 2026-10-31.');
+      expect(checked.explanation).toContain(
+        'go by the deadline shown in the invitation or your account',
       );
+      expect(checked.pendingDetails).toEqual(
+        expected === 'UNKNOWN' ? ['PD-246', 'PD-724'] : undefined,
+      );
+    }
+    // The deadline in the letter settles that day.
+    for (const [deadline, expected] of [
+      ['2026-11-01', 'MET'],
+      ['2026-10-31', 'NOT_MET'],
+    ] as const) {
+      const checked = rule('R29', {
+        invitation: { ...invitation, deadline },
+        applicationDate: '2026-11-01',
+      });
+      expect(checked.status).toBe(expected);
+      expect(checked.explanation).toContain(`Deadline ${deadline}.`);
+      expect(checked.explanation).not.toContain('one day more');
+    }
     expect(rule('R29', { invitation: undefined }).pendingDetails).toContain(
       'PD-246',
     );
@@ -235,7 +256,8 @@ describe('Express Entry application, ranking and evidence', () => {
     ['2026-11-03', '2026-12-05', false, 'UNKNOWN'],
     ['2026-04-29', null, false, 'UNKNOWN'],
     ['2026-04-29', '2026-06-10', false, 'MET'],
-    ['2026-04-29', '2026-06-29', false, 'MET'],
+    ['2026-04-29', '2026-06-28', false, 'MET'],
+    ['2026-04-29', '2026-06-29', false, 'UNKNOWN'],
     ['2026-04-29', '2026-06-30', false, 'NOT_MET'],
     ['2026-04-29', '2026-06-10', true, 'NOT_MET'],
   ] as const)(
@@ -573,6 +595,63 @@ test.each([
     expect(on('CA-PNP').status).toBe(status);
     // The same round stays open to the federal classes.
     if (category !== 'military') expect(on('CA-EE-FSW').status).toBe('MET');
+  },
+);
+
+// The same s. 3 looks at the person, not the program they are invited under.
+test.each([
+  ['french', undefined, 'MET'],
+  [
+    'french',
+    { nomination: 'valid', nominationIssued: '2026-11-18' },
+    'NOT_MET',
+  ],
+  ['french', { nomination: 'valid', nominationIssued: '2026-11-19' }, 'MET'],
+  ['french', { nomination: 'valid' }, 'UNKNOWN'],
+  ['french', { nomination: 'pending' }, 'MET'],
+  [
+    'french',
+    {
+      nomination: 'expired',
+      nominationIssued: '2026-01-10',
+      nominationExpires: '2026-11-17',
+    },
+    'MET',
+  ],
+  [
+    'french',
+    { mode: 'base', nomination: 'valid', nominationIssued: '2026-10-01' },
+    'MET',
+  ],
+  ['general', { nomination: 'valid', nominationIssued: '2026-10-01' }, 'MET'],
+] as const)(
+  'R32 a federal class member in a %s round with nomination %j is %s',
+  (category, pnp, status) => {
+    const checked = (locale: 'en' | 'zh-CN') =>
+      evaluateCanadaFull({
+        simulationDate,
+        locale,
+        express: {
+          ...complete,
+          french: { ...language, test: 'TEF Canada' },
+          invitation: undefined,
+          round: { ...complete.round!, date: '2026-11-18', category },
+        },
+        pnp: pnp && { mode: 'enhanced', ...pnp },
+      })
+        .columns[0].pathways.find((p) => p.id === 'CA-EE-FSW')!
+        .checks.find((c) => c.id === 'CA-R32')!;
+    expect(checked('en').status).toBe(status);
+    expect(checked('zh-CN').explanation.includes('请填写提名的签发日')).toBe(
+      status === 'UNKNOWN',
+    );
+    // Without that answer the limit is still stated.
+    expect(checked('en').explanation).toContain(
+      'leave out anyone already nominated under a province’s Express Entry stream',
+    );
+    expect(checked('zh-CN').explanation).toContain(
+      '类别轮次不邀请已获 Express Entry 省提名的人',
+    );
   },
 );
 

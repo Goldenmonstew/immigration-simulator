@@ -7,6 +7,7 @@ import {
   all,
   any,
   currentTableAmount,
+  documentValidAtReceipt,
   filingDatesForRoute,
   receivedBy,
   ref,
@@ -708,17 +709,22 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
     issuedInvitationDate,
     procedure.profileYears,
   );
-  // SRC-269e §6 counts from the day after issue through the 60th day after that start.
   const invitationStart = invitation && addDays(invitation.date, 1);
   const deadline =
     invitation?.deadline ??
-    (invitationStart && addDays(invitationStart, procedure.invitationDays));
+    (invitation && addDays(invitation.date, procedure.invitationDays));
+  // SRC-269e s.6 ends the period "on the 60th day after that day". If "that
+  // day" is the day after issue, it runs one day longer (PD-724).
+  const extraDay =
+    invitation && !invitation.deadline && received
+      ? received === addDays(invitation.date, procedure.invitationDays + 1)
+      : false;
   const invitationValid =
     invitation && issuedInvitationDate && invitationStart
       ? all(
           invitation.program === id,
           !invitation.revoked,
-          received && deadline
+          received && deadline && !extraDay
             ? invitationStart <= received && received <= deadline
             : undefined,
         )
@@ -740,7 +746,14 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       L(
         `须在有效 profile 内获本项目邀请，核对邀请未撤销，并按本申请的实际收件日确认是否按期递交。资格须在邀请和收件时均满足。${deadline ? ' 截止日 ' + deadline + '。' : ' 尚需有效邀请及截止日期。'}`,
         `Confirm an active, updated profile, an unrevoked invitation for this class, and the actual receipt date of the complete application. Qualifications must be met at invitation and receipt.${deadline ? ' Deadline ' + deadline + '.' : ' Supply the issued invitation and deadline.'}`,
-      ) + unregistered(invitation?.date),
+      ) +
+        (invitation && !invitation.deadline
+          ? L(
+              `这一天按邀请日加 ${procedure.invitationDays} 天算；部长指令的写法也可以读成再多一天，以邀请函或账户显示的截止日为准。${extraDay ? '收件日正好是多出的那一天，请填写邀请函或账户显示的截止日。' : ''}`,
+              ` This counts ${procedure.invitationDays} days from the invitation date. The ministerial instructions can also be read as one day more, so go by the deadline shown in the invitation or your account.${extraDay ? ' The application was received on that extra day: enter the deadline shown there.' : ''}`,
+            )
+          : '') +
+        unregistered(invitation?.date),
       [
         ee,
         ref('SRC-261', 'IRPA §§10.1(1), 10.2(5), 11.2'),
@@ -749,7 +762,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
           'ee-apply, 1. Fill out the application form; 4. Submit your application',
         ),
       ],
-      ['PD-246'],
+      ['PD-246', ...(extraDay ? ['PD-724'] : [])],
     ),
   ];
   const actual =
@@ -833,13 +846,29 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
       [languageSource, ref('SRC-261', 'IRPR §§74–75, 79, 87.1–87.2')],
     ),
   );
+  // Every category-based round leaves out the nominee class of Express Entry
+  // Instructions paragraph 2(d): section 3 of each round's text (SRC-833). It
+  // looks at the person, whichever program they would be invited under.
+  const { pnp } = req;
+  const nominated: Answer =
+    !!actual &&
+    round.category !== undefined &&
+    round.category !== 'general' &&
+    round.category !== 'program' &&
+    pnp?.mode === 'enhanced' &&
+    (pnp.nomination === 'valid' || pnp.nomination === 'expired') &&
+    documentValidAtReceipt(
+      pnp.nomination,
+      pnp.nominationIssued,
+      pnp.nominationExpires,
+      round.date,
+      req.simulationDate,
+    );
   let category: Answer;
   if (actual && round.category) {
     if (round.category === 'general' || round.category === 'program')
       category = true;
-    // Every category-based round leaves out the nominee class of Express Entry
-    // Instructions paragraph 2(d): section 3 of each round's text (SRC-833).
-    else if (id === 'CA-PNP') category = false;
+    else if (id === 'CA-PNP' || nominated) category = false;
     else if (round.category === 'french') {
       const french =
         a.french ??
@@ -900,6 +929,7 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         );
       } else category = round.otherCategoryRequirementsConfirmed;
     }
+    if (nominated === undefined && category) category = undefined;
   }
   result.push(
     check(
@@ -912,8 +942,8 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
             'Provincial nominees are invited in general rounds or Provincial Nominee Program rounds. The instructions for category-based rounds, such as French, occupation or military recruitment, all leave the nominee class out.',
           )
         : L(
-            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。`,
-            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions.`,
+            `普通或项目轮次无类别附加门槛；法语类别四项均须 NCLC ${procedure.frenchCategoryLevel}。职业轮次核对公布的 NOC、近 ${p.eeCategorySelection.value.lookbackYears} 年单一职业满 ${p.eeCategorySelection.value.skilledMonths} 个月及该类别地点；军队招募另核服役、报价和学历。还须满足当轮特别指令。类别轮次不邀请已获 Express Entry 省提名的人，不论以哪个项目获邀。${nominated ? '按所填提名，该轮时已获这种提名。' : nominated === undefined ? '请填写提名的签发日和到期日，以确认该轮时是否已获提名。' : ''}`,
+            `General and program rounds have no category filter. French rounds require NCLC ${procedure.frenchCategoryLevel} in each skill. Occupation rounds require the published NOC and ${p.eeCategorySelection.value.skilledMonths} months in a single qualifying occupation within ${p.eeCategorySelection.value.lookbackYears} years, in the specified location. Military recruitment has separate service, offer and education conditions. Verify any round-specific instructions. Category-based rounds leave out anyone already nominated under a province’s Express Entry stream, whichever program they are invited under.${nominated ? ' On the answers given, the nomination was held at this round.' : nominated === undefined ? ' Enter the nomination’s issue and expiry dates to show whether it was held at this round.' : ''}`,
           )) + unregistered(round?.date),
       [
         ref('SRC-276', 'category-rounds, Who is eligible under each category'),

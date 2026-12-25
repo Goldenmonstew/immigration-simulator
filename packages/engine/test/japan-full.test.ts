@@ -703,8 +703,9 @@ describe('permanent residence', () => {
   ] as const)(
     'SRC-849: an application filed on %s must include income, tax and social insurance documents (%s)',
     (applicationDate, listed) => {
+      // Long enough in Japan that no date is projected after the filing.
       for (const route of [
-        general,
+        { route: 'general', statusStart: '2020-04-01' },
         { route: 'spouse', marriedLifeFrom: '2018-01-01' },
         { route: 'child-birth', bornOn: '2027-03-10' },
       ] satisfies JpFullPrRoute[])
@@ -716,6 +717,7 @@ describe('permanent residence', () => {
             const documents = condition(
               pr(route, { ...prEvidence, documentsReady }, {
                 applicationDate,
+                stayStart: '2015-04-01',
                 locale,
               }),
               'filing-documents',
@@ -740,6 +742,35 @@ describe('permanent residence', () => {
               documents.sources.some(({ srcId }) => srcId === 'SRC-849'),
             ).toBe(listed);
           }
+    },
+  );
+
+  // Assessed before the ordinance starts, with the projected date after it.
+  test.each([
+    ['2017-03-18', '2027-03-18', false],
+    ['2017-03-19', '2027-03-19', true],
+  ] as const)(
+    'SRC-849: in Japan from %s, projected for %s: the new documents are mentioned (%s)',
+    (stayStart, projected, listed) => {
+      for (const locale of ['zh-CN', 'en'] as const) {
+        const result = pr(
+          { route: 'general', statusStart: '2020-04-01' },
+          prEvidence,
+          { simulationDate: '2026-12-25', stayStart, locale },
+        );
+        expect(result.timeEarliestDate).toBe(projected);
+        const documents = condition(result, 'filing-documents');
+        expect(
+          documents.explanation.includes(
+            locale === 'en'
+              ? 'filed from 2027-03-19, documents on annual income'
+              : '2027-03-19 起递交的，年间收入、课税与纳税、社保',
+          ),
+        ).toBe(listed);
+        expect(
+          documents.sources.some(({ srcId }) => srcId === 'SRC-849'),
+        ).toBe(listed);
+      }
     },
   );
 

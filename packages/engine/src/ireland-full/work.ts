@@ -148,15 +148,23 @@ export function employmentPermit(
           data.baseWageLawMet,
         );
   const graduate = tier === 'csepGraduate' || tier === 'gepGraduate';
+  const graduatedLongAgo =
+    data.graduateAwardOn && date
+      ? date > addMonths(data.graduateAwardOn, values.graduateMonths)
+      : undefined;
+  // The roadmap keeps the graduate GEP rate when renewing a GEP issued within
+  // those months (SRC-404 p33); the Regulations only look at the application
+  // (SRC-393, S.I. 643/2025 Schedule 8 Part 3) (PD-725).
+  const renewalOpen =
+    tier === 'gepGraduate' && data.renewal !== false && graduatedLongAgo;
   const degree = !graduate
     ? true
     : all(
         data.graduateNfqLevel === undefined
           ? undefined
           : data.graduateNfqLevel >= values.graduateLevel,
-        data.graduateAwardOn && date
-          ? data.graduateAwardOn <= date &&
-              date <= addMonths(data.graduateAwardOn, values.graduateMonths)
+        data.graduateAwardOn && date && !renewalOpen
+          ? data.graduateAwardOn <= date && !graduatedLongAgo
           : undefined,
         tier === 'gepGraduate' ? data.irishRegisteredQualification : true,
       );
@@ -222,10 +230,10 @@ export function employmentPermit(
           : true,
     ),
     L(
-      `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule} 分档、门槛边界或申请日费率未核实的情形见 PD-328。`,
-      `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}See PD-328 for tier choice, threshold boundaries and application dates without a confirmed rate.`,
+      `需核对雇主、职业、资格及适用报酬。${annual === undefined || !rate ? '' : `本档年薪门槛 €${annual.toFixed(2)}、时薪 €${rate.hourly}。`}${ictStaffRule}${renewalOpen ? `续签时能不能用毕业生档，两份官方文件不一致：条例要求学历在申请前 ${values.graduateMonths} 个月内取得；就业部的路线图说，续签毕业后 ${values.graduateMonths} 个月内签发的 GEP 也可以用。请向就业部确认（PD-725）。` : ''} 分档、门槛边界或申请日费率未核实的情形见 PD-328。`,
+      `Check the employer, occupation, qualifications and applicable remuneration. ${annual === undefined || !rate ? '' : `This tier uses €${annual.toFixed(2)} annually and €${rate.hourly} hourly. `}${ictStaffRule ? `${ictStaffRule} ` : ''}${renewalOpen ? `Two official documents differ on using the graduate tier at renewal: the Regulations require the qualification to be awarded within ${values.graduateMonths} months before the application, while the Department’s roadmap also allows it when renewing a GEP issued within ${values.graduateMonths} months of graduating. Confirm with the Department (PD-725). ` : ''}See PD-328 for tier choice, threshold boundaries and application dates without a confirmed rate.`,
     ),
-    ['PD-328'],
+    ['PD-328', ...(renewalOpen ? ['PD-725'] : [])],
   );
   const fee = p.fees.value;
   const term = data.termMonths;

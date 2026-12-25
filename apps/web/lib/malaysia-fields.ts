@@ -559,6 +559,10 @@ export const malaysiaSteps: MalaysiaStep[] = [
           number('basicMonthlySalaryRm', {
             for: ['pass-rpt', 'pass-employment'],
           }),
+          choice('employer', ['manufacturing', 'gbs-language', 'other'], {
+            hint: 'employer',
+            for: ['pass-employment'],
+          }),
         ],
       },
       {

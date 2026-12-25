@@ -244,6 +244,7 @@ const conditions = {
     [
       ['SRC-393', 'Act ss18,22–23,47–48 and S.I. 643/2025 Schedule 8 Part 3'],
       ['SRC-394', 'GEP: Eligibility and Labour Market Needs Test'],
+      ['SRC-404', 'Graduate thresholds, renewal of a GEP (p33)'],
     ],
   ],
   B09: [

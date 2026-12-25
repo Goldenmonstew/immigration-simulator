@@ -825,9 +825,19 @@ export const germanyFull2026_11 = {
       value: 3,
       sources: [aufenthG('§ 19c Abs. 4 Satz 3', '19c')],
     },
+    // The authority may pass over a salary short by at most `minorShortfall`
+    // of the minimum, or an age at most `minorAgeYears` past `age`.
     initialSkilledSalary: {
-      value: { age: 45, ceilingShare: 0.55 },
-      sources: [aufenthG('§ 18 Abs. 2 Satz 1 Nr. 5, Sätze 2–3', '18')],
+      value: {
+        age: 45,
+        ceilingShare: 0.55,
+        minorShortfall: 0.05,
+        minorAgeYears: 2,
+      },
+      sources: [
+        aufenthG('§ 18 Abs. 2 Satz 1 Nr. 5, Sätze 2–3', '18'),
+        { srcId: 'SRC-107', locator: 'Nr. 18.2.5.1, pp.101–102' },
+      ],
     },
     initialSkilledPay: {
       value: { '2026': 55770, '2027': 58410 },

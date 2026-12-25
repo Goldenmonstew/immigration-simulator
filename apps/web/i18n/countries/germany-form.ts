@@ -223,7 +223,7 @@ export const deFormZh = {
   'de.field.annualGrossSalary': '税前年薪（欧元）',
   'de.field.adequatePension': '具备适当的养老保障（年满 45 岁首次申请时适用）',
   'de.field.publicInterestException':
-    '公共利益或地区／行业特殊情况豁免年薪或养老门槛的决定',
+    '主管机关放宽年薪或养老门槛的决定（公共利益、地区／行业特殊情况，或略低于年薪线、略超过年龄线）',
 
   // R03 Blue Card
   'de.field.blueCard': '欧盟蓝卡定居与岗位条件（§ 18c Abs. 2 / § 18g）',
@@ -1282,7 +1282,7 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
   'de.field.adequatePension':
     'Adequate retirement provision (applicable when aged 45 or over at first application)',
   'de.field.publicInterestException':
-    'Decision granting a public-interest or regional/sectoral exception to the salary or pension threshold',
+    'Authority’s decision waiving the salary or pension threshold (public interest, regional or sectoral need, or a minor deviation from the salary or age limit)',
 
   // R03 Blue Card
   'de.field.blueCard':

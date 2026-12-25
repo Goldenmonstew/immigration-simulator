@@ -133,7 +133,7 @@ const samples: MyFullRequest[] = [
       annualIncomeUsd: 36_000,
       workType: 'freelancer',
     },
-    work: { basicMonthlySalaryRm: 5_000 },
+    work: { basicMonthlySalaryRm: 4_000, employer: 'gbs-language' },
   },
   {
     ...answered,
@@ -479,6 +479,10 @@ const fields: Record<string, Record<string, Field>> = {
     maxPassMonths: ['maxPassMonths'],
     childUnderAge: ['childUnderAge'],
   },
+  category3Pay: {
+    manufacturing: ['manufacturingCategory3', 'rm'],
+    gbsUntil: ['gbsUntil'],
+  },
   successionPlan: {
     from: ['successionPlanFrom'],
     fourthQuarterFrom: ['successionPlanFourthQuarterFrom'],
@@ -550,8 +554,9 @@ function displayParameter(
     });
   if (name !== 'employmentPass') return shown(layout);
   // Minimum basic monthly salary by category, revised and before, and the
-  // longest employment under the revised policy.
-  const { revised, previous, maxEmploymentYears } = values.employmentPass.value;
+  // longest employment under the revised policy and per approval.
+  const { revised, previous, maxEmploymentYears, maxApprovalYears } =
+    values.employmentPass.value;
   const categories = ['category1', 'category2', 'category3'] as const;
   return {
     ...shown(layout),
@@ -563,6 +568,10 @@ function displayParameter(
     [label('maxEmploymentYears')]: categories.map((key) => ({
       [label('category')]: label(key),
       [label('years')]: maxEmploymentYears[key],
+    })),
+    [label('maxApprovalYears')]: categories.map((key) => ({
+      [label('category')]: label(key),
+      [label('years')]: maxApprovalYears[key],
     })),
   };
 }
@@ -597,6 +606,7 @@ const change = (
 });
 
 const ep = values.employmentPass;
+const epSources = [...ep.sources, ...values.category3Pay.sources];
 const income = values.deRantauIncomeUsd;
 const plan = values.successionPlan;
 const amendment = values.constitutionAmendment2025;
@@ -627,8 +637,9 @@ export const malaysiaPolicy = withPolicySources({
   },
   displayParameter,
   changelog: [
-    change('employmentPass', ep.value.revisedFrom, ep.sources, {
+    change('employmentPass', ep.value.revisedFrom, epSources, {
       ...ep.value.revised,
+      ...values.category3Pay.value,
       ...Object.fromEntries(
         Object.entries(ep.value.previous).map(([key, amount]) => [
           `old${key}`,

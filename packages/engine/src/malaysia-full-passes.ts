@@ -967,14 +967,17 @@ export function assessDeRantau(ctx: MyContext): MyPathway {
 export function assessEmploymentPass(ctx: MyContext): MyPathway {
   const { req, date, L } = ctx;
   const e = v.employmentPass.value;
+  const pay = v.category3Pay.value;
   const plan = v.successionPlan.value;
   const planYear = plan.from.slice(0, 4);
   const quarterYear = plan.fourthQuarterFrom.slice(0, 4);
   const refundEnds = v.refusedRefund.value.endsFrom;
   const longest = e.maxEmploymentYears;
+  const approval = e.maxApprovalYears;
   const revised = date >= e.revisedFrom;
   const t = revised ? e.revised : e.previous;
   const salary = req.work?.basicMonthlySalaryRm;
+  const employer = req.work?.employer;
   const category =
     salary === undefined
       ? undefined
@@ -982,30 +985,71 @@ export function assessEmploymentPass(ctx: MyContext): MyPathway {
         ? 'I'
         : salary >= t.category2
           ? 'II'
-          : salary >= t.category3
+          : salary >=
+              (revised && employer === 'manufacturing'
+                ? pay.manufacturing
+                : t.category3)
             ? 'III'
             : null;
+  // Category III in every company but manufacturing and MRS ones.
+  const employerOpen =
+    revised &&
+    employer === undefined &&
+    category === 'III' &&
+    !atLeast(salary, pay.manufacturing);
+  // Only a native-language GBS role could pass, at the previous minimum.
+  const gbsPay =
+    revised &&
+    category === null &&
+    atLeast(salary, e.previous.category3) === true &&
+    (employer === 'gbs-language' ||
+      (employer === undefined && date < pay.gbsUntil));
+  const gbsOpen = gbsPay && date < pay.gbsUntil;
   const checks: MyCheck[] = [
     check(
       'my.pass.salary-category',
       L('基本月薪与类别', 'Basic monthly salary and category'),
-      category === undefined ? undefined : category !== null,
-      v.employmentPass.sources,
+      category === undefined || employerOpen || gbsOpen
+        ? undefined
+        : category !== null,
+      [...v.employmentPass.sources, ...v.category3Pay.sources],
       L(
-        `${revised ? `${e.revisedFrom} 起递交的新申请与续签` : `${e.revisedFrom} 前递交的申请`}：Category I 至少 RM${t.category1}，Category II 至少 RM${t.category2}，Category III 至少 RM${t.category3}。只计在马应税的基本月薪，不含津贴、奖励、花红与境外支付。`,
-        `${revised ? `New and renewal applications from ${e.revisedFrom}` : `Applications before ${e.revisedFrom}`}: Category I at least RM${t.category1}, Category II at least RM${t.category2}, Category III at least RM${t.category3}. Only basic monthly salary taxable in Malaysia counts, excluding allowances, incentives, bonuses and pay from abroad.`,
+        `${revised ? `${e.revisedFrom} 起递交的新申请与续签` : `${e.revisedFrom} 前递交的申请`}：Category I 至少 RM${t.category1}，Category II 至少 RM${t.category2}，Category III 至少 RM${t.category3}${revised ? `，制造业和制造业相关服务（MRS）公司至少 RM${pay.manufacturing}` : ''}。只计在马应税的基本月薪，不含津贴、奖励、花红与境外支付。`,
+        `${revised ? `New and renewal applications from ${e.revisedFrom}` : `Applications before ${e.revisedFrom}`}: Category I at least RM${t.category1}, Category II at least RM${t.category2}, Category III at least RM${t.category3}${revised ? `, or RM${pay.manufacturing} in manufacturing and manufacturing-related services (MRS) companies` : ''}. Only basic monthly salary taxable in Malaysia counts, excluding allowances, incentives, bonuses and pay from abroad.`,
       ) +
-        (category
+        (gbsPay
           ? L(
-              `所填月薪属 Category ${category}。`,
-              ` The salary entered falls in Category ${category}.`,
+              `GBS（Global Business Services）行业要求母语或接近母语水平的 Category III 岗位，${pay.gbsUntil} 前递交的，经 MDEC 评估核实后仍可按旧门槛（至少 RM${e.previous.category3}）审理；官方没有写明含不含当天，这里按不含处理。`,
+              ` A Category III role in Global Business Services (GBS) that needs native or near-native language skills can still be assessed at the previous minimum of RM${e.previous.category3} if it is filed before ${pay.gbsUntil} and MDEC verifies it. The official text does not say whether that day counts; it is not counted here.`,
             )
-          : category === null
-            ? L(
-                '所填月薪低于最低类别。',
-                ' The salary entered is below the lowest category.',
-              )
-            : ''),
+          : '') +
+        (employerOpen
+          ? L(
+              '所填月薪在制造业和 MRS 公司不够，在其他公司属 Category III；未填雇主和岗位类型。',
+              ' The salary entered is too low in a manufacturing or MRS company and falls in Category III elsewhere. The type of employer and role is not entered.',
+            )
+          : gbsOpen
+            ? employer
+              ? L(
+                  '所填月薪低于其他岗位的最低类别，能不能按旧门槛由 MDEC 决定。',
+                  ' The salary entered is below the lowest category for other roles, so whether the previous minimum applies is for MDEC to decide.',
+                )
+              : L(
+                  '所填月薪只有这类岗位可能符合；未填雇主和岗位类型。',
+                  ' At the salary entered only such a role could qualify. The type of employer and role is not entered.',
+                )
+            : category
+              ? L(
+                  `所填月薪属 Category ${category}。`,
+                  ` The salary entered falls in Category ${category}.`,
+                )
+              : category === null
+                ? L(
+                    '所填月薪低于最低类别。',
+                    ' The salary entered is below the lowest category.',
+                  )
+                : ''),
+      gbsOpen && employer ? ['PD-723'] : [],
     ),
     info(
       'my.pass.terms',
@@ -1013,10 +1057,17 @@ export function assessEmploymentPass(ctx: MyContext): MyPathway {
         '准证期限、雇佣上限、家属与接班计划',
         'Pass term, employment cap, family and succession plan',
       ),
-      [...v.employmentPass.sources, ...v.successionPlan.sources],
+      [
+        ...v.employmentPass.sources,
+        ref('SRC-855', 'FAQ Q36–Q38 p13, Q41–Q42 p14'),
+        ref('SRC-855', 'FAQ Q44–Q45 p15, Q47 p15–16'),
+        ref('SRC-540', 'Q20 p4'),
+        ref('SRC-855', 'FAQ Q8 p5'),
+        ...v.successionPlan.sources,
+      ],
       L(
-        `准证期 ${e.minPassMonths} 至 ${e.maxPassMonths} 个月，视合同与外籍人士委员会批准。新政下三类均可带配偶与未满 ${e.childUnderAge} 岁的子女，并设雇佣期上限：Category I ${longest.category1} 年、II ${longest.category2} 年、III ${longest.category3} 年，后两类自 ${plan.from} 起须有接班计划。上限从首次批准起算，按同一雇主、职位和类别计；换雇主或换类别重新起算，超过上限的延长按国家利益逐案审查。${e.revisedFrom} 前已工作的时间算不算在内，官方没有写明（PD-700）。现有准证有效至到期。接班计划由公司申报，不随每份准证申请提交：雇用 Category II、III 外籍人士的公司每年申报一次，${planYear} 年全年可交，${quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报或没有落实的，可能影响申请的评估；其中没有落实的，以后的申请也可能被拒。MDEC、MIDA、IRDA 主管的公司向各自机构查询。`,
-        `The pass runs for ${e.minPassMonths} to ${e.maxPassMonths} months depending on the contract and the Expatriate Committee. Under the revised policy all three categories may bring a spouse and children under ${e.childUnderAge}, and employment is capped at ${longest.category1} years in Category I, ${longest.category2} in Category II and ${longest.category3} in Category III; the last two need a succession plan from ${plan.from}. The cap runs from the first approval, for the same employer, position and category. A new employer or category restarts it, and extensions beyond it are assessed case by case, based on national interest. No official text says whether time worked before ${e.revisedFrom} counts (PD-700). Existing passes stay valid until expiry. The succession plan is a company declaration, not part of each pass application: a company employing Category II or III expatriates declares it once a year, at any time in ${planYear} and in the fourth quarter of each year from ${quarterYear}. It is not meant to decide approvals, but failing to declare on time or to carry out the plan may affect how applications are evaluated, and failing to carry it out may lead to later applications being refused. Companies under MDEC, MIDA or IRDA ask their own agency.`,
+        `准证期 ${e.minPassMonths} 至 ${e.maxPassMonths} 个月，视合同与外籍人士委员会批准；按 MDEC 的问答，目前每次最长批 Category I ${approval.category1} 年、II ${approval.category2} 年、III ${approval.category3} 年。新政下三类均可带配偶与未满 ${e.childUnderAge} 岁的子女，并设雇佣期上限：Category I ${longest.category1} 年、II ${longest.category2} 年、III ${longest.category3} 年，后两类自 ${plan.from} 起须有接班计划。上限从首次批准起算，按同一雇主和类别计，同一类别内换职位不重新起算（MDEC 的问答写明）。换雇主重新起算，移民局写从新公司入职日算，MDEC 写从新准证批准日算；换类别从新类别准证的签发日重新起算。超过上限的延长按国家利益逐案审查。${e.revisedFrom} 前已工作的时间算不算在内，官方没有写明（PD-700）。现有准证有效至到期；${e.revisedFrom} 前签发的 Category III 准证仍按旧政策，不能带家属（MDEC 的问答只对没有 Malaysia Digital 资格的公司这样写）。接班计划由公司申报，不随每份准证申请提交：雇用 Category II、III 外籍人士的公司每年申报一次，${planYear} 年全年可交，${quarterYear} 年起在每年第四季度交。它不作为审批的决定因素，但没有按期申报或没有落实的，可能影响申请的评估；其中没有落实的，以后的申请也可能被拒。MDEC、MIDA、IRDA 主管的公司向各自机构查询。`,
+        `The pass runs for ${e.minPassMonths} to ${e.maxPassMonths} months depending on the contract and the Expatriate Committee. According to MDEC’s FAQ, one approval currently runs for at most ${approval.category1} years in Category I, ${approval.category2} in Category II and ${approval.category3} in Category III. Under the revised policy all three categories may bring a spouse and children under ${e.childUnderAge}, and employment is capped at ${longest.category1} years in Category I, ${longest.category2} in Category II and ${longest.category3} in Category III; the last two need a succession plan from ${plan.from}. The cap runs from the first approval, for the same employer and category; a change of position within the category does not restart it (stated in MDEC’s FAQ). A new employer restarts it, from the start of employment there according to the Immigration Department and from approval of the new pass according to MDEC. A new category restarts it from the issue date of that pass. Any extensions beyond it are assessed case by case, based on national interest. No official text says whether time worked before ${e.revisedFrom} counts (PD-700). Existing passes stay valid until expiry. A Category III pass issued before ${e.revisedFrom} stays under the previous policy and cannot bring family (MDEC’s FAQ says this only of companies without Malaysia Digital status). The succession plan is a company declaration, not part of each pass application: a company employing Category II or III expatriates declares it once a year, at any time in ${planYear} and in the fourth quarter of each year from ${quarterYear}. It is not meant to decide approvals, but failing to declare on time or to carry out the plan may affect how applications are evaluated, and failing to carry it out may lead to later applications being refused. Companies under MDEC, MIDA or IRDA ask their own agency.`,
       ),
     ),
     info(

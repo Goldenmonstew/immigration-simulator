@@ -3071,12 +3071,118 @@ describe('long-term passes', () => {
       });
     expect(category(20_000).explanation).toContain('Category I。');
     expect(category(19_999).explanation).toContain('Category II。');
-    expect(category(5_000).status).toBe('MET');
-    expect(category(4_999).status).toBe('NOT_MET');
     expect(category(10_000, '2026-05-31').explanation).toContain(
       'Category I。',
     );
     expect(category(2_999, '2026-05-31').status).toBe('NOT_MET');
+  });
+
+  // SRC-540 Q10 p2: RM7,000 in manufacturing and MRS. SRC-855 Q49 p16: MDEC
+  // may assess native-language GBS roles at the previous RM3,000 until
+  // 1 June 2027.
+  test.each([
+    [7_000, 'manufacturing', day, 'MET'],
+    [6_999, 'manufacturing', day, 'NOT_MET'],
+    [7_000, undefined, day, 'MET'],
+    [6_999, undefined, day, 'UNKNOWN'],
+    [5_000, undefined, day, 'UNKNOWN'],
+    [5_000, 'other', day, 'MET'],
+    [5_000, 'gbs-language', day, 'MET'],
+    [4_999, 'other', day, 'NOT_MET'],
+    [4_999, 'manufacturing', day, 'NOT_MET'],
+    [4_999, 'gbs-language', '2027-05-31', 'UNKNOWN'],
+    [4_999, 'gbs-language', '2027-06-01', 'NOT_MET'],
+    [3_000, 'gbs-language', day, 'UNKNOWN'],
+    [2_999, 'gbs-language', day, 'NOT_MET'],
+    // Unanswered: open only while some answer would meet it.
+    [4_999, undefined, '2027-05-31', 'UNKNOWN'],
+    [4_999, undefined, '2027-06-01', 'NOT_MET'],
+    [5_000, undefined, '2027-06-01', 'UNKNOWN'],
+    [2_999, undefined, day, 'NOT_MET'],
+    // One salary for every employer before the revised policy.
+    [3_000, 'manufacturing', '2026-05-31', 'MET'],
+    [3_000, undefined, '2026-05-31', 'MET'],
+    [2_999, 'gbs-language', '2026-05-31', 'NOT_MET'],
+  ] as const)(
+    'Category III pay: RM%i, employer %s, filed %s is %s',
+    (basicMonthlySalaryRm, employer, applicationDate, status) => {
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        cond('my.pass.employment', 'my.pass.salary-category', {
+          simulationDate: day,
+          applicationDate,
+          work: { basicMonthlySalaryRm, employer },
+          locale,
+        }),
+      );
+      expect(zh.status).toBe(status);
+      expect(en.status).toBe(status);
+      if (applicationDate < '2026-06-01') return;
+      expect(zh.explanation).toContain(
+        '制造业和制造业相关服务（MRS）公司至少 RM7000',
+      );
+      expect(en.explanation).toContain(
+        'or RM7000 in manufacturing and manufacturing-related services (MRS) companies',
+      );
+      expect(zh.sources).toContainEqual({
+        srcId: 'SRC-540',
+        locator: 'Q10 p2',
+      });
+      // Only the open transition cites MDEC's undecided points.
+      expect(zh.pendingDetails).toEqual(
+        status === 'UNKNOWN' && employer === 'gbs-language'
+          ? ['PD-723']
+          : undefined,
+      );
+    },
+  );
+
+  test('SRC-855 Q49: the GBS transition is explained where it decides', () => {
+    const text = (
+      basicMonthlySalaryRm: number,
+      employer: 'gbs-language' | undefined,
+      applicationDate: string,
+      locale: 'zh-CN' | 'en',
+    ) =>
+      cond('my.pass.employment', 'my.pass.salary-category', {
+        simulationDate: day,
+        applicationDate,
+        work: { basicMonthlySalaryRm, employer },
+        locale,
+      }).explanation;
+    for (const employer of ['gbs-language', undefined] as const) {
+      const zh = text(4_000, employer, day, 'zh-CN');
+      expect(zh).toContain('2027-06-01 前递交的，经 MDEC 评估核实后');
+      expect(zh).toContain('没有写明含不含当天，这里按不含处理');
+      expect(text(4_000, employer, day, 'en')).toContain(
+        'does not say whether that day counts; it is not counted here',
+      );
+    }
+    // Over by then, and not relevant once Category III is met.
+    const over = text(4_000, 'gbs-language', '2027-06-01', 'zh-CN');
+    expect(over).toContain('2027-06-01 前递交的');
+    expect(over).toContain('所填月薪低于最低类别');
+    expect(text(5_000, 'gbs-language', day, 'zh-CN')).not.toContain('MDEC');
+  });
+
+  test('SRC-540 Q20: a Category III pass issued before the revised policy cannot bring family', () => {
+    for (const [locale, text] of [
+      ['zh-CN', '2026-06-01 前签发的 Category III 准证仍按旧政策，不能带家属'],
+      [
+        'en',
+        'A Category III pass issued before 2026-06-01 stays under the previous policy and cannot bring family',
+      ],
+    ] as const) {
+      const terms = cond('my.pass.employment', 'my.pass.terms', {
+        simulationDate: day,
+        work: { basicMonthlySalaryRm: 5_000, employer: 'other' },
+        locale,
+      });
+      expect(terms.explanation).toContain(text);
+      expect(terms.sources).toContainEqual({
+        srcId: 'SRC-540',
+        locator: 'Q20 p4',
+      });
+    }
   });
 
   test('SRC-851: the succession plan is a yearly company declaration, not part of each application', () => {
@@ -3104,7 +3210,7 @@ describe('long-term passes', () => {
       for (const simulationDate of ['2026-12-31', '2027-01-01']) {
         const pass = path('my.pass.employment', {
           simulationDate,
-          work: { basicMonthlySalaryRm: 5_000 },
+          work: { basicMonthlySalaryRm: 5_000, employer: 'other' },
           locale,
         });
         expect(pass.status).toBe('MET');
@@ -3126,7 +3232,9 @@ describe('long-term passes', () => {
         'zh-CN',
         [
           'Category I 10 年、II 10 年、III 5 年',
-          '上限从首次批准起算，按同一雇主、职位和类别计；换雇主或换类别重新起算',
+          '上限从首次批准起算，按同一雇主和类别计，同一类别内换职位不重新起算（MDEC 的问答写明）',
+          '换雇主重新起算，移民局写从新公司入职日算，MDEC 写从新准证批准日算',
+          '换类别从新类别准证的签发日重新起算',
           '超过上限的延长按国家利益逐案审查',
           '2026-06-01 前已工作的时间算不算在内，官方没有写明（PD-700）',
         ],
@@ -3135,7 +3243,9 @@ describe('long-term passes', () => {
         'en',
         [
           'employment is capped at 10 years in Category I, 10 in Category II and 5 in Category III',
-          'The cap runs from the first approval, for the same employer, position and category. A new employer or category restarts it',
+          'The cap runs from the first approval, for the same employer and category; a change of position within the category does not restart it (stated in MDEC’s FAQ)',
+          'A new employer restarts it, from the start of employment there according to the Immigration Department and from approval of the new pass according to MDEC',
+          'A new category restarts it from the issue date of that pass',
           'extensions beyond it are assessed case by case, based on national interest',
           'No official text says whether time worked before 2026-06-01 counts (PD-700)',
         ],
@@ -3143,7 +3253,7 @@ describe('long-term passes', () => {
     ] as const) {
       const pass = path('my.pass.employment', {
         simulationDate: day,
-        work: { basicMonthlySalaryRm: 5_000 },
+        work: { basicMonthlySalaryRm: 5_000, employer: 'other' },
         // Over five years on the pass does not decide the route.
         passes: [{ kind: 'employment', from: '2020-01-01', to: '2027-12-31' }],
         locale,
@@ -3155,6 +3265,10 @@ describe('long-term passes', () => {
       expect(terms.sources).toContainEqual({
         srcId: 'SRC-527',
         locator: 'EP Categories – Changes in Policy p6',
+      });
+      expect(terms.sources).toContainEqual({
+        srcId: 'SRC-855',
+        locator: 'FAQ Q44–Q45 p15, Q47 p15–16',
       });
     }
   });
@@ -3180,7 +3294,7 @@ describe('long-term passes', () => {
       for (const simulationDate of ['2026-12-31', '2027-01-01']) {
         const { pathways } = evaluateMalaysiaFull({
           simulationDate,
-          work: { basicMonthlySalaryRm: 5_000 },
+          work: { basicMonthlySalaryRm: 5_000, employer: 'other' },
           locale,
         }).columns[0];
         // Only passes filed through ESD Online: not DE Rantau, RP-T, MM2H or
@@ -3438,7 +3552,11 @@ describe('recheck-91', () => {
     const onlyVisit = {
       ...nomadThenEp,
       passes: [
-        { kind: 'professional-visit' as const, from: '2021-01-01', to: '2027-12-31' },
+        {
+          kind: 'professional-visit' as const,
+          from: '2021-01-01',
+          to: '2027-12-31',
+        },
       ],
     };
     expect(cond('my.pr.was', 'my.pr.qualifying-pass', onlyVisit).status).toBe(

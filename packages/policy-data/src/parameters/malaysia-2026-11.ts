@@ -519,10 +519,12 @@ export const malaysiaFull2026_11 = {
         revisedFrom: '2026-06-01',
         revised: { category1: 20_000, category2: 10_000, category3: 5_000 },
         previous: { category1: 10_000, category2: 5_000, category3: 3_000 },
-        // The revised policy's cap on employment, in years: same employer,
-        // position and category, from the first approval. One application
-        // covers at most `maxPassMonths`.
+        // The revised policy's cap on employment, in years: same employer and
+        // category, from the first approval; a change of position does not
+        // restart it. One application covers at most `maxPassMonths`.
         maxEmploymentYears: { category1: 10, category2: 10, category3: 5 },
+        // The longest one approval runs under current practice, in years.
+        maxApprovalYears: { category1: 5, category2: 2, category3: 1 },
         minPassMonths: 1,
         maxPassMonths: 60,
         childUnderAge: 18,
@@ -551,6 +553,20 @@ export const malaysiaFull2026_11 = {
           srcId: 'SRC-540',
           locator: 'Ministry of Home Affairs FAQ, Q14 p4, Q27–Q28 p5',
         },
+        { srcId: 'SRC-855', locator: 'FAQ Q39 p13–14' },
+      ],
+    },
+    // Category III under the revised policy: a higher minimum in manufacturing
+    // and manufacturing-related services (MRS) companies, and roles in Global
+    // Business Services that need native-level language, which MDEC may assess
+    // at the previous minimum if filed before `gbsUntil` (PD-723).
+    category3Pay: {
+      value: { manufacturing: 7_000, gbsUntil: '2027-06-01' },
+      sources: [
+        { srcId: 'SRC-540', locator: 'Q10 p2' },
+        { srcId: 'SRC-855', locator: 'FAQ Q49 p16, Q50 p17' },
+        { srcId: 'SRC-855', locator: 'FAQ Q29 p10' },
+        { srcId: 'SRC-855', locator: 'Announcement, 20 May 2026' },
       ],
     },
     // Companies employing Category II or III expatriates declare one
@@ -568,7 +584,9 @@ export const malaysiaFull2026_11 = {
     // made from this day are not accepted, whenever the application was filed.
     refusedRefund: {
       value: { endsFrom: '2027-01-01' },
-      sources: [{ srcId: 'SRC-852', locator: 'Announcement, 23 November 2026' }],
+      sources: [
+        { srcId: 'SRC-852', locator: 'Announcement, 23 November 2026' },
+      ],
     },
   },
 } satisfies {

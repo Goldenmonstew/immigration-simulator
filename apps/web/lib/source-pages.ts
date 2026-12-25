@@ -1582,6 +1582,12 @@ export const sourcePages: Record<
       'https://esd.imi.gov.my/portal/pdf/EN%20FAQ%20-%20NEW%20EXPATRIATE%20EMPLOYMENT%20POLICY%20%28EFFECTIVE%201%20JUNE%202026%29.pdf',
     ],
   ],
+  'SRC-855': [
+    [
+      /^Announcement\b/,
+      'https://www.mdec.my/expats-announcements/revised-expatriate-salary-and-employment-pass-policy-faq-and-briefing-deck',
+    ],
+  ],
   'SRC-542': [
     [
       /^Decisión 2022\/382.*\bp6\b/,

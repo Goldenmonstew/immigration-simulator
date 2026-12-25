@@ -169,19 +169,23 @@ function amountForHousehold(a: QuebecAnswers, date: IsoDate) {
     a.hasCanadianCitizenDependentChildren !== false ||
     a.accompanyingPartner === undefined ||
     a.accompanyingMinorChildren === undefined ||
-    a.accompanyingAdultDependants === undefined ||
-    (!a.accompanyingPartner && a.accompanyingAdultDependants > 0)
+    a.accompanyingAdultDependants === undefined
   )
     return undefined;
-  const scale = a.accompanyingPartner ? scale2026.couple : scale2026.single;
+  const adults =
+    1 + Number(a.accompanyingPartner) + a.accompanyingAdultDependants;
+  const scale = a.accompanyingPartner
+    ? scale2026.couple
+    : adults > 1
+      ? scale2026.singleWithAdults
+      : scale2026.single;
   const last = scale.length - 1;
-  const extraMinor = a.accompanyingPartner
-    ? scale2026.extraMinorCouple
-    : scale2026.extraMinorSingle;
+  const extraMinor =
+    adults > 1 ? scale2026.extraMinorCouple : scale2026.extraMinorSingle;
   return (
     scale[Math.min(a.accompanyingMinorChildren, last)] +
     Math.max(0, a.accompanyingMinorChildren - last) * extraMinor +
-    a.accompanyingAdultDependants * scale2026.extraAdultCouple
+    Math.max(0, adults - 2) * scale2026.extraAdultCouple
   );
 }
 
@@ -552,8 +556,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
           )
         : amount === undefined
           ? L(
-              '需确认当年费表适用的家庭组成。单成人带成年依赖子女、公民子女或未公布年度须有魁省移民与融合部（MII）书面确认的金额。',
-              'Confirm the household and year. A single adult with an adult dependant, Canadian citizen dependants or an unpublished year needs an amount confirmed by the Ministère de l’Immigration et de l’Intégration (MII).',
+              '需确认当年费表适用的家庭组成。依赖子女中有加拿大公民的，或当年数额没有公布的，须有魁省移民与融合部（MII）书面确认的金额。',
+              'Confirm the household and year. Canadian citizen dependants or an unpublished year need an amount confirmed by the Ministère de l’Immigration et de l’Intégration (MII).',
             )
           : L(
               `本人和随行家庭的三个月所需金额为 CAD ${amount}。须签署合同并有相应可用资金。`,
@@ -561,6 +565,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
             ),
       [
         guide('PSTQ Requirements: General requirements; quebec-funds.pdf p.1'),
+        ref('SRC-856', 'NPI 2025-001 p.3, Annexe C, three-month needs'),
         gazette('art.32.1 para.3'),
         ...(scaleUnpublished ? increase.sources : []),
       ],
