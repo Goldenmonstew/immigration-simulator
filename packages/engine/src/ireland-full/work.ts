@@ -148,15 +148,20 @@ export function employmentPermit(
           data.baseWageLawMet,
         );
   const graduate = tier === 'csepGraduate' || tier === 'gepGraduate';
-  const graduatedLongAgo =
+  const awardedOver = (months: number) =>
     data.graduateAwardOn && date
-      ? date > addMonths(data.graduateAwardOn, values.graduateMonths)
+      ? date > addMonths(data.graduateAwardOn, months)
       : undefined;
+  const graduatedLongAgo = awardedOver(values.graduateMonths);
   // The roadmap keeps the graduate GEP rate when renewing a GEP issued within
   // those months (SRC-404 p33); the Regulations only look at the application
-  // (SRC-393, S.I. 643/2025 Schedule 8 Part 3) (PD-725).
-  const renewalOpen =
-    tier === 'gepGraduate' && data.renewal !== false && graduatedLongAgo;
+  // (SRC-393, S.I. 643/2025 Schedule 8 Part 3) (PD-725). By
+  // `lastRenewalMonths` such a GEP has ended and can no longer be renewed.
+  const lastRenewalMonths =
+    values.graduateMonths + values.gepFirstMonths + values.renewalLateMonths;
+  const gepRenewal = tier === 'gepGraduate' && data.renewal !== false;
+  const renewalTooLate = gepRenewal && awardedOver(lastRenewalMonths);
+  const renewalOpen = gepRenewal && graduatedLongAgo && !renewalTooLate;
   const degree = !graduate
     ? true
     : all(
@@ -233,8 +238,15 @@ export function employmentPermit(
         `Two official documents differ on using the graduate tier at renewal, so confirm with the Department (PD-725). The Regulations require the qualification to be awarded within ${values.graduateMonths} months before the application, while the Department’s roadmap also allows it when renewing a GEP issued within ${values.graduateMonths} months of graduating. `,
       )
     : '';
-  // The gap summary shows the first sentence, so an open reason comes first.
-  const noteFirst = met === undefined ? renewalNote : '';
+  // The gap summary shows the first sentence, so the reason comes first.
+  const noteFirst = renewalTooLate
+    ? L(
+        `毕业已超过 ${lastRenewalMonths} 个月，续签也不能用毕业生档。就业部的路线图只说到续签毕业后 ${values.graduateMonths} 个月内签发的 GEP，首张 GEP 最长 ${values.gepFirstMonths} 个月，到期后 ${values.renewalLateMonths} 个月内还可以申请续签。`,
+        `More than ${lastRenewalMonths} months after graduating, a renewal cannot use the graduate tier either. The Department’s roadmap only covers renewing a GEP issued within ${values.graduateMonths} months of graduating; a first GEP lasts at most ${values.gepFirstMonths} months, and a renewal can be applied for up to ${values.renewalLateMonths} month after it ends. `,
+      )
+    : met === undefined
+      ? renewalNote
+      : '';
   const noteAfter = noteFirst ? '' : renewalNote;
   add(
     category,
