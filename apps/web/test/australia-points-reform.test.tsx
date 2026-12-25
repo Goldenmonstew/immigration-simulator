@@ -14,6 +14,7 @@ import {
 } from '../lib/australia-draft';
 import { australiaMachine as machine } from '../lib/australia-machine';
 import { australiaModule as au } from '../lib/australia-module';
+import { firstSentence } from '../lib/gap-summary';
 import type { Question } from '../lib/machine';
 import { encodeDraft, linkedResultDraft } from '../lib/share';
 import { readWhatIfDraft } from '../lib/whatif';
@@ -155,6 +156,41 @@ test('an old link opens as before, and the new answer travels in links', () => {
   });
 });
 
+test('an earlier invitation lodged from 1 July 2027 tells the gap list why the waiver is uncertain', () => {
+  const draft: AustraliaDraft = {
+    ...before,
+    simulationDate: firstDay,
+    skills: {
+      invitations: {
+        'AU-189-PT': {
+          issued: '2027-06-15',
+          deadline: '2027-08-14',
+          score: 80,
+          partnerPointsLost: true,
+        },
+      },
+      points: {
+        ...before.skills.points,
+        skillLevel1Months: 0,
+        skillLevel2Months: 0,
+        priorityOccupation: false,
+        partnerAtInvitation: 'notIncluded',
+      },
+    },
+  };
+  for (const locale of ['en', 'zh-CN'] as const) {
+    const { status, explanation } = au
+      .run(draft, locale)
+      .columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'AU-189-PT-invited-score',
+      )!;
+    expect(status).toBe('UNKNOWN');
+    const first = firstSentence(explanation, locale);
+    for (const part of ['189.224(1A)(a)', 'Part 6D.11', 'Part 6D.8', firstDay])
+      expect(first).toContain(part);
+  }
+});
+
 test('the policy page dates the change and lists its pending details', () => {
   for (const locale of ['en', 'zh-CN'] as const) {
     const html = render(<AustraliaPolicyPage />, locale);
@@ -173,6 +209,11 @@ test('the policy page dates the change and lists its pending details', () => {
     const rule = (suffix: string) =>
       rules.find((item) => item.id === `${id}-${suffix}`)!;
     expect(rule('invited-score').pendingDetails).toContain('PD-669');
+    expect(
+      rule('invited-score').sources.some(({ locator }) =>
+        locator.includes('Part 6D.8 in place of Part 6D.11'),
+      ),
+    ).toBe(true);
     expect(
       rule('assessment').sources.some(({ locator }) =>
         locator.includes('reg 2.31'),

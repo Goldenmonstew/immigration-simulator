@@ -396,12 +396,14 @@ test.each([
   // New test: 32 + 20 + 10 without partner points.
   [invited, '2027-07-02', 62, 20],
   // Invited under the current test and lodged under the new one: 40 + 20 + 10,
-  // while the invited score counted up to 10 partner points.
+  // while the invited score counted up to 10 partner points. Item 29 and cl
+  // 17401(3): (1A)(a) then names Part 6D.8 alone, not the Part 6D.11 used.
   ['2027-06-15', '2027-07-02', 70, 10],
 ])(
   'a change of relationship leaves the invited score to the Minister, whatever the shortfall (invited %s, lodged %s)',
   (issued, simulationDate, confirmed, most) => {
     const current = simulationDate < '2027-07-01';
+    const formerPart = !current && issued < '2027-07-01';
     const r = (
       id: PathId,
       required: number,
@@ -433,9 +435,11 @@ test.each([
       },
     });
     const within = (lost: number) =>
-      `(up to ${lost}), so the Minister may waive the invited score but does not have to consider it`;
+      formerPart
+        ? `there is no duty to consider it. The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}).`
+        : `(up to ${lost}), so the Minister may waive the invited score but does not have to consider it`;
     const beyond = (lost: number) =>
-      `the regulations set no limit on the shortfall. The Explanatory Statement speaks only of a shortfall caused by that change, and this one exceeds those points (up to ${lost}).`;
+      `${formerPart ? 'there is no duty to consider it' : 'the regulations set no limit on the shortfall'}. The Explanatory Statement speaks only of a shortfall caused by the change of relationship, and this one exceeds those points (up to ${lost}).`;
     for (const id of paths) {
       const check = (required: number, lost?: boolean) =>
         get(id, 'invited-score', r(id, required, lost));
@@ -459,6 +463,9 @@ test.each([
         ]);
         expect(excusable.explanation).toContain(text);
         expect(excusable.explanation).toContain('The pass mark must still');
+        // The reason comes first: the gap list shows only that sentence.
+        const uncertain = `It is uncertain whether the Minister can waive the invited score: its partner points were given under Part 6D.11 of the previous test, but for applications lodged from 2027-07-01, ${id === 'AU-190' ? '190.214' : '189.224'}(1A)(a) refers only to Part 6D.8 of the new one. `;
+        expect(excusable.explanation.startsWith(uncertain)).toBe(formerPart);
       };
       open(confirmed + 1, {}, within(most));
       open(confirmed + most, {}, within(most));
@@ -483,9 +490,10 @@ test.each([
         partnerAtInvitation: 'singleOrAustralian',
       } as const;
       open(confirmed + 21, single, beyond(0));
-      expect(
-        check(confirmed + 1, true).sources.map(({ locator }) => locator),
-      ).toEqual(
+      const locators = check(confirmed + 1, true).sources.map(
+        ({ locator }) => locator,
+      );
+      expect(locators).toEqual(
         expect.arrayContaining([
           id === 'AU-190'
             ? 'F2026L01742 Sch 1 item 18 (190.214(1)–(1B))'
@@ -493,6 +501,11 @@ test.each([
           'F2026L01742 ES, Background; Items 13, 18',
         ]),
       );
+      expect(
+        locators.includes(
+          'F2026L01742 Sch 1 items 29, 31 (Part 6D.8 in place of Part 6D.11; Sch 13 cl 17401(3))',
+        ),
+      ).toBe(formerPart);
       // The score reached anyway: nothing to excuse. The pass mark is judged
       // as it is without the change.
       expect(check(confirmed, true).status).toBe('MET');
@@ -505,11 +518,18 @@ test.each([
           locale: 'zh-CN',
         }).explanation;
       expect(zh(confirmed + most)).toContain(
-        `伴侣加分（最多 ${most} 分），部长可以不要求达到邀请分数，但没有义务考虑`,
+        formerPart
+          ? `部长也没有义务考虑。与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${most} 分）。`
+          : `伴侣加分（最多 ${most} 分），部长可以不要求达到邀请分数，但没有义务考虑`,
       );
       expect(zh(confirmed + most + 1)).toContain(
-        `条文没有限定差额。Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${most} 分）。`,
+        `${formerPart ? '部长也没有义务考虑' : '条文没有限定差额'}。Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${most} 分）。`,
       );
+      expect(
+        zh(confirmed + most).startsWith(
+          `部长能不能不要求达到邀请分数还不确定：邀请分数里的伴侣加分按旧表 Part 6D.11 计，而 2027-07-01 起递交的申请，${id === 'AU-190' ? '190.214' : '189.224'}(1A)(a) 只提新表的 Part 6D.8。`,
+        ),
+      ).toBe(formerPart);
     }
   },
 );

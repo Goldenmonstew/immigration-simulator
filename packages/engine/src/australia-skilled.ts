@@ -1021,6 +1021,48 @@ function newTest(
   };
 }
 
+/**
+ * Why the invited score stays open once a change of relationship has ended the
+ * partner points in it (PD-669): 189.224(1A)–(1B) and 190.214(1A)–(1B). The
+ * first sentence holds the reason, as the gap list shows only that one.
+ */
+function partnerChangeText(
+  clause: string,
+  // For lodgements from newTestFrom, (1A)(a) names Part 6D.8 of the new test in
+  // place of the Part 6D.11 an earlier invitation counted these points under.
+  formerPart: boolean,
+  // The most of them the change can have cost, and whether that covers the
+  // whole shortfall.
+  lost: number,
+  within: boolean,
+): [zh: string, en: string] {
+  const statement = [
+    `Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${lost} 分）。`,
+    `The Explanatory Statement speaks only of a shortfall caused by the change of relationship, and this one exceeds those points (up to ${lost}).`,
+  ];
+  if (formerPart) {
+    const [zh, en] = within
+      ? [
+          `与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${lost} 分）。`,
+          `The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}).`,
+        ]
+      : statement;
+    return [
+      `部长能不能不要求达到邀请分数还不确定：邀请分数里的伴侣加分按旧表 Part 6D.11 计，而 ${reform.newTestFrom} 起递交的申请，${clause}(1A)(a) 只提新表的 Part 6D.8。即使可以，部长也没有义务考虑。${zh}`,
+      `It is uncertain whether the Minister can waive the invited score: its partner points were given under Part 6D.11 of the previous test, but for applications lodged from ${reform.newTestFrom}, ${clause}(1A)(a) refers only to Part 6D.8 of the new one. Even if the Minister can, there is no duty to consider it. ${en}`,
+    ];
+  }
+  return within
+    ? [
+        `与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${lost} 分），部长可以不要求达到邀请分数，但没有义务考虑。`,
+        `The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}), so the Minister may waive the invited score but does not have to consider it.`,
+      ]
+    : [
+        `部长可以不要求达到邀请分数，但没有义务考虑：邀请分数里的伴侣加分因关系变化不再适用时，条文没有限定差额。${statement[0]}`,
+        `The Minister may waive the invited score but does not have to consider it: once a change of relationship ends the partner points in that score, the regulations set no limit on the shortfall. ${statement[1]}`,
+      ];
+}
+
 function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
   const skills = r.skills ?? {};
   const check = checker(r.locale);
@@ -1135,22 +1177,19 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
   // the Minister does not have to consider it. Only the Explanatory Statement
   // ties this to the shortfall the change caused (PD-669).
   const partnerChanged = invited === false && written?.partnerPointsLost;
+  // The invited score counted them under the test of the invitation day.
+  const underFormerTest = !!written && written.issued < reform.newTestFrom;
+  const formerPart = underNewTest && underFormerTest;
   if (partnerChanged) {
-    // The invited score counted them under the test of the invitation day.
-    const { singleOrAustralian: most } = (
-      written.issued < reform.newTestFrom ? scale : scale2027
-    ).partner;
+    const most = (underFormerTest ? scale : scale2027).partner
+      .singleOrAustralian;
     const lost = Math.max(0, most - test.partner);
-    const [zh, en] =
-      meetsScore(test.confirmed, test.possible + lost, required) === false
-        ? [
-            `部长可以不要求达到邀请分数，但没有义务考虑：邀请分数里的伴侣加分因关系变化不再适用时，条文没有限定差额。Explanatory Statement 只说针对关系变化造成的差额，而这里的差额超过了这些加分（最多 ${lost} 分）。`,
-            `The Minister may waive the invited score but does not have to consider it: once a change of relationship ends the partner points in that score, the regulations set no limit on the shortfall. The Explanatory Statement speaks only of a shortfall caused by that change, and this one exceeds those points (up to ${lost}).`,
-          ]
-        : [
-            `与邀请分数的差额没有超过获邀后不再适用的伴侣加分（最多 ${lost} 分），部长可以不要求达到邀请分数，但没有义务考虑。`,
-            `The shortfall is within the partner points that no longer apply after the invitation (up to ${lost}), so the Minister may waive the invited score but does not have to consider it.`,
-          ];
+    const [zh, en] = partnerChangeText(
+      state ? '190.214' : '189.224',
+      formerPart,
+      lost,
+      meetsScore(test.confirmed, test.possible + lost, required) !== false,
+    );
     invited = undefined;
     invitedZh = `${zh}及格分仍须达到。 ${invitedZh}`;
     invitedEn = `${en} The pass mark must still be met. ${invitedEn}`;
@@ -1174,6 +1213,15 @@ function pointsChecks(id: SkilledPath, r: AuFullRequest): CountryCheck[] {
           ? 'F2026L01742 Sch 1 item 18 (190.214(1)–(1B))'
           : 'F2026L01742 Sch 1 item 13 (189.224(1)–(1B))',
       },
+      ...(formerPart
+        ? [
+            {
+              srcId: 'SRC-680',
+              locator:
+                'F2026L01742 Sch 1 items 29, 31 (Part 6D.8 in place of Part 6D.11; Sch 13 cl 17401(3))',
+            },
+          ]
+        : []),
       {
         srcId: 'SRC-680',
         locator: 'F2026L01742 ES, Background; Items 13, 18',
