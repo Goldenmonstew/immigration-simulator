@@ -428,7 +428,9 @@ test.each([false, true])(
       storage.set(key, value);
     });
 
-    expect(saveDraftFromShare(uk, 'Before share', otherDraft())).toBe(false);
+    expect(saveDraftFromShare(uk, 'Before share', otherDraft())).toEqual({
+      available: false,
+    });
     expect(scenarioReadsBeforeDraftWrite).toBe(1);
     expect(stagedBackup).toEqual(local);
     expect(draftStorage(uk).draft).toEqual(local);
@@ -499,7 +501,9 @@ test.each([
         writeWithinQuota(key, value, quota);
       });
 
-    expect(saveDraftFromShare(uk, 'Same backup name', next)).toBe(!failDraft);
+    expect(saveDraftFromShare(uk, 'Same backup name', next)).toEqual({
+      available: !failDraft,
+    });
     expect(write.mock.calls.filter(([key]) => key === draftKey)).toHaveLength(
       failDraft ? 2 : 1,
     );
@@ -583,7 +587,9 @@ test.each([
     writeWithinQuota(key, value, quota);
   });
 
-  expect(saveDraftFromShare(uk, 'Old backup', nextDraft)).toBe(!fails);
+  expect(saveDraftFromShare(uk, 'Old backup', nextDraft)).toEqual({
+    available: !fails,
+  });
   expect(draftStorage(uk).draft).toEqual(fails ? local : nextDraft);
   expect(readScenarios(uk).scenarios.map(({ draft }) => draft)).toEqual([
     fails ? old : local,
@@ -625,7 +631,9 @@ test.each([false, true])(
       }
     });
 
-    expect(saveDraftFromShare(uk, 'New backup', next)).toBe(true);
+    expect(saveDraftFromShare(uk, 'New backup', next)).toEqual({
+      available: true,
+    });
     expect(readWhileStaged).toBe(true);
     expect(otherTab.draftStorage(uk).draft).toEqual(next);
     expect(otherTab.matchesStoredDraft(uk, next)).toBe(true);
@@ -671,7 +679,9 @@ test.each(
         storage.set(key, value);
       });
 
-    expect(saveDraftFromShare(uk, 'New backup', next)).toBe(committed);
+    expect(saveDraftFromShare(uk, 'New backup', next)).toEqual({
+      available: committed,
+    });
     expect(draftStorage(uk).draft).toEqual(committed ? next : local);
     const staged = JSON.parse(storage.get(scenarioKey)!);
     expect(staged).toHaveLength(3);
@@ -720,7 +730,7 @@ test.each(
         });
       expect(
         reloaded.saveDraftFromShare(uk, 'Retry backup', otherDraft()),
-      ).toBe(false);
+      ).toEqual({ available: false });
       retry.mockRestore();
       expect(storage.get(scenarioKey)).not.toContain('before-share-pending-');
     }
@@ -3714,14 +3724,15 @@ const statusTexts = (page: ReturnType<typeof mount>) =>
   );
 
 // Answers from a link that could not be saved open as that link, beside the
-// unchanged local draft; the questionnaire said storage was unavailable.
+// unchanged local draft; the questionnaire said why.
 function openUnsavedResult(
   country: AnyCountry,
   locale: 'zh-CN' | 'en',
   form: ReturnType<typeof mount> & { draft: () => CountryDraft },
+  problem: TranslationKey = 'form.storageUnavailable',
 ) {
   const opened = complete(form);
-  expect(statuses(form)).toContain(t('form.storageUnavailable', locale));
+  expect(statuses(form)).toContain(t(problem, locale));
   const answers = encodeDraft(country, { ...form.draft(), completed: true });
   form.unmount();
   expect(opened).toBe(countryPath(country.id, 'result') + '#s=' + answers);
@@ -3807,6 +3818,49 @@ test.each(countryLocales)(
       scenarios.unmount();
       page.unmount();
     }
+  },
+);
+
+// Task 276: a damaged list of saved scenarios cannot take the backup, so the
+// local draft stays and the pages name the damaged content, not the storage.
+test.each(countryLocales)(
+  'when the saved scenarios are damaged, finishing a %s questionnaire from a link opens this result as a link and says what is damaged, and nothing stored changes (%s, task 276)',
+  (_, locale, { country, finished, questionnaire }) => {
+    language.locale = locale;
+    localDraft(country);
+    const oldDraft = storage.get(draftKeyOf(country));
+    storage.set(scenariosKeyOf(country), '{broken');
+    openLink(country, '#s=' + encodeDraft(country, finished()));
+    const form = questionnaire();
+    form.settle();
+    expect(statuses(form)).toEqual([t('form.editResult', locale)]);
+    const problem = 'scenarios.unreadable';
+    const opened = openUnsavedResult(country, locale, form, problem);
+    expect(statuses(form)).toEqual([t(problem, locale)]);
+    const notices = () =>
+      (
+        [
+          problem,
+          'scenarios.unavailable',
+          'scenarios.empty',
+          'scenarios.saved',
+        ] as const
+      ).filter(
+        (key) =>
+          opened.scenarios.find(
+            (element) => element.props.children === t(key, locale),
+          ).length,
+      );
+    expect(notices()).toEqual([problem]);
+    // Saving this result as a scenario is refused as well.
+    const [save] = opened.scenarios.find((element) => element.type === 'form');
+    (save.props.onSubmit as (event: object) => void)({ preventDefault() {} });
+    opened.scenarios.settle();
+    expect(notices()).toEqual([problem]);
+    expect(storage.get(scenariosKeyOf(country))).toBe('{broken');
+    expect(storage.get(draftKeyOf(country))).toBe(oldDraft);
+    opened.scenarios.unmount();
+    opened.page.unmount();
   },
 );
 

@@ -78,6 +78,9 @@ export function useFormKit() {
   const [notice, setNotice] = useState<TranslationKey>();
   // The saved draft could not be read; saving the answers replaces it.
   const [draftRejected, setDraftRejected] = useState(false);
+  // The answers were not saved: the saved scenarios, which would have kept
+  // the old draft, could not be read.
+  const [scenariosRejected, setScenariosRejected] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -102,6 +105,7 @@ export function useFormKit() {
     const open = (hash: string) => {
       const linked = linkedResultDraft(ukModule, hash);
       setErrors({});
+      setScenariosRejected(false);
       setEditHash(linked ? hash : undefined);
       if (linked) {
         const resumed = ukModule.decodeDraft(readResultEdit(hash));
@@ -176,16 +180,18 @@ export function useFormKit() {
   const finish = (value: Draft) => {
     const completed = { ...value, completed: true };
     const result = ukModule.run(completed, locale);
-    const saved =
+    const stored =
       editHash === undefined
-        ? draftStorage(ukModule, completed).available
+        ? draftStorage(ukModule, completed)
         : saveDraftFromShare(
             ukModule,
             t('scenarios.beforeShare'),
             completed,
             editHash,
           );
-    setStorageAvailable(saved);
+    const saved = stored.available && !stored.rejected;
+    setStorageAvailable(stored.available);
+    setScenariosRejected(!!stored.rejected);
     rememberResult(ukModule, completed, result, locale);
     dispatch({ type: 'restore', draft: completed });
     // Answers that could not be saved open as a link, shown beside the
@@ -296,6 +302,7 @@ export function useFormKit() {
     ready,
     setReady,
     storageAvailable,
+    scenariosRejected,
     editHash,
     notice,
     draftRejected,

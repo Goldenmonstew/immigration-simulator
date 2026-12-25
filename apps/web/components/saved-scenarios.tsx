@@ -15,6 +15,7 @@ import {
 import {
   BEFORE_SHARE_ID,
   type SavedScenario,
+  type ScenarioList,
   deleteScenario,
   loadScenario,
   readScenarios,
@@ -55,15 +56,14 @@ function CountryScenarios<D extends CountryDraft, K>({
 }: SavedScenariosProps<D, K>) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
-  const [scenarios, setScenarios] = useState<SavedScenario<D>[]>([]);
+  const [{ scenarios, available, rejected }, setStored] = useState<
+    ScenarioList<D>
+  >({ scenarios: [], available: true });
   const [name, setName] = useState<string>();
-  const [available, setAvailable] = useState(true);
   const [ready, setReady] = useState(false);
   const [saved, setSaved] = useState(false);
   useEffect(() => {
-    const stored = readScenarios(country);
-    setScenarios(stored.scenarios);
-    setAvailable(stored.available);
+    setStored(readScenarios(country));
     setReady(true);
   }, [country, refreshKey]);
   const summaries = useMemo(
@@ -108,10 +108,10 @@ function CountryScenarios<D extends CountryDraft, K>({
               name?.trim() || defaultName,
               draft,
             );
-            setScenarios(stored.scenarios);
-            setAvailable(stored.available);
-            setSaved(stored.available);
-            if (stored.available) setName(undefined);
+            const done = stored.available && !stored.rejected;
+            setStored(stored);
+            setSaved(done);
+            if (done) setName(undefined);
           }}
         >
           <label htmlFor="scenario-name">{t('scenarios.name')}</label>
@@ -132,12 +132,16 @@ function CountryScenarios<D extends CountryDraft, K>({
       )}
       <div role="status">
         {!ready && <p>{t('result.loading')}</p>}
-        {!available && (
-          <p className={site.notice}>{t('scenarios.unavailable')}</p>
+        {(!available || rejected) && (
+          <p className={site.notice}>
+            {t(rejected ? 'scenarios.unreadable' : 'scenarios.unavailable')}
+          </p>
         )}
         {saved && <p>{t('scenarios.saved')}</p>}
       </div>
-      {ready && available && !scenarios.length && <p>{t('scenarios.empty')}</p>}
+      {ready && available && !rejected && !scenarios.length && (
+        <p>{t('scenarios.empty')}</p>
+      )}
       <ul className={styles.list}>
         {summaries.map((scenario) => (
           <li key={scenario.id} className={styles.card}>
@@ -217,9 +221,7 @@ function CountryScenarios<D extends CountryDraft, K>({
                     )
                   )
                     return;
-                  const stored = deleteScenario(country, scenario.id);
-                  setScenarios(stored.scenarios);
-                  setAvailable(stored.available);
+                  setStored(deleteScenario(country, scenario.id));
                   setSaved(false);
                 }}
               >

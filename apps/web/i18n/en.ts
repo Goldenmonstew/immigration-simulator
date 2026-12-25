@@ -353,6 +353,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'scenarios.confirmDelete': 'Delete scenario “{name}”?',
   'scenarios.unavailable':
     'Unable to read or save scenarios. Check that browser storage is available.',
+  'scenarios.unreadable':
+    'The scenarios saved on this device are damaged, so they cannot be read and new ones cannot be saved. The stored content is unchanged.',
   'step.principal': 'Principal applicant',
   'principal.banner': 'Entering details for: principal applicant',
   'principal.sharedDate': 'Shared simulation date:',

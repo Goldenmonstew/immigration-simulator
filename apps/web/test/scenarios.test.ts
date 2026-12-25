@@ -105,20 +105,35 @@ test('a saved What-if date change loads as completed while retaining the origina
   expect(readScenarios().scenarios[0].draft).toEqual(adjusted);
 });
 
-test('unavailable storage and malformed scenario arrays report failure without claiming a save', () => {
-  storage.set('uk-immigration-scenarios-v1', '{broken');
-  expect(readScenarios().available).toBe(false);
-  expect(saveScenario('A', createDraft()).available).toBe(false);
-  expect(storage.get('uk-immigration-scenarios-v1')).toBe('{broken');
-  storage.clear();
-  vi.stubGlobal('localStorage', {
-    getItem: () => null,
-    setItem: () => {
-      throw new Error('storage full');
-    },
-  });
-  expect(saveScenario('A', createDraft())).toEqual({
-    scenarios: [],
-    available: false,
-  });
+// Task 276: damaged content is not a storage failure. It stays as it is, and
+// nothing is written over it.
+test.each(['{broken', '{}', 'null', '[null]', '[{"id":"a","name":"A"}]'])(
+  'a saved list that cannot be read (%s) is reported as unreadable and kept',
+  (damaged) => {
+    storage.set('uk-immigration-scenarios-v1', damaged);
+    const unreadable = { scenarios: [], available: true, rejected: true };
+    expect(readScenarios()).toEqual(unreadable);
+    expect(saveScenario('A', createDraft())).toEqual(unreadable);
+    expect(deleteScenario('a')).toEqual(unreadable);
+    expect(storage.get('uk-immigration-scenarios-v1')).toBe(damaged);
+  },
+);
+
+test('storage that refuses writes or reads reports failure without claiming a save', () => {
+  const refuse = () => {
+    throw new Error('refused');
+  };
+  const unavailable = { scenarios: [], available: false };
+  vi.stubGlobal('localStorage', { getItem: () => null, setItem: refuse });
+  expect(saveScenario('A', createDraft())).toEqual(unavailable);
+  // A readable list whose expired backup cannot be cleared away.
+  const id = 'before-share-pending-a';
+  const list = JSON.stringify([
+    { id, name: 'A', savedAt: '2026-01-01', draft: createDraft() },
+  ]);
+  vi.stubGlobal('localStorage', { getItem: () => list, setItem: refuse });
+  expect(readScenarios()).toEqual(unavailable);
+  vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse });
+  expect(readScenarios()).toEqual(unavailable);
+  expect(saveScenario('A', createDraft())).toEqual(unavailable);
 });

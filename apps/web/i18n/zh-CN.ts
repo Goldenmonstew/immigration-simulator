@@ -319,6 +319,8 @@ export const zhCN = {
   'scenarios.delete': '删除',
   'scenarios.confirmDelete': '删除情景“{name}”？',
   'scenarios.unavailable': '无法读取或保存本机情景。请检查浏览器存储是否可用。',
+  'scenarios.unreadable':
+    '本机保存的情景已损坏，无法读取，也不能保存新的；原内容没有改动。',
   'step.principal': '主申请人',
   'principal.banner': '正在填写：主申请人',
   'principal.sharedDate': '共用模拟日期：',
