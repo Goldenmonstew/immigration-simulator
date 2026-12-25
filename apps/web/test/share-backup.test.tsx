@@ -2844,9 +2844,9 @@ const writeCountries = [
   ...shellPages,
 ];
 
-// Task 272: answers of the wrong shape can make a country's checks throw, on
-// decoding (Germany, the US) or on restoring (an unfinished Greek draft). The
-// draft cannot be read; storage is available.
+// Task 272: answers of the wrong shape can make a country's checks throw
+// (Germany, the US); Greece refuses them (task 273). Either way the draft
+// cannot be read; storage is available.
 const misshapenAnswers: Record<string, object> = {
   de: { mobility: { titles: 'x' } },
   us: {
@@ -2869,15 +2869,13 @@ const misshapenDrafts = shellPages.flatMap(([id, country, questionnaire]) =>
 );
 
 test.each(misshapenDrafts)(
-  'a %s draft whose answers make the checks throw is reported as unreadable, not as unavailable storage, and stays until edited (%s, task 272)',
-  (_, locale, { country, questionnaire, draft }) => {
+  'a %s draft whose answers have the wrong shape is reported as unreadable, not as unavailable storage, and stays until edited (%s, task 272)',
+  (id, locale, { country, questionnaire, draft }) => {
     language.locale = locale;
     const key = draftKeyOf(country);
     const saved = JSON.stringify(draft);
-    expect(() => {
-      const read = country.decodeDraft(draft);
-      if (read) country.restoreStoredDraft?.(read);
-    }).toThrow();
+    if (id === 'gr') expect(country.decodeDraft(draft)).toBeUndefined();
+    else expect(() => country.decodeDraft(draft)).toThrow();
     storage.set(key, saved);
     expect(draftStorage(country)).toEqual({
       draft: undefined,
@@ -2927,8 +2925,22 @@ test.each(misshapenDrafts)(
   },
 );
 
-// An unfinished Greek link is checked less strictly and opens for editing.
-test.each(misshapenDrafts.filter(([id]) => id !== 'gr'))(
+test('a draft that throws while being restored cannot be read; storage is available (task 272)', () => {
+  const country: AnyCountry = {
+    ...shellPages[0][1],
+    restoreStoredDraft: () => {
+      throw new TypeError();
+    },
+  };
+  storage.set(draftKeyOf(country), JSON.stringify(country.createDraft()));
+  expect(draftStorage(country)).toEqual({
+    draft: undefined,
+    available: true,
+    rejected: true,
+  });
+});
+
+test.each(misshapenDrafts)(
   'a link with the same %s answers is a link that cannot be read, beside a local draft that cannot be read either (%s, task 272)',
   (_, locale, { country, questionnaire, draft }) => {
     language.locale = locale;
