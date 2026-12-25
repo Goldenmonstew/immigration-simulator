@@ -199,6 +199,34 @@ test('every question, option, section and step has text in both languages', () =
       expect(t(key as TranslationKey, locale), `${key} ${locale}`).toBeTruthy();
 });
 
+test('the sentence question says which figure several sentences take (task 273)', () => {
+  const draft = {
+    ...partnerDraft(['partner']),
+    step: 2,
+    nationality: { crime: { record: 'conviction' as const } },
+  };
+  for (const [locale, text] of [
+    [
+      'zh-CN',
+      '多次判刑的填最长的一次。旧国籍法（2026-05-19 前递交、施行时仍在审的申请）按单独或合计的刑期决定是否中止程序（art. 13(1)）：每次都不超过 1 年的，请填合计。',
+    ],
+    [
+      'en',
+      'With several sentences, enter the longest. Under the earlier nationality law (applications made before 2026-05-19 and still pending then), sentences count alone or together towards suspending the procedure (article 13(1)): if none is over 1 year, enter the total.',
+    ],
+  ] as const)
+    expect(
+      render(
+        PortugalSimulatePage().props.children({
+          draft,
+          errors: {},
+          update: () => {},
+        }),
+        locale,
+      ),
+    ).toContain(text);
+});
+
 test('steps follow the chosen routes', () => {
   const draft = pt.createDraft();
   const steps = (targets: PortugalDraft['targets'], patch = {}) =>

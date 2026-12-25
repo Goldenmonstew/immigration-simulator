@@ -231,7 +231,7 @@ const crime = group('crime', [
       bool('crimeFinal', { name: 'final' }),
       bool('crimeImprisonment', { name: 'imprisonment' }),
       bool('crimeEffective', { name: 'effective' }),
-      number('crimeYears', { name: 'years' }),
+      number('crimeYears', { name: 'years', hint: 'crimeYears' }),
       bool('punishableInPortugal'),
       choice('crimeCategory', ['specified-serious-offence', 'other'], {
         name: 'category',

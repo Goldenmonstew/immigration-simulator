@@ -96,6 +96,8 @@ export const ptFormZh = {
     'AIMA 签发的续期缴费凭证（DL 85-B/2025 art. 2(2)），与上面的续期回执分开填。卡在 {expiredFrom} 至 {expiredUntil} 之间到期的，凭证自签发起有固定有效期；其他卡的凭证效力待确认（PD-442）。',
   'pt.hint.statelessRecognitionBasis':
     '{statelessProcedureFrom} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（PD-440）。',
+  'pt.hint.crimeYears':
+    '多次判刑的填最长的一次。旧国籍法（{lawInForce} 前递交、施行时仍在审的申请）按单独或合计的刑期决定是否中止程序（art. 13(1)）：每次都不超过 {suspensionYears} 年的，请填合计。',
   'pt.hint.familyNotAttributable':
     '{familyRenewalFrom} 起开始的家庭团聚续期须证明 art. 101 的条件（Lei 61/2025 修订），除非未满足的原因不可归责于家属。这里问 AIMA 是否已认可这一例外（PD-441）。',
   'pt.hint.familyRefugeeSponsor':
@@ -718,6 +720,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'AIMA’s renewal payment proof (DL 85-B/2025 art. 2(2)), entered apart from the renewal receipt above. For a card that ended between {expiredFrom} and {expiredUntil} the proof is valid for a set time from issue; for other cards its effect is pending (PD-442).',
   'pt.hint.statelessRecognitionBasis':
     'From {statelessProcedureFrom} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (PD-440).',
+  'pt.hint.crimeYears':
+    'With several sentences, enter the longest. Under the earlier nationality law (applications made before {lawInForce} and still pending then), sentences count alone or together towards suspending the procedure (article 13(1)): if none is over {suspensionYears} year, enter the total.',
   'pt.hint.familyNotAttributable':
     'A family reunification renewal started from {familyRenewalFrom} must show the art. 101 conditions (as amended by Lei 61/2025), unless the shortfall has a cause not attributable to the family. This asks whether AIMA has accepted that exception (PD-441).',
   'pt.hint.familyRefugeeSponsor':
