@@ -3358,6 +3358,7 @@
 | 4389 | 第 2 轮第 2 条：结果里拿检查项编号当名词的换成那一项的标题：爱尔兰"见 B02""见 C08"、美国"在 C33 核对"、新西兰"见 NZ-P1-2"。守护测试扩到检查项编号，编号取自结果本身。西班牙小结还列着检查项编号，留到任务 273 合入后改 | `packages/engine/src/{ireland-full/{work,ltr},united-states-full/immigration,new-zealand-resident}.ts`、`packages/engine/test/new-zealand-resident.test.ts`、`apps/web/test/plain-references.test.ts`、`PROGRESS.md` |
 | 4390 | 第 2 轮第 3 条：英国家庭、BN(O)、德国游戏的出处小字由 SRC 编号换成文件名（Appendix FM、Appendix KoLL、Immigration Rules Part 8、CP 1707、内政部收费表与 public funds 指引、BAMF 实施说明等），"仍为 PD-075""按 PD-054"改为直接写没定的是什么，德国入籍一处去掉 DE-C55。重算基线，只有文字变化；任务 277 报告补第 2 轮 | `packages/game/src/{characters/{family-partner,hong-kong-bno},packs/de/{hooks,town}}.ts`、`packages/game/test/{characters,de-pack}.test.ts`、`docs/tasks/reports/277-plain-references.md`、`PROGRESS.md` |
 | 4397 | 第 3 轮（任务 273 合入后）：葡萄牙、西班牙、希腊按同样口径改。葡萄牙黄金签证续期一句去掉"公报原文见 SRC-472"（DR 9/2018 已写明）；希腊 NAT-07 写明部令 29845/2021 写的是超过 67%、恰好 67% 的待确认，词典提示去掉"按 PD-312"；西班牙小结里列的检查项编号换成那一项标题的第一句。任务 273 新加的说明扫过，没有别的命中。守护测试覆盖十二国。状态、日期与来源不变 | `packages/engine/src/{portugal,greece-settlement,spain-full-common}.ts`、`packages/engine/test/{portugal,spain-nationality}.test.ts`、`apps/web/{i18n/countries/greece-form.ts,test/plain-references.test.ts}`、`docs/{pending-details,tasks/reports/277-plain-references}.md`、`PROGRESS.md` |
+| 4405 | 西班牙路径小结列待满足的条件时只写前三项的名称和总数，不再把十几项标题全列出来（最长约 330 字） | `packages/engine/src/spain-full-common.ts` |
 ## 2026-12-24 任务 273
 
 | # | 改动描述 | 涉及文件 |
