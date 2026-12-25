@@ -202,6 +202,7 @@ function displayParameter(
         ...rates,
         single: byChildren(rates.single),
         couple: byChildren(rates.couple),
+        singleWithAdults: byChildren(rates.singleWithAdults),
       };
     }
     case 'quebecSelectionFees':
