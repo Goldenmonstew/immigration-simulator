@@ -1347,6 +1347,52 @@ test('a later permit without a review of its own does not block a residence-only
   ]);
 });
 
+// The date takes the last permit as renewed when its own date passes, so
+// that date is no barrier on the day; a permit the law does not renew has
+// ended by then (task 273).
+test('the end date on the last permit does not block the date projected past it', () => {
+  const held = { noOtherLossEvent: true, trips: [] };
+  const run = (
+    kind: 'skilled' | 'job-seeking',
+    titles?: NonNullable<GermanyDraft['mobility']>['titles'],
+  ) =>
+    pathways(
+      timeline({
+        routes: ['R07'],
+        scope: naturalisation,
+        permits: [
+          { kind: 'skilled', from: '2023-01-02', to: '2027-05-31' },
+          // Still valid, so no renewal has been applied for yet.
+          { kind, from: '2027-06-01', to: '2027-10-31', renewing: false },
+        ],
+        mobility: titles ? { titles } : {},
+      }),
+    ).flatMap(({ dates }) =>
+      dates.map(({ date, writeBack, blockedBy }) => [
+        date,
+        writeBack,
+        blockedBy,
+      ]),
+    );
+  const first = { kind: 'skilled', from: '2023-01-02', ...held } as const;
+  for (const titles of [
+    undefined,
+    [first],
+    [
+      first,
+      {
+        kind: 'skilled',
+        from: '2027-06-01',
+        validTo: '2027-10-31',
+        continuingUnder81: false,
+        ...held,
+      } as const,
+    ],
+  ])
+    expect(run('skilled', titles)).toEqual([['2028-01-02', true, []]]);
+  expect(run('job-seeking', [first])).toEqual([]);
+});
+
 // A FUTURE pathway's other conditions are assessed on the simulation date,
 // so its date is checked on the day itself too: there the German child is
 // of age (AufenthG § 28 Abs. 1–3).

@@ -106,7 +106,13 @@ test('the Portuguese rules engine assesses each route and sets the progress bars
     earliestDate: '2026-09-02',
     percent: 90,
   });
-  expect(pt.progress(worker).nat.outcome).toBe('NOT_MET');
+  // Ten years outside the EU and the CPLP (SRC-120 Lei 37/81 art. 6(1)(b)), past
+  // the end of the card, which the engine takes as renewed on time.
+  expect(pt.progress(worker).nat).toEqual({
+    outcome: 'FUTURE',
+    earliestDate: '2031-09-02',
+    percent: 45,
+  });
 
   const partner = pt.newGame('partner', 5, 'zh-CN');
   expect(partner.result.columns[0].pathways.map(({ id }) => id)).toEqual([
@@ -118,7 +124,11 @@ test('the Portuguese rules engine assesses each route and sets the progress bars
     outcome: 'FUTURE',
     earliestDate: '2027-02-11',
   });
-  expect(pt.progress(partner).pr.outcome).toBe('NOT_MET');
+  // Five years from 2023-10-16, two days after the card ends.
+  expect(pt.progress(partner).pr).toMatchObject({
+    outcome: 'FUTURE',
+    earliestDate: '2028-10-17',
+  });
 });
 
 test('the spring festival is Carnation Day on the square, with a carnation and a diary flag', () => {

@@ -1274,9 +1274,57 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
     );
     statuses(
       A,
-      { pendingApplication, nationality: { crime: { ...crime, years: 2.99 } } },
+      { pendingApplication, nationality: { crime: { ...crime, years: 1 } } },
       { A14: 'MET' },
     );
+  });
+
+  // SRC-121 art. 13(1), p12: five years from the final judgment, a date the
+  // questionnaire does not ask for (PD-703).
+  test('a sentence over a year short of the bar leaves an old application suspended (task 273)', () => {
+    const pendingApplication = '2026-05-18';
+    const crime: PtNationalityCrime = {
+      record: 'conviction',
+      final: true,
+      imprisonment: true,
+      punishableInPortugal: true,
+    };
+    const assessed = (id: 'naturalisation' | 'partner', years: number) => {
+      const answers = { nationality: { crime: { ...crime, years } } };
+      return id === 'partner'
+        ? condition(G, 'G03-CRIME', {
+            ...answers,
+            partner: { ...partner, pendingApplication },
+          })
+        : condition(A, 'A14', { ...answers, pendingApplication });
+    };
+    for (const id of ['naturalisation', 'partner'] as const) {
+      for (const years of [1.01, 2.99]) {
+        const check = assessed(id, years);
+        expect(check).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-382', 'PD-703'],
+        });
+        expect(check.explanation).toMatch(
+          /^With prison sentences [^.]* suspended until 5 years after the judgment became final/,
+        );
+        expect(check.sources).toContainEqual({
+          srcId: 'SRC-121',
+          locator: 'Lei 37/81 art. 13(1), p12',
+        });
+      }
+      const short = assessed(id, 1);
+      expect(short.status).toBe('MET');
+      expect(short.explanation).not.toContain('suspended until');
+      expect(assessed(id, 3).status).toBe('NOT_MET');
+    }
+    // No longer all met.
+    expect(
+      pathway(A, {
+        pendingApplication,
+        nationality: { ...nationality, crime: { ...crime, years: 2 } },
+      }).status,
+    ).not.toBe('MET');
   });
 
   test('an old application cannot borrow the current-law time result', () => {
@@ -2104,6 +2152,17 @@ describe('D · investment residence', () => {
     const told = condition(D, 'D06B', request('2026-11-24', research));
     expect(told.status).toBe('NOT_MET');
     expect(told.explanation).toContain('not in force');
+    // Said as of the date the rules were last checked (task 273).
+    expect(told.explanation).toContain(
+      `published by ${portugalFull2026_11.asOf}`,
+    );
+    expect(
+      condition(
+        D,
+        'D06D',
+        request('2026-12-22', { ...fund, portugalShare: 0.6 }),
+      ).explanation,
+    ).toContain('set up to capitalise companies');
     expect(told.explanation).toContain('filed after 2027-05-01');
     expect(told.explanation).toContain('EUR 250000');
     expect(told.explanation).toContain('EUR 200000');
@@ -2124,6 +2183,53 @@ describe('D · investment residence', () => {
           result({ ...request(date, option), locale: 'zh-CN' }),
           result(request(date, option)),
         );
+  });
+
+  test('converting gives the reasons of the permanent-residence conditions (task 273)', () => {
+    const convert = (patch: Partial<PtFullRequest>) =>
+      condition(D, 'D10', {
+        simulationDate: '2026-12-24',
+        permits: [
+          { kind: 'golden-visa', from: '2019-01-10', to: '2025-06-30' },
+          { kind: 'golden-visa', from: '2026-08-01' },
+        ],
+        residence,
+        investment: { operation: 'convert' },
+        ...patch,
+      });
+    // The renewal between the cards: unanswered, answered no.
+    const answers = [undefined, false].map((processedBetweenCards) => {
+      const check = convert({ renewal: { processedBetweenCards } });
+      expect(check.status).not.toBe('MET');
+      expect(check.explanation).not.toContain('pathway');
+      return check;
+    });
+    expect(answers[0].explanation).toContain(
+      'whether the renewal was being processed the whole time between your cards',
+    );
+    // The result page quotes only the first sentence under what is missing.
+    expect(answers[1].explanation).toMatch(
+      /^After your card ended on 2025-06-30 [^.]* the years start again on 2026-08-01\./,
+    );
+    expect(answers[1].explanation).toContain('2031-08-02');
+    const missing = convert({
+      permits: [{ kind: 'golden-visa', from: '2019-01-10' }],
+      residence: { ...residence, language: { kind: 'none' } },
+    });
+    expect(missing.status).toBe('NOT_MET');
+    expect(missing.explanation).toMatch(
+      /^Conditions for permanent residence not met: Evidence of basic Portuguese\./,
+    );
+    expect(
+      convert({ permits: [{ kind: 'golden-visa', from: '2019-01-10' }] }),
+    ).toMatchObject({
+      status: 'MET',
+      explanation: expect.stringContaining('are met'),
+    });
+    expect(
+      convert({ permits: [{ kind: 'temporary', from: '2019-01-10' }] })
+        .explanation,
+    ).toContain('no golden visa card');
   });
 
   test('legacy old/current dates and official transition outcomes', () => {
@@ -4226,6 +4332,39 @@ describe('DL 234/2026 · the amended nationality regulation', () => {
         expect.objectContaining({ srcId: 'SRC-820' }),
       ]),
     });
+  });
+
+  test('a declaration is made on the day the Central Registry receives it (task 273)', () => {
+    const cited = (rule: 'G01' | 'G02', simulationDate: string) => {
+      const { explanation, sources } = condition(G, rule, {
+        simulationDate,
+        partner: {
+          ...partner,
+          kind: rule === 'G01' ? 'marriage' : 'civil-partnership',
+        },
+      });
+      expect(explanation).toContain('receives it');
+      return sources.map(({ srcId, locator }) => `${srcId} ${locator}`);
+    };
+    const [republished, amended] = [
+      'SRC-470 art. 32(3), p45',
+      'SRC-820 RNP art. 32(4), p15',
+    ];
+    for (const rule of ['G01', 'G02'] as const) {
+      expect(cited(rule, before)).toContain(republished);
+      expect(cited(rule, from)).toContain(amended);
+    }
+  });
+
+  test('the note on a serious conviction keeps its sentences apart', () => {
+    const { explanation } = condition(A, 'A07', {
+      simulationDate: from,
+      nationality: {
+        ...nationality,
+        crime: { record: 'conviction', years: 4 },
+      },
+    });
+    expect(explanation).toContain('can be challenged. Above the threshold');
   });
 
   test('effective links follow the listed criteria, with the exception kept', () => {

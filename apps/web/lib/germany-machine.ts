@@ -13,6 +13,7 @@ import {
   DE_FULL_ROUTES,
   DE_PROCEDURE_CHECKS,
   evaluateGermanyFull,
+  germanyPermitToRenew,
   type DeFullRequest,
   type DeFullRoute,
   type DePermitKind,
@@ -249,11 +250,20 @@ const structural: Record<string, (request: DeFullRequest) => boolean> = {
 // on the date: it is reviewed with only its kind and start, and its own end
 // date still applies. A review without a start that matches no permit held
 // on the simulation date is the later permit's own, and an empty list of
-// reviews means no document is held: neither gets a placeholder.
+// reviews means no document is held: neither gets a placeholder. The date
+// takes the last permit as renewed on time, so neither its own end date nor
+// the one in its review applies.
 function blockersOn(request: DeFullRequest, route: DeFullRoute, date: string) {
   const listed = blockers[route] ?? [];
-  const titles = request.mobility?.titles;
-  const permits = request.permits ?? [];
+  const renewed = germanyPermitToRenew(request);
+  const isRenewed = ({ kind, from }: { kind: string; from?: string }) =>
+    kind === renewed?.kind && (!from || from === renewed.from);
+  const titles = request.mobility?.titles?.map((title) =>
+    isRenewed(title) ? { ...title, validTo: null } : title,
+  );
+  const permits = (request.permits ?? []).map((permit) =>
+    isRenewed(permit) ? { ...permit, to: undefined, validTo: null } : permit,
+  );
   const reviewedLater = (kind: string) =>
     titles?.some((title) => title.kind === kind && !title.from) &&
     !permits.some(
@@ -276,6 +286,7 @@ function blockersOn(request: DeFullRequest, route: DeFullRoute, date: string) {
     ...request,
     simulationDate: date,
     routes: [route],
+    permits,
     ...(titles?.length && {
       mobility: { ...request.mobility, titles: [...titles, ...unreviewed] },
     }),

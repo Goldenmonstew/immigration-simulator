@@ -42,7 +42,7 @@ export const deFormZh = {
   'de.form.firstEntryHint':
     '持国家签证入境的，从入境德国当天起算；入境前的签证期间不计入在德居留。',
   'de.form.permitsHint':
-    '每张许可填一行，续期或换发的接着填下一张；新许可生效后之前的许可即结束（即使卡上的到期日更晚）；到期日留空表示一直延续到下一张生效。到期前已申请续期、新卡晚于旧卡到期才发的，请选「是」，否则中间空档按中断计；还在等待决定的也选「是」。毕业、研究或培训后的求职许可（§ 20）与机会卡（§ 20a）有法定最长期限，到期日必填；定居许可和欧盟长期居留无期限，无需填到期日。',
+    '每张许可填一行，续期或换发的接着填下一张；新许可生效后之前的许可即结束（即使卡上的到期日更晚）；到期日留空表示一直延续到下一张生效。到期前已申请续期、新卡晚于旧卡到期才发的，请选「是」，否则中间空档按中断计；还在等待决定的也选「是」。仍有效的最后一张填了到期日的，之后按按时续期推算。毕业、研究或培训后的求职许可（§ 20）与机会卡（§ 20a）有法定最长期限，到期日必填，只算到那天；临时目的、临时人道许可同样只算到到期日。定居许可和欧盟长期居留无期限，无需填到期日。',
   'de.form.tripsHint': '每次离开德国填一行，计划中的出行也可以填。',
   'de.form.titlesHint':
     '对当前依赖的居留文书（或多张并存文书）核查 § 51 存续条件。生效日期填与上方居留许可相同的日期即可自动关联同一份文书。留空时，「本路径所依赖的许可仍有效」通常为待确认（蓝卡定居另看决定日是否持有蓝卡）；要得到确定结论，请为当前许可填写一份。',
@@ -1058,7 +1058,7 @@ export const deFormEn: Record<keyof typeof deFormZh, string> = {
   'de.form.firstEntryHint':
     'If you arrived on a national visa, residence in Germany counts from the day you arrived, not from when the visa was issued.',
   'de.form.permitsHint':
-    'Add a row for each permit, followed by the next one when renewed or replaced; a new permit ends the previous one even if that card shows a later expiry, and a blank end date runs until the next permit starts. If you applied to renew before expiry and the new card arrived after the old one expired, select “Yes” so the gap does not break continuity; select “Yes” while a decision is still pending as well. A § 20 job-seeking permit and a § 20a opportunity card have statutory maximum terms, so their expiry date is required. A settlement permit and EU long-term residence have no end date.',
+    'Add a row for each permit, followed by the next one when renewed or replaced; a new permit ends the previous one even if that card shows a later expiry, and a blank end date runs until the next permit starts. If you applied to renew before expiry and the new card arrived after the old one expired, select “Yes” so the gap does not break continuity; select “Yes” while a decision is still pending as well. After the date on a last permit that is still valid, projected dates take it as renewed on time. A § 20 job-seeking permit and a § 20a opportunity card have statutory maximum terms, so their expiry date is required and they count only up to it; permits for a temporary purpose and temporary humanitarian permits also count only up to theirs. A settlement permit and EU long-term residence have no end date.',
   'de.form.tripsHint':
     'Add a row for each trip outside Germany. Planned trips can also be included.',
   'de.form.titlesHint':

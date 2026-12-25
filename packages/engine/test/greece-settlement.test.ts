@@ -752,12 +752,8 @@ describe('M.2 acquisition and conversion', () => {
       status: 'FUTURE',
       earliestDate: '2028-11-24',
     });
-    expect(
-      full(ty, { permits: [{ kind: 'regular', from: '2016-11-24', to: day }] })
-        .status,
-    ).toBe('NOT_MET');
   });
-  test('the M.2 residence record must cover the projected filing date, including the expiry day', () => {
+  test('an M.2 filing projected past the date on the card takes it as renewed (task 273)', () => {
     const permit = {
       kind: 'regular',
       from: '2016-11-24',
@@ -770,25 +766,24 @@ describe('M.2 acquisition and conversion', () => {
     } as const;
     const filing = '2028-11-24';
     const records = { permits: [permit], integration };
-    const path = full(ty, records);
+    expect(full(ty, records)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: filing,
+      assumptions: [
+        '最后一张许可的卡面到期日（2027-11-24）之后按按时续期推算。',
+      ],
+    });
+    // Filed that day on this card alone, it has ended; the last day of its
+    // renewal still counts.
     const filed = full(ty, { ...records, simulationDate: filing });
     expect(filed.status).toBe('NOT_MET');
-    expect(path.status).toBe(filed.status);
-    expect(path.earliestDate).toBeUndefined();
-    expect(path.checks.find((c) => c.id === 'TY-01')).toMatchObject({
-      status: filed.status,
-      explanation: expect.stringContaining(filing),
-    });
+    expect(filed.assumptions).toEqual([]);
     const renewal = {
       kind: 'regular',
       from: '2027-11-25',
       to: filing,
     } as const;
     const covered = { permits: [permit, renewal], integration };
-    expect(full(ty, covered)).toMatchObject({
-      status: 'FUTURE',
-      earliestDate: filing,
-    });
     expect(full(ty, { ...covered, simulationDate: filing }).status).toBe('MET');
   });
 
@@ -1474,13 +1469,19 @@ describe('ΚΕΙ naturalisation', () => {
       status: 'FUTURE',
       earliestDate: '2027-08-15',
     });
-    const expired = full(nat, {
-      nationality,
-      permits: [{ kind: 'regular', from: '2016-01-01', to: '2027-08-14' }],
+    // The card is renewed on time when its date passes the day before.
+    const permits: GrFullRequest['permits'] = [
+      { kind: 'regular', from: '2016-01-01', to: '2027-08-14' },
+    ];
+    expect(full(nat, { nationality, permits })).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2027-08-15',
     });
-    expect(
-      expired.checks.find((c) => c.id === 'NAT-11')?.explanation,
-    ).toContain('2027-08-15');
+    const expired = full(nat, {
+      simulationDate: '2027-08-15',
+      nationality,
+      permits,
+    });
     expect(expired.status).toBe('NOT_MET');
     expect(expired.earliestDate).toBeUndefined();
     const anniversary = full(nat, {

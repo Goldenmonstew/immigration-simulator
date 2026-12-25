@@ -56,6 +56,23 @@ function row(
   return assess(facts, request).checks.find((c) => c.id === 'ES-' + id)!;
 }
 describe('Spanish nationality by residence', () => {
+  test('the assumed renewal of a card is no new candidate date (task 273)', () => {
+    const summary = (to?: string) =>
+      assess(
+        { examRelief: 'none', deleEvidence: 'none' },
+        {
+          route: 'ibero',
+          simulationDate: '2026-03-01',
+          permits: [
+            { from: '2024-09-02', to: '2025-09-01' },
+            { from: '2025-09-02', to },
+          ],
+        },
+      ).summary;
+    expect(summary('2027-08-31')).toContain('2027-09-02');
+    expect(summary('2027-08-31')).toBe(summary());
+  });
+
   test('separates filing eligibility, time candidate, exam budget, grant formalities and registration', () => {
     const accepted = assess();
     expect(accepted.status).toBe('MET');

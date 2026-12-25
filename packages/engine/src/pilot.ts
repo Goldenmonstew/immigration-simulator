@@ -1,5 +1,6 @@
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
+import type { Lang } from './rule';
 import type { IsoDate } from './types';
 
 // Shared shapes and day counting for the country pilots (phase 17 on):
@@ -35,8 +36,97 @@ export interface PilotResult<Id extends string = string> {
   pathways: PilotPathway<Id>[];
 }
 
-// Engine search limit for projected dates, not a policy number.
+// Engine search limits for projected dates, not policy numbers. A period as
+// long as the search itself is met on the anniversary or a little later: the
+// next day, or the next open one after the year-end closures.
 export const HORIZON_YEARS = 10;
+const HORIZON_MARGIN_DAYS = 14;
+
+/**
+ * The last day searched: that long after `on`, or after `start` when the time
+ * to count only starts then (task 273). A start past the search itself, such
+ * as a mistyped year, does not lengthen it.
+ */
+export const horizonEnd = (on: IsoDate, start = on) => {
+  const end = addYears(on, HORIZON_YEARS);
+  return addDays(
+    start > on && start <= end ? addYears(start, HORIZON_YEARS) : end,
+    HORIZON_MARGIN_DAYS,
+  );
+};
+
+/** A permit or card with its dates; without `to` it is renewed on time. */
+export interface DatedTitle {
+  from: IsoDate;
+  to?: IsoDate;
+  /** A renewal added by withRenewal, never one that was entered. */
+  assumed?: true;
+}
+
+/** The start of the first of `titles` still running on `on` or starting later. */
+export const firstStart = (titles: readonly DatedTitle[], on: IsoDate) =>
+  titles
+    .filter((t) => !t.to || t.to >= on)
+    .map((t) => t.from)
+    .sort()
+    .at(0);
+
+/**
+ * The last card still running on `on` or starting later. The date on it is
+ * when to renew, not when the stay ends, so projections take it as renewed
+ * on time (task 273). A card with another after it ends as entered.
+ * `renewable` is false for a title the law does not renew or caps, and
+ * undefined for a row that is no title and replaces none. An end no projection
+ * reaches, such as 9999-12-31 for none at all, needs no renewal.
+ */
+export function cardToRenew<T extends DatedTitle>(
+  titles: readonly T[],
+  on: IsoDate,
+  renewable: (title: T) => boolean | undefined,
+) {
+  const last = titles
+    .filter((t) => renewable(t) !== undefined && (!t.to || t.to >= on))
+    .reduce<T | undefined>(
+      (a, b) =>
+        !a || b.from > a.from || (b.from === a.from && (!b.to || b.to > a.to!))
+          ? b
+          : a,
+      undefined,
+    );
+  return last?.to &&
+    last.to < addYears(on, 2 * HORIZON_YEARS) &&
+    renewable(last)
+    ? (last as T & { to: IsoDate })
+    : undefined;
+}
+
+/** `titles`, with the renewal of that card added as the next one. */
+export function withRenewal<T extends DatedTitle>(
+  titles: T[],
+  on: IsoDate,
+  renewable: (title: T) => boolean | undefined,
+): T[] {
+  const card = cardToRenew(titles, on, renewable);
+  return card
+    ? [
+        ...titles,
+        { ...card, from: addDays(card.to, 1), to: undefined, assumed: true },
+      ]
+    : titles;
+}
+
+/** What a projection assumes after the date on that card. */
+export const renewedAfter = (L: Lang, expiry: IsoDate) =>
+  L(
+    `最后一张许可的卡面到期日（${expiry}）之后按按时续期推算。`,
+    ` After the date on the last card (${expiry}), it is taken as renewed on time.`,
+  );
+
+/** The same for titles that withRenewal may have added to. */
+export function renewalNote(L: Lang, titles: readonly DatedTitle[]) {
+  const renewal = titles.find((t) => t.assumed);
+  return renewal ? renewedAfter(L, addDays(renewal.from, -1)) : '';
+}
 
 /**
  * The `n`th anniversary of `d`; from 29 February, 1 March in a year

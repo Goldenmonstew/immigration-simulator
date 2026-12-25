@@ -47,6 +47,13 @@ function residence(ctx: MyContext, until: IsoDate) {
     (t) => t.returned >= addMonths(t.departed, v.shortAbsenceMonths.value),
   );
   const counted = ['health', 'government-service'];
+  const passes = union(
+    (req.passes ?? []).filter((p) => p.kind !== 'unhcr').map(passSpan),
+  );
+  // A pass still running is renewed on time when its date passes, as the
+  // dates for permanent residence assume (task 273).
+  const last = passes.at(-1);
+  if (last && last.end > ctx.date && last.end < until) last.end = until;
   return {
     prKnown: since !== undefined,
     noPr: since === null,
@@ -60,10 +67,7 @@ function residence(ctx: MyContext, until: IsoDate) {
     ),
     // The most the Minister could count: time on a pass (s.20(2)(c)) and
     // every long absence (s.20(1)(b), (e)).
-    withConsent: union([
-      ...pr,
-      ...(req.passes ?? []).filter((p) => p.kind !== 'unhcr').map(passSpan),
-    ]),
+    withConsent: union([...pr, ...passes]),
     longTrips: longTrips.length,
   };
 }
@@ -85,8 +89,9 @@ const consentPending = (r: Residence) => answered(r) && r.passesKnown;
 
 /**
  * The last day to search: `years` after the latest of `from`, the permanent
- * residence start and every return. By then the `years` before lie wholly in
- * permanent residence with no long absence.
+ * residence start, every return and every pass. By then the `years` before
+ * lie wholly in permanent residence with no long absence, or on a pass
+ * renewed on time.
  */
 function horizon(ctx: MyContext, from: IsoDate, years: number) {
   const since = ctx.req.citizenship?.permanentResidentSince;
@@ -94,6 +99,7 @@ function horizon(ctx: MyContext, from: IsoDate, years: number) {
     from,
     ...(since ? [since] : []),
     ...(ctx.req.trips ?? []).map((t) => t.returned),
+    ...(ctx.req.passes ?? []).map((p) => p.from),
   ].reduce((a, b) => (a > b ? a : b));
   return addYears(last, years);
 }

@@ -1738,7 +1738,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 ## SRC-121 Lei Orgânica n.º 1/2024（旧国籍法文本）
 
-- 任务 92：附件 arts. 3、6、9、10、13（pp7–10）为旧制关系、成年或 emancipação、葡语、刑事、安全、异议及程序中止条件。
+- 任务 92：附件 art. 3（p7）、art. 6（pp7–9）、arts. 9–10（p10）、art. 13（p12）为旧制关系、成年或 emancipação、葡语、刑事、安全、异议及程序中止条件。art. 13(1)：判刑单独或合计超过 1 年的，程序自判决确定之日起中止 5 年；(2) 限制措施适用期间中止（PD-703）。
 
 - `policy-sources/2024-03-05-pt-lo-1-2024-dr46.pdf` → <https://files.diariodarepublica.pt/1s/2024/03/04600/0000200019.pdf>
 - 第 9 条（p5）：公布次月首日施行，即 2024-04-01。附件重新公布的 `art. 6 n.º 1 b)`（p8）：居住满 5 年；`art. 15 n.º 1`（p12）：合法居留指持外国人法规定的证件、签证或许可在葡萄牙的人；`art. 15 n.º 3`（p13）：15 年区间；`n.º 4`（p13）：自申请临时居留许可之日起算，以获批为前提。第 6 条（p4–p5）只涉及塞法迪后裔的在审申请；2024-04-01 前递交的普通入籍申请适用更早的文本，试点没有建模（PD-143）。
@@ -1751,7 +1751,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 - 任务 141：Lei 61/2025 art. 2 修订的 art. 101（PDF p5）：n.º 1 a)–b) 住房与不靠社会救助（sem recurso a apoios sociais）的生计；n.º 3 获准团聚后的家属须参加葡语与宪法原则价值培训、未成年人入读义务教育，具体由 decreto regulamentar 规定；n.º 4 除非原因不可归责于家属，家庭团聚许可续期须证明符合前几款的条件与措施（含不计社会救助）以及对葡语和宪法原则价值的认识；n.º 5 可经主管移民事务的政府成员以人道理由豁免融入措施。同法 art. 8（p9）：art. 2、3 适用于其施行后开始的行政程序；art. 9（p9）：公布次日（2025-10-23）施行。Lei 62/2026 未改 art. 101。
 - ARI 境外家属由担保人提出入境及居留申请，见 Lei 18/2022 附件 art. 103(1)、(3)（p81）。境内申请适用 Lei 61/2025 art. 2 修订的 art. 103(2)（p5），担保人的许可有效性及 ARI 等待期豁免见同法修订的 art. 98(1)、(3)(c)（p4）。
-- 任务 92：Lei 18/2022 附件 arts. 77–82（pp65–68）、90-A（p72）、121-I、125–131（pp100–104）分别用于授予、续期、永久居留、ARI、蓝卡与 ERLD。ERLD 因缺席丧失后的恢复条件与决定期限见 art. 131(4)–(5)（p104）。投资选五项与历史过渡查 Lei 56/2023 arts. 42–44、55，蓝卡与通用拒绝的中间修订查 SRC-491。ARI 家庭团聚的资格及等待期例外见 Lei 61/2025 art. 2 对 arts. 98(1)、98(3)(c)、99、103(2) 的修订（pp4–6）。Lei 62/2026 arts. 2、4 为后续修订。
+- 任务 92：Lei 18/2022 附件 arts. 77–82（pp66–68）、90-A（p72）、121-I、125–131（pp100–104）分别用于授予、续期、永久居留、ARI、蓝卡与 ERLD。ERLD 因缺席丧失后的恢复条件与决定期限见 art. 131(4)–(5)（p104）。投资选五项与历史过渡查 Lei 56/2023 arts. 42–44、55，蓝卡与通用拒绝的中间修订查 SRC-491。ARI 家庭团聚的资格及等待期例外见 Lei 61/2025 art. 2 对 arts. 98(1)、98(3)(c)、99、103(2) 的修订（pp4–6）。Lei 62/2026 arts. 2、4 为后续修订。
 
 - `policy-sources/2022-08-25-pt-lei-18-2022-dr164.pdf` → <https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf>
 - `policy-sources/2023-10-06-pt-lei-56-2023-dr194.pdf` → <https://files.diariodarepublica.pt/1s/2023/10/19400/0000200050.pdf>
@@ -3318,7 +3318,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 ## SRC-470 葡萄牙 · Regulamento da Nacionalidade Portuguesa（DL 26/2022 重刊）
 
-arts. 6、14、18–19、25、27、37、44、56：无国籍旧程序、婚姻与同居声明、材料、葡语证明、费用与异议。旧制葡语的出生地与国籍推定见 art. 25(9)（PDF p41，印刷页码 42）。
+arts. 6、14、18–19、25、27、37、44、56：无国籍旧程序、婚姻与同居声明、材料、葡语证明、费用与异议。旧制葡语的出生地与国籍推定见 art. 25(9)（PDF p41，印刷页码 42）。art. 32(3)（PDF p45）：声明只在中央登记处（Conservatória dos Registos Centrais）收到之日才算作出，可在其他登记处或领馆递交。
 DL 234/2026（SRC-820）自 2027-01-01 起修改本条例，没有重新公布全文；没有改动的款项仍引本文件，例如 art. 25(2)(a)、(c)–(f) 的葡语证明清单（PDF pp40–41），原 n.º 7 改编为 n.º 9。旧国籍法过渡内的在审申请继续适用本文本（SRC-820 art. 10）。
 
 - `policy-sources/2022-03-18-pt-dl-26-2022.pdf` → <https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf>
@@ -3505,6 +3505,7 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 - **生效与过渡**：art. 12（p35），公布次月第一天，即 2027-01-01；公报的 Análise Jurídica 也注为"a partir de 1 de janeiro de 2027"。art. 10（p34）：2026-05-19 在审、适用旧国籍法过渡制度的，继续用当时有效的旧条例。art. 11（p35）：新国籍法施行后递交的，只因缺配套规定而无法核实要件的，不构成直接驳回（indeferimento liminar）的理由，保持待审，直到配套规定施行后可以核实。arts. 6–9（pp32–34）是塞法迪后裔三个时段与 2026-04-28 至 05-18 在葡出生者的专门规则，本站没有这些路径。
 - **语言**：art. 25(2)（p10）只改 (b) 的葡语考试（由外交、司法、教育三部以部令规定），(a)、(c)–(f) 不变；art. 25(9)（p11）即原 n.º 7；art. 25(11)–(14)（p11）官方语言为葡语的国家的国民推定会葡语、怎样推翻、30 天补证明。n.º 14 写"Verificada a situação prevista no n.º 13"，按上下文指 n.º 12。
 - **文化历史与公民知识**：art. 25(3)–(8)（p11）、art. 25-A（p24），须考试合格，考试规则与费用由部令规定。art. 25(7) 的能力调整只覆盖 n.º 2、n.º 3 的葡语与文化考试。截至 2026-12-22 没有查到这些部令。
+- **作出声明之日**：art. 32(4)（p15），即原 n.º 3，仍以中央登记处收到之日为准；婚姻与事实伴侣取得国籍的声明按这一天核对关系年限与适用的国籍法。
 - **庄严声明**：art. 25-B（pp24–25），书面声明，样本由司法部长批示；n.º 3 当面朗读才算作出；n.º 5 因残障或疾病的例外。
 - **生计能力**：art. 25-C（pp25–26），标准引外国人法生计标准部令（SRC-473）；n.º 4 递交前 12 个月；n.º 7–8 不接受的证明与不计的补助；n.º 9 推定。
 - **无国籍**：art. 20-A(1)–(3)（p8；未成年人的豁免在 n.º 2，满 4 年的居留证明在 n.º 3 f）、art. 36(1)（p17）的证明方式、art. 44(3)（p19）免费。
@@ -3519,7 +3520,7 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 
 议会公报按页提供 PDF，每个文件只有一页，定位写公报印刷页码。art. 354 的条号与首句在第 146 页，没有归档。2026-11-24 通过（p164 末行），2026-12-11 刊在议会公报。到 2026-12-22 没有总统签署公告，Diário da República 也没有刊出，所以还不是法律，只用来说明将要怎样改，现行条件仍以 SRC-123 为准（PD-584）。
 
-- art. 354（p147）改 Lei 23/2007 art. 3(1)(d)：(v) 科研 250,000 欧元（现行 500,000）；(vi) 文化仍为 250,000，接收方增加 "associações privadas com fins altruísticos e estatuto de utilidade pública"；(vii) 基金仍为 500,000、投资时剩余期限至少五年，比例由 60% 改为 "pelo menos, 70 % do valor dos investimentos seja concretizado através de reforço de capital ou quase-capital de sociedades comerciais sediadas em território nacional"；(ix) 新增社会设施 250,000。(ii)、(viii) 不变。
+- art. 354（p147）改 Lei 23/2007 art. 3(1)(d)：(v) 科研 250,000 欧元（现行 500,000）；(vi) 文化仍为 250,000，接收方增加 "associações privadas com fins altruísticos e estatuto de utilidade pública"；(vii) 基金仍为 500,000、投资时剩余期限至少五年，增加 "vocacionados para a capitalização de empresas"（用于企业资本化），比例由 60% 改为 "pelo menos, 70 % do valor dos investimentos seja concretizado através de reforço de capital ou quase-capital de sociedades comerciais sediadas em território nacional"；(ix) 新增社会设施 250,000。(ii)、(viii) 不变。
 - art. 354（p148）：n.º 2、n.º 3 不变，低密度地区减 20% 只适用于 (ii)、(v)、(vi)，不含 (ix)；n.º 4 的定期评估改为 "ii) e v) a ix)"。n.º 5 不变（p149 首行），仍写 n.º 4 所列的投资不得直接或间接投向房地产，所以字面上也套到 (ix) 的建造或修缮。
 - art. 383（p164）："aplicam-se aos pedidos de autorização de residência para atividade de investimento apresentados após 1 de maio de 2027"。art. 386（p164）：本法 2027-01-01 生效。
 

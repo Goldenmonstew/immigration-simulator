@@ -37,7 +37,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-pre-reform 1`] 
   "shared, legacy": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -119,7 +119,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-version-unknown
   "shared, legacy": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -203,7 +203,7 @@ exports[`baseline pt / task 164 older share / historical-ordinary 1`] = `
   "shared, legacy": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",
@@ -286,7 +286,7 @@ exports[`baseline pt / task 164 older share / ordinary-art-101-4 1`] = `
   "shared, legacy": {
     "pt.current-law": [
       "PT-NATURALISATION: NOT_MET",
-      "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
+      "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
       "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [2027-01-01, 11, 25, 60, 234, 2026]",

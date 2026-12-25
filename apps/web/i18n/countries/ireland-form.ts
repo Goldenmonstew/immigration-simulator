@@ -182,8 +182,8 @@ const messages = {
     'Where you are on the simulation date. In-State registration, renewal and most naturalisation checks use this day.',
   ],
   'ie.hint.permissions': [
-    `按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。学生许可、等待国际保护决定的期间、临时保护和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。临时保护过渡计划（Temporary Protection Transition Scheme）批准后的许可选对应的 Stamp 4 选项，从批准信日期起，并填 IRP 登记日期。没有自己的许可、由父母的许可覆盖的期间可以按"由父母的许可覆盖"填，只在以受扶养青年身份申请入籍时有意义，而且按 Form 8 只填两种期间：在爱尔兰读中学的期间；中学毕业后直接在爱尔兰升读第三级教育、一直受父母扶养、到 ${dependentStudentMax} 岁为止的期间。小学阶段不填。`,
-    `Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. For a permission under the Temporary Protection Transition Scheme, choose its Stamp 4 option, from the date of the grant letter, and add the IRP registration date. Time without your own permission, covered by a parent’s permission, can be entered as "covered by a parent’s permission". It only matters when applying for naturalisation as a dependent young adult, and under Form 8 only two kinds of period qualify: while at secondary school in Ireland, and after it up to age ${dependentStudentMax} while still dependent on your parents and gone straight on to third-level education here. Do not enter primary school years.`,
+    `按 IRP 卡或护照印章，每段许可填一行；按时续期的接着填下一段。最后一段填不填到期日，都按到期后按时续期推算；毕业生 Stamp 1G、学生 Stamp 2、Stamp 1A 与临时保护有期限，填了的只算到到期日。学生许可、等待国际保护决定的期间、临时保护和在北爱尔兰合法居住的期间也请填上，它们按规则分别计入或不计入。临时保护过渡计划（Temporary Protection Transition Scheme）批准后的许可选对应的 Stamp 4 选项，从批准信日期起，并填 IRP 登记日期。没有自己的许可、由父母的许可覆盖的期间可以按"由父母的许可覆盖"填，只在以受扶养青年身份申请入籍时有意义，而且按 Form 8 只填两种期间：在爱尔兰读中学的期间；中学毕业后直接在爱尔兰升读第三级教育、一直受父母扶养、到 ${dependentStudentMax} 岁为止的期间。小学阶段不填。`,
+    `Going by your IRP cards or passport stamps, add a row for each permission, then the next one if renewed on time. With or without an expiry date, projected dates take the last one as renewed on time; the graduate Stamp 1G, student Stamp 2, Stamp 1A and temporary protection are limited in time and count only up to a date entered. Include student permissions, time waiting for a protection decision, temporary protection and lawful residence in Northern Ireland: the rules count or exclude them as applicable. For a permission under the Temporary Protection Transition Scheme, choose its Stamp 4 option, from the date of the grant letter, and add the IRP registration date. Time without your own permission, covered by a parent’s permission, can be entered as "covered by a parent’s permission". It only matters when applying for naturalisation as a dependent young adult, and under Form 8 only two kinds of period qualify: while at secondary school in Ireland, and after it up to age ${dependentStudentMax} while still dependent on your parents and gone straight on to third-level education here. Do not enter primary school years.`,
   ],
   'ie.hint.registeredOn': [
     `只用于评估 Stamp 5 时的临时保护过渡计划 Stamp 4：填 IRP 卡的登记日期，不得早于批准信日期。年满 ${schemeRegistrationAge} 岁须在批准信日期后 ${schemeRegistrationDays} 天内登记，未满 ${schemeRegistrationAge} 岁不须登记。Stamp 5 凭 IRP 计算：填了登记日期的自该日起计，没填的整段按待确认显示。`,
@@ -299,12 +299,12 @@ const messages = {
     `Add each tax year’s gross income (€), earliest first, so the last row is the latest year. For a Category A (Irish citizen) sponsor, enter exactly the ${taxYearsA} tax years before applying, or the result stays to be confirmed; Category C uses the last row. For the Spouse Unit, exclude State welfare benefits.`,
   ],
   'ie.hint.registeredPeriods': [
-    '每段护照盖章或 IRP 登记许可填一行，填写起始日并选择许可依据。已结束的登记填原结束日；当前仍在持续的登记把结束日留空，不要填 IRP 到期日。LTR 主申请首次申请时，结果按继续登记推算满足日期，只有证明一题答「是」的登记计入推算。新冠自动延期由系统按公告核对。',
-    'Add one row per passport stamp or IRP registration, with its start date and underlying permission. Enter the original end date of a registration that has ended. Leave the end date blank for a registration that is still continuing, rather than entering the IRP expiry. For a first LTR application as principal, the result then projects when you qualify, counting only registration answered Yes on evidence. The simulator checks COVID automatic extensions against the notices.',
+    '每段护照盖章或 IRP 登记许可填一行，填写起始日并选择许可依据。已结束的登记填原结束日；当前仍在持续的登记把结束日留空，或填 IRP 到期日。LTR 主申请首次申请时，结果按到期后按时续期推算满足日期，只有证明一题答「是」的登记计入推算。新冠自动延期由系统按公告核对。',
+    'Add one row per passport stamp or IRP registration, with its start date and underlying permission. Enter the original end date of a registration that has ended. For a registration that is still continuing, leave the end date blank or enter the IRP expiry. For a first LTR application as principal, the result then projects when you qualify, taking it as renewed on time and counting only registration answered Yes on evidence. The simulator checks COVID automatic extensions against the notices.',
   ],
   'ie.hint.ltrTo': [
-    '当前仍在持续的登记留空。LTR 主申请首次申请时按继续登记推算，填了日期的只算到该日。',
-    'Leave blank for a registration that is still continuing. For a first LTR application as principal, it is then projected, and an end date counts only up to that day.',
+    '当前仍在持续的登记留空，或填 IRP 到期日。LTR 主申请首次申请时，最后一段登记在到期日之后按按时续期推算。',
+    'Leave blank for a registration that is still continuing, or enter the IRP expiry. For a first LTR application as principal, the last registration is taken as renewed on time after it.',
   ],
   'ie.hint.grantEvidence': [
     'LTR 主申请首次申请时，有证明选「是」，这段登记才计入推算日期；留空只算未确认时段，选「否」不计入。依据为多地点 GEP 医生或「不确定」时仍按未确认处理。',
