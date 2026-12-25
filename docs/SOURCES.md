@@ -3249,7 +3249,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 沿用 SRC-091 的编纂版 ss14–18、29A（PDF pp19–28、35–36）、SRC-095 的 ISD 身份与居住评分、签发及补件指引、SRC-096 的升级与家庭团聚 FAQ，以及 SRC-097 的申请表与维持条件。以下 PDF 页码按物理页序。
 
-2026-12-22 核对（任务 266）：irishimmigration.ie 拒绝脚本，登记的 30 份现行文件由用户在浏览器里存回，按每周核对的办法逐份比文字，都与快照相同，网页上的 PDF 链接也没有换。30 份是 29 个网页和居住计算器脚本，属于 SRC-095 至 097、381、382、384 至 386、388、389、398 至 400、405、409。没有重复归档，各行抓取日不改。PDF 没有逐份重下；SRC-392 的 Brexit FAQ 与 SRC-569 的 Form 8 不在这些网页的链接里。旧入籍页和签证费页有变动，见 SRC-381、SRC-406。
+2026-12-22 核对（任务 266）：irishimmigration.ie 拒绝脚本，登记的 30 份现行文件由用户在浏览器里存回，按每周核对的办法逐份比文字，都与快照相同，网页上的 PDF 链接也没有换。30 份是 29 个网页和居住计算器脚本，属于 SRC-095 至 097、381、382、384 至 386、388、389、398 至 400、405、409。没有重复归档，各行抓取日不改。PDF 没有逐份重下；SRC-392 的 Brexit FAQ 与 SRC-569 的 Form 8 不在这些网页的链接里。2026-12-24 用户在浏览器里存回这两份 PDF，sha256 与快照相同；Brexit FAQ 的官网页面现在链的是 `…/uploads/2022/04/…`，与登记的 `…/uploads/2022/03/…` 是同一文件。旧入籍页和签证费页有变动，见 SRC-381、SRC-406。
 
 - **SRC-380** regs. 9–10、13；Forms 8–11；替换 Form 8 §§8、11–12 与 Form 11 §5。
 - **SRC-381** Proof of identity、Proof of residence；Residency Affidavit；Changes to citizenship for people granted International Protection；Change of Address。
