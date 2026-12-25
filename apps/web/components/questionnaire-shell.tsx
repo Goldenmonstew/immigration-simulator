@@ -55,6 +55,9 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
   const [notice, setNotice] = useState<TranslationKey>();
   // The saved draft could not be read; saving the answers replaces it.
   const [draftRejected, setDraftRejected] = useState(false);
+  // The answers were not saved: the saved scenarios, which would have kept
+  // the old draft, could not be read.
+  const [scenariosRejected, setScenariosRejected] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
@@ -96,6 +99,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       setEditHash(linked ? hash : undefined);
       setDraft(next);
       setAvailable(stored.available);
+      setScenariosRejected(false);
       setErrors({});
     };
     open(window.location.hash);
@@ -153,16 +157,18 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
       return;
     }
     const completed = { ...draft, completed: true };
-    const saved =
+    const stored =
       editHash === undefined
-        ? draftStorage(country, completed).available
+        ? draftStorage(country, completed)
         : saveDraftFromShare(
             country,
             t('scenarios.beforeShare'),
             completed,
             editHash,
           );
-    setAvailable(saved);
+    const saved = stored.available && !stored.rejected;
+    setAvailable(stored.available);
+    setScenariosRejected(!!stored.rejected);
     // Answers that could not be saved open as a link, shown beside the
     // unchanged local draft. Without a link they were this tab's draft; the
     // result page must not take them for a saved one.
@@ -205,18 +211,23 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
             {t('form.draftUnreadable')}
           </p>
         )}
-        <p role="status" className={available ? form.saved : site.notice}>
+        <p
+          role="status"
+          className={available && !scenariosRejected ? form.saved : site.notice}
+        >
           {t(
             !available
               ? 'form.storageUnavailable'
-              : editHash === undefined
-                ? 'form.saved'
-                : // A link that could not be read leaves no result to
-                  // edit, and the answers are saved only on viewing the
-                  // results.
-                  notice === 'share.unreadableForm'
-                  ? 'form.saveOnResults'
-                  : 'form.editResult',
+              : scenariosRejected
+                ? 'scenarios.unreadable'
+                : editHash === undefined
+                  ? 'form.saved'
+                  : // A link that could not be read leaves no result to
+                    // edit, and the answers are saved only on viewing the
+                    // results.
+                    notice === 'share.unreadableForm'
+                    ? 'form.saveOnResults'
+                    : 'form.editResult',
           )}
         </p>
         <form

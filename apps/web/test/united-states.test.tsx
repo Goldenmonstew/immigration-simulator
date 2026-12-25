@@ -4908,6 +4908,36 @@ test('the gap summary names what to confirm about a posting (task 267)', () => {
 });
 
 test.each([
+  ['none', 'NOT_MET'],
+  [undefined, 'UNKNOWN'],
+] as const)(
+  'a comparison past the ten years since leaving a party shows them as met (%s, task 271)',
+  (exception, status) => {
+    const draft: UsDraft = {
+      ...naturalizationDraft,
+      naturalization: {
+        party: { membership: 'former', endedOn: '2020-01-01', exception },
+      },
+    };
+    const on = (simulationDate: string) =>
+      pathwayOf(
+        us.whatif.apply(draft, {
+          ...us.whatif.initial(draft),
+          simulationDate,
+        }),
+      );
+    const years = (group: CountryPathway['checks']) =>
+      group.find(({ id }) => id === 'US-TIME-PARTY')?.status;
+    const before = pathwayOf(draft);
+    expect(years(before.checks)).toBe(status);
+    expect(
+      years(diffPathways(before, on('2030-01-01')).becameMet),
+    ).toBeUndefined();
+    expect(years(diffPathways(before, on('2030-01-02')).becameMet)).toBe('MET');
+  },
+);
+
+test.each([
   ['officialOrders', 'followingMonths 4', 'US-C22-RETURN-DOCUMENT'],
   ['visaRegistration', 'responseYears 1', 'US-NVC-DS-260'],
 ] as const)(

@@ -121,7 +121,10 @@ const realDate = (value: unknown) =>
 
 export interface GameSave<S> {
   state: S | undefined;
+  /** Whether storage works, whatever the save holds. */
   available: boolean;
+  /** A save is there but cannot be read; a new game replaces it. */
+  rejected?: true;
   diary?: DayMemory[];
   quarterStart?: Record<string, number>;
 }
@@ -244,9 +247,19 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
   }
 
   function previewGameSave(characterId: string): GameSave<S> {
+    let saved: string | null;
     try {
-      const saved = localStorage.getItem(saveKey(characterId));
-      if (!saved) return { state: undefined, available: true };
+      saved = localStorage.getItem(saveKey(characterId));
+    } catch {
+      return { state: undefined, available: false };
+    }
+    if (!saved) return { state: undefined, available: true };
+    const unreadable: GameSave<S> = {
+      state: undefined,
+      available: true,
+      rejected: true,
+    };
+    try {
       const {
         clientVersion: savedVersion,
         diary: savedDiary,
@@ -326,7 +339,7 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
         (state.pendingEvent !== undefined &&
           typeof state.pendingEvent !== 'string')
       )
-        return { state: undefined, available: false };
+        return unreadable;
       if (c.restoreTimeline)
         state.timeline = c.restoreTimeline(characterId, state.timeline);
       state.result = c.evaluate(state);
@@ -355,7 +368,7 @@ export function createSession<K extends GameKinds>(c: GameCountry<K>) {
             : state.stats,
       };
     } catch {
-      return { state: undefined, available: false };
+      return unreadable;
     }
   }
 

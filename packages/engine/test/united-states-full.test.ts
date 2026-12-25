@@ -17,6 +17,7 @@ import type {
   UsHumanitarianAnswers,
   UsMilitaryAnswers,
   UsNaturalizationAnswers,
+  UsPartyMembership,
   UsRequest,
   UsSupportAnswers,
   UsTravelAnswers,
@@ -5667,6 +5668,70 @@ test.each(['law', 'necessities'] as const)(
         ).toBe('MET');
   },
 );
+
+// The exceptions in INA 212(a)(3)(D)(ii) stand apart from the waivers in (iv)
+// and, for refugees and asylees, in INA 209(c).
+test('a refused waiver settles party membership only once the exception is answered', () => {
+  const members: UsPartyMembership[] = [
+    { membership: 'current' },
+    // Within the years since leaving, then past them but a security threat.
+    {
+      membership: 'former',
+      endedOn: '2025-01-01',
+      ageEnded: 30,
+      rulingParty: true,
+      noSecurityThreat: true,
+    },
+    {
+      membership: 'former',
+      endedOn: '2015-01-01',
+      ageEnded: 30,
+      rulingParty: true,
+      noSecurityThreat: false,
+    },
+  ];
+  for (const process of ['adjustment', 'consular'] as const)
+    for (const member of members)
+      for (const [exception, status] of [
+        [undefined, 'UNKNOWN'],
+        ['none', 'NOT_MET'],
+        ['unknowing', 'NOT_MET'],
+        ['involuntary', 'MET'],
+      ] as const)
+        expect(
+          condition(
+            withAdmission({
+              process,
+              decisionOn: '2026-12-10',
+              party: { ...member, exception, waiver: 'barred' },
+            }),
+            'C39-SECURITY',
+          ).status,
+          `${process} ${JSON.stringify(member)} ${exception}`,
+        ).toBe(status);
+  for (const [exception, waiver, status, filingStatus] of [
+    [undefined, 'not-needed', 'UNKNOWN', 'UNKNOWN'],
+    [undefined, 'barred', 'UNKNOWN', 'UNKNOWN'],
+    [undefined, 'pending', 'UNKNOWN', 'MET'],
+    [undefined, 'cleared', 'MET', 'MET'],
+    ['none', 'not-needed', 'NOT_MET', 'NOT_MET'],
+    ['none', 'cleared', 'MET', 'MET'],
+  ] as const)
+    expect(
+      condition(
+        {
+          ...h,
+          humanitarian: { ...human, waiver },
+          admission: {
+            ...admission,
+            party: { membership: 'current', exception, waiver: 'barred' },
+          },
+        },
+        'C39-SECURITY',
+      ),
+      `${exception} ${waiver}`,
+    ).toMatchObject({ status, filingStatus });
+});
 
 test('renewal of an expiring card depends on its type', () => {
   const replacement = (
