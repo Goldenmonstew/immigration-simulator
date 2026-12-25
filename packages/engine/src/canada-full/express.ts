@@ -3,11 +3,11 @@ import {
   caRoundsRegisteredThrough,
 } from '@uk-immigration/policy-data/canada';
 import { addDays, addYears, fullYears } from '../dates';
+import type { PnpAnswers } from './pnp';
 import {
   all,
   any,
   currentTableAmount,
-  documentValidAtReceipt,
   filingDatesForRoute,
   receivedBy,
   ref,
@@ -666,6 +666,23 @@ function notLater(a: UtcTime, b: UtcTime) {
   return a.fraction.padEnd(digits, '0') <= b.fraction.padEnd(digits, '0');
 }
 
+// Whether a nomination was in force when a round was held. The order of the two
+// on the same day is not known.
+function nominationHeld(
+  {
+    nomination,
+    nominationIssued: issued,
+    nominationExpires: expires,
+  }: PnpAnswers,
+  on: string,
+): Answer {
+  if (nomination !== 'valid' && nomination !== 'expired') return false;
+  if ((issued && issued > on) || (expires && expires < on)) return false;
+  return !issued || issued === on || (nomination === 'expired' && !expires)
+    ? undefined
+    : true;
+}
+
 export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   const a = req.express ?? {};
   const filed = filingDatesForRoute(req, id).federal;
@@ -858,20 +875,19 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
   // Instructions paragraph 2(d): section 3 of each round's text (SRC-833). It
   // looks at the person, whichever program they would be invited under.
   const { pnp } = req;
-  const nominated: Answer =
+  const held =
     !!actual &&
     round.category !== undefined &&
     round.category !== 'general' &&
     round.category !== 'program' &&
-    pnp?.mode === 'enhanced' &&
-    (pnp.nomination === 'valid' || pnp.nomination === 'expired') &&
-    documentValidAtReceipt(
-      pnp.nomination,
-      pnp.nominationIssued,
-      pnp.nominationExpires,
-      round.date,
-      req.simulationDate,
-    );
+    pnp !== undefined &&
+    nominationHeld(pnp, round.date);
+  const nominated: Answer =
+    pnp?.mode === 'base' || held === false
+      ? false
+      : pnp?.mode === undefined
+        ? undefined
+        : held;
   let category: Answer;
   if (actual && round.category) {
     if (round.category === 'general' || round.category === 'program')
@@ -945,12 +961,22 @@ export function expressChecks({ req, L, check }: Context, id: Program): Item[] {
         '已获 Express Entry 省提名的人不在类别轮次的邀请范围内。按所填提名，该轮时已获提名。',
         'Category-based rounds leave out anyone already nominated through Express Entry. On the answers given, the nomination was held at this round. ',
       )
-    : nominated === undefined && category === undefined
-      ? L(
-          `请填写提名的签发日${pnp?.nomination === 'expired' ? '和到期日' : ''}，以确认该轮时是否已获 Express Entry 省提名，已获的人不在类别轮次的邀请范围内。`,
-          `Enter the nomination’s issue ${pnp?.nomination === 'expired' ? 'and expiry dates' : 'date'} to show whether you were already nominated through Express Entry at this round, as category-based rounds leave out anyone who was. `,
-        )
-      : '';
+    : nominated !== undefined || category !== undefined
+      ? ''
+      : pnp?.mode === undefined
+        ? L(
+            '请选择提名方式：经 Express Entry 获提名的人不在类别轮次的邀请范围内。',
+            'Choose the nomination type: anyone nominated through Express Entry is left out of category-based rounds. ',
+          )
+        : pnp.nominationIssued === round?.date
+          ? L(
+              '提名签发日就是这一轮的日期，当天先后不清楚，请对照 IRCC 账户里的记录：该轮之前已获 Express Entry 省提名的人不在邀请范围内。',
+              'The nomination was issued on the day of this round, so which came first is not known: check your IRCC account, as anyone already nominated through Express Entry by then was left out. ',
+            )
+          : L(
+              `请填写提名的签发日${pnp.nomination === 'expired' ? '和到期日' : ''}，以确认该轮时是否已获 Express Entry 省提名，已获的人不在类别轮次的邀请范围内。`,
+              `Enter the nomination’s issue ${pnp.nomination === 'expired' ? 'and expiry dates' : 'date'} to show whether you were already nominated through Express Entry at this round, as category-based rounds leave out anyone who was. `,
+            );
   result.push(
     check(
       'CA-R32',

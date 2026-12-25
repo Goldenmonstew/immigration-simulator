@@ -628,8 +628,36 @@ const expiryDate = [
   '请填写提名的签发日和到期日，以确认该轮时是否已获 Express Entry 省提名',
   'Enter the nomination’s issue and expiry dates to show whether you were already nominated through Express Entry at this round',
 ] as const;
+const sameDay = [
+  '提名签发日就是这一轮的日期，当天先后不清楚，请对照 IRCC 账户里的记录',
+  'The nomination was issued on the day of this round, so which came first is not known: check your IRCC account',
+] as const;
+const mode = [
+  '请选择提名方式：经 Express Entry 获提名的人不在类别轮次的邀请范围内。',
+  'Choose the nomination type: anyone nominated through Express Entry is left out of category-based rounds.',
+] as const;
 test.each([
   ['french', undefined, 'MET', general],
+  // The order on the day of the round is not known.
+  [
+    'french',
+    { nomination: 'valid', nominationIssued: '2026-11-18' },
+    'UNKNOWN',
+    sameDay,
+  ],
+  // A nomination of a type not entered counts only if it was held.
+  [
+    'french',
+    { mode: undefined, nomination: 'valid', nominationIssued: '2026-10-01' },
+    'UNKNOWN',
+    mode,
+  ],
+  [
+    'french',
+    { mode: undefined, nomination: 'valid', nominationIssued: '2026-11-19' },
+    'MET',
+    general,
+  ],
   [
     'french',
     { nomination: 'valid', nominationIssued: '2026-11-17' },
