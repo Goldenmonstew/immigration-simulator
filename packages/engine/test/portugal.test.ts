@@ -1373,64 +1373,107 @@ describe('the date on the last card (task 273)', () => {
     ).toMatchObject({ status: 'NOT_MET', possibleDate: undefined });
   });
 
-  test('a golden visa is renewed only while its own renewal can be met', () => {
+  describe('a golden visa, whose renewal is checked on its own', () => {
+    // Renewal is applied for from 2026-10-11 to 2026-12-10. The two years from
+    // 2026-01-10 need 14 days in Portugal.
     const permits = [
       ari('2023-01-10', '2025-01-09'),
       ari('2025-01-10', '2027-01-09'),
     ];
-    const abroad = [
-      { departed: '2023-02-01', returned: '2024-12-28' },
-      { departed: '2025-02-01', returned: '2026-12-20' },
-    ];
+    const years = [
+      'PT-NATURALISATION',
+      'PT-PERMANENT',
+      'PT-EU-LONG-TERM',
+    ] as const;
     const at = (
       simulationDate: string,
       trips: PtRequest['trips'],
       id: PtPathwayId,
       locale?: 'en',
     ) => pathway({ simulationDate, permits, trips, locale }, id);
-    const ends = '黄金签证的续期不满足条件，只算到卡面到期日（2027-01-09）。';
-    // Past the deadline of 2026-12-10, whatever the stays; or short of days.
-    for (const [day, trips] of [
-      ['2026-12-24', abroad],
-      ['2026-12-24', []],
-      ['2026-11-01', [{ departed: '2025-01-12', returned: '2027-01-08' }]],
-    ] as const) {
-      expect(at(day, [...trips], 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
-      for (const id of [
-        'PT-NATURALISATION',
-        'PT-PERMANENT',
-        'PT-EU-LONG-TERM',
-      ] as const) {
-        const p = at(day, [...trips], id);
+    const renewed =
+      '最后一张许可的卡面到期日（2027-01-09）之后按按时续期推算。';
+    const unmet =
+      '黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。';
+
+    test('in time and with the days: renewed, if that is granted', () => {
+      const open = at('2026-11-01', [], 'PT-PERMANENT');
+      expect(open.earliestDate).toBe('2028-01-11');
+      expect(open.assumptions.at(-1)).toContain(
+        renewed + '这以黄金签证续期获准为前提。',
+      );
+    });
+
+    // Home on 27 December, the 14th day is the date on the card.
+    test.each([
+      ['past the deadline', '2026-12-24', []],
+      [
+        'the days complete after the deadline, on the last day of the card',
+        '2026-11-01',
+        [{ departed: '2025-02-01', returned: '2026-12-27' }],
+      ],
+    ])('%s: still renewed, saying a condition is not met', (_, day, trips) => {
+      expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
+      expect(at(day, trips, 'PT-PERMANENT').earliestDate).toBe('2028-01-11');
+      for (const id of years)
+        expect(at(day, trips, id).assumptions.at(-1), id).toContain(
+          renewed + unmet,
+        );
+      expect(at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1)).toContain(
+        'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+      );
+    });
+
+    test.each([
+      [
+        'the days complete the day after the card ends',
+        '2026-11-01',
+        [{ departed: '2025-02-01', returned: '2026-12-28' }],
+      ],
+      [
+        'the first year is over with 3 days',
+        '2026-11-01',
+        [{ departed: '2023-01-12', returned: '2024-02-01' }],
+      ],
+      [
+        'the same past the deadline',
+        '2026-12-24',
+        [{ departed: '2025-02-01', returned: '2026-12-28' }],
+      ],
+    ])('%s: it ends on the date on the card', (_, day, trips) => {
+      expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
+      for (const id of years) {
+        const p = at(day, trips, id);
         expect(p, id).toMatchObject({
           status: 'NOT_MET',
           earliestDate: undefined,
         });
-        expect(p.assumptions.at(-1)).toContain(ends);
+        expect(p.assumptions.at(-1)).toContain(
+          '按录入的出境，黄金签证的最低停留天数到卡面到期日（2027-01-09）已补不够，续期无望，只算到那天。',
+        );
         expect(p.assumptions.at(-1)).not.toContain('按按时续期推算');
       }
-    }
-    expect(
-      at('2026-12-24', [], 'PT-PERMANENT', 'en').assumptions.at(-1),
-    ).toContain(
-      'does not meet its renewal conditions, so it counts only to the date on the card (2027-01-09)',
-    );
-    // In time and with the days: renewed, if that is granted.
-    const open = at('2026-11-01', [], 'PT-PERMANENT');
-    expect(open.earliestDate).toBe('2028-01-11');
-    expect(open.assumptions.at(-1)).toContain(
-      '最后一张许可的卡面到期日（2027-01-09）之后按按时续期推算。这以黄金签证续期获准为前提。',
-    );
-    // The next card is on record: the deadline of the one before is no bar.
-    expect(
-      pathway(
-        {
-          simulationDate: '2026-12-24',
-          permits: [...permits, ari('2027-01-10', '2029-01-09')],
-        },
-        'PT-NATURALISATION',
-      ).earliestDate,
-    ).toBe('2033-01-11');
+      expect(at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1)).toContain(
+        'can no longer be met by the date on the card (2027-01-09)',
+      );
+    });
+
+    test('with the next card on record, the deadline of the one before is no bar', () => {
+      expect(
+        pathway(
+          {
+            simulationDate: '2026-12-24',
+            permits: [...permits, ari('2027-01-10', '2029-01-09')],
+          },
+          'PT-NATURALISATION',
+        ),
+      ).toMatchObject({
+        earliestDate: '2033-01-11',
+        assumptions: expect.arrayContaining([
+          expect.stringContaining('这以黄金签证续期获准为前提'),
+        ]),
+      });
+    });
   });
 
   test('student permits are renewed, traineeships and volunteers noted', () => {

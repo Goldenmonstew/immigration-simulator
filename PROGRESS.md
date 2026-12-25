@@ -3380,6 +3380,7 @@
 | 4402 | 希腊草稿与分享链接：列表类答案根本不是列表的（如 `incomeYears` 为数字）按读不了处理。原来只查列表里的空行，同时选了黄金签证时，打开那一步会抛 `TypeError`；蓝卡的此前成员国居留（`priorMemberPeriods`）有同样问题，一并修正。投资者家属列表照旧回到那一步更正（原有约定） | `apps/web/lib/greece-draft.ts`、`apps/web/test/greece.test.tsx`、`PROGRESS.md` |
 | 4403 | 葡萄牙国籍审查的“刑期（年）”加一句提示：多次判刑的填最长的一次；适用旧国籍法、每次都不超过 1 年的填合计。旧法 art. 13(1)（SRC-121 p12）按单独或合计的刑期中止程序，但 3 年的门槛（art. 6(1)(d)、9(1)(b)）与新法 art. 6(1)(f) 都没有写合计，一律填合计会把每次都不满 3 年的误判为不满足 | `apps/web/lib/portugal-fields.ts`、`apps/web/i18n/countries/portugal-form.ts`、`apps/web/app/portugal/simulate/evidence-fields.tsx`、`apps/web/test/portugal.test.tsx`、`docs/pending-details.md`、`PROGRESS.md` |
 | 4404 | 任务 273 报告补第 2 轮（六条修正、与任务书不同的两处依据、随机对照逐类计数、门禁与浏览器检查）；重算基线，只有来源链接新增 5 条（西 1、希 2、葡 2，都是找工作许可的新参数），各国旧档、评估结果与小镇快照零差异 | `docs/tasks/reports/273-pt-es-gr-review.md`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`PROGRESS.md` |
+| 4407 | 审核后收窄 4399：黄金签证只在续期确实无望时才只算到卡面到期日，即按录入的出境，最低停留天数到卡面到期日已补不够（葡萄牙），或已答投资没有维持（葡、希）。期限已过、住房、医保、材料等还可以补的，照旧按续期推算，说明写“黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提”。两国许可列表的提示补上续期无望的只算到到期日 | `packages/engine/src/{pilot,portugal,portugal-full,greece,greece-full}.ts`、`packages/engine/test/{portugal,portugal-full,greece-full}.test.ts`、`apps/web/i18n/countries/{portugal,greece}-form.ts`、`apps/web/test/{portugal,greece}.test.tsx`、`PROGRESS.md` |
 ## 2026-12-25 任务 276
 
 | # | 改动描述 | 涉及文件 |

@@ -2232,15 +2232,15 @@ describe('D · investment residence', () => {
     ).toContain('no golden visa card');
   });
 
-  test('the years go past the date on the card only while its renewal is not refused (task 273)', () => {
-    const run = (evidence?: PtFullRequest['investment']) => {
+  test('the years go past the date on the card unless the investment is given up (task 273)', () => {
+    const run = (patch: Partial<PtFullRequest> = {}) => {
       const request = {
         simulationDate: '2026-11-01',
         permits: [
           { kind: 'golden-visa', from: '2023-01-10', to: '2025-01-09' },
           { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
         ],
-        investment: evidence,
+        ...patch,
       } satisfies Partial<PtFullRequest>;
       return {
         renewal: pathway(D, request).status,
@@ -2248,22 +2248,55 @@ describe('D · investment residence', () => {
         assumed: [A, B, C].map((id) => pathway(id, request).assumptions.at(-1)),
       };
     };
-    // Still to be confirmed: assumed, if it is granted.
-    const open = run();
-    expect(open.renewal).toBe('UNKNOWN');
-    expect(open.years).toContain('2028-01-11');
-    for (const text of open.assumed)
-      expect(text).toContain(
-        'it is taken as renewed on time. This depends on the renewal of the golden visa being granted.',
+    const renewed = 'it is taken as renewed on time. ';
+    // Still to be confirmed; or conditions that can still be put right.
+    for (const [open, note] of [
+      [run(), 'This depends on the renewal of the golden visa being granted.'],
+      ...[
+        { residence: { ...residence, accommodation: 'none' as const } },
+        { residence: { ...residence, healthCoverage: 'none' as const } },
+        { simulationDate: '2026-12-24' },
+      ].map(
+        (patch) =>
+          [
+            run(patch),
+            'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+          ] as const,
+      ),
+    ] as const) {
+      expect(open.renewal).toBe(
+        note.startsWith('Some') ? 'NOT_MET' : 'UNKNOWN',
       );
-    // The investment is over: the dates and stays alone would allow it.
-    const ended = run({ maintenance: 'ended' });
-    expect(ended.renewal).toBe('NOT_MET');
-    expect(ended.years).not.toMatch(/2028-01-11|It could be as early/);
-    for (const text of ended.assumed) {
-      expect(text).toContain('only to the date on the card (2027-01-09)');
-      expect(text).not.toContain('taken as renewed');
+      expect(open.years).toContain('2028-01-11');
+      for (const text of open.assumed) expect(text).toContain(renewed + note);
     }
+    // Given up, as answered or as found on review, even next to those.
+    for (const patch of [
+      { investment: { maintenance: 'ended' as const } },
+      { investment: { investmentReview: 'barred' as const } },
+      {
+        simulationDate: '2026-12-24',
+        investment: { maintenance: 'ended' as const },
+      },
+    ]) {
+      const ended = run(patch);
+      expect(ended.renewal).toBe('NOT_MET');
+      expect(ended.years).not.toMatch(/2028-01-11|It could be as early/);
+      for (const text of ended.assumed) {
+        expect(text).toContain(
+          'investment has not been kept, so the card is not taken as renewed and counts only to the date on it (2027-01-09)',
+        );
+        expect(text).not.toContain(renewed);
+      }
+    }
+    // The stays are past making up: that comes first, whatever else is open.
+    const away = run({
+      residence: { ...residence, accommodation: 'none' },
+      trips: [{ departed: '2025-02-01', returned: '2026-12-28' }],
+    });
+    expect(away.years).not.toContain('2028-01-11');
+    for (const text of away.assumed)
+      expect(text).toContain('can no longer be met by the date on the card');
   });
 
   test('converting names what its date assumes (task 273)', () => {

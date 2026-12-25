@@ -18,6 +18,7 @@ import {
 } from './pilot';
 import type {
   DatedTitle,
+  GoldenVisaBar,
   PilotCheck,
   PilotPathway,
   PilotResult,
@@ -88,10 +89,10 @@ export interface PtRequest {
   /** The first temporary residence permit was applied for on this date. */
   residenceApplied?: IsoDate;
   /**
-   * The golden visa held does not meet its renewal conditions, so projections
-   * take it only to this date, on the card (task 273). Set by the calculator.
+   * Set by the calculator: why the golden visa held cannot be renewed as
+   * things stand.
    */
-  goldenVisaEnds?: IsoDate;
+  goldenVisaBar?: GoldenVisaBar;
   locale?: Locale;
 }
 
@@ -163,7 +164,7 @@ export const ptResidenceRightEnds = (to: IsoDate) =>
 
 type PermitsOnDate = Pick<
   PtRequest,
-  'permits' | 'simulationDate' | 'goldenVisaEnds'
+  'permits' | 'simulationDate' | 'goldenVisaBar'
 >;
 
 /**
@@ -174,11 +175,12 @@ type PermitsOnDate = Pick<
  * without a time limit need no renewal.
  */
 const renewable =
-  ({ goldenVisaEnds }: PermitsOnDate) =>
+  ({ goldenVisaBar }: PermitsOnDate) =>
   ({ kind }: PtPermit) =>
     kind === 'visa'
       ? undefined
-      : TEMPORARY.includes(kind) && !(goldenVisaEnds && kind === 'golden-visa');
+      : TEMPORARY.includes(kind) &&
+        !(goldenVisaBar?.lost && kind === 'golden-visa');
 
 /** The permits with the last temporary card renewed when it ends. */
 export const ptWithRenewal = (req: PermitsOnDate) =>
@@ -551,9 +553,9 @@ export function evaluatePortugal(
   const residenceProjection =
     projection +
     renewalNote(L, permits) +
-    (req.goldenVisaEnds ||
+    (req.goldenVisaBar?.lost ||
     permits.some((p) => p.assumed && p.kind === 'golden-visa')
-      ? goldenVisaNote(L, req.goldenVisaEnds)
+      ? goldenVisaNote(L, req.goldenVisaBar)
       : '') +
     (permits.some((p) => p.assumed && p.kind === 'study')
       ? L(
@@ -1925,17 +1927,27 @@ export function evaluatePortugal(
         };
       })();
       // Stays met only after the renewal deadline: not met.
-      const late = !!stays.date && stays.date > deadline;
+      const late = !!stays.pending && stays.pending.date > deadline;
       const status: PilotStatus =
         stays.short || sim > deadline || late
           ? 'NOT_MET'
           : stays.date === sim
             ? 'MET'
             : 'FUTURE';
-      // The projections above took it as renewed, which it cannot be.
-      if (status === 'NOT_MET' && ptGoldenVisaToRenew(req))
+      // The projections above took it as renewed if that is granted. Say so
+      // when a condition is not met, or end it with the card once the days
+      // cannot be made up by then.
+      const lost =
+        stays.short || (stays.pending && stays.pending.date > expiry)
+          ? ('stays' as const)
+          : undefined;
+      if (
+        status === 'NOT_MET' &&
+        ptGoldenVisaToRenew(req) &&
+        (!req.goldenVisaBar || lost)
+      )
         return evaluatePortugal(
-          { ...req, goldenVisaEnds: expiry },
+          { ...req, goldenVisaBar: { expiry, lost } },
           renewing,
           asked,
         );

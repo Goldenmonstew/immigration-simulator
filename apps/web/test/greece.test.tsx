@@ -219,6 +219,27 @@ test('decoding rejects malformed drafts and reopens incomplete result links', ()
   expect(decodeGreeceDraft(inProgress)).toEqual(inProgress);
 });
 
+test('the permit list says when a golden visa counts only to its date (task 273)', () => {
+  const draft = { ...longTermDraft(), completed: false, step: 1 };
+  for (const [locale, text] of [
+    ['zh-CN', '国家签证和续期无望的黄金签证只算到到期日。'],
+    [
+      'en',
+      'a national visa, or a golden visa that can no longer be renewed, counts only up to its date.',
+    ],
+  ] as const)
+    expect(
+      render(
+        GreeceSimulatePage().props.children({
+          draft,
+          errors: {},
+          update: () => {},
+        }),
+        locale,
+      ),
+    ).toContain(text);
+});
+
 test('an unfinished draft is refused only for answers that cannot be read (task 273)', () => {
   const storage = new Map<string, string>();
   vi.stubGlobal('localStorage', {

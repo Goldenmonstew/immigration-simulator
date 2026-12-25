@@ -392,20 +392,15 @@ describe('long-term eligibility through the public entry point', () => {
       expect(texts.join()).not.toContain('找工作');
   });
 
-  test('a golden visa is renewed only while its own renewal can be met (task 273)', () => {
-    const run = (
-      goldenVisa: GrFullRequest['goldenVisa'],
-      pathways?: GrFullPathwayId[],
-    ) => {
+  test('a golden visa is renewed unless the investment is given up (task 273)', () => {
+    const run = (patch: Partial<GrFullRequest>) => {
       const { columns } = evaluateGreeceFull({
         ...base,
         locale: 'en',
         permits: [{ kind: 'investor', from: '2022-03-01', to: '2027-02-28' }],
-        // Public cover does not suit an investor.
-        insurance: undefined,
-        goldenVisa,
         tenYear: { stage: 'initial', basis: 'residence' },
-        pathways,
+        insurance: undefined,
+        ...patch,
       });
       const found = (route: GrFullPathwayId) =>
         columns[0].pathways.find((p) => p.id === route)!;
@@ -419,24 +414,42 @@ describe('long-term eligibility through the public entry point', () => {
         ),
       };
     };
-    // To be confirmed, or not looked at: assumed, if it is granted.
-    for (const open of [
-      run({ stage: 'renewal' }),
-      run(undefined, ['GR-NATIONALITY', id, 'GR-TEN-YEAR']),
-    ]) {
-      expect(open.renewal).not.toBe('NOT_MET');
+    const goldenVisa = { stage: 'renewal' } as const;
+    const renewed = 'it is taken as renewed on time. ';
+    const granted =
+      'This depends on the renewal of the golden visa being granted.';
+    for (const [open, status, note] of [
+      [run({ goldenVisa }), 'UNKNOWN', granted],
+      // The renewal is not looked at.
+      [
+        run({
+          goldenVisa: undefined,
+          pathways: ['GR-NATIONALITY', id, 'GR-TEN-YEAR'],
+        }),
+        undefined,
+        granted,
+      ],
+      // Public cover does not suit an investor, who can still take out other.
+      [
+        run({ goldenVisa, insurance: base.insurance }),
+        'NOT_MET',
+        'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+      ],
+    ] as const) {
+      expect(open.renewal).toBe(status);
       expect(open.years).toContain('2029-03-01');
-      for (const text of open.assumed)
-        expect(text).toContain(
-          'it is taken as renewed on time. This depends on the renewal of the golden visa being granted.',
-        );
+      for (const text of open.assumed) expect(text).toContain(renewed + note);
     }
-    const sold = run({ stage: 'renewal', retainsInvestment: false });
+    const sold = run({
+      goldenVisa: { ...goldenVisa, retainsInvestment: false },
+    });
     expect(sold.renewal).toBe('NOT_MET');
     expect(sold.years).toContain('will not reach 7 years');
     for (const text of sold.assumed) {
-      expect(text).toContain('only to the date on the card (2027-02-28)');
-      expect(text).not.toContain('taken as renewed');
+      expect(text).toContain(
+        'investment has not been kept, so the card is not taken as renewed and counts only to the date on it (2027-02-28)',
+      );
+      expect(text).not.toContain(renewed);
     }
   });
 

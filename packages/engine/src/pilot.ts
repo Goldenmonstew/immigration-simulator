@@ -131,19 +131,41 @@ export function renewalNote(L: Lang, titles: readonly DatedTitle[]) {
 }
 
 /**
- * What projections make of a golden visa, whose renewal is checked on its
- * own: renewed if that is granted, or ending on `endsOn` when it is not met.
+ * What stands in the way of renewing a golden visa, whose renewal is checked
+ * on its own (task 273).
  */
-export const goldenVisaNote = (L: Lang, endsOn?: IsoDate) =>
-  endsOn
+export interface GoldenVisaBar {
+  /** The date on the card. */
+  expiry: IsoDate;
+  /**
+   * What can no longer be put right, so that projections end with the card:
+   * the days to spend in the country, or an investment given up. Absent, a
+   * condition is not met yet and they still take the card as renewed.
+   */
+  lost?: 'stays' | 'investment';
+}
+
+/** What projections make of a golden visa taken as renewed, or lost. */
+export const goldenVisaNote = (L: Lang, bar?: GoldenVisaBar) =>
+  !bar
     ? L(
-        `黄金签证的续期不满足条件，只算到卡面到期日（${endsOn}）。`,
-        ` The golden visa does not meet its renewal conditions, so it counts only to the date on the card (${endsOn}).`,
-      )
-    : L(
         '这以黄金签证续期获准为前提。',
         ' This depends on the renewal of the golden visa being granted.',
-      );
+      )
+    : bar.lost === 'stays'
+      ? L(
+          `按录入的出境，黄金签证的最低停留天数到卡面到期日（${bar.expiry}）已补不够，续期无望，只算到那天。`,
+          ` With the trips entered, the minimum stays for the golden visa can no longer be met by the date on the card (${bar.expiry}), so it is not taken as renewed and counts only to that date.`,
+        )
+      : bar.lost
+        ? L(
+            `黄金签证的投资没有维持，续期无望，只算到卡面到期日（${bar.expiry}）。`,
+            ` The golden visa’s investment has not been kept, so the card is not taken as renewed and counts only to the date on it (${bar.expiry}).`,
+          )
+        : L(
+            '黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。',
+            ' Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
+          );
 
 /**
  * The `n`th anniversary of `d`; from 29 February, 1 March in a year

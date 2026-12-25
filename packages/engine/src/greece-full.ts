@@ -872,7 +872,7 @@ function evaluateGreece(
   const req: GrFullRequest = {
     ...input,
     renewed: {
-      permits: permits && grWithRenewal(permits, today, input.goldenVisaEnds),
+      permits: permits && grWithRenewal(permits, today, input.goldenVisaBar),
       blueCard: blue?.greekBlueCardFrom
         ? grWithRenewal(
             [
@@ -1011,7 +1011,7 @@ function evaluateGreece(
               grRenewalNote(
                 c.L,
                 req.renewed?.permits ?? [],
-                req.goldenVisaEnds,
+                req.goldenVisaBar,
               ).trim(),
             ].filter(Boolean)
           : []),
@@ -1024,18 +1024,30 @@ function evaluateGreece(
       ],
     };
   });
-  // A golden visa whose renewal is not met ends on the date on the card.
+  // Projections took a golden visa as renewed if that is granted. Tell them
+  // when a condition is not met: an investment given up ends it with the card,
+  // the others can still be put right.
   const renewal = req.renewed?.permits?.find((p) => p.assumed);
-  const held = recordedCardExpiry(input, 'investor');
+  const expiry = recordedCardExpiry(input, 'investor');
   if (
+    !input.goldenVisaBar &&
     renewal?.kind === 'investor' &&
-    held &&
-    renewal.from === addDays(held, 1) &&
+    expiry &&
+    renewal.from === addDays(expiry, 1) &&
     input.goldenVisa?.stage === 'renewal' &&
     pathways.some((p) => p.id === 'GR-GOLDEN-VISA' && p.status === 'NOT_MET')
   )
     return evaluateGreece(
-      { ...input, goldenVisaEnds: held },
+      {
+        ...input,
+        goldenVisaBar: {
+          expiry,
+          lost:
+            input.goldenVisa.retainsInvestment === false
+              ? 'investment'
+              : undefined,
+        },
+      },
       assessedOn,
       investorQuestions,
     );

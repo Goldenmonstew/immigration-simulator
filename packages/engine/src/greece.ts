@@ -11,6 +11,7 @@ import {
 } from './pilot';
 import type {
   DatedTitle,
+  GoldenVisaBar,
   PilotPathway,
   PilotResult,
   PilotStatus,
@@ -58,10 +59,10 @@ export interface GrRequest {
   trips: GrTrip[];
   route: GrNationalityRoute;
   /**
-   * The golden visa held does not meet its renewal conditions, so projections
-   * take it only to this date, on the card (task 273). Set by the calculator.
+   * Set by the calculator: why the golden visa held cannot be renewed as
+   * things stand.
    */
-  goldenVisaEnds?: IsoDate;
+  goldenVisaBar?: GoldenVisaBar;
   locale?: Locale;
 }
 
@@ -86,24 +87,25 @@ interface NationalityCredit {
 export const grWithRenewal = (
   permits: GrPermit[],
   on: IsoDate,
-  goldenVisaEnds?: IsoDate,
+  goldenVisaBar?: GoldenVisaBar,
 ) =>
   withRenewal(
     permits,
     on,
     ({ kind }) =>
-      kind !== 'temporary' && !(goldenVisaEnds && kind === 'investor'),
+      kind !== 'temporary' && !(goldenVisaBar?.lost && kind === 'investor'),
   );
 
 /** What projections make of the last of `permits`, as grWithRenewal gave them. */
 export const grRenewalNote = (
   L: Lang,
   permits: readonly GrPermit[],
-  goldenVisaEnds?: IsoDate,
+  goldenVisaBar?: GoldenVisaBar,
 ) =>
   renewalNote(L, permits) +
-  (goldenVisaEnds || permits.some((p) => p.assumed && p.kind === 'investor')
-    ? goldenVisaNote(L, goldenVisaEnds)
+  (goldenVisaBar?.lost ||
+  permits.some((p) => p.assumed && p.kind === 'investor')
+    ? goldenVisaNote(L, goldenVisaBar)
     : '') +
   // The form has no kind for a permit to look for work, so it is entered as
   // an ordinary one after study.
@@ -134,7 +136,7 @@ function evaluatePeriods(
   const credit = filing?.credit;
   const L = textFor(req);
   const sim = req.simulationDate;
-  const permits = grWithRenewal(req.permits, sim, req.goldenVisaEnds);
+  const permits = grWithRenewal(req.permits, sim, req.goldenVisaBar);
   const longest = Math.max(...Object.values(v.nationalityYears.value));
   const days = new Days(
     addDays(addYears(sim, -longest), -1),
@@ -229,7 +231,7 @@ function evaluatePeriods(
     L(
       '最早日期假设模拟日之后一直在希腊（已录入的未来出境除外），没有到期日的许可都按时续期。',
       'Projected dates assume you stay in Greece after the simulation date (apart from trips you entered) and that permits without an end date are renewed on time.',
-    ) + grRenewalNote(L, permits, req.goldenVisaEnds);
+    ) + grRenewalNote(L, permits, req.goldenVisaBar);
   const hasInvestor = req.permits.some((p) => p.kind === 'investor');
   const pathways: GrPathway[] = [];
 

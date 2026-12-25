@@ -199,6 +199,27 @@ test('every question, option, section and step has text in both languages', () =
       expect(t(key as TranslationKey, locale), `${key} ${locale}`).toBeTruthy();
 });
 
+test('the permit list says when a golden visa counts only to its date (task 273)', () => {
+  const draft = { ...permanentDraft(), step: 1 };
+  for (const [locale, text] of [
+    ['zh-CN', '都按到期后按时续期推算，黄金签证续期无望的只算到到期日。'],
+    [
+      'en',
+      'as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date.',
+    ],
+  ] as const)
+    expect(
+      render(
+        PortugalSimulatePage().props.children({
+          draft,
+          errors: {},
+          update: () => {},
+        }),
+        locale,
+      ),
+    ).toContain(text);
+});
+
 test('the sentence question says which figure several sentences take (task 273)', () => {
   const draft = {
     ...partnerDraft(['partner']),
