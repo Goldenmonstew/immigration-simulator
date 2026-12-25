@@ -715,6 +715,55 @@ test('section 48 uses the visa class, place, substantive status and relevant his
   }
 });
 
+test('a permanent visa held past its travel facility counts for section 48, unless it may be the one cancelled', () => {
+  const status = (r: Partial<AuFullRequest>, id: AuFullPathId = 'AU-186-DE') =>
+    get(id, 'AU-lodgement-s48', {
+      ...directEntry,
+      visas: [{ subclass: '189', from: '2021-06-01', to: '2026-05-31' }],
+      section48History: 'qualifying-refusal',
+      ...r,
+    }).status;
+  expect(status({})).toBe('MET');
+  // Left since: the visa ended then (s 82(6)).
+  expect(
+    status({ trips: [{ departed: '2026-07-01', returned: '2026-07-10' }] }),
+  ).toBe('NOT_MET');
+  const cancelled = { section48History: 'qualifying-cancellation' } as const;
+  expect(status(cancelled)).toBe('UNKNOWN');
+  expect(status(cancelled, 'AU-RRV')).toBe('UNKNOWN');
+  // The Resident Return question asks whether the residence is current.
+  expect(
+    status({ ...cancelled, rrv: { status: 'current-pr' } }, 'AU-RRV'),
+  ).toBe('MET');
+  // A cancellation says nothing against a visa whose date is still ahead, or
+  // one held before that date.
+  expect(
+    status({
+      ...cancelled,
+      visas: [{ subclass: '189', from: '2024-06-01', to: '2029-05-31' }],
+    }),
+  ).toBe('MET');
+  const request = combinedPartner('onshore');
+  expect(
+    get('AU-PARTNER', 'AU-PARTNER-s48-documents', {
+      ...request,
+      visas: [
+        { subclass: '482', from: '2020-06-01' },
+        { subclass: '801', from: '2023-06-01', to: '2026-05-31' },
+      ],
+      partnerApplication: {
+        ...request.partnerApplication!,
+        lodged: '2021-06-01',
+      },
+      partner: {
+        ...request.partner,
+        onshoreStatus: undefined,
+        section48History: 'qualifying-cancellation',
+      },
+    }).status,
+  ).toBe('MET');
+});
+
 test('no further stay applies across onshore visa lodgements and only at lodgement', () => {
   for (const [noFurtherStay, expected] of [
     ['barred', 'NOT_MET'],

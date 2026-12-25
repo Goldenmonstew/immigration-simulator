@@ -1741,6 +1741,13 @@ test('the date on the last visa does not block the date projected past it', () =
     { subclass: '155', from: '2025-07-01', to: '2027-03-31' },
   ];
   expect(at(citizenship(), permanent)).toEqual([timeOnly('2027-06-01')]);
+  // Nor does one that had passed by the simulation date.
+  expect(
+    at(citizenship(), [
+      permanent[0],
+      { subclass: '155', from: '2025-07-01', to: '2026-06-30' },
+    ]),
+  ).toEqual([timeOnly('2027-06-01')]);
   // Leaving after the travel facility ends the visa.
   expect(
     at(

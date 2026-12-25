@@ -308,10 +308,12 @@ const section48Classes = {
   'AU-RRV': 'BB',
 } as const;
 
+type AuTimeline = ReturnType<typeof evaluateAustraliaTimeline>;
+
 function section48Checks(
   id: AuFullPathId,
   r: AuFullRequest,
-  holdsSubstantiveVisaOn?: (date: IsoDate, entered: boolean) => boolean,
+  holdsSubstantiveVisaOn?: AuTimeline['holdsSubstantiveVisaOn'],
 ): CountryCheck[] {
   if (id === 'AU-CITIZENSHIP') return [];
   const partner = id === 'AU-PARTNER';
@@ -336,7 +338,11 @@ function section48Checks(
       ? true
       : partnerStatus === 'schedule-3-satisfied'
         ? false
-        : (holdsSubstantiveVisaOn?.(lodged, partner) ??
+        : (holdsSubstantiveVisaOn?.(
+            lodged,
+            partner,
+            history === 'qualifying-cancellation',
+          ) ??
           (id === 'AU-RRV' && r.rrv?.status === 'current-pr'
             ? true
             : undefined));
@@ -781,8 +787,7 @@ function assess(
   let pilots: PilotPathway[] = [];
   let citizenshipPilot: PilotPathway | undefined;
   let citizenshipResidence: AuCitizenshipResidence | undefined;
-  let holdsSubstantiveVisaOn:
-    ((date: IsoDate, entered: boolean) => boolean) | undefined;
+  let holdsSubstantiveVisaOn: AuTimeline['holdsSubstantiveVisaOn'] | undefined;
   if (
     ids.some(
       (id) => timeFields[id] || id === 'AU-RRV' || id === 'AU-CITIZENSHIP',

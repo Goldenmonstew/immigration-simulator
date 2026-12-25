@@ -571,11 +571,23 @@ describe('citizenship by conferral', () => {
     expect(
       facility([{ departed: '2026-12-20', returned: '2027-01-01' }]),
     ).toMatchObject({ status: 'NOT_MET' });
-    const expired = evaluateAustraliaFull({
-      ...request,
-      simulationDate: '2027-01-01',
-      visas: [{ subclass: '189', from: '2020-01-01', to: '2026-12-31' }],
-    }).columns[0].pathways[0];
+    // The same once it has passed: it ends the visa only of someone abroad.
+    const passed = (trips: AuFullRequest['trips']) =>
+      evaluateAustraliaFull({
+        ...request,
+        simulationDate: '2027-01-01',
+        visas: [{ subclass: '189', from: '2022-01-01', to: '2026-12-31' }],
+        trips,
+      }).columns[0].pathways[0];
+    const inAustralia = passed([]);
+    expect(get(inAustralia.checks, 'AU-CIT-pr').status).toBe('MET');
+    expect(inAustralia).toMatchObject({
+      status: 'MET',
+      earliestDate: '2027-01-01',
+    });
+    const expired = passed([
+      { departed: '2026-12-31', returned: '2027-01-01' },
+    ]);
     expect(get(expired.checks, 'AU-CIT-time-permanent').status).toBe('MET');
     expect(get(expired.checks, 'AU-CIT-pr').status).toBe('NOT_MET');
     expect(expired.status).toBe('NOT_MET');

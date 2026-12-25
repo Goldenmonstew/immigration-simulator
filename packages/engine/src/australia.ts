@@ -55,8 +55,8 @@ export interface AuVisa {
   /** First day in effect. */
   from: IsoDate;
   /**
-   * Last day in effect, or of the travel facility for a permanent visa still
-   * held; absent = still in effect.
+   * Last day in effect, or of the travel facility for a permanent visa with
+   * none after it; absent = still in effect.
    */
   to?: IsoDate;
   /** Date this visitor visa application was made, rather than when it was granted. */
@@ -213,17 +213,25 @@ export function evaluateAustraliaTimeline(
   // replaces is held while you are still in Australia that day.
   const departsOn = (d: IsoDate) =>
     req.trips.some((trip) => trip.departed === d);
-  // The date on the last visa is not when the stay ends: a 457 or 482 is
-  // renewed, and a permanent visa stays in effect in Australia.
-  const card = cardToRenew(
-    req.visas,
-    answerDate,
-    ({ subclass }) => TRT_VISAS.has(subclass) || PERMANENT.has(subclass),
-  );
   // Migration Act s82(2)–(3): a later substantive visa ends a substantive
   // visa, and any later visa ends a bridging visa (visas starting the same
   // day are taken in the order entered).
   const sorted = [...req.visas].sort((a, b) => (a.from < b.from ? -1 : 1));
+  // The date on the last visa is not when the stay ends: a 457 or 482 is
+  // renewed, and a permanent visa stays in effect in Australia. For a
+  // permanent visa with none after it, the date may also have passed.
+  const latest = sorted.at(-1);
+  const passed =
+    latest?.to && latest.to < answerDate && PERMANENT.has(latest.subclass)
+      ? latest.to
+      : undefined;
+  const card = passed
+    ? latest
+    : cardToRenew(
+        req.visas,
+        answerDate,
+        ({ subclass }) => TRT_VISAS.has(subclass) || PERMANENT.has(subclass),
+      );
   const visas = sorted.map((x, n) => {
     const next = sorted
       .slice(n + 1)
@@ -388,7 +396,13 @@ export function evaluateAustraliaTimeline(
     ? L(
         `永久签证的旅行便利到期（${travelUntil}）不影响在澳大利亚境内的永久居民身份，之后仍按持有这份签证推算；到期时在境外，或到期后离境的，按签证从那时起终止（s82(5)–(6)），除非另填了新的永久签证。`,
         ` The end of your permanent visa’s travel facility (${travelUntil}) does not affect your permanent resident status in Australia, so the visa is taken as still held after it. If you are outside Australia then, or leave after it, the visa is taken to end at that point (s82(5)–(6)) unless you entered a new permanent visa.`,
-      )
+      ) +
+      (passed
+        ? L(
+            '签证已被取消或已放弃的不适用。',
+            ' This does not apply if the visa was cancelled or given up.',
+          )
+        : '')
     : '';
 
   const pathways: AuPathway[] = [];
@@ -1227,16 +1241,26 @@ export function evaluateAustraliaTimeline(
 
   return {
     result: { policyAsOf: au.asOf, pathways },
-    /** `entered`: a lodgement day that was entered assumes no renewal. */
-    holdsSubstantiveVisaOn: (date: IsoDate, entered = false) =>
-      visas.some((visa) => {
+    /**
+     * `entered`: a lodgement day that was entered assumes no renewal. Unknown
+     * after a cancellation (`cancelled`) that may be of the permanent visa
+     * taken as held past its date.
+     */
+    holdsSubstantiveVisaOn: (
+      date: IsoDate,
+      entered: boolean,
+      cancelled: boolean,
+    ) => {
+      const holds = visas.some((visa) => {
         const to = (entered && visa.expiry) || visa.to;
         return (
           !BRIDGING.has(visa.subclass) &&
           visa.from <= date &&
           (!to || date <= to)
         );
-      }),
+      });
+      return holds && cancelled && passed && date > passed ? undefined : holds;
+    },
     citizenshipResidence: {
       atApplication: permanentAtApplication,
       previousYear:
