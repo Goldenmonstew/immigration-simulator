@@ -4268,7 +4268,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-820 RNP art. 40-B, pp27–28 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=27",
   "SRC-820 RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=5",
   "SRC-820 RNP arts. 14, 25, 25-A, 25-B, 25-C, 56, pp4–5, 10–12, 20–21, 24–26 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=4",
-  "SRC-820 RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A, pp7, 12–13, 17, 26, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=7",
+  "SRC-820 RNP arts. 19(2), 25(15), 27(2)–(3), 27-A(1), 37(1), (9), 42-A, pp7, 12–13, 17, 26, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=7",
   "SRC-820 RNP arts. 20-A(3)(f), 27(2)(b), pp8, 12 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=8",
   "SRC-820 RNP arts. 20-A, 36(1), pp8, 17 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=8",
   "SRC-820 RNP arts. 25(6), 25-A(5), pp11, 24 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=11",
@@ -4278,8 +4278,10 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-844 Decreto da AR 124/XVII art. 383, p. 164 → https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164",
   "SRC-845 Título de residência digital → https://aima.gov.pt/pt/noticias/aima-reforca-transformacao-digital-com-novos-servicos-para-cidadaos-estrangeiros",
   "SRC-848 Títulos de Residência, pergunta 1, p1 → https://aima.gov.pt/media/pages/documents/15677172d6-1738878548/titulos-de-residencia.pdf#page=1",
-  "SRC-848 Títulos de Residência, pergunta 7, p3 → https://aima.gov.pt/media/pages/documents/15677172d6-1738878548/titulos-de-residencia.pdf#page=3",
   "SRC-853 DL 41-A/2024 art. 2 (DL 10-A/2020 art. 16(8)), p2 → https://files.diariodarepublica.pt/1s/2024/06/12401/0000200007.pdf#page=2",
+  "SRC-857 first paragraph → https://www.presidencia.pt/atualidade/toda-a-atualidade/2026/12/presidente-da-republica-promulga-lei-do-orcamento-do-estado-para-2027-e-requer-a-fiscalizacao-sucessiva-de-normas-ao-tribunal-constitucional/",
+  "SRC-858 Pedidos exclusivamente online, sem apresentação presencial → https://aima.gov.pt/pt/noticias/aima-disponibiliza-novo-servico-exclusivamente-online-para-pedidos-de-certidao-de-contagem-do-tempo-de-residencia",
+  "SRC-858 certidao.aima.gov.pt → https://certidao.aima.gov.pt/",
 ]
 `;
 

@@ -3407,3 +3407,11 @@
 | 4354 | 小镇存档内容读不了时，改在这个角色的卡片上提示"上次的存档无法读取，不能继续；重新开始会覆盖它"，不再当成存储不可用；这时选人页底部也不写"已保存在此浏览器"。只有 `localStorage` 读不出、写不进才算不可用。点"继续上次"后发现有不认识的事件时同样处理。行为不变：读不了的存档留着，用这个角色重新开始才覆盖，玩别的角色不动它。12 国共用 | `apps/web/app/game-shell/{session.ts,game-client.tsx,character-select.tsx}`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{game-character-loading,game-page}.test.tsx`、`PROGRESS.md` |
 | 4355 | 同一检查项里 `srcId` 与 `locator` 都相同的来源只列一次。各国基线 421 份请求、13,375 个检查项里有 137 处重复：葡萄牙 74、英国 31、新西兰 21、德国 7、日本 4，其余 7 国没有。网页与状态机原来没有共用的一处，去重放进两边都用的 `lib/source-link.ts`（`uniqueSources`），结果页、政策页与七个状态机都经过它，12 国一起生效；引擎不动，基线零差异 | `apps/web/lib/{source-link,australia-machine,canada-machine,germany-machine,ireland-machine,japan-machine,new-zealand-machine,united-states-machine}.ts`、`apps/web/components/{result-view,policy-page}.tsx`、`apps/web/test/{country-views.test.tsx,source-page-links.test.ts}`、`docs/questionnaire-machine.md`、`PROGRESS.md` |
 | 4356 | 任务 276 报告（11 国按钮叫法对照、两处损坏内容的提示与现有行为、各国重复来源的计数、随机问卷新旧对照） | `docs/tasks/reports/276-leftovers.md`、`PROGRESS.md` |
+
+## 2026-12-26 任务 279
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4410 | 葡萄牙居留年限证明的办理方式改过来：AIMA 2026-12-22 公告改为只在网上申请，办事处不再受理（新登记 SRC-858，取代 SRC-848 第 7 问）。永久居留、欧盟长期居民、入籍三项年限的说明，由"可以在 AIMA 办事处申请"改为"只能在葡萄牙境内上网申请：certidao.aima.gov.pt"；新条例下入籍的材料一项（PT-A11）写上这份证明怎样申请、哪些人不用自己交（登记处能以电子方式取得的，art. 37(9)）、欧盟公民可以用其他材料（art. 25(15)）。PD-145 的引用同步改。结论与日期不变 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/src/portugal.ts`、`portugal-full-nationality.ts`、`packages/policy-data/src/index.ts`、`apps/web/lib/portugal-policy-rules.ts`、`source-pages.ts`、`sources.ts`、测试、`docs/{SOURCES,pending-details}.md` |
+| 4411 | 葡萄牙 2027 年预算法的进度更新：总统 2026-12-23 宣布签署（新登记 SRC-857），公报读到 2026-12-24 的 n.º 248 还没有刊出。投资方式的说明、问卷提示、政策页和参数表由"还没有签署公布"改为写明宣布签署日和查公报的日期（参数 `ariApprovedReform.signingAnnouncedOn`、`gazetteCheckedOn`，不再借用全国的核对日）。现行条件与结论不变（PD-584） | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/src/portugal-full-investment.ts`、`apps/web/lib/portugal-policy.ts`、`apps/web/app/portugal/simulate/evidence-fields.tsx`、`apps/web/i18n/countries/portugal-{form,module}.ts`、测试、`docs/{SOURCES,pending-details,versioning}.md` |
+| 4412 | 任务 279 报告 | `docs/tasks/reports/279-pt-notices.md`、`PROGRESS.md` |

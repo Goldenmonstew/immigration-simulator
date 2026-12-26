@@ -19,6 +19,20 @@ export const portugalFamilyRefugeeSource: SourceRef = {
   url: 'https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf',
 };
 
+// AIMA's certificate of the years of residence: requested only on its online
+// platform, which opens only from within Portugal.
+export const portugalTimeCertificateSources: SourceRef[] = [
+  {
+    srcId: 'SRC-858',
+    locator: 'Pedidos exclusivamente online, sem apresentação presencial',
+  },
+  {
+    srcId: 'SRC-858',
+    locator: 'certidao.aima.gov.pt',
+    url: 'https://certidao.aima.gov.pt/',
+  },
+];
+
 export const portugal2026_11 = {
   asOf: '2026-11-22',
   values: {
@@ -521,13 +535,16 @@ export const portugalFull2026_11 = {
     ),
     // The State Budget for 2027 (Decreto da Assembleia da República n.º
     // 124/XVII) changes these options for applications filed after the date
-    // below. Parliament has passed it, but it is not law until it is
-    // promulgated and published (PD-584). The jobs and company options, the
+    // below. Parliament has passed it and the President has announced signing
+    // it, but it is not law until it is published in the gazette, which it was
+    // not by gazetteCheckedOn (PD-584). The jobs and company options, the
     // culture and fund amounts and the low-density reduction stay as above;
     // that reduction does not cover the new social facilities option.
     ariApprovedReform: {
       value: {
         approvedOn: '2026-11-24',
+        signingAnnouncedOn: '2026-12-23',
+        gazetteCheckedOn: '2026-12-26',
         filedAfter: '2027-05-01',
         researchEur: 250_000,
         fundPortugalShare: 0.7,
@@ -545,6 +562,7 @@ export const portugalFull2026_11 = {
           locator: 'Decreto da AR 124/XVII art. 383, p. 164',
           url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
         },
+        { srcId: 'SRC-857', locator: 'first paragraph' },
       ],
     },
     ariHistoricalInvestment: input(

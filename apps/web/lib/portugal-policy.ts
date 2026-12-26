@@ -26,7 +26,8 @@ const figures = Object.entries({
   residenceRightMonths: String(time.residenceRightMonths.value),
   receiptDays: String(full.renewalReceiptDays.value),
   ariFiledAfter: reform.filedAfter,
-  ariCheckedOn: portugalFull2026_11.asOf,
+  ariSignedOn: reform.signingAnnouncedOn,
+  ariCheckedOn: reform.gazetteCheckedOn,
   researchNow: eur(full.ariResearchEur.value),
   researchThen: eur(reform.researchEur),
   researchThenLow: eur(
@@ -159,6 +160,8 @@ const fields: Record<string, Record<string, Field>> = {
   },
   ariApprovedReform: {
     approvedOn: ['pt.param.approvedOn'],
+    signingAnnouncedOn: ['pt.param.signingAnnouncedOn'],
+    gazetteCheckedOn: ['pt.param.gazetteCheckedOn'],
     filedAfter: ['pt.param.filedAfter'],
     researchEur: ['pt.param.researchMinimum', 'eur'],
     fundPortugalShare: ['pt.param.fundIncreaseShare', 'share'],

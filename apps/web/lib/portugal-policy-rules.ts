@@ -3,6 +3,7 @@ import {
   portugal2026_11,
   portugalFamilyRefugeeSource,
   portugalFull2026_11,
+  portugalTimeCertificateSources,
 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ptConditionTitles } from '../i18n/countries/portugal-module';
@@ -19,7 +20,7 @@ const familyRenewalSources = [
 // DL 234/2026 amends the nationality regulation (RNP).
 const amendment = (locator: string) => src('SRC-820', locator);
 const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
-// The 2027 budget passed by parliament, not yet law.
+// The 2027 budget passed by parliament, not yet published.
 const approvedReform = portugalFull2026_11.values.ariApprovedReform.sources;
 const pendingRenewal =
   portugalFull2026_11.values.pendingRenewalCardFrom.sources;
@@ -31,7 +32,7 @@ const lapsedCard = [
     ...portugal2026_11.values.residenceRightExtendedUntil.sources,
     ...pendingRenewal,
   ]),
-  src('SRC-848', 'Títulos de Residência, pergunta 7, p3'),
+  ...portugalTimeCertificateSources,
 ];
 const visaEnded = portugal2026_11.values.visaAcceptedUntil.sources;
 function rule(
@@ -187,8 +188,9 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-470', 'arts. 18–19, 25, 27, 37, 44'),
       amendment(
-        'RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A, pp7, 12–13, 17, 26, 29–30',
+        'RNP arts. 19(2), 25(15), 27(2)–(3), 27-A(1), 37(1), (9), 42-A, pp7, 12–13, 17, 26, 29–30',
       ),
+      ...portugalTimeCertificateSources,
       src('SRC-485', 'art. 26'),
       src('SRC-120', 'art. 6(11)–(12)'),
     ],

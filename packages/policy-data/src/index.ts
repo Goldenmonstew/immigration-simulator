@@ -75,6 +75,7 @@ export {
   portugal2026_11,
   portugalFull2026_11,
   portugalFamilyRefugeeSource,
+  portugalTimeCertificateSources,
 } from './parameters/portugal-2026-11';
 export {
   japan2026_11,

@@ -1,3 +1,4 @@
+import { portugalTimeCertificateSources } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears } from './dates';
 import {
   all,
@@ -646,8 +647,9 @@ export function naturalisation(
           ? []
           : [
               amendment(
-                'RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A, pp7, 12–13, 17, 26, 29–30',
+                'RNP arts. 19(2), 25(15), 27(2)–(3), 27-A(1), 37(1), (9), 42-A, pp7, 12–13, 17, 26, 29–30',
               ),
+              ...portugalTimeCertificateSources,
             ]),
         src('SRC-485', 'art. 26'),
         newLaw('art. 6(11)–(12)'),
@@ -657,8 +659,8 @@ export function naturalisation(
         ? []
         : explain(
             L(
-              '除出生登记与刑事记录外，还须有效身份证件和外国国籍证明（或无国籍认定），并采集面部图像、指纹和身高。合法居留年限由 AIMA 证明（国籍条例第 19(2)、27-A(1)、37(1)、42-A 条）。材料不齐的会被直接驳回，驳回前会先听取你的意见（第 27(2)–(3) 条）。',
-              'Besides birth and criminal records you need a valid identity document and proof of your foreign nationality (or stateless recognition), and your facial image, fingerprints and height are recorded. AIMA certifies the years of legal residence (regulation, articles 19(2), 27-A(1), 37(1), 42-A). An incomplete application is rejected outright, after you have had a chance to respond (article 27(2)–(3)).',
+              '除出生登记与刑事记录外，还须有效身份证件和外国国籍证明（或无国籍认定），并采集面部图像、指纹和身高。合法居留年限由 AIMA 出具证明，只能在葡萄牙境内上网申请（certidao.aima.gov.pt）。登记处凭你提供的资料能以电子方式取得的文件，不用自己交；欧盟公民也可以用其他材料证明合法居留（国籍条例第 19(2)、25(15)、27-A(1)、37(1)、(9)、42-A 条）。材料不齐的会被直接驳回，驳回前会先听取你的意见（第 27(2)–(3) 条）。',
+              'Besides birth and criminal records you need a valid identity document and proof of your foreign nationality (or stateless recognition), and your facial image, fingerprints and height are recorded. AIMA certifies the years of legal residence; its certificate can only be requested online, from within Portugal, at certidao.aima.gov.pt. You need not hand in a document the registry can obtain electronically from the details you give, and EU citizens can also prove legal residence with other documents (regulation, articles 19(2), 25(15), 27-A(1), 37(1), (9), 42-A). An incomplete application is rejected outright, after you have had a chance to respond (article 27(2)–(3)).',
             ),
           )),
     ),
