@@ -1477,7 +1477,7 @@ test('what bars a date is titled as a condition, as on the policy page', () => {
     ],
     'PT-A-STATELESS': ['已获无国籍人认定', 'Recognised as stateless'],
     'PT-A07': [
-      '重罪判刑没有达到国籍法门槛',
+      '重罪刑期没有超过国籍法上限',
       'No conviction that reaches the nationality law’s threshold',
     ],
     'PT-A08': [

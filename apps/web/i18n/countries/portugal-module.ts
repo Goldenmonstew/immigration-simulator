@@ -24,7 +24,7 @@ export const ptConditionTitles = {
     'Solemn declaration on democratic rule of law',
   ],
   'PT-A07': [
-    '重罪判刑没有达到国籍法门槛',
+    '重罪刑期没有超过国籍法上限',
     'No conviction that reaches the nationality law’s threshold',
   ],
   'PT-A08': [

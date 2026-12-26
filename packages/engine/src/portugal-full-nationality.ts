@@ -34,7 +34,7 @@ const transition = p.nationalityRegulationFrom.sources;
 
 // The titles naturalisation and nationality by partnership share.
 const seriousConviction = [
-  '重罪判刑没有达到国籍法门槛',
+  '重罪刑期没有超过国籍法上限',
   'No conviction that reaches the nationality law’s threshold',
 ] as const;
 const securityThreat = [
@@ -881,8 +881,8 @@ export function naturalisation(
                 [],
                 adult === false
                   ? L(
-                      `${adultOn} 满 ${p.adulthood.value} 岁，从那天起才能递交。`,
-                      `You turn ${p.adulthood.value} on ${adultOn} and can apply from that day.`,
+                      `${adultOn} 满 ${p.adulthood.value} 岁，在那之前不能递交。`,
+                      `You turn ${p.adulthood.value} on ${adultOn}; you cannot apply before then.`,
                     )
                   : undefined,
               ),

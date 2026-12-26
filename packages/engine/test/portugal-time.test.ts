@@ -808,7 +808,7 @@ test('a child is told the day from which age allows naturalisation', () => {
   expect(time(A, request)).toEqual(['FUTURE', '2036-06-16']);
   expect(check(A, 'PT-A01', request)).toMatchObject({
     status: 'NOT_MET',
-    explanation: '2036-06-16 满 18 岁，从那天起才能递交。',
+    explanation: '2036-06-16 满 18 岁，在那之前不能递交。',
   });
 });
 
