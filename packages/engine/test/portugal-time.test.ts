@@ -214,10 +214,13 @@ describe('the date time alone gives, with nothing else answered', () => {
       permits: [card('temporary', '2015-01-01', '2028-12-31')],
     };
     for (const id of [A, B, C]) expect(time(id, request), id).toEqual(met);
-    // By the permits alone the years are there, whatever the trip means.
+    // By the permits alone the years are there; what the trip does to them is
+    // for the registry to say (PD-144).
     const away = { ...request, trips: [trip('2024-02-01', '2024-03-01')] };
-    expect(time(A, away)).toEqual(met);
+    expect(time(A, away)).toEqual(['UNKNOWN', undefined]);
+    expect(check(A, 'PT-A02', away)?.status).toBe('UNKNOWN');
     expect(pathway(A, away).status).toBe('UNKNOWN');
+    for (const id of [B, C]) expect(time(id, away), id).toEqual(met);
   });
 
   test('never met, or only if the months after a card count: nothing', () => {

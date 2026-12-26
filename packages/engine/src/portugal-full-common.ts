@@ -403,7 +403,8 @@ export function fullContext(req: PtFullRequest) {
       ...(options.notes ?? []),
     ];
     // What time alone gives while other requirements are open or not met:
-    // nothing when the time result fails, or is open without a sure date.
+    // nothing when the time result fails, or is open without a sure date. On
+    // that date itself, what the law leaves open is open still.
     const timeKnown = timing
       ? timing.status === 'MET' || !!timed
       : waits.length > 0;
@@ -412,7 +413,12 @@ export function fullContext(req: PtFullRequest) {
         ? {}
         : earliestDate && earliestDate > at
           ? { timeStatus: 'FUTURE' as const, timeEarliestDate: earliestDate }
-          : { timeStatus: 'MET' as const };
+          : {
+              timeStatus:
+                timing?.status === 'UNKNOWN'
+                  ? ('UNKNOWN' as const)
+                  : ('MET' as const),
+            };
     const pendingDetails = [
       ...new Set([
         ...(options.pilot?.pendingDetails ?? []),

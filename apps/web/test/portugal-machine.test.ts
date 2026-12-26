@@ -1139,6 +1139,21 @@ test.each<
   },
 );
 
+test('with a trip and the years there by the permits, time is open and has no date', () => {
+  const permits: Permit[] = [['temporary', '2015-01-01', '2028-12-31']];
+  const draft = (...trips: Trip[]) =>
+    filled(naturalisation, ...history(permits, trips));
+  for (const [trips, timeStatus] of [
+    [[], 'MET'],
+    [[['2024-02-01', '2024-03-01']], 'UNKNOWN'],
+  ] satisfies [Trip[], string][])
+    expect(pathwayOf(draft(...trips), 'PT-NATURALISATION')).toMatchObject({
+      status: 'UNKNOWN',
+      timeStatus,
+      dates: [],
+    });
+});
+
 test('the golden visa template gives both ends of the renewal window, shown only', () => {
   const window = (from: string, to: string, locale: Locale = 'en') => [
     {
