@@ -8,10 +8,7 @@ export const ptConditionTitles = {
   ],
   'PT-A01': ['成年', 'Adult status'],
   'PT-A02': ['合法居留时间', 'Qualifying legal residence'],
-  'PT-A02-TITLE': [
-    '居留许可有效、没有被注销',
-    'Residence permit valid and not cancelled',
-  ],
+  'PT-A02-TITLE': ['居留许可没有被注销', 'Residence permit not cancelled'],
   'PT-A02-CURRENT-ALTERNATIVE': [
     '按现行法重新递交的居留时间（备选）',
     'Residence time for a new application under the current law (alternative)',
@@ -27,8 +24,8 @@ export const ptConditionTitles = {
     'Solemn declaration on democratic rule of law',
   ],
   'PT-A07': [
-    '没有国籍法列明的重罪判刑',
-    'No conviction for a serious offence listed in the nationality law',
+    '重罪判刑没有达到国籍法门槛',
+    'No conviction that reaches the nationality law’s threshold',
   ],
   'PT-A08': [
     '不构成国家安全或国防威胁',
@@ -67,10 +64,7 @@ export const ptConditionTitles = {
     '临时许可期间的出境与注销风险',
     'Absences during temporary permits and cancellation risk',
   ],
-  'PT-B01-TITLE': [
-    '居留许可有效、没有被注销',
-    'Residence permit valid and not cancelled',
-  ],
+  'PT-B01-TITLE': ['居留许可没有被注销', 'Residence permit not cancelled'],
   'PT-B02': [
     '近年在葡刑期没有超过上限',
     'Recent prison sentences in Portugal within the limit',
@@ -107,10 +101,7 @@ export const ptConditionTitles = {
     '申请时属于合资格的第三国居留类别',
     'Qualifying third-country residence category on application',
   ],
-  'PT-C01-TITLE': [
-    '居留许可有效、没有被注销',
-    'Residence permit valid and not cancelled',
-  ],
+  'PT-C01-TITLE': ['居留许可没有被注销', 'Residence permit not cancelled'],
   'PT-C01-SINGLE-ABSENCE': ['单次出境时长', 'Length of each absence'],
   'PT-C01-TOTAL-ABSENCE': ['出境合计时长', 'Total time abroad'],
   'PT-C02': [

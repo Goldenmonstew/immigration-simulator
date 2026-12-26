@@ -744,6 +744,74 @@ test('convictions over the limit fail, whatever else is not answered', () => {
   ).toBe('MET');
 });
 
+test('a total over the limit fails likewise, beside an empty list as well', () => {
+  type Sentence = NonNullable<
+    NonNullable<PtFullRequest['residence']>['criminalSentence']
+  >;
+  const status = (id: string, rule: string, criminalSentence: Sentence) =>
+    check(id, rule, { permits: twoCards, residence: { criminalSentence } })
+      ?.status;
+  const dated = { permanentWindowVerified: true };
+  for (const list of [{}, { convictions: [] }]) {
+    const over = { totalYears: 3, ...list };
+    expect(status(E, 'PT-E05', over)).toBe('NOT_MET');
+    expect(status(B, 'PT-B02', { ...over, ...dated })).toBe('NOT_MET');
+    // Undated, it may be of sentences the five years no longer reach.
+    expect(status(B, 'PT-B02', { ...over, scope: 'complete' })).toBe('UNKNOWN');
+    const within = { totalYears: 1, ...list, ...dated };
+    expect(status(B, 'PT-B02', within)).toBe('UNKNOWN');
+    expect(status(B, 'PT-B02', { ...within, scope: 'complete' })).toBe('MET');
+  }
+  const complete = { scope: 'complete', ...dated } as const;
+  expect(status(B, 'PT-B02', complete)).toBe('UNKNOWN');
+  expect(status(B, 'PT-B02', { ...complete, convictions: [] })).toBe('MET');
+});
+
+test.each(['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+  'an ordinary renewal is in time when %s shows it',
+  (key) => {
+    // The card ends on 2027-02-28, so its period ends on 2027-01-29.
+    const status = (date: string) =>
+      check(E, 'PT-E01', {
+        simulationDate: '2027-02-10',
+        permits: [card('temporary', '2024-03-01', '2027-02-28')],
+        renewal: { residencePermitCancelled: false, [key]: date },
+      })?.status;
+    expect(status('2027-01-15')).toBe('MET');
+    expect(status('2027-01-29')).toBe('MET');
+    expect(status('2027-01-30')).toBe('UNKNOWN');
+  },
+);
+
+test('time is met for a free-movement right only while it is kept', () => {
+  const absent = (...absences: PtTrip[]) => {
+    const path = pathway('PT-FREE-MOVEMENT-PERMANENT', {
+      route: 'eu',
+      freeMovement: { permanentRightAcquiredOn: '2018-01-01', absences },
+    });
+    const kept = path.checks.find((item) => item.id === 'PT-F02-RETENTION');
+    return [kept?.status, path.timeStatus];
+  };
+  expect(absent()).toEqual(['MET', 'MET']);
+  expect(absent(trip('2022-01-01', '2024-01-01'))).toEqual(['MET', 'MET']);
+  expect(absent(trip('2022-01-01', '2025-01-01'))).toEqual([
+    'NOT_MET',
+    undefined,
+  ]);
+});
+
+test('a child is told the day from which age allows naturalisation', () => {
+  const request = {
+    birthDate: '2018-06-16',
+    permits: [card('temporary', '2025-08-27', '2027-08-26')],
+  };
+  expect(time(A, request)).toEqual(['FUTURE', '2036-06-16']);
+  expect(check(A, 'PT-A01', request)).toMatchObject({
+    status: 'NOT_MET',
+    explanation: '2036-06-16 满 18 岁，从那天起才能递交。',
+  });
+});
+
 test('nationality needs a permit that has not been cancelled', () => {
   const title = (request: Partial<PtFullRequest>) =>
     check(A, 'PT-A02-TITLE', { permits: twoCards, ...request });

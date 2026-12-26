@@ -327,15 +327,15 @@ export function fullContext(req: PtFullRequest) {
     };
   };
 
-  /** The permit an application rests on is valid: neither answer says otherwise. */
+  /** The permit an application rests on has not been cancelled, by either answer. */
   const titleCheck = (id: string, sources: SourceRef[]) =>
     check(
       id,
       !permitCancelled(req) && req.residence?.statusCancellation
         ? reviewed(req.residence.statusCancellation)
         : permitKept(req),
-      '居留许可有效、没有被注销',
-      'Residence permit valid and not cancelled',
+      '居留许可没有被注销',
+      'Residence permit not cancelled',
       sources,
       ['PD-146'],
     );

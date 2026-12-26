@@ -760,7 +760,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'A renewal filed before {familyRenewalFrom} keeps the earlier conditions; if unanswered, the applicable version is pending.',
   'pt.hint.operation': 'If blank, it is worked out from your permits.',
   'pt.hint.investmentOperation':
-    'If blank, it is worked out from your permits: replacement with permanent residence for investment, renewal with a golden visa card, and a first application with neither. To convert to permanent residence, choose it here.',
+    'If blank, it is worked out from your permits: a replacement card if you hold permanent residence for investment, renewal if you hold a golden visa card, and a first application if you hold neither. To convert to permanent residence, choose it here.',
   'pt.hint.monthlyEligibleEur':
     'Net monthly amount after the applicable deductions.',
   'pt.hint.confirmedMonthlyMinimumEur':

@@ -475,8 +475,8 @@ export const portugalFull2026_11 = {
       'SRC-491',
       'Lei 53/2023 art. 2 (Lei 23/2007 art. 81(3), p10)',
     ),
-    blueCard: input(
-      {
+    blueCard: {
+      value: {
         from: '2023-10-29',
         euYears: 5,
         portugalYears: 2,
@@ -484,9 +484,18 @@ export const portugalFull2026_11 = {
         totalAbsenceMonths: 18,
         lossEuMonths: 24,
       },
-      'SRC-491',
-      'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
-    ),
+      sources: [
+        {
+          srcId: 'SRC-491',
+          locator:
+            'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
+        },
+        {
+          srcId: foreigners,
+          locator: 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92',
+        },
+      ],
+    },
     longTermRecoveryDecisionMonths: input(
       3,
       foreigners,

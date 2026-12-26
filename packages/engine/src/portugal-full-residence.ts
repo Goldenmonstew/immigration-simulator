@@ -261,20 +261,21 @@ export function generalRefusal(
 
 function sentencing(ctx: PtFullContext, permanent: boolean): Verdict {
   const e = ctx.req.residence?.criminalSentence;
-  const complete =
-    e?.scope === 'complete' &&
-    (!permanent || e.permanentWindowVerified === true);
+  if (!e) return undefined;
+  const dated = !permanent || e.permanentWindowVerified === true;
   const maximum = permanent
     ? p.permanentPrisonYears.value
     : p.renewalPrisonYears.value;
-  if (!e?.convictions)
-    return complete
-      ? compare(e.totalYears, (years) => years <= maximum)
-      : undefined;
   const from = addYears(ctx.at, -p.permanentCrimeWindowYears.value);
   let total = 0;
-  let unresolved = false;
-  for (const conviction of e.convictions) {
+  let open = e.scope !== 'complete' || !dated;
+  // A total stands beside a list confirmed as empty, and says nothing about
+  // the permanent route until its dates have been checked.
+  if (!e.convictions?.length) {
+    if (e.totalYears === undefined) open ||= !e.convictions;
+    else if (dated) total = e.totalYears;
+  }
+  for (const conviction of e.convictions ?? []) {
     if (conviction.date > ctx.at || (permanent && conviction.date < from))
       continue;
     if (conviction.fallsUnderPortugueseRule === false) continue;
@@ -284,14 +285,14 @@ function sentencing(ctx: PtFullContext, permanent: boolean): Verdict {
       (conviction.suspended &&
         conviction.expresslyCountedSuspendedOffence !== true)
     ) {
-      unresolved = true;
+      open = true;
     } else {
       total += conviction.years;
     }
   }
-  // Convictions over the limit are enough by themselves, whatever the rest of
+  // Sentences over the limit are enough by themselves, whatever the rest of
   // the record holds. To be within it, the record has to be known in full.
-  return total > maximum ? false : !complete || unresolved ? undefined : true;
+  return total > maximum ? false : open ? undefined : true;
 }
 
 export function aimaFees(
@@ -1042,17 +1043,20 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const { req, at, L, check, pathway } = ctx;
   const e = req.renewal;
   const r = req.residence;
-  const date = e?.filedOn ?? at;
   const card = req.permits
     .filter(
       (card) =>
         (card.kind === 'temporary' || card.kind === 'study') &&
-        card.from <= date,
+        card.from <= (e?.filedOn ?? at),
     )
     .sort((a, b) => b.from.localeCompare(a.from))[0];
   const end = card && ptCardEnd(card, at);
   const opens = end && addDays(end, -time.renewalWindowDays.value);
   const deadline = end && addDays(end, -time.renewalDeadlineDays.value);
+  // Without the filing date, a receipt or payment proof can show it was in time.
+  const filedInTime =
+    opens && deadline ? ptFiledInTime(e, opens, deadline, at) : undefined;
+  const date = e?.filedOn ?? filedInTime ?? at;
   const inWindow =
     opens && deadline ? date >= opens && date <= deadline : undefined;
   const late = deadline && date > deadline;
@@ -1282,10 +1286,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       timeChecks: [window],
       notes,
       renewalWindow:
-        opens &&
-        deadline &&
-        at <= deadline &&
-        !ptFiledInTime(e, opens, deadline, at)
+        opens && deadline && at <= deadline && !filedInTime
           ? { from: opens, to: deadline }
           : undefined,
     },

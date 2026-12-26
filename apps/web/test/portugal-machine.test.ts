@@ -1458,10 +1458,7 @@ const bars: [
 test('what bars a date is titled as a condition, as on the policy page', () => {
   // The app lists these titles as the conditions not met on the date.
   const conditions: Record<string, [string, string]> = {
-    'PT-A02-TITLE': [
-      '居留许可有效、没有被注销',
-      'Residence permit valid and not cancelled',
-    ],
+    'PT-A02-TITLE': ['居留许可没有被注销', 'Residence permit not cancelled'],
     'PT-B02': [
       '近年在葡刑期没有超过上限',
       'Recent prison sentences in Portugal within the limit',
@@ -1480,8 +1477,8 @@ test('what bars a date is titled as a condition, as on the policy page', () => {
     ],
     'PT-A-STATELESS': ['已获无国籍人认定', 'Recognised as stateless'],
     'PT-A07': [
-      '没有国籍法列明的重罪判刑',
-      'No conviction for a serious offence listed in the nationality law',
+      '重罪判刑没有达到国籍法门槛',
+      'No conviction that reaches the nationality law’s threshold',
     ],
     'PT-A08': [
       '不构成国家安全或国防威胁',

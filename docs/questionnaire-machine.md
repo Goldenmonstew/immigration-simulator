@@ -946,7 +946,7 @@ App 三个模板建议的范围：
 | `PT-NATURALISATION`、`PT-PERMANENT`、`PT-EU-LONG-TERM`、`PT-PARTNER-NATIONALITY` 的申请，`PT-GOLDEN-VISA` 的首次申请与转永久 | `earliestDate`：已评估的条件在这天都满足 | `filing` | 是 |
 | 前四条的申请 | `timeEarliestDate`：只按时间条件，尚未到的日子 | `timeOnly` | 按下表核对 |
 | `PT-GOLDEN-VISA` 续期、`PT-TEMPORARY-RENEWAL` | 续期窗口两端各一条，先早后晚：最早可以递交续期（`pt.result.renewalOpens`）、最晚递交续期（`pt.result.renewalDeadline`）；`label` 单独看就分得清是哪一端，要显示出来 | `renewalWindow` | 否 |
-| `PT-FREE-MOVEMENT-PERMANENT` | `earliestDate`：永久居留权取得日；只有时间算得出来时不给日期，只给 `timeStatus` | `acquisition` | 否 |
+| `PT-FREE-MOVEMENT-PERMANENT` | `earliestDate`：永久居留权取得日；只有时间算得出来时不给日期，只给 `timeStatus`；取得后离境已使权利丧失或待确认的（`PT-F02-RETENTION`）不给 | `acquisition` | 否 |
 | 已递交仍在审的申请（`pendingApplication`、`partner.pendingApplication`），已有永久或长期居民身份的保持与换卡，投资类永居换发，不适用的路径 | 不给日期 | — | — |
 
 - **只看时间条件的日期**取现有计时结果，不另写规则。
@@ -962,7 +962,7 @@ App 三个模板建议的范围：
 | 路径 | 检查项 | 内容 | 依据 |
 |---|---|---|---|
 | `PT-PERMANENT` | `PT-B01-TITLE` | 许可已被注销 | Lei 23/2007 arts. 80(1)(a)、85（SRC-123） |
-| | `PT-B02` | 近 5 年刑期单独或合计超过 1 年。逐条填了判决的，按那一天往前数，计入的已超过就算，不看记录是否完整；只填了合计的，评估日在那一天往前数 5 年以外时不再计入 | 同法 art. 80(1)(b) |
+| | `PT-B02` | 近 5 年刑期单独或合计超过 1 年，已超过就算，不看记录是否完整。逐条填了判决的，按那一天往前数；只填了合计的（判决列表确认为空时也看合计），要已核对在葡居住期间的判决日期才算，评估日在那一天往前数 5 年以外时不再计入 | 同法 art. 80(1)(b) |
 | | `PT-B02-GENERAL` | 主管机关已认定有 SIS、判刑或 UCFE 拒绝事由 | 同法 art. 81(3)（SRC-491） |
 | `PT-EU-LONG-TERM` | `PT-C01-TITLE` | 许可已被注销 | 同法 arts. 85、126(1)(a) |
 | | `PT-C01-CATEGORY` | 学习、临时保护、季节工、派遣、外交等不能申请的类别 | 同法 art. 125(2) |

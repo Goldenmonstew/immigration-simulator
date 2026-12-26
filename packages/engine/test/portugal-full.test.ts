@@ -2236,9 +2236,7 @@ describe('D · investment residence', () => {
           language: { kind: 'none' },
         },
       }).explanation,
-    ).toContain(
-      '永久居留的条件未满足：居留许可有效、没有被注销；基础葡语证明。',
-    );
+    ).toContain('永久居留的条件未满足：居留许可没有被注销；基础葡语证明。');
     expect(
       convert({ permits: [{ kind: 'golden-visa', from: '2019-01-10' }] }),
     ).toMatchObject({

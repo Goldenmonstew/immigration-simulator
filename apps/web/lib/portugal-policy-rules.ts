@@ -431,6 +431,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-491',
         'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
       ),
+      src('SRC-123', 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92'),
       src(
         'SRC-123',
         'art. 129 n.º 9 (p102), art. 130 n.º 2 (p102), art. 131 n.º 6 (p103)',
@@ -469,6 +470,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-491',
         'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
       ),
+      src('SRC-123', 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92'),
     ],
     ['PD-389'],
   ),
@@ -564,6 +566,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-491',
         'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
       ),
+      src('SRC-123', 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92'),
       src('SRC-123', 'art. 131(4)–(5), p103'),
       src('SRC-123', 'Lei 23/2007 art. 131(4)–(5), p103'),
     ],

@@ -34,8 +34,8 @@ const transition = p.nationalityRegulationFrom.sources;
 
 // The titles naturalisation and nationality by partnership share.
 const seriousConviction = [
-  '没有国籍法列明的重罪判刑',
-  'No conviction for a serious offence listed in the nationality law',
+  '重罪判刑没有达到国籍法门槛',
+  'No conviction that reaches the nationality law’s threshold',
 ] as const;
 const securityThreat = [
   '不构成国家安全或国防威胁',
@@ -666,6 +666,7 @@ export function naturalisation(
   const reached = (age: number) =>
     compare(req.birthDate, (date) => filing >= addYears(date, age));
   const adult = reached(p.adulthood.value);
+  const adultOn = req.birthDate && addYears(req.birthDate, p.adulthood.value);
   // The amended regulation frees stateless minors from the knowledge tests and
   // the declaration, and from the other three below criminal responsibility.
   const statelessMinor = amended && stateless && adult === false;
@@ -871,10 +872,20 @@ export function naturalisation(
               ),
             ]
           : [
-              check('A01', adult, '成年', 'Adult status', [
-                newLaw('art. 6(1)(a), pp2, 9–10'),
-                ...p.adulthood.sources,
-              ]),
+              check(
+                'A01',
+                adult,
+                '成年',
+                'Adult status',
+                [newLaw('art. 6(1)(a), pp2, 9–10'), ...p.adulthood.sources],
+                [],
+                adult === false
+                  ? L(
+                      `${adultOn} 满 ${p.adulthood.value} 岁，从那天起才能递交。`,
+                      `You turn ${p.adulthood.value} on ${adultOn} and can apply from that day.`,
+                    )
+                  : undefined,
+              ),
             ]),
         ...permitHeld,
         ...(statelessMinor
@@ -925,7 +936,6 @@ export function naturalisation(
   const timing =
     old && timeChecks.length > 1 ? { status: 'NOT_MET' as const } : undefined;
   const [qualifyingTime, alternative] = timeChecks;
-  const adultOn = req.birthDate && addYears(req.birthDate, p.adulthood.value);
   const waitingForAge =
     adultOn &&
     adultOn > at &&
