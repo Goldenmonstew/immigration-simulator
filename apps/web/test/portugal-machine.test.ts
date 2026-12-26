@@ -1,0 +1,2098 @@
+import { fileURLToPath } from 'node:url';
+import { expect, test, vi } from 'vitest';
+import { reached } from '../../../packages/engine/test/import-graph';
+import { t } from '../i18n';
+import type { EditAction, Question, QuestionSection } from '../lib/machine';
+import {
+  validatePortugalStep,
+  type PortugalDraft,
+} from '../lib/portugal-draft';
+import {
+  PT_TARGETS,
+  portugalSteps,
+  ptPathwayByTarget,
+  type PortugalField,
+  type PortugalPathwayId,
+} from '../lib/portugal-fields';
+import { portugalMachine as machine } from '../lib/portugal-machine';
+import { portugalModule } from '../lib/portugal-module';
+
+const today = '2026-12-26';
+type Locale = 'zh-CN' | 'en';
+// The app's three templates.
+const permanent: PortugalPathwayId[] = ['PT-PERMANENT', 'PT-EU-LONG-TERM'];
+const goldenVisa: PortugalPathwayId[] = ['PT-GOLDEN-VISA', 'PT-PERMANENT'];
+const naturalisation: PortugalPathwayId[] = ['PT-NATURALISATION'];
+
+const create = (scope?: readonly PortugalPathwayId[]) =>
+  machine.createDraft({ today, scope });
+// An unscoped draft, as the web makes, with the same targets chosen.
+const plain = (
+  scope: readonly PortugalPathwayId[],
+  answers: Partial<PortugalDraft> = {},
+): PortugalDraft => ({
+  ...create(),
+  targets: PT_TARGETS.filter((target) =>
+    scope.includes(ptPathwayByTarget[target]),
+  ),
+  ...answers,
+});
+
+function all(sections: QuestionSection[] | Question[]): Question[] {
+  return (sections as (QuestionSection | Question)[]).flatMap(function walk(
+    item: QuestionSection | Question,
+  ): Question[] {
+    if ('questions' in item) return item.questions.flatMap(walk);
+    const inner =
+      item.type === 'group' || item.type === 'set'
+        ? item.children
+        : item.type === 'list'
+          ? item.rows
+          : [];
+    return [item, ...inner.flatMap(walk)];
+  });
+}
+const questions = (
+  draft: PortugalDraft,
+  step = draft.step,
+  locale: Locale = 'en',
+) => machine.getQuestions(draft, step, locale, today);
+const question = (draft: PortugalDraft, step: number, id: string) =>
+  all(questions(draft, step)).find((item) => item.id === id);
+const edit = (draft: PortugalDraft, ...actions: EditAction[]) =>
+  actions.reduce(
+    (next, action) => machine.applyEdit(next, action, today),
+    draft,
+  );
+const set = (
+  id: string,
+  value: string | number | string[] | null,
+): EditAction => ({ type: 'set', id, value });
+const none = (id: string): EditAction => ({
+  type: 'confirmNone',
+  id,
+  none: true,
+});
+// The questions a draft shows on a step, starred when required.
+const shown = (draft: PortugalDraft, step: number) =>
+  all(questions(draft, step)).map(({ id, required }) =>
+    required ? `${id} *` : id,
+  );
+const steps = (draft: PortugalDraft) =>
+  machine.steps(draft, 'en', today).map(({ step }) => step);
+
+// The machine runs in the iOS app's JavaScriptCore: no React, what-if,
+// browser API or other country, and no URL or structuredClone.
+test('the Portugal machine imports only its own and shared pure modules', () => {
+  const { files, packages } = reached(
+    fileURLToPath(new URL('..', import.meta.url)),
+    'lib/portugal-machine.ts',
+  );
+  expect(packages).toEqual([
+    '@uk-immigration/engine/portugal',
+    '@uk-immigration/policy-data/portugal',
+  ]);
+  expect(files).toEqual([
+    'i18n/countries/portugal-form.ts',
+    'i18n/machine.ts',
+    'lib/dates.ts',
+    'lib/machine.ts',
+    'lib/portugal-draft.ts',
+    'lib/portugal-fields.ts',
+    'lib/portugal-machine.ts',
+    'lib/portugal-rule-sets.ts',
+    'lib/source-link.ts',
+    'lib/source-pages.ts',
+    'lib/sources.ts',
+  ]);
+});
+
+// Permits and trips entered as the app does, on the second step.
+type Permit = [kind: string, from: string, to?: string];
+type Trip = [departed: string, returned: string];
+const history = (permits: Permit[], trips: Trip[] = []): EditAction[] => [
+  ...(permits.length ? [] : [none('pt-permits')]),
+  ...permits.flatMap(([kind, from, to], index): EditAction[] => [
+    { type: 'addRow', id: 'pt-permits' },
+    set(`pt-permits-${index}-kind`, kind),
+    set(`pt-permits-${index}-from`, from),
+    ...(to ? [set(`pt-permits-${index}-to`, to)] : []),
+  ]),
+  ...(trips.length ? [] : [none('pt-trips')]),
+  ...trips.flatMap(([departed, returned], index): EditAction[] => [
+    { type: 'addRow', id: 'pt-trips' },
+    set(`pt-trips-${index}-departed`, departed),
+    set(`pt-trips-${index}-returned`, returned),
+  ]),
+];
+
+// A new draft filled in through edits, each of them taken, then finished.
+function filled(
+  scope: readonly PortugalPathwayId[],
+  ...actions: EditAction[]
+): PortugalDraft {
+  let draft = create(scope);
+  for (const action of [set('pt-route', 'other'), ...actions]) {
+    const next = machine.applyEdit(draft, action, today);
+    expect(next, JSON.stringify(action)).not.toBe(draft);
+    draft = next;
+  }
+  return finished(draft);
+}
+function finished(draft: PortugalDraft) {
+  let next = { ...draft, step: 0 };
+  for (let turn = 0; turn < 10; turn++) {
+    const { draft: moved, errors, done } = machine.advance(next, 'en', today);
+    expect(errors).toEqual({});
+    if (done) return moved;
+    next = moved;
+  }
+  throw new Error('not finished');
+}
+const run = (draft: PortugalDraft, locale: Locale = 'en') =>
+  machine.run(draft, locale, today);
+const pathwayOf = (draft: PortugalDraft, id: PortugalPathwayId) =>
+  run(draft).columns[0].pathways.find((item) => item.id === id)!;
+const datesOf = (draft: PortugalDraft, id: PortugalPathwayId) =>
+  pathwayOf(draft, id).dates;
+const checkOf = (draft: PortugalDraft, id: PortugalPathwayId, check: string) =>
+  pathwayOf(draft, id).checks.find((item) => item.id === check);
+
+const twoCards: Permit[] = [
+  ['temporary', '2024-03-01', '2026-02-28'],
+  ['temporary', '2026-03-01', '2029-02-28'],
+];
+const goldenCards: Permit[] = [
+  ['golden-visa', '2023-06-15', '2025-06-14'],
+  ['golden-visa', '2025-06-15', '2027-06-14'],
+];
+
+test('every function works without browser globals', () => {
+  for (const name of ['window', 'URL', 'URLSearchParams', 'structuredClone'])
+    vi.stubGlobal(name, undefined);
+  try {
+    const draft = filled(goldenVisa, ...history(goldenCards));
+    expect(machine.scopes('en')).toHaveLength(7);
+    expect(questions(draft, 1)).not.toHaveLength(0);
+    expect(machine.steps(draft, 'zh-CN', today)).toHaveLength(5);
+    expect(machine.validateStep(draft, 1, 'en', today)).toEqual({});
+    expect(machine.goTo(machine.resume(draft, today), 3, today).step).toBe(3);
+    expect(machine.back(draft, today).step).toBe(5);
+    expect(run(draft).columns[0].pathways[0].checks[0].sources[0].url).toMatch(
+      /^https:\/\//,
+    );
+    expect(machine.activeAnswers(draft)).toHaveProperty('goals');
+    const stored = machine.encodeStoredDraft(draft);
+    expect(machine.decodeStoredDraft(stored, today).status).toBe('intact');
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+// Answers that together open every question, the ARI procedure chosen.
+const openers: Partial<PortugalDraft>[] = [
+  { investment: { operation: 'grant' } },
+  {
+    route: 'other',
+    permits: [
+      { kind: 'temporary', from: '2020-01-10', to: '2025-08-01' },
+      { kind: 'golden-visa', from: '2026-03-10', to: '2026-11-01' },
+    ],
+    trips: [{ departed: '2025-01-10', returned: '2025-02-10' }],
+    emancipation: 'recognized',
+    nationality: {
+      statelessRecognized: true,
+      crime: { record: 'conviction' },
+    },
+    residence: {
+      criminalSentence: {
+        convictions: [{ date: '2024-01-01', years: 1, suspended: true }],
+      },
+    },
+    longTerm: {
+      operation: 'retain',
+      basis: 'blue-card',
+      blueCard: { euAbsences: [{} as never] },
+      acceptedWorkPostings: [{} as never],
+      euAbsences: [{} as never],
+    },
+    investment: {
+      operation: 'grant',
+      holder: 'family',
+      qualifyingConviction: true,
+    },
+    renewal: { purpose: 'family-reunification', servingSentence: true },
+    freeMovement: {
+      relationship: 'other-family',
+      residenceBasis: 'student',
+      absences: [{} as never],
+    },
+  },
+  {
+    simulationDate: '2027-02-01',
+    route: 'stateless',
+    permits: [{ kind: 'golden-visa', from: '2024-01-10', to: '2027-01-09' }],
+    nationality: { declaration: 'completed' },
+    longTerm: { basis: 'international-protection' },
+    investment: {
+      operation: 'renew',
+      holder: 'family',
+      filedBeforeFamilyRule: false,
+    },
+    renewal: { purpose: 'study' },
+    freeMovement: { basis: 'retained-family' },
+  },
+  {
+    route: 'eu',
+    permits: [{ kind: 'eu-long-term', from: '2020-01-01' }],
+    trips: [],
+    longTerm: { operation: 'recover', basis: 'ordinary' },
+    investment: { operation: 'convert' },
+    freeMovement: {
+      basis: 'early-family',
+      residenceBasis: 'retained-worker',
+    },
+  },
+  ...(
+    [
+      ['jobs', 'pla', 'retirement', 'marriage', today],
+      ['research', 'portuguese-school', 'retirement', 'none', '2027-02-01'],
+      ['fund', 'dual-certificate', 'cross-border', 'civil-partnership', today],
+      ['company', 'none', 'permanent-disability', 'marriage', '2027-02-01'],
+      ['legacy', 'none', 'cross-border', 'civil-partnership', '2027-02-01'],
+    ] as const
+  ).map(([kind, language, reason, partner, simulationDate]) => ({
+    simulationDate,
+    route: 'other' as const,
+    nationality: { language: { kind: language } },
+    residence: { language: { kind: language } },
+    investment: { operation: 'grant' as const, investment: { kind } },
+    freeMovement: { basis: 'early-worker' as const, earlyWorker: { reason } },
+    partner: { kind: partner },
+  })),
+];
+// Every question of the field tables, with the first row of each list.
+const tableIds = portugalSteps.flatMap(({ sections }) =>
+  sections.flatMap(({ fields, path }) => {
+    const walk = (fields: PortugalField[], prefix: string): string[] =>
+      fields.flatMap((field) => {
+        const id = `${prefix}-${field.name}`;
+        if (field.type === 'group') return [id, ...walk(field.fields, id)];
+        if (field.type === 'list')
+          return [id, ...walk(field.fields, `${id}-0`)];
+        return [id];
+      });
+    return walk(fields, ['pt', ...path].join('-'));
+  }),
+);
+const scopes: PortugalPathwayId[][] = [
+  ...PT_TARGETS.map((target) => [ptPathwayByTarget[target]]),
+  permanent,
+  goldenVisa,
+];
+
+test('a scope is some of the seven pathways, asked as an unscoped draft for the same routes', () => {
+  for (const scope of [
+    [],
+    ['PT-MADE-UP'],
+    ['PT-PERMANENT', 'PT-PERMANENT'],
+    ['PT-PERMANENT', 'permanent'],
+  ] as never[])
+    expect(() => create(scope), JSON.stringify(scope)).toThrow();
+  expect(machine.scopes('zh-CN')).toEqual(
+    PT_TARGETS.map((target) => ({
+      id: ptPathwayByTarget[target],
+      label: t(`pt.target.${target}`),
+    })),
+  );
+  // Kept in questionnaire order, whatever the order given.
+  expect(create(['PT-GOLDEN-VISA', 'PT-PERMANENT'])).toEqual({
+    version: 1,
+    step: 0,
+    completed: false,
+    simulationDate: today,
+    targets: ['permanent', 'investment'],
+    scope: ['PT-PERMANENT', 'PT-GOLDEN-VISA'],
+    nationality: {},
+    residence: {},
+    longTerm: {},
+    investment: {},
+    renewal: {},
+    freeMovement: {},
+    partner: {},
+  });
+  expect(create()).not.toHaveProperty('scope');
+  expect(steps(create(permanent))).toEqual([0, 1, 3, 4]);
+  expect(steps(create(goldenVisa))).toEqual([0, 1, 3, 5]);
+  expect(steps(create(naturalisation))).toEqual([0, 1, 2]);
+
+  const asked = new Set<string>();
+  for (const scope of scopes)
+    openers.forEach((answers, index) => {
+      const scoped = { ...create(scope), ...answers };
+      const web = plain(scope, answers);
+      const name = `${scope} ${index}`;
+      expect(steps(scoped), name).toEqual(steps(web));
+      for (const step of steps(web)) {
+        const expected = shown(web, step);
+        expected.forEach((id) => asked.add(id.replace(/ \*$/, '')));
+        // Without the question about the routes, and with a procedure that
+        // can be left blank.
+        expect(shown(scoped, step), `${name} step ${step}`).toEqual(
+          expected
+            .filter((id) => id !== 'pt-targets *')
+            .map((id) =>
+              id === 'pt-investment-operation *'
+                ? 'pt-investment-operation'
+                : id,
+            ),
+        );
+      }
+    });
+  // These drafts bring up every question there is.
+  expect(tableIds.filter((id) => !asked.has(id))).toEqual([]);
+
+  // Without the question, the routes cannot change.
+  const scoped = create(permanent);
+  expect(edit(scoped, set('pt-targets', ['partner']))).toBe(scoped);
+  expect(edit(create(), set('pt-targets', ['partner']))).toEqual({
+    ...create(),
+    targets: ['partner'],
+  });
+});
+
+test('a scoped draft may leave the ARI procedure blank, and its cards then decide the questions', () => {
+  const investment: PortugalPathwayId[] = ['PT-GOLDEN-VISA'];
+  const sections = (draft: PortugalDraft, step: number) =>
+    questions(draft, step).map(({ id }) => id);
+  for (const [permits, operation, asked] of [
+    [
+      [],
+      'grant',
+      [
+        'invProcedure',
+        'invEntry',
+        'invReview',
+        'invDocuments',
+        'invInvestment',
+      ],
+    ],
+    // Not started by the assessment date.
+    [
+      [{ kind: 'golden-visa', from: '2027-01-10' }],
+      'grant',
+      [
+        'invProcedure',
+        'invEntry',
+        'invReview',
+        'invDocuments',
+        'invInvestment',
+      ],
+    ],
+    [
+      [{ kind: 'golden-visa', from: '2025-06-15', to: '2026-11-14' }],
+      'renew',
+      ['invProcedure', 'invDocuments', 'invInvestment', 'invRenewal'],
+    ],
+    [
+      [{ kind: 'ari-permanent', from: '2025-06-15' }],
+      'replace-permanent',
+      ['invProcedure', 'invPermanent'],
+    ],
+  ] as const) {
+    const answers = {
+      route: 'other' as const,
+      permits: [...permits],
+      trips: [],
+    };
+    const blank: PortugalDraft = { ...create(investment), ...answers };
+    const chosen = plain(investment, { ...answers, investment: { operation } });
+    expect(sections(blank, 5), operation).toEqual(asked);
+    expect(steps(blank), operation).toEqual(steps(chosen));
+    expect(steps(blank).includes(6), operation).toBe(operation === 'renew');
+    for (const step of steps(blank).filter((item) => item >= 5))
+      expect(shown(blank, step), `${operation} ${step}`).toEqual(
+        shown(chosen, step)
+          // The history step still asks for a lapsed card's receipt, as the
+          // procedure can become a conversion.
+          .filter((id) => step !== 6 || id !== 'pt-renewal-receiptIssuedOn')
+          .map((id) =>
+            id === 'pt-investment-operation *' ? 'pt-investment-operation' : id,
+          ),
+      );
+    for (const step of [0, 1, 3])
+      expect(shown(blank, step), `${operation} ${step}`).toEqual(
+        shown(plain(investment, answers), step).filter(
+          (id) => id !== 'pt-targets *',
+        ),
+      );
+    // It is not required, says so, and is not an answer.
+    const procedure = question(blank, 5, 'pt-investment-operation')!;
+    expect(procedure).toMatchObject({
+      type: 'choice',
+      required: false,
+      hint: t('pt.hint.operation', 'en'),
+      blankLabel: t('pt.form.unknown', 'en'),
+      state: 'unanswered',
+    });
+    expect(procedure).not.toHaveProperty('value');
+    expect(machine.validateStep(blank, 5, 'en', today)).toEqual({});
+    expect(machine.activeAnswers(blank)).not.toHaveProperty(
+      'answers.investment',
+    );
+    // The assessment is the one of the procedure implied.
+    expect(run(finished(blank)).columns[0].pathways, operation).toEqual(
+      run({ ...chosen, completed: true }).columns[0].pathways,
+    );
+  }
+  // The web requires the procedure and shows nothing for another one.
+  const web = plain(investment, { step: 5 });
+  expect(question(web, 5, 'pt-investment-operation')).toMatchObject({
+    required: true,
+    blankLabel: t('pt.form.choose', 'en'),
+  });
+  expect(question(web, 5, 'pt-investment-operation')).not.toHaveProperty(
+    'hint',
+  );
+  expect(sections(web, 5)).toEqual(['invProcedure']);
+  expect(validatePortugalStep(web)).toEqual({
+    'pt-investment-operation': 'pt.form.required',
+  });
+
+  // Answers only a first application asks: written without the procedure, and
+  // kept when a card or date implies another one.
+  const recordDate = 'pt-investment-foreignRecordDate';
+  const first = edit(
+    { ...create(investment), route: 'other' },
+    ...history([]),
+    set(recordDate, '2026-12-01'),
+  );
+  expect(first.investment).toEqual({ foreignRecordDate: '2026-12-01' });
+  expect(machine.activeAnswers(first)).toMatchObject({
+    answers: { investment: { foreignRecordDate: '2026-12-01' } },
+  });
+  const held = edit(
+    first,
+    { type: 'addRow', id: 'pt-permits' },
+    set('pt-permits-0-kind', 'golden-visa'),
+    set('pt-permits-0-from', '2026-12-20'),
+  );
+  expect(question(held, 5, recordDate)).toBeUndefined();
+  expect(held.investment).toEqual(first.investment);
+  expect(machine.activeAnswers(held)).not.toHaveProperty('answers.investment');
+  const before = edit(held, set('pt-simulationDate', '2026-12-10'));
+  expect(question(before, 5, recordDate)).toMatchObject({
+    value: '2026-12-01',
+  });
+  // Choosing another procedure clears them, and so does taking the choice
+  // back while the card implies one.
+  expect(
+    edit(first, set('pt-investment-operation', 'renew')).investment,
+  ).toEqual({ operation: 'renew' });
+  const chosen = edit(held, set('pt-investment-operation', 'grant'));
+  expect(chosen.investment).toEqual({
+    operation: 'grant',
+    foreignRecordDate: '2026-12-01',
+  });
+  expect(edit(chosen, set('pt-investment-operation', null)).investment).toEqual(
+    {},
+  );
+  expect(
+    edit(
+      first,
+      set('pt-investment-operation', 'grant'),
+      set('pt-investment-operation', null),
+    ).investment,
+  ).toEqual(first.investment);
+});
+
+test('steps give titles, hints and sections, and move forward, back and to a step', () => {
+  const draft = plain(['PT-GOLDEN-VISA', 'PT-FREE-MOVEMENT-PERMANENT']);
+  const list = machine.steps(draft, 'zh-CN', today);
+  expect(list.map(({ step, title }) => [step, title])).toEqual([
+    [0, t('pt.form.step0')],
+    [1, t('pt.form.step1')],
+    [3, t('pt.form.step3')],
+    [5, t('pt.form.step5')],
+    [7, t('pt.form.step7')],
+  ]);
+  expect(list[0]).toEqual({
+    step: 0,
+    title: t('pt.form.step0'),
+    hint: t('pt.form.intro'),
+    sections: [{ id: 'scenario', collapsible: false }],
+  });
+  expect(list[1]).toEqual({
+    step: 1,
+    title: t('pt.form.step1'),
+    sections: [
+      { id: 'history', collapsible: false },
+      { id: 'receipt', collapsible: false },
+    ],
+  });
+  expect(list[3]).toEqual({
+    step: 5,
+    title: t('pt.form.step5'),
+    sections: [
+      {
+        id: 'invProcedure',
+        title: t('pt.section.invProcedure'),
+        collapsible: true,
+      },
+    ],
+  });
+  expect(list[4].sections.map(({ id }) => id)).toEqual([
+    'fmStatus',
+    'fmFamily',
+    'fmResidence',
+    'fmDocuments',
+  ]);
+  // The routes come last on the first step.
+  expect(
+    questions(create(), 0).map(({ questions }) => questions.length),
+  ).toEqual([4]);
+  expect(shown(create(), 0)).toEqual([
+    'pt-simulationDate *',
+    'pt-route *',
+    'pt-birthDate',
+    'pt-targets *',
+  ]);
+  expect(shown(create(permanent), 0)).toEqual([
+    'pt-simulationDate *',
+    'pt-route *',
+    'pt-birthDate',
+  ]);
+
+  const fresh = create(permanent);
+  expect(machine.advance(fresh, 'zh-CN', today)).toEqual({
+    draft: fresh,
+    errors: { 'pt-route': t('pt.form.required') },
+    done: false,
+  });
+  const chosen = edit(fresh, set('pt-route', 'other'));
+  const second = machine.advance(chosen, 'en', today);
+  expect(second).toEqual({
+    draft: { ...chosen, step: 1 },
+    errors: {},
+    done: false,
+  });
+  expect(machine.back(second.draft, today).step).toBe(0);
+  expect(machine.back(chosen, today)).toBe(chosen);
+  expect(machine.goTo(chosen, 4, today).step).toBe(4);
+  // Not a step this draft shows.
+  expect(machine.goTo(chosen, 5, today)).toBe(chosen);
+  // The last step checks every earlier step again.
+  const last = { ...chosen, step: 4 };
+  expect(machine.advance(last, 'en', today)).toEqual({
+    draft: { ...last, step: 1 },
+    errors: {
+      'pt-permits': t('pt.form.listRequired', 'en'),
+      'pt-trips': t('pt.form.listRequired', 'en'),
+    },
+    done: false,
+  });
+  const done = filled(permanent, ...history(twoCards));
+  expect(done).toMatchObject({ completed: true, step: 4 });
+  // A finished draft reopens at its first step, and an edit reopens it.
+  expect(machine.resume(done, today).step).toBe(0);
+  expect(edit(done, set('pt-birthDate', '1990-05-01')).completed).toBe(false);
+  expect(machine.resume(second.draft, today)).toBe(second.draft);
+  expect(machine.resume({ ...second.draft, step: 6 }, today).step).toBe(0);
+});
+
+test('questions use the standard types with their labels, values and states', () => {
+  const draft = plain(
+    [
+      'PT-NATURALISATION',
+      'PT-PERMANENT',
+      'PT-GOLDEN-VISA',
+      'PT-TEMPORARY-RENEWAL',
+    ],
+    {
+      route: 'other',
+      permits: [{ kind: 'temporary', from: '2024-03-01' }],
+      trips: [],
+      nationality: { meansSources: ['savings', 'employment'] },
+      residence: {
+        means: { otherAdults: 2, monthlyEligibleEur: 0 },
+        travelDocumentValid: false,
+      },
+      investment: {
+        operation: 'grant',
+        investment: { kind: 'fund', portugalShare: 0.57 },
+      },
+      renewal: {
+        purpose: 'family-reunification',
+        familyRefugeeSponsor: { recognised: true, assessedOn: today },
+      },
+    },
+  );
+  expect(question(draft, 0, 'pt-simulationDate')).toEqual({
+    id: 'pt-simulationDate',
+    label: t('pt.field.simulationDate', 'en'),
+    hint: t('pt.hint.simulationDate', 'en'),
+    required: true,
+    type: 'date',
+    max: '9999-12-31',
+    value: today,
+    state: 'answered',
+  });
+  expect(question(draft, 0, 'pt-route')).toMatchObject({
+    type: 'choice',
+    required: true,
+    blankLabel: t('pt.form.choose', 'en'),
+    options: expect.arrayContaining([
+      { value: 'cplp', label: t('pt.option.route.cplp', 'en') },
+    ]),
+    value: 'other',
+  });
+  expect(question(draft, 0, 'pt-birthDate')).toMatchObject({
+    type: 'date',
+    required: false,
+    state: 'unanswered',
+  });
+  expect(question(draft, 0, 'pt-targets')).toEqual({
+    id: 'pt-targets',
+    label: t('pt.form.scope', 'en'),
+    required: true,
+    type: 'multiChoice',
+    options: PT_TARGETS.map((target) => ({
+      value: target,
+      label: t(`pt.target.${target}`, 'en'),
+    })),
+    value: ['naturalisation', 'permanent', 'investment', 'renewal'],
+    state: 'answered',
+  });
+  expect(question(draft, 1, 'pt-permits')).toMatchObject({
+    type: 'list',
+    required: true,
+    canConfirmNone: true,
+    state: 'answered',
+    rows: [
+      {
+        id: 'pt-permits-0',
+        label: `${t('pt.field.permits', 'en')} 1`,
+        type: 'group',
+        state: 'answered',
+      },
+    ],
+  });
+  expect(question(draft, 1, 'pt-permits-0-kind')).toMatchObject({
+    type: 'choice',
+    required: true,
+    value: 'temporary',
+  });
+  expect(question(draft, 1, 'pt-permits-0-to')).toMatchObject({
+    type: 'date',
+    required: false,
+    hint: t('pt.hint.permitTo', 'en'),
+    state: 'unanswered',
+  });
+  expect(question(draft, 1, 'pt-trips')).toMatchObject({
+    rows: [],
+    state: 'none',
+  });
+  expect(question(create(permanent), 1, 'pt-trips')!.state).toBe('unanswered');
+  expect(question(draft, 2, 'pt-nationality-meansSources')).toMatchObject({
+    type: 'multiChoice',
+    hint: t('pt.form.multiHint', 'en'),
+    value: ['savings', 'employment'],
+    required: false,
+    state: 'answered',
+  });
+  expect(question(draft, 2, 'pt-nationality-meansSources')).not.toHaveProperty(
+    'canConfirmNone',
+  );
+  // A group follows the questions it shows.
+  expect(question(draft, 2, 'pt-nationality-crime')).toMatchObject({
+    type: 'group',
+    label: t('pt.field.crime', 'en'),
+    state: 'unanswered',
+  });
+  expect(question(draft, 2, 'pt-nationality-crime')).not.toHaveProperty(
+    'options',
+  );
+  expect(question(draft, 3, 'pt-residence-means-otherAdults')).toEqual({
+    id: 'pt-residence-means-otherAdults',
+    label: t('pt.field.otherAdults', 'en'),
+    required: false,
+    type: 'number',
+    integer: true,
+    min: 0,
+    value: 2,
+    state: 'answered',
+  });
+  expect(
+    question(draft, 3, 'pt-residence-means-monthlyEligibleEur'),
+  ).toMatchObject({
+    type: 'number',
+    integer: false,
+    value: 0,
+    state: 'answered',
+  });
+  expect(question(draft, 3, 'pt-residence-travelDocumentValid')).toEqual({
+    id: 'pt-residence-travelDocumentValid',
+    label: t('pt.field.travelDocumentValid', 'en'),
+    required: false,
+    type: 'boolean',
+    options: [
+      { value: 'yes', label: t('form.yes', 'en') },
+      { value: 'no', label: t('form.no', 'en') },
+    ],
+    blankLabel: t('pt.form.unknown', 'en'),
+    value: 'no',
+    state: 'answered',
+  });
+  // A share is shown as a percentage.
+  expect(question(draft, 5, 'pt-investment-investment-portugalShare')).toEqual({
+    id: 'pt-investment-investment-portugalShare',
+    label: t('pt.field.portugalShare', 'en'),
+    required: false,
+    type: 'number',
+    integer: false,
+    min: 0,
+    max: 100,
+    value: 57,
+    state: 'answered',
+  });
+  // The refugee sponsor is asked for a date, which the hint names.
+  const sponsor = question(draft, 6, 'pt-renewal-familyRefugeeSponsor')!;
+  expect(sponsor).toMatchObject({ type: 'boolean', value: 'yes' });
+  expect(sponsor.hint).toBe(
+    t('pt.hint.familyRefugeeSponsor', 'en').replace('{assessmentDate}', today),
+  );
+  const moved = { ...draft, simulationDate: '2027-01-05' };
+  expect(question(moved, 6, 'pt-renewal-familyRefugeeSponsor')).toMatchObject({
+    hint: expect.stringContaining('2027-01-05'),
+    state: 'unanswered',
+  });
+  // The blank choices read as the site's own.
+  for (const locale of ['zh-CN', 'en'] as const) {
+    expect(t('pt.form.choose', locale)).toBe(t('form.choose', locale));
+    expect(t('pt.form.unknown', locale)).toBe(t('form.unknown', locale));
+  }
+});
+
+test('edits write answers back, clear blanks and leave hidden or unknown questions alone', () => {
+  const draft: PortugalDraft = {
+    ...create([
+      'PT-NATURALISATION',
+      'PT-PERMANENT',
+      'PT-EU-LONG-TERM',
+      'PT-GOLDEN-VISA',
+      'PT-TEMPORARY-RENEWAL',
+    ]),
+    route: 'other',
+    permits: [{ kind: 'golden-visa', from: '2025-06-15', to: '2027-06-14' }],
+    trips: [],
+    completed: true,
+  };
+  const after = (...actions: EditAction[]) => edit(draft, ...actions);
+  const open = { ...draft, completed: false };
+
+  // Yes or no, choices, dates, numbers and percentages.
+  expect(after(set('pt-residence-travelDocumentValid', 'no'))).toEqual({
+    ...open,
+    residence: { travelDocumentValid: false },
+  });
+  expect(
+    after(
+      set('pt-residence-tax', 'arrears'),
+      set('pt-residence-travelDocumentValid', 'yes'),
+      set('pt-residence-travelDocumentValid', null),
+      set('pt-residence-tax', ''),
+    ),
+  ).toEqual(open);
+  expect(after(set('pt-birthDate', ' 1990-05-01 ')).birthDate).toBe(
+    '1990-05-01',
+  );
+  expect(
+    after(set('pt-birthDate', '1990-05-01'), set('pt-birthDate', ' ')),
+  ).not.toHaveProperty('birthDate');
+  expect(
+    after(
+      set('pt-residence-means-otherAdults', '2'),
+      set('pt-residence-means-monthlyEligibleEur', 1473.84),
+    ).residence,
+  ).toEqual({ means: { otherAdults: 2, monthlyEligibleEur: 1473.84 } });
+  const share = 'pt-investment-investment-portugalShare';
+  const fund = after(
+    set('pt-investment-investment-kind', 'fund'),
+    set(share, 60),
+  );
+  expect(fund.investment).toEqual({
+    investment: { kind: 'fund', portugalShare: 0.6 },
+  });
+  expect(question(fund, 5, share)).toMatchObject({ value: 60 });
+  for (const percentage of [0, 7, 28.5, 57, 100])
+    expect(
+      question(edit(fund, set(share, percentage)), 5, share),
+    ).toMatchObject({ value: percentage });
+  // Multiple choices keep the order ticked; none left is unanswered.
+  const sources = 'pt-nationality-meansSources';
+  const listed = after(set(sources, ['savings', 'employment']));
+  expect(listed.nationality).toEqual({
+    meansSources: ['savings', 'employment'],
+  });
+  expect(edit(listed, set(sources, [])).nationality).toEqual({});
+  expect(edit(listed, set(sources, null)).nationality).toEqual({});
+
+  // The refugee sponsor's answer keeps the date it was given for.
+  const sponsor = 'pt-renewal-familyRefugeeSponsor';
+  const family = after(
+    set('pt-renewal-purpose', 'family-reunification'),
+    set(sponsor, 'no'),
+  );
+  expect(family.renewal).toEqual({
+    purpose: 'family-reunification',
+    familyRefugeeSponsor: { recognised: false, assessedOn: today },
+  });
+  const later = edit(family, set('pt-simulationDate', '2027-01-05'));
+  expect(question(later, 6, sponsor)!.state).toBe('unanswered');
+  expect(later.renewal).toEqual(family.renewal);
+  expect(edit(later, set(sponsor, 'yes')).renewal.familyRefugeeSponsor).toEqual(
+    { recognised: true, assessedOn: '2027-01-05' },
+  );
+  expect(edit(family, set(sponsor, null)).renewal).toEqual({
+    purpose: 'family-reunification',
+  });
+
+  // A group goes with its last answer.
+  const crime = after(
+    set('pt-nationality-crime-record', 'conviction'),
+    set('pt-nationality-crime-years', 4),
+  );
+  expect(crime.nationality).toEqual({
+    crime: { record: 'conviction', years: 4 },
+  });
+  // Answers that depended on a changed one go with it, there and at the root.
+  expect(
+    edit(crime, set('pt-nationality-crime-record', 'none')).nationality,
+  ).toEqual({ crime: { record: 'none' } });
+  expect(
+    edit(crime, set('pt-nationality-crime-record', null)).nationality,
+  ).toEqual({});
+  const emancipated = after(
+    set('pt-emancipation', 'recognized'),
+    set('pt-emancipationFrom', '2008-01-01'),
+  );
+  expect(edit(emancipated, set('pt-emancipation', 'none'))).toEqual({
+    ...open,
+    emancipation: 'none',
+  });
+  // Those hidden by a procedure, a date or a target are kept.
+  const entry = after(
+    set('pt-investment-operation', 'grant'),
+    set('pt-investment-entry', 'visa-free'),
+    set('pt-investment-foreignRecordDate', '2026-12-01'),
+    set('pt-investment-operation', 'renew'),
+  );
+  expect(entry.investment).toEqual({ operation: 'renew', entry: 'visa-free' });
+  const amended = edit(
+    after(set('pt-simulationDate', '2027-02-01')),
+    set('pt-nationality-means-incomeBeforeFilingEur', 12000),
+    set('pt-simulationDate', today),
+  );
+  expect(amended.nationality).toEqual({
+    means: { incomeBeforeFilingEur: 12000 },
+  });
+  const web = edit(
+    plain(['PT-PARTNER-NATIONALITY']),
+    set('pt-partner-kind', 'marriage'),
+    set('pt-targets', ['renewal', 'permanent']),
+  );
+  expect(web).toMatchObject({
+    targets: ['permanent', 'renewal'],
+    partner: { kind: 'marriage' },
+  });
+  expect(edit(web, set('pt-targets', [])).targets).toEqual([]);
+  expect(edit(web, set('pt-targets', null)).targets).toEqual([]);
+
+  // Lists: rows added and removed, none confirmed and taken back.
+  const trips = 'pt-trips';
+  const unanswered = after({ type: 'confirmNone', id: trips, none: false });
+  expect(unanswered).not.toHaveProperty('trips');
+  const row = edit(
+    unanswered,
+    { type: 'addRow', id: trips },
+    set('pt-trips-0-departed', '2025-01-10'),
+    { type: 'addRow', id: trips },
+    set('pt-trips-1-departed', '2025-03-10'),
+  );
+  expect(row.trips).toEqual([
+    { departed: '2025-01-10' },
+    { departed: '2025-03-10' },
+  ]);
+  const one = edit(row, { type: 'removeRow', id: 'pt-trips-0' });
+  expect(one.trips).toEqual([{ departed: '2025-03-10' }]);
+  expect(edit(one, { type: 'removeRow', id: 'pt-trips-0' })).not.toHaveProperty(
+    trips.slice(3),
+  );
+  expect(edit(one, none(trips))).toBe(one);
+  expect(edit(unanswered, none(trips)).trips).toEqual([]);
+  expect(
+    edit(unanswered, { type: 'confirmNone', id: trips, none: false }),
+  ).toBe(unanswered);
+  const convictions = 'pt-residence-criminalSentence-convictions';
+  const convicted = after(
+    { type: 'addRow', id: convictions },
+    set(`${convictions}-0-suspended`, 'yes'),
+    set(`${convictions}-0-expresslyCountedSuspendedOffence`, 'yes'),
+    set(`${convictions}-0-suspended`, 'no'),
+  );
+  expect(convicted.residence).toEqual({
+    criminalSentence: { convictions: [{ suspended: false }] },
+  });
+
+  // Hidden or unknown questions and values a question does not take.
+  for (const action of [
+    set('pt-made-up', 'x'),
+    set('pt-targets', ['partner']),
+    set('pt-partner-kind', 'marriage'),
+    set('pt-nationality-crime-years', 4),
+    set('pt-investment-entry', 'visa-free'),
+    set('pt-route', 'mars'),
+    set('pt-route', 5),
+    set('pt-residence-travelDocumentValid', 'maybe'),
+    set('pt-birthDate', 1990),
+    set('pt-residence-means-otherAdults', 'two'),
+    set('pt-residence-means-otherAdults', Number.NaN),
+    set(sources, ['savings', 'lottery']),
+    set(sources, ['savings', 'savings']),
+    set(sources, 'savings'),
+    set(trips, '2025-01-10'),
+    { type: 'addRow', id: 'pt-route' },
+    { type: 'removeRow', id: trips },
+    { type: 'removeRow', id: 'pt-trips-0' },
+    { type: 'switchGroup', id: 'pt-nationality-crime', option: null },
+    { type: 'confirmWindow', id: 'pt-permits' },
+  ] as EditAction[])
+    expect(after(action), JSON.stringify(action)).toBe(draft);
+  const unscoped = create();
+  expect(edit(unscoped, set('pt-targets', ['mars']))).toBe(unscoped);
+  expect(edit(unscoped, set('pt-targets', ['partner', 'partner']))).toBe(
+    unscoped,
+  );
+});
+
+test('validation messages follow the locale and match the web’s keys', () => {
+  const draft = plain(['PT-NATURALISATION', 'PT-PERMANENT', 'PT-GOLDEN-VISA'], {
+    permits: [{ kind: 'temporary', from: '2024-03-01', to: '2023-03-01' }],
+    trips: [{ departed: '2025-01-10' }] as never,
+    pendingApplication: '2027-01-01',
+    residence: { means: { otherAdults: 1.5, monthlyEligibleEur: -1 } },
+    investment: {
+      operation: 'grant',
+      investment: { kind: 'fund', portugalShare: 1.2 },
+    },
+  });
+  const expected = {
+    0: { 'pt-route': 'pt.form.required' },
+    1: {
+      'pt-permits-0-to': 'pt.error.order',
+      'pt-trips-0-returned': 'pt.form.required',
+    },
+    2: { 'pt-pendingApplication': 'pt.error.afterSimulation' },
+    3: {
+      'pt-residence-means-otherAdults': 'pt.error.integer',
+      'pt-residence-means-monthlyEligibleEur': 'pt.error.number',
+    },
+    5: { 'pt-investment-investment-portugalShare': 'pt.error.percent' },
+  } as const;
+  for (const [step, errors] of Object.entries(expected)) {
+    const at = Number(step);
+    expect(validatePortugalStep({ ...draft, step: at })).toEqual(errors);
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const messages = Object.fromEntries(
+        Object.entries(errors).map(([id, key]) => [id, t(key, locale)]),
+      );
+      expect(machine.validateStep(draft, at, locale, today)).toEqual(messages);
+      // The same messages on the questions themselves.
+      expect(
+        Object.fromEntries(
+          all(questions(draft, at, locale)).flatMap(({ id, error }) =>
+            error ? [[id, error]] : [],
+          ),
+        ),
+      ).toEqual(messages);
+    }
+  }
+  expect(machine.validateStep(create(), 0, 'zh-CN', today)).toEqual({
+    'pt-route': t('pt.form.required'),
+    'pt-targets': t('pt.form.routeError'),
+  });
+  // A step the draft does not show has no errors and no questions.
+  const partner = plain(['PT-PARTNER-NATIONALITY'], { trips: 'x' as never });
+  expect(machine.validateStep(partner, 1, 'en', today)).toEqual({});
+  expect(machine.getQuestions(partner, 1, 'en', today)).toEqual([]);
+});
+
+test('a cleared assessment date is kept blank and unanswered, and the draft still reads', () => {
+  const draft = edit(create(permanent), set('pt-route', 'other'));
+  const cleared = edit(draft, set('pt-simulationDate', null));
+  expect(cleared).toEqual({ ...draft, simulationDate: '' });
+  expect(question(cleared, 0, 'pt-simulationDate')!.state).toBe('unanswered');
+  expect(machine.validateStep(cleared, 0, 'en', today)).toEqual({
+    'pt-simulationDate': t('pt.form.required', 'en'),
+  });
+  const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(cleared)));
+  expect(machine.decodeStoredDraft(stored, today)).toEqual({
+    status: 'intact',
+    draft: cleared,
+    dropped: [],
+  });
+});
+
+test('active answers drop the step, completion and hidden answers, with sorted keys', () => {
+  const draft: PortugalDraft = {
+    ...create(['PT-PERMANENT', 'PT-TEMPORARY-RENEWAL']),
+    step: 3,
+    route: 'other',
+    trips: [],
+    permits: [{ kind: 'temporary', from: '2024-03-01' }],
+    residence: { tax: 'compliant', means: { region: 'azores' } },
+    longTerm: { basis: 'ordinary' },
+    renewal: { purpose: 'employment', familyHousing: 'meets' },
+  };
+  const active = machine.activeAnswers(draft);
+  expect(JSON.stringify(active)).toBe(
+    '{"answers":{"permits":[{"from":"2024-03-01","kind":"temporary"}],"renewal":{"purpose":"employment"},"residence":{"means":{"region":"azores"},"tax":"compliant"},"route":"other","trips":[]},"goals":["permanent","renewal"],"simulationDate":"2026-12-26"}',
+  );
+  expect(machine.activeAnswers({ ...draft, step: 6, completed: true })).toEqual(
+    active,
+  );
+  expect(machine.activeAnswers(create())).toEqual({
+    answers: {},
+    goals: [],
+    simulationDate: today,
+  });
+  // The goals follow the questionnaire, whatever order an old link has.
+  expect(
+    machine.activeAnswers({ ...create(), targets: ['partner', 'permanent'] }),
+  ).toMatchObject({ goals: ['permanent', 'partner'] });
+});
+
+// The app's acceptance cases: only the nationality, permits and trips are
+// answered, through each template's scope.
+test.each<
+  [string, Permit[], Trip[], nationality: string, permanent: string, eu: string]
+>([
+  ['two cards', twoCards, [], '2034-03-02', '2029-03-02', '2029-03-02'],
+  [
+    'seven months away',
+    twoCards,
+    [['2025-02-01', '2025-09-02']],
+    '2034-03-02',
+    '2029-03-02',
+    '2030-09-03',
+  ],
+  [
+    'study first',
+    [
+      ['study', '2022-09-01', '2024-08-31'],
+      ['temporary', '2024-09-01', '2026-08-31'],
+      ['temporary', '2026-09-01', '2029-08-31'],
+    ],
+    [],
+    '2032-09-02',
+    '2027-09-02',
+    '2028-09-03',
+  ],
+  [
+    'nine months between two cards',
+    [
+      ['temporary', '2023-03-01', '2025-02-28'],
+      ['temporary', '2025-12-01', '2028-11-30'],
+    ],
+    [],
+    '2033-12-03',
+    '2030-12-02',
+    '2030-12-02',
+  ],
+])(
+  'the templates give the date on time alone, written back (%s)',
+  (_, permits, trips, ...expected) => {
+    const residence = filled(permanent, ...history(permits, trips));
+    const nationality = filled(naturalisation, ...history(permits, trips));
+    for (const [draft, id, date] of [
+      [nationality, 'PT-NATURALISATION', expected[0]],
+      [residence, 'PT-PERMANENT', expected[1]],
+      [residence, 'PT-EU-LONG-TERM', expected[2]],
+    ] as const) {
+      expect(pathwayOf(draft, id), id).toMatchObject({
+        status: 'UNKNOWN',
+        timeStatus: 'FUTURE',
+      });
+      expect(datesOf(draft, id), id).toEqual([
+        {
+          type: 'timeOnly',
+          date,
+          label: t('country.timeDate', 'en'),
+          writeBack: true,
+          blockedBy: [],
+        },
+      ]);
+    }
+    expect(run(residence).columns[0].pathways.map(({ id }) => id)).toEqual(
+      permanent,
+    );
+  },
+);
+
+test('the golden visa template gives both ends of the renewal window, shown only', () => {
+  const window = (from: string, to: string, locale: Locale = 'en') => [
+    {
+      type: 'renewalWindow',
+      date: from,
+      label: t('pt.result.renewalOpens', locale),
+      writeBack: false,
+      blockedBy: [],
+    },
+    {
+      type: 'renewalWindow',
+      date: to,
+      label: t('pt.result.renewalDeadline', locale),
+      writeBack: false,
+      blockedBy: [],
+    },
+  ];
+  const draft = filled(
+    goldenVisa,
+    ...history(goldenCards, [
+      ['2023-06-25', '2024-08-01'],
+      ['2024-08-16', '2026-07-01'],
+      ['2026-07-16', '2027-05-01'],
+    ]),
+  );
+  expect(draft.investment).toEqual({});
+  const result = run(draft, 'zh-CN');
+  expect(result.columns[0]).toMatchObject({
+    id: 'pt.current-law',
+    ruleSet: { id: 'pt.current-law', kind: 'LAW', status: 'CURRENT_LAW' },
+  });
+  expect(
+    result.columns[0].pathways.map(({ id, dates }) => [id, dates]),
+  ).toEqual([
+    [
+      'PT-PERMANENT',
+      [
+        {
+          type: 'timeOnly',
+          date: '2028-06-16',
+          label: t('country.timeDate'),
+          writeBack: true,
+          blockedBy: [],
+        },
+      ],
+    ],
+    ['PT-GOLDEN-VISA', window('2027-03-16', '2027-05-15', 'zh-CN')],
+  ]);
+  // Each label says on its own which end it is.
+  expect(t('pt.result.renewalOpens')).toBe('最早可以递交续期');
+  expect(t('pt.result.renewalDeadline')).toBe('最晚递交续期');
+
+  // The first end waits for the minimum stay.
+  const renewal = (trips: Trip[], ...actions: EditAction[]) =>
+    datesOf(
+      filled(goldenVisa, ...history(goldenCards, trips), ...actions),
+      'PT-GOLDEN-VISA',
+    );
+  expect(renewal([['2026-06-16', '2027-04-01']])).toEqual(
+    window('2027-04-12', '2027-05-15'),
+  );
+  // None once the stay cannot be made up, the investment has ended, the permit
+  // is cancelled or the renewal is filed.
+  const cancelled = [
+    set('pt-renewal-residencePermitCancelled', 'yes'),
+    set('pt-residence-statusCancellation', 'barred'),
+  ];
+  expect(renewal([['2026-06-16', '2027-05-05']])).toEqual([]);
+  for (const action of [
+    set('pt-investment-maintenance', 'ended'),
+    set('pt-investment-investmentReview', 'barred'),
+    ...cancelled,
+  ])
+    expect(renewal([], action), JSON.stringify(action)).toEqual([]);
+  expect(
+    renewal(
+      [],
+      set('pt-simulationDate', '2027-04-15'),
+      set('pt-renewal-filedOn', '2027-04-10'),
+    ),
+  ).toEqual([]);
+  // An open answer about the investment leaves it.
+  expect(renewal([], set('pt-investment-maintenance', 'changed'))).toEqual(
+    window('2027-03-16', '2027-05-15'),
+  );
+
+  const ordinary = (...actions: EditAction[]) =>
+    datesOf(
+      filled(
+        ['PT-TEMPORARY-RENEWAL'],
+        ...history([['temporary', '2024-03-01', '2027-02-28']]),
+        ...actions,
+      ),
+      'PT-TEMPORARY-RENEWAL',
+    );
+  expect(ordinary()).toEqual(window('2026-11-30', '2027-01-29'));
+  expect(ordinary(set('pt-renewal-filedOn', '2026-12-10'))).toEqual([]);
+  expect(ordinary(set('pt-simulationDate', '2027-01-30'))).toEqual([]);
+  for (const action of cancelled)
+    expect(ordinary(action), JSON.stringify(action)).toEqual([]);
+});
+
+test('a card entered as ending 9999-12-31, for no end, is read beside a newer one', () => {
+  for (const kind of ['temporary', 'golden-visa', 'study']) {
+    const draft = filled(
+      [...naturalisation, ...permanent, 'PT-GOLDEN-VISA'],
+      ...history([
+        [kind, '2020-01-01', '9999-12-31'],
+        [kind, '2021-01-01', '2028-12-31'],
+      ]),
+    );
+    for (const step of steps(draft))
+      expect(questions(draft, step), kind).not.toHaveLength(0);
+    expect(run(draft).columns[0].pathways, kind).toHaveLength(4);
+  }
+});
+
+// Each on an answer the questionnaire asks, with the date two years on.
+const partner = (...actions: EditAction[]) =>
+  filled(
+    ['PT-PARTNER-NATIONALITY'],
+    set('pt-partner-kind', 'marriage'),
+    set('pt-partner-relationshipFrom', '2025-06-01'),
+    set('pt-partner-current', 'yes'),
+    set('pt-partner-portuguesePartner', 'yes'),
+    set('pt-partner-partnerPortugueseSince', '1990-01-01'),
+    set('pt-partner-registrationAccepted', 'yes'),
+    ...actions,
+  );
+const conviction = [
+  set('pt-nationality-crime-record', 'conviction'),
+  set('pt-nationality-crime-final', 'yes'),
+  set('pt-nationality-crime-imprisonment', 'yes'),
+  set('pt-nationality-crime-effective', 'yes'),
+  set('pt-nationality-crime-years', 4),
+  set('pt-nationality-crime-punishableInPortugal', 'yes'),
+  set('pt-nationality-crime-category', 'specified-serious-offence'),
+];
+const sentence = 'pt-residence-criminalSentence';
+const sentenced = (date: string, years = 2) => [
+  set(`${sentence}-scope`, 'complete'),
+  set(`${sentence}-permanentWindowVerified`, 'yes'),
+  { type: 'addRow', id: `${sentence}-convictions` } as const,
+  set(`${sentence}-convictions-0-date`, date),
+  set(`${sentence}-convictions-0-years`, years),
+  set(`${sentence}-convictions-0-fallsUnderPortugueseRule`, 'yes'),
+  set(`${sentence}-convictions-0-suspended`, 'no'),
+];
+const drafted = (id: PortugalPathwayId, ...actions: EditAction[]) =>
+  id === 'PT-PARTNER-NATIONALITY'
+    ? partner(...actions)
+    : filled(
+        id === 'PT-NATURALISATION' ? naturalisation : permanent,
+        ...history(twoCards),
+        ...actions,
+      );
+const blockedBy = (id: PortugalPathwayId, ...actions: EditAction[]) => {
+  const [date, ...others] = datesOf(drafted(id, ...actions), id);
+  expect(date.type).toBe('timeOnly');
+  expect(others).toEqual([]);
+  expect(date.writeBack).toBe(!date.blockedBy.length);
+  return date.blockedBy;
+};
+
+test.each<[PortugalPathwayId, string, EditAction[]]>([
+  [
+    'PT-PERMANENT',
+    'PT-B01-TITLE',
+    [set('pt-residence-statusCancellation', 'barred')],
+  ],
+  [
+    'PT-PERMANENT',
+    'PT-B02',
+    [
+      set(`${sentence}-scope`, 'complete'),
+      set(`${sentence}-permanentWindowVerified`, 'yes'),
+      set(`${sentence}-totalYears`, 1.5),
+    ],
+  ],
+  [
+    'PT-PERMANENT',
+    'PT-B02-GENERAL',
+    [set('pt-residence-generalRefusal-review', 'barred')],
+  ],
+  [
+    'PT-EU-LONG-TERM',
+    'PT-C01-TITLE',
+    [set('pt-residence-statusCancellation', 'barred')],
+  ],
+  [
+    'PT-EU-LONG-TERM',
+    'PT-C01-CATEGORY',
+    [set('pt-longTerm-currentCategory', 'seasonal')],
+  ],
+  [
+    'PT-EU-LONG-TERM',
+    'PT-C02',
+    [
+      set('pt-longTerm-basis', 'international-protection'),
+      set('pt-longTerm-protectionApplicationDate', '2024-03-01'),
+      set('pt-longTerm-qualifyingProtectionGranted', 'yes'),
+      set('pt-longTerm-protectionContinuityVerified', 'yes'),
+      set('pt-longTerm-protectionWithdrawal', 'barred'),
+    ],
+  ],
+  ['PT-EU-LONG-TERM', 'PT-C08', [set('pt-longTerm-publicOrder', 'barred')]],
+  [
+    'PT-NATURALISATION',
+    'PT-A-STATELESS',
+    [
+      set('pt-route', 'stateless'),
+      set('pt-nationality-statelessRecognized', 'no'),
+    ],
+  ],
+  [
+    'PT-NATURALISATION',
+    'PT-A06',
+    [set('pt-nationality-declaration', 'refused')],
+  ],
+  [
+    'PT-NATURALISATION',
+    'PT-A07',
+    [set('pt-nationality-crime-review', 'barred')],
+  ],
+  ['PT-NATURALISATION', 'PT-A07', conviction],
+  ['PT-NATURALISATION', 'PT-A08', [set('pt-nationality-security', 'barred')]],
+  ['PT-NATURALISATION', 'PT-A09', [set('pt-nationality-sanctions', 'barred')]],
+  [
+    'PT-PARTNER-NATIONALITY',
+    'PT-G03-CRIME',
+    [set('pt-nationality-crime-review', 'barred')],
+  ],
+  ['PT-PARTNER-NATIONALITY', 'PT-G03-CRIME', conviction],
+  [
+    'PT-PARTNER-NATIONALITY',
+    'PT-G03-SECURITY',
+    [set('pt-nationality-security', 'barred')],
+  ],
+  [
+    'PT-PARTNER-NATIONALITY',
+    'PT-G03-SANCTIONS',
+    [set('pt-nationality-sanctions', 'barred')],
+  ],
+])('%s: %s bars writing the date back', (id, check, actions) => {
+  expect(blockedBy(id)).toEqual([]);
+  expect(blockedBy(id, ...actions)).toEqual([check]);
+  // Only an answer that settles it does: under review is still open.
+  const pending = actions.map((action) =>
+    action.type === 'set' && action.value === 'barred'
+      ? { ...action, value: 'pending' }
+      : action,
+  );
+  if (JSON.stringify(pending) !== JSON.stringify(actions))
+    expect(blockedBy(id, ...pending)).toEqual([]);
+});
+
+test('preparation never bars writing the date back', () => {
+  const housing = [
+    set('pt-residence-means-officialAssessment', 'barred'),
+    set('pt-residence-accommodation', 'none'),
+    set('pt-residence-healthCoverage', 'none'),
+    set('pt-residence-language-kind', 'none'),
+    set('pt-residence-tax', 'arrears'),
+    set('pt-residence-socialSecurity', 'arrears'),
+    set('pt-residence-travelDocumentValid', 'no'),
+    set('pt-residence-criminalRecordAvailable', 'no'),
+    set('pt-residence-fees-column', 'left'),
+    set('pt-residence-fees-paid', 'no'),
+    set('pt-longTerm-memberStateChecks', 'barred'),
+  ];
+  for (const id of permanent) {
+    expect(pathwayOf(drafted(id, ...housing), id).status).toBe('NOT_MET');
+    expect(blockedBy(id, ...housing)).toEqual([]);
+  }
+  // Portuguese, the two tests and means, each on a date it is not met on:
+  // before the amended nationality regulation, and under it.
+  for (const [permits, answers, unmet] of [
+    [
+      [['temporary', '2016-12-29']],
+      [
+        set('pt-nationality-newLanguageAccepted', 'no'),
+        set('pt-nationality-cultureAccepted', 'no'),
+        set('pt-nationality-civicsAccepted', 'no'),
+        set('pt-nationality-documentsReady', 'no'),
+      ],
+      ['PT-A03', 'PT-A04', 'PT-A05', 'PT-A11'],
+    ],
+    [
+      twoCards,
+      [
+        set('pt-simulationDate', '2027-02-01'),
+        set('pt-nationality-language-kind', 'none'),
+        set('pt-nationality-means-incomeBeforeFilingEur', 0),
+        set('pt-nationality-meansSources', ['employment']),
+      ],
+      ['PT-A03', 'PT-A10'],
+    ],
+  ] satisfies [Permit[], EditAction[], string[]][]) {
+    const draft = filled(naturalisation, ...history(permits), ...answers);
+    for (const check of unmet)
+      expect(checkOf(draft, 'PT-NATURALISATION', check)?.status, check).toBe(
+        'NOT_MET',
+      );
+    expect(datesOf(draft, 'PT-NATURALISATION')).toMatchObject([
+      { type: 'timeOnly', writeBack: true, blockedBy: [] },
+    ]);
+  }
+  expect(
+    blockedBy(
+      'PT-PARTNER-NATIONALITY',
+      set('pt-partner-connectionReview', 'barred'),
+      set('pt-partner-documentsReady', 'no'),
+    ),
+  ).toEqual([]);
+  // Long absences only may lead to a cancellation.
+  const away = filled(
+    permanent,
+    ...history(twoCards, [['2025-02-01', '2025-09-02']]),
+  );
+  expect(
+    checkOf(away, 'PT-PERMANENT', 'PT-B01-CANCELLATION-RISK')?.status,
+  ).toBe('NOT_MET');
+  expect(datesOf(away, 'PT-PERMANENT')).toMatchObject([{ writeBack: true }]);
+});
+
+test('sentences are counted back five years from the date, not from today', () => {
+  // Permanent residence is open from 2029-03-02.
+  for (const [date, blocked] of [
+    ['2022-06-01', []],
+    ['2024-03-01', []],
+    ['2024-03-02', ['PT-B02']],
+  ] as const) {
+    const draft = drafted('PT-PERMANENT', ...sentenced(date));
+    expect(checkOf(draft, 'PT-PERMANENT', 'PT-B02')?.status, date).toBe(
+      'NOT_MET',
+    );
+    expect(blockedBy('PT-PERMANENT', ...sentenced(date)), date).toEqual(
+      blocked,
+    );
+  }
+  expect(blockedBy('PT-PERMANENT', ...sentenced('2025-01-01', 1))).toEqual([]);
+});
+
+test('a conviction bars nationality only with every fact of the presumption stated', () => {
+  for (const [id, check] of [
+    ['PT-NATURALISATION', 'PT-A07'],
+    ['PT-PARTNER-NATIONALITY', 'PT-G03-CRIME'],
+  ] as const) {
+    // It can still be rebutted, so the check itself stays open.
+    expect(checkOf(drafted(id, ...conviction), id, check)?.status).toBe(
+      'UNKNOWN',
+    );
+    conviction.slice(1).forEach((_, missing) => {
+      const partial = conviction.filter((_, index) => index !== missing + 1);
+      expect(blockedBy(id, ...partial), `${id} ${missing}`).toEqual([]);
+    });
+    for (const change of [
+      set('pt-nationality-crime-years', 3),
+      set('pt-nationality-crime-category', 'other'),
+      set('pt-nationality-crime-effective', 'no'),
+      set('pt-nationality-crime-review', 'clear'),
+      set('pt-nationality-crime-suspendedOrRehabilitationUnclear', 'yes'),
+    ])
+      expect(
+        blockedBy(id, ...conviction, change),
+        `${id} ${JSON.stringify(change)}`,
+      ).toEqual([]);
+  }
+});
+
+// Every condition of permanent and EU long-term residence but time.
+const evidence: Partial<PortugalDraft> = {
+  route: 'other',
+  trips: [],
+  residence: {
+    means: { officialAssessment: 'clear' },
+    accommodation: 'documented',
+    language: { kind: 'accepted' },
+    healthCoverage: 'sns-proof',
+    criminalSentence: {
+      scope: 'complete',
+      permanentWindowVerified: true,
+      totalYears: 0,
+    },
+    generalRefusal: { review: 'clear' },
+  },
+  longTerm: { currentCategory: 'qualifying', publicOrder: 'clear' },
+};
+const filing = (date: string) => [
+  {
+    type: 'filing',
+    date,
+    label: t('result.earliest', 'en'),
+    writeBack: true,
+    blockedBy: [],
+  },
+];
+
+test('with every assessed condition met the date is a filing date', () => {
+  const draft = (from: string): PortugalDraft =>
+    finished({
+      ...create(permanent),
+      ...evidence,
+      permits: [{ kind: 'temporary', from }],
+    });
+  for (const [from, status, date] of [
+    ['2024-03-01', 'FUTURE', '2029-03-02'],
+    ['2015-10-01', 'MET', today],
+  ] as const)
+    for (const id of permanent) {
+      const pathway = pathwayOf(draft(from), id);
+      expect(pathway.status, id).toBe(status);
+      expect(pathway.dates, id).toEqual(filing(date));
+      expect(pathway).not.toHaveProperty('timeStatus');
+    }
+  expect(
+    pathwayOf(
+      partner(
+        set('pt-nationality-crime-record', 'none'),
+        set('pt-nationality-security', 'clear'),
+        set('pt-nationality-sanctions', 'clear'),
+        set('pt-partner-connectionReview', 'clear'),
+        set('pt-partner-foreignService', 'none'),
+      ),
+      'PT-PARTNER-NATIONALITY',
+    ).dates,
+  ).toEqual(filing('2028-06-02'));
+  // Time already met gives its status alone.
+  const held = pathwayOf(
+    filled(permanent, ...history([['temporary', '2015-10-01']])),
+    'PT-PERMANENT',
+  );
+  expect(held).toMatchObject({
+    status: 'UNKNOWN',
+    timeStatus: 'MET',
+    dates: [],
+  });
+  // A golden visa turned into permanent residence.
+  const converted = finished({
+    ...create(goldenVisa),
+    ...evidence,
+    permits: [{ kind: 'golden-visa', from: '2024-03-01', to: '2029-02-28' }],
+    investment: { operation: 'convert' },
+  });
+  for (const id of goldenVisa)
+    expect(datesOf(converted, id), id).toEqual(filing('2029-03-02'));
+});
+
+test('statuses already held, applications already filed and pathways that do not apply have no date', () => {
+  const held = finished({
+    ...create(['PT-PERMANENT', 'PT-EU-LONG-TERM', 'PT-GOLDEN-VISA']),
+    ...evidence,
+    permits: [
+      { kind: 'ari-permanent', from: '2024-01-01' },
+      { kind: 'eu-long-term', from: '2024-01-01' },
+    ],
+    residence: { ...evidence.residence, statusCancellation: 'clear' },
+    longTerm: { lossReason: 'none' },
+  });
+  for (const { id, status, dates } of run(held).columns[0].pathways)
+    expect([id, status, dates]).toEqual([id, 'MET', []]);
+  // Recovering a status lost is an application.
+  expect(
+    datesOf(
+      { ...held, longTerm: { operation: 'recover', lossReason: 'absence' } },
+      'PT-EU-LONG-TERM',
+    ),
+  ).toEqual(filing(today));
+
+  const clear = {
+    crime: { record: 'none' },
+    security: 'clear',
+    sanctions: 'clear',
+  } as const;
+  const filed = finished({
+    ...create(['PT-NATURALISATION', 'PT-PARTNER-NATIONALITY']),
+    route: 'cplp',
+    birthDate: '1990-01-01',
+    permits: [{ kind: 'temporary', from: '2015-10-01' }],
+    trips: [],
+    pendingApplication: '2026-03-01',
+    residenceApplied: '2015-01-01',
+    nationality: {
+      ...clear,
+      language: { kind: 'ciple' },
+      bornInOfficialPortugueseCountry: true,
+    },
+    partner: {
+      kind: 'marriage',
+      relationshipFrom: '2015-01-01',
+      current: true,
+      portuguesePartner: true,
+      partnerPortugueseSince: '1990-01-01',
+      registrationAccepted: true,
+      connectionReview: 'clear',
+      foreignService: 'none',
+      pendingApplication: '2026-10-01',
+    },
+  });
+  for (const { id, status, dates } of run(filed).columns[0].pathways)
+    expect([id, status, dates]).toEqual([id, 'MET', []]);
+  // Nor while a condition is open.
+  for (const { id, dates } of run({
+    ...filed,
+    nationality: {},
+    pendingApplication: '2026-10-01',
+  }).columns[0].pathways)
+    expect(dates, id).toEqual([]);
+
+  // Free movement keeps EU nationals out of the foreigners law, and why their
+  // years for nationality are not counted opens the explanation.
+  for (const [locale, reason] of [
+    ['zh-CN', '欧盟、欧洲经济区与瑞士公民按自由流动制度登记居留，'],
+    [
+      'en',
+      'EU, EEA and Swiss citizens register their residence under the free movement rules',
+    ],
+  ] as const)
+    for (const route of ['eu', 'eea'] as const) {
+      const draft: PortugalDraft = {
+        ...create([...naturalisation, ...permanent, 'PT-GOLDEN-VISA']),
+        route,
+        permits: [{ kind: 'temporary', from: '2024-03-01' }],
+        trips: [],
+      };
+      const [nationality, ...others] = run(draft, locale).columns[0].pathways;
+      expect(nationality).toMatchObject({ status: 'UNKNOWN', dates: [] });
+      expect(nationality).not.toHaveProperty('timeStatus');
+      expect(
+        nationality.checks
+          .find(({ id }) => id === 'PT-A02')
+          ?.explanation.startsWith(reason),
+      ).toBe(true);
+      expect(others.map(({ status, dates }) => [status, dates])).toEqual(
+        others.map(() => ['NOT_APPLICABLE', []]),
+      );
+    }
+});
+
+test('free movement gives the day the permanent right is acquired, shown only', () => {
+  const draft = finished({
+    ...create(['PT-FREE-MOVEMENT-PERMANENT']),
+    route: 'eu',
+    permits: [],
+    trips: [],
+    freeMovement: {
+      applicant: 'eu-eea-swiss',
+      basis: 'ordinary',
+      continuousResidenceFrom: '2022-03-01',
+      expulsionExecuted: false,
+      historicalBasisReview: 'clear',
+      publicRestrictions: 'clear',
+    },
+  });
+  expect(datesOf(draft, 'PT-FREE-MOVEMENT-PERMANENT')).toEqual([
+    {
+      type: 'acquisition',
+      date: '2027-03-01',
+      label: t('pt.result.permanentRightDate', 'en'),
+      writeBack: false,
+      blockedBy: [],
+    },
+  ]);
+  // With another condition open, only the status of the time is given.
+  const open = edit(draft, set('pt-freeMovement-publicRestrictions', null));
+  expect(pathwayOf(open, 'PT-FREE-MOVEMENT-PERMANENT')).toMatchObject({
+    status: 'UNKNOWN',
+    timeStatus: 'FUTURE',
+    dates: [],
+  });
+});
+
+test('an unfinished draft is assessed without the answers it rejects and writes nothing back', () => {
+  const base: PortugalDraft = {
+    ...create(permanent),
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2024-03-01' }],
+    trips: [],
+  };
+  expect(datesOf(base, 'PT-PERMANENT')).toMatchObject([
+    { date: '2029-03-02', writeBack: true },
+  ]);
+  const rejected = edit(
+    base,
+    set('pt-residence-means-otherAdults', -1),
+    set('pt-residence-statusCancellation', 'barred'),
+  );
+  expect(machine.validateStep(rejected, 3, 'en', today)).toHaveProperty(
+    'pt-residence-means-otherAdults',
+  );
+  for (const [id, check] of [
+    ['PT-PERMANENT', 'PT-B01-TITLE'],
+    ['PT-EU-LONG-TERM', 'PT-C01-TITLE'],
+  ] as const)
+    expect(datesOf(rejected, id), id).toMatchObject([
+      { date: '2029-03-02', writeBack: false, blockedBy: [check] },
+    ]);
+  // A filing date is not written back either.
+  const complete = { ...base, ...evidence, permits: base.permits };
+  expect(datesOf(complete, 'PT-PERMANENT')).toEqual(filing('2029-03-02'));
+  expect(
+    datesOf({ ...complete, birthDate: '1990-02-30' }, 'PT-PERMANENT'),
+  ).toMatchObject([{ type: 'filing', writeBack: false }]);
+  // An unreadable or blank assessment date is today.
+  for (const simulationDate of ['', '2026-02-30'])
+    expect(datesOf({ ...base, simulationDate }, 'PT-PERMANENT')).toMatchObject([
+      { date: '2029-03-02', writeBack: false },
+    ]);
+  // A row without its date leaves out the whole list.
+  const row = edit(base, { type: 'addRow', id: 'pt-permits' });
+  expect(checkOf(row, 'PT-PERMANENT', 'PT-B01')).toEqual(
+    checkOf({ ...base, permits: [] }, 'PT-PERMANENT', 'PT-B01'),
+  );
+  expect(datesOf(row, 'PT-PERMANENT')).toEqual([]);
+  // The years depend on the nationality: without it nothing is assessed.
+  for (const locale of ['zh-CN', 'en'] as const)
+    expect(run(create(permanent), locale)).toEqual({
+      policyAsOf: run(base).policyAsOf,
+      columns: [
+        {
+          id: 'pt.current-law',
+          title: t('pt.policy.title', locale),
+          ruleSet: {
+            id: 'pt.current-law',
+            kind: 'LAW',
+            status: 'CURRENT_LAW',
+          },
+          pathways: [],
+        },
+      ],
+      resultNotes: [],
+    });
+  expect(run({ ...create(), route: 'other' }).columns[0].pathways).toEqual([]);
+});
+
+test('the result keeps the web’s column title, statuses, explanations and check groups', () => {
+  for (const locale of ['zh-CN', 'en'] as const)
+    for (const draft of [
+      drafted('PT-PERMANENT', ...sentenced('2025-01-01')),
+      drafted('PT-NATURALISATION', ...conviction),
+      partner(),
+      filled(goldenVisa, ...history(goldenCards)),
+    ]) {
+      const [web] = portugalModule.run(draft, locale).columns;
+      const [column] = run(draft, locale).columns;
+      expect(column.title).toBe(web.title);
+      expect(
+        column.pathways.map(({ id, title, status, summary, checks }) => ({
+          id,
+          title,
+          status,
+          summary,
+          checks: checks.map(({ id, status, kind, explanation }) => ({
+            id,
+            status,
+            kind,
+            explanation,
+          })),
+        })),
+      ).toEqual(
+        web.pathways.map(({ id, title, status, summary, checks }) => ({
+          id,
+          title,
+          status,
+          summary,
+          checks: checks.map(({ id, status, kind, explanation }) => ({
+            id,
+            status,
+            kind,
+            explanation,
+          })),
+        })),
+      );
+    }
+});
+
+test('checks are grouped as on the result page', () => {
+  const draft = filled(permanent, ...history(twoCards));
+  for (const [check, kind] of [
+    ['PT-B01', 'time'],
+    ['PT-B01-CANCELLATION-RISK', 'information'],
+    ['PT-B04', 'requirement'],
+    ['PT-B07-FEE', 'budget'],
+  ])
+    expect(checkOf(draft, 'PT-PERMANENT', check)?.kind, check).toBe(kind);
+});
+
+test('the refugee sponsor’s reference date is noted beside the result', () => {
+  const renewal = (...actions: EditAction[]) =>
+    filled(
+      ['PT-TEMPORARY-RENEWAL'],
+      ...history([['temporary', '2024-03-01', '2027-02-28']]),
+      ...actions,
+    );
+  const family = renewal(set('pt-renewal-purpose', 'family-reunification'));
+  for (const locale of ['zh-CN', 'en'] as const)
+    expect(run(family, locale).resultNotes).toEqual([
+      t('pt.result.refugeeSponsorTiming', locale),
+    ]);
+  expect(run(renewal()).resultNotes).toEqual([]);
+});
+
+test('stored drafts restore intact, partly or not at all', () => {
+  const draft: PortugalDraft = {
+    ...create(permanent),
+    step: 1,
+    route: 'other',
+    birthDate: '1990-05-01',
+    permits: [{ kind: 'temporary', from: '2024-03-01' }],
+    trips: [{ departed: '2025-01-10', returned: '2025-02-10' }],
+    residence: { tax: 'compliant', means: { region: 'azores' } },
+    // Hidden, and kept.
+    partner: { kind: 'marriage' },
+  };
+  const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(draft)));
+  expect(stored.country).toBe('pt');
+  const decode = (saved: unknown) =>
+    machine.decodeStoredDraft({ country: 'pt', draft: saved }, today);
+  expect(machine.decodeStoredDraft(stored, today)).toEqual({
+    status: 'intact',
+    draft,
+    dropped: [],
+  });
+  // The web's own drafts read the same, without a scope.
+  const web = plain(permanent, { step: 1, route: 'other' });
+  expect(decode(web)).toEqual({ status: 'intact', draft: web, dropped: [] });
+  // Finished without the ARI procedure, which only the web requires.
+  const renewal = filled(goldenVisa, ...history(goldenCards));
+  expect(decode(renewal)).toEqual({
+    status: 'intact',
+    draft: renewal,
+    dropped: [],
+  });
+
+  // Dropped by question, in questionnaire order.
+  expect(
+    decode({
+      ...stored.draft,
+      simulationDate: 20261226,
+      route: 'mars',
+      birthDate: '1990-02-30',
+      targets: ['permanent'],
+      permits: [
+        { kind: 'visa', from: 5, to: '2025-01-01' },
+        'x',
+        { kind: 'gold', from: '2024-03-01' },
+      ],
+      trips: { departed: '2025-01-10' },
+      nationality: { crime: { record: 'none', years: '4' }, language: [] },
+      residence: 'x',
+      longTerm: { blueCard: 7, basis: '', acceptedWorkPostings: [null] },
+      investment: {
+        investment: { kind: 'fund', portugalShare: '60' },
+        familyRefugeeSponsor: { recognised: 'yes' },
+      },
+      renewal: null,
+    }),
+  ).toEqual({
+    status: 'partial',
+    draft: {
+      ...create(permanent),
+      step: 1,
+      permits: [{ kind: 'visa', to: '2025-01-01' }, { from: '2024-03-01' }],
+      nationality: { crime: { record: 'none' } },
+      investment: { investment: { kind: 'fund' } },
+      partner: { kind: 'marriage' },
+    },
+    dropped: [
+      'pt-simulationDate',
+      'pt-route',
+      'pt-birthDate',
+      'pt-targets',
+      'pt-permits-0-from',
+      'pt-permits-1',
+      'pt-permits-2-kind',
+      'pt-trips',
+      'pt-renewal',
+      'pt-nationality-language',
+      'pt-nationality-crime-years',
+      'pt-residence',
+      'pt-longTerm-basis',
+      'pt-longTerm-blueCard',
+      'pt-longTerm-acceptedWorkPostings-0',
+      'pt-investment-familyRefugeeSponsor',
+      'pt-investment-investment-portugalShare',
+    ],
+  });
+  // Unreadable entries are not a confirmation that there are none.
+  expect(
+    decode({ ...draft, trips: ['x'], residence: { language: { kind: 5 } } }),
+  ).toEqual({
+    status: 'partial',
+    draft: { ...draft, trips: undefined, residence: {} },
+    dropped: ['pt-trips-0', 'pt-residence-language-kind'],
+  });
+  // Targets: the scope's, or without one those still known.
+  for (const targets of [undefined, 'permanent', ['permanent'], ['mars']])
+    expect(decode({ ...draft, targets }), String(targets)).toEqual({
+      status: 'partial',
+      draft,
+      dropped: ['pt-targets'],
+    });
+  expect(decode({ ...web, targets: ['partner', 'mars', 'renewal'] })).toEqual({
+    status: 'partial',
+    draft: { ...web, targets: ['renewal', 'partner'] },
+    dropped: ['pt-targets'],
+  });
+  // A step the draft does not show, and one that is no step.
+  for (const step of [2, 'x'])
+    expect(decode({ ...draft, step })).toEqual({
+      status: 'partial',
+      draft: { ...draft, step: 0 },
+      dropped: [],
+    });
+  // A finished draft that fails a step it shows is reopened there.
+  const done = finished(draft);
+  expect(decode(done).status).toBe('intact');
+  expect(decode({ ...done, route: undefined })).toEqual({
+    status: 'partial',
+    draft: { ...done, route: undefined, completed: false, step: 0 },
+    dropped: [],
+  });
+  expect(
+    decode({ ...done, permits: [{ kind: 'temporary', from: 'x' }] }),
+  ).toEqual({
+    status: 'partial',
+    draft: {
+      ...done,
+      permits: [{ kind: 'temporary' }],
+      completed: false,
+      step: 1,
+    },
+    dropped: ['pt-permits-0-from'],
+  });
+
+  for (const value of [
+    null,
+    draft,
+    { country: 'us', draft },
+    { country: 'pt', draft: 'x' },
+    { country: 'pt', draft: { ...draft, version: 2 } },
+    { country: 'pt', draft: { ...draft, scope: [] } },
+    { country: 'pt', draft: { ...draft, scope: 'PT-PERMANENT' } },
+    { country: 'pt', draft: { ...draft, scope: ['PT-MADE-UP'] } },
+    {
+      country: 'pt',
+      draft: { ...draft, scope: ['PT-PERMANENT', 'PT-PERMANENT'] },
+    },
+  ])
+    expect(machine.decodeStoredDraft(value, today)).toEqual({
+      status: 'unreadable',
+      dropped: [],
+    });
+  // Share links and the web's own drafts never carry a scope.
+  const unscoped: Partial<PortugalDraft> = { ...draft };
+  delete unscoped.scope;
+  expect(portugalModule.decodeDraft(draft)).toEqual(unscoped);
+});
+
+test('a damaged stored draft never throws, and reads the same again', () => {
+  const answers = openers[1];
+  const draft: PortugalDraft = {
+    ...create([...naturalisation, ...permanent, 'PT-GOLDEN-VISA']),
+    ...answers,
+    route: 'other',
+    nationality: { ...answers.nationality, meansSources: ['savings'] },
+    renewal: { familyRefugeeSponsor: { recognised: true, assessedOn: today } },
+  };
+  // Every place in the draft replaced by each of these, or removed.
+  const junk = [null, 5, 'x', '', true, [], ['x'], {}, { from: 1 }, undefined];
+  type Node = Record<string, unknown>;
+  const places = (value: unknown, path: string[] = []): string[][] =>
+    value !== null && typeof value === 'object'
+      ? Object.entries(value).flatMap(([key, inner]) => [
+          [...path, key],
+          ...places(inner, [...path, key]),
+        ])
+      : [];
+  let partial = 0;
+  for (const completed of [false, true])
+    for (const path of places(draft))
+      for (const value of junk) {
+        const saved = structuredClone({
+          ...draft,
+          completed,
+        }) as unknown as Node;
+        const parent = path
+          .slice(0, -1)
+          .reduce((node, key) => node[key] as Node, saved);
+        parent[path.at(-1)!] = value;
+        const name = `${path.join('.')} ${JSON.stringify(value)}`;
+        const read = machine.decodeStoredDraft(
+          { country: 'pt', draft: saved },
+          today,
+        );
+        if (!read.draft) {
+          expect(['version', 'scope'], name).toContain(path[0]);
+          continue;
+        }
+        if (read.status === 'partial') partial++;
+        expect(
+          machine.decodeStoredDraft(
+            machine.encodeStoredDraft(read.draft),
+            today,
+          ),
+          name,
+        ).toEqual({ status: 'intact', draft: read.draft, dropped: [] });
+        for (const { step } of machine.steps(read.draft, 'en', today))
+          expect(questions(read.draft, step), name).not.toHaveLength(0);
+      }
+  expect(partial).toBeGreaterThan(500);
+});
+
+test('every step, section, question and option has its text in both languages', () => {
+  const texts = (item: Question): string[] => [
+    item.label,
+    ...(item.hint ? [item.hint] : []),
+    ...('blankLabel' in item && item.blankLabel ? [item.blankLabel] : []),
+    ...('options' in item && item.options
+      ? item.options.map(({ label }) => label)
+      : []),
+    ...(item.type === 'group' || item.type === 'set'
+      ? item.children.flatMap(texts)
+      : item.type === 'list'
+        ? item.rows.flatMap(texts)
+        : []),
+  ];
+  const everything = PT_TARGETS.map((target) => ptPathwayByTarget[target]);
+  for (const answers of openers)
+    for (const draft of [
+      plain(everything, answers),
+      { ...create(everything), ...answers },
+      plain(naturalisation, answers),
+    ])
+      for (const locale of ['zh-CN', 'en'] as const)
+        for (const step of machine.steps(draft, locale, today)) {
+          const where = `${locale} step ${step.step}`;
+          const shownTexts = [
+            step.title,
+            ...(step.hint ? [step.hint] : []),
+            ...machine
+              .getQuestions(draft, step.step, locale, today)
+              .flatMap((section) => [
+                ...(section.title ? [section.title] : []),
+                ...section.questions.flatMap(texts),
+              ]),
+          ];
+          for (const text of shownTexts) {
+            expect(typeof text, where).toBe('string');
+            expect(text.trim(), where).not.toBe('');
+            // The hints' figures are filled in.
+            expect(text, where).not.toMatch(/undefined|[{}]/);
+          }
+          if (locale === 'en')
+            expect(shownTexts.join('\n'), where).not.toMatch(/[㐀-鿿]/);
+        }
+});
