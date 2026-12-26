@@ -337,7 +337,6 @@ export const ptConditionTitles = {
 
 export const zhCN = {
   'pt.policy.pageTitle': '葡萄牙政策依据',
-  'pt.policy.title': '葡萄牙现行法律',
   'pt.policy.nationalityChange': '新国籍法施行',
   'pt.policy.nationalitySummary':
     'LO 1/2026 修改国籍法：入籍年限与起算方式改变，并新增葡语、公民知识、庄严声明与生计条件。施行前递交、施行时仍在审的申请适用旧文本。',
@@ -459,14 +458,8 @@ export const zhCN = {
   'pt.param.infantInPerson': '婴儿·现场',
   'pt.param.urgentOlder': '高于分界年龄·加急',
   'pt.param.urgentYounger': '低于分界年龄·加急',
-  'pt.result.permanentRightDate': '永久居留权取得日（推算）',
   'pt.result.finishQuestionnaire':
     '请返回问卷，完成所选路径的必填项目后再查看结果。',
-  'pt.result.refugeeSponsorTiming':
-    '若担保人的难民身份在递交续期后变化，法条未规定 AIMA 应按哪一天核查住房及生计豁免，实际适用情况待确认。模拟结果按问卷所示的参考日期判断（PD-560）。',
-  'pt.result.MET': '所填资料满足这一条件。',
-  'pt.result.NOT_MET': '所填资料不满足这一条件。',
-  'pt.result.UNKNOWN': '还缺少所需资料或主管机关结论，暂时待确认。',
   'pt.whatif.date': '模拟日期（递交日）',
   'pt.whatif.dateHint':
     '改用另一个评估日期，可以查看等待期满或续期期间开始后的结果。',
@@ -480,7 +473,6 @@ export const zhCN = {
 
 export const en: Record<keyof typeof zhCN, string> = {
   'pt.policy.pageTitle': 'Policy basis for Portugal',
-  'pt.policy.title': 'Current Portuguese law',
   'pt.policy.nationalityChange': 'New nationality law in force',
   'pt.policy.nationalitySummary':
     'LO 1/2026 amends the nationality law: the residence period and how it is counted change, and Portuguese, civic knowledge, a solemn declaration and means become requirements. Applications made before it came into force and still pending then fall under the earlier text.',
@@ -629,16 +621,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.param.infantInPerson': 'Infants, in person',
   'pt.param.urgentOlder': 'Above the age boundary, urgent',
   'pt.param.urgentYounger': 'Below the age boundary, urgent',
-  'pt.result.permanentRightDate':
-    'Calculated date the permanent right of residence is acquired',
   'pt.result.finishQuestionnaire':
     'Return to the questionnaire and complete the required fields for your selected routes to see your result.',
-  'pt.result.refugeeSponsorTiming':
-    'If the sponsor’s refugee status changes after filing for renewal, the law does not specify which date AIMA uses to assess the housing and means exemption. The exemption in that situation remains uncertain. This simulation uses the reference date shown in the questionnaire (PD-560).',
-  'pt.result.MET': 'Your answers meet this requirement.',
-  'pt.result.NOT_MET': 'Your answers do not meet this requirement.',
-  'pt.result.UNKNOWN':
-    'Evidence or an authority finding is still missing, so this needs confirmation.',
   'pt.whatif.date': 'Simulation date (filing date)',
   'pt.whatif.dateHint':
     'Use another assessment date to see the result once a waiting period ends or a renewal period opens.',

@@ -7,11 +7,8 @@ import {
 import { t, type TranslationKey } from '../i18n';
 import { PT_TARGETS, ptPathwayByTarget } from './portugal-fields';
 import { portugalRules } from './portugal-policy-rules';
-import {
-  withPolicySources,
-  type PolicyParameterValue,
-  type PolicyRuleSet,
-} from './policy';
+import { portugalRuleSets } from './portugal-rule-sets';
+import { withPolicySources, type PolicyParameterValue } from './policy';
 
 const time = portugal2026_11.values;
 const full = portugalFull2026_11.values;
@@ -67,20 +64,7 @@ const change = (
   sources: [...parameter.sources],
 });
 const values = { ...time, ...full };
-const set: PolicyRuleSet = {
-  id: 'pt.current-law',
-  title: title('pt.policy.title'),
-  kind: 'LAW',
-  status: 'CURRENT_LAW',
-  sources: [
-    { srcId: 'SRC-120', locator: 'Lei 37/81 arts. 3, 6, 9–10, 15' },
-    {
-      srcId: 'SRC-123',
-      locator: 'Lei 23/2007 arts. 75–91, 98–103, 121-I, 125–131',
-    },
-    { srcId: 'SRC-478', locator: 'Lei 37/2006 arts. 2–3, 6–17, 21–24, 29' },
-  ],
-};
+const [set] = portugalRuleSets;
 
 // Fields of the nested parameters, with EUR amounts (fees to the cent, kept on
 // one line; tables name the currency in their headings) and shares shown as

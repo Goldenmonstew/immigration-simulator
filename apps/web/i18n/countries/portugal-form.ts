@@ -19,12 +19,24 @@ export const ptFormZh = {
   'pt.form.resetRecords': '撤销「没有记录」',
   'pt.form.emptyConfirmed': '已确认没有记录。',
   'pt.form.multiHint': '可多选；都不适用请留空。',
+  'pt.form.choose': '请选择',
+  'pt.form.unknown': '未填 / 不确定',
   'pt.error.date': '请填写有效日期。',
   'pt.error.order': '这个日期不能早于开始的日期。',
   'pt.error.number': '请填写不小于 0 的数字。',
   'pt.error.integer': '请填写整数。',
   'pt.error.percent': '请填写 0 到 100 之间的百分比。',
   'pt.error.afterSimulation': '递交日期不能晚于模拟日期。',
+
+  'pt.policy.title': '葡萄牙现行法律',
+  'pt.result.permanentRightDate': '永久居留权取得日（推算）',
+  'pt.result.refugeeSponsorTiming':
+    '若担保人的难民身份在递交续期后变化，法条未规定 AIMA 应按哪一天核查住房及生计豁免，实际适用情况待确认。模拟结果按问卷所示的参考日期判断（PD-560）。',
+  'pt.result.MET': '所填资料满足这一条件。',
+  'pt.result.NOT_MET': '所填资料不满足这一条件。',
+  'pt.result.UNKNOWN': '还缺少所需资料或主管机关结论，暂时待确认。',
+  'pt.result.renewalOpens': '最早可以递交续期',
+  'pt.result.renewalDeadline': '最晚递交续期',
 
   'pt.target.naturalisation': '依居留入籍（Lei 37/81 art. 6）',
   'pt.target.permanent':
@@ -634,6 +646,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.resetRecords': 'Undo “none”',
   'pt.form.emptyConfirmed': 'Confirmed: none.',
   'pt.form.multiHint': 'Choose any that apply; leave blank if none do.',
+  'pt.form.choose': 'Select an option',
+  'pt.form.unknown': 'Not provided / unsure',
   'pt.error.date': 'Enter a valid date.',
   'pt.error.order': 'This date cannot be before the start date.',
   'pt.error.number': 'Enter a number of 0 or more.',
@@ -641,6 +655,18 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.error.percent': 'Enter a percentage from 0 to 100.',
   'pt.error.afterSimulation':
     'The application date cannot be after the simulation date.',
+
+  'pt.policy.title': 'Current Portuguese law',
+  'pt.result.permanentRightDate':
+    'Calculated date the permanent right of residence is acquired',
+  'pt.result.refugeeSponsorTiming':
+    'If the sponsor’s refugee status changes after filing for renewal, the law does not specify which date AIMA uses to assess the housing and means exemption. The exemption in that situation remains uncertain. This simulation uses the reference date shown in the questionnaire (PD-560).',
+  'pt.result.MET': 'Your answers meet this requirement.',
+  'pt.result.NOT_MET': 'Your answers do not meet this requirement.',
+  'pt.result.UNKNOWN':
+    'Evidence or an authority finding is still missing, so this needs confirmation.',
+  'pt.result.renewalOpens': 'Earliest date to apply for renewal',
+  'pt.result.renewalDeadline': 'Last date to apply for renewal',
 
   'pt.target.naturalisation':
     'Naturalisation based on residence (Lei 37/81 art. 6)',

@@ -3421,3 +3421,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4413 | 葡萄牙引擎与政策参数补 `/portugal` 子路径，葡萄牙引擎的值导入改走子路径，单独打包时只含葡萄牙与 `dates`、`pilot`、`rule`。包入口与共用文件不变 | `packages/engine/{package.json,src/portugal-entry.ts,src/portugal*.ts}`、`packages/policy-data/{package.json,src/index.ts}`、`apps/web/lib/portugal-policy-rules.ts` |
+| 4420 | 葡萄牙规则集元数据从 `portugal-policy.ts` 拆到 `portugal-rule-sets.ts`；状态机要用的六条文案（`pt.policy.title`、`pt.result.*`）移到问卷词典 `portugal-form.ts`，另加同文的 `pt.form.choose`、`pt.form.unknown` 与续期窗口两端的 `pt.result.renewalOpens`、`pt.result.renewalDeadline`。原有的键、文案和政策页内容都不变 | `apps/web/lib/portugal-{policy,rule-sets}.ts`、`apps/web/i18n/countries/portugal-{form,module}.ts` |
