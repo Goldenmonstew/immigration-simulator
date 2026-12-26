@@ -440,8 +440,8 @@ export interface PtFullRequest extends PtRequest {
 export interface PtFullPathway extends CountryPathway {
   /**
    * The first and the last day to file the renewal of the card held, while it
-   * can still be filed: neither filed yet nor past that last day. The first
-   * day can be before the simulation date.
+   * can still be filed: neither filed yet nor past that last day, and the
+   * permit not cancelled. The first day can be before the simulation date.
    */
   renewalWindow?: PtPathway['renewalWindow'];
 }

@@ -96,7 +96,8 @@ export function ptRenewedLate({
     if (
       !['temporary', 'golden-visa', 'study'].includes(card.kind) ||
       !card.to ||
-      card.to < p.expiredPermitRenewal.value.expiredFrom
+      card.to < p.expiredPermitRenewal.value.expiredFrom ||
+      card.to >= at
     )
       return false;
     const next = ptNextTitle(permits, card);
@@ -106,20 +107,24 @@ export function ptRenewedLate({
   });
 }
 
+/** The permit held has been cancelled, so there is nothing to renew. */
+const permitCancelled = ({ renewal, residence }: PtFullRequest) =>
+  renewal?.residencePermitCancelled === true ||
+  residence?.statusCancellation === 'barred';
+
 /**
  * The temporary card AIMA is still deciding whether to renew, and the receipt
  * for it: a title begun after the receipt shows that it has decided.
  */
 export function cardUnderRenewal(req: PtFullRequest) {
-  const { simulationDate: at, renewal, residence } = req;
+  const { simulationDate: at, renewal } = req;
   const card = currentTemporaryCard(req);
   const receipt = renewal?.receiptIssuedOn;
   return card &&
     receipt &&
     receipt >= card.from &&
     receipt <= at &&
-    renewal.residencePermitCancelled !== true &&
-    residence?.statusCancellation !== 'barred'
+    !permitCancelled(req)
     ? { card, receipt }
     : undefined;
 }
@@ -347,12 +352,14 @@ export function fullContext(req: PtFullRequest) {
   ): PtFullPathway => {
     const timing = options.timing ?? options.pilot;
     const waits = options.waits ?? [];
+    const timed = timing?.earliestDate ?? timing?.sureDate;
+    // Time still to pass does not count against the pathway, even where the
+    // law leaves something about its date open.
     const applicableChecks = [
       ...checks,
-      ...(timing?.status === 'FUTURE' ? [] : (options.timeChecks ?? [])),
+      ...(timed && timed > at ? [] : (options.timeChecks ?? [])),
     ];
     const dates = waits.map(({ until }) => until);
-    const timed = timing?.earliestDate ?? timing?.sureDate;
     if (timed) dates.push(timed);
     const earliestDate = dates.sort().at(-1);
     const status =
@@ -376,9 +383,7 @@ export function fullContext(req: PtFullRequest) {
     // What time alone gives while other requirements are open or not met:
     // nothing when the time result fails, or is open without a sure date.
     const timeKnown = timing
-      ? timing.status === 'MET' ||
-        timing.status === 'FUTURE' ||
-        !!timing.sureDate
+      ? timing.status === 'MET' || !!timed
       : waits.length > 0;
     const timeAlone =
       !timeKnown || (status !== 'UNKNOWN' && status !== 'NOT_MET')
@@ -437,6 +442,7 @@ export function fullContext(req: PtFullRequest) {
             : undefined,
       ...timeAlone,
       ...(status !== 'NOT_APPLICABLE' &&
+        !permitCancelled(req) &&
         options.renewalWindow && { renewalWindow: options.renewalWindow }),
       assumptions: [
         ...(options.pilot?.assumptions ?? []),

@@ -17,6 +17,7 @@ import {
 } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
+import { ptCardEnd } from './portugal';
 import type { PtPathway, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -1058,9 +1059,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         card.from <= date,
     )
     .sort((a, b) => b.from.localeCompare(a.from))[0];
-  const opens = card?.to && addDays(card.to, -time.renewalWindowDays.value);
-  const deadline =
-    card?.to && addDays(card.to, -time.renewalDeadlineDays.value);
+  const end = card && ptCardEnd(card, at);
+  const opens = end && addDays(end, -time.renewalWindowDays.value);
+  const deadline = end && addDays(end, -time.renewalDeadlineDays.value);
   const inWindow =
     opens && deadline ? date >= opens && date <= deadline : undefined;
   const late = deadline && date > deadline;
