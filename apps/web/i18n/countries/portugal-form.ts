@@ -119,6 +119,8 @@ export const ptFormZh = {
   'pt.hint.filedBeforeFamilyRule':
     '{familyRenewalFrom} 前已递交的续期沿用此前的条件；不答时适用版本待确认。',
   'pt.hint.operation': '留空时按证件记录判断。',
+  'pt.hint.investmentOperation':
+    '留空时按所填证件判断：有投资类永久居留的按换发，有黄金签证卡的按续期，都没有的按首次申请。要转为永久居留的，请自己选。',
   'pt.hint.monthlyEligibleEur': '扣除适用项目后的月净额。',
   'pt.hint.confirmedMonthlyMinimumEur':
     '主管机关针对你的家庭确认的月净额门槛，含已获认可的减免。',
@@ -757,6 +759,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.filedBeforeFamilyRule':
     'A renewal filed before {familyRenewalFrom} keeps the earlier conditions; if unanswered, the applicable version is pending.',
   'pt.hint.operation': 'If blank, it is worked out from your permits.',
+  'pt.hint.investmentOperation':
+    'If blank, it is worked out from your permits: replacement with permanent residence for investment, renewal with a golden visa card, and a first application with neither. To convert to permanent residence, choose it here.',
   'pt.hint.monthlyEligibleEur':
     'Net monthly amount after the applicable deductions.',
   'pt.hint.confirmedMonthlyMinimumEur':

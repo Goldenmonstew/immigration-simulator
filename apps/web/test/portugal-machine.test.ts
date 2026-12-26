@@ -431,7 +431,7 @@ test('a scoped draft may leave the ARI procedure blank, and its cards then decid
     expect(procedure).toMatchObject({
       type: 'choice',
       required: false,
-      hint: t('pt.hint.operation', 'en'),
+      hint: t('pt.hint.investmentOperation', 'en'),
       blankLabel: t('pt.form.unknown', 'en'),
       state: 'unanswered',
     });

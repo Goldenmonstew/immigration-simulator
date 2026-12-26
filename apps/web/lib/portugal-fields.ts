@@ -783,7 +783,7 @@ export const portugalSteps: PortugalStep[] = [
           }),
           choice('investmentOperation', ariProcedures, {
             name: 'operation',
-            hint: 'operation',
+            hint: 'investmentOperation',
             show: (draft) => !!draft.scope,
           }),
           choice('holder', ['investor', 'family']),

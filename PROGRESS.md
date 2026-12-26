@@ -3432,3 +3432,4 @@
 | 4424 | 葡萄牙状态机测试补两种全部条件都满足、给出 `filing` 日期的申请：依居留入籍，和投资居留首次申请（手续留空，按证件推断） | `apps/web/test/portugal-machine.test.ts` |
 | 4418 | 葡萄牙只看时间的日期补几处断言：以后才递交的入籍申请不填确定日期；还没生效的黄金签证按续期办理时没有窗口；只答了其他居留题时不出现 `PT-C01-TITLE`；结婚满 3 年与国际保护满 5 年的等待也给日期 | `packages/engine/test/portugal-time.test.ts` |
 | 4419 | 葡萄牙计时提速，结果逐字节不变：许可、离境与到期后的时间改用日序号的连续时段表示，年限从每段的起始日直接算出，不再每天用日期字符串试一遍。关 JIT 的 JavaScriptCore 里五个验收例由 198–350 毫秒降到 0.3–2.6 毫秒。3.2 万份随机请求中英文新旧对照，差异 0 | `packages/engine/src/portugal-days.ts`、`packages/engine/src/portugal.ts`、`packages/engine/test/portugal-days.test.ts` |
+| 4435 | 审核意见：有范围的草稿里"ARI 手续"留空时的提示写明怎样判断（有投资类永居按换发，有黄金签证卡按续期，都没有按首次申请），以及转永久要自己选；契约第 13.2 节补上添加记录后的必填项 | `apps/web/lib/portugal-fields.ts`、`apps/web/i18n/countries/portugal-form.ts`、`apps/web/test/portugal-machine.test.ts`、`docs/questionnaire-machine.md` |
