@@ -1,6 +1,6 @@
 # 无头问卷状态机契约（任务 206）
 
-每个国家的问卷整理成一个不依赖 React、what-if 和浏览器 API 的状态机：取题、编辑、校验、导航、规范化答案、结果加工和本地存取都在里面。网页问卷页和 iOS App（经 JavaScriptCore 运行）都只渲染它给出的东西，用户的每次编辑作为动作交回给它。加拿大第一个迁入，其他国家迁入时沿用同一契约，需要时扩展字段类型。
+每个国家的问卷整理成一个不依赖 React、what-if 和浏览器 API 的状态机：取题、编辑、校验、导航、规范化答案、结果加工和本地存取都在里面。网页问卷页和 iOS App（经 JavaScriptCore 运行）都只渲染它给出的东西，用户的每次编辑作为动作交回给它。加拿大第一个迁入，其他国家迁入时沿用同一契约，需要时扩展字段类型。已迁入 8 国：加拿大、新西兰、德国写在第 1–8 节，澳大利亚、日本、爱尔兰、美国、葡萄牙各有一节（第 9–13 节）。
 
 类型的唯一真相是代码：`apps/web/lib/machine.ts`（契约与标准字段类型）、`apps/web/lib/canada-machine.ts`（加拿大实现）。本文讲约定和 JSON 形状。
 
@@ -25,6 +25,10 @@
 | 德国状态机（任务 211） | `apps/web/lib/germany-machine.ts` 导出的 `germanyMachine` |
 | 德国引擎（按国家） | `@uk-immigration/engine/germany`（`packages/engine/src/germany-index.ts`） |
 | 德国参数（按国家） | `@uk-immigration/policy-data/germany`（`packages/policy-data/src/parameters/germany-2026-11.ts`） |
+| 爱尔兰、美国的状态机、引擎与参数 | 见第 11.1、12.1 节 |
+| 葡萄牙状态机 | `apps/web/lib/portugal-machine.ts` 导出的 `portugalMachine`（见第 13 节） |
+| 葡萄牙引擎（按国家） | `@uk-immigration/engine/portugal`（`packages/engine/src/portugal-entry.ts`） |
+| 葡萄牙参数（按国家） | `@uk-immigration/policy-data/portugal`（`packages/policy-data/src/parameters/portugal-2026-11.ts`） |
 
 - 加拿大状态机的值导入只到达加拿大的引擎、参数、词典（`i18n/countries/canada*.ts`、`i18n/machine.ts`）与几个共享纯模块（`lib/dates.ts`、`lib/source-link.ts`、`lib/sources.ts`、`lib/source-pages.ts`、`lib/machine.ts`），不经 `lib/questionnaire.ts`、`i18n/index.ts`、what-if 或 React。`apps/web/test/canada-machine.test.ts` 第一项测试沿值导入核对这张清单；新增依赖要在测试里显式列出。
 - 不用 `URL`、`URLSearchParams`、`structuredClone`、`window`（JavaScriptCore 没有）；测试在去掉这四个全局对象时跑一遍各函数。
@@ -881,3 +885,97 @@ App 三个模板建议的范围：
 ### 12.5 本地存取
 
 `encodeStoredDraft` 给出 `{ country: 'us', draft }`。`migrated`：旧草稿里几类申请共用的日期键（`admission.decisionOn`、`fees.filingOn`）按当时的办理方式换写。`partial`：丢弃以题目为单位，草稿里隐藏的答案也查类型（哪些题显示要看其他答案，类型不对时没法判断），整段不是对象时丢整段（如 `us-admission`），`pathway` 与范围不一致时改为范围并列 `us-pathway`。`unreadable`：不是美国草稿、版本不认识或范围无效。网页的分享链接与本机草稿仍用严格读取，去掉 `scope`。
+
+## 13. 葡萄牙（任务 280）
+
+葡萄牙整份问卷（7 条路径）已迁入，沿用上面的契约，下面只写它自己的部分。代码：`apps/web/lib/portugal-machine.ts`（`portugalMachine`，`country: 'pt'`、`version: 1`），草稿与校验在 `portugal-draft.ts`，字段表在 `portugal-fields.ts`，规则集元数据在 `portugal-rule-sets.ts`（一栏，`pt.current-law`，`CURRENT_LAW`）。
+
+### 13.1 模块与导入
+
+| 用途 | 模块 |
+|---|---|
+| 葡萄牙状态机 | `apps/web/lib/portugal-machine.ts` 导出的 `portugalMachine`；网页的结果用同文件的 `portugalResult`，城镇游戏用 `portugalPathwayView`（经 `portugal-module.ts` 转导出），问卷页另用 `portugalSectionQuestionIds` 判断分段是否因错误展开（不属于契约，App 可以不理会） |
+| 葡萄牙引擎（按国家） | `@uk-immigration/engine/portugal`（`packages/engine/src/portugal-entry.ts`） |
+| 葡萄牙参数（按国家） | `@uk-immigration/policy-data/portugal`（`packages/policy-data/src/parameters/portugal-2026-11.ts`） |
+
+- 值导入只到达上面两个子路径、`lib/portugal-{machine,draft,fields,rule-sets}.ts`、`i18n/countries/portugal-form.ts`、`i18n/machine.ts` 与加拿大同样的共享纯模块；`apps/web/test/portugal-machine.test.ts` 第一项测试核对。以葡萄牙引擎为入口单独打包时只含 `portugal*.ts`、葡萄牙参数和 `dates`、`pilot`、`rule`（`packages/engine/test/index.test.ts`）。
+- `today` 只用作新草稿的评估日期与读不出的评估日期的回退值。
+
+### 13.2 草稿与范围
+
+草稿就是网页的 `PortugalDraft`（第 1 版），只新增可选的 `scope`。答案按引擎请求的键存放：`route`、`birthDate`、`permits`、`trips`、`pendingApplication`、`residenceApplied`、`emancipation`、`emancipationFrom`、`permanentOperation` 在草稿根上，其余在 `nationality`、`residence`、`longTerm`、`investment`、`renewal`、`freeMovement`、`partner` 七段（空的也保留）。`targets` 是所选目标。隐藏的答案留在草稿里。
+
+```json
+{ "version": 1, "step": 0, "completed": false, "simulationDate": "2026-12-26",
+  "targets": ["permanent", "long-term"], "scope": ["PT-PERMANENT", "PT-EU-LONG-TERM"],
+  "nationality": {}, "residence": {}, "longTerm": {}, "investment": {}, "renewal": {}, "freeMovement": {}, "partner": {} }
+```
+
+- `scope` 的值是路径 ID，任意非空、无重复的组合，按问卷顺序保存（App 按集合比较）；为空、重复或不认识时 `createDraft` 抛错。`scopes(locale)` 按问卷顺序列出 7 条，名称用 `pt.target.<目标>`：`PT-NATURALISATION`（`naturalisation`）、`PT-PERMANENT`（`permanent`）、`PT-EU-LONG-TERM`（`long-term`）、`PT-GOLDEN-VISA`（`investment`）、`PT-TEMPORARY-RENEWAL`（`renewal`）、`PT-FREE-MOVEMENT-PERMANENT`（`free-movement`）、`PT-PARTNER-NATIONALITY`（`partner`）。
+- 锁定后 `targets` 恒为范围对应的目标，第 0 步不问 `pt-targets`；步骤、分段和结果都按目标裁剪。
+- App 三个模板：
+
+  | 模板 | `scope` | 步骤 |
+  |---|---|---|
+  | 永久居留 | `["PT-PERMANENT", "PT-EU-LONG-TERM"]` | 0 日期与国籍、1 证件与出境、3 共同条件、4 欧盟长居 |
+  | 黄金签证 | `["PT-GOLDEN-VISA", "PT-PERMANENT"]` | 0、1、3、5 投资居留；按续期办理时另有 6 续期递交与审查 |
+  | 入籍 | `["PT-NATURALISATION"]` | 0、1、2 入籍条件 |
+
+- 必填的只有评估日期、国籍类别 `pt-route`、居留许可 `pt-permits` 与出境记录 `pt-trips`（后两项确认没有即算已答；许可行里的类型与起始日、出境行里的两个日期必填）。其余都可以留空。
+- 投资居留的"ARI 手续" `pt-investment-operation` 在网页上必填；有范围时不必填，`hint` 用 `pt.hint.operation`。留空时按引擎的推断显示后面（第 5、6 步）的题：有已生效的投资类永居为换发，有已生效的黄金签证卡为续期，否则为首次申请（`ptInvestmentProcedure`）。推断只决定显示哪些题，不写进草稿，也不进规范化答案。
+  - 第 1、3 步里取决于手续的题（续期回执、两张卡之间是否一直在办理、住房）留空时与网页一样照问，因为后面还可能选转永久。
+  - 推断随证件或日期变了时，已填的答案保留；自己把已选的手续清空时，推断出的手续不问的依赖题随之清掉。
+- 规范化答案与加拿大同形：`{ answers, goals, simulationDate }`，`goals` 是所选目标，按问卷顺序。
+
+### 13.3 步骤、分段与题目
+
+- 步骤沿用 `portugalSteps`，标题 `pt.form.step*`；只有第 0 步有 `hint`（`pt.form.intro`）。
+- 第 0 步一个分段 `scenario`（无标题）：评估日期、国籍类别、出生日期，未锁定范围时最后是选路径的多选题 `pt-targets`。第 1 步两个无标题、不折叠的分段 `history`、`receipt`（没有要问的题时 `receipt` 也在，题目为空）。其余分段带标题 `pt.section.<id>`、`collapsible: true`。
+- 题目 ID 与网页元素 ID、校验错误键相同：`pt-` 加答案路径，如 `pt-permits-0-kind`、`pt-renewal-processedBetweenCards`、`pt-residence-criminalSentence-convictions-0-date`。选路径的复选框在网页上是 `pt-target-<目标>`。
+- `boolean`、`choice` 都带 `blankLabel`：必填 `pt.form.choose`，选填 `pt.form.unknown`。选填的多选题（收入来源）的 `hint` 是 `pt.form.multiHint`，一项不选即未答，没有"确认没有"。
+- 百分比（基金投向葡萄牙公司的比例）是 `number`，`value` 与 `set` 用百分数（60），`max: 100`，草稿里存小数（0.6）。
+- 担保人是否为难民一题（`pt-renewal-familyRefugeeSponsor`、`pt-investment-familyRefugeeSponsor`）按参考日期作答：写成 `{ recognised, assessedOn }`，参考日期变了就回到未答，`hint` 写明参考日期。
+- 编辑：清空即去掉键，评估日期清空存 `''`；组清空后去掉整组；删掉列表最后一行回到未答；`confirmNone` 写空数组；同一条记录里依赖被改答案的题随之清掉，随手续、日期或目标隐藏的答案保留。`switchGroup` 不改草稿（没有可不适用的组）。
+
+### 13.4 结果与日期
+
+栏标题取引擎的（"葡萄牙适用法律"），检查项的 `kind` 与说明同网页（`portugalPathwayView`）。没有短路。涉及难民担保人的豁免时，`resultNotes` 为 `pt.result.refugeeSponsorTiming`，否则为空。
+
+| 路径 | 日期 | 类型 | 回写 |
+|---|---|---|---|
+| `PT-NATURALISATION`、`PT-PERMANENT`、`PT-EU-LONG-TERM`、`PT-PARTNER-NATIONALITY` 的申请，`PT-GOLDEN-VISA` 的首次申请与转永久 | `earliestDate`：已评估的条件在这天都满足 | `filing` | 是 |
+| 前四条的申请 | `timeEarliestDate`：只按时间条件，尚未到的日子 | `timeOnly` | 按下表核对 |
+| `PT-GOLDEN-VISA` 续期、`PT-TEMPORARY-RENEWAL` | 续期窗口两端各一条，先早后晚：最早可以递交续期（`pt.result.renewalOpens`）、最晚递交续期（`pt.result.renewalDeadline`）；`label` 单独看就分得清是哪一端，要显示出来 | `renewalWindow` | 否 |
+| `PT-FREE-MOVEMENT-PERMANENT` | `earliestDate`：永久居留权取得日；只有时间算得出来时不给日期，只给 `timeStatus` | `acquisition` | 否 |
+| 已递交仍在审的申请（`pendingApplication`、`partner.pendingApplication`），已有永久或长期居民身份的保持与换卡，投资类永居换发，不适用的路径 | 不给日期 | — | — |
+
+- **只看时间条件的日期**取现有计时结果，不另写规则。
+  - 有两种读法时给确定的（较晚的）那个，较早的写在时间检查项的说明里。
+  - 时间条件在评估日已满足时只给 `timeStatus: 'MET'`，不给日期；10 年内达不到、或只有宽读法才达得到时，两个都不给。
+  - 填了出生日期、到时间条件满足日还没成年的，日期顺延到成年那天。
+  - **入籍有离境记录时**（PD-144）照样给，说明写"国籍法没有规定离境怎么算，以登记机关认定为准"；路径状态仍是待确认。
+  - 不给的：已有在审的入籍申请（`pendingApplication`）；欧盟、欧洲经济区与瑞士国民的入籍（按自由流动登记的居留没有计入，PD-140；原因写在 `PT-A02` 说明的开头），永居、长居与黄金签证对他们不适用。
+- **续期窗口**：黄金签证的最低停留到窗口开始时还没满的，最早一端是停留满足的那天。已在期限内递交、期限已过、许可已被注销、停留到期限已补不够、投资没有维持（`PT-D07` 为 `NOT_MET`），或卡上没有到期日（填到评估日 20 年以后的按没有算）时不给。
+- **阻断项**以那一天为评估日重算（只重算下表的条件，不重算计时），`NOT_MET` 即不回写并列入 `blockedBy`，`UNKNOWN` 不阻断：
+
+| 路径 | 检查项 | 内容 | 依据 |
+|---|---|---|---|
+| `PT-PERMANENT` | `PT-B01-TITLE` | 许可已被注销 | Lei 23/2007 arts. 80(1)(a)、85（SRC-123） |
+| | `PT-B02` | 近 5 年刑期单独或合计超过 1 年；逐条填了判决的，按那一天往前数 | 同法 art. 80(1)(b) |
+| | `PT-B02-GENERAL` | 主管机关已认定有 SIS、判刑或 UCFE 拒绝事由 | 同法 art. 81(3)（SRC-491） |
+| `PT-EU-LONG-TERM` | `PT-C01-TITLE` | 许可已被注销 | 同法 arts. 85、126(1)(a) |
+| | `PT-C01-CATEGORY` | 学习、临时保护、季节工、派遣、外交等不能申请的类别 | 同法 art. 125(2) |
+| | `PT-C02` | 国际保护被撤销或不续 | 同法 art. 127(3) |
+| | `PT-C08` | 主管机关已认定有公序或公共安全障碍 | 同法 art. 127(1) |
+| `PT-NATURALISATION` | `PT-A-STATELESS` | 按无国籍人申请，但没有获认定 | Lei 37/81 art. 6(3)（SRC-120） |
+| | `PT-A06` | 拒绝作出庄严声明 | 同法 art. 6(1)(e) |
+| | `PT-A07` | 法律列明的重罪判刑：主管机关已认定构成障碍；或答案已写明终局、实际执行、超过 3 年、列明罪类且在葡萄牙可罚（法律推定构成障碍，可以反驳，检查项仍是待确认） | 同法 art. 6(1)(f)、(14)–(16) |
+| | `PT-A08`、`PT-A09` | 安全威胁；联合国或欧盟限制措施 | 同法 art. 6(1)(g)、(h) |
+| `PT-PARTNER-NATIONALITY` | `PT-G03-CRIME`、`PT-G03-SECURITY`、`PT-G03-SANCTIONS` | 同 A07–A09 | 同法 arts. 3(4)、6(1)(f)–(h) |
+
+- 不阻断：语言、文化、公民知识、生计、住房、医保、税社保、材料、费用，以及离境可能导致注销的风险提示（`PT-B01-CANCELLATION-RISK`，只是"可以"注销）。
+- `run` 也接受还没完成的草稿：国籍类别没填时栏里没有路径（栏标题用规则集的 `pt.policy.title`）；校验不过的答案连同它所在的整条答案略去再评估，草稿有任一可见步骤过不了校验时所有日期都不可回写。
+
+### 13.5 本地存取
+
+`encodeStoredDraft` 给出 `{ country: 'pt', draft }`。`migrated` 不会出现。`partial`：丢弃以题目为单位，整段不是对象时丢整段（如 `pt-residence`），评估日期读不出时用 `today` 并列入 `pt-simulationDate`，`targets` 读不出或与范围不一致时改为范围（没有范围时去掉不认识的）并列入 `pt-targets`，已完成但过不了校验的改回未完成，并停在第一个有错的步骤；存着的步骤不在这份草稿里时回到第 0 步。隐藏的答案也查类型。`unreadable`：不是葡萄牙草稿、版本不认识或范围无效。网页的分享链接与本机草稿仍用严格读取，去掉 `scope`。
