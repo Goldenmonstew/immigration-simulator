@@ -193,6 +193,13 @@ const renewable =
       : TEMPORARY.includes(kind) &&
         !(goldenVisaBar?.lost && kind === 'golden-visa');
 
+/**
+ * The end of a card. One that no projection reaches, such as 9999-12-31
+ * entered for a permit without a time limit, is none (see cardToRenew).
+ */
+export const ptCardEnd = ({ to }: PtPermit, on: IsoDate) =>
+  to && to < addYears(on, 2 * HORIZON_YEARS) ? to : undefined;
+
 /** The permits with the last temporary card renewed when it ends. */
 export const ptWithRenewal = (req: PermitsOnDate) =>
   withRenewal(req.permits, req.simulationDate, renewable(req));
@@ -357,13 +364,17 @@ export function evaluatePortugal(
       .sort();
   const awayFor = (from: IsoDate, months: number, to = end) =>
     awayDates(from, months, to)[0] as IsoDate | undefined;
-  /** The first day from `from` to `to` on which `ok` holds. */
+  /**
+   * The first day from `from` to `to` on which `ok`, a count of days abroad,
+   * holds. No day is counted past the calendar, however late `to` is.
+   */
   const firstFrom = (
     from: IsoDate,
     to: IsoDate,
     ok: (d: IsoDate) => boolean,
   ) => {
-    for (let i = Math.max(0, days.index(from)); i <= days.index(to); i++)
+    const last = Math.min(days.index(to), days.count - 1);
+    for (let i = Math.max(0, days.index(from)); i <= last; i++)
       if (ok(days.date(i))) return days.date(i);
     return undefined;
   };
@@ -1840,6 +1851,7 @@ export function evaluatePortugal(
       'Golden visa (ARI): minimum stays and renewal',
     );
     const { cards, held: current } = goldenVisas(req);
+    const expiry = current && ptCardEnd(current, sim);
     // From the day permanent residence for investment starts, the temporary
     // golden visa is no longer renewed (DR 84/2007 art. 65-K).
     const ariPermanent = req.permits.find(
@@ -1861,7 +1873,7 @@ export function evaluatePortugal(
       pathways.push(notForEu('PT-GOLDEN-VISA', title));
     } else if (ariPermanent) {
       pathways.push(notRenewed(ariPermanent.from));
-    } else if (!current || !current.to) {
+    } else if (!expiry) {
       pathways.push({
         id: 'PT-GOLDEN-VISA',
         title,
@@ -1880,7 +1892,6 @@ export function evaluatePortugal(
         assumptions: [],
       });
     } else {
-      const expiry = current.to;
       const granted = cards[0].from;
       const opens = addDays(expiry, -v.renewalWindowDays.value);
       const deadline = addDays(expiry, -v.renewalDeadlineDays.value);

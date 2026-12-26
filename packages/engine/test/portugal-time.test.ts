@@ -1,8 +1,12 @@
 import { describe, expect, test } from 'vitest';
+import { evaluatePortugal } from '../src/portugal';
 import {
+  PT_PERMIT_KINDS,
   evaluatePortugalFull,
   ptConditionsOn,
+  ptLapsedCard,
   ptPresumedCrimeBar,
+  ptRenewedLate,
 } from '../src/portugal-entry';
 import type {
   PtFullRequest,
@@ -566,4 +570,50 @@ test('EU long-term status needs a title that has not been cancelled', () => {
   const trips = [trip('2025-02-01', '2025-09-02')];
   expect(check(B, 'PT-B01-TITLE', { permits: twoCards, trips })).toBeDefined();
   expect(title({ trips })).toBeUndefined();
+});
+
+describe('an end of 9999-12-31, entered for a permit without a time limit', () => {
+  const far = '9999-12-31';
+
+  test.each(PT_PERMIT_KINDS)('%s: nothing fails', (kind) => {
+    for (const permits of [
+      [card(kind, '2020-01-01', far)],
+      [card(kind, '2020-01-01', far), card('temporary', '2021-01-01')],
+      [
+        card('temporary', '2020-01-01', '2021-12-31'),
+        card(kind, '2022-01-01', far),
+      ],
+    ]) {
+      const request = { ...blank, permits };
+      expect(() => ptLapsedCard(request)).not.toThrow();
+      expect(evaluatePortugal(request).pathways).toHaveLength(4);
+      expect(evaluatePortugalFull(request).columns[0].pathways).toHaveLength(7);
+      for (const id of [A, B, C, 'PT-PARTNER-NATIONALITY'] as const)
+        expect(ptConditionsOn(request, id, '2029-03-02').length).not.toBe(0);
+    }
+  });
+
+  test('a newer card does not come after a gap', () => {
+    const permits = [
+      card('temporary', '2020-01-01', far),
+      card('temporary', '2021-01-01'),
+    ];
+    expect(ptRenewedLate({ ...blank, permits })).toEqual([]);
+    expect(time(B, { permits })).toEqual(met);
+  });
+
+  test('it is no date to renew by', () => {
+    const golden = { permits: [card('golden-visa', '2023-06-15', far)] };
+    expect(pathway(D, golden)).toMatchObject({ status: 'UNKNOWN' });
+    expect(check(D, 'PT-D07-STAY', golden)?.explanation).toContain(
+      '请填写当前黄金签证许可卡上的到期日',
+    );
+    expect(pathway(D, golden).renewalWindow).toBeUndefined();
+    const ordinary = {
+      permits: [card('temporary', '2023-06-15', far)],
+      renewal: { residencePermitCancelled: false },
+    };
+    expect(pathway(E, ordinary).renewalWindow).toBeUndefined();
+    expect(time(E, ordinary)).toEqual(none);
+  });
 });

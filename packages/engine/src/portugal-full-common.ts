@@ -96,7 +96,8 @@ export function ptRenewedLate({
     if (
       !['temporary', 'golden-visa', 'study'].includes(card.kind) ||
       !card.to ||
-      card.to < p.expiredPermitRenewal.value.expiredFrom
+      card.to < p.expiredPermitRenewal.value.expiredFrom ||
+      card.to >= at
     )
       return false;
     const next = ptNextTitle(permits, card);
