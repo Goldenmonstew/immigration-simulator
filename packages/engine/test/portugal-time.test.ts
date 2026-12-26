@@ -570,6 +570,20 @@ describe('the conditions on a later day', () => {
     ).toBe('NOT_MET');
   });
 
+  test('a total of sentences was all passed by the assessment', () => {
+    const request: Partial<PtFullRequest> = {
+      residence: {
+        criminalSentence: {
+          scope: 'complete',
+          permanentWindowVerified: true,
+          totalYears: 2,
+        },
+      },
+    };
+    expect(statusOn(B, 'PT-B02', '2031-12-26', request)).toBe('NOT_MET');
+    expect(statusOn(B, 'PT-B02', '2031-12-27', request)).toBe('MET');
+  });
+
   test.each<
     [Parameters<typeof ptConditionsOn>[1], string, Partial<PtFullRequest>]
   >([
@@ -675,6 +689,49 @@ test('EU long-term status needs a title that has not been cancelled', () => {
   expect(check(B, 'PT-B01-TITLE', { permits: twoCards, trips })).toBeDefined();
   const residence = { accommodation: 'documented' } as const;
   expect(title({ trips, residence })).toBeUndefined();
+});
+
+test('convictions over the limit fail, whatever else is not answered', () => {
+  const status = (
+    id: string,
+    rule: string,
+    years: number,
+    rest: NonNullable<
+      NonNullable<PtFullRequest['residence']>['criminalSentence']
+    > = {},
+  ) =>
+    check(id, rule, {
+      permits: twoCards,
+      residence: {
+        criminalSentence: {
+          ...rest,
+          convictions: [
+            {
+              date: '2025-01-01',
+              years,
+              fallsUnderPortugueseRule: true,
+              suspended: false,
+            },
+          ],
+        },
+      },
+    })?.status;
+  for (const rest of [
+    undefined,
+    { scope: 'uncertain' },
+    { scope: 'complete', permanentWindowVerified: false },
+  ] as const) {
+    // More than a year for permanent residence and for a renewal alike.
+    expect(status(B, 'PT-B02', 1.5, rest)).toBe('NOT_MET');
+    expect(status(E, 'PT-E05', 1.5, rest)).toBe('NOT_MET');
+    expect(status(B, 'PT-B02', 1, rest)).toBe('UNKNOWN');
+  }
+  expect(
+    status(B, 'PT-B02', 1, {
+      scope: 'complete',
+      permanentWindowVerified: true,
+    }),
+  ).toBe('MET');
 });
 
 test('nationality needs a permit that has not been cancelled', () => {

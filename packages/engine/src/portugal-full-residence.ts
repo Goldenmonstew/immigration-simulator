@@ -261,15 +261,16 @@ export function generalRefusal(
 
 function sentencing(ctx: PtFullContext, permanent: boolean): Verdict {
   const e = ctx.req.residence?.criminalSentence;
-  if (
-    e?.scope !== 'complete' ||
-    (permanent && e.permanentWindowVerified !== true)
-  )
-    return undefined;
+  const complete =
+    e?.scope === 'complete' &&
+    (!permanent || e.permanentWindowVerified === true);
   const maximum = permanent
     ? p.permanentPrisonYears.value
     : p.renewalPrisonYears.value;
-  if (!e.convictions) return compare(e.totalYears, (years) => years <= maximum);
+  if (!e?.convictions)
+    return complete
+      ? compare(e.totalYears, (years) => years <= maximum)
+      : undefined;
   const from = addYears(ctx.at, -p.permanentCrimeWindowYears.value);
   let total = 0;
   let unresolved = false;
@@ -288,7 +289,9 @@ function sentencing(ctx: PtFullContext, permanent: boolean): Verdict {
       total += conviction.years;
     }
   }
-  return total > maximum ? false : unresolved ? undefined : true;
+  // Convictions over the limit are enough by themselves, whatever the rest of
+  // the record holds. To be within it, the record has to be known in full.
+  return total > maximum ? false : !complete || unresolved ? undefined : true;
 }
 
 export function aimaFees(

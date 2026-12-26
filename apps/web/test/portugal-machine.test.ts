@@ -1546,6 +1546,9 @@ test('sentences are counted back five years from the date, not from today', () =
     );
   }
   expect(blockedBy('PT-PERMANENT', ...sentenced('2025-01-01', 1))).toEqual([]);
+  // Over the limit, whether the record is complete need not be answered.
+  const [, , ...conviction] = sentenced('2025-01-01', 3);
+  expect(blockedBy('PT-PERMANENT', ...conviction)).toEqual(['PT-B02']);
 });
 
 test('a conviction bars nationality only with every fact of the presumption stated', () => {
