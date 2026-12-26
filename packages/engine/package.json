@@ -11,7 +11,8 @@
     "./germany": "./src/germany-index.ts",
     "./new-zealand": "./src/new-zealand-entry.ts",
     "./ireland": "./src/ireland-full/index.ts",
-    "./united-states": "./src/united-states-full/index.ts"
+    "./united-states": "./src/united-states-full/index.ts",
+    "./portugal": "./src/portugal-entry.ts"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

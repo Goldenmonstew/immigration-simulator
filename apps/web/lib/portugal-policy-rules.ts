@@ -3,7 +3,8 @@ import {
   portugal2026_11,
   portugalFamilyRefugeeSource,
   portugalFull2026_11,
-} from '@uk-immigration/policy-data';
+  portugalTimeCertificateSources,
+} from '@uk-immigration/policy-data/portugal';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ptConditionTitles } from '../i18n/countries/portugal-module';
 
@@ -19,7 +20,7 @@ const familyRenewalSources = [
 // DL 234/2026 amends the nationality regulation (RNP).
 const amendment = (locator: string) => src('SRC-820', locator);
 const transition = portugalFull2026_11.values.nationalityRegulationFrom.sources;
-// The 2027 budget passed by parliament, not yet law.
+// The 2027 budget passed by parliament, not yet published.
 const approvedReform = portugalFull2026_11.values.ariApprovedReform.sources;
 const pendingRenewal =
   portugalFull2026_11.values.pendingRenewalCardFrom.sources;
@@ -31,7 +32,7 @@ const lapsedCard = [
     ...portugal2026_11.values.residenceRightExtendedUntil.sources,
     ...pendingRenewal,
   ]),
-  src('SRC-848', 'Títulos de Residência, pergunta 7, p3'),
+  ...portugalTimeCertificateSources,
 ];
 const visaEnded = portugal2026_11.values.visaAcceptedUntil.sources;
 function rule(
@@ -94,6 +95,14 @@ export const portugalRules: RuleMeta[] = [
       ...visaEnded,
     ],
     ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
+  ),
+  rule(
+    'PT-A02-TITLE',
+    [
+      src('SRC-120', 'arts. 6(1)(b), (3), 15(1), pp2–3, 14'),
+      src('SRC-123', 'art. 85(1)–(2), p69'),
+    ],
+    ['PD-146'],
   ),
   rule(
     'PT-A02-CURRENT-ALTERNATIVE',
@@ -187,8 +196,9 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-470', 'arts. 18–19, 25, 27, 37, 44'),
       amendment(
-        'RNP arts. 19(2), 27(2)–(3), 27-A(1), 37(1), 42-A, pp7, 12–13, 17, 26, 29–30',
+        'RNP arts. 19(2), 25(15), 27(2)–(3), 27-A(1), 37(1), (9), 42-A, pp7, 12–13, 17, 26, 29–30',
       ),
+      ...portugalTimeCertificateSources,
       src('SRC-485', 'art. 26'),
       src('SRC-120', 'art. 6(11)–(12)'),
     ],
@@ -421,6 +431,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-491',
         'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
       ),
+      src('SRC-123', 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92'),
       src(
         'SRC-123',
         'art. 129 n.º 9 (p102), art. 130 n.º 2 (p102), art. 131 n.º 6 (p103)',
@@ -436,6 +447,11 @@ export const portugalRules: RuleMeta[] = [
     [src('SRC-123', 'art. 125(1)–(2), pp100–101')],
     ['PD-147'],
   ),
+  rule(
+    'PT-C01-TITLE',
+    [src('SRC-123', 'arts. 85(1)–(2), 126(1)(a), pp69, 101')],
+    ['PD-146'],
+  ),
   rule('PT-C01-SINGLE-ABSENCE', [src('SRC-123', 'art. 126 n.º 4 (p101)')]),
   rule(
     'PT-C01-TOTAL-ABSENCE',
@@ -444,7 +460,7 @@ export const portugalRules: RuleMeta[] = [
   ),
   rule(
     'PT-C02',
-    [src('SRC-123', 'art. 127(3), p101; Lei 27/2008 art. 41(1)(a)–(b)')],
+    [src('SRC-123', 'art. 127(3), p102; Lei 27/2008 art. 41(1)(a)–(b)')],
     ['PD-147'],
   ),
   rule(
@@ -454,6 +470,7 @@ export const portugalRules: RuleMeta[] = [
         'SRC-491',
         'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
       ),
+      src('SRC-123', 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92'),
     ],
     ['PD-389'],
   ),
@@ -549,8 +566,9 @@ export const portugalRules: RuleMeta[] = [
         'SRC-491',
         'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
       ),
-      src('SRC-123', 'art. 131(4)–(5), p104'),
-      src('SRC-123', 'Lei 23/2007 art. 131(4)–(5), p104'),
+      src('SRC-123', 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92'),
+      src('SRC-123', 'art. 131(4)–(5), p103'),
+      src('SRC-123', 'Lei 23/2007 art. 131(4)–(5), p103'),
     ],
     ['PD-147', 'PD-389'],
   ),

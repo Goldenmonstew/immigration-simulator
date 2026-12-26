@@ -19,7 +19,7 @@ import {
   type PtPartnerEvidence,
   type PtRenewalEvidence,
   type PtResidenceEvidence,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/portugal';
 import type { ptFormZh } from '../i18n/countries/portugal-form';
 
 type Suffix<P extends string> =
@@ -44,7 +44,7 @@ export const PT_TARGETS = [
 ] as const;
 export type PtTarget = (typeof PT_TARGETS)[number];
 
-export const ptPathwayByTarget: Record<PtTarget, string> = {
+export const ptPathwayByTarget = {
   naturalisation: 'PT-NATURALISATION',
   permanent: 'PT-PERMANENT',
   'long-term': 'PT-EU-LONG-TERM',
@@ -52,7 +52,8 @@ export const ptPathwayByTarget: Record<PtTarget, string> = {
   renewal: 'PT-TEMPORARY-RENEWAL',
   'free-movement': 'PT-FREE-MOVEMENT-PERMANENT',
   partner: 'PT-PARTNER-NATIONALITY',
-};
+} as const satisfies Record<PtTarget, string>;
+export type PortugalPathwayId = (typeof ptPathwayByTarget)[PtTarget];
 
 interface When {
   name: string;
@@ -300,6 +301,12 @@ const investmentOption = group(
   { name: 'investment' },
 );
 
+const ariProcedures = [
+  'grant',
+  'renew',
+  'convert',
+  'replace-permanent',
+] as const satisfies readonly PtInvestmentEvidence['operation'][];
 const grant = on('operation', 'grant');
 const protectionBasis = on('basis', 'international-protection');
 
@@ -343,6 +350,7 @@ export interface PortugalSection {
 export interface PtSectionDraft {
   simulationDate: string;
   targets: readonly PtTarget[];
+  scope?: readonly PortugalPathwayId[];
   route?: PtFullRequest['route'];
   permits?: PtFullRequest['permits'];
   pendingApplication?: PtFullRequest['pendingApplication'];
@@ -356,6 +364,19 @@ export interface PtSectionDraft {
 
 const has = (target: PtTarget) => (draft: PtSectionDraft) =>
   draft.targets.includes(target);
+
+/**
+ * The ARI procedure the questions after it are for. The web requires that
+ * answer. A scoped draft may leave it blank: the procedure its cards imply
+ * then decides which questions show, and is never written to the draft.
+ */
+export const ariProcedure = (draft: PtSectionDraft) =>
+  draft.investment.operation ??
+  (draft.scope && ptInvestmentProcedure(draft).operation);
+const ariProcedureIs =
+  (...procedures: PtInvestmentEvidence['operation'][]) =>
+  (draft: PtSectionDraft) =>
+    procedures.includes(ariProcedure(draft));
 
 // DL 234/2026 adds questions to the nationality routes, and replaces two on
 // the partner's, from its start.
@@ -754,11 +775,17 @@ export const portugalSteps: PortugalStep[] = [
         id: 'invProcedure',
         path: ['investment'],
         fields: [
-          choice(
-            'investmentOperation',
-            ['grant', 'renew', 'convert', 'replace-permanent'],
-            { name: 'operation', required: true },
-          ),
+          // A scoped draft may leave the procedure to its cards (ariProcedure).
+          choice('investmentOperation', ariProcedures, {
+            name: 'operation',
+            required: true,
+            show: (draft) => !draft.scope,
+          }),
+          choice('investmentOperation', ariProcedures, {
+            name: 'operation',
+            hint: 'investmentOperation',
+            show: (draft) => !!draft.scope,
+          }),
           choice('holder', ['investor', 'family']),
         ],
       },
@@ -767,7 +794,7 @@ export const portugalSteps: PortugalStep[] = [
         path: ['investment'],
         show: (draft) =>
           draft.investment.holder === 'family' &&
-          (draft.investment.operation === 'grant' ||
+          (ariProcedure(draft) === 'grant' ||
             ptInvestmentProcedure(draft).operation === 'renew'),
         fields: [
           choice('sponsorAriStatus', ['approved', 'pending', 'refused'], {
@@ -797,7 +824,7 @@ export const portugalSteps: PortugalStep[] = [
       {
         id: 'invEntry',
         path: ['investment'],
-        show: (draft) => draft.investment.operation === 'grant',
+        show: ariProcedureIs('grant'),
         fields: [
           choice('entry', [
             'schengen-visa',
@@ -820,7 +847,7 @@ export const portugalSteps: PortugalStep[] = [
       {
         id: 'invReview',
         path: ['investment'],
-        show: (draft) => draft.investment.operation === 'grant',
+        show: ariProcedureIs('grant'),
         fields: [
           bool('qualifyingConviction'),
           number('convictionMaximumYears', {
@@ -835,9 +862,7 @@ export const portugalSteps: PortugalStep[] = [
       {
         id: 'invDocuments',
         path: ['investment'],
-        show: (draft) =>
-          draft.investment.operation === 'grant' ||
-          draft.investment.operation === 'renew',
+        show: ariProcedureIs('grant', 'renew'),
         fields: [
           date('foreignRecordDate', { when: grant }),
           date('accompanyingTaxEvidenceDate', { when: grant }),
@@ -849,8 +874,7 @@ export const portugalSteps: PortugalStep[] = [
         path: ['investment'],
         show: (draft) =>
           draft.investment.holder !== 'family' &&
-          (draft.investment.operation === 'grant' ||
-            draft.investment.operation === 'renew'),
+          ariProcedureIs('grant', 'renew')(draft),
         fields: [
           investmentOption,
           date('investedOn', { when: grant }),
@@ -862,7 +886,7 @@ export const portugalSteps: PortugalStep[] = [
       {
         id: 'invRenewal',
         path: ['investment'],
-        show: (draft) => draft.investment.operation === 'renew',
+        show: ariProcedureIs('renew'),
         fields: [
           choice('maintenance', ['maintained', 'ended', 'changed']),
           review('investmentReview'),
@@ -871,9 +895,7 @@ export const portugalSteps: PortugalStep[] = [
       {
         id: 'invPermanent',
         path: ['investment'],
-        show: (draft) =>
-          draft.investment.operation === 'convert' ||
-          draft.investment.operation === 'replace-permanent',
+        show: ariProcedureIs('convert', 'replace-permanent'),
         fields: [review('permanentTerms')],
       },
     ],
@@ -882,8 +904,7 @@ export const portugalSteps: PortugalStep[] = [
     title: 'pt.form.step6',
     show: (draft) =>
       draft.targets.includes('renewal') ||
-      (draft.targets.includes('investment') &&
-        draft.investment.operation === 'renew'),
+      (draft.targets.includes('investment') && ariProcedure(draft) === 'renew'),
     sections: [
       {
         id: 'renFiling',

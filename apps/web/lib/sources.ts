@@ -975,6 +975,11 @@ export const sourceUrls: Record<string, string> = {
     'https://files.diariodarepublica.pt/1s/2020/03/05201/0000200013.pdf',
   'SRC-854':
     'https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/d1a422f46a90bcb380258d060050df39?OpenDocument',
+  'SRC-857':
+    'https://www.presidencia.pt/atualidade/toda-a-atualidade/2026/12/presidente-da-republica-promulga-lei-do-orcamento-do-estado-para-2027-e-requer-a-fiscalizacao-sucessiva-de-normas-ao-tribunal-constitucional/',
+  'SRC-858':
+    'https://aima.gov.pt/pt/noticias/aima-disponibiliza-novo-servico-exclusivamente-online-para-pedidos-de-certidao-de-contagem-do-tempo-de-residencia',
+  'SRC-859': 'https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa',
 };
 
 export { sourcePages } from './source-pages';

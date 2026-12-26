@@ -444,19 +444,15 @@ export function freeMovementResidence(ctx: PtFullContext) {
   ];
   if (e?.operation === 'retain' || e?.permanentRightAcquiredOn) {
     const prior = e.permanentRightAcquiredOn;
-    return pathway(
-      id,
-      title,
-      [retentionCheck(ctx, prior, applicant), restrictions],
-      {
-        applicable: applicant !== 'other',
-        timing:
-          prior && prior <= at
-            ? { status: 'MET', earliestDate: prior }
-            : undefined,
-        notes,
-      },
-    );
+    const retained = retentionCheck(ctx, prior, applicant);
+    return pathway(id, title, [retained, restrictions], {
+      applicable: applicant !== 'other',
+      timing:
+        prior && prior <= at && retained.status === 'MET'
+          ? { status: 'MET', earliestDate: prior }
+          : undefined,
+      notes,
+    });
   }
   const early = basis === 'early-worker' || basis === 'early-family';
   const worker = basis === 'early-worker' ? earlyWorker(ctx) : undefined;
@@ -631,17 +627,17 @@ export function freeMovementResidence(ctx: PtFullContext) {
     checks.every((c) => c.status === 'MET')
       ? acquisitionDate
       : undefined;
+  const retained = acquired && retentionCheck(ctx, acquired, applicant);
   return pathway(
     id,
     title,
-    [
-      ...checks,
-      ...(acquired ? [retentionCheck(ctx, acquired, applicant)] : []),
-      restrictions,
-    ],
+    [...checks, ...(retained ? [retained] : []), restrictions],
     {
       applicable: applicant !== 'other',
-      timing: acquired ? { status: 'MET', earliestDate: acquired } : undefined,
+      timing:
+        retained && retained.status === 'MET'
+          ? { status: 'MET', earliestDate: acquired }
+          : undefined,
       waits: waiting ? [{ check: ordinaryTime, until: eligibleOn }] : [],
       notes,
     },

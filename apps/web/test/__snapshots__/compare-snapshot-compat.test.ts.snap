@@ -1147,7 +1147,7 @@ exports[`baseline pt / result and comparison snapshot compatibility 1`] = `
   },
   "localResult.result, sharedResult.result, localComparison.before, localComparison.after, sharedComparison.before, sharedComparison.after, legacyComparison.before, legacyComparison.after, savedComparison.before, savedComparison.after": {
     "pt.current-law": [
-      "PT-PERMANENT: UNKNOWN",
+      "PT-PERMANENT: UNKNOWN, timeStatus MET",
       "PT-PERMANENT / PT-B01: MET {time}",
       "PT-PERMANENT / PT-B02: UNKNOWN PD-388",
       "PT-PERMANENT / PT-B03: UNKNOWN PD-385 [12]",

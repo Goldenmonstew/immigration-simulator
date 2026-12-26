@@ -1,11 +1,11 @@
 import {
   portugal2026_11 as pt,
   portugalFull2026_11,
-} from '@uk-immigration/policy-data';
+  portugalTimeCertificateSources,
+} from '@uk-immigration/policy-data/portugal';
 import type { SourceRef } from '@uk-immigration/policy-data';
-import { addDays, addMonths, addYears, daysBetween } from './dates';
+import { addDays, addMonths, addYears, fromDay, toDay } from './dates';
 import {
-  Days,
   HORIZON_YEARS,
   afterYears,
   cardToRenew,
@@ -24,6 +24,15 @@ import type {
   PilotResult,
   PilotStatus,
 } from './pilot';
+import {
+  DaySet,
+  daysAbroad,
+  sameDayBefore,
+  timeAbroad,
+  yearsBefore,
+  yearsFrom,
+} from './portugal-days';
+import type { Stretch } from './portugal-days';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
 
@@ -101,7 +110,10 @@ export interface PtRequest {
    * Set by the calculator: why the golden visa held cannot be renewed as
    * things stand.
    */
-  goldenVisaBar?: GoldenVisaBar;
+  goldenVisaBar?: GoldenVisaBar & {
+    /** What projections say of it, if not the usual note. */
+    note?: string;
+  };
   locale?: Locale;
 }
 
@@ -117,6 +129,14 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
   checks: PtCheck[];
   /** The first date met under an uncertain reading, up to the sure one. */
   possibleDate?: IsoDate;
+  /**
+   * With the status UNKNOWN: the date the years are complete for sure, or, for
+   * naturalisation, by the residence permits alone when there are trips. For a
+   * golden visa, the first day of its renewal period.
+   */
+  sureDate?: IsoDate;
+  /** The days a golden visa can still be renewed on, the last one included. */
+  renewalWindow?: { from: IsoDate; to: IsoDate };
 }
 export interface PtResult extends PilotResult<PtPathwayId> {
   pathways: PtPathway[];
@@ -152,12 +172,6 @@ const earlier = (a: IsoDate, b: IsoDate) => (a < b ? a : b);
 /** English count: "1 trip", "3 trips". */
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-// AIMA's certificate shows the time it counts, for nationality and others.
-const certificate: SourceRef = {
-  srcId: 'SRC-848',
-  locator: 'Títulos de Residência, pergunta 7, p3',
-};
-
 // Cards that ended in this range keep the right of residence for longer.
 const { expiredFrom, expiredUntil } = expiredPermitRenewal.value;
 const extended = (to: IsoDate) => to >= expiredFrom && to <= expiredUntil;
@@ -191,6 +205,13 @@ const renewable =
       : TEMPORARY.includes(kind) &&
         !(goldenVisaBar?.lost && kind === 'golden-visa');
 
+/**
+ * The end of a card. One that no projection reaches, such as 9999-12-31
+ * entered for a permit without a time limit, is none (see cardToRenew).
+ */
+export const ptCardEnd = ({ to }: PtPermit, on: IsoDate) =>
+  to && to < addYears(on, 2 * HORIZON_YEARS) ? to : undefined;
+
 /** The permits with the last temporary card renewed when it ends. */
 export const ptWithRenewal = (req: PermitsOnDate) =>
   withRenewal(req.permits, req.simulationDate, renewable(req));
@@ -215,6 +236,22 @@ export function ptGoldenVisaToRenew(req: PermitsOnDate) {
   return card === goldenVisas(req).held ? card : undefined;
 }
 
+/**
+ * A date that shows the renewal was filed within its period, by `on`: the
+ * filing itself, AIMA's receipt or its payment proof.
+ */
+export const ptFiledInTime = (
+  renewal: PtRequest['renewal'],
+  opens: IsoDate,
+  deadline: IsoDate,
+  on: IsoDate,
+) =>
+  [
+    renewal?.filedOn,
+    renewal?.receiptIssuedOn,
+    renewal?.paymentProofIssuedOn,
+  ].find((d) => d && d >= opens && d <= deadline && d <= on);
+
 /** The day the first newer residence title starts. */
 export const ptNextTitle = (
   permits: PtPermit[],
@@ -237,6 +274,7 @@ export function evaluatePortugal(
 ): PtResult {
   const L = textFor(req);
   const sim = req.simulationDate;
+  const simDay = toDay(sim);
   const pending = req.pendingApplication;
   const permits = ptWithRenewal(req);
   // Free movement: outside the foreigners law (art. 4 n.º 2 a).
@@ -248,12 +286,17 @@ export function evaluatePortugal(
   const first = pending && pending < sim ? pending : sim;
   // Time on a residence visa is not relied on (PD-140).
   const counted = permits.filter((p) => p.kind !== 'visa');
-  const days = new Days(
-    addDays(addYears(first, -longest), -1),
-    horizonEnd(sim, firstStart(counted, sim)),
-  );
-  const end = days.date(days.count - 1);
-  const flags = () => new Array<boolean>(days.count).fill(false);
+  const end = horizonEnd(sim, firstStart(counted, sim));
+  // Days outside these are not looked at.
+  const firstDay = toDay(addYears(first, -longest)) - 1;
+  const finalDay = toDay(end);
+  const daysOf = (parts: Stretch[]) =>
+    new DaySet(
+      parts.map(({ from, to }) => ({
+        from: Math.max(from, firstDay),
+        to: Math.min(to, finalDay),
+      })),
+    );
   /**
    * The last day a permit counts: permanent residence and EU long-term
    * resident status have no time limit whatever the card says (art. 76
@@ -273,73 +316,62 @@ export function evaluatePortugal(
       .sort()[0];
     return permit.to ?? (next ? addDays(next, -1) : end);
   };
-  const byKind = Object.fromEntries(
-    PT_PERMIT_KINDS.map((k) => [k, flags()]),
-  ) as Record<PtPermitKind, boolean[]>;
+  const holding = (kinds: PtPermitKind[]) =>
+    daysOf(
+      permits
+        .filter((p) => kinds.includes(p.kind))
+        .map((p) => ({ from: toDay(p.from), to: toDay(lastDay(p)) })),
+    );
+  const titled = holding(TITLES);
   // The right of residence goes on for a time after a temporary card expires
   // (SRC-126, SRC-546), or for as long as its renewal is being processed
   // (SRC-845); how that time counts is uncertain (PD-145, PD-433). It keeps
   // continuity, but is a permit to apply with only after a permit other than
   // study and until a newer permit replaces it.
-  const grace = flags();
-  const studyGrace = flags();
-  const graceToApply = flags();
-  // Visas were accepted for a time after they ended too (SRC-853), which only
-  // nationality might count (PD-140).
-  const visaGrace = flags();
-  const lapses: { from: IsoDate; to: IsoDate; ground: Ground }[] = [];
+  const lapses: (Stretch & { ground: Ground; study: boolean })[] = [];
+  const toApply: Stretch[] = [];
   for (const permit of permits) {
-    days.mark(byKind[permit.kind], permit.from, lastDay(permit));
-    // No cut where a card follows: its own time after it ends runs longer.
-    if (permit.kind === 'visa' && permit.to && permit.to >= expiredFrom)
-      days.mark(visaGrace, addDays(permit.to, 1), v.visaAcceptedUntil.value);
-    if (!permit.to || !TEMPORARY.includes(permit.kind)) continue;
-    const from = addDays(permit.to, 1);
+    // A card that outlasts the search leaves no time after it to count.
+    if (!permit.to || permit.to >= end || !TEMPORARY.includes(permit.kind))
+      continue;
+    const from = toDay(permit.to) + 1;
     const kept = renewing.includes(permit) || asked.includes(permit);
-    const right = kept ? end : ptResidenceRightEnds(permit.to);
+    const right = kept ? finalDay : toDay(ptResidenceRightEnds(permit.to));
     const next = ptNextTitle(permits, permit);
-    const until = next ? earlier(addDays(next, -1), right) : right;
-    // The first months need no such cut: a newer card's own run past them.
-    const to = later(until, addMonths(permit.to, v.residenceRightMonths.value));
-    days.mark(permit.kind === 'study' ? studyGrace : grace, from, to);
-    if (permit.kind !== 'study') days.mark(graceToApply, from, until);
+    const until = next ? Math.min(toDay(next) - 1, right) : right;
+    const study = permit.kind === 'study';
+    if (!study) toApply.push({ from, to: until });
     lapses.push({
       from,
-      to,
+      // The first months need no such cut: a newer card's own run past them.
+      to: Math.max(
+        until,
+        toDay(addMonths(permit.to, v.residenceRightMonths.value)),
+      ),
       ground: kept ? 'renewal' : extended(permit.to) ? 'extended' : 'months',
+      study,
     });
   }
-  const holds = (kinds: PtPermitKind[]) => (i: number) =>
-    kinds.some((k) => byKind[k][i]);
+  const graceToApply = daysOf(toApply);
   // The grace only fills days without a valid permit: on other days the
   // permit held decides how the day counts.
-  for (let i = 0; i < days.count; i++)
-    if (holds(TITLES)(i)) grace[i] = studyGrace[i] = false;
-  const lapsed = (i: number) => grace[i] || studyGrace[i];
-  const lapsedSums = days.sums(lapsed);
+  const grace = daysOf(lapses.filter((x) => !x.study)).except(titled);
+  const studyGrace = daysOf(lapses.filter((x) => x.study)).except(titled);
+  const lapsed = grace.or(studyGrace);
   /** The grounds on which time after a card ended counts from `a` to `b`. */
-  const groundsIn = (a: IsoDate, b: IsoDate) => [
+  const groundsIn = (a: number, b: number) => [
     ...new Set(
       lapses
         .filter(
           ({ from, to }) =>
-            days.total(lapsedSums, later(a, from), earlier(b, to)) > 0,
+            lapsed.count(Math.max(a, from), Math.min(b, to)) > 0,
         )
         .map(({ ground }) => ground),
     ),
   ];
   // Departure and return days count as days in Portugal (PD-146).
-  const away = flags();
-  for (const trip of req.trips)
-    days.mark(away, addDays(trip.departed, 1), addDays(trip.returned, -1));
-  const awaySums = days.sums((i) => away[i]);
-
-  const covered = (s: number[], from: IsoDate, to: IsoDate) =>
-    days.total(s, from, to) === daysBetween(from, to) + 1;
-  const tripsIn = (from: IsoDate, to: IsoDate) =>
-    req.trips.filter(
-      (t) => addDays(t.departed, 1) <= to && addDays(t.returned, -1) >= from,
-    );
+  const tripDays = req.trips.map(daysAbroad);
+  const away = daysOf(tripDays);
   /** The first day some trip from `from` on has kept you abroad `months`. */
   // Without `to`, a recorded trip is followed to its return, past the
   // horizon.
@@ -355,38 +387,12 @@ export function evaluatePortugal(
       .sort();
   const awayFor = (from: IsoDate, months: number, to = end) =>
     awayDates(from, months, to)[0] as IsoDate | undefined;
-  /** The first day from `from` to `to` on which `ok` holds. */
-  const firstFrom = (
-    from: IsoDate,
-    to: IsoDate,
-    ok: (d: IsoDate) => boolean,
-  ) => {
-    for (let i = Math.max(0, days.index(from)); i <= days.index(to); i++)
-      if (ok(days.date(i))) return days.date(i);
-    return undefined;
-  };
   /** The earlier of two optional dates. */
   const sooner = (a?: IsoDate, b?: IsoDate) =>
     a && b ? earlier(a, b) : (a ?? b);
-  /**
-   * First day of the `n` years that must be complete before `d`: the day a
-   * period starts is not counted, and it ends with the same date `n` years
-   * on, or the end of February without one (Código Civil art. 279 b–c,
-   * PD-142).
-   */
-  const yearsBefore = (d: IsoDate, n: number) => {
-    const last = addDays(d, -1);
-    const start = addYears(last, -n);
-    const next = addDays(start, 1);
-    return addYears(next, n) <= last ? next : start;
-  };
-  const firstDate = (ok: (d: IsoDate) => boolean): IsoDate | undefined => {
-    for (let i = days.index(sim); i < days.count; i++) {
-      const d = days.date(i);
-      if (ok(d)) return d;
-    }
-    return undefined;
-  };
+  const firstOf = (a?: number, b?: number) =>
+    a && b ? Math.min(a, b) : (a ?? b);
+  const dateOf = (day?: number) => (day ? fromDay(day) : undefined);
   /**
    * From the first date met for sure and the first met under an uncertain
    * reading: met on the simulation date only under that reading is unknown.
@@ -463,7 +469,7 @@ export function evaluatePortugal(
     grounds.length
       ? [
           ...new Set(grounds.flatMap((ground) => accepted[ground].sources)),
-          certificate,
+          ...portugalTimeCertificateSources,
         ]
       : [];
   /** An uncertain reading that counts time after a card or visa ended. */
@@ -512,8 +518,8 @@ export function evaluatePortugal(
         `AIMA says ${facts.map(({ text }) => text).join(' and that ')}, but not whether that time counts toward ${counts} (${pds.join(', ')}).`,
       ),
       L(
-        '可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。',
-        'Any AIMA office (Loja AIMA) can issue a certificate (certidão de contagem de tempo) showing the time it counts.',
+        'AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。',
+        'AIMA’s certificate (certidão de contagem do tempo de residência) shows the time it counts; it can only be requested online, from within Portugal, at certidao.aima.gov.pt.',
       ),
       otherwise,
     );
@@ -564,7 +570,7 @@ export function evaluatePortugal(
     renewalNote(L, permits) +
     (req.goldenVisaBar?.lost ||
     permits.some((p) => p.assumed && p.kind === 'golden-visa')
-      ? goldenVisaNote(L, req.goldenVisaBar)
+      ? (req.goldenVisaBar?.note ?? goldenVisaNote(L, req.goldenVisaBar))
       : '') +
     (permits.some((p) => p.assumed && p.kind === 'study')
       ? L(
@@ -599,7 +605,6 @@ export function evaluatePortugal(
   {
     // The earlier text also counts the wait from the application for the
     // first temporary residence permit, once granted (old art. 15 n.º 4).
-    const applied = flags();
     const appliedOn = req.residenceApplied;
     const granted =
       appliedOn &&
@@ -607,30 +612,36 @@ export function evaluatePortugal(
         .filter((p) => TEMPORARY.includes(p.kind) && p.from >= appliedOn)
         .map((p) => p.from)
         .sort()[0];
-    if (appliedOn && granted)
-      days.mark(applied, appliedOn, addDays(granted, -1));
-    const titled = holds(TITLES);
-    const count = (held: (i: number) => boolean) => {
-      // For each day, where the stretch of residence through it started
-      // (the next day when it is not held).
-      const run: number[] = [];
-      for (let i = 0; i < days.count; i++)
-        run.push(!held(i) ? i + 1 : i > 0 && held(i - 1) ? run[i - 1] : i);
-      return {
-        held,
-        run,
-        all: days.sums(held),
-        // Each period of residence starts counting the day after (art. 279 b).
-        counted: days.sums((i) => held(i) && i > 0 && held(i - 1)),
-        // Days abroad while resident.
-        away: days.sums((i) => away[i] && held(i)),
-      };
-    };
+    const applied = daysOf(
+      appliedOn && granted
+        ? [{ from: toDay(appliedOn), to: toDay(granted) - 1 }]
+        : [],
+    );
+    const visa = holding(['visa']);
+    // Visas were accepted for a time after they ended too (SRC-853), which only
+    // nationality might count (PD-140). No cut where a card follows: its own
+    // time after it ends runs longer.
+    const visaGrace = daysOf(
+      permits.flatMap(({ kind, to }) =>
+        kind === 'visa' && to && to >= expiredFrom
+          ? [{ from: toDay(to) + 1, to: toDay(v.visaAcceptedUntil.value) }]
+          : [],
+      ),
+    );
+    const count = (held: DaySet) => ({
+      held,
+      // Each period of residence starts counting the day after (art. 279 b).
+      counted: new DaySet(
+        held.stretches.map(({ from, to }) => ({ from: from + 1, to })),
+      ),
+      // Days abroad while resident.
+      away: away.and(held),
+    });
     type Count = ReturnType<typeof count>;
     interface Assessment {
       verdict: Verdict;
       /** Start of the period the verdict rests on. */
-      from: IsoDate;
+      from: number;
     }
     /**
      * Legal residence on `d` and `years` of it within the `interval` years
@@ -638,38 +649,53 @@ export function evaluatePortugal(
      * calendar; periods with gaps are added up in days, and a total between
      * the fewest and most days `years` years can have is uncertain (PD-141).
      */
-    const assess = (years: number, interval: number, extra?: boolean[]) => {
-      const sure = count((i) => titled(i) || !!extra?.[i]);
+    const assess = (
+      years: number,
+      interval: number,
+      extra = new DaySet([]),
+    ) => {
+      const sure = count(titled.or(extra));
       // Residence visas are listed in art. 15 n.º 1, but the count now
       // starts with the residence title (PD-140); the time after a visa or a
       // card ended is uncertain too (PD-140, PD-145).
-      const withVisa = count((i) => sure.held(i) || byKind.visa[i]);
-      const maybe = count((i) => withVisa.held(i) || lapsed(i) || visaGrace[i]);
-      const visa = days.sums((i) => byKind.visa[i] && !sure.held(i));
-      const visaEnded = days.sums(
-        (i) => visaGrace[i] && !withVisa.held(i) && !lapsed(i),
-      );
+      const withVisa = count(sure.held.or(visa));
+      const maybe = count(withVisa.held.or(lapsed, visaGrace));
+      const onVisa = visa.except(sure.held);
+      const visaEnded = visaGrace.except(withVisa.held.or(lapsed));
       const [fewest, most] = monthSpan(years * 12);
-      const judge = (c: Count, d: IsoDate): Assessment => {
+      /** The days of residence in the interval before `d`. */
+      const daysBefore = (c: Count, d: number) =>
+        c.counted.count(sameDayBefore(d, interval), d - 1);
+      const judge = (c: Count, d: number): Assessment => {
         const unbroken = yearsBefore(d, years);
-        if (!c.held(days.index(d))) return { verdict: 'no', from: unbroken };
-        if (covered(c.all, unbroken, addDays(d, -1)))
-          return { verdict: 'yes', from: unbroken };
+        const stretch = c.held.at(d);
+        if (!stretch) return { verdict: 'no', from: unbroken };
+        if (stretch.from <= unbroken) return { verdict: 'yes', from: unbroken };
         // Without earlier periods in the interval, the calendar decides.
-        const from = addYears(d, -interval);
-        const stretch = days.date(c.run[days.index(d) - 1]);
-        if (!days.total(c.counted, from, addDays(stretch, -1)))
+        const from = sameDayBefore(d, interval);
+        if (!c.counted.count(from, stretch.from - 1))
           return { verdict: 'no', from: unbroken };
-        const n = days.total(c.counted, from, addDays(d, -1));
+        const n = daysBefore(c, d);
         return {
           verdict: n >= most ? 'yes' : n >= fewest ? 'maybe' : 'no',
           from,
         };
       };
+      /** The first day from the simulation date with one of `verdicts`. */
+      const firstWith = (c: Count, ...verdicts: Verdict[]) => {
+        let d = simDay;
+        while (d <= finalDay) {
+          if (verdicts.includes(judge(c, d).verdict)) return d;
+          // A day adds one at most, so what is short takes as many days.
+          d += Math.max(1, fewest - daysBefore(c, d));
+        }
+        return undefined;
+      };
       return {
         sure,
         maybe,
-        at: (d: IsoDate): Assessment => {
+        firstWith,
+        at: (d: number): Assessment => {
           const a = judge(sure, d);
           if (a.verdict !== 'no') return a;
           const b = judge(maybe, d);
@@ -679,7 +705,7 @@ export function evaluatePortugal(
           };
         },
         /** What a verdict on `d` takes when it needs such time. */
-        reading: (d: IsoDate): LapseReading => {
+        reading: (d: number): LapseReading => {
           const { verdict, from } = judge(maybe, d);
           const needed =
             verdict !== 'no' && judge(withVisa, d).verdict === 'no';
@@ -687,13 +713,11 @@ export function evaluatePortugal(
             grounds: needed
               ? [
                   ...groundsIn(from, d),
-                  ...(days.total(visaEnded, from, d) > 0
-                    ? ['visa' as const]
-                    : []),
+                  ...(visaEnded.count(from, d) > 0 ? ['visa' as const] : []),
                 ]
               : [],
             also: [
-              ...(days.total(visa, from, d) > 0
+              ...(onVisa.count(from, d) > 0
                 ? [
                     L(
                       '计入居留签证期间，PD-140',
@@ -723,14 +747,12 @@ export function evaluatePortugal(
      * including the filing day `d`: being here counts for legal residence
      * (art. 15 n.º 1, PD-144).
      */
-    const tripsUpTo = (c: Count, from: IsoDate, d: IsoDate) => {
-      const trips = req.trips.filter((t) => {
-        const a = later(addDays(t.departed, 1), from);
-        const b = earlier(addDays(t.returned, -1), d);
-        return a <= b && days.total(c.away, a, b) > 0;
-      });
-      return { count: trips.length, absent: days.total(c.away, from, d) };
-    };
+    const tripsUpTo = (c: Count, from: number, d: number) => ({
+      count: tripDays.filter(
+        (t) => c.away.count(Math.max(t.from, from), Math.min(t.to, d)) > 0,
+      ).length,
+      absent: c.away.count(from, d),
+    });
 
     const inForce = v.lawInForce.value;
     const oldFrom = v.oldTextFrom.value;
@@ -750,7 +772,7 @@ export function evaluatePortugal(
      */
     const onFiling = (
       { sure, maybe, at, reading }: ReturnType<typeof assess>,
-      d: IsoDate,
+      d: number,
     ) => {
       const { verdict, from } = at(d);
       const span = tripsUpTo(verdict === 'maybe' ? maybe : sure, from, d);
@@ -758,7 +780,7 @@ export function evaluatePortugal(
       return {
         verdict,
         /** Legally resident that day, for all the permits can tell. */
-        resident: eu || maybe.held(days.index(d)),
+        resident: eu || !!maybe.held.at(d),
         absence,
         // Trips make a verdict met on the calendar uncertain (PD-144).
         trips: verdict === 'yes' && !!absence,
@@ -805,34 +827,40 @@ export function evaluatePortugal(
     const absenceNote = (span?: ReturnType<typeof tripsUpTo>) =>
       span
         ? L(
-            `计入的期间里有 ${span.count} 次出境、合计 ${span.absent} 天；国籍法没有规定缺席上限，影响待确认（PD-144）。`,
-            ` In the counted period you have ${plural(span.count, 'trip')} abroad, ${plural(span.absent, 'day')} in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
+            `计入的期间里有 ${span.count} 次出境、合计 ${span.absent} 天；国籍法没有规定离境怎么算，以登记机关认定为准（PD-144）。`,
+            ` In the counted period you have ${plural(span.count, 'trip')} abroad, ${plural(span.absent, 'day')} in all; the nationality law does not say how absences count, so the registry’s finding decides (PD-144).`,
           )
         : '';
     const years = v.nationalityYears.value[req.route];
     const interval = v.nationalityIntervalYears.value[req.route];
     const current = assess(years, interval);
-    const earliest = firstDate((d) => current.at(d).verdict === 'yes');
-    const possible = firstDate((d) => current.at(d).verdict !== 'no');
+    const earliestDay = current.firstWith(current.sure, 'yes');
+    const possibleDay = firstOf(
+      current.firstWith(current.sure, 'yes', 'maybe'),
+      current.firstWith(current.maybe, 'yes', 'maybe'),
+    );
+    const earliest = dateOf(earliestDay);
+    const possible = dateOf(possibleDay);
     const span =
-      earliest && tripsUpTo(current.sure, current.at(earliest).from, earliest);
+      earliestDay &&
+      tripsUpTo(current.sure, current.at(earliestDay).from, earliestDay);
     const trips = !!span && span.count > 0;
     // A status resting on an uncertain reading (PD-140, PD-141, PD-145)
     // also names the trips in that reading's period (PD-144).
     const maybeSpan =
       !trips &&
-      possible &&
+      possibleDay &&
       possible !== earliest &&
       (!earliest || possible === sim)
-        ? tripsUpTo(current.maybe, current.at(possible).from, possible)
+        ? tripsUpTo(current.maybe, current.at(possibleDay).from, possibleDay)
         : undefined;
     const absence = trips ? span : maybeSpan?.count ? maybeSpan : undefined;
     const unsure = trips || eu;
-    const nowAt = current.at(sim);
+    const nowAt = current.at(simDay);
     // Trips make a verdict met on the calendar uncertain (PD-144).
     const now =
       nowAt.verdict === 'yes' &&
-      tripsUpTo(current.sure, nowAt.from, sim).count > 0
+      tripsUpTo(current.sure, nowAt.from, simDay).count > 0
         ? 'maybe'
         : nowAt.verdict;
     const newStatus: PilotStatus = unsure
@@ -845,7 +873,9 @@ export function evaluatePortugal(
         )
       : '';
     const open =
-      possible && possible !== earliest ? current.reading(possible) : undefined;
+      possibleDay && possible !== earliest
+        ? current.reading(possibleDay)
+        : undefined;
     const grounds = open?.grounds ?? [];
     const sureDate =
       earliest === sim && !unsure
@@ -863,7 +893,7 @@ export function evaluatePortugal(
                 `合法居留满 ${years} 年的最早递交日是 ${earliest}。`,
                 `The earliest application date with ${years} years of legal residence is ${earliest}.`,
               )
-          : (eu || current.maybe.held(days.index(sim))
+          : (eu || current.maybe.held.at(simDay)
               ? ''
               : L(
                   '模拟日没有有效的居留许可，而递交当天须合法居留。',
@@ -950,7 +980,7 @@ export function evaluatePortugal(
     ];
 
     if (law === 'new' && pending && pending <= sim) {
-      const filed = onFiling(current, pending);
+      const filed = onFiling(current, toDay(pending));
       const met =
         eu || filed.trips || filed.verdict === 'maybe'
           ? undefined
@@ -1019,6 +1049,8 @@ export function evaluatePortugal(
         status: newStatus,
         earliestDate: newStatus === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
+        sureDate:
+          newStatus === 'UNKNOWN' && !eu && !pending ? earliest : undefined,
         summary:
           (pending
             ? L(
@@ -1046,7 +1078,7 @@ export function evaluatePortugal(
       const oldYears = v.oldNationalityYears.value;
       const oldInterval = v.oldIntervalYears.value;
       const at = pending as IsoDate;
-      const old = onFiling(assess(oldYears, oldInterval, applied), at);
+      const old = onFiling(assess(oldYears, oldInterval, applied), toDay(at));
       // Short on permit time alone: the residence application may make it up,
       // but not for a filing day without a permit after the first was granted.
       const granted = req.permits.some(
@@ -1191,22 +1223,24 @@ export function evaluatePortugal(
       // Art. 85 n.º 2 b: 24 months in a row, or 30 within any 3 years.
       const windowYears = v.permanentAbsenceWindowYears.value;
       const [fewest, most] = monthSpan(v.permanentAbsenceTotalMonths.value);
-      const to = lastDay(permanent);
-      const inWindow = (d: IsoDate) =>
-        days.total(
-          awaySums,
-          later(addDays(addYears(d, -windowYears), 1), permanent.from),
-          d,
-        );
+      const from = toDay(permanent.from);
       // Checked with trips up to the simulation date; planned trips that
       // would reach a limit later are a forecast.
       let worst = 0;
-      const last = days.index(earlier(to, sim));
-      for (let i = Math.max(0, days.index(permanent.from)); i <= last; i++)
-        worst = Math.max(worst, inWindow(days.date(i)));
+      let reached: number | undefined;
+      // Only a day abroad adds to the total of the years up to it.
+      for (const trip of away.stretches)
+        for (let d = Math.max(trip.from, from); d <= trip.to; d++) {
+          const total = away.count(
+            Math.max(sameDayBefore(d, windowYears) + 1, from),
+            d,
+          );
+          if (d <= simDay) worst = Math.max(worst, total);
+          if (total >= most) reached ??= d;
+        }
       const breach = sooner(
-        awayFor(permanent.from, v.permanentAbsenceMonths.value, to),
-        firstFrom(permanent.from, to, (d) => inWindow(d) >= most),
+        awayFor(permanent.from, v.permanentAbsenceMonths.value),
+        dateOf(reached),
       );
       pathways.push({
         id: 'PT-PERMANENT',
@@ -1256,18 +1290,23 @@ export function evaluatePortugal(
         pendingDetails: ['PD-146'],
       });
     } else {
-      const temporary = holds(TEMPORARY);
-      const sure = days.sums(temporary);
-      const maybe = days.sums((i) => temporary(i) || lapsed(i));
-      // Holding temporary residence for the years and on the application day.
-      const ok = (s: number[]) => (d: IsoDate) =>
-        covered(s, yearsBefore(d, years), d);
-      const earliest = firstDate(ok(sure));
-      const possible = firstDate(ok(maybe));
+      const temporary = holding(TEMPORARY);
+      // Holding temporary residence for the years and on the application day:
+      // the first stretch that lasts until its years are complete.
+      const firstHeld = (held: DaySet) => {
+        for (const { from, to } of held.stretches) {
+          const d = Math.max(simDay, yearsFrom(from, years));
+          if (d <= to) return d;
+        }
+        return undefined;
+      };
+      const possibleDay = firstHeld(temporary.or(lapsed));
+      const earliest = dateOf(firstHeld(temporary));
+      const possible = dateOf(possibleDay);
       const status = statusOf(earliest, possible);
       const grounds =
-        possible && possible !== earliest
-          ? groundsIn(yearsBefore(possible, years), possible)
+        possibleDay && possible !== earliest
+          ? groundsIn(yearsBefore(possibleDay, years), possibleDay)
           : [];
       const sureDate =
         earliest === sim
@@ -1292,14 +1331,12 @@ export function evaluatePortugal(
         .filter((p) => TEMPORARY.includes(p.kind))
         .map((p) => {
           const to = lastDay(p);
-          const absent = days.total(awaySums, p.from, earlier(to, sim));
+          const from = toDay(p.from);
+          const absent = away.count(from, toDay(earlier(to, sim)));
+          const reached = dateOf(away.nth(most, from));
           const breach = sooner(
             awayFor(p.from, v.temporaryAbsenceMonths.value, to),
-            firstFrom(
-              p.from,
-              to,
-              (d) => days.total(awaySums, p.from, d) >= most,
-            ),
+            reached && reached <= to ? reached : undefined,
           );
           const over = !!breach && breach <= sim;
           return { p, absent, breach, over, near: !over && absent >= fewest };
@@ -1364,6 +1401,7 @@ export function evaluatePortugal(
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
+        sureDate: status === 'UNKNOWN' ? earliest : undefined,
         summary: sentences(held, absences),
         checks: [
           {
@@ -1371,7 +1409,7 @@ export function evaluatePortugal(
               `递交前 ${years} 年一直持临时居留许可（含黄金签证、学习），递交当天仍持有`,
               `Temporary residence (golden visa and study included) throughout the ${years} years before applying and on the application day`,
             ),
-            met: ok(sure)(sim) ? true : ok(maybe)(sim) ? undefined : false,
+            met: earliest === sim ? true : possible === sim ? undefined : false,
             note: held,
             sources: [
               ...new Set([
@@ -1555,86 +1593,75 @@ export function evaluatePortugal(
       );
       // Full permits count in full and study at half (art. 126 n.º 3,
       // worked out in half days, PD-147). For a last day `to`, the start of
-      // the shortest unbroken stretch ending there worth `need` half days.
-      const halfCredit = (
-        full: (i: number) => boolean,
-        half: (i: number) => boolean,
-      ) => {
-        const fullSums = days.sums(full);
-        const studySums = days.sums((i) => half(i) && !full(i));
-        const run: number[] = [];
-        for (let i = 0; i < days.count; i++)
-          run.push(
-            !full(i) && !half(i)
-              ? -1
-              : i > 0 && run[i - 1] >= 0
-                ? run[i - 1]
-                : i,
-          );
-        const credit = (a: number, k: number) =>
-          2 * (fullSums[k + 1] - fullSums[a]) + studySums[k + 1] - studySums[a];
-        return (to: IsoDate, need: number): IsoDate | undefined => {
-          const k = days.index(to);
-          if (k < 0 || run[k] < 0 || credit(run[k], k) < need) return undefined;
-          let lo = run[k];
-          let hi = k;
-          while (lo < hi) {
-            const mid = (lo + hi + 1) >> 1;
-            if (credit(mid, k) >= need) lo = mid;
-            else hi = mid - 1;
+      // the shortest unbroken stretch ending there worth `need` half days:
+      // going back from it, permit by permit, until they are found.
+      const halfCredit = (full: DaySet, half: DaySet) => {
+        const latestFirst = [
+          ...full.stretches.map((part) => ({ ...part, worth: 2 })),
+          ...half.except(full).stretches.map((part) => ({ ...part, worth: 1 })),
+        ].sort((a, b) => b.from - a.from);
+        return (to: number, need: number): number | undefined => {
+          let last = to;
+          let left = need;
+          for (const part of latestFirst) {
+            if (part.from > last) continue;
+            // A day without either breaks the stretch.
+            if (part.to < last) return undefined;
+            const start = last + 1 - Math.ceil(left / part.worth);
+            if (start >= part.from) return start;
+            left -= (last + 1 - part.from) * part.worth;
+            last = part.from - 1;
           }
-          return days.date(lo);
+          return undefined;
         };
       };
-      const full = holds(FULL);
-      const study = holds(['study']);
+      const full = holding(FULL);
+      const study = holding(['study']);
       const sureFrom = halfCredit(full, study);
       // The time after a temporary card expires is uncertain (PD-145); after
       // a study card it counts at half, as the card did.
-      const maybeFrom = halfCredit(
-        (i) => full(i) || grace[i],
-        (i) => study(i) || studyGrace[i],
-      );
+      const maybeFrom = halfCredit(full.or(grace), study.or(studyGrace));
       const single = v.longTermSingleAbsenceMonths.value;
-      // Trips count up to the day before applying: one still under way is
-      // judged by its length so far.
-      const absences = (start: IsoDate, to: IsoDate) => ({
+      const abroad = timeAbroad(req.trips, single);
+      // Trips count up to the day before applying.
+      const absences = (start: number, to: number) => ({
         start,
-        long: tripsIn(start, to).filter(
-          (t) =>
-            earlier(addDays(t.returned, -1), to) >=
-            addMonths(t.departed, single),
-        ),
-        absent: days.total(awaySums, start, to),
+        ...abroad.within(start, to),
       });
       // A trip entered for later that will reach the single absence limit.
-      const breach = req.trips
-        .filter((t) => addMonths(t.departed, single) < t.returned)
-        .map((t) => addMonths(t.departed, single))
-        .filter((d) => d >= sim)
-        .sort()[0];
-      const facts = (d: IsoDate) => {
-        const from = yearsBefore(d, years);
-        const to = addDays(d, -1);
-        const need = 2 * (daysBetween(from, to) + 1);
-        const i = days.index(d);
+      const breach = dateOf(
+        abroad.long
+          .map(({ reached }) => reached)
+          .filter((d) => d >= simDay)
+          .sort((a, b) => a - b)[0],
+      );
+      /**
+       * The absences over the years before `d`, where those are complete: for
+       * sure, and with the uncertain time.
+       */
+      const facts = (d: number) => {
+        const to = d - 1;
+        const need = 2 * (d - yearsBefore(d, years));
         // A study permit holder cannot apply (art. 125 n.º 2 a).
-        const sure = full(i) ? sureFrom(to, need) : undefined;
-        const maybe =
-          full(i) || graceToApply[i] ? maybeFrom(to, need) : undefined;
+        const holds = full.at(d);
+        const sureStart = holds && sureFrom(to, need);
+        const maybeStart =
+          holds || graceToApply.at(d) ? maybeFrom(to, need) : undefined;
+        const over = (start?: number) =>
+          start ? absences(start, to) : undefined;
+        const sure = over(sureStart);
         return {
-          sure: sure ? absences(sure, to) : undefined,
-          maybe: maybe ? absences(maybe, to) : undefined,
-          shown: absences(sure ?? maybe ?? from, to),
+          sure,
+          maybe: maybeStart === sureStart ? sure : over(maybeStart),
         };
       };
       const judge = (a?: ReturnType<typeof absences>): Verdict =>
-        !a || a.long.length || a.absent > totalMax
+        !a || a.long || a.absent > totalMax
           ? 'no'
           : a.absent <= totalMin
             ? 'yes'
             : 'maybe';
-      const verdict = (d: IsoDate): Verdict => {
+      const verdict = (d: number): Verdict => {
         const f = facts(d);
         const sure = judge(f.sure);
         return sure === 'yes'
@@ -1643,17 +1670,35 @@ export function evaluatePortugal(
             ? 'maybe'
             : 'no';
       };
-      const earliest = firstDate((d) => verdict(d) === 'yes');
-      const possible = firstDate((d) => verdict(d) !== 'no');
+      let earliestDay: number | undefined;
+      let possibleDay: number | undefined;
+      // However its days count, the years take no less from the start of a
+      // stretch. After that, a day at a time until the absences allow it.
+      for (const { from, to } of full.or(study, lapsed).stretches)
+        for (
+          let d = Math.max(simDay, yearsFrom(from, years));
+          d <= to && !earliestDay;
+          d++
+        ) {
+          const answer = verdict(d);
+          if (answer === 'yes') earliestDay = d;
+          if (answer !== 'no') possibleDay ??= d;
+        }
+      const earliest = dateOf(earliestDay);
+      const possible = dateOf(possibleDay);
       const status = statusOf(earliest, possible);
       // What the uncertain date takes: time after a card ended, unless only
       // the absences are too long for a sure answer.
-      const open = possible && possible !== earliest && facts(possible);
+      const open =
+        possibleDay && possible !== earliest ? facts(possibleDay) : undefined;
       const grounds =
-        possible && open && open.maybe && judge(open.sure) === 'no'
-          ? groundsIn(open.maybe.start, possible)
+        possibleDay && open?.maybe && judge(open.sure) === 'no'
+          ? groundsIn(open.maybe.start, possibleDay)
           : [];
-      const f = facts(sim);
+      const f = facts(simDay);
+      const shown =
+        f.sure ?? f.maybe ?? absences(yearsBefore(simDay, years), simDay - 1);
+      const since = fromDay(shown.start);
       const sureDate =
         earliest === sim
           ? L(
@@ -1710,13 +1755,14 @@ export function evaluatePortugal(
             `With the trips you entered, you will have been away ${single} months on ${breach}; after that, this absence breaks continuous residence for an application (art. 126 n.º 4).`,
           )
         : '';
-      const long = f.shown.long.length;
+      const { long, absent } = shown;
       pathways.push({
         id: 'PT-EU-LONG-TERM',
         title,
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
+        sureDate: status === 'UNKNOWN' ? earliest : undefined,
         summary: sentences(resident, planned),
         checks: [
           {
@@ -1742,8 +1788,8 @@ export function evaluatePortugal(
           },
           {
             text: L(
-              `自 ${f.shown.start} 起每次出境都短于 ${v.longTermSingleAbsenceMonths.value} 个月`,
-              `Every absence since ${f.shown.start} shorter than ${v.longTermSingleAbsenceMonths.value} months`,
+              `自 ${since} 起每次出境都短于 ${v.longTermSingleAbsenceMonths.value} 个月`,
+              `Every absence since ${since} shorter than ${v.longTermSingleAbsenceMonths.value} months`,
             ),
             met: long === 0,
             note: sentences(
@@ -1764,22 +1810,18 @@ export function evaluatePortugal(
           },
           {
             text: L(
-              `自 ${f.shown.start} 起出境合计 ${f.shown.absent} 天（不超过 ${v.longTermTotalAbsenceMonths.value} 个月，即 ${totalMin}–${totalMax} 天以内）`,
-              `${plural(f.shown.absent, 'day')} abroad since ${f.shown.start} (${v.longTermTotalAbsenceMonths.value} months at most, ${totalMin}–${totalMax} days)`,
+              `自 ${since} 起出境合计 ${absent} 天（不超过 ${v.longTermTotalAbsenceMonths.value} 个月，即 ${totalMin}–${totalMax} 天以内）`,
+              `${plural(absent, 'day')} abroad since ${since} (${v.longTermTotalAbsenceMonths.value} months at most, ${totalMin}–${totalMax} days)`,
             ),
             met:
-              f.shown.absent <= totalMin
-                ? true
-                : f.shown.absent > totalMax
-                  ? false
-                  : undefined,
+              absent <= totalMin ? true : absent > totalMax ? false : undefined,
             note:
-              f.shown.absent <= totalMin
+              absent <= totalMin
                 ? L(
                     `合计没有超过 ${v.longTermTotalAbsenceMonths.value} 个月。`,
                     `The total is within ${v.longTermTotalAbsenceMonths.value} months.`,
                   )
-                : f.shown.absent > totalMax
+                : absent > totalMax
                   ? L(
                       `合计超过 ${v.longTermTotalAbsenceMonths.value} 个月，会打断连续居留（art. 126 n.º 4）。`,
                       `The total is over ${v.longTermTotalAbsenceMonths.value} months, which breaks continuous residence (art. 126 n.º 4).`,
@@ -1834,6 +1876,7 @@ export function evaluatePortugal(
       'Golden visa (ARI): minimum stays and renewal',
     );
     const { cards, held: current } = goldenVisas(req);
+    const expiry = current && ptCardEnd(current, sim);
     // From the day permanent residence for investment starts, the temporary
     // golden visa is no longer renewed (DR 84/2007 art. 65-K).
     const ariPermanent = req.permits.find(
@@ -1855,7 +1898,7 @@ export function evaluatePortugal(
       pathways.push(notForEu('PT-GOLDEN-VISA', title));
     } else if (ariPermanent) {
       pathways.push(notRenewed(ariPermanent.from));
-    } else if (!current || !current.to) {
+    } else if (!current || !expiry) {
       pathways.push({
         id: 'PT-GOLDEN-VISA',
         title,
@@ -1874,19 +1917,23 @@ export function evaluatePortugal(
         assumptions: [],
       });
     } else {
-      const expiry = current.to;
       const granted = cards[0].from;
       const opens = addDays(expiry, -v.renewalWindowDays.value);
       const deadline = addDays(expiry, -v.renewalDeadlineDays.value);
-      const inPortugal = (from: IsoDate, to: IsoDate) =>
-        from > to
-          ? 0
-          : daysBetween(from, to) + 1 - days.total(awaySums, from, to);
+      const windowFrom = later(opens, current.from);
+      // A renewal filed in time is checked on that day, and is not past the
+      // deadline later on.
+      const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
+      const passed = !filed && sim > deadline;
+      /** The day the renewal is filed, or the first it still can be or could. */
+      const judged = filed ?? later(windowFrom, earlier(sim, deadline));
       // Minimum stays from the grant: the first year, then each later period
-      // of 2 years (art. 65-C; AIMA's FAQ n.º 24 says the same) that starts
-      // before the card expires.
-      // Days up to the simulation date are counted as spent; a period not
-      // yet met gets the day it would be, staying on after that (PD-148).
+      // of 2 years (art. 65-C; AIMA's FAQ n.º 24 says the same). One over by
+      // the end of the card must be met. The rules do not say whether one
+      // still running when the renewal is filed must be, so short of its days
+      // then it is open (PD-148).
+      // Trips are counted as entered; a period not yet met gets the day it
+      // would be, staying on after them.
       const firstYears = v.goldenVisaFirstPeriodYears.value;
       const laterYears = v.goldenVisaLaterPeriodYears.value;
       const stays = (() => {
@@ -1897,87 +1944,96 @@ export function evaluatePortugal(
             need: v.goldenVisaFirstPeriodDays.value,
           },
         ];
-        // A period that only starts on or after the renewal deadline (such
-        // as one starting on the expiry day) belongs to the next card.
-        for (
-          let n = firstYears;
-          afterYears(granted, n) < deadline;
-          n += laterYears
-        )
+        for (let n = firstYears; afterYears(granted, n) < end; n += laterYears)
           periods.push({
             from: afterYears(granted, n),
             to: addDays(afterYears(granted, n + laterYears), -1),
             need: v.goldenVisaLaterPeriodDays.value,
           });
-        type Stay = (typeof periods)[number] & { stayed: number };
+        type Period = (typeof periods)[number];
+        type Stay = Period & { stayed: number };
         let short: Stay | undefined;
+        let open: (Stay & { by: IsoDate; date?: IsoDate }) | undefined;
         let pending: (Stay & { date: IsoDate }) | undefined;
+        /** The first period after the card the trips entered leave short. */
+        let lost: Period | undefined;
         for (const p of periods) {
-          const stayed = inPortugal(p.from, earlier(p.to, sim));
-          if (stayed >= p.need) continue;
-          let date: IsoDate | undefined;
-          const last = days.index(p.to);
-          for (
-            let i = Math.max(days.index(p.from), days.index(sim) + 1);
-            i <= last && !date;
-            i++
-          )
-            if (inPortugal(p.from, days.date(i)) >= p.need) date = days.date(i);
-          if (!date) {
-            if (!short) short = { ...p, stayed: inPortugal(p.from, p.to) };
-          } else if (!pending || date > pending.date)
-            pending = { ...p, stayed, date };
+          const from = toDay(p.from);
+          const inPortugal = new DaySet([{ from, to: toDay(p.to) }]).except(
+            away,
+          );
+          const stayed = (to: IsoDate) => inPortugal.count(from, toDay(to));
+          /** The day the days of the period are complete. */
+          const date = dateOf(inPortugal.nth(p.need, from));
+          if (!date && p.to <= expiry) {
+            short ??= { ...p, stayed: stayed(p.to) };
+            continue;
+          }
+          if (!date) lost ??= p;
+          if (p.from >= judged) continue;
+          if (!date || date > judged) {
+            // Counted to the deadline when it is still short then.
+            const by = filed ?? (date && date <= deadline ? sim : deadline);
+            open = { ...p, stayed: stayed(by), by, date };
+          } else if (date > sim) pending = { ...p, stayed: stayed(sim), date };
         }
-        return {
-          short,
-          pending,
-          // When the stays are all met, staying on after the simulation date.
-          date: short ? undefined : later(opens, pending?.date ?? sim),
-        };
+        return { short, open, pending, lost };
       })();
-      // A renewal filed in time is checked on that day, and is not past the
-      // deadline later on.
-      const { filedOn, receiptIssuedOn, paymentProofIssuedOn } =
-        req.renewal ?? {};
-      const filed = [filedOn, receiptIssuedOn, paymentProofIssuedOn].find(
-        (d) => d && d >= opens && d <= deadline && d <= sim,
-      );
-      const passed = !filed && sim > deadline;
-      // Stays met only after the renewal deadline: not met.
-      const late = !!stays.pending && stays.pending.date > deadline;
       const status: PilotStatus =
-        stays.short || passed || late
+        stays.short || passed
           ? 'NOT_MET'
-          : stays.date === sim
-            ? 'MET'
-            : 'FUTURE';
+          : stays.open
+            ? 'UNKNOWN'
+            : windowFrom > sim
+              ? 'FUTURE'
+              : 'MET';
       // The projections above took it as renewed if that is granted. Say so
-      // when a condition is not met, or end it with the card once the days
-      // cannot be made up by then.
-      const lost =
-        stays.short || (stays.pending && stays.pending.date > expiry)
-          ? ('stays' as const)
-          : undefined;
-      if (
-        status === 'NOT_MET' &&
-        ptGoldenVisaToRenew(req) &&
-        (!req.goldenVisaBar || lost)
-      )
-        return evaluatePortugal(
-          { ...req, goldenVisaBar: { expiry, lost } },
-          renewing,
-          asked,
-        );
+      // when a condition is not met, and end them with the card that is held
+      // when a period is over short of its days.
+      const unmet = req.goldenVisaBar ?? (status === 'NOT_MET' && { expiry });
+      if (ptGoldenVisaToRenew(req)) {
+        const again = (change: Partial<PtRequest>) =>
+          evaluatePortugal({ ...req, ...change }, renewing, asked);
+        if (stays.short)
+          return again({ goldenVisaBar: { expiry, lost: 'stays' } });
+        if (stays.lost) {
+          const { from, to, need } = stays.lost;
+          const next = addDays(expiry, 1);
+          let last = expiry;
+          while (last < to)
+            last = addDays(
+              afterYears(addDays(last, 1), v.goldenVisaRenewalYears.value),
+              -1,
+            );
+          return again({
+            permits: [
+              ...req.permits,
+              { kind: 'golden-visa', from: next, to: last, assumed: true },
+            ],
+            goldenVisaBar: {
+              expiry: last,
+              lost: 'stays',
+              note:
+                goldenVisaNote(L, unmet || undefined) +
+                L(
+                  `按录入的出境，黄金签证 ${from} 至 ${to} 这一期住不满 ${need} 天，此后续期无望，按续期推算只算到 ${last}。`,
+                  ` With the trips entered, the golden visa’s period from ${from} to ${to} stays short of ${need} days, so later renewals are not to be expected and it is taken as renewed only to ${last}.`,
+                ),
+            },
+          });
+        }
+        if (unmet && !req.goldenVisaBar) return again({ goldenVisaBar: unmet });
+      }
       // A switch recorded before renewal is possible makes it unnecessary.
       const switchOn = req.permits
         .filter((p) => p.kind === 'ari-permanent')
         .map((p) => p.from)
         .sort()[0];
       const switchFirst =
-        status === 'FUTURE' &&
+        status !== 'NOT_MET' &&
+        windowFrom > sim &&
         !!switchOn &&
-        !!stays.date &&
-        switchOn <= stays.date;
+        switchOn <= windowFrom;
       const kept = afterYears(granted, v.goldenVisaInvestmentYears.value);
       const shortText = (p: {
         from: IsoDate;
@@ -1989,6 +2045,20 @@ export function evaluatePortugal(
           `${p.from} 至 ${p.to} 在葡萄牙 ${p.stayed} 天，少于 ${p.need} 天`,
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} to ${p.to}, fewer than ${p.need}`,
         );
+      const openText = (p: {
+        from: IsoDate;
+        to: IsoDate;
+        stayed: number;
+        need: number;
+        by: IsoDate;
+        date?: IsoDate;
+      }) => {
+        const inTime = !!p.date && p.date <= deadline;
+        return L(
+          `${p.from} 至 ${p.to} 这一期${filed ? '递交' : ''}续期时还没结束，${filed ? `到递交那天（${filed}）` : p.by === sim ? '截至模拟日' : `按录入的出境，到续期期限 ${deadline} `}在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，${p.date ? `${p.date} 才住满` : '到这一期结束也住不满'}。条例没有写续期时要不要先住满还没结束的一期${filed || passed ? '' : inTime ? `，等到 ${p.date} 再递交更稳妥` : '，想稳妥可以在期限前住满'}`,
+          `the period from ${p.from} to ${p.to} ${filed ? 'was still running when the renewal was filed' : 'is still running at the renewal'}; ${filed ? `by that day (${filed}) you had` : p.by === sim ? 'up to the simulation date you have' : `with the trips entered, by the renewal deadline of ${deadline} you have`} ${plural(p.stayed, 'day')} in Portugal, ${p.need - p.stayed} short of ${p.need}, ${p.date ? `complete only on ${p.date}` : 'and not complete by the end of the period either'}. The regulation does not say whether a period still running must be met before renewal${filed || passed ? '' : inTime ? `; it is safer to apply from ${p.date}` : '; to be safe, complete it by the deadline'}`,
+        );
+      };
       const pendingText = (p: {
         from: IsoDate;
         to: IsoDate;
@@ -2000,12 +2070,46 @@ export function evaluatePortugal(
           `${p.from} 至 ${p.to} 截至模拟日在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，按之后一直在葡萄牙推算 ${p.date} 达到`,
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
         );
+      const windowNote = filed
+        ? L(
+            `按所填日期 ${filed}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+            `By the date you entered (${filed}), the renewal was filed within its period (${opens} to ${deadline}; the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+          )
+        : passed
+          ? L(
+              `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
+              `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+            )
+          : L(
+              `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+              `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+            );
+      const stayNote = stays.short
+        ? L(
+            `最低停留不足：${shortText(stays.short)}，续期可能被拒。`,
+            `Minimum stay not met: ${shortText(stays.short)}, so renewal may be refused.`,
+          )
+        : stays.open
+          ? L(
+              `最低停留待确认：${openText(stays.open)}。`,
+              `Minimum stay to be confirmed: ${openText(stays.open)}.`,
+            )
+          : stays.pending
+            ? L(
+                `最低停留尚未满足：${pendingText(stays.pending)}。`,
+                `Minimum stay not yet met: ${pendingText(stays.pending)}.`,
+              )
+            : '';
+      const investmentNote = L(
+        `投资须自 ${granted} 起维持 ${v.goldenVisaInvestmentYears.value} 年（到 ${kept}），本计算不检查投资。`,
+        `The investment must be kept for ${v.goldenVisaInvestmentYears.value} years from ${granted} (to ${kept}); this calculator does not check it.`,
+      );
       pathways.push(
         switchFirst
           ? notRenewed(
               switchOn,
-              `，早于可以续期的 ${stays.date}`,
-              `, before renewal becomes possible on ${stays.date}`,
+              `，早于可以续期的 ${windowFrom}`,
+              `, before renewal becomes possible on ${windowFrom}`,
             )
           : {
               id: 'PT-GOLDEN-VISA',
@@ -2013,40 +2117,16 @@ export function evaluatePortugal(
               status,
               earliestDate:
                 status === 'FUTURE'
-                  ? stays.date
+                  ? windowFrom
                   : status === 'MET'
                     ? sim
                     : undefined,
-              summary:
-                (filed
-                  ? L(
-                      `按所填日期 ${filed}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
-                      `By the date you entered (${filed}), the renewal was filed within its period (${opens} to ${deadline}; the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
-                    )
-                  : passed
-                    ? L(
-                        `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
-                        `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
-                      )
-                    : L(
-                        `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
-                        `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
-                      )) +
-                (stays.short
-                  ? L(
-                      `最低停留不足：${shortText(stays.short)}，续期可能被拒。`,
-                      ` Minimum stay not met: ${shortText(stays.short)}, so renewal may be refused.`,
-                    )
-                  : stays.pending
-                    ? L(
-                        `最低停留尚未满足：${pendingText(stays.pending)}${late ? `，晚于续期期限 ${deadline}，续期可能被拒` : ''}。`,
-                        ` Minimum stay not yet met: ${pendingText(stays.pending)}${late ? `, after the renewal deadline of ${deadline}, so renewal may be refused` : ''}.`,
-                      )
-                    : '') +
-                L(
-                  `投资须自 ${granted} 起维持 ${v.goldenVisaInvestmentYears.value} 年（到 ${kept}），本计算不检查投资。`,
-                  ` The investment must be kept for ${v.goldenVisaInvestmentYears.value} years from ${granted} (to ${kept}); this calculator does not check it.`,
-                ),
+              sureDate: status === 'UNKNOWN' ? windowFrom : undefined,
+              renewalWindow:
+                status === 'NOT_MET' || filed
+                  ? undefined
+                  : { from: windowFrom, to: deadline },
+              summary: sentences(windowNote, stayNote, investmentNote),
               checks: [
                 {
                   text: L(
@@ -2054,6 +2134,7 @@ export function evaluatePortugal(
                     `Within the renewal period (${opens} to ${deadline})`,
                   ),
                   met: !!filed || (sim >= opens && sim <= deadline),
+                  note: sentences(windowNote, investmentNote),
                   sources: [
                     ...v.renewalDeadlineDays.sources,
                     ...v.renewalWindowDays.sources,
@@ -2065,7 +2146,17 @@ export function evaluatePortugal(
                     `最低停留：第 1 年在葡萄牙至少 ${v.goldenVisaFirstPeriodDays.value} 天，此后每 ${v.goldenVisaLaterPeriodYears.value} 年至少 ${v.goldenVisaLaterPeriodDays.value} 天（连续或分段，截至模拟日）`,
                     `Minimum stays: at least ${v.goldenVisaFirstPeriodDays.value} days in Portugal in the first year, then ${v.goldenVisaLaterPeriodDays.value} days in each ${v.goldenVisaLaterPeriodYears.value}-year period (in one go or not, up to the simulation date)`,
                   ),
-                  met: !stays.short && !stays.pending,
+                  met:
+                    stays.open && !stays.short
+                      ? undefined
+                      : !stays.short && !stays.pending,
+                  note:
+                    stayNote ||
+                    L(
+                      `到${filed ? '递交那天' : '模拟日'}为止，已开始的停留期都已住满。`,
+                      `Every stay period begun by the ${filed ? 'day of filing' : 'simulation date'} has its days.`,
+                    ),
+                  pending: ['PD-148'],
                   sources: [
                     ...v.goldenVisaFirstPeriodDays.sources,
                     ...v.goldenVisaLaterPeriodDays.sources,
@@ -2080,8 +2171,8 @@ export function evaluatePortugal(
               ],
               assumptions: [
                 L(
-                  '授予日按第一张黄金签证卡的生效日；第 1 年和之后每 2 年一期从授予日起按日历计（AIMA 常见问题第 24 问同样按 2 年期），截至模拟日只算实际停留，未满的期间按之后一直在葡萄牙推算达到的日期，须在续期期限前达到；出入境当天按在葡萄牙计。条例的期间划分沿用首张 1 年的旧制，与现行首张 2 年的卡怎么对应没写（PD-148）。',
-                  'The grant date is taken as the start of your first golden visa card; the first year and each later 2-year period run from it by the calendar (AIMA’s FAQ n.º 24 also uses 2-year periods). Only days up to the simulation date count as spent, and a period not yet met gets the date it would be met if you stay on, which must come by the renewal deadline; departure and return days count as days in Portugal. The regulation’s periods follow the old one-year first card, and how they fit today’s two-year first card is not stated (PD-148).',
+                  '授予日按第一张黄金签证卡的生效日；第 1 年和之后每 2 年一期从授予日起按日历计（AIMA 常见问题第 24 问同样按 2 年期），截至模拟日只算实际停留，未满的期间按之后一直在葡萄牙推算达到的日期。到许可到期时已经结束的期间必须住满；续期时还没结束的一期，条例没有写要不要先住满，没住满的列为待确认。出入境当天按在葡萄牙计。条例的期间划分沿用首张 1 年的旧制，与现行首张 2 年的卡怎么对应没写（PD-148）。',
+                  'The grant date is taken as the start of your first golden visa card; the first year and each later 2-year period run from it by the calendar (AIMA’s FAQ n.º 24 also uses 2-year periods). Only days up to the simulation date count as spent, and a period not yet met gets the date it would be met if you stay on. A period over by the time the permit expires must be met; the regulation does not say whether one still running at the renewal must be, so one not met by then is to be confirmed. Departure and return days count as days in Portugal. The regulation’s periods follow the old one-year first card, and how they fit today’s two-year first card is not stated (PD-148).',
                 ),
                 L(
                   `到期前 ${v.renewalDeadlineDays.value} 天是法律期限（art. 78 n.º 1）；最早到期前 ${v.renewalWindowDays.value} 天见条例 art. 63 n.º 16，由 DR 9/2018 第 2 条加入（PD-149）。`,

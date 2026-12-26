@@ -12,6 +12,7 @@
     "./new-zealand": "./src/parameters/new-zealand-2026-11.ts",
     "./ireland": "./src/parameters/ireland.ts",
     "./united-states": "./src/parameters/united-states-2026-11.ts",
+    "./portugal": "./src/parameters/portugal-2026-11.ts",
     "./fixtures": "./fixtures/index.ts"
   },
   "scripts": {

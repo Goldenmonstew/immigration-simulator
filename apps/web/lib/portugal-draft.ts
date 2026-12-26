@@ -3,17 +3,22 @@ import {
   ptRefugeeSponsorOnDate,
   type PtFamilyRenewalEvidence,
   type PtFullRequest,
-} from '@uk-immigration/engine';
+} from '@uk-immigration/engine/portugal';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
-import { today, validDate } from './dates';
+import { validDate } from './dates';
+import type { Restored } from './machine';
 import {
   PT_TARGETS,
+  ariProcedure,
   fieldShown,
   portugalSteps,
+  ptPathwayByTarget,
   type PortugalField,
+  type PortugalPathwayId,
   type PortugalSection,
   type PtPath,
+  type PtSectionDraft,
   type PtTarget,
 } from './portugal-fields';
 
@@ -44,6 +49,11 @@ export interface PortugalDraft
   renewal: Evidence<'renewal'>;
   freeMovement: Evidence<'freeMovement'>;
   partner: Evidence<'partner'>;
+  /**
+   * The pathways a draft from the iOS app is for: its targets are always
+   * these and the question about them is not asked.
+   */
+  scope?: PortugalPathwayId[];
 }
 
 const evidenceKeys = [
@@ -78,19 +88,60 @@ function emptyDraft(
   };
 }
 
-export function createPortugalDraft(): PortugalDraft {
-  return emptyDraft({
-    version: 1,
-    step: 0,
-    completed: false,
-    simulationDate: today(),
-    targets: [],
-  });
+// A scope and its targets, in questionnaire order: some pathways, each once.
+function readScope(value: unknown) {
+  if (!Array.isArray(value)) return undefined;
+  const targets = PT_TARGETS.filter((target) =>
+    value.includes(ptPathwayByTarget[target]),
+  );
+  return targets.length && targets.length === value.length
+    ? { targets, scope: targets.map((target) => ptPathwayByTarget[target]) }
+    : undefined;
+}
+
+export function createPortugalDraft(
+  date: string,
+  scope?: readonly PortugalPathwayId[],
+): PortugalDraft {
+  const scoped = scope && readScope(scope);
+  if (scope && !scoped) throw new Error('Invalid Portugal scope');
+  return {
+    ...emptyDraft({
+      version: 1,
+      step: 0,
+      completed: false,
+      simulationDate: date,
+      targets: [],
+    }),
+    ...scoped,
+  };
 }
 
 export function portugalStepList(draft: PortugalDraft) {
   return portugalSteps.flatMap(({ title, show }, step) =>
     show(draft) ? [{ step, title }] : [],
+  );
+}
+
+// The fields a section asks for. Where a scoped draft leaves the ARI procedure
+// blank, those that depend on it follow the one its cards imply; the others
+// keep their answers, as when a date or target hides a question.
+function sectionFields(
+  { path, fields }: PortugalSection,
+  draft: PtSectionDraft,
+  editing: boolean,
+) {
+  const asked = fields.filter(
+    (field) => !field.show || field.show(draft, editing),
+  );
+  const implied = draft.investment.operation ? undefined : ariProcedure(draft);
+  if (!implied || path[0] !== 'investment') return asked;
+  return asked.flatMap((field) =>
+    field.when?.name !== 'operation'
+      ? [field]
+      : field.when.values.includes(implied)
+        ? [{ ...field, when: undefined }]
+        : [],
   );
 }
 
@@ -107,9 +158,7 @@ export function visibleSections(
       {
         ...section,
         evidenceDate,
-        fields: section.fields.filter(
-          (field) => !field.show || field.show(draft, editing),
-        ),
+        fields: sectionFields(section, draft, editing),
       },
     ];
   });
@@ -118,7 +167,7 @@ export function visibleSections(
 export const sectionPrefix = (section: Pick<PortugalSection, 'path'>) =>
   ['pt', ...section.path].join('-');
 
-function isRecord(value: unknown): value is Record<string, unknown> {
+export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
@@ -322,9 +371,10 @@ function checkFields(
   submitting: boolean,
   errors: Errors,
   asOf?: string,
+  hidden = false,
 ) {
   for (const field of fields) {
-    if (!fieldShown(field, record)) continue;
+    if (!hidden && !fieldShown(field, record)) continue;
     const id = `${prefix}-${field.name}`;
     const value = record[field.name];
     if (value === undefined || value === '') {
@@ -351,6 +401,7 @@ function checkFields(
             submitting,
             errors,
             asOf,
+            hidden,
           );
           if (!submitting) return;
           order(errors, `${id}-${i}-to`, row.from, row.to);
@@ -359,7 +410,15 @@ function checkFields(
         break;
       case 'group':
         if (isRecord(value))
-          checkFields(field.fields, value, id, submitting, errors, asOf);
+          checkFields(
+            field.fields,
+            value,
+            id,
+            submitting,
+            errors,
+            asOf,
+            hidden,
+          );
         else errors[id] = 'pt.form.required';
         break;
       case 'choice':
@@ -418,6 +477,12 @@ export function validatePortugalStep(draft: PortugalDraft) {
   return checkStep(draft, draft.step, true);
 }
 
+// A step the draft does not show has nothing to check.
+export const portugalStepErrors = (draft: PortugalDraft, step: number) =>
+  portugalStepList(draft).some((item) => item.step === step)
+    ? checkStep(draft, step, true)
+    : {};
+
 // A saved or shared result must satisfy the same visible steps as a new
 // submission. An unsubmitted questionnaire stays editable.
 export function restoreStoredPortugalDraft(
@@ -466,6 +531,8 @@ export function decodePortugalDraft(
     ...value,
     ...Object.fromEntries(evidenceKeys.map((key) => [key, value[key] ?? {}])),
   } as unknown as PortugalDraft;
+  // Share links and the web's own drafts never carry a scope.
+  delete draft.scope;
   if (
     !validRefugeeAnswer(draft.renewal.familyRefugeeSponsor) ||
     !validRefugeeAnswer(draft.investment.familyRefugeeSponsor) ||
@@ -490,4 +557,134 @@ export function decodePortugalDraft(
   )
     return undefined;
   return restored;
+}
+
+// Answers the type check rejects are dropped by question id. A list or group
+// whose every answer was dropped is left unanswered; a row whose answers were
+// dropped stays.
+function keepTyped(
+  fields: PortugalField[],
+  record: Record<string, unknown>,
+  prefix: string,
+  errors: Errors,
+  dropped: Set<string>,
+) {
+  const kept = { ...record };
+  for (const field of fields) {
+    const value = record[field.name];
+    if (value === undefined) continue;
+    const id = `${prefix}-${field.name}`;
+    const before = dropped.size;
+    const rows = field.type === 'list' && Array.isArray(value);
+    // An error on a list names a row that cannot be read. Only the assessment
+    // date is ever kept blank.
+    if (
+      (errors[id] && !rows) ||
+      (value === '' && field.name !== 'simulationDate')
+    ) {
+      dropped.add(id);
+      delete kept[field.name];
+      continue;
+    }
+    let next = value;
+    if (field.type === 'group' && isRecord(value))
+      next = keepTyped(field.fields, value, id, errors, dropped);
+    else if (field.type === 'list' && rows)
+      next = value.flatMap((row: unknown, index) => {
+        const rowId = `${id}-${index}`;
+        if (isRecord(row))
+          return [keepTyped(field.fields, row, rowId, errors, dropped)];
+        dropped.add(rowId);
+        return [];
+      });
+    const empty = Array.isArray(next)
+      ? !next.length
+      : isRecord(next) && !Object.keys(next).length;
+    if (empty && dropped.size > before) delete kept[field.name];
+    else kept[field.name] = next;
+  }
+  return kept;
+}
+
+/**
+ * Read a draft the iOS app stored. Unlike share links, it keeps its scope.
+ * Answers that no longer fit are dropped and listed, and a finished draft
+ * that fails a step is reopened. Nothing is restored from another version
+ * or an invalid scope.
+ */
+export function restorePortugalDraft(
+  value: unknown,
+  today: string,
+): Restored<PortugalDraft> {
+  const scoped = isRecord(value) ? readScope(value.scope) : undefined;
+  if (
+    !isRecord(value) ||
+    value.version !== 1 ||
+    (value.scope !== undefined && !scoped)
+  )
+    return { status: 'unreadable', dropped: [] };
+  const dropped = new Set<string>();
+  // A scope fixes the targets; otherwise unknown ones are dropped.
+  const saved = value.targets;
+  const targets =
+    scoped?.targets ??
+    (validTargets(saved)
+      ? saved
+      : PT_TARGETS.filter(
+          (target) => Array.isArray(saved) && saved.includes(target),
+        ));
+  let record: Record<string, unknown> = { ...value };
+  // The types of every answer come first, hidden ones included: which
+  // questions show depends on the answers themselves.
+  portugalSteps.forEach(({ sections }, step) => {
+    for (const { path, fields } of sections) {
+      const prefix = sectionPrefix({ path });
+      const parent = readPath(record, path.slice(0, -1));
+      const answers = path.length ? parent?.[path.at(-1)!] : record;
+      if (answers === undefined) continue;
+      if (!isRecord(answers)) {
+        dropped.add(prefix);
+        const rest = { ...parent };
+        delete rest[path.at(-1)!];
+        record = writePath(record, path.slice(0, -1), rest);
+        continue;
+      }
+      const errors: Errors = {};
+      checkFields(fields, answers, prefix, false, errors, undefined, true);
+      record = writePath(
+        record,
+        path,
+        keepTyped(fields, answers, prefix, errors, dropped),
+      );
+    }
+    if (step === 0 && JSON.stringify(saved) !== JSON.stringify(targets))
+      dropped.add('pt-targets');
+  });
+  // A date that cannot be read is replaced by the given day.
+  if (record.simulationDate === undefined) {
+    dropped.add('pt-simulationDate');
+    record.simulationDate = today;
+  }
+  const typed = {
+    ...record,
+    ...Object.fromEntries(evidenceKeys.map((key) => [key, record[key] ?? {}])),
+    ...scoped,
+    targets,
+    completed: value.completed === true,
+  } as unknown as PortugalDraft;
+  const draft = restoreStoredPortugalDraft({
+    ...typed,
+    step: portugalStepList(typed).some(({ step }) => step === value.step)
+      ? (value.step as number)
+      : 0,
+  });
+  const intact =
+    !dropped.size &&
+    draft.step === value.step &&
+    draft.completed === value.completed;
+  return {
+    status: intact ? 'intact' : 'partial',
+    draft,
+    dropped: [...dropped],
+  };
 }

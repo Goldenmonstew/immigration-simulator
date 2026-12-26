@@ -1,22 +1,23 @@
 'use client';
 
+import { Fragment } from 'react';
 import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
+import { today } from '../../../lib/dates';
+import type { EditAction, Question } from '../../../lib/machine';
 import {
-  clearHiddenPortugalAnswers,
   portugalStepList,
-  readPath,
-  sectionPrefix,
-  visibleSections,
-  writePath,
   type PortugalDraft,
 } from '../../../lib/portugal-draft';
-import { PT_TARGETS, type PtTarget } from '../../../lib/portugal-fields';
+import {
+  portugalMachine,
+  portugalSectionQuestionIds,
+} from '../../../lib/portugal-machine';
 import { portugalModule } from '../../../lib/portugal-module';
 import form from '../../simulate/form.module.css';
 import styles from '../../japan/simulate/questionnaire.module.css';
-import { EvidenceFields, updateAnswer } from './evidence-fields';
+import { PortugalQuestions, isRoutes } from './fields';
 
 interface StepProps {
   draft: PortugalDraft;
@@ -24,109 +25,63 @@ interface StepProps {
   update: (patch: Partial<PortugalDraft>) => void;
 }
 
-function Targets({ draft, errors, update }: StepProps) {
-  const { t } = useTranslation();
-  const error = !draft.targets.length && errors['pt-targets'];
-  return (
-    <fieldset
-      id="pt-targets"
-      className={form.fieldset}
-      tabIndex={-1}
-      aria-invalid={error ? true : undefined}
-      aria-describedby={error ? 'pt-targets-error' : undefined}
-    >
-      <legend className={form.legend}>{t('pt.form.scope')} *</legend>
-      {error && (
-        <p id="pt-targets-error" className={form.error}>
-          {t(error)}
-        </p>
-      )}
-      <div className={form.checkboxes}>
-        {PT_TARGETS.map((target) => (
-          <label key={target}>
-            <input
-              type="checkbox"
-              id={`pt-target-${target}`}
-              checked={draft.targets.includes(target)}
-              onChange={(event) => {
-                const targets: PtTarget[] = event.target.checked
-                  ? PT_TARGETS.filter(
-                      (item) => item === target || draft.targets.includes(item),
-                    )
-                  : draft.targets.filter((item) => item !== target);
-                update({ targets });
-              }}
-            />
-            {t(`pt.target.${target}`)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
+function PortugalStep({ draft, errors, update }: StepProps) {
+  const { locale } = useTranslation();
+  const day = today();
+  const step = portugalMachine
+    .steps(draft, locale, day)
+    .find((item) => item.step === draft.step);
+  const sectionIds = portugalSectionQuestionIds(draft, draft.step);
+  // An edit the machine does not take leaves the draft as it is. The shell
+  // merges the patch into the draft, so answers the machine removed at the
+  // draft root are sent as undefined.
+  const dispatch = (action: EditAction) => {
+    const next = portugalMachine.applyEdit(draft, action, day);
+    if (next === draft) return;
+    const patch: Partial<PortugalDraft> = { ...next };
+    for (const key of Object.keys(draft) as (keyof PortugalDraft)[])
+      if (!(key in next)) patch[key] = undefined;
+    update(patch);
+  };
+  const fields = (questions: Question[]) => (
+    <PortugalQuestions
+      questions={questions}
+      errors={errors}
+      dispatch={dispatch}
+    />
   );
-}
-
-function PortugalStep(props: StepProps) {
-  const { draft, errors, update } = props;
-  const { t } = useTranslation();
-  const sections = visibleSections(draft, draft.step, true);
   return (
     <>
-      {draft.step === 0 && <p className={form.hint}>{t('pt.form.intro')}</p>}
-      {sections.map((section) => {
-        const prefix = sectionPrefix(section);
-        const values = readPath(draft, section.path) ?? {};
-        const fields = (
-          <EvidenceFields
-            fields={section.fields}
-            values={values}
-            prefix={prefix}
-            errors={errors}
-            evidenceDate={section.evidenceDate}
-            change={(name, value) => {
-              const next = updateAnswer(values, name, value);
-              // The simulation date stays a string, as every draft has one.
-              if (name === 'simulationDate') next.simulationDate ??= '';
-              const updated = clearHiddenPortugalAnswers(
-                writePath(draft, section.path, next),
-              );
-              // The shell merges the patch into the draft, so answers removed
-              // at the draft root are sent as undefined.
-              update({
-                ...Object.fromEntries(
-                  Object.keys(draft).map((key) => [key, undefined]),
-                ),
-                ...updated,
-              });
-            }}
-          />
-        );
-        if (
-          section.id === 'basics' ||
-          section.id === 'history' ||
-          section.id === 'receipt'
-        )
-          return <div key={section.id}>{fields}</div>;
-        const open = Object.keys(errors).some(
-          (key) =>
-            key.startsWith(`${prefix}-`) &&
-            section.fields.some(
-              (field) =>
-                key === `${prefix}-${field.name}` ||
-                key.startsWith(`${prefix}-${field.name}-`),
+      {step?.hint && <p className={form.hint}>{step.hint}</p>}
+      {portugalMachine
+        .getQuestions(draft, draft.step, locale, day)
+        .map(({ id, title, questions }) => {
+          // The routes stand apart from the first step's other questions.
+          if (!title)
+            return (
+              <Fragment key={id}>
+                <div>{fields(questions.filter((q) => !isRoutes(q)))}</div>
+                {fields(questions.filter(isRoutes))}
+              </Fragment>
+            );
+          // Errors from the last check keep the section open, also for a row
+          // removed or a question hidden since then.
+          const open = Object.keys(errors).some((key) =>
+            sectionIds[id].some(
+              (field) => key === field || key.startsWith(`${field}-`),
             ),
-        );
-        return (
-          <details
-            key={section.id}
-            open={open || undefined}
-            className={styles.evidence}
-          >
-            <summary>{t(`pt.section.${section.id}`)}</summary>
-            {fields}
-          </details>
-        );
-      })}
-      {draft.step === 0 && <Targets {...props} />}
+          );
+          return (
+            <details
+              key={id}
+              open={open || undefined}
+              className={styles.evidence}
+            >
+              <summary>{title}</summary>
+              {fields(questions)}
+            </details>
+          );
+        })}
     </>
   );
 }

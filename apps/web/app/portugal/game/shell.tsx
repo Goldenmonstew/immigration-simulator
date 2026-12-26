@@ -74,7 +74,7 @@ export function itemIcon(id: string) {
 export function gameDraft(state: PtState): PortugalDraft {
   const date = ptGame.assessedOn(state);
   const draft: PortugalDraft = {
-    ...createPortugalDraft(),
+    ...createPortugalDraft(date),
     ...structuredClone(ptGame.answersOn(state.timeline, date)),
     simulationDate: date,
     completed: true,

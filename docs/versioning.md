@@ -78,6 +78,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 国家 | 来源 | 为什么不能自动核对 | 怎么看 | 频率 |
 |---|---|---|---|---|
 | 爱尔兰、新西兰、美国、葡萄牙、德国 | irishimmigration.ie、www.govt.nz、www.legislation.govt.nz、travel.state.gov、fam.state.gov、justica.gov.pt、www.make-it-in-germany.com 上登记的现行页面 | 每周核对的脚本打不开，不绕过：fam.state.gov 连不上，justica.gov.pt 被对方防火墙拒绝（HTTP 517），其余返回人机验证 | 在浏览器里把每页各存一份，用 `check-sources.mjs` 的 `normalizedHtml` 与快照比文字，变了的按内容变化处理；没核对到的站点按 §2 第 6 条写进 `uncheckedSites`。上次核对 2026-12-22，没核对到的：fam.state.gov 8 页（都连不上，2026-12-24 又试过）、justica.gov.pt 3 页（打开报错） | 每月 |
+| 葡萄牙 | www.gov.pt 的入籍页（SRC-859） | 正文由脚本显示，HTML 里看不到，每周核对比不出变化 | 在浏览器里打开，看年限、条件与申请方式有没有变 | 每月 |
 | 德国 | 下一年数额：养老保险缴费上限（SRC-425）、内政部蓝卡与专业人才工资公告（SRC-420、425） | 每年各发一份新文件，没有可以查版本的接口 | recht.bund.de 与 bundesanzeiger.de | 每年 12 月 |
 | 德国 | 基本生活标准（SRC-426） | 每次调整发一份新条例；现行数额用到 2028-06-30，下次调整在 2028-07-01（SGB XII § 134） | [RBEG 2027 进度页](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/regelbedarfsermittlungsgesetz-2027.html)：通过后核对沿用期内的数额、生效日和 § 134 有没有改；2028 年的调整条例在 recht.bund.de，最迟 2028-04-30 定（SGB XII § 40） | RBEG 2027 公布前每月；2028 年 5 月 |
 | 德国 | gesetze-im-internet.de 上不在「法规版本核对」表里的法律（SRC-102、103、413、423、424、426、433、436） | 登记的是现行地址，但每周核对的运行器经常连不上（`connect timeout`） | 在本机跑一次 `check-sources.mjs` | 每月 |
@@ -95,7 +96,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 爱尔兰 | 就业许可最低报酬（SRC-393、394、829，PD-328） | 每次调整发一份新条例；现行数额只确认到 2027-01-31 | 就业部的[许可更新页](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/)和 MAR 总览；没有新规定就把 `iePermitPayConfirmedThrough` 往后移 | 2027-02-01 之前；之后每月 |
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
-| 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 议会已通过，等总统签署和公布 | files.diariodarepublica.pt 第一系列各期目录；总统府网站的签署公告 | 公布前每周；公布后改为现行法 |
+| 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 总统 2026-12-23 已宣布签署（SRC-857），等公报公布 | files.diariodarepublica.pt 第一系列各期及副刊的目录 | 公布前每周；公布后改为现行法 |
 | 美国 | HHS 贫困线（SRC-304） | 每年 1 月一份新公告 | Federal Register 按 "Annual Update of the HHS Poverty Guidelines" 检索：刊出后加新一年的表，按刊出日延 `poverty.i864Through`（I-864 从刊出日之后第二个月的第一天起换表），减免按生效日换表；还没刊出时，把 `poverty.feeReliefThrough` 移到核对那天（PD-260、PD-276） | 每年 1 月，刊出前每周 |
 | 美国 | EB-5 投资额（PD-264） | 2027-01-01 起调整，数额另在 Federal Register 公布；USCIS 页有快照，更新时每周核对会报 | Federal Register 检索 "EB-5"；[USCIS EB-5 页](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification) | 公布前每月 |
 | 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令；命令页有快照，更新时每周核对会报 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |

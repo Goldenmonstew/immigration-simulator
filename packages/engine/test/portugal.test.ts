@@ -673,21 +673,30 @@ describe('permanent residence (Lei 23/2007 art. 80)', () => {
 
   test('a switch recorded before renewal opens makes renewal unnecessary', () => {
     // review75-4: renewal would open on 2026-07-02; the switch is 06-15.
+    const permits: PtRequest['permits'] = [
+      { kind: 'golden-visa', from: '2020-10-01', to: '2022-09-30' },
+      { kind: 'golden-visa', from: '2022-10-01', to: '2024-09-30' },
+      { kind: 'golden-visa', from: '2024-10-01', to: '2026-09-30' },
+      { kind: 'ari-permanent', from: '2026-06-15' },
+    ];
     const p = pathway(
-      {
-        simulationDate: '2026-06-01',
-        permits: [
-          { kind: 'golden-visa', from: '2020-10-01', to: '2022-09-30' },
-          { kind: 'golden-visa', from: '2022-10-01', to: '2024-09-30' },
-          { kind: 'golden-visa', from: '2024-10-01', to: '2026-09-30' },
-          { kind: 'ari-permanent', from: '2026-06-15' },
-        ],
-      },
+      { simulationDate: '2026-06-01', permits },
       'PT-GOLDEN-VISA',
     );
     expect(p.status).toBe('NOT_APPLICABLE');
     expect(p.summary).toContain('2026-06-15');
     expect(p.summary).toContain('2026-07-02');
+    // Also with days still short in the period that runs past the renewal.
+    expect(
+      pathway(
+        {
+          simulationDate: '2026-06-01',
+          permits,
+          trips: [{ departed: '2025-10-05', returned: '2026-12-01' }],
+        },
+        'PT-GOLDEN-VISA',
+      ),
+    ).toEqual(p);
   });
 
   test('the latest permanent residence decides, not the row order', () => {
@@ -1274,10 +1283,10 @@ describe('the time after a card ended', () => {
       ).summary;
     const special = [card('2021-01-01', '2024-03-01'), card('2025-06-01')];
     expect(text('zh-CN', 'PT-PERMANENT', ...special)).toBe(
-      '模拟日可能已经持临时居留许可满 5 年，要看居留卡到期后的时间算不算。AIMA 承认在 2020-02-22 至 2025-06-30 到期的居留卡，居留权保持到 2026-04-15，但没有说这段时间算不算永久居留要求的持有年限（PD-145）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2030-06-02。',
+      '模拟日可能已经持临时居留许可满 5 年，要看居留卡到期后的时间算不算。AIMA 承认在 2020-02-22 至 2025-06-30 到期的居留卡，居留权保持到 2026-04-15，但没有说这段时间算不算永久居留要求的持有年限（PD-145）。AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。不算的话，最早是 2030-06-02。',
     );
     expect(text('en', 'PT-PERMANENT', ...special)).toBe(
-      'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts. AIMA says the right of residence lasts until 2026-04-15 for cards that ended between 2020-02-22 and 2025-06-30, but not whether that time counts toward the years permanent residence requires (PD-145). Any AIMA office (Loja AIMA) can issue a certificate (certidão de contagem de tempo) showing the time it counts. If it does not count, the earliest date is 2030-06-02.',
+      'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts. AIMA says the right of residence lasts until 2026-04-15 for cards that ended between 2020-02-22 and 2025-06-30, but not whether that time counts toward the years permanent residence requires (PD-145). AIMA’s certificate (certidão de contagem do tempo de residência) shows the time it counts; it can only be requested online, from within Portugal, at certidao.aima.gov.pt. If it does not count, the earliest date is 2030-06-02.',
     );
     // Six months for a card that ended later; nationality also counts the
     // visa here.
@@ -1289,7 +1298,7 @@ describe('the time after a card ended', () => {
         card('2020-03-01', '2026-10-01'),
       ),
     ).toBe(
-      '模拟日可能已经有 7 年合法居留，要看居留卡到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认居留卡到期后 6 个月内居留权还在，但没有说这段时间算不算入籍要求的合法居留（PD-145）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，现在还不满足。',
+      '模拟日可能已经有 7 年合法居留，要看居留卡到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认居留卡到期后 6 个月内居留权还在，但没有说这段时间算不算入籍要求的合法居留（PD-145）。AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。不算的话，现在还不满足。',
     );
   });
 });
@@ -1404,41 +1413,44 @@ describe('the date on the last card (task 273)', () => {
       );
     });
 
-    // Home on 27 December, the 14th day is the date on the card.
+    // The days short are of a period that runs past the card, as told in the
+    // tests on the stays below.
     test.each([
-      ['past the deadline', '2026-12-24', []],
-      [
-        'the days complete after the deadline, on the last day of the card',
-        '2026-11-01',
-        [{ departed: '2025-02-01', returned: '2026-12-27' }],
-      ],
-    ])('%s: still renewed, saying a condition is not met', (_, day, trips) => {
-      expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
-      expect(at(day, trips, 'PT-PERMANENT').earliestDate).toBe('2028-01-11');
-      for (const id of years)
-        expect(at(day, trips, id).assumptions.at(-1), id).toContain(
-          renewed + unmet,
+      ['on time', []],
+      ['the days short', [{ departed: '2025-02-01', returned: '2027-05-01' }]],
+    ])(
+      'past the deadline, %s: still renewed, saying a condition is not met',
+      (_, trips) => {
+        const day = '2026-12-24';
+        expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
+        expect(at(day, trips, 'PT-PERMANENT').earliestDate).toBe('2028-01-11');
+        for (const id of years)
+          expect(at(day, trips, id).assumptions.at(-1), id).toContain(
+            renewed + unmet,
+          );
+        expect(
+          at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1),
+        ).toContain(
+          'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
         );
-      expect(at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1)).toContain(
-        'Some conditions for renewing the golden visa are not met yet, so this date depends on the renewal being granted.',
-      );
-    });
+      },
+    );
 
     test.each([
-      [
-        'the days complete the day after the card ends',
-        '2026-11-01',
-        [{ departed: '2025-02-01', returned: '2026-12-28' }],
-      ],
       [
         'the first year is over with 3 days',
         '2026-11-01',
         [{ departed: '2023-01-12', returned: '2024-02-01' }],
       ],
       [
+        'the next two years are over with 3 days',
+        '2026-11-01',
+        [{ departed: '2024-01-12', returned: '2026-02-01' }],
+      ],
+      [
         'the same past the deadline',
         '2026-12-24',
-        [{ departed: '2025-02-01', returned: '2026-12-28' }],
+        [{ departed: '2024-01-12', returned: '2026-02-01' }],
       ],
     ])('%s: it ends on the date on the card', (_, day, trips) => {
       expect(at(day, trips, 'PT-GOLDEN-VISA').status).toBe('NOT_MET');
@@ -1513,19 +1525,107 @@ describe('the date on the last card (task 273)', () => {
       },
     );
 
-    test('filed in time, the days must still be complete by the deadline', () => {
+    test('filed in time, days short in a period then still running are to be confirmed', () => {
+      const filed = (simulationDate: string) =>
+        pathway(
+          {
+            simulationDate,
+            permits,
+            trips: [{ departed: '2025-02-01', returned: '2026-12-20' }],
+            renewal: { filedOn: '2026-11-20' },
+          },
+          'PT-GOLDEN-VISA',
+        );
+      const open = filed('2026-12-24');
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        renewalWindow: undefined,
+      });
+      expect(open.checks.map((c) => c.met)).toEqual([true, undefined]);
+      expect(open.summary).toContain(
+        '2026-01-10 至 2028-01-09 这一期递交续期时还没结束，到递交那天（2026-11-20）在葡萄牙 0 天，还差 14 天，2027-01-02 才住满。条例没有写续期时要不要先住满还没结束的一期。',
+      );
+      // Making them up after filing leaves the same question.
+      expect(filed('2027-01-02')).toMatchObject({ status: 'UNKNOWN' });
+    });
+  });
+
+  describe('a golden visa period the trips entered leave short to its end', () => {
+    // The card runs to 2027-06-14; the next ones to 2029-06-14, 2031-06-14.
+    const dates = (departed: string, returned: string, locale?: 'en') => {
+      const request = {
+        simulationDate: '2026-12-26',
+        permits: [ari('2025-06-15', '2027-06-14')],
+        trips: [{ departed, returned }],
+        locale,
+      };
+      const [renewal, ...others] = (
+        [
+          'PT-GOLDEN-VISA',
+          'PT-PERMANENT',
+          'PT-EU-LONG-TERM',
+          'PT-NATURALISATION',
+        ] as const
+      ).map((id) => pathway(request, id));
+      return {
+        renewal,
+        years: others.map((p) => p.earliestDate ?? p.sureDate),
+        notes: others.map((p) => p.assumptions.at(-1)),
+      };
+    };
+
+    test('running at this renewal: counted to the end of the next card', () => {
+      const { renewal, years, notes } = dates('2025-07-01', '2028-07-01');
+      expect(renewal).toMatchObject({
+        status: 'UNKNOWN',
+        renewalWindow: { from: '2027-03-16', to: '2027-05-15' },
+      });
+      expect(renewal.checks[1].note).toContain('到这一期结束也住不满');
+      expect(years).toEqual([undefined, undefined, undefined]);
+      for (const note of notes)
+        expect(note).toContain(
+          '这以黄金签证续期获准为前提。按录入的出境，黄金签证 2026-06-15 至 2028-06-14 这一期住不满 14 天，此后续期无望，按续期推算只算到 2029-06-14。',
+        );
+      // Five years within that card still count.
+      expect(
+        pathway(
+          {
+            simulationDate: '2026-12-26',
+            permits: [
+              ari('2023-06-15', '2025-06-14'),
+              ari('2025-06-15', '2027-06-14'),
+            ],
+            trips: [{ departed: '2025-07-01', returned: '2028-07-01' }],
+          },
+          'PT-PERMANENT',
+        ).earliestDate,
+      ).toBe('2028-06-16');
+    });
+
+    test('a later one: counted to the end of the card it ends in', () => {
+      const { renewal, years, notes } = dates('2028-06-20', '2030-06-20', 'en');
+      expect(renewal.status).toBe('FUTURE');
+      expect(years).toEqual(['2030-06-16', undefined, undefined]);
+      for (const note of notes)
+        expect(note).toContain(
+          'the golden visa’s period from 2028-06-15 to 2030-06-14 stays short of 14 days, so later renewals are not to be expected and it is taken as renewed only to 2031-06-14.',
+        );
+      // One day more in Portugal, and it has its days: 15 to 28 June 2028.
+      expect(dates('2028-06-28', '2030-06-20').years[2]).toBe('2035-06-16');
+    });
+
+    test('past the deadline as well: both are said', () => {
       const late = pathway(
         {
-          simulationDate: '2026-12-24',
-          permits,
-          trips: [{ departed: '2025-02-01', returned: '2026-12-20' }],
-          renewal: { filedOn: '2026-11-20' },
+          simulationDate: '2027-05-20',
+          permits: [ari('2025-06-15', '2027-06-14')],
+          trips: [{ departed: '2025-07-01', returned: '2028-07-01' }],
         },
-        'PT-GOLDEN-VISA',
+        'PT-PERMANENT',
       );
-      expect(late.status).toBe('NOT_MET');
-      expect(late.checks.map((c) => c.met)).toEqual([true, false]);
-      expect(late.summary).toContain('晚于续期期限 2026-12-10');
+      expect(late.assumptions.at(-1)).toMatch(
+        /黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。按录入的出境，黄金签证 2026-06-15 至 2028-06-14 这一期住不满/,
+      );
     });
   });
 
@@ -1599,7 +1699,7 @@ describe('the time after a residence visa ended', () => {
     expect(ended('2020-02-22')).toMatchObject({
       status: 'UNKNOWN',
       summary:
-        '模拟日可能已经有 7 年合法居留，要看签证到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认在 2020-02-22 及以后到期的签证，有效到 2025-06-30，但没有说这段时间算不算入籍要求的合法居留（PD-140）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2027-12-02。',
+        '模拟日可能已经有 7 年合法居留，要看签证到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认在 2020-02-22 及以后到期的签证，有效到 2025-06-30，但没有说这段时间算不算入籍要求的合法居留（PD-140）。AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。不算的话，最早是 2027-12-02。',
     });
   });
 
@@ -1710,32 +1810,47 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
       },
       'PT-GOLDEN-VISA',
     );
-    expect(p.status).toBe('FUTURE');
-    expect(p.earliestDate).toBe('2025-11-04');
-    expect(p.checks[1].met).toBe(false);
-    expect(p.summary).toContain('还差 3 天');
+    // The period runs to 2027-01-09, past the renewal.
+    expect(p.status).toBe('UNKNOWN');
+    expect(p.checks.map((c) => c.met)).toEqual([true, undefined]);
+    expect(p.checks[1].note).toBe(
+      '最低停留待确认：2025-01-10 至 2027-01-09 这一期续期时还没结束，截至模拟日在葡萄牙 11 天，还差 3 天，2025-11-04 才住满。条例没有写续期时要不要先住满还没结束的一期，等到 2025-11-04 再递交更稳妥。',
+    );
   });
 
-  test('the reviewed case: 3 days in the second year is not yet met', () => {
-    // review71-1: away 2025-12-03 to 2026-10-14; 2025-12-01, 12-02 and
-    // 2026-10-15 make 3 days, 14 on 2026-10-26.
+  test('complete by the time renewal opens: only a matter of time', () => {
+    // Back on 2025-09-01 with 3 days before leaving: 14 on 2025-09-11.
     const p = pathway(
       {
-        simulationDate: '2026-10-15',
-        permits: [
-          { kind: 'golden-visa', from: '2024-12-01', to: '2026-11-30' },
-        ],
-        trips: [{ departed: '2025-12-02', returned: '2026-10-15' }],
+        ...card,
+        simulationDate: '2025-06-01',
+        trips: [{ departed: '2025-01-12', returned: '2025-09-01' }],
       },
       'PT-GOLDEN-VISA',
     );
-    expect(p.status).toBe('FUTURE');
-    expect(p.earliestDate).toBe('2026-10-26');
+    expect(p).toMatchObject({ status: 'FUTURE', earliestDate: '2025-10-11' });
+    expect(p.checks[1].met).toBe(false);
+    expect(p.checks[1].note).toBe(
+      '最低停留尚未满足：2025-01-10 至 2027-01-09 截至模拟日在葡萄牙 3 天，还差 11 天，按之后一直在葡萄牙推算 2025-09-11 达到。',
+    );
+    // On the day it opens; a day later it is open.
+    const back = (returned: string) =>
+      pathway(
+        {
+          ...card,
+          simulationDate: '2025-06-01',
+          trips: [{ departed: '2025-01-12', returned }],
+        },
+        'PT-GOLDEN-VISA',
+      ).status;
+    expect(back('2025-10-01')).toBe('FUTURE');
+    expect(back('2025-10-02')).toBe('UNKNOWN');
   });
 
-  test('both readings short by the renewal deadline: not met', () => {
-    // review71-2: 2025-12-01, 12-02 and the return day make 3 days; staying
-    // on, 14 come 11 days after returning. The deadline is 2026-10-31.
+  test('days short in a period that runs past the renewal: to be confirmed', () => {
+    // review71: the period to 2027-11-30 is still running at the deadline,
+    // 2026-10-31. 2025-12-01, 12-02 and the return day make 3 days; staying
+    // on, 14 come 11 days after returning.
     const back = (returned: string) =>
       pathway(
         {
@@ -1748,12 +1863,111 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
         'PT-GOLDEN-VISA',
       );
     const late = back('2026-10-28'); // 14 days on 2026-11-08
-    expect(late.status).toBe('NOT_MET');
-    expect(late.summary).toContain('2026-11-08');
+    expect(late).toMatchObject({
+      status: 'UNKNOWN',
+      earliestDate: undefined,
+      sureDate: '2026-09-01',
+      renewalWindow: { from: '2026-09-01', to: '2026-10-31' },
+    });
+    expect(late.checks.map((c) => c.met)).toEqual([true, undefined]);
+    expect(late.summary).toContain(
+      '2025-12-01 至 2027-11-30 这一期续期时还没结束，按录入的出境，到续期期限 2026-10-31 在葡萄牙 6 天，还差 8 天，2026-11-08 才住满。条例没有写续期时要不要先住满还没结束的一期，想稳妥可以在期限前住满。',
+    );
+    // Making the days up by the deadline changes the advice, not the result.
     const onDeadline = back('2026-10-20'); // 14 days on 2026-10-31
-    expect(onDeadline.status).toBe('FUTURE');
-    expect(onDeadline.earliestDate).toBe('2026-10-31');
-    expect(back('2026-10-21').status).toBe('NOT_MET'); // on 2026-11-01
+    expect(onDeadline).toMatchObject({
+      status: 'UNKNOWN',
+      sureDate: late.sureDate,
+      renewalWindow: late.renewalWindow,
+    });
+    expect(onDeadline.summary).toContain(
+      '截至模拟日在葡萄牙 3 天，还差 11 天，2026-10-31 才住满。条例没有写续期时要不要先住满还没结束的一期，等到 2026-10-31 再递交更稳妥。',
+    );
+    expect(back('2026-10-21').summary).toContain('想稳妥可以在期限前住满');
+  });
+
+  test('a week in Portugal every year', () => {
+    // Card and permanent residence as for someone who stays: each period that
+    // is over has its days, and the last one has half of them so far.
+    const p = (id: PtPathwayId, simulationDate: string, permits: number) =>
+      pathway(
+        {
+          simulationDate,
+          permits: [
+            { kind: 'golden-visa', from: '2023-06-15', to: '2025-06-14' },
+            { kind: 'golden-visa', from: '2025-06-15', to: '2027-06-14' },
+          ].slice(0, permits) as PtRequest['permits'],
+          trips: [2023, 2024, 2025, 2026].map((year) => ({
+            departed: `${year}-07-08`,
+            returned: `${year + 1}-07-02`,
+          })),
+        },
+        id,
+      );
+    for (const [day, permits, window] of [
+      ['2024-12-26', 1, { from: '2025-03-16', to: '2025-05-15' }],
+      ['2026-12-26', 2, { from: '2027-03-16', to: '2027-05-15' }],
+    ] as const) {
+      const renewal = p('PT-GOLDEN-VISA', day, permits);
+      expect(renewal, day).toMatchObject({
+        status: 'UNKNOWN',
+        sureDate: window.from,
+        renewalWindow: window,
+      });
+      expect(renewal.summary).toContain('在葡萄牙 7 天，还差 7 天');
+      expect(p('PT-PERMANENT', day, permits).earliestDate).toBe('2028-06-16');
+    }
+  });
+
+  test('past the deadline, the stays are those of that day', () => {
+    // First a card of one year, then the last to 2026-02-28, renewed by
+    // 2026-01-29. The period from 2026-03-01 is none of its concern.
+    const late = (to: string, trips: PtRequest['trips']) =>
+      pathway(
+        {
+          simulationDate: '2026-12-26',
+          permits: [
+            { kind: 'golden-visa', from: '2019-03-01', to: '2020-02-29' },
+            { kind: 'golden-visa', from: '2024-03-01', to },
+          ],
+          trips,
+        },
+        'PT-GOLDEN-VISA',
+      );
+    const away = [{ departed: '2026-03-03', returned: '2026-12-24' }];
+    expect(late('2026-02-28', away).checks.map((c) => c.met)).toEqual([
+      false,
+      true,
+    ]);
+    // Still running on the deadline of 2026-12-10, it is told as of that day.
+    const open = late('2027-01-09', away);
+    expect(open.checks.map((c) => c.met)).toEqual([false, undefined]);
+    expect(open.checks[1].note).toBe(
+      '最低停留待确认：2026-03-01 至 2028-02-29 这一期续期时还没结束，按录入的出境，到续期期限 2026-12-10 在葡萄牙 3 天，还差 11 天，2027-01-03 才住满。条例没有写续期时要不要先住满还没结束的一期。',
+    );
+  });
+
+  test('a period over by the end of the card, though not by the deadline', () => {
+    // A first card of one year: the next one covers the two years from
+    // 2025-01-10 and is renewed by 2026-12-10.
+    const back = (returned: string) =>
+      pathway(
+        {
+          simulationDate: '2026-11-01',
+          permits: [
+            { kind: 'golden-visa', from: '2024-01-10', to: '2025-01-09' },
+            { kind: 'golden-visa', from: '2025-01-10', to: '2027-01-09' },
+          ],
+          trips: [{ departed: '2025-01-12', returned }],
+        },
+        'PT-GOLDEN-VISA',
+      );
+    // With 3 days before leaving, 14 on 2027-01-09, the last day.
+    expect(back('2026-12-30').status).toBe('UNKNOWN');
+    const short = back('2026-12-31');
+    expect(short.status).toBe('NOT_MET');
+    expect(short.renewalWindow).toBeUndefined();
+    expect(short.summary).toContain('2025-01-10 至 2027-01-09 在葡萄牙 13 天');
   });
 
   test('14 days per 2-year period, not per year (art. 65-C)', () => {
@@ -1882,7 +2096,10 @@ test('English text', () => {
       `${days} in Portugal from 2024-01-10 to 2025-01-09, fewer than 7`,
     );
     expect(stay(`2025-01-${9 + n}`, '2025-11-15')).toContain(
-      `${days} in Portugal from 2025-01-10 up to the simulation date, ${14 - n} short of 14`,
+      `is still running at the renewal; up to the simulation date you have ${days} in Portugal, ${14 - n} short of 14, complete only on 2025-11-${28 - n}.`,
+    );
+    expect(stay(`2025-01-${9 + n}`, '2025-12-09')).toContain(
+      `with the trips entered, by the renewal deadline of 2025-12-10 you have ${n + 2} days in Portugal, ${12 - n} short of 14`,
     );
   }
 });

@@ -1,7 +1,7 @@
 import {
   portugal2026_11,
   portugalFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/portugal';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays } from './dates';
@@ -9,6 +9,7 @@ import { ptNextTitle, ptResidenceRightEnds } from './portugal';
 import type { PtPathway } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
+  PtFullPathway,
   PtFullRequest,
   PtMeansEvidence,
   PtOfficialReview,
@@ -95,7 +96,8 @@ export function ptRenewedLate({
     if (
       !['temporary', 'golden-visa', 'study'].includes(card.kind) ||
       !card.to ||
-      card.to < p.expiredPermitRenewal.value.expiredFrom
+      card.to < p.expiredPermitRenewal.value.expiredFrom ||
+      card.to >= at
     )
       return false;
     const next = ptNextTitle(permits, card);
@@ -106,21 +108,36 @@ export function ptRenewedLate({
 }
 
 /**
- * The temporary card AIMA is still deciding whether to renew, and the receipt
- * for it: a title begun after the receipt shows that it has decided.
+ * The permit held has been cancelled: two questions ask, the one on the
+ * renewal and the one on the authority's finding, and either can say so.
+ */
+export const permitCancelled = ({ renewal, residence }: PtFullRequest) =>
+  renewal?.residencePermitCancelled === true ||
+  residence?.statusCancellation === 'barred';
+
+/** Whether it has been kept, by the question on the renewal. */
+export const permitKept = (req: PtFullRequest): Verdict =>
+  permitCancelled(req)
+    ? false
+    : compare(req.renewal?.residencePermitCancelled, (cancelled) => !cancelled);
+
+/**
+ * The temporary card AIMA is still deciding whether to renew, and since when:
+ * the day it was filed, AIMA's receipt or its payment proof. A title begun
+ * later shows that it has decided.
  */
 export function cardUnderRenewal(req: PtFullRequest) {
-  const { simulationDate: at, renewal, residence } = req;
+  const { simulationDate: at, renewal } = req;
   const card = currentTemporaryCard(req);
-  const receipt = renewal?.receiptIssuedOn;
-  return card &&
-    receipt &&
-    receipt >= card.from &&
-    receipt <= at &&
-    renewal.residencePermitCancelled !== true &&
-    residence?.statusCancellation !== 'barred'
-    ? { card, receipt }
-    : undefined;
+  if (!card || permitCancelled(req)) return undefined;
+  const since = [
+    renewal?.filedOn,
+    renewal?.receiptIssuedOn,
+    renewal?.paymentProofIssuedOn,
+  ]
+    .filter((date) => date && date >= card.from && date <= at)
+    .sort()[0];
+  return since ? { card, since } : undefined;
 }
 
 export function ptInvestmentProcedure(req: InvestmentProcedureInput) {
@@ -312,6 +329,19 @@ export function fullContext(req: PtFullRequest) {
     };
   };
 
+  /** The permit an application rests on has not been cancelled, by either answer. */
+  const titleCheck = (id: string, sources: SourceRef[]) =>
+    check(
+      id,
+      !permitCancelled(req) && req.residence?.statusCancellation
+        ? reviewed(req.residence.statusCancellation)
+        : permitKept(req),
+      '居留许可没有被注销',
+      'Residence permit not cancelled',
+      sources,
+      ['PD-146'],
+    );
+
   const pilotChecks = (pilot: PtPathway, ids: string[]) =>
     pilot.checks.map((c, index) =>
       check(
@@ -333,22 +363,28 @@ export function fullContext(req: PtFullRequest) {
       timeChecks?: CountryCheck[];
       pilot?: PtPathway;
       /** Time state from a chosen alternate calculation or stage. */
-      timing?: { status: CountryPathway['status']; earliestDate?: IsoDate };
+      timing?: Pick<PtPathway, 'earliestDate' | 'sureDate'> & {
+        status: CountryPathway['status'];
+      };
       waits?: { check: CountryCheck; until: IsoDate }[];
       notes?: CountryCheck[];
       applicable?: Verdict;
+      renewalWindow?: PtFullPathway['renewalWindow'];
       /** A reading of the law the assessment rests on, with its pending detail. */
       reading?: { text: string; pendingDetail: string };
     } = {},
-  ): CountryPathway => {
+  ): PtFullPathway => {
     const timing = options.timing ?? options.pilot;
     const waits = options.waits ?? [];
+    const timed = timing?.earliestDate ?? timing?.sureDate;
+    // Time still to pass does not count against the pathway, even where the
+    // law leaves something about its date open.
     const applicableChecks = [
       ...checks,
-      ...(timing?.status === 'FUTURE' ? [] : (options.timeChecks ?? [])),
+      ...(timed && timed > at ? [] : (options.timeChecks ?? [])),
     ];
     const dates = waits.map(({ until }) => until);
-    if (timing?.earliestDate) dates.push(timing.earliestDate);
+    if (timed) dates.push(timed);
     const earliestDate = dates.sort().at(-1);
     const status =
       options.applicable === false || timing?.status === 'NOT_APPLICABLE'
@@ -368,6 +404,23 @@ export function fullContext(req: PtFullRequest) {
       ...waits.map((wait) => wait.check),
       ...(options.notes ?? []),
     ];
+    // What time alone gives while other requirements are open or not met:
+    // nothing when the time result fails, or is open without a sure date. On
+    // that date itself, what the law leaves open is open still.
+    const timeKnown = timing
+      ? timing.status === 'MET' || !!timed
+      : waits.length > 0;
+    const timeAlone =
+      !timeKnown || (status !== 'UNKNOWN' && status !== 'NOT_MET')
+        ? {}
+        : earliestDate && earliestDate > at
+          ? { timeStatus: 'FUTURE' as const, timeEarliestDate: earliestDate }
+          : {
+              timeStatus:
+                timing?.status === 'UNKNOWN'
+                  ? ('UNKNOWN' as const)
+                  : ('MET' as const),
+            };
     const pendingDetails = [
       ...new Set([
         ...(options.pilot?.pendingDetails ?? []),
@@ -417,6 +470,10 @@ export function fullContext(req: PtFullRequest) {
           : status === 'FUTURE'
             ? earliestDate
             : undefined,
+      ...timeAlone,
+      ...(status !== 'NOT_APPLICABLE' &&
+        !permitCancelled(req) &&
+        options.renewalWindow && { renewalWindow: options.renewalWindow }),
       assumptions: [
         ...(options.pilot?.assumptions ?? []),
         ...(options.reading ? [options.reading.text] : []),
@@ -425,7 +482,7 @@ export function fullContext(req: PtFullRequest) {
     };
   };
 
-  return { req, L, at, check, pilotChecks, pathway };
+  return { req, L, at, check, titleCheck, pilotChecks, pathway };
 }
 export type PtFullContext = ReturnType<typeof fullContext>;
 
