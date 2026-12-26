@@ -161,6 +161,28 @@ function nationalityCrime(
   return undefined;
 }
 
+/**
+ * A conviction the current law presumes to be a bar, with every fact stated:
+ * final, for one of the serious offences listed and punishable in Portugal,
+ * with more than the years of prison actually served. The presumption can be
+ * rebutted before the public prosecutor or a court, so PT-A07 stays open
+ * (Lei 37/81 art. 6(1)(f), (14)–(16), SRC-120), unless they have cleared it.
+ */
+export function ptPresumedCrimeBar(crime?: PtNationalityCrime): boolean {
+  return (
+    crime?.record === 'conviction' &&
+    crime.review !== 'clear' &&
+    crime.final === true &&
+    crime.imprisonment === true &&
+    crime.effective === true &&
+    crime.punishableInPortugal === true &&
+    crime.category === 'specified-serious-offence' &&
+    crime.suspendedOrRehabilitationUnclear !== true &&
+    crime.years !== undefined &&
+    crime.years > p.nationalityPrisonYears.value
+  );
+}
+
 /** What a conviction under the old law adds to its check. */
 function oldSuspension(
   { L }: PtFullContext,
@@ -927,6 +949,14 @@ export function naturalisation(
         projected.summary,
     };
   }
+  // The years above are the earlier law's: a day the current law governs
+  // cannot rest on them.
+  if (
+    old &&
+    current.timeEarliestDate &&
+    current.timeEarliestDate >= time.lawInForce.value
+  )
+    return { ...current, timeStatus: undefined, timeEarliestDate: undefined };
   return current;
 }
 

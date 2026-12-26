@@ -825,6 +825,19 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
     [foreignLaw('art. 125(1)–(2), pp100–101')],
     ['PD-147'],
   );
+  // Without a valid title the residence is not lawful either.
+  const title = r?.statusCancellation
+    ? [
+        check(
+          'C01-TITLE',
+          reviewed(r.statusCancellation),
+          '许可有效性与注销',
+          'Validity and cancellation of the title',
+          [foreignLaw('arts. 85(1)–(2), 126(1)(a), pp69, 101')],
+          ['PD-146'],
+        ),
+      ]
+    : [];
   const baseTime = pilotChecks(pilot, [
     'C01',
     'C01-SINGLE-ABSENCE',
@@ -846,6 +859,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
     pilot.id,
     pilot.title,
     [
+      ...title,
       category,
       ...(selectedTime && !waits.some(({ check }) => check === selectedTime)
         ? [selectedTime]
@@ -1275,6 +1289,10 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       },
       timeChecks: [window],
       notes,
+      renewalWindow:
+        opens && deadline && !e?.filedOn && at <= deadline
+          ? { from: opens, to: deadline }
+          : undefined,
     },
   );
 }

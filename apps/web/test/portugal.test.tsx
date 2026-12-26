@@ -1649,7 +1649,7 @@ test('the policy page lists exactly the sources and pending details the engine c
       ]),
     ),
   );
-  expect(cited.size).toBe(113);
+  expect(cited.size).toBe(114);
 
   // Only Portuguese sources appear, and each has an archived address.
   const used = new Set(

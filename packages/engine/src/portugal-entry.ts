@@ -9,7 +9,7 @@ export type {
   PtPermitKind,
   PtTrip,
 } from './portugal';
-export { evaluatePortugalFull } from './portugal-full';
+export { evaluatePortugalFull, ptConditionsOn } from './portugal-full';
 export {
   ptAmendedNationalityRegulation,
   ptFamilyRenewalEvidenceUse,
@@ -20,4 +20,5 @@ export {
   ptRefugeeSponsorOnDate,
   ptRenewedLate,
 } from './portugal-full-common';
+export { ptPresumedCrimeBar } from './portugal-full-nationality';
 export type * from './portugal-full-types';

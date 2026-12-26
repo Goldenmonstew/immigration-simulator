@@ -1,12 +1,14 @@
 import { portugalFull2026_11 } from '@uk-immigration/policy-data/portugal';
-import type { CountryResult } from './country-result';
+import type { CountryCheck } from './country-result';
 import { evaluatePortugal, ptGoldenVisaToRenew } from './portugal';
-import type { PtPermit, PtRequest } from './portugal';
+import type { PtPathway, PtPermit, PtRequest } from './portugal';
 import {
   cardUnderRenewal,
   fullContext,
   ptInvestmentProcedure,
   ptLapsedCard,
+  ptLongTermProcedure,
+  ptPermanentProcedure,
   ptRenewedLate,
   time,
 } from './portugal-full-common';
@@ -21,10 +23,11 @@ import {
   ordinaryRenewal,
   permanentResidence,
 } from './portugal-full-residence';
-import type { PtFullRequest } from './portugal-full-types';
+import type { PtFullRequest, PtFullResult } from './portugal-full-types';
+import type { IsoDate } from './types';
 
 /** Evaluate the selected procedure in each Portuguese pathway as of the simulation date. */
-export function evaluatePortugalFull(request: PtFullRequest): CountryResult {
+export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
   const ctx = fullContext(request);
   // For a historical simulation, evaluate the earlier law on its own filing
   // date. The legacy time-only entry point only switches on a pending filing.
@@ -120,4 +123,48 @@ export function evaluatePortugalFull(request: PtFullRequest): CountryResult {
       },
     ],
   };
+}
+
+/**
+ * The conditions of a pathway other than time as they stand on `date`, to see
+ * whether one of them bars the application on a date worked out from time
+ * alone. The years are not counted again: a blank stands in for the time
+ * result, and the time checks mean nothing.
+ */
+export function ptConditionsOn(
+  request: PtFullRequest,
+  pathwayId:
+    | 'PT-NATURALISATION'
+    | 'PT-PERMANENT'
+    | 'PT-EU-LONG-TERM'
+    | 'PT-PARTNER-NATIONALITY',
+  date: IsoDate,
+): CountryCheck[] {
+  const ctx = fullContext({
+    ...request,
+    simulationDate: date,
+    // The procedure stays the one of the assessment, whatever starts by then.
+    permanentOperation: ptPermanentProcedure(request).operation,
+    longTerm: {
+      ...request.longTerm,
+      operation: ptLongTermProcedure(request).operation,
+    },
+  });
+  if (pathwayId === 'PT-PARTNER-NATIONALITY')
+    return partnerNationality(ctx).checks;
+  const blank: PtPathway = {
+    id: pathwayId,
+    title: '',
+    status: 'UNKNOWN',
+    summary: '',
+    checks: [],
+    notChecked: [],
+    assumptions: [],
+  };
+  const pathway = {
+    'PT-NATURALISATION': naturalisation,
+    'PT-PERMANENT': permanentResidence,
+    'PT-EU-LONG-TERM': longTermResidence,
+  }[pathwayId];
+  return pathway(ctx, blank).checks;
 }
