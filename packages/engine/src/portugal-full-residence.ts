@@ -690,7 +690,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
           '仅因法定缺席丧失身份',
           'Status lost only because of a statutory absence',
           [
-            foreignLaw('art. 131(4)–(5), p104'),
+            foreignLaw('art. 131(4)–(5), p103'),
             ...p.longTermRecoveryDecisionMonths.sources,
           ],
           ['PD-147'],
@@ -863,7 +863,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
               reviewed(e?.protectionWithdrawal),
               '国际保护撤销或不续予',
               'Withdrawal or non-renewal of international protection',
-              [foreignLaw('art. 127(3), p101; Lei 27/2008 art. 41(1)(a)–(b)')],
+              [foreignLaw('art. 127(3), p102; Lei 27/2008 art. 41(1)(a)–(b)')],
               ['PD-147'],
             ),
           ]
