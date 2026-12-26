@@ -3430,3 +3430,5 @@
 | 4422 | 葡萄牙问卷页改用状态机渲染：按 `steps`、`getQuestions` 画，编辑都交给 `applyEdit`；渲染组件只认标准题型，删去 `evidence-fields.tsx`。页面 HTML 与写回的草稿和原来逐字相同（560 份随机草稿渲染 16,878 次、触发控件 160,580 次，零差异）。测试里模拟编辑的几处改为真的走 `applyEdit`，另补页面各类控件的写回、隐藏题目的错误仍展开分段、选路径的错误选了就收起 | `apps/web/app/portugal/simulate/{page,fields,evidence-fields}.tsx`、`apps/web/test/portugal.test.tsx` |
 | 4423 | 状态机契约补第 13 节（葡萄牙）：范围与三个模板、投资居留手续留空时的推断、题目与写回、日期类型与回写、阻断项及依据、本地存取；文首写明已迁入的 8 国与所在章节，第 1 节表格加葡萄牙 | `docs/questionnaire-machine.md` |
 | 4424 | 葡萄牙状态机测试补两种全部条件都满足、给出 `filing` 日期的申请：依居留入籍，和投资居留首次申请（手续留空，按证件推断） | `apps/web/test/portugal-machine.test.ts` |
+| 4418 | 葡萄牙只看时间的日期补几处断言：以后才递交的入籍申请不填确定日期；还没生效的黄金签证按续期办理时没有窗口；只答了其他居留题时不出现 `PT-C01-TITLE`；结婚满 3 年与国际保护满 5 年的等待也给日期 | `packages/engine/test/portugal-time.test.ts` |
+| 4419 | 葡萄牙计时提速，结果逐字节不变：许可、离境与到期后的时间改用日序号的连续时段表示，年限从每段的起始日直接算出，不再每天用日期字符串试一遍。关 JIT 的 JavaScriptCore 里五个验收例由 198–350 毫秒降到 0.3–2.6 毫秒。3.2 万份随机请求中英文新旧对照，差异 0 | `packages/engine/src/portugal-days.ts`、`packages/engine/src/portugal.ts`、`packages/engine/test/portugal-days.test.ts` |
