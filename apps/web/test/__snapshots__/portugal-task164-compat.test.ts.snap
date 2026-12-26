@@ -6,6 +6,7 @@ exports[`baseline pt / task 164 game save and ending link 1`] = `
     "PT-NATURALISATION: NOT_MET",
     "PT-NATURALISATION / PT-A02: NOT_MET [12] {time}",
     "PT-NATURALISATION / PT-A01: MET",
+    "PT-NATURALISATION / PT-A02-TITLE: MET",
     "PT-NATURALISATION / PT-A03: NOT_MET [25, 100]",
     "PT-NATURALISATION / PT-A04: UNKNOWN PD-380 [11, 25, 60, 234, 2026]",
     "PT-NATURALISATION / PT-A05: UNKNOWN PD-380 [11, 25, 234, 2026]",
@@ -36,7 +37,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-pre-reform 1`] 
 {
   "shared, legacy": {
     "pt.current-law": [
-      "PT-NATURALISATION: NOT_MET",
+      "PT-NATURALISATION: UNKNOWN, timeEarliestDate 2030-10-02, timeStatus FUTURE",
       "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
@@ -50,7 +51,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-pre-reform 1`] 
       "PT-NATURALISATION / PT-A11: UNKNOWN PD-384 PD-382 [2027-01-01, 15, 19, 25, 27, 37, 42]",
       "PT-NATURALISATION / PT-A11-FEE: MET [250] {budget}",
       "PT-NATURALISATION / PT-A11-EXAM-FEE: UNKNOWN PD-380 [2027-01-01, 25] {budget}",
-      "PT-PERMANENT: UNKNOWN",
+      "PT-PERMANENT: UNKNOWN, timeStatus MET",
       "PT-PERMANENT / PT-B01: MET {time}",
       "PT-PERMANENT / PT-B02: UNKNOWN PD-388",
       "PT-PERMANENT / PT-B03: UNKNOWN PD-385 [12, 1473.84, 1656]",
@@ -60,7 +61,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-pre-reform 1`] 
       "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET {information}",
       "PT-PERMANENT / PT-B06: MET",
       "PT-PERMANENT / PT-B07-FEE: UNKNOWN PD-398 [99.8, 133, 263.4, 351.1] {budget}",
-      "PT-EU-LONG-TERM: UNKNOWN",
+      "PT-EU-LONG-TERM: UNKNOWN, timeStatus MET",
       "PT-EU-LONG-TERM / PT-C01: MET {time}",
       "PT-EU-LONG-TERM / PT-C01-SINGLE-ABSENCE: MET [2021-11-22] {time}",
       "PT-EU-LONG-TERM / PT-C01-TOTAL-ABSENCE: MET [2021-11-22, 19, 303, 306] {time}",
@@ -118,7 +119,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-version-unknown
 {
   "shared, legacy": {
     "pt.current-law": [
-      "PT-NATURALISATION: NOT_MET",
+      "PT-NATURALISATION: UNKNOWN, timeEarliestDate 2030-10-02, timeStatus FUTURE",
       "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
@@ -132,7 +133,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-version-unknown
       "PT-NATURALISATION / PT-A11: UNKNOWN PD-384 PD-382 [2027-01-01, 15, 19, 25, 27, 37, 42]",
       "PT-NATURALISATION / PT-A11-FEE: MET [250] {budget}",
       "PT-NATURALISATION / PT-A11-EXAM-FEE: UNKNOWN PD-380 [2027-01-01, 25] {budget}",
-      "PT-PERMANENT: UNKNOWN",
+      "PT-PERMANENT: UNKNOWN, timeStatus MET",
       "PT-PERMANENT / PT-B01: MET {time}",
       "PT-PERMANENT / PT-B02: UNKNOWN PD-388",
       "PT-PERMANENT / PT-B03: UNKNOWN PD-385 [12, 1473.84, 1656]",
@@ -142,7 +143,7 @@ exports[`baseline pt / task 164 older share / ari-family-renewal-version-unknown
       "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET {information}",
       "PT-PERMANENT / PT-B06: MET",
       "PT-PERMANENT / PT-B07-FEE: UNKNOWN PD-398 [99.8, 133, 263.4, 351.1] {budget}",
-      "PT-EU-LONG-TERM: UNKNOWN",
+      "PT-EU-LONG-TERM: UNKNOWN, timeStatus MET",
       "PT-EU-LONG-TERM / PT-C01: MET {time}",
       "PT-EU-LONG-TERM / PT-C01-SINGLE-ABSENCE: MET [2021-11-22] {time}",
       "PT-EU-LONG-TERM / PT-C01-TOTAL-ABSENCE: MET [2021-11-22, 19, 303, 306] {time}",
@@ -202,7 +203,7 @@ exports[`baseline pt / task 164 older share / historical-ordinary 1`] = `
 {
   "shared, legacy": {
     "pt.current-law": [
-      "PT-NATURALISATION: NOT_MET",
+      "PT-NATURALISATION: UNKNOWN, timeEarliestDate 2030-10-02, timeStatus FUTURE",
       "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
@@ -216,7 +217,7 @@ exports[`baseline pt / task 164 older share / historical-ordinary 1`] = `
       "PT-NATURALISATION / PT-A11: UNKNOWN PD-384 PD-382 [2027-01-01, 15, 19, 25, 27, 37, 42]",
       "PT-NATURALISATION / PT-A11-FEE: MET [250] {budget}",
       "PT-NATURALISATION / PT-A11-EXAM-FEE: UNKNOWN PD-380 [2027-01-01, 25] {budget}",
-      "PT-PERMANENT: UNKNOWN",
+      "PT-PERMANENT: UNKNOWN, timeStatus MET",
       "PT-PERMANENT / PT-B01: MET {time}",
       "PT-PERMANENT / PT-B02: UNKNOWN PD-388",
       "PT-PERMANENT / PT-B03: UNKNOWN PD-385 [12, 1473.84, 1656]",
@@ -226,7 +227,7 @@ exports[`baseline pt / task 164 older share / historical-ordinary 1`] = `
       "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET {information}",
       "PT-PERMANENT / PT-B06: MET",
       "PT-PERMANENT / PT-B07-FEE: UNKNOWN PD-398 [99.8, 133, 263.4, 351.1] {budget}",
-      "PT-EU-LONG-TERM: UNKNOWN",
+      "PT-EU-LONG-TERM: UNKNOWN, timeStatus MET",
       "PT-EU-LONG-TERM / PT-C01: MET {time}",
       "PT-EU-LONG-TERM / PT-C01-SINGLE-ABSENCE: MET [2021-11-22] {time}",
       "PT-EU-LONG-TERM / PT-C01-TOTAL-ABSENCE: MET [2021-11-22, 19, 303, 306] {time}",
@@ -285,7 +286,7 @@ exports[`baseline pt / task 164 older share / ordinary-art-101-4 1`] = `
 {
   "shared, legacy": {
     "pt.current-law": [
-      "PT-NATURALISATION: NOT_MET",
+      "PT-NATURALISATION: UNKNOWN, timeEarliestDate 2030-10-02, timeStatus FUTURE",
       "PT-NATURALISATION / PT-A02: NOT_MET [2030-10-02, 12, 19] {time}",
       "PT-NATURALISATION / PT-A01: UNKNOWN",
       "PT-NATURALISATION / PT-A03: UNKNOWN PD-380 [2027-01-01, 25, 100]",
@@ -299,7 +300,7 @@ exports[`baseline pt / task 164 older share / ordinary-art-101-4 1`] = `
       "PT-NATURALISATION / PT-A11: UNKNOWN PD-384 PD-382 [2027-01-01, 15, 19, 25, 27, 37, 42]",
       "PT-NATURALISATION / PT-A11-FEE: MET [250] {budget}",
       "PT-NATURALISATION / PT-A11-EXAM-FEE: UNKNOWN PD-380 [2027-01-01, 25] {budget}",
-      "PT-PERMANENT: UNKNOWN",
+      "PT-PERMANENT: UNKNOWN, timeStatus MET",
       "PT-PERMANENT / PT-B01: MET {time}",
       "PT-PERMANENT / PT-B02: UNKNOWN PD-388",
       "PT-PERMANENT / PT-B03: UNKNOWN PD-385 [12, 1473.84, 1656]",
@@ -309,7 +310,7 @@ exports[`baseline pt / task 164 older share / ordinary-art-101-4 1`] = `
       "PT-PERMANENT / PT-B01-CANCELLATION-RISK: MET {information}",
       "PT-PERMANENT / PT-B06: MET",
       "PT-PERMANENT / PT-B07-FEE: UNKNOWN PD-398 [99.8, 133, 263.4, 351.1] {budget}",
-      "PT-EU-LONG-TERM: UNKNOWN",
+      "PT-EU-LONG-TERM: UNKNOWN, timeStatus MET",
       "PT-EU-LONG-TERM / PT-C01: MET {time}",
       "PT-EU-LONG-TERM / PT-C01-SINGLE-ABSENCE: MET [2021-11-22] {time}",
       "PT-EU-LONG-TERM / PT-C01-TOTAL-ABSENCE: MET [2021-11-22, 19, 303, 306] {time}",
