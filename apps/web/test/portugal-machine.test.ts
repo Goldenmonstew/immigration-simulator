@@ -1207,22 +1207,33 @@ test('the golden visa template gives both ends of the renewal window, shown only
   expect(t('pt.result.renewalOpens')).toBe('最早可以递交续期');
   expect(t('pt.result.renewalDeadline')).toBe('最晚递交续期');
 
-  // The first end waits for the minimum stay.
+  // Days still short in the period that runs past the renewal leave it, and
+  // the date of permanent residence.
   const renewal = (trips: Trip[], ...actions: EditAction[]) =>
     datesOf(
       filled(goldenVisa, ...history(goldenCards, trips), ...actions),
       'PT-GOLDEN-VISA',
     );
-  expect(renewal([['2026-06-16', '2027-04-01']])).toEqual(
-    window('2027-04-12', '2027-05-15'),
-  );
-  // None once the stay cannot be made up, the investment has ended, the permit
-  // is cancelled or the renewal is filed.
+  const weekly = [2023, 2024, 2025, 2026].map((year): Trip => [
+    `${year}-07-08`,
+    `${year + 1}-07-02`,
+  ]);
+  for (const trips of [weekly, [['2026-06-16', '2027-05-05']] as Trip[]]) {
+    expect(renewal(trips)).toEqual(window('2027-03-16', '2027-05-15'));
+    expect(
+      datesOf(
+        filled(goldenVisa, ...history(goldenCards, trips)),
+        'PT-PERMANENT',
+      ),
+    ).toMatchObject([{ date: '2028-06-16', writeBack: true }]);
+  }
+  // None once a period is over short of its days, the investment has ended,
+  // the permit is cancelled or the renewal is filed.
   const cancelled = [
     set('pt-renewal-residencePermitCancelled', 'yes'),
     set('pt-residence-statusCancellation', 'barred'),
   ];
-  expect(renewal([['2026-06-16', '2027-05-05']])).toEqual([]);
+  expect(renewal([['2024-06-16', '2026-06-20']])).toEqual([]);
   for (const action of [
     set('pt-investment-maintenance', 'ended'),
     set('pt-investment-investmentReview', 'barred'),

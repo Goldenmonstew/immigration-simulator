@@ -97,7 +97,7 @@ export const ptFormZh = {
     '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
   'pt.hint.permitTo': '仍有效可留空；黄金签证请填卡上的到期日。',
   'pt.hint.trips':
-    '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。',
+    '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。现在还在境外的，回来日期填计划回来的那天。',
   'pt.hint.pendingApplication':
     '尚未递交请留空，按模拟日期评估。已递交的，居留年限只算到递交日。{lawInForce} 新国籍法施行前递交、施行时仍在审的适用旧法。',
   'pt.hint.residenceApplied':
@@ -735,7 +735,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.permitTo':
     'Leave blank if still valid. For a golden visa, enter the expiry on the card.',
   'pt.hint.trips':
-    'Add a row for each time you left Portugal. You can include planned trips. If you live mostly abroad, enter each whole stretch from leaving to coming back.',
+    'Add a row for each time you left Portugal. You can include planned trips. If you live mostly abroad, enter each whole stretch from leaving to coming back. If you are abroad now, enter the day you plan to return.',
   'pt.hint.pendingApplication':
     'Leave blank if you have not applied; the simulation date is used. If you have, your years of residence are counted only up to the day you applied. An application made before the new nationality law came into force on {lawInForce} and still pending then falls under the earlier law.',
   'pt.hint.residenceApplied':

@@ -128,7 +128,8 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
   possibleDate?: IsoDate;
   /**
    * With the status UNKNOWN: the date the years are complete for sure, or, for
-   * naturalisation, by the residence permits alone when there are trips.
+   * naturalisation, by the residence permits alone when there are trips. For a
+   * golden visa, the first day of its renewal period.
    */
   sureDate?: IsoDate;
   /** The days a golden visa can still be renewed on, the last one included. */
@@ -1916,11 +1917,18 @@ export function evaluatePortugal(
       const granted = cards[0].from;
       const opens = addDays(expiry, -v.renewalWindowDays.value);
       const deadline = addDays(expiry, -v.renewalDeadlineDays.value);
+      const windowFrom = later(opens, current.from);
+      // A renewal filed in time is checked on that day, and is not past the
+      // deadline later on.
+      const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
+      const passed = !filed && sim > deadline;
       // Minimum stays from the grant: the first year, then each later period
-      // of 2 years (art. 65-C; AIMA's FAQ n.º 24 says the same) that starts
-      // before the card expires.
+      // of 2 years (art. 65-C; AIMA's FAQ n.º 24 says the same) begun before
+      // the renewal is filed, at the latest on the deadline. One over by the
+      // end of the card must be met. The rules do not say whether one still
+      // running at the renewal must be (PD-148).
       // Days up to the simulation date are counted as spent; a period not
-      // yet met gets the day it would be, staying on after that (PD-148).
+      // yet met gets the day it would be, staying on after that.
       const firstYears = v.goldenVisaFirstPeriodYears.value;
       const laterYears = v.goldenVisaLaterPeriodYears.value;
       const stays = (() => {
@@ -1931,11 +1939,9 @@ export function evaluatePortugal(
             need: v.goldenVisaFirstPeriodDays.value,
           },
         ];
-        // A period that only starts on or after the renewal deadline (such
-        // as one starting on the expiry day) belongs to the next card.
         for (
           let n = firstYears;
-          afterYears(granted, n) < deadline;
+          afterYears(granted, n) < (filed ?? deadline);
           n += laterYears
         )
           periods.push({
@@ -1945,8 +1951,8 @@ export function evaluatePortugal(
           });
         type Stay = (typeof periods)[number] & { stayed: number };
         let short: Stay | undefined;
+        let open: (Stay & { date?: IsoDate }) | undefined;
         let pending: (Stay & { date: IsoDate }) | undefined;
-        let ready = later(opens, current.from);
         for (const p of periods) {
           const from = toDay(p.from);
           const inPortugal = new DaySet([{ from, to: toDay(p.to) }]).except(
@@ -1954,45 +1960,33 @@ export function evaluatePortugal(
           );
           /** The day the days of the period are complete. */
           const date = dateOf(inPortugal.nth(p.need, from));
-          if (!date) {
-            short ??= { ...p, stayed: inPortugal.count(from, toDay(p.to)) };
-            continue;
-          }
-          ready = later(ready, date);
-          if (date > sim && (!pending || date > pending.date))
-            pending = { ...p, stayed: inPortugal.count(from, simDay), date };
+          if (date && date <= sim) continue;
+          const stayed = (to: IsoDate) => inPortugal.count(from, toDay(to));
+          if (!date && p.to <= expiry) short ??= { ...p, stayed: stayed(p.to) };
+          else if (date && !filed && date <= deadline)
+            pending = { ...p, stayed: stayed(sim), date };
+          else open = { ...p, stayed: stayed(filed ? sim : deadline), date };
         }
         return {
           short,
+          open,
           pending,
-          /**
-           * The first day of the renewal period with the stays all met, and
-           * the card begun.
-           */
-          ready,
           // When the stays are all met, staying on after the simulation date.
-          date: short ? undefined : later(opens, pending?.date ?? sim),
+          date: short || open ? undefined : later(opens, pending?.date ?? sim),
         };
       })();
-      // A renewal filed in time is checked on that day, and is not past the
-      // deadline later on.
-      const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
-      const passed = !filed && sim > deadline;
-      // Stays met only after the renewal deadline: not met.
-      const late = !!stays.pending && stays.pending.date > deadline;
       const status: PilotStatus =
-        stays.short || passed || late
+        stays.short || passed
           ? 'NOT_MET'
-          : stays.date === sim
-            ? 'MET'
-            : 'FUTURE';
+          : stays.open
+            ? 'UNKNOWN'
+            : stays.date === sim
+              ? 'MET'
+              : 'FUTURE';
       // The projections above took it as renewed if that is granted. Say so
       // when a condition is not met, or end it with the card once the days
       // cannot be made up by then.
-      const lost =
-        stays.short || (stays.pending && stays.pending.date > expiry)
-          ? ('stays' as const)
-          : undefined;
+      const lost = stays.short ? ('stays' as const) : undefined;
       if (
         status === 'NOT_MET' &&
         ptGoldenVisaToRenew(req) &&
@@ -2008,11 +2002,14 @@ export function evaluatePortugal(
         .filter((p) => p.kind === 'ari-permanent')
         .map((p) => p.from)
         .sort()[0];
+      const renewableOn =
+        status === 'FUTURE'
+          ? stays.date
+          : status === 'UNKNOWN' && windowFrom > sim
+            ? windowFrom
+            : undefined;
       const switchFirst =
-        status === 'FUTURE' &&
-        !!switchOn &&
-        !!stays.date &&
-        switchOn <= stays.date;
+        !!switchOn && !!renewableOn && switchOn <= renewableOn;
       const kept = afterYears(granted, v.goldenVisaInvestmentYears.value);
       const shortText = (p: {
         from: IsoDate;
@@ -2024,6 +2021,21 @@ export function evaluatePortugal(
           `${p.from} 至 ${p.to} 在葡萄牙 ${p.stayed} 天，少于 ${p.need} 天`,
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} to ${p.to}, fewer than ${p.need}`,
         );
+      const unwritten = L(
+        '条例没有写续期时要不要先住满还没结束的一期（PD-148）',
+        'The regulation does not say whether a period still running must be met before renewal (PD-148)',
+      );
+      const openText = (p: {
+        from: IsoDate;
+        to: IsoDate;
+        stayed: number;
+        need: number;
+        date?: IsoDate;
+      }) =>
+        L(
+          `${p.from} 至 ${p.to} 这一期${filed ? '递交续期时' : `到续期期限 ${deadline} `}还没结束，${filed ? '截至模拟日' : '按录入的出境，到那天'}在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，${p.date ? `${p.date} 才住满` : '到这一期结束也住不满'}。${unwritten}${filed || passed ? '' : '，想稳妥可以在期限前住满'}`,
+          `the period from ${p.from} to ${p.to} ${filed ? 'was still running when the renewal was filed' : `is still running at the renewal deadline of ${deadline}`}; ${filed ? 'up to the simulation date' : 'by then, with the trips entered,'} you have ${plural(p.stayed, 'day')} in Portugal, ${p.need - p.stayed} short of ${p.need}, ${p.date ? `which you reach on ${p.date}` : 'which you do not reach by the end of the period either'}. ${unwritten}${filed || passed ? '' : '; to be safe, complete it by the deadline'}`,
+        );
       const pendingText = (p: {
         from: IsoDate;
         to: IsoDate;
@@ -2032,15 +2044,15 @@ export function evaluatePortugal(
         date: IsoDate;
       }) =>
         L(
-          `${p.from} 至 ${p.to} 截至模拟日在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，按之后一直在葡萄牙推算 ${p.date} 达到`,
-          `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
+          `${p.from} 至 ${p.to} 截至模拟日在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，按之后一直在葡萄牙推算 ${p.date} 达到${p.date > windowFrom ? `，等到那天再递交更稳妥。${unwritten}` : ''}`,
+          `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}${p.date > windowFrom ? `, and it is safer to apply from then. ${unwritten}` : ''}`,
         );
       pathways.push(
         switchFirst
           ? notRenewed(
               switchOn,
-              `，早于可以续期的 ${stays.date}`,
-              `, before renewal becomes possible on ${stays.date}`,
+              `，早于可以续期的 ${renewableOn}`,
+              `, before renewal becomes possible on ${renewableOn}`,
             )
           : {
               id: 'PT-GOLDEN-VISA',
@@ -2052,10 +2064,11 @@ export function evaluatePortugal(
                   : status === 'MET'
                     ? sim
                     : undefined,
+              sureDate: status === 'UNKNOWN' ? windowFrom : undefined,
               renewalWindow:
                 status === 'NOT_MET' || filed
                   ? undefined
-                  : { from: stays.ready, to: deadline },
+                  : { from: windowFrom, to: deadline },
               summary:
                 (filed
                   ? L(
@@ -2076,12 +2089,17 @@ export function evaluatePortugal(
                       `最低停留不足：${shortText(stays.short)}，续期可能被拒。`,
                       ` Minimum stay not met: ${shortText(stays.short)}, so renewal may be refused.`,
                     )
-                  : stays.pending
+                  : stays.open
                     ? L(
-                        `最低停留尚未满足：${pendingText(stays.pending)}${late ? `，晚于续期期限 ${deadline}，续期可能被拒` : ''}。`,
-                        ` Minimum stay not yet met: ${pendingText(stays.pending)}${late ? `, after the renewal deadline of ${deadline}, so renewal may be refused` : ''}.`,
+                        `最低停留待确认：${openText(stays.open)}。`,
+                        ` Minimum stay to be confirmed: ${openText(stays.open)}.`,
                       )
-                    : '') +
+                    : stays.pending
+                      ? L(
+                          `最低停留尚未满足：${pendingText(stays.pending)}。`,
+                          ` Minimum stay not yet met: ${pendingText(stays.pending)}.`,
+                        )
+                      : '') +
                 L(
                   `投资须自 ${granted} 起维持 ${v.goldenVisaInvestmentYears.value} 年（到 ${kept}），本计算不检查投资。`,
                   ` The investment must be kept for ${v.goldenVisaInvestmentYears.value} years from ${granted} (to ${kept}); this calculator does not check it.`,
@@ -2104,7 +2122,10 @@ export function evaluatePortugal(
                     `最低停留：第 1 年在葡萄牙至少 ${v.goldenVisaFirstPeriodDays.value} 天，此后每 ${v.goldenVisaLaterPeriodYears.value} 年至少 ${v.goldenVisaLaterPeriodDays.value} 天（连续或分段，截至模拟日）`,
                     `Minimum stays: at least ${v.goldenVisaFirstPeriodDays.value} days in Portugal in the first year, then ${v.goldenVisaLaterPeriodDays.value} days in each ${v.goldenVisaLaterPeriodYears.value}-year period (in one go or not, up to the simulation date)`,
                   ),
-                  met: !stays.short && !stays.pending,
+                  met:
+                    stays.open && !stays.short
+                      ? undefined
+                      : !stays.short && !stays.pending,
                   sources: [
                     ...v.goldenVisaFirstPeriodDays.sources,
                     ...v.goldenVisaLaterPeriodDays.sources,
@@ -2119,8 +2140,8 @@ export function evaluatePortugal(
               ],
               assumptions: [
                 L(
-                  '授予日按第一张黄金签证卡的生效日；第 1 年和之后每 2 年一期从授予日起按日历计（AIMA 常见问题第 24 问同样按 2 年期），截至模拟日只算实际停留，未满的期间按之后一直在葡萄牙推算达到的日期，须在续期期限前达到；出入境当天按在葡萄牙计。条例的期间划分沿用首张 1 年的旧制，与现行首张 2 年的卡怎么对应没写（PD-148）。',
-                  'The grant date is taken as the start of your first golden visa card; the first year and each later 2-year period run from it by the calendar (AIMA’s FAQ n.º 24 also uses 2-year periods). Only days up to the simulation date count as spent, and a period not yet met gets the date it would be met if you stay on, which must come by the renewal deadline; departure and return days count as days in Portugal. The regulation’s periods follow the old one-year first card, and how they fit today’s two-year first card is not stated (PD-148).',
+                  '授予日按第一张黄金签证卡的生效日；第 1 年和之后每 2 年一期从授予日起按日历计（AIMA 常见问题第 24 问同样按 2 年期），截至模拟日只算实际停留，未满的期间按之后一直在葡萄牙推算达到的日期。到许可到期时已经结束的期间必须住满；续期时还没结束的一期，条例没有写要不要先住满，没住满的列为待确认。出入境当天按在葡萄牙计。条例的期间划分沿用首张 1 年的旧制，与现行首张 2 年的卡怎么对应没写（PD-148）。',
+                  'The grant date is taken as the start of your first golden visa card; the first year and each later 2-year period run from it by the calendar (AIMA’s FAQ n.º 24 also uses 2-year periods). Only days up to the simulation date count as spent, and a period not yet met gets the date it would be met if you stay on. A period over by the time the permit expires must be met; the regulation does not say whether one still running at the renewal must be, so one not met by then is to be confirmed. Departure and return days count as days in Portugal. The regulation’s periods follow the old one-year first card, and how they fit today’s two-year first card is not stated (PD-148).',
                 ),
                 L(
                   `到期前 ${v.renewalDeadlineDays.value} 天是法律期限（art. 78 n.º 1）；最早到期前 ${v.renewalWindowDays.value} 天见条例 art. 63 n.º 16，由 DR 9/2018 第 2 条加入（PD-149）。`,

@@ -5,7 +5,12 @@ import {
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays } from './dates';
-import { ptNextTitle, ptResidenceRightEnds } from './portugal';
+import {
+  ptCardEnd,
+  ptFiledInTime,
+  ptNextTitle,
+  ptResidenceRightEnds,
+} from './portugal';
 import type { PtPathway } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -122,20 +127,29 @@ export const permitKept = (req: PtFullRequest): Verdict =>
     : compare(req.renewal?.residencePermitCancelled, (cancelled) => !cancelled);
 
 /**
- * The temporary card AIMA is still deciding whether to renew, and the receipt
- * for it: a title begun after the receipt shows that it has decided.
+ * The temporary card AIMA is still deciding whether to renew, and since when:
+ * its receipt, or a date that shows the renewal was filed within its period.
+ * A title begun later shows that it has decided.
  */
 export function cardUnderRenewal(req: PtFullRequest) {
   const { simulationDate: at, renewal } = req;
   const card = currentTemporaryCard(req);
+  if (!card || permitCancelled(req)) return undefined;
   const receipt = renewal?.receiptIssuedOn;
-  return card &&
-    receipt &&
-    receipt >= card.from &&
-    receipt <= at &&
-    !permitCancelled(req)
-    ? { card, receipt }
-    : undefined;
+  const end = ptCardEnd(card, at);
+  const since = [
+    receipt && receipt >= card.from && receipt <= at ? receipt : undefined,
+    end &&
+      ptFiledInTime(
+        renewal,
+        addDays(end, -time.renewalWindowDays.value),
+        addDays(end, -time.renewalDeadlineDays.value),
+        at,
+      ),
+  ]
+    .filter((date) => date !== undefined)
+    .sort()[0];
+  return since ? { card, since } : undefined;
 }
 
 export function ptInvestmentProcedure(req: InvestmentProcedureInput) {

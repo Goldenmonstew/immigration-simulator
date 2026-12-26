@@ -2309,7 +2309,7 @@ describe('D · investment residence', () => {
     // The stays are past making up: that comes first, whatever else is open.
     const away = run({
       residence: { ...residence, accommodation: 'none' },
-      trips: [{ departed: '2025-02-01', returned: '2026-12-28' }],
+      trips: [{ departed: '2024-01-12', returned: '2026-02-01' }],
     });
     expect(away.years).not.toContain('2028-01-11');
     for (const text of away.assumed)
@@ -2637,6 +2637,32 @@ describe('a lapsed card whose renewal is still being decided', () => {
           ).status,
           rule,
         ).toBe(status);
+    },
+  );
+
+  test.each(['filedOn', 'paymentProofIssuedOn'] as const)(
+    '%s within the renewal period shows as well that it is under way',
+    (key) => {
+      // The card ends on 2026-06-01: from 2026-03-03 to 2026-05-02.
+      const request = (date?: string) =>
+        at('2026-12-18', {
+          permits: card('2026-06-01'),
+          ...(date && { renewal: { [key]: date } }),
+        });
+      for (const [path, rule] of years) {
+        const status = (date?: string) =>
+          condition(path, rule, request(date)).status;
+        for (const date of ['2026-03-03', '2026-05-02'])
+          expect(status(date), rule).toBe('UNKNOWN');
+        for (const date of [undefined, '2026-03-02', '2026-05-03'])
+          expect(status(date), rule).toBe('NOT_MET');
+      }
+      expect(condition('PT-PERMANENT', 'B01', request('2026-05-02'))).toEqual(
+        condition('PT-PERMANENT', 'B01', {
+          ...request(),
+          ...receipt('2026-05-10'),
+        }),
+      );
     },
   );
 

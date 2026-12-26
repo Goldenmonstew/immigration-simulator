@@ -431,15 +431,52 @@ describe('the renewal period', () => {
     expect(window('2027-05-16')).toBeUndefined();
   });
 
-  test('of a golden visa: not before the minimum stay is complete', () => {
-    // Two days in the period from 2026-06-15, then 14 on 2027-04-12.
-    const trips = [trip('2026-06-16', '2027-04-01')];
-    const from = { from: '2027-04-12', to: '2027-05-15' };
-    expect(window('2026-12-26', { trips })).toEqual(from);
-    expect(window('2027-04-20', { trips })).toEqual(from);
-    // Fourteen days only on 2027-05-16, the day after the deadline.
-    const late = [trip('2026-06-16', '2027-05-05')];
-    expect(window('2026-12-26', { trips: late })).toBeUndefined();
+  test('of a golden visa: only a stay over by then can close it', () => {
+    // The period from 2026-06-15 runs past the renewal: it has its days on
+    // 2027-04-12, on 2027-05-16 or not at all.
+    for (const returned of ['2027-04-01', '2027-05-05', '2028-12-01']) {
+      const trips = [trip('2026-06-16', returned)];
+      expect(window('2026-12-26', { trips }), returned).toEqual(open);
+      expect(window('2027-04-20', { trips }), returned).toEqual(open);
+      expect(time(B, { permits: goldenVisa, trips }), returned).toEqual([
+        'FUTURE',
+        '2028-06-16',
+      ]);
+    }
+    // The one from 2024-06-15 is over with two days.
+    const trips = [trip('2024-06-16', '2026-06-20')];
+    expect(window('2026-12-26', { trips })).toBeUndefined();
+    expect(time(B, { permits: goldenVisa, trips })).toEqual(none);
+  });
+
+  test('of a golden visa: a stay to be confirmed leaves the renewal open', () => {
+    const trips = [trip('2026-06-16', '2027-05-05')];
+    const on = (simulationDate: string) => {
+      const path = pathway(D, { permits: goldenVisa, trips, simulationDate });
+      const status = (id: string) =>
+        path.checks.find((item) => item.id === id)?.status;
+      return [
+        path.status,
+        path.timeStatus,
+        path.timeEarliestDate,
+        status('PT-D07-WINDOW'),
+        status('PT-D07-STAY'),
+      ];
+    };
+    expect(on('2026-12-26')).toEqual([
+      'UNKNOWN',
+      'FUTURE',
+      '2027-03-16',
+      'NOT_MET',
+      'UNKNOWN',
+    ]);
+    expect(on('2027-04-20')).toEqual([
+      'UNKNOWN',
+      'UNKNOWN',
+      undefined,
+      'MET',
+      'UNKNOWN',
+    ]);
   });
 
   test.each(['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'] as const)(

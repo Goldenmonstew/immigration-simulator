@@ -61,10 +61,10 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     timed,
     renewal?.card,
   );
-  // An application already filed is judged on its filing day, so a later
-  // receipt does not help it.
+  // An application already filed is judged on its filing day, so a renewal
+  // filed later does not help it.
   const nationality =
-    renewal && pending && pending < renewal.receipt
+    renewal && pending && pending < renewal.since
       ? timePathways(timed)[0]
       : asOfNow;
   const term = request.longTerm;
