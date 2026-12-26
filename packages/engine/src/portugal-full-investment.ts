@@ -5,6 +5,7 @@ import {
   any,
   compare,
   p,
+  permitKept,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptRenewedLate,
@@ -560,7 +561,7 @@ export function investmentResidence(
           'D08',
           all(
             complianceEvidence,
-            compare(req.renewal?.residencePermitCancelled, (value) => !value),
+            permitKept(req),
             family
               ? all(e.relationshipContinues, e.familyEvidenceAccepted)
               : e?.holder === 'investor'

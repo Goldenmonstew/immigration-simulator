@@ -8,6 +8,7 @@ import {
   compare,
   householdReference,
   p,
+  permitKept,
   ptFamilyRenewalEvidenceUse,
   ptLongTermProcedure,
   ptPermanentProcedure,
@@ -353,8 +354,13 @@ export function aimaFees(
   );
 }
 
+/** Whether an answer says if the permit held was cancelled. */
+const titleAnswered = ({ req }: PtFullContext) =>
+  req.residence?.statusCancellation !== undefined ||
+  req.renewal?.residencePermitCancelled !== undefined;
+
 export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
-  const { req, L, check, pathway, pilotChecks } = ctx;
+  const { req, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const e = req.residence;
   const converting = req.investment?.operation === 'convert';
   const { operation, hasPermanent, currentAri } = ptPermanentProcedure(req);
@@ -465,18 +471,9 @@ export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
         ),
       ];
   const reviewCancellation =
-    e?.statusCancellation ||
+    titleAnswered(ctx) ||
     (timeChecks[1]?.status !== undefined && timeChecks[1].status !== 'MET')
-      ? [
-          check(
-            'B01-TITLE',
-            cancellation,
-            '许可有效性与注销',
-            'Validity and cancellation of the title',
-            [foreignLaw('arts. 80(1)(a), 85(1)–(2)')],
-            ['PD-146'],
-          ),
-        ]
+      ? [titleCheck('B01-TITLE', [foreignLaw('arts. 80(1)(a), 85(1)–(2)')])]
       : [];
   return pathway(
     pilot.id,
@@ -629,7 +626,7 @@ function longTermLoss(ctx: PtFullContext, hasStatus: boolean): Verdict {
 }
 
 export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
-  const { req, at, L, check, pathway, pilotChecks } = ctx;
+  const { req, at, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const e = req.longTerm;
   const r = req.residence;
   const { operation, hasStatus } = ptLongTermProcedure(req);
@@ -827,16 +824,11 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
     ['PD-147'],
   );
   // Without a valid title the residence is not lawful either.
-  const title = r?.statusCancellation
+  const title = titleAnswered(ctx)
     ? [
-        check(
-          'C01-TITLE',
-          reviewed(r.statusCancellation),
-          '许可有效性与注销',
-          'Validity and cancellation of the title',
-          [foreignLaw('arts. 85(1)–(2), 126(1)(a), pp69, 101')],
-          ['PD-146'],
-        ),
+        titleCheck('C01-TITLE', [
+          foreignLaw('arts. 85(1)–(2), 126(1)(a), pp69, 101'),
+        ]),
       ]
     : [];
   const baseTime = pilotChecks(pilot, [
@@ -1067,7 +1059,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const late = deadline && date > deadline;
   const lateAccepted = late ? e?.lateSubmissionAccepted : false;
   const permitUsable = all(
-    compare(e?.residencePermitCancelled, (value) => !value),
+    permitKept(req),
     e?.servingSentence ? compare(e.expulsionOrdered, (value) => !value) : true,
   );
   const valid = all(permitUsable, late ? lateAccepted : inWindow);

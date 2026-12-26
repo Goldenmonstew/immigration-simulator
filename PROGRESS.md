@@ -3432,3 +3432,4 @@
 | 4424 | 葡萄牙状态机测试补两种全部条件都满足、给出 `filing` 日期的申请：依居留入籍，和投资居留首次申请（手续留空，按证件推断） | `apps/web/test/portugal-machine.test.ts` |
 | 4418 | 葡萄牙只看时间的日期补几处断言：以后才递交的入籍申请不填确定日期；还没生效的黄金签证按续期办理时没有窗口；只答了其他居留题时不出现 `PT-C01-TITLE`；结婚满 3 年与国际保护满 5 年的等待也给日期 | `packages/engine/test/portugal-time.test.ts` |
 | 4419 | 葡萄牙计时提速，结果逐字节不变：许可、离境与到期后的时间改用日序号的连续时段表示，年限从每段的起始日直接算出，不再每天用日期字符串试一遍。关 JIT 的 JavaScriptCore 里五个验收例由 198–350 毫秒降到 0.3–2.6 毫秒。3.2 万份随机请求中英文新旧对照，差异 0 | `packages/engine/src/portugal-days.ts`、`packages/engine/src/portugal.ts`、`packages/engine/test/portugal-days.test.ts` |
+| 4425 | 葡萄牙许可是否被注销有两道题（续期时"居留许可是否已被注销"、第 3 步主管机关的结论），引擎两题都认：任一说已注销，`PT-B01-TITLE`、`PT-C01-TITLE`、`PT-D08` 与一般续期的 `PT-E01` 都不满足，永居与长居只看时间的日期不再回写。只答了续期那题时，前两项也出现（答没有注销的为满足）；主管机关的结论待定时仍是待确认 | `packages/engine/src/portugal-full-{common,residence,investment}.ts`、`packages/engine/test/portugal-time.test.ts`、`apps/web/test/portugal-machine.test.ts` |

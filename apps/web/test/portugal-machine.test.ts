@@ -1241,6 +1241,43 @@ test('the golden visa template gives both ends of the renewal window, shown only
     expect(ordinary(action), JSON.stringify(action)).toEqual([]);
 });
 
+test('either answer that the permit was cancelled ends the window and bars the date', () => {
+  const golden = filled(goldenVisa, ...history(goldenCards));
+  const permanentDate = { type: 'timeOnly', date: '2028-06-16' };
+  expect(datesOf(golden, 'PT-GOLDEN-VISA')).toHaveLength(2);
+  expect(datesOf(golden, 'PT-PERMANENT')).toMatchObject([
+    { ...permanentDate, writeBack: true },
+  ]);
+  // On step 6 the question about the renewal, on step 3 the finding.
+  for (const answer of [
+    set('pt-renewal-residencePermitCancelled', 'yes'),
+    set('pt-residence-statusCancellation', 'barred'),
+  ]) {
+    const draft = edit(golden, answer);
+    expect(datesOf(draft, 'PT-GOLDEN-VISA')).toEqual([]);
+    expect(checkOf(draft, 'PT-GOLDEN-VISA', 'PT-D08')?.status).toBe('NOT_MET');
+    expect(datesOf(draft, 'PT-PERMANENT')).toMatchObject([
+      { ...permanentDate, writeBack: false, blockedBy: ['PT-B01-TITLE'] },
+    ]);
+  }
+  // Asked for an ordinary renewal, it bars both permanent statuses.
+  const renewing = filled(
+    [...permanent, 'PT-TEMPORARY-RENEWAL'],
+    ...history(twoCards),
+    set('pt-renewal-residencePermitCancelled', 'yes'),
+  );
+  for (const [id, check] of [
+    ['PT-PERMANENT', 'PT-B01-TITLE'],
+    ['PT-EU-LONG-TERM', 'PT-C01-TITLE'],
+  ] as const)
+    expect(datesOf(renewing, id), id).toMatchObject([
+      { date: '2029-03-02', writeBack: false, blockedBy: [check] },
+    ]);
+  expect(checkOf(renewing, 'PT-TEMPORARY-RENEWAL', 'PT-E01')?.status).toBe(
+    'NOT_MET',
+  );
+});
+
 test('a card entered as ending 9999-12-31, for no end, is read beside a newer one', () => {
   for (const kind of ['temporary', 'golden-visa', 'study']) {
     const draft = filled(

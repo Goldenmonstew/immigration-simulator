@@ -604,6 +604,35 @@ test('EU long-term status needs a title that has not been cancelled', () => {
   expect(title({ trips, residence })).toBeUndefined();
 });
 
+test('either answer that the permit was cancelled counts wherever it is held', () => {
+  const ordinary = [card('temporary', '2024-03-01', '2027-02-28')];
+  const statuses = (request: Partial<PtFullRequest>) => [
+    check(B, 'PT-B01-TITLE', { permits: twoCards, ...request })?.status,
+    check(C, 'PT-C01-TITLE', { permits: twoCards, ...request })?.status,
+    check(D, 'PT-D08', { permits: goldenVisa, ...request })?.status,
+    check(E, 'PT-E01', { permits: ordinary, ...request })?.status,
+  ];
+  const cancelled = { residencePermitCancelled: true };
+  const kept = { residencePermitCancelled: false };
+  for (const request of [
+    { renewal: cancelled },
+    { residence: { statusCancellation: 'barred' } },
+    { renewal: cancelled, residence: { statusCancellation: 'clear' } },
+    { renewal: kept, residence: { statusCancellation: 'barred' } },
+  ] as const)
+    expect(statuses(request), JSON.stringify(request)).toEqual([
+      'NOT_MET',
+      'NOT_MET',
+      'NOT_MET',
+      'NOT_MET',
+    ]);
+  expect(statuses({ renewal: kept }).slice(0, 2)).toEqual(['MET', 'MET']);
+  // A finding still to come leaves the title open.
+  expect(
+    statuses({ renewal: kept, residence: { statusCancellation: 'pending' } }),
+  ).toEqual(['UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'MET']);
+});
+
 describe('an end of 9999-12-31, entered for a permit without a time limit', () => {
   const far = '9999-12-31';
 
