@@ -1,4 +1,4 @@
-import { portugalTimeCertificateSources } from '@uk-immigration/policy-data';
+import { portugalTimeCertificateSources } from '@uk-immigration/policy-data/portugal';
 import { addDays, addMonths, addYears } from './dates';
 import {
   all,

@@ -2,7 +2,7 @@ import {
   portugal2026_11 as pt,
   portugalFull2026_11,
   portugalTimeCertificateSources,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/portugal';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import {

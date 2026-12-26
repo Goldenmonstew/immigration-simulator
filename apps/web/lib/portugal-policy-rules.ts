@@ -4,7 +4,7 @@ import {
   portugalFamilyRefugeeSource,
   portugalFull2026_11,
   portugalTimeCertificateSources,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/portugal';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { ptConditionTitles } from '../i18n/countries/portugal-module';
 

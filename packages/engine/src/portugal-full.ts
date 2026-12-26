@@ -1,4 +1,4 @@
-import { portugalFull2026_11 } from '@uk-immigration/policy-data';
+import { portugalFull2026_11 } from '@uk-immigration/policy-data/portugal';
 import type { CountryResult } from './country-result';
 import { evaluatePortugal, ptGoldenVisaToRenew } from './portugal';
 import type { PtPermit, PtRequest } from './portugal';

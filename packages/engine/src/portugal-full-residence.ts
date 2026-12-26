@@ -1,4 +1,4 @@
-import { portugalFamilyRefugeeSource } from '@uk-immigration/policy-data';
+import { portugalFamilyRefugeeSource } from '@uk-immigration/policy-data/portugal';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
 import { monthSpan } from './pilot';
 import {

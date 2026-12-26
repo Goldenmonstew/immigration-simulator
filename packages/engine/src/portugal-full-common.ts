@@ -1,7 +1,7 @@
 import {
   portugal2026_11,
   portugalFull2026_11,
-} from '@uk-immigration/policy-data';
+} from '@uk-immigration/policy-data/portugal';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays } from './dates';
