@@ -78,6 +78,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 国家 | 来源 | 为什么不能自动核对 | 怎么看 | 频率 |
 |---|---|---|---|---|
 | 爱尔兰、新西兰、美国、葡萄牙、德国 | irishimmigration.ie、www.govt.nz、www.legislation.govt.nz、travel.state.gov、fam.state.gov、justica.gov.pt、www.make-it-in-germany.com 上登记的现行页面 | 每周核对的脚本打不开，不绕过：fam.state.gov 连不上，justica.gov.pt 被对方防火墙拒绝（HTTP 517），其余返回人机验证 | 在浏览器里把每页各存一份，用 `check-sources.mjs` 的 `normalizedHtml` 与快照比文字，变了的按内容变化处理；没核对到的站点按 §2 第 6 条写进 `uncheckedSites`。上次核对 2026-12-22，没核对到的：fam.state.gov 8 页（都连不上，2026-12-24 又试过）、justica.gov.pt 3 页（打开报错） | 每月 |
+| 葡萄牙 | www.gov.pt 的入籍页（SRC-859） | 正文由脚本显示，HTML 里看不到，每周核对比不出变化 | 在浏览器里打开，看年限、条件与申请方式有没有变 | 每月 |
 | 德国 | 下一年数额：养老保险缴费上限（SRC-425）、内政部蓝卡与专业人才工资公告（SRC-420、425） | 每年各发一份新文件，没有可以查版本的接口 | recht.bund.de 与 bundesanzeiger.de | 每年 12 月 |
 | 德国 | 基本生活标准（SRC-426） | 每次调整发一份新条例；现行数额用到 2028-06-30，下次调整在 2028-07-01（SGB XII § 134） | [RBEG 2027 进度页](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/regelbedarfsermittlungsgesetz-2027.html)：通过后核对沿用期内的数额、生效日和 § 134 有没有改；2028 年的调整条例在 recht.bund.de，最迟 2028-04-30 定（SGB XII § 40） | RBEG 2027 公布前每月；2028 年 5 月 |
 | 德国 | gesetze-im-internet.de 上不在「法规版本核对」表里的法律（SRC-102、103、413、423、424、426、433、436） | 登记的是现行地址，但每周核对的运行器经常连不上（`connect timeout`） | 在本机跑一次 `check-sources.mjs` | 每月 |

@@ -369,6 +369,9 @@ export const zhCN = {
   'pt.policy.pendingRenewalChange': '续期办理期间居留卡在境内继续有效',
   'pt.policy.pendingRenewalSummary':
     'AIMA 说明：居留卡到期后 {residenceRightMonths} 个月内，或在续期办理期间，在葡萄牙境内继续有效。续期回执过了 {receiptDays} 天、续期还没有决定的，回执一项由未满足改为满足。说明没有引用法条，也没有说这段时间算不算居留年限，所以卡到期已满 {residenceRightMonths} 个月、续期还没有决定的，或续期一直办到新卡开始的，永久居留、欧盟长期居民和入籍的居留年限由未满足改为待确认（PD-433）。',
+  'pt.policy.timeCertificateChange': '居留年限证明只能网上申请',
+  'pt.policy.timeCertificateSummary':
+    'AIMA 公告：居留年限证明（certidão de contagem do tempo de residência）只能在网上申请，办事处不再受理；此前递交的按适用的程序办。平台 certidao.aima.gov.pt 只能在葡萄牙境内打开。年限待确认的结果，说明里改为指向这个平台，结论不变。',
   'pt.policy.ariChange': '投资居留 ARI 改革',
   'pt.policy.ariSummary':
     'Lei 56/2023 取消资本转移和购置房产等投资方式，新申请只能选择保留的投资方式；此前的申请与许可按过渡规定处理。',
@@ -508,6 +511,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Cards stay valid in Portugal while a renewal is pending',
   'pt.policy.pendingRenewalSummary':
     'AIMA said that a residence card stays valid in Portugal for {residenceRightMonths} months after it ends, or while its renewal is being processed. Where a renewal receipt has passed its {receiptDays} days and the renewal is still undecided, the receipt check changes from not met to met. AIMA cites no article and does not say whether this time counts as residence, so where a card ended more than {residenceRightMonths} months ago and its renewal is undecided, or was being processed until the next card started, the years of residence for permanent residence, EU long-term resident status and nationality are shown as to be confirmed instead of not met (PD-433).',
+  'pt.policy.timeCertificateChange':
+    'Certificates of residence time only online',
+  'pt.policy.timeCertificateSummary':
+    'AIMA said that its certificate of the time of residence (certidão de contagem do tempo de residência) can only be requested online and no longer at its offices; requests already made follow the procedure that applied. The platform, certidao.aima.gov.pt, opens only from within Portugal. Results whose years are to be confirmed now point to it; no conclusion changes.',
   'pt.policy.ariChange': 'Investment residence (ARI) reform',
   'pt.policy.ariSummary':
     'Lei 56/2023 removes the capital transfer and property options. New applications can only use the remaining investment options; earlier applications and permits follow the transitional rules.',

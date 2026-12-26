@@ -445,6 +445,12 @@ export const portugalFull2026_11 = {
       'SRC-845',
       'Título de residência digital',
     ),
+    // AIMA's notice that its certificate of the time of residence can only be
+    // requested online.
+    timeCertificateOnlineFrom: {
+      value: '2026-12-22',
+      sources: portugalTimeCertificateSources,
+    },
     // DL 85-B/2025: permits that ended in this range were accepted until
     // acceptedUntil; afterwards with an AIMA renewal payment proof valid for
     // proofDays from issue. In force from the given date.

@@ -52,7 +52,8 @@ const change = (
     | 'stateless'
     | 'familyRenewal'
     | 'expiredPermits'
-    | 'pendingRenewal',
+    | 'pendingRenewal'
+    | 'timeCertificate',
   parameter: { sources: readonly SourceRef[] },
   date: string,
 ) => ({
@@ -290,7 +291,19 @@ export const portugalPolicy = withPolicySources({
   rules: { [set.id]: portugalRules },
   displayParameter,
   changelog: [
-    change('nationality', time.lawInForce, time.lawInForce.value),
+    change(
+      'nationality',
+      {
+        sources: [
+          ...time.lawInForce.sources,
+          {
+            srcId: 'SRC-859',
+            locator: 'Requisitos para pedir a nacionalidade',
+          },
+        ],
+      },
+      time.lawInForce.value,
+    ),
     change(
       'regulation',
       {
@@ -329,6 +342,11 @@ export const portugalPolicy = withPolicySources({
       'pendingRenewal',
       full.pendingRenewalCardFrom,
       full.pendingRenewalCardFrom.value,
+    ),
+    change(
+      'timeCertificate',
+      full.timeCertificateOnlineFrom,
+      full.timeCertificateOnlineFrom.value,
     ),
   ],
 });

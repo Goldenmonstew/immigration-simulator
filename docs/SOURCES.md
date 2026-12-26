@@ -490,6 +490,7 @@
 | SRC-854 | LAW | 葡萄牙 · 南部中央行政法院（TCA Sul）2025-09-11 判决，Processo 39043/24.1BELSB：入籍案的申请人持依 DL 10-A/2020、DL 85-B/2025 延期的居留许可，属合法居留 | https://www.dgsi.pt/jtca.nsf/170589492546a7fb802575c3004c6d7d/d1a422f46a90bcb380258d060050df39?OpenDocument | 2025-09-11 | 2026-12-22 | `policy-sources/2025-09-11-pt-tcas-39043-24-1belsb.html`（sha256 `6a9ce92bfac1b293a54222d3571f2c4d9657fa3f7ed8da3058ea3b7293d5a5e2`） | archived |
 | SRC-857 | POLICY | 葡萄牙 · 总统府公告《Presidente da República promulga Lei do Orçamento do Estado para 2027 e requer a fiscalização sucessiva de normas ao Tribunal Constitucional》：总统决定签署 2027 年预算法（SRC-844） | https://www.presidencia.pt/atualidade/toda-a-atualidade/2026/12/presidente-da-republica-promulga-lei-do-orcamento-do-estado-para-2027-e-requer-a-fiscalizacao-sucessiva-de-normas-ao-tribunal-constitucional/ | 2026-12-23 | 2026-12-26（在浏览器中核对） | 无快照 | todo |
 | SRC-858 | GUIDANCE | 葡萄牙 · AIMA 公告《AIMA disponibiliza novo serviço exclusivamente online para pedidos de certidão de contagem do tempo de residência》：居留年限证明只能在网上申请 | https://aima.gov.pt/pt/noticias/aima-disponibiliza-novo-servico-exclusivamente-online-para-pedidos-de-certidao-de-contagem-do-tempo-de-residencia （申请平台：https://certidao.aima.gov.pt/ ） | 2026-12-22 | 2026-12-26（在浏览器中核对） | 无快照 | todo |
+| SRC-859 | GUIDANCE | 葡萄牙 · 政府服务网站 gov.pt《Pedir a nacionalidade portuguesa》：按新国籍法（SRC-120）写的入籍条件、年限与申请方式 | https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa | 2026-10-19（页面更新日期） | 2026-12-26（读过正文） | 无快照 | todo |
 | SRC-550 | GUIDANCE | 希腊移民与庇护部第 1 号通函（2026 年，文号 72019/21.04.2026，ΑΔΑ ΨΣΙ746ΜΔΨΟ-ΔΧΜ），Β.5 投资者永久居留第 100 条的适用：说明 6 旧门槛投资首次申请（pp8–9），附件门槛与完成期限表（pp24–25） | https://diavgeia.gov.gr/doc/%CE%A8%CE%A3%CE%99746%CE%9C%CE%94%CE%A8%CE%9F-%CE%94%CE%A7%CE%9C （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2026-04-21 | 2026-11-29 | `policy-sources/2026-04-21-gr-migration-circular1-2026-golden.pdf`（sha256 `5cde3b5b9321246b11c50d9d94531007907558c4a0e0b615fc33594d49ce1c70`） | archived |
 | SRC-665 | GUIDANCE | 希腊移民与庇护部部长文件 186958/1.4.2022（ΑΔΑ ΡΡ1Ι46ΜΔΨΟ-ΓΣΘ），俄罗斯联邦与白俄罗斯公民按 ν. 4251/2014 第 16、20Β 条的居留申请：解除续期暂停，维持新申请的递交与批准暂停（含家属与投资认证）及其例外 | https://diavgeia.gov.gr/doc/%CE%A1%CE%A11%CE%9946%CE%9C%CE%94%CE%A8%CE%9F-%CE%93%CE%A3%CE%98 （通函目录：https://migration.gov.gr/egkyklioi-yma/ ） | 2022-04-01 | 2026-11-29 | `policy-sources/2022-04-01-gr-migration-ru-by-suspension-186958.pdf`（sha256 `712103f90d0db49dc2cefb1964f50b1c71cf0f2c92dcb5436a3c73045bb6e147`） | archived |
 | SRC-666 | GUIDANCE | 希腊移民与庇护部文件 265272/25.10.2024，第 I 点（pp1–2）为投资者未成年子女入境与生物信息，第 II 点（p2）为律师出具登记、产权、负担与争议的证明 | https://migration.gov.gr/wp-content/uploads/2025/03/2024.10.25_%CE%91%CE%9B%CE%9B%CE%91%CE%93%CE%95%CE%A3-%CE%93%CE%93_%CE%95%CE%B9%CE%B4%CE%B9%CE%BA%CF%8C%CF%84%CE%B5%CF%81%CE%B1-%CE%98%CE%AD%CE%BC%CE%B1%CF%84%CE%B1-%CE%95%CF%80%CE%B5%CE%BD%CE%B4%CF%85%CF%84%CE%B9%CE%BA%CF%8E%CE%BD-%CE%91%CE%B4%CE%B5%CE%B9%CF%8E%CE%BD-%CE%94%CE%B9%CE%B1%CE%BC%CE%BF%CE%BD%CE%AE%CF%82.pdf | 2024-10-25 | 2026-12-01 | `policy-sources/2024-10-25-gr-migration-investor-evidence-265272.pdf`（sha256 `e8b5639a8bb417543c505bcf60abf64286261def4a4c1342c8c6a6e76a01871d`） | archived |
@@ -3568,6 +3569,14 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 - 可以为本人或未成年子女申请。先要在 AIMA 更新电子邮箱、在平台注册，备好居留证件或护照的资料，按最后生成的参考号付款；签发后下载 PDF。
 - 平台 certidao.aima.gov.pt 从葡萄牙境外打开，只显示 "Acesso permitido apenas em Portugal. The access is only allowed in Portugal."（2026-12-26）。公告没有写这一点。
 - 国籍条例把 AIMA 的合法居留年限证明列为入籍材料：art. 19(2)(c) 为 7 年或 10 年，art. 20-A(3)(f) 无国籍人为 4 年（SRC-820 pp7–8）。旧条例 art. 19(2)(b) 也有这一项，但 art. 37(7)(b) 免申请人提交，由登记处依职权取得（SRC-470 pp34、47）。这一款 2027-01-01 起废止，改由 art. 37(9)：写明查找所需的资料、能以电子方式取得、又没有疑问的才免交（SRC-820 p17）。欧盟公民可以按 art. 25(15) 用居留登记或证明居留权的材料（p12）。
+
+## SRC-859 葡萄牙 · gov.pt 申请葡萄牙国籍
+
+- 年限："Sete anos para pessoas com nacionalidade de um país de língua oficial portuguesa ou de um Estado-Membro da União Europeia"；"Dez anos, para pessoas com outras nacionalidades"。与 SRC-120 Lei 37/81 art. 6(1)(b) 一致；没有写无国籍人的 4 年。
+- 条件：文化、历史与国家象征知识，公民权利义务与政治组织知识，庄严声明，没有因所列罪类被判实刑超过 3 年，不受联合国或欧盟限制措施，生计能力；没有列葡语。页面引用 Lei Orgânica n.º 1/2026。
+- 申请方式：律师或 solicitador 网上递交；本人到柜台或邮寄。
+- 只作为比公报好读的说明，挂在 2026-05-19「新国籍法施行」一条；数字和条件仍以 SRC-120、SRC-820 为准。
+- 正文在页面数据 `__NEXT_DATA__` 里，HTML 里看不到，每周核对比不出变化：存档时标 `dynamic`，每月在浏览器里看一次（versioning.md §2.2）。
 
 ## SRC-853 葡萄牙 · 过期证件的延期（DL 10-A/2020 art. 16）
 

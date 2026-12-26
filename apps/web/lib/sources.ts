@@ -979,6 +979,7 @@ export const sourceUrls: Record<string, string> = {
     'https://www.presidencia.pt/atualidade/toda-a-atualidade/2026/12/presidente-da-republica-promulga-lei-do-orcamento-do-estado-para-2027-e-requer-a-fiscalizacao-sucessiva-de-normas-ao-tribunal-constitucional/',
   'SRC-858':
     'https://aima.gov.pt/pt/noticias/aima-disponibiliza-novo-servico-exclusivamente-online-para-pedidos-de-certidao-de-contagem-do-tempo-de-residencia',
+  'SRC-859': 'https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa',
 };
 
 export { sourcePages } from './source-pages';

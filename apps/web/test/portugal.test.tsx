@@ -1834,8 +1834,7 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 845 ||
         n === 848 ||
         n === 853 ||
-        n === 857 ||
-        n === 858,
+        (n >= 857 && n <= 859),
       id,
     ).toBe(true);
   }
@@ -3152,6 +3151,28 @@ test.each(['zh-CN', 'en'] as const)(
     expect(entry).not.toMatch(/\{\w+\}/);
     expect(entry).toContain('PD-433');
     expect(entry).toContain('SRC-845');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the policy page dates AIMA’s online certificate of residence time (%s)',
+  (locale) => {
+    const html = render(<PortugalPolicyPage />, locale);
+    const entry = html.match(
+      /<li data-policy-change="2026-12-22">[\s\S]*?<\/li>/,
+    )![0];
+    expect(entry).toContain(t('pt.policy.timeCertificateChange', locale));
+    expect(entry).toContain('SRC-858');
+    // The nationality law also links to the government's own account of it.
+    const cited = (date: string) =>
+      portugalPolicy.changelog
+        .find((change) => change.date === date)!
+        .sources.map(({ srcId }) => srcId);
+    expect(cited('2026-12-22')).toEqual(['SRC-858', 'SRC-858']);
+    expect(cited('2026-05-19')).toEqual(['SRC-120', 'SRC-127', 'SRC-859']);
+    expect(html).toContain(
+      'href="https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa"',
+    );
   },
 );
 
