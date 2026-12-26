@@ -302,6 +302,54 @@ describe('the date time alone gives, with nothing else answered', () => {
     ]);
   });
 
+  test('EU long-term status on an EU Blue Card, from the day after the years', () => {
+    const blueCard = {
+      issuedByPortugal: true,
+      staysVerified: true,
+      continuousQualifyingEuFrom: '2023-01-15',
+      continuousPortugueseBlueCardFrom: '2023-01-15',
+      euAbsences: [],
+    };
+    const longTerm = { basis: 'blue-card', blueCard } as const;
+    expect(time(C, { longTerm })).toEqual(['FUTURE', '2028-01-16']);
+  });
+
+  test('time abroad counts alike on a permit and on protection (PD-147)', () => {
+    const dates = (...trips: PtTrip[]) => {
+      const protection = {
+        basis: 'international-protection',
+        qualifyingProtectionGranted: true,
+        protectionContinuityVerified: true,
+        protectionApplicationDate: '2024-03-01',
+      } as const;
+      const request = { permits: twoCards, trips };
+      return [
+        pathway(C, request).timeEarliestDate,
+        pathway(C, { ...request, longTerm: protection }).timeEarliestDate,
+      ];
+    };
+    // Six months to the day of return, which is a day in Portugal, are not
+    // six months away.
+    expect(dates(trip('2025-02-01', '2025-08-01'))).toEqual([
+      '2029-03-02',
+      '2029-03-02',
+    ]);
+    expect(dates(trip('2025-02-01', '2025-08-02'))).toEqual([
+      '2030-08-03',
+      undefined,
+    ]);
+    // 152 days and 151 are 303, the fewest ten months can have; one more is
+    // open.
+    const first = trip('2025-02-01', '2025-07-04');
+    expect(dates(first, trip('2026-02-01', '2026-07-03'))).toEqual([
+      '2029-03-02',
+      '2029-03-02',
+    ]);
+    const [permit, protection] = dates(first, trip('2026-02-01', '2026-07-04'));
+    expect(permit).not.toBe('2029-03-02');
+    expect(protection).toBeUndefined();
+  });
+
   test('before the new law, a minor of age only under it gets no date', () => {
     const request = {
       simulationDate: '2026-04-01',

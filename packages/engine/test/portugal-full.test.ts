@@ -445,7 +445,7 @@ describe('review92-1', () => {
     statuses(C, blue, { C01: 'MET', C03: 'NOT_MET' });
     expect(pathway(C, blue)).toMatchObject({
       status: 'FUTURE',
-      earliestDate: '2026-11-25',
+      earliestDate: '2026-11-26',
     });
     const protection = {
       residence,
@@ -1654,8 +1654,8 @@ describe('C · EU long-term residence', () => {
     const blueCard = {
       issuedByPortugal: true,
       staysVerified: true,
-      continuousQualifyingEuFrom: '2021-11-23',
-      continuousPortugueseBlueCardFrom: '2024-11-23',
+      continuousQualifyingEuFrom: '2021-11-22',
+      continuousPortugueseBlueCardFrom: '2024-11-22',
       euAbsences: [],
     };
     const request = {
@@ -1663,20 +1663,22 @@ describe('C · EU long-term residence', () => {
       longTerm: { ...longTerm, basis: 'blue-card' as const, blueCard },
     };
     statuses(C, request, { C01: 'MET', C03: 'MET' });
-    statuses(
-      C,
-      {
-        ...request,
-        longTerm: {
-          ...request.longTerm,
-          blueCard: {
-            ...blueCard,
-            continuousPortugueseBlueCardFrom: '2024-11-24',
+    // The start day is not counted (Código Civil art. 279, PD-142).
+    for (const late of [
+      { continuousPortugueseBlueCardFrom: '2024-11-23' },
+      { continuousQualifyingEuFrom: '2021-11-23' },
+    ])
+      statuses(
+        C,
+        {
+          ...request,
+          longTerm: {
+            ...request.longTerm,
+            blueCard: { ...blueCard, ...late },
           },
         },
-      },
-      { C03: 'NOT_MET' },
-    );
+        { C03: 'NOT_MET' },
+      );
     statuses(
       C,
       {
@@ -1692,10 +1694,11 @@ describe('C · EU long-term residence', () => {
       ...request,
       longTerm: { ...request.longTerm, blueCard: { ...blueCard, euAbsences } },
     });
-    statuses(C, trips([{ departed: '2022-01-01', returned: '2023-01-01' }]), {
+    // The days you leave and return are days in the EU (PD-147).
+    statuses(C, trips([{ departed: '2022-01-01', returned: '2023-01-02' }]), {
       C03: 'NOT_MET',
     });
-    statuses(C, trips([{ departed: '2022-01-01', returned: '2022-12-31' }]), {
+    statuses(C, trips([{ departed: '2022-01-01', returned: '2023-01-01' }]), {
       C03: 'MET',
     });
     statuses(

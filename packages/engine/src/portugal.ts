@@ -24,7 +24,14 @@ import type {
   PilotResult,
   PilotStatus,
 } from './pilot';
-import { DaySet, sameDayBefore, yearsBefore, yearsFrom } from './portugal-days';
+import {
+  DaySet,
+  daysAbroad,
+  sameDayBefore,
+  timeAbroad,
+  yearsBefore,
+  yearsFrom,
+} from './portugal-days';
 import type { Stretch } from './portugal-days';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
@@ -343,10 +350,7 @@ export function evaluatePortugal(
     ),
   ];
   // Departure and return days count as days in Portugal (PD-146).
-  const tripDays: Stretch[] = req.trips.map((t) => ({
-    from: toDay(t.departed) + 1,
-    to: toDay(t.returned) - 1,
-  }));
+  const tripDays = req.trips.map(daysAbroad);
   const away = daysOf(tripDays);
   /** The first day some trip from `from` on has kept you abroad `months`. */
   // Without `to`, a recorded trip is followed to its return, past the
@@ -1598,23 +1602,15 @@ export function evaluatePortugal(
       // a study card it counts at half, as the card did.
       const maybeFrom = halfCredit(full.or(grace), study.or(studyGrace));
       const single = v.longTermSingleAbsenceMonths.value;
-      /** The trips that reach the single absence limit, and when. */
-      const longTrips = req.trips
-        .map((t, i) => ({
-          reached: toDay(addMonths(t.departed, single)),
-          to: tripDays[i].to,
-        }))
-        .filter(({ reached, to }) => reached <= to);
-      // Trips count up to the day before applying: one still under way is
-      // judged by its length so far.
+      const abroad = timeAbroad(req.trips, single);
+      // Trips count up to the day before applying.
       const absences = (start: number, to: number) => ({
         start,
-        long: longTrips.filter((t) => t.reached <= to && t.to >= start).length,
-        absent: away.count(start, to),
+        ...abroad.within(start, to),
       });
       // A trip entered for later that will reach the single absence limit.
       const breach = dateOf(
-        longTrips
+        abroad.long
           .map(({ reached }) => reached)
           .filter((d) => d >= simDay)
           .sort((a, b) => a - b)[0],

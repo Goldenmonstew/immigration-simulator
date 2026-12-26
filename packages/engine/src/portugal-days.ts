@@ -1,4 +1,5 @@
-import { addMonthsToDay } from './dates';
+import { addMonths, addMonthsToDay, toDay } from './dates';
+import type { PtTrip } from './portugal';
 
 // Portugal's time rules look for the first day on which some years are
 // complete, up to ten years ahead. Asking that of every day with date strings
@@ -89,6 +90,36 @@ export class DaySet {
       ),
     );
   }
+}
+
+/** The days of a trip abroad: you are in Portugal on those you leave and return. */
+export const daysAbroad = ({ departed, returned }: PtTrip): Stretch => ({
+  from: toDay(departed) + 1,
+  to: toDay(returned) - 1,
+});
+
+/**
+ * Time abroad where residence must not be interrupted, whichever title it
+ * rests on (Lei 23/2007 art. 126(4), PD-147). One absence is measured in
+ * calendar months from the day you left, all of them together in days.
+ */
+export function timeAbroad(trips: readonly PtTrip[], singleMonths: number) {
+  const away = new DaySet(trips.map(daysAbroad));
+  /** The trips that reach the single limit, and the day they do. */
+  const long = trips
+    .map((trip) => ({
+      reached: toDay(addMonths(trip.departed, singleMonths)),
+      to: daysAbroad(trip).to,
+    }))
+    .filter(({ reached, to }) => reached <= to);
+  return {
+    long,
+    /** A trip still under way on `to` is judged by its length so far. */
+    within: (from: number, to: number) => ({
+      long: long.filter((t) => t.reached <= to && t.to >= from).length,
+      absent: away.count(from, to),
+    }),
+  };
 }
 
 const addYears = (day: number, n: number) => addMonthsToDay(day, n * 12);
