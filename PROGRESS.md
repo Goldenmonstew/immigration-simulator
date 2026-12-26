@@ -3425,3 +3425,4 @@
 | 4415 | 葡萄牙入籍有离境、年限还没满时，路径状态由“未满足”改为“待确认”：与没有离境时一样，还没到的时间项不计入路径状态，离境怎么算待登记机关认定（PD-144）。`PT-A02` 自己的状态与说明不变；其他条件有不满足的仍是“未满足” | `packages/engine/src/portugal-full-common.ts`、`packages/engine/test/portugal-time.test.ts` |
 | 4416 | 葡萄牙许可已被注销时不给续期窗口：答了居留许可已被取消，或主管机关已认定注销，`PT-GOLDEN-VISA` 与 `PT-TEMPORARY-RENEWAL` 都没有 `renewalWindow`。检查项与状态不变 | `packages/engine/src/portugal-full-{common,types}.ts`、`packages/engine/test/portugal-time.test.ts` |
 | 4417 | 葡萄牙许可到期日填 `9999-12-31`（当“无期限”填）时不再出错：`ptRenewedLate` 先排除还没到期的卡，后面有更新的卡时不再抛 `RangeError`；黄金签证与一般续期把推算不到的到期日（评估日起 20 年以后，与 `cardToRenew` 同一界线）当作没有填，黄金签证不再抛错，两条路径都不再给出公元 9999 年的续期日期；逐日核对离境只数到推算范围为止，不再数到那一年 | `packages/engine/src/portugal.ts`、`portugal-full-{common,residence}.ts`、`packages/engine/test/portugal-time.test.ts` |
+| 4418 | 葡萄牙只看时间的日期补几处断言：以后才递交的入籍申请不填确定日期；还没生效的黄金签证按续期办理时没有窗口；只答了其他居留题时不出现 `PT-C01-TITLE`；结婚满 3 年与国际保护满 5 年的等待也给日期 | `packages/engine/test/portugal-time.test.ts` |
