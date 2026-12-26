@@ -7,7 +7,6 @@ import {
   type CountryPathway,
   type PtFullRequest,
 } from '@uk-immigration/engine';
-import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import Home from '../app/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
 import PortugalPage from '../app/portugal/page';
@@ -1686,7 +1685,9 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 844 ||
         n === 845 ||
         n === 848 ||
-        n === 853,
+        n === 853 ||
+        n === 857 ||
+        n === 858,
       id,
     ).toBe(true);
   }
@@ -2948,12 +2949,12 @@ test.each(['zh-CN', 'en'] as const)(
       /<li data-policy-change="2026-11-24">[\s\S]*?<\/li>/,
     )![0];
     expect(entry).toContain(t('pt.policy.ariApprovedChange', locale));
-    // As of the date the rules were last checked, not for good (task 273).
-    expect(entry).toContain(
+    // Signed, and not published by the day the gazette was last read.
+    const status =
       locale === 'en'
-        ? `By ${portugalFull2026_11.asOf} the President had not signed it`
-        : `截至 ${portugalFull2026_11.asOf}，总统还没有签署`,
-    );
+        ? 'The President announced on 2026-12-23 the decision to sign it, but it had not been published in the official gazette by 2026-12-26'
+        : '总统 2026-12-23 宣布签署，截至 2026-12-26 还没有在公报公布';
+    expect(entry).toContain(status);
     expect(entry).toContain('vocacionados para a capitalização de empresas');
     for (const figure of [
       '2027-05-01',
@@ -2981,7 +2982,7 @@ test.each(['zh-CN', 'en'] as const)(
       locale,
     );
     expect(hint).toContain('2027-05-01');
-    expect(hint).toContain(portugalFull2026_11.asOf);
+    expect(hint).toContain(status);
     expect(hint).toContain('EUR 250,000');
     expect(hint).toContain('70%');
     expect(hint).not.toMatch(/\{ari\w+\}/);

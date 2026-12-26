@@ -95,7 +95,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 爱尔兰 | 就业许可最低报酬（SRC-393、394、829，PD-328） | 每次调整发一份新条例；现行数额只确认到 2027-01-31 | 就业部的[许可更新页](https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/latest-updates/)和 MAR 总览；没有新规定就把 `iePermitPayConfirmedThrough` 往后移 | 2027-02-01 之前；之后每月 |
 | 葡萄牙 | PGDL 没有收录的部令和法令（SRC-473、477、479、480、489、490、546）；国籍法、国籍条例、外国人法在 PGDL 收录前的新修订 | diariodarepublica.pt 靠 JavaScript 显示，PGDL 又比公报晚 | 浏览器打开 diariodarepublica.pt 上该法规的页面，看后续修改 | 每月 |
 | 葡萄牙 | 下一年最低工资（SRC-474） | 每年一份新法令 | 同上 | 每年 12 月 |
-| 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 议会已通过，等总统签署和公布 | files.diariodarepublica.pt 第一系列各期目录；总统府网站的签署公告 | 公布前每周；公布后改为现行法 |
+| 葡萄牙 | 2027 年预算法的投资居留 ARI 条款（SRC-844，PD-584） | 总统 2026-12-23 已宣布签署（SRC-857），等公报公布 | files.diariodarepublica.pt 第一系列各期及副刊的目录 | 公布前每周；公布后改为现行法 |
 | 美国 | HHS 贫困线（SRC-304） | 每年 1 月一份新公告 | Federal Register 按 "Annual Update of the HHS Poverty Guidelines" 检索：刊出后加新一年的表，按刊出日延 `poverty.i864Through`（I-864 从刊出日之后第二个月的第一天起换表），减免按生效日换表；还没刊出时，把 `poverty.feeReliefThrough` 移到核对那天（PD-260、PD-276） | 每年 1 月，刊出前每周 |
 | 美国 | EB-5 投资额（PD-264） | 2027-01-01 起调整，数额另在 Federal Register 公布；USCIS 页有快照，更新时每周核对会报 | Federal Register 检索 "EB-5"；[USCIS EB-5 页](https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification) | 公布前每月 |
 | 美国 | CDC 埃博拉入境暂停命令（SRC-835） | 每次 30 天，续期是一份新命令；命令页有快照，更新时每周核对会报 | [CDC 命令页](https://www.cdc.gov/port-health/legal-authorities/evdorder.html)：有新命令就改 `cdcEntryOrder` 的起止日，不再续期就删掉提示（PD-685） | 每月；这一期到 2027-01-09 |

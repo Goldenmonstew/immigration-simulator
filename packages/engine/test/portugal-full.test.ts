@@ -2152,9 +2152,9 @@ describe('D · investment residence', () => {
     const told = condition(D, 'D06B', request('2026-11-24', research));
     expect(told.status).toBe('NOT_MET');
     expect(told.explanation).toContain('not in force');
-    // Said as of the date the rules were last checked (task 273).
+    // Signed, and not published by the day the gazette was last read.
     expect(told.explanation).toContain(
-      `published by ${portugalFull2026_11.asOf}`,
+      'the President announced on 2026-12-23 the decision to sign it, but it had not been published in the official gazette by 2026-12-26',
     );
     expect(
       condition(
@@ -2166,7 +2166,9 @@ describe('D · investment residence', () => {
     expect(told.explanation).toContain('filed after 2027-05-01');
     expect(told.explanation).toContain('EUR 250000');
     expect(told.explanation).toContain('EUR 200000');
-    expect(told.sources.map(({ srcId }) => srcId)).toContain('SRC-844');
+    expect(told.sources.map(({ srcId }) => srcId)).toEqual(
+      expect.arrayContaining(['SRC-844', 'SRC-857']),
+    );
     // The new option for social facilities is not on the questionnaire yet.
     const none = condition(D, 'D06', request('2026-12-22'));
     expect(none.status).toBe('UNKNOWN');

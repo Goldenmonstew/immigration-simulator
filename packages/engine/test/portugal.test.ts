@@ -1274,10 +1274,10 @@ describe('the time after a card ended', () => {
       ).summary;
     const special = [card('2021-01-01', '2024-03-01'), card('2025-06-01')];
     expect(text('zh-CN', 'PT-PERMANENT', ...special)).toBe(
-      '模拟日可能已经持临时居留许可满 5 年，要看居留卡到期后的时间算不算。AIMA 承认在 2020-02-22 至 2025-06-30 到期的居留卡，居留权保持到 2026-04-15，但没有说这段时间算不算永久居留要求的持有年限（PD-145）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2030-06-02。',
+      '模拟日可能已经持临时居留许可满 5 年，要看居留卡到期后的时间算不算。AIMA 承认在 2020-02-22 至 2025-06-30 到期的居留卡，居留权保持到 2026-04-15，但没有说这段时间算不算永久居留要求的持有年限（PD-145）。AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。不算的话，最早是 2030-06-02。',
     );
     expect(text('en', 'PT-PERMANENT', ...special)).toBe(
-      'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts. AIMA says the right of residence lasts until 2026-04-15 for cards that ended between 2020-02-22 and 2025-06-30, but not whether that time counts toward the years permanent residence requires (PD-145). Any AIMA office (Loja AIMA) can issue a certificate (certidão de contagem de tempo) showing the time it counts. If it does not count, the earliest date is 2030-06-02.',
+      'You may already have held temporary residence for 5 years on the simulation date, depending on whether the time after a card ended counts. AIMA says the right of residence lasts until 2026-04-15 for cards that ended between 2020-02-22 and 2025-06-30, but not whether that time counts toward the years permanent residence requires (PD-145). AIMA’s certificate (certidão de contagem do tempo de residência) shows the time it counts; it can only be requested online, from within Portugal, at certidao.aima.gov.pt. If it does not count, the earliest date is 2030-06-02.',
     );
     // Six months for a card that ended later; nationality also counts the
     // visa here.
@@ -1289,7 +1289,7 @@ describe('the time after a card ended', () => {
         card('2020-03-01', '2026-10-01'),
       ),
     ).toBe(
-      '模拟日可能已经有 7 年合法居留，要看居留卡到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认居留卡到期后 6 个月内居留权还在，但没有说这段时间算不算入籍要求的合法居留（PD-145）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，现在还不满足。',
+      '模拟日可能已经有 7 年合法居留，要看居留卡到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认居留卡到期后 6 个月内居留权还在，但没有说这段时间算不算入籍要求的合法居留（PD-145）。AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。不算的话，现在还不满足。',
     );
   });
 });
@@ -1599,7 +1599,7 @@ describe('the time after a residence visa ended', () => {
     expect(ended('2020-02-22')).toMatchObject({
       status: 'UNKNOWN',
       summary:
-        '模拟日可能已经有 7 年合法居留，要看签证到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认在 2020-02-22 及以后到期的签证，有效到 2025-06-30，但没有说这段时间算不算入籍要求的合法居留（PD-140）。可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。不算的话，最早是 2027-12-02。',
+        '模拟日可能已经有 7 年合法居留，要看签证到期后的时间算不算（另外计入居留签证期间，PD-140）。AIMA 承认在 2020-02-22 及以后到期的签证，有效到 2025-06-30，但没有说这段时间算不算入籍要求的合法居留（PD-140）。AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。不算的话，最早是 2027-12-02。',
     });
   });
 

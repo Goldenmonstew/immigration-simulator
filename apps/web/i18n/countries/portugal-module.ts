@@ -361,7 +361,7 @@ export const zhCN = {
     'Lei 56/2023 取消资本转移和购置房产等投资方式，新申请只能选择保留的投资方式；此前的申请与许可按过渡规定处理。',
   'pt.policy.ariApprovedChange': '投资居留 ARI 新条件：议会已通过，还不是法律',
   'pt.policy.ariApprovedSummary':
-    '2027 年预算法（Decreto da Assembleia da República n.º 124/XVII）要修改 ARI 的投资条件，只用于 {ariFiledAfter} 之后递交的申请。截至 {ariCheckedOn}，总统还没有签署，也没有在公报公布，现行条件不变。要改的有：科研由 EUR {researchNow} 降到 EUR {researchThen}，低密度地区 EUR {researchThenLow}；文化仍为 EUR {cultureEur}，也可以投给有公益资格（utilidade pública）的私人协会；基金仍为 EUR {fundEur}，须用于企业资本化（vocacionados para a capitalização de empresas），投向葡萄牙公司的比例由 {fundShareNow} 提到 {fundShareThen}，并且须以增资或准资本方式投入；新增社会设施 EUR {socialEur}，没有低密度减免。此日之后递交、按新旧条件结论不同的，结果显示待确认。',
+    '2027 年预算法（Decreto da Assembleia da República n.º 124/XVII）要修改 ARI 的投资条件，只用于 {ariFiledAfter} 之后递交的申请。总统 {ariSignedOn} 宣布签署，截至 {ariCheckedOn} 还没有在公报公布，现行条件不变。要改的有：科研由 EUR {researchNow} 降到 EUR {researchThen}，低密度地区 EUR {researchThenLow}；文化仍为 EUR {cultureEur}，也可以投给有公益资格（utilidade pública）的私人协会；基金仍为 EUR {fundEur}，须用于企业资本化（vocacionados para a capitalização de empresas），投向葡萄牙公司的比例由 {fundShareNow} 提到 {fundShareThen}，并且须以增资或准资本方式投入；新增社会设施 EUR {socialEur}，没有低密度减免。此日之后递交、按新旧条件结论不同的，结果显示待确认。',
   'pt.policy.blueCardChange': '欧盟蓝卡新规',
   'pt.policy.blueCardSummary':
     'Lei 53/2023 转化新版欧盟蓝卡指令，蓝卡持有人取得欧盟长期居民身份时可合并计算在其他成员国的居留。',
@@ -415,7 +415,9 @@ export const zhCN = {
   'pt.param.minimumTransfer': '最低转资额',
   'pt.param.fundMaturity': '投资时基金剩余期限（年，至少）',
   'pt.param.fundPortugalShare': '投向葡萄牙注册公司的比例（至少）',
-  'pt.param.approvedOn': '议会通过日（签署公布前不是现行法律）',
+  'pt.param.approvedOn': '议会通过日（公布前不是现行法律）',
+  'pt.param.signingAnnouncedOn': '总统宣布签署日',
+  'pt.param.gazetteCheckedOn': '截至此日还没有在公报公布',
   'pt.param.filedAfter': '用于此日之后递交的申请',
   'pt.param.researchMinimum': '科研最低投资额',
   'pt.param.fundIncreaseShare':
@@ -506,7 +508,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.policy.ariApprovedChange':
     'New ARI conditions passed by parliament, not yet law',
   'pt.policy.ariApprovedSummary':
-    'The State Budget for 2027 (Decreto da Assembleia da República n.º 124/XVII) would change the ARI investment options, only for applications filed after {ariFiledAfter}. By {ariCheckedOn} the President had not signed it and it had not been published, so the present conditions stand. It would lower research from EUR {researchNow} to EUR {researchThen}, or EUR {researchThenLow} in low-density areas; keep culture at EUR {cultureEur} and also accept private associations with public-utility status; keep funds at EUR {fundEur}, but only funds set up to capitalise companies (vocacionados para a capitalização de empresas), and raise the share invested in Portuguese companies from {fundShareNow} to {fundShareThen}, as new capital or quasi-capital; and add social facilities at EUR {socialEur}, with no low-density reduction. For applications filed after that date, results that the two sets of conditions would decide differently are shown as to be confirmed.',
+    'The State Budget for 2027 (Decreto da Assembleia da República n.º 124/XVII) would change the ARI investment options, only for applications filed after {ariFiledAfter}. The President announced on {ariSignedOn} the decision to sign it, but it had not been published in the official gazette by {ariCheckedOn}, so the present conditions stand. It would lower research from EUR {researchNow} to EUR {researchThen}, or EUR {researchThenLow} in low-density areas; keep culture at EUR {cultureEur} and also accept private associations with public-utility status; keep funds at EUR {fundEur}, but only funds set up to capitalise companies (vocacionados para a capitalização de empresas), and raise the share invested in Portuguese companies from {fundShareNow} to {fundShareThen}, as new capital or quasi-capital; and add social facilities at EUR {socialEur}, with no low-density reduction. For applications filed after that date, results that the two sets of conditions would decide differently are shown as to be confirmed.',
   'pt.policy.blueCardChange': 'New EU Blue Card rules',
   'pt.policy.blueCardSummary':
     'Lei 53/2023 transposes the revised EU Blue Card directive. Blue Card holders applying for EU long-term resident status can count residence in other Member States.',
@@ -571,8 +573,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Remaining fund maturity at investment (years, at least)',
   'pt.param.fundPortugalShare':
     'Share invested in Portuguese-registered companies (at least)',
-  'pt.param.approvedOn':
-    'Passed by parliament on (not law until signed and published)',
+  'pt.param.approvedOn': 'Passed by parliament on (not law until published)',
+  'pt.param.signingAnnouncedOn': 'Signing announced by the President on',
+  'pt.param.gazetteCheckedOn': 'Not published in the official gazette by',
   'pt.param.filedAfter': 'For applications filed after',
   'pt.param.researchMinimum': 'Minimum research investment',
   'pt.param.fundIncreaseShare':

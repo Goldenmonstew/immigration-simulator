@@ -1,6 +1,7 @@
 import {
   portugal2026_11 as pt,
   portugalFull2026_11,
+  portugalTimeCertificateSources,
 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addMonths, addYears, daysBetween } from './dates';
@@ -151,12 +152,6 @@ const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
 const earlier = (a: IsoDate, b: IsoDate) => (a < b ? a : b);
 /** English count: "1 trip", "3 trips". */
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-// AIMA's certificate shows the time it counts, for nationality and others.
-const certificate: SourceRef = {
-  srcId: 'SRC-848',
-  locator: 'Títulos de Residência, pergunta 7, p3',
-};
 
 // Cards that ended in this range keep the right of residence for longer.
 const { expiredFrom, expiredUntil } = expiredPermitRenewal.value;
@@ -463,7 +458,7 @@ export function evaluatePortugal(
     grounds.length
       ? [
           ...new Set(grounds.flatMap((ground) => accepted[ground].sources)),
-          certificate,
+          ...portugalTimeCertificateSources,
         ]
       : [];
   /** An uncertain reading that counts time after a card or visa ended. */
@@ -512,8 +507,8 @@ export function evaluatePortugal(
         `AIMA says ${facts.map(({ text }) => text).join(' and that ')}, but not whether that time counts toward ${counts} (${pds.join(', ')}).`,
       ),
       L(
-        '可以在 AIMA 办事处（Loja AIMA）申请居留年限证明（certidão de contagem de tempo），上面写有 AIMA 算的年数。',
-        'Any AIMA office (Loja AIMA) can issue a certificate (certidão de contagem de tempo) showing the time it counts.',
+        'AIMA 的居留年限证明（certidão de contagem do tempo de residência）上写有它算的年数，只能在葡萄牙境内上网申请：certidao.aima.gov.pt。',
+        'AIMA’s certificate (certidão de contagem do tempo de residência) shows the time it counts; it can only be requested online, from within Portugal, at certidao.aima.gov.pt.',
       ),
       otherwise,
     );
