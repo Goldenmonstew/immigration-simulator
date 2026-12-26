@@ -2641,9 +2641,9 @@ describe('a lapsed card whose renewal is still being decided', () => {
   );
 
   test.each(['filedOn', 'paymentProofIssuedOn'] as const)(
-    '%s within the renewal period shows as well that it is under way',
+    '%s shows as well that the renewal is under way',
     (key) => {
-      // The card ends on 2026-06-01: from 2026-03-03 to 2026-05-02.
+      // As for a receipt, from the start of the card to the simulation date.
       const request = (date?: string) =>
         at('2026-12-18', {
           permits: card('2026-06-01'),
@@ -2652,9 +2652,9 @@ describe('a lapsed card whose renewal is still being decided', () => {
       for (const [path, rule] of years) {
         const status = (date?: string) =>
           condition(path, rule, request(date)).status;
-        for (const date of ['2026-03-03', '2026-05-02'])
+        for (const date of ['2018-01-01', '2026-05-02', '2026-12-18'])
           expect(status(date), rule).toBe('UNKNOWN');
-        for (const date of [undefined, '2026-03-02', '2026-05-03'])
+        for (const date of [undefined, '2017-12-31', '2026-12-19'])
           expect(status(date), rule).toBe('NOT_MET');
       }
       expect(condition('PT-PERMANENT', 'B01', request('2026-05-02'))).toEqual(
