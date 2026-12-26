@@ -8,6 +8,10 @@ export const ptConditionTitles = {
   ],
   'PT-A01': ['成年', 'Adult status'],
   'PT-A02': ['合法居留时间', 'Qualifying legal residence'],
+  'PT-A02-TITLE': [
+    '许可有效性与注销',
+    'Validity and cancellation of the title',
+  ],
   'PT-A02-CURRENT-ALTERNATIVE': [
     '按现行法重新递交的居留时间（备选）',
     'Residence time for a new application under the current law (alternative)',

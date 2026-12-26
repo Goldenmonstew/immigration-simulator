@@ -604,6 +604,52 @@ test('EU long-term status needs a title that has not been cancelled', () => {
   expect(title({ trips, residence })).toBeUndefined();
 });
 
+test('nationality needs a permit that has not been cancelled', () => {
+  const title = (request: Partial<PtFullRequest>) =>
+    check(A, 'PT-A02-TITLE', { permits: twoCards, ...request });
+  const finding = (statusCancellation: 'clear' | 'barred' | 'pending') => ({
+    residence: { statusCancellation },
+  });
+  const cancelled = { renewal: { residencePermitCancelled: true } };
+  expect(title(finding('clear'))?.status).toBe('MET');
+  for (const request of [finding('barred'), cancelled]) {
+    expect(title(request)?.status).toBe('NOT_MET');
+    expect(title({ ...request, route: 'stateless' })?.status).toBe('NOT_MET');
+    expect(pathway(A, { permits: twoCards, ...request })).toMatchObject({
+      status: 'NOT_MET',
+      timeEarliestDate: '2034-03-02',
+    });
+  }
+  expect(title(finding('pending'))).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-146'],
+  });
+  // Only once an answer raises it, and only for an application under the
+  // current law that rests on a permit.
+  expect(title({})).toBeUndefined();
+  expect(
+    title({ renewal: { residencePermitCancelled: false } }),
+  ).toBeUndefined();
+  for (const request of [
+    { route: 'eu' },
+    { route: 'eea' },
+    { pendingApplication: '2026-10-01' },
+    { simulationDate: '2026-04-01' },
+  ] as const)
+    expect(
+      title({ ...finding('barred'), ...request }),
+      JSON.stringify(request),
+    ).toBeUndefined();
+  // A minor still waits for adulthood, the check before it.
+  expect(
+    time(A, {
+      permits: [card('temporary', '2016-01-01', '2028-12-31')],
+      birthDate: '2010-05-01',
+      ...finding('clear'),
+    }),
+  ).toEqual(['FUTURE', '2028-05-01']);
+});
+
 test('either answer that the permit was cancelled counts wherever it is held', () => {
   const ordinary = [card('temporary', '2024-03-01', '2027-02-28')];
   const statuses = (request: Partial<PtFullRequest>) => [

@@ -97,6 +97,14 @@ export const portugalRules: RuleMeta[] = [
     ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
   ),
   rule(
+    'PT-A02-TITLE',
+    [
+      src('SRC-120', 'arts. 6(1)(b), (3), 15(1), pp2–3, 14'),
+      src('SRC-123', 'art. 85(1)–(2), p69'),
+    ],
+    ['PD-146'],
+  ),
+  rule(
     'PT-A02-CURRENT-ALTERNATIVE',
     [
       src('SRC-120', 'art. 6 n.º 1 b) (p2), n.º 3 (p3)'),

@@ -1276,6 +1276,19 @@ test('either answer that the permit was cancelled ends the window and bars the d
   expect(checkOf(renewing, 'PT-TEMPORARY-RENEWAL', 'PT-E01')?.status).toBe(
     'NOT_MET',
   );
+  // Nationality rests on the same permit, where a pathway beside it asks.
+  expect(
+    datesOf(
+      filled(
+        [...naturalisation, 'PT-PERMANENT'],
+        ...history(twoCards),
+        set('pt-residence-statusCancellation', 'barred'),
+      ),
+      'PT-NATURALISATION',
+    ),
+  ).toMatchObject([
+    { date: '2034-03-02', writeBack: false, blockedBy: ['PT-A02-TITLE'] },
+  ]);
 });
 
 test('a card entered as ending 9999-12-31, for no end, is read beside a newer one', () => {

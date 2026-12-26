@@ -1501,6 +1501,7 @@ const branches: PtFullRequest[] = [
     route: 'other',
     permits: [{ kind: 'temporary', from: '2015-10-01', to: '2027-01-22' }],
     trips: [],
+    residence: { statusCancellation: 'pending' },
     investment: { investment: { kind: 'company' } },
   },
   {
@@ -1796,7 +1797,7 @@ test('the policy page lists exactly the sources and pending details the engine c
       ]),
     ),
   );
-  expect(cited.size).toBe(114);
+  expect(cited.size).toBe(115);
 
   // Only Portuguese sources appear, and each has an archived address.
   const used = new Set(

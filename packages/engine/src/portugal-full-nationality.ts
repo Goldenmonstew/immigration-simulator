@@ -8,6 +8,7 @@ import {
   householdReference,
   nationalityLaw,
   p,
+  permitCancelled,
   ptAmendedNationalityRegulation,
   reviewed,
   src,
@@ -593,7 +594,7 @@ export function naturalisation(
   ctx: PtFullContext,
   pilot: PtPathway,
 ): CountryPathway {
-  const { req, at, L, check, pathway, pilotChecks } = ctx;
+  const { req, at, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const law = nationalityLaw(at, req.pendingApplication);
   const filing =
     req.pendingApplication && req.pendingApplication <= at
@@ -724,6 +725,20 @@ export function naturalisation(
     `自 ${p.statelessProcedureFrom.value} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（art. 3、art. 13(1)）；以其他方式取得的认定能否用于入籍待确认。`,
     `From ${p.statelessProcedureFrom.value} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (art. 3, art. 13(1)); whether a recognition made otherwise is accepted for nationality is to be confirmed.`,
   );
+  // Legal residence is held on a permit under the foreigners law, which a
+  // cancellation ends; EU citizens hold theirs without one.
+  const permitHeld =
+    (req.residence?.statusCancellation || permitCancelled(req)) &&
+    !req.pendingApplication &&
+    req.route !== 'eu' &&
+    req.route !== 'eea'
+      ? [
+          titleCheck('A02-TITLE', [
+            newLaw('arts. 6(1)(b), (3), 15(1), pp2–3, 14'),
+            src('SRC-123', 'art. 85(1)–(2), p69'),
+          ]),
+        ]
+      : [];
   const threshold = L(
     `法律筛查符合指定罪类的终局实刑超过 ${p.nationalityPrisonYears.value} 年；达到门槛仍可进入反驳推定程序。`,
     `The law screens for final, effective imprisonment exceeding ${p.nationalityPrisonYears.value} years for specified offences. The presumption can be challenged.`,
@@ -847,6 +862,7 @@ export function naturalisation(
                 ...p.adulthood.sources,
               ]),
             ]),
+        ...permitHeld,
         ...(statelessMinor
           ? []
           : knowledgeChecks(ctx, amended, portugueseNational)),
