@@ -1,4 +1,5 @@
 import { usePathname } from 'next/navigation';
+import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
@@ -23,7 +24,6 @@ import { firstSentence, gapRules } from '../lib/gap-summary';
 import { readPageResult } from '../lib/page-result';
 import {
   activePortugalAnswers,
-  clearHiddenPortugalAnswers,
   portugalStepList,
   type PortugalDraft,
 } from '../lib/portugal-draft';
@@ -33,6 +33,7 @@ import {
   ptPathwayByTarget,
   type PortugalField,
 } from '../lib/portugal-fields';
+import { portugalMachine } from '../lib/portugal-machine';
 import { portugalModule as pt } from '../lib/portugal-module';
 import { portugalPolicy } from '../lib/portugal-policy';
 import { decodeDraft, encodeDraft, linkedResultDraft } from '../lib/share';
@@ -63,6 +64,16 @@ const step = (draft: PortugalDraft, errors = pt.validateStep(draft)) =>
   );
 const pathway = (draft: PortugalDraft, id: string, locale = 'zh-CN' as const) =>
   pt.run(draft, locale).columns[0].pathways.find((item) => item.id === id)!;
+// An answer given on the questionnaire page.
+const edit = (draft: PortugalDraft, id: string, value: string | null) => {
+  const next = portugalMachine.applyEdit(
+    draft,
+    { type: 'set', id, value },
+    draft.simulationDate,
+  );
+  expect(next, id).not.toBe(draft);
+  return next;
+};
 
 // Evidence that meets the common residence requirements (engine fixture).
 const residence: PortugalDraft['residence'] = {
@@ -390,9 +401,142 @@ test('the questionnaire renders the fields the end-to-end flow uses', () => {
   ])
     expect(partner).toContain(`id="${id}"`);
   expect(partner).not.toContain('id="pt-partner-courtRecognition"');
-  // A section with an error opens so the field can take focus.
+  // A section with an error opens so the field can take focus, and stays open
+  // for a question another answer has hidden since the check.
   const missing = step({ ...draft, step: 5, targets: ['investment'] });
   expect(missing).toMatch(/<details open="" [^>]*><summary>手续与申请人/);
+  const hidden = 'pt-nationality-statelessRecognitionBasis';
+  const kept = step({ ...draft, step: 2 }, { [hidden]: 'pt.form.required' });
+  expect(kept).not.toContain(`id="${hidden}"`);
+  expect(kept.match(/<details open="" [^>]*><summary>[^<]*/g)).toEqual([
+    expect.stringMatching(/国籍与出生地$/),
+  ]);
+  // The routes' error shows only until one is chosen.
+  const routes = (targets: PortugalDraft['targets']) =>
+    step(
+      { ...draft, step: 0, targets },
+      { 'pt-targets': 'pt.form.routeError' },
+    );
+  expect(routes([])).toMatch(/id="pt-targets-error"[^>]*>请至少选择一条路径。/);
+  expect(routes(['partner'])).not.toContain('pt-targets-error');
+});
+
+// Each kind of control on the page, used as the browser would. The shell
+// merges the page's patch into the draft.
+test('the page’s controls write their answers back, also when one is cleared at the draft root', () => {
+  type Props = Record<string, unknown> & { children?: ReactNode };
+  const text = (node: ReactNode): string =>
+    Array.isArray(node) ? node.map(text).join('') : String(node ?? '');
+  // The draft after using the control with this id, or the button with this
+  // text inside the element with this id.
+  function use(draft: PortugalDraft, target: string, change: object | string) {
+    let next: PortugalDraft | undefined;
+    const update = (patch: Partial<PortugalDraft>) => {
+      next = { ...draft, ...patch, completed: false };
+    };
+    const visit = (node: ReactNode, inside: boolean): void => {
+      if (Array.isArray(node)) node.forEach((item) => visit(item, inside));
+      if (next || !isValidElement<Props>(node)) return;
+      const { type, props } = node;
+      if (typeof type === 'function')
+        return visit((type as (props: Props) => ReactNode)(props), inside);
+      const here = inside || props.id === target;
+      if (typeof change === 'string') {
+        if (here && type === 'button' && text(props.children) === change)
+          (props.onClick as () => void)();
+      } else if (props.id === target)
+        (props.onChange as (event: object) => void)({ target: change });
+      visit(props.children, here);
+    };
+    // The components read the language from their context.
+    function Probe() {
+      visit(
+        PortugalSimulatePage().props.children({ draft, errors: {}, update }),
+        false,
+      );
+      return null;
+    }
+    render(<Probe />);
+    expect(next, target).toBeDefined();
+    return JSON.parse(JSON.stringify(next)) as PortugalDraft;
+  }
+  const draft = {
+    ...partnerDraft(['naturalisation', 'partner']),
+    completed: false,
+  };
+  const at = (step: number, patch: Partial<PortugalDraft> = {}) => ({
+    ...draft,
+    ...patch,
+    step,
+  });
+
+  // The routes keep the questionnaire's order.
+  const box = 'pt-target-permanent';
+  expect(use(at(0), box, { checked: true }).targets).toEqual([
+    'naturalisation',
+    'permanent',
+    'partner',
+  ]);
+  expect(use(at(0), 'pt-target-partner', { checked: false }).targets).toEqual([
+    'naturalisation',
+  ]);
+  // Dates and choices, and answers cleared at the draft root.
+  const born = use(at(0), 'pt-birthDate', { value: '1990-05-01' });
+  expect(born).toEqual({ ...at(0), birthDate: '1990-05-01' });
+  expect(use(born, 'pt-birthDate', { value: '' })).toEqual(at(0));
+  expect(use(at(0), 'pt-simulationDate', { value: '' })).toEqual({
+    ...at(0),
+    simulationDate: '',
+  });
+  const emancipated = at(2, {
+    emancipation: 'recognized',
+    emancipationFrom: '2008-01-01',
+  });
+  expect(use(emancipated, 'pt-emancipation', { value: 'none' })).toEqual(
+    at(2, { emancipation: 'none' }),
+  );
+  // Yes or no.
+  const accepted = 'pt-nationality-cultureAccepted';
+  for (const [value, cultureAccepted] of [
+    ['yes', true],
+    ['no', false],
+    ['', undefined],
+  ] as const)
+    expect(use(at(2), accepted, { value }).nationality.cultureAccepted).toBe(
+      cultureAccepted,
+    );
+  // A number, and a percentage kept as a share.
+  const investment = at(5, {
+    targets: ['investment'],
+    investment: { operation: 'grant', investment: { kind: 'fund' } },
+  });
+  const fund = 'pt-investment-investment';
+  expect(
+    use(investment, `${fund}-eur`, { value: '500000.5' }).investment.investment,
+  ).toEqual({ kind: 'fund', eur: 500000.5 });
+  const share = use(investment, `${fund}-portugalShare`, { value: '60' });
+  expect(share.investment.investment).toEqual({
+    kind: 'fund',
+    portugalShare: 0.6,
+  });
+  expect(
+    use(share, `${fund}-portugalShare`, { value: '' }).investment.investment,
+  ).toEqual({ kind: 'fund' });
+  // Rows: added and removed, none confirmed and taken back.
+  const list = (trips: PortugalDraft['trips'], button: string) =>
+    use(at(1, { trips }), 'pt-trips', button).trips;
+  const add = `${t('pt.form.add')} · ${t('pt.field.trips')}`;
+  expect(list(undefined, t('pt.form.noRecords'))).toEqual([]);
+  expect(list([], t('pt.form.resetRecords'))).toBeUndefined();
+  expect(list([], add)).toEqual([{}]);
+  const trip = { departed: '2025-01-10', returned: '2025-02-10' };
+  expect(list([trip], add)).toEqual([trip, {}]);
+  expect(list([trip], t('form.remove'))).toBeUndefined();
+  expect(
+    use(at(1, { trips: [trip] }), 'pt-trips-0-returned', {
+      value: '2025-03-01',
+    }).trips,
+  ).toEqual([{ ...trip, returned: '2025-03-01' }]);
 });
 
 test('drafts round-trip in their country envelope and reject other countries', () => {
@@ -794,7 +938,7 @@ test('a changed answer clears the sub-answers it hides and empty groups are not 
     }).nationality.language,
   ).toBeUndefined();
 
-  const cleared = clearHiddenPortugalAnswers({
+  const stale: PortugalDraft = {
     ...ari,
     targets: ['naturalisation', 'investment'],
     investment: {
@@ -819,7 +963,8 @@ test('a changed answer clears the sub-answers it hides and empty groups are not 
         ],
       },
     },
-  });
+  };
+  const cleared = edit(stale, 'pt-birthDate', '1990-01-01');
   expect(cleared.investment).toEqual({
     operation: 'renew',
     holder: 'investor',
@@ -833,7 +978,9 @@ test('a changed answer clears the sub-answers it hides and empty groups are not 
   ]);
   // Answers for a route the user left stay for when it is chosen again.
   const left = { ...ari, targets: ['permanent'] as PortugalDraft['targets'] };
-  expect(clearHiddenPortugalAnswers(left).investment).toBe(left.investment);
+  expect(edit(left, 'pt-birthDate', '1990-01-01').investment).toBe(
+    left.investment,
+  );
 });
 
 // review102-1 problem 3: a renewal filed after the simulation date has not
@@ -1977,10 +2124,10 @@ test.each([
     const status = (draft: PortugalDraft) =>
       checks(draft).find((check) => check.id === id);
     const moveDate = (draft: PortugalDraft, nextDate: string) =>
-      clearHiddenPortugalAnswers(
-        filedOn
-          ? { ...draft, renewal: { ...draft.renewal, filedOn: nextDate } }
-          : { ...draft, simulationDate: nextDate },
+      edit(
+        draft,
+        filedOn ? 'pt-renewal-filedOn' : 'pt-simulationDate',
+        nextDate,
       );
     const moved = moveDate(filled, '2026-11-22');
     const before = new Map<string, string>();
@@ -1988,9 +2135,7 @@ test.each([
       getItem: (key: string) => before.get(key) ?? null,
       setItem: (key: string, value: string) => before.set(key, value),
     });
-    expect(draftStorage(pt, clearHiddenPortugalAnswers(filled)).available).toBe(
-      true,
-    );
+    expect(draftStorage(pt, edit(base, fieldId, 'yes')).available).toBe(true);
     expect(draftStorage(pt).draft?.[evidence]).toEqual(filled[evidence]);
     expect(draftStorage(pt, moved).available).toBe(true);
     expect(draftStorage(pt).draft?.[evidence]).toEqual(moved[evidence]);
@@ -2058,10 +2203,7 @@ test.each([
       `模拟采用的参考日期（${date}）`,
     );
 
-    const excused = clearHiddenPortugalAnswers({
-      ...filled,
-      [evidence]: { ...base[evidence], familyNotAttributable: true },
-    });
+    const excused = edit(base, `pt-${evidence}-familyNotAttributable`, 'yes');
     for (const key of Object.keys(family)) {
       expect(step(excused)).not.toContain(`id="pt-${evidence}-${key}"`);
       expect(payload(excused)).not.toHaveProperty(key);
@@ -2179,10 +2321,7 @@ test('ordinary refugee sponsor evidence follows the filing date when the simulat
   expect(check({ ...draft, simulationDate: '2026-11-24' })?.applicable).toBe(
     false,
   );
-  const changedFiling = clearHiddenPortugalAnswers({
-    ...draft,
-    renewal: { ...draft.renewal, filedOn: '2025-10-24' },
-  });
+  const changedFiling = edit(draft, 'pt-renewal-filedOn', '2025-10-24');
   expect(changedFiling.renewal.familyRefugeeSponsor).toEqual(
     draft.renewal.familyRefugeeSponsor,
   );
@@ -2278,7 +2417,9 @@ test('the forward questionnaire asks about housing before selecting long-term re
   });
   expect(housing.longTerm.operation).toBeUndefined();
   expect(step(housing)).toContain('id="pt-residence-accommodation"');
-  const procedure = advance(clearHiddenPortugalAnswers({ ...housing, residence }));
+  const procedure = advance(
+    edit({ ...housing, residence }, 'pt-residence-tax', 'compliant'),
+  );
   expect(activePortugalAnswers(procedure).residence.accommodation).toBeUndefined();
   expect(step(procedure)).toContain('id="pt-longTerm-operation"');
   const recovery = { ...procedure, longTerm: { operation: 'recover' as const } };
@@ -2353,7 +2494,10 @@ test.each([
     const draft = { ...permanentDraft(), ...procedure };
     const question = t('pt.field.accommodation', 'zh-CN');
     expect(step(draft).includes(question)).toBe(assessed || visibleBeforeSelection);
-    const stored = clearHiddenPortugalAnswers(draft);
+    const stored = {
+      ...edit(draft, 'pt-residence-tax', 'compliant'),
+      completed: draft.completed,
+    };
     expect(stored.residence.accommodation).toBe('documented');
     const encoded = encodeDraft(pt, stored);
     const { draft: payload } = JSON.parse(
@@ -2419,7 +2563,10 @@ test.each([
           } : {},
         };
         expect(step(draft)).toContain(t('pt.field.accommodation', 'zh-CN'));
-        const stored = clearHiddenPortugalAnswers(draft);
+        const stored = {
+          ...edit(draft, 'pt-residence-tax', 'compliant'),
+          completed: true,
+        };
         expect(stored.residence.accommodation).toBe(accommodation);
         expect(stored[target].familyHousing).toBe('not-met');
 
@@ -2621,7 +2768,10 @@ test('answers to the amended regulation follow the date, and earlier links still
   expect(active.nationality.means).toBeUndefined();
   expect(active.nationality.declarationReadAloud).toBeUndefined();
   expect(active.partner.marriageRegistered).toBeUndefined();
-  expect(clearHiddenPortugalAnswers(earlier)).toEqual(earlier);
+  expect(edit(answered, 'pt-simulationDate', '2026-12-31')).toEqual({
+    ...earlier,
+    completed: false,
+  });
   expect(status(earlier)).toEqual(['UNKNOWN', 'MET', 'UNKNOWN', 'MET']);
 
   // A link written before task 252 carries only the earlier questions.
