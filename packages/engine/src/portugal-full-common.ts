@@ -106,20 +106,24 @@ export function ptRenewedLate({
   });
 }
 
+/** The permit held has been cancelled, so there is nothing to renew. */
+const permitCancelled = ({ renewal, residence }: PtFullRequest) =>
+  renewal?.residencePermitCancelled === true ||
+  residence?.statusCancellation === 'barred';
+
 /**
  * The temporary card AIMA is still deciding whether to renew, and the receipt
  * for it: a title begun after the receipt shows that it has decided.
  */
 export function cardUnderRenewal(req: PtFullRequest) {
-  const { simulationDate: at, renewal, residence } = req;
+  const { simulationDate: at, renewal } = req;
   const card = currentTemporaryCard(req);
   const receipt = renewal?.receiptIssuedOn;
   return card &&
     receipt &&
     receipt >= card.from &&
     receipt <= at &&
-    renewal.residencePermitCancelled !== true &&
-    residence?.statusCancellation !== 'barred'
+    !permitCancelled(req)
     ? { card, receipt }
     : undefined;
 }
@@ -437,6 +441,7 @@ export function fullContext(req: PtFullRequest) {
             : undefined,
       ...timeAlone,
       ...(status !== 'NOT_APPLICABLE' &&
+        !permitCancelled(req) &&
         options.renewalWindow && { renewalWindow: options.renewalWindow }),
       assumptions: [
         ...(options.pilot?.assumptions ?? []),

@@ -389,6 +389,25 @@ describe('the renewal period', () => {
     ).toBeUndefined();
     expect(renewal('2026-12-26', { route: 'eea' })).toBeUndefined();
   });
+
+  test('of a cancelled permit: none', () => {
+    const ordinary = [card('temporary', '2024-03-01', '2027-02-28')];
+    const has = (request: Partial<PtFullRequest>) => [
+      'renewalWindow' in pathway(D, { permits: goldenVisa, ...request }),
+      'renewalWindow' in pathway(E, { permits: ordinary, ...request }),
+    ];
+    for (const request of [
+      { renewal: { residencePermitCancelled: true } },
+      { residence: { statusCancellation: 'barred' } },
+    ] as const)
+      expect(has(request), JSON.stringify(request)).toEqual([false, false]);
+    expect(
+      has({
+        renewal: { residencePermitCancelled: false },
+        residence: { statusCancellation: 'pending' },
+      }),
+    ).toEqual([true, true]);
+  });
 });
 
 describe('the conditions on a later day', () => {
