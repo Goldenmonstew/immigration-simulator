@@ -146,6 +146,46 @@ describe('the date time alone gives, with nothing else answered', () => {
     expect(check(C, 'PT-C01', gap)?.explanation).toContain('2028-03-02');
   });
 
+  test('with a trip, years still to come leave nationality open, not failed', () => {
+    const trips = [trip('2025-02-01', '2025-09-02')];
+    for (const permits of [twoCards, goldenVisa]) {
+      expect(pathway(A, { permits, trips }).status).toBe('UNKNOWN');
+      expect(check(A, 'PT-A02', { permits, trips })?.status).toBe('NOT_MET');
+    }
+    const nationality: PtFullRequest['nationality'] = {
+      newLanguageAccepted: true,
+      cultureAccepted: true,
+      civicsAccepted: true,
+      declaration: 'completed',
+      declarationReadAloud: true,
+      crime: { record: 'none' },
+      security: 'clear',
+      sanctions: 'clear',
+      meansSources: ['employment'],
+      meansEvidenceAvailable: true,
+      means: { incomeBeforeFilingEur: 24000, monthlyStandardEur: 1000 },
+    };
+    const complete: Partial<PtFullRequest> = {
+      simulationDate: '2027-01-04',
+      permits: twoCards,
+      birthDate: '1990-01-01',
+      nationality,
+    };
+    expect(pathway(A, complete)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2034-03-02',
+    });
+    expect(pathway(A, { ...complete, trips }).status).toBe('UNKNOWN');
+    expect(time(A, { ...complete, trips })).toEqual(['FUTURE', '2034-03-02']);
+    expect(
+      pathway(A, {
+        ...complete,
+        trips,
+        nationality: { ...nationality, sanctions: 'barred' },
+      }).status,
+    ).toBe('NOT_MET');
+  });
+
   test('met today only if the months between two cards count: the later date', () => {
     const permits = [
       card('temporary', '2016-11-01', '2019-10-31'),

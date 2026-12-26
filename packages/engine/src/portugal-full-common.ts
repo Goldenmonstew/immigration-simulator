@@ -347,12 +347,14 @@ export function fullContext(req: PtFullRequest) {
   ): PtFullPathway => {
     const timing = options.timing ?? options.pilot;
     const waits = options.waits ?? [];
+    const timed = timing?.earliestDate ?? timing?.sureDate;
+    // Time still to pass does not count against the pathway, even where the
+    // law leaves something about its date open.
     const applicableChecks = [
       ...checks,
-      ...(timing?.status === 'FUTURE' ? [] : (options.timeChecks ?? [])),
+      ...(timed && timed > at ? [] : (options.timeChecks ?? [])),
     ];
     const dates = waits.map(({ until }) => until);
-    const timed = timing?.earliestDate ?? timing?.sureDate;
     if (timed) dates.push(timed);
     const earliestDate = dates.sort().at(-1);
     const status =
@@ -376,9 +378,7 @@ export function fullContext(req: PtFullRequest) {
     // What time alone gives while other requirements are open or not met:
     // nothing when the time result fails, or is open without a sure date.
     const timeKnown = timing
-      ? timing.status === 'MET' ||
-        timing.status === 'FUTURE' ||
-        !!timing.sureDate
+      ? timing.status === 'MET' || !!timed
       : waits.length > 0;
     const timeAlone =
       !timeKnown || (status !== 'UNKNOWN' && status !== 'NOT_MET')
