@@ -32,6 +32,20 @@ const regulation = (locator: string) => src('SRC-470', locator);
 const amendment = (locator: string) => src('SRC-820', locator);
 const transition = p.nationalityRegulationFrom.sources;
 
+// The titles naturalisation and nationality by partnership share.
+const seriousConviction = [
+  '没有国籍法列明的重罪判刑',
+  'No conviction for a serious offence listed in the nationality law',
+] as const;
+const securityThreat = [
+  '不构成国家安全或国防威胁',
+  'No threat to national security or defence',
+] as const;
+const restrictiveMeasures = [
+  '不受联合国或欧盟限制措施',
+  'Not subject to UN or EU restrictive measures',
+] as const;
+
 /**
  * The last arguments of a check the amended regulation changes. Once it
  * applies, its rule is the explanation. Until then the result and explanation
@@ -832,8 +846,8 @@ export function naturalisation(
               check(
                 'A-STATELESS',
                 recognised,
-                '法定无国籍身份',
-                'Recognised stateless status',
+                '已获无国籍人认定',
+                'Recognised as stateless',
                 [
                   newLaw('art. 6(3), (12), p3'),
                   ...p.statelessProcedureFrom.sources,
@@ -872,8 +886,7 @@ export function naturalisation(
               check(
                 'A07',
                 nationalityCrime(e?.crime, false),
-                '新制刑事障碍',
-                'Criminal bar under the current law',
+                ...seriousConviction,
                 [
                   ...p.nationalityPrisonYears.sources,
                   amendment('RNP art. 40-B, pp27–28'),
@@ -893,16 +906,14 @@ export function naturalisation(
               check(
                 'A08',
                 reviewed(e?.security),
-                '国家安全与国防审查',
-                'National security and defence review',
+                ...securityThreat,
                 [newLaw('art. 6(1)(g), p2')],
                 ['PD-382'],
               ),
               check(
                 'A09',
                 reviewed(e?.sanctions),
-                '联合国或欧盟限制措施',
-                'UN or EU restrictive measures',
+                ...restrictiveMeasures,
                 [newLaw('art. 6(1)(h), p2')],
                 ['PD-382'],
               ),
@@ -1134,10 +1145,10 @@ export function partnerNationality(ctx: PtFullContext) {
       check(
         'G03-CRIME',
         conviction,
-        old ? '旧制刑事异议' : '刑事实体障碍',
+        old ? '旧制刑事异议' : seriousConviction[0],
         old
           ? 'Criminal grounds for opposition under the earlier law'
-          : 'Substantive criminal bar',
+          : seriousConviction[1],
         [
           lawSrc(
             old ? 'art. 9(1)(b), (4), p10' : 'arts. 3(4), 6(1)(f), (14)–(16)',
@@ -1150,8 +1161,7 @@ export function partnerNationality(ctx: PtFullContext) {
       check(
         'G03-SECURITY',
         reviewed(n?.security),
-        '国家安全与国防审查',
-        'National security and defence review',
+        ...securityThreat,
         [lawSrc(old ? 'art. 9(1)(d)' : 'arts. 3(4), 6(1)(g)')],
         ['PD-382'],
       ),
@@ -1162,8 +1172,7 @@ export function partnerNationality(ctx: PtFullContext) {
             ? true
             : undefined
           : reviewed(n?.sanctions),
-        '限制措施审查',
-        'Restrictive measures review',
+        ...restrictiveMeasures,
         [lawSrc(old ? 'art. 13(2)–(4)' : 'arts. 3(4), 6(1)(h)')],
         ['PD-382'],
       ),

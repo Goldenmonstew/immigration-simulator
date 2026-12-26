@@ -249,8 +249,8 @@ export function generalRefusal(
   return ctx.check(
     id,
     result,
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
     [
       ...p.generalRefusal.sources,
       foreignLaw('Lei 62/2026 art. 2 (Lei 23/2007 arts. 81–82)'),
@@ -487,8 +487,8 @@ export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
       check(
         'B02',
         sentencing(ctx, true),
-        '葡萄牙居住期间刑期累计',
-        'Cumulative sentence in the Portuguese residence window',
+        '近年在葡刑期没有超过上限',
+        'Recent prison sentences in Portugal within the limit',
         [
           ...p.permanentCrimeWindowYears.sources,
           ...p.permanentPrisonYears.sources,
@@ -861,8 +861,8 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
             check(
               'C02',
               reviewed(e?.protectionWithdrawal),
-              '国际保护撤销或不续予',
-              'Withdrawal or non-renewal of international protection',
+              '国际保护没有被撤销或拒绝续予',
+              'International protection not withdrawn or refused renewal',
               [foreignLaw('art. 127(3), p102; Lei 27/2008 art. 41(1)(a)–(b)')],
               ['PD-147'],
             ),
@@ -878,8 +878,8 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
       check(
         'C08',
         reviewed(e?.publicOrder),
-        '公序与公共安全',
-        'Public order and public security',
+        '没有公序或公共安全方面的障碍',
+        'No public order or public security bar',
         [foreignLaw('art. 127(1)–(2), p101')],
         ['PD-388'],
       ),

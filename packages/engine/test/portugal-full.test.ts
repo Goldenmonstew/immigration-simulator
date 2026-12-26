@@ -2225,6 +2225,20 @@ describe('D · investment residence', () => {
     expect(missing.explanation).toMatch(
       /^Conditions for permanent residence not met: Evidence of basic Portuguese\./,
     );
+    // A title with a list of its own stays apart from the next.
+    expect(
+      convert({
+        locale: 'zh-CN',
+        permits: [{ kind: 'golden-visa', from: '2019-01-10' }],
+        residence: {
+          ...residence,
+          statusCancellation: 'barred',
+          language: { kind: 'none' },
+        },
+      }).explanation,
+    ).toContain(
+      '永久居留的条件未满足：居留许可有效、没有被注销；基础葡语证明。',
+    );
     expect(
       convert({ permits: [{ kind: 'golden-visa', from: '2019-01-10' }] }),
     ).toMatchObject({

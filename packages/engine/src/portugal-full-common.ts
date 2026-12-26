@@ -334,8 +334,8 @@ export function fullContext(req: PtFullRequest) {
       !permitCancelled(req) && req.residence?.statusCancellation
         ? reviewed(req.residence.statusCancellation)
         : permitKept(req),
-      '许可有效性与注销',
-      'Validity and cancellation of the title',
+      '居留许可有效、没有被注销',
+      'Residence permit valid and not cancelled',
       sources,
       ['PD-146'],
     );

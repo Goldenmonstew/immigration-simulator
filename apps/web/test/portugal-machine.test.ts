@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { reached } from '../../../packages/engine/test/import-graph';
 import { t } from '../i18n';
+import { ptConditionTitles } from '../i18n/countries/portugal-module';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 import {
   validatePortugalStep,
@@ -1369,7 +1370,11 @@ const blockedBy = (id: PortugalPathwayId, ...actions: EditAction[]) => {
   return date.blockedBy;
 };
 
-test.each<[PortugalPathwayId, string, EditAction[]]>([
+const bars: [
+  PortugalPathwayId,
+  keyof typeof ptConditionTitles,
+  EditAction[],
+][] = [
   [
     'PT-PERMANENT',
     'PT-B01-TITLE',
@@ -1448,7 +1453,73 @@ test.each<[PortugalPathwayId, string, EditAction[]]>([
     'PT-G03-SANCTIONS',
     [set('pt-nationality-sanctions', 'barred')],
   ],
-])('%s: %s bars writing the date back', (id, check, actions) => {
+];
+
+test('what bars a date is titled as a condition, as on the policy page', () => {
+  // The app lists these titles as the conditions not met on the date.
+  const conditions: Record<string, [string, string]> = {
+    'PT-A02-TITLE': [
+      '居留许可有效、没有被注销',
+      'Residence permit valid and not cancelled',
+    ],
+    'PT-B02': [
+      '近年在葡刑期没有超过上限',
+      'Recent prison sentences in Portugal within the limit',
+    ],
+    'PT-B02-GENERAL': [
+      '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+      'No ground for refusal from SIS, Portuguese convictions or UCFE',
+    ],
+    'PT-C02': [
+      '国际保护没有被撤销或拒绝续予',
+      'International protection not withdrawn or refused renewal',
+    ],
+    'PT-C08': [
+      '没有公序或公共安全方面的障碍',
+      'No public order or public security bar',
+    ],
+    'PT-A-STATELESS': ['已获无国籍人认定', 'Recognised as stateless'],
+    'PT-A07': [
+      '没有国籍法列明的重罪判刑',
+      'No conviction for a serious offence listed in the nationality law',
+    ],
+    'PT-A08': [
+      '不构成国家安全或国防威胁',
+      'No threat to national security or defence',
+    ],
+    'PT-A09': [
+      '不受联合国或欧盟限制措施',
+      'Not subject to UN or EU restrictive measures',
+    ],
+  };
+  const same: Record<string, string> = {
+    'PT-B01-TITLE': 'PT-A02-TITLE',
+    'PT-C01-TITLE': 'PT-A02-TITLE',
+    'PT-G03-CRIME': 'PT-A07',
+    'PT-G03-SECURITY': 'PT-A08',
+    'PT-G03-SANCTIONS': 'PT-A09',
+  };
+  for (const [id, check, actions] of bars) {
+    const titles = (['zh-CN', 'en'] as const).map(
+      (locale) =>
+        run(drafted(id, ...actions), locale)
+          .columns[0].pathways.find((pathway) => pathway.id === id)
+          ?.checks.find((item) => item.id === check)?.title,
+    );
+    const expected = conditions[same[check] ?? check];
+    if (expected) expect(titles, check).toEqual(expected);
+    // The policy page has one title for both nationality laws.
+    if (check !== 'PT-G03-CRIME')
+      expect(titles, check).toEqual(ptConditionTitles[check]);
+  }
+  expect(ptConditionTitles['PT-A02-TITLE']).toEqual(conditions['PT-A02-TITLE']);
+  expect(ptConditionTitles['PT-G03-CRIME']).toEqual([
+    '没有刑事障碍或异议事由',
+    'No criminal bar or ground for opposition',
+  ]);
+});
+
+test.each(bars)('%s: %s bars writing the date back', (id, check, actions) => {
   expect(blockedBy(id)).toEqual([]);
   expect(blockedBy(id, ...actions)).toEqual([check]);
   // Only an answer that settles it does: under review is still open.

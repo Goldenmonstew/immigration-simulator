@@ -334,13 +334,13 @@ function permanentConditions(
       : '') +
     (failed.length
       ? L(
-          `永久居留的条件未满足：${failed.join('、')}。`,
+          `永久居留的条件未满足：${failed.join('；')}。`,
           `Conditions for permanent residence not met: ${failed.join('; ')}. `,
         )
       : '') +
     (open.length
       ? L(
-          `永久居留的条件待确认：${open.join('、')}。`,
+          `永久居留的条件待确认：${open.join('；')}。`,
           `Conditions for permanent residence to be confirmed: ${open.join('; ')}. `,
         )
       : '')

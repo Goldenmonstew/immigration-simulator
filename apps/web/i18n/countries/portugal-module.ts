@@ -1,7 +1,7 @@
 // Condition titles for the policy page. Titles follow the engine; conditions
 // whose engine title depends on the answers use a neutral title here.
 export const ptConditionTitles = {
-  'PT-A-STATELESS': ['法定无国籍身份', 'Recognised stateless status'],
+  'PT-A-STATELESS': ['已获无国籍人认定', 'Recognised as stateless'],
   'PT-A-VERSION': [
     '递交时适用的国籍法',
     'Nationality law applicable at filing',
@@ -9,8 +9,8 @@ export const ptConditionTitles = {
   'PT-A01': ['成年', 'Adult status'],
   'PT-A02': ['合法居留时间', 'Qualifying legal residence'],
   'PT-A02-TITLE': [
-    '许可有效性与注销',
-    'Validity and cancellation of the title',
+    '居留许可有效、没有被注销',
+    'Residence permit valid and not cancelled',
   ],
   'PT-A02-CURRENT-ALTERNATIVE': [
     '按现行法重新递交的居留时间（备选）',
@@ -26,9 +26,18 @@ export const ptConditionTitles = {
     '民主法治庄严声明',
     'Solemn declaration on democratic rule of law',
   ],
-  'PT-A07': ['新制刑事障碍', 'Criminal bar under the current law'],
-  'PT-A08': ['国家安全与国防审查', 'National security and defence review'],
-  'PT-A09': ['联合国或欧盟限制措施', 'UN or EU restrictive measures'],
+  'PT-A07': [
+    '没有国籍法列明的重罪判刑',
+    'No conviction for a serious offence listed in the nationality law',
+  ],
+  'PT-A08': [
+    '不构成国家安全或国防威胁',
+    'No threat to national security or defence',
+  ],
+  'PT-A09': [
+    '不受联合国或欧盟限制措施',
+    'Not subject to UN or EU restrictive measures',
+  ],
   'PT-A10': [
     '新制生计能力',
     'Ability to support oneself under the current law',
@@ -59,16 +68,16 @@ export const ptConditionTitles = {
     'Absences during temporary permits and cancellation risk',
   ],
   'PT-B01-TITLE': [
-    '许可有效性与注销',
-    'Validity and cancellation of the title',
+    '居留许可有效、没有被注销',
+    'Residence permit valid and not cancelled',
   ],
   'PT-B02': [
-    '葡萄牙居住期间刑期累计',
-    'Cumulative sentence in the Portuguese residence window',
+    '近年在葡刑期没有超过上限',
+    'Recent prison sentences in Portugal within the limit',
   ],
   'PT-B02-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-B03': ['稳定生计与可计入资金', 'Stable means and countable resources'],
   'PT-B04': [
@@ -99,14 +108,14 @@ export const ptConditionTitles = {
     'Qualifying third-country residence category on application',
   ],
   'PT-C01-TITLE': [
-    '许可有效性与注销',
-    'Validity and cancellation of the title',
+    '居留许可有效、没有被注销',
+    'Residence permit valid and not cancelled',
   ],
   'PT-C01-SINGLE-ABSENCE': ['单次出境时长', 'Length of each absence'],
   'PT-C01-TOTAL-ABSENCE': ['出境合计时长', 'Total time abroad'],
   'PT-C02': [
-    '国际保护撤销或不续予',
-    'Withdrawal or non-renewal of international protection',
+    '国际保护没有被撤销或拒绝续予',
+    'International protection not withdrawn or refused renewal',
   ],
   'PT-C03': [
     '蓝卡欧盟累计及葡萄牙蓝卡年限',
@@ -122,7 +131,10 @@ export const ptConditionTitles = {
     'Portuguese accommodation and evidence of lawful occupancy',
   ],
   'PT-C07': ['基础葡语证明', 'Evidence of basic Portuguese'],
-  'PT-C08': ['公序与公共安全', 'Public order and public security'],
+  'PT-C08': [
+    '没有公序或公共安全方面的障碍',
+    'No public order or public security bar',
+  ],
   'PT-C09': [
     '旅行文件、税社保及成员国核验',
     'Travel documentation, compliance and member-state verification',
@@ -155,8 +167,8 @@ export const ptConditionTitles = {
     'Initial criminal, entry, public order, security, health and sanctions checks',
   ],
   'PT-D03-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-D04': [
     '身份、刑事证明、税社保及投资材料',
@@ -201,8 +213,8 @@ export const ptConditionTitles = {
     'Family reunification renewal: housing standard',
   ],
   'PT-D08-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-D08-FAMILY': [
     '家庭团聚续期的融入条件与不计社会救助的生计',
@@ -241,8 +253,8 @@ export const ptConditionTitles = {
     'Renewal sentences, public order, security, sanctions and contumácia',
   ],
   'PT-E05-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-E06': [
     '维持原许可目的及相应证明',
@@ -316,13 +328,16 @@ export const ptConditionTitles = {
     'De facto partnership duration and judicial recognition',
   ],
   'PT-G03-CRIME': [
-    '刑事障碍或异议事由',
-    'Criminal bar or ground for opposition',
+    '没有刑事障碍或异议事由',
+    'No criminal bar or ground for opposition',
   ],
-  'PT-G03-SANCTIONS': ['限制措施审查', 'Restrictive measures review'],
+  'PT-G03-SANCTIONS': [
+    '不受联合国或欧盟限制措施',
+    'Not subject to UN or EU restrictive measures',
+  ],
   'PT-G03-SECURITY': [
-    '国家安全与国防审查',
-    'National security and defence review',
+    '不构成国家安全或国防威胁',
+    'No threat to national security or defence',
   ],
   'PT-G04': [
     '实际联系及异议例外',
