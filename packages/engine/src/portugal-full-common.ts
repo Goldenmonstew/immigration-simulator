@@ -107,10 +107,19 @@ export function ptRenewedLate({
   });
 }
 
-/** The permit held has been cancelled, so there is nothing to renew. */
-const permitCancelled = ({ renewal, residence }: PtFullRequest) =>
+/**
+ * The permit held has been cancelled: two questions ask, the one on the
+ * renewal and the one on the authority's finding, and either can say so.
+ */
+export const permitCancelled = ({ renewal, residence }: PtFullRequest) =>
   renewal?.residencePermitCancelled === true ||
   residence?.statusCancellation === 'barred';
+
+/** Whether it has been kept, by the question on the renewal. */
+export const permitKept = (req: PtFullRequest): Verdict =>
+  permitCancelled(req)
+    ? false
+    : compare(req.renewal?.residencePermitCancelled, (cancelled) => !cancelled);
 
 /**
  * The temporary card AIMA is still deciding whether to renew, and the receipt
@@ -318,6 +327,19 @@ export function fullContext(req: PtFullRequest) {
     };
   };
 
+  /** The permit an application rests on is valid: neither answer says otherwise. */
+  const titleCheck = (id: string, sources: SourceRef[]) =>
+    check(
+      id,
+      !permitCancelled(req) && req.residence?.statusCancellation
+        ? reviewed(req.residence.statusCancellation)
+        : permitKept(req),
+      '居留许可有效、没有被注销',
+      'Residence permit valid and not cancelled',
+      sources,
+      ['PD-146'],
+    );
+
   const pilotChecks = (pilot: PtPathway, ids: string[]) =>
     pilot.checks.map((c, index) =>
       check(
@@ -381,7 +403,8 @@ export function fullContext(req: PtFullRequest) {
       ...(options.notes ?? []),
     ];
     // What time alone gives while other requirements are open or not met:
-    // nothing when the time result fails, or is open without a sure date.
+    // nothing when the time result fails, or is open without a sure date. On
+    // that date itself, what the law leaves open is open still.
     const timeKnown = timing
       ? timing.status === 'MET' || !!timed
       : waits.length > 0;
@@ -390,7 +413,12 @@ export function fullContext(req: PtFullRequest) {
         ? {}
         : earliestDate && earliestDate > at
           ? { timeStatus: 'FUTURE' as const, timeEarliestDate: earliestDate }
-          : { timeStatus: 'MET' as const };
+          : {
+              timeStatus:
+                timing?.status === 'UNKNOWN'
+                  ? ('UNKNOWN' as const)
+                  : ('MET' as const),
+            };
     const pendingDetails = [
       ...new Set([
         ...(options.pilot?.pendingDetails ?? []),
@@ -452,7 +480,7 @@ export function fullContext(req: PtFullRequest) {
     };
   };
 
-  return { req, L, at, check, pilotChecks, pathway };
+  return { req, L, at, check, titleCheck, pilotChecks, pathway };
 }
 export type PtFullContext = ReturnType<typeof fullContext>;
 

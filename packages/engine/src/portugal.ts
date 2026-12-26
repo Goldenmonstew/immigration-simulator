@@ -24,7 +24,14 @@ import type {
   PilotResult,
   PilotStatus,
 } from './pilot';
-import { DaySet, sameDayBefore, yearsBefore, yearsFrom } from './portugal-days';
+import {
+  DaySet,
+  daysAbroad,
+  sameDayBefore,
+  timeAbroad,
+  yearsBefore,
+  yearsFrom,
+} from './portugal-days';
 import type { Stretch } from './portugal-days';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
@@ -225,6 +232,22 @@ export function ptGoldenVisaToRenew(req: PermitsOnDate) {
   return card === goldenVisas(req).held ? card : undefined;
 }
 
+/**
+ * A date that shows the renewal was filed within its period, by `on`: the
+ * filing itself, AIMA's receipt or its payment proof.
+ */
+export const ptFiledInTime = (
+  renewal: PtRequest['renewal'],
+  opens: IsoDate,
+  deadline: IsoDate,
+  on: IsoDate,
+) =>
+  [
+    renewal?.filedOn,
+    renewal?.receiptIssuedOn,
+    renewal?.paymentProofIssuedOn,
+  ].find((d) => d && d >= opens && d <= deadline && d <= on);
+
 /** The day the first newer residence title starts. */
 export const ptNextTitle = (
   permits: PtPermit[],
@@ -343,10 +366,7 @@ export function evaluatePortugal(
     ),
   ];
   // Departure and return days count as days in Portugal (PD-146).
-  const tripDays: Stretch[] = req.trips.map((t) => ({
-    from: toDay(t.departed) + 1,
-    to: toDay(t.returned) - 1,
-  }));
+  const tripDays = req.trips.map(daysAbroad);
   const away = daysOf(tripDays);
   /** The first day some trip from `from` on has kept you abroad `months`. */
   // Without `to`, a recorded trip is followed to its return, past the
@@ -1598,23 +1618,15 @@ export function evaluatePortugal(
       // a study card it counts at half, as the card did.
       const maybeFrom = halfCredit(full.or(grace), study.or(studyGrace));
       const single = v.longTermSingleAbsenceMonths.value;
-      /** The trips that reach the single absence limit, and when. */
-      const longTrips = req.trips
-        .map((t, i) => ({
-          reached: toDay(addMonths(t.departed, single)),
-          to: tripDays[i].to,
-        }))
-        .filter(({ reached, to }) => reached <= to);
-      // Trips count up to the day before applying: one still under way is
-      // judged by its length so far.
+      const abroad = timeAbroad(req.trips, single);
+      // Trips count up to the day before applying.
       const absences = (start: number, to: number) => ({
         start,
-        long: longTrips.filter((t) => t.reached <= to && t.to >= start).length,
-        absent: away.count(start, to),
+        ...abroad.within(start, to),
       });
       // A trip entered for later that will reach the single absence limit.
       const breach = dateOf(
-        longTrips
+        abroad.long
           .map(({ reached }) => reached)
           .filter((d) => d >= simDay)
           .sort((a, b) => a - b)[0],
@@ -1882,7 +1894,7 @@ export function evaluatePortugal(
       pathways.push(notForEu('PT-GOLDEN-VISA', title));
     } else if (ariPermanent) {
       pathways.push(notRenewed(ariPermanent.from));
-    } else if (!expiry) {
+    } else if (!current || !expiry) {
       pathways.push({
         id: 'PT-GOLDEN-VISA',
         title,
@@ -1934,7 +1946,7 @@ export function evaluatePortugal(
         type Stay = (typeof periods)[number] & { stayed: number };
         let short: Stay | undefined;
         let pending: (Stay & { date: IsoDate }) | undefined;
-        let ready = opens;
+        let ready = later(opens, current.from);
         for (const p of periods) {
           const from = toDay(p.from);
           const inPortugal = new DaySet([{ from, to: toDay(p.to) }]).except(
@@ -1953,7 +1965,10 @@ export function evaluatePortugal(
         return {
           short,
           pending,
-          /** The first day of the renewal period with the stays all met. */
+          /**
+           * The first day of the renewal period with the stays all met, and
+           * the card begun.
+           */
           ready,
           // When the stays are all met, staying on after the simulation date.
           date: short ? undefined : later(opens, pending?.date ?? sim),
@@ -1961,11 +1976,7 @@ export function evaluatePortugal(
       })();
       // A renewal filed in time is checked on that day, and is not past the
       // deadline later on.
-      const { filedOn, receiptIssuedOn, paymentProofIssuedOn } =
-        req.renewal ?? {};
-      const filed = [filedOn, receiptIssuedOn, paymentProofIssuedOn].find(
-        (d) => d && d >= opens && d <= deadline && d <= sim,
-      );
+      const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
       const passed = !filed && sim > deadline;
       // Stays met only after the renewal deadline: not met.
       const late = !!stays.pending && stays.pending.date > deadline;

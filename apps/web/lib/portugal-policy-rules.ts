@@ -97,6 +97,14 @@ export const portugalRules: RuleMeta[] = [
     ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
   ),
   rule(
+    'PT-A02-TITLE',
+    [
+      src('SRC-120', 'arts. 6(1)(b), (3), 15(1), pp2–3, 14'),
+      src('SRC-123', 'art. 85(1)–(2), p69'),
+    ],
+    ['PD-146'],
+  ),
+  rule(
     'PT-A02-CURRENT-ALTERNATIVE',
     [
       src('SRC-120', 'art. 6 n.º 1 b) (p2), n.º 3 (p3)'),
@@ -451,7 +459,7 @@ export const portugalRules: RuleMeta[] = [
   ),
   rule(
     'PT-C02',
-    [src('SRC-123', 'art. 127(3), p101; Lei 27/2008 art. 41(1)(a)–(b)')],
+    [src('SRC-123', 'art. 127(3), p102; Lei 27/2008 art. 41(1)(a)–(b)')],
     ['PD-147'],
   ),
   rule(
@@ -556,8 +564,8 @@ export const portugalRules: RuleMeta[] = [
         'SRC-491',
         'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
       ),
-      src('SRC-123', 'art. 131(4)–(5), p104'),
-      src('SRC-123', 'Lei 23/2007 art. 131(4)–(5), p104'),
+      src('SRC-123', 'art. 131(4)–(5), p103'),
+      src('SRC-123', 'Lei 23/2007 art. 131(4)–(5), p103'),
     ],
     ['PD-147', 'PD-389'],
   ),

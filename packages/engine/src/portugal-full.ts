@@ -1,10 +1,12 @@
 import { portugalFull2026_11 } from '@uk-immigration/policy-data/portugal';
 import type { CountryCheck } from './country-result';
+import { addYears } from './dates';
 import { evaluatePortugal, ptGoldenVisaToRenew } from './portugal';
 import type { PtPathway, PtPermit, PtRequest } from './portugal';
 import {
   cardUnderRenewal,
   fullContext,
+  p,
   ptInvestmentProcedure,
   ptLapsedCard,
   ptLongTermProcedure,
@@ -140,8 +142,21 @@ export function ptConditionsOn(
     | 'PT-PARTNER-NATIONALITY',
   date: IsoDate,
 ): CountryCheck[] {
+  // The sentences known only by their total were passed by the assessment.
+  // Once that day is outside the years art. 80(1)(b) looks back on, none of
+  // them counts, as for a conviction entered with its date.
+  const sentence = request.residence?.criminalSentence;
+  const spent =
+    !!sentence?.totalYears &&
+    request.simulationDate < addYears(date, -p.permanentCrimeWindowYears.value);
   const ctx = fullContext({
     ...request,
+    ...(spent && {
+      residence: {
+        ...request.residence,
+        criminalSentence: { ...sentence, totalYears: 0 },
+      },
+    }),
     simulationDate: date,
     // The procedure stays the one of the assessment, whatever starts by then.
     permanentOperation: ptPermanentProcedure(request).operation,

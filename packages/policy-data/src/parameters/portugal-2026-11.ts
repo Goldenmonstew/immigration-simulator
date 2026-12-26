@@ -490,7 +490,7 @@ export const portugalFull2026_11 = {
     longTermRecoveryDecisionMonths: input(
       3,
       foreigners,
-      'Lei 23/2007 art. 131(4)–(5), p104',
+      'Lei 23/2007 art. 131(4)–(5), p103',
     ),
     ariEntryDays: input(90, foreigners, 'Lei 23/2007 art. 90-A(1)(b)–(c), p72'),
     ariDocumentAge: input(

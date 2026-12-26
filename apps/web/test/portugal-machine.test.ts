@@ -2,6 +2,7 @@ import { fileURLToPath } from 'node:url';
 import { expect, test, vi } from 'vitest';
 import { reached } from '../../../packages/engine/test/import-graph';
 import { t } from '../i18n';
+import { ptConditionTitles } from '../i18n/countries/portugal-module';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 import {
   validatePortugalStep,
@@ -1139,6 +1140,21 @@ test.each<
   },
 );
 
+test('with a trip and the years there by the permits, time is open and has no date', () => {
+  const permits: Permit[] = [['temporary', '2015-01-01', '2028-12-31']];
+  const draft = (...trips: Trip[]) =>
+    filled(naturalisation, ...history(permits, trips));
+  for (const [trips, timeStatus] of [
+    [[], 'MET'],
+    [[['2024-02-01', '2024-03-01']], 'UNKNOWN'],
+  ] satisfies [Trip[], string][])
+    expect(pathwayOf(draft(...trips), 'PT-NATURALISATION')).toMatchObject({
+      status: 'UNKNOWN',
+      timeStatus,
+      dates: [],
+    });
+});
+
 test('the golden visa template gives both ends of the renewal window, shown only', () => {
   const window = (from: string, to: string, locale: Locale = 'en') => [
     {
@@ -1235,10 +1251,61 @@ test('the golden visa template gives both ends of the renewal window, shown only
       'PT-TEMPORARY-RENEWAL',
     );
   expect(ordinary()).toEqual(window('2026-11-30', '2027-01-29'));
-  expect(ordinary(set('pt-renewal-filedOn', '2026-12-10'))).toEqual([]);
+  for (const date of ['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'])
+    expect(ordinary(set(`pt-renewal-${date}`, '2026-12-10')), date).toEqual([]);
   expect(ordinary(set('pt-simulationDate', '2027-01-30'))).toEqual([]);
   for (const action of cancelled)
     expect(ordinary(action), JSON.stringify(action)).toEqual([]);
+});
+
+test('either answer that the permit was cancelled ends the window and bars the date', () => {
+  const golden = filled(goldenVisa, ...history(goldenCards));
+  const permanentDate = { type: 'timeOnly', date: '2028-06-16' };
+  expect(datesOf(golden, 'PT-GOLDEN-VISA')).toHaveLength(2);
+  expect(datesOf(golden, 'PT-PERMANENT')).toMatchObject([
+    { ...permanentDate, writeBack: true },
+  ]);
+  // On step 6 the question about the renewal, on step 3 the finding.
+  for (const answer of [
+    set('pt-renewal-residencePermitCancelled', 'yes'),
+    set('pt-residence-statusCancellation', 'barred'),
+  ]) {
+    const draft = edit(golden, answer);
+    expect(datesOf(draft, 'PT-GOLDEN-VISA')).toEqual([]);
+    expect(checkOf(draft, 'PT-GOLDEN-VISA', 'PT-D08')?.status).toBe('NOT_MET');
+    expect(datesOf(draft, 'PT-PERMANENT')).toMatchObject([
+      { ...permanentDate, writeBack: false, blockedBy: ['PT-B01-TITLE'] },
+    ]);
+  }
+  // Asked for an ordinary renewal, it bars both permanent statuses.
+  const renewing = filled(
+    [...permanent, 'PT-TEMPORARY-RENEWAL'],
+    ...history(twoCards),
+    set('pt-renewal-residencePermitCancelled', 'yes'),
+  );
+  for (const [id, check] of [
+    ['PT-PERMANENT', 'PT-B01-TITLE'],
+    ['PT-EU-LONG-TERM', 'PT-C01-TITLE'],
+  ] as const)
+    expect(datesOf(renewing, id), id).toMatchObject([
+      { date: '2029-03-02', writeBack: false, blockedBy: [check] },
+    ]);
+  expect(checkOf(renewing, 'PT-TEMPORARY-RENEWAL', 'PT-E01')?.status).toBe(
+    'NOT_MET',
+  );
+  // Nationality rests on the same permit, where a pathway beside it asks.
+  expect(
+    datesOf(
+      filled(
+        [...naturalisation, 'PT-PERMANENT'],
+        ...history(twoCards),
+        set('pt-residence-statusCancellation', 'barred'),
+      ),
+      'PT-NATURALISATION',
+    ),
+  ).toMatchObject([
+    { date: '2034-03-02', writeBack: false, blockedBy: ['PT-A02-TITLE'] },
+  ]);
 });
 
 test('a card entered as ending 9999-12-31, for no end, is read beside a newer one', () => {
@@ -1303,7 +1370,11 @@ const blockedBy = (id: PortugalPathwayId, ...actions: EditAction[]) => {
   return date.blockedBy;
 };
 
-test.each<[PortugalPathwayId, string, EditAction[]]>([
+const bars: [
+  PortugalPathwayId,
+  keyof typeof ptConditionTitles,
+  EditAction[],
+][] = [
   [
     'PT-PERMANENT',
     'PT-B01-TITLE',
@@ -1382,7 +1453,73 @@ test.each<[PortugalPathwayId, string, EditAction[]]>([
     'PT-G03-SANCTIONS',
     [set('pt-nationality-sanctions', 'barred')],
   ],
-])('%s: %s bars writing the date back', (id, check, actions) => {
+];
+
+test('what bars a date is titled as a condition, as on the policy page', () => {
+  // The app lists these titles as the conditions not met on the date.
+  const conditions: Record<string, [string, string]> = {
+    'PT-A02-TITLE': [
+      '居留许可有效、没有被注销',
+      'Residence permit valid and not cancelled',
+    ],
+    'PT-B02': [
+      '近年在葡刑期没有超过上限',
+      'Recent prison sentences in Portugal within the limit',
+    ],
+    'PT-B02-GENERAL': [
+      '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+      'No ground for refusal from SIS, Portuguese convictions or UCFE',
+    ],
+    'PT-C02': [
+      '国际保护没有被撤销或拒绝续予',
+      'International protection not withdrawn or refused renewal',
+    ],
+    'PT-C08': [
+      '没有公序或公共安全方面的障碍',
+      'No public order or public security bar',
+    ],
+    'PT-A-STATELESS': ['已获无国籍人认定', 'Recognised as stateless'],
+    'PT-A07': [
+      '没有国籍法列明的重罪判刑',
+      'No conviction for a serious offence listed in the nationality law',
+    ],
+    'PT-A08': [
+      '不构成国家安全或国防威胁',
+      'No threat to national security or defence',
+    ],
+    'PT-A09': [
+      '不受联合国或欧盟限制措施',
+      'Not subject to UN or EU restrictive measures',
+    ],
+  };
+  const same: Record<string, string> = {
+    'PT-B01-TITLE': 'PT-A02-TITLE',
+    'PT-C01-TITLE': 'PT-A02-TITLE',
+    'PT-G03-CRIME': 'PT-A07',
+    'PT-G03-SECURITY': 'PT-A08',
+    'PT-G03-SANCTIONS': 'PT-A09',
+  };
+  for (const [id, check, actions] of bars) {
+    const titles = (['zh-CN', 'en'] as const).map(
+      (locale) =>
+        run(drafted(id, ...actions), locale)
+          .columns[0].pathways.find((pathway) => pathway.id === id)
+          ?.checks.find((item) => item.id === check)?.title,
+    );
+    const expected = conditions[same[check] ?? check];
+    if (expected) expect(titles, check).toEqual(expected);
+    // The policy page has one title for both nationality laws.
+    if (check !== 'PT-G03-CRIME')
+      expect(titles, check).toEqual(ptConditionTitles[check]);
+  }
+  expect(ptConditionTitles['PT-A02-TITLE']).toEqual(conditions['PT-A02-TITLE']);
+  expect(ptConditionTitles['PT-G03-CRIME']).toEqual([
+    '没有刑事障碍或异议事由',
+    'No criminal bar or ground for opposition',
+  ]);
+});
+
+test.each(bars)('%s: %s bars writing the date back', (id, check, actions) => {
   expect(blockedBy(id)).toEqual([]);
   expect(blockedBy(id, ...actions)).toEqual([check]);
   // Only an answer that settles it does: under review is still open.
@@ -1480,6 +1617,9 @@ test('sentences are counted back five years from the date, not from today', () =
     );
   }
   expect(blockedBy('PT-PERMANENT', ...sentenced('2025-01-01', 1))).toEqual([]);
+  // Over the limit, whether the record is complete need not be answered.
+  const [, , ...conviction] = sentenced('2025-01-01', 3);
+  expect(blockedBy('PT-PERMANENT', ...conviction)).toEqual(['PT-B02']);
 });
 
 test('a conviction bars nationality only with every fact of the presumption stated', () => {

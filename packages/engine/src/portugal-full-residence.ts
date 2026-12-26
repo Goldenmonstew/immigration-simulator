@@ -1,6 +1,7 @@
 import { portugalFamilyRefugeeSource } from '@uk-immigration/policy-data/portugal';
-import { addDays, addMonths, addYears, daysBetween } from './dates';
+import { addDays, addMonths, addYears, toDay } from './dates';
 import { monthSpan } from './pilot';
+import { timeAbroad, yearsBefore } from './portugal-days';
 import {
   all,
   any,
@@ -8,6 +9,7 @@ import {
   compare,
   householdReference,
   p,
+  permitKept,
   ptFamilyRenewalEvidenceUse,
   ptLongTermProcedure,
   ptPermanentProcedure,
@@ -17,7 +19,7 @@ import {
 } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
-import { ptCardEnd } from './portugal';
+import { ptCardEnd, ptFiledInTime } from './portugal';
 import type { PtPathway, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -247,8 +249,8 @@ export function generalRefusal(
   return ctx.check(
     id,
     result,
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
     [
       ...p.generalRefusal.sources,
       foreignLaw('Lei 62/2026 art. 2 (Lei 23/2007 arts. 81–82)'),
@@ -259,15 +261,16 @@ export function generalRefusal(
 
 function sentencing(ctx: PtFullContext, permanent: boolean): Verdict {
   const e = ctx.req.residence?.criminalSentence;
-  if (
-    e?.scope !== 'complete' ||
-    (permanent && e.permanentWindowVerified !== true)
-  )
-    return undefined;
+  const complete =
+    e?.scope === 'complete' &&
+    (!permanent || e.permanentWindowVerified === true);
   const maximum = permanent
     ? p.permanentPrisonYears.value
     : p.renewalPrisonYears.value;
-  if (!e.convictions) return compare(e.totalYears, (years) => years <= maximum);
+  if (!e?.convictions)
+    return complete
+      ? compare(e.totalYears, (years) => years <= maximum)
+      : undefined;
   const from = addYears(ctx.at, -p.permanentCrimeWindowYears.value);
   let total = 0;
   let unresolved = false;
@@ -286,7 +289,9 @@ function sentencing(ctx: PtFullContext, permanent: boolean): Verdict {
       total += conviction.years;
     }
   }
-  return total > maximum ? false : unresolved ? undefined : true;
+  // Convictions over the limit are enough by themselves, whatever the rest of
+  // the record holds. To be within it, the record has to be known in full.
+  return total > maximum ? false : !complete || unresolved ? undefined : true;
 }
 
 export function aimaFees(
@@ -353,8 +358,13 @@ export function aimaFees(
   );
 }
 
+/** Whether an answer says if the permit held was cancelled. */
+const titleAnswered = ({ req }: PtFullContext) =>
+  req.residence?.statusCancellation !== undefined ||
+  req.renewal?.residencePermitCancelled !== undefined;
+
 export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
-  const { req, L, check, pathway, pilotChecks } = ctx;
+  const { req, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const e = req.residence;
   const converting = req.investment?.operation === 'convert';
   const { operation, hasPermanent, currentAri } = ptPermanentProcedure(req);
@@ -465,18 +475,9 @@ export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
         ),
       ];
   const reviewCancellation =
-    e?.statusCancellation ||
+    titleAnswered(ctx) ||
     (timeChecks[1]?.status !== undefined && timeChecks[1].status !== 'MET')
-      ? [
-          check(
-            'B01-TITLE',
-            cancellation,
-            '许可有效性与注销',
-            'Validity and cancellation of the title',
-            [foreignLaw('arts. 80(1)(a), 85(1)–(2)')],
-            ['PD-146'],
-          ),
-        ]
+      ? [titleCheck('B01-TITLE', [foreignLaw('arts. 80(1)(a), 85(1)–(2)')])]
       : [];
   return pathway(
     pilot.id,
@@ -486,8 +487,8 @@ export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
       check(
         'B02',
         sentencing(ctx, true),
-        '葡萄牙居住期间刑期累计',
-        'Cumulative sentence in the Portuguese residence window',
+        '近年在葡刑期没有超过上限',
+        'Recent prison sentences in Portugal within the limit',
         [
           ...p.permanentCrimeWindowYears.sources,
           ...p.permanentPrisonYears.sources,
@@ -514,79 +515,75 @@ export function permanentResidence(ctx: PtFullContext, pilot: PtPathway) {
   );
 }
 
-function regularLongTermAbsences(
-  { req }: PtFullContext,
+/**
+ * The first day with `n` years complete from `from`, itself not counted
+ * (Código Civil art. 279, PD-142).
+ */
+const yearsCompleteOn = (from: IsoDate, n: number) =>
+  addDays(addYears(from, n), 1);
+
+/**
+ * Whether the absences over the years before `at`, or since `from` within
+ * them, leave the residence continuous: counted as for an ordinary permit.
+ */
+function continuous(
+  trips: PtTrip[],
   at: IsoDate,
-  residenceFrom?: IsoDate,
+  limits: { years: number; singleMonths: number; totalMonths: number },
+  from?: IsoDate,
 ): Verdict {
-  const window = addYears(at, -time.longTermYears.value);
-  const start =
-    residenceFrom && residenceFrom > window ? residenceFrom : window;
-  const trips = req.trips.filter(
-    (trip) =>
-      trip.departed < at &&
-      trip.returned > start &&
-      !req.longTerm?.acceptedWorkPostings?.some(
-        (posting) =>
-          posting.departed === trip.departed &&
-          posting.returned === trip.returned,
-      ),
+  const day = toDay(at);
+  const start = yearsBefore(day, limits.years);
+  const { long, absent } = timeAbroad(trips, limits.singleMonths).within(
+    from ? Math.max(toDay(from), start) : start,
+    day - 1,
   );
-  let total = 0;
-  for (const trip of trips) {
-    const from = trip.departed < start ? start : trip.departed;
-    const to = trip.returned > at ? at : trip.returned;
-    if (to >= addMonths(from, time.longTermSingleAbsenceMonths.value))
-      return false;
-    total += daysBetween(from, to);
-  }
-  const [low, high] = monthSpan(time.longTermTotalAbsenceMonths.value);
-  return total <= low ? true : total > high ? false : undefined;
+  const [fewest, most] = monthSpan(limits.totalMonths);
+  return long || absent > most ? false : absent <= fewest ? true : undefined;
 }
+
+/** From the application for protection, as art. 126(1)(a) and (4) count it. */
+const protectionAbsences = ({ req }: PtFullContext, at: IsoDate) =>
+  continuous(
+    req.trips.filter(
+      (trip) =>
+        !req.longTerm?.acceptedWorkPostings?.some(
+          (posting) =>
+            posting.departed === trip.departed &&
+            posting.returned === trip.returned,
+        ),
+    ),
+    at,
+    {
+      years: time.longTermYears.value,
+      singleMonths: time.longTermSingleAbsenceMonths.value,
+      totalMonths: time.longTermTotalAbsenceMonths.value,
+    },
+    req.longTerm?.protectionApplicationDate,
+  );
 
 function blueCardTime(ctx: PtFullContext, at: IsoDate) {
   const e = ctx.req.longTerm?.blueCard;
   const rule = p.blueCard.value;
-  const window = addYears(at, -rule.euYears);
-  const trips = e?.euAbsences
-    ?.filter((trip) => trip.departed < at && trip.returned > window)
-    .map((trip) => ({
-      departed: trip.departed < window ? window : trip.departed,
-      returned: trip.returned > at ? at : trip.returned,
-    }));
-  const single = trips?.every(
-    (trip) =>
-      trip.returned < addMonths(trip.departed, rule.singleAbsenceMonths),
-  );
-  const total = trips?.reduce(
-    (n, trip) => n + daysBetween(trip.departed, trip.returned),
-    0,
-  );
-  const [minimum, maximum] = monthSpan(rule.totalAbsenceMonths);
-  const totalOk =
-    total === undefined
-      ? undefined
-      : total <= minimum
-        ? true
-        : total > maximum
-          ? false
-          : undefined;
-  const old = at < rule.from;
-  return old
+  return at < rule.from
     ? undefined
     : all(
         e?.issuedByPortugal,
         compare(
           e?.continuousPortugueseBlueCardFrom,
-          (date) => at >= addYears(date, rule.portugalYears),
+          (date) => at >= yearsCompleteOn(date, rule.portugalYears),
         ),
         compare(
           e?.continuousQualifyingEuFrom,
-          (date) => at >= addYears(date, rule.euYears),
+          (date) => at >= yearsCompleteOn(date, rule.euYears),
         ),
         e?.staysVerified === true ? true : undefined,
-        single,
-        totalOk,
+        e?.euAbsences &&
+          continuous(e.euAbsences, at, {
+            years: rule.euYears,
+            singleMonths: rule.singleAbsenceMonths,
+            totalMonths: rule.totalAbsenceMonths,
+          }),
       );
 }
 
@@ -629,7 +626,7 @@ function longTermLoss(ctx: PtFullContext, hasStatus: boolean): Verdict {
 }
 
 export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
-  const { req, at, L, check, pathway, pilotChecks } = ctx;
+  const { req, at, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const e = req.longTerm;
   const r = req.residence;
   const { operation, hasStatus } = ptLongTermProcedure(req);
@@ -693,7 +690,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
           '仅因法定缺席丧失身份',
           'Status lost only because of a statutory absence',
           [
-            foreignLaw('art. 131(4)–(5), p104'),
+            foreignLaw('art. 131(4)–(5), p103'),
             ...p.longTermRecoveryDecisionMonths.sources,
           ],
           ['PD-147'],
@@ -739,11 +736,11 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
   const protection = e?.basis === 'international-protection';
   const protectionEligibleOn =
     e?.protectionApplicationDate &&
-    addDays(addYears(e.protectionApplicationDate, time.longTermYears.value), 1);
+    yearsCompleteOn(e.protectionApplicationDate, time.longTermYears.value);
   const protectionFacts = all(
     e?.qualifyingProtectionGranted,
     e?.protectionContinuityVerified,
-    regularLongTermAbsences(ctx, at, e?.protectionApplicationDate),
+    protectionAbsences(ctx, at),
   );
   const selectedTime = blue
     ? check(
@@ -776,8 +773,11 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
   const blueEligibleOn =
     card?.continuousPortugueseBlueCardFrom && card.continuousQualifyingEuFrom
       ? [
-          addYears(card.continuousPortugueseBlueCardFrom, rule.portugalYears),
-          addYears(card.continuousQualifyingEuFrom, rule.euYears),
+          yearsCompleteOn(
+            card.continuousPortugueseBlueCardFrom,
+            rule.portugalYears,
+          ),
+          yearsCompleteOn(card.continuousQualifyingEuFrom, rule.euYears),
         ].sort()[1]
       : undefined;
   const blueCheck = blue
@@ -810,11 +810,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
     protectionEligibleOn &&
     protectionEligibleOn > at &&
     protectionFacts === true &&
-    regularLongTermAbsences(
-      ctx,
-      protectionEligibleOn,
-      e?.protectionApplicationDate,
-    ) === true
+    protectionAbsences(ctx, protectionEligibleOn) === true
   ) {
     waits.push({ check: selectedTime, until: protectionEligibleOn });
   }
@@ -827,16 +823,11 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
     ['PD-147'],
   );
   // Without a valid title the residence is not lawful either.
-  const title = r?.statusCancellation
+  const title = titleAnswered(ctx)
     ? [
-        check(
-          'C01-TITLE',
-          reviewed(r.statusCancellation),
-          '许可有效性与注销',
-          'Validity and cancellation of the title',
-          [foreignLaw('arts. 85(1)–(2), 126(1)(a), pp69, 101')],
-          ['PD-146'],
-        ),
+        titleCheck('C01-TITLE', [
+          foreignLaw('arts. 85(1)–(2), 126(1)(a), pp69, 101'),
+        ]),
       ]
     : [];
   const baseTime = pilotChecks(pilot, [
@@ -870,9 +861,9 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
             check(
               'C02',
               reviewed(e?.protectionWithdrawal),
-              '国际保护撤销或不续予',
-              'Withdrawal or non-renewal of international protection',
-              [foreignLaw('art. 127(3), p101; Lei 27/2008 art. 41(1)(a)–(b)')],
+              '国际保护没有被撤销或拒绝续予',
+              'International protection not withdrawn or refused renewal',
+              [foreignLaw('art. 127(3), p102; Lei 27/2008 art. 41(1)(a)–(b)')],
               ['PD-147'],
             ),
           ]
@@ -887,8 +878,8 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
       check(
         'C08',
         reviewed(e?.publicOrder),
-        '公序与公共安全',
-        'Public order and public security',
+        '没有公序或公共安全方面的障碍',
+        'No public order or public security bar',
         [foreignLaw('art. 127(1)–(2), p101')],
         ['PD-388'],
       ),
@@ -1067,7 +1058,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const late = deadline && date > deadline;
   const lateAccepted = late ? e?.lateSubmissionAccepted : false;
   const permitUsable = all(
-    compare(e?.residencePermitCancelled, (value) => !value),
+    permitKept(req),
     e?.servingSentence ? compare(e.expulsionOrdered, (value) => !value) : true,
   );
   const valid = all(permitUsable, late ? lateAccepted : inWindow);
@@ -1291,7 +1282,10 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       timeChecks: [window],
       notes,
       renewalWindow:
-        opens && deadline && !e?.filedOn && at <= deadline
+        opens &&
+        deadline &&
+        at <= deadline &&
+        !ptFiledInTime(e, opens, deadline, at)
           ? { from: opens, to: deadline }
           : undefined,
     },

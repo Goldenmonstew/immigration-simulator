@@ -246,8 +246,10 @@ const barriers = {
     'PT-C08',
   ],
   'PT-NATURALISATION': [
-    // Applying as stateless without the recognition (Lei 37/81 art. 6(3),
-    // SRC-120).
+    // Legal residence ends with the permit (Lei 37/81 arts. 6(1)(b), (3),
+    // 15(1), SRC-120; Lei 23/2007 art. 85).
+    'PT-A02-TITLE',
+    // Applying as stateless without the recognition (Lei 37/81 art. 6(3)).
     'PT-A-STATELESS',
     // Refusing the solemn declaration (art. 6(1)(e)).
     'PT-A06',

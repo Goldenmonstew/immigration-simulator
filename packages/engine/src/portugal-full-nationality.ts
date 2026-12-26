@@ -8,6 +8,7 @@ import {
   householdReference,
   nationalityLaw,
   p,
+  permitCancelled,
   ptAmendedNationalityRegulation,
   reviewed,
   src,
@@ -30,6 +31,20 @@ const oldLaw = (locator: string) => src('SRC-121', locator);
 const regulation = (locator: string) => src('SRC-470', locator);
 const amendment = (locator: string) => src('SRC-820', locator);
 const transition = p.nationalityRegulationFrom.sources;
+
+// The titles naturalisation and nationality by partnership share.
+const seriousConviction = [
+  '没有国籍法列明的重罪判刑',
+  'No conviction for a serious offence listed in the nationality law',
+] as const;
+const securityThreat = [
+  '不构成国家安全或国防威胁',
+  'No threat to national security or defence',
+] as const;
+const restrictiveMeasures = [
+  '不受联合国或欧盟限制措施',
+  'Not subject to UN or EU restrictive measures',
+] as const;
 
 /**
  * The last arguments of a check the amended regulation changes. Once it
@@ -593,7 +608,7 @@ export function naturalisation(
   ctx: PtFullContext,
   pilot: PtPathway,
 ): CountryPathway {
-  const { req, at, L, check, pathway, pilotChecks } = ctx;
+  const { req, at, L, check, titleCheck, pathway, pilotChecks } = ctx;
   const law = nationalityLaw(at, req.pendingApplication);
   const filing =
     req.pendingApplication && req.pendingApplication <= at
@@ -724,6 +739,20 @@ export function naturalisation(
     `自 ${p.statelessProcedureFrom.value} 起无国籍身份按 Lei 47/2026 程序认定：AIMA 主管程序，由主管移民事务的政府成员决定，可授权 AIMA 理事会（art. 3、art. 13(1)）；以其他方式取得的认定能否用于入籍待确认。`,
     `From ${p.statelessProcedureFrom.value} stateless status is recognised under the Lei 47/2026 procedure: AIMA runs it and the minister responsible for migration decides, possibly through AIMA’s board by delegation (art. 3, art. 13(1)); whether a recognition made otherwise is accepted for nationality is to be confirmed.`,
   );
+  // Legal residence is held on a permit under the foreigners law, which a
+  // cancellation ends; EU citizens hold theirs without one.
+  const permitHeld =
+    (req.residence?.statusCancellation || permitCancelled(req)) &&
+    !req.pendingApplication &&
+    req.route !== 'eu' &&
+    req.route !== 'eea'
+      ? [
+          titleCheck('A02-TITLE', [
+            newLaw('arts. 6(1)(b), (3), 15(1), pp2–3, 14'),
+            src('SRC-123', 'art. 85(1)–(2), p69'),
+          ]),
+        ]
+      : [];
   const threshold = L(
     `法律筛查符合指定罪类的终局实刑超过 ${p.nationalityPrisonYears.value} 年；达到门槛仍可进入反驳推定程序。`,
     `The law screens for final, effective imprisonment exceeding ${p.nationalityPrisonYears.value} years for specified offences. The presumption can be challenged.`,
@@ -817,8 +846,8 @@ export function naturalisation(
               check(
                 'A-STATELESS',
                 recognised,
-                '法定无国籍身份',
-                'Recognised stateless status',
+                '已获无国籍人认定',
+                'Recognised as stateless',
                 [
                   newLaw('art. 6(3), (12), p3'),
                   ...p.statelessProcedureFrom.sources,
@@ -847,6 +876,7 @@ export function naturalisation(
                 ...p.adulthood.sources,
               ]),
             ]),
+        ...permitHeld,
         ...(statelessMinor
           ? []
           : knowledgeChecks(ctx, amended, portugueseNational)),
@@ -856,8 +886,7 @@ export function naturalisation(
               check(
                 'A07',
                 nationalityCrime(e?.crime, false),
-                '新制刑事障碍',
-                'Criminal bar under the current law',
+                ...seriousConviction,
                 [
                   ...p.nationalityPrisonYears.sources,
                   amendment('RNP art. 40-B, pp27–28'),
@@ -877,16 +906,14 @@ export function naturalisation(
               check(
                 'A08',
                 reviewed(e?.security),
-                '国家安全与国防审查',
-                'National security and defence review',
+                ...securityThreat,
                 [newLaw('art. 6(1)(g), p2')],
                 ['PD-382'],
               ),
               check(
                 'A09',
                 reviewed(e?.sanctions),
-                '联合国或欧盟限制措施',
-                'UN or EU restrictive measures',
+                ...restrictiveMeasures,
                 [newLaw('art. 6(1)(h), p2')],
                 ['PD-382'],
               ),
@@ -1118,10 +1145,10 @@ export function partnerNationality(ctx: PtFullContext) {
       check(
         'G03-CRIME',
         conviction,
-        old ? '旧制刑事异议' : '刑事实体障碍',
+        old ? '旧制刑事异议' : seriousConviction[0],
         old
           ? 'Criminal grounds for opposition under the earlier law'
-          : 'Substantive criminal bar',
+          : seriousConviction[1],
         [
           lawSrc(
             old ? 'art. 9(1)(b), (4), p10' : 'arts. 3(4), 6(1)(f), (14)–(16)',
@@ -1134,8 +1161,7 @@ export function partnerNationality(ctx: PtFullContext) {
       check(
         'G03-SECURITY',
         reviewed(n?.security),
-        '国家安全与国防审查',
-        'National security and defence review',
+        ...securityThreat,
         [lawSrc(old ? 'art. 9(1)(d)' : 'arts. 3(4), 6(1)(g)')],
         ['PD-382'],
       ),
@@ -1146,8 +1172,7 @@ export function partnerNationality(ctx: PtFullContext) {
             ? true
             : undefined
           : reviewed(n?.sanctions),
-        '限制措施审查',
-        'Restrictive measures review',
+        ...restrictiveMeasures,
         [lawSrc(old ? 'art. 13(2)–(4)' : 'arts. 3(4), 6(1)(h)')],
         ['PD-382'],
       ),
