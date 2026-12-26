@@ -341,6 +341,16 @@ describe('the date time alone gives, with nothing else answered', () => {
       '2030-08-03',
       undefined,
     ]);
+    // A trip before the residence began is no part of it, nor is the day of
+    // applying, on which a trip under way reaches six months.
+    for (const outside of [
+      trip('2023-06-01', '2024-01-10'),
+      trip('2028-09-02', '2029-03-10'),
+    ])
+      expect(dates(outside), outside.departed).toEqual([
+        '2029-03-02',
+        '2029-03-02',
+      ]);
     // 152 days and 151 are 303, the fewest ten months can have; one more is
     // open.
     const first = trip('2025-02-01', '2025-07-04');
