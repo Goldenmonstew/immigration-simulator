@@ -438,6 +438,11 @@ export const portugalRules: RuleMeta[] = [
     [src('SRC-123', 'art. 125(1)–(2), pp100–101')],
     ['PD-147'],
   ),
+  rule(
+    'PT-C01-TITLE',
+    [src('SRC-123', 'arts. 85(1)–(2), 126(1)(a), pp69, 101')],
+    ['PD-146'],
+  ),
   rule('PT-C01-SINGLE-ABSENCE', [src('SRC-123', 'art. 126 n.º 4 (p101)')]),
   rule(
     'PT-C01-TOTAL-ABSENCE',

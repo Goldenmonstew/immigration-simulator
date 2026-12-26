@@ -118,6 +118,13 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
   checks: PtCheck[];
   /** The first date met under an uncertain reading, up to the sure one. */
   possibleDate?: IsoDate;
+  /**
+   * With the status UNKNOWN: the date the years are complete for sure, or, for
+   * naturalisation, by the residence permits alone when there are trips.
+   */
+  sureDate?: IsoDate;
+  /** The days a golden visa can still be renewed on, the last one included. */
+  renewalWindow?: { from: IsoDate; to: IsoDate };
 }
 export interface PtResult extends PilotResult<PtPathwayId> {
   pathways: PtPathway[];
@@ -800,8 +807,8 @@ export function evaluatePortugal(
     const absenceNote = (span?: ReturnType<typeof tripsUpTo>) =>
       span
         ? L(
-            `计入的期间里有 ${span.count} 次出境、合计 ${span.absent} 天；国籍法没有规定缺席上限，影响待确认（PD-144）。`,
-            ` In the counted period you have ${plural(span.count, 'trip')} abroad, ${plural(span.absent, 'day')} in all; the nationality law sets no limit on absences, so their effect is uncertain (PD-144).`,
+            `计入的期间里有 ${span.count} 次出境、合计 ${span.absent} 天；国籍法没有规定离境怎么算，以登记机关认定为准（PD-144）。`,
+            ` In the counted period you have ${plural(span.count, 'trip')} abroad, ${plural(span.absent, 'day')} in all; the nationality law does not say how absences count, so the registry’s finding decides (PD-144).`,
           )
         : '';
     const years = v.nationalityYears.value[req.route];
@@ -1014,6 +1021,8 @@ export function evaluatePortugal(
         status: newStatus,
         earliestDate: newStatus === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
+        sureDate:
+          newStatus === 'UNKNOWN' && !eu && !pending ? earliest : undefined,
         summary:
           (pending
             ? L(
@@ -1359,6 +1368,7 @@ export function evaluatePortugal(
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
+        sureDate: status === 'UNKNOWN' ? earliest : undefined,
         summary: sentences(held, absences),
         checks: [
           {
@@ -1712,6 +1722,7 @@ export function evaluatePortugal(
         status,
         earliestDate: status === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
+        sureDate: status === 'UNKNOWN' ? earliest : undefined,
         summary: sentences(resident, planned),
         checks: [
           {
@@ -1907,25 +1918,30 @@ export function evaluatePortugal(
         type Stay = (typeof periods)[number] & { stayed: number };
         let short: Stay | undefined;
         let pending: (Stay & { date: IsoDate }) | undefined;
+        let ready = opens;
         for (const p of periods) {
-          const stayed = inPortugal(p.from, earlier(p.to, sim));
-          if (stayed >= p.need) continue;
+          /** The day the days of the period are complete. */
           let date: IsoDate | undefined;
           const last = days.index(p.to);
-          for (
-            let i = Math.max(days.index(p.from), days.index(sim) + 1);
-            i <= last && !date;
-            i++
-          )
+          for (let i = days.index(p.from); i <= last && !date; i++)
             if (inPortugal(p.from, days.date(i)) >= p.need) date = days.date(i);
           if (!date) {
             if (!short) short = { ...p, stayed: inPortugal(p.from, p.to) };
-          } else if (!pending || date > pending.date)
-            pending = { ...p, stayed, date };
+            continue;
+          }
+          ready = later(ready, date);
+          if (date > sim && (!pending || date > pending.date))
+            pending = {
+              ...p,
+              stayed: inPortugal(p.from, earlier(p.to, sim)),
+              date,
+            };
         }
         return {
           short,
           pending,
+          /** The first day of the renewal period with the stays all met. */
+          ready,
           // When the stays are all met, staying on after the simulation date.
           date: short ? undefined : later(opens, pending?.date ?? sim),
         };
@@ -2012,6 +2028,10 @@ export function evaluatePortugal(
                   : status === 'MET'
                     ? sim
                     : undefined,
+              renewalWindow:
+                status === 'NOT_MET' || filed
+                  ? undefined
+                  : { from: stays.ready, to: deadline },
               summary:
                 (filed
                   ? L(

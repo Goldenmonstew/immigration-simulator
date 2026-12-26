@@ -94,6 +94,10 @@ export const ptConditionTitles = {
     '申请时属于合资格的第三国居留类别',
     'Qualifying third-country residence category on application',
   ],
+  'PT-C01-TITLE': [
+    '许可有效性与注销',
+    'Validity and cancellation of the title',
+  ],
   'PT-C01-SINGLE-ABSENCE': ['单次出境时长', 'Length of each absence'],
   'PT-C01-TOTAL-ABSENCE': ['出境合计时长', 'Total time abroad'],
   'PT-C02': [

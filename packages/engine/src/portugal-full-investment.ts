@@ -579,7 +579,15 @@ export function investmentResidence(
         ...familyRenewal(ctx, 'D08-FAMILY', e, familyRule),
         ...(legacy ? [legacy] : []),
       ],
-      { applicable, pilot, timing, timeChecks, notes: [documents, fee] },
+      {
+        applicable,
+        pilot,
+        timing,
+        timeChecks,
+        notes: [documents, fee],
+        renewalWindow:
+          card && maintenance !== false ? pilot.renewalWindow : undefined,
+      },
     );
   }
 

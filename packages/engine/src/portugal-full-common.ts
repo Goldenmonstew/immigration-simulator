@@ -9,6 +9,7 @@ import { ptNextTitle, ptResidenceRightEnds } from './portugal';
 import type { PtPathway } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
+  PtFullPathway,
   PtFullRequest,
   PtMeansEvidence,
   PtOfficialReview,
@@ -333,14 +334,17 @@ export function fullContext(req: PtFullRequest) {
       timeChecks?: CountryCheck[];
       pilot?: PtPathway;
       /** Time state from a chosen alternate calculation or stage. */
-      timing?: { status: CountryPathway['status']; earliestDate?: IsoDate };
+      timing?: Pick<PtPathway, 'earliestDate' | 'sureDate'> & {
+        status: CountryPathway['status'];
+      };
       waits?: { check: CountryCheck; until: IsoDate }[];
       notes?: CountryCheck[];
       applicable?: Verdict;
+      renewalWindow?: PtFullPathway['renewalWindow'];
       /** A reading of the law the assessment rests on, with its pending detail. */
       reading?: { text: string; pendingDetail: string };
     } = {},
-  ): CountryPathway => {
+  ): PtFullPathway => {
     const timing = options.timing ?? options.pilot;
     const waits = options.waits ?? [];
     const applicableChecks = [
@@ -348,7 +352,8 @@ export function fullContext(req: PtFullRequest) {
       ...(timing?.status === 'FUTURE' ? [] : (options.timeChecks ?? [])),
     ];
     const dates = waits.map(({ until }) => until);
-    if (timing?.earliestDate) dates.push(timing.earliestDate);
+    const timed = timing?.earliestDate ?? timing?.sureDate;
+    if (timed) dates.push(timed);
     const earliestDate = dates.sort().at(-1);
     const status =
       options.applicable === false || timing?.status === 'NOT_APPLICABLE'
@@ -368,6 +373,19 @@ export function fullContext(req: PtFullRequest) {
       ...waits.map((wait) => wait.check),
       ...(options.notes ?? []),
     ];
+    // What time alone gives while other requirements are open or not met:
+    // nothing when the time result fails, or is open without a sure date.
+    const timeKnown = timing
+      ? timing.status === 'MET' ||
+        timing.status === 'FUTURE' ||
+        !!timing.sureDate
+      : waits.length > 0;
+    const timeAlone =
+      !timeKnown || (status !== 'UNKNOWN' && status !== 'NOT_MET')
+        ? {}
+        : earliestDate && earliestDate > at
+          ? { timeStatus: 'FUTURE' as const, timeEarliestDate: earliestDate }
+          : { timeStatus: 'MET' as const };
     const pendingDetails = [
       ...new Set([
         ...(options.pilot?.pendingDetails ?? []),
@@ -417,6 +435,9 @@ export function fullContext(req: PtFullRequest) {
           : status === 'FUTURE'
             ? earliestDate
             : undefined,
+      ...timeAlone,
+      ...(status !== 'NOT_APPLICABLE' &&
+        options.renewalWindow && { renewalWindow: options.renewalWindow }),
       assumptions: [
         ...(options.pilot?.assumptions ?? []),
         ...(options.reading ? [options.reading.text] : []),
