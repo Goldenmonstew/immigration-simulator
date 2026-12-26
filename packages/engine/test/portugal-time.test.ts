@@ -1,0 +1,971 @@
+import { describe, expect, test } from 'vitest';
+import { evaluatePortugal } from '../src/portugal';
+import {
+  PT_PERMIT_KINDS,
+  evaluatePortugalFull,
+  ptConditionsOn,
+  ptLapsedCard,
+  ptPresumedCrimeBar,
+  ptRenewedLate,
+} from '../src/portugal-entry';
+import type {
+  PtFullRequest,
+  PtNationalityCrime,
+  PtPermit,
+  PtPermitKind,
+  PtTrip,
+} from '../src/portugal-entry';
+
+const A = 'PT-NATURALISATION';
+const B = 'PT-PERMANENT';
+const C = 'PT-EU-LONG-TERM';
+const D = 'PT-GOLDEN-VISA';
+const E = 'PT-TEMPORARY-RENEWAL';
+const G = 'PT-PARTNER-NATIONALITY';
+
+const card = (kind: PtPermitKind, from: string, to?: string): PtPermit => ({
+  kind,
+  from,
+  to,
+});
+const trip = (departed: string, returned: string): PtTrip => ({
+  departed,
+  returned,
+});
+
+// Nothing but the permits and trips is answered.
+const blank: PtFullRequest = {
+  simulationDate: '2026-12-26',
+  route: 'other',
+  permits: [],
+  trips: [],
+};
+const twoCards = [
+  card('temporary', '2024-03-01', '2026-02-28'),
+  card('temporary', '2026-03-01', '2029-02-28'),
+];
+const goldenVisa = [
+  card('golden-visa', '2023-06-15', '2025-06-14'),
+  card('golden-visa', '2025-06-15', '2027-06-14'),
+];
+
+const pathway = (id: string, request: Partial<PtFullRequest>) =>
+  evaluatePortugalFull({ ...blank, ...request }).columns[0].pathways.find(
+    (path) => path.id === id,
+  )!;
+const check = (id: string, rule: string, request: Partial<PtFullRequest>) =>
+  pathway(id, request).checks.find((item) => item.id === rule);
+const time = (id: string, request: Partial<PtFullRequest>) => {
+  const { timeStatus, timeEarliestDate } = pathway(id, request);
+  return [timeStatus, timeEarliestDate];
+};
+const met = ['MET', undefined];
+const none = [undefined, undefined];
+
+describe('the date time alone gives, with nothing else answered', () => {
+  test.each<[string, Partial<PtFullRequest>, string, string, string]>([
+    [
+      'two cards',
+      { permits: twoCards },
+      '2034-03-02',
+      '2029-03-02',
+      '2029-03-02',
+    ],
+    [
+      'seven months away',
+      { permits: twoCards, trips: [trip('2025-02-01', '2025-09-02')] },
+      '2034-03-02',
+      '2029-03-02',
+      '2030-09-03',
+    ],
+    [
+      'study first',
+      {
+        permits: [
+          card('study', '2022-09-01', '2024-08-31'),
+          card('temporary', '2024-09-01', '2026-08-31'),
+          card('temporary', '2026-09-01', '2029-08-31'),
+        ],
+      },
+      '2032-09-02',
+      '2027-09-02',
+      '2028-09-03',
+    ],
+    [
+      'nine months between two cards',
+      {
+        permits: [
+          card('temporary', '2023-03-01', '2025-02-28'),
+          card('temporary', '2025-12-01', '2028-11-30'),
+        ],
+      },
+      '2033-12-03',
+      '2030-12-02',
+      '2030-12-02',
+    ],
+  ])('%s', (_, request, nationality, permanent, longTerm) => {
+    expect(time(A, request)).toEqual(['FUTURE', nationality]);
+    expect(time(B, request)).toEqual(['FUTURE', permanent]);
+    expect(time(C, request)).toEqual(['FUTURE', longTerm]);
+    for (const id of [A, B, C])
+      expect(pathway(id, request).earliestDate, id).toBeUndefined();
+  });
+
+  test('a golden visa: the renewal period and permanent residence', () => {
+    const request = {
+      permits: goldenVisa,
+      trips: [
+        trip('2023-06-25', '2024-08-01'),
+        trip('2024-08-16', '2026-07-01'),
+        trip('2026-07-16', '2027-05-01'),
+      ],
+    };
+    expect(pathway(D, request).renewalWindow).toEqual({
+      from: '2027-03-16',
+      to: '2027-05-15',
+    });
+    expect(time(B, request)).toEqual(['FUTURE', '2028-06-16']);
+  });
+
+  test('what the date leaves open is said in the time check', () => {
+    const away = {
+      permits: twoCards,
+      trips: [trip('2025-02-01', '2025-09-02')],
+    };
+    expect(check(A, 'PT-A02', away)?.explanation).toContain(
+      '国籍法没有规定离境怎么算，以登记机关认定为准（PD-144）。',
+    );
+    expect(
+      check(A, 'PT-A02', { ...away, locale: 'en' })?.explanation,
+    ).toContain(
+      'the nationality law does not say how absences count, so the registry’s finding decides (PD-144).',
+    );
+    const gap = {
+      permits: [
+        card('temporary', '2023-03-01', '2025-02-28'),
+        card('temporary', '2025-12-01', '2028-11-30'),
+      ],
+    };
+    expect(check(A, 'PT-A02', gap)?.explanation).toContain('2033-03-02');
+    expect(check(B, 'PT-B01', gap)?.explanation).toContain('2028-03-02');
+    expect(check(C, 'PT-C01', gap)?.explanation).toContain('2028-03-02');
+  });
+
+  test('with a trip, years still to come leave nationality open, not failed', () => {
+    const trips = [trip('2025-02-01', '2025-09-02')];
+    for (const permits of [twoCards, goldenVisa]) {
+      expect(pathway(A, { permits, trips }).status).toBe('UNKNOWN');
+      expect(check(A, 'PT-A02', { permits, trips })?.status).toBe('NOT_MET');
+    }
+    const nationality: PtFullRequest['nationality'] = {
+      newLanguageAccepted: true,
+      cultureAccepted: true,
+      civicsAccepted: true,
+      declaration: 'completed',
+      declarationReadAloud: true,
+      crime: { record: 'none' },
+      security: 'clear',
+      sanctions: 'clear',
+      meansSources: ['employment'],
+      meansEvidenceAvailable: true,
+      means: { incomeBeforeFilingEur: 24000, monthlyStandardEur: 1000 },
+    };
+    const complete: Partial<PtFullRequest> = {
+      simulationDate: '2027-01-04',
+      permits: twoCards,
+      birthDate: '1990-01-01',
+      nationality,
+    };
+    expect(pathway(A, complete)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2034-03-02',
+    });
+    expect(pathway(A, { ...complete, trips }).status).toBe('UNKNOWN');
+    expect(time(A, { ...complete, trips })).toEqual(['FUTURE', '2034-03-02']);
+    expect(
+      pathway(A, {
+        ...complete,
+        trips,
+        nationality: { ...nationality, sanctions: 'barred' },
+      }).status,
+    ).toBe('NOT_MET');
+  });
+
+  test('met today only if the months between two cards count: the later date', () => {
+    const permits = [
+      card('temporary', '2016-11-01', '2019-10-31'),
+      card('temporary', '2020-01-01', '2021-12-31'),
+      card('temporary', '2022-03-01', '2024-12-31'),
+      card('temporary', '2025-01-01', '2027-12-31'),
+    ];
+    for (const [id, date] of [
+      // With the gaps, 3,653 days have to add up (PD-141).
+      [A, '2027-03-05'],
+      [B, '2027-03-02'],
+      [C, '2027-03-02'],
+    ]) {
+      expect(time(id, { permits }), id).toEqual(['FUTURE', date]);
+      expect(pathway(id, { permits }).status, id).toBe('UNKNOWN');
+    }
+  });
+
+  test('met on the simulation date: no date', () => {
+    const request = {
+      permits: [card('temporary', '2015-01-01', '2028-12-31')],
+    };
+    for (const id of [A, B, C]) expect(time(id, request), id).toEqual(met);
+    // By the permits alone the years are there; what the trip does to them is
+    // for the registry to say (PD-144).
+    const away = { ...request, trips: [trip('2024-02-01', '2024-03-01')] };
+    expect(time(A, away)).toEqual(['UNKNOWN', undefined]);
+    expect(check(A, 'PT-A02', away)?.status).toBe('UNKNOWN');
+    expect(pathway(A, away).status).toBe('UNKNOWN');
+    for (const id of [B, C]) expect(time(id, away), id).toEqual(met);
+  });
+
+  test('never met, or only if the months after a card count: nothing', () => {
+    // Too few days between long trips for 5 years with 10 months away at most.
+    const trips = Array.from({ length: 12 }, (_, i) =>
+      trip(`${2025 + i}-02-01`, `${2025 + i}-07-20`),
+    );
+    expect(time(C, { permits: twoCards, trips })).toEqual(none);
+    const ended = { permits: [card('temporary', '2021-10-01', '2026-09-30')] };
+    for (const id of [B, C]) {
+      expect(time(id, { permits: [] }), id).toEqual(none);
+      expect(pathway(id, ended).status, id).toBe('UNKNOWN');
+      expect(time(id, ended), id).toEqual(none);
+    }
+    expect(time(A, { permits: [] })).toEqual(none);
+  });
+
+  test('EU nationals and an application under way: no date', () => {
+    for (const route of ['eu', 'eea'] as const)
+      for (const id of [A, B, C, D, E])
+        expect(
+          pathway(id, { route, permits: goldenVisa }),
+          `${route} ${id}`,
+        ).not.toHaveProperty('timeEarliestDate');
+    const pending = { permits: twoCards, pendingApplication: '2026-10-01' };
+    const trips = [trip('2025-02-01', '2025-09-02')];
+    expect(time(A, pending)).toEqual(none);
+    expect(time(A, { ...pending, trips })).toEqual(none);
+    // Nor before the day it is to be made on.
+    const [later] = evaluatePortugal({
+      ...blank,
+      permits: twoCards,
+      trips,
+      pendingApplication: '2027-02-01',
+    }).pathways;
+    expect(later.possibleDate).toBe('2034-03-02');
+    expect(later.sureDate).toBeUndefined();
+  });
+
+  test('a minor waits for adulthood as well', () => {
+    const permits = [card('temporary', '2016-01-01', '2028-12-31')];
+    const birthDate = '2010-05-01';
+    expect(time(A, { permits, birthDate })).toEqual(['FUTURE', '2028-05-01']);
+    expect(
+      time(A, {
+        permits,
+        birthDate,
+        trips: [trip('2024-02-01', '2024-03-01')],
+      }),
+    ).toEqual(['FUTURE', '2028-05-01']);
+    expect(time(A, { permits: twoCards, birthDate })).toEqual([
+      'FUTURE',
+      '2034-03-02',
+    ]);
+    // Adulthood does not help where the years are never reached.
+    expect(time(A, { permits: [], birthDate })).toEqual(none);
+  });
+
+  test('a wait known from the answers alone is a date too', () => {
+    // Three years of marriage; once they are over, there is no wait to tell.
+    const partner = {
+      kind: 'marriage',
+      current: true,
+      portuguesePartner: true,
+      partnerPortugueseSince: '1990-01-01',
+      registrationAccepted: true,
+    } as const;
+    const since = (relationshipFrom: string) =>
+      time(G, { partner: { ...partner, relationshipFrom } });
+    expect(since('2025-01-01')).toEqual(['FUTURE', '2028-01-02']);
+    expect(since('2023-01-01')).toEqual(none);
+    // Five years from the application for protection, whatever the cards say.
+    const longTerm = {
+      basis: 'international-protection',
+      qualifyingProtectionGranted: true,
+      protectionContinuityVerified: true,
+      protectionApplicationDate: '2023-05-01',
+    } as const;
+    expect(time(C, { permits: twoCards, longTerm })).toEqual([
+      'FUTURE',
+      '2028-05-02',
+    ]);
+  });
+
+  test('EU long-term status on an EU Blue Card, from the day after the years', () => {
+    const blueCard = {
+      issuedByPortugal: true,
+      staysVerified: true,
+      continuousQualifyingEuFrom: '2023-01-15',
+      continuousPortugueseBlueCardFrom: '2023-01-15',
+      euAbsences: [],
+    };
+    const longTerm = { basis: 'blue-card', blueCard } as const;
+    expect(time(C, { longTerm })).toEqual(['FUTURE', '2028-01-16']);
+  });
+
+  test('time abroad counts alike on a permit and on protection (PD-147)', () => {
+    const dates = (...trips: PtTrip[]) => {
+      const protection = {
+        basis: 'international-protection',
+        qualifyingProtectionGranted: true,
+        protectionContinuityVerified: true,
+        protectionApplicationDate: '2024-03-01',
+      } as const;
+      const request = { permits: twoCards, trips };
+      return [
+        pathway(C, request).timeEarliestDate,
+        pathway(C, { ...request, longTerm: protection }).timeEarliestDate,
+      ];
+    };
+    // Six months to the day of return, which is a day in Portugal, are not
+    // six months away.
+    expect(dates(trip('2025-02-01', '2025-08-01'))).toEqual([
+      '2029-03-02',
+      '2029-03-02',
+    ]);
+    expect(dates(trip('2025-02-01', '2025-08-02'))).toEqual([
+      '2030-08-03',
+      undefined,
+    ]);
+    // A trip before the residence began is no part of it, nor is the day of
+    // applying, on which a trip under way reaches six months.
+    for (const outside of [
+      trip('2023-06-01', '2024-01-10'),
+      trip('2028-09-02', '2029-03-10'),
+    ])
+      expect(dates(outside), outside.departed).toEqual([
+        '2029-03-02',
+        '2029-03-02',
+      ]);
+    // 152 days and 151 are 303, the fewest ten months can have; one more is
+    // open.
+    const first = trip('2025-02-01', '2025-07-04');
+    expect(dates(first, trip('2026-02-01', '2026-07-03'))).toEqual([
+      '2029-03-02',
+      '2029-03-02',
+    ]);
+    const [permit, protection] = dates(first, trip('2026-02-01', '2026-07-04'));
+    expect(permit).not.toBe('2029-03-02');
+    expect(protection).toBeUndefined();
+  });
+
+  test('before the new law, a minor of age only under it gets no date', () => {
+    const request = {
+      simulationDate: '2026-04-01',
+      permits: [card('temporary', '2019-01-01', '2028-12-31')],
+      emancipation: 'none' as const,
+    };
+    expect(time(A, { ...request, birthDate: '2008-05-10' })).toEqual([
+      'FUTURE',
+      '2026-05-10',
+    ]);
+    // The five years of the earlier law do not serve an application then.
+    expect(time(A, { ...request, birthDate: '2008-07-01' })).toEqual(none);
+  });
+
+  test('conditions answered as not met leave the date', () => {
+    const request: Partial<PtFullRequest> = {
+      permits: twoCards,
+      nationality: { declaration: 'refused' },
+      residence: { statusCancellation: 'barred', accommodation: 'none' },
+    };
+    for (const [id, date] of [
+      [A, '2034-03-02'],
+      [B, '2029-03-02'],
+      [C, '2029-03-02'],
+    ]) {
+      expect(pathway(id, request).status, id).toBe('NOT_MET');
+      expect(time(id, request), id).toEqual(['FUTURE', date]);
+    }
+  });
+
+  test('a pathway with its own date gives no second one', () => {
+    const request: Partial<PtFullRequest> = {
+      permits: twoCards,
+      residence: {
+        means: { officialAssessment: 'clear' },
+        accommodation: 'documented',
+        language: { kind: 'accepted' },
+        criminalSentence: {
+          scope: 'complete',
+          permanentWindowVerified: true,
+          totalYears: 0,
+        },
+        generalRefusal: { review: 'clear' },
+      },
+    };
+    expect(pathway(B, request)).toMatchObject({
+      status: 'FUTURE',
+      earliestDate: '2029-03-02',
+    });
+    expect(time(B, request)).toEqual(none);
+  });
+});
+
+describe('the renewal period', () => {
+  const window = (
+    simulationDate: string,
+    request: Partial<PtFullRequest> = {},
+  ) =>
+    pathway(D, { simulationDate, permits: goldenVisa, ...request })
+      .renewalWindow;
+  const open = { from: '2027-03-16', to: '2027-05-15' };
+
+  test('of a golden visa: from 90 to 30 days before the date on the card', () => {
+    expect(window('2026-12-26')).toEqual(open);
+    expect(window('2027-05-15')).toEqual(open);
+    expect(window('2027-05-16')).toBeUndefined();
+  });
+
+  test('of a golden visa: only a stay over by then can close it', () => {
+    // The period from 2026-06-15 runs past the renewal: it has its days on
+    // 2027-04-12, on 2027-05-16 or not at all.
+    for (const returned of ['2027-04-01', '2027-05-05', '2028-12-01']) {
+      const trips = [trip('2026-06-16', returned)];
+      expect(window('2026-12-26', { trips }), returned).toEqual(open);
+      expect(window('2027-04-20', { trips }), returned).toEqual(open);
+      expect(time(B, { permits: goldenVisa, trips }), returned).toEqual([
+        'FUTURE',
+        '2028-06-16',
+      ]);
+    }
+    // The one from 2024-06-15 is over with two days.
+    const trips = [trip('2024-06-16', '2026-06-20')];
+    expect(window('2026-12-26', { trips })).toBeUndefined();
+    expect(time(B, { permits: goldenVisa, trips })).toEqual(none);
+  });
+
+  test('of a golden visa: a stay to be confirmed leaves the renewal open', () => {
+    const trips = [trip('2026-06-16', '2027-05-05')];
+    const on = (simulationDate: string) => {
+      const path = pathway(D, { permits: goldenVisa, trips, simulationDate });
+      const status = (id: string) =>
+        path.checks.find((item) => item.id === id)?.status;
+      return [
+        path.status,
+        path.timeStatus,
+        path.timeEarliestDate,
+        status('PT-D07-WINDOW'),
+        status('PT-D07-STAY'),
+      ];
+    };
+    expect(on('2026-12-26')).toEqual([
+      'UNKNOWN',
+      'FUTURE',
+      '2027-03-16',
+      'NOT_MET',
+      'UNKNOWN',
+    ]);
+    expect(on('2027-04-20')).toEqual([
+      'UNKNOWN',
+      'UNKNOWN',
+      undefined,
+      'MET',
+      'UNKNOWN',
+    ]);
+  });
+
+  test.each(['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+    'of a golden visa: over once filed (%s)',
+    (key) => {
+      const renewal = { [key]: '2027-04-10' };
+      expect(window('2027-04-15', { renewal })).toBeUndefined();
+    },
+  );
+
+  test('of a golden visa: only with the investment kept', () => {
+    const kept = { maintenance: 'maintained' } as const;
+    expect(window('2026-12-26', { investment: kept })).toEqual(open);
+    for (const investment of [
+      { maintenance: 'ended' },
+      { investmentReview: 'barred' },
+    ] as const)
+      expect(window('2026-12-26', { investment })).toBeUndefined();
+  });
+
+  test('of a golden visa: needs the date on the card, and the renewal', () => {
+    expect(
+      window('2026-12-26', { permits: [card('golden-visa', '2025-06-15')] }),
+    ).toBeUndefined();
+    // The card is still to come.
+    expect(
+      window('2024-06-15', {
+        permits: [goldenVisa[1]],
+        investment: { operation: 'renew' },
+      }),
+    ).toBeUndefined();
+    expect(
+      window('2026-12-26', { investment: { operation: 'grant' } }),
+    ).toBeUndefined();
+    expect(window('2026-12-26', { route: 'eu' })).toBeUndefined();
+  });
+
+  test('of a golden visa: not before the card begins', () => {
+    // Ninety days before 2026-07-30 is 2026-05-01.
+    const permits = [
+      card('golden-visa', '2024-05-14', '2026-05-13'),
+      card('golden-visa', '2026-05-14', '2026-07-30'),
+    ];
+    expect(window('2026-05-20', { permits })).toEqual({
+      from: '2026-05-14',
+      to: '2026-06-30',
+    });
+  });
+
+  test('of an ordinary permit', () => {
+    const permits = [card('temporary', '2024-03-01', '2027-02-28')];
+    const renewal = (
+      simulationDate: string,
+      request: Partial<PtFullRequest> = {},
+    ) => pathway(E, { simulationDate, permits, ...request }).renewalWindow;
+    const days = { from: '2026-11-30', to: '2027-01-29' };
+    // It opened before the simulation date.
+    expect(renewal('2026-12-26')).toEqual(days);
+    expect(renewal('2026-08-01')).toEqual(days);
+    expect(renewal('2027-01-30')).toBeUndefined();
+    // Filed once any of the three dates falls within it, by the assessment.
+    for (const key of [
+      'filedOn',
+      'receiptIssuedOn',
+      'paymentProofIssuedOn',
+    ] as const) {
+      const filed = (date: string) =>
+        renewal('2026-12-26', { renewal: { [key]: date } });
+      expect(filed('2026-11-30'), key).toBeUndefined();
+      expect(filed('2026-12-26'), key).toBeUndefined();
+      expect(filed('2026-11-29'), key).toEqual(days);
+      expect(filed('2026-12-27'), key).toEqual(days);
+    }
+    expect(renewal('2026-12-26', { permits: [] })).toBeUndefined();
+    expect(
+      renewal('2026-12-26', { permits: [card('temporary', '2024-03-01')] }),
+    ).toBeUndefined();
+    expect(renewal('2026-12-26', { route: 'eea' })).toBeUndefined();
+  });
+
+  test('of a cancelled permit: none', () => {
+    const ordinary = [card('temporary', '2024-03-01', '2027-02-28')];
+    const has = (request: Partial<PtFullRequest>) => [
+      'renewalWindow' in pathway(D, { permits: goldenVisa, ...request }),
+      'renewalWindow' in pathway(E, { permits: ordinary, ...request }),
+    ];
+    for (const request of [
+      { renewal: { residencePermitCancelled: true } },
+      { residence: { statusCancellation: 'barred' } },
+    ] as const)
+      expect(has(request), JSON.stringify(request)).toEqual([false, false]);
+    expect(
+      has({
+        renewal: { residencePermitCancelled: false },
+        residence: { statusCancellation: 'pending' },
+      }),
+    ).toEqual([true, true]);
+  });
+});
+
+describe('the conditions on a later day', () => {
+  const statusOn = (
+    id: Parameters<typeof ptConditionsOn>[1],
+    rule: string,
+    date: string,
+    request: Partial<PtFullRequest>,
+  ) =>
+    ptConditionsOn({ ...blank, permits: twoCards, ...request }, id, date).find(
+      (item) => item.id === rule,
+    )?.status;
+
+  test('sentences are counted back five years from that day', () => {
+    const request: Partial<PtFullRequest> = {
+      residence: {
+        criminalSentence: {
+          scope: 'complete',
+          permanentWindowVerified: true,
+          convictions: [
+            {
+              date: '2022-06-01',
+              years: 2,
+              fallsUnderPortugueseRule: true,
+              suspended: false,
+            },
+          ],
+        },
+      },
+    };
+    expect(check(B, 'PT-B02', { permits: twoCards, ...request })?.status).toBe(
+      'NOT_MET',
+    );
+    expect(statusOn(B, 'PT-B02', '2027-06-01', request)).toBe('NOT_MET');
+    expect(statusOn(B, 'PT-B02', '2027-06-02', request)).toBe('MET');
+    // A permanent card on record for later does not turn it into a renewal.
+    const planned = [...twoCards, card('permanent', '2027-03-01')];
+    expect(
+      statusOn(B, 'PT-B02', '2027-06-01', { ...request, permits: planned }),
+    ).toBe('NOT_MET');
+  });
+
+  test('a total of sentences was all passed by the assessment', () => {
+    const request: Partial<PtFullRequest> = {
+      residence: {
+        criminalSentence: {
+          scope: 'complete',
+          permanentWindowVerified: true,
+          totalYears: 2,
+        },
+      },
+    };
+    expect(statusOn(B, 'PT-B02', '2031-12-26', request)).toBe('NOT_MET');
+    expect(statusOn(B, 'PT-B02', '2031-12-27', request)).toBe('MET');
+  });
+
+  test.each<
+    [Parameters<typeof ptConditionsOn>[1], string, Partial<PtFullRequest>]
+  >([
+    [
+      A,
+      'PT-A-STATELESS',
+      { route: 'stateless', nationality: { statelessRecognized: false } },
+    ],
+    [A, 'PT-A06', { nationality: { declaration: 'refused' } }],
+    [A, 'PT-A07', { nationality: { crime: { review: 'barred' } } }],
+    [A, 'PT-A08', { nationality: { security: 'barred' } }],
+    [A, 'PT-A09', { nationality: { sanctions: 'barred' } }],
+    [B, 'PT-B01-TITLE', { residence: { statusCancellation: 'barred' } }],
+    [
+      B,
+      'PT-B02-GENERAL',
+      { residence: { generalRefusal: { review: 'barred' } } },
+    ],
+    [C, 'PT-C01-TITLE', { residence: { statusCancellation: 'barred' } }],
+    [C, 'PT-C01-CATEGORY', { longTerm: { currentCategory: 'study' } }],
+    [
+      C,
+      'PT-C02',
+      {
+        longTerm: {
+          basis: 'international-protection',
+          protectionWithdrawal: 'barred',
+        },
+      },
+    ],
+    [C, 'PT-C08', { longTerm: { publicOrder: 'barred' } }],
+    [G, 'PT-G03-CRIME', { nationality: { crime: { review: 'barred' } } }],
+    [G, 'PT-G03-SECURITY', { nationality: { security: 'barred' } }],
+    [G, 'PT-G03-SANCTIONS', { nationality: { sanctions: 'barred' } }],
+  ])('%s: %s', (id, rule, request) => {
+    expect(statusOn(id, rule, '2029-03-02', request)).toBe('NOT_MET');
+  });
+
+  test('a serious conviction with every fact stated is presumed a bar', () => {
+    const conviction: PtNationalityCrime = {
+      record: 'conviction',
+      final: true,
+      imprisonment: true,
+      effective: true,
+      years: 4,
+      punishableInPortugal: true,
+      category: 'specified-serious-offence',
+    };
+    expect(ptPresumedCrimeBar(conviction)).toBe(true);
+    expect(ptPresumedCrimeBar({ ...conviction, review: 'pending' })).toBe(true);
+    for (const key of Object.keys(conviction) as (keyof PtNationalityCrime)[])
+      expect(ptPresumedCrimeBar({ ...conviction, [key]: undefined }), key).toBe(
+        false,
+      );
+    for (const change of [
+      { record: 'none' },
+      { final: false },
+      { imprisonment: false },
+      { effective: false },
+      { years: 3 },
+      { punishableInPortugal: false },
+      { category: 'other' },
+      { suspendedOrRehabilitationUnclear: true },
+      { review: 'clear' },
+    ] as const)
+      expect(
+        ptPresumedCrimeBar({ ...conviction, ...change }),
+        JSON.stringify(change),
+      ).toBe(false);
+    expect(ptPresumedCrimeBar()).toBe(false);
+    // The presumption can be rebutted, so the check itself stays open.
+    expect(
+      check(A, 'PT-A07', { nationality: { crime: conviction } })?.status,
+    ).toBe('UNKNOWN');
+  });
+});
+
+test('EU long-term status needs a title that has not been cancelled', () => {
+  const title = (request: Partial<PtFullRequest>) =>
+    check(C, 'PT-C01-TITLE', { permits: twoCards, ...request });
+  for (const [statusCancellation, status] of [
+    ['clear', 'MET'],
+    ['barred', 'NOT_MET'],
+    ['pending', 'UNKNOWN'],
+  ] as const) {
+    const residence = { statusCancellation };
+    expect(title({ residence })).toMatchObject({
+      status,
+      title: check(B, 'PT-B01-TITLE', { permits: twoCards, residence })?.title,
+      sources: [
+        {
+          srcId: 'SRC-123',
+          locator: 'arts. 85(1)–(2), 126(1)(a), pp69, 101',
+        },
+      ],
+    });
+  }
+  expect(
+    title({ residence: { statusCancellation: 'pending' } })?.pendingDetails,
+  ).toEqual(['PD-146']);
+  // Unlike for permanent residence, time abroad alone does not raise it.
+  const trips = [trip('2025-02-01', '2025-09-02')];
+  expect(check(B, 'PT-B01-TITLE', { permits: twoCards, trips })).toBeDefined();
+  const residence = { accommodation: 'documented' } as const;
+  expect(title({ trips, residence })).toBeUndefined();
+});
+
+test('convictions over the limit fail, whatever else is not answered', () => {
+  const status = (
+    id: string,
+    rule: string,
+    years: number,
+    rest: NonNullable<
+      NonNullable<PtFullRequest['residence']>['criminalSentence']
+    > = {},
+  ) =>
+    check(id, rule, {
+      permits: twoCards,
+      residence: {
+        criminalSentence: {
+          ...rest,
+          convictions: [
+            {
+              date: '2025-01-01',
+              years,
+              fallsUnderPortugueseRule: true,
+              suspended: false,
+            },
+          ],
+        },
+      },
+    })?.status;
+  for (const rest of [
+    undefined,
+    { scope: 'uncertain' },
+    { scope: 'complete', permanentWindowVerified: false },
+  ] as const) {
+    // More than a year for permanent residence and for a renewal alike.
+    expect(status(B, 'PT-B02', 1.5, rest)).toBe('NOT_MET');
+    expect(status(E, 'PT-E05', 1.5, rest)).toBe('NOT_MET');
+    expect(status(B, 'PT-B02', 1, rest)).toBe('UNKNOWN');
+  }
+  expect(
+    status(B, 'PT-B02', 1, {
+      scope: 'complete',
+      permanentWindowVerified: true,
+    }),
+  ).toBe('MET');
+});
+
+test('a total over the limit fails likewise, beside an empty list as well', () => {
+  type Sentence = NonNullable<
+    NonNullable<PtFullRequest['residence']>['criminalSentence']
+  >;
+  const status = (id: string, rule: string, criminalSentence: Sentence) =>
+    check(id, rule, { permits: twoCards, residence: { criminalSentence } })
+      ?.status;
+  const dated = { permanentWindowVerified: true };
+  for (const list of [{}, { convictions: [] }]) {
+    const over = { totalYears: 3, ...list };
+    expect(status(E, 'PT-E05', over)).toBe('NOT_MET');
+    expect(status(B, 'PT-B02', { ...over, ...dated })).toBe('NOT_MET');
+    // Undated, it may be of sentences the five years no longer reach.
+    expect(status(B, 'PT-B02', { ...over, scope: 'complete' })).toBe('UNKNOWN');
+    const within = { totalYears: 1, ...list, ...dated };
+    expect(status(B, 'PT-B02', within)).toBe('UNKNOWN');
+    expect(status(B, 'PT-B02', { ...within, scope: 'complete' })).toBe('MET');
+  }
+  const complete = { scope: 'complete', ...dated } as const;
+  expect(status(B, 'PT-B02', complete)).toBe('UNKNOWN');
+  expect(status(B, 'PT-B02', { ...complete, convictions: [] })).toBe('MET');
+});
+
+test.each(['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+  'an ordinary renewal is in time when %s shows it',
+  (key) => {
+    // The card ends on 2027-02-28, so its period ends on 2027-01-29.
+    const status = (date: string) =>
+      check(E, 'PT-E01', {
+        simulationDate: '2027-02-10',
+        permits: [card('temporary', '2024-03-01', '2027-02-28')],
+        renewal: { residencePermitCancelled: false, [key]: date },
+      })?.status;
+    expect(status('2027-01-15')).toBe('MET');
+    expect(status('2027-01-29')).toBe('MET');
+    expect(status('2027-01-30')).toBe('UNKNOWN');
+  },
+);
+
+test('time is met for a free-movement right only while it is kept', () => {
+  const absent = (...absences: PtTrip[]) => {
+    const path = pathway('PT-FREE-MOVEMENT-PERMANENT', {
+      route: 'eu',
+      freeMovement: { permanentRightAcquiredOn: '2018-01-01', absences },
+    });
+    const kept = path.checks.find((item) => item.id === 'PT-F02-RETENTION');
+    return [kept?.status, path.timeStatus];
+  };
+  expect(absent()).toEqual(['MET', 'MET']);
+  expect(absent(trip('2022-01-01', '2024-01-01'))).toEqual(['MET', 'MET']);
+  expect(absent(trip('2022-01-01', '2025-01-01'))).toEqual([
+    'NOT_MET',
+    undefined,
+  ]);
+});
+
+test('a child is told the day from which age allows naturalisation', () => {
+  const request = {
+    birthDate: '2018-06-16',
+    permits: [card('temporary', '2025-08-27', '2027-08-26')],
+  };
+  expect(time(A, request)).toEqual(['FUTURE', '2036-06-16']);
+  expect(check(A, 'PT-A01', request)).toMatchObject({
+    status: 'NOT_MET',
+    explanation: '2036-06-16 满 18 岁，在那之前不能递交。',
+  });
+});
+
+test('nationality needs a permit that has not been cancelled', () => {
+  const title = (request: Partial<PtFullRequest>) =>
+    check(A, 'PT-A02-TITLE', { permits: twoCards, ...request });
+  const finding = (statusCancellation: 'clear' | 'barred' | 'pending') => ({
+    residence: { statusCancellation },
+  });
+  const cancelled = { renewal: { residencePermitCancelled: true } };
+  expect(title(finding('clear'))?.status).toBe('MET');
+  for (const request of [finding('barred'), cancelled]) {
+    expect(title(request)?.status).toBe('NOT_MET');
+    expect(title({ ...request, route: 'stateless' })?.status).toBe('NOT_MET');
+    expect(pathway(A, { permits: twoCards, ...request })).toMatchObject({
+      status: 'NOT_MET',
+      timeEarliestDate: '2034-03-02',
+    });
+  }
+  expect(title(finding('pending'))).toMatchObject({
+    status: 'UNKNOWN',
+    pendingDetails: ['PD-146'],
+  });
+  // Only once an answer raises it, and only for an application under the
+  // current law that rests on a permit.
+  expect(title({})).toBeUndefined();
+  expect(
+    title({ renewal: { residencePermitCancelled: false } }),
+  ).toBeUndefined();
+  for (const request of [
+    { route: 'eu' },
+    { route: 'eea' },
+    { pendingApplication: '2026-10-01' },
+    { simulationDate: '2026-04-01' },
+  ] as const)
+    expect(
+      title({ ...finding('barred'), ...request }),
+      JSON.stringify(request),
+    ).toBeUndefined();
+  // A minor still waits for adulthood, the check before it.
+  expect(
+    time(A, {
+      permits: [card('temporary', '2016-01-01', '2028-12-31')],
+      birthDate: '2010-05-01',
+      ...finding('clear'),
+    }),
+  ).toEqual(['FUTURE', '2028-05-01']);
+});
+
+test('either answer that the permit was cancelled counts wherever it is held', () => {
+  const ordinary = [card('temporary', '2024-03-01', '2027-02-28')];
+  const statuses = (request: Partial<PtFullRequest>) => [
+    check(B, 'PT-B01-TITLE', { permits: twoCards, ...request })?.status,
+    check(C, 'PT-C01-TITLE', { permits: twoCards, ...request })?.status,
+    check(D, 'PT-D08', { permits: goldenVisa, ...request })?.status,
+    check(E, 'PT-E01', { permits: ordinary, ...request })?.status,
+  ];
+  const cancelled = { residencePermitCancelled: true };
+  const kept = { residencePermitCancelled: false };
+  for (const request of [
+    { renewal: cancelled },
+    { residence: { statusCancellation: 'barred' } },
+    { renewal: cancelled, residence: { statusCancellation: 'clear' } },
+    { renewal: kept, residence: { statusCancellation: 'barred' } },
+  ] as const)
+    expect(statuses(request), JSON.stringify(request)).toEqual([
+      'NOT_MET',
+      'NOT_MET',
+      'NOT_MET',
+      'NOT_MET',
+    ]);
+  expect(statuses({ renewal: kept }).slice(0, 2)).toEqual(['MET', 'MET']);
+  // A finding still to come leaves the title open.
+  expect(
+    statuses({ renewal: kept, residence: { statusCancellation: 'pending' } }),
+  ).toEqual(['UNKNOWN', 'UNKNOWN', 'UNKNOWN', 'MET']);
+});
+
+describe('an end of 9999-12-31, entered for a permit without a time limit', () => {
+  const far = '9999-12-31';
+
+  test.each(PT_PERMIT_KINDS)('%s: nothing fails', (kind) => {
+    for (const permits of [
+      [card(kind, '2020-01-01', far)],
+      [card(kind, '2020-01-01', far), card('temporary', '2021-01-01')],
+      [
+        card('temporary', '2020-01-01', '2021-12-31'),
+        card(kind, '2022-01-01', far),
+      ],
+    ]) {
+      const request = { ...blank, permits };
+      expect(() => ptLapsedCard(request)).not.toThrow();
+      expect(evaluatePortugal(request).pathways).toHaveLength(4);
+      expect(evaluatePortugalFull(request).columns[0].pathways).toHaveLength(7);
+      for (const id of [A, B, C, G] as const)
+        expect(ptConditionsOn(request, id, '2029-03-02').length).not.toBe(0);
+    }
+  });
+
+  test('a newer card does not come after a gap', () => {
+    const permits = [
+      card('temporary', '2020-01-01', far),
+      card('temporary', '2021-01-01'),
+    ];
+    expect(ptRenewedLate({ ...blank, permits })).toEqual([]);
+    expect(time(B, { permits })).toEqual(met);
+  });
+
+  test('it is no date to renew by', () => {
+    const golden = { permits: [card('golden-visa', '2023-06-15', far)] };
+    expect(pathway(D, golden)).toMatchObject({ status: 'UNKNOWN' });
+    expect(check(D, 'PT-D07-STAY', golden)?.explanation).toContain(
+      '请填写当前黄金签证许可卡上的到期日',
+    );
+    expect(pathway(D, golden).renewalWindow).toBeUndefined();
+    const ordinary = {
+      permits: [card('temporary', '2023-06-15', far)],
+      renewal: { residencePermitCancelled: false },
+    };
+    expect(pathway(E, ordinary).renewalWindow).toBeUndefined();
+    expect(time(E, ordinary)).toEqual(none);
+  });
+});

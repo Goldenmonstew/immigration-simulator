@@ -19,6 +19,20 @@ export const portugalFamilyRefugeeSource: SourceRef = {
   url: 'https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf',
 };
 
+// AIMA's certificate of the years of residence: requested only on its online
+// platform, which opens only from within Portugal.
+export const portugalTimeCertificateSources: SourceRef[] = [
+  {
+    srcId: 'SRC-858',
+    locator: 'Pedidos exclusivamente online, sem apresentação presencial',
+  },
+  {
+    srcId: 'SRC-858',
+    locator: 'certidao.aima.gov.pt',
+    url: 'https://certidao.aima.gov.pt/',
+  },
+];
+
 export const portugal2026_11 = {
   asOf: '2026-11-22',
   values: {
@@ -431,6 +445,12 @@ export const portugalFull2026_11 = {
       'SRC-845',
       'Título de residência digital',
     ),
+    // AIMA's notice that its certificate of the time of residence can only be
+    // requested online.
+    timeCertificateOnlineFrom: {
+      value: '2026-12-22',
+      sources: portugalTimeCertificateSources,
+    },
     // DL 85-B/2025: permits that ended in this range were accepted until
     // acceptedUntil; afterwards with an AIMA renewal payment proof valid for
     // proofDays from issue. In force from the given date.
@@ -461,8 +481,8 @@ export const portugalFull2026_11 = {
       'SRC-491',
       'Lei 53/2023 art. 2 (Lei 23/2007 art. 81(3), p10)',
     ),
-    blueCard: input(
-      {
+    blueCard: {
+      value: {
         from: '2023-10-29',
         euYears: 5,
         portugalYears: 2,
@@ -470,13 +490,22 @@ export const portugalFull2026_11 = {
         totalAbsenceMonths: 18,
         lossEuMonths: 24,
       },
-      'SRC-491',
-      'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
-    ),
+      sources: [
+        {
+          srcId: 'SRC-491',
+          locator:
+            'Lei 53/2023 arts. 2, 10, gazette p24 (Lei 23/2007 arts. 121-I, 121-J)',
+        },
+        {
+          srcId: foreigners,
+          locator: 'Lei 23/2007 art. 121-I(2)–(3), (5), pp91–92',
+        },
+      ],
+    },
     longTermRecoveryDecisionMonths: input(
       3,
       foreigners,
-      'Lei 23/2007 art. 131(4)–(5), p104',
+      'Lei 23/2007 art. 131(4)–(5), p103',
     ),
     ariEntryDays: input(90, foreigners, 'Lei 23/2007 art. 90-A(1)(b)–(c), p72'),
     ariDocumentAge: input(
@@ -521,13 +550,16 @@ export const portugalFull2026_11 = {
     ),
     // The State Budget for 2027 (Decreto da Assembleia da República n.º
     // 124/XVII) changes these options for applications filed after the date
-    // below. Parliament has passed it, but it is not law until it is
-    // promulgated and published (PD-584). The jobs and company options, the
+    // below. Parliament has passed it and the President has announced signing
+    // it, but it is not law until it is published in the gazette, which it was
+    // not by gazetteCheckedOn (PD-584). The jobs and company options, the
     // culture and fund amounts and the low-density reduction stay as above;
     // that reduction does not cover the new social facilities option.
     ariApprovedReform: {
       value: {
         approvedOn: '2026-11-24',
+        signingAnnouncedOn: '2026-12-23',
+        gazetteCheckedOn: '2026-12-26',
         filedAfter: '2027-05-01',
         researchEur: 250_000,
         fundPortugalShare: 0.7,
@@ -545,6 +577,7 @@ export const portugalFull2026_11 = {
           locator: 'Decreto da AR 124/XVII art. 383, p. 164',
           url: 'https://debates.parlamento.pt/catalogo/r3/dar/s2a/17/02/043/2026-12-11/164',
         },
+        { srcId: 'SRC-857', locator: 'first paragraph' },
       ],
     },
     ariHistoricalInvestment: input(

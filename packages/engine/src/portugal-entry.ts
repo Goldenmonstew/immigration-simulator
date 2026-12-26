@@ -1,0 +1,24 @@
+// The Portugal entry (@uk-immigration/engine/portugal): the full engine and
+// the helpers the questionnaire uses, so a bundle that starts here holds only
+// Portugal's engine and parameters.
+export { PT_NATIONALITY_ROUTES, PT_PERMIT_KINDS } from './portugal';
+export type {
+  PtNationalityRoute,
+  PtPathwayId,
+  PtPermit,
+  PtPermitKind,
+  PtTrip,
+} from './portugal';
+export { evaluatePortugalFull, ptConditionsOn } from './portugal-full';
+export {
+  ptAmendedNationalityRegulation,
+  ptFamilyRenewalEvidenceUse,
+  ptInvestmentProcedure,
+  ptLapsedCard,
+  ptLongTermProcedure,
+  ptPermanentProcedure,
+  ptRefugeeSponsorOnDate,
+  ptRenewedLate,
+} from './portugal-full-common';
+export { ptPresumedCrimeBar } from './portugal-full-nationality';
+export type * from './portugal-full-types';

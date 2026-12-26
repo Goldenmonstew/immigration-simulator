@@ -1,13 +1,14 @@
 // Condition titles for the policy page. Titles follow the engine; conditions
 // whose engine title depends on the answers use a neutral title here.
 export const ptConditionTitles = {
-  'PT-A-STATELESS': ['法定无国籍身份', 'Recognised stateless status'],
+  'PT-A-STATELESS': ['已获无国籍人认定', 'Recognised as stateless'],
   'PT-A-VERSION': [
     '递交时适用的国籍法',
     'Nationality law applicable at filing',
   ],
   'PT-A01': ['成年', 'Adult status'],
   'PT-A02': ['合法居留时间', 'Qualifying legal residence'],
+  'PT-A02-TITLE': ['居留许可没有被注销', 'Residence permit not cancelled'],
   'PT-A02-CURRENT-ALTERNATIVE': [
     '按现行法重新递交的居留时间（备选）',
     'Residence time for a new application under the current law (alternative)',
@@ -22,9 +23,18 @@ export const ptConditionTitles = {
     '民主法治庄严声明',
     'Solemn declaration on democratic rule of law',
   ],
-  'PT-A07': ['新制刑事障碍', 'Criminal bar under the current law'],
-  'PT-A08': ['国家安全与国防审查', 'National security and defence review'],
-  'PT-A09': ['联合国或欧盟限制措施', 'UN or EU restrictive measures'],
+  'PT-A07': [
+    '重罪刑期没有超过国籍法上限',
+    'No conviction that reaches the nationality law’s threshold',
+  ],
+  'PT-A08': [
+    '不构成国家安全或国防威胁',
+    'No threat to national security or defence',
+  ],
+  'PT-A09': [
+    '不受联合国或欧盟限制措施',
+    'Not subject to UN or EU restrictive measures',
+  ],
   'PT-A10': [
     '新制生计能力',
     'Ability to support oneself under the current law',
@@ -54,17 +64,14 @@ export const ptConditionTitles = {
     '临时许可期间的出境与注销风险',
     'Absences during temporary permits and cancellation risk',
   ],
-  'PT-B01-TITLE': [
-    '许可有效性与注销',
-    'Validity and cancellation of the title',
-  ],
+  'PT-B01-TITLE': ['居留许可没有被注销', 'Residence permit not cancelled'],
   'PT-B02': [
-    '葡萄牙居住期间刑期累计',
-    'Cumulative sentence in the Portuguese residence window',
+    '近年在葡刑期没有超过上限',
+    'Recent prison sentences in Portugal within the limit',
   ],
   'PT-B02-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-B03': ['稳定生计与可计入资金', 'Stable means and countable resources'],
   'PT-B04': [
@@ -94,11 +101,12 @@ export const ptConditionTitles = {
     '申请时属于合资格的第三国居留类别',
     'Qualifying third-country residence category on application',
   ],
+  'PT-C01-TITLE': ['居留许可没有被注销', 'Residence permit not cancelled'],
   'PT-C01-SINGLE-ABSENCE': ['单次出境时长', 'Length of each absence'],
   'PT-C01-TOTAL-ABSENCE': ['出境合计时长', 'Total time abroad'],
   'PT-C02': [
-    '国际保护撤销或不续予',
-    'Withdrawal or non-renewal of international protection',
+    '国际保护没有被撤销或拒绝续予',
+    'International protection not withdrawn or refused renewal',
   ],
   'PT-C03': [
     '蓝卡欧盟累计及葡萄牙蓝卡年限',
@@ -114,7 +122,10 @@ export const ptConditionTitles = {
     'Portuguese accommodation and evidence of lawful occupancy',
   ],
   'PT-C07': ['基础葡语证明', 'Evidence of basic Portuguese'],
-  'PT-C08': ['公序与公共安全', 'Public order and public security'],
+  'PT-C08': [
+    '没有公序或公共安全方面的障碍',
+    'No public order or public security bar',
+  ],
   'PT-C09': [
     '旅行文件、税社保及成员国核验',
     'Travel documentation, compliance and member-state verification',
@@ -147,8 +158,8 @@ export const ptConditionTitles = {
     'Initial criminal, entry, public order, security, health and sanctions checks',
   ],
   'PT-D03-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-D04': [
     '身份、刑事证明、税社保及投资材料',
@@ -193,8 +204,8 @@ export const ptConditionTitles = {
     'Family reunification renewal: housing standard',
   ],
   'PT-D08-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-D08-FAMILY': [
     '家庭团聚续期的融入条件与不计社会救助的生计',
@@ -233,8 +244,8 @@ export const ptConditionTitles = {
     'Renewal sentences, public order, security, sanctions and contumácia',
   ],
   'PT-E05-GENERAL': [
-    'SIS、葡萄牙判刑与 UCFE 拒绝事由',
-    'SIS, Portuguese convictions and UCFE grounds for refusal',
+    '没有 SIS、葡萄牙判刑或 UCFE 方面的拒绝事由',
+    'No ground for refusal from SIS, Portuguese convictions or UCFE',
   ],
   'PT-E06': [
     '维持原许可目的及相应证明',
@@ -308,13 +319,16 @@ export const ptConditionTitles = {
     'De facto partnership duration and judicial recognition',
   ],
   'PT-G03-CRIME': [
-    '刑事障碍或异议事由',
-    'Criminal bar or ground for opposition',
+    '没有刑事障碍或异议事由',
+    'No criminal bar or ground for opposition',
   ],
-  'PT-G03-SANCTIONS': ['限制措施审查', 'Restrictive measures review'],
+  'PT-G03-SANCTIONS': [
+    '不受联合国或欧盟限制措施',
+    'Not subject to UN or EU restrictive measures',
+  ],
   'PT-G03-SECURITY': [
-    '国家安全与国防审查',
-    'National security and defence review',
+    '不构成国家安全或国防威胁',
+    'No threat to national security or defence',
   ],
   'PT-G04': [
     '实际联系及异议例外',
@@ -337,7 +351,6 @@ export const ptConditionTitles = {
 
 export const zhCN = {
   'pt.policy.pageTitle': '葡萄牙政策依据',
-  'pt.policy.title': '葡萄牙现行法律',
   'pt.policy.nationalityChange': '新国籍法施行',
   'pt.policy.nationalitySummary':
     'LO 1/2026 修改国籍法：入籍年限与起算方式改变，并新增葡语、公民知识、庄严声明与生计条件。施行前递交、施行时仍在审的申请适用旧文本。',
@@ -356,12 +369,15 @@ export const zhCN = {
   'pt.policy.pendingRenewalChange': '续期办理期间居留卡在境内继续有效',
   'pt.policy.pendingRenewalSummary':
     'AIMA 说明：居留卡到期后 {residenceRightMonths} 个月内，或在续期办理期间，在葡萄牙境内继续有效。续期回执过了 {receiptDays} 天、续期还没有决定的，回执一项由未满足改为满足。说明没有引用法条，也没有说这段时间算不算居留年限，所以卡到期已满 {residenceRightMonths} 个月、续期还没有决定的，或续期一直办到新卡开始的，永久居留、欧盟长期居民和入籍的居留年限由未满足改为待确认（PD-433）。',
+  'pt.policy.timeCertificateChange': '居留年限证明只能网上申请',
+  'pt.policy.timeCertificateSummary':
+    'AIMA 公告：居留年限证明（certidão de contagem do tempo de residência）只能在网上申请，办事处不再受理；此前递交的按适用的程序办。平台 certidao.aima.gov.pt 只能在葡萄牙境内打开。年限待确认的结果，说明里改为指向这个平台，结论不变。',
   'pt.policy.ariChange': '投资居留 ARI 改革',
   'pt.policy.ariSummary':
     'Lei 56/2023 取消资本转移和购置房产等投资方式，新申请只能选择保留的投资方式；此前的申请与许可按过渡规定处理。',
   'pt.policy.ariApprovedChange': '投资居留 ARI 新条件：议会已通过，还不是法律',
   'pt.policy.ariApprovedSummary':
-    '2027 年预算法（Decreto da Assembleia da República n.º 124/XVII）要修改 ARI 的投资条件，只用于 {ariFiledAfter} 之后递交的申请。截至 {ariCheckedOn}，总统还没有签署，也没有在公报公布，现行条件不变。要改的有：科研由 EUR {researchNow} 降到 EUR {researchThen}，低密度地区 EUR {researchThenLow}；文化仍为 EUR {cultureEur}，也可以投给有公益资格（utilidade pública）的私人协会；基金仍为 EUR {fundEur}，须用于企业资本化（vocacionados para a capitalização de empresas），投向葡萄牙公司的比例由 {fundShareNow} 提到 {fundShareThen}，并且须以增资或准资本方式投入；新增社会设施 EUR {socialEur}，没有低密度减免。此日之后递交、按新旧条件结论不同的，结果显示待确认。',
+    '2027 年预算法（Decreto da Assembleia da República n.º 124/XVII）要修改 ARI 的投资条件，只用于 {ariFiledAfter} 之后递交的申请。总统 {ariSignedOn} 宣布签署，截至 {ariCheckedOn} 还没有在公报公布，现行条件不变。要改的有：科研由 EUR {researchNow} 降到 EUR {researchThen}，低密度地区 EUR {researchThenLow}；文化仍为 EUR {cultureEur}，也可以投给有公益资格（utilidade pública）的私人协会；基金仍为 EUR {fundEur}，须用于企业资本化（vocacionados para a capitalização de empresas），投向葡萄牙公司的比例由 {fundShareNow} 提到 {fundShareThen}，并且须以增资或准资本方式投入；新增社会设施 EUR {socialEur}，没有低密度减免。此日之后递交、按新旧条件结论不同的，结果显示待确认。',
   'pt.policy.blueCardChange': '欧盟蓝卡新规',
   'pt.policy.blueCardSummary':
     'Lei 53/2023 转化新版欧盟蓝卡指令，蓝卡持有人取得欧盟长期居民身份时可合并计算在其他成员国的居留。',
@@ -415,7 +431,9 @@ export const zhCN = {
   'pt.param.minimumTransfer': '最低转资额',
   'pt.param.fundMaturity': '投资时基金剩余期限（年，至少）',
   'pt.param.fundPortugalShare': '投向葡萄牙注册公司的比例（至少）',
-  'pt.param.approvedOn': '议会通过日（签署公布前不是现行法律）',
+  'pt.param.approvedOn': '议会通过日（公布前不是现行法律）',
+  'pt.param.signingAnnouncedOn': '总统宣布签署日',
+  'pt.param.gazetteCheckedOn': '截至此日还没有在公报公布',
   'pt.param.filedAfter': '用于此日之后递交的申请',
   'pt.param.researchMinimum': '科研最低投资额',
   'pt.param.fundIncreaseShare':
@@ -457,14 +475,8 @@ export const zhCN = {
   'pt.param.infantInPerson': '婴儿·现场',
   'pt.param.urgentOlder': '高于分界年龄·加急',
   'pt.param.urgentYounger': '低于分界年龄·加急',
-  'pt.result.permanentRightDate': '永久居留权取得日（推算）',
   'pt.result.finishQuestionnaire':
     '请返回问卷，完成所选路径的必填项目后再查看结果。',
-  'pt.result.refugeeSponsorTiming':
-    '若担保人的难民身份在递交续期后变化，法条未规定 AIMA 应按哪一天核查住房及生计豁免，实际适用情况待确认。模拟结果按问卷所示的参考日期判断（PD-560）。',
-  'pt.result.MET': '所填资料满足这一条件。',
-  'pt.result.NOT_MET': '所填资料不满足这一条件。',
-  'pt.result.UNKNOWN': '还缺少所需资料或主管机关结论，暂时待确认。',
   'pt.whatif.date': '模拟日期（递交日）',
   'pt.whatif.dateHint':
     '改用另一个评估日期，可以查看等待期满或续期期间开始后的结果。',
@@ -478,7 +490,6 @@ export const zhCN = {
 
 export const en: Record<keyof typeof zhCN, string> = {
   'pt.policy.pageTitle': 'Policy basis for Portugal',
-  'pt.policy.title': 'Current Portuguese law',
   'pt.policy.nationalityChange': 'New nationality law in force',
   'pt.policy.nationalitySummary':
     'LO 1/2026 amends the nationality law: the residence period and how it is counted change, and Portuguese, civic knowledge, a solemn declaration and means become requirements. Applications made before it came into force and still pending then fall under the earlier text.',
@@ -500,13 +511,17 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Cards stay valid in Portugal while a renewal is pending',
   'pt.policy.pendingRenewalSummary':
     'AIMA said that a residence card stays valid in Portugal for {residenceRightMonths} months after it ends, or while its renewal is being processed. Where a renewal receipt has passed its {receiptDays} days and the renewal is still undecided, the receipt check changes from not met to met. AIMA cites no article and does not say whether this time counts as residence, so where a card ended more than {residenceRightMonths} months ago and its renewal is undecided, or was being processed until the next card started, the years of residence for permanent residence, EU long-term resident status and nationality are shown as to be confirmed instead of not met (PD-433).',
+  'pt.policy.timeCertificateChange':
+    'Certificates of residence time only online',
+  'pt.policy.timeCertificateSummary':
+    'AIMA said that its certificate of the time of residence (certidão de contagem do tempo de residência) can only be requested online and no longer at its offices; requests already made follow the procedure that applied. The platform, certidao.aima.gov.pt, opens only from within Portugal. Results whose years are to be confirmed now point to it; no conclusion changes.',
   'pt.policy.ariChange': 'Investment residence (ARI) reform',
   'pt.policy.ariSummary':
     'Lei 56/2023 removes the capital transfer and property options. New applications can only use the remaining investment options; earlier applications and permits follow the transitional rules.',
   'pt.policy.ariApprovedChange':
     'New ARI conditions passed by parliament, not yet law',
   'pt.policy.ariApprovedSummary':
-    'The State Budget for 2027 (Decreto da Assembleia da República n.º 124/XVII) would change the ARI investment options, only for applications filed after {ariFiledAfter}. By {ariCheckedOn} the President had not signed it and it had not been published, so the present conditions stand. It would lower research from EUR {researchNow} to EUR {researchThen}, or EUR {researchThenLow} in low-density areas; keep culture at EUR {cultureEur} and also accept private associations with public-utility status; keep funds at EUR {fundEur}, but only funds set up to capitalise companies (vocacionados para a capitalização de empresas), and raise the share invested in Portuguese companies from {fundShareNow} to {fundShareThen}, as new capital or quasi-capital; and add social facilities at EUR {socialEur}, with no low-density reduction. For applications filed after that date, results that the two sets of conditions would decide differently are shown as to be confirmed.',
+    'The State Budget for 2027 (Decreto da Assembleia da República n.º 124/XVII) would change the ARI investment options, only for applications filed after {ariFiledAfter}. The President announced on {ariSignedOn} the decision to sign it, but it had not been published in the official gazette by {ariCheckedOn}, so the present conditions stand. It would lower research from EUR {researchNow} to EUR {researchThen}, or EUR {researchThenLow} in low-density areas; keep culture at EUR {cultureEur} and also accept private associations with public-utility status; keep funds at EUR {fundEur}, but only funds set up to capitalise companies (vocacionados para a capitalização de empresas), and raise the share invested in Portuguese companies from {fundShareNow} to {fundShareThen}, as new capital or quasi-capital; and add social facilities at EUR {socialEur}, with no low-density reduction. For applications filed after that date, results that the two sets of conditions would decide differently are shown as to be confirmed.',
   'pt.policy.blueCardChange': 'New EU Blue Card rules',
   'pt.policy.blueCardSummary':
     'Lei 53/2023 transposes the revised EU Blue Card directive. Blue Card holders applying for EU long-term resident status can count residence in other Member States.',
@@ -571,8 +586,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Remaining fund maturity at investment (years, at least)',
   'pt.param.fundPortugalShare':
     'Share invested in Portuguese-registered companies (at least)',
-  'pt.param.approvedOn':
-    'Passed by parliament on (not law until signed and published)',
+  'pt.param.approvedOn': 'Passed by parliament on (not law until published)',
+  'pt.param.signingAnnouncedOn': 'Signing announced by the President on',
+  'pt.param.gazetteCheckedOn': 'Not published in the official gazette by',
   'pt.param.filedAfter': 'For applications filed after',
   'pt.param.researchMinimum': 'Minimum research investment',
   'pt.param.fundIncreaseShare':
@@ -626,16 +642,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.param.infantInPerson': 'Infants, in person',
   'pt.param.urgentOlder': 'Above the age boundary, urgent',
   'pt.param.urgentYounger': 'Below the age boundary, urgent',
-  'pt.result.permanentRightDate':
-    'Calculated date the permanent right of residence is acquired',
   'pt.result.finishQuestionnaire':
     'Return to the questionnaire and complete the required fields for your selected routes to see your result.',
-  'pt.result.refugeeSponsorTiming':
-    'If the sponsor’s refugee status changes after filing for renewal, the law does not specify which date AIMA uses to assess the housing and means exemption. The exemption in that situation remains uncertain. This simulation uses the reference date shown in the questionnaire (PD-560).',
-  'pt.result.MET': 'Your answers meet this requirement.',
-  'pt.result.NOT_MET': 'Your answers do not meet this requirement.',
-  'pt.result.UNKNOWN':
-    'Evidence or an authority finding is still missing, so this needs confirmation.',
   'pt.whatif.date': 'Simulation date (filing date)',
   'pt.whatif.dateHint':
     'Use another assessment date to see the result once a waiting period ends or a renewal period opens.',

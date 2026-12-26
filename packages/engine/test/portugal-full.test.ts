@@ -445,7 +445,7 @@ describe('review92-1', () => {
     statuses(C, blue, { C01: 'MET', C03: 'NOT_MET' });
     expect(pathway(C, blue)).toMatchObject({
       status: 'FUTURE',
-      earliestDate: '2026-11-25',
+      earliestDate: '2026-11-26',
     });
     const protection = {
       residence,
@@ -1654,8 +1654,8 @@ describe('C · EU long-term residence', () => {
     const blueCard = {
       issuedByPortugal: true,
       staysVerified: true,
-      continuousQualifyingEuFrom: '2021-11-23',
-      continuousPortugueseBlueCardFrom: '2024-11-23',
+      continuousQualifyingEuFrom: '2021-11-22',
+      continuousPortugueseBlueCardFrom: '2024-11-22',
       euAbsences: [],
     };
     const request = {
@@ -1663,20 +1663,22 @@ describe('C · EU long-term residence', () => {
       longTerm: { ...longTerm, basis: 'blue-card' as const, blueCard },
     };
     statuses(C, request, { C01: 'MET', C03: 'MET' });
-    statuses(
-      C,
-      {
-        ...request,
-        longTerm: {
-          ...request.longTerm,
-          blueCard: {
-            ...blueCard,
-            continuousPortugueseBlueCardFrom: '2024-11-24',
+    // The start day is not counted (Código Civil art. 279, PD-142).
+    for (const late of [
+      { continuousPortugueseBlueCardFrom: '2024-11-23' },
+      { continuousQualifyingEuFrom: '2021-11-23' },
+    ])
+      statuses(
+        C,
+        {
+          ...request,
+          longTerm: {
+            ...request.longTerm,
+            blueCard: { ...blueCard, ...late },
           },
         },
-      },
-      { C03: 'NOT_MET' },
-    );
+        { C03: 'NOT_MET' },
+      );
     statuses(
       C,
       {
@@ -1692,10 +1694,11 @@ describe('C · EU long-term residence', () => {
       ...request,
       longTerm: { ...request.longTerm, blueCard: { ...blueCard, euAbsences } },
     });
-    statuses(C, trips([{ departed: '2022-01-01', returned: '2023-01-01' }]), {
+    // The days you leave and return are days in the EU (PD-147).
+    statuses(C, trips([{ departed: '2022-01-01', returned: '2023-01-02' }]), {
       C03: 'NOT_MET',
     });
-    statuses(C, trips([{ departed: '2022-01-01', returned: '2022-12-31' }]), {
+    statuses(C, trips([{ departed: '2022-01-01', returned: '2023-01-01' }]), {
       C03: 'MET',
     });
     statuses(
@@ -2152,9 +2155,9 @@ describe('D · investment residence', () => {
     const told = condition(D, 'D06B', request('2026-11-24', research));
     expect(told.status).toBe('NOT_MET');
     expect(told.explanation).toContain('not in force');
-    // Said as of the date the rules were last checked (task 273).
+    // Signed, and not published by the day the gazette was last read.
     expect(told.explanation).toContain(
-      `published by ${portugalFull2026_11.asOf}`,
+      'the President announced on 2026-12-23 the decision to sign it, but it had not been published in the official gazette by 2026-12-26',
     );
     expect(
       condition(
@@ -2166,7 +2169,9 @@ describe('D · investment residence', () => {
     expect(told.explanation).toContain('filed after 2027-05-01');
     expect(told.explanation).toContain('EUR 250000');
     expect(told.explanation).toContain('EUR 200000');
-    expect(told.sources.map(({ srcId }) => srcId)).toContain('SRC-844');
+    expect(told.sources.map(({ srcId }) => srcId)).toEqual(
+      expect.arrayContaining(['SRC-844', 'SRC-857']),
+    );
     // The new option for social facilities is not on the questionnaire yet.
     const none = condition(D, 'D06', request('2026-12-22'));
     expect(none.status).toBe('UNKNOWN');
@@ -2220,6 +2225,18 @@ describe('D · investment residence', () => {
     expect(missing.explanation).toMatch(
       /^Conditions for permanent residence not met: Evidence of basic Portuguese\./,
     );
+    // A title with a list of its own stays apart from the next.
+    expect(
+      convert({
+        locale: 'zh-CN',
+        permits: [{ kind: 'golden-visa', from: '2019-01-10' }],
+        residence: {
+          ...residence,
+          statusCancellation: 'barred',
+          language: { kind: 'none' },
+        },
+      }).explanation,
+    ).toContain('永久居留的条件未满足：居留许可没有被注销；基础葡语证明。');
     expect(
       convert({ permits: [{ kind: 'golden-visa', from: '2019-01-10' }] }),
     ).toMatchObject({
@@ -2292,7 +2309,7 @@ describe('D · investment residence', () => {
     // The stays are past making up: that comes first, whatever else is open.
     const away = run({
       residence: { ...residence, accommodation: 'none' },
-      trips: [{ departed: '2025-02-01', returned: '2026-12-28' }],
+      trips: [{ departed: '2024-01-12', returned: '2026-02-01' }],
     });
     expect(away.years).not.toContain('2028-01-11');
     for (const text of away.assumed)
@@ -2620,6 +2637,32 @@ describe('a lapsed card whose renewal is still being decided', () => {
           ).status,
           rule,
         ).toBe(status);
+    },
+  );
+
+  test.each(['filedOn', 'paymentProofIssuedOn'] as const)(
+    '%s shows as well that the renewal is under way',
+    (key) => {
+      // As for a receipt, from the start of the card to the simulation date.
+      const request = (date?: string) =>
+        at('2026-12-18', {
+          permits: card('2026-06-01'),
+          ...(date && { renewal: { [key]: date } }),
+        });
+      for (const [path, rule] of years) {
+        const status = (date?: string) =>
+          condition(path, rule, request(date)).status;
+        for (const date of ['2018-01-01', '2026-05-02', '2026-12-18'])
+          expect(status(date), rule).toBe('UNKNOWN');
+        for (const date of [undefined, '2017-12-31', '2026-12-19'])
+          expect(status(date), rule).toBe('NOT_MET');
+      }
+      expect(condition('PT-PERMANENT', 'B01', request('2026-05-02'))).toEqual(
+        condition('PT-PERMANENT', 'B01', {
+          ...request(),
+          ...receipt('2026-05-10'),
+        }),
+      );
     },
   );
 

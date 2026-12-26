@@ -1,4 +1,3 @@
-import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addMonths } from './dates';
 import {
@@ -6,6 +5,7 @@ import {
   any,
   compare,
   p,
+  permitKept,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptRenewedLate,
@@ -41,16 +41,14 @@ const investmentLaw = () =>
   );
 
 const reform = p.ariApprovedReform.value;
-// The gazette was searched for the budget up to this date (PD-584).
-const checkedOn = portugalFull2026_11.asOf;
 
 /** What the 2027 budget would change, told from the day parliament passed it. */
 function reformNote({ at, L }: PtFullContext, zh: string, en: string) {
   return at < reform.approvedOn
     ? ''
     : L(
-        `议会已通过的 2027 年预算法截至 ${checkedOn} 还没有签署公布，不是现行法律；它规定 ${reform.filedAfter} 之后递交的申请，${zh}。`,
-        ` The 2027 budget passed by parliament had not been signed into law or published by ${checkedOn}, so it is not in force. For applications filed after ${reform.filedAfter}, ${en}.`,
+        `2027 年预算法已由议会通过，总统 ${reform.signingAnnouncedOn} 宣布签署，截至 ${reform.gazetteCheckedOn} 还没有在公报公布，不是现行法律；它规定 ${reform.filedAfter} 之后递交的申请，${zh}。`,
+        ` Parliament has passed the 2027 budget and the President announced on ${reform.signingAnnouncedOn} the decision to sign it, but it had not been published in the official gazette by ${reform.gazetteCheckedOn}, so it is not in force. For applications filed after ${reform.filedAfter}, ${en}.`,
       );
 }
 
@@ -336,13 +334,13 @@ function permanentConditions(
       : '') +
     (failed.length
       ? L(
-          `永久居留的条件未满足：${failed.join('、')}。`,
+          `永久居留的条件未满足：${failed.join('；')}。`,
           `Conditions for permanent residence not met: ${failed.join('; ')}. `,
         )
       : '') +
     (open.length
       ? L(
-          `永久居留的条件待确认：${open.join('、')}。`,
+          `永久居留的条件待确认：${open.join('；')}。`,
           `Conditions for permanent residence to be confirmed: ${open.join('; ')}. `,
         )
       : '')
@@ -563,7 +561,7 @@ export function investmentResidence(
           'D08',
           all(
             complianceEvidence,
-            compare(req.renewal?.residencePermitCancelled, (value) => !value),
+            permitKept(req),
             family
               ? all(e.relationshipContinues, e.familyEvidenceAccepted)
               : e?.holder === 'investor'
@@ -582,7 +580,15 @@ export function investmentResidence(
         ...familyRenewal(ctx, 'D08-FAMILY', e, familyRule),
         ...(legacy ? [legacy] : []),
       ],
-      { applicable, pilot, timing, timeChecks, notes: [documents, fee] },
+      {
+        applicable,
+        pilot,
+        timing,
+        timeChecks,
+        notes: [documents, fee],
+        renewalWindow:
+          card && maintenance !== false ? pilot.renewalWindow : undefined,
+      },
     );
   }
 

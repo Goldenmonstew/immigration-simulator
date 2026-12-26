@@ -1,5 +1,10 @@
 import type { CefrLevel } from '@uk-immigration/policy-data';
-import type { PtRequest, PtTrip } from './portugal';
+import type {
+  CountryColumn,
+  CountryPathway,
+  CountryResult,
+} from './country-result';
+import type { PtPathway, PtRequest, PtTrip } from './portugal';
 import type { IsoDate } from './types';
 
 export type PtOfficialReview = 'clear' | 'barred' | 'pending';
@@ -430,4 +435,21 @@ export interface PtFullRequest extends PtRequest {
   renewal?: PtRenewalEvidence;
   freeMovement?: PtFreeMovementEvidence;
   partner?: PtPartnerEvidence;
+}
+
+export interface PtFullPathway extends CountryPathway {
+  /**
+   * The first and the last day to file the renewal of the card held, while it
+   * can still be filed: neither filed yet nor past that last day, and the
+   * permit not cancelled. The first day can be before the simulation date.
+   */
+  renewalWindow?: PtPathway['renewalWindow'];
+}
+
+export interface PtFullColumn extends CountryColumn {
+  pathways: PtFullPathway[];
+}
+
+export interface PtFullResult extends CountryResult {
+  columns: PtFullColumn[];
 }

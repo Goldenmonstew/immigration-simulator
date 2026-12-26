@@ -19,12 +19,24 @@ export const ptFormZh = {
   'pt.form.resetRecords': '撤销「没有记录」',
   'pt.form.emptyConfirmed': '已确认没有记录。',
   'pt.form.multiHint': '可多选；都不适用请留空。',
+  'pt.form.choose': '请选择',
+  'pt.form.unknown': '未填 / 不确定',
   'pt.error.date': '请填写有效日期。',
   'pt.error.order': '这个日期不能早于开始的日期。',
   'pt.error.number': '请填写不小于 0 的数字。',
   'pt.error.integer': '请填写整数。',
   'pt.error.percent': '请填写 0 到 100 之间的百分比。',
   'pt.error.afterSimulation': '递交日期不能晚于模拟日期。',
+
+  'pt.policy.title': '葡萄牙现行法律',
+  'pt.result.permanentRightDate': '永久居留权取得日（推算）',
+  'pt.result.refugeeSponsorTiming':
+    '若担保人的难民身份在递交续期后变化，法条未规定 AIMA 应按哪一天核查住房及生计豁免，实际适用情况待确认。模拟结果按问卷所示的参考日期判断（PD-560）。',
+  'pt.result.MET': '所填资料满足这一条件。',
+  'pt.result.NOT_MET': '所填资料不满足这一条件。',
+  'pt.result.UNKNOWN': '还缺少所需资料或主管机关结论，暂时待确认。',
+  'pt.result.renewalOpens': '最早可以递交续期',
+  'pt.result.renewalDeadline': '最晚递交续期',
 
   'pt.target.naturalisation': '依居留入籍（Lei 37/81 art. 6）',
   'pt.target.permanent':
@@ -85,7 +97,7 @@ export const ptFormZh = {
     '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
   'pt.hint.permitTo': '仍有效可留空；黄金签证请填卡上的到期日。',
   'pt.hint.trips':
-    '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。',
+    '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。现在还在境外的，回来日期填计划回来的那天。',
   'pt.hint.pendingApplication':
     '尚未递交请留空，按模拟日期评估。已递交的，居留年限只算到递交日。{lawInForce} 新国籍法施行前递交、施行时仍在审的适用旧法。',
   'pt.hint.residenceApplied':
@@ -107,6 +119,8 @@ export const ptFormZh = {
   'pt.hint.filedBeforeFamilyRule':
     '{familyRenewalFrom} 前已递交的续期沿用此前的条件；不答时适用版本待确认。',
   'pt.hint.operation': '留空时按证件记录判断。',
+  'pt.hint.investmentOperation':
+    '留空时按所填证件判断：有投资类永久居留的按换发，有黄金签证卡的按续期，都没有的按首次申请。要转为永久居留的，请自己选。',
   'pt.hint.monthlyEligibleEur': '扣除适用项目后的月净额。',
   'pt.hint.confirmedMonthlyMinimumEur':
     '主管机关针对你的家庭确认的月净额门槛，含已获认可的减免。',
@@ -116,7 +130,7 @@ export const ptFormZh = {
     '只填已获认可的派遣，日期须与第 2 步出境记录中的同一趟一致。',
   'pt.hint.regularizedOn': '法律要求自首次入境起在法定天数内办理。',
   'pt.hint.investmentKind':
-    '{ariFiledAfter} 之后递交的，条件可能改变：议会已通过的 2027 年预算法把科研降到 EUR {ariResearch}，基金须用于企业资本化、投向葡萄牙公司的比例提到 {ariFundShare}，并新增社会设施（EUR {ariSocial}，准备投这一类的先留空）。截至 {ariCheckedOn} 它还没有签署公布，不是现行法律（PD-584）。',
+    '{ariFiledAfter} 之后递交的，条件可能改变：议会已通过的 2027 年预算法把科研降到 EUR {ariResearch}，基金须用于企业资本化、投向葡萄牙公司的比例提到 {ariFundShare}，并新增社会设施（EUR {ariSocial}，准备投这一类的先留空）。总统 {ariSignedOn} 宣布签署，截至 {ariCheckedOn} 还没有在公报公布，不是现行法律（PD-584）。',
   'pt.hint.filedOn': '尚未递交请留空，按模拟日期评估。',
   'pt.hint.receiptIssuedOn':
     '最近一张临时居留卡已经到期、AIMA 还没有决定续期的填写。没有申请续期、续期已有决定或许可已被注销的留空。AIMA 说明续期办理期间居留卡在葡萄牙境内继续有效，这段时间算不算居留年限待确认（PD-433）。',
@@ -634,6 +648,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.resetRecords': 'Undo “none”',
   'pt.form.emptyConfirmed': 'Confirmed: none.',
   'pt.form.multiHint': 'Choose any that apply; leave blank if none do.',
+  'pt.form.choose': 'Select an option',
+  'pt.form.unknown': 'Not provided / unsure',
   'pt.error.date': 'Enter a valid date.',
   'pt.error.order': 'This date cannot be before the start date.',
   'pt.error.number': 'Enter a number of 0 or more.',
@@ -641,6 +657,18 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.error.percent': 'Enter a percentage from 0 to 100.',
   'pt.error.afterSimulation':
     'The application date cannot be after the simulation date.',
+
+  'pt.policy.title': 'Current Portuguese law',
+  'pt.result.permanentRightDate':
+    'Calculated date the permanent right of residence is acquired',
+  'pt.result.refugeeSponsorTiming':
+    'If the sponsor’s refugee status changes after filing for renewal, the law does not specify which date AIMA uses to assess the housing and means exemption. The exemption in that situation remains uncertain. This simulation uses the reference date shown in the questionnaire (PD-560).',
+  'pt.result.MET': 'Your answers meet this requirement.',
+  'pt.result.NOT_MET': 'Your answers do not meet this requirement.',
+  'pt.result.UNKNOWN':
+    'Evidence or an authority finding is still missing, so this needs confirmation.',
+  'pt.result.renewalOpens': 'Earliest date to apply for renewal',
+  'pt.result.renewalDeadline': 'Last date to apply for renewal',
 
   'pt.target.naturalisation':
     'Naturalisation based on residence (Lei 37/81 art. 6)',
@@ -707,7 +735,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.permitTo':
     'Leave blank if still valid. For a golden visa, enter the expiry on the card.',
   'pt.hint.trips':
-    'Add a row for each time you left Portugal. You can include planned trips. If you live mostly abroad, enter each whole stretch from leaving to coming back.',
+    'Add a row for each time you left Portugal. You can include planned trips. If you live mostly abroad, enter each whole stretch from leaving to coming back. If you are abroad now, enter the day you plan to return.',
   'pt.hint.pendingApplication':
     'Leave blank if you have not applied; the simulation date is used. If you have, your years of residence are counted only up to the day you applied. An application made before the new nationality law came into force on {lawInForce} and still pending then falls under the earlier law.',
   'pt.hint.residenceApplied':
@@ -731,6 +759,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.filedBeforeFamilyRule':
     'A renewal filed before {familyRenewalFrom} keeps the earlier conditions; if unanswered, the applicable version is pending.',
   'pt.hint.operation': 'If blank, it is worked out from your permits.',
+  'pt.hint.investmentOperation':
+    'If blank, it is worked out from your permits: a replacement card if you hold permanent residence for investment, renewal if you hold a golden visa card, and a first application if you hold neither. To convert to permanent residence, choose it here.',
   'pt.hint.monthlyEligibleEur':
     'Net monthly amount after the applicable deductions.',
   'pt.hint.confirmedMonthlyMinimumEur':
@@ -743,7 +773,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.regularizedOn':
     'The law requires regularisation within a set number of days of first entry.',
   'pt.hint.investmentKind':
-    'Conditions may change for applications filed after {ariFiledAfter}. The 2027 budget passed by parliament lowers research to EUR {ariResearch}, requires funds set up to capitalise companies, raises the share they put into Portuguese companies to {ariFundShare} and adds social facilities (EUR {ariSocial}; leave this blank if you plan that one). It had not been signed or published by {ariCheckedOn}, so it is not in force (PD-584).',
+    'Conditions may change for applications filed after {ariFiledAfter}. The 2027 budget passed by parliament lowers research to EUR {ariResearch}, requires funds set up to capitalise companies, raises the share they put into Portuguese companies to {ariFundShare} and adds social facilities (EUR {ariSocial}; leave this blank if you plan that one). The President announced on {ariSignedOn} the decision to sign it, but it had not been published in the official gazette by {ariCheckedOn}, so it is not in force (PD-584).',
   'pt.hint.filedOn':
     'Leave blank if you have not applied; the simulation date is used.',
   'pt.hint.receiptIssuedOn':
