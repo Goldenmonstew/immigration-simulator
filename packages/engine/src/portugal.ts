@@ -1925,8 +1925,8 @@ export function evaluatePortugal(
       // deadline later on.
       const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
       const passed = !filed && sim > deadline;
-      /** The day the renewal is filed, or the first it still can be. */
-      const judged = filed ?? later(windowFrom, sim);
+      /** The day the renewal is filed, or the first it still can be or could. */
+      const judged = filed ?? later(windowFrom, earlier(sim, deadline));
       // Minimum stays from the grant: the first year, then each later period
       // of 2 years (art. 65-C; AIMA's FAQ n.º 24 says the same). One over by
       // the end of the card must be met. The rules do not say whether one
@@ -1973,8 +1973,7 @@ export function evaluatePortugal(
           if (p.from >= judged) continue;
           if (!date || date > judged) {
             // Counted to the deadline when it is still short then.
-            const by =
-              filed ?? (passed || (date && date <= deadline) ? sim : deadline);
+            const by = filed ?? (date && date <= deadline ? sim : deadline);
             open = { ...p, stayed: stayed(by), by, date };
           } else if (date > sim) pending = { ...p, stayed: stayed(sim), date };
         }
@@ -2015,7 +2014,7 @@ export function evaluatePortugal(
               expiry: last,
               lost: 'stays',
               note:
-                (unmet ? goldenVisaNote(L, unmet) : '') +
+                goldenVisaNote(L, unmet || undefined) +
                 L(
                   `按录入的出境，黄金签证 ${from} 至 ${to} 这一期住不满 ${need} 天，此后续期无望，按续期推算只算到 ${last}。`,
                   ` With the trips entered, the golden visa’s period from ${from} to ${to} stays short of ${need} days, so later renewals are not to be expected and it is taken as renewed only to ${last}.`,

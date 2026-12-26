@@ -1584,7 +1584,7 @@ describe('the date on the last card (task 273)', () => {
       expect(years).toEqual([undefined, undefined, undefined]);
       for (const note of notes)
         expect(note).toContain(
-          '按录入的出境，黄金签证 2026-06-15 至 2028-06-14 这一期住不满 14 天，此后续期无望，按续期推算只算到 2029-06-14。',
+          '这以黄金签证续期获准为前提。按录入的出境，黄金签证 2026-06-15 至 2028-06-14 这一期住不满 14 天，此后续期无望，按续期推算只算到 2029-06-14。',
         );
       // Five years within that card still count.
       expect(
@@ -1917,6 +1917,34 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
       expect(renewal.summary).toContain('在葡萄牙 7 天，还差 7 天');
       expect(p('PT-PERMANENT', day, permits).earliestDate).toBe('2028-06-16');
     }
+  });
+
+  test('past the deadline, the stays are those of that day', () => {
+    // First a card of one year, then the last to 2026-02-28, renewed by
+    // 2026-01-29. The period from 2026-03-01 is none of its concern.
+    const late = (to: string, trips: PtRequest['trips']) =>
+      pathway(
+        {
+          simulationDate: '2026-12-26',
+          permits: [
+            { kind: 'golden-visa', from: '2019-03-01', to: '2020-02-29' },
+            { kind: 'golden-visa', from: '2024-03-01', to },
+          ],
+          trips,
+        },
+        'PT-GOLDEN-VISA',
+      );
+    const away = [{ departed: '2026-03-03', returned: '2026-12-24' }];
+    expect(late('2026-02-28', away).checks.map((c) => c.met)).toEqual([
+      false,
+      true,
+    ]);
+    // Still running on the deadline of 2026-12-10, it is told as of that day.
+    const open = late('2027-01-09', away);
+    expect(open.checks.map((c) => c.met)).toEqual([false, undefined]);
+    expect(open.checks[1].note).toBe(
+      '最低停留待确认：2026-03-01 至 2028-02-29 这一期续期时还没结束，按录入的出境，到续期期限 2026-12-10 在葡萄牙 3 天，还差 11 天，2027-01-03 才住满。条例没有写续期时要不要先住满还没结束的一期。',
+    );
   });
 
   test('a period over by the end of the card, though not by the deadline', () => {
