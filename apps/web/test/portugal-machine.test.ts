@@ -1566,6 +1566,66 @@ test('with every assessed condition met the date is a filing date', () => {
       'PT-PARTNER-NATIONALITY',
     ).dates,
   ).toEqual(filing('2028-06-02'));
+  expect(
+    datesOf(
+      finished({
+        ...create(naturalisation),
+        simulationDate: '2027-02-01',
+        route: 'other',
+        birthDate: '1990-05-01',
+        permits: [{ kind: 'temporary', from: '2024-03-01' }],
+        trips: [],
+        nationality: {
+          language: { kind: 'ciple' },
+          cultureAccepted: true,
+          civicsAccepted: true,
+          declaration: 'completed',
+          declarationReadAloud: true,
+          crime: { record: 'none' },
+          security: 'clear',
+          sanctions: 'clear',
+          meansSources: ['employment'],
+          meansEvidenceAvailable: true,
+          means: { incomeBeforeFilingEur: 12000, monthlyStandardEur: 818.8 },
+        },
+      }),
+      'PT-NATURALISATION',
+    ),
+  ).toEqual(filing('2034-03-02'));
+  // A first golden visa, the procedure left to the cards.
+  expect(
+    datesOf(
+      finished({
+        ...create(goldenVisa),
+        ...evidence,
+        permits: [],
+        residence: {
+          ...evidence.residence,
+          tax: 'compliant',
+          socialSecurity: 'compliant',
+          travelDocumentValid: true,
+        },
+        investment: {
+          holder: 'investor',
+          entryReview: 'clear',
+          lawfullyInPortugal: true,
+          visaRefusalGround: false,
+          socialRegistration: 'registered',
+          qualifyingConviction: false,
+          admissionReview: 'clear',
+          healthReview: 'clear',
+          domesticImmigrationAlert: false,
+          euRestrictiveMeasure: false,
+          investment: { kind: 'jobs', jobs: 10 },
+          investedOn: '2026-12-01',
+          commercialVehicleQualified: true,
+          realEstateExposure: false,
+          investmentEvidenceAccepted: true,
+        },
+      }),
+      'PT-GOLDEN-VISA',
+    ),
+  ).toEqual(filing(today));
   // Time already met gives its status alone.
   const held = pathwayOf(
     filled(permanent, ...history([['temporary', '2015-10-01']])),
