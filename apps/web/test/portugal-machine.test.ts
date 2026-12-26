@@ -1250,7 +1250,8 @@ test('the golden visa template gives both ends of the renewal window, shown only
       'PT-TEMPORARY-RENEWAL',
     );
   expect(ordinary()).toEqual(window('2026-11-30', '2027-01-29'));
-  expect(ordinary(set('pt-renewal-filedOn', '2026-12-10'))).toEqual([]);
+  for (const date of ['filedOn', 'receiptIssuedOn', 'paymentProofIssuedOn'])
+    expect(ordinary(set(`pt-renewal-${date}`, '2026-12-10')), date).toEqual([]);
   expect(ordinary(set('pt-simulationDate', '2027-01-30'))).toEqual([]);
   for (const action of cancelled)
     expect(ordinary(action), JSON.stringify(action)).toEqual([]);

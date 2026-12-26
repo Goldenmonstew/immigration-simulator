@@ -467,6 +467,18 @@ describe('the renewal period', () => {
     expect(window('2026-12-26', { route: 'eu' })).toBeUndefined();
   });
 
+  test('of a golden visa: not before the card begins', () => {
+    // Ninety days before 2026-07-30 is 2026-05-01.
+    const permits = [
+      card('golden-visa', '2024-05-14', '2026-05-13'),
+      card('golden-visa', '2026-05-14', '2026-07-30'),
+    ];
+    expect(window('2026-05-20', { permits })).toEqual({
+      from: '2026-05-14',
+      to: '2026-06-30',
+    });
+  });
+
   test('of an ordinary permit', () => {
     const permits = [card('temporary', '2024-03-01', '2027-02-28')];
     const renewal = (
@@ -478,9 +490,19 @@ describe('the renewal period', () => {
     expect(renewal('2026-12-26')).toEqual(days);
     expect(renewal('2026-08-01')).toEqual(days);
     expect(renewal('2027-01-30')).toBeUndefined();
-    expect(
-      renewal('2026-12-26', { renewal: { filedOn: '2026-12-10' } }),
-    ).toBeUndefined();
+    // Filed once any of the three dates falls within it, by the assessment.
+    for (const key of [
+      'filedOn',
+      'receiptIssuedOn',
+      'paymentProofIssuedOn',
+    ] as const) {
+      const filed = (date: string) =>
+        renewal('2026-12-26', { renewal: { [key]: date } });
+      expect(filed('2026-11-30'), key).toBeUndefined();
+      expect(filed('2026-12-26'), key).toBeUndefined();
+      expect(filed('2026-11-29'), key).toEqual(days);
+      expect(filed('2026-12-27'), key).toEqual(days);
+    }
     expect(renewal('2026-12-26', { permits: [] })).toBeUndefined();
     expect(
       renewal('2026-12-26', { permits: [card('temporary', '2024-03-01')] }),

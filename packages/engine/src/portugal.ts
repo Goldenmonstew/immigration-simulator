@@ -232,6 +232,22 @@ export function ptGoldenVisaToRenew(req: PermitsOnDate) {
   return card === goldenVisas(req).held ? card : undefined;
 }
 
+/**
+ * A date that shows the renewal was filed within its period, by `on`: the
+ * filing itself, AIMA's receipt or its payment proof.
+ */
+export const ptFiledInTime = (
+  renewal: PtRequest['renewal'],
+  opens: IsoDate,
+  deadline: IsoDate,
+  on: IsoDate,
+) =>
+  [
+    renewal?.filedOn,
+    renewal?.receiptIssuedOn,
+    renewal?.paymentProofIssuedOn,
+  ].find((d) => d && d >= opens && d <= deadline && d <= on);
+
 /** The day the first newer residence title starts. */
 export const ptNextTitle = (
   permits: PtPermit[],
@@ -1878,7 +1894,7 @@ export function evaluatePortugal(
       pathways.push(notForEu('PT-GOLDEN-VISA', title));
     } else if (ariPermanent) {
       pathways.push(notRenewed(ariPermanent.from));
-    } else if (!expiry) {
+    } else if (!current || !expiry) {
       pathways.push({
         id: 'PT-GOLDEN-VISA',
         title,
@@ -1930,7 +1946,7 @@ export function evaluatePortugal(
         type Stay = (typeof periods)[number] & { stayed: number };
         let short: Stay | undefined;
         let pending: (Stay & { date: IsoDate }) | undefined;
-        let ready = opens;
+        let ready = later(opens, current.from);
         for (const p of periods) {
           const from = toDay(p.from);
           const inPortugal = new DaySet([{ from, to: toDay(p.to) }]).except(
@@ -1949,7 +1965,10 @@ export function evaluatePortugal(
         return {
           short,
           pending,
-          /** The first day of the renewal period with the stays all met. */
+          /**
+           * The first day of the renewal period with the stays all met, and
+           * the card begun.
+           */
           ready,
           // When the stays are all met, staying on after the simulation date.
           date: short ? undefined : later(opens, pending?.date ?? sim),
@@ -1957,11 +1976,7 @@ export function evaluatePortugal(
       })();
       // A renewal filed in time is checked on that day, and is not past the
       // deadline later on.
-      const { filedOn, receiptIssuedOn, paymentProofIssuedOn } =
-        req.renewal ?? {};
-      const filed = [filedOn, receiptIssuedOn, paymentProofIssuedOn].find(
-        (d) => d && d >= opens && d <= deadline && d <= sim,
-      );
+      const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
       const passed = !filed && sim > deadline;
       // Stays met only after the renewal deadline: not met.
       const late = !!stays.pending && stays.pending.date > deadline;

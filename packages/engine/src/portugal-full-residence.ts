@@ -19,7 +19,7 @@ import {
 } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
-import { ptCardEnd } from './portugal';
+import { ptCardEnd, ptFiledInTime } from './portugal';
 import type { PtPathway, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -1279,7 +1279,10 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       timeChecks: [window],
       notes,
       renewalWindow:
-        opens && deadline && !e?.filedOn && at <= deadline
+        opens &&
+        deadline &&
+        at <= deadline &&
+        !ptFiledInTime(e, opens, deadline, at)
           ? { from: opens, to: deadline }
           : undefined,
     },
