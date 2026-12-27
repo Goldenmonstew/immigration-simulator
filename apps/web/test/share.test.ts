@@ -445,6 +445,47 @@ test('sharing accepts optional protection fields on both timelines without chang
   expect(draft.version).toBe(1);
 });
 
+test('sharing rejects earnings that no questionnaire could hold', () => {
+  const draft = skilledWorkerDraft();
+  const year = { taxYear: '2025-26', earnings: 20000 };
+  const decoded = (row: object, principal: boolean, completed = true) => {
+    const incomeYears = [row] as PersonTimeline['incomeYears'];
+    const value = {
+      ...draft,
+      completed,
+      ...(principal
+        ? { principal: { ...draft.timeline, incomeYears } }
+        : { timeline: { ...draft.timeline, incomeYears } }),
+    };
+    return [
+      ukModule.decodeDraft(value),
+      decodeDraft(Buffer.from(JSON.stringify(value)).toString('base64url')),
+    ].map((read) => read !== undefined);
+  };
+  for (const principal of [false, true]) {
+    for (const row of [year, { ...year, partnerEarnings: 0 }])
+      for (const accepted of [row, { taxYear: '2027-28', assumed: row }])
+        expect(decoded(accepted, principal)).toEqual([true, true]);
+    for (const bad of [
+      { taxYear: '2025' },
+      { taxYear: '2025-27' },
+      { taxYear: '2025-2026' },
+      { taxYear: ['2025-26'] },
+      { earnings: -1 },
+      { partnerEarnings: -1 },
+    ]) {
+      const row = { ...year, ...bad };
+      for (const rejected of [row, { taxYear: '2027-28', assumed: row }])
+        expect(decoded(rejected, principal), JSON.stringify(rejected)).toEqual([
+          false,
+          false,
+        ]);
+    }
+  }
+  // Typed and not yet corrected, a negative amount does not lose the answers.
+  expect(decoded({ ...year, earnings: -1 }, false, false)[0]).toBe(true);
+});
+
 test('sharing rejects malformed new protection fields at the input boundary', () => {
   const draft = createDraft();
   for (const patch of [

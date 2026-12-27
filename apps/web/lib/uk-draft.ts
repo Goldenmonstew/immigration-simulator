@@ -102,8 +102,16 @@ export function decodeUkDraft(
         !draft.principalScreening))
   )
     return undefined;
-  // A finished questionnaire is assessed on its simulation date.
-  if (draft.completed && !validDate(draft.simulationDate)) return undefined;
+  // A finished questionnaire is assessed on its simulation date, with the
+  // earnings in it.
+  if (
+    draft.completed &&
+    (!validDate(draft.simulationDate) ||
+      [draft.timeline, draft.principal].some((person) =>
+        person?.incomeYears.some((row) => !incomeYear({ ...row })),
+      ))
+  )
+    return undefined;
   const step = draft.completed ? unansweredStep(draft) : undefined;
   const read = withNationalityCodes(draft);
   if (step === undefined) return read;
@@ -199,10 +207,15 @@ const rowE = (value: unknown) =>
   optional(value.sameSponsor, bool) &&
   optional(value.payPeriodsMet, bool);
 
-const incomeYear = (row: Row) =>
-  typeof row.taxYear === 'string' &&
-  optional(row.earnings, amount) &&
-  optional(row.partnerEarnings, amount);
+// A tax year as the questionnaire writes it, such as 2025-26.
+const taxYear = (value: unknown) =>
+  typeof value === 'string' &&
+  /^\d{4}-\d{2}$/.test(value) &&
+  (Number(value.slice(0, 4)) + 1) % 100 === Number(value.slice(5));
+const incomeYear = (row: Row, earnings = nonnegative) =>
+  taxYear(row.taxYear) &&
+  optional(row.earnings, earnings) &&
+  optional(row.partnerEarnings, earnings);
 
 // The type of every field in each list row, as the questionnaire writes it.
 const rowChecks: Record<string, (row: Row) => boolean> = {
@@ -226,13 +239,11 @@ const rowChecks: Record<string, (row: Row) => boolean> = {
         Object.keys(ukStudentFundsInputErrors(value)).length === 0,
     ),
   absences: (row) => dateField(row.from) && dateField(row.to),
+  // Until it is finished, an amount can be one the questionnaire will ask to
+  // correct.
   incomeYears: (row) =>
-    incomeYear(row) &&
-    optional(
-      row.assumed,
-      (value) =>
-        !!value && typeof value === 'object' && incomeYear(value as Row),
-    ),
+    incomeYear(row, amount) &&
+    optional(row.assumed, (value) => obj(value) && incomeYear(value)),
   benefits: (row) =>
     typeof row.benefitType === 'string' &&
     dateField(row.from) &&
