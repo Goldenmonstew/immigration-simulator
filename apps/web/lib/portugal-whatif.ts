@@ -114,7 +114,8 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
-      permits: renewRow(draft.permits, renewed),
+      // A residence visa replaces no card.
+      permits: renewRow(draft.permits, renewed, ({ kind }) => kind !== 'visa'),
       // Refilter dated questions and housing evidence at the comparison date.
       nationality: stored.nationality,
       partner: stored.partner,

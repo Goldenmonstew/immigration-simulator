@@ -320,7 +320,12 @@ export const spainWhatIf: CountryWhatIf<SpainDraft, SpainWhatIf> = {
     if (residence.periods)
       residence = {
         ...residence,
-        periods: renewRow(residence.periods, renewed),
+        // Waiting for a protection decision is no permit.
+        periods: renewRow(
+          residence.periods,
+          renewed,
+          ({ kind }) => kind !== 'asylum-wait',
+        ),
       };
     if (knobs.noTrips) {
       trips = [];
