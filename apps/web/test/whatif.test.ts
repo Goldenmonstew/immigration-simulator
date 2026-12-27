@@ -78,10 +78,11 @@ test('date changes synchronize tax years before applying income and retain older
     earnings: 60000,
   });
   expect(next.simulationDate).toBe('2030-01-15');
+  const [assumed] = visibleIncomeYears(draft);
   expect(visibleIncomeYears(next).slice(0, 4)).toEqual([
-    { taxYear: '2028-29', earnings: 60000 },
-    { taxYear: '2027-28', earnings: 60000 },
-    { taxYear: '2026-27', earnings: 60000 },
+    { taxYear: '2028-29', earnings: 60000, assumed },
+    { taxYear: '2027-28', earnings: 60000, assumed },
+    { taxYear: '2026-27', earnings: 60000, assumed },
     { taxYear: '2025-26', earnings: 60000, partnerEarnings: 20000 },
   ]);
   expect(visibleIncomeYears(next).slice(4)).toEqual(
@@ -94,7 +95,16 @@ test('date changes synchronize tax years before applying income and retain older
     ...initialWhatIf(draft),
     simulationDate: '2030-01-15',
   });
-  expect(visibleIncomeYears(dateOnly)[0]).toEqual({ taxYear: '2028-29' });
+  expect(visibleIncomeYears(dateOnly)[0]).toEqual({
+    taxYear: '2028-29',
+    assumed,
+  });
+  const blank = applyWhatIf(draft, {
+    ...initialWhatIf(draft),
+    simulationDate: '2030-01-15',
+    sameIncome: false,
+  });
+  expect(visibleIncomeYears(blank)[0]).toEqual({ taxYear: '2028-29' });
   expect(visibleIncomeYears(dateOnly)[3]).toEqual(visibleIncomeYears(draft)[0]);
 });
 

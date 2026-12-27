@@ -559,6 +559,12 @@ export const zhCN = {
   'whatif.controls': '调整情景',
   'whatif.date': '模拟日期',
   'whatif.income': '个人年收入',
+  'whatif.laterIncome': '所选日期要看 {year} 以后的收入，问卷里没有问过。',
+  'whatif.sameIncome': '当作收入不变',
+  'whatif.sameIncomeTicked':
+    '勾选：{year} 以后没有填的年度都当作与 {year} 相同，包括伴侣的收入。结果页推算日期时也是这样假设的。',
+  'whatif.sameIncomePrincipal': '主申请人的收入也这样看。',
+  'whatif.sameIncomeUnticked': '不勾选：当作没有填写。',
   'whatif.enableIncome': '启用收入改写',
   'whatif.incomeHint':
     '将最近 N 个已结束的 tax year 的个人年收入统一为 X；未启用时保留草稿收入。预设按钮会启用改写。',
@@ -818,6 +824,9 @@ export const zhCN = {
     '英国 tax year 从 4 月 6 日至次年 4 月 5 日。最后一步修改模拟日期后，年份会同步更新。',
   'income.simulationDate':
     '按模拟日期 {date} 列出年份；模拟日期在最后一步修改。',
+  'income.assumed':
+    '这份答案来自情景实验室（What-if）的比较：有的 tax year 没有填，当作收入不变，已在那一年旁边写明。改动任何一年的收入，都会取消这个假设。',
+  'income.assumedYear': '比较时当作与 {year} 相同（£{amount}），不是你填的。',
   'income.copyAbove': '与 {year} 相同',
   'income.earnings': '个人年收入',
   'income.partner': '伴侣年收入（可选）',

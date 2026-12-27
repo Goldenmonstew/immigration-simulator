@@ -18,9 +18,11 @@ export function IncomeStep({ form }: { form: FormKit }) {
     fieldProps,
     amount,
   } = form;
+  const years = visibleIncomeYears(active);
   return (
     <>
       <p>{t('income.hint')}</p>
+      {years.some((row) => row.assumed) && <p>{t('income.assumed')}</p>}
       <p className={styles.hint}>{t('income.taxYearHint')}</p>
       <p className={styles.hint}>
         {t('income.simulationDate').replace('{date}', active.simulationDate)}
@@ -62,7 +64,7 @@ export function IncomeStep({ form }: { form: FormKit }) {
           />
         </Field>
       )}
-      {visibleIncomeYears(active).map((row, index, rows) => (
+      {years.map((row, index, rows) => (
         <fieldset className={styles.incomeRow} key={row.taxYear}>
           <legend>{row.taxYear}</legend>
           {index > 0 && (
@@ -90,15 +92,24 @@ export function IncomeStep({ form }: { form: FormKit }) {
             {(['earnings', 'partnerEarnings'] as const).map((key) => {
               const suffix = key === 'earnings' ? 'earnings' : 'partner';
               const id = `${row.taxYear}-${suffix}`;
+              const assumed =
+                row[key] === undefined ? row.assumed?.[key] : undefined;
+              const hint =
+                assumed !== undefined
+                  ? t('income.assumedYear')
+                      .replace('{year}', row.assumed!.taxYear)
+                      .replace('{amount}', assumed.toLocaleString('en-GB'))
+                  : undefined;
               return (
                 <Field
                   key={key}
                   id={id}
                   label={t(`income.${suffix}`)}
+                  hint={hint}
                   error={errors[id]}
                 >
                   <input
-                    {...fieldProps(id)}
+                    {...fieldProps(id, !!hint)}
                     type="number"
                     inputMode="decimal"
                     min="0"

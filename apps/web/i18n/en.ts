@@ -593,6 +593,14 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.controls': 'Adjust the scenario',
   'whatif.date': 'Simulation date',
   'whatif.income': 'Personal annual earnings',
+  'whatif.laterIncome':
+    'The date you chose needs earnings for tax years after {year}, which the questionnaire did not ask about.',
+  'whatif.sameIncome': 'Treat earnings as unchanged',
+  'whatif.sameIncomeTicked':
+    'Ticked: tax years after {year} left blank are taken as the same as {year}, including your partner’s earnings. The result page assumes the same when it works out dates.',
+  'whatif.sameIncomePrincipal':
+    'The principal applicant’s earnings are taken the same way.',
+  'whatif.sameIncomeUnticked': 'Unticked: they are taken as not provided.',
   'whatif.enableIncome': 'Enable earnings override',
   'whatif.incomeHint':
     'Set personal annual earnings to X for the most recent N completed tax years. When disabled, draft earnings are retained. Preset buttons enable the override.',
@@ -910,6 +918,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The UK tax year runs from 6 April to 5 April the following year. Changing the simulation date in the final step updates these years.',
   'income.simulationDate':
     'Tax years are listed for the simulation date {date}; change it in the last step.',
+  'income.assumed':
+    'These answers come from a comparison in the Scenario lab (What-if), which takes earnings as unchanged in some tax years left blank, as noted beside them. Changing the earnings of any year cancels this.',
+  'income.assumedYear':
+    'The comparison takes this as the same as {year} (£{amount}). You did not enter it.',
   'income.copyAbove': 'Same as {year}',
   'income.earnings': 'Personal annual earnings',
   'income.partner': 'Partner annual earnings (optional)',

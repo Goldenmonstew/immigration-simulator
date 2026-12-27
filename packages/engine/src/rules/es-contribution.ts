@@ -10,6 +10,7 @@ import type {
   SourceRef,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, taxYearOf, taxYearsBefore } from '../dates';
+import { incomeOf } from '../income';
 import { continuousRun, episodeOn } from '../residence';
 import { defineRule, textFor } from '../rule';
 import type { Lang } from '../rule';
@@ -70,7 +71,7 @@ function bestYears(
     current.dependantOf === 'PARTNER';
   const householdThreshold = es.values.householdEarningsThreshold.value;
   const yearStatus = (taxYear: string) => {
-    const income = timeline.incomeYears.find((i) => i.taxYear === taxYear);
+    const income = incomeOf(timeline, taxYear);
     const own = income?.earnings;
     if (own !== undefined && own >= threshold) return 'OWN';
     if (

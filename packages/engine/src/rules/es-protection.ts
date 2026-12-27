@@ -1,6 +1,7 @@
 import { earnedSettlement2026_11 as es } from '@uk-immigration/policy-data';
 import type { Route, SourceRef } from '@uk-immigration/policy-data';
 import { addYears, taxYearsFrom } from '../dates';
+import { incomeOf } from '../income';
 import { episodeOn } from '../residence';
 import { defineRule, textFor } from '../rule';
 import type { Lang } from '../rule';
@@ -297,8 +298,7 @@ export const esProtectionContribution = defineRule(
     }
     const start = esQualifyingResidence(ctx)!.start;
     const years = taxYearsFrom(start, simulationDate);
-    const earnings = (taxYear: string) =>
-      timeline.incomeYears.find((i) => i.taxYear === taxYear)?.earnings;
+    const earnings = (taxYear: string) => incomeOf(timeline, taxYear)?.earnings;
     const met = years.filter((y) => (earnings(y) ?? 0) >= threshold);
     const missing = years.filter((y) => earnings(y) === undefined);
     const window = L(

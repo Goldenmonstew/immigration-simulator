@@ -225,6 +225,13 @@ export function draftReducer(state: Draft, action: Action): Draft {
             takenAsSettledOn: undefined,
           }),
         ...action.patch,
+        // Nor does an edit keep the years it took as the same as another.
+        ...(action.patch.incomeYears && {
+          incomeYears: action.patch.incomeYears.map((row) => ({
+            ...row,
+            assumed: undefined,
+          })),
+        }),
       };
       return {
         ...state,

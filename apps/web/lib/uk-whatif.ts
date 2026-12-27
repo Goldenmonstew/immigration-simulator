@@ -2,6 +2,8 @@ import {
   addYears,
   familyFiveYearStart,
   familyIncomeThreshold,
+  incomeOf,
+  type IncomeYear,
   type PersonTimeline,
   type RenewedCard,
 } from '@uk-immigration/engine';
@@ -17,6 +19,7 @@ import {
   neededAssumptions,
   needsPrincipal,
   skilledWorkerFiveYearQuestions,
+  taxYearsBefore,
   validDate,
   visibleIncomeYears,
 } from './questionnaire';
@@ -51,6 +54,10 @@ export function focusForRule(id: string): WhatIfFocus | undefined {
 
 export interface WhatIf {
   simulationDate: string;
+  /** The last tax year the questionnaire asked about, if it was filled in. */
+  lastIncome?: string;
+  /** Take later ones, left blank, as the same (contracts §24). */
+  sameIncome: boolean;
   incomeEnabled: boolean;
   incomeYears: number;
   earnings: number | undefined;
@@ -115,9 +122,19 @@ export function tripDays(trip: { from: string; to: string }): number {
   return Math.max(0, Math.round(days) - 1);
 }
 
+const hasIncome = (income: IncomeYear | undefined) =>
+  income?.earnings !== undefined || income?.partnerEarnings !== undefined;
+
 export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
+  const [asked] = taxYearsBefore(draft.simulationDate);
   const initial: WhatIf = {
     simulationDate: draft.simulationDate,
+    lastIncome: [draft.timeline, draft.principal].some(
+      (person) => person && hasIncome(incomeOf(person, asked)),
+    )
+      ? asked
+      : undefined,
+    sameIncome: true,
     incomeEnabled: false,
     incomeYears: 7,
     earnings:
@@ -223,6 +240,30 @@ const plannedAfter = (
   ),
 });
 
+/** Whether the date needs tax years after the last one filled in. */
+export const needsLaterIncome = ({ lastIncome, simulationDate }: WhatIf) =>
+  !!lastIncome && taxYearsBefore(simulationDate)[0] > lastIncome;
+
+/**
+ * Those years, left blank, taken as the same as it while `sameIncome`:
+ * circumstances unchanged, as in projected dates (contracts §24).
+ */
+function withLaterIncome(
+  person: PersonTimeline,
+  { lastIncome, sameIncome }: WhatIf,
+): PersonTimeline {
+  const last = sameIncome ? incomeOf(person, lastIncome!) : undefined;
+  const assumed = hasIncome(last) ? last : undefined;
+  return {
+    ...person,
+    incomeYears: person.incomeYears.map((row) =>
+      row.taxYear <= lastIncome! || (sameIncome && hasIncome(row))
+        ? row
+        : { ...row, assumed },
+    ),
+  };
+}
+
 export function applyWhatIf(
   entered: Draft,
   whatIf: WhatIf,
@@ -258,12 +299,21 @@ export function applyWhatIf(
         }),
       }
     : stored;
-  const dated =
+  const moved =
     draft.simulationDate === whatIf.simulationDate
       ? draft
       : neededAssumptions(
           draftReducer(draft, { type: 'date', date: whatIf.simulationDate }),
         );
+  const dated = needsLaterIncome(whatIf)
+    ? {
+        ...moved,
+        timeline: withLaterIncome(moved.timeline, whatIf),
+        ...(moved.principal && {
+          principal: withLaterIncome(moved.principal, whatIf),
+        }),
+      }
+    : moved;
   const years = visibleIncomeYears(dated)
     .slice(0, whatIf.incomeYears)
     .map((row) => row.taxYear);

@@ -325,6 +325,12 @@ export interface IncomeYear {
   earnings?: number;
   /** GBP, for the household threshold. Missing = no partner income relied on. */
   partnerEarnings?: number;
+  /**
+   * The year a comparison takes this one as the same as, where an amount is
+   * missing: the last one asked about, as projected dates do (contracts §24).
+   * Not an answer, and never asked for.
+   */
+  assumed?: Omit<IncomeYear, 'assumed'>;
 }
 
 export interface BenefitEpisode {

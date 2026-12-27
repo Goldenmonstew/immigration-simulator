@@ -6,6 +6,7 @@ import {
   projectAustraliaPathway,
   type CountryResult,
   type ImmigrationEpisode,
+  type IncomeYear,
   type Locale,
   type PersonTimeline,
 } from '@uk-immigration/engine';
@@ -468,6 +469,20 @@ function open<D extends CountryDraft, K>(
       elements()
         .filter(({ type }) => type === 'p')
         .map(({ props }) => words(props.children)),
+    // The box on the earnings of the tax years not asked about.
+    income: () => {
+      const box = byId('whatif-same-income')?.props;
+      return (
+        box && {
+          checked: box.checked,
+          text:
+            words(byId('whatif-later-income')!.props.children) +
+            words(byId('whatif-same-income-hint')!.props.children),
+        }
+      );
+    },
+    keepIncome: (checked: boolean) =>
+      byId('whatif-same-income')!.props.onChange!({ target: { checked } }),
     press,
     reset: () => press(t('whatif.reset', locale)),
     // The changed answers, as the link beside the comparison carries them.
@@ -2084,6 +2099,230 @@ describe('United Kingdom: a result date after the last permission', () => {
       low.answer(id('decisionDate'), settles);
       expect(error()).toBeUndefined();
       expect(law(low.compared()).status).toBe('POTENTIALLY_ELIGIBLE');
+
+      // With earnings enough by themselves, the accommodation is all it takes.
+      const enough = open(uk, maintained(60000));
+      enough.move(settles);
+      expect(law(enough.compared()).earliestDate).toBeUndefined();
+      enough.answer(id('accommodation'), 'yes');
+      expect(law(enough.compared())).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate: settles,
+      });
+    });
+  });
+
+  describe('tax years the questionnaire did not ask about', () => {
+    const date = '2029-02-01';
+    const last = {
+      taxYear: '2025-26',
+      earnings: 10000,
+      partnerEarnings: 30000,
+    };
+    const household = (incomeYears: IncomeYear[] = [last]) =>
+      applicant(
+        person(
+          [
+            {
+              ...grant('FAMILY_PARTNER_OR_PARENT', '2024-02-01', '2026-12-31'),
+              familyPermission: 'PARTNER_FIVE_YEAR',
+            },
+          ],
+          {
+            relationships: [
+              { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+            ],
+            cashSavings: 0,
+            incomeYears,
+          },
+        ),
+      );
+    const met = {
+      status: 'LIKELY_ELIGIBLE',
+      earliestDate: date,
+      pathwayYears: 5,
+    };
+
+    test('are taken as the last one it did, the partner’s earnings too, unless unticked', () => {
+      const draft = household();
+      expect(law(uk.run(draft, 'en')).earliestDate).toBe(date);
+      const page = open(uk, draft);
+      expect(page.income()).toBeUndefined();
+      // Until 6 April the last complete year is still the one asked about.
+      page.move('2027-04-05');
+      expect(page.income()).toBeUndefined();
+      page.move('2027-04-06');
+      expect(page.income()?.checked).toBe(true);
+      page.move(date);
+      expect(page.income()).toMatchObject({
+        checked: true,
+        text: expect.stringMatching(
+          /2025-26 以后的收入，问卷里没有问过。.*结果页推算日期时也是这样假设的。/,
+        ),
+      });
+      expect(law(page.compared())).toMatchObject(met);
+      page.keepIncome(false);
+      expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
+      page.reset();
+      page.move(date);
+      expect(page.income()?.checked).toBe(true);
+      // One’s own earnings changed here come first; the partner’s stay.
+      page.press('£12,571');
+      expect(law(page.compared())).toMatchObject(met);
+      page.keepIncome(false);
+      expect(law(page.compared()).pathwayYears).toBe(10);
+    });
+
+    test('are not stored as answers, and the questionnaire says so', () => {
+      const page = open(uk, household());
+      page.move(date);
+      const linked = throughLink(page.draft());
+      const row = (taxYear: string) =>
+        linked.timeline.incomeYears.find((year) => year.taxYear === taxYear);
+      for (const taxYear of ['2026-27', '2027-28'])
+        expect(row(taxYear)).toEqual({ taxYear, assumed: last });
+      expect(uk.run(linked, 'en')).toEqual(page.compared());
+      expect(readPageResult(uk, 'en', encodeDraft(uk, linked)).result).toEqual(
+        page.compared(),
+      );
+
+      const form = questionnaire(linked, { step: 4 });
+      const input = (id: string) =>
+        form.html().match(new RegExp(`<input[^>]*id="${id}"[^>]*>`))![0];
+      const note = (amount: string) =>
+        `比较时当作与 2025-26 相同（£${amount}），不是你填的。`;
+      expect(form.html()).toContain(t('income.assumed'));
+      for (const [id, amount] of [
+        ['2027-28-earnings', '10,000'],
+        ['2027-28-partner', '30,000'],
+      ]) {
+        expect(input(id)).toContain('value=""');
+        expect(
+          form.html().match(new RegExp(`id="${id}-hint"[^>]*>([^<]*)`))?.[1],
+        ).toBe(note(amount));
+      }
+      expect(input('2025-26-earnings')).toContain('value="10000"');
+      // Another date there keeps it, and earnings typed there end it.
+      form.form().dispatch({ type: 'date', date: '2029-02-02' });
+      expect(form.html()).toContain(note('10,000'));
+      form.pick('2025-26-partner', '30001');
+      expect(form.html()).not.toContain('What-if');
+      expect(form.html()).not.toContain('不是你填的');
+      expect(law(uk.run(form.submit(), 'en')).status).toBe(
+        'INSUFFICIENT_INFORMATION',
+      );
+
+      // Back on the first day there and compared once more, they follow the box.
+      const first = questionnaire(linked);
+      first.form().dispatch({ type: 'date', date: simulationDate });
+      const back = open(uk, first.submit());
+      back.move(date);
+      expect(back.compared()).toEqual(uk.run(linked, 'en'));
+      back.keepIncome(false);
+      expect(law(back.compared()).status).toBe('INSUFFICIENT_INFORMATION');
+
+      // Compared again from the link, they carry on.
+      const again = open(uk, linked);
+      expect(again.income()).toBeUndefined();
+      expect(again.compared()).toEqual(uk.run(linked, 'en'));
+      again.move('2030-02-01');
+      expect(again.income()?.text).toContain('2027-28');
+      expect(law(again.compared()).status).toBe('LIKELY_ELIGIBLE');
+
+      const decode = (assumed: unknown) =>
+        uk.decodeDraft({
+          ...linked,
+          timeline: {
+            ...linked.timeline,
+            incomeYears: [{ taxYear: '2027-28', assumed }],
+          },
+        });
+      expect(decode(last)).toBeDefined();
+      expect(decode(null)).toBeUndefined();
+      expect(decode({ ...last, earnings: '10000' })).toBeUndefined();
+    });
+
+    test('stay blank where the last one was left blank', () => {
+      const page = open(
+        uk,
+        household([{ taxYear: '2025-26' }, { ...last, taxYear: '2024-25' }]),
+      );
+      page.move(date);
+      expect(page.income()).toBeUndefined();
+      expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
+      expect(JSON.stringify(page.draft())).not.toContain('assumed');
+      // Nor is there anything to keep once one’s own are changed here.
+      page.press('£50,271');
+      expect(page.income()).toBeUndefined();
+    });
+
+    test('count as they are where filled in for another date', () => {
+      // Without the partner’s, £10,000 is not enough.
+      const page = open(
+        uk,
+        household([last, { taxYear: '2027-28', earnings: 10000 }]),
+      );
+      page.move(date);
+      expect(page.income()?.checked).toBe(true);
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 10,
+      });
+    });
+
+    test('of a dependant’s principal are taken the same way', () => {
+      const principal = household().timeline;
+      const child: Draft = {
+        ...applicant(
+          person(
+            [
+              {
+                ...grant(
+                  'FAMILY_PARTNER_OR_PARENT',
+                  '2024-02-01',
+                  '2026-12-31',
+                ),
+                role: 'DEPENDANT',
+                dependantOf: 'PARENT',
+              },
+            ],
+            {
+              dateOfBirth: '2015-01-01',
+              relationships: [{ type: 'PARENT', otherPartyStatus: 'OTHER' }],
+              incomeYears: [
+                { taxYear: '2025-26' },
+                { ...last, taxYear: '2024-25' },
+              ],
+            },
+          ),
+        ),
+        principal: {
+          ...principal,
+          relationships: [
+            ...principal.relationships,
+            { type: 'CHILD', otherPartyStatus: 'OTHER' },
+          ],
+        },
+        principalScreening: screening,
+        principalCompleted: true,
+      };
+      const { earliestDate } = law(uk.run(child, 'en'));
+      expect(earliestDate).toBe(date);
+      const page = open(uk, child);
+      page.move(date);
+      expect(page.income()?.text).toContain('主申请人的收入也这样看。');
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate,
+      });
+      const linked = throughLink(page.draft());
+      expect(
+        questionnaire(linked, { step: 9, principalStep: 4 }).html(),
+      ).toContain('不是你填的');
+      // The child’s own last year was left blank.
+      expect(JSON.stringify(linked.timeline)).not.toContain('assumed');
+      page.keepIncome(false);
+      expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
     });
   });
 
@@ -2343,6 +2582,37 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(page.first()?.checked).toBe(true);
       page.settle(false);
       expect(page.asked(id)?.label).toContain(`截至递交日 ${date} 的`);
+    });
+
+    test('the reform column reads the answer on the same permissions', () => {
+      // Started after 2025-05-12, applied for before it or not (SW 21.2(a)).
+      const draft = couple('2030-05-31', [
+        {
+          ...worker('2025-06-01', '2030-05-31'),
+          socCode: '6135',
+          salary: 40000,
+        },
+      ]);
+      draft.timeline.episodes[0].validFrom = '2026-06-01';
+      for (const timeline of [draft.timeline, draft.principal!])
+        timeline.incomeYears = taxYearsBefore(simulationDate).map(
+          (taxYear) => ({ taxYear, earnings: 40000 }),
+        );
+      const onPage = uk.run(draft, 'en');
+      expect(onPage.principalSettles).toBe('2030-06-01');
+      const reform = (result: CountryResult) => result.columns[1].pathways[0];
+      const { earliestDate } = reform(onPage);
+      const page = open(uk, draft);
+      page.move(earliestDate!);
+      expect(reform(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
+      page.answer('principal-sw-five-year-applied-before', 'yes');
+      expect(reform(page.compared())).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate,
+      });
+      page.answer('principal-sw-five-year-applied-before', 'no');
+      expect(reform(page.compared()).pathwayYears).toBe(10);
+      expect(page.first()).toBeUndefined();
     });
 
     test('one who applied before HC 791 is not asked about a refusal since', () => {

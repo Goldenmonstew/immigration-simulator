@@ -199,6 +199,11 @@ const rowE = (value: unknown) =>
   optional(value.sameSponsor, bool) &&
   optional(value.payPeriodsMet, bool);
 
+const incomeYear = (row: Row) =>
+  typeof row.taxYear === 'string' &&
+  optional(row.earnings, amount) &&
+  optional(row.partnerEarnings, amount);
+
 // The type of every field in each list row, as the questionnaire writes it.
 const rowChecks: Record<string, (row: Row) => boolean> = {
   episodes: (row) =>
@@ -222,9 +227,12 @@ const rowChecks: Record<string, (row: Row) => boolean> = {
     ),
   absences: (row) => dateField(row.from) && dateField(row.to),
   incomeYears: (row) =>
-    typeof row.taxYear === 'string' &&
-    optional(row.earnings, amount) &&
-    optional(row.partnerEarnings, amount),
+    incomeYear(row) &&
+    optional(
+      row.assumed,
+      (value) =>
+        !!value && typeof value === 'object' && incomeYear(value as Row),
+    ),
   benefits: (row) =>
     typeof row.benefitType === 'string' &&
     dateField(row.from) &&

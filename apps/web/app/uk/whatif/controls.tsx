@@ -23,6 +23,7 @@ import {
   focusForRule,
   initialWhatIf,
   applyWhatIf,
+  needsLaterIncome,
   refusalAskedOf,
   tripDays,
   validTrip,
@@ -115,6 +116,37 @@ export function UkWhatIfControls({
       <DatedFields form={form} compared />
       <fieldset className={styles.income}>
         <legend>{t('whatif.income')}</legend>
+        {needsLaterIncome(whatIf) && (
+          <div className={styles.renewal}>
+            <p id="whatif-later-income">
+              {t('whatif.laterIncome').replace('{year}', whatIf.lastIncome!)}
+            </p>
+            <label className={styles.checkbox}>
+              <input
+                id="whatif-same-income"
+                type="checkbox"
+                checked={whatIf.sameIncome}
+                aria-describedby="whatif-later-income whatif-same-income-hint"
+                onChange={(event) =>
+                  update({ sameIncome: event.target.checked })
+                }
+              />
+              {t('whatif.sameIncome')}
+            </label>
+            <div id="whatif-same-income-hint" className={styles.hint}>
+              <p>
+                {t('whatif.sameIncomeTicked').replaceAll(
+                  '{year}',
+                  whatIf.lastIncome!,
+                )}
+              </p>
+              {needsPrincipal(afterDraft) && (
+                <p>{t('whatif.sameIncomePrincipal')}</p>
+              )}
+              <p>{t('whatif.sameIncomeUnticked')}</p>
+            </div>
+          </div>
+        )}
         <label className={styles.checkbox}>
           <input
             type="checkbox"

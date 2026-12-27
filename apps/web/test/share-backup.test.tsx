@@ -1064,8 +1064,15 @@ test.each([
     location.href = new URL(countryPath('uk', 'whatif') + hash, location).href;
     const { comparison, lab, controls } = openComparison(uk);
     expect(comparison.props.draft).toEqual(decodeDraft(uk, encoded));
-    (controls().update as (patch: { simulationDate: string }) => void)({
+    (
+      controls().update as (patch: {
+        simulationDate: string;
+        sameIncome: boolean;
+      }) => void
+    )({
       simulationDate: beforeDate,
+      // The hidden year stays blank, not taken as the year before.
+      sameIncome: false,
     });
     lab.settle();
     const [share] = lab.find((element) => element.type === ShareLink);

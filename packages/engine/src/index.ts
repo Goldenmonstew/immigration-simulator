@@ -15,6 +15,7 @@ export type {
   SourceRef,
 } from '@uk-immigration/policy-data';
 export { evaluate, RULE_SETS } from './evaluate';
+export { incomeOf } from './income';
 export {
   activeUkStudentFunds,
   evaluateUkStudentFunds,

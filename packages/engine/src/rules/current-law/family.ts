@@ -9,6 +9,7 @@ import {
   fullYearsEn,
   taxYearsBefore,
 } from '../../dates';
+import { incomeOf } from '../../income';
 import {
   continuousRun,
   countedGracePeriod,
@@ -444,7 +445,7 @@ function familyOrdinaryFinances(timeline: PersonTimeline, date: IsoDate) {
   const limits = familyIncomeThreshold({ timeline });
   const base = cl.values.familyPartnerSavingsBase.value;
   const [taxYear] = taxYearsBefore(date, 1);
-  const income = timeline.incomeYears.find((row) => row.taxYear === taxYear);
+  const income = incomeOf(timeline, taxYear);
   const total =
     income &&
     (income.earnings !== undefined || income.partnerEarnings !== undefined)

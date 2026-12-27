@@ -23,6 +23,7 @@ import type {
   EsFullInput,
   GrFullRequest,
   ImmigrationEpisode,
+  IncomeYear,
   IrelandFullRequest,
   JpFullRequest,
   MyPassPeriod,
@@ -977,6 +978,81 @@ describe('renewedCards', () => {
         );
       });
     });
+  });
+
+  test('United Kingdom: a tax year taken as another counts in every rule on earnings', () => {
+    const date = '2029-02-01';
+    const [last, blank] = [
+      { taxYear: '2025-26', earnings: 14000, partnerEarnings: 5000 },
+      ['2026-27', '2027-28'],
+    ];
+    const run = (
+      episode: Partial<ImmigrationEpisode>,
+      incomeYears: IncomeYear[],
+    ) => {
+      const { byRuleSet } = evaluate({
+        simulationDate: date,
+        timeline: {
+          dateOfBirth: '1990-01-01',
+          nationality: 'CHN',
+          episodes: [
+            {
+              route: 'FAMILY_PARTNER_OR_PARENT',
+              role: 'MAIN',
+              validFrom: '2024-02-01',
+              validTo: '2030-01-31',
+              ...episode,
+            },
+          ],
+          absences: [],
+          incomeYears,
+          cashSavings: 0,
+          benefits: [],
+          relationships: [
+            { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+          ],
+          criminalRecord: [],
+          immigrationBreaches: [],
+        },
+      });
+      return Object.values(byRuleSet).flatMap(({ rules }) => rules);
+    };
+    const status = (id: string, ...args: Parameters<typeof run>) =>
+      run(...args).find((rule) => rule.id === id)?.status;
+    const rows = (patch: Partial<IncomeYear>) => [
+      last,
+      ...blank.map((taxYear) => ({ taxYear, ...patch })),
+    ];
+    const family = { familyPermission: 'PARTNER_FIVE_YEAR' } as const;
+    const refugee = {
+      route: 'PROTECTION_WORK_AND_STUDY',
+      validFrom: '2025-04-06',
+      sustainedActivity: 'WORK',
+    } as const;
+    for (const [id, episode] of [
+      ['CL-FAMILY-FINANCIAL', family],
+      ['ES-PROTECTION-CONTRIBUTION', refugee],
+    ] as const) {
+      expect(status(id, episode, rows({})), id).toBe('UNKNOWN');
+      expect(status(id, episode, rows({ assumed: last })), id).toBe('PASS');
+    }
+    // Seven years, all but the last two entered.
+    const years = ['2021-22', '2022-23', '2023-24', '2024-25'].map(
+      (taxYear) => ({ ...last, taxYear }),
+    );
+    const earned = (patch: Partial<IncomeYear>) =>
+      run(family, [...years, ...rows(patch)]).find(
+        ({ id }) => id === 'ES-EARNINGS-10Y',
+      )!.explanation;
+    expect(earned({})).toContain('2 年未填写收入');
+    expect(earned({ assumed: last })).not.toContain('未填写');
+    // An amount entered comes before it, and the other one still counts: £18,600
+    // are needed in all.
+    const household = (patch: Partial<IncomeYear>) =>
+      status('CL-FAMILY-FINANCIAL', family, rows({ ...patch, assumed: last }));
+    expect(household({ earnings: 13600 })).toBe('PASS');
+    expect(household({ earnings: 13599 })).toBe('FAIL');
+    expect(household({ partnerEarnings: 4599 })).toBe('FAIL');
   });
 
   test('Australia', () => {
