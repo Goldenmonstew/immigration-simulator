@@ -1209,4 +1209,4 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 **改评估日后要重新问的答案。** 这几组答案只对一个递交日有效，改日期以后不能沿用，也不要替用户假设达到。结果页推算日期时把它们写成待确认，或当作届时仍满足；改到那一天没有答，就是"信息不足"，或者没有日期。
 
 - `skilledWorkerFiveYear` 的 `careEarnings`（SW 23A.5）与 `appliedBefore`（SW 21.2(a)），按递交日各存一份；`episodes[].skilledWorkerRowE`、`skilledWorkerChildBirth.filing` 和 `familyMaintenance`，各自只存一个日期的。新评估日问哪些，看问卷用的同几个函数（`skilledWorkerFiveYearFields`、`skilledWorkerSettlementFields`、`skilledWorkerChildBirthFields`、`familyMaintenanceFields`），随行家属连主申请人的一起看。
-- 网页"假如"把问卷最后一步的这些题照样放在日期下面，默认"未填 / 不确定"。答案跟着日期走，换一个日期重新问，换回来还在；原评估日的答案不受影响。分享链接带着它们，回到问卷可以看到、可以改。
+- 网页"假如"把问卷最后一步的这些题照样放在日期下面，默认"未填 / 不确定"。答案跟着日期走，换一个日期重新问，换回来还在；原评估日的答案不受影响。分享链接带着它们，回到问卷可以看到、可以改。供养与住宿里，"财务证据"和"住宿"两个是非题都带，没有影响结果的金额和家庭构成不带。

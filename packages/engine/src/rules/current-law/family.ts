@@ -505,7 +505,13 @@ function familyFinancialChecks(
   const applicationDate = timeline.familyMaintenance?.applicationDate;
   const accommodationAnswers =
     applies && ordinary.ordinaryBasis && applicationDate
-      ? { applicationDate, accommodation: confirmed?.accommodation }
+      ? {
+          applicationDate,
+          // Not read here, but an answer about this application, as in
+          // familyMaintenance.
+          evidence: confirmed?.evidence,
+          accommodation: confirmed?.accommodation,
+        }
       : undefined;
   return { ordinary, maintenance, accommodationAnswers };
 }

@@ -982,7 +982,9 @@ test.each<{
         const shared = decodeDraft(encodeDraft(completed))!;
         expect(shared.timeline.familyMaintenance).toEqual({
           applicationDate: filingDate,
-          ...(ordinaryReview === 'unusedDecision' && { accommodation: true }),
+          ...(ordinaryReview === 'unusedDecision'
+            ? { accommodation: true }
+            : { evidence: true }),
         });
         expect(validateStep(shared)).toEqual({});
         for (const locale of ['en', 'zh-CN'] as const) {

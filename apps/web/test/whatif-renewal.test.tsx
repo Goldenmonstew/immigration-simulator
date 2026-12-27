@@ -2116,9 +2116,22 @@ describe('United Kingdom: a result date after the last permission', () => {
       // application.
       low.answer(id('evidence'), 'yes');
       expect(error()).toBe('benefits.maintenance.decisionBeforeApplication');
-      low.answer(id('decisionDate'), settles);
+      low.answer(id('decisionDate'), '2029-02-15');
       expect(error()).toBeUndefined();
       expect(law(low.compared()).status).toBe('POTENTIALLY_ELIGIBLE');
+      // No Income Support rate is known for that day. The two answers still go
+      // with the link, back to the questionnaire.
+      low.answer(id('accommodation'), 'yes');
+      const form = questionnaire(throughLink(low.draft()));
+      expect(
+        ['evidence', 'accommodation'].map(
+          (key) =>
+            form.form().timeline.familyMaintenance?.[
+              key as 'evidence' | 'accommodation'
+            ],
+        ),
+      ).toEqual([true, true]);
+      expect(uk.run(throughLink(low.draft()), 'en')).toEqual(low.compared());
 
       // With earnings enough by themselves, the accommodation is all it takes.
       const enough = open(uk, maintained(60000));
