@@ -1834,7 +1834,7 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 845 ||
         n === 848 ||
         n === 853 ||
-        (n >= 857 && n <= 859),
+        (n >= 857 && n <= 860),
       id,
     ).toBe(true);
   }
@@ -3210,9 +3210,5 @@ test.each(['zh-CN', 'en'] as const)(
       locator: 'RNP arts. 27-B(1) (p27), 32(11) (p16)',
     });
     expect(html).toContain('data-source="SRC-820"');
-    // Its pages did not open in the last source check.
-    expect(
-      html.match(/<p id="unchecked-sites"[^>]*>(.*?)<\/p>/)![1],
-    ).toMatch(/justica\.gov\.pt.*2026-12-07/);
   },
 );

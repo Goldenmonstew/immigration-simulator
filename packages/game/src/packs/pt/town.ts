@@ -613,8 +613,8 @@ export const ptActions: Activity<PtEffect, PtFestival>[] = [
       'Book an appointment and sort the declaration papers',
     ),
     note: t(
-      '声明要附出生证明、婚姻登记和无犯罪记录证明（SRC-483）。游戏里只花时间；材料按当天日期记录。',
-      'The declaration needs birth, marriage and criminal record papers (SRC-483). In this game it only takes time; the papers carry today’s date.',
+      '声明要附出生证明、婚姻登记和无犯罪记录证明（SRC-470 国籍条例 arts. 14、57）。游戏里只花时间；材料按当天日期记录。',
+      'The declaration needs birth, marriage and criminal record papers (SRC-470, nationality regulation arts. 14 and 57). In this game it only takes time; the papers carry today’s date.',
     ),
     minutes: b.minutes.paperwork,
     effects: [{ type: 'declarationPapers' }],

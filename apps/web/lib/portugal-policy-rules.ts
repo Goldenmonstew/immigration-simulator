@@ -1157,8 +1157,7 @@ export const portugalRules: RuleMeta[] = [
   rule(
     'PT-G06',
     [
-      src('SRC-470', 'arts. 14, 44'),
-      src('SRC-483', 'Documentos necessários'),
+      src('SRC-470', 'arts. 14(3)–(4), 44, 57(3)–(4), pp32, 52, 55'),
       amendment('RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30'),
     ],
     ['PD-399'],
@@ -1170,10 +1169,7 @@ export const portugalRules: RuleMeta[] = [
   ),
   rule(
     'PT-G06-PARTNER-STATEMENT',
-    [
-      src('SRC-483', 'Documentos necessários · união de facto'),
-      amendment('RNP art. 14(5), p5'),
-    ],
+    [src('SRC-470', 'RNP art. 14(4), p32'), amendment('RNP art. 14(5), p5')],
     ['PD-399'],
   ),
 ];

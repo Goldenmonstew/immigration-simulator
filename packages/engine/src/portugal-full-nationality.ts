@@ -1231,8 +1231,7 @@ export function partnerNationality(ctx: PtFullContext) {
           '声明、出生、关系和刑事记录材料',
           'Declaration, birth, relationship and criminal-record documents',
           [
-            regulation('arts. 14, 44'),
-            src('SRC-483', 'Documentos necessários'),
+            regulation('arts. 14(3)–(4), 44, 57(3)–(4), pp32, 52, 55'),
             ...(old
               ? []
               : [
