@@ -160,7 +160,17 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
      * The possible date counts the wait for protection, up to its first
      * permit, and what `also` names.
      */
-    wait?: { until?: IsoDate; also: string };
+    wait?: {
+      until?: IsoDate;
+      also: string;
+      /**
+       * Without `until`: works out the certain date for the best answer to
+       * what is missing, the day of the grant or else the permits since.
+       */
+      sureAtBest: () => IsoDate | undefined;
+      /** Whether a question on the renewal of a card is unanswered. */
+      asksRenewal: boolean;
+    };
     /** What the sure date waits for besides the permits. */
     why: string;
     /** What the trips entered for later will interrupt. */
@@ -1690,34 +1700,46 @@ export function evaluatePortugal(
           return undefined;
         };
       };
-      // The wait for protection, up to the first permit held once it is
-      // granted, may count whatever was entered for it (PD-726). Without the
-      // day it was granted, that is any day since the application. A permit
-      // held from before the application is no part of the wait.
+      const titles = permits
+        .filter((p) => TITLES.includes(p.kind))
+        .sort((x, y) => (x.from < y.from ? -1 : 1));
+      // The wait for protection may count, and so may a permit begun in it
+      // (PD-726). It lasts from the application to the first permit begun once
+      // protection is granted; without the day of the grant, its end is not
+      // known. What counts for certain are the permits begun since the grant,
+      // and those from before the application with any that begins as one of
+      // them ends, on its last day or the next.
       const { protection } = req;
-      const granted = protection?.grantedOn && toDay(protection.grantedOn);
+      const grantedOn = protection?.grantedOn;
       const settled =
-        granted &&
-        (titled.at(granted)
-          ? granted
-          : titled.stretches.find(({ from }) => from > granted)?.from);
+        grantedOn &&
+        titles.find((p) => !p.assumed && p.from >= grantedOn)?.from;
+      const certain = titles.reduce<PtPermit[]>(
+        (held, p) =>
+          !protection ||
+          p.from < protection.appliedOn ||
+          (settled && p.from >= settled) ||
+          held
+            .map(lastDay)
+            .some((last) => p.from === last || p.from === addDays(last, 1))
+            ? [...held, p]
+            : held,
+        [],
+      );
+      const full = holding(FULL, certain);
+      const study = holding(['study'], certain);
       const waiting = daysOf(
         protection
           ? [
               {
                 from: toDay(protection.appliedOn),
-                to: settled ? settled - 1 : finalDay,
+                to: settled ? toDay(settled) - 1 : finalDay,
               },
             ]
           : [],
-      ).except(
-        holding(
-          TITLES,
-          permits.filter((p) => protection && p.from < protection.appliedOn),
-        ),
-      );
-      const full = holding(FULL).except(waiting);
-      const study = holding(['study']).except(waiting);
+      )
+        .except(holding(TITLES, certain))
+        .or(holding(FULL).except(full));
       const sureFrom = halfCredit(full, study);
       // The time after a temporary card expires is uncertain (PD-145); after
       // a study card it counts at half, as the card did.
@@ -1806,13 +1828,32 @@ export function evaluatePortugal(
       // Or the wait for protection, with what else that day takes.
       const wait = (() => {
         const start = open?.maybe?.start;
-        if (!possibleDay || !start || !waiting.count(start, possibleDay))
+        if (
+          !protection ||
+          !possibleDay ||
+          !start ||
+          !waiting.count(start, possibleDay)
+        )
           return undefined;
         const pds = lapsed.except(waiting).count(start, possibleDay)
           ? [...new Set(grounds.map((ground) => accepted[ground].pending))]
           : [];
+        const bestAnswer: Partial<PtRequest> = grantedOn
+          ? {
+              permits: [...req.permits, { kind: 'temporary', from: grantedOn }],
+            }
+          : { protection: { ...protection, grantedOn: protection.appliedOn } };
         return {
-          until: dateOf(settled || undefined),
+          until: settled || undefined,
+          sureAtBest: () => {
+            const best = evaluatePortugal(
+              { ...req, ...bestAnswer },
+              renewing,
+              asked,
+            ).pathways.find(({ id }) => id === 'PT-EU-LONG-TERM')!;
+            return best.earliestDate ?? best.sureDate;
+          },
+          asksRenewal: asked.length > 0,
           also:
             (pds.length
               ? L(

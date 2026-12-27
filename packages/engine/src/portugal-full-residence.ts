@@ -697,7 +697,11 @@ function protectionTime(
   const { wait, why = '', planned = '' } = pilot.protection ?? {};
   const grantedOn = req.longTerm?.protectionGrantedOn;
   // The first sentence stands alone in the list of what is missing: the
-  // conclusion, and what to answer or enter.
+  // conclusion, and what to answer or enter. Once a date is certain, only what
+  // can bring it forward is asked there.
+  const open = status === 'UNKNOWN';
+  const sooner = (date?: IsoDate) => !sure || (!!date && date < sure);
+  const asksGrant = wait && !wait.until && (open || sooner(wait.sureAtBest()));
   const listed = (
     separator: string,
     ...parts: (string | false | undefined)[]
@@ -706,19 +710,24 @@ function protectionTime(
     L('，', ' and '),
     serve === undefined &&
       !verified &&
+      sooner(until) &&
+      (open || unbroken) &&
       L(
         '补答居留连续性是否已核实',
         'answer whether the continuity of residence has been verified',
       ),
-    wait &&
-      !grantedOn &&
-      L('补答获得保护的日期', 'enter the date protection was granted'),
-    wait &&
-      grantedOn &&
-      !wait.until &&
+    asksGrant &&
+      (grantedOn
+        ? L(
+            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（按临时居留许可填）`,
+            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as temporary residence permits`,
+          )
+        : L('补答获得保护的日期', 'enter the date protection was granted')),
+    open &&
+      wait?.asksRenewal &&
       L(
-        `把获得保护（${grantedOn}）以后持有的居留许可都填进居留记录（按临时居留许可填）`,
-        `enter every residence permit held since protection was granted (${grantedOn}) in your residence record, as temporary residence permits`,
+        '补答旧卡到期后、新卡开始前续期是不是一直在办理',
+        'answer whether the renewal was being processed the whole time between your cards',
       ),
   );
   const matters = listed(
@@ -848,6 +857,12 @@ function protectionTime(
                 `The law does not say whether the wait before protection was granted counts (PD-726); if it does, and you have resided lawfully since${wait.also}, ${couldBe}.`,
               )
           : !asPermits && pilot.possibleDate !== onPermits && pilot.summary,
+        !open &&
+          wait?.asksRenewal &&
+          L(
+            '旧卡到期后、新卡开始前续期是不是一直在办理，请在问卷里补答。',
+            'Please answer in the questionnaire whether the renewal was being processed the whole time between your cards.',
+          ),
         !asPermits && (wait || pilot.possibleDate === onPermits) && planned,
       ),
     ),
