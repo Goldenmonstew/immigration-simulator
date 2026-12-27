@@ -3508,6 +3508,7 @@
 | 4501 | 德国"假如"把日期改到后一张许可生效以后时，"本路径所依赖的许可仍有效"由未满足改为待确认：文书核对是按原模拟日填的，后生效的许可没有核对记录，补一条只有种类和生效日的核对，与状态机核对日期共用 `laterPermitReviews`。许可生效以前、已有自己的核对、清单明确为空的都不补 | `apps/web/lib/germany-{draft,machine,whatif}.ts`、`apps/web/test/germany.test.tsx` |
 | 4502 | 状态机契约第 6 节的 `renewedCards` 补日本，写明特例期间的 `to` 早于评估日；德国一段写明网页"假如"也补占位核查 | `docs/questionnaire-machine.md` |
 | 4503 | 英国"假如"把模拟日期改到最后一段许可到期以后时，也出现"当作已按时续期"勾选框，默认勾上：原来整栏变成"资料不足"（`CL-SCOPE`），现在与结果页推算时"合格许可连续续接"的假设一致；随行家属的主申请人同样续接，勾选框下写明两人的许可都这样看。`evaluate` 的结果加可选的 `renewedCards`，已过期、访问、季节工与乌克兰计划的不给，主申请人已定居的只给本人的。勾上时把最后一段许可的结束日写到新日期之后 11 年，因为居留可以在申请后 28 天内满期（CR 1.1(b)），离结束日太近会把日期推后。取消勾选和原来一样。各国勾选框的文字由"证件"改为"许可或签证" | `packages/engine/src/{evaluate,residence,types}.ts`、`packages/engine/src/rules/current-law/long-residence.ts`、`packages/engine/test/renewal.test.ts`、`apps/web/lib/uk-whatif.ts`、`apps/web/app/uk/whatif/controls.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/whatif-renewal.test.tsx` |
+| 4504 | 引擎契约加第 24 节：英国推算时当作续接的最后一段许可，什么时候没有、改评估日时答案怎么改；状态机契约第 6 节补英国一行 | `docs/{contracts,questionnaire-machine}.md` |
 ## 2026-12-27 任务 285
 
 | # | 改动描述 | 涉及文件 |

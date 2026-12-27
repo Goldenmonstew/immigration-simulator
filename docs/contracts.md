@@ -15,6 +15,7 @@ SimulationResult {
     'earned-settlement-2026-11': SettlementAssessment,
   },
   shortCircuit?                        高风险短路：有它时以它为准，各栏不作结论
+  renewedCards?                        推算申请日时当作续接的最后一段许可（§24）
 }
 ```
 
@@ -1145,3 +1146,11 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
     3. BN(O)、英语没有填，后面还有要求更低的路线：写两条路线各要什么等级，以及要求更低那条的日期。
   - 提醒说到 BN(O) 在预计改 B2 的月份及以后递交的，后面接 B2 那一句。
   - 路线的叫法：长居、历史上的 UK Ancestry 许可（CR 1.1(d)）、BN(O)，其余用当前路线在问卷里的名称；括号里是年限。
+
+## 24. 推算时当作续接的最后一段许可（任务 287）
+
+推算以后的申请日时，两栏都把最后一段许可当作没有间断地续接；现行法律栏的写法是 `timelineAtFiling`，假设说明里写作"合格许可连续续接"。`SimulationResult.renewedCards?: { to }[]` 给出它的到期日，经 `adaptUkResult` 原样落到 `CountryResult.renewedCards`。字段的共同含义见 `docs/questionnaire-machine.md` 第 6 节。
+
+- 随行的另给主申请人的最后一段；两人同一天到期只列一次。主申请人已定居的只给本人的。
+- 最后一段许可在评估日已经过期的没有。路线是 `VISIT`、`SEASONAL_WORKER`、`UKRAINE_SCHEME` 的也没有：Long Residence 都不计（LR 11.1(a)，`LR_EXCLUDED`），没有一条路径会续接它们。
+- 把评估日改到 `to` 以后再评估，当天没有许可，`CL-SCOPE` 是 `UNKNOWN`。要沿用推算时的假设，先把开始日最晚的那段许可的 `validTo` 改到足够晚的日期，主申请人的同样处理。不能只改到新的评估日：居留可以在申请后 28 天内满期（SRC-008 CR 1.1(b)），离结束日不到 28 天的日期会被推后。网页"假如"写成新日期后 11 年，比现行规则最长的 10 年多 1 年；这是假设，只表示那时许可仍在续接。
