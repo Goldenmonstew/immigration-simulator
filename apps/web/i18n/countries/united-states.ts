@@ -48,7 +48,7 @@ export const zhCN = {
     '该日起 USCIS 只收 {current} 版 N-400，此前也可用 {previous} 版。纸质件看邮戳日期，网上递交看提交日期。',
   'us.policy.change.interviewLocation': '移民签证面谈安排在居住国或国籍国',
   'us.policy.change.interviewLocation.summary':
-    '该日起，国家签证中心（NVC）把移民签证面谈安排在申请人居住的国家，申请人要求的话也可以安排在国籍国，例外很少。居住国没有美国常规签证业务的，去美国国务院指定的领馆。已经约好的面谈一般不改期、不取消。这只关系到去哪里面谈，不影响是否符合条件。',
+    '该日起，国家签证中心（NVC）把移民签证面谈安排在申请人居住的国家，申请人要求的话也可以安排在国籍国，例外很少。居住国没有美国常规签证业务的，去美国国务院指定的领馆；国籍国照常办理的除外，可以在国籍国面谈。已经约好的面谈一般不改期、不取消。这只关系到去哪里面谈，不影响是否符合条件。',
   'us.policy.change.issuancePause': '75 国移民签证暂停签发不再有效',
   'us.policy.change.issuancePause.summary':
     '该日起，对 {countries} 国国民暂停签发移民签证的做法不再有效，依据是 CLINIC v. Rubio 一案的法院命令。这项暂停从 {effective} 开始。美国国务院另在全面复审筛查与审查政策。以前只因这项暂停被拒签的，个案怎样处理还没有定。Proclamation 10998 的暂停入境是另一项限制，仍按签发日期核对。',
@@ -124,7 +124,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.policy.change.interviewLocation':
     'Immigrant visa interviews in the country of residence or nationality',
   'us.policy.change.interviewLocation.summary':
-    'From this date, the National Visa Center (NVC) schedules immigrant visa interviews in the country where the applicant lives, or in the country of nationality on request, with rare exceptions. Applicants living where there are no routine U.S. visa services go to the consulate the State Department designates. Interviews already scheduled are generally not moved or cancelled. This concerns where the interview is held, not whether the requirements are met.',
+    'From this date, the National Visa Center (NVC) schedules immigrant visa interviews in the country where the applicant lives, or in the country of nationality on request, with rare exceptions. Applicants living where there are no routine U.S. visa services go to the consulate the State Department designates, unless they are nationals of another country where services continue, in which case they can interview there. Interviews already scheduled are generally not moved or cancelled. This concerns where the interview is held, not whether the requirements are met.',
   'us.policy.change.issuancePause':
     'Pause on immigrant visas for nationals of 75 countries no longer in effect',
   'us.policy.change.issuancePause.summary':

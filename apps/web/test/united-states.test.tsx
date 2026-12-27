@@ -4748,8 +4748,10 @@ test('the policy change log dates where interviews are held and the end of the p
     expect(text).toMatch(new RegExp(`\\b${countries}\\b`));
     expect(text).not.toMatch(/[{}]/);
   }
-  expect(interview.summary).toContain('国籍国');
-  expect(interview.summaryEn).toContain('country of nationality');
+  expect(interview.summary).toContain('国籍国照常办理的除外');
+  expect(interview.summaryEn).toContain(
+    'unless they are nationals of another country where services continue',
+  );
   expect(pause.summary).toContain('不再有效');
   expect(pause.summaryEn).toContain('no longer in effect');
   for (const locale of ['zh-CN', 'en'] as const) {
