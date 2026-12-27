@@ -3477,3 +3477,4 @@
 | 4518 | 审核意见 8：网页问卷答有犯罪记录时，原来只显示通用一句，看不到 BN(O) 在英国定罪与在境外定罪的不同处理。现在当前许可是 BN(O) 的直接附上这段说明；筛查时还没填许可的，以"持 BN(O) 签证的人"开头附上；其他路线不变 | `apps/web/lib/questionnaire.ts`、`apps/web/i18n/{zh-CN,en}.ts`、`packages/engine/src/index.ts`、`apps/web/test/questionnaire.test.ts`、`docs/contracts.md` |
 | 4519 | 游戏里 BN(O) 角色的三处英语备注，由"改革栏框架外群体仍适用强化的 B2 与犯罪记录要求"改为内政部的预计时间：2028 年 3 月起要 B2，已持签证的人也一样，在那之前仍是 B1（SRC-862）；新的犯罪记录要求日期未公布（SRC-864）。月份取自参数文件 | `packages/game/src/characters/hong-kong-bno.ts` |
 | 4520 | 提醒修一处漏洞：离境后重新起算、长居推到 10 年以外的，那条路线只是因为年龄才不需要英语，不再当成"要求更低"的路线（原来会写成"长居只要 undefined"，压力随机对比发现）。两个随机测试都加上检查：任何文字里不出现 undefined、NaN | `packages/engine/src/aggregate.ts`、`packages/engine/test/{uk-bno-285,random}.test.ts` |
+| 4521 | 去掉等待日期里两处不影响结果的判断（7.5 万份随机请求逐字段相同），补一条测试：65 岁生日那天在境外的，日期是返英那天 | `packages/engine/src/{aggregate.ts,rules/current-law/english.ts}`、`packages/engine/test/uk-bno-285.test.ts` |

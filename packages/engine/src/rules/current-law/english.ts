@@ -58,8 +58,6 @@ export function exemptAgeFrom({
   timeline,
   simulationDate,
 }: RuleContext): IsoDate | undefined {
-  // Not filled in yet.
-  if (!timeline.dateOfBirth) return undefined;
   const birthday = addYears(
     timeline.dateOfBirth,
     cl.values.settlementExemptionAge.value,

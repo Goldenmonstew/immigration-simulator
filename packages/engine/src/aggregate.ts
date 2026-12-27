@@ -1467,7 +1467,7 @@ function assessCurrentLaw(
               : rule,
           ),
         };
-        if (applicationDate && !short(waiting)) candidates.push(waiting);
+        if (applicationDate) candidates.push(waiting);
       }
   }
   // An issue with today's filing still allows a forecast on a known future day.

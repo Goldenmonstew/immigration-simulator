@@ -1051,6 +1051,17 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       ).not.toThrow();
   });
 
+  test('abroad on the birthday: the date is the day of the return', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person([ep('HONG_KONG_BNO', '2022-03-25')], {
+        ...a2,
+        dateOfBirth: '1964-08-04',
+        absences: [{ from: '2029-07-20', to: '2029-08-25' }],
+      }),
+    });
+    expect(law.earliestDate).toBe('2029-08-25');
+  });
+
   test('only routes that need a lower level are named after the first', () => {
     const summary = (bno: string) =>
       assess('2026-12-27', {
