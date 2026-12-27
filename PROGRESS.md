@@ -3461,3 +3461,4 @@
 | 4462 | 状态机契约第 6 节补"当作按时续期的证件"：`renewedCards` 什么时候有、`until` 是什么意思、七国勾上时答案怎么改；澳大利亚一章加指引 | `docs/questionnaire-machine.md` |
 | 4463 | 德国只选没有年限推算的路径（R09–R12、R14、R16、R17）时，"假如"把日期改到许可到期日以后也有"当作已按时续期"勾选框：原来 `renewedCards` 只从推算过年限的路径里取，这些路径没有。首次入境（这些路径里选填）或出境没有填也一样；出境已经使许可失效的不给，R13、R18 不看许可，也不给 | `packages/engine/src/germany-full.ts`、`packages/engine/test/renewal.test.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/questionnaire-machine.md` |
 | 4464 | 状态机契约第 6 节补德国把日期往后改时还要改的三处：养老缴费月数每满一个月加 1，蓝卡就业月数同样加、不勾时加到卡到期为止，只对原评估日成立的确认改为没有回答。原来漏写养老缴费月数，照契约做会在结果页的日期判年金条件（`DE-C05`）未满足 | `docs/questionnaire-machine.md` |
+| 4465 | "假如"里同时改了别的（如假设没有出境）时，勾选框按改过的情况决定出不出现：原来只看改动以前的结果，出境太久续不了期的葡萄牙黄金签证、因出境失效的德国许可，勾了"没有出境"仍按到期日失效。现在用原来的日期、其余改动照算评估一次，从这份结果里取当作按时续期的证件 | `apps/web/components/whatif-lab.tsx`、`apps/web/test/whatif-renewal.test.tsx`、`docs/questionnaire-machine.md` |

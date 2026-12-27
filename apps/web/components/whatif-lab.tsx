@@ -340,12 +340,20 @@ function WhatIfLab<D extends CountryDraft, K>({
   const [renewed, setRenewed] = useState(true);
   const renewedNote = controls.renewedNote?.(draft);
   const asEntered = controls.apply(draft, knobs);
-  // The cards the result page takes as renewed on time whose date has passed
-  // on the compared date. Past `until` it does not take them so either.
-  const passed = (before.renewedCards ?? []).filter(
-    ({ to, until }) =>
-      to < asEntered.simulationDate &&
-      (!until || asEntered.simulationDate <= until),
+  const date = asEntered.simulationDate;
+  // The cards the result page would take as renewed on time with the other
+  // changes made: without its trips, a golden visa can be renewed again.
+  const others = { ...knobs, simulationDate: draft.simulationDate };
+  const unmoved = controls.apply(draft, others);
+  const { renewedCards = [] } =
+    (date > draft.simulationDate &&
+      !Object.keys(controls.validate(unmoved, others)).length &&
+      readPageResult(country, locale, unmoved, 'preview').result) ||
+    before;
+  // Those whose date has passed on the compared date. Past `until` the result
+  // page does not take them so either.
+  const passed = renewedCards.filter(
+    ({ to, until }) => to < date && (!until || date <= until),
   );
   const afterDraft =
     renewed && passed.length ? controls.apply(draft, knobs, passed) : asEntered;

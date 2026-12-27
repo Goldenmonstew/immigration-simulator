@@ -354,6 +354,10 @@ function open<D extends CountryDraft, K>(
     hint: () => words(byId('whatif-renewed-hint')?.props.children),
     tick: (checked: boolean) =>
       byId('whatif-renewed')!.props.onChange!({ target: { checked } }),
+    noTrips: () =>
+      byId(country.whatif.focusControls.trips)!.props.onChange!({
+        target: { checked: true },
+      }),
     reset: () =>
       elements().find(
         ({ type, props }) =>
@@ -578,6 +582,35 @@ test('a golden visa that can be renewed for a time only is renewed to that day',
   expect(page.box()?.checked).toBe(true);
   page.move('2032-01-10');
   expect(page.box()).toBeUndefined();
+});
+
+test('the cards are those the other changes leave to be renewed', () => {
+  // Two years away are past making up, until no trips are assumed.
+  const visa = open(
+    pt,
+    investor({ trips: [{ departed: '2024-01-12', returned: '2026-02-01' }] }),
+  );
+  visa.move('2028-01-11');
+  expect(visa.box()).toBeUndefined();
+  visa.noTrips();
+  expect(visa.text()).toContain('（2027-01-09）');
+  const permanent = () => visa.compared().columns[0].pathways[0].timeStatus;
+  expect(permanent()).toBe('MET');
+  visa.tick(false);
+  expect(permanent()).not.toBe('MET');
+
+  // More than 6 months away has ended the German permit.
+  const permit = open(de, {
+    ...germany,
+    routes: ['R01'],
+    permits: [{ kind: 'skilled', from, to }],
+    trips: [{ departed: '2025-01-10', returned: '2025-12-01' }],
+    mobility: {},
+  });
+  permit.move('2029-03-01');
+  expect(permit.box()).toBeUndefined();
+  permit.noTrips();
+  expect(permit.box()?.checked).toBe(true);
 });
 
 test('every Australian pathway ends on the compared date as the engine projects it', () => {
