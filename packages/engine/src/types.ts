@@ -477,6 +477,11 @@ export interface SettlementAssessment {
    * order (contracts §16.1). Present exactly when `pathwayYears` is.
    */
   decidedBy?: RuleId[];
+  /**
+   * Current law only: what the reader should see next to the conclusion
+   * (contracts §23). Absent when there is nothing to add.
+   */
+  summary?: string;
   /** Every rule that ran, in order, with explanation and sources. */
   rules: RuleOutcome[];
   assumptions: string[];

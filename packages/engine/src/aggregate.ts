@@ -2,8 +2,9 @@ import {
   currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
   publicFundsBenefits,
+  routeNames,
 } from '@uk-immigration/policy-data';
-import type { Route, RouteGroup } from '@uk-immigration/policy-data';
+import type { CefrLevel, Route, RouteGroup } from '@uk-immigration/policy-data';
 import { addYears, taxYearsBefore } from './dates';
 import {
   continuousRun,
@@ -11,12 +12,21 @@ import {
   nextKnownApplicationDate,
   timelineAtFiling,
 } from './residence';
-import { runRule, textFor } from './rule';
+import { nameIn, runRule, textFor } from './rule';
 import type { Lang } from './rule';
-import { settlementEnglish, settlementKol } from './rules/current-law/english';
 import {
+  ageExempt,
+  bnoB2Reminder,
+  englishNeeded,
+  exemptAgeFrom,
+  settlementEnglish,
+  settlementKol,
+} from './rules/current-law/english';
+import {
+  CEFR_ORDER,
   esHighestTalent,
   historicalEventsAssumption,
+  meetsCefr,
 } from './rules/es-requirements';
 import {
   familyChildPathway,
@@ -43,6 +53,7 @@ import {
 } from './rules/current-law';
 import {
   applicationPresence,
+  protectionPermission,
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
@@ -138,13 +149,15 @@ const basisOf = (c: Candidate): RuleId[] => [
  *   only UNKNOWN → POTENTIALLY_ELIGIBLE (with that pathway) if every unknown
  *   is a pending detail, else INSUFFICIENT_INFORMATION (no pathway).
  * - Otherwise LIKELY_NOT_ELIGIBLE, with the earliest date of the candidates
- *   that have not failed, assuming circumstances stay the same.
+ *   that have not failed, assuming circumstances stay the same. A candidate
+ *   that `yields` is only used when no other is left (contracts §23).
  * Whenever a pathway is given, `decidedBy` names its candidate (§16.1).
  */
 function decide(
   candidates: Candidate[],
   simulationDate: IsoDate,
   canProject = (candidate: Candidate) => statusOf(candidate) !== 'FAIL',
+  yields: (candidate: Candidate) => boolean = () => false,
 ): Decision {
   const met = (c: Candidate) => {
     const due = dueOf(c);
@@ -192,7 +205,10 @@ function decide(
     .filter((c) => dueOf(c) && canProject(c))
     .sort((a, b) => {
       const [da, db] = [dueOf(a)!, dueOf(b)!];
-      return da === db ? a.years - b.years : da < db ? -1 : 1;
+      return (
+        Number(yields(a)) - Number(yields(b)) ||
+        (da === db ? a.years - b.years : da < db ? -1 : 1)
+      );
     })[0];
   return next
     ? {
@@ -272,6 +288,13 @@ const ES_DEPENDANT_RULES = [
   'ES-PUBLIC-FUNDS',
   'ES-BREACH',
 ];
+
+/**
+ * Hong Kong BN(O) is exempt from the framework and its contribution
+ * requirements, but not from those on settlement generally (SRC-863). Its
+ * column always short-circuits, so there is no pathway to choose.
+ */
+const ES_BNO_RULES = ES_MANDATORY.filter((id) => id !== 'ES-ASYLUM-SUPPORT');
 
 // Rules only for protection routes (contracts §11).
 const ES_PROTECTION_ONLY = [
@@ -466,6 +489,17 @@ function assessEarnedSettlement(
   ruleList: Rule[],
 ): SettlementAssessment {
   const current = episodeOn(ctx.timeline, ctx.simulationDate);
+  if (current?.route === 'HONG_KONG_BNO') {
+    const L = textFor(ctx);
+    return toAssessment(
+      { outcome: 'REQUIRES_REGULATED_REVIEW' },
+      ruleList
+        .filter((rule) => ES_BNO_RULES.includes(rule.meta.id))
+        .map((rule) => runRule(rule, ctx)),
+      [esBaseAssumption(L)],
+      L,
+    );
+  }
   // A dependant settles with the principal (p29–p31).
   if (current?.role === 'DEPENDANT') {
     return assessDependant(
@@ -724,6 +758,158 @@ const clBaseAssumption = (L: Lang) =>
     'The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.',
   );
 
+/** A candidate with a filing date, as the note on another route reads it. */
+interface FilingRoute {
+  /** What the reader calls it, e.g. "Long Residence (10 years)". */
+  name: string;
+  /** Settlement as Hong Kong BN(O). */
+  bno: boolean;
+  /** The day it could be filed: today once its date has come. */
+  day: IsoDate;
+  /** Its English and Life in the UK requirements on that day, if any. */
+  language: RuleOutcome[];
+  /** The English level needed on that day, if any. */
+  level: () => CefrLevel | undefined;
+  /** The titles of its other requirements that are still unknown. */
+  unconfirmed: string[];
+}
+
+const lacksLanguage = ({ language }: FilingRoute) =>
+  language.some((rule) => rule.status === 'FAIL');
+
+/**
+ * One or two short sentences on another route that compares better on English
+ * or Life in the UK (contracts §23), and the routes they are about. `others`
+ * have no other failed requirement.
+ */
+function otherRouteNote(
+  { timeline, simulationDate, locale }: RuleContext,
+  selected: FilingRoute,
+  others: FilingRoute[],
+  onBno: boolean,
+): { text: string; routes: FilingRoute[] } | undefined {
+  const L = textFor({ locale });
+  const under = ({ name }: FilingRoute) =>
+    /^\w/.test(name) ? `按 ${name}` : `按${name}`;
+  const meetsLevel = (needed: CefrLevel) =>
+    !!timeline.english &&
+    'cefrLevel' in timeline.english &&
+    meetsCefr(timeline.english.cefrLevel, needed);
+  // Below every level where no English is needed.
+  const rank = (r: FilingRoute) => CEFR_ORDER.indexOf(r.level()!);
+  others.sort((a, b) =>
+    a.day === b.day ? rank(a) - rank(b) : a.day < b.day ? -1 : 1,
+  );
+  // Earlier routes that gave way to the selected one.
+  const earlier =
+    onBno && !lacksLanguage(selected)
+      ? others.filter((r) => r.day < selected.day && lacksLanguage(r))
+      : [];
+  if (earlier.length) {
+    // A later route is worth naming only if it needs a lower level.
+    const useful = earlier.filter((r, i) =>
+      earlier.slice(0, i).every((o) => rank(r) < rank(o)),
+    );
+    const options = useful.map((r) => {
+      const now = r.day === simulationDate;
+      const test = r.language.some(
+        (l) => l.id === 'CL-KOL' && l.status !== 'PASS',
+      );
+      return L(
+        `达到 ${r.level()}${test ? ' 并通过 Life in the UK' : ''} 的话，${under(r)}${now ? '现在' : `${r.day} `}就可以递交`,
+        `with ${r.level()} English${test ? ' and the Life in the UK test' : ''} you could apply under ${r.name} ${now ? 'now' : `from ${r.day}`}`,
+      );
+    });
+    const age = cl.values.settlementExemptionAge.value;
+    const level = selected.level();
+    const why = ageExempt(timeline, selected.day)
+      ? L(
+          `${selected.day} 时你已满 ${age} 岁，免英语和 Life in the UK（EL 1.1(a)、KOL 1.1(a)），所以这里${under(selected)}这一天算。`,
+          `You will be ${age} by ${selected.day} and exempt from English and Life in the UK (EL 1.1(a), KOL 1.1(a)), so this result uses ${selected.name} on that day.`,
+        )
+      : level && meetsLevel(level)
+        ? L(
+            `${selected.name}只要 ${level}，你已经够了，所以这里按它算。`,
+            `${selected.name} needs only ${level}, which you have, so this result uses it.`,
+          )
+        : // CL-ENGLISH explains the 15-year exception (EL 1.1(d)).
+          '';
+    const listed = options.join(L('；', '; '));
+    return {
+      routes: useful,
+      text: `${listed[0].toUpperCase()}${listed.slice(1)}${L('。', '. ')}${why}`.trimEnd(),
+    };
+  }
+  const missing = selected.language.filter((r) => r.status !== 'PASS');
+  if (!missing.length) return undefined;
+  const later = others.filter((r) => r.day > simulationDate);
+  const met = later.find((r) => r.language.every((l) => l.status === 'PASS'));
+  if (met) {
+    const lacking = missing
+      .map(({ id }) =>
+        id === 'CL-KOL'
+          ? L('Life in the UK 还没有填', 'Life in the UK is not filled in')
+          : timeline.english
+            ? L(
+                `英语不够（要 ${selected.level()}）`,
+                `your English is below the ${selected.level()} needed`,
+              )
+            : L(
+                `英语还没有填（要 ${selected.level()}）`,
+                `your English is not filled in (${selected.level()} needed)`,
+              ),
+      )
+      .join(L('，', ' and '));
+    const why = ageExempt(timeline, met.day)
+      ? L(
+          '那时按年龄免英语和 Life in the UK',
+          'by then you are exempt from English and Life in the UK because of your age',
+        )
+      : !met.language.length
+        ? L(
+            '不要求英语和 Life in the UK',
+            'it requires neither English nor Life in the UK',
+          )
+        : met.language.some((r) => r.id === 'CL-ENGLISH')
+          ? L(
+              '英语和 Life in the UK 都已满足',
+              'you meet both English and Life in the UK',
+            )
+          : L(
+              '没有英语要求，Life in the UK 已满足',
+              'it has no English requirement, and you meet Life in the UK',
+            );
+    const confirm = met.unconfirmed.length
+      ? L(
+          `；还要确认：${met.unconfirmed.join('、')}`,
+          `. Still to confirm: ${met.unconfirmed.join(', ')}`,
+        )
+      : '';
+    return {
+      routes: [met],
+      text: L(
+        `${under(selected)}，${lacking}。另有一条路线：${met.name}，${met.day} 起可以递交，${why}${confirm}。`,
+        `Under ${selected.name}, ${lacking}. You could instead apply under ${met.name} from ${met.day}: ${why}${confirm}.`,
+      ),
+    };
+  }
+  // Hong Kong BN(O) asks for a lower level, which matters before the level is
+  // filled in.
+  const easier =
+    onBno && !timeline.english
+      ? later.find((r) => rank(r) < rank(selected))
+      : undefined;
+  return (
+    easier && {
+      routes: [easier],
+      text: L(
+        `英语还没有填：${selected.name}要 ${selected.level()}；${easier.name}只要 ${easier.level()}，${easier.day} 起可以递交。`,
+        `English is not filled in: ${selected.name} needs ${selected.level()}; ${easier.name} needs only ${easier.level()}, with applications from ${easier.day}.`,
+      ),
+    }
+  );
+}
+
 function assessCurrentLaw(
   ctx: RuleContext,
   ruleList: Rule[],
@@ -812,6 +998,32 @@ function assessCurrentLaw(
       ? adultChildResidence(ctx)
       : undefined;
   const hkOwn = afterMajority ?? hongKongBnoResidence(ctx);
+  // Someone known to fall short on English or Life in the UK on their Hong
+  // Kong BN(O) date can wait for the exemption at 65 (EL 1.1(a), KOL 1.1(a)).
+  // It can be decades away, so look no further ahead than a Long Residence
+  // projection can: its full period from today (contracts §23).
+  const hkDate = (
+    hkKind === 'RELATIVE'
+      ? hkDependant
+      : hk || hkKind === 'OWN'
+        ? hkOwn
+        : undefined
+  )?.applicationDate;
+  const exemptFrom =
+    hkDate &&
+    [settlementEnglish, settlementKol].some(
+      (requirement) => requirement(ctx, hkDate).status === 'FAIL',
+    )
+      ? exemptAgeFrom(ctx.timeline)
+      : undefined;
+  const hkExempt =
+    exemptFrom &&
+    exemptFrom <=
+      addYears(ctx.simulationDate, cl.values.longResidenceQualifyingYears.value)
+      ? hkKind === 'RELATIVE'
+        ? hongKongBnoDependantPathway(ctx, exemptFrom)
+        : hongKongBnoResidence(ctx, exemptFrom)
+      : undefined;
   const gtDependant = globalTalentDependantPathway(ctx);
   const familyChild = familyChildPathway(ctx);
   // In scope as a partner or child only with the principal (CL-SCOPE).
@@ -1023,6 +1235,21 @@ function assessCurrentLaw(
           ]
         : [],
     ),
+    ...(hkExempt?.applicationDate
+      ? [
+          {
+            years: cl.values.hongKongBnoQualifyingYears.value,
+            start: hkExempt.start,
+            applicationDate: hkExempt.applicationDate,
+            rules: pick(
+              ...(hkKind === 'RELATIVE' ? ['CL-HKBNO-DEPENDANT'] : []),
+              'CL-ENGLISH',
+              'CL-KOL',
+            ),
+            residence: 'CL-HKBNO-RESIDENCE-5Y',
+          },
+        ]
+      : []),
     ...(gt
       ? [
           {
@@ -1184,17 +1411,18 @@ function assessCurrentLaw(
       residence: 'CL-LR-RESIDENCE-10Y',
     },
   ];
+  const languageRoute = ({ residence }: Candidate) =>
+    residence === 'CL-LR-RESIDENCE-10Y'
+      ? 'LONG_RESIDENCE'
+      : residence === 'CL-ANCESTRY-RESIDENCE-5Y' && historicAncestry
+        ? 'UK_ANCESTRY'
+        : undefined;
   const languageAt = (
     rule: RuleOutcome,
     candidate: Candidate,
     date: IsoDate,
   ) => {
-    const override =
-      candidate.residence === 'CL-LR-RESIDENCE-10Y'
-        ? 'LONG_RESIDENCE'
-        : candidate.residence === 'CL-ANCESTRY-RESIDENCE-5Y' && historicAncestry
-          ? 'UK_ANCESTRY'
-          : undefined;
+    const override = languageRoute(candidate);
     if (rule.id === 'CL-ENGLISH') {
       return { ...rule, ...settlementEnglish(ctx, date, override) };
     }
@@ -1244,7 +1472,7 @@ function assessCurrentLaw(
           : [checked];
       })
     : candidates;
-  const decision = decide(filingCandidates, ctx.simulationDate, (candidate) => {
+  const canProject = (candidate: Candidate) => {
     const date = dueOf(candidate)!;
     return (
       date > ctx.simulationDate &&
@@ -1254,7 +1482,52 @@ function assessCurrentLaw(
           languageAt(rule, candidate, date).status !== 'FAIL',
       )
     );
-  });
+  };
+  const onBno = hk || hkKind !== undefined;
+  const isLanguage = ({ id }: RuleOutcome) =>
+    id === 'CL-ENGLISH' || id === 'CL-KOL';
+  /** A dated candidate as `otherRouteNote` reads it. */
+  const filingRoute = (candidate: Candidate): FilingRoute => {
+    const { years, residence, rules } = candidate;
+    const due = dueOf(candidate)!;
+    const day = due > ctx.simulationDate ? due : ctx.simulationDate;
+    const other =
+      residence === 'CL-LR-RESIDENCE-10Y'
+        ? L('长居', 'Long Residence')
+        : residence === 'CL-ANCESTRY-RESIDENCE-5Y'
+          ? nameIn(L, routeNames.UK_ANCESTRY)
+          : undefined;
+    const bno = onBno && !other;
+    const current =
+      episodeOn(ctx.timeline, ctx.simulationDate) ??
+      protectionPermission(ctx.timeline, ctx.simulationDate);
+    const name =
+      other ?? (bno ? 'BN(O)' : nameIn(L, routeNames[current!.route]));
+    return {
+      name: L(`${name}（${years} 年）`, `${name} (${years} years)`),
+      bno,
+      day,
+      language: rules
+        .filter(isLanguage)
+        .map((rule) => languageAt(rule, candidate, day)),
+      level: () =>
+        rules.some((rule) => rule.id === 'CL-ENGLISH')
+          ? englishNeeded(ctx, day, languageRoute(candidate))
+          : undefined,
+      unconfirmed: rules
+        .filter((rule) => !isLanguage(rule) && rule.status === 'UNKNOWN')
+        .map((rule) => rule.title),
+    };
+  };
+  // Hong Kong BN(O) needs less English than the other routes: a candidate
+  // known to fall short on English or Life in the UK gives way to one that is
+  // not (contracts §23).
+  const decision = decide(
+    filingCandidates,
+    ctx.simulationDate,
+    canProject,
+    onBno ? (candidate) => lacksLanguage(filingRoute(candidate)) : undefined,
+  );
   // Today's location can be unknown even when a later filing is supported.
   // Keep that date and its route for simultaneous dependant applications.
   if (location?.status === 'UNKNOWN')
@@ -1374,7 +1647,39 @@ function assessCurrentLaw(
         };
       })
     : selectedRules;
-  return toAssessment(decision, displayed, assumptions, L);
+  const route = projected && filingRoute(projected);
+  const other =
+    route && (onBno || route.language.some((r) => r.status !== 'PASS'))
+      ? otherRouteNote(
+          ctx,
+          route,
+          filingCandidates
+            .filter(
+              (c) =>
+                c !== projected &&
+                dueOf(c) &&
+                c.rules.every((r) => isLanguage(r) || r.status !== 'FAIL'),
+            )
+            .map(filingRoute),
+          onBno,
+        )
+      : undefined;
+  // CL-ENGLISH shows the Hong Kong BN(O) level unless another route decided;
+  // the note can also be about BN(O).
+  const restsOnBno =
+    onBno &&
+    (decision.decidedBy?.some((id) => id.startsWith('CL-HKBNO-')) ?? true);
+  const reminder = [
+    ...(restsOnBno ? [date ?? ctx.simulationDate] : []),
+    ...(other?.routes ?? []).filter((r) => r.bno).map((r) => r.day),
+  ]
+    .map((day) => bnoB2Reminder(ctx, day))
+    .find(Boolean);
+  const summary = [other?.text, reminder].filter(Boolean).join(L('', ' '));
+  return {
+    ...toAssessment(decision, displayed, assumptions, L),
+    ...(summary && { summary }),
+  };
 }
 
 /** Assesses `rules` the way rule sets of this `kind` are aggregated (contracts §13.2). */

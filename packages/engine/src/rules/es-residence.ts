@@ -88,6 +88,19 @@ export function esProtectionRouteOn(
   return route && groupsOf(route).includes('PROTECTION') ? route : undefined;
 }
 
+/** A month parameter, 'YYYY-MM', in the locale: 2028 年 3 月 / March 2028. */
+export function monthIn(L: Lang, month: string): string {
+  const [year, number] = month.split('-').map(Number);
+  return L(
+    `${year} 年 ${number} 月`,
+    new Intl.DateTimeFormat('en-GB', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${month}-01T00:00:00Z`)),
+  );
+}
+
 /** Applicability of strengthened requirements under SRC-001 p25–p26, p33–p34. */
 export function outsideFrameworkRequirementDetails(route: Route | undefined) {
   switch (route) {
@@ -115,6 +128,16 @@ export function outsideFrameworkRequirementsText(
     return L(
       '丧偶伴侣仍须满足适用的 suitability 与 character 要求。强化犯罪记录要求的适用细节与英语标准待定（PD-027、PD-051）。',
       'Bereaved partners still need to meet the applicable suitability and character requirements. How the strengthened criminality requirements apply and which English standard is required remain unsettled (PD-027, PD-051).',
+    );
+  }
+  if (route === 'HONG_KONG_BNO') {
+    const b1 = cl.values.hongKongBnoSettlementEnglish.value;
+    const b2 = es.values.settlementEnglishLevel.value;
+    const from = monthIn(L, es.values.hongKongBnoEnglishB2FromMonth.value);
+    const years = cl.values.hongKongBnoQualifyingYears.value;
+    return L(
+      `BN(O) 没有收入等贡献要求，在英国连续居留满 ${years} 年可以申请定居（SRC-863）。定居英语预计 ${from}起要 ${b2}，在那之前仍是 ${b1}（SRC-862）；新的犯罪记录要求也会适用，日期还没有公布（SRC-864）。现有豁免保留。`,
+      `BN(O) has no earnings or other contribution requirements; settlement can be applied for after ${years} years of continuous residence in the UK (SRC-863). Settlement English is expected to rise to ${b2} from ${from} and stays at ${b1} until then (SRC-862). The new criminality requirement will also apply, from a date not yet given (SRC-864). Existing exemptions are kept.`,
     );
   }
   return detail
@@ -193,6 +216,15 @@ export const esRouteGroup = defineRule(
           sources: [
             { srcId: 'SRC-001', locator: 'p26' },
             { srcId: 'SRC-001', locator: 'p34, Bereaved partners' },
+          ],
+        }),
+        ...(route === 'HONG_KONG_BNO' && {
+          sources: [
+            { srcId: 'SRC-001', locator: 'p25' },
+            { srcId: 'SRC-863', locator: '45761, Answer ¶1' },
+            { srcId: 'SRC-863', locator: '50506, Answer ¶1–2' },
+            { srcId: 'SRC-862', locator: '52172, Answer ¶1–2' },
+            { srcId: 'SRC-864', locator: '42557, Answer ¶1–3' },
           ],
         }),
         ...(detail && { pendingDetails: [detail] }),
@@ -453,6 +485,20 @@ export const esResidence = defineRule(
     if (!residence) {
       const groups = groupsOf(current);
       const rn = nameIn(L, routeNames[current]);
+      if (current === 'HONG_KONG_BNO') {
+        const years = cl.values.hongKongBnoQualifyingYears.value;
+        return {
+          status: 'UNKNOWN',
+          explanation: L(
+            `BN(O) 不在 Earned Settlement 框架内，仍是连续居留满 ${years} 年可以申请定居（SRC-863）；怎么算、哪天满，见现行规则栏。`,
+            `BN(O) is outside the Earned Settlement framework and still leads to settlement after ${years} years of continuous residence (SRC-863); the current law column shows how the period is counted and when it is complete.`,
+          ),
+          sources: [
+            { srcId: 'SRC-863', locator: '45761, Answer ¶1' },
+            { srcId: 'SRC-863', locator: '50506, Answer ¶1' },
+          ],
+        };
+      }
       if (
         groups.includes('NOT_COUNTING') &&
         current !== 'LEAVE_OUTSIDE_THE_RULES'

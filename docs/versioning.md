@@ -77,6 +77,8 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 
 | 国家 | 来源 | 为什么不能自动核对 | 怎么看 | 频率 |
 |---|---|---|---|---|
+| 英国 | BN(O) 审理指南（SRC-861） | 每版换一个新的 PDF 地址，旧地址的内容不变 | [发布页](https://www.gov.uk/government/publications/hong-kong-british-national-overseas-route)的版本号；现登记 v15.0（2026-10-08） | 每月 |
+| 英国 | BN(O) 定居的英语改为 B2（SRC-862，PD-728）、新的犯罪记录要求（SRC-864，PD-729） | 现在只有议会答复里的预计时间；规则一改，每周核对会报 SRC-020 有变化，但到期没有改就不会报 | 看 2027 年 3 月的 Statement of Changes 有没有改 Appendix Hong Kong BN(O)；没有就查最新的书面答复，改 `hongKongBnoEnglishRulesChangeMonth`、`hongKongBnoEnglishB2FromMonth` | 2027 年 4 月 |
 | 爱尔兰、新西兰、美国、德国 | irishimmigration.ie、www.govt.nz、www.legislation.govt.nz、travel.state.gov、www.make-it-in-germany.com 上登记的现行页面 | 每周核对的脚本打不开，返回人机验证，不绕过 | 在浏览器里把每页各存一份，用 `check-sources.mjs` 的 `normalizedHtml` 与快照比文字，变了的按内容变化处理；没核对到的站点按 §2 第 6 条写进 `uncheckedSites`。上次核对 2026-12-22，都核对到了。fam.state.gov 由脚本改用 http 每周核对，justica.gov.pt 的 3 页网站不再依赖（任务 281）。美国移民签证的三页 2026-12-27 存回，各看一件事：SRC-865 看 75 国暂停签发是不是仍不再有效，法院命令若被推翻，这一页会变，要改提示 `US-ISSUANCE-PAUSE`、政策变更日志和 PD-731；SRC-866 看面谈安排在哪里；SRC-867 的月份表每月都换，只比说明文字，留意使领馆营业状态的说法（PD-730） | 每月 |
 | 葡萄牙 | www.gov.pt 的入籍页（SRC-859） | 正文由脚本显示，HTML 里看不到，每周核对比不出变化 | 在浏览器里打开，看年限、条件与申请方式有没有变 | 每月 |
 | 德国 | 下一年数额：养老保险缴费上限（SRC-425）、内政部蓝卡与专业人才工资公告（SRC-420、425） | 每年各发一份新文件，没有可以查版本的接口 | recht.bund.de 与 bundesanzeiger.de | 每年 12 月 |

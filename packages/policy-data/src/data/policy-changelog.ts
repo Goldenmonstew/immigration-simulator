@@ -147,4 +147,34 @@ export const policyChangelog: PolicyChange[] = [
       'Universities must rank in the top 150 in at least two of the THE, QS and ARWU rankings for the relevant years. The expanded list, new application cap and effective date are still pending.',
     sources: [{ srcId: 'SRC-058', locator: '40091, Answer ¶1–2' }],
   },
+  {
+    date: '2026-11-19',
+    title: 'BN(O) 定居仍是满 5 年，以后要符合新的犯罪记录要求',
+    summary:
+      '内政部书面答复议会：持 BN(O) 签证的人不纳入 Earned Settlement（改革后的定居制度），没有收入等要求，仍是在英国连续居留 5 年后可以申请定居。以后申请时要符合新的犯罪记录要求：犯罪时已满 18 岁、在英国被定罪的会被拒，罚款、社区令和有条件警告也算，普通警告（simple caution）不算。在境外被定罪的仍按现行规则，与 2019 年香港民主抗议有关的定罪推定不妨碍定居。新要求哪天生效还没有公布。',
+    titleEn:
+      'BN(O) settlement stays at five years, with a new criminality requirement to come',
+    summaryEn:
+      'In written answers to Parliament, the Home Office says that people on the BN(O) visa stay outside Earned Settlement, the reformed settlement system. They have no earnings or similar requirements and can still apply to settle after five years’ continuous residence in the UK. A new criminality requirement will apply when they do: a conviction in the UK for an offence committed at 18 or over leads to refusal, including fines, community orders and conditional cautions but not simple cautions. Convictions overseas stay under the current rules, and those connected to the 2019 Hong Kong pro-democracy protests are presumed not to prevent settlement. No start date has been given.',
+    sources: [
+      { srcId: 'SRC-864', locator: '42557, Answer ¶1–3' },
+      { srcId: 'SRC-864', locator: '41729, Answer ¶1–2' },
+      { srcId: 'SRC-863', locator: '45761, Answer ¶1' },
+      { srcId: 'SRC-863', locator: '50506, Answer ¶1–2' },
+    ],
+  },
+  {
+    date: '2026-12-17',
+    title: 'BN(O) 定居的英语要求预计 2028 年 3 月起提高到 B2',
+    summary:
+      '内政部书面答复议会：预计 2027 年 3 月修改移民规则，2028 年 3 月起递交的 BN(O) 定居申请，英语要达到 CEFR B2，比现在的 B1 高一级，已经持有 BN(O) 签证的人也一样。在那之前递交的仍按 B1；儿童、65 岁以上和因健康原因达不到的人，豁免保留。这是预计的时间，规则还没有改。',
+    titleEn: 'BN(O) settlement is expected to need B2 English from March 2028',
+    summaryEn:
+      'In written answers to Parliament, the Home Office says that it expects to change the Immigration Rules in March 2027, so that BN(O) settlement applications from March 2028 need English at CEFR B2, one level above the current B1. This includes people who already hold the BN(O) visa. Applications before then still need B1, and the exemptions for children, people over 65 and those who cannot meet the requirement for health reasons are kept. This is an expected date: the rules have not changed yet.',
+    sources: [
+      { srcId: 'SRC-862', locator: '52172, Answer ¶1–2' },
+      { srcId: 'SRC-862', locator: '52594, Answer ¶1' },
+      { srcId: 'SRC-862', locator: '50352, Answer ¶1–3' },
+    ],
+  },
 ];

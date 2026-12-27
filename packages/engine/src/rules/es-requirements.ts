@@ -1,5 +1,6 @@
 import {
   breachTypeNames,
+  currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
 } from '@uk-immigration/policy-data';
 import { fullYears } from '../dates';
@@ -9,6 +10,7 @@ import {
   esProtectionRouteOn,
   esRouteOn,
   legacyUkrsArrival,
+  monthIn,
   outsideFrameworkRequirementDetails,
   outsideFrameworkRequirementsText,
   ukrsRefugeeOn,
@@ -63,10 +65,11 @@ export function childDependantOn(
   return episode?.role === 'DEPENDANT' && episode.dependantOf === 'PARENT';
 }
 
-const CEFR_ORDER: readonly string[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+export const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
 export function meetsCefr(level: CefrLevel, required: string): boolean {
-  return CEFR_ORDER.indexOf(level) >= CEFR_ORDER.indexOf(required);
+  const order: readonly string[] = CEFR_ORDER;
+  return order.indexOf(level) >= order.indexOf(required);
 }
 
 export const esHighestTalent = defineRule(
@@ -90,6 +93,17 @@ export const esHighestTalent = defineRule(
   }),
 );
 
+/**
+ * How the new criminality requirement will apply to Hong Kong BN(O)
+ * settlement. The answers cover this route only (SRC-864); its start date and
+ * offences committed under 18 are open (PD-729).
+ */
+export const bnoCriminalityText = (L: Lang) =>
+  L(
+    `新的犯罪记录要求以后也适用于 BN(O) 定居，生效日期还没有公布：犯罪时已满 ${es.values.adultAge.value} 岁、在英国被定罪的会被拒，监禁与非监禁刑、社区令、有条件警告、有条件或无条件释放和罚款都算，获签时已经披露过的也一样；普通警告（simple caution）不算。在境外被定罪的仍按现行规则审理，与 2019 年香港民主抗议有关的定罪推定不妨碍定居（SRC-864）。`,
+    `The new criminality requirement will also apply to BN(O) settlement, from a date that has not been given. A conviction in the UK for an offence committed at ${es.values.adultAge.value} or over will lead to refusal, whether it brought a custodial or non-custodial sentence, a community order, a conditional caution, an absolute or conditional discharge or a fine, and even if it was disclosed when the visa was granted; simple cautions do not count. Convictions overseas are still considered under the current rules, with a presumption that those connected to the 2019 Hong Kong pro-democracy protests do not prevent settlement (SRC-864).`,
+  );
+
 export const esCriminality = defineRule(
   {
     id: 'ES-CRIMINALITY',
@@ -97,7 +111,7 @@ export const esCriminality = defineRule(
     title: '无犯罪记录',
     titleEn: 'No criminal record',
     sources: [{ srcId: 'SRC-001', locator: 'p12' }],
-    pendingDetails: ['PD-017', 'PD-027', 'PD-028'],
+    pendingDetails: ['PD-017', 'PD-027', 'PD-028', 'PD-729'],
   },
   (ctx) => {
     const { timeline, simulationDate } = ctx;
@@ -122,6 +136,37 @@ export const esCriminality = defineRule(
       };
     }
     const events = timeline.criminalRecord;
+    if (route === 'HONG_KONG_BNO') {
+      const sources = [
+        { srcId: 'SRC-864', locator: '41729, Answer ¶1–2' },
+        { srcId: 'SRC-864', locator: '42557, Answer ¶1–3' },
+        { srcId: 'SRC-863', locator: '50506, Answer ¶2' },
+      ];
+      if (events.length === 0) {
+        return {
+          status: 'PASS',
+          explanation:
+            L('未申报犯罪记录。', 'No criminal record declared. ') +
+            bnoCriminalityText(L),
+          sources,
+        };
+      }
+      const adult = events.some((e) => isAdultOn(timeline, e.date));
+      return {
+        status: 'UNKNOWN',
+        explanation: adult
+          ? L(
+              `申报了成年后的犯罪记录。${bnoCriminalityText(L)}申报没有说明在哪里被定罪、受了什么处罚，需由受监管顾问判断（PD-729）。`,
+              `An adult criminal record was declared. ${bnoCriminalityText(L)} The declaration does not say where the conviction was or what it brought, so this needs a regulated adviser’s assessment (PD-729).`,
+            )
+          : L(
+              `申报的犯罪记录都发生在 ${es.values.adultAge.value} 岁以前。${bnoCriminalityText(L)}更早犯的罪怎么算，答复没有说，需由受监管顾问判断（PD-729）。`,
+              `Every declared criminal record is from before age ${es.values.adultAge.value}. ${bnoCriminalityText(L)} The answers do not say how earlier offences are treated, so this needs a regulated adviser’s assessment (PD-729).`,
+            ),
+        sources,
+        pendingDetails: ['PD-729'],
+      };
+    }
     if (events.length === 0) {
       return {
         status: 'PASS',
@@ -218,6 +263,75 @@ export const esDebt = defineRule(
   },
 );
 
+/**
+ * Hong Kong BN(O) keeps B1 until the month from which the Home Office expects
+ * B2. Which day of that month is not known, so B1 alone is open in it (PD-728).
+ */
+function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
+  const b1 = cl.values.hongKongBnoSettlementEnglish.value;
+  const b2 = es.values.settlementEnglishLevel.value;
+  const fromMonth = es.values.hongKongBnoEnglishB2FromMonth.value;
+  const month = date.slice(0, fromMonth.length);
+  const required = month < fromMonth ? b1 : b2;
+  const from = monthIn(L, fromMonth);
+  const change = monthIn(L, es.values.hongKongBnoEnglishRulesChangeMonth.value);
+  const expected = L(
+    `内政部预计 ${change}修改规则，${from}起递交的 BN(O) 定居申请要 ${b2}，在那之前仍是 ${b1}（SRC-862）。`,
+    ` The Home Office expects to change the rules in ${change}, so that BN(O) settlement applications from ${from} need ${b2}; until then ${b1} applies (SRC-862).`,
+  );
+  const sources = [
+    { srcId: 'SRC-862', locator: '52172, Answer ¶1–2' },
+    { srcId: 'SRC-862', locator: '50352, Answer ¶1–3' },
+    { srcId: 'SRC-863', locator: '50506, Answer ¶2' },
+    { srcId: 'SRC-020', locator: 'HK 60.1' },
+  ];
+  if (!level) {
+    return {
+      status: 'UNKNOWN' as const,
+      explanation:
+        L(
+          `未填写英语水平；按 ${date} 递交，要 CEFR ${required}。`,
+          `English level not provided; an application on ${date} needs CEFR ${required}.`,
+        ) + expected,
+      sources,
+    };
+  }
+  if (month === fromMonth && meetsCefr(level, b1) && !meetsCefr(level, b2)) {
+    return {
+      status: 'UNKNOWN' as const,
+      explanation: [
+        L(`英语 ${level}。`, `English at ${level}.`),
+        expected,
+        L(
+          `没有说是当月的哪一天，所以 ${date} 递交时 ${b1} 够不够还不能确定（PD-728）。`,
+          ` The day in that month has not been given, so whether ${b1} is enough on ${date} cannot be settled yet (PD-728).`,
+        ),
+      ].join(''),
+      sources,
+      pendingDetails: ['PD-728'],
+    };
+  }
+  return meetsCefr(level, required)
+    ? {
+        status: 'PASS' as const,
+        explanation:
+          L(
+            `英语 ${level}，达到 ${date} 递交时的 ${required}。`,
+            `English at ${level}, which meets the ${required} for an application on ${date}.`,
+          ) + expected,
+        sources,
+      }
+    : {
+        status: 'FAIL' as const,
+        explanation:
+          L(
+            `英语 ${level}，低于 ${date} 递交时的 ${required}。`,
+            `English at ${level}, below the ${required} for an application on ${date}.`,
+          ) + expected,
+        sources,
+      };
+}
+
 export const esEnglishB2 = defineRule(
   {
     id: 'ES-ENGLISH-B2',
@@ -225,7 +339,14 @@ export const esEnglishB2 = defineRule(
     title: `定居英语要求（${es.values.settlementEnglishLevel.value}；UKRS 难民 ${es.values.ukrsEnglishLevel.value}）`,
     titleEn: `English for settlement (${es.values.settlementEnglishLevel.value}; ${es.values.ukrsEnglishLevel.value} for UK Resettlement Scheme refugees)`,
     sources: [{ srcId: 'SRC-001', locator: 'p21' }],
-    pendingDetails: ['PD-019', 'PD-027', 'PD-028', 'PD-045', 'PD-051'],
+    pendingDetails: [
+      'PD-019',
+      'PD-027',
+      'PD-028',
+      'PD-045',
+      'PD-051',
+      'PD-728',
+    ],
   },
   ({ timeline, simulationDate, locale }) => {
     const L = textFor({ locale });
@@ -279,6 +400,8 @@ export const esEnglishB2 = defineRule(
     const route = esRouteOn(timeline, simulationDate);
     const detail = outsideFrameworkRequirementDetails(route);
     const english = timeline.english;
+    if (route === 'HONG_KONG_BNO' && !(english && 'exempt' in english))
+      return bnoEnglish(english?.cefrLevel, simulationDate, L);
     const schemeMissing =
       route === 'SAFE_AND_LEGAL' &&
       !episodeOn(timeline, simulationDate)?.resettlementScheme;
