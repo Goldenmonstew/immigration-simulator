@@ -768,6 +768,18 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     expect(at('1971-12-27')).toBe('2036-12-27');
   });
 
+  test('an unfinished questionnaire without a date of birth is still assessed', () => {
+    for (const route of ['HONG_KONG_BNO', 'SKILLED_WORKER'] as const)
+      expect(() =>
+        assess('2026-12-27', {
+          timeline: person([ep(route, '2022-03-25')], {
+            ...a2,
+            dateOfBirth: '',
+          }),
+        }),
+      ).not.toThrow();
+  });
+
   test('only routes that need a lower level are named after the first', () => {
     const summary = (bno: string) =>
       assess('2026-12-27', {

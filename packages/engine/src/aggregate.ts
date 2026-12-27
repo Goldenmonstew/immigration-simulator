@@ -994,17 +994,17 @@ function assessCurrentLaw(
         ? hkOwn
         : undefined
   )?.applicationDate;
-  const exemptFrom = exemptAgeFrom(ctx.timeline);
-  const hkExempt =
+  const exemptFrom =
     hkDate &&
-    exemptFrom <=
-      addYears(
-        ctx.simulationDate,
-        cl.values.longResidenceQualifyingYears.value,
-      ) &&
     [settlementEnglish, settlementKol].some(
       (requirement) => requirement(ctx, hkDate).status === 'FAIL',
     )
+      ? exemptAgeFrom(ctx.timeline)
+      : undefined;
+  const hkExempt =
+    exemptFrom &&
+    exemptFrom <=
+      addYears(ctx.simulationDate, cl.values.longResidenceQualifyingYears.value)
       ? hkKind === 'RELATIVE'
         ? hongKongBnoDependantPathway(ctx, exemptFrom)
         : hongKongBnoResidence(ctx, exemptFrom)
