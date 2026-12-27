@@ -40,6 +40,7 @@ import { portugalModule as pt } from '../lib/portugal-module';
 import {
   draftReducer,
   neededAssumptions,
+  skilledWorkerFiveYearQuestions,
   type Draft,
 } from '../lib/questionnaire';
 import { encodeDraft } from '../lib/share';
@@ -321,6 +322,8 @@ describe.each(countries)(
 
 interface Props {
   id?: string;
+  htmlFor?: string;
+  value?: string;
   checked?: boolean;
   children?: React.ReactNode;
   draft?: CountryDraft;
@@ -403,12 +406,23 @@ function open<D extends CountryDraft, K>(
             ),
         )?.props.children,
       ),
-    // Everything the page and its controls say.
-    words: () =>
-      elements()
-        .filter(({ type }) => type === 'p')
-        .map(({ props }) => words(props.children))
-        .join('\n'),
+    // The question about a refusal: its words, the answer and the note.
+    refusal: () => {
+      const select = byId('whatif-refused');
+      const note = byId('whatif-refused-hint');
+      return (
+        select && [
+          words(
+            elements().find(({ props }) => props.htmlFor === 'whatif-refused')!
+              .props.children,
+          ),
+          select.props.value,
+          note && words(note.props.children),
+        ]
+      );
+    },
+    refuse: (value: 'no' | 'yes' | 'unknown') =>
+      byId('whatif-refused')!.props.onChange!({ target: { value } }),
     tick: (checked: boolean) =>
       byId('whatif-renewed')!.props.onChange!({ target: { checked } }),
     noTrips: () =>
@@ -1378,16 +1392,13 @@ describe('United Kingdom: a result date after the last permission', () => {
     expect(link(20280131)).toBeUndefined();
   });
 
-  // Answers for a Skilled Worker, with the question asked after 2027-01-27.
+  // Answers for a Skilled Worker on a day before HC 791 applies.
   const worker = (validFrom = '2023-08-01', validTo = '2028-07-31') => ({
     ...grant('SKILLED_WORKER', validFrom, validTo),
     socCode: '2134',
     salary: 60000,
   });
-  const refused = { date: simulationDate, refused: false };
-  const main = applicant(
-    person([worker()], { skilledWorkerFiveYear: refused }),
-  );
+  const main = applicant(person([worker()]));
 
   test('a Skilled Worker has ten years to complete after the last day for five', () => {
     expect(law(uk.run(main, 'en'))).toMatchObject({
@@ -1435,21 +1446,108 @@ describe('United Kingdom: a result date after the last permission', () => {
     expect(status('ES-TRANSITIONAL-CARE-WORKER')).toBe('NOT_MET');
   });
 
-  test('the question the questionnaire asks from such a date on is named, and where to answer it', () => {
-    const unanswered = applicant(person([worker()]));
-    const note = '是否被拒过';
-    const page = open(uk, unanswered);
-    expect(page.words()).not.toContain(note);
-    page.move('2028-08-01');
-    expect(page.words()).toContain(note);
-    expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
-    // After the last day a refusal changes nothing.
-    page.move('2028-08-30');
-    expect(page.words()).not.toContain(note);
-    const answered = open(uk, main);
-    answered.move('2028-08-01');
-    expect(answered.words()).not.toContain(note);
-    expect(law(answered.compared()).status).toBe('LIKELY_ELIGIBLE');
+  describe('a settlement application refused since HC 791 applies', () => {
+    const question =
+      '2027-01-27 当日或之后递交的 Skilled Worker 定居申请是否被拒过？';
+    const assumed = t('whatif.refusalAssumed');
+    const answered = (refused?: boolean): Draft => ({
+      ...main,
+      simulationDate: '2027-03-01',
+      timeline: person([worker()], {
+        ...(refused !== undefined && {
+          skilledWorkerFiveYear: { date: '2027-03-01', refused },
+        }),
+      }),
+    });
+
+    test('is asked here, and none is assumed for a later date, as on the result page', () => {
+      const page = open(uk, main);
+      expect(page.refusal()).toBeUndefined();
+      const { earliestDate, pathwayYears } = law(uk.run(main, 'en'));
+      page.move(earliestDate!);
+      expect(page.refusal()).toEqual([question, 'no', assumed]);
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate,
+        pathwayYears,
+      });
+
+      page.refuse('yes');
+      expect(page.refusal()).toEqual([question, 'yes', undefined]);
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2033-07-04',
+        pathwayYears: 10,
+      });
+      page.refuse('unknown');
+      expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
+      page.reset();
+      expect(page.refusal()).toBeUndefined();
+      page.move(earliestDate!);
+      expect(page.refusal()).toEqual([question, 'no', assumed]);
+      // After the last day to apply, a refusal changes nothing.
+      page.move('2028-08-30');
+      expect(page.refusal()).toBeUndefined();
+
+      // None can have been decided on the first day, when the questionnaire
+      // already asks a care worker its other questions.
+      const carer = open(
+        uk,
+        applicant(
+          person([
+            {
+              ...worker('2021-06-01', '2028-07-31'),
+              socCode: '6136',
+              salary: 38519,
+            },
+          ]),
+        ),
+      );
+      carer.move('2027-01-27');
+      expect(carer.refusal()).toBeUndefined();
+      carer.move('2027-01-28');
+      expect(carer.refusal()).toEqual([question, 'no', assumed]);
+    });
+
+    test.each([
+      ['no', false, 'LIKELY_ELIGIBLE'],
+      ['yes', true, 'LIKELY_NOT_ELIGIBLE'],
+      // Asked and left open there, the result says it is to be confirmed.
+      ['unknown', undefined, 'INSUFFICIENT_INFORMATION'],
+    ])(
+      'the answer in the questionnaire is brought along: %s',
+      (answer, refused, status) => {
+        const draft = answered(refused);
+        const page = open(uk, draft);
+        expect(page.refusal()).toEqual([question, answer, undefined]);
+        expect(page.compared()).toEqual(uk.run(draft, 'en'));
+        page.move('2028-08-01');
+        expect(page.refusal()).toEqual([question, answer, undefined]);
+        expect(law(page.compared()).status).toBe(status);
+      },
+    );
+
+    test('goes with the link, to the question in the questionnaire', () => {
+      const page = open(uk, main);
+      page.move('2028-08-01');
+      for (const answer of ['no', 'yes'] as const) {
+        page.refuse(answer);
+        const linked = page.draft();
+        expect(
+          readPageResult(uk, 'en', encodeDraft(uk, linked)).result,
+        ).toEqual(page.compared());
+        expect(
+          skilledWorkerFiveYearQuestions(
+            linked.timeline,
+            linked.simulationDate,
+            linked.screening,
+          ),
+        ).toMatchObject({
+          refused: true,
+          confirmed: { refused: answer === 'yes' },
+        });
+      }
+    });
   });
 
   describe('a partner whose date takes the principal as settled first', () => {
@@ -1470,7 +1568,9 @@ describe('United Kingdom: a result date after the last permission', () => {
       simulationDate: date,
       principal: person(principal, {
         ...family,
-        skilledWorkerFiveYear: refused,
+        ...(date > '2027-01-27' && {
+          skilledWorkerFiveYear: { date, refused: false },
+        }),
       }),
       principalScreening: screening,
       principalCompleted: true,
@@ -1515,6 +1615,44 @@ describe('United Kingdom: a result date after the last permission', () => {
       );
       page.tick(false);
       expect(law(page.compared()).status).not.toBe('LIKELY_ELIGIBLE');
+    });
+
+    test('is not taken as settled once refused, and a dependant is asked about the principal', () => {
+      // Together, on the principal's date.
+      const together = open(uk, {
+        ...expired,
+        timeline: person(
+          [{ ...joined('2028-07-31'), validFrom: '2023-08-01' }],
+          family,
+        ),
+      });
+      together.move('2028-08-01');
+      const asked = [
+        '主申请人：2027-01-27 当日或之后递交的 Skilled Worker 定居申请是否被拒过？',
+        'no',
+        t('whatif.refusalAssumed'),
+      ];
+      expect(together.refusal()).toEqual(asked);
+      expect(law(together.compared())).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate: '2028-08-01',
+      });
+
+      // Taken as settled, the principal was not refused either.
+      const page = open(uk, expired);
+      page.move(date);
+      expect(page.refusal()).toEqual(asked);
+      expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
+      page.refuse('yes');
+      expect(page.refusal()?.[1]).toBe('yes');
+      expect(page.hint()).not.toContain('定居');
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2033-07-04',
+      });
+      page.refuse('no');
+      expect(page.hint()).toContain('已在 2028-08-01 定居');
+      expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
     });
 
     test('is named for what it is when no permission has run out', () => {

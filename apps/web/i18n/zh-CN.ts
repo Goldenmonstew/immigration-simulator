@@ -586,8 +586,11 @@ export const zhCN = {
   'whatif.principalSettled': '当作主申请人已先定居',
   'whatif.principalSettledHint':
     '勾选时，现行法律一栏当作主申请人满足自己的条件，已在 {date} 定居，与结果页推算日期时的假设相同；不勾选，就按主申请人还没有定居算。',
-  'whatif.swRefusal':
-    '所选日期还缺一个答案，这一页不能填：{from} 当日或之后递交的 Skilled Worker 定居申请是否被拒过（随行家属看主申请人的申请）。没有这个答案，结果可能是“信息不足”。请返回结果，点「修改输入」，把模拟日期改成 {from} 之后、许可还没有到期的一天，问卷就会问到。',
+  'whatif.notRefused': '没有被拒过',
+  'whatif.refused': '被拒过',
+  'whatif.refusalUnknown': '不确定',
+  'whatif.refusalAssumed':
+    '这是假设：所选日期还没有到，问卷也没有问过这一题。结果页推算日期时也是这样假设的。',
   'whatif.reset': '重置',
   'whatif.back': '返回结果',
   'whatif.before': '之前',

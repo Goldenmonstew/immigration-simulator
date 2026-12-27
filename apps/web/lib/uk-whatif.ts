@@ -14,6 +14,8 @@ import {
   type Draft,
   draftReducer,
   neededAssumptions,
+  needsPrincipal,
+  skilledWorkerFiveYearQuestions,
   validDate,
   visibleIncomeYears,
 } from './questionnaire';
@@ -57,6 +59,41 @@ export interface WhatIf {
   noAbsences: boolean;
   /** One extra trip abroad to try out (playtest #1). */
   trip?: { from: string; to: string };
+  /**
+   * Whether a Skilled Worker settlement application under HC 791 was refused
+   * (SW 19.2(e)(i)), a dependant's principal's: the questionnaire's answer, or
+   * one given here. Unset, the questionnaire had no reason to ask.
+   */
+  refused?: 'no' | 'yes' | 'unknown';
+}
+
+/**
+ * Whose refusal the comparison turns on, if it does: whom the questionnaire
+ * asks about on that date, or a principal taken as settled first. Once
+ * refused, they are not (`ukWhatIf.principalSettles`).
+ */
+export function refusalAskedOf(
+  draft: Draft,
+  { refused }: Pick<WhatIf, 'refused'>,
+): 'timeline' | 'principal' | undefined {
+  const person = needsPrincipal(draft) ? 'principal' : 'timeline';
+  const timeline = draft[person];
+  if (!timeline) return undefined;
+  return skilledWorkerFiveYearQuestions(
+    timeline,
+    draft.simulationDate,
+    person === 'principal' ? draft.principalScreening : draft.screening,
+  )?.refused ||
+    (person === 'principal' && (timeline.takenAsSettledOn || refused === 'yes'))
+    ? person
+    : undefined;
+}
+
+function refusalEntered(draft: Draft): WhatIf['refused'] {
+  const person = draft[needsPrincipal(draft) ? 'principal' : 'timeline'];
+  const refused = person?.skilledWorkerFiveYear?.refused;
+  if (refused !== undefined) return refused ? 'yes' : 'no';
+  return refusalAskedOf(draft, {}) && 'unknown';
 }
 
 /** Both dates filled in, departure first: only then does the trip count. */
@@ -85,6 +122,7 @@ export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
     lifeInTheUk: draft.timeline.lifeInTheUk,
     noPublicFunds: false,
     noAbsences: false,
+    refused: refusalEntered(draft),
   };
   if (
     target?.focus === 'english' &&
@@ -196,7 +234,7 @@ export function applyWhatIf(
   const years = visibleIncomeYears(dated)
     .slice(0, whatIf.incomeYears)
     .map((row) => row.taxYear);
-  return {
+  const next: Draft = {
     ...dated,
     timeline: {
       ...dated.timeline,
@@ -219,5 +257,23 @@ export function applyWhatIf(
       dated.principal && {
         principal: { ...dated.principal, takenAsSettledOn: principalSettles },
       }),
+  };
+  const asked = refusalAskedOf(next, whatIf);
+  if (!asked) return next;
+  // Not asked before, on a later date none is assumed, as in projected dates.
+  const {
+    refused = whatIf.simulationDate > stored.simulationDate ? 'no' : 'unknown',
+  } = whatIf;
+  const person = next[asked]!;
+  return {
+    ...next,
+    [asked]: {
+      ...person,
+      skilledWorkerFiveYear: {
+        date: whatIf.simulationDate,
+        ...person.skilledWorkerFiveYear,
+        refused: refused === 'unknown' ? undefined : refused === 'yes',
+      },
+    },
   };
 }

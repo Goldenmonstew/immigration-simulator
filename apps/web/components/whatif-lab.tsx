@@ -357,17 +357,17 @@ function WhatIfLab<D extends CountryDraft, K>({
   if (date > first) {
     const others = { ...knobs, [dateKnob]: first };
     const unmoved = controls.apply(draft, others);
-    const { renewedCards = [], principalSettles } =
+    const result =
       // With the date alone moved, that is the result already shown.
       (JSON.stringify(others) !== JSON.stringify(start) &&
         !Object.keys(controls.validate(unmoved, others)).length &&
         readPageResult(country, locale, unmoved, 'preview').result) ||
       before;
-    passed = renewedCards.filter(
+    passed = (result.renewedCards ?? []).filter(
       ({ to, until }) => to < date && (!until || date <= until),
     );
-    if (principalSettles && principalSettles <= date)
-      settles = principalSettles;
+    const day = controls.principalSettles?.(result, knobs);
+    if (day && day <= date) settles = day;
   }
   const afterDraft =
     renewed && (passed.length || settles)

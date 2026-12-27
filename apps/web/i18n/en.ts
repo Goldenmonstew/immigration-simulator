@@ -622,8 +622,11 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.principalSettled': 'Treat the principal applicant as settled first',
   'whatif.principalSettledHint':
     'Ticked: the “Current law” column takes the principal applicant as having met their own requirements and settled on {date}, as the result page assumes when it works out dates. Unticked: worked out as if they have not settled yet.',
-  'whatif.swRefusal':
-    'One answer is missing for the date you chose, and it cannot be given on this page: whether a Skilled Worker settlement application made on or after {from} has been refused (for a dependant, the principal applicant’s application). Without it the result can be “Insufficient information”. Go back to the results, choose “Edit inputs” and set the simulation date to a day after {from} on which the permission is still valid. The questionnaire then asks this question.',
+  'whatif.notRefused': 'Not refused',
+  'whatif.refused': 'Refused',
+  'whatif.refusalUnknown': 'Not sure',
+  'whatif.refusalAssumed':
+    'This is assumed: the date you chose has not come yet, so the questionnaire has not asked. The result page assumes the same when it works out dates.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',

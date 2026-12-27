@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type {
   CountryCheck,
   CountryPathway,
+  CountryResult,
   RenewedCard,
 } from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
@@ -48,13 +49,16 @@ export interface CountryWhatIf<D, K> {
   dateKnob?: keyof K;
   // `renewed`: cards whose date has passed on the compared date, to answer as
   // the questionnaire would once they were renewed on time.
-  // `principalSettles`: take the principal as settled on that day (UK).
+  // `settles`: take the principal as settled on that day (UK).
   apply: (
     draft: D,
     knobs: K,
     renewed?: readonly RenewedCard[],
-    principalSettles?: string,
+    settles?: string,
   ) => D;
+  // The day the dates of a result take the principal as settled first, unless
+  // an answer given here rules that out (UK).
+  principalSettles?: (result: CountryResult, knobs: K) => string | undefined;
   // That a card's date has passed, in the words of the questionnaire.
   cardDatePassed?: TranslationKey;
   // What else to say of taking them as renewed.

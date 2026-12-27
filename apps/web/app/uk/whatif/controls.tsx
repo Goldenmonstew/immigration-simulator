@@ -12,7 +12,6 @@ import {
   type Draft,
   type Errors,
   needsPrincipal,
-  skilledWorkerFiveYearQuestions,
   validateStep,
   visibleIncomeYears,
   MAX_DATE,
@@ -24,6 +23,7 @@ import {
   focusForRule,
   initialWhatIf,
   applyWhatIf,
+  refusalAskedOf,
   tripDays,
   validTrip,
 } from '../../../lib/uk-whatif';
@@ -39,27 +39,6 @@ const maxIncome =
   earnedSettlement2026_11.values.earningsThreshold3Year.value * 2;
 const money = (amount: number) => `£${amount.toLocaleString('en-GB')}`;
 
-/** A refusal since HC 791 applies, asked for on that date and not answered. */
-function missesRefusal(draft: Draft) {
-  const principal =
-    needsPrincipal(draft) && !draft.principal?.takenAsSettledOn
-      ? draft.principal
-      : undefined;
-  return [
-    skilledWorkerFiveYearQuestions(
-      draft.timeline,
-      draft.simulationDate,
-      draft.screening,
-    ),
-    principal &&
-      skilledWorkerFiveYearQuestions(
-        principal,
-        draft.simulationDate,
-        draft.principalScreening,
-      ),
-  ].some((asked) => asked?.refused && asked.confirmed?.refused === undefined);
-}
-
 export function UkWhatIfControls({
   afterDraft,
   knobs: whatIf,
@@ -69,6 +48,13 @@ export function UkWhatIfControls({
   const { t, locale } = useTranslation();
   const p = punct(locale);
   const { simulationDate: dateError, earnings: incomeError } = errors;
+  const asked = refusalAskedOf(afterDraft, whatIf);
+  // Unset, the comparison has put in what it assumes.
+  const assumed =
+    asked &&
+    !whatIf.refused &&
+    afterDraft[asked]!.skilledWorkerFiveYear?.refused === false;
+  const refused = whatIf.refused ?? (assumed ? 'no' : 'unknown');
   return (
     <>
       <div className={styles.field}>
@@ -87,15 +73,35 @@ export function UkWhatIfControls({
             {t(dateError)}
           </p>
         )}
-        {missesRefusal(afterDraft) && (
-          <p className={styles.hint}>
-            {t('whatif.swRefusal').replaceAll(
+      </div>
+      {asked && (
+        <div className={styles.field}>
+          <label htmlFor="whatif-refused">
+            {asked === 'principal' && t('principal.prefix')}
+            {t('swFiveYear.refused').replace(
               '{from}',
               currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value,
             )}
-          </p>
-        )}
-      </div>
+          </label>
+          <select
+            id="whatif-refused"
+            value={refused}
+            aria-describedby={assumed ? 'whatif-refused-hint' : undefined}
+            onChange={(event) =>
+              update({ refused: event.target.value as WhatIf['refused'] })
+            }
+          >
+            <option value="no">{t('whatif.notRefused')}</option>
+            <option value="yes">{t('whatif.refused')}</option>
+            <option value="unknown">{t('whatif.refusalUnknown')}</option>
+          </select>
+          {assumed && (
+            <p id="whatif-refused-hint" className={styles.hint}>
+              {t('whatif.refusalAssumed')}
+            </p>
+          )}
+        </div>
+      )}
       <fieldset className={styles.income}>
         <legend>{t('whatif.income')}</legend>
         <label className={styles.checkbox}>
@@ -326,6 +332,9 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
   focusForRule,
   initial: initialWhatIf,
   apply: applyWhatIf,
+  // Once refused, the principal cannot settle after five years (SW 19.2(e)).
+  principalSettles: ({ principalSettles }, { refused }) =>
+    refused === 'yes' ? undefined : principalSettles,
   renewedNote: (draft) =>
     needsPrincipal(draft) ? 'whatif.renewedPrincipal' : undefined,
   validate(afterDraft, controls) {
