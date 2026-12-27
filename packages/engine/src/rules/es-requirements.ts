@@ -18,7 +18,7 @@ import {
 } from './es-residence';
 import type { Lang } from '../rule';
 import type { CefrLevel, Route } from '@uk-immigration/policy-data';
-import type { IsoDate, PersonTimeline } from '../types';
+import type { IsoDate, PersonTimeline, RuleResult } from '../types';
 
 // Mandatory requirements that apply to every Earned Settlement pathway
 // (SRC-001 p8–p9, p46 "All mandatory requirements apply to all settlement
@@ -376,19 +376,31 @@ function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
       sources,
     };
   }
-  if (month === fromMonth && meetsCefr(level, b1) && !meetsCefr(level, b2)) {
+  if (month === fromMonth) {
+    const enough = meetsCefr(level, b2);
+    const open = meetsCefr(level, b1) !== enough;
+    const status: RuleResult['status'] = open
+      ? 'UNKNOWN'
+      : enough
+        ? 'PASS'
+        : 'FAIL';
     return {
-      status: 'UNKNOWN' as const,
+      status,
       explanation: [
         L(`英语 ${level}。`, `English at ${level}.`),
         expected,
-        L(
-          `没有说是当月的哪一天，所以 ${date} 递交时 ${b1} 够不够还不能确定（PD-728）。`,
-          ` The day in that month has not been given, so whether ${b1} is enough on ${date} cannot be settled yet (PD-728).`,
-        ),
+        open
+          ? L(
+              `没有说是当月的哪一天，所以 ${date} 递交时 ${b1} 够不够还不能确定（PD-728）。`,
+              ` The day in that month has not been given, so whether ${b1} is enough on ${date} cannot be settled yet (PD-728).`,
+            )
+          : L(
+              `没有说是当月的哪一天；${date} 递交不管要 ${b1} 还是 ${b2}，${level} 都${enough ? '够' : '不够'}。`,
+              ` The day in that month has not been given; whether an application on ${date} needs ${b1} or ${b2}, ${level} is ${enough ? 'enough' : 'not enough'}.`,
+            ),
       ].join(''),
       sources,
-      pendingDetails: ['PD-728'],
+      ...(open && { pendingDetails: ['PD-728'] }),
     };
   }
   return meetsCefr(level, required)

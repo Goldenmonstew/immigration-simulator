@@ -176,6 +176,30 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     expect(text('2028-04-01')).toContain('要 CEFR B2');
   });
 
+  test('in March 2028 A2 is short of both levels and B2 enough for both', () => {
+    const at = (cefrLevel: 'A2' | 'B2', locale: 'zh-CN' | 'en') =>
+      assess('2028-03-15', {
+        timeline: person(bno, { english: { cefrLevel } }),
+        locale,
+      }).announced.rule('ES-ENGLISH-B2')!;
+    for (const [level, zh, en] of [
+      ['A2', '都不够', 'not enough'],
+      ['B2', '都够', 'enough'],
+    ] as const) {
+      const chinese = at(level, 'zh-CN').explanation;
+      const english = at(level, 'en').explanation;
+      expect(chinese).toContain(
+        `没有说是当月的哪一天；2028-03-15 递交不管要 B1 还是 B2，${level} ${zh}。`,
+      );
+      expect(chinese).not.toContain('定居时的 B2');
+      expect(english).toContain(
+        `whether an application on 2028-03-15 needs B1 or B2, ${level} is ${en}.`,
+      );
+      expect(figures(english)).toEqual(figures(chinese));
+      expect(at(level, 'en')).not.toHaveProperty('pendingDetails');
+    }
+  });
+
   // HK 60.2 takes the English requirement from Appendix English Language, whose
   // EL 4.1 meets it by nationality; no answer mentions that (PD-732).
   test.each([
