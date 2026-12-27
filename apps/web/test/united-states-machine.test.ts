@@ -1060,8 +1060,6 @@ test('structural barriers on the date block writing it back', () => {
   expect(
     blocked(spouse(), set('us-naturalization-spouse-validMarriage', 'no')),
   ).toEqual(['US-C13-MARITAL-UNION']);
-  // The spouse became a citizen in 2025: the three years are counted to the
-  // date, whatever was answered for the period before today.
   const notThroughout = set(
     'us-naturalization-spouse-spouseCitizenRequiredPeriod',
     'no',
@@ -1072,11 +1070,10 @@ test('structural barriers on the date block writing it back', () => {
     writeBack: false,
     blockedBy: ['US-C13-MARITAL-UNION'],
   });
+  // The three years of a citizen since 2025 still run today. A "no" for the
+  // period before today says just that and changes nothing.
   const recent = edit(spouse('2025-01-01'), notThroughout);
-  expect(
-    pathwayOf(recent).checks.find(({ id }) => id === 'US-C13-MARITAL-UNION')
-      ?.status,
-  ).toBe('NOT_MET');
+  expect(pathwayOf(recent)).toEqual(pathwayOf(spouse('2025-01-01')));
   expect(dateOf(recent, 'timeOnly')).toMatchObject({
     writeBack: true,
     blockedBy: [],

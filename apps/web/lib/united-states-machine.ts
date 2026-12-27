@@ -7,6 +7,7 @@ import type { CountryCheck, Locale, PilotStatus } from '@uk-immigration/engine';
 import {
   evaluateUnitedStatesFull,
   usParoleAdjustmentReturnAnswer,
+  usSpouseCitizenAnswer,
   type UsFullPathway,
   type UsFullPathwayId,
   type UsFullResult,
@@ -174,34 +175,21 @@ const blockers: Partial<Record<UsFullPathwayId, string[]>> = {
 };
 
 // The barriers on a date: the pathway assessed again with that assessment
-// date. Whether the spouse was a citizen throughout the statutory period is
-// answered for the period before the assessment date. When the date the
-// spouse became a citizen does not yet give the statutory years on that day
-// (US-TIME-SPOUSE-CITIZENSHIP unmet), a "no" says just that, so the engine
-// counts the years to the date instead. A "no" the date does not explain,
-// such as a spouse who lost citizenship, still stands.
-function blockersOn(
-  pathway: UsFullPathway,
-  draft: UsDraft,
-  date: string,
-  locale: Locale,
-) {
+// date. Whether the spouse was a citizen for the whole statutory period is
+// answered for the one before the original date, so it is read there.
+function blockersOn(draft: UsDraft, date: string, locale: Locale) {
   const ids = blockers[draft.pathway!];
   if (!ids) return [];
-  let onDate: UsDraft = { ...draft, simulationDate: date };
-  const spouse = draft.naturalization?.spouse;
-  const yearsRunning = pathway.checks.some(
-    (check) =>
-      check.id === 'US-TIME-SPOUSE-CITIZENSHIP' && check.status === 'NOT_MET',
-  );
-  if (draft.marriage?.spouseCitizenSince && yearsRunning && spouse) {
-    const answers = { ...spouse };
-    delete answers.spouseCitizenRequiredPeriod;
-    onDate = {
-      ...onDate,
-      naturalization: { ...draft.naturalization, spouse: answers },
+  const onDate: UsDraft = { ...draft, simulationDate: date };
+  const { naturalization } = draft;
+  if (naturalization?.spouse)
+    onDate.naturalization = {
+      ...naturalization,
+      spouse: {
+        ...naturalization.spouse,
+        spouseCitizenRequiredPeriod: usSpouseCitizenAnswer(draft),
+      },
     };
-  }
   const [checked] = evaluateUnitedStatesFull(
     unitedStatesRequest(onDate, locale),
   ).columns[0].pathways;
@@ -231,7 +219,7 @@ function datesOf(
         ]
       : [];
   const dated = (type: DateType, date: string, label: string): DateView => {
-    const blockedBy = blockersOn(pathway, draft, date, locale);
+    const blockedBy = blockersOn(draft, date, locale);
     return {
       type,
       date,

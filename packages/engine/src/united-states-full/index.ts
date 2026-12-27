@@ -21,7 +21,6 @@ import {
   humanitarianChecks,
 } from './admission';
 import {
-  all,
   checksFor,
   checkStatus,
   returnFromTrip,
@@ -45,6 +44,7 @@ import {
   partyQuestion,
   partySources,
   partyWait,
+  spouseWait,
 } from './naturalization';
 import { i485PendencyChecks } from './pendency';
 import {
@@ -80,6 +80,7 @@ export {
   usesUsHr1FilingOn,
 } from './fees';
 export { usesUsOfficialOrders };
+export { usSpouseCitizenAnswer } from './naturalization';
 export { isUsImmigrantPathway, usApplicationMethod } from './petition';
 
 const titles: Record<UsFullPathwayId, [string, string]> = {
@@ -1000,22 +1001,13 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
   }
   // Age, district residence and the years since the spouse became a citizen
   // are time requirements. With no date to assess them on they are only not
-  // met yet, and the timing is open already. The marital union lacks those
-  // years alone when no answer rules it out.
-  const union = request.naturalization?.spouse;
-  const unionBarred =
-    all(
-      union?.validMarriage,
-      reviewed(union?.livedTogetherRequiredPeriod),
-      union?.spouseCitizenRequiredPeriod,
-      union?.marriageAndCitizenshipThroughOath,
-    ) === false;
+  // met yet, and the timing is open already.
   const notYet = (item: UsFullCheck) =>
     naturalizing &&
     timing === 'UNKNOWN' &&
     (item.id === 'US-C01-AGE' ||
       item.id === 'US-C14-DISTRICT' ||
-      (item.id === 'US-C13-MARITAL-UNION' && !unionBarred)) &&
+      (item.id === 'US-C13-MARITAL-UNION' && !!spouseWait(request, receipt))) &&
     (item.filingStatus ?? item.status) === 'NOT_MET';
   const combine = (filing: boolean): PilotStatus => {
     if (timing === 'NOT_APPLICABLE') return timing;
