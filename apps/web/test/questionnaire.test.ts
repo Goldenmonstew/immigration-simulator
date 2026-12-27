@@ -467,6 +467,7 @@ test.each(['zh-CN', 'en'] as const)(
       expect(shown).toContain(
         locale === 'en' ? 'Convictions overseas' : '在境外被定罪的',
       );
+      expect(shown).not.toMatch(/SRC-|PD-/);
     }
     expect(bno).not.toContain(text['screening.ifBno']);
     expect(unknown).toContain(text['screening.ifBno']);

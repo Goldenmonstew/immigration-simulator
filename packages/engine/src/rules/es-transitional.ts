@@ -10,7 +10,12 @@ import { continuousRun, episodeOn, recordedEnd } from '../residence';
 import { defineRule, textFor } from '../rule';
 import type { ImmigrationEpisode, PersonTimeline } from '../types';
 import type { Lang } from '../rule';
-import { appliedBeforeAnswer } from './current-law/skilled-worker';
+import {
+  appliedBeforeAnswer,
+  appliedForBefore,
+  lateStartHint,
+  openGrants,
+} from './current-law/skilled-worker';
 import { gbp } from './es-contribution';
 import { esQualifyingResidence } from './es-residence';
 
@@ -23,6 +28,8 @@ const HC791_SW_21_2: SourceRef = {
   srcId: 'SRC-814',
   locator: 'APP SW11, SW 21.2, p16',
 };
+/** What `lateStartHint` rests on. */
+const SW_5_1: SourceRef = { srcId: 'SRC-004', locator: 'SW 5.1(c)' };
 
 const inList = (list: { socCode: string }[], soc: string | undefined) =>
   soc !== undefined && list.some((o) => o.socCode === soc);
@@ -83,11 +90,10 @@ function qualifyingPeriod(
 
 /**
  * SW 21.2(a): does the qualifying `period` include a grant applied for before
- * the cut-off? As CL-SW-FIVE-YEAR (review215-2 risk 4): a grant starting
- * before it was; a CoS assigned on or after it (SRC-004 SW 1.2(d)), or a
- * permission running up to the grant that itself started on or after it,
- * rules that out. `earliest` is the first grant in the period and
- * `missingCos` the first open grant without a CoS date.
+ * the cut-off? As CL-SW-FIVE-YEAR (review215-2 risk 4), from the dates of each
+ * grant, the questionnaire's answer, or that no other grant has started yet.
+ * `earliest` is the first grant in the period, `planned` whether it is still
+ * to start, and `missingCos` the first undecided grant without a CoS date.
  */
 function appliedBeforeCutoff(
   timeline: PersonTimeline,
@@ -95,40 +101,30 @@ function appliedBeforeCutoff(
   cutoff: string,
   date: string,
 ) {
-  const before = (e: ImmigrationEpisode) =>
-    episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom;
-  const applied = (e: ImmigrationEpisode) =>
-    e.validFrom < cutoff
-      ? true
-      : (e.sponsorshipCertificateDate !== undefined &&
-            e.sponsorshipCertificateDate >= cutoff) ||
-          (before(e) ?? '') >= cutoff
-        ? false
-        : undefined;
-  const results = period.map(applied);
+  const known = period.some((e) => appliedForBefore(timeline, e, cutoff));
+  const { open, planned, undecided, missingCos } = openGrants(
+    timeline,
+    period,
+    cutoff,
+  );
   const earliest = period[0];
   const cos = earliest.sponsorshipCertificateDate;
   // Where the dates leave it open, the questionnaire's answer for the same
   // filing and the same grants (review221-5 problem).
   const answer =
-    !results.includes(true) && results.includes(undefined)
+    !known && open.length
       ? appliedBeforeAnswer(timeline, date, period)
       : undefined;
   return {
-    applied: results.includes(true)
-      ? true
-      : results.includes(undefined)
-        ? answer
-        : false,
+    applied: known || (answer ?? (undecided.length ? undefined : false)),
     answered: answer !== undefined,
     earliest,
     from,
     windowed,
     cos: cos !== undefined && cos >= cutoff ? cos : undefined,
-    previous: before(earliest),
-    missingCos: period.find(
-      (e, i) => results[i] === undefined && !e.sponsorshipCertificateDate,
-    ),
+    planned: planned.includes(earliest),
+    previous: episodeOn(timeline, addDays(earliest.validFrom, -1))?.validFrom,
+    missingCos,
   };
 }
 
@@ -213,7 +209,13 @@ function periodFailure(
 /** SW 21.2(a): every grant in the period applied for from the cut-off. */
 function appliedFailure(
   L: Lang,
-  { earliest, cos, previous, answered }: ReturnType<typeof appliedBeforeCutoff>,
+  {
+    earliest,
+    cos,
+    planned,
+    previous,
+    answered,
+  }: ReturnType<typeof appliedBeforeCutoff>,
   scope: string,
   cutoff: string,
   care: boolean,
@@ -232,10 +234,15 @@ function appliedFailure(
             `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），${verdict}（SRC-814 SW 21.2(a)）。`,
             `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); ${verdict} (SRC-814 SW 21.2(a)).`,
           )
-        : L(
-            `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
-            `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; ${verdict} (SRC-814 SW 21.2(a)).`,
-          ),
+        : planned
+          ? L(
+              `${scope}自 ${start} 起，还没有开始，不算截止点 ${cutoff} 前申请的，${verdict}（SRC-814 SW 21.2(a)）。`,
+              `${scope} starts on ${start} and has not started yet, so it is not treated as applied for before the ${cutoff} cut-off; ${verdict} (SRC-814 SW 21.2(a)).`,
+            )
+          : L(
+              `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
+              `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; ${verdict} (SRC-814 SW 21.2(a)).`,
+            ),
     sources: [
       { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
       ...(cos ? [{ srcId: 'SRC-004', locator: 'SW 1.2(d)' }] : []),
@@ -372,6 +379,7 @@ export const esTransitionalCareWorker = defineRule(
           ...appliedFailure(L, facts, scope, cutoff, true),
           assumptions,
         };
+      const late = missingCos && lateStartHint(L, missingCos, cutoff);
       return {
         status: 'UNKNOWN',
         explanation:
@@ -379,8 +387,11 @@ export const esTransitionalCareWorker = defineRule(
             `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。HC 791 的 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
             `${scope} starts on ${start}, on or after the ${cutoff} cut-off. HC 791 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
           ) +
-          cosHint(L, missingCos) +
+          (late ?? cosHint(L, missingCos)) +
           socHint(L, true, period.missing),
+        ...(late && {
+          sources: [...esTransitionalCareWorker.meta.sources, SW_5_1],
+        }),
         assumptions,
       };
     }
@@ -651,6 +662,7 @@ export const esTransitionalHealthEducation = defineRule(
         ],
       };
     }
+    const late = missingCos && lateStartHint(L, missingCos, cutoff);
     return {
       status: 'UNKNOWN',
       explanation:
@@ -664,8 +676,11 @@ export const esTransitionalHealthEducation = defineRule(
               `Table 3a 职业的连续 Skilled Worker 许可自 ${inJob} 起，位于截止点 ${cutoff} 当日或之后。HC 791 的 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
               `Continuous Skilled Worker permission in Table 3a jobs starts on ${inJob}, on or after the ${cutoff} cut-off. HC 791 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
             )) +
-        cosHint(L, missingCos) +
+        (late ?? cosHint(L, missingCos)) +
         socHint(L, false, period.missing),
+      ...(late && {
+        sources: [...esTransitionalHealthEducation.meta.sources, SW_5_1],
+      }),
       assumptions,
     };
   },

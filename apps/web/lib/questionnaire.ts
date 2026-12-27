@@ -732,7 +732,7 @@ export function runSimulation(
     )?.route;
     const bno =
       !route || route === 'HONG_KONG_BNO'
-        ? `${locale === 'en' ? ' ' : ''}${route ? '' : t('screening.ifBno', locale)}${bnoCriminalityText((zh, en) => (locale === 'en' ? en : zh))}`
+        ? `${locale === 'en' ? ' ' : ''}${route ? '' : t('screening.ifBno', locale)}${bnoCriminalityText((zh, en) => (locale === 'en' ? en : zh), false)}`
         : '';
     // The screening does not collect details needed for CriminalEvent entries.
     return {
