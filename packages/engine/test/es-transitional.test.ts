@@ -6,7 +6,7 @@ import {
 } from '../src/rules/es-transitional';
 import type { ImmigrationEpisode } from '../src/types';
 import { runRule } from '../src/rule';
-import { run, timeline } from './helpers';
+import { figures, run, timeline } from './helpers';
 
 // Review215-1 (decision 4): Statement of Changes HC 791 (SRC-814 APP SW11,
 // SW 21.2, p16) states the Skilled Worker groups: care workers (SW 21.2(b)(i))
@@ -973,5 +973,97 @@ describe('review221-6 problem: the answer is read on the last grant’s expiry d
             },
           ).status,
         ).toBe(status);
+  });
+});
+
+describe('task 285: a trip still under way restarts the period after the permission has run out', () => {
+  // More than 180 days abroad in all: the period restarts on 2028-05-04.
+  const absences = [
+    { from: '2026-11-29', to: '2027-05-07' },
+    { from: '2027-10-27', to: '2028-05-03' },
+  ];
+  const assess = (
+    episodes: ImmigrationEpisode[],
+    locale: 'zh-CN' | 'en' = 'zh-CN',
+  ) =>
+    evaluate({
+      timeline: timeline({
+        episodes,
+        absences,
+        incomeYears: ['2024-25', '2025-26', '2026-27'].map((taxYear) => ({
+          taxYear,
+          earnings: 26000,
+        })),
+      }),
+      simulationDate: '2027-12-24',
+      locale,
+    }).byRuleSet['earned-settlement-2026-11']!;
+  const rule = (
+    group: 'CARE-WORKER' | 'HEALTH-EDUCATION',
+    ...args: Parameters<typeof assess>
+  ) => assess(...args).rules.find((r) => r.id === `ES-TRANSITIONAL-${group}`)!;
+  const ending = (validTo: string, extra: Partial<ImmigrationEpisode> = {}) =>
+    care('2024-06-20', { validTo, ...extra });
+
+  test('the permission on return decides: the old one if it lasts, else a later application', () => {
+    expect(rule('CARE-WORKER', [ending('2028-05-04')]).status).toBe('PASS');
+    const ended = rule('CARE-WORKER', [ending('2028-05-03')]);
+    expect(ended).toMatchObject({
+      status: 'FAIL',
+      explanation:
+        '离境使连续居留中断，5 年合格期要从 2028-05-04 重新起算，当前许可到 2028-05-03 已经到期，不在其中。合格期内须有在截止点 2025-05-12 前递交申请获批的许可（SRC-814 SW 21.2(a)），以后新申请的不算，不属过渡群体。',
+    });
+    expect(ended.sources).toContainEqual({
+      srcId: 'SRC-814',
+      locator: 'APP SW11, SW 21.2, p16',
+    });
+    const en = rule('CARE-WORKER', [ending('2028-05-03')], 'en');
+    expect(figures(en.explanation)).toEqual(figures(ended.explanation));
+  });
+
+  test('five years with the old permission in the new period, ten without it', () => {
+    expect(assess([ending('2028-05-04')])).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: '2033-05-04',
+      decidedBy: expect.arrayContaining(['ES-TRANSITIONAL-CARE-WORKER']),
+    });
+    expect(assess([ending('2028-05-03')])).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2038-05-04',
+    });
+  });
+
+  test('the same for Table 3a jobs and without a SOC code', () => {
+    const table3a = ending('2028-04-21', { socCode: '3213' });
+    expect(rule('HEALTH-EDUCATION', [table3a]).status).toBe('FAIL');
+    for (const group of ['CARE-WORKER', 'HEALTH-EDUCATION'] as const)
+      expect(
+        rule(group, [ending('2028-04-21', { socCode: undefined })]),
+      ).toMatchObject({
+        status: 'FAIL',
+        explanation: expect.stringContaining('2028-04-21 已经到期'),
+      });
+  });
+
+  test('a later permission already declared starts the period', () => {
+    const next = (extra: Partial<ImmigrationEpisode>) =>
+      rule('CARE-WORKER', [
+        ending('2028-04-21'),
+        care('2028-04-22', { validTo: '2031-04-21', ...extra }),
+      ]);
+    expect(next({})).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('内最早的许可自 2028-04-22 起'),
+    });
+    expect(next({ sponsorshipCertificateDate: '2027-11-01' })).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('CoS 于 2027-11-01 签发'),
+    });
+    expect(next({ route: 'STUDENT', socCode: undefined })).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('不是 Skilled Worker 主申请人许可'),
+    });
   });
 });

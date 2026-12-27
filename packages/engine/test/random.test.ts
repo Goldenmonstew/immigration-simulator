@@ -174,16 +174,25 @@ function generateRequest(seed: number): SimulationRequest {
         pick([-int(1, Math.min(duration - 1, 365)), 1, int(2, 730)]) * DAY_MS;
     }
     const absenceCount = int(0, 3);
+    const absences = Array.from({ length: absenceCount }, (_, index) => {
+      const from =
+        simulationMs -
+        ((absenceCount - index) * 3 * 365 - int(0, 365)) * DAY_MS;
+      return { from: iso(from), to: iso(from + int(0, 400) * DAY_MS) };
+    });
+    // Still abroad on the simulation date, perhaps until after the current
+    // permission has run out.
+    if (chance()) {
+      absences.push({
+        from: iso(simulationMs - int(0, 300) * DAY_MS),
+        to: iso(simulationMs + int(1, 300) * DAY_MS),
+      });
+    }
     return {
       dateOfBirth,
       nationality: pick(['IND', 'CHN', 'HKG', 'PAK', 'NGA', 'USA']),
       episodes,
-      absences: Array.from({ length: absenceCount }, (_, index) => {
-        const from =
-          simulationMs -
-          ((absenceCount - index) * 3 * 365 - int(0, 365)) * DAY_MS;
-        return { from: iso(from), to: iso(from + int(0, 400) * DAY_MS) };
-      }),
+      absences,
       incomeYears: taxYearsBefore(simulationDate, int(0, 7)).map((taxYear) => ({
         taxYear,
         earnings: optional(pick([0, int(1, 200000)])),

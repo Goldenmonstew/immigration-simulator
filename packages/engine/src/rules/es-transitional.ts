@@ -41,7 +41,9 @@ type Period = ReturnType<typeof qualifyingPeriod>;
  * the jobs of SW 21.2(b) (`job`; task 221, problem 3): `outside` is the first
  * permission in it that is not, `missing` the first Skilled Worker
  * permission without a SOC code. `windowed` when the cut leaves out earlier
- * permission.
+ * permission. A trip under way on `date` can restart the period after the
+ * current permission has run out (`expired`): the next one declared starts it
+ * then, and there is none in it if no other was declared (task 285).
  */
 function qualifyingPeriod(
   timeline: PersonTimeline,
@@ -54,10 +56,18 @@ function qualifyingPeriod(
   })!;
   const windowFrom = addYears(date, -YEARS);
   const from = start > windowFrom ? start : windowFrom;
-  const episodes = run.episodes.filter((e) => e.validTo >= from);
+  const lasting = (e: ImmigrationEpisode) => e.validTo >= from;
+  const held = run.episodes.filter(lasting);
+  const episodes = held.length
+    ? held
+    : timeline.episodes
+        .filter(lasting)
+        .sort((a, b) => (a.validFrom < b.validFrom ? -1 : 1))
+        .slice(0, 1);
   return {
     from,
     episodes,
+    expired: run.episodes.at(-1)!.validTo,
     windowed: episodes[0] !== run.episodes[0],
     outside: episodes.find(
       (e) =>
@@ -153,14 +163,36 @@ const notTransitional = (L: Lang, care: boolean) =>
     ? L('不属过渡群体', 'the transitional group does not apply')
     : L('不适用过渡安排', 'the transitional arrangement does not apply');
 
-/** Task 221 problem 3: permission in the period outside SW 21.2(b). */
-function outsideFailure(L: Lang, { from, outside }: Period, care: boolean) {
-  const e = outside!;
+/**
+ * Whatever the job and the application dates, the period can rule SW 21.2
+ * out: permission outside SW 21.2(b) in it (task 221 problem 3), or none that
+ * could have been applied for before the cut-off (task 285).
+ */
+function periodFailure(
+  L: Lang,
+  { from, episodes, expired, outside: e }: Period,
+  cutoff: string,
+  care: boolean,
+) {
+  const verdict = notTransitional(L, care);
+  const sources = [
+    { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
+    HC791_SW_21_2,
+  ];
+  if (!episodes.length)
+    return {
+      status: 'FAIL' as const,
+      explanation: L(
+        `离境使连续居留中断，${YEARS} 年合格期要从 ${from} 重新起算，当前许可到 ${expired} 已经到期，不在其中。合格期内须有在截止点 ${cutoff} 前递交申请获批的许可（SRC-814 SW 21.2(a)），以后新申请的不算，${verdict}。`,
+        `Time abroad breaks the continuous residence, so the ${YEARS}-year qualifying period restarts on ${from}, after the current permission has expired on ${expired}. The period must include permission granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)), which a later application cannot give, so ${verdict}.`,
+      ),
+      sources,
+    };
+  if (!e) return undefined;
   const scope = L(
     `${YEARS} 年合格期（${from} 起）`,
     `The ${YEARS}-year qualifying period (from ${from})`,
   );
-  const verdict = notTransitional(L, care);
   return {
     status: 'FAIL' as const,
     explanation: isSkilledWorkerMain(e)
@@ -172,10 +204,7 @@ function outsideFailure(L: Lang, { from, outside }: Period, care: boolean) {
           `${scope}含 ${e.validFrom} 起的许可，不是 Skilled Worker 主申请人许可；HC 791 的 SW 21.2 要求合格期全部为 Skilled Worker 许可，${verdict}。`,
           `${scope} includes permission from ${e.validFrom} not as a Skilled Worker main applicant; HC 791 SW 21.2 requires the whole period as a Skilled Worker, so ${verdict}.`,
         ),
-    sources: [
-      { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
-      HC791_SW_21_2,
-    ],
+    sources,
   };
 }
 
@@ -268,7 +297,8 @@ export const esTransitionalCareWorker = defineRule(
       // Task 221 risk 6: whatever the current job, the period can already
       // rule SW 21.2 out.
       const period = qualifyingPeriod(timeline, simulationDate, careOrHealth);
-      if (period.outside) return outsideFailure(L, period, true);
+      const failure = periodFailure(L, period, cutoff, true);
+      if (failure) return failure;
       const facts = appliedBeforeCutoff(
         timeline,
         period,
@@ -317,8 +347,8 @@ export const esTransitionalCareWorker = defineRule(
         `The cut-off is the Immigration White Paper publication date, ${cutoff} (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 ${CARE_CODES}), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.`,
       ),
     ];
-    if (period.outside)
-      return { ...outsideFailure(L, period, true), assumptions };
+    const failure = periodFailure(L, period, cutoff, true);
+    if (failure) return { ...failure, assumptions };
     const facts = appliedBeforeCutoff(timeline, period, cutoff, simulationDate);
     const { applied, earliest, from, windowed, missingCos } = facts;
     const start = earliest.validFrom;
@@ -466,7 +496,8 @@ export const esTransitionalHealthEducation = defineRule(
         // arriving before the cut-off (PD-650 closed), so the period can rule
         // the arrangement out whatever the current job.
         const period = qualifyingPeriod(timeline, simulationDate, table3a);
-        if (period.outside) return outsideFailure(L, period, false);
+        const failure = periodFailure(L, period, cutoff, false);
+        if (failure) return failure;
         const facts = appliedBeforeCutoff(
           timeline,
           period,
@@ -572,8 +603,8 @@ export const esTransitionalHealthEducation = defineRule(
         assumptions,
       };
     }
-    if (period.outside)
-      return { ...outsideFailure(L, period, false), assumptions };
+    const failure = periodFailure(L, period, cutoff, false);
+    if (failure) return { ...failure, assumptions };
     const facts = appliedBeforeCutoff(timeline, period, cutoff, simulationDate);
     const { applied, earliest, from, windowed, missingCos } = facts;
     const start = earliest.validFrom;
