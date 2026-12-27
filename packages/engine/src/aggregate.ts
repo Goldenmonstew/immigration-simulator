@@ -68,7 +68,9 @@ import {
   clSwGoingRate,
   clSwSalary,
   pendingOnJointDay,
+  principalAppliesOn,
   principalPeriodStart,
+  principalSettlesFirst,
   principalSkilledWorkerRoute,
   SALARY_RULES,
   fiveYearBasis,
@@ -806,6 +808,11 @@ interface FilingRoute {
   level: () => CefrLevel | undefined;
   /** The titles of its other requirements that are still unknown. */
   unconfirmed: string[];
+  /**
+   * The first day the principal can settle, where the two cannot apply
+   * together on `day` (SW 39.1(b)).
+   */
+  settlesFirst?: IsoDate;
 }
 
 const lacksLanguage = ({ language }: FilingRoute) =>
@@ -896,6 +903,7 @@ function otherRouteNote(
     ? routesFrom(exemptFrom).sort(
         (a, b) =>
           a.day.localeCompare(b.day) ||
+          Number(!!a.settlesFirst) - Number(!!b.settlesFirst) ||
           Number(!!a.unconfirmed.length) - Number(!!b.unconfirmed.length) ||
           Number(isSelected(b)) - Number(isSelected(a)),
       )
@@ -940,12 +948,31 @@ function otherRouteNote(
       )
       .join(L('，', ' and ')),
   );
+  const premise = first.settlesFirst
+    ? L(
+        `；前提是主申请人先按时定居（推算 ${first.settlesFirst} 起可以申请）`,
+        `, provided the principal applicant settles first, in time (they can apply from ${first.settlesFirst})`,
+      )
+    : '';
+  // What the principal has to confirm is in the premise, and what the result
+  // leaves open on the selected route is said there.
+  const toConfirm = first.unconfirmed.filter(
+    (title) =>
+      !first.settlesFirst &&
+      (!isSelected(first) || !selected.unconfirmed.includes(title)),
+  );
+  const confirm = toConfirm.length
+    ? L(
+        `；还要确认：${toConfirm.join('、')}`,
+        `. Still to confirm: ${toConfirm.join(', ')}`,
+      )
+    : '';
   if (first === aged && isSelected(first))
     return {
       routes: [],
       text: L(
-        `${lacking}。等到 ${first.day} 再递交的话，你已满 ${age} 岁，免英语和 Life in the UK。`,
-        `${lacking}. If you wait until ${first.day} to apply, you will be ${age} or over and exempt from English and Life in the UK.`,
+        `${lacking}。等到 ${first.day} 再递交的话，你已满 ${age} 岁，免英语和 Life in the UK${premise}${confirm}。`,
+        `${lacking}. If you wait until ${first.day} to apply, you will be ${age} or over and exempt from English and Life in the UK${premise}${confirm}.`,
       ),
     };
   const why =
@@ -968,59 +995,84 @@ function otherRouteNote(
               '没有英语要求，Life in the UK 已满足',
               'it has no English requirement, and you meet Life in the UK',
             );
-  const confirm = first.unconfirmed.length
-    ? L(
-        `；还要确认：${first.unconfirmed.join('、')}`,
-        `. Still to confirm: ${first.unconfirmed.join(', ')}`,
-      )
-    : '';
   return {
     routes: [first],
     text: L(
-      `${lacking}。另有一条路线：${first.name}，${first.day} 起可以递交，${why}${confirm}。`,
-      `${lacking}. You could instead apply under ${first.name} from ${first.day}: ${why}${confirm}.`,
+      `${lacking}。另有一条路线：${first.name}，${first.day} 起可以递交，${why}${premise}${confirm}。`,
+      `${lacking}. You could instead apply under ${first.name} from ${first.day}: ${why}${premise}${confirm}.`,
     ),
   };
 }
 
 /**
- * `ctx` on a later `date`. A last recorded permission that has run out by
- * then is renewed for as long as a projection from it can look ahead.
+ * A filing in a later tax year needs earnings for a year that had not ended on
+ * the date the answers are for (`from`). Like the permission, the last year
+ * asked for is carried forward (circumstances unchanged; review33a-5).
+ */
+function earningsAtFiling(
+  timeline: PersonTimeline,
+  from: IsoDate,
+  date: IsoDate,
+): PersonTimeline {
+  const [asked] = taxYearsBefore(from, 1);
+  const [needed] = taxYearsBefore(date, 1);
+  const last = timeline.incomeYears.find((i) => i.taxYear === asked);
+  return needed === asked ||
+    !last ||
+    timeline.incomeYears.some((i) => i.taxYear === needed)
+    ? timeline
+    : {
+        ...timeline,
+        incomeYears: [...timeline.incomeYears, { ...last, taxYear: needed }],
+      };
+}
+
+/**
+ * `ctx` on a later `date`, still projected from the date it is for. A last
+ * recorded permission that has run out by then is renewed for twice the
+ * longest period, which starts again after a long trip (as in a comparison,
+ * contracts §24). The principal can still apply on the route projected for
+ * them; a Skilled Worker principal is taken as settled on `settles`, before
+ * their window closes (contracts §23).
  */
 function contextOn(
   ctx: RuleContext,
-  ruleList: Rule[],
   date: IsoDate,
+  settles?: IsoDate,
 ): RuleContext {
-  const { timeline, principal, locale } = ctx;
-  const lapsed = timeline.episodes.every((e) => e.validTo < date);
-  const own = {
-    timeline: lapsed
+  const { principal } = ctx;
+  const on = (person: PersonTimeline) => {
+    const timeline = earningsAtFiling(person, ctx.simulationDate, date);
+    return timeline.episodes.every((e) => e.validTo < date)
       ? timelineAtFiling(
           timeline,
-          addYears(date, cl.values.longResidenceQualifyingYears.value),
+          addYears(date, 2 * cl.values.longResidenceQualifyingYears.value),
         )
-      : timeline,
-    simulationDate: date,
-    locale,
+      : timeline;
   };
-  if (!principal) return own;
-  const theirs = contextOn(
-    { ...ctx, timeline: principal.timeline, principal: undefined },
-    ruleList,
-    date,
-  );
+  const law = principal?.result.byRuleSet['current-law-2026-11'];
   return {
-    ...own,
-    principal: {
-      timeline: theirs.timeline,
-      result: {
-        ...principal.result,
-        byRuleSet: {
-          'current-law-2026-11': assessCurrentLaw(theirs, ruleList).assessment,
+    ...ctx,
+    timeline: on(ctx.timeline),
+    simulationDate: date,
+    projectedFrom: ctx.projectedFrom ?? ctx.simulationDate,
+    ...(principal && {
+      principal: {
+        timeline: {
+          ...on(principal.timeline),
+          ...(settles && { takenAsSettledOn: settles }),
+        },
+        result: {
+          ...principal.result,
+          byRuleSet: {
+            'current-law-2026-11':
+              law?.earliestDate && law.earliestDate < date
+                ? { ...law, earliestDate: date }
+                : law,
+          },
         },
       },
-    },
+    }),
   };
 }
 
@@ -1183,22 +1235,6 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   ];
   const pick = (...ids: string[]) =>
     ids.map((id) => rules.find((r) => r.id === id)!);
-  // A filing in a later tax year needs earnings for a year that had not
-  // ended on the simulation date. Like the permission, the last year asked
-  // for is carried forward (circumstances unchanged; review33a-5).
-  const earningsAtFiling = (timeline: PersonTimeline, date: IsoDate) => {
-    const [asked] = taxYearsBefore(ctx.simulationDate, 1);
-    const [needed] = taxYearsBefore(date, 1);
-    const last = timeline.incomeYears.find((i) => i.taxYear === asked);
-    return needed === asked ||
-      !last ||
-      timeline.incomeYears.some((i) => i.taxYear === needed)
-      ? timeline
-      : {
-          ...timeline,
-          incomeYears: [...timeline.incomeYears, { ...last, taxYear: needed }],
-        };
-  };
   const rulesAtFiling = (ids: RuleId[], date: IsoDate) => {
     const timeline = timelineAtFiling(ctx.timeline, date);
     const filing = {
@@ -1209,6 +1245,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         date === ctx.simulationDate || !timeline.familyMaintenance
           ? timeline
           : { ...timeline, familyMaintenance: undefined },
+        ctx.simulationDate,
         date,
       ),
     };
@@ -1675,6 +1712,12 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       unconfirmed: rules
         .filter((rule) => !isLanguage(rule) && rule.status === 'UNKNOWN')
         .map((rule) => rule.title),
+      settlesFirst:
+        rules.some((rule) => rule.id === 'CL-SW-PARTNER-5Y') &&
+        !principalAppliesOn(ctx, day)
+          ? (swPartnerResidence?.takenAsSettledOn ??
+            swPartnerResidence?.settlesOn)
+          : undefined,
     };
   };
   const routes = (list = filingCandidates) =>
@@ -1825,6 +1868,18 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       })
     : selectedRules;
   const route = projected && filingRoute(projected);
+  // The routes open on a later day. The principal of a Skilled Worker partner
+  // can have settled by then, on the day projected here (SW 39.1(b)).
+  const routesFrom = (from: IsoDate) =>
+    assessCurrentLaw(
+      contextOn(
+        ctx,
+        from,
+        swPartnerResidence?.takenAsSettledOn ??
+          (partner ? principalSettlesFirst(ctx, from)?.settlesOn : undefined),
+      ),
+      ruleList,
+    ).routes();
   const other =
     route && (onBno || route.language.some((r) => r.status !== 'PASS'))
       ? otherRouteNote(
@@ -1832,8 +1887,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
           route,
           routes(filingCandidates.filter((c) => c !== projected)),
           onBno,
-          (from) =>
-            assessCurrentLaw(contextOn(ctx, ruleList, from), ruleList).routes(),
+          routesFrom,
         )
       : undefined;
   // CL-ENGLISH shows the Hong Kong BN(O) level unless another route decided;

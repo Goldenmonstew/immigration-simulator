@@ -1428,12 +1428,393 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
         timeline: partner,
         principal: { ...principal, english: { cefrLevel: 'B2' }, ...extra },
       }).law.summary;
-    // The principal’s five-year window has closed too; settled, it is no
-    // longer needed.
-    expect(summary({})).toContain(wait('2033-06-03'));
+    // The principal’s five-year window has closed by then, so they are to
+    // have settled in it; already settled, there is nothing to add.
+    expect(summary({})).toContain(
+      wait('2033-04-17').replace(
+        /。$/,
+        '；前提是主申请人先按时定居（推算 2028-07-01 起可以申请）。',
+      ),
+    );
     expect(
       summary({ settled: { date: '2026-10-01', route: 'SKILLED_WORKER' } }),
     ).toContain(wait('2033-04-17'));
+  });
+
+  test('no day rests on a renewal granted by 2027-01-27 (contracts §24)', () => {
+    const summary = (
+      date: string,
+      validTo: string,
+      extra: Partial<PersonTimeline> = {},
+      recordedTo?: string,
+    ) =>
+      assess(date, {
+        timeline: person(
+          [
+            ep('SKILLED_WORKER', '2022-06-01', validTo, {
+              ...engineer,
+              recordedTo,
+            }),
+          ],
+          { dateOfBirth: '1964-03-01', ...extra },
+        ),
+      }).law.summary;
+    const note =
+      '按技术工作者（5 年），英语不够（要 B2）。另有一条路线：技术工作者（10 年），2032-05-04 起可以递交，那时你已满 65 岁，免英语和 Life in the UK。';
+    // Applications after five years until 2027-06-29 (SW 19.2(e)(ii)(1)).
+    expect(summary('2026-12-27', '2027-02-20')).toBe(note);
+    expect(summary('2026-12-27', '2027-01-20')).toBe(note);
+    // Nor in a comparison on a later day, with that permission as renewed.
+    const date = '2027-03-01';
+    expect(
+      summary(
+        date,
+        '2047-03-01',
+        { skilledWorkerFiveYear: { date, refused: false } },
+        '2027-01-20',
+      ),
+    ).toBe(note);
+  });
+
+  // A partner of the engineer, both on Skilled Worker (SW 39.1).
+  const partnerRole = { role: 'DEPENDANT', dependantOf: 'PARTNER' } as const;
+  const partner = (
+    dateOfBirth: string,
+    validFrom: string,
+    validTo: string,
+    extra: Partial<PersonTimeline> = {},
+    before: ImmigrationEpisode[] = [],
+  ) =>
+    person([...before, ep('SKILLED_WORKER', validFrom, validTo, partnerRole)], {
+      dateOfBirth,
+      ...extra,
+    });
+  const principal = (
+    validFrom: string,
+    validTo: string,
+    extra: Partial<PersonTimeline> = {},
+    job: Partial<ImmigrationEpisode> = engineer,
+  ) =>
+    person([ep('SKILLED_WORKER', validFrom, validTo, job)], {
+      dateOfBirth: '1980-01-01',
+      english: { cefrLevel: 'B2' },
+      ...extra,
+    });
+  const short = '按技术工作者，英语不够（要 B2）。';
+  const missing = '按技术工作者，英语还没有填（要 B2）。';
+  const settledFirst = (day: string, from: string) =>
+    wait(day).replace(
+      /。$/,
+      `；前提是主申请人先按时定居（推算 ${from} 起可以申请）。`,
+    );
+  test.each([
+    [
+      'the principal’s five-year window has closed',
+      '2026-12-27',
+      partner('1963-10-13', '2023-06-01', '2028-05-31'),
+      principal('2023-06-01', '2028-05-31'),
+      short + settledFirst('2028-10-13', '2028-06-01'),
+    ],
+    [
+      'nor does the principal rest on a renewal granted by 2027-01-27',
+      '2026-12-27',
+      partner('1963-10-13', '2023-06-01', '2027-01-20'),
+      principal('2023-06-01', '2027-01-20'),
+      short + settledFirst('2028-10-13', '2028-05-04'),
+    ],
+    [
+      'it is still open: they apply together',
+      '2026-12-27',
+      partner('1963-10-13', '2023-06-01', '2029-05-31'),
+      principal('2023-06-01', '2029-05-31'),
+      short + wait('2028-10-13'),
+    ],
+    [
+      'in a job without a window, with the same left to confirm',
+      '2026-12-27',
+      partner('1963-10-13', '2023-06-01', '2028-05-31'),
+      principal('2023-06-01', '2028-05-31', {}, doctor),
+      short + wait('2028-10-13'),
+    ],
+    [
+      'the principal can apply after ten years by then',
+      '2026-12-27',
+      partner('1967-08-15', '2023-06-01', '2028-05-31'),
+      principal('2022-06-01', '2027-05-31'),
+      short + wait('2032-08-15'),
+    ],
+    [
+      'only with a salary to confirm after ten years, not after five',
+      '2027-01-06',
+      partner('1966-08-15', '2022-06-01', '2028-04-13'),
+      principal('2017-12-31', '2028-04-13', {
+        absences: [{ from: '2023-05-03', to: '2023-11-21' }],
+      }),
+      short + settledFirst('2031-08-15', '2027-05-24'),
+    ],
+    [
+      'the principal’s own ten years have something to confirm',
+      '2027-02-10',
+      partner('1964-04-29', '2024-05-14', '2028-08-10', { english: undefined }),
+      principal(
+        '2018-04-03',
+        '2028-05-24',
+        {},
+        {
+          ...engineer,
+          salary: 49715,
+        },
+      ),
+      missing + wait('2029-04-29'),
+    ],
+    [
+      'and the partner holds permission again only after them',
+      '2027-02-10',
+      person(
+        [
+          ep('SKILLED_WORKER', '2022-06-01', '2027-12-31', partnerRole),
+          ep('SKILLED_WORKER', '2028-04-01', '2033-03-31', partnerRole),
+        ],
+        { dateOfBirth: '1968-06-15', english: undefined },
+      ),
+      principal(
+        '2018-04-03',
+        '2028-05-24',
+        {},
+        {
+          ...engineer,
+          salary: 49715,
+        },
+      ),
+      missing + wait('2033-06-15'),
+    ],
+    [
+      'English is asked of the principal only by then',
+      '2027-01-27',
+      partner('1962-07-29', '2022-03-04', '2027-03-03', {
+        lifeInTheUk: undefined,
+      }),
+      person(
+        [
+          ep('SKILLED_WORKER', '2021-06-01', '2026-05-31', engineer),
+          ep('SKILLED_WORKER', '2026-06-01', '2029-06-08', engineer),
+        ],
+        { dateOfBirth: '1980-01-01', english: undefined },
+      ),
+      '按技术工作者，Life in the UK 还没有填。' +
+        settledFirst('2027-07-29', '2027-01-27'),
+    ],
+    [
+      'the principal can only settle after the birthday',
+      '2028-04-10',
+      person(
+        [
+          ep('SKILLED_WORKER', '2019-08-06', '2024-08-05', partnerRole),
+          ep('SKILLED_WORKER', '2024-08-06', '2028-11-06', partnerRole),
+        ],
+        {
+          dateOfBirth: '1965-07-08',
+          english: undefined,
+          absences: [{ from: '2029-09-27', to: '2030-03-29' }],
+        },
+      ),
+      principal('2023-09-07', '2028-11-06', {
+        absences: [{ from: '2027-09-03', to: '2028-03-28' }],
+      }),
+      '按长居，英语还没有填（要 B2）。另有一条路线：技术工作者，2035-03-01 起可以递交，那时你已满 65 岁，免英语和 Life in the UK；前提是主申请人先按时定居（推算 2033-02-28 起可以申请）。',
+    ],
+    [
+      'together, where whether the principal was refused is not answered',
+      '2028-01-10',
+      partner('1963-10-13', '2023-06-01', '2029-05-31', { english: undefined }),
+      principal('2023-06-01', '2029-05-31'),
+      missing + wait('2028-10-13'),
+    ],
+    [
+      'settled first, where that is not answered',
+      '2028-01-10',
+      partner('1963-10-13', '2023-06-01', '2028-05-31', { english: undefined }),
+      principal('2023-06-01', '2028-05-31'),
+      missing + settledFirst('2028-10-13', '2028-06-01'),
+    ],
+    [
+      'Long Residence is open the same day and needs no one to settle',
+      '2027-01-20',
+      partner(
+        '1965-12-06',
+        '2023-02-07',
+        '2027-01-25',
+        { english: undefined },
+        [ep('STUDENT', '2020-01-19', '2023-02-06')],
+      ),
+      principal('2023-02-07', '2027-01-25'),
+      `${missing}另有一条路线：长居，2030-12-06 起可以递交，那时你已满 65 岁，免英语和 Life in the UK。`,
+    ],
+  ] as [string, string, PersonTimeline, PersonTimeline, string][])(
+    'a partner at 65: %s',
+    (_, date, timeline, by, note) => {
+      expect(assess(date, { timeline, principal: by }).law.summary).toBe(note);
+    },
+  );
+
+  test('a refusal answered for a later date is not read before 2027-01-27', () => {
+    // As in the result itself: none can have been refused yet.
+    const skilledWorkerFiveYear = { date: '2027-03-01', refused: true };
+    const summary = (timeline: PersonTimeline, principal?: PersonTimeline) =>
+      assess('2026-12-27', { timeline, principal }).law.summary;
+    expect(
+      summary({ ...worker('1963-07-29', engineer), skilledWorkerFiveYear }),
+    ).toContain(wait('2028-07-29'));
+    expect(
+      summary(
+        partner('1963-10-13', '2023-06-01', '2028-05-31'),
+        principal('2023-06-01', '2028-05-31', { skilledWorkerFiveYear }),
+      ),
+    ).toBe(short + settledFirst('2028-10-13', '2028-06-01'));
+  });
+
+  test('other dependants at 65 keep the principal’s route, whatever they have not answered', () => {
+    const talent = (extra: Partial<ImmigrationEpisode>) =>
+      ep('GLOBAL_TALENT', '2024-06-14', '2029-06-13', extra);
+    const summary = (
+      of: Partial<PersonTimeline>,
+      absences: PersonTimeline['absences'] = [],
+    ) =>
+      assess('2026-12-27', {
+        timeline: person([talent(partnerRole)], {
+          dateOfBirth: '1965-06-03',
+          english: undefined,
+          absences,
+        }),
+        principal: person([talent({ globalTalentEndorsement: 'PRIZE' })], of),
+      }).law.summary;
+    const note = `按全球人才，英语还没有填（要 B2）。${wait('2030-06-03')}`;
+    expect(summary({ english: { cefrLevel: 'B2' } })).toBe(note);
+    expect(summary({ english: undefined })).toBe(note);
+    // The day itself is checked, not only the one they had together before.
+    expect(
+      summary({ english: { cefrLevel: 'B2' } }, [
+        { from: '2029-09-01', to: '2030-04-01' },
+      ]),
+    ).toContain(wait('2035-03-04'));
+  });
+
+  test('the engine gives a partner the same day, with the principal settled as the note says', () => {
+    const renewed = (person: PersonTimeline): PersonTimeline => ({
+      ...person,
+      episodes: [
+        ...person.episodes,
+        {
+          ...person.episodes[0],
+          validFrom: '2028-06-01',
+          validTo: '2033-05-31',
+        },
+      ],
+    });
+    const on = (date: string, settled?: PersonTimeline['settled']) =>
+      assess(date, {
+        timeline: renewed(partner('1963-10-13', '2023-06-01', '2028-05-31')),
+        principal: {
+          ...renewed(principal('2023-06-01', '2028-05-31')),
+          settled,
+        },
+      }).law.outcome;
+    const settled = { date: '2028-06-01', route: 'SKILLED_WORKER' } as const;
+    expect(on('2028-10-12', settled)).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(on('2028-10-13', settled)).toBe('LIKELY_ELIGIBLE');
+    expect(on('2028-10-13')).toBe('LIKELY_NOT_ELIGIBLE');
+    // The premise in English.
+    expect(
+      assess('2026-12-27', {
+        timeline: partner('1963-10-13', '2023-06-01', '2028-05-31'),
+        principal: principal('2023-06-01', '2028-05-31'),
+        locale: 'en',
+      }).law.summary,
+    ).toBe(
+      'Under Skilled Worker, your English is below the B2 needed. If you wait until 2028-10-13 to apply, you will be 65 or over and exempt from English and Life in the UK, provided the principal applicant settles first, in time (they can apply from 2028-06-01).',
+    );
+  });
+
+  test('a comparison that takes the principal as settled keeps that day', () => {
+    // Within the principal’s window, and the partner’s own five years are
+    // complete on 2030-02-01.
+    const { law } = assess('2028-06-10', {
+      timeline: partner('1966-08-15', '2025-02-01', '2048-06-10', {
+        english: undefined,
+      }),
+      principal: principal('2023-06-01', '2048-06-10', {
+        takenAsSettledOn: '2028-06-01',
+        skilledWorkerFiveYear: { date: '2028-06-10', refused: false },
+        episodes: [
+          ep('SKILLED_WORKER', '2023-06-01', '2048-06-10', {
+            ...engineer,
+            recordedTo: '2028-05-31',
+          }),
+        ],
+      }),
+    });
+    expect(law.earliestDate).toBe('2030-01-04');
+    expect(law.summary).toContain(
+      missing + settledFirst('2031-08-15', '2028-06-01'),
+    );
+  });
+
+  test('what else has to be confirmed by that day is told', () => {
+    // Whether a period in both Table 3 and Table 3a jobs has a last day to
+    // apply is not settled (PD-654); on the first day it does not matter.
+    expect(
+      assess('2026-12-30', {
+        timeline: person(
+          [
+            ep('SKILLED_WORKER', '2022-06-14', '2026-01-16', doctor),
+            ep('SKILLED_WORKER', '2026-01-17', '2027-03-10', {
+              socCode: '3213',
+              salary: 37316,
+            }),
+          ],
+          {
+            dateOfBirth: '1965-01-06',
+            english: { cefrLevel: 'B2' },
+            lifeInTheUk: undefined,
+          },
+        ),
+      }).law.summary,
+    ).toBe(
+      '按技术工作者（5 年），Life in the UK 还没有填。等到 2030-01-06 再递交的话，你已满 65 岁，免英语和 Life in the UK；还要确认：Skilled Worker 5 年定居的一次性申请机会（HC 791）。',
+    );
+    // Not the earnings of the last tax year, taken as unchanged.
+    expect(
+      assess('2026-12-27', {
+        timeline: person(
+          [
+            ep('FAMILY_PARTNER_OR_PARENT', '2023-03-31', '2027-07-01', {
+              familyPermission: 'PARTNER_FIVE_YEAR',
+            }),
+          ],
+          { dateOfBirth: '1965-04-01' },
+        ),
+      }).law.summary,
+    ).toBe(`按家庭伴侣或父母，英语不够（要 B2）。${wait('2030-04-01')}`);
+  });
+
+  test('a period that starts again after 65 is not cut short by the renewal', () => {
+    expect(
+      assess('2027-01-12', {
+        timeline: person(
+          [
+            ep('SKILLED_WORKER', '2022-03-27', '2027-01-14', {
+              socCode: '3213',
+              salary: 37200,
+            }),
+          ],
+          {
+            dateOfBirth: '1965-06-04',
+            lifeInTheUk: undefined,
+            absences: [{ from: '2029-10-27', to: '2030-06-25' }],
+          },
+        ),
+      }).law.summary,
+    ).toContain('长居，2040-05-28 起可以递交');
   });
 });
 

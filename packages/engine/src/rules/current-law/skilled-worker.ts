@@ -2355,6 +2355,10 @@ function oneOffDeadlines(
   };
 }
 
+/** The date the result is for; a filing after it is projected (contracts §24). */
+const askedOn = ({ projectedFrom, simulationDate }: RuleContext) =>
+  projectedFrom ?? simulationDate;
+
 /**
  * The SW 19.2(e) facts for the 5-year filing seen from `ctx` (on Skilled
  * Worker, under HC 791). The refusal answer is read only where it can
@@ -2393,7 +2397,7 @@ function oneOffFacts(ctx: RuleContext, certain?: boolean) {
     mixedOpen: basis.mixedOpen,
     // Late on the first reading only (PD-662).
     readingsDiffer: lateFirst && !late,
-    readsRefusal: ctx.simulationDate > REFORM_FROM && !exempt && !late,
+    readsRefusal: askedOn(ctx) > REFORM_FROM && !exempt && !late,
   };
 }
 
@@ -2933,7 +2937,7 @@ function searchFiling(
   // review221-7).
   const refused =
     ctx.timeline.skilledWorkerFiveYear?.refused === true &&
-    ctx.simulationDate > REFORM_FROM;
+    askedOn(ctx) > REFORM_FROM;
   while (residence?.applicationDate) {
     const date = residence.applicationDate;
     const filing = {
@@ -2956,7 +2960,7 @@ function searchFiling(
           filing,
           residence,
           refused,
-          date > ctx.simulationDate,
+          date > askedOn(ctx),
         )
       )
     )
@@ -2979,6 +2983,14 @@ export const pendingOnJointDay = (joint?: {
   applicationDate?: IsoDate;
   principal?: { requirements?: RuleOutcome[] };
 }) => joint?.principal?.requirements?.filter((r) => r.status !== 'PASS') ?? [];
+
+/** P's own context on the date of `ctx`. */
+const principalOf = (ctx: RuleContext): RuleContext => ({
+  timeline: ctx.principal!.timeline,
+  simulationDate: ctx.simulationDate,
+  projectedFrom: ctx.projectedFrom,
+  locale: ctx.locale,
+});
 
 const pendingJoint = (
   L: Lang,
@@ -3078,6 +3090,7 @@ function takenAsSettled(ctx: RuleContext) {
   const principal = {
     timeline: timelineAtFiling(ctx.principal!.timeline, date),
     simulationDate: date,
+    projectedFrom: ctx.projectedFrom,
     locale: ctx.locale,
   };
   const requirements = skilledWorkerFiling(principal, date)?.requirements;
@@ -3087,7 +3100,9 @@ function takenAsSettled(ctx: RuleContext) {
     date,
     open: [
       ...requirements,
-      ...(underEarnedSettlementRules(date)
+      // A look ahead takes a day in the window and leaves a refusal to P's own
+      // result, as a joint day does.
+      ...(underEarnedSettlementRules(date) && !ctx.projectedFrom
         ? [runRule(clSwOneOff, principal)]
         : []),
     ].filter((r) => r.status !== 'PASS'),
@@ -3203,23 +3218,12 @@ export function skilledWorkerPartnerResidence(
       : own;
   }
   const joint = jointApplication(principalDate!, ownFrom, (notBefore) =>
-    skilledWorkerFiling(
-      {
-        timeline: ctx.principal!.timeline,
-        simulationDate,
-        locale: ctx.locale,
-      },
-      notBefore,
-      route.years,
-    ),
+    skilledWorkerFiling(principalOf(ctx), notBefore, route.years),
   );
   if (joint || route.years !== FIVE) return joint;
   // HC 791: P's 5-year filing must fall within the SW 19.2(e) window, so a
-  // later joint day may not exist. P then settles first and the partner,
-  // holding partner permission at the time, applies under SW 39.1(b)
-  // (review215-1, decision 5). P may apply on any day from the earliest
-  // filing to the window's deadline, so partner permission held on any of
-  // those days will do (review215-2 risk 3).
+  // later joint day may not exist. P then settles first and the partner
+  // applies under SW 39.1(b) (review215-1, decision 5).
   const own = ownFrom();
   if (
     !own?.applicationDate ||
@@ -3227,46 +3231,76 @@ export function skilledWorkerPartnerResidence(
     own.applicationDate <= principalDate!
   )
     return undefined;
-  const principalTimeline = ctx.principal!.timeline;
+  const first = principalSettlesFirst(ctx, own.applicationDate, counts);
+  return first && { ...own, ...first };
+}
+
+/**
+ * Whether P, taken as settled in `ctx`, could as well apply on `date` with
+ * the partner (SW 39.1(a)), with nothing more to confirm than before.
+ */
+export function principalAppliesOn(ctx: RuleContext, date: IsoDate) {
+  const open = settledPrincipal(ctx)?.open?.map((r) => r.id) ?? [];
+  return [FIVE, TEN].some((years) => {
+    const filing = skilledWorkerFiling(principalOf(ctx), date, years);
+    return (
+      filing?.applicationDate === date &&
+      filing.requirements?.every(
+        (r) => r.status === 'PASS' || open.includes(r.id),
+      )
+    );
+  });
+}
+
+/**
+ * SW 39.1(b): P, not settled yet, settles after 5 years while the partner
+ * holds permission as their partner, before the partner applies on `by`. P may
+ * apply on any day from the earliest filing to the window's deadline, so
+ * partner permission held on any of those days will do (review215-2 risk 3).
+ */
+export function principalSettlesFirst(
+  ctx: RuleContext,
+  by: IsoDate,
+  counts = isSkilledWorkerPartner,
+) {
+  const principalDate = principalApplicationDate(ctx, 'CL-SW-RESIDENCE-5Y');
+  if (!principalDate) return undefined;
   // SW 19.2(e) binds P only for a 5-year filing under HC 791 that is not
   // SW 21.3: a filing before the HC 791 date, or a period entirely in
   // Table 3 jobs, has no window to cut the check short (review215-3
   // decision 4).
-  const facts = oneOffFacts(
-    { timeline: principalTimeline, simulationDate, locale: ctx.locale },
-    true,
-  );
-  const bound = underEarnedSettlementRules(principalDate!) && !facts.exempt;
+  const facts = oneOffFacts(principalOf(ctx), true);
+  const bound = underEarnedSettlementRules(principalDate) && !facts.exempt;
   const until = (deadline?: IsoDate) =>
     !bound
       ? undefined
-      : deadline && deadline > principalDate!
+      : deadline && deadline > principalDate
         ? deadline
-        : principalDate!;
+        : principalDate;
   // P may apply up to the later deadline where the readings of "completes
   // the 5-year qualifying period" differ (PD-662; review221-4 risk 2).
   const first = until(facts.deadline?.date);
   const wider = until(facts.occupation?.date);
   // The partner's last grant is assumed renewed up to their own filing, as
   // the dates above assume (task 221, risk 1).
-  const renewed = timelineAtFiling(timeline, own.applicationDate);
+  const renewed = timelineAtFiling(ctx.timeline, by);
   const heldOn = (last?: IsoDate) =>
     renewed.episodes
       .filter(
         (e) =>
           counts(e) &&
-          e.validTo >= principalDate! &&
+          e.validTo >= principalDate &&
           (last === undefined || e.validFrom <= last),
       )
-      .map((e) => (e.validFrom > principalDate! ? e.validFrom : principalDate!))
+      .map((e) => (e.validFrom > principalDate ? e.validFrom : principalDate))
       .sort()
       .at(0);
   const settles = { principalSettles: principalDate, principalWindow: bound };
   const settlesOn = heldOn(first);
-  if (settlesOn) return { ...own, ...settles, settlesOn };
+  if (settlesOn) return { ...settles, settlesOn };
   const later = wider && wider > first! ? heldOn(wider) : undefined;
   return later
-    ? { ...own, ...settles, settlesOn: later, principalWider: wider }
+    ? { ...settles, settlesOn: later, principalWider: wider }
     : undefined;
 }
 
@@ -3501,16 +3535,11 @@ export function skilledWorkerChildFiling(ctx: RuleContext) {
   const route = principalSkilledWorkerRoute(ctx);
   const due = principalApplicationDate(ctx, route.residence);
   if (!due) return undefined;
-  const { timeline, simulationDate, locale } = ctx;
   return jointApplication(
     due,
-    (notBefore) => childFiling(timeline, notBefore, 'SKILLED_WORKER'),
+    (notBefore) => childFiling(ctx.timeline, notBefore, 'SKILLED_WORKER'),
     (notBefore) =>
-      skilledWorkerFiling(
-        { timeline: ctx.principal!.timeline, simulationDate, locale },
-        notBefore,
-        route.years,
-      ),
+      skilledWorkerFiling(principalOf(ctx), notBefore, route.years),
   );
 }
 

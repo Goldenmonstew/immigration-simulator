@@ -431,6 +431,11 @@ export interface RuleMeta {
 export interface RuleContext {
   timeline: PersonTimeline;
   simulationDate: IsoDate;
+  /**
+   * Only where a result looks ahead to `simulationDate` (contracts §23): the
+   * date it was asked for. Everything seen from there is projected (§24).
+   */
+  projectedFrom?: IsoDate;
   /** Dependants only: the principal's timeline and result on the same date. */
   principal?: { timeline: PersonTimeline; result: SimulationResult };
   /** From SimulationRequest.locale. Missing = 'zh-CN'. */
