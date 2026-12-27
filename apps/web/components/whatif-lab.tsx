@@ -417,7 +417,7 @@ function WhatIfLab<D extends CountryDraft, K>({
                   ? t(
                       passed.length > 1
                         ? 'whatif.cardDatesPassed'
-                        : 'whatif.cardDatePassed',
+                        : (controls.cardDatePassed ?? 'whatif.cardDatePassed'),
                     ).replace('{date}', passed.map(({ to }) => to).join(p.list))
                   : t('whatif.principalFirst')}
               </p>

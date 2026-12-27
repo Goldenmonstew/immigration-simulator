@@ -29,6 +29,8 @@ export const zhCN = {
   'jp.whatif.prIncome': '申请人年收入（日元）',
   'jp.whatif.prHousehold': '入管已确认世带收入符合要求',
   'jp.whatif.natLivelihood': '已确认帰化生计条件',
+  'jp.whatif.stayDatePassed':
+    '所选日期晚于问卷里填写的在留期限届满日（{date}）。',
   'jp.whatif.noTrips': '假设在留期间没有出境记录',
   'jp.whatif.return.ordinary': '使用普通再入国許可的返日日期',
   'jp.whatif.return.deemed': '使用みなし再入国許可的返日日期',
@@ -99,6 +101,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'jp.whatif.prHousehold':
     'Immigration has confirmed that household income meets the requirement',
   'jp.whatif.natLivelihood': 'Means of support confirmed for naturalisation',
+  'jp.whatif.stayDatePassed':
+    'The date you chose is after the end of the period of stay you entered ({date}).',
   'jp.whatif.noTrips': 'Assume no trips abroad during residence',
   'jp.whatif.return.ordinary': 'Return date using an ordinary re-entry permit',
   'jp.whatif.return.deemed': 'Return date using deemed re-entry',

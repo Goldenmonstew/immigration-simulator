@@ -1108,8 +1108,9 @@ describe('Japan: a result date after the end of the status held', () => {
     expect(page.box()).toBeUndefined();
     page.move(date);
     expect(page.box()?.checked).toBe(true);
+    // In the words of that questionnaire.
     expect(page.text()).toBe(
-      '所选日期晚于问卷里最后一份许可或签证的到期日（2028-01-31）。',
+      '所选日期晚于问卷里填写的在留期限届满日（2028-01-31）。',
     );
     expect(read(page.compared())).toEqual(['MET', 'UNKNOWN']);
     page.tick(false);
@@ -1648,6 +1649,14 @@ describe('United Kingdom: a result date after the last permission', () => {
     expect(main.box()?.checked).toBe(true);
     expect(main.hint()).not.toContain(note);
   });
+});
+
+test('Malaysia: the box calls the card a pass, as the questionnaire does', () => {
+  const page = open(my, malaysia);
+  page.move('2029-03-01');
+  expect(page.text()).toBe(
+    '所选日期晚于问卷里最后一段准证的到期日（2028-01-31）。',
+  );
 });
 
 test('a renewed Malaysian pass changes only the conditions on the pass', () => {

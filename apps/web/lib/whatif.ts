@@ -55,6 +55,8 @@ export interface CountryWhatIf<D, K> {
     renewed?: readonly RenewedCard[],
     principalSettles?: string,
   ) => D;
+  // That a card's date has passed, in the words of the questionnaire.
+  cardDatePassed?: TranslationKey;
   // What else to say of taking them as renewed.
   renewedNote?: (draft: D) => TranslationKey | undefined;
   validate: (afterDraft: D, knobs: K) => Record<string, TranslationKey>;

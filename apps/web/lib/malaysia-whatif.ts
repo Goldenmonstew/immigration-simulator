@@ -74,6 +74,7 @@ export const malaysiaWhatIf: CountryWhatIf<MalaysiaDraft, MalaysiaWhatIf> = {
   focusControls: malaysiaFocusControls,
   focusForRule: (id) => focusByCondition[id],
   initial,
+  cardDatePassed: 'my.whatif.passDatePassed',
   // Each control replaces its answer only after it is changed, so an
   // untouched comparison keeps the questionnaire's own answers. None changes
   // the routes, the relationship or the person assessed.

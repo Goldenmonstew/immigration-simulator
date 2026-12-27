@@ -76,6 +76,7 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
       ? returnFocusByPath[pathwayId]
       : focusByCondition[id],
   dateKnob: 'applicationDate',
+  cardDatePassed: 'jp.whatif.stayDatePassed',
   initial(stored) {
     const draft = activeJapanAnswers(stored);
     const pr = draft.permanentResidence.evidence;
