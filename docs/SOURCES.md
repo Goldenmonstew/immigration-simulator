@@ -780,6 +780,10 @@ BOE 的 XML，取后来修改、更正、延长或转化它的文件编号；`<p
 - **settlement**：SW 21.1（连续 5 年）、SW 21.2（可计入路线）、SW 22.1（Appendix Continuous Residence）、SW 22A.1–22A.2（2027-03-26 起 B2，HC 1691 插入）、SW 23.1（Appendix KOL UK）、SW 24.3 表 row A（£41,700 + Table 1/1a going rate；rows B–E 为 £33,400 / £31,300 / £25,000 等例外）、SW 24.4（薪资计算与缺勤）。
 - **dependent partner / child settlement**：SW 38.1–SW 38.2（suitability）；SW 39.1（P 同时作为 Skilled Worker 获批定居，或已定居 / 入籍且当时持 Skilled Worker 许可）、SW 39.2–SW 39.4（最近一次许可为 P 的 dependant、Appendix Relationship with Partner、子女的关系要求在 Appendix Children）；SW 40.1、SW 41.1–SW 41.2 已 DELETED，子女的照护与年龄 / 独立生活要求改由 SW 41A.1 引用 Appendix Children；SW 42.1（伴侣连续 5 年持 P 的 dependent partner 许可，无薪资要求）；SW 43.1（Appendix Continuous Residence）；SW 44.1（2027-03-26 前 B1、此后 B2，除非豁免）、SW 44.2；SW 45.1（18 岁及以上须 Appendix KOL UK）；SW 46.1–SW 46.2（决定与 Administrative Review）。
 - 入境英语积分 SW 4.1 / SW 7.1：现行为 B2（最近一次 Skilled Worker 许可按 B1 授予者可继续用 B1）。
+- **CoS 日期能推出什么**（任务 285 核对原文，用于判断许可是不是某日之前申请的）：
+  - CoS 不早于某日签发的，申请也不早于那一天：申请时必须已经持有 CoS（SW 1.2(d)）。
+  - CoS 比某日早 3 个月以上签发的，**不能**据此断定申请早于那一天。SW 1.2(d) 对一般的 CoS 是申请前 3 个月内签发，对挂 Sponsorship Reference Number 的是 90 天，还要扣掉担保方提交的修改在审查中的天数，没有上限。两种都叫 Certificate of Sponsorship（SRC-060 INTRO2），问卷分不出是哪一种。SW 1.6 对不符合的也只说可以拒收。
+  - CoS 上的开工日不晚于申请后 3 个月（SW 5.1(c)），但许可起始日不是开工日：境内申请从作出决定那天起算（SRC-050 §23.1），审批拖延会让许可晚开始。所以许可开始得晚，只能说明多半是后来申请的，不能判否。
 
 ### SRC-005 Appendix Long Residence
 

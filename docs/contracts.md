@@ -1098,7 +1098,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 任务 285，起始日在截止点或以后、日期上定不下来的许可是不是截止点前申请的（SW 21.2(a)），两栏按同一次序判断（`openGrants`）：
   1. 问卷的答案（`appliedBefore`）优先，答是答否都算。推算以后的递交日时，按为那一天给的答案（`atFiveYearFiling` 的 `answered`）。问哪些题不变。
   2. 没有答案、评估日还没开始的许可（`evaluate` 用 `notePlanned` 标出）：申请还没有递交，不算截止点前申请的，除非填了早于截止点的 CoS 签发日。申报以后的续签因此不会把 10 年变回 5 年。
-  3. 没有答案、评估日已经开始的：`UNKNOWN`。起始日在截止点后 3 个月以上（2025-08-12 及以后，参数 `skilledWorkerCertificateStartMonths`）、没填 CoS 签发日的，说明写 CoS 上的开工日不得晚于申请后 3 个月（SRC-004 SW 5.1(c)），多半不是截止点前申请的，请补填 CoS 签发日或直接回答。不据此判否：SW 5.1(c) 限制的是 CoS 上的开工日，许可从批准那天起算（SRC-050 §23.1），审批拖延会让它晚开始。3 个月以内的，只提示可补填 CoS 签发日。
+  3. 没有答案、评估日已经开始的：`UNKNOWN`。起始日在截止点后 3 个月以上（2025-08-12 及以后，参数 `skilledWorkerCertificateStartMonths`）、没填 CoS 签发日的，说明写 CoS 上的开工日不得晚于申请后 3 个月（SRC-004 SW 5.1(c)），多半不是截止点前申请的，请补填 CoS 签发日或直接回答。不据此判否：SW 5.1(c) 限制的是 CoS 上的开工日，许可从批准那天起算（SRC-050 §23.1），审批拖延会让它晚开始。3 个月以内的，只提示可补填 CoS 签发日。填了早于截止点的 CoS 签发日的仍是 `UNKNOWN`，早 3 个月以上也不直接判是（原因见 `docs/SOURCES.md` 的 SRC-004 登记）。
 - 任务 225（Appendix Immigration Salary List 的 HC 217 版本）：
   - 2024-10-08 至 2025-07-21 签发 CoS 的许可，清单资格按 HC 590 插入的清单判断（`immigrationSalaryListHc590`，SRC-060 APP ISL1）：HC 217 APP ISL1–ISL2 只改了 2112、5235 两条的职业名称（SRC-816 p57），不再因"HC 217 版本未收录"待确认。版本边界（`versionOn`：2024-04-04、2024-10-08、2025-07-22）与未填 CoS 时按起始日所在版本与前一版本比较（`listVersions`）不变；只有 2024-04-04 前的旧 Shortage Occupation List 仍未收录。
   - 未填 CoS、起始日在 2025-07-22 起的许可，比较 HC 217 版本与 SRC-019：结论相同即按该结论，不同才待确认，说明写明两版对该 SOC 结论不同（`openList`，取代 `unheldList`）。SW 11.1(a) 的上一段许可同此；上一段许可在删除清单之后获批时只按 PD-656，不附清单版本说明。
