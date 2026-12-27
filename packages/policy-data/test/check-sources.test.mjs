@@ -2242,6 +2242,30 @@ const versionRow = {
   expected: '2026-01-01 A1',
 };
 
+// fam.state.gov answers on plain http only; its registered address stays https.
+test('task 281: fam.state.gov is read over plain http, other sites as registered', async () => {
+  const fetch = vi.fn(async () => new Response('current'));
+  vi.stubGlobal('fetch', fetch);
+  try {
+    for (const url of [
+      'https://fam.state.gov/FAM/09FAM/09FAM050207.html',
+      'https://travel.state.gov/page',
+    ])
+      expect(
+        await checkEntry(
+          { id: 'SRC-900', url, pattern: 'current', expected: 'current' },
+          testDirectory,
+        ),
+      ).toMatchObject({ status: 'unchanged' });
+    expect(fetch.mock.calls.map(([url]) => url)).toEqual([
+      'http://fam.state.gov/FAM/09FAM/09FAM050207.html',
+      'https://travel.state.gov/page',
+    ]);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
 test('task 253: the law version table is parsed, with escaped pipes in the pattern', () => {
   const table = `${register('archived')}
 ## 法规版本核对
