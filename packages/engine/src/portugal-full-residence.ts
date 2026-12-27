@@ -1336,10 +1336,19 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     ],
     ['PD-145', 'PD-149'],
     opens && deadline
-      ? L(
-          `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。逾期或例外请核对正式受理。`,
-          `The ordinary window for this card is ${opens} to ${deadline}. Verify formal acceptance for late filings and exceptions.`,
-        )
+      ? (opens > deadline
+          ? L(
+              `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
+              `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
+            )
+          : L(
+              `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
+              `The ordinary window for this card is ${opens} to ${deadline}. `,
+            )) +
+          L(
+            '逾期或例外请核对正式受理。',
+            'Verify formal acceptance for late filings and exceptions.',
+          )
       : undefined,
   );
   return pathway(
@@ -1401,12 +1410,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       timeChecks: [window],
       notes,
       renewalWindow:
-        opens &&
-        deadline &&
-        at <= deadline &&
-        // A card of thirty days or less leaves no day for it.
-        opens <= deadline &&
-        !filedInTime
+        opens && deadline && at <= deadline && opens <= deadline && !filedInTime
           ? { from: opens, to: deadline }
           : undefined,
     },

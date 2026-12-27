@@ -255,7 +255,8 @@ export function ptGoldenVisaToRenew(req: PermitsOnDate) {
 
 /**
  * When the renewal of a card that ends on `end` can be filed: from 90 to 30
- * days before (PD-149), though not before the card begins.
+ * days before (PD-149), though not before the card begins. One of 30 days or
+ * less opens after its deadline: no day is left.
  */
 export const ptRenewalPeriod = ({ from }: PtPermit, end: IsoDate) => ({
   opens: later(addDays(end, -v.renewalWindowDays.value), from),
@@ -2009,7 +2010,8 @@ export function evaluatePortugal(
       // A renewal filed in time is checked on that day, and is not past the
       // deadline later on.
       const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
-      const passed = !filed && sim > deadline;
+      const brief = opens > deadline;
+      const passed = !filed && (sim > deadline || brief);
       /** The day the renewal is filed, or the first it still can be or could. */
       const judged = filed ?? later(opens, earlier(sim, deadline));
       // Minimum stays from the grant: the first year, then each later period
@@ -2159,8 +2161,8 @@ export function evaluatePortugal(
           )
         : passed
           ? L(
-              `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
-              `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+              `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : '这一期限已过'}；逾期递交的后果不在本计算范围内。`,
+              `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : 'that has passed'}, and what happens to a late application is out of scope.`,
             )
           : L(
               `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
@@ -2211,10 +2213,15 @@ export function evaluatePortugal(
               summary: sentences(windowNote, stayNote, investmentNote),
               checks: [
                 {
-                  text: L(
-                    `在续期期间内（${opens} 至 ${deadline}）`,
-                    `Within the renewal period (${opens} to ${deadline})`,
-                  ),
+                  text: brief
+                    ? L(
+                        `在续期期间内（最晚 ${deadline}）`,
+                        `Within the renewal period (by ${deadline})`,
+                      )
+                    : L(
+                        `在续期期间内（${opens} 至 ${deadline}）`,
+                        `Within the renewal period (${opens} to ${deadline})`,
+                      ),
                   met: !!filed || (sim >= opens && sim <= deadline),
                   note: sentences(windowNote, investmentNote),
                   sources: [

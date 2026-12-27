@@ -730,6 +730,28 @@ describe('the renewal period', () => {
       permits,
     }).checks;
     expect(periodCheck.explanation).toContain('2026-05-14 至 2026-06-30');
+    // Thirty days or less leave no day for it.
+    const brief = {
+      simulationDate: '2026-05-20',
+      permits: [
+        card('golden-visa', '2024-05-14', '2026-05-13'),
+        card('golden-visa', '2026-05-14', '2026-06-12'),
+      ],
+    };
+    expect(pathway(D, brief).renewalWindow).toBeUndefined();
+    expect(check(D, 'PT-D07-WINDOW', brief)).toMatchObject({
+      status: 'NOT_MET',
+      title: '在续期期间内（最晚 2026-05-13）',
+    });
+    expect(check(D, 'PT-D07-WINDOW', brief)?.explanation).toContain(
+      '而这张许可 2026-05-14 才生效，没有一天可以按时递交',
+    );
+    const [, , , ahead] = evaluatePortugal({
+      ...blank,
+      permits: [card('golden-visa', '2027-02-01', '2027-02-20')],
+    }).pathways;
+    expect(ahead).toMatchObject({ id: D, status: 'NOT_MET' });
+    expect(ahead.renewalWindow).toBeUndefined();
     // A date from before it belongs to the renewal of the card before.
     expect(
       window('2026-05-20', { permits, renewal: { filedOn: '2026-05-05' } }),
@@ -783,6 +805,12 @@ describe('the renewal period', () => {
     // One of thirty days or less leaves no day for it, even planned ahead.
     const brief = [card('temporary', '2027-02-01', '2027-02-20')];
     expect(renewal('2027-02-02', { permits: brief })).toBeUndefined();
+    expect(
+      check(E, 'PT-E01', { simulationDate: '2027-02-02', permits: brief })
+        ?.explanation,
+    ).toContain(
+      '续期最晚 2027-01-21 递交，而这张许可 2027-02-01 才生效，没有一天可以按时递交。',
+    );
     expect(
       renewal('2026-12-26', {
         permits: [...permits, ...brief],
