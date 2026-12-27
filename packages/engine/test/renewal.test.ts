@@ -14,6 +14,7 @@ import {
   evaluatePortugalFull,
   evaluateSpain,
   evaluateSpainFull,
+  skilledWorkerFiveYearFields,
 } from '../src';
 import type {
   AuFullRequest,
@@ -646,6 +647,46 @@ describe('renewedCards', () => {
         expect(gap.explanation).toContain(
           '5 年合格期于 2032-02-15 满期，须在满期后 28 天内',
         );
+      });
+
+      test('a projected filing does not rest on that renewal, as the route given', () => {
+        const entered = worker('2022-03-15', '2027-01-20');
+        const answers = {
+          ...passed,
+          absences: [{ from: '2027-02-10', to: '2027-04-20' }],
+        };
+        const now = law(simulationDate, person([entered], answers));
+        expect(now.result).toEqual(['LIKELY_NOT_ELIGIBLE', 10, '2032-02-16']);
+        const window = now.rule('CL-SW-ONE-OFF')!;
+        expect(window.status).toBe('FAIL');
+        // Both cases are still told, and which one counts here.
+        expect(window.explanation).toContain(
+          '续期不晚于那天获批的，须在新许可到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）；那天以后才获批的，须在满期后 28 天内、即 2027-04-12 当日或之前申请（SW 19.2(e)(ii)(1)）。推算以后的申请日时按后一种算，不倚仗前一种；预计申请日 2027-04-20 已过期限。',
+        );
+        expect(window.sources).not.toContainEqual({
+          srcId: 'SRC-004',
+          locator: 'SW 18.1',
+        });
+        // On that day itself nothing is projected.
+        const renewed = person(
+          [{ ...entered, validTo: '2047-04-20', recordedTo: '2027-01-20' }],
+          answers,
+        );
+        const date = '2027-04-20';
+        const there = law(date, {
+          ...renewed,
+          skilledWorkerFiveYear: { date, refused: false },
+        });
+        expect(there.result).toEqual(['LIKELY_ELIGIBLE', 5, date]);
+        expect(there.rule('CL-SW-ONE-OFF')).toMatchObject({
+          status: 'PASS',
+          explanation: expect.stringContaining('这里按那时已经获批'),
+        });
+        // A refusal is asked about where it can change the result: on that
+        // day, not in a projection past the deadline.
+        const asked = (on: string) =>
+          skilledWorkerFiveYearFields(renewed, on)?.refused ?? false;
+        expect([asked(date), asked('2027-03-01')]).toEqual([true, false]);
       });
 
       test('the transitional arrangement goes by it in both columns, and says why without absences', () => {

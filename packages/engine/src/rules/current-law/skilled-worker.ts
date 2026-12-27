@@ -2302,7 +2302,8 @@ const RENEWAL_LAST_DAY = addDays(
  * `completion`, from the permission recorded as held on the reform date. One
  * that ended before that date and is taken as renewed (contracts §24) was held
  * then as renewed, if that was granted by then (SRC-815 §5.12), to an end not
- * known here (`renewed`). `certain` leaves such a renewal out.
+ * known here (`renewed`). A `certain` deadline does not rest on that: it is
+ * the one for a renewal granted later.
  */
 function oneOffDeadline(
   timeline: PersonTimeline,
@@ -2322,9 +2323,9 @@ function oneOffDeadline(
   // Its own end: a renewal taken after it is another permission.
   const own = held && recordedEnd(held);
   const renewed = !!own && own < REFORM_FROM;
-  const end = renewed ? (certain ? undefined : RENEWAL_LAST_DAY) : own;
+  const end = renewed ? RENEWAL_LAST_DAY : own;
   return end && completion <= end && end > after
-    ? { date: end, held: true, renewed, after }
+    ? { date: renewed && certain ? after : end, held: true, renewed, after }
     : { date: after, held: false, renewed: false, after };
 }
 
@@ -2365,9 +2366,10 @@ const askedOn = ({ projectedFrom, simulationDate }: RuleContext) =>
  * change the result: not for a period entirely in Table 3 jobs (SW 21.3),
  * not after the deadline on every reading, and only for a simulation date
  * after the reform date, before which no application made on or after it
- * can be refused.
+ * can be refused. A projected filing is held to the `certain` deadline, as in
+ * missesOneOffWindow.
  */
-function oneOffFacts(ctx: RuleContext, certain?: boolean) {
+function oneOffFacts(ctx: RuleContext, certain = false) {
   const { filing, residence } = atFiveYearFiling(ctx);
   const date = filing.simulationDate;
   if (!underEarnedSettlementRules(date) || !residence?.applicationDate)
@@ -2379,7 +2381,7 @@ function oneOffFacts(ctx: RuleContext, certain?: boolean) {
     ctx.timeline,
     residence,
     basis,
-    certain,
+    certain || date > askedOn(ctx),
   );
   const lateFirst = date > deadline.date;
   const late = lateFirst && (!occupation || date > occupation.date);
@@ -2472,17 +2474,22 @@ export const clSwOneOff = defineRule(
               `填写的许可在 ${REFORM_FROM} 以前到期，当作已经续期：续期不晚于那天获批的，须在新许可到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）；那天以后才获批的，须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${d.after} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
               `the permission entered ends before ${REFORM_FROM} and is taken as renewed. If the renewal is granted by that day, the last day to apply is the day the new permission expires (SW 19.2(e)(ii)(2)–(3)); if it is granted later, the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${d.after} (SW 19.2(e)(ii)(1))`,
             ) +
-            (date > d.date
-              ? L(
-                  `。新许可最晚到 ${d.date} 到期（SW 5.1(c)、SW 18.1）`,
-                  `. The new permission expires by ${d.date} at the latest (SW 5.1(c), SW 18.1)`,
-                )
-              : date > d.after
+            (date <= d.after
+              ? ''
+              : d.date === d.after
                 ? L(
-                    '。这里按那时已经获批、新许可到申请日还没有到期算',
-                    '. Here it is taken as granted by then and as still valid on the day of the application',
+                    '。推算以后的申请日时按后一种算，不倚仗前一种',
+                    '. A projected date goes by the second case and does not rest on the first',
                   )
-                : '')
+                : date > d.date
+                  ? L(
+                      `。新许可最晚到 ${d.date} 到期（SW 5.1(c)、SW 18.1）`,
+                      `. The new permission expires by ${d.date} at the latest (SW 5.1(c), SW 18.1)`,
+                    )
+                  : L(
+                      '。这里按那时已经获批、新许可到申请日还没有到期算',
+                      '. Here it is taken as granted by then and as still valid on the day of the application',
+                    ))
           : L(
               `${REFORM_FROM} 当日持有的许可于 ${d.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
               `the permission held on ${REFORM_FROM} expires on ${d.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
@@ -2566,6 +2573,7 @@ export const clSwOneOff = defineRule(
       ...(mixedOnly && { pendingDetails: ['PD-654'] }),
       ...(windowOpen && refused === false && { pendingDetails: ['PD-662'] }),
       ...(deadline.renewed &&
+        deadline.date > deadline.after &&
         late && {
           sources: [
             ...ONE_OFF_SOURCES,
