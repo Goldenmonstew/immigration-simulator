@@ -7,6 +7,7 @@ import {
 import { fullYears } from '../dates';
 import { episodeOn } from '../residence';
 import { defineRule, nameIn, textFor } from '../rule';
+import { nationalityEnglishSource } from './current-law/shared';
 import {
   esProtectionRouteOn,
   esRouteOn,
@@ -17,8 +18,13 @@ import {
   ukrsRefugeeOn,
 } from './es-residence';
 import type { Lang } from '../rule';
-import type { CefrLevel, Route } from '@uk-immigration/policy-data';
-import type { IsoDate, PersonTimeline, RuleResult } from '../types';
+import type { CefrLevel } from '@uk-immigration/policy-data';
+import type {
+  IsoDate,
+  PersonTimeline,
+  RuleContext,
+  RuleResult,
+} from '../types';
 
 // Mandatory requirements that apply to every Earned Settlement pathway
 // (SRC-001 p8–p9, p46 "All mandatory requirements apply to all settlement
@@ -282,21 +288,14 @@ export const esDebt = defineRule(
  * raised the level and left it as it was (SRC-007 p43, APP EL1–EL3), so it is
  * taken to continue (PD-732).
  */
-function englishByNationality(
-  { nationality }: PersonTimeline,
-  route: Route | undefined,
-  date: IsoDate,
-  L: Lang,
-) {
+function englishByNationality(ctx: RuleContext, bno: boolean) {
+  const L = textFor(ctx);
+  const { nationality } = ctx.timeline;
   const b2 = es.values.settlementEnglishLevel.value;
   const fromMonth = es.values.hongKongBnoEnglishB2FromMonth.value;
-  const bno = route === 'HONG_KONG_BNO';
   const rules = [
     ...(bno ? [{ srcId: 'SRC-020', locator: 'HK 60.2' }] : []),
-    { srcId: 'SRC-014', locator: 'EL 4.1' },
-    ...(route === 'FAMILY_PARTNER_OR_PARENT'
-      ? [{ srcId: 'SRC-025', locator: 'KoLL 2.2(a)(i)' }]
-      : []),
+    nationalityEnglishSource(ctx),
   ];
   const basis = rules.map(({ locator }) => locator).join(L('、', ', '));
   // Hong Kong BN(O) stays under the current requirement until that month.
@@ -308,7 +307,7 @@ function englishByNationality(
           'Earned Settlement sets the level and keeps the existing exemptions (SRC-001 p21)',
         ),
       }
-    : date >= fromMonth
+    : ctx.simulationDate >= fromMonth
       ? {
           source: { srcId: 'SRC-862', locator: '50352, Answer ¶1–3' },
           text: L(
@@ -441,8 +440,9 @@ export const esEnglishB2 = defineRule(
       'PD-732',
     ],
   },
-  ({ timeline, simulationDate, locale }) => {
-    const L = textFor({ locale });
+  (ctx) => {
+    const { timeline, simulationDate } = ctx;
+    const L = textFor(ctx);
     const ukrs = ukrsRefugeeOn(timeline, simulationDate);
     const required = ukrs
       ? es.values.ukrsEnglishLevel.value
@@ -499,7 +499,7 @@ export const esEnglishB2 = defineRule(
       nationalityMeetsEnglish(timeline) &&
       !(exempt || (english && meetsCefr(english.cefrLevel, required)))
     )
-      return englishByNationality(timeline, route, simulationDate, L);
+      return englishByNationality(ctx, route === 'HONG_KONG_BNO');
     if (route === 'HONG_KONG_BNO' && !exempt)
       return bnoEnglish(english?.cefrLevel, simulationDate, L);
     const schemeMissing =

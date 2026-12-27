@@ -23,9 +23,11 @@ import type {
 import {
   RULE_SET,
   globalTalentDependant,
+  nationalityEnglishSource,
   onFamilyChild,
   onFamilyPartnerFiveYear,
   onFamilyPartnerTenYear,
+  onFiveYearFamilyChild,
   onGlobalTalent,
   onInnovatorFounder,
   onPrivateLife,
@@ -36,7 +38,6 @@ import {
   onUkAncestry,
   usesSkilledWorkerChildBirth,
 } from './shared';
-import { onFiveYearFamilyChild } from './family';
 
 /** Exempt from the settlement English requirement by age on `date` (EL 1.1). */
 export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
@@ -390,9 +391,7 @@ export function settlementEnglish(
   }
   const english = timeline.english;
   if (nationalityMeetsEnglish(timeline)) {
-    const koll =
-      !override && (familyFive || (familyChild && onFiveYearFamilyChild(ctx)));
-    const source = koll ? 'KoLL 2.2(a)(i), 4.8–4.10' : 'EL 4.1';
+    const source = override ? 'EL 4.1' : nationalityEnglishSource(ctx).locator;
     return {
       status: 'PASS',
       explanation: L(

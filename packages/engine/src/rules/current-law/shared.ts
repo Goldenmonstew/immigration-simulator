@@ -7,11 +7,12 @@ import {
 } from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import type { Lang } from '../../rule';
-import type { Route } from '@uk-immigration/policy-data';
+import type { Route, SourceRef } from '@uk-immigration/policy-data';
 import type {
   ImmigrationEpisode,
   IsoDate,
   PersonTimeline,
+  RuleContext,
   RuleResult,
 } from '../../types';
 
@@ -143,6 +144,58 @@ export function globalTalentDependant(
 export const onFamilyChild = (timeline: PersonTimeline, date: IsoDate) =>
   dependantOn(timeline, date, 'FAMILY_PARTNER_OR_PARENT')?.dependantOf ===
   'PARENT';
+
+/**
+ * The Appendix FM permission the principal settles from: their current one,
+ * or the last one before settling on that route.
+ */
+export function principalFamilyPermission(
+  ctx: RuleContext,
+): ImmigrationEpisode['familyPermission'] | 'NOT_ON_ROUTE' {
+  const p = ctx.principal!.timeline;
+  const settled = settledBy(p, ctx.simulationDate);
+  if (!settled) {
+    const current = episodeOn(p, ctx.simulationDate);
+    return current?.route === 'FAMILY_PARTNER_OR_PARENT' &&
+      current.role === 'MAIN'
+      ? current.familyPermission
+      : 'NOT_ON_ROUTE';
+  }
+  if (settled.route !== 'FAMILY_PARTNER_OR_PARENT') return 'NOT_ON_ROUTE';
+  return p.episodes
+    .filter(
+      (e) =>
+        e.route === 'FAMILY_PARTNER_OR_PARENT' &&
+        e.role === 'MAIN' &&
+        e.validFrom <= settled.date,
+    )
+    .sort((a, b) => (a.validFrom < b.validFrom ? -1 : 1))
+    .at(-1)?.familyPermission;
+}
+
+/**
+ * The child of a 5-year route partner, who settles under Part 8 para 298
+ * (last sentence of D-LTRC.1.1, contracts §16.5). Needs the principal.
+ */
+export function onFiveYearFamilyChild(ctx: RuleContext): boolean {
+  return (
+    ctx.principal !== undefined &&
+    onFamilyChild(ctx.timeline, ctx.simulationDate) &&
+    principalFamilyPermission(ctx) === 'PARTNER_FIVE_YEAR'
+  );
+}
+
+/**
+ * The paragraph that takes nationality as meeting English for settlement.
+ * 5-year partners (E-ILRP.1.6) and their children (Part 8 para 298(vii)) come
+ * under Appendix KoLL; the rest, the 10-year family route included (SETF 5.2,
+ * 15.2), under Appendix English Language.
+ */
+export const nationalityEnglishSource = (ctx: RuleContext): SourceRef =>
+  onFamilyPartnerFiveYear(ctx.timeline, ctx.simulationDate) ||
+  onFiveYearFamilyChild(ctx)
+    ? { srcId: 'SRC-025', locator: 'KoLL 2.2(a)(i), 4.8–4.10' }
+    : { srcId: 'SRC-014', locator: 'EL 4.1' };
 
 // Refugee status or humanitarian protection under current law, whichever
 // Earned Settlement protection route the user entered (contracts §14.3).

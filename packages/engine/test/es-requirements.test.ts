@@ -149,28 +149,43 @@ describe('ES-ENGLISH-B2', () => {
     });
     const answers = [undefined, { cefrLevel: 'A2' as const }];
 
-    test.each<[string, ImmigrationEpisode, string[]]>([
-      ['Skilled Worker', permission('SKILLED_WORKER'), ['EL 4.1']],
+    // KoLL 2.2(a)(i) for the 5-year family route (E-ILRP.1.6, Part 8 para
+    // 298(vii)), EL 4.1 for the 10-year one (SETF 5.2, 15.2) and the others.
+    const koll = 'KoLL 2.2(a)(i), 4.8–4.10';
+    const family = (familyPermission: ImmigrationEpisode['familyPermission']) =>
+      permission('FAMILY_PARTNER_OR_PARENT', { familyPermission });
+    const dependant = (
+      principal: ImmigrationEpisode,
+      dependantOf: ImmigrationEpisode['dependantOf'],
+    ) => permission(principal.route, { role: 'DEPENDANT', dependantOf });
+
+    test.each<[string, string, ImmigrationEpisode, ImmigrationEpisode?]>([
+      ['Skilled Worker', 'EL 4.1', permission('SKILLED_WORKER')],
       [
         'a Skilled Worker’s partner',
-        permission('SKILLED_WORKER', {
-          role: 'DEPENDANT',
-          dependantOf: 'PARTNER',
-        }),
-        ['EL 4.1'],
+        'EL 4.1',
+        dependant(permission('SKILLED_WORKER'), 'PARTNER'),
+        permission('SKILLED_WORKER'),
       ],
-      ['Global Talent', permission('GLOBAL_TALENT'), ['EL 4.1']],
-      ['UK Ancestry', permission('UK_ANCESTRY'), ['EL 4.1']],
+      ['Global Talent', 'EL 4.1', permission('GLOBAL_TALENT')],
+      ['UK Ancestry', 'EL 4.1', permission('UK_ANCESTRY')],
+      ['a 5-year partner', koll, family('PARTNER_FIVE_YEAR')],
+      ['a 10-year partner', 'EL 4.1', family('PARTNER_TEN_YEAR')],
       [
-        'a partner under Appendix FM',
-        permission('FAMILY_PARTNER_OR_PARENT', {
-          familyPermission: 'PARTNER_FIVE_YEAR',
-        }),
-        ['EL 4.1', 'KoLL 2.2(a)(i)'],
+        'the child of a 5-year partner',
+        koll,
+        dependant(family('PARTNER_FIVE_YEAR'), 'PARENT'),
+        family('PARTNER_FIVE_YEAR'),
+      ],
+      [
+        'the child of a 10-year partner',
+        'EL 4.1',
+        dependant(family('PARTNER_TEN_YEAR'), 'PARENT'),
+        family('PARTNER_TEN_YEAR'),
       ],
     ])(
-      '%s: in both columns, without an answer or with A2',
-      (_, episode, locators) => {
+      '%s: under %s in both columns, without an answer or with A2',
+      (_, paragraph, episode, principal) => {
         const english = (
           nationality: string,
           answer: PersonTimeline['english'],
@@ -185,10 +200,8 @@ describe('ES-ENGLISH-B2', () => {
               ],
             }),
             simulationDate: '2027-06-01',
-            ...(episode.role === 'DEPENDANT' && {
-              principal: timeline({
-                episodes: [permission('SKILLED_WORKER')],
-              }),
+            ...(principal && {
+              principal: timeline({ episodes: [principal] }),
             }),
           });
           return [
@@ -204,10 +217,11 @@ describe('ES-ENGLISH-B2', () => {
           const [law, announced] = english('CAN', answer);
           for (const { status, explanation } of [law, announced]) {
             expect(status).toBe('PASS');
-            expect(explanation).toMatch(/^申报的国籍 CAN 可满足英语要求/);
+            expect(explanation).toContain('申报的国籍 CAN 可满足英语要求');
+            expect(explanation).toContain(`（${paragraph}）。`);
           }
           expect(announced.sources.map((s) => s.locator)).toEqual([
-            ...locators,
+            paragraph,
             'p21',
           ]);
           expect(announced.assumptions).toEqual([

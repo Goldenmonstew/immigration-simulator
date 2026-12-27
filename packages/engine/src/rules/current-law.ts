@@ -16,6 +16,7 @@ export {
   onProtection,
   onSkilledWorkerPartner,
   onSkilledWorkerChild,
+  onFiveYearFamilyChild,
 } from './current-law/shared';
 export { clScope } from './current-law/scope';
 export {
@@ -50,7 +51,6 @@ export {
   clFamilyRelationship,
   familyIncomeThreshold,
   clFamilyFinancial,
-  onFiveYearFamilyChild,
   familyChildPathway,
   clFamilyChild,
 } from './current-law/family';
