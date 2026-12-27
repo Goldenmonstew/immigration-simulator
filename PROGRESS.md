@@ -3479,3 +3479,4 @@
 | 4520 | 提醒修一处漏洞：离境后重新起算、长居推到 10 年以外的，那条路线只是因为年龄才不需要英语，不再当成"要求更低"的路线（原来会写成"长居只要 undefined"，压力随机对比发现）。两个随机测试都加上检查：任何文字里不出现 undefined、NaN | `packages/engine/src/aggregate.ts`、`packages/engine/test/{uk-bno-285,random}.test.ts` |
 | 4521 | 去掉等待日期里两处不影响结果的判断（7.5 万份随机请求逐字段相同），补一条测试：65 岁生日那天在境外的，日期是返英那天 | `packages/engine/src/{aggregate.ts,rules/current-law/english.ts}`、`packages/engine/test/uk-bno-285.test.ts` |
 | 4522 | 文档跟上审核后的改动：PD-728 写明改革栏的英语按现行栏给出的递交日判断、英语不到 B1 的也提醒；`docs/SOURCES.md` 登记 SRC-057 里新引用的两处（International Agreement Worker、按旧规则入境的家庭雇员） | `docs/{pending-details,SOURCES}.md` |
+| 4523 | 审核第 2 轮意见 1：65 岁免英语的提醒改为按那一天能走的路线写。原来只看生日，技术工作者 5 年路线过了一次性窗口（SW 19.2(e)(ii)）仍写"这条路线就免英语"。现在把评估日挪到满 65 岁那天，用引擎自己给出的路线和日期：过了期限的写"另有一条路线：技术工作者（10 年），2033-06-03 起可以递交"，仍能递交的写"等到某天再递交的话"，当天在境外的写返英那天；同一天有几条路线时，先写没有待确认事项的。推算续签时，一次性窗口的截止日仍按原来那段许可的到期日算 | `packages/engine/src/{aggregate.ts,rules/current-law/skilled-worker.ts}`、`packages/engine/test/uk-bno-285.test.ts` |

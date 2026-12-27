@@ -50,6 +50,12 @@ function assess(
   };
 }
 
+// Ten years of residence come first, but Long Residence needs B2 by then.
+const studentFirst = [
+  ep('STUDENT', '2017-09-01', '2023-01-31'),
+  ep('HONG_KONG_BNO', '2023-02-01'),
+];
+
 const cites = (sources: { srcId: string }[] | undefined, srcId: string) =>
   sources?.some((source) => source.srcId === srcId);
 
@@ -628,11 +634,6 @@ describe('time on other routes to settlement counts towards the five years (HK 6
 });
 
 describe('the route that English and Life in the UK already allow (contracts §23)', () => {
-  // Ten years of residence come first, but Long Residence needs B2 by then.
-  const studentFirst = [
-    ep('STUDENT', '2017-09-01', '2023-01-31'),
-    ep('HONG_KONG_BNO', '2023-02-01'),
-  ];
   const LONG = 'CL-LR-RESIDENCE-10Y';
   const BNO = 'CL-HKBNO-RESIDENCE-5Y';
 
@@ -894,7 +895,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
         ],
       },
       '2027-08-04',
-      '按长居，英语不够（要 B2）。2027-10-01 起你满 65 岁，这条路线就免英语和 Life in the UK。',
+      '按长居，英语不够（要 B2）。等到 2027-10-01 再递交的话，你已满 65 岁，免英语和 Life in the UK。',
     ],
   ];
   test.each(others)('%s', (_, extra, earliestDate, summary) => {
@@ -1081,15 +1082,32 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
   test('the note points at the route itself first: from 65 it needs neither', () => {
     const summary = (timeline: PersonTimeline) =>
       assess('2026-12-27', { timeline }).law.summary;
-    expect(
+    const bno = (absences: PersonTimeline['absences']) =>
       summary(
         person([ep('HONG_KONG_BNO', '2022-03-01')], {
           dateOfBirth: '1964-08-04',
           lifeInTheUk: undefined,
+          absences,
+        }),
+      );
+    expect(bno([])).toBe(
+      '按 BN(O)，Life in the UK 还没有填。等到 2029-08-04 再递交的话，你已满 65 岁，免英语和 Life in the UK。',
+    );
+    // Abroad on the birthday: from the day of the return.
+    expect(bno([{ from: '2029-07-20', to: '2029-08-25' }])).toContain(
+      '等到 2029-08-25 再递交',
+    );
+    // Long Residence comes first here and BN(O) is complete by 65 as well.
+    expect(
+      summary(
+        person(studentFirst, {
+          dateOfBirth: '1964-08-04',
+          english: { cefrLevel: 'B2' },
+          lifeInTheUk: undefined,
         }),
       ),
     ).toBe(
-      '按 BN(O)，Life in the UK 还没有填。2029-08-04 起你满 65 岁，这条路线就免英语和 Life in the UK。',
+      '按长居，Life in the UK 还没有填。等到 2029-08-04 再递交的话，你已满 65 岁，免英语和 Life in the UK。',
     );
     expect(
       summary(
@@ -1098,8 +1116,86 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
         }),
       ),
     ).toBe(
-      '按英国血统，英语不够（要 B2）。2030-03-02 起你满 65 岁，这条路线就免英语和 Life in the UK。',
+      '按英国血统，英语不够（要 B2）。等到 2030-03-02 再递交的话，你已满 65 岁，免英语和 Life in the UK。',
     );
+  });
+
+  // Skilled Worker from 2023-07-01: five years complete on 2028-07-01, with
+  // applications until 2028-07-29 (SW 19.2(e)(ii)) unless in a Table 3 job
+  // (SW 21.3), and ten years on 2033-06-03.
+  const engineer = { socCode: '2136', salary: 60000 };
+  const doctor = { socCode: '2211', salary: 90000 };
+  const worker = (dateOfBirth: string, job: Partial<ImmigrationEpisode>) =>
+    person([ep('SKILLED_WORKER', '2023-07-01', '2028-06-30', job)], {
+      dateOfBirth,
+    });
+  const wait = (day: string) =>
+    `等到 ${day} 再递交的话，你已满 65 岁，免英语和 Life in the UK。`;
+  const tenYears =
+    '另有一条路线：技术工作者（10 年），2033-06-03 起可以递交，那时你已满 65 岁，免英语和 Life in the UK。';
+  test.each([
+    ['on the last day to apply', '1963-07-29', engineer, wait('2028-07-29')],
+    ['the day after it', '1963-07-30', engineer, tenYears],
+    ['years after it', '1968-04-17', engineer, tenYears],
+    ['in a job without a last day', '1968-04-17', doctor, wait('2033-04-17')],
+    // Whether a doctor’s pay meets the national scale is left to confirm.
+    [
+      'once Long Residence has nothing left to confirm',
+      '1968-08-17',
+      doctor,
+      '另有一条路线：长居，2033-08-17 起可以递交，那时你已满 65 岁，免英语和 Life in the UK。',
+    ],
+  ])(
+    '65 %s: the note gives a route that can still be filed then',
+    (_, dateOfBirth, job, note) => {
+      const { law } = assess('2026-12-27', {
+        timeline: worker(dateOfBirth, job),
+      });
+      expect(law).toMatchObject({
+        pathwayYears: 5,
+        earliestDate: '2028-07-01',
+        summary: `按技术工作者（5 年），英语不够（要 B2）。${note}`,
+      });
+    },
+  );
+
+  test('the engine gives the same answer when asked on that day', () => {
+    const renewed = person(
+      [
+        ep('SKILLED_WORKER', '2023-07-01', '2028-06-30', engineer),
+        ep('SKILLED_WORKER', '2028-07-01', '2033-12-31', engineer),
+      ],
+      { dateOfBirth: '1968-04-17' },
+    );
+    const on = (date: string) => assess(date, { timeline: renewed }).law;
+    for (const early of ['2033-04-17', '2033-06-02'])
+      expect(on(early)).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2033-06-03',
+      });
+    expect(on('2033-06-03')).toMatchObject({
+      outcome: 'LIKELY_ELIGIBLE',
+      pathwayYears: 10,
+    });
+  });
+
+  test('a partner’s day at 65 follows what the principal can do by then', () => {
+    const partner = worker('1968-04-17', {
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+    });
+    const principal = worker('1985-01-01', engineer);
+    const summary = (extra: Partial<PersonTimeline>) =>
+      assess('2026-12-27', {
+        timeline: partner,
+        principal: { ...principal, english: { cefrLevel: 'B2' }, ...extra },
+      }).law.summary;
+    // The principal’s five-year window has closed too; settled, it is no
+    // longer needed.
+    expect(summary({})).toContain(wait('2033-06-03'));
+    expect(
+      summary({ settled: { date: '2026-10-01', route: 'SKILLED_WORKER' } }),
+    ).toContain(wait('2033-04-17'));
   });
 });
 

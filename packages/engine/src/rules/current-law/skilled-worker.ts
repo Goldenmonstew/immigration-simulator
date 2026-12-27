@@ -2169,8 +2169,10 @@ function oneOffDeadline(timeline: PersonTimeline, completion: IsoDate) {
     cl.values.skilledWorkerOneOffWindowDays.value,
   );
   const held = episodeOn(timeline, REFORM_FROM);
-  return held && completion <= held.validTo && held.validTo > after
-    ? { date: held.validTo, held: true }
+  // Its own end: a renewal assumed after it is another permission.
+  const end = held && recordedEnd(held);
+  return end && completion <= end && end > after
+    ? { date: end, held: true }
     : { date: after, held: false };
 }
 
