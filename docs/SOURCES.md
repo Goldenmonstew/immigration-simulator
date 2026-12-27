@@ -1239,6 +1239,8 @@ UKCISA 是英国国际学生事务委员会。下列页面抓取于 2026-11-19�
 
 - `#publication` 标明 v10.0，2026-10-08 向 Home Office 工作人员发布。`#count-whole-days` 只计整天。`#calculating-the-length-of-absences` → `#the-12-month-period` 末段说明 Long Residence 跨过渡日行程何时开始适用滚动窗口。
 - `#calculating-absences-which-started-before-11-april-2024-for-appendix-long-residence` 与其 Example 2 分别定位单次和累计旧限额、跨日行程在旧限额的计数范围，法源为 SRC-008 CR 3.1、CR 3.3(a)–(b)，并受 CR 3.4 所列例外约束。`#time-spent-on-3c-or-3d-leave` 说明此类法定延续在 continuous residence 中按相关路线的许可时间计算。
+- **Who must meet the continuous residence requirement?**：列出须满足连续居留、可以定居的路线，其中有 International Agreement Worker（含 Private Servant in a Diplomatic Household）与 Domestic Worker in a Private Household。问卷的临时工作、海外家政分不出这两种，所以 BN(O) 的五年里归为说不准（PD-069）。
+- **Qualifying period，Domestic Worker in a Private Household**（DW 9.1–10.1）：按 2012-04-06 以前的规则以家庭雇员入境的，合法受雇满 5 年可以定居。
 
 ## SRC-058 书面问题 40091
 
