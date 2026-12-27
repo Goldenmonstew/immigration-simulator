@@ -8,6 +8,7 @@ import type {
   SourceRef,
   ukStudentFunds,
 } from '@uk-immigration/policy-data';
+import type { RenewedCard } from './pilot';
 
 /** YYYY-MM-DD */
 export type IsoDate = string;
@@ -496,6 +497,11 @@ export interface SimulationResult {
   /** Only evaluated rule sets have entries. */
   byRuleSet: Partial<Record<LegacyRuleSetId, SettlementAssessment>> &
     Record<Exclude<RuleSetId, LegacyRuleSetId>, SettlementAssessment>;
+  /**
+   * The final permissions that projected filings take as continued without a
+   * gap, each by its last day: the applicant's and the principal's.
+   */
+  renewedCards?: RenewedCard[];
   shortCircuit?: {
     /**
      * PROTECTION: a dependant on a protection route (Chapter 7 does not

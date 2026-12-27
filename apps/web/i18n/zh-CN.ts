@@ -568,14 +568,17 @@ export const zhCN = {
     '在外 {days} 个整天（现行法按整天计，出境与返英当天不计；改革栏按 PD-054 的模拟假设计入这两天）。',
   'whatif.tripIncomplete': '填好出境日和返英日后才计入这次离境。',
   'whatif.tripInvalid': '返英日早于出境日，这次离境不计入。',
-  'whatif.cardDatePassed': '所选日期晚于问卷里最后一张证件的到期日（{date}）。',
+  'whatif.cardDatePassed':
+    '所选日期晚于问卷里最后一份许可或签证的到期日（{date}）。',
   'whatif.cardDatesPassed':
-    '问卷里有两份证件记录，所选日期晚于各自最后一张证件的到期日（{date}）。',
+    '问卷里有两份许可记录，所选日期晚于各自最后一份的到期日（{date}）。',
   'whatif.renewed': '当作已按时续期',
   'whatif.renewedTicked':
     '勾选：当作到期前已经续期，所选日期那天仍然有效，与结果页推算日期时的假设相同。',
   'whatif.renewedUnticked':
-    '不勾选：证件按填写的到期日失效，没有续期，可以看过期以后才申请是什么结果。',
+    '不勾选：许可按填写的到期日失效，没有续期，可以看过期以后才申请是什么结果。',
+  'whatif.renewedPrincipal':
+    '你和主申请人的许可都这样看：已经到期的，当作按时续期了。',
   'whatif.reset': '重置',
   'whatif.back': '返回结果',
   'whatif.before': '之前',

@@ -5,7 +5,9 @@ import {
   AU_FULL_PATHWAYS,
   projectAustraliaPathway,
   type CountryResult,
+  type ImmigrationEpisode,
   type Locale,
+  type PersonTimeline,
 } from '@uk-immigration/engine';
 import { ShareLink } from '../components/share-link';
 import { WhatIfView } from '../components/whatif-lab';
@@ -32,9 +34,11 @@ import { readPageResult } from '../lib/page-result';
 import type { PortugalDraft } from '../lib/portugal-draft';
 import { portugalMachine } from '../lib/portugal-machine';
 import { portugalModule as pt } from '../lib/portugal-module';
+import type { Draft } from '../lib/questionnaire';
 import { encodeDraft } from '../lib/share';
 import type { SpainDraft } from '../lib/spain-draft';
 import { spainModule as es } from '../lib/spain-module';
+import { ukModule as uk } from '../lib/uk-module';
 
 vi.mock('react', { spy: true });
 
@@ -401,7 +405,7 @@ test('the checkbox shows after the date on the card, ticked, and a reset brings 
   page.move('2029-03-02');
   expect(page.box()?.checked).toBe(true);
   expect(page.text()).toBe(
-    '所选日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+    '所选日期晚于问卷里最后一份许可或签证的到期日（2028-01-31）。',
   );
   expect(statuses(page.compared())).toEqual(['MET']);
 
@@ -553,11 +557,11 @@ test.each([
     const page = start();
     page.move('2028-02-15');
     expect(page.text()).toBe(
-      '所选日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+      '所选日期晚于问卷里最后一份许可或签证的到期日（2028-01-31）。',
     );
     page.move('2029-04-02');
     expect(page.text()).toBe(
-      '问卷里有两份证件记录，所选日期晚于各自最后一张证件的到期日（2028-01-31、2028-03-31）。',
+      '问卷里有两份许可记录，所选日期晚于各自最后一份的到期日（2028-01-31、2028-03-31）。',
     );
     // Both are renewed.
     expect(statuses(page.compared())).toEqual(['MET']);
@@ -700,7 +704,7 @@ describe('Japan: a result date after the end of the status held', () => {
     page.move(date);
     expect(page.box()?.checked).toBe(true);
     expect(page.text()).toBe(
-      '所选日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+      '所选日期晚于问卷里最后一份许可或签证的到期日（2028-01-31）。',
     );
     expect(read(page.compared())).toEqual(['MET', 'UNKNOWN']);
     page.tick(false);
@@ -715,6 +719,181 @@ describe('Japan: a result date after the end of the status held', () => {
     pending.move(date);
     expect(pending.box()?.checked).toBe(true);
     expect(read(pending.compared())).toEqual(['MET', 'UNKNOWN']);
+  });
+});
+
+describe('United Kingdom: a result date after the last permission', () => {
+  const grant = (
+    route: ImmigrationEpisode['route'],
+    validFrom = from,
+    validTo = to,
+  ): ImmigrationEpisode => ({ route, role: 'MAIN', validFrom, validTo });
+  const person = (
+    episodes: ImmigrationEpisode[],
+    patch: Partial<PersonTimeline> = {},
+  ): PersonTimeline => ({
+    ...uk.createDraft().timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'CHN',
+    episodes,
+    english: { cefrLevel: 'B2' },
+    lifeInTheUk: { passed: true },
+    ...patch,
+  });
+  const screening: Draft['screening'] = {
+    criminality: 'no',
+    breach: 'no',
+    debt: 'no',
+  };
+  const applicant = (timeline: PersonTimeline): Draft => ({
+    ...uk.createDraft(),
+    ...done,
+    screening,
+    timeline,
+  });
+  const bno = applicant(person([grant('HONG_KONG_BNO')]));
+  const partner: Draft = {
+    ...applicant(
+      person(
+        [
+          {
+            ...grant('HONG_KONG_BNO'),
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+          },
+        ],
+        { relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' }] },
+      ),
+    ),
+    principal: person([grant('HONG_KONG_BNO', from, '2028-03-31')]),
+    principalScreening: screening,
+    principalCompleted: true,
+  };
+  const talent = {
+    globalTalentEndorsement: 'ARTS_COUNCIL_ENGLAND',
+    globalTalentCriteria: 'EXCEPTIONAL_TALENT',
+  } as const;
+  const talentPartner: Draft = {
+    ...partner,
+    timeline: {
+      ...partner.timeline,
+      episodes: partner.timeline.episodes.map((episode) => ({
+        ...episode,
+        route: 'GLOBAL_TALENT',
+      })),
+    },
+    principal: person([
+      { ...grant('GLOBAL_TALENT', from, '2028-03-31'), ...talent },
+    ]),
+  };
+  const law = (result: CountryResult) => result.columns[0].pathways[0];
+
+  test.each([
+    ['BN(O)', bno, '2029-02-01', 'CL-HKBNO-RESIDENCE-5Y'],
+    [
+      'BN(O), counting the route before it',
+      applicant(
+        person([
+          grant('SKILLED_WORKER', '2023-09-01', '2025-02-28'),
+          grant('HONG_KONG_BNO', '2025-03-01', '2027-08-31'),
+        ]),
+      ),
+      '2028-08-04',
+      'CL-HKBNO-RESIDENCE-5Y',
+    ],
+    [
+      'BN(O), exempt from English at 65',
+      applicant(
+        person([grant('HONG_KONG_BNO')], {
+          dateOfBirth: '1965-10-10',
+          english: { cefrLevel: 'A2' },
+        }),
+      ),
+      '2030-10-10',
+      'CL-HKBNO-RESIDENCE-5Y',
+    ],
+    // The ten years can be complete up to 28 days after applying.
+    [
+      'Long Residence',
+      applicant(
+        person([
+          grant('STUDENT', '2019-04-16', '2025-01-24'),
+          grant('HONG_KONG_BNO', '2025-01-25', '2027-01-16'),
+        ]),
+      ),
+      '2029-03-19',
+      'CL-LR-RESIDENCE-10Y',
+    ],
+    [
+      'a BN(O) partner on their own five years',
+      partner,
+      '2029-02-01',
+      'CL-HKBNO-RESIDENCE-5Y',
+    ],
+    [
+      'a Global Talent partner with the principal',
+      talentPartner,
+      '2029-02-01',
+      'CL-GT-DEPENDANT',
+    ],
+  ])(
+    '%s: the same route is met there while the permission is taken as renewed',
+    (_, draft, date, period) => {
+      const expected = law(uk.run(draft, 'en'));
+      expect(expected.earliestDate).toBe(date);
+      expect(expected.decidedBy).toContain(period);
+      const { after, result } = compare(uk, draft, date);
+      expect(law(result)).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate: date,
+        decidedBy: expected.decidedBy,
+      });
+      expect(
+        readPageResult(uk, 'en', encodeDraft(uk, { ...after, completed: true }))
+          .result,
+      ).toEqual(result);
+
+      // As before: no permission is held on that day.
+      const plain = law(compare(uk, draft, date, false).result);
+      expect(plain.status).toBe('INSUFFICIENT_INFORMATION');
+      expect(plain.checks[0]).toMatchObject({
+        id: 'CL-SCOPE',
+        status: 'UNKNOWN',
+      });
+    },
+  );
+
+  test('the end assumed for it does not move the date', () => {
+    // The five years can be complete up to 28 days after applying, so an end
+    // a year after 2028-02-05 would come before that.
+    const ancestry = applicant(person([grant('UK_ANCESTRY')]));
+    for (const date of ['2028-02-01', '2028-02-05', '2029-01-31'])
+      expect(law(compare(uk, ancestry, date).result).earliestDate, date).toBe(
+        '2029-02-01',
+      );
+  });
+
+  test('a dependant is told that the principal’s permission is renewed too', () => {
+    const own = applicant(
+      person([{ ...grant('GLOBAL_TALENT', '2025-03-01'), ...talent }]),
+    );
+    const note = t('whatif.renewedPrincipal');
+    const page = open(uk, talentPartner);
+    page.move('2028-02-15');
+    expect(page.text()).toContain('（2028-01-31）');
+    page.move('2029-02-01');
+    expect(page.text()).toBe(
+      '问卷里有两份许可记录，所选日期晚于各自最后一份的到期日（2028-01-31、2028-03-31）。',
+    );
+    expect(page.hint()).toContain(note);
+    expect(law(page.compared()).checks[0].status).toBe('MET');
+    page.tick(false);
+    expect(law(page.compared()).checks[0].status).toBe('UNKNOWN');
+
+    const main = open(uk, own);
+    main.move('2028-02-02');
+    expect(main.box()?.checked).toBe(true);
+    expect(main.hint()).not.toContain(note);
   });
 });
 

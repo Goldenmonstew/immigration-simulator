@@ -613,6 +613,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Ticked: taken as renewed before it expired and still valid on the date you chose, as the result page assumes when it works out dates.',
   'whatif.renewedUnticked':
     'Unticked: taken as expired on the date you entered and not renewed, so you can see the result of applying after it has expired.',
+  'whatif.renewedPrincipal':
+    'This covers both your permission and the principal applicant’s: whichever has expired is taken as renewed on time.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',

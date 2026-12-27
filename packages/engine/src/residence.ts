@@ -111,21 +111,28 @@ export function permissionChanges(timeline: PersonTimeline): IsoDate[] {
   ].sort();
 }
 
+/** The grant that ends last, once each one ends before the next starts (replaceSuperseded). */
+export function finalGrant(
+  timeline: PersonTimeline,
+): ImmigrationEpisode | undefined {
+  const lastDay = timeline.episodes
+    .map((e) => e.validTo)
+    .sort()
+    .at(-1);
+  return lastDay ? episodeOn(timeline, lastDay) : undefined;
+}
+
 /** For a projected filing after the final grant, assume renewal of that grant only. */
 export function timelineAtFiling(
   timeline: PersonTimeline,
   date: IsoDate,
 ): PersonTimeline {
-  const lastDay = timeline.episodes
-    .map((e) => e.validTo)
-    .sort()
-    .at(-1);
-  if (!lastDay || date <= lastDay) return timeline;
-  const lastGrant = episodeOn(timeline, lastDay);
+  const last = finalGrant(timeline);
+  if (!last || date <= last.validTo) return timeline;
   return {
     ...timeline,
     episodes: timeline.episodes.map((e) =>
-      e === lastGrant ? { ...e, validTo: date } : e,
+      e === last ? { ...e, validTo: date } : e,
     ),
   };
 }

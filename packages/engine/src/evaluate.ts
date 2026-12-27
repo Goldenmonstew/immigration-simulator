@@ -7,7 +7,13 @@ import type { RuleSetId } from '@uk-immigration/policy-data';
 import { assess } from './aggregate';
 import { withAskedFiveYear } from './rules/current-law/skilled-worker';
 import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
-import { episodeOn, replaceSuperseded } from './residence';
+import { renewedCards } from './pilot';
+import {
+  episodeOn,
+  finalGrant,
+  replaceSuperseded,
+  settledBy,
+} from './residence';
 import {
   esCurrentGroup,
   esRouteOn,
@@ -16,6 +22,7 @@ import {
 } from './rules/es-residence';
 import { textFor } from './rule';
 import { RULES } from './rules';
+import { LR_EXCLUDED } from './rules/current-law/long-residence';
 import {
   hasSettledSkilledWorkerPartner,
   usesSkilledWorkerChildBirth,
@@ -229,11 +236,23 @@ export function evaluate(
     }
     byRuleSet[id] = assessment;
   }
+  // A projected filing after the final permission takes it as renewed
+  // (timelineAtFiling), unless it is on a route no period counts.
+  const continued = [timeline, ctx.principal?.timeline].map((person) => {
+    const last =
+      person && !settledBy(person, simulationDate) && finalGrant(person);
+    return last &&
+      last.validTo >= simulationDate &&
+      !LR_EXCLUDED.includes(last.route)
+      ? { to: last.validTo }
+      : undefined;
+  });
   return {
     // Synthetic rule sets in tests have no parameter file; with no file at
     // all, every parameter file counts (contracts §16.4).
     policyAsOf: latestAsOf(ids) ?? latestAsOf(RULE_SET_IDS)!,
     byRuleSet,
+    ...renewedCards(continued),
     ...(shortCircuit && { shortCircuit }),
   };
 }

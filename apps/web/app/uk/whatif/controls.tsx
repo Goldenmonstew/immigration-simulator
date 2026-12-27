@@ -10,6 +10,7 @@ import { punct } from '../../../i18n/punctuation';
 import {
   type Draft,
   type Errors,
+  needsPrincipal,
   validateStep,
   visibleIncomeYears,
   MAX_DATE,
@@ -294,6 +295,8 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
   focusForRule,
   initial: initialWhatIf,
   apply: applyWhatIf,
+  renewedNote: (draft) =>
+    needsPrincipal(draft) ? 'whatif.renewedPrincipal' : undefined,
   validate(afterDraft, controls) {
     const errors: Errors = {};
     const dateError = validateStep({ ...afterDraft, step: 8 }).simulationDate;

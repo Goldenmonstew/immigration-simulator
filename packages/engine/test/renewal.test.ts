@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import {
+  adaptUkResult,
+  evaluate,
   evaluateAustraliaFull,
   evaluateGermanyFull,
   evaluateGreece,
@@ -18,9 +20,11 @@ import type {
   DeFullRequest,
   EsFullInput,
   GrFullRequest,
+  ImmigrationEpisode,
   IrelandFullRequest,
   JpFullRequest,
   MyPassPeriod,
+  PersonTimeline,
   PtFullRequest,
 } from '../src';
 import { horizonEnd } from '../src/pilot';
@@ -329,6 +333,71 @@ describe('renewedCards', () => {
     expect(cards({ kind: 'employment', ...ended })).toBeUndefined();
     // A UNHCR card is no pass.
     expect(cards({ kind: 'unhcr', ...card })).toBeUndefined();
+  });
+
+  test('United Kingdom: the last permission, and the principal’s', () => {
+    const grant = (
+      route: ImmigrationEpisode['route'],
+      validTo = to,
+      validFrom = from,
+    ): ImmigrationEpisode => ({ route, role: 'MAIN', validFrom, validTo });
+    const person = (
+      episodes: ImmigrationEpisode[],
+      patch: Partial<PersonTimeline> = {},
+    ): PersonTimeline => ({
+      dateOfBirth: '1990-01-01',
+      nationality: 'CHN',
+      episodes,
+      absences: [],
+      incomeYears: [],
+      benefits: [],
+      relationships: [],
+      criminalRecord: [],
+      immigrationBreaches: [],
+      ...patch,
+    });
+    const run = (timeline: PersonTimeline, principal?: PersonTimeline) =>
+      evaluate({ simulationDate, timeline, principal });
+    const cards = (...args: Parameters<typeof run>) =>
+      run(...args).renewedCards;
+    const bno = person([grant('HONG_KONG_BNO')]);
+    expect(cards(bno)).toEqual([{ to }]);
+    expect(adaptUkResult(run(bno)).renewedCards).toEqual([{ to }]);
+    expect(
+      cards(person([grant('HONG_KONG_BNO', '2026-12-23')])),
+    ).toBeUndefined();
+    // A later grant ends the one before it, whatever date that one shows.
+    expect(
+      cards(
+        person([
+          grant('SKILLED_WORKER', '2029-12-31'),
+          grant('HONG_KONG_BNO', to, '2026-06-01'),
+        ]),
+      ),
+    ).toEqual([{ to }]);
+    // No settlement period counts these, so no date takes them as renewed.
+    for (const route of ['VISIT', 'SEASONAL_WORKER', 'UKRAINE_SCHEME'] as const)
+      expect(cards(person([grant(route)])), route).toBeUndefined();
+
+    const partner = person(
+      [
+        {
+          ...grant('HONG_KONG_BNO'),
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+        },
+      ],
+      { relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' }] },
+    );
+    const principal = person([grant('HONG_KONG_BNO', '2028-03-31')]);
+    expect(cards(partner, principal)).toEqual([{ to }, { to: '2028-03-31' }]);
+    // Settled, the principal needs none.
+    expect(
+      cards(partner, {
+        ...principal,
+        settled: { date: '2026-06-01', route: 'HONG_KONG_BNO' },
+      }),
+    ).toEqual([{ to }]);
   });
 
   test('Australia', () => {

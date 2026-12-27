@@ -1,10 +1,13 @@
 import {
+  addYears,
   familyFiveYearStart,
   familyIncomeThreshold,
   type PersonTimeline,
+  type RenewedCard,
 } from '@uk-immigration/engine';
 import {
   type CefrLevel,
+  currentLaw2026_11,
   earnedSettlement2026_11,
 } from '@uk-immigration/policy-data';
 import {
@@ -13,7 +16,7 @@ import {
   validDate,
   visibleIncomeYears,
 } from './questionnaire';
-import type { WhatIfTarget } from './whatif';
+import { renewedRow, type WhatIfTarget } from './whatif';
 
 export const focusControls = {
   english: 'whatif-english',
@@ -121,7 +124,59 @@ export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
   return initial;
 }
 
-export function applyWhatIf(draft: Draft, whatIf: WhatIf): Draft {
+/**
+ * The last permission continued without a gap past `date`, as projected filings
+ * take it. Its end is an assumption: every permission has one here, and this
+ * one lies past any filing the current rules can be projected to from then.
+ */
+function continuedPast(
+  date: string,
+  person: PersonTimeline,
+  renewed: readonly RenewedCard[],
+): PersonTimeline {
+  const last = renewedRow(
+    person.episodes.map((episode) => ({
+      from: episode.validFrom,
+      to: episode.validTo,
+      episode,
+    })),
+    renewed,
+  )?.episode;
+  const end = addYears(
+    date,
+    currentLaw2026_11.values.longResidenceQualifyingYears.value + 1,
+  );
+  return {
+    ...person,
+    episodes: person.episodes.map((episode) =>
+      episode === last ? { ...episode, validTo: end } : episode,
+    ),
+  };
+}
+
+export function applyWhatIf(
+  stored: Draft,
+  whatIf: WhatIf,
+  renewed: readonly RenewedCard[] = [],
+): Draft {
+  // The principal's permission is a record of its own.
+  const draft = renewed.length
+    ? {
+        ...stored,
+        timeline: continuedPast(
+          whatIf.simulationDate,
+          stored.timeline,
+          renewed,
+        ),
+        ...(stored.principal && {
+          principal: continuedPast(
+            whatIf.simulationDate,
+            stored.principal,
+            renewed,
+          ),
+        }),
+      }
+    : stored;
   const dated =
     draft.simulationDate === whatIf.simulationDate
       ? draft
