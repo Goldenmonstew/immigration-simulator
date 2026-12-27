@@ -241,6 +241,16 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-815', locator: '§5.8, p3' },
       ],
     },
+    // Months of unpaid absence or reduced pay for a reason in SUI 36.1. Up to
+    // this many in all, the rest of the 12 may be taken pro rata; with any one
+    // longer, the 12 months ending when the first such one started.
+    skilledWorkerCareAbsenceMonths: {
+      value: 3,
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW12, SW 23A.7, p19' },
+        { srcId: 'SRC-815', locator: '§5.10, p3' },
+      ],
+    },
     // SW 21.2(a): the 5-year period of rows A and B must include permission
     // granted on an application made before this date (not under SW 21.3).
     skilledWorkerTransitionalApplicationsBefore: {

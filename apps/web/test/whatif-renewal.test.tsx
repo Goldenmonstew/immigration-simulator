@@ -1830,10 +1830,9 @@ describe('United Kingdom: a result date after the last permission', () => {
         page.move(date);
         // To be confirmed, as the result page says; not taken as met.
         expect(page.asked(earnings)).toMatchObject({
-          label: `截至递交日 ${date} 的 12 个月里（自雇的，在递交日前最近一个完整的 financial year 里），你从担保方取得的收入是否至少 £25,000？`,
-          hint: expect.stringContaining(
-            '自雇的，看递交日前最近一个完整的 financial year',
-          ),
+          label: `截至递交日 ${date} 的 12 个月里（自雇的，在递交日前最近一个完整的 financial year 里），你从担保方取得的收入是否至少 £25,000？有产假、病假等无薪或减薪的，先按下面的说明折算，再看是否达到。`,
+          // SW 23A.7: may be adjusted, with both ways worked out.
+          hint: '按 SW 23A.5–23A.7 计；自雇的，看递交日前最近一个完整的 financial year。这 12 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，内政部可以调整要求（SW 23A.7），可以这样估算：合计不超过 3 个月的，只看其余月份，按比例算，例如无薪 2 个月，就看其余 10 个月的收入是否达到 £25,000 的 10/12（约 £20,833）；有任何一次超过 3 个月的，改看第一次这样的缺勤开始那天为止的 12 个月。',
           value: '',
         });
         const premise =
@@ -1983,12 +1982,8 @@ describe('United Kingdom: a result date after the last permission', () => {
       page.move(date);
       expect(page.asked(earnings)).toBeUndefined();
       expect(page.asked(`principal-${earnings}`)).toMatchObject({
-        label: expect.stringContaining(
-          '(if self-employed, in the last full financial year before it)',
-        ),
-        hint: expect.stringContaining(
-          'if you have been self-employed, of the last full financial year',
-        ),
+        label: `In the 12 months to the filing date of ${date} (if self-employed, in the last full financial year before it), did you earn at least £25,000 from your sponsor? If you had unpaid absence or reduced pay, such as maternity or sick leave, first adjust for it as set out below.`,
+        hint: 'Count earnings as in SW 23A.5–23A.7; if you have been self-employed, those of the last full financial year before the filing date. For unpaid absence or reduced pay in the 12 months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, the Home Office may adjust the requirement (SW 23A.7). To estimate: for up to 3 months in all, take the other months pro rata, so with 2 unpaid months, check whether you earned 10/12 of £25,000 (about £20,833) in the other 10; if any one absence was longer than 3 months, check the 12 months ending on the day the first such absence started.',
       });
       expect(page.paragraphs()).toEqual(
         expect.arrayContaining([

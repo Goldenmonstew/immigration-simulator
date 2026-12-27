@@ -59,11 +59,11 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swFiveYear.appliedBeforeHint':
     'The transitional arrangement for care workers and Appendix Skilled Occupations Table 3a jobs needs the period to include a grant applied for before {cutoff} (SW 21.2(a)). Asked only when the permission start and Certificate of Sponsorship (CoS) dates do not settle it.',
   'swFiveYear.careEarnings':
-    'In the {months} months to the filing date of {date} (if self-employed, in the last full financial year before it), did you earn at least £{earnings} from your sponsor?',
+    'In the {months} months to the filing date of {date} (if self-employed, in the last full financial year before it), did you earn at least £{earnings} from your sponsor? If you had unpaid absence or reduced pay, such as maternity or sick leave, first adjust for it as set out below.',
   'swFiveYear.laterDate':
     'With the answers above, the filing date checked moves to {date}. Confirm these details for that date, or leave them unknown if you cannot confirm them yet.',
   'swFiveYear.careEarningsHint':
-    'Count earnings as in SW 23A.5–23A.7: those of the {months} months to the filing date or, if you have been self-employed, of the last full financial year before it. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under SW 23A.7.',
+    'Count earnings as in SW 23A.5–23A.7; if you have been self-employed, those of the last full financial year before the filing date. For unpaid absence or reduced pay in the {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, the Home Office may adjust the requirement (SW 23A.7). To estimate: for up to {absenceLimit} months in all, take the other months pro rata, so with {absent} unpaid months, check whether you earned {worked}/{months} of £{earnings} (about £{share}) in the other {worked}; if any one absence was longer than {absenceLimit} months, check the {months} months ending on the day the first such absence started.',
   'swFiveYear.premise':
     'A {five}-year date on the result page depends on these being confirmed. Until you answer, the {five}-year route has no outcome.',
   'swRowE.principal': 'Principal applicant’s settlement salary',

@@ -158,7 +158,8 @@ export interface SkilledWorkerFiveYearFiling {
   /**
    * SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the
    * sponsor in the 12 months ending on `date` or, if self-employed, in the
-   * last full financial year before it.
+   * last full financial year before it, after any adjustment for unpaid
+   * absence or reduced pay (SW 23A.7).
    */
   careEarnings?: boolean;
 }

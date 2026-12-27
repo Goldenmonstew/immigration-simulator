@@ -216,15 +216,26 @@ export function SkilledWorkerFiveYearFields({
     (on: string) => (change: Partial<SkilledWorkerFiveYearFiling>) =>
       save(withFiling(stored, on, change));
   const prefix = `${principal ? 'principal-' : ''}sw-five-year`;
+  const months = cl.values.skilledWorkerCareEarningsMonths.value;
+  const earnings = cl.values.skilledWorkerCareEarnings.value;
+  // The example of an adjustment under SW 23A.7(a): away for a month less than
+  // the most it covers.
+  const absenceLimit = cl.values.skilledWorkerCareAbsenceMonths.value;
+  const absent = absenceLimit - 1;
+  const worked = months - absent;
   const values = {
     from: cl.values.skilledWorkerEarnedSettlementFrom.value,
     cutoff: cl.values.skilledWorkerTransitionalApplicationsBefore.value,
     date,
     five: String(cl.values.skilledWorkerQualifyingYears.value),
     ten: String(cl.values.skilledWorkerQualifyingYearsTen.value),
-    months: String(cl.values.skilledWorkerCareEarningsMonths.value),
+    months: String(months),
     salary: pounds(cl.values.skilledWorkerFiveYearSalary.value),
-    earnings: pounds(cl.values.skilledWorkerCareEarnings.value),
+    earnings: pounds(earnings),
+    absenceLimit: String(absenceLimit),
+    absent: String(absent),
+    worked: String(worked),
+    share: pounds(Math.round((earnings * worked) / months)),
   };
   const hint = (key: TranslationKey) =>
     Object.entries(values).reduce(
