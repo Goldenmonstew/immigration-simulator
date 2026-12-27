@@ -315,11 +315,11 @@ interface SourceView {
 | 马来西亚 | `passes` | 最后有效日必填，不能清空：另加一段同种类的准证，从到期次日起。网页把它的最后有效日写成新日期之后一年；这是假设，只表示那天准证仍有效 |
 | 澳大利亚 | `visas`（只有 457、482） | 清空 `to`。与香港类别一起评估时，`hongKongPrimaryVisaTerms` 改为"否"：香港类别只算原来那份签证，续签的不算（第 9.5 节）。结果里的 `AU-HK-primary-visa` 会因此未满足，要向用户说明是这个原因 |
 
-德国把日期往后改时，以下几处不论勾不勾都要改，不改就与结果页推算的日期对不上：
+德国改了日期，以下几处不论勾不勾都要改，不改就与结果页推算的日期对不上：
 
-- `contributionMonths`（养老缴费月数）填了的，从原评估日到新日期每满一个月加 1。
-- `blueCardEmploymentMonths`（蓝卡就业月数）填了、又没有逐月填 `mobility.blueCard.employment` 的，从原评估日起每满一个月加 1；蓝卡更晚才开始的，从开始日起。勾上时加到新日期，不勾时只加到蓝卡到期的次日。
-- 只对原评估日成立的确认改为没有回答：`mobility.titles` 里 `validTo` 为 `null` 的、`continuingUnder81` 答了"是"的，以及 `cardHeldAtDecision` 答了"是"的。当作已续期的那张证件照上表改。
+- 日期往后改的，`contributionMonths`（养老缴费月数）填了就从原评估日到新日期每满一个月加 1。
+- 日期往后改的，`blueCardEmploymentMonths`（蓝卡就业月数）填了、又没有逐月填 `mobility.blueCard.employment` 时，看新日期以前最后开始的一张许可：不是蓝卡的不加；是蓝卡的，从原评估日起每满一个月加 1，前后没有空档的几张蓝卡里最早一张在原评估日以后才开始的，从它的开始日起。加到哪天为止：勾上的，或这张蓝卡没有到期日、还没到期、答了"到期前已申请续期"（`renewing`）的，加到新日期；其余只加到它到期的次日。
+- 日期往后、往前改都一样：只对原评估日成立的确认改为没有回答，包括 `mobility.titles` 里 `validTo` 为 `null` 的、`continuingUnder81` 答了"是"的，以及 `cardHeldAtDecision` 答了"是"的。当作已续期的那张证件照上表改。
 
 ### 日期类型与回写
 
