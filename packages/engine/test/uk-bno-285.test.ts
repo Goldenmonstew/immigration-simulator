@@ -168,16 +168,20 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
   });
 
   test('Long Residence is held to its own B2 and gets no reminder', () => {
+    // The principal's A2 keeps both of them from settling on BN(O).
     const { law } = assess('2026-12-27', {
-      timeline: person(
-        [
-          ep('STUDENT', '2017-09-01', '2025-01-31'),
-          ep('HONG_KONG_BNO', '2025-02-01'),
-        ],
-        { english: { cefrLevel: 'B2' } },
-      ),
+      timeline: person([
+        ep('STUDENT', '2018-09-01', '2025-01-31'),
+        ep('HONG_KONG_BNO', '2025-02-01', '2032-12-31', {
+          role: 'DEPENDANT',
+          dependantOf: 'RELATIVE',
+        }),
+      ]),
+      principal: person(bno, { english: { cefrLevel: 'A2' } }),
     });
+    expect(law.earliestDate).toBe('2028-08-04');
     expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+    expect(law.rule('CL-ENGLISH')?.status).toBe('FAIL');
     expect(law).not.toHaveProperty('summary');
   });
 
@@ -737,7 +741,9 @@ describe('the route that English and Life in the UK already allow (contracts §2
     expect(law.rule('CL-ENGLISH')?.status).toBe('FAIL');
   });
 
-  test('both languages give the same dates and figures', () => {
+  test('both languages give the same dates, figures and levels', () => {
+    const levels = (text = '') =>
+      [...new Set(text.match(/\b[ABC][12]\b/g))].sort();
     const requests = [
       ...[{ cefrLevel: 'B1' as const }, undefined].map((english) =>
         person(studentFirst, { english, lifeInTheUk: undefined }),
@@ -752,6 +758,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
           assess('2026-12-27', { timeline: request, locale }).law.summary,
       );
       expect(figures(en)).toEqual(figures(zh));
+      expect(levels(en)).toEqual(levels(zh));
       expect(en).not.toMatch(/[\u4e00-\u9fff]/);
     }
   });
