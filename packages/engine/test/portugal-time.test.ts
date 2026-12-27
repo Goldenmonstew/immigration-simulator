@@ -524,6 +524,15 @@ describe('the renewal period', () => {
       from: '2026-05-14',
       to: '2026-06-30',
     });
+    const [periodCheck] = pathway(D, {
+      simulationDate: '2026-05-20',
+      permits,
+    }).checks;
+    expect(periodCheck.explanation).toContain('2026-05-14 至 2026-06-30');
+    // A date from before it belongs to the renewal of the card before.
+    expect(
+      window('2026-05-20', { permits, renewal: { filedOn: '2026-05-05' } }),
+    ).toBeDefined();
   });
 
   test('of an ordinary permit', () => {
@@ -550,6 +559,35 @@ describe('the renewal period', () => {
       expect(filed('2026-11-29'), key).toEqual(days);
       expect(filed('2026-12-27'), key).toEqual(days);
     }
+    // Not before a card of less than ninety days begins, nor by a receipt for
+    // the card before it.
+    const short = {
+      permits: [
+        card('temporary', '2024-11-01', '2026-10-31'),
+        card('temporary', '2026-11-01', '2027-01-15'),
+      ],
+    };
+    const late = { from: '2026-11-01', to: '2026-12-16' };
+    expect(renewal('2026-11-20', short)).toEqual(late);
+    expect(
+      renewal('2026-11-20', {
+        ...short,
+        renewal: { receiptIssuedOn: '2026-10-20' },
+      }),
+    ).toEqual(late);
+    expect(
+      check(E, 'PT-E01', { simulationDate: '2026-11-20', ...short })
+        ?.explanation,
+    ).toContain('2026-11-01 至 2026-12-16');
+    // One of thirty days or less leaves no day for it, even planned ahead.
+    const brief = [card('temporary', '2027-02-01', '2027-02-20')];
+    expect(renewal('2027-02-02', { permits: brief })).toBeUndefined();
+    expect(
+      renewal('2026-12-26', {
+        permits: [...permits, ...brief],
+        renewal: { filedOn: '2027-02-05' },
+      }),
+    ).toBeUndefined();
     expect(renewal('2026-12-26', { permits: [] })).toBeUndefined();
     expect(
       renewal('2026-12-26', { permits: [card('temporary', '2024-03-01')] }),

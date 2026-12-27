@@ -3451,3 +3451,9 @@
 | 4441 | 葡萄牙黄金签证过了续期期限的按期限那天看停留；到结束都住不满的一期，说明先写以续期获准为前提；任务 280 报告补这几条的核对 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`docs/{pending-details.md,tasks/reports/280-state-machine-pt.md}` |
 | 4442 | 葡萄牙政策变更记录补一条：2026-12-22 居留年限证明只能网上申请（SRC-858，日期放进参数 `timeCertificateOnlineFrom`）；登记 gov.pt 入籍页（SRC-859），挂到 2026-05-19 新国籍法施行一条。App 的政策动态要用 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`apps/web/lib/{portugal-policy,sources}.ts`、`apps/web/i18n/countries/portugal-module.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/{SOURCES,versioning}.md` |
 | 4443 | 葡萄牙三份官方网页归档到私有快照库并登记（SRC-857、858、859）；858、859 每周核对看不了，标 `dynamic` | `docs/SOURCES.md`、`docs/tasks/reports/280-state-machine-pt.md` |
+
+## 2026-12-27 任务 284
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4470 | 葡萄牙不到 90 天的普通居留卡：续期窗口的起点原来按到期前 90 天算，会早于卡生效那天，现在不早于生效日，`PT-E01` 的说明同步；有效期只有 30 天或更短的卡没有一天可以按时递交，不给窗口。黄金签证的窗口原来已经不早于生效日，现在说明里的期间、"是否已在期限内递交"也用同一起点，上一张卡的递交日不再算到这张卡上。两条路径共用 `ptRenewalPeriod` | `packages/engine/src/portugal{,-full-residence}.ts`、`packages/engine/test/portugal-time.test.ts`、`docs/{pending-details,questionnaire-machine}.md` |

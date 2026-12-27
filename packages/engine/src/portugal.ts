@@ -237,6 +237,15 @@ export function ptGoldenVisaToRenew(req: PermitsOnDate) {
 }
 
 /**
+ * When the renewal of a card that ends on `end` can be filed: from 90 to 30
+ * days before (PD-149), though not before the card begins.
+ */
+export const ptRenewalPeriod = ({ from }: PtPermit, end: IsoDate) => ({
+  opens: later(addDays(end, -v.renewalWindowDays.value), from),
+  deadline: addDays(end, -v.renewalDeadlineDays.value),
+});
+
+/**
  * A date that shows the renewal was filed within its period, by `on`: the
  * filing itself, AIMA's receipt or its payment proof.
  */
@@ -1918,15 +1927,13 @@ export function evaluatePortugal(
       });
     } else {
       const granted = cards[0].from;
-      const opens = addDays(expiry, -v.renewalWindowDays.value);
-      const deadline = addDays(expiry, -v.renewalDeadlineDays.value);
-      const windowFrom = later(opens, current.from);
+      const { opens, deadline } = ptRenewalPeriod(current, expiry);
       // A renewal filed in time is checked on that day, and is not past the
       // deadline later on.
       const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
       const passed = !filed && sim > deadline;
       /** The day the renewal is filed, or the first it still can be or could. */
-      const judged = filed ?? later(windowFrom, earlier(sim, deadline));
+      const judged = filed ?? later(opens, earlier(sim, deadline));
       // Minimum stays from the grant: the first year, then each later period
       // of 2 years (art. 65-C; AIMA's FAQ n.º 24 says the same). One over by
       // the end of the card must be met. The rules do not say whether one
@@ -1984,7 +1991,7 @@ export function evaluatePortugal(
           ? 'NOT_MET'
           : stays.open
             ? 'UNKNOWN'
-            : windowFrom > sim
+            : opens > sim
               ? 'FUTURE'
               : 'MET';
       // The projections above took it as renewed if that is granted. Say so
@@ -2030,10 +2037,7 @@ export function evaluatePortugal(
         .map((p) => p.from)
         .sort()[0];
       const switchFirst =
-        status !== 'NOT_MET' &&
-        windowFrom > sim &&
-        !!switchOn &&
-        switchOn <= windowFrom;
+        status !== 'NOT_MET' && opens > sim && !!switchOn && switchOn <= opens;
       const kept = afterYears(granted, v.goldenVisaInvestmentYears.value);
       const shortText = (p: {
         from: IsoDate;
@@ -2108,8 +2112,8 @@ export function evaluatePortugal(
         switchFirst
           ? notRenewed(
               switchOn,
-              `，早于可以续期的 ${windowFrom}`,
-              `, before renewal becomes possible on ${windowFrom}`,
+              `，早于可以续期的 ${opens}`,
+              `, before renewal becomes possible on ${opens}`,
             )
           : {
               id: 'PT-GOLDEN-VISA',
@@ -2117,15 +2121,15 @@ export function evaluatePortugal(
               status,
               earliestDate:
                 status === 'FUTURE'
-                  ? windowFrom
+                  ? opens
                   : status === 'MET'
                     ? sim
                     : undefined,
-              sureDate: status === 'UNKNOWN' ? windowFrom : undefined,
+              sureDate: status === 'UNKNOWN' ? opens : undefined,
               renewalWindow:
                 status === 'NOT_MET' || filed
                   ? undefined
-                  : { from: windowFrom, to: deadline },
+                  : { from: opens, to: deadline },
               summary: sentences(windowNote, stayNote, investmentNote),
               checks: [
                 {

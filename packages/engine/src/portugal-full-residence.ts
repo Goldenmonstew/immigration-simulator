@@ -19,7 +19,7 @@ import {
 } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
-import { ptCardEnd, ptFiledInTime } from './portugal';
+import { ptCardEnd, ptFiledInTime, ptRenewalPeriod } from './portugal';
 import type { PtPathway, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -1051,8 +1051,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     )
     .sort((a, b) => b.from.localeCompare(a.from))[0];
   const end = card && ptCardEnd(card, at);
-  const opens = end && addDays(end, -time.renewalWindowDays.value);
-  const deadline = end && addDays(end, -time.renewalDeadlineDays.value);
+  const { opens, deadline } = end
+    ? ptRenewalPeriod(card, end)
+    : { opens: undefined, deadline: undefined };
   // Without the filing date, a receipt or payment proof can show it was in time.
   const filedInTime =
     opens && deadline ? ptFiledInTime(e, opens, deadline, at) : undefined;
@@ -1286,7 +1287,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       timeChecks: [window],
       notes,
       renewalWindow:
-        opens && deadline && at <= deadline && !filedInTime
+        opens &&
+        deadline &&
+        at <= deadline &&
+        // A card of thirty days or less leaves no day for it.
+        opens <= deadline &&
+        !filedInTime
           ? { from: opens, to: deadline }
           : undefined,
     },
