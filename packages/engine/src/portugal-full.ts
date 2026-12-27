@@ -27,7 +27,7 @@ import {
   ordinaryRenewal,
   permanentResidence,
   ptLongTermTrips,
-  ptProtectionInterrupted,
+  ptProtection,
 } from './portugal-full-residence';
 import type { PtFullRequest, PtFullResult } from './portugal-full-types';
 import type { IsoDate } from './types';
@@ -79,13 +79,13 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     renewal && pending && pending < renewal.since
       ? timeResult(timed).pathways[0]
       : asOfNow;
-  // EU long-term resident status does not take postings for absences, and
-  // counts a protected person's residence again once it was interrupted.
-  const protectionFrom = ptProtectionInterrupted(request)?.from;
+  // EU long-term resident status does not take postings for absences, nor the
+  // wait for international protection for certain residence.
+  const protection = ptProtection(request);
   const longTermTime =
-    protectionFrom || request.longTerm?.acceptedWorkPostings?.length
+    protection || request.longTerm?.acceptedWorkPostings?.length
       ? timeResult(
-          { ...request, trips: ptLongTermTrips(request), protectionFrom },
+          { ...request, trips: ptLongTermTrips(request), protection },
           renewal?.card,
         ).pathways[2]
       : longTerm;
