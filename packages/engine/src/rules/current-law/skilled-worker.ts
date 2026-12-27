@@ -10,11 +10,12 @@ import {
   skilledWorkerNationalPaySource,
   table3DirectPayOccupations,
 } from '@uk-immigration/policy-data';
-import { addDays, addYears, fullYears } from '../../dates';
+import { addDays, addMonths, addYears, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
   continuousRun,
   episodeOn,
+  finalGrant,
   currentResidence,
   permissionChanges,
   recordedEnd,
@@ -2165,25 +2166,47 @@ export const clSwFiveYear = defineRule(
 );
 
 /**
- * SW 19.2(e)(ii): the last day to apply for a period completed on
- * `completion`, from the permission recorded as held on the reform date.
+ * The last day a permission granted by the reform date can run to: its
+ * certificate starts within months of the application (SW 5.1(c)) and lasts
+ * for years at most, the permission some days longer (SW 18.1).
  */
-function oneOffDeadline(timeline: PersonTimeline, completion: IsoDate) {
+const RENEWAL_LAST_DAY = addDays(
+  addYears(
+    addMonths(REFORM_FROM, cl.values.skilledWorkerCertificateStartMonths.value),
+    cl.values.skilledWorkerCertificateMaxYears.value,
+  ),
+  cl.values.skilledWorkerGrantDaysAfterCos.value,
+);
+
+/**
+ * SW 19.2(e)(ii): the last day to apply for a period completed on
+ * `completion`, from the permission recorded as held on the reform date. One
+ * that ended before that date and is taken as renewed (contracts §24) was held
+ * then as renewed, if that was granted by then (SRC-815 §5.12), to an end not
+ * known here (`renewed`). `certain` leaves such a renewal out.
+ */
+function oneOffDeadline(
+  timeline: PersonTimeline,
+  completion: IsoDate,
+  certain = false,
+) {
   const after = addDays(
     completion,
     cl.values.skilledWorkerOneOffWindowDays.value,
   );
-  const held = episodeOn(timeline, REFORM_FROM);
-  if (!held) return { date: after, held: false };
-  // Taken as renewed (contracts §24), it still ended on its own day. One that
-  // ended before the reform date was held then as renewed, to an end not
-  // known here.
-  const own = recordedEnd(held);
-  const renewed = own < REFORM_FROM;
-  const end = renewed ? held.validTo : own;
-  return completion <= end && end > after
-    ? { date: end, held: true, renewed }
-    : { date: after, held: false };
+  const last = finalGrant(timeline);
+  const held =
+    episodeOn(timeline, REFORM_FROM) ??
+    (last && isSkilledWorker(last) && last.validFrom <= REFORM_FROM
+      ? last
+      : undefined);
+  // Its own end: a renewal taken after it is another permission.
+  const own = held && recordedEnd(held);
+  const renewed = !!own && own < REFORM_FROM;
+  const end = renewed ? (certain ? undefined : RENEWAL_LAST_DAY) : own;
+  return end && completion <= end && end > after
+    ? { date: end, held: true, renewed, after }
+    : { date: after, held: false, renewed: false, after };
 }
 
 /**
@@ -2197,13 +2220,14 @@ function oneOffDeadlines(
   timeline: PersonTimeline,
   residence: CurrentResidence,
   basis: ReturnType<typeof fiveYearRows>,
+  certain?: boolean,
 ) {
-  const first = oneOffDeadline(timeline, residence.completion);
+  const first = oneOffDeadline(timeline, residence.completion, certain);
   const completion = addYears(basis.occupationStart, FIVE);
   const occupation =
     (basis.rows.includes('A') || basis.rows.includes('B3A')) &&
     completion > residence.completion
-      ? { ...oneOffDeadline(timeline, completion), completion }
+      ? { ...oneOffDeadline(timeline, completion, certain), completion }
       : undefined;
   return {
     first,
@@ -2220,7 +2244,7 @@ function oneOffDeadlines(
  * after the reform date, before which no application made on or after it
  * can be refused.
  */
-function oneOffFacts(ctx: RuleContext) {
+function oneOffFacts(ctx: RuleContext, certain?: boolean) {
   const { filing, residence } = atFiveYearFiling(ctx);
   const date = filing.simulationDate;
   if (!underEarnedSettlementRules(date) || !residence?.applicationDate)
@@ -2232,6 +2256,7 @@ function oneOffFacts(ctx: RuleContext) {
     ctx.timeline,
     residence,
     basis,
+    certain,
   );
   const lateFirst = date > deadline.date;
   const late = lateFirst && (!occupation || date > occupation.date);
@@ -2258,20 +2283,33 @@ function oneOffFacts(ctx: RuleContext) {
  * cannot be SW 21.3: a refusal confirmed (SW 19.2(e)(i)), which only a later
  * SW 21.3 date escapes (review221-2 risk 2), or applying after the deadline
  * (SW 19.2(e)(ii)). `timeline` is as recorded, before any renewal is
- * assumed.
+ * assumed. A projected date does not rest on one granted by the reform date.
  */
 function missesOneOffWindow(
   timeline: PersonTimeline,
   filing: RuleContext,
   residence: CurrentResidence,
   refused: boolean,
+  projected: boolean,
 ) {
   const basis = fiveYearRows(filing, settlementSalaryRows(filing)!);
   if (basis.rows.some((row) => row === 'B3' || row === 'BM')) return false;
   if (refused) return true;
-  const { first, occupation } = oneOffDeadlines(timeline, residence, basis);
+  const { first, occupation } = oneOffDeadlines(
+    timeline,
+    residence,
+    basis,
+    projected,
+  );
   return filing.simulationDate > (occupation ?? first).date;
 }
+
+const ONE_OFF_SOURCES = [
+  hc791('APP SW10, SW 19.2(e)–(f), pp15–16'),
+  hc791('APP SW11, SW 21.3, p16'),
+  hc791('Implementation, p6'),
+  { srcId: 'SRC-815', locator: '§5.11–5.13, pp3–4' },
+];
 
 export const clSwOneOff = defineRule(
   {
@@ -2279,12 +2317,7 @@ export const clSwOneOff = defineRule(
     ruleSetId: RULE_SET,
     title: `Skilled Worker ${FIVE} 年定居的一次性申请机会（HC 791）`,
     titleEn: `One-off opportunity for Skilled Worker settlement after ${FIVE} years (HC 791)`,
-    sources: [
-      hc791('APP SW10, SW 19.2(e)–(f), pp15–16'),
-      hc791('APP SW11, SW 21.3, p16'),
-      hc791('Implementation, p6'),
-      { srcId: 'SRC-815', locator: '§5.11–5.13, pp3–4' },
-    ],
+    sources: ONE_OFF_SOURCES,
     pendingDetails: ['PD-654', 'PD-662'],
   },
   (ctx) => {
@@ -2313,9 +2346,20 @@ export const clSwOneOff = defineRule(
       d.held
         ? d.renewed
           ? L(
-              `${REFORM_FROM} 当日持有的是续期后的许可，须在它到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)），这里假设它到申请日还没有到期`,
-              `the permission held on ${REFORM_FROM} is the renewed one, whose expiry is the last day to apply (SW 19.2(e)(ii)(2)–(3)) and is assumed to be no earlier than the application`,
-            )
+              `填写的许可在 ${REFORM_FROM} 以前到期，当作已经续期：续期不晚于那天获批的，须在新许可到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）；那天以后才获批的，须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${d.after} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
+              `the permission entered ends before ${REFORM_FROM} and is taken as renewed. If the renewal is granted by that day, the last day to apply is the day the new permission expires (SW 19.2(e)(ii)(2)–(3)); if it is granted later, the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${d.after} (SW 19.2(e)(ii)(1))`,
+            ) +
+            (date > d.date
+              ? L(
+                  `。新许可最晚到 ${d.date} 到期（SW 5.1(c)、SW 18.1）`,
+                  `. The new permission expires by ${d.date} at the latest (SW 5.1(c), SW 18.1)`,
+                )
+              : date > d.after
+                ? L(
+                    '。这里按那时已经获批、新许可到申请日还没有到期算',
+                    '. Here it is taken as granted by then and as still valid on the day of the application',
+                  )
+                : '')
           : L(
               `${REFORM_FROM} 当日持有的许可于 ${d.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
               `the permission held on ${REFORM_FROM} expires on ${d.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
@@ -2398,6 +2442,14 @@ export const clSwOneOff = defineRule(
             : ''),
       ...(mixedOnly && { pendingDetails: ['PD-654'] }),
       ...(windowOpen && refused === false && { pendingDetails: ['PD-662'] }),
+      ...(deadline.renewed &&
+        late && {
+          sources: [
+            ...ONE_OFF_SOURCES,
+            { srcId: 'SRC-004', locator: 'SW 5.1(c)' },
+            { srcId: 'SRC-004', locator: 'SW 18.1' },
+          ],
+        }),
       assumptions: [
         L(
           '期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。',
@@ -2779,7 +2831,13 @@ function searchFiling(
       !requirements.some(blocks) &&
       !(
         reformed(date) &&
-        missesOneOffWindow(ctx.timeline, filing, residence, refused)
+        missesOneOffWindow(
+          ctx.timeline,
+          filing,
+          residence,
+          refused,
+          date > ctx.simulationDate,
+        )
       )
     )
       return { ...residence, requirements };
@@ -3021,11 +3079,10 @@ export function skilledWorkerPartnerResidence(
   // SW 21.3: a filing before the HC 791 date, or a period entirely in
   // Table 3 jobs, has no window to cut the check short (review215-3
   // decision 4).
-  const facts = oneOffFacts({
-    timeline: principalTimeline,
-    simulationDate,
-    locale: ctx.locale,
-  });
+  const facts = oneOffFacts(
+    { timeline: principalTimeline, simulationDate, locale: ctx.locale },
+    true,
+  );
   const bound = underEarnedSettlementRules(principalDate!) && !facts.exempt;
   const until = (deadline?: IsoDate) =>
     !bound

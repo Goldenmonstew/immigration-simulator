@@ -588,15 +588,64 @@ describe('renewedCards', () => {
         expect(late).toEqual(
           on('2028-08-30', first, worker('2028-08-01', '2039-08-30')),
         );
+      });
 
-        // Renewed before 2027-01-27, the permission held then is the new one.
-        const renewed = on('2027-06-15', {
-          ...worker('2022-03-01', '2038-06-15'),
-          recordedTo: '2027-01-15',
+      test('a permission ending before 2027-01-27 was held then as renewed, if that was granted by then', () => {
+        const entered = worker('2023-08-01', '2026-12-31');
+        const on = (date: string, episode: ImmigrationEpisode = entered) => {
+          const { result, rule } = law(
+            date,
+            person([episode], {
+              ...passed,
+              skilledWorkerFiveYear: { date, refused: false },
+            }),
+          );
+          return { result, window: rule('CL-SW-ONE-OFF')! };
+        };
+        const renewed = (date: string) =>
+          on(date, {
+            ...entered,
+            validTo: '2052-01-01',
+            recordedTo: '2026-12-31',
+          });
+        const both =
+          '续期不晚于那天获批的，须在新许可到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）；那天以后才获批的，须在满期后 28 天内、即 2028-08-29 当日或之前申请';
+        const assumed = '这里按那时已经获批、新许可到申请日还没有到期算';
+        // The projected date and the same day in a comparison.
+        const now = on(simulationDate);
+        expect(now.result.slice(1)).toEqual([5, '2028-07-04']);
+        const there = renewed('2028-07-04');
+        expect(there.result[0]).toBe('LIKELY_ELIGIBLE');
+        for (const { window } of [now, there]) {
+          expect(window.status).toBe('PASS');
+          expect(window.explanation).toContain(both);
+          expect(window.explanation).not.toContain(assumed);
+        }
+        // Later, it takes a renewal granted by then and still valid.
+        const later = renewed('2028-08-30');
+        expect(later.result).toEqual(['LIKELY_ELIGIBLE', 5, '2028-08-30']);
+        expect(later.window.explanation).toContain(assumed);
+        // Permission granted by then has ended by 2032-05-11 (SW 18.1).
+        expect(renewed('2032-05-11').result[1]).toBe(5);
+        const past = renewed('2032-05-12');
+        expect(past.result).toEqual(['LIKELY_NOT_ELIGIBLE', 10, '2033-07-04']);
+        expect(past.window.explanation).toContain('最晚到 2032-05-11 到期');
+        expect(past.window.explanation).not.toContain('2052');
+        expect(past.window.sources).toContainEqual({
+          srcId: 'SRC-004',
+          locator: 'SW 18.1',
         });
-        expect(renewed.result).toEqual(['LIKELY_ELIGIBLE', 5, '2027-06-15']);
-        expect(renewed.window?.explanation).toContain('续期后的许可');
-        expect(renewed.window?.explanation).not.toContain('2038');
+        // One that starts after that day was not held on it.
+        const gap = law(
+          '2028-08-30',
+          person([entered, worker('2027-02-15', '2032-12-31')], {
+            ...passed,
+            skilledWorkerFiveYear: { date: '2028-08-30', refused: false },
+          }),
+        ).rule('CL-SW-ONE-OFF')!;
+        expect(gap.explanation).toContain(
+          '5 年合格期于 2032-02-15 满期，须在满期后 28 天内',
+        );
       });
 
       test('the transitional arrangement goes by it in both columns, and says why without absences', () => {
@@ -678,6 +727,17 @@ describe('renewedCards', () => {
         expect(now.byRuleSet['current-law-2026-11']!.earliestDate).toBe(
           '2030-01-04',
         );
+        // A date does not rest on a renewal granted by 2027-01-27 either.
+        expect(
+          evaluate({
+            simulationDate,
+            timeline: partner('2028-07-31'),
+            principal: {
+              ...principal,
+              episodes: [worker('2023-08-01', '2026-12-31')],
+            },
+          }).principalSettles,
+        ).toBe('2028-07-04');
         // Together with the principal, there is nothing to take first.
         expect(
           evaluate({

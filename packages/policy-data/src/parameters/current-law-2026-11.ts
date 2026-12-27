@@ -248,6 +248,12 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-815', locator: '§5.7, p3' },
       ],
     },
+    // SW 5.1(c): the most months from the application to the start date on the
+    // certificate of sponsorship.
+    skilledWorkerCertificateStartMonths: {
+      value: 3,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 5.1(c)' }],
+    },
     // SOC 2020 care worker codes: the last granted permission under
     // SW 21.2(b)(i) and the jobs SW 11.2 keeps under SW 6.1B (the SOC 2010
     // codes 6145 and 6146 cannot be entered).
@@ -297,6 +303,11 @@ export const currentLaw2026_11 = {
     skilledWorkerNewEntrantGraduateExpiryYears: {
       value: 2,
       sources: [{ srcId: 'SRC-004', locator: 'SW 12.2(f)' }],
+    },
+    // SW 18.1: the most years from the start to the end date of a CoS.
+    skilledWorkerCertificateMaxYears: {
+      value: 5,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 18.1' }],
     },
     // SW 18.1: permission runs until this many days after the CoS end date.
     skilledWorkerGrantDaysAfterCos: {

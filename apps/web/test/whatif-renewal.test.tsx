@@ -1423,6 +1423,33 @@ describe('United Kingdom: a result date after the last permission', () => {
     ).toContain('by 2028-08-29');
   });
 
+  test('a permission ending before HC 791 applies: the same last day on both pages, and the question can be answered', () => {
+    const draft = applicant(person([worker('2023-08-01', '2026-12-31')]));
+    const window = (result: CountryResult) =>
+      law(result).checks.find(({ id }) => id === 'CL-SW-ONE-OFF')!.explanation;
+    const last = (text: string) =>
+      text.match(
+        /the permission entered ends.*\(SW 19\.2\(e\)\(ii\)\(1\)\)/,
+      )?.[0];
+    const onPage = last(window(uk.run(draft, 'en')));
+    expect(onPage).toContain('if it is granted later');
+    expect(onPage).toContain('by 2028-08-29');
+    const page = open(uk, draft);
+    page.move('2028-08-01');
+    expect(page.refusal()?.[1]).toBe('no');
+    expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
+    expect(last(window(page.compared()))).toBe(onPage);
+    // A permission granted by then lasts until 2032-05-11 at most.
+    page.move('2032-05-11');
+    expect(law(page.compared())).toMatchObject({ pathwayYears: 5 });
+    page.move('2032-06-01');
+    expect(window(page.compared())).toContain('expires by 2032-05-11');
+    expect(law(page.compared())).toMatchObject({
+      status: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+    });
+  });
+
   test('a care worker with no trips: neither column keeps the five years', () => {
     const carer = applicant(
       person([
