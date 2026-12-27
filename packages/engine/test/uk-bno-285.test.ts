@@ -494,6 +494,29 @@ describe('time on other routes to settlement counts towards the five years (HK 6
     ).toBe('2021-08-01');
   });
 
+  test('counting earlier time never puts the date back: a trip across the switch to BN(O)', () => {
+    // More than 180 whole days abroad in all, but fewer on BN(O): five years
+    // from the BN(O) grant are complete before five years from the return.
+    const dates = (route: ImmigrationEpisode['route']) => {
+      const { law } = assess('2026-12-27', {
+        timeline: person(
+          [
+            ep(route, '2022-01-01', '2025-05-31'),
+            ep('HONG_KONG_BNO', '2025-06-01'),
+          ],
+          { absences: [{ from: '2025-02-01', to: '2025-10-12' }] },
+        ),
+      });
+      return [law.earliestDate, law.rule(RESIDENCE)?.assumptions?.join()];
+    };
+    const [studentDate, studentNotes] = dates('STUDENT');
+    expect(studentDate).toBe('2030-05-04');
+    expect(studentNotes).toContain('（学生）不计入');
+    const [workerDate, workerNotes] = dates('SKILLED_WORKER');
+    expect(workerDate).toBe('2030-05-04');
+    expect(workerNotes).not.toContain('技术工作者');
+  });
+
   test('the period only applies while BN(O) is the current permission (HK 62.1(a))', () => {
     const { law } = assess('2026-12-27', {
       timeline: person([

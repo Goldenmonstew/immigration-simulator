@@ -137,20 +137,36 @@ export function hongKongBnoResidence(
   ) {
     return undefined;
   }
-  return currentResidence(
-    timeline,
-    simulationDate,
-    countsForHongKongBno,
-    cl.values.hongKongBnoQualifyingYears.value,
-    {
-      // HK 62.1(a): the most recent grant on the Hong Kong BN(O) route, in
-      // any capacity, so a child who takes their own BN(O) permission before
-      // filing keeps the date (review33a-5).
-      appliesOn: (e) => e.route === 'HONG_KONG_BNO',
-      notBefore,
-      allowSection3C: true,
-    },
-  );
+  const since = (start: IsoDate) =>
+    currentResidence(
+      timeline,
+      simulationDate,
+      (e) => countsForHongKongBno(e) && e.validFrom >= start,
+      cl.values.hongKongBnoQualifyingYears.value,
+      {
+        // HK 62.1(a): the most recent grant on the Hong Kong BN(O) route, in
+        // any capacity, so a child who takes their own BN(O) permission before
+        // filing keeps the date (review33a-5).
+        appliesOn: (e) => e.route === 'HONG_KONG_BNO',
+        notBefore,
+        allowSection3C: true,
+      },
+    );
+  const starts = timeline.episodes
+    .filter(countsForHongKongBno)
+    .map((e) => e.validFrom)
+    .sort();
+  // Any continuous five years will do. A long trip that began on an earlier
+  // permission restarts the whole period, and five years from a grant made
+  // during that trip can then be complete sooner.
+  return (timeline.absences.length ? starts : starts.slice(0, 1))
+    .map(since)
+    .reduce((best, later) =>
+      later?.applicationDate &&
+      (!best?.applicationDate || later.applicationDate < best.applicationDate)
+        ? later
+        : best,
+    );
 }
 
 /** HK 57.1, 62.1(b), 63.1: from adulthood the child can qualify independently. */
@@ -209,8 +225,12 @@ export const clHkbnoResidence5Y = defineRule(
     const names = [...new Set(others.map((e) => rn(e.route)))].join(
       L('、', ', '),
     );
-    // Once the 5 years are complete, what was left out no longer matters.
-    const left = completed ? undefined : before;
+    // Permission left out because of its route. It no longer matters once the
+    // 5 years are complete.
+    const left =
+      before && !completed && !countsForHongKongBno(before)
+        ? before
+        : undefined;
     const assumptions = [
       ...(child
         ? [
