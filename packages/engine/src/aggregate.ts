@@ -487,15 +487,26 @@ function assessDependant(
 function assessEarnedSettlement(
   ctx: RuleContext,
   ruleList: Rule[],
+  filingDate = ctx.simulationDate,
 ): SettlementAssessment {
   const current = episodeOn(ctx.timeline, ctx.simulationDate);
   if (current?.route === 'HONG_KONG_BNO') {
     const L = textFor(ctx);
+    const filing = {
+      ...ctx,
+      simulationDate: filingDate,
+      timeline: timelineAtFiling(ctx.timeline, filingDate),
+    };
     return toAssessment(
       { outcome: 'REQUIRES_REGULATED_REVIEW' },
       ruleList
         .filter((rule) => ES_BNO_RULES.includes(rule.meta.id))
-        .map((rule) => runRule(rule, ctx)),
+        .map((rule) =>
+          runRule(
+            rule,
+            ['ES-ENGLISH-B2', 'ES-KOL'].includes(rule.meta.id) ? filing : ctx,
+          ),
+        ),
       [esBaseAssumption(L)],
       L,
     );
@@ -1670,13 +1681,17 @@ function assessCurrentLaw(
   };
 }
 
-/** Assesses `rules` the way rule sets of this `kind` are aggregated (contracts §13.2). */
+/**
+ * Assesses `rules` the way rule sets of this `kind` are aggregated (contracts
+ * §13.2). `filingDate`: for Hong Kong BN(O), the day current law gives.
+ */
 export function assess(
   kind: RuleSet['kind'],
   rules: Rule[],
   ctx: RuleContext,
+  filingDate?: IsoDate,
 ): SettlementAssessment {
   return kind === 'ANNOUNCED'
-    ? assessEarnedSettlement(ctx, rules)
+    ? assessEarnedSettlement(ctx, rules, filingDate)
     : assessCurrentLaw(ctx, rules);
 }

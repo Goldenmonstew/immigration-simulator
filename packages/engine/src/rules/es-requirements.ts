@@ -289,10 +289,15 @@ function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
     return {
       status: 'UNKNOWN' as const,
       explanation:
-        L(
-          `未填写英语水平；按 ${date} 递交，要 CEFR ${required}。`,
-          `English level not provided; an application on ${date} needs CEFR ${required}.`,
-        ) + expected,
+        (month === fromMonth
+          ? L(
+              `未填写英语水平；没有说是当月的哪一天，按 ${date} 递交要 ${b1} 还是 ${b2} 还不能确定（PD-728）。`,
+              `English level not provided; the day in that month has not been given, so whether an application on ${date} needs ${b1} or ${b2} cannot be settled yet (PD-728).`,
+            )
+          : L(
+              `未填写英语水平；按 ${date} 递交，要 CEFR ${required}。`,
+              `English level not provided; an application on ${date} needs CEFR ${required}.`,
+            )) + expected,
       sources,
     };
   }

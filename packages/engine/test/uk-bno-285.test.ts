@@ -91,6 +91,55 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     }
   });
 
+  test('the announced column judges English on the day current law gives for filing', () => {
+    const at = (validFrom: string, extra: Partial<PersonTimeline> = {}) =>
+      assess('2026-12-27', {
+        timeline: person([ep('HONG_KONG_BNO', validFrom)], extra),
+      }).announced;
+    const later = at('2023-06-01').rule('ES-ENGLISH-B2')!;
+    expect(later.status).toBe('FAIL');
+    expect(later.explanation).toContain('低于 2028-05-04 递交时的 B2');
+    expect(at('2023-02-01').rule('ES-ENGLISH-B2')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('达到 2028-01-04 递交时的 B1'),
+    });
+    // Exempt by then because of age, in both requirements.
+    const exempt = at('2023-06-01', {
+      dateOfBirth: '1963-01-01',
+      lifeInTheUk: undefined,
+    });
+    for (const id of ['ES-ENGLISH-B2', 'ES-KOL'])
+      expect(exempt.rule(id)?.status).toBe('PASS');
+    // No date to go by: the simulation date.
+    const none = at('2023-06-01', { english: { cefrLevel: 'A2' } });
+    expect(none.rule('ES-ENGLISH-B2')?.explanation).toContain(
+      '低于 2026-12-27 递交时的 B1',
+    );
+  });
+
+  test('without an answer in March 2028 neither level is called the requirement', () => {
+    const text = (date: string) =>
+      assess(date, {
+        timeline: person(bno, { english: undefined }),
+      }).announced.rule('ES-ENGLISH-B2')!.explanation;
+    expect(text('2028-03-15')).toContain('要 B1 还是 B2 还不能确定（PD-728）');
+    expect(text('2028-02-29')).toContain('要 CEFR B1');
+    expect(text('2028-04-01')).toContain('要 CEFR B2');
+  });
+
+  test('someone below B1 is told too, on the day their five years are complete', () => {
+    const summary = (validFrom: string) =>
+      assess('2026-12-27', {
+        timeline: person([ep('HONG_KONG_BNO', validFrom)], {
+          english: { cefrLevel: 'A2' },
+        }),
+      }).law.summary;
+    expect(summary('2023-06-01')).toBe(
+      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+    );
+    expect(summary('2023-02-01')).toBeUndefined();
+  });
+
   test('the reminder stands beside a conclusion resting on B1 from that month, with its source', () => {
     const later = [ep('HONG_KONG_BNO', '2023-06-01')];
     const { result, law } = assess('2026-12-27', { timeline: person(later) });
