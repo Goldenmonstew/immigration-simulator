@@ -1,4 +1,4 @@
-import { addMonths } from '@uk-immigration/engine';
+import { addMonths, type RenewedCard } from '@uk-immigration/engine';
 import { greeceFull2026_11 } from '@uk-immigration/policy-data';
 import { GreeceWhatIfControls } from '../app/greece/whatif/controls';
 import type { TranslationKey } from '../i18n';
@@ -9,7 +9,7 @@ import {
   type GreeceDraft,
 } from './greece-draft';
 import { validDate } from './dates';
-import { renewRow, type CountryWhatIf } from './whatif';
+import { renewRow, withoutRenewed, type CountryWhatIf } from './whatif';
 
 export const greekLevels = [
   'legacy-A',
@@ -199,6 +199,26 @@ function withStartDates(draft: GreeceDraft, answeredOn: string): GreeceDraft {
   return next;
 }
 
+// The permits and the Greek Blue Card are two records. The answers on a renewal
+// have the date of the card held once more.
+function withCardsRenewed(
+  draft: GreeceDraft,
+  renewed: readonly RenewedCard[],
+): GreeceDraft {
+  return {
+    ...withoutRenewed(draft, 'currentCardExpiresOn', renewed),
+    permits: renewRow(draft.permits, renewed),
+    blueCardMobility: withoutRenewed(
+      draft.blueCardMobility,
+      'greekBlueCardThrough',
+      renewed,
+    ),
+    tenYear: withoutRenewed(draft.tenYear, 'cardExpiresOn', renewed),
+    greekFamily: withoutRenewed(draft.greekFamily, 'priorCardExpiry', renewed),
+    euFamily: withoutRenewed(draft.euFamily, 'priorCardExpiry', renewed),
+  };
+}
+
 export const greeceWhatIf: CountryWhatIf<GreeceDraft, GreeceWhatIf> = {
   focusControls: greeceFocusControls,
   focusForRule(id) {
@@ -248,11 +268,7 @@ export const greeceWhatIf: CountryWhatIf<GreeceDraft, GreeceWhatIf> = {
       ...activeGreeceAnswers(stored),
       simulationDate: knobs.simulationDate,
     };
-    // The permits and the Greek Blue Card are two records.
-    if (draft.permits) draft.permits = renewRow(draft.permits, renewed);
-    const blueCard = draft.blueCardMobility;
-    if (renewed.some(({ to }) => to === blueCard?.greekBlueCardThrough))
-      draft.blueCardMobility = { ...blueCard, greekBlueCardThrough: undefined };
+    if (renewed.length) draft = withCardsRenewed(draft, renewed);
     if (knobs.simulationDate !== base.simulationDate)
       draft = withStartDates(draft, base.simulationDate);
     if (knobs.noTrips) draft = withoutAbsences(draft);

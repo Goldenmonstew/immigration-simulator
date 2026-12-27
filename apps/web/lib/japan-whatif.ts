@@ -7,7 +7,6 @@ import type { TranslationKey } from '../i18n';
 import {
   activeJapanAnswers,
   japanSteps,
-  requestedDay,
   validateJapanStep,
   withJapanFilingDate,
   type JapanDraft,
@@ -76,7 +75,7 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
     id === 'jp.reentry.return-continuity'
       ? returnFocusByPath[pathwayId]
       : focusByCondition[id],
-  dateOf: requestedDay,
+  dateKnob: 'applicationDate',
   initial(stored) {
     const draft = activeJapanAnswers(stored);
     const pr = draft.permanentResidence.evidence;

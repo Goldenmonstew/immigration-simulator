@@ -1996,8 +1996,8 @@ export function evaluatePortugal(
         status: current ? 'UNKNOWN' : 'NOT_APPLICABLE',
         summary: current
           ? L(
-              '请填写当前黄金签证许可卡上的到期日，才能算出续期时间。',
-              'Enter the expiry date on your current golden visa card to work out the renewal dates.',
+              '续期时间按当前黄金签证许可卡上的到期日算：还没有填的，请填写；当作已按时续期的，新卡的到期日现在还不知道。',
+              'The renewal dates are worked out from the expiry date on your current golden visa card. Enter it if you have not; if the card is taken as renewed on time, the date on the new one is not known yet.',
             )
           : L(
               '记录中没有黄金签证（投资居留许可）。',

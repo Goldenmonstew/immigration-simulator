@@ -88,7 +88,12 @@ export const malaysiaWhatIf: CountryWhatIf<MalaysiaDraft, MalaysiaWhatIf> = {
     // long it runs is an assumption, only to stand for a pass still valid on
     // the compared date: a year past it leaves the months RP-T asks for, as
     // the dates on the result page do.
-    const pass = renewedRow(draft.passes, renewed);
+    // A UNHCR card is no pass.
+    const pass = renewedRow(
+      draft.passes,
+      renewed,
+      ({ kind }) => kind !== 'unhcr',
+    );
     if (pass)
       next.passes = [
         ...draft.passes!,

@@ -2,7 +2,11 @@
 
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import type { CountryPathway, CountryResult } from '@uk-immigration/engine';
+import type {
+  CountryPathway,
+  CountryResult,
+  RenewedCard,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -340,17 +344,25 @@ function WhatIfLab<D extends CountryDraft, K>({
   const [renewed, setRenewed] = useState(true);
   const renewedNote = controls.renewedNote?.(draft);
   const asEntered = controls.apply(draft, knobs);
-  const dateOf = (answers: D) =>
-    controls.dateOf?.(answers) ?? answers.simulationDate;
-  const date = dateOf(asEntered);
-  // The cards the result page takes as renewed on time whose date has passed
-  // on a later date. Past `until` it does not take them so either.
-  const passed =
-    date > dateOf(draft)
-      ? (before.renewedCards ?? []).filter(
-          ({ to, until }) => to < date && (!until || date <= until),
-        )
-      : [];
+  const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
+  const [first, date] = [controls.initial(draft), knobs].map((values) =>
+    String(values[dateKnob]),
+  );
+  // The cards whose date has passed on a later date, of those the result page
+  // would take as renewed on time with the other changes made: without its
+  // trips, a golden visa can be renewed again. Past `until` it is not either.
+  let passed: RenewedCard[] = [];
+  if (date > first) {
+    const others = { ...knobs, [dateKnob]: first };
+    const unmoved = controls.apply(draft, others);
+    const { renewedCards = [] } =
+      (!Object.keys(controls.validate(unmoved, others)).length &&
+        readPageResult(country, locale, unmoved, 'preview').result) ||
+      before;
+    passed = renewedCards.filter(
+      ({ to, until }) => to < date && (!until || date <= until),
+    );
+  }
   const afterDraft =
     renewed && passed.length ? controls.apply(draft, knobs, passed) : asEntered;
   const errors = controls.validate(afterDraft, knobs);

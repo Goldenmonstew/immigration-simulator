@@ -18,6 +18,7 @@ import {
 import type {
   AuFullRequest,
   DeFullRequest,
+  DeFullRoute,
   EsFullInput,
   GrFullRequest,
   ImmigrationEpisode,
@@ -270,6 +271,38 @@ describe('renewedCards', () => {
         trips: [{ departed: '2028-01-15', returned: '2028-02-15' }],
       }),
     ).toBeUndefined();
+
+    // The routes without a timeline rely on the permit too. They leave the
+    // first arrival optional, and trips can be left unanswered.
+    const untimed = (
+      route: DeFullRoute,
+      trips?: DeFullRequest['trips'],
+    ): ReturnType<typeof cards> =>
+      cards({
+        routes: [route],
+        firstEntry: undefined,
+        permits: [{ kind: 'skilled', ...card }],
+        trips,
+      });
+    for (const route of [
+      'R09',
+      'R10',
+      'R11',
+      'R12',
+      'R14',
+      'R16',
+      'R17',
+    ] as const) {
+      expect(untimed(route), route).toEqual([{ to }]);
+      expect(untimed(route, []), route).toEqual([{ to }]);
+    }
+    // More than 6 months away has ended it (§ 51 Abs. 1 Nr. 7 AufenthG).
+    expect(
+      untimed('R12', [{ departed: '2025-01-10', returned: '2025-12-01' }]),
+    ).toBeUndefined();
+    // No condition on the permit held.
+    for (const route of ['R13', 'R18'] as const)
+      expect(untimed(route, []), route).toBeUndefined();
   });
 
   test('Ireland: the permissions and the LTR registration', () => {

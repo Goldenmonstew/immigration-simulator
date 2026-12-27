@@ -44,8 +44,8 @@ export interface CountryWhatIf<D, K> {
   focusControls: Record<string, string>;
   focusForRule: (id: string, pathwayId: string) => string | undefined;
   initial: (draft: D, target?: WhatIfTarget) => K;
-  // The date a draft is compared on, where it is not its simulation date.
-  dateOf?: (draft: D) => string;
+  // The control that sets the date compared, where it is not simulationDate.
+  dateKnob?: keyof K;
   // `renewed`: cards whose date has passed on the compared date, to answer as
   // the questionnaire would once they were renewed on time.
   apply: (draft: D, knobs: K, renewed?: readonly RenewedCard[]) => D;
@@ -65,15 +65,26 @@ interface DatedRow {
   to?: string;
 }
 
-/** The row of a renewed card: the last to start of those with its date. */
-export const renewedRow = <T extends DatedRow>(
-  rows: readonly T[] | undefined,
+/**
+ * The last card of a record, if it is a renewed one. It is the last to start,
+ * as in the engine: of two records only one may end with the renewed card.
+ * `isCard` tells it from rows that replace no card.
+ */
+export function renewedRow<T extends DatedRow>(
+  rows: readonly T[] = [],
   renewed: readonly RenewedCard[],
-): T | undefined =>
-  rows
-    ?.filter((row) => renewed.some(({ to }) => to === row.to))
-    .sort((a, b) => a.from.localeCompare(b.from))
+  isCard: (row: T) => boolean = () => true,
+): T | undefined {
+  const last = rows
+    .filter(isCard)
+    .sort(
+      (a, b) =>
+        a.from.localeCompare(b.from) ||
+        (a.to ?? '9999').localeCompare(b.to ?? '9999'),
+    )
     .at(-1);
+  return renewed.some(({ to }) => to === last?.to) ? last : undefined;
+}
 
 /**
  * `rows` with that card renewed. A blank date means renewed on time, so it
@@ -82,11 +93,22 @@ export const renewedRow = <T extends DatedRow>(
 export function renewRow<T extends DatedRow>(
   rows: T[] | undefined,
   renewed: readonly RenewedCard[],
+  isCard?: (row: T) => boolean,
 ): T[] | undefined {
-  const last = renewedRow(rows, renewed);
+  const last = renewedRow(rows, renewed, isCard);
   const until = renewed.find(({ to }) => to === last?.to)?.until;
   return rows?.map((row) => (row === last ? { ...row, to: until } : row));
 }
+
+/** The same card's date in another answer, cleared: the new card has its own. */
+export const withoutRenewed = <T extends object | undefined>(
+  record: T,
+  key: keyof NonNullable<T>,
+  renewed: readonly RenewedCard[],
+): T =>
+  record && renewed.some(({ to }) => to === (record as NonNullable<T>)[key])
+    ? { ...record, [key]: undefined }
+    : record;
 
 export function parseWhatIfFocus(
   controls: Record<string, string>,
