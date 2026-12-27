@@ -77,6 +77,8 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     renewal && pending && pending < renewal.since
       ? timePathways(timed)[0]
       : asOfNow;
+  // EU long-term resident status does not take postings for absences, and
+  // counts a protected person's residence again once it was interrupted.
   const protectionFrom = ptProtectionInterrupted(request)?.from;
   const longTermTime =
     protectionFrom || request.longTerm?.acceptedWorkPostings?.length
