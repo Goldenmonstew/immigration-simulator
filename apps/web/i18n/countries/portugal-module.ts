@@ -486,6 +486,8 @@ export const zhCN = {
   'pt.whatif.residenceLanguage': '有已获认可的基础葡语证明',
   'pt.whatif.income': '可计入的月净收入（EUR）',
   'pt.whatif.invalid': '这个情景与问卷中的其他答案冲突，请检查日期。',
+  'pt.whatif.tooEarly':
+    '模拟日期早于问卷里已经发生的事项（如递交申请、获得保护），请选晚一些的日期。',
 } as const;
 
 export const en: Record<keyof typeof zhCN, string> = {
@@ -656,4 +658,6 @@ export const en: Record<keyof typeof zhCN, string> = {
   'pt.whatif.income': 'Countable net monthly income (EUR)',
   'pt.whatif.invalid':
     'This scenario conflicts with other answers in the questionnaire. Check the dates.',
+  'pt.whatif.tooEarly':
+    'The simulation date is before something that has already happened according to the questionnaire, such as a filing or the grant of protection. Choose a later date.',
 };

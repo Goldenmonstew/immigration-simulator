@@ -1013,7 +1013,7 @@ test('a renewal filing date cannot be after the simulation date', () => {
   expect(pt.validateStep(filed)).toEqual({});
   const knobs = { ...pt.whatif.initial(filed), simulationDate: '2026-10-01' };
   expect(pt.whatif.validate(pt.whatif.apply(filed, knobs), knobs)).toEqual({
-    date: 'pt.error.afterSimulation',
+    date: 'pt.whatif.tooEarly',
   });
 });
 
@@ -1295,13 +1295,19 @@ test('what-if controls change copies of the draft and point to their conditions'
   expect(
     whatif.validate(permanent, { ...residenceKnobs, simulationDate: 'x' }),
   ).toEqual({ date: 'pt.error.date' });
-  const filed = { ...draft, pendingApplication: '2026-10-01' };
-  expect(
-    whatif.validate(
-      whatif.apply(filed, { ...knobs, simulationDate: '2026-09-01' }),
-      { ...knobs, simulationDate: '2026-09-01' },
-    ),
-  ).toEqual({ date: 'pt.error.afterSimulation' });
+  // Shown under the simulation date itself, so it names the other dates.
+  const filed = { ...draft, pendingApplication: '2026-11-01' };
+  const early = whatif.validate(
+    whatif.apply(filed, { ...knobs, simulationDate: '2026-10-01' }),
+    { ...knobs, simulationDate: '2026-10-01' },
+  );
+  expect(early).toEqual({ date: 'pt.whatif.tooEarly' });
+  expect(t(early.date)).toBe(
+    '模拟日期早于问卷里已经发生的事项（如递交申请、获得保护），请选晚一些的日期。',
+  );
+  expect(t(early.date, 'en')).toMatch(
+    /^The simulation date is before something that has already happened/,
+  );
 
   expect(whatif.focusForRule('PT-A03', 'PT-NATURALISATION')).toBe(
     'natLanguage',
