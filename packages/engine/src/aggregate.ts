@@ -1170,10 +1170,12 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   // Dependants (contracts §15).
   const hkKind = hongKongBnoDependant(ctx.timeline, ctx.simulationDate);
   const hkDependant = hongKongBnoDependantPathway(ctx);
+  // Abroad today and 18 by the return: an adult from the first day they can
+  // apply, as an assessment on that day finds.
+  const adultBack =
+    hkKind === 'CHILD' && !!returned && !minorOn(ctx.timeline, returned);
   const afterMajority =
-    hkKind === 'CHILD' &&
-    (hkDependant?.result.status !== 'PASS' ||
-      (childBack && !minorOn(ctx.timeline, childBack)))
+    hkKind === 'CHILD' && (hkDependant?.result.status !== 'PASS' || adultBack)
       ? adultChildResidence(ctx)
       : undefined;
   const hkOwn = afterMajority ?? hongKongBnoResidence(ctx);
@@ -1344,10 +1346,11 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
           {
             years: cl.values.hongKongBnoQualifyingYears.value,
             start: hkOwn?.start,
-            applicationDate: adultChecks?.some((r) => r.status !== 'PASS')
-              ? undefined
-              : hkOwn?.applicationDate,
-            rules: adultChecks ?? pick('CL-ENGLISH', 'CL-KOL'),
+            applicationDate:
+              !adultBack && adultChecks?.some((r) => r.status !== 'PASS')
+                ? undefined
+                : hkOwn?.applicationDate,
+            rules: (!adultBack && adultChecks) || pick('CL-ENGLISH', 'CL-KOL'),
             residence: 'CL-HKBNO-RESIDENCE-5Y',
           },
         ]
@@ -1761,8 +1764,11 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       `For routes under Appendix Continuous Residence, you can apply up to ${cl.values.continuousResidenceReferenceDays.value} days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.`,
     ),
   ];
+  // Where that day is the date given, it is said below.
+  const adultDateGiven =
+    decision.projectedCandidate?.residence === 'CL-HKBNO-RESIDENCE-5Y';
   for (const rule of adultChecks ?? []) {
-    if (rule.status !== 'PASS')
+    if (rule.status !== 'PASS' && !adultDateGiven)
       assumptions.push(
         L(
           `按成年后的候选日 ${afterMajority!.applicationDate} 核对：${rule.explanation}`,

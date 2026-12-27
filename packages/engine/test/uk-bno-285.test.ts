@@ -1111,6 +1111,48 @@ describe('a child abroad on the simulation date applies on the day of the return
     );
   });
 
+  test('18 by then, what English and Life in the UK still need is told with that date', () => {
+    const adult = (answers: Partial<PersonTimeline>) =>
+      child({ dateOfBirth: '2009-10-05', ...answers });
+    for (const [answers, text] of [
+      [{ lifeInTheUk: undefined }, '未填写是否已通过 Life in the UK 考试'],
+      [{ english: undefined }, '未填写英语水平；定居要求 CEFR B1'],
+      [{ english: { cefrLevel: 'A2' } }, '英语 A2，低于定居要求的 B1'],
+    ] as [Partial<PersonTimeline>, string][])
+      // With the parent settled by the return or not.
+      for (const settledOn of ['2027-06-01', '2027-10-06']) {
+        const law = on('2027-09-24', adult(answers), settledOn);
+        expect(law).toMatchObject({
+          outcome: 'LIKELY_NOT_ELIGIBLE',
+          pathwayYears: 5,
+          earliestDate: '2032-01-13',
+        });
+        expect(law.decidedBy).toContain('CL-HKBNO-RESIDENCE-5Y');
+        const told = law.assumptions.filter((t) => t.includes(text));
+        expect(told).toHaveLength(1);
+        expect(told[0]).toContain('预计申请日 2032-01-13 仍待满足或确认');
+      }
+    const open = { lifeInTheUk: undefined };
+    // As an assessment on the day of the return finds.
+    expect(on('2027-10-05', adult(open))).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2032-01-13',
+    });
+    // Not where the location today is unknown, or 18 comes after the return.
+    const leaving = on('2027-09-20', adult(open));
+    expect(leaving.outcome).toBe('INSUFFICIENT_INFORMATION');
+    expect(leaving.assumptions.join()).toContain(
+      '按成年后的候选日 2032-01-13 核对：未填写是否已通过 Life in the UK 考试',
+    );
+    expect(
+      on(
+        '2027-09-24',
+        adult({ ...open, dateOfBirth: '2009-12-05' }),
+        '2027-10-06',
+      ).earliestDate,
+    ).toBe('2037-01-13');
+  });
+
   test('an adult dependant relative still needs their own five years', () => {
     const relative = child({
       dateOfBirth: '1970-01-01',
