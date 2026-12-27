@@ -883,7 +883,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.from': 'Valid from',
   'episodes.to': 'Valid to',
   'episodes.takenAsRenewed':
-    'You did not enter this date. These answers come from a comparison in the Scenario lab (What-if), which takes this permission as renewed on time and gives it a later date. The date you entered was {date}. Setting the simulation date back to {date} or earlier restores it. If the permission has been renewed, change this to the actual date.',
+    'You did not enter this date. These answers come from a comparison in the Scenario lab (What-if), which takes this permission as renewed on time and gives it a later date. The date you entered was {date}. Setting the simulation date back to {date} or earlier, or adding a later permission after this one, restores it.',
   'episodes.roleHint':
     'Choose dependant if this permission was granted as someone else’s dependant, for example the partner or child of a Skilled Worker or Global Talent holder, whether or not you were granted at the same time. Otherwise choose main applicant, for example a Skilled Worker, or a partner of a British citizen or settled person holding a family visa.',
   'episodes.role': 'Applicant role',

@@ -356,9 +356,9 @@ export function draftReducer(state: Draft, action: Action): Draft {
 
 /**
  * A comparison's assumptions count only on a day that needs them (contracts
- * §24): on one the permission entered still covers, its end is as entered, and
- * before the day assumed the principal has not settled. Not in the reducer: a
- * date being typed passes through others.
+ * §24): on one the permission entered still covers, or once a later one is
+ * entered, its end is as entered, and before the day assumed the principal has
+ * not settled. Not in the reducer: a date being typed passes through others.
  */
 export function neededAssumptions(draft: Draft): Draft {
   if (
@@ -378,7 +378,8 @@ export function neededAssumptions(draft: Draft): Draft {
     ...(settled && settled <= date && { takenAsSettledOn: settled }),
     episodes: timeline.episodes.map(({ recordedTo, ...episode }) =>
       recordedTo
-        ? date <= recordedTo
+        ? date <= recordedTo ||
+          timeline.episodes.some((e) => e.validFrom > episode.validFrom)
           ? { ...episode, validTo: recordedTo }
           : { ...episode, recordedTo }
         : episode,

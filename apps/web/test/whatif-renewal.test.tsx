@@ -1883,6 +1883,14 @@ describe('United Kingdom: a result date after the last permission', () => {
     expect(state.completed).toBe(true);
     expect(episode(state)).toEqual(entered);
     expect(uk.run(state, 'en')).toEqual(uk.run(main, 'en'));
+    // A later permission entered after a gap shows the gap.
+    const next = worker('2028-10-01', '2030-09-30');
+    const followed = neededAssumptions({
+      ...after,
+      simulationDate: '2029-01-15',
+      timeline: { ...after.timeline, episodes: [episode(after), next] },
+    });
+    expect(followed.timeline.episodes).toEqual([entered, next]);
     // Compared on such a day, a link’s answers are too.
     expect(
       episode(compare(uk, { ...after, completed: true }, '2028-07-01').after),
