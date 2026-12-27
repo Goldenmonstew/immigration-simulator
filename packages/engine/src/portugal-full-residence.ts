@@ -694,7 +694,7 @@ function protectionTime(
           : sure
             ? 'FUTURE'
             : 'NOT_MET';
-  const { wait, planned = '' } = pilot.protection ?? {};
+  const { wait, why = '', planned = '' } = pilot.protection ?? {};
   const grantedOn = req.longTerm?.protectionGrantedOn;
   // The first sentence stands alone in the list of what is missing: the
   // conclusion, and what to answer or enter.
@@ -755,8 +755,8 @@ function protectionTime(
       : (asPermits
           ? pilot.summary
           : L(
-              `满足欧盟长期居民时间条件的最早递交日是 ${sure}。`,
-              `The earliest application date that meets the time requirements for EU long-term resident status is ${sure}.`,
+              `满足欧盟长期居民时间条件的最早递交日是 ${sure}${sure === onPermits ? why : ''}。`,
+              `The earliest application date that meets the time requirements for EU long-term resident status is ${sure}${sure === onPermits ? why : ''}.`,
             )) +
         (todo && status === 'FUTURE'
           ? L(

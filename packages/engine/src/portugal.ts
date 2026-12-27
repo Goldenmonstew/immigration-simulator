@@ -161,6 +161,8 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
      * permit, and what `also` names.
      */
     wait?: { until?: IsoDate; also: string };
+    /** What the sure date waits for besides the permits. */
+    why: string;
     /** What the trips entered for later will interrupt. */
     planned: string;
   };
@@ -1826,6 +1828,23 @@ export function evaluatePortugal(
               : ''),
         };
       })();
+      // What the sure date waits for once the permits are there. Told of
+      // protection, whose residence the absences interrupted.
+      const dayBefore =
+        protection && earliestDay && earliestDay > simDay
+          ? facts(earliestDay - 1).sure
+          : undefined;
+      const why = !dayBefore
+        ? ''
+        : dayBefore.long
+          ? L(
+              `，那时计入的期间里才不再有单次满 ${single} 个月的离境`,
+              `, when no absence of ${single} months or more is left in the period counted`,
+            )
+          : L(
+              `，那时计入的期间里离境合计才降回 ${v.longTermTotalAbsenceMonths.value} 个月以内`,
+              `, when the absences in the period counted are back within ${v.longTermTotalAbsenceMonths.value} months in all`,
+            );
       const f = facts(simDay);
       const shown =
         f.sure ?? f.maybe ?? absences(yearsBefore(simDay, years), simDay - 1);
@@ -1838,8 +1857,8 @@ export function evaluatePortugal(
             )
           : earliest
             ? L(
-                `满足欧盟长期居民时间条件的最早递交日是 ${earliest}。`,
-                `The earliest application date that meets the time requirements for EU long-term resident status is ${earliest}.`,
+                `满足欧盟长期居民时间条件的最早递交日是 ${earliest}${why}。`,
+                `The earliest application date that meets the time requirements for EU long-term resident status is ${earliest}${why}.`,
               )
             : L(
                 `按现有记录，${HORIZON_YEARS} 年内达不到欧盟长期居民的时间条件。`,
@@ -1895,7 +1914,7 @@ export function evaluatePortugal(
         possibleDate: possible,
         sureDate: status === 'UNKNOWN' ? earliest : undefined,
         summary: sentences(resident, planned),
-        ...(protection && { protection: { wait, planned } }),
+        ...(protection && { protection: { wait, why, planned } }),
         checks: [
           {
             text: L(

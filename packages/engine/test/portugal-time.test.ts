@@ -582,6 +582,54 @@ describe('the date time alone gives, with nothing else answered', () => {
       );
     });
 
+    test('the date says which time abroad it waits for', () => {
+      const permits = [card('temporary', '2022-01-01')];
+      const granted = { protectionGrantedOn: '2021-12-20' };
+      // Of 161 and 171 days, 29 have to be more than five years back.
+      const total = applied(
+        '2021-12-01',
+        {
+          permits,
+          trips: [
+            trip('2022-05-01', '2022-10-10'),
+            trip('2023-05-01', '2023-10-20'),
+          ],
+        },
+        granted,
+      );
+      expect(total.time).toEqual(['FUTURE', '2027-06-01']);
+      expect(total.explanation).toContain(
+        '被合计超过 10 个月的离境打断，不能再从申请日算起。',
+      );
+      expect(total.explanation).toContain(
+        '最早递交日是 2027-06-01，那时计入的期间里离境合计才降回 10 个月以内。',
+      );
+      const single = applied(
+        '2021-12-01',
+        { permits, trips: [trip('2022-05-01', '2022-11-10')] },
+        granted,
+      );
+      expect(single.explanation).toContain(
+        '最早递交日是 2027-11-11，那时计入的期间里才不再有单次满 6 个月的离境。',
+      );
+      // Said of protection alone, whose residence the absences interrupt.
+      const [first, second] = [
+        trip('2022-05-01', '2022-10-10'),
+        trip('2023-05-01', '2023-10-20'),
+      ];
+      expect(
+        check(C, 'PT-C01', { permits, trips: [first, second] })?.explanation,
+      ).not.toContain('那时计入的期间');
+      // Not where the years themselves are complete only then.
+      expect(
+        applied(
+          '2019-03-01',
+          { permits: [card('temporary', '2023-06-01')], trips: away },
+          { protectionGrantedOn: '2023-06-01' },
+        ).explanation,
+      ).not.toContain('那时计入的期间');
+    });
+
     test('only the trips that interrupt it are named', () => {
       expect(
         applied('2019-03-01', {
