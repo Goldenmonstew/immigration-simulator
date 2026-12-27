@@ -357,6 +357,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Unable to read or save scenarios. Check that browser storage is available.',
   'scenarios.unreadable':
     'The scenarios saved on this device are damaged, so they cannot be read and new ones cannot be saved. The stored content is unchanged.',
+  'scenarios.deleteUnreadable': 'Delete the damaged scenario list',
+  'scenarios.confirmDeleteUnreadable':
+    'Delete the damaged scenario list for this country? It cannot be recovered afterwards. Your draft on this device and the scenarios for other countries are not affected.',
   'step.principal': 'Principal applicant',
   'principal.banner': 'Entering details for: principal applicant',
   'principal.sharedDate': 'Shared simulation date:',

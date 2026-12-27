@@ -6,6 +6,7 @@ import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
 import { activeUkAnswers } from '../lib/questionnaire';
 import {
   deleteScenario,
+  deleteUnreadableScenarios,
   draftStorage,
   getRememberedResult,
   loadScenario,
@@ -26,6 +27,7 @@ beforeEach(() => {
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
+    removeItem: (key: string) => storage.delete(key),
   });
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -106,9 +108,9 @@ test('a saved What-if date change loads as completed while retaining the origina
 });
 
 // Task 276: damaged content is not a storage failure. It stays as it is, and
-// nothing is written over it.
+// nothing is written over it, until the user deletes it (task 282).
 test.each(['{broken', '{}', 'null', '[null]', '[{"id":"a","name":"A"}]'])(
-  'a saved list that cannot be read (%s) is reported as unreadable and kept',
+  'a saved list that cannot be read (%s) is reported as unreadable and kept until it is deleted',
   (damaged) => {
     storage.set('uk-immigration-scenarios-v1', damaged);
     const unreadable = { scenarios: [], available: true, rejected: true };
@@ -116,8 +118,21 @@ test.each(['{broken', '{}', 'null', '[null]', '[{"id":"a","name":"A"}]'])(
     expect(saveScenario('A', createDraft())).toEqual(unreadable);
     expect(deleteScenario('a')).toEqual(unreadable);
     expect(storage.get('uk-immigration-scenarios-v1')).toBe(damaged);
+    expect(deleteUnreadableScenarios()).toEqual({
+      scenarios: [],
+      available: true,
+    });
+    expect(storage.has('uk-immigration-scenarios-v1')).toBe(false);
   },
 );
+
+test('deleting a damaged list leaves the list another tab has saved since (task 282)', () => {
+  saveScenario('A', createDraft());
+  const saved = storage.get('uk-immigration-scenarios-v1');
+  expect(deleteUnreadableScenarios()).toEqual(readScenarios());
+  expect(readScenarios().scenarios).toHaveLength(1);
+  expect(storage.get('uk-immigration-scenarios-v1')).toBe(saved);
+});
 
 test('storage that refuses writes or reads reports failure without claiming a save', () => {
   const refuse = () => {
