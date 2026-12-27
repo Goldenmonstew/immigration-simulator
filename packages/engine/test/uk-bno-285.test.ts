@@ -97,17 +97,21 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     }
   });
 
-  test('the announced column judges English on the day current law gives for filing', () => {
+  test('the announced column judges English on the day current law gives for BN(O)', () => {
     const at = (validFrom: string, extra: Partial<PersonTimeline> = {}) =>
       assess('2026-12-27', {
         timeline: person([ep('HONG_KONG_BNO', validFrom)], extra),
       }).announced;
     const later = at('2023-06-01').rule('ES-ENGLISH-B2')!;
     expect(later.status).toBe('FAIL');
-    expect(later.explanation).toContain('低于 2028-05-04 递交时的 B2');
+    expect(later.explanation).toContain(
+      '低于 2028-05-04 递交 BN(O) 定居时的 B2',
+    );
     expect(at('2023-02-01').rule('ES-ENGLISH-B2')).toMatchObject({
       status: 'PASS',
-      explanation: expect.stringContaining('达到 2028-01-04 递交时的 B1'),
+      explanation: expect.stringContaining(
+        '达到 2028-01-04 递交 BN(O) 定居时的 B1',
+      ),
     });
     // Exempt by then because of age, in both requirements.
     const exempt = at('2023-06-01', {
@@ -116,11 +120,50 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     });
     for (const id of ['ES-ENGLISH-B2', 'ES-KOL'])
       expect(exempt.rule(id)?.status).toBe('PASS');
-    // No date to go by: the simulation date.
+    // Current law gives A2 no date, but the five years still have a day.
     const none = at('2023-06-01', { english: { cefrLevel: 'A2' } });
     expect(none.rule('ES-ENGLISH-B2')?.explanation).toContain(
-      '低于 2026-12-27 递交时的 B1',
+      '低于 2028-05-04 递交 BN(O) 定居时的 B2',
     );
+  });
+
+  test('that day is BN(O)’s own when current law gives another route first', () => {
+    const { law, announced } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('STUDENT', '2017-09-01', '2023-05-31'),
+          ep('HONG_KONG_BNO', '2023-06-01'),
+        ],
+        { english: undefined },
+      ),
+    });
+    expect(law.earliestDate).toBe('2027-08-04');
+    expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+    expect(law.summary).toContain('BN(O) 只要 B1，2028-05-04 起可以递交');
+    expect(announced.rule('ES-ENGLISH-B2')?.explanation).toMatch(
+      /^未填写英语水平；2028-05-04 递交 BN\(O\) 定居要 CEFR B2。/,
+    );
+  });
+
+  test('a child whose day with the parent is still open is judged at their age today', () => {
+    const { law, announced } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('HONG_KONG_BNO', '2023-06-01', '2032-12-31', {
+            role: 'DEPENDANT',
+            dependantOf: 'PARENT',
+          }),
+        ],
+        { dateOfBirth: '2012-01-01' },
+      ),
+      // Five years complete, but the English answer is missing.
+      principal: person([ep('HONG_KONG_BNO', '2021-06-01')], {
+        english: undefined,
+      }),
+    });
+    expect(law.rule('CL-HKBNO-DEPENDANT')?.status).toBe('UNKNOWN');
+    // B1 would fall short on the day of their own, once 18.
+    expect(announced.rule('ES-ENGLISH-B2')?.status).toBe('PASS');
   });
 
   test('without an answer in March 2028 neither level is called the requirement', () => {

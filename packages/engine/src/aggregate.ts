@@ -777,6 +777,8 @@ interface CurrentLaw {
   assessment: SettlementAssessment;
   /** Those with a filing date and no failed requirement other than language. */
   routes: () => FilingRoute[];
+  /** On Hong Kong BN(O): the day to settle on it, whichever route comes first. */
+  bnoDate?: IsoDate;
 }
 
 /** A candidate with a filing date, as the note on another route reads it. */
@@ -1774,13 +1776,22 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const restsOnBno =
     onBno &&
     (decision.decidedBy?.some((id) => id.startsWith('CL-HKBNO-')) ?? true);
-  // Without a date to give, the day the five years are complete.
-  const bnoDay = candidates
-    .filter((c) => c.residence === 'CL-HKBNO-RESIDENCE-5Y')
-    .map(dueOf)
-    .find(Boolean);
+  // Without a date to give, or with another route's, the first day of the
+  // Hong Kong BN(O) candidates; none while one of them is still open.
+  const bno = candidates.filter((c) =>
+    basisOf(c).some((id) => id.startsWith('CL-HKBNO-')),
+  );
+  const bnoDate =
+    restsOnBno && date
+      ? date
+      : bno.some((c) => !dueOf(c) && statusOf(c) !== 'FAIL')
+        ? undefined
+        : bno
+            .map(dueOf)
+            .filter((day) => day !== undefined)
+            .sort()[0];
   const reminder = [
-    ...(restsOnBno ? [date ?? bnoDay ?? ctx.simulationDate] : []),
+    ...(restsOnBno ? [bnoDate ?? ctx.simulationDate] : []),
     ...(other?.routes ?? []).filter((r) => r.bno).map((r) => r.day),
   ]
     .map((day) => bnoB2Reminder(ctx, day))
@@ -1792,12 +1803,17 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       ...(summary && { summary }),
     },
     routes,
+    bnoDate,
   };
 }
 
+/** The day current law gives for settlement as Hong Kong BN(O) (contracts §23). */
+export const bnoFilingDate = (rules: Rule[], ctx: RuleContext) =>
+  assessCurrentLaw(ctx, rules).bnoDate;
+
 /**
  * Assesses `rules` the way rule sets of this `kind` are aggregated (contracts
- * §13.2). `filingDate`: for Hong Kong BN(O), the day current law gives.
+ * §13.2). `filingDate`: for Hong Kong BN(O), its `bnoFilingDate`.
  */
 export function assess(
   kind: RuleSet['kind'],

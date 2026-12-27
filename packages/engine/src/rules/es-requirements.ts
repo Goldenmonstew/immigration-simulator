@@ -291,12 +291,12 @@ function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
       explanation:
         (month === fromMonth
           ? L(
-              `未填写英语水平；没有说是当月的哪一天，按 ${date} 递交要 ${b1} 还是 ${b2} 还不能确定（PD-728）。`,
-              `English level not provided; the day in that month has not been given, so whether an application on ${date} needs ${b1} or ${b2} cannot be settled yet (PD-728).`,
+              `未填写英语水平；没有说是当月的哪一天，${date} 递交 BN(O) 定居要 ${b1} 还是 ${b2} 还不能确定（PD-728）。`,
+              `English level not provided; the day in that month has not been given, so whether an application for BN(O) settlement on ${date} needs ${b1} or ${b2} cannot be settled yet (PD-728).`,
             )
           : L(
-              `未填写英语水平；按 ${date} 递交，要 CEFR ${required}。`,
-              `English level not provided; an application on ${date} needs CEFR ${required}.`,
+              `未填写英语水平；${date} 递交 BN(O) 定居要 CEFR ${required}。`,
+              `English level not provided; an application for BN(O) settlement on ${date} needs CEFR ${required}.`,
             )) + expected,
       sources,
     };
@@ -321,8 +321,8 @@ function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
         status: 'PASS' as const,
         explanation:
           L(
-            `英语 ${level}，达到 ${date} 递交时的 ${required}。`,
-            `English at ${level}, which meets the ${required} for an application on ${date}.`,
+            `英语 ${level}，达到 ${date} 递交 BN(O) 定居时的 ${required}。`,
+            `English at ${level}, which meets the ${required} for an application for BN(O) settlement on ${date}.`,
           ) + expected,
         sources,
       }
@@ -330,8 +330,8 @@ function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
         status: 'FAIL' as const,
         explanation:
           L(
-            `英语 ${level}，低于 ${date} 递交时的 ${required}。`,
-            `English at ${level}, below the ${required} for an application on ${date}.`,
+            `英语 ${level}，低于 ${date} 递交 BN(O) 定居时的 ${required}。`,
+            `English at ${level}, below the ${required} for an application for BN(O) settlement on ${date}.`,
           ) + expected,
         sources,
       };

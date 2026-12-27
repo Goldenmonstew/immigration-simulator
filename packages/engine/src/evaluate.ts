@@ -4,7 +4,7 @@ import {
   RULE_SET_IDS,
 } from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
-import { assess } from './aggregate';
+import { assess, bnoFilingDate } from './aggregate';
 import { withAskedFiveYear } from './rules/current-law/skilled-worker';
 import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
 import { episodeOn, replaceSuperseded } from './residence';
@@ -212,11 +212,12 @@ export function evaluate(
     (shortCircuit?.reason === 'CRIMINALITY' ||
       shortCircuit?.reason === 'IMMIGRATION_BREACH');
   // Hong Kong BN(O) settles under current law, so the announced column judges
-  // English on the day that column gives for filing (contracts §23).
+  // English on the day that column has for it, also when another route comes
+  // first there (contracts §23).
   const filingDate =
     !lawStopped &&
     episodeOn(timeline, simulationDate)?.route === 'HONG_KONG_BNO'
-      ? assess('LAW', RULES['current-law-2026-11'], ctx).earliestDate
+      ? bnoFilingDate(RULES['current-law-2026-11'], ctx)
       : undefined;
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   for (const id of ids) {
