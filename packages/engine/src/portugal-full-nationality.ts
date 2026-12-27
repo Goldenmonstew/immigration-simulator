@@ -1231,12 +1231,14 @@ export function partnerNationality(ctx: PtFullContext) {
           '声明、出生、关系和刑事记录材料',
           'Declaration, birth, relationship and criminal-record documents',
           [
-            regulation('arts. 14(3)–(4), 44, 57(3)–(4), pp32, 52, 55'),
+            regulation(
+              'arts. 14(3)–(4), 37(1), 44, 50(1), 57(3)–(4), pp32, 47, 52–53, 55',
+            ),
             ...(old
               ? []
               : [
                   amendment(
-                    'RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30',
+                    'RNP arts. 14(4)–(6), 32(4), 37(1), 41(1), 42-A, 57(3)–(4), pp4–5, 15, 17–18, 21–22, 29–30',
                   ),
                 ]),
           ],

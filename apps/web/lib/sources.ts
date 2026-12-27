@@ -272,6 +272,8 @@ export const sourceUrls: Record<string, string> = {
   'SRC-481':
     'https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari',
   'SRC-482': 'https://caple.letras.ulisboa.pt/exame/2/ciple',
+  'SRC-483':
+    'https://justica.gov.pt/Como-obter-nacionalidade-portuguesa/E-casado-ou-vive-em-uniao-de-facto-com-um-portugues-ha-mais-de-3-anos',
   'SRC-484':
     'https://aima.gov.pt/pt/nacionais-ue-e-familiares/nacionais-ue/certificado-de-residencia-permanente-para-nacionais-ue',
   'SRC-485':

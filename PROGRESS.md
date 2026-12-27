@@ -3461,6 +3461,7 @@
 | 4444 | 每周核对能读到国务院手册（fam.state.gov）了：对方的 https 端口没有响应，脚本对这个站点改用 http，登记的地址不变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
 | 4445 | 国务院手册 8 页逐页核对：9 FAM 502.7、302.2 刷新快照，302.3 首次归档，其余 5 页文字没变；都不影响结论。美国政策页去掉"fam.state.gov 无法自动核对"的说明。手册第 9 卷变更清单里还没有落实行政令 14442 的改动（PD-270） | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/versioning.md`、`apps/web/lib/united-states-policy.ts` |
 | 4446 | 葡萄牙不再依赖司法部的旧指南页（SRC-483）：刑事责任年龄改引《刑法典》art. 19（新登记 SRC-860，每周只核对这一条的原句），事实伴侣声明的三个月和声明材料改引国籍条例 arts. 14、57；数字和结论不变。政策页去掉"justica.gov.pt 无法自动核对"的说明，游戏里的出处同步 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/src/portugal-full-nationality.ts`、`apps/web/lib/portugal-policy-rules.ts`、`apps/web/lib/portugal-policy.ts`、`apps/web/lib/sources.ts`、`packages/game/src/packs/pt/town.ts`、`docs/SOURCES.md` |
+| 4447 | 任务 281 第 1 轮审核意见：声明材料补引申请人本人出生登记的条款（国籍条例 arts. 37(1)、50(1)），2027-01-01 起递交的补引 DL 234/2026 改写后的 arts. 14(4)–(6)、37(1)、57(3)–(4)；施行日期不再引司法部新闻（SRC-127，以后核对不了），以 LO 1/2026 为准；登记表里三处标注写法改正 | `packages/engine/src/portugal-full-nationality.ts`、`apps/web/lib/portugal-policy-rules.ts`、`packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/game/src/packs/pt/town.ts`、`docs/SOURCES.md` |
 ## 2026-12-27 任务 282
 
 | # | 改动描述 | 涉及文件 |

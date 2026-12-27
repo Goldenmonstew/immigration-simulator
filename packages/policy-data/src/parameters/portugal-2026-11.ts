@@ -53,10 +53,6 @@ export const portugal2026_11 = {
       value: '2026-05-19',
       sources: [
         { srcId: 'SRC-120', locator: 'LO 1/2026 art. 7 n.º 2, art. 8 (p7)' },
-        {
-          srcId: 'SRC-127',
-          locator: 'Regulamentação complementar',
-        },
       ],
     },
     // The earlier text (LO 1/2024) applies to applications made from this

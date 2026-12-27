@@ -3169,7 +3169,7 @@ test.each(['zh-CN', 'en'] as const)(
         .find((change) => change.date === date)!
         .sources.map(({ srcId }) => srcId);
     expect(cited('2026-12-22')).toEqual(['SRC-858', 'SRC-858']);
-    expect(cited('2026-05-19')).toEqual(['SRC-120', 'SRC-127', 'SRC-859']);
+    expect(cited('2026-05-19')).toEqual(['SRC-120', 'SRC-859']);
     expect(html).toContain(
       'href="https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa"',
     );

@@ -88,7 +88,6 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-121', 'art. 15 n.º 3–4 (p13)'),
       src('SRC-121', 'art. 15 n.º 1 (p12)'),
       src('SRC-120', 'LO 1/2026 art. 7 n.º 2, art. 8 (p7)'),
-      src('SRC-127', 'Regulamentação complementar'),
       src('SRC-120', 'arts. 6, 15; LO 1/2026 art. 7'),
       src('SRC-121', 'arts. 6, 15'),
       ...lapsedCard,
@@ -1157,8 +1156,13 @@ export const portugalRules: RuleMeta[] = [
   rule(
     'PT-G06',
     [
-      src('SRC-470', 'arts. 14(3)–(4), 44, 57(3)–(4), pp32, 52, 55'),
-      amendment('RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30'),
+      src(
+        'SRC-470',
+        'arts. 14(3)–(4), 37(1), 44, 50(1), 57(3)–(4), pp32, 47, 52–53, 55',
+      ),
+      amendment(
+        'RNP arts. 14(4)–(6), 32(4), 37(1), 41(1), 42-A, 57(3)–(4), pp4–5, 15, 17–18, 21–22, 29–30',
+      ),
     ],
     ['PD-399'],
   ),
