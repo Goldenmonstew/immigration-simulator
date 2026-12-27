@@ -4725,6 +4725,42 @@ test('the policy change log dates the required N-400 edition from the parameters
   }
 });
 
+test('the policy change log dates where interviews are held and the end of the pause for 75 countries from the parameters (task 286)', () => {
+  const { interviewInResidenceFrom, issuancePause } =
+    unitedStatesFull2026_11.values;
+  const { countries, effective, endedOn } = issuancePause.value;
+  const entry = (date: string) => {
+    const [change, ...others] = us.policy.changelog.filter(
+      (item) => item.date === date,
+    );
+    expect(others).toEqual([]);
+    return change;
+  };
+  const interview = entry(interviewInResidenceFrom.value);
+  const pause = entry(endedOn);
+  expect(interview.sources.map(({ srcId }) => srcId)).toEqual(['SRC-866']);
+  expect(pause.sources.map(({ srcId }) => srcId)).toEqual(['SRC-865']);
+  // The date of an entry stands beside it. The pause also gives its start.
+  for (const text of [interview.summary, interview.summaryEn])
+    expect(text).not.toMatch(/[{}]|\d{4}-\d{2}-\d{2}/);
+  for (const text of [pause.summary, pause.summaryEn]) {
+    expect(text!.match(/\d{4}-\d{2}-\d{2}/g)).toEqual([effective]);
+    expect(text).toMatch(new RegExp(`\\b${countries}\\b`));
+    expect(text).not.toMatch(/[{}]/);
+  }
+  expect(interview.summary).toContain('国籍国');
+  expect(interview.summaryEn).toContain('country of nationality');
+  expect(pause.summary).toContain('不再有效');
+  expect(pause.summaryEn).toContain('no longer in effect');
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<UnitedStatesPolicyPage />, locale);
+    for (const change of [interview, pause]) {
+      expect(html).toContain(`data-policy-change="${change.date}"`);
+      expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+    }
+  }
+});
+
 test.each([
   ['2026-12-31', 'MET'],
   ['2027-01-01', 'UNKNOWN'],
