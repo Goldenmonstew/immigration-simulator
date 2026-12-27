@@ -1,11 +1,15 @@
 import {
+  currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
   PARAMETERS,
   RULE_SET_IDS,
 } from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
 import { assess } from './aggregate';
-import { withAskedFiveYear } from './rules/current-law/skilled-worker';
+import {
+  skilledWorkerPartnerResidence,
+  withAskedFiveYear,
+} from './rules/current-law/skilled-worker';
 import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
 import { renewedCards } from './pilot';
 import {
@@ -242,6 +246,12 @@ export function evaluate(
     }
     byRuleSet[id] = assessment;
   }
+  // A partner's date can rest on the principal settling first (SW 39.1(b)).
+  const principalSettles =
+    ctx.principal &&
+    byRuleSet[cl.ruleSetId]?.decidedBy?.includes('CL-SW-PARTNER-5Y')
+      ? skilledWorkerPartnerResidence(ctx)?.settlesOn
+      : undefined;
   // A projected filing after the final permission takes it as renewed
   // (timelineAtFiling), unless it is on a route no period counts.
   const continued = [timeline, ctx.principal?.timeline].map((person) => {
@@ -259,6 +269,7 @@ export function evaluate(
     policyAsOf: latestAsOf(ids) ?? latestAsOf(RULE_SET_IDS)!,
     byRuleSet,
     ...renewedCards(continued),
+    ...(principalSettles && { principalSettles }),
     ...(shortCircuit && { shortCircuit }),
   };
 }

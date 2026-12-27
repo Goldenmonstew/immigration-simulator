@@ -378,6 +378,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'screening.settledWorkerPartner':
     'The principal applicant’s screening requires regulated review. Current Skilled Worker partner settlement is assessed on the partner’s own circumstances (SW 38.1 and 39.1(b)).',
   'principal.settled': 'Has the principal applicant already settled?',
+  'principal.takenAsSettled':
+    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled as a Skilled Worker on {date}. Changing any of the principal applicant’s answers cancels this.',
   'principal.settledDate': 'Date settlement was granted',
   'principal.settledRoute':
     'Immigration route held when settlement was granted',
@@ -615,6 +617,13 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Unticked: worked out from the expiry date and any renewal you entered. If it was not renewed, it has expired by the date you chose, so you can see the result of applying after that.',
   'whatif.renewedPrincipal':
     'This covers both your permission and the principal applicant’s: whichever has expired is taken as renewed on time.',
+  'whatif.principalFirst':
+    'The date the result page gives a partner depends on the principal applicant settling first. In your answers they have not settled yet.',
+  'whatif.principalSettled': 'Treat the principal applicant as settled first',
+  'whatif.principalSettledHint':
+    'Ticked: the “Current law” column takes the principal applicant as having met their own requirements and settled on {date}, as the result page assumes when it works out dates. Unticked: worked out as if they have not settled yet.',
+  'whatif.swRefusal':
+    'One answer is missing for the date you chose, and it cannot be given on this page: whether a Skilled Worker settlement application made on or after {from} has been refused (for a dependant, the principal applicant’s application). Without it the result can be “Insufficient information”. Go back to the results, choose “Edit inputs” and set the simulation date to a day after {from} on which the permission is still valid. The questionnaire then asks this question.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',
@@ -868,6 +877,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.route': 'Immigration route',
   'episodes.from': 'Valid from',
   'episodes.to': 'Valid to',
+  'episodes.takenAsRenewed':
+    'You did not enter this date. These answers come from a comparison in the Scenario lab (What-if), which takes this permission as renewed on time and gives it a later date. The date you entered was {date}. Setting the simulation date back to {date} or earlier restores it. If the permission has been renewed, change this to the actual date.',
   'episodes.roleHint':
     'Choose dependant if this permission was granted as someone else’s dependant, for example the partner or child of a Skilled Worker or Global Talent holder, whether or not you were granted at the same time. Otherwise choose main applicant, for example a Skilled Worker, or a partner of a British citizen or settled person holding a family visa.',
   'episodes.role': 'Applicant role',

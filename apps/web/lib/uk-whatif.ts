@@ -13,6 +13,7 @@ import {
 import {
   type Draft,
   draftReducer,
+  neededAssumptions,
   validDate,
   visibleIncomeYears,
 } from './questionnaire';
@@ -165,6 +166,7 @@ export function applyWhatIf(
   stored: Draft,
   whatIf: WhatIf,
   renewed: readonly RenewedCard[] = [],
+  principalSettles?: string,
 ): Draft {
   // The principal's permission is a record of its own.
   const draft = renewed.length
@@ -187,7 +189,9 @@ export function applyWhatIf(
   const dated =
     draft.simulationDate === whatIf.simulationDate
       ? draft
-      : draftReducer(draft, { type: 'date', date: whatIf.simulationDate });
+      : neededAssumptions(
+          draftReducer(draft, { type: 'date', date: whatIf.simulationDate }),
+        );
   const years = visibleIncomeYears(dated)
     .slice(0, whatIf.incomeYears)
     .map((row) => row.taxYear);
@@ -210,5 +214,9 @@ export function applyWhatIf(
         ...(whatIf.trip && validTrip(whatIf.trip) ? [whatIf.trip] : []),
       ],
     },
+    ...(principalSettles &&
+      dated.principal && {
+        principal: { ...dated.principal, takenAsSettledOn: principalSettles },
+      }),
   };
 }

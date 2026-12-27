@@ -2,6 +2,7 @@
 
 import {
   type CefrLevel,
+  currentLaw2026_11,
   earnedSettlement2026_11,
 } from '@uk-immigration/policy-data';
 import { withCount } from '../../../i18n';
@@ -11,6 +12,7 @@ import {
   type Draft,
   type Errors,
   needsPrincipal,
+  skilledWorkerFiveYearQuestions,
   validateStep,
   visibleIncomeYears,
   MAX_DATE,
@@ -37,6 +39,27 @@ const maxIncome =
   earnedSettlement2026_11.values.earningsThreshold3Year.value * 2;
 const money = (amount: number) => `£${amount.toLocaleString('en-GB')}`;
 
+/** A refusal since HC 791 applies, asked for on that date and not answered. */
+function missesRefusal(draft: Draft) {
+  const principal =
+    needsPrincipal(draft) && !draft.principal?.takenAsSettledOn
+      ? draft.principal
+      : undefined;
+  return [
+    skilledWorkerFiveYearQuestions(
+      draft.timeline,
+      draft.simulationDate,
+      draft.screening,
+    ),
+    principal &&
+      skilledWorkerFiveYearQuestions(
+        principal,
+        draft.simulationDate,
+        draft.principalScreening,
+      ),
+  ].some((asked) => asked?.refused && asked.confirmed?.refused === undefined);
+}
+
 export function UkWhatIfControls({
   afterDraft,
   knobs: whatIf,
@@ -62,6 +85,14 @@ export function UkWhatIfControls({
         {dateError && (
           <p id="whatif-date-error" role="alert" className={styles.error}>
             {t(dateError)}
+          </p>
+        )}
+        {missesRefusal(afterDraft) && (
+          <p className={styles.hint}>
+            {t('whatif.swRefusal').replaceAll(
+              '{from}',
+              currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value,
+            )}
           </p>
         )}
       </div>

@@ -2831,7 +2831,7 @@ function settledPrincipal(
   { met: boolean | undefined; date: IsoDate; explanation: string } | undefined {
   const settled =
     ctx.principal && settledBy(ctx.principal.timeline, ctx.simulationDate);
-  if (!settled) return undefined;
+  if (!settled) return takenAsSettled(ctx);
   const L = textFor(ctx);
   const now = episodeOn(ctx.timeline, ctx.simulationDate)!;
   const who = now.dependantOf === 'PARTNER' ? 'partner' : 'child';
@@ -2879,6 +2879,26 @@ function settledPrincipal(
           `When the principal applicant settled as a Skilled Worker on ${settled.date}, this person did not hold permission as their Skilled Worker dependent ${who}, so settlement under SW 39.1(b) is not possible.`,
         ),
       };
+}
+
+/**
+ * A comparison takes P as settled before the partner, as the partner's
+ * projected date does (contracts §24). It is only an assumption: it does not
+ * count where the partner did not hold their permission that day.
+ */
+function takenAsSettled(ctx: RuleContext) {
+  const date = ctx.principal?.timeline.takenAsSettledOn;
+  if (!date || date > ctx.simulationDate) return undefined;
+  const then = episodeOn(ctx.timeline, date);
+  if (!then || !isSkilledWorkerPartner(then)) return undefined;
+  return {
+    met: true,
+    date,
+    explanation: textFor(ctx)(
+      `假设主申请人满足自己的条件，已于 ${date} 作为 Skilled Worker 定居（推算最早日期时也这样假设），当时本人持有其 dependent partner 许可（SW 39.1(b)）`,
+      `This assumes, as the projected date does, that the principal applicant met their own requirements and settled as a Skilled Worker on ${date}, when this person held permission as their dependent partner (SW 39.1(b))`,
+    ),
+  };
 }
 
 const settledPrincipalAssumption = (L: Lang) =>
@@ -2945,6 +2965,8 @@ export function skilledWorkerPartnerResidence(
   | (CurrentResidence & {
       principal?: { requirements?: RuleOutcome[] };
       principalSettles?: IsoDate;
+      /** The first of those days on which the partner holds permission. */
+      settlesOn?: IsoDate;
       principalWindow?: boolean;
       /** P's deadline on the wider reading of SW 19.2(e)(ii)(1) (PD-662). */
       principalWider?: IsoDate;
@@ -3018,19 +3040,24 @@ export function skilledWorkerPartnerResidence(
   // The partner's last grant is assumed renewed up to their own filing, as
   // the dates above assume (task 221, risk 1).
   const renewed = timelineAtFiling(timeline, own.applicationDate);
-  const held = (last?: IsoDate) =>
-    renewed.episodes.some(
-      (e) =>
-        counts(e) &&
-        e.validTo >= principalDate! &&
-        (last === undefined || e.validFrom <= last),
-    );
+  const heldOn = (last?: IsoDate) =>
+    renewed.episodes
+      .filter(
+        (e) =>
+          counts(e) &&
+          e.validTo >= principalDate! &&
+          (last === undefined || e.validFrom <= last),
+      )
+      .map((e) => (e.validFrom > principalDate! ? e.validFrom : principalDate!))
+      .sort()
+      .at(0);
   const settles = { principalSettles: principalDate, principalWindow: bound };
-  return held(first)
-    ? { ...own, ...settles }
-    : wider && wider > first! && held(wider)
-      ? { ...own, ...settles, principalWider: wider }
-      : undefined;
+  const settlesOn = heldOn(first);
+  if (settlesOn) return { ...own, ...settles, settlesOn };
+  const later = wider && wider > first! ? heldOn(wider) : undefined;
+  return later
+    ? { ...own, ...settles, settlesOn: later, principalWider: wider }
+    : undefined;
 }
 
 export const clSwPartner5Y = defineRule(

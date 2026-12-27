@@ -58,6 +58,13 @@ export interface PersonTimeline {
    * (SW 39.1(b)). Missing = not settled.
    */
   settled?: { date: IsoDate; route: Route };
+  /**
+   * Principal timelines only: a comparison takes the principal as settled as
+   * a Skilled Worker on this day, as the partner's projected date does
+   * (`principalSettles`, contracts §24). Never asked for; read under current
+   * law only.
+   */
+  takenAsSettledOn?: IsoDate;
   /** Explicit application as the child of an already settled Skilled Worker. */
   skilledWorkerSettledChild?: boolean;
   /** Evidence for SW 39.1(b)(ii) and Appendix Children. */
@@ -507,6 +514,11 @@ export interface SimulationResult {
    * gap, each by its last day: the applicant's and the principal's.
    */
   renewedCards?: RenewedCard[];
+  /**
+   * UK partners: the first day the principal can settle before them, where
+   * the current-law date rests on that (SW 39.1(b)).
+   */
+  principalSettles?: IsoDate;
   shortCircuit?: {
     /**
      * PROTECTION: a dependant on a protection route (Chapter 7 does not

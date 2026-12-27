@@ -2,7 +2,7 @@
 
 import { Field } from '../../simulate/field';
 import { useRouter } from 'next/navigation';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   familyMaintenanceFields,
@@ -23,6 +23,7 @@ import {
   assessesSettledWorkerDependant,
   currentEpisode,
   familyMaintenancePrincipal,
+  neededAssumptions,
   needsPrincipal,
   stepSequence,
   draftReducer,
@@ -64,11 +65,12 @@ export function useFormKit() {
   const { t, locale } = useTranslation();
   const p = punct(locale);
   const router = useRouter();
-  const [draft, dispatch] = useReducer(
+  const [answers, dispatch] = useReducer(
     draftReducer,
     undefined,
     ukModule.createDraft,
   );
+  const draft = useMemo(() => neededAssumptions(answers), [answers]);
   const [ready, setReady] = useState(false);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
@@ -269,10 +271,11 @@ export function useFormKit() {
     value: string,
     onChange: (value: string) => void,
     required = false,
+    hint?: string,
   ) => (
-    <Field id={id} label={label} error={errors[id]}>
+    <Field id={id} label={label} hint={hint} error={errors[id]}>
       <input
-        {...fieldProps(id)}
+        {...fieldProps(id, !!hint)}
         type="date"
         required={required}
         value={value}

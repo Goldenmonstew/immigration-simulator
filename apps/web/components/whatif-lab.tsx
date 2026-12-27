@@ -353,10 +353,11 @@ function WhatIfLab<D extends CountryDraft, K>({
   // would take as renewed on time with the other changes made: without its
   // trips, a golden visa can be renewed again. Past `until` it is not either.
   let passed: RenewedCard[] = [];
+  let settles: string | undefined;
   if (date > first) {
     const others = { ...knobs, [dateKnob]: first };
     const unmoved = controls.apply(draft, others);
-    const { renewedCards = [] } =
+    const { renewedCards = [], principalSettles } =
       // With the date alone moved, that is the result already shown.
       (JSON.stringify(others) !== JSON.stringify(start) &&
         !Object.keys(controls.validate(unmoved, others)).length &&
@@ -365,9 +366,13 @@ function WhatIfLab<D extends CountryDraft, K>({
     passed = renewedCards.filter(
       ({ to, until }) => to < date && (!until || date <= until),
     );
+    if (principalSettles && principalSettles <= date)
+      settles = principalSettles;
   }
   const afterDraft =
-    renewed && passed.length ? controls.apply(draft, knobs, passed) : asEntered;
+    renewed && (passed.length || settles)
+      ? controls.apply(draft, knobs, passed, settles)
+      : asEntered;
   const errors = controls.validate(afterDraft, knobs);
   const compared = Object.keys(errors).length
     ? undefined
@@ -405,14 +410,16 @@ function WhatIfLab<D extends CountryDraft, K>({
               setKnobs((current) => ({ ...current, ...patch }))
             }
           />
-          {passed.length > 0 && (
+          {(passed.length > 0 || settles) && (
             <div className={styles.renewal}>
               <p id="whatif-renewed-date">
-                {t(
-                  passed.length > 1
-                    ? 'whatif.cardDatesPassed'
-                    : 'whatif.cardDatePassed',
-                ).replace('{date}', passed.map(({ to }) => to).join(p.list))}
+                {passed.length > 0
+                  ? t(
+                      passed.length > 1
+                        ? 'whatif.cardDatesPassed'
+                        : 'whatif.cardDatePassed',
+                    ).replace('{date}', passed.map(({ to }) => to).join(p.list))
+                  : t('whatif.principalFirst')}
               </p>
               <label className={styles.checkbox}>
                 <input
@@ -422,12 +429,23 @@ function WhatIfLab<D extends CountryDraft, K>({
                   aria-describedby="whatif-renewed-date whatif-renewed-hint"
                   onChange={(event) => setRenewed(event.target.checked)}
                 />
-                {t('whatif.renewed')}
+                {t(
+                  passed.length ? 'whatif.renewed' : 'whatif.principalSettled',
+                )}
               </label>
               <div id="whatif-renewed-hint" className={styles.hint}>
-                <p>{t('whatif.renewedTicked')}</p>
-                {renewedNote && <p>{t(renewedNote)}</p>}
-                <p>{t('whatif.renewedUnticked')}</p>
+                {passed.length > 0 && <p>{t('whatif.renewedTicked')}</p>}
+                {settles ? (
+                  <p>
+                    {t('whatif.principalSettledHint').replace(
+                      '{date}',
+                      settles,
+                    )}
+                  </p>
+                ) : (
+                  renewedNote && <p>{t(renewedNote)}</p>
+                )}
+                {passed.length > 0 && <p>{t('whatif.renewedUnticked')}</p>}
               </div>
             </div>
           )}

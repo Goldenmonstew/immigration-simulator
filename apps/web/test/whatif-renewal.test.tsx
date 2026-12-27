@@ -9,6 +9,9 @@ import {
   type Locale,
   type PersonTimeline,
 } from '@uk-immigration/engine';
+import { useFormKit, type FormKit } from '../app/uk/simulate/form-kit';
+import { BasicStep } from '../app/uk/simulate/steps/basic';
+import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
 import { ShareLink } from '../components/share-link';
 import { WhatIfView } from '../components/whatif-lab';
 import { t } from '../i18n';
@@ -34,13 +37,18 @@ import { readPageResult } from '../lib/page-result';
 import type { PortugalDraft } from '../lib/portugal-draft';
 import { portugalMachine } from '../lib/portugal-machine';
 import { portugalModule as pt } from '../lib/portugal-module';
-import { draftReducer, type Draft } from '../lib/questionnaire';
+import {
+  draftReducer,
+  neededAssumptions,
+  type Draft,
+} from '../lib/questionnaire';
 import { encodeDraft } from '../lib/share';
 import type { SpainDraft } from '../lib/spain-draft';
 import { spainModule as es } from '../lib/spain-module';
 import { ukModule as uk } from '../lib/uk-module';
 
 vi.mock('react', { spy: true });
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }) }));
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -181,7 +189,7 @@ function compare<D extends CountryDraft, K>(
   date: string,
   renewed = true,
 ) {
-  const cards = country.run(draft, 'en').renewedCards;
+  const { renewedCards, principalSettles } = country.run(draft, 'en');
   const after = country.whatif.apply(
     draft,
     // Japan compares the filing date instead.
@@ -190,7 +198,8 @@ function compare<D extends CountryDraft, K>(
       simulationDate: date,
       applicationDate: date,
     },
-    renewed ? cards : undefined,
+    renewed ? renewedCards : undefined,
+    renewed ? principalSettles : undefined,
   );
   return { after, result: country.run(after, 'en') };
 }
@@ -372,6 +381,8 @@ function open<D extends CountryDraft, K>(
     return found;
   };
   const byId = (id: string) => elements().find(({ props }) => props.id === id);
+  const linked = () =>
+    elements().find(({ type }) => type === ShareLink)!.props.draft as D;
   return {
     move: (date: string) =>
       byId(country.whatif.focusControls.date)!.props.onChange!({
@@ -380,6 +391,24 @@ function open<D extends CountryDraft, K>(
     box: () => byId('whatif-renewed')?.props,
     text: () => words(byId('whatif-renewed-date')?.props.children),
     hint: () => words(byId('whatif-renewed-hint')?.props.children),
+    label: () =>
+      words(
+        elements().find(
+          ({ type, props }) =>
+            type === 'label' &&
+            React.Children.toArray(props.children).some(
+              (child) =>
+                React.isValidElement<Props>(child) &&
+                child.props.id === 'whatif-renewed',
+            ),
+        )?.props.children,
+      ),
+    // Everything the page and its controls say.
+    words: () =>
+      elements()
+        .filter(({ type }) => type === 'p')
+        .map(({ props }) => words(props.children))
+        .join('\n'),
     tick: (checked: boolean) =>
       byId('whatif-renewed')!.props.onChange!({ target: { checked } }),
     noTrips: () =>
@@ -393,11 +422,8 @@ function open<D extends CountryDraft, K>(
           words(props.children) === t('whatif.reset', locale),
       )!.props.onClick!(),
     // The changed answers, as the link beside the comparison carries them.
-    compared: () =>
-      country.run(
-        elements().find(({ type }) => type === ShareLink)!.props.draft as D,
-        'en',
-      ),
+    draft: linked,
+    compared: () => country.run(linked(), 'en'),
   };
 }
 
@@ -1327,6 +1353,277 @@ describe('United Kingdom: a result date after the last permission', () => {
       });
     expect(link(to)).toBeDefined();
     expect(link(20280131)).toBeUndefined();
+  });
+
+  // Answers for a Skilled Worker, with the question asked after 2027-01-27.
+  const worker = (validFrom = '2023-08-01', validTo = '2028-07-31') => ({
+    ...grant('SKILLED_WORKER', validFrom, validTo),
+    socCode: '2134',
+    salary: 60000,
+  });
+  const refused = { date: simulationDate, refused: false };
+  const main = applicant(
+    person([worker()], { skilledWorkerFiveYear: refused }),
+  );
+
+  test('a Skilled Worker has ten years to complete after the last day for five', () => {
+    expect(law(uk.run(main, 'en'))).toMatchObject({
+      earliestDate: '2028-08-01',
+      pathwayYears: 5,
+    });
+    const on = (date: string) => law(compare(uk, main, date).result);
+    for (const date of ['2028-08-01', '2028-08-29'])
+      expect(on(date), date).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate: date,
+        pathwayYears: 5,
+      });
+    const late = on('2028-08-30');
+    expect(late).toMatchObject({
+      status: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2033-07-04',
+      pathwayYears: 10,
+    });
+    expect(
+      late.checks.find(({ id }) => id === 'CL-SW-ONE-OFF')?.explanation,
+    ).toContain('by 2028-08-29');
+  });
+
+  test('a care worker with no trips: neither column keeps the five years', () => {
+    const carer = applicant(
+      person([
+        {
+          ...worker('2023-03-24', '2027-09-20'),
+          socCode: '6136',
+          salary: 38519,
+        },
+      ]),
+    );
+    const { columns } = compare(uk, carer, '2034-06-01').result;
+    const status = (id: string) =>
+      columns
+        .flatMap(({ pathways }) => pathways[0].checks)
+        .find((check) => check.id === id)?.status;
+    expect(columns[0].pathways[0]).toMatchObject({
+      status: 'LIKELY_ELIGIBLE',
+      pathwayYears: 10,
+    });
+    expect(status('CL-SW-FIVE-YEAR')).toBe('NOT_MET');
+    expect(status('ES-TRANSITIONAL-CARE-WORKER')).toBe('NOT_MET');
+  });
+
+  test('the question the questionnaire asks from such a date on is named, and where to answer it', () => {
+    const unanswered = applicant(person([worker()]));
+    const note = '是否被拒过';
+    const page = open(uk, unanswered);
+    expect(page.words()).not.toContain(note);
+    page.move('2028-08-01');
+    expect(page.words()).toContain(note);
+    expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
+    // After the last day a refusal changes nothing.
+    page.move('2028-08-30');
+    expect(page.words()).not.toContain(note);
+    const answered = open(uk, main);
+    answered.move('2028-08-01');
+    expect(answered.words()).not.toContain(note);
+    expect(law(answered.compared()).status).toBe('LIKELY_ELIGIBLE');
+  });
+
+  describe('a partner whose date takes the principal as settled first', () => {
+    const family = {
+      relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' } as const],
+    };
+    const joined = (validTo: string): ImmigrationEpisode => ({
+      ...grant('SKILLED_WORKER', '2025-02-01', validTo),
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+    });
+    const couple = (
+      ownTo: string,
+      principal: ImmigrationEpisode[],
+      date = simulationDate,
+    ): Draft => ({
+      ...applicant(person([joined(ownTo)], family)),
+      simulationDate: date,
+      principal: person(principal, {
+        ...family,
+        skilledWorkerFiveYear: refused,
+      }),
+      principalScreening: screening,
+      principalCompleted: true,
+    });
+    const date = '2030-01-04';
+    const expired = couple('2028-07-31', [worker()]);
+
+    // Renewed after 2027-01-27, neither ends before that date. The principal
+    // can apply 28 days before the five years are complete.
+    const valid = couple(
+      '2032-12-31',
+      [worker('2023-08-01', '2027-12-31'), worker('2028-01-01', '2032-12-31')],
+      '2028-01-15',
+    );
+
+    test.each([
+      ['both permissions have run out', expired, '2028-08-01'],
+      [
+        'only the principal’s has',
+        couple('2030-06-30', [worker()]),
+        '2028-08-01',
+      ],
+      ['neither has', valid, '2028-07-04'],
+    ])('is met there when %s', (_, draft, settles) => {
+      const expected = law(uk.run(draft, 'en'));
+      expect(expected).toMatchObject({ earliestDate: date, pathwayYears: 5 });
+      const page = open(uk, draft);
+      page.move(date);
+      expect(page.box()?.checked).toBe(true);
+      expect(page.hint()).toContain(`已在 ${settles} 定居`);
+      const result = page.compared();
+      expect(law(result)).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate: date,
+        pathwayYears: 5,
+        decidedBy: expected.decidedBy,
+      });
+      // Its link opens as the same result.
+      const linked = page.draft();
+      expect(readPageResult(uk, 'en', encodeDraft(uk, linked)).result).toEqual(
+        result,
+      );
+      page.tick(false);
+      expect(law(page.compared()).status).not.toBe('LIKELY_ELIGIBLE');
+    });
+
+    test('is named for what it is when no permission has run out', () => {
+      const page = open(uk, valid);
+      page.move('2028-07-03');
+      expect(page.box()).toBeUndefined();
+      page.move('2028-07-04');
+      expect(page.text()).toBe(t('whatif.principalFirst'));
+      expect(page.label()).toBe(t('whatif.principalSettled'));
+      const both = open(uk, expired);
+      both.move(date);
+      expect(both.label()).toBe(t('whatif.renewed'));
+    });
+
+    test('ends with an answer of the principal, and does not count on a day before it', () => {
+      const { after } = compare(uk, expired, date);
+      const settles = (draft: Draft) => draft.principal!.takenAsSettledOn;
+      expect(settles(after)).toBe('2028-08-01');
+      const on = (simulationDate: string) =>
+        settles(neededAssumptions({ ...after, simulationDate }));
+      expect(on('2028-08-01')).toBe('2028-08-01');
+      expect(on('2028-07-31')).toBeUndefined();
+      expect(
+        settles(
+          draftReducer(after, {
+            type: 'episode',
+            principal: true,
+            index: 0,
+            patch: { salary: 61000 },
+          }),
+        ),
+      ).toBeUndefined();
+      const link = (takenAsSettledOn: unknown) =>
+        uk.decodeDraft({
+          ...after,
+          completed: true,
+          principal: { ...after.principal, takenAsSettledOn },
+        });
+      expect(link('2028-08-01')).toBeDefined();
+      expect(link('soon')).toBeUndefined();
+    });
+  });
+
+  test('from its link, the questionnaire says which dates were not entered, and gives them back', () => {
+    const { after } = compare(uk, main, '2028-08-01');
+    const episode = ({ timeline }: Draft) => timeline.episodes[0];
+    expect(episode(after)).toMatchObject({
+      validTo: '2039-08-01',
+      recordedTo: '2028-07-31',
+    });
+    const shown = (
+      draft: Draft,
+      Step: typeof EpisodesStep,
+      principal = false,
+    ) =>
+      renderToStaticMarkup(
+        <LocaleContext value={{ locale: 'zh-CN', setLocale: () => {} }}>
+          <Step
+            form={
+              {
+                t: (key: Parameters<typeof t>[0]) => t(key),
+                locale: 'zh-CN',
+                draft,
+                active: draft,
+                timeline: principal ? draft.principal : draft.timeline,
+                editingPrincipal: principal,
+                errors: {},
+                fieldProps: (id: string) => ({ id }),
+                dateField: (...args: unknown[]) => <p>{String(args[5])}</p>,
+                remove: () => null,
+              } as unknown as FormKit
+            }
+          />
+        </LocaleContext>,
+      );
+    const note = t('episodes.takenAsRenewed').replaceAll(
+      '{date}',
+      '2028-07-31',
+    );
+    expect(shown(after, EpisodesStep)).toContain(note);
+    expect(shown(main, EpisodesStep)).not.toContain('What-if');
+    const settled = (takenAsSettledOn?: string) =>
+      shown(
+        { ...partner, principal: { ...partner.principal!, takenAsSettledOn } },
+        BasicStep,
+        true,
+      );
+    expect(settled('2028-08-01')).toContain(
+      t('principal.takenAsSettled').replace('{date}', '2028-08-01'),
+    );
+    expect(settled()).not.toContain('What-if');
+
+    // The form itself, moved to another date. Typed into the box, a date
+    // passes through others on the way.
+    let state: Draft = { ...after, step: 8, completed: false };
+    vi.spyOn(React, 'useReducer').mockImplementation(((
+      reducer: typeof draftReducer,
+    ) => [
+      state,
+      (action: Parameters<typeof draftReducer>[1]) => {
+        state = reducer(state, action);
+      },
+    ]) as unknown as typeof React.useReducer);
+    const form = () => {
+      let kit!: FormKit;
+      function Probe() {
+        kit = useFormKit();
+        return null;
+      }
+      renderToStaticMarkup(<Probe />);
+      return kit;
+    };
+    const type = (date: string) => {
+      form().dispatch({ type: 'date', date });
+      return episode(form().draft);
+    };
+    const entered = episode(main);
+    expect(type('2028-07-31')).toEqual(entered);
+    expect(type('2028-08-15')).toMatchObject({
+      validTo: '2039-08-01',
+      recordedTo: '2028-07-31',
+    });
+    // Saved on a day the permission covers, the answers are those entered.
+    type(simulationDate);
+    form().submit({ preventDefault: () => {} } as React.FormEvent);
+    expect(state.completed).toBe(true);
+    expect(episode(state)).toEqual(entered);
+    expect(uk.run(state, 'en')).toEqual(uk.run(main, 'en'));
+    // Compared on such a day, a link’s answers are too.
+    expect(
+      episode(compare(uk, { ...after, completed: true }, '2028-07-01').after),
+    ).toEqual(entered);
   });
 
   test('a dependant is told that the principal’s permission is renewed too', () => {

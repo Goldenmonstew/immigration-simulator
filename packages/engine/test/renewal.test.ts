@@ -647,6 +647,96 @@ describe('renewedCards', () => {
         ).toContain('离境超过上限，合格期要从 2030-01-30 重新起算');
       });
 
+      test('a partner’s date can take the principal as settled first', () => {
+        const spouse = {
+          relationships: [
+            { type: 'PARTNER', otherPartyStatus: 'OTHER' } as const,
+          ],
+        };
+        const partner = (validTo: string, validFrom = '2025-02-01') =>
+          person(
+            [
+              {
+                ...grant('SKILLED_WORKER', validTo, validFrom),
+                role: 'DEPENDANT',
+                dependantOf: 'PARTNER',
+              },
+            ],
+            { ...passed, ...spouse },
+          );
+        const principal = person([worker('2023-08-01', '2028-07-31')], {
+          ...passed,
+          ...spouse,
+        });
+        const now = evaluate({
+          simulationDate,
+          timeline: partner('2028-07-31'),
+          principal,
+        });
+        expect(now.principalSettles).toBe('2028-08-01');
+        expect(adaptUkResult(now).principalSettles).toBe('2028-08-01');
+        expect(now.byRuleSet['current-law-2026-11']!.earliestDate).toBe(
+          '2030-01-04',
+        );
+        // Together with the principal, there is nothing to take first.
+        expect(
+          evaluate({
+            simulationDate,
+            timeline: partner('2028-07-31', '2023-08-01'),
+            principal,
+          }).principalSettles,
+        ).toBeUndefined();
+
+        // Nor where ten years of long residence come first.
+        const resident = partner('2028-07-31');
+        expect(
+          evaluate({
+            simulationDate,
+            timeline: {
+              ...resident,
+              episodes: [
+                grant('STUDENT', '2025-01-31', '2019-04-16'),
+                ...resident.episodes,
+              ],
+            },
+            principal,
+          }).principalSettles,
+        ).toBeUndefined();
+
+        const date = '2030-01-04';
+        const later = {
+          ...principal,
+          episodes: [
+            {
+              ...worker('2023-08-01', '2041-01-04'),
+              recordedTo: '2028-07-31',
+            },
+          ],
+        };
+        const settled = { ...later, takenAsSettledOn: '2028-08-01' };
+        const own = partner('2041-01-04');
+        expect(law(date, own, later).result).toEqual([
+          'LIKELY_NOT_ELIGIBLE',
+          5,
+          '2033-07-04',
+        ]);
+        const met = law(date, own, settled);
+        expect(met.result).toEqual(['LIKELY_ELIGIBLE', 5, date]);
+        expect(met.rule('CL-SW-PARTNER-5Y')?.explanation).toContain(
+          '假设主申请人满足自己的条件，已于 2028-08-01',
+        );
+        // It changes the current rules only.
+        const reform = (by: PersonTimeline) =>
+          evaluate({ simulationDate: date, timeline: own, principal: by })
+            .byRuleSet['earned-settlement-2026-11'];
+        expect(reform(settled)).toEqual(reform(later));
+        // Not where this person was not yet the partner on that day.
+        const newer = partner('2041-01-04', '2028-09-01');
+        const rule = (by: PersonTimeline) =>
+          law(date, newer, by).rule('CL-SW-PARTNER-5Y');
+        expect(rule(settled)).toEqual(rule(later));
+      });
+
       test('on a day with no permission, that is what the current rules say', () => {
         const scope = (date: string) =>
           law(date, person([worker('2023-08-01', '2028-07-31')], passed)).rule(

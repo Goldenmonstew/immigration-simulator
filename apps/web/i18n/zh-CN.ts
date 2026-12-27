@@ -341,6 +341,8 @@ export const zhCN = {
   'screening.settledWorkerPartner':
     '主申请人的筛查需要专业复核。现行 Skilled Worker 伴侣定居按伴侣本人评估（SW 38.1、39.1(b)）。',
   'principal.settled': '主申请人是否已定居',
+  'principal.takenAsSettled':
+    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} 作为 Skilled Worker 定居。修改主申请人的任何答案，都会取消这个假设。',
   'principal.settledDate': '定居获批日期',
   'principal.settledRoute': '定居时所持签证路线',
   'episodes.immigrationSalaryList':
@@ -579,6 +581,13 @@ export const zhCN = {
     '不勾选：按你填写的到期日和续期情况算。没有续期的，所选日期那天已经过期，可以看过期以后才申请是什么结果。',
   'whatif.renewedPrincipal':
     '你和主申请人的许可都这样看：已经到期的，当作按时续期了。',
+  'whatif.principalFirst':
+    '结果页给伴侣的日期，前提是主申请人先定居；问卷里主申请人还没有定居。',
+  'whatif.principalSettled': '当作主申请人已先定居',
+  'whatif.principalSettledHint':
+    '勾选时，现行法律一栏当作主申请人满足自己的条件，已在 {date} 定居，与结果页推算日期时的假设相同；不勾选，就按主申请人还没有定居算。',
+  'whatif.swRefusal':
+    '所选日期还缺一个答案，这一页不能填：{from} 当日或之后递交的 Skilled Worker 定居申请是否被拒过（随行家属看主申请人的申请）。没有这个答案，结果可能是“信息不足”。请返回结果，点「修改输入」，把模拟日期改成 {from} 之后、许可还没有到期的一天，问卷就会问到。',
   'whatif.reset': '重置',
   'whatif.back': '返回结果',
   'whatif.before': '之前',
@@ -778,6 +787,8 @@ export const zhCN = {
   'episodes.from': '有效期开始',
   'episodes.to': '有效期结束',
   'episodes.role': '申请人身份',
+  'episodes.takenAsRenewed':
+    '这个日期不是你填的：这份答案来自情景实验室（What-if）的比较，那里把这段许可当作已按时续期，写进了一个更晚的日期。原来填的是 {date}。把模拟日期改回 {date} 或更早，会恢复原来的日期；已经续期的，请直接改成实际的日期。',
   'episodes.roleHint':
     '看这段许可是不是以另一人的 dependant（随行家属）身份获批的：是就选“随行家属”，例如工签、全球人才持有人的伴侣或子女，不论是否与对方同时获批；不是就选“主申请人”，例如工签本人，或以英国公民、定居者伴侣身份持家庭签证的人。',
   'episodes.MAIN': '主申请人',

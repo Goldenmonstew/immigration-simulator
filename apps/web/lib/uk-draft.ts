@@ -251,6 +251,7 @@ function validTimeline(value: unknown): boolean {
             !!row && typeof row === 'object' && check(row as Row),
         ),
     ) ||
+    !optional(timeline.takenAsSettledOn, dateField) ||
     !optional(timeline.skilledWorkerSettledChild, bool) ||
     !optional(timeline.skilledWorkerChildBirth, childBirth) ||
     !optional(timeline.skilledWorkerFiveYear, fiveYear) ||

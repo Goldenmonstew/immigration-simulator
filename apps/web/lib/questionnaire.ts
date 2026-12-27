@@ -218,6 +218,8 @@ export function draftReducer(state: Draft, action: Action): Draft {
         editingPrincipal || action.principal ? 'principal' : 'timeline';
       const timeline = {
         ...state[person]!,
+        // A comparison worked it out from the principal's answers.
+        ...(person === 'principal' && { takenAsSettledOn: undefined }),
         ...action.patch,
       };
       return {
@@ -352,6 +354,43 @@ export function draftReducer(state: Draft, action: Action): Draft {
   }
 }
 
+/**
+ * A comparison's assumptions count only on a day that needs them (contracts
+ * §24): on one the permission entered still covers, its end is as entered, and
+ * before the day assumed the principal has not settled. Not in the reducer: a
+ * date being typed passes through others.
+ */
+export function neededAssumptions(draft: Draft): Draft {
+  if (
+    ![draft.timeline, draft.principal].some(
+      (timeline) =>
+        timeline?.takenAsSettledOn ||
+        timeline?.episodes.some(({ recordedTo }) => recordedTo),
+    )
+  )
+    return draft;
+  const date = draft.simulationDate;
+  const onDate = ({
+    takenAsSettledOn: settled,
+    ...timeline
+  }: PersonTimeline): PersonTimeline => ({
+    ...timeline,
+    ...(settled && settled <= date && { takenAsSettledOn: settled }),
+    episodes: timeline.episodes.map(({ recordedTo, ...episode }) =>
+      recordedTo
+        ? date <= recordedTo
+          ? { ...episode, validTo: recordedTo }
+          : { ...episode, recordedTo }
+        : episode,
+    ),
+  });
+  return {
+    ...draft,
+    timeline: onDate(draft.timeline),
+    ...(draft.principal && { principal: onDate(draft.principal) }),
+  };
+}
+
 export function visibleIncomeYears(draft: Draft): IncomeYear[] {
   return taxYearsBefore(draft.simulationDate).map(
     (taxYear) =>
@@ -472,6 +511,7 @@ export function activeUkAnswers(draft: Draft): Draft {
       skilledWorkerChildBirth,
       skilledWorkerFiveYear,
       familyMaintenance,
+      takenAsSettledOn,
       ...rest
     } = timeline;
     const partner = hasFamilyPartnerFiveYear(timeline);
@@ -541,6 +581,7 @@ export function activeUkAnswers(draft: Draft): Draft {
               })
             : undefined,
         settled: principal ? settled : undefined,
+        takenAsSettledOn: principal ? takenAsSettledOn : undefined,
         skilledWorkerFiveYear:
           skilledWorkerFiveYear &&
           skilledWorkerFiveYearQuestions(
