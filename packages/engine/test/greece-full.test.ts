@@ -309,7 +309,7 @@ describe('long-term eligibility through the public entry point', () => {
       status: 'FUTURE',
       earliestDate: '2028-06-14',
       assumptions: [
-        '最后一张许可的卡面到期日（2026-11-23）之后按按时续期推算。',
+        '最后一张许可的卡面到期日（2026-11-23）之后当作按时续期来推算。',
       ],
     });
     const tooLittle = run({
@@ -348,7 +348,7 @@ describe('long-term eligibility through the public entry point', () => {
       expect(explanation).toContain(date);
       expect(explanation).toBe(run(cards())[0]);
       expect(assumption).toContain(
-        '最后一张许可的卡面到期日（2027-01-31）之后按按时续期推算。',
+        '最后一张许可的卡面到期日（2027-01-31）之后当作按时续期来推算。',
       );
       // A national visa stay is not renewed.
       expect(

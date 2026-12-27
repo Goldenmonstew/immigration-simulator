@@ -239,7 +239,7 @@ describe('the date on the last permit (task 273)', () => {
     expect(nationality.earliestDate).toBe('2033-02-01');
     for (const p of [residence, nationality])
       expect(p.assumptions.at(-1)).toContain(
-        '最后一张许可的卡面到期日（2028-01-31）之后按按时续期推算。',
+        '最后一张许可的卡面到期日（2028-01-31）之后当作按时续期来推算。',
       );
     expect(at(permits, 'en')[0].assumptions.at(-1)).toContain(
       'After the date on the last card (2028-01-31)',

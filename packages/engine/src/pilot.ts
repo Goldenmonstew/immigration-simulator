@@ -120,7 +120,7 @@ export function withRenewal<T extends DatedTitle>(
 /** What a projection assumes after the date on that card. */
 export const renewedAfter = (L: Lang, expiry: IsoDate) =>
   L(
-    `最后一张许可的卡面到期日（${expiry}）之后按按时续期推算。`,
+    `最后一张许可的卡面到期日（${expiry}）之后当作按时续期来推算。`,
     ` After the date on the last card (${expiry}), it is taken as renewed on time.`,
   );
 

@@ -1158,7 +1158,7 @@ describe('the date on the last visa (task 278)', () => {
         const en = trt(visas, { locale: 'en' });
         if (to) {
           expect(p.assumptions.at(-1)).toContain(
-            `卡面到期日（${to}）之后按按时续期推算。`,
+            `卡面到期日（${to}）之后当作按时续期来推算。`,
           );
           expect(en.assumptions.at(-1)).toContain(
             `After the date on the last card (${to})`,

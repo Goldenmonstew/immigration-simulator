@@ -578,7 +578,9 @@ describe('StAG specific pathways', () => {
         status: 'FUTURE',
         earliestDate: '2027-10-01',
       });
-      expect(route.assumptions.at(-1)).toContain(`（${limit}）之后按按时续期`);
+      expect(route.assumptions.at(-1)).toContain(
+        `（${limit}）之后当作按时续期`,
+      );
     },
   );
 
@@ -932,7 +934,9 @@ describe('StAG specific pathways', () => {
       status: 'FUTURE',
       earliestDate: '2027-08-01',
     });
-    expect(linked.assumptions.at(-1)).toContain('（2027-07-31）之后按按时续期');
+    expect(linked.assumptions.at(-1)).toContain(
+      '（2027-07-31）之后当作按时续期',
+    );
   });
 
   test.each([

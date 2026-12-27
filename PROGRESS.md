@@ -3451,3 +3451,9 @@
 | 4441 | 葡萄牙黄金签证过了续期期限的按期限那天看停留；到结束都住不满的一期，说明先写以续期获准为前提；任务 280 报告补这几条的核对 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`docs/{pending-details.md,tasks/reports/280-state-machine-pt.md}` |
 | 4442 | 葡萄牙政策变更记录补一条：2026-12-22 居留年限证明只能网上申请（SRC-858，日期放进参数 `timeCertificateOnlineFrom`）；登记 gov.pt 入籍页（SRC-859），挂到 2026-05-19 新国籍法施行一条。App 的政策动态要用 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`apps/web/lib/{portugal-policy,sources}.ts`、`apps/web/i18n/countries/portugal-module.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/{SOURCES,versioning}.md` |
 | 4443 | 葡萄牙三份官方网页归档到私有快照库并登记（SRC-857、858、859）；858、859 每周核对看不了，标 `dynamic` | `docs/SOURCES.md`、`docs/tasks/reports/280-state-machine-pt.md` |
+
+## 2026-12-27 任务 282
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4450 | "之后按按时续期推算"读起来像打错字，改为"之后当作按时续期来推算"：推算说明一句（德国、希腊、西班牙、葡萄牙、爱尔兰、澳大利亚的结果都用它），澳大利亚、德国、爱尔兰、西班牙问卷提示各一句，契约两处。英文、日期与结论不变 | `packages/engine/src/pilot.ts`、`packages/engine/test/{australia,germany,germany-citizenship,greece-full,greece-settlement,ireland,portugal,portugal-full,spain,spain-residence}.test.ts`、`apps/web/i18n/countries/{australia,germany,ireland,spain}-form.ts`、`docs/questionnaire-machine.md` |

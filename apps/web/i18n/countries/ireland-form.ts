@@ -303,7 +303,7 @@ const messages = {
     'Add one row per passport stamp or IRP registration, with its start date and underlying permission. Enter the original end date of a registration that has ended. For a registration that is still continuing, leave the end date blank or enter the IRP expiry. For a first LTR application as principal, the result then projects when you qualify, taking it as renewed on time and counting only registration answered Yes on evidence. The simulator checks COVID automatic extensions against the notices.',
   ],
   'ie.hint.ltrTo': [
-    '当前仍在持续的登记留空，或填 IRP 到期日。LTR 主申请首次申请时，最后一段登记在到期日之后按按时续期推算。',
+    '当前仍在持续的登记留空，或填 IRP 到期日。LTR 主申请首次申请时，最后一段登记在到期日之后当作按时续期来推算。',
     'Leave blank for a registration that is still continuing, or enter the IRP expiry. For a first LTR application as principal, the last registration is taken as renewed on time after it.',
   ],
   'ie.hint.grantEvidence': [
