@@ -44,26 +44,42 @@ export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
 }
 
 /**
- * The first day of the exemption for older applicants (EL 1.1(a), KOL 1.1(a)).
- * It can be decades away, so only within the time a Long Residence projection
- * can look ahead: its full period from the simulation date (contracts §23).
+ * `date` if within the time a Long Residence projection can look ahead, its
+ * full period from the simulation date: an exemption can be decades away
+ * (contracts §23).
  */
+const inSight = (date: IsoDate, simulationDate: IsoDate) =>
+  date <= addYears(simulationDate, cl.values.longResidenceQualifyingYears.value)
+    ? date
+    : undefined;
+
+/** The first day of the exemption for older applicants (EL 1.1(a), KOL 1.1(a)). */
 export function exemptAgeFrom({
   timeline,
   simulationDate,
 }: RuleContext): IsoDate | undefined {
+  // Not filled in yet.
+  if (!timeline.dateOfBirth) return undefined;
   const birthday = addYears(
     timeline.dateOfBirth,
     cl.values.settlementExemptionAge.value,
   );
   // fullYears can reach the new age on 1 March for a leap-day birth.
-  const from = ageExempt(timeline, birthday) ? birthday : addDays(birthday, 1);
-  const horizon = addYears(
+  return inSight(
+    ageExempt(timeline, birthday) ? birthday : addDays(birthday, 1),
     simulationDate,
-    cl.values.longResidenceQualifyingYears.value,
   );
-  return from <= horizon ? from : undefined;
 }
+
+/** The first day the 15-year exception can apply to a partner or child on Hong Kong BN(O) (EL 1.1(d)). */
+export const fifteenYearsFrom = ({ timeline, simulationDate }: RuleContext) =>
+  inSight(
+    addYears(
+      continuousRun(timeline, simulationDate, () => true).episodes[0].validFrom,
+      cl.values.settlementEnglishExceptionYears.value,
+    ),
+    simulationDate,
+  );
 
 export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
 type Verdict = Omit<RuleResult, 'sources'> &
@@ -175,8 +191,8 @@ export function bnoB2Reminder(
   const from = monthIn(L, fromMonth);
   const b1 = cl.values.hongKongBnoSettlementEnglish.value;
   return L(
-    `内政部预计 ${from}起 BN(O) 定居要 ${b2} 英语，已持签证的人也一样（SRC-862）；规则还没有改，这里按现行的 ${b1} 判断。`,
-    `The Home Office expects BN(O) settlement to need ${b2} English from ${from}, including for people who already hold the visa (SRC-862); the rules have not changed yet, so this uses the current ${b1}.`,
+    `内政部预计 ${from}起 BN(O) 定居要 ${b2} 英语，已持签证的人也一样；真改了，${b1} 就不够。`,
+    `The Home Office expects BN(O) settlement to need ${b2} English from ${from}, including for people who already hold the visa; once the rules change, ${b1} will not be enough.`,
   );
 }
 
