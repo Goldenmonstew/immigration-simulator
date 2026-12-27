@@ -3451,3 +3451,13 @@
 | 4441 | 葡萄牙黄金签证过了续期期限的按期限那天看停留；到结束都住不满的一期，说明先写以续期获准为前提；任务 280 报告补这几条的核对 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`docs/{pending-details.md,tasks/reports/280-state-machine-pt.md}` |
 | 4442 | 葡萄牙政策变更记录补一条：2026-12-22 居留年限证明只能网上申请（SRC-858，日期放进参数 `timeCertificateOnlineFrom`）；登记 gov.pt 入籍页（SRC-859），挂到 2026-05-19 新国籍法施行一条。App 的政策动态要用 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`apps/web/lib/{portugal-policy,sources}.ts`、`apps/web/i18n/countries/portugal-module.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/{SOURCES,versioning}.md` |
 | 4443 | 葡萄牙三份官方网页归档到私有快照库并登记（SRC-857、858、859）；858、859 每周核对看不了，标 `dynamic` | `docs/SOURCES.md`、`docs/tasks/reports/280-state-machine-pt.md` |
+
+## 2026-12-27 任务 281
+
+国务院手册与葡萄牙司法部网页：查清为什么下载不了，归档并改用能核对的来源。
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 4444 | 每周核对能读到国务院手册（fam.state.gov）了：对方的 https 端口没有响应，脚本对这个站点改用 http，登记的地址不变 | `packages/policy-data/scripts/check-sources.mjs`、`packages/policy-data/test/check-sources.test.mjs` |
+| 4445 | 国务院手册 8 页逐页核对：9 FAM 502.7、302.2 刷新快照，302.3 首次归档，其余 5 页文字没变；都不影响结论。美国政策页去掉"fam.state.gov 无法自动核对"的说明。手册第 9 卷变更清单里还没有落实行政令 14442 的改动（PD-270） | `docs/SOURCES.md`、`docs/pending-details.md`、`docs/versioning.md`、`apps/web/lib/united-states-policy.ts` |
+| 4446 | 葡萄牙不再依赖司法部的旧指南页（SRC-483）：刑事责任年龄改引《刑法典》art. 19（新登记 SRC-860，每周只核对这一条的原句），事实伴侣声明的三个月和声明材料改引国籍条例 arts. 14、57；数字和结论不变。政策页去掉"justica.gov.pt 无法自动核对"的说明，游戏里的出处同步 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`packages/engine/src/portugal-full-nationality.ts`、`apps/web/lib/portugal-policy-rules.ts`、`apps/web/lib/portugal-policy.ts`、`apps/web/lib/sources.ts`、`packages/game/src/packs/pt/town.ts`、`docs/SOURCES.md` |
