@@ -3457,3 +3457,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4490 | 登记国务院三份移民签证页面：SRC-865（75 国暂停签发，按法院命令自 2026-08-21 起不再有效）、SRC-866（2025-11-01 起面谈安排在居住国或国籍国）、SRC-867（IV Scheduling Status Tool，每月更新），都标 `dynamic`。新开 PD-730（国务院没有统一写明各领馆现在是否照常面谈）和 PD-731（以前只因这项暂停被拒签的个案怎样处理还没有定） | `docs/{SOURCES,pending-details}.md`、`apps/web/lib/sources.ts` |
+| 4491 | 美国领馆程序加两项办理提示，不参与判断，境内调整不出现，排在"NVC 必需民事文件"与"公告入境暂停"之间。`US-NVC-INTERVIEW` 写面谈安排在哪里、怎样查 NVC 安排到哪个月、领馆是否照常面谈要看它自己的网站（SRC-866、867，PD-730）；`US-ISSUANCE-PAUSE` 写 75 国暂停签发已不再有效、以前的拒签怎样处理还没有定、总统公告的入境暂停是另一项限制（SRC-865，PD-731）。日期与国数放进参数 `interviewInResidenceFrom`、`issuancePause`；契约第 12.4 节列出全部办理提示 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/admission.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/test/united-states.test.tsx`、`docs/questionnaire-machine.md` |

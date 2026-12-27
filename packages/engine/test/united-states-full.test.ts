@@ -11381,6 +11381,128 @@ describe('task 259 notices', () => {
   });
 });
 
+// Where the interview is held and the ended pause on visas for 75 countries.
+// Both carry a pending detail, yet they are reminders that decide nothing.
+describe('consular immigrant visa reminders (task 286)', () => {
+  const both = (request: UsFullRequest) =>
+    (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({ ...request, locale }),
+    );
+  const find = (result: ReturnType<typeof both>[number], id: string) =>
+    result.columns[0].pathways[0].checks.find(
+      (check) => check.id === `US-${id}`,
+    )!;
+  // Everything is met, for filing and for the visa.
+  const decided: UsFullRequest = {
+    ...authorizedConsular,
+    admission: {
+      ...authorizedConsular.admission,
+      decisionOn: authorizedConsular.simulationDate,
+    },
+  };
+
+  test.each(['US-FAMILY', 'US-EMPLOYMENT', 'US-ADJUSTMENT'] as const)(
+    '%s lists them in the consular process only, before the entry suspension',
+    (pathway) => {
+      const listed = (process: 'adjustment' | 'consular') =>
+        path({ ...time, pathway, admission: { process } }).checks.map(
+          ({ id }) => id,
+        );
+      const consular = listed('consular');
+      const from = consular.indexOf('US-NVC-CIVIL-DOCUMENTS');
+      expect(consular.slice(from, from + 4)).toEqual([
+        'US-NVC-CIVIL-DOCUMENTS',
+        'US-NVC-INTERVIEW',
+        'US-ISSUANCE-PAUSE',
+        'US-ENTRY-SUSPENSION',
+      ]);
+      const adjusting = listed('adjustment');
+      expect(adjusting).not.toContain('US-NVC-INTERVIEW');
+      expect(adjusting).not.toContain('US-ISSUANCE-PAUSE');
+    },
+  );
+
+  test.each([
+    {
+      id: 'NVC-INTERVIEW',
+      pending: 'PD-730',
+      sources: ['SRC-866', 'SRC-867'],
+      dates: ['2025-11-01'],
+      texts: [
+        [
+          '安排在你居住的国家',
+          '安排在国籍国',
+          '去美国国务院指定的领馆',
+          'IV Scheduling Status Tool',
+          '不保证约得到面谈',
+          '国务院没有统一公布各领馆现在是否照常面谈，请看办理领馆自己的网站',
+        ],
+        [
+          'in the country where you live',
+          'in your country of nationality',
+          'you go to the consulate the State Department designates',
+          'IV Scheduling Status Tool',
+          'does not guarantee an appointment',
+          'does not say in one place whether each consulate is interviewing as usual, so check your consulate’s own website',
+        ],
+      ],
+    },
+    {
+      id: 'ISSUANCE-PAUSE',
+      pending: 'PD-731',
+      sources: ['SRC-865'],
+      dates: ['2026-01-21', '2026-08-21'],
+      texts: [
+        [
+          '对 75 国国民暂停签发移民签证',
+          '自 2026-08-21 起不再有效',
+          '个案怎样处理还没有定，请向办理领馆或律师确认',
+          '是另一项限制，见“公告入境暂停”',
+        ],
+        [
+          'paused immigrant visas for nationals of 75 countries',
+          'has not been in effect since 2026-08-21',
+          'is not settled, so ask the consulate handling your case or a lawyer',
+          'is a separate restriction. See “Entry suspension”',
+        ],
+      ],
+    },
+  ])(
+    '$id gives the registered dates and leaves the pathway as it is',
+    ({ id, pending, sources, dates, texts }) => {
+      const results = both(decided);
+      for (const [index, result] of results.entries()) {
+        expect(result.columns[0].pathways[0]).toMatchObject({
+          status: 'MET',
+          approvalStatus: 'MET',
+        });
+        const check = find(result, id);
+        expect(check).toMatchObject({
+          status: 'MET',
+          informational: true,
+          pendingDetails: [pending],
+        });
+        expect(check.sources.map(({ srcId }) => srcId)).toEqual(sources);
+        // No other date: neither the months the tool lists nor a deadline for
+        // reviewing earlier refusals.
+        expect(check.explanation.match(/\d{4}-\d{2}(-\d{2})?/g)).toEqual(dates);
+        for (const text of texts[index])
+          expect(check.explanation).toContain(text);
+      }
+      expectSameFigures(results[0], results[1]);
+    },
+  );
+
+  test('the entry suspension they point to goes by that name', () => {
+    expect(
+      both(decided).map((result) => find(result, 'ENTRY-SUSPENSION').title),
+    ).toEqual([
+      expect.stringMatching(/^公告入境暂停/),
+      expect.stringMatching(/^Entry suspension/),
+    ]);
+  });
+});
+
 // 8 CFR 211.1(a)(6): a green card, expired or not, serves for the return of a
 // U.S. government employee abroad on orders, or the employee's spouse or child.
 describe('returning on U.S. government orders (task 267)', () => {

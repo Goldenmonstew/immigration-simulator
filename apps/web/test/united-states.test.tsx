@@ -575,8 +575,9 @@ test('the policy page lists every condition, United States sources only, under a
   const ids = rules.map((rule) => rule.id);
   expect(new Set(ids).size).toBe(ids.length);
   // Including the pending-I-485 condition (review96-1 #7), the N-400 edition
-  // reminder (task 259) and the years since leaving a party (task 271).
-  expect(ids).toHaveLength(111);
+  // reminder (task 259), the years since leaving a party (task 271) and two
+  // consular reminders (task 286).
+  expect(ids).toHaveLength(113);
   expect(ids).toContain('US-TIME-PARTY');
   expect(ids).toContain('US-ENTRY-SUSPENSION');
   expect(ids).toContain('US-HOME-RESIDENCE-212E');
@@ -606,7 +607,10 @@ test('the policy page lists every condition, United States sources only, under a
         (n >= 795 && n <= 804) ||
         // The CDC entry order, Executive Order 14442 and two USCIS policy
         // alerts (task 259).
-        (n >= 835 && n <= 838)
+        (n >= 835 && n <= 838) ||
+        // The State Department on immigrant visa interviews and the ended
+        // pause for 75 countries (task 286).
+        (n >= 865 && n <= 867)
       );
     }),
   ).toBe(true);
@@ -1754,7 +1758,8 @@ test('checks are grouped as time, requirement, budget or information, and only t
   const notes = travelDraft();
   delete notes.travel!.registration;
   delete notes.travel!.feeForm;
-  for (const draft of [notes, naturalizationDraft, conditionsDraft])
+  const consular = immigrantDraft('US-FAMILY', { process: 'consular' });
+  for (const draft of [notes, naturalizationDraft, conditionsDraft, consular])
     for (const [id, kind] of Object.entries(kinds(draft)))
       expect(kind, id).toBe(
         id.startsWith('US-TIME-')
@@ -1767,6 +1772,9 @@ test('checks are grouped as time, requirement, budget or information, and only t
                   'US-C19-ADDRESS',
                   'US-C19-REPLACEMENT',
                   'US-N400-EDITION',
+                  'US-NVC-INTERVIEW',
+                  'US-ISSUANCE-PAUSE',
+                  'US-HOME-RESIDENCE-212E-APPLICATION',
                 ].includes(id)
               ? 'information'
               : 'requirement',
@@ -4940,6 +4948,8 @@ test.each([
 test.each([
   ['officialOrders', 'followingMonths 4', 'US-C22-RETURN-DOCUMENT'],
   ['visaRegistration', 'responseYears 1', 'US-NVC-DS-260'],
+  ['interviewInResidenceFrom', '2025-11-01', 'US-NVC-INTERVIEW'],
+  ['issuancePause', 'endedOn 2026-08-21', 'US-ISSUANCE-PAUSE'],
 ] as const)(
   'the policy page lists %s (%s) and its sources for %s (task 267)',
   (name, value, id) => {

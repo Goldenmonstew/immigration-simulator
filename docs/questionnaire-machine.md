@@ -854,6 +854,8 @@ App 三个模板建议的范围：
 
 检查项的 `kind` 同网页：`US-TIME-*` 为 `time`，费用为 `budget`，办理提示为 `information`，其余为 `requirement`。路径状态合并了递交与核准两个阶段（`pathwayOutcome`），核准阶段的情况写在 `summary`。没有短路，`resultNotes` 为空。
 
+办理提示不参与判断：N-400 表格版次（`US-N400-EDITION`）、医学残障考试例外（`US-C05-N648`）、登记携证、地址申报与换卡（`US-C18-REGISTRATION`、`US-C19-*`），以及领馆程序（`admission.process` 为 `consular`）的面谈地点与安排进度（`US-NVC-INTERVIEW`）、75 国暂停签发移民签证已不再有效（`US-ISSUANCE-PAUSE`）和正式申请时的本国居住要求（`US-HOME-RESIDENCE-212E-APPLICATION`）。`US-NVC-INTERVIEW` 与 `US-ISSUANCE-PAUSE` 状态恒为 `MET`，另带 `pendingDetails`（PD-730、PD-731），说明里写明哪一点还没有定；路径的 `pendingDetails` 因此也列出这两项。
+
 | 路径 | 日期 | 类型 | 回写 |
 |---|---|---|---|
 | `US-TRAVEL` | 计划返美日 | `travel` | 否 |
