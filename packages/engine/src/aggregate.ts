@@ -774,13 +774,13 @@ interface FilingRoute {
   unconfirmed: string[];
 }
 
-const lacksLanguage = ({ language }: Pick<FilingRoute, 'language'>) =>
+const lacksLanguage = ({ language }: FilingRoute) =>
   language.some((rule) => rule.status === 'FAIL');
 
 /**
  * One or two short sentences on another route that compares better on English
  * or Life in the UK (contracts §23), and the routes they are about. `others`
- * have no other failed requirement and come in order of date.
+ * have no other failed requirement.
  */
 function otherRouteNote(
   { timeline, simulationDate, locale }: RuleContext,
@@ -797,6 +797,9 @@ function otherRouteNote(
     meetsCefr(timeline.english.cefrLevel, needed);
   // Below every level where no English is needed.
   const rank = (r: FilingRoute) => CEFR_ORDER.indexOf(r.level()!);
+  others.sort((a, b) =>
+    a.day === b.day ? rank(a) - rank(b) : a.day < b.day ? -1 : 1,
+  );
   // Earlier routes that gave way to the selected one.
   const earlier =
     onBno && !lacksLanguage(selected)
@@ -804,11 +807,9 @@ function otherRouteNote(
       : [];
   if (earlier.length) {
     // A later route is worth naming only if it needs a lower level.
-    const useful = earlier
-      .sort((a, b) =>
-        a.day === b.day ? rank(a) - rank(b) : a.day < b.day ? -1 : 1,
-      )
-      .filter((r, i) => earlier.slice(0, i).every((o) => rank(r) < rank(o)));
+    const useful = earlier.filter((r, i) =>
+      earlier.slice(0, i).every((o) => rank(r) < rank(o)),
+    );
     const options = useful.map((r) => {
       const now = r.day === simulationDate;
       const test = r.language.some(
@@ -1659,8 +1660,7 @@ function assessCurrentLaw(
                 dueOf(c) &&
                 c.rules.every((r) => isLanguage(r) || r.status !== 'FAIL'),
             )
-            .map(filingRoute)
-            .sort((x, y) => (x.day < y.day ? -1 : 1)),
+            .map(filingRoute),
           onBno,
         )
       : undefined;
