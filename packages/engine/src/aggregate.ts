@@ -766,7 +766,12 @@ function publicFundsReassessment({ timeline, simulationDate }: RuleContext) {
 }
 
 // Settlement as the child of a parent who may have settled already.
-const CHILD_RULES = ['CL-HKBNO-DEPENDANT'];
+const CHILD_RULES = [
+  'CL-HKBNO-DEPENDANT',
+  'CL-SW-CHILD',
+  'CL-GT-DEPENDANT',
+  'CL-FAMILY-CHILD',
+];
 
 // Current-law Skilled Worker rules that apply to filings from the HC 791 date.
 const HC791_RULES = ['CL-SW-FIVE-YEAR', 'CL-SW-ONE-OFF', 'CL-SW-RESIDENCE-10Y'];
