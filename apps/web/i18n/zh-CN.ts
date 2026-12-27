@@ -324,7 +324,7 @@ export const zhCN = {
     '本机保存的情景已损坏，无法读取，也不能保存新的；原内容没有改动。',
   'scenarios.deleteUnreadable': '删除损坏的情景列表',
   'scenarios.confirmDeleteUnreadable':
-    '删除这个国家损坏的情景列表？删除后不能恢复。本机草稿和其他国家的情景不受影响。',
+    '删除这个国家损坏的情景列表？整份列表都会删掉，包括其中还完整的情景，删除后不能恢复。本机草稿和其他国家的情景不受影响。',
   'step.principal': '主申请人',
   'principal.banner': '正在填写：主申请人',
   'principal.sharedDate': '共用模拟日期：',

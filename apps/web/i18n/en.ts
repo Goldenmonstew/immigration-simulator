@@ -359,7 +359,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The scenarios saved on this device are damaged, so they cannot be read and new ones cannot be saved. The stored content is unchanged.',
   'scenarios.deleteUnreadable': 'Delete the damaged scenario list',
   'scenarios.confirmDeleteUnreadable':
-    'Delete the damaged scenario list for this country? It cannot be recovered afterwards. Your draft on this device and the scenarios for other countries are not affected.',
+    'Delete the damaged scenario list for this country? The whole list will be deleted, including any scenarios in it that are still intact, and cannot be recovered afterwards. Your draft on this device and the scenarios for other countries are not affected.',
   'step.principal': 'Principal applicant',
   'principal.banner': 'Entering details for: principal applicant',
   'principal.sharedDate': 'Shared simulation date:',
