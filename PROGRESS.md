@@ -3525,6 +3525,7 @@
 | 4504 | 引擎契约加第 24 节：英国推算时当作续接的最后一段许可，什么时候没有、改评估日时答案怎么改；状态机契约第 6 节补英国一行 | `docs/{contracts,questionnaire-machine}.md` |
 | 4505 | 英国"假如"勾上"当作已按时续期"时，把原来填的到期日一起记下（许可的可选字段 `recordedTo`，与引擎推算时的写法相同）：离境超过上限、返英前许可已到期的 care worker 等，结果页写"可能不符合，2038 年起"，改到 2033 至 2037 年之间不再变成"信息不足"。问卷不问这个字段；从分享链接进来后改这段许可的到期日，就把它清掉。契约第 24 节写明什么时候填、不填会怎样 | `packages/engine/src/{types,residence}.ts`、`packages/engine/test/renewal.test.ts`、`apps/web/lib/{uk-whatif,uk-draft,questionnaire}.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/{contracts,questionnaire-machine}.md` |
 | 4506 | 状态机契约第 6 节德国改日期的几条补一条：到新日期那天已经生效、又没有核查的后一张许可，要补占位核查，不补时"本路径所依赖的许可仍有效"会与网页不同。照契约文字另写一遍改法，与网页比了 2070 次，全部一致 | `docs/questionnaire-machine.md` |
+| 4507 | 审核意见 1、2、3、5：英国按许可本身的到期日判断。① Skilled Worker 5 年定居的申请期限（SRC-814 SW 19.2(e)(ii)）取 2027-01-27 持有的那张许可自己的到期日，不再取"假如"假定的、所选日期 11 年以后的日期：许可 2023-08-01 至 2028-07-31、年薪 £60,000 的，改到 2028-08-30 是"已过期限，10 年"，与把续期另填一行相同。那张在 2027-01-27 以前就到期的，那天持有的是续期后的许可，到期日不知道，按申请日还没有到期算，说明里写清楚。② 改革栏的过渡安排也看许可自己的到期日（SW 21.2(a)），care worker 改到 2034-06-01 两栏都不再按 5 年。③ 没有离境的，不再把原因写成"离境超过上限"，写合格期从哪天起算。④ 所选日期那天没有有效许可的，现行栏直接这样说，并给出之前最后一段的到期日，不再说"当前路线不在其中"。 | `packages/engine/src/rules/current-law/{skilled-worker,scope}.ts`、`packages/engine/src/rules/es-transitional.ts`、`packages/engine/test/renewal.test.ts` |
 ## 2026-12-27 任务 285
 
 | # | 改动描述 | 涉及文件 |

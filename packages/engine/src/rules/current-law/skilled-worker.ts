@@ -1711,7 +1711,12 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       const grants = held.filter((e) => recordedEnd(e) >= from);
       const lapsed = grants.length
         ? undefined
-        : { from, end: held.map(recordedEnd).sort().at(-1)! };
+        : {
+            from,
+            end: held.map(recordedEnd).sort().at(-1)!,
+            // Otherwise the five years just reach back past its end.
+            restarted: found.start >= back,
+          };
       const fromDates: Maybe = grants.some((e) => applied(e) === true)
         ? true
         : grants.some((e) => applied(e) === undefined)
@@ -2094,8 +2099,8 @@ export const clSwFiveYear = defineRule(
             )) +
         (lapsed
           ? L(
-              `不能凭过渡安排按 ${FIVE} 年申请的原因：离境超过上限，合格期要从 ${lapsed.from} 重新起算；原许可到 ${lapsed.end} 已经到期，以后的许可都不是 ${cutoff} 前申请的，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${rowsStatus === 'PASS' ? '' : `不符合上面所列条件的，须满 ${TEN} 年（SW 21.1(b)）。`}`,
-              ` Why the ${FIVE}-year transitional arrangement does not apply: absences over the limit restart the qualifying period on ${lapsed.from}. The original permission had expired by then, on ${lapsed.end}, and no later one is applied for before ${cutoff}, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${rowsStatus === 'PASS' ? '' : ` Unless the conditions above are met, ${TEN} years are needed (SW 21.1(b)).`}`,
+              `不能凭过渡安排按 ${FIVE} 年申请的原因：${lapsed.restarted ? `离境超过上限，合格期要从 ${lapsed.from} 重新起算` : `合格期只算递交前的 ${FIVE} 年，从 ${lapsed.from} 起`}；原许可到 ${lapsed.end} 已经到期，以后的许可都不是 ${cutoff} 前申请的，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${rowsStatus === 'PASS' ? '' : `不符合上面所列条件的，须满 ${TEN} 年（SW 21.1(b)）。`}`,
+              ` Why the ${FIVE}-year transitional arrangement does not apply: ${lapsed.restarted ? `absences over the limit restart the qualifying period on ${lapsed.from}` : `only the ${FIVE} years before the application count, from ${lapsed.from}`}. The original permission had expired by then, on ${lapsed.end}, and no later one is applied for before ${cutoff}, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${rowsStatus === 'PASS' ? '' : ` Unless the conditions above are met, ${TEN} years are needed (SW 21.1(b)).`}`,
             )
           : '') +
         (mixedOpen
@@ -2169,8 +2174,15 @@ function oneOffDeadline(timeline: PersonTimeline, completion: IsoDate) {
     cl.values.skilledWorkerOneOffWindowDays.value,
   );
   const held = episodeOn(timeline, REFORM_FROM);
-  return held && completion <= held.validTo && held.validTo > after
-    ? { date: held.validTo, held: true }
+  if (!held) return { date: after, held: false };
+  // Taken as renewed (contracts §24), it still ended on its own day. One that
+  // ended before the reform date was held then as renewed, to an end not
+  // known here.
+  const own = recordedEnd(held);
+  const renewed = own < REFORM_FROM;
+  const end = renewed ? held.validTo : own;
+  return completion <= end && end > after
+    ? { date: end, held: true, renewed }
     : { date: after, held: false };
 }
 
@@ -2297,12 +2309,17 @@ export const clSwOneOff = defineRule(
     const refused = facts.readsRefusal
       ? ctx.timeline.skilledWorkerFiveYear?.refused
       : false;
-    const windowText = (d: { date: IsoDate; held: boolean }) =>
+    const windowText = (d: ReturnType<typeof oneOffDeadline>) =>
       d.held
-        ? L(
-            `${REFORM_FROM} 当日持有的许可于 ${d.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
-            `the permission held on ${REFORM_FROM} expires on ${d.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
-          )
+        ? d.renewed
+          ? L(
+              `${REFORM_FROM} 当日持有的是续期后的许可，须在它到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)），这里假设它到申请日还没有到期`,
+              `the permission held on ${REFORM_FROM} is the renewed one, whose expiry is the last day to apply (SW 19.2(e)(ii)(2)–(3)) and is assumed to be no earlier than the application`,
+            )
+          : L(
+              `${REFORM_FROM} 当日持有的许可于 ${d.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
+              `the permission held on ${REFORM_FROM} expires on ${d.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
+            )
         : L(
             `须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${d.date} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
             `the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${d.date} (SW 19.2(e)(ii)(1))`,

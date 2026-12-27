@@ -6,7 +6,7 @@ import {
 } from '@uk-immigration/policy-data';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import { addDays, addYears } from '../dates';
-import { continuousRun, episodeOn } from '../residence';
+import { continuousRun, episodeOn, recordedEnd } from '../residence';
 import { defineRule, textFor } from '../rule';
 import type { ImmigrationEpisode, PersonTimeline } from '../types';
 import type { Lang } from '../rule';
@@ -56,19 +56,20 @@ function qualifyingPeriod(
   })!;
   const windowFrom = addYears(date, -YEARS);
   const from = start > windowFrom ? start : windowFrom;
-  const held = run.episodes.filter((e) => e.validTo >= from);
+  const held = run.episodes.filter((e) => recordedEnd(e) >= from);
   // The period then starts the day after the return (PD-054). A permission
   // valid on the return day is in it all the same, as under current law.
   const episodes = held.length
     ? held
     : timeline.episodes
-        .filter((e) => e.validTo >= addDays(from, -1))
+        .filter((e) => recordedEnd(e) >= addDays(from, -1))
         .sort((a, b) => (a.validFrom < b.validFrom ? -1 : 1))
         .slice(0, 1);
   return {
     from,
     episodes,
-    expired: run.episodes.at(-1)!.validTo,
+    expired: recordedEnd(run.episodes.at(-1)!),
+    restarted: start >= windowFrom,
     windowed: episodes[0] !== run.episodes[0],
     outside: episodes.find(
       (e) =>
@@ -171,7 +172,7 @@ const notTransitional = (L: Lang, care: boolean) =>
  */
 function periodFailure(
   L: Lang,
-  { from, episodes, expired, outside: e }: Period,
+  { from, episodes, expired, restarted, outside: e }: Period,
   cutoff: string,
   care: boolean,
 ) {
@@ -184,8 +185,8 @@ function periodFailure(
     return {
       status: 'FAIL' as const,
       explanation: L(
-        `离境使连续居留中断，${YEARS} 年合格期要从 ${from} 重新起算，当前许可到 ${expired} 已经到期，不在其中。合格期内须有在截止点 ${cutoff} 前递交申请获批的许可（SRC-814 SW 21.2(a)），以后新申请的不算，${verdict}。`,
-        `Time abroad breaks the continuous residence, so the ${YEARS}-year qualifying period restarts on ${from}, after the current permission has expired on ${expired}. The period must include permission granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)), which a later application cannot give, so ${verdict}.`,
+        `${restarted ? `离境使连续居留中断，${YEARS} 年合格期要从 ${from} 重新起算` : `${YEARS} 年合格期从 ${from} 起算`}，${restarted ? '当前' : '原'}许可到 ${expired} 已经到期，不在其中。合格期内须有在截止点 ${cutoff} 前递交申请获批的许可（SRC-814 SW 21.2(a)），以后新申请的不算，${verdict}。`,
+        `${restarted ? `Time abroad breaks the continuous residence, so the ${YEARS}-year qualifying period restarts on ${from}, after the current permission has expired on ${expired}` : `The ${YEARS}-year qualifying period runs from ${from}, after the original permission had expired on ${expired}`}. The period must include permission granted on an application made before the ${cutoff} cut-off (SRC-814 SW 21.2(a)), which a later application cannot give, so ${verdict}.`,
       ),
       sources,
     };

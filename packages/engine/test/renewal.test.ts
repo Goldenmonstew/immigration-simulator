@@ -534,6 +534,135 @@ describe('renewedCards', () => {
         }),
       ).toBe('2026-11-30');
     });
+
+    describe('Skilled Worker', () => {
+      const passed: Partial<PersonTimeline> = {
+        english: { cefrLevel: 'B2' },
+        lifeInTheUk: { passed: true },
+      };
+      const worker = (validFrom: string, validTo: string) => ({
+        ...grant('SKILLED_WORKER', validTo, validFrom),
+        socCode: '2134',
+        salary: 60000,
+      });
+      const law = (
+        simulationDate: string,
+        timeline: PersonTimeline,
+        principal?: PersonTimeline,
+      ) => {
+        const { outcome, pathwayYears, earliestDate, rules } = evaluate({
+          simulationDate,
+          timeline,
+          principal,
+        }).byRuleSet['current-law-2026-11']!;
+        const rule = (id: string) => rules.find((r) => r.id === id);
+        return { result: [outcome, pathwayYears, earliestDate], rule };
+      };
+
+      test('the last day to apply after five years is that of the permission itself (SW 19.2(e)(ii))', () => {
+        const on = (date: string, ...episodes: ImmigrationEpisode[]) => {
+          const { result, rule } = law(
+            date,
+            person(episodes, {
+              ...passed,
+              skilledWorkerFiveYear: { date, refused: false },
+            }),
+          );
+          return { result, window: rule('CL-SW-ONE-OFF') };
+        };
+        const first = worker('2023-08-01', '2028-07-31');
+        const extended = {
+          ...first,
+          validTo: '2039-08-30',
+          recordedTo: '2028-07-31',
+        };
+        expect(on('2028-08-29', extended).result).toEqual([
+          'LIKELY_ELIGIBLE',
+          5,
+          '2028-08-29',
+        ]);
+        const late = on('2028-08-30', extended);
+        expect(late.result).toEqual(['LIKELY_NOT_ELIGIBLE', 10, '2033-07-04']);
+        expect(late.window?.explanation).toContain('2028-08-29 当日或之前');
+        // As with the renewal entered as a permission of its own.
+        expect(late).toEqual(
+          on('2028-08-30', first, worker('2028-08-01', '2039-08-30')),
+        );
+
+        // Renewed before 2027-01-27, the permission held then is the new one.
+        const renewed = on('2027-06-15', {
+          ...worker('2022-03-01', '2038-06-15'),
+          recordedTo: '2027-01-15',
+        });
+        expect(renewed.result).toEqual(['LIKELY_ELIGIBLE', 5, '2027-06-15']);
+        expect(renewed.window?.explanation).toContain('续期后的许可');
+        expect(renewed.window?.explanation).not.toContain('2038');
+      });
+
+      test('the transitional arrangement goes by it in both columns, and says why without absences', () => {
+        const carer = (
+          absences: PersonTimeline['absences'] = [],
+          date = '2034-06-01',
+        ) => {
+          const { byRuleSet } = evaluate({
+            simulationDate: date,
+            timeline: person(
+              [
+                {
+                  ...worker('2023-03-24', '2045-06-01'),
+                  recordedTo: '2027-09-20',
+                  socCode: '6136',
+                  salary: 38519,
+                },
+              ],
+              { ...passed, absences },
+            ),
+          });
+          return Object.values(byRuleSet)
+            .flatMap(({ rules }) => rules)
+            .filter(({ id }) =>
+              ['CL-SW-FIVE-YEAR', 'ES-TRANSITIONAL-CARE-WORKER'].includes(id),
+            );
+        };
+        const texts = (rules: ReturnType<typeof carer>) =>
+          rules.map(({ explanation }) => explanation);
+        const here = carer();
+        expect(here.map(({ status }) => status)).toEqual(['FAIL', 'FAIL']);
+        for (const text of texts(here)) {
+          expect(text).toContain('从 2029-06-01 起');
+          expect(text).toContain('2027-09-20 已经到期');
+          expect(text).not.toContain('离境');
+        }
+        // Abroad when it ran out, the period does restart on the return, also
+        // on the day it completes.
+        for (const date of ['2034-06-01', '2035-01-31'])
+          expect(
+            texts(carer([{ from: '2027-06-01', to: '2030-01-30' }], date)).at(
+              -1,
+            ),
+            date,
+          ).toContain('离境使连续居留中断，5 年合格期要从 2030-01-31 重新起算');
+        expect(
+          texts(carer([{ from: '2027-06-01', to: '2030-01-30' }]))[0],
+        ).toContain('离境超过上限，合格期要从 2030-01-30 重新起算');
+      });
+
+      test('on a day with no permission, that is what the current rules say', () => {
+        const scope = (date: string) =>
+          law(date, person([worker('2023-08-01', '2028-07-31')], passed)).rule(
+            'CL-SCOPE',
+          );
+        expect(scope('2028-08-30')).toMatchObject({
+          status: 'UNKNOWN',
+          explanation: expect.stringContaining(
+            '2028-08-30 那天没有有效的许可，之前的最后一段到 2028-07-31 到期',
+          ),
+        });
+        expect(scope('2023-07-01')?.explanation).toContain(
+          '2023-07-01 那天没有有效的许可。',
+        );
+      });
+    });
   });
 
   test('Australia', () => {
