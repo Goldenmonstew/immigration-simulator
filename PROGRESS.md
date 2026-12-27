@@ -3451,3 +3451,9 @@
 | 4441 | 葡萄牙黄金签证过了续期期限的按期限那天看停留；到结束都住不满的一期，说明先写以续期获准为前提；任务 280 报告补这几条的核对 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`docs/{pending-details.md,tasks/reports/280-state-machine-pt.md}` |
 | 4442 | 葡萄牙政策变更记录补一条：2026-12-22 居留年限证明只能网上申请（SRC-858，日期放进参数 `timeCertificateOnlineFrom`）；登记 gov.pt 入籍页（SRC-859），挂到 2026-05-19 新国籍法施行一条。App 的政策动态要用 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`apps/web/lib/{portugal-policy,sources}.ts`、`apps/web/i18n/countries/portugal-module.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/{SOURCES,versioning}.md` |
 | 4443 | 葡萄牙三份官方网页归档到私有快照库并登记（SRC-857、858、859）；858、859 每周核对看不了，标 `dynamic` | `docs/SOURCES.md`、`docs/tasks/reports/280-state-machine-pt.md` |
+
+## 2026-12-27 任务 286
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4490 | 登记国务院三份移民签证页面：SRC-865（75 国暂停签发，按法院命令自 2026-08-21 起不再有效）、SRC-866（2025-11-01 起面谈安排在居住国或国籍国）、SRC-867（IV Scheduling Status Tool，每月更新），都标 `dynamic`。新开 PD-730（国务院没有统一写明各领馆现在是否照常面谈）和 PD-731（以前只因这项暂停被拒签的个案怎样处理还没有定） | `docs/{SOURCES,pending-details}.md`、`apps/web/lib/sources.ts` |
