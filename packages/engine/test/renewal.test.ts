@@ -773,7 +773,11 @@ describe('renewedCards', () => {
             },
           ],
         };
-        const settled = { ...later, takenAsSettledOn: '2028-08-01' };
+        const settled = {
+          ...later,
+          takenAsSettledOn: '2028-08-01',
+          skilledWorkerFiveYear: { date, refused: false },
+        };
         const own = partner('2041-01-04');
         expect(law(date, own, later).result).toEqual([
           'LIKELY_NOT_ELIGIBLE',
@@ -783,8 +787,33 @@ describe('renewedCards', () => {
         const met = law(date, own, settled);
         expect(met.result).toEqual(['LIKELY_ELIGIBLE', 5, date]);
         expect(met.rule('CL-SW-PARTNER-5Y')?.explanation).toContain(
-          '假设主申请人满足自己的条件，已于 2028-08-01',
+          '按主申请人已于 2028-08-01 先作为 Skilled Worker 定居计算',
         );
+        // Only the time is taken: the rest is asked of the principal that day.
+        const open = law(date, own, {
+          ...settled,
+          english: { cefrLevel: 'B1' },
+          skilledWorkerFiveYear: undefined,
+        });
+        expect(open.result[0]).toBe('INSUFFICIENT_INFORMATION');
+        // Before it, the date stays, as on the result page.
+        expect(
+          law('2029-06-01', own, { ...settled, english: { cefrLevel: 'B1' } })
+            .result,
+        ).toEqual(['LIKELY_NOT_ELIGIBLE', 5, date]);
+        expect(open.rule('CL-SW-PARTNER-5Y')).toMatchObject({
+          status: 'UNKNOWN',
+          explanation: expect.stringMatching(
+            /前提是主申请人的「定居英语要求」「Skilled Worker 5 年定居的一次性申请机会（HC 791）」得到满足或确认。$/,
+          ),
+        });
+        const summary = (by: PersonTimeline, on = own) =>
+          evaluate({ simulationDate: date, timeline: on, principal: by })
+            .byRuleSet['current-law-2026-11']!.summary;
+        expect(summary(settled)).toContain(
+          '假设主申请人已于 2028-08-01 先定居',
+        );
+        expect(summary(later)).toBeUndefined();
         // It changes the current rules only.
         const reform = (by: PersonTimeline) =>
           evaluate({ simulationDate: date, timeline: own, principal: by })

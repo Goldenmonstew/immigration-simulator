@@ -2883,10 +2883,15 @@ const pendingJoint = (
  * permission and the dependant then held permission as P's partner or child.
  * The alternative in SW 39.1(b)(ii) is checked in the child rule.
  */
-function settledPrincipal(
-  ctx: RuleContext,
-):
-  { met: boolean | undefined; date: IsoDate; explanation: string } | undefined {
+function settledPrincipal(ctx: RuleContext):
+  | {
+      met: boolean | undefined;
+      date: IsoDate;
+      explanation: string;
+      /** Only assumed: P's requirements still to be met or confirmed. */
+      open?: RuleOutcome[];
+    }
+  | undefined {
   const settled =
     ctx.principal && settledBy(ctx.principal.timeline, ctx.simulationDate);
   if (!settled) return takenAsSettled(ctx);
@@ -2941,23 +2946,44 @@ function settledPrincipal(
 
 /**
  * A comparison takes P as settled before the partner, as the partner's
- * projected date does (contracts §24). It is only an assumption: it does not
- * count where the partner did not hold their permission that day.
+ * projected date does (contracts §24). Only the time is assumed: P's other
+ * requirements on that day stay `open` until met or confirmed. It does not
+ * count where the partner did not hold their permission then.
  */
 function takenAsSettled(ctx: RuleContext) {
   const date = ctx.principal?.timeline.takenAsSettledOn;
   if (!date || date > ctx.simulationDate) return undefined;
   const then = episodeOn(ctx.timeline, date);
   if (!then || !isSkilledWorkerPartner(then)) return undefined;
+  const principal = {
+    timeline: timelineAtFiling(ctx.principal!.timeline, date),
+    simulationDate: date,
+    locale: ctx.locale,
+  };
+  const requirements = skilledWorkerFiling(principal, date)?.requirements;
+  if (!requirements) return undefined;
   return {
     met: true,
     date,
+    open: [
+      ...requirements,
+      ...(underEarnedSettlementRules(date)
+        ? [runRule(clSwOneOff, principal)]
+        : []),
+    ].filter((r) => r.status !== 'PASS'),
     explanation: textFor(ctx)(
-      `假设主申请人满足自己的条件，已于 ${date} 作为 Skilled Worker 定居（推算最早日期时也这样假设），当时本人持有其 dependent partner 许可（SW 39.1(b)）`,
-      `This assumes, as the projected date does, that the principal applicant met their own requirements and settled as a Skilled Worker on ${date}, when this person held permission as their dependent partner (SW 39.1(b))`,
+      `按主申请人已于 ${date} 先作为 Skilled Worker 定居计算（推算最早日期时也这样假设），当时本人持有其 dependent partner 许可（SW 39.1(b)）`,
+      `This takes the principal applicant as having settled first, as a Skilled Worker on ${date}, as the projected date does; this person then held permission as their dependent partner (SW 39.1(b))`,
     ),
   };
 }
+
+/** On a partner's result that rests on it (contracts §24). */
+export const takenAsSettledNote = (L: Lang, date: IsoDate) =>
+  L(
+    `这里假设主申请人已于 ${date} 先定居（SW 39.1(b)），推算最早日期时也这样假设。主申请人自己的评估仍按还没有定居算，日期可能不同。`,
+    `This takes the principal applicant as having settled first, on ${date} (SW 39.1(b)), as the projected date does. Their own assessment still takes them as not settled, so its date can differ.`,
+  );
 
 const settledPrincipalAssumption = (L: Lang) =>
   L(
@@ -3025,6 +3051,8 @@ export function skilledWorkerPartnerResidence(
       principalSettles?: IsoDate;
       /** The first of those days on which the partner holds permission. */
       settlesOn?: IsoDate;
+      /** A comparison takes P as settled on this day. */
+      takenAsSettledOn?: IsoDate;
       principalWindow?: boolean;
       /** P's deadline on the wider reading of SW 19.2(e)(ii)(1) (PD-662). */
       principalWider?: IsoDate;
@@ -3048,7 +3076,12 @@ export function skilledWorkerPartnerResidence(
       cl.values.skilledWorkerQualifyingYears.value,
       { notBefore, appliesOn: isSkilledWorkerPartner },
     );
-  if (settled) return ownFrom();
+  if (settled) {
+    const own = ownFrom();
+    return own && settled.open
+      ? { ...own, takenAsSettledOn: settled.date }
+      : own;
+  }
   const joint = jointApplication(principalDate!, ownFrom, (notBefore) =>
     skilledWorkerFiling(
       {
@@ -3200,12 +3233,13 @@ export const clSwPartner5Y = defineRule(
           assumptions,
         };
       }
+      const open = settled.open ?? [];
       return settled.met
         ? {
-            status: 'PASS',
+            status: open.length ? 'UNKNOWN' : 'PASS',
             explanation: L(
-              `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）。`,
-              `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1).`,
+              `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）${open.length ? `，前提是主申请人的${open.map((r) => `「${r.title}」`).join('')}得到满足或确认` : ''}。`,
+              `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1)${open.length ? `, if the principal applicant’s ${open.map((r) => `“${r.title}”`).join(', ')} can be met or confirmed` : ''}.`,
             ),
             assumptions,
           }

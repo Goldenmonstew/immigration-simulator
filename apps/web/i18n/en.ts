@@ -620,8 +620,10 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.principalFirst':
     'The date the result page gives a partner depends on the principal applicant settling first. In your answers they have not settled yet.',
   'whatif.principalSettled': 'Treat the principal applicant as settled first',
-  'whatif.principalSettledHint':
-    'Ticked: the “Current law” column takes the principal applicant as having met their own requirements and settled on {date}, as the result page assumes when it works out dates. Unticked: worked out as if they have not settled yet.',
+  'whatif.principalSettledTicked':
+    'Ticked: the “Current law” column takes the principal applicant as having settled first, on {date}, as the result page assumes when it works out dates. Any of their requirements still to be met or confirmed are listed, not taken as met.',
+  'whatif.principalSettledUnticked':
+    'Unticked: worked out as if they have not settled yet.',
   'whatif.notRefused': 'Not refused',
   'whatif.refused': 'Refused',
   'whatif.refusalUnknown': 'Not sure',

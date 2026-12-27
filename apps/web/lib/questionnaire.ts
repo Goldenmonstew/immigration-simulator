@@ -590,7 +590,15 @@ export function activeUkAnswers(draft: Draft): Draft {
             screening,
           )
             ? activeSkilledWorkerFiveYear(timeline, draft.simulationDate)
-            : undefined,
+            : // Taken as settled, the principal applied before that day.
+              principal &&
+                takenAsSettledOn &&
+                skilledWorkerFiveYear?.refused !== undefined
+              ? {
+                  date: skilledWorkerFiveYear.date,
+                  refused: skilledWorkerFiveYear.refused,
+                }
+              : undefined,
         asylumSupportRepayment: protectionRoute
           ? asylumSupportRepayment
           : undefined,

@@ -74,6 +74,7 @@ import {
   skilledWorkerFiveYearReformed,
   skilledWorkerResidence,
   underEarnedSettlementRules,
+  takenAsSettledNote,
 } from './rules/current-law/skilled-worker';
 import { currentLawApplicationPresence } from './rules/current-law/scope';
 import { publicFundsClearDate } from './rules/es-contribution';
@@ -1377,7 +1378,8 @@ function assessCurrentLaw(
             // to confirm on that day.
             ...((pick('CL-SW-PARTNER-5Y')[0].status === 'PASS' ||
               pendingOnJointDay(swPartnerResidence).length > 0 ||
-              !!swPartnerResidence?.principalSettles) && {
+              !!swPartnerResidence?.principalSettles ||
+              !!swPartnerResidence?.takenAsSettledOn) && {
               start: swPartnerResidence?.start,
               applicationDate: swPartnerResidence?.applicationDate,
             }),
@@ -1724,7 +1726,16 @@ function assessCurrentLaw(
   ]
     .map((day) => bnoB2Reminder(ctx, day))
     .find(Boolean);
-  const summary = [other?.text, reminder].filter(Boolean).join(L('', ' '));
+  const settledFirst = swPartnerResidence?.takenAsSettledOn;
+  const summary = [
+    settledFirst &&
+      (decision.decidedBy?.includes('CL-SW-PARTNER-5Y') ?? true) &&
+      takenAsSettledNote(L, settledFirst),
+    other?.text,
+    reminder,
+  ]
+    .filter(Boolean)
+    .join(L('', ' '));
   return {
     ...toAssessment(decision, displayed, assumptions, L),
     ...(summary && { summary }),

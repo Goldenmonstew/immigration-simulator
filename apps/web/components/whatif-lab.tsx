@@ -342,8 +342,8 @@ function WhatIfLab<D extends CountryDraft, K>({
     control?.focus({ preventScroll: true });
   }, [controls, target]);
   const [renewed, setRenewed] = useState(true);
+  const [settledFirst, setSettledFirst] = useState(true);
   const renewedNote = controls.renewedNote?.(draft);
-  const asEntered = controls.apply(draft, knobs);
   const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
   const start = controls.initial(draft);
   const [first, date] = [start, knobs].map((values) =>
@@ -369,10 +369,12 @@ function WhatIfLab<D extends CountryDraft, K>({
     const day = controls.principalSettles?.(result, knobs);
     if (day && day <= date) settles = day;
   }
-  const afterDraft =
-    renewed && (passed.length || settles)
-      ? controls.apply(draft, knobs, passed, settles)
-      : asEntered;
+  const afterDraft = controls.apply(
+    draft,
+    knobs,
+    renewed ? passed : [],
+    settledFirst ? settles : undefined,
+  );
   const errors = controls.validate(afterDraft, knobs);
   const compared = Object.keys(errors).length
     ? undefined
@@ -410,16 +412,14 @@ function WhatIfLab<D extends CountryDraft, K>({
               setKnobs((current) => ({ ...current, ...patch }))
             }
           />
-          {(passed.length > 0 || settles) && (
+          {passed.length > 0 && (
             <div className={styles.renewal}>
               <p id="whatif-renewed-date">
-                {passed.length > 0
-                  ? t(
-                      passed.length > 1
-                        ? 'whatif.cardDatesPassed'
-                        : (controls.cardDatePassed ?? 'whatif.cardDatePassed'),
-                    ).replace('{date}', passed.map(({ to }) => to).join(p.list))
-                  : t('whatif.principalFirst')}
+                {t(
+                  passed.length > 1
+                    ? 'whatif.cardDatesPassed'
+                    : (controls.cardDatePassed ?? 'whatif.cardDatePassed'),
+                ).replace('{date}', passed.map(({ to }) => to).join(p.list))}
               </p>
               <label className={styles.checkbox}>
                 <input
@@ -429,23 +429,36 @@ function WhatIfLab<D extends CountryDraft, K>({
                   aria-describedby="whatif-renewed-date whatif-renewed-hint"
                   onChange={(event) => setRenewed(event.target.checked)}
                 />
-                {t(
-                  passed.length ? 'whatif.renewed' : 'whatif.principalSettled',
-                )}
+                {t('whatif.renewed')}
               </label>
               <div id="whatif-renewed-hint" className={styles.hint}>
-                {passed.length > 0 && <p>{t('whatif.renewedTicked')}</p>}
-                {settles ? (
-                  <p>
-                    {t('whatif.principalSettledHint').replace(
-                      '{date}',
-                      settles,
-                    )}
-                  </p>
-                ) : (
-                  renewedNote && <p>{t(renewedNote)}</p>
-                )}
-                {passed.length > 0 && <p>{t('whatif.renewedUnticked')}</p>}
+                <p>{t('whatif.renewedTicked')}</p>
+                {renewedNote && <p>{t(renewedNote)}</p>}
+                <p>{t('whatif.renewedUnticked')}</p>
+              </div>
+            </div>
+          )}
+          {settles && (
+            <div className={styles.renewal}>
+              <p id="whatif-settled-first">{t('whatif.principalFirst')}</p>
+              <label className={styles.checkbox}>
+                <input
+                  id="whatif-settled"
+                  type="checkbox"
+                  checked={settledFirst}
+                  aria-describedby="whatif-settled-first whatif-settled-hint"
+                  onChange={(event) => setSettledFirst(event.target.checked)}
+                />
+                {t('whatif.principalSettled')}
+              </label>
+              <div id="whatif-settled-hint" className={styles.hint}>
+                <p>
+                  {t('whatif.principalSettledTicked').replace(
+                    '{date}',
+                    settles,
+                  )}
+                </p>
+                <p>{t('whatif.principalSettledUnticked')}</p>
               </div>
             </div>
           )}
@@ -456,6 +469,7 @@ function WhatIfLab<D extends CountryDraft, K>({
               onClick={() => {
                 setKnobs(() => controls.initial(draft));
                 setRenewed(true);
+                setSettledFirst(true);
               }}
             >
               {t('whatif.reset')}

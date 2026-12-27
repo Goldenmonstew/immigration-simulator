@@ -394,18 +394,18 @@ function open<D extends CountryDraft, K>(
     box: () => byId('whatif-renewed')?.props,
     text: () => words(byId('whatif-renewed-date')?.props.children),
     hint: () => words(byId('whatif-renewed-hint')?.props.children),
-    label: () =>
-      words(
-        elements().find(
-          ({ type, props }) =>
-            type === 'label' &&
-            React.Children.toArray(props.children).some(
-              (child) =>
-                React.isValidElement<Props>(child) &&
-                child.props.id === 'whatif-renewed',
-            ),
-        )?.props.children,
-      ),
+    // The box on the principal settling first, apart from the one on renewal.
+    first: () => {
+      const box = byId('whatif-settled')?.props;
+      return (
+        box && {
+          checked: box.checked,
+          hint: words(byId('whatif-settled-hint')!.props.children),
+        }
+      );
+    },
+    settle: (checked: boolean) =>
+      byId('whatif-settled')!.props.onChange!({ target: { checked } }),
     // The question about a refusal: its words, the answer and the note.
     refusal: () => {
       const select = byId('whatif-refused');
@@ -1626,8 +1626,8 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(expected).toMatchObject({ earliestDate: date, pathwayYears: 5 });
       const page = open(uk, draft);
       page.move(date);
-      expect(page.box()?.checked).toBe(true);
-      expect(page.hint()).toContain(`已在 ${settles} 定居`);
+      expect(page.first()?.checked).toBe(true);
+      expect(page.first()?.hint).toContain(`已在 ${settles} 先定居`);
       const result = page.compared();
       expect(law(result)).toMatchObject({
         status: 'LIKELY_ELIGIBLE',
@@ -1635,13 +1635,97 @@ describe('United Kingdom: a result date after the last permission', () => {
         pathwayYears: 5,
         decidedBy: expected.decidedBy,
       });
-      // Its link opens as the same result.
-      const linked = page.draft();
-      expect(readPageResult(uk, 'en', encodeDraft(uk, linked)).result).toEqual(
-        result,
+      // Its link opens as the same result, which says what it rests on.
+      const linked = readPageResult(uk, 'en', encodeDraft(uk, page.draft()));
+      expect(linked.result).toEqual(result);
+      expect(law(result).summary).toContain(
+        `the principal applicant as having settled first, on ${settles}`,
       );
-      page.tick(false);
-      expect(law(page.compared()).status).not.toBe('LIKELY_ELIGIBLE');
+      page.settle(false);
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2033-07-04',
+      });
+      expect(law(page.compared()).summary).toBeUndefined();
+    });
+
+    test('is a choice apart from the renewal', () => {
+      const page = open(uk, valid);
+      page.move('2028-07-03');
+      expect(page.first()).toBeUndefined();
+      page.move('2028-07-04');
+      expect(page.first()?.checked).toBe(true);
+      expect(page.box()).toBeUndefined();
+
+      const both = open(uk, expired);
+      both.move(date);
+      expect(both.box()?.checked).toBe(true);
+      both.tick(false);
+      expect(both.first()?.checked).toBe(true);
+      // No permission of their own is held on that day.
+      expect(law(both.compared()).checks[0]).toMatchObject({
+        id: 'CL-SCOPE',
+        status: 'UNKNOWN',
+      });
+      both.settle(false);
+      both.reset();
+      both.move(date);
+      expect([both.box()?.checked, both.first()?.checked]).toEqual([
+        true,
+        true,
+      ]);
+    });
+
+    test('takes only the time: what the principal has yet to meet stays open, as on the result page', () => {
+      const rule = (result: CountryResult) =>
+        law(result).checks.find(({ id }) => id === 'CL-SW-PARTNER-5Y')!;
+      // The titles after “if the principal applicant’s”, but for the years.
+      const open_ = (result: CountryResult) =>
+        [
+          ...(
+            rule(result).explanation.split('principal applicant’s “')[1] ?? ''
+          ).matchAll(/(?:^|“)([^”]+)”/g),
+        ]
+          .map(([, title]) => title)
+          .filter((title) => !/continuous/.test(title));
+      const { english, lifeInTheUk } = expired.principal!;
+      for (const [principal, titles] of [
+        [{ english, lifeInTheUk }, []],
+        [
+          { english: { cefrLevel: 'B1' }, lifeInTheUk },
+          ['Settlement English requirement'],
+        ],
+        [
+          { english: undefined, lifeInTheUk: undefined },
+          ['Settlement English requirement', 'Pass the Life in the UK test'],
+        ],
+        [
+          {
+            english,
+            lifeInTheUk,
+            episodes: [{ ...worker(), socCode: '6136', salary: 38519 }],
+          },
+          [
+            'Basis and salary for Skilled Worker settlement after 5 years (HC 791)',
+          ],
+        ],
+      ] as const) {
+        const draft: Draft = {
+          ...expired,
+          principal: {
+            ...expired.principal!,
+            ...(principal as Partial<PersonTimeline>),
+          },
+        };
+        expect(open_(uk.run(draft, 'en'))).toEqual(titles);
+        const { result } = compare(uk, draft, date);
+        expect(open_(result)).toEqual(titles);
+        expect([law(result).status, rule(result).status]).toEqual(
+          titles.length
+            ? ['INSUFFICIENT_INFORMATION', 'UNKNOWN']
+            : ['LIKELY_ELIGIBLE', 'MET'],
+        );
+      }
     });
 
     test('is not taken as settled once refused, and a dependant is asked about the principal', () => {
@@ -1670,28 +1754,19 @@ describe('United Kingdom: a result date after the last permission', () => {
       page.move(date);
       expect(page.refusal()).toEqual(asked);
       expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
+      // Not known, that is one more thing to confirm.
+      page.refuse('unknown');
+      expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
       page.refuse('yes');
       expect(page.refusal()?.[1]).toBe('yes');
-      expect(page.hint()).not.toContain('定居');
+      expect(page.first()).toBeUndefined();
       expect(law(page.compared())).toMatchObject({
         status: 'LIKELY_NOT_ELIGIBLE',
         earliestDate: '2033-07-04',
       });
       page.refuse('no');
-      expect(page.hint()).toContain('已在 2028-08-01 定居');
+      expect(page.first()?.checked).toBe(true);
       expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
-    });
-
-    test('is named for what it is when no permission has run out', () => {
-      const page = open(uk, valid);
-      page.move('2028-07-03');
-      expect(page.box()).toBeUndefined();
-      page.move('2028-07-04');
-      expect(page.text()).toBe(t('whatif.principalFirst'));
-      expect(page.label()).toBe(t('whatif.principalSettled'));
-      const both = open(uk, expired);
-      both.move(date);
-      expect(both.label()).toBe(t('whatif.renewed'));
     });
 
     test('ends with an answer of the principal, and does not count on a day before it', () => {

@@ -584,8 +584,9 @@ export const zhCN = {
   'whatif.principalFirst':
     '结果页给伴侣的日期，前提是主申请人先定居；问卷里主申请人还没有定居。',
   'whatif.principalSettled': '当作主申请人已先定居',
-  'whatif.principalSettledHint':
-    '勾选时，现行法律一栏当作主申请人满足自己的条件，已在 {date} 定居，与结果页推算日期时的假设相同；不勾选，就按主申请人还没有定居算。',
+  'whatif.principalSettledTicked':
+    '勾选：现行法律一栏当作主申请人已在 {date} 先定居，与结果页推算日期时的假设相同。主申请人还没有满足或确认的条件会照样列出，不当作已经满足。',
+  'whatif.principalSettledUnticked': '不勾选：按主申请人还没有定居算。',
   'whatif.notRefused': '没有被拒过',
   'whatif.refused': '被拒过',
   'whatif.refusalUnknown': '不确定',
