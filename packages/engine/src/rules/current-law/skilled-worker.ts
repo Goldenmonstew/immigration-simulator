@@ -2085,12 +2085,12 @@ function fiveYearRow(
     parts.push(
       earnings === undefined
         ? L(
-            `截至 ${date} 的 ${MONTHS} 个月内来自担保方的收入是否达到 ${amount} 待确认（SW 23A.5–23A.7）`,
-            `whether earnings from the sponsor in the ${MONTHS} months to ${date} reach ${amount} is to be confirmed (SW 23A.5–23A.7)`,
+            `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入是否达到 ${amount} 待确认（SW 23A.5–23A.7）`,
+            `whether earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) reach ${amount} is to be confirmed (SW 23A.5–23A.7)`,
           )
         : L(
-            `截至 ${date} 的 ${MONTHS} 个月内来自担保方的收入${earnings ? '达到' : '未达到'} ${amount}（SW 23A.5–23A.7）`,
-            `earnings from the sponsor in the ${MONTHS} months to ${date} ${earnings ? 'reach' : 'do not reach'} ${amount} (SW 23A.5–23A.7)`,
+            `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入${earnings ? '达到' : '未达到'} ${amount}（SW 23A.5–23A.7）`,
+            `earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) ${earnings ? 'reach' : 'do not reach'} ${amount} (SW 23A.5–23A.7)`,
           ),
     );
   }

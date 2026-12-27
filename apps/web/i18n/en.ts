@@ -59,11 +59,11 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swFiveYear.appliedBeforeHint':
     'The transitional arrangement for care workers and Appendix Skilled Occupations Table 3a jobs needs the period to include a grant applied for before {cutoff} (SW 21.2(a)). Asked only when the permission start and Certificate of Sponsorship (CoS) dates do not settle it.',
   'swFiveYear.careEarnings':
-    'In the {months} months to the filing date of {date}, did you earn at least £{earnings} from your sponsor?',
+    'In the {months} months to the filing date of {date} (if self-employed, in the last full financial year before it), did you earn at least £{earnings} from your sponsor?',
   'swFiveYear.laterDate':
     'With the answers above, the filing date checked moves to {date}. Confirm these details for that date, or leave them unknown if you cannot confirm them yet.',
   'swFiveYear.careEarningsHint':
-    'Count earnings as in SW 23A.5–23A.7. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under those paragraphs.',
+    'Count earnings as in SW 23A.5–23A.7: those of the {months} months to the filing date or, if you have been self-employed, of the last full financial year before it. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under SW 23A.7.',
   'swFiveYear.premise':
     'A {five}-year date on the result page depends on these being confirmed. Until you answer, the {five}-year route has no outcome.',
   'swRowE.principal': 'Principal applicant’s settlement salary',

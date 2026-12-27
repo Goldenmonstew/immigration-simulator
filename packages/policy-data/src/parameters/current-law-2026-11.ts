@@ -221,7 +221,8 @@ export const currentLaw2026_11 = {
       ],
     },
     // GBP, SW 23A.3 row A: earnings from the sponsor in the 12 months ending
-    // on the date of application (SW 23A.5–23A.7).
+    // on the date of application or, if self-employed, in the last full
+    // financial year before it (SW 23A.5–23A.7).
     skilledWorkerCareEarnings: {
       value: 25000,
       sources: [
@@ -231,7 +232,8 @@ export const currentLaw2026_11 = {
       ],
     },
     // Months ending on the date of application over which the row A
-    // earnings are counted (SW 23A.5, adjusted under SW 23A.7).
+    // earnings are counted, unless self-employed (SW 23A.5, adjusted under
+    // SW 23A.7).
     skilledWorkerCareEarningsMonths: {
       value: 12,
       sources: [

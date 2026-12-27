@@ -155,7 +155,11 @@ export interface SkilledWorkerFiveYearFiling {
   date: IsoDate;
   /** SW 21.2(a): the 5-year period includes permission granted on an application made before 2025-05-12. */
   appliedBefore?: boolean;
-  /** SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the sponsor in the 12 months ending on `date`. */
+  /**
+   * SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the
+   * sponsor in the 12 months ending on `date` or, if self-employed, in the
+   * last full financial year before it.
+   */
   careEarnings?: boolean;
 }
 

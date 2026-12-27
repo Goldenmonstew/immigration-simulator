@@ -455,6 +455,7 @@ function open<D extends CountryDraft, K>(
       return (
         field && {
           label: field.label,
+          hint: field.hint,
           value: found.find(({ props }) => props.onChange)!.props.value,
           error: field.error,
         }
@@ -1829,7 +1830,10 @@ describe('United Kingdom: a result date after the last permission', () => {
         page.move(date);
         // To be confirmed, as the result page says; not taken as met.
         expect(page.asked(earnings)).toMatchObject({
-          label: `截至递交日 ${date} 的 12 个月里，你从担保方取得的收入是否至少 £25,000？`,
+          label: `截至递交日 ${date} 的 12 个月里（自雇的，在递交日前最近一个完整的 financial year 里），你从担保方取得的收入是否至少 £25,000？`,
+          hint: expect.stringContaining(
+            '自雇的，看递交日前最近一个完整的 financial year',
+          ),
           value: '',
         });
         const premise =
@@ -1842,8 +1846,16 @@ describe('United Kingdom: a result date after the last permission', () => {
         ])
           expect(page.asked(id), id).toBeUndefined();
         const outcome = () => law(page.compared());
+        const basis = () =>
+          outcome().checks.find(({ id }) => id === 'CL-SW-FIVE-YEAR')!
+            .explanation;
+        // SW 23A.5 counts another period for the self-employed.
+        const period =
+          'earnings from the sponsor in the 12 months to 2028-08-01 (if self-employed, in the last full financial year before that date) reach £25,000';
         expect(outcome().status).toBe('INSUFFICIENT_INFORMATION');
+        expect(basis()).toContain(`whether ${period} is to be confirmed`);
         page.answer(earnings, 'yes');
+        expect(basis()).toContain(period);
         expect(outcome()).toMatchObject({
           status: 'LIKELY_ELIGIBLE',
           earliestDate: date,
@@ -1970,6 +1982,14 @@ describe('United Kingdom: a result date after the last permission', () => {
       const page = open(uk, child, 'en');
       page.move(date);
       expect(page.asked(earnings)).toBeUndefined();
+      expect(page.asked(`principal-${earnings}`)).toMatchObject({
+        label: expect.stringContaining(
+          '(if self-employed, in the last full financial year before it)',
+        ),
+        hint: expect.stringContaining(
+          'if you have been self-employed, of the last full financial year',
+        ),
+      });
       expect(page.paragraphs()).toEqual(
         expect.arrayContaining([
           t('swFiveYear.principal', 'en'),
@@ -2539,7 +2559,9 @@ describe('United Kingdom: a result date after the last permission', () => {
       const page = open(uk, draft);
       page.move(date);
       expect(page.asked(id)).toMatchObject({
-        label: expect.stringContaining('截至递交日 2028-08-01 的 12 个月'),
+        label: expect.stringMatching(
+          /截至递交日 2028-08-01 的 12 个月里（自雇的，.*financial year 里）/,
+        ),
         value: '',
       });
       expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
