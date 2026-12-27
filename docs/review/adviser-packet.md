@@ -71,14 +71,14 @@ How to read a result:
 | [ES-OFFICIAL-P45-INDIVIDUAL-B](#es-official-p45-individual-b) | Individual B: existing care worker not meeting the requirements | LIKELY_NOT_ELIGIBLE, 10y, 2033-03-09 | LIKELY_NOT_ELIGIBLE, 10y, 2033-04-06 |
 | [ES-OFFICIAL-P45-INDIVIDUAL-C](#es-official-p45-individual-c) | Individual C: care worker switching after the transitional cutoff | LIKELY_ELIGIBLE, 10y, 2035-06-06 | LIKELY_ELIGIBLE, 10y, 2035-06-06 |
 | [CL-HKBNO-FIVE-YEARS](#cl-hkbno-five-years) | Hong Kong BN(O) Status Holder: 5 years completed on the day | LIKELY_ELIGIBLE, 5y, 2026-02-01 | REQUIRES_REGULATED_REVIEW |
-| [CL-GLOBAL-TALENT-THREE-YEARS](#cl-global-talent-three-years) | Global Talent, exceptional talent: 3 years completed on the day | LIKELY_ELIGIBLE, 3y, 2026-11-04 | LIKELY_NOT_ELIGIBLE |
+| [CL-GLOBAL-TALENT-THREE-YEARS](#cl-global-talent-three-years) | Global Talent, exceptional talent: 3 years completed on the day | LIKELY_ELIGIBLE, 3y, 2026-11-04 | LIKELY_NOT_ELIGIBLE, 5y, 2028-11-04 |
 | [CL-FAMILY-PARTNER-FIVE-YEARS](#cl-family-partner-five-years) | Partner of a British citizen: 5-year route completed on the day | LIKELY_ELIGIBLE, 5y, 2026-03-01 | LIKELY_NOT_ELIGIBLE |
 | [CL-REFUGEE-FIVE-YEARS](#cl-refugee-five-years) | Refugee: 5 years with protection completed on the day | LIKELY_ELIGIBLE, 5y, 2026-03-01 | LIKELY_NOT_ELIGIBLE, 20y, 2041-03-01 |
-| [CL-UK-ANCESTRY-FIVE-YEARS](#cl-uk-ancestry-five-years) | UK Ancestry: 5 years completed on the day | LIKELY_ELIGIBLE, 5y, 2026-09-01 | LIKELY_NOT_ELIGIBLE |
+| [CL-UK-ANCESTRY-FIVE-YEARS](#cl-uk-ancestry-five-years) | UK Ancestry: 5 years completed on the day | LIKELY_ELIGIBLE, 5y, 2026-09-01 | LIKELY_ELIGIBLE, 5y, 2026-09-01 |
 | [CL-INNOVATOR-FOUNDER-THREE-YEARS](#cl-innovator-founder-three-years) | Innovator Founder: 3 years completed on the day, two criteria met | INSUFFICIENT_INFORMATION | INSUFFICIENT_INFORMATION |
 | [CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS](#cl-private-life-young-adult-five-years) | Private Life young adult (half-life test): 5 years completed on the day | LIKELY_ELIGIBLE, 5y, 2026-07-01 | LIKELY_NOT_ELIGIBLE |
 | [CL-HKBNO-CHILD-WITH-PARENT](#cl-hkbno-child-with-parent) | Hong Kong BN(O) child under 18 settling with the parent | LIKELY_ELIGIBLE, 5y, 2026-02-01 | REQUIRES_REGULATED_REVIEW |
-| [CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS](#cl-global-talent-partner-five-years) | Global Talent dependent partner: 5 years after the principal settled | LIKELY_ELIGIBLE, 5y, 2026-06-01 | LIKELY_NOT_ELIGIBLE |
+| [CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS](#cl-global-talent-partner-five-years) | Global Talent dependent partner: 5 years after the principal settled | LIKELY_ELIGIBLE, 5y, 2026-06-01 | INSUFFICIENT_INFORMATION |
 | [CL-FAMILY-CHILD-TEN-YEAR](#cl-family-child-ten-year) | Child of a 10-year route partner settling with the parent | LIKELY_ELIGIBLE, 10y, 2026-03-01 | LIKELY_NOT_ELIGIBLE |
 | [CL-FAMILY-FIVE-YEAR-CHILD-PROJECTED](#cl-family-five-year-child-projected) | Child of a 5-year route partner, a day before the parent qualifies | LIKELY_NOT_ELIGIBLE, 5y, 2026-11-06 | LIKELY_NOT_ELIGIBLE |
 | [CL-FAMILY-FIVE-YEAR-ADULT-CHILD-ENGLISH](#cl-family-five-year-adult-child-english) | Adult child of a 5-year route partner without an English level | INSUFFICIENT_INFORMATION | LIKELY_NOT_ELIGIBLE |
@@ -4028,11 +4028,23 @@ Assumptions:
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
-Outcome **LIKELY_NOT_ELIGIBLE**; route group CORE_PERMISSION.
+Outcome **LIKELY_NOT_ELIGIBLE**; pathway 5 years; earliest date 2028-11-04; route group CORE_PERMISSION.
+
+Decisive rules:
+
+- `ES-CRIMINALITY` No criminal record — **PASS**. No criminal record declared. _(SRC-001 p12)_
+- `ES-DEBT` No outstanding government debt — **PASS**. No outstanding government debt declared. _(SRC-001 p12; SRC-001 p29)_
+- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **PASS**. The declared nationality USA satisfies the English requirement, so no level has to be proved (EL 4.1). _(SRC-014 EL 4.1; SRC-001 p21)_
+- `ES-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-001 p21)_
+- `ES-ROUTE-GROUP` Current route counts towards settlement — **PASS**. The current route, Global Talent, is in the Core permission / High talent groups and counts towards settlement. _(SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-001 p26)_
+- `ES-RESIDENCE` Continuous residence counting towards settlement — **FAIL**. Continuous residence counting towards settlement since 2023-11-04: 3 full years by 2026-11-04. Not enough residence yet for the 5-year pathway; 5 years are completed on 2028-11-04. _(SRC-001 p22; SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-008 CR 3.1)_
+- `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **PASS**. Earnings reached £50,271 in 3 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 2 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
+- `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
+- `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
+- `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
 
 Failing or unknown checks:
 
-- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **FAIL**. English at B1, below the B2 required by Earned Settlement. This is a mandatory requirement and cannot be offset by earnings or other contributions. _(SRC-001 p21)_
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **FAIL**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 1 year. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 3 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **FAIL**. Not on a British citizen family route or UK Ancestry, so this 5-year pathway does not apply. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
@@ -4045,8 +4057,11 @@ Assumptions:
 
 - Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Assumes a valid passport, travel document or other proof of nationality accepted under the rules can be provided.
+- The current rules accept nationality as meeting the English requirement, whatever the level (EL 4.1). Earned Settlement sets the level and keeps the existing exemptions (SRC-001 p21), without mentioning nationality; it is taken to continue (PD-732).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
+- The earliest application date is projected on the basis that residence continues from 2023-11-04, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -4212,22 +4227,35 @@ Assumptions:
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
-Outcome **LIKELY_NOT_ELIGIBLE**; route group CORE_PERMISSION.
+Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2026-09-01; route group CORE_PERMISSION.
+
+Decisive rules:
+
+- `ES-CRIMINALITY` No criminal record — **PASS**. No criminal record declared. _(SRC-001 p12)_
+- `ES-DEBT` No outstanding government debt — **PASS**. No outstanding government debt declared. _(SRC-001 p12; SRC-001 p29)_
+- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **PASS**. The declared nationality AUS satisfies the English requirement, so no level has to be proved (EL 4.1). _(SRC-014 EL 4.1; SRC-001 p21)_
+- `ES-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-001 p21)_
+- `ES-ROUTE-GROUP` Current route counts towards settlement — **PASS**. The current route, UK Ancestry, is in the Core permission / British connection groups and counts towards settlement. _(SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-001 p26)_
+- `ES-RESIDENCE` Continuous residence counting towards settlement — **PASS**. Continuous residence counting towards settlement since 2021-09-01: 5 full years by 2026-09-01. _(SRC-001 p22; SRC-001 p23; SRC-001 p24; SRC-001 p25; SRC-008 CR 3.1)_
+- `ES-BRITISH-CONNECTION` British connection (5-year pathway) — **PASS**. Holds a UK Ancestry visa, a recognised British connection: the 5-year pathway is available. _(SRC-001 p18, British Connection; SRC-001 p50, Annex A; SRC-024 E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c))_
+- `ES-PUBLIC-FUNDS` No public funds in the 5 years before applying — **PASS**. No public funds received in the 5 years before applying. _(SRC-001 p18, Public Funds; SRC-001 p19, Individual D; SRC-006 #benefits-open-to-new-claims; SRC-006 #contributory-benefits-and-statutory-payments)_
+- `ES-BREACH` No qualifying immigration breach as an adult — **PASS**. No qualifying immigration breach as an adult. _(SRC-001 p13)_
+- `ES-ASYLUM-SUPPORT` Asylum support repaid or repayment plan kept up — **PASS**. Repayment of asylum support not declared; treated as no asylum support received (anyone who received asylum support and must repay it needs to have repaid it in full, or be keeping up with an agreed repayment plan, before settlement; p8 note 1). _(SRC-001 p8; SRC-001 p39; SRC-001 p47)_
 
 Failing or unknown checks:
 
-- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **FAIL**. English at B1, below the B2 required by Earned Settlement. This is a mandatory requirement and cannot be offset by earnings or other contributions. _(SRC-001 p21)_
 - `ES-EARNINGS-3Y` 3-year pathway earnings: £125,141 in 3 of 4 years — **UNKNOWN**. Earnings reached £125,141 in 0 of the 4 tax years 2022-23 to 2025-26; 3 needed; earnings not provided for 4 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-5Y` 5-year pathway earnings: £50,271 in 3 of 5 years — **UNKNOWN**. Earnings reached £50,271 in 0 of the 5 tax years 2021-22 to 2025-26; 3 needed; earnings not provided for 5 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
-- `ES-TRANSITIONAL-CARE-WORKER` Care worker transitional arrangements (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa as a care worker (SOC 2020 6135 / 6136), so the care worker transitional arrangements do not apply. _(SRC-001 p42; SRC-001 p43; SRC-012 cover; SRC-001 p42; SRC-004 SW 6.1B; SRC-814 APP SW11, SW 21.2, p16)_
-- `ES-TRANSITIONAL-HEALTH-EDUCATION` Transitional arrangement for health / education jobs on national pay scales below RQF 6 (retain 5 years) — **FAIL**. The current permission is not a Skilled Worker visa in a health / education occupation on a national pay scale below RQF 6 (Appendix Skilled Occupations Table 3a), so this transitional arrangement does not apply. _(SRC-001 p44; SRC-001 p42; SRC-001 p46; SRC-012 cover; SRC-017 Table 3a; SRC-814 APP SW11, SW 21.2, p16)_
-- `ES-PUBLIC-SERVICE` 5 years in public service occupations (5-year pathway) — **FAIL**. The current job is not in the Annex C public service occupations list, so this 5-year pathway does not apply. _(SRC-001 p16; SRC-001 p46 fn 17; SRC-001 p58; SRC-001 p59; SRC-004 SW 16.1)_
+
+Other pathways not taken: `ES-TRANSITIONAL-CARE-WORKER`, `ES-TRANSITIONAL-HEALTH-EDUCATION`, `ES-PUBLIC-SERVICE`.
 
 Assumptions:
 
 - Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Assumes a valid passport, travel document or other proof of nationality accepted under the rules can be provided.
+- The current rules accept nationality as meeting the English requirement, whatever the level (EL 4.1). Earned Settlement sets the level and keeps the existing exemptions (SRC-001 p21), without mentioning nationality; it is taken to continue (PD-732).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
 
@@ -4448,11 +4476,10 @@ Assumptions:
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
-Outcome **LIKELY_NOT_ELIGIBLE**.
+Outcome **INSUFFICIENT_INFORMATION**.
 
 Failing or unknown checks:
 
-- `ES-ENGLISH-B2` English for settlement (B2; A2 for UK Resettlement Scheme refugees) — **FAIL**. English at B1, below the B2 required by Earned Settlement. This is a mandatory requirement and cannot be offset by earnings or other contributions. _(SRC-001 p21)_
 - `ES-EARNINGS-10Y` Minimum earnings: £12,571 in 5 of 7 years (or £25,142 combined household earnings) — **UNKNOWN**. Earnings reached £12,571 in 0 of the 7 tax years 2019-20 to 2025-26; 5 needed; earnings not provided for 7 years. _(SRC-001 p15; SRC-001 p16, How earnings will be assessed; SRC-001 p46; SRC-001 p17; SRC-001 p29)_
 - `ES-DEPENDANT-PATHWAY` Settle with the principal applicant (dependant) — **UNKNOWN**. The principal applicant settled on 2024-06-01. Earned Settlement only covers dependants settling at the same time as the principal applicant, or a partner who joined later completing the same qualifying period (p29–p31); it does not say how a dependant settles after the principal applicant has settled. _(SRC-001 p29; SRC-001 p30; SRC-001 p31)_
 
@@ -4460,6 +4487,8 @@ Assumptions:
 
 - Earned Settlement has been announced but is not yet in force; it is assessed as if it applied on the date of application. The rules are based on the government response (SRC-001), not on Immigration Rules in force (PD-001). The first rule changes are expected to be laid from December 2026 and take effect in January 2027, with further changes in 2027–2028 (SRC-002 col 593; SRC-003 cols 1423–1424); the actual dates will be set by the Statements of Changes (PD-003).
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
+- Assumes a valid passport, travel document or other proof of nationality accepted under the rules can be provided.
+- The current rules accept nationality as meeting the English requirement, whatever the level (EL 4.1). Earned Settlement sets the level and keeps the existing exemptions (SRC-001 p21), without mentioning nationality; it is taken to continue (PD-732).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
 

@@ -5393,7 +5393,7 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
       ]
     },
     "earned-settlement-2026-11": {
-      "outcome": "LIKELY_NOT_ELIGIBLE",
+      "outcome": "INSUFFICIENT_INFORMATION",
       "rules": [
         {
           "id": "ES-CRIMINALITY",
@@ -5431,12 +5431,20 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
           "title": "定居英语要求（B2；UKRS 难民 A2）",
           "sources": [
             {
+              "srcId": "SRC-014",
+              "locator": "EL 4.1"
+            },
+            {
               "srcId": "SRC-001",
               "locator": "p21"
             }
           ],
-          "status": "FAIL",
-          "explanation": "英语 B1，低于 Earned Settlement 要求的 B2。这是强制要求，不能用收入或其他贡献抵消。"
+          "status": "PASS",
+          "explanation": "申报的国籍 USA 可满足英语要求，不用另外证明等级（EL 4.1）。",
+          "assumptions": [
+            "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
+            "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。"
+          ]
         },
         {
           "id": "ES-KOL",
@@ -5619,6 +5627,8 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
       "assumptions": [
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
+        "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
+        "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ]
@@ -5972,6 +5982,20 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
     },
     "earned-settlement-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
+      "pathwayYears": 5,
+      "earliestDate": "2028-11-04",
+      "decidedBy": [
+        "ES-CRIMINALITY",
+        "ES-DEBT",
+        "ES-ENGLISH-B2",
+        "ES-KOL",
+        "ES-ROUTE-GROUP",
+        "ES-RESIDENCE",
+        "ES-EARNINGS-5Y",
+        "ES-PUBLIC-FUNDS",
+        "ES-BREACH",
+        "ES-ASYLUM-SUPPORT"
+      ],
       "rules": [
         {
           "id": "ES-CRIMINALITY",
@@ -6009,12 +6033,20 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
           "title": "定居英语要求（B2；UKRS 难民 A2）",
           "sources": [
             {
+              "srcId": "SRC-014",
+              "locator": "EL 4.1"
+            },
+            {
               "srcId": "SRC-001",
               "locator": "p21"
             }
           ],
-          "status": "FAIL",
-          "explanation": "英语 B1，低于 Earned Settlement 要求的 B2。这是强制要求，不能用收入或其他贡献抵消。"
+          "status": "PASS",
+          "explanation": "申报的国籍 USA 可满足英语要求，不用另外证明等级（EL 4.1）。",
+          "assumptions": [
+            "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
+            "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。"
+          ]
         },
         {
           "id": "ES-KOL",
@@ -6077,8 +6109,8 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
               "locator": "CR 3.1"
             }
           ],
-          "status": "PASS",
-          "explanation": "计入定居的连续居留自 2023-11-04 起，截至 2026-11-04 满 3 年。",
+          "status": "FAIL",
+          "explanation": "计入定居的连续居留自 2023-11-04 起，截至 2026-11-04 满 3 年。5 年路径的居留还不够，2028-11-04 满 5 年。",
           "assumptions": []
         },
         {
@@ -6347,8 +6379,21 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
       "assumptions": [
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
+        "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
+        "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
+        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
+        "最早可申请日期按\\"自 2023-11-04 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+      ],
+      "shorterPathwaysNotUsed": [
+        {
+          "years": 3,
+          "entry": "ES-EARNINGS-3Y",
+          "status": "FAIL",
+          "ruleIds": [
+            "ES-EARNINGS-3Y"
+          ]
+        }
       ],
       "routeGroup": "CORE_PERMISSION"
     }
@@ -9630,7 +9675,21 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
       ]
     },
     "earned-settlement-2026-11": {
-      "outcome": "LIKELY_NOT_ELIGIBLE",
+      "outcome": "LIKELY_ELIGIBLE",
+      "pathwayYears": 5,
+      "earliestDate": "2026-09-01",
+      "decidedBy": [
+        "ES-CRIMINALITY",
+        "ES-DEBT",
+        "ES-ENGLISH-B2",
+        "ES-KOL",
+        "ES-ROUTE-GROUP",
+        "ES-RESIDENCE",
+        "ES-BRITISH-CONNECTION",
+        "ES-PUBLIC-FUNDS",
+        "ES-BREACH",
+        "ES-ASYLUM-SUPPORT"
+      ],
       "rules": [
         {
           "id": "ES-CRIMINALITY",
@@ -9668,12 +9727,20 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
           "title": "定居英语要求（B2；UKRS 难民 A2）",
           "sources": [
             {
+              "srcId": "SRC-014",
+              "locator": "EL 4.1"
+            },
+            {
               "srcId": "SRC-001",
               "locator": "p21"
             }
           ],
-          "status": "FAIL",
-          "explanation": "英语 B1，低于 Earned Settlement 要求的 B2。这是强制要求，不能用收入或其他贡献抵消。"
+          "status": "PASS",
+          "explanation": "申报的国籍 AUS 可满足英语要求，不用另外证明等级（EL 4.1）。",
+          "assumptions": [
+            "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
+            "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。"
+          ]
         },
         {
           "id": "ES-KOL",
@@ -9991,8 +10058,20 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
       "assumptions": [
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
+        "假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。",
+        "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
+      ],
+      "shorterPathwaysNotUsed": [
+        {
+          "years": 3,
+          "entry": "ES-EARNINGS-3Y",
+          "status": "UNKNOWN",
+          "ruleIds": [
+            "ES-EARNINGS-3Y"
+          ]
+        }
       ],
       "routeGroup": "CORE_PERMISSION"
     }

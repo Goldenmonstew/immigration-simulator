@@ -3026,13 +3026,27 @@
       "earned-settlement-2026-11": {
         "outcome": "LIKELY_NOT_ELIGIBLE",
         "routeGroup": "CORE_PERMISSION",
+        "pathwayYears": 5,
+        "earliestDate": "2028-11-04",
+        "decidedBy": [
+          "ES-CRIMINALITY",
+          "ES-DEBT",
+          "ES-ENGLISH-B2",
+          "ES-KOL",
+          "ES-ROUTE-GROUP",
+          "ES-RESIDENCE",
+          "ES-EARNINGS-5Y",
+          "ES-PUBLIC-FUNDS",
+          "ES-BREACH",
+          "ES-ASYLUM-SUPPORT"
+        ],
         "rules": {
           "ES-CRIMINALITY": "PASS",
           "ES-DEBT": "PASS",
-          "ES-ENGLISH-B2": "FAIL",
+          "ES-ENGLISH-B2": "PASS",
           "ES-KOL": "PASS",
           "ES-ROUTE-GROUP": "PASS",
-          "ES-RESIDENCE": "PASS",
+          "ES-RESIDENCE": "FAIL",
           "ES-EARNINGS-3Y": "FAIL",
           "ES-EARNINGS-5Y": "PASS",
           "ES-EARNINGS-10Y": "UNKNOWN",
@@ -3167,12 +3181,26 @@
         }
       },
       "earned-settlement-2026-11": {
-        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "outcome": "LIKELY_ELIGIBLE",
         "routeGroup": "CORE_PERMISSION",
+        "pathwayYears": 5,
+        "earliestDate": "2026-09-01",
+        "decidedBy": [
+          "ES-CRIMINALITY",
+          "ES-DEBT",
+          "ES-ENGLISH-B2",
+          "ES-KOL",
+          "ES-ROUTE-GROUP",
+          "ES-RESIDENCE",
+          "ES-BRITISH-CONNECTION",
+          "ES-PUBLIC-FUNDS",
+          "ES-BREACH",
+          "ES-ASYLUM-SUPPORT"
+        ],
         "rules": {
           "ES-CRIMINALITY": "PASS",
           "ES-DEBT": "PASS",
-          "ES-ENGLISH-B2": "FAIL",
+          "ES-ENGLISH-B2": "PASS",
           "ES-KOL": "PASS",
           "ES-ROUTE-GROUP": "PASS",
           "ES-RESIDENCE": "PASS",
@@ -3328,11 +3356,11 @@
         }
       },
       "earned-settlement-2026-11": {
-        "outcome": "LIKELY_NOT_ELIGIBLE",
+        "outcome": "INSUFFICIENT_INFORMATION",
         "rules": {
           "ES-CRIMINALITY": "PASS",
           "ES-DEBT": "PASS",
-          "ES-ENGLISH-B2": "FAIL",
+          "ES-ENGLISH-B2": "PASS",
           "ES-KOL": "PASS",
           "ES-ROUTE-GROUP": "PASS",
           "ES-RESIDENCE": "PASS",
