@@ -1095,18 +1095,12 @@ describe('task 285: a trip still under way restarts the period after the permiss
         ending('2028-04-21'),
         care('2028-04-22', { validTo: '2031-04-21', ...extra }),
       ]);
-    // Three years after the cut-off, and nothing says it was applied for
-    // before it (SRC-004 SW 5.1(c)).
-    const late = next({});
-    expect(late).toMatchObject({
+    // Still to start on 2027-12-24.
+    expect(next({})).toMatchObject({
       status: 'FAIL',
       explanation: expect.stringContaining(
-        '内最早的许可自 2028-04-22 起，没有填 CoS（担保证书）签发日',
+        '内最早的许可自 2028-04-22 起，还没有开始，不算截止点 2025-05-12 前申请的',
       ),
-    });
-    expect(late.sources).toContainEqual({
-      srcId: 'SRC-004',
-      locator: 'SW 5.1(c)',
     });
     expect(next({ sponsorshipCertificateDate: '2025-05-11' }).status).toBe(
       'UNKNOWN',

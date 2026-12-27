@@ -111,11 +111,28 @@ export function permissionChanges(timeline: PersonTimeline): IsoDate[] {
   ].sort();
 }
 
-type RenewedGrant = ImmigrationEpisode & { recordedTo?: IsoDate };
+/** What evaluate and timelineAtFiling note on a grant for the days ahead. */
+type NotedGrant = ImmigrationEpisode & { recordedTo?: IsoDate; planned?: true };
 
 /** The end a grant was recorded with, also once timelineAtFiling renews it. */
-export const recordedEnd = (e: RenewedGrant): IsoDate =>
+export const recordedEnd = (e: NotedGrant): IsoDate =>
   e.recordedTo ?? e.validTo;
+
+/** Declared, but not started on the simulation date (`notePlanned`). */
+export const isPlanned = (e: NotedGrant) => !!e.planned;
+
+/** `timeline` with the grants that start after `simulationDate` noted. */
+export function notePlanned(
+  timeline: PersonTimeline,
+  simulationDate: IsoDate,
+): PersonTimeline {
+  return {
+    ...timeline,
+    episodes: timeline.episodes.map((e): NotedGrant =>
+      e.validFrom > simulationDate ? { ...e, planned: true } : e,
+    ),
+  };
+}
 
 /** For a projected filing after the final grant, assume renewal of that grant only. */
 export function timelineAtFiling(
@@ -130,7 +147,7 @@ export function timelineAtFiling(
   const lastGrant = episodeOn(timeline, lastDay);
   return {
     ...timeline,
-    episodes: timeline.episodes.map((e): RenewedGrant =>
+    episodes: timeline.episodes.map((e): NotedGrant =>
       e === lastGrant ? { ...e, validTo: date, recordedTo: recordedEnd(e) } : e,
     ),
   };

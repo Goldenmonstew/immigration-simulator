@@ -7,7 +7,7 @@ import type { RuleSetId } from '@uk-immigration/policy-data';
 import { assess, bnoFilingDate } from './aggregate';
 import { withAskedFiveYear } from './rules/current-law/skilled-worker';
 import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
-import { episodeOn, replaceSuperseded } from './residence';
+import { episodeOn, notePlanned, replaceSuperseded } from './residence';
 import {
   esCurrentGroup,
   esRouteOn,
@@ -22,6 +22,7 @@ import {
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
 import type {
+  PersonTimeline,
   RuleContext,
   RuleSet,
   RuleSetRegistry,
@@ -137,13 +138,10 @@ export function evaluate(
     request.ruleSetIds ?? (Object.keys(registry.ruleSets) as RuleSetId[]);
   const { simulationDate, locale } = request;
   // Only the HC 791 answers the questionnaire asks on the simulation date.
-  const timeline = withAskedFiveYear(
-    replaceSuperseded(request.timeline),
-    simulationDate,
-  );
-  const principal =
-    request.principal &&
-    withAskedFiveYear(replaceSuperseded(request.principal), simulationDate);
+  const asked = (person: PersonTimeline) =>
+    withAskedFiveYear(replaceSuperseded(person), simulationDate);
+  const timeline = notePlanned(asked(request.timeline), simulationDate);
+  const principal = request.principal && asked(request.principal);
   const ctx: RuleContext = {
     timeline,
     simulationDate,
@@ -154,7 +152,7 @@ export function evaluate(
       (episodeOn(timeline, simulationDate)?.role === 'DEPENDANT' ||
         selectsSkilledWorkerSettledChild(timeline, simulationDate)) && {
         principal: {
-          timeline: principal,
+          timeline: notePlanned(principal, simulationDate),
           result: evaluate(
             {
               timeline: principal,

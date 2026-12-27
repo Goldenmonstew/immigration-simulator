@@ -3314,18 +3314,19 @@ describe('task 285: permission that ran out before the return is not in the new 
         )!,
       ];
     };
-    // Two years after the cut-off (SW 5.1(c)), unless its CoS is older.
-    const late = columns();
-    expect(late.map((r) => r.status)).toEqual(['FAIL', 'FAIL']);
-    expect(late[0].explanation).toContain(
-      '离境超过上限，合格期要从 2028-01-30 重新起算，其中 2027-09-21 起的许可没有填 CoS（担保证书）签发日',
+    // Still to start on that date, so not applied for before the cut-off,
+    // unless its CoS is older.
+    const planned = columns();
+    expect(planned.map((r) => r.status)).toEqual(['FAIL', 'FAIL']);
+    expect(planned[0].explanation).toContain(
+      '离境超过上限，合格期要从 2028-01-30 重新起算，其中 2027-09-21 起的许可还没有开始，不算 2025-05-12 前申请的，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 2025-05-12 前申请获批的许可（SW 21.2(a)）。',
     );
     const open = columns({ sponsorshipCertificateDate: '2025-05-11' });
     expect(open.map((r) => r.status)).toEqual(['UNKNOWN', 'UNKNOWN']);
     expect(open[0].explanation).toContain('row A，过渡安排下的 care worker');
     const later = columns({ sponsorshipCertificateDate: '2027-08-01' });
     expect(later.map((r) => r.status)).toEqual(['FAIL', 'FAIL']);
-    for (const { explanation } of [...late, ...open, ...later])
+    for (const { explanation } of [...planned, ...open, ...later])
       expect(explanation).not.toContain('已经到期');
   });
 
@@ -3335,6 +3336,11 @@ describe('task 285: permission that ran out before the return is not in the new 
     expect(current(renewed, DATE)).toMatchObject({
       pathwayYears: 10,
       earliestDate: '2038-01-02',
+    });
+    // Once it has started, the application date is for the applicant to say.
+    expect(current(renewed, '2027-09-21')).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2033-01-02',
     });
   });
 
@@ -3377,116 +3383,165 @@ describe('task 285: permission that ran out before the return is not in the new 
   });
 });
 
-describe('task 285: a start too long after the cut-off for an application before it (SW 5.1(c), SW 21.2(a))', () => {
+describe('task 285: a start too long after the cut-off for the job on the CoS (SW 5.1(c), SW 21.2(a))', () => {
   // A CoS gives a start no more than 3 months after the application, so one
-  // made on 2025-05-11 at the latest allows a start until 2025-08-11.
+  // made on 2025-05-11 at the latest gives a start until 2025-08-11. The
+  // permission itself starts on the day of the decision, which can be later.
+  const care = (validFrom: string, extra: Partial<ImmigrationEpisode> = {}) =>
+    sw(validFrom, '2031-12-31', 38519, '6135', extra);
   const columns = (
-    validFrom: string,
-    extra: Partial<ImmigrationEpisode> = {},
+    timelineExtra: Partial<PersonTimeline>,
+    simulationDate = '2026-12-27',
     locale: Locale = 'zh-CN',
   ) => {
     const { byRuleSet } = evaluate({
-      timeline: timeline({
-        episodes: [sw(validFrom, '2030-12-31', 38519, '6135', extra)],
-      }),
-      simulationDate: '2026-12-27',
+      timeline: timeline(timelineExtra),
+      simulationDate,
       locale,
     });
     const law = byRuleSet['current-law-2026-11']!;
-    return {
-      law,
-      five: rule(law, 'CL-SW-FIVE-YEAR')!,
-      reform: rule(
-        byRuleSet['earned-settlement-2026-11']!,
-        'ES-TRANSITIONAL-CARE-WORKER',
-      )!,
-    };
+    const five = rule(law, 'CL-SW-FIVE-YEAR')!;
+    const reform = rule(
+      byRuleSet['earned-settlement-2026-11']!,
+      'ES-TRANSITIONAL-CARE-WORKER',
+    )!;
+    return { law, five, reform, statuses: [five.status, reform.status] };
   };
   const hint = '可补填 2025-08-11 起那段许可的 CoS 签发日';
 
-  test('until 2025-08-11 it stays open, and the CoS date is asked for', () => {
-    const { law, five, reform } = columns('2025-08-11');
+  test('until 2025-08-11 only the CoS date is asked for', () => {
+    const { law, five, reform, statuses } = columns({
+      episodes: [care('2025-08-11')],
+    });
     expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2030-07-14' });
-    expect([five.status, reform.status]).toEqual(['UNKNOWN', 'UNKNOWN']);
+    expect(statuses).toEqual(['UNKNOWN', 'UNKNOWN']);
     expect(five.assumptions?.join()).toContain(hint);
     expect(reform.explanation).toContain(hint);
+    for (const { explanation } of [five, reform])
+      expect(explanation).not.toContain('多半不是');
   });
 
-  test.each(locales)('%s: from 2025-08-12 it needs 10 years', (locale) => {
-    const { law, five, reform } = columns('2025-08-12', {}, locale);
-    expect(law).toMatchObject({ pathwayYears: 10, earliestDate: '2035-07-15' });
-    expect([five.status, reform.status]).toEqual(['FAIL', 'FAIL']);
-    expect(five.explanation).toContain(
-      locale === 'en'
-        ? 'Why the 5-year transitional arrangement does not apply: the permission in the qualifying period from 2025-08-12 has no CoS (certificate of sponsorship) issue date. The start date on a CoS is no more than 3 months after the application (SW 5.1(c)), so this permission is not treated as applied for before 2025-05-12, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before 2025-05-12 (SW 21.2(a)). Unless the conditions above are met, 10 years are needed (SW 21.1(b)). If this permission was in fact applied for before 2025-05-12 and granted much later, add its CoS issue date.'
-        : '不能凭过渡安排按 5 年申请的原因：合格期内 2025-08-12 起的许可没有填 CoS（担保证书）签发日；CoS 上的开工日不得晚于申请后 3 个月（SW 5.1(c)），所以不算 2025-05-12 前申请的，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 2025-05-12 前申请获批的许可（SW 21.2(a)）。不符合上面所列条件的，须满 10 年（SW 21.1(b)）。如果这段许可其实是 2025-05-12 前申请、隔了很久才获批的，请补填它的 CoS 签发日。',
-    );
-    expect(reform.explanation).toContain(
-      locale === 'en' ? 'add its CoS issue date' : '请补填它的 CoS 签发日',
-    );
-    for (const { sources } of [five, reform])
-      expect(sources).toContainEqual({
-        srcId: 'SRC-004',
-        locator: 'SW 5.1(c)',
+  test.each(locales)(
+    '%s: from 2025-08-12 it was probably applied for later, which stays open',
+    (locale) => {
+      const { law, five, reform, statuses } = columns(
+        { episodes: [care('2025-08-12')] },
+        undefined,
+        locale,
+      );
+      expect(law).toMatchObject({
+        pathwayYears: 5,
+        earliestDate: '2030-07-15',
       });
+      expect(statuses).toEqual(['UNKNOWN', 'UNKNOWN']);
+      const text =
+        locale === 'en'
+          ? 'The start date on a CoS (certificate of sponsorship) is no more than 3 months after the application (SRC-004 SW 5.1(c)), and this permission only started on 2025-08-12, so it was probably not applied for before 2025-05-12. Add its CoS issue date, or answer the question when the questionnaire asks it.'
+          : 'CoS（担保证书）上的开工日不得晚于申请后 3 个月（SRC-004 SW 5.1(c)），而这段许可 2025-08-12 才开始，多半不是 2025-05-12 前申请的；请补填它的 CoS 签发日，或在问卷问到这一点时直接回答。';
+      expect(five.assumptions?.join()).not.toMatch(/可补填|You can add/);
+      for (const { explanation, sources } of [five, reform]) {
+        expect(explanation).toContain(text);
+        expect(sources).toContainEqual({
+          srcId: 'SRC-004',
+          locator: 'SW 5.1(c)',
+        });
+      }
+    },
+  );
+
+  test('with an older CoS date there is nothing more to add', () => {
+    const { law, five, reform, statuses } = columns({
+      episodes: [
+        care('2025-08-12', { sponsorshipCertificateDate: '2025-05-11' }),
+      ],
+    });
+    expect(law.pathwayYears).toBe(5);
+    expect(statuses).toEqual(['UNKNOWN', 'UNKNOWN']);
+    for (const text of [
+      five.explanation,
+      five.assumptions?.join(),
+      reform.explanation,
+    ])
+      expect(text).not.toMatch(/补填|多半不是/);
   });
 
-  test('a CoS issued before the cut-off keeps a slow decision possible', () => {
-    const cos = { sponsorshipCertificateDate: '2025-05-11' };
-    const { law, five, reform } = columns('2025-08-12', cos);
-    expect(law.pathwayYears).toBe(5);
-    expect([five.status, reform.status]).toEqual(['UNKNOWN', 'UNKNOWN']);
-    // Nothing more to add.
-    for (const text of [five.assumptions?.join(), reform.explanation])
-      expect(text).not.toContain('可补填');
-
-    // Once the 5 years are complete, the question is asked and the answer
-    // decides; without that date there is nothing to ask.
-    const on = '2030-08-12';
-    const held = (extra: Partial<ImmigrationEpisode>) => ({
-      episodes: [sw('2025-08-12', '2031-08-11', 38519, '6135', extra)],
-    });
-    const asks = (extra: Partial<ImmigrationEpisode>) =>
-      skilledWorkerFiveYearFields(
-        timeline({ incomeYears: [], ...held(extra) }),
-        on,
-      )?.appliedBefore;
-    expect([asks(cos), asks({})]).toEqual([true, false]);
+  test('the answer decides, whatever the start date suggests', () => {
+    const on = '2030-09-15';
+    const episodes = [care('2025-09-15')];
+    expect(
+      skilledWorkerFiveYearFields(timeline({ incomeYears: [], episodes }), on),
+    ).toMatchObject({ date: on, appliedBefore: true, careEarnings: true });
     const answered = (appliedBefore: boolean) =>
-      rule(
-        current(
-          {
-            ...held(cos),
-            skilledWorkerFiveYear: {
-              date: on,
-              appliedBefore,
-              careEarnings: true,
-            },
+      columns(
+        {
+          episodes,
+          skilledWorkerFiveYear: {
+            date: on,
+            appliedBefore,
+            careEarnings: true,
           },
-          on,
-        ),
-        'CL-SW-FIVE-YEAR',
-      )?.status;
-    expect([answered(true), answered(false)]).toEqual(['PASS', 'FAIL']);
+        },
+        on,
+      );
+    expect(answered(true).statuses).toEqual(['PASS', 'PASS']);
+    expect(answered(true).five.explanation).toContain(
+      'row A，过渡安排下的 care worker',
+    );
+    expect(answered(false).statuses).toEqual(['FAIL', 'FAIL']);
+  });
+
+  test('also for a permission still to start', () => {
+    // Five years are complete, but not in care work; the period counted from
+    // the permission declared from 2028-06-03 would be.
+    const date = '2033-05-06';
+    const on = (
+      skilledWorkerFiveYear?: PersonTimeline['skilledWorkerFiveYear'],
+    ) =>
+      current(
+        {
+          episodes: [
+            sw('2022-02-14', '2025-11-16', 38519, '6135'),
+            sw('2025-11-17', '2028-05-24', 38519, '2136'),
+            sw('2028-06-03', '2029-12-29', 38519, '6135'),
+          ],
+          skilledWorkerFiveYear,
+        },
+        '2027-08-09',
+      );
+    const answered = (appliedBefore: boolean) =>
+      on({ date, appliedBefore, careEarnings: true, refused: false });
+    const [five, ten] = [
+      { pathwayYears: 5, earliestDate: date },
+      { pathwayYears: 10, earliestDate: '2038-05-06' },
+    ];
+    expect(on()).toMatchObject(ten);
+    expect(answered(true)).toMatchObject(five);
+    expect(rule(answered(true), 'CL-SW-FIVE-YEAR')?.status).toBe('PASS');
+    expect(answered(false)).toMatchObject(ten);
   });
 
   test('no reason is given while the care worker row is still possible', () => {
-    // Five years counted from 2028-05-04 still include the care job; counted
-    // from the later permission (CR 1.1(b)), they start too late.
+    // The filing on 2032-11-12 still has care work until 2027-12-09 in its
+    // five years; counted from the later permission alone (CR 1.1(b)), they
+    // hold only one that is still to start.
     const five = rule(
       current(
         {
           episodes: [
-            sw('2023-06-01', '2028-05-31', 38519, '6135'),
-            sw('2028-06-01', '2033-12-31', 38519, undefined, {
+            sw('2021-09-13', '2024-11-29', 47030, undefined, {
+              socCode: undefined,
+            }),
+            sw('2024-11-30', '2027-12-09', 24420, '6135'),
+            sw('2027-12-10', '2029-05-14', 49792, undefined, {
               socCode: undefined,
             }),
           ],
         },
-        '2033-05-04',
+        '2027-08-26',
       ),
       'CL-SW-FIVE-YEAR',
     )!;
+    expect(five.explanation).toContain('按预计申请日 2032-11-12');
     expect(five.explanation).toContain('row A，过渡安排下的 care worker');
     expect(five.explanation).not.toContain('不能凭过渡安排');
   });

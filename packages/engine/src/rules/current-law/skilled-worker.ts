@@ -16,6 +16,7 @@ import {
   continuousRun,
   episodeOn,
   currentResidence,
+  isPlanned,
   permissionChanges,
   recordedEnd,
   replaceSuperseded,
@@ -1554,7 +1555,9 @@ const filingContexts = new WeakSet<RuleContext>();
  * (skilledWorkerFiling), which a failing salary or the one-off window can
  * move to a later grant or period (task 221, risk 4). Otherwise, and in the
  * contexts skilledWorkerFiling checks, the simulation date or the later day
- * the period completes, assuming the last grant is renewed.
+ * the period completes, assuming the last grant is renewed. The answers for a
+ * day being checked are the ones given for it (`answered`), also where that
+ * renewal moves it on.
  */
 function atFiveYearFiling(ctx: RuleContext) {
   const projected = skilledWorkerResidence(ctx)?.applicationDate;
@@ -1570,7 +1573,11 @@ function atFiveYearFiling(ctx: RuleContext) {
     timeline: timelineAtFiling(ctx.timeline, date),
     simulationDate: date,
   };
-  return { filing, residence: skilledWorkerResidence(filing) };
+  return {
+    filing,
+    residence: skilledWorkerResidence(filing),
+    answered: filingContexts.has(ctx) ? ctx.simulationDate : date,
+  };
 }
 
 /** Whether HC 791 decides the 5-year filing seen from `ctx`. */
@@ -1645,15 +1652,11 @@ export const appliedForBefore = (
       ? false
       : undefined;
 
-/** SW 5.1(c): the most months from the application to the start of the job. */
-export const CERTIFICATE_START_MONTHS =
-  cl.values.skilledWorkerCertificateStartMonths.value;
-
 /**
- * The grants among `grants` that `appliedForBefore` leaves open: those that
- * start too long after `cutoff` for the job on their CoS (SW 5.1(c)) are
- * `late` and not taken as applied for before it. A slow decision is still
- * possible, which a CoS date before the cut-off shows.
+ * The grants among `grants` that `appliedForBefore` leaves open. Without an
+ * answer or an older CoS date, one still to start on the simulation date
+ * (`planned`) is not taken as applied for before `cutoff`; `undecided` ones
+ * may have been. `missingCos` is the first of those without a CoS date.
  */
 export function openGrants(
   timeline: PersonTimeline,
@@ -1663,12 +1666,36 @@ export function openGrants(
   const open = grants.filter(
     (e) => appliedForBefore(timeline, e, cutoff) === undefined,
   );
-  const late = open.filter(
-    (e) =>
-      !e.sponsorshipCertificateDate &&
-      e.validFrom >= addMonths(cutoff, CERTIFICATE_START_MONTHS),
+  const planned = open.filter(
+    (e) => isPlanned(e) && !e.sponsorshipCertificateDate,
   );
-  return { undecided: open.filter((e) => !late.includes(e)), late };
+  const undecided = open.filter((e) => !planned.includes(e));
+  return {
+    open,
+    planned,
+    undecided,
+    missingCos: undecided.find((e) => !e.sponsorshipCertificateDate),
+  };
+}
+
+/**
+ * For a grant without a CoS date that starts more than 3 months after
+ * `cutoff`. The start date on a CoS is no later than that after the
+ * application (SW 5.1(c)), so it points to a later one, but permission can
+ * start later than the job where the decision is slow.
+ */
+export function lateStartHint(
+  L: Lang,
+  { validFrom }: ImmigrationEpisode,
+  cutoff: IsoDate,
+): string | undefined {
+  const months = cl.values.skilledWorkerCertificateStartMonths.value;
+  return validFrom >= addMonths(cutoff, months)
+    ? L(
+        `CoS（担保证书）上的开工日不得晚于申请后 ${months} 个月（SRC-004 SW 5.1(c)），而这段许可 ${validFrom} 才开始，多半不是 ${cutoff} 前申请的；请补填它的 CoS 签发日，或在问卷问到这一点时直接回答。`,
+        ` The start date on a CoS (certificate of sponsorship) is no more than ${months} months after the application (SRC-004 SW 5.1(c)), and this permission only started on ${validFrom}, so it was probably not applied for before ${cutoff}. Add its CoS issue date, or answer the question when the questionnaire asks it.`,
+      )
+    : undefined;
 }
 
 /**
@@ -1681,13 +1708,21 @@ type FiveYearRow = 'A' | 'B3' | 'B3A' | 'BM' | 'C' | 'D';
 /**
  * SW 21.2–21.4 and SW 23A.3: the rows that can apply to a 5-year filing on
  * `filing.simulationDate`, with whether the period includes a grant applied
- * for before the SW 21.2(a) cut-off.
+ * for before the SW 21.2(a) cut-off. `answered`: the day the answers read are
+ * for.
  */
-function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
+function fiveYearRows(
+  filing: RuleContext,
+  facts: SalaryFacts,
+  answered = filing.simulationDate,
+) {
   const { timeline, simulationDate: date } = filing;
   const residence = skilledWorkerResidence(filing)!;
   const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
-  const answer = answersOn(timeline.skilledWorkerFiveYear, date)?.appliedBefore;
+  const answer = answersOn(
+    timeline.skilledWorkerFiveYear,
+    answered,
+  )?.appliedBefore;
   const care = (soc: string) =>
     cl.values.skilledWorkerCareOccupations.value.includes(soc);
   const table3 = (soc: string) =>
@@ -1746,25 +1781,33 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       const lapsed = grants.length
         ? undefined
         : { from, end: held.map(recordedEnd).sort().at(-1)! };
-      const { undecided, late } = openGrants(timeline, grants, cutoff);
+      const { open, planned, undecided, missingCos } = openGrants(
+        timeline,
+        grants,
+        cutoff,
+      );
       const fromDates: Maybe = grants.some((e) =>
         appliedForBefore(timeline, e, cutoff),
       )
         ? true
-        : undecided.length
+        : open.length
           ? undefined
           : false;
-      const start = fromDates === false && late[0]?.validFrom;
+      // The answer comes first; without one, a grant still to start is not
+      // taken as applied for before the cut-off.
+      const onlyPlanned =
+        fromDates === undefined && answer === undefined && !undecided.length;
+      const [start] = planned.map((e) => e.validFrom).sort();
       return {
         period: found,
         fromDates,
-        before: fromDates ?? answer,
+        before: onlyPlanned ? false : (fromDates ?? answer),
         grants,
         lapsed,
-        late: start
+        planned: onlyPlanned
           ? { from, start, restarted: from === found.start && from > start }
           : undefined,
-        missingCos: undecided.find((e) => !e.sponsorshipCertificateDate),
+        missingCos,
       };
     };
     const strict = period(false);
@@ -1790,7 +1833,7 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       before: false,
       grants: [] as ImmigrationEpisode[],
       lapsed: undefined,
-      late: undefined,
+      planned: undefined,
       missingCos: undefined,
     };
   };
@@ -1858,10 +1901,10 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     // Rows A and B3A ruled out because no recorded permission is left in the
     // period.
     lapsed: careRun.lapsed ?? table3aRun.lapsed,
-    // Or because the permission in it starts too late.
-    late:
+    // Or because the permission in it has not started yet.
+    planned:
       rowA === false && rowB3a === false
-        ? (careRun.late ?? table3aRun.late)
+        ? (careRun.planned ?? table3aRun.planned)
         : undefined,
     // The first grant whose CoS date could settle the question.
     missingCos: careRun.missingCos ?? table3aRun.missingCos,
@@ -1952,6 +1995,7 @@ function fiveYearRow(
   row: FiveYearRow,
   filing: RuleContext,
   facts: SalaryFacts,
+  answered: IsoDate,
   L: Lang,
 ) {
   const { salary, socCode } = facts.current;
@@ -2025,7 +2069,7 @@ function fiveYearRow(
   if (row === 'A') {
     const earnings = answersOn(
       filing.timeline.skilledWorkerFiveYear,
-      date,
+      answered,
     )?.careEarnings;
     const amount = gbp(cl.values.skilledWorkerCareEarnings.value);
     statuses.push(
@@ -2099,7 +2143,7 @@ export const clSwFiveYear = defineRule(
     const L = textFor(ctx);
     if (!onSkilledWorker(ctx.timeline, ctx.simulationDate))
       return notOnSkilledWorker(L);
-    const { filing, residence } = atFiveYearFiling(ctx);
+    const { filing, residence, answered } = atFiveYearFiling(ctx);
     const date = filing.simulationDate;
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
     if (!residence?.applicationDate) return noFiveYearDate(L);
@@ -2112,10 +2156,12 @@ export const clSwFiveYear = defineRule(
       afterCutoff,
       countedFrom,
       lapsed,
-      late,
+      planned,
       missingCos,
-    } = fiveYearRows(filing, facts);
-    const results = rows.map((row) => fiveYearRow(row, filing, facts, L));
+    } = fiveYearRows(filing, facts, answered);
+    const results = rows.map((row) =>
+      fiveYearRow(row, filing, facts, answered, L),
+    );
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
     const rowsStatus = salaryStatus(results.map((r) => r.status));
     // PD-653: read the other way, the SW 21.2(b) jobs make rows A and B the
@@ -2140,11 +2186,15 @@ export const clSwFiveYear = defineRule(
           `离境超过上限，合格期要从 ${lapsed.from} 重新起算；原许可到 ${lapsed.end} 已经到期，以后的许可都不是 ${cutoff} 前申请的`,
           `absences over the limit restart the qualifying period on ${lapsed.from}. The original permission had expired by then, on ${lapsed.end}, and no later one is applied for before ${cutoff}`,
         )
-      : late &&
+      : planned &&
         L(
-          `${late.restarted ? `离境超过上限，合格期要从 ${late.from} 重新起算，其中` : '合格期内'} ${late.start} 起的许可没有填 CoS（担保证书）签发日；CoS 上的开工日不得晚于申请后 ${CERTIFICATE_START_MONTHS} 个月（SW 5.1(c)），所以不算 ${cutoff} 前申请的`,
-          `${late.restarted ? `absences over the limit restart the qualifying period on ${late.from}, and the permission in it from` : 'the permission in the qualifying period from'} ${late.start} has no CoS (certificate of sponsorship) issue date. The start date on a CoS is no more than ${CERTIFICATE_START_MONTHS} months after the application (SW 5.1(c)), so this permission is not treated as applied for before ${cutoff}`,
+          `${planned.restarted ? `离境超过上限，合格期要从 ${planned.from} 重新起算，其中` : '合格期内'} ${planned.start} 起的许可还没有开始，不算 ${cutoff} 前申请的`,
+          `${planned.restarted ? `absences over the limit restart the qualifying period on ${planned.from}, and the permission in it from` : 'the permission in the qualifying period from'} ${planned.start} has not started yet, so it is not treated as applied for before ${cutoff}`,
         );
+    const late =
+      applicationUnknown && missingCos
+        ? lateStartHint(L, missingCos, cutoff)
+        : undefined;
     return {
       status,
       explanation:
@@ -2163,8 +2213,8 @@ export const clSwFiveYear = defineRule(
           : '') +
         (late
           ? L(
-              `如果这段许可其实是 ${cutoff} 前申请、隔了很久才获批的，请补填它的 CoS 签发日。`,
-              ` If this permission was in fact applied for before ${cutoff} and granted much later, add its CoS issue date.`,
+              `过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${late}`,
+              ` The transitional arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${late}`,
             )
           : '') +
         (mixedOpen
@@ -2211,8 +2261,8 @@ export const clSwFiveYear = defineRule(
         ...(applicationUnknown
           ? [
               L(
-                `合格期内是否有许可是在 ${cutoff} 之前申请获批的，无法由许可起始日与 CoS 签发日确定（SW 21.2(a)）。${missingCos ? `可补填 ${missingCos.validFrom} 起那段许可的 CoS 签发日：不早于 ${cutoff} 签发的，就不是那之前申请的（SW 1.2(d)）。` : ''}`,
-                `Whether the period includes a grant applied for before ${cutoff} cannot be established from the permission start and CoS dates (SW 21.2(a)).${missingCos ? ` You can add the CoS issue date for the permission from ${missingCos.validFrom}: if it was issued on or after ${cutoff}, the application was not made before then (SW 1.2(d)).` : ''}`,
+                `合格期内是否有许可是在 ${cutoff} 之前申请获批的，无法由许可起始日与 CoS 签发日确定（SW 21.2(a)）。${missingCos && !late ? `可补填 ${missingCos.validFrom} 起那段许可的 CoS 签发日：不早于 ${cutoff} 签发的，就不是那之前申请的（SW 1.2(d)）。` : ''}`,
+                `Whether the period includes a grant applied for before ${cutoff} cannot be established from the permission start and CoS dates (SW 21.2(a)).${missingCos && !late ? ` You can add the CoS issue date for the permission from ${missingCos.validFrom}: if it was issued on or after ${cutoff}, the application was not made before then (SW 1.2(d)).` : ''}`,
               ),
             ]
           : []),

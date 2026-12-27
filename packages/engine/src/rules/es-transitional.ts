@@ -13,7 +13,7 @@ import type { Lang } from '../rule';
 import {
   appliedBeforeAnswer,
   appliedForBefore,
-  CERTIFICATE_START_MONTHS,
+  lateStartHint,
   openGrants,
 } from './current-law/skilled-worker';
 import { gbp } from './es-contribution';
@@ -28,6 +28,8 @@ const HC791_SW_21_2: SourceRef = {
   srcId: 'SRC-814',
   locator: 'APP SW11, SW 21.2, p16',
 };
+/** What `lateStartHint` rests on. */
+const SW_5_1: SourceRef = { srcId: 'SRC-004', locator: 'SW 5.1(c)' };
 
 const inList = (list: { socCode: string }[], soc: string | undefined) =>
   soc !== undefined && list.some((o) => o.socCode === soc);
@@ -88,9 +90,9 @@ function qualifyingPeriod(
 /**
  * SW 21.2(a): does the qualifying `period` include a grant applied for before
  * the cut-off? As CL-SW-FIVE-YEAR (review215-2 risk 4), from the dates of each
- * grant. `earliest` is the first grant in the period, `late` whether it
- * starts too late (SRC-004 SW 5.1(c)), and `missingCos` the first undecided
- * grant without a CoS date.
+ * grant, the questionnaire's answer, or that no other grant has started yet.
+ * `earliest` is the first grant in the period, `planned` whether it is still
+ * to start, and `missingCos` the first undecided grant without a CoS date.
  */
 function appliedBeforeCutoff(
   timeline: PersonTimeline,
@@ -99,25 +101,29 @@ function appliedBeforeCutoff(
   date: string,
 ) {
   const known = period.some((e) => appliedForBefore(timeline, e, cutoff));
-  const { undecided, late } = openGrants(timeline, period, cutoff);
+  const { open, planned, undecided, missingCos } = openGrants(
+    timeline,
+    period,
+    cutoff,
+  );
   const earliest = period[0];
   const cos = earliest.sponsorshipCertificateDate;
   // Where the dates leave it open, the questionnaire's answer for the same
   // filing and the same grants (review221-5 problem).
   const answer =
-    !known && undecided.length
+    !known && open.length
       ? appliedBeforeAnswer(timeline, date, period)
       : undefined;
   return {
-    applied: known || (undecided.length ? answer : false),
+    applied: known || (answer ?? (undecided.length ? undefined : false)),
     answered: answer !== undefined,
     earliest,
     from,
     windowed,
     cos: cos !== undefined && cos >= cutoff ? cos : undefined,
-    late: late.includes(earliest),
+    planned: planned.includes(earliest),
     previous: episodeOn(timeline, addDays(earliest.validFrom, -1))?.validFrom,
-    missingCos: undecided.find((e) => !e.sponsorshipCertificateDate),
+    missingCos,
   };
 }
 
@@ -205,7 +211,7 @@ function appliedFailure(
   {
     earliest,
     cos,
-    late,
+    planned,
     previous,
     answered,
   }: ReturnType<typeof appliedBeforeCutoff>,
@@ -227,10 +233,10 @@ function appliedFailure(
             `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），${verdict}（SRC-814 SW 21.2(a)）。`,
             `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); ${verdict} (SRC-814 SW 21.2(a)).`,
           )
-        : late
+        : planned
           ? L(
-              `${scope}自 ${start} 起，没有填 CoS（担保证书）签发日；CoS 上的开工日不得晚于申请后 ${CERTIFICATE_START_MONTHS} 个月（SRC-004 SW 5.1(c)），所以不算截止点 ${cutoff} 前申请的，${verdict}（SRC-814 SW 21.2(a)）。如果这段许可其实是截止点前申请、隔了很久才获批的，请补填它的 CoS 签发日。`,
-              `${scope} starts on ${start}, with no CoS (certificate of sponsorship) issue date given. The start date on a CoS is no more than ${CERTIFICATE_START_MONTHS} months after the application (SRC-004 SW 5.1(c)), so this permission is not treated as applied for before the ${cutoff} cut-off; ${verdict} (SRC-814 SW 21.2(a)). If it was in fact applied for before the cut-off and granted much later, add its CoS issue date.`,
+              `${scope}自 ${start} 起，还没有开始，不算截止点 ${cutoff} 前申请的，${verdict}（SRC-814 SW 21.2(a)）。`,
+              `${scope} starts on ${start} and has not started yet, so it is not treated as applied for before the ${cutoff} cut-off; ${verdict} (SRC-814 SW 21.2(a)).`,
             )
           : L(
               `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
@@ -239,7 +245,6 @@ function appliedFailure(
     sources: [
       { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
       ...(cos ? [{ srcId: 'SRC-004', locator: 'SW 1.2(d)' }] : []),
-      ...(late ? [{ srcId: 'SRC-004', locator: 'SW 5.1(c)' }] : []),
       HC791_SW_21_2,
     ],
   };
@@ -373,6 +378,7 @@ export const esTransitionalCareWorker = defineRule(
           ...appliedFailure(L, facts, scope, cutoff, true),
           assumptions,
         };
+      const late = missingCos && lateStartHint(L, missingCos, cutoff);
       return {
         status: 'UNKNOWN',
         explanation:
@@ -380,8 +386,11 @@ export const esTransitionalCareWorker = defineRule(
             `${scope}自 ${start} 起，位于截止点 ${cutoff} 当日或之后。HC 791 的 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
             `${scope} starts on ${start}, on or after the ${cutoff} cut-off. HC 791 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
           ) +
-          cosHint(L, missingCos) +
+          (late ?? cosHint(L, missingCos)) +
           socHint(L, true, period.missing),
+        ...(late && {
+          sources: [...esTransitionalCareWorker.meta.sources, SW_5_1],
+        }),
         assumptions,
       };
     }
@@ -652,6 +661,7 @@ export const esTransitionalHealthEducation = defineRule(
         ],
       };
     }
+    const late = missingCos && lateStartHint(L, missingCos, cutoff);
     return {
       status: 'UNKNOWN',
       explanation:
@@ -665,8 +675,11 @@ export const esTransitionalHealthEducation = defineRule(
               `Table 3a 职业的连续 Skilled Worker 许可自 ${inJob} 起，位于截止点 ${cutoff} 当日或之后。HC 791 的 SW 21.2(a) 以截止前递交的申请为准，仅凭许可起始日无法确定申请是否早于截止点。`,
               `Continuous Skilled Worker permission in Table 3a jobs starts on ${inJob}, on or after the ${cutoff} cut-off. HC 791 SW 21.2(a) turns on an application made before the cut-off, and the permission start date alone cannot show whether it was.`,
             )) +
-        cosHint(L, missingCos) +
+        (late ?? cosHint(L, missingCos)) +
         socHint(L, false, period.missing),
+      ...(late && {
+        sources: [...esTransitionalHealthEducation.meta.sources, SW_5_1],
+      }),
       assumptions,
     };
   },
