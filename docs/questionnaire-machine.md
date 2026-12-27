@@ -889,7 +889,7 @@ App 三个模板建议的范围：
 
 检查项的 `kind` 同网页：`US-TIME-*` 为 `time`，费用为 `budget`，办理提示为 `information`，其余为 `requirement`。路径状态合并了递交与核准两个阶段（`pathwayOutcome`），核准阶段的情况写在 `summary`。没有短路，`resultNotes` 为空。
 
-办理提示不参与判断：N-400 表格版次（`US-N400-EDITION`）、医学残障考试例外（`US-C05-N648`）、登记携证、地址申报与换卡（`US-C18-REGISTRATION`、`US-C19-*`），以及领馆程序（`admission.process` 为 `consular`）的面谈地点与安排进度（`US-NVC-INTERVIEW`）、75 国暂停签发移民签证已不再有效（`US-ISSUANCE-PAUSE`）和正式申请时的本国居住要求（`US-HOME-RESIDENCE-212E-APPLICATION`）。`US-NVC-INTERVIEW` 与 `US-ISSUANCE-PAUSE` 状态恒为 `MET`，另带 `pendingDetails`（PD-730、PD-731），说明里写明哪一点还没有定；路径的 `pendingDetails` 因此也列出这两项。
+办理提示不参与判断：N-400 表格版次（`US-N400-EDITION`）、医学残障考试例外（`US-C05-N648`）、登记携证、地址申报与换卡（`US-C18-REGISTRATION`、`US-C19-*`），以及领馆程序（`admission.process` 为 `consular`）的面谈地点与安排进度（`US-NVC-INTERVIEW`）、75 国暂停签发移民签证已不再有效（`US-ISSUANCE-PAUSE`）和正式申请时的本国居住要求（`US-HOME-RESIDENCE-212E-APPLICATION`）。`US-NVC-INTERVIEW` 与 `US-ISSUANCE-PAUSE` 状态恒为 `MET`，另带 `pendingDetails`（PD-730、PD-731），说明里写明哪一点要看领馆网站或向领馆确认；路径的 `pendingDetails` 因此也列出这两项。
 
 | 路径 | 日期 | 类型 | 回写 |
 |---|---|---|---|
@@ -971,6 +971,11 @@ App 三个模板建议的范围：
 - 题目 ID 与网页元素 ID、校验错误键相同：`pt-` 加答案路径，如 `pt-permits-0-kind`、`pt-renewal-processedBetweenCards`、`pt-residence-criminalSentence-convictions-0-date`。选路径的复选框在网页上是 `pt-target-<目标>`。
 - `boolean`、`choice` 都带 `blankLabel`：必填 `pt.form.choose`，选填 `pt.form.unknown`。选填的多选题（收入来源）的 `hint` 是 `pt.form.multiHint`，一项不选即未答，没有"确认没有"。
 - 百分比（基金投向葡萄牙公司的比例）是 `number`，`value` 与 `set` 用百分数（60），`max: 100`，草稿里存小数（0.6）。
+- 获得保护的日期 `pt-longTerm-protectionGrantedOn`（`date`，选填；答案在 `longTerm.protectionGrantedOn`，标题 `pt.field.protectionGrantedOn`，提示 `pt.hint.protectionGrantedOn`）在第 4 步，排在 `pt-longTerm-protectionContinuityVerified` 后面，平时不问。
+  - 首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算），按许可算可能更早。
+  - 日期不能晚于评估日期（`pt.error.afterSimulation`），不能早于申请日期（`pt.error.beforeApplication`）。
+  - 隐藏时答案留在草稿里，不进评估，也不影响结果。换一个评估日期再评估时（如网页的"假如"），`longTerm` 要从原草稿取，不要从略去隐藏答案以后的草稿取：那一天可能要用到隐藏的答案。
+  - 以前存的草稿没有这一题，照常打开，按没答处理。
 - 担保人是否为难民一题（`pt-renewal-familyRefugeeSponsor`、`pt-investment-familyRefugeeSponsor`）按参考日期作答：写成 `{ recognised, assessedOn }`，参考日期变了就回到未答，`hint` 写明参考日期。
 - 编辑：清空即去掉键，评估日期清空存 `''`；组清空后去掉整组；删掉列表最后一行回到未答；`confirmNone` 写空数组；同一条记录里依赖被改答案的题随之清掉，随手续、日期或目标隐藏的答案保留。`switchGroup` 不改草稿（没有可不适用的组）。
 
@@ -998,7 +1003,12 @@ App 三个模板建议的范围：
     - 无国籍人不顺延：Lei 37/81 art. 6(3) 要求的条件不含第 1 款 a 项（成年）。
   - **入籍有离境记录时**（PD-144）照样给，说明写"国籍法没有规定离境怎么算，以登记机关认定为准"；路径状态仍是待确认。按居留许可年限已满的不给日期，`timeStatus` 是 `UNKNOWN`。
   - 伴侣入籍只有登记、对方国籍等关系条件都答了符合、只差年限时才给日期。伴侣、蓝卡与国际保护依据的年限由答案直接算，已满年限时不给 `timeStatus`。
-  - 国际保护依据从获得保护的那次申请之日起算。这段居留被离境打断的（单次满 6 个月，或合计超过 10 个月），改按录入的居留许可与普通依据同样计算，日期和 `timeStatus` 都给。获得保护以前的等候时间算不算没有写（PD-726），可能的较早日期只写进 `PT-C01` 的说明。没有录入许可或许可不够的，`PT-C01` 为 `UNKNOWN`、不给日期，说明写要补填哪天以后的许可。
+  - 国际保护依据有两种算法，取较早满足的（PD-726）：
+    - 从获得保护的那次申请之日起满 5 年，要没有被离境打断（单次满 6 个月，或合计超过 10 个月），并且居留连续性已核实。
+    - 与普通依据一样，递交前 5 年按居留许可一直合法居留。算确定时间的许可只有两类：申请保护以前就开始的，连同在它到期当天或次日开始的续期；获得保护当天或以后开始的。从申请保护到后一类的第一张许可生效是等候时间，算不算没有写，等候期间开始的许可也不当作确定，算进去的日子只写进 `PT-C01` 的说明。
+    - 没答获得保护的日期（`pt-longTerm-protectionGrantedOn`），或者获得保护当天或以后开始的许可一张都没录入，又没有别的确定日期的，`PT-C01` 为 `UNKNOWN`、不给日期，说明第一句写要补什么。还要算进两张卡之间的空档才够、而那段续期（`pt-renewal-processedBetweenCards`）没答的，一并请人补答。
+    - 已有确定日期的，说明里的"请……，日期可能会提前"只在补答以后确定日期真能提前时才写。
+    - 从申请日起算确定能满足的，状态不因可能更早而变成待确认，更早的可能只写进说明。只用到这种算法的，已满年限时不给 `timeStatus`；用到居留许可的与普通依据一样给。
   - 不给的：已有在审的入籍申请（`pendingApplication`）；欧盟、欧洲经济区与瑞士国民的入籍（按自由流动登记的居留没有计入，PD-140；原因写在 `PT-A02` 说明的开头），永居、长居与黄金签证对他们不适用。
 - **续期窗口**：到期前 90 天至 30 天，不早于这张卡的生效日。已在期限内递交（窗口两端之间、不晚于评估日的递交日、回执或缴费凭证任一有了）、期限已过、许可已被注销、投资没有维持（`PT-D07` 为 `NOT_MET`）、卡的有效期只有 30 天或更短（没有一天可以按时递交），或卡上没有到期日（填到评估日 20 年以后的按没有算）时不给。
   - 黄金签证的最低停留（`PT-D07-STAY`，DR 84/2007 art. 65-C，SRC-124）：许可到期时已经结束的停留期没住满的，不满足，不给窗口。续期时还没结束的一期，条例没有写要不要先住满（PD-148）：窗口开始时（评估日更晚的按评估日，已递交的按递交日）还没住满的为 `UNKNOWN`，说明写还差几天、哪天住满、怎样更稳妥；窗口照给，最早一端不推后。按录入的出境到结束都住不满的一期，此后续期无望：各项年限只推算到它结束时那张卡到期。

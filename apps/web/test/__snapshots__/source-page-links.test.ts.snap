@@ -4104,6 +4104,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-123 art. 131 n.º 1 e) (p103) → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=103",
   "SRC-123 art. 131(4)–(5), p103 → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=103",
   "SRC-123 art. 3 n.º 1 d) (p27) → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=27",
+  "SRC-123 art. 3 n.º 1 v) (p29) → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=29",
   "SRC-123 art. 74 n.º 1 (p65) → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=65",
   "SRC-123 art. 76 n.º 1–2 (p65) → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=65",
   "SRC-123 art. 77(1)(f), p66 → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=66",
@@ -4155,7 +4156,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-126 Estatuto de residente de longa duração (art. 125.º) → https://aima.gov.pt/pt/viver/aquisicao-do-estatuto-de-residente-de-longa-duracao-erld-art-125-o",
   "SRC-126 Perguntas frequentes ARI, n.º 24 → https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari",
   "SRC-126 Reagrupamento Familiar · fora/em Território Nacional → https://aima.gov.pt/pt/viver/autorizacao-de-residencia-para-investimento-art-90-o-a",
-  "SRC-127 Regulamentação complementar → https://justica.gov.pt/Noticias/Lei-da-Nacionalidade-novas-regras-entram-em-vigor-a-19-de-maio",
+  "SRC-470 RNP art. 14(4), p32 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=32",
   "SRC-470 RNP art. 25(2)(a), (c)–(f), pp40–41 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=40",
   "SRC-470 RNP art. 25(2), (5)–(9) → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf",
   "SRC-470 RNP art. 27(2)(b), p42 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=42",
@@ -4163,7 +4164,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-470 art. 25(9), p41 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=41",
   "SRC-470 art. 32(3), p45 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=45",
   "SRC-470 art. 56 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf",
-  "SRC-470 arts. 14, 44 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf",
+  "SRC-470 arts. 14(3)–(4), 37(1), 44, 50(1), 57(3)–(4), pp32, 47, 52–53, 55 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf#page=32",
   "SRC-470 arts. 18–19, 25, 27, 37, 44 → https://files.diariodarepublica.pt/1s/2022/03/05500/0000200059.pdf",
   "SRC-471 DR 1/2024 art. 5(5)–(8) → https://files.diariodarepublica.pt/1s/2024/01/01200/0000600050.pdf",
   "SRC-471 DR 84/2007 art. 63 n.º 15 (p23) → https://files.diariodarepublica.pt/1s/2024/01/01200/0000600050.pdf#page=23",
@@ -4234,9 +4235,6 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-481 FAQ 26–29 → https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari",
   "SRC-481 FAQ 28–29 → https://aima.gov.pt/pt/a-aima/perguntas-frequentes-faqs/autorizacao-de-residencia-para-investimento-ari",
   "SRC-482 Detalhes do Exame, price observed 2026-12-21 → https://caple.letras.ulisboa.pt/exame/2/ciple",
-  "SRC-483 Documentos necessários · registo criminal a partir dos 16 anos → https://justica.gov.pt/Como-obter-nacionalidade-portuguesa/E-casado-ou-vive-em-uniao-de-facto-com-um-portugues-ha-mais-de-3-anos",
-  "SRC-483 Documentos necessários · união de facto → https://justica.gov.pt/Como-obter-nacionalidade-portuguesa/E-casado-ou-vive-em-uniao-de-facto-com-um-portugues-ha-mais-de-3-anos",
-  "SRC-483 Documentos necessários → https://justica.gov.pt/Como-obter-nacionalidade-portuguesa/E-casado-ou-vive-em-uniao-de-facto-com-um-portugues-ha-mais-de-3-anos",
   "SRC-484 Quem pode requerer / Documentos necessários → https://aima.gov.pt/pt/nacionais-ue-e-familiares/familiares-de-nacionais-ue/cartao-de-residencia-permanente-para-familiares-de-nacionais-da-ue",
   "SRC-484 Quem pode requerer → https://aima.gov.pt/pt/nacionais-ue-e-familiares/nacionais-ue/certificado-de-residencia-permanente-para-nacionais-ue",
   "SRC-485 DL 41/2023 art. 25 → https://files.diariodarepublica.pt/gratuitos/1s/2023/06/10700.pdf",
@@ -4258,6 +4256,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-546 DL 85-B/2025 art. 2(1), p2 → https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf#page=2",
   "SRC-546 DL 85-B/2025 arts. 2(1)–(2), 3, p2 → https://files.diariodarepublica.pt/1s/2025/06/12301/0000700008.pdf#page=2",
   "SRC-688 Lei 18/2022, annex: Lei 23/2007 art. 98(3), p79; art. 101(2), p81 → https://files.diariodarepublica.pt/1s/2022/08/16400/0000200137.pdf#page=79",
+  "SRC-730 Q11, p9 → https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf#page=9",
   "SRC-820 DL 234/2026 arts. 10–12, pp34–35 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=34",
   "SRC-820 RNP art. 14(1)–(2), p4 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=4",
   "SRC-820 RNP art. 14(5), p5 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=5",
@@ -4270,7 +4269,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-820 RNP art. 25-C, pp25–26 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=25",
   "SRC-820 RNP art. 32(4), p15 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=15",
   "SRC-820 RNP art. 40-B, pp27–28 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=27",
-  "SRC-820 RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=5",
+  "SRC-820 RNP arts. 14(4)–(6), 32(4), 37(1), 41(1), 42-A, 57(3)–(4), pp4–5, 15, 17–18, 21–22, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=4",
   "SRC-820 RNP arts. 14, 25, 25-A, 25-B, 25-C, 56, pp4–5, 10–12, 20–21, 24–26 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=4",
   "SRC-820 RNP arts. 19(2), 25(15), 27(2)–(3), 27-A(1), 37(1), (9), 42-A, pp7, 12–13, 17, 26, 29–30 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=7",
   "SRC-820 RNP arts. 20-A(3)(f), 27(2)(b), pp8, 12 → https://files.diariodarepublica.pt/1s/2026/12/24400/0008900123.pdf#page=8",
@@ -4287,6 +4286,7 @@ exports[`baseline pt / source link targets 1`] = `
   "SRC-858 Pedidos exclusivamente online, sem apresentação presencial → https://aima.gov.pt/pt/noticias/aima-disponibiliza-novo-servico-exclusivamente-online-para-pedidos-de-certidao-de-contagem-do-tempo-de-residencia",
   "SRC-858 certidao.aima.gov.pt → https://certidao.aima.gov.pt/",
   "SRC-859 Requisitos para pedir a nacionalidade → https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa",
+  "SRC-860 Código Penal art. 19 → https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis",
 ]
 `;
 
@@ -4985,6 +4985,9 @@ exports[`baseline us / source link targets 1`] = `
   "SRC-836 Executive Order 14442 §§3–4; 91 FR 82959–82960 (PDF pp1–2) → https://www.govinfo.gov/content/pkg/FR-2026-12-15/pdf/2026-25588.pdf#page=1",
   "SRC-837 PA-2026-19 p7, 1 USCIS-PM A.10(D); pp4–6, A.10(A)–(C) → https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf#page=7",
   "SRC-838 PA-2026-18 pp1–3, SIJ-based adjustment → https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261120-SIJAdjustment.pdf#page=1",
+  "SRC-865 DOS Immigrant Visa Processing Updates for Nationalities at High Risk of U.S. Public Benefits Reliance, paragraphs 1–3 → https://travel.state.gov/en/newsroom/visas/2026/immigrant-visa-processing-updates-for-nationalities-at-high-risk-of-public-benefits-usage.html",
+  "SRC-866 DOS Adjudicating Immigrant Visa (IV) Applicants in Their Country of Residence, points 1–2, Existing Appointments, Exceptions and last paragraph → https://travel.state.gov/en/newsroom/visas/2026/adjudicating-immigrant-visa--iv--applicants-in-their-country-of-.html",
+  "SRC-867 DOS IV Scheduling Status Tool, introduction; How to use and interpret the IV Tool; Visa interview locations: embassies and consulates → https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/iv-wait-times.html",
 ]
 `;
 

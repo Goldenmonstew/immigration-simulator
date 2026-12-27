@@ -114,12 +114,11 @@ export interface PtRequest {
    */
   adultOn?: IsoDate;
   /**
-   * Set by the calculator: the day of the application that led to
-   * international protection, once an absence has interrupted the residence
-   * counted from it. For EU long-term resident status the days since may
-   * count without a permit entered for them (PD-726).
+   * Set by the calculator, for EU long-term resident status: the application
+   * that led to international protection, and the day it was granted. Whether
+   * the wait for it counts is not settled (PD-726).
    */
-  protectionFrom?: IsoDate;
+  protection?: { appliedOn: IsoDate; grantedOn?: IsoDate };
   /**
    * Set by the calculator: why the golden visa held cannot be renewed as
    * things stand.
@@ -154,6 +153,31 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
    * day, unless it is this one with that day for its date.
    */
   onceAdult?: PtPathway;
+  /**
+   * For EU long-term resident status on international protection: what the
+   * explanation takes from here (protectionTime in portugal-full-residence).
+   */
+  protection?: {
+    /**
+     * The possible date counts the wait for protection, up to its first
+     * permit, and what `also` names.
+     */
+    wait?: {
+      until?: IsoDate;
+      also: string;
+      /**
+       * Without `until`: works out the certain date for the best answer to
+       * what is missing, the day of the grant or else the permits since.
+       */
+      sureAtBest: () => IsoDate | undefined;
+      /** Whether a question on the renewal of a card is unanswered. */
+      asksRenewal: boolean;
+    };
+    /** What the sure date waits for besides the permits. */
+    why: string;
+    /** What the trips entered for later will interrupt. */
+    planned: string;
+  };
   /** The days a golden visa can still be renewed on, the last one included. */
   renewalWindow?: { from: IsoDate; to: IsoDate };
 }
@@ -350,9 +374,9 @@ export function evaluatePortugal(
       .sort()[0];
     return permit.to ?? (next ? addDays(next, -1) : end);
   };
-  const holding = (kinds: PtPermitKind[]) =>
+  const holding = (kinds: PtPermitKind[], of = permits) =>
     daysOf(
-      permits
+      of
         .filter((p) => kinds.includes(p.kind))
         .map((p) => ({ from: toDay(p.from), to: toDay(lastDay(p)) })),
     );
@@ -1679,19 +1703,51 @@ export function evaluatePortugal(
           return undefined;
         };
       };
-      const full = holding(FULL);
-      const study = holding(['study']);
-      const sureFrom = halfCredit(full, study);
-      // Days without a permit, on which the application still may count.
-      const sinceProtection = daysOf(
-        req.protectionFrom
-          ? [{ from: toDay(req.protectionFrom), to: finalDay }]
+      const titles = permits
+        .filter((p) => TITLES.includes(p.kind))
+        .sort((x, y) => (x.from < y.from ? -1 : 1));
+      // The wait for protection may count, and so may a permit begun in it
+      // (PD-726). It lasts from the application to the first permit begun once
+      // protection is granted; without the day of the grant, its end is not
+      // known. What counts for certain are the permits begun since the grant,
+      // and those from before the application with any that begins as one of
+      // them ends, on its last day or the next.
+      const { protection } = req;
+      const grantedOn = protection?.grantedOn;
+      const settled =
+        grantedOn &&
+        titles.find((p) => !p.assumed && p.from >= grantedOn)?.from;
+      const certain = titles.reduce<PtPermit[]>(
+        (held, p) =>
+          !protection ||
+          p.from < protection.appliedOn ||
+          (settled && p.from >= settled) ||
+          held
+            .map(lastDay)
+            .some((last) => p.from === last || p.from === addDays(last, 1))
+            ? [...held, p]
+            : held,
+        [],
+      );
+      const full = holding(FULL, certain);
+      const study = holding(['study'], certain);
+      const waiting = daysOf(
+        protection
+          ? [
+              {
+                from: toDay(protection.appliedOn),
+                to: settled ? toDay(settled) - 1 : finalDay,
+              },
+            ]
           : [],
-      ).except(titled);
+      )
+        .except(holding(TITLES, certain))
+        .or(holding(FULL).except(full));
+      const sureFrom = halfCredit(full, study);
       // The time after a temporary card expires is uncertain (PD-145); after
       // a study card it counts at half, as the card did.
       const maybeFrom = halfCredit(
-        full.or(grace, sinceProtection),
+        full.or(grace, waiting),
         study.or(studyGrace),
       );
       const single = v.longTermSingleAbsenceMonths.value;
@@ -1719,7 +1775,7 @@ export function evaluatePortugal(
         const holds = full.at(d);
         const sureStart = holds && sureFrom(to, need);
         const maybeStart =
-          holds || graceToApply.at(d) || sinceProtection.at(d)
+          holds || graceToApply.at(d) || waiting.at(d)
             ? maybeFrom(to, need)
             : undefined;
         const over = (start?: number) =>
@@ -1749,8 +1805,7 @@ export function evaluatePortugal(
       let possibleDay: number | undefined;
       // However its days count, the years take no less from the start of a
       // stretch. After that, a day at a time until the absences allow it.
-      for (const { from, to } of full.or(study, lapsed, sinceProtection)
-        .stretches)
+      for (const { from, to } of full.or(study, lapsed, waiting).stretches)
         for (
           let d = Math.max(simDay, yearsFrom(from, years));
           d <= to && !earliestDay;
@@ -1773,14 +1828,67 @@ export function evaluatePortugal(
         possibleDay && open?.maybe && judge(open.sure) === 'no'
           ? groundsIn(open.maybe.start, possibleDay)
           : [];
-      // Or it takes days since the application for protection that no permit
-      // entered covers.
-      const unshown =
-        !!possibleDay &&
-        !!open?.maybe &&
-        sinceProtection.except(lapsed).count(open.maybe.start, possibleDay) > 0
-          ? fromDay(open.maybe.start)
+      // Or the wait for protection, with what else that day takes.
+      const wait = (() => {
+        const start = open?.maybe?.start;
+        if (
+          !protection ||
+          !possibleDay ||
+          !start ||
+          !waiting.count(start, possibleDay)
+        )
+          return undefined;
+        const pds = lapsed.except(waiting).count(start, possibleDay)
+          ? [...new Set(grounds.map((ground) => accepted[ground].pending))]
+          : [];
+        const bestAnswer: Partial<PtRequest> = grantedOn
+          ? {
+              permits: [...req.permits, { kind: 'temporary', from: grantedOn }],
+            }
+          : { protection: { ...protection, grantedOn: protection.appliedOn } };
+        return {
+          until: settled || undefined,
+          sureAtBest: () => {
+            const best = evaluatePortugal(
+              { ...req, ...bestAnswer },
+              renewing,
+              asked,
+            ).pathways.find(({ id }) => id === 'PT-EU-LONG-TERM')!;
+            return best.earliestDate ?? best.sureDate;
+          },
+          asksRenewal: asked.length > 0,
+          also:
+            (pds.length
+              ? L(
+                  `，居留卡到期后的时间也算（${pds.join('、')}）`,
+                  `, and time after a card ended does too (${pds.join(', ')})`,
+                )
+              : '') +
+            (judge(open?.maybe) === 'maybe'
+              ? L(
+                  `，出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径算（PD-147）`,
+                  `, and the ${v.longTermTotalAbsenceMonths.value} months of absence are read generously (PD-147)`,
+                )
+              : ''),
+        };
+      })();
+      // What the sure date waits for once the permits are there. Told of
+      // protection, whose residence the absences interrupted.
+      const dayBefore =
+        protection && earliestDay && earliestDay > simDay
+          ? facts(earliestDay - 1).sure
           : undefined;
+      const why = !dayBefore
+        ? ''
+        : dayBefore.long
+          ? L(
+              `，那时计入的期间里才不再有单次满 ${single} 个月的离境`,
+              `, when no absence of ${single} months or more is left in the period counted`,
+            )
+          : L(
+              `，那时计入的期间里离境合计才降回 ${v.longTermTotalAbsenceMonths.value} 个月以内`,
+              `, when the absences in the period counted are back within ${v.longTermTotalAbsenceMonths.value} months in all`,
+            );
       const f = facts(simDay);
       const shown =
         f.sure ?? f.maybe ?? absences(yearsBefore(simDay, years), simDay - 1);
@@ -1793,19 +1901,15 @@ export function evaluatePortugal(
             )
           : earliest
             ? L(
-                `满足欧盟长期居民时间条件的最早递交日是 ${earliest}。`,
-                `The earliest application date that meets the time requirements for EU long-term resident status is ${earliest}.`,
+                `满足欧盟长期居民时间条件的最早递交日是 ${earliest}${why}。`,
+                `The earliest application date that meets the time requirements for EU long-term resident status is ${earliest}${why}.`,
               )
             : L(
                 `按现有记录，${HORIZON_YEARS} 年内达不到欧盟长期居民的时间条件。`,
                 `With your record you will not meet the time requirements for EU long-term resident status within ${HORIZON_YEARS} years.`,
               );
-      const resident = unshown
-        ? L(
-            `${earliest ? `按录入的居留许可，最早 ${earliest} 满足欧盟长期居民的时间条件。` : '录入的居留许可不够，算不出满足欧盟长期居民时间条件的日期。'}如果从 ${unshown} 起一直合法居留，${possible === sim ? '模拟日就已经满足' : `最早可能是 ${possible}`}。请把从 ${unshown} 起持有的居留许可都填进居留记录，获得保护后发的按临时居留许可填，${earliest ? '日期可能会提前' : '填全就能算出确定的日期'}。获得保护以前的等候时间算不算，法律没有写（PD-726），等候期间发的 autorização de residência provisória 不要填。`,
-            `${earliest ? `On the residence permits you entered, the earliest application date that meets the time requirements for EU long-term resident status is ${earliest}.` : 'The residence permits you entered are not enough to work out a date that meets the time requirements for EU long-term resident status.'} If you have resided lawfully throughout since ${unshown}, ${possible === sim ? 'you already meet them on the simulation date' : `it could be as early as ${possible}`}. Enter every residence permit you have held since ${unshown} in your residence record, those issued after protection was granted as temporary residence permits${earliest ? '; the date may then come earlier' : ', and the date can be worked out for certain'}. The law does not say whether the wait before protection was granted counts (PD-726), so leave out the autorização de residência provisória issued during it.`,
-          )
-        : open && grounds.length
+      const resident =
+        open && grounds.length
           ? lapseSummary(
               L(
                 '满足欧盟长期居民的时间条件',
@@ -1854,6 +1958,7 @@ export function evaluatePortugal(
         possibleDate: possible,
         sureDate: status === 'UNKNOWN' ? earliest : undefined,
         summary: sentences(resident, planned),
+        ...(protection && { protection: { wait, why, planned } }),
         checks: [
           {
             text: L(
@@ -1954,7 +2059,7 @@ export function evaluatePortugal(
           'PD-145',
           'PD-147',
           ...(grounds.includes('renewal') ? ['PD-433'] : []),
-          ...(unshown ? ['PD-726'] : []),
+          ...(wait ? ['PD-726'] : []),
         ],
       });
     }

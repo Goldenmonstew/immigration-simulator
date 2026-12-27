@@ -449,6 +449,9 @@ describe('review92-1', () => {
     });
     const protection = {
       residence,
+      // Held since the grant only: one from before the application could
+      // complete five years sooner.
+      permits: [{ kind: 'temporary' as const, from: '2022-06-01' }],
       longTerm: {
         ...longTerm,
         basis: 'international-protection' as const,
@@ -1781,7 +1784,8 @@ describe('C · EU long-term residence', () => {
       protectionContinuityVerified: true,
       protectionWithdrawal: 'clear' as const,
     };
-    const request = { residence, longTerm: evidence };
+    const permits = [{ kind: 'temporary' as const, from: '2022-06-01' }];
+    const request = { residence, permits, longTerm: evidence };
     statuses(C, request, { C01: 'MET', C02: 'MET', 'C09-FEE': 'MET' });
     expect(condition(C, 'C09-FEE', request).explanation).toContain('exempt');
     statuses(

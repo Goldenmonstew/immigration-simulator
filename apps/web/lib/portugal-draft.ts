@@ -436,6 +436,12 @@ function checkFields(
           errors[id] = 'pt.error.date';
         else if (field.filed && asOf && value > asOf)
           errors[id] = 'pt.error.afterSimulation';
+        else if (
+          submitting &&
+          field.after &&
+          value < String(record[field.after] ?? '')
+        )
+          errors[id] = 'pt.error.beforeApplication';
         break;
       default:
         if (
