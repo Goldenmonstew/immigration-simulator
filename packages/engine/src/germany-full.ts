@@ -619,6 +619,25 @@ export function germanyDocumentPermits(req: DeFullRequest) {
 export const germanyPermitToRenew = (req: DeFullRequest) =>
   dePermitToRenew(germanyDocumentPermits(req) ?? [], req.simulationDate);
 
+/**
+ * The same where no timeline was needed or could be drawn. Whether a trip has
+ * ended the permit does not depend on the first arrival, which the routes
+ * without a timeline leave optional.
+ */
+function untimedCard(req: DeFullRequest) {
+  const { permits = [], trips = [] } = req;
+  const [firstEntry] = permits.map((p) => p.from).sort();
+  if (!firstEntry) return undefined;
+  return evaluateGermanyTimeline({
+    ...req,
+    firstEntry,
+    permits,
+    trips,
+    settlementRoute: 'general',
+    naturalisationRoute: 'general',
+  }).renewedCard;
+}
+
 export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
   const { req, reviews } = matchDocuments(input);
   const L = textFor(req);
@@ -805,6 +824,11 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
       };
     },
   );
+  // Some routes have no condition on the permit held.
+  const relyOnPermit = pathways.some(
+    ({ id, checks }) =>
+      id === 'DE-R00' || checks.some((c) => c.id === 'DE-C63-current'),
+  );
   return {
     policyAsOf: policy.asOf,
     columns: [
@@ -814,7 +838,10 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
         pathways,
       },
     ],
-    // Those the pathways above were timed on.
-    ...renewedCards([...timelines.values()].map((time) => time.renewedCard)),
+    ...renewedCards(
+      timelines.size
+        ? [...timelines.values()].map((time) => time.renewedCard)
+        : [relyOnPermit ? untimedCard(req) : undefined],
+    ),
   };
 }

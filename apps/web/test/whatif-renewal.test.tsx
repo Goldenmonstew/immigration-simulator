@@ -669,6 +669,43 @@ test('Germany: the renewed card is confirmed for the compared date, others are o
   expect(statuses(compare(de, reviewed, '2027-03-24').result)).toEqual(['MET']);
 });
 
+test('Germany: a route without a timeline takes the permit as renewed too', () => {
+  // Five years on a permit for subsidiary protection (§ 26 Abs. 4 AufenthG).
+  const draft: GermanyDraft = {
+    ...germany,
+    routes: ['R09'],
+    firstEntry: '2023-09-01',
+    permits: [{ kind: 'subsidiary', from: '2023-09-01', to: '2027-08-31' }],
+    blueCardEmploymentMonths: undefined,
+    germanB1: undefined,
+    mobility: {
+      titles: [
+        {
+          kind: 'subsidiary',
+          from: '2023-09-01',
+          validTo: '2027-08-31',
+          noOtherLossEvent: true,
+          trips: [],
+        },
+      ],
+    },
+  };
+  const held = (result: CountryResult) =>
+    checks(result)
+      .filter(({ id }) =>
+        ['DE-C32-title', 'DE-C32-time', 'DE-C63-current'].includes(id),
+      )
+      .map(({ status }) => status);
+  const page = open(de, draft);
+  page.move('2028-08-31');
+  expect(held(page.compared())).toEqual(['MET', 'NOT_MET', 'MET']);
+  page.move('2028-09-01');
+  expect(page.box()?.checked).toBe(true);
+  expect(held(page.compared())).toEqual(['MET', 'MET', 'MET']);
+  page.tick(false);
+  expect(held(page.compared())).not.toContain('MET');
+});
+
 test('the machines name the same cards for the app', () => {
   const today = simulationDate;
   expect([
