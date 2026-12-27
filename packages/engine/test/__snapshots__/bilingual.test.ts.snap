@@ -20104,7 +20104,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £30,000，达到一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
+          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £30,000，达到一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
           "assumptions": [
             "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
             "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。"
@@ -21042,7 +21042,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             }
           ],
           "status": "FAIL",
-          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £20,000，低于一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
+          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £20,000，低于一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
           "assumptions": [
             "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
             "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。"
