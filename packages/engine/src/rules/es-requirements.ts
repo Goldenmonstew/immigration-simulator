@@ -2,10 +2,12 @@ import {
   breachTypeNames,
   currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
+  settlementEnglishNationalities,
 } from '@uk-immigration/policy-data';
 import { fullYears } from '../dates';
 import { episodeOn } from '../residence';
 import { defineRule, nameIn, textFor } from '../rule';
+import { nationalityEnglishSource } from './current-law/shared';
 import {
   esProtectionRouteOn,
   esRouteOn,
@@ -17,7 +19,12 @@ import {
 } from './es-residence';
 import type { Lang } from '../rule';
 import type { CefrLevel } from '@uk-immigration/policy-data';
-import type { IsoDate, PersonTimeline } from '../types';
+import type {
+  IsoDate,
+  PersonTimeline,
+  RuleContext,
+  RuleResult,
+} from '../types';
 
 // Mandatory requirements that apply to every Earned Settlement pathway
 // (SRC-001 p8–p9, p46 "All mandatory requirements apply to all settlement
@@ -71,6 +78,19 @@ export function meetsCefr(level: CefrLevel, required: string): boolean {
   const order: readonly string[] = CEFR_ORDER;
   return order.indexOf(level) >= order.indexOf(required);
 }
+
+/**
+ * Nationals of these countries meet the English requirement, whatever its
+ * level (SRC-014 EL 4.1, SRC-025 KoLL 2.2(a)(i)).
+ */
+export const nationalityMeetsEnglish = ({ nationality }: PersonTimeline) =>
+  settlementEnglishNationalities.includes(nationality);
+
+export const nationalityProofAssumption = (L: Lang) =>
+  L(
+    '假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。',
+    'Assumes a valid passport, travel document or other proof of nationality accepted under the rules can be provided.',
+  );
 
 export const esHighestTalent = defineRule(
   {
@@ -264,6 +284,60 @@ export const esDebt = defineRule(
 );
 
 /**
+ * English met by nationality. The announced B2 does not mention it; HC 1691
+ * raised the level and left it as it was (SRC-007 p43, APP EL1–EL3), so it is
+ * taken to continue (PD-732).
+ */
+function englishByNationality(ctx: RuleContext, bno: boolean) {
+  const L = textFor(ctx);
+  const { nationality } = ctx.timeline;
+  const b2 = es.values.settlementEnglishLevel.value;
+  const fromMonth = es.values.hongKongBnoEnglishB2FromMonth.value;
+  const rules = [
+    ...(bno ? [{ srcId: 'SRC-020', locator: 'HK 60.2' }] : []),
+    nationalityEnglishSource(ctx),
+  ];
+  const basis = rules.map(({ locator }) => locator).join(L('、', ', '));
+  // Hong Kong BN(O) stays under the current requirement until that month.
+  const announced = !bno
+    ? {
+        source: { srcId: 'SRC-001', locator: 'p21' },
+        text: L(
+          'Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21）',
+          'Earned Settlement sets the level and keeps the existing exemptions (SRC-001 p21)',
+        ),
+      }
+    : ctx.simulationDate >= fromMonth
+      ? {
+          source: { srcId: 'SRC-862', locator: '50352, Answer ¶1–3' },
+          text: L(
+            `内政部预计 ${monthIn(L, fromMonth)}起 BN(O) 定居要 ${b2}、现有豁免保留（SRC-862）`,
+            `The Home Office expects BN(O) settlement to need ${b2} from ${monthIn(L, fromMonth)} and keeps the existing exemptions (SRC-862)`,
+          ),
+        }
+      : undefined;
+  return {
+    status: 'PASS' as const,
+    explanation: L(
+      `申报的国籍 ${nationality} 可满足英语要求，不用另外证明等级（${basis}）。`,
+      `The declared nationality ${nationality} satisfies the English requirement, so no level has to be proved (${basis}).`,
+    ),
+    sources: [...rules, ...(announced ? [announced.source] : [])],
+    assumptions: [
+      nationalityProofAssumption(L),
+      ...(announced
+        ? [
+            L(
+              `现行规则按国籍认可英语，不分等级（${basis}）。${announced.text}，没有提到按国籍认可；这里按它继续适用处理（PD-732）。`,
+              `The current rules accept nationality as meeting the English requirement, whatever the level (${basis}). ${announced.text}, without mentioning nationality; it is taken to continue (PD-732).`,
+            ),
+          ]
+        : []),
+    ],
+  };
+}
+
+/**
  * Hong Kong BN(O) keeps B1 until the month from which the Home Office expects
  * B2. Which day of that month is not known, so B1 alone is open in it (PD-728).
  */
@@ -301,19 +375,31 @@ function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
       sources,
     };
   }
-  if (month === fromMonth && meetsCefr(level, b1) && !meetsCefr(level, b2)) {
+  if (month === fromMonth) {
+    const enough = meetsCefr(level, b2);
+    const open = meetsCefr(level, b1) !== enough;
+    const status: RuleResult['status'] = open
+      ? 'UNKNOWN'
+      : enough
+        ? 'PASS'
+        : 'FAIL';
     return {
-      status: 'UNKNOWN' as const,
+      status,
       explanation: [
         L(`英语 ${level}。`, `English at ${level}.`),
         expected,
-        L(
-          `没有说是当月的哪一天，所以 ${date} 递交时 ${b1} 够不够还不能确定（PD-728）。`,
-          ` The day in that month has not been given, so whether ${b1} is enough on ${date} cannot be settled yet (PD-728).`,
-        ),
+        open
+          ? L(
+              `没有说是当月的哪一天，所以 ${date} 递交时 ${b1} 够不够还不能确定（PD-728）。`,
+              ` The day in that month has not been given, so whether ${b1} is enough on ${date} cannot be settled yet (PD-728).`,
+            )
+          : L(
+              `没有说是当月的哪一天；${date} 递交不管要 ${b1} 还是 ${b2}，${level} 都${enough ? '够' : '不够'}。`,
+              ` The day in that month has not been given; whether an application on ${date} needs ${b1} or ${b2}, ${level} is ${enough ? 'enough' : 'not enough'}.`,
+            ),
       ].join(''),
       sources,
-      pendingDetails: ['PD-728'],
+      ...(open && { pendingDetails: ['PD-728'] }),
     };
   }
   return meetsCefr(level, required)
@@ -351,10 +437,12 @@ export const esEnglishB2 = defineRule(
       'PD-045',
       'PD-051',
       'PD-728',
+      'PD-732',
     ],
   },
-  ({ timeline, simulationDate, locale }) => {
-    const L = textFor({ locale });
+  (ctx) => {
+    const { timeline, simulationDate } = ctx;
+    const L = textFor(ctx);
     const ukrs = ukrsRefugeeOn(timeline, simulationDate);
     const required = ukrs
       ? es.values.ukrsEnglishLevel.value
@@ -405,12 +493,19 @@ export const esEnglishB2 = defineRule(
     const route = esRouteOn(timeline, simulationDate);
     const detail = outsideFrameworkRequirementDetails(route);
     const english = timeline.english;
-    if (route === 'HONG_KONG_BNO' && !(english && 'exempt' in english))
+    const exempt = english && 'exempt' in english;
+    if (
+      !detail &&
+      nationalityMeetsEnglish(timeline) &&
+      !(exempt || (english && meetsCefr(english.cefrLevel, required)))
+    )
+      return englishByNationality(ctx, route === 'HONG_KONG_BNO');
+    if (route === 'HONG_KONG_BNO' && !exempt)
       return bnoEnglish(english?.cefrLevel, simulationDate, L);
     const schemeMissing =
       route === 'SAFE_AND_LEGAL' &&
       !episodeOn(timeline, simulationDate)?.resettlementScheme;
-    if (detail && !(english && 'exempt' in english)) {
+    if (detail && !exempt) {
       return {
         status: 'UNKNOWN',
         explanation: outsideFrameworkRequirementsText(route, L),

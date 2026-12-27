@@ -17,6 +17,7 @@ import {
   onGlobalTalent,
   onHongKongBno,
   onInnovatorFounder,
+  onFiveYearFamilyChild,
   onPrivateLife,
   onProtection,
   onSkilledWorker,
@@ -26,7 +27,6 @@ import {
   selectsSkilledWorkerSettledChild,
 } from './shared';
 import { ukAncestryResidence } from './ancestry';
-import { onFiveYearFamilyChild } from './family';
 import { longResidenceMet } from './long-residence';
 
 /** The route is still assessed when its applicant cannot file on this day. */
