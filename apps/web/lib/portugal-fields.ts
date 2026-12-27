@@ -2,6 +2,7 @@ import {
   PT_NATIONALITY_ROUTES,
   PT_PERMIT_KINDS,
   ptAmendedNationalityRegulation,
+  ptAsksProtectionGrant,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptLapsedCard,
@@ -21,6 +22,7 @@ import {
   type PtResidenceEvidence,
 } from '@uk-immigration/engine/portugal';
 import type { ptFormZh } from '../i18n/countries/portugal-form';
+import { validDate } from './dates';
 
 type Suffix<P extends string> =
   Extract<
@@ -68,8 +70,10 @@ export type PortugalField = {
   // Shown only while a sibling answer in the same record has one of these values.
   when?: When;
   show?: (draft: PtSectionDraft, editing: boolean) => boolean;
-  // A filing that has happened: on or before the simulation date.
+  // Something that has happened: on or before the simulation date.
   filed?: boolean;
+  // Not before the application, a sibling date with this name.
+  after?: string;
 } & (
   | {
       type:
@@ -91,6 +95,7 @@ interface Extra {
   when?: When;
   show?: PortugalField['show'];
   filed?: boolean;
+  after?: string;
 }
 
 const base = (label: PtFieldLabel, extra: Extra = {}) => ({
@@ -353,6 +358,7 @@ export interface PtSectionDraft {
   scope?: readonly PortugalPathwayId[];
   route?: PtFullRequest['route'];
   permits?: PtFullRequest['permits'];
+  trips?: PtFullRequest['trips'];
   pendingApplication?: PtFullRequest['pendingApplication'];
   permanentOperation?: PtFullRequest['permanentOperation'];
   longTerm: PtLongTermEvidence;
@@ -445,6 +451,24 @@ const asksPendingRenewal = (draft: PtSectionDraft, editing: boolean) =>
   ptLapsedCard(draft) !== undefined;
 const asksBetweenCards = (draft: PtSectionDraft, editing: boolean) =>
   countsYears(draft, editing) && ptRenewedLate(draft).length > 0;
+// The day protection was granted, where the years depend on it. Dates still
+// being typed are left out.
+const asksProtectionGrant = ({
+  simulationDate,
+  permits = [],
+  trips = [],
+  longTerm,
+}: PtSectionDraft) =>
+  validDate(simulationDate) &&
+  validDate(longTerm.protectionApplicationDate ?? '') &&
+  ptAsksProtectionGrant({
+    simulationDate,
+    permits: permits.filter(({ from }) => validDate(from)),
+    trips: trips.filter(
+      ({ departed, returned }) => validDate(departed) && validDate(returned),
+    ),
+    longTerm,
+  });
 
 export interface PortugalStep {
   title: Extract<keyof typeof ptFormZh, `pt.form.step${string}`>;
@@ -715,6 +739,12 @@ export const portugalSteps: PortugalStep[] = [
           date('protectionApplicationDate', { when: protectionBasis }),
           bool('qualifyingProtectionGranted'),
           bool('protectionContinuityVerified', { when: protectionBasis }),
+          date('protectionGrantedOn', {
+            hint: 'protectionGrantedOn',
+            show: asksProtectionGrant,
+            filed: true,
+            after: 'protectionApplicationDate',
+          }),
           review('protectionWithdrawal', { when: protectionBasis }),
         ],
       },

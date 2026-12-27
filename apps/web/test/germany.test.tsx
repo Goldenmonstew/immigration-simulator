@@ -632,7 +632,7 @@ test('residence history lists start unanswered so "no trips" differs from "not s
     mobility: { titles: [{ kind: 'skilled', trips: [] }] },
   });
   expect(count(confirmed, '已确认没有记录。')).toBe(3);
-  expect(count(confirmed, '恢复为待确认')).toBe(3);
+  expect(count(confirmed, '撤销“没有记录”')).toBe(3);
 });
 
 test('each route and group shows its own field and option wording (review100-1 #4)', () => {
@@ -1640,7 +1640,7 @@ test('the per-document review cannot be confirmed empty, which would mark every 
   // A list confirmed empty by an earlier version can still be reset.
   const legacy = titles(step1({ mobility: { titles: [] } }));
   expect(legacy).toContain('已确认没有记录。');
-  expect(legacy).toContain('恢复为待确认');
+  expect(legacy).toContain('撤销“没有记录”');
 });
 
 test('the What-if date counts pension and Blue Card months as the result page projects them (review100-2 risk 3)', () => {

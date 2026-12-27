@@ -349,6 +349,7 @@ export type {
   PilotPathway,
   PilotResult,
   PilotStatus,
+  RenewedCard,
 } from './pilot';
 export type {
   AuCheck,

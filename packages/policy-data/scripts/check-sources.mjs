@@ -812,8 +812,16 @@ async function fetchWithRetry(url, headers) {
   }
 }
 
+// fam.state.gov is registered with its https address, but port 443 has given
+// no answer since December 2026; the same server answers on plain http.
+const requestUrl = (url) =>
+  url.replace(/^https:(?=\/\/fam\.state\.gov\/)/, 'http:');
+
 async function fetchBytes(url, snapshot) {
-  const response = await fetchWithRetry(url, requestHeaders(snapshot));
+  const response = await fetchWithRetry(
+    requestUrl(url),
+    requestHeaders(snapshot),
+  );
   if (
     url.startsWith('https://committees-api.parliament.uk/api/') &&
     new URL(url).pathname.includes('/Document/')

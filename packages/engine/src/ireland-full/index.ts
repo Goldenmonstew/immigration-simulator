@@ -7,8 +7,10 @@ import {
   IE_DRAFT_BILL_CLOCK,
   evaluateIreland,
   evaluateIrelandTimeline,
+  withPermissionRenewal,
 } from '../ireland';
 import type { IeRequest, IeStamp4Route } from '../ireland';
+import { renewedCard, renewedCards } from '../pilot';
 import { textFor } from '../rule';
 import type { IsoDate } from '../types';
 import {
@@ -27,7 +29,7 @@ import {
   isFirstFamilyRegistration,
 } from './family';
 import type { IrelandFamily } from './family';
-import { longTermResidence } from './ltr';
+import { longTermResidence, ltrCardToRenew } from './ltr';
 import type { IrelandLtr } from './ltr';
 import { naturalisation } from './naturalisation';
 import type { IrelandCitizenship } from './naturalisation';
@@ -437,6 +439,25 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
     }
     return result;
   });
+  const registered =
+    options.includes('IE-LTR-PRINCIPAL') &&
+    request.ltr &&
+    ltrCardToRenew(request.ltr, day);
+  // EU and WA residence ask for the date on the card held, not for permissions.
+  // A non-EU family member applies before it (D06, E03).
+  const treatyCards = [
+    options.includes('IE-EU-PERMANENT') && request.eu,
+    options.includes('IE-WA-PERMANENT') && request.wa,
+  ].map((residence) => {
+    const { currentCardExpiresOn: to, filedOn } =
+      (residence && residence.nonEuFamily && residence.document) || {};
+    return to && to >= day && !filedOn ? { to } : undefined;
+  });
+  const renewed = renewedCards([
+    renewedCard(withPermissionRenewal(request.permissions, day)),
+    registered ? { to: registered.to } : undefined,
+    ...treatyCards,
+  ]);
   if (!draftBill)
     return {
       policyAsOf: irelandFull2026_11.asOf,
@@ -447,6 +468,7 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
           pathways,
         },
       ],
+      ...renewed,
     };
   const draftPathways = pathways.map((pathway) => ({
     ...pathway,
@@ -521,6 +543,7 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
         ],
       },
     ],
+    ...renewed,
   };
 }
 

@@ -17,7 +17,7 @@ import {
 } from './spain-draft';
 import { cefrLevels } from './spain-fields';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import { renewRow, type CountryWhatIf } from './whatif';
 
 export interface SpainWhatIf {
   simulationDate: string;
@@ -290,7 +290,7 @@ export const spainWhatIf: CountryWhatIf<SpainDraft, SpainWhatIf> = {
   focusForRule: (id) => focusByCondition[id],
   initial: initialKnobs,
   // Only the controls moved away from the questionnaire change the copy.
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const draft = activeSpainAnswers(stored);
     const baseline = initialKnobs(stored);
     const changed = (key: keyof SpainWhatIf) => knobs[key] !== baseline[key];
@@ -316,6 +316,20 @@ export const spainWhatIf: CountryWhatIf<SpainDraft, SpainWhatIf> = {
       mobility = { ...mobility, family: { ...mobility.family, ...patch } };
     };
 
+    // The permits and the EU residence history are two records.
+    if (residence.periods)
+      residence = {
+        ...residence,
+        // Waiting for a protection decision is no permit. The engine takes
+        // the days of temporary protection out of a permit it overlaps, which
+        // goes on after them.
+        periods: renewRow(
+          residence.periods,
+          renewed,
+          ({ kind }) =>
+            kind !== 'asylum-wait' && kind !== 'temporary-protection',
+        ),
+      };
     if (knobs.noTrips) {
       trips = [];
       if (residence.tripDetails) residence = { ...residence, tripDetails: [] };
@@ -460,6 +474,11 @@ export const spainWhatIf: CountryWhatIf<SpainDraft, SpainWhatIf> = {
     return activeSpainAnswers({
       ...draft,
       simulationDate: date,
+      permits: renewRow(
+        draft.permits,
+        renewed,
+        ({ temporaryProtection }) => !temporaryProtection,
+      ),
       trips,
       route,
       nationality,

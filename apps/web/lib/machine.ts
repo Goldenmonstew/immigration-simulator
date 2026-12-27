@@ -14,6 +14,7 @@ import type {
   IsoDate,
   Locale,
   PilotStatus,
+  RenewedCard,
   RuleSet,
 } from '@uk-immigration/engine';
 import type { SourceView } from './source-link';
@@ -305,6 +306,8 @@ export interface MachineResult {
   columns: ColumnView[];
   resultNotes: string[];
   advice?: { text: string; linkLabel: string; source: SourceView };
+  /** The cards the dates take as renewed on time, as the engine names them. */
+  renewedCards?: RenewedCard[];
 }
 
 export function ruleSetView(set: RuleSet): RuleSetView {

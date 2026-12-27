@@ -717,6 +717,16 @@ export function deleteScenario<D extends CountryDraft>(
   );
 }
 
+// Damaged content goes only when the user asks, so that scenarios can be saved
+// again. A list another tab has saved in its place since stays.
+export function deleteUnreadableScenarios<D extends CountryDraft>(
+  country: DraftModule<D>,
+): ScenarioList<D> {
+  if (scenarioFailure(country).rejected)
+    localStorage.removeItem(storageKey(country, 'scenarios'));
+  return readScenarios(country);
+}
+
 export function loadScenario<D extends CountryDraft>(
   country: DraftModule<D>,
   scenario: SavedScenario<D>,

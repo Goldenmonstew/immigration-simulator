@@ -88,7 +88,6 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-121', 'art. 15 n.º 3–4 (p13)'),
       src('SRC-121', 'art. 15 n.º 1 (p12)'),
       src('SRC-120', 'LO 1/2026 art. 7 n.º 2, art. 8 (p7)'),
-      src('SRC-127', 'Regulamentação complementar'),
       src('SRC-120', 'arts. 6, 15; LO 1/2026 art. 7'),
       src('SRC-121', 'arts. 6, 15'),
       ...lapsedCard,
@@ -426,6 +425,12 @@ export const portugalRules: RuleMeta[] = [
         'https://aima.gov.pt/pt/viver/aquisicao-do-estatuto-de-residente-de-longa-duracao-erld-art-125-o',
       ),
       src('SRC-123', 'arts. 125, 126(2), (4)–(5), pp100–101'),
+      src('SRC-123', 'art. 3 n.º 1 v) (p29)'),
+      src(
+        'SRC-730',
+        'Q11, p9',
+        'https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf',
+      ),
       src('SRC-123', 'arts. 121-I, 125–126'),
       src(
         'SRC-491',
@@ -440,7 +445,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-123', 'art. 131 n.º 1 e) (p103)'),
       ...lapsedCard,
     ],
-    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433'],
+    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433', 'PD-726'],
   ),
   rule(
     'PT-C01-CATEGORY',
@@ -1157,9 +1162,13 @@ export const portugalRules: RuleMeta[] = [
   rule(
     'PT-G06',
     [
-      src('SRC-470', 'arts. 14, 44'),
-      src('SRC-483', 'Documentos necessários'),
-      amendment('RNP arts. 14(6), 32(4), 41(1), 42-A, pp5, 15, 18, 29–30'),
+      src(
+        'SRC-470',
+        'arts. 14(3)–(4), 37(1), 44, 50(1), 57(3)–(4), pp32, 47, 52–53, 55',
+      ),
+      amendment(
+        'RNP arts. 14(4)–(6), 32(4), 37(1), 41(1), 42-A, 57(3)–(4), pp4–5, 15, 17–18, 21–22, 29–30',
+      ),
     ],
     ['PD-399'],
   ),
@@ -1170,10 +1179,7 @@ export const portugalRules: RuleMeta[] = [
   ),
   rule(
     'PT-G06-PARTNER-STATEMENT',
-    [
-      src('SRC-483', 'Documentos necessários · união de facto'),
-      amendment('RNP art. 14(5), p5'),
-    ],
+    [src('SRC-470', 'RNP art. 14(4), p32'), amendment('RNP art. 14(5), p5')],
     ['PD-399'],
   ),
 ];

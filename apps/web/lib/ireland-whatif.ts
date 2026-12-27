@@ -1,3 +1,4 @@
+import type { IePermission, RenewedCard } from '@uk-immigration/engine';
 import { IrelandWhatIfControls } from '../app/ireland/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -8,7 +9,12 @@ import {
   type IrelandDraft,
 } from './ireland-draft';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import {
+  renewedRow,
+  renewRow,
+  withoutRenewed,
+  type CountryWhatIf,
+} from './whatif';
 
 export interface IrelandWhatIf {
   simulationDate: string;
@@ -54,6 +60,69 @@ function withAnswer<T extends object>(
   return next;
 }
 
+// Time without a permission of one's own, which replaces none.
+const isPermission = ({ kind }: IePermission) =>
+  kind !== 'protection-applicant' &&
+  kind !== 'ni-residence' &&
+  kind !== 'parent-covered';
+
+// The permissions and the registrations for LTR are records of their own. The
+// date is also asked as that of the IRP, or of the card held under EU or WA
+// rights.
+function withCardsRenewed(
+  draft: IrelandDraft,
+  renewed: readonly RenewedCard[],
+): IrelandDraft {
+  const { ltr, eu, wa } = draft;
+  // An application already made for the new card was made on the one held.
+  const treaty = <T extends IrelandDraft['eu']>(residence: T) =>
+    residence?.document && !residence.document.filedOn
+      ? {
+          ...residence,
+          document: withoutRenewed(
+            residence.document,
+            'currentCardExpiresOn',
+            renewed,
+          ),
+        }
+      : residence;
+  const family = ltr?.family;
+  const dependant = renewedRow(family?.dependentRegisteredPeriods, renewed);
+  return {
+    ...draft,
+    permissions: renewRow(draft.permissions, renewed, isPermission),
+    registration: withoutRenewed(draft.registration, 'irpExpiresOn', renewed),
+    ltr: ltr && {
+      ...ltr,
+      registeredPeriods: renewRow(ltr.registeredPeriods, renewed),
+      family: family && {
+        ...family,
+        principalQualifyingPeriods: renewRow(
+          family.principalQualifyingPeriods,
+          renewed,
+        ),
+        // The answer on residence as a dependant is for the row's own dates.
+        dependentRegisteredPeriods: family.dependentRegisteredPeriods?.map(
+          (row) =>
+            row === dependant
+              ? {
+                  ...row,
+                  to: undefined,
+                  dependentResidenceEvidence:
+                    row.dependentResidenceEvidence && {
+                      ...row.dependentResidenceEvidence,
+                      to: undefined,
+                    },
+                }
+              : row,
+        ),
+      },
+    },
+    eu: treaty(eu),
+    wa: treaty(wa),
+  };
+}
+
 export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
   focusControls: irelandFocusControls,
   focusForRule: (id) => focusByCondition[id],
@@ -67,7 +136,7 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
       income: draft.family?.application?.grossTaxYears?.at(-1),
     };
   },
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const draft = activeIrelandAnswers(stored);
     const next: IrelandDraft = {
       ...withIrelandFilingDate(draft, knobs.simulationDate),
@@ -90,7 +159,9 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
           grossTaxYears: [...(years ?? []).slice(0, -1), knobs.income],
         },
       };
-    return activeIrelandAnswers(next);
+    return activeIrelandAnswers(
+      renewed.length ? withCardsRenewed(next, renewed) : next,
+    );
   },
   validate(draft, knobs) {
     const errors: Record<string, TranslationKey> = {};

@@ -1740,6 +1740,12 @@ export const sourcePages: Record<
       'https://www.parlamentsdokumentation.brandenburg.de/parladoku/w8/plpr/19.pdf',
     ],
   ],
+  'SRC-730': [
+    [
+      undefined,
+      'https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf',
+    ],
+  ],
   'SRC-797': [
     [
       /^Pub\. L\. 95-83\b/,

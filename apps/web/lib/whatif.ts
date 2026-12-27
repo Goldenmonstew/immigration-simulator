@@ -1,5 +1,9 @@
 import type { ComponentType } from 'react';
-import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
+import type {
+  CountryCheck,
+  CountryPathway,
+  RenewedCard,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import {
   comparisonEvictor,
@@ -40,7 +44,11 @@ export interface CountryWhatIf<D, K> {
   focusControls: Record<string, string>;
   focusForRule: (id: string, pathwayId: string) => string | undefined;
   initial: (draft: D, target?: WhatIfTarget) => K;
-  apply: (draft: D, knobs: K) => D;
+  // `renewed`: cards whose date has passed on the compared date, to answer as
+  // the questionnaire would once they were renewed on time.
+  apply: (draft: D, knobs: K, renewed?: readonly RenewedCard[]) => D;
+  // What else to say of taking them as renewed.
+  renewedNote?: (draft: D) => TranslationKey | undefined;
   validate: (afterDraft: D, knobs: K) => Record<string, TranslationKey>;
   Controls: ComponentType<WhatIfControlsProps<D, K>>;
   // The conditions the comparison groups list; every condition when unset.
@@ -49,6 +57,56 @@ export interface CountryWhatIf<D, K> {
   // applicable.
   listRemoved?: boolean;
 }
+
+interface DatedRow {
+  from: string;
+  to?: string;
+}
+
+/**
+ * The last card of a record, if it is a renewed one. It is the last to start,
+ * as in the engine: of two records only one may end with the renewed card.
+ * `isCard` tells it from rows that replace no card.
+ */
+export function renewedRow<T extends DatedRow>(
+  rows: readonly T[] = [],
+  renewed: readonly RenewedCard[],
+  isCard: (row: T) => boolean = () => true,
+): T | undefined {
+  const last = rows
+    .filter(isCard)
+    .sort(
+      (a, b) =>
+        a.from.localeCompare(b.from) ||
+        (a.to ?? '9999').localeCompare(b.to ?? '9999'),
+    )
+    .at(-1);
+  return renewed.some(({ to }) => to === last?.to) ? last : undefined;
+}
+
+/**
+ * `rows` with that card renewed. A blank date means renewed on time, so it
+ * keeps one only where the projections end the renewals too.
+ */
+export function renewRow<T extends DatedRow>(
+  rows: T[] | undefined,
+  renewed: readonly RenewedCard[],
+  isCard?: (row: T) => boolean,
+): T[] | undefined {
+  const last = renewedRow(rows, renewed, isCard);
+  const until = renewed.find(({ to }) => to === last?.to)?.until;
+  return rows?.map((row) => (row === last ? { ...row, to: until } : row));
+}
+
+/** The same card's date in another answer, cleared: the new card has its own. */
+export const withoutRenewed = <T extends object | undefined>(
+  record: T,
+  key: keyof NonNullable<T>,
+  renewed: readonly RenewedCard[],
+): T =>
+  record && renewed.some(({ to }) => to === (record as NonNullable<T>)[key])
+    ? { ...record, [key]: undefined }
+    : record;
 
 export function parseWhatIfFocus(
   controls: Record<string, string>,

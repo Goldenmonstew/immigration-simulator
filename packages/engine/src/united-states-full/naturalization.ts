@@ -161,6 +161,56 @@ export function partyWait(
   };
 }
 
+/**
+ * The answer on the spouse's citizenship for the whole statutory period (INA
+ * 319(a)), or undefined where the date the spouse became a citizen decides.
+ * The answer is about the period before the assessment date: while the years
+ * still run then, a "no" says just that. A "no" the date does not explain,
+ * such as citizenship lost, stands.
+ */
+export function usSpouseCitizenAnswer({
+  marriage,
+  naturalization,
+  simulationDate,
+}: Pick<
+  UsFullRequest,
+  'marriage' | 'naturalization' | 'simulationDate'
+>): Answer {
+  const answer = naturalization?.spouse?.spouseCitizenRequiredPeriod;
+  const since = marriage?.spouseCitizenSince;
+  return answer === false &&
+    since &&
+    simulationDate < afterYears(since, legacy.spouseYears.value)
+    ? undefined
+    : answer;
+}
+
+/**
+ * The first day the spouse has been a citizen for the statutory years, while
+ * those years are all the marital union lacks for an application received on
+ * `receipt`.
+ */
+export function spouseWait(
+  { marriage, naturalization }: UsFullRequest,
+  receipt: IsoDate,
+): IsoDate | undefined {
+  const union = naturalization?.spouse;
+  if (
+    !marriage?.spouseCitizenSince ||
+    all(
+      union?.validMarriage,
+      reviewed(union?.livedTogetherRequiredPeriod),
+      union?.marriageAndCitizenshipThroughOath,
+    ) === false
+  )
+    return undefined;
+  const from = afterYears(
+    marriage.spouseCitizenSince,
+    legacy.spouseYears.value,
+  );
+  return receipt < from ? from : undefined;
+}
+
 function disabilityClaim(request: UsFullRequest) {
   const claim = request.naturalization?.disability;
   if (claim?.requested !== true)
@@ -410,11 +460,13 @@ export function naturalizationChecks(
   const spouseAtFiling = all(
     marital?.validMarriage,
     reviewed(marital?.livedTogetherRequiredPeriod),
-    marital?.spouseCitizenRequiredPeriod ??
+    usSpouseCitizenAnswer(request) ??
       (citizenshipSince
         ? receipt >= afterYears(citizenshipSince, legacy.spouseYears.value)
         : undefined),
   );
+  const spouseYearsOn =
+    spouseAtFiling === false ? spouseWait(request, receipt) : undefined;
   const selective = v.selective.value;
   const automatic = automaticRegistration(request, gmcYears, receipt);
   const edition = v.n400FormEdition.value;
@@ -627,8 +679,8 @@ export function naturalizationChecks(
             s.spouse,
             'PD-274',
             [
-              '同住期算到递交日。婚姻和配偶公民身份须持续至宣誓。',
-              'The marital-union period runs to filing. The marriage and the spouse’s U.S. citizenship must continue through the oath.',
+              `${spouseYearsOn ? `配偶 ${citizenshipSince} 成为美国公民，到 ${spouseYearsOn} 才满 ${legacy.spouseYears.value} 年。` : ''}同住期算到递交日。婚姻和配偶公民身份须持续至宣誓。`,
+              `${spouseYearsOn ? `Your spouse is a U.S. citizen from ${citizenshipSince} and reaches the required ${legacy.spouseYears.value} years on ${spouseYearsOn}. ` : ''}The marital-union period runs to filing. The marriage and the spouse’s U.S. citizenship must continue through the oath.`,
             ],
             checkStatus(spouseAtFiling),
           ),

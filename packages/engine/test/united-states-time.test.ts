@@ -217,6 +217,185 @@ describe('United States time-only dates', () => {
     },
   );
 
+  // So are the 3 years since the spouse became a citizen (task 282). They end
+  // on 2028-06-01 here. Any other answer that rules out the marital union still
+  // bars the pathway, whatever the date.
+  describe('the years since the spouse became a citizen', () => {
+    type Union = UsNaturalizationAnswers['spouse'];
+    const union: Union = {
+      validMarriage: true,
+      livedTogetherRequiredPeriod: 'cleared',
+      marriageAndCitizenshipThroughOath: true,
+    };
+    // Whether the spouse was a citizen for the whole period is answered for
+    // the one before the assessment date. While the years still run then, a
+    // "no" says just that, and the date decides.
+    const no: Union = { ...union, spouseCitizenRequiredPeriod: false };
+    const request = (
+      answers: Union,
+      missing: Partial<UsFullRequest> = {},
+    ): UsFullRequest => ({
+      ...spouse,
+      permanentResident: '2018-03-01',
+      stateResidenceFrom: '2018-03-01',
+      marriage: { married: '2018-01-01', spouseCitizenSince: '2025-06-01' },
+      naturalization: { ...complete, spouse: answers },
+      ...missing,
+    });
+    const unionCheck = (of: UsFullRequest) =>
+      run(of).checks.find((item) => item.id === 'US-C13-MARITAL-UNION');
+
+    test('are waited for where there is a date', () => {
+      for (const answers of [union, no]) {
+        expect(run(request(answers))).toMatchObject({
+          status: 'FUTURE',
+          approvalStatus: 'FUTURE',
+          earliestDate: '2028-06-01',
+        });
+        expect(unionCheck(request(answers))).toMatchObject({
+          status: 'MET',
+          explanation: expect.stringMatching(/^The marital-union period/),
+        });
+      }
+    });
+
+    describe.each([
+      ['the state start date', { stateResidenceFrom: undefined }],
+      ['the trips', { trips: undefined }],
+    ] as const)('without %s', (_, missing) => {
+      test('they alone do not bar the pathway', () => {
+        for (const answers of [
+          union,
+          {},
+          undefined,
+          no,
+          { spouseCitizenRequiredPeriod: false },
+        ]) {
+          const undated = request(answers, missing);
+          expect(run(undated)).toMatchObject({
+            status: 'UNKNOWN',
+            approvalStatus: 'UNKNOWN',
+          });
+          // The first sentence, all the list of what is missing shows, says when.
+          expect(unionCheck(undated)).toMatchObject({
+            status: 'NOT_MET',
+            filingStatus: 'NOT_MET',
+            explanation: expect.stringMatching(
+              /^Your spouse is a U\.S\. citizen from 2025-06-01 and reaches the required 3 years on 2028-06-01\. The marital-union period runs to filing\./,
+            ),
+          });
+          expect(
+            unionCheck({ ...undated, locale: 'zh-CN' })?.explanation,
+          ).toMatch(
+            /^配偶 2025-06-01 成为美国公民，到 2028-06-01 才满 3 年。同住期算到递交日。/,
+          );
+        }
+      });
+
+      // Not where waiting for that day would not help, nor where the period
+      // was confirmed.
+      test('the day is given only while the years are all that is missing', () => {
+        for (const [answers, status] of [
+          [{ ...union, spouseCitizenRequiredPeriod: true }, 'MET'],
+          [{ ...union, validMarriage: false }, 'NOT_MET'],
+          [{ ...union, livedTogetherRequiredPeriod: 'barred' }, 'NOT_MET'],
+          [{ ...union, marriageAndCitizenshipThroughOath: false }, 'NOT_MET'],
+        ] as [Union, string][]) {
+          const check = unionCheck(request(answers, missing));
+          expect(check?.status).toBe(status);
+          expect(check?.explanation).toMatch(/^The marital-union period/);
+        }
+      });
+
+      test.each([
+        ['the marriage is not valid', { validMarriage: false }],
+        [
+          'the couple did not live together',
+          { livedTogetherRequiredPeriod: 'barred' },
+        ],
+        [
+          'marriage or citizenship ends before the oath',
+          { marriageAndCitizenshipThroughOath: false },
+        ],
+      ] as [string, Union][])('the pathway is barred when %s', (_, answer) => {
+        for (const answers of [
+          { ...union, ...answer },
+          answer,
+          { ...answer, spouseCitizenRequiredPeriod: false },
+        ])
+          expect(run(request(answers, missing))).toMatchObject({
+            status: 'NOT_MET',
+            approvalStatus: 'NOT_MET',
+          });
+      });
+    });
+
+    // Once they have ended, or without their start, a "no" says something
+    // else, such as citizenship lost.
+    test.each([
+      ['a date', {}, 'FUTURE'],
+      ['no state start date', { stateResidenceFrom: undefined }, 'UNKNOWN'],
+      ['no trips', { trips: undefined }, 'UNKNOWN'],
+    ] as const)(
+      'with %s, a no on citizenship is left to the date only while they run',
+      (_, missing, waiting) => {
+        const status = (
+          spouseCitizenSince: string | undefined,
+          simulationDate = base.simulationDate,
+        ) =>
+          run(
+            request(no, {
+              ...missing,
+              simulationDate,
+              marriage: { married: '2018-01-01', spouseCitizenSince },
+            }),
+          ).status;
+        expect(status('2025-06-01', '2028-05-31')).toBe(waiting);
+        expect(status('2025-06-01', '2028-06-01')).toBe('NOT_MET');
+        expect(status('2015-01-01')).toBe('NOT_MET');
+        expect(status(undefined)).toBe('NOT_MET');
+      },
+    );
+
+    test('another no bars the pathway on that date too', () => {
+      for (const answer of [
+        { validMarriage: false },
+        { livedTogetherRequiredPeriod: 'barred' },
+        { marriageAndCitizenshipThroughOath: false },
+      ] as Union[])
+        expect(run(request({ ...no, ...answer })).approvalStatus).toBe(
+          'NOT_MET',
+        );
+    });
+
+    // The pathway can be assessed on a later day than the answer is about.
+    test('a no on citizenship is read on the assessment date', () => {
+      const met = (of: UsFullRequest) => {
+        expect(run(of).status).toBe('UNKNOWN');
+        expect(unionCheck(of)?.status).toBe('MET');
+      };
+      // With party membership open there is no date, though the other
+      // requirements are assessed on the day the time ones are met.
+      const open = request(no);
+      met({
+        ...open,
+        naturalization: {
+          ...open.naturalization,
+          party: { membership: 'current' },
+        },
+      });
+      // 2028-05-27 is a Saturday: paper arrives once the years have ended.
+      met(
+        request(no, {
+          stateResidenceFrom: undefined,
+          simulationDate: '2028-05-27',
+          marriage: { married: '2018-01-01', spouseCitizenSince: '2025-05-28' },
+          fees: { channel: 'paper' },
+        }),
+      );
+    });
+  });
+
   test('an interview before the district months end still bars approval', () => {
     const request: UsFullRequest = {
       ...base,

@@ -19,10 +19,11 @@ import {
 } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
-import { ptCardEnd, ptFiledInTime } from './portugal';
+import { ptCardEnd, ptFiledInTime, ptRenewalPeriod } from './portugal';
 import type { PtPathway, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
+  PtFullRequest,
   PtResidenceEvidence,
 } from './portugal-full-types';
 import type { IsoDate } from './types';
@@ -40,6 +41,12 @@ export const aimaLongTerm = (locator: string) =>
     'SRC-126',
     locator,
     'https://aima.gov.pt/pt/viver/aquisicao-do-estatuto-de-residente-de-longa-duracao-erld-art-125-o',
+  );
+const aimaProtection = (locator: string) =>
+  src(
+    'SRC-730',
+    locator,
+    'https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf',
   );
 export const isFreeMovement = (ctx: PtFullContext) =>
   ctx.req.route === 'eu' || ctx.req.route === 'eea';
@@ -524,37 +531,53 @@ const yearsCompleteOn = (from: IsoDate, n: number) =>
   addDays(addYears(from, n), 1);
 
 /**
- * Whether the absences over the years before `at`, or since `from` within
+ * Whether the absences over the years before a day, or since `from` within
  * them, leave the residence continuous: counted as for an ordinary permit.
  */
-function continuous(
+function continuity(
   trips: PtTrip[],
-  at: IsoDate,
   limits: { years: number; singleMonths: number; totalMonths: number },
   from?: IsoDate,
-): Verdict {
-  const day = toDay(at);
-  const start = yearsBefore(day, limits.years);
-  const { long, absent } = timeAbroad(trips, limits.singleMonths).within(
-    from ? Math.max(toDay(from), start) : start,
-    day - 1,
-  );
+) {
+  const abroad = timeAbroad(trips, limits.singleMonths);
   const [fewest, most] = monthSpan(limits.totalMonths);
-  return long || absent > most ? false : absent <= fewest ? true : undefined;
+  return (at: IsoDate): Verdict => {
+    const day = toDay(at);
+    const start = yearsBefore(day, limits.years);
+    const { long, absent } = abroad.within(
+      from ? Math.max(toDay(from), start) : start,
+      day - 1,
+    );
+    return long || absent > most ? false : absent <= fewest ? true : undefined;
+  };
 }
 
+type ProtectionInput = Pick<
+  PtFullRequest,
+  'simulationDate' | 'permits' | 'trips' | 'longTerm'
+>;
+
+/**
+ * The trips that are absences for EU long-term resident status: not those
+ * accepted as postings for work (art. 126(5)).
+ */
+export const ptLongTermTrips = ({
+  trips,
+  longTerm,
+}: Pick<PtFullRequest, 'trips' | 'longTerm'>) =>
+  trips.filter(
+    (trip) =>
+      !longTerm?.acceptedWorkPostings?.some(
+        (posting) =>
+          posting.departed === trip.departed &&
+          posting.returned === trip.returned,
+      ),
+  );
+
 /** From the application for protection, as art. 126(1)(a) and (4) count it. */
-const protectionAbsences = ({ req }: PtFullContext, at: IsoDate) =>
-  continuous(
-    req.trips.filter(
-      (trip) =>
-        !req.longTerm?.acceptedWorkPostings?.some(
-          (posting) =>
-            posting.departed === trip.departed &&
-            posting.returned === trip.returned,
-        ),
-    ),
-    at,
+const protectionContinuity = (req: ProtectionInput) =>
+  continuity(
+    ptLongTermTrips(req),
     {
       years: time.longTermYears.value,
       singleMonths: time.longTermSingleAbsenceMonths.value,
@@ -562,6 +585,296 @@ const protectionAbsences = ({ req }: PtFullContext, at: IsoDate) =>
     },
     req.longTerm?.protectionApplicationDate,
   );
+
+/**
+ * The five years since the application that led to international protection,
+ * while nothing interrupts the residence (art. 126(1)(a), (4)). The years
+ * before each day are looked at, up to the simulation date or the day they
+ * are first complete; they hold the most absences on a day of return.
+ */
+function protectionYears(req: ProtectionInput) {
+  const { simulationDate: at, longTerm: e } = req;
+  const protection = ptProtection(req);
+  if (!protection) return undefined;
+  const from = protection.appliedOn;
+  const complete = yearsCompleteOn(from, time.longTermYears.value);
+  const until = complete > at ? complete : at;
+  const trips = ptLongTermTrips(req);
+  const unbroken = all(
+    ...trips
+      .map(({ returned }) => returned)
+      .filter((day) => day < until)
+      .concat(until)
+      .map(protectionContinuity(req)),
+  );
+  const reached = (trip: PtTrip) =>
+    addMonths(trip.departed, time.longTermSingleAbsenceMonths.value);
+  return {
+    from,
+    complete,
+    /** The first day they can serve, today included. */
+    until,
+    unbroken,
+    /** Whether they do on that day. */
+    serve: all(unbroken, e?.protectionContinuityVerified),
+    /** The absences that interrupt it alone; without one, all together. */
+    long: trips
+      .filter(
+        (trip) =>
+          reached(trip) < trip.returned &&
+          reached(trip) < until &&
+          trip.returned > from,
+      )
+      .sort((a, b) => a.departed.localeCompare(b.departed)),
+  };
+}
+
+/** The dates of the protection granted, where the application rests on it. */
+export function ptProtection({ longTerm: e }: Pick<PtFullRequest, 'longTerm'>) {
+  return e?.basis === 'international-protection' &&
+    e.qualifyingProtectionGranted &&
+    e.protectionApplicationDate
+    ? {
+        appliedOn: e.protectionApplicationDate,
+        grantedOn: e.protectionGrantedOn,
+      }
+    : undefined;
+}
+
+/**
+ * Whether the day protection was granted can change the date: the years since
+ * the application may not serve, or a permit held before it may complete the
+ * five years of anyone sooner. The trips entered for later count too, as the
+ * result may be looked at for a date after them.
+ */
+export function ptAsksProtectionGrant(req: ProtectionInput) {
+  const simulationDate = [
+    req.simulationDate,
+    ...req.trips.map(({ returned }) => returned),
+  ]
+    .sort()
+    .at(-1)!;
+  const years = protectionYears({ ...req, simulationDate });
+  return (
+    !!years &&
+    ptLongTermProcedure(req).operation === 'grant' &&
+    (!years.serve ||
+      req.permits.some((p) => p.kind !== 'visa' && p.from < years.from))
+  );
+}
+
+/**
+ * The time result of a protected person whose years since the application do
+ * not serve for certain, or may be complete sooner on residence permits, as
+ * anyone's (art. 126(1)(a), PD-726): the earlier of the two ways.
+ */
+function protectionTime(
+  { req, at, L, check }: PtFullContext,
+  pilot: PtPathway,
+  {
+    from,
+    complete,
+    until,
+    unbroken,
+    serve,
+    long,
+  }: NonNullable<ReturnType<typeof protectionYears>>,
+) {
+  const years = time.longTermYears.value;
+  const single = time.longTermSingleAbsenceMonths.value;
+  const total = time.longTermTotalAbsenceMonths.value;
+  const verified = req.longTerm?.protectionContinuityVerified;
+  const first = (...dates: (IsoDate | false | undefined)[]) =>
+    dates.filter((date) => !!date).sort()[0] as IsoDate | undefined;
+  const onPermits = pilot.earliestDate ?? pilot.sureDate;
+  const sure = first(onPermits, serve && until);
+  const possible = first(pilot.possibleDate, serve === undefined && until);
+  // With the years since the application for certain, what may come sooner is
+  // only told.
+  const status =
+    sure === at
+      ? 'MET'
+      : serve
+        ? 'FUTURE'
+        : possible === at || (possible && !sure)
+          ? 'UNKNOWN'
+          : sure
+            ? 'FUTURE'
+            : 'NOT_MET';
+  const { wait, why = '', planned = '' } = pilot.protection ?? {};
+  const grantedOn = req.longTerm?.protectionGrantedOn;
+  // The first sentence stands alone in the list of what is missing: the
+  // conclusion, and what to answer or enter. Once a date is certain, only what
+  // can bring it forward is asked there.
+  const open = status === 'UNKNOWN';
+  const sooner = (date?: IsoDate) => !sure || (!!date && date < sure);
+  const asksGrant = wait && !wait.until && (open || sooner(wait.sureAtBest()));
+  const listed = (
+    separator: string,
+    ...parts: (string | false | undefined)[]
+  ) => parts.filter((part) => !!part).join(separator);
+  const todo = listed(
+    L('，', ' and '),
+    serve === undefined &&
+      !verified &&
+      sooner(until) &&
+      (open || unbroken) &&
+      L(
+        '补答居留连续性是否已核实',
+        'answer whether the continuity of residence has been verified',
+      ),
+    asksGrant &&
+      (grantedOn
+        ? L(
+            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（按临时居留许可填）`,
+            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as temporary residence permits`,
+          )
+        : L('补答获得保护的日期', 'enter the date protection was granted')),
+    open &&
+      wait?.asksRenewal &&
+      L(
+        '补答旧卡到期后、新卡开始前续期是不是一直在办理',
+        'answer whether the renewal was being processed the whole time between your cards',
+      ),
+  );
+  const matters = listed(
+    L('、', ' and '),
+    wait && L('等候保护的时间算不算', 'whether the wait for protection counts'),
+    unbroken === undefined &&
+      serve === undefined &&
+      L('离境合计怎么换算成天数', 'how the months of absence convert to days'),
+  );
+  /** Whether what the permits alone give says it all. */
+  const asPermits =
+    !wait &&
+    (status === 'UNKNOWN' ? !todo && !matters : !sure || sure === onPermits);
+  const conclusion =
+    status === 'UNKNOWN' && !asPermits
+      ? (possible === at
+          ? L(
+              '模拟日可能已经满足欧盟长期居民的时间条件',
+              'You may already meet the time requirements for EU long-term resident status on the simulation date',
+            )
+          : L(
+              `最早可能是 ${possible}`,
+              `It could be as early as ${possible}`,
+            )) +
+        (todo
+          ? L(`，请${todo}。`, `: please ${todo}.`)
+          : L(`，要看${matters}。`, `, depending on ${matters}.`)) +
+        (sure
+          ? L(
+              `能确定的最早日期是 ${sure}。`,
+              ` The earliest date that is certain is ${sure}.`,
+            )
+          : '')
+      : (asPermits
+          ? pilot.summary
+          : L(
+              `满足欧盟长期居民时间条件的最早递交日是 ${sure}${sure === onPermits ? why : ''}。`,
+              `The earliest application date that meets the time requirements for EU long-term resident status is ${sure}${sure === onPermits ? why : ''}.`,
+            )) +
+        (todo && status === 'FUTURE'
+          ? L(
+              `请${todo}，日期可能会提前。`,
+              ` Please ${todo}: the date may then come earlier.`,
+            )
+          : '');
+  const since = L(
+    `从获得保护的那次申请（${from}）算起`,
+    `Counted from the application that led to protection (${from})`,
+  );
+  const then =
+    complete > at
+      ? L(
+          `最早 ${complete} 满 ${years} 年`,
+          `${years} years are complete on ${complete}`,
+        )
+      : L(`已经满 ${years} 年`, `${years} years are complete`);
+  const zh = long.map((t) => `${t.departed} 至 ${t.returned}`).join('、');
+  const en = long.map((t) => `from ${t.departed} to ${t.returned}`).join(', ');
+  const sinceApplication =
+    unbroken === false
+      ? long.length
+        ? L(
+            `${since}的居留，被 ${zh} 的离境打断（单次满 ${single} 个月），不能再从申请日算起。`,
+            `${since}, the residence is interrupted by the time abroad ${en} (${single} months or more at once), so it no longer counts from there.`,
+          )
+        : L(
+            `${since}的居留，被合计超过 ${total} 个月的离境打断，不能再从申请日算起。`,
+            `${since}, the residence is interrupted by more than ${total} months abroad in all, so it no longer counts from there.`,
+          )
+      : verified === false
+        ? L(
+            `居留连续性没有核实，不能从获得保护的那次申请（${from}）算起。`,
+            `The continuity of residence has not been verified, so it does not count from the application that led to protection (${from}).`,
+          )
+        : !unbroken
+          ? L(
+              `${since}的居留可能被离境打断：合计是不是超过 ${total} 个月，要看怎么换算成天数，原文未写明（PD-147）。没有打断的话，${then}。`,
+              `${since}, the residence may be interrupted by the time abroad: whether it is over ${total} months in all depends on how they convert to days, which the law does not say (PD-147). If it is not, ${then}.`,
+            )
+          : verified
+            ? L(`${since}，${then}。`, `${since}, ${then}.`)
+            : L(
+                `${since}，${then}，但要居留一直没有中断。`,
+                `${since}, ${then}, provided nothing has interrupted the residence.`,
+              );
+  const couldBe =
+    pilot.possibleDate === at
+      ? L('模拟日就已经满足', 'you already meet them on the simulation date')
+      : L(
+          `最早可能是 ${pilot.possibleDate}`,
+          `it could be as early as ${pilot.possibleDate}`,
+        );
+  return {
+    timing: {
+      status,
+      earliestDate: status === 'UNKNOWN' ? undefined : sure,
+      sureDate: status === 'UNKNOWN' ? sure : undefined,
+    } as const,
+    check: check(
+      'C01',
+      status === 'MET' ? true : status === 'UNKNOWN' ? undefined : false,
+      '连续合法居留时间',
+      'Continuous lawful residence',
+      [
+        foreignLaw('arts. 125, 126(2), (4)–(5), pp100–101'),
+        foreignLaw('art. 3 n.º 1 v) (p29)'),
+        aimaProtection('Q11, p9'),
+        ...(pilot.checks[0]?.sources ?? []),
+      ],
+      pilot.pendingDetails,
+      listed(
+        L('', ' '),
+        conclusion,
+        sinceApplication,
+        L(
+          `按居留许可算，递交前 ${years} 年要一直合法居留（Lei 23/2007 art. 126 n.º 1 a、n.º 4）。`,
+          `On residence permits, you need lawful residence throughout the ${years} years before applying (Lei 23/2007 art. 126 n.º 1 a and n.º 4).`,
+        ),
+        wait
+          ? wait.until
+            ? L(
+                `获得保护以后的居留许可从 ${wait.until} 起；这以前的等候时间算不算，法律没有写（PD-726），如果算${wait.also}，${couldBe}。`,
+                `Your residence permits since protection was granted begin on ${wait.until}. The law does not say whether the wait before that counts (PD-726); if it does${wait.also}, ${couldBe}.`,
+              )
+            : L(
+                `获得保护以前的等候时间算不算，法律没有写（PD-726）；如果算，以后也一直合法居留${wait.also}，${couldBe}。`,
+                `The law does not say whether the wait before protection was granted counts (PD-726); if it does, and you have resided lawfully since${wait.also}, ${couldBe}.`,
+              )
+          : !asPermits && pilot.possibleDate !== onPermits && pilot.summary,
+        !open &&
+          wait?.asksRenewal &&
+          L(
+            '旧卡到期后、新卡开始前续期是不是一直在办理，请在问卷里补答。',
+            'Please answer in the questionnaire whether the renewal was being processed the whole time between your cards.',
+          ),
+        !asPermits && (wait || pilot.possibleDate === onPermits) && planned,
+      ),
+    ),
+  };
+}
 
 function blueCardTime(ctx: PtFullContext, at: IsoDate) {
   const e = ctx.req.longTerm?.blueCard;
@@ -580,11 +893,11 @@ function blueCardTime(ctx: PtFullContext, at: IsoDate) {
         ),
         e?.staysVerified === true ? true : undefined,
         e?.euAbsences &&
-          continuous(e.euAbsences, at, {
+          continuity(e.euAbsences, {
             years: rule.euYears,
             singleMonths: rule.singleAbsenceMonths,
             totalMonths: rule.totalAbsenceMonths,
-          }),
+          })(at),
       );
 }
 
@@ -735,13 +1048,22 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
 
   const blue = e?.basis === 'blue-card';
   const protection = e?.basis === 'international-protection';
+  // The years since the application for protection are enough where they
+  // serve, and no others may be complete sooner.
+  const since = isFreeMovement(ctx) ? undefined : protectionYears(req);
+  const counted =
+    since &&
+    (!since.serve || (pilot.possibleDate && pilot.possibleDate < since.until))
+      ? protectionTime(ctx, pilot, since)
+      : undefined;
   const protectionEligibleOn =
     e?.protectionApplicationDate &&
     yearsCompleteOn(e.protectionApplicationDate, time.longTermYears.value);
+  const continuous = protectionContinuity(req);
   const protectionFacts = all(
     e?.qualifyingProtectionGranted,
     e?.protectionContinuityVerified,
-    protectionAbsences(ctx, at),
+    continuous(at),
   );
   const selectedTime = blue
     ? check(
@@ -752,7 +1074,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
         [foreignLaw('arts. 121-I, 125–126'), ...p.blueCard.sources],
         ['PD-389'],
       )
-    : protection
+    : protection && !counted
       ? check(
           'C01',
           all(
@@ -811,7 +1133,7 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
     protectionEligibleOn &&
     protectionEligibleOn > at &&
     protectionFacts === true &&
-    protectionAbsences(ctx, protectionEligibleOn) === true
+    continuous(protectionEligibleOn) === true
   ) {
     waits.push({ check: selectedTime, until: protectionEligibleOn });
   }
@@ -831,11 +1153,9 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
         ]),
       ]
     : [];
-  const baseTime = pilotChecks(pilot, [
-    'C01',
-    'C01-SINGLE-ABSENCE',
-    'C01-TOTAL-ABSENCE',
-  ]);
+  const baseTime = counted
+    ? [counted.check]
+    : pilotChecks(pilot, ['C01', 'C01-SINGLE-ABSENCE', 'C01-TOTAL-ABSENCE']);
   if (!baseTime.length)
     baseTime.push(
       check(
@@ -888,7 +1208,9 @@ export function longTermResidence(ctx: PtFullContext, pilot: PtPathway) {
     {
       applicable: !isFreeMovement(ctx),
       waits,
-      ...(selectedTime ? {} : { pilot, timeChecks: baseTime }),
+      ...(selectedTime
+        ? {}
+        : { pilot, timing: counted?.timing, timeChecks: baseTime }),
       notes: [documents, fee],
     },
   );
@@ -1051,8 +1373,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     )
     .sort((a, b) => b.from.localeCompare(a.from))[0];
   const end = card && ptCardEnd(card, at);
-  const opens = end && addDays(end, -time.renewalWindowDays.value);
-  const deadline = end && addDays(end, -time.renewalDeadlineDays.value);
+  const { opens, deadline } = end
+    ? ptRenewalPeriod(card, end)
+    : { opens: undefined, deadline: undefined };
   // Without the filing date, a receipt or payment proof can show it was in time.
   const filedInTime =
     opens && deadline ? ptFiledInTime(e, opens, deadline, at) : undefined;
@@ -1221,10 +1544,19 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     ],
     ['PD-145', 'PD-149'],
     opens && deadline
-      ? L(
-          `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。逾期或例外请核对正式受理。`,
-          `The ordinary window for this card is ${opens} to ${deadline}. Verify formal acceptance for late filings and exceptions.`,
-        )
+      ? (opens > deadline
+          ? L(
+              `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
+              `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
+            )
+          : L(
+              `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
+              `The ordinary window for this card is ${opens} to ${deadline}. `,
+            )) +
+          L(
+            '逾期或例外请核对正式受理。',
+            'Verify formal acceptance for late filings and exceptions.',
+          )
       : undefined,
   );
   return pathway(
@@ -1286,7 +1618,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       timeChecks: [window],
       notes,
       renewalWindow:
-        opens && deadline && at <= deadline && !filedInTime
+        opens && deadline && at <= deadline && opens <= deadline && !filedInTime
           ? { from: opens, to: deadline }
           : undefined,
     },

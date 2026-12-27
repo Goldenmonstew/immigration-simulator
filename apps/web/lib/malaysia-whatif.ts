@@ -1,3 +1,4 @@
+import { addDays, addYears } from '@uk-immigration/engine';
 import { MalaysiaWhatIfControls } from '../app/malaysia/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -7,7 +8,7 @@ import {
   type MalaysiaDraft,
 } from './malaysia-draft';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import { renewedRow, type CountryWhatIf } from './whatif';
 
 export interface MalaysiaWhatIf {
   simulationDate: string;
@@ -76,13 +77,32 @@ export const malaysiaWhatIf: CountryWhatIf<MalaysiaDraft, MalaysiaWhatIf> = {
   // Each control replaces its answer only after it is changed, so an
   // untouched comparison keeps the questionnaire's own answers. None changes
   // the routes, the relationship or the person assessed.
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const draft = activeMalaysiaAnswers(stored);
     const before = initial(stored);
     const next: MalaysiaDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
     };
+    // Every pass has a last day here, and a renewal is a further period. How
+    // long it runs is an assumption, only to stand for a pass still valid on
+    // the compared date: a year past it leaves the months RP-T asks for, as
+    // the dates on the result page do.
+    // A UNHCR card is no pass.
+    const pass = renewedRow(
+      draft.passes,
+      renewed,
+      ({ kind }) => kind !== 'unhcr',
+    );
+    if (pass)
+      next.passes = [
+        ...draft.passes!,
+        {
+          kind: pass.kind,
+          from: addDays(pass.to, 1),
+          to: addYears(knobs.simulationDate, 1),
+        },
+      ];
     if (knobs.noTrips && draft.trips) next.trips = [];
     // A cleared date keeps the questionnaire's answer.
     if (knobs.prSince && knobs.prSince !== before.prSince)

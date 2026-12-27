@@ -289,6 +289,7 @@ function run(draft: AustraliaDraft, locale: Locale): MachineResult {
       ),
     })),
     resultNotes: [say('au.result.timing', locale)],
+    ...(result.renewedCards && { renewedCards: result.renewedCards }),
   };
 }
 

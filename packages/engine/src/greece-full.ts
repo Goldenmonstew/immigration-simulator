@@ -9,7 +9,7 @@ import type {
   CountryResult,
 } from './country-result';
 import { addDays, addMonths, addYears } from './dates';
-import { HORIZON_YEARS } from './pilot';
+import { HORIZON_YEARS, renewedCard, renewedCards } from './pilot';
 import {
   blueMobilityTiming,
   type GrBlueCardMobility,
@@ -24,6 +24,7 @@ import type {
   GrTrip,
 } from './greece';
 import {
+  cardToRenewOn,
   commonChecks,
   ordinaryRenewalWindow,
   type GrCommonAnswers,
@@ -265,7 +266,8 @@ function goldenRenewalTime(
 ): GrPathway | undefined {
   const expiry =
     req.currentCardExpiresOn ?? recordedCardExpiry(req, 'investor');
-  if (!expiry) return undefined;
+  // The timeline says that it needs the date on the permit.
+  if (!expiry) return original?.status === 'UNKNOWN' ? original : undefined;
   const window = ordinaryRenewalWindow(req, expiry, c);
   if (
     original &&
@@ -1051,6 +1053,18 @@ function evaluateGreece(
       assessedOn,
       investorQuestions,
     );
+  // The questionnaire asks for the date on a card being renewed apart from the
+  // permits, which can leave out the end of one still running.
+  const renewing = ids.map((id, i) => {
+    const to = pathways[i].checks.some(
+      (check) => check.id === 'C-07-window' || check.id === 'GV-TIME-RENEWAL',
+    )
+      ? cardToRenewOn(id, requestFor(id))
+      : undefined;
+    return to && to >= today && !permits?.some((p) => p.to === to)
+      ? { to }
+      : undefined;
+  });
   return {
     policyAsOf: policy.asOf,
     columns: [
@@ -1060,5 +1074,10 @@ function evaluateGreece(
         pathways,
       },
     ],
+    ...renewedCards([
+      renewedCard(req.renewed?.permits ?? []),
+      renewedCard(req.renewed?.blueCard ?? []),
+      ...renewing,
+    ]),
   };
 }

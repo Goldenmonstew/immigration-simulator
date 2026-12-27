@@ -683,6 +683,24 @@ export const unitedStatesFullSources = {
       'https://travel.state.gov/content/travel/en/us-visas/immigrate/the-immigrant-visa-process/step-10-prepare-for-the-interview/step-11-applicant-interview.html',
     ),
   ],
+  interviewLocation: [
+    source(
+      'SRC-866',
+      'DOS Adjudicating Immigrant Visa (IV) Applicants in Their Country of Residence, points 1–2, Existing Appointments, Exceptions and last paragraph',
+    ),
+  ],
+  interviewScheduling: [
+    source(
+      'SRC-867',
+      'DOS IV Scheduling Status Tool, introduction; How to use and interpret the IV Tool; Visa interview locations: embassies and consulates',
+    ),
+  ],
+  issuancePause: [
+    source(
+      'SRC-865',
+      'DOS Immigrant Visa Processing Updates for Nationalities at High Risk of U.S. Public Benefits Reliance, paragraphs 1–3',
+    ),
+  ],
   entrySuspension10949: [
     source(
       'SRC-281',
@@ -1483,6 +1501,17 @@ export const unitedStatesFull2026_11 = {
     executiveOrder14442: parameter(
       { order: '14442', signed: '2026-12-09' },
       s.executiveOrder14442,
+    ),
+    // NVC schedules immigrant visa interviews in the country of residence, or
+    // of nationality on request, from this day. Whether a post operates as
+    // usual is on its own website (PD-730).
+    interviewInResidenceFrom: parameter('2025-11-01', s.interviewLocation),
+    // A court order ended the pause. If it is overturned, the notice and the
+    // change log have to change. The notice does not say how cases refused
+    // only because of the pause are handled (PD-731).
+    issuancePause: parameter(
+      { countries: 75, effective: '2026-01-21', endedOn: '2026-08-21' },
+      s.issuancePause,
     ),
     homeResidence: parameter(
       {

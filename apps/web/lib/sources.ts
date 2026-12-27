@@ -735,6 +735,12 @@ export const sourceUrls: Record<string, string> = {
     'https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261120-SIJAdjustment.pdf',
   'SRC-839':
     'https://www.govinfo.gov/content/pkg/FR-2026-07-02/pdf/2026-13392.pdf',
+  'SRC-865':
+    'https://travel.state.gov/en/newsroom/visas/2026/immigrant-visa-processing-updates-for-nationalities-at-high-risk-of-public-benefits-usage.html',
+  'SRC-866':
+    'https://travel.state.gov/en/newsroom/visas/2026/adjudicating-immigrant-visa--iv--applicants-in-their-country-of-.html',
+  'SRC-867':
+    'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/iv-wait-times.html',
   'SRC-500':
     'https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf',
   'SRC-501':
@@ -980,6 +986,8 @@ export const sourceUrls: Record<string, string> = {
   'SRC-858':
     'https://aima.gov.pt/pt/noticias/aima-disponibiliza-novo-servico-exclusivamente-online-para-pedidos-de-certidao-de-contagem-do-tempo-de-residencia',
   'SRC-859': 'https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa',
+  'SRC-860':
+    'https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis',
 };
 
 export { sourcePages } from './source-pages';

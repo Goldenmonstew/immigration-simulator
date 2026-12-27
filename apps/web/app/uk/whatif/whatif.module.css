@@ -64,6 +64,12 @@
   margin: 3px 0 0;
   accent-color: #00703c;
 }
+.renewal {
+  margin-bottom: 24px;
+}
+.renewal .checkbox {
+  margin-bottom: 0;
+}
 .hint,
 .ruleMeta {
   font-size: 0.95rem;

@@ -2,6 +2,7 @@ import type {
   UsAdmissionAnswers,
   UsNaturalizationAnswers,
 } from '@uk-immigration/engine';
+import { usSpouseCitizenAnswer } from '@uk-immigration/engine/united-states';
 import { UnitedStatesWhatIfControls } from '../app/united-states/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import { validDate } from './dates';
@@ -117,7 +118,8 @@ function setDecisionAvailability(draft: UsDraft, value: Availability) {
 
 // Answers that describe the assessment date keep describing it when the
 // comparison moves the date: availability for its month moves to the month
-// charts, and counts and wage records run to that date.
+// charts, counts and wage records run to that date, and a "no" on the
+// spouse's citizenship is read there.
 function keepAssessmentDate(draft: UsDraft, original: string) {
   if (draft.simulationDate === original) return;
   const admission = draft.admission;
@@ -143,6 +145,12 @@ function keepAssessmentDate(draft: UsDraft, original: string) {
     draft.humanitarian.presenceThrough ??= original;
   if (draft.employment?.wageYears?.length)
     draft.employment.wagePeriodThrough ??= original;
+  const spouse = draft.naturalization?.spouse;
+  if (
+    spouse &&
+    usSpouseCitizenAnswer({ ...draft, simulationDate: original }) === undefined
+  )
+    delete spouse.spouseCitizenRequiredPeriod;
 }
 
 // The return date control needs a trip to change.

@@ -1013,7 +1013,7 @@ test('a renewal filing date cannot be after the simulation date', () => {
   expect(pt.validateStep(filed)).toEqual({});
   const knobs = { ...pt.whatif.initial(filed), simulationDate: '2026-10-01' };
   expect(pt.whatif.validate(pt.whatif.apply(filed, knobs), knobs)).toEqual({
-    date: 'pt.error.afterSimulation',
+    date: 'pt.whatif.tooEarly',
   });
 });
 
@@ -1295,13 +1295,19 @@ test('what-if controls change copies of the draft and point to their conditions'
   expect(
     whatif.validate(permanent, { ...residenceKnobs, simulationDate: 'x' }),
   ).toEqual({ date: 'pt.error.date' });
-  const filed = { ...draft, pendingApplication: '2026-10-01' };
-  expect(
-    whatif.validate(
-      whatif.apply(filed, { ...knobs, simulationDate: '2026-09-01' }),
-      { ...knobs, simulationDate: '2026-09-01' },
-    ),
-  ).toEqual({ date: 'pt.error.afterSimulation' });
+  // Shown under the simulation date itself, so it names the other dates.
+  const filed = { ...draft, pendingApplication: '2026-11-01' };
+  const early = whatif.validate(
+    whatif.apply(filed, { ...knobs, simulationDate: '2026-10-01' }),
+    { ...knobs, simulationDate: '2026-10-01' },
+  );
+  expect(early).toEqual({ date: 'pt.whatif.tooEarly' });
+  expect(t(early.date)).toBe(
+    '模拟日期早于问卷里已经发生的事项（如递交申请、获得保护），请选晚一些的日期。',
+  );
+  expect(t(early.date, 'en')).toMatch(
+    /^The simulation date is before something that has already happened/,
+  );
 
   expect(whatif.focusForRule('PT-A03', 'PT-NATURALISATION')).toBe(
     'natLanguage',
@@ -1632,6 +1638,19 @@ const branches: PtFullRequest[] = [
       pendingApplication,
     })),
   ),
+  // Protection whose residence an absence interrupted, with no permit entered
+  // for the time since (task 284).
+  {
+    simulationDate: '2026-12-26',
+    route: 'other',
+    permits: [],
+    trips: [{ departed: '2021-05-01', returned: '2022-01-10' }],
+    longTerm: {
+      basis: 'international-protection',
+      qualifyingProtectionGranted: true,
+      protectionApplicationDate: '2019-03-01',
+    },
+  },
   // Time abroad between the fewest and the most days of 10 months.
   {
     simulationDate: '2026-12-18',
@@ -1829,12 +1848,13 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 545 ||
         n === 546 ||
         n === 688 ||
+        n === 730 ||
         n === 820 ||
         n === 844 ||
         n === 845 ||
         n === 848 ||
         n === 853 ||
-        (n >= 857 && n <= 859),
+        (n >= 857 && n <= 860),
       id,
     ).toBe(true);
   }
@@ -3169,7 +3189,7 @@ test.each(['zh-CN', 'en'] as const)(
         .find((change) => change.date === date)!
         .sources.map(({ srcId }) => srcId);
     expect(cited('2026-12-22')).toEqual(['SRC-858', 'SRC-858']);
-    expect(cited('2026-05-19')).toEqual(['SRC-120', 'SRC-127', 'SRC-859']);
+    expect(cited('2026-05-19')).toEqual(['SRC-120', 'SRC-859']);
     expect(html).toContain(
       'href="https://www.gov.pt/servicos/pedir-a-nacionalidade-portuguesa"',
     );
@@ -3210,9 +3230,5 @@ test.each(['zh-CN', 'en'] as const)(
       locator: 'RNP arts. 27-B(1) (p27), 32(11) (p16)',
     });
     expect(html).toContain('data-source="SRC-820"');
-    // Its pages did not open in the last source check.
-    expect(
-      html.match(/<p id="unchecked-sites"[^>]*>(.*?)<\/p>/)![1],
-    ).toMatch(/justica\.gov\.pt.*2026-12-07/);
   },
 );

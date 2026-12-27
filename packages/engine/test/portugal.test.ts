@@ -1329,7 +1329,7 @@ describe('the date on the last card (task 273)', () => {
     const at = { simulationDate: '2026-12-24', permits };
     for (const id of ['PT-NATURALISATION', 'PT-PERMANENT'] as const) {
       expect(pathway(at, id).assumptions.at(-1)).toContain(
-        '最后一张许可的卡面到期日（2028-02-29）之后按按时续期推算。',
+        '最后一张许可的卡面到期日（2028-02-29）之后当作按时续期来推算。',
       );
       expect(pathway({ ...at, locale: 'en' }, id).assumptions.at(-1)).toContain(
         'After the date on the last card (2028-02-29)',
@@ -1401,7 +1401,7 @@ describe('the date on the last card (task 273)', () => {
       locale?: 'en',
     ) => pathway({ simulationDate, permits, trips, locale }, id);
     const renewed =
-      '最后一张许可的卡面到期日（2027-01-09）之后按按时续期推算。';
+      '最后一张许可的卡面到期日（2027-01-09）之后当作按时续期来推算。';
     const unmet =
       '黄金签证的续期现在还有条件没满足，这个日期以续期获准为前提。';
 
@@ -1463,7 +1463,7 @@ describe('the date on the last card (task 273)', () => {
         expect(p.assumptions.at(-1)).toContain(
           '按录入的出境，黄金签证的最低停留天数到卡面到期日（2027-01-09）已补不够，续期无望，只算到那天。',
         );
-        expect(p.assumptions.at(-1)).not.toContain('按按时续期推算');
+        expect(p.assumptions.at(-1)).not.toContain('当作按时续期来推算');
       }
       expect(at(day, trips, 'PT-PERMANENT', 'en').assumptions.at(-1)).toContain(
         'can no longer be met by the date on the card (2027-01-09)',

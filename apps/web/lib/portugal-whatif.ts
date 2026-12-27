@@ -9,7 +9,7 @@ import {
   type PortugalDraft,
 } from './portugal-draft';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import { renewRow, type CountryWhatIf } from './whatif';
 
 export interface PortugalWhatIf {
   simulationDate: string;
@@ -108,17 +108,20 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
   initial,
   // Each control replaces its answers only after it is changed, so an
   // untouched comparison keeps the questionnaire's own evidence.
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const draft = activePortugalAnswers(stored);
     const before = initial(stored);
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
+      // A residence visa replaces no card.
+      permits: renewRow(draft.permits, renewed, ({ kind }) => kind !== 'visa'),
       // Refilter dated questions and housing evidence at the comparison date.
       nationality: stored.nationality,
       partner: stored.partner,
       renewal: stored.renewal,
       investment: stored.investment,
+      longTerm: stored.longTerm,
       residence: {
         ...draft.residence,
         accommodation: stored.residence.accommodation,
@@ -168,7 +171,7 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
       const issues = Object.values(validatePortugalStep({ ...draft, step }));
       if (issues.length) {
         errors.date = issues.includes('pt.error.afterSimulation')
-          ? 'pt.error.afterSimulation'
+          ? 'pt.whatif.tooEarly'
           : 'pt.whatif.invalid';
         break;
       }

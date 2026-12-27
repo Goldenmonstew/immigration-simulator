@@ -53,10 +53,6 @@ export const portugal2026_11 = {
       value: '2026-05-19',
       sources: [
         { srcId: 'SRC-120', locator: 'LO 1/2026 art. 7 n.º 2, art. 8 (p7)' },
-        {
-          srcId: 'SRC-127',
-          locator: 'Regulamentação complementar',
-        },
       ],
     },
     // The earlier text (LO 1/2024) applies to applications made from this
@@ -364,12 +360,8 @@ export const portugalFull2026_11 = {
       'RNP arts. 27-B(1) (p27), 32(11) (p16)',
     ),
     // Stateless minors answer for crime and security from this age (RNP art.
-    // 20-A(2)); the guide gives it for the criminal records to provide.
-    criminalResponsibilityAge: input(
-      16,
-      'SRC-483',
-      'Documentos necessários · registo criminal a partir dos 16 anos',
-    ),
+    // 20-A(2)).
+    criminalResponsibilityAge: input(16, 'SRC-860', 'Código Penal art. 19'),
     cipleFee: input(
       100,
       'SRC-482',
@@ -643,11 +635,7 @@ export const portugalFull2026_11 = {
       'Lei 37/2006 art. 24(3), p5722',
     ),
     relationshipYears: input(3, nationality, 'Lei 37/81 art. 3(1), (3), p9'),
-    partnerStatementMonths: input(
-      3,
-      'SRC-483',
-      'Documentos necessários · união de facto',
-    ),
+    partnerStatementMonths: input(3, 'SRC-470', 'RNP art. 14(4), p32'),
     oppositionYears: input(
       { relationship: 6, period: 2 },
       nationality,

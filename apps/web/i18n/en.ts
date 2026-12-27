@@ -357,6 +357,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Unable to read or save scenarios. Check that browser storage is available.',
   'scenarios.unreadable':
     'The scenarios saved on this device are damaged, so they cannot be read and new ones cannot be saved. The stored content is unchanged.',
+  'scenarios.deleteUnreadable': 'Delete the damaged scenario list',
+  'scenarios.confirmDeleteUnreadable':
+    'Delete the damaged scenario list for this country? The whole list will be deleted, including any scenarios in it that are still intact, and cannot be recovered afterwards. Your draft on this device and the scenarios for other countries are not affected.',
   'step.principal': 'Principal applicant',
   'principal.banner': 'Entering details for: principal applicant',
   'principal.sharedDate': 'Shared simulation date:',
@@ -601,6 +604,15 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Enter both the departure and return dates for this trip to count.',
   'whatif.tripInvalid':
     'The return date is before the departure date, so this trip is not counted.',
+  'whatif.cardDatePassed':
+    'The simulation date is after the expiry date of the last permit or visa you entered ({date}).',
+  'whatif.cardDatesPassed':
+    'You entered two records of permits, and the simulation date is after the expiry date of the last one in each ({date}).',
+  'whatif.renewed': 'Treat as renewed on time',
+  'whatif.renewedTicked':
+    'Ticked: taken as renewed before it expired and still valid on the simulation date, as the result page assumes when it works out dates.',
+  'whatif.renewedUnticked':
+    'Unticked: worked out from the expiry date and any renewal you entered. If it was not renewed, it has expired by the simulation date, so you can see the result of applying after that.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',

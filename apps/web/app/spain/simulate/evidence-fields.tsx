@@ -252,7 +252,7 @@ function Question({
               {t(
                 value === undefined
                   ? `es.form.${field.none?.confirm ?? 'noRecords'}`
-                  : 'es.form.resetRecords',
+                  : `es.form.${field.none?.reset ?? 'resetRecords'}`,
               )}
             </button>
           </div>

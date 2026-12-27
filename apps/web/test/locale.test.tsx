@@ -250,21 +250,24 @@ test('task 34 / A8 #18: English counts switch between singular and plural', () =
 });
 
 // The button that confirms there is nothing to list, the line shown once it is
-// pressed, and the hints that point to it. The app has one switch for this, so
-// every country gives it the same name (task 276).
+// pressed, the button that takes the answer back, and the hints that point to
+// the first. The app has one switch for this, so every country gives them the
+// same names (tasks 276 and 282).
 const confirmNone: TranslationKey[][] = [
-  ['au.form.noRecords', 'au.form.emptyConfirmed'],
-  ['ca.form.noRecords', 'ca.form.emptyConfirmed'],
-  ['de.form.noRecords', 'de.form.emptyConfirmed'],
+  ['au.form.noRecords', 'au.form.emptyConfirmed', 'au.form.resetRecords'],
+  ['ca.form.noRecords', 'ca.form.emptyConfirmed', 'ca.form.resetRecords'],
+  ['de.form.noRecords', 'de.form.emptyConfirmed', 'de.form.resetRecords'],
   [
     'es.form.noRecords',
     'es.form.emptyConfirmed',
+    'es.form.resetRecords',
     'es.form.historyHint',
     'es.field.children',
   ],
   [
     'gr.form.noRecords',
     'gr.form.emptyConfirmed',
+    'gr.form.resetRecords',
     'gr.hint.permits',
     'gr.hint.trips',
     'gr.hint.backlogRenewals',
@@ -273,14 +276,21 @@ const confirmNone: TranslationKey[][] = [
   [
     'ie.form.confirmNone',
     'ie.form.noneConfirmed',
+    'ie.form.resetNone',
     'ie.form.intro1',
     'ie.error.list',
   ],
-  ['jp.form.noRecords', 'jp.form.emptyConfirmed'],
-  ['my.form.noRecords', 'my.form.emptyConfirmed', 'my.form.listRequired'],
+  ['jp.form.noRecords', 'jp.form.emptyConfirmed', 'jp.form.resetRecords'],
+  [
+    'my.form.noRecords',
+    'my.form.emptyConfirmed',
+    'my.form.resetRecords',
+    'my.form.listRequired',
+  ],
   [
     'nz.form.noRecords',
     'nz.form.emptyConfirmed',
+    'nz.form.resetRecords',
     'nz.h.dependants',
     'nz.h.dependentChildrenUnlawfullyInNz',
     'nz.h.convictions',
@@ -288,18 +298,21 @@ const confirmNone: TranslationKey[][] = [
   [
     'pt.form.noRecords',
     'pt.form.emptyConfirmed',
+    'pt.form.resetRecords',
     'pt.form.listRequired',
     'pt.hint.absences',
   ],
-  ['us.form.noRecords', 'us.form.noneConfirmed'],
+  ['us.form.noRecords', 'us.form.noneConfirmed', 'us.form.reset'],
 ];
 test.each(confirmNone)(
   '%s has the name every country uses, and the hints give it',
-  (button, confirmed, ...hints) => {
+  (button, confirmed, undo, ...hints) => {
     expect(t(button)).toBe('确认没有记录');
     expect(t(button, 'en')).toBe('Confirm there are none');
     expect(t(confirmed)).toBe('已确认没有记录。');
     expect(t(confirmed, 'en')).toBe('Confirmed: none.');
+    expect(t(undo)).toBe('撤销“没有记录”');
+    expect(t(undo, 'en')).toBe('Undo “none”');
     for (const hint of hints) {
       expect(t(hint)).toContain(t(button));
       // The English Greek hints describe the step without naming the button.

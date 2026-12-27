@@ -23,7 +23,7 @@ import {
 } from './australia-draft';
 import { australiaDraftPathways } from './australia-fields';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import { renewedRow, renewRow, type CountryWhatIf } from './whatif';
 
 type HealthStatus = NonNullable<
   NonNullable<AuFullRequest['publicInterest']>['health']
@@ -197,6 +197,10 @@ function regionalIncomeYears(
 export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
   focusControls: australiaFocusControls,
   focusForRule: (id) => focusByCondition[id],
+  renewedNote: (draft) =>
+    australiaDraftPathways(draft).some((id) => id.endsWith('-HK'))
+      ? 'au.whatif.renewedHongKong'
+      : undefined,
   initial(stored) {
     const draft = activeAustraliaAnswers(stored);
     return {
@@ -209,7 +213,7 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       health: draft.publicInterest?.health,
     };
   },
-  apply(draft, knobs) {
+  apply(draft, knobs, renewed = []) {
     const simulationDate = validDate(knobs.simulationDate)
       ? knobs.simulationDate
       : draft.simulationDate;
@@ -222,6 +226,13 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       next.visas = bindLegacyVisitorNonGrants(draft);
       next.visitorEvidenceFrom =
         draft.visitorEvidenceFrom ?? draft.simulationDate;
+    }
+    if (renewedRow(next.visas, renewed)) {
+      next.visas = renewRow(next.visas, renewed);
+      // The Hong Kong streams build on the very visa entered (SRC-062 Sch 1
+      // items 1137(4L)(e), 1139(3)(ca)): as in projected dates, one renewed
+      // after it does not count for them.
+      next.hongKongPrimaryVisaTerms = false;
     }
 
     if (knobs.ieltsBand !== undefined) {

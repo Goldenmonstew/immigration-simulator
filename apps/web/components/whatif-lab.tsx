@@ -307,6 +307,7 @@ function WhatIfLab<D extends CountryDraft, K>({
   backHref: string;
 }) {
   const { t, locale } = useTranslation();
+  const p = punct(locale);
   const controls = country.whatif;
   const [knobs, setKnobs] = useState<K>(() => {
     if (!target || target.assessment) return controls.initial(draft, target);
@@ -336,7 +337,28 @@ function WhatIfLab<D extends CountryDraft, K>({
     control?.scrollIntoView({ block: 'center' });
     control?.focus({ preventScroll: true });
   }, [controls, target]);
-  const afterDraft = controls.apply(draft, knobs);
+  const [renewed, setRenewed] = useState(true);
+  const renewedNote = controls.renewedNote?.(draft);
+  const asEntered = controls.apply(draft, knobs);
+  const date = asEntered.simulationDate;
+  // The cards the result page would take as renewed on time with the other
+  // changes made: without its trips, a golden visa can be renewed again.
+  const others = { ...knobs, simulationDate: draft.simulationDate };
+  const unmoved = controls.apply(draft, others);
+  const { renewedCards = [] } =
+    (date > draft.simulationDate &&
+      // With the date alone moved, that is the result already shown.
+      JSON.stringify(others) !== JSON.stringify(controls.initial(draft)) &&
+      !Object.keys(controls.validate(unmoved, others)).length &&
+      readPageResult(country, locale, unmoved, 'preview').result) ||
+    before;
+  // Those whose date has passed on the compared date. Past `until` the result
+  // page does not take them so either.
+  const passed = renewedCards.filter(
+    ({ to, until }) => to < date && (!until || date <= until),
+  );
+  const afterDraft =
+    renewed && passed.length ? controls.apply(draft, knobs, passed) : asEntered;
   const errors = controls.validate(afterDraft, knobs);
   const compared = Object.keys(errors).length
     ? undefined
@@ -374,11 +396,40 @@ function WhatIfLab<D extends CountryDraft, K>({
               setKnobs((current) => ({ ...current, ...patch }))
             }
           />
+          {passed.length > 0 && (
+            <div className={styles.renewal}>
+              <p id="whatif-renewed-date">
+                {t(
+                  passed.length > 1
+                    ? 'whatif.cardDatesPassed'
+                    : 'whatif.cardDatePassed',
+                ).replace('{date}', passed.map(({ to }) => to).join(p.list))}
+              </p>
+              <label className={styles.checkbox}>
+                <input
+                  id="whatif-renewed"
+                  type="checkbox"
+                  checked={renewed}
+                  aria-describedby="whatif-renewed-date whatif-renewed-hint"
+                  onChange={(event) => setRenewed(event.target.checked)}
+                />
+                {t('whatif.renewed')}
+              </label>
+              <div id="whatif-renewed-hint" className={styles.hint}>
+                <p>{t('whatif.renewedTicked')}</p>
+                {renewedNote && <p>{t(renewedNote)}</p>}
+                <p>{t('whatif.renewedUnticked')}</p>
+              </div>
+            </div>
+          )}
           <div className={site.actions}>
             <button
               type="button"
               className={site.secondary}
-              onClick={() => setKnobs(() => controls.initial(draft))}
+              onClick={() => {
+                setKnobs(() => controls.initial(draft));
+                setRenewed(true);
+              }}
             >
               {t('whatif.reset')}
             </button>

@@ -342,11 +342,14 @@ export function ordinaryRenewalWindow(
   return { met, early, late, sources, text };
 }
 
+/** The date entered for the card that `id` renews. */
+export const cardToRenewOn = (id: GrFullPathwayId, req: GrFullRequest) =>
+  (id === 'GR-TEN-YEAR' && req.tenYear?.cardExpiresOn) ||
+  (id === 'GR-GREEK-FAMILY-PR' && req.greekFamily?.priorCardExpiry) ||
+  req.currentCardExpiresOn;
+
 function renewalCheck(id: GrFullPathwayId, req: GrFullRequest, c: GrContext) {
-  const expiry =
-    (id === 'GR-TEN-YEAR' && req.tenYear?.cardExpiresOn) ||
-    (id === 'GR-GREEK-FAMILY-PR' && req.greekFamily?.priorCardExpiry) ||
-    req.currentCardExpiresOn;
+  const expiry = cardToRenewOn(id, req);
   if (id === 'GR-LONG-TERM')
     return c.check(
       'C-07-window',
@@ -364,8 +367,12 @@ function renewalCheck(id: GrFullPathwayId, req: GrFullRequest, c: GrContext) {
     'Residence card renewal window',
     window ? window.met : undefined,
     window ? window.sources : p.renewalWindowMonths.sources,
-    window ? window.text : '请填写当前卡片到期日。',
-    window ? window.text : 'Enter the expiry date on the current card.',
+    window
+      ? window.text
+      : '续期窗口按当前卡片的到期日算：还没有填的，请填写；当作已按时续期的，新卡的到期日现在还不知道。',
+    window
+      ? window.text
+      : 'The renewal window is worked out from the expiry date on the current card. Enter it if you have not; if the card is taken as renewed on time, the date on the new one is not known yet.',
   );
 }
 

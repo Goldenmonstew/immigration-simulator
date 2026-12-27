@@ -770,7 +770,7 @@ describe('M.2 acquisition and conversion', () => {
       status: 'FUTURE',
       earliestDate: filing,
       assumptions: [
-        '最后一张许可的卡面到期日（2027-11-24）之后按按时续期推算。',
+        '最后一张许可的卡面到期日（2027-11-24）之后当作按时续期来推算。',
       ],
     });
     // Filed that day on this card alone, it has ended; the last day of its

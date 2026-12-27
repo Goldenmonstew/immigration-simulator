@@ -177,6 +177,8 @@ export interface PtLongTermEvidence {
   protectionApplicationDate?: IsoDate;
   qualifyingProtectionGranted?: boolean;
   protectionContinuityVerified?: boolean;
+  /** Asked only where the years depend on it (ptAsksProtectionGrant). */
+  protectionGrantedOn?: IsoDate;
   protectionWithdrawal?: PtOfficialReview;
   /** Formal evidence that the relevant legal segments, including any weighted study, have been checked. */
   blueCard?: {

@@ -33,6 +33,16 @@ const amendment = v.constitutionAmendment2025;
 // The Act A1752 column assesses the amended text with its own values.
 const valuesOf = (amended: boolean) => (amended ? malaysiaA1752.values : v);
 
+const heldPasses = ({ req }: MyContext) =>
+  (req.passes ?? []).filter((p) => p.kind !== 'unhcr');
+
+/**
+ * The last pass, renewed on time when its date passes, as the dates for
+ * permanent residence assume (task 273).
+ */
+export const passToRenew = (ctx: MyContext) =>
+  cardToRenew(heldPasses(ctx), ctx.date, () => true);
+
 /**
  * Residence under the Second Schedule Part III s.20: permanent residence
  * counts from the Permit Masuk issue date; short absences and those for
@@ -48,10 +58,8 @@ function residence(ctx: MyContext, until: IsoDate) {
     (t) => t.returned >= addMonths(t.departed, v.shortAbsenceMonths.value),
   );
   const counted = ['health', 'government-service'];
-  const held = (req.passes ?? []).filter((p) => p.kind !== 'unhcr');
-  // The last pass is renewed on time when its date passes, as the dates for
-  // permanent residence assume (task 273).
-  const renewed = cardToRenew(held, ctx.date, () => true);
+  const held = heldPasses(ctx);
+  const renewed = passToRenew(ctx);
   const passes = union([
     ...held.map(passSpan),
     ...(renewed ? [{ start: addDays(renewed.to, 1), end: until }] : []),

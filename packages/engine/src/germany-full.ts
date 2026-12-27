@@ -41,6 +41,7 @@ import { commonChecks, type DeCommonAnswers } from './germany-full-common';
 import { feeChecks, type DeFeeAnswers } from './germany-fees';
 import { all, any, check, src } from './germany-full-shared';
 import { addMonths } from './dates';
+import { renewedCards } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate } from './types';
 
@@ -134,7 +135,7 @@ function currentPermit(req: DeFullRequest) {
 function pilotReader(req: DeFullRequest) {
   const cache = new Map<string, ReturnType<typeof evaluateGermanyTimeline>>();
   const titleLosses = naturalisationTitleLosses(req);
-  return (
+  const read = (
     route: PilotRoute,
     trained = req.trainedInGermany,
     credited = req.contributionMonths,
@@ -203,12 +204,13 @@ function pilotReader(req: DeFullRequest) {
             : 'DE-SETTLEMENT';
     return result.pathways.find((pathway) => pathway.id === id);
   };
+  return { read, timelines: cache };
 }
 
 function timeCheck(
   route: PilotRoute,
   req: DeFullRequest,
-  read: ReturnType<typeof pilotReader>,
+  read: ReturnType<typeof pilotReader>['read'],
   checks: CountryCheck[],
   unresolvedDocument: boolean,
 ) {
@@ -617,10 +619,29 @@ export function germanyDocumentPermits(req: DeFullRequest) {
 export const germanyPermitToRenew = (req: DeFullRequest) =>
   dePermitToRenew(germanyDocumentPermits(req) ?? [], req.simulationDate);
 
+/**
+ * The same where no timeline was needed or could be drawn. Whether a trip has
+ * ended the permit does not depend on the first arrival, which the routes
+ * without a timeline leave optional.
+ */
+function untimedCard(req: DeFullRequest) {
+  const { permits = [], trips = [] } = req;
+  const [firstEntry] = permits.map((p) => p.from).sort();
+  if (!firstEntry) return undefined;
+  return evaluateGermanyTimeline({
+    ...req,
+    firstEntry,
+    permits,
+    trips,
+    settlementRoute: 'general',
+    naturalisationRoute: 'general',
+  }).renewedCard;
+}
+
 export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
   const { req, reviews } = matchDocuments(input);
   const L = textFor(req);
-  const read = pilotReader(req);
+  const { read, timelines } = pilotReader(req);
   const pathways = [...new Set(req.routes ?? DE_FULL_ROUTES)].map(
     (route): CountryPathway => {
       const national = ['R07', 'R08', 'R16', 'R17'].includes(route);
@@ -803,6 +824,11 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
       };
     },
   );
+  // Some routes have no condition on the permit held.
+  const relyOnPermit = pathways.some(
+    ({ id, checks }) =>
+      id === 'DE-R00' || checks.some((c) => c.id === 'DE-C63-current'),
+  );
   return {
     policyAsOf: policy.asOf,
     columns: [
@@ -812,5 +838,10 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
         pathways,
       },
     ],
+    ...renewedCards(
+      timelines.size
+        ? [...timelines.values()].map((time) => time.renewedCard)
+        : [relyOnPermit ? untimedCard(req) : undefined],
+    ),
   };
 }

@@ -261,7 +261,9 @@ const change = (
     | 'entrySuspension'
     | 'authorizedTravel'
     | 'selective'
-    | 'n400Form',
+    | 'n400Form'
+    | 'interviewLocation'
+    | 'issuancePause',
   sources: RuleMeta['sources'],
   values: Record<string, string | number> = {},
 ) => {
@@ -383,10 +385,10 @@ const civics = full.civicsTest.value;
 const presence = full.unlawfulPresence.value;
 const selective = full.selective.value;
 const n400Form = full.n400FormEdition.value;
+const pause = full.issuancePause.value;
 export const unitedStatesPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
-  uncheckedSites: [{ site: 'fam.state.gov', checkedOn: '2026-11-21' }],
   pathways: usPathways.map((id) => ({
     id,
     title: title(`us.option.${id}`),
@@ -449,6 +451,15 @@ export const unitedStatesPolicy = withPolicySources({
     change(n400Form.requiredFrom, 'n400Form', full.n400FormEdition.sources, {
       current: n400Form.current,
       previous: n400Form.previous,
+    }),
+    change(
+      full.interviewInResidenceFrom.value,
+      'interviewLocation',
+      full.interviewInResidenceFrom.sources,
+    ),
+    change(pause.endedOn, 'issuancePause', full.issuancePause.sources, {
+      countries: pause.countries,
+      effective: pause.effective,
     }),
   ],
 });

@@ -1,5 +1,5 @@
 import { RULE_SETS } from './evaluate';
-import type { PilotStatus } from './pilot';
+import type { PilotStatus, RenewedCard } from './pilot';
 import type {
   DecisionOutcome,
   IsoDate,
@@ -53,6 +53,11 @@ export interface CountryResult {
   policyAsOf: IsoDate;
   columns: CountryColumn[];
   shortCircuit?: { reason: string; message: string };
+  /**
+   * The cards that projected dates take as renewed on time, one for each
+   * record of them that ends with one (cardToRenew).
+   */
+  renewedCards?: RenewedCard[];
 }
 
 const ukCheckStatus = {

@@ -120,14 +120,44 @@ export function withRenewal<T extends DatedTitle>(
 /** What a projection assumes after the date on that card. */
 export const renewedAfter = (L: Lang, expiry: IsoDate) =>
   L(
-    `最后一张许可的卡面到期日（${expiry}）之后按按时续期推算。`,
+    `最后一张许可的卡面到期日（${expiry}）之后当作按时续期来推算。`,
     ` After the date on the last card (${expiry}), it is taken as renewed on time.`,
   );
 
-/** The same for titles that withRenewal may have added to. */
-export function renewalNote(L: Lang, titles: readonly DatedTitle[]) {
+/** A card that projections take as renewed on time. */
+export interface RenewedCard {
+  /** The date on it. */
+  to: IsoDate;
+  /** The last day they take it as renewed to; absent, there is none. */
+  until?: IsoDate;
+}
+
+/** The card that withRenewal added a renewal of, if it did. */
+export function renewedCard(
+  titles: readonly DatedTitle[],
+): RenewedCard | undefined {
   const renewal = titles.find((t) => t.assumed);
-  return renewal ? renewedAfter(L, addDays(renewal.from, -1)) : '';
+  return (
+    renewal && {
+      to: addDays(renewal.from, -1),
+      ...(renewal.to && { until: renewal.to }),
+    }
+  );
+}
+
+/** The same for a result: each date once, and no field when there is none. */
+export function renewedCards(cards: Iterable<RenewedCard | undefined>): {
+  renewedCards?: RenewedCard[];
+} {
+  const byDate = new Map<IsoDate, RenewedCard>();
+  for (const card of cards) if (card) byDate.set(card.to, card);
+  return byDate.size ? { renewedCards: [...byDate.values()] } : {};
+}
+
+/** renewedAfter for titles that withRenewal may have added to. */
+export function renewalNote(L: Lang, titles: readonly DatedTitle[]) {
+  const card = renewedCard(titles);
+  return card ? renewedAfter(L, card.to) : '';
 }
 
 /**

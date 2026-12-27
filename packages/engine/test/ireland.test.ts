@@ -1447,7 +1447,7 @@ describe('the date on the last card (task 273)', () => {
     expect(at(cards('2027-06-30'), 'wcatt')[1].earliestDate).toBe('2031-07-01');
     for (const p of [naturalisation, stamp4])
       expect(p.assumptions.at(-1)).toContain(
-        '最后一张许可的卡面到期日（2027-06-30）之后按按时续期推算。',
+        '最后一张许可的卡面到期日（2027-06-30）之后当作按时续期来推算。',
       );
   });
 

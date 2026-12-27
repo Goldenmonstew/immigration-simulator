@@ -31,7 +31,7 @@ export const auFormZh = {
   'au.form.add': '添加',
   'au.form.remove': '删除',
   'au.form.noRecords': '确认没有记录',
-  'au.form.resetRecords': '改为未确认',
+  'au.form.resetRecords': '撤销“没有记录”',
   'au.form.emptyConfirmed': '已确认没有记录。',
   'au.form.noneOption': '无此记录',
   'au.form.neverOption': '从未丧失澳籍',
@@ -56,7 +56,7 @@ export const auFormZh = {
   'au.form.bornInAustraliaOrFormerCitizenHint':
     '只须满足最后 {permanentMonths} 个月以永久居民身份在澳。曾是公民但在境外出生的，请填写首次入境日，否则最后 {permanentMonths} 个月无法判断。',
   'au.form.visasHint':
-    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。最后一份签证填了将来的到期日的，457、482 在那天之后按按时续期推算（香港类别仍须持有原来那份签证），其他临时签证只算到那天。永久签证可以填旅行便利截止日，也可以留空：它只限制返澳，过了这一天也不影响在澳大利亚境内的永久居民身份。',
+    '按时间顺序填写澳洲签证，含过桥签和访客签证。特殊目的签及船员签无需填写。新的实质签证生效即终止前一份签证；仍有效或已被新签终止的签证到期日可留空。最后一份签证填了将来的到期日的，457、482 在那天之后当作按时续期来推算（香港类别仍须持有原来那份签证），其他临时签证只算到那天。永久签证可以填旅行便利截止日，也可以留空：它只限制返澳，过了这一天也不影响在澳大利亚境内的永久居民身份。',
   'au.form.visitorApplicationDateHint':
     '填这份访客签证的原申请递交日。申请日从 {visitorFrom} 起且最近一次入境后持有过这份签证，境内递交其他实质签证前须有适用的豁免。请同时填写出入境记录；没有出境的，点“确认没有记录”。',
   'au.form.visitorWaiverHint':
@@ -689,7 +689,7 @@ export const auFormEn: Record<keyof typeof auFormZh, string> = {
   'au.form.add': 'Add',
   'au.form.remove': 'Remove',
   'au.form.noRecords': 'Confirm there are none',
-  'au.form.resetRecords': 'Reset to unconfirmed',
+  'au.form.resetRecords': 'Undo “none”',
   'au.form.emptyConfirmed': 'Confirmed: none.',
   'au.form.noneOption': 'No such record',
   'au.form.neverOption': 'Never lost Australian citizenship',
