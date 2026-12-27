@@ -778,7 +778,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
       pathwayYears: 5,
       earliestDate: '2028-01-04',
       summary:
-        '达到 B1 的话，长居现在就可以递交。2028-01-04 时你在英国已满 15 年，可能适用英语要求的例外，所以这里按这一天算。',
+        '达到 B1 的话，长居现在就可以递交。2028-01-04 时你在英国已满 15 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。',
     });
     expect(law.rule('CL-ENGLISH')?.explanation).toContain('15 年例外');
   });
@@ -1201,7 +1201,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       /^达到 B1 的话，BN\(O\) 2027-05-04 就可以递交。/,
     );
     expect(summary('2023-01-01')).toMatch(
-      /^达到 B2 的话，长居 2027-05-04 就可以递交；只到 B1 的话，BN\(O\) 2027-12-04 起。/,
+      /^达到 B2 的话，长居 2027-05-04 就可以递交；只到 B1 的话，BN\(O\) 2027-12-04 起可以递交。/,
     );
   });
 
@@ -1338,8 +1338,13 @@ describe('waiting for the 15-year exception (EL 1.1(d), contracts §23)', () => 
       principal: person([ep('HONG_KONG_BNO', '2024-06-01')]),
     }).law;
 
-  test('a partner on A2 keeps a date once the five years are complete already', () => {
-    const law = on(person(episodes, { english: { cefrLevel: 'A2' } }));
+  test.each([
+    'A2',
+    // The exception needs a certificate at A2 (EL 1.1(d)(ii)), which can still
+    // be taken by then.
+    'A1',
+  ] as const)('a partner on %s keeps a date', (cefrLevel) => {
+    const law = on(person(episodes, { english: { cefrLevel } }));
     expect(law).toMatchObject({
       outcome: 'LIKELY_NOT_ELIGIBLE',
       pathwayYears: 5,
@@ -1350,7 +1355,7 @@ describe('waiting for the 15-year exception (EL 1.1(d), contracts §23)', () => 
       explanation: expect.stringContaining('EL 1.1(d)'),
     });
     expect(law.summary).toContain(
-      '达到 B1 的话，BN(O) 现在就可以递交。2029-03-01 时你在英国已满 15 年，可能适用英语要求的例外，所以这里按这一天算。',
+      '达到 B1 的话，BN(O) 现在就可以递交。2029-03-01 时你在英国已满 15 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。',
     );
   });
 

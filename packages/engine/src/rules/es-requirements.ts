@@ -98,10 +98,10 @@ export const esHighestTalent = defineRule(
  * settlement. The answers cover this route only (SRC-864); its start date and
  * offences committed under 18 are open (PD-729).
  */
-export const bnoCriminalityText = (L: Lang) =>
+export const bnoCriminalityText = (L: Lang, cited = true) =>
   L(
-    `新的犯罪记录要求以后也适用于 BN(O) 定居，生效日期还没有公布：犯罪时已满 ${es.values.adultAge.value} 岁、在英国被定罪的会被拒，监禁与非监禁刑、社区令、有条件警告、有条件或无条件释放和罚款都算，获签时已经披露过的也一样；普通警告（simple caution）不算。在境外被定罪的仍按现行规则审理，与 2019 年香港民主抗议有关的定罪推定不妨碍定居（SRC-864）。`,
-    `The new criminality requirement will also apply to BN(O) settlement, from a date that has not been given. A conviction in the UK for an offence committed at ${es.values.adultAge.value} or over will lead to refusal, whether it brought a custodial or non-custodial sentence, a community order, a conditional caution, an absolute or conditional discharge or a fine, and even if it was disclosed when the visa was granted; simple cautions do not count. Convictions overseas are still considered under the current rules, with a presumption that those connected to the 2019 Hong Kong pro-democracy protests do not prevent settlement (SRC-864).`,
+    `新的犯罪记录要求以后也适用于 BN(O) 定居，生效日期还没有公布：犯罪时已满 ${es.values.adultAge.value} 岁、在英国被定罪的会被拒，监禁与非监禁刑、社区令、有条件警告、有条件或无条件释放和罚款都算，获签时已经披露过的也一样；普通警告（simple caution）不算。在境外被定罪的仍按现行规则审理，与 2019 年香港民主抗议有关的定罪推定不妨碍定居${cited ? '（SRC-864）' : ''}。`,
+    `The new criminality requirement will also apply to BN(O) settlement, from a date that has not been given. A conviction in the UK for an offence committed at ${es.values.adultAge.value} or over will lead to refusal, whether it brought a custodial or non-custodial sentence, a community order, a conditional caution, an absolute or conditional discharge or a fine, and even if it was disclosed when the visa was granted; simple cautions do not count. Convictions overseas are still considered under the current rules, with a presumption that those connected to the 2019 Hong Kong pro-democracy protests do not prevent settlement${cited ? ' (SRC-864)' : ''}.`,
   );
 
 export const esCriminality = defineRule(

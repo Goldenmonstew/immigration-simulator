@@ -836,7 +836,7 @@ function otherRouteNote(
       const now = r.day === simulationDate;
       if (i)
         return L(
-          `只到 ${r.level()} 的话，${r.name} ${r.day} 起`,
+          `只到 ${r.level()} 的话，${r.name} ${r.day} 起可以递交`,
           `with only ${r.level()}, under ${r.name} from ${r.day}`,
         );
       const test = r.language.some(
@@ -864,8 +864,8 @@ function otherRouteNote(
             `Under the current rules ${level} is enough for ${selected.name}, so this result uses it.`,
           )
         : L(
-            `${selected.day} 时你在英国已满 ${years} 年，可能适用英语要求的例外，所以这里按这一天算。`,
-            `By ${selected.day} you will have ${years} years in the UK and may come under an exception to the English requirement, so this result uses that day.`,
+            `${selected.day} 时你在英国已满 ${years} 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。`,
+            `By ${selected.day} you will have ${years} years in the UK and, with an A2 English certificate, may come under an exception to the English requirement, so this result uses that day.`,
           );
     return {
       routes: useful,
