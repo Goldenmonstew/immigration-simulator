@@ -9,7 +9,7 @@ import type {
   CountryResult,
 } from './country-result';
 import { addDays, addMonths, addYears } from './dates';
-import { HORIZON_YEARS } from './pilot';
+import { HORIZON_YEARS, renewedCard, renewedCards } from './pilot';
 import {
   blueMobilityTiming,
   type GrBlueCardMobility,
@@ -1060,5 +1060,9 @@ function evaluateGreece(
         pathways,
       },
     ],
+    ...renewedCards([
+      renewedCard(req.renewed?.permits ?? []),
+      renewedCard(req.renewed?.blueCard ?? []),
+    ]),
   };
 }

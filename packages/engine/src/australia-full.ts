@@ -37,7 +37,7 @@ import type {
   CountryResult,
 } from './country-result';
 import { addDays, addYears, fullYears } from './dates';
-import { afterYears, type PilotPathway } from './pilot';
+import { afterYears, renewedCards, type PilotPathway } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate } from './types';
 
@@ -788,6 +788,7 @@ function assess(
   let citizenshipPilot: PilotPathway | undefined;
   let citizenshipResidence: AuCitizenshipResidence | undefined;
   let holdsSubstantiveVisaOn: AuTimeline['holdsSubstantiveVisaOn'] | undefined;
+  let visaDate: IsoDate | undefined;
   if (
     ids.some(
       (id) => timeFields[id] || id === 'AU-RRV' || id === 'AU-CITIZENSHIP',
@@ -820,6 +821,9 @@ function assess(
     };
     const timeline = evaluateAustraliaTimeline(base, answerDate);
     if (r.visas) holdsSubstantiveVisaOn = timeline.holdsSubstantiveVisaOn;
+    // The Hong Kong streams and the partner route go by the date entered.
+    if (!ids.every((id) => isHk(id) || id === 'AU-PARTNER'))
+      visaDate = timeline.renewedAfter;
     pilots = timeline.result.pathways;
     if (ids.includes('AU-CITIZENSHIP')) {
       const citizenBase =
@@ -993,5 +997,6 @@ function assess(
         pathways,
       },
     ],
+    ...renewedCards([visaDate ? { to: visaDate } : undefined]),
   };
 }

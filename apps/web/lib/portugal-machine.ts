@@ -451,6 +451,7 @@ function run(
       result && assessesRefugeeSponsor(result)
         ? [say('pt.result.refugeeSponsorTiming', locale)]
         : [],
+    ...(result && result.renewedCards && { renewedCards: result.renewedCards }),
   };
 }
 

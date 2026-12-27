@@ -14,6 +14,7 @@ import {
   horizonEnd,
   monthSpan,
   renewalNote,
+  renewedCard,
   withRenewal,
 } from './pilot';
 import type {
@@ -23,6 +24,7 @@ import type {
   PilotPathway,
   PilotResult,
   PilotStatus,
+  RenewedCard,
 } from './pilot';
 import {
   DaySet,
@@ -157,6 +159,7 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
 }
 export interface PtResult extends PilotResult<PtPathwayId> {
   pathways: PtPathway[];
+  renewedCard?: RenewedCard;
 }
 
 const v = pt.values;
@@ -2275,5 +2278,9 @@ export function evaluatePortugal(
     }
   }
 
-  return { policyAsOf: pt.asOf, pathways };
+  return {
+    policyAsOf: pt.asOf,
+    pathways,
+    renewedCard: renewedCard(permits),
+  };
 }

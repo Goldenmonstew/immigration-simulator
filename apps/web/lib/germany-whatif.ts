@@ -5,6 +5,7 @@ import {
   type CefrLevel,
   type DeFullRoute,
 } from '@uk-immigration/engine';
+import { germanyPermitToRenew } from '@uk-immigration/engine/germany';
 import { GermanyWhatIfControls } from '../app/germany/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -312,10 +313,18 @@ export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
       natLivelihood: citizenshipLivelihood(draft),
     };
   },
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const draft = activeGermanyAnswers(stored);
     const base = germanyWhatIf.initial(draft);
     const routes = draft.routes;
+    // The permit to take as renewed on time, whose date may be its own or the
+    // one in its review.
+    const card = renewed.length ? germanyPermitToRenew(draft) : undefined;
+    const isCard = ({ kind, from }: { kind: string; from?: string }) =>
+      kind === card?.kind && (!from || from === card.from);
+    const permits = draft.permits?.map((permit) =>
+      isCard(permit) ? { ...permit, to: undefined } : permit,
+    );
     const common = { ...draft.common };
     const settlement = { ...draft.settlement };
     const mobility = { ...draft.mobility };
@@ -418,16 +427,24 @@ export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
       citizenship.naturalisationBar = { kind: 'none' };
 
     // Confirmations made for the original date are open again on another date.
+    // A renewed card is valid on it: null in its review.
     if (knobs.simulationDate !== draft.simulationDate) {
       mobility.titles = mobility.titles?.map((title) => ({
         ...title,
-        validTo: title.validTo === null ? undefined : title.validTo,
+        validTo: isCard(title)
+          ? null
+          : title.validTo === null
+            ? undefined
+            : title.validTo,
         continuingUnder81:
           title.continuingUnder81 === true
             ? undefined
             : title.continuingUnder81,
       }));
-      if (mobility.blueCard?.cardHeldAtDecision === true)
+      if (
+        mobility.blueCard?.cardHeldAtDecision === true &&
+        card?.kind !== 'blue-card'
+      )
         mobility.blueCard = {
           ...mobility.blueCard,
           cardHeldAtDecision: undefined,
@@ -451,7 +468,7 @@ export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
         ? // Read after the confirmations above are reopened: a continuation
           // confirmed only for the original date does not carry the card on.
           blueCardRun(
-            germanyDocumentPermits({ ...draft, mobility }),
+            germanyDocumentPermits({ ...draft, permits, mobility }),
             knobs.simulationDate,
           )
         : undefined;
@@ -485,6 +502,7 @@ export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
     return activeGermanyAnswers({
       ...draft,
       simulationDate: knobs.simulationDate,
+      permits,
       trips: knobs.noTrips ? [] : draft.trips,
       contributionMonths,
       blueCardEmploymentMonths: blueCardMonths,

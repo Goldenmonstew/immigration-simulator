@@ -9,7 +9,7 @@ import {
   type PortugalDraft,
 } from './portugal-draft';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import { renewRow, type CountryWhatIf } from './whatif';
 
 export interface PortugalWhatIf {
   simulationDate: string;
@@ -108,12 +108,13 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
   initial,
   // Each control replaces its answers only after it is changed, so an
   // untouched comparison keeps the questionnaire's own evidence.
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const draft = activePortugalAnswers(stored);
     const before = initial(stored);
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
+      permits: renewRow(draft.permits, renewed),
       // Refilter dated questions and housing evidence at the comparison date.
       nationality: stored.nationality,
       partner: stored.partner,

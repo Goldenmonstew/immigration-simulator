@@ -14,6 +14,7 @@ import type {
   PilotPathway,
   PilotResult,
   PilotStatus,
+  RenewedCard,
 } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate, Locale } from './types';
@@ -173,7 +174,9 @@ export interface DeRequest {
 export type DePathwayId =
   'DE-SETTLEMENT' | 'DE-EU-LONG-TERM' | 'DE-NATURALISATION' | 'DE-TRAVEL';
 export type DePathway = PilotPathway<DePathwayId>;
-export type DeResult = PilotResult<DePathwayId>;
+export interface DeResult extends PilotResult<DePathwayId> {
+  renewedCard?: RenewedCard;
+}
 
 const v = de.values;
 type Verdict = 'yes' | 'maybe' | 'no';
@@ -800,15 +803,16 @@ export function evaluateGermanyTimeline(
   const held = kindAt(days.index(sim));
   // Taken as renewed on time, the last permit's renewal is not waited for.
   const undecided = (k: number) => !renewed && pending[k];
+  // Not when a trip has ended it before.
+  const renewedCard =
+    renewed && kindAt(days.index(renewed.to) + 1)
+      ? { to: renewed.to }
+      : undefined;
   const projection =
     L(
       '最早日期假设模拟日之后一直在德国（已录入的未来出境除外）。新许可生效时之前的许可即结束（不论卡上的到期日）；没有到期日的许可一直延续到下一张许可生效。',
       'Projected dates assume you stay in Germany after the simulation date (apart from trips you entered). A new permit ends the one before it, whatever that card’s expiry date; a permit without an end date lasts until the next one starts.',
-    ) +
-    // Not when a trip has ended it before.
-    (renewed && kindAt(days.index(renewed.to) + 1)
-      ? renewedAfter(L, renewed.to)
-      : '');
+    ) + (renewedCard ? renewedAfter(L, renewedCard.to) : '');
   const counting = L(
     '年限按日历计：从许可生效日（在首次入境前生效的，从首次入境日）起算，到对应的周年日（或月份对应日）满足；若起点当天不计入，晚 1 天（BGB § 187，PD-120）。出入境当天按在德国计。',
     'Periods are calendar periods: counted from the day a permit starts (or your first arrival, if later) and met on the anniversary (or the same day of the month); if the first day does not count, it is one day later (BGB § 187, PD-120). The days you leave and come back count as days in Germany.',
@@ -2099,5 +2103,5 @@ export function evaluateGermanyTimeline(
     }
   }
 
-  return { policyAsOf: de.asOf, pathways };
+  return { policyAsOf: de.asOf, pathways, renewedCard };
 }

@@ -9,7 +9,7 @@ import {
   type GreeceDraft,
 } from './greece-draft';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import { renewRow, type CountryWhatIf } from './whatif';
 
 export const greekLevels = [
   'legacy-A',
@@ -242,12 +242,17 @@ export const greeceWhatIf: CountryWhatIf<GreeceDraft, GreeceWhatIf> = {
     };
   },
   // Only knobs moved away from the questionnaire answers change the copy.
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const base = greeceWhatIf.initial(stored);
     let draft: GreeceDraft = {
       ...activeGreeceAnswers(stored),
       simulationDate: knobs.simulationDate,
     };
+    // The permits and the Greek Blue Card are two records.
+    if (draft.permits) draft.permits = renewRow(draft.permits, renewed);
+    const blueCard = draft.blueCardMobility;
+    if (renewed.some(({ to }) => to === blueCard?.greekBlueCardThrough))
+      draft.blueCardMobility = { ...blueCard, greekBlueCardThrough: undefined };
     if (knobs.simulationDate !== base.simulationDate)
       draft = withStartDates(draft, base.simulationDate);
     if (knobs.noTrips) draft = withoutAbsences(draft);

@@ -397,6 +397,7 @@ function run(
         .map((pathway) => pathwayView(pathway, request, unfinished, locale)),
     })),
     resultNotes: [],
+    ...(result.renewedCards && { renewedCards: result.renewedCards }),
   };
 }
 

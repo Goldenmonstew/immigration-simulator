@@ -5,6 +5,8 @@ import type {
   CountryPathway,
 } from './country-result';
 import { addDays } from './dates';
+import { renewedCard, renewedCards } from './pilot';
+import type { RenewedCard } from './pilot';
 import { textFor } from './rule';
 import type { Lang } from './rule';
 import { esWithRenewal, spainTimeline } from './spain';
@@ -342,10 +344,13 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
   const targets = input.targets ?? ES_FULL_TARGETS,
     L = textFor(req);
   const paths: CountryPathway[] = [];
+  // The permits and the EU history can each end with a card taken as renewed.
+  const cards: (RenewedCard | undefined)[] = [];
   for (const target of new Set(targets)) {
     let p: CountryPathway;
     switch (target) {
       case 'N':
+        cards.push(renewedCard(req.permits));
         p = nationalityWithProtection(
           req,
           hasProtection ? [excluded, ...extended] : [],
@@ -354,6 +359,7 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
         );
         break;
       case 'L': {
+        cards.push(renewedCard(req.permits));
         const { path, unsure } = protectionAware(
           req,
           [
@@ -451,8 +457,10 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
           day <= until &&
           covers(timeline.days, day) &&
           !covers(timeline.conflicts, day);
+        const counted = withKind('temporary-protection');
+        cards.push(renewedCard(counted.residence.periods ?? req.permits));
         const { path, unsure } = protectionAware(
-          withKind('temporary-protection'),
+          counted,
           hasProtection && !heldOnFiling ? [withKind('residence')] : [],
           (r) => residencePath(r, spainTimeline(r).pathways[0], 'E'),
         );
@@ -586,5 +594,6 @@ export function evaluateSpainFull(input: EsFullInput): CountryResult {
         pathways: paths,
       },
     ],
+    ...renewedCards(cards),
   };
 }

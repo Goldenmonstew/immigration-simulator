@@ -414,6 +414,17 @@ function reachedOn(certain: readonly IrelandResidencePeriod[], day: IsoDate) {
   return late;
 }
 
+const excludedBasis = ({ basis }: LtrPrincipalRegistration) =>
+  basis === 'ict' || basis === 'other-excluded';
+
+/**
+ * The principal's last registration, when projections take it as renewed on
+ * time: the date on the IRP is when to renew it (task 273). On an excluded
+ * basis its renewal would not count either.
+ */
+export const ltrCardToRenew = (data: IrelandLtr, day: IsoDate) =>
+  cardToRenew(data.registeredPeriods ?? [], day, (p) => !excludedBasis(p));
+
 function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   const certain: IrelandResidencePeriod[] = [];
   const possible: IrelandResidencePeriod[] = [];
@@ -424,14 +435,10 @@ function principalResidence(a: IrelandAssessment, data: IrelandLtr) {
   let consideredExtensions = false;
   // Why no date can be projected: evidence left blank.
   let evidenceBlank = false;
-  const excluded = (period: LtrPrincipalRegistration) =>
-    period.basis === 'ict' || period.basis === 'other-excluded';
   const timeline = data.registeredPeriods ?? [];
-  // The date on the last IRP is when to renew it (task 273). On an excluded
-  // basis its renewal would not count either.
-  const renewed = cardToRenew(timeline, a.day, (period) => !excluded(period));
+  const renewed = ltrCardToRenew(data, a.day);
   for (const period of timeline) {
-    if (excluded(period)) continue;
+    if (excludedBasis(period)) continue;
     const { from, evidence } = principalPeriodFacts(data, period);
     // A Multi-Site doctor or uncertain basis stays unconfirmed either way.
     const confirmable =

@@ -8,7 +8,7 @@ import {
   type IrelandDraft,
 } from './ireland-draft';
 import { validDate } from './dates';
-import type { CountryWhatIf } from './whatif';
+import { renewRow, type CountryWhatIf } from './whatif';
 
 export interface IrelandWhatIf {
   simulationDate: string;
@@ -67,10 +67,18 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
       income: draft.family?.application?.grossTaxYears?.at(-1),
     };
   },
-  apply(stored, knobs) {
+  apply(stored, knobs, renewed = []) {
     const draft = activeIrelandAnswers(stored);
     const next: IrelandDraft = {
       ...withIrelandFilingDate(draft, knobs.simulationDate),
+      // The permissions and the LTR registration are two records.
+      permissions: renewRow(draft.permissions, renewed),
+      ltr: draft.ltr?.registeredPeriods
+        ? {
+            ...draft.ltr,
+            registeredPeriods: renewRow(draft.ltr.registeredPeriods, renewed),
+          }
+        : draft.ltr,
       trips: knobs.noTrips && draft.trips ? [] : draft.trips,
       registration: withAnswer(
         draft.registration,

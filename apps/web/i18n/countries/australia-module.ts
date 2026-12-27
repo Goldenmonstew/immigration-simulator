@@ -67,6 +67,8 @@ export const auModuleZh = {
   'au.whatif.dateHint':
     '调整模拟与拟递交日，即时比较各路径的时间满期、提名或邀请有效期及年龄条件。',
   'au.whatif.noTrips': '假设在澳期间没有离境记录',
+  'au.whatif.renewedHongKong':
+    '香港类别只认原来那份签证，续签后不再算，所以勾选后显示为未满足。',
   'au.whatif.english': '假设获认可的 IELTS 四科同分及总分',
   'au.whatif.englishBaseline': '保持问卷所填英语证据',
   'au.whatif.english45': 'IELTS 4.5（Functional English）',
@@ -171,6 +173,8 @@ export const auModuleEn: Record<keyof typeof auModuleZh, string> = {
   'au.whatif.dateHint':
     'Adjust the simulation and proposed lodgement date to compare residence milestones, invitation or nomination validity and age limits.',
   'au.whatif.noTrips': 'Assume no trips outside Australia',
+  'au.whatif.renewedHongKong':
+    'The Hong Kong streams count only the original visa, not one renewed after it, so they show as not met while this is ticked.',
   'au.whatif.english': 'Assume an approved IELTS band in each component',
   'au.whatif.englishBaseline': 'Keep questionnaire English evidence',
   'au.whatif.english45': 'IELTS 4.5 (Functional English)',

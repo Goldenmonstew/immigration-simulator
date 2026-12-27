@@ -1,0 +1,698 @@
+import * as React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import {
+  AU_FULL_PATHWAYS,
+  projectAustraliaPathway,
+  type CountryResult,
+  type Locale,
+} from '@uk-immigration/engine';
+import { ShareLink } from '../components/share-link';
+import { WhatIfView } from '../components/whatif-lab';
+import { t } from '../i18n';
+import { LocaleContext } from '../i18n/locale';
+import type { AustraliaDraft } from '../lib/australia-draft';
+import { australiaMachine } from '../lib/australia-machine';
+import { australiaModule as au } from '../lib/australia-module';
+import type { CountryDraft, CountryModule } from '../lib/country-module';
+import type { GermanyDraft } from '../lib/germany-draft';
+import { germanyMachine } from '../lib/germany-machine';
+import { germanyModule as de } from '../lib/germany-module';
+import type { GreeceDraft } from '../lib/greece-draft';
+import { greeceModule as gr } from '../lib/greece-module';
+import type { IrelandDraft } from '../lib/ireland-draft';
+import { irelandMachine } from '../lib/ireland-machine';
+import { irelandModule as ie } from '../lib/ireland-module';
+import type { MalaysiaDraft } from '../lib/malaysia-draft';
+import { malaysiaModule as my } from '../lib/malaysia-module';
+import { readPageResult } from '../lib/page-result';
+import type { PortugalDraft } from '../lib/portugal-draft';
+import { portugalMachine } from '../lib/portugal-machine';
+import { portugalModule as pt } from '../lib/portugal-module';
+import { encodeDraft } from '../lib/share';
+import type { SpainDraft } from '../lib/spain-draft';
+import { spainModule as es } from '../lib/spain-module';
+
+vi.mock('react', { spy: true });
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+// Task 283: result dates take the last card as renewed on time after the date
+// on it (task 273). Moved to such a date, the comparison does the same while
+// its checkbox is ticked.
+const simulationDate = '2026-12-24';
+const from = '2024-03-01';
+const to = '2028-01-31';
+const done = { completed: true, simulationDate };
+
+const portugal: PortugalDraft = {
+  ...pt.createDraft(),
+  ...done,
+  targets: ['permanent', 'long-term'],
+  route: 'other',
+  permits: [{ kind: 'temporary', from, to }],
+  trips: [],
+};
+const spain: SpainDraft = {
+  ...es.createDraft(),
+  ...done,
+  targets: ['L', 'E'],
+  timeRecordsComplete: true,
+  permits: [{ from, to, study: false }],
+  trips: [],
+  residence: {
+    periods: [{ from, to, territory: 'spain', kind: 'residence' }],
+  },
+};
+const greece: GreeceDraft = {
+  ...gr.createDraft(),
+  ...done,
+  birthDate: '1985-04-07',
+  citizenship: 'third-country',
+  pathways: ['GR-LONG-TERM'],
+  permits: [{ kind: 'regular', from, to }],
+  trips: [],
+  entry: 'permit',
+  passport: {
+    kind: 'recognised',
+    issuedOn: '2023-08-13',
+    expiresOn: '2033-08-12',
+    blankPages: 2,
+    expectedDeparture: '2033-05-12',
+  },
+  publicOrder: 'clear',
+  filingDocuments: { formReady: true, feeReceiptReady: true },
+  biometrics: 'awaiting-appointment',
+  changes: [],
+  insurance: { kind: 'public', coversFamily: true },
+  longTerm: {
+    stage: 'initial',
+    category: 'ordinary',
+    passportHistory: 'complete',
+  },
+  integration: { basis: 'language', greekLevel: 'B1' },
+  residenceIncome: {
+    netEur: 12880,
+    dependants: 0,
+    regularAndDocumented: true,
+  },
+};
+// 24 months on a Blue Card entered of the 27 it takes without German at B1.
+const germany: GermanyDraft = {
+  ...de.createDraft(),
+  ...done,
+  routes: ['R03'],
+  firstEntry: '2024-12-24',
+  permits: [{ kind: 'blue-card', from: '2024-12-24', to: '2027-01-31' }],
+  trips: [],
+  blueCardEmploymentMonths: 24,
+  germanB1: false,
+  mobility: {
+    titles: [
+      {
+        kind: 'blue-card',
+        from: '2024-12-24',
+        validTo: '2027-01-31',
+        noOtherLossEvent: true,
+        trips: [],
+      },
+    ],
+  },
+};
+const ireland: IrelandDraft = {
+  ...ie.createDraft(),
+  ...done,
+  pathways: ['IE-NATURALISATION', 'IE-LTR-PRINCIPAL'],
+  permissions: [{ kind: 'stamp4', from, to }],
+  trips: [],
+  ltr: {
+    registeredPeriods: [
+      { from: '2024-03-02', to, basis: 'gep', evidence: true },
+    ],
+  },
+};
+const malaysia: MalaysiaDraft = {
+  ...my.createDraft(),
+  ...done,
+  targets: ['pr-was'],
+  family: { tie: 'none' },
+  passes: [{ kind: 'employment', from, to }],
+};
+const australia: AustraliaDraft = {
+  ...au.createDraft(),
+  ...done,
+  pathway: 'AU-186-TRT',
+  dateOfBirth: '1990-01-01',
+  firstArrival: '2025-06-01',
+  visas: [{ subclass: '482', from: '2025-06-01', to: '2027-05-31' }],
+  trips: [],
+  sponsoredFullTime: true,
+};
+
+/** What the comparison shows on `date`, ticked unless `renewed` is false. */
+function compare<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  draft: D,
+  date: string,
+  renewed = true,
+) {
+  const cards = country.run(draft, 'en').renewedCards;
+  const after = country.whatif.apply(
+    draft,
+    { ...country.whatif.initial(draft), simulationDate: date },
+    renewed ? cards : undefined,
+  );
+  return { after, result: country.run(after, 'en') };
+}
+
+const checks = (result: CountryResult) =>
+  result.columns[0].pathways.flatMap((pathway) => pathway.checks);
+// The conditions on time and on the title held.
+const held = (result: CountryResult) =>
+  checks(result)
+    .filter(({ id, kind }) => kind === 'time' || /^DE-C(63|19)/.test(id))
+    .map(({ id, status, title, explanation }) => [
+      id,
+      status,
+      title,
+      explanation,
+    ]);
+const statuses = (result: CountryResult) => [
+  ...new Set(held(result).map(([, status]) => status)),
+];
+
+/** One row a country: the draft, a date from its result, the same draft with no end date on the card. */
+const row = <D extends CountryDraft, K>(
+  name: string,
+  country: CountryModule<D, K>,
+  draft: D,
+  date: string,
+  blank: D,
+) => ({
+  name,
+  dates: () =>
+    country
+      .run(draft, 'en')
+      .columns[0].pathways.map(
+        (p) => p.timeEarliestDate ?? p.earliestDate ?? p.pathwayCompletionDate,
+      ),
+  cards: () => country.run(draft, 'en').renewedCards,
+  ticked: () => compare(country, draft, date).result,
+  unticked: () => compare(country, draft, date, false).result,
+  blank: () => compare(country, blank, date).result,
+  asEntered: () => country.run({ ...draft, simulationDate: date }, 'en'),
+  shared: () => {
+    const { after, result } = compare(country, draft, date);
+    return {
+      result,
+      opened: readPageResult(
+        country,
+        'en',
+        encodeDraft(country, { ...after, completed: true }),
+      ).result,
+    };
+  },
+  date,
+});
+
+const countries = [
+  row('Portugal', pt, portugal, '2029-03-02', {
+    ...portugal,
+    permits: [{ kind: 'temporary', from }],
+  }),
+  row('Spain', es, spain, '2029-03-01', {
+    ...spain,
+    permits: [{ from, study: false }],
+    residence: { periods: [{ from, territory: 'spain', kind: 'residence' }] },
+  }),
+  row('Greece', gr, greece, '2029-03-01', {
+    ...greece,
+    permits: [{ kind: 'regular', from }],
+  }),
+  // In a review a blank date is unanswered: it is a date that covers the day.
+  row('Germany', de, germany, '2027-03-24', {
+    ...germany,
+    permits: [{ kind: 'blue-card', from: '2024-12-24' }],
+    mobility: {
+      titles: [{ ...germany.mobility!.titles![0], validTo: '2030-12-31' }],
+    },
+  }),
+  row('Ireland', ie, ireland, '2029-03-02', {
+    ...ireland,
+    permissions: [{ kind: 'stamp4', from }],
+    ltr: {
+      registeredPeriods: [{ from: '2024-03-02', basis: 'gep', evidence: true }],
+    },
+  }),
+  // A pass always has its last day.
+  row('Malaysia', my, malaysia, '2029-03-01', {
+    ...malaysia,
+    passes: [{ kind: 'employment', from, to: '2031-12-31' }],
+  }),
+  row('Australia', au, australia, '2027-06-01', {
+    ...australia,
+    visas: [{ subclass: '482', from: '2025-06-01' }],
+  }),
+];
+
+describe.each(countries)(
+  '$name: a result date after the date on the last card',
+  ({ dates, cards, ticked, unticked, blank, asEntered, shared, date }) => {
+    test('is met there while the card is taken as renewed, as with no date on it', () => {
+      expect(dates()).toContain(date);
+      expect(cards()?.every((card) => card.to < date)).toBe(true);
+      expect(statuses(ticked())).toEqual(['MET']);
+      expect(held(ticked())).toEqual(held(blank()));
+    });
+
+    test('is not met there on the date entered, as before', () => {
+      expect(statuses(unticked())).toContain('NOT_MET');
+      // Germany also counts the months on, so its wording differs.
+      const status = (result: CountryResult) =>
+        checks(result).map((check) => [check.id, check.status]);
+      expect(status(unticked())).toEqual(status(asEntered()));
+    });
+
+    test('is the same on the result page the comparison links to', () => {
+      const { result, opened } = shared();
+      expect(opened).toEqual(result);
+    });
+  },
+);
+
+interface Props {
+  id?: string;
+  checked?: boolean;
+  children?: React.ReactNode;
+  draft?: CountryDraft;
+  onChange?: (event: { target: { value?: string; checked?: boolean } }) => void;
+  onClick?: () => void;
+}
+
+const words = (node: React.ReactNode): string =>
+  React.Children.toArray(node)
+    .map((child) =>
+      React.isValidElement<Props>(child)
+        ? words(child.props.children)
+        : String(child),
+    )
+    .join('');
+
+/** The comparison page, its state kept from one render to the next. */
+function open<D extends CountryDraft, K>(
+  country: CountryModule<D, K>,
+  draft: D,
+  locale: Locale = 'zh-CN',
+) {
+  const states: unknown[] = [];
+  let next = 0;
+  vi.spyOn(React, 'useState').mockImplementation(((initial: unknown) => {
+    const at = next++;
+    if (!(at in states))
+      states[at] = typeof initial === 'function' ? initial() : initial;
+    const set = (value: unknown) => {
+      states[at] = typeof value === 'function' ? value(states[at]) : value;
+    };
+    return [states[at], set];
+  }) as typeof React.useState);
+  // The elements the page and its controls draw.
+  const elements = () => {
+    const found: React.ReactElement<Props>[] = [];
+    const walk = (node: React.ReactNode) =>
+      React.Children.forEach(node, (child) => {
+        if (!React.isValidElement<Props>(child)) return;
+        found.push(child);
+        const { type, props } = child;
+        walk(
+          typeof type === 'function' && /^WhatIf|Controls$/.test(type.name)
+            ? (type as (props: Props) => React.ReactNode)(props)
+            : props.children,
+        );
+      });
+    function Probe() {
+      next = 0;
+      walk(<WhatIfView country={country} draft={draft} />);
+      return null;
+    }
+    renderToStaticMarkup(
+      <LocaleContext value={{ locale, setLocale: () => {} }}>
+        <Probe />
+      </LocaleContext>,
+    );
+    return found;
+  };
+  const byId = (id: string) => elements().find(({ props }) => props.id === id);
+  return {
+    move: (date: string) =>
+      byId(country.whatif.focusControls.date)!.props.onChange!({
+        target: { value: date },
+      }),
+    box: () => byId('whatif-renewed')?.props,
+    text: () => words(byId('whatif-renewed-date')?.props.children),
+    hint: () => words(byId('whatif-renewed-hint')?.props.children),
+    tick: (checked: boolean) =>
+      byId('whatif-renewed')!.props.onChange!({ target: { checked } }),
+    reset: () =>
+      elements().find(
+        ({ type, props }) =>
+          type === 'button' &&
+          words(props.children) === t('whatif.reset', locale),
+      )!.props.onClick!(),
+    // The changed answers, as the link beside the comparison carries them.
+    compared: () =>
+      country.run(
+        elements().find(({ type }) => type === ShareLink)!.props.draft as D,
+        'en',
+      ),
+  };
+}
+
+test('the checkbox shows after the date on the card, ticked, and a reset brings that back', () => {
+  const page = open(pt, portugal);
+  expect(page.box()).toBeUndefined();
+  page.move(to);
+  expect(page.box()).toBeUndefined();
+  page.move('2029-03-02');
+  expect(page.box()?.checked).toBe(true);
+  expect(page.text()).toBe(
+    '模拟日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+  );
+  expect(statuses(page.compared())).toEqual(['MET']);
+
+  page.tick(false);
+  expect(page.box()?.checked).toBe(false);
+  expect(statuses(page.compared())).toContain('NOT_MET');
+  // The answer stays while another date is tried.
+  page.move(simulationDate);
+  expect(page.box()).toBeUndefined();
+  page.move('2029-03-02');
+  expect(page.box()?.checked).toBe(false);
+
+  page.reset();
+  expect(page.box()).toBeUndefined();
+  page.move('2029-03-02');
+  expect(page.box()?.checked).toBe(true);
+});
+
+const after = '2028-06-01';
+const golden = {
+  kind: 'golden-visa' as const,
+  from: '2025-01-10',
+  to: '2027-01-09',
+};
+const investor = (patch: Partial<PortugalDraft>): PortugalDraft => ({
+  ...portugal,
+  targets: ['permanent', 'investment'],
+  permits: [{ ...golden, from: '2023-01-10', to: '2025-01-09' }, golden],
+  investment: { operation: 'renew' },
+  ...patch,
+});
+
+test.each([
+  [
+    'Portugal, expired before the original date',
+    () =>
+      open(pt, {
+        ...portugal,
+        permits: [{ kind: 'temporary', from, to: '2026-12-23' }],
+      }),
+  ],
+  [
+    'Portugal, a residence visa',
+    () => open(pt, { ...portugal, permits: [{ kind: 'visa', from, to }] }),
+  ],
+  [
+    'Portugal, a golden visa whose days are past making up',
+    () =>
+      open(
+        pt,
+        investor({
+          trips: [{ departed: '2024-01-12', returned: '2026-02-01' }],
+        }),
+      ),
+  ],
+  [
+    'Portugal, a golden visa whose investment is given up',
+    () =>
+      open(
+        pt,
+        investor({ investment: { operation: 'renew', maintenance: 'ended' } }),
+      ),
+  ],
+  [
+    'Spain, a study stay',
+    () =>
+      open(es, {
+        ...spain,
+        permits: [{ from, to, study: true }],
+        residence: {},
+      }),
+  ],
+  [
+    'Greece, a national visa',
+    () => open(gr, { ...greece, permits: [{ kind: 'temporary', from, to }] }),
+  ],
+  [
+    'Germany, a job-seeking permit',
+    () =>
+      open(de, {
+        ...germany,
+        routes: ['R01'],
+        permits: [{ kind: 'job-seeking', from: '2026-10-01', to }],
+        mobility: {},
+      }),
+  ],
+  [
+    'Ireland, a student permission',
+    () =>
+      open(ie, {
+        ...ireland,
+        pathways: ['IE-NATURALISATION'],
+        permissions: [{ kind: 'student', from, to }],
+      }),
+  ],
+  [
+    'Australia, a graduate visa',
+    () => open(au, { ...australia, visas: [{ subclass: '485', from, to }] }),
+  ],
+  [
+    'Australia, a Hong Kong stream',
+    () => open(au, { ...australia, pathway: 'AU-191-HK' }),
+  ],
+])('no checkbox for %s', (_, start) => {
+  const page = start();
+  page.move(after);
+  expect(page.box()).toBeUndefined();
+});
+
+test.each([
+  [
+    'Spain',
+    () =>
+      open(es, {
+        ...spain,
+        residence: {
+          periods: [
+            { from, to: '2028-03-31', territory: 'spain', kind: 'residence' },
+          ],
+        },
+      }),
+  ],
+  [
+    'Ireland',
+    () =>
+      open(ie, {
+        ...ireland,
+        ltr: {
+          registeredPeriods: [
+            { from, to: '2028-03-31', basis: 'gep', evidence: true },
+          ],
+        },
+      }),
+  ],
+  [
+    'Greece',
+    () =>
+      open(gr, {
+        ...greece,
+        blueCardMobility: {
+          greekBlueCardFrom: from,
+          greekBlueCardThrough: '2028-03-31',
+        },
+      }),
+  ],
+])(
+  '%s: two records that end on different days name the days passed',
+  (_, start) => {
+    const page = start();
+    page.move('2028-02-15');
+    expect(page.text()).toBe(
+      '模拟日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+    );
+    page.move('2029-04-02');
+    expect(page.text()).toBe(
+      '问卷里有两份证件记录，模拟日期晚于各自最后一张证件的到期日（2028-01-31、2028-03-31）。',
+    );
+    // Both are renewed.
+    expect(statuses(page.compared())).toEqual(['MET']);
+  },
+);
+
+test('a Greek Blue Card that follows a permit is renewed on its own record', () => {
+  const draft: GreeceDraft = {
+    ...greece,
+    permits: [{ kind: 'regular', from, to: '2025-02-28' }],
+    blueCardMobility: {
+      greekBlueCardFrom: '2025-03-01',
+      greekBlueCardThrough: to,
+    },
+  };
+  const time = (renewed: boolean) =>
+    statuses(compare(gr, draft, '2029-03-01', renewed).result);
+  expect(time(true)).toEqual(['MET']);
+  expect(time(false)).not.toContain('MET');
+});
+
+test('a golden visa that can be renewed for a time only is renewed to that day', () => {
+  // Away for the whole period from 2029-01-10 to 2031-01-09.
+  const draft = investor({
+    targets: ['permanent', 'naturalisation'],
+    permits: [
+      { ...golden, from: '2024-01-10', to: '2026-01-09' },
+      { ...golden, from: '2026-01-10', to: '2028-01-09' },
+    ],
+    trips: [{ departed: '2029-01-12', returned: '2031-02-01' }],
+  });
+  const page = open(pt, draft);
+  const [naturalisation, permanent] = pt.run(draft, 'en').columns[0].pathways;
+  expect(naturalisation.timeEarliestDate).toBeUndefined();
+  expect(permanent.timeEarliestDate).toBe('2029-01-11');
+  page.move('2029-01-11');
+  const [later, met] = page.compared().columns[0].pathways;
+  expect(later.timeEarliestDate).toBeUndefined();
+  expect(met.timeStatus).toBe('MET');
+  // The result page does not count past the last renewal either.
+  page.move('2032-01-09');
+  expect(page.box()?.checked).toBe(true);
+  page.move('2032-01-10');
+  expect(page.box()).toBeUndefined();
+});
+
+test('every Australian pathway ends on the compared date as the engine projects it', () => {
+  // For the Hong Kong streams a renewed visa does not count: three years from
+  // 2025-06-01 are not three years of the visa entered.
+  const draft: AustraliaDraft = {
+    ...australia,
+    pathway: undefined,
+    hongKongPassport: true,
+    hongKongPrimaryVisaTerms: true,
+    regional: { hongKongOnlySince: '2025-06-01' },
+  };
+  for (const date of ['2027-06-01', '2028-06-01', '2030-06-01'])
+    expect(
+      compare(au, draft, date).result.columns[0].pathways.map((p) => [
+        p.id,
+        p.status,
+      ]),
+    ).toEqual(
+      AU_FULL_PATHWAYS.map((id) => [
+        id,
+        projectAustraliaPathway(draft, id, date).status,
+      ]),
+    );
+});
+
+test('the checkbox says why a renewed visa leaves the Hong Kong streams not met', () => {
+  const hint = (pathway: AustraliaDraft['pathway']) => {
+    const page = open(au, { ...australia, pathway });
+    page.move('2027-06-01');
+    return page.hint();
+  };
+  const why =
+    '香港类别只认原来那份签证，续签后不再算，所以勾选后显示为未满足。';
+  expect(hint(undefined)).toContain(why);
+  expect(hint('AU-186-TRT')).not.toContain(why);
+});
+
+test('a renewed Malaysian pass changes only the conditions on the pass', () => {
+  const draft: MalaysiaDraft = {
+    ...malaysia,
+    targets: [
+      'pr-was',
+      'rp-family',
+      'cit-naturalisation',
+      'pass-rpt',
+      'pass-employment',
+    ],
+    family: { tie: 'former-citizen' },
+    citizenship: { prHeld: false },
+    trips: [],
+    work: { basicMonthlySalaryRm: 30000, employer: 'other' },
+  };
+  const date = '2029-03-01';
+  const entered = checks(compare(my, draft, date, false).result);
+  const changed = checks(compare(my, draft, date).result).filter(
+    (check, i) => check.status !== entered[i].status,
+  );
+  expect(changed.map(({ id }) => id)).toEqual([
+    'my.pr.qualifying-pass',
+    'my.rp.long-term-pass',
+    'my.pass.work-years',
+    'my.pass.ep-validity',
+  ]);
+});
+
+test('Germany: the renewed card is confirmed for the compared date, others are open again', () => {
+  const draft: GermanyDraft = {
+    ...germany,
+    mobility: {
+      blueCard: { cardHeldAtDecision: true },
+      titles: [
+        ...germany.mobility!.titles!,
+        { kind: 'visa', from: '2024-12-01', validTo: null },
+      ],
+    },
+  };
+  const { mobility } = compare(de, draft, '2027-03-24').after;
+  expect(mobility?.titles?.map(({ validTo }) => validTo)).toEqual([
+    null,
+    undefined,
+  ]);
+  expect(mobility?.blueCard?.cardHeldAtDecision).toBe(true);
+  // The date can also be the one in the review.
+  const reviewed: GermanyDraft = {
+    ...germany,
+    permits: [{ kind: 'blue-card', from: '2024-12-24' }],
+  };
+  expect(statuses(compare(de, reviewed, '2027-03-24').result)).toEqual(['MET']);
+});
+
+test('the machines name the same cards for the app', () => {
+  const today = simulationDate;
+  expect([
+    portugalMachine.run(portugal, 'en', today).renewedCards,
+    germanyMachine.run(germany, 'en', today).renewedCards,
+    irelandMachine.run(
+      { ...ireland, permissions: [{ kind: 'stamp4', from, to: '2028-03-31' }] },
+      'en',
+      today,
+    ).renewedCards,
+    australiaMachine.run(australia, 'en', today).renewedCards,
+  ]).toEqual([
+    [{ to }],
+    [{ to: '2027-01-31' }],
+    [{ to: '2028-03-31' }, { to }],
+    [{ to: '2027-05-31' }],
+  ]);
+  const { result } = compare(pt, portugal, '2029-03-02');
+  expect(result).not.toHaveProperty('renewedCards');
+  expect(
+    portugalMachine.run(
+      { ...portugal, permits: [{ kind: 'temporary', from }] },
+      'en',
+      today,
+    ),
+  ).not.toHaveProperty('renewedCards');
+});

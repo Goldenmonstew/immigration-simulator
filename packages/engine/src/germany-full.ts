@@ -41,6 +41,7 @@ import { commonChecks, type DeCommonAnswers } from './germany-full-common';
 import { feeChecks, type DeFeeAnswers } from './germany-fees';
 import { all, any, check, src } from './germany-full-shared';
 import { addMonths } from './dates';
+import { renewedCards } from './pilot';
 import { textFor } from './rule';
 import type { IsoDate } from './types';
 
@@ -134,7 +135,7 @@ function currentPermit(req: DeFullRequest) {
 function pilotReader(req: DeFullRequest) {
   const cache = new Map<string, ReturnType<typeof evaluateGermanyTimeline>>();
   const titleLosses = naturalisationTitleLosses(req);
-  return (
+  const read = (
     route: PilotRoute,
     trained = req.trainedInGermany,
     credited = req.contributionMonths,
@@ -203,12 +204,13 @@ function pilotReader(req: DeFullRequest) {
             : 'DE-SETTLEMENT';
     return result.pathways.find((pathway) => pathway.id === id);
   };
+  return { read, timelines: cache };
 }
 
 function timeCheck(
   route: PilotRoute,
   req: DeFullRequest,
-  read: ReturnType<typeof pilotReader>,
+  read: ReturnType<typeof pilotReader>['read'],
   checks: CountryCheck[],
   unresolvedDocument: boolean,
 ) {
@@ -620,7 +622,7 @@ export const germanyPermitToRenew = (req: DeFullRequest) =>
 export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
   const { req, reviews } = matchDocuments(input);
   const L = textFor(req);
-  const read = pilotReader(req);
+  const { read, timelines } = pilotReader(req);
   const pathways = [...new Set(req.routes ?? DE_FULL_ROUTES)].map(
     (route): CountryPathway => {
       const national = ['R07', 'R08', 'R16', 'R17'].includes(route);
@@ -812,5 +814,7 @@ export function evaluateGermanyFull(input: DeFullRequest): CountryResult {
         pathways,
       },
     ],
+    // Those the pathways above were timed on.
+    ...renewedCards([...timelines.values()].map((time) => time.renewedCard)),
   };
 }
