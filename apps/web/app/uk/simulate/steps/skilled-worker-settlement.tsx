@@ -381,7 +381,8 @@ export function SkilledWorkerRowEFields({
           (retainedTier2Application) => update({ retainedTier2Application }),
           t(principal ? 'swRowE.principalRetainedHint' : 'swRowE.retainedHint')
             .replace('{from}', episode.validFrom)
-            .replace('{to}', episode.validTo)
+            // Not the end a comparison assumes.
+            .replace('{to}', episode.recordedTo ?? episode.validTo)
             .replace('{date}', cl.values.skilledWorkerTier2ClosureDate.value)
             .replace('{time}', cl.values.skilledWorkerTier2ClosureTime.value),
         )}

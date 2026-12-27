@@ -11,6 +11,7 @@ import {
 } from '@uk-immigration/engine';
 import { useFormKit, type FormKit } from '../app/uk/simulate/form-kit';
 import { BasicStep } from '../app/uk/simulate/steps/basic';
+import { DateStep } from '../app/uk/simulate/steps/date';
 import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
 import { ShareLink } from '../components/share-link';
 import { WhatIfView } from '../components/whatif-lab';
@@ -1208,6 +1209,37 @@ describe('United Kingdom: a result date after the last permission', () => {
   };
   const law = (result: CountryResult) => result.columns[0].pathways[0];
 
+  /** The last step of the questionnaire, its answers kept between renders. */
+  const questionnaire = (draft: Draft) => {
+    let state: Draft = { ...draft, step: 8, completed: false };
+    vi.spyOn(React, 'useReducer').mockImplementation(((
+      reducer: typeof draftReducer,
+    ) => [
+      state,
+      (action: Parameters<typeof draftReducer>[1]) => {
+        state = reducer(state, action);
+      },
+    ]) as unknown as typeof React.useReducer);
+    let kit!: FormKit;
+    function Probe() {
+      kit = useFormKit();
+      return <DateStep form={kit} />;
+    }
+    const html = () => renderToStaticMarkup(<Probe />);
+    const form = () => {
+      html();
+      return kit;
+    };
+    return {
+      html,
+      form,
+      submit: () => {
+        form().submit({ preventDefault: () => {} } as React.FormEvent);
+        return state;
+      },
+    };
+  };
+
   test.each([
     ['BN(O)', bno, '2029-02-01', 'CL-HKBNO-RESIDENCE-5Y'],
     [
@@ -1910,27 +1942,13 @@ describe('United Kingdom: a result date after the last permission', () => {
 
     // The form itself, moved to another date. Typed into the box, a date
     // passes through others on the way.
-    let state: Draft = { ...after, step: 8, completed: false };
-    vi.spyOn(React, 'useReducer').mockImplementation(((
-      reducer: typeof draftReducer,
-    ) => [
-      state,
-      (action: Parameters<typeof draftReducer>[1]) => {
-        state = reducer(state, action);
-      },
-    ]) as unknown as typeof React.useReducer);
-    const form = () => {
-      let kit!: FormKit;
-      function Probe() {
-        kit = useFormKit();
-        return null;
-      }
-      renderToStaticMarkup(<Probe />);
-      return kit;
-    };
+    const questions = questionnaire(after);
+    // The Tier 2 question names the permission by the end entered.
+    expect(questions.html()).toContain('这段许可从 2023-08-01 至 2028-07-31');
+    expect(questions.html()).not.toContain('2048');
     const type = (date: string) => {
-      form().dispatch({ type: 'date', date });
-      return episode(form().draft);
+      questions.form().dispatch({ type: 'date', date });
+      return episode(questions.form().draft);
     };
     const entered = episode(main);
     expect(type('2028-07-31')).toEqual(entered);
@@ -1940,10 +1958,10 @@ describe('United Kingdom: a result date after the last permission', () => {
     });
     // Saved on a day the permission covers, the answers are those entered.
     type(simulationDate);
-    form().submit({ preventDefault: () => {} } as React.FormEvent);
-    expect(state.completed).toBe(true);
-    expect(episode(state)).toEqual(entered);
-    expect(uk.run(state, 'en')).toEqual(uk.run(main, 'en'));
+    const saved = questions.submit();
+    expect(saved.completed).toBe(true);
+    expect(episode(saved)).toEqual(entered);
+    expect(uk.run(saved, 'en')).toEqual(uk.run(main, 'en'));
     // A later permission entered after a gap shows the gap.
     const next = worker('2028-10-01', '2030-09-30');
     const followed = neededAssumptions({
