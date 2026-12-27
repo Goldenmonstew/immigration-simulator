@@ -6,7 +6,7 @@ import {
 import type { RuleSetId } from '@uk-immigration/policy-data';
 import { assess } from './aggregate';
 import { withAskedFiveYear } from './rules/current-law/skilled-worker';
-import { adultIllegalEntry } from './rules/es-requirements';
+import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
 import { episodeOn, replaceSuperseded } from './residence';
 import {
   esCurrentGroup,
@@ -57,6 +57,15 @@ function shortCircuitOf(ctx: RuleContext): ShortCircuit | undefined {
   const { timeline, simulationDate } = ctx;
   const L = textFor(ctx);
   if (timeline.criminalRecord.length > 0) {
+    if (esRouteOn(timeline, simulationDate) === 'HONG_KONG_BNO') {
+      return {
+        reason: 'CRIMINALITY',
+        message: L(
+          `申报了犯罪记录。${bnoCriminalityText(L)}新要求生效前，现行规则按 Part Suitability 的具体情形判断。请咨询受监管的移民顾问。`,
+          `A criminal record has been declared. ${bnoCriminalityText(L)} Before the new requirement takes effect, the outcome depends on the circumstances under Part Suitability of the current rules. Please seek advice from a regulated immigration adviser.`,
+        ),
+      };
+    }
     return {
       reason: 'CRIMINALITY',
       message: L(

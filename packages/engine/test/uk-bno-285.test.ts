@@ -188,3 +188,72 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     });
   });
 });
+
+describe('the new criminality requirement and BN(O) (SRC-864, PD-729)', () => {
+  const bno = [ep('HONG_KONG_BNO', '2023-01-01')];
+  const partner = [
+    ep('HONG_KONG_BNO', '2023-01-01', '2032-12-31', {
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+    }),
+  ];
+
+  test.each([
+    ['a main applicant', bno],
+    ['a partner', partner],
+  ])(
+    '%s with an adult record: both kinds of conviction, start date open',
+    (_, episodes) => {
+      const { result, announced } = assess('2026-12-27', {
+        timeline: person(episodes, {
+          criminalRecord: [{ date: '2015-06-01' }],
+        }),
+        principal: person(bno),
+      });
+      const rule = announced.rule('ES-CRIMINALITY')!;
+      expect(rule).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: ['PD-729'],
+      });
+      expect(cites(rule.sources, 'SRC-864')).toBe(true);
+      for (const text of [rule.explanation, result.shortCircuit!.message]) {
+        expect(text).toContain('在英国被定罪的会被拒');
+        expect(text).toContain('普通警告（simple caution）不算');
+        expect(text).toContain('2019 年香港民主抗议');
+        expect(text).toContain('生效日期还没有公布');
+      }
+      expect(result.shortCircuit?.reason).toBe('CRIMINALITY');
+    },
+  );
+
+  test('offences under 18 are left open, as the answers do not cover them', () => {
+    const { announced } = assess('2026-12-27', {
+      timeline: person(bno, { criminalRecord: [{ date: '2008-01-14' }] }),
+    });
+    expect(announced.rule('ES-CRIMINALITY')).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('更早犯的罪怎么算，答复没有说'),
+      pendingDetails: ['PD-729'],
+    });
+  });
+
+  test('without a record the requirement is met, with what will apply later', () => {
+    const { announced } = assess('2026-12-27', { timeline: person(bno) });
+    expect(announced.rule('ES-CRIMINALITY')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('以后也适用于 BN(O) 定居'),
+    });
+  });
+
+  test('other routes keep the general wording: the answers cover BN(O) only', () => {
+    const { result, announced } = assess('2026-12-27', {
+      timeline: person([ep('SKILLED_WORKER', '2023-01-01')], {
+        criminalRecord: [{ date: '2015-06-01' }],
+      }),
+    });
+    expect(announced.rule('ES-CRIMINALITY')?.pendingDetails).toEqual([
+      'PD-017',
+    ]);
+    expect(result.shortCircuit?.message).not.toContain('BN(O)');
+  });
+});

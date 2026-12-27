@@ -92,6 +92,17 @@ export const esHighestTalent = defineRule(
   }),
 );
 
+/**
+ * How the new criminality requirement will apply to Hong Kong BN(O)
+ * settlement. The answers cover this route only (SRC-864); its start date and
+ * offences committed under 18 are open (PD-729).
+ */
+export const bnoCriminalityText = (L: Lang) =>
+  L(
+    `新的犯罪记录要求以后也适用于 BN(O) 定居，生效日期还没有公布：犯罪时已满 ${es.values.adultAge.value} 岁、在英国被定罪的会被拒，监禁与非监禁刑、社区令、有条件警告、有条件或无条件释放和罚款都算，获签时已经披露过的也一样；普通警告（simple caution）不算。在境外被定罪的仍按现行规则审理，与 2019 年香港民主抗议有关的定罪推定不妨碍定居（SRC-864）。`,
+    `The new criminality requirement will also apply to BN(O) settlement, from a date that has not been given. A conviction in the UK for an offence committed at ${es.values.adultAge.value} or over will lead to refusal, whether it brought a custodial or non-custodial sentence, a community order, a conditional caution, an absolute or conditional discharge or a fine, and even if it was disclosed when the visa was granted; simple cautions do not count. Convictions overseas are still considered under the current rules, with a presumption that those connected to the 2019 Hong Kong pro-democracy protests do not prevent settlement (SRC-864).`,
+  );
+
 export const esCriminality = defineRule(
   {
     id: 'ES-CRIMINALITY',
@@ -99,7 +110,7 @@ export const esCriminality = defineRule(
     title: '无犯罪记录',
     titleEn: 'No criminal record',
     sources: [{ srcId: 'SRC-001', locator: 'p12' }],
-    pendingDetails: ['PD-017', 'PD-027', 'PD-028'],
+    pendingDetails: ['PD-017', 'PD-027', 'PD-028', 'PD-729'],
   },
   (ctx) => {
     const { timeline, simulationDate } = ctx;
@@ -124,6 +135,37 @@ export const esCriminality = defineRule(
       };
     }
     const events = timeline.criminalRecord;
+    if (route === 'HONG_KONG_BNO') {
+      const sources = [
+        { srcId: 'SRC-864', locator: '41729, Answer ¶1–2' },
+        { srcId: 'SRC-864', locator: '42557, Answer ¶1–3' },
+        { srcId: 'SRC-863', locator: '50506, Answer ¶2' },
+      ];
+      if (events.length === 0) {
+        return {
+          status: 'PASS',
+          explanation:
+            L('未申报犯罪记录。', 'No criminal record declared. ') +
+            bnoCriminalityText(L),
+          sources,
+        };
+      }
+      const adult = events.some((e) => isAdultOn(timeline, e.date));
+      return {
+        status: 'UNKNOWN',
+        explanation: adult
+          ? L(
+              `申报了成年后的犯罪记录。${bnoCriminalityText(L)}申报没有说明在哪里被定罪、受了什么处罚，需由受监管顾问判断（PD-729）。`,
+              `An adult criminal record was declared. ${bnoCriminalityText(L)} The declaration does not say where the conviction was or what it brought, so this needs a regulated adviser’s assessment (PD-729).`,
+            )
+          : L(
+              `申报的犯罪记录都发生在 ${es.values.adultAge.value} 岁以前。${bnoCriminalityText(L)}更早犯的罪怎么算，答复没有说，需由受监管顾问判断（PD-729）。`,
+              `Every declared criminal record is from before age ${es.values.adultAge.value}. ${bnoCriminalityText(L)} The answers do not say how earlier offences are treated, so this needs a regulated adviser’s assessment (PD-729).`,
+            ),
+        sources,
+        pendingDetails: ['PD-729'],
+      };
+    }
     if (events.length === 0) {
       return {
         status: 'PASS',

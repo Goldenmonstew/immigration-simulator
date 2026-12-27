@@ -135,8 +135,8 @@ export function outsideFrameworkRequirementsText(
     const b2 = es.values.settlementEnglishLevel.value;
     const from = monthIn(L, es.values.hongKongBnoEnglishB2FromMonth.value);
     return L(
-      `强化的犯罪记录要求也会适用。定居英语预计 ${from}起要 ${b2}，在那之前仍是 ${b1}（SRC-862）；现有豁免保留。`,
-      `The strengthened criminality requirements will also apply. Settlement English is expected to rise to ${b2} from ${from} and stays at ${b1} until then (SRC-862); existing exemptions are kept.`,
+      `定居英语预计 ${from}起要 ${b2}，在那之前仍是 ${b1}（SRC-862）；新的犯罪记录要求也会适用，日期还没有公布（SRC-864）。现有豁免保留。`,
+      `Settlement English is expected to rise to ${b2} from ${from} and stays at ${b1} until then (SRC-862). The new criminality requirement will also apply, from a date not yet given (SRC-864). Existing exemptions are kept.`,
     );
   }
   return detail
