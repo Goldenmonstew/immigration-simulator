@@ -401,7 +401,7 @@ HK BN(O) 的英语只有一个等级（HK 60.1 没有按申请日分段），所
 ### 12.5 不建模（登记 `docs/pending-details.md` 新一节"现行法律栏扩展（任务 4.2）"）
 
 - 两条路线的 dependant（HK 57、HK 59 的子女与 adult dependant relative；GT 25–GT 34 的伴侣 5 年与子女）：`CL-SCOPE` `UNKNOWN`，见 12.3。
-- HK 62.1(b) 中 BN(O) 以外"可定居路线"的时间（含 BN(O) concession 下的 Leave Outside the Rules）：只计 BN(O) 段，见 12.3。
+- HK 62.1(b) 中 BN(O) 以外"可定居路线"的时间（含 BN(O) concession 下的 Leave Outside the Rules）：只计 BN(O) 段，见 12.3。任务 285 起计入，见 §23。
 - GT 10.1 / GT 10.2：按满足处理，见 12.3。
 - HC 1691 不覆盖 HK BN(O)：已由 EM 5.60 确认，不是 PD；写在 `CL-ENGLISH` 的解释与参数来源里。
 
@@ -1120,3 +1120,17 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   - 新来源只写在 BN(O) 的结果里。共用规则的 `meta.sources` 会出现在每个人的结果中，不加。
 - **犯罪记录**（PD-729）：`ES-CRIMINALITY` 对 BN(O)（主申请人和随行）引 SRC-864。没有申报记录的为 `PASS`，说明写以后的要求；有记录的为 `UNKNOWN`：输入只有犯罪日期，说明按在英国定罪、在境外定罪分开写。`CRIMINALITY` 短路的文案对 BN(O) 用同一段（`bnoCriminalityText`）。不加输入字段，别的路线不变。
 - **五年年限、没有收入要求**（SRC-863）：BN(O) 不在 Earned Settlement 框架内。该栏对 BN(O)（主申请人和随行）只运行对定居普遍适用的强制要求：`ES-CRIMINALITY`、`ES-DEBT`、`ES-ENGLISH-B2`、`ES-KOL`、`ES-ROUTE-GROUP`、`ES-RESIDENCE`；收入、British connection、公共服务、public funds、违规、asylum support、过渡安排和随行路径不再列。栏目照旧短路。`ES-RESIDENCE` 仍为 `UNKNOWN`，说明写仍是连续 5 年、怎么算见现行规则栏，不在这一栏另算一遍。
+- **合并可定居路线的时间**（HK 62.1(b)，PD-069）：`CL-HKBNO-RESIDENCE-5Y` 从当前的 BN(O) 许可往前，连续计入下表"计入"的路线，不论以什么身份持有；遇到别的路线、断档或缺席超限，照 `currentResidence` 重新起算。最近一次许可须是 BN(O)（HK 62.1(a)）。主申请人、伴侣、已满 18 岁的子女与 adult dependant relative 共用。计入了别的路线的，说明写出是哪些，来源加上该路线的依据；5 年还没满、紧接之前的许可没有计入的，假设写明原因。
+
+  | 归类 | 问卷里的路线 | 依据 |
+  |---|---|---|
+  | 计入 | `SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`UK_ANCESTRY`、`FAMILY_PARTNER_OR_PARENT`、`FAMILY_AND_PRIVATE_LIFE`、`BEREAVED_PARTNER`、`DOMESTIC_ABUSE_VICTIM` | SRC-861 p54 的清单 |
+  | 计入 | `SCALE_UP` | SRC-007 p31 APP SCU1；SRC-004 SW 21.2(h) |
+  | 计入 | `STATELESS` | SRC-716 APP S1 |
+  | 计入 | `SAFE_AND_LEGAL`、`CORE_PROTECTION`、`PROTECTION_WORK_AND_STUDY`、`LEGACY_SAFE_AND_LEGAL` | SRC-023 STP 1.3、3.1；2022-06-28 起申请庇护而获 humanitarian protection 的见 PD-073，假设写明 |
+  | 不计入 | `STUDENT`、`YOUTH_MOBILITY`、`LEAVE_OUTSIDE_THE_RULES` | SRC-861 p55 |
+  | 不计入 | `GRADUATE`；`HIGH_POTENTIAL_INDIVIDUAL` | SRC-034、SRC-035 的 Introduction |
+  | 不计入 | `VISIT`、`GLOBAL_BUSINESS_MOBILITY`、`TEMPORARY_WORKER`、`SEASONAL_WORKER`、`OVERSEAS_DOMESTIC_WORKER`、`UKRAINE_SCHEME` | SRC-001 p24 的临时路线清单 |
+  | 说不准，不计入，写明可能更早 | `OTHER` | 清单上的 Representative of an Overseas Business 与 Tier 1 在问卷里只能选它 |
+  | 说不准，不计入，写明可能更早 | `ARMED_FORCES` | SRC-060 APP HMAF1：HM Armed Forces 可以定居，International Armed Forces 不可以，问卷分不出 |
+  | 说不准，不计入，写明可能更早 | `AFGHAN_SCHEMES`、`WINDRUSH`、`UNACCOMPANIED_ASYLUM_SEEKING_CHILD`、`CHILD_IN_LOCAL_AUTHORITY_CARE`、`GREW_UP_IN_UK` | 存档的 Rules 里没有对应条款 |

@@ -146,7 +146,7 @@ export const onFamilyChild = (timeline: PersonTimeline, date: IsoDate) =>
 
 // Refugee status or humanitarian protection under current law, whichever
 // Earned Settlement protection route the user entered (contracts §14.3).
-const PROTECTION_ROUTES: Route[] = [
+export const PROTECTION_ROUTES: Route[] = [
   'CORE_PROTECTION',
   'PROTECTION_WORK_AND_STUDY',
   'SAFE_AND_LEGAL',

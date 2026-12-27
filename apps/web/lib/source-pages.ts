@@ -6,7 +6,7 @@ export const sourcePages: Record<
 > = {
   'SRC-007': [
     [
-      /\bAPP SW/,
+      /\bAPP S(?:W|CU)/,
       'https://assets.publishing.service.gov.uk/media/69a9a1f58fd807b03bbe92e5/E03553349_-_HC_1691_-_Immigration_Rules_Changes__Web_Accessible_.pdf',
     ],
     [

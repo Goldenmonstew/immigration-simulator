@@ -83,15 +83,26 @@ describe('Hong Kong BN(O) (SRC-020)', () => {
     });
   });
 
-  test('only BN(O) time counts; earlier permission is named in an assumption (PD-069)', () => {
-    const episodes = [
-      on('SKILLED_WORKER', '2019-01-01', { validTo: '2022-12-31' }),
-      on('HONG_KONG_BNO', '2023-01-01'),
-    ];
-    const result = run(clHkbnoResidence5Y, { episodes }, '2026-11-04');
-    expect(result.status).toBe('FAIL');
-    expect(result.explanation).toContain('自 2023-01-01 起');
-    expect(result.assumptions?.join()).toContain('PD-069');
+  test('time on another route to settlement counts, a student’s does not (HK 62.1(b))', () => {
+    const before = (route: ImmigrationEpisode['route']) =>
+      run(
+        clHkbnoResidence5Y,
+        {
+          episodes: [
+            on(route, '2019-01-01', { validTo: '2022-12-31' }),
+            on('HONG_KONG_BNO', '2023-01-01'),
+          ],
+        },
+        '2026-11-04',
+      );
+    expect(before('SKILLED_WORKER')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('自 2019-01-01 起'),
+    });
+    const student = before('STUDENT');
+    expect(student.status).toBe('FAIL');
+    expect(student.explanation).toContain('自 2023-01-01 起');
+    expect(student.assumptions?.join()).toContain('不是可以定居的路线');
     expect(
       run(clHkbnoResidence5Y, bno('2023-01-01'), '2026-11-04').assumptions,
     ).toEqual([]);
