@@ -45,19 +45,25 @@ export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
 
 /**
  * `date` if within the time a Long Residence projection can look ahead, its
- * full period from the simulation date: an exemption can be decades away
- * (contracts §23).
+ * full period from the simulation date, or by `until`: an exemption can be
+ * decades away (contracts §23).
  */
-const inSight = (date: IsoDate, simulationDate: IsoDate) =>
-  date <= addYears(simulationDate, cl.values.longResidenceQualifyingYears.value)
+const inSight = (
+  date: IsoDate,
+  simulationDate: IsoDate,
+  until: IsoDate = '',
+) =>
+  date <=
+    addYears(simulationDate, cl.values.longResidenceQualifyingYears.value) ||
+  date <= until
     ? date
     : undefined;
 
 /** The first day of the exemption for older applicants (EL 1.1(a), KOL 1.1(a)). */
-export function exemptAgeFrom({
-  timeline,
-  simulationDate,
-}: RuleContext): IsoDate | undefined {
+export function exemptAgeFrom(
+  { timeline, simulationDate }: RuleContext,
+  until?: IsoDate,
+): IsoDate | undefined {
   const birthday = addYears(
     timeline.dateOfBirth,
     cl.values.settlementExemptionAge.value,
@@ -66,17 +72,22 @@ export function exemptAgeFrom({
   return inSight(
     ageExempt(timeline, birthday) ? birthday : addDays(birthday, 1),
     simulationDate,
+    until,
   );
 }
 
 /** The first day the 15-year exception can apply to a partner or child on Hong Kong BN(O) (EL 1.1(d)). */
-export const fifteenYearsFrom = ({ timeline, simulationDate }: RuleContext) =>
+export const fifteenYearsFrom = (
+  { timeline, simulationDate }: RuleContext,
+  until?: IsoDate,
+) =>
   inSight(
     addYears(
       continuousRun(timeline, simulationDate, () => true).episodes[0].validFrom,
       cl.values.settlementEnglishExceptionYears.value,
     ),
     simulationDate,
+    until,
   );
 
 export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';

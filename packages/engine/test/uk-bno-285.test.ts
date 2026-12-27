@@ -1145,6 +1145,27 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     expect(at('1971-12-27')).toBe('2036-12-27');
   });
 
+  test('unless another route takes even longer after a long trip', () => {
+    // Long Residence starts again and is complete on 2039-08-18; BN(O) is
+    // open from the 65th birthday, more than ten years away as well.
+    const on = (simulationDate: string, dateOfBirth = '1973-10-19') =>
+      assess(simulationDate, {
+        timeline: person([ep('HONG_KONG_BNO', '2023-11-11', '2039-12-31')], {
+          ...a2,
+          dateOfBirth,
+          absences: [{ from: '2028-11-15', to: '2029-09-15' }],
+        }),
+      }).law;
+    expect(on('2027-06-01')).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2038-10-19',
+    });
+    expect(on('2038-10-18').outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(on('2038-10-19').outcome).toBe('LIKELY_ELIGIBLE');
+    // 65 only after that day: no route is known to be open.
+    expect(on('2027-06-01', '1974-08-19').earliestDate).toBeUndefined();
+  });
+
   test('an unfinished questionnaire without a date of birth is still assessed', () => {
     for (const route of ['HONG_KONG_BNO', 'SKILLED_WORKER'] as const)
       expect(() =>

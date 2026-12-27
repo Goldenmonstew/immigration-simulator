@@ -1507,8 +1507,17 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         )
       );
     };
+    // The furthest a route here is projected: after a long trip it can be
+    // later than an exemption more than ten years away.
+    const until = candidates
+      .map((c) => dueOf(c) ?? '')
+      .sort()
+      .at(-1);
     for (const candidate of candidates.filter(short))
-      for (const from of [exemptAgeFrom(ctx), fifteenYearsFrom(ctx)]) {
+      for (const from of [
+        exemptAgeFrom(ctx, until),
+        fifteenYearsFrom(ctx, until),
+      ]) {
         if (!from || from <= dueOf(candidate)!) continue;
         const relative =
           candidate.residence === 'CL-HKBNO-RESIDENCE-5Y' &&
