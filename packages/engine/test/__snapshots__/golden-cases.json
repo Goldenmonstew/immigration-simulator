@@ -800,20 +800,10 @@
         "rules": {
           "ES-CRIMINALITY": "PASS",
           "ES-DEBT": "PASS",
-          "ES-ENGLISH-B2": "FAIL",
+          "ES-ENGLISH-B2": "PASS",
           "ES-KOL": "PASS",
           "ES-ROUTE-GROUP": "UNKNOWN",
-          "ES-RESIDENCE": "UNKNOWN",
-          "ES-EARNINGS-3Y": "UNKNOWN",
-          "ES-EARNINGS-5Y": "UNKNOWN",
-          "ES-EARNINGS-10Y": "UNKNOWN",
-          "ES-BRITISH-CONNECTION": "FAIL",
-          "ES-PUBLIC-FUNDS": "PASS",
-          "ES-BREACH": "PASS",
-          "ES-ASYLUM-SUPPORT": "PASS",
-          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
-          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
-          "ES-PUBLIC-SERVICE": "FAIL"
+          "ES-RESIDENCE": "UNKNOWN"
         }
       }
     }
@@ -3005,20 +2995,10 @@
         "rules": {
           "ES-CRIMINALITY": "PASS",
           "ES-DEBT": "PASS",
-          "ES-ENGLISH-B2": "FAIL",
+          "ES-ENGLISH-B2": "PASS",
           "ES-KOL": "PASS",
           "ES-ROUTE-GROUP": "UNKNOWN",
-          "ES-RESIDENCE": "UNKNOWN",
-          "ES-EARNINGS-3Y": "UNKNOWN",
-          "ES-EARNINGS-5Y": "UNKNOWN",
-          "ES-EARNINGS-10Y": "UNKNOWN",
-          "ES-BRITISH-CONNECTION": "FAIL",
-          "ES-PUBLIC-FUNDS": "PASS",
-          "ES-BREACH": "PASS",
-          "ES-ASYLUM-SUPPORT": "PASS",
-          "ES-TRANSITIONAL-CARE-WORKER": "FAIL",
-          "ES-TRANSITIONAL-HEALTH-EDUCATION": "FAIL",
-          "ES-PUBLIC-SERVICE": "FAIL"
+          "ES-RESIDENCE": "UNKNOWN"
         }
       }
     }
@@ -3322,12 +3302,7 @@
           "ES-ENGLISH-B2": "PASS",
           "ES-KOL": "PASS",
           "ES-ROUTE-GROUP": "UNKNOWN",
-          "ES-RESIDENCE": "UNKNOWN",
-          "ES-EARNINGS-10Y": "PASS",
-          "ES-PUBLIC-FUNDS": "PASS",
-          "ES-BREACH": "PASS",
-          "ES-ASYLUM-SUPPORT": "PASS",
-          "ES-DEPENDANT-PATHWAY": "UNKNOWN"
+          "ES-RESIDENCE": "UNKNOWN"
         }
       }
     }

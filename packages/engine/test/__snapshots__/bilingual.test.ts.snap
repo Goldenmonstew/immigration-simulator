@@ -580,7 +580,12 @@ exports[`CL-FAMILY-CHILD-TEN-YEAR default-locale output is unchanged 1`] = `
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。"
       ]
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2026-08-31"
+    }
+  ]
 }"
 `;
 
@@ -1153,7 +1158,12 @@ exports[`CL-FAMILY-FIVE-YEAR-ADULT-CHILD-ENGLISH default-locale output is unchan
         "当前以父母的 dependant 身份持证，即视为\\"保留 child-dependant 身份\\"（retain child-dependant status）；原文未说明认定标准（PD-059）。"
       ]
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-05-04"
+    }
+  ]
 }"
 `;
 
@@ -1742,7 +1752,12 @@ exports[`CL-FAMILY-FIVE-YEAR-CHILD-PROJECTED default-locale output is unchanged 
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。"
       ]
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2026-11-05"
+    }
+  ]
 }"
 `;
 
@@ -2543,7 +2558,12 @@ exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2029-08-31"
+    }
+  ]
 }"
 `;
 
@@ -3368,7 +3388,12 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`]
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2029-08-31"
+    }
+  ]
 }"
 `;
 
@@ -4192,7 +4217,12 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2029-08-31"
+    }
+  ]
 }"
 `;
 
@@ -4993,7 +5023,12 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2028-08-31"
+    }
+  ]
 }"
 `;
 
@@ -5588,7 +5623,12 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
       ]
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2028-05-31"
+    }
+  ]
 }"
 `;
 
@@ -6312,7 +6352,12 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2028-11-03"
+    }
+  ]
 }"
 `;
 
@@ -6662,12 +6707,20 @@ exports[`CL-HKBNO-CHILD-WITH-PARENT default-locale output is unchanged 1`] = `
           "title": "无犯罪记录",
           "sources": [
             {
-              "srcId": "SRC-001",
-              "locator": "p12"
+              "srcId": "SRC-864",
+              "locator": "41729, Answer ¶1–2"
+            },
+            {
+              "srcId": "SRC-864",
+              "locator": "42557, Answer ¶1–3"
+            },
+            {
+              "srcId": "SRC-863",
+              "locator": "50506, Answer ¶2"
             }
           ],
           "status": "PASS",
-          "explanation": "未申报犯罪记录。"
+          "explanation": "未申报犯罪记录。新的犯罪记录要求以后也适用于 BN(O) 定居，生效日期还没有公布：犯罪时已满 18 岁、在英国被定罪的会被拒，监禁与非监禁刑、社区令、有条件警告、有条件或无条件释放和罚款都算，获签时已经披露过的也一样；普通警告（simple caution）不算。在境外被定罪的仍按现行规则审理，与 2019 年香港民主抗议有关的定罪推定不妨碍定居（SRC-864）。"
         },
         {
           "id": "ES-DEBT",
@@ -6711,156 +6764,43 @@ exports[`CL-HKBNO-CHILD-WITH-PARENT default-locale output is unchanged 1`] = `
           "sources": [
             {
               "srcId": "SRC-001",
-              "locator": "p23"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p24"
-            },
-            {
-              "srcId": "SRC-001",
               "locator": "p25"
             },
             {
-              "srcId": "SRC-001",
-              "locator": "p26"
+              "srcId": "SRC-863",
+              "locator": "45761, Answer ¶1"
+            },
+            {
+              "srcId": "SRC-863",
+              "locator": "50506, Answer ¶1–2"
+            },
+            {
+              "srcId": "SRC-862",
+              "locator": "52172, Answer ¶1–2"
+            },
+            {
+              "srcId": "SRC-864",
+              "locator": "42557, Answer ¶1–3"
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "当前路线\\"香港英国国民（海外）\\"不在 Earned Settlement 框架内，继续按该群体现有的定居安排。强化的犯罪记录与 B2 英语要求仍适用，除非有现有豁免或保障。"
+          "explanation": "当前路线\\"香港英国国民（海外）\\"不在 Earned Settlement 框架内，继续按该群体现有的定居安排。BN(O) 没有收入等贡献要求，在英国连续居留满 5 年可以申请定居（SRC-863）。定居英语预计 2028 年 3 月起要 B2，在那之前仍是 B1（SRC-862）；新的犯罪记录要求也会适用，日期还没有公布（SRC-864）。现有豁免保留。"
         },
         {
           "id": "ES-RESIDENCE",
           "title": "计入定居的连续居留",
           "sources": [
             {
-              "srcId": "SRC-001",
-              "locator": "p22"
+              "srcId": "SRC-863",
+              "locator": "45761, Answer ¶1"
             },
             {
-              "srcId": "SRC-001",
-              "locator": "p23"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p24"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p25"
-            },
-            {
-              "srcId": "SRC-008",
-              "locator": "CR 3.1"
+              "srcId": "SRC-863",
+              "locator": "50506, Answer ¶1"
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "当前路线\\"香港英国国民（海外）\\"不在 Earned Settlement 框架内，不按本框架计算居留。"
-        },
-        {
-          "id": "ES-EARNINGS-10Y",
-          "title": "最低收入：7 年中 5 年达到 £12,571（或家庭合计 £25,142）",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p15"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p16, How earnings will be assessed"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p46"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p17"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p29"
-            }
-          ],
-          "status": "PASS",
-          "explanation": "申请日未满 18 岁或已满 65 岁，豁免最低收入要求。"
-        },
-        {
-          "id": "ES-PUBLIC-FUNDS",
-          "title": "申请前 5 年未使用 public funds",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p18, Public Funds"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p19, Individual D"
-            },
-            {
-              "srcId": "SRC-006",
-              "locator": "#benefits-open-to-new-claims"
-            },
-            {
-              "srcId": "SRC-006",
-              "locator": "#contributory-benefits-and-statutory-payments"
-            }
-          ],
-          "status": "PASS",
-          "explanation": "申请前 5 年内未领取 public funds。",
-          "assumptions": []
-        },
-        {
-          "id": "ES-BREACH",
-          "title": "成年后无 qualifying immigration breach",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p13"
-            }
-          ],
-          "status": "PASS",
-          "explanation": "成年后无 qualifying immigration breach。"
-        },
-        {
-          "id": "ES-ASYLUM-SUPPORT",
-          "title": "已偿还 asylum support 或按计划还款",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p8"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p39"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p47"
-            }
-          ],
-          "status": "PASS",
-          "explanation": "未申报 asylum support 的偿还情况，按未领取 asylum support 处理（领过且须偿还的，定居前须已全额偿还或按约定还款计划持续履行，p8 注 1）。"
-        },
-        {
-          "id": "ES-DEPENDANT-PATHWAY",
-          "title": "随主申请人定居（dependant）",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p29"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p30"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p31"
-            }
-          ],
-          "status": "UNKNOWN",
-          "explanation": "主申请人的情况需由受监管顾问判断，dependant 能否随其定居也无法判断。"
+          "explanation": "BN(O) 不在 Earned Settlement 框架内，仍是连续居留满 5 年可以申请定居（SRC-863）；怎么算、哪天满，见现行规则栏。"
         }
       ],
       "assumptions": [
@@ -6868,9 +6808,14 @@ exports[`CL-HKBNO-CHILD-WITH-PARENT default-locale output is unchanged 1`] = `
       ]
     }
   },
+  "renewedCards": [
+    {
+      "to": "2026-07-31"
+    }
+  ],
   "shortCircuit": {
     "reason": "OUTSIDE_FRAMEWORK",
-    "message": "当前路线不在 Earned Settlement 框架内，继续按该群体现有的定居安排（SRC-001 p25–p26）。强化的犯罪记录与 B2 英语要求仍适用，除非有现有豁免或保障。"
+    "message": "当前路线不在 Earned Settlement 框架内，继续按该群体现有的定居安排（SRC-001 p25–p26）。BN(O) 没有收入等贡献要求，在英国连续居留满 5 年可以申请定居（SRC-863）。定居英语预计 2028 年 3 月起要 B2，在那之前仍是 B1（SRC-862）；新的犯罪记录要求也会适用，日期还没有公布（SRC-864）。现有豁免保留。"
   }
 }"
 `;
@@ -6963,7 +6908,7 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
         },
         {
           "id": "CL-HKBNO-RESIDENCE-5Y",
-          "title": "Hong Kong BN(O) 连续 5 年",
+          "title": "Hong Kong BN(O) 定居的 5 年连续居留",
           "sources": [
             {
               "srcId": "SRC-020",
@@ -6976,6 +6921,10 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
             {
               "srcId": "SRC-020",
               "locator": "HK 63.1"
+            },
+            {
+              "srcId": "SRC-861",
+              "locator": "p54–p55"
             },
             {
               "srcId": "SRC-008",
@@ -7208,12 +7157,20 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
           "title": "无犯罪记录",
           "sources": [
             {
-              "srcId": "SRC-001",
-              "locator": "p12"
+              "srcId": "SRC-864",
+              "locator": "41729, Answer ¶1–2"
+            },
+            {
+              "srcId": "SRC-864",
+              "locator": "42557, Answer ¶1–3"
+            },
+            {
+              "srcId": "SRC-863",
+              "locator": "50506, Answer ¶2"
             }
           ],
           "status": "PASS",
-          "explanation": "未申报犯罪记录。"
+          "explanation": "未申报犯罪记录。新的犯罪记录要求以后也适用于 BN(O) 定居，生效日期还没有公布：犯罪时已满 18 岁、在英国被定罪的会被拒，监禁与非监禁刑、社区令、有条件警告、有条件或无条件释放和罚款都算，获签时已经披露过的也一样；普通警告（simple caution）不算。在境外被定罪的仍按现行规则审理，与 2019 年香港民主抗议有关的定罪推定不妨碍定居（SRC-864）。"
         },
         {
           "id": "ES-DEBT",
@@ -7239,12 +7196,24 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
           "title": "定居英语要求（B2；UKRS 难民 A2）",
           "sources": [
             {
-              "srcId": "SRC-001",
-              "locator": "p21"
+              "srcId": "SRC-862",
+              "locator": "52172, Answer ¶1–2"
+            },
+            {
+              "srcId": "SRC-862",
+              "locator": "50352, Answer ¶1–3"
+            },
+            {
+              "srcId": "SRC-863",
+              "locator": "50506, Answer ¶2"
+            },
+            {
+              "srcId": "SRC-020",
+              "locator": "HK 60.1"
             }
           ],
-          "status": "FAIL",
-          "explanation": "英语 B1，低于 Earned Settlement 要求的 B2。这是强制要求，不能用收入或其他贡献抵消。"
+          "status": "PASS",
+          "explanation": "英语 B1，达到 2026-02-01 递交 BN(O) 定居时的 B1。内政部预计 2027 年 3 月修改规则，2028 年 3 月起递交的 BN(O) 定居申请要 B2，在那之前仍是 B1（SRC-862）。"
         },
         {
           "id": "ES-KOL",
@@ -7264,311 +7233,59 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
           "sources": [
             {
               "srcId": "SRC-001",
-              "locator": "p23"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p24"
-            },
-            {
-              "srcId": "SRC-001",
               "locator": "p25"
             },
             {
-              "srcId": "SRC-001",
-              "locator": "p26"
+              "srcId": "SRC-863",
+              "locator": "45761, Answer ¶1"
+            },
+            {
+              "srcId": "SRC-863",
+              "locator": "50506, Answer ¶1–2"
+            },
+            {
+              "srcId": "SRC-862",
+              "locator": "52172, Answer ¶1–2"
+            },
+            {
+              "srcId": "SRC-864",
+              "locator": "42557, Answer ¶1–3"
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "当前路线\\"香港英国国民（海外）\\"不在 Earned Settlement 框架内，继续按该群体现有的定居安排。强化的犯罪记录与 B2 英语要求仍适用，除非有现有豁免或保障。"
+          "explanation": "当前路线\\"香港英国国民（海外）\\"不在 Earned Settlement 框架内，继续按该群体现有的定居安排。BN(O) 没有收入等贡献要求，在英国连续居留满 5 年可以申请定居（SRC-863）。定居英语预计 2028 年 3 月起要 B2，在那之前仍是 B1（SRC-862）；新的犯罪记录要求也会适用，日期还没有公布（SRC-864）。现有豁免保留。"
         },
         {
           "id": "ES-RESIDENCE",
           "title": "计入定居的连续居留",
           "sources": [
             {
-              "srcId": "SRC-001",
-              "locator": "p22"
+              "srcId": "SRC-863",
+              "locator": "45761, Answer ¶1"
             },
             {
-              "srcId": "SRC-001",
-              "locator": "p23"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p24"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p25"
-            },
-            {
-              "srcId": "SRC-008",
-              "locator": "CR 3.1"
+              "srcId": "SRC-863",
+              "locator": "50506, Answer ¶1"
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "当前路线\\"香港英国国民（海外）\\"不在 Earned Settlement 框架内，不按本框架计算居留。"
-        },
-        {
-          "id": "ES-EARNINGS-3Y",
-          "title": "3 年路径收入：4 年中 3 年达到 £125,141",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p15"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p16, How earnings will be assessed"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p46"
-            }
-          ],
-          "status": "UNKNOWN",
-          "explanation": "2021-22 至 2024-25 这 4 个 tax year 中，有 0 年收入达到 £125,141，需要 3 年；4 年未填写收入。",
-          "assumptions": [
-            "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。"
-          ]
-        },
-        {
-          "id": "ES-EARNINGS-5Y",
-          "title": "5 年路径收入：5 年中 3 年达到 £50,271",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p15"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p16, How earnings will be assessed"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p46"
-            }
-          ],
-          "status": "UNKNOWN",
-          "explanation": "2020-21 至 2024-25 这 5 个 tax year 中，有 0 年收入达到 £50,271，需要 3 年；5 年未填写收入。",
-          "assumptions": [
-            "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。"
-          ]
-        },
-        {
-          "id": "ES-EARNINGS-10Y",
-          "title": "最低收入：7 年中 5 年达到 £12,571（或家庭合计 £25,142）",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p15"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p16, How earnings will be assessed"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p46"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p17"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p29"
-            }
-          ],
-          "status": "UNKNOWN",
-          "explanation": "2018-19 至 2024-25 这 7 个 tax year 中，有 0 年收入达到 £12,571，需要 5 年；7 年未填写收入。",
-          "assumptions": [
-            "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-            "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
-          ]
-        },
-        {
-          "id": "ES-BRITISH-CONNECTION",
-          "title": "British connection（5 年路径）",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p18, British Connection"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p50, Annex A"
-            },
-            {
-              "srcId": "SRC-024",
-              "locator": "E-LTRP.1.2(a)–(b), E-LTRPT.2.2(c)"
-            }
-          ],
-          "status": "FAIL",
-          "explanation": "不属于 British citizen 家属路线或 UK Ancestry，不走这条 5 年路径。"
-        },
-        {
-          "id": "ES-PUBLIC-FUNDS",
-          "title": "申请前 5 年未使用 public funds",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p18, Public Funds"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p19, Individual D"
-            },
-            {
-              "srcId": "SRC-006",
-              "locator": "#benefits-open-to-new-claims"
-            },
-            {
-              "srcId": "SRC-006",
-              "locator": "#contributory-benefits-and-statutory-payments"
-            }
-          ],
-          "status": "PASS",
-          "explanation": "申请前 5 年内未领取 public funds。",
-          "assumptions": []
-        },
-        {
-          "id": "ES-BREACH",
-          "title": "成年后无 qualifying immigration breach",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p13"
-            }
-          ],
-          "status": "PASS",
-          "explanation": "成年后无 qualifying immigration breach。"
-        },
-        {
-          "id": "ES-ASYLUM-SUPPORT",
-          "title": "已偿还 asylum support 或按计划还款",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p8"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p39"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p47"
-            }
-          ],
-          "status": "PASS",
-          "explanation": "未申报 asylum support 的偿还情况，按未领取 asylum support 处理（领过且须偿还的，定居前须已全额偿还或按约定还款计划持续履行，p8 注 1）。"
-        },
-        {
-          "id": "ES-TRANSITIONAL-CARE-WORKER",
-          "title": "care worker 过渡安排（保留 5 年）",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p42"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p43"
-            },
-            {
-              "srcId": "SRC-012",
-              "locator": "cover"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p42"
-            },
-            {
-              "srcId": "SRC-004",
-              "locator": "SW 6.1B"
-            },
-            {
-              "srcId": "SRC-814",
-              "locator": "APP SW11, SW 21.2, p16"
-            }
-          ],
-          "status": "FAIL",
-          "explanation": "当前不是 care worker（SOC 2020 6135 / 6136）的 Skilled Worker 签证，不适用 care worker 过渡安排。"
-        },
-        {
-          "id": "ES-TRANSITIONAL-HEALTH-EDUCATION",
-          "title": "RQF6 以下国家薪级医疗 / 教育岗位过渡安排（保留 5 年）",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p44"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p42"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p46"
-            },
-            {
-              "srcId": "SRC-012",
-              "locator": "cover"
-            },
-            {
-              "srcId": "SRC-017",
-              "locator": "Table 3a"
-            },
-            {
-              "srcId": "SRC-814",
-              "locator": "APP SW11, SW 21.2, p16"
-            }
-          ],
-          "status": "FAIL",
-          "explanation": "当前不是 RQF6 以下、国家薪级的医疗 / 教育职业（Appendix Skilled Occupations Table 3a）的 Skilled Worker 签证，不适用该过渡安排。"
-        },
-        {
-          "id": "ES-PUBLIC-SERVICE",
-          "title": "公共服务职业满 5 年（5 年路径）",
-          "sources": [
-            {
-              "srcId": "SRC-001",
-              "locator": "p16"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p46 fn 17"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p58"
-            },
-            {
-              "srcId": "SRC-001",
-              "locator": "p59"
-            },
-            {
-              "srcId": "SRC-004",
-              "locator": "SW 16.1"
-            }
-          ],
-          "status": "FAIL",
-          "explanation": "当前工作不在 Annex C 公共服务职业表中，不走这条 5 年路径。"
+          "explanation": "BN(O) 不在 Earned Settlement 框架内，仍是连续居留满 5 年可以申请定居（SRC-863）；怎么算、哪天满，见现行规则栏。"
         }
       ],
       "assumptions": [
         "Earned Settlement 已公布、尚未生效，按\\"假设在申请日适用\\"评估；规则依据为政府回应文件（SRC-001），不是已生效的 Immigration Rules（PD-001）。首批规则修改预计 2026 年 12 月起提交、2027 年 1 月生效，2027–2028 年继续修改（SRC-002 col 593；SRC-003 cols 1423–1424），具体生效日以届时的 Statement of Changes 为准（PD-003）。",
-        "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
-        "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
-        "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。"
+        "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。"
       ]
     }
   },
+  "renewedCards": [
+    {
+      "to": "2028-07-31"
+    }
+  ],
   "shortCircuit": {
     "reason": "OUTSIDE_FRAMEWORK",
-    "message": "当前路线不在 Earned Settlement 框架内，继续按该群体现有的定居安排（SRC-001 p25–p26）。强化的犯罪记录与 B2 英语要求仍适用，除非有现有豁免或保障。"
+    "message": "当前路线不在 Earned Settlement 框架内，继续按该群体现有的定居安排（SRC-001 p25–p26）。BN(O) 没有收入等贡献要求，在英国连续居留满 5 年可以申请定居（SRC-863）。定居英语预计 2028 年 3 月起要 B2，在那之前仍是 B1（SRC-862）；新的犯罪记录要求也会适用，日期还没有公布（SRC-864）。现有豁免保留。"
   }
 }"
 `;
@@ -8301,7 +8018,12 @@ exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`]
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2029-04-30"
+    }
+  ]
 }"
 `;
 
@@ -9008,7 +8730,12 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
       ],
       "routeGroup": "FAMILY_AND_PRIVATE_LIFE"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2028-12-31"
+    }
+  ]
 }"
 `;
 
@@ -9553,7 +9280,12 @@ exports[`CL-REFUGEE-FIVE-YEARS default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "PROTECTION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2026-03-31"
+    }
+  ]
 }"
 `;
 
@@ -10264,7 +9996,12 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2031-08-31"
+    }
+  ]
 }"
 `;
 
@@ -11045,7 +10782,12 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2029-02-28"
+    }
+  ]
 }"
 `;
 
@@ -11784,7 +11526,12 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "FAMILY_AND_PRIVATE_LIFE"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-11-30"
+    }
+  ]
 }"
 `;
 
@@ -12559,7 +12306,12 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2028-10-05"
+    }
+  ]
 }"
 `;
 
@@ -13364,7 +13116,12 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-04-05"
+    }
+  ]
 }"
 `;
 
@@ -14096,7 +13853,12 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2028-10-05"
+    }
+  ]
 }"
 `;
 
@@ -14682,7 +14444,12 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-A default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-04-05"
+    }
+  ]
 }"
 `;
 
@@ -15492,7 +15259,12 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-04-05"
+    }
+  ]
 }"
 `;
 
@@ -16082,7 +15854,13 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-04-05"
+    }
+  ],
+  "principalSettles": "2026-04-06"
 }"
 `;
 
@@ -16660,7 +16438,12 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-C default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-04-05"
+    }
+  ]
 }"
 `;
 
@@ -17233,7 +17016,12 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-D default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-04-05"
+    }
+  ]
 }"
 `;
 
@@ -17799,7 +17587,12 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2027-04-05"
+    }
+  ]
 }"
 `;
 
@@ -18336,7 +18129,12 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-A default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "PROTECTION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2032-06-30"
+    }
+  ]
 }"
 `;
 
@@ -18921,7 +18719,12 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "PROTECTION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2038-08-31"
+    }
+  ]
 }"
 `;
 
@@ -19510,7 +19313,12 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "PROTECTION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2038-08-31"
+    }
+  ]
 }"
 `;
 
@@ -20064,7 +19872,12 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-D default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "PROTECTION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2032-02-29"
+    }
+  ]
 }"
 `;
 
@@ -20990,7 +20803,12 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2029-04-05"
+    }
+  ]
 }"
 `;
 
@@ -21940,7 +21758,12 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2029-04-05"
+    }
+  ]
 }"
 `;
 
@@ -22895,6 +22718,11 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
       ],
       "routeGroup": "CORE_PERMISSION"
     }
-  }
+  },
+  "renewedCards": [
+    {
+      "to": "2037-06-05"
+    }
+  ]
 }"
 `;
