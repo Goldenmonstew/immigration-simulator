@@ -10,6 +10,7 @@ import {
   continuousRun,
   episodeOn,
   nextKnownApplicationDate,
+  settledBy,
   timelineAtFiling,
 } from './residence';
 import { nameIn, runRule, textFor } from './rule';
@@ -56,6 +57,7 @@ import {
 } from './rules/current-law';
 import {
   applicationPresence,
+  minorOn,
   protectionPermission,
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
@@ -763,6 +765,9 @@ function publicFundsReassessment({ timeline, simulationDate }: RuleContext) {
   return lastUse && publicFundsClearDate(lastUse, years);
 }
 
+// Settlement as the child of a parent who may have settled already.
+const CHILD_RULES = ['CL-HKBNO-DEPENDANT'];
+
 // Current-law Skilled Worker rules that apply to filings from the HC 791 date.
 const HC791_RULES = ['CL-SW-FIVE-YEAR', 'CL-SW-ONE-OFF', 'CL-SW-RESIDENCE-10Y'];
 
@@ -1034,6 +1039,17 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     };
   }
   const location = currentLawApplicationPresence(ctx);
+  // A child abroad today, with a parent settled by the day of the return: they
+  // need no residence of their own, so that day decides.
+  const returned =
+    location && nextKnownApplicationDate(ctx.timeline, ctx.simulationDate);
+  const childBack =
+    returned &&
+    ctx.principal &&
+    settledBy(ctx.principal.timeline, returned) &&
+    episodeOn(ctx.timeline, ctx.simulationDate)?.dependantOf === 'PARENT'
+      ? returned
+      : undefined;
   const sw = onSkilledWorker(ctx.timeline, ctx.simulationDate);
   const hk = onHongKongBno(ctx.timeline, ctx.simulationDate);
   const gt = globalTalentQualifying(ctx);
@@ -1097,7 +1113,9 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const hkKind = hongKongBnoDependant(ctx.timeline, ctx.simulationDate);
   const hkDependant = hongKongBnoDependantPathway(ctx);
   const afterMajority =
-    hkKind === 'CHILD' && hkDependant?.result.status !== 'PASS'
+    hkKind === 'CHILD' &&
+    (hkDependant?.result.status !== 'PASS' ||
+      (childBack && !minorOn(ctx.timeline, childBack)))
       ? adultChildResidence(ctx)
       : undefined;
   const hkOwn = afterMajority ?? hongKongBnoResidence(ctx);
@@ -1548,6 +1566,20 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         if (applicationDate) candidates.push(waiting);
       }
   }
+  // The child's own rule on the day of the return. English and Life in the UK
+  // are read on that day as for any other date to come.
+  let failedBack: RuleOutcome | undefined;
+  for (const candidate of childBack ? candidates : []) {
+    const today = candidate.rules.find((r) => CHILD_RULES.includes(r.id));
+    if (!today) continue;
+    const [back] = rulesAtFiling([today.id], childBack!);
+    if (back.status === 'FAIL') failedBack = back;
+    Object.assign(candidate, {
+      start: undefined,
+      applicationDate: childBack,
+      rules: candidate.rules.map((r) => (r === today ? back : r)),
+    });
+  }
   // An issue with today's filing still allows a forecast on a known future day.
   const filingCandidates = location
     ? candidates.flatMap((candidate) => {
@@ -1688,6 +1720,14 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         ),
       );
   }
+  if (failedBack) {
+    assumptions.push(
+      L(
+        `按返英那天 ${childBack} 核对：${failedBack.explanation}`,
+        `On the day of the return, ${childBack}: ${failedBack.explanation}`,
+      ),
+    );
+  }
   if (lrLanguage[0].status !== english.status) {
     assumptions.push(
       L(
@@ -1794,20 +1834,23 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const restsOnBno =
     onBno &&
     (decision.decidedBy?.some((id) => id.startsWith('CL-HKBNO-')) ?? true);
-  // Without a date to give, or with another route's, the first day of the
-  // Hong Kong BN(O) candidates; none while one of them is still open.
-  const bno = candidates.filter((c) =>
-    basisOf(c).some((id) => id.startsWith('CL-HKBNO-')),
+  // Without a date to give, or with another route's, the first day it is open
+  // as Hong Kong BN(O); none while a dependant's day is still to be settled.
+  const bnoOpen = candidates.some(
+    (c) =>
+      c.rules.some((r) => r.id === 'CL-HKBNO-DEPENDANT') &&
+      !dueOf(c) &&
+      statusOf(c) !== 'FAIL',
   );
   const bnoDate =
     restsOnBno && date
       ? date
-      : bno.some((c) => !dueOf(c) && statusOf(c) !== 'FAIL')
-        ? undefined
-        : bno
-            .map(dueOf)
-            .filter((day) => day !== undefined)
-            .sort()[0];
+      : onBno && !bnoOpen
+        ? routes(candidates)
+            .filter((r) => r.bno)
+            .map((r) => r.day)
+            .sort()[0]
+        : undefined;
   const reminder = [
     ...(restsOnBno ? [bnoDate ?? ctx.simulationDate] : []),
     ...(other?.routes ?? []).filter((r) => r.bno).map((r) => r.day),

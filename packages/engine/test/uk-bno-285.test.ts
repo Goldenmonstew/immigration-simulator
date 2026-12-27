@@ -1037,6 +1037,94 @@ describe('the route that English and Life in the UK already allow (contracts §2
   });
 });
 
+describe('a child abroad on the simulation date applies on the day of the return (contracts §23)', () => {
+  // Away from 2027-09-20 to 2027-10-05.
+  const child = (extra: Partial<PersonTimeline> = {}) =>
+    person(
+      [
+        ep('HONG_KONG_BNO', '2027-02-10', '2031-09-08', {
+          role: 'DEPENDANT',
+          dependantOf: 'PARENT',
+        }),
+      ],
+      {
+        dateOfBirth: '2012-03-26',
+        absences: [{ from: '2027-09-20', to: '2027-10-05' }],
+        ...extra,
+      },
+    );
+  // The parent’s own five years are complete on 2028-12-04 only.
+  const parent = (settledOn: string) =>
+    person(
+      [
+        ep('STUDENT', '2017-09-01', '2023-12-31'),
+        ep('HONG_KONG_BNO', '2024-01-01'),
+      ],
+      { settled: { date: settledOn, route: 'HONG_KONG_BNO' } },
+    );
+  const on = (
+    simulationDate: string,
+    timeline = child(),
+    settledOn = '2027-06-01',
+  ) => assess(simulationDate, { timeline, principal: parent(settledOn) }).law;
+
+  test('with a parent settled by then, not years later on Long Residence', () => {
+    for (const settledOn of ['2027-06-01', '2027-09-30', '2027-10-05']) {
+      const law = on('2027-09-24', child(), settledOn);
+      expect(law).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 5,
+        earliestDate: '2027-10-05',
+      });
+      expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+      expect(law).not.toHaveProperty('summary');
+      expect(on('2027-10-05', child(), settledOn).outcome).toBe(
+        'LIKELY_ELIGIBLE',
+      );
+    }
+    // Whether the child has left yet is not known on the day of departure.
+    expect(on('2027-09-20')).toMatchObject({
+      outcome: 'INSUFFICIENT_INFORMATION',
+      earliestDate: '2027-10-05',
+    });
+  });
+
+  test('a parent not settled by then: together, as before', () => {
+    expect(on('2027-09-24', child(), '2027-10-06')).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2028-12-04',
+    });
+  });
+
+  test('18 by then, the child needs five years of their own (HK 57.1, HK 62.1(b))', () => {
+    expect(
+      on('2027-09-24', child({ dateOfBirth: '2009-10-06' })).earliestDate,
+    ).toBe('2027-10-05');
+    const adult = on('2027-09-24', child({ dateOfBirth: '2009-10-05' }));
+    expect(adult).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2032-01-13',
+    });
+    expect(adult.decidedBy).toContain('CL-HKBNO-RESIDENCE-5Y');
+    expect(adult.assumptions.join()).toContain(
+      '按返英那天 2027-10-05 核对：已满 18 岁，不能再按未满 18 岁的子女申请（HK 57.1）。',
+    );
+  });
+
+  test('an adult dependant relative still needs their own five years', () => {
+    const relative = child({
+      dateOfBirth: '1970-01-01',
+      episodes: [
+        ep('HONG_KONG_BNO', '2025-02-10', '2031-09-08', {
+          role: 'DEPENDANT',
+          dependantOf: 'RELATIVE',
+        }),
+      ],
+    });
+    expect(on('2027-09-24', relative).earliestDate).toBe('2030-01-13');
+  });
+});
+
 describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23)', () => {
   const a2 = { english: { cefrLevel: 'A2' as const } };
 

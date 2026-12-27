@@ -550,12 +550,24 @@ export const clHkbnoDependant = defineRule(
     ],
     pendingDetails: [],
   },
-  (ctx) =>
-    hongKongBnoDependantPathway(ctx)?.result ?? {
-      status: 'FAIL',
-      explanation: textFor(ctx)(
-        '当前不是 Hong Kong BN(O) 未满 18 岁子女或 adult dependant relative 的 dependant 许可。',
-        'Current permission is not as a Hong Kong BN(O) dependent child under 18 or adult dependant relative.',
-      ),
-    },
+  (ctx) => {
+    const L = textFor(ctx);
+    const age = cl.values.settlementMinorAge.value;
+    const held = episodeOn(ctx.timeline, ctx.simulationDate);
+    return (
+      hongKongBnoDependantPathway(ctx)?.result ?? {
+        status: 'FAIL',
+        explanation:
+          held?.route === 'HONG_KONG_BNO' && held.dependantOf === 'PARENT'
+            ? L(
+                `已满 ${age} 岁，不能再按未满 ${age} 岁的子女申请（HK 57.1）。`,
+                `Aged ${age} or over, so an application as a child under ${age} is no longer possible (HK 57.1).`,
+              )
+            : L(
+                '当前不是 Hong Kong BN(O) 未满 18 岁子女或 adult dependant relative 的 dependant 许可。',
+                'Current permission is not as a Hong Kong BN(O) dependent child under 18 or adult dependant relative.',
+              ),
+      }
+    );
+  },
 );
