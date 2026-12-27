@@ -345,7 +345,8 @@ function WhatIfLab<D extends CountryDraft, K>({
   const renewedNote = controls.renewedNote?.(draft);
   const asEntered = controls.apply(draft, knobs);
   const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
-  const [first, date] = [controls.initial(draft), knobs].map((values) =>
+  const start = controls.initial(draft);
+  const [first, date] = [start, knobs].map((values) =>
     String(values[dateKnob]),
   );
   // The cards whose date has passed on a later date, of those the result page
@@ -356,7 +357,9 @@ function WhatIfLab<D extends CountryDraft, K>({
     const others = { ...knobs, [dateKnob]: first };
     const unmoved = controls.apply(draft, others);
     const { renewedCards = [] } =
-      (!Object.keys(controls.validate(unmoved, others)).length &&
+      // With the date alone moved, that is the result already shown.
+      (JSON.stringify(others) !== JSON.stringify(start) &&
+        !Object.keys(controls.validate(unmoved, others)).length &&
         readPageResult(country, locale, unmoved, 'preview').result) ||
       before;
     passed = renewedCards.filter(

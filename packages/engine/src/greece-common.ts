@@ -342,11 +342,14 @@ export function ordinaryRenewalWindow(
   return { met, early, late, sources, text };
 }
 
+/** The date entered for the card that `id` renews. */
+export const cardToRenewOn = (id: GrFullPathwayId, req: GrFullRequest) =>
+  (id === 'GR-TEN-YEAR' && req.tenYear?.cardExpiresOn) ||
+  (id === 'GR-GREEK-FAMILY-PR' && req.greekFamily?.priorCardExpiry) ||
+  req.currentCardExpiresOn;
+
 function renewalCheck(id: GrFullPathwayId, req: GrFullRequest, c: GrContext) {
-  const expiry =
-    (id === 'GR-TEN-YEAR' && req.tenYear?.cardExpiresOn) ||
-    (id === 'GR-GREEK-FAMILY-PR' && req.greekFamily?.priorCardExpiry) ||
-    req.currentCardExpiresOn;
+  const expiry = cardToRenewOn(id, req);
   if (id === 'GR-LONG-TERM')
     return c.check(
       'C-07-window',
