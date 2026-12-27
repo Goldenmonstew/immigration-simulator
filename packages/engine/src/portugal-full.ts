@@ -25,6 +25,8 @@ import {
   longTermResidence,
   ordinaryRenewal,
   permanentResidence,
+  ptLongTermTrips,
+  ptProtectionInterrupted,
 } from './portugal-full-residence';
 import type { PtFullRequest, PtFullResult } from './portugal-full-types';
 import type { IsoDate } from './types';
@@ -75,23 +77,14 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     renewal && pending && pending < renewal.since
       ? timePathways(timed)[0]
       : asOfNow;
-  const term = request.longTerm;
-  const longTermTime = term?.acceptedWorkPostings?.length
-    ? timePathways(
-        {
-          ...request,
-          trips: request.trips.filter(
-            (trip) =>
-              !term.acceptedWorkPostings?.some(
-                (accepted) =>
-                  trip.departed === accepted.departed &&
-                  trip.returned === accepted.returned,
-              ),
-          ),
-        },
-        renewal?.card,
-      )[2]
-    : longTerm;
+  const protectionFrom = ptProtectionInterrupted(request)?.from;
+  const longTermTime =
+    protectionFrom || request.longTerm?.acceptedWorkPostings?.length
+      ? timePathways(
+          { ...request, trips: ptLongTermTrips(request), protectionFrom },
+          renewal?.card,
+        )[2]
+      : longTerm;
   const permanentPath = permanentResidence(ctx, permanent);
   const investmentPath = investmentResidence(ctx, investment, permanentPath);
   // The time results know only the dates and stays of a golden visa. Tell them

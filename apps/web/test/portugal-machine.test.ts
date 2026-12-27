@@ -1609,6 +1609,29 @@ test('preparation never bars writing the date back', () => {
   expect(datesOf(away, 'PT-PERMANENT')).toMatchObject([{ writeBack: true }]);
 });
 
+test('protection an absence interrupted is dated by the permits, or not at all', () => {
+  const dates = (permits: Permit[], ...actions: EditAction[]) =>
+    datesOf(
+      filled(
+        permanent,
+        ...history(permits, [['2021-05-01', '2022-01-10']]),
+        set('pt-longTerm-basis', 'international-protection'),
+        set('pt-longTerm-protectionApplicationDate', '2019-03-01'),
+        set('pt-longTerm-qualifyingProtectionGranted', 'yes'),
+        ...actions,
+      ),
+      'PT-EU-LONG-TERM',
+    );
+  const permits: Permit[] = [['temporary', '2023-06-01', '2028-05-31']];
+  expect(dates(permits)).toMatchObject([
+    { type: 'timeOnly', date: '2028-06-02', writeBack: true, blockedBy: [] },
+  ]);
+  expect(
+    dates(permits, set('pt-longTerm-protectionWithdrawal', 'barred')),
+  ).toMatchObject([{ writeBack: false, blockedBy: ['PT-C02'] }]);
+  expect(dates([])).toEqual([]);
+});
+
 test('sentences are counted back five years from the date, not from today', () => {
   // Permanent residence is open from 2029-03-02.
   for (const [date, blocked] of [

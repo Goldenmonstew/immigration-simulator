@@ -1632,6 +1632,19 @@ const branches: PtFullRequest[] = [
       pendingApplication,
     })),
   ),
+  // Protection whose residence an absence interrupted, with no permit entered
+  // for the time since (task 284).
+  {
+    simulationDate: '2026-12-26',
+    route: 'other',
+    permits: [],
+    trips: [{ departed: '2021-05-01', returned: '2022-01-10' }],
+    longTerm: {
+      basis: 'international-protection',
+      qualifyingProtectionGranted: true,
+      protectionApplicationDate: '2019-03-01',
+    },
+  },
   // Time abroad between the fewest and the most days of 10 months.
   {
     simulationDate: '2026-12-18',
@@ -1829,6 +1842,7 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 545 ||
         n === 546 ||
         n === 688 ||
+        n === 730 ||
         n === 820 ||
         n === 844 ||
         n === 845 ||
