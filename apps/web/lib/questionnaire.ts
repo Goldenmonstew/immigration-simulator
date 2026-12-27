@@ -218,8 +218,12 @@ export function draftReducer(state: Draft, action: Action): Draft {
         editingPrincipal || action.principal ? 'principal' : 'timeline';
       const timeline = {
         ...state[person]!,
-        // A comparison worked it out from the principal's answers.
-        ...(person === 'principal' && { takenAsSettledOn: undefined }),
+        // A comparison worked it out from the principal's answers, other than
+        // those about the application on that day.
+        ...(person === 'principal' &&
+          !('skilledWorkerFiveYear' in action.patch) && {
+            takenAsSettledOn: undefined,
+          }),
         ...action.patch,
       };
       return {
@@ -590,16 +594,7 @@ export function activeUkAnswers(draft: Draft): Draft {
             screening,
           )
             ? activeSkilledWorkerFiveYear(timeline, draft.simulationDate)
-            : // Taken as settled, the principal applied before that day.
-              principal &&
-                takenAsSettledOn &&
-                skilledWorkerFiveYear?.refused !== undefined
-              ? {
-                  date: skilledWorkerFiveYear.date,
-                  refused: skilledWorkerFiveYear.refused,
-                  refusedAssumed: skilledWorkerFiveYear.refusedAssumed,
-                }
-              : undefined,
+            : undefined,
         asylumSupportRepayment: protectionRoute
           ? asylumSupportRepayment
           : undefined,

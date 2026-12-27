@@ -346,7 +346,7 @@ export const zhCN = {
     '主申请人的筛查需要专业复核。现行 Skilled Worker 伴侣定居按伴侣本人评估（SW 38.1、39.1(b)）。',
   'principal.settled': '主申请人是否已定居',
   'principal.takenAsSettled':
-    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} 作为 Skilled Worker 定居。修改主申请人的任何答案，都会取消这个假设。',
+    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} 作为 Skilled Worker 定居，前提是那次申请符合条件、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。',
   'principal.settledDate': '定居获批日期',
   'principal.settledRoute': '定居时所持签证路线',
   'episodes.immigrationSalaryList':

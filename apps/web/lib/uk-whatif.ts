@@ -72,8 +72,8 @@ export interface WhatIf {
 
 /**
  * Whose refusal the comparison turns on, if it does: whom the questionnaire
- * asks about on that date, or a principal taken as settled first. Once
- * refused, they are not (`ukWhatIf.principalSettles`).
+ * asks about on that date. With one chosen here the principal may not settle
+ * first any more, and not be asked on it: the question stays, to take it back.
  */
 export function refusalAskedOf(
   draft: Draft,
@@ -87,7 +87,7 @@ export function refusalAskedOf(
     draft.simulationDate,
     person === 'principal' ? draft.principalScreening : draft.screening,
   )?.refused ||
-    (person === 'principal' && (timeline.takenAsSettledOn || refused === 'yes'))
+    (person === 'principal' && refused === 'yes' && !timeline.takenAsSettledOn)
     ? person
     : undefined;
 }

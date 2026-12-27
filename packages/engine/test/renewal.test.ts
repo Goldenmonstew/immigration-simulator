@@ -865,6 +865,100 @@ describe('renewedCards', () => {
         const rule = (by: PersonTimeline) =>
           law(date, newer, by).rule('CL-SW-PARTNER-5Y');
         expect(rule(settled)).toEqual(rule(later));
+
+        // The questions are for the application on that day, and so are the
+        // answers read: a refusal, or no basis left, rules it out.
+        const asked = (by: PersonTimeline) =>
+          skilledWorkerFiveYearFields(by, date);
+        expect(asked(settled)).toMatchObject({
+          date: '2028-08-01',
+          refused: true,
+        });
+        expect(asked(later)?.refused).toBeFalsy();
+        // Before it, they are for the date itself.
+        expect(skilledWorkerFiveYearFields(settled, '2028-07-31')?.date).toBe(
+          '2028-07-31',
+        );
+        // With the box on the renewal unticked, the permission has run out.
+        expect(
+          asked({ ...settled, episodes: principal.episodes })?.refused,
+        ).toBe(true);
+        // On that day none can have been refused yet.
+        expect(
+          asked({
+            ...settled,
+            episodes: [worker('2021-08-01', '2041-01-04')],
+            takenAsSettledOn: '2026-12-24',
+          }),
+        ).toBeUndefined();
+        const notFirst = ['LIKELY_NOT_ELIGIBLE', 5, '2033-07-04'];
+        expect(
+          law(date, own, {
+            ...settled,
+            skilledWorkerFiveYear: { date, refused: true },
+          }).result,
+        ).toEqual(notFirst);
+        const carer = (careEarnings?: boolean) =>
+          law(date, own, {
+            ...settled,
+            episodes: [
+              { ...settled.episodes[0], socCode: '6135', salary: 40000 },
+            ],
+            skilledWorkerFiveYear: {
+              date,
+              refused: false,
+              filings: [{ date: '2028-08-01', careEarnings }],
+            },
+          }).result;
+        expect(carer(true)).toEqual(['LIKELY_ELIGIBLE', 5, date]);
+        expect(carer(false)).toEqual(notFirst);
+        expect(carer()[0]).toBe('INSUFFICIENT_INFORMATION');
+        // Or they move it to a new job two weeks later, in time as well.
+        const mover = law(date, own, {
+          ...settled,
+          episodes: [
+            {
+              ...worker('2023-08-01', '2028-12-31'),
+              socCode: '6135',
+              salary: 40000,
+            },
+            worker('2028-08-15', '2041-01-04'),
+          ],
+          skilledWorkerFiveYear: {
+            date,
+            refused: false,
+            filings: [{ date: '2028-08-01', careEarnings: false }],
+          },
+        });
+        expect(mover.result).toEqual(['LIKELY_ELIGIBLE', 5, date]);
+        expect(mover.rule('CL-SW-PARTNER-5Y')?.explanation).toContain(
+          '按主申请人已于 2028-08-15 先作为 Skilled Worker 定居计算',
+        );
+
+        // The reform column reads the answer on the same permissions too.
+        const transitional = (appliedBefore?: boolean) =>
+          evaluate({
+            simulationDate: '2031-06-01',
+            timeline: {
+              ...settled,
+              episodes: [
+                {
+                  ...worker('2025-06-01', '2041-01-04'),
+                  recordedTo: '2030-05-31',
+                  socCode: '6135',
+                },
+              ],
+              takenAsSettledOn: '2030-06-01',
+              skilledWorkerFiveYear: { date: '2030-06-01', appliedBefore },
+            },
+          }).byRuleSet['earned-settlement-2026-11']!.rules.find(
+            ({ id }) => id === 'ES-TRANSITIONAL-CARE-WORKER',
+          )!.status;
+        expect([true, false, undefined].map(transitional)).toEqual([
+          'PASS',
+          'FAIL',
+          'UNKNOWN',
+        ]);
       });
 
       test('on a day with no permission, that is what the current rules say', () => {

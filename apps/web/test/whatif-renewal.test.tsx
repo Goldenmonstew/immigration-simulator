@@ -2280,6 +2280,123 @@ describe('United Kingdom: a result date after the last permission', () => {
       page.refuse('no');
       expect(page.first()?.checked).toBe(true);
       expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
+
+      // Asked on the first day already, a refusal ends it from there. The
+      // partner’s date does not ask; the answer can still be taken back.
+      const asks = open(uk, valid);
+      asks.move(date);
+      asks.refuse('yes');
+      expect(asks.refusal()?.[1]).toBe('yes');
+      expect(asks.first()).toBeUndefined();
+      asks.refuse('no');
+      expect(asks.first()?.checked).toBe(true);
+    });
+
+    test('the principal’s other questions are for the application on that day, and can rule it out', () => {
+      const id = 'principal-sw-five-year-care-earnings';
+      const draft = couple('2028-07-31', [
+        { ...worker(), socCode: '6135', salary: 40000 },
+      ]);
+      const page = open(uk, draft);
+      page.move(date);
+      expect(page.asked(id)).toMatchObject({
+        label: expect.stringContaining('截至递交日 2028-08-01 的 12 个月'),
+        value: '',
+      });
+      expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');
+      page.answer(id, 'yes');
+      expect(page.first()?.checked).toBe(true);
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate: date,
+      });
+      // It is the same application, whatever the partner’s date.
+      page.move('2031-01-01');
+      expect(page.asked(id)?.value).toBe('yes');
+      expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
+      page.move(date);
+
+      // Its link asks it too, and an answer there does not end the assumption.
+      const linked = throughLink(page.draft());
+      expect(uk.run(linked, 'en')).toEqual(page.compared());
+      const form = questionnaire(linked);
+      const result = () =>
+        uk.run({ ...form.form().draft, completed: true }, 'en');
+      expect(form.html()).toContain('请按定居递交日 2028-08-01 确认');
+      expect(form.chosen(id)).toBe('yes');
+      form.pick(id, 'no');
+      expect(form.chosen(id)).toBe('no');
+      expect(law(result()).earliestDate).toBe('2033-07-04');
+      form.pick(id, 'yes');
+      expect(result()).toEqual(uk.run(linked, 'en'));
+
+      // With no basis left, the principal does not settle first: no box, and
+      // the answer can be taken back.
+      page.answer(id, 'no');
+      expect(page.first()).toBeUndefined();
+      expect(law(page.compared())).toMatchObject({
+        status: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2033-07-04',
+      });
+      expect(law(page.compared()).summary).toBeUndefined();
+      page.answer(id, 'yes');
+      expect(page.first()?.checked).toBe(true);
+      page.settle(false);
+      expect(page.asked(id)?.label).toContain(`截至递交日 ${date} 的`);
+    });
+
+    test('one who applied before HC 791 is not asked about a refusal since', () => {
+      const early = couple('2028-07-31', [worker('2021-08-01')]);
+      // The second is an answer given for another date.
+      for (const skilledWorkerFiveYear of [
+        undefined,
+        { date: '2028-01-01', refused: true },
+      ]) {
+        const page = open(uk, {
+          ...early,
+          principal: { ...early.principal!, skilledWorkerFiveYear },
+        });
+        page.move(date);
+        expect(page.first()?.hint).toContain('已在 2026-12-24 先定居');
+        expect(page.refusal()).toBeUndefined();
+        expect(law(page.compared())).toMatchObject({
+          status: 'LIKELY_ELIGIBLE',
+          earliestDate: date,
+        });
+      }
+    });
+
+    test('the refusal assumed for them shows in the questionnaire, and can be changed', () => {
+      const id = 'principal-sw-five-year-refused';
+      const note = t('swFiveYear.refusedAssumed');
+      const page = open(uk, expired);
+      page.move(date);
+      const linked = throughLink(page.draft());
+      const form = questionnaire(linked);
+      const outcome = () =>
+        law(uk.run({ ...form.form().draft, completed: true }, 'en'));
+      // On the partner’s own date it would not be asked.
+      expect(
+        skilledWorkerFiveYearQuestions(
+          { ...linked.principal!, takenAsSettledOn: undefined },
+          date,
+        )?.refused,
+      ).toBeFalsy();
+      expect(form.chosen(id)).toBe('no');
+      expect(form.html()).toContain(note);
+      form.pick(id, 'yes');
+      expect(form.chosen(id)).toBe('yes');
+      expect(form.html()).not.toContain(note);
+      expect(outcome()).toMatchObject({
+        status: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2033-07-04',
+      });
+      form.pick(id, 'no');
+      expect(form.html()).not.toContain(note);
+      expect(outcome()).toMatchObject({
+        status: 'LIKELY_ELIGIBLE',
+        earliestDate: date,
+      });
     });
 
     test('ends with an answer of the principal, and does not count on a day before it', () => {

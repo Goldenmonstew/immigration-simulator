@@ -366,9 +366,22 @@ function WhatIfLab<D extends CountryDraft, K>({
     passed = (result.renewedCards ?? []).filter(
       ({ to, until }) => to < date && (!until || date <= until),
     );
-    const day = controls.principalSettles?.(result, knobs);
+    const day = result.principalSettles;
     if (day && day <= date) settles = day;
   }
+  // The answers for that day can rule it out: then it changes nothing under
+  // current law, the first column, and there is no box for it.
+  const assessed = (day?: string) =>
+    JSON.stringify(
+      readPageResult(
+        country,
+        locale,
+        controls.apply(draft, knobs, passed, day),
+        'preview',
+      ).result?.columns[0],
+    );
+  const settling = settles && assessed(settles);
+  const ruledOut = !!settling && settling === assessed();
   const afterDraft = controls.apply(
     draft,
     knobs,
@@ -438,7 +451,7 @@ function WhatIfLab<D extends CountryDraft, K>({
               </div>
             </div>
           )}
-          {settles && (
+          {settles && !ruledOut && (
             <div className={styles.renewal}>
               <p id="whatif-settled-first">{t('whatif.principalFirst')}</p>
               <label className={styles.checkbox}>

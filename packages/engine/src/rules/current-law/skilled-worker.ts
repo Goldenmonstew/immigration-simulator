@@ -1927,15 +1927,17 @@ function fiveYearRows(
 }
 
 /**
- * The SW 21.2(a) answer for a filing on `date` about exactly `grants`, so
- * that the reform column reads it for the same filing and the same grants
- * the questionnaire asked about (review221-5 problem).
+ * The SW 21.2(a) answer for a filing on `on` about exactly `grants`, so that
+ * the reform column reads it for the same filing and the same grants the
+ * questionnaire asked about (review221-5 problem): on that day, or for a
+ * principal taken as settled by then, on the day they applied.
  */
 export function appliedBeforeAnswer(
   timeline: PersonTimeline,
-  date: IsoDate,
+  on: IsoDate,
   grants: ImmigrationEpisode[],
 ) {
+  const { simulationDate: date } = fiveYearFilingFrom(timeline, on);
   const answer = answersOn(timeline.skilledWorkerFiveYear, date)?.appliedBefore;
   const filing = {
     timeline: timelineAtFiling(timeline, date),
@@ -2667,7 +2669,8 @@ export function skilledWorkerFiveYearFields(
   timeline: PersonTimeline,
   date: IsoDate,
 ) {
-  const first = firstFiveYearQuestions(timeline, date);
+  const from = fiveYearFilingFrom(timeline, date);
+  const first = firstFiveYearQuestions(from);
   if (!first) return undefined;
   const { granted, filing, asked, ...fields } = first;
   const stored = timeline.skilledWorkerFiveYear;
@@ -2693,7 +2696,7 @@ export function skilledWorkerFiveYearFields(
   while (answers) {
     const next = atFiveYearFiling({
       timeline: { ...granted, skilledWorkerFiveYear: answers },
-      simulationDate: date,
+      simulationDate: from.simulationDate,
     }).filing;
     if (
       next.simulationDate <= previous ||
@@ -2763,6 +2766,20 @@ export function withAskedFiveYear(
 
 type Questions = { appliedBefore: boolean; careEarnings: boolean };
 
+/**
+ * Where the questions look for a filing from: `date`, or for a principal a
+ * comparison takes as settled by then, the day they applied (contracts §24).
+ */
+const fiveYearFilingFrom = (
+  timeline: PersonTimeline,
+  date: IsoDate,
+): RuleContext => {
+  const settled = timeline.takenAsSettledOn;
+  return settled && settled <= date
+    ? { timeline: timelineAtFiling(timeline, settled), simulationDate: settled }
+    : { timeline, simulationDate: date };
+};
+
 const pickDated = ({
   appliedBefore,
   careEarnings,
@@ -2778,7 +2795,10 @@ const pickDated = ({
  * problem 3) when the 5-year period is complete on `date`; a projection
  * before it completes asks the refusal only (task 189).
  */
-function firstFiveYearQuestions(timeline: PersonTimeline, date: IsoDate) {
+function firstFiveYearQuestions({
+  timeline,
+  simulationDate: date,
+}: RuleContext) {
   // The permissions as evaluate reads them: a further grant replaces the
   // earlier one (task 221, problem 1).
   const granted = replaceSuperseded(timeline);
@@ -2819,7 +2839,8 @@ export function activeSkilledWorkerFiveYear(
   date: IsoDate,
 ): PersonTimeline['skilledWorkerFiveYear'] {
   const stored = timeline.skilledWorkerFiveYear;
-  if (!stored || !firstFiveYearQuestions(timeline, date)) return undefined;
+  if (!stored || !firstFiveYearQuestions(fiveYearFilingFrom(timeline, date)))
+    return undefined;
   const filings = (stored.filings ?? []).flatMap((entry) => {
     const values = pickDated(entry);
     return Object.keys(values).length ? [{ date: entry.date, ...values }] : [];
@@ -3091,23 +3112,27 @@ function settledPrincipal(ctx: RuleContext):
  * count where the partner did not hold their permission then.
  */
 function takenAsSettled(ctx: RuleContext) {
-  const date = ctx.principal?.timeline.takenAsSettledOn;
-  if (!date || date > ctx.simulationDate) return undefined;
-  const then = episodeOn(ctx.timeline, date);
-  if (!then || !isSkilledWorkerPartner(then)) return undefined;
+  const from = ctx.principal?.timeline.takenAsSettledOn;
+  if (!from || from > ctx.simulationDate) return undefined;
   const principal = {
-    timeline: timelineAtFiling(ctx.principal!.timeline, date),
-    simulationDate: date,
+    timeline: timelineAtFiling(ctx.principal!.timeline, from),
+    simulationDate: from,
     projectedFrom: ctx.projectedFrom,
     locale: ctx.locale,
   };
-  const requirements = skilledWorkerFiling(principal, date)?.requirements;
-  if (!requirements) return undefined;
+  // The answers for that day can move the application to a later one, or
+  // leave none.
+  const filing = skilledWorkerFiling(principal, from);
+  const date = filing?.applicationDate;
+  if (!filing?.requirements || !date || date > ctx.simulationDate)
+    return undefined;
+  const then = episodeOn(ctx.timeline, date);
+  if (!then || !isSkilledWorkerPartner(then)) return undefined;
   return {
     met: true,
     date,
     open: [
-      ...requirements,
+      ...filing.requirements,
       // A look ahead takes a day in the window and leaves a refusal to P's own
       // result, as a joint day does.
       ...(underEarnedSettlementRules(date) && !ctx.projectedFrom

@@ -343,9 +343,6 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
   focusForRule,
   initial: initialWhatIf,
   apply: applyWhatIf,
-  // Once refused, the principal cannot settle after five years (SW 19.2(e)).
-  principalSettles: ({ principalSettles }, { refused }) =>
-    refused === 'yes' ? undefined : principalSettles,
   renewedNote: (draft) =>
     needsPrincipal(draft) ? 'whatif.renewedPrincipal' : undefined,
   validate(afterDraft, controls) {

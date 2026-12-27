@@ -383,7 +383,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The principal applicant’s screening requires regulated review. Current Skilled Worker partner settlement is assessed on the partner’s own circumstances (SW 38.1 and 39.1(b)).',
   'principal.settled': 'Has the principal applicant already settled?',
   'principal.takenAsSettled':
-    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled as a Skilled Worker on {date}. Changing any of the principal applicant’s answers cancels this.',
+    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled as a Skilled Worker on {date}, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step. Changing any other answer about the principal applicant cancels this.',
   'principal.settledDate': 'Date settlement was granted',
   'principal.settledRoute':
     'Immigration route held when settlement was granted',
