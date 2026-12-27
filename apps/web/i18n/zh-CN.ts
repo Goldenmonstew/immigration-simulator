@@ -638,6 +638,7 @@ export const zhCN = {
   'screening.debt': '是否有未清偿的政府债务？',
   'screening.message':
     '你申报了犯罪记录，需要受监管的专业评估。本模拟器在此停止自动判断，不再收集后续信息。',
+  'screening.ifBno': '持 BN(O) 签证的人：',
   'breaches.title': '违规记录',
   'breaches.item': '违规记录',
   'breaches.add': '添加违规记录',

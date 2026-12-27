@@ -433,3 +433,42 @@ test('task 49: questionnaire hints explain the ISL, the applicant role, public f
     expect(dict['income.copyAbove']).toContain('{year}');
   }
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'a declared record says how BN(O) is treated, wherever the route may be BN(O) (%s)',
+  (locale) => {
+    const message = (route?: engine.ImmigrationEpisode['route']) => {
+      const draft = createDraft();
+      draft.screening.criminality = 'yes';
+      if (route)
+        draft.timeline.episodes = [
+          {
+            route,
+            role: 'MAIN',
+            validFrom: '2020-01-01',
+            validTo: '2099-01-01',
+          },
+        ];
+      return runSimulation(draft, locale).shortCircuit!.message;
+    };
+    const text = locale === 'en' ? en : zhCN;
+    const [bno, unknown, other] = [
+      message('HONG_KONG_BNO'),
+      message(),
+      message('SKILLED_WORKER'),
+    ];
+    expect(other).toBe(text['screening.message']);
+    for (const shown of [bno, unknown]) {
+      expect(shown.startsWith(text['screening.message'])).toBe(true);
+      // Convictions in the UK, and those overseas.
+      expect(shown).toContain(
+        locale === 'en' ? 'A conviction in the UK' : '在英国被定罪的会被拒',
+      );
+      expect(shown).toContain(
+        locale === 'en' ? 'Convictions overseas' : '在境外被定罪的',
+      );
+    }
+    expect(bno).not.toContain(text['screening.ifBno']);
+    expect(unknown).toContain(text['screening.ifBno']);
+  },
+);

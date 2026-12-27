@@ -3,6 +3,7 @@ import {
   activeSkilledWorkerFiveYear,
   activeSkilledWorkerRowE,
   activeUkStudentFunds,
+  bnoCriminalityText,
   conflictingSevereDisabilityPremiums,
   evaluate,
   evaluateUkStudentFunds,
@@ -670,13 +671,22 @@ export function runSimulation(
   const { blocked, blockedByPrincipal, principalOnly } =
     simulationScreening(draft);
   if (blocked) {
+    // The Home Office has said how its new requirement will apply to Hong Kong
+    // BN(O). The screening can stop before the route is known.
+    const route = currentEpisode(
+      blockedByPrincipal ? { ...draft, timeline: draft.principal! } : draft,
+    )?.route;
+    const bno =
+      !route || route === 'HONG_KONG_BNO'
+        ? `${locale === 'en' ? ' ' : ''}${route ? '' : t('screening.ifBno', locale)}${bnoCriminalityText((zh, en) => (locale === 'en' ? en : zh))}`
+        : '';
     // The screening does not collect details needed for CriminalEvent entries.
     return {
       policyAsOf,
       byRuleSet: {},
       shortCircuit: {
         reason: 'CRIMINALITY',
-        message: `${blockedByPrincipal ? t('principal.prefix', locale) : ''}${t('screening.message', locale)}`,
+        message: `${blockedByPrincipal ? t('principal.prefix', locale) : ''}${t('screening.message', locale)}${bno}`,
       },
     };
   }
