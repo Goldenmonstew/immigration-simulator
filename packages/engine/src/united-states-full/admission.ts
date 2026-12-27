@@ -1012,6 +1012,51 @@ function withExecutiveOrder14442(
   );
 }
 
+/**
+ * Reminders before the visa is issued: where NVC schedules the interview and
+ * how to follow it (SRC-866, SRC-867, PD-730), and the ended pause on visas
+ * for nationals of 75 countries (SRC-865, PD-731). They decide nothing.
+ */
+function consularReminders(request: UsFullRequest): UsFullCheck[] {
+  const check = checksFor(request);
+  const from = v.interviewInResidenceFrom.value;
+  const { countries, effective, endedOn } = v.issuancePause.value;
+  return [
+    {
+      ...check(
+        'NVC-INTERVIEW',
+        '移民签证的面谈地点与安排进度',
+        'Immigrant visa interview location and scheduling',
+        true,
+        [...s.interviewLocation, ...s.interviewScheduling],
+        undefined,
+        [
+          `${from} 起，国家签证中心（NVC）把面谈安排在你居住的国家，你要求的话也可以安排在国籍国，例外很少。居住国没有美国常规签证业务的，去美国国务院指定的领馆。想知道大概什么时候轮到你，打开国务院的 IV Scheduling Status Tool，选办理你案件的领馆：它显示 NVC 正在给哪个月费用和文件齐备（documentarily complete）的案件安排面谈，每月更新。工具里有这个领馆，也不保证约得到面谈。国务院没有统一公布各领馆现在是否照常面谈，请看办理领馆自己的网站。`,
+          `From ${from}, the National Visa Center (NVC) schedules the interview in the country where you live, or in your country of nationality if you ask, with rare exceptions. If there are no routine U.S. visa services where you live, you go to the consulate the State Department designates. For an idea of when your turn may come, choose the consulate handling your case in the State Department’s IV Scheduling Status Tool. Updated monthly, it shows the month in which the cases NVC is now scheduling had all their fees and documents in (“documentarily complete”). Finding your consulate there does not guarantee an appointment. The State Department does not say in one place whether each consulate is interviewing as usual, so check your consulate’s own website.`,
+        ],
+      ),
+      pendingDetails: ['PD-730'],
+      informational: true,
+    },
+    {
+      ...check(
+        'ISSUANCE-PAUSE',
+        `${countries} 国暂停签发移民签证（已不再有效）`,
+        `Pause on immigrant visas for nationals of ${countries} countries (no longer in effect)`,
+        true,
+        s.issuancePause,
+        undefined,
+        [
+          `美国国务院 ${effective} 起对 ${countries} 国国民暂停签发移民签证。按法院命令，这项暂停自 ${endedOn} 起不再有效。以前只因这项暂停被拒签的，个案怎样处理还没有定，请向办理领馆或律师确认。总统公告的入境暂停是另一项限制，见“公告入境暂停”。`,
+          `From ${effective}, the State Department paused immigrant visas for nationals of ${countries} countries. Under a court order, that pause has not been in effect since ${endedOn}. How cases refused only because of the pause will be handled is not settled, so ask the consulate handling your case or a lawyer. The entry suspension under a presidential proclamation is a separate restriction. See “Entry suspension”.`,
+        ],
+      ),
+      pendingDetails: ['PD-731'],
+      informational: true,
+    },
+  ];
+}
+
 function entrySuspensionCheck(request: UsFullRequest) {
   const check = checksFor(request);
   const a = request.admission;
@@ -1637,6 +1682,7 @@ export function adjustmentChecks(
             ],
             civilDocuments === 'nonavailability-explained' ? 'MET' : undefined,
           ),
+          ...consularReminders(request),
           withCdcEntryOrder(
             request,
             entrySuspensionCheck(request),

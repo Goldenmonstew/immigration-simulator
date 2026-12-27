@@ -326,6 +326,9 @@
 | SRC-837 | GUIDANCE | USCIS Policy Alert PA-2026-19：Change of Address Requirements for Aliens in the United States（1 USCIS-PM A.10） | https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261209-ChangeOfAddress.pdf | 2026-12-09（发布）；2027-01-08 生效 | 2026-12-22 | `policy-sources/2026-12-09-us-pa-change-of-address.pdf`（sha256 `53ed438d128f23a7e6ddc1927dac410fbca645e3972b2254c5798b3bd17726b8`） | archived |
 | SRC-838 | GUIDANCE | USCIS Policy Alert PA-2026-18：Special Immigrant Juvenile Adjustment of Status（7 USCIS-PM F.7） | https://www.uscis.gov/sites/default/files/document/policy-manual-updates/20261120-SIJAdjustment.pdf | 2026-11-20（发布即生效） | 2026-12-22 | `policy-sources/2026-11-20-us-pa-sij-adjustment.pdf`（sha256 `ec4e560fcadf225f5fe39b18847fa09ef862e4f5cc238afcf59ae0f8c71f8f2a`） | archived |
 | SRC-839 | POLICY | DHS 拟议规则 EB-5 Reform and Integrity Act of 2022; Ensuring the Integrity of the EB-5 Program（91 FR 40676–40802，FR Doc. 2026-13392），尚未定案 | https://www.govinfo.gov/content/pkg/FR-2026-07-02/pdf/2026-13392.pdf | 2026-07-02（公布）；意见截止 2026-08-31 | 2026-12-22 | `policy-sources/2026-07-02-us-fr-2026-13392.pdf`（sha256 `b66ac1ff763a5df43600ff04849c3842750db75272211e2254309f435d81e63f`） | archived |
+| SRC-865 | POLICY | 国务院公告《Immigrant Visa Processing Updates for Nationalities at High Risk of U.S. Public Benefits Reliance》：2026-01-21 起对 75 国国民暂停签发移民签证，按法院命令自 2026-08-21 起不再有效 | https://travel.state.gov/en/newsroom/visas/2026/immigrant-visa-processing-updates-for-nationalities-at-high-risk-of-public-benefits-usage.html | 2026-08-28（页面更新日期） | 2026-12-27 | `policy-sources/2026-12-27-us-state-iv-75-countries.html`（sha256 `9a88b17b742d3de60e6d216c2ecbff18e4a60aa2071f9c106f6f87ac338fb2b3`） | archived；dynamic（travel.state.gov 对脚本请求返回 HTTP 403，需在浏览器中核对） |
+| SRC-866 | POLICY | 国务院公告《Adjudicating Immigrant Visa (IV) Applicants in Their Country of Residence》：2025-11-01 起移民签证面谈安排在居住国，应要求可安排在国籍国 | https://travel.state.gov/en/newsroom/visas/2026/adjudicating-immigrant-visa--iv--applicants-in-their-country-of-.html | 2026-07-15（页面更新日期） | 2026-12-27 | `policy-sources/2026-12-27-us-state-iv-country-of-residence.html`（sha256 `4002e9284c6114e26edad520b48c4180d99443bd522fa7f09be897595e0d909e`） | archived；dynamic（travel.state.gov 对脚本请求返回 HTTP 403，需在浏览器中核对） |
+| SRC-867 | GUIDANCE | 国务院 IV Scheduling Status Tool：NVC 正在为各使领馆安排哪个月资料齐备的移民签证案件，每月更新 | https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/iv-wait-times.html | 2026-12-08（页面更新日期） | 2026-12-27 | `policy-sources/2026-12-27-us-state-iv-scheduling-status.html`（sha256 `7ff91887e4b2cf9e26e5444eb2d91686adb4dd7019379c152e7e80c059ebfca9`） | archived；dynamic（travel.state.gov 对脚本请求返回 HTTP 403，需在浏览器中核对；月份表每月更新） |
 | SRC-320 | LAW | BOE · LO 4/2000，外国人组织法 | https://www.boe.es/buscar/act.php?id=BOE-A-2000-544 | 各文书版本见原件 | 2026-11-23 | `policy-sources/2026-11-23-es-lo4-2000.html`（sha256 `f19cbf7f1ceb94fe9ec699240b41afe1ee65f7ff90382c6eece43feaee1e99b2`） | archived |
 | SRC-321 | LAW | BOE · RD 1004/2015，入籍程序条例 | https://www.boe.es/eli/es/rd/2015/11/06/1004/con | 各文书版本见原件 | 2026-12-01 | `policy-sources/2026-12-01-es-rd1004.html`（sha256 `1231d59cab5c6daffbec8ce2d2a922d0dcac4b69672916a52bbe600ffec2dc4f`） | archived |
 | SRC-322 | LAW | BOE · Orden JUS/1625/2016，入籍办理及附件；BOE · Resolución 7/11/2022，考试豁免表 | https://www.boe.es/eli/es/o/2016/09/30/jus1625/con ；https://www.boe.es/diario_boe/txt.php?id=BOE-A-2022-19664 | 各文书版本见原件 | 2026-11-23；部分快照 2026-12-01 | `policy-sources/2026-12-01-es-orden-jus1625.html`（sha256 `9bec1fd4e10cad24cbf3f11300f67d7587af83e86d503bd2693954afbbce126b`）；`policy-sources/2026-11-23-es-orden-dispensa.html`（sha256 `a41530c0371f394314885c367e367b56d3732c03e25d9985e71726c0d4818edd`） | archived |
@@ -2340,6 +2343,30 @@ Form I-485 Part 9 Item 56 列出的境内调整公共负担豁免类别如下。
 - `policy-sources/2026-07-02-us-fr-2026-13392.pdf` → <https://www.govinfo.gov/content/pkg/FR-2026-07-02/pdf/2026-13392.pdf>
 - PDF 共 127 页，物理页 p<N> 对应 91 FR 40675+N。p27（40702）脚注 57：投资额 2027-01-01 起按 CPI-U 自 2022-01-01 至调整日的变化自动调整，DHS 定案时再决定是否写入调整后的数额。p28（40703）：向下取整到 5 万美元，在 Federal Register 公布，USCIS 网站同时更新；TEA 与基建为标准额的 75%。
 - 拟议规则没有生效，不作规则依据，只用于 PD-264。
+
+## SRC-865 国务院 75 国移民签证暂停签发公告
+
+- `policy-sources/2026-12-27-us-state-iv-75-countries.html` → <https://travel.state.gov/en/newsroom/visas/2026/immigrant-visa-processing-updates-for-nationalities-at-high-risk-of-public-benefits-usage.html>（144,813 字节），2026-12-27 由用户在浏览器里存回（任务 286）。
+- 第 1 段：按 CLINIC et al. v. Rubio, et al. 一案的法院命令，2026 年 1 月对 75 国国民暂停签发移民签证的做法，自 2026-08-21 起不再有效。第 2 段：国务院正在全面复审所有筛查与审查政策。第 3 段：2026-01-21 起暂停，后面列出国名，数过正好 75 国。
+- 后面的 FAQ 仍是暂停期间的说明：名单国家的国民可以照常递交申请、参加面谈；持名单以外国家有效护照的双重国籍人不受影响；被美国人收养的儿童可有例外；没有移民签证因此被撤销；旅游签证不受影响。
+- 页面没有写以前只因这项暂停被拒的个案怎样处理（PD-731），也没有写法院命令的日期和案号。法院命令若被推翻，这一页会变，每月在浏览器里看（versioning.md §2.2）。
+- 75 国里有 23 国同时在 Proclamation 10998 的 39 国名单上（SRC-280）。那项公告的入境暂停照常适用，所以 `US-ISSUANCE-PAUSE` 的说明另写它是另一项限制。
+
+## SRC-866 国务院：移民签证面谈安排在居住国
+
+- `policy-sources/2026-12-27-us-state-iv-country-of-residence.html` → <https://travel.state.gov/en/newsroom/visas/2026/adjudicating-immigrant-visa--iv--applicants-in-their-country-of-.html>（143,938 字节），2026-12-27 由用户在浏览器里存回（任务 286）。
+- 第 1 点：移民签证申请人须在居住地所属领区面谈，提出要求的可以在国籍国；2025-11-01 起 NVC 按此安排。第 2 点：居住国没有美国常规签证业务的，到国务院指定的移民签证办理处，除非是另一个仍在办理的国家的国民。
+- “Applicants should note the following”：已约好的面谈一般不改期、不取消；NVC 安排面谈后想换地点的，联系 NVC，不直接联系领事处；想在这两处以外面谈的，NVC 可能要求证明居住地，或确认是否适合例外；例外很少，限于人道、紧急医疗或外交政策原因；多元化签证从以后的项目年度起适用（本站不含多元化签证）。
+- 末段：各使领馆的营业状态与服务看使领馆网站（usembassy.gov）。页面没有列出哪些使领馆现在照常面谈（PD-730）。
+
+## SRC-867 国务院 IV Scheduling Status Tool
+
+- `policy-sources/2026-12-27-us-state-iv-scheduling-status.html` → <https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/iv-wait-times.html>（198,520 字节），2026-12-27 由用户在浏览器里存回（任务 286）。
+- 开头：NVC 按认定费用已付、所需文件已交齐的日期（documentarily complete）安排面谈；有签证名额才能安排，优先类别看 Visa Bulletin。
+- “Scheduling Status by Post”：按使领馆列职业类、亲属优先类、即时亲属三栏，写 NVC 正在安排哪个月齐备的案件。每月更新，快照是 2026-12-08 的；网站不写表里的月份。
+- “How to use and interpret the IV Tool”：月份是该馆该类别多数案件的，NVC 不能准确预计某个案件哪天安排。
+- “Visa interview locations: embassies and consulates”：工具只列国务院目前在办理移民签证的使领馆，暂停或缩减签证业务的选不到；现在的营业状态看使领馆名单（usembassy.gov）；列在工具里不保证约得到面谈。同一份表里仍有 Kabul，三栏都是 N/A（PD-730）。
+- “IV Tool exceptions”：多元化签证、阿富汗特别移民签证、等待 I-601A 决定的案件、领养（IR-3、IR-4、IH-3、IH-4）与未婚夫妻签证（K-1、K-2）不在工具里。
 
 ## SRC-320 BOE · LO 4/2000，外国人组织法
 
