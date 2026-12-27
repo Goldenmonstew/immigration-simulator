@@ -347,6 +347,8 @@ function WhatIfLab<D extends CountryDraft, K>({
   const unmoved = controls.apply(draft, others);
   const { renewedCards = [] } =
     (date > draft.simulationDate &&
+      // With the date alone moved, that is the result already shown.
+      JSON.stringify(others) !== JSON.stringify(controls.initial(draft)) &&
       !Object.keys(controls.validate(unmoved, others)).length &&
       readPageResult(country, locale, unmoved, 'preview').result) ||
     before;

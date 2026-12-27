@@ -599,6 +599,32 @@ describe('two records out of step: the last card of each is the one renewed', ()
     ]);
   });
 
+  test('Spain: temporary protection within an ordinary permit', () => {
+    // The permit goes on after the protection, and is the one renewed.
+    const own = { from: '2021-09-01', to: '2027-08-31' };
+    const protection = { from: '2022-03-10', to: '2027-03-04' };
+    const draft: SpainDraft = {
+      ...spain,
+      permits: [
+        { ...own, study: false },
+        { ...protection, study: false, temporaryProtection: true },
+      ],
+      residence: {
+        periods: [
+          { ...own, territory: 'spain', kind: 'residence' },
+          {
+            ...protection,
+            territory: 'spain',
+            kind: 'temporary-protection',
+          },
+        ],
+      },
+    };
+    expect(es.run(draft, 'en').renewedCards).toEqual([{ to: own.to }]);
+    expect(both(es, draft, '2028-06-01', 'ES-L01')).toEqual(['MET', 'UNKNOWN']);
+    expect(both(es, draft, '2032-06-01', 'ES-E01')).toEqual(['MET', 'UNKNOWN']);
+  });
+
   // They replace no card, so the one before them is still the last.
   test.each([
     [
@@ -729,6 +755,38 @@ describe('the date of the renewed card entered in another answer', () => {
     expect([true, false].map(fined)).toEqual([false, true]);
   });
 
+  test('the box shows for a date entered only there', () => {
+    const work = open(gr, {
+      ...greece,
+      longTerm: undefined,
+      pathways: ['GR-WORK'],
+      permits: [{ kind: 'regular', from }],
+      currentCardExpiresOn: to,
+      work: { permit: 'E1', stage: 'renewal' },
+    });
+    work.move(date);
+    expect(work.text()).toContain(`（${to}）`);
+    const status = (id: string, page: { compared: () => CountryResult }) =>
+      checks(page.compared()).find((check) => check.id === id)?.status;
+    expect(status('C-07-window', work)).toBe('UNKNOWN');
+    work.tick(false);
+    expect(status('C-07-window', work)).toBe('NOT_MET');
+
+    const family = open(ie, {
+      ...ireland,
+      pathways: ['IE-EU-PERMANENT'],
+      ltr: undefined,
+      eu: {
+        role: 'family',
+        nonEuFamily: true,
+        document: { currentCardExpiresOn: to },
+      },
+    });
+    family.move(date);
+    expect(family.box()?.checked).toBe(true);
+    expect(status('IE-D06', family)).toBe('UNKNOWN');
+  });
+
   test('the prompt does not ask again for a date already entered', () => {
     const known = 'the date on the new one is not known yet';
     const investment: GreeceDraft = {
@@ -790,6 +848,21 @@ describe('the date of the renewed card entered in another answer', () => {
     };
     for (const id of ['IE-D06', 'IE-E03'])
       expect(both(ie, draft, date, id), id).toEqual(['UNKNOWN', 'NOT_MET']);
+    // An application made in time was made on the card held then.
+    const filed: IrelandDraft = {
+      ...draft,
+      eu: {
+        ...held,
+        document: {
+          ...held.document,
+          filedOn: '2026-12-01',
+          identityAndResidenceEvidence: true,
+          addressAndStatusNotified: true,
+          prolongedAbsenceNotified: true,
+        },
+      },
+    };
+    expect(both(ie, filed, date, 'IE-D06')).toEqual(['MET', 'MET']);
     const irp = (irpExpiresOn: string, renewed = [{ to }]) =>
       ie.whatif.apply(
         draft,
@@ -870,6 +943,20 @@ test('the cards are those the other changes leave to be renewed', () => {
   expect(permit.box()).toBeUndefined();
   permit.noTrips();
   expect(permit.box()?.checked).toBe(true);
+});
+
+test('the other changes are assessed on the original date only when there are any', () => {
+  const page = open(pt, portugal);
+  page.move('2029-03-02');
+  const run = vi.spyOn(pt, 'run');
+  const runs = () => {
+    run.mockClear();
+    page.box();
+    return run.mock.calls.length;
+  };
+  const dateOnly = runs();
+  page.noTrips();
+  expect(runs()).toBe(dateOnly + 1);
 });
 
 test('every Australian pathway ends on the compared date as the engine projects it', () => {

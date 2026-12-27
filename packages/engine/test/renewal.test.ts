@@ -235,6 +235,44 @@ describe('renewedCards', () => {
       });
     expect(investor(true)).toEqual([{ to }]);
     expect(investor(false)).toBeUndefined();
+
+    // The end of a permit still running can be left blank there and entered
+    // as that of the card being renewed.
+    const renewal = (patch: Partial<GrFullRequest>) =>
+      cards({
+        pathways: ['GR-WORK'],
+        permits: [{ kind: 'regular', from }],
+        currentCardExpiresOn: to,
+        work: { permit: 'E1', stage: 'renewal' },
+        ...patch,
+      });
+    expect(renewal({})).toEqual([{ to }]);
+    expect(
+      renewal({
+        pathways: ['GR-TEN-YEAR'],
+        currentCardExpiresOn: undefined,
+        tenYear: { stage: 'renewal', cardExpiresOn: to },
+      }),
+    ).toEqual([{ to }]);
+    expect(
+      renewal({
+        pathways: ['GR-GOLDEN-VISA'],
+        permits: [{ kind: 'investor', from }],
+        work: undefined,
+        goldenVisa: { stage: 'renewal' },
+      }),
+    ).toEqual([{ to }]);
+    expect(renewal({ currentCardExpiresOn: ended.to })).toBeUndefined();
+    // Not when nothing assessed renews it, or the permits decide it.
+    expect(renewal({ work: { stage: 'initial' } })).toBeUndefined();
+    expect(
+      renewal({
+        pathways: ['GR-GOLDEN-VISA'],
+        permits: [{ kind: 'investor', ...card }],
+        work: undefined,
+        goldenVisa: { stage: 'renewal', retainsInvestment: false },
+      }),
+    ).toBeUndefined();
   });
 
   test('Germany', () => {
@@ -303,6 +341,26 @@ describe('renewedCards', () => {
     const cards = (patch: Partial<IrelandFullRequest>) =>
       evaluateIrelandFull({ ...record, permissions: [], ...patch })
         .renewedCards;
+    // EU and WA residence have the date on the card in an answer of their own.
+    const held = (
+      document: NonNullable<IrelandFullRequest['eu']>['document'],
+      nonEuFamily = true,
+    ) => ({ role: 'family', nonEuFamily, document }) as const;
+    const document = { currentCardExpiresOn: to };
+    for (const patch of [
+      { pathways: ['IE-EU-PERMANENT'], eu: held(document) },
+      { pathways: ['IE-WA-PERMANENT'], wa: held(document) },
+    ] satisfies Partial<IrelandFullRequest>[])
+      expect(cards(patch)).toEqual([{ to }]);
+    for (const eu of [
+      held({ currentCardExpiresOn: ended.to }),
+      held({ ...document, filedOn: '2026-12-01' }),
+      held(document, false),
+    ])
+      expect(cards({ pathways: ['IE-EU-PERMANENT'], eu })).toBeUndefined();
+    expect(
+      cards({ pathways: ['IE-NATURALISATION'], eu: held(document) }),
+    ).toBeUndefined();
     const registered = (basis: 'gep' | 'ict') => ({
       ltr: { registeredPeriods: [{ from, to: '2028-03-31', basis }] },
     });
