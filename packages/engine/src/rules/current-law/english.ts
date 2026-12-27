@@ -6,7 +6,8 @@ import {
 import { addYears, fullYears } from '../../dates';
 import { continuousRun, episodeOn } from '../../residence';
 import { defineRule, textFor } from '../../rule';
-import { meetsCefr } from '../es-requirements';
+import type { CefrLevel } from '@uk-immigration/policy-data';
+import { CEFR_ORDER, meetsCefr } from '../es-requirements';
 import { monthIn } from '../es-residence';
 import type {
   ImmigrationEpisode,
@@ -42,7 +43,7 @@ export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
   );
 }
 
-type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
+export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
 type Verdict = Omit<RuleResult, 'sources'> &
   Partial<Pick<RuleResult, 'sources'>>;
 
@@ -416,6 +417,22 @@ export function settlementEnglish(
           ) + reminderText,
         ...reminderSources,
       });
+}
+
+/** The level settlement needs on `applicationDate`; undefined if none does. */
+export function englishNeeded(
+  ctx: RuleContext,
+  applicationDate: IsoDate,
+  override?: SettlementLanguageRoute,
+): CefrLevel | undefined {
+  const needed = CEFR_ORDER.find((cefrLevel) => {
+    const timeline = { ...ctx.timeline, english: { cefrLevel } };
+    return (
+      settlementEnglish({ ...ctx, timeline }, applicationDate, override)
+        .status === 'PASS'
+    );
+  });
+  return needed === CEFR_ORDER[0] ? undefined : needed;
 }
 
 export const clKol = defineRule(

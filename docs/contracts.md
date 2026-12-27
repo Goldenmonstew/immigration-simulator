@@ -1134,3 +1134,13 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   | 说不准，不计入，写明可能更早 | `OTHER` | 清单上的 Representative of an Overseas Business 与 Tier 1 在问卷里只能选它 |
   | 说不准，不计入，写明可能更早 | `ARMED_FORCES` | SRC-060 APP HMAF1：HM Armed Forces 可以定居，International Armed Forces 不可以，问卷分不出 |
   | 说不准，不计入，写明可能更早 | `AFGHAN_SCHEMES`、`WINDRUSH`、`UNACCOMPANIED_ASYLUM_SEEKING_CHILD`、`CHILD_IN_LOCAL_AUTHORITY_CARE`、`GREW_UP_IN_UK` | 存档的 Rules 里没有对应条款 |
+
+- **选哪条路线，另一条路线的提醒**：
+  - 当前许可是 BN(O) 的人（主申请人和随行）：推算日期时，在可以递交那天英语或 Life in the UK 已知不够（`FAIL`）的候选，让位给没有已知不够的候选，再照旧按日期、年限取最早（`decide` 的 `yields`）。没填的（`UNKNOWN`）不算已知不够；都有已知不够的，照旧取最早。当天已满足、信息不足两种判定不变。
+  - 其他路线的人：主结论、日期、状态都不变，只可能多出 `summary`。
+  - `summary` 的写法（`otherRouteNote`），按顺序取第一种适用的：
+    1. BN(O)：比所选路线早、只差英语的路线，逐条写"达到某级的话，按哪条路线、从哪天起就可以递交"，再写所选路线为什么够。
+    2. 所选路线的英语或 Life in the UK 还没满足，而另一条能推算出日期的路线两项都够（满足、不要求或按年龄豁免）：写那条路线、日期和原因；它还有别的条件待确认的，一并列出。对所有路线适用。
+    3. BN(O)、英语没有填：写两条路线各要什么等级，以及要求较低那条的日期。
+  - 提醒说到 BN(O) 在预计改 B2 的月份及以后递交的，后面接 B2 那一句。
+  - 路线的叫法：长居、历史上的 UK Ancestry 许可（CR 1.1(d)）、BN(O)，其余用当前路线在问卷里的名称；括号里是年限。

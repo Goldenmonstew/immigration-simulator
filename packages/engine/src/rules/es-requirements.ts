@@ -65,10 +65,11 @@ export function childDependantOn(
   return episode?.role === 'DEPENDANT' && episode.dependantOf === 'PARENT';
 }
 
-const CEFR_ORDER: readonly string[] = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
+export const CEFR_ORDER = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const;
 
 export function meetsCefr(level: CefrLevel, required: string): boolean {
-  return CEFR_ORDER.indexOf(level) >= CEFR_ORDER.indexOf(required);
+  const order: readonly string[] = CEFR_ORDER;
+  return order.indexOf(level) >= order.indexOf(required);
 }
 
 export const esHighestTalent = defineRule(
