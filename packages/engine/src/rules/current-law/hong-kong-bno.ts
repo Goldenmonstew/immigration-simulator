@@ -138,11 +138,11 @@ export function hongKongBnoResidence(
   ) {
     return undefined;
   }
-  const since = (start: IsoDate) =>
+  const period = (counts: (e: ImmigrationEpisode) => boolean) =>
     currentResidence(
       timeline,
       simulationDate,
-      (e) => countsForHongKongBno(e) && e.validFrom >= start,
+      counts,
       cl.values.hongKongBnoQualifyingYears.value,
       {
         // HK 62.1(a): the most recent grant on the Hong Kong BN(O) route, in
@@ -153,21 +153,14 @@ export function hongKongBnoResidence(
         allowSection3C: true,
       },
     );
-  const starts = timeline.episodes
-    .filter(countsForHongKongBno)
-    .map((e) => e.validFrom)
-    .sort();
-  // Any continuous five years will do. A long trip that began on an earlier
-  // permission restarts the whole period, and five years from a grant made
-  // during that trip can then be complete sooner.
-  return (timeline.absences.length ? starts : starts.slice(0, 1))
-    .map(since)
-    .reduce((best, later) =>
-      later?.applicationDate &&
-      (!best?.applicationDate || later.applicationDate < best.applicationDate)
-        ? later
-        : best,
-    );
+  const whole = period(countsForHongKongBno);
+  // A long trip across the switch to BN(O) restarts the whole period. The
+  // BN(O) permission alone, with fewer days abroad, can be complete sooner.
+  const bno = period((e) => e.route === 'HONG_KONG_BNO');
+  return bno?.applicationDate &&
+    (!whole?.applicationDate || bno.applicationDate < whole.applicationDate)
+    ? bno
+    : whole;
 }
 
 /** HK 57.1, 62.1(b), 63.1: from adulthood the child can qualify independently. */

@@ -522,6 +522,24 @@ describe('time on other routes to settlement counts towards the five years (HK 6
     expect(workerNotes).not.toContain('技术工作者');
   });
 
+  test('renewing BN(O) during a long trip does not restart the count', () => {
+    const date = (bno: ImmigrationEpisode[]) =>
+      assess('2026-12-27', {
+        timeline: person(bno, {
+          absences: [{ from: '2024-04-10', to: '2024-11-20' }],
+        }),
+      }).law.earliestDate;
+    expect(date([ep('HONG_KONG_BNO', '2022-03-01', '2027-02-28')])).toBe(
+      '2029-10-23',
+    );
+    expect(
+      date([
+        ep('HONG_KONG_BNO', '2022-03-01', '2024-08-31'),
+        ep('HONG_KONG_BNO', '2024-09-01', '2029-08-31'),
+      ]),
+    ).toBe('2029-10-23');
+  });
+
   test('the period only applies while BN(O) is the current permission (HK 62.1(a))', () => {
     const { law } = assess('2026-12-27', {
       timeline: person([
