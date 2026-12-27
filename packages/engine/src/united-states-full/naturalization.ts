@@ -442,6 +442,8 @@ export function naturalizationChecks(
         ? receipt >= afterYears(citizenshipSince, legacy.spouseYears.value)
         : undefined),
   );
+  const spouseYearsOn =
+    spouseAtFiling === false ? spouseWait(request, receipt) : undefined;
   const selective = v.selective.value;
   const automatic = automaticRegistration(request, gmcYears, receipt);
   const edition = v.n400FormEdition.value;
@@ -654,8 +656,8 @@ export function naturalizationChecks(
             s.spouse,
             'PD-274',
             [
-              '同住期算到递交日。婚姻和配偶公民身份须持续至宣誓。',
-              'The marital-union period runs to filing. The marriage and the spouse’s U.S. citizenship must continue through the oath.',
+              `${spouseYearsOn ? `配偶 ${citizenshipSince} 成为美国公民，到 ${spouseYearsOn} 才满 ${legacy.spouseYears.value} 年。` : ''}同住期算到递交日。婚姻和配偶公民身份须持续至宣誓。`,
+              `${spouseYearsOn ? `Your spouse is a U.S. citizen from ${citizenshipSince} and reaches the required ${legacy.spouseYears.value} years on ${spouseYearsOn}. ` : ''}The marital-union period runs to filing. The marriage and the spouse’s U.S. citizenship must continue through the oath.`,
             ],
             checkStatus(spouseAtFiling),
           ),

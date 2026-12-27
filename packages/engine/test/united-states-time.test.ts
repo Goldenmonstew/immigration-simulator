@@ -247,7 +247,10 @@ describe('United States time-only dates', () => {
         status: 'FUTURE',
         earliestDate: '2028-06-01',
       });
-      expect(unionCheck(request(union))?.status).toBe('MET');
+      expect(unionCheck(request(union))).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringMatching(/^The marital-union period/),
+      });
     });
 
     describe.each([
@@ -267,10 +270,34 @@ describe('United States time-only dates', () => {
             status: 'UNKNOWN',
             approvalStatus: 'UNKNOWN',
           });
+          // The first sentence, all the list of what is missing shows, says when.
           expect(unionCheck(undated)).toMatchObject({
             status: 'NOT_MET',
             filingStatus: 'NOT_MET',
+            explanation: expect.stringMatching(
+              /^Your spouse is a U\.S\. citizen from 2025-06-01 and reaches the required 3 years on 2028-06-01\. The marital-union period runs to filing\./,
+            ),
           });
+          expect(
+            unionCheck({ ...undated, locale: 'zh-CN' })?.explanation,
+          ).toMatch(
+            /^配偶 2025-06-01 成为美国公民，到 2028-06-01 才满 3 年。同住期算到递交日。/,
+          );
+        }
+      });
+
+      // Not where waiting for that day would not help, nor where the period
+      // was confirmed.
+      test('the day is given only while the years are all that is missing', () => {
+        for (const [answers, status] of [
+          [{ ...union, spouseCitizenRequiredPeriod: true }, 'MET'],
+          [{ ...union, validMarriage: false }, 'NOT_MET'],
+          [{ ...union, livedTogetherRequiredPeriod: 'barred' }, 'NOT_MET'],
+          [{ ...union, marriageAndCitizenshipThroughOath: false }, 'NOT_MET'],
+        ] as [Union, string][]) {
+          const check = unionCheck(request(answers, missing));
+          expect(check?.status).toBe(status);
+          expect(check?.explanation).toMatch(/^The marital-union period/);
         }
       });
 
