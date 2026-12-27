@@ -277,6 +277,13 @@ const ES_DEPENDANT_RULES = [
   'ES-BREACH',
 ];
 
+/**
+ * Hong Kong BN(O) is exempt from the framework and its contribution
+ * requirements, but not from those on settlement generally (SRC-863). Its
+ * column always short-circuits, so there is no pathway to choose.
+ */
+const ES_BNO_RULES = ES_MANDATORY.filter((id) => id !== 'ES-ASYLUM-SUPPORT');
+
 // Rules only for protection routes (contracts §11).
 const ES_PROTECTION_ONLY = [
   'ES-PROTECTION-PATHWAY',
@@ -470,6 +477,17 @@ function assessEarnedSettlement(
   ruleList: Rule[],
 ): SettlementAssessment {
   const current = episodeOn(ctx.timeline, ctx.simulationDate);
+  if (current?.route === 'HONG_KONG_BNO') {
+    const L = textFor(ctx);
+    return toAssessment(
+      { outcome: 'REQUIRES_REGULATED_REVIEW' },
+      ruleList
+        .filter((rule) => ES_BNO_RULES.includes(rule.meta.id))
+        .map((rule) => runRule(rule, ctx)),
+      [esBaseAssumption(L)],
+      L,
+    );
+  }
   // A dependant settles with the principal (p29–p31).
   if (current?.role === 'DEPENDANT') {
     return assessDependant(

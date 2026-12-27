@@ -257,3 +257,49 @@ describe('the new criminality requirement and BN(O) (SRC-864, PD-729)', () => {
     expect(result.shortCircuit?.message).not.toContain('BN(O)');
   });
 });
+
+describe('five years and no contribution requirements (SRC-863)', () => {
+  const role = (dependantOf?: ImmigrationEpisode['dependantOf']) =>
+    ep('HONG_KONG_BNO', '2023-01-01', '2032-12-31', {
+      ...(dependantOf && { role: 'DEPENDANT', dependantOf }),
+    });
+
+  test.each([undefined, 'PARTNER', 'PARENT', 'RELATIVE'] as const)(
+    'the announced column lists only the requirements on settlement generally (%s)',
+    (dependantOf) => {
+      const { result, announced } = assess('2026-12-27', {
+        timeline: person([role(dependantOf)]),
+        principal: person([role()]),
+      });
+      expect(announced.outcome).toBe('REQUIRES_REGULATED_REVIEW');
+      expect(announced.rules.map((rule) => rule.id)).toEqual([
+        'ES-CRIMINALITY',
+        'ES-DEBT',
+        'ES-ENGLISH-B2',
+        'ES-KOL',
+        'ES-ROUTE-GROUP',
+        'ES-RESIDENCE',
+      ]);
+      expect(result.shortCircuit).toMatchObject({
+        reason: 'OUTSIDE_FRAMEWORK',
+        message: expect.stringContaining('没有收入等贡献要求'),
+      });
+      for (const id of ['ES-ROUTE-GROUP', 'ES-RESIDENCE']) {
+        const rule = announced.rule(id)!;
+        expect(rule.status).toBe('UNKNOWN');
+        expect(rule.explanation).toContain('满 5 年可以申请定居（SRC-863）');
+        expect(cites(rule.sources, 'SRC-863')).toBe(true);
+      }
+    },
+  );
+
+  test('other routes outside the framework keep their list', () => {
+    const { announced } = assess('2026-12-27', {
+      timeline: person([ep('ARMED_FORCES', '2023-01-01')]),
+    });
+    expect(announced.rule('ES-EARNINGS-10Y')).toBeDefined();
+    expect(cites(announced.rule('ES-ROUTE-GROUP')?.sources, 'SRC-863')).toBe(
+      false,
+    );
+  });
+});
