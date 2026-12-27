@@ -144,6 +144,43 @@ const stepTitles = [
   'de.form.step5',
 ] as const;
 
+/**
+ * Reviews to add for a later date. The documents are reviewed as on the
+ * simulation date, so a permit that takes effect later and has no review of
+ * its own is to be confirmed there: it gets one with only its kind and start.
+ * A review without a start that matches no permit held on the simulation date
+ * is the later permit's own, and an empty list of reviews means no document is
+ * held: neither gets one.
+ */
+export function laterPermitReviews({
+  simulationDate,
+  permits = [],
+  mobility,
+}: Pick<DeFullRequest, 'simulationDate' | 'permits' | 'mobility'>) {
+  const titles = mobility?.titles;
+  if (!titles?.length) return [];
+  const reviewed = (permit: { kind: string; from: string }) =>
+    titles.some(
+      (title) => title.kind === permit.kind && title.from === permit.from,
+    );
+  const reviewedLater = (kind: string) =>
+    titles.some((title) => title.kind === kind && !title.from) &&
+    !permits.some(
+      (permit) =>
+        permit.kind === kind &&
+        permit.from <= simulationDate &&
+        !reviewed(permit),
+    );
+  return permits
+    .filter(
+      (permit) =>
+        permit.from > simulationDate &&
+        !reviewed(permit) &&
+        !reviewedLater(permit.kind),
+    )
+    .map(({ kind, from }) => ({ kind, from }));
+}
+
 export function germanySteps(draft: GermanyDraft) {
   return stepTitles.flatMap((title, step) => {
     const enabled =

@@ -3505,3 +3505,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4500 | 日本"假如"把拟递交日期改到在留届满日以后时，也出现"当作已按时续期"勾选框，默认勾上：引擎给出 `renewedCards`，勾上时清空届满日，"在日身份及申请"是待确认，与状态机核对日期、结果页"在留资格按时更新"的前提一致，原来变成未满足。届满后续期还没处分的（特例期间）也一样处理。短期滞在、没有在留资格、永住者和出生后申请不出现。勾选框的文字由"模拟日期"改为"所选日期"，各国通用 | `packages/engine/src/japan-full{,-pr}.ts`、`packages/engine/test/{renewal,japan-revocation}.test.ts`、`apps/web/lib/{whatif,japan-draft,japan-whatif,japan-machine}.ts`、`apps/web/components/whatif-lab.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/whatif-renewal.test.tsx` |
+| 4501 | 德国"假如"把日期改到后一张许可生效以后时，"本路径所依赖的许可仍有效"由未满足改为待确认：文书核对是按原模拟日填的，后生效的许可没有核对记录，补一条只有种类和生效日的核对，与状态机核对日期共用 `laterPermitReviews`。许可生效以前、已有自己的核对、清单明确为空的都不补 | `apps/web/lib/germany-{draft,machine,whatif}.ts`、`apps/web/test/germany.test.tsx` |

@@ -22,6 +22,7 @@ import {
   validateGermanyStep,
   type GermanyDraft,
 } from '../lib/germany-draft';
+import { germanyMachine } from '../lib/germany-machine';
 import { germanyModule as de } from '../lib/germany-module';
 import { citizenshipSectionsFor } from '../lib/germany-fields';
 import { gapRules } from '../lib/gap-summary';
@@ -1067,6 +1068,69 @@ test('What-if validates facts against the new date and each knob changes only it
   expect(
     condition(de.run(months, 'zh-CN'), 'DE-R03', 'DE-C21-job')?.status,
   ).toBe('NOT_MET');
+});
+
+test('What-if on a result date after a later permit has started asks for its review, as the state machine does', () => {
+  const permits = [
+    { kind: 'skilled', from: '2024-03-01' },
+    { kind: 'other', from: '2027-06-01' },
+  ] as const;
+  const review = { validTo: null, noOtherLossEvent: true, trips: [] };
+  const draft: GermanyDraft = {
+    ...createGermanyDraft('2026-12-24'),
+    completed: true,
+    routes: ['R01'],
+    firstEntry: '2024-03-01',
+    permits: [...permits],
+    trips: [],
+    contributionMonths: 36,
+    // The documents as held on the simulation date.
+    mobility: { titles: [{ ...permits[0], ...review }] },
+  };
+  const on = (from: GermanyDraft, simulationDate: string) =>
+    de.whatif.apply(from, { ...de.whatif.initial(from), simulationDate });
+  const held = (from: GermanyDraft) =>
+    condition(de.run(from, 'zh-CN'), 'DE-R01', 'DE-C63-current')?.status;
+  expect(pathwayOf(de.run(draft, 'zh-CN'), 'DE-R01')?.timeEarliestDate).toBe(
+    '2029-03-01',
+  );
+  expect(held(draft)).toBe('MET');
+  const later = on(draft, '2029-03-01');
+  expect(held(later)).toBe('UNKNOWN');
+  expect(later.mobility?.titles?.[1]).toEqual(permits[1]);
+  expect(
+    germanyMachine.run(draft, 'zh-CN', '2026-12-24').columns[0].pathways[0]
+      .dates,
+  ).toMatchObject([{ date: '2029-03-01', blockedBy: [] }]);
+  expect(
+    condition(
+      readPageResult(
+        de,
+        'zh-CN',
+        encodeDraft(de, { ...later, completed: true }),
+      ).result!,
+      'DE-R01',
+      'DE-C63-current',
+    )?.status,
+  ).toBe('UNKNOWN');
+
+  // Not before it starts; and a review of its own is read as entered.
+  expect(on(draft, '2027-05-31').mobility?.titles).toHaveLength(1);
+  const lost: GermanyDraft = {
+    ...draft,
+    mobility: {
+      titles: [
+        { ...permits[0], ...review },
+        { ...permits[1], ...review, noOtherLossEvent: false },
+      ],
+    },
+  };
+  expect(on(lost, '2029-03-01').mobility?.titles).toHaveLength(2);
+  expect(held(on(lost, '2029-03-01'))).toBe('NOT_MET');
+  // An empty list says that no document is held.
+  const none: GermanyDraft = { ...draft, mobility: { titles: [] } };
+  expect(held(none)).toBe('NOT_MET');
+  expect(on(none, '2029-03-01').mobility?.titles).toEqual([]);
 });
 
 test('What-if clears date-bound confirmations, reads route-specific answers and shows knobs for the chosen routes (review100-1 risks 1, 5, suggestion 2)', () => {

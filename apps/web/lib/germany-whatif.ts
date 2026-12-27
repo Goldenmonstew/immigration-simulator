@@ -11,6 +11,7 @@ import type { TranslationKey } from '../i18n';
 import {
   activeGermanyAnswers,
   germanySteps,
+  laterPermitReviews,
   validateGermanyStep,
   type GermanyDraft,
 } from './germany-draft';
@@ -429,18 +430,23 @@ export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
     // Confirmations made for the original date are open again on another date.
     // A renewed card is valid on it: null in its review.
     if (knobs.simulationDate !== draft.simulationDate) {
-      mobility.titles = mobility.titles?.map((title) => ({
-        ...title,
-        validTo: isCard(title)
-          ? null
-          : title.validTo === null
-            ? undefined
-            : title.validTo,
-        continuingUnder81:
-          title.continuingUnder81 === true
-            ? undefined
-            : title.continuingUnder81,
-      }));
+      mobility.titles = mobility.titles && [
+        ...mobility.titles.map((title) => ({
+          ...title,
+          validTo: isCard(title)
+            ? null
+            : title.validTo === null
+              ? undefined
+              : title.validTo,
+          continuingUnder81:
+            title.continuingUnder81 === true
+              ? undefined
+              : title.continuingUnder81,
+        })),
+        ...laterPermitReviews(draft).filter(
+          ({ from }) => from <= knobs.simulationDate,
+        ),
+      ];
       if (
         mobility.blueCard?.cardHeldAtDecision === true &&
         card?.kind !== 'blue-card'
