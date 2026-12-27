@@ -614,10 +614,16 @@ export const esResidence = defineRule(
     return {
       status: 'PASS',
       explanation: [
-        L(
-          `计入定居的连续居留自 ${start} 起，截至 ${simulationDate} 满 ${fullYears(start, simulationDate)} 年。`,
-          `Continuous residence counting towards settlement since ${start}: ${fullYearsEn(start, simulationDate)} by ${simulationDate}.`,
-        ),
+        // A trip still under way restarts the count on a later day (`notes`).
+        start > simulationDate
+          ? L(
+              `截至 ${simulationDate}，计入定居的连续居留为 0 年。`,
+              `Continuous residence counting towards settlement: 0 full years by ${simulationDate}.`,
+            )
+          : L(
+              `计入定居的连续居留自 ${start} 起，截至 ${simulationDate} 满 ${fullYears(start, simulationDate)} 年。`,
+              `Continuous residence counting towards settlement since ${start}: ${fullYearsEn(start, simulationDate)} by ${simulationDate}.`,
+            ),
         ...notes,
       ].join(L('', ' ')),
       assumptions,

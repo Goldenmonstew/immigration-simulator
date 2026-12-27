@@ -349,6 +349,32 @@ describe('ES-RESIDENCE', () => {
     expect(broken.assumptions?.at(-1)).toContain('PD-054');
   });
 
+  test.each([
+    [
+      'zh-CN',
+      '截至 2027-12-24，计入定居的连续居留为 0 年。有缺席在任意 12 个月内超过 180 天，连续居留中断，自 2028-05-04 重新起算。5 年路径的居留还不够，2033-05-04 满 5 年。',
+    ],
+    [
+      'en',
+      'Continuous residence counting towards settlement: 0 full years by 2027-12-24. Absences exceed 180 days in a 12-month period, so continuous residence is broken and restarts from 2028-05-04. Not enough residence yet for the 5-year pathway; 5 years are completed on 2033-05-04.',
+    ],
+  ] as const)(
+    'a trip still under way restarts the count later: 0 years until then (%s)',
+    (locale, explanation) => {
+      const { rules } = evaluate({
+        timeline: timeline({
+          episodes: [on('GLOBAL_TALENT', { validTo: '2028-12-31' })],
+          absences: [{ from: '2027-05-01', to: '2028-05-03' }],
+        }),
+        simulationDate: '2027-12-24',
+        locale,
+      }).byRuleSet['earned-settlement-2026-11']!;
+      expect(rules.find((rule) => rule.id === 'ES-RESIDENCE')).toMatchObject({
+        explanation,
+      });
+    },
+  );
+
   test('two absences inside one 12-month window add up', () => {
     const broken = run(esResidence, {
       absences: [
