@@ -1516,10 +1516,10 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         )
       );
     };
-    // The furthest a route here is projected: after a long trip it can be
+    // The latest route that does not fall short: after a long trip it can be
     // later than an exemption more than ten years away.
     const until = candidates
-      .map((c) => dueOf(c) ?? '')
+      .map((c) => (!short(c) && dueOf(c)) || '')
       .sort()
       .at(-1);
     for (const candidate of candidates.filter(short))

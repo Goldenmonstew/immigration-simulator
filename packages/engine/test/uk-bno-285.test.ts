@@ -1383,6 +1383,26 @@ describe('waiting for the 15-year exception (EL 1.1(d), contracts §23)', () => 
     );
   });
 
+  test('more than ten years away it only counts before a route that is open', () => {
+    // Fifteen years on 2037-06-15; Long Residence starts again on 2028-08-15
+    // and needs B2 on 2038-07-18.
+    const law = (english: 'A2' | 'B2') =>
+      assess('2027-03-31', {
+        timeline: person(
+          [ep('HONG_KONG_BNO', '2022-06-15', '2039-12-31', dependant)],
+          {
+            english: { cefrLevel: english },
+            absences: [{ from: '2028-01-01', to: '2028-08-15' }],
+          },
+        ),
+        principal: person([ep('HONG_KONG_BNO', '2022-06-15')]),
+      }).law;
+    expect(law('A2').earliestDate).toBeUndefined();
+    expect(law('B2').rule('CL-LR-RESIDENCE-10Y')?.explanation).toContain(
+      '2038-07-18',
+    );
+  });
+
   test('a main applicant has no such exception', () => {
     const law = on(
       person(
