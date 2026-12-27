@@ -3499,3 +3499,9 @@
 | 4460 | 评估结果加可选字段 `renewedCards`：推算日期时当作按时续期的最后一张证件，给出它的到期日；葡萄牙黄金签证以后有一期停留住不满的，另给当作续到哪一天（`until`）。葡萄牙、西班牙、希腊、德国、爱尔兰、马来西亚、澳大利亚由引擎按原有的同一判断给出（`cardToRenew`、`withRenewal`、澳大利亚的 457 与 482），没有这样的证件就没有这个字段；澳大利亚的香港类别与配偶路径按填写的到期日看，只评估它们时也没有。检查项、状态、日期和说明都不变 | `packages/engine/src/{pilot,country-result,index,portugal,portugal-full,spain-full,greece-full,germany,germany-full,ireland,malaysia-full,malaysia-full-citizenship,australia,australia-full}.ts`、`packages/engine/src/ireland-full/{index,ltr}.ts`、`packages/engine/test/renewal.test.ts` |
 | 4461 | "假如"把日期改到最后一张证件的到期日以后时，多一个"当作已按时续期"勾选框，默认勾上，与结果页推算日期的假设相同，不再判成没有证件；取消勾选按填写的到期日算，和原来一样。写明是哪一天到期，两份证件记录到期日不同的都列出；"重置"恢复勾选，分享链接带改过的答案。勾上时葡萄牙、西班牙、希腊、德国、爱尔兰、澳大利亚清空到期日（黄金签证只能续到某天的填那天；德国连同文书有效期与蓝卡月数；澳大利亚的香港类别不算续签的那份，勾选框下说明原因），马来西亚的准证必须有最后一天，另加一段同种类的续签。问卷状态机的结果也带出 `renewedCards` | `apps/web/components/whatif-lab.tsx`、`apps/web/lib/{whatif,machine}.ts`、`apps/web/lib/{portugal,spain,greece,germany,ireland,malaysia,australia}-whatif.ts`、`apps/web/lib/{portugal,germany,ireland,australia}-machine.ts`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/i18n/countries/{germany,australia}-module.ts`、`apps/web/app/uk/whatif/whatif.module.css`、`apps/web/test/whatif-renewal.test.tsx` |
 | 4462 | 状态机契约第 6 节补"当作按时续期的证件"：`renewedCards` 什么时候有、`until` 是什么意思、七国勾上时答案怎么改；澳大利亚一章加指引 | `docs/questionnaire-machine.md` |
+
+## 2026-12-27 任务 287
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4500 | 日本"假如"把拟递交日期改到在留届满日以后时，也出现"当作已按时续期"勾选框，默认勾上：引擎给出 `renewedCards`，勾上时清空届满日，"在日身份及申请"是待确认，与状态机核对日期、结果页"在留资格按时更新"的前提一致，原来变成未满足。届满后续期还没处分的（特例期间）也一样处理。短期滞在、没有在留资格、永住者和出生后申请不出现。勾选框的文字由"模拟日期"改为"所选日期"，各国通用 | `packages/engine/src/japan-full{,-pr}.ts`、`packages/engine/test/{renewal,japan-revocation}.test.ts`、`apps/web/lib/{whatif,japan-draft,japan-whatif,japan-machine}.ts`、`apps/web/components/whatif-lab.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/whatif-renewal.test.tsx` |

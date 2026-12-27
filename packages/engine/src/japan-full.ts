@@ -6,7 +6,7 @@ import {
 import { japanCovidVisaLandingOn, type JpTrip } from './japan';
 import { assessJapanNaturalisation } from './japan-full-naturalisation';
 import type { JpFullNaturalisationRequest } from './japan-full-naturalisation';
-import { assessJapanPr } from './japan-full-pr';
+import { assessJapanPr, japanStatusToRenew } from './japan-full-pr';
 import type { JpFullPrRequest } from './japan-full-pr';
 import { assessJapanReentry } from './japan-full-reentry';
 import {
@@ -21,6 +21,7 @@ import type {
 } from './japan-full-reentry';
 import { filingContext } from './japan-full-shared';
 import type { JpFullContext, JpFullResult } from './japan-full-shared';
+import { renewedCards } from './pilot';
 import {
   isJapanReturnComparison,
   japanCovidLandingWithheld,
@@ -147,7 +148,7 @@ export function evaluateJapanFull(
   itineraries = japanTripOccurrences(req),
   { currentLawOnly = false }: { currentLawOnly?: boolean } = {},
 ): JpFullResult {
-  const { L } = filingContext(req);
+  const { date, L } = filingContext(req);
   const travel = new Map<
     JpFullReentryRequest,
     ReturnType<typeof assessJapanReentry>['pathway']
@@ -250,6 +251,16 @@ export function evaluateJapanFull(
     !currentLawOnly && japanFamilyStaySelected(req)
       ? assessJapanFamilyStay(req)
       : undefined;
+  // Only a pathway that asks for the status held takes it as renewed.
+  const statusEnds =
+    prAssessments.some(({ pathway }) =>
+      pathway.checks.some(
+        ({ id, applicable }) =>
+          id === 'jp.pr.lawful-filing-status' &&
+          applicable !== false &&
+          pathway.status !== 'NOT_APPLICABLE',
+      ),
+    ) && japanStatusToRenew(prEvidence.status, date);
   const reform = currentLawOnly
     ? []
     : japanRevocationColumns(history, prAssessments, prEvidence, familyStay);
@@ -287,5 +298,6 @@ export function evaluateJapanFull(
       },
       ...reform,
     ].filter((column) => !familyStay || column.pathways.length > 0),
+    ...renewedCards([statusEnds ? { to: statusEnds } : undefined]),
   };
 }

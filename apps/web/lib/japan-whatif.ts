@@ -7,6 +7,7 @@ import type { TranslationKey } from '../i18n';
 import {
   activeJapanAnswers,
   japanSteps,
+  requestedDay,
   validateJapanStep,
   withJapanFilingDate,
   type JapanDraft,
@@ -75,6 +76,7 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
     id === 'jp.reentry.return-continuity'
       ? returnFocusByPath[pathwayId]
       : focusByCondition[id],
+  dateOf: requestedDay,
   initial(stored) {
     const draft = activeJapanAnswers(stored);
     const pr = draft.permanentResidence.evidence;
@@ -93,7 +95,7 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
       ),
     };
   },
-  apply(draft, knobs) {
+  apply(draft, knobs, renewed = []) {
     const active = activeJapanAnswers(draft);
     const compared = withJapanFilingDate(
       active,
@@ -117,6 +119,11 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
         ...pr,
         evidence: {
           ...pr.evidence,
+          // Renewed on time, the status no longer ends on the date entered.
+          ...(renewed.length &&
+            pr.evidence.status && {
+              status: { ...pr.evidence.status, expiresOn: undefined },
+            }),
           japaneseB1Confirmed: knobs.prJapaneseB1,
           applicantAnnualIncomeYen: knobs.prIncome,
           householdIncomeConfirmed: knobs.prHousehold,

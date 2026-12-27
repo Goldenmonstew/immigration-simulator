@@ -571,6 +571,7 @@ function run(draft: JapanDraft, locale: Locale, today: string): MachineResult {
     resultNotes: japanResultNotices({ ...result, columns }).map((key) =>
       say(key, locale),
     ),
+    ...(result.renewedCards && { renewedCards: result.renewedCards }),
   };
 }
 

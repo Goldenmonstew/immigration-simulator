@@ -23,6 +23,9 @@ import { greeceModule as gr } from '../lib/greece-module';
 import type { IrelandDraft } from '../lib/ireland-draft';
 import { irelandMachine } from '../lib/ireland-machine';
 import { irelandModule as ie } from '../lib/ireland-module';
+import type { JapanDraft } from '../lib/japan-draft';
+import { japanMachine } from '../lib/japan-machine';
+import { japanModule as jp } from '../lib/japan-module';
 import type { MalaysiaDraft } from '../lib/malaysia-draft';
 import { malaysiaModule as my } from '../lib/malaysia-module';
 import { readPageResult } from '../lib/page-result';
@@ -151,6 +154,22 @@ const australia: AustraliaDraft = {
   sponsoredFullTime: true,
 };
 
+const japan: JapanDraft = {
+  ...jp.createDraft(),
+  ...done,
+  stayStart: from,
+  dateOfBirth: '1990-01-01',
+  trips: [],
+  permanentResidence: {
+    routes: [{ route: 'teijusha', statusStart: from }],
+    evidence: {
+      japaneseCitizen: false,
+      inJapan: true,
+      status: { kind: 'teijusha', valid: true, expiresOn: to },
+    },
+  },
+};
+
 /** What the comparison shows on `date`, ticked unless `renewed` is false. */
 function compare<D extends CountryDraft, K>(
   country: CountryModule<D, K>,
@@ -161,7 +180,12 @@ function compare<D extends CountryDraft, K>(
   const cards = country.run(draft, 'en').renewedCards;
   const after = country.whatif.apply(
     draft,
-    { ...country.whatif.initial(draft), simulationDate: date },
+    // Japan compares the filing date instead.
+    {
+      ...country.whatif.initial(draft),
+      simulationDate: date,
+      applicationDate: date,
+    },
     renewed ? cards : undefined,
   );
   return { after, result: country.run(after, 'en') };
@@ -377,7 +401,7 @@ test('the checkbox shows after the date on the card, ticked, and a reset brings 
   page.move('2029-03-02');
   expect(page.box()?.checked).toBe(true);
   expect(page.text()).toBe(
-    '模拟日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+    '所选日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
   );
   expect(statuses(page.compared())).toEqual(['MET']);
 
@@ -529,11 +553,11 @@ test.each([
     const page = start();
     page.move('2028-02-15');
     expect(page.text()).toBe(
-      '模拟日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+      '所选日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
     );
     page.move('2029-04-02');
     expect(page.text()).toBe(
-      '问卷里有两份证件记录，模拟日期晚于各自最后一张证件的到期日（2028-01-31、2028-03-31）。',
+      '问卷里有两份证件记录，所选日期晚于各自最后一张证件的到期日（2028-01-31、2028-03-31）。',
     );
     // Both are renewed.
     expect(statuses(page.compared())).toEqual(['MET']);
@@ -614,6 +638,84 @@ test('the checkbox says why a renewed visa leaves the Hong Kong streams not met'
     '香港类别只认原来那份签证，续签后不再算，所以勾选后显示为未满足。';
   expect(hint(undefined)).toContain(why);
   expect(hint('AU-186-TRT')).not.toContain(why);
+});
+
+// The years are a check of their own in Japan, next to the status held when
+// filing. That one is to be confirmed again for another filing date.
+describe('Japan: a result date after the end of the status held', () => {
+  const date = '2029-03-01';
+  const status = japan.permanentResidence.evidence.status!;
+  const ending = (expiresOn?: string, answers = {}): JapanDraft => ({
+    ...japan,
+    permanentResidence: {
+      ...japan.permanentResidence,
+      evidence: {
+        ...japan.permanentResidence.evidence,
+        status: { ...status, expiresOn, ...answers },
+      },
+    },
+  });
+  const read = (result: CountryResult) =>
+    ['jp.pr.continuous-stay', 'jp.pr.lawful-filing-status'].map(
+      (id) => checks(result).find((check) => check.id === id)?.status,
+    );
+
+  test('the status is not lost there while it is taken as renewed, as with no end entered', () => {
+    const before = jp.run(japan, 'en');
+    expect(before.columns[0].pathways[0].timeEarliestDate).toBe(date);
+    expect(before.renewedCards).toEqual([{ to }]);
+    expect(read(before)).toEqual(['NOT_MET', 'MET']);
+    const { result } = compare(jp, japan, date);
+    expect(read(result)).toEqual(['MET', 'UNKNOWN']);
+    expect(result).toEqual(compare(jp, ending(), date).result);
+  });
+
+  test('it is lost there on the end entered, as before', () => {
+    expect(read(compare(jp, japan, date, false).result)).toEqual([
+      'MET',
+      'NOT_MET',
+    ]);
+  });
+
+  test('is the same on the result page the comparison links to', () => {
+    const { after, result } = compare(jp, japan, date);
+    expect(
+      readPageResult(jp, 'en', encodeDraft(jp, { ...after, completed: true }))
+        .result,
+    ).toEqual(result);
+  });
+
+  test('is what the state machine reads for the date, and it names the same end', () => {
+    const run = japanMachine.run(japan, 'en', simulationDate);
+    expect(run.columns[0].pathways[0].dates).toMatchObject([
+      { date, writeBack: true, blockedBy: [] },
+    ]);
+    expect(run.renewedCards).toEqual([{ to }]);
+  });
+
+  test('the checkbox shows on a later filing date, also for a renewal still pending', () => {
+    const page = open(jp, japan);
+    page.move(to);
+    expect(page.box()).toBeUndefined();
+    page.move(date);
+    expect(page.box()?.checked).toBe(true);
+    expect(page.text()).toBe(
+      '所选日期晚于问卷里最后一张证件的到期日（2028-01-31）。',
+    );
+    expect(read(page.compared())).toEqual(['MET', 'UNKNOWN']);
+    page.tick(false);
+    expect(read(page.compared())).toEqual(['MET', 'NOT_MET']);
+
+    // Ended before the original date, which is not asked about.
+    const pending = open(
+      jp,
+      ending('2026-11-30', { timelyRenewalPending: true }),
+    );
+    expect(pending.box()).toBeUndefined();
+    pending.move(date);
+    expect(pending.box()?.checked).toBe(true);
+    expect(read(pending.compared())).toEqual(['MET', 'UNKNOWN']);
+  });
 });
 
 test('a renewed Malaysian pass changes only the conditions on the pass', () => {

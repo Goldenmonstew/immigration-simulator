@@ -125,7 +125,7 @@ export function createJapanDraft(
 
 type Dates = Pick<JapanDraft, 'simulationDate' | 'applicationDate'>;
 type Ordinary = Extract<JpFullReentryRequest, { route: 'ordinary' }>;
-const requestedDay = (draft: Dates) =>
+export const requestedDay = (draft: Dates) =>
   draft.applicationDate ?? draft.simulationDate;
 
 export function changedJapanAnswer(previous: unknown, next: unknown) {

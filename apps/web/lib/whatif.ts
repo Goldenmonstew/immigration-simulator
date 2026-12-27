@@ -44,6 +44,8 @@ export interface CountryWhatIf<D, K> {
   focusControls: Record<string, string>;
   focusForRule: (id: string, pathwayId: string) => string | undefined;
   initial: (draft: D, target?: WhatIfTarget) => K;
+  // The date a draft is compared on, where it is not its simulation date.
+  dateOf?: (draft: D) => string;
   // `renewed`: cards whose date has passed on the compared date, to answer as
   // the questionnaire would once they were renewed on time.
   apply: (draft: D, knobs: K, renewed?: readonly RenewedCard[]) => D;

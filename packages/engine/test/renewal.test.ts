@@ -6,6 +6,7 @@ import {
   evaluateGreeceFull,
   evaluateIreland,
   evaluateIrelandFull,
+  evaluateJapanFull,
   evaluateMalaysiaFull,
   evaluatePortugal,
   evaluatePortugalFull,
@@ -18,6 +19,7 @@ import type {
   EsFullInput,
   GrFullRequest,
   IrelandFullRequest,
+  JpFullRequest,
   MyPassPeriod,
   PtFullRequest,
 } from '../src';
@@ -287,6 +289,36 @@ describe('renewedCards', () => {
         permissions: [{ kind: 'student', ...card }],
         ...registered('ict'),
       }),
+    ).toBeUndefined();
+  });
+
+  test('Japan', () => {
+    type Pr = NonNullable<JpFullRequest['permanentResidence']>;
+    const cards = (
+      status: NonNullable<Pr['evidence']>['status'],
+      route: Pr['routes'][number] = { route: 'teijusha', statusStart: from },
+    ) =>
+      evaluateJapanFull({
+        ...record,
+        stayStart: from,
+        permanentResidence: { routes: [route], evidence: { status } },
+      }).renewedCards;
+    const status = { kind: 'engineer' as const, expiresOn: to };
+    expect(cards(status)).toEqual([{ to }]);
+    expect(cards({ kind: 'engineer' })).toBeUndefined();
+    // Two months more while a renewal is pending (Act art. 20(6)).
+    const past = { ...status, expiresOn: '2026-11-30' };
+    expect(cards(past)).toEqual([{ to: '2026-11-30' }]);
+    expect(cards({ ...past, timelyRenewalPending: false })).toBeUndefined();
+    expect(cards({ ...status, expiresOn: '2026-10-23' })).toBeUndefined();
+    expect(cards({ ...status, valid: false })).toBeUndefined();
+    // Another thing than the date decides these.
+    expect(cards({ ...status, kind: 'temporary-visitor' })).toBeUndefined();
+    expect(cards({ ...status, kind: 'none', valid: true })).toBeUndefined();
+    // No status is asked of a permanent resident or a child born in Japan.
+    expect(cards({ ...status, kind: 'permanent' })).toBeUndefined();
+    expect(
+      cards(status, { route: 'child-birth', bornOn: '2026-12-10' }),
     ).toBeUndefined();
   });
 
