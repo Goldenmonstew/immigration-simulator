@@ -16,7 +16,6 @@ import {
   continuousRun,
   episodeOn,
   finalGrant,
-  isPlanned,
   currentResidence,
   permissionChanges,
   recordedEnd,
@@ -1668,7 +1667,7 @@ export function openGrants(
     (e) => appliedForBefore(timeline, e, cutoff) === undefined,
   );
   const planned = open.filter(
-    (e) => isPlanned(e) && !e.sponsorshipCertificateDate,
+    (e) => e.planned && !e.sponsorshipCertificateDate,
   );
   const undecided = open.filter((e) => !planned.includes(e));
   return {
@@ -2194,8 +2193,8 @@ export const clSwFiveYear = defineRule(
         )
       : planned &&
         L(
-          `${planned.restarted ? `离境超过上限，合格期要从 ${planned.from} 重新起算，其中` : '合格期内'} ${planned.start} 起的许可还没有开始，不算 ${cutoff} 前申请的`,
-          `${planned.restarted ? `absences over the limit restart the qualifying period on ${planned.from}, and the permission in it from` : 'the permission in the qualifying period from'} ${planned.start} has not started yet, so it is not treated as applied for before ${cutoff}`,
+          `${planned.restarted ? `离境超过上限，合格期要从 ${planned.from} 重新起算，其中` : '合格期内'} ${planned.start} 起的许可${planned.start > ctx.simulationDate ? '' : '，在问卷的模拟日期那天'}还没有开始，不算 ${cutoff} 前申请的`,
+          `${planned.restarted ? `absences over the limit restart the qualifying period on ${planned.from}, and the permission in it from` : 'the permission in the qualifying period from'} ${planned.start} ${planned.start > ctx.simulationDate ? 'has not started yet' : 'had not started on the simulation date of the questionnaire'}, so it is not treated as applied for before ${cutoff}`,
         );
     const late =
       applicationUnknown && missingCos

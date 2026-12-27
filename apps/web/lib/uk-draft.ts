@@ -203,6 +203,7 @@ const rowChecks: Record<string, (row: Row) => boolean> = {
     dateField(row.validFrom) &&
     dateField(row.validTo) &&
     optional(row.recordedTo, dateField) &&
+    optional(row.planned, (value) => value === true) &&
     optional(row.socCode, (v) => typeof v === 'string') &&
     optional(row.salary, amount) &&
     optional(row.retainedTier2Application, bool) &&

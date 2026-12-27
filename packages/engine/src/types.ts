@@ -208,6 +208,12 @@ export interface ImmigrationEpisode {
    * renewed (contracts §24). Never asked for; missing = `validTo` is that end.
    */
   recordedTo?: IsoDate;
+  /**
+   * Declared, but not started on the simulation date: `evaluate` notes it, and
+   * a comparison keeps it on the later dates it moves to (contracts §24).
+   * Never asked for.
+   */
+  planned?: true;
   /** Application evidence for a main Student grant, separate from settlement. */
   studentFunds?: UkStudentFundsAnswers;
   /** SOC 2020 code of the sponsored job, e.g. '6135' care worker. */

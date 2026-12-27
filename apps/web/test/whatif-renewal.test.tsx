@@ -1473,6 +1473,67 @@ describe('United Kingdom: a result date after the last permission', () => {
     expect(status('ES-TRANSITIONAL-CARE-WORKER')).toBe('NOT_MET');
   });
 
+  test('a permission still to start when the questions were answered is not taken as applied for years before, also once it has started', () => {
+    // Back from a long trip in the second one, which alone is in the five
+    // years then: applied for before 2025-05-12 it cannot have been.
+    const care = { socCode: '6136', salary: 38519 };
+    const carer = applicant(
+      person(
+        [
+          { ...worker('2024-03-16', '2027-01-14'), ...care },
+          { ...worker('2027-01-15', '2032-01-14'), ...care },
+        ],
+        { absences: [{ from: '2026-02-23', to: '2027-03-23' }] },
+      ),
+    );
+    const rules = (result: CountryResult) =>
+      result.columns
+        .flatMap(({ pathways }) => pathways[0].checks)
+        .filter(({ id }) => /FIVE-YEAR|TRANSITIONAL-CARE/.test(id));
+    const statuses = (result: CountryResult) =>
+      rules(result).map(({ status }) => status);
+    const onPage = uk.run(carer, 'en');
+    expect(statuses(onPage)).toEqual(['NOT_MET', 'NOT_MET']);
+    const page = open(uk, carer);
+    for (const date of ['2028-01-01', '2032-02-24']) {
+      page.move(date);
+      const result = page.compared();
+      expect(statuses(result), date).toEqual(['NOT_MET', 'NOT_MET']);
+      for (const { explanation } of rules(result))
+        expect(explanation).toContain(
+          'had not started on the simulation date of the questionnaire',
+        );
+    }
+    // Its link carries that, until another start is entered.
+    const linked = page.draft();
+    expect(readPageResult(uk, 'en', encodeDraft(uk, linked)).result).toEqual(
+      page.compared(),
+    );
+    expect(linked.timeline.episodes.map((e) => e.planned)).toEqual([
+      undefined,
+      true,
+    ]);
+    const edit = (patch: Partial<ImmigrationEpisode>) =>
+      draftReducer(linked, { type: 'episode', index: 1, patch }).timeline
+        .episodes[1].planned;
+    expect(edit({ salary: 39000 })).toBe(true);
+    expect(edit({ validFrom: '2025-01-15' })).toBeUndefined();
+    const decode = (planned: unknown) =>
+      uk.decodeDraft({
+        ...linked,
+        timeline: {
+          ...linked.timeline,
+          episodes: [{ ...linked.timeline.episodes[1], planned }],
+        },
+      });
+    expect(decode(true)).toBeDefined();
+    expect(decode('yes')).toBeUndefined();
+    // Answered on a day after its start, it is to be confirmed as before.
+    expect(
+      statuses(uk.run({ ...carer, simulationDate: '2028-01-01' }, 'en')),
+    ).toEqual(['UNKNOWN', 'UNKNOWN']);
+  });
+
   describe('a settlement application refused since HC 791 applies', () => {
     const question =
       '2027-01-27 当日或之后递交的 Skilled Worker 定居申请是否被拒过？';

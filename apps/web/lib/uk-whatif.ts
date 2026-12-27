@@ -201,12 +201,40 @@ function continuedPast(
   };
 }
 
+/**
+ * A Skilled Worker permission still to start when the questions were answered
+ * was not applied for years before that, also once it has started (SW
+ * 21.2(a)).
+ */
+const plannedAfter = (
+  date: string,
+  person: PersonTimeline,
+): PersonTimeline => ({
+  ...person,
+  episodes: person.episodes.map((episode) =>
+    episode.route === 'SKILLED_WORKER' && episode.validFrom > date
+      ? { ...episode, planned: true }
+      : episode,
+  ),
+});
+
 export function applyWhatIf(
-  stored: Draft,
+  entered: Draft,
   whatIf: WhatIf,
   renewed: readonly RenewedCard[] = [],
   principalSettles?: string,
 ): Draft {
+  const answeredOn = entered.simulationDate;
+  const stored =
+    whatIf.simulationDate > answeredOn
+      ? {
+          ...entered,
+          timeline: plannedAfter(answeredOn, entered.timeline),
+          ...(entered.principal && {
+            principal: plannedAfter(answeredOn, entered.principal),
+          }),
+        }
+      : entered;
   // The principal's permission is a record of its own.
   const draft = renewed.length
     ? {
@@ -261,9 +289,8 @@ export function applyWhatIf(
   const asked = refusalAskedOf(next, whatIf);
   if (!asked) return next;
   // Not asked before, on a later date none is assumed, as in projected dates.
-  const {
-    refused = whatIf.simulationDate > stored.simulationDate ? 'no' : 'unknown',
-  } = whatIf;
+  const { refused = whatIf.simulationDate > answeredOn ? 'no' : 'unknown' } =
+    whatIf;
   const person = next[asked]!;
   return {
     ...next,

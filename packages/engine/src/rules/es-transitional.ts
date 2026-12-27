@@ -123,6 +123,7 @@ function appliedBeforeCutoff(
     windowed,
     cos: cos !== undefined && cos >= cutoff ? cos : undefined,
     planned: planned.includes(earliest),
+    started: earliest.validFrom <= date,
     previous: episodeOn(timeline, addDays(earliest.validFrom, -1))?.validFrom,
     missingCos,
   };
@@ -213,6 +214,7 @@ function appliedFailure(
     earliest,
     cos,
     planned,
+    started,
     previous,
     answered,
   }: ReturnType<typeof appliedBeforeCutoff>,
@@ -236,8 +238,8 @@ function appliedFailure(
           )
         : planned
           ? L(
-              `${scope}自 ${start} 起，还没有开始，不算截止点 ${cutoff} 前申请的，${verdict}（SRC-814 SW 21.2(a)）。`,
-              `${scope} starts on ${start} and has not started yet, so it is not treated as applied for before the ${cutoff} cut-off; ${verdict} (SRC-814 SW 21.2(a)).`,
+              `${scope}自 ${start} 起，${started ? '在问卷的模拟日期那天' : ''}还没有开始，不算截止点 ${cutoff} 前申请的，${verdict}（SRC-814 SW 21.2(a)）。`,
+              `${scope} starts on ${start} and ${started ? 'had not started on the simulation date of the questionnaire' : 'has not started yet'}, so it is not treated as applied for before the ${cutoff} cut-off; ${verdict} (SRC-814 SW 21.2(a)).`,
             )
           : L(
               `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,

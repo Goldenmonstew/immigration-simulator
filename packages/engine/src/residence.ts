@@ -129,12 +129,6 @@ export function finalGrant(
 export const recordedEnd = ({ validTo, recordedTo }: ImmigrationEpisode) =>
   recordedTo && recordedTo < validTo ? recordedTo : validTo;
 
-/** What evaluate notes on a grant for the days ahead. */
-type NotedGrant = ImmigrationEpisode & { planned?: true };
-
-/** Declared, but not started on the simulation date (`notePlanned`). */
-export const isPlanned = (e: NotedGrant) => !!e.planned;
-
 /** `timeline` with the grants that start after `simulationDate` noted. */
 export function notePlanned(
   timeline: PersonTimeline,
@@ -142,7 +136,7 @@ export function notePlanned(
 ): PersonTimeline {
   return {
     ...timeline,
-    episodes: timeline.episodes.map((e): NotedGrant =>
+    episodes: timeline.episodes.map((e) =>
       e.validFrom > simulationDate ? { ...e, planned: true } : e,
     ),
   };

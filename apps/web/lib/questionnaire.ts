@@ -293,6 +293,7 @@ export function draftReducer(state: Draft, action: Action): Draft {
               ...(action.patch.validTo !== undefined && {
                 recordedTo: undefined,
               }),
+              ...(startChanged && { planned: undefined }),
               ...('socCode' in action.patch &&
                 action.patch.socCode !== episode.socCode && {
                   skilledWorkerRowE: undefined,
