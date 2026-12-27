@@ -608,8 +608,8 @@ export function currentResidence(
     // The residence is fixed at the expiry; the filing can wait for a
     // declared return to the UK (UKA 10.2(d)).
     const applied = checkLocation
-      ? nextKnownApplicationDate(timeline, application)
-      : application;
+      ? nextKnownApplicationDate(timeline, notBefore)
+      : notBefore;
     if (!applied) return undefined;
     const result = asOf(run, ancestryExpiry, applied);
     return result.completion <= ancestryExpiry ? result : undefined;

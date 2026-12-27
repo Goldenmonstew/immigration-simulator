@@ -801,7 +801,7 @@ export const currentLaw2027_01 = {
 | dependant | 主申请人时点成立的条件：主申请人现行法律栏的 `decidedBy` 含 |
 |---|---|
 | Skilled Worker 的伴侣、子女（`principalSkilledWorkerStart`） | `CL-SW-RESIDENCE-5Y`；HC 791 下按 10 年定居时为 `CL-SW-RESIDENCE-10Y`（§22） |
-| HK BN(O) 未满 18 岁的子女、adult dependant relative | `CL-HKBNO-RESIDENCE-5Y` |
+| HK BN(O) 未满 18 岁的子女、adult dependant relative | `CL-HKBNO-RESIDENCE-5Y`；任务 285 起，结论走其他路线时也有日期（§23） |
 | Global Talent 的伴侣、子女 | `CL-GT-RESIDENCE` |
 | 家庭 10 年路线的子女（主申请人为 `PARTNER_TEN_YEAR`） | `CL-FAMILY-RESIDENCE` |
 
@@ -1138,7 +1138,8 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 
 - **选哪条路线，另一条路线的提醒**：
   - 当前许可是 BN(O) 的人（主申请人和随行）：推算日期时，在可以递交那天英语或 Life in the UK 已知不够（`FAIL`）的候选，让位给没有已知不够的候选，再照旧按日期、年限取最早（`decide` 的 `yields`）。没填的（`UNKNOWN`）不算已知不够；都有已知不够的，照旧取最早。当天已满足、信息不足两种判定不变。
-  - BN(O) 等到 65 岁：在 BN(O) 最早可以递交那天英语或 Life in the UK 已知不够、以后满 65 岁就豁免的（EL 1.1(a)、KOL 1.1(a)），再加一个从 65 岁生日起递交的 BN(O) 候选，日期取两者中较晚的（2 月 29 日出生的，平年从 3 月 1 日算）。主申请人、伴侣、已满 18 岁的子女和 adult dependant relative 都适用。只加在评估日起一个长居年限（10 年）以内满 65 岁的人身上：长居的推算最远也只到那时，再远会给出几十年后的日期。Life in the UK 在问卷里只有已通过、豁免、没填，没有已知不够，所以实际由英语触发。其他路线没有这个候选。
+  - 等到 65 岁：当前许可是 BN(O) 的人，每条候选路线（BN(O)、长居、历史上的 UK Ancestry 许可）在自己最早可以递交那天英语或 Life in the UK 已知不够的，再加一个同一路线的候选，从 65 岁生日起往后找能递交的第一天（EL 1.1(a)、KOL 1.1(a)；2 月 29 日出生的，平年从 3 月 1 日算），再按上一条的规则一起选。只加在评估日起一个长居年限（10 年）以内满 65 岁的人身上：长居的推算最远也只到那时，再远会给出几十年后的日期（`exemptAgeFrom`）。Life in the UK 在问卷里只有已通过、豁免、没填，没有已知不够，所以实际由英语触发。其他路线的人没有这个候选。
+  - 随 BN(O) 主申请人定居的子女与 adult dependant relative：HK 57.3(a)、59.1(a) 要求主申请人同时按 BN(O) 路线获批，所以用主申请人 BN(O) 这条路线自己的日期（`principalDate`），主申请人的结论改走更早的长居时也一样，假设写明这一点以及主申请人先定居后本人再申请的可能（HK 57.3(b)、59.1(b)）。§16.2 里 HK BN(O) 一行以本条为准。
   - 其他路线的人：主结论、日期、状态都不变，只可能多出 `summary`。
   - `summary` 的写法（`otherRouteNote`），按顺序取第一种适用的：
     1. BN(O)：比所选的早、只差英语的路线，写"达到某级的话，按哪条路线、从哪天起就可以递交"，再写所选的为什么够（等级已够，或那时已满 65 岁；靠 15 年例外的不写，英语一项有说明）。有几条时，后面的只写要求更低的。

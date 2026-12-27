@@ -1,6 +1,7 @@
 import { ROUTE_GROUPS } from '@uk-immigration/policy-data';
 import { describe, expect, test } from 'vitest';
 import { adaptUkResult } from '../src/country-result';
+import { addDays, addMonths } from '../src/dates';
 import { evaluate } from '../src/evaluate';
 import type {
   ImmigrationEpisode,
@@ -671,6 +672,44 @@ describe('the route that English and Life in the UK already allow (contracts §2
     expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
   });
 
+  test.each([
+    ['PARENT', '2015-01-01', 'HK 57.3(a)'],
+    ['RELATIVE', '1970-01-01', 'HK 59.1(a)'],
+  ] as const)(
+    'a %s dependant keeps the principal’s BN(O) date when B2 lets the principal settle earlier on Long Residence',
+    (dependantOf, dateOfBirth, paragraph) => {
+      const dependant = (cefrLevel: 'B1' | 'B2') =>
+        assess('2026-12-27', {
+          timeline: person(
+            [
+              ep('HONG_KONG_BNO', '2023-02-01', '2032-12-31', {
+                role: 'DEPENDANT',
+                dependantOf,
+              }),
+            ],
+            { dateOfBirth },
+          ),
+          principal: person(studentFirst, { english: { cefrLevel } }),
+        }).law;
+      const notes = (law: ReturnType<typeof dependant>) =>
+        law.rule('CL-HKBNO-DEPENDANT')?.assumptions?.join() ?? '';
+      const [b1, b2] = [dependant('B1'), dependant('B2')];
+      for (const law of [b1, b2]) {
+        expect(law).toMatchObject({
+          outcome: 'LIKELY_NOT_ELIGIBLE',
+          pathwayYears: 5,
+          earliestDate: '2028-01-04',
+        });
+        expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+      }
+      expect(notes(b1)).not.toContain('按另一条路线');
+      expect(notes(b2)).toContain(
+        '主申请人按另一条路线（例如 Long Residence）可以更早定居',
+      );
+      expect(notes(b2)).toContain(paragraph);
+    },
+  );
+
   // Other routes keep their conclusion; only the sentence is new.
   const others: [string, Partial<PersonTimeline>, string, string][] = [
     [
@@ -816,6 +855,46 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
   });
 
+  test('every route can wait: Long Residence from the birthday, before BN(O) is complete', () => {
+    const episodes = [
+      ep('UK_ANCESTRY', '2019-10-21', '2023-07-20'),
+      ep('STUDENT', '2023-07-21', '2027-04-02'),
+      ep('HONG_KONG_BNO', '2026-08-08', '2031-08-07'),
+    ];
+    const on = (date: string) =>
+      assess(date, {
+        timeline: person(episodes, { dateOfBirth: '1966-03-01' }),
+      }).law;
+    const law = on('2026-12-24');
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2031-03-01',
+    });
+    expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+    expect(law.summary).toContain('按长居（10 年）2029-09-23 就可以递交');
+    expect(on('2031-02-28').outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(on('2031-03-01')).toMatchObject({
+      outcome: 'LIKELY_ELIGIBLE',
+      pathwayYears: 10,
+    });
+  });
+
+  test('so can five years completed on UK Ancestry before the switch (CR 1.1(d))', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('UK_ANCESTRY', '2020-05-31', '2025-05-31'),
+          ep('STUDENT', '2025-06-01', '2026-08-31'),
+          ep('HONG_KONG_BNO', '2026-09-01'),
+        ],
+        { ...a2, dateOfBirth: '1964-08-04' },
+      ),
+    });
+    expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2029-08-04' });
+    expect(law.decidedBy).toContain('CL-ANCESTRY-RESIDENCE-5Y');
+  });
+
   test('someone far from 65 gets no date decades away', () => {
     const at = (dateOfBirth: string) =>
       assess('2026-12-27', {
@@ -856,4 +935,95 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       /^达到 B2 的话，按长居（10 年）2027-05-04 就可以递交；达到 B1 的话，按 BN\(O\)（5 年）2027-12-04 就可以递交。/,
     );
   });
+});
+
+describe('the date given is the first day the engine itself says likely eligible', () => {
+  // Fixed Mulberry32 seeds: BN(O) holders, half of them turning 65 soon.
+  const CASES = 150;
+  function holder(seed: number) {
+    let state = seed;
+    const random = () => {
+      state = (state + 0x6d2b79f5) | 0;
+      let value = Math.imul(state ^ (state >>> 15), state | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+    const int = (min: number, max: number) =>
+      min + Math.floor(random() * (max - min + 1));
+    const pick = <T>(values: readonly T[]) => values[int(0, values.length - 1)];
+    const day = (offset: number) => addDays('2026-12-27', offset);
+    const earlier = ['STUDENT', 'SKILLED_WORKER', 'UK_ANCESTRY'] as const;
+    const one = (dependantOf?: ImmigrationEpisode['dependantOf']) => {
+      const bno = -int(30, 1500);
+      const before = bno - int(400, 2600);
+      const between = int(before + 60, bno - 60);
+      return person(
+        [
+          ep(pick(earlier), day(before), day(between - 1)),
+          ep(pick(earlier), day(between), day(bno - 1)),
+          ep('HONG_KONG_BNO', day(bno), day(int(200, 1500)), {
+            ...(dependantOf && { role: 'DEPENDANT', dependantOf }),
+          }),
+        ],
+        {
+          dateOfBirth: `${pick([int(1962, 1970), int(1971, 2000)])}-0${int(1, 9)}-1${int(0, 9)}`,
+          english: { cefrLevel: pick(['A2', 'B1', 'B1', 'B2'] as const) },
+          absences: Array.from({ length: int(0, 2) }, () => {
+            const from = int(-1500, 60);
+            return { from: day(from), to: day(from + int(5, 230)) };
+          }),
+        },
+      );
+    };
+    const dependantOf = pick([
+      undefined,
+      undefined,
+      'PARTNER',
+      'RELATIVE',
+    ] as const);
+    return { timeline: one(dependantOf), principal: one() };
+  }
+
+  test.each(Array.from({ length: CASES }, (_, seed) => seed))(
+    'seed %i',
+    (seed) => {
+      const request = holder(seed);
+      // A later day needs the last permission renewed, as the date assumes.
+      const on = (simulationDate: string) => {
+        const renewed = (timeline: PersonTimeline) => {
+          const last = timeline.episodes.at(-1)!;
+          return last.validTo < simulationDate
+            ? {
+                ...timeline,
+                episodes: [
+                  ...timeline.episodes.slice(0, -1),
+                  { ...last, validTo: addDays(simulationDate, 40) },
+                ],
+              }
+            : timeline;
+        };
+        return evaluate({
+          timeline: renewed(request.timeline),
+          principal: renewed(request.principal),
+          simulationDate,
+          ruleSetIds: ['current-law-2026-11'],
+        }).byRuleSet['current-law-2026-11']!;
+      };
+      const { outcome, earliestDate, rules } = on('2026-12-27');
+      if (outcome === 'LIKELY_ELIGIBLE') return;
+      // The result can also give a date and say that English falls short then.
+      const short = rules.some(
+        (rule) => rule.id === 'CL-ENGLISH' && rule.status === 'FAIL',
+      );
+      if (earliestDate && !short)
+        expect(on(earliestDate).outcome).toBe('LIKELY_ELIGIBLE');
+      const early: string[] = [];
+      for (let month = 1; month <= 120; month++) {
+        const date = addMonths('2026-12-01', month);
+        if (date >= (earliestDate ?? '2036-12-27')) break;
+        if (on(date).outcome === 'LIKELY_ELIGIBLE') early.push(date);
+      }
+      expect(early).toEqual([]);
+    },
+  );
 });

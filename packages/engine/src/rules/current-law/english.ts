@@ -43,14 +43,26 @@ export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
   );
 }
 
-/** The first day of the exemption for older applicants (EL 1.1(a), KOL 1.1(a)). */
-export function exemptAgeFrom(timeline: PersonTimeline): IsoDate {
+/**
+ * The first day of the exemption for older applicants (EL 1.1(a), KOL 1.1(a)).
+ * It can be decades away, so only within the time a Long Residence projection
+ * can look ahead: its full period from the simulation date (contracts §23).
+ */
+export function exemptAgeFrom({
+  timeline,
+  simulationDate,
+}: RuleContext): IsoDate | undefined {
   const birthday = addYears(
     timeline.dateOfBirth,
     cl.values.settlementExemptionAge.value,
   );
   // fullYears can reach the new age on 1 March for a leap-day birth.
-  return ageExempt(timeline, birthday) ? birthday : addDays(birthday, 1);
+  const from = ageExempt(timeline, birthday) ? birthday : addDays(birthday, 1);
+  const horizon = addYears(
+    simulationDate,
+    cl.values.longResidenceQualifyingYears.value,
+  );
+  return from <= horizon ? from : undefined;
 }
 
 export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';

@@ -21,7 +21,8 @@ import {
   minorOn,
   onHongKongBno,
 } from './shared';
-import { principalApplicationDate } from './skilled-worker';
+import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
+import { principalApplicationDate, principalSettlesBy } from './skilled-worker';
 import {
   DependantPathway,
   childFiling,
@@ -301,6 +302,32 @@ export const clHkbnoResidence5Y = defineRule(
   },
 );
 
+/**
+ * The day P can settle on this route, as HK 57.3(a) and HK 59.1(a) require.
+ * P's own result can rest on another route that comes first; the residence and
+ * the language requirements then give the day for this one (contracts §23).
+ */
+function principalDate(ctx: RuleContext): IsoDate | undefined {
+  const { timeline, result } = ctx.principal!;
+  const { simulationDate } = ctx;
+  const due = principalApplicationDate(ctx, 'CL-HKBNO-RESIDENCE-5Y');
+  if (due || !result.byRuleSet[RULE_SET]?.decidedBy) return due;
+  const own = { timeline, simulationDate };
+  const date = hongKongBnoResidence(own)?.applicationDate;
+  if (!date) return undefined;
+  const language = [settlementEnglish, settlementKol].map(
+    (requirement) => requirement(own, date).status,
+  );
+  if (language.includes('FAIL')) {
+    const from = exemptAgeFrom(own);
+    return from && hongKongBnoResidence(own, from)?.applicationDate;
+  }
+  // As in P's own result, a missing answer matters once the day has come.
+  return date > simulationDate || language.every((status) => status === 'PASS')
+    ? date
+    : undefined;
+}
+
 /** HK 57.1–57.3, HK 59.1: a child under 18 or an adult dependant relative. */
 export function hongKongBnoDependantPathway(
   ctx: RuleContext,
@@ -390,9 +417,7 @@ export function hongKongBnoDependantPathway(
   const onRoute =
     current?.route === 'HONG_KONG_BNO' &&
     (current.role === 'MAIN' || current.dependantOf === 'PARTNER');
-  const due = onRoute
-    ? principalApplicationDate(ctx, 'CL-HKBNO-RESIDENCE-5Y')
-    : undefined;
+  const due = onRoute ? principalDate(ctx) : undefined;
   if (!due) {
     return {
       years,
@@ -418,6 +443,16 @@ export function hongKongBnoDependantPathway(
     return { years, result: noJointApplication(L, assumptions) };
   }
   const { applicationDate } = joint;
+  if (!principalSettlesBy(ctx, 'CL-HKBNO-RESIDENCE-5Y')) {
+    const [together, after] =
+      kind === 'CHILD' ? ['57.3(a)', '57.3(b)'] : ['59.1(a)', '59.1(b)'];
+    assumptions.push(
+      L(
+        `主申请人按另一条路线（例如 Long Residence）可以更早定居。这里按其 BN(O) 路线的日期推算，因为一同申请时，主申请人须同时按 BN(O) 路线获批（HK ${together}）；主申请人先按另一条路线定居的，本人可在其定居后再申请（HK ${after}），可能更早。`,
+        `The principal applicant could settle earlier on another route, such as Long Residence. Their Hong Kong BN(O) date is used here, because applying together requires them to be granted settlement on that route at the same time (HK ${together}); if they settle on the other route first, this person can apply after that (HK ${after}), possibly earlier.`,
+      ),
+    );
+  }
   if (joint.principal.reliesOnSection3C) {
     const reference = joint.principal.referenceDate;
     assumptions.push(

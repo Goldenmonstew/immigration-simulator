@@ -998,32 +998,6 @@ function assessCurrentLaw(
       ? adultChildResidence(ctx)
       : undefined;
   const hkOwn = afterMajority ?? hongKongBnoResidence(ctx);
-  // Someone known to fall short on English or Life in the UK on their Hong
-  // Kong BN(O) date can wait for the exemption at 65 (EL 1.1(a), KOL 1.1(a)).
-  // It can be decades away, so look no further ahead than a Long Residence
-  // projection can: its full period from today (contracts §23).
-  const hkDate = (
-    hkKind === 'RELATIVE'
-      ? hkDependant
-      : hk || hkKind === 'OWN'
-        ? hkOwn
-        : undefined
-  )?.applicationDate;
-  const exemptFrom =
-    hkDate &&
-    [settlementEnglish, settlementKol].some(
-      (requirement) => requirement(ctx, hkDate).status === 'FAIL',
-    )
-      ? exemptAgeFrom(ctx.timeline)
-      : undefined;
-  const hkExempt =
-    exemptFrom &&
-    exemptFrom <=
-      addYears(ctx.simulationDate, cl.values.longResidenceQualifyingYears.value)
-      ? hkKind === 'RELATIVE'
-        ? hongKongBnoDependantPathway(ctx, exemptFrom)
-        : hongKongBnoResidence(ctx, exemptFrom)
-      : undefined;
   const gtDependant = globalTalentDependantPathway(ctx);
   const familyChild = familyChildPathway(ctx);
   // In scope as a partner or child only with the principal (CL-SCOPE).
@@ -1235,21 +1209,6 @@ function assessCurrentLaw(
           ]
         : [],
     ),
-    ...(hkExempt?.applicationDate
-      ? [
-          {
-            years: cl.values.hongKongBnoQualifyingYears.value,
-            start: hkExempt.start,
-            applicationDate: hkExempt.applicationDate,
-            rules: pick(
-              ...(hkKind === 'RELATIVE' ? ['CL-HKBNO-DEPENDANT'] : []),
-              'CL-ENGLISH',
-              'CL-KOL',
-            ),
-            residence: 'CL-HKBNO-RESIDENCE-5Y',
-          },
-        ]
-      : []),
     ...(gt
       ? [
           {
@@ -1431,6 +1390,36 @@ function assessCurrentLaw(
     }
     return rule;
   };
+  const onBno =
+    episodeOn(ctx.timeline, ctx.simulationDate)?.route === 'HONG_KONG_BNO';
+  // On Hong Kong BN(O), a route known to fall short on English or Life in the
+  // UK on its date can wait for the exemption at 65 (contracts §23).
+  if (onBno) {
+    const residenceFrom = ({ residence }: Candidate, from: IsoDate) =>
+      residence === 'CL-LR-RESIDENCE-10Y'
+        ? longResidence(ctx, true, true, from)
+        : residence === 'CL-ANCESTRY-RESIDENCE-5Y'
+          ? ukAncestryResidence(ctx, from)
+          : hkKind === 'RELATIVE'
+            ? hongKongBnoDependantPathway(ctx, from)
+            : hongKongBnoResidence(ctx, from);
+    for (const candidate of [...candidates]) {
+      const due = dueOf(candidate);
+      const short =
+        due &&
+        candidate.rules.some(
+          (rule) => languageAt(rule, candidate, due).status === 'FAIL',
+        );
+      const from = short ? exemptAgeFrom(ctx) : undefined;
+      const waiting = from ? residenceFrom(candidate, from) : undefined;
+      if (waiting?.applicationDate)
+        candidates.push({
+          ...candidate,
+          start: waiting.start,
+          applicationDate: waiting.applicationDate,
+        });
+    }
+  }
   // An issue with today's filing still allows a forecast on a known future day.
   const filingCandidates = location
     ? candidates.flatMap((candidate) => {
@@ -1483,7 +1472,6 @@ function assessCurrentLaw(
       )
     );
   };
-  const onBno = hk || hkKind !== undefined;
   const isLanguage = ({ id }: RuleOutcome) =>
     id === 'CL-ENGLISH' || id === 'CL-KOL';
   /** A dated candidate as `otherRouteNote` reads it. */
