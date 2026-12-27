@@ -1277,6 +1277,28 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(law(compare(uk, ancestry, date).result).earliestDate, date).toBe(
         '2029-02-01',
       );
+    // Back from a long trip in 2028, the ten years end more than 11 years
+    // after the date compared.
+    const away = applicant(
+      person(
+        [
+          {
+            ...grant('SKILLED_WORKER', from, '2027-02-02'),
+            socCode: '2134',
+            salary: 25000,
+          },
+        ],
+        { absences: [{ from: '2026-12-26', to: '2028-02-19' }] },
+      ),
+    );
+    for (const result of [
+      uk.run(away, 'en'),
+      compare(uk, away, '2027-02-03').result,
+    ])
+      expect(law(result)).toMatchObject({
+        earliestDate: '2038-01-22',
+        pathwayYears: 10,
+      });
   });
 
   test('the end entered still tells whether that permission covers a return', () => {
@@ -1312,7 +1334,7 @@ describe('United Kingdom: a result date after the last permission', () => {
       uk.run(after, 'en').renewedCards,
     );
     expect(again.timeline.episodes[0]).toMatchObject({
-      validTo: '2057-01-01',
+      validTo: '2066-01-01',
       recordedTo: '2027-09-20',
     });
   });
@@ -1325,8 +1347,8 @@ describe('United Kingdom: a result date after the last permission', () => {
         episode.recordedTo,
       ]);
     expect(ends(after)).toEqual([
-      ['2040-02-01', to],
-      ['2040-02-01', '2028-03-31'],
+      ['2049-02-01', to],
+      ['2049-02-01', '2028-03-31'],
     ]);
     const edit = (
       draft: Draft,
@@ -1340,7 +1362,7 @@ describe('United Kingdom: a result date after the last permission', () => {
     ]);
     // Any other answer leaves it.
     expect(ends(edit(after, { validFrom: '2024-04-01' }))[0]).toEqual([
-      '2040-02-01',
+      '2049-02-01',
       to,
     ]);
     const link = (recordedTo: unknown) =>
@@ -1540,7 +1562,7 @@ describe('United Kingdom: a result date after the last permission', () => {
     const { after } = compare(uk, main, '2028-08-01');
     const episode = ({ timeline }: Draft) => timeline.episodes[0];
     expect(episode(after)).toMatchObject({
-      validTo: '2039-08-01',
+      validTo: '2048-08-01',
       recordedTo: '2028-07-31',
     });
     const shown = (
@@ -1612,7 +1634,7 @@ describe('United Kingdom: a result date after the last permission', () => {
     const entered = episode(main);
     expect(type('2028-07-31')).toEqual(entered);
     expect(type('2028-08-15')).toMatchObject({
-      validTo: '2039-08-01',
+      validTo: '2048-08-01',
       recordedTo: '2028-07-31',
     });
     // Saved on a day the permission covers, the answers are those entered.

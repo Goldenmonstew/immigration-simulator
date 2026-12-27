@@ -314,7 +314,7 @@ interface SourceView {
 | 德国 | `permits`、`mobility.titles`（到期日取两处较早的） | 清空许可的 `to`，同一份文书的 `validTo` 改为 `null`（有效期覆盖评估日；在这里空着表示没有回答）。这张是蓝卡的，`mobility.blueCard.cardHeldAtDecision` 答了"是"的保留。填的月数也要随日期增加，见表下 |
 | 日本 | `permanentResidence.evidence.status.expiresOn` | 清空。`run` 核对日期时也这样看（第 10 节）：那天是否在日本、在留是否有效要重新确认，`jp.pr.lawful-filing-status` 是待确认，不是未满足 |
 | 马来西亚 | `passes` | 最后有效日必填，不能清空：另加一段同种类的准证，从到期次日起。网页把它的最后有效日写成新日期之后一年；这是假设，只表示那天准证仍有效 |
-| 英国 | `timeline.episodes`、`principal.episodes` 里开始日最晚的一段 | `validTo` 必填，不能清空：改到新日期之后 11 年，只表示那时许可仍在续接；原来的到期日填进 `recordedTo`。结果有 `principalSettles` 的，另填主申请人的 `takenAsSettledOn`（都见 `docs/contracts.md` 第 24 节） |
+| 英国 | `timeline.episodes`、`principal.episodes` 里开始日最晚的一段 | `validTo` 必填，不能清空：改到新日期之后 20 年，只表示那时许可仍在续接；原来的到期日填进 `recordedTo`。结果有 `principalSettles` 的，另填主申请人的 `takenAsSettledOn`（都见 `docs/contracts.md` 第 24 节） |
 | 澳大利亚 | `visas`（只有 457、482） | 清空 `to`。与香港类别一起评估时，`hongKongPrimaryVisaTerms` 改为"否"：香港类别只算原来那份签证，续签的不算（第 9.5 节）。结果里的 `AU-HK-primary-visa` 会因此未满足，要向用户说明是这个原因 |
 
 德国改了日期，以下几处不论勾不勾都要改，不改就与结果页推算的日期对不上：

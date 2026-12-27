@@ -128,7 +128,8 @@ export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
 /**
  * The last permission continued without a gap past `date`, as projected filings
  * take it. Its end is an assumption: every permission has one here, and this
- * one lies past any filing the current rules can be projected to from then.
+ * one lies past any filing the current rules can be projected to from then,
+ * even where the ten years restart after a later trip.
  * As there, the end entered is kept for rules on the grant itself (SW 21.2(a)).
  */
 function continuedPast(
@@ -146,7 +147,7 @@ function continuedPast(
   )?.episode;
   const end = addYears(
     date,
-    currentLaw2026_11.values.longResidenceQualifyingYears.value + 1,
+    currentLaw2026_11.values.longResidenceQualifyingYears.value * 2,
   );
   return {
     ...person,
