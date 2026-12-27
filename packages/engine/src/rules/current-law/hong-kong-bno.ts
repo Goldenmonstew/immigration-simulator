@@ -464,16 +464,28 @@ export function hongKongBnoDependantPathway(
         from,
       ),
   );
+  const adult = cl.values.settlementMinorAge.value;
+  const [together, after] =
+    kind === 'CHILD' ? ['57.3(a)', '57.3(b)'] : ['59.1(a)', '59.1(b)'];
+  const otherRouteFirst = !principalSettlesBy(ctx, 'CL-HKBNO-RESIDENCE-5Y');
   if (
     !joint?.applicationDate ||
     (kind === 'CHILD' && !minorOn(timeline, joint.applicationDate))
   ) {
-    return { years, result: noJointApplication(L, assumptions) };
+    const result = noJointApplication(L, assumptions);
+    // P can still settle on the other route while the child is under 18.
+    const from =
+      otherRouteFirst && principal.result.byRuleSet[RULE_SET]?.earliestDate;
+    if (kind === 'CHILD' && from && minorOn(timeline, from)) {
+      result.explanation += L(
+        `主申请人 ${from} 起可以按另一条路线（例如 Long Residence）申请定居；获批以后，子女只要还没满 ${adult} 岁，就可以申请（HK ${after}）。`,
+        ` The principal applicant can apply for settlement on another route, such as Long Residence, from ${from}; once they are settled, the child can apply while still under ${adult} (HK ${after}).`,
+      );
+    }
+    return { years, result };
   }
   const { applicationDate } = joint;
-  if (!principalSettlesBy(ctx, 'CL-HKBNO-RESIDENCE-5Y')) {
-    const [together, after] =
-      kind === 'CHILD' ? ['57.3(a)', '57.3(b)'] : ['59.1(a)', '59.1(b)'];
+  if (otherRouteFirst) {
     assumptions.push(
       L(
         `主申请人按另一条路线（例如 Long Residence）可以更早定居。这里按其 BN(O) 路线的日期推算，因为一同申请时，主申请人须同时按 BN(O) 路线获批（HK ${together}）；主申请人先按另一条路线定居的，本人可在其定居后再申请（HK ${after}），可能更早。`,

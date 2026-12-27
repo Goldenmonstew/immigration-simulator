@@ -880,6 +880,68 @@ describe('the route that English and Life in the UK already allow (contracts §2
     },
   );
 
+  test('a child who turns 18 between the parent’s two dates can still follow the earlier one (HK 57.3(b))', () => {
+    // The parent: Long Residence from 2027-08-04 with B2, BN(O) from
+    // 2028-01-04.
+    const child = (
+      dateOfBirth: string,
+      cefrLevel: 'B1' | 'B2' = 'B2',
+      locale: 'zh-CN' | 'en' = 'zh-CN',
+    ) => {
+      const { law } = assess('2026-12-27', {
+        timeline: person(
+          [
+            ep('HONG_KONG_BNO', '2023-02-01', '2032-12-31', {
+              role: 'DEPENDANT',
+              dependantOf: 'PARENT',
+            }),
+          ],
+          { dateOfBirth },
+        ),
+        principal: person(studentFirst, { english: { cefrLevel } }),
+        locale,
+      });
+      // Their own five years, as an adult.
+      expect(law).toMatchObject({ earliestDate: '2028-01-04' });
+      expect(law.rule('CL-HKBNO-DEPENDANT')?.status).toBe('FAIL');
+      return law.rule('CL-HKBNO-DEPENDANT')!.explanation;
+    };
+    expect(child('2009-10-01')).toBe(
+      '按已申报的许可和行程，无法给出双方都满足条件的同一天申请日。主申请人 2027-08-04 起可以按另一条路线（例如 Long Residence）申请定居；获批以后，子女只要还没满 18 岁，就可以申请（HK 57.3(b)）。',
+    );
+    expect(child('2009-10-01', 'B2', 'en')).toContain(
+      'from 2027-08-04; once they are settled, the child can apply while still under 18 (HK 57.3(b)).',
+    );
+    // 18 on that day, or a parent whose only date is on BN(O).
+    for (const text of [child('2009-08-04'), child('2009-10-01', 'B1')])
+      expect(text).not.toContain('另一条路线');
+    expect(child('2009-08-05')).toContain('另一条路线');
+  });
+
+  test('nor is there another route when the child is abroad on the parent’s BN(O) date', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('HONG_KONG_BNO', '2022-03-01', '2032-12-31', {
+            role: 'DEPENDANT',
+            dependantOf: 'PARENT',
+          }),
+        ],
+        {
+          // 18 before the return.
+          dateOfBirth: '2009-05-01',
+          absences: [{ from: '2027-01-15', to: '2027-05-10' }],
+        },
+      ),
+      principal: person([ep('HONG_KONG_BNO', '2022-03-01')]),
+    });
+    expect(law.rule('CL-HKBNO-DEPENDANT')).toMatchObject({
+      status: 'FAIL',
+      explanation:
+        '按已申报的许可和行程，无法给出双方都满足条件的同一天申请日。',
+    });
+  });
+
   // Other routes keep their conclusion; only the sentence is new.
   const others: [string, Partial<PersonTimeline>, string, string][] = [
     [
