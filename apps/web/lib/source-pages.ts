@@ -6,7 +6,7 @@ export const sourcePages: Record<
 > = {
   'SRC-007': [
     [
-      /\bAPP SW/,
+      /\bAPP S(?:W|CU)/,
       'https://assets.publishing.service.gov.uk/media/69a9a1f58fd807b03bbe92e5/E03553349_-_HC_1691_-_Immigration_Rules_Changes__Web_Accessible_.pdf',
     ],
     [
@@ -1849,4 +1849,26 @@ export const sourcePages: Record<
     ],
   ],
   'SRC-858': [[undefined, 'https://certidao.aima.gov.pt/']],
+  'SRC-862': [
+    [
+      /^52594\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-12-14/52594',
+    ],
+    [
+      /^50352\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-12-07/50352',
+    ],
+  ],
+  'SRC-863': [
+    [
+      /^50506\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-12-07/50506',
+    ],
+  ],
+  'SRC-864': [
+    [
+      /^42557\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-11-11/42557',
+    ],
+  ],
 };

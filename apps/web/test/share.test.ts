@@ -445,6 +445,47 @@ test('sharing accepts optional protection fields on both timelines without chang
   expect(draft.version).toBe(1);
 });
 
+test('sharing rejects earnings that no questionnaire could hold', () => {
+  const draft = skilledWorkerDraft();
+  const year = { taxYear: '2025-26', earnings: 20000 };
+  const decoded = (row: object, principal: boolean, completed = true) => {
+    const incomeYears = [row] as PersonTimeline['incomeYears'];
+    const value = {
+      ...draft,
+      completed,
+      ...(principal
+        ? { principal: { ...draft.timeline, incomeYears } }
+        : { timeline: { ...draft.timeline, incomeYears } }),
+    };
+    return [
+      ukModule.decodeDraft(value),
+      decodeDraft(Buffer.from(JSON.stringify(value)).toString('base64url')),
+    ].map((read) => read !== undefined);
+  };
+  for (const principal of [false, true]) {
+    for (const row of [year, { ...year, partnerEarnings: 0 }])
+      for (const accepted of [row, { taxYear: '2027-28', assumed: row }])
+        expect(decoded(accepted, principal)).toEqual([true, true]);
+    for (const bad of [
+      { taxYear: '2025' },
+      { taxYear: '2025-27' },
+      { taxYear: '2025-2026' },
+      { taxYear: ['2025-26'] },
+      { earnings: -1 },
+      { partnerEarnings: -1 },
+    ]) {
+      const row = { ...year, ...bad };
+      for (const rejected of [row, { taxYear: '2027-28', assumed: row }])
+        expect(decoded(rejected, principal), JSON.stringify(rejected)).toEqual([
+          false,
+          false,
+        ]);
+    }
+  }
+  // Typed and not yet corrected, a negative amount does not lose the answers.
+  expect(decoded({ ...year, earnings: -1 }, false, false)[0]).toBe(true);
+});
+
 test('sharing rejects malformed new protection fields at the input boundary', () => {
   const draft = createDraft();
   for (const patch of [
@@ -846,6 +887,8 @@ test('family maintenance shares dated confirmations and reuses them only for the
   }
 
   const applicationDate = answers.applicationDate;
+  // Both yes or no answers go with the link, whatever decides the result.
+  const confirmed = { evidence: true, accommodation: true };
   const cases: {
     edit: Partial<NonNullable<Draft['timeline']['familyMaintenance']>>;
     timeline?: Partial<PersonTimeline>;
@@ -854,7 +897,7 @@ test('family maintenance shares dated confirmations and reuses them only for the
   }[] = [
     {
       edit: { accommodation: false, weeklyHousing: undefined },
-      shared: { applicationDate, accommodation: false },
+      shared: { applicationDate, evidence: true, accommodation: false },
     },
     {
       edit: { evidence: false, accommodation: false, decisionDate: undefined },
@@ -862,11 +905,33 @@ test('family maintenance shares dated confirmations and reuses them only for the
     },
     {
       edit: { decisionDate: undefined },
-      shared: { applicationDate },
+      shared: { applicationDate, ...confirmed },
     },
     {
       edit: { decisionDate: '2026-09-30' },
-      shared: { applicationDate, decisionDate: '2026-09-30' },
+      shared: { applicationDate, decisionDate: '2026-09-30', ...confirmed },
+      status: 'UNKNOWN',
+    },
+    {
+      // No Income Support rate is registered for that day (PD-620).
+      edit: { decisionDate: '2029-02-15' },
+      shared: { applicationDate, decisionDate: '2029-02-15', ...confirmed },
+      status: 'UNKNOWN',
+    },
+    {
+      edit: { weeklyNetIncome: undefined },
+      shared: {
+        applicationDate,
+        decisionDate: answers.decisionDate,
+        adultCoupleWithOnlyChildDependants: true,
+        dependentChildren: 0,
+        premiumsConfirmed: true,
+        premiumCounts: { carer: 0 },
+        weeklyHousing: 0,
+        weeklyCouncilTax: 0,
+        cashSavings: 0,
+        ...confirmed,
+      },
       status: 'UNKNOWN',
     },
     { edit: { applicationDate: undefined } },
@@ -879,6 +944,7 @@ test('family maintenance shares dated confirmations and reuses them only for the
         applicationDate,
         decisionDate: answers.decisionDate,
         adultCoupleWithOnlyChildDependants: false,
+        ...confirmed,
       },
     },
     {
@@ -894,22 +960,23 @@ test('family maintenance shares dated confirmations and reuses them only for the
         decisionDate: answers.decisionDate,
         adultCoupleWithOnlyChildDependants: true,
         premiumCounts: { severeDisabilityLower: 1, severeDisabilityHigher: 1 },
+        ...confirmed,
       },
     },
     {
       edit: { accommodation: false },
       timeline: { incomeYears: [{ taxYear: '2025-26', earnings: 40000 }] },
-      shared: { applicationDate, accommodation: false },
+      shared: { applicationDate, evidence: true, accommodation: false },
     },
     {
       edit: { evidence: false },
       timeline: { cashSavings: 50000 },
-      shared: { applicationDate, accommodation: true },
+      shared: { applicationDate, evidence: false, accommodation: true },
     },
     {
       edit: { accommodation: undefined },
       timeline: { cashSavings: 50000 },
-      shared: { applicationDate },
+      shared: { applicationDate, evidence: true },
       status: 'UNKNOWN',
     },
   ];
@@ -1072,6 +1139,8 @@ test.each(['en', 'zh-CN'] as const)(
       adultCoupleWithOnlyChildDependants: true,
       dependentChildren: 1,
       premiumCounts: { family: 2, disabledChild: 2 },
+      evidence: true,
+      accommodation: true,
     });
     expect(checked).toMatchObject({
       status: 'UNKNOWN',
@@ -1114,6 +1183,8 @@ const maintenanceAsked = {
   applicationDate: maintenanceAnswers.applicationDate,
   decisionDate: maintenanceAnswers.decisionDate,
   adultCoupleWithOnlyChildDependants: true,
+  evidence: true,
+  accommodation: true,
 };
 
 // review194-1: SRC-811 Sch. 2 para. 14ZA(1) counts the carer premium for the
@@ -1259,6 +1330,7 @@ test.each(['en', 'zh-CN'] as const)(
     expect(premiumErrors({ ...draft, step: 5 })).toEqual({});
     const checked = expectMaintenanceReadBack(draft, locale, {
       applicationDate: '2026-10-01',
+      evidence: true,
       accommodation: true,
     });
     expect(checked.status).toBe('PASS');
@@ -1290,6 +1362,7 @@ test.each(['en', 'zh-CN'] as const)(
     expect(premiumErrors({ ...draft, step: 5 })).toEqual({});
     const met = expectMaintenanceReadBack(draft, locale, {
       applicationDate: maintenanceAnswers.applicationDate,
+      evidence: true,
       accommodation: true,
     });
     expect(met.status).toBe('PASS');

@@ -58,6 +58,11 @@ export interface CountryResult {
    * record of them that ends with one (cardToRenew).
    */
   renewedCards?: RenewedCard[];
+  /**
+   * UK partners: the first day the principal can settle before them, where
+   * the current-law date rests on that (SW 39.1(b)).
+   */
+  principalSettles?: IsoDate;
 }
 
 const ukCheckStatus = {

@@ -9,10 +9,10 @@ import {
   fullYearsEn,
   taxYearsBefore,
 } from '../../dates';
+import { incomeOf } from '../../income';
 import {
   continuousRun,
   countedGracePeriod,
-  episodeOn,
   currentResidence,
   nextPermissionFiling,
   replaceSuperseded,
@@ -44,6 +44,7 @@ import {
   onFamilyPartner,
   onFamilyPartnerFiveYear,
   onFamilyPartnerTenYear,
+  principalFamilyPermission,
 } from './shared';
 import { familyMaintenance } from './family-maintenance';
 import { principalApplicationDate } from './skilled-worker';
@@ -444,7 +445,7 @@ function familyOrdinaryFinances(timeline: PersonTimeline, date: IsoDate) {
   const limits = familyIncomeThreshold({ timeline });
   const base = cl.values.familyPartnerSavingsBase.value;
   const [taxYear] = taxYearsBefore(date, 1);
-  const income = timeline.incomeYears.find((row) => row.taxYear === taxYear);
+  const income = incomeOf(timeline, taxYear);
   const total =
     income &&
     (income.earnings !== undefined || income.partnerEarnings !== undefined)
@@ -504,7 +505,13 @@ function familyFinancialChecks(
   const applicationDate = timeline.familyMaintenance?.applicationDate;
   const accommodationAnswers =
     applies && ordinary.ordinaryBasis && applicationDate
-      ? { applicationDate, accommodation: confirmed?.accommodation }
+      ? {
+          applicationDate,
+          // Not read here, but an answer about this application, as in
+          // familyMaintenance.
+          evidence: confirmed?.evidence,
+          accommodation: confirmed?.accommodation,
+        }
       : undefined;
   return { ordinary, maintenance, accommodationAnswers };
 }
@@ -695,46 +702,6 @@ export const clFamilyFinancial = defineRule(
     };
   },
 );
-
-/**
- * The Appendix FM permission the principal settles from: their current one,
- * or the last one before settling on that route.
- */
-function principalFamilyPermission(
-  ctx: RuleContext,
-): ImmigrationEpisode['familyPermission'] | 'NOT_ON_ROUTE' {
-  const p = ctx.principal!.timeline;
-  const settled = settledBy(p, ctx.simulationDate);
-  if (!settled) {
-    const current = episodeOn(p, ctx.simulationDate);
-    return current?.route === 'FAMILY_PARTNER_OR_PARENT' &&
-      current.role === 'MAIN'
-      ? current.familyPermission
-      : 'NOT_ON_ROUTE';
-  }
-  if (settled.route !== 'FAMILY_PARTNER_OR_PARENT') return 'NOT_ON_ROUTE';
-  return p.episodes
-    .filter(
-      (e) =>
-        e.route === 'FAMILY_PARTNER_OR_PARENT' &&
-        e.role === 'MAIN' &&
-        e.validFrom <= settled.date,
-    )
-    .sort((a, b) => (a.validFrom < b.validFrom ? -1 : 1))
-    .at(-1)?.familyPermission;
-}
-
-/**
- * The child of a 5-year route partner, who settles under Part 8 para 298
- * (last sentence of D-LTRC.1.1, contracts §16.5). Needs the principal.
- */
-export function onFiveYearFamilyChild(ctx: RuleContext): boolean {
-  return (
-    ctx.principal !== undefined &&
-    onFamilyChild(ctx.timeline, ctx.simulationDate) &&
-    principalFamilyPermission(ctx) === 'PARTNER_FIVE_YEAR'
-  );
-}
 
 const lastFamilyPermissionAssumption = (L: Lang) =>
   L(

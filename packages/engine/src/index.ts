@@ -15,6 +15,7 @@ export type {
   SourceRef,
 } from '@uk-immigration/policy-data';
 export { evaluate, RULE_SETS } from './evaluate';
+export { incomeOf } from './income';
 export {
   activeUkStudentFunds,
   evaluateUkStudentFunds,
@@ -22,6 +23,7 @@ export {
   usesUkStudentFunds,
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
+export { bnoCriminalityText } from './rules/es-requirements';
 export { withRuleSet } from './rule';
 export {
   conflictingSevereDisabilityPremiums,

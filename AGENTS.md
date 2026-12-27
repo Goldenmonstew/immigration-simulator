@@ -6,6 +6,8 @@
 
 2026-12-04 起（用户决定）：暂停使用 Codex，只用 Claude Opus 与 agy。实现与修复由 Claude Opus 子 agent 负责，代码只读审核与页面设计评审由 agy 的 Gemini 模型进行。恢复使用 Codex 前，下文给 Codex 的分工暂不适用。
 
+2026-12-27 起（用户决定）：代码只读审核恢复由 Codex gpt-6.2-sol 进行，下文给 Codex 的审核分工重新适用。实现与修复仍由 Claude Opus 子 agent 负责，暂不使用 agy。
+
 main 受分支保护：所有改动走 PR。CI 的 `check` 与 `e2e` 通过、审核意见处理完后才合并；合并后自动走预发、冒烟、正式发布。
 
 ## 角色与边界

@@ -132,9 +132,11 @@ test('no reform column without a permanent residence route', () => {
 
 test('the current-law-only evaluation keeps the current policy check date and full column', () => {
   const req = request(prEvidence);
+  const full = evaluateJapanFull(req);
   expect(evaluateJapanFull(req, undefined, { currentLawOnly: true })).toEqual({
+    ...full,
     policyAsOf: japanFull2026_11.asOf,
-    columns: [evaluateJapanFull(req).columns[0]],
+    columns: [full.columns[0]],
   });
 });
 

@@ -30,6 +30,7 @@ import {
   germanySteps,
   germanyStepErrors,
   isRecord,
+  laterPermitReviews,
   needsGermanyFirstEntry,
   readEarlierAnswers,
   selectedSettlementDetailRoutes,
@@ -245,14 +246,10 @@ const structural: Record<string, (request: DeFullRequest) => boolean> = {
 };
 
 // The barriers on a date: the route assessed again with that simulation
-// date. The documents are reviewed as on the simulation date, so a permit
-// that takes effect later and has no review of its own is to be confirmed
-// on the date: it is reviewed with only its kind and start, and its own end
-// date still applies. A review without a start that matches no permit held
-// on the simulation date is the later permit's own, and an empty list of
-// reviews means no document is held: neither gets a placeholder. The date
-// takes the last permit as renewed on time, so neither its own end date nor
-// the one in its review applies.
+// date. A permit that takes effect later and has no review of its own is
+// reviewed with only its kind and start (laterPermitReviews), and its own end
+// date still applies. The date takes the last permit as renewed on time, so
+// neither its own end date nor the one in its review applies.
 function blockersOn(request: DeFullRequest, route: DeFullRoute, date: string) {
   const listed = blockers[route] ?? [];
   const renewed = germanyPermitToRenew(request);
@@ -264,31 +261,16 @@ function blockersOn(request: DeFullRequest, route: DeFullRoute, date: string) {
   const permits = (request.permits ?? []).map((permit) =>
     isRenewed(permit) ? { ...permit, to: undefined, validTo: null } : permit,
   );
-  const reviewedLater = (kind: string) =>
-    titles?.some((title) => title.kind === kind && !title.from) &&
-    !permits.some(
-      (permit) =>
-        permit.kind === kind &&
-        permit.from <= request.simulationDate &&
-        !titles.some(
-          (title) => title.kind === kind && title.from === permit.from,
-        ),
-    );
-  const unreviewed = permits
-    .filter(
-      ({ kind, from }) =>
-        from > request.simulationDate &&
-        !titles?.some((title) => title.kind === kind && title.from === from) &&
-        !reviewedLater(kind),
-    )
-    .map(({ kind, from }) => ({ kind, from }));
   const onDate: DeFullRequest = {
     ...request,
     simulationDate: date,
     routes: [route],
     permits,
     ...(titles?.length && {
-      mobility: { ...request.mobility, titles: [...titles, ...unreviewed] },
+      mobility: {
+        ...request.mobility,
+        titles: [...titles, ...laterPermitReviews(request)],
+      },
     }),
   };
   const [pathway] = evaluateGermanyFull(onDate).columns[0].pathways;

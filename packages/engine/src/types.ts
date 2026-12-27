@@ -8,6 +8,7 @@ import type {
   SourceRef,
   ukStudentFunds,
 } from '@uk-immigration/policy-data';
+import type { RenewedCard } from './pilot';
 
 /** YYYY-MM-DD */
 export type IsoDate = string;
@@ -57,6 +58,13 @@ export interface PersonTimeline {
    * (SW 39.1(b)). Missing = not settled.
    */
   settled?: { date: IsoDate; route: Route };
+  /**
+   * Principal timelines only: a comparison takes the principal as settled as
+   * a Skilled Worker on this day, as the partner's projected date does
+   * (`principalSettles`, contracts §24). Never asked for; read under current
+   * law only.
+   */
+  takenAsSettledOn?: IsoDate;
   /** Explicit application as the child of an already settled Skilled Worker. */
   skilledWorkerSettledChild?: boolean;
   /** Evidence for SW 39.1(b)(ii) and Appendix Children. */
@@ -136,6 +144,8 @@ export interface SkilledWorkerChildBirth {
 export interface SkilledWorkerFiveYear extends SkilledWorkerFiveYearFiling {
   /** SW 19.2(e)(i): refused settlement as a Skilled Worker on an application made on or after 2027-01-27. */
   refused?: boolean;
+  /** `refused` false is what a comparison assumes, not an answer (contracts §24). */
+  refusedAssumed?: true;
   /** The SW 21.2(a) and row A answers for other filing dates, by date. */
   filings?: SkilledWorkerFiveYearFiling[];
 }
@@ -145,7 +155,12 @@ export interface SkilledWorkerFiveYearFiling {
   date: IsoDate;
   /** SW 21.2(a): the 5-year period includes permission granted on an application made before 2025-05-12. */
   appliedBefore?: boolean;
-  /** SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the sponsor in the 12 months ending on `date`. */
+  /**
+   * SW 23A.3 row A, SW 23A.5–23A.7: earnings of at least £25,000 from the
+   * sponsor in the 12 months ending on `date` or, if self-employed, in the
+   * last full financial year before it, after any adjustment for unpaid
+   * absence or reduced pay (SW 23A.7).
+   */
   careEarnings?: boolean;
 }
 
@@ -195,6 +210,17 @@ export interface ImmigrationEpisode {
   role: 'MAIN' | 'DEPENDANT';
   validFrom: IsoDate;
   validTo: IsoDate;
+  /**
+   * The end on the grant itself, once `validTo` runs on because it is taken as
+   * renewed (contracts §24). Never asked for; missing = `validTo` is that end.
+   */
+  recordedTo?: IsoDate;
+  /**
+   * Declared, but not started on the simulation date: `evaluate` notes it, and
+   * a comparison keeps it on the later dates it moves to (contracts §24).
+   * Never asked for.
+   */
+  planned?: true;
   /** Application evidence for a main Student grant, separate from settlement. */
   studentFunds?: UkStudentFundsAnswers;
   /** SOC 2020 code of the sponsored job, e.g. '6135' care worker. */
@@ -304,6 +330,12 @@ export interface IncomeYear {
   earnings?: number;
   /** GBP, for the household threshold. Missing = no partner income relied on. */
   partnerEarnings?: number;
+  /**
+   * The year a comparison takes this one as the same as, where an amount is
+   * missing: the last one asked about, as projected dates do (contracts §24).
+   * Not an answer, and never asked for.
+   */
+  assumed?: Omit<IncomeYear, 'assumed'>;
 }
 
 export interface BenefitEpisode {
@@ -410,6 +442,11 @@ export interface RuleMeta {
 export interface RuleContext {
   timeline: PersonTimeline;
   simulationDate: IsoDate;
+  /**
+   * Only where a result looks ahead to `simulationDate` (contracts §23): the
+   * date it was asked for. Everything seen from there is projected (§24).
+   */
+  projectedFrom?: IsoDate;
   /** Dependants only: the principal's timeline and result on the same date. */
   principal?: { timeline: PersonTimeline; result: SimulationResult };
   /** From SimulationRequest.locale. Missing = 'zh-CN'. */
@@ -477,6 +514,11 @@ export interface SettlementAssessment {
    * order (contracts §16.1). Present exactly when `pathwayYears` is.
    */
   decidedBy?: RuleId[];
+  /**
+   * Current law only: what the reader should see next to the conclusion
+   * (contracts §23). Absent when there is nothing to add.
+   */
+  summary?: string;
   /** Every rule that ran, in order, with explanation and sources. */
   rules: RuleOutcome[];
   assumptions: string[];
@@ -491,6 +533,16 @@ export interface SimulationResult {
   /** Only evaluated rule sets have entries. */
   byRuleSet: Partial<Record<LegacyRuleSetId, SettlementAssessment>> &
     Record<Exclude<RuleSetId, LegacyRuleSetId>, SettlementAssessment>;
+  /**
+   * The final permissions that projected filings take as continued without a
+   * gap, each by its last day: the applicant's and the principal's.
+   */
+  renewedCards?: RenewedCard[];
+  /**
+   * UK partners: the first day the principal can settle before them, where
+   * the current-law date rests on that (SW 39.1(b)).
+   */
+  principalSettles?: IsoDate;
   shortCircuit?: {
     /**
      * PROTECTION: a dependant on a protection route (Chapter 7 does not

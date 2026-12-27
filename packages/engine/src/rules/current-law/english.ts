@@ -1,11 +1,18 @@
 import {
   currentLaw2026_11 as cl,
-  settlementEnglishNationalities,
+  earnedSettlement2026_11 as es,
 } from '@uk-immigration/policy-data';
-import { addYears, fullYears } from '../../dates';
+import { addDays, addYears, fullYears } from '../../dates';
 import { continuousRun, episodeOn } from '../../residence';
 import { defineRule, textFor } from '../../rule';
-import { meetsCefr } from '../es-requirements';
+import type { CefrLevel } from '@uk-immigration/policy-data';
+import {
+  CEFR_ORDER,
+  meetsCefr,
+  nationalityMeetsEnglish,
+  nationalityProofAssumption,
+} from '../es-requirements';
+import { monthIn } from '../es-residence';
 import type {
   ImmigrationEpisode,
   IsoDate,
@@ -16,9 +23,11 @@ import type {
 import {
   RULE_SET,
   globalTalentDependant,
+  nationalityEnglishSource,
   onFamilyChild,
   onFamilyPartnerFiveYear,
   onFamilyPartnerTenYear,
+  onFiveYearFamilyChild,
   onGlobalTalent,
   onInnovatorFounder,
   onPrivateLife,
@@ -29,7 +38,6 @@ import {
   onUkAncestry,
   usesSkilledWorkerChildBirth,
 } from './shared';
-import { onFiveYearFamilyChild } from './family';
 
 /** Exempt from the settlement English requirement by age on `date` (EL 1.1). */
 export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
@@ -40,12 +48,56 @@ export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
   );
 }
 
-type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
-type Verdict = Omit<RuleResult, 'sources'>;
+/**
+ * `date` if within the time a Long Residence projection can look ahead, its
+ * full period from the simulation date, or by `until`: an exemption can be
+ * decades away (contracts §23).
+ */
+const inSight = (
+  date: IsoDate,
+  simulationDate: IsoDate,
+  until: IsoDate = '',
+) =>
+  date <=
+    addYears(simulationDate, cl.values.longResidenceQualifyingYears.value) ||
+  date <= until
+    ? date
+    : undefined;
 
-function nationalityMeetsEnglish(timeline: PersonTimeline): boolean {
-  return settlementEnglishNationalities.includes(timeline.nationality);
+/** The first day of the exemption for older applicants (EL 1.1(a), KOL 1.1(a)). */
+export function exemptAgeFrom(
+  { timeline, simulationDate }: RuleContext,
+  until?: IsoDate,
+): IsoDate | undefined {
+  const birthday = addYears(
+    timeline.dateOfBirth,
+    cl.values.settlementExemptionAge.value,
+  );
+  // fullYears can reach the new age on 1 March for a leap-day birth.
+  return inSight(
+    ageExempt(timeline, birthday) ? birthday : addDays(birthday, 1),
+    simulationDate,
+    until,
+  );
 }
+
+/** The first day the 15-year exception can apply to a partner or child on Hong Kong BN(O) (EL 1.1(d)). */
+export const fifteenYearsFrom = (
+  { timeline, simulationDate }: RuleContext,
+  until?: IsoDate,
+) =>
+  inSight(
+    addYears(
+      continuousRun(timeline, simulationDate, () => true).episodes[0].validFrom,
+      cl.values.settlementEnglishExceptionYears.value,
+    ),
+    simulationDate,
+    until,
+  );
+
+export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
+type Verdict = Omit<RuleResult, 'sources'> &
+  Partial<Pick<RuleResult, 'sources'>>;
 
 /** EL 1.1(d), KOL 1.1(d), or for Appendix KoLL cases, KoLL 3.2/4.14. */
 function fifteenYearException(
@@ -125,6 +177,35 @@ function fifteenYearException(
   };
 }
 
+/**
+ * A Hong Kong BN(O) filing from the month in which the Home Office expects B2
+ * (PD-728), by someone not known to have B2 or an exemption. The rules have
+ * not changed, so B1 still decides and this only says what is expected.
+ */
+export function bnoB2Reminder(
+  ctx: RuleContext,
+  applicationDate: IsoDate,
+): string | undefined {
+  const { timeline } = ctx;
+  const { english } = timeline;
+  const b2 = es.values.settlementEnglishLevel.value;
+  const fromMonth = es.values.hongKongBnoEnglishB2FromMonth.value;
+  if (
+    applicationDate < fromMonth ||
+    ageExempt(timeline, applicationDate) ||
+    nationalityMeetsEnglish(timeline) ||
+    (english && ('exempt' in english || meetsCefr(english.cefrLevel, b2)))
+  )
+    return undefined;
+  const L = textFor(ctx);
+  const from = monthIn(L, fromMonth);
+  const b1 = cl.values.hongKongBnoSettlementEnglish.value;
+  return L(
+    `内政部预计 ${from}起 BN(O) 定居要 ${b2} 英语，已持签证的人也一样；真改了，${b1} 就不够。`,
+    `The Home Office expects BN(O) settlement to need ${b2} English from ${from}, including for people who already hold the visa; once the rules change, ${b1} will not be enough.`,
+  );
+}
+
 export const clEnglish = defineRule(
   {
     id: 'CL-ENGLISH',
@@ -152,7 +233,7 @@ export const clEnglish = defineRule(
       { srcId: 'SRC-014', locator: 'EL 1.1, EL 4.1' },
       { srcId: 'SRC-025', locator: 'KoLL 3.2, 4.8–4.10, 4.14' },
     ],
-    pendingDetails: ['PD-072'],
+    pendingDetails: ['PD-072', 'PD-728'],
   },
   settlementEnglish,
 );
@@ -310,32 +391,37 @@ export function settlementEnglish(
   }
   const english = timeline.english;
   if (nationalityMeetsEnglish(timeline)) {
-    const koll =
-      !override && (familyFive || (familyChild && onFiveYearFamilyChild(ctx)));
-    const source = koll ? 'KoLL 2.2(a)(i), 4.8–4.10' : 'EL 4.1';
+    const source = override ? 'EL 4.1' : nationalityEnglishSource(ctx).locator;
     return {
       status: 'PASS',
       explanation: L(
         `申报的国籍 ${timeline.nationality} 可满足英语要求（${source}）。`,
         `The declared nationality ${timeline.nationality} satisfies the English requirement (${source}).`,
       ),
-      assumptions: [
-        L(
-          '假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。',
-          'Assumes a valid passport, travel document or other proof of nationality accepted under the rules can be provided.',
-        ),
-      ],
+      assumptions: [nationalityProofAssumption(L)],
     };
   }
   const exception = fifteenYearException(ctx, applicationDate, override);
+  const reminder =
+    hk && !override ? bnoB2Reminder(ctx, applicationDate) : undefined;
+  const reminderText = reminder ? L(reminder, ` ${reminder}`) : '';
+  // Only results with the reminder cite it: `meta.sources` go to every route.
+  const reminderSources = reminder && {
+    sources: [
+      ...clEnglish.meta.sources,
+      { srcId: 'SRC-862', locator: '52172, Answer ¶1–2' },
+    ],
+  };
   if (!english) {
     if (exception) return exception;
     return {
       status: 'UNKNOWN',
-      explanation: L(
-        `未填写英语水平；定居要求 CEFR ${required}${basis}。`,
-        `English level not provided; settlement requires CEFR ${required}${basis}.`,
-      ),
+      explanation:
+        L(
+          `未填写英语水平；定居要求 CEFR ${required}${basis}。`,
+          `English level not provided; settlement requires CEFR ${required}${basis}.`,
+        ) + reminderText,
+      ...reminderSources,
     };
   }
   if ('exempt' in english) {
@@ -356,18 +442,38 @@ export function settlementEnglish(
   return meetsCefr(english.cefrLevel, required)
     ? {
         status: 'PASS',
-        explanation: L(
-          `英语 ${english.cefrLevel}，达到定居要求的 ${required}${basis}。`,
-          `English at ${english.cefrLevel}, which meets the ${required} required for settlement${basis}.`,
-        ),
+        explanation:
+          L(
+            `英语 ${english.cefrLevel}，达到定居要求的 ${required}${basis}。`,
+            `English at ${english.cefrLevel}, which meets the ${required} required for settlement${basis}.`,
+          ) + reminderText,
+        ...reminderSources,
       }
     : (exception ?? {
         status: 'FAIL',
-        explanation: L(
-          `英语 ${english.cefrLevel}，低于定居要求的 ${required}${basis || (required === b2.cefrLevel ? `（${b2.applicationsFrom} 起的申请）` : '')}。`,
-          `English at ${english.cefrLevel}, below the ${required} required for settlement${basis || (required === b2.cefrLevel ? ` (applications from ${b2.applicationsFrom})` : '')}.`,
-        ),
+        explanation:
+          L(
+            `英语 ${english.cefrLevel}，低于定居要求的 ${required}${basis || (required === b2.cefrLevel ? `（${b2.applicationsFrom} 起的申请）` : '')}。`,
+            `English at ${english.cefrLevel}, below the ${required} required for settlement${basis || (required === b2.cefrLevel ? ` (applications from ${b2.applicationsFrom})` : '')}.`,
+          ) + reminderText,
+        ...reminderSources,
       });
+}
+
+/** The level settlement needs on `applicationDate`; undefined if none does. */
+export function englishNeeded(
+  ctx: RuleContext,
+  applicationDate: IsoDate,
+  override?: SettlementLanguageRoute,
+): CefrLevel | undefined {
+  const needed = CEFR_ORDER.find((cefrLevel) => {
+    const timeline = { ...ctx.timeline, english: { cefrLevel } };
+    return (
+      settlementEnglish({ ...ctx, timeline }, applicationDate, override)
+        .status === 'PASS'
+    );
+  });
+  return needed === CEFR_ORDER[0] ? undefined : needed;
 }
 
 export const clKol = defineRule(

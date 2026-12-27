@@ -2,7 +2,11 @@
 
 import Link from 'next/link';
 import { Fragment, useEffect, useRef, useState } from 'react';
-import type { CountryPathway, CountryResult } from '@uk-immigration/engine';
+import type {
+  CountryPathway,
+  CountryResult,
+  RenewedCard,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -338,27 +342,52 @@ function WhatIfLab<D extends CountryDraft, K>({
     control?.focus({ preventScroll: true });
   }, [controls, target]);
   const [renewed, setRenewed] = useState(true);
+  const [settledFirst, setSettledFirst] = useState(true);
   const renewedNote = controls.renewedNote?.(draft);
-  const asEntered = controls.apply(draft, knobs);
-  const date = asEntered.simulationDate;
-  // The cards the result page would take as renewed on time with the other
-  // changes made: without its trips, a golden visa can be renewed again.
-  const others = { ...knobs, simulationDate: draft.simulationDate };
-  const unmoved = controls.apply(draft, others);
-  const { renewedCards = [] } =
-    (date > draft.simulationDate &&
-      // With the date alone moved, that is the result already shown.
-      JSON.stringify(others) !== JSON.stringify(controls.initial(draft)) &&
-      !Object.keys(controls.validate(unmoved, others)).length &&
-      readPageResult(country, locale, unmoved, 'preview').result) ||
-    before;
-  // Those whose date has passed on the compared date. Past `until` the result
-  // page does not take them so either.
-  const passed = renewedCards.filter(
-    ({ to, until }) => to < date && (!until || date <= until),
+  const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
+  const start = controls.initial(draft);
+  const [first, date] = [start, knobs].map((values) =>
+    String(values[dateKnob]),
   );
-  const afterDraft =
-    renewed && passed.length ? controls.apply(draft, knobs, passed) : asEntered;
+  // The cards whose date has passed on a later date, of those the result page
+  // would take as renewed on time with the other changes made: without its
+  // trips, a golden visa can be renewed again. Past `until` it is not either.
+  let passed: RenewedCard[] = [];
+  let settles: string | undefined;
+  if (date > first) {
+    const others = { ...knobs, [dateKnob]: first };
+    const unmoved = controls.apply(draft, others);
+    const result =
+      // With the date alone moved, that is the result already shown.
+      (JSON.stringify(others) !== JSON.stringify(start) &&
+        !Object.keys(controls.validate(unmoved, others)).length &&
+        readPageResult(country, locale, unmoved, 'preview').result) ||
+      before;
+    passed = (result.renewedCards ?? []).filter(
+      ({ to, until }) => to < date && (!until || date <= until),
+    );
+    const day = result.principalSettles;
+    if (day && day <= date) settles = day;
+  }
+  // The answers for that day can rule it out: then it changes nothing under
+  // current law, the first column, and there is no box for it.
+  const assessed = (day?: string) =>
+    JSON.stringify(
+      readPageResult(
+        country,
+        locale,
+        controls.apply(draft, knobs, passed, day),
+        'preview',
+      ).result?.columns[0],
+    );
+  const settling = settles && assessed(settles);
+  const ruledOut = !!settling && settling === assessed();
+  const afterDraft = controls.apply(
+    draft,
+    knobs,
+    renewed ? passed : [],
+    settledFirst ? settles : undefined,
+  );
   const errors = controls.validate(afterDraft, knobs);
   const compared = Object.keys(errors).length
     ? undefined
@@ -402,7 +431,7 @@ function WhatIfLab<D extends CountryDraft, K>({
                 {t(
                   passed.length > 1
                     ? 'whatif.cardDatesPassed'
-                    : 'whatif.cardDatePassed',
+                    : (controls.cardDatePassed ?? 'whatif.cardDatePassed'),
                 ).replace('{date}', passed.map(({ to }) => to).join(p.list))}
               </p>
               <label className={styles.checkbox}>
@@ -422,6 +451,30 @@ function WhatIfLab<D extends CountryDraft, K>({
               </div>
             </div>
           )}
+          {settles && !ruledOut && (
+            <div className={styles.renewal}>
+              <p id="whatif-settled-first">{t('whatif.principalFirst')}</p>
+              <label className={styles.checkbox}>
+                <input
+                  id="whatif-settled"
+                  type="checkbox"
+                  checked={settledFirst}
+                  aria-describedby="whatif-settled-first whatif-settled-hint"
+                  onChange={(event) => setSettledFirst(event.target.checked)}
+                />
+                {t('whatif.principalSettled')}
+              </label>
+              <div id="whatif-settled-hint" className={styles.hint}>
+                <p>
+                  {t('whatif.principalSettledTicked').replace(
+                    '{date}',
+                    settles,
+                  )}
+                </p>
+                <p>{t('whatif.principalSettledUnticked')}</p>
+              </div>
+            </div>
+          )}
           <div className={site.actions}>
             <button
               type="button"
@@ -429,6 +482,7 @@ function WhatIfLab<D extends CountryDraft, K>({
               onClick={() => {
                 setKnobs(() => controls.initial(draft));
                 setRenewed(true);
+                setSettledFirst(true);
               }}
             >
               {t('whatif.reset')}

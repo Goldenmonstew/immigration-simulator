@@ -69,9 +69,19 @@ export function BasicStep({ form }: { form: FormKit }) {
       </Field>
       {editingPrincipal && (
         <>
-          <Field id="principal-settled" label={t('principal.settled')}>
+          <Field
+            id="principal-settled"
+            label={t('principal.settled')}
+            hint={
+              timeline.takenAsSettledOn &&
+              t('principal.takenAsSettled').replace(
+                '{date}',
+                timeline.takenAsSettledOn,
+              )
+            }
+          >
             <select
-              id="principal-settled"
+              {...fieldProps('principal-settled', !!timeline.takenAsSettledOn)}
               value={timeline.settled ? 'yes' : 'no'}
               onChange={(event) =>
                 update({

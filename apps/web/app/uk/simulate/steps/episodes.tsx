@@ -89,6 +89,12 @@ export function EpisodesStep({ form }: { form: FormKit }) {
               t('episodes.to'),
               episode.validTo,
               (validTo) => updateEpisode(index, { validTo }),
+              false,
+              episode.recordedTo &&
+                t('episodes.takenAsRenewed').replaceAll(
+                  '{date}',
+                  episode.recordedTo,
+                ),
             )}
             <Field
               id={`${prefix}-role`}

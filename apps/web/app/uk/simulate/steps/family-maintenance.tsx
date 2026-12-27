@@ -15,7 +15,7 @@ import {
 import type { TranslationKey } from '../../../../i18n';
 import { Field } from '../../../simulate/field';
 import styles from '../../../simulate/form.module.css';
-import type { FormKit } from '../form-kit';
+import type { QuestionKit } from '../question-kit';
 
 const amounts = [
   'weeklyNetIncome',
@@ -29,7 +29,7 @@ export function FamilyMaintenanceFields({
   review = false,
   principal,
 }: {
-  form: FormKit;
+  form: QuestionKit;
   review?: boolean;
   principal?: PersonTimeline;
 }) {

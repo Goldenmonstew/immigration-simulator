@@ -1,13 +1,24 @@
 import {
+  currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
   PARAMETERS,
   RULE_SET_IDS,
 } from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
-import { assess } from './aggregate';
-import { withAskedFiveYear } from './rules/current-law/skilled-worker';
-import { adultIllegalEntry } from './rules/es-requirements';
-import { episodeOn, replaceSuperseded } from './residence';
+import { assess, bnoFilingDate } from './aggregate';
+import {
+  skilledWorkerPartnerResidence,
+  withAskedFiveYear,
+} from './rules/current-law/skilled-worker';
+import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
+import { renewedCards } from './pilot';
+import {
+  episodeOn,
+  finalGrant,
+  notePlanned,
+  replaceSuperseded,
+  settledBy,
+} from './residence';
 import {
   esCurrentGroup,
   esRouteOn,
@@ -16,12 +27,14 @@ import {
 } from './rules/es-residence';
 import { textFor } from './rule';
 import { RULES } from './rules';
+import { LR_EXCLUDED } from './rules/current-law/long-residence';
 import {
   hasSettledSkilledWorkerPartner,
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
 import type {
+  PersonTimeline,
   RuleContext,
   RuleSet,
   RuleSetRegistry,
@@ -57,6 +70,15 @@ function shortCircuitOf(ctx: RuleContext): ShortCircuit | undefined {
   const { timeline, simulationDate } = ctx;
   const L = textFor(ctx);
   if (timeline.criminalRecord.length > 0) {
+    if (esRouteOn(timeline, simulationDate) === 'HONG_KONG_BNO') {
+      return {
+        reason: 'CRIMINALITY',
+        message: L(
+          `申报了犯罪记录。${bnoCriminalityText(L)}新要求生效前，现行规则按 Part Suitability 的具体情形判断。请咨询受监管的移民顾问。`,
+          `A criminal record has been declared. ${bnoCriminalityText(L)} Before the new requirement takes effect, the outcome depends on the circumstances under Part Suitability of the current rules. Please seek advice from a regulated immigration adviser.`,
+        ),
+      };
+    }
     return {
       reason: 'CRIMINALITY',
       message: L(
@@ -128,13 +150,10 @@ export function evaluate(
     request.ruleSetIds ?? (Object.keys(registry.ruleSets) as RuleSetId[]);
   const { simulationDate, locale } = request;
   // Only the HC 791 answers the questionnaire asks on the simulation date.
-  const timeline = withAskedFiveYear(
-    replaceSuperseded(request.timeline),
-    simulationDate,
-  );
-  const principal =
-    request.principal &&
-    withAskedFiveYear(replaceSuperseded(request.principal), simulationDate);
+  const asked = (person: PersonTimeline) =>
+    withAskedFiveYear(replaceSuperseded(person), simulationDate);
+  const timeline = notePlanned(asked(request.timeline), simulationDate);
+  const principal = request.principal && asked(request.principal);
   const ctx: RuleContext = {
     timeline,
     simulationDate,
@@ -145,7 +164,7 @@ export function evaluate(
       (episodeOn(timeline, simulationDate)?.role === 'DEPENDANT' ||
         selectsSkilledWorkerSettledChild(timeline, simulationDate)) && {
         principal: {
-          timeline: principal,
+          timeline: notePlanned(principal, simulationDate),
           result: evaluate(
             {
               timeline: principal,
@@ -196,18 +215,25 @@ export function evaluate(
                 `Principal applicant: ${fromPrincipal.message}`,
               ),
     });
+  // Protection dependants and outside-framework routes only stop the Earned
+  // Settlement (announced) columns; current law is still assessed.
+  const lawStopped =
+    (!assessDependantIndependently || !!ownRisk) &&
+    (shortCircuit?.reason === 'CRIMINALITY' ||
+      shortCircuit?.reason === 'IMMIGRATION_BREACH');
+  // Hong Kong BN(O) settles under current law, so the announced column judges
+  // English on the day that column has for it, also when another route comes
+  // first there (contracts §23).
+  const filingDate =
+    !lawStopped &&
+    episodeOn(timeline, simulationDate)?.route === 'HONG_KONG_BNO'
+      ? bnoFilingDate(RULES['current-law-2026-11'], ctx)
+      : undefined;
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   for (const id of ids) {
     const { kind } = registry.ruleSets[id];
-    // Protection dependants and outside-framework routes only stop the Earned
-    // Settlement (announced) columns; current law is still assessed.
-    const stopped =
-      shortCircuit &&
-      (kind === 'ANNOUNCED' ||
-        ((!assessDependantIndependently || ownRisk) &&
-          (shortCircuit.reason === 'CRIMINALITY' ||
-            shortCircuit.reason === 'IMMIGRATION_BREACH')));
-    const assessment = assess(kind, registry.rules[id], ctx);
+    const stopped = kind === 'ANNOUNCED' ? shortCircuit : lawStopped;
+    const assessment = assess(kind, registry.rules[id], ctx, filingDate);
     if (stopped) {
       delete assessment.pathwayYears;
       delete assessment.earliestDate;
@@ -215,15 +241,35 @@ export function evaluate(
       delete assessment.publicFundsReassessmentDate;
       delete assessment.shorterPathwaysNotUsed;
       delete assessment.decidedBy;
+      delete assessment.summary;
       assessment.outcome = 'REQUIRES_REGULATED_REVIEW';
     }
     byRuleSet[id] = assessment;
   }
+  // A partner's date can rest on the principal settling first (SW 39.1(b)).
+  const principalSettles =
+    ctx.principal &&
+    byRuleSet[cl.ruleSetId]?.decidedBy?.includes('CL-SW-PARTNER-5Y')
+      ? skilledWorkerPartnerResidence(ctx)?.settlesOn
+      : undefined;
+  // A projected filing after the final permission takes it as renewed
+  // (timelineAtFiling), unless it is on a route no period counts.
+  const continued = [timeline, ctx.principal?.timeline].map((person) => {
+    const last =
+      person && !settledBy(person, simulationDate) && finalGrant(person);
+    return last &&
+      last.validTo >= simulationDate &&
+      !LR_EXCLUDED.includes(last.route)
+      ? { to: last.validTo }
+      : undefined;
+  });
   return {
     // Synthetic rule sets in tests have no parameter file; with no file at
     // all, every parameter file counts (contracts §16.4).
     policyAsOf: latestAsOf(ids) ?? latestAsOf(RULE_SET_IDS)!,
     byRuleSet,
+    ...renewedCards(continued),
+    ...(principalSettles && { principalSettles }),
     ...(shortCircuit && { shortCircuit }),
   };
 }

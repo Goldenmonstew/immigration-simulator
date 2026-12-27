@@ -5,7 +5,7 @@ import * as engine from '@uk-immigration/engine';
 import SimulatePage from '../app/uk/simulate/page';
 import { useFormKit, type FormKit } from '../app/uk/simulate/form-kit';
 import { BenefitsStep } from '../app/uk/simulate/steps/benefits';
-import { DateStep } from '../app/uk/simulate/steps/date';
+import { DatedFields, DateStep } from '../app/uk/simulate/steps/date';
 import { FamilyMaintenanceFields } from '../app/uk/simulate/steps/family-maintenance';
 import { IncomeStep } from '../app/uk/simulate/steps/income';
 import { RelationshipsStep } from '../app/uk/simulate/steps/relationships';
@@ -797,6 +797,7 @@ test.each<{
       const collect = (node: React.ReactNode): React.ReactNode =>
         React.Children.map(node, (item) => {
           if (!React.isValidElement<Control>(item)) return item;
+          if (item.type === DatedFields) return collect(DatedFields({ form }));
           if (item.type === FamilyMaintenanceFields) {
             reviewState.mockReturnValueOnce([
               reviewedOn,
@@ -981,7 +982,9 @@ test.each<{
         const shared = decodeDraft(encodeDraft(completed))!;
         expect(shared.timeline.familyMaintenance).toEqual({
           applicationDate: filingDate,
-          ...(ordinaryReview === 'unusedDecision' && { accommodation: true }),
+          ...(ordinaryReview === 'unusedDecision'
+            ? { accommodation: true }
+            : { evidence: true }),
         });
         expect(validateStep(shared)).toEqual({});
         for (const locale of ['en', 'zh-CN'] as const) {

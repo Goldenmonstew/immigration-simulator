@@ -19,7 +19,11 @@ import {
 
 // LR 11.1(a): permission on any route counts except these. Short-term Student
 // (English language) is not a separate route here.
-const LR_EXCLUDED: Route[] = ['VISIT', 'SEASONAL_WORKER', 'UKRAINE_SCHEME'];
+export const LR_EXCLUDED: Route[] = [
+  'VISIT',
+  'SEASONAL_WORKER',
+  'UKRAINE_SCHEME',
+];
 
 /**
  * LR 11.3–11.4: from 12 months on the current route, unless the current
@@ -52,8 +56,8 @@ export function longResidence(
   ctx: RuleContext,
   checkLocation = true,
   currentRoute = true,
+  notBefore = ctx.simulationDate,
 ): CurrentResidence | undefined {
-  // notBefore defaults to the simulation date; only a later date replaces it.
   const routeFrom = currentRoute ? currentRouteFrom(ctx)?.from : undefined;
   return currentResidence(
     ctx.timeline,
@@ -63,8 +67,7 @@ export function longResidence(
     {
       longResidence: true,
       checkLocation,
-      ...(routeFrom &&
-        routeFrom > ctx.simulationDate && { notBefore: routeFrom }),
+      notBefore: routeFrom && routeFrom > notBefore ? routeFrom : notBefore,
     },
   );
 }

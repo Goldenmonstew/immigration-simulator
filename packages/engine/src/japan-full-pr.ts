@@ -399,6 +399,21 @@ export function japanPrStatusValid(
   );
 }
 
+/**
+ * The end of the status held, or perhaps still held while a renewal is
+ * pending, on the filing date: projected dates take it as renewed on time.
+ * None for the kinds that japanPrStatusValid decides without it.
+ */
+export const japanStatusToRenew = (
+  status: JpPrStatusEvidence | undefined,
+  date: IsoDate,
+) =>
+  status?.kind !== 'none' &&
+  status?.kind !== 'temporary-visitor' &&
+  japanPrStatusValid(status, date) !== false
+    ? status?.expiresOn
+    : undefined;
+
 function longestPeriod(status: JpPrStatusEvidence | undefined, date: IsoDate) {
   if (!status) return undefined;
   if (notYetCreated(status, date)) return false;

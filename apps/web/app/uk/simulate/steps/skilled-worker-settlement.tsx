@@ -17,13 +17,13 @@ import {
   skilledWorkerSettlementQuestions,
 } from '../../../../lib/questionnaire';
 import { Field } from '../../../simulate/field';
-import type { FormKit } from '../form-kit';
+import type { QuestionKit } from '../question-kit';
 
 const answerValue = (value: boolean | undefined) =>
   value === undefined ? '' : value ? 'yes' : 'no';
 
 function yesNo(
-  form: FormKit,
+  form: QuestionKit,
   id: string,
   label: TranslationKey,
   value: boolean | undefined,
@@ -60,7 +60,7 @@ const otherParents = [
   'NONE',
 ] as const;
 
-export function SkilledWorkerChildBirthFields({ form }: { form: FormKit }) {
+export function SkilledWorkerChildBirthFields({ form }: { form: QuestionKit }) {
   const { draft, update, t, fieldProps } = form;
   const { timeline, principal, simulationDate } = draft;
   const fields = skilledWorkerChildBirthFields(
@@ -180,9 +180,12 @@ function tidyFiveYear(answers: SkilledWorkerFiveYear) {
 export function SkilledWorkerFiveYearFields({
   form,
   principal,
+  compared,
 }: {
-  form: FormKit;
+  form: QuestionKit;
   principal?: PersonTimeline;
+  /** In a comparison, which asks about a refusal itself. */
+  compared?: boolean;
 }) {
   const { t, active, dispatch } = form;
   const timeline = principal ?? active.timeline;
@@ -191,7 +194,8 @@ export function SkilledWorkerFiveYearFields({
     active.simulationDate,
     principal ? form.draft.principalScreening : active.screening,
   );
-  if (!fields) return null;
+  if (!fields || (compared && !fields.appliedBefore && !fields.careEarnings))
+    return null;
   // The first filing the engine checks, which can follow the simulation
   // date when a later grant is needed (review221-1 problem 3).
   const { date } = fields;
@@ -207,20 +211,31 @@ export function SkilledWorkerFiveYearFields({
   // kept per filing date, whichever simulation date they were given on
   // (review221-7).
   const setRefused = (refused: boolean | undefined) =>
-    save({ date, ...stored, refused });
+    save({ date, ...stored, refused, refusedAssumed: undefined });
   const setOn =
     (on: string) => (change: Partial<SkilledWorkerFiveYearFiling>) =>
       save(withFiling(stored, on, change));
   const prefix = `${principal ? 'principal-' : ''}sw-five-year`;
+  const months = cl.values.skilledWorkerCareEarningsMonths.value;
+  const earnings = cl.values.skilledWorkerCareEarnings.value;
+  // The example of an adjustment under SW 23A.7(a): away for a month less than
+  // the most it covers.
+  const absenceLimit = cl.values.skilledWorkerCareAbsenceMonths.value;
+  const absent = absenceLimit - 1;
+  const worked = months - absent;
   const values = {
     from: cl.values.skilledWorkerEarnedSettlementFrom.value,
     cutoff: cl.values.skilledWorkerTransitionalApplicationsBefore.value,
     date,
     five: String(cl.values.skilledWorkerQualifyingYears.value),
     ten: String(cl.values.skilledWorkerQualifyingYearsTen.value),
-    months: String(cl.values.skilledWorkerCareEarningsMonths.value),
+    months: String(months),
     salary: pounds(cl.values.skilledWorkerFiveYearSalary.value),
-    earnings: pounds(cl.values.skilledWorkerCareEarnings.value),
+    earnings: pounds(earnings),
+    absenceLimit: String(absenceLimit),
+    absent: String(absent),
+    worked: String(worked),
+    share: pounds(Math.round((earnings * worked) / months)),
   };
   const hint = (key: TranslationKey) =>
     Object.entries(values).reduce(
@@ -243,14 +258,18 @@ export function SkilledWorkerFiveYearFields({
           review ? 'swSettlement.reviewDate' : 'swSettlement.filingDate',
         ).replace('{date}', date)}
       </p>
+      {/* A refusal is asked about while the 5-year route is open. */}
+      {compared && fields.refused && <p>{hint('swFiveYear.premise')}</p>}
       {fields.refused &&
+        !compared &&
         yesNo(
           form,
           `${prefix}-refused`,
           'swFiveYear.refused',
           answers?.refused,
           setRefused,
-          hint('swFiveYear.refusedHint'),
+          (stored?.refusedAssumed ? t('swFiveYear.refusedAssumed') : '') +
+            hint('swFiveYear.refusedHint'),
           values,
         )}
       {fields.appliedBefore &&
@@ -313,11 +332,14 @@ export function SkilledWorkerRowEFields({
   episode,
   index,
   principal,
+  compared,
 }: {
-  form: FormKit;
+  form: QuestionKit;
   episode: ImmigrationEpisode;
   index: number;
   principal?: PersonTimeline;
+  /** In a comparison: only what is answered for its date. */
+  compared?: boolean;
 }) {
   const { t, p, active, dispatch, updateEpisode, amount, errors, fieldProps } =
     form;
@@ -328,7 +350,8 @@ export function SkilledWorkerRowEFields({
     principal ? form.draft.principalScreening : active.screening,
   );
   if (!fields) return null;
-  const asksRetained = fields.retainedTier2Grants.includes(episode);
+  const asksRetained =
+    !compared && fields.retainedTier2Grants.includes(episode);
   const asksSalary = fields.current === episode && fields.applies;
   if (!asksRetained && !asksSalary) return null;
   const { confirmed: evidence } = fields;
@@ -381,7 +404,8 @@ export function SkilledWorkerRowEFields({
           (retainedTier2Application) => update({ retainedTier2Application }),
           t(principal ? 'swRowE.principalRetainedHint' : 'swRowE.retainedHint')
             .replace('{from}', episode.validFrom)
-            .replace('{to}', episode.validTo)
+            // Not the end a comparison assumes.
+            .replace('{to}', episode.recordedTo ?? episode.validTo)
             .replace('{date}', cl.values.skilledWorkerTier2ClosureDate.value)
             .replace('{time}', cl.values.skilledWorkerTier2ClosureTime.value),
         )}

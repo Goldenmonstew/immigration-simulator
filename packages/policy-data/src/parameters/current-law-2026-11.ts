@@ -221,7 +221,8 @@ export const currentLaw2026_11 = {
       ],
     },
     // GBP, SW 23A.3 row A: earnings from the sponsor in the 12 months ending
-    // on the date of application (SW 23A.5–23A.7).
+    // on the date of application or, if self-employed, in the last full
+    // financial year before it (SW 23A.5–23A.7).
     skilledWorkerCareEarnings: {
       value: 25000,
       sources: [
@@ -231,12 +232,23 @@ export const currentLaw2026_11 = {
       ],
     },
     // Months ending on the date of application over which the row A
-    // earnings are counted (SW 23A.5, adjusted under SW 23A.7).
+    // earnings are counted, unless self-employed (SW 23A.5, adjusted under
+    // SW 23A.7).
     skilledWorkerCareEarningsMonths: {
       value: 12,
       sources: [
         { srcId: 'SRC-814', locator: 'APP SW12, SW 23A.5, SW 23A.7, p19' },
         { srcId: 'SRC-815', locator: '§5.8, p3' },
+      ],
+    },
+    // Months of unpaid absence or reduced pay for a reason in SUI 36.1. Up to
+    // this many in all, the rest of the 12 may be taken pro rata; with any one
+    // longer, the 12 months ending when the first such one started.
+    skilledWorkerCareAbsenceMonths: {
+      value: 3,
+      sources: [
+        { srcId: 'SRC-814', locator: 'APP SW12, SW 23A.7, p19' },
+        { srcId: 'SRC-815', locator: '§5.10, p3' },
       ],
     },
     // SW 21.2(a): the 5-year period of rows A and B must include permission
@@ -247,6 +259,12 @@ export const currentLaw2026_11 = {
         { srcId: 'SRC-814', locator: 'APP SW11, SW 21.2(a), SW 21.3, p16' },
         { srcId: 'SRC-815', locator: '§5.7, p3' },
       ],
+    },
+    // SW 5.1(c): the most months from the application to the start date on the
+    // certificate of sponsorship.
+    skilledWorkerCertificateStartMonths: {
+      value: 3,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 5.1(c)' }],
     },
     // SOC 2020 care worker codes: the last granted permission under
     // SW 21.2(b)(i) and the jobs SW 11.2 keeps under SW 6.1B (the SOC 2010
@@ -297,6 +315,11 @@ export const currentLaw2026_11 = {
     skilledWorkerNewEntrantGraduateExpiryYears: {
       value: 2,
       sources: [{ srcId: 'SRC-004', locator: 'SW 12.2(f)' }],
+    },
+    // SW 18.1: the most years from the start to the end date of a CoS.
+    skilledWorkerCertificateMaxYears: {
+      value: 5,
+      sources: [{ srcId: 'SRC-004', locator: 'SW 18.1' }],
     },
     // SW 18.1: permission runs until this many days after the CoS end date.
     skilledWorkerGrantDaysAfterCos: {
@@ -463,17 +486,27 @@ export const currentLaw2026_11 = {
     },
 
     // Appendix Hong Kong British National (Overseas), version 2026-10-08.
+    // Unchanged by Earned Settlement, whose earnings and other contribution
+    // requirements do not apply to this route (SRC-863).
     hongKongBnoQualifyingYears: {
       value: 5,
-      sources: [{ srcId: 'SRC-020', locator: 'HK 62.1(b)' }],
+      sources: [
+        { srcId: 'SRC-020', locator: 'HK 62.1(b)' },
+        { srcId: 'SRC-861', locator: 'p54' },
+        { srcId: 'SRC-863', locator: '45761, Answer ¶1' },
+        { srcId: 'SRC-863', locator: '50506, Answer ¶1' },
+      ],
     },
     // B1 whatever the application date: HC 1691 did not add B2 to this
-    // Appendix (it is not among those listed in EM 5.60).
+    // Appendix (it is not among those listed in EM 5.60). B2 is expected later
+    // but is not law yet (hongKongBnoEnglishB2FromMonth, Earned Settlement).
     hongKongBnoSettlementEnglish: {
       value: 'B1',
       sources: [
         { srcId: 'SRC-020', locator: 'HK 60.1' },
         { srcId: 'SRC-007', locator: 'EM 5.60' },
+        { srcId: 'SRC-861', locator: 'p55' },
+        { srcId: 'SRC-862', locator: '50352, Answer ¶3' },
       ],
     },
 

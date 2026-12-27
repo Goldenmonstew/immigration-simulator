@@ -1,19 +1,29 @@
 import {
+  addYears,
   familyFiveYearStart,
   familyIncomeThreshold,
+  incomeOf,
+  type IncomeYear,
   type PersonTimeline,
+  type RenewedCard,
 } from '@uk-immigration/engine';
 import {
   type CefrLevel,
+  currentLaw2026_11,
   earnedSettlement2026_11,
 } from '@uk-immigration/policy-data';
 import {
+  type Action,
   type Draft,
   draftReducer,
+  neededAssumptions,
+  needsPrincipal,
+  skilledWorkerFiveYearQuestions,
+  taxYearsBefore,
   validDate,
   visibleIncomeYears,
 } from './questionnaire';
-import type { WhatIfTarget } from './whatif';
+import { renewedRow, type WhatIfTarget } from './whatif';
 
 export const focusControls = {
   english: 'whatif-english',
@@ -44,6 +54,10 @@ export function focusForRule(id: string): WhatIfFocus | undefined {
 
 export interface WhatIf {
   simulationDate: string;
+  /** The last tax year the questionnaire asked about, if it was filled in. */
+  lastIncome?: string;
+  /** Take later ones, left blank, as the same (contracts §24). */
+  sameIncome: boolean;
   incomeEnabled: boolean;
   incomeYears: number;
   earnings: number | undefined;
@@ -53,6 +67,45 @@ export interface WhatIf {
   noAbsences: boolean;
   /** One extra trip abroad to try out (playtest #1). */
   trip?: { from: string; to: string };
+  /**
+   * Whether a Skilled Worker settlement application under HC 791 was refused
+   * (SW 19.2(e)(i)), a dependant's principal's: the questionnaire's answer, or
+   * one given here. Unset, the questionnaire had no reason to ask.
+   */
+  refused?: 'no' | 'yes' | 'unknown';
+  /** The answers to the other questions the date asks, each with that date. */
+  answers?: { date: string; action: Action }[];
+}
+
+/**
+ * Whose refusal the comparison turns on, if it does: whom the questionnaire
+ * asks about on that date. With one chosen here the principal may not settle
+ * first any more, and not be asked on it: the question stays, to take it back.
+ */
+export function refusalAskedOf(
+  draft: Draft,
+  { refused }: Pick<WhatIf, 'refused'>,
+): 'timeline' | 'principal' | undefined {
+  const person = needsPrincipal(draft) ? 'principal' : 'timeline';
+  const timeline = draft[person];
+  if (!timeline) return undefined;
+  return skilledWorkerFiveYearQuestions(
+    timeline,
+    draft.simulationDate,
+    person === 'principal' ? draft.principalScreening : draft.screening,
+  )?.refused ||
+    (person === 'principal' && refused === 'yes' && !timeline.takenAsSettledOn)
+    ? person
+    : undefined;
+}
+
+function refusalEntered(draft: Draft): WhatIf['refused'] {
+  const person = draft[needsPrincipal(draft) ? 'principal' : 'timeline'];
+  const answers = person?.skilledWorkerFiveYear;
+  // From the link of another comparison, not an answer.
+  if (answers?.refusedAssumed) return undefined;
+  if (answers?.refused !== undefined) return answers.refused ? 'yes' : 'no';
+  return refusalAskedOf(draft, {}) && 'unknown';
 }
 
 /** Both dates filled in, departure first: only then does the trip count. */
@@ -69,9 +122,19 @@ export function tripDays(trip: { from: string; to: string }): number {
   return Math.max(0, Math.round(days) - 1);
 }
 
+const hasIncome = (income: IncomeYear | undefined) =>
+  income?.earnings !== undefined || income?.partnerEarnings !== undefined;
+
 export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
+  const [asked] = taxYearsBefore(draft.simulationDate);
   const initial: WhatIf = {
     simulationDate: draft.simulationDate,
+    lastIncome: [draft.timeline, draft.principal].some(
+      (person) => person && hasIncome(incomeOf(person, asked)),
+    )
+      ? asked
+      : undefined,
+    sameIncome: true,
     incomeEnabled: false,
     incomeYears: 7,
     earnings:
@@ -81,6 +144,7 @@ export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
     lifeInTheUk: draft.timeline.lifeInTheUk,
     noPublicFunds: false,
     noAbsences: false,
+    refused: refusalEntered(draft),
   };
   if (
     target?.focus === 'english' &&
@@ -121,15 +185,139 @@ export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
   return initial;
 }
 
-export function applyWhatIf(draft: Draft, whatIf: WhatIf): Draft {
-  const dated =
+/**
+ * The last permission continued without a gap past `date`, as projected filings
+ * take it. Its end is an assumption: every permission has one here, and this
+ * one lies past any filing the current rules can be projected to from then,
+ * even where the ten years restart after a later trip.
+ * As there, the end entered is kept for rules on the grant itself (SW 21.2(a)).
+ */
+function continuedPast(
+  date: string,
+  person: PersonTimeline,
+  renewed: readonly RenewedCard[],
+): PersonTimeline {
+  const last = renewedRow(
+    person.episodes.map((episode) => ({
+      from: episode.validFrom,
+      to: episode.validTo,
+      episode,
+    })),
+    renewed,
+  )?.episode;
+  const end = addYears(
+    date,
+    currentLaw2026_11.values.longResidenceQualifyingYears.value * 2,
+  );
+  return {
+    ...person,
+    episodes: person.episodes.map((episode) =>
+      episode === last
+        ? {
+            ...episode,
+            validTo: end,
+            recordedTo: episode.recordedTo ?? episode.validTo,
+          }
+        : episode,
+    ),
+  };
+}
+
+/**
+ * A Skilled Worker permission still to start when the questions were answered
+ * was not applied for years before that, also once it has started (SW
+ * 21.2(a)).
+ */
+const plannedAfter = (
+  date: string,
+  person: PersonTimeline,
+): PersonTimeline => ({
+  ...person,
+  episodes: person.episodes.map((episode) =>
+    episode.route === 'SKILLED_WORKER' && episode.validFrom > date
+      ? { ...episode, planned: true }
+      : episode,
+  ),
+});
+
+/** Whether the date needs tax years after the last one filled in. */
+export const needsLaterIncome = ({ lastIncome, simulationDate }: WhatIf) =>
+  !!lastIncome && taxYearsBefore(simulationDate)[0] > lastIncome;
+
+/**
+ * Those years, left blank, taken as the same as it while `sameIncome`:
+ * circumstances unchanged, as in projected dates (contracts §24).
+ */
+function withLaterIncome(
+  person: PersonTimeline,
+  { lastIncome, sameIncome }: WhatIf,
+): PersonTimeline {
+  const last = sameIncome ? incomeOf(person, lastIncome!) : undefined;
+  const assumed = hasIncome(last) ? last : undefined;
+  return {
+    ...person,
+    incomeYears: person.incomeYears.map((row) =>
+      row.taxYear <= lastIncome! || (sameIncome && hasIncome(row))
+        ? row
+        : { ...row, assumed },
+    ),
+  };
+}
+
+export function applyWhatIf(
+  entered: Draft,
+  whatIf: WhatIf,
+  renewed: readonly RenewedCard[] = [],
+  principalSettles?: string,
+): Draft {
+  const answeredOn = entered.simulationDate;
+  const stored =
+    whatIf.simulationDate > answeredOn
+      ? {
+          ...entered,
+          timeline: plannedAfter(answeredOn, entered.timeline),
+          ...(entered.principal && {
+            principal: plannedAfter(answeredOn, entered.principal),
+          }),
+        }
+      : entered;
+  // The principal's permission is a record of its own.
+  const draft = renewed.length
+    ? {
+        ...stored,
+        timeline: continuedPast(
+          whatIf.simulationDate,
+          stored.timeline,
+          renewed,
+        ),
+        ...(stored.principal && {
+          principal: continuedPast(
+            whatIf.simulationDate,
+            stored.principal,
+            renewed,
+          ),
+        }),
+      }
+    : stored;
+  const moved =
     draft.simulationDate === whatIf.simulationDate
       ? draft
-      : draftReducer(draft, { type: 'date', date: whatIf.simulationDate });
+      : neededAssumptions(
+          draftReducer(draft, { type: 'date', date: whatIf.simulationDate }),
+        );
+  const dated = needsLaterIncome(whatIf)
+    ? {
+        ...moved,
+        timeline: withLaterIncome(moved.timeline, whatIf),
+        ...(moved.principal && {
+          principal: withLaterIncome(moved.principal, whatIf),
+        }),
+      }
+    : moved;
   const years = visibleIncomeYears(dated)
     .slice(0, whatIf.incomeYears)
     .map((row) => row.taxYear);
-  return {
+  const changed: Draft = {
     ...dated,
     timeline: {
       ...dated.timeline,
@@ -147,6 +335,46 @@ export function applyWhatIf(draft: Draft, whatIf: WhatIf): Draft {
         ...(whatIf.noAbsences ? [] : dated.timeline.absences),
         ...(whatIf.trip && validTrip(whatIf.trip) ? [whatIf.trip] : []),
       ],
+    },
+  };
+  // Those for a five-year filing are kept by its own date, whichever date is
+  // compared; the others hold one date at a time.
+  const answered = (whatIf.answers ?? [])
+    .filter(
+      ({ date, action }) =>
+        date === whatIf.simulationDate ||
+        (action.type === 'timeline' && 'skilledWorkerFiveYear' in action.patch),
+    )
+    .reduce((draft, { action }) => draftReducer(draft, action), changed);
+  const next: Draft = {
+    ...answered,
+    ...(principalSettles &&
+      answered.principal && {
+        principal: {
+          ...answered.principal,
+          takenAsSettledOn: principalSettles,
+        },
+      }),
+  };
+  const asked = refusalAskedOf(next, whatIf);
+  if (!asked) return next;
+  const person = next[asked]!;
+  const answers = person.skilledWorkerFiveYear;
+  // Not asked before, on a later date none is assumed, as in projected dates.
+  const assumed =
+    !whatIf.refused &&
+    (whatIf.simulationDate > answeredOn || !!answers?.refusedAssumed);
+  const refused = whatIf.refused ?? (assumed ? 'no' : 'unknown');
+  return {
+    ...next,
+    [asked]: {
+      ...person,
+      skilledWorkerFiveYear: {
+        date: whatIf.simulationDate,
+        ...answers,
+        refused: refused === 'unknown' ? undefined : refused === 'yes',
+        refusedAssumed: assumed || undefined,
+      },
     },
   };
 }

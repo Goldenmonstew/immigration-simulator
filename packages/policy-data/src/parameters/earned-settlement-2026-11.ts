@@ -49,6 +49,26 @@ export const earnedSettlement2026_11 = {
       value: 'B2',
       sources: [{ srcId: 'SRC-001', locator: 'p21' }],
     },
+    // Hong Kong BN(O) settlement, outside the framework, will need B2 as well.
+    // The Home Office gives a "current expectation", not law: rule changes in
+    // the first month, B2 for applications from the second, B1 until then. No
+    // day has been given, so both are months, YYYY-MM (PD-728).
+    hongKongBnoEnglishRulesChangeMonth: {
+      value: '2027-03',
+      sources: [
+        { srcId: 'SRC-862', locator: '52172, Answer ¶1' },
+        { srcId: 'SRC-862', locator: '52594, Answer ¶1' },
+        { srcId: 'SRC-862', locator: '50352, Answer ¶1' },
+      ],
+    },
+    hongKongBnoEnglishB2FromMonth: {
+      value: '2028-03',
+      sources: [
+        { srcId: 'SRC-862', locator: '52172, Answer ¶1–2' },
+        { srcId: 'SRC-862', locator: '52594, Answer ¶1' },
+        { srcId: 'SRC-862', locator: '50352, Answer ¶2–3' },
+      ],
+    },
 
     // GBP per year
     earningsThreshold3Year: {

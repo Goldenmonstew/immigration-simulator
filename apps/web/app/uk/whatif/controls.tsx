@@ -2,6 +2,7 @@
 
 import {
   type CefrLevel,
+  currentLaw2026_11,
   earnedSettlement2026_11,
 } from '@uk-immigration/policy-data';
 import { withCount } from '../../../i18n';
@@ -10,6 +11,7 @@ import { punct } from '../../../i18n/punctuation';
 import {
   type Draft,
   type Errors,
+  needsPrincipal,
   validateStep,
   visibleIncomeYears,
   MAX_DATE,
@@ -21,9 +23,13 @@ import {
   focusForRule,
   initialWhatIf,
   applyWhatIf,
+  needsLaterIncome,
+  refusalAskedOf,
   tripDays,
   validTrip,
 } from '../../../lib/uk-whatif';
+import { useQuestionKit } from '../simulate/question-kit';
+import { DatedFields } from '../simulate/steps/date';
 import site from '../../site.module.css';
 import styles from './whatif.module.css';
 
@@ -45,6 +51,21 @@ export function UkWhatIfControls({
   const { t, locale } = useTranslation();
   const p = punct(locale);
   const { simulationDate: dateError, earnings: incomeError } = errors;
+  const form = useQuestionKit(
+    afterDraft,
+    (action) =>
+      update({
+        answers: [
+          ...(whatIf.answers ?? []),
+          { date: whatIf.simulationDate, action },
+        ],
+      }),
+    errors,
+  );
+  const asked = refusalAskedOf(afterDraft, whatIf);
+  const assumed =
+    asked && afterDraft[asked]!.skilledWorkerFiveYear?.refusedAssumed;
+  const refused = whatIf.refused ?? (assumed ? 'no' : 'unknown');
   return (
     <>
       <div className={styles.field}>
@@ -64,8 +85,68 @@ export function UkWhatIfControls({
           </p>
         )}
       </div>
+      {asked && (
+        <div className={styles.field}>
+          <label htmlFor="whatif-refused">
+            {asked === 'principal' && t('principal.prefix')}
+            {t('swFiveYear.refused').replace(
+              '{from}',
+              currentLaw2026_11.values.skilledWorkerEarnedSettlementFrom.value,
+            )}
+          </label>
+          <select
+            id="whatif-refused"
+            value={refused}
+            aria-describedby={assumed ? 'whatif-refused-hint' : undefined}
+            onChange={(event) =>
+              update({ refused: event.target.value as WhatIf['refused'] })
+            }
+          >
+            <option value="no">{t('whatif.notRefused')}</option>
+            <option value="yes">{t('whatif.refused')}</option>
+            <option value="unknown">{t('whatif.refusalUnknown')}</option>
+          </select>
+          {assumed && (
+            <p id="whatif-refused-hint" className={styles.hint}>
+              {t('whatif.refusalAssumed')}
+            </p>
+          )}
+        </div>
+      )}
+      <DatedFields form={form} compared />
       <fieldset className={styles.income}>
         <legend>{t('whatif.income')}</legend>
+        {needsLaterIncome(whatIf) && (
+          <div className={styles.renewal}>
+            <p id="whatif-later-income">
+              {t('whatif.laterIncome').replace('{year}', whatIf.lastIncome!)}
+            </p>
+            <label className={styles.checkbox}>
+              <input
+                id="whatif-same-income"
+                type="checkbox"
+                checked={whatIf.sameIncome}
+                aria-describedby="whatif-later-income whatif-same-income-hint"
+                onChange={(event) =>
+                  update({ sameIncome: event.target.checked })
+                }
+              />
+              {t('whatif.sameIncome')}
+            </label>
+            <div id="whatif-same-income-hint" className={styles.hint}>
+              <p>
+                {t('whatif.sameIncomeTicked').replaceAll(
+                  '{year}',
+                  whatIf.lastIncome!,
+                )}
+              </p>
+              {needsPrincipal(afterDraft) && (
+                <p>{t('whatif.sameIncomePrincipal')}</p>
+              )}
+              <p>{t('whatif.sameIncomeUnticked')}</p>
+            </div>
+          </div>
+        )}
         <label className={styles.checkbox}>
           <input
             type="checkbox"
@@ -294,10 +375,18 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
   focusForRule,
   initial: initialWhatIf,
   apply: applyWhatIf,
+  renewedNote: (draft) =>
+    needsPrincipal(draft) ? 'whatif.renewedPrincipal' : undefined,
   validate(afterDraft, controls) {
     const errors: Errors = {};
-    const dateError = validateStep({ ...afterDraft, step: 8 }).simulationDate;
+    const { simulationDate: dateError, ...dated } = validateStep({
+      ...afterDraft,
+      step: 8,
+    });
     if (dateError) errors.simulationDate = dateError;
+    // As in the questionnaire, once they are answered for this date.
+    if (controls.answers?.some(({ date }) => date === controls.simulationDate))
+      Object.assign(errors, dated);
     if (
       controls.incomeEnabled &&
       (controls.earnings === undefined ||

@@ -10,13 +10,15 @@ import {
   skilledWorkerNationalPaySource,
   table3DirectPayOccupations,
 } from '@uk-immigration/policy-data';
-import { addDays, addYears, fullYears } from '../../dates';
+import { addDays, addMonths, addYears, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
   continuousRun,
   episodeOn,
+  finalGrant,
   currentResidence,
   permissionChanges,
+  recordedEnd,
   replaceSuperseded,
   settledBy,
   timelineAtFiling,
@@ -1553,7 +1555,9 @@ const filingContexts = new WeakSet<RuleContext>();
  * (skilledWorkerFiling), which a failing salary or the one-off window can
  * move to a later grant or period (task 221, risk 4). Otherwise, and in the
  * contexts skilledWorkerFiling checks, the simulation date or the later day
- * the period completes, assuming the last grant is renewed.
+ * the period completes, assuming the last grant is renewed. The answers for a
+ * day being checked are the ones given for it (`answered`), also where that
+ * renewal moves it on.
  */
 function atFiveYearFiling(ctx: RuleContext) {
   const projected = skilledWorkerResidence(ctx)?.applicationDate;
@@ -1569,7 +1573,11 @@ function atFiveYearFiling(ctx: RuleContext) {
     timeline: timelineAtFiling(ctx.timeline, date),
     simulationDate: date,
   };
-  return { filing, residence: skilledWorkerResidence(filing) };
+  return {
+    filing,
+    residence: skilledWorkerResidence(filing),
+    answered: filingContexts.has(ctx) ? ctx.simulationDate : date,
+  };
 }
 
 /** Whether HC 791 decides the 5-year filing seen from `ctx`. */
@@ -1625,6 +1633,72 @@ const and3 = (...values: Maybe[]): Maybe =>
       : true;
 
 /**
+ * SW 21.2(a), as the dates of a grant settle it: was it applied for before
+ * `cutoff`? One that started before it was. A CoS assigned on or after it
+ * (SW 1.2(d)), or a previous permission running up to the grant that itself
+ * started on or after it, rules that out.
+ */
+export const appliedForBefore = (
+  timeline: PersonTimeline,
+  e: ImmigrationEpisode,
+  cutoff: IsoDate,
+): Maybe =>
+  e.validFrom < cutoff
+    ? true
+    : (e.sponsorshipCertificateDate !== undefined &&
+          e.sponsorshipCertificateDate >= cutoff) ||
+        (episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom ?? '') >=
+          cutoff
+      ? false
+      : undefined;
+
+/**
+ * The grants among `grants` that `appliedForBefore` leaves open. Without an
+ * answer or an older CoS date, one still to start on the simulation date
+ * (`planned`) is not taken as applied for before `cutoff`; `undecided` ones
+ * may have been. `missingCos` is the first of those without a CoS date.
+ */
+export function openGrants(
+  timeline: PersonTimeline,
+  grants: ImmigrationEpisode[],
+  cutoff: IsoDate,
+) {
+  const open = grants.filter(
+    (e) => appliedForBefore(timeline, e, cutoff) === undefined,
+  );
+  const planned = open.filter(
+    (e) => e.planned && !e.sponsorshipCertificateDate,
+  );
+  const undecided = open.filter((e) => !planned.includes(e));
+  return {
+    open,
+    planned,
+    undecided,
+    missingCos: undecided.find((e) => !e.sponsorshipCertificateDate),
+  };
+}
+
+/**
+ * For a grant without a CoS date that starts more than 3 months after
+ * `cutoff`. The start date on a CoS is no later than that after the
+ * application (SW 5.1(c)), so it points to a later one, but permission can
+ * start later than the job where the decision is slow.
+ */
+export function lateStartHint(
+  L: Lang,
+  { validFrom }: ImmigrationEpisode,
+  cutoff: IsoDate,
+): string | undefined {
+  const months = cl.values.skilledWorkerCertificateStartMonths.value;
+  return validFrom >= addMonths(cutoff, months)
+    ? L(
+        `CoS（担保证书）上的开工日不得晚于申请后 ${months} 个月（SRC-004 SW 5.1(c)），而这段许可 ${validFrom} 才开始，多半不是 ${cutoff} 前申请的；请补填它的 CoS 签发日，或在问卷问到这一点时直接回答。`,
+        ` The start date on a CoS (certificate of sponsorship) is no more than ${months} months after the application (SRC-004 SW 5.1(c)), and this permission only started on ${validFrom}, so it was probably not applied for before ${cutoff}. Add its CoS issue date, or answer the question when the questionnaire asks it.`,
+      )
+    : undefined;
+}
+
+/**
  * SW 23A.3 rows. B3 = the whole period in Table 3 jobs (SW 21.3); B3A = the
  * whole period in Table 3a jobs under the transitional arrangement
  * (SW 21.2(b)(ii)); BM = row B for a period mixing the two (PD-654).
@@ -1634,25 +1708,21 @@ type FiveYearRow = 'A' | 'B3' | 'B3A' | 'BM' | 'C' | 'D';
 /**
  * SW 21.2–21.4 and SW 23A.3: the rows that can apply to a 5-year filing on
  * `filing.simulationDate`, with whether the period includes a grant applied
- * for before the SW 21.2(a) cut-off.
+ * for before the SW 21.2(a) cut-off. `answered`: the day the answers read are
+ * for.
  */
-function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
+function fiveYearRows(
+  filing: RuleContext,
+  facts: SalaryFacts,
+  answered = filing.simulationDate,
+) {
   const { timeline, simulationDate: date } = filing;
   const residence = skilledWorkerResidence(filing)!;
   const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
-  // A grant starting before the cut-off was applied for before it. A CoS
-  // assigned on or after it (SW 1.2(d)), or a previous permission running
-  // up to the grant that itself started on or after it, rules that out.
-  const applied = (e: ImmigrationEpisode): Maybe =>
-    e.validFrom < cutoff
-      ? true
-      : (e.sponsorshipCertificateDate !== undefined &&
-            e.sponsorshipCertificateDate >= cutoff) ||
-          (episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom ?? '') >=
-            cutoff
-        ? false
-        : undefined;
-  const answer = answersOn(timeline.skilledWorkerFiveYear, date)?.appliedBefore;
+  const answer = answersOn(
+    timeline.skilledWorkerFiveYear,
+    answered,
+  )?.appliedBefore;
   const care = (soc: string) =>
     cl.values.skilledWorkerCareOccupations.value.includes(soc);
   const table3 = (soc: string) =>
@@ -1701,18 +1771,49 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     const facts = (found: CurrentResidence) => {
       const back = addYears(found.referenceDate, -FIVE);
       const from = found.start > back ? found.start : back;
-      const grants = renewed.episodes.filter(
-        (e) =>
-          isSkilledWorker(e) &&
-          e.validFrom <= found.referenceDate &&
-          e.validTo >= from,
+      const held = renewed.episodes.filter(
+        (e) => isSkilledWorker(e) && e.validFrom <= found.referenceDate,
       );
-      const fromDates: Maybe = grants.some((e) => applied(e) === true)
+      // A grant that ran out before the period starts is not in it: the
+      // renewal assumed after it takes an application still to be made
+      // (task 285).
+      const grants = held.filter((e) => recordedEnd(e) >= from);
+      const lapsed = grants.length
+        ? undefined
+        : {
+            from,
+            end: held.map(recordedEnd).sort().at(-1)!,
+            // Otherwise the five years just reach back past its end.
+            restarted: found.start >= back,
+          };
+      const { open, planned, undecided, missingCos } = openGrants(
+        timeline,
+        grants,
+        cutoff,
+      );
+      const fromDates: Maybe = grants.some((e) =>
+        appliedForBefore(timeline, e, cutoff),
+      )
         ? true
-        : grants.some((e) => applied(e) === undefined)
+        : open.length
           ? undefined
           : false;
-      return { period: found, fromDates, before: fromDates ?? answer, grants };
+      // The answer comes first; without one, a grant still to start is not
+      // taken as applied for before the cut-off.
+      const onlyPlanned =
+        fromDates === undefined && answer === undefined && !undecided.length;
+      const [start] = planned.map((e) => e.validFrom).sort();
+      return {
+        period: found,
+        fromDates,
+        before: onlyPlanned ? false : (fromDates ?? answer),
+        grants,
+        lapsed,
+        planned: onlyPlanned
+          ? { from, start, restarted: from === found.start && from > start }
+          : undefined,
+        missingCos,
+      };
     };
     const strict = period(false);
     const lenient = period(true);
@@ -1736,6 +1837,9 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       fromDates: false as Maybe,
       before: false,
       grants: [] as ImmigrationEpisode[],
+      lapsed: undefined,
+      planned: undefined,
+      missingCos: undefined,
     };
   };
   // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker or
@@ -1799,6 +1903,16 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     afterCutoff:
       (careRun.status === true && careRun.before === false) ||
       (table3aRun.status === true && table3aRun.before === false),
+    // Rows A and B3A ruled out because no recorded permission is left in the
+    // period.
+    lapsed: careRun.lapsed ?? table3aRun.lapsed,
+    // Or because the permission in it has not started yet.
+    planned:
+      rowA === false && rowB3a === false
+        ? (careRun.planned ?? table3aRun.planned)
+        : undefined,
+    // The first grant whose CoS date could settle the question.
+    missingCos: careRun.missingCos ?? table3aRun.missingCos,
     applicationUnknown:
       rowA !== true &&
       rowB3a !== true &&
@@ -1813,15 +1927,17 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
 }
 
 /**
- * The SW 21.2(a) answer for a filing on `date` about exactly `grants`, so
- * that the reform column reads it for the same filing and the same grants
- * the questionnaire asked about (review221-5 problem).
+ * The SW 21.2(a) answer for a filing on `on` about exactly `grants`, so that
+ * the reform column reads it for the same filing and the same grants the
+ * questionnaire asked about (review221-5 problem): on that day, or for a
+ * principal taken as settled by then, on the day they applied.
  */
 export function appliedBeforeAnswer(
   timeline: PersonTimeline,
-  date: IsoDate,
+  on: IsoDate,
   grants: ImmigrationEpisode[],
 ) {
+  const { simulationDate: date } = fiveYearFilingFrom(timeline, on);
   const answer = answersOn(timeline.skilledWorkerFiveYear, date)?.appliedBefore;
   const filing = {
     timeline: timelineAtFiling(timeline, date),
@@ -1886,6 +2002,7 @@ function fiveYearRow(
   row: FiveYearRow,
   filing: RuleContext,
   facts: SalaryFacts,
+  answered: IsoDate,
   L: Lang,
 ) {
   const { salary, socCode } = facts.current;
@@ -1959,7 +2076,7 @@ function fiveYearRow(
   if (row === 'A') {
     const earnings = answersOn(
       filing.timeline.skilledWorkerFiveYear,
-      date,
+      answered,
     )?.careEarnings;
     const amount = gbp(cl.values.skilledWorkerCareEarnings.value);
     statuses.push(
@@ -1968,12 +2085,12 @@ function fiveYearRow(
     parts.push(
       earnings === undefined
         ? L(
-            `截至 ${date} 的 ${MONTHS} 个月内来自担保方的收入是否达到 ${amount} 待确认（SW 23A.5–23A.7）`,
-            `whether earnings from the sponsor in the ${MONTHS} months to ${date} reach ${amount} is to be confirmed (SW 23A.5–23A.7)`,
+            `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入是否达到 ${amount} 待确认（SW 23A.5–23A.7）`,
+            `whether earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) reach ${amount} is to be confirmed (SW 23A.5–23A.7)`,
           )
         : L(
-            `截至 ${date} 的 ${MONTHS} 个月内来自担保方的收入${earnings ? '达到' : '未达到'} ${amount}（SW 23A.5–23A.7）`,
-            `earnings from the sponsor in the ${MONTHS} months to ${date} ${earnings ? 'reach' : 'do not reach'} ${amount} (SW 23A.5–23A.7)`,
+            `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入${earnings ? '达到' : '未达到'} ${amount}（SW 23A.5–23A.7）`,
+            `earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) ${earnings ? 'reach' : 'do not reach'} ${amount} (SW 23A.5–23A.7)`,
           ),
     );
   }
@@ -2033,7 +2150,7 @@ export const clSwFiveYear = defineRule(
     const L = textFor(ctx);
     if (!onSkilledWorker(ctx.timeline, ctx.simulationDate))
       return notOnSkilledWorker(L);
-    const { filing, residence } = atFiveYearFiling(ctx);
+    const { filing, residence, answered } = atFiveYearFiling(ctx);
     const date = filing.simulationDate;
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
     if (!residence?.applicationDate) return noFiveYearDate(L);
@@ -2045,8 +2162,13 @@ export const clSwFiveYear = defineRule(
       mixedOpen,
       afterCutoff,
       countedFrom,
-    } = fiveYearRows(filing, facts);
-    const results = rows.map((row) => fiveYearRow(row, filing, facts, L));
+      lapsed,
+      planned,
+      missingCos,
+    } = fiveYearRows(filing, facts, answered);
+    const results = rows.map((row) =>
+      fiveYearRow(row, filing, facts, answered, L),
+    );
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
     const rowsStatus = salaryStatus(results.map((r) => r.status));
     // PD-653: read the other way, the SW 21.2(b) jobs make rows A and B the
@@ -2066,6 +2188,20 @@ export const clSwFiveYear = defineRule(
             `For the projected application on ${date}: `,
           );
     const texts = results.map((r) => r.text);
+    const barred = lapsed
+      ? L(
+          `${lapsed.restarted ? `离境超过上限，合格期要从 ${lapsed.from} 重新起算` : `合格期只算递交前的 ${FIVE} 年，从 ${lapsed.from} 起`}；原许可到 ${lapsed.end} 已经到期，以后的许可都不是 ${cutoff} 前申请的`,
+          `${lapsed.restarted ? `absences over the limit restart the qualifying period on ${lapsed.from}` : `only the ${FIVE} years before the application count, from ${lapsed.from}`}. The original permission had expired by then, on ${lapsed.end}, and no later one is applied for before ${cutoff}`,
+        )
+      : planned &&
+        L(
+          `${planned.restarted ? `离境超过上限，合格期要从 ${planned.from} 重新起算，其中` : '合格期内'} ${planned.start} 起的许可${planned.start > ctx.simulationDate ? '' : '，在问卷的模拟日期那天'}还没有开始，不算 ${cutoff} 前申请的`,
+          `${planned.restarted ? `absences over the limit restart the qualifying period on ${planned.from}, and the permission in it from` : 'the permission in the qualifying period from'} ${planned.start} ${planned.start > ctx.simulationDate ? 'has not started yet' : 'had not started on the simulation date of the questionnaire'}, so it is not treated as applied for before ${cutoff}`,
+        );
+    const late =
+      applicationUnknown && missingCos
+        ? lateStartHint(L, missingCos, cutoff)
+        : undefined;
     return {
       status,
       explanation:
@@ -2076,6 +2212,18 @@ export const clSwFiveYear = defineRule(
               `职业或过渡资格未能确定，可能适用：${texts.join('；')}。`,
               `The occupation or transitional eligibility is unconfirmed. Possible rows: ${texts.join('; ')}.`,
             )) +
+        (barred
+          ? L(
+              `不能凭过渡安排按 ${FIVE} 年申请的原因：${barred}，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${rowsStatus === 'PASS' ? '' : `不符合上面所列条件的，须满 ${TEN} 年（SW 21.1(b)）。`}`,
+              ` Why the ${FIVE}-year transitional arrangement does not apply: ${barred}, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${rowsStatus === 'PASS' ? '' : ` Unless the conditions above are met, ${TEN} years are needed (SW 21.1(b)).`}`,
+            )
+          : '') +
+        (late
+          ? L(
+              `过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${late}`,
+              ` The transitional arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${late}`,
+            )
+          : '') +
         (mixedOpen
           ? L(
               '合格期有许可未填 SOC 2020 代码，补填后才能确定是否混有 Table 3 与 Table 3a 职业。',
@@ -2089,10 +2237,11 @@ export const clSwFiveYear = defineRule(
             )
           : ''),
       ...(pending.length && { pendingDetails: pending }),
-      ...(countedFrom && {
+      ...((countedFrom || late) && {
         sources: [
           ...FIVE_YEAR_SOURCES,
-          { srcId: 'SRC-008', locator: 'CR 1.1' },
+          ...(countedFrom ? [{ srcId: 'SRC-008', locator: 'CR 1.1' }] : []),
+          ...(late ? [{ srcId: 'SRC-004', locator: 'SW 5.1(c)' }] : []),
         ],
       }),
       assumptions: [
@@ -2119,8 +2268,8 @@ export const clSwFiveYear = defineRule(
         ...(applicationUnknown
           ? [
               L(
-                `合格期内是否有许可是在 ${cutoff} 之前申请获批的，无法由许可起始日与 CoS 签发日确定（SW 21.2(a)）。`,
-                `Whether the period includes a grant applied for before ${cutoff} cannot be established from the permission start and CoS dates (SW 21.2(a)).`,
+                `合格期内是否有许可是在 ${cutoff} 之前申请获批的，无法由许可起始日与 CoS 签发日确定（SW 21.2(a)）。${missingCos && !late ? `可补填 ${missingCos.validFrom} 起那段许可的 CoS 签发日：不早于 ${cutoff} 签发的，就不是那之前申请的（SW 1.2(d)）。` : ''}`,
+                `Whether the period includes a grant applied for before ${cutoff} cannot be established from the permission start and CoS dates (SW 21.2(a)).${missingCos && !late ? ` You can add the CoS issue date for the permission from ${missingCos.validFrom}: if it was issued on or after ${cutoff}, the application was not made before then (SW 1.2(d)).` : ''}`,
               ),
             ]
           : []),
@@ -2138,18 +2287,48 @@ export const clSwFiveYear = defineRule(
 );
 
 /**
- * SW 19.2(e)(ii): the last day to apply for a period completed on
- * `completion`, from the permission recorded as held on the reform date.
+ * The last day a permission granted by the reform date can run to: its
+ * certificate starts within months of the application (SW 5.1(c)) and lasts
+ * for years at most, the permission some days longer (SW 18.1).
  */
-function oneOffDeadline(timeline: PersonTimeline, completion: IsoDate) {
+const RENEWAL_LAST_DAY = addDays(
+  addYears(
+    addMonths(REFORM_FROM, cl.values.skilledWorkerCertificateStartMonths.value),
+    cl.values.skilledWorkerCertificateMaxYears.value,
+  ),
+  cl.values.skilledWorkerGrantDaysAfterCos.value,
+);
+
+/**
+ * SW 19.2(e)(ii): the last day to apply for a period completed on
+ * `completion`, from the permission recorded as held on the reform date. One
+ * that ended before that date and is taken as renewed (contracts §24) was held
+ * then as renewed, if that was granted by then (SRC-815 §5.12), to an end not
+ * known here (`renewed`). A `certain` deadline does not rest on that: it is
+ * the one for a renewal granted later.
+ */
+function oneOffDeadline(
+  timeline: PersonTimeline,
+  completion: IsoDate,
+  certain = false,
+) {
   const after = addDays(
     completion,
     cl.values.skilledWorkerOneOffWindowDays.value,
   );
-  const held = episodeOn(timeline, REFORM_FROM);
-  return held && completion <= held.validTo && held.validTo > after
-    ? { date: held.validTo, held: true }
-    : { date: after, held: false };
+  const last = finalGrant(timeline);
+  const held =
+    episodeOn(timeline, REFORM_FROM) ??
+    (last && isSkilledWorker(last) && last.validFrom <= REFORM_FROM
+      ? last
+      : undefined);
+  // Its own end: a renewal taken after it is another permission.
+  const own = held && recordedEnd(held);
+  const renewed = !!own && own < REFORM_FROM;
+  const end = renewed ? RENEWAL_LAST_DAY : own;
+  return end && completion <= end && end > after
+    ? { date: renewed && certain ? after : end, held: true, renewed, after }
+    : { date: after, held: false, renewed: false, after };
 }
 
 /**
@@ -2163,13 +2342,14 @@ function oneOffDeadlines(
   timeline: PersonTimeline,
   residence: CurrentResidence,
   basis: ReturnType<typeof fiveYearRows>,
+  certain?: boolean,
 ) {
-  const first = oneOffDeadline(timeline, residence.completion);
+  const first = oneOffDeadline(timeline, residence.completion, certain);
   const completion = addYears(basis.occupationStart, FIVE);
   const occupation =
     (basis.rows.includes('A') || basis.rows.includes('B3A')) &&
     completion > residence.completion
-      ? { ...oneOffDeadline(timeline, completion), completion }
+      ? { ...oneOffDeadline(timeline, completion, certain), completion }
       : undefined;
   return {
     first,
@@ -2178,15 +2358,20 @@ function oneOffDeadlines(
   };
 }
 
+/** The date the result is for; a filing after it is projected (contracts §24). */
+export const askedOn = ({ projectedFrom, simulationDate }: RuleContext) =>
+  projectedFrom ?? simulationDate;
+
 /**
  * The SW 19.2(e) facts for the 5-year filing seen from `ctx` (on Skilled
  * Worker, under HC 791). The refusal answer is read only where it can
  * change the result: not for a period entirely in Table 3 jobs (SW 21.3),
  * not after the deadline on every reading, and only for a simulation date
  * after the reform date, before which no application made on or after it
- * can be refused.
+ * can be refused. A projected filing is held to the `certain` deadline, as in
+ * missesOneOffWindow.
  */
-function oneOffFacts(ctx: RuleContext) {
+function oneOffFacts(ctx: RuleContext, certain = false) {
   const { filing, residence } = atFiveYearFiling(ctx);
   const date = filing.simulationDate;
   if (!underEarnedSettlementRules(date) || !residence?.applicationDate)
@@ -2198,6 +2383,7 @@ function oneOffFacts(ctx: RuleContext) {
     ctx.timeline,
     residence,
     basis,
+    certain || date > askedOn(ctx),
   );
   const lateFirst = date > deadline.date;
   const late = lateFirst && (!occupation || date > occupation.date);
@@ -2215,7 +2401,7 @@ function oneOffFacts(ctx: RuleContext) {
     mixedOpen: basis.mixedOpen,
     // Late on the first reading only (PD-662).
     readingsDiffer: lateFirst && !late,
-    readsRefusal: ctx.simulationDate > REFORM_FROM && !exempt && !late,
+    readsRefusal: askedOn(ctx) > REFORM_FROM && !exempt && !late,
   };
 }
 
@@ -2224,20 +2410,33 @@ function oneOffFacts(ctx: RuleContext) {
  * cannot be SW 21.3: a refusal confirmed (SW 19.2(e)(i)), which only a later
  * SW 21.3 date escapes (review221-2 risk 2), or applying after the deadline
  * (SW 19.2(e)(ii)). `timeline` is as recorded, before any renewal is
- * assumed.
+ * assumed. A projected date does not rest on one granted by the reform date.
  */
 function missesOneOffWindow(
   timeline: PersonTimeline,
   filing: RuleContext,
   residence: CurrentResidence,
   refused: boolean,
+  projected: boolean,
 ) {
   const basis = fiveYearRows(filing, settlementSalaryRows(filing)!);
   if (basis.rows.some((row) => row === 'B3' || row === 'BM')) return false;
   if (refused) return true;
-  const { first, occupation } = oneOffDeadlines(timeline, residence, basis);
+  const { first, occupation } = oneOffDeadlines(
+    timeline,
+    residence,
+    basis,
+    projected,
+  );
   return filing.simulationDate > (occupation ?? first).date;
 }
+
+const ONE_OFF_SOURCES = [
+  hc791('APP SW10, SW 19.2(e)–(f), pp15–16'),
+  hc791('APP SW11, SW 21.3, p16'),
+  hc791('Implementation, p6'),
+  { srcId: 'SRC-815', locator: '§5.11–5.13, pp3–4' },
+];
 
 export const clSwOneOff = defineRule(
   {
@@ -2245,12 +2444,7 @@ export const clSwOneOff = defineRule(
     ruleSetId: RULE_SET,
     title: `Skilled Worker ${FIVE} 年定居的一次性申请机会（HC 791）`,
     titleEn: `One-off opportunity for Skilled Worker settlement after ${FIVE} years (HC 791)`,
-    sources: [
-      hc791('APP SW10, SW 19.2(e)–(f), pp15–16'),
-      hc791('APP SW11, SW 21.3, p16'),
-      hc791('Implementation, p6'),
-      { srcId: 'SRC-815', locator: '§5.11–5.13, pp3–4' },
-    ],
+    sources: ONE_OFF_SOURCES,
     pendingDetails: ['PD-654', 'PD-662'],
   },
   (ctx) => {
@@ -2275,12 +2469,33 @@ export const clSwOneOff = defineRule(
     const refused = facts.readsRefusal
       ? ctx.timeline.skilledWorkerFiveYear?.refused
       : false;
-    const windowText = (d: { date: IsoDate; held: boolean }) =>
+    const windowText = (d: ReturnType<typeof oneOffDeadline>) =>
       d.held
-        ? L(
-            `${REFORM_FROM} 当日持有的许可于 ${d.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
-            `the permission held on ${REFORM_FROM} expires on ${d.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
-          )
+        ? d.renewed
+          ? L(
+              `填写的许可在 ${REFORM_FROM} 以前到期，当作已经续期：续期不晚于那天获批的，须在新许可到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）；那天以后才获批的，须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${d.after} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
+              `the permission entered ends before ${REFORM_FROM} and is taken as renewed. If the renewal is granted by that day, the last day to apply is the day the new permission expires (SW 19.2(e)(ii)(2)–(3)); if it is granted later, the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${d.after} (SW 19.2(e)(ii)(1))`,
+            ) +
+            (date <= d.after
+              ? ''
+              : d.date === d.after
+                ? L(
+                    '。推算以后的申请日时按后一种算，不倚仗前一种',
+                    '. A projected date goes by the second case and does not rest on the first',
+                  )
+                : date > d.date
+                  ? L(
+                      `。新许可最晚到 ${d.date} 到期（SW 5.1(c)、SW 18.1）`,
+                      `. The new permission expires by ${d.date} at the latest (SW 5.1(c), SW 18.1)`,
+                    )
+                  : L(
+                      '。这里按那时已经获批、新许可到申请日还没有到期算',
+                      '. Here it is taken as granted by then and as still valid on the day of the application',
+                    ))
+          : L(
+              `${REFORM_FROM} 当日持有的许可于 ${d.date} 到期，须在到期当日或之前申请（SW 19.2(e)(ii)(2)–(3)）`,
+              `the permission held on ${REFORM_FROM} expires on ${d.date}, the last day to apply (SW 19.2(e)(ii)(2)–(3))`,
+            )
         : L(
             `须在满期后 ${cl.values.skilledWorkerOneOffWindowDays.value} 天内、即 ${d.date} 当日或之前申请（SW 19.2(e)(ii)(1)）`,
             `the application must be made within ${cl.values.skilledWorkerOneOffWindowDays.value} days, by ${d.date} (SW 19.2(e)(ii)(1))`,
@@ -2359,6 +2574,15 @@ export const clSwOneOff = defineRule(
             : ''),
       ...(mixedOnly && { pendingDetails: ['PD-654'] }),
       ...(windowOpen && refused === false && { pendingDetails: ['PD-662'] }),
+      ...(deadline.renewed &&
+        deadline.date > deadline.after &&
+        late && {
+          sources: [
+            ...ONE_OFF_SOURCES,
+            { srcId: 'SRC-004', locator: 'SW 5.1(c)' },
+            { srcId: 'SRC-004', locator: 'SW 18.1' },
+          ],
+        }),
       assumptions: [
         L(
           '期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。',
@@ -2445,7 +2669,8 @@ export function skilledWorkerFiveYearFields(
   timeline: PersonTimeline,
   date: IsoDate,
 ) {
-  const first = firstFiveYearQuestions(timeline, date);
+  const from = fiveYearFilingFrom(timeline, date);
+  const first = firstFiveYearQuestions(from);
   if (!first) return undefined;
   const { granted, filing, asked, ...fields } = first;
   const stored = timeline.skilledWorkerFiveYear;
@@ -2471,7 +2696,7 @@ export function skilledWorkerFiveYearFields(
   while (answers) {
     const next = atFiveYearFiling({
       timeline: { ...granted, skilledWorkerFiveYear: answers },
-      simulationDate: date,
+      simulationDate: from.simulationDate,
     }).filing;
     if (
       next.simulationDate <= previous ||
@@ -2541,6 +2766,20 @@ export function withAskedFiveYear(
 
 type Questions = { appliedBefore: boolean; careEarnings: boolean };
 
+/**
+ * Where the questions look for a filing from: `date`, or for a principal a
+ * comparison takes as settled by then, the day they applied (contracts §24).
+ */
+const fiveYearFilingFrom = (
+  timeline: PersonTimeline,
+  date: IsoDate,
+): RuleContext => {
+  const settled = timeline.takenAsSettledOn;
+  return settled && settled <= date
+    ? { timeline: timelineAtFiling(timeline, settled), simulationDate: settled }
+    : { timeline, simulationDate: date };
+};
+
 const pickDated = ({
   appliedBefore,
   careEarnings,
@@ -2556,7 +2795,10 @@ const pickDated = ({
  * problem 3) when the 5-year period is complete on `date`; a projection
  * before it completes asks the refusal only (task 189).
  */
-function firstFiveYearQuestions(timeline: PersonTimeline, date: IsoDate) {
+function firstFiveYearQuestions({
+  timeline,
+  simulationDate: date,
+}: RuleContext) {
   // The permissions as evaluate reads them: a further grant replaces the
   // earlier one (task 221, problem 1).
   const granted = replaceSuperseded(timeline);
@@ -2597,7 +2839,8 @@ export function activeSkilledWorkerFiveYear(
   date: IsoDate,
 ): PersonTimeline['skilledWorkerFiveYear'] {
   const stored = timeline.skilledWorkerFiveYear;
-  if (!stored || !firstFiveYearQuestions(timeline, date)) return undefined;
+  if (!stored || !firstFiveYearQuestions(fiveYearFilingFrom(timeline, date)))
+    return undefined;
   const filings = (stored.filings ?? []).flatMap((entry) => {
     const values = pickDated(entry);
     return Object.keys(values).length ? [{ date: entry.date, ...values }] : [];
@@ -2609,6 +2852,7 @@ export function activeSkilledWorkerFiveYear(
     ? {
         date: stored.date,
         ...(stored.refused !== undefined && { refused: stored.refused }),
+        ...(stored.refusedAssumed && { refusedAssumed: true }),
         ...own,
         ...(filings.length && { filings }),
       }
@@ -2722,7 +2966,7 @@ function searchFiling(
   // review221-7).
   const refused =
     ctx.timeline.skilledWorkerFiveYear?.refused === true &&
-    ctx.simulationDate > REFORM_FROM;
+    askedOn(ctx) > REFORM_FROM;
   while (residence?.applicationDate) {
     const date = residence.applicationDate;
     const filing = {
@@ -2740,7 +2984,13 @@ function searchFiling(
       !requirements.some(blocks) &&
       !(
         reformed(date) &&
-        missesOneOffWindow(ctx.timeline, filing, residence, refused)
+        missesOneOffWindow(
+          ctx.timeline,
+          filing,
+          residence,
+          refused,
+          date > askedOn(ctx),
+        )
       )
     )
       return { ...residence, requirements };
@@ -2762,6 +3012,14 @@ export const pendingOnJointDay = (joint?: {
   applicationDate?: IsoDate;
   principal?: { requirements?: RuleOutcome[] };
 }) => joint?.principal?.requirements?.filter((r) => r.status !== 'PASS') ?? [];
+
+/** P's own context on the date of `ctx`. */
+const principalOf = (ctx: RuleContext): RuleContext => ({
+  timeline: ctx.principal!.timeline,
+  simulationDate: ctx.simulationDate,
+  projectedFrom: ctx.projectedFrom,
+  locale: ctx.locale,
+});
 
 const pendingJoint = (
   L: Lang,
@@ -2786,13 +3044,18 @@ const pendingJoint = (
  * permission and the dependant then held permission as P's partner or child.
  * The alternative in SW 39.1(b)(ii) is checked in the child rule.
  */
-function settledPrincipal(
-  ctx: RuleContext,
-):
-  { met: boolean | undefined; date: IsoDate; explanation: string } | undefined {
+function settledPrincipal(ctx: RuleContext):
+  | {
+      met: boolean | undefined;
+      date: IsoDate;
+      explanation: string;
+      /** Only assumed: P's requirements still to be met or confirmed. */
+      open?: RuleOutcome[];
+    }
+  | undefined {
   const settled =
     ctx.principal && settledBy(ctx.principal.timeline, ctx.simulationDate);
-  if (!settled) return undefined;
+  if (!settled) return takenAsSettled(ctx);
   const L = textFor(ctx);
   const now = episodeOn(ctx.timeline, ctx.simulationDate)!;
   const who = now.dependantOf === 'PARTNER' ? 'partner' : 'child';
@@ -2841,6 +3104,54 @@ function settledPrincipal(
         ),
       };
 }
+
+/**
+ * A comparison takes P as settled before the partner, as the partner's
+ * projected date does (contracts §24). Only the time is assumed: P's other
+ * requirements on that day stay `open` until met or confirmed. It does not
+ * count where the partner did not hold their permission then.
+ */
+function takenAsSettled(ctx: RuleContext) {
+  const from = ctx.principal?.timeline.takenAsSettledOn;
+  if (!from || from > ctx.simulationDate) return undefined;
+  const principal = {
+    timeline: timelineAtFiling(ctx.principal!.timeline, from),
+    simulationDate: from,
+    projectedFrom: ctx.projectedFrom,
+    locale: ctx.locale,
+  };
+  // The answers for that day can move the application to a later one, or
+  // leave none.
+  const filing = skilledWorkerFiling(principal, from);
+  const date = filing?.applicationDate;
+  if (!filing?.requirements || !date || date > ctx.simulationDate)
+    return undefined;
+  const then = episodeOn(ctx.timeline, date);
+  if (!then || !isSkilledWorkerPartner(then)) return undefined;
+  return {
+    met: true,
+    date,
+    open: [
+      ...filing.requirements,
+      // A look ahead takes a day in the window and leaves a refusal to P's own
+      // result, as a joint day does.
+      ...(underEarnedSettlementRules(date) && !ctx.projectedFrom
+        ? [runRule(clSwOneOff, principal)]
+        : []),
+    ].filter((r) => r.status !== 'PASS'),
+    explanation: textFor(ctx)(
+      `按主申请人已于 ${date} 先作为 Skilled Worker 定居计算（推算最早日期时也这样假设），当时本人持有其 dependent partner 许可（SW 39.1(b)）`,
+      `This takes the principal applicant as having settled first, as a Skilled Worker on ${date}, as the projected date does; this person then held permission as their dependent partner (SW 39.1(b))`,
+    ),
+  };
+}
+
+/** On a partner's result that rests on it (contracts §24). */
+export const takenAsSettledNote = (L: Lang, date: IsoDate) =>
+  L(
+    `这里假设主申请人已于 ${date} 先定居（SW 39.1(b)），推算最早日期时也这样假设。主申请人自己的评估仍按还没有定居算，日期可能不同。`,
+    `This takes the principal applicant as having settled first, on ${date} (SW 39.1(b)), as the projected date does. Their own assessment still takes them as not settled, so its date can differ.`,
+  );
 
 const settledPrincipalAssumption = (L: Lang) =>
   L(
@@ -2906,6 +3217,10 @@ export function skilledWorkerPartnerResidence(
   | (CurrentResidence & {
       principal?: { requirements?: RuleOutcome[] };
       principalSettles?: IsoDate;
+      /** The first of those days on which the partner holds permission. */
+      settlesOn?: IsoDate;
+      /** A comparison takes P as settled on this day. */
+      takenAsSettledOn?: IsoDate;
       principalWindow?: boolean;
       /** P's deadline on the wider reading of SW 19.2(e)(ii)(1) (PD-662). */
       principalWider?: IsoDate;
@@ -2929,25 +3244,19 @@ export function skilledWorkerPartnerResidence(
       cl.values.skilledWorkerQualifyingYears.value,
       { notBefore, appliesOn: isSkilledWorkerPartner },
     );
-  if (settled) return ownFrom();
+  if (settled) {
+    const own = ownFrom();
+    return own && settled.open
+      ? { ...own, takenAsSettledOn: settled.date }
+      : own;
+  }
   const joint = jointApplication(principalDate!, ownFrom, (notBefore) =>
-    skilledWorkerFiling(
-      {
-        timeline: ctx.principal!.timeline,
-        simulationDate,
-        locale: ctx.locale,
-      },
-      notBefore,
-      route.years,
-    ),
+    skilledWorkerFiling(principalOf(ctx), notBefore, route.years),
   );
   if (joint || route.years !== FIVE) return joint;
   // HC 791: P's 5-year filing must fall within the SW 19.2(e) window, so a
-  // later joint day may not exist. P then settles first and the partner,
-  // holding partner permission at the time, applies under SW 39.1(b)
-  // (review215-1, decision 5). P may apply on any day from the earliest
-  // filing to the window's deadline, so partner permission held on any of
-  // those days will do (review215-2 risk 3).
+  // later joint day may not exist. P then settles first and the partner
+  // applies under SW 39.1(b) (review215-1, decision 5).
   const own = ownFrom();
   if (
     !own?.applicationDate ||
@@ -2955,43 +3264,77 @@ export function skilledWorkerPartnerResidence(
     own.applicationDate <= principalDate!
   )
     return undefined;
-  const principalTimeline = ctx.principal!.timeline;
+  const first = principalSettlesFirst(ctx, own.applicationDate, counts);
+  return first && { ...own, ...first };
+}
+
+/**
+ * Whether P, taken as settled in `ctx`, could as well apply on `date` with
+ * the partner (SW 39.1(a)), with nothing more to confirm than before.
+ */
+export function principalAppliesOn(ctx: RuleContext, date: IsoDate) {
+  const open = settledPrincipal(ctx)?.open?.map((r) => r.id) ?? [];
+  return [FIVE, TEN].some((years) => {
+    const filing = skilledWorkerFiling(principalOf(ctx), date, years);
+    return (
+      filing?.applicationDate === date &&
+      filing.requirements?.every(
+        (r) => r.status === 'PASS' || open.includes(r.id),
+      )
+    );
+  });
+}
+
+/**
+ * SW 39.1(b): P, not settled yet, settles after 5 years while the partner
+ * holds permission as their partner, before the partner applies on `by`. P may
+ * apply on any day from the earliest filing to the window's deadline, so
+ * partner permission held on any of those days will do (review215-2 risk 3).
+ */
+export function principalSettlesFirst(
+  ctx: RuleContext,
+  by: IsoDate,
+  counts = isSkilledWorkerPartner,
+) {
+  const principalDate = principalApplicationDate(ctx, 'CL-SW-RESIDENCE-5Y');
+  if (!principalDate) return undefined;
   // SW 19.2(e) binds P only for a 5-year filing under HC 791 that is not
   // SW 21.3: a filing before the HC 791 date, or a period entirely in
   // Table 3 jobs, has no window to cut the check short (review215-3
   // decision 4).
-  const facts = oneOffFacts({
-    timeline: principalTimeline,
-    simulationDate,
-    locale: ctx.locale,
-  });
-  const bound = underEarnedSettlementRules(principalDate!) && !facts.exempt;
+  const facts = oneOffFacts(principalOf(ctx), true);
+  const bound = underEarnedSettlementRules(principalDate) && !facts.exempt;
   const until = (deadline?: IsoDate) =>
     !bound
       ? undefined
-      : deadline && deadline > principalDate!
+      : deadline && deadline > principalDate
         ? deadline
-        : principalDate!;
+        : principalDate;
   // P may apply up to the later deadline where the readings of "completes
   // the 5-year qualifying period" differ (PD-662; review221-4 risk 2).
   const first = until(facts.deadline?.date);
   const wider = until(facts.occupation?.date);
   // The partner's last grant is assumed renewed up to their own filing, as
   // the dates above assume (task 221, risk 1).
-  const renewed = timelineAtFiling(timeline, own.applicationDate);
-  const held = (last?: IsoDate) =>
-    renewed.episodes.some(
-      (e) =>
-        counts(e) &&
-        e.validTo >= principalDate! &&
-        (last === undefined || e.validFrom <= last),
-    );
+  const renewed = timelineAtFiling(ctx.timeline, by);
+  const heldOn = (last?: IsoDate) =>
+    renewed.episodes
+      .filter(
+        (e) =>
+          counts(e) &&
+          e.validTo >= principalDate &&
+          (last === undefined || e.validFrom <= last),
+      )
+      .map((e) => (e.validFrom > principalDate ? e.validFrom : principalDate))
+      .sort()
+      .at(0);
   const settles = { principalSettles: principalDate, principalWindow: bound };
-  return held(first)
-    ? { ...own, ...settles }
-    : wider && wider > first! && held(wider)
-      ? { ...own, ...settles, principalWider: wider }
-      : undefined;
+  const settlesOn = heldOn(first);
+  if (settlesOn) return { ...settles, settlesOn };
+  const later = wider && wider > first! ? heldOn(wider) : undefined;
+  return later
+    ? { ...settles, settlesOn: later, principalWider: wider }
+    : undefined;
 }
 
 export const clSwPartner5Y = defineRule(
@@ -3077,12 +3420,13 @@ export const clSwPartner5Y = defineRule(
           assumptions,
         };
       }
+      const open = settled.open ?? [];
       return settled.met
         ? {
-            status: 'PASS',
+            status: open.length ? 'UNKNOWN' : 'PASS',
             explanation: L(
-              `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）。`,
-              `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1).`,
+              `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）${open.length ? `，前提是主申请人的${open.map((r) => `「${r.title}」`).join('')}得到满足或确认` : ''}。`,
+              `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1)${open.length ? `, if the principal applicant’s ${open.map((r) => `“${r.title}”`).join(', ')} can be met or confirmed` : ''}.`,
             ),
             assumptions,
           }
@@ -3224,16 +3568,11 @@ export function skilledWorkerChildFiling(ctx: RuleContext) {
   const route = principalSkilledWorkerRoute(ctx);
   const due = principalApplicationDate(ctx, route.residence);
   if (!due) return undefined;
-  const { timeline, simulationDate, locale } = ctx;
   return jointApplication(
     due,
-    (notBefore) => childFiling(timeline, notBefore, 'SKILLED_WORKER'),
+    (notBefore) => childFiling(ctx.timeline, notBefore, 'SKILLED_WORKER'),
     (notBefore) =>
-      skilledWorkerFiling(
-        { timeline: ctx.principal!.timeline, simulationDate, locale },
-        notBefore,
-        route.years,
-      ),
+      skilledWorkerFiling(principalOf(ctx), notBefore, route.years),
   );
 }
 

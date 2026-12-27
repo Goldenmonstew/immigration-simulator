@@ -168,20 +168,19 @@ function assessDatedFamilyMaintenance(
     '已确认住宿不满足要求。',
     'You confirmed that the accommodation requirement is not met.',
   );
-  // Keep the answers needed to reproduce the result without disclosing unused
-  // amounts or evidence about another application in a shared link.
-  const usedAnswers: FamilyMaintenanceAnswers = { applicationDate };
+  // Keep the answers needed to reproduce the result, and both yes or no
+  // answers about this application, without disclosing unused amounts or the
+  // household in a shared link.
+  const usedAnswers: FamilyMaintenanceAnswers = {
+    applicationDate,
+    evidence,
+    accommodation,
+  };
   const finish = (result: RuleResult) => ({ result, usedAnswers });
   if (evidence === false || accommodation === false) {
     const failures = [];
-    if (evidence === false) {
-      usedAnswers.evidence = false;
-      failures.push(evidenceFailure);
-    }
-    if (accommodation === false) {
-      usedAnswers.accommodation = false;
-      failures.push(accommodationFailure);
-    }
+    if (evidence === false) failures.push(evidenceFailure);
+    if (accommodation === false) failures.push(accommodationFailure);
     return finish({ status: 'FAIL', explanation: failures.join(' '), sources });
   }
   usedAnswers.decisionDate = decisionDate;
@@ -326,7 +325,6 @@ function assessDatedFamilyMaintenance(
       ),
     );
   }
-  Object.assign(usedAnswers, { evidence, accommodation });
 
   // SRC-054 pp9–10, 12–13: express the weekly amounts in whole pence,
   // rounding the savings conversion down before the comparison.

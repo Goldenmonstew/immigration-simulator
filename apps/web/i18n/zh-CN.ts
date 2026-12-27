@@ -43,6 +43,8 @@ export const zhCN = {
   'swFiveYear.principal': '主申请人按 HC 791 定居的情况',
   'swFiveYear.refused':
     '{from} 当日或之后递交的 Skilled Worker 定居申请是否被拒过？',
+  'swFiveYear.refusedAssumed':
+    '这里选着“否”，是情景实验室（What-if）比较时的假设，不是你的回答；与实际不符的，请改选。',
   'swFiveYear.refusedHint':
     '{from} 起递交的申请按 Statement of Changes HC 791 审理：一般须满 {ten} 年，薪资至少 £{salary} 等情形可按 {five} 年申请。{from} 起递交的任何 Skilled Worker 定居申请被拒后，就不能再按 {five} 年申请（SW 19.2(e)(i)）。',
   'swFiveYear.appliedBefore':
@@ -50,11 +52,13 @@ export const zhCN = {
   'swFiveYear.appliedBeforeHint':
     'care worker 与 Appendix Skilled Occupations Table 3a 职业的过渡安排要求合格期包含 {cutoff} 前申请获批的许可（SW 21.2(a)）。许可起始日与担保证明（CoS）签发日无法确定时才问。',
   'swFiveYear.careEarnings':
-    '截至递交日 {date} 的 {months} 个月里，你从担保方取得的收入是否至少 £{earnings}？',
+    '截至递交日 {date} 的 {months} 个月里（自雇的，在递交日前最近一个完整的 financial year 里），你从担保方取得的收入是否至少 £{earnings}？有产假、病假等无薪或减薪的，先按下面的说明折算，再看是否达到。',
   'swFiveYear.laterDate':
     '按上面的答复，模拟器改按递交日 {date} 判断。请按该日确认以下情况，暂时无法确认的可留为未知。',
   'swFiveYear.careEarningsHint':
-    '按 SW 23A.5–23A.7 计；这 {months} 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，按该条调整计算期间。',
+    '按 SW 23A.5–23A.7 计；自雇的，看递交日前最近一个完整的 financial year。这 {months} 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，内政部可以调整要求（SW 23A.7），可以这样估算：合计不超过 {absenceLimit} 个月的，只看其余月份，按比例算，例如无薪 {absent} 个月，就看其余 {worked} 个月的收入是否达到 £{earnings} 的 {worked}/{months}（约 £{share}）；有任何一次超过 {absenceLimit} 个月的，改看第一次这样的缺勤开始那天为止的 {months} 个月。合计超过 {absenceLimit} 个月、但每次都没有超过的，官方没有写怎么算，可以先不选。',
+  'swFiveYear.premise':
+    '结果页按 {five} 年推算的日期，以下面的情况得到确认为前提；没有回答，{five} 年这条路线就没有结论。',
   'swRowE.principal': '主申请人的定居薪资',
   'swRowE.retainedApplication':
     '这段许可是否基于 Tier 2 (General) 路线关闭前递交的申请获批？',
@@ -341,6 +345,8 @@ export const zhCN = {
   'screening.settledWorkerPartner':
     '主申请人的筛查需要专业复核。现行 Skilled Worker 伴侣定居按伴侣本人评估（SW 38.1、39.1(b)）。',
   'principal.settled': '主申请人是否已定居',
+  'principal.takenAsSettled':
+    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} 作为 Skilled Worker 定居，前提是那次申请符合条件、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。',
   'principal.settledDate': '定居获批日期',
   'principal.settledRoute': '定居时所持签证路线',
   'episodes.immigrationSalaryList':
@@ -553,6 +559,12 @@ export const zhCN = {
   'whatif.controls': '调整情景',
   'whatif.date': '模拟日期',
   'whatif.income': '个人年收入',
+  'whatif.laterIncome': '所选日期要看 {year} 以后的收入，问卷里没有问过。',
+  'whatif.sameIncome': '当作收入不变',
+  'whatif.sameIncomeTicked':
+    '勾选：{year} 以后没有填的年度都当作与 {year} 相同，包括伴侣的收入。结果页推算日期时也是这样假设的。',
+  'whatif.sameIncomePrincipal': '主申请人的收入也这样看。',
+  'whatif.sameIncomeUnticked': '不勾选：当作没有填写。',
   'whatif.enableIncome': '启用收入改写',
   'whatif.incomeHint':
     '将最近 N 个已结束的 tax year 的个人年收入统一为 X；未启用时保留草稿收入。预设按钮会启用改写。',
@@ -568,14 +580,28 @@ export const zhCN = {
     '在外 {days} 个整天（现行法按整天计，出境与返英当天不计；改革栏按 PD-054 的模拟假设计入这两天）。',
   'whatif.tripIncomplete': '填好出境日和返英日后才计入这次离境。',
   'whatif.tripInvalid': '返英日早于出境日，这次离境不计入。',
-  'whatif.cardDatePassed': '模拟日期晚于问卷里最后一张证件的到期日（{date}）。',
+  'whatif.cardDatePassed':
+    '所选日期晚于问卷里最后一份许可或签证的到期日（{date}）。',
   'whatif.cardDatesPassed':
-    '问卷里有两份证件记录，模拟日期晚于各自最后一张证件的到期日（{date}）。',
+    '问卷里有两份许可记录，所选日期晚于各自最后一份的到期日（{date}）。',
   'whatif.renewed': '当作已按时续期',
   'whatif.renewedTicked':
-    '勾选：当作到期前已经续期，模拟日期那天仍然有效，与结果页推算日期时的假设相同。',
+    '勾选：当作到期前已经续期，所选日期那天仍然有效，与结果页推算日期时的假设相同。',
   'whatif.renewedUnticked':
-    '不勾选：按你填写的到期日和续期情况算。没有续期的，模拟日期那天已经过期，可以看过期以后才申请是什么结果。',
+    '不勾选：按你填写的到期日和续期情况算。没有续期的，所选日期那天已经过期，可以看过期以后才申请是什么结果。',
+  'whatif.renewedPrincipal':
+    '你和主申请人的许可都这样看：已经到期的，当作按时续期了。',
+  'whatif.principalFirst':
+    '结果页给伴侣的日期，前提是主申请人先定居；问卷里主申请人还没有定居。',
+  'whatif.principalSettled': '当作主申请人已先定居',
+  'whatif.principalSettledTicked':
+    '勾选：现行法律一栏当作主申请人已在 {date} 先定居，与结果页推算日期时的假设相同。主申请人还没有满足或确认的条件会照样列出，不当作已经满足。',
+  'whatif.principalSettledUnticked': '不勾选：按主申请人还没有定居算。',
+  'whatif.notRefused': '没有被拒过',
+  'whatif.refused': '被拒过',
+  'whatif.refusalUnknown': '不确定',
+  'whatif.refusalAssumed':
+    '这是假设：所选日期还没有到，你在问卷里也没有答过这一题。结果页推算日期时也是这样假设的。',
   'whatif.reset': '重置',
   'whatif.back': '返回结果',
   'whatif.before': '之前',
@@ -649,6 +675,7 @@ export const zhCN = {
   'screening.debt': '是否有未清偿的政府债务？',
   'screening.message':
     '你申报了犯罪记录，需要受监管的专业评估。本模拟器在此停止自动判断，不再收集后续信息。',
+  'screening.ifBno': '持 BN(O) 签证的人：',
   'breaches.title': '违规记录',
   'breaches.item': '违规记录',
   'breaches.add': '添加违规记录',
@@ -774,6 +801,8 @@ export const zhCN = {
   'episodes.from': '有效期开始',
   'episodes.to': '有效期结束',
   'episodes.role': '申请人身份',
+  'episodes.takenAsRenewed':
+    '这个日期不是你填的：这份答案来自情景实验室（What-if）的比较，那里把这段许可当作已按时续期，写进了一个更晚的日期。原来填的是 {date}。把模拟日期改回 {date} 或更早，或者在它后面另加一段许可，都会恢复原来的日期。',
   'episodes.roleHint':
     '看这段许可是不是以另一人的 dependant（随行家属）身份获批的：是就选“随行家属”，例如工签、全球人才持有人的伴侣或子女，不论是否与对方同时获批；不是就选“主申请人”，例如工签本人，或以英国公民、定居者伴侣身份持家庭签证的人。',
   'episodes.MAIN': '主申请人',
@@ -795,6 +824,9 @@ export const zhCN = {
     '英国 tax year 从 4 月 6 日至次年 4 月 5 日。最后一步修改模拟日期后，年份会同步更新。',
   'income.simulationDate':
     '按模拟日期 {date} 列出年份；模拟日期在最后一步修改。',
+  'income.assumed':
+    '这份答案来自情景实验室（What-if）的比较：有的 tax year 没有填，当作收入不变，已在那一年旁边写明。改动任何一年的收入，都会取消这个假设。',
+  'income.assumedYear': '比较时当作与 {year} 相同（£{amount}），不是你填的。',
   'income.copyAbove': '与 {year} 相同',
   'income.earnings': '个人年收入',
   'income.partner': '伴侣年收入（可选）',

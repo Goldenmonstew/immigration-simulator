@@ -111,21 +111,48 @@ export function permissionChanges(timeline: PersonTimeline): IsoDate[] {
   ].sort();
 }
 
+/** The grant that ends last, once each one ends before the next starts (replaceSuperseded). */
+export function finalGrant(
+  timeline: PersonTimeline,
+): ImmigrationEpisode | undefined {
+  const lastDay = timeline.episodes
+    .map((e) => e.validTo)
+    .sort()
+    .at(-1);
+  return lastDay ? episodeOn(timeline, lastDay) : undefined;
+}
+
+/**
+ * The end a grant was recorded with, also once it is taken as renewed. A later
+ * grant can have ended it before that (replaceSuperseded).
+ */
+export const recordedEnd = ({ validTo, recordedTo }: ImmigrationEpisode) =>
+  recordedTo && recordedTo < validTo ? recordedTo : validTo;
+
+/** `timeline` with the grants that start after `simulationDate` noted. */
+export function notePlanned(
+  timeline: PersonTimeline,
+  simulationDate: IsoDate,
+): PersonTimeline {
+  return {
+    ...timeline,
+    episodes: timeline.episodes.map((e) =>
+      e.validFrom > simulationDate ? { ...e, planned: true } : e,
+    ),
+  };
+}
+
 /** For a projected filing after the final grant, assume renewal of that grant only. */
 export function timelineAtFiling(
   timeline: PersonTimeline,
   date: IsoDate,
 ): PersonTimeline {
-  const lastDay = timeline.episodes
-    .map((e) => e.validTo)
-    .sort()
-    .at(-1);
-  if (!lastDay || date <= lastDay) return timeline;
-  const lastGrant = episodeOn(timeline, lastDay);
+  const last = finalGrant(timeline);
+  if (!last || date <= last.validTo) return timeline;
   return {
     ...timeline,
     episodes: timeline.episodes.map((e) =>
-      e === lastGrant ? { ...e, validTo: date } : e,
+      e === last ? { ...e, validTo: date, recordedTo: recordedEnd(e) } : e,
     ),
   };
 }
@@ -602,8 +629,8 @@ export function currentResidence(
     // The residence is fixed at the expiry; the filing can wait for a
     // declared return to the UK (UKA 10.2(d)).
     const applied = checkLocation
-      ? nextKnownApplicationDate(timeline, application)
-      : application;
+      ? nextKnownApplicationDate(timeline, notBefore)
+      : notBefore;
     if (!applied) return undefined;
     const result = asOf(run, ancestryExpiry, applied);
     return result.completion <= ancestryExpiry ? result : undefined;

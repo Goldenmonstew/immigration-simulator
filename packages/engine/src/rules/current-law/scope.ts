@@ -17,6 +17,7 @@ import {
   onGlobalTalent,
   onHongKongBno,
   onInnovatorFounder,
+  onFiveYearFamilyChild,
   onPrivateLife,
   onProtection,
   onSkilledWorker,
@@ -26,7 +27,6 @@ import {
   selectsSkilledWorkerSettledChild,
 } from './shared';
 import { ukAncestryResidence } from './ancestry';
-import { onFiveYearFamilyChild } from './family';
 import { longResidenceMet } from './long-residence';
 
 /** The route is still assessed when its applicant cannot file on this day. */
@@ -330,21 +330,34 @@ export const clScope = defineRule(
         ),
       };
     }
-    const explanation =
-      current && isSkilledWorkerDependant(current)
-        ? partner || child
-          ? L(
-              `当前持 Skilled Worker 的 dependent ${partner ? 'partner' : 'child'} 许可；填写主申请人信息后可按 SW 38–SW 46 判断。`,
-              `Currently holds Skilled Worker permission as a dependent ${partner ? 'partner' : 'child'}; this can be assessed under SW 38–SW 46 once the principal applicant’s details are provided.`,
-            )
-          : L(
-              '当前持 Skilled Worker 的 dependant 许可，未填写是作为主申请人的伴侣还是子女随行。',
-              'Currently holds Skilled Worker permission as a dependant; not provided whether this is as the principal applicant’s partner or child.',
-            )
+    if (!current) {
+      const ended = timeline.episodes
+        .map((e) => e.validTo)
+        .filter((to) => to < simulationDate)
+        .sort()
+        .at(-1);
+      return {
+        status: 'UNKNOWN',
+        explanation: L(
+          `${simulationDate} 那天没有有效的许可${ended ? `，之前的最后一段到 ${ended} 到期` : ''}。现行规则要看申请那天持有哪条路线的许可，所以无法判断。`,
+          `No permission is held on ${simulationDate}${ended ? `: the last one before it expired on ${ended}` : ''}. The current rules depend on the route of the permission held on the application date, so this cannot be assessed.`,
+        ),
+      };
+    }
+    const explanation = isSkilledWorkerDependant(current)
+      ? partner || child
+        ? L(
+            `当前持 Skilled Worker 的 dependent ${partner ? 'partner' : 'child'} 许可；填写主申请人信息后可按 SW 38–SW 46 判断。`,
+            `Currently holds Skilled Worker permission as a dependent ${partner ? 'partner' : 'child'}; this can be assessed under SW 38–SW 46 once the principal applicant’s details are provided.`,
+          )
         : L(
-            '现行规则只建模了 Skilled Worker（主申请人及其 dependent partner / child）、Hong Kong BN(O) 与 Global Talent 主申请人及其 dependant、Appendix FM 伴侣及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线的子女按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人、UK Ancestry、Innovator Founder 与 Private Life 主申请人、Long Residence；当前路线不在其中，也不满足 Long Residence 的 10 年，无法判断其他路线的定居条件。',
-            'The current rules are modelled only for Skilled Worker (main applicants and their dependent partners / children), Hong Kong BN(O) and Global Talent main applicants and their dependants, Appendix FM partners and their children (Appendix Settlement Family Life on the 10-year route; paragraph 298 of Part 8 of the Immigration Rules for the children of 5-year route partners), main applicants with refugee status or humanitarian protection, UK Ancestry, Innovator Founder and Private Life main applicants, and Long Residence; the current route is none of these, and the 10 years for Long Residence are not met, so the settlement requirements of other routes cannot be assessed.',
-          );
+            '当前持 Skilled Worker 的 dependant 许可，未填写是作为主申请人的伴侣还是子女随行。',
+            'Currently holds Skilled Worker permission as a dependant; not provided whether this is as the principal applicant’s partner or child.',
+          )
+      : L(
+          '现行规则只建模了 Skilled Worker（主申请人及其 dependent partner / child）、Hong Kong BN(O) 与 Global Talent 主申请人及其 dependant、Appendix FM 伴侣及其子女（10 年路线按 Appendix Settlement Family Life，5 年路线的子女按 Immigration Rules Part 8 第 298 段）、持 refugee status 或 humanitarian protection 的主申请人、UK Ancestry、Innovator Founder 与 Private Life 主申请人、Long Residence；当前路线不在其中，也不满足 Long Residence 的 10 年，无法判断其他路线的定居条件。',
+          'The current rules are modelled only for Skilled Worker (main applicants and their dependent partners / children), Hong Kong BN(O) and Global Talent main applicants and their dependants, Appendix FM partners and their children (Appendix Settlement Family Life on the 10-year route; paragraph 298 of Part 8 of the Immigration Rules for the children of 5-year route partners), main applicants with refugee status or humanitarian protection, UK Ancestry, Innovator Founder and Private Life main applicants, and Long Residence; the current route is none of these, and the 10 years for Long Residence are not met, so the settlement requirements of other routes cannot be assessed.',
+        );
     return { status: 'UNKNOWN', explanation };
   },
 );

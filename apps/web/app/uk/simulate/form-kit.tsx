@@ -1,33 +1,26 @@
 'use client';
 
-import { Field } from '../../simulate/field';
 import { useRouter } from 'next/navigation';
-import { useEffect, useReducer, useRef, useState } from 'react';
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   familyMaintenanceFields,
   hasFamilyPartnerFiveYear,
   onProtection,
 } from '@uk-immigration/engine';
-import type {
-  ImmigrationBreach,
-  ImmigrationEpisode,
-  PersonTimeline,
-} from '@uk-immigration/engine';
+import type { ImmigrationBreach, PersonTimeline } from '@uk-immigration/engine';
 import type { TranslationKey } from '../../../i18n';
-import { useTranslation } from '../../../i18n/locale';
 import { countryPath } from '../../../lib/site-countries';
-import { punct } from '../../../i18n/punctuation';
 import {
   activePersonDraft,
   assessesSettledWorkerDependant,
   currentEpisode,
   familyMaintenancePrincipal,
+  neededAssumptions,
   needsPrincipal,
   stepSequence,
   draftReducer,
   shortCircuitKeys,
-  MAX_DATE,
   withoutYearErrors,
 } from '../../../lib/questionnaire';
 import type { Draft, Errors, ScreeningKey } from '../../../lib/questionnaire';
@@ -46,6 +39,7 @@ import {
 } from '../../../lib/storage';
 import { ukModule } from '../../../lib/uk-module';
 import styles from '../../simulate/form.module.css';
+import { useQuestionKit } from './question-kit';
 
 function recordFamilyMaintenanceSubmission(
   timeline: PersonTimeline,
@@ -61,14 +55,13 @@ function recordFamilyMaintenanceSubmission(
 }
 
 export function useFormKit() {
-  const { t, locale } = useTranslation();
-  const p = punct(locale);
   const router = useRouter();
-  const [draft, dispatch] = useReducer(
+  const [answers, dispatch] = useReducer(
     draftReducer,
     undefined,
     ukModule.createDraft,
   );
+  const draft = useMemo(() => neededAssumptions(answers), [answers]);
   const [ready, setReady] = useState(false);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [errors, setErrors] = useState<Errors>({});
@@ -84,8 +77,8 @@ export function useFormKit() {
   const heading = useRef<HTMLHeadingElement>(null);
   // A saved draft that could not be read is kept until the user edits.
   const keepRejected = useRef(false);
-  const active = activePersonDraft(draft);
-  const { timeline } = active;
+  const kit = useQuestionKit(draft, dispatch, errors);
+  const { t, locale, active, timeline, update } = kit;
   const familyPartnerFiveYear = hasFamilyPartnerFiveYear(timeline);
   const current = currentEpisode(active);
   const protectionMain = onProtection(timeline, active.simulationDate);
@@ -162,17 +155,6 @@ export function useFormKit() {
     if (ready) setErrors(withoutYearErrors);
   }, [draft, ready]);
 
-  const update = (patch: Partial<PersonTimeline>) =>
-    dispatch({ type: 'timeline', patch });
-  const fieldProps = (id: string, hasHint = false) => ({
-    id,
-    'aria-invalid': errors[id] ? (true as const) : undefined,
-    'aria-describedby':
-      [hasHint ? `${id}-hint` : '', errors[id] ? `${id}-error` : '']
-        .filter(Boolean)
-        .join(' ') || undefined,
-  });
-  const amount = (value: string) => (value === '' ? undefined : Number(value));
   const goTo = (step: number) => {
     setErrors({});
     dispatch({ type: 'step', step });
@@ -255,32 +237,12 @@ export function useFormKit() {
       }
     } else goTo(sequence[position + 1]);
   };
-  const updateEpisode = (index: number, patch: Partial<ImmigrationEpisode>) =>
-    dispatch({ type: 'episode', index, patch });
   const updateBreach = (index: number, patch: Partial<ImmigrationBreach>) =>
     update({
       immigrationBreaches: timeline.immigrationBreaches.map((breach, i) =>
         i === index ? { ...breach, ...patch } : breach,
       ),
     });
-  const dateField = (
-    id: string,
-    label: string,
-    value: string,
-    onChange: (value: string) => void,
-    required = false,
-  ) => (
-    <Field id={id} label={label} error={errors[id]}>
-      <input
-        {...fieldProps(id)}
-        type="date"
-        required={required}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        max={MAX_DATE}
-      />
-    </Field>
-  );
   const remove = (label: string, onClick: () => void) => (
     <button
       type="button"
@@ -293,12 +255,8 @@ export function useFormKit() {
   );
 
   return {
-    t,
-    locale,
-    p,
+    ...kit,
     router,
-    draft,
-    dispatch,
     ready,
     setReady,
     storageAvailable,
@@ -308,29 +266,21 @@ export function useFormKit() {
     draftRejected,
     screeningStopped,
     setStorageAvailable,
-    errors,
     setErrors,
     compactRoutes,
     setCompactRoutes,
     heading,
-    active,
-    timeline,
     familyPartnerFiveYear,
     current,
     protectionMain,
     editingPrincipal,
     sequence,
     position,
-    update,
-    fieldProps,
-    amount,
     goTo,
     finish,
     screen,
     submit,
-    updateEpisode,
     updateBreach,
-    dateField,
     remove,
   };
 }

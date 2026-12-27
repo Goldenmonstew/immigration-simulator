@@ -1,11 +1,22 @@
 import { hongKongBnoProfile } from './metadata';
 import { lifeChains, characterLifeEvents } from './hong-kong-bno-life';
-import { currentLaw2026_11 } from '@uk-immigration/policy-data';
+import {
+  currentLaw2026_11,
+  earnedSettlement2026_11,
+} from '@uk-immigration/policy-data';
 import type { Character, GameEvent } from '../types';
 import { balance } from '../balance';
 
 // Fictional household facts adapted from CL-HKBNO-FIVE-YEARS; only this adult is assessed.
 const policy = currentLaw2026_11.values;
+// Expected by the Home Office, not law yet: only the month is given (PD-728).
+const b2From = new Date(
+  `${earnedSettlement2026_11.values.hongKongBnoEnglishB2FromMonth.value}-01T00:00:00Z`,
+);
+const expectedChanges = {
+  zhCN: `内政部预计 ${b2From.getUTCFullYear()} 年 ${b2From.getUTCMonth() + 1} 月起 BN(O) 定居要 B2，已持签证的人也一样，在那之前仍是 B1（SRC-862）；新的犯罪记录要求也会适用，日期还没有公布（SRC-864）。`,
+  en: `the Home Office expects BN(O) settlement to need B2 from ${new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(b2From)}, including for people who already hold the visa, with B1 until then (SRC-862); the new criminality requirement will also apply, from a date not yet given (SRC-864).`,
+};
 const universalCreditReceiptNote = {
   zhCN: '这里仅记录你领取了 Universal Credit，它属于 public funds（SRC-006「Benefits open to new claims」）。BN(O) 许可通常附有不得领取 public funds 的条件（NRPF），符合条件可申请解除。许可条件及变更需另行核对（SRC-020 HK 9.2(a)、HK 65.1）。',
   en: 'This records that you received Universal Credit, which counts as public funds (SRC-006, “Benefits open to new claims”). BN(O) permission normally comes with a no recourse to public funds (NRPF) condition. You can apply to have it lifted if you meet the requirements. Check the conditions on your permission and any changes separately (SRC-020, HK 9.2(a) and HK 65.1).',
@@ -468,8 +479,8 @@ const events: GameEvent[] = [
         },
         effects: [{ type: 'stat', key: 'mood', delta: 3 }],
         note: {
-          zhCN: '现行法律栏 HK 60.1 仍为 B1，该 Appendix 不在 HC 1691 升 B2 清单内（SRC-020；SRC-007 EM 5.60）；改革栏框架外群体仍适用强化的 B2 与犯罪记录要求（SRC-001 p25–p26）。',
-          en: `In the current-law column HK 60.1 still requires ${policy.hongKongBnoSettlementEnglish.value}; this Appendix is outside the HC 1691 B2 list (SRC-020; SRC-007 EM 5.60); in the reform column, groups outside the framework still face enhanced B2 and criminal-record requirements (SRC-001 p25–p26).`,
+          zhCN: `现行法律栏 HK 60.1 仍为 B1，该 Appendix 不在 HC 1691 升 B2 清单内（SRC-020；SRC-007 EM 5.60）。${expectedChanges.zhCN}`,
+          en: `In the current-law column HK 60.1 still requires ${policy.hongKongBnoSettlementEnglish.value}; this Appendix is outside the HC 1691 B2 list (SRC-020; SRC-007 EM 5.60); ${expectedChanges.en}`,
         },
       },
     ],
@@ -500,8 +511,8 @@ const events: GameEvent[] = [
         ],
         sets: ['bno-b2-passed'],
         note: {
-          zhCN: '额外取得 B2 不改变现行法律栏 HK 60.1 的 B1 要求（SRC-020；SRC-007 EM 5.60）；改革栏框架外群体仍适用强化的 B2 与犯罪记录要求（SRC-001 p25–p26）。',
-          en: 'Additional B2 evidence does not change HK 60.1’s B1 requirement in the current-law column (SRC-020; SRC-007 EM 5.60); in the reform column, groups outside the framework still face enhanced B2 and criminal-record requirements (SRC-001 p25–p26).',
+          zhCN: `额外取得 B2 不改变现行法律栏 HK 60.1 的 B1 要求（SRC-020；SRC-007 EM 5.60）。${expectedChanges.zhCN}`,
+          en: `Additional B2 evidence does not change HK 60.1’s B1 requirement in the current-law column (SRC-020; SRC-007 EM 5.60); ${expectedChanges.en}`,
         },
       },
       {
@@ -1464,8 +1475,8 @@ const events: GameEvent[] = [
         ],
         sets: ['bno-b2-passed'],
         note: {
-          zhCN: '本情节假定通过，现行法律栏 HK 60.1 仍为 B1（SRC-020）；改革栏框架外群体仍适用强化的 B2 与犯罪记录要求（SRC-001 p25–p26）。',
-          en: 'This scenario assumes a pass; HK 60.1 still requires B1 in the current-law column (SRC-020); in the reform column, groups outside the framework still face enhanced B2 and criminal-record requirements (SRC-001 p25–p26).',
+          zhCN: `本情节假定通过，现行法律栏 HK 60.1 仍为 B1（SRC-020）。${expectedChanges.zhCN}`,
+          en: `This scenario assumes a pass; HK 60.1 still requires B1 in the current-law column (SRC-020); ${expectedChanges.en}`,
         },
       },
       {

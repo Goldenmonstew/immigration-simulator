@@ -29,6 +29,8 @@ export const myZh = {
   'my.result.amendmentNotice':
     '第二栏不是现行法律：它按 Constitution (Amendment) Act 2025 [Act A1752] 修正后的条文评估。这部宪法修正案已经刊宪，但尚未生效，生效日未定；本栏假设它在模拟日期已生效，且各条同日生效（修正案允许各条分别指定生效日）。在本工具评估的路径中，修正案只改变归化与登记为公民的条件，其他路径与现行规则一栏相同。s.12(2) 仅保留生效日前已递交且届时仍在审理的申请，因此模拟日当天或之后递交的按新申请评估。s.12(1) 是否适用于生效前出生者此后提出的申请，原文未写明，两种读法结论不同的条件显示为待确认。',
 
+  'my.whatif.passDatePassed':
+    '所选日期晚于问卷里最后一段准证的到期日（{date}）。',
   'my.whatif.date': '模拟日期（递交日）',
   'my.whatif.dateHint':
     '年龄、准证、居住与护照效期按新日期重新计算；已纳税年数、工作经验年数和每年在马天数按问卷所填数值，不随日期推进。',
@@ -212,6 +214,8 @@ export const myEn: Record<keyof typeof myZh, string> = {
   'my.result.amendmentNotice':
     'The second column is not current law: it assesses the text as amended by the Constitution (Amendment) Act 2025 [Act A1752]. This constitutional amendment has been gazetted but is not yet in force, and no commencement date has been set; the column assumes it is in force on the simulation date, every section on the same day (the amendment allows different dates). Among the routes this tool assesses, the amendment only changes the conditions for naturalisation and registration as a citizen, so every other route is as in the current rules column. Section 12(2) only saves applications filed before commencement and still pending then, so applications filed on or after the simulation date are assessed as new. Whether s.12(1) covers later applications by people born before it comes into force is not stated, so conditions the two readings decide differently show as needing confirmation.',
 
+  'my.whatif.passDatePassed':
+    'The date you chose is after the last day of the last pass you entered ({date}).',
   'my.whatif.date': 'Simulation date (application date)',
   'my.whatif.dateHint':
     'Ages, passes, residence and passport validity are worked out again for the new date. Years of tax paid, years of experience and days in Malaysia each year stay as entered and do not move with the date.',

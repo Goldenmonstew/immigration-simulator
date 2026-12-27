@@ -3,6 +3,7 @@ import {
   activeSkilledWorkerFiveYear,
   activeSkilledWorkerRowE,
   activeUkStudentFunds,
+  bnoCriminalityText,
   conflictingSevereDisabilityPremiums,
   evaluate,
   evaluateUkStudentFunds,
@@ -148,7 +149,7 @@ export function createDraft(): Draft {
   };
 }
 
-type Action =
+export type Action =
   | { type: 'restore'; draft: Draft }
   | { type: 'step'; step: number }
   | { type: 'timeline'; patch: Partial<PersonTimeline>; principal?: boolean }
@@ -217,7 +218,20 @@ export function draftReducer(state: Draft, action: Action): Draft {
         editingPrincipal || action.principal ? 'principal' : 'timeline';
       const timeline = {
         ...state[person]!,
+        // A comparison worked it out from the principal's answers, other than
+        // those about the application on that day.
+        ...(person === 'principal' &&
+          !('skilledWorkerFiveYear' in action.patch) && {
+            takenAsSettledOn: undefined,
+          }),
         ...action.patch,
+        // Nor does an edit keep the years it took as the same as another.
+        ...(action.patch.incomeYears && {
+          incomeYears: action.patch.incomeYears.map((row) => ({
+            ...row,
+            assumed: undefined,
+          })),
+        }),
       };
       return {
         ...state,
@@ -286,6 +300,11 @@ export function draftReducer(state: Draft, action: Action): Draft {
                 retainedTier2Application: undefined,
               }),
               ...(startChanged && { retainedTier2Application: undefined }),
+              // From a comparison link: the end typed here is the grant's own.
+              ...(action.patch.validTo !== undefined && {
+                recordedTo: undefined,
+              }),
+              ...(startChanged && { planned: undefined }),
               ...('socCode' in action.patch &&
                 action.patch.socCode !== episode.socCode && {
                   skilledWorkerRowE: undefined,
@@ -310,20 +329,18 @@ export function draftReducer(state: Draft, action: Action): Draft {
     }
     case 'screening':
       return {
-        ...state,
-        completed: false,
+        // An answer about the person, as any other.
+        ...draftReducer(state, {
+          type: 'timeline',
+          patch:
+            action.key === 'breach' && action.answer === 'no'
+              ? { immigrationBreaches: [] }
+              : {},
+        }),
         [editingPrincipal ? 'principalScreening' : 'screening']: {
           ...(editingPrincipal ? state.principalScreening : state.screening),
           [action.key]: action.answer,
         },
-        ...(action.key === 'breach' &&
-          action.answer === 'no' && {
-            [editingPrincipal ? 'principal' : 'timeline']: {
-              ...(editingPrincipal ? state.principal : state.timeline),
-              immigrationBreaches: [],
-            },
-          }),
-        ...(editingPrincipal && { principalCompleted: false }),
       };
     case 'date': {
       const withIncomeWindow = (timeline: PersonTimeline) => {
@@ -345,6 +362,44 @@ export function draftReducer(state: Draft, action: Action): Draft {
       };
     }
   }
+}
+
+/**
+ * A comparison's assumptions count only on a day that needs them (contracts
+ * §24): on one the permission entered still covers, or once a later one is
+ * entered, its end is as entered, and before the day assumed the principal has
+ * not settled. Not in the reducer: a date being typed passes through others.
+ */
+export function neededAssumptions(draft: Draft): Draft {
+  if (
+    ![draft.timeline, draft.principal].some(
+      (timeline) =>
+        timeline?.takenAsSettledOn ||
+        timeline?.episodes.some(({ recordedTo }) => recordedTo),
+    )
+  )
+    return draft;
+  const date = draft.simulationDate;
+  const onDate = ({
+    takenAsSettledOn: settled,
+    ...timeline
+  }: PersonTimeline): PersonTimeline => ({
+    ...timeline,
+    ...(settled && settled <= date && { takenAsSettledOn: settled }),
+    episodes: timeline.episodes.map(({ recordedTo, ...episode }) =>
+      recordedTo
+        ? date <= recordedTo ||
+          timeline.episodes.some((e) => e.validFrom > episode.validFrom)
+          ? { ...episode, validTo: recordedTo }
+          : { ...episode, recordedTo }
+        : episode,
+    ),
+  });
+  return {
+    ...draft,
+    timeline: onDate(draft.timeline),
+    ...(draft.principal && { principal: onDate(draft.principal) }),
+  };
 }
 
 export function visibleIncomeYears(draft: Draft): IncomeYear[] {
@@ -467,6 +522,7 @@ export function activeUkAnswers(draft: Draft): Draft {
       skilledWorkerChildBirth,
       skilledWorkerFiveYear,
       familyMaintenance,
+      takenAsSettledOn,
       ...rest
     } = timeline;
     const partner = hasFamilyPartnerFiveYear(timeline);
@@ -536,6 +592,7 @@ export function activeUkAnswers(draft: Draft): Draft {
               })
             : undefined,
         settled: principal ? settled : undefined,
+        takenAsSettledOn: principal ? takenAsSettledOn : undefined,
         skilledWorkerFiveYear:
           skilledWorkerFiveYear &&
           skilledWorkerFiveYearQuestions(
@@ -670,13 +727,22 @@ export function runSimulation(
   const { blocked, blockedByPrincipal, principalOnly } =
     simulationScreening(draft);
   if (blocked) {
+    // The Home Office has said how its new requirement will apply to Hong Kong
+    // BN(O). The screening can stop before the route is known.
+    const route = currentEpisode(
+      blockedByPrincipal ? { ...draft, timeline: draft.principal! } : draft,
+    )?.route;
+    const bno =
+      !route || route === 'HONG_KONG_BNO'
+        ? `${locale === 'en' ? ' ' : ''}${route ? '' : t('screening.ifBno', locale)}${bnoCriminalityText((zh, en) => (locale === 'en' ? en : zh), false)}`
+        : '';
     // The screening does not collect details needed for CriminalEvent entries.
     return {
       policyAsOf,
       byRuleSet: {},
       shortCircuit: {
         reason: 'CRIMINALITY',
-        message: `${blockedByPrincipal ? t('principal.prefix', locale) : ''}${t('screening.message', locale)}`,
+        message: `${blockedByPrincipal ? t('principal.prefix', locale) : ''}${t('screening.message', locale)}${bno}`,
       },
     };
   }

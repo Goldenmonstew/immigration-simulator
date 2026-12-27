@@ -50,6 +50,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swFiveYear.principal': 'Principal applicant’s settlement under HC 791',
   'swFiveYear.refused':
     'Has a Skilled Worker settlement application made on or after {from} been refused?',
+  'swFiveYear.refusedAssumed':
+    'The “No” selected here is an assumption from a comparison in the Scenario lab (What-if), not your answer. Change it if it is not right. ',
   'swFiveYear.refusedHint':
     'Applications from {from} are decided under Statement of Changes HC 791: generally {ten} years, with {five} years in cases such as a salary of at least £{salary}. Once any Skilled Worker settlement application made on or after {from} has been refused, a {five}-year application is no longer possible (SW 19.2(e)(i)).',
   'swFiveYear.appliedBefore':
@@ -57,11 +59,13 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swFiveYear.appliedBeforeHint':
     'The transitional arrangement for care workers and Appendix Skilled Occupations Table 3a jobs needs the period to include a grant applied for before {cutoff} (SW 21.2(a)). Asked only when the permission start and Certificate of Sponsorship (CoS) dates do not settle it.',
   'swFiveYear.careEarnings':
-    'In the {months} months to the filing date of {date}, did you earn at least £{earnings} from your sponsor?',
+    'In the {months} months to the filing date of {date} (if self-employed, in the last full financial year before it), did you earn at least £{earnings} from your sponsor? If you had unpaid absence or reduced pay, such as maternity or sick leave, first adjust for it as set out below.',
   'swFiveYear.laterDate':
     'With the answers above, the filing date checked moves to {date}. Confirm these details for that date, or leave them unknown if you cannot confirm them yet.',
   'swFiveYear.careEarningsHint':
-    'Count earnings as in SW 23A.5–23A.7. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under those paragraphs.',
+    'Count earnings as in SW 23A.5–23A.7; if you have been self-employed, those of the last full financial year before the filing date. For unpaid absence or reduced pay in the {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, the Home Office may adjust the requirement (SW 23A.7). To estimate: for up to {absenceLimit} months in all, take the other months pro rata, so with {absent} unpaid months, check whether you earned {worked}/{months} of £{earnings} (about £{share}) in the other {worked}; if any one absence was longer than {absenceLimit} months, check the {months} months ending on the day the first such absence started. The rules do not say how to adjust for more than {absenceLimit} months in all when no single absence was longer than that; you can leave this unanswered.',
+  'swFiveYear.premise':
+    'A {five}-year date on the result page depends on these being confirmed. Until you answer, the {five}-year route has no outcome.',
   'swRowE.principal': 'Principal applicant’s settlement salary',
   'swRowE.retainedApplication':
     'Was this permission granted on a Tier 2 (General) application made before the route closed?',
@@ -378,6 +382,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'screening.settledWorkerPartner':
     'The principal applicant’s screening requires regulated review. Current Skilled Worker partner settlement is assessed on the partner’s own circumstances (SW 38.1 and 39.1(b)).',
   'principal.settled': 'Has the principal applicant already settled?',
+  'principal.takenAsSettled':
+    'These answers come from a comparison in the Scenario lab (What-if): the “Current law” column takes the principal applicant as having settled as a Skilled Worker on {date}, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step. Changing any other answer about the principal applicant cancels this.',
   'principal.settledDate': 'Date settlement was granted',
   'principal.settledRoute':
     'Immigration route held when settlement was granted',
@@ -587,6 +593,14 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.controls': 'Adjust the scenario',
   'whatif.date': 'Simulation date',
   'whatif.income': 'Personal annual earnings',
+  'whatif.laterIncome':
+    'The date you chose needs earnings for tax years after {year}, which the questionnaire did not ask about.',
+  'whatif.sameIncome': 'Treat earnings as unchanged',
+  'whatif.sameIncomeTicked':
+    'Ticked: tax years after {year} left blank are taken as the same as {year}, including your partner’s earnings. The result page assumes the same when it works out dates.',
+  'whatif.sameIncomePrincipal':
+    'The principal applicant’s earnings are taken the same way.',
+  'whatif.sameIncomeUnticked': 'Unticked: they are taken as not provided.',
   'whatif.enableIncome': 'Enable earnings override',
   'whatif.incomeHint':
     'Set personal annual earnings to X for the most recent N completed tax years. When disabled, draft earnings are retained. Preset buttons enable the override.',
@@ -605,14 +619,28 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.tripInvalid':
     'The return date is before the departure date, so this trip is not counted.',
   'whatif.cardDatePassed':
-    'The simulation date is after the expiry date of the last permit or visa you entered ({date}).',
+    'The date you chose is after the expiry date of the last permit or visa you entered ({date}).',
   'whatif.cardDatesPassed':
-    'You entered two records of permits, and the simulation date is after the expiry date of the last one in each ({date}).',
+    'You entered two records of permits, and the date you chose is after the expiry date of the last one in each ({date}).',
   'whatif.renewed': 'Treat as renewed on time',
   'whatif.renewedTicked':
-    'Ticked: taken as renewed before it expired and still valid on the simulation date, as the result page assumes when it works out dates.',
+    'Ticked: taken as renewed before it expired and still valid on the date you chose, as the result page assumes when it works out dates.',
   'whatif.renewedUnticked':
-    'Unticked: worked out from the expiry date and any renewal you entered. If it was not renewed, it has expired by the simulation date, so you can see the result of applying after that.',
+    'Unticked: worked out from the expiry date and any renewal you entered. If it was not renewed, it has expired by the date you chose, so you can see the result of applying after that.',
+  'whatif.renewedPrincipal':
+    'This covers both your permission and the principal applicant’s: whichever has expired is taken as renewed on time.',
+  'whatif.principalFirst':
+    'The date the result page gives a partner depends on the principal applicant settling first. In your answers they have not settled yet.',
+  'whatif.principalSettled': 'Treat the principal applicant as settled first',
+  'whatif.principalSettledTicked':
+    'Ticked: the “Current law” column takes the principal applicant as having settled first, on {date}, as the result page assumes when it works out dates. Any of their requirements still to be met or confirmed are listed, not taken as met.',
+  'whatif.principalSettledUnticked':
+    'Unticked: worked out as if they have not settled yet.',
+  'whatif.notRefused': 'Not refused',
+  'whatif.refused': 'Refused',
+  'whatif.refusalUnknown': 'Not sure',
+  'whatif.refusalAssumed':
+    'This is assumed: the date you chose has not come yet, and you have not answered this in the questionnaire. The result page assumes the same when it works out dates.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',
@@ -721,6 +749,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'screening.debt': 'Do you have any outstanding government debt?',
   'screening.message':
     'You have reported a criminal record, which needs regulated professional assessment. This simulator stops the automated assessment here and does not collect further information.',
+  'screening.ifBno': 'For people on the BN(O) visa: ',
   'breaches.title': 'Immigration breach records',
   'breaches.item': 'Breach record',
   'breaches.add': 'Add a breach record',
@@ -865,6 +894,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.route': 'Immigration route',
   'episodes.from': 'Valid from',
   'episodes.to': 'Valid to',
+  'episodes.takenAsRenewed':
+    'You did not enter this date. These answers come from a comparison in the Scenario lab (What-if), which takes this permission as renewed on time and gives it a later date. The date you entered was {date}. Setting the simulation date back to {date} or earlier, or adding a later permission after this one, restores it.',
   'episodes.roleHint':
     'Choose dependant if this permission was granted as someone else’s dependant, for example the partner or child of a Skilled Worker or Global Talent holder, whether or not you were granted at the same time. Otherwise choose main applicant, for example a Skilled Worker, or a partner of a British citizen or settled person holding a family visa.',
   'episodes.role': 'Applicant role',
@@ -887,6 +918,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The UK tax year runs from 6 April to 5 April the following year. Changing the simulation date in the final step updates these years.',
   'income.simulationDate':
     'Tax years are listed for the simulation date {date}; change it in the last step.',
+  'income.assumed':
+    'These answers come from a comparison in the Scenario lab (What-if), which takes earnings as unchanged in some tax years left blank, as noted beside them. Changing the earnings of any year cancels this.',
+  'income.assumedYear':
+    'The comparison takes this as the same as {year} (£{amount}). You did not enter it.',
   'income.copyAbove': 'Same as {year}',
   'income.earnings': 'Personal annual earnings',
   'income.partner': 'Partner annual earnings (optional)',
