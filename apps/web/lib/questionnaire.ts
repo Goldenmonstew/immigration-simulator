@@ -287,6 +287,10 @@ export function draftReducer(state: Draft, action: Action): Draft {
                 retainedTier2Application: undefined,
               }),
               ...(startChanged && { retainedTier2Application: undefined }),
+              // From a comparison link: the end typed here is the grant's own.
+              ...(action.patch.validTo !== undefined && {
+                recordedTo: undefined,
+              }),
               ...('socCode' in action.patch &&
                 action.patch.socCode !== episode.socCode && {
                   skilledWorkerRowE: undefined,

@@ -29,6 +29,7 @@ import type {
   PtFullRequest,
 } from '../src';
 import { horizonEnd } from '../src/pilot';
+import { recordedEnd } from '../src/residence';
 
 // Task 273: what the shared renewal and search helpers must survive.
 const simulationDate = '2026-12-24';
@@ -368,7 +369,7 @@ describe('renewedCards', () => {
     expect(cards({ kind: 'unhcr', ...card })).toBeUndefined();
   });
 
-  test('United Kingdom: the last permission, and the principal’s', () => {
+  describe('United Kingdom', () => {
     const grant = (
       route: ImmigrationEpisode['route'],
       validTo = to,
@@ -389,48 +390,92 @@ describe('renewedCards', () => {
       immigrationBreaches: [],
       ...patch,
     });
-    const run = (timeline: PersonTimeline, principal?: PersonTimeline) =>
-      evaluate({ simulationDate, timeline, principal });
-    const cards = (...args: Parameters<typeof run>) =>
-      run(...args).renewedCards;
-    const bno = person([grant('HONG_KONG_BNO')]);
-    expect(cards(bno)).toEqual([{ to }]);
-    expect(adaptUkResult(run(bno)).renewedCards).toEqual([{ to }]);
-    expect(
-      cards(person([grant('HONG_KONG_BNO', '2026-12-23')])),
-    ).toBeUndefined();
-    // A later grant ends the one before it, whatever date that one shows.
-    expect(
-      cards(
-        person([
-          grant('SKILLED_WORKER', '2029-12-31'),
-          grant('HONG_KONG_BNO', to, '2026-06-01'),
-        ]),
-      ),
-    ).toEqual([{ to }]);
-    // No settlement period counts these, so no date takes them as renewed.
-    for (const route of ['VISIT', 'SEASONAL_WORKER', 'UKRAINE_SCHEME'] as const)
-      expect(cards(person([grant(route)])), route).toBeUndefined();
 
-    const partner = person(
-      [
-        {
-          ...grant('HONG_KONG_BNO'),
-          role: 'DEPENDANT',
-          dependantOf: 'PARTNER',
-        },
-      ],
-      { relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' }] },
-    );
-    const principal = person([grant('HONG_KONG_BNO', '2028-03-31')]);
-    expect(cards(partner, principal)).toEqual([{ to }, { to: '2028-03-31' }]);
-    // Settled, the principal needs none.
-    expect(
-      cards(partner, {
-        ...principal,
-        settled: { date: '2026-06-01', route: 'HONG_KONG_BNO' },
-      }),
-    ).toEqual([{ to }]);
+    test('the last permission, and the principal’s', () => {
+      const run = (timeline: PersonTimeline, principal?: PersonTimeline) =>
+        evaluate({ simulationDate, timeline, principal });
+      const cards = (...args: Parameters<typeof run>) =>
+        run(...args).renewedCards;
+      const bno = person([grant('HONG_KONG_BNO')]);
+      expect(cards(bno)).toEqual([{ to }]);
+      expect(adaptUkResult(run(bno)).renewedCards).toEqual([{ to }]);
+      expect(
+        cards(person([grant('HONG_KONG_BNO', '2026-12-23')])),
+      ).toBeUndefined();
+      // A later grant ends the one before it, whatever date that one shows.
+      expect(
+        cards(
+          person([
+            grant('SKILLED_WORKER', '2029-12-31'),
+            grant('HONG_KONG_BNO', to, '2026-06-01'),
+          ]),
+        ),
+      ).toEqual([{ to }]);
+      // No settlement period counts these, so no date takes them as renewed.
+      for (const route of [
+        'VISIT',
+        'SEASONAL_WORKER',
+        'UKRAINE_SCHEME',
+      ] as const)
+        expect(cards(person([grant(route)])), route).toBeUndefined();
+
+      const partner = person(
+        [
+          {
+            ...grant('HONG_KONG_BNO'),
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+          },
+        ],
+        { relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' }] },
+      );
+      const principal = person([grant('HONG_KONG_BNO', '2028-03-31')]);
+      expect(cards(partner, principal)).toEqual([{ to }, { to: '2028-03-31' }]);
+      // Settled, the principal needs none.
+      expect(
+        cards(partner, {
+          ...principal,
+          settled: { date: '2026-06-01', route: 'HONG_KONG_BNO' },
+        }),
+      ).toEqual([{ to }]);
+    });
+
+    test('a permission taken as renewed keeps the end entered', () => {
+      // A care worker abroad when it ran out: none applied for before the
+      // cut-off is left in the five years from the return (SW 21.2(a)).
+      const carer = (patch: Partial<ImmigrationEpisode>) =>
+        evaluate({
+          simulationDate: '2034-06-01',
+          timeline: person(
+            [
+              {
+                ...grant('SKILLED_WORKER', '2045-06-01', '2022-03-24'),
+                socCode: '6136',
+                salary: 38519,
+                ...patch,
+              },
+            ],
+            {
+              absences: [{ from: '2026-12-17', to: '2028-01-30' }],
+              english: { cefrLevel: 'B2' },
+              lifeInTheUk: { passed: true },
+            },
+          ),
+        }).byRuleSet['current-law-2026-11'];
+      expect(carer({ recordedTo: '2027-09-20' })).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 10,
+        earliestDate: '2038-01-02',
+      });
+      expect(carer({})?.outcome).toBe('INSUFFICIENT_INFORMATION');
+      // Ended by a later grant before that, it did not last until then.
+      expect(
+        recordedEnd({
+          ...grant('SKILLED_WORKER', '2026-11-30'),
+          recordedTo: '2027-09-20',
+        }),
+      ).toBe('2026-11-30');
+    });
   });
 
   test('Australia', () => {

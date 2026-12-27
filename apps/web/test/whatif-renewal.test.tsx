@@ -34,7 +34,7 @@ import { readPageResult } from '../lib/page-result';
 import type { PortugalDraft } from '../lib/portugal-draft';
 import { portugalMachine } from '../lib/portugal-machine';
 import { portugalModule as pt } from '../lib/portugal-module';
-import type { Draft } from '../lib/questionnaire';
+import { draftReducer, type Draft } from '../lib/questionnaire';
 import { encodeDraft } from '../lib/share';
 import type { SpainDraft } from '../lib/spain-draft';
 import { spainModule as es } from '../lib/spain-module';
@@ -1163,6 +1163,83 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(law(compare(uk, ancestry, date).result).earliestDate, date).toBe(
         '2029-02-01',
       );
+  });
+
+  test('the end entered still tells whether that permission covers a return', () => {
+    // A care worker abroad when it ran out has ten years to complete, not the
+    // five of the transitional arrangement (SW 21.2(a)).
+    const carer = applicant(
+      person(
+        [
+          {
+            ...grant('SKILLED_WORKER', '2022-03-24', '2027-09-20'),
+            socCode: '6136',
+            salary: 38519,
+          },
+        ],
+        { absences: [{ from: '2026-12-17', to: '2028-01-30' }] },
+      ),
+    );
+    const { earliestDate, pathwayYears } = law(uk.run(carer, 'en'));
+    expect([earliestDate, pathwayYears]).toEqual(['2038-01-02', 10]);
+    for (const date of ['2033-06-01', '2034-06-01', '2038-01-02']) {
+      const { after, result } = compare(uk, carer, date);
+      expect(law(result), date).toMatchObject({ earliestDate, pathwayYears });
+      expect(
+        readPageResult(uk, 'en', encodeDraft(uk, { ...after, completed: true }))
+          .result,
+      ).toEqual(result);
+    }
+    // Compared once more from that link, it is still the end entered.
+    const { after } = compare(uk, carer, '2034-06-01');
+    const again = uk.whatif.apply(
+      after,
+      { ...uk.whatif.initial(after), simulationDate: '2046-01-01' },
+      uk.run(after, 'en').renewedCards,
+    );
+    expect(again.timeline.episodes[0]).toMatchObject({
+      validTo: '2057-01-01',
+      recordedTo: '2027-09-20',
+    });
+  });
+
+  test('a new end typed in the questionnaire replaces the one entered before', () => {
+    const { after } = compare(uk, partner, '2029-02-01');
+    const ends = (draft: Draft) =>
+      [draft.timeline, draft.principal!].map(({ episodes: [episode] }) => [
+        episode.validTo,
+        episode.recordedTo,
+      ]);
+    expect(ends(after)).toEqual([
+      ['2040-02-01', to],
+      ['2040-02-01', '2028-03-31'],
+    ]);
+    const edit = (
+      draft: Draft,
+      patch: Partial<ImmigrationEpisode>,
+      principal?: boolean,
+    ) => draftReducer(draft, { type: 'episode', index: 0, patch, principal });
+    const typed = { validTo: '2031-01-31' };
+    expect(ends(edit(edit(after, typed), typed, true))).toEqual([
+      ['2031-01-31', undefined],
+      ['2031-01-31', undefined],
+    ]);
+    // Any other answer leaves it.
+    expect(ends(edit(after, { validFrom: '2024-04-01' }))[0]).toEqual([
+      '2040-02-01',
+      to,
+    ]);
+    const link = (recordedTo: unknown) =>
+      uk.decodeDraft({
+        ...after,
+        completed: true,
+        timeline: {
+          ...after.timeline,
+          episodes: [{ ...after.timeline.episodes[0], recordedTo }],
+        },
+      });
+    expect(link(to)).toBeDefined();
+    expect(link(20280131)).toBeUndefined();
   });
 
   test('a dependant is told that the principal’s permission is renewed too', () => {

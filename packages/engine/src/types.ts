@@ -196,6 +196,11 @@ export interface ImmigrationEpisode {
   role: 'MAIN' | 'DEPENDANT';
   validFrom: IsoDate;
   validTo: IsoDate;
+  /**
+   * The end on the grant itself, once `validTo` runs on because it is taken as
+   * renewed (contracts §24). Never asked for; missing = `validTo` is that end.
+   */
+  recordedTo?: IsoDate;
   /** Application evidence for a main Student grant, separate from settlement. */
   studentFunds?: UkStudentFundsAnswers;
   /** SOC 2020 code of the sponsored job, e.g. '6135' care worker. */
