@@ -1,5 +1,9 @@
 import type { ComponentType } from 'react';
-import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
+import type {
+  CountryCheck,
+  CountryPathway,
+  RenewedCard,
+} from '@uk-immigration/engine';
 import type { TranslationKey } from '../i18n';
 import {
   comparisonEvictor,
@@ -40,7 +44,11 @@ export interface CountryWhatIf<D, K> {
   focusControls: Record<string, string>;
   focusForRule: (id: string, pathwayId: string) => string | undefined;
   initial: (draft: D, target?: WhatIfTarget) => K;
-  apply: (draft: D, knobs: K) => D;
+  // `renewed`: cards whose date has passed on the compared date, to answer as
+  // the questionnaire would once they were renewed on time.
+  apply: (draft: D, knobs: K, renewed?: readonly RenewedCard[]) => D;
+  // What else to say of taking them as renewed.
+  renewedNote?: (draft: D) => TranslationKey | undefined;
   validate: (afterDraft: D, knobs: K) => Record<string, TranslationKey>;
   Controls: ComponentType<WhatIfControlsProps<D, K>>;
   // The conditions the comparison groups list; every condition when unset.
@@ -48,6 +56,34 @@ export interface CountryWhatIf<D, K> {
   // Also list conditions the engine leaves out after the change as no longer
   // applicable.
   listRemoved?: boolean;
+}
+
+interface DatedRow {
+  from: string;
+  to?: string;
+}
+
+/** The row of a renewed card: the last to start of those with its date. */
+export const renewedRow = <T extends DatedRow>(
+  rows: readonly T[] | undefined,
+  renewed: readonly RenewedCard[],
+): T | undefined =>
+  rows
+    ?.filter((row) => renewed.some(({ to }) => to === row.to))
+    .sort((a, b) => a.from.localeCompare(b.from))
+    .at(-1);
+
+/**
+ * `rows` with that card renewed. A blank date means renewed on time, so it
+ * keeps one only where the projections end the renewals too.
+ */
+export function renewRow<T extends DatedRow>(
+  rows: T[] | undefined,
+  renewed: readonly RenewedCard[],
+): T[] | undefined {
+  const last = renewedRow(rows, renewed);
+  const until = renewed.find(({ to }) => to === last?.to)?.until;
+  return rows?.map((row) => (row === last ? { ...row, to: until } : row));
 }
 
 export function parseWhatIfFocus(

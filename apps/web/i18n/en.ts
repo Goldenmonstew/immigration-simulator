@@ -601,6 +601,15 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Enter both the departure and return dates for this trip to count.',
   'whatif.tripInvalid':
     'The return date is before the departure date, so this trip is not counted.',
+  'whatif.cardDatePassed':
+    'The simulation date is after the expiry date of the last permit or visa you entered ({date}).',
+  'whatif.cardDatesPassed':
+    'You entered two records of permits, and the simulation date is after the expiry date of the last one in each ({date}).',
+  'whatif.renewed': 'Treat as renewed on time',
+  'whatif.renewedTicked':
+    'Ticked: taken as renewed before it expired and still valid on the simulation date, as the result page assumes when it works out dates.',
+  'whatif.renewedUnticked':
+    'Unticked: taken as expired on the date you entered and not renewed, so you can see the result of applying after it has expired.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',

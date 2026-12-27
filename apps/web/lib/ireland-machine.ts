@@ -159,11 +159,20 @@ export function irelandResult(draft: IrelandDraft, locale: Locale) {
   const result = evaluateIrelandFull({ ...empty, pathways: [] });
   // Each pathway is assessed on its own answers, in the fixed pathway order.
   const selected = IRELAND_PATHWAYS.filter((id) => draft.pathways.includes(id));
-  result.columns[0].pathways = selected.flatMap(
-    (id) =>
-      evaluateIrelandFull({ ...irelandRequest(draft, id), locale }).columns[0]
-        .pathways,
+  const assessed = selected.map((id) =>
+    evaluateIrelandFull({ ...irelandRequest(draft, id), locale }),
   );
+  result.columns[0].pathways = assessed.flatMap(
+    ({ columns }) => columns[0].pathways,
+  );
+  // The permissions and the LTR registration can each end with a card taken as
+  // renewed; the pathways name the same ones.
+  const cards = new Map(
+    assessed.flatMap(({ renewedCards = [] }) =>
+      renewedCards.map((card) => [card.to, card]),
+    ),
+  );
+  if (cards.size) result.renewedCards = [...cards.values()];
   // The Bill column assesses its two pathways the same way and lists the
   // other selected pathways as not assessed there.
   const bill = evaluateIrelandDraftBill({
@@ -378,6 +387,7 @@ function run(draft: IrelandDraft, locale: Locale): MachineResult {
     })),
     // The Bill column is not law.
     resultNotes: [say('ie.result.draftBillNotice', locale)],
+    ...(result.renewedCards && { renewedCards: result.renewedCards }),
   };
 }
 
