@@ -997,6 +997,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 ## 19. 改革栏居留与基本要求（任务 33d）
 
 - `ES-RESIDENCE` 保留历史 LOTR（PD-022）、分类未定的 Appendix FM 许可转 Private Life（PD-025）、以及 Protection Work and Study 回切 Core Protection（PD-064）的 `UNKNOWN`。最新已确认的起点仍可作条件推算。已知的普通五年伴侣许可转 Private Life 按跨组重算。合并后的居留也按同一缺席口径检查。
+- `ES-ENGLISH-B2` 凭国籍满足（任务 285，PD-732）：国籍在 SRC-014 EL 4.1 名单上的，没填英语或等级不够也是 `PASS`，与现行法律栏共用 `nationalityMeetsEnglish`。说明写凭国籍满足并引 EL 4.1（BN(O) 另引 HK 60.2，Appendix FM 伴侣另引 KoLL 2.2(a)(i)）；公布的 B2 没有提到这种办法，`assumptions` 写明按现行规则继续适用处理。2028 年 3 月以前递交的 BN(O) 就是现行规则，没有这条假设。已有 B2（UKRS 难民 A2）或申报了豁免的照原来的说明。Legacy UKRS（PD-045）与 `outsideFrameworkRequirementDetails` 的群体仍为 `UNKNOWN`。
 - `SettlementAssessment.pathwayCompletionDate`（可选）记录所选改革路径在既定条件下的未来满期日。居留口径未定，或已停止使用的 public funds 会在所选路径满期前退出回看期并可重评较短路径时，使用该字段。对应的 `earliestDate` 留空。`publicFundsReassessmentDate`（可选）表示当前使用记录在无新增领取时退出回看窗口的首日，取最后领取日的回看期周年后一天。仍在领取时无该日期。两个字段仅用于改革栏，结果页的显示由任务 49 处理。
 - `SettlementAssessment.shorterPathwaysNotUsed`（可选，任务 49）按候选顺序（年限从短到长）逐个列出比所选路径更短、状态为 `FAIL` 或 `UNKNOWN` 的候选路径：`years`；标准路径的 3 年与 5 年候选带 `entry`（收入、British connection、公共服务、两项过渡安排），保护路线的候选不带；`status` 为候选状态；`ruleIds` 为该候选中同一状态、且不在 `decidedBy` 内的规则，按 `rules` 顺序。没有更短候选时省略：Core Protection 与随行人只有一条路径；Family and Private Life 与 Article 8 十年伴侣路线没有 3 年、5 年候选，选中 10 年时省略，选中 20 年时仍列出 10 年候选。转专业复核时与其他路径字段一并删除。结果页用它说明较短路径为何未采用。
 - `ES-HIGHEST-TALENT` 对 high talent permission 的主申请人单列 Table 1 的人才资格为 `UNKNOWN`（PD-011）。人才资格待 MAC 审查，当前候选选择及收入路径日期继续使用有明确门槛的规则。
@@ -1123,7 +1124,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - **预计的 B2**（PD-728）：
   - 两个月份是 Earned Settlement 参数 `hongKongBnoEnglishRulesChangeMonth`、`hongKongBnoEnglishB2FromMonth`（`YYYY-MM`，官方没有给到日）。
   - 现行法律栏照 HK 60.1 按 B1 判断。递交日在该月及以后、没有 B2 也没有豁免的，`CL-ENGLISH` 的说明加提醒并引 SRC-862；结论依据 BN(O)、或提醒里说到 BN(O) 的日期在该月及以后的，`summary` 写同一句（`bnoB2Reminder`）。英语不到 B1、因此没有日期的，按满 5 年那天看。长居等别的路线的英语不引 SRC-862。
-  - Earned Settlement 栏的 `ES-ENGLISH-B2` 对 BN(O)：该月之前要 B1，之后要 B2；当月只有 B1 的为 `UNKNOWN`（PD-728），没填英语的不说要哪一级。BN(O) 按现行规则定居，所以这一条和 `ES-KOL` 按 BN(O) 这条路线可以递交的那天判断（`bnoFilingDate`，`evaluate` 算出后传给 `assess`）：现行法律栏按 BN(O) 给了日期的用那个日期；按别的路线给日期、或英语不够没有日期的，用 BN(O) 各候选里最早的一天；子女随父母的日期还不能确定、或现行法律栏被短路的，用评估日。说明写"某日递交 BN(O) 定居"，和现行法律栏的日期区分开。该栏照旧因 `OUTSIDE_FRAMEWORK` 短路。
+  - Earned Settlement 栏的 `ES-ENGLISH-B2` 对 BN(O)：该月之前要 B1，之后要 B2；当月只有 B1 的为 `UNKNOWN`（PD-728），没填英语的不说要哪一级。凭国籍满足的见 §19。BN(O) 按现行规则定居，所以这一条和 `ES-KOL` 按 BN(O) 这条路线可以递交的那天判断（`bnoFilingDate`，`evaluate` 算出后传给 `assess`）：现行法律栏按 BN(O) 给了日期的用那个日期；按别的路线给日期、或英语不够没有日期的，用 BN(O) 各候选里最早的一天；子女随父母的日期还不能确定、或现行法律栏被短路的，用评估日。说明写"某日递交 BN(O) 定居"，和现行法律栏的日期区分开。该栏照旧因 `OUTSIDE_FRAMEWORK` 短路。
   - 新来源只写在 BN(O) 的结果里。共用规则的 `meta.sources` 会出现在每个人的结果中，不加。
 - **犯罪记录**（PD-729）：`ES-CRIMINALITY` 对 BN(O)（主申请人和随行）引 SRC-864。没有申报记录的为 `PASS`，说明写以后的要求；有记录的为 `UNKNOWN`：输入只有犯罪日期，说明按在英国定罪、在境外定罪分开写。`CRIMINALITY` 短路的文案对 BN(O) 用同一段（`bnoCriminalityText`）。网页问卷在筛查一步答有犯罪记录就停止，多半还没有填许可：当前许可是 BN(O) 或还不知道时，通用提示后面附同一段（不带来源编号），不知道时冠以"持 BN(O) 签证的人"。不加输入字段，别的路线不变。
 - **五年年限、没有收入要求**（SRC-863）：BN(O) 不在 Earned Settlement 框架内。该栏对 BN(O)（主申请人和随行）只运行对定居普遍适用的强制要求：`ES-CRIMINALITY`、`ES-DEBT`、`ES-ENGLISH-B2`、`ES-KOL`、`ES-ROUTE-GROUP`、`ES-RESIDENCE`；收入、British connection、公共服务、public funds、违规、asylum support、过渡安排和随行路径不再列。栏目照旧短路。`ES-RESIDENCE` 仍为 `UNKNOWN`，说明写仍是连续 5 年、怎么算见现行规则栏，不在这一栏另算一遍。

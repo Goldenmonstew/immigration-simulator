@@ -1,3 +1,4 @@
+import { settlementEnglishNationalities } from '@uk-immigration/policy-data';
 import { describe, expect, test } from 'vitest';
 import {
   esBreach,
@@ -7,6 +8,7 @@ import {
   esKol,
 } from '../src/rules/es-requirements';
 import { evaluate } from '../src/evaluate';
+import type { ImmigrationEpisode, PersonTimeline } from '../src/types';
 import { asDependant, run, SIMULATION_DATE, timeline } from './helpers';
 
 describe('ES-CRIMINALITY', () => {
@@ -130,6 +132,151 @@ describe('ES-ENGLISH-B2', () => {
     expect(
       run(esEnglishB2, { ...none, dateOfBirth: '2008-11-04' }).status,
     ).toBe('UNKNOWN');
+  });
+
+  // SRC-014 EL 4.1 takes nationality as meeting the requirement, whatever the
+  // level. SRC-001 p21 raises the level and does not mention it (PD-732).
+  describe('met by nationality', () => {
+    const permission = (
+      route: ImmigrationEpisode['route'],
+      extra: Partial<ImmigrationEpisode> = {},
+    ): ImmigrationEpisode => ({
+      route,
+      role: 'MAIN',
+      validFrom: '2022-05-01',
+      validTo: '2032-05-01',
+      ...extra,
+    });
+    const answers = [undefined, { cefrLevel: 'A2' as const }];
+
+    test.each<[string, ImmigrationEpisode, string[]]>([
+      ['Skilled Worker', permission('SKILLED_WORKER'), ['EL 4.1']],
+      [
+        'a Skilled Worker’s partner',
+        permission('SKILLED_WORKER', {
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+        }),
+        ['EL 4.1'],
+      ],
+      ['Global Talent', permission('GLOBAL_TALENT'), ['EL 4.1']],
+      ['UK Ancestry', permission('UK_ANCESTRY'), ['EL 4.1']],
+      [
+        'a partner under Appendix FM',
+        permission('FAMILY_PARTNER_OR_PARENT', {
+          familyPermission: 'PARTNER_FIVE_YEAR',
+        }),
+        ['EL 4.1', 'KoLL 2.2(a)(i)'],
+      ],
+    ])(
+      '%s: in both columns, without an answer or with A2',
+      (_, episode, locators) => {
+        const english = (
+          nationality: string,
+          answer: PersonTimeline['english'],
+        ) => {
+          const { byRuleSet } = evaluate({
+            timeline: timeline({
+              nationality,
+              episodes: [episode],
+              english: answer,
+              relationships: [
+                { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+              ],
+            }),
+            simulationDate: '2027-06-01',
+            ...(episode.role === 'DEPENDANT' && {
+              principal: timeline({
+                episodes: [permission('SKILLED_WORKER')],
+              }),
+            }),
+          });
+          return [
+            byRuleSet['current-law-2026-11']!.rules.find(
+              (r) => r.id === 'CL-ENGLISH',
+            )!,
+            byRuleSet['earned-settlement-2026-11']!.rules.find(
+              (r) => r.id === 'ES-ENGLISH-B2',
+            )!,
+          ];
+        };
+        for (const answer of answers) {
+          const [law, announced] = english('CAN', answer);
+          for (const { status, explanation } of [law, announced]) {
+            expect(status).toBe('PASS');
+            expect(explanation).toMatch(/^申报的国籍 CAN 可满足英语要求/);
+          }
+          expect(announced.sources.map((s) => s.locator)).toEqual([
+            ...locators,
+            'p21',
+          ]);
+          expect(announced.assumptions).toEqual([
+            law.assumptions![0],
+            expect.stringContaining('这里按它继续适用处理（PD-732）'),
+          ]);
+          for (const { status } of english('IND', answer))
+            expect(status).toBe(answer ? 'FAIL' : 'UNKNOWN');
+        }
+      },
+    );
+
+    test('every listed nationality, and no other', () => {
+      const status = (nationality: string) =>
+        run(esEnglishB2, { nationality, english: undefined }).status;
+      expect(settlementEnglishNationalities.map(status)).toEqual(
+        settlementEnglishNationalities.map(() => 'PASS'),
+      );
+      expect(status('IRL')).toBe('UNKNOWN');
+    });
+
+    test('a sufficient level or a declared exemption is relied on first', () => {
+      const canadian = (english: PersonTimeline['english']) =>
+        run(esEnglishB2, { nationality: 'CAN', english });
+      expect(canadian({ cefrLevel: 'B2' })).toEqual(run(esEnglishB2));
+      expect(canadian({ exempt: true })).toEqual(
+        run(esEnglishB2, { english: { exempt: true } }),
+      );
+      // A2 is all a UK Resettlement Scheme refugee needs.
+      const refugee = {
+        episodes: [
+          permission('SAFE_AND_LEGAL', {
+            validFrom: '2027-05-01',
+            resettlementScheme: 'UK_RESETTLEMENT_SCHEME',
+          }),
+        ],
+        english: { cefrLevel: 'A2' as const },
+      };
+      expect(
+        run(esEnglishB2, { ...refugee, nationality: 'CAN' }, '2032-05-01'),
+      ).toEqual(run(esEnglishB2, refugee, '2032-05-01'));
+    });
+
+    // Whether and how B2 applies to these groups is open for other reasons.
+    test.each<[string, ImmigrationEpisode, string]>([
+      [
+        'a legacy UK Resettlement Scheme arrival',
+        permission('SAFE_AND_LEGAL', {
+          resettlementScheme: 'UK_RESETTLEMENT_SCHEME',
+        }),
+        'PD-045',
+      ],
+      ['domestic abuse', permission('DOMESTIC_ABUSE_VICTIM'), 'PD-027'],
+      ['the Afghan schemes', permission('AFGHAN_SCHEMES'), 'PD-028'],
+      ['Windrush', permission('WINDRUSH'), 'PD-028'],
+      ['a bereaved partner', permission('BEREAVED_PARTNER'), 'PD-051'],
+    ])('%s stays unknown', (_, episode, pendingDetail) => {
+      for (const english of answers)
+        expect(
+          run(esEnglishB2, {
+            nationality: 'CAN',
+            episodes: [episode],
+            english,
+          }),
+        ).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: [pendingDetail],
+        });
+    });
   });
 });
 

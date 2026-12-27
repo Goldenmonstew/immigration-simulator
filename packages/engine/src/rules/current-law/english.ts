@@ -1,13 +1,17 @@
 import {
   currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
-  settlementEnglishNationalities,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, fullYears } from '../../dates';
 import { continuousRun, episodeOn } from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { CefrLevel } from '@uk-immigration/policy-data';
-import { CEFR_ORDER, meetsCefr } from '../es-requirements';
+import {
+  CEFR_ORDER,
+  meetsCefr,
+  nationalityMeetsEnglish,
+  nationalityProofAssumption,
+} from '../es-requirements';
 import { monthIn } from '../es-residence';
 import type {
   ImmigrationEpisode,
@@ -93,10 +97,6 @@ export const fifteenYearsFrom = (
 export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
 type Verdict = Omit<RuleResult, 'sources'> &
   Partial<Pick<RuleResult, 'sources'>>;
-
-function nationalityMeetsEnglish(timeline: PersonTimeline): boolean {
-  return settlementEnglishNationalities.includes(timeline.nationality);
-}
 
 /** EL 1.1(d), KOL 1.1(d), or for Appendix KoLL cases, KoLL 3.2/4.14. */
 function fifteenYearException(
@@ -399,12 +399,7 @@ export function settlementEnglish(
         `申报的国籍 ${timeline.nationality} 可满足英语要求（${source}）。`,
         `The declared nationality ${timeline.nationality} satisfies the English requirement (${source}).`,
       ),
-      assumptions: [
-        L(
-          '假设可提交有效的护照、旅行证件或规则接受的其他国籍证明。',
-          'Assumes a valid passport, travel document or other proof of nationality accepted under the rules can be provided.',
-        ),
-      ],
+      assumptions: [nationalityProofAssumption(L)],
     };
   }
   const exception = fifteenYearException(ctx, applicationDate, override);

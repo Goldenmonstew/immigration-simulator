@@ -176,6 +176,64 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     expect(text('2028-04-01')).toContain('要 CEFR B2');
   });
 
+  // HK 60.2 takes the English requirement from Appendix English Language, whose
+  // EL 4.1 meets it by nationality; no answer mentions that (PD-732).
+  test.each([
+    ['2027-06-01', false],
+    ['2028-02-29', false],
+    ['2028-03-15', true],
+    ['2028-04-01', true],
+  ])(
+    'a Canadian partner on %s meets English by nationality, assumed to go on: %s',
+    (date, assumed) => {
+      const english = (
+        level: 'A2' | 'B1' | undefined,
+        locale: 'zh-CN' | 'en' = 'zh-CN',
+      ) => {
+        const { law, announced } = assess(date, {
+          timeline: person(
+            [
+              ep('HONG_KONG_BNO', '2022-05-01', '2032-12-31', {
+                role: 'DEPENDANT',
+                dependantOf: 'PARTNER',
+              }),
+            ],
+            {
+              nationality: 'CAN',
+              english: level && { cefrLevel: level },
+            },
+          ),
+          principal: person([ep('HONG_KONG_BNO', '2022-05-01')], {
+            english: { cefrLevel: 'B2' },
+          }),
+          locale,
+        });
+        return [law.rule('CL-ENGLISH')!, announced.rule('ES-ENGLISH-B2')!];
+      };
+      for (const level of [undefined, 'A2', 'B1'] as const) {
+        const [law, announced] = english(level);
+        for (const { status, explanation } of [law, announced]) {
+          expect(status).toBe('PASS');
+          expect(explanation).toMatch(/^申报的国籍 CAN 可满足英语要求/);
+        }
+        expect(announced.sources.map((s) => s.locator)).toEqual([
+          'HK 60.2',
+          'EL 4.1',
+          ...(assumed ? ['50352, Answer ¶1–3'] : []),
+        ]);
+        expect(announced.assumptions).toEqual([
+          law.assumptions![0],
+          ...(assumed ? [expect.stringContaining('PD-732')] : []),
+        ]);
+      }
+      const texts = (r: ReturnType<typeof english>[number]) =>
+        [r.explanation, ...r.assumptions!].map(figures);
+      expect(texts(english(undefined, 'en')[1])).toEqual(
+        texts(english(undefined)[1]),
+      );
+    },
+  );
+
   test('someone below B1 is told too, on the day their five years are complete', () => {
     const summary = (validFrom: string) =>
       assess('2026-12-27', {
