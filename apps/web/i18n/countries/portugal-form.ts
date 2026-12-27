@@ -26,7 +26,8 @@ export const ptFormZh = {
   'pt.error.number': '请填写不小于 0 的数字。',
   'pt.error.integer': '请填写整数。',
   'pt.error.percent': '请填写 0 到 100 之间的百分比。',
-  'pt.error.afterSimulation': '递交日期不能晚于模拟日期。',
+  'pt.error.afterSimulation': '这个日期不能晚于模拟日期。',
+  'pt.error.beforeApplication': '这个日期不能早于申请日期。',
 
   'pt.policy.title': '葡萄牙现行法律',
   'pt.result.permanentRightDate': '永久居留权取得日（推算）',
@@ -128,6 +129,8 @@ export const ptFormZh = {
   'pt.hint.euAbsences': '只填离开欧盟的期间。',
   'pt.hint.acceptedWorkPostings':
     '只填已获认可的派遣，日期须与第 2 步出境记录中的同一趟一致。',
+  'pt.hint.protectionGrantedOn':
+    '填批准国际保护（难民身份或辅助保护）的决定书上的日期。问这个日期，是因为按居留许可计算欧盟长期居民的年限时，获得保护以前的等候时间算不算，法律没有写（PD-726），要和以后的时间分开。',
   'pt.hint.regularizedOn': '法律要求自首次入境起在法定天数内办理。',
   'pt.hint.investmentKind':
     '{ariFiledAfter} 之后递交的，条件可能改变：议会已通过的 2027 年预算法把科研降到 EUR {ariResearch}，基金须用于企业资本化、投向葡萄牙公司的比例提到 {ariFundShare}，并新增社会设施（EUR {ariSocial}，准备投这一类的先留空）。总统 {ariSignedOn} 宣布签署，截至 {ariCheckedOn} 还没有在公报公布，不是现行法律（PD-584）。',
@@ -248,6 +251,7 @@ export const ptFormZh = {
   'pt.field.protectionApplicationDate': '最终获保护的那次申请的日期',
   'pt.field.qualifyingProtectionGranted': '是否已获国际保护',
   'pt.field.protectionContinuityVerified': '居留连续性是否已核实',
+  'pt.field.protectionGrantedOn': '获得保护的日期',
   'pt.field.protectionWithdrawal': '保护撤销或不续予的审查结论',
   'pt.field.issuedByPortugal': '蓝卡是否由葡萄牙签发',
   'pt.field.continuousQualifyingEuFrom': '在欧盟连续合资格居留的起始日',
@@ -655,8 +659,9 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.error.number': 'Enter a number of 0 or more.',
   'pt.error.integer': 'Enter a whole number.',
   'pt.error.percent': 'Enter a percentage from 0 to 100.',
-  'pt.error.afterSimulation':
-    'The application date cannot be after the simulation date.',
+  'pt.error.afterSimulation': 'This date cannot be after the simulation date.',
+  'pt.error.beforeApplication':
+    'This date cannot be before the application date.',
 
   'pt.policy.title': 'Current Portuguese law',
   'pt.result.permanentRightDate':
@@ -770,6 +775,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.euAbsences': 'Enter only periods outside the EU.',
   'pt.hint.acceptedWorkPostings':
     'Only postings that have been accepted. The dates must match the same trip in step 2.',
+  'pt.hint.protectionGrantedOn':
+    'Enter the date on the decision granting you international protection (refugee status or subsidiary protection). It is asked because, when the years for EU long-term resident status are counted on residence permits, the law does not say whether the wait before protection was granted counts (PD-726), so it has to be told apart from the time since.',
   'pt.hint.regularizedOn':
     'The law requires regularisation within a set number of days of first entry.',
   'pt.hint.investmentKind':
@@ -911,6 +918,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Date of the application that led to protection',
   'pt.field.qualifyingProtectionGranted': 'International protection granted',
   'pt.field.protectionContinuityVerified': 'Continuity of residence verified',
+  'pt.field.protectionGrantedOn': 'Date protection was granted',
   'pt.field.protectionWithdrawal':
     'Finding on withdrawal or non-renewal of protection',
   'pt.field.issuedByPortugal': 'Blue Card issued by Portugal',
