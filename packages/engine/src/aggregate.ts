@@ -972,15 +972,24 @@ function otherRouteNote(
   };
 }
 
-/** `ctx` on a later `date`, with the last recorded permissions renewed. */
+/**
+ * `ctx` on a later `date`. A last recorded permission that has run out by
+ * then is renewed for as long as a projection from it can look ahead.
+ */
 function contextOn(
   ctx: RuleContext,
   ruleList: Rule[],
   date: IsoDate,
 ): RuleContext {
   const { timeline, principal, locale } = ctx;
+  const lapsed = timeline.episodes.every((e) => e.validTo < date);
   const own = {
-    timeline: timelineAtFiling(timeline, date),
+    timeline: lapsed
+      ? timelineAtFiling(
+          timeline,
+          addYears(date, cl.values.longResidenceQualifyingYears.value),
+        )
+      : timeline,
     simulationDate: date,
     locale,
   };

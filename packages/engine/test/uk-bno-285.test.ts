@@ -1263,6 +1263,12 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     ['on the last day to apply', '1963-07-29', engineer, wait('2028-07-29')],
     ['the day after it', '1963-07-30', engineer, tenYears],
     ['years after it', '1968-04-17', engineer, tenYears],
+    [
+      'within the 28 days before ten years are complete',
+      '1968-06-10',
+      engineer,
+      tenYears.replace('2033-06-03', '2033-06-10'),
+    ],
     ['in a job without a last day', '1968-04-17', doctor, wait('2033-04-17')],
     // Whether a doctor’s pay meets the national scale is left to confirm.
     [
@@ -1303,6 +1309,24 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       outcome: 'LIKELY_ELIGIBLE',
       pathwayYears: 10,
     });
+  });
+
+  test('a permission still running on that day is taken as declared', () => {
+    // It ends before the ten years are complete, and only another one covers
+    // the rest.
+    const timeline = person(
+      [
+        ep('SKILLED_WORKER', '2023-07-01', '2028-06-30', engineer),
+        ep('SKILLED_WORKER', '2028-07-01', '2033-06-20', engineer),
+      ],
+      { dateOfBirth: '1968-06-10' },
+    );
+    expect(assess('2026-12-27', { timeline }).law.summary).toContain(
+      '技术工作者（10 年），2033-06-21 起可以递交',
+    );
+    expect(assess('2033-06-10', { timeline }).law.earliestDate).toBe(
+      '2033-06-21',
+    );
   });
 
   test('a partner’s day at 65 follows what the principal can do by then', () => {
