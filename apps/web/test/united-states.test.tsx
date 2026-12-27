@@ -1317,6 +1317,43 @@ const failedEnglish: UsDraft = {
   fees: { channel: 'paper', relief: 'none' },
 };
 
+// Whether the spouse was a citizen for the whole period is answered for the one
+// before the assessment date, not before the date the comparison moves to.
+test('the comparison meets the date the result gives after a “no” on the spouse’s citizenship (task 282)', () => {
+  const draft = (spouseCitizenSince: string): UsDraft => ({
+    ...failedEnglish,
+    pathway: 'US-SPOUSE',
+    marriage: { married: '2018-01-01', spouseCitizenSince },
+    naturalization: {
+      ...failedEnglish.naturalization,
+      english: 'passed',
+      spouse: {
+        validMarriage: true,
+        livedTogetherRequiredPeriod: 'cleared',
+        spouseCitizenRequiredPeriod: false,
+        marriageAndCitizenshipThroughOath: true,
+      },
+    },
+    fees: { channel: 'online', relief: 'none' },
+  });
+  const on = (draft: UsDraft, simulationDate: string) =>
+    pathwayOf(
+      us.whatif.apply(draft, { ...us.whatif.initial(draft), simulationDate }),
+    );
+  // The three years still run, so the “no” says just that.
+  const recent = draft('2025-06-01');
+  expect(pathwayOf(recent)).toMatchObject({
+    status: 'FUTURE',
+    earliestDate: '2028-06-01',
+  });
+  expect(on(recent, '2028-05-31').earliestDate).toBe('2028-06-01');
+  expect(on(recent, '2028-06-01').status).toBe('MET');
+  // They ended long ago, so it says something else and stands.
+  const lost = draft('2015-01-01');
+  expect(pathwayOf(lost).status).toBe('NOT_MET');
+  expect(on(lost, '2028-06-01').status).toBe('NOT_MET');
+});
+
 test('the crime group offers “no records” until it is answered, then folds away (task 270)', () => {
   const cimt = 'id="us-naturalization-statutoryPeriodCrime-cimtCount"';
   for (const locale of ['zh-CN', 'en'] as const) {

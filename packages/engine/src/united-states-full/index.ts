@@ -80,6 +80,7 @@ export {
   usesUsHr1FilingOn,
 } from './fees';
 export { usesUsOfficialOrders };
+export { usSpouseCitizenAnswer } from './naturalization';
 export { isUsImmigrantPathway, usApplicationMethod } from './petition';
 
 const titles: Record<UsFullPathwayId, [string, string]> = {

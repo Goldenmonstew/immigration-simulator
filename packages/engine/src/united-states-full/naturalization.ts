@@ -162,10 +162,33 @@ export function partyWait(
 }
 
 /**
- * The first day the spouse has been a citizen for the statutory years (INA
- * 319(a)), while those years are all the marital union lacks for an
- * application received on `receipt`. Until then a "no" on citizenship for the
- * whole period says the same; any other "no" rules the union out.
+ * The answer on the spouse's citizenship for the whole statutory period (INA
+ * 319(a)), or undefined where the date the spouse became a citizen decides.
+ * The answer is about the period before the assessment date: while the years
+ * still run then, a "no" says just that. A "no" the date does not explain,
+ * such as citizenship lost, stands.
+ */
+export function usSpouseCitizenAnswer({
+  marriage,
+  naturalization,
+  simulationDate,
+}: Pick<
+  UsFullRequest,
+  'marriage' | 'naturalization' | 'simulationDate'
+>): Answer {
+  const answer = naturalization?.spouse?.spouseCitizenRequiredPeriod;
+  const since = marriage?.spouseCitizenSince;
+  return answer === false &&
+    since &&
+    simulationDate < afterYears(since, legacy.spouseYears.value)
+    ? undefined
+    : answer;
+}
+
+/**
+ * The first day the spouse has been a citizen for the statutory years, while
+ * those years are all the marital union lacks for an application received on
+ * `receipt`.
  */
 export function spouseWait(
   { marriage, naturalization }: UsFullRequest,
@@ -437,7 +460,7 @@ export function naturalizationChecks(
   const spouseAtFiling = all(
     marital?.validMarriage,
     reviewed(marital?.livedTogetherRequiredPeriod),
-    marital?.spouseCitizenRequiredPeriod ??
+    usSpouseCitizenAnswer(request) ??
       (citizenshipSince
         ? receipt >= afterYears(citizenshipSince, legacy.spouseYears.value)
         : undefined),
