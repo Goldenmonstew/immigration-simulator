@@ -218,7 +218,8 @@ describe('United States time-only dates', () => {
   );
 
   // So are the 3 years since the spouse became a citizen (task 282). They end
-  // on 2028-06-01 here. An answer that rules out the marital union still bars
+  // on 2028-06-01 here. While they run, a "no" on citizenship for the whole
+  // period says the same. Any other "no" about the marital union still bars
   // the pathway, whatever the date.
   describe('the years since the spouse became a citizen', () => {
     type Union = UsNaturalizationAnswers['spouse'];
@@ -254,7 +255,13 @@ describe('United States time-only dates', () => {
       ['the trips', { trips: undefined }],
     ] as const)('without %s', (_, missing) => {
       test('they alone do not bar the pathway', () => {
-        for (const answers of [union, {}, undefined]) {
+        for (const answers of [
+          union,
+          {},
+          undefined,
+          { ...union, spouseCitizenRequiredPeriod: false },
+          { spouseCitizenRequiredPeriod: false },
+        ]) {
           const undated = request(answers, missing);
           expect(run(undated)).toMatchObject({
             status: 'UNKNOWN',
@@ -274,19 +281,41 @@ describe('United States time-only dates', () => {
           { livedTogetherRequiredPeriod: 'barred' },
         ],
         [
-          'the spouse was not a citizen for the period',
-          { spouseCitizenRequiredPeriod: false },
-        ],
-        [
           'marriage or citizenship ends before the oath',
           { marriageAndCitizenshipThroughOath: false },
         ],
       ] as [string, Union][])('the pathway is barred when %s', (_, answer) => {
-        for (const answers of [{ ...union, ...answer }, answer])
+        for (const answers of [
+          { ...union, ...answer },
+          answer,
+          { ...answer, spouseCitizenRequiredPeriod: false },
+        ])
           expect(run(request(answers, missing))).toMatchObject({
             status: 'NOT_MET',
             approvalStatus: 'NOT_MET',
           });
+      });
+
+      // Then a "no" says something else, such as citizenship lost.
+      test('a no on citizenship bars the pathway once they have ended, or without their date', () => {
+        const status = (
+          spouseCitizenSince: string | undefined,
+          simulationDate = base.simulationDate,
+        ) =>
+          run(
+            request(
+              { ...union, spouseCitizenRequiredPeriod: false },
+              {
+                ...missing,
+                simulationDate,
+                marriage: { married: '2018-01-01', spouseCitizenSince },
+              },
+            ),
+          ).status;
+        expect(status('2025-06-01', '2028-05-31')).toBe('UNKNOWN');
+        expect(status('2025-06-01', '2028-06-01')).toBe('NOT_MET');
+        expect(status('2015-01-01')).toBe('NOT_MET');
+        expect(status(undefined)).toBe('NOT_MET');
       });
     });
   });

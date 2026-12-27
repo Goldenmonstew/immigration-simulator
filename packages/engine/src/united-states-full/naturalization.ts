@@ -161,6 +161,33 @@ export function partyWait(
   };
 }
 
+/**
+ * The first day the spouse has been a citizen for the statutory years (INA
+ * 319(a)), while those years are all the marital union lacks for an
+ * application received on `receipt`. Until then a "no" on citizenship for the
+ * whole period says the same; any other "no" rules the union out.
+ */
+export function spouseWait(
+  { marriage, naturalization }: UsFullRequest,
+  receipt: IsoDate,
+): IsoDate | undefined {
+  const union = naturalization?.spouse;
+  if (
+    !marriage?.spouseCitizenSince ||
+    all(
+      union?.validMarriage,
+      reviewed(union?.livedTogetherRequiredPeriod),
+      union?.marriageAndCitizenshipThroughOath,
+    ) === false
+  )
+    return undefined;
+  const from = afterYears(
+    marriage.spouseCitizenSince,
+    legacy.spouseYears.value,
+  );
+  return receipt < from ? from : undefined;
+}
+
 function disabilityClaim(request: UsFullRequest) {
   const claim = request.naturalization?.disability;
   if (claim?.requested !== true)
