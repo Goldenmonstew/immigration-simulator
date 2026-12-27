@@ -26,6 +26,7 @@ import {
   CEFR_ORDER,
   esHighestTalent,
   historicalEventsAssumption,
+  meetsCefr,
 } from './rules/es-requirements';
 import {
   familyChildPathway,
@@ -790,13 +791,18 @@ function otherRouteNote(
   const L = textFor({ locale });
   const under = ({ name }: FilingRoute) =>
     /^\w/.test(name) ? `按 ${name}` : `按${name}`;
+  const meetsLevel = (needed: CefrLevel) =>
+    !!timeline.english &&
+    'cefrLevel' in timeline.english &&
+    meetsCefr(timeline.english.cefrLevel, needed);
+  // Below every level where no English is needed.
+  const rank = (r: FilingRoute) => CEFR_ORDER.indexOf(r.level()!);
   // Earlier routes that gave way to the selected one.
   const earlier =
     onBno && !lacksLanguage(selected)
       ? others.filter((r) => r.day < selected.day && lacksLanguage(r))
       : [];
   if (earlier.length) {
-    const rank = (r: FilingRoute) => CEFR_ORDER.indexOf(r.level()!);
     // A later route is worth naming only if it needs a lower level.
     const useful = earlier
       .sort((a, b) =>
@@ -814,19 +820,23 @@ function otherRouteNote(
       );
     });
     const age = cl.values.settlementExemptionAge.value;
+    const level = selected.level();
     const why = ageExempt(timeline, selected.day)
       ? L(
           `${selected.day} 时你已满 ${age} 岁，免英语和 Life in the UK（EL 1.1(a)、KOL 1.1(a)），所以这里${under(selected)}这一天算。`,
           `You will be ${age} by ${selected.day} and exempt from English and Life in the UK (EL 1.1(a), KOL 1.1(a)), so this result uses ${selected.name} on that day.`,
         )
-      : L(
-          `${selected.name}只要 ${selected.level()}，你已经够了，所以这里按它算。`,
-          `${selected.name} needs only ${selected.level()}, which you have, so this result uses it.`,
-        );
+      : level && meetsLevel(level)
+        ? L(
+            `${selected.name}只要 ${level}，你已经够了，所以这里按它算。`,
+            `${selected.name} needs only ${level}, which you have, so this result uses it.`,
+          )
+        : // CL-ENGLISH explains the 15-year exception (EL 1.1(d)).
+          '';
     const listed = options.join(L('；', '; '));
     return {
       routes: useful,
-      text: `${listed[0].toUpperCase()}${listed.slice(1)}${L('。', '. ')}${why}`,
+      text: `${listed[0].toUpperCase()}${listed.slice(1)}${L('。', '. ')}${why}`.trimEnd(),
     };
   }
   const missing = selected.language.filter((r) => r.status !== 'PASS');
@@ -835,10 +845,10 @@ function otherRouteNote(
   const met = later.find((r) => r.language.every((l) => l.status === 'PASS'));
   if (met) {
     const lacking = missing
-      .map(({ id, status }) =>
+      .map(({ id }) =>
         id === 'CL-KOL'
           ? L('Life in the UK 还没有填', 'Life in the UK is not filled in')
-          : status === 'FAIL'
+          : timeline.english
             ? L(
                 `英语不够（要 ${selected.level()}）`,
                 `your English is below the ${selected.level()} needed`,
@@ -849,7 +859,6 @@ function otherRouteNote(
               ),
       )
       .join(L('，', ' and '));
-    const level = met.level();
     const why = ageExempt(timeline, met.day)
       ? L(
           '那时按年龄免英语和 Life in the UK',
@@ -860,10 +869,15 @@ function otherRouteNote(
             '不要求英语和 Life in the UK',
             'it requires neither English nor Life in the UK',
           )
-        : L(
-            `${level ? `英语只要 ${level}` : '没有英语要求'}，Life in the UK 已满足`,
-            `it ${level ? `needs only ${level} English` : 'has no English requirement'}, and you meet Life in the UK`,
-          );
+        : met.language.some((r) => r.id === 'CL-ENGLISH')
+          ? L(
+              '英语和 Life in the UK 都已满足',
+              'you meet both English and Life in the UK',
+            )
+          : L(
+              '没有英语要求，Life in the UK 已满足',
+              'it has no English requirement, and you meet Life in the UK',
+            );
     const confirm = met.unconfirmed.length
       ? L(
           `；还要确认：${met.unconfirmed.join('、')}`,
@@ -882,7 +896,7 @@ function otherRouteNote(
   // filled in.
   const easier =
     onBno && !timeline.english
-      ? later.find((r) => r.level() !== selected.level())
+      ? later.find((r) => rank(r) < rank(selected))
       : undefined;
   return (
     easier && {

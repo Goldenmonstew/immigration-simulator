@@ -572,6 +572,42 @@ describe('the route that English and Life in the UK already allow (contracts §2
     expect(law.decidedBy).toContain(LONG);
   });
 
+  test('a later route that needs more English is not offered', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('STUDENT', '2020-01-10', '2022-05-31'),
+          ep('HONG_KONG_BNO', '2022-06-01'),
+        ],
+        { english: undefined },
+      ),
+    });
+    expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2027-05-04' });
+    expect(law).not.toHaveProperty('summary');
+  });
+
+  test('a level below B1 is never called enough: a partner under the 15-year exception (EL 1.1(d))', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('STUDENT', '2011-01-01', '2023-01-31'),
+          ep('HONG_KONG_BNO', '2023-02-01', '2032-12-31', {
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+          }),
+        ],
+        { english: { cefrLevel: 'A2' } },
+      ),
+      principal: person([ep('HONG_KONG_BNO', '2023-02-01')]),
+    });
+    expect(law).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2028-01-04',
+      summary: '达到 B1 的话，按长居（10 年）现在就可以递交。',
+    });
+    expect(law.rule('CL-ENGLISH')?.explanation).toContain('15 年例外');
+  });
+
   test('a missing Life in the UK answer holds back both routes and does not change the choice', () => {
     const { law } = assess('2026-12-27', {
       timeline: person(studentFirst, { lifeInTheUk: undefined }),
@@ -657,6 +693,24 @@ describe('the route that English and Life in the UK already allow (contracts §2
       },
       '2027-08-04',
       '按长居（10 年），英语不够（要 B2），Life in the UK 还没有填。另有一条路线：核心保护（5 年），2028-06-01 起可以递交，不要求英语和 Life in the UK。',
+    ],
+    [
+      'the 15-year exception is confirmed for the later date (EL 1.1(d))',
+      {
+        absences: [{ from: '2017-03-01', to: '2017-11-30' }],
+        englishFifteenYearException: {
+          applicationDate: '2029-12-04',
+          teacherAssessedAgainst: 'B2',
+        },
+        episodes: [
+          ep('STUDENT', '2011-01-01', '2019-12-31'),
+          ep('FAMILY_PARTNER_OR_PARENT', '2020-01-01', '2032-12-31', {
+            familyPermission: 'PARTNER_TEN_YEAR',
+          }),
+        ],
+      },
+      '2027-11-02',
+      '按长居（10 年），英语不够（要 B2）。另有一条路线：家庭伴侣或父母（10 年），2029-12-04 起可以递交，英语和 Life in the UK 都已满足；还要确认：伴侣为 British citizen 或已定居。',
     ],
     [
       'a later Skilled Worker date falls after the 65th birthday',
