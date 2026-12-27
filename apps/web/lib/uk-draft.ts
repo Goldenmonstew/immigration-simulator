@@ -168,6 +168,10 @@ const fiveYear = (value: unknown) =>
   fiveYearFiling(value) &&
   optional(value.refused, bool) &&
   optional(
+    value.refusedAssumed,
+    (assumed) => assumed === true && value.refused === false,
+  ) &&
+  optional(
     value.filings,
     (filings) => Array.isArray(filings) && filings.every(fiveYearFiling),
   );

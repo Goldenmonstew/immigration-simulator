@@ -207,7 +207,7 @@ export function SkilledWorkerFiveYearFields({
   // kept per filing date, whichever simulation date they were given on
   // (review221-7).
   const setRefused = (refused: boolean | undefined) =>
-    save({ date, ...stored, refused });
+    save({ date, ...stored, refused, refusedAssumed: undefined });
   const setOn =
     (on: string) => (change: Partial<SkilledWorkerFiveYearFiling>) =>
       save(withFiling(stored, on, change));
@@ -250,7 +250,8 @@ export function SkilledWorkerFiveYearFields({
           'swFiveYear.refused',
           answers?.refused,
           setRefused,
-          hint('swFiveYear.refusedHint'),
+          (stored?.refusedAssumed ? t('swFiveYear.refusedAssumed') : '') +
+            hint('swFiveYear.refusedHint'),
           values,
         )}
       {fields.appliedBefore &&

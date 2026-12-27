@@ -13,6 +13,7 @@ import { useFormKit, type FormKit } from '../app/uk/simulate/form-kit';
 import { BasicStep } from '../app/uk/simulate/steps/basic';
 import { DateStep } from '../app/uk/simulate/steps/date';
 import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
+import { SkilledWorkerFiveYearFields } from '../app/uk/simulate/steps/skilled-worker-settlement';
 import { ShareLink } from '../components/share-link';
 import { WhatIfView } from '../components/whatif-lab';
 import { t } from '../i18n';
@@ -44,7 +45,7 @@ import {
   skilledWorkerFiveYearQuestions,
   type Draft,
 } from '../lib/questionnaire';
-import { encodeDraft } from '../lib/share';
+import { decodeDraft, encodeDraft } from '../lib/share';
 import type { SpainDraft } from '../lib/spain-draft';
 import { spainModule as es } from '../lib/spain-module';
 import { ukModule as uk } from '../lib/uk-module';
@@ -1209,6 +1210,10 @@ describe('United Kingdom: a result date after the last permission', () => {
   };
   const law = (result: CountryResult) => result.columns[0].pathways[0];
 
+  /** The answers as they come out of a share link. */
+  const throughLink = (draft: Draft) =>
+    decodeDraft(uk, encodeDraft(uk, draft))!;
+
   /** The last step of the questionnaire, its answers kept between renders. */
   const questionnaire = (draft: Draft) => {
     let state: Draft = { ...draft, step: 8, completed: false };
@@ -1230,9 +1235,23 @@ describe('United Kingdom: a result date after the last permission', () => {
       html();
       return kit;
     };
+    const find = (
+      node: React.ReactNode,
+      id: string,
+    ): React.ReactElement<Props> | undefined => {
+      for (const child of React.Children.toArray(node)) {
+        if (!React.isValidElement<Props>(child)) continue;
+        if (child.props.id === id && child.props.onChange) return child;
+        const inside = find(child.props.children, id);
+        if (inside) return inside;
+      }
+    };
     return {
       html,
       form,
+      pick: (id: string, value: string) =>
+        find(SkilledWorkerFiveYearFields({ form: form() }), id)!.props
+          .onChange!({ target: { value } }),
       submit: () => {
         form().submit({ preventDefault: () => {} } as React.FormEvent);
         return state;
@@ -1647,6 +1666,63 @@ describe('United Kingdom: a result date after the last permission', () => {
       },
     );
 
+    test('assumed, it is told apart from an answer in the questionnaire and in the next comparison', () => {
+      const note = t('swFiveYear.refusedAssumed');
+      const chosen = (html: string) =>
+        html.match(
+          /id="sw-five-year-refused".*?<option value="(\w*)" selected/,
+        )?.[1];
+      const page = open(uk, main);
+      page.move('2028-08-01');
+      const linked = throughLink(page.draft());
+      const form = questionnaire(linked);
+      expect(form.html()).toContain(note);
+      expect(chosen(form.html())).toBe('no');
+
+      // Back on the first day and compared again, it is still an assumption.
+      form.form().dispatch({ type: 'date', date: simulationDate });
+      const again = open(uk, form.submit());
+      again.move('2028-08-01');
+      expect(again.refusal()).toEqual([question, 'no', assumed]);
+      // So it is where that link itself is compared.
+      const same = open(uk, linked);
+      expect(same.refusal()).toEqual([question, 'no', assumed]);
+      expect(same.compared()).toEqual(uk.run(linked, 'en'));
+
+      // An answer of one’s own, in either place, is not.
+      const own = questionnaire(linked);
+      own.pick('sw-five-year-refused', 'yes');
+      own.pick('sw-five-year-refused', 'no');
+      expect(own.html()).not.toContain(note);
+      expect(chosen(own.html())).toBe('no');
+      const answeredThere = open(uk, own.submit());
+      expect(answeredThere.refusal()).toEqual([question, 'no', undefined]);
+      const here = open(uk, main);
+      here.move('2028-08-01');
+      here.refuse('yes');
+      here.refuse('no');
+      expect(here.refusal()).toEqual([question, 'no', undefined]);
+      expect(questionnaire(throughLink(here.draft())).html()).not.toContain(
+        note,
+      );
+
+      const decode = (refused: boolean, refusedAssumed: unknown) =>
+        uk.decodeDraft({
+          ...linked,
+          timeline: {
+            ...linked.timeline,
+            skilledWorkerFiveYear: {
+              date: '2028-08-01',
+              refused,
+              refusedAssumed,
+            },
+          },
+        });
+      expect(decode(false, true)).toBeDefined();
+      expect(decode(true, true)).toBeUndefined();
+      expect(decode(false, 'yes')).toBeUndefined();
+    });
+
     test('goes with the link, to the question in the questionnaire', () => {
       const page = open(uk, main);
       page.move('2028-08-01');
@@ -1847,6 +1923,9 @@ describe('United Kingdom: a result date after the last permission', () => {
       page.move(date);
       expect(page.refusal()).toEqual(asked);
       expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
+      expect(
+        throughLink(page.draft()).principal?.skilledWorkerFiveYear,
+      ).toMatchObject({ refused: false, refusedAssumed: true });
       // Not known, that is one more thing to confirm.
       page.refuse('unknown');
       expect(law(page.compared()).status).toBe('INSUFFICIENT_INFORMATION');

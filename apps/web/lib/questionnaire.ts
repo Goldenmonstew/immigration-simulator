@@ -599,6 +599,7 @@ export function activeUkAnswers(draft: Draft): Draft {
               ? {
                   date: skilledWorkerFiveYear.date,
                   refused: skilledWorkerFiveYear.refused,
+                  refusedAssumed: skilledWorkerFiveYear.refusedAssumed,
                 }
               : undefined,
         asylumSupportRepayment: protectionRoute

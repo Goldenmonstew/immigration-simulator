@@ -2819,6 +2819,7 @@ export function activeSkilledWorkerFiveYear(
     ? {
         date: stored.date,
         ...(stored.refused !== undefined && { refused: stored.refused }),
+        ...(stored.refusedAssumed && { refusedAssumed: true }),
         ...own,
         ...(filings.length && { filings }),
       }

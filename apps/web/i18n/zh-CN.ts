@@ -43,6 +43,8 @@ export const zhCN = {
   'swFiveYear.principal': '主申请人按 HC 791 定居的情况',
   'swFiveYear.refused':
     '{from} 当日或之后递交的 Skilled Worker 定居申请是否被拒过？',
+  'swFiveYear.refusedAssumed':
+    '这里选着“否”，是情景实验室（What-if）比较时的假设，不是你的回答；与实际不符的，请改选。',
   'swFiveYear.refusedHint':
     '{from} 起递交的申请按 Statement of Changes HC 791 审理：一般须满 {ten} 年，薪资至少 £{salary} 等情形可按 {five} 年申请。{from} 起递交的任何 Skilled Worker 定居申请被拒后，就不能再按 {five} 年申请（SW 19.2(e)(i)）。',
   'swFiveYear.appliedBefore':
@@ -591,7 +593,7 @@ export const zhCN = {
   'whatif.refused': '被拒过',
   'whatif.refusalUnknown': '不确定',
   'whatif.refusalAssumed':
-    '这是假设：所选日期还没有到，问卷也没有问过这一题。结果页推算日期时也是这样假设的。',
+    '这是假设：所选日期还没有到，你在问卷里也没有答过这一题。结果页推算日期时也是这样假设的。',
   'whatif.reset': '重置',
   'whatif.back': '返回结果',
   'whatif.before': '之前',

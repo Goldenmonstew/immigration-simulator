@@ -50,6 +50,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'swFiveYear.principal': 'Principal applicant’s settlement under HC 791',
   'swFiveYear.refused':
     'Has a Skilled Worker settlement application made on or after {from} been refused?',
+  'swFiveYear.refusedAssumed':
+    'The “No” selected here is an assumption from a comparison in the Scenario lab (What-if), not your answer. Change it if it is not right. ',
   'swFiveYear.refusedHint':
     'Applications from {from} are decided under Statement of Changes HC 791: generally {ten} years, with {five} years in cases such as a salary of at least £{salary}. Once any Skilled Worker settlement application made on or after {from} has been refused, a {five}-year application is no longer possible (SW 19.2(e)(i)).',
   'swFiveYear.appliedBefore':
@@ -628,7 +630,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.refused': 'Refused',
   'whatif.refusalUnknown': 'Not sure',
   'whatif.refusalAssumed':
-    'This is assumed: the date you chose has not come yet, so the questionnaire has not asked. The result page assumes the same when it works out dates.',
+    'This is assumed: the date you chose has not come yet, and you have not answered this in the questionnaire. The result page assumes the same when it works out dates.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',

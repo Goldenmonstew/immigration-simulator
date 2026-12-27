@@ -49,11 +49,8 @@ export function UkWhatIfControls({
   const p = punct(locale);
   const { simulationDate: dateError, earnings: incomeError } = errors;
   const asked = refusalAskedOf(afterDraft, whatIf);
-  // Unset, the comparison has put in what it assumes.
   const assumed =
-    asked &&
-    !whatIf.refused &&
-    afterDraft[asked]!.skilledWorkerFiveYear?.refused === false;
+    asked && afterDraft[asked]!.skilledWorkerFiveYear?.refusedAssumed;
   const refused = whatIf.refused ?? (assumed ? 'no' : 'unknown');
   return (
     <>

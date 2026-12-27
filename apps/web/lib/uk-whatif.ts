@@ -91,8 +91,10 @@ export function refusalAskedOf(
 
 function refusalEntered(draft: Draft): WhatIf['refused'] {
   const person = draft[needsPrincipal(draft) ? 'principal' : 'timeline'];
-  const refused = person?.skilledWorkerFiveYear?.refused;
-  if (refused !== undefined) return refused ? 'yes' : 'no';
+  const answers = person?.skilledWorkerFiveYear;
+  // From the link of another comparison, not an answer.
+  if (answers?.refusedAssumed) return undefined;
+  if (answers?.refused !== undefined) return answers.refused ? 'yes' : 'no';
   return refusalAskedOf(draft, {}) && 'unknown';
 }
 
@@ -288,18 +290,22 @@ export function applyWhatIf(
   };
   const asked = refusalAskedOf(next, whatIf);
   if (!asked) return next;
-  // Not asked before, on a later date none is assumed, as in projected dates.
-  const { refused = whatIf.simulationDate > answeredOn ? 'no' : 'unknown' } =
-    whatIf;
   const person = next[asked]!;
+  const answers = person.skilledWorkerFiveYear;
+  // Not asked before, on a later date none is assumed, as in projected dates.
+  const assumed =
+    !whatIf.refused &&
+    (whatIf.simulationDate > answeredOn || !!answers?.refusedAssumed);
+  const refused = whatIf.refused ?? (assumed ? 'no' : 'unknown');
   return {
     ...next,
     [asked]: {
       ...person,
       skilledWorkerFiveYear: {
         date: whatIf.simulationDate,
-        ...person.skilledWorkerFiveYear,
+        ...answers,
         refused: refused === 'unknown' ? undefined : refused === 'yes',
+        refusedAssumed: assumed || undefined,
       },
     },
   };

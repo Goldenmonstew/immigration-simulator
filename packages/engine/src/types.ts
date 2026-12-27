@@ -144,6 +144,8 @@ export interface SkilledWorkerChildBirth {
 export interface SkilledWorkerFiveYear extends SkilledWorkerFiveYearFiling {
   /** SW 19.2(e)(i): refused settlement as a Skilled Worker on an application made on or after 2027-01-27. */
   refused?: boolean;
+  /** `refused` false is what a comparison assumes, not an answer (contracts §24). */
+  refusedAssumed?: true;
   /** The SW 21.2(a) and row A answers for other filing dates, by date. */
   filings?: SkilledWorkerFiveYearFiling[];
 }
