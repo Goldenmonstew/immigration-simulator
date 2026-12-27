@@ -56,7 +56,7 @@ export const zhCN = {
   'swFiveYear.laterDate':
     '按上面的答复，模拟器改按递交日 {date} 判断。请按该日确认以下情况，暂时无法确认的可留为未知。',
   'swFiveYear.careEarningsHint':
-    '按 SW 23A.5–23A.7 计；自雇的，看递交日前最近一个完整的 financial year。这 {months} 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，内政部可以调整要求（SW 23A.7），可以这样估算：合计不超过 {absenceLimit} 个月的，只看其余月份，按比例算，例如无薪 {absent} 个月，就看其余 {worked} 个月的收入是否达到 £{earnings} 的 {worked}/{months}（约 £{share}）；有任何一次超过 {absenceLimit} 个月的，改看第一次这样的缺勤开始那天为止的 {months} 个月。',
+    '按 SW 23A.5–23A.7 计；自雇的，看递交日前最近一个完整的 financial year。这 {months} 个月内因 Part Suitability SUI 36.1 所列原因（如产假、病假）无薪或减薪的，内政部可以调整要求（SW 23A.7），可以这样估算：合计不超过 {absenceLimit} 个月的，只看其余月份，按比例算，例如无薪 {absent} 个月，就看其余 {worked} 个月的收入是否达到 £{earnings} 的 {worked}/{months}（约 £{share}）；有任何一次超过 {absenceLimit} 个月的，改看第一次这样的缺勤开始那天为止的 {months} 个月。合计超过 {absenceLimit} 个月、但每次都没有超过的，官方没有写怎么算，可以先不选。',
   'swFiveYear.premise':
     '结果页按 {five} 年推算的日期，以下面的情况得到确认为前提；没有回答，{five} 年这条路线就没有结论。',
   'swRowE.principal': '主申请人的定居薪资',
