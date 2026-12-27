@@ -74,15 +74,18 @@ function withCardsRenewed(
   renewed: readonly RenewedCard[],
 ): IrelandDraft {
   const { ltr, eu, wa } = draft;
+  // An application already made for the new card was made on the one held.
   const treaty = <T extends IrelandDraft['eu']>(residence: T) =>
-    residence && {
-      ...residence,
-      document: withoutRenewed(
-        residence.document,
-        'currentCardExpiresOn',
-        renewed,
-      ),
-    };
+    residence?.document && !residence.document.filedOn
+      ? {
+          ...residence,
+          document: withoutRenewed(
+            residence.document,
+            'currentCardExpiresOn',
+            renewed,
+          ),
+        }
+      : residence;
   const family = ltr?.family;
   const dependant = renewedRow(family?.dependentRegisteredPeriods, renewed);
   return {

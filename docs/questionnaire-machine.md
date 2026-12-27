@@ -298,27 +298,28 @@ interface SourceView {
 - 没有这样的证件时没有这个字段：到期日没有填、评估日那天已经过期、证件属于不能续期的种类（如学习停留、国家签证、求职许可）、黄金签证已经续期无望，德国的许可因出境失效，或澳大利亚只评估香港类别、配偶这几条路径（它们按填写的到期日看，不按续期推算）。加拿大、日本、新西兰、美国和英国都没有这个字段。
 - 德国不推算年限的路径（R09–R12、R14、R16、R17）也看许可是否有效，所以同样给出，首次入境没有填也一样；只评估 R13、R18 时没有，它们不看许可。
 - 有的国家有两份证件记录，评估用到的各自的最后一张都会列出，到期日相同的只列一次：西班牙的许可（入籍、国内长居）与欧盟居留史（欧盟长居），爱尔兰的许可与 LTR 登记（LTR 主申请），希腊的许可与希腊蓝卡。
+- 许可的到期日留空、只在续期一项里填了的卡也会列出：希腊办续期时填的 `currentCardExpiresOn`、`tenYear.cardExpiresOn`、`greekFamily.priorCardExpiry`；爱尔兰评估 EU、WA 永久居留的非欧盟家属，还没有递交（`document.filedOn` 没填）时的 `document.currentCardExpiresOn`。
 - 状态机的 `run` 照引擎结果（`CountryResult.renewedCards`）原样给出。西班牙、希腊、马来西亚还没有迁入状态机，从引擎结果里读。
 
 网页"假如"的做法：先用原来的日期、其余改动照算评估一次，从这份结果里读这个字段（例如同时假设没有出境的，停留天数不够的黄金签证又能续期）；新日期晚于 `to`、又没有晚于 `until` 时，问是否"当作已按时续期"，默认勾上。不勾就照填写的答案评估。勾上时先照下表改答案再评估，分享链接带的也是改过的答案。
 
-每份记录只改最后一张，也就是开始日最晚的一行，而且它的到期日要在 `renewedCards` 里；最后一张不是它的，这份记录不改。找最后一张时跳过不算证件的行：葡萄牙的 `visa`，西班牙 `residence.periods` 里的 `asylum-wait`，爱尔兰 `permissions` 里的 `protection-applicant`、`ni-residence`、`parent-covered`，马来西亚的 `unhcr`。同一张证件的到期日在别处又填了一次的，日期相同就一起清空，否则续期那几项仍按旧卡判逾期。
+每份记录只改最后一张，也就是开始日最晚的一行，而且它的到期日要在 `renewedCards` 里；最后一张不是它的，这份记录不改。找最后一张时跳过不算证件的行：葡萄牙的 `visa`，西班牙 `permits` 里答了 `temporaryProtection` 的、`residence.periods` 里的 `asylum-wait` 与 `temporary-protection`（临时保护与普通许可重叠时，引擎只切掉那几天，普通许可在那以后继续），爱尔兰 `permissions` 里的 `protection-applicant`、`ni-residence`、`parent-covered`，马来西亚的 `unhcr`。同一张证件的到期日在别处又填了一次的，日期相同就一起清空，否则续期那几项仍按旧卡判逾期。
 
 | 国家 | 证件记录 | 勾上时怎么改 |
 |---|---|---|
 | 葡萄牙 | `permits` | 清空 `to`；有 `until` 的改填 `until` |
 | 西班牙 | `permits`、`residence.periods` | 清空 `to` |
 | 希腊 | `permits` 的 `to`、`blueCardMobility.greekBlueCardThrough`；同一张卡又填在 `currentCardExpiresOn`、`tenYear.cardExpiresOn`、`greekFamily.priorCardExpiry`、`euFamily.priorCardExpiry` 的 | 清空 |
-| 爱尔兰 | `permissions`、`ltr.registeredPeriods`、`ltr.family` 的 `dependentRegisteredPeriods` 与 `principalQualifyingPeriods`；同一张卡又填在 `registration.irpExpiresOn`、`eu.document.currentCardExpiresOn`、`wa.document.currentCardExpiresOn` 的 | 清空。家属登记那一行的 `dependentResidenceEvidence.to` 跟着清空，这个答案按日期对应到行 |
+| 爱尔兰 | `permissions`、`ltr.registeredPeriods`、`ltr.family` 的 `dependentRegisteredPeriods` 与 `principalQualifyingPeriods`；同一张卡又填在 `registration.irpExpiresOn`、`eu.document.currentCardExpiresOn`、`wa.document.currentCardExpiresOn` 的 | 清空。家属登记那一行的 `dependentResidenceEvidence.to` 跟着清空，这个答案按日期对应到行。`document.filedOn` 已填的，那张卡的到期日不清空：递交时用的就是它 |
 | 德国 | `permits`、`mobility.titles`（到期日取两处较早的） | 清空许可的 `to`，同一份文书的 `validTo` 改为 `null`（有效期覆盖评估日；在这里空着表示没有回答）。这张是蓝卡的，`mobility.blueCard.cardHeldAtDecision` 答了"是"的保留。填的月数也要随日期增加，见表下 |
 | 马来西亚 | `passes` | 最后有效日必填，不能清空：另加一段同种类的准证，从到期次日起。网页把它的最后有效日写成新日期之后一年；这是假设，只表示那天准证仍有效 |
 | 澳大利亚 | `visas`（只有 457、482） | 清空 `to`。与香港类别一起评估时，`hongKongPrimaryVisaTerms` 改为"否"：香港类别只算原来那份签证，续签的不算（第 9.5 节）。结果里的 `AU-HK-primary-visa` 会因此未满足，要向用户说明是这个原因 |
 
-德国把日期往后改时，以下几处不论勾不勾都要改，不改就与结果页推算的日期对不上：
+德国改了日期，以下几处不论勾不勾都要改，不改就与结果页推算的日期对不上：
 
-- `contributionMonths`（养老缴费月数）填了的，从原评估日到新日期每满一个月加 1。
-- `blueCardEmploymentMonths`（蓝卡就业月数）填了、又没有逐月填 `mobility.blueCard.employment` 的，从原评估日起每满一个月加 1；蓝卡更晚才开始的，从开始日起。勾上时加到新日期，不勾时只加到蓝卡到期的次日。
-- 只对原评估日成立的确认改为没有回答：`mobility.titles` 里 `validTo` 为 `null` 的、`continuingUnder81` 答了"是"的，以及 `cardHeldAtDecision` 答了"是"的。当作已续期的那张证件照上表改。
+- 日期往后改的，`contributionMonths`（养老缴费月数）填了就从原评估日到新日期每满一个月加 1。
+- 日期往后改的，`blueCardEmploymentMonths`（蓝卡就业月数）填了、又没有逐月填 `mobility.blueCard.employment` 时，看新日期以前最后开始的一张许可：不是蓝卡的不加；是蓝卡的，从原评估日起每满一个月加 1，前后没有空档的几张蓝卡里最早一张在原评估日以后才开始的，从它的开始日起。加到哪天为止：勾上的，或这张蓝卡没有到期日、还没到期、答了"到期前已申请续期"（`renewing`）的，加到新日期；其余只加到它到期的次日。
+- 日期往后、往前改都一样：只对原评估日成立的确认改为没有回答，包括 `mobility.titles` 里 `validTo` 为 `null` 的、`continuingUnder81` 答了"是"的，以及 `cardHeldAtDecision` 答了"是"的。当作已续期的那张证件照上表改。
 
 ### 日期类型与回写
 

@@ -320,11 +320,14 @@ export const spainWhatIf: CountryWhatIf<SpainDraft, SpainWhatIf> = {
     if (residence.periods)
       residence = {
         ...residence,
-        // Waiting for a protection decision is no permit.
+        // Waiting for a protection decision is no permit. The engine takes
+        // the days of temporary protection out of a permit it overlaps, which
+        // goes on after them.
         periods: renewRow(
           residence.periods,
           renewed,
-          ({ kind }) => kind !== 'asylum-wait',
+          ({ kind }) =>
+            kind !== 'asylum-wait' && kind !== 'temporary-protection',
         ),
       };
     if (knobs.noTrips) {
@@ -471,7 +474,11 @@ export const spainWhatIf: CountryWhatIf<SpainDraft, SpainWhatIf> = {
     return activeSpainAnswers({
       ...draft,
       simulationDate: date,
-      permits: renewRow(draft.permits, renewed),
+      permits: renewRow(
+        draft.permits,
+        renewed,
+        ({ temporaryProtection }) => !temporaryProtection,
+      ),
       trips,
       route,
       nationality,

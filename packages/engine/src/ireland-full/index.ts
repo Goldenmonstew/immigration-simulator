@@ -443,9 +443,20 @@ function evaluate(request: IrelandFullRequest, draftBill: boolean): CountryResul
     options.includes('IE-LTR-PRINCIPAL') &&
     request.ltr &&
     ltrCardToRenew(request.ltr, day);
+  // EU and WA residence ask for the date on the card held, not for permissions.
+  // A non-EU family member applies before it (D06, E03).
+  const treatyCards = [
+    options.includes('IE-EU-PERMANENT') && request.eu,
+    options.includes('IE-WA-PERMANENT') && request.wa,
+  ].map((residence) => {
+    const { currentCardExpiresOn: to, filedOn } =
+      (residence && residence.nonEuFamily && residence.document) || {};
+    return to && to >= day && !filedOn ? { to } : undefined;
+  });
   const renewed = renewedCards([
     renewedCard(withPermissionRenewal(request.permissions, day)),
     registered ? { to: registered.to } : undefined,
+    ...treatyCards,
   ]);
   if (!draftBill)
     return {
