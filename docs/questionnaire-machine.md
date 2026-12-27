@@ -935,9 +935,9 @@ App 三个模板建议的范围：
 - `boolean`、`choice` 都带 `blankLabel`：必填 `pt.form.choose`，选填 `pt.form.unknown`。选填的多选题（收入来源）的 `hint` 是 `pt.form.multiHint`，一项不选即未答，没有"确认没有"。
 - 百分比（基金投向葡萄牙公司的比例）是 `number`，`value` 与 `set` 用百分数（60），`max: 100`，草稿里存小数（0.6）。
 - 获得保护的日期 `pt-longTerm-protectionGrantedOn`（`date`，选填；答案在 `longTerm.protectionGrantedOn`，标题 `pt.field.protectionGrantedOn`，提示 `pt.hint.protectionGrantedOn`）在第 4 步，排在 `pt-longTerm-protectionContinuityVerified` 后面，平时不问。
-  - 首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算），按许可算可能更早。
+  - 首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算），按许可算可能更早。
   - 日期不能晚于评估日期（`pt.error.afterSimulation`），不能早于申请日期（`pt.error.beforeApplication`）。
-  - 隐藏时答案留在草稿里，不进评估，也不影响结果。
+  - 隐藏时答案留在草稿里，不进评估，也不影响结果。换一个评估日期再评估时（如网页的"假如"），`longTerm` 要从原草稿取，不要从略去隐藏答案以后的草稿取：那一天可能要用到隐藏的答案。
   - 以前存的草稿没有这一题，照常打开，按没答处理。
 - 担保人是否为难民一题（`pt-renewal-familyRefugeeSponsor`、`pt-investment-familyRefugeeSponsor`）按参考日期作答：写成 `{ recognised, assessedOn }`，参考日期变了就回到未答，`hint` 写明参考日期。
 - 编辑：清空即去掉键，评估日期清空存 `''`；组清空后去掉整组；删掉列表最后一行回到未答；`confirmNone` 写空数组；同一条记录里依赖被改答案的题随之清掉，随手续、日期或目标隐藏的答案保留。`switchGroup` 不改草稿（没有可不适用的组）。

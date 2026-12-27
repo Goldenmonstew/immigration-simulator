@@ -119,6 +119,7 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
       partner: stored.partner,
       renewal: stored.renewal,
       investment: stored.investment,
+      longTerm: stored.longTerm,
       residence: {
         ...draft.residence,
         accommodation: stored.residence.accommodation,
@@ -168,7 +169,7 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
       const issues = Object.values(validatePortugalStep({ ...draft, step }));
       if (issues.length) {
         errors.date = issues.includes('pt.error.afterSimulation')
-          ? 'pt.error.afterSimulation'
+          ? 'pt.whatif.tooEarly'
           : 'pt.whatif.invalid';
         break;
       }

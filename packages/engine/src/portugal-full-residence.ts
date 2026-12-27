@@ -644,10 +644,17 @@ export function ptProtection({ longTerm: e }: Pick<PtFullRequest, 'longTerm'>) {
 /**
  * Whether the day protection was granted can change the date: the years since
  * the application may not serve, or a permit held before it may complete the
- * five years of anyone sooner.
+ * five years of anyone sooner. The trips entered for later count too, as the
+ * result may be looked at for a date after them.
  */
 export function ptAsksProtectionGrant(req: ProtectionInput) {
-  const years = protectionYears(req);
+  const simulationDate = [
+    req.simulationDate,
+    ...req.trips.map(({ returned }) => returned),
+  ]
+    .sort()
+    .at(-1)!;
+  const years = protectionYears({ ...req, simulationDate });
   return (
     !!years &&
     ptLongTermProcedure(req).operation === 'grant' &&

@@ -1029,6 +1029,10 @@ describe('the date time alone gives, with nothing else answered', () => {
       ).toBe(false);
       expect(asks({ permits: [card('temporary', '2023-01-01')] })).toBe(true);
       expect(asks({ trips: [trip('2024-02-01', '2024-09-01')] })).toBe(true);
+      // Nor for a trip after the five years, short enough; one that will
+      // interrupt them matters to a later date.
+      expect(asks({ trips: [trip('2028-06-01', '2028-11-30')] })).toBe(false);
+      expect(asks({ trips: [trip('2028-06-01', '2028-12-02')] })).toBe(true);
       for (const protectionContinuityVerified of [undefined, false])
         expect(asks({}, { protectionContinuityVerified })).toBe(true);
       // Nor to keep the status or replace its card.

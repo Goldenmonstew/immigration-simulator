@@ -5,6 +5,7 @@ import { t } from '../i18n';
 import { ptConditionTitles } from '../i18n/countries/portugal-module';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 import {
+  activePortugalAnswers,
   validatePortugalStep,
   type PortugalDraft,
 } from '../lib/portugal-draft';
@@ -1704,6 +1705,13 @@ describe('the day protection was granted', () => {
     ]);
   });
 
+  test('is asked for time abroad after the five years as well', () => {
+    // They are complete on 2028-03-02; a later date may be looked at.
+    const months = (returned: string): Trip[] => [['2028-06-01', returned]];
+    expect(asked(draft(since, months('2029-02-01'), verified))).toBe(true);
+    expect(asked(draft(since, months('2028-10-01'), verified))).toBe(false);
+  });
+
   test('says where to find it and why it is asked', () => {
     const from = draft(since, months);
     const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
@@ -1742,6 +1750,80 @@ describe('the day protection was granted', () => {
       JSON.stringify(machine.activeAnswers(from));
     expect(active(hidden)).not.toContain('protectionGrantedOn');
     expect(active(answered)).toContain('"protectionGrantedOn":"2023-05-20"');
+  });
+
+  // The questionnaire's own result on another date, and the comparison's.
+  const { whatif } = portugalModule;
+  const compared = (from: PortugalDraft, simulationDate: string) => {
+    const knobs = { ...whatif.initial(from), simulationDate };
+    const after = whatif.apply(from, knobs);
+    expect(whatif.validate(after, knobs)).toEqual({});
+    return pathwayOf(after, 'PT-EU-LONG-TERM');
+  };
+
+  test('a comparison after time abroad to come asks for it or uses it', () => {
+    const open = draft(
+      since,
+      [['2027-06-01', '2028-02-01']],
+      set(field('protectionApplicationDate'), '2022-03-01'),
+      verified,
+    );
+    const on = '2028-06-01';
+    expect(asked(open)).toBe(true);
+    const reason = (path: ReturnType<typeof compared>) =>
+      path.checks.find((check) => check.id === 'PT-C01')!.explanation;
+    expect(reason(compared(open, on))).toContain(
+      'please enter the date protection was granted',
+    );
+    const answered = edit(open, set(id, '2023-05-20'));
+    const after = compared(answered, on);
+    expect(after).toEqual(
+      pathwayOf({ ...answered, simulationDate: on }, 'PT-EU-LONG-TERM'),
+    );
+    expect(after).toMatchObject({
+      timeStatus: 'FUTURE',
+      dates: [{ type: 'timeOnly', date: '2033-02-02' }],
+    });
+    expect(reason(after)).not.toContain('please');
+  });
+
+  // Hidden on the questionnaire's date, asked on the other one.
+  test.each<[string, string, PortugalDraft]>([
+    [
+      'a date before the status was held',
+      '2026-01-10',
+      edit(
+        draft(since, months, verified, set(id, '2023-05-20')),
+        { type: 'addRow', id: 'pt-permits' },
+        set('pt-permits-1-kind', 'eu-long-term'),
+        set('pt-permits-1-from', '2026-06-01'),
+      ),
+    ],
+    [
+      'a date after it will be',
+      '2028-06-01',
+      edit(
+        draft([...since, ['eu-long-term', '2027-06-01']], [], verified),
+        set('pt-simulationDate', '2028-06-01'),
+        set('pt-longTerm-lossReason', 'none'),
+        set('pt-simulationDate', today),
+      ),
+    ],
+  ])('a comparison uses the answers kept for %s', (_name, on, stored) => {
+    const then = { ...stored, simulationDate: on };
+    expect(activePortugalAnswers(stored).longTerm).not.toEqual(
+      activePortugalAnswers(then).longTerm,
+    );
+    expect(compared(stored, on)).toEqual(pathwayOf(then, 'PT-EU-LONG-TERM'));
+  });
+
+  test('a comparison before it says what is wrong with its own date', () => {
+    const answered = draft(since, months, set(id, '2023-05-20'), verified);
+    const simulationDate = '2023-05-19';
+    const knobs = { ...whatif.initial(answered), simulationDate };
+    expect(whatif.validate(whatif.apply(answered, knobs), knobs)).toEqual({
+      date: 'pt.whatif.tooEarly',
+    });
   });
 
   test('a draft from before it opens as it was', () => {
