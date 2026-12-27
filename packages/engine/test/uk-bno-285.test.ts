@@ -423,15 +423,17 @@ describe('time on other routes to settlement counts towards the five years (HK 6
     'CORE_PROTECTION',
     'PROTECTION_WORK_AND_STUDY',
     'LEGACY_SAFE_AND_LEGAL',
+    'GREW_UP_IN_UK',
   ];
   const unsure = [
     'OTHER',
     'ARMED_FORCES',
+    'TEMPORARY_WORKER',
+    'OVERSEAS_DOMESTIC_WORKER',
     'AFGHAN_SCHEMES',
     'WINDRUSH',
     'UNACCOMPANIED_ASYLUM_SEEKING_CHILD',
     'CHILD_IN_LOCAL_AUTHORITY_CARE',
-    'GREW_UP_IN_UK',
   ];
   test.each(
     (Object.keys(ROUTE_GROUPS) as ImmigrationEpisode['route'][]).filter(
@@ -459,9 +461,18 @@ describe('time on other routes to settlement counts towards the five years (HK 6
         expect(notes).not.toContain('PD-069');
       }
     }
-    // Routes the guidance list lacks are put down to the questionnaire's OTHER.
-    expect(notes.includes('Representative of an Overseas Business')).toBe(
-      route === 'OTHER',
+    // What such a route can include is named where a source says so.
+    expect(notes.match(/例如 ([\w ]+)/)?.[1]?.trim()).toBe(
+      {
+        OTHER: 'Representative of an Overseas Business',
+        TEMPORARY_WORKER: 'International Agreement Worker',
+      }[route as string],
+    );
+    expect(notes.includes('按旧规则入境的 Domestic Worker')).toBe(
+      route === 'OVERSEAS_DOMESTIC_WORKER',
+    );
+    expect(rule.sources.some(({ locator }) => /Worker/.test(locator))).toBe(
+      ['TEMPORARY_WORKER', 'OVERSEAS_DOMESTIC_WORKER'].includes(route),
     );
     expect(notes.includes('PD-073')).toBe(cites(rule.sources, 'SRC-023'));
   });

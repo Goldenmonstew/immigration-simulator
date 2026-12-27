@@ -1126,15 +1126,17 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   | 归类 | 问卷里的路线 | 依据 |
   |---|---|---|
   | 计入 | `SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`UK_ANCESTRY`、`FAMILY_PARTNER_OR_PARENT`、`FAMILY_AND_PRIVATE_LIFE`、`BEREAVED_PARTNER`、`DOMESTIC_ABUSE_VICTIM` | SRC-861 p54 的清单 |
+  | 计入 | `GREW_UP_IN_UK` | 即以儿童或年轻成人身份获批的 Private Life（SRC-861 p54 列有 Private life）：SRC-028 PL 14.1，SRC-001 p26 |
   | 计入 | `SCALE_UP` | SRC-007 p31 APP SCU1；SRC-004 SW 21.2(h) |
   | 计入 | `STATELESS` | SRC-716 APP S1 |
   | 计入 | `SAFE_AND_LEGAL`、`CORE_PROTECTION`、`PROTECTION_WORK_AND_STUDY`、`LEGACY_SAFE_AND_LEGAL` | SRC-023 STP 1.3、3.1；2022-06-28 起申请庇护而获 humanitarian protection 的见 PD-073，假设写明 |
   | 不计入 | `STUDENT`、`YOUTH_MOBILITY`、`LEAVE_OUTSIDE_THE_RULES` | SRC-861 p55 |
   | 不计入 | `GRADUATE`；`HIGH_POTENTIAL_INDIVIDUAL` | SRC-034、SRC-035 的 Introduction |
-  | 不计入 | `VISIT`、`GLOBAL_BUSINESS_MOBILITY`、`TEMPORARY_WORKER`、`SEASONAL_WORKER`、`OVERSEAS_DOMESTIC_WORKER`、`UKRAINE_SCHEME` | SRC-001 p24 的临时路线清单 |
+  | 不计入 | `VISIT`、`GLOBAL_BUSINESS_MOBILITY`、`SEASONAL_WORKER`、`UKRAINE_SCHEME` | SRC-001 p24 的临时路线清单 |
   | 说不准，不计入，写明可能更早 | `OTHER` | 清单上的 Representative of an Overseas Business 与 Tier 1 在问卷里只能选它 |
   | 说不准，不计入，写明可能更早 | `ARMED_FORCES` | SRC-060 APP HMAF1：HM Armed Forces 可以定居，International Armed Forces 不可以，问卷分不出 |
-  | 说不准，不计入，写明可能更早 | `AFGHAN_SCHEMES`、`WINDRUSH`、`UNACCOMPANIED_ASYLUM_SEEKING_CHILD`、`CHILD_IN_LOCAL_AUTHORITY_CARE`、`GREW_UP_IN_UK` | 存档的 Rules 里没有对应条款 |
+  | 说不准，不计入，写明可能更早 | `TEMPORARY_WORKER`、`OVERSEAS_DOMESTIC_WORKER` | SRC-057 列有可以定居的 International Agreement Worker，以及按 2012-04-06 以前的规则入境的 Domestic Worker in a Private Household；问卷分不出 |
+  | 说不准，不计入，写明可能更早 | `AFGHAN_SCHEMES`、`WINDRUSH`、`UNACCOMPANIED_ASYLUM_SEEKING_CHILD`、`CHILD_IN_LOCAL_AUTHORITY_CARE` | 存档的 Rules 里没有对应条款 |
 
 - **选哪条路线，另一条路线的提醒**：
   - 当前许可是 BN(O) 的人（主申请人和随行）：推算日期时，在可以递交那天英语或 Life in the UK 已知不够（`FAIL`）的候选，让位给没有已知不够的候选，再照旧按日期、年限取最早（`decide` 的 `yields`）。没填的（`UNKNOWN`）不算已知不够；都有已知不够的，照旧取最早。当天已满足、信息不足两种判定不变。

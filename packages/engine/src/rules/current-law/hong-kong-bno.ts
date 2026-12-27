@@ -59,6 +59,8 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   CORE_PROTECTION: 'YES',
   PROTECTION_WORK_AND_STUDY: 'YES',
   LEGACY_SAFE_AND_LEGAL: 'YES',
+  // Private Life as a child or young adult (listed on p54).
+  GREW_UP_IN_UK: 'YES',
 
   // Ruled out on p55.
   STUDENT: 'NO',
@@ -69,9 +71,7 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   HIGH_POTENTIAL_INDIVIDUAL: 'NO',
   VISIT: 'NO',
   GLOBAL_BUSINESS_MOBILITY: 'NO',
-  TEMPORARY_WORKER: 'NO',
   SEASONAL_WORKER: 'NO',
-  OVERSEAS_DOMESTIC_WORKER: 'NO',
   UKRAINE_SCHEME: 'NO',
 
   // Representative of an Overseas Business and Tier 1 are listed on p54 but
@@ -79,12 +79,15 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   OTHER: 'UNSURE',
   // HM Armed Forces leads to settlement, International Armed Forces does not.
   ARMED_FORCES: 'UNSURE',
+  // An International Agreement Worker can settle, and so can a domestic worker
+  // who entered under the rules before 2012-04-06.
+  TEMPORARY_WORKER: 'UNSURE',
+  OVERSEAS_DOMESTIC_WORKER: 'UNSURE',
   // No matching provision in the archived Rules.
   AFGHAN_SCHEMES: 'UNSURE',
   WINDRUSH: 'UNSURE',
   UNACCOMPANIED_ASYLUM_SEEKING_CHILD: 'UNSURE',
   CHILD_IN_LOCAL_AUTHORITY_CARE: 'UNSURE',
-  GREW_UP_IN_UK: 'UNSURE',
 };
 
 const temporary = [{ srcId: 'SRC-001', locator: 'p24' }];
@@ -101,15 +104,46 @@ const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
   CORE_PROTECTION: protection,
   PROTECTION_WORK_AND_STUDY: protection,
   LEGACY_SAFE_AND_LEGAL: protection,
+  GREW_UP_IN_UK: [
+    { srcId: 'SRC-028', locator: 'PL 14.1' },
+    { srcId: 'SRC-001', locator: 'p26' },
+  ],
   GRADUATE: [{ srcId: 'SRC-034', locator: 'Introduction' }],
   HIGH_POTENTIAL_INDIVIDUAL: [{ srcId: 'SRC-035', locator: 'Introduction' }],
   VISIT: temporary,
   GLOBAL_BUSINESS_MOBILITY: temporary,
-  TEMPORARY_WORKER: temporary,
   SEASONAL_WORKER: temporary,
-  OVERSEAS_DOMESTIC_WORKER: temporary,
   UKRAINE_SCHEME: temporary,
+  TEMPORARY_WORKER: [
+    {
+      srcId: 'SRC-057',
+      locator:
+        'Who must meet the continuous residence requirement? International Agreement Worker',
+    },
+  ],
+  OVERSEAS_DOMESTIC_WORKER: [
+    {
+      srcId: 'SRC-057',
+      locator: 'Qualifying period, Domestic Worker in a Private Household',
+    },
+  ],
   ARMED_FORCES: [{ srcId: 'SRC-060', locator: 'APP HMAF1' }],
+};
+
+/** What an UNSURE route can include that does lead to settlement. */
+const SETTLING_EXAMPLES: Partial<Record<Route, [string, string]>> = {
+  OTHER: [
+    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54',
+    'Representative of an Overseas Business or Tier 1, SRC-861 p54',
+  ],
+  TEMPORARY_WORKER: [
+    'International Agreement Worker，SRC-057',
+    'an International Agreement Worker, SRC-057',
+  ],
+  OVERSEAS_DOMESTIC_WORKER: [
+    '按旧规则入境的 Domestic Worker in a Private Household，SRC-057',
+    'a Domestic Worker in a Private Household who entered under the earlier rules, SRC-057',
+  ],
 };
 
 /**
@@ -225,6 +259,7 @@ export const clHkbnoResidence5Y = defineRule(
       before && !completed && !countsForHongKongBno(before)
         ? before
         : undefined;
+    const example = left && SETTLING_EXAMPLES[left.route];
     const assumptions = [
       ...(child
         ? [
@@ -258,8 +293,8 @@ export const clHkbnoResidence5Y = defineRule(
                   `The permission up to ${left.validTo} (${rn(left.route)}) does not count towards the ${years} years: it was not on a route that leads to settlement (HK 62.1(b), SRC-861 p54–p55).`,
                 )
               : L(
-                  `截至 ${left.validTo} 的许可（${rn(left.route)}）没有计入这 ${years} 年，因为不能确定它是不是可以定居的路线。若是${left.route === 'OTHER' ? '（例如 Representative of an Overseas Business 或 Tier 1，SRC-861 p54）' : ''}，实际日期可能更早（PD-069）。`,
-                  `The permission up to ${left.validTo} (${rn(left.route)}) is not counted towards the ${years} years, because it is not clear whether that route leads to settlement. If it does${left.route === 'OTHER' ? ' (for example Representative of an Overseas Business or Tier 1, SRC-861 p54)' : ''}, the actual date may be earlier (PD-069).`,
+                  `截至 ${left.validTo} 的许可（${rn(left.route)}）没有计入这 ${years} 年，因为不能确定它是不是可以定居的路线。若是${example ? `（例如 ${example[0]}）` : ''}，实际日期可能更早（PD-069）。`,
+                  `The permission up to ${left.validTo} (${rn(left.route)}) is not counted towards the ${years} years, because it is not clear whether that route leads to settlement. If it does${example ? ` (for example ${example[1]})` : ''}, the actual date may be earlier (PD-069).`,
                 ),
           ]
         : []),
