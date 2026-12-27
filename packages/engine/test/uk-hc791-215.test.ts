@@ -3244,3 +3244,120 @@ describe('review221-8 problem: answers for a projected filing are read from its 
       ).toEqual(unanswered);
   });
 });
+
+describe('task 285: permission that ran out before the return is not in the new period (SW 21.2(a))', () => {
+  const trip = { from: '2026-12-17', to: '2028-01-30' };
+  const DATE = '2027-06-02';
+  // A care worker since before the cut-off; the trip restarts the 5 years.
+  const ending = (
+    validTo: string,
+    extra: Partial<ImmigrationEpisode> = {},
+  ): Partial<PersonTimeline> => ({
+    episodes: [sw('2022-03-24', validTo, 38519, '6136', extra)],
+    absences: [trip],
+  });
+
+  test.each(locales)('%s: 10 years instead of 5, and why', (locale) => {
+    const a = current(ending('2027-09-20'), DATE, locale);
+    expect(a).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2038-01-02',
+    });
+    const five = rule(a, 'CL-SW-FIVE-YEAR')!;
+    expect(five.status).toBe('FAIL');
+    expect(five.explanation).toContain(
+      locale === 'en'
+        ? 'Why the 5-year transitional arrangement does not apply: absences over the limit restart the qualifying period on 2028-01-30. The original permission had expired by then, on 2027-09-20, and no later one is applied for before 2025-05-12, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before 2025-05-12 (SW 21.2(a)). Unless the conditions above are met, 10 years are needed (SW 21.1(b)).'
+        : '不能凭过渡安排按 5 年申请的原因：离境超过上限，合格期要从 2028-01-30 重新起算；原许可到 2027-09-20 已经到期，以后的许可都不是 2025-05-12 前申请的，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 2025-05-12 前申请获批的许可（SW 21.2(a)）。不符合上面所列条件的，须满 10 年（SW 21.1(b)）。',
+    );
+    expect(five.sources).toContainEqual({
+      srcId: 'SRC-814',
+      locator: 'APP SW11, SW 21.1–21.4, pp16–17',
+    });
+  });
+
+  test('it still counts when it lasts until the day of the return', () => {
+    for (const soc of ['6136', '3213']) {
+      const years = (validTo: string) => {
+        const a = current(ending(validTo, { socCode: soc }), DATE);
+        return [
+          a.pathwayYears,
+          /原许可到/.test(rule(a, 'CL-SW-FIVE-YEAR')!.explanation),
+        ];
+      };
+      expect(years('2028-01-30')).toEqual([5, false]);
+      expect(years('2028-01-29')).toEqual([10, true]);
+    }
+  });
+
+  test('a later permission already recorded is judged on its own application', () => {
+    const next = (extra: Partial<ImmigrationEpisode> = {}) => ({
+      episodes: [
+        sw('2022-03-24', '2027-09-20', 38519, '6136'),
+        sw('2027-09-21', '2030-09-20', 38519, '6136', extra),
+      ],
+      absences: [trip],
+    });
+    const columns = (extra?: Partial<ImmigrationEpisode>) => {
+      const { byRuleSet } = evaluate({
+        timeline: timeline({ incomeYears: [], ...next(extra) }),
+        // The absences already exceed 180 days, so both columns restart.
+        simulationDate: '2027-07-01',
+        locale: 'zh-CN',
+      });
+      return [
+        rule(byRuleSet['current-law-2026-11']!, 'CL-SW-FIVE-YEAR')!,
+        rule(
+          byRuleSet['earned-settlement-2026-11']!,
+          'ES-TRANSITIONAL-CARE-WORKER',
+        )!,
+      ];
+    };
+    const open = columns();
+    expect(open.map((r) => r.status)).toEqual(['UNKNOWN', 'UNKNOWN']);
+    expect(open[0].explanation).toContain('row A，过渡安排下的 care worker');
+    const later = columns({ sponsorshipCertificateDate: '2027-08-01' });
+    expect(later.map((r) => r.status)).toEqual(['FAIL', 'FAIL']);
+    for (const { explanation } of [...open, ...later])
+      expect(explanation).not.toContain('已经到期');
+  });
+
+  test('Table 3 jobs do not need SW 21.2(a), so they stay possible (SW 21.3)', () => {
+    const nurse = current(ending('2027-09-20', { socCode: '2231' }), DATE);
+    expect(nurse.pathwayYears).toBe(5);
+    expect(rule(nurse, 'CL-SW-FIVE-YEAR')?.explanation).not.toContain(
+      '原许可到',
+    );
+    const unknown = current(ending('2027-09-20', { socCode: undefined }), DATE);
+    expect(rule(unknown, 'CL-SW-FIVE-YEAR')).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringMatching(
+        /合格期全部为 Table 3 职业（SW 21\.3）.*原许可到 2027-09-20 已经到期/,
+      ),
+    });
+  });
+
+  test('a partner follows the principal to the 10-year date', () => {
+    const partner = current(
+      {
+        episodes: [
+          {
+            route: 'SKILLED_WORKER',
+            role: 'DEPENDANT',
+            dependantOf: 'PARTNER',
+            validFrom: '2022-03-24',
+            validTo: '2027-09-20',
+          },
+        ],
+        absences: [trip],
+      },
+      DATE,
+      'zh-CN',
+      timeline({ incomeYears: [], ...ending('2027-09-20') }),
+    );
+    const principal = current(ending('2027-09-20'), DATE);
+    expect(partner.earliestDate! >= principal.earliestDate!).toBe(true);
+    expect(partner.earliestDate).toBe('2038-01-02');
+  });
+});

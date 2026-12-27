@@ -111,6 +111,12 @@ export function permissionChanges(timeline: PersonTimeline): IsoDate[] {
   ].sort();
 }
 
+type RenewedGrant = ImmigrationEpisode & { recordedTo?: IsoDate };
+
+/** The end a grant was recorded with, also once timelineAtFiling renews it. */
+export const recordedEnd = (e: RenewedGrant): IsoDate =>
+  e.recordedTo ?? e.validTo;
+
 /** For a projected filing after the final grant, assume renewal of that grant only. */
 export function timelineAtFiling(
   timeline: PersonTimeline,
@@ -124,8 +130,8 @@ export function timelineAtFiling(
   const lastGrant = episodeOn(timeline, lastDay);
   return {
     ...timeline,
-    episodes: timeline.episodes.map((e) =>
-      e === lastGrant ? { ...e, validTo: date } : e,
+    episodes: timeline.episodes.map((e): RenewedGrant =>
+      e === lastGrant ? { ...e, validTo: date, recordedTo: recordedEnd(e) } : e,
     ),
   };
 }

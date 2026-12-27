@@ -56,12 +56,13 @@ function qualifyingPeriod(
   })!;
   const windowFrom = addYears(date, -YEARS);
   const from = start > windowFrom ? start : windowFrom;
-  const lasting = (e: ImmigrationEpisode) => e.validTo >= from;
-  const held = run.episodes.filter(lasting);
+  const held = run.episodes.filter((e) => e.validTo >= from);
+  // The period then starts the day after the return (PD-054). A permission
+  // valid on the return day is in it all the same, as under current law.
   const episodes = held.length
     ? held
     : timeline.episodes
-        .filter(lasting)
+        .filter((e) => e.validTo >= addDays(from, -1))
         .sort((a, b) => (a.validFrom < b.validFrom ? -1 : 1))
         .slice(0, 1);
   return {

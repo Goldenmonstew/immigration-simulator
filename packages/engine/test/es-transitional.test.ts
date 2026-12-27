@@ -1006,33 +1006,75 @@ describe('task 285: a trip still under way restarts the period after the permiss
     care('2024-06-20', { validTo, ...extra });
 
   test('the permission on return decides: the old one if it lasts, else a later application', () => {
-    expect(rule('CARE-WORKER', [ending('2028-05-04')]).status).toBe('PASS');
-    const ended = rule('CARE-WORKER', [ending('2028-05-03')]);
+    expect(rule('CARE-WORKER', [ending('2028-05-03')]).status).toBe('PASS');
+    const ended = rule('CARE-WORKER', [ending('2028-05-02')]);
     expect(ended).toMatchObject({
       status: 'FAIL',
       explanation:
-        '离境使连续居留中断，5 年合格期要从 2028-05-04 重新起算，当前许可到 2028-05-03 已经到期，不在其中。合格期内须有在截止点 2025-05-12 前递交申请获批的许可（SRC-814 SW 21.2(a)），以后新申请的不算，不属过渡群体。',
+        '离境使连续居留中断，5 年合格期要从 2028-05-04 重新起算，当前许可到 2028-05-02 已经到期，不在其中。合格期内须有在截止点 2025-05-12 前递交申请获批的许可（SRC-814 SW 21.2(a)），以后新申请的不算，不属过渡群体。',
     });
     expect(ended.sources).toContainEqual({
       srcId: 'SRC-814',
       locator: 'APP SW11, SW 21.2, p16',
     });
-    const en = rule('CARE-WORKER', [ending('2028-05-03')], 'en');
+    const en = rule('CARE-WORKER', [ending('2028-05-02')], 'en');
     expect(figures(en.explanation)).toEqual(figures(ended.explanation));
   });
 
   test('five years with the old permission in the new period, ten without it', () => {
-    expect(assess([ending('2028-05-04')])).toMatchObject({
+    expect(assess([ending('2028-05-03')])).toMatchObject({
       outcome: 'LIKELY_NOT_ELIGIBLE',
       pathwayYears: 5,
       earliestDate: '2033-05-04',
       decidedBy: expect.arrayContaining(['ES-TRANSITIONAL-CARE-WORKER']),
     });
-    expect(assess([ending('2028-05-03')])).toMatchObject({
+    expect(assess([ending('2028-05-02')])).toMatchObject({
       outcome: 'LIKELY_NOT_ELIGIBLE',
       pathwayYears: 10,
       earliestDate: '2038-05-04',
     });
+  });
+
+  test('the request that failed on the live site: both columns answer, and agree', () => {
+    const { byRuleSet } = evaluate({
+      timeline: timeline({
+        episodes: [
+          care('2022-08-23', { validTo: '2027-07-09', salary: 130000 }),
+        ],
+        absences: [
+          { from: '2024-03-02', to: '2024-06-02' },
+          { from: '2026-03-12', to: '2027-09-28' },
+        ],
+        incomeYears: [],
+      }),
+      simulationDate: '2026-12-27',
+      locale: 'zh-CN',
+    });
+    const reform = byRuleSet['earned-settlement-2026-11']!;
+    expect(reform).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2030-09-29',
+    });
+    expect(
+      reform.rules.find((r) => r.id === 'ES-TRANSITIONAL-CARE-WORKER'),
+    ).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringContaining('当前许可到 2027-07-09 已经到期'),
+    });
+    // £130,000 meets row C, so five years stay possible (PD-653).
+    const law = byRuleSet['current-law-2026-11']!;
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: '2032-08-31',
+    });
+    const five = law.rules.find((r) => r.id === 'CL-SW-FIVE-YEAR')!;
+    expect(five).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-653'],
+      explanation: expect.stringContaining('原许可到 2027-07-09 已经到期'),
+    });
+    expect(five.explanation).not.toMatch(/row A，|须满 10 年/);
   });
 
   test('the same for Table 3a jobs and without a SOC code', () => {
