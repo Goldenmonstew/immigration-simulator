@@ -322,6 +322,7 @@ interface SourceView {
 - 日期往后改的，`contributionMonths`（养老缴费月数）填了就从原评估日到新日期每满一个月加 1。
 - 日期往后改的，`blueCardEmploymentMonths`（蓝卡就业月数）填了、又没有逐月填 `mobility.blueCard.employment` 时，看新日期以前最后开始的一张许可：不是蓝卡的不加；是蓝卡的，从原评估日起每满一个月加 1，前后没有空档的几张蓝卡里最早一张在原评估日以后才开始的，从它的开始日起。加到哪天为止：勾上的，或这张蓝卡没有到期日、还没到期、答了"到期前已申请续期"（`renewing`）的，加到新日期；其余只加到它到期的次日。
 - 日期往后、往前改都一样：只对原评估日成立的确认改为没有回答，包括 `mobility.titles` 里 `validTo` 为 `null` 的、`continuingUnder81` 答了"是"的，以及 `cardHeldAtDecision` 答了"是"的。当作已续期的那张证件照上表改。
+- 日期往后改的，原评估日以后、到新日期那天已经生效的许可，`mobility.titles` 里没有它的核查时，补一行只含 `kind` 与 `from` 的占位核查。哪些要补、哪些不补，与下文德国"逐份文书（`titles`）"一段相同。
 
 ### 日期类型与回写
 

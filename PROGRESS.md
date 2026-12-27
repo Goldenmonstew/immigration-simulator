@@ -3517,6 +3517,7 @@
 | 4503 | 英国"假如"把模拟日期改到最后一段许可到期以后时，也出现"当作已按时续期"勾选框，默认勾上：原来整栏变成"资料不足"（`CL-SCOPE`），现在与结果页推算时"合格许可连续续接"的假设一致；随行家属的主申请人同样续接，勾选框下写明两人的许可都这样看。`evaluate` 的结果加可选的 `renewedCards`，已过期、访问、季节工与乌克兰计划的不给，主申请人已定居的只给本人的。勾上时把最后一段许可的结束日写到新日期之后 11 年，因为居留可以在申请后 28 天内满期（CR 1.1(b)），离结束日太近会把日期推后。取消勾选和原来一样。各国勾选框的文字由"证件"改为"许可或签证" | `packages/engine/src/{evaluate,residence,types}.ts`、`packages/engine/src/rules/current-law/long-residence.ts`、`packages/engine/test/renewal.test.ts`、`apps/web/lib/uk-whatif.ts`、`apps/web/app/uk/whatif/controls.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/whatif-renewal.test.tsx` |
 | 4504 | 引擎契约加第 24 节：英国推算时当作续接的最后一段许可，什么时候没有、改评估日时答案怎么改；状态机契约第 6 节补英国一行 | `docs/{contracts,questionnaire-machine}.md` |
 | 4505 | 英国"假如"勾上"当作已按时续期"时，把原来填的到期日一起记下（许可的可选字段 `recordedTo`，与引擎推算时的写法相同）：离境超过上限、返英前许可已到期的 care worker 等，结果页写"可能不符合，2038 年起"，改到 2033 至 2037 年之间不再变成"信息不足"。问卷不问这个字段；从分享链接进来后改这段许可的到期日，就把它清掉。契约第 24 节写明什么时候填、不填会怎样 | `packages/engine/src/{types,residence}.ts`、`packages/engine/test/renewal.test.ts`、`apps/web/lib/{uk-whatif,uk-draft,questionnaire}.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/{contracts,questionnaire-machine}.md` |
+| 4506 | 状态机契约第 6 节德国改日期的几条补一条：到新日期那天已经生效、又没有核查的后一张许可，要补占位核查，不补时"本路径所依赖的许可仍有效"会与网页不同。照契约文字另写一遍改法，与网页比了 2070 次，全部一致 | `docs/questionnaire-machine.md` |
 ## 2026-12-27 任务 285
 
 | # | 改动描述 | 涉及文件 |
