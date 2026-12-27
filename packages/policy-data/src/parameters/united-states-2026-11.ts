@@ -1507,8 +1507,8 @@ export const unitedStatesFull2026_11 = {
     // usual is on its own website (PD-730).
     interviewInResidenceFrom: parameter('2025-11-01', s.interviewLocation),
     // A court order ended the pause. If it is overturned, the notice and the
-    // change log have to change. How cases refused only because of the pause
-    // are handled is open (PD-731).
+    // change log have to change. The notice does not say how cases refused
+    // only because of the pause are handled (PD-731).
     issuancePause: parameter(
       { countries: 75, effective: '2026-01-21', endedOn: '2026-08-21' },
       s.issuancePause,

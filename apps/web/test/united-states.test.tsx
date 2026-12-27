@@ -4753,7 +4753,9 @@ test('the policy change log dates where interviews are held and the end of the p
     'unless they are nationals of another country where services continue',
   );
   expect(pause.summary).toContain('不再有效');
+  expect(pause.summary).toContain('公告没有说明这些个案怎样处理');
   expect(pause.summaryEn).toContain('no longer in effect');
+  expect(pause.summaryEn).toContain('notice does not say how cases');
   for (const locale of ['zh-CN', 'en'] as const) {
     const html = render(<UnitedStatesPolicyPage />, locale);
     for (const change of [interview, pause]) {

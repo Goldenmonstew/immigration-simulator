@@ -1047,8 +1047,8 @@ function consularReminders(request: UsFullRequest): UsFullCheck[] {
         s.issuancePause,
         undefined,
         [
-          `美国国务院 ${effective} 起对 ${countries} 国国民暂停签发移民签证。按法院命令，这项暂停自 ${endedOn} 起不再有效。以前只因这项暂停被拒签的，个案怎样处理还没有定，请向办理领馆或律师确认。总统公告的入境暂停是另一项限制，见“公告入境暂停”。`,
-          `From ${effective}, the State Department paused immigrant visas for nationals of ${countries} countries. Under a court order, that pause has not been in effect since ${endedOn}. How cases refused only because of the pause will be handled is not settled, so ask the consulate handling your case or a lawyer. The entry suspension under a presidential proclamation is a separate restriction. See “Entry suspension”.`,
+          `美国国务院 ${effective} 起对 ${countries} 国国民暂停签发移民签证。按法院命令，这项暂停自 ${endedOn} 起不再有效。以前只因这项暂停被拒签的，国务院的公告没有说明这些个案怎样处理，请向办理领馆或律师确认。总统公告的入境暂停是另一项限制，见“公告入境暂停”。`,
+          `From ${effective}, the State Department paused immigrant visas for nationals of ${countries} countries. Under a court order, that pause has not been in effect since ${endedOn}. The department’s notice does not say how cases refused only because of the pause will be handled, so ask the consulate handling your case or a lawyer. The entry suspension under a presidential proclamation is a separate restriction. See “Entry suspension”.`,
         ],
       ),
       pendingDetails: ['PD-731'],

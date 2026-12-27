@@ -11458,13 +11458,13 @@ describe('consular immigrant visa reminders (task 286)', () => {
         [
           '对 75 国国民暂停签发移民签证',
           '自 2026-08-21 起不再有效',
-          '个案怎样处理还没有定，请向办理领馆或律师确认',
+          '国务院的公告没有说明这些个案怎样处理，请向办理领馆或律师确认',
           '是另一项限制，见“公告入境暂停”',
         ],
         [
           'paused immigrant visas for nationals of 75 countries',
           'has not been in effect since 2026-08-21',
-          'is not settled, so ask the consulate handling your case or a lawyer',
+          'notice does not say how cases refused only because of the pause will be handled, so ask the consulate handling your case or a lawyer',
           'is a separate restriction. See “Entry suspension”',
         ],
       ],

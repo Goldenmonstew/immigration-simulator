@@ -51,7 +51,7 @@ export const zhCN = {
     '该日起，国家签证中心（NVC）把移民签证面谈安排在申请人居住的国家，申请人要求的话也可以安排在国籍国，例外很少。居住国没有美国常规签证业务的，去美国国务院指定的领馆；国籍国照常办理的除外，可以在国籍国面谈。已经约好的面谈一般不改期、不取消。这只关系到去哪里面谈，不影响是否符合条件。',
   'us.policy.change.issuancePause': '75 国移民签证暂停签发不再有效',
   'us.policy.change.issuancePause.summary':
-    '该日起，对 {countries} 国国民暂停签发移民签证的做法不再有效，依据是 CLINIC v. Rubio 一案的法院命令。这项暂停从 {effective} 开始。美国国务院另在全面复审筛查与审查政策。以前只因这项暂停被拒签的，个案怎样处理还没有定。Proclamation 10998 的暂停入境是另一项限制，仍按签发日期核对。',
+    '该日起，对 {countries} 国国民暂停签发移民签证的做法不再有效，依据是 CLINIC v. Rubio 一案的法院命令。这项暂停从 {effective} 开始。美国国务院另在全面复审筛查与审查政策。以前只因这项暂停被拒签的，国务院的公告没有说明这些个案怎样处理。Proclamation 10998 的暂停入境是另一项限制，仍按签发日期核对。',
   'us.policy.minAge': '年龄下限',
   'us.policy.minLprYears': '永居年数下限',
   'us.policy.periodStart': '开始日',
@@ -128,7 +128,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'us.policy.change.issuancePause':
     'Pause on immigrant visas for nationals of 75 countries no longer in effect',
   'us.policy.change.issuancePause.summary':
-    'From this date, the pause on immigrant visas for nationals of {countries} countries is no longer in effect, under the court’s order in CLINIC v. Rubio. It began on {effective}. The State Department is also reviewing all its screening and vetting policies. How cases refused only because of the pause will be handled is not settled. The entry suspension under Proclamation 10998 is a separate restriction, still checked by issuance date.',
+    'From this date, the pause on immigrant visas for nationals of {countries} countries is no longer in effect, under the court’s order in CLINIC v. Rubio. It began on {effective}. The State Department is also reviewing all its screening and vetting policies. Its notice does not say how cases refused only because of the pause will be handled. The entry suspension under Proclamation 10998 is a separate restriction, still checked by issuance date.',
   'us.policy.minAge': 'Minimum age',
   'us.policy.minLprYears': 'Minimum years as a permanent resident',
   'us.policy.periodStart': 'Start',
