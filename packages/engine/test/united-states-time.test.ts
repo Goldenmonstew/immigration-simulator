@@ -217,6 +217,80 @@ describe('United States time-only dates', () => {
     },
   );
 
+  // So are the 3 years since the spouse became a citizen (task 282). They end
+  // on 2028-06-01 here. An answer that rules out the marital union still bars
+  // the pathway, whatever the date.
+  describe('the years since the spouse became a citizen', () => {
+    type Union = UsNaturalizationAnswers['spouse'];
+    const union: Union = {
+      validMarriage: true,
+      livedTogetherRequiredPeriod: 'cleared',
+      marriageAndCitizenshipThroughOath: true,
+    };
+    const request = (
+      answers: Union,
+      missing: Partial<UsFullRequest> = {},
+    ): UsFullRequest => ({
+      ...spouse,
+      permanentResident: '2018-03-01',
+      stateResidenceFrom: '2018-03-01',
+      marriage: { married: '2018-01-01', spouseCitizenSince: '2025-06-01' },
+      naturalization: { ...complete, spouse: answers },
+      ...missing,
+    });
+    const unionCheck = (of: UsFullRequest) =>
+      run(of).checks.find((item) => item.id === 'US-C13-MARITAL-UNION');
+
+    test('are waited for where there is a date', () => {
+      expect(run(request(union))).toMatchObject({
+        status: 'FUTURE',
+        earliestDate: '2028-06-01',
+      });
+      expect(unionCheck(request(union))?.status).toBe('MET');
+    });
+
+    describe.each([
+      ['the state start date', { stateResidenceFrom: undefined }],
+      ['the trips', { trips: undefined }],
+    ] as const)('without %s', (_, missing) => {
+      test('they alone do not bar the pathway', () => {
+        for (const answers of [union, {}, undefined]) {
+          const undated = request(answers, missing);
+          expect(run(undated)).toMatchObject({
+            status: 'UNKNOWN',
+            approvalStatus: 'UNKNOWN',
+          });
+          expect(unionCheck(undated)).toMatchObject({
+            status: 'NOT_MET',
+            filingStatus: 'NOT_MET',
+          });
+        }
+      });
+
+      test.each([
+        ['the marriage is not valid', { validMarriage: false }],
+        [
+          'the couple did not live together',
+          { livedTogetherRequiredPeriod: 'barred' },
+        ],
+        [
+          'the spouse was not a citizen for the period',
+          { spouseCitizenRequiredPeriod: false },
+        ],
+        [
+          'marriage or citizenship ends before the oath',
+          { marriageAndCitizenshipThroughOath: false },
+        ],
+      ] as [string, Union][])('the pathway is barred when %s', (_, answer) => {
+        for (const answers of [{ ...union, ...answer }, answer])
+          expect(run(request(answers, missing))).toMatchObject({
+            status: 'NOT_MET',
+            approvalStatus: 'NOT_MET',
+          });
+      });
+    });
+  });
+
   test('an interview before the district months end still bars approval', () => {
     const request: UsFullRequest = {
       ...base,
