@@ -671,6 +671,22 @@ describe('the route that English and Life in the UK already allow (contracts §2
     expect(law.decidedBy).toContain(LONG);
   });
 
+  test('a route beyond ten years, needing no English only because of age, is not offered', () => {
+    // The trip restarts both routes on the return; the applicant is 65 only
+    // more than ten years after the simulation date.
+    const { law } = assess('2027-06-23', {
+      timeline: person([ep('HONG_KONG_BNO', '2025-03-28')], {
+        dateOfBirth: '1973-03-18',
+        english: undefined,
+        absences: [{ from: '2026-10-23', to: '2028-04-23' }],
+      }),
+    });
+    expect(law.earliestDate).toBe('2033-03-26');
+    expect(law.summary).toBe(
+      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+    );
+  });
+
   test('under the current rules B1 is enough, and what changes if B2 comes', () => {
     const { law } = assess('2026-12-27', {
       timeline: person([
@@ -1188,7 +1204,8 @@ describe('the date given is the first day the engine itself says likely eligible
           ruleSetIds: ['current-law-2026-11'],
         }).byRuleSet['current-law-2026-11']!;
       };
-      const { outcome, earliestDate, rules } = on('2026-12-27');
+      const { outcome, earliestDate, rules, summary } = on('2026-12-27');
+      expect(summary ?? '').not.toMatch(/undefined|NaN/);
       if (outcome === 'LIKELY_ELIGIBLE') return;
       // The result can also give a date and say that English falls short, or is
       // still open, on that day.

@@ -379,6 +379,14 @@ describe('random timelines (fixed Mulberry32 seeds)', () => {
               expect(source.locator.trim().length).toBeGreaterThan(0);
             }
           }
+          // No missing value printed in any text.
+          expect(
+            [
+              assessment.summary,
+              ...assessment.assumptions,
+              ...assessment.rules.map((rule) => rule.explanation),
+            ].filter((text) => /undefined|NaN|\[object/.test(text ?? '')),
+          ).toEqual([]);
           expect(Array.isArray(assessment.assumptions)).toBe(true);
           expect(
             assessment.assumptions.every(

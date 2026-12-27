@@ -866,13 +866,11 @@ function otherRouteNote(
   if (!missing.length) return undefined;
   // What can help, earliest first: the same route once its applicant is 65,
   // a route that meets both already, or one that needs a lower level.
-  const later = others.filter((r) => r.day > simulationDate);
   const exemptFrom = exemptAgeFrom(ctx);
-  const met = later.find(
-    (r) =>
-      !ageExempt(timeline, r.day) &&
-      r.language.every((l) => l.status === 'PASS'),
+  const later = others.filter(
+    (r) => r.day > simulationDate && !ageExempt(timeline, r.day),
   );
+  const met = later.find((r) => r.language.every((l) => l.status === 'PASS'));
   const easier =
     onBno && !timeline.english
       ? later.find((r) => rank(r) < rank(selected))
