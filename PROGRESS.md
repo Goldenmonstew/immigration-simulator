@@ -3457,3 +3457,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4470 | 葡萄牙不到 90 天的普通居留卡：续期窗口的起点原来按到期前 90 天算，会早于卡生效那天，现在不早于生效日，`PT-E01` 的说明同步；有效期只有 30 天或更短的卡没有一天可以按时递交，不给窗口。黄金签证的窗口原来已经不早于生效日，现在说明里的期间、"是否已在期限内递交"也用同一起点，上一张卡的递交日不再算到这张卡上。两条路径共用 `ptRenewalPeriod` | `packages/engine/src/portugal{,-full-residence}.ts`、`packages/engine/test/portugal-time.test.ts`、`docs/{pending-details,questionnaire-machine}.md` |
+| 4471 | 葡萄牙入籍：年限在成年前就满的未成年人，状态和日期改按成年那天算。原来日期直接取成年那天，可能落在没有许可的空档里，或许可中断后年限已经不够；状态按评估日判，成年前录入的离境会漏掉，已经离开计算期间的离境又一直显示待确认。现在三种情况都按成年那天重算：不够的往后找到确定满足的那天，找不到就不给日期；结果与评估日不同时，`PT-A02` 显示成年那天的结果并写明。旧国籍法施行期间成年的同样按那天看 | `packages/engine/src/portugal{,-full,-full-common,-full-nationality}.ts`、`packages/engine/test/portugal-full.test.ts`、`docs/questionnaire-machine.md` |

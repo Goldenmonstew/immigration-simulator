@@ -107,6 +107,11 @@ export interface PtRequest {
     paymentProofIssuedOn?: IsoDate;
   };
   /**
+   * Set by the calculator: the day a minor who applies for nationality comes
+   * of age. When it is the simulation date, it is that day being judged.
+   */
+  adultOn?: IsoDate;
+  /**
    * Set by the calculator: why the golden visa held cannot be renewed as
    * things stand.
    */
@@ -135,6 +140,11 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
    * golden visa, the first day of its renewal period.
    */
   sureDate?: IsoDate;
+  /**
+   * For a minor with the years there before coming of age: the result on that
+   * day, unless it is this one with that day for its date.
+   */
+  onceAdult?: PtPathway;
   /** The days a golden visa can still be renewed on, the last one included. */
   renewalWindow?: { from: IsoDate; to: IsoDate };
 }
@@ -285,6 +295,10 @@ export function evaluatePortugal(
   const sim = req.simulationDate;
   const simDay = toDay(sim);
   const pending = req.pendingApplication;
+  const today =
+    req.adultOn === sim
+      ? L('成年那天', 'on the day you come of age')
+      : L('模拟日', 'on the simulation date');
   const permits = ptWithRenewal(req);
   // Free movement: outside the foreigners law (art. 4 n.º 2 a).
   const eu = req.route === 'eu' || req.route === 'eea';
@@ -428,8 +442,8 @@ export function evaluatePortugal(
       ? ''
       : possible === sim
         ? L(
-            `${zh}，模拟日可能已经满足，原文未写明（${pds.join('、')}）。`,
-            ` ${en}, you may already qualify on the simulation date; the rules do not say (${pds.join(', ')}).`,
+            `${zh}，${today}可能已经满足，原文未写明（${pds.join('、')}）。`,
+            ` ${en}, you may already qualify ${today}; the rules do not say (${pds.join(', ')}).`,
           )
         : L(
             `${zh}，最早可能是 ${possible}，原文未写明（${pds.join('、')}）。`,
@@ -543,10 +557,7 @@ export function evaluatePortugal(
   ) =>
     possible === sim
       ? lapseNote(
-          L(
-            `模拟日可能已经${met}`,
-            `You may already ${met} on the simulation date`,
-          ),
+          L(`${today}可能已经${met}`, `You may already ${met} ${today}`),
           reading,
           earliest
             ? L(
@@ -889,8 +900,8 @@ export function evaluatePortugal(
     const sureDate =
       earliest === sim && !unsure
         ? L(
-            `模拟日已有 ${years} 年合法居留（${interval} 年内累计）。`,
-            `You have ${years} years of legal residence (within ${interval} years) on the simulation date.`,
+            `${today}已有 ${years} 年合法居留（${interval} 年内累计）。`,
+            `You have ${years} years of legal residence (within ${interval} years) ${today}.`,
           )
         : earliest
           ? unsure
@@ -905,8 +916,8 @@ export function evaluatePortugal(
           : (eu || current.maybe.held.at(simDay)
               ? ''
               : L(
-                  '模拟日没有有效的居留许可，而递交当天须合法居留。',
-                  'You hold no valid residence permit on the simulation date, and legal residence is required when applying. ',
+                  `${today}没有有效的居留许可，而递交当天须合法居留。`,
+                  `You hold no valid residence permit ${today}, and legal residence is required when applying. `,
                 )) +
             L(
               `按现有记录，${HORIZON_YEARS} 年内达不到 ${years} 年的合法居留。`,
@@ -988,6 +999,33 @@ export function evaluatePortugal(
       ...(grounds.includes('renewal') ? ['PD-433'] : []),
     ];
 
+    const { adultOn } = req;
+    /**
+     * The result on the day a minor comes of age, the first to apply on. By
+     * then a permit can have ended, and residence and trips can have entered
+     * or left the interval. `certain` is whether the years before are.
+     */
+    const onceAdult = (certain: boolean) => {
+      if (!adultOn) return undefined;
+      const [then] = evaluatePortugal(
+        {
+          ...req,
+          simulationDate: adultOn,
+          pendingApplication: pending && adultOn,
+          permits,
+        },
+        renewing,
+        asked,
+      ).pathways;
+      return (
+        certain
+          ? then.status === 'MET'
+          : then.status === 'UNKNOWN' && then.sureDate === adultOn
+      )
+        ? undefined
+        : then;
+    };
+
     if (law === 'new' && pending && pending <= sim) {
       const filed = onFiling(current, toDay(pending));
       const met =
@@ -1055,6 +1093,10 @@ export function evaluatePortugal(
     } else if (law === 'new') {
       pathways.push({
         ...common,
+        onceAdult:
+          !eu && adultOn && earliest && earliest < adultOn
+            ? onceAdult(newStatus !== 'UNKNOWN')
+            : undefined,
         status: newStatus,
         earliestDate: newStatus === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
@@ -1099,13 +1141,15 @@ export function evaluatePortugal(
       // decides the status when the earlier text clearly applied.
       const showNew = old.verdict === 'no' && !ask;
       const fallback = law === 'old' && showNew;
+      const met = law === 'old' && old.verdict === 'yes' && !old.trips;
       pathways.push({
         ...common,
-        status: fallback
-          ? newStatus
-          : old.verdict === 'yes' && law === 'old' && !old.trips
-            ? 'MET'
-            : 'UNKNOWN',
+        // Only while this text still applies: see naturalisation() for later.
+        onceAdult:
+          met && adultOn && adultOn > sim && adultOn < inForce
+            ? onceAdult(true)
+            : undefined,
+        status: fallback ? newStatus : met ? 'MET' : 'UNKNOWN',
         earliestDate:
           fallback && newStatus !== 'UNKNOWN' ? earliest : undefined,
         possibleDate: showNew ? possible : undefined,

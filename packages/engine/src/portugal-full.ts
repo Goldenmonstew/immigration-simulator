@@ -7,6 +7,7 @@ import {
   cardUnderRenewal,
   fullContext,
   p,
+  ptAdultOn,
   ptInvestmentProcedure,
   ptLapsedCard,
   ptLongTermProcedure,
@@ -39,7 +40,12 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     request.simulationDate < time.lawInForce.value
       ? request.simulationDate
       : undefined);
-  const timed = { ...request, pendingApplication: pending };
+  const adultOn = ptAdultOn(request);
+  const timed = {
+    ...request,
+    pendingApplication: pending,
+    adultOn: adultOn && adultOn > request.simulationDate ? adultOn : undefined,
+  };
   const late = ptRenewedLate(request);
   const processed = request.renewal?.processedBetweenCards;
   /** The time results, with a card whose renewal is still being decided. */
@@ -49,9 +55,11 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
     if (processed !== undefined || !late.length) return pathways;
     // Without an answer, the question comes up only where it matters.
     const asked = evaluatePortugal(req, renewing, late).pathways;
+    const same = (a: PtPathway, b: PtPathway) =>
+      a.status === b.status && a.possibleDate === b.possibleDate;
     return pathways.map((path, i) =>
-      path.status === asked[i].status &&
-      path.possibleDate === asked[i].possibleDate
+      same(path, asked[i]) &&
+      same(path.onceAdult ?? path, asked[i].onceAdult ?? asked[i])
         ? path
         : asked[i],
     );

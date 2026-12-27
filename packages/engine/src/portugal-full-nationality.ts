@@ -9,6 +9,7 @@ import {
   nationalityLaw,
   p,
   permitCancelled,
+  ptAdultOn,
   ptAmendedNationalityRegulation,
   reviewed,
   src,
@@ -632,7 +633,42 @@ export function naturalisation(
       : e?.statelessRecognized;
   const portugueseNational =
     e?.officialPortugueseCountryNational ?? req.route === 'cplp';
-  const timeChecks = pilotChecks(pilot, ['A02', 'A02-CURRENT-ALTERNATIVE']);
+  const reached = (age: number) =>
+    compare(req.birthDate, (date) => filing >= addYears(date, age));
+  const adult = reached(p.adulthood.value);
+  const adultOn = ptAdultOn(req);
+  // Emancipation does as well under the earlier law, and the current one does
+  // not ask a stateless person to be of age.
+  const ofAge = old
+    ? any(
+        adult,
+        req.emancipation === 'recognized'
+          ? req.emancipationFrom === undefined
+            ? true
+            : req.emancipationFrom <= filing &&
+              req.emancipationFrom < p.emancipationReform.value
+          : req.emancipation === 'none'
+            ? false
+            : undefined,
+      )
+    : stateless || adult;
+  /** The day a minor can first apply. */
+  const waitsUntil =
+    law !== 'uncertain' && ofAge === false && !req.pendingApplication
+      ? adultOn
+      : undefined;
+  const timed: PtPathway =
+    waitsUntil && pilot.onceAdult
+      ? {
+          ...pilot.onceAdult,
+          summary:
+            L(
+              `你还没有成年，最早 ${adultOn} 才能递交，所以合法居留的年限按那天算：到时许可可能已经到期，计算期间里的居留和出境也会不同。`,
+              `You are a minor and can apply from ${adultOn} at the earliest, so your years of legal residence are counted as of that day: by then a permit may have ended, and the period counted holds other residence and trips. `,
+            ) + pilot.onceAdult.summary,
+        }
+      : pilot;
+  const timeChecks = pilotChecks(timed, ['A02', 'A02-CURRENT-ALTERNATIVE']);
   if (!timeChecks.length)
     timeChecks.push(
       check(
@@ -663,10 +699,6 @@ export function naturalisation(
       { pilot, timing: { status: 'UNKNOWN' }, timeChecks },
     );
   }
-  const reached = (age: number) =>
-    compare(req.birthDate, (date) => filing >= addYears(date, age));
-  const adult = reached(p.adulthood.value);
-  const adultOn = req.birthDate && addYears(req.birthDate, p.adulthood.value);
   // The amended regulation frees stateless minors from the knowledge tests and
   // the declaration, and from the other three below criminal responsibility.
   const statelessMinor = amended && stateless && adult === false;
@@ -762,17 +794,7 @@ export function naturalisation(
     ? [
         check(
           'A12',
-          any(
-            adult,
-            req.emancipation === 'recognized'
-              ? req.emancipationFrom === undefined
-                ? true
-                : req.emancipationFrom <= filing &&
-                  req.emancipationFrom < p.emancipationReform.value
-              : req.emancipation === 'none'
-                ? false
-                : undefined,
-          ),
+          ofAge,
           '成年或当时有效的 emancipação',
           'Adult or valid emancipation at filing',
           [
@@ -936,21 +958,16 @@ export function naturalisation(
   const timing =
     old && timeChecks.length > 1 ? { status: 'NOT_MET' as const } : undefined;
   const [qualifyingTime, alternative] = timeChecks;
-  const waitingForAge =
-    adultOn &&
-    adultOn > at &&
-    !req.pendingApplication &&
-    checks[0].status === 'NOT_MET' &&
-    (checks[0].id === 'PT-A01' || checks[0].id === 'PT-A12');
   const current = pathway(
     pilot.id,
     title,
-    waitingForAge ? checks.slice(1) : checks,
+    // The check on age comes first.
+    waitsUntil ? checks.slice(1) : checks,
     {
-      pilot,
+      pilot: timed,
       timing,
       timeChecks: [qualifyingTime],
-      waits: waitingForAge ? [{ check: checks[0], until: adultOn }] : [],
+      waits: waitsUntil ? [{ check: checks[0], until: waitsUntil }] : [],
       notes: alternative ? [alternative, ...notes] : notes,
       reading: earlierFiling(ctx, filing, amended),
     },
@@ -958,7 +975,7 @@ export function naturalisation(
   const projectedAt = current.earliestDate;
   if (
     old &&
-    waitingForAge &&
+    waitsUntil &&
     current.status === 'FUTURE' &&
     projectedAt &&
     projectedAt >= time.lawInForce.value
