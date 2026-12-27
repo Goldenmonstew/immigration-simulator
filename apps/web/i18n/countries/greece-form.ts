@@ -19,7 +19,7 @@ export const grFormZh = {
   'gr.form.add': '添加',
   'gr.form.remove': '删除',
   'gr.form.noRecords': '确认没有记录',
-  'gr.form.resetRecords': '改回未填',
+  'gr.form.resetRecords': '撤销“没有记录”',
   'gr.form.emptyConfirmed': '已确认没有记录。',
   'gr.form.optionalGroup': '填写本组时，标 * 的项目必填。',
   'gr.form.tripsComplete':
@@ -808,7 +808,7 @@ export const grFormEn: Record<keyof typeof grFormZh, string> = {
   'gr.form.add': 'Add',
   'gr.form.remove': 'Remove',
   'gr.form.noRecords': 'Confirm there are none',
-  'gr.form.resetRecords': 'Mark as not answered',
+  'gr.form.resetRecords': 'Undo “none”',
   'gr.form.emptyConfirmed': 'Confirmed: none.',
   'gr.form.optionalGroup':
     'If you answer this group, items marked * are required.',

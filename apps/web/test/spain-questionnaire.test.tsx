@@ -350,7 +350,11 @@ test('each route only shows and keeps the questions its assessment reads', () =>
   expect(l).toContain('id="es-res-nationalAlternatives"');
   expect(l).toContain('Absence reasons and continuity exceptions');
   expect(l).not.toContain('es-res-periods');
-  expect(l).toContain('Confirmed: ordinary residence period only');
+  // Its undo takes back that choice, not "none" (task 282).
+  const alternatives = l.slice(l.indexOf('id="es-res-nationalAlternatives"'));
+  expect(alternatives.slice(0, alternatives.indexOf('</fieldset>'))).toMatch(
+    /Confirmed: ordinary residence period only<.*>Mark as unconfirmed<\/button>/,
+  );
   expect(activeSpainAnswers({ ...national, targets: ['L'] }).residence).toEqual(
     {
       nationalAlternatives: [],

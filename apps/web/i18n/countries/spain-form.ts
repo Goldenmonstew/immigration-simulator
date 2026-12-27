@@ -64,7 +64,7 @@ const messages = {
   'es.form.add': ['添加一条记录', 'Add a record'],
   'es.form.noRecords': ['确认没有记录', 'Confirm there are none'],
   'es.form.emptyConfirmed': ['已确认没有记录。', 'Confirmed: none.'],
-  'es.form.resetRecords': ['改为待确认', 'Mark as unconfirmed'],
+  'es.form.resetRecords': ['撤销“没有记录”', 'Undo “none”'],
   'es.form.ordinaryOnly': [
     '仅按普通居留年限申请，不主张直接取得事由',
     'Only the ordinary residence period; no direct ground claimed',
@@ -73,6 +73,7 @@ const messages = {
     '已确认仅按普通居留年限申请',
     'Confirmed: ordinary residence period only',
   ],
+  'es.form.ordinaryOnlyReset': ['改为待确认', 'Mark as unconfirmed'],
   'es.form.remove': ['删除这条记录', 'Remove this record'],
   'es.form.routeError': [
     '请至少选择一条要评估的路径。',

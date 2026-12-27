@@ -3457,3 +3457,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4450 | "之后按按时续期推算"读起来像打错字，改为"之后当作按时续期来推算"：推算说明一句（德国、希腊、西班牙、葡萄牙、爱尔兰、澳大利亚的结果都用它），澳大利亚、德国、爱尔兰、西班牙问卷提示各一句，契约两处。英文、日期与结论不变 | `packages/engine/src/pilot.ts`、`packages/engine/test/{australia,germany,germany-citizenship,greece-full,greece-settlement,ireland,portugal,portugal-full,spain,spain-residence}.test.ts`、`apps/web/i18n/countries/{australia,germany,ireland,spain}-form.ts`、`docs/questionnaire-machine.md` |
+| 4451 | 确认"没有记录"之后的撤销按钮，各国统一叫"撤销“没有记录”／Undo “none”"（原来有改回未填、改为未确认、恢复为待确认、改为待确认、改回未回答等）。西班牙"仅按普通居留年限申请"原来借用同一个键，它撤销的不是"没有记录"，单独给一个键，文字仍是"改为待确认／Mark as unconfirmed"。英国没有这个按钮 | `apps/web/i18n/countries/{australia,germany,greece,ireland,japan,malaysia,new-zealand,portugal,spain}-form.ts`、`canada.ts`、`apps/web/lib/spain-fields.ts`、`apps/web/app/spain/simulate/evidence-fields.tsx`、`apps/web/test/{germany,locale,spain-questionnaire}.test.tsx` |

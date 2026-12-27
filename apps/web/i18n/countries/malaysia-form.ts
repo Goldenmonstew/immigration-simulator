@@ -14,7 +14,7 @@ export const myFormZh = {
   'my.form.listRequired': '请添加记录，或点「确认没有记录」。',
   'my.form.add': '添加',
   'my.form.noRecords': '确认没有记录',
-  'my.form.resetRecords': '撤销「没有记录」',
+  'my.form.resetRecords': '撤销“没有记录”',
   'my.form.emptyConfirmed': '已确认没有记录。',
   'my.form.stateless': '无国籍',
   'my.form.familyShared':

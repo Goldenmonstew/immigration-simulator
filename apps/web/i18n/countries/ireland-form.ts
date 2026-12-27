@@ -166,7 +166,7 @@ const messages = {
   'ie.form.add': ['添加一条', 'Add'],
   'ie.form.remove': ['删除这一条', 'Remove this entry'],
   'ie.form.confirmNone': ['确认没有记录', 'Confirm there are none'],
-  'ie.form.resetNone': ['改回未回答', 'Mark as unanswered'],
+  'ie.form.resetNone': ['撤销“没有记录”', 'Undo “none”'],
   'ie.form.noneConfirmed': ['已确认没有记录。', 'Confirmed: none.'],
   'ie.form.optionalGroup': [
     '本组可留空。填写组内资料时，请同时完成标星号的项目。',
