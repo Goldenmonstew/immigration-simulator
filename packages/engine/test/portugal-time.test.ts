@@ -958,7 +958,7 @@ describe('an end of 9999-12-31, entered for a permit without a time limit', () =
     const golden = { permits: [card('golden-visa', '2023-06-15', far)] };
     expect(pathway(D, golden)).toMatchObject({ status: 'UNKNOWN' });
     expect(check(D, 'PT-D07-STAY', golden)?.explanation).toContain(
-      '请填写当前黄金签证许可卡上的到期日',
+      '续期时间按当前黄金签证许可卡上的到期日算',
     );
     expect(pathway(D, golden).renewalWindow).toBeUndefined();
     const ordinary = {

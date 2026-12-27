@@ -572,7 +572,7 @@ export const zhCN = {
   'whatif.renewedTicked':
     '勾选：当作到期前已经续期，模拟日期那天仍然有效，与结果页推算日期时的假设相同。',
   'whatif.renewedUnticked':
-    '不勾选：证件按填写的到期日失效，没有续期，可以看过期以后才申请是什么结果。',
+    '不勾选：按你填写的到期日和续期情况算。没有续期的，模拟日期那天已经过期，可以看过期以后才申请是什么结果。',
   'whatif.reset': '重置',
   'whatif.back': '返回结果',
   'whatif.before': '之前',

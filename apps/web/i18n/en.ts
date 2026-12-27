@@ -609,7 +609,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'whatif.renewedTicked':
     'Ticked: taken as renewed before it expired and still valid on the simulation date, as the result page assumes when it works out dates.',
   'whatif.renewedUnticked':
-    'Unticked: taken as expired on the date you entered and not renewed, so you can see the result of applying after it has expired.',
+    'Unticked: worked out from the expiry date and any renewal you entered. If it was not renewed, it has expired by the simulation date, so you can see the result of applying after that.',
   'whatif.reset': 'Reset',
   'whatif.back': 'Back to results',
   'whatif.before': 'Before',

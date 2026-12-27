@@ -729,6 +729,22 @@ describe('the date of the renewed card entered in another answer', () => {
     expect([true, false].map(fined)).toEqual([false, true]);
   });
 
+  test('the prompt does not ask again for a date already entered', () => {
+    const known = 'the date on the new one is not known yet';
+    const investment: GreeceDraft = {
+      ...greece,
+      pathways: ['GR-GOLDEN-VISA'],
+      permits: [{ kind: 'investor', from, to }],
+      currentCardExpiresOn: to,
+      goldenVisa: { stage: 'renewal', retainsInvestment: true },
+    };
+    for (const result of [
+      compare(gr, investment, date).result,
+      compare(pt, investor({ targets: ['investment'] }), after).result,
+    ])
+      expect(texts(result).some((text) => text.includes(known))).toBe(true);
+  });
+
   test('Ireland: the registrations of a dependant and of the principal', () => {
     // Sixty months together are complete on 2029-03-02.
     const draft: IrelandDraft = {

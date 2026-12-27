@@ -265,7 +265,8 @@ function goldenRenewalTime(
 ): GrPathway | undefined {
   const expiry =
     req.currentCardExpiresOn ?? recordedCardExpiry(req, 'investor');
-  if (!expiry) return undefined;
+  // The timeline says that it needs the date on the permit.
+  if (!expiry) return original?.status === 'UNKNOWN' ? original : undefined;
   const window = ordinaryRenewalWindow(req, expiry, c);
   if (
     original &&
