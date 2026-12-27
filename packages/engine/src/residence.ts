@@ -122,6 +122,12 @@ export function finalGrant(
   return lastDay ? episodeOn(timeline, lastDay) : undefined;
 }
 
+type RenewedGrant = ImmigrationEpisode & { recordedTo?: IsoDate };
+
+/** The end a grant was recorded with, also once timelineAtFiling renews it. */
+export const recordedEnd = (e: RenewedGrant): IsoDate =>
+  e.recordedTo ?? e.validTo;
+
 /** For a projected filing after the final grant, assume renewal of that grant only. */
 export function timelineAtFiling(
   timeline: PersonTimeline,
@@ -131,8 +137,8 @@ export function timelineAtFiling(
   if (!last || date <= last.validTo) return timeline;
   return {
     ...timeline,
-    episodes: timeline.episodes.map((e) =>
-      e === last ? { ...e, validTo: date } : e,
+    episodes: timeline.episodes.map((e): RenewedGrant =>
+      e === last ? { ...e, validTo: date, recordedTo: recordedEnd(e) } : e,
     ),
   };
 }
@@ -609,8 +615,8 @@ export function currentResidence(
     // The residence is fixed at the expiry; the filing can wait for a
     // declared return to the UK (UKA 10.2(d)).
     const applied = checkLocation
-      ? nextKnownApplicationDate(timeline, application)
-      : application;
+      ? nextKnownApplicationDate(timeline, notBefore)
+      : notBefore;
     if (!applied) return undefined;
     const result = asOf(run, ancestryExpiry, applied);
     return result.completion <= ancestryExpiry ? result : undefined;

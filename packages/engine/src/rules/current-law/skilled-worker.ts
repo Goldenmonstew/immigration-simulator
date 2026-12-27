@@ -17,6 +17,7 @@ import {
   episodeOn,
   currentResidence,
   permissionChanges,
+  recordedEnd,
   replaceSuperseded,
   settledBy,
   timelineAtFiling,
@@ -1701,18 +1702,28 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     const facts = (found: CurrentResidence) => {
       const back = addYears(found.referenceDate, -FIVE);
       const from = found.start > back ? found.start : back;
-      const grants = renewed.episodes.filter(
-        (e) =>
-          isSkilledWorker(e) &&
-          e.validFrom <= found.referenceDate &&
-          e.validTo >= from,
+      const held = renewed.episodes.filter(
+        (e) => isSkilledWorker(e) && e.validFrom <= found.referenceDate,
       );
+      // A grant that ran out before the period starts is not in it: the
+      // renewal assumed after it takes an application still to be made
+      // (task 285).
+      const grants = held.filter((e) => recordedEnd(e) >= from);
+      const lapsed = grants.length
+        ? undefined
+        : { from, end: held.map(recordedEnd).sort().at(-1)! };
       const fromDates: Maybe = grants.some((e) => applied(e) === true)
         ? true
         : grants.some((e) => applied(e) === undefined)
           ? undefined
           : false;
-      return { period: found, fromDates, before: fromDates ?? answer, grants };
+      return {
+        period: found,
+        fromDates,
+        before: fromDates ?? answer,
+        grants,
+        lapsed,
+      };
     };
     const strict = period(false);
     const lenient = period(true);
@@ -1736,6 +1747,7 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       fromDates: false as Maybe,
       before: false,
       grants: [] as ImmigrationEpisode[],
+      lapsed: undefined,
     };
   };
   // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker or
@@ -1799,6 +1811,9 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     afterCutoff:
       (careRun.status === true && careRun.before === false) ||
       (table3aRun.status === true && table3aRun.before === false),
+    // Rows A and B3A ruled out because no recorded permission is left in the
+    // period.
+    lapsed: careRun.lapsed ?? table3aRun.lapsed,
     applicationUnknown:
       rowA !== true &&
       rowB3a !== true &&
@@ -2045,6 +2060,7 @@ export const clSwFiveYear = defineRule(
       mixedOpen,
       afterCutoff,
       countedFrom,
+      lapsed,
     } = fiveYearRows(filing, facts);
     const results = rows.map((row) => fiveYearRow(row, filing, facts, L));
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
@@ -2076,6 +2092,12 @@ export const clSwFiveYear = defineRule(
               `职业或过渡资格未能确定，可能适用：${texts.join('；')}。`,
               `The occupation or transitional eligibility is unconfirmed. Possible rows: ${texts.join('; ')}.`,
             )) +
+        (lapsed
+          ? L(
+              `不能凭过渡安排按 ${FIVE} 年申请的原因：离境超过上限，合格期要从 ${lapsed.from} 重新起算；原许可到 ${lapsed.end} 已经到期，以后的许可都不是 ${cutoff} 前申请的，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${rowsStatus === 'PASS' ? '' : `不符合上面所列条件的，须满 ${TEN} 年（SW 21.1(b)）。`}`,
+              ` Why the ${FIVE}-year transitional arrangement does not apply: absences over the limit restart the qualifying period on ${lapsed.from}. The original permission had expired by then, on ${lapsed.end}, and no later one is applied for before ${cutoff}, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${rowsStatus === 'PASS' ? '' : ` Unless the conditions above are met, ${TEN} years are needed (SW 21.1(b)).`}`,
+            )
+          : '') +
         (mixedOpen
           ? L(
               '合格期有许可未填 SOC 2020 代码，补填后才能确定是否混有 Table 3 与 Table 3a 职业。',

@@ -1,6 +1,7 @@
 import { ROUTE_GROUPS } from '@uk-immigration/policy-data';
 import { describe, expect, test } from 'vitest';
 import { adaptUkResult } from '../src/country-result';
+import { addDays, addMonths } from '../src/dates';
 import { evaluate } from '../src/evaluate';
 import type {
   ImmigrationEpisode,
@@ -90,6 +91,55 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     }
   });
 
+  test('the announced column judges English on the day current law gives for filing', () => {
+    const at = (validFrom: string, extra: Partial<PersonTimeline> = {}) =>
+      assess('2026-12-27', {
+        timeline: person([ep('HONG_KONG_BNO', validFrom)], extra),
+      }).announced;
+    const later = at('2023-06-01').rule('ES-ENGLISH-B2')!;
+    expect(later.status).toBe('FAIL');
+    expect(later.explanation).toContain('低于 2028-05-04 递交时的 B2');
+    expect(at('2023-02-01').rule('ES-ENGLISH-B2')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('达到 2028-01-04 递交时的 B1'),
+    });
+    // Exempt by then because of age, in both requirements.
+    const exempt = at('2023-06-01', {
+      dateOfBirth: '1963-01-01',
+      lifeInTheUk: undefined,
+    });
+    for (const id of ['ES-ENGLISH-B2', 'ES-KOL'])
+      expect(exempt.rule(id)?.status).toBe('PASS');
+    // No date to go by: the simulation date.
+    const none = at('2023-06-01', { english: { cefrLevel: 'A2' } });
+    expect(none.rule('ES-ENGLISH-B2')?.explanation).toContain(
+      '低于 2026-12-27 递交时的 B1',
+    );
+  });
+
+  test('without an answer in March 2028 neither level is called the requirement', () => {
+    const text = (date: string) =>
+      assess(date, {
+        timeline: person(bno, { english: undefined }),
+      }).announced.rule('ES-ENGLISH-B2')!.explanation;
+    expect(text('2028-03-15')).toContain('要 B1 还是 B2 还不能确定（PD-728）');
+    expect(text('2028-02-29')).toContain('要 CEFR B1');
+    expect(text('2028-04-01')).toContain('要 CEFR B2');
+  });
+
+  test('someone below B1 is told too, on the day their five years are complete', () => {
+    const summary = (validFrom: string) =>
+      assess('2026-12-27', {
+        timeline: person([ep('HONG_KONG_BNO', validFrom)], {
+          english: { cefrLevel: 'A2' },
+        }),
+      }).law.summary;
+    expect(summary('2023-06-01')).toBe(
+      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+    );
+    expect(summary('2023-02-01')).toBeUndefined();
+  });
+
   test('the reminder stands beside a conclusion resting on B1 from that month, with its source', () => {
     const later = [ep('HONG_KONG_BNO', '2023-06-01')];
     const { result, law } = assess('2026-12-27', { timeline: person(later) });
@@ -98,7 +148,7 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
       earliestDate: '2028-05-04',
     });
     expect(law.summary).toBe(
-      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样（SRC-862）；规则还没有改，这里按现行的 B1 判断。',
+      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
     );
     const english = law.rule('CL-ENGLISH')!;
     expect(english.status).toBe('PASS');
@@ -183,6 +233,22 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
     expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
     expect(law.rule('CL-ENGLISH')?.status).toBe('FAIL');
     expect(law).not.toHaveProperty('summary');
+  });
+
+  test('nor does its English requirement cite the expected change', () => {
+    // From March 2028 the BN(O) level on the simulation date cites it.
+    const { law } = assess('2028-05-01', {
+      timeline: person(
+        [
+          ep('STUDENT', '2018-09-10', '2025-01-31'),
+          ep('HONG_KONG_BNO', '2025-02-01'),
+        ],
+        { english: undefined },
+      ),
+    });
+    expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+    expect(law.rule('CL-ENGLISH')?.explanation).toContain('LR 13.1(b)');
+    expect(cites(law.rule('CL-ENGLISH')?.sources, 'SRC-862')).toBe(false);
   });
 
   test('the short-circuit message gives the expected month and keeps its reason', () => {
@@ -422,15 +488,17 @@ describe('time on other routes to settlement counts towards the five years (HK 6
     'CORE_PROTECTION',
     'PROTECTION_WORK_AND_STUDY',
     'LEGACY_SAFE_AND_LEGAL',
+    'GREW_UP_IN_UK',
   ];
   const unsure = [
     'OTHER',
     'ARMED_FORCES',
+    'TEMPORARY_WORKER',
+    'OVERSEAS_DOMESTIC_WORKER',
     'AFGHAN_SCHEMES',
     'WINDRUSH',
     'UNACCOMPANIED_ASYLUM_SEEKING_CHILD',
     'CHILD_IN_LOCAL_AUTHORITY_CARE',
-    'GREW_UP_IN_UK',
   ];
   test.each(
     (Object.keys(ROUTE_GROUPS) as ImmigrationEpisode['route'][]).filter(
@@ -458,9 +526,18 @@ describe('time on other routes to settlement counts towards the five years (HK 6
         expect(notes).not.toContain('PD-069');
       }
     }
-    // Routes the guidance list lacks are put down to the questionnaire's OTHER.
-    expect(notes.includes('Representative of an Overseas Business')).toBe(
-      route === 'OTHER',
+    // What such a route can include is named where a source says so.
+    expect(notes.match(/例如 ([\w ]+)/)?.[1]?.trim()).toBe(
+      {
+        OTHER: 'Representative of an Overseas Business',
+        TEMPORARY_WORKER: 'International Agreement Worker',
+      }[route as string],
+    );
+    expect(notes.includes('按旧规则入境的 Domestic Worker')).toBe(
+      route === 'OVERSEAS_DOMESTIC_WORKER',
+    );
+    expect(rule.sources.some(({ locator }) => /Worker/.test(locator))).toBe(
+      ['TEMPORARY_WORKER', 'OVERSEAS_DOMESTIC_WORKER'].includes(route),
     );
     expect(notes.includes('PD-073')).toBe(cites(rule.sources, 'SRC-023'));
   });
@@ -521,6 +598,24 @@ describe('time on other routes to settlement counts towards the five years (HK 6
     expect(workerNotes).not.toContain('技术工作者');
   });
 
+  test('renewing BN(O) during a long trip does not restart the count', () => {
+    const date = (bno: ImmigrationEpisode[]) =>
+      assess('2026-12-27', {
+        timeline: person(bno, {
+          absences: [{ from: '2024-04-10', to: '2024-11-20' }],
+        }),
+      }).law.earliestDate;
+    expect(date([ep('HONG_KONG_BNO', '2022-03-01', '2027-02-28')])).toBe(
+      '2029-10-23',
+    );
+    expect(
+      date([
+        ep('HONG_KONG_BNO', '2022-03-01', '2024-08-31'),
+        ep('HONG_KONG_BNO', '2024-09-01', '2029-08-31'),
+      ]),
+    ).toBe('2029-10-23');
+  });
+
   test('the period only applies while BN(O) is the current permission (HK 62.1(a))', () => {
     const { law } = assess('2026-12-27', {
       timeline: person([
@@ -548,7 +643,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
       pathwayYears: 5,
       earliestDate: '2028-01-04',
       summary:
-        '达到 B2 的话，按长居（10 年）2027-08-04 就可以递交。BN(O)（5 年）只要 B1，你已经够了，所以这里按它算。',
+        '达到 B2 的话，长居 2027-08-04 就可以递交。按现行规则，BN(O) 有 B1 就够，所以这里按它算。',
     });
     expect(law.decidedBy).toContain(BNO);
     expect(law.rule('CL-ENGLISH')?.status).toBe('PASS');
@@ -571,9 +666,40 @@ describe('the route that English and Life in the UK already allow (contracts §2
       pathwayYears: 10,
       earliestDate: '2027-08-04',
       summary:
-        '英语还没有填：长居（10 年）要 B2；BN(O)（5 年）只要 B1，2028-01-04 起可以递交。',
+        '英语还没有填：长居要 B2；BN(O) 只要 B1，2028-01-04 起可以递交。',
     });
     expect(law.decidedBy).toContain(LONG);
+  });
+
+  test('a route beyond ten years, needing no English only because of age, is not offered', () => {
+    // The trip restarts both routes on the return; the applicant is 65 only
+    // more than ten years after the simulation date.
+    const { law } = assess('2027-06-23', {
+      timeline: person([ep('HONG_KONG_BNO', '2025-03-28')], {
+        dateOfBirth: '1973-03-18',
+        english: undefined,
+        absences: [{ from: '2026-10-23', to: '2028-04-23' }],
+      }),
+    });
+    expect(law.earliestDate).toBe('2033-03-26');
+    expect(law.summary).toBe(
+      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+    );
+  });
+
+  test('under the current rules B1 is enough, and what changes if B2 comes', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person([
+        ep('STUDENT', '2018-09-10', '2022-01-31'),
+        ep('GRADUATE', '2022-02-01', '2024-01-31'),
+        ep('HONG_KONG_BNO', '2024-02-01'),
+      ]),
+    });
+    expect(law).toMatchObject({
+      earliestDate: '2029-01-04',
+      summary:
+        '达到 B2 的话，长居 2028-08-13 就可以递交。按现行规则，BN(O) 有 B1 就够，所以这里按它算。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+    });
   });
 
   test('a later route that needs more English is not offered', () => {
@@ -607,7 +733,8 @@ describe('the route that English and Life in the UK already allow (contracts §2
     expect(law).toMatchObject({
       pathwayYears: 5,
       earliestDate: '2028-01-04',
-      summary: '达到 B1 的话，按长居（10 年）现在就可以递交。',
+      summary:
+        '达到 B1 的话，长居现在就可以递交。2028-01-04 时你在英国已满 15 年，可能适用英语要求的例外，所以这里按这一天算。',
     });
     expect(law.rule('CL-ENGLISH')?.explanation).toContain('15 年例外');
   });
@@ -621,8 +748,8 @@ describe('the route that English and Life in the UK already allow (contracts §2
   });
 
   test.each([
-    ['2027-04-01', '按长居（10 年）2027-08-04 就可以递交'],
-    ['2027-10-01', '按长居（10 年）现在就可以递交'],
+    ['2027-04-01', '长居 2027-08-04 就可以递交'],
+    ['2027-10-01', '长居现在就可以递交'],
   ])(
     'the same choice and note on %s, once Long Residence needs B2',
     (date, note) => {
@@ -649,7 +776,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
       });
       expect(law.earliestDate).toBe(english ? '2028-05-04' : '2027-08-04');
       expect(law.summary).toMatch(
-        /BN\(O\)（5 年）只要 B1.*2028 年 3 月起 BN\(O\) 定居要 B2/,
+        /BN\(O\) (?:有 B1 就够|只要 B1).*2028 年 3 月起 BN\(O\) 定居要 B2/,
       );
     },
   );
@@ -671,6 +798,44 @@ describe('the route that English and Life in the UK already allow (contracts §2
     expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
   });
 
+  test.each([
+    ['PARENT', '2015-01-01', 'HK 57.3(a)'],
+    ['RELATIVE', '1970-01-01', 'HK 59.1(a)'],
+  ] as const)(
+    'a %s dependant keeps the principal’s BN(O) date when B2 lets the principal settle earlier on Long Residence',
+    (dependantOf, dateOfBirth, paragraph) => {
+      const dependant = (cefrLevel: 'B1' | 'B2') =>
+        assess('2026-12-27', {
+          timeline: person(
+            [
+              ep('HONG_KONG_BNO', '2023-02-01', '2032-12-31', {
+                role: 'DEPENDANT',
+                dependantOf,
+              }),
+            ],
+            { dateOfBirth },
+          ),
+          principal: person(studentFirst, { english: { cefrLevel } }),
+        }).law;
+      const notes = (law: ReturnType<typeof dependant>) =>
+        law.rule('CL-HKBNO-DEPENDANT')?.assumptions?.join() ?? '';
+      const [b1, b2] = [dependant('B1'), dependant('B2')];
+      for (const law of [b1, b2]) {
+        expect(law).toMatchObject({
+          outcome: 'LIKELY_NOT_ELIGIBLE',
+          pathwayYears: 5,
+          earliestDate: '2028-01-04',
+        });
+        expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+      }
+      expect(notes(b1)).not.toContain('按另一条路线');
+      expect(notes(b2)).toContain(
+        '主申请人按另一条路线（例如 Long Residence）可以更早定居',
+      );
+      expect(notes(b2)).toContain(paragraph);
+    },
+  );
+
   // Other routes keep their conclusion; only the sentence is new.
   const others: [string, Partial<PersonTimeline>, string, string][] = [
     [
@@ -684,7 +849,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
         ],
       },
       '2027-08-04',
-      '按长居（10 年），英语不够（要 B2）。另有一条路线：创新创始人（3 年），2028-01-04 起可以递交，没有英语要求，Life in the UK 已满足；还要确认：Innovator Founder 定居背书。',
+      '按长居，英语不够（要 B2）。另有一条路线：创新创始人，2028-01-04 起可以递交，没有英语要求，Life in the UK 已满足；还要确认：Innovator Founder 定居背书。',
     ],
     [
       'refugee settlement requires neither',
@@ -696,7 +861,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
         ],
       },
       '2027-08-04',
-      '按长居（10 年），英语不够（要 B2），Life in the UK 还没有填。另有一条路线：核心保护（5 年），2028-06-01 起可以递交，不要求英语和 Life in the UK。',
+      '按长居，英语不够（要 B2），Life in the UK 还没有填。另有一条路线：核心保护，2028-06-01 起可以递交，不要求英语和 Life in the UK。',
     ],
     [
       'the 15-year exception is confirmed for the later date (EL 1.1(d))',
@@ -714,7 +879,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
         ],
       },
       '2027-11-02',
-      '按长居（10 年），英语不够（要 B2）。另有一条路线：家庭伴侣或父母（10 年），2029-12-04 起可以递交，英语和 Life in the UK 都已满足；还要确认：伴侣为 British citizen 或已定居。',
+      '按长居，英语不够（要 B2）。另有一条路线：家庭伴侣或父母，2029-12-04 起可以递交，英语和 Life in the UK 都已满足；还要确认：伴侣为 British citizen 或已定居。',
     ],
     [
       'a later Skilled Worker date falls after the 65th birthday',
@@ -729,7 +894,7 @@ describe('the route that English and Life in the UK already allow (contracts §2
         ],
       },
       '2027-08-04',
-      '按长居（10 年），英语不够（要 B2）。另有一条路线：技术工作者（5 年），2027-12-04 起可以递交，那时按年龄免英语和 Life in the UK。',
+      '按长居，英语不够（要 B2）。2027-10-01 起你满 65 岁，这条路线就免英语和 Life in the UK。',
     ],
   ];
   test.each(others)('%s', (_, extra, earliestDate, summary) => {
@@ -759,6 +924,8 @@ describe('the route that English and Life in the UK already allow (contracts §2
       );
       expect(figures(en)).toEqual(figures(zh));
       expect(levels(en)).toEqual(levels(zh));
+      // The app shows it as it is: no register numbers of ours.
+      expect(`${zh} ${en}`).not.toMatch(/SRC-|PD-/);
       expect(en).not.toMatch(/[\u4e00-\u9fff]/);
     }
   });
@@ -784,7 +951,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       explanation: expect.stringContaining('已满 65 岁，豁免英语要求'),
     });
     expect(law.summary).toBe(
-      '达到 B1 的话，按 BN(O)（5 年）2030-03-10 就可以递交。2030-10-24 时你已满 65 岁，免英语和 Life in the UK（EL 1.1(a)、KOL 1.1(a)），所以这里按 BN(O)（5 年）这一天算。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样（SRC-862）；规则还没有改，这里按现行的 B1 判断。',
+      '达到 B1 的话，BN(O) 2030-03-10 就可以递交。2030-10-24 时你已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
     );
   });
 
@@ -814,6 +981,49 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     });
     expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2029-03-01' });
     expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+    expect(law.rule('CL-HKBNO-DEPENDANT')?.explanation).toContain(
+      '最早可于 2029-03-01 一同申请',
+    );
+  });
+
+  test('every route can wait: Long Residence from the birthday, before BN(O) is complete', () => {
+    const episodes = [
+      ep('UK_ANCESTRY', '2019-10-21', '2023-07-20'),
+      ep('STUDENT', '2023-07-21', '2027-04-02'),
+      ep('HONG_KONG_BNO', '2026-08-08', '2031-08-07'),
+    ];
+    const on = (date: string) =>
+      assess(date, {
+        timeline: person(episodes, { dateOfBirth: '1966-03-01' }),
+      }).law;
+    const law = on('2026-12-24');
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2031-03-01',
+    });
+    expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+    expect(law.summary).toContain('长居 2029-09-23 就可以递交');
+    expect(on('2031-02-28').outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(on('2031-03-01')).toMatchObject({
+      outcome: 'LIKELY_ELIGIBLE',
+      pathwayYears: 10,
+    });
+  });
+
+  test('so can five years completed on UK Ancestry before the switch (CR 1.1(d))', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('UK_ANCESTRY', '2020-05-31', '2025-05-31'),
+          ep('STUDENT', '2025-06-01', '2026-08-31'),
+          ep('HONG_KONG_BNO', '2026-09-01'),
+        ],
+        { ...a2, dateOfBirth: '1964-08-04' },
+      ),
+    });
+    expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2029-08-04' });
+    expect(law.decidedBy).toContain('CL-ANCESTRY-RESIDENCE-5Y');
   });
 
   test('someone far from 65 gets no date decades away', () => {
@@ -841,6 +1051,17 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       ).not.toThrow();
   });
 
+  test('abroad on the birthday: the date is the day of the return', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person([ep('HONG_KONG_BNO', '2022-03-25')], {
+        ...a2,
+        dateOfBirth: '1964-08-04',
+        absences: [{ from: '2029-07-20', to: '2029-08-25' }],
+      }),
+    });
+    expect(law.earliestDate).toBe('2029-08-25');
+  });
+
   test('only routes that need a lower level are named after the first', () => {
     const summary = (bno: string) =>
       assess('2026-12-27', {
@@ -850,10 +1071,167 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
         ),
       }).law.summary;
     expect(summary('2022-06-01')).toMatch(
-      /^达到 B1 的话，按 BN\(O\)（5 年）2027-05-04 就可以递交。/,
+      /^达到 B1 的话，BN\(O\) 2027-05-04 就可以递交。/,
     );
     expect(summary('2023-01-01')).toMatch(
-      /^达到 B2 的话，按长居（10 年）2027-05-04 就可以递交；达到 B1 的话，按 BN\(O\)（5 年）2027-12-04 就可以递交。/,
+      /^达到 B2 的话，长居 2027-05-04 就可以递交；只到 B1 的话，BN\(O\) 2027-12-04 起。/,
     );
   });
+
+  test('the note points at the route itself first: from 65 it needs neither', () => {
+    const summary = (timeline: PersonTimeline) =>
+      assess('2026-12-27', { timeline }).law.summary;
+    expect(
+      summary(
+        person([ep('HONG_KONG_BNO', '2022-03-01')], {
+          dateOfBirth: '1964-08-04',
+          lifeInTheUk: undefined,
+        }),
+      ),
+    ).toBe(
+      '按 BN(O)，Life in the UK 还没有填。2029-08-04 起你满 65 岁，这条路线就免英语和 Life in the UK。',
+    );
+    expect(
+      summary(
+        person([ep('UK_ANCESTRY', '2024-10-09')], {
+          dateOfBirth: '1965-03-02',
+        }),
+      ),
+    ).toBe(
+      '按英国血统，英语不够（要 B2）。2030-03-02 起你满 65 岁，这条路线就免英语和 Life in the UK。',
+    );
+  });
+});
+
+describe('waiting for the 15-year exception (EL 1.1(d), contracts §23)', () => {
+  const dependant = { role: 'DEPENDANT', dependantOf: 'PARTNER' } as const;
+  const episodes = [
+    ep('STUDENT', '2014-03-01', '2019-05-31'),
+    ep('SKILLED_WORKER', '2019-06-01', '2024-05-31', dependant),
+    ep('HONG_KONG_BNO', '2024-06-01', '2032-12-31', dependant),
+  ];
+  const on = (person_: PersonTimeline) =>
+    assess('2026-12-27', {
+      timeline: person_,
+      principal: person([ep('HONG_KONG_BNO', '2024-06-01')]),
+    }).law;
+
+  test('a partner on A2 keeps a date once the five years are complete already', () => {
+    const law = on(person(episodes, { english: { cefrLevel: 'A2' } }));
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 5,
+      earliestDate: '2029-03-01',
+    });
+    expect(law.rule('CL-ENGLISH')).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringContaining('EL 1.1(d)'),
+    });
+    expect(law.summary).toContain(
+      '达到 B1 的话，BN(O) 现在就可以递交。2029-03-01 时你在英国已满 15 年，可能适用英语要求的例外，所以这里按这一天算。',
+    );
+  });
+
+  test('a main applicant has no such exception', () => {
+    const law = on(
+      person(
+        episodes.map((e) => ({ ...e, role: 'MAIN', dependantOf: undefined })),
+        { english: { cefrLevel: 'A2' } },
+      ),
+    );
+    expect(law.earliestDate).toBeUndefined();
+  });
+});
+
+describe('the date given is the first day the engine itself says likely eligible', () => {
+  // Fixed Mulberry32 seeds: BN(O) holders, half of them turning 65 soon.
+  const CASES = 150;
+  function holder(seed: number) {
+    let state = seed;
+    const random = () => {
+      state = (state + 0x6d2b79f5) | 0;
+      let value = Math.imul(state ^ (state >>> 15), state | 1);
+      value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+      return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+    };
+    const int = (min: number, max: number) =>
+      min + Math.floor(random() * (max - min + 1));
+    const pick = <T>(values: readonly T[]) => values[int(0, values.length - 1)];
+    const day = (offset: number) => addDays('2026-12-27', offset);
+    const earlier = ['STUDENT', 'SKILLED_WORKER', 'UK_ANCESTRY'] as const;
+    const one = (dependantOf?: ImmigrationEpisode['dependantOf']) => {
+      const bno = -int(30, 1500);
+      const before = bno - int(400, 2600);
+      const between = int(before + 60, bno - 60);
+      return person(
+        [
+          ep(pick(earlier), day(before), day(between - 1)),
+          ep(pick(earlier), day(between), day(bno - 1)),
+          ep('HONG_KONG_BNO', day(bno), day(int(200, 1500)), {
+            ...(dependantOf && { role: 'DEPENDANT', dependantOf }),
+          }),
+        ],
+        {
+          dateOfBirth: `${pick([int(1962, 1970), int(1971, 2000)])}-0${int(1, 9)}-1${int(0, 9)}`,
+          english: { cefrLevel: pick(['A2', 'B1', 'B1', 'B2'] as const) },
+          absences: Array.from({ length: int(0, 2) }, () => {
+            const from = int(-1500, 60);
+            return { from: day(from), to: day(from + int(5, 230)) };
+          }),
+        },
+      );
+    };
+    const dependantOf = pick([
+      undefined,
+      undefined,
+      'PARTNER',
+      'RELATIVE',
+    ] as const);
+    return { timeline: one(dependantOf), principal: one() };
+  }
+
+  test.each(Array.from({ length: CASES }, (_, seed) => seed))(
+    'seed %i',
+    (seed) => {
+      const request = holder(seed);
+      // A later day needs the last permission renewed, as the date assumes.
+      const on = (simulationDate: string) => {
+        const renewed = (timeline: PersonTimeline) => {
+          const last = timeline.episodes.at(-1)!;
+          return last.validTo < simulationDate
+            ? {
+                ...timeline,
+                episodes: [
+                  ...timeline.episodes.slice(0, -1),
+                  { ...last, validTo: addDays(simulationDate, 40) },
+                ],
+              }
+            : timeline;
+        };
+        return evaluate({
+          timeline: renewed(request.timeline),
+          principal: renewed(request.principal),
+          simulationDate,
+          ruleSetIds: ['current-law-2026-11'],
+        }).byRuleSet['current-law-2026-11']!;
+      };
+      const { outcome, earliestDate, rules, summary } = on('2026-12-27');
+      expect(summary ?? '').not.toMatch(/undefined|NaN/);
+      if (outcome === 'LIKELY_ELIGIBLE') return;
+      // The result can also give a date and say that English falls short, or is
+      // still open, on that day.
+      const met = rules.every(
+        (rule) => rule.id !== 'CL-ENGLISH' || rule.status === 'PASS',
+      );
+      if (earliestDate && met)
+        expect(on(earliestDate).outcome).toBe('LIKELY_ELIGIBLE');
+      const early: string[] = [];
+      for (let month = 1; month <= 120; month++) {
+        const date = addMonths('2026-12-01', month);
+        if (date >= (earliestDate ?? '2036-12-27')) break;
+        if (on(date).outcome === 'LIKELY_ELIGIBLE') early.push(date);
+      }
+      expect(early).toEqual([]);
+    },
+  );
 });

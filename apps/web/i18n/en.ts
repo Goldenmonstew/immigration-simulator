@@ -723,6 +723,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'screening.debt': 'Do you have any outstanding government debt?',
   'screening.message':
     'You have reported a criminal record, which needs regulated professional assessment. This simulator stops the automated assessment here and does not collect further information.',
+  'screening.ifBno': 'For people on the BN(O) visa: ',
   'breaches.title': 'Immigration breach records',
   'breaches.item': 'Breach record',
   'breaches.add': 'Add a breach record',

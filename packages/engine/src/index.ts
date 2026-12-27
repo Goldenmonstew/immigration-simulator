@@ -22,6 +22,7 @@ export {
   usesUkStudentFunds,
 } from './rules/current-law/student-funds';
 export { RULES } from './rules';
+export { bnoCriminalityText } from './rules/es-requirements';
 export { withRuleSet } from './rule';
 export {
   conflictingSevereDisabilityPremiums,

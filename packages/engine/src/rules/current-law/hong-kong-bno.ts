@@ -21,7 +21,8 @@ import {
   minorOn,
   onHongKongBno,
 } from './shared';
-import { principalApplicationDate } from './skilled-worker';
+import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
+import { principalApplicationDate, principalSettlesBy } from './skilled-worker';
 import {
   DependantPathway,
   childFiling,
@@ -58,6 +59,8 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   CORE_PROTECTION: 'YES',
   PROTECTION_WORK_AND_STUDY: 'YES',
   LEGACY_SAFE_AND_LEGAL: 'YES',
+  // Private Life as a child or young adult (listed on p54).
+  GREW_UP_IN_UK: 'YES',
 
   // Ruled out on p55.
   STUDENT: 'NO',
@@ -68,9 +71,7 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   HIGH_POTENTIAL_INDIVIDUAL: 'NO',
   VISIT: 'NO',
   GLOBAL_BUSINESS_MOBILITY: 'NO',
-  TEMPORARY_WORKER: 'NO',
   SEASONAL_WORKER: 'NO',
-  OVERSEAS_DOMESTIC_WORKER: 'NO',
   UKRAINE_SCHEME: 'NO',
 
   // Representative of an Overseas Business and Tier 1 are listed on p54 but
@@ -78,12 +79,15 @@ const CAN_SETTLE: Record<Route, 'YES' | 'NO' | 'UNSURE'> = {
   OTHER: 'UNSURE',
   // HM Armed Forces leads to settlement, International Armed Forces does not.
   ARMED_FORCES: 'UNSURE',
+  // An International Agreement Worker can settle, and so can a domestic worker
+  // who entered under the rules before 2012-04-06.
+  TEMPORARY_WORKER: 'UNSURE',
+  OVERSEAS_DOMESTIC_WORKER: 'UNSURE',
   // No matching provision in the archived Rules.
   AFGHAN_SCHEMES: 'UNSURE',
   WINDRUSH: 'UNSURE',
   UNACCOMPANIED_ASYLUM_SEEKING_CHILD: 'UNSURE',
   CHILD_IN_LOCAL_AUTHORITY_CARE: 'UNSURE',
-  GREW_UP_IN_UK: 'UNSURE',
 };
 
 const temporary = [{ srcId: 'SRC-001', locator: 'p24' }];
@@ -100,15 +104,46 @@ const ROUTE_SOURCES: Partial<Record<Route, SourceRef[]>> = {
   CORE_PROTECTION: protection,
   PROTECTION_WORK_AND_STUDY: protection,
   LEGACY_SAFE_AND_LEGAL: protection,
+  GREW_UP_IN_UK: [
+    { srcId: 'SRC-028', locator: 'PL 14.1' },
+    { srcId: 'SRC-001', locator: 'p26' },
+  ],
   GRADUATE: [{ srcId: 'SRC-034', locator: 'Introduction' }],
   HIGH_POTENTIAL_INDIVIDUAL: [{ srcId: 'SRC-035', locator: 'Introduction' }],
   VISIT: temporary,
   GLOBAL_BUSINESS_MOBILITY: temporary,
-  TEMPORARY_WORKER: temporary,
   SEASONAL_WORKER: temporary,
-  OVERSEAS_DOMESTIC_WORKER: temporary,
   UKRAINE_SCHEME: temporary,
+  TEMPORARY_WORKER: [
+    {
+      srcId: 'SRC-057',
+      locator:
+        'Who must meet the continuous residence requirement? International Agreement Worker',
+    },
+  ],
+  OVERSEAS_DOMESTIC_WORKER: [
+    {
+      srcId: 'SRC-057',
+      locator: 'Qualifying period, Domestic Worker in a Private Household',
+    },
+  ],
   ARMED_FORCES: [{ srcId: 'SRC-060', locator: 'APP HMAF1' }],
+};
+
+/** What an UNSURE route can include that does lead to settlement. */
+const SETTLING_EXAMPLES: Partial<Record<Route, [string, string]>> = {
+  OTHER: [
+    'Representative of an Overseas Business 或 Tier 1，SRC-861 p54',
+    'Representative of an Overseas Business or Tier 1, SRC-861 p54',
+  ],
+  TEMPORARY_WORKER: [
+    'International Agreement Worker，SRC-057',
+    'an International Agreement Worker, SRC-057',
+  ],
+  OVERSEAS_DOMESTIC_WORKER: [
+    '按旧规则入境的 Domestic Worker in a Private Household，SRC-057',
+    'a Domestic Worker in a Private Household who entered under the earlier rules, SRC-057',
+  ],
 };
 
 /**
@@ -137,11 +172,11 @@ export function hongKongBnoResidence(
   ) {
     return undefined;
   }
-  const since = (start: IsoDate) =>
+  const period = (counts: (e: ImmigrationEpisode) => boolean) =>
     currentResidence(
       timeline,
       simulationDate,
-      (e) => countsForHongKongBno(e) && e.validFrom >= start,
+      counts,
       cl.values.hongKongBnoQualifyingYears.value,
       {
         // HK 62.1(a): the most recent grant on the Hong Kong BN(O) route, in
@@ -152,21 +187,14 @@ export function hongKongBnoResidence(
         allowSection3C: true,
       },
     );
-  const starts = timeline.episodes
-    .filter(countsForHongKongBno)
-    .map((e) => e.validFrom)
-    .sort();
-  // Any continuous five years will do. A long trip that began on an earlier
-  // permission restarts the whole period, and five years from a grant made
-  // during that trip can then be complete sooner.
-  return (timeline.absences.length ? starts : starts.slice(0, 1))
-    .map(since)
-    .reduce((best, later) =>
-      later?.applicationDate &&
-      (!best?.applicationDate || later.applicationDate < best.applicationDate)
-        ? later
-        : best,
-    );
+  const whole = period(countsForHongKongBno);
+  // A long trip across the switch to BN(O) restarts the whole period. The
+  // BN(O) permission alone, with fewer days abroad, can be complete sooner.
+  const bno = period((e) => e.route === 'HONG_KONG_BNO');
+  return bno?.applicationDate &&
+    (!whole?.applicationDate || bno.applicationDate < whole.applicationDate)
+    ? bno
+    : whole;
 }
 
 /** HK 57.1, 62.1(b), 63.1: from adulthood the child can qualify independently. */
@@ -231,6 +259,7 @@ export const clHkbnoResidence5Y = defineRule(
       before && !completed && !countsForHongKongBno(before)
         ? before
         : undefined;
+    const example = left && SETTLING_EXAMPLES[left.route];
     const assumptions = [
       ...(child
         ? [
@@ -264,8 +293,8 @@ export const clHkbnoResidence5Y = defineRule(
                   `The permission up to ${left.validTo} (${rn(left.route)}) does not count towards the ${years} years: it was not on a route that leads to settlement (HK 62.1(b), SRC-861 p54–p55).`,
                 )
               : L(
-                  `截至 ${left.validTo} 的许可（${rn(left.route)}）没有计入这 ${years} 年，因为不能确定它是不是可以定居的路线。若是${left.route === 'OTHER' ? '（例如 Representative of an Overseas Business 或 Tier 1，SRC-861 p54）' : ''}，实际日期可能更早（PD-069）。`,
-                  `The permission up to ${left.validTo} (${rn(left.route)}) is not counted towards the ${years} years, because it is not clear whether that route leads to settlement. If it does${left.route === 'OTHER' ? ' (for example Representative of an Overseas Business or Tier 1, SRC-861 p54)' : ''}, the actual date may be earlier (PD-069).`,
+                  `截至 ${left.validTo} 的许可（${rn(left.route)}）没有计入这 ${years} 年，因为不能确定它是不是可以定居的路线。若是${example ? `（例如 ${example[0]}）` : ''}，实际日期可能更早（PD-069）。`,
+                  `The permission up to ${left.validTo} (${rn(left.route)}) is not counted towards the ${years} years, because it is not clear whether that route leads to settlement. If it does${example ? ` (for example ${example[1]})` : ''}, the actual date may be earlier (PD-069).`,
                 ),
           ]
         : []),
@@ -300,6 +329,32 @@ export const clHkbnoResidence5Y = defineRule(
     };
   },
 );
+
+/**
+ * The day P can settle on this route, as HK 57.3(a) and HK 59.1(a) require.
+ * P's own result can rest on another route that comes first; the residence and
+ * the language requirements then give the day for this one (contracts §23).
+ */
+function principalDate(ctx: RuleContext): IsoDate | undefined {
+  const { timeline, result } = ctx.principal!;
+  const { simulationDate } = ctx;
+  const due = principalApplicationDate(ctx, 'CL-HKBNO-RESIDENCE-5Y');
+  if (due || !result.byRuleSet[RULE_SET]?.decidedBy) return due;
+  const own = { timeline, simulationDate };
+  const date = hongKongBnoResidence(own)?.applicationDate;
+  if (!date) return undefined;
+  const language = [settlementEnglish, settlementKol].map(
+    (requirement) => requirement(own, date).status,
+  );
+  if (language.includes('FAIL')) {
+    const from = exemptAgeFrom(own);
+    return from && hongKongBnoResidence(own, from)?.applicationDate;
+  }
+  // As in P's own result, a missing answer matters once the day has come.
+  return date > simulationDate || language.every((status) => status === 'PASS')
+    ? date
+    : undefined;
+}
 
 /** HK 57.1–57.3, HK 59.1: a child under 18 or an adult dependant relative. */
 export function hongKongBnoDependantPathway(
@@ -390,9 +445,7 @@ export function hongKongBnoDependantPathway(
   const onRoute =
     current?.route === 'HONG_KONG_BNO' &&
     (current.role === 'MAIN' || current.dependantOf === 'PARTNER');
-  const due = onRoute
-    ? principalApplicationDate(ctx, 'CL-HKBNO-RESIDENCE-5Y')
-    : undefined;
+  const due = onRoute ? principalDate(ctx) : undefined;
   if (!due) {
     return {
       years,
@@ -418,6 +471,16 @@ export function hongKongBnoDependantPathway(
     return { years, result: noJointApplication(L, assumptions) };
   }
   const { applicationDate } = joint;
+  if (!principalSettlesBy(ctx, 'CL-HKBNO-RESIDENCE-5Y')) {
+    const [together, after] =
+      kind === 'CHILD' ? ['57.3(a)', '57.3(b)'] : ['59.1(a)', '59.1(b)'];
+    assumptions.push(
+      L(
+        `主申请人按另一条路线（例如 Long Residence）可以更早定居。这里按其 BN(O) 路线的日期推算，因为一同申请时，主申请人须同时按 BN(O) 路线获批（HK ${together}）；主申请人先按另一条路线定居的，本人可在其定居后再申请（HK ${after}），可能更早。`,
+        `The principal applicant could settle earlier on another route, such as Long Residence. Their Hong Kong BN(O) date is used here, because applying together requires them to be granted settlement on that route at the same time (HK ${together}); if they settle on the other route first, this person can apply after that (HK ${after}), possibly earlier.`,
+      ),
+    );
+  }
   if (joint.principal.reliesOnSection3C) {
     const reference = joint.principal.referenceDate;
     assumptions.push(

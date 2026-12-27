@@ -2,7 +2,7 @@ import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import { currentResidence, effectivePeriods, episodeOn } from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import { defineRule, textFor } from '../../rule';
-import type { ImmigrationEpisode, RuleContext } from '../../types';
+import type { ImmigrationEpisode, IsoDate, RuleContext } from '../../types';
 import {
   crResidenceSources,
   residenceAssumptions,
@@ -20,10 +20,10 @@ const isAncestry = (e: ImmigrationEpisode) =>
  * UKA 13.1–14.1: assess only main applicant permission. After a route
  * switch, CR 1.1(d) also permits using the last UK Ancestry expiry.
  */
-export function ukAncestryResidence({
-  timeline,
-  simulationDate,
-}: RuleContext): CurrentResidence | undefined {
+export function ukAncestryResidence(
+  { timeline, simulationDate }: RuleContext,
+  notBefore?: IsoDate,
+): CurrentResidence | undefined {
   const current = episodeOn(timeline, simulationDate);
   if (!current) return undefined;
   const onAncestry = isAncestry(current);
@@ -42,7 +42,7 @@ export function ukAncestryResidence({
     simulationDate,
     isAncestry,
     cl.values.ukAncestryQualifyingYears.value,
-    { ancestryExpiry: lastAncestryEnd },
+    { ancestryExpiry: lastAncestryEnd, notBefore },
   );
 }
 

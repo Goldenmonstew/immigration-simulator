@@ -212,18 +212,24 @@ export function evaluate(
                 `Principal applicant: ${fromPrincipal.message}`,
               ),
     });
+  // Protection dependants and outside-framework routes only stop the Earned
+  // Settlement (announced) columns; current law is still assessed.
+  const lawStopped =
+    (!assessDependantIndependently || !!ownRisk) &&
+    (shortCircuit?.reason === 'CRIMINALITY' ||
+      shortCircuit?.reason === 'IMMIGRATION_BREACH');
+  // Hong Kong BN(O) settles under current law, so the announced column judges
+  // English on the day that column gives for filing (contracts §23).
+  const filingDate =
+    !lawStopped &&
+    episodeOn(timeline, simulationDate)?.route === 'HONG_KONG_BNO'
+      ? assess('LAW', RULES['current-law-2026-11'], ctx).earliestDate
+      : undefined;
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   for (const id of ids) {
     const { kind } = registry.ruleSets[id];
-    // Protection dependants and outside-framework routes only stop the Earned
-    // Settlement (announced) columns; current law is still assessed.
-    const stopped =
-      shortCircuit &&
-      (kind === 'ANNOUNCED' ||
-        ((!assessDependantIndependently || ownRisk) &&
-          (shortCircuit.reason === 'CRIMINALITY' ||
-            shortCircuit.reason === 'IMMIGRATION_BREACH')));
-    const assessment = assess(kind, registry.rules[id], ctx);
+    const stopped = kind === 'ANNOUNCED' ? shortCircuit : lawStopped;
+    const assessment = assess(kind, registry.rules[id], ctx, filingDate);
     if (stopped) {
       delete assessment.pathwayYears;
       delete assessment.earliestDate;
