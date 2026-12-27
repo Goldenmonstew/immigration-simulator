@@ -150,7 +150,7 @@ describe('Spanish national long-term residence, arts. 183–184', () => {
       for (const p of run('residence')) {
         expect(p.pathwayCompletionDate).toBe('2028-02-01');
         expect(p.assumptions.at(-1)).toContain(
-          '最后一张许可的卡面到期日（2027-01-31）之后按按时续期推算。',
+          '最后一张许可的卡面到期日（2027-01-31）之后当作按时续期来推算。',
         );
       }
       expect(run('residence', 'en')[1].assumptions).toEqual([

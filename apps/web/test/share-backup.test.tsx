@@ -3876,6 +3876,85 @@ test.each(countryLocales)(
   },
 );
 
+// Task 282: the card can delete the damaged list, and only that. Every country
+// shows the same card.
+test('the card of a damaged scenario list offers to delete it, after which scenarios save again and a link can replace the local draft (task 282)', () => {
+  const [{ country, questionnaire }] = noticeCountries;
+  const list = scenariosKeyOf(country);
+  const otherList = scenariosKeyOf(jp as unknown as AnyCountry);
+  const confirm = vi.fn(() => false);
+  Object.assign(window, { confirm });
+  const local = otherDraft('1970-01-02');
+  draftStorage(uk, local);
+  const draft = storage.get(draftKeyOf(country));
+  storage.set(otherList, '{broken');
+
+  const shows = (
+    card: ReturnType<typeof mount>,
+    key: TranslationKey,
+  ): ReactElement<Record<string, unknown>>[] =>
+    card.find((element) => element.props.children === t(key, 'en'));
+  const remove = 'scenarios.deleteUnreadable';
+  // A list that can be read has no such button, nor has unavailable storage.
+  const readable = openSavedResult(country);
+  expect(shows(readable.scenarios, 'scenarios.empty')).toHaveLength(1);
+  expect(shows(readable.scenarios, remove)).toEqual([]);
+  readable.scenarios.unmount();
+  readable.page.unmount();
+  storage.set(list, '{broken');
+  const reads = vi.spyOn(localStorage, 'getItem').mockImplementation(() => {
+    throw new DOMException('Denied', 'SecurityError');
+  });
+  const denied = openSavedResult(country);
+  expect(shows(denied.scenarios, 'scenarios.unavailable')).toHaveLength(1);
+  expect(shows(denied.scenarios, remove)).toEqual([]);
+  denied.scenarios.unmount();
+  denied.page.unmount();
+  reads.mockRestore();
+
+  const { page, scenarios } = openSavedResult(country);
+  const press = () => {
+    (shows(scenarios, remove)[0].props.onClick as () => void)();
+    scenarios.settle();
+  };
+  press();
+  expect(confirm).toHaveBeenCalledExactlyOnceWith(
+    t('scenarios.confirmDeleteUnreadable', 'en'),
+  );
+  expect(storage.get(list)).toBe('{broken');
+  expect(shows(scenarios, 'scenarios.unreadable')).toHaveLength(1);
+
+  confirm.mockReturnValue(true);
+  press();
+  expect(storage.has(list)).toBe(false);
+  expect(storage.get(draftKeyOf(country))).toBe(draft);
+  expect(storage.get(otherList)).toBe('{broken');
+  expect(shows(scenarios, 'scenarios.unreadable')).toEqual([]);
+  expect(shows(scenarios, remove)).toEqual([]);
+  expect(shows(scenarios, 'scenarios.empty')).toHaveLength(1);
+
+  const [save] = scenarios.find((element) => element.type === 'form');
+  (save.props.onSubmit as (event: object) => void)({ preventDefault() {} });
+  scenarios.settle();
+  expect(shows(scenarios, 'scenarios.saved')).toHaveLength(1);
+  expect(readScenarios(uk).scenarios.map(({ draft }) => draft)).toEqual([
+    local,
+  ]);
+  scenarios.unmount();
+  page.unmount();
+
+  const linked = otherDraft('1979-12-30');
+  openLink(country, '#s=' + encodeDraft(uk, linked));
+  const form = questionnaire();
+  form.settle();
+  expect(complete(form)).toBe(countryPath(country.id, 'result'));
+  form.unmount();
+  expect(draftStorage(uk).draft?.timeline.dateOfBirth).toBe('1979-12-30');
+  expect(
+    readScenarios(uk).scenarios.find(({ id }) => id === 'before-share')?.draft,
+  ).toEqual(local);
+});
+
 test.each(countryLocales)(
   'when storage refuses writes, finishing a %s questionnaire without a link keeps the old local draft and opens this result as a link (%s, task 203)',
   (_, locale, { country, finished, questionnaire }) => {

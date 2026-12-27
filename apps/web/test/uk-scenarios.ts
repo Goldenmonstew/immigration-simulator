@@ -15,6 +15,8 @@ export const saveScenario = (name: string, draft: Draft) =>
   storage.saveScenario(ukModule, name, draft);
 export const deleteScenario = (id: string) =>
   storage.deleteScenario(ukModule, id);
+export const deleteUnreadableScenarios = () =>
+  storage.deleteUnreadableScenarios(ukModule);
 export const loadScenario = (scenario: storage.SavedScenario<Draft>) =>
   storage.loadScenario(ukModule, scenario);
 export const rememberResult = (

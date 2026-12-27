@@ -21,6 +21,7 @@ import {
   humanitarianChecks,
 } from './admission';
 import {
+  all,
   checksFor,
   checkStatus,
   returnFromTrip,
@@ -997,12 +998,24 @@ export function evaluateUnitedStatesFull(request: UsFullRequest): UsFullResult {
       ),
     );
   }
-  // Age and district residence are time requirements. With no date to assess
-  // them on they are only not met yet, and the timing is open already.
+  // Age, district residence and the years since the spouse became a citizen
+  // are time requirements. With no date to assess them on they are only not
+  // met yet, and the timing is open already. The marital union lacks those
+  // years alone when no answer rules it out.
+  const union = request.naturalization?.spouse;
+  const unionBarred =
+    all(
+      union?.validMarriage,
+      reviewed(union?.livedTogetherRequiredPeriod),
+      union?.spouseCitizenRequiredPeriod,
+      union?.marriageAndCitizenshipThroughOath,
+    ) === false;
   const notYet = (item: UsFullCheck) =>
     naturalizing &&
     timing === 'UNKNOWN' &&
-    (item.id === 'US-C01-AGE' || item.id === 'US-C14-DISTRICT') &&
+    (item.id === 'US-C01-AGE' ||
+      item.id === 'US-C14-DISTRICT' ||
+      (item.id === 'US-C13-MARITAL-UNION' && !unionBarred)) &&
     (item.filingStatus ?? item.status) === 'NOT_MET';
   const combine = (filing: boolean): PilotStatus => {
     if (timing === 'NOT_APPLICABLE') return timing;

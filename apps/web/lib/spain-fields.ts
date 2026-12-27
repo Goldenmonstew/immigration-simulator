@@ -34,7 +34,7 @@ export type SpainField = {
       options: readonly SpainOption[];
       supportsUnknown?: boolean;
       /** Wording for an empty selection that means something specific. */
-      none?: { confirm: Suffix<'form'>; confirmed: Suffix<'form'> };
+      none?: Record<'confirm' | 'confirmed' | 'reset', Suffix<'form'>>;
     }
   | {
       type: 'group' | 'list';
@@ -99,7 +99,7 @@ const multiChoice = (
   name: SpainFieldName,
   options: readonly SpainOption[],
   supportsUnknown = false,
-  none?: { confirm: Suffix<'form'>; confirmed: Suffix<'form'> },
+  none?: Record<'confirm' | 'confirmed' | 'reset', Suffix<'form'>>,
 ): SpainField => ({
   name,
   label: name,
@@ -398,7 +398,11 @@ export const spainResidenceSections = {
         'contribution',
       ],
       true,
-      { confirm: 'ordinaryOnly', confirmed: 'ordinaryOnlyConfirmed' },
+      {
+        confirm: 'ordinaryOnly',
+        confirmed: 'ordinaryOnlyConfirmed',
+        reset: 'ordinaryOnlyReset',
+      },
     ),
     bool('spanishContributoryRetirement'),
     choice('disabilityBenefit', [

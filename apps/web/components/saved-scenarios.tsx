@@ -17,6 +17,7 @@ import {
   type SavedScenario,
   type ScenarioList,
   deleteScenario,
+  deleteUnreadableScenarios,
   loadScenario,
   readScenarios,
   saveScenario,
@@ -139,6 +140,18 @@ function CountryScenarios<D extends CountryDraft, K>({
         )}
         {saved && <p>{t('scenarios.saved')}</p>}
       </div>
+      {rejected && (
+        <button
+          className={site.secondary}
+          type="button"
+          onClick={() => {
+            if (window.confirm(t('scenarios.confirmDeleteUnreadable')))
+              setStored(deleteUnreadableScenarios(country));
+          }}
+        >
+          {t('scenarios.deleteUnreadable')}
+        </button>
+      )}
       {ready && available && !rejected && !scenarios.length && (
         <p>{t('scenarios.empty')}</p>
       )}

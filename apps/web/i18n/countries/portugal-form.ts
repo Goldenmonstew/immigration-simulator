@@ -16,7 +16,7 @@ export const ptFormZh = {
   'pt.form.listRequired': '请添加记录，或点「确认没有记录」。',
   'pt.form.add': '添加',
   'pt.form.noRecords': '确认没有记录',
-  'pt.form.resetRecords': '撤销「没有记录」',
+  'pt.form.resetRecords': '撤销“没有记录”',
   'pt.form.emptyConfirmed': '已确认没有记录。',
   'pt.form.multiHint': '可多选；都不适用请留空。',
   'pt.form.choose': '请选择',

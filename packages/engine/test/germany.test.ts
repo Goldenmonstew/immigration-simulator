@@ -1551,7 +1551,7 @@ describe('the date on the last permit (task 273)', () => {
       for (const p of paths) {
         expect(p.earliestDate).toBe('2029-01-15');
         expect(p.assumptions.at(-1)).toContain(
-          '最后一张许可的卡面到期日（2027-01-14）之后按按时续期推算。',
+          '最后一张许可的卡面到期日（2027-01-14）之后当作按时续期来推算。',
         );
       }
     }

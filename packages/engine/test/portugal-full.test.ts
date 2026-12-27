@@ -2368,7 +2368,7 @@ describe('D · investment residence', () => {
       earliestDate: '2029-03-02',
       assumptions: [
         expect.stringContaining(
-          '最后一张许可的卡面到期日（2028-02-29）之后按按时续期推算。这以黄金签证续期获准为前提。',
+          '最后一张许可的卡面到期日（2028-02-29）之后当作按时续期来推算。这以黄金签证续期获准为前提。',
         ),
       ],
     });
