@@ -165,6 +165,14 @@ export const ukSourceUrls: Record<string, string> = {
     'https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025-accessible-version',
   'SRC-818':
     'https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-immigration-salary-list',
+  'SRC-861':
+    'https://assets.publishing.service.gov.uk/media/6aa3c06b62ec7fe7bedf53bf/Hong_Kong_British_National__Overseas__route__1_.pdf',
+  'SRC-862':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-12-11/52172',
+  'SRC-863':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-11-23/45761',
+  'SRC-864':
+    'https://questions-statements.parliament.uk/written-questions/detail/2026-11-10/41729',
 };
 
 export const sourceUrls: Record<string, string> = {

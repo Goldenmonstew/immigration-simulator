@@ -1843,4 +1843,26 @@ export const sourcePages: Record<
     ],
   ],
   'SRC-858': [[undefined, 'https://certidao.aima.gov.pt/']],
+  'SRC-862': [
+    [
+      /^52594\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-12-14/52594',
+    ],
+    [
+      /^50352\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-12-07/50352',
+    ],
+  ],
+  'SRC-863': [
+    [
+      /^50506\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-12-07/50506',
+    ],
+  ],
+  'SRC-864': [
+    [
+      /^42557\b/,
+      'https://questions-statements.parliament.uk/written-questions/detail/2026-11-11/42557',
+    ],
+  ],
 };

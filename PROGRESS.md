@@ -3451,3 +3451,9 @@
 | 4441 | 葡萄牙黄金签证过了续期期限的按期限那天看停留；到结束都住不满的一期，说明先写以续期获准为前提；任务 280 报告补这几条的核对 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`docs/{pending-details.md,tasks/reports/280-state-machine-pt.md}` |
 | 4442 | 葡萄牙政策变更记录补一条：2026-12-22 居留年限证明只能网上申请（SRC-858，日期放进参数 `timeCertificateOnlineFrom`）；登记 gov.pt 入籍页（SRC-859），挂到 2026-05-19 新国籍法施行一条。App 的政策动态要用 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`apps/web/lib/{portugal-policy,sources}.ts`、`apps/web/i18n/countries/portugal-module.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/{SOURCES,versioning}.md` |
 | 4443 | 葡萄牙三份官方网页归档到私有快照库并登记（SRC-857、858、859）；858、859 每周核对看不了，标 `dynamic` | `docs/SOURCES.md`、`docs/tasks/reports/280-state-machine-pt.md` |
+
+## 2026-12-27 任务 285
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4480 | 登记英国 BN(O) 的四项新来源：审理指南 v15.0（SRC-861），议会书面答复三组：定居英语 B2 的预计时间（SRC-862）、五年年限与没有收入要求（SRC-863）、新的犯罪记录要求（SRC-864）。每份答复各有页面地址，网页按问题号打开对应的一份；指南换版每周核对看不出来，加进每月人工核对 | `docs/{SOURCES,versioning}.md`、`apps/web/lib/{sources,source-pages}.ts` |

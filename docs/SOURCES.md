@@ -206,6 +206,10 @@
 | SRC-816 | LAW | Statement of Changes in Immigration Rules HC 217（2024-09-10 下令印行，78 页）：Implementation pp4–6（APP ISL1–ISL2 于 2024-10-08 生效，无过渡条款，p5）；APP ISL1–ISL2 只改 Appendix Immigration Salary List 2112、5235 两行的职业名称（p57） | https://assets.publishing.service.gov.uk/media/6874b77a2cfe301b5fb67b13/E03196141_-_HC_217_-_Immigration_Rules_Changes__Web_Accessible___1_.pdf （出版页：https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-217-10-september-2024 ） | 2024-09-10 | 2026-12-14 | `policy-sources/2024-09-10-uk-hc217-statement-of-changes.pdf`（sha256 `96c47a3757d1d86902ae1e7e0747e58656f36997cc7d87fdf26caab5a1dfc6d8`） | archived |
 | SRC-817 | LAW | Statement of Changes to the Immigration Rules HC 997（2025-07-01），accessible HTML：Implementation（2025-07-22 生效，此前签发 CoS 的申请按 2025-07-21 的 Rules 审理）；APP ISL1 整体替换 Appendix Immigration Salary List（较此前新增 1232、6131 两行，加 Removal date 列） | https://www.gov.uk/government/publications/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025/statement-of-changes-to-the-immigration-rules-hc-997-1-july-2025-accessible-version | 2025-07-01 | 2026-12-14 | `policy-sources/2025-07-01-uk-hc997-statement-of-changes-accessible.html`（sha256 `11c9d49760bde45895138417229522be82dde7768e915c79f1c150f45bac55cc`） | archived |
 | SRC-818 | LAW | Appendix Immigration Salary List GOV.UK Content API，变更记录（`details.change_history`：2024-04-04 首发、2024-10-08 HC 217、2025-07-22 HC 997、2025-11-11 HC 1333） | https://www.gov.uk/api/content/guidance/immigration-rules/immigration-rules-appendix-immigration-salary-list | 2025-11-11（HC 1333） | 2026-12-14 | `policy-sources/2025-11-11-uk-immigration-rules-appendix-immigration-salary-list-content-api.json`（sha256 `8630d622f260ec3007bd5494caea761dcc7cd545df40c08f7d92fbfc5dcc1815`） | archived |
+| SRC-861 | GUIDANCE | Home Office · Hong Kong British National (Overseas) route 审理指南 v15.0（59 页）：suitability p23–p24，定居 p54–p59（合格期与可以计入的路线 p54–p55，英语与 Life in the UK p55） | https://assets.publishing.service.gov.uk/media/6aa3c06b62ec7fe7bedf53bf/Hong_Kong_British_National__Overseas__route__1_.pdf （发布页：https://www.gov.uk/government/publications/hong-kong-british-national-overseas-route ） | 2026-10-08 | 2026-12-27 | `policy-sources/2026-10-08-uk-bno-caseworker-guidance.pdf`（sha256 `759eb4cab95d46942d496e4e4a90b25a88ace2e68152cd1a1fdf157dd6336412`） | archived |
+| SRC-862 | PARLIAMENT | Written questions 52172、52594、50352：BN(O) 定居的 B2 英语，预计 2027 年 3 月改规则、2028 年 3 月生效，此前仍是 B1 | https://questions-statements.parliament.uk/written-questions/detail/2026-12-11/52172 ；https://questions-statements.parliament.uk/written-questions/detail/2026-12-14/52594 ；https://questions-statements.parliament.uk/written-questions/detail/2026-12-07/50352 | 52172：提问 2026-12-11，回答 2026-12-17；52594：提问 2026-12-14，回答 2026-12-21；50352：提问 2026-12-07，回答 2026-12-15 | 2026-12-27 | `policy-sources/2026-12-17-written-question-52172.json`（sha256 `a9c47bf1d92dad2159db38e703f20e12d983fcff919101329957f941e30a7c8f`）；`policy-sources/2026-12-21-written-question-52594.json`（sha256 `e4a0411875eabc36ca8822dea6fe9510d15a21c4f325fe961a50252c2ba2f982`）；`policy-sources/2026-12-15-written-question-50352.json`（sha256 `4e7a5959b9666ca148096731c4452c9c705ff4bf65e1383e8d6006cf546acfd4`） | archived |
+| SRC-863 | PARLIAMENT | Written questions 45761、50506：BN(O) 不适用 Earned Settlement 的收入等贡献要求，仍是连续居留 5 年可以申请定居 | https://questions-statements.parliament.uk/written-questions/detail/2026-11-23/45761 ；https://questions-statements.parliament.uk/written-questions/detail/2026-12-07/50506 | 45761：提问 2026-11-23，回答 2026-11-26；50506：提问 2026-12-07，回答 2026-12-10 | 2026-12-27 | `policy-sources/2026-11-26-written-question-45761.json`（sha256 `757be7346dc5c4c0d1c8bbdbe17e3646337e0e78c6edb552be74a3d82eb25e02`）；`policy-sources/2026-12-10-written-question-50506.json`（sha256 `a3cf052cb4f76c7776ce371be022e7f96df8a0b1aace720859d550a8e7f4e467`） | archived |
+| SRC-864 | PARLIAMENT | Written questions 41729、42557：新的犯罪记录要求怎样适用于 BN(O) 定居（没有给生效日期） | https://questions-statements.parliament.uk/written-questions/detail/2026-11-10/41729 ；https://questions-statements.parliament.uk/written-questions/detail/2026-11-11/42557 | 41729：提问 2026-11-10，回答 2026-11-18；42557：提问 2026-11-11，回答 2026-11-19 | 2026-12-27 | `policy-sources/2026-11-18-written-question-41729.json`（sha256 `8af128fbba959547a558eb1626002fbd75c19d321e1943cdb905eb1cbd0b2c3c`）；`policy-sources/2026-11-19-written-question-42557.json`（sha256 `6d5c639e7013d3c70083519d05325dad7b2f51cd9f7d8fc8b27e99fd2e85b66c`） | archived |
 | SRC-453 | GUIDANCE | 対日貢献旧指南 | https://www.moj.go.jp/isa/applications/resources/nyukan_nyukan36.html；https://www.moj.go.jp/isa/content/930002484.pdf | 见快照 | 2026-11-23 | `policy-sources/2026-11-23-jp-isa-pr-contribution.html`（sha256 `bd4395efb73b938f161c06abbcfe7cc35f18dee4dd22861dd43c073ec3aab5cd`）；`policy-sources/2026-11-23-jp-isa-pr-contribution-old.pdf`（sha256 `f9d89bcc192c837840e33a21fb5a01e011d1d1ee9b22f9bf4fc5cea4b2c29147`） | archived |
 | SRC-454 | LAW | 学校教育法与外国儿童就学 | https://laws.e-gov.go.jp/api/2/law_data/322AC0000000026?response_format=xml&law_full_text_format=xml；https://www.mext.go.jp/a_menu/shotou/clarinet/004/1415154_00003.htm（法令页面：https://laws.e-gov.go.jp/law/322AC0000000026） | 见快照 | 2026-11-23 | `policy-sources/2026-11-23-jp-egov-school-education.xml`（sha256 `3d8ee77a18ba5208a8f6ef924a82d666649bb32f255add96dbe48c050c835c30`）；`policy-sources/2026-11-23-jp-mext-foreign-children-school.html`（sha256 `cfc25a1397ab74906e91ba57fe4b7261c9b25be49271908cf0780592840a4175`） | archived |
 | SRC-455 | GUIDANCE | 在留申請在线范围与支付 | https://www.moj.go.jp/isa/content/001351658.pdf；https://www.moj.go.jp/isa/11_00107.html | 见快照 | 2026-11-23；部分快照 2026-11-29 | `policy-sources/2026-01-05-jp-isa-online-scope.pdf`（sha256 `b5e5d38f577f0eec672e75454727c3fb3057187d4ea7b4a6af67cdac2416c1b1`）；`policy-sources/2026-11-29-jp-isa-online-fees.html`（sha256 `e0358eb4da71617ca63debf0a3c5b425fc7409630e63147bf1bde9390eca1e45`） | archived |
@@ -4899,6 +4903,42 @@ Details 列 C23（F2026C00596）。同日复取正文，SHA-256 与 SRC-209 快�
 - `details.change_history` 共四条：2024-04-04 “New section added.”；2024-10-08 “Updated to reflect Statement of Changes HC 217”；2025-07-22 “Changes made with reference to Statement of Changes HC 997.”；2025-11-11 “Updated to reflect Statement of Changes HC 1333”。即 2024-10-08 至 2025-07-21 之间本 Appendix 没有其他修改（统筹另逐份核对 HC 334、HC 733、HC 836，都没有改本 Appendix）。引用写 `change_history, 2024-10-08 (HC 217)` 这样的日期与编号。
 - HC 334（2024-11-26）的编号以 GOV.UK 出版页为准：标题为 “Statement of changes to the Immigration Rules: HC 334, 26 November 2024”（统筹核对，按 HC 344 拼出的出版页地址返回 404）；SRC-791 变更记录 2024-12-18 一条也作 “Statement of Changes HC 334”。其后各份 Statement 开篇列举此前 Statement 的段落误印为 “26 November 2024 (HC 344)”（SRC-817、SRC-716 可见，统筹核对 HC 733、HC 836 同样），不要据此改成 HC 344（任务 225 Gemini review225-1）。
 - 快照的 `updated_at`（2026-12-10T15:00:15+00:00）是内容项的技术更新时间，不在变更记录里，不表示本 Appendix 有改动。
+
+### SRC-861 BN(O) 审理指南（任务 285）
+
+- 快照共 59 页（`pdfinfo`），605,068 字节，PDF 创建于 2026-09-09。封面写 v15.0，p6 Publication 写 "published for Home Office staff on 8 October 2026"；各页页脚仍印 "8 April 2026"，以 p6 为准。`p<N>` 按 PDF 物理页序，与页脚印刷页码相同。
+- 每一版是一个新的 PDF 地址，旧地址的内容不变，每周核对看不出换版（`docs/versioning.md` §2.2）。
+- **合格期**（p54–p55 Qualifying period）：申请日满 18 岁的，须在英国连续 5 年持可以定居的路线（route to settlement）的许可，最近一次许可须是 BN(O)。p54 列出 Skilled Worker、Tier 2 (General)、Global Talent、Innovator、T2 Minister of Religion、T2 Sportsperson、Representative of an Overseas Business、Tier 1 各类、UK Ancestry 和 Appendix FM 各路线（伴侣、丧偶、家暴受害者、父母、成年受养亲属、私人生活），并写明不限于这些；清单外的，去 Immigration Rules 查是不是可以定居的路线。
+- **不计入**（p55）：Student（原 Tier 4）与 Youth Mobility Scheme 不是可以定居的路线；规则外许可（LOTR）不计入合格期，包括 2020-07-15 至 2021-07-19 在边境给 BN(O) 的那种。离境按 Appendix Continuous Residence（SRC-008）。
+- **英语与 Life in the UK**（p55）：口语与听力至少 B1；按 Appendix KOL UK。与 SRC-020 HK 60.1、61.1 一致。
+- **境外定罪**（p24）：在英国不算犯罪的行为、或境外刑罚明显更重的定罪，不自动成为拒绝理由。
+- 指南没有说以前作为别的路线受养人持有的许可怎么算（PD-069）。
+
+### SRC-862 书面问题 52172、52594、50352
+
+- `policy-sources/2026-12-17-written-question-52172.json` → <https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2026-12-11/52172?expandMember=true>
+- `policy-sources/2026-12-21-written-question-52594.json` → <https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2026-12-14/52594?expandMember=true>
+- `policy-sources/2026-12-15-written-question-50352.json` → <https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2026-12-07/50352?expandMember=true>
+- 三份都由 Home Office 回答。定位写法同 SRC-037：问题号 + 回答的非空段落序号，例如 `52172, Answer ¶1`。
+- **52172，Answer ¶1–2；52594，Answer ¶1**：目前预计（"current expectation"）2027 年 3 月修改 Immigration Rules，提前 12 个月通知，2028 年 3 月生效。生效后递交的定居申请都适用，现有和以后的 BN(O) 持签人一样；在那之前仍是 B1。没有给 2028 年 3 月的哪一天。
+- **50352，Answer ¶1–3**：同一说法；儿童、65 岁以上和因健康原因达不到的豁免保留；改动生效前递交的，仍可用达到 B1 的资格。
+- 这是预计，不是规则：SRC-020 HK 60.1 仍是 B1（PD-728）。
+
+### SRC-863 书面问题 45761、50506
+
+- `policy-sources/2026-11-26-written-question-45761.json` → <https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2026-11-23/45761?expandMember=true>
+- `policy-sources/2026-12-10-written-question-50506.json` → <https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2026-12-07/50506?expandMember=true>
+- **45761，Answer ¶1；50506，Answer ¶1**：BN(O) 持签人不在 Earned Settlement 框架内，不适用其中的贡献要求，包括收入和经济贡献；仍是在英国连续居留 5 年后可以申请定居。
+- **50506，Answer ¶2**：以后仍须满足对定居普遍适用的强化强制要求，包括新的犯罪记录要求和 B2 英语，除非有现有豁免或保障。
+
+### SRC-864 书面问题 41729、42557
+
+- `policy-sources/2026-11-18-written-question-41729.json` → <https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2026-11-10/41729?expandMember=true>
+- `policy-sources/2026-11-19-written-question-42557.json` → <https://questions-statements-api.parliament.uk/api/writtenquestions/questions/2026-11-11/42557?expandMember=true>
+- 两问都是针对获签时已经披露、已经审过的旧案。
+- **41729，Answer ¶1；42557，Answer ¶1–2**：BN(O) 持签人申请定居时适用新的犯罪记录要求。犯罪时已满 18 岁、在英国被定罪的，定居申请会被拒，包括监禁与非监禁刑、社区令、有条件警告、有条件或无条件释放、罚款；普通警告（simple caution）不算。
+- **41729，Answer ¶2；42557，Answer ¶3**：境外犯罪仍按现行的强制与酌情条款，但推定与 2019 年香港民主抗议有关的定罪不妨碍本来符合条件的人。
+- 没有给生效日期，也没有提未满 18 岁时的犯罪（PD-729）。
 
 ### SRC-790–791 英国 Skilled Worker 子女和 row E（任务 191）
 
