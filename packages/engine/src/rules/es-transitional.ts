@@ -10,7 +10,12 @@ import { continuousRun, episodeOn } from '../residence';
 import { defineRule, textFor } from '../rule';
 import type { ImmigrationEpisode, PersonTimeline } from '../types';
 import type { Lang } from '../rule';
-import { appliedBeforeAnswer } from './current-law/skilled-worker';
+import {
+  appliedBeforeAnswer,
+  appliedForBefore,
+  CERTIFICATE_START_MONTHS,
+  openGrants,
+} from './current-law/skilled-worker';
 import { gbp } from './es-contribution';
 import { esQualifyingResidence } from './es-residence';
 
@@ -82,11 +87,10 @@ function qualifyingPeriod(
 
 /**
  * SW 21.2(a): does the qualifying `period` include a grant applied for before
- * the cut-off? As CL-SW-FIVE-YEAR (review215-2 risk 4): a grant starting
- * before it was; a CoS assigned on or after it (SRC-004 SW 1.2(d)), or a
- * permission running up to the grant that itself started on or after it,
- * rules that out. `earliest` is the first grant in the period and
- * `missingCos` the first open grant without a CoS date.
+ * the cut-off? As CL-SW-FIVE-YEAR (review215-2 risk 4), from the dates of each
+ * grant. `earliest` is the first grant in the period, `late` whether it
+ * starts too late (SRC-004 SW 5.1(c)), and `missingCos` the first undecided
+ * grant without a CoS date.
  */
 function appliedBeforeCutoff(
   timeline: PersonTimeline,
@@ -94,40 +98,26 @@ function appliedBeforeCutoff(
   cutoff: string,
   date: string,
 ) {
-  const before = (e: ImmigrationEpisode) =>
-    episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom;
-  const applied = (e: ImmigrationEpisode) =>
-    e.validFrom < cutoff
-      ? true
-      : (e.sponsorshipCertificateDate !== undefined &&
-            e.sponsorshipCertificateDate >= cutoff) ||
-          (before(e) ?? '') >= cutoff
-        ? false
-        : undefined;
-  const results = period.map(applied);
+  const known = period.some((e) => appliedForBefore(timeline, e, cutoff));
+  const { undecided, late } = openGrants(timeline, period, cutoff);
   const earliest = period[0];
   const cos = earliest.sponsorshipCertificateDate;
   // Where the dates leave it open, the questionnaire's answer for the same
   // filing and the same grants (review221-5 problem).
   const answer =
-    !results.includes(true) && results.includes(undefined)
+    !known && undecided.length
       ? appliedBeforeAnswer(timeline, date, period)
       : undefined;
   return {
-    applied: results.includes(true)
-      ? true
-      : results.includes(undefined)
-        ? answer
-        : false,
+    applied: known || (undecided.length ? answer : false),
     answered: answer !== undefined,
     earliest,
     from,
     windowed,
     cos: cos !== undefined && cos >= cutoff ? cos : undefined,
-    previous: before(earliest),
-    missingCos: period.find(
-      (e, i) => results[i] === undefined && !e.sponsorshipCertificateDate,
-    ),
+    late: late.includes(earliest),
+    previous: episodeOn(timeline, addDays(earliest.validFrom, -1))?.validFrom,
+    missingCos: undecided.find((e) => !e.sponsorshipCertificateDate),
   };
 }
 
@@ -212,7 +202,13 @@ function periodFailure(
 /** SW 21.2(a): every grant in the period applied for from the cut-off. */
 function appliedFailure(
   L: Lang,
-  { earliest, cos, previous, answered }: ReturnType<typeof appliedBeforeCutoff>,
+  {
+    earliest,
+    cos,
+    late,
+    previous,
+    answered,
+  }: ReturnType<typeof appliedBeforeCutoff>,
   scope: string,
   cutoff: string,
   care: boolean,
@@ -231,13 +227,19 @@ function appliedFailure(
             `${scope}自 ${start} 起，其 CoS 于 ${cos} 签发，申请不可能早于截止点 ${cutoff}（SRC-004 SW 1.2(d)），${verdict}（SRC-814 SW 21.2(a)）。`,
             `${scope} starts on ${start} and its CoS was issued on ${cos}, so the application cannot predate the ${cutoff} cut-off (SRC-004 SW 1.2(d)); ${verdict} (SRC-814 SW 21.2(a)).`,
           )
-        : L(
-            `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
-            `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; ${verdict} (SRC-814 SW 21.2(a)).`,
-          ),
+        : late
+          ? L(
+              `${scope}自 ${start} 起，没有填 CoS（担保证书）签发日；CoS 上的开工日不得晚于申请后 ${CERTIFICATE_START_MONTHS} 个月（SRC-004 SW 5.1(c)），所以不算截止点 ${cutoff} 前申请的，${verdict}（SRC-814 SW 21.2(a)）。如果这段许可其实是截止点前申请、隔了很久才获批的，请补填它的 CoS 签发日。`,
+              `${scope} starts on ${start}, with no CoS (certificate of sponsorship) issue date given. The start date on a CoS is no more than ${CERTIFICATE_START_MONTHS} months after the application (SRC-004 SW 5.1(c)), so this permission is not treated as applied for before the ${cutoff} cut-off; ${verdict} (SRC-814 SW 21.2(a)). If it was in fact applied for before the cut-off and granted much later, add its CoS issue date.`,
+            )
+          : L(
+              `${scope}自 ${start} 起，紧接其前的许可自 ${previous} 起，都不早于截止点 ${cutoff}，申请不可能早于截止点，${verdict}（SRC-814 SW 21.2(a)）。`,
+              `${scope} starts on ${start}, and the permission held just before it started on ${previous}, both on or after the ${cutoff} cut-off, so the application cannot predate it; ${verdict} (SRC-814 SW 21.2(a)).`,
+            ),
     sources: [
       { srcId: 'SRC-001', locator: care ? 'p42' : 'p44' },
       ...(cos ? [{ srcId: 'SRC-004', locator: 'SW 1.2(d)' }] : []),
+      ...(late ? [{ srcId: 'SRC-004', locator: 'SW 5.1(c)' }] : []),
       HC791_SW_21_2,
     ],
   };

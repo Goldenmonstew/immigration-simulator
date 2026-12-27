@@ -10,7 +10,7 @@ import {
   skilledWorkerNationalPaySource,
   table3DirectPayOccupations,
 } from '@uk-immigration/policy-data';
-import { addDays, addYears, fullYears } from '../../dates';
+import { addDays, addMonths, addYears, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
   continuousRun,
@@ -1626,6 +1626,52 @@ const and3 = (...values: Maybe[]): Maybe =>
       : true;
 
 /**
+ * SW 21.2(a), as the dates of a grant settle it: was it applied for before
+ * `cutoff`? One that started before it was. A CoS assigned on or after it
+ * (SW 1.2(d)), or a previous permission running up to the grant that itself
+ * started on or after it, rules that out.
+ */
+export const appliedForBefore = (
+  timeline: PersonTimeline,
+  e: ImmigrationEpisode,
+  cutoff: IsoDate,
+): Maybe =>
+  e.validFrom < cutoff
+    ? true
+    : (e.sponsorshipCertificateDate !== undefined &&
+          e.sponsorshipCertificateDate >= cutoff) ||
+        (episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom ?? '') >=
+          cutoff
+      ? false
+      : undefined;
+
+/** SW 5.1(c): the most months from the application to the start of the job. */
+export const CERTIFICATE_START_MONTHS =
+  cl.values.skilledWorkerCertificateStartMonths.value;
+
+/**
+ * The grants among `grants` that `appliedForBefore` leaves open: those that
+ * start too long after `cutoff` for the job on their CoS (SW 5.1(c)) are
+ * `late` and not taken as applied for before it. A slow decision is still
+ * possible, which a CoS date before the cut-off shows.
+ */
+export function openGrants(
+  timeline: PersonTimeline,
+  grants: ImmigrationEpisode[],
+  cutoff: IsoDate,
+) {
+  const open = grants.filter(
+    (e) => appliedForBefore(timeline, e, cutoff) === undefined,
+  );
+  const late = open.filter(
+    (e) =>
+      !e.sponsorshipCertificateDate &&
+      e.validFrom >= addMonths(cutoff, CERTIFICATE_START_MONTHS),
+  );
+  return { undecided: open.filter((e) => !late.includes(e)), late };
+}
+
+/**
  * SW 23A.3 rows. B3 = the whole period in Table 3 jobs (SW 21.3); B3A = the
  * whole period in Table 3a jobs under the transitional arrangement
  * (SW 21.2(b)(ii)); BM = row B for a period mixing the two (PD-654).
@@ -1641,18 +1687,6 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
   const { timeline, simulationDate: date } = filing;
   const residence = skilledWorkerResidence(filing)!;
   const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
-  // A grant starting before the cut-off was applied for before it. A CoS
-  // assigned on or after it (SW 1.2(d)), or a previous permission running
-  // up to the grant that itself started on or after it, rules that out.
-  const applied = (e: ImmigrationEpisode): Maybe =>
-    e.validFrom < cutoff
-      ? true
-      : (e.sponsorshipCertificateDate !== undefined &&
-            e.sponsorshipCertificateDate >= cutoff) ||
-          (episodeOn(timeline, addDays(e.validFrom, -1))?.validFrom ?? '') >=
-            cutoff
-        ? false
-        : undefined;
   const answer = answersOn(timeline.skilledWorkerFiveYear, date)?.appliedBefore;
   const care = (soc: string) =>
     cl.values.skilledWorkerCareOccupations.value.includes(soc);
@@ -1712,17 +1746,25 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       const lapsed = grants.length
         ? undefined
         : { from, end: held.map(recordedEnd).sort().at(-1)! };
-      const fromDates: Maybe = grants.some((e) => applied(e) === true)
+      const { undecided, late } = openGrants(timeline, grants, cutoff);
+      const fromDates: Maybe = grants.some((e) =>
+        appliedForBefore(timeline, e, cutoff),
+      )
         ? true
-        : grants.some((e) => applied(e) === undefined)
+        : undecided.length
           ? undefined
           : false;
+      const start = fromDates === false && late[0]?.validFrom;
       return {
         period: found,
         fromDates,
         before: fromDates ?? answer,
         grants,
         lapsed,
+        late: start
+          ? { from, start, restarted: from === found.start && from > start }
+          : undefined,
+        missingCos: undecided.find((e) => !e.sponsorshipCertificateDate),
       };
     };
     const strict = period(false);
@@ -1748,6 +1790,8 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
       before: false,
       grants: [] as ImmigrationEpisode[],
       lapsed: undefined,
+      late: undefined,
+      missingCos: undefined,
     };
   };
   // SW 21.2(b)(i): the latest job a care worker, earlier ones care worker or
@@ -1814,6 +1858,13 @@ function fiveYearRows(filing: RuleContext, facts: SalaryFacts) {
     // Rows A and B3A ruled out because no recorded permission is left in the
     // period.
     lapsed: careRun.lapsed ?? table3aRun.lapsed,
+    // Or because the permission in it starts too late.
+    late:
+      rowA === false && rowB3a === false
+        ? (careRun.late ?? table3aRun.late)
+        : undefined,
+    // The first grant whose CoS date could settle the question.
+    missingCos: careRun.missingCos ?? table3aRun.missingCos,
     applicationUnknown:
       rowA !== true &&
       rowB3a !== true &&
@@ -2061,6 +2112,8 @@ export const clSwFiveYear = defineRule(
       afterCutoff,
       countedFrom,
       lapsed,
+      late,
+      missingCos,
     } = fiveYearRows(filing, facts);
     const results = rows.map((row) => fiveYearRow(row, filing, facts, L));
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
@@ -2082,6 +2135,16 @@ export const clSwFiveYear = defineRule(
             `For the projected application on ${date}: `,
           );
     const texts = results.map((r) => r.text);
+    const barred = lapsed
+      ? L(
+          `离境超过上限，合格期要从 ${lapsed.from} 重新起算；原许可到 ${lapsed.end} 已经到期，以后的许可都不是 ${cutoff} 前申请的`,
+          `absences over the limit restart the qualifying period on ${lapsed.from}. The original permission had expired by then, on ${lapsed.end}, and no later one is applied for before ${cutoff}`,
+        )
+      : late &&
+        L(
+          `${late.restarted ? `离境超过上限，合格期要从 ${late.from} 重新起算，其中` : '合格期内'} ${late.start} 起的许可没有填 CoS（担保证书）签发日；CoS 上的开工日不得晚于申请后 ${CERTIFICATE_START_MONTHS} 个月（SW 5.1(c)），所以不算 ${cutoff} 前申请的`,
+          `${late.restarted ? `absences over the limit restart the qualifying period on ${late.from}, and the permission in it from` : 'the permission in the qualifying period from'} ${late.start} has no CoS (certificate of sponsorship) issue date. The start date on a CoS is no more than ${CERTIFICATE_START_MONTHS} months after the application (SW 5.1(c)), so this permission is not treated as applied for before ${cutoff}`,
+        );
     return {
       status,
       explanation:
@@ -2092,10 +2155,16 @@ export const clSwFiveYear = defineRule(
               `职业或过渡资格未能确定，可能适用：${texts.join('；')}。`,
               `The occupation or transitional eligibility is unconfirmed. Possible rows: ${texts.join('; ')}.`,
             )) +
-        (lapsed
+        (barred
           ? L(
-              `不能凭过渡安排按 ${FIVE} 年申请的原因：离境超过上限，合格期要从 ${lapsed.from} 重新起算；原许可到 ${lapsed.end} 已经到期，以后的许可都不是 ${cutoff} 前申请的，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${rowsStatus === 'PASS' ? '' : `不符合上面所列条件的，须满 ${TEN} 年（SW 21.1(b)）。`}`,
-              ` Why the ${FIVE}-year transitional arrangement does not apply: absences over the limit restart the qualifying period on ${lapsed.from}. The original permission had expired by then, on ${lapsed.end}, and no later one is applied for before ${cutoff}, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${rowsStatus === 'PASS' ? '' : ` Unless the conditions above are met, ${TEN} years are needed (SW 21.1(b)).`}`,
+              `不能凭过渡安排按 ${FIVE} 年申请的原因：${barred}，而过渡安排（care worker 与 Table 3a 职业）要求合格期内有 ${cutoff} 前申请获批的许可（SW 21.2(a)）。${rowsStatus === 'PASS' ? '' : `不符合上面所列条件的，须满 ${TEN} 年（SW 21.1(b)）。`}`,
+              ` Why the ${FIVE}-year transitional arrangement does not apply: ${barred}, while the arrangement (care workers and Table 3a jobs) needs a permission in the period that was applied for before ${cutoff} (SW 21.2(a)).${rowsStatus === 'PASS' ? '' : ` Unless the conditions above are met, ${TEN} years are needed (SW 21.1(b)).`}`,
+            )
+          : '') +
+        (late
+          ? L(
+              `如果这段许可其实是 ${cutoff} 前申请、隔了很久才获批的，请补填它的 CoS 签发日。`,
+              ` If this permission was in fact applied for before ${cutoff} and granted much later, add its CoS issue date.`,
             )
           : '') +
         (mixedOpen
@@ -2111,10 +2180,11 @@ export const clSwFiveYear = defineRule(
             )
           : ''),
       ...(pending.length && { pendingDetails: pending }),
-      ...(countedFrom && {
+      ...((countedFrom || late) && {
         sources: [
           ...FIVE_YEAR_SOURCES,
-          { srcId: 'SRC-008', locator: 'CR 1.1' },
+          ...(countedFrom ? [{ srcId: 'SRC-008', locator: 'CR 1.1' }] : []),
+          ...(late ? [{ srcId: 'SRC-004', locator: 'SW 5.1(c)' }] : []),
         ],
       }),
       assumptions: [
@@ -2141,8 +2211,8 @@ export const clSwFiveYear = defineRule(
         ...(applicationUnknown
           ? [
               L(
-                `合格期内是否有许可是在 ${cutoff} 之前申请获批的，无法由许可起始日与 CoS 签发日确定（SW 21.2(a)）。`,
-                `Whether the period includes a grant applied for before ${cutoff} cannot be established from the permission start and CoS dates (SW 21.2(a)).`,
+                `合格期内是否有许可是在 ${cutoff} 之前申请获批的，无法由许可起始日与 CoS 签发日确定（SW 21.2(a)）。${missingCos ? `可补填 ${missingCos.validFrom} 起那段许可的 CoS 签发日：不早于 ${cutoff} 签发的，就不是那之前申请的（SW 1.2(d)）。` : ''}`,
+                `Whether the period includes a grant applied for before ${cutoff} cannot be established from the permission start and CoS dates (SW 21.2(a)).${missingCos ? ` You can add the CoS issue date for the permission from ${missingCos.validFrom}: if it was issued on or after ${cutoff}, the application was not made before then (SW 1.2(d)).` : ''}`,
               ),
             ]
           : []),
