@@ -318,20 +318,18 @@ export function draftReducer(state: Draft, action: Action): Draft {
     }
     case 'screening':
       return {
-        ...state,
-        completed: false,
+        // An answer about the person, as any other.
+        ...draftReducer(state, {
+          type: 'timeline',
+          patch:
+            action.key === 'breach' && action.answer === 'no'
+              ? { immigrationBreaches: [] }
+              : {},
+        }),
         [editingPrincipal ? 'principalScreening' : 'screening']: {
           ...(editingPrincipal ? state.principalScreening : state.screening),
           [action.key]: action.answer,
         },
-        ...(action.key === 'breach' &&
-          action.answer === 'no' && {
-            [editingPrincipal ? 'principal' : 'timeline']: {
-              ...(editingPrincipal ? state.principal : state.timeline),
-              immigrationBreaches: [],
-            },
-          }),
-        ...(editingPrincipal && { principalCompleted: false }),
       };
     case 'date': {
       const withIncomeWindow = (timeline: PersonTimeline) => {

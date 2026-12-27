@@ -1959,6 +1959,35 @@ describe('United Kingdom: a result date after the last permission', () => {
           }),
         ),
       ).toBeUndefined();
+      // So do the screening answers, but not one’s own.
+      const screened = draftReducer(
+        draftReducer(after, { type: 'principal-start' }),
+        { type: 'screening', key: 'debt', answer: 'yes' },
+      );
+      expect(settles(screened)).toBeUndefined();
+      expect(
+        law(
+          uk.run(
+            {
+              ...draftReducer(screened, {
+                type: 'principal-return',
+                completed: true,
+              }),
+              completed: true,
+            },
+            'en',
+          ),
+        ).earliestDate,
+      ).toBe('2033-07-04');
+      expect(
+        settles(
+          draftReducer(after, {
+            type: 'screening',
+            key: 'debt',
+            answer: 'yes',
+          }),
+        ),
+      ).toBe('2028-08-01');
       const link = (takenAsSettledOn: unknown) =>
         uk.decodeDraft({
           ...after,
