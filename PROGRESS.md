@@ -3457,3 +3457,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4480 | 登记英国 BN(O) 的四项新来源：审理指南 v15.0（SRC-861），议会书面答复三组：定居英语 B2 的预计时间（SRC-862）、五年年限与没有收入要求（SRC-863）、新的犯罪记录要求（SRC-864）。每份答复各有页面地址，网页按问题号打开对应的一份；指南换版每周核对看不出来，加进每月人工核对 | `docs/{SOURCES,versioning}.md`、`apps/web/lib/{sources,source-pages}.ts` |
+| 4481 | BN(O) 定居英语预计改为 B2（内政部预计 2027 年 3 月改规则、2028 年 3 月生效，现有持签人也适用；规则还没改，PD-728）。现行规则栏照旧按 B1 判断、状态不变；递交日在 2028 年 3 月及以后又没有 B2 或豁免的，结论框和英语一项写明预计时间与出处。Earned Settlement 栏对 BN(O) 改按预计时间：2028 年 3 月之前要 B1，4 月起要 B2，3 月当月只有 B1 的待确认，不再一律按 B2 判不满足。结果新增可选字段 `summary`，没有提醒时不带 | `packages/policy-data/src/parameters/{current-law,earned-settlement}-2026-11.ts`、`packages/engine/src/{aggregate,evaluate,types}.ts`、`packages/engine/src/rules/{es-requirements,es-residence}.ts`、`packages/engine/src/rules/current-law/english.ts`、`packages/engine/test/{uk-bno-285,short-circuit}.test.ts`、`docs/{contracts,pending-details,versioning}.md` |

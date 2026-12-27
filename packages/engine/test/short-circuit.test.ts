@@ -96,7 +96,7 @@ describe('short circuits', () => {
       ],
     });
     expect(r.shortCircuit?.reason).toBe('OUTSIDE_FRAMEWORK');
-    expect(r.shortCircuit?.message).toContain('B2 英语要求仍适用');
+    expect(r.shortCircuit?.message).toContain('预计 2028 年 3 月起要 B2');
     expect(r.byRuleSet['earned-settlement-2026-11']?.outcome).toBe(
       'REQUIRES_REGULATED_REVIEW',
     );

@@ -1107,3 +1107,14 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   - Table 3 职业 SW 24.3 只按 row D，不挂 PD-655，也不列三种读法。
 - 任务 227：最近一次许可未填 CoS 签发日、起始日在删除清单当日或之后、落到通用说明时，说明写明可能凭删除前签发的 CoS 按当时的清单获批，也可能按 HC 791 的 SW 11.1–11.2 获批，仅凭起始日不能确定；出处在各清单版本之外另加 SRC-814 APP SW9、APP SW14–SW15（只在说明文字里引）。
 - 任务 228：未填 CoS、起始日在删除清单当日或之后的许可，删除前读法只用 SRC-019（删除是版本边界，按 review221-3 问题 2 的规则，前一版本为 SRC-019；SRC-814 Implementation p5），不再一并比较 HC 217 版。状态、行与 PD 都不变（SRC-019 各条目的移除日都已过，HC 217 版的职业是其子集），任务 227 的说明只引 SRC-019 与 SRC-814 APP SW9、APP SW14–SW15。
+
+## 23. 英国 BN(O) 定居（任务 285）
+
+依据：审理指南 v15.0（SRC-861）与内政部 2026 年 11 月至 12 月的书面答复（SRC-862 至 864）。§12、§15 里与本节不同的，以本节为准。`evaluate`、`adaptUkResult` 的签名、`shortCircuit.reason` 与现行法律栏的 `earliestDate`、`decidedBy`、`checks[].id` 不变。
+
+- `SettlementAssessment.summary`（可选，只用于现行法律栏）：结论旁边要让人看到的话，每件事一句。经 `adaptUkResult` 落到 `CountryPathway.summary`，网页显示在结论框里；没有要说的就没有这个字段，该栏被短路时也不带。
+- **预计的 B2**（PD-728）：
+  - 两个月份是 Earned Settlement 参数 `hongKongBnoEnglishRulesChangeMonth`、`hongKongBnoEnglishB2FromMonth`（`YYYY-MM`，官方没有给到日）。
+  - 现行法律栏照 HK 60.1 按 B1 判断。递交日在该月及以后、没有 B2 也没有豁免的，`CL-ENGLISH` 的说明加提醒并引 SRC-862；结论依据别的路线（如 Long Residence）以外的情形，`summary` 写同一句（`bnoB2Reminder`）。
+  - Earned Settlement 栏的 `ES-ENGLISH-B2` 对 BN(O)：该月之前要 B1，之后要 B2；当月只有 B1 的为 `UNKNOWN`（PD-728）。该栏照旧因 `OUTSIDE_FRAMEWORK` 短路。
+  - 新来源只写在 BN(O) 的结果里。共用规则的 `meta.sources` 会出现在每个人的结果中，不加。

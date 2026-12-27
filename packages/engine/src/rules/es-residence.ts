@@ -88,6 +88,19 @@ export function esProtectionRouteOn(
   return route && groupsOf(route).includes('PROTECTION') ? route : undefined;
 }
 
+/** A month parameter, 'YYYY-MM', in the locale: 2028 年 3 月 / March 2028. */
+export function monthIn(L: Lang, month: string): string {
+  const [year, number] = month.split('-').map(Number);
+  return L(
+    `${year} 年 ${number} 月`,
+    new Intl.DateTimeFormat('en-GB', {
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${month}-01T00:00:00Z`)),
+  );
+}
+
 /** Applicability of strengthened requirements under SRC-001 p25–p26, p33–p34. */
 export function outsideFrameworkRequirementDetails(route: Route | undefined) {
   switch (route) {
@@ -115,6 +128,15 @@ export function outsideFrameworkRequirementsText(
     return L(
       '丧偶伴侣仍须满足适用的 suitability 与 character 要求。强化犯罪记录要求的适用细节与英语标准待定（PD-027、PD-051）。',
       'Bereaved partners still need to meet the applicable suitability and character requirements. How the strengthened criminality requirements apply and which English standard is required remain unsettled (PD-027, PD-051).',
+    );
+  }
+  if (route === 'HONG_KONG_BNO') {
+    const b1 = cl.values.hongKongBnoSettlementEnglish.value;
+    const b2 = es.values.settlementEnglishLevel.value;
+    const from = monthIn(L, es.values.hongKongBnoEnglishB2FromMonth.value);
+    return L(
+      `强化的犯罪记录要求也会适用。定居英语预计 ${from}起要 ${b2}，在那之前仍是 ${b1}（SRC-862）；现有豁免保留。`,
+      `The strengthened criminality requirements will also apply. Settlement English is expected to rise to ${b2} from ${from} and stays at ${b1} until then (SRC-862); existing exemptions are kept.`,
     );
   }
   return detail

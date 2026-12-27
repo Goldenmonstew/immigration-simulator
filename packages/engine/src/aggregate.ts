@@ -13,7 +13,11 @@ import {
 } from './residence';
 import { runRule, textFor } from './rule';
 import type { Lang } from './rule';
-import { settlementEnglish, settlementKol } from './rules/current-law/english';
+import {
+  bnoB2Reminder,
+  settlementEnglish,
+  settlementKol,
+} from './rules/current-law/english';
 import {
   esHighestTalent,
   historicalEventsAssumption,
@@ -1374,7 +1378,16 @@ function assessCurrentLaw(
         };
       })
     : selectedRules;
-  return toAssessment(decision, displayed, assumptions, L);
+  // CL-ENGLISH shows the Hong Kong BN(O) level unless another route decided.
+  const summary =
+    (hk || hkKind) &&
+    (decision.decidedBy?.some((id) => id.startsWith('CL-HKBNO-')) ?? true)
+      ? bnoB2Reminder(ctx, date ?? ctx.simulationDate)
+      : undefined;
+  return {
+    ...toAssessment(decision, displayed, assumptions, L),
+    ...(summary && { summary }),
+  };
 }
 
 /** Assesses `rules` the way rule sets of this `kind` are aggregated (contracts §13.2). */

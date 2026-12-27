@@ -215,6 +215,7 @@ export function evaluate(
       delete assessment.publicFundsReassessmentDate;
       delete assessment.shorterPathwaysNotUsed;
       delete assessment.decidedBy;
+      delete assessment.summary;
       assessment.outcome = 'REQUIRES_REGULATED_REVIEW';
     }
     byRuleSet[id] = assessment;

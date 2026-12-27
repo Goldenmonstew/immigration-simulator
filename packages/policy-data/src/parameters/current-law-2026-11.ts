@@ -468,12 +468,15 @@ export const currentLaw2026_11 = {
       sources: [{ srcId: 'SRC-020', locator: 'HK 62.1(b)' }],
     },
     // B1 whatever the application date: HC 1691 did not add B2 to this
-    // Appendix (it is not among those listed in EM 5.60).
+    // Appendix (it is not among those listed in EM 5.60). B2 is expected later
+    // but is not law yet (hongKongBnoEnglishB2FromMonth, Earned Settlement).
     hongKongBnoSettlementEnglish: {
       value: 'B1',
       sources: [
         { srcId: 'SRC-020', locator: 'HK 60.1' },
         { srcId: 'SRC-007', locator: 'EM 5.60' },
+        { srcId: 'SRC-861', locator: 'p55' },
+        { srcId: 'SRC-862', locator: '50352, Answer ¶3' },
       ],
     },
 

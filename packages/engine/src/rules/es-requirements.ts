@@ -1,5 +1,6 @@
 import {
   breachTypeNames,
+  currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
 } from '@uk-immigration/policy-data';
 import { fullYears } from '../dates';
@@ -9,6 +10,7 @@ import {
   esProtectionRouteOn,
   esRouteOn,
   legacyUkrsArrival,
+  monthIn,
   outsideFrameworkRequirementDetails,
   outsideFrameworkRequirementsText,
   ukrsRefugeeOn,
@@ -218,6 +220,75 @@ export const esDebt = defineRule(
   },
 );
 
+/**
+ * Hong Kong BN(O) keeps B1 until the month from which the Home Office expects
+ * B2. Which day of that month is not known, so B1 alone is open in it (PD-728).
+ */
+function bnoEnglish(level: CefrLevel | undefined, date: IsoDate, L: Lang) {
+  const b1 = cl.values.hongKongBnoSettlementEnglish.value;
+  const b2 = es.values.settlementEnglishLevel.value;
+  const fromMonth = es.values.hongKongBnoEnglishB2FromMonth.value;
+  const month = date.slice(0, fromMonth.length);
+  const required = month < fromMonth ? b1 : b2;
+  const from = monthIn(L, fromMonth);
+  const change = monthIn(L, es.values.hongKongBnoEnglishRulesChangeMonth.value);
+  const expected = L(
+    `内政部预计 ${change}修改规则，${from}起递交的 BN(O) 定居申请要 ${b2}，在那之前仍是 ${b1}（SRC-862）。`,
+    ` The Home Office expects to change the rules in ${change}, so that BN(O) settlement applications from ${from} need ${b2}; until then ${b1} applies (SRC-862).`,
+  );
+  const sources = [
+    { srcId: 'SRC-862', locator: '52172, Answer ¶1–2' },
+    { srcId: 'SRC-862', locator: '50352, Answer ¶1–3' },
+    { srcId: 'SRC-863', locator: '50506, Answer ¶2' },
+    { srcId: 'SRC-020', locator: 'HK 60.1' },
+  ];
+  if (!level) {
+    return {
+      status: 'UNKNOWN' as const,
+      explanation:
+        L(
+          `未填写英语水平；按 ${date} 递交，要 CEFR ${required}。`,
+          `English level not provided; an application on ${date} needs CEFR ${required}.`,
+        ) + expected,
+      sources,
+    };
+  }
+  if (month === fromMonth && meetsCefr(level, b1) && !meetsCefr(level, b2)) {
+    return {
+      status: 'UNKNOWN' as const,
+      explanation: [
+        L(`英语 ${level}。`, `English at ${level}.`),
+        expected,
+        L(
+          `没有说是当月的哪一天，所以 ${date} 递交时 ${b1} 够不够还不能确定（PD-728）。`,
+          ` The day in that month has not been given, so whether ${b1} is enough on ${date} cannot be settled yet (PD-728).`,
+        ),
+      ].join(''),
+      sources,
+      pendingDetails: ['PD-728'],
+    };
+  }
+  return meetsCefr(level, required)
+    ? {
+        status: 'PASS' as const,
+        explanation:
+          L(
+            `英语 ${level}，达到 ${date} 递交时的 ${required}。`,
+            `English at ${level}, which meets the ${required} for an application on ${date}.`,
+          ) + expected,
+        sources,
+      }
+    : {
+        status: 'FAIL' as const,
+        explanation:
+          L(
+            `英语 ${level}，低于 ${date} 递交时的 ${required}。`,
+            `English at ${level}, below the ${required} for an application on ${date}.`,
+          ) + expected,
+        sources,
+      };
+}
+
 export const esEnglishB2 = defineRule(
   {
     id: 'ES-ENGLISH-B2',
@@ -225,7 +296,14 @@ export const esEnglishB2 = defineRule(
     title: `定居英语要求（${es.values.settlementEnglishLevel.value}；UKRS 难民 ${es.values.ukrsEnglishLevel.value}）`,
     titleEn: `English for settlement (${es.values.settlementEnglishLevel.value}; ${es.values.ukrsEnglishLevel.value} for UK Resettlement Scheme refugees)`,
     sources: [{ srcId: 'SRC-001', locator: 'p21' }],
-    pendingDetails: ['PD-019', 'PD-027', 'PD-028', 'PD-045', 'PD-051'],
+    pendingDetails: [
+      'PD-019',
+      'PD-027',
+      'PD-028',
+      'PD-045',
+      'PD-051',
+      'PD-728',
+    ],
   },
   ({ timeline, simulationDate, locale }) => {
     const L = textFor({ locale });
@@ -279,6 +357,8 @@ export const esEnglishB2 = defineRule(
     const route = esRouteOn(timeline, simulationDate);
     const detail = outsideFrameworkRequirementDetails(route);
     const english = timeline.english;
+    if (route === 'HONG_KONG_BNO' && !(english && 'exempt' in english))
+      return bnoEnglish(english?.cefrLevel, simulationDate, L);
     const schemeMissing =
       route === 'SAFE_AND_LEGAL' &&
       !episodeOn(timeline, simulationDate)?.resettlementScheme;
