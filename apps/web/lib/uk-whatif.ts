@@ -11,6 +11,7 @@ import {
   earnedSettlement2026_11,
 } from '@uk-immigration/policy-data';
 import {
+  type Action,
   type Draft,
   draftReducer,
   neededAssumptions,
@@ -65,6 +66,8 @@ export interface WhatIf {
    * one given here. Unset, the questionnaire had no reason to ask.
    */
   refused?: 'no' | 'yes' | 'unknown';
+  /** The answers to the other questions the date asks, each with that date. */
+  answers?: { date: string; action: Action }[];
 }
 
 /**
@@ -264,7 +267,7 @@ export function applyWhatIf(
   const years = visibleIncomeYears(dated)
     .slice(0, whatIf.incomeYears)
     .map((row) => row.taxYear);
-  const next: Draft = {
+  const changed: Draft = {
     ...dated,
     timeline: {
       ...dated.timeline,
@@ -283,9 +286,24 @@ export function applyWhatIf(
         ...(whatIf.trip && validTrip(whatIf.trip) ? [whatIf.trip] : []),
       ],
     },
+  };
+  // Those for a five-year filing are kept by its own date, whichever date is
+  // compared; the others hold one date at a time.
+  const answered = (whatIf.answers ?? [])
+    .filter(
+      ({ date, action }) =>
+        date === whatIf.simulationDate ||
+        (action.type === 'timeline' && 'skilledWorkerFiveYear' in action.patch),
+    )
+    .reduce((draft, { action }) => draftReducer(draft, action), changed);
+  const next: Draft = {
+    ...answered,
     ...(principalSettles &&
-      dated.principal && {
-        principal: { ...dated.principal, takenAsSettledOn: principalSettles },
+      answered.principal && {
+        principal: {
+          ...answered.principal,
+          takenAsSettledOn: principalSettles,
+        },
       }),
   };
   const asked = refusalAskedOf(next, whatIf);

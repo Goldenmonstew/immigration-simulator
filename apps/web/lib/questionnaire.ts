@@ -149,7 +149,7 @@ export function createDraft(): Draft {
   };
 }
 
-type Action =
+export type Action =
   | { type: 'restore'; draft: Draft }
   | { type: 'step'; step: number }
   | { type: 'timeline'; patch: Partial<PersonTimeline>; principal?: boolean }

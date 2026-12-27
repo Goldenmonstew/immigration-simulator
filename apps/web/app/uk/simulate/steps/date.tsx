@@ -7,6 +7,7 @@ import {
 } from '../../../../lib/questionnaire';
 import site from '../../../site.module.css';
 import type { FormKit } from '../form-kit';
+import type { QuestionKit } from '../question-kit';
 import { FamilyMaintenanceFields } from './family-maintenance';
 import {
   SkilledWorkerChildBirthFields,
@@ -14,8 +15,18 @@ import {
   SkilledWorkerRowEFields,
 } from './skilled-worker-settlement';
 
-export function DateStep({ form }: { form: FormKit }) {
-  const { t, p, draft, dispatch, active, goTo, dateField } = form;
+/**
+ * The questions answered for the simulation date, asked again for another one.
+ * A comparison (`compared`) shows them under the date it moves to.
+ */
+export function DatedFields({
+  form,
+  compared,
+}: {
+  form: QuestionKit;
+  compared?: boolean;
+}) {
+  const { draft, active } = form;
   const maintenancePrincipal = familyMaintenancePrincipal(draft);
   const principal =
     needsPrincipal(draft) && draft.principalScreening?.criminality !== 'yes'
@@ -23,13 +34,6 @@ export function DateStep({ form }: { form: FormKit }) {
       : undefined;
   return (
     <>
-      <p>{t('date.hint')}</p>
-      {dateField(
-        'simulationDate',
-        t('date.label'),
-        draft.simulationDate,
-        (date) => dispatch({ type: 'date', date }),
-      )}
       <FamilyMaintenanceFields form={form} review />
       {maintenancePrincipal && (
         <FamilyMaintenanceFields
@@ -45,6 +49,7 @@ export function DateStep({ form }: { form: FormKit }) {
           form={form}
           episode={episode}
           index={index}
+          compared={compared}
         />
       ))}
       {principal?.episodes.map((episode, index) => (
@@ -54,12 +59,33 @@ export function DateStep({ form }: { form: FormKit }) {
           episode={episode}
           index={index}
           principal={principal}
+          compared={compared}
         />
       ))}
-      <SkilledWorkerFiveYearFields form={form} />
+      <SkilledWorkerFiveYearFields form={form} compared={compared} />
       {principal && (
-        <SkilledWorkerFiveYearFields form={form} principal={principal} />
+        <SkilledWorkerFiveYearFields
+          form={form}
+          principal={principal}
+          compared={compared}
+        />
       )}
+    </>
+  );
+}
+
+export function DateStep({ form }: { form: FormKit }) {
+  const { t, p, draft, dispatch, active, goTo, dateField } = form;
+  return (
+    <>
+      <p>{t('date.hint')}</p>
+      {dateField(
+        'simulationDate',
+        t('date.label'),
+        draft.simulationDate,
+        (date) => dispatch({ type: 'date', date }),
+      )}
+      <DatedFields form={form} />
       <p>
         {t('date.incomeWindow')}
         {p.colon}

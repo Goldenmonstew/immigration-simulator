@@ -64,6 +64,8 @@ export const en: Record<keyof typeof zhCN, string> = {
     'With the answers above, the filing date checked moves to {date}. Confirm these details for that date, or leave them unknown if you cannot confirm them yet.',
   'swFiveYear.careEarningsHint':
     'Count earnings as in SW 23A.5–23A.7. Unpaid absence or reduced pay in those {months} months for a reason in Part Suitability SUI 36.1, such as maternity or sick leave, adjusts the period under those paragraphs.',
+  'swFiveYear.premise':
+    'A {five}-year date on the result page depends on these being confirmed. Until you answer, the {five}-year route has no outcome.',
   'swRowE.principal': 'Principal applicant’s settlement salary',
   'swRowE.retainedApplication':
     'Was this permission granted on a Tier 2 (General) application made before the route closed?',

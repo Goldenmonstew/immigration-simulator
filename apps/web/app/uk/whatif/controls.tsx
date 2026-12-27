@@ -27,6 +27,8 @@ import {
   tripDays,
   validTrip,
 } from '../../../lib/uk-whatif';
+import { useQuestionKit } from '../simulate/question-kit';
+import { DatedFields } from '../simulate/steps/date';
 import site from '../../site.module.css';
 import styles from './whatif.module.css';
 
@@ -48,6 +50,17 @@ export function UkWhatIfControls({
   const { t, locale } = useTranslation();
   const p = punct(locale);
   const { simulationDate: dateError, earnings: incomeError } = errors;
+  const form = useQuestionKit(
+    afterDraft,
+    (action) =>
+      update({
+        answers: [
+          ...(whatIf.answers ?? []),
+          { date: whatIf.simulationDate, action },
+        ],
+      }),
+    errors,
+  );
   const asked = refusalAskedOf(afterDraft, whatIf);
   const assumed =
     asked && afterDraft[asked]!.skilledWorkerFiveYear?.refusedAssumed;
@@ -99,6 +112,7 @@ export function UkWhatIfControls({
           )}
         </div>
       )}
+      <DatedFields form={form} compared />
       <fieldset className={styles.income}>
         <legend>{t('whatif.income')}</legend>
         <label className={styles.checkbox}>
@@ -336,8 +350,14 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
     needsPrincipal(draft) ? 'whatif.renewedPrincipal' : undefined,
   validate(afterDraft, controls) {
     const errors: Errors = {};
-    const dateError = validateStep({ ...afterDraft, step: 8 }).simulationDate;
+    const { simulationDate: dateError, ...dated } = validateStep({
+      ...afterDraft,
+      step: 8,
+    });
     if (dateError) errors.simulationDate = dateError;
+    // As in the questionnaire, once they are answered for this date.
+    if (controls.answers?.some(({ date }) => date === controls.simulationDate))
+      Object.assign(errors, dated);
     if (
       controls.incomeEnabled &&
       (controls.earnings === undefined ||
