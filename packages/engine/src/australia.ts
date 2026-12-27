@@ -1241,6 +1241,8 @@ export function evaluateAustraliaTimeline(
 
   return {
     result: { policyAsOf: au.asOf, pathways },
+    /** The date on the last 457 or 482, when it is taken as renewed. */
+    renewedAfter: expiry,
     /**
      * `entered`: a lodgement day that was entered assumes no renewal. Unknown
      * after a cancellation (`cancelled`) that may be of the permanent visa

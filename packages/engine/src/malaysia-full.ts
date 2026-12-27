@@ -4,6 +4,7 @@ import {
   assessChildRegistration,
   assessNaturalisation,
   assessWifeRegistration,
+  passToRenew,
 } from './malaysia-full-citizenship';
 import {
   assessDeRantau,
@@ -27,6 +28,7 @@ import {
   type MyPathway,
   type MyPathwayId,
 } from './malaysia-full-shared';
+import { renewedCards } from './pilot';
 
 export type {
   MyFamilyTie,
@@ -68,6 +70,7 @@ export const MY_FULL_PATHWAYS = Object.keys(myAssessors) as MyPathwayId[];
 export function evaluateMalaysiaFull(req: MyFullRequest): CountryResult {
   const ctx = context(req);
   const ids = req.pathways ?? MY_FULL_PATHWAYS;
+  const pass = passToRenew(ctx);
   return {
     policyAsOf: malaysiaFull2026_11.asOf,
     columns: [
@@ -79,5 +82,6 @@ export function evaluateMalaysiaFull(req: MyFullRequest): CountryResult {
         ),
       },
     ],
+    ...renewedCards([pass && { to: pass.to }]),
   };
 }

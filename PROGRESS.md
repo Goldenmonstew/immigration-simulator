@@ -3451,3 +3451,9 @@
 | 4441 | 葡萄牙黄金签证过了续期期限的按期限那天看停留；到结束都住不满的一期，说明先写以续期获准为前提；任务 280 报告补这几条的核对 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal.test.ts`、`docs/{pending-details.md,tasks/reports/280-state-machine-pt.md}` |
 | 4442 | 葡萄牙政策变更记录补一条：2026-12-22 居留年限证明只能网上申请（SRC-858，日期放进参数 `timeCertificateOnlineFrom`）；登记 gov.pt 入籍页（SRC-859），挂到 2026-05-19 新国籍法施行一条。App 的政策动态要用 | `packages/policy-data/src/parameters/portugal-2026-11.ts`、`apps/web/lib/{portugal-policy,sources}.ts`、`apps/web/i18n/countries/portugal-module.ts`、`apps/web/test/portugal.test.tsx`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/{SOURCES,versioning}.md` |
 | 4443 | 葡萄牙三份官方网页归档到私有快照库并登记（SRC-857、858、859）；858、859 每周核对看不了，标 `dynamic` | `docs/SOURCES.md`、`docs/tasks/reports/280-state-machine-pt.md` |
+
+## 2026-12-27 任务 283
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4460 | 评估结果加可选字段 `renewedCards`：推算日期时当作按时续期的最后一张证件，给出它的到期日；葡萄牙黄金签证以后有一期停留住不满的，另给当作续到哪一天（`until`）。葡萄牙、西班牙、希腊、德国、爱尔兰、马来西亚、澳大利亚由引擎按原有的同一判断给出（`cardToRenew`、`withRenewal`、澳大利亚的 457 与 482），没有这样的证件就没有这个字段；澳大利亚的香港类别与配偶路径按填写的到期日看，只评估它们时也没有。检查项、状态、日期和说明都不变 | `packages/engine/src/{pilot,country-result,index,portugal,portugal-full,spain-full,greece-full,germany,germany-full,ireland,malaysia-full,malaysia-full-citizenship,australia,australia-full}.ts`、`packages/engine/src/ireland-full/{index,ltr}.ts`、`packages/engine/test/renewal.test.ts` |

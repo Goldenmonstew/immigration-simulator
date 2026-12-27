@@ -219,7 +219,10 @@ const FIXED_TERM: IePermissionKind[] = [
 ];
 
 /** The permissions with the last one renewed when it ends. */
-const withPermissionRenewal = (permissions: IePermission[], on: IsoDate) =>
+export const withPermissionRenewal = (
+  permissions: IePermission[],
+  on: IsoDate,
+) =>
   withRenewal(permissions, on, ({ kind }) =>
     NOT_PERMISSIONS.includes(kind) ? undefined : !FIXED_TERM.includes(kind),
   );

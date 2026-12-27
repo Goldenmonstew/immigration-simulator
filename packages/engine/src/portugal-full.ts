@@ -1,6 +1,7 @@
 import { portugalFull2026_11 } from '@uk-immigration/policy-data/portugal';
 import type { CountryCheck } from './country-result';
 import { addYears } from './dates';
+import { renewedCards } from './pilot';
 import { evaluatePortugal, ptGoldenVisaToRenew } from './portugal';
 import type { PtPathway, PtPermit, PtRequest } from './portugal';
 import {
@@ -43,33 +44,34 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
   const late = ptRenewedLate(request);
   const processed = request.renewal?.processedBetweenCards;
   /** The time results, with a card whose renewal is still being decided. */
-  const timePathways = (req: PtRequest, card?: PtPermit) => {
+  const timeResult = (req: PtRequest, card?: PtPermit) => {
     const renewing = [...(card ? [card] : []), ...(processed ? late : [])];
-    const { pathways } = evaluatePortugal(req, renewing);
-    if (processed !== undefined || !late.length) return pathways;
+    const time = evaluatePortugal(req, renewing);
+    if (processed !== undefined || !late.length) return time;
     // Without an answer, the question comes up only where it matters.
     const asked = evaluatePortugal(req, renewing, late).pathways;
-    return pathways.map((path, i) =>
-      path.status === asked[i].status &&
-      path.possibleDate === asked[i].possibleDate
-        ? path
-        : asked[i],
-    );
+    return {
+      ...time,
+      pathways: time.pathways.map((path, i) =>
+        path.status === asked[i].status &&
+        path.possibleDate === asked[i].possibleDate
+          ? path
+          : asked[i],
+      ),
+    };
   };
   const renewal = ptLapsedCard(request) && cardUnderRenewal(request);
-  const [asOfNow, permanent, longTerm, investment] = timePathways(
-    timed,
-    renewal?.card,
-  );
+  const { pathways, renewedCard } = timeResult(timed, renewal?.card);
+  const [asOfNow, permanent, longTerm, investment] = pathways;
   // An application already filed is judged on its filing day, so a renewal
   // filed later does not help it.
   const nationality =
     renewal && pending && pending < renewal.since
-      ? timePathways(timed)[0]
+      ? timeResult(timed).pathways[0]
       : asOfNow;
   const term = request.longTerm;
   const longTermTime = term?.acceptedWorkPostings?.length
-    ? timePathways(
+    ? timeResult(
         {
           ...request,
           trips: request.trips.filter(
@@ -82,7 +84,7 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
           ),
         },
         renewal?.card,
-      )[2]
+      ).pathways[2]
     : longTerm;
   const permanentPath = permanentResidence(ctx, permanent);
   const investmentPath = investmentResidence(ctx, investment, permanentPath);
@@ -124,6 +126,7 @@ export function evaluatePortugalFull(request: PtFullRequest): PtFullResult {
         ],
       },
     ],
+    ...renewedCards([renewedCard]),
   };
 }
 
