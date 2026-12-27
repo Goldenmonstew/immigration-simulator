@@ -702,3 +702,85 @@ describe('the route that English and Life in the UK already allow (contracts §2
     }
   });
 });
+
+describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23)', () => {
+  const a2 = { english: { cefrLevel: 'A2' as const } };
+
+  test('English short on the BN(O) date, 65 later: BN(O) from that birthday', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('GLOBAL_TALENT', '2025-04-07', '2026-05-03'),
+          ep('HONG_KONG_BNO', '2026-05-04'),
+        ],
+        { ...a2, dateOfBirth: '1965-10-24' },
+      ),
+    });
+    expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2030-10-24' });
+    expect(law.decidedBy).toContain('CL-HKBNO-RESIDENCE-5Y');
+    expect(law.rule('CL-ENGLISH')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('已满 65 岁，豁免英语要求'),
+    });
+    expect(law.summary).toBe(
+      '达到 B1 的话，按 BN(O)（5 年）2030-03-10 就可以递交。2030-10-24 时你已满 65 岁，免英语和 Life in the UK（EL 1.1(a)、KOL 1.1(a)），所以这里按 BN(O)（5 年）这一天算。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样（SRC-862）；规则还没有改，这里按现行的 B1 判断。',
+    );
+  });
+
+  test('the later of the two dates: five years complete only after the birthday need no wait', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person([ep('HONG_KONG_BNO', '2025-06-01')], {
+        ...a2,
+        dateOfBirth: '1964-08-04',
+      }),
+    });
+    expect(law.earliestDate).toBe('2030-05-04');
+    expect(law).not.toHaveProperty('summary');
+  });
+
+  test('an adult dependant relative can wait too, and a 29 February birthday counts from 1 March', () => {
+    const { law } = assess('2026-12-27', {
+      timeline: person(
+        [
+          ep('HONG_KONG_BNO', '2022-03-25', '2032-12-31', {
+            role: 'DEPENDANT',
+            dependantOf: 'RELATIVE',
+          }),
+        ],
+        { ...a2, dateOfBirth: '1964-02-29' },
+      ),
+      principal: person([ep('HONG_KONG_BNO', '2022-03-25')]),
+    });
+    expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2029-03-01' });
+    expect(law.decidedBy).toContain('CL-HKBNO-DEPENDANT');
+  });
+
+  test('someone far from 65 gets no date decades away', () => {
+    const at = (dateOfBirth: string) =>
+      assess('2026-12-27', {
+        timeline: person([ep('HONG_KONG_BNO', '2022-03-25')], {
+          ...a2,
+          dateOfBirth,
+        }),
+      }).law.earliestDate;
+    expect(at('1985-08-04')).toBeUndefined();
+    expect(at('1971-12-28')).toBeUndefined();
+    expect(at('1971-12-27')).toBe('2036-12-27');
+  });
+
+  test('only routes that need a lower level are named after the first', () => {
+    const summary = (bno: string) =>
+      assess('2026-12-27', {
+        timeline: person(
+          [ep('STUDENT', '2017-06-01', bno), ep('HONG_KONG_BNO', bno)],
+          { ...a2, dateOfBirth: '1964-08-04' },
+        ),
+      }).law.summary;
+    expect(summary('2022-06-01')).toMatch(
+      /^达到 B1 的话，按 BN\(O\)（5 年）2027-05-04 就可以递交。/,
+    );
+    expect(summary('2023-01-01')).toMatch(
+      /^达到 B2 的话，按长居（10 年）2027-05-04 就可以递交；达到 B1 的话，按 BN\(O\)（5 年）2027-12-04 就可以递交。/,
+    );
+  });
+});

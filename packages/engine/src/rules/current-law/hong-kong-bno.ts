@@ -304,6 +304,7 @@ export const clHkbnoResidence5Y = defineRule(
 /** HK 57.1–57.3, HK 59.1: a child under 18 or an adult dependant relative. */
 export function hongKongBnoDependantPathway(
   ctx: RuleContext,
+  notBefore?: IsoDate,
 ): DependantPathway | undefined {
   const { timeline, simulationDate, principal } = ctx;
   const kind = hongKongBnoDependant(timeline, simulationDate);
@@ -359,7 +360,7 @@ export function hongKongBnoDependantPathway(
         },
       };
     }
-    const own = hongKongBnoResidence(ctx)!;
+    const own = hongKongBnoResidence(ctx, notBefore)!;
     if (!own.applicationDate) {
       return {
         years,
@@ -399,15 +400,15 @@ export function hongKongBnoDependantPathway(
     };
   }
   const joint = jointApplication(
-    due,
-    (notBefore) =>
+    notBefore && notBefore > due ? notBefore : due,
+    (from) =>
       kind === 'RELATIVE'
-        ? hongKongBnoResidence(ctx, notBefore)
-        : childFiling(timeline, notBefore, 'HONG_KONG_BNO'),
-    (notBefore) =>
+        ? hongKongBnoResidence(ctx, from)
+        : childFiling(timeline, from, 'HONG_KONG_BNO'),
+    (from) =>
       hongKongBnoResidence(
         { timeline: principal.timeline, simulationDate },
-        notBefore,
+        from,
       ),
   );
   if (

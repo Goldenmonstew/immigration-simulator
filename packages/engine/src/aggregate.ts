@@ -18,10 +18,12 @@ import {
   ageExempt,
   bnoB2Reminder,
   englishNeeded,
+  exemptAgeFrom,
   settlementEnglish,
   settlementKol,
 } from './rules/current-law/english';
 import {
+  CEFR_ORDER,
   esHighestTalent,
   historicalEventsAssumption,
 } from './rules/es-requirements';
@@ -776,36 +778,45 @@ const lacksLanguage = ({ language }: Pick<FilingRoute, 'language'>) =>
 
 /**
  * One or two short sentences on another route that compares better on English
- * or Life in the UK (contracts §23), and that route if applying under it is
- * open. `others` have no other failed requirement and come in order of date.
+ * or Life in the UK (contracts §23), and the routes they are about. `others`
+ * have no other failed requirement and come in order of date.
  */
 function otherRouteNote(
   { timeline, simulationDate, locale }: RuleContext,
   selected: FilingRoute,
   others: FilingRoute[],
   onBno: boolean,
-): { text: string; route?: FilingRoute } | undefined {
+): { text: string; routes: FilingRoute[] } | undefined {
   const L = textFor({ locale });
+  const under = ({ name }: FilingRoute) =>
+    /^\w/.test(name) ? `按 ${name}` : `按${name}`;
   // Earlier routes that gave way to the selected one.
   const earlier =
     onBno && !lacksLanguage(selected)
       ? others.filter((r) => r.day < selected.day && lacksLanguage(r))
       : [];
   if (earlier.length) {
-    const options = earlier.map((r) => {
+    const rank = (r: FilingRoute) => CEFR_ORDER.indexOf(r.level()!);
+    // A later route is worth naming only if it needs a lower level.
+    const useful = earlier
+      .sort((a, b) =>
+        a.day === b.day ? rank(a) - rank(b) : a.day < b.day ? -1 : 1,
+      )
+      .filter((r, i) => earlier.slice(0, i).every((o) => rank(r) < rank(o)));
+    const options = useful.map((r) => {
       const now = r.day === simulationDate;
       const test = r.language.some(
         (l) => l.id === 'CL-KOL' && l.status !== 'PASS',
       );
       return L(
-        `达到 ${r.level()}${test ? ' 并通过 Life in the UK' : ''} 的话，按${r.name}${now ? '现在' : `${r.day} `}就可以递交`,
+        `达到 ${r.level()}${test ? ' 并通过 Life in the UK' : ''} 的话，${under(r)}${now ? '现在' : `${r.day} `}就可以递交`,
         `with ${r.level()} English${test ? ' and the Life in the UK test' : ''} you could apply under ${r.name} ${now ? 'now' : `from ${r.day}`}`,
       );
     });
     const age = cl.values.settlementExemptionAge.value;
     const why = ageExempt(timeline, selected.day)
       ? L(
-          `${selected.day} 时你已满 ${age} 岁，免英语和 Life in the UK（EL 1.1(a)、KOL 1.1(a)），所以这里按${selected.name}这一天算。`,
+          `${selected.day} 时你已满 ${age} 岁，免英语和 Life in the UK（EL 1.1(a)、KOL 1.1(a)），所以这里${under(selected)}这一天算。`,
           `You will be ${age} by ${selected.day} and exempt from English and Life in the UK (EL 1.1(a), KOL 1.1(a)), so this result uses ${selected.name} on that day.`,
         )
       : L(
@@ -814,6 +825,7 @@ function otherRouteNote(
         );
     const listed = options.join(L('；', '; '));
     return {
+      routes: useful,
       text: `${listed[0].toUpperCase()}${listed.slice(1)}${L('。', '. ')}${why}`,
     };
   }
@@ -859,9 +871,9 @@ function otherRouteNote(
         )
       : '';
     return {
-      route: met,
+      routes: [met],
       text: L(
-        `按${selected.name}，${lacking}。另有一条路线：${met.name}，${met.day} 起可以递交，${why}${confirm}。`,
+        `${under(selected)}，${lacking}。另有一条路线：${met.name}，${met.day} 起可以递交，${why}${confirm}。`,
         `Under ${selected.name}, ${lacking}. You could instead apply under ${met.name} from ${met.day}: ${why}${confirm}.`,
       ),
     };
@@ -874,7 +886,7 @@ function otherRouteNote(
       : undefined;
   return (
     easier && {
-      route: easier,
+      routes: [easier],
       text: L(
         `英语还没有填：${selected.name}要 ${selected.level()}；${easier.name}只要 ${easier.level()}，${easier.day} 起可以递交。`,
         `English is not filled in: ${selected.name} needs ${selected.level()}; ${easier.name} needs only ${easier.level()}, with applications from ${easier.day}.`,
@@ -971,6 +983,32 @@ function assessCurrentLaw(
       ? adultChildResidence(ctx)
       : undefined;
   const hkOwn = afterMajority ?? hongKongBnoResidence(ctx);
+  // Someone known to fall short on English or Life in the UK on their Hong
+  // Kong BN(O) date can wait for the exemption at 65 (EL 1.1(a), KOL 1.1(a)).
+  // It can be decades away, so look no further ahead than a Long Residence
+  // projection can: its full period from today (contracts §23).
+  const hkDate = (
+    hkKind === 'RELATIVE'
+      ? hkDependant
+      : hk || hkKind === 'OWN'
+        ? hkOwn
+        : undefined
+  )?.applicationDate;
+  const exemptFrom = exemptAgeFrom(ctx.timeline);
+  const hkExempt =
+    hkDate &&
+    exemptFrom <=
+      addYears(
+        ctx.simulationDate,
+        cl.values.longResidenceQualifyingYears.value,
+      ) &&
+    [settlementEnglish, settlementKol].some(
+      (requirement) => requirement(ctx, hkDate).status === 'FAIL',
+    )
+      ? hkKind === 'RELATIVE'
+        ? hongKongBnoDependantPathway(ctx, exemptFrom)
+        : hongKongBnoResidence(ctx, exemptFrom)
+      : undefined;
   const gtDependant = globalTalentDependantPathway(ctx);
   const familyChild = familyChildPathway(ctx);
   // In scope as a partner or child only with the principal (CL-SCOPE).
@@ -1182,6 +1220,21 @@ function assessCurrentLaw(
           ]
         : [],
     ),
+    ...(hkExempt?.applicationDate
+      ? [
+          {
+            years: cl.values.hongKongBnoQualifyingYears.value,
+            start: hkExempt.start,
+            applicationDate: hkExempt.applicationDate,
+            rules: pick(
+              ...(hkKind === 'RELATIVE' ? ['CL-HKBNO-DEPENDANT'] : []),
+              'CL-ENGLISH',
+              'CL-KOL',
+            ),
+            residence: 'CL-HKBNO-RESIDENCE-5Y',
+          },
+        ]
+      : []),
     ...(gt
       ? [
           {
@@ -1598,18 +1651,17 @@ function assessCurrentLaw(
         )
       : undefined;
   // CL-ENGLISH shows the Hong Kong BN(O) level unless another route decided;
-  // the note can then be about BN(O).
+  // the note can also be about BN(O).
   const restsOnBno =
     onBno &&
     (decision.decidedBy?.some((id) => id.startsWith('CL-HKBNO-')) ?? true);
-  const bnoDay = restsOnBno
-    ? (date ?? ctx.simulationDate)
-    : other?.route?.bno
-      ? other.route.day
-      : undefined;
-  const summary = [other?.text, bnoDay && bnoB2Reminder(ctx, bnoDay)]
-    .filter(Boolean)
-    .join(L('', ' '));
+  const reminder = [
+    ...(restsOnBno ? [date ?? ctx.simulationDate] : []),
+    ...(other?.routes ?? []).filter((r) => r.bno).map((r) => r.day),
+  ]
+    .map((day) => bnoB2Reminder(ctx, day))
+    .find(Boolean);
+  const summary = [other?.text, reminder].filter(Boolean).join(L('', ' '));
   return {
     ...toAssessment(decision, displayed, assumptions, L),
     ...(summary && { summary }),

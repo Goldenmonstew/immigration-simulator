@@ -3,7 +3,7 @@ import {
   earnedSettlement2026_11 as es,
   settlementEnglishNationalities,
 } from '@uk-immigration/policy-data';
-import { addYears, fullYears } from '../../dates';
+import { addDays, addYears, fullYears } from '../../dates';
 import { continuousRun, episodeOn } from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { CefrLevel } from '@uk-immigration/policy-data';
@@ -41,6 +41,16 @@ export function ageExempt(timeline: PersonTimeline, date: IsoDate): boolean {
     age < cl.values.settlementMinorAge.value ||
     age >= cl.values.settlementExemptionAge.value
   );
+}
+
+/** The first day of the exemption for older applicants (EL 1.1(a), KOL 1.1(a)). */
+export function exemptAgeFrom(timeline: PersonTimeline): IsoDate {
+  const birthday = addYears(
+    timeline.dateOfBirth,
+    cl.values.settlementExemptionAge.value,
+  );
+  // fullYears can reach the new age on 1 March for a leap-day birth.
+  return ageExempt(timeline, birthday) ? birthday : addDays(birthday, 1);
 }
 
 export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
