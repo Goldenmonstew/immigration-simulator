@@ -1741,6 +1741,54 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     ).toContain(wait('2035-03-04'));
   });
 
+  test('a relative keeps the principal’s BN(O) day where another route comes first for them', () => {
+    // Ten years of residence come first for the principal (HK 59.1(a)).
+    const summary = (principal: Partial<PersonTimeline>) =>
+      assess('2026-12-27', {
+        timeline: person(
+          [
+            ep('HONG_KONG_BNO', '2023-02-01', '2027-12-31', {
+              role: 'DEPENDANT',
+              dependantOf: 'RELATIVE',
+            }),
+          ],
+          { dateOfBirth: '1964-07-19', lifeInTheUk: undefined },
+        ),
+        principal: person(studentFirst, principal),
+      }).law.summary;
+    for (const answers of [
+      { english: { cefrLevel: 'B2' } },
+      { english: undefined },
+      { english: { cefrLevel: 'B2' }, lifeInTheUk: undefined },
+    ] as Partial<PersonTimeline>[])
+      expect(summary(answers)).toContain(
+        `按 BN(O)，Life in the UK 还没有填。${wait('2029-07-19')}`,
+      );
+  });
+
+  test('a trip that starts on the birthday: from the day of the return', () => {
+    // Whether they have left yet is not known on that day; what is still to
+    // be confirmed, here about the partner, does not change that.
+    const summary = (from: string) =>
+      assess('2026-12-27', {
+        timeline: person(
+          [
+            ep('FAMILY_PARTNER_OR_PARENT', '2023-02-01', '2027-12-31', {
+              familyPermission: 'PARTNER_FIVE_YEAR',
+            }),
+          ],
+          {
+            dateOfBirth: '1964-07-19',
+            lifeInTheUk: undefined,
+            absences: [{ from, to: '2029-08-10' }],
+          },
+        ),
+      }).law.summary;
+    expect(summary('2029-07-18')).toContain(wait('2029-08-10'));
+    expect(summary('2029-07-19')).toContain(wait('2029-08-10'));
+    expect(summary('2029-07-20')).toContain(wait('2029-07-19'));
+  });
+
   test('the engine gives a partner the same day, with the principal settled as the note says', () => {
     const renewed = (person: PersonTimeline): PersonTimeline => ({
       ...person,

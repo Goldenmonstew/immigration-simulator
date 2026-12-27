@@ -2357,7 +2357,7 @@ function oneOffDeadlines(
 }
 
 /** The date the result is for; a filing after it is projected (contracts §24). */
-const askedOn = ({ projectedFrom, simulationDate }: RuleContext) =>
+export const askedOn = ({ projectedFrom, simulationDate }: RuleContext) =>
   projectedFrom ?? simulationDate;
 
 /**

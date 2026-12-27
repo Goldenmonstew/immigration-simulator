@@ -892,12 +892,14 @@ function otherRouteNote(
   }
   const missing = selected.language.filter((r) => r.status !== 'PASS');
   if (!missing.length) return undefined;
+  // The first day from the age of 65 on which they are known to be in the UK.
+  const birthday = exemptAgeFrom(ctx);
+  const exemptFrom = birthday && nextKnownApplicationDate(timeline, birthday);
   // What can help, earliest first: a filing from the age of 65, a route that
   // meets both already, or one that needs a lower level. The selected route
   // can have a last day to apply (SW 19.2(e)(ii)), so the routes open at 65
   // are those seen on that day. Of several, one with nothing left to confirm
   // comes first, then the selected one.
-  const exemptFrom = exemptAgeFrom(ctx);
   const isSelected = (r: FilingRoute) => r.name === selected.name;
   const [aged] = exemptFrom
     ? routesFrom(exemptFrom).sort(

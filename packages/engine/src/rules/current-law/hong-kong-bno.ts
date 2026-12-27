@@ -22,7 +22,11 @@ import {
   onHongKongBno,
 } from './shared';
 import { exemptAgeFrom, settlementEnglish, settlementKol } from './english';
-import { principalApplicationDate, principalSettlesBy } from './skilled-worker';
+import {
+  askedOn,
+  principalApplicationDate,
+  principalSettlesBy,
+} from './skilled-worker';
 import {
   DependantPathway,
   childFiling,
@@ -351,7 +355,7 @@ function principalDate(ctx: RuleContext): IsoDate | undefined {
     return from && hongKongBnoResidence(own, from)?.applicationDate;
   }
   // As in P's own result, a missing answer matters once the day has come.
-  return date > simulationDate || language.every((status) => status === 'PASS')
+  return date > askedOn(ctx) || language.every((status) => status === 'PASS')
     ? date
     : undefined;
 }
