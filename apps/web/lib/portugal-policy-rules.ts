@@ -425,6 +425,12 @@ export const portugalRules: RuleMeta[] = [
         'https://aima.gov.pt/pt/viver/aquisicao-do-estatuto-de-residente-de-longa-duracao-erld-art-125-o',
       ),
       src('SRC-123', 'arts. 125, 126(2), (4)–(5), pp100–101'),
+      src('SRC-123', 'art. 3 n.º 1 v) (p29)'),
+      src(
+        'SRC-730',
+        'Q11, p9',
+        'https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf',
+      ),
       src('SRC-123', 'arts. 121-I, 125–126'),
       src(
         'SRC-491',
@@ -439,7 +445,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-123', 'art. 131 n.º 1 e) (p103)'),
       ...lapsedCard,
     ],
-    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433'],
+    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433', 'PD-726'],
   ),
   rule(
     'PT-C01-CATEGORY',

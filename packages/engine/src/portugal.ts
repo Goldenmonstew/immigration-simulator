@@ -107,6 +107,18 @@ export interface PtRequest {
     paymentProofIssuedOn?: IsoDate;
   };
   /**
+   * Set by the calculator: the day a minor who applies for nationality comes
+   * of age. When it is the simulation date, it is that day being judged.
+   */
+  adultOn?: IsoDate;
+  /**
+   * Set by the calculator: the day of the application that led to
+   * international protection, once an absence has interrupted the residence
+   * counted from it. For EU long-term resident status the days since may
+   * count without a permit entered for them (PD-726).
+   */
+  protectionFrom?: IsoDate;
+  /**
    * Set by the calculator: why the golden visa held cannot be renewed as
    * things stand.
    */
@@ -135,6 +147,11 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
    * golden visa, the first day of its renewal period.
    */
   sureDate?: IsoDate;
+  /**
+   * For a minor with the years there before coming of age: the result on that
+   * day, unless it is this one with that day for its date.
+   */
+  onceAdult?: PtPathway;
   /** The days a golden visa can still be renewed on, the last one included. */
   renewalWindow?: { from: IsoDate; to: IsoDate };
 }
@@ -237,6 +254,16 @@ export function ptGoldenVisaToRenew(req: PermitsOnDate) {
 }
 
 /**
+ * When the renewal of a card that ends on `end` can be filed: from 90 to 30
+ * days before (PD-149), though not before the card begins. One of 30 days or
+ * less opens after its deadline: no day is left.
+ */
+export const ptRenewalPeriod = ({ from }: PtPermit, end: IsoDate) => ({
+  opens: later(addDays(end, -v.renewalWindowDays.value), from),
+  deadline: addDays(end, -v.renewalDeadlineDays.value),
+});
+
+/**
  * A date that shows the renewal was filed within its period, by `on`: the
  * filing itself, AIMA's receipt or its payment proof.
  */
@@ -276,6 +303,10 @@ export function evaluatePortugal(
   const sim = req.simulationDate;
   const simDay = toDay(sim);
   const pending = req.pendingApplication;
+  const today =
+    req.adultOn === sim
+      ? L('成年那天', 'on the day you come of age')
+      : L('模拟日', 'on the simulation date');
   const permits = ptWithRenewal(req);
   // Free movement: outside the foreigners law (art. 4 n.º 2 a).
   const eu = req.route === 'eu' || req.route === 'eea';
@@ -419,8 +450,8 @@ export function evaluatePortugal(
       ? ''
       : possible === sim
         ? L(
-            `${zh}，模拟日可能已经满足，原文未写明（${pds.join('、')}）。`,
-            ` ${en}, you may already qualify on the simulation date; the rules do not say (${pds.join(', ')}).`,
+            `${zh}，${today}可能已经满足，原文未写明（${pds.join('、')}）。`,
+            ` ${en}, you may already qualify ${today}; the rules do not say (${pds.join(', ')}).`,
           )
         : L(
             `${zh}，最早可能是 ${possible}，原文未写明（${pds.join('、')}）。`,
@@ -534,10 +565,7 @@ export function evaluatePortugal(
   ) =>
     possible === sim
       ? lapseNote(
-          L(
-            `模拟日可能已经${met}`,
-            `You may already ${met} on the simulation date`,
-          ),
+          L(`${today}可能已经${met}`, `You may already ${met} ${today}`),
           reading,
           earliest
             ? L(
@@ -880,8 +908,8 @@ export function evaluatePortugal(
     const sureDate =
       earliest === sim && !unsure
         ? L(
-            `模拟日已有 ${years} 年合法居留（${interval} 年内累计）。`,
-            `You have ${years} years of legal residence (within ${interval} years) on the simulation date.`,
+            `${today}已有 ${years} 年合法居留（${interval} 年内累计）。`,
+            `You have ${years} years of legal residence (within ${interval} years) ${today}.`,
           )
         : earliest
           ? unsure
@@ -896,8 +924,8 @@ export function evaluatePortugal(
           : (eu || current.maybe.held.at(simDay)
               ? ''
               : L(
-                  '模拟日没有有效的居留许可，而递交当天须合法居留。',
-                  'You hold no valid residence permit on the simulation date, and legal residence is required when applying. ',
+                  `${today}没有有效的居留许可，而递交当天须合法居留。`,
+                  `You hold no valid residence permit ${today}, and legal residence is required when applying. `,
                 )) +
             L(
               `按现有记录，${HORIZON_YEARS} 年内达不到 ${years} 年的合法居留。`,
@@ -979,6 +1007,33 @@ export function evaluatePortugal(
       ...(grounds.includes('renewal') ? ['PD-433'] : []),
     ];
 
+    const { adultOn } = req;
+    /**
+     * The result on the day a minor comes of age, the first to apply on. By
+     * then a permit can have ended, and residence and trips can have entered
+     * or left the interval. `certain` is whether the years before are.
+     */
+    const onceAdult = (certain: boolean) => {
+      if (!adultOn) return undefined;
+      const [then] = evaluatePortugal(
+        {
+          ...req,
+          simulationDate: adultOn,
+          pendingApplication: pending && adultOn,
+          permits,
+        },
+        renewing,
+        asked,
+      ).pathways;
+      return (
+        certain
+          ? then.status === 'MET'
+          : then.status === 'UNKNOWN' && then.sureDate === adultOn
+      )
+        ? undefined
+        : then;
+    };
+
     if (law === 'new' && pending && pending <= sim) {
       const filed = onFiling(current, toDay(pending));
       const met =
@@ -1046,6 +1101,10 @@ export function evaluatePortugal(
     } else if (law === 'new') {
       pathways.push({
         ...common,
+        onceAdult:
+          !eu && adultOn && earliest && earliest < adultOn
+            ? onceAdult(newStatus !== 'UNKNOWN')
+            : undefined,
         status: newStatus,
         earliestDate: newStatus === 'UNKNOWN' ? undefined : earliest,
         possibleDate: possible,
@@ -1090,13 +1149,15 @@ export function evaluatePortugal(
       // decides the status when the earlier text clearly applied.
       const showNew = old.verdict === 'no' && !ask;
       const fallback = law === 'old' && showNew;
+      const met = law === 'old' && old.verdict === 'yes' && !old.trips;
       pathways.push({
         ...common,
-        status: fallback
-          ? newStatus
-          : old.verdict === 'yes' && law === 'old' && !old.trips
-            ? 'MET'
-            : 'UNKNOWN',
+        // Only while this text still applies: see naturalisation() for later.
+        onceAdult:
+          met && adultOn && adultOn > sim && adultOn < inForce
+            ? onceAdult(true)
+            : undefined,
+        status: fallback ? newStatus : met ? 'MET' : 'UNKNOWN',
         earliestDate:
           fallback && newStatus !== 'UNKNOWN' ? earliest : undefined,
         possibleDate: showNew ? possible : undefined,
@@ -1618,9 +1679,18 @@ export function evaluatePortugal(
       const full = holding(FULL);
       const study = holding(['study']);
       const sureFrom = halfCredit(full, study);
+      // Days without a permit, on which the application still may count.
+      const sinceProtection = daysOf(
+        req.protectionFrom
+          ? [{ from: toDay(req.protectionFrom), to: finalDay }]
+          : [],
+      ).except(titled);
       // The time after a temporary card expires is uncertain (PD-145); after
       // a study card it counts at half, as the card did.
-      const maybeFrom = halfCredit(full.or(grace), study.or(studyGrace));
+      const maybeFrom = halfCredit(
+        full.or(grace, sinceProtection),
+        study.or(studyGrace),
+      );
       const single = v.longTermSingleAbsenceMonths.value;
       const abroad = timeAbroad(req.trips, single);
       // Trips count up to the day before applying.
@@ -1646,7 +1716,9 @@ export function evaluatePortugal(
         const holds = full.at(d);
         const sureStart = holds && sureFrom(to, need);
         const maybeStart =
-          holds || graceToApply.at(d) ? maybeFrom(to, need) : undefined;
+          holds || graceToApply.at(d) || sinceProtection.at(d)
+            ? maybeFrom(to, need)
+            : undefined;
         const over = (start?: number) =>
           start ? absences(start, to) : undefined;
         const sure = over(sureStart);
@@ -1674,12 +1746,15 @@ export function evaluatePortugal(
       let possibleDay: number | undefined;
       // However its days count, the years take no less from the start of a
       // stretch. After that, a day at a time until the absences allow it.
-      for (const { from, to } of full.or(study, lapsed).stretches)
+      for (const { from, to } of full.or(study, lapsed, sinceProtection)
+        .stretches)
         for (
           let d = Math.max(simDay, yearsFrom(from, years));
           d <= to && !earliestDay;
           d++
         ) {
+          // Only a day on a permit to apply with can still be the sure one.
+          if (possibleDay && !full.at(d)) continue;
           const answer = verdict(d);
           if (answer === 'yes') earliestDay = d;
           if (answer !== 'no') possibleDay ??= d;
@@ -1695,6 +1770,14 @@ export function evaluatePortugal(
         possibleDay && open?.maybe && judge(open.sure) === 'no'
           ? groundsIn(open.maybe.start, possibleDay)
           : [];
+      // Or it takes days since the application for protection that no permit
+      // entered covers.
+      const unshown =
+        !!possibleDay &&
+        !!open?.maybe &&
+        sinceProtection.except(lapsed).count(open.maybe.start, possibleDay) > 0
+          ? fromDay(open.maybe.start)
+          : undefined;
       const f = facts(simDay);
       const shown =
         f.sure ?? f.maybe ?? absences(yearsBefore(simDay, years), simDay - 1);
@@ -1714,8 +1797,12 @@ export function evaluatePortugal(
                 `按现有记录，${HORIZON_YEARS} 年内达不到欧盟长期居民的时间条件。`,
                 `With your record you will not meet the time requirements for EU long-term resident status within ${HORIZON_YEARS} years.`,
               );
-      const resident =
-        open && grounds.length
+      const resident = unshown
+        ? L(
+            `${earliest ? `按录入的居留许可，最早 ${earliest} 满足欧盟长期居民的时间条件。` : '录入的居留许可不够，算不出满足欧盟长期居民时间条件的日期。'}如果从 ${unshown} 起一直合法居留，${possible === sim ? '模拟日就已经满足' : `最早可能是 ${possible}`}。请把从 ${unshown} 起持有的居留许可都填进居留记录，获得保护后发的按临时居留许可填，${earliest ? '日期可能会提前' : '填全就能算出确定的日期'}。获得保护以前的等候时间算不算，法律没有写（PD-726），等候期间发的 autorização de residência provisória 不要填。`,
+            `${earliest ? `On the residence permits you entered, the earliest application date that meets the time requirements for EU long-term resident status is ${earliest}.` : 'The residence permits you entered are not enough to work out a date that meets the time requirements for EU long-term resident status.'} If you have resided lawfully throughout since ${unshown}, ${possible === sim ? 'you already meet them on the simulation date' : `it could be as early as ${possible}`}. Enter every residence permit you have held since ${unshown} in your residence record, those issued after protection was granted as temporary residence permits${earliest ? '; the date may then come earlier' : ', and the date can be worked out for certain'}. The law does not say whether the wait before protection was granted counts (PD-726), so leave out the autorização de residência provisória issued during it.`,
+          )
+        : open && grounds.length
           ? lapseSummary(
               L(
                 '满足欧盟长期居民的时间条件',
@@ -1864,6 +1951,7 @@ export function evaluatePortugal(
           'PD-145',
           'PD-147',
           ...(grounds.includes('renewal') ? ['PD-433'] : []),
+          ...(unshown ? ['PD-726'] : []),
         ],
       });
     }
@@ -1918,15 +2006,14 @@ export function evaluatePortugal(
       });
     } else {
       const granted = cards[0].from;
-      const opens = addDays(expiry, -v.renewalWindowDays.value);
-      const deadline = addDays(expiry, -v.renewalDeadlineDays.value);
-      const windowFrom = later(opens, current.from);
+      const { opens, deadline } = ptRenewalPeriod(current, expiry);
       // A renewal filed in time is checked on that day, and is not past the
       // deadline later on.
       const filed = ptFiledInTime(req.renewal, opens, deadline, sim);
-      const passed = !filed && sim > deadline;
+      const brief = opens > deadline;
+      const passed = !filed && (sim > deadline || brief);
       /** The day the renewal is filed, or the first it still can be or could. */
-      const judged = filed ?? later(windowFrom, earlier(sim, deadline));
+      const judged = filed ?? later(opens, earlier(sim, deadline));
       // Minimum stays from the grant: the first year, then each later period
       // of 2 years (art. 65-C; AIMA's FAQ n.º 24 says the same). One over by
       // the end of the card must be met. The rules do not say whether one
@@ -1984,7 +2071,7 @@ export function evaluatePortugal(
           ? 'NOT_MET'
           : stays.open
             ? 'UNKNOWN'
-            : windowFrom > sim
+            : opens > sim
               ? 'FUTURE'
               : 'MET';
       // The projections above took it as renewed if that is granted. Say so
@@ -2030,10 +2117,7 @@ export function evaluatePortugal(
         .map((p) => p.from)
         .sort()[0];
       const switchFirst =
-        status !== 'NOT_MET' &&
-        windowFrom > sim &&
-        !!switchOn &&
-        switchOn <= windowFrom;
+        status !== 'NOT_MET' && opens > sim && !!switchOn && switchOn <= opens;
       const kept = afterYears(granted, v.goldenVisaInvestmentYears.value);
       const shortText = (p: {
         from: IsoDate;
@@ -2077,8 +2161,8 @@ export function evaluatePortugal(
           )
         : passed
           ? L(
-              `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，这一期限已过；逾期递交的后果不在本计算范围内。`,
-              `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; that has passed, and what happens to a late application is out of scope.`,
+              `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : '这一期限已过'}；逾期递交的后果不在本计算范围内。`,
+              `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : 'that has passed'}, and what happens to a late application is out of scope.`,
             )
           : L(
               `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
@@ -2108,8 +2192,8 @@ export function evaluatePortugal(
         switchFirst
           ? notRenewed(
               switchOn,
-              `，早于可以续期的 ${windowFrom}`,
-              `, before renewal becomes possible on ${windowFrom}`,
+              `，早于可以续期的 ${opens}`,
+              `, before renewal becomes possible on ${opens}`,
             )
           : {
               id: 'PT-GOLDEN-VISA',
@@ -2117,22 +2201,27 @@ export function evaluatePortugal(
               status,
               earliestDate:
                 status === 'FUTURE'
-                  ? windowFrom
+                  ? opens
                   : status === 'MET'
                     ? sim
                     : undefined,
-              sureDate: status === 'UNKNOWN' ? windowFrom : undefined,
+              sureDate: status === 'UNKNOWN' ? opens : undefined,
               renewalWindow:
                 status === 'NOT_MET' || filed
                   ? undefined
-                  : { from: windowFrom, to: deadline },
+                  : { from: opens, to: deadline },
               summary: sentences(windowNote, stayNote, investmentNote),
               checks: [
                 {
-                  text: L(
-                    `在续期期间内（${opens} 至 ${deadline}）`,
-                    `Within the renewal period (${opens} to ${deadline})`,
-                  ),
+                  text: brief
+                    ? L(
+                        `在续期期间内（最晚 ${deadline}）`,
+                        `Within the renewal period (by ${deadline})`,
+                      )
+                    : L(
+                        `在续期期间内（${opens} 至 ${deadline}）`,
+                        `Within the renewal period (${opens} to ${deadline})`,
+                      ),
                   met: !!filed || (sim >= opens && sim <= deadline),
                   note: sentences(windowNote, investmentNote),
                   sources: [

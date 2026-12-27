@@ -337,9 +337,10 @@ describe('the date time alone gives, with nothing else answered', () => {
       '2029-03-02',
       '2029-03-02',
     ]);
+    // Six months away interrupt either; the years start again (PD-726).
     expect(dates(trip('2025-02-01', '2025-08-02'))).toEqual([
       '2030-08-03',
-      undefined,
+      '2030-08-03',
     ]);
     // A trip before the residence began is no part of it, nor is the day of
     // applying, on which a trip under way reaches six months.
@@ -360,7 +361,207 @@ describe('the date time alone gives, with nothing else answered', () => {
     ]);
     const [permit, protection] = dates(first, trip('2026-02-01', '2026-07-04'));
     expect(permit).not.toBe('2029-03-02');
-    expect(protection).toBeUndefined();
+    expect(protection).toBe(permit);
+  });
+
+  describe('protection, once absences have interrupted the residence (PD-726)', () => {
+    const since = (
+      protectionApplicationDate: string,
+      request: Partial<PtFullRequest>,
+      longTerm: PtFullRequest['longTerm'] = {},
+    ) => {
+      const all: Partial<PtFullRequest> = {
+        ...request,
+        longTerm: {
+          basis: 'international-protection',
+          qualifyingProtectionGranted: true,
+          protectionContinuityVerified: true,
+          protectionApplicationDate,
+          ...longTerm,
+        },
+      };
+      const { status, explanation, pendingDetails } = check(C, 'PT-C01', all)!;
+      return { time: time(C, all), status, explanation, pendingDetails };
+    };
+    const away = [trip('2021-05-01', '2022-01-10')];
+    const asBefore = '须核对最终获保护的申请起点、期间连续性及出境。';
+
+    test('the years on permits, and what could bring them forward', () => {
+      const result = since('2019-03-01', {
+        permits: [card('temporary', '2023-06-01', '2028-05-31')],
+        trips: away,
+      });
+      expect(result).toMatchObject({
+        time: ['FUTURE', '2028-06-02'],
+        status: 'NOT_MET',
+      });
+      expect(result.explanation).toBe(
+        '从获得保护的那次申请（2019-03-01）算起的居留，被 2021-05-01 至 2022-01-10 的离境打断（单次满 6 个月）。打断以后不能再从申请日算起，要看递交前 5 年是不是一直合法居留，以录入的居留许可为准（Lei 23/2007 art. 126 n.º 1 a、n.º 4）。按录入的居留许可，最早 2028-06-02 满足欧盟长期居民的时间条件。如果从 2022-01-10 起一直合法居留，最早可能是 2027-01-11。请把从 2022-01-10 起持有的居留许可都填进居留记录，获得保护后发的按临时居留许可填，日期可能会提前。获得保护以前的等候时间算不算，法律没有写（PD-726），等候期间发的 autorização de residência provisória 不要填。',
+      );
+    });
+
+    test('only the trips that interrupt it are named', () => {
+      expect(
+        since('2019-03-01', {
+          trips: [
+            // After today, too short, and before the application.
+            trip('2028-08-01', '2029-06-01'),
+            trip('2023-03-01', '2023-10-01'),
+            ...away,
+            trip('2020-02-01', '2020-05-01'),
+            trip('2017-01-01', '2018-06-01'),
+          ],
+        }).explanation,
+      ).toContain(
+        '算起的居留，被 2021-05-01 至 2022-01-10、2023-03-01 至 2023-10-01 的离境打断',
+      );
+    });
+
+    test('a gap covered by the time after a card is told as such', () => {
+      const { time, explanation } = since('2019-03-01', {
+        permits: [
+          card('temporary', '2022-01-10', '2024-06-30'),
+          card('temporary', '2024-10-01'),
+        ],
+        trips: away,
+      });
+      expect(time).toEqual(['FUTURE', '2029-10-02']);
+      expect(explanation).toContain(
+        '也可能提前到 2027-01-11，要看居留卡到期后的时间算不算。',
+      );
+      expect(explanation).not.toContain('PD-726');
+    });
+
+    test('without the permits, no date but what to enter', () => {
+      const result = since('2019-03-01', { trips: away });
+      expect(result).toMatchObject({ time: none, status: 'UNKNOWN' });
+      expect(result.pendingDetails).toContain('PD-726');
+      expect(result.explanation).toContain('最早可能是 2027-01-11。');
+      expect(result.explanation).toContain(
+        '请把从 2022-01-10 起持有的居留许可都填进居留记录，获得保护后发的按临时居留许可填，填全就能算出确定的日期。',
+      );
+    });
+
+    test('five years after the return, the permits decide as well', () => {
+      const trips = [trip('2017-05-01', '2018-01-10')];
+      const on = (...permits: PtPermit[]) =>
+        since('2015-03-01', { permits, trips });
+      expect(on(card('temporary', '2018-06-01'))).toMatchObject({
+        time: met,
+        status: 'MET',
+      });
+      const without = on();
+      expect(without).toMatchObject({ time: none, status: 'UNKNOWN' });
+      expect(without.explanation).toContain(
+        '如果从 2021-12-25 起一直合法居留，模拟日就已经满足。',
+      );
+      // Permits for part of them: a sure date, and open until then.
+      expect(on(card('temporary', '2022-06-01'))).toMatchObject({
+        time: ['FUTURE', '2027-06-02'],
+        status: 'UNKNOWN',
+      });
+    });
+
+    test('by months abroad in all, or a trip still to come', () => {
+      const permits = [card('temporary', '2022-01-01')];
+      const total = since('2021-12-01', {
+        permits,
+        trips: [
+          trip('2022-05-01', '2022-10-10'),
+          trip('2023-05-01', '2023-10-20'),
+        ],
+      });
+      // Of 161 and 171 days, 29 have to be more than five years back.
+      expect(total.time).toEqual(['FUTURE', '2027-06-01']);
+      expect(total.explanation).toContain('被合计超过 10 个月的离境打断。');
+      const planned = since('2023-03-01', {
+        permits,
+        trips: [trip('2027-02-01', '2027-10-01')],
+      });
+      // Permits held before the application count too: applied for by then.
+      expect(planned.time).toEqual(['FUTURE', '2027-01-02']);
+    });
+
+    test('as on any permit: study at half, and no more for days on one', () => {
+      const request = {
+        permits: [
+          card('study', '2022-02-01', '2025-01-31'),
+          card('temporary', '2025-02-01'),
+        ],
+        trips: away,
+      };
+      const result = since('2019-03-01', request);
+      expect(result.time).toEqual(time(C, request));
+      expect(result.explanation).toContain('最早可能是 2028-07-');
+    });
+
+    test('a posting for work does not', () => {
+      const result = since(
+        '2021-01-01',
+        { trips: away },
+        { acceptedWorkPostings: away },
+      );
+      expect(result).toMatchObject({ status: 'MET', explanation: asBefore });
+    });
+
+    test('for certain, whether or not that residence was checked', () => {
+      const permits = [card('temporary', '2023-06-01')];
+      for (const protectionContinuityVerified of [undefined, false])
+        expect(
+          since(
+            '2019-03-01',
+            { permits, trips: away },
+            { protectionContinuityVerified },
+          ).time,
+        ).toEqual(['FUTURE', '2028-06-02']);
+      // Between the fewest and the most days of ten months, it still matters.
+      const band = {
+        permits,
+        trips: [
+          trip('2022-04-30', '2022-10-01'),
+          trip('2023-01-31', '2023-07-04'),
+        ],
+      };
+      expect(since('2021-12-01', band).explanation).toContain(
+        '可能被离境打断：合计是不是超过 10 个月',
+      );
+      expect(
+        since('2021-12-01', band, { protectionContinuityVerified: undefined })
+          .explanation,
+      ).toContain(asBefore);
+    });
+
+    test('only for someone granted protection who applies on it', () => {
+      const request = {
+        permits: [card('temporary', '2023-06-01')],
+        trips: away,
+      };
+      for (const qualifyingProtectionGranted of [undefined, false])
+        expect(
+          since('2019-03-01', request, { qualifyingProtectionGranted }),
+        ).toMatchObject({ time: none, explanation: asBefore });
+      const ordinary = since('2019-03-01', request, { basis: 'ordinary' });
+      expect(ordinary.time).toEqual(['FUTURE', '2028-06-02']);
+      expect(ordinary.explanation).not.toContain('打断以后');
+      // The pathway is not for EU nationals.
+      expect(since('2019-03-01', { ...request, route: 'eu' }).explanation).toBe(
+        asBefore,
+      );
+    });
+
+    test('without an interruption, nothing changes', () => {
+      const trips = [trip('2022-05-01', '2022-07-10')];
+      expect(since('2021-12-01', { trips })).toMatchObject({
+        time: none,
+        status: 'MET',
+        explanation: asBefore,
+      });
+      expect(since('2023-03-01', { trips })).toMatchObject({
+        time: ['FUTURE', '2028-03-02'],
+        status: 'NOT_MET',
+        explanation: asBefore,
+      });
+    });
   });
 
   test('before the new law, a minor of age only under it gets no date', () => {
@@ -524,6 +725,37 @@ describe('the renewal period', () => {
       from: '2026-05-14',
       to: '2026-06-30',
     });
+    const [periodCheck] = pathway(D, {
+      simulationDate: '2026-05-20',
+      permits,
+    }).checks;
+    expect(periodCheck.explanation).toContain('2026-05-14 至 2026-06-30');
+    // Thirty days or less leave no day for it.
+    const brief = {
+      simulationDate: '2026-05-20',
+      permits: [
+        card('golden-visa', '2024-05-14', '2026-05-13'),
+        card('golden-visa', '2026-05-14', '2026-06-12'),
+      ],
+    };
+    expect(pathway(D, brief).renewalWindow).toBeUndefined();
+    expect(check(D, 'PT-D07-WINDOW', brief)).toMatchObject({
+      status: 'NOT_MET',
+      title: '在续期期间内（最晚 2026-05-13）',
+    });
+    expect(check(D, 'PT-D07-WINDOW', brief)?.explanation).toContain(
+      '而这张许可 2026-05-14 才生效，没有一天可以按时递交',
+    );
+    const [, , , ahead] = evaluatePortugal({
+      ...blank,
+      permits: [card('golden-visa', '2027-02-01', '2027-02-20')],
+    }).pathways;
+    expect(ahead).toMatchObject({ id: D, status: 'NOT_MET' });
+    expect(ahead.renewalWindow).toBeUndefined();
+    // A date from before it belongs to the renewal of the card before.
+    expect(
+      window('2026-05-20', { permits, renewal: { filedOn: '2026-05-05' } }),
+    ).toBeDefined();
   });
 
   test('of an ordinary permit', () => {
@@ -550,6 +782,41 @@ describe('the renewal period', () => {
       expect(filed('2026-11-29'), key).toEqual(days);
       expect(filed('2026-12-27'), key).toEqual(days);
     }
+    // Not before a card of less than ninety days begins, nor by a receipt for
+    // the card before it.
+    const short = {
+      permits: [
+        card('temporary', '2024-11-01', '2026-10-31'),
+        card('temporary', '2026-11-01', '2027-01-15'),
+      ],
+    };
+    const late = { from: '2026-11-01', to: '2026-12-16' };
+    expect(renewal('2026-11-20', short)).toEqual(late);
+    expect(
+      renewal('2026-11-20', {
+        ...short,
+        renewal: { receiptIssuedOn: '2026-10-20' },
+      }),
+    ).toEqual(late);
+    expect(
+      check(E, 'PT-E01', { simulationDate: '2026-11-20', ...short })
+        ?.explanation,
+    ).toContain('2026-11-01 至 2026-12-16');
+    // One of thirty days or less leaves no day for it, even planned ahead.
+    const brief = [card('temporary', '2027-02-01', '2027-02-20')];
+    expect(renewal('2027-02-02', { permits: brief })).toBeUndefined();
+    expect(
+      check(E, 'PT-E01', { simulationDate: '2027-02-02', permits: brief })
+        ?.explanation,
+    ).toContain(
+      '续期最晚 2027-01-21 递交，而这张许可 2027-02-01 才生效，没有一天可以按时递交。',
+    );
+    expect(
+      renewal('2026-12-26', {
+        permits: [...permits, ...brief],
+        renewal: { filedOn: '2027-02-05' },
+      }),
+    ).toBeUndefined();
     expect(renewal('2026-12-26', { permits: [] })).toBeUndefined();
     expect(
       renewal('2026-12-26', { permits: [card('temporary', '2024-03-01')] }),

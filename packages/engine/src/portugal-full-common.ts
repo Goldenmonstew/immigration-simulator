@@ -4,7 +4,7 @@ import {
 } from '@uk-immigration/policy-data/portugal';
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
-import { addDays } from './dates';
+import { addDays, addYears } from './dates';
 import { ptNextTitle, ptResidenceRightEnds } from './portugal';
 import type { PtPathway } from './portugal';
 import type {
@@ -20,6 +20,10 @@ import type { IsoDate } from './types';
 export const time = portugal2026_11.values;
 export const p = portugalFull2026_11.values;
 export type Verdict = boolean | undefined;
+
+/** The day an applicant comes of age. */
+export const ptAdultOn = ({ birthDate }: Pick<PtFullRequest, 'birthDate'>) =>
+  birthDate && addYears(birthDate, p.adulthood.value);
 
 type InvestmentProcedureInput = Pick<
   PtFullRequest,

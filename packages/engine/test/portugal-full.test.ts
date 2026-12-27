@@ -500,6 +500,162 @@ describe('review92-1', () => {
       earliestDate: '2027-11-23',
     });
   });
+
+  describe('a minor’s years are those of the day of age', () => {
+    type Permits = PtFullRequest['permits'];
+    // Every condition but age and the years is met.
+    const minor = (
+      permits: Permits,
+      birthDate: string,
+      request: Partial<PtFullRequest> = {},
+    ) => {
+      const path = pathway(A, {
+        simulationDate: '2027-02-01',
+        permits,
+        birthDate,
+        nationality: {
+          ...nationality,
+          declarationReadAloud: true,
+          meansSources: ['employment'],
+          meansEvidenceAvailable: true,
+          means: { incomeBeforeFilingEur: 40000, monthlyStandardEur: 1000 },
+        },
+        ...request,
+      });
+      const { status, earliestDate, timeEarliestDate } = path;
+      const { id, ...years } = path.checks[0];
+      expect(id).toBe('PT-A02');
+      return { path: [status, earliestDate, timeEarliestDate], years };
+    };
+    const unbroken: Permits = [{ kind: 'temporary', from: '2015-10-01' }];
+    const cards = (first: string, second: string): Permits => [
+      { kind: 'temporary', from: '2015-10-01', to: first },
+      { kind: 'temporary', from: second },
+    ];
+
+    test('with a permit held throughout, nothing changes', () => {
+      const { path, years } = minor(unbroken, '2010-05-01');
+      expect(path).toEqual(['FUTURE', '2028-05-01', undefined]);
+      expect(years).toMatchObject({
+        status: 'MET',
+        explanation:
+          'You have 10 years of legal residence (within 12 years) on the simulation date.',
+      });
+    });
+
+    test('nor for those who do not wait for that day', () => {
+      const gap = cards('2027-12-31', '2028-09-01');
+      for (const request of [
+        // Registered under free movement, which the years leave out.
+        { route: 'eu' },
+        { route: 'stateless' },
+        { pendingApplication: '2027-01-15' },
+        // Before the earlier law, the time is not judged at all.
+        { simulationDate: '2024-03-01' },
+      ] as Partial<PtFullRequest>[])
+        expect(
+          minor(gap, '2010-08-01', request).years.explanation,
+          JSON.stringify(request),
+        ).not.toContain('2028-0');
+      // An application filed by a minor fails, whatever comes later.
+      expect(
+        minor(gap, '2010-08-01', { pendingApplication: '2027-01-15' }).path,
+      ).toEqual(['NOT_MET', undefined, undefined]);
+    });
+
+    test('no permit on that day: from the next one', () => {
+      const gap = cards('2027-12-31', '2028-09-01');
+      const { path, years } = minor(gap, '2010-08-01');
+      expect(path).toEqual(['FUTURE', '2028-09-01', undefined]);
+      expect(years.status).toBe('NOT_MET');
+      expect(years.explanation).toBe(
+        'You are a minor and can apply from 2028-08-01 at the earliest, so your years of legal residence are counted as of that day: by then a permit may have ended, and the period counted holds other residence and trips. The earliest application date with 10 years of legal residence is 2028-09-01.',
+      );
+      expect(
+        minor(gap, '2010-08-01', { locale: 'zh-CN' }).years.explanation,
+      ).toBe(
+        '你还没有成年，最早 2028-08-01 才能递交，所以合法居留的年限按那天算：到时许可可能已经到期，计算期间里的居留和出境也会不同。合法居留满 10 年的最早递交日是 2028-09-01。',
+      );
+      // Within six months of the card's end, that time may count (PD-145).
+      const open = minor(gap, '2010-05-01');
+      expect(open.path).toEqual(['UNKNOWN', undefined, '2028-09-01']);
+      expect(open.years.pendingDetails).toContain('PD-145');
+    });
+
+    test('too few years left in the interval: once they are there again', () => {
+      // On 2030-05-01, 9 years and 3 months of the 12 before.
+      const { path } = minor(cards('2027-03-31', '2030-01-01'), '2012-05-01');
+      expect(path).toEqual(['FUTURE', '2040-01-02', undefined]);
+      // And no date where they never are.
+      const never = minor(cards('2027-12-31', '2039-01-01'), '2010-08-01');
+      expect(never.path).toEqual(['NOT_MET', undefined, undefined]);
+      expect(never.years.explanation).toContain(
+        'no valid residence permit on the day you come of age',
+      );
+    });
+
+    test('a trip before that day leaves it open', () => {
+      const { path, years } = minor(unbroken, '2010-05-01', {
+        trips: [{ departed: '2027-03-01', returned: '2027-04-01' }],
+      });
+      expect(path).toEqual(['UNKNOWN', undefined, '2028-05-01']);
+      expect(years.status).toBe('UNKNOWN');
+      expect(years.explanation).toContain('1 trip abroad, 30 days in all');
+      expect(years.pendingDetails).toContain('PD-144');
+    });
+
+    test('a trip out of the interval by that day does not', () => {
+      const trips = [{ departed: '2017-02-01', returned: '2017-03-01' }];
+      const { path, years } = minor(unbroken, '2010-05-01', { trips });
+      expect(path).toEqual(['FUTURE', '2028-05-01', undefined]);
+      expect(years).toMatchObject({ status: 'MET' });
+      expect(years.explanation).toContain(
+        'You have 10 years of legal residence (within 12 years) on the day you come of age.',
+      );
+      // For an adult it still counts on the simulation date.
+      expect(minor(unbroken, '1990-05-01', { trips }).path[0]).toBe('UNKNOWN');
+    });
+
+    test('a question that matters only on that day is asked', () => {
+      // The renewal between the first two cards: nine months, needed by 2030.
+      const { path, years } = minor(
+        [
+          { kind: 'temporary', from: '2014-01-01', to: '2025-09-01' },
+          { kind: 'temporary', from: '2026-12-01', to: '2028-03-31' },
+          { kind: 'temporary', from: '2030-06-01' },
+        ],
+        '2012-07-01',
+      );
+      expect(path[0]).toBe('UNKNOWN');
+      expect(years.explanation).toContain(
+        'please answer this in the questionnaire',
+      );
+    });
+
+    test('under the earlier law as well', () => {
+      const early = { simulationDate: '2025-01-15', emancipation: 'none' };
+      const old = (birthDate: string, request: Partial<PtFullRequest> = {}) =>
+        minor(cards('2025-07-31', '2026-03-01'), birthDate, {
+          ...early,
+          ...request,
+        } as Partial<PtFullRequest>).path;
+      expect(old('2008-04-01')).toEqual(['FUTURE', '2026-04-01', undefined]);
+      // In the gap between the two cards.
+      expect(old('2008-02-10')).toEqual(['NOT_MET', undefined, undefined]);
+      expect(
+        old('2008-04-01', {
+          trips: [{ departed: '2025-02-01', returned: '2025-03-01' }],
+        }),
+      ).toEqual(['UNKNOWN', undefined, undefined]);
+      // Someone emancipated need not wait for that day.
+      expect(
+        old('2008-02-10', {
+          emancipation: 'recognized',
+          emancipationFrom: '2024-01-01',
+        })[0],
+      ).toBe('MET');
+    });
+  });
 });
 
 describe('review92-2', () => {
