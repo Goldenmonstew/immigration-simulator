@@ -781,3 +781,48 @@ describe('a projected five-year filing takes no application as refused, and says
     expect(said(december, { timeline: sooner })).toEqual([]);
   });
 });
+
+describe('the earnings of a care worker (SW 23A.5–23A.7)', () => {
+  const date = '2028-03-01';
+  const carer = (answers?: PersonTimeline['skilledWorkerFiveYear']) =>
+    person(
+      [
+        ep('SKILLED_WORKER', '2023-03-01', '2028-12-31', {
+          socCode: '6135',
+          salary: 28000,
+        }),
+      ],
+      { skilledWorkerFiveYear: answers },
+    );
+
+  test.each([
+    [
+      true,
+      'PASS',
+      '经适用的调整后达到 £25,000 的要求（',
+      'reach £25,000 after any adjustment that applies',
+    ],
+    [
+      false,
+      'FAIL',
+      '经适用的调整后仍未达到 £25,000 的要求（',
+      'do not reach £25,000, even after any adjustment that applies',
+    ],
+    [
+      undefined,
+      'UNKNOWN',
+      '经适用的调整后是否达到 £25,000 的要求待确认',
+      'is to be confirmed, after any adjustment that applies',
+    ],
+  ] as const)(
+    'an answer of %s is about the requirement as adjusted',
+    (careEarnings, status, zh, en) => {
+      const timeline = carer({ date, refused: false, careEarnings });
+      const said = (locale?: 'en') =>
+        assess(date, { timeline, locale }).rule('CL-SW-FIVE-YEAR')!;
+      expect(said().status).toBe(status);
+      expect(said().explanation).toContain(zh);
+      expect(said('en').explanation).toContain(en);
+    },
+  );
+});
