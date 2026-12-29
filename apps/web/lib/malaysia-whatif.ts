@@ -135,7 +135,7 @@ export const malaysiaWhatIf: CountryWhatIf<MalaysiaDraft, MalaysiaWhatIf> = {
       const issues = Object.values(validateMalaysiaStep({ ...draft, step }));
       if (issues.length) {
         errors.date = issues.includes('my.error.afterSimulation')
-          ? 'my.error.afterSimulation'
+          ? 'my.whatif.tooEarly'
           : 'my.whatif.invalid';
         break;
       }

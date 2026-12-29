@@ -1845,9 +1845,49 @@ test('changing the MyPR date moves the naturalisation date in the comparison', (
   // A date before the birth date no longer fits the questionnaire.
   const early = { ...whatif.initial(draft), simulationDate: '1980-01-01' };
   expect(whatif.validate(whatif.apply(draft, early), early)).toEqual({
-    date: 'my.error.afterSimulation',
+    date: 'my.whatif.tooEarly',
   });
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'a simulation date before something answered as past says what, and from which date it fits (%s)',
+  (locale) => {
+    const refused = '2026-03-01';
+    const draft: MalaysiaDraft = {
+      ...wifeDraft(['pr-wife', 'rp-family']),
+      prRefused: true,
+      prRefusedOn: refused,
+    };
+    const { whatif } = my;
+    const said = (answers: MalaysiaDraft, simulationDate: string) => {
+      const knobs = { ...whatif.initial(answers), simulationDate };
+      const afterDraft = whatif.apply(answers, knobs);
+      const html = render(
+        <MalaysiaWhatIfControls
+          afterDraft={afterDraft}
+          knobs={knobs}
+          errors={whatif.validate(afterDraft, knobs)}
+          update={() => {}}
+        />,
+        locale,
+      );
+      return html.match(/<p id="date-error"[^>]*>(.*?)<\/p>/)?.[1];
+    };
+    const message = (field: 'dateOfBirth' | 'prRefusedOn', date: string) =>
+      t('my.whatif.tooEarly', locale)
+        .replaceAll('{question}', t(`my.field.${field}`, locale))
+        .replaceAll('{date}', date);
+    expect(said(draft, '2026-02-28')).toBe(message('prRefusedOn', refused));
+    // Before the birth too, the later of the two is the date to go by.
+    expect(said(draft, '1980-01-01')).toBe(message('prRefusedOn', refused));
+    expect(said(draft, refused)).toBeUndefined();
+    const never = { ...draft, prRefused: false, prRefusedOn: undefined };
+    expect(said(never, '1980-01-01')).toBe(
+      message('dateOfBirth', draft.dateOfBirth!),
+    );
+    expect(message('prRefusedOn', refused)).not.toMatch(/[{}]/);
+  },
+);
 
 // review114-1 suggestion 1: the comparison groups list only the
 // requirements that can be gaps, as the result's "what is missing" does.

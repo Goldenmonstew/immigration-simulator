@@ -2,7 +2,7 @@
 
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import type { MalaysiaDraft } from '../../../lib/malaysia-draft';
+import { lastPastEvent, type MalaysiaDraft } from '../../../lib/malaysia-draft';
 import type { MyTarget } from '../../../lib/malaysia-fields';
 import {
   malaysiaFocusControls as ids,
@@ -24,10 +24,19 @@ export function MalaysiaWhatIfControls({
   const described = (field: string, hint?: string) =>
     [hint, errors[field] && `${field}-error`].filter(Boolean).join(' ') ||
     undefined;
+  const message = (key: TranslationKey) => {
+    // The answer it is too early for is on another page.
+    const event = key === 'my.whatif.tooEarly' && lastPastEvent(afterDraft);
+    return event
+      ? t(key)
+          .replaceAll('{question}', t(`my.field.${event.label}`))
+          .replaceAll('{date}', event.date)
+      : t(key);
+  };
   const error = (field: string) =>
     errors[field] && (
       <p id={`${field}-error`} role="alert" className={styles.error}>
-        {t(errors[field])}
+        {message(errors[field])}
       </p>
     );
   const amount = (
