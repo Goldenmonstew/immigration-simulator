@@ -894,4 +894,21 @@ describe('what the Hong Kong BN(O) note says first (§23)', () => {
       note(person(both, { english: { exempt: true }, ...none })),
     ).toBeUndefined();
   });
+
+  test('the B2 expected from March 2028, next to B1 and before the age of 65', () => {
+    const timeline = person([bno('2023-06-01', '2028-06-01')], {
+      dateOfBirth: '1964-04-01',
+      ...a2,
+    });
+    expect(note(timeline)).toBe(
+      '达到 B1 的话，BN(O) 2028-05-04 就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。2029-04-01 时你已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。',
+    );
+    expect(note(timeline, 'en')).toBe(
+      'With B1 English you could apply under BN(O) from 2028-05-04. The Home Office expects BN(O) settlement to need B2 English from March 2028, including for people who already hold the visa; once the rules change, B1 will not be enough. You will be 65 by 2029-04-01 and exempt from English and Life in the UK, so this result uses that day.',
+    );
+    // The same where the level has not been filled in.
+    expect(note({ ...timeline, english: undefined })).toMatch(
+      /（要 B1）。内政部预计 .*B1 就不够。等到 2029-04-01 再递交的话/,
+    );
+  });
 });

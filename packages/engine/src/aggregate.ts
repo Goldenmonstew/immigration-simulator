@@ -2169,9 +2169,10 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
             : 'SW 39.1(b)',
       ),
     other?.text,
-    other?.then,
-    onPrincipal,
-    reminder,
+    // Next to the level it is about, not after an exemption from it.
+    ...(other?.then
+      ? [reminder, other.then, onPrincipal]
+      : [onPrincipal, reminder]),
   ]
     .filter(Boolean)
     .join(L('', ' '));

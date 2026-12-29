@@ -1273,7 +1273,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       explanation: expect.stringContaining('已满 65 岁，豁免英语要求'),
     });
     expect(law.summary).toBe(
-      '达到 B1 的话，BN(O) 2030-03-10 就可以递交。2030-10-24 时你已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+      '达到 B1 的话，BN(O) 2030-03-10 就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。2030-10-24 时你已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。',
     );
   });
 
@@ -2025,7 +2025,7 @@ describe('waiting for the 15-year exception (EL 1.1(d), contracts §23)', () => 
       explanation: expect.stringContaining('EL 1.1(d)'),
     });
     expect(law.summary).toContain(
-      '达到 B1 的话，BN(O) 现在就可以递交。2029-03-01 时你在英国已满 15 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。',
+      '达到 B1 的话，BN(O) 现在就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。2029-03-01 时你在英国已满 15 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。',
     );
   });
 
