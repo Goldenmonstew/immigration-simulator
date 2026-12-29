@@ -112,6 +112,9 @@ export const zhCN = {
   'ca.policy.quebecChange': '魁省移民费用与财力数额上调',
   'ca.policy.quebecSummary':
     '自该日起递交的申请按新数额。费用：技术移民甄选申请人 CAD {applicant}，随行每人 CAD {member}；家庭担保承诺第一人 CAD {firstSponsored}，其余每人 CAD {otherSponsored}。技术移民三个月的自足资金：单人 CAD {single}（原 {singleBefore}），与随行配偶或伴侣两人 CAD {couple}（原 {coupleBefore}）。须证明收入的家庭担保人：一人家庭的基本年收入 CAD {income}（原 {incomeBefore}），被担保的人另外加算。',
+  'ca.policy.ontarioChange': '安省用完 {year} 年的省提名名额',
+  'ca.policy.ontarioSummary':
+    '安省省提名项目（OINP）{year} 年共发出 {nominations} 个提名，全年名额已用完。新申请仍照常接收，已递交的继续审理；还没有获批的，按 {nextYear} 年的名额处理。',
   'ca.policy.feeChange': '联邦永居申请费调整',
   'ca.policy.feeSummary':
     '永居处理费、永久居留权费、担保费和生物识别费按该日起的费表核对，下一次调整日为 {date}。',
@@ -244,6 +247,10 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Québec immigration fees and financial requirements go up',
   'ca.policy.quebecSummary':
     'Applications filed from this date use the new amounts. Fees: CAD {applicant} for the skilled selection applicant and CAD {member} for each accompanying person; CAD {firstSponsored} for the first person in a family sponsorship undertaking and CAD {otherSponsored} for each other person. Three months of self-sufficiency funds for skilled workers: CAD {single} for one adult (was {singleBefore}), or CAD {couple} with an accompanying spouse or partner (was {coupleBefore}). Family sponsors who must prove their income need a base of CAD {income} a year for a household of one (was {incomeBefore}), plus an amount for the people they sponsor.',
+  'ca.policy.ontarioChange':
+    'Ontario has used its {year} nomination allocation',
+  'ca.policy.ontarioSummary':
+    'The Ontario Immigrant Nominee Program (OINP) has issued {nominations} nominations in {year}, its full allocation for the year. It still accepts new applications and keeps processing existing ones. Those not yet approved will be considered under the {nextYear} allocation.',
   'ca.policy.feeChange': 'Federal permanent residence fees adjusted',
   'ca.policy.feeSummary':
     'Processing, right of permanent residence, sponsorship and biometrics fees are checked against the schedule from this date. The next adjustment is on {date}.',

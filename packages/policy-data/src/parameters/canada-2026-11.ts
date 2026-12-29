@@ -912,6 +912,17 @@ export const canadaFull2026_11 = {
         },
       ],
     },
+    // Applications not yet approved count towards the next year's allocation.
+    ontarioAllocation: {
+      value: { year: 2026, reachedOn: '2026-12-22', nominations: 14119 },
+      sources: [
+        {
+          srcId: 'SRC-272',
+          locator:
+            '2026 program updates, December 22: Ontario’s 2026 nomination allocation reached',
+        },
+      ],
+    },
     quebecSelection: {
       value: {
         minimumAge: 18,

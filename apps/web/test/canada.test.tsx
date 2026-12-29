@@ -1662,7 +1662,7 @@ test('the policy page lists Canadian routes, all conditions and only Canadian so
   expect(listed).toContain('SRC-279');
   expect(listed).not.toContain('SRC-001');
   expect(listed).not.toContain('SRC-110');
-  expect(html.match(/data-policy-change=/g)).toHaveLength(4);
+  expect(html.match(/data-policy-change=/g)).toHaveLength(5);
   const english = render(<CanadaPolicyPage />, 'en');
   expect(english).toContain('Physical residency baseline');
   expect(english).toContain(t('ca.goal.CA-AIP', 'en'));
@@ -1686,6 +1686,21 @@ test.each(['zh-CN', 'en'] as const)(
       expect(change).toContain(before);
     }
     expect(change).toContain('avis_juridiques/2652.pdf#page=6');
+    expect(change).not.toMatch(/\{\w+\}/);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the changelog says which year’s allocation open Ontario applications use in %s',
+  (locale) => {
+    const change = render(<CanadaPolicyPage />, locale)
+      .split('data-policy-change="2026-12-22"')[1]
+      .split('data-policy-change=')[0];
+    for (const text of ['2026', '14,119', '2027'])
+      expect(change).toContain(text);
+    expect(change).toContain(
+      'href="https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates"',
+    );
     expect(change).not.toMatch(/\{\w+\}/);
   },
 );

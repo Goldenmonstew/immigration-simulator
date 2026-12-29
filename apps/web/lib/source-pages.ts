@@ -745,6 +745,10 @@ export const sourcePages: Record<
       'https://www.ontario.ca/page/oinp-application-process',
     ],
     [
+      /^2026 program updates/,
+      'https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates',
+    ],
+    [
       undefined,
       'https://www.ontario.ca/page/ontario-workforce-priority-stream',
     ],

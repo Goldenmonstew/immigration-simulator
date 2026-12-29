@@ -224,23 +224,36 @@ function displayParameter(
   }
 }
 
-const quebecSummary = (locale: Locale) =>
-  Object.entries({
-    applicant: selectionFees.first,
-    member: selectionFees.other,
-    firstSponsored: sponsorFees.first,
-    otherSponsored: sponsorFees.other,
-    single: scale.single[0],
-    singleBefore: scaleBefore.single[0],
-    couple: scale.couple[0],
-    coupleBefore: scaleBefore.couple[0],
-    income: income.own[0],
-    incomeBefore: incomeBefore.own[0],
-  }).reduce(
+// A changelog text with its {placeholders} filled in and amounts grouped.
+const fill = (
+  key: TranslationKey,
+  locale: Locale,
+  values: Record<string, number | string>,
+) =>
+  Object.entries(values).reduce(
     (text, [name, value]) =>
       text.replace(`{${name}}`, value.toLocaleString(locale)),
-    t('ca.policy.quebecSummary', locale),
+    t(key, locale),
   );
+
+const quebecAmounts = {
+  applicant: selectionFees.first,
+  member: selectionFees.other,
+  firstSponsored: sponsorFees.first,
+  otherSponsored: sponsorFees.other,
+  single: scale.single[0],
+  singleBefore: scaleBefore.single[0],
+  couple: scale.couple[0],
+  coupleBefore: scaleBefore.couple[0],
+  income: income.own[0],
+  incomeBefore: incomeBefore.own[0],
+};
+const { year, reachedOn, nominations } = v.ontarioAllocation.value;
+const ontario = {
+  year: String(year),
+  nextYear: String(year + 1),
+  nominations,
+};
 
 export const canadaPolicy = withPolicySources({
   ruleSets: [set],
@@ -257,14 +270,22 @@ export const canadaPolicy = withPolicySources({
       date: selectionFees.from,
       title: t('ca.policy.quebecChange'),
       titleEn: t('ca.policy.quebecChange', 'en'),
-      summary: quebecSummary('zh-CN'),
-      summaryEn: quebecSummary('en'),
+      summary: fill('ca.policy.quebecSummary', 'zh-CN', quebecAmounts),
+      summaryEn: fill('ca.policy.quebecSummary', 'en', quebecAmounts),
       sources: [
         ...v.quebecSelectionFees.sources,
         ...v.familyQcFees.sources,
         ...v.quebecSelectionScales.sources,
         ...v.familyQuebecIncome.sources,
       ],
+    },
+    {
+      date: reachedOn,
+      title: fill('ca.policy.ontarioChange', 'zh-CN', ontario),
+      titleEn: fill('ca.policy.ontarioChange', 'en', ontario),
+      summary: fill('ca.policy.ontarioSummary', 'zh-CN', ontario),
+      summaryEn: fill('ca.policy.ontarioSummary', 'en', ontario),
+      sources: [...v.ontarioAllocation.sources],
     },
     {
       date: v.citRightFeeFrom.value,
