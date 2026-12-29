@@ -1763,6 +1763,22 @@ describe('the day protection was granted', () => {
   });
 
   // Task 290.
+  test('the question before it says what counts as checked', () => {
+    const [zh, en] = (['zh-CN', 'en'] as const).map(
+      (locale) =>
+        all(questions(draft(since, months), 4, locale)).find(
+          (item) => item.id === field('protectionContinuityVerified'),
+        )!.hint,
+    );
+    expect(zh).toMatch(
+      /一直合法住在葡萄牙、没有断过，并且拿得出证明的，选“是”/,
+    );
+    expect(zh).toContain('还没核对的留空');
+    expect(zh).toContain('Lei 23/2007 art. 126 n.º 1 a、n.º 4');
+    expect(en).toMatch(/^Answer yes if you have lived in Portugal lawfully/);
+  });
+
+  // Task 290.
   test('asks to check a permit from before it, without stopping', () => {
     const hints = (from: PortugalDraft) =>
       (['zh-CN', 'en'] as const).map(

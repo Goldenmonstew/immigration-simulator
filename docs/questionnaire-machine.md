@@ -972,6 +972,7 @@ App 三个模板建议的范围：
 - `boolean`、`choice` 都带 `blankLabel`：必填 `pt.form.choose`，选填 `pt.form.unknown`。选填的多选题（收入来源）的 `hint` 是 `pt.form.multiHint`，一项不选即未答，没有"确认没有"。
 - 百分比（基金投向葡萄牙公司的比例）是 `number`，`value` 与 `set` 用百分数（60），`max: 100`，草稿里存小数（0.6）。
 - 许可类型 `pt-permits-<n>-kind` 有一项 `protection-pending`（任务 290），即等候国际保护决定期间的许可（autorização de residência provisória，Lei 27/2008 art. 27 n.º 1），排在 `visa` 后面，标题 `pt.option.permitKind.protection-pending`。以前存的草稿照常打开，填成 `temporary` 的含义和结果不变，也不提示改填。不认识这个取值的旧版本读到它时，按读不懂的答案丢掉这张许可的类型。
+- 居留连续性是否已核实 `pt-longTerm-protectionContinuityVerified` 有提示 `pt.hint.protectionContinuityVerified`（任务 290），写明怎样算核实过。依据：从申请日起合法、不间断居留，离境另按 n.º 4 判断（Lei 23/2007 art. 126 n.º 1 a、n.º 4，SRC-123 p101）；申请材料里有合法、不间断居留的证明（SRC-126 欧盟长期居民页）；从申请到发证的时间都计入（指令 2003/109 art. 4(2)，SRC-437）；AIMA 的居留年限证明（SRC-858）。
 - 获得保护的日期 `pt-longTerm-protectionGrantedOn`（`date`，选填；答案在 `longTerm.protectionGrantedOn`，标题 `pt.field.protectionGrantedOn`，提示 `pt.hint.protectionGrantedOn`）在第 4 步，排在 `pt-longTerm-protectionContinuityVerified` 后面，平时不问。
   - 首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算），按许可算可能更早。
   - 日期不能晚于评估日期（`pt.error.afterSimulation`），不能早于申请日期（`pt.error.beforeApplication`）。

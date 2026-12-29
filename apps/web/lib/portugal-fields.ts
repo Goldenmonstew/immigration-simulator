@@ -752,7 +752,10 @@ export const portugalSteps: PortugalStep[] = [
         fields: [
           date('protectionApplicationDate', { when: protectionBasis }),
           bool('qualifyingProtectionGranted'),
-          bool('protectionContinuityVerified', { when: protectionBasis }),
+          bool('protectionContinuityVerified', {
+            hint: 'protectionContinuityVerified',
+            when: protectionBasis,
+          }),
           date('protectionGrantedOn', {
             hint: 'protectionGrantedOn',
             show: asksProtectionGrant,

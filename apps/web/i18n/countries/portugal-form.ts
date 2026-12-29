@@ -131,6 +131,8 @@ export const ptFormZh = {
   'pt.hint.euAbsences': '只填离开欧盟的期间。',
   'pt.hint.acceptedWorkPostings':
     '只填已获认可的派遣，日期须与第 2 步出境记录中的同一趟一致。',
+  'pt.hint.protectionContinuityVerified':
+    '从获得保护的那次申请那天起，一直合法住在葡萄牙、没有断过，并且拿得出证明的，选“是”：申请证明（declaração）、等候期间的许可和获批后的居留许可前后接得上（等候发卡的时间不算断），或者有 AIMA 的居留年限证明（certidão de contagem do tempo de residência）。断过的选“否”，还没核对的留空。离境按出境记录判断，这里不用考虑（Lei 23/2007 art. 126 n.º 1 a、n.º 4）。',
   'pt.hint.protectionGrantedOn':
     '填批准国际保护（难民身份或辅助保护）的决定书上的日期。问这个日期，是因为按居留许可计算欧盟长期居民的年限时，获得保护以前的等候时间算不算，法律没有写（PD-726），要和以后的时间分开。',
   'pt.hint.regularizedOn': '法律要求自首次入境起在法定天数内办理。',
@@ -781,6 +783,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.euAbsences': 'Enter only periods outside the EU.',
   'pt.hint.acceptedWorkPostings':
     'Only postings that have been accepted. The dates must match the same trip in step 2.',
+  'pt.hint.protectionContinuityVerified':
+    'Answer yes if you have lived in Portugal lawfully without a break since the day of the application that led to protection, and can prove it: the declaration of your claim (declaração), the permits held while you waited and your residence permits follow on from one another (waiting for a card to be issued is no break), or you have AIMA’s certificate of the time it counts (certidão de contagem do tempo de residência). Answer no if there was a break, and leave it blank if you have not checked. Time abroad is judged from the trips you enter, so leave it out here (Lei 23/2007 art. 126 n.º 1 a and n.º 4).',
   'pt.hint.protectionGrantedOn':
     'Enter the date on the decision granting you international protection (refugee status or subsidiary protection). It is asked because, when the years for EU long-term resident status are counted on residence permits, the law does not say whether the wait before protection was granted counts (PD-726), so it has to be told apart from the time since.',
   'pt.hint.regularizedOn':
