@@ -3601,3 +3601,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4600 | 登记 EB-5 最低投资额调整通知（SRC-868，91 FR 86220–86223，2026-12-28 刊登）：2027-01-01 至 2031-12-31 递交的请愿，标准额 USD 1,250,000，目标就业区与基建项目 USD 937,500。SRC-307 的 USCIS EB-5 分类页换成 2026-12-23 版，备注写明页首提示与通知一致，正文的表和基期还没有跟着改 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
+| 4601 | EB-5 投资本金（`US-C31-INVESTMENT-AMOUNT`）按请愿收件日取档：2027-01-01 起收件的按标准 USD 1,250,000、目标就业区与基建 USD 937,500 判断（SRC-868 p3），不再待确认；2022-03-15 至 2026-12-31 收件的不变；2032-01-01 起收件的仍待确认，说明写下一次调整的数额还没公布。说明写出两档各适用于哪天收件的请愿，出处加 SRC-868 与 USCIS EB-5 页。参数 `eb5` 的数额改成按日期分段的 `amounts`，`firstAdjustment` 换成 `nextAdjustment`。PD-264 与每月核对一行按已公布改写 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/immigration.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/lib/source-pages.ts`、`apps/web/test/united-states.test.tsx`、`docs/{pending-details,versioning}.md` |

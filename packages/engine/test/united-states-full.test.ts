@@ -5340,11 +5340,17 @@ describe('review86-13 regressions', () => {
       ...request,
       trips: [{ departed: '2026-12-29', returned: '2027-01-01' }],
     };
-    expect(condition(delayed, 'C31-INVESTMENT-AMOUNT')).toMatchObject({
-      status: 'UNKNOWN',
-      pendingDetails: ['PD-264'],
-    });
+    expect(condition(delayed, 'C31-INVESTMENT-AMOUNT').status).toBe('NOT_MET');
     expect(path(delayed).earliestDate).toBeUndefined();
+    const raised: UsFullRequest = {
+      ...delayed,
+      employment: {
+        ...delayed.employment,
+        investment: { ...delayed.employment!.investment, capitalUsd: 937500 },
+      },
+    };
+    expect(condition(raised, 'C31-INVESTMENT-AMOUNT').status).toBe('MET');
+    expect(path(raised).earliestDate).toBe('2027-01-04');
     const alreadyFiled: UsFullRequest = {
       ...delayed,
       admission: {
@@ -11378,6 +11384,107 @@ describe('task 259 notices', () => {
       expect(cites(request, 'C19-ADDRESS', 'SRC-837')).toBe(true);
     }
     expect(directNoticeFrom).toBe('2027-01-08');
+  });
+});
+
+// 91 FR 86222 (SRC-868): the minimum investment goes by the day the petition
+// is received. The amounts from the 2032 adjustment are not published.
+describe('EB-5 minimum investment by petition receipt (task 291)', () => {
+  const invested = (
+    petitionFiledOn: string,
+    project: 'standard' | 'tea' | 'infrastructure',
+    capitalUsd?: number,
+    petitionStatus: 'pending' | 'approved' = 'pending',
+  ): UsFullRequest => ({
+    ...eb5,
+    simulationDate:
+      petitionFiledOn > '2027-06-01' ? petitionFiledOn : '2027-06-01',
+    admission: { ...eb5.admission, petitionStatus, petitionFiledOn },
+    employment: {
+      ...eb5.employment,
+      investment: { ...eb5.employment!.investment, project, capitalUsd },
+    },
+  });
+  const amount = (request: UsFullRequest) =>
+    condition(request, 'C31-INVESTMENT-AMOUNT');
+
+  test.each([
+    ['2022-03-15', 1050000, 800000],
+    ['2026-12-31', 1050000, 800000],
+    ['2027-01-01', 1250000, 937500],
+    ['2031-12-31', 1250000, 937500],
+  ])(
+    'a petition received on %s needs USD %i, or USD %i in a TEA or infrastructure project',
+    (receivedOn, standard, reduced) => {
+      for (const [project, minimum] of [
+        ['standard', standard],
+        ['tea', reduced],
+        ['infrastructure', reduced],
+      ] as const) {
+        expect(amount(invested(receivedOn, project, minimum)).status).toBe(
+          'MET',
+        );
+        expect(amount(invested(receivedOn, project, minimum - 1)).status).toBe(
+          'NOT_MET',
+        );
+      }
+      expect(amount(invested(receivedOn, 'standard')).status).toBe('UNKNOWN');
+    },
+  );
+
+  test.each(['2022-03-14', '2032-01-01'])(
+    'no registered amount covers a petition received on %s',
+    (receivedOn) => {
+      for (const project of ['standard', 'tea', 'infrastructure'] as const)
+        expect(amount(invested(receivedOn, project, 1250000))).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-264'],
+        });
+    },
+  );
+
+  test('an approved petition keeps its own finding on the amount', () => {
+    // Without the amount or the receipt date entered, the approval settles it.
+    for (const request of [
+      invested('2027-01-01', 'standard', undefined, 'approved'),
+      invested('2032-01-01', 'tea', 800000, 'approved'),
+      // Received under the earlier amounts and assessed under the later ones.
+      invested('2026-12-31', 'tea', 800000, 'approved'),
+    ])
+      expect(amount(request)).toMatchObject({
+        status: 'MET',
+        explanation:
+          'The approved investor petition establishes the original capital requirement.',
+      });
+  });
+
+  test('the explanation says which receipt dates each amount covers', () => {
+    const both = (request: UsFullRequest) =>
+      (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({ ...request, locale }),
+      );
+    const text = (result: ReturnType<typeof both>[number]) =>
+      result.columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'US-C31-INVESTMENT-AMOUNT',
+      )!;
+    const published = both(invested('2026-12-31', 'tea', 800000));
+    expect(published.map((result) => text(result).explanation)).toEqual([
+      '2027-01-01 起收件的请愿，标准项目至少投资 USD 1250000，合资格的目标就业区（TEA）或基建项目至少 USD 937500；2022-03-15 至 2026-12-31 收件的，分别至少 USD 1050000 和 USD 800000。',
+      'Petitions received from 2027-01-01 need at least USD 1250000 for standard projects or USD 937500 for eligible targeted employment area (TEA) or infrastructure projects; those received from 2022-03-15 to 2026-12-31 need at least USD 1050000 or USD 800000 respectively.',
+    ]);
+    expect(
+      text(published[0]).sources.map(({ srcId, locator }) => [srcId, locator]),
+    ).toContainEqual([
+      'SRC-868',
+      '91 FR 86222 (PDF p3), section I.B and Table 1',
+    ]);
+    const open = both(invested('2032-01-01', 'tea', 937500));
+    expect(open.map((result) => text(result).explanation)).toEqual([
+      '投资额从 2032-01-01 起再次调整，下一次调整的数额还没公布，所以待确认。2027-01-01 至 2031-12-31 收件的请愿，标准项目至少投资 USD 1250000，合资格的目标就业区（TEA）或基建项目至少 USD 937500。',
+      'The investment amounts change again on 2032-01-01 and the new ones have not been published, so the minimum is still to be confirmed. Petitions received from 2027-01-01 to 2031-12-31 need at least USD 1250000 for standard projects or USD 937500 for eligible targeted employment area (TEA) or infrastructure projects.',
+    ]);
+    expectSameFigures(published[0], published[1]);
+    expectSameFigures(open[0], open[1]);
   });
 });
 

@@ -1012,6 +1012,10 @@ export const sourcePages: Record<
       undefined,
       'https://www.uscis.gov/sites/default/files/document/forms/i-526instr.pdf',
     ],
+    [
+      undefined,
+      'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification',
+    ],
   ],
   'SRC-308': [
     [

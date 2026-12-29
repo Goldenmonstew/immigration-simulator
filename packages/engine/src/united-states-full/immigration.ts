@@ -1001,18 +1001,22 @@ export function employmentChecks(
               }),
             ),
     );
+    // The amounts go by the day USCIS receives the petition (SRC-868, 91 FR
+    // 86222). Those from the next adjustment are not published yet.
     const petitionReceipt = immigrantPetitionReceipt(request, receipt);
-    const current =
+    const amounts =
       petitionReceipt !== undefined &&
       (!admission?.petitionFiledOn || petitionReceipt <= date) &&
-      petitionReceipt >= law.rulesFrom &&
-      petitionReceipt < law.firstAdjustment;
+      petitionReceipt < law.nextAdjustment
+        ? law.amounts.filter(({ from }) => from <= petitionReceipt).at(-1)
+        : undefined;
     const minimum =
       input?.project === 'standard'
-        ? law.standardUsd
+        ? amounts?.standardUsd
         : input?.project
-          ? law.reducedUsd
+          ? amounts?.reducedUsd
           : undefined;
+    const [earlier, latest] = law.amounts;
     const approvedProject = facts.has('investmentProject');
     return [
       ...based,
@@ -1022,25 +1026,25 @@ export function employmentChecks(
         'Minimum EB-5 capital investment',
         carryForward(
           facts.has('investmentAmount'),
-          current && minimum !== undefined
-            ? atLeast(input?.capitalUsd, minimum)
-            : undefined,
+          minimum === undefined
+            ? undefined
+            : atLeast(input?.capitalUsd, minimum),
         ),
-        s.eb5,
+        [...s.eb5, ...s.eb5Amounts],
         'PD-264',
         facts.has('investmentAmount')
           ? [
               '沿用获批投资请愿对本金的认定。',
               'The approved investor petition establishes the original capital requirement.',
             ]
-          : petitionReceipt && petitionReceipt >= law.firstAdjustment
+          : petitionReceipt && petitionReceipt >= law.nextAdjustment
             ? [
-                `${law.firstAdjustment} 起的投资额官方还没公布，所以待确认。标准项目 USD ${law.standardUsd}、合资格 TEA 或基建 USD ${law.reducedUsd}，只适用于此前收件的请愿。`,
-                `The investment amounts from ${law.firstAdjustment} have not been officially published, so the minimum is still to be confirmed. USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects apply only to petitions received before that date.`,
+                `投资额从 ${law.nextAdjustment} 起再次调整，下一次调整的数额还没公布，所以待确认。${latest.from} 至 ${addDays(law.nextAdjustment, -1)} 收件的请愿，标准项目至少投资 USD ${latest.standardUsd}，合资格的目标就业区（TEA）或基建项目至少 USD ${latest.reducedUsd}。`,
+                `The investment amounts change again on ${law.nextAdjustment} and the new ones have not been published, so the minimum is still to be confirmed. Petitions received from ${latest.from} to ${addDays(law.nextAdjustment, -1)} need at least USD ${latest.standardUsd} for standard projects or USD ${latest.reducedUsd} for eligible targeted employment area (TEA) or infrastructure projects.`,
               ]
             : [
-                `本版标准项目 USD ${law.standardUsd}，合资格 TEA 或基建 USD ${law.reducedUsd}。自 ${law.firstAdjustment} 起需核对新门槛。`,
-                `This schedule uses USD ${law.standardUsd} for standard projects and USD ${law.reducedUsd} for eligible TEA or infrastructure projects. Confirm the new amounts from ${law.firstAdjustment}.`,
+                `${latest.from} 起收件的请愿，标准项目至少投资 USD ${latest.standardUsd}，合资格的目标就业区（TEA）或基建项目至少 USD ${latest.reducedUsd}；${earlier.from} 至 ${addDays(latest.from, -1)} 收件的，分别至少 USD ${earlier.standardUsd} 和 USD ${earlier.reducedUsd}。`,
+                `Petitions received from ${latest.from} need at least USD ${latest.standardUsd} for standard projects or USD ${latest.reducedUsd} for eligible targeted employment area (TEA) or infrastructure projects; those received from ${earlier.from} to ${addDays(latest.from, -1)} need at least USD ${earlier.standardUsd} or USD ${earlier.reducedUsd} respectively.`,
               ],
       ),
       check(
