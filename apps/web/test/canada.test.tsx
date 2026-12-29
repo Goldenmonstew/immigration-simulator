@@ -1630,7 +1630,7 @@ test('policy conditions list pending details from later fee years and the time b
     rules.find((rule) => rule.id === id)!.pendingDetails;
   for (const id of ['CA-R27', 'CA-R28', 'CA-R70', 'CA-R80'])
     expect(pending(id), id).toContain('PD-258');
-  // Québec's 2027 amounts are not published yet (SRC-830).
+  // Québec's amounts after 2027 are not published yet.
   for (const id of ['CA-R62', 'CA-R78'])
     expect(pending(id), id).toContain('PD-680');
   // A sponsorship examined in a later year than it was filed, and assets
@@ -1662,25 +1662,45 @@ test('the policy page lists Canadian routes, all conditions and only Canadian so
   expect(listed).toContain('SRC-279');
   expect(listed).not.toContain('SRC-001');
   expect(listed).not.toContain('SRC-110');
-  expect(html.match(/data-policy-change=/g)).toHaveLength(4);
+  expect(html.match(/data-policy-change=/g)).toHaveLength(5);
   const english = render(<CanadaPolicyPage />, 'en');
   expect(english).toContain('Physical residency baseline');
   expect(english).toContain(t('ca.goal.CA-AIP', 'en'));
 });
 
 test.each(['zh-CN', 'en'] as const)(
-  'the changelog gives the 2027 Québec fees and the scales still to come in %s',
+  'the changelog gives the 2027 Québec fees and financial requirements in %s',
   (locale) => {
     const change = render(<CanadaPolicyPage />, locale)
       .split('data-policy-change="2027-01-01"')[1]
       .split('data-policy-change=')[0];
-    expect(change).toContain(t('ca.policy.quebecFeeChange', locale));
-    for (const amount of [970, 207, 346, 139])
+    expect(change).toContain(t('ca.policy.quebecChange', locale));
+    for (const amount of ['970', '207', '346', '139'])
       expect(change).toContain(`CAD ${amount}`);
-    expect(change).toContain('3.15%');
-    expect(change).toContain('2026-12-31');
-    expect(change).toContain('PD-680');
-    expect(change).toContain('SRC-830');
+    for (const [amount, before] of [
+      ['4,081', '3,957'],
+      ['5,986', '5,803'],
+      ['30,576', '29,642'],
+    ]) {
+      expect(change).toContain(`CAD ${amount}`);
+      expect(change).toContain(before);
+    }
+    expect(change).toContain('avis_juridiques/2652.pdf#page=6');
+    expect(change).not.toMatch(/\{\w+\}/);
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'the changelog says which year’s allocation open Ontario applications use in %s',
+  (locale) => {
+    const change = render(<CanadaPolicyPage />, locale)
+      .split('data-policy-change="2026-12-22"')[1]
+      .split('data-policy-change=')[0];
+    for (const text of ['2026', '14,119', '2027'])
+      expect(change).toContain(text);
+    expect(change).toContain(
+      'href="https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates"',
+    );
     expect(change).not.toMatch(/\{\w+\}/);
   },
 );
@@ -1914,48 +1934,48 @@ test.each(['zh-CN', 'en'] as const)(
     });
     const children = (n: number) =>
       label('ca.policy.children').replace('{n}', String(n));
-    const quebec = shown('familyQuebecIncome') as Record<string, unknown>;
-    expect(quebec.own).toEqual(
-      [29642, 40015, 49401, 56819, 63237].map((value, i) => ({
+    const quebec = shown('familyQuebecIncome') as Record<string, unknown>[];
+    expect(quebec.map(({ from }) => from)).toEqual([
+      '2026-01-01',
+      '2027-01-01',
+    ]);
+    expect(quebec[1].own).toEqual(
+      [30576, 41275, 50957, 58609, 65229].map((value, i) => ({
         [size]: i + 1,
         [amount]: value,
       })),
     );
-    expect(quebec.groups).toEqual([
+    const group = (adults: number, amounts: number[], extraChild: number) => ({
+      [label('ca.field.adults')]: adults,
+      ...Object.fromEntries(amounts.map((value, n) => [children(n), value])),
+      [label('ca.policy.extraChild')]: extraChild,
+    });
+    expect(quebec[0].groups).toEqual([
+      group(0, [0, 10261, 16262], 5422),
+      group(1, [21682, 29131, 32895], 3760),
+      group(2, [31796, 35617, 38450], 2823),
+    ]);
+    expect(quebec[1].groups).toEqual([
+      group(0, [0, 10584, 16774], 6190),
+      group(1, [22365, 30049, 33931], 3883),
+      group(2, [32798, 36739, 39661], 2922),
+    ]);
+    expect(quebec[1]).not.toHaveProperty('extraChild');
+    const minors = label('ca.policy.minorChildren');
+    const byMinors = (amounts: number[]) =>
+      amounts.map((value, i) => ({ [minors]: i, [amount]: value }));
+    expect(shown('quebecSelectionScales')).toMatchObject([
       {
-        [label('ca.field.adults')]: 0,
-        [children(0)]: 0,
-        [children(1)]: 10261,
-        [children(2)]: 16262,
-        [label('ca.policy.extraChild')]: 5422,
+        from: '2026-01-01',
+        single: byMinors([3957, 5318, 6002, 6687]),
+        couple: byMinors([5803, 6500, 7016, 7531]),
       },
       {
-        [label('ca.field.adults')]: 1,
-        [children(0)]: 21682,
-        [children(1)]: 29131,
-        [children(2)]: 32895,
-        [label('ca.policy.extraChild')]: 3760,
-      },
-      {
-        [label('ca.field.adults')]: 2,
-        [children(0)]: 31796,
-        [children(1)]: 35617,
-        [children(2)]: 38450,
-        [label('ca.policy.extraChild')]: 2823,
+        from: '2027-01-01',
+        single: byMinors([4081, 5485, 6191, 6897]),
+        couple: byMinors([5986, 6705, 7237, 7769]),
       },
     ]);
-    expect(quebec).not.toHaveProperty('extraChild');
-    const minors = label('ca.policy.minorChildren');
-    expect(shown('quebecSelection2026')).toMatchObject({
-      single: [3957, 5318, 6002, 6687].map((value, i) => ({
-        [minors]: i,
-        [amount]: value,
-      })),
-      couple: [5803, 6500, 7016, 7531].map((value, i) => ({
-        [minors]: i,
-        [amount]: value,
-      })),
-    });
     const fees = (year: string, first: number, other: number) => ({
       [label('ca.policy.filingYear')]: year,
       [label('ca.policy.firstPerson')]: first,

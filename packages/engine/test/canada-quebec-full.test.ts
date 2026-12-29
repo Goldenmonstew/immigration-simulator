@@ -334,24 +334,83 @@ describe('Québec PSTQ selection and federal filing', () => {
         officialContractAmount: 3957,
       }).status,
     ).toBe('MET');
-    // The scale runs to December 31, 2026. The 2027 one is not published
-    // (SRC-830, PD-680), so only an amount confirmed by the MII can decide.
+    expect(check(70, mixed).explanation).toContain('2146'); // 940 + 6 × 201.
+    expect(check(70, { feePaid: 939 }).status).toBe('NOT_MET');
+  });
+  // SRC-273 quebec-funds.pdf p.1, 2027: the form's rows and its three worked
+  // examples. Annexe C counts people by age (SRC-830 PDF p.7), so a single
+  // applicant with adult dependants takes the rows for two or more adults.
+  test.each([
+    // Partner, adult dependants, minors: the amount for a 2027 filing.
+    [false, 0, 0, 4081],
+    [false, 0, 1, 5485],
+    [false, 0, 2, 6191],
+    [false, 0, 3, 6897],
+    [false, 0, 4, 7603],
+    [true, 0, 0, 5986],
+    [true, 0, 1, 6705],
+    [true, 0, 2, 7237],
+    [true, 0, 3, 7769],
+    [true, 0, 4, 8301],
+    [true, 2, 0, 9792],
+    [false, 1, 0, 5986],
+    [false, 1, 3, 7769],
+    [false, 2, 1, 8608],
+  ])(
+    'the 2027 scale: partner %s, %i adult dependants and %i minors need CAD %i',
+    (
+      accompanyingPartner,
+      accompanyingAdultDependants,
+      accompanyingMinorChildren,
+      amount,
+    ) => {
+      const funds = (availableFunds: number) =>
+        check(
+          62,
+          {
+            filed: '2027-01-01',
+            accompanyingPartner,
+            accompanyingAdultDependants,
+            accompanyingMinorChildren,
+            availableFunds,
+          },
+          undefined,
+          '2027-01-02',
+        );
+      expect(funds(amount)).toMatchObject({
+        status: 'MET',
+        explanation: expect.stringContaining(`CAD ${amount}`),
+      });
+      expect(funds(amount - 1).status).toBe('NOT_MET');
+    },
+  );
+  test('the self-sufficiency scale follows the filing date and stays open for 2028', () => {
     const onDate = (filed: string, patch: Partial<QuebecAnswers> = {}) =>
-      check(62, { filed, ...patch }, undefined, '2027-01-02');
-    expect(onDate('2026-12-31').status).toBe('MET');
-    const unpublished = onDate('2027-01-01', { availableFunds: 100000 });
+      check(62, { filed, ...patch }, undefined, '2028-01-05');
+    for (const [filed, amount] of [
+      ['2026-12-31', 3957],
+      ['2027-01-01', 4081],
+      ['2027-12-31', 4081],
+    ] as const) {
+      expect(onDate(filed, { availableFunds: amount }).status, filed).toBe(
+        'MET',
+      );
+      expect(onDate(filed, { availableFunds: amount - 1 }).status, filed).toBe(
+        'NOT_MET',
+      );
+    }
+    // The 2028 scale is not published (PD-680), so only an amount confirmed by
+    // the MII can decide.
+    const unpublished = onDate('2028-01-01', { availableFunds: 100000 });
     expect(unpublished).toMatchObject({
       status: 'UNKNOWN',
       pendingDetails: ['PD-680'],
+      explanation: expect.stringContaining('2028'),
     });
-    expect(unpublished.explanation).toContain('3.15%');
     expect(unpublished.explanation).not.toMatch(/CAD/);
-    expect(unpublished.sources.map(({ srcId }) => srcId)).toContain('SRC-830');
-    expect(onDate('2027-01-01', { officialContractAmount: 3957 }).status).toBe(
+    expect(onDate('2028-01-01', { officialContractAmount: 3957 }).status).toBe(
       'MET',
     );
-    expect(check(70, mixed).explanation).toContain('2146'); // 940 + 6 × 201.
-    expect(check(70, { feePaid: 939 }).status).toBe('NOT_MET');
   });
   // SRC-830 p.1: 970 and 207 from January 1, 2027, by filing date.
   test.each([

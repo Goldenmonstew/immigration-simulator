@@ -18,6 +18,12 @@ function title(key: TranslationKey) {
 const v = ca.values;
 const [set] = canadaRuleSets;
 
+// Québec's yearly amounts on either side of January 1, 2027.
+const [, selectionFees] = v.quebecSelectionFees.value;
+const [, sponsorFees] = v.familyQcFees.value;
+const [scaleBefore, scale] = v.quebecSelectionScales.value;
+const [incomeBefore, income] = v.familyQuebecIncome.value;
+
 // A PR date one residence window before the policy date.
 const windowBefore =
   String(Number(ca.asOf.slice(0, 4)) - v.prWindowYears.value) +
@@ -38,7 +44,7 @@ const branches: (Omit<CaFullRequest, 'simulationDate' | 'locale'> & {
     temporaryPeriods: [],
   },
   // From the next federal fee adjustment neither the published schedule nor
-  // the current Québec income table applies (PD-258).
+  // the published Québec amounts apply (PD-258, PD-680).
   {
     simulationDate: v.federalFees.value.nextAdjustment,
     family: { quebec: true },
@@ -85,17 +91,16 @@ const branches: (Omit<CaFullRequest, 'simulationDate' | 'locale'> & {
   // A Québec undertaking still undecided the year after filing (PD-682), with
   // assets that suffice for a short term but not for a long one (PD-683).
   {
-    simulationDate: addDays(v.familyQuebecIncome.value.toDate, 1),
+    simulationDate: income.from,
     family: {
       quebec: true,
       province: {
-        submissionDate: v.familyQuebecIncome.value.toDate,
+        submissionDate: incomeBefore.to,
         ownHouseholdSize: 1,
         sponsoredGroups: [{ adults: 1, children: 0 }],
-        eligibleCanadianIncome: v.familyQuebecIncome.value.own[0],
+        eligibleCanadianIncome: incomeBefore.own[0],
         eligibleCanadianAssets:
-          v.familyQuebecIncome.value.groups[1][0] *
-          v.familyQcUndertaking.value.youngYears,
+          incomeBefore.groups[1][0] * v.familyQcUndertaking.value.youngYears,
       },
     },
   },
@@ -181,10 +186,9 @@ function displayParameter(
     case 'familyQuebecIncome': {
       // Table B: adults by row, children by column, with each further
       // child priced by the row.
-      const { extraChild, ...table } = v.familyQuebecIncome.value;
       const children = (n: number) =>
         label('ca.policy.children').replace('{n}', String(n));
-      return {
+      return v.familyQuebecIncome.value.map(({ extraChild, ...table }) => ({
         ...table,
         own: bySize(table.own),
         groups: table.groups.map((amounts, adults) => ({
@@ -194,17 +198,15 @@ function displayParameter(
           ),
           [label('ca.policy.extraChild')]: extraChild[adults],
         })),
-      };
+      }));
     }
-    case 'quebecSelection2026': {
-      const rates = v.quebecSelection2026.value;
-      return {
+    case 'quebecSelectionScales':
+      return v.quebecSelectionScales.value.map((rates) => ({
         ...rates,
         single: byChildren(rates.single),
         couple: byChildren(rates.couple),
         singleWithAdults: byChildren(rates.singleWithAdults),
-      };
-    }
+      }));
     case 'quebecSelectionFees':
     case 'familyQcFees':
       return v[name].value.map(({ from, first, other }) => ({
@@ -222,20 +224,36 @@ function displayParameter(
   }
 }
 
-const selectionFees = v.quebecSelectionFees.value.at(-1)!;
-const sponsorFees = v.familyQcFees.value.at(-1)!;
-const quebecFeeSummary = (locale: Locale) =>
-  Object.entries({
-    applicant: selectionFees.first,
-    member: selectionFees.other,
-    firstSponsored: sponsorFees.first,
-    otherSponsored: sponsorFees.other,
-    percent: v.quebecScaleIncrease.value.percent,
-    tableThrough: v.quebecSelection2026.value.to,
-  }).reduce(
-    (text, [name, value]) => text.replace(`{${name}}`, String(value)),
-    t('ca.policy.quebecFeeSummary', locale),
+// A changelog text with its {placeholders} filled in and amounts grouped.
+const fill = (
+  key: TranslationKey,
+  locale: Locale,
+  values: Record<string, number | string>,
+) =>
+  Object.entries(values).reduce(
+    (text, [name, value]) =>
+      text.replace(`{${name}}`, value.toLocaleString(locale)),
+    t(key, locale),
   );
+
+const quebecAmounts = {
+  applicant: selectionFees.first,
+  member: selectionFees.other,
+  firstSponsored: sponsorFees.first,
+  otherSponsored: sponsorFees.other,
+  single: scale.single[0],
+  singleBefore: scaleBefore.single[0],
+  couple: scale.couple[0],
+  coupleBefore: scaleBefore.couple[0],
+  income: income.own[0],
+  incomeBefore: incomeBefore.own[0],
+};
+const { year, reachedOn, nominations } = v.ontarioAllocation.value;
+const ontario = {
+  year: String(year),
+  nextYear: String(year + 1),
+  nominations,
+};
 
 export const canadaPolicy = withPolicySources({
   ruleSets: [set],
@@ -250,15 +268,24 @@ export const canadaPolicy = withPolicySources({
   changelog: [
     {
       date: selectionFees.from,
-      title: t('ca.policy.quebecFeeChange'),
-      titleEn: t('ca.policy.quebecFeeChange', 'en'),
-      summary: quebecFeeSummary('zh-CN'),
-      summaryEn: quebecFeeSummary('en'),
+      title: t('ca.policy.quebecChange'),
+      titleEn: t('ca.policy.quebecChange', 'en'),
+      summary: fill('ca.policy.quebecSummary', 'zh-CN', quebecAmounts),
+      summaryEn: fill('ca.policy.quebecSummary', 'en', quebecAmounts),
       sources: [
         ...v.quebecSelectionFees.sources,
         ...v.familyQcFees.sources,
-        ...v.quebecScaleIncrease.sources,
+        ...v.quebecSelectionScales.sources,
+        ...v.familyQuebecIncome.sources,
       ],
+    },
+    {
+      date: reachedOn,
+      title: fill('ca.policy.ontarioChange', 'zh-CN', ontario),
+      titleEn: fill('ca.policy.ontarioChange', 'en', ontario),
+      summary: fill('ca.policy.ontarioSummary', 'zh-CN', ontario),
+      summaryEn: fill('ca.policy.ontarioSummary', 'en', ontario),
+      sources: [...v.ontarioAllocation.sources],
     },
     {
       date: v.citRightFeeFrom.value,
