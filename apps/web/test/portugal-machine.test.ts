@@ -1688,10 +1688,10 @@ describe('a permit entered as temporary beside answers on protection', () => {
     expect(hint(plainDraft)).toBeUndefined();
     const spoken = edit(plainDraft, set(basis, 'international-protection'));
     expect(hint(spoken)).toMatch(
-      /^这张若是等候国际保护决定期间的许可，或者是获得国际保护后发的居留许可，请改选对应的类型/,
+      /^这张若是等候国际保护决定期间的许可，或者是获得国际保护后依据庇护法签发的居留许可，请改选对应的类型/,
     );
     expect(hint(spoken, 'en')).toMatch(
-      /^If this is the permit held while your claim for international protection/,
+      /^If this is the permit held while your claim for international protection was decided, or the one issued under the asylum law once it was granted,/,
     );
     // Its answer stays, and nothing stops the questionnaire.
     expect(machine.validateStep(spoken, 1, 'zh-CN', today)).toEqual({});

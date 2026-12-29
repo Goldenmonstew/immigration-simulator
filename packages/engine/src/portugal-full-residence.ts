@@ -767,8 +767,8 @@ function protectionTime(
     asksGrant &&
       (grantedOn
         ? L(
-            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）`,
-            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as permits for international protection`,
+            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）`,
+            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as permits for international protection where they were issued under the asylum law and as their actual type otherwise`,
           )
         : L('补答获得保护的日期', 'enter the date protection was granted')),
     open &&

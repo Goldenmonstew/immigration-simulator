@@ -618,7 +618,7 @@ describe('the date time alone gives, with nothing else answered', () => {
       // The permits since the grant: where nothing before it is open.
       expect(result([first], '2024-07-01')).toEqual([
         '2028-03-02',
-        '把获得保护（2024-07-01）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）',
+        '把获得保护（2024-07-01）以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）',
       ]);
       expect(result([first], '2024-07-02')).toEqual(['2028-03-02', undefined]);
       // The continuity: not where the absences leave it open anyway.
@@ -780,7 +780,17 @@ describe('the date time alone gives, with nothing else answered', () => {
           { protectionGrantedOn: '2023-06-10' },
         ).explanation,
       ).toMatch(
-        /^最早可能是 2027-01-11，请把获得保护（2023-06-10）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）。录入的最后一张居留许可从 2023-06-01 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。/,
+        /^最早可能是 2027-01-11，请把获得保护（2023-06-10）以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）。录入的最后一张居留许可从 2023-06-01 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。/,
+      );
+      // Not every permit issued since is one for protection.
+      expect(
+        applied(
+          '2019-03-01',
+          { permits: [card('2023-06-01')], trips: away, locale: 'en' },
+          { protectionGrantedOn: '2023-06-10' },
+        ).explanation,
+      ).toContain(
+        'please enter every residence permit issued since protection was granted (2023-06-10) in your residence record, as permits for international protection where they were issued under the asylum law and as their actual type otherwise.',
       );
       // Not with one from the day of the grant, or without that day.
       for (const [permits, day] of [
@@ -803,7 +813,7 @@ describe('the date time alone gives, with nothing else answered', () => {
       );
       expect(result).toMatchObject({ time: none, status: 'UNKNOWN' });
       expect(result.explanation).toMatch(
-        /^最早可能是 2027-01-11，请把获得保护（2023-05-20）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）。/,
+        /^最早可能是 2027-01-11，请把获得保护（2023-05-20）以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）。/,
       );
     });
 
