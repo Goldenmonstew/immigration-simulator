@@ -20,6 +20,11 @@ const pre2024Rules =
   currentLaw2026_11.values.skilledWorkerPre2024RulesBefore.value;
 const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 
+// Older visas under the names in the list: Tier 2 (General) counts as Skilled
+// Worker (SRC-050 §22.1); the others are named in SRC-861 p54.
+const olderVisas =
+  '旧签证这样选：Tier 2 (General) 选“技术工作者”，Tier 1 (Exceptional Talent) 选“全球人才”，Innovator 选“创新创始人”；Tier 1 (Entrepreneur)、Tier 1 (Investor)、Tier 1 (General) 和 Representative of an Overseas Business 选“其他”。';
+
 export const zhCN = {
   ...machineZh,
   'swChild.choose': '按已定居 Skilled Worker 的子女身份申请',
@@ -349,6 +354,7 @@ export const zhCN = {
     '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} 作为 Skilled Worker 定居，前提是那次申请符合条件、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。',
   'principal.settledDate': '定居获批日期',
   'principal.settledRoute': '定居时所持签证路线',
+  'principal.settledRouteHint': olderVisas,
   'episodes.immigrationSalaryList':
     '此次获批许可的担保岗位是否在 Immigration Salary List 上',
   'episodes.immigrationSalaryListHint': `Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件；${pre2024Rules} 前签发的 CoS 按当时的 Appendix Shortage Occupation List 核对。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。HC 791 自 ${islDeletedFrom} 起删除这份名单；该日或之后递交的定居申请，答“是”或“否”都按原文的几种读法分别核对，结论可能不同时标为待确认。`,
@@ -798,6 +804,7 @@ export const zhCN = {
   'studentFunds.loanLetterOn': '学生贷款函日期',
   'episodes.empty': '尚无签证片段。',
   'episodes.route': '签证路线',
+  'episodes.routeHint': `${olderVisas}短期学英语的 Short-term Student (English language) 签证及其前身选“访问”，不要选“学生”或“其他”：这段时间不计入 Long Residence（长居，LR 11.1(a)），选错会让长居的日期偏早。持普通 Student 签证读短期课程的，仍选“学生”。`,
   'episodes.from': '有效期开始',
   'episodes.to': '有效期结束',
   'episodes.role': '申请人身份',

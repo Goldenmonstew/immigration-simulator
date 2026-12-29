@@ -3595,3 +3595,9 @@
 | 4559 | 重算基线：护工收入一条的说明补上自雇的算法，三个用例只有文字变化 | `packages/engine/test/__snapshots__/bilingual.test.ts.snap`、`docs/review/adviser-packet.md` |
 | 4560 | 护工收入一题写清无薪或减薪怎么折算（SW 23A.7，SRC-814 p19，SRC-815 §5.10）。原来只写"按 SW 23A.7 调整计算期间"，过去 12 个月有两个月无薪产假、挣了 £24,000 的人会答"否"，结论由 5 年变成 10 年。现在题面说先折算再看是否达到；提示写明内政部可以调整，给出两种估算：合计不超过 3 个月的按其余月份的比例算，例如无薪 2 个月，看其余 10 个月是否达到 £25,000 的 10/12（约 £20,833）；有任何一次超过 3 个月的，改看第一次这样的缺勤开始那天为止的 12 个月。3 个月进参数文件，例子里的数由参数算出。中英文与主申请人那份一致，结论和日期的算法不变。 | `packages/policy-data/src/parameters/current-law-2026-11.ts`、`apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`packages/engine/src/types.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/contracts.md` |
 | 4561 | 护工收入一题写明：几次缺勤合计超过 3 个月、每次都没有超过的，官方没有写怎么折算（PD-733）；重算来源链接基线 | `apps/web/i18n/`、`docs/pending-details.md`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
+
+## 2026-12-27 任务 289
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4580 | 英国的签证选项旁写明几种旧签证怎么选：Tier 2 (General) 选技术工作者，Tier 1 (Exceptional Talent) 选全球人才，Innovator 选创新创始人，其他 Tier 1 与 Representative of an Overseas Business 选其他（SRC-861 p54、SRC-050 §22.1）；短期学英语的 Short-term Student (English language) 及其前身选访问，选成学生或其他，长居的日期会偏早（SRC-005 LR 11.1(a)）；普通 Student 签证的短期课程仍选学生。主申请人"定居时所持签证路线"用同一份名单，也写了前一半。选项的名称不变 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/app/uk/simulate/steps/{episodes,basic}.tsx`、`apps/web/test/current-law-inputs.test.tsx`、`docs/{contracts,SOURCES}.md` |

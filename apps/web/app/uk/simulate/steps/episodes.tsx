@@ -61,9 +61,13 @@ export function EpisodesStep({ form }: { form: FormKit }) {
             <legend>
               {t('episodes.item')} {index + 1}
             </legend>
-            <Field id={`${prefix}-route`} label={t('episodes.route')}>
+            <Field
+              id={`${prefix}-route`}
+              label={t('episodes.route')}
+              hint={t('episodes.routeHint')}
+            >
               <select
-                id={`${prefix}-route`}
+                {...fieldProps(`${prefix}-route`, true)}
                 value={episode.route}
                 onChange={(event) =>
                   updateEpisode(index, {
