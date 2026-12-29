@@ -142,17 +142,25 @@ export function notePlanned(
   };
 }
 
-/** For a projected filing after the final grant, assume renewal of that grant only. */
+/**
+ * For a projected filing after the final grant, assume renewal of that grant
+ * only, for as long as the period can still be completed after the filing (CR
+ * 1.1(b)); up to the filing itself, that would move it on by a day.
+ */
 export function timelineAtFiling(
   timeline: PersonTimeline,
   date: IsoDate,
 ): PersonTimeline {
   const last = finalGrant(timeline);
   if (!last || date <= last.validTo) return timeline;
+  const validTo = addDays(
+    date,
+    cl.values.continuousResidenceReferenceDays.value,
+  );
   return {
     ...timeline,
     episodes: timeline.episodes.map((e) =>
-      e === last ? { ...e, validTo: date, recordedTo: recordedEnd(e) } : e,
+      e === last ? { ...e, validTo, recordedTo: recordedEnd(e) } : e,
     ),
   };
 }

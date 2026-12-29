@@ -704,3 +704,21 @@ describe('a past UK Ancestry permission: later filing days (CR 1.1(d), CR 3.2)',
     expect(law.decidedBy).not.toContain('CL-ANCESTRY-RESIDENCE-5Y');
   });
 });
+
+test('what is still to be met names one application day, not the next one too', () => {
+  for (const job of [
+    { socCode: '2136' },
+    { socCode: '6135', salary: 26000 },
+    { socCode: '2211', salary: 60000 },
+  ]) {
+    const law = assess(december, {
+      timeline: person([ep('SKILLED_WORKER', '2024-08-01', '2027-07-31', job)]),
+    });
+    expect(law.earliestDate).toBe('2029-07-04');
+    const open = law.assumptions.filter((a) => a.includes('仍待满足或确认'));
+    expect(open.join('')).toContain('预计申请日 2029-07-04 仍待满足或确认：');
+    expect(
+      [...open, ...law.rules.map((r) => r.explanation)].join(''),
+    ).not.toContain('2029-07-05');
+  }
+});
