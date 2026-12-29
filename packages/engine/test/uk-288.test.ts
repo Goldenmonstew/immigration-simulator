@@ -859,3 +859,39 @@ describe('the earnings of a care worker (SW 23A.5–23A.7)', () => {
     }
   });
 });
+
+describe('what the Hong Kong BN(O) note says first (§23)', () => {
+  const bno = (from: string, to: string) => ep('HONG_KONG_BNO', from, to);
+  const student = ep('STUDENT', '2017-09-01', '2023-01-31');
+  const both = [student, bno('2023-02-01', '2028-02-01')];
+  const none = { lifeInTheUk: undefined };
+  const note = (timeline: PersonTimeline, locale?: 'en') =>
+    assess(december, { timeline, locale }).summary;
+
+  test('that both routes need Life in the UK, before their English', () => {
+    const lead = '长居和 BN(O) 都要通过 Life in the UK，这一项还没有填。';
+    expect(note(person(both, { ...b1, ...none }))).toBe(
+      `${lead}达到 B2 的话，长居 2027-08-04 就可以递交。按现行规则，BN(O) 有 B1 就够，所以这里按它算。`,
+    );
+    expect(note(person(both, { english: undefined, ...none }))).toBe(
+      `${lead}英语还没有填：长居要 B2；BN(O) 只要 B1，2028-01-04 起可以递交。`,
+    );
+    expect(note(person(both, { ...a2, ...none }))).toBe(
+      `${lead}达到 B2 的话，长居 2027-08-04 就可以递交；只到 B1 的话，BN(O) 2028-01-04 起可以递交。`,
+    );
+    expect(note(person(both, { ...b1, ...none }), 'en')).toBe(
+      'Long Residence and BN(O) both need the Life in the UK test, which is not filled in. With B2 English you could apply under Long Residence from 2027-08-04. Under the current rules B1 is enough for BN(O), so this result uses it.',
+    );
+  });
+
+  test('nothing on Life in the UK where it is passed or exempt', () => {
+    for (const lifeInTheUk of [{ passed: true }, { exempt: true }] as const)
+      expect(note(person(both, { ...b1, lifeInTheUk }))).toBe(
+        '达到 B2 的话，长居 2027-08-04 就可以递交。按现行规则，BN(O) 有 B1 就够，所以这里按它算。',
+      );
+    // Nor anything at all where English is no question.
+    expect(
+      note(person(both, { english: { exempt: true }, ...none })),
+    ).toBeUndefined();
+  });
+});

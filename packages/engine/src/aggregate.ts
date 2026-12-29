@@ -852,16 +852,41 @@ interface FilingRoute {
 const lacksLanguage = ({ language }: FilingRoute) =>
   language.some((rule) => rule.status === 'FAIL');
 
-/** What a route still takes in English and Life in the UK. */
-const needsOf = (L: Lang, { level, language }: FilingRoute) => {
-  const lacks = (id: RuleId) =>
-    language.some((r) => r.id === id && r.status !== 'PASS');
-  return [
-    lacks('CL-ENGLISH') && L(`达到 ${level()}`, `${level()} English`),
-    lacks('CL-KOL') && L('通过 Life in the UK', 'the Life in the UK test'),
+const lacks = ({ language }: FilingRoute, id: RuleId) =>
+  language.some((r) => r.id === id && r.status !== 'PASS');
+
+/**
+ * What a route still takes in English and Life in the UK, without the latter
+ * where it is `said` already.
+ */
+const needsOf = (L: Lang, route: FilingRoute, said = false) =>
+  [
+    lacks(route, 'CL-ENGLISH') &&
+      L(`达到 ${route.level()}`, `${route.level()} English`),
+    !said &&
+      lacks(route, 'CL-KOL') &&
+      L('通过 Life in the UK', 'the Life in the UK test'),
   ]
     .filter(Boolean)
     .join(L(' 并', ' and '));
+
+/**
+ * That several routes a note tells about all need Life in the UK, before it
+ * compares their English levels: said of one, the others would seem not to.
+ */
+const testForAll = (L: Lang, routes: FilingRoute[]) => {
+  const names = routes.filter((r) => lacks(r, 'CL-KOL')).map((r) => r.name);
+  if (names.length < 2) return '';
+  const last = names.at(-1)!;
+  // Chinese text has a space next to a name in Latin letters.
+  const [head, tail] = [/^\w/, /[\w)]$/].map(
+    (latin) => (name: string) => (latin.test(name) ? ' ' : ''),
+  );
+  const zh = names.slice(0, -1).join('、');
+  return L(
+    `${zh}${tail(zh)}和${head(last)}${last}${tail(last)}都要通过 Life in the UK，这一项还没有填。`,
+    `${names.slice(0, -1).join(', ')} and ${last} ${names.length > 2 ? 'all' : 'both'} need the Life in the UK test, which is not filled in. `,
+  );
 };
 
 /** The end of a sentence on a route open once the principal has settled. */
@@ -876,8 +901,10 @@ const ifSettledFirst = (L: Lang, { settlesFirst }: FilingRoute) =>
 /**
  * One or two short sentences on another route, or a later day, that compares
  * better on English or Life in the UK (contracts §23), and the routes they
- * are about. `selected` is undefined where the result has no date, `routesFrom`
- * gives the routes as seen on a later day.
+ * are about. `then` is on an exemption or a route that is not affected by the
+ * English level expected on Hong Kong BN(O): what is said of that comes before.
+ * `selected` is undefined where the result has no date, `routesFrom` gives the
+ * routes as seen on a later day.
  */
 function otherRouteNote(
   ctx: RuleContext,
@@ -885,7 +912,7 @@ function otherRouteNote(
   others: FilingRoute[],
   onBno: boolean,
   routesFrom: (date: IsoDate) => FilingRoute[],
-): { text: string; routes: FilingRoute[] } | undefined {
+): { text: string; then?: string; routes: FilingRoute[] } | undefined {
   const { timeline, simulationDate } = ctx;
   const L = textFor(ctx);
   const age = cl.values.settlementExemptionAge.value;
@@ -929,6 +956,7 @@ function otherRouteNote(
     const useful = earlier.filter((r, i) =>
       earlier.slice(0, i).every((o) => rank(r) < rank(o)),
     );
+    const test = testForAll(L, [...useful, ...(selected ? [selected] : [])]);
     const options = useful.map((r, i) => {
       const open = premise(r) + confirm(r);
       if (i)
@@ -938,39 +966,49 @@ function otherRouteNote(
         );
       const now = r.day === simulationDate;
       return L(
-        `${needsOf(L, r)} 的话，${now ? `${r.name}${gap(r)}现在` : `${dated(r)} `}就可以递交${open}`,
-        `With ${needsOf(L, r)} you could apply under ${r.name} ${now ? 'now' : `from ${r.day}`}${open}`,
+        `${needsOf(L, r, !!test)} 的话，${now ? `${r.name}${gap(r)}现在` : `${dated(r)} `}就可以递交${open}`,
+        `With ${needsOf(L, r, !!test)} you could apply under ${r.name} ${now ? 'now' : `from ${r.day}`}${open}`,
       );
     });
     const { english } = timeline;
     const level = selected?.level();
     const years = cl.values.settlementEnglishExceptionYears.value;
-    const why = !selected
-      ? ''
-      : ageExempt(timeline, selected.day)
+    const text = `${test}${options.join(L('；', '; '))}${L('。', '.')}`;
+    if (!selected) return { routes: useful, text };
+    const exempt = ageExempt(timeline, selected.day);
+    if (
+      !exempt &&
+      level &&
+      english &&
+      'cefrLevel' in english &&
+      meetsCefr(english.cefrLevel, level)
+    )
+      return {
+        routes: useful,
+        text:
+          text +
+          L(
+            `按现行规则，${selected.name}${gap(selected)}有 ${level} 就够，所以这里按它算。`,
+            ` Under the current rules ${level} is enough for ${selected.name}, so this result uses it.`,
+          ),
+      };
+    return {
+      routes: useful,
+      text,
+      then: exempt
         ? L(
             `${selected.day} 时你已满 ${age} 岁，免英语和 Life in the UK，所以这里按这一天算${premise(selected)}。`,
-            ` You will be ${age} by ${selected.day} and exempt from English and Life in the UK, so this result uses that day${premise(selected)}.`,
+            `You will be ${age} by ${selected.day} and exempt from English and Life in the UK, so this result uses that day${premise(selected)}.`,
           )
         : !level
           ? L(
               `${selected.name}${gap(selected)}没有英语要求，所以这里按它算。`,
-              ` ${selected.name} has no English requirement, so this result uses it.`,
+              `${selected.name} has no English requirement, so this result uses it.`,
             )
-          : english &&
-              'cefrLevel' in english &&
-              meetsCefr(english.cefrLevel, level)
-            ? L(
-                `按现行规则，${selected.name}${gap(selected)}有 ${level} 就够，所以这里按它算。`,
-                ` Under the current rules ${level} is enough for ${selected.name}, so this result uses it.`,
-              )
-            : L(
-                `${selected.day} 时你在英国已满 ${years} 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。`,
-                ` By ${selected.day} you will have ${years} years in the UK and, with an A2 English certificate, may come under an exception to the English requirement, so this result uses that day.`,
-              );
-    return {
-      routes: useful,
-      text: `${options.join(L('；', '; '))}${L('。', '.')}${why}`,
+          : L(
+              `${selected.day} 时你在英国已满 ${years} 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。`,
+              `By ${selected.day} you will have ${years} years in the UK and, with an A2 English certificate, may come under an exception to the English requirement, so this result uses that day.`,
+            ),
     };
   }
   if (!selected) return undefined;
@@ -1008,10 +1046,12 @@ function otherRouteNote(
   if (first === easier)
     return {
       routes: [easier],
-      text: L(
-        `英语还没有填：${selected.name}${gap(selected)}要 ${selected.level()}；${easier.name}${gap(easier)}只要 ${easier.level()}，${easier.day} 起可以递交。`,
-        `English is not filled in: ${selected.name} needs ${selected.level()}; ${easier.name} needs only ${easier.level()}, with applications from ${easier.day}.`,
-      ),
+      text:
+        testForAll(L, [selected, easier]) +
+        L(
+          `英语还没有填：${selected.name}${gap(selected)}要 ${selected.level()}；${easier.name}${gap(easier)}只要 ${easier.level()}，${easier.day} 起可以递交。`,
+          `English is not filled in: ${selected.name} needs ${selected.level()}; ${easier.name} needs only ${easier.level()}, with applications from ${easier.day}.`,
+        ),
     };
   const lacking = L(
     `按${gap(selected)}${selected.name}，`,
@@ -1036,9 +1076,10 @@ function otherRouteNote(
   if (first === aged && isSelected(first))
     return {
       routes: [],
-      text: L(
-        `${lacking}。等到 ${first.day} 再递交的话，你已满 ${age} 岁，免英语和 Life in the UK${premise(first)}${confirm(first)}。`,
-        `${lacking}. If you wait until ${first.day} to apply, you will be ${age} or over and exempt from English and Life in the UK${premise(first)}${confirm(first)}.`,
+      text: `${lacking}${L('。', '.')}`,
+      then: L(
+        `等到 ${first.day} 再递交的话，你已满 ${age} 岁，免英语和 Life in the UK${premise(first)}${confirm(first)}。`,
+        `If you wait until ${first.day} to apply, you will be ${age} or over and exempt from English and Life in the UK${premise(first)}${confirm(first)}.`,
       ),
     };
   const why =
@@ -1063,9 +1104,10 @@ function otherRouteNote(
             );
   return {
     routes: [first],
-    text: L(
-      `${lacking}。另有一条路线：${first.name}，${first.day} 起可以递交，${why}${premise(first)}${confirm(first)}。`,
-      `${lacking}. You could instead apply under ${first.name} from ${first.day}: ${why}${premise(first)}${confirm(first)}.`,
+    text: `${lacking}${L('。', '.')}`,
+    then: L(
+      `另有一条路线：${first.name}，${first.day} 起可以递交，${why}${premise(first)}${confirm(first)}。`,
+      `You could instead apply under ${first.name} from ${first.day}: ${why}${premise(first)}${confirm(first)}.`,
     ),
   };
 }
@@ -2103,6 +2145,16 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     .map((day) => bnoB2Reminder(ctx, day))
     .find(Boolean);
   const settledFirst = withPrincipal?.takenAsSettledOn;
+  const onPrincipal =
+    notYet &&
+    principalNote(
+      ctx,
+      ruleList,
+      route,
+      otherRoutes,
+      date === theirDate &&
+        !!decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id)),
+    );
   const summary = [
     settledFirst &&
       (decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id)) ??
@@ -2117,15 +2169,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
             : 'SW 39.1(b)',
       ),
     other?.text,
-    notYet &&
-      principalNote(
-        ctx,
-        ruleList,
-        route,
-        otherRoutes,
-        date === theirDate &&
-          !!decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id)),
-      ),
+    other?.then,
+    onPrincipal,
     reminder,
   ]
     .filter(Boolean)

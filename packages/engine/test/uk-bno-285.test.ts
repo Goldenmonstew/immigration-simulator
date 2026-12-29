@@ -872,7 +872,9 @@ describe('the route that English and Life in the UK already allow (contracts §2
       timeline: person(studentFirst, { lifeInTheUk: undefined }),
     });
     expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2028-01-04' });
-    expect(law.summary).toMatch(/^达到 B2 并通过 Life in the UK 的话/);
+    expect(law.summary).toMatch(
+      /^长居和 BN\(O\) 都要通过 Life in the UK，这一项还没有填。达到 B2 的话/,
+    );
   });
 
   test.each([
