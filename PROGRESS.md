@@ -3595,3 +3595,9 @@
 | 4559 | 重算基线：护工收入一条的说明补上自雇的算法，三个用例只有文字变化 | `packages/engine/test/__snapshots__/bilingual.test.ts.snap`、`docs/review/adviser-packet.md` |
 | 4560 | 护工收入一题写清无薪或减薪怎么折算（SW 23A.7，SRC-814 p19，SRC-815 §5.10）。原来只写"按 SW 23A.7 调整计算期间"，过去 12 个月有两个月无薪产假、挣了 £24,000 的人会答"否"，结论由 5 年变成 10 年。现在题面说先折算再看是否达到；提示写明内政部可以调整，给出两种估算：合计不超过 3 个月的按其余月份的比例算，例如无薪 2 个月，看其余 10 个月是否达到 £25,000 的 10/12（约 £20,833）；有任何一次超过 3 个月的，改看第一次这样的缺勤开始那天为止的 12 个月。3 个月进参数文件，例子里的数由参数算出。中英文与主申请人那份一致，结论和日期的算法不变。 | `packages/policy-data/src/parameters/current-law-2026-11.ts`、`apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`packages/engine/src/types.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/contracts.md` |
 | 4561 | 护工收入一题写明：几次缺勤合计超过 3 个月、每次都没有超过的，官方没有写怎么折算（PD-733）；重算来源链接基线 | `apps/web/i18n/`、`docs/pending-details.md`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
+
+## 2026-12-29 任务 291
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4600 | 登记 EB-5 最低投资额调整通知（SRC-868，91 FR 86220–86223，2026-12-28 刊登）：2027-01-01 至 2031-12-31 递交的请愿，标准额 USD 1,250,000，目标就业区与基建项目 USD 937,500。SRC-307 的 USCIS EB-5 分类页换成 2026-12-23 版，备注写明页首提示与通知一致，正文的表和基期还没有跟着改 | `docs/SOURCES.md`、`apps/web/lib/sources.ts` |
