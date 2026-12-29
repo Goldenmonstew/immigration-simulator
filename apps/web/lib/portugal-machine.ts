@@ -511,10 +511,12 @@ type Write = (value: unknown) => PortugalDraft;
 const blank = (value: Value) => value === null || value === '';
 const option = (value: string, label: string): Option => ({ value, label });
 
-// A cleared answer is removed so the engine reads it as unanswered.
+// A cleared answer is removed so the engine reads it as unanswered. An end
+// typed for a permit is the date on its card, whatever a comparison link kept.
 function withAnswer(record: Answers, name: string, value: unknown) {
   const next = { ...record, [name]: value };
   if (value === undefined) delete next[name];
+  if (name === 'to') delete next.recordedTo;
   return next;
 }
 

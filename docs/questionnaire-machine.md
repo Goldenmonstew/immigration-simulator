@@ -307,7 +307,7 @@ interface SourceView {
 
 | 国家 | 证件记录 | 勾上时怎么改 |
 |---|---|---|
-| 葡萄牙 | `permits` | 清空 `to`；有 `until` 的改填 `until` |
+| 葡萄牙 | `permits` | 清空 `to`；有 `until` 的改填 `until`。原来的到期日填进 `recordedTo`，已经有的保留原值，见表下 |
 | 西班牙 | `permits`、`residence.periods` | 清空 `to` |
 | 希腊 | `permits` 的 `to`、`blueCardMobility.greekBlueCardThrough`；同一张卡又填在 `currentCardExpiresOn`、`tenYear.cardExpiresOn`、`greekFamily.priorCardExpiry`、`euFamily.priorCardExpiry` 的 | 清空 |
 | 爱尔兰 | `permissions`、`ltr.registeredPeriods`、`ltr.family` 的 `dependentRegisteredPeriods` 与 `principalQualifyingPeriods`；同一张卡又填在 `registration.irpExpiresOn`、`eu.document.currentCardExpiresOn`、`wa.document.currentCardExpiresOn` 的 | 清空。家属登记那一行的 `dependentResidenceEvidence.to` 跟着清空，这个答案按日期对应到行。`document.filedOn` 已填的，那张卡的到期日不清空：递交时用的就是它 |
@@ -316,6 +316,12 @@ interface SourceView {
 | 马来西亚 | `passes` | 最后有效日必填，不能清空：另加一段同种类的准证，从到期次日起。网页把它的最后有效日写成新日期之后一年；这是假设，只表示那天准证仍有效 |
 | 英国 | `timeline.episodes`、`principal.episodes` 里开始日最晚的一段 | `validTo` 必填，不能清空：改到新日期之后 20 年，只表示那时许可仍在续接；原来的到期日填进 `recordedTo`。结果有 `principalSettles` 的，另填主申请人的 `takenAsSettledOn`。新日期晚于 2027-01-27 的，还要看 `skilledWorkerFiveYear.refused`；要多看几个 tax year 的，收入按 `incomeYears[].assumed` 沿用；绑定递交日的答案要重新问。后三项不论勾不勾都要做（都见 `docs/contracts.md` 第 24 节） |
 | 澳大利亚 | `visas`（只有 457、482） | 清空 `to`。与香港类别一起评估时，`hongKongPrimaryVisaTerms` 改为"否"：香港类别只算原来那份签证，续签的不算（第 9.5 节）。结果里的 `AU-HK-primary-visa` 会因此未满足，要向用户说明是这个原因 |
+
+葡萄牙的 `recordedTo`（任务 290，做法与英国的同名字段一样）记原来那张卡的到期日：续期不改它的含义，续期后的是另一张许可。
+
+- 离境上限（Lei 23/2007 art. 85 n.º 2 a）按每张许可的有效期分别检查。不填 `recordedTo`，引擎把两张并成一张，跨续期的离境会合在一起。例：卡 2026-12-31 到期，2026-10-01 至 2027-04-03 离境，两张里各约三个月，没有达到上限；不填的，`PT-B01-CANCELLATION-RISK` 会说达到了。
+- 只有这一项检查读它，年限与其他路径不受影响。结果与用户自己录入次日起的续卡相同。
+- 问卷不问，也不显示。它留在草稿、分享链接和 `activeAnswers` 里；用户改了这张许可的 `to` 就清掉（`applyEdit` 已处理），新填的就是卡面到期日。不是有效日期的，分享链接整个读不回来，App 存的草稿只丢掉这个字段、不列入 `dropped`。
 
 德国改了日期，以下几处不论勾不勾都要改，不改就与结果页推算的日期对不上：
 
@@ -1008,6 +1014,7 @@ App 三个模板建议的范围：
     - 无国籍人不顺延：Lei 37/81 art. 6(3) 要求的条件不含第 1 款 a 项（成年）。
   - 等候国际保护决定期间的许可（`protection-pending`）：入籍按合法居留计入，新旧国籍法相同，受理以前与到期后的空档不计（PD-743）；永久居留不算；欧盟长期居民一律当作等候时间，不进确定的日期（PD-726）。它不顶替别的许可：普通许可照常按时续期来推算，续期与两张卡之间的题照常问。记录里最后只有它时，到期后当作按时续期，列入 `renewedCards`，`PT-A02` 所在路径的 `assumptions` 写明假设获得保护。
   - 获得国际保护后的居留许可（`international-protection`）：入籍计入；欧盟长期居民与普通许可一样计入，并且是等候时间的终点；永久居留算不算没有写（PD-744），确定的日期不算它，算进去更早的写进 `PT-B01` 的说明，模拟日只有算它才够的为 `UNKNOWN`。到期、续期与 `temporary` 一样推算，但不走 `PT-TEMPORARY-RENEWAL`，`PT-E01` 的说明写明按庇护法续期。它的许可期内离境达到 art. 85 上限的，`PT-B01-CANCELLATION-RISK` 为 `UNKNOWN`（与黄金签证一样）；同时有 `temporary` 许可也达到上限的，仍为 `NOT_MET`，说明写那一张。
+  - 离境可能导致注销的检查（`PT-B01-CANCELLATION-RISK`）按每张许可分别算。没有填到期日的行（含推算的续卡）还代表以后的续期，哪天换卡不知道，所以只合计一张许可最长有效期以内的离境：普通与学习许可 3 年（art. 75 n.º 1），黄金签证 2 年（art. 90-A n.º 2），国际保护 5 年（Lei 27/2008 art. 67 n.º 1）。首张已经到期以后才达到上限的，分不清是不是在同一张里，为 `UNKNOWN`，说明写明；预告以后的离境同理。首张的最长期限到 2025-06-30 或更早就满的行，仍按填写的当一张：那时到期的卡被历次法令延长了好几年（PD-145）。
   - **入籍有离境记录时**（PD-144）照样给，说明写"国籍法没有规定离境怎么算，以登记机关认定为准"；路径状态仍是待确认。按居留许可年限已满的不给日期，`timeStatus` 是 `UNKNOWN`。
   - 伴侣入籍只有登记、对方国籍等关系条件都答了符合、只差年限时才给日期。伴侣、蓝卡与国际保护依据的年限由答案直接算，已满年限时不给 `timeStatus`。
   - 国际保护依据有两种算法，取较早满足的（PD-726）：

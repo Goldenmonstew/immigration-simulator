@@ -290,6 +290,12 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
       });
     }
   }
+  // Kept by a comparison, not asked for: the date on a card taken as renewed.
+  if (active.permits)
+    active.permits = active.permits.map((row, i) => {
+      const { recordedTo } = draft.permits![i];
+      return recordedTo ? { ...row, recordedTo } : row;
+    });
   return active;
 }
 
@@ -506,6 +512,9 @@ export function restoreStoredPortugalDraft(
     : { ...draft, completed, step };
 }
 
+const validRecordedDate = (value: unknown) =>
+  value === undefined || (typeof value === 'string' && validDate(value));
+
 function validTargets(value: unknown): value is PtTarget[] {
   return (
     Array.isArray(value) &&
@@ -550,7 +559,8 @@ export function decodePortugalDraft(
     ) ||
     portugalSteps.some(
       (_, step) => Object.keys(checkStep(draft, step, false)).length,
-    )
+    ) ||
+    draft.permits?.some(({ recordedTo }) => !validRecordedDate(recordedTo))
   )
     return undefined;
   const restored = restoreStoredPortugalDraft(draft, !!mode);
@@ -678,6 +688,12 @@ export function restorePortugalDraft(
     targets,
     completed: value.completed === true,
   } as unknown as PortugalDraft;
+  if (typed.permits)
+    typed.permits = typed.permits.map((row) =>
+      validRecordedDate(row.recordedTo)
+        ? row
+        : { ...row, recordedTo: undefined },
+    );
   const draft = restoreStoredPortugalDraft({
     ...typed,
     step: portugalStepList(typed).some(({ step }) => step === value.step)

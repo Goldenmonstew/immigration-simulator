@@ -1,12 +1,13 @@
 import { usePathname } from 'next/navigation';
 import { isValidElement, type ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { afterEach, expect, test, vi } from 'vitest';
+import { afterEach, describe, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
 import {
   evaluatePortugalFull,
   type CountryPathway,
   type PtFullRequest,
+  type PtPermitKind,
 } from '@uk-immigration/engine';
 import Home from '../app/page';
 import { GET as offlinePages } from '../app/offline-pages.json/route';
@@ -1672,6 +1673,15 @@ const branches: PtFullRequest[] = [
     // Long enough for the limits of a temporary permit, if they apply to it.
     trips: [{ departed: '2022-01-01', returned: '2022-09-01' }],
   },
+  // As long abroad once a renewal may have come in between.
+  ...(['temporary', 'golden-visa', 'international-protection'] as const).map(
+    (kind): PtFullRequest => ({
+      simulationDate: '2033-12-29',
+      route: 'other',
+      permits: [{ kind, from: '2026-01-01' }],
+      trips: [{ departed: '2032-01-01', returned: '2032-09-01' }],
+    }),
+  ),
   // Time abroad between the fewest and the most days of 10 months.
   {
     simulationDate: '2026-12-18',
@@ -1819,9 +1829,15 @@ test('the comparison renews the card that the projection renews', () => {
     const knobs = { ...pt.whatif.initial(draft), simulationDate: '2029-06-01' };
     return pt.whatif.apply(draft, knobs, renewedCards).permits;
   };
-  expect(renewed([card, last])).toEqual([{ ...card, to: undefined }, last]);
+  // Its date is cleared, and kept as that of the card before.
+  const next = (row: { kind: PtPermitKind; from: string; to: string }) => ({
+    kind: row.kind,
+    from: row.from,
+    recordedTo: row.to,
+  });
+  expect(renewed([card, last])).toEqual([next(card), last]);
   const alone = waiting('2024-03-01', '2027-02-28');
-  expect(renewed([alone])).toEqual([{ ...alone, to: undefined }]);
+  expect(renewed([alone])).toEqual([next(alone)]);
   // The one issued once protection is granted is a card like any other.
   const granted = {
     kind: 'international-protection' as const,
@@ -1830,8 +1846,69 @@ test('the comparison renews the card that the projection renews', () => {
   };
   expect(renewed([{ ...alone, to: '2025-02-28' }, granted])).toEqual([
     { ...alone, to: '2025-02-28' },
-    { ...granted, to: undefined },
+    next(granted),
   ]);
+});
+
+// Lei 23/2007 art. 85 n.º 2 a: the limits hold within each permit (task 290).
+describe('time abroad across a renewal in the comparison', () => {
+  const first = (kind: PtPermitKind) => ({
+    kind,
+    from: '2024-01-01',
+    to: '2026-12-31',
+  });
+  const draftOf = (permits: PortugalDraft['permits']): PortugalDraft => ({
+    ...permanentDraft(),
+    simulationDate: '2026-12-01',
+    permits,
+    trips: [{ departed: '2026-10-01', returned: '2027-04-03' }],
+  });
+  const compared = (draft: PortugalDraft, simulationDate: string) => {
+    const { renewedCards } = pt.run(draft, 'zh-CN');
+    const knobs = { ...pt.whatif.initial(draft), simulationDate };
+    const after = pt.whatif.apply(draft, knobs, renewedCards);
+    expect(pt.whatif.validate(after, knobs)).toEqual({});
+    return after;
+  };
+  const risk = (draft: PortugalDraft) =>
+    pt
+      .run(draft, 'zh-CN')
+      .columns[0].pathways.flatMap(({ checks }) => checks)
+      .find(({ id }) => id === 'PT-B01-CANCELLATION-RISK');
+
+  test.each([
+    'temporary',
+    'study',
+    'golden-visa',
+    'international-protection',
+  ] as const)('%s: as with the next card entered', (kind) => {
+    const after = compared(draftOf([first(kind)]), '2032-04-04');
+    expect(risk(after)).toMatchObject({ status: 'MET' });
+    expect(risk(after)).toEqual(
+      risk({
+        ...draftOf([first(kind), { kind, from: '2027-01-01' }]),
+        simulationDate: '2032-04-04',
+      }),
+    );
+  });
+
+  test('the date of the old card stays with the answers', () => {
+    const after = compared(draftOf([first('temporary')]), '2032-04-04');
+    const kept = [
+      { kind: 'temporary', from: '2024-01-01', recordedTo: '2026-12-31' },
+    ];
+    expect(after.permits).toEqual(kept);
+    // In a link, and in a comparison from there.
+    const linked = decodeDraft(pt, encodeDraft(pt, after))!;
+    expect(linked.permits).toEqual(kept);
+    expect(risk(linked)).toEqual(risk(after));
+    expect(compared(linked, '2034-01-01').permits).toEqual(kept);
+    for (const recordedTo of ['2026-02-30', '', 5, null])
+      expect(
+        pt.decodeDraft({ ...after, permits: [{ ...kept[0], recordedTo }] }),
+        String(recordedTo),
+      ).toBeUndefined();
+  });
 });
 
 test('the policy page lists exactly the sources and pending details the engine cites', () => {

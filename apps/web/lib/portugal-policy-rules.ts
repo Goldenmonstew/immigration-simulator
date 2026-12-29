@@ -307,6 +307,10 @@ export const portugalRules: RuleMeta[] = [
         'Lei 62/2026 art. 4 (art. 85, p8)',
         'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
       ),
+      // How long a permit lasts: ordinary, golden visa, for protection.
+      src('SRC-123', 'art. 75 n.º 1 (p65)'),
+      src('SRC-123', 'art. 90-A n.º 2 (p72)'),
+      src('SRC-690', 'Lei 27/2008 art. 67 n.º 1 (p29)'),
       protectionScope,
     ],
     ['PD-146', 'PD-744'],

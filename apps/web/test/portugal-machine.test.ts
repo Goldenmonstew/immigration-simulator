@@ -2452,6 +2452,47 @@ test('the refugee sponsor’s reference date is noted beside the result', () => 
   expect(run(renewal()).resultNotes).toEqual([]);
 });
 
+// Task 290: a comparison keeps the date on the card it takes as renewed, which
+// no question shows.
+test('the date a comparison kept goes once an end is typed', () => {
+  const permit = { kind: 'temporary' as const, from: '2024-01-01' };
+  const kept: PortugalDraft = {
+    ...create(permanent),
+    route: 'other',
+    permits: [{ ...permit, recordedTo: '2026-12-31' }],
+    trips: [],
+  };
+  expect(machine.activeAnswers(kept)).toMatchObject({
+    answers: { permits: kept.permits },
+  });
+  const row = (name: string, value: string | null) =>
+    edit(kept, set(`pt-permits-0-${name}`, value)).permits![0];
+  expect(row('to', '2027-12-31')).toStrictEqual({
+    ...permit,
+    to: '2027-12-31',
+  });
+  expect(row('to', null)).toStrictEqual(permit);
+  expect(row('kind', 'study')).toStrictEqual({
+    ...kept.permits![0],
+    kind: 'study',
+  });
+  const stored = (recordedTo: unknown) =>
+    machine.decodeStoredDraft(
+      {
+        country: 'pt',
+        draft: { ...kept, permits: [{ ...permit, recordedTo }] },
+      },
+      today,
+    );
+  expect(stored('2026-12-31')).toEqual({
+    status: 'intact',
+    draft: kept,
+    dropped: [],
+  });
+  expect(stored('2026-02-30')).toMatchObject({ dropped: [] });
+  expect(stored('2026-02-30').draft!.permits).toEqual([permit]);
+});
+
 test('stored drafts restore intact, partly or not at all', () => {
   const draft: PortugalDraft = {
     ...create(permanent),

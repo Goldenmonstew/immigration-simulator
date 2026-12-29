@@ -1812,6 +1812,180 @@ describe('the permit issued for international protection', () => {
   });
 });
 
+// Task 290: art. 85 n.º 2 a limits time abroad within the validity of each
+// permit, and a renewal is another permit.
+describe('time abroad across renewals', () => {
+  const risk = (
+    simulationDate: string,
+    permits: PtPermit[],
+    ...trips: PtTrip[]
+  ) =>
+    check(B, 'PT-B01-CANCELLATION-RISK', { simulationDate, permits, trips })!;
+  const none = { status: 'MET', explanation: '按已录入的出境，没有达到上限。' };
+  const kinds = [
+    'temporary',
+    'study',
+    'golden-visa',
+    'international-protection',
+  ] as const;
+  const astride = trip('2026-10-01', '2027-04-03');
+
+  test.each(kinds)('%s: counts apart on each side of the date', (kind) => {
+    const first = card(kind, '2024-01-01', '2026-12-31');
+    const entered = [first, card(kind, '2027-01-01')];
+    expect(risk('2032-04-04', entered, astride)).toMatchObject(none);
+    // As a comparison leaves it once the card is taken as renewed.
+    const renewed = { ...first, to: undefined, recordedTo: '2026-12-31' };
+    expect(risk('2032-04-04', [renewed], astride)).toEqual(
+      risk('2032-04-04', entered, astride),
+    );
+    expect(
+      risk('2032-04-04', [{ ...first, to: undefined }], astride).status,
+    ).not.toBe('MET');
+    // The renewal alone can reach the limit, and is the one named.
+    const long = trip('2028-01-10', '2028-10-10');
+    const over = risk('2032-04-04', [renewed], astride, long);
+    expect(over).toEqual(risk('2032-04-04', entered, astride, long));
+    expect(over.explanation).toContain('2027-01-01 起的许可期内');
+    // The projections add the renewal as a permit of its own.
+    expect(risk('2026-12-01', [first], astride)).toMatchObject(none);
+    // A renewal taken to end is no other card.
+    expect(
+      risk(
+        '2028-06-01',
+        [{ ...renewed, to: '2028-12-31' }],
+        astride,
+        trip('2028-07-10', '2028-11-10'),
+      ),
+    ).toMatchObject(none);
+  });
+
+  const summers = (from: number, to: number, returned: string) =>
+    Array.from({ length: to - from + 1 }, (_, i) =>
+      trip(`${from + i}-06-01`, `${from + i}-${returned}`),
+    );
+  const held = card('temporary', '2025-01-01', '2026-12-31');
+
+  // Renewed for three years each time (art. 75 n.º 1), not for good.
+  test('a forecast adds up no more than one permit can last', () => {
+    expect(
+      risk('2026-12-01', [held], ...summers(2027, 2033, '08-15')),
+    ).toMatchObject(none);
+    // Enough within the first renewal, which begins on a day known.
+    expect(
+      risk('2026-12-01', [held], ...summers(2027, 2029, '09-15')).explanation,
+    ).toBe(
+      '按已录入的计划出境，2027-01-01 起的许可期内出境在 2029-07-06 达到上限，许可可能被注销（不自动失效，不改变最早递交日）。',
+    );
+    // Later on, a renewal may fall in between.
+    const { status, explanation, sources } = risk(
+      '2026-12-01',
+      [held],
+      trip('2030-02-01', '2030-07-01'),
+      trip('2031-02-01', '2031-07-01'),
+    );
+    expect(status).toBe('MET');
+    expect(explanation).toBe(
+      '按已录入的计划出境，到 2031-05-08 为止的 3 年里出境达到上限。一张许可最长 3 年，2027-01-01 起的那张到时已经换过；若这些出境都在同一张许可期内，许可可能被注销（不自动失效，不改变最早递交日）。',
+    );
+    expect(sources.map(({ locator }) => locator)).toContain(
+      'art. 75 n.º 1 (p65)',
+    );
+  });
+
+  test('without an end entered, a row stands for the renewals too', () => {
+    const open = [card('temporary', '2023-01-01')];
+    // While its first permit can still run, it is taken as that one.
+    expect(
+      risk('2025-12-01', open, trip('2025-02-01', '2025-10-20')),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '2023-01-01 起的许可期内出境合计 260 天',
+      ),
+    });
+    // Then the same time may lie in two, and more is no reason to add it up.
+    const later = trip('2027-02-01', '2027-10-20');
+    expect(risk('2029-12-01', open, later)).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringMatching(
+        /^一张许可最长 3 年，2023-01-01 起的那张已经换过；出境最多的 3 年里合计 260 天，若都在同一张许可期内，许可可能被注销/,
+      ),
+    });
+    expect(
+      risk('2032-12-01', open, ...summers(2023, 2032, '08-15')),
+    ).toMatchObject(none);
+    // What the first permit alone reached stays certain, with its own days.
+    expect(
+      risk('2029-12-01', open, trip('2025-02-01', '2025-10-20'), later),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '2023-01-01 起的许可期内出境合计 260 天',
+      ),
+    });
+  });
+
+  test('what is reached now and what the plans reach are told apart', () => {
+    // 242 days so far are eight months by one count only; the plans go over
+    // once the first permit has ended.
+    const { status, explanation } = risk(
+      '2025-12-01',
+      [card('temporary', '2023-01-01')],
+      trip('2025-01-01', '2025-05-01'),
+      trip('2025-06-01', '2025-10-03'),
+      trip('2027-02-01', '2027-05-01'),
+    );
+    expect(status).toBe('UNKNOWN');
+    expect(explanation).toMatch(
+      /^2023-01-01 起的许可期内出境合计 242 天，许可可能被注销.*按已录入的计划出境，到 2027-02-\d\d 为止的 3 年里出境达到上限。一张许可最长 3 年，2023-01-01 起的那张到时已经换过/,
+    );
+  });
+
+  test('each kind lasts as long as its own law gives it', () => {
+    // 150 days a year apart by three: together only within five years.
+    const apart = [
+      trip('2030-02-01', '2030-07-02'),
+      trip('2033-06-01', '2033-10-30'),
+    ];
+    for (const [kind, years] of [
+      ['temporary', undefined],
+      ['international-protection', 5],
+    ] as const) {
+      const found = risk('2038-12-01', [card(kind, '2023-01-01')], ...apart);
+      if (years) {
+        expect(found.status).toBe('UNKNOWN');
+        expect(found.explanation).toContain(`一张许可最长 ${years} 年`);
+      } else expect(found).toMatchObject(none);
+    }
+    const close = [
+      trip('2030-02-01', '2030-07-02'),
+      trip('2032-03-01', '2032-07-30'),
+    ];
+    expect(
+      risk('2038-12-01', [card('golden-visa', '2024-01-01')], ...close),
+    ).toMatchObject(none);
+    expect(
+      risk('2038-12-01', [card('temporary', '2024-01-01')], ...close).status,
+    ).toBe('UNKNOWN');
+  });
+
+  // DL 85-B/2025 kept cards that ended up to 2025-06-30 good for years.
+  test('a row from before the extensions ended stays one permit', () => {
+    const spread = summers(2021, 2025, '08-15');
+    for (const [from, status] of [
+      ['2019-06-01', 'NOT_MET'],
+      ['2022-06-30', 'NOT_MET'],
+      ['2022-07-01', 'MET'],
+    ] as const)
+      expect(
+        risk('2026-12-01', [card('temporary', from)], ...spread, astride)
+          .status,
+        from,
+      ).toBe(status);
+  });
+});
+
 describe('the renewal period', () => {
   const window = (
     simulationDate: string,

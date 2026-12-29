@@ -12,7 +12,7 @@ import {
   type PortugalDraft,
 } from './portugal-draft';
 import { validDate } from './dates';
-import { renewRow, type CountryWhatIf } from './whatif';
+import { renewRow, renewedRow, type CountryWhatIf } from './whatif';
 
 export interface PortugalWhatIf {
   simulationDate: string;
@@ -103,6 +103,21 @@ function initial(stored: PortugalDraft): PortugalWhatIf {
   };
 }
 
+// The permits with the last one renewed. The date on its card is kept apart: the
+// limits on time abroad hold for each permit alone (Lei 23/2007 art. 85 n.º 2 a).
+function withRenewal(
+  { permits = [], simulationDate }: PortugalDraft,
+  renewed: Parameters<typeof renewRow>[1],
+) {
+  const isCard = ptRenewalCard({ permits, simulationDate });
+  const card = renewedRow(permits, renewed, isCard);
+  return renewRow(permits, renewed, isCard)?.map((row, i) =>
+    permits[i] === card
+      ? { ...row, recordedTo: card.recordedTo ?? card.to }
+      : row,
+  );
+}
+
 export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
   focusControls: portugalFocusControls,
   focusForRule: (id) => focusByCondition[id],
@@ -117,11 +132,7 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
-      permits: renewRow(
-        draft.permits,
-        renewed,
-        ptRenewalCard({ ...draft, permits: draft.permits ?? [] }),
-      ),
+      permits: draft.permits && withRenewal(draft, renewed),
       // Refilter dated questions and housing evidence at the comparison date.
       nationality: stored.nationality,
       partner: stored.partner,

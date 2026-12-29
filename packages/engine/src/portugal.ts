@@ -85,6 +85,11 @@ export type PtNationalityRoute = (typeof PT_NATIONALITY_ROUTES)[number];
 
 export interface PtPermit extends DatedTitle {
   kind: PtPermitKind;
+  /**
+   * The date on the card, once `to` no longer gives it because the permit is
+   * taken as renewed (contract §6). Never asked for.
+   */
+  recordedTo?: IsoDate;
 }
 
 /** Left Portugal on `departed`, came back on `returned`. */
@@ -537,6 +542,30 @@ export function evaluatePortugal(
       .sort();
   const awayFor = (from: IsoDate, months: number, to = end) =>
     awayDates(from, months, to)[0] as IsoDate | undefined;
+  /**
+   * The days abroad within any `years` from `from` to `to`: the most by the
+   * simulation date, and the first day they come to `limit`.
+   */
+  const awayWithin = (
+    years: number,
+    from: number,
+    to: number,
+    limit: number,
+  ) => {
+    let worst = 0;
+    let reached: number | undefined;
+    // Only a day abroad adds to the total of the years up to it.
+    for (const trip of away.stretches)
+      for (let d = Math.max(trip.from, from); d <= Math.min(trip.to, to); d++) {
+        const total = away.count(
+          Math.max(sameDayBefore(d, years) + 1, from),
+          d,
+        );
+        if (d <= simDay) worst = Math.max(worst, total);
+        if (total >= limit) reached ??= d;
+      }
+    return { worst, reached: dateOf(reached) };
+  };
   /** The earlier of two optional dates. */
   const sooner = (a?: IsoDate, b?: IsoDate) =>
     a && b ? earlier(a, b) : (a ?? b);
@@ -1488,24 +1517,17 @@ export function evaluatePortugal(
       // Art. 85 n.º 2 b: 24 months in a row, or 30 within any 3 years.
       const windowYears = v.permanentAbsenceWindowYears.value;
       const [fewest, most] = monthSpan(v.permanentAbsenceTotalMonths.value);
-      const from = toDay(permanent.from);
       // Checked with trips up to the simulation date; planned trips that
       // would reach a limit later are a forecast.
-      let worst = 0;
-      let reached: number | undefined;
-      // Only a day abroad adds to the total of the years up to it.
-      for (const trip of away.stretches)
-        for (let d = Math.max(trip.from, from); d <= trip.to; d++) {
-          const total = away.count(
-            Math.max(sameDayBefore(d, windowYears) + 1, from),
-            d,
-          );
-          if (d <= simDay) worst = Math.max(worst, total);
-          if (total >= most) reached ??= d;
-        }
+      const { worst, reached } = awayWithin(
+        windowYears,
+        toDay(permanent.from),
+        finalDay,
+        most,
+      );
       const breach = sooner(
         awayFor(permanent.from, v.permanentAbsenceMonths.value),
-        dateOf(reached),
+        reached,
       );
       pathways.push({
         id: 'PT-PERMANENT',
@@ -1604,18 +1626,58 @@ export function evaluatePortugal(
       const [fewest, most] = monthSpan(v.temporaryAbsenceTotalMonths.value);
       // Checked with trips up to the simulation date; planned trips that
       // would reach a limit later are a forecast.
-      const cards = permits.filter(ptIsRenewed).map((p) => {
+      const longest = ({ kind }: PtPermit) =>
+        kind === 'golden-visa'
+          ? v.goldenVisaRenewalYears
+          : kind === 'international-protection'
+            ? v.protectionPermitYears
+            : v.temporaryPermitYears;
+      // One taken as renewed is two: the one on the card, and the next.
+      const each = permits.filter(ptIsRenewed).flatMap((p) =>
+        p.recordedTo && p.recordedTo >= p.from && p.recordedTo < lastDay(p)
+          ? [
+              { ...p, to: p.recordedTo },
+              { ...p, from: addDays(p.recordedTo, 1) },
+            ]
+          : [p],
+      );
+      const cards = each.map((p) => {
         const to = lastDay(p);
         const from = toDay(p.from);
-        const absent = away.count(from, toDay(earlier(to, sim)));
-        const reached = dateOf(away.nth(most, from));
+        // With no end entered, the renewals to come are in the same row, from
+        // days not known. No permit lasts longer than this, so only what lies
+        // that close together can be within one. Those that ended in the range
+        // of DL 85-B/2025 were good for years more: a row from then is taken as
+        // entered, as one.
+        const lasts = longest(p).value;
+        const years =
+          (p.assumed || to >= end) && afterYears(p.from, lasts) > expiredUntil
+            ? lasts
+            : undefined;
+        const ends = years ? addDays(afterYears(p.from, years), -1) : to;
+        const absent = away.count(from, toDay(earlier(ends, sim)));
+        const { worst, reached } = years
+          ? awayWithin(years, from, toDay(to), most)
+          : { worst: absent, reached: dateOf(away.nth(most, from)) };
         const breach = sooner(
           awayFor(p.from, v.temporaryAbsenceMonths.value, to),
           reached && reached <= to ? reached : undefined,
         );
         const over = !!breach && breach <= sim;
-        return { p, absent, breach, over, near: !over && absent >= fewest };
+        return {
+          p,
+          years,
+          ends,
+          absent,
+          worst,
+          breach,
+          over,
+          near: !over && worst >= fewest,
+        };
       });
+      // Once its first permit has ended, the time abroad may lie in two.
+      const split = ({ years, ends }: (typeof cards)[number], by: IsoDate) =>
+        !!years && by > ends;
       const flagged = cards.filter((x) => x.over || x.near);
       // Whether the general limit applies to these two is unclear.
       const unclear = ({ kind }: PtPermit) =>
@@ -1631,7 +1693,9 @@ export function evaluatePortugal(
               )
             : '';
       const over = flagged.filter((x) => x.over);
-      const certain = over.find((x) => !unclear(x.p));
+      const certain = over.find(
+        (x) => !unclear(x.p) && !split(x, x.breach ?? sim),
+      );
       const worst = certain ?? over[0] ?? flagged[0];
       const planned = cards
         .filter((x) => x.breach && x.breach > sim)
@@ -1639,6 +1703,14 @@ export function evaluatePortugal(
       const ofProtection = [worst, planned].some(
         (x) => x?.p.kind === 'international-protection',
       );
+      const worstSplit =
+        !!worst && split(worst, (worst.over && worst.breach) || sim);
+      const plannedSplit = !!planned?.breach && split(planned, planned.breach);
+      const aside = (p: PtPermit) =>
+        L(
+          `（不自动失效，不改变最早递交日${unclear(p)}）。`,
+          ` (it does not lapse by itself, and the earliest application date is unchanged${unclear(p)}).`,
+        );
       const pds = grounds.map((ground) => accepted[ground].pending);
       const held = sentences(
         onProtection
@@ -1683,18 +1755,28 @@ export function evaluatePortugal(
           : '',
       );
       const absences = sentences(
-        worst
-          ? L(
-              `${worst.p.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销（不自动失效，不改变最早递交日${unclear(worst.p)}）。`,
-              `During the permit from ${worst.p.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled (it does not lapse by itself, and the earliest application date is unchanged${unclear(worst.p)}).`,
-            )
-          : '',
-        planned
-          ? L(
-              `按已录入的计划出境，${planned.p.from} 起的许可期内出境在 ${planned.breach} 达到上限，许可可能被注销（不自动失效，不改变最早递交日${unclear(planned.p)}）。`,
-              `With the trips you plan, time abroad during the permit from ${planned.p.from} reaches the limit on ${planned.breach}, and the permit may then be cancelled (it does not lapse by itself, and the earliest application date is unchanged${unclear(planned.p)}).`,
-            )
-          : '',
+        !worst
+          ? ''
+          : worstSplit
+            ? L(
+                `一张许可最长 ${worst.years} 年，${worst.p.from} 起的那张已经换过；出境最多的 ${worst.years} 年里合计 ${worst.worst} 天，若都在同一张许可期内，许可可能被注销`,
+                `A permit lasts ${worst.years} years at most, so the one from ${worst.p.from} has been renewed since. In the ${worst.years} years with the most time abroad you were away ${worst.worst} days; if all of them fall within one permit, it may be cancelled`,
+              ) + aside(worst.p)
+            : L(
+                `${worst.p.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销`,
+                `During the permit from ${worst.p.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled`,
+              ) + aside(worst.p),
+        !planned
+          ? ''
+          : plannedSplit
+            ? L(
+                `按已录入的计划出境，到 ${planned.breach} 为止的 ${planned.years} 年里出境达到上限。一张许可最长 ${planned.years} 年，${planned.p.from} 起的那张到时已经换过；若这些出境都在同一张许可期内，许可可能被注销`,
+                `With the trips you plan, time abroad in the ${planned.years} years up to ${planned.breach} reaches the limit. A permit lasts ${planned.years} years at most, so the one from ${planned.p.from} will have been renewed by then; if all of that time falls within one permit, it may be cancelled`,
+              ) + aside(planned.p)
+            : L(
+                `按已录入的计划出境，${planned.p.from} 起的许可期内出境在 ${planned.breach} 达到上限，许可可能被注销`,
+                `With the trips you plan, time abroad during the permit from ${planned.p.from} reaches the limit on ${planned.breach}, and the permit may then be cancelled`,
+              ) + aside(planned.p),
       );
       pathways.push({
         id: 'PT-PERMANENT',
@@ -1745,6 +1827,10 @@ export function evaluatePortugal(
             sources: [
               ...v.temporaryAbsenceMonths.sources,
               ...v.temporaryAbsenceTotalMonths.sources,
+              ...new Set([
+                ...(worstSplit ? longest(worst.p).sources : []),
+                ...(plannedSplit ? longest(planned.p).sources : []),
+              ]),
               ...(ofProtection ? protectionScope : []),
             ],
           },

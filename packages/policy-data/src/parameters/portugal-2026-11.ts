@@ -106,7 +106,20 @@ export const portugal2026_11 = {
       value: 8,
       sources: [{ srcId: 'SRC-123', locator: 'art. 85 n.º 2 a) (p69)' }],
     },
-    // ...and a permanent one after this many months in a row, or this many
+    // A temporary permit lasts two years and each renewal this many, the most
+    // any of them does (students' too, art. 91 n.º 2, p73)...
+    temporaryPermitYears: {
+      value: 3,
+      sources: [{ srcId: 'SRC-123', locator: 'art. 75 n.º 1 (p65)' }],
+    },
+    // ...and one for international protection this many at most: a refugee's.
+    protectionPermitYears: {
+      value: 5,
+      sources: [
+        { srcId: 'SRC-690', locator: 'Lei 27/2008 art. 67 n.º 1 (p29)' },
+      ],
+    },
+    // A permanent one may be after this many months in a row, or this many
     // within any period of this many years.
     permanentAbsenceMonths: {
       value: 24,
