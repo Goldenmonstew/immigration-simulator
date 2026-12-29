@@ -9,7 +9,8 @@ import {
   any,
   documentValidAtReceipt,
   filingDatesForRoute,
-  quebecFee,
+  quebecAdjustment,
+  quebecYear,
   receivedBy,
   receivedInWindow,
   ref,
@@ -18,8 +19,7 @@ import {
 } from './shared';
 
 const q = ca.values.quebecSelection.value;
-const scale2026 = ca.values.quebecSelection2026.value;
-const increase = ca.values.quebecScaleIncrease;
+const scales = ca.values.quebecSelectionScales;
 
 interface QuebecFrench {
   evidence?:
@@ -164,8 +164,9 @@ function inWindow(when: IsoDate, start: IsoDate, end: IsoDate) {
 
 function amountForHousehold(a: QuebecAnswers, date: IsoDate) {
   if (a.officialContractAmount !== undefined) return a.officialContractAmount;
+  const rates = quebecYear(scales.value, date);
   if (
-    !inWindow(date, scale2026.from, scale2026.to) ||
+    !rates ||
     a.hasCanadianCitizenDependentChildren !== false ||
     a.accompanyingPartner === undefined ||
     a.accompanyingMinorChildren === undefined ||
@@ -175,17 +176,17 @@ function amountForHousehold(a: QuebecAnswers, date: IsoDate) {
   const adults =
     1 + Number(a.accompanyingPartner) + a.accompanyingAdultDependants;
   const scale = a.accompanyingPartner
-    ? scale2026.couple
+    ? rates.couple
     : adults > 1
-      ? scale2026.singleWithAdults
-      : scale2026.single;
+      ? rates.singleWithAdults
+      : rates.single;
   const last = scale.length - 1;
   const extraMinor =
-    adults > 1 ? scale2026.extraMinorCouple : scale2026.extraMinorSingle;
+    adults > 1 ? rates.extraMinorCouple : rates.extraMinorSingle;
   return (
     scale[Math.min(a.accompanyingMinorChildren, last)] +
     Math.max(0, a.accompanyingMinorChildren - last) * extraMinor +
-    Math.max(0, adults - 2) * scale2026.extraAdultCouple
+    Math.max(0, adults - 2) * rates.extraAdultCouple
   );
 }
 
@@ -443,7 +444,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
   const date = filing.provincial ?? sim;
   const age = req.dateOfBirth ? fullYears(req.dateOfBirth, date) : undefined;
   const amount = amountForHousehold(a, date);
-  const scaleUnpublished = amount === undefined && date > scale2026.to;
+  const scaleUnpublished =
+    amount === undefined && date > scales.value.at(-1)!.to;
   const familyCount =
     a.accompanyingPartner === undefined ||
     a.accompanyingAdultDependants === undefined
@@ -551,8 +553,8 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
       all(a.contractSigned, meets(a.availableFunds, amount)),
       scaleUnpublished
         ? L(
-            `魁省 ${date.slice(0, 4)} 年的财政自足数额表还没有公布，暂时不能核对资金。魁省移民与融合部（MII）只宣布自 ${increase.value.from} 起与费用一起上调 ${increase.value.percent}%。MII 已书面确认金额的，请填写该金额。`,
-            `Québec has not published its financial self-sufficiency amounts for ${date.slice(0, 4)}, so funds cannot be checked yet. The Ministère de l’Immigration et de l’Intégration (MII) has only announced that they rise by ${increase.value.percent}%, like its fees, from ${increase.value.from}. If the MII has confirmed an amount in writing, enter it.`,
+            `魁省 ${date.slice(0, 4)} 年的财政自足数额表还没有公布，暂时不能核对资金。这些数额每年 1 月 1 日调整。魁省移民与融合部（MII）已书面确认金额的，请填写该金额。`,
+            `Québec has not published its financial self-sufficiency amounts for ${date.slice(0, 4)}, so funds cannot be checked yet. The amounts change every January 1. If the Ministère de l’Immigration et de l’Intégration (MII) has confirmed an amount in writing, enter it.`,
           )
         : amount === undefined
           ? L(
@@ -564,10 +566,10 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
               `The three-month requirement for this household is CAD ${amount}. Check the signed contract and available funds.`,
             ),
       [
-        guide('PSTQ Requirements: General requirements; quebec-funds.pdf p.1'),
-        ref('SRC-856', 'NPI 2025-001 p.3, Annexe C, three-month needs'),
+        guide('PSTQ Requirements: General requirements'),
+        ...scales.sources,
         gazette('art.32.1 para.3'),
-        ...(scaleUnpublished ? increase.sources : []),
+        ...(scaleUnpublished ? [quebecAdjustment] : []),
       ],
       [scaleUnpublished ? 'PD-680' : 'PD-254'],
     ),
@@ -795,7 +797,7 @@ export function quebecChecks({ req, L, check }: Context): Item[] {
       ['PD-250', 'PD-253'],
     ),
   );
-  const rate = quebecFee(ca.values.quebecSelectionFees.value, date);
+  const rate = quebecYear(ca.values.quebecSelectionFees.value, date);
   const fee =
     rate &&
     familyCount !== undefined &&

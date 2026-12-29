@@ -3595,3 +3595,9 @@
 | 4559 | 重算基线：护工收入一条的说明补上自雇的算法，三个用例只有文字变化 | `packages/engine/test/__snapshots__/bilingual.test.ts.snap`、`docs/review/adviser-packet.md` |
 | 4560 | 护工收入一题写清无薪或减薪怎么折算（SW 23A.7，SRC-814 p19，SRC-815 §5.10）。原来只写"按 SW 23A.7 调整计算期间"，过去 12 个月有两个月无薪产假、挣了 £24,000 的人会答"否"，结论由 5 年变成 10 年。现在题面说先折算再看是否达到；提示写明内政部可以调整，给出两种估算：合计不超过 3 个月的按其余月份的比例算，例如无薪 2 个月，看其余 10 个月是否达到 £25,000 的 10/12（约 £20,833）；有任何一次超过 3 个月的，改看第一次这样的缺勤开始那天为止的 12 个月。3 个月进参数文件，例子里的数由参数算出。中英文与主申请人那份一致，结论和日期的算法不变。 | `packages/policy-data/src/parameters/current-law-2026-11.ts`、`apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`packages/engine/src/types.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/contracts.md` |
 | 4561 | 护工收入一题写明：几次缺勤合计超过 3 个月、每次都没有超过的，官方没有写怎么折算（PD-733）；重算来源链接基线 | `apps/web/i18n/`、`docs/pending-details.md`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
+
+## 2026-12-29 任务 292
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4605 | 魁北克 2027-01-01 至 2027-12-31 的数额录入，按递交日取。依据是 2026-12-26 公报第 52 期的正式通知（登记在 SRC-830 名下，附件 B、C、D）和魁省换过的两页（SRC-273f 自足金合同附表、SRC-275d 担保收入页）。技术移民三个月自足资金：单人 4,081，与随行配偶或伴侣两人 5,986；担保人收入表 A 一人 30,576、两人 41,275。`quebecSelection2026` 改名 `quebecSelectionScales`，与 `familyQuebecIncome` 都按年分行；去掉只记涨幅的 `quebecScaleIncrease`。表 B 里其他每名未成年人的增量 6,190、3,883、2,922 不是按 3.15% 涨的，公报、英法文页和官网计算器四处一致，照公报录。单成人带成年子女：条例附件 C 只按年龄计人数，2027 年用合同附表“2 adultes”几行（PD-254）。2028 年起仍待确认，PD-680 改写成下一年度的数额，并记 2027 年 NPI 发布后要复核的几格。费用（970、207、346、139）与官网核对无误。政策页两张表按年列出，变更日志 2027-01-01 一条改写。担保收入与官网计算器 1,782 种组合逐一相同；与 `a99f5c39` 随机对比 4 万次，只有 2027 年起递交的 `CA-R62`、`CA-R78` 有变化。基线：加拿大来源链接 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/{shared,quebec,family}.ts`、`packages/engine/test/canada-{quebec,family}-full.test.ts`、`apps/web/lib/{canada-policy,source-pages}.ts`、`apps/web/i18n/countries/canada.ts`、`apps/web/test/canada.test.tsx`、`docs/{SOURCES,pending-details,versioning}.md` |

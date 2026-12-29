@@ -12,7 +12,8 @@ import {
   dependentChildEligible,
   filingDatesForRoute,
   minorRelocationConsent,
-  quebecFee,
+  quebecAdjustment,
+  quebecYear,
   receivedBy,
   ref,
   type Context,
@@ -129,8 +130,14 @@ function scale(size: number | undefined, rows: number[], extra: number) {
   );
 }
 
-function quebecGroupIncome({ adults, children }: QuebecGroup) {
-  const { groups, extraChild, extraAdult } = v.familyQuebecIncome.value;
+function quebecGroupIncome(
+  { adults, children }: QuebecGroup,
+  {
+    groups,
+    extraChild,
+    extraAdult,
+  }: (typeof v.familyQuebecIncome.value)[number],
+) {
   const row = Math.min(adults, groups.length - 1);
   const col = Math.min(children, groups[row].length - 1);
   return (
@@ -151,10 +158,9 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     receivedBy(filing.federal, req.simulationDate) ??
     req.simulationDate;
   const provDate = filing.provincial ?? req.simulationDate;
-  const fundTable = v.familyQuebecIncome.value;
-  const currentQuebecTable =
-    provDate >= fundTable.fromDate && provDate <= fundTable.toDate;
-  const tableUnpublished = provDate > fundTable.toDate;
+  const incomeTables = v.familyQuebecIncome.value;
+  const incomeTable = quebecYear(incomeTables, provDate);
+  const tableUnpublished = provDate > incomeTables.at(-1)!.to;
   // Earlier undertakings count at the amounts in force when the application is
   // examined, and which year's amounts apply to the rest is open (PD-682): the
   // filing year's tables do not settle one still undecided in a later year.
@@ -162,7 +168,6 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     q?.mifiDecision !== 'approved' &&
     q?.mifiDecision !== 'refused' &&
     req.simulationDate.slice(0, 4) > provDate.slice(0, 4);
-  const increase = v.quebecScaleIncrease;
   const adult = v.familyAdultAge.value;
   const partner =
     f.relationship === undefined ? undefined : f.relationship !== 'child';
@@ -292,11 +297,15 @@ export function familyChecks({ req, L, check }: Context): Item[] {
   );
   const incomeOk = (met: boolean | undefined) =>
     needIncome === undefined ? undefined : !needIncome || met;
-  const aAmount = scale(q?.ownHouseholdSize, fundTable.own, fundTable.ownExtra);
-  const bAmount = q?.sponsoredGroups?.reduce(
-    (sum, group) => sum + quebecGroupIncome(group),
-    0,
-  );
+  const aAmount =
+    incomeTable &&
+    scale(q?.ownHouseholdSize, incomeTable.own, incomeTable.ownExtra);
+  const bAmount =
+    incomeTable &&
+    q?.sponsoredGroups?.reduce(
+      (sum, group) => sum + quebecGroupIncome(group, incomeTable),
+      0,
+    );
   const total =
     aAmount !== undefined && bAmount !== undefined
       ? aAmount + bAmount
@@ -340,11 +349,10 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       total,
     );
   const termDecides =
-    currentQuebecTable &&
     matches(q?.eligibleCanadianIncome, aAmount) === true &&
     withAssets(shortestTerm) !== withAssets(longestTerm);
   const qcIncome =
-    currentQuebecTable && q?.eligibleCanadianIncome !== undefined
+    incomeTable && q?.eligibleCanadianIncome !== undefined
       ? all(
           matches(q.eligibleCanadianIncome, aAmount),
           any(
@@ -424,7 +432,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
         )
       : undefined,
   );
-  const fees = quebecFee(v.familyQcFees.value, provDate);
+  const fees = quebecYear(v.familyQcFees.value, provDate);
   const amount =
     fees && q?.applications !== undefined && q.additionalPersons !== undefined
       ? q.applications * fees.first + q.additionalPersons * fees.other
@@ -689,8 +697,8 @@ export function familyChecks({ req, L, check }: Context): Item[] {
         ? ex
         : (tableUnpublished
             ? L(
-                `魁省 ${provDate.slice(0, 4)} 年的担保收入表还没有公布，暂时不能核对金额。魁省移民与融合部（MII）只宣布自 ${increase.value.from} 起与费用一起上调 ${increase.value.percent}%。`,
-                `Québec has not published its sponsor income tables for ${provDate.slice(0, 4)}, so the amounts cannot be checked yet. The Ministère de l’Immigration et de l’Intégration (MII) has only announced that they rise by ${increase.value.percent}%, like its fees, from ${increase.value.from}. `,
+                `魁省 ${provDate.slice(0, 4)} 年的担保收入表还没有公布，暂时不能核对金额。这些金额每年 1 月 1 日调整。`,
+                `Québec has not published its sponsor income tables for ${provDate.slice(0, 4)}, so the amounts cannot be checked yet. They change every January 1. `,
               )
             : '') +
             L(
@@ -723,7 +731,7 @@ export function familyChecks({ req, L, check }: Context): Item[] {
                   '既有承诺按审查申请时有效的表 B 计算，审查跨年的，数额会变。',
                   ' Earlier undertakings count at the table B amounts in force when the application is examined, so they change if that runs into another year.',
                 )) +
-            (currentQuebecTable && total !== undefined
+            (total !== undefined
               ? L(
                   ` ${provDate.slice(0, 4)} 年的数额 A: CAD ${aAmount}; A+B: CAD ${total}.`,
                   ` ${provDate.slice(0, 4)} amounts A: CAD ${aAmount}; A+B: CAD ${total}.`,
@@ -731,14 +739,14 @@ export function familyChecks({ req, L, check }: Context): Item[] {
               : ''),
       [
         ref('SRC-261', 'IRPR ss.133(1)(j)(ii), 137'),
-        ref('SRC-275', 'Calculating the amounts you need: Tables A and B'),
+        ...v.familyQuebecIncome.sources,
         ref('SRC-834', 'GPI 3.1 §6.3.4: Engagements antérieurs (p.29)'),
         ref(
           'SRC-834',
           'GPI 3.1 §6.3.4: assets divided by the years of the undertaking (p.28), set in §5.8 (pp.18–19)',
         ),
         ...v.familyQcAssets.sources,
-        ...(tableUnpublished ? increase.sources : []),
+        ...(tableUnpublished ? [quebecAdjustment] : []),
         ...(examinedLater
           ? [
               ref(
