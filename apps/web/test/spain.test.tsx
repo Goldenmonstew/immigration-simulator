@@ -669,13 +669,17 @@ test.each([
   [
     'zh-CN',
     '2027 年的最低工资、IPREM、养老金数额与退休年龄',
-    ['还要众议院认可', '用到新预算法通过为止', '满 38 年 6 个月为 65 岁'],
+    [
+      '已在 2026-12-22 获众议院认可',
+      '用到新预算法通过为止',
+      '满 38 年 6 个月为 65 岁',
+    ],
   ],
   [
     'en',
     'Minimum wage, IPREM, pension amount and retirement age for 2027',
     [
-      'still needs validation by Congress',
+      'Congress validated RDL 46/2026',
       'apply until a new Budget Act passes',
       '65 with 38 years and 6 months of contributions',
     ],
@@ -701,6 +705,7 @@ test.each([
       ['RD 1013/2026 arts. 1, 3.1 (p2)', 'BOE-A-2026-24189.pdf#page=2'],
       ['RDL 46/2026 art. 2.5 (p6)', 'BOE-A-2026-26373.pdf#page=6'],
       ['RDL 46/2026 preámbulo I (p1)', 'BOE-A-2026-26373.pdf#page=1'],
+      ['Resolución de 22 de diciembre de 2026', 'id=BOE-A-2026-27038'],
       ['LGSS DT 7', 'id=BOE-A-2015-11724#dtseptima'],
     ]) {
       const source = entry

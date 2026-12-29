@@ -367,6 +367,7 @@
 | SRC-841 | LAW | BOE · RDL 46/2026，2027 年养老金数额与 2023 年预算法延期，18 页；2026-12-16 生效，数额自 2027-01-01 起 | https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf | 2026-12-16 | 2026-12-22 | `policy-sources/2026-12-16-es-boe-rdl-46-2026.pdf`（sha256 `2288831f6787f40768858587f7a2804ced7e62a7bafc8eb22318202e2c37ad39`） | archived |
 | SRC-842 | LAW | BOE · RDLeg 8/2015，社会保障法（LGSS）过渡条款 7：退休年龄与缴费期年度表 | https://www.boe.es/buscar/act.php?id=BOE-A-2015-11724#dtseptima ；https://www.boe.es/datosabiertos/api/legislacion-consolidada/id/BOE-A-2015-11724/texto/bloque/dtseptima | 2015-10-31 | 2026-12-22 | `policy-sources/2026-12-22-es-lgss-dt7.xml`（sha256 `b910bbbc56b67d030706af1b0af53b792000f8829763e881ac34a8247c58030c`） | archived |
 | SRC-843 | GUIDANCE | Instituto Cervantes · 官方商店，2027 年考期的 DELE A2 与 CCSE 价格 | https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CdiplomasDele ；https://tienda.cervantes.org/?tab=centro&center=Sede%20central%20del%20Instituto%20Cervantes%20en%20Madrid&path=examenes%2Ccandidato%2CpruebaCcse | —（动态页面） | 2026-12-22（在浏览器中核对） | 无快照：页面由脚本显示，抓到的 HTML 没有价格 | todo；dynamic（页面由脚本显示，需在浏览器中核对） |
+| SRC-869 | LAW | BOE · 众议院 2026-12-22 决议（Resolución de 22 de diciembre de 2026），公布认可 RDL 46/2026 的决定；BOE 2026-12-24 第 318 期 | https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-27038 ；https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-27038 | 2026-12-24 | 2026-12-29 | `policy-sources/2026-12-24-es-boe-a-2026-27038-rdl-46-2026-convalidacion.xml`（sha256 `7faf8fbb7a9821dd04003667c1f6b2c69aa8186466f65194f4eccfc9324b6eb2`） | archived |
 | SRC-350 | LAW | Π.Δ. 106/2007 欧盟公民及家属在希腊自由流动与永久居留（含第 13–17、21、26 条），ΦΕΚ Α' 135 | https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2007/20070100135.pdf ；https://api.et.gr/apiFEK/1/2012/85/pdf | 2007-06-21；修法 2012-04-11 | 2026-11-24 | `policy-sources/2007-06-21-gr-fek-a135-2007-pd106.pdf`（sha256 `8c862624cde63ecc3ab6eb7d76f64ab45484d822ff42c3aec856974f5cfc9b8d`）；`policy-sources/2012-04-11-gr-fek-a85-2012-n4071.pdf`（sha256 `3d0f3290a544da047ff477b3e4258a799648af149d8b0948353e75a26fe33b0f`） | archived |
 | SRC-351 | LAW | Π.Δ. 16/2014 领事收费标准（D 签 €180/€90、同胞归化等），ΦΕΚ Α' 24 | https://ia37rg02wpsa01.blob.core.windows.net/fek/01/2014/20140100024.pdf | 2014-01-31 | 2026-11-23 | `policy-sources/2014-01-31-gr-fek-a24-2014-pd16.pdf`（sha256 `09dcbea2f6a9b49a3a85f2b3526d4b6a3c8ff5f8a7270985baff4d796d642792`） | archived |
 | SRC-352 | LAW | ΚΥΑ 53821/2014 居留许可私人医疗保险最低保额与自付上限标准，ΦΕΚ Β' 2962 | https://ia37rg02wpsa01.blob.core.windows.net/fek/02/2014/20140202962.pdf | 2014-11-04 | 2026-11-23 | `policy-sources/2014-11-04-gr-fek-b2962-2014-kya53821.pdf`（sha256 `4306ad1e6d3d93d0ff3b1637cafc8f0a452f9784f456880c901dc0610705fd79`） | archived |
@@ -615,7 +616,7 @@ Federal Register of Legislation 的官方接口。从登记时的现行版起，
 | 法规 | 官方查版本的地址 | 取值正则 | 登记值 | 说明 |
 |---|---|---|---|---|
 | SRC-061 Australian Citizenship Act 2007 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'C2007A00020'%20and%20start%20ge%202026-06-04&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-06-04 C2026C00236 C2025A00075` | 登记第 37 版，即现行版 |
-| SRC-062、SRC-200、SRC-680 Migration Regulations 1994 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F1996B03551'%20and%20start%20ge%202026-12-05&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-12-05 F2026C01333 F2026L01690 2026-12-16 F2026L01742 2027-07-01 F2026L01742` | 登记第 291–293 版与 F2026L01742；第 295 版（F2026L01690）不影响结论 |
+| SRC-062、SRC-200、SRC-680 Migration Regulations 1994 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F1996B03551'%20and%20start%20ge%202026-12-16&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-12-16 F2026C01377 F2026L01742 2027-07-01 F2026L01742` | 登记第 291–293 版与 F2026L01742；第 296 版（F2026C01377）只并入 F2026L01742 已施行的部分，2027-07-01 起的部分还没有合编本 |
 | SRC-069、SRC-211 Migration Act 1958 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'C1958A00062'%20and%20start%20ge%202026-11-27&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2026-11-27 C2026C00522 C2026A00110` | 登记第 172 版与 C2026A00110；第 173 版只并入该法 |
 | SRC-201 LIN 19/210 技术签证及格线 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2019L01400'%20and%20start%20ge%202019-10-31&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2019-10-31 F2019L01400 2030-04-01 C2004A01224` | 登记版即现行版 |
 | SRC-202 LIN 22/022 指定偏远地区 | <https://api.prod.legislation.gov.au/v1/versions?$filter=titleId%20eq%20'F2022L00231'%20and%20start%20ge%202022-03-02&$orderby=start&$select=start,registerId,reasons> | `(?<="(?:start\|registerId\|titleId)":")[^"T]+` | `2022-03-02 F2022L00231 2032-04-01 C2004A01224` | 登记版即现行版 |
@@ -722,7 +723,7 @@ BOE 的 XML，取后来修改、更正、延长或转化它的文件编号；`<p
 | SRC-329 Orden PRE/1490/2012 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2012-9218> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
 | SRC-338 Real Decreto 316/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-8284> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
 | SRC-840 Real Decreto 1013/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-24189> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 没有后续文件 |
-| SRC-841 Real Decreto-ley 46/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-26373> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `<posteriores/>` | 众议院的认可决议还没有公布；公布后会报新版本，按 PD-690 处理 |
+| SRC-841 Real Decreto-ley 46/2026 | <https://www.boe.es/buscar/xml.php?id=BOE-A-2026-26373> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `BOE-A-2026-27038` | 登记值是众议院的认可决议（SRC-869）；以后有别的文书改动它，会报新版本 |
 | SRC-330 Directiva 2004/38/CE | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2004-81147> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `DOUE-L-2011-81015 DOUE-L-2026-80969 DOUE-L-2004-81655 BOE-A-2015-12090 BOE-A-2007-4184` | 登记 2004 年重刊本；2026-06-26 的更正只改 art. 35 一处措辞，不影响结论 |
 | SRC-543 Directiva 2001/55/CE | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2001-81926> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `BOE-A-2003-19714` | 只有西班牙的转化法令 |
 | SRC-542 Decisión de Ejecución (UE) 2022/382 | <https://www.boe.es/buscar/xml.php?id=DOUE-L-2022-80366> | `<posteriores/>\|(?<=<posterior referencia=")[^"]+` | `DOUE-L-2026-81261 DOUE-L-2025-81119 DOUE-L-2024-81023 DOUE-L-2023-81500 DOUE-L-2022-80383` | 四次延长都已登记，另一份是 2022-03-09 的更正 |
@@ -2693,7 +2694,7 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 - preámbulo I（p1）：2027 年没有通过新预算法，按宪法 art. 134.4，2023 年预算法 Ley 31/2022（SRC-326）自动延期，到新预算法通过为止。所以 DA 90 的 IPREM（每月 600、每年 7,200 欧元）2027 年继续用。
 - art. 2.5（p6）：非缴费型失能与退休养老金每年 10,045.00 欧元。art. 2 开头写明从 2027-01-01 用到新预算法通过为止。按 Ley 19/2021 art. 13.2.a（SRC-337），单人 IMV 的担保收入等于这个年额。
 - DA segunda（p9）：Ley 31/2022 的 títulos IV、VIII 及相关附加条款继续有效。DF tercera（p10）：公布当天生效，数额自 2027-01-01 起算。
-- 众议院认可（[宪法 art. 86.2](https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a86)，30 天内表决）：2026-12-22 查 BOE，这件 RDL 的记录里没有后续文件，12-17 至 12-21 各期也没有认可或废止的决议。众议院网站拒绝脚本访问，没有看。先例：2026 年的数额原由 RDL 16/2025 规定，没有获得认可，2026-01-28 被废止，再由 RDL 3/2026 重新规定，效力追溯到 2026-01-01（RDL 3/2026 preámbulo I、DF 4，SRC-337；它在 2026-02-26 获得认可）。处理见 PD-690。
+- 众议院认可（[宪法 art. 86.2](https://www.boe.es/buscar/act.php?id=BOE-A-1978-31229#a86)，30 天内表决）：2026-12-22 已通过，决议 2026-12-24 刊登（SRC-869）。去年不同：2026 年的数额原由 RDL 16/2025 规定，没有获得认可，2026-01-28 被废止，再由 RDL 3/2026 重新规定，效力追溯到 2026-01-01（RDL 3/2026 preámbulo I、DF 4，SRC-337；它在 2026-02-26 获得认可）。处理见 PD-690。
 - `policy-sources/2026-12-16-es-boe-rdl-46-2026.pdf` → <https://www.boe.es/boe/dias/2026/12/16/pdfs/BOE-A-2026-26373.pdf>（418,162 字节；印刷页码 = 物理页 + 171057）
 
 ## SRC-842 BOE · LGSS 过渡条款 7，退休年龄年度表
@@ -2708,6 +2709,11 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 - 看价格的步骤：左侧 Exámenes 下选 Diplomas DELE，填考试、考期和地区后点 Buscar，展开一个考点再点 Ver detalles，价格在右侧。CCSE 在 Prueba CCSE，另填起止日期。链接里的 `path` 有时不起作用，要自己点左侧菜单。
 - 页面由脚本显示，抓到的 HTML 只有外壳，不能按网页快照归档；需要留底时，可在浏览器里把 Ver detalles 页存成 PDF。没有找到 2027 年的官方价目表。
 - 交叉核对：莱昂大学（DELE 官方考点）的页面列出塞万提斯学院理事会批准的 2027 年价格，DELE A2 为 €138：<https://spanish.unileon.es/en/dele.htm>。不作依据。
+
+## SRC-869 BOE · 认可 RDL 46/2026 的决议
+
+- 正文：常设委员会（Diputación Permanente del Congreso）2026-12-22 按宪法 art. 86.2 决定 “convalidar el Real Decreto-ley 46/2026, de 15 de diciembre”。所以 SRC-841 的养老金数额和预算延期继续有效（PD-690）。
+- `policy-sources/2026-12-24-es-boe-a-2026-27038-rdl-46-2026-convalidacion.xml` → <https://www.boe.es/diario_boe/xml.php?id=BOE-A-2026-27038>（9,803 字节；请求头须写 `Accept: application/xml`）
 
 ## SRC-440 入管法施行规则
 
@@ -4715,7 +4721,8 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - item 5（reg 2.26AC(6) degree）：澳洲学士学位不再要求至少 3 年全日制学习。
 - items 7–10、14–15：废止 189 的 New Zealand stream，包括 item 1137(4E)–(4F) 该通道的签证费。本站没有这一通道，所用的 item 1137(3)–(4)、(4J)–(4K) 收费不变。
 - items 28、30：reg 2.29（priority skills requirement）、reg 2.30（州与领地分组）和新的 Schedule 6D。reg 2.26AC(4) 保留，同一 Part 只计分数最高的一项。新 item 6D71 只适用于 190 与 491，不再排除 distance education。
-- 2026-12-22 查 Federal Register 的 titles 接口（登记到 2026-12-21）：没有新的及格分、州分组、优先技能或职评有效期文书。LIN 19/210（SRC-201）仍有效。版本接口列出的 Compilation 294（2026-11-28 起）与 295（2026-12-05 起）由 SRC-560、SRC-600、SRC-601 和 F2026L01690 修订形成，本条例尚未并入合订本。
+- 2026-12-22 查 Federal Register 的 titles 接口（登记到 2026-12-21）：没有新的及格分、州分组、优先技能或职评有效期文书。LIN 19/210（SRC-201）仍有效。版本接口列出的 Compilation 294（2026-11-28 起）与 295（2026-12-05 起）由 SRC-560、SRC-600、SRC-601 和 F2026L01690 修订形成。
+- 2026-12-29 再查：Compilation 296（F2026C01377，2026-12-16 起）已并入本条例的 items 1–21、31，没有别的修订；items 22–30 自 2027-07-01 起施行，还没有合编本。
 - 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，没有改任何收费；本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
 - 费用核实延到 2026-12-21（任务 258，2026-12-22 核对）：网站用到的 regs 2.12C、5.19、5.37 与 Sch 1 items 1113、1114B、1124B、1128、1129、1137、1138、1139、1214C、1220A，第 295 版（F2026C01333）与第 293 版逐条比对，只多出 SRC-600 的 onshore application charge。版本目录此后只有 F2026L01742；SRC-682 仍是第 2 版，SRC-683 仍是第 23 版。
 - 下一次年度调整是 2027-07-01（`auCharges.nextIndexation`，PD-681）：卷 4 Endnote 3 里签证申请费的年度修订，2017–2019 年和 2021–2026 年都在 7 月 1 日生效；调整的依据见 SRC-600 的 Explanatory Statement，入籍费见 SRC-217 p 1。
