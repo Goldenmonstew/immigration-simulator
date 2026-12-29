@@ -2452,6 +2452,22 @@ const ONE_OFF_SOURCES = [
   { srcId: 'SRC-815', locator: '§5.11–5.13, pp3–4' },
 ];
 
+/** A refusal that would bar the filing, but cannot have happened yet. */
+const refusalToCome = (
+  ctx: RuleContext,
+  { date, exempt, late }: ReturnType<typeof oneOffFacts>,
+) => askedOn(ctx) <= REFORM_FROM && date > REFORM_FROM && !exempt && !late;
+
+/**
+ * On a result that projects a 5-year filing past the reform date before a
+ * refusal can be asked about: it takes none to have happened (contracts §24).
+ */
+const notRefusedAssumption = (L: Lang, date: IsoDate, principal = false) =>
+  L(
+    `${principal ? '主申请人' : ''}推算在 ${date} 按 ${FIVE} 年申请定居，这里假设到那时${principal ? '主申请人' : ''}没有 Skilled Worker 定居申请被拒过：${REFORM_FROM} 起递交的申请被拒过的，不能再按 ${FIVE} 年申请（SW 19.2(e)(i)）。`,
+    `${principal ? 'The principal applicant is' : 'You are'} projected to apply for settlement after ${FIVE} years on ${date}. This assumes that none of ${principal ? 'their' : 'your'} Skilled Worker settlement applications has been refused by then: after a refusal of one made on or after ${REFORM_FROM}, a ${FIVE}-year application is no longer possible (SW 19.2(e)(i)).`,
+  );
+
 export const clSwOneOff = defineRule(
   {
     id: 'CL-SW-ONE-OFF',
@@ -2602,6 +2618,7 @@ export const clSwOneOff = defineRule(
           '期限不因 Part Suitability 对逾期居留的豁免而延长（SW 19.2(f)）。',
           'The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).',
         ),
+        ...(refusalToCome(ctx, facts) ? [notRefusedAssumption(L, date)] : []),
       ],
     };
   },
@@ -3064,14 +3081,7 @@ export function pendingOnJointDay(
   const rules = principal.requirements ?? [];
   const oneOff =
     principalYears === FIVE && underEarnedSettlementRules(date)
-      ? [
-          runRule(clSwOneOff, {
-            ...principalOf(ctx),
-            timeline: timelineAtFiling(ctx.principal!.timeline, date),
-            simulationDate: date,
-            ...(date > askedOn(ctx) && { projectedFrom: askedOn(ctx) }),
-          }),
-        ]
+      ? [runRule(clSwOneOff, principalOn(ctx, date))]
       : [];
   return [
     ...rules.filter((r) => SALARY_RULES.includes(r.id)),
@@ -3087,6 +3097,29 @@ const principalOf = (ctx: RuleContext): RuleContext => ({
   projectedFrom: ctx.projectedFrom,
   locale: ctx.locale,
 });
+
+/** P's own context on the day of a filing of theirs. */
+const principalOn = (ctx: RuleContext, date: IsoDate): RuleContext => ({
+  ...principalOf(ctx),
+  timeline: timelineAtFiling(ctx.principal!.timeline, date),
+  simulationDate: date,
+  ...(date > askedOn(ctx) && { projectedFrom: askedOn(ctx) }),
+});
+
+/** That a dependant's day takes P's 5-year filing as not barred by a refusal. */
+const principalNotRefused = (ctx: RuleContext, filing: DependantFiling) => {
+  const date =
+    filing.application?.residence === 'CL-SW-RESIDENCE-5Y'
+      ? filing.application.day
+      : filing.principalYears === FIVE
+        ? filing.applicationDate
+        : undefined;
+  return date &&
+    underEarnedSettlementRules(date) &&
+    refusalToCome(ctx, oneOffFacts(principalOn(ctx, date)))
+    ? [notRefusedAssumption(textFor(ctx), date, true)]
+    : [];
+};
 
 const pendingJoint = (
   L: Lang,
@@ -3562,6 +3595,7 @@ export const clSwPartner5Y = defineRule(
         ? noJointApplication(L, assumptions)
         : withoutPrincipalPathway(ctx, 'dependent partner', assumptions);
     }
+    assumptions.push(...principalNotRefused(ctx, residence));
     if (isAfterPrincipal(residence)) {
       const date = residence.applicationDate!;
       const { open } = residence.application;
@@ -3788,6 +3822,7 @@ export const clSwChild = defineRule(
         ? noJointApplication(L, assumptions)
         : withoutPrincipalPathway(ctx, 'dependent child', assumptions);
     }
+    assumptions.push(...principalNotRefused(ctx, filing));
     if (isAfterPrincipal(filing)) {
       const { open } = filing.application;
       const { text, assumption } = settlesFirstTexts(ctx, filing, date);

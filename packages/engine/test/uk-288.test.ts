@@ -722,3 +722,62 @@ test('what is still to be met names one application day, not the next one too', 
     ).not.toContain('2029-07-05');
   }
 });
+
+describe('a projected five-year filing takes no application as refused, and says so (§24)', () => {
+  const held = (extra: Partial<ImmigrationEpisode>, from = '2023-08-01') =>
+    ep('SKILLED_WORKER', from, '2029-12-31', extra);
+  const worker = person([held(engineer)]);
+  const said = (asked: string, family: Family) =>
+    assess(asked, family).assumptions.filter((a) =>
+      /没有 Skilled Worker 定居申请被拒过|applications has been refused/.test(
+        a,
+      ),
+    );
+  const theirs =
+    '主申请人推算在 2028-07-04 按 5 年申请定居，这里假设到那时主申请人没有 Skilled Worker 定居申请被拒过：2027-01-27 起递交的申请被拒过的，不能再按 5 年申请（SW 19.2(e)(i)）。';
+
+  test.each([
+    [
+      'their own',
+      { timeline: worker },
+      '推算在 2028-07-04 按 5 年申请定居，这里假设到那时没有 Skilled Worker 定居申请被拒过：2027-01-27 起递交的申请被拒过的，不能再按 5 年申请（SW 19.2(e)(i)）。',
+    ],
+    [
+      'the principal’s, together',
+      { timeline: person([held(partnerOf)]), principal: worker },
+      theirs,
+    ],
+    [
+      'the principal’s, before the partner',
+      { timeline: person([held(partnerOf, '2025-02-01')]), principal: worker },
+      theirs,
+    ],
+    [
+      'the principal’s, with a child',
+      {
+        timeline: person([held(childOf)], { dateOfBirth: '2015-01-01' }),
+        principal: worker,
+      },
+      theirs,
+    ],
+  ] as [string, Family, string][])('%s', (_, family, text) => {
+    expect(said(december, family)).toEqual([text]);
+    expect(said(december, { ...family, locale: 'en' })).toHaveLength(1);
+    // Once it is asked, it is to be confirmed instead.
+    expect(said(june, family)).toEqual([]);
+  });
+
+  test('not where a refusal would not matter', () => {
+    // Entirely in Table 3 jobs (SW 21.3), and before the reform.
+    const nurse = person([held({ socCode: '2211', salary: 60000 })]);
+    expect(said(december, { timeline: nurse })).toEqual([]);
+    expect(
+      said(december, { timeline: person([held(partnerOf)]), principal: nurse }),
+    ).toEqual([]);
+    const sooner = person([held(engineer, '2022-01-15')]);
+    expect(assess(december, { timeline: sooner }).outcome).toBe(
+      'LIKELY_ELIGIBLE',
+    );
+    expect(said(december, { timeline: sooner })).toEqual([]);
+  });
+});
