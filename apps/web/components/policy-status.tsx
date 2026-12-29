@@ -28,6 +28,27 @@ export function RuleSetStatus({ ruleSet }: { ruleSet: PolicyRuleSet }) {
   return ruleSetStatusText(ruleSet, locale);
 }
 
+// Follows a check date when some official sites could not be checked that day,
+// and links to the sentence on the policy page that names them.
+export function UncheckedSitesLink({
+  country,
+}: {
+  country: { id: CountryId; policy: CountryPolicy };
+}) {
+  const { t, locale } = useTranslation();
+  const p = punct(locale);
+  if (!country.policy.uncheckedSites) return null;
+  return (
+    <>
+      {p.openParen}
+      <Link href={`${countryPath(country.id, 'policy')}#unchecked-sites`}>
+        {t('policy.exceptSites')}
+      </Link>
+      {p.closeParen}
+    </>
+  );
+}
+
 export function PolicyStatus({
   country,
   asOf,
@@ -38,25 +59,14 @@ export function PolicyStatus({
   result?: CountryResult;
 }) {
   const { t, locale } = useTranslation();
-  const p = punct(locale);
   const { eachDate, dates } = policyCheckDates(country.policy, result, asOf);
-  // Links to the sentence on the policy page that names the sites.
-  const exceptions = country.policy.uncheckedSites && (
-    <>
-      {p.openParen}
-      <Link href={`${countryPath(country.id, 'policy')}#unchecked-sites`}>
-        {t('policy.exceptSites')}
-      </Link>
-      {p.closeParen}
-    </>
-  );
   return (
     <section className={styles.policy} aria-label={t('policy.asOf')}>
       {eachDate ? (
         dates.map(({ ruleSet, asOf: date }) => (
           <p key={ruleSet.id}>
             {t('policy.asOf')} <time dateTime={date}>{date}</time>
-            {exceptions}
+            <UncheckedSitesLink country={country} />
             {' · '}
             {ruleSetTitle(ruleSet, locale)}
           </p>
@@ -64,7 +74,7 @@ export function PolicyStatus({
       ) : (
         <p>
           {t('policy.asOf')} <time dateTime={asOf}>{asOf}</time>
-          {exceptions}
+          <UncheckedSitesLink country={country} />
         </p>
       )}
       <div className={styles.badges}>

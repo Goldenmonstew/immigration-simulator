@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { ruleSetStatusText } from './policy-status';
+import { ruleSetStatusText, UncheckedSitesLink } from './policy-status';
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
@@ -151,6 +151,7 @@ export function AboutPage({
               {t('policy.asOf')}
               {p.colon}
               <time dateTime={policyAsOf}>{policyAsOf}</time>
+              <UncheckedSitesLink country={country} />
             </p>
           )}
           <ul>
@@ -162,6 +163,7 @@ export function AboutPage({
                     <time dateTime={parameters[ruleSet.id].asOf}>
                       {parameters[ruleSet.id].asOf}
                     </time>
+                    <UncheckedSitesLink country={country} />
                     {' · '}
                   </>
                 )}
