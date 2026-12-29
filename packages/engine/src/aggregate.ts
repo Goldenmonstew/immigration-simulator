@@ -1995,20 +1995,33 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       `Assessed for the projected application on ${date}. ${rule.explanation}`,
     ),
   });
+  const isPay = ({ id }: RuleOutcome) => SW_SALARY_RULES.includes(id);
+  const tooLow = (rule: RuleOutcome) => isPay(rule) && rule.status === 'FAIL';
+  // Skilled Worker settlement that would come no later, but for pay known to
+  // be too low by then and not today: its checks give the reason.
+  const [forPay] =
+    decision.outcome === 'LIKELY_NOT_ELIGIBLE' && !rules.some(tooLow)
+      ? candidates.filter(
+          (c) => c.rules.some(tooLow) && (!date || dueOf(c)! <= date),
+        )
+      : [];
   // A route that waits rests on its rules as on that day, and a Skilled Worker
   // filing on the salary of that day (CL-SW-FIVE-YEAR says so itself).
-  const current = projected
-    ? rules.map((rule) => {
-        const then = projected.rules.find((r) => r.id === rule.id);
-        if (
-          !then ||
-          isLanguage(rule) ||
-          !(projected.waits || SW_SALARY_RULES.includes(rule.id))
-        )
-          return rule;
-        return DEPENDANT_RULES.includes(rule.id) ? then : assessedThen(then);
-      })
-    : rules;
+  const current = rules.map((rule) => {
+    const then = projected?.rules.find((r) => r.id === rule.id);
+    if (then && !isLanguage(rule) && (projected!.waits || isPay(rule)))
+      return DEPENDANT_RULES.includes(rule.id) ? then : assessedThen(then);
+    const low = isPay(rule) && forPay?.rules.find((r) => r.id === rule.id);
+    if (!low) return rule;
+    const { name, day } = filingRoute(forPay);
+    return {
+      ...low,
+      explanation: L(
+        `按${name}最早的申请日 ${day} 判断：${low.explanation}`,
+        `Assessed for ${day}, the first day to apply as a ${name}. ${low.explanation}`,
+      ),
+    };
+  });
   const shown =
     (partner || child) &&
     decision.decidedBy?.includes(partner ? 'CL-SW-PARTNER-5Y' : 'CL-SW-CHILD')

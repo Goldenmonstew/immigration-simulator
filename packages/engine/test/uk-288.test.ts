@@ -1004,35 +1004,73 @@ describe('the salary on the projected day (SW 24.3)', () => {
     ]);
   });
 
-  test('a salary known to be too low by then does not carry a date', () => {
+  describe('a salary known to be too low by then', () => {
     // A long trip starts the ten years again; by their end the thresholds for
     // permission from before April 2024 no longer apply (SW 4.2(b)(ii)).
-    const on = (salary: number) =>
+    const on = (salary: number, over: Partial<PersonTimeline> = {}) =>
       person([sw('2023-06-01', '2028-05-31', salary)], {
         absences: [{ from: '2025-01-01', to: '2025-09-01' }],
+        ...over,
       });
-    const timeline = on(36000);
-    const now = assess('2027-03-01', { timeline });
-    expect(now).toMatchObject({ pathwayYears: 10, earliestDate: '2035-08-04' });
-    expect(now.decidedBy).toEqual([
-      'CL-ENGLISH',
-      'CL-KOL',
-      'CL-LR-RESIDENCE-10Y',
-    ]);
-    // Not part of this route: as of today.
-    expect(now.rule('CL-SW-GOING-RATE')).toMatchObject({
-      status: 'PASS',
-      explanation: expect.stringContaining('当前年薪 £36,000'),
+    const asked = '2027-03-01';
+    const byLongResidence = ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'];
+
+    test('does not carry a date', () => {
+      const timeline = on(36000);
+      const now = assess(asked, { timeline });
+      expect(now).toMatchObject({
+        pathwayYears: 10,
+        earliestDate: '2035-08-04',
+        decidedBy: byLongResidence,
+      });
+      const then = onDay('2035-08-04', asked, { timeline });
+      expect(then).toMatchObject({
+        outcome: 'LIKELY_ELIGIBLE',
+        decidedBy: byLongResidence,
+      });
+      expect(then.rule('CL-SW-GOING-RATE')!.status).toBe('FAIL');
+      // Enough on both days: the Skilled Worker route.
+      const enough = assess(asked, { timeline: on(45000) });
+      expect(enough.earliestDate).toBe('2035-08-04');
+      expect(enough.decidedBy).toContain('CL-SW-GOING-RATE');
     });
-    const then = onDay('2035-08-04', '2027-03-01', { timeline });
-    expect(then).toMatchObject({
-      outcome: 'LIKELY_ELIGIBLE',
-      decidedBy: now.decidedBy,
+
+    test('is the reason given, with the amounts, also where no date is left', () => {
+      // Long Residence needs English today already, so A2 gives it no date.
+      const timeline = on(36000, a2);
+      const now = assess(asked, { timeline });
+      expect(now.outcome).toBe('LIKELY_NOT_ELIGIBLE');
+      expect(now.earliestDate).toBeUndefined();
+      expect(now.summary).toBe('达到 B2 的话，长居 2035-08-04 就可以递交。');
+      const zh =
+        '按技术工作者（10 年）最早的申请日 2035-08-04 判断：SOC 2136 的 going rate（row A, Table 1: £41,200；row B, Table 1: £41,200）；年薪 £36,000，低于要求。';
+      for (const law of [now, assess(asked, { timeline: on(36000) })])
+        expect(law.rule('CL-SW-GOING-RATE')).toMatchObject({
+          status: 'FAIL',
+          explanation: zh,
+        });
+      expect(
+        assess(asked, { timeline, locale: 'en' }).rule('CL-SW-GOING-RATE')!
+          .explanation,
+      ).toBe(
+        'Assessed for 2035-08-04, the first day to apply as a Skilled Worker (10 years). The going rate for SOC 2136 (row A, Table 1: £41,200; row B, Table 1: £41,200); the salary of £36,000 is below it.',
+      );
     });
-    expect(then.rule('CL-SW-GOING-RATE')!.status).toBe('FAIL');
-    // Enough on both days: the Skilled Worker route.
-    const enough = assess('2027-03-01', { timeline: on(45000) });
-    expect(enough.earliestDate).toBe('2035-08-04');
-    expect(enough.decidedBy).toContain('CL-SW-GOING-RATE');
+
+    test('is not mentioned where another route comes first anyway', () => {
+      const first = assess(asked, {
+        timeline: person([
+          ep('STUDENT', '2020-06-01', '2025-08-31'),
+          sw('2025-09-01', '2030-08-31', 36000),
+        ]),
+      });
+      expect(first).toMatchObject({
+        earliestDate: '2030-05-04',
+        decidedBy: byLongResidence,
+      });
+      expect(first.rule('CL-SW-GOING-RATE')!.explanation).not.toContain(
+        '最早的申请日',
+      );
+    });
   });
 });
