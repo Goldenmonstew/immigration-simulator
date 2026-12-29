@@ -913,3 +913,44 @@ describe('what the Hong Kong BN(O) note says first (§23)', () => {
     );
   });
 });
+
+describe('what a projected date rests on', () => {
+  const basis = (over: Partial<PersonTimeline>, locale?: 'en') =>
+    assess(december, {
+      timeline: person(
+        [
+          ep('SKILLED_WORKER', '2023-07-01', '2028-12-31', {
+            socCode: '2136',
+            salary: 60000,
+          }),
+        ],
+        over,
+      ),
+      locale,
+    });
+  const said = (over: Partial<PersonTimeline>, locale?: 'en') =>
+    basis(over, locale).assumptions.filter((a) =>
+      /起持续居留|projected on the basis/.test(a),
+    );
+
+  test('English known to fall short by then is named, not taken as met', () => {
+    expect(basis(b1)).toMatchObject({ earliestDate: '2028-06-03' });
+    expect(basis(b1).rule('CL-ENGLISH')!.status).toBe('FAIL');
+    expect(said(b1)).toEqual([
+      '这个日期按"自 2023-07-01 起持续居留、收入等状况不变"推算，不是对未来的保证。现在填的英语不够，到那天还要达到 B2。',
+    ]);
+    expect(said({ ...b1, lifeInTheUk: undefined }, 'en')).toEqual([
+      'This date is projected on the basis that residence continues from 2023-07-01 and that earnings and other circumstances stay the same; it is not a guarantee about the future. The English level given is not enough: by then you also need B2 English and the Life in the UK test.',
+    ]);
+  });
+
+  test('otherwise the other requirements are taken as still met', () => {
+    for (const over of [{}, { english: undefined }])
+      expect(said(over)).toEqual([
+        '这个日期按"自 2023-07-01 起持续居留、收入等状况不变、其余要求届时仍满足"推算，不是对未来的保证。',
+      ]);
+    expect(said({}, 'en')).toEqual([
+      'This date is projected on the basis that residence continues from 2023-07-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.',
+    ]);
+  });
+});

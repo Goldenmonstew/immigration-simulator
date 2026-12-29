@@ -253,15 +253,24 @@ function decide(
     : { outcome: 'LIKELY_NOT_ELIGIBLE' };
 }
 
-function projection(projectedFrom: IsoDate | undefined, L: Lang): string[] {
-  return projectedFrom
-    ? [
-        L(
-          `最早可申请日期按"自 ${projectedFrom} 起持续居留、收入等状况不变、其余要求届时仍满足"推算，不是对未来的保证。`,
-          `The earliest application date is projected on the basis that residence continues from ${projectedFrom}, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.`,
+/** What a projected date rests on; `needs` where the English is known to fall short by then. */
+function projection(
+  projectedFrom: IsoDate | undefined,
+  L: Lang,
+  needs?: string,
+): string[] {
+  if (!projectedFrom) return [];
+  return [
+    needs
+      ? L(
+          `这个日期按"自 ${projectedFrom} 起持续居留、收入等状况不变"推算，不是对未来的保证。现在填的英语不够，到那天还要${needs}。`,
+          `This date is projected on the basis that residence continues from ${projectedFrom} and that earnings and other circumstances stay the same; it is not a guarantee about the future. The English level given is not enough: by then you also need ${needs}.`,
+        )
+      : L(
+          `这个日期按"自 ${projectedFrom} 起持续居留、收入等状况不变、其余要求届时仍满足"推算，不是对未来的保证。`,
+          `This date is projected on the basis that residence continues from ${projectedFrom}, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.`,
         ),
-      ]
-    : [];
+  ];
 }
 
 function toAssessment(
@@ -269,6 +278,7 @@ function toAssessment(
   rules: RuleOutcome[],
   assumptions: string[],
   L: Lang,
+  needs?: string,
 ): SettlementAssessment {
   return {
     outcome,
@@ -282,7 +292,7 @@ function toAssessment(
       ...new Set([
         ...assumptions,
         ...rules.flatMap((r) => r.assumptions ?? []),
-        ...projection(projectedFrom, L),
+        ...projection(projectedFrom, L, needs),
       ]),
     ],
   };
@@ -2177,7 +2187,13 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     .filter(Boolean)
     .join(L('', ' '));
   const assessment = {
-    ...toAssessment(decision, displayed, assumptions, L),
+    ...toAssessment(
+      decision,
+      displayed,
+      assumptions,
+      L,
+      route && lacksLanguage(route) ? needsOf(L, route) : undefined,
+    ),
     ...(summary && { summary }),
   };
   // Today, with something else left to confirm, English would not give a date.
