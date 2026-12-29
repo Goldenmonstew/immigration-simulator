@@ -52,7 +52,7 @@ import type { IsoDate, Locale } from './types';
  * permit; protection-pending: the provisional permit held while a claim for
  * international protection is decided (Lei 27/2008 art. 27 n.º 1);
  * international-protection: the permit issued once refugee status or
- * subsidiary protection is granted (Lei 27/2008 art. 67);
+ * subsidiary protection is granted, to the family too (Lei 27/2008 art. 67);
  * permanent: permanent residence (art. 76); ari-permanent: permanent
  * residence for investment, from a golden visa (DR 84/2007 art. 65-K);
  * eu-long-term: EU long-term resident status (art. 125–131).
@@ -238,6 +238,10 @@ const provisionalPermit: SourceRef[] = [
 /** The permit for international protection, and the rights that go with it. */
 const protectionPermit: SourceRef[] = [
   { srcId: 'SRC-690', locator: 'Lei 27/2008 arts. 65, 67 (pp29–30)' },
+];
+/** The foreigners law applies to its holders only to fill gaps. */
+const protectionScope: SourceRef[] = [
+  { srcId: 'SRC-123', locator: 'art. 4 n.º 2 b)–c) (p31)' },
 ];
 
 const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
@@ -1590,45 +1594,54 @@ export function evaluatePortugal(
                 `按现有记录，${HORIZON_YEARS} 年内达不到持临时居留许可满 ${years} 年。`,
                 `With your record you will not reach ${years} years of temporary residence within ${HORIZON_YEARS} years.`,
               );
-      // Art. 85 n.º 2 a: within each temporary permit's validity.
+      // Art. 85 n.º 2 a: within each temporary permit's validity, and that of
+      // the permit for international protection in case it is one.
       const [fewest, most] = monthSpan(v.temporaryAbsenceTotalMonths.value);
       // Checked with trips up to the simulation date; planned trips that
       // would reach a limit later are a forecast.
-      const cards = permits
-        .filter((p) => TEMPORARY.includes(p.kind))
-        .map((p) => {
-          const to = lastDay(p);
-          const from = toDay(p.from);
-          const absent = away.count(from, toDay(earlier(to, sim)));
-          const reached = dateOf(away.nth(most, from));
-          const breach = sooner(
-            awayFor(p.from, v.temporaryAbsenceMonths.value, to),
-            reached && reached <= to ? reached : undefined,
-          );
-          const over = !!breach && breach <= sim;
-          return { p, absent, breach, over, near: !over && absent >= fewest };
-        });
+      const cards = permits.filter(ptIsRenewed).map((p) => {
+        const to = lastDay(p);
+        const from = toDay(p.from);
+        const absent = away.count(from, toDay(earlier(to, sim)));
+        const reached = dateOf(away.nth(most, from));
+        const breach = sooner(
+          awayFor(p.from, v.temporaryAbsenceMonths.value, to),
+          reached && reached <= to ? reached : undefined,
+        );
+        const over = !!breach && breach <= sim;
+        return { p, absent, breach, over, near: !over && absent >= fewest };
+      });
       const flagged = cards.filter((x) => x.over || x.near);
-      // Whether the general limit applies to the golden visa is unclear.
-      const ariUnclear = (p: PtPermit) =>
-        p.kind === 'golden-visa'
-          ? {
-              zh: '；这一上限对黄金签证是否适用不明，PD-146',
-              en: '; whether this limit applies to the golden visa is unconfirmed, PD-146',
-            }
-          : { zh: '', en: '' };
-      const worst = flagged.find((x) => x.over) ?? flagged[0];
+      // Whether the general limit applies to these two is unclear.
+      const unclear = ({ kind }: PtPermit) =>
+        kind === 'golden-visa'
+          ? L(
+              '；这一上限对黄金签证是否适用不明，PD-146',
+              '; whether this limit applies to the golden visa is unconfirmed, PD-146',
+            )
+          : kind === 'international-protection'
+            ? L(
+                '；这一上限对获得国际保护后的居留许可是否适用不明，PD-744',
+                '; whether this limit applies to the permit for international protection is unconfirmed, PD-744',
+              )
+            : '';
+      const over = flagged.filter((x) => x.over);
+      const certain = over.find((x) => !unclear(x.p));
+      const worst = certain ?? over[0] ?? flagged[0];
       const planned = cards
         .filter((x) => x.breach && x.breach > sim)
         .sort((a, b) => ((a.breach ?? '') < (b.breach ?? '') ? -1 : 1))[0];
+      const ofProtection = [worst, planned].some(
+        (x) => x?.p.kind === 'international-protection',
+      );
       const pds = grounds.map((ground) => accepted[ground].pending);
       const held = sentences(
         onProtection
           ? openSummary(
               heldFor,
               L(
-                `，要看获得国际保护后的居留许可算不算${pds.length ? `（另外居留卡到期后的时间也要算，${[...new Set(pds)].join('、')}）` : ''}。外国人法对国际保护受益人只作补充适用（art. 4 n.º 2 b），庇护法又让他们享有在葡外国人的权利（Lei 27/2008 art. 65）；两部法律都没有写这种许可算不算临时居留许可（PD-744）。`,
-                `, depending on whether the permit for international protection counts${pds.length ? ` (time after a card ended must count too, ${[...new Set(pds)].join(', ')})` : ''}. The foreigners law applies to beneficiaries of international protection only to fill gaps (art. 4 n.º 2 b), while the asylum law gives them the rights of foreigners resident in Portugal (Lei 27/2008 art. 65); neither says whether this permit is a temporary residence permit (PD-744).`,
+                `，要看获得国际保护后的居留许可算不算${pds.length ? `（另外居留卡到期后的时间也要算，${[...new Set(pds)].join('、')}）` : ''}。外国人法对国际保护受益人及其家属只作补充适用（art. 4 n.º 2 b、c），庇护法又让受益人享有在葡外国人的权利（Lei 27/2008 art. 65）；两部法律都没有写这种许可算不算临时居留许可（PD-744）。`,
+                `, depending on whether the permit for international protection counts${pds.length ? ` (time after a card ended must count too, ${[...new Set(pds)].join(', ')})` : ''}. The foreigners law applies to beneficiaries of international protection and their families only to fill gaps (art. 4 n.º 2 b–c), while the asylum law gives beneficiaries the rights of foreigners resident in Portugal (Lei 27/2008 art. 65); neither says whether this permit is a temporary residence permit (PD-744).`,
               ),
               L('不算的话', 'If it does not count'),
               sureDate,
@@ -1667,14 +1680,14 @@ export function evaluatePortugal(
       const absences = sentences(
         worst
           ? L(
-              `${worst.p.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销（不自动失效，不改变最早递交日${ariUnclear(worst.p).zh}）。`,
-              `During the permit from ${worst.p.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled (it does not lapse by itself, and the earliest application date is unchanged${ariUnclear(worst.p).en}).`,
+              `${worst.p.from} 起的许可期内出境合计 ${worst.absent} 天，许可可能被注销（不自动失效，不改变最早递交日${unclear(worst.p)}）。`,
+              `During the permit from ${worst.p.from} you were abroad ${worst.absent} days in all, so the permit may be cancelled (it does not lapse by itself, and the earliest application date is unchanged${unclear(worst.p)}).`,
             )
           : '',
         planned
           ? L(
-              `按已录入的计划出境，${planned.p.from} 起的许可期内出境在 ${planned.breach} 达到上限，许可可能被注销（不自动失效，不改变最早递交日${ariUnclear(planned.p).zh}）。`,
-              `With the trips you plan, time abroad during the permit from ${planned.p.from} reaches the limit on ${planned.breach}, and the permit may then be cancelled (it does not lapse by itself, and the earliest application date is unchanged${ariUnclear(planned.p).en}).`,
+              `按已录入的计划出境，${planned.p.from} 起的许可期内出境在 ${planned.breach} 达到上限，许可可能被注销（不自动失效，不改变最早递交日${unclear(planned.p)}）。`,
+              `With the trips you plan, time abroad during the permit from ${planned.p.from} reaches the limit on ${planned.breach}, and the permit may then be cancelled (it does not lapse by itself, and the earliest application date is unchanged${unclear(planned.p)}).`,
             )
           : '',
       );
@@ -1707,10 +1720,7 @@ export function evaluatePortugal(
                 ...lapseSources(grounds),
               ]),
               ...(onProtection
-                ? [
-                    { srcId: 'SRC-123', locator: 'art. 4 n.º 2 b) (p31)' },
-                    ...protectionPermit,
-                  ]
+                ? [...protectionScope, ...protectionPermit]
                 : []),
             ],
           },
@@ -1719,22 +1729,18 @@ export function evaluatePortugal(
               `每张临时居留许可的有效期内没有连续 ${v.temporaryAbsenceMonths.value} 个月或累计 ${v.temporaryAbsenceTotalMonths.value} 个月的出境（超过时许可可被注销）`,
               `No absence of ${v.temporaryAbsenceMonths.value} months in a row or ${v.temporaryAbsenceTotalMonths.value} months in all during any temporary permit (beyond that the permit may be cancelled)`,
             ),
-            // Whether this applies to the golden visa is unclear (PD-146).
-            met: flagged.some((x) => x.over && x.p.kind !== 'golden-visa')
-              ? false
-              : flagged.length
-                ? undefined
-                : true,
+            met: certain ? false : flagged.length ? undefined : true,
             note:
               absences ||
               L(
                 '按已录入的出境，没有达到上限。',
                 'The trips you entered do not reach the limits.',
               ),
-            pending: ['PD-146'],
+            pending: ['PD-146', ...(ofProtection ? ['PD-744'] : [])],
             sources: [
               ...v.temporaryAbsenceMonths.sources,
               ...v.temporaryAbsenceTotalMonths.sources,
+              ...(ofProtection ? protectionScope : []),
             ],
           },
         ],

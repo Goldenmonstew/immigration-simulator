@@ -1669,7 +1669,8 @@ const branches: PtFullRequest[] = [
     simulationDate: '2026-12-29',
     route: 'other',
     permits: [{ kind: 'international-protection', from: '2021-06-01' }],
-    trips: [],
+    // Long enough for the limits of a temporary permit, if they apply to it.
+    trips: [{ departed: '2022-01-01', returned: '2022-09-01' }],
   },
   // Time abroad between the fewest and the most days of 10 months.
   {
@@ -1821,6 +1822,16 @@ test('the comparison renews the card that the projection renews', () => {
   expect(renewed([card, last])).toEqual([{ ...card, to: undefined }, last]);
   const alone = waiting('2024-03-01', '2027-02-28');
   expect(renewed([alone])).toEqual([{ ...alone, to: undefined }]);
+  // The one issued once protection is granted is a card like any other.
+  const granted = {
+    kind: 'international-protection' as const,
+    from: '2025-03-01',
+    to: '2028-02-29',
+  };
+  expect(renewed([{ ...alone, to: '2025-02-28' }, granted])).toEqual([
+    { ...alone, to: '2025-02-28' },
+    { ...granted, to: undefined },
+  ]);
 });
 
 test('the policy page lists exactly the sources and pending details the engine cites', () => {

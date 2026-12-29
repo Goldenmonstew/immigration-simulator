@@ -1591,7 +1591,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         ? [
             src(
               'SRC-690',
-              'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–2 (pp21, 29–30)',
+              'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)',
             ),
           ]
         : []),
@@ -1599,8 +1599,8 @@ export function ordinaryRenewal(ctx: PtFullContext) {
     ['PD-145', 'PD-149'],
     underAsylumLaw
       ? L(
-          '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–2），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
-          'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–2), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
+          '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
+          'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
         )
       : opens && deadline
         ? (opens > deadline

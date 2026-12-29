@@ -1525,9 +1525,10 @@ describe('the permit held while a claim for protection is decided', () => {
   });
 });
 
-// Task 290: Lei 23/2007 applies to beneficiaries of protection only to fill gaps
-// (art. 4 n.º 2 b), and Lei 27/2008 art. 65 gives them the rights of foreigners
-// resident in Portugal. Neither says whether their permit is a temporary one.
+// Task 290: Lei 23/2007 applies to beneficiaries of protection and their
+// families only to fill gaps (art. 4 n.º 2 b–c), and Lei 27/2008 art. 65 gives
+// beneficiaries the rights of foreigners resident in Portugal. Neither says
+// whether their permit is a temporary one.
 describe('the permit issued for international protection', () => {
   const permit = (from: string, to?: string) =>
     card('international-protection', from, to);
@@ -1535,7 +1536,7 @@ describe('the permit issued for international protection', () => {
   const times = (permits: PtPermit[]) =>
     [A, B, C].map((id) => time(id, { permits }));
   const why =
-    '外国人法对国际保护受益人只作补充适用（art. 4 n.º 2 b），庇护法又让他们享有在葡外国人的权利（Lei 27/2008 art. 65）；两部法律都没有写这种许可算不算临时居留许可（PD-744）。';
+    '外国人法对国际保护受益人及其家属只作补充适用（art. 4 n.º 2 b、c），庇护法又让受益人享有在葡外国人的权利（Lei 27/2008 art. 65）；两部法律都没有写这种许可算不算临时居留许可（PD-744）。';
 
   test('counts for nationality and the EU status, not for certain for permanent residence', () => {
     const permits = [permit('2021-06-01', '2026-05-31'), permit('2026-06-01')];
@@ -1555,7 +1556,7 @@ describe('the permit issued for international protection', () => {
     expect(pendingDetails).toContain('PD-744');
     expect(sources.map(({ locator }) => locator)).toEqual(
       expect.arrayContaining([
-        'art. 4 n.º 2 b) (p31)',
+        'art. 4 n.º 2 b)–c) (p31)',
         'Lei 27/2008 arts. 65, 67 (pp29–30)',
       ]),
     );
@@ -1588,6 +1589,47 @@ describe('the permit issued for international protection', () => {
     expect(
       reason(permit('2015-01-01', '2016-12-31'), temporary('2017-01-01')),
     ).toBe('模拟日已持临时居留许可满 5 年。');
+  });
+
+  // Art. 85 n.º 2 a speaks of temporary permits, and the asylum law has its own
+  // grounds for losing protection (Lei 27/2008 art. 41), with no such limit.
+  test('whether time abroad may cancel it is unclear', () => {
+    const risk = (permits: PtPermit[], ...trips: PtTrip[]) =>
+      check(B, 'PT-B01-CANCELLATION-RISK', { permits, trips })!;
+    const doubt = '；这一上限对获得国际保护后的居留许可是否适用不明，PD-744）';
+    const early = trip('2022-01-01', '2022-09-01');
+    const late = trip('2025-01-01', '2025-09-01');
+    const own = [permit('2021-06-01', '2024-05-31'), permit('2024-06-01')];
+    const over = risk(own, early);
+    expect(over).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-146', 'PD-744'],
+      explanation: expect.stringContaining(
+        `2021-06-01 起的许可期内出境合计 242 天，许可可能被注销（不自动失效，不改变最早递交日${doubt}。`,
+      ),
+    });
+    expect(over.sources.map(({ locator }) => locator)).toContain(
+      'art. 4 n.º 2 b)–c) (p31)',
+    );
+    const planned = risk(own, trip('2027-03-01', '2027-12-01'));
+    expect(planned.status).toBe('MET');
+    expect(planned.explanation).toContain('许可可能被注销');
+    expect(planned.explanation).toContain(doubt);
+    expect(risk(own)).toMatchObject({
+      status: 'MET',
+      explanation: '按已录入的出境，没有达到上限。',
+    });
+    // Where the limit certainly applies, that permit is the one named.
+    for (const permits of [
+      [permit('2021-06-01', '2024-05-31'), temporary('2024-06-01')],
+      [temporary('2021-06-01', '2024-05-31'), permit('2024-06-01')],
+    ]) {
+      const { from } = permits.find(({ kind }) => kind === 'temporary')!;
+      const both = risk(permits, early, late);
+      expect(both.status).toBe('NOT_MET');
+      expect(both.explanation).toMatch(new RegExp(`^${from} 起的许可期内`));
+      expect(both.explanation).not.toContain('是否适用不明');
+    }
   });
 
   test('ends and is renewed like a card, under its own law', () => {

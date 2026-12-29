@@ -40,8 +40,9 @@ const provisionalPermit = [
   src('SRC-691', 'Lei 27/2008 art. 27 n.º 1 (p32)'),
   src('SRC-690', 'Lei 27/2008 art. 27 n.º 1 (p21)'),
 ];
-// The one issued once it is granted.
+// The one issued once it is granted, and what the foreigners law is to it.
 const protectionPermit = src('SRC-690', 'Lei 27/2008 arts. 65, 67 (pp29–30)');
+const protectionScope = src('SRC-123', 'art. 4 n.º 2 b)–c) (p31)');
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -292,7 +293,7 @@ export const portugalRules: RuleMeta[] = [
         'https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o',
       ),
       ...lapsedCard,
-      src('SRC-123', 'art. 4 n.º 2 b) (p31)'),
+      protectionScope,
       protectionPermit,
     ],
     ['PD-142', 'PD-145', 'PD-146', 'PD-433', 'PD-744'],
@@ -306,8 +307,9 @@ export const portugalRules: RuleMeta[] = [
         'Lei 62/2026 art. 4 (art. 85, p8)',
         'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
       ),
+      protectionScope,
     ],
-    ['PD-146'],
+    ['PD-146', 'PD-744'],
   ),
   rule(
     'PT-B01-TITLE',
@@ -921,7 +923,7 @@ export const portugalRules: RuleMeta[] = [
         'DR 9/2018 art. 2 (DR 84/2007 art. 63(16))',
         'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
       ),
-      src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–2 (pp21, 29–30)'),
+      src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)'),
     ],
     ['PD-145', 'PD-149'],
   ),
