@@ -954,3 +954,68 @@ describe('what a projected date rests on', () => {
     ]);
   });
 });
+
+describe('the salary on the projected day (SW 24.3)', () => {
+  const sw = (from: string, to: string, salary: number, socCode = '2136') =>
+    ep('SKILLED_WORKER', from, to, { socCode, salary });
+
+  test('a rise that has been granted counts, and the text says of which day', () => {
+    const timeline = person([
+      sw('2022-02-01', '2026-12-31', 32000),
+      sw('2027-01-01', '2031-12-31', 55000),
+    ]);
+    const law = assess('2026-12-29', { timeline });
+    expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2027-01-04' });
+    const shown = (id: string) => law.rule(id)!;
+    for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE']) {
+      expect(law.decidedBy).toContain(id);
+      expect(shown(id).status).toBe('PASS');
+      expect(shown(id).explanation).toMatch(
+        /^按预计申请日 2027-01-04 判断：.*年薪 £55,000/,
+      );
+      expect(shown(id).explanation).not.toContain('当前');
+    }
+    expect(
+      assess('2026-12-29', { timeline, locale: 'en' }).rule('CL-SW-SALARY')!
+        .explanation,
+    ).toMatch(
+      /^Assessed for the projected application on 2027-01-04\. The salary of £55,000 meets /,
+    );
+    // Of what the date rests on, only the residence is still to come.
+    expect(law.decidedBy!.filter((id) => shown(id).status === 'FAIL')).toEqual([
+      'CL-SW-RESIDENCE-5Y',
+    ]);
+  });
+
+  test('a salary known to be too low by then does not carry a date', () => {
+    // A long trip starts the ten years again; by their end the thresholds for
+    // permission from before April 2024 no longer apply (SW 4.2(b)(ii)).
+    const on = (salary: number) =>
+      person([sw('2023-06-01', '2028-05-31', salary)], {
+        absences: [{ from: '2025-01-01', to: '2025-09-01' }],
+      });
+    const timeline = on(36000);
+    const now = assess('2027-03-01', { timeline });
+    expect(now).toMatchObject({ pathwayYears: 10, earliestDate: '2035-08-04' });
+    expect(now.decidedBy).toEqual([
+      'CL-ENGLISH',
+      'CL-KOL',
+      'CL-LR-RESIDENCE-10Y',
+    ]);
+    // Not part of this route: as of today.
+    expect(now.rule('CL-SW-GOING-RATE')).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('当前年薪 £36,000'),
+    });
+    const then = onDay('2035-08-04', '2027-03-01', { timeline });
+    expect(then).toMatchObject({
+      outcome: 'LIKELY_ELIGIBLE',
+      decidedBy: now.decidedBy,
+    });
+    expect(then.rule('CL-SW-GOING-RATE')!.status).toBe('FAIL');
+    // Enough on both days: the Skilled Worker route.
+    const enough = assess('2027-03-01', { timeline: on(45000) });
+    expect(enough.earliestDate).toBe('2035-08-04');
+    expect(enough.decidedBy).toContain('CL-SW-GOING-RATE');
+  });
+});

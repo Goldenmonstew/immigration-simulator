@@ -65,8 +65,6 @@ import {
 import { familyFiveYearFiling } from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
-  clSwGoingRate,
-  clSwSalary,
   pendingOnJointDay,
   principalPeriodStart,
   principalSkilledWorkerRoute,
@@ -811,6 +809,9 @@ const CHILD_RULES = [
 
 const LANGUAGE_RULES = ['CL-ENGLISH', 'CL-KOL'];
 
+// The salary for settlement under SW 24.3.
+const SW_SALARY_RULES = ['CL-SW-SALARY', 'CL-SW-GOING-RATE'];
+
 // Settlement with the principal; each says on which day.
 const DEPENDANT_RULES = [...CHILD_RULES, 'CL-SW-PARTNER-5Y'];
 
@@ -1333,10 +1334,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     !swReformed &&
     (swFiling === undefined
       ? !!skilledWorkerResidence(ctx)?.applicationDate
-      : !!swFiling.applicationDate &&
-        !swFiling.requirements &&
-        [clSwSalary, clSwGoingRate].some(
-          (rule) => runRule(rule, ctx).status === 'FAIL',
+      : !!swFiling.requirements?.some(
+          (r) => SALARY_RULES.includes(r.id) && r.status === 'FAIL',
         ));
   const swBasis = swReformed ? fiveYearBasis(ctx) : undefined;
   const swTenYears = cl.values.skilledWorkerQualifyingYearsTen.value;
@@ -1526,7 +1525,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
               ) ??
                 (swReformed
                   ? pick('CL-SW-FIVE-YEAR')
-                  : pick('CL-SW-SALARY', 'CL-SW-GOING-RATE'))),
+                  : pick(...SW_SALARY_RULES))),
               // The window and a refusal as of the simulation date; a later
               // filing is held to the window in skilledWorkerFiling.
               ...(swReformed ? pick('CL-SW-ONE-OFF') : []),
@@ -1545,7 +1544,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
             rules: [
               ...(swTenFiling?.requirements?.filter((r) =>
                 SALARY_RULES.includes(r.id),
-              ) ?? pick('CL-SW-SALARY', 'CL-SW-GOING-RATE')),
+              ) ?? pick(...SW_SALARY_RULES)),
               ...pick('CL-ENGLISH', 'CL-KOL'),
               // Unsettled routes in the period (PD-652) keep it open.
               ...pick('CL-SW-RESIDENCE-10Y').filter(
@@ -1982,20 +1981,25 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     decision.outcome = 'INSUFFICIENT_INFORMATION';
   const projected = decision.projectedCandidate;
   const date = decision.earliestDate;
-  // A route that waits rests on its rules as on that day.
-  const current = projected?.waits
+  const assessedThen = (rule: RuleOutcome) => ({
+    ...rule,
+    explanation: L(
+      `按预计申请日 ${date} 判断：${rule.explanation}`,
+      `Assessed for the projected application on ${date}. ${rule.explanation}`,
+    ),
+  });
+  // A route that waits rests on its rules as on that day, and a Skilled Worker
+  // filing on the salary of that day (CL-SW-FIVE-YEAR says so itself).
+  const current = projected
     ? rules.map((rule) => {
         const then = projected.rules.find((r) => r.id === rule.id);
-        if (!then || isLanguage(rule)) return rule;
-        return DEPENDANT_RULES.includes(rule.id)
-          ? then
-          : {
-              ...then,
-              explanation: L(
-                `按预计申请日 ${date} 判断：${then.explanation}`,
-                `Assessed for the projected application on ${date}. ${then.explanation}`,
-              ),
-            };
+        if (
+          !then ||
+          isLanguage(rule) ||
+          !(projected.waits || SW_SALARY_RULES.includes(rule.id))
+        )
+          return rule;
+        return DEPENDANT_RULES.includes(rule.id) ? then : assessedThen(then);
       })
     : rules;
   const shown =
@@ -2086,14 +2090,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       if (projectedRule && rule.id === 'CL-HKBNO-DEPENDANT')
         return projectedRule;
       if (rule.id !== 'CL-ENGLISH' && rule.id !== 'CL-KOL') return rule;
-      if (!projectedRule) return rule;
-      return {
-        ...projectedRule,
-        explanation: L(
-          `按预计申请日 ${date} 判断：${projectedRule.explanation}`,
-          `Assessed for the projected application on ${date}. ${projectedRule.explanation}`,
-        ),
-      };
+      return projectedRule ? assessedThen(projectedRule) : rule;
     });
   } else if (decision.decidedBy?.includes('CL-ANCESTRY-RESIDENCE-5Y')) {
     selectedRules = shown.map(

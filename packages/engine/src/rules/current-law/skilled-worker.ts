@@ -1354,11 +1354,18 @@ export const clSwSalary = defineRule(
   settlementSalaryCheck(false),
 );
 
+/** The word for the job held on the day of `ctx`: none for a filing to come. */
+const nowIn = (ctx: RuleContext) =>
+  ctx.projectedFrom || filingContexts.has(ctx)
+    ? ''
+    : textFor(ctx)('当前', 'current ');
+
 function ordinarySalary(
   ctx: RuleContext,
   facts: SalaryFacts,
 ): Omit<RuleResult, 'sources'> {
   const L = textFor(ctx);
+  const now = nowIn(ctx);
   const {
     current: { salary, socCode },
     rows,
@@ -1368,8 +1375,8 @@ function ordinarySalary(
     return {
       status: 'UNKNOWN',
       explanation: L(
-        '未填写当前 Skilled Worker 工作的年薪。',
-        'Salary for the current Skilled Worker job not provided.',
+        `未填写${now} Skilled Worker 工作的年薪。`,
+        `Salary for the ${now}Skilled Worker job not provided.`,
       ),
       assumptions,
     };
@@ -1386,8 +1393,8 @@ function ordinarySalary(
     return {
       status: 'UNKNOWN',
       explanation: L(
-        `当前年薪 ${gbp(salary)}。核对职业代码、最近一次担保及旧规资格后，才能确定 SW 24.3 的一般薪资门槛（${thresholds}）。`,
-        `Current salary is ${gbp(salary)}. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (${thresholds}).`,
+        `${now}年薪 ${gbp(salary)}。核对职业代码、最近一次担保及旧规资格后，才能确定 SW 24.3 的一般薪资门槛（${thresholds}）。`,
+        `${now ? 'Current salary' : 'The salary'} is ${gbp(salary)}. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (${thresholds}).`,
       ),
       assumptions,
     };
@@ -1395,8 +1402,8 @@ function ordinarySalary(
   return {
     status,
     explanation: L(
-      `当前年薪 ${gbp(salary)}，${status === 'PASS' ? '达到' : '低于'} SW 24.3 的一般薪资门槛（${thresholds}）。`,
-      `The current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets' : 'is below'} the general salary threshold under SW 24.3 (${thresholds}).`,
+      `${now}年薪 ${gbp(salary)}，${status === 'PASS' ? '达到' : '低于'} SW 24.3 的一般薪资门槛（${thresholds}）。`,
+      `The ${now}salary of ${gbp(salary)} ${status === 'PASS' ? 'meets' : 'is below'} the general salary threshold under SW 24.3 (${thresholds}).`,
     ),
     assumptions,
   };
@@ -1453,6 +1460,7 @@ function ordinaryGoingRate(
   facts: SalaryFacts,
 ): Omit<RuleResult, 'sources'> {
   const L = textFor(ctx);
+  const now = nowIn(ctx);
   const {
     current: { socCode, salary },
     rows,
@@ -1462,8 +1470,8 @@ function ordinaryGoingRate(
     return {
       status: 'UNKNOWN',
       explanation: L(
-        '未填写当前 Skilled Worker 工作的 SOC 2020 职业代码，无法查 going rate。',
-        'SOC 2020 code for the current Skilled Worker job not provided, so the going rate cannot be looked up.',
+        `未填写${now} Skilled Worker 工作的 SOC 2020 职业代码，无法查 going rate。`,
+        `SOC 2020 code for the ${now}Skilled Worker job not provided, so the going rate cannot be looked up.`,
       ),
     };
   }
@@ -1496,8 +1504,8 @@ function ordinaryGoingRate(
     return {
       status: 'UNKNOWN',
       explanation: L(
-        '未填写当前 Skilled Worker 工作的年薪。',
-        'Salary for the current Skilled Worker job not provided.',
+        `未填写${now} Skilled Worker 工作的年薪。`,
+        `Salary for the ${now}Skilled Worker job not provided.`,
       ),
     };
   }
@@ -1543,8 +1551,8 @@ function ordinaryGoingRate(
             `The going rate for SOC ${socCode} cannot be confirmed. Check the row under SW 24.3, the occupation and the permission history; Tables 1a / 2aa allow transitional eligibility or the applicable Option D / I or Temporary Shortage List sponsorship exception (SW 6.1).`,
           )
         : L(
-            `SOC ${socCode} 的 going rate（${thresholds}）；当前年薪 ${gbp(salary)}，${status === 'PASS' ? '已达到' : '低于要求'}。`,
-            `The going rate for SOC ${socCode} (${thresholds}); the current salary of ${gbp(salary)} ${status === 'PASS' ? 'meets it' : 'is below it'}.`,
+            `SOC ${socCode} 的 going rate（${thresholds}）；${now}年薪 ${gbp(salary)}，${status === 'PASS' ? '已达到' : '低于要求'}。`,
+            `The going rate for SOC ${socCode} (${thresholds}); the ${now}salary of ${gbp(salary)} ${status === 'PASS' ? 'meets it' : 'is below it'}.`,
           ),
     assumptions,
   };
@@ -2982,7 +2990,8 @@ function searchFiling(
     return effective && effective !== current;
   });
   const location = applicationLocationIssue(ctx.timeline, ctx.simulationDate);
-  if (
+  // With no other grant to come, the first date stands, whatever it still takes.
+  const only =
     !jointFrom &&
     !newGrant &&
     !location &&
@@ -2990,9 +2999,7 @@ function searchFiling(
     !(
       current?.skilledWorkerRowE?.qualifying === true &&
       skilledWorkerSettlementFields(ctx.timeline, ctx.simulationDate)?.applies
-    )
-  )
-    return residence;
+    );
   // A date recovered from an uncertain departure needs every requirement.
   // Otherwise only a recorded grant's salary failing blocks the date: English
   // and Life in the UK can still be met by then (A6#6), and missing evidence
@@ -3020,17 +3027,18 @@ function searchFiling(
         : [clSwSalary, clSwGoingRate, clEnglish, clKol]
     ).map((rule) => runRule(rule, filing));
     if (
-      !requirements.some(blocks) &&
-      !(
-        reformed(date) &&
-        missesOneOffWindow(
-          ctx.timeline,
-          filing,
-          residence,
-          refused,
-          date > askedOn(ctx),
-        )
-      )
+      only ||
+      (!requirements.some(blocks) &&
+        !(
+          reformed(date) &&
+          missesOneOffWindow(
+            ctx.timeline,
+            filing,
+            residence,
+            refused,
+            date > askedOn(ctx),
+          )
+        ))
     )
       return { ...residence, requirements };
     const change = retries.find((d) => d > date);
