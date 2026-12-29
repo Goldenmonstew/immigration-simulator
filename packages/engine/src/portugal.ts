@@ -172,6 +172,11 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
       until?: IsoDate;
       also: string;
       /**
+       * Whether the day of the grant, or the permits since, can change what
+       * counts.
+       */
+      grantMatters: boolean;
+      /**
        * Without `until`: works out the certain date for the best answer to
        * what is missing, the day of the grant or else the permits since.
        */
@@ -1908,8 +1913,14 @@ export function evaluatePortugal(
       // protection is granted; without the day of the grant, its end is not
       // known. What counts for certain are the permits begun since the grant,
       // and those from before the application with any that begins as one of
-      // them ends, on its last day or the next.
+      // them ends, on its last day or the next. Once a permit of the wait is
+      // entered as one, no other is taken for it. The permit for protection
+      // does not tell as much: beside it alone, one entered as temporary may
+      // well be that of the wait.
       const { protection } = req;
+      const toldApart = permits.some(
+        ({ kind }) => kind === 'protection-pending',
+      );
       const grantedOn = protection?.grantedOn;
       // Whatever day is given for the grant, its own permit comes after it.
       const grantedBy =
@@ -1926,6 +1937,7 @@ export function evaluatePortugal(
       const certain = titles.reduce<PtPermit[]>(
         (held, p) =>
           !protection ||
+          toldApart ||
           p.from < protection.appliedOn ||
           (settled && p.from >= settled) ||
           held
@@ -2089,8 +2101,17 @@ export function evaluatePortugal(
               ],
             }
           : { protection: { ...protection, grantedOn: protection.appliedOn } };
+        // With the permits told apart, the day of the grant can only end the
+        // wait for days without a permit after one begun since the application.
+        const first = titles.find(
+          (p) => !p.assumed && p.from >= protection.appliedOn,
+        )?.from;
         return {
           until: settled || undefined,
+          grantMatters:
+            !toldApart ||
+            !first ||
+            waiting.except(awaiting).count(toDay(first), waits.to) > 0,
           sureAtBest: () => {
             const best = evaluatePortugal(
               { ...req, ...bestAnswer },

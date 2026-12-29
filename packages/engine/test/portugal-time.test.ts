@@ -1470,6 +1470,55 @@ describe('the permit held while a claim for protection is decided', () => {
     expect(
       time(C, applied([pending('2023-06-01', '2024-06-30'), next], unverified)),
     ).toEqual(['FUTURE', '2029-07-02']);
+    // Once it is entered as one, no other permit is taken for that of the wait:
+    // a renewal counts though it overlaps the card before it, and so does a
+    // permit begun in the wait, without the day of the grant.
+    const wait = pending('2023-05-01', '2024-06-30');
+    const overlapping = [first, temporary('2023-12-10')];
+    expect(time(C, applied(overlapping))).toEqual(['FUTURE', '2028-03-02']);
+    expect(time(C, applied([...overlapping, wait]))).toEqual([
+      'FUTURE',
+      '2027-01-02',
+    ]);
+    const unsure = { protectionContinuityVerified: false };
+    expect(time(C, applied([wait, next], unsure))).toEqual([
+      'FUTURE',
+      '2029-07-02',
+    ]);
+    const told = (permits: PtPermit[], longTerm = {}) =>
+      check(C, 'PT-C01', {
+        ...applied(permits, { ...unsure, ...longTerm }),
+        renewal: { processedBetweenCards: false },
+      })!.explanation;
+    // That day is asked for only where it still changes something: without a
+    // permit since, or for days without one after it.
+    expect(told([wait, next])).toMatch(
+      /^满足欧盟长期居民时间条件的最早递交日是 2029-07-02。居留连续性没有核实/,
+    );
+    const since2019 = { protectionApplicationDate: '2019-03-01' };
+    const whole = pending('2019-06-01', '2024-06-30');
+    for (const others of [
+      [next],
+      // One that ended while the wait went on leaves no day without a permit.
+      [temporary('2020-01-01', '2021-12-31'), next],
+    ])
+      expect(told([whole, ...others], since2019)).toMatch(
+        /^模拟日可能已经满足欧盟长期居民的时间条件，要看等候保护的时间算不算。能确定的最早日期是 2029-07-02。/,
+      );
+    expect(told([wait])).toMatch(/请补答获得保护的日期。/);
+    const gap = [
+      pending('2019-06-01', '2021-06-30'),
+      temporary('2021-07-01', '2025-07-31'),
+      temporary('2026-09-01'),
+    ];
+    expect(told(gap, since2019)).toMatch(
+      /^模拟日可能已经满足欧盟长期居民的时间条件，请补答获得保护的日期。能确定的最早日期是 2031-09-02。/,
+    );
+    expect(
+      told(gap, { ...since2019, protectionGrantedOn: '2021-06-15' }),
+    ).toMatch(
+      /^满足欧盟长期居民时间条件的最早递交日是 2031-09-02。居留连续性没有核实/,
+    );
     // One from an earlier claim may still bring the possible date forward.
     const earlier = [pending('2019-01-01', '2020-12-31'), next];
     expect(ptAsksProtectionGrant(applied(earlier))).toBe(true);

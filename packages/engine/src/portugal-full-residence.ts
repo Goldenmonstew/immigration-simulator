@@ -741,7 +741,11 @@ function protectionTime(
   // can bring it forward is asked there.
   const open = status === 'UNKNOWN';
   const sooner = (date?: IsoDate) => !sure || (!!date && date < sure);
-  const asksGrant = wait && !wait.until && (open || sooner(wait.sureAtBest()));
+  const asksGrant =
+    wait &&
+    !wait.until &&
+    wait.grantMatters &&
+    (open || sooner(wait.sureAtBest()));
   const before = asksGrant && ptTitleBeforeGrant(req);
   const listed = (
     separator: string,
