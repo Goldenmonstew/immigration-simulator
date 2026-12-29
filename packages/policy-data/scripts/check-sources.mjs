@@ -115,8 +115,8 @@ const hasClass = (tag, name) =>
 // The text nodes of the whole document in order: every run of text between
 // two tags, with entities decoded, inner whitespace collapsed, and empty runs
 // dropped. Only comments and the contents of script, style, noscript and
-// template are left out. Comparing the sequence (not one joined string) means
-// text moving from one table cell or element to another is a change.
+// template are left out. XML is compared as this sequence, so text moving from
+// one element to another is a change; HTML pages go on to `runningText`.
 export function normalizedBody(html) {
   const cleaned = html
     .replace(/<!--[\s\S]*?-->/g, '')
@@ -216,6 +216,15 @@ const renderedElements = [
     tag: 'span',
     match: (tag) => hasClass(tag, 'lawsInEffect'),
     pattern: new RegExp(`(?<=in effect through )${usCodeVersion}`, 'g'),
+  },
+  // Pagefind search markup in the heading: the hidden filter value.
+  {
+    hosts: ['uscode.house.gov'],
+    tag: 'span',
+    match: (tag) =>
+      attributes(tag).has('data-pagefind-filter') &&
+      /^display:\s*none;?$/i.test(attributes(tag).get('style') ?? ''),
+    pattern: /[\s\S]+/g,
   },
   // "Act current to <date> and last amended on <date>": only the consolidation
   // date; the amendment date still counts. File sizes of the full-document
@@ -448,35 +457,24 @@ const renderedElements = [
   },
 ];
 
+// The year of a copyright notice in text without spaces, one node a line:
+// "©2027", "©Crowncopyright2027", "©1996-2027", "2027©". The sign can stand in a
+// node of its own, and a range can be split over several.
+const copyrightYear =
+  /(?<=©\n?[^\d\n]{0,40})(?:19|20)\d{2}(?:\n?[-–]\n?(?:to\n?)?(?:19|20)?\d{2})?(?!\d)|(?:19|20)\d{2}(?=©)/g;
+
+// A page's text read straight through, with only the table cells kept apart:
+// the same words split at other tags, such as a citation turned into a link,
+// read the same.
+const runningText = (body) =>
+  JSON.parse(body)
+    .map((node) => node.replace(/\s+/g, ''))
+    .join('\n')
+    .replace(copyrightYear, '')
+    .replaceAll('\n', '');
+
 export function normalizedHtml(html, url) {
   const host = url ? new URL(url).hostname : '';
-  // Table III links come and go while the citation text stays in place.
-  if (host === 'uscode.house.gov') {
-    html = html.replace(
-      /(<a\s+(?:[^"'<>]|"[^"]*"|'[^']*')*>)((?:(?!<\/?a\b)[\s\S])*?)<\/a>/gi,
-      (link, tag, inner) => {
-        const href = attributes(tag).get('href');
-        // Keep only the citation text, also when it is wrapped in tags.
-        return href?.startsWith('/table3/') && hasClass(tag, 'citation')
-          ? inner.replace(/<(?:[^"'<>]|"[^"]*"|'[^']*')*>/g, '')
-          : link;
-      },
-    );
-    // Pagefind search markup in the heading: drop the hidden filter value
-    // and keep the text of the metadata spans.
-    html = html.replace(
-      /<span\b((?:[^"'<>]|"[^"]*"|'[^']*')*)>([^<]*)<\/span>/gi,
-      (span, rest, text) => {
-        const list = attributes(`<span${rest}>`);
-        if (list.size === 1 && list.has('data-pagefind-meta')) return text;
-        return list.size === 2 &&
-          list.has('data-pagefind-filter') &&
-          /^display:\s*none;?$/i.test(list.get('style') ?? '')
-          ? ''
-          : span;
-      },
-    );
-  }
   // Home Affairs keeps most pages' text as JSON in a hidden field and renders
   // it with a script: put every string of that JSON, text or HTML, in the
   // field's place. Some pages have their text in the HTML and no value here.
@@ -543,7 +541,7 @@ export function normalizedHtml(html, url) {
     result += html.slice(at, start) + tag + inner;
     at = end;
   }
-  return normalizedBody(result + html.slice(at));
+  return runningText(normalizedBody(result + html.slice(at)));
 }
 
 // Decode an HTML page with the encoding it declares for itself: a byte order
@@ -921,7 +919,7 @@ export function fetchFailure(error, url) {
 // Compare one snapshot with its fetched bytes, in two layers:
 // 1. bytes, exactly: equal → unchanged (nothing else is unchanged, not even
 //    a line-ending change);
-// 2. what a reader sees (HTML text nodes, Hansard / written question
+// 2. what a reader sees (the text of a page, Hansard / written question
 //    fields): different → changed; equal → markup-only, a warning that the
 //    bytes changed while the text did not.
 // contentType is the response's Content-Type header (fetched copy only).

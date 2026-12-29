@@ -1113,64 +1113,60 @@ test('task 216: the irishstatutebook.ie "Updated to" line is a rendered date', (
     expect(status(before, after, at)).toBe('changed');
 });
 
-test('US Code: only Table III citation links are unwrapped, keeping the citation text', () => {
-  const url = 'https://uscode.house.gov/us/usc/t8/s1429/';
-  const note = (citation) => page(`<p>Amended by ${citation} in part.</p>`);
-  const link = (href, cls, label) =>
-    `<a href="${href}" class="${cls}">${label}</a>`;
-  const label = 'Pub. L. 104-208';
-  const linked = note(link('/table3/104_208.html', 'citation', label));
-  expect(status(linked, note(label), url)).toBe('markup-only');
-  expect(status(linked, note('Pub. L. 104-209'), url)).toBe('changed');
-  const reordered = note(
-    `<a data-id="104-208" class="citation" title="Table III > 104" href="/table3/104_208.html" rel="help">${label}</a>`,
-  );
-  expect(status(reordered, note(label), url)).toBe('markup-only');
-  expect(status(reordered, note('Pub. L. 104-209'), url)).toBe('changed');
-  expect(status(reordered, note(label), 'https://example.gov/x')).toBe(
-    'changed',
-  );
-  const multipleClasses = note(
-    link('/table3/104_208.html', 'citation statute', label),
-  );
-  expect(status(multipleClasses, note(label), url)).toBe('markup-only');
-  expect(status(multipleClasses, note(label), 'https://example.gov/x')).toBe(
-    'changed',
-  );
-  expect(
-    status(
-      note(
-        `<a title='class="citation"' href="/table3/104_208.html">${label}</a>`,
-      ),
-      note(label),
-      url,
-    ),
-  ).toBe('changed');
-  expect(
-    status(
-      note(link('/table3/104_208.html', 'citation-note statute', label)),
-      note(label),
-      url,
-    ),
-  ).toBe('changed');
-  expect(
-    status(note(link('/statviewer.html', 'citation', label)), note(label), url),
-  ).toBe('changed');
-  expect(status(linked, note(label), 'https://example.gov/x')).toBe('changed');
-  // Tags inside the citation link (review220-3).
-  const wrapped = note(
-    link('/table3/104_208.html', 'citation', `<span>${label}</span>`),
-  );
-  expect(status(wrapped, note(label), url)).toBe('markup-only');
-  expect(status(wrapped, note('Pub. L. 104-209'), url)).toBe('changed');
-  const quoted = note(
-    link(
-      '/table3/104_208.html',
-      'citation',
-      `<span title="x > y">${label}</span>`,
-    ),
-  );
-  expect(status(quoted, note(label), url)).toBe('markup-only');
+// Task 292: the US Code turned its citations into links, and the BOE moved the
+// start of some links, with every word in place.
+test('task 292: the same words split at other tags are markup-only', () => {
+  const note = (citation) =>
+    page(`<p>Section 319(c) of such Act (${citation}(c)), as amended.</p>`);
+  const plain = note('8 U.S.C. 1430');
+  const linked = note('<a href="/x">8 U.S.C. <span>1430</span></a>');
+  const act = (before, link) =>
+    page(`<p>Según el ${before}<a href="/x">${link}</a>, se aplicará.</p>`);
+  for (const [before, after] of [
+    [plain, linked],
+    [linked, plain],
+    [act('', 'artículo 116 de la Ley'), act('artículo 116 de la ', 'Ley')],
+    [page('<p>Fee</p><p>CAD 970</p>'), page('<p>Fee CAD 970</p>')],
+  ])
+    expect(status(before, after)).toBe('markup-only');
+  for (const [before, after] of [
+    [plain, note('<a href="/x">8 U.S.C. 1431</a>')],
+    [plain, note('<a href="/x">8 U.S.C.</a>')],
+    [act('', 'artículo 116 de la Ley'), act('artículo 117 de la ', 'Ley')],
+    [page('<p>Fee</p><p>CAD 970</p>'), page('<p>CAD 970</p><p>Fee</p>')],
+  ])
+    expect(status(before, after)).toBe('changed');
+});
+
+test('task 292: a new year in a copyright notice is markup-only', () => {
+  const footer = (notice) => page(`<p>Rule</p><footer>${notice}</footer>`);
+  for (const notice of [
+    (year) => `Crown copyright © ${year}`,
+    (year) => `Crown copyright © (${year})`,
+    (year) => `© Crown copyright ${year}`,
+    (year) => `${year} © Talent Corporation`,
+    (year) => `<span>©</span> Instituto, 1991-${year}. All rights reserved`,
+    (year) =>
+      `© King’s Printer, 2012<span>–</span><span class="hidden">to</span>${year % 100}`,
+  ])
+    expect(status(footer(notice(2026)), footer(notice(2027)))).toBe(
+      'markup-only',
+    );
+  for (const [before, after] of [
+    ['© 2026 Ministry of Tourism', '© 2027 Ministry of Culture'],
+    [
+      '© 2026 Ministry. Last Update: 10/02/2026.',
+      '© 2027 Ministry. Last Update: 10/02/2027.',
+    ],
+    ['Fees for 2026', 'Fees for 2027'],
+  ])
+    expect(status(footer(before), footer(after))).toBe('changed');
+  // A year in the text just before or after the notice is not its year.
+  for (const text of [
+    (year) => `<p>Fees from ${year}</p><footer>© 2026</footer>`,
+    (year) => `<footer>© Site</footer><p>${year} fees</p>`,
+  ])
+    expect(status(page(text(2026)), page(text(2027)))).toBe('changed');
 });
 
 test('LRC: only the check date in the up-to-date banner is markup-only', () => {
