@@ -687,8 +687,12 @@ export function ptAsksProtectionGrant(req: ProtectionInput) {
   return (
     !!years &&
     ptLongTermProcedure(req).operation === 'grant' &&
+    // The permit issued for protection tells when the wait was over.
+    !req.permits.some(
+      (p) => p.kind === 'international-protection' && p.from >= years.from,
+    ) &&
     (!years.serve ||
-      req.permits.some((p) => ptIsTitle(p) && p.from < years.from))
+      req.permits.some((p) => p.kind !== 'visa' && p.from < years.from))
   );
 }
 
@@ -756,8 +760,8 @@ function protectionTime(
     asksGrant &&
       (grantedOn
         ? L(
-            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（按临时居留许可填）`,
-            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as temporary residence permits`,
+            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）`,
+            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as permits for international protection`,
           )
         : L('补答获得保护的日期', 'enter the date protection was granted')),
     open &&
@@ -1563,6 +1567,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       sources: fees.sources,
     }),
   ];
+  // Those of the asylum law are renewed under it.
+  const underAsylumLaw =
+    !card && req.permits.some(({ kind }) => kind.includes('protection'));
   const window = check(
     'E01',
     !card ? false : state === 'UNKNOWN' ? undefined : valid,
@@ -1576,23 +1583,36 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         'DR 9/2018 art. 2 (DR 84/2007 art. 63(16))',
         'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
       ),
+      ...(underAsylumLaw
+        ? [
+            src(
+              'SRC-690',
+              'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–2 (pp21, 29–30)',
+            ),
+          ]
+        : []),
     ],
     ['PD-145', 'PD-149'],
-    opens && deadline
-      ? (opens > deadline
-          ? L(
-              `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
-              `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
-            )
-          : L(
-              `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
-              `The ordinary window for this card is ${opens} to ${deadline}. `,
-            )) +
+    underAsylumLaw
+      ? L(
+          '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–2），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
+          'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–2), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
+        )
+      : opens && deadline
+        ? (opens > deadline
+            ? L(
+                `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
+                `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
+              )
+            : L(
+                `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
+                `The ordinary window for this card is ${opens} to ${deadline}. `,
+              )) +
           L(
             '逾期或例外请核对正式受理。',
             'Verify formal acceptance for late filings and exceptions.',
           )
-      : undefined,
+        : undefined,
   );
   return pathway(
     'PT-TEMPORARY-RENEWAL',

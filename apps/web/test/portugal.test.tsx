@@ -1651,20 +1651,26 @@ const branches: PtFullRequest[] = [
       protectionApplicationDate: '2019-03-01',
     },
   },
-  // The permit held while a claim for protection is decided (task 290), under
-  // the current nationality law and, for an application pending when it came
-  // into force, under both.
+  // The permits held while a claim for protection is decided and once it is
+  // granted (task 290), under the current nationality law and, for an
+  // application pending when it came into force, under both.
   ...[undefined, '2026-03-01'].map((pendingApplication): PtFullRequest => ({
     simulationDate: '2026-12-29',
     route: 'stateless',
     permits: [
       { kind: 'protection-pending', from: '2022-01-10', to: '2024-05-31' },
-      { kind: 'temporary', from: '2024-06-01' },
+      { kind: 'international-protection', from: '2024-06-01' },
     ],
     trips: [{ departed: '2023-01-10', returned: '2023-02-10' }],
     residenceApplied: '2023-12-01',
     pendingApplication,
   })),
+  {
+    simulationDate: '2026-12-29',
+    route: 'other',
+    permits: [{ kind: 'international-protection', from: '2021-06-01' }],
+    trips: [],
+  },
   // Time abroad between the fewest and the most days of 10 months.
   {
     simulationDate: '2026-12-18',

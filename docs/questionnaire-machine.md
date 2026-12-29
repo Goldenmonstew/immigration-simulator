@@ -971,10 +971,12 @@ App 三个模板建议的范围：
 - 题目 ID 与网页元素 ID、校验错误键相同：`pt-` 加答案路径，如 `pt-permits-0-kind`、`pt-renewal-processedBetweenCards`、`pt-residence-criminalSentence-convictions-0-date`。选路径的复选框在网页上是 `pt-target-<目标>`。
 - `boolean`、`choice` 都带 `blankLabel`：必填 `pt.form.choose`，选填 `pt.form.unknown`。选填的多选题（收入来源）的 `hint` 是 `pt.form.multiHint`，一项不选即未答，没有"确认没有"。
 - 百分比（基金投向葡萄牙公司的比例）是 `number`，`value` 与 `set` 用百分数（60），`max: 100`，草稿里存小数（0.6）。
-- 许可类型 `pt-permits-<n>-kind` 有一项 `protection-pending`（任务 290），即等候国际保护决定期间的许可（autorização de residência provisória，Lei 27/2008 art. 27 n.º 1），排在 `visa` 后面，标题 `pt.option.permitKind.protection-pending`。以前存的草稿照常打开，填成 `temporary` 的含义和结果不变，也不提示改填。不认识这个取值的旧版本读到它时，按读不懂的答案丢掉这张许可的类型。
+- 许可类型 `pt-permits-<n>-kind` 有一项 `protection-pending`（任务 290），即等候国际保护决定期间的许可（autorização de residência provisória，Lei 27/2008 art. 27 n.º 1），排在 `visa` 后面，标题 `pt.option.permitKind.protection-pending`。以前存的草稿照常打开，填成 `temporary` 的含义和结果不变。不认识这个取值的旧版本读到它时，按读不懂的答案丢掉这张许可的类型。
+- 紧接着的一项 `international-protection`（任务 290）是获得国际保护后的居留许可（难民身份或辅助保护，Lei 27/2008 art. 67），标题 `pt.option.permitKind.international-protection`。
+- 类型填 `temporary` 的行，`pt-permits-<n>-kind` 平时没有 `hint`；显示的答案说到国际保护时（目标含欧盟长期居民，并且依据选了国际保护，或依据选了蓝卡又答了已获国际保护，或目前类别选了保护申请审理中），`hint` 是 `pt.form.permitForProtection`，提示可以改选上面两项。不改也不影响校验。
 - 居留连续性是否已核实 `pt-longTerm-protectionContinuityVerified` 有提示 `pt.hint.protectionContinuityVerified`（任务 290），写明怎样算核实过。依据：从申请日起合法、不间断居留，离境另按 n.º 4 判断（Lei 23/2007 art. 126 n.º 1 a、n.º 4，SRC-123 p101）；申请材料里有合法、不间断居留的证明（SRC-126 欧盟长期居民页）；从申请到发证的时间都计入（指令 2003/109 art. 4(2)，SRC-437）；AIMA 的居留年限证明（SRC-858）。
 - 获得保护的日期 `pt-longTerm-protectionGrantedOn`（`date`，选填；答案在 `longTerm.protectionGrantedOn`，标题 `pt.field.protectionGrantedOn`，提示 `pt.hint.protectionGrantedOn`）在第 4 步，排在 `pt-longTerm-protectionContinuityVerified` 后面，平时不问。
-  - 首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算），按许可算可能更早。
+  - 录入了申请日以后开始的 `international-protection` 许可的不问：等候时间到它生效为止。其他人，首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算，更早一次申请的 `protection-pending` 算），按许可算可能更早。
   - 日期不能晚于评估日期（`pt.error.afterSimulation`），不能早于申请日期（`pt.error.beforeApplication`）。
   - 最后一张许可（居留签证与 `protection-pending` 不看）在申请以后、获批以前开始，又没有获批当天或以后开始的：保护的居留许可在获批以后才发（Lei 27/2008 art. 67 n.º 1–2，SRC-690 p29、SRC-691 p43），所以 `hint` 前面多一段 `pt.form.permitBeforeGrant`，请用户核对日期与类型。这不是错误，不影响校验和前进（引擎入口的 `ptTitleBeforeGrant`）。`PT-C01` 的说明请人补填许可时也写一句。
   - 隐藏时答案留在草稿里，不进评估，也不影响结果。换一个评估日期再评估时（如网页的"假如"），`longTerm` 要从原草稿取，不要从略去隐藏答案以后的草稿取：那一天可能要用到隐藏的答案。
@@ -1005,6 +1007,7 @@ App 三个模板建议的范围：
     - 评估日和成年那天都在旧国籍法施行期间的，按旧法看成年那天；那天不满足的不给日期。
     - 无国籍人不顺延：Lei 37/81 art. 6(3) 要求的条件不含第 1 款 a 项（成年）。
   - 等候国际保护决定期间的许可（`protection-pending`）：入籍按合法居留计入，新旧国籍法相同，受理以前与到期后的空档不计（PD-743）；永久居留不算；欧盟长期居民一律当作等候时间，不进确定的日期（PD-726）。它不顶替别的许可：普通许可照常按时续期来推算，续期与两张卡之间的题照常问。记录里最后只有它时，到期后当作按时续期，列入 `renewedCards`，`PT-A02` 所在路径的 `assumptions` 写明假设获得保护。
+  - 获得国际保护后的居留许可（`international-protection`）：入籍计入；欧盟长期居民与普通许可一样计入，并且是等候时间的终点；永久居留算不算没有写（PD-744），确定的日期不算它，算进去更早的写进 `PT-B01` 的说明，模拟日只有算它才够的为 `UNKNOWN`。到期、续期与 `temporary` 一样推算，但不走 `PT-TEMPORARY-RENEWAL`，`PT-E01` 的说明写明按庇护法续期。
   - **入籍有离境记录时**（PD-144）照样给，说明写"国籍法没有规定离境怎么算，以登记机关认定为准"；路径状态仍是待确认。按居留许可年限已满的不给日期，`timeStatus` 是 `UNKNOWN`。
   - 伴侣入籍只有登记、对方国籍等关系条件都答了符合、只差年限时才给日期。伴侣、蓝卡与国际保护依据的年限由答案直接算，已满年限时不给 `timeStatus`。
   - 国际保护依据有两种算法，取较早满足的（PD-726）：

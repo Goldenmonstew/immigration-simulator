@@ -1673,6 +1673,56 @@ test('a permit held while a claim for protection is decided is its own kind', ()
   });
 });
 
+// Task 290.
+describe('a permit entered as temporary beside answers on protection', () => {
+  const id = 'pt-permits-0-kind';
+  const hint = (draft: PortugalDraft, locale: Locale = 'zh-CN') =>
+    all(questions(draft, 1, locale)).find((item) => item.id === id)!.hint;
+  const plainDraft = filled(
+    permanent,
+    ...history([['temporary', '2023-06-01']]),
+  );
+  const basis = 'pt-longTerm-basis';
+
+  test('is offered its own kinds, beside that row', () => {
+    expect(hint(plainDraft)).toBeUndefined();
+    const spoken = edit(plainDraft, set(basis, 'international-protection'));
+    expect(hint(spoken)).toMatch(
+      /^这张若是等候国际保护决定期间的许可，或者是获得国际保护后发的居留许可，请改选对应的类型/,
+    );
+    expect(hint(spoken, 'en')).toMatch(
+      /^If this is the permit held while your claim for international protection/,
+    );
+    // Its answer stays, and nothing stops the questionnaire.
+    expect(machine.validateStep(spoken, 1, 'zh-CN', today)).toEqual({});
+    expect(spoken.permits).toEqual(plainDraft.permits);
+    for (const kind of ['international-protection', 'protection-pending'])
+      expect(hint(edit(spoken, set(id, kind)))).toBeUndefined();
+  });
+
+  test('only where the answers shown say so', () => {
+    const answered = (...actions: EditAction[]) =>
+      !!hint(edit(plainDraft, ...actions));
+    expect(answered(set(basis, 'ordinary'))).toBe(false);
+    expect(answered(set(basis, 'blue-card'))).toBe(false);
+    expect(
+      answered(
+        set(basis, 'blue-card'),
+        set('pt-longTerm-qualifyingProtectionGranted', 'yes'),
+      ),
+    ).toBe(true);
+    expect(
+      answered(set('pt-longTerm-currentCategory', 'protection-pending')),
+    ).toBe(true);
+    // Without the EU status among the goals these are not asked.
+    const other = plain(['PT-PERMANENT'], {
+      permits: plainDraft.permits,
+      longTerm: { basis: 'international-protection' },
+    });
+    expect(hint(other)).toBeUndefined();
+  });
+});
+
 describe('the day protection was granted', () => {
   const id = 'pt-longTerm-protectionGrantedOn';
   const field = (name: string) => `pt-longTerm-${name}`;
@@ -1712,6 +1762,12 @@ describe('the day protection was granted', () => {
     expect(asked(draft([['temporary', '2022-01-01']], [], verified))).toBe(
       true,
     );
+    // The permit issued for protection tells it (task 290).
+    expect(
+      asked(
+        draft([['international-protection', '2023-06-01']], months, verified),
+      ),
+    ).toBe(false);
     // Not for others, nor for a card to replace.
     for (const action of [
       set(field('basis'), 'ordinary'),

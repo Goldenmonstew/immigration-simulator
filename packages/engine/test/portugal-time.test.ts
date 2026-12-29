@@ -618,7 +618,7 @@ describe('the date time alone gives, with nothing else answered', () => {
       // The permits since the grant: where nothing before it is open.
       expect(result([first], '2024-07-01')).toEqual([
         '2028-03-02',
-        '把获得保护（2024-07-01）以后发的居留许可都填进居留记录（按临时居留许可填）',
+        '把获得保护（2024-07-01）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）',
       ]);
       expect(result([first], '2024-07-02')).toEqual(['2028-03-02', undefined]);
       // The continuity: not where the absences leave it open anyway.
@@ -780,7 +780,7 @@ describe('the date time alone gives, with nothing else answered', () => {
           { protectionGrantedOn: '2023-06-10' },
         ).explanation,
       ).toMatch(
-        /^最早可能是 2027-01-11，请把获得保护（2023-06-10）以后发的居留许可都填进居留记录（按临时居留许可填）。录入的最后一张居留许可从 2023-06-01 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。/,
+        /^最早可能是 2027-01-11，请把获得保护（2023-06-10）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）。录入的最后一张居留许可从 2023-06-01 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。/,
       );
       // Not with one from the day of the grant, or without that day.
       for (const [permits, day] of [
@@ -803,7 +803,7 @@ describe('the date time alone gives, with nothing else answered', () => {
       );
       expect(result).toMatchObject({ time: none, status: 'UNKNOWN' });
       expect(result.explanation).toMatch(
-        /^最早可能是 2027-01-11，请把获得保护（2023-05-20）以后发的居留许可都填进居留记录（按临时居留许可填）。/,
+        /^最早可能是 2027-01-11，请把获得保护（2023-05-20）以后发的居留许可都填进居留记录（类型选“获得国际保护后的居留许可”）。/,
       );
     });
 
@@ -1470,9 +1470,157 @@ describe('the permit held while a claim for protection is decided', () => {
     expect(
       time(C, applied([pending('2023-06-01', '2024-06-30'), next], unverified)),
     ).toEqual(['FUTURE', '2029-07-02']);
-    // One from an earlier claim is no permit from before this one.
+    // One from an earlier claim may still bring the possible date forward.
     const earlier = [pending('2019-01-01', '2020-12-31'), next];
-    expect(ptAsksProtectionGrant(applied(earlier))).toBe(false);
+    expect(ptAsksProtectionGrant(applied(earlier))).toBe(true);
+  });
+});
+
+// Task 290: Lei 23/2007 applies to beneficiaries of protection only to fill gaps
+// (art. 4 n.º 2 b), and Lei 27/2008 art. 65 gives them the rights of foreigners
+// resident in Portugal. Neither says whether their permit is a temporary one.
+describe('the permit issued for international protection', () => {
+  const permit = (from: string, to?: string) =>
+    card('international-protection', from, to);
+  const temporary = (from: string, to?: string) => card('temporary', from, to);
+  const times = (permits: PtPermit[]) =>
+    [A, B, C].map((id) => time(id, { permits }));
+  const why =
+    '外国人法对国际保护受益人只作补充适用（art. 4 n.º 2 b），庇护法又让他们享有在葡外国人的权利（Lei 27/2008 art. 65）；两部法律都没有写这种许可算不算临时居留许可（PD-744）。';
+
+  test('counts for nationality and the EU status, not for certain for permanent residence', () => {
+    const permits = [permit('2021-06-01', '2026-05-31'), permit('2026-06-01')];
+    expect(times(permits)).toEqual([['FUTURE', '2031-06-02'], none, met]);
+    expect(pathway(A, { permits }).assumptions.join()).toContain(
+      '获得国际保护后的居留许可由庇护法规定（Lei 27/2008 art. 67）',
+    );
+    const { status, explanation, pendingDetails, sources } = check(
+      B,
+      'PT-B01',
+      { permits },
+    )!;
+    expect(status).toBe('UNKNOWN');
+    expect(explanation).toContain(
+      `模拟日可能已经持临时居留许可满 5 年，要看获得国际保护后的居留许可算不算。${why}不算的话，现在还不满足。`,
+    );
+    expect(pendingDetails).toContain('PD-744');
+    expect(sources.map(({ locator }) => locator)).toEqual(
+      expect.arrayContaining([
+        'art. 4 n.º 2 b) (p31)',
+        'Lei 27/2008 arts. 65, 67 (pp29–30)',
+      ]),
+    );
+    // As before there was another way to enter it.
+    expect(
+      times([temporary('2021-06-01', '2026-05-31'), temporary('2026-06-01')]),
+    ).toEqual([['FUTURE', '2031-06-02'], met, met]);
+  });
+
+  test('the date without it is given beside the possible one', () => {
+    const reason = (...permits: PtPermit[]) =>
+      check(B, 'PT-B01', { permits })!.explanation;
+    const since = temporary('2025-01-01');
+    expect(reason(permit('2020-01-01', '2024-12-31'), since)).toContain(
+      `${why}不算的话，最早是 2030-01-02。`,
+    );
+    expect(reason(permit('2022-06-01', '2024-12-31'), since)).toBe(
+      `持临时居留许可满 5 年的最早递交日是 2030-01-02。也可能提前到 2027-06-02，要看获得国际保护后的居留许可算不算。${why}`,
+    );
+    expect(reason(permit('2023-06-01'))).toBe(
+      `最早可能是 2028-06-02，要看获得国际保护后的居留许可算不算。${why}不算的话，10 年内达不到。`,
+    );
+    // With the months after a card that ended, which have their own doubt.
+    expect(
+      reason(permit('2020-01-01', '2025-08-31'), permit('2025-12-01')),
+    ).toContain(
+      '要看获得国际保护后的居留许可算不算（另外居留卡到期后的时间也要算，PD-145）。',
+    );
+    // Where temporary residence is enough, it says nothing of this.
+    expect(
+      reason(permit('2015-01-01', '2016-12-31'), temporary('2017-01-01')),
+    ).toBe('模拟日已持临时居留许可满 5 年。');
+  });
+
+  test('ends and is renewed like a card, under its own law', () => {
+    const view = (kind: PtPermitKind) => {
+      const permits = [
+        card(kind, '2016-01-01', '2020-12-31'),
+        card(kind, '2022-06-01', '2025-09-30'),
+        card(kind, '2026-06-01', '2028-05-31'),
+      ];
+      const request = { ...blank, permits };
+      const { renewedCards, columns } = evaluatePortugalFull(request);
+      return {
+        renewedCards,
+        late: ptRenewedLate(request).map(({ from }) => from),
+        lapsed: ptLapsedCard({ ...request, permits: permits.slice(0, 2) })?.to,
+        nationality: columns[0].pathways[0].timeEarliestDate,
+      };
+    };
+    expect(view('international-protection')).toEqual(view('temporary'));
+    expect(view('temporary').renewedCards).toEqual([{ to: '2028-05-31' }]);
+    // The renewal of temporary residence is not its way.
+    for (const only of [
+      permit('2024-01-01', '2027-03-31'),
+      card('protection-pending', '2024-01-01', '2027-03-31'),
+    ])
+      expect(check(E, 'PT-E01', { permits: [only] })).toMatchObject({
+        status: 'NOT_MET',
+        explanation: expect.stringContaining('都不走这条路径。'),
+      });
+    expect(
+      check(E, 'PT-E01', {
+        permits: [permit('2024-01-01'), temporary('2023-01-01', '2027-03-31')],
+      })!.explanation,
+    ).toContain('常规窗口');
+  });
+
+  test('under the earlier nationality law there is no application to ask for', () => {
+    const filed = (permits: PtPermit[]) =>
+      check(A, 'PT-A02', { pendingApplication: '2026-03-01', permits })!;
+    for (const only of [
+      permit('2022-01-01'),
+      card('protection-pending', '2022-01-01'),
+    ])
+      expect(filed([only])).toMatchObject({
+        status: 'NOT_MET',
+        explanation: expect.not.stringContaining('请填写这个日期再算'),
+      });
+    expect(filed([temporary('2022-01-01')]).explanation).toContain(
+      '请填写这个日期再算',
+    );
+  });
+
+  test('ends the wait where the status rests on protection', () => {
+    const applied = (protectionGrantedOn?: string): Partial<PtFullRequest> => ({
+      permits: [temporary('2019-06-01', '2023-05-31'), permit('2023-06-01')],
+      trips: [trip('2021-05-01', '2022-01-10')],
+      longTerm: {
+        basis: 'international-protection',
+        qualifyingProtectionGranted: true,
+        protectionContinuityVerified: true,
+        protectionApplicationDate: '2019-03-01',
+        protectionGrantedOn,
+      },
+    });
+    const untold = check(C, 'PT-C01', applied())!;
+    expect(time(C, applied())).toEqual(['FUTURE', '2028-06-02']);
+    expect(untold.explanation).toContain(
+      '获得保护以后的居留许可从 2023-06-01 起；这以前的等候时间算不算，法律没有写（PD-726），如果算，最早可能是 2027-01-11。',
+    );
+    expect(untold.explanation).not.toMatch(/请补答|请把/);
+    // So the day of the grant is not asked, and no answer changes anything.
+    expect(ptAsksProtectionGrant({ ...blank, ...applied() })).toBe(false);
+    for (const day of ['2019-03-01', '2023-05-20', '2024-01-01', '2026-12-26'])
+      expect(check(C, 'PT-C01', applied(day))).toEqual(untold);
+    // One from an earlier grant, before this application, does not tell it.
+    const earlier = applied();
+    earlier.permits = [
+      permit('2015-01-01', '2018-12-31'),
+      temporary('2023-06-01'),
+    ];
+    expect(ptAsksProtectionGrant({ ...blank, ...earlier })).toBe(true);
+    expect(time(C, earlier)).toEqual(none);
   });
 });
 

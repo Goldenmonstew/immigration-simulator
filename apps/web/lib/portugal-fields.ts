@@ -452,6 +452,14 @@ const asksPendingRenewal = (draft: PtSectionDraft, editing: boolean) =>
   ptLapsedCard(draft) !== undefined;
 const asksBetweenCards = (draft: PtSectionDraft, editing: boolean) =>
   countsYears(draft, editing) && ptRenewedLate(draft).length > 0;
+// Whether the answers shown speak of international protection, held or claimed:
+// a permit entered as temporary may then be one of its own kinds.
+export const speaksOfProtection = ({ targets, longTerm }: PtSectionDraft) =>
+  targets.includes('long-term') &&
+  (longTerm.basis === 'international-protection' ||
+    (longTerm.basis === 'blue-card' &&
+      !!longTerm.qualifyingProtectionGranted) ||
+    longTerm.currentCategory === 'protection-pending');
 // The start of the last permit entered, where it comes before the grant of the
 // protection it may be for (see ptTitleBeforeGrant).
 export const permitBeforeGrant = ({
