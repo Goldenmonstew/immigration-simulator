@@ -493,7 +493,8 @@ export const canadaFull2026_11 = {
       sources: [
         {
           srcId: 'SRC-275',
-          locator: 'Spouse / dependent child: Paying the fees, January 1, 2027',
+          locator:
+            'Spouse / dependent child: Paying the fees, 2027 (the page gave the 2026 fees until December 2026)',
         },
         {
           srcId: 'SRC-830',

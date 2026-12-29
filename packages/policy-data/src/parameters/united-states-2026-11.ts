@@ -542,6 +542,14 @@ export const unitedStatesFullSources = {
     ),
   ],
   eb5: [usc('SRC-302', '1153', '(b)(5)(A)–(D), (F)'), pm('SRC-307', 6, 'G', 2)],
+  eb5Amounts: [
+    source('SRC-868', '91 FR 86222 (PDF p3), section I.B and Table 1'),
+    source(
+      'SRC-307',
+      'About the EB-5 Visa Classification, alert on the 2027 amounts',
+      'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification',
+    ),
+  ],
   eb5JobPlan: [
     source(
       'SRC-307',
@@ -1191,8 +1199,13 @@ export const unitedStatesFull2026_11 = {
     eb5: parameter(
       {
         rulesFrom: '2022-03-15',
-        standardUsd: 1050000,
-        reducedUsd: 800000,
+        // Minimum investments by the day the petition is received. They change
+        // again on nextAdjustment, with amounts still to be published (PD-264).
+        amounts: [
+          { from: '2022-03-15', standardUsd: 1050000, reducedUsd: 800000 },
+          { from: '2027-01-01', standardUsd: 1250000, reducedUsd: 937500 },
+        ],
+        nextAdjustment: '2032-01-01',
         sustainmentYears: 2,
         jobs: 10,
         weeklyHours: 35,
@@ -1200,7 +1213,6 @@ export const unitedStatesFull2026_11 = {
         shortConstructionYears: 2,
         shortConstructionIndirectMaxPct: 75,
         reasonableJobYears: 3,
-        firstAdjustment: '2027-01-01',
         adjustmentEveryYears: 5,
         cpiBase: '2022-01-01',
         roundDownUsd: 50000,
@@ -1208,7 +1220,7 @@ export const unitedStatesFull2026_11 = {
         unemploymentRatio: 1.5,
         reservedPct: { rural: 20, unemployment: 10, infrastructure: 2 },
       },
-      [...s.eb5, ...s.i829],
+      [...s.eb5, ...s.eb5Amounts, ...s.i829],
     ),
     // Added to Form I-751 by people living abroad on military or government
     // orders: photos and FD-258 cards for each petitioner and dependent.
