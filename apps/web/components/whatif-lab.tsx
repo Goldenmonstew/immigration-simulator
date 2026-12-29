@@ -19,6 +19,13 @@ import {
   pathwayDate,
   pathwayTitle,
 } from '../lib/country-module';
+import {
+  askedAgain,
+  withDatedAnswers,
+  type DatedAnswer,
+} from '../lib/dated-questions';
+import { today, validDate } from '../lib/dates';
+import type { Question } from '../lib/machine';
 import { readPageResult } from '../lib/page-result';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
 import { countryPath } from '../lib/site-countries';
@@ -32,6 +39,7 @@ import {
   takeWhatIfTarget,
   type WhatIfTarget,
 } from '../lib/whatif';
+import { DatedQuestions } from './dated-questions';
 import { PolicyStatus, ruleSetStatusText } from './policy-status';
 import { jumpToAssessment } from './result-view';
 import { ShareLink } from './share-link';
@@ -343,6 +351,7 @@ function WhatIfLab<D extends CountryDraft, K>({
   }, [controls, target]);
   const [renewed, setRenewed] = useState(true);
   const [settledFirst, setSettledFirst] = useState(true);
+  const [answers, setAnswers] = useState<DatedAnswer[]>([]);
   const renewedNote = controls.renewedNote?.(draft);
   const dateKnob = controls.dateKnob ?? ('simulationDate' as keyof K);
   const start = controls.initial(draft);
@@ -382,13 +391,37 @@ function WhatIfLab<D extends CountryDraft, K>({
     );
   const settling = settles && assessed(settles);
   const ruledOut = !!settling && settling === assessed();
-  const afterDraft = controls.apply(
+  const applied = controls.apply(
     draft,
     knobs,
     renewed ? passed : [],
     settledFirst ? settles : undefined,
   );
+  const { dated } = controls;
+  const answered = (of: D) =>
+    dated ? withDatedAnswers(dated.machine, of, answers, date) : of;
+  const afterDraft = answered(applied);
   const errors = controls.validate(afterDraft, knobs);
+  let asked: Question[] = [];
+  if (dated && date !== first && validDate(date)) {
+    const moved = controls.apply(draft, { ...start, [dateKnob]: date });
+    asked = askedAgain(
+      dated.machine,
+      { draft, moved, answered: answered(moved), after: afterDraft },
+      locale,
+      dated.asks,
+    );
+  }
+  // As in the questionnaire, once one is answered for this date.
+  const askedErrors: Record<string, TranslationKey> =
+    dated && asked.length && answers.some((answer) => answer.date === date)
+      ? Object.assign(
+          {},
+          ...dated.machine
+            .steps(afterDraft, locale, today())
+            .map(({ step }) => country.validateStep({ ...afterDraft, step })),
+        )
+      : {};
   const compared = Object.keys(errors).length
     ? undefined
     : readPageResult(country, locale, afterDraft, 'preview');
@@ -423,6 +456,20 @@ function WhatIfLab<D extends CountryDraft, K>({
             errors={errors}
             update={(patch) =>
               setKnobs((current) => ({ ...current, ...patch }))
+            }
+            dated={
+              dated &&
+              asked.length > 0 && (
+                <DatedQuestions>
+                  <dated.Questions
+                    questions={asked}
+                    errors={askedErrors}
+                    dispatch={(action) =>
+                      setAnswers((given) => [...given, { date, action }])
+                    }
+                  />
+                </DatedQuestions>
+              )
             }
           />
           {passed.length > 0 && (
@@ -483,6 +530,7 @@ function WhatIfLab<D extends CountryDraft, K>({
                 setKnobs(() => controls.initial(draft));
                 setRenewed(true);
                 setSettledFirst(true);
+                setAnswers([]);
               }}
             >
               {t('whatif.reset')}

@@ -10,6 +10,7 @@ import {
 } from '../../../lib/ireland-fields';
 import {
   irelandFocusControls as ids,
+  laterProofYears,
   type IrelandWhatIf,
 } from '../../../lib/ireland-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
@@ -21,8 +22,10 @@ export function IrelandWhatIfControls({
   knobs,
   update,
   errors,
+  dated,
 }: WhatIfControlsProps<IrelandDraft, IrelandWhatIf>) {
   const { t } = useTranslation();
+  const laterYears = laterProofYears(knobs);
   const has = (paths: readonly string[]) =>
     afterDraft.pathways.some((id) => paths.includes(id));
   const described = (field: string, hint?: string) =>
@@ -84,6 +87,27 @@ export function IrelandWhatIfControls({
         </p>
         {error('date')}
       </div>
+      {dated}
+      {laterYears.length > 0 && (
+        <div className={styles.renewal}>
+          <label className={styles.checkbox}>
+            <input
+              id="ie-whatif-later-years"
+              type="checkbox"
+              checked={!!knobs.laterYearsProved}
+              aria-describedby="ie-whatif-later-years-hint"
+              onChange={(e) => update({ laterYearsProved: e.target.checked })}
+            />
+            {t('ie.whatif.laterYears').replace(
+              '{years}',
+              [...new Set([laterYears[0], laterYears.at(-1)])].join('–'),
+            )}
+          </label>
+          <p id="ie-whatif-later-years-hint" className={styles.hint}>
+            {t('ie.whatif.laterYearsHint')}
+          </p>
+        </div>
+      )}
       {afterDraft.trips !== undefined && (
         <label className={styles.checkbox}>
           <input

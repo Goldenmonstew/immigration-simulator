@@ -603,6 +603,9 @@ export const zhCN = {
   'whatif.principalSettledTicked':
     '勾选：现行法律一栏当作主申请人已在 {date} 先定居，与结果页推算日期时的假设相同。主申请人还没有满足或确认的条件会照样列出，不当作已经满足。',
   'whatif.principalSettledUnticked': '不勾选：按主申请人还没有定居算。',
+  'whatif.askedAgain': '按所选日期重新回答',
+  'whatif.askedAgainHint':
+    '下面的题，原来的答案到所选日期已经不适用，或者到那时才用得上。没有回答的，用到它的条件按待确认算。在这里回答只用于对比，不改动问卷。',
   'whatif.notRefused': '没有被拒过',
   'whatif.refused': '被拒过',
   'whatif.refusalUnknown': '不确定',

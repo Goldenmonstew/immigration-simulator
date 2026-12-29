@@ -1,4 +1,4 @@
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type {
   CountryCheck,
   CountryPathway,
@@ -18,6 +18,8 @@ import {
   type ComparisonCountry,
 } from './comparison-storage';
 import type { CountryDraft, CountryModule } from './country-module';
+import type { DatedMachine } from './dated-questions';
+import type { EditAction, Question } from './machine';
 import {
   encodeDraft,
   linkedResultDraft,
@@ -38,6 +40,8 @@ export interface WhatIfControlsProps<D, K> {
   knobs: K;
   errors: Record<string, TranslationKey>;
   update: (patch: Partial<K>) => void;
+  // The questions the date asks again, to show under it.
+  dated?: ReactNode;
 }
 
 export interface CountryWhatIf<D, K> {
@@ -61,6 +65,19 @@ export interface CountryWhatIf<D, K> {
   renewedNote?: (draft: D) => TranslationKey | undefined;
   validate: (afterDraft: D, knobs: K) => Record<string, TranslationKey>;
   Controls: ComponentType<WhatIfControlsProps<D, K>>;
+  // To ask again, for the date compared, the questions whose answers held for
+  // the questionnaire's alone (contracts §24). `asks` picks them, by whether
+  // they were left blank there and the answers on the date; when unset, all
+  // but the blank ones.
+  dated?: {
+    machine: DatedMachine<D>;
+    Questions: ComponentType<{
+      questions: Question[];
+      errors: Record<string, TranslationKey>;
+      dispatch: (action: EditAction) => void;
+    }>;
+    asks?: (id: string, blank: boolean, moved: D) => boolean;
+  };
   // The conditions the comparison groups list; every condition when unset.
   compared?: (check: CountryCheck) => boolean;
   // Also list conditions the engine leaves out after the change as no longer

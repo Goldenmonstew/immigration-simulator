@@ -1,4 +1,11 @@
-import type { IePermission, RenewedCard } from '@uk-immigration/engine';
+import {
+  addDays,
+  addMonths,
+  type IePermission,
+  type RenewedCard,
+} from '@uk-immigration/engine';
+import { irelandFull2026_11 } from '@uk-immigration/policy-data/ireland';
+import { IrelandQuestions } from '../app/ireland/simulate/fields';
 import { IrelandWhatIfControls } from '../app/ireland/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -9,6 +16,7 @@ import {
   type IrelandDraft,
 } from './ireland-draft';
 import { validDate } from './dates';
+import { irelandMachine } from './ireland-machine';
 import {
   renewedRow,
   renewRow,
@@ -23,6 +31,10 @@ export interface IrelandWhatIf {
   irpExpiresOn?: string;
   /** Gross income for the latest tax year; blank keeps the questionnaire figures. */
   income?: number;
+  /** The last year of residence the questionnaire asked proof of, if any was entered. */
+  lastProvedYear?: number;
+  /** Proof for each year after it that a later filing claims as well. */
+  laterYearsProved?: boolean;
 }
 
 export const irelandFocusControls = {
@@ -58,6 +70,55 @@ function withAnswer<T extends object>(
   const next = { ...record, [key]: value } as T;
   if (value === undefined) delete next[key];
   return next;
+}
+
+const { employerLetterMonths } = irelandFull2026_11.work.upgrade.value;
+
+// The employer's letter as entered, unless it is too old for the date or later
+// than it: another one is needed then, and asked for.
+function withLetterFor(date: string, work: IrelandDraft['work']) {
+  const letter = work?.employerLetterOn;
+  return letter &&
+    !(letter <= date && date <= addMonths(letter, employerLetterMonths))
+    ? withAnswer(work, 'employerLetterOn', undefined)
+    : work;
+}
+
+/** The years of residence only the date compared claims, to the day before it. */
+export function laterProofYears({
+  lastProvedYear,
+  simulationDate,
+}: Pick<IrelandWhatIf, 'lastProvedYear' | 'simulationDate'>): number[] {
+  if (!lastProvedYear || !validDate(simulationDate)) return [];
+  const last = Number(addDays(simulationDate, -1).slice(0, 4));
+  return Array.from(
+    { length: Math.max(0, last - lastProvedYear) },
+    (_, i) => lastProvedYear + 1 + i,
+  );
+}
+
+// One strong and one supporting document prove a year (SRC-095, 150-Point Rule).
+function withLaterProof(
+  citizenship: IrelandDraft['citizenship'],
+  years: readonly number[],
+) {
+  const evidence = citizenship?.residenceEvidence;
+  return evidence
+    ? {
+        ...citizenship,
+        residenceEvidence: {
+          ...evidence,
+          years: [
+            ...evidence.years,
+            ...years
+              .filter(
+                (year) => !evidence.years.some((row) => row.year === year),
+              )
+              .map((year) => ({ year, strong: 1, supporting: 1 })),
+          ],
+        },
+      }
+    : citizenship;
 }
 
 // Time without a permission of one's own, which replaces none.
@@ -134,12 +195,25 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
       employmentStart: draft.employmentStart,
       irpExpiresOn: draft.registration?.irpExpiresOn,
       income: draft.family?.application?.grossTaxYears?.at(-1),
+      lastProvedYear:
+        draft.citizenship?.residenceEvidence &&
+        Number(addDays(draft.simulationDate, -1).slice(0, 4)),
     };
   },
   apply(stored, knobs, renewed = []) {
     const draft = activeIrelandAnswers(stored);
+    const date = knobs.simulationDate;
     const next: IrelandDraft = {
-      ...withIrelandFilingDate(draft, knobs.simulationDate),
+      ...withIrelandFilingDate(draft, date),
+      ...(date !== draft.simulationDate &&
+        validDate(date) && {
+          work: withLetterFor(date, draft.work),
+          // Away on the questionnaire's date says nothing of another one.
+          currentLocation:
+            draft.currentLocation === 'elsewhere'
+              ? undefined
+              : draft.currentLocation,
+        }),
       trips: knobs.noTrips && draft.trips ? [] : draft.trips,
       registration: withAnswer(
         draft.registration,
@@ -147,6 +221,11 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
         knobs.irpExpiresOn || undefined,
       ),
     };
+    if (knobs.laterYearsProved)
+      next.citizenship = withLaterProof(
+        next.citizenship,
+        laterProofYears(knobs),
+      );
     if (draft.employmentStart !== knobs.employmentStart)
       next.employmentStart = knobs.employmentStart || undefined;
     const application = draft.family?.application;
@@ -185,4 +264,5 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
     return errors;
   },
   Controls: IrelandWhatIfControls,
+  dated: { machine: irelandMachine, Questions: IrelandQuestions },
 };

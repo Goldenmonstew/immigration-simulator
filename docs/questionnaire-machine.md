@@ -324,6 +324,20 @@ interface SourceView {
 - 日期往后、往前改都一样：只对原评估日成立的确认改为没有回答，包括 `mobility.titles` 里 `validTo` 为 `null` 的、`continuingUnder81` 答了"是"的，以及 `cardHeldAtDecision` 答了"是"的。当作已续期的那张证件照上表改。
 - 日期往后改的，原评估日以后、到新日期那天已经生效的许可，`mobility.titles` 里没有它的核查时，补一行只含 `kind` 与 `from` 的占位核查。哪些要补、哪些不补，与下文德国"逐份文书（`titles`）"一段相同。
 
+### 换了日期要重新回答的题（任务 289）
+
+有些答案只对原来的评估日有效，例如当天是否在日本；有些材料到新日期已经太旧或到期，例如雇主信。结果页推算日期时当作届时仍满足，把评估日改到那一天再评估，这些答案不能沿用，也不要替用户假设达到：改为没有回答，请用户按新日期再答，没有答的是待确认。原评估日的答案不受影响。
+
+| 国家 | 换了日期不能沿用的 | 新日期才用得上的 |
+|---|---|---|
+| 爱尔兰 | `work.employerLetterOn`：晚于新日期，或到新日期已超过 `work.upgrade.employerLetterMonths`（3 个月，SRC-384 Stamp 4 Registrations and Renewals (1)–(2)）的；`citizenship.draftStateDebt`（SRC-826 s4(a)(iv)，状态机改日期时已清掉）；`currentLocation` 答了 `elsewhere` 的 | 填过 `citizenship.residenceEvidence` 的，原评估日（前一天所在的年）以后到新日期前一天的各年：新增 `years` 的行，每年至少一件强证明、一件辅助证明（SRC-095 150-Point Rule） |
+| 英国 | 见 `docs/contracts.md` 第 24 节 | 同左 |
+
+- 哪些题要重新回答，可以比较三份草稿的 `getQuestions`：原草稿、只改日期的草稿、再写进这一天的答案的草稿。只改日期以后是 `unanswered`、原来有答案或没有显示过的，就是要问的题；写进答案以后才出现的题也是。原来显示了、用户留空的不问。
+- 网页"假如"（`apps/web/lib/dated-questions.ts`）就是这样取题，放在日期下面，默认没有回答；答案用 `applyEdit` 写进比较用的草稿，跟着日期走：换一个日期重新问，换回来还在，"重置"清掉，分享链接带着。
+- 雇主信这类材料，用户填的日期到新日期还有效的，照用，不问。
+- 不能靠回答解决的：政府还没有公布新日期那一年数额的（例如希腊最低工资、西班牙 IPREM），仍是待确认。
+
 ### 日期类型与回写
 
 | 类型 | 含义 | 可回写 |
@@ -796,7 +810,7 @@ App 三个模板建议的范围：
   - 续期空档 `renewalGapEvidence`（`choice`）：提示写明空档日期，写成 `{ from, to, registrationFrom, registrationTo, answer }`；
   - 依亲居住起始 `dependentResidenceEvidence`（`date`，`canConfirmNone`）：写成 `{ from, to?, starts }`，`confirmNone` 时 `starts: false`（这段登记没有以该身份合法居住）。
 - WA 的起始时间 `ie-wa-wa-relevantStart` 是 `datetime`。
-- 改评估日期时清掉法案欠款一题的答案（SRC-826 s4(a)(iv)，p7）；答这一题时 `draftSelfSufficiencyDate` 记为当时的评估日期。
+- 改评估日期时清掉法案欠款一题的答案（SRC-826 s4(a)(iv)，p7）；答这一题时 `draftSelfSufficiencyDate` 记为当时的评估日期。换了日期还有哪些答案要重新问，见第 6 节“换了日期要重新回答的题”。
 - 附表 1 罪行（`draftScheduleOffence`）与福利（`draftWelfare`）两题自任务 257 起不再有：法案没有前一项条件，后一项只是部长可以考虑的因素。旧草稿与旧链接里的这两个答案不影响读取，也不参与评估。
 - 爱尔兰没有可不适用的组，`switchGroup` 一律不改草稿。
 - 规范化答案不含 `draftSelfSufficiencyDate`：只要显示欠款一题，它就等于评估日期。

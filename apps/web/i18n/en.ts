@@ -640,6 +640,9 @@ export const en: Record<keyof typeof zhCN, string> = {
     'Ticked: the “Current law” column takes the principal applicant as having settled first, on {date}, as the result page assumes when it works out dates. Any of their requirements still to be met or confirmed are listed, not taken as met.',
   'whatif.principalSettledUnticked':
     'Unticked: worked out as if they have not settled yet.',
+  'whatif.askedAgain': 'Answer again for the date you chose',
+  'whatif.askedAgainHint':
+    'Your earlier answers to these questions no longer apply on the date you chose, or the questions matter only by then. While one is unanswered, the conditions that use it show as to be confirmed. What you answer here is used only in this comparison and does not change the questionnaire.',
   'whatif.notRefused': 'Not refused',
   'whatif.refused': 'Refused',
   'whatif.refusalUnknown': 'Not sure',
