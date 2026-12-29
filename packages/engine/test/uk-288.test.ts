@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import { addDays, addYears } from '../src/dates';
 import { evaluate } from '../src/evaluate';
+import { skilledWorkerFiveYearFields } from '../src/rules/current-law/skilled-worker';
 import type {
   ImmigrationEpisode,
   PersonTimeline,
@@ -825,4 +826,36 @@ describe('the earnings of a care worker (SW 23A.5–23A.7)', () => {
       expect(said('en').explanation).toContain(en);
     },
   );
+
+  test('they are not asked about once five years are out of time', () => {
+    // Held on 2027-01-27, the permission runs until 2027-06-30.
+    const timeline = person([
+      ep('SKILLED_WORKER', '2022-01-15', '2027-06-30', {
+        socCode: '6135',
+        salary: 28000,
+      }),
+      ep('SKILLED_WORKER', '2027-07-01', '2030-06-30', {
+        socCode: '6135',
+        salary: 28000,
+      }),
+    ]);
+    const asked = (date: string) => skilledWorkerFiveYearFields(timeline, date);
+    expect(asked('2027-06-30')).toMatchObject({ careEarnings: true });
+    expect(asked('2027-07-01')).toBeUndefined();
+    // Whatever the answer, it is ten years now.
+    const on = (careEarnings?: boolean) =>
+      assess('2027-07-01', {
+        timeline: {
+          ...timeline,
+          skilledWorkerFiveYear: { date: '2027-07-01', careEarnings },
+        },
+      });
+    for (const answer of [undefined, true, false]) {
+      expect(on(answer).earliestDate).toBe('2031-12-18');
+      expect(on(answer).rule('CL-SW-ONE-OFF')!.status).toBe('FAIL');
+      expect(on(answer).rule('CL-SW-FIVE-YEAR')!.explanation).toContain(
+        '5 年申请的期限已过，所以没有再问 12 个月的收入',
+      );
+    }
+  });
 });

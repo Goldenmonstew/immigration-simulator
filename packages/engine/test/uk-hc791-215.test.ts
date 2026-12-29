@@ -3039,10 +3039,15 @@ describe('review221-5 risk 2: a later window does not hide an open earlier one',
       status: 'UNKNOWN',
       explanation: expect.stringContaining('row A'),
     });
-    expect(fiveYear('6135')).toMatchObject({
-      status: 'PASS',
-      explanation: expect.stringContaining('row A'),
-    });
+    // Row A only; out of time by now, its earnings are not asked about.
+    const { explanation } = fiveYear('6135')!;
+    expect(explanation).toMatch(/^row A/);
+    expect(explanation).not.toContain('row C');
+    expect(explanation).toContain(
+      locale === 'en'
+        ? 'the deadline for applying after 5 years has passed'
+        : '5 年申请的期限已过',
+    );
   });
 });
 

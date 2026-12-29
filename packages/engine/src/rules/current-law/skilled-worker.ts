@@ -2017,6 +2017,7 @@ function fiveYearRow(
   filing: RuleContext,
   facts: SalaryFacts,
   answered: IsoDate,
+  late: boolean | undefined,
   L: Lang,
 ) {
   const { salary, socCode } = facts.current;
@@ -2097,15 +2098,20 @@ function fiveYearRow(
       earnings === undefined ? 'UNKNOWN' : earnings ? 'PASS' : 'FAIL',
     );
     parts.push(
-      earnings === undefined
+      earnings === undefined && late
         ? L(
-            `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后是否达到 ${amount} 的要求待确认（SW 23A.5–23A.7）`,
-            `whether earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) reach ${amount} is to be confirmed, after any adjustment that applies (SW 23A.5–23A.7)`,
+            `${FIVE} 年申请的期限已过，所以没有再问 ${MONTHS} 个月的收入（SW 19.2(e)(ii)）`,
+            `the deadline for applying after ${FIVE} years has passed, so earnings over ${MONTHS} months are not asked about (SW 19.2(e)(ii))`,
           )
-        : L(
-            `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后${earnings ? '达到' : '仍未达到'} ${amount} 的要求（SW 23A.5–23A.7）`,
-            `earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) ${earnings ? 'reach' : 'do not reach'} ${amount}${earnings ? '' : ', even'} after any adjustment that applies (SW 23A.5–23A.7)`,
-          ),
+        : earnings === undefined
+          ? L(
+              `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后是否达到 ${amount} 的要求待确认（SW 23A.5–23A.7）`,
+              `whether earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) reach ${amount} is to be confirmed, after any adjustment that applies (SW 23A.5–23A.7)`,
+            )
+          : L(
+              `截至 ${date} 的 ${MONTHS} 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后${earnings ? '达到' : '仍未达到'} ${amount} 的要求（SW 23A.5–23A.7）`,
+              `earnings from the sponsor in the ${MONTHS} months to ${date} (if self-employed, in the last full financial year before that date) ${earnings ? 'reach' : 'do not reach'} ${amount}${earnings ? '' : ', even'} after any adjustment that applies (SW 23A.5–23A.7)`,
+            ),
     );
   }
   const [zh, en] = ROW_BASIS[row];
@@ -2180,8 +2186,9 @@ export const clSwFiveYear = defineRule(
       planned,
       missingCos,
     } = fiveYearRows(filing, facts, answered);
+    const { late: outOfTime } = oneOffFacts(ctx);
     const results = rows.map((row) =>
-      fiveYearRow(row, filing, facts, answered, L),
+      fiveYearRow(row, filing, facts, answered, outOfTime, L),
     );
     const cutoff = cl.values.skilledWorkerTransitionalApplicationsBefore.value;
     const rowsStatus = salaryStatus(results.map((r) => r.status));
@@ -2845,7 +2852,8 @@ function firstFiveYearQuestions({
     const basis = fiveYearRows(on, settlementSalaryRows(on)!);
     return {
       appliedBefore: basis.asksApplied,
-      careEarnings: basis.rows.includes('A'),
+      // Out of time on every reading, they no longer change anything.
+      careEarnings: basis.rows.includes('A') && !oneOffFacts(on).late,
     };
   };
   const fields = {

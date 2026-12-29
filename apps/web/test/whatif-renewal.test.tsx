@@ -1872,9 +1872,9 @@ describe('United Kingdom: a result date after the last permission', () => {
         const form = questionnaire(throughLink(page.draft())).html();
         expect(form).toContain(`id="${earnings}"`);
         expect(form).not.toContain(premise);
-        // Nor does it hold once the last day for five years has passed.
+        // Once the last day for five years has passed, it is not asked.
         page.move('2033-07-04');
-        expect(page.asked(earnings)?.value).toBe('');
+        expect(page.asked(earnings)).toBeUndefined();
         expect(page.paragraphs()).not.toContain(premise);
         expect(outcome()).toMatchObject({
           status: 'LIKELY_ELIGIBLE',
@@ -2610,8 +2610,9 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(law(page.compared()).summary).toBeUndefined();
       page.answer(id, 'yes');
       expect(page.first()?.checked).toBe(true);
+      // On the partner's own date the principal is out of time for five years.
       page.settle(false);
-      expect(page.asked(id)?.label).toContain(`截至递交日 ${date} 的`);
+      expect(page.asked(id)).toBeUndefined();
     });
 
     test('the reform column reads the answer on the same permissions', () => {
