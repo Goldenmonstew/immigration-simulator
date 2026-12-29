@@ -192,7 +192,13 @@ export const canadaFull2026_11 = {
       sources: [
         {
           srcId: 'SRC-263',
-          locator: 'Citizenship language evidence: CLB/NCLC level',
+          locator:
+            'Language skills document: level 4 or higher in speaking and listening',
+        },
+        {
+          srcId: 'SRC-263',
+          locator:
+            'Check if you are eligible: English or French at CLB level 4 or higher (ages 18 to 54)',
         },
       ],
     },

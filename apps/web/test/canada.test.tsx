@@ -933,6 +933,10 @@ const citedPages = {
     'https://laws-lois.justice.gc.ca/eng/XML/SOR-2002-227.xml',
   'Sponsorship Appeals, ch. 7':
     'https://irb-cisr.gc.ca/en/legal-policy/legal-concepts/Documents/SpoPar07_e.pdf#page=5',
+  'Language skills document':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/how/adult-forms-documents.html#language',
+  'Check if you are eligible':
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/check-adult-eligibility.html',
 } as const;
 function expectCitedPages(html: string, keys: (keyof typeof citedPages)[]) {
   const links = [
@@ -945,7 +949,7 @@ function expectCitedPages(html: string, keys: (keyof typeof citedPages)[]) {
       expect(href, text).toBe(citedPages[key]);
   }
 }
-test('French evidence, Ontario guidance and IRPR s.61(6) citations open their own pages', () => {
+test('French evidence, Ontario guidance, IRPR s.61(6) and citizenship citations open their own pages', () => {
   const draft: CanadaDraft = {
     ...ca.createDraft(),
     step: 0,
@@ -960,11 +964,28 @@ test('French evidence, Ontario guidance and IRPR s.61(6) citations open their ow
     ),
     ['(273j', '(278h'],
   );
+  const citizenship: CanadaDraft = {
+    ...draft,
+    goals: ['CA-CITIZENSHIP'],
+    answers: { permanentResident: '2020-01-10', trips: [] },
+  };
+  expectCitedPages(
+    render(
+      <ResultView
+        country={ca}
+        result={ca.run(citizenship, 'zh-CN')}
+        draft={citizenship}
+      />,
+    ),
+    ['Language skills document', 'Check if you are eligible'],
+  );
   expectCitedPages(render(<CanadaPolicyPage />), [
     '(273j',
     '(278h',
     '(272b',
     'IRPR s.61(6)',
+    'Language skills document',
+    'Check if you are eligible',
   ]);
   // The register lists every page for its source.
   const register = readFileSync(

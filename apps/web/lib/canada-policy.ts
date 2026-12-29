@@ -258,9 +258,6 @@ const ontario = {
 export const canadaPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
-  uncheckedSites: [
-    { site: title('ca.policy.movedPages'), checkedOn: '2026-12-22' },
-  ],
   pathways: canadaGoals.map((id) => ({
     id,
     title: title(`ca.goal.${id}`),

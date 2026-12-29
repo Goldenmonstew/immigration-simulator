@@ -511,7 +511,7 @@ export const sourceUrls: Record<string, string> = {
   'SRC-262':
     'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who.html',
   'SRC-263':
-    'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/language-proof.html',
+    'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/how/adult-forms-documents.html#language',
   'SRC-264': 'https://ircc.canada.ca/english/information/fees/fees.asp',
   'SRC-265':
     'https://www.canada.ca/en/immigration-refugees-citizenship/services/permanent-residents/status.html',
