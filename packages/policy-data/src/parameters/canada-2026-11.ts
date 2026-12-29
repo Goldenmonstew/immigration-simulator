@@ -439,25 +439,47 @@ export const canadaFull2026_11 = {
       value: 8224,
       sources: [{ srcId: 'SRC-274', locator: 'IMM 1283: More than 7 persons' }],
     },
+    // Table B's amount for each further minor follows the Gazette notice, which
+    // raises it by more than the 3.15% of the other 2027 amounts (SRC-830).
     familyQuebecIncome: {
-      value: {
-        own: [29642, 40015, 49401, 56819, 63237],
-        ownExtra: 6418,
-        groups: [
-          [0, 10261, 16262],
-          [21682, 29131, 32895],
-          [31796, 35617, 38450],
-        ],
-        extraChild: [5422, 3760, 2823],
-        extraAdult: 10107,
-        fromDate: '2026-01-01',
-        toDate: '2026-12-31',
-      },
+      value: [
+        {
+          from: '2026-01-01',
+          to: '2026-12-31',
+          own: [29642, 40015, 49401, 56819, 63237],
+          ownExtra: 6418,
+          groups: [
+            [0, 10261, 16262],
+            [21682, 29131, 32895],
+            [31796, 35617, 38450],
+          ],
+          extraChild: [5422, 3760, 2823],
+          extraAdult: 10107,
+        },
+        {
+          from: '2027-01-01',
+          to: '2027-12-31',
+          own: [30576, 41275, 50957, 58609, 65229],
+          ownExtra: 6620,
+          groups: [
+            [0, 10584, 16774],
+            [22365, 30049, 33931],
+            [32798, 36739, 39661],
+          ],
+          extraChild: [6190, 3883, 2922],
+          extraAdult: 10425,
+        },
+      ],
       sources: [
         {
           srcId: 'SRC-275',
           locator:
-            'Calculating the amounts you need: Tables A and B, January 1 to December 31, 2026',
+            'Calculating the amounts you need: Tables A and B for 2027 (the page gave the 2026 tables until December 2026)',
+        },
+        {
+          srcId: 'SRC-830',
+          locator:
+            'Gazette officielle du Québec, December 26, 2026, Avis d’indexation: Annexes B and D (PDF pp.6–8, printed pp.929–931)',
         },
       ],
     },
@@ -471,7 +493,8 @@ export const canadaFull2026_11 = {
       sources: [
         {
           srcId: 'SRC-275',
-          locator: 'Spouse / dependent child: Paying the fees, January 1, 2026',
+          locator:
+            'Spouse / dependent child: Paying the fees, 2027 (the page gave the 2026 fees until December 2026)',
         },
         {
           srcId: 'SRC-830',
@@ -890,6 +913,17 @@ export const canadaFull2026_11 = {
         },
       ],
     },
+    // Applications not yet approved count towards the next year's allocation.
+    ontarioAllocation: {
+      value: { year: 2026, reachedOn: '2026-12-22', nominations: 14119 },
+      sources: [
+        {
+          srcId: 'SRC-272',
+          locator:
+            '2026 program updates, December 22: Ontario’s 2026 nomination allocation reached',
+        },
+      ],
+    },
     quebecSelection: {
       value: {
         minimumAge: 18,
@@ -963,41 +997,48 @@ export const canadaFull2026_11 = {
         },
       ],
     },
-    quebecSelection2026: {
-      value: {
-        from: '2026-01-01',
-        to: '2026-12-31',
-        single: [3957, 5318, 6002, 6687],
-        couple: [5803, 6500, 7016, 7531],
-        // The NPI counts adults without saying who they are, so this row is
-        // for a single applicant with adult dependants. With three minors it
-        // is a dollar above the couple's in the contract form.
-        singleWithAdults: [5803, 6500, 7016, 7532],
-        extraMinorSingle: 685,
-        extraMinorCouple: 516,
-        extraAdultCouple: 1845,
-      },
+    // Three-month amounts by the number of accompanying minors. The scale counts
+    // adults without saying who they are, so a single applicant with adult
+    // dependants takes the rows for two or more adults.
+    quebecSelectionScales: {
+      value: [
+        {
+          from: '2026-01-01',
+          to: '2026-12-31',
+          single: [3957, 5318, 6002, 6687],
+          couple: [5803, 6500, 7016, 7531],
+          // From the NPI: with three minors, a dollar above the contract form.
+          singleWithAdults: [5803, 6500, 7016, 7532],
+          extraMinorSingle: 685,
+          extraMinorCouple: 516,
+          extraAdultCouple: 1845,
+        },
+        {
+          from: '2027-01-01',
+          to: '2027-12-31',
+          single: [4081, 5485, 6191, 6897],
+          couple: [5986, 6705, 7237, 7769],
+          // The contract form's rows for two adults: no NPI for 2027 yet.
+          singleWithAdults: [5986, 6705, 7237, 7769],
+          extraMinorSingle: 706,
+          extraMinorCouple: 532,
+          extraAdultCouple: 1903,
+        },
+      ],
       sources: [
         {
           srcId: 'SRC-273',
           locator:
-            'Financial self-sufficiency scale 2026 (quebec-funds.pdf), p.1',
+            'Financial self-sufficiency scale 2027 (quebec-funds.pdf), p.1 (the same address held the 2026 scale until December 2026)',
         },
         {
           srcId: 'SRC-856',
-          locator: 'NPI 2025-001 p.3, Annexe C, three-month needs',
+          locator: 'NPI 2025-001 p.3, Annexe C, three-month needs in 2026',
         },
-      ],
-    },
-    // The 2027 scale and sponsor income tables are not published yet, only the
-    // increase that applies to them (PD-680).
-    quebecScaleIncrease: {
-      value: { from: '2027-01-01', percent: 3.15 },
-      sources: [
         {
           srcId: 'SRC-830',
           locator:
-            'Announcement, December 21, 2026: the increase also applies to the financial capacity scales',
+            'Gazette officielle du Québec, December 26, 2026, Avis d’indexation: Annexe C, people counted by age (PDF p.7, printed p.930)',
         },
       ],
     },

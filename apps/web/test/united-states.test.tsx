@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  addDays,
   evaluateUnitedStatesFull,
   type CountryPathway,
   type PilotStatus,
@@ -609,8 +610,9 @@ test('the policy page lists every condition, United States sources only, under a
         // alerts (task 259).
         (n >= 835 && n <= 838) ||
         // The State Department on immigrant visa interviews and the ended
-        // pause for 75 countries (task 286).
-        (n >= 865 && n <= 867)
+        // pause for 75 countries (task 286), and the 2027 EB-5 amounts
+        // (task 291).
+        (n >= 865 && n <= 868)
       );
     }),
   ).toBe(true);
@@ -4803,11 +4805,22 @@ test('the policy change log dates where interviews are held and the end of the p
 });
 
 test.each([
-  ['2026-12-31', 'MET'],
-  ['2027-01-01', 'UNKNOWN'],
+  ['2026-12-31', 'MET', undefined, undefined],
+  [
+    '2027-01-01',
+    'NOT_MET',
+    '2027-01-01 至 2031-12-31 收件的请愿，标准项目至少投资 USD 1,250,000，合资格的目标就业区（TEA）项目或区域中心计划下的基建项目至少 USD 937,500；2022-03-15 至 2026-12-31 收件的，分别至少 USD 1,050,000 和 USD 800,000。',
+    'Petitions received from 2027-01-01 to 2031-12-31 need at least USD 1,250,000 for standard projects, or USD 937,500 for eligible targeted employment area (TEA) projects and infrastructure projects under the regional center program; those received from 2022-03-15 to 2026-12-31 need at least USD 1,050,000 or USD 800,000 respectively.',
+  ],
+  [
+    '2032-01-01',
+    'UNKNOWN',
+    '投资额从 2032-01-01 起再次调整，下一次调整的数额还没公布，所以待确认。',
+    'The investment amounts change again on 2032-01-01 and the new ones have not been published, so the minimum is still to be confirmed.',
+  ],
 ] as const)(
-  'the gap summary names the unpublished amounts for an EB-5 petition received from 2027 (task 259): %s is %s',
-  (on, status) => {
+  'the gap summary gives the EB-5 amounts by petition receipt (tasks 259, 291): USD 800,000 received on %s is %s',
+  (on, status, zh, en) => {
     const employment: UsDraft['employment'] = {
       category: 'eb5',
       investment: { regionalCenter: false, project: 'tea', capitalUsd: 800000 },
@@ -4821,7 +4834,7 @@ test.each([
           petitionStatus: 'pending',
           petitionFiledOn: on,
         },
-        { simulationDate: '2027-01-04', employment },
+        { simulationDate: '2032-01-05', employment },
       ),
       immigrantDraft(
         'US-EMPLOYMENT',
@@ -4830,35 +4843,61 @@ test.each([
       ),
     ];
     for (const draft of drafts)
-      for (const [locale, missing, limit] of [
-        [
-          'zh-CN',
-          '2027-01-01 起的投资额官方还没公布，所以待确认。',
-          '只适用于此前收件的请愿',
-        ],
-        [
-          'en',
-          'The investment amounts from 2027-01-01 have not been officially published, so the minimum is still to be confirmed.',
-          'apply only to petitions received before that date',
-        ],
+      for (const [locale, missing] of [
+        ['zh-CN', zh],
+        ['en', en],
       ] as const) {
         const pathway = pathwayOf(draft, locale);
         const id = 'US-C31-INVESTMENT-AMOUNT';
-        const check = pathway.checks.find((item) => item.id === id)!;
-        expect(check.status).toBe(status);
+        expect(pathway.checks.find((item) => item.id === id)!.status).toBe(
+          status,
+        );
         // The gap summary shows only the first sentence.
         const gap = gapRules(pathway).find((item) => item.id === id);
-        const open = status === 'UNKNOWN';
-        expect(gap && firstSentence(gap.explanation, locale)).toBe(
-          open ? missing : undefined,
-        );
-        expect(check.explanation.includes(missing)).toBe(open);
-        expect(check.explanation.includes(limit)).toBe(open);
-        expect(check.explanation).toContain('USD 1,050,000');
-        expect(check.explanation).toContain('USD 800,000');
+        expect(gap && firstSentence(gap.explanation, locale)).toBe(missing);
       }
   },
 );
+
+test('the policy page dates the EB-5 investment amounts and says what they replace (task 291)', () => {
+  const { amounts, nextAdjustment } = unitedStatesFull2026_11.values.eb5.value;
+  const [earlier, latest] = amounts;
+  const [change, ...others] = us.policy.changelog.filter(
+    (item) => item.date === latest.from,
+  );
+  expect(others).toEqual([]);
+  expect(change.sources.map(({ srcId }) => srcId)).toEqual([
+    'SRC-868',
+    'SRC-307',
+  ]);
+  for (const text of [change.summary, change.summaryEn]) {
+    // The new amounts first, then the ones they replace.
+    expect(text!.match(/USD [\d,]*\d/g)).toEqual(
+      [latest, earlier]
+        .flatMap(({ standardUsd, reducedUsd }) => [standardUsd, reducedUsd])
+        .map((amount) => `USD ${amount.toLocaleString('en')}`),
+    );
+    // Petitions received before the previous amounts fall under older rules.
+    expect(text!.match(/\d{4}-\d{2}-\d{2}/g)).toEqual([
+      addDays(nextAdjustment, -1),
+      earlier.from,
+    ]);
+    expect(text).toMatch(
+      /区域中心计划下的基建项目|infrastructure projects under the regional center program/,
+    );
+    expect(text).not.toMatch(/[{}]/);
+  }
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<UnitedStatesPolicyPage />, locale);
+    expect(html).toContain(`data-policy-change="${change.date}"`);
+    expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+    const row = html.match(
+      /<tr data-parameter="eb5">[\s\S]*?<\/tr>\s*<tr data/,
+    )![0];
+    for (const value of ['2022-03-15', '1,050,000', '2027-01-01', '937,500'])
+      expect(row).toContain(value);
+  }
+});
 
 // 8 CFR 211.1(a)(6) (SRC-080) and the State Department's returning resident
 // page (SRC-300): a green card serves for a return on U.S. government orders

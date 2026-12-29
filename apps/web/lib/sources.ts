@@ -749,6 +749,8 @@ export const sourceUrls: Record<string, string> = {
     'https://travel.state.gov/en/newsroom/visas/2026/adjudicating-immigrant-visa--iv--applicants-in-their-country-of-.html',
   'SRC-867':
     'https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/iv-wait-times.html',
+  'SRC-868':
+    'https://www.govinfo.gov/content/pkg/FR-2026-12-28/pdf/2026-26241.pdf',
   'SRC-500':
     'https://www.moha.gov.my/utama/images/akta-pekeliling-garispanduan/bhg-pendaftaran-negara-pertubuhan/akta/0.0_Perlembagaan-Persekutuan-Cetakan-Semula-2020-1.pdf',
   'SRC-501':

@@ -745,6 +745,10 @@ export const sourcePages: Record<
       'https://www.ontario.ca/page/oinp-application-process',
     ],
     [
+      /^2026 program updates/,
+      'https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates',
+    ],
+    [
       undefined,
       'https://www.ontario.ca/page/ontario-workforce-priority-stream',
     ],
@@ -857,8 +861,8 @@ export const sourcePages: Record<
   ],
   'SRC-830': [
     [
-      /^Announcement\b/,
-      'https://www.quebec.ca/nouvelles/actualites/details/majoration-droits-exigibles-services-ministere-immigration-integration-mii-73625',
+      /^Gazette officielle du Québec\b/,
+      'https://www.publicationsduquebec.gouv.qc.ca/fileadmin/gazette/pdf_encrypte/avis_juridiques/2652.pdf',
     ],
   ],
   'SRC-834': [
@@ -1011,6 +1015,10 @@ export const sourcePages: Record<
     [
       undefined,
       'https://www.uscis.gov/sites/default/files/document/forms/i-526instr.pdf',
+    ],
+    [
+      undefined,
+      'https://www.uscis.gov/working-in-the-united-states/permanent-workers/employment-based-immigration-fifth-preference-eb-5/about-the-eb-5-visa-classification',
     ],
   ],
   'SRC-308': [

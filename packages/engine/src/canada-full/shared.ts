@@ -186,9 +186,15 @@ export function currentTableAmount(
   );
 }
 
-/** The yearly Québec fee that applies on a filing date, if it is published. */
-export function quebecFee(
-  rows: typeof ca.values.quebecSelectionFees.value,
+/** Why Québec's amounts for a later year are still unknown. */
+export const quebecAdjustment = ref(
+  'SRC-834',
+  'Règlement, art. 112: Annexes B, C and D change every January 1 (PDF p.30)',
+);
+
+/** The yearly Québec fees or amounts for a filing date, if they are published. */
+export function quebecYear<Row extends { from: IsoDate; to: IsoDate }>(
+  rows: Row[],
   filed: IsoDate,
 ) {
   return rows.find((row) => row.from <= filed && filed <= row.to);

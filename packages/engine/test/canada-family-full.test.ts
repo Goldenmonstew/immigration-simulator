@@ -552,20 +552,58 @@ test('Québec undertaking, income tables, income-only base amount and separate s
       },
     }).explanation,
   ).toContain('91283');
-  // Tables A and B run to December 31, 2026; the 2027 ones are not published
-  // (SRC-830, PD-680).
-  const submitted = (submissionDate: string) =>
-    inspect('78', {
-      ...input,
-      province: { ...qc, submissionDate, eligibleCanadianIncome: 200000 },
-    });
-  expect(submitted('2026-12-31').status).toBe('MET');
-  const unpublished = submitted('2027-01-01');
+});
+// SRC-275 calculating-income and SRC-830 Annexes B and D (PDF pp.6–8). The
+// amounts below for more people are also those of the ministry's calculator.
+test.each([
+  // Submitted, own household, sponsored group: table A and A + B.
+  ['2026-12-31', 1, { adults: 1, children: 1 }, 29642, 29642 + 29131],
+  ['2027-01-01', 1, { adults: 1, children: 1 }, 30576, 30576 + 30049],
+  ['2027-12-31', 1, { adults: 1, children: 1 }, 30576, 30576 + 30049],
+  ['2027-01-01', 5, { adults: 0, children: 1 }, 65229, 65229 + 10584],
+  ['2027-01-01', 6, { adults: 0, children: 3 }, 71849, 71849 + 22964],
+  ['2027-01-01', 2, { adults: 1, children: 3 }, 41275, 41275 + 37814],
+  ['2027-01-01', 3, { adults: 2, children: 3 }, 50957, 50957 + 42583],
+  ['2027-01-01', 4, { adults: 3, children: 3 }, 58609, 58609 + 53008],
+] as const)(
+  'Québec sponsor income for an undertaking submitted on %s by a household of %i',
+  (submissionDate, ownHouseholdSize, group, own, total) => {
+    const income = (eligibleCanadianIncome: number) =>
+      inspect('78', {
+        quebec: true,
+        multigenerationalDependants: true,
+        province: {
+          ...qc,
+          submissionDate,
+          ownHouseholdSize,
+          sponsoredGroups: [group],
+          eligibleCanadianIncome,
+          eligibleCanadianAssets: 0,
+        },
+      });
+    const met = income(total);
+    expect(met.status).toBe('MET');
+    expect(met.explanation).toContain(
+      `${submissionDate.slice(0, 4)} amounts A: CAD ${own}; A+B: CAD ${total}.`,
+    );
+    expect(met.pendingDetails).toBeUndefined();
+    expect(income(total - 1).status).toBe('NOT_MET');
+  },
+);
+test('Québec sponsor income stays open for a year with no published tables', () => {
+  const unpublished = inspect('78', {
+    quebec: true,
+    multigenerationalDependants: true,
+    province: {
+      ...qc,
+      submissionDate: '2028-01-01',
+      eligibleCanadianIncome: 200000,
+    },
+  });
   expect(unpublished.status).toBe('UNKNOWN');
   expect(unpublished.pendingDetails).toContain('PD-680');
-  expect(unpublished.explanation).toContain('3.15%');
-  expect(unpublished.explanation).not.toContain('58773');
-  expect(submitted('2026-12-31').pendingDetails).toBeUndefined();
+  expect(unpublished.explanation).toContain('for 2028');
+  expect(unpublished.explanation).not.toMatch(/A\+B: CAD/);
 });
 // SRC-834: GPI 3.1 §6.3.4 (p.28) divides assets by the years of the undertaking,
 // three for a partner; §5.8 (pp.18–19) sets a child's by age at landing. Here
