@@ -22,7 +22,7 @@ const pre2024Rules =
 const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 
 const olderVisas =
-  'For an older visa, choose Skilled Worker for Tier 2 (General), Global Talent for Tier 1 (Exceptional Talent) and Innovator Founder for Innovator. Choose Other for Tier 1 (Entrepreneur), Tier 1 (Investor), Tier 1 (General) and Representative of an Overseas Business.';
+  'For an older visa, choose Skilled Worker for Tier 2 (General), Global Talent for Tier 1 (Exceptional Talent), Innovator Founder for Innovator, and Other for Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business.';
 
 export const en: Record<keyof typeof zhCN, string> = {
   ...machineEn,
@@ -896,7 +896,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'studentFunds.loanLetterOn': 'Date of the student loan letter',
   'episodes.empty': 'No permission periods added.',
   'episodes.route': 'Immigration route',
-  'episodes.routeHint': `${olderVisas} For a Short-term Student (English language) visa or its predecessors, choose Visit, not Student or Other: that time does not count towards Long Residence (LR 11.1(a)), so another choice makes the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.`,
+  'episodes.routeHint': `${olderVisas} Choose Visit for Short-term Student (English language) and its predecessors: that time does not count towards Long Residence (LR 11.1(a)), and Student or Other would make the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.`,
   'episodes.from': 'Valid from',
   'episodes.to': 'Valid to',
   'episodes.takenAsRenewed':

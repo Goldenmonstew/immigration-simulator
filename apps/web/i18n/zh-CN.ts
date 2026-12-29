@@ -23,7 +23,7 @@ const islHc217From = currentLaw2026_11.values.skilledWorkerIslHc217From.value;
 // Older visas under the names in the list: Tier 2 (General) counts as Skilled
 // Worker (SRC-050 §22.1); the others are named in SRC-861 p54.
 const olderVisas =
-  '旧签证这样选：Tier 2 (General) 选“技术工作者”，Tier 1 (Exceptional Talent) 选“全球人才”，Innovator 选“创新创始人”；Tier 1 (Entrepreneur)、Tier 1 (Investor)、Tier 1 (General) 和 Representative of an Overseas Business 选“其他”。';
+  '旧签证这样选：Tier 2 (General) 选“技术工作者”，Tier 1 (Exceptional Talent) 选“全球人才”，Innovator 选“创新创始人”，Tier 1 (Entrepreneur、Investor、General) 和 Representative of an Overseas Business 选“其他”。';
 
 export const zhCN = {
   ...machineZh,
@@ -804,7 +804,7 @@ export const zhCN = {
   'studentFunds.loanLetterOn': '学生贷款函日期',
   'episodes.empty': '尚无签证片段。',
   'episodes.route': '签证路线',
-  'episodes.routeHint': `${olderVisas}短期学英语的 Short-term Student (English language) 签证及其前身选“访问”，不要选“学生”或“其他”：这段时间不计入 Long Residence（长居，LR 11.1(a)），选错会让长居的日期偏早。持普通 Student 签证读短期课程的，仍选“学生”。`,
+  'episodes.routeHint': `${olderVisas}短期学英语的 Short-term Student (English language) 及其前身选“访问”：长居不计这段时间（LR 11.1(a)），选成“学生”或“其他”，长居的日期会偏早。普通 Student 签证的短期课程仍选“学生”。`,
   'episodes.from': '有效期开始',
   'episodes.to': '有效期结束',
   'episodes.role': '申请人身份',

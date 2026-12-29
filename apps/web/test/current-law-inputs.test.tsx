@@ -223,19 +223,21 @@ test.each(['zh-CN', 'en'] as const)(
         ['Tier 2 (General)', 'SKILLED_WORKER'],
         ['Tier 1 (Exceptional Talent)', 'GLOBAL_TALENT'],
         ['Innovator', 'INNOVATOR_FOUNDER'],
-        ['Tier 1 (Entrepreneur)', 'OTHER'],
+        ['Tier 1 (Entrepreneur', 'OTHER'],
       ] as const)
         expect(text).toContain(
           route === 'OTHER' && locale === 'zh-CN'
             ? `Representative of an Overseas Business 选“${routeNames.OTHER['zh-CN']}”`
             : choose(visa, route),
         );
-    expect(own).toContain('Short-term Student (English language)');
-    expect(own).toContain(
-      locale === 'en'
-        ? `choose ${routeNames.VISIT.en}, not ${routeNames.STUDENT.en} or ${routeNames.OTHER.en}`
-        : `选“${routeNames.VISIT['zh-CN']}”，不要选“${routeNames.STUDENT['zh-CN']}”或“${routeNames.OTHER['zh-CN']}”`,
-    );
+    const [visit, student, other] = (
+      ['VISIT', 'STUDENT', 'OTHER'] as const
+    ).map((route) => routeNames[route][locale]);
+    const shortTerm = 'Short-term Student (English language)';
+    for (const said of locale === 'en'
+      ? [`${visit} for ${shortTerm}`, `${student} or ${other} would`]
+      : [`${shortTerm} 及其前身选“${visit}”`, `选成“${student}”或“${other}”`])
+      expect(own).toContain(said);
     // Why: with another option the ten years start too early (LR 11.1(a)).
     const tenYears = (first: engine.ImmigrationEpisode['route']) => {
       const applicant = lasted(first);
