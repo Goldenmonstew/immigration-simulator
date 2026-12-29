@@ -14,6 +14,9 @@ import {
 import { LocaleContext } from '../i18n/locale';
 import { t } from '../i18n';
 import { firstSentence, remainingTime } from '../lib/gap-summary';
+import { shownDates } from '../lib/progress';
+import { ukModule } from '../lib/uk-module';
+import { skilledWorkerWith } from './uk-skilled-worker';
 
 const rule = (
   id: string,
@@ -102,6 +105,83 @@ test('task 49 / A6#7: a conditional completion is not shown as the earliest date
   expect(html).toContain('2028-11-01 起可按较短路径重新评估');
   expect(html).not.toContain('最早可申请日期为 2041-06-01');
 });
+
+test.each<[string[], RuleOutcome[]]>([
+  [['CL-ENGLISH'], [rule('CL-ENGLISH', 'FAIL')]],
+  [['CL-KOL'], [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'FAIL')]],
+  [
+    ['CL-ENGLISH', 'CL-KOL'],
+    [rule('CL-ENGLISH', 'FAIL'), rule('CL-KOL', 'FAIL')],
+  ],
+  // Still to be confirmed, another requirement, or on another pathway only.
+  [[], [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'UNKNOWN')]],
+  [[], [rule('CL-FAMILY-FINANCIAL', 'FAIL')]],
+  [[], [rule('CL-PROTECTION-STATUS', 'UNKNOWN'), rule('CL-ENGLISH', 'FAIL')]],
+])(
+  'the projected date is only when the time requirements are met with %j not met on it',
+  (unmet, listed) => {
+    const date = '2028-01-04';
+    const html = render(
+      assessment({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: date,
+        rules: listed,
+        decidedBy: listed
+          .map(({ id }) => id)
+          .filter((id) => unmet.length > 0 || id !== 'CL-ENGLISH'),
+      }),
+    );
+    const timeMet = `${date} 起满足时间条件（“${unmet.join('、')}”还要另外满足`;
+    const earliest = `最早可申请日期为 ${date}`;
+    expect(html).toContain(unmet.length ? timeMet : earliest);
+    expect(html).not.toContain(unmet.length ? earliest : '起满足时间条件');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'a Skilled Worker’s date is an application date only with enough English for it, in %s',
+  (locale) => {
+    for (const [cefrLevel, label] of [
+      ['B1', 'country.timeDate'],
+      ['B2', 'result.earliest'],
+      [undefined, 'result.earliest'],
+    ] as const) {
+      const draft = skilledWorkerWith(cefrLevel);
+      const result = runSimulation(draft, locale);
+      const current = result.byRuleSet['current-law-2026-11']!;
+      const date = current.earliestDate!;
+      expect(date).toBe('2028-06-01');
+      const html = renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <ResultView
+            result={{
+              ...result,
+              byRuleSet: { 'current-law-2026-11': current },
+            }}
+            draft={draft}
+          />
+        </LocaleContext>,
+      );
+      const facts = `<dt>${t(label, locale)}</dt><dd><time dateTime="${date}">`;
+      expect(html).toContain(facts);
+      const timeMet = t('gap.timeMet', locale)
+        .replace('{date}', date)
+        .replace(
+          '{rules}',
+          current.rules.find(({ id }) => id === 'CL-ENGLISH')!.title,
+        );
+      const earliest = t('gap.earliest', locale).replace('{date}', date);
+      const timeOnly = label === 'country.timeDate';
+      expect(html).toContain(timeOnly ? timeMet : earliest);
+      expect(html).not.toContain(timeOnly ? earliest : timeMet);
+      // The progress page gives the dates under the names shown here.
+      const [column] = ukModule.run(draft, locale).columns;
+      expect(shownDates(ukModule, column.pathways[0])).toEqual([
+        { label, date },
+      ]);
+    }
+  },
+);
 
 test.each(['POTENTIALLY_ELIGIBLE', 'LIKELY_NOT_ELIGIBLE'] as const)(
   '%s with decidedBy only lists gaps from the selected pathway in rule order',

@@ -57,6 +57,30 @@ function pairById<T extends { id: string }>(before: T[], after: T[]) {
   }));
 }
 
+// The date of each side, named as it is after the change. Where that is an
+// application date, a side that only gives the day the time requirements are
+// met has none yet.
+function dateRow(
+  before: CountryPathway | undefined,
+  after: CountryPathway | undefined,
+  earliestLabel: EarliestLabel | undefined,
+  t: (key: TranslationKey) => string,
+) {
+  const dates = [before, after].map((side) => pathwayDate(side, earliestLabel));
+  const label = (dates[1] ?? dates[0])?.label;
+  return (
+    label && [
+      t(label),
+      ...dates.map((side) => {
+        if (!side) return '—';
+        const timeOnly =
+          side.label === 'country.timeDate' && side.label !== label;
+        return (!timeOnly && side.date) || t('result.undetermined');
+      }),
+    ]
+  );
+}
+
 function Comparison({
   before,
   after,
@@ -79,9 +103,7 @@ function Comparison({
     (group) =>
       group !== 'becameInapplicable' || diff.becameInapplicable.length > 0,
   );
-  const beforeDate = pathwayDate(before, earliestLabel);
-  const afterDate = pathwayDate(after, earliestLabel);
-  const primaryDate = afterDate ?? beforeDate;
+  const date = dateRow(before, after, earliestLabel, t);
   const years = (assessment?: CountryPathway) =>
     assessment?.pathwayYears === undefined
       ? t('result.undetermined')
@@ -103,19 +125,7 @@ function Comparison({
           (before && isDecisionOutcome(before.status))
             ? [[t('result.pathway'), years(before), years(after)]]
             : []),
-          ...(primaryDate
-            ? [
-                [
-                  t(primaryDate.label),
-                  beforeDate
-                    ? (beforeDate.date ?? t('result.undetermined'))
-                    : '—',
-                  afterDate
-                    ? (afterDate.date ?? t('result.undetermined'))
-                    : '—',
-                ],
-              ]
-            : []),
+          ...(date ? [date] : []),
           ...(before?.timeEarliestDate || after?.timeEarliestDate
             ? [
                 [
@@ -257,9 +267,7 @@ export function MobileSummary({
               <strong>{column.title}</strong>
               {paths.map((path) => {
                 const pathway = (path.after ?? path.before)!;
-                const beforeDate = pathwayDate(path.before, earliestLabel);
-                const afterDate = pathwayDate(path.after, earliestLabel);
-                const date = afterDate ?? beforeDate;
+                const date = dateRow(path.before, path.after, earliestLabel, t);
                 return (
                   <p key={path.id}>
                     {(paths.length > 1 || pathway.title !== column.title) && (
@@ -272,17 +280,11 @@ export function MobileSummary({
                     {date && (
                       <>
                         <br />
-                        {t(date.label)}
+                        {date[0]}
                         {p.colon}
                         {/* Both values and the arrow wrap as one unit. */}
                         <span className={styles.values}>
-                          {beforeDate
-                            ? (beforeDate.date ?? t('result.undetermined'))
-                            : '—'}{' '}
-                          →{' '}
-                          {afterDate
-                            ? (afterDate.date ?? t('result.undetermined'))
-                            : '—'}
+                          {date[1]} → {date[2]}
                         </span>
                       </>
                     )}

@@ -12,6 +12,19 @@ export function gapRules(assessment: CountryPathway) {
 }
 
 /**
+ * The English and Life in the UK requirements not met on the date the UK's
+ * current law gives. The engine checks both for that date without moving it,
+ * so with one of them it is only the day the time requirements are met.
+ */
+export const unmetOnDate = (assessment: CountryPathway) =>
+  assessment.earliestDate
+    ? gapRules(assessment).filter(
+        ({ id, status }) =>
+          (id === 'CL-ENGLISH' || id === 'CL-KOL') && status === 'NOT_MET',
+      )
+    : [];
+
+/**
  * The rule naming the pathway the conclusion rests on: the Earned Settlement
  * entry (earnings, British connection, public service, transitional
  * arrangement…), the minimum earnings of the longer pathways or, under

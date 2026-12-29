@@ -3,9 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { esP31IndividualAPartnerArrivesTogether as together } from '../../../packages/policy-data/fixtures/es-p31-individual-a-partner-arrives-together';
 import { WhatIfView } from '../components/whatif-lab';
+import { t } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { createDraft } from '../lib/questionnaire';
 import { ukModule } from '../lib/uk-module';
+import { skilledWorkerWith } from './uk-skilled-worker';
 
 vi.mock('react', { spy: true });
 
@@ -94,5 +96,42 @@ test.each(['zh-CN', 'en'] as const)(
       expect(html).toContain(`<h2 id="${ids[i]}" tabindex="-1">`);
     });
     expect(location.hash).toBe('#draft=scenario');
+  },
+);
+
+const [undetermined, date] = [t('result.undetermined'), '2028-06-01'];
+test.each([
+  // Raised a level, as the link from the English requirement does.
+  ['A1', undefined, 'country.timeDate', date, date],
+  ['B1', undefined, 'result.earliest', undetermined, date],
+  ['B2', 'B1', 'country.timeDate', date, date],
+] as const)(
+  'English from %s to %s: the comparison and its phone summary name the date alike',
+  (level, lowered, label, before, after) => {
+    const country = lowered
+      ? {
+          ...ukModule,
+          whatif: {
+            ...ukModule.whatif,
+            initial: (
+              draft: Parameters<typeof ukModule.whatif.initial>[0],
+            ) => ({
+              ...ukModule.whatif.initial(draft),
+              english: { cefrLevel: lowered },
+            }),
+          },
+        }
+      : ukModule;
+    const page = renderToStaticMarkup(
+      <WhatIfView
+        country={country}
+        draft={skilledWorkerWith(level)}
+        target={{ focus: 'english' }}
+      />,
+    ).replace(/<[^>]*>/g, '|');
+    const shown = (...parts: string[]) =>
+      page.replace(/[|\s]+/g, '|').includes(`|${parts.join('|')}|`);
+    expect(shown(`${t(label)}：`, before, '→', after)).toBe(true);
+    expect(shown(t(label), before, '→', after)).toBe(true);
   },
 );

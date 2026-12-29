@@ -7,7 +7,12 @@ import { withCount } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import { countryPath } from '../lib/site-countries';
 import { punct } from '../i18n/punctuation';
-import { firstSentence, gapRules, remainingTime } from '../lib/gap-summary';
+import {
+  firstSentence,
+  gapRules,
+  remainingTime,
+  unmetOnDate,
+} from '../lib/gap-summary';
 import {
   earliestLabelFor,
   type CountryDraft,
@@ -52,6 +57,7 @@ export function GapSummary<D extends CountryDraft, K>({
     assessment.status === 'FUTURE'
       ? assessment.earliestDate
       : undefined;
+  const unmet = unmetOnDate(assessment).map(({ title }) => title);
   const wait =
     date && simulationDate ? remainingTime(simulationDate, date) : undefined;
   const visibleRules = 5 - (date ? 1 : 0);
@@ -100,7 +106,9 @@ export function GapSummary<D extends CountryDraft, K>({
               <li>
                 {assessment.status === 'FUTURE'
                   ? `${t(earliestLabelFor(assessment, country.earliestLabel))}${p.colon}${date}`
-                  : t('gap.earliest').replace('{date}', date)}
+                  : t(unmet.length ? 'gap.timeMet' : 'gap.earliest')
+                      .replace('{date}', date)
+                      .replace('{rules}', unmet.join(p.list))}
                 {wait &&
                   withCount(
                     withCount(t('gap.wait'), 'years', wait.years),

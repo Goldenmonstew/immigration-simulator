@@ -510,6 +510,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'gap.met': 'You meet the modelled requirements for this pathway.',
   'gap.earliest':
     'Based on the current situation, the earliest projected application date is {date} (assuming permission continues without a gap and the other requirements are still met then)',
+  'gap.timeMet':
+    'Based on the current situation, the time requirements are met from {date} (“{rules}” must be met separately; this assumes permission continues without a gap and the other requirements are still met then)',
   'gap.completion':
     'The selected pathway completes conditionally on {date}, provided the other requirements are still met then; this is not the earliest application date',
   'gap.reassess':
