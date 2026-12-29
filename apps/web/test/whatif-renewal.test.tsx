@@ -1018,6 +1018,78 @@ describe('the date of the renewed card entered in another answer', () => {
     // The date of the new IRP, entered beside the comparison, is kept.
     expect(irp('2031-01-31')).toBe('2031-01-31');
   });
+
+  test('Ireland: the IRP is a card of its own, also where only it has a date', () => {
+    // Changing permission in the State as the spouse of an Irish citizen.
+    const draft: IrelandDraft = {
+      ...ie.createDraft(),
+      ...done,
+      pathways: ['IE-STAMP4-IRISH-FAMILY'],
+      currentLocation: 'state',
+      permissions: [{ kind: 'stamp3', from }],
+      trips: [],
+      registration: { validPermission: true, irpExpiresOn: to },
+      family: {
+        relationship: 'spouse',
+        sponsorIrish: true,
+        sponsorLawfulAndResident: true,
+        livingTogether: true,
+        application: {
+          channel: 'spouse-in-state',
+          entryOrConversionValid: true,
+          addressEvidence: true,
+          familyEvidenceComplete: true,
+          applicantCharacter: { record: 'none', disclosed: true },
+        },
+      },
+    };
+    const held = ({ compared }: { compared: () => CountryResult }) =>
+      checks(compared())
+        .filter(({ id }) => id === 'IE-B14' || id === 'IE-B21')
+        .map(({ status }) => status);
+    const page = open(ie, draft);
+    expect(held(page)).toEqual(['MET', 'MET']);
+    page.move(to);
+    expect(page.box()).toBeUndefined();
+    page.move(date);
+    expect(page.box()?.checked).toBe(true);
+    expect(page.text()).toBe(
+      '所选日期晚于问卷里最后一份许可或签证的到期日（2028-01-31）。',
+    );
+    expect(held(page)).toEqual(['MET', 'MET']);
+    page.tick(false);
+    expect(held(page)).toEqual(['UNKNOWN', 'UNKNOWN']);
+
+    const cards = (patch: Partial<IrelandDraft>) =>
+      irelandMachine.run({ ...draft, ...patch }, 'en', simulationDate)
+        .renewedCards;
+    expect(cards({})).toEqual([{ to }]);
+    // The permission can end on another day.
+    expect(
+      cards({ permissions: [{ kind: 'stamp3', from, to: '2028-06-30' }] }),
+    ).toEqual([{ to }, { to: '2028-06-30' }]);
+    // A student permission is not renewed, nor is an IRP that has expired.
+    expect(cards({ permissions: [{ kind: 'student', from }] })).toBeUndefined();
+    expect(
+      cards({ registration: { irpExpiresOn: '2026-12-23' } }),
+    ).toBeUndefined();
+    // Naturalisation does not read it.
+    expect(cards({ pathways: ['IE-NATURALISATION'] })).toBeUndefined();
+  });
+
+  test('Ireland: once the IRP has expired, the comparison says to enter the new one', () => {
+    const note = t('ie.whatif.irpPassed');
+    const page = open(ie, {
+      ...ireland,
+      registration: { irpExpiresOn: to },
+    });
+    page.move(to);
+    expect(page.paragraphs()).not.toContain(note);
+    page.move(date);
+    expect(page.paragraphs()).toContain(note);
+    page.answer('ie-whatif-irp', '2031-01-31');
+    expect(page.paragraphs()).not.toContain(note);
+  });
 });
 
 test('a Greek Blue Card that follows a permit is renewed on its own record', () => {

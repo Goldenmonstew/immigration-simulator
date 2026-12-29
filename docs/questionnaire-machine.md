@@ -299,7 +299,8 @@ interface SourceView {
 - 德国不推算年限的路径（R09–R12、R14、R16、R17）也看许可是否有效，所以同样给出，首次入境没有填也一样；只评估 R13、R18 时没有，它们不看许可。
 - 有的国家有两份证件记录，评估用到的各自的最后一张都会列出，到期日相同的只列一次：西班牙的许可（入籍、国内长居）与欧盟居留史（欧盟长居），爱尔兰的许可与 LTR 登记（LTR 主申请），希腊的许可与希腊蓝卡，英国随行家属本人与主申请人的许可。
 - 许可的到期日留空、只在续期一项里填了的卡也会列出：希腊办续期时填的 `currentCardExpiresOn`、`tenYear.cardExpiresOn`、`greekFamily.priorCardExpiry`；爱尔兰评估 EU、WA 永久居留的非欧盟家属，还没有递交（`document.filedOn` 没填）时的 `document.currentCardExpiresOn`。
-- 状态机的 `run` 照引擎结果（`CountryResult.renewedCards`）原样给出。西班牙、希腊、马来西亚和英国还没有迁入状态机，从引擎结果里读；英国的说明在 `docs/contracts.md` 第 24 节。
+- 爱尔兰的 IRP 也单独算一张：选了就业、家庭、Stamp 5 或 LTR 路径（`PATHWAY_GROUPS.stamps`，它们读 IRP 的日期）、`registration.irpExpiresOn` 不早于评估日、最后一段许可又是能续期的种类时，列出 `irpExpiresOn`。许可的到期日留空、只填了 IRP 的，或两个日期不同的，都因此有；日期相同的仍只列一次。这一张由 `irelandResult`（状态机的 `run` 也用它）加上，直接调用爱尔兰引擎的结果里没有。
+- 状态机的 `run` 照引擎结果（`CountryResult.renewedCards`）原样给出，只有爱尔兰另加 IRP 一张（见上）。西班牙、希腊、马来西亚和英国还没有迁入状态机，从引擎结果里读；英国的说明在 `docs/contracts.md` 第 24 节。
 
 网页"假如"的做法：先用原来的日期、其余改动照算评估一次，从这份结果里读这个字段（例如同时假设没有出境的，停留天数不够的黄金签证又能续期）；新日期（日本是拟递交日期）晚于原来的日期和 `to`、又没有晚于 `until` 时，问是否"当作已按时续期"，默认勾上。不勾就照填写的答案评估。勾上时先照下表改答案再评估，分享链接带的也是改过的答案。
 

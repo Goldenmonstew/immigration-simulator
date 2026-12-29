@@ -4,6 +4,7 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { shownField, type IrelandDraft } from '../../../lib/ireland-draft';
 import {
+  PATHWAY_GROUPS,
   TREATY_PATHS,
   WORK_PATHS,
   familyFields,
@@ -125,8 +126,15 @@ export function IrelandWhatIfControls({
         'irp',
         'irpExpiresOn',
         'ie.whatif.irpExpiresOn',
-        // EU and WA card renewals use the card's own expiry when given.
-        has(TREATY_PATHS) ? 'ie.whatif.irpHint' : undefined,
+        // Renewed or not, only the new card's date tells its renewal window.
+        has(PATHWAY_GROUPS.stamps) &&
+          !!knobs.irpExpiresOn &&
+          knobs.irpExpiresOn < knobs.simulationDate
+          ? 'ie.whatif.irpPassed'
+          : // EU and WA card renewals use the card's own expiry when given.
+            has(TREATY_PATHS)
+            ? 'ie.whatif.irpHint'
+            : undefined,
       )}
       {income && (
         <div className={styles.field}>

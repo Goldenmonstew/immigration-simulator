@@ -116,6 +116,8 @@ export const zhCN = {
   'ie.whatif.noTrips': '假设没有出境记录',
   'ie.whatif.employmentStart': '在爱尔兰凭就业许可开始工作的日期',
   'ie.whatif.irpExpiresOn': '现有 IRP 卡到期日',
+  'ie.whatif.irpPassed':
+    '到所选日期，这张卡已经到期。要按那时所持的新卡核对续期窗口，请把这里改成新卡的到期日。',
   'ie.whatif.irpHint':
     'EU／WA 永久居留卡续期已填写证件到期日时，按证件到期日计算，这一项不影响。',
   'ie.whatif.income': '担保人最近一个税年税前收入（€）',
@@ -215,6 +217,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ie.whatif.employmentStart':
     'Date you started work in Ireland on the employment permit',
   'ie.whatif.irpExpiresOn': 'Expiry on your current IRP',
+  'ie.whatif.irpPassed':
+    'This card will have expired by the date you chose. To check the renewal window against the new card you will hold then, enter its expiry date here.',
   'ie.whatif.irpHint':
     'An EU or WA permanent residence card renewal uses the card expiry date when you entered it, so this control does not change it.',
   'ie.whatif.income': 'Sponsor’s gross income in the latest tax year (€)',
