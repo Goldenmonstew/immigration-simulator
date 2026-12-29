@@ -267,13 +267,6 @@ describe('ES-ENGLISH-B2', () => {
 
     // Whether and how B2 applies to these groups is open for other reasons.
     test.each<[string, ImmigrationEpisode, string]>([
-      [
-        'a legacy UK Resettlement Scheme arrival',
-        permission('SAFE_AND_LEGAL', {
-          resettlementScheme: 'UK_RESETTLEMENT_SCHEME',
-        }),
-        'PD-045',
-      ],
       ['domestic abuse', permission('DOMESTIC_ABUSE_VICTIM'), 'PD-027'],
       ['the Afghan schemes', permission('AFGHAN_SCHEMES'), 'PD-028'],
       ['Windrush', permission('WINDRUSH'), 'PD-028'],

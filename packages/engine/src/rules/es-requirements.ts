@@ -473,27 +473,43 @@ export const esEnglishB2 = defineRule(
         ),
       };
     }
+    const { english } = timeline;
+    const exempt = english && 'exempt' in english;
     const arrival = legacyUkrsArrival(timeline, simulationDate);
-    if (arrival) {
+    if (arrival && !exempt) {
+      const b2 = es.values.settlementEnglishLevel.value;
+      const sources = [
+        { srcId: 'SRC-001', locator: 'p25' },
+        { srcId: 'SRC-001', locator: 'p26' },
+        { srcId: 'SRC-001', locator: 'p37' },
+        { srcId: 'SRC-001', locator: 'p39' },
+      ];
+      // Only which of the two levels applies is open (PD-045).
+      if (english && meetsCefr(english.cefrLevel, b2)) {
+        const a2 = es.values.ukrsEnglishLevel.value;
+        return {
+          status: 'PASS',
+          explanation: L(
+            `${arrival} 经 UK Resettlement Scheme 抵达，属 Legacy Safe and Legal Routes。要达到 ${b2} 还是 ${a2}，原文前后不一；英语 ${english.cefrLevel}，两种都够。`,
+            `Arrived through the UK Resettlement Scheme on ${arrival}, so on the Legacy Safe and Legal Routes. The response is inconsistent on whether ${b2} or ${a2} is needed; English at ${english.cefrLevel} is enough for both.`,
+          ),
+          sources,
+        };
+      }
+      if (nationalityMeetsEnglish(timeline))
+        return englishByNationality(ctx, false);
       return {
         status: 'UNKNOWN',
         explanation: L(
           `${arrival} 经 UK Resettlement Scheme 抵达，属 Legacy Safe and Legal Routes。框架外群体一般须达 ${es.values.settlementEnglishLevel.value}，第 7 章又说 UK Resettlement Scheme 难民只需 ${es.values.ukrsEnglishLevel.value}，原文不一致。`,
           `Arrived through the UK Resettlement Scheme on ${arrival}, so on the Legacy Safe and Legal Routes. Groups outside the framework generally need ${es.values.settlementEnglishLevel.value}, while Chapter 7 says UK Resettlement Scheme refugees need ${es.values.ukrsEnglishLevel.value} only; the response is inconsistent.`,
         ),
-        sources: [
-          { srcId: 'SRC-001', locator: 'p25' },
-          { srcId: 'SRC-001', locator: 'p26' },
-          { srcId: 'SRC-001', locator: 'p37' },
-          { srcId: 'SRC-001', locator: 'p39' },
-        ],
+        sources,
         pendingDetails: ['PD-045'],
       };
     }
     const route = esRouteOn(timeline, simulationDate);
     const detail = outsideFrameworkRequirementDetails(route);
-    const english = timeline.english;
-    const exempt = english && 'exempt' in english;
     if (
       !detail &&
       nationalityMeetsEnglish(timeline) &&
