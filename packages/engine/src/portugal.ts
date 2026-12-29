@@ -446,7 +446,7 @@ export function evaluatePortugal(
   // continuity, but is a permit to apply with only after a permit other than
   // study and until a newer permit replaces it.
   const lapses: (Stretch & { ground: Ground; study: boolean })[] = [];
-  const toApply: Stretch[] = [];
+  const toApply: (Stretch & { ground: Ground })[] = [];
   for (const permit of permits) {
     // A card that outlasts the search leaves no time after it to count.
     if (!permit.to || permit.to >= end || !TEMPORARY.includes(permit.kind))
@@ -457,7 +457,12 @@ export function evaluatePortugal(
     const next = ptNextTitle(permits, permit);
     const until = next ? Math.min(toDay(next) - 1, right) : right;
     const study = permit.kind === 'study';
-    if (!study) toApply.push({ from, to: until });
+    const ground = kept
+      ? 'renewal'
+      : extended(permit.to)
+        ? 'extended'
+        : 'months';
+    if (!study) toApply.push({ from, to: until, ground });
     lapses.push({
       from,
       // The first months need no such cut: a newer card's own run past them.
@@ -465,7 +470,7 @@ export function evaluatePortugal(
         until,
         toDay(addMonths(permit.to, v.residenceRightMonths.value)),
       ),
-      ground: kept ? 'renewal' : extended(permit.to) ? 'extended' : 'months',
+      ground,
       study,
     });
   }
@@ -1920,6 +1925,18 @@ export function evaluatePortugal(
         possibleDay && open?.maybe && judge(open.sure) === 'no'
           ? groundsIn(open.maybe.start, possibleDay)
           : [];
+      // Holding a study permit, one could apply that day only on what a card
+      // that ended still gives.
+      const onEnded =
+        possibleDay &&
+        open &&
+        !full.at(possibleDay) &&
+        !lapsed.at(possibleDay) &&
+        !(protection && waiting.at(possibleDay))
+          ? toApply.find(
+              ({ from, to }) => from <= possibleDay && possibleDay <= to,
+            )?.ground
+          : undefined;
       // Or the wait for protection, with what else that day takes.
       const openFrom = open?.maybe?.start;
       const waits =
@@ -1936,6 +1953,12 @@ export function evaluatePortugal(
             ? L(
                 `，居留卡到期后的时间也算（${pds.join('、')}）`,
                 `, and time after a card ended does too (${pds.join(', ')})`,
+              )
+            : '') +
+          (onEnded
+            ? L(
+                `，到期的居留卡还能用来申请（${accepted[onEnded].pending}）`,
+                `, and a card that has ended can still be used to apply (${accepted[onEnded].pending})`,
               )
             : '') +
           (judge(open?.maybe) === 'maybe'
@@ -2009,39 +2032,51 @@ export function evaluatePortugal(
                     ' The last permit in your record is the one held while a claim for international protection is decided; once protection is granted, the years count from the day of that claim (art. 126 n.º 1 a).',
                   )
                 : '');
-      // Without protection as the ground, only the permit held while a claim
-      // for it was decided is open that way.
-      const ifItCounts = L(
-        `，前提是等候国际保护决定期间的许可也算${alsoOpen}；法律没有写这种许可算不算（PD-726）。`,
-        `, if the permit held while a claim for international protection was decided counts${alsoOpen}; the law does not say whether that permit counts (PD-726).`,
-      );
-      const awaitingSummary =
+      /** The possible date, with what it takes, beside the certain one. */
+      const openSummary = (takes: string, ifNot: string) =>
         possible === sim
           ? sentences(
               L(
-                `模拟日可能已经满足欧盟长期居民的时间条件${ifItCounts}`,
-                `You may already meet the time requirements for EU long-term resident status on the simulation date${ifItCounts}`,
+                `模拟日可能已经满足欧盟长期居民的时间条件${takes}`,
+                `You may already meet the time requirements for EU long-term resident status on the simulation date${takes}`,
               ),
               earliest
                 ? L(
-                    `不算的话，最早是 ${earliest}。`,
-                    `If it does not count, the earliest date is ${earliest}.`,
+                    `${ifNot}，最早是 ${earliest}。`,
+                    `${ifNot}, the earliest date is ${earliest}.`,
                   )
                 : L(
-                    '不算的话，现在还不满足。',
-                    'If it does not count, you do not qualify yet.',
+                    `${ifNot}，现在还不满足。`,
+                    `${ifNot}, you do not qualify yet.`,
                   ),
             )
           : sentences(
               earliest ? sureDate : '',
               L(
-                `${earliest ? '也可能提前到' : '最早可能是'} ${possible}${ifItCounts}`,
-                `It could be as early as ${possible}${ifItCounts}`,
+                `${earliest ? '也可能提前到' : '最早可能是'} ${possible}${takes}`,
+                `It could be as early as ${possible}${takes}`,
               ),
             );
+      const absencesOpen =
+        judge(open?.maybe) === 'maybe'
+          ? [
+              L(
+                `出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，PD-147`,
+                `reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, PD-147`,
+              ),
+            ]
+          : [];
       const resident =
+        // Without protection as the ground, only the permit held while a claim
+        // for it was decided is open that way.
         waits && !protection
-          ? awaitingSummary
+          ? openSummary(
+              L(
+                `，前提是等候国际保护决定期间的许可也算${alsoOpen}；法律没有写这种许可算不算（PD-726）。`,
+                `, if the permit held while a claim for international protection was decided counts${alsoOpen}; the law does not say whether that permit counts (PD-726).`,
+              ),
+              L('不算的话', 'If it does not count'),
+            )
           : open && grounds.length
             ? lapseSummary(
                 L(
@@ -2050,15 +2085,17 @@ export function evaluatePortugal(
                 ),
                 {
                   grounds,
-                  also:
-                    judge(open.maybe) === 'maybe'
+                  also: [
+                    ...(onEnded
                       ? [
                           L(
-                            `出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，PD-147`,
-                            `reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, PD-147`,
+                            '到期的居留卡还要能用来申请',
+                            'a card that has ended must still be usable to apply',
                           ),
                         ]
-                      : [],
+                      : []),
+                    ...absencesOpen,
+                  ],
                   counts: L(
                     '欧盟长期居民要求的连续合法居留',
                     'the continuous legal residence EU long-term resident status requires',
@@ -2068,14 +2105,22 @@ export function evaluatePortugal(
                 earliest,
                 possible,
               )
-            : sureDate +
-              maybeNote(
-                earliest,
-                possible,
-                `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径`,
-                `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously`,
-                ['PD-147'],
-              );
+            : onEnded
+              ? openSummary(
+                  L(
+                    `，要看到期的居留卡还能不能用来申请${absencesOpen.length ? `（另外${absencesOpen[0]}）` : ''}。AIMA 承认${accepted[onEnded].text}，但没有说这时能不能凭它申请欧盟长期居民（${accepted[onEnded].pending}）；那天持有的学习类许可不能用来申请（art. 125 n.º 2 a）。`,
+                    `, depending on whether a card that has ended can still be used to apply${absencesOpen.length ? ` (also ${absencesOpen[0]})` : ''}. AIMA says ${accepted[onEnded].text}, but not whether you can apply for the status on it (${accepted[onEnded].pending}); the study permit held that day cannot be used (art. 125 n.º 2 a).`,
+                  ),
+                  L('不能的话', 'If it cannot'),
+                )
+              : sureDate +
+                maybeNote(
+                  earliest,
+                  possible,
+                  `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径`,
+                  `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously`,
+                  ['PD-147'],
+                );
       const planned = breach
         ? L(
             `按已录入的出境，${breach} 离开葡萄牙满 ${single} 个月，之后递交的，这次出境会打断连续居留（art. 126 n.º 4）。`,
@@ -2112,6 +2157,7 @@ export function evaluatePortugal(
                 url: 'https://aima.gov.pt/pt/viver/aquisicao-do-estatuto-de-residente-de-longa-duracao-erld-art-125-o',
               },
               ...lapseSources(grounds),
+              ...(onEnded ? accepted[onEnded].sources : []),
               ...(waits && !protection
                 ? [
                     { srcId: 'SRC-123', locator: 'art. 3 n.º 1 v) (p29)' },
@@ -2197,7 +2243,9 @@ export function evaluatePortugal(
           'PD-142',
           'PD-145',
           'PD-147',
-          ...(grounds.includes('renewal') ? ['PD-433'] : []),
+          ...(grounds.includes('renewal') || onEnded === 'renewal'
+            ? ['PD-433']
+            : []),
           ...(waits ? ['PD-726'] : []),
         ],
       });

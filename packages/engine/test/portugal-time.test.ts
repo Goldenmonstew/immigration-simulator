@@ -1103,6 +1103,79 @@ describe('the date time alone gives, with nothing else answered', () => {
   });
 });
 
+// Task 290: a study permit is none to apply with for EU long-term resident
+// status; whether a card that ended still is, AIMA has not said (PD-145). The
+// explanation used to give the months of absence as the reason.
+describe('an ended card beside a study permit', () => {
+  const study = card('study', '2017-09-01', '2027-08-31');
+  const work = card('temporary', '2022-01-01', '2026-10-31');
+  const reason = (permits: PtPermit[], trips: PtTrip[] = []) =>
+    check(C, 'PT-C01', { permits, trips })!;
+
+  test('says what is not certain', () => {
+    const { status, explanation, sources } = reason([study, work]);
+    expect(status).toBe('UNKNOWN');
+    expect(explanation).toContain(
+      '模拟日可能已经满足欧盟长期居民的时间条件，要看到期的居留卡还能不能用来申请。AIMA 承认居留卡到期后 6 个月内居留权还在，但没有说这时能不能凭它申请欧盟长期居民（PD-145）；那天持有的学习类许可不能用来申请（art. 125 n.º 2 a）。不能的话，现在还不满足。',
+    );
+    expect(explanation).not.toContain('较宽口径');
+    expect(sources.map(({ locator }) => locator)).toContain(
+      'Esclarecimento: Direito de Residência',
+    );
+    // A date to come, beside a certain one.
+    expect(
+      reason([
+        card('study', '2022-06-01'),
+        card('temporary', '2022-06-01', '2027-05-31'),
+        card('temporary', '2028-06-01'),
+      ]).explanation,
+    ).toMatch(
+      /^满足欧盟长期居民时间条件的最早递交日是 2028-06-01。也可能提前到 2027-06-03，要看到期的居留卡还能不能用来申请。/,
+    );
+  });
+
+  test('says it with what else is not', () => {
+    // 306 days, the most ten months can have.
+    expect(
+      reason(
+        [study, work],
+        [trip('2023-04-30', '2023-10-01'), trip('2025-01-31', '2025-07-04')],
+      ).explanation,
+    ).toContain(
+      '要看到期的居留卡还能不能用来申请（另外出境合计按 10 个月的较宽口径，PD-147）。',
+    );
+    // A month between two cards.
+    expect(
+      reason([
+        card('study', '2025-09-01', '2027-08-31'),
+        card('temporary', '2021-10-01', '2025-07-31'),
+        card('temporary', '2025-09-01', '2026-10-31'),
+      ]).explanation,
+    ).toContain(
+      '要看居留卡到期后的时间算不算（另外到期的居留卡还要能用来申请）。',
+    );
+    // A permit held while a claim for protection was decided.
+    expect(
+      reason([
+        card('protection-pending', '2021-06-01', '2023-08-31'),
+        card('study', '2023-09-01', '2027-08-31'),
+        card('temporary', '2023-09-01', '2026-10-31'),
+      ]).explanation,
+    ).toContain(
+      '前提是等候国际保护决定期间的许可也算，到期的居留卡还能用来申请（PD-145）；',
+    );
+  });
+
+  test('the months of absence stay the reason where they are', () => {
+    expect(
+      reason(
+        [card('temporary', '2018-01-01')],
+        [trip('2023-04-30', '2023-10-01'), trip('2025-01-31', '2025-07-04')],
+      ).explanation,
+    ).toContain('若出境合计按 10 个月的较宽口径，模拟日可能已经满足');
+  });
+});
+
 // Task 290: Lei 37/81 art. 15 n.º 1 takes permits under the asylum law as legal
 // residence; Lei 23/2007 art. 80 n.º 1 a asks for temporary residence.
 describe('the permit held while a claim for protection is decided', () => {

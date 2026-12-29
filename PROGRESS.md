@@ -3601,3 +3601,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4590 | 葡萄牙许可类型加一项"等候国际保护决定期间的许可"（`protection-pending`，autorização de residência provisória，Lei 27/2008 art. 27 n.º 1）：入籍按合法居留计入（Lei 37/81 art. 15 n.º 1，新旧法同），永久居留不算（Lei 23/2007 art. 80 n.º 1 a），欧盟长期居民一律当作等候时间、不进确定的日期（PD-726）。它不顶替别的许可，普通许可照常推算续期；记录里最后只有它的，当作续下去，并写明假设获得保护。申请受理以前和许可到期后的空档，入籍算不算原文没写，登记 PD-743。旧草稿填成"临时居留许可"的，含义和结果不变；没有选新类型的结果逐字不变 | `packages/engine/src/portugal{,-entry,-full-common,-full-residence}.ts`、`packages/engine/test/portugal-time.test.ts`、`apps/web/lib/portugal-{whatif,policy-rules}.ts`、`apps/web/i18n/countries/portugal-form.ts`、`apps/web/test/portugal{.test.tsx,-machine.test.ts}`、`docs/{pending-details,questionnaire-machine,SOURCES}.md` |
+| 4591 | 葡萄牙欧盟长期居民的说明改对原因：手里只有学习许可、另一张普通许可刚到期时，没定的是能不能凭到期的那张申请（学习许可不能用来申请，AIMA 只说到期后居留权还在）。原来没有离境也写"若出境合计按 10 个月的较宽口径"。与空档、离境或等候期许可一起出现时也写明。状态和日期不变 | `packages/engine/src/portugal.ts`、`packages/engine/test/portugal-time.test.ts`、`docs/pending-details.md` |
