@@ -1114,7 +1114,8 @@ test('task 216: the irishstatutebook.ie "Updated to" line is a rendered date', (
 });
 
 // Task 292: the US Code turned its citations into links, and the BOE moved the
-// start of some links, with every word in place.
+// start of some links, with every word in place. A word joined or split, by a
+// space or by any tag but a link's, is a change.
 test('task 292: the same words split at other tags are markup-only', () => {
   const note = (citation) =>
     page(`<p>Section 319(c) of such Act (${citation}(c)), as amended.</p>`);
@@ -1127,6 +1128,19 @@ test('task 292: the same words split at other tags are markup-only', () => {
     [linked, plain],
     [act('', 'artículo 116 de la Ley'), act('artículo 116 de la ', 'Ley')],
     [page('<p>Fee</p><p>CAD 970</p>'), page('<p>Fee CAD 970</p>')],
+    // The link used to cover only the number of 15 U.S.C. 77a.
+    [
+      note('<a href="/x">15 U.S.C. 77</a>a'),
+      note('<a href="/y">15 U.S.C. 77a</a>'),
+    ],
+    [
+      page('<p>入管法第26条による</p>'),
+      page('<p><a href="/x">入管法</a>第26条による</p>'),
+    ],
+    [
+      page('<a href="/x">Fee</a><a href="/y">970</a>'),
+      page('<a href="/x">Fee</a> <a href="/y">970</a>'),
+    ],
   ])
     expect(status(before, after)).toBe('markup-only');
   for (const [before, after] of [
@@ -1134,6 +1148,13 @@ test('task 292: the same words split at other tags are markup-only', () => {
     [plain, note('<a href="/x">8 U.S.C.</a>')],
     [act('', 'artículo 116 de la Ley'), act('artículo 117 de la ', 'Ley')],
     [page('<p>Fee</p><p>CAD 970</p>'), page('<p>CAD 970</p><p>Fee</p>')],
+    [page('<p>It may be paid</p>'), page('<p>It maybe paid</p>')],
+    [page('<p>CAD 1500</p>'), page('<p>CAD 15 00</p>')],
+    [page('<p>CAD 1500</p>'), page('<p>CAD 15<sup>00</sup></p>')],
+    [
+      page('<a href="/x">Fee</a><a href="/y">970</a>'),
+      page('<a href="/x">Fee970</a>'),
+    ],
   ])
     expect(status(before, after)).toBe('changed');
 });
@@ -1145,6 +1166,9 @@ test('task 292: a new year in a copyright notice is markup-only', () => {
     (year) => `Crown copyright © (${year})`,
     (year) => `© Crown copyright ${year}`,
     (year) => `${year} © Talent Corporation`,
+    (year) => `${year}© República Portuguesa`,
+    (year) => `©\ufe0f1996-${year} National Observatory`,
+    (year) => `© Copyright ${year}. Todos os direitos reservados`,
     (year) => `<span>©</span> Instituto, 1991-${year}. All rights reserved`,
     (year) =>
       `© King’s Printer, 2012<span>–</span><span class="hidden">to</span>${year % 100}`,
@@ -1159,6 +1183,10 @@ test('task 292: a new year in a copyright notice is markup-only', () => {
       '© 2027 Ministry. Last Update: 10/02/2027.',
     ],
     ['Fees for 2026', 'Fees for 2027'],
+    // Another sentence, or a figure that ends no range of years.
+    ['© Crown. Starts in 2026', '© Crown. Starts in 2027'],
+    ['Starts in 2026 © Crown', 'Starts in 2027 © Crown'],
+    ['© 2026 - 15 days to pay', '© 2026 - 20 days to pay'],
   ])
     expect(status(footer(before), footer(after))).toBe('changed');
   // A year in the text just before or after the notice is not its year.

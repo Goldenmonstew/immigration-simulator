@@ -457,21 +457,30 @@ const renderedElements = [
   },
 ];
 
-// The year of a copyright notice in text without spaces, one node a line:
-// "©2027", "©Crowncopyright2027", "©1996-2027", "2027©". The sign can stand in a
-// node of its own, and a range can be split over several.
-const copyrightYear =
-  /(?<=©\n?[^\d\n]{0,40})(?:19|20)\d{2}(?:\n?[-–]\n?(?:to\n?)?(?:19|20)?\d{2})?(?!\d)|(?:19|20)\d{2}(?=©)/g;
+// Letters and digits in a row are one word, any other sign a word of its own.
+const words = /[\p{L}\p{N}][\p{L}\p{M}\p{N}]*|\S/gu;
 
-// A page's text read straight through, with only the table cells kept apart:
-// the same words split at other tags, such as a citation turned into a link,
-// read the same.
-const runningText = (body) =>
-  JSON.parse(body)
-    .map((node) => node.replace(/\s+/g, ''))
+// The year of a copyright notice in text split into words, one node a line:
+// "© 2027", "© Crown copyright 2027", "© 1996 - 2027", "2027 © Crown". Only the
+// holder's name may stand between the sign and the year, not a full stop. The
+// sign can stand in a node of its own, and a range can be split over several.
+const copyrightYear =
+  /(?<=©[ \n](?:[\p{L}\p{M} ,'’(]{0,40} )?)(?:19|20)\d{2}(?:[ \n][-–](?:[ \n]to)?[ \n](?:(?:19|20)\d{2}|\d{2}(?!.)))?(?!\S)|^(?:19|20)\d{2}(?= ©)/gmu;
+
+// A link that starts or ends inside a word: "15 U.S.C. 77</a>a".
+const linkInsideWord =
+  /(?<=[\p{L}\p{N}])<\/?a\b(?:[^"'<>]|"[^"]*"|'[^']*')*>(?=[\p{L}\p{N}])/giu;
+
+// A page's text word by word, with only the table cells kept apart: the same
+// words split at other tags, such as a citation turned into a link, read the
+// same, but two words joined into one do not.
+const runningText = (html) =>
+  JSON.parse(normalizedBody(html.replace(linkInsideWord, '')))
+    .map((node) => node.match(words).join(' '))
     .join('\n')
     .replace(copyrightYear, '')
-    .replaceAll('\n', '');
+    .replace(/\s+/g, ' ')
+    .trim();
 
 export function normalizedHtml(html, url) {
   const host = url ? new URL(url).hostname : '';
@@ -541,7 +550,7 @@ export function normalizedHtml(html, url) {
     result += html.slice(at, start) + tag + inner;
     at = end;
   }
-  return runningText(normalizedBody(result + html.slice(at)));
+  return runningText(result + html.slice(at));
 }
 
 // Decode an HTML page with the encoding it declares for itself: a byte order
