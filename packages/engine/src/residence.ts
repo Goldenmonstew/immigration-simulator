@@ -627,13 +627,18 @@ export function currentResidence(
     const run = runAt(ancestryExpiry);
     if (!run.episodes.length) return undefined;
     // The residence is fixed at the expiry; the filing can wait for a
-    // declared return to the UK (UKA 10.2(d)).
-    const applied = checkLocation
-      ? nextKnownApplicationDate(timeline, notBefore)
-      : notBefore;
-    if (!applied) return undefined;
-    const result = asOf(run, ancestryExpiry, applied);
-    return result.completion <= ancestryExpiry ? result : undefined;
+    // declared return to the UK (UKA 10.2(d)), and up to a year for the fixed
+    // windows of CR 3.2, which end on the day of the year it is made on.
+    const filing = (from: IsoDate) =>
+      checkLocation ? nextKnownApplicationDate(timeline, from) : from;
+    let applied = filing(notBefore);
+    const last = applied && addYears(applied, 1);
+    while (applied && applied <= last!) {
+      const result = asOf(run, ancestryExpiry, applied);
+      if (result.completion <= ancestryExpiry) return result;
+      applied = fixed.length ? filing(addDays(applied, 1)) : undefined;
+    }
+    return undefined;
   }
   const run = runAt(application);
   if (!run.episodes.length) return undefined;

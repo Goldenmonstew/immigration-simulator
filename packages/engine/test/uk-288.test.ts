@@ -649,3 +649,58 @@ describe('what the principal still needs: the same on the result and on that day
     expectHolds(december, family);
   });
 });
+
+describe('a past UK Ancestry permission: later filing days (CR 1.1(d), CR 3.2)', () => {
+  // Five years by the expiry on 2022-08-31. Each 12 months ends on the
+  // application's own day of the year, as the permission is from before 2018.
+  const switched = (...absences: PersonTimeline['absences']) =>
+    person(
+      [
+        ep('UK_ANCESTRY', '2017-08-01', '2022-08-31'),
+        ep('SKILLED_WORKER', '2022-09-01', '2027-10-31', engineer),
+      ],
+      { absences },
+    );
+  // 90 and 120 whole days: 60 of the first and all of the second fall in the
+  // 12 months to 1 December.
+  const trips = [
+    { from: '2019-11-01', to: '2020-01-31' },
+    { from: '2020-06-01', to: '2020-09-30' },
+  ];
+
+  test('the first day on which no 12 months have too many days abroad', () => {
+    const timeline = switched(...trips);
+    const today = assess('2026-11-04', { timeline });
+    expect(today).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2026-12-01',
+      pathwayYears: 5,
+    });
+    const text = today.rule('CL-ANCESTRY-RESIDENCE-5Y')!.explanation;
+    expect(text).toContain('有一个 12 个月离境超过 180 天');
+    expect(text).toContain('最早 2026-12-01 申请');
+    expect(assess('2026-11-30', { timeline }).outcome).toBe(
+      'LIKELY_NOT_ELIGIBLE',
+    );
+    expect(assess('2026-12-01', { timeline })).toMatchObject({
+      outcome: 'LIKELY_ELIGIBLE',
+      pathwayYears: 5,
+    });
+    // From 31 August the two trips are too close together again.
+    const on = (date: string) =>
+      assess(date, { timeline }).rule('CL-ANCESTRY-RESIDENCE-5Y')!.status;
+    expect([on('2027-08-30'), on('2027-08-31')]).toEqual(['PASS', 'FAIL']);
+    expect(
+      assess('2026-11-04', { timeline, locale: 'en' }).rule(
+        'CL-ANCESTRY-RESIDENCE-5Y',
+      )!.explanation,
+    ).toContain('from 2026-12-01 at the earliest');
+  });
+
+  test('none, where every day of the year leaves one', () => {
+    const law = assess('2026-11-04', {
+      timeline: switched({ from: '2019-06-01', to: '2020-06-30' }),
+    });
+    expect(law.decidedBy).not.toContain('CL-ANCESTRY-RESIDENCE-5Y');
+  });
+});
