@@ -11388,13 +11388,17 @@ describe('task 259 notices', () => {
 });
 
 // 91 FR 86222 (SRC-868): the minimum investment goes by the day the petition
-// is received. The amounts from the 2032 adjustment are not published.
+// is received. The amounts from the 2032 adjustment are not published. Only
+// projects under the regional center program are infrastructure projects (8
+// U.S.C. 1153(b)(5)(D)(iv), SRC-302).
 describe('EB-5 minimum investment by petition receipt (task 291)', () => {
   const invested = (
     petitionFiledOn: string,
     project: 'standard' | 'tea' | 'infrastructure',
     capitalUsd?: number,
     petitionStatus: 'pending' | 'approved' = 'pending',
+    // Null leaves the question unanswered.
+    regionalCenter: boolean | null = project === 'infrastructure',
   ): UsFullRequest => ({
     ...eb5,
     simulationDate:
@@ -11402,7 +11406,12 @@ describe('EB-5 minimum investment by petition receipt (task 291)', () => {
     admission: { ...eb5.admission, petitionStatus, petitionFiledOn },
     employment: {
       ...eb5.employment,
-      investment: { ...eb5.employment!.investment, project, capitalUsd },
+      investment: {
+        ...eb5.employment!.investment,
+        project,
+        capitalUsd,
+        regionalCenter: regionalCenter ?? undefined,
+      },
     },
   });
   const amount = (request: UsFullRequest) =>
@@ -11458,6 +11467,91 @@ describe('EB-5 minimum investment by petition receipt (task 291)', () => {
       });
   });
 
+  test.each([
+    ['2026-12-31', 1050000, 800000],
+    ['2027-01-04', 1250000, 937500],
+  ])(
+    'an infrastructure project outside the regional center program needs the standard amount (received %s)',
+    (receivedOn, standard, reduced) => {
+      const at = (
+        capitalUsd: number | undefined,
+        regionalCenter: boolean | null,
+        project: 'tea' | 'infrastructure' = 'infrastructure',
+      ) =>
+        amount(
+          invested(receivedOn, project, capitalUsd, 'pending', regionalCenter),
+        );
+      for (const [capitalUsd, regionalCenter, status] of [
+        [reduced, true, 'MET'],
+        [reduced, false, 'NOT_MET'],
+        [standard - 1, false, 'NOT_MET'],
+        [standard, false, 'MET'],
+        [undefined, false, 'UNKNOWN'],
+        // Unanswered, it matters only between the two amounts.
+        [reduced - 1, null, 'NOT_MET'],
+        [reduced, null, 'UNKNOWN'],
+        [standard - 1, null, 'UNKNOWN'],
+        [standard, null, 'MET'],
+      ] as const)
+        expect(
+          at(capitalUsd, regionalCenter).status,
+          `${capitalUsd} ${regionalCenter}`,
+        ).toBe(status);
+      const reason = `Only infrastructure projects under the regional center program get the reduced amount, so one outside it needs the standard USD ${standard}. `;
+      const question = 'Confirm whether you invest through a regional center: ';
+      expect(at(reduced, false).explanation.startsWith(reason)).toBe(true);
+      expect(at(reduced, null).explanation.startsWith(question)).toBe(true);
+      expect(at(reduced, true).explanation.startsWith('Petitions ')).toBe(true);
+      // A targeted employment area does not depend on it.
+      for (const regionalCenter of [true, false, null])
+        expect(at(reduced, regionalCenter, 'tea')).toMatchObject({
+          status: 'MET',
+          explanation: at(reduced, true).explanation,
+        });
+      const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+        evaluateUnitedStatesFull({
+          ...invested(receivedOn, 'infrastructure', reduced, 'pending', false),
+          locale,
+        }),
+      );
+      expectSameFigures(zh, en);
+    },
+  );
+
+  test('an approved petition with less than its minimum asks to check the entries', () => {
+    const low = invested('2027-01-04', 'tea', 937499, 'approved');
+    const [zh, en] = (['zh-CN', 'en'] as const).map((locale) =>
+      evaluateUnitedStatesFull({ ...low, locale }),
+    );
+    for (const [result, start] of [
+      [
+        zh,
+        '所填投资金额低于请愿收件时的最低投资额，与获批认定不一致，请核对请愿收件日和投资金额。',
+      ],
+      [
+        en,
+        'Check the petition receipt date and the investment entered: the amount is below the minimum for that date, which does not match the approval. ',
+      ],
+    ] as const) {
+      const check = result.columns[0].pathways[0].checks.find(
+        ({ id }) => id === 'US-C31-INVESTMENT-AMOUNT',
+      )!;
+      expect(check.status).toBe('NOT_MET');
+      expect(check.explanation.startsWith(start)).toBe(true);
+    }
+    expectSameFigures(zh, en);
+    // The approval settled whether the project qualified.
+    expect(
+      amount(
+        invested('2027-01-04', 'infrastructure', 937500, 'approved', false),
+      ),
+    ).toMatchObject({
+      status: 'MET',
+      explanation:
+        'The approved investor petition establishes the original capital requirement.',
+    });
+  });
+
   test('the explanation says which receipt dates each amount covers', () => {
     const both = (request: UsFullRequest) =>
       (['zh-CN', 'en'] as const).map((locale) =>
@@ -11469,8 +11563,8 @@ describe('EB-5 minimum investment by petition receipt (task 291)', () => {
       )!;
     const published = both(invested('2026-12-31', 'tea', 800000));
     expect(published.map((result) => text(result).explanation)).toEqual([
-      '2027-01-01 起收件的请愿，标准项目至少投资 USD 1250000，合资格的目标就业区（TEA）或基建项目至少 USD 937500；2022-03-15 至 2026-12-31 收件的，分别至少 USD 1050000 和 USD 800000。',
-      'Petitions received from 2027-01-01 need at least USD 1250000 for standard projects or USD 937500 for eligible targeted employment area (TEA) or infrastructure projects; those received from 2022-03-15 to 2026-12-31 need at least USD 1050000 or USD 800000 respectively.',
+      '2027-01-01 至 2031-12-31 收件的请愿，标准项目至少投资 USD 1250000，合资格的目标就业区（TEA）项目或区域中心计划下的基建项目至少 USD 937500；2022-03-15 至 2026-12-31 收件的，分别至少 USD 1050000 和 USD 800000。',
+      'Petitions received from 2027-01-01 to 2031-12-31 need at least USD 1250000 for standard projects, or USD 937500 for eligible targeted employment area (TEA) projects and infrastructure projects under the regional center program; those received from 2022-03-15 to 2026-12-31 need at least USD 1050000 or USD 800000 respectively.',
     ]);
     expect(
       text(published[0]).sources.map(({ srcId, locator }) => [srcId, locator]),
@@ -11480,8 +11574,8 @@ describe('EB-5 minimum investment by petition receipt (task 291)', () => {
     ]);
     const open = both(invested('2032-01-01', 'tea', 937500));
     expect(open.map((result) => text(result).explanation)).toEqual([
-      '投资额从 2032-01-01 起再次调整，下一次调整的数额还没公布，所以待确认。2027-01-01 至 2031-12-31 收件的请愿，标准项目至少投资 USD 1250000，合资格的目标就业区（TEA）或基建项目至少 USD 937500。',
-      'The investment amounts change again on 2032-01-01 and the new ones have not been published, so the minimum is still to be confirmed. Petitions received from 2027-01-01 to 2031-12-31 need at least USD 1250000 for standard projects or USD 937500 for eligible targeted employment area (TEA) or infrastructure projects.',
+      '投资额从 2032-01-01 起再次调整，下一次调整的数额还没公布，所以待确认。2027-01-01 至 2031-12-31 收件的请愿，标准项目至少投资 USD 1250000，合资格的目标就业区（TEA）项目或区域中心计划下的基建项目至少 USD 937500。',
+      'The investment amounts change again on 2032-01-01 and the new ones have not been published, so the minimum is still to be confirmed. Petitions received from 2027-01-01 to 2031-12-31 need at least USD 1250000 for standard projects, or USD 937500 for eligible targeted employment area (TEA) projects and infrastructure projects under the regional center program.',
     ]);
     expectSameFigures(published[0], published[1]);
     expectSameFigures(open[0], open[1]);

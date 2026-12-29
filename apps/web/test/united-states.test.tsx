@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
+  addDays,
   evaluateUnitedStatesFull,
   type CountryPathway,
   type PilotStatus,
@@ -4808,8 +4809,8 @@ test.each([
   [
     '2027-01-01',
     'NOT_MET',
-    '2027-01-01 起收件的请愿，标准项目至少投资 USD 1,250,000，合资格的目标就业区（TEA）或基建项目至少 USD 937,500；2022-03-15 至 2026-12-31 收件的，分别至少 USD 1,050,000 和 USD 800,000。',
-    'Petitions received from 2027-01-01 need at least USD 1,250,000 for standard projects or USD 937,500 for eligible targeted employment area (TEA) or infrastructure projects; those received from 2022-03-15 to 2026-12-31 need at least USD 1,050,000 or USD 800,000 respectively.',
+    '2027-01-01 至 2031-12-31 收件的请愿，标准项目至少投资 USD 1,250,000，合资格的目标就业区（TEA）项目或区域中心计划下的基建项目至少 USD 937,500；2022-03-15 至 2026-12-31 收件的，分别至少 USD 1,050,000 和 USD 800,000。',
+    'Petitions received from 2027-01-01 to 2031-12-31 need at least USD 1,250,000 for standard projects, or USD 937,500 for eligible targeted employment area (TEA) projects and infrastructure projects under the regional center program; those received from 2022-03-15 to 2026-12-31 need at least USD 1,050,000 or USD 800,000 respectively.',
   ],
   [
     '2032-01-01',
@@ -4859,7 +4860,7 @@ test.each([
 );
 
 test('the policy page dates the EB-5 investment amounts and says what they replace (task 291)', () => {
-  const { amounts } = unitedStatesFull2026_11.values.eb5.value;
+  const { amounts, nextAdjustment } = unitedStatesFull2026_11.values.eb5.value;
   const [earlier, latest] = amounts;
   const [change, ...others] = us.policy.changelog.filter(
     (item) => item.date === latest.from,
@@ -4877,7 +4878,13 @@ test('the policy page dates the EB-5 investment amounts and says what they repla
         .map((amount) => `USD ${amount.toLocaleString('en')}`),
     );
     // Petitions received before the previous amounts fall under older rules.
-    expect(text!.match(/\d{4}-\d{2}-\d{2}/g)).toEqual([earlier.from]);
+    expect(text!.match(/\d{4}-\d{2}-\d{2}/g)).toEqual([
+      addDays(nextAdjustment, -1),
+      earlier.from,
+    ]);
+    expect(text).toMatch(
+      /区域中心计划下的基建项目|infrastructure projects under the regional center program/,
+    );
     expect(text).not.toMatch(/[{}]/);
   }
   for (const locale of ['zh-CN', 'en'] as const) {

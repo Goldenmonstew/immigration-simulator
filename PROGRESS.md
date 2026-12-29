@@ -3604,6 +3604,7 @@
 | 4601 | EB-5 投资本金（`US-C31-INVESTMENT-AMOUNT`）按请愿收件日取档：2027-01-01 起收件的按标准 USD 1,250,000、目标就业区与基建 USD 937,500 判断（SRC-868 p3），不再待确认；2022-03-15 至 2026-12-31 收件的不变；2032-01-01 起收件的仍待确认，说明写下一次调整的数额还没公布。说明写出两档各适用于哪天收件的请愿，出处加 SRC-868 与 USCIS EB-5 页。参数 `eb5` 的数额改成按日期分段的 `amounts`，`firstAdjustment` 换成 `nextAdjustment`。PD-264 与每月核对一行按已公布改写 | `packages/policy-data/src/parameters/united-states-2026-11.ts`、`packages/engine/src/united-states-full/immigration.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/lib/source-pages.ts`、`apps/web/test/united-states.test.tsx`、`docs/{pending-details,versioning}.md` |
 | 4602 | 美国政策变更日志加一条：2027-01-01 EB-5 最低投资额上调，写明新旧两档数额、按请愿收件日适用、以后每 5 年调整一次（SRC-868） | `apps/web/lib/united-states-policy.ts`、`apps/web/i18n/countries/united-states.ts`、`apps/web/test/united-states.test.tsx` |
 | 4603 | 291 与 292 前两条合并后重算基线（只变美国、加拿大的来源链接），写任务报告 | `apps/web/test/__snapshots__/source-page-links.test.ts.snap`、`docs/tasks/reports/291-amounts-2027.md` |
+| 4604 | EB-5 投资额审核后改三处：① 不经区域中心的基建项目不再适用较低的投资额，按标准额核对，说明写清原因（8 U.S.C. §1153(b)(5)(D)(iv)，SRC-302；2026 年那一档同样改）；没填是否经区域中心、金额在两档之间的待确认；已获批的沿用；目标就业区不受影响。② 说明与变更日志写明新数额用到 2031-12-31（SRC-868 p3）。③ 已获批、但所填金额低于收件时门槛的，说明改为与获批认定不一致、请核对收件日和金额。PD-264 同步 | `packages/engine/src/united-states-full/immigration.ts`、`packages/engine/test/united-states-full.test.ts`、`apps/web/lib/united-states-policy.ts`、`apps/web/i18n/countries/united-states.ts`、`apps/web/test/united-states.test.tsx`、`docs/{SOURCES,pending-details}.md` |
 ## 2026-12-29 任务 292
 
 | # | 改动描述 | 涉及文件 |
