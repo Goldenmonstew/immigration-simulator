@@ -1651,6 +1651,20 @@ const branches: PtFullRequest[] = [
       protectionApplicationDate: '2019-03-01',
     },
   },
+  // The permit held while a claim for protection is decided (task 290), under
+  // the current nationality law and, for an application pending when it came
+  // into force, under both.
+  ...[undefined, '2026-03-01'].map((pendingApplication): PtFullRequest => ({
+    simulationDate: '2026-12-29',
+    route: 'stateless',
+    permits: [
+      { kind: 'protection-pending', from: '2022-01-10', to: '2024-05-31' },
+      { kind: 'temporary', from: '2024-06-01' },
+    ],
+    trips: [{ departed: '2023-01-10', returned: '2023-02-10' }],
+    residenceApplied: '2023-12-01',
+    pendingApplication,
+  })),
   // Time abroad between the fewest and the most days of 10 months.
   {
     simulationDate: '2026-12-18',
@@ -1778,6 +1792,31 @@ test('fees, approval obligations, alternatives and procedural notes are labelled
     expect(html).toContain(`· ${t(`country.check.${kind}`)}`);
 });
 
+// Task 290: beside another card the permit held while a claim for protection is
+// decided is not the one to renew; alone it is.
+test('the comparison renews the card that the projection renews', () => {
+  const waiting = (from: string, to: string) => ({
+    kind: 'protection-pending' as const,
+    from,
+    to,
+  });
+  const card = {
+    kind: 'temporary' as const,
+    from: '2023-01-01',
+    to: '2028-12-31',
+  };
+  const last = waiting('2026-06-01', '2026-11-30');
+  const renewed = (permits: PortugalDraft['permits']) => {
+    const draft = { ...permanentDraft(), permits };
+    const { renewedCards } = pt.run(draft, 'zh-CN');
+    const knobs = { ...pt.whatif.initial(draft), simulationDate: '2029-06-01' };
+    return pt.whatif.apply(draft, knobs, renewedCards).permits;
+  };
+  expect(renewed([card, last])).toEqual([{ ...card, to: undefined }, last]);
+  const alone = waiting('2024-03-01', '2027-02-28');
+  expect(renewed([alone])).toEqual([{ ...alone, to: undefined }]);
+});
+
 test('the policy page lists exactly the sources and pending details the engine cites', () => {
   const rules = new Map(
     pt.policy.rules['pt.current-law'].map((rule) => [rule.id, rule]),
@@ -1848,6 +1887,8 @@ test('the policy page lists exactly the sources and pending details the engine c
         n === 545 ||
         n === 546 ||
         n === 688 ||
+        n === 690 ||
+        n === 691 ||
         n === 730 ||
         n === 820 ||
         n === 844 ||

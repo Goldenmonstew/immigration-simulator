@@ -49,15 +49,18 @@ import type { IsoDate, Locale } from './types';
  * temporary: ordinary temporary residence (work, family and others);
  * golden-visa: residence for investment (ARI); study: study, unpaid
  * traineeship or volunteering; visa: a residence visa before the first
- * permit; permanent: permanent residence (art. 76); ari-permanent:
- * permanent residence for investment, from a golden visa (DR 84/2007 art.
- * 65-K); eu-long-term: EU long-term resident status (art. 125–131).
+ * permit; protection-pending: the provisional permit held while a claim for
+ * international protection is decided (Lei 27/2008 art. 27 n.º 1);
+ * permanent: permanent residence (art. 76); ari-permanent: permanent
+ * residence for investment, from a golden visa (DR 84/2007 art. 65-K);
+ * eu-long-term: EU long-term resident status (art. 125–131).
  */
 export const PT_PERMIT_KINDS = [
   'temporary',
   'golden-visa',
   'study',
   'visa',
+  'protection-pending',
   'permanent',
   'ari-permanent',
   'eu-long-term',
@@ -193,7 +196,7 @@ type Verdict = 'yes' | 'maybe' | 'no';
 /** Why time after a card or visa ended may count: see `accepted` below. */
 type Ground = 'months' | 'extended' | 'renewal' | 'visa';
 
-// Kinds of residence title each count rests on.
+// Kinds of residence title each count rests on: those of the foreigners law.
 const TITLES: PtPermitKind[] = [
   'temporary',
   'golden-visa',
@@ -209,6 +212,15 @@ const FULL: PtPermitKind[] = [
   'permanent',
   'ari-permanent',
   'eu-long-term',
+];
+
+/**
+ * The permit held while a claim for international protection is decided: the
+ * current text, and the one before it for claims made by 2026-09-11.
+ */
+const provisionalPermit: SourceRef[] = [
+  { srcId: 'SRC-691', locator: 'Lei 27/2008 art. 27 n.º 1 (p32)' },
+  { srcId: 'SRC-690', locator: 'Lei 27/2008 art. 27 n.º 1 (p21)' },
 ];
 
 const later = (a: IsoDate, b: IsoDate) => (a > b ? a : b);
@@ -229,25 +241,51 @@ export const ptResidenceRightEnds = (to: IsoDate) =>
     ? v.residenceRightExtendedUntil.value
     : addMonths(to, v.residenceRightMonths.value);
 
+/**
+ * Whether it is a residence title of the foreigners law, which replaces the one
+ * before it: a visa is not, nor is the permit held while a claim for protection
+ * is decided.
+ */
+export const ptIsTitle = ({ kind }: PtPermit) => TITLES.includes(kind);
+
 type PermitsOnDate = Pick<
   PtRequest,
   'permits' | 'simulationDate' | 'goldenVisaBar'
 >;
 
 /**
+ * Which rows can be the card to renew: a residence title or, with none of those
+ * running or to come on that date, the permit held while a claim for protection
+ * is decided.
+ */
+export const ptRenewalCard = ({
+  permits,
+  simulationDate,
+}: Pick<PtRequest, 'permits' | 'simulationDate'>) => {
+  const titled = permits.some(
+    (p) => ptIsTitle(p) && (!p.to || p.to >= simulationDate),
+  );
+  return (permit: PtPermit) =>
+    ptIsTitle(permit) || (permit.kind === 'protection-pending' && !titled);
+};
+
+/**
  * Temporary permits are renewable (SRC-123 art. 75 n.º 1, p65), golden visas
  * (art. 90-A n.º 2, p72) and student permits (arts. 91 n.º 2, 92 n.º 2, p73,
  * p76) included. A residence visa is not: it lasts four months and is extended
  * by 90 days at most (art. 58 n.º 2, p57; art. 72 n.º 1 c, p64). Permits
- * without a time limit need no renewal.
+ * without a time limit need no renewal. The permit held while a claim for
+ * protection is decided is renewed until the decision (SRC-691 art. 27 n.º 1,
+ * p32).
  */
-const renewable =
-  ({ goldenVisaBar }: PermitsOnDate) =>
-  ({ kind }: PtPermit) =>
-    kind === 'visa'
-      ? undefined
-      : TEMPORARY.includes(kind) &&
-        !(goldenVisaBar?.lost && kind === 'golden-visa');
+const renewable = (req: PermitsOnDate) => {
+  const isCard = ptRenewalCard(req);
+  return (permit: PtPermit) =>
+    isCard(permit)
+      ? [...TEMPORARY, 'protection-pending'].includes(permit.kind) &&
+        !(req.goldenVisaBar?.lost && permit.kind === 'golden-visa')
+      : undefined;
+};
 
 /**
  * The end of a card. One that no projection reaches, such as 9999-12-31
@@ -312,7 +350,7 @@ export const ptNextTitle = (
   card: PtPermit,
 ): IsoDate | undefined =>
   permits
-    .filter((p) => p.kind !== 'visa' && p.from > card.from)
+    .filter((p) => ptIsTitle(p) && p.from > card.from)
     .map((p) => p.from)
     .sort()[0];
 
@@ -342,9 +380,17 @@ export function evaluatePortugal(
     ...Object.values(v.nationalityIntervalYears.value),
   );
   const first = pending && pending < sim ? pending : sim;
-  // Time on a residence visa is not relied on (PD-140).
-  const counted = permits.filter((p) => p.kind !== 'visa');
-  const end = horizonEnd(sim, firstStart(counted, sim));
+  // Time on a residence visa is not relied on (PD-140). A permit held while a
+  // claim for protection is decided brings only nationality nearer, so a title
+  // still to come sets how far to look.
+  const end = horizonEnd(
+    sim,
+    firstStart(permits.filter(ptIsTitle), sim) ??
+      firstStart(
+        permits.filter((p) => p.kind !== 'visa'),
+        sim,
+      ),
+  );
   // Days outside these are not looked at.
   const firstDay = toDay(addYears(first, -longest)) - 1;
   const finalDay = toDay(end);
@@ -359,7 +405,8 @@ export function evaluatePortugal(
    * The last day a permit counts: permanent residence and EU long-term
    * resident status have no time limit whatever the card says (art. 76
    * n.º 1–2, art. 129 n.º 9, art. 131 n.º 6); one without an end date lasts until its
-   * renewal (the next one of the same kind) starts.
+   * renewal (the next one of the same kind) starts. The permit held while a
+   * claim for protection is decided ends with the next title as well.
    */
   const lastDay = (permit: PtPermit) => {
     if (
@@ -369,7 +416,12 @@ export function evaluatePortugal(
     )
       return end;
     const next = permits
-      .filter((p) => p.kind === permit.kind && p.from > permit.from)
+      .filter(
+        (p) =>
+          (p.kind === permit.kind ||
+            (permit.kind === 'protection-pending' && ptIsTitle(p))) &&
+          p.from > permit.from,
+      )
       .map((p) => p.from)
       .sort()[0];
     return permit.to ?? (next ? addDays(next, -1) : end);
@@ -381,6 +433,13 @@ export function evaluatePortugal(
         .map((p) => ({ from: toDay(p.from), to: toDay(lastDay(p)) })),
     );
   const titled = holding(TITLES);
+  // The wait for a decision on international protection has a permit of its
+  // own, under the asylum law: legal residence for nationality, but not
+  // temporary residence, and open for the EU status (PD-726).
+  const awaiting = holding(['protection-pending']);
+  const awaited = awaiting.stretches.length > 0;
+  /** Nothing is entered to follow it: the decision is still to come. */
+  const stillAwaiting = !!awaiting.except(titled).at(finalDay);
   // The right of residence goes on for a time after a temporary card expires
   // (SRC-126, SRC-546), or for as long as its renewal is being processed
   // (SRC-845); how that time counts is uncertain (PD-145, PD-433). It keeps
@@ -417,12 +476,11 @@ export function evaluatePortugal(
   const studyGrace = daysOf(lapses.filter((x) => x.study)).except(titled);
   const lapsed = grace.or(studyGrace);
   /** The grounds on which time after a card ended counts from `a` to `b`. */
-  const groundsIn = (a: number, b: number) => [
+  const groundsIn = (a: number, b: number, days = lapsed) => [
     ...new Set(
       lapses
         .filter(
-          ({ from, to }) =>
-            lapsed.count(Math.max(a, from), Math.min(b, to)) > 0,
+          ({ from, to }) => days.count(Math.max(a, from), Math.min(b, to)) > 0,
         )
         .map(({ ground }) => ground),
     ),
@@ -709,7 +767,7 @@ export function evaluatePortugal(
       interval: number,
       extra = new DaySet([]),
     ) => {
-      const sure = count(titled.or(extra));
+      const sure = count(titled.or(awaiting, extra));
       // Residence visas are listed in art. 15 n.º 1, but the count now
       // starts with the residence title (PD-140); the time after a visa or a
       // card ended is uncertain too (PD-140, PD-145).
@@ -767,7 +825,7 @@ export function evaluatePortugal(
           return {
             grounds: needed
               ? [
-                  ...groundsIn(from, d),
+                  ...groundsIn(from, d, lapsed.except(awaiting)),
                   ...(visaEnded.count(from, d) > 0 ? ['visa' as const] : []),
                 ]
               : [],
@@ -886,6 +944,16 @@ export function evaluatePortugal(
             ` In the counted period you have ${plural(span.count, 'trip')} abroad, ${plural(span.absent, 'day')} in all; the nationality law does not say how absences count, so the registry’s finding decides (PD-144).`,
           )
         : '';
+    const awaitingNote = awaited
+      ? [
+          L(
+            '等候国际保护决定期间的许可（autorização de residência provisória）由庇护法规定（Lei 27/2008 art. 27 n.º 1），法条把庇护法的许可也列为合法居留（art. 15 n.º 1），所以计入。申请受理以前只有准许停留的声明，许可到期后到下一张生效以前也可能有空档，这两段时间算不算没有写明，没有计入（PD-743）。',
+            'The permit held while a claim for international protection is decided (autorização de residência provisória) is one the asylum law provides for (Lei 27/2008 art. 27 n.º 1), and the text lists permits under the asylum law as legal residence too (art. 15 n.º 1), so it counts. Before a claim is accepted there is only a declaration that you may stay, and there can be a gap between that permit and the next; the text does not say whether that time counts, so it is left out (PD-743).',
+          ),
+        ]
+      : [];
+    const awaitingSources = awaited ? provisionalPermit : [];
+    const awaitingPending = awaited ? ['PD-743'] : [];
     const years = v.nationalityYears.value[req.route];
     const interval = v.nationalityIntervalYears.value[req.route];
     const current = assess(years, interval);
@@ -985,6 +1053,7 @@ export function evaluatePortugal(
       ...v.nationalityIntervalYears.sources,
       { srcId: 'SRC-120', locator: 'art. 15 n.º 1–2 (p5, p14)' },
       { srcId: 'SRC-122', locator: 'fundamentação D.5' },
+      ...awaitingSources,
     ];
     const newCheck = {
       text: L(
@@ -1024,11 +1093,22 @@ export function evaluatePortugal(
         `Unbroken residence is counted by the calendar: the start day does not count, and you can apply from the day after the same date ${years} years on (Código Civil art. 279, PD-142). With gaps, the days of each period (without its start day) within ${interval} years are added up, taking the ${interval} years as those ending on the application date (PD-141).`,
       ),
     ];
-    const newAssumptions = [...counting, residenceProjection];
+    const newAssumptions = [
+      ...counting,
+      ...awaitingNote,
+      residenceProjection +
+        (stillAwaiting
+          ? L(
+              '等候国际保护决定期间的许可只续到最终决定为止（Lei 27/2008 art. 27 n.º 1），这样推算假设获得保护，之后接着持有居留许可。',
+              ' The permit held while a claim for international protection is decided is renewed only until the final decision (Lei 27/2008 art. 27 n.º 1); this assumes that protection is granted and residence permits follow.',
+            )
+          : ''),
+    ];
     const newPending = [
       'PD-140',
       'PD-141',
       'PD-142',
+      ...awaitingPending,
       ...(absence ? ['PD-144'] : []),
       ...(possible && (!earliest || possible < earliest) ? ['PD-145'] : []),
       ...(grounds.includes('renewal') ? ['PD-433'] : []),
@@ -1112,7 +1192,8 @@ export function evaluatePortugal(
           },
           ...(met === false ? [newCheck] : []),
         ],
-        assumptions: met === false ? newAssumptions : counting,
+        assumptions:
+          met === false ? newAssumptions : [...counting, ...awaitingNote],
         pendingDetails:
           met === false
             ? newPending
@@ -1120,6 +1201,7 @@ export function evaluatePortugal(
                 'PD-140',
                 'PD-141',
                 'PD-142',
+                ...awaitingPending,
                 ...(filed.absence ? ['PD-144'] : []),
                 ...(filed.verdict === 'maybe' ? ['PD-145'] : []),
                 ...(filed.grounds.includes('renewal') ? ['PD-433'] : []),
@@ -1226,6 +1308,7 @@ export function evaluatePortugal(
               ...v.oldNationalityYears.sources,
               ...v.oldIntervalYears.sources,
               { srcId: 'SRC-121', locator: 'art. 15 n.º 1 (p12)' },
+              ...awaitingSources,
               ...v.lawInForce.sources,
               ...lapseSources(old.grounds),
             ],
@@ -1237,10 +1320,12 @@ export function evaluatePortugal(
             `旧法从申请首张临时居留许可之日起算（以获批为前提）；填了申请日期的，从该日到许可生效前一天计入。起算日当天不计（Código Civil art. 279，PD-142）；有空档时把 ${oldInterval} 年内各段的天数相加（PD-141）。`,
             `The earlier text counts from the application for the first temporary residence permit, once granted; if you entered that date, the time from it to the day before the permit started counts. The start day does not count (Código Civil art. 279, PD-142); with gaps, the days of each period within ${oldInterval} years are added up (PD-141).`,
           ),
-          ...(showNew ? newAssumptions : []),
+          ...(showNew ? newAssumptions : awaitingNote),
         ],
         pendingDetails: [
-          ...(showNew ? newPending : ['PD-140', 'PD-141', 'PD-142']),
+          ...(showNew
+            ? newPending
+            : ['PD-140', 'PD-141', 'PD-142', ...awaitingPending]),
           ...(law === 'unclear' ? ['PD-143'] : []),
           ...(old.absence ? ['PD-144'] : []),
           ...(old.verdict === 'maybe' ? ['PD-145'] : []),
@@ -1466,6 +1551,12 @@ export function evaluatePortugal(
           ? L(
               '记录中已有欧盟长期居民身份（另一种没有期限的身份，见下一项）；国内永久居留仍按 art. 80 另算。',
               'Your record already has EU long-term resident status (another status without a time limit, see below); national permanent residence is still worked out under art. 80.',
+            )
+          : '',
+        earliest !== sim && awaiting.except(temporary).stretches.length
+          ? L(
+              '等候国际保护决定期间的许可（autorização de residência provisória）不是临时居留许可（autorização de residência temporária），没有计入（art. 74 n.º 1、art. 80 n.º 1 a）。',
+              'The permit held while a claim for international protection is decided (autorização de residência provisória) is not a temporary residence permit (autorização de residência temporária), so it is not counted (art. 74 n.º 1, art. 80 n.º 1 a).',
             )
           : '',
       );
@@ -1742,7 +1833,7 @@ export function evaluatePortugal(
           : [],
       )
         .except(holding(TITLES, certain))
-        .or(holding(FULL).except(full));
+        .or(holding(FULL).or(awaiting).except(full));
       const sureFrom = halfCredit(full, study);
       // The time after a temporary card expires is uncertain (PD-145); after
       // a study card it counts at half, as the card did.
@@ -1774,8 +1865,9 @@ export function evaluatePortugal(
         // A study permit holder cannot apply (art. 125 n.º 2 a).
         const holds = full.at(d);
         const sureStart = holds && sureFrom(to, need);
+        // Nor can one whose claim for protection is still being decided.
         const maybeStart =
-          holds || graceToApply.at(d) || waiting.at(d)
+          holds || graceToApply.at(d) || (protection && waiting.at(d))
             ? maybeFrom(to, need)
             : undefined;
         const over = (start?: number) =>
@@ -1829,18 +1921,33 @@ export function evaluatePortugal(
           ? groundsIn(open.maybe.start, possibleDay)
           : [];
       // Or the wait for protection, with what else that day takes.
-      const wait = (() => {
-        const start = open?.maybe?.start;
-        if (
-          !protection ||
-          !possibleDay ||
-          !start ||
-          !waiting.count(start, possibleDay)
-        )
-          return undefined;
-        const pds = lapsed.except(waiting).count(start, possibleDay)
+      const openFrom = open?.maybe?.start;
+      const waits =
+        possibleDay && openFrom && waiting.count(openFrom, possibleDay)
+          ? { from: openFrom, to: possibleDay }
+          : undefined;
+      const alsoOpen = (() => {
+        if (!waits) return '';
+        const pds = lapsed.except(waiting).count(waits.from, waits.to)
           ? [...new Set(grounds.map((ground) => accepted[ground].pending))]
           : [];
+        return (
+          (pds.length
+            ? L(
+                `，居留卡到期后的时间也算（${pds.join('、')}）`,
+                `, and time after a card ended does too (${pds.join(', ')})`,
+              )
+            : '') +
+          (judge(open?.maybe) === 'maybe'
+            ? L(
+                `，出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径算（PD-147）`,
+                `, and the ${v.longTermTotalAbsenceMonths.value} months of absence are read generously (PD-147)`,
+              )
+            : '')
+        );
+      })();
+      const wait = (() => {
+        if (!protection || !waits) return undefined;
         const bestAnswer: Partial<PtRequest> = grantedOn
           ? {
               permits: [...req.permits, { kind: 'temporary', from: grantedOn }],
@@ -1857,19 +1964,7 @@ export function evaluatePortugal(
             return best.earliestDate ?? best.sureDate;
           },
           asksRenewal: asked.length > 0,
-          also:
-            (pds.length
-              ? L(
-                  `，居留卡到期后的时间也算（${pds.join('、')}）`,
-                  `, and time after a card ended does too (${pds.join(', ')})`,
-                )
-              : '') +
-            (judge(open?.maybe) === 'maybe'
-              ? L(
-                  `，出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径算（PD-147）`,
-                  `, and the ${v.longTermTotalAbsenceMonths.value} months of absence are read generously (PD-147)`,
-                )
-              : ''),
+          also: alsoOpen,
         };
       })();
       // What the sure date waits for once the permits are there. Told of
@@ -1907,42 +2002,80 @@ export function evaluatePortugal(
             : L(
                 `按现有记录，${HORIZON_YEARS} 年内达不到欧盟长期居民的时间条件。`,
                 `With your record you will not meet the time requirements for EU long-term resident status within ${HORIZON_YEARS} years.`,
-              );
-      const resident =
-        open && grounds.length
-          ? lapseSummary(
+              ) +
+              (stillAwaiting && !protection
+                ? L(
+                    '记录里最后只有等候国际保护决定期间的许可；获得保护以后，从提出保护申请那天算起（art. 126 n.º 1 a）。',
+                    ' The last permit in your record is the one held while a claim for international protection is decided; once protection is granted, the years count from the day of that claim (art. 126 n.º 1 a).',
+                  )
+                : '');
+      // Without protection as the ground, only the permit held while a claim
+      // for it was decided is open that way.
+      const ifItCounts = L(
+        `，前提是等候国际保护决定期间的许可也算${alsoOpen}；法律没有写这种许可算不算（PD-726）。`,
+        `, if the permit held while a claim for international protection was decided counts${alsoOpen}; the law does not say whether that permit counts (PD-726).`,
+      );
+      const awaitingSummary =
+        possible === sim
+          ? sentences(
               L(
-                '满足欧盟长期居民的时间条件',
-                'meet the time requirements for EU long-term resident status',
+                `模拟日可能已经满足欧盟长期居民的时间条件${ifItCounts}`,
+                `You may already meet the time requirements for EU long-term resident status on the simulation date${ifItCounts}`,
               ),
-              {
-                grounds,
-                also:
-                  judge(open.maybe) === 'maybe'
-                    ? [
-                        L(
-                          `出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，PD-147`,
-                          `reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, PD-147`,
-                        ),
-                      ]
-                    : [],
-                counts: L(
-                  '欧盟长期居民要求的连续合法居留',
-                  'the continuous legal residence EU long-term resident status requires',
-                ),
-              },
-              sureDate,
-              earliest,
-              possible,
+              earliest
+                ? L(
+                    `不算的话，最早是 ${earliest}。`,
+                    `If it does not count, the earliest date is ${earliest}.`,
+                  )
+                : L(
+                    '不算的话，现在还不满足。',
+                    'If it does not count, you do not qualify yet.',
+                  ),
             )
-          : sureDate +
-            maybeNote(
-              earliest,
-              possible,
-              `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径`,
-              `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously`,
-              ['PD-147'],
+          : sentences(
+              earliest ? sureDate : '',
+              L(
+                `${earliest ? '也可能提前到' : '最早可能是'} ${possible}${ifItCounts}`,
+                `It could be as early as ${possible}${ifItCounts}`,
+              ),
             );
+      const resident =
+        waits && !protection
+          ? awaitingSummary
+          : open && grounds.length
+            ? lapseSummary(
+                L(
+                  '满足欧盟长期居民的时间条件',
+                  'meet the time requirements for EU long-term resident status',
+                ),
+                {
+                  grounds,
+                  also:
+                    judge(open.maybe) === 'maybe'
+                      ? [
+                          L(
+                            `出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径，PD-147`,
+                            `reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously, PD-147`,
+                          ),
+                        ]
+                      : [],
+                  counts: L(
+                    '欧盟长期居民要求的连续合法居留',
+                    'the continuous legal residence EU long-term resident status requires',
+                  ),
+                },
+                sureDate,
+                earliest,
+                possible,
+              )
+            : sureDate +
+              maybeNote(
+                earliest,
+                possible,
+                `若出境合计按 ${v.longTermTotalAbsenceMonths.value} 个月的较宽口径`,
+                `Reading the ${v.longTermTotalAbsenceMonths.value} months of absence generously`,
+                ['PD-147'],
+              );
       const planned = breach
         ? L(
             `按已录入的出境，${breach} 离开葡萄牙满 ${single} 个月，之后递交的，这次出境会打断连续居留（art. 126 n.º 4）。`,
@@ -1979,6 +2112,12 @@ export function evaluatePortugal(
                 url: 'https://aima.gov.pt/pt/viver/aquisicao-do-estatuto-de-residente-de-longa-duracao-erld-art-125-o',
               },
               ...lapseSources(grounds),
+              ...(waits && !protection
+                ? [
+                    { srcId: 'SRC-123', locator: 'art. 3 n.º 1 v) (p29)' },
+                    ...provisionalPermit,
+                  ]
+                : []),
             ],
           },
           {
@@ -2059,7 +2198,7 @@ export function evaluatePortugal(
           'PD-145',
           'PD-147',
           ...(grounds.includes('renewal') ? ['PD-433'] : []),
-          ...(wait ? ['PD-726'] : []),
+          ...(waits ? ['PD-726'] : []),
         ],
       });
     }

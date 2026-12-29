@@ -3595,3 +3595,9 @@
 | 4559 | 重算基线：护工收入一条的说明补上自雇的算法，三个用例只有文字变化 | `packages/engine/test/__snapshots__/bilingual.test.ts.snap`、`docs/review/adviser-packet.md` |
 | 4560 | 护工收入一题写清无薪或减薪怎么折算（SW 23A.7，SRC-814 p19，SRC-815 §5.10）。原来只写"按 SW 23A.7 调整计算期间"，过去 12 个月有两个月无薪产假、挣了 £24,000 的人会答"否"，结论由 5 年变成 10 年。现在题面说先折算再看是否达到；提示写明内政部可以调整，给出两种估算：合计不超过 3 个月的按其余月份的比例算，例如无薪 2 个月，看其余 10 个月是否达到 £25,000 的 10/12（约 £20,833）；有任何一次超过 3 个月的，改看第一次这样的缺勤开始那天为止的 12 个月。3 个月进参数文件，例子里的数由参数算出。中英文与主申请人那份一致，结论和日期的算法不变。 | `packages/policy-data/src/parameters/current-law-2026-11.ts`、`apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`packages/engine/src/types.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/contracts.md` |
 | 4561 | 护工收入一题写明：几次缺勤合计超过 3 个月、每次都没有超过的，官方没有写怎么折算（PD-733）；重算来源链接基线 | `apps/web/i18n/`、`docs/pending-details.md`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
+
+## 2026-12-27 任务 290
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4590 | 葡萄牙许可类型加一项"等候国际保护决定期间的许可"（`protection-pending`，autorização de residência provisória，Lei 27/2008 art. 27 n.º 1）：入籍按合法居留计入（Lei 37/81 art. 15 n.º 1，新旧法同），永久居留不算（Lei 23/2007 art. 80 n.º 1 a），欧盟长期居民一律当作等候时间、不进确定的日期（PD-726）。它不顶替别的许可，普通许可照常推算续期；记录里最后只有它的，当作续下去，并写明假设获得保护。申请受理以前和许可到期后的空档，入籍算不算原文没写，登记 PD-743。旧草稿填成"临时居留许可"的，含义和结果不变；没有选新类型的结果逐字不变 | `packages/engine/src/portugal{,-entry,-full-common,-full-residence}.ts`、`packages/engine/test/portugal-time.test.ts`、`apps/web/lib/portugal-{whatif,policy-rules}.ts`、`apps/web/i18n/countries/portugal-form.ts`、`apps/web/test/portugal{.test.tsx,-machine.test.ts}`、`docs/{pending-details,questionnaire-machine,SOURCES}.md` |

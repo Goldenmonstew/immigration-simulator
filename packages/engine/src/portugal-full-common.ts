@@ -5,7 +5,7 @@ import {
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addYears } from './dates';
-import { ptNextTitle, ptResidenceRightEnds } from './portugal';
+import { ptIsTitle, ptNextTitle, ptResidenceRightEnds } from './portugal';
 import type { PtPathway } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -65,7 +65,7 @@ function currentTemporaryCard({
   permits = [],
 }: ResidenceOperationInput) {
   const latest = permits
-    .filter((card) => card.kind !== 'visa' && card.from <= at)
+    .filter((card) => ptIsTitle(card) && card.from <= at)
     .sort((a, b) => b.from.localeCompare(a.from))[0];
   return latest && ['temporary', 'golden-visa', 'study'].includes(latest.kind)
     ? latest

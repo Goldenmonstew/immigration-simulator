@@ -1,4 +1,7 @@
-import type { PtLanguageEvidence } from '@uk-immigration/engine';
+import {
+  ptRenewalCard,
+  type PtLanguageEvidence,
+} from '@uk-immigration/engine/portugal';
 import { portugalFull2026_11 } from '@uk-immigration/policy-data';
 import { PortugalWhatIfControls } from '../app/portugal/whatif/controls';
 import type { TranslationKey } from '../i18n';
@@ -114,8 +117,11 @@ export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
     const next: PortugalDraft = {
       ...draft,
       simulationDate: knobs.simulationDate,
-      // A residence visa replaces no card.
-      permits: renewRow(draft.permits, renewed, ({ kind }) => kind !== 'visa'),
+      permits: renewRow(
+        draft.permits,
+        renewed,
+        ptRenewalCard({ ...draft, permits: draft.permits ?? [] }),
+      ),
       // Refilter dated questions and housing evidence at the comparison date.
       nationality: stored.nationality,
       partner: stored.partner,

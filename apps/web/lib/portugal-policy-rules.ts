@@ -35,6 +35,11 @@ const lapsedCard = [
   ...portugalTimeCertificateSources,
 ];
 const visaEnded = portugal2026_11.values.visaAcceptedUntil.sources;
+// The permit held while a claim for international protection is decided.
+const provisionalPermit = [
+  src('SRC-691', 'Lei 27/2008 art. 27 n.º 1 (p32)'),
+  src('SRC-690', 'Lei 27/2008 art. 27 n.º 1 (p21)'),
+];
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -92,8 +97,18 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-121', 'arts. 6, 15'),
       ...lapsedCard,
       ...visaEnded,
+      ...provisionalPermit,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
+    [
+      'PD-140',
+      'PD-141',
+      'PD-142',
+      'PD-143',
+      'PD-144',
+      'PD-145',
+      'PD-433',
+      'PD-743',
+    ],
   ),
   rule(
     'PT-A02-TITLE',
@@ -112,8 +127,9 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-122', 'fundamentação D.5'),
       ...lapsedCard,
       ...visaEnded,
+      ...provisionalPermit,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-145', 'PD-433'],
+    ['PD-140', 'PD-141', 'PD-142', 'PD-144', 'PD-145', 'PD-433', 'PD-743'],
   ),
   rule(
     'PT-A03',
@@ -431,6 +447,7 @@ export const portugalRules: RuleMeta[] = [
         'Q11, p9',
         'https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf',
       ),
+      ...provisionalPermit,
       src('SRC-123', 'arts. 121-I, 125–126'),
       src(
         'SRC-491',

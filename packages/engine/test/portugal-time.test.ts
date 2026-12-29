@@ -1103,6 +1103,260 @@ describe('the date time alone gives, with nothing else answered', () => {
   });
 });
 
+// Task 290: Lei 37/81 art. 15 n.º 1 takes permits under the asylum law as legal
+// residence; Lei 23/2007 art. 80 n.º 1 a asks for temporary residence.
+describe('the permit held while a claim for protection is decided', () => {
+  const pending = (from: string, to?: string) =>
+    card('protection-pending', from, to);
+  const temporary = (from: string, to?: string) => card('temporary', from, to);
+  const reason = (id: string, rule: string, permits: PtPermit[]) =>
+    check(id, rule, { permits })!.explanation;
+  const times = (...permits: PtPermit[]) =>
+    [A, B, C].map((id) => time(id, { permits })[1]);
+
+  test('counts for nationality, not for permanent residence', () => {
+    const since = temporary('2023-06-01');
+    const permits = [pending('2019-06-01', '2023-05-31'), since];
+    expect(time(A, { permits })).toEqual(['FUTURE', '2029-06-02']);
+    expect(time(B, { permits })).toEqual(['FUTURE', '2028-06-02']);
+    expect(reason(B, 'PT-B01', permits)).toBe(
+      '持临时居留许可满 5 年的最早递交日是 2028-06-02。等候国际保护决定期间的许可（autorização de residência provisória）不是临时居留许可（autorização de residência temporária），没有计入（art. 74 n.º 1、art. 80 n.º 1 a）。',
+    );
+    const { sources } = check(A, 'PT-A02', { permits })!;
+    expect(sources.map(({ srcId }) => srcId)).toContain('SRC-691');
+    expect(pathway(A, { permits }).assumptions.join()).toContain('（PD-743）');
+    // Entered as temporary residence, as before there was another way to.
+    const before = [temporary('2019-06-01', '2023-05-31'), since];
+    expect(time(A, { permits: before })).toEqual(['FUTURE', '2029-06-02']);
+    for (const id of [B, C]) expect(time(id, { permits: before })).toEqual(met);
+    // Not said where temporary residence covers it, or the years are there.
+    for (const covered of [
+      [temporary('2022-01-01'), pending('2023-06-01', '2023-11-30')],
+      [pending('2019-06-01', '2020-12-31'), temporary('2021-01-01')],
+    ])
+      expect(reason(B, 'PT-B01', covered)).not.toContain('没有计入');
+  });
+
+  test('is open for EU long-term resident status', () => {
+    expect(
+      check(C, 'PT-C01', {
+        permits: [pending('2019-06-01', '2023-05-31'), temporary('2023-06-01')],
+      }),
+    ).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringMatching(
+        /^模拟日可能已经满足欧盟长期居民的时间条件，前提是等候国际保护决定期间的许可也算；法律没有写这种许可算不算（PD-726）。不算的话，最早是 2028-06-02。/,
+      ),
+      pendingDetails: expect.arrayContaining(['PD-726']),
+    });
+    const wait = pending('2023-01-01', '2025-06-30');
+    expect(times(wait, temporary('2025-07-01'))[2]).toBe('2030-07-02');
+    expect(reason(C, 'PT-C01', [wait, temporary('2025-07-01')])).toBe(
+      '满足欧盟长期居民时间条件的最早递交日是 2030-07-02。也可能提前到 2028-01-02，前提是等候国际保护决定期间的许可也算；法律没有写这种许可算不算（PD-726）。',
+    );
+    // With a month between two cards, which has its own doubt.
+    expect(
+      reason(C, 'PT-C01', [
+        wait,
+        temporary('2025-07-01', '2026-08-31'),
+        temporary('2026-10-01'),
+      ]),
+    ).toContain(
+      '也可能提前到 2028-01-02，前提是等候国际保护决定期间的许可也算，居留卡到期后的时间也算（PD-145）；',
+    );
+    // It counts in full if at all, though a study permit runs on.
+    const study = card('study', '2021-09-01', '2027-08-31');
+    expect(
+      reason(C, 'PT-C01', [
+        study,
+        pending('2022-09-01', '2026-08-31'),
+        temporary('2026-09-01'),
+      ]),
+    ).toContain('也可能提前到 2027-03-04，前提是');
+  });
+
+  test('while it is the last one, the decision is still to come', () => {
+    for (const to of [undefined, '2027-03-31']) {
+      const permits = [pending('2024-03-01', to)];
+      expect(times(...permits)).toEqual(['2034-03-02', undefined, undefined]);
+      expect(pathway(A, { permits }).assumptions.at(-1)).toMatch(
+        /这样推算假设获得保护，之后接着持有居留许可。$/,
+      );
+      // Neither status can be applied for on it.
+      expect(check(B, 'PT-B01', { permits })!.status).toBe('NOT_MET');
+      expect(check(C, 'PT-C01', { permits })).toMatchObject({
+        status: 'NOT_MET',
+        explanation: expect.stringContaining(
+          '获得保护以后，从提出保护申请那天算起（art. 126 n.º 1 a）。',
+        ),
+      });
+    }
+    // Not with another title to come, or running beside it.
+    for (const permits of [
+      [pending('2024-03-01'), temporary('2027-06-01')],
+      [temporary('2024-03-01'), pending('2026-06-01')],
+    ])
+      expect(pathway(A, { permits }).assumptions.join()).not.toContain(
+        '假设获得保护',
+      );
+  });
+
+  test('leaves no gap after the card before it', () => {
+    // Only the two months after the second card are in doubt for nationality.
+    const explanation = reason(A, 'PT-A02', [
+      temporary('2017-01-01', '2023-06-30'),
+      pending('2023-07-01', '2024-12-31'),
+      temporary('2025-01-01', '2025-09-30'),
+      temporary('2025-12-01'),
+    ]);
+    expect(explanation).toContain(
+      '也可能提前到 2027-01-02，要看居留卡到期后的时间算不算。AIMA 承认居留卡到期后 6 个月内居留权还在，但没有说',
+    );
+  });
+
+  test('ends with the next title where no end is given', () => {
+    // Two months between the cards after it are none of its time.
+    const after = [
+      temporary('2023-06-01', '2026-05-31'),
+      temporary('2026-08-01'),
+    ];
+    expect(times(pending('2019-06-01'), ...after)).toEqual(
+      times(pending('2019-06-01', '2023-05-31'), ...after),
+    );
+  });
+
+  test('replaces no card and stops no renewal', () => {
+    const view = (...permits: PtPermit[]) => {
+      const { renewedCards, columns } = evaluatePortugalFull({
+        ...blank,
+        permits,
+      });
+      return {
+        renewedCards,
+        late: ptRenewedLate({ ...blank, permits }),
+        lapsed: ptLapsedCard({ ...blank, permits }),
+        dates: columns[0].pathways.map((path) => [
+          path.timeStatus,
+          path.timeEarliestDate,
+          path.renewalWindow,
+        ]),
+      };
+    };
+    for (const [cards, wait] of [
+      // Beside a card still running, begun later than it.
+      [
+        [temporary('2023-01-01', '2028-12-31')],
+        pending('2026-06-01', '2026-11-30'),
+      ],
+      [
+        [card('golden-visa', '2023-06-15', '2027-06-14')],
+        pending('2026-06-01', '2026-12-31'),
+      ],
+      // After one whose renewal may still be under way, or was until the next.
+      [
+        [temporary('2021-01-01', '2026-10-31')],
+        pending('2026-08-01', '2026-11-30'),
+      ],
+      [
+        [
+          temporary('2020-01-01', '2025-08-31'),
+          temporary('2026-06-01', '2029-05-31'),
+        ],
+        pending('2025-08-15', '2025-08-31'),
+      ],
+    ] as const)
+      expect(view(...cards, wait)).toEqual(view(...cards));
+    // Dates are looked for as far from a card still to come as without it.
+    const planned = temporary('2032-02-01');
+    expect(times(pending('2025-03-01'), planned)[1]).toBe('2037-02-02');
+    // With no other card to renew, it is the one.
+    expect(
+      view(
+        temporary('2019-01-01', '2023-12-31'),
+        pending('2024-01-01', '2027-02-28'),
+      ).renewedCards,
+    ).toEqual([{ to: '2027-02-28' }]);
+  });
+
+  test('counts under the earlier nationality law too', () => {
+    const request = {
+      pendingApplication: '2026-03-01',
+      permits: [pending('2020-01-10', '2023-05-31'), temporary('2023-06-01')],
+    };
+    expect(time(A, request)).toEqual(met);
+    for (const filed of [
+      request,
+      {
+        pendingApplication: '2026-06-01',
+        permits: [pending('2015-01-10', '2023-05-31'), temporary('2023-06-01')],
+      },
+    ])
+      expect(pathway(A, filed).assumptions.join()).toContain('（PD-743）');
+    // Told with what else is open, here and under the current law.
+    const trips = [trip('2022-01-01', '2022-02-01')];
+    for (const pendingApplication of ['2026-03-01', '2026-06-01', undefined])
+      expect(
+        check(A, 'PT-A02', {
+          pendingApplication,
+          permits: [
+            pending('2015-01-10', '2023-05-31'),
+            temporary('2023-06-01'),
+          ],
+          trips,
+        }),
+      ).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-743']),
+      });
+  });
+
+  test('is always the wait where the status rests on protection', () => {
+    const applied = (
+      permits: PtPermit[],
+      longTerm: PtFullRequest['longTerm'] = {},
+    ) => ({
+      ...blank,
+      permits,
+      longTerm: {
+        basis: 'international-protection' as const,
+        qualifyingProtectionGranted: true,
+        protectionContinuityVerified: true,
+        protectionApplicationDate: '2023-03-01',
+        ...longTerm,
+      },
+    });
+    // Begun as a permit from before the application ends, it is no renewal.
+    const [first, next] = [
+      temporary('2022-01-01', '2023-12-31'),
+      temporary('2024-07-01'),
+    ];
+    const granted = { protectionGrantedOn: '2024-06-10' };
+    expect(
+      time(
+        C,
+        applied([first, pending('2024-01-01', '2024-06-30'), next], granted),
+      ),
+    ).toEqual(['FUTURE', '2028-03-02']);
+    expect(
+      time(
+        C,
+        applied([first, temporary('2024-01-01', '2024-06-30'), next], granted),
+      ),
+    ).toEqual(['FUTURE', '2027-01-02']);
+    // Begun after the grant, it does not end the wait.
+    const unverified = {
+      protectionContinuityVerified: false,
+      protectionGrantedOn: '2023-05-20',
+    };
+    expect(
+      time(C, applied([pending('2023-06-01', '2024-06-30'), next], unverified)),
+    ).toEqual(['FUTURE', '2029-07-02']);
+    // One from an earlier claim is no permit from before this one.
+    const earlier = [pending('2019-01-01', '2020-12-31'), next];
+    expect(ptAsksProtectionGrant(applied(earlier))).toBe(false);
+  });
+});
+
 describe('the renewal period', () => {
   const window = (
     simulationDate: string,

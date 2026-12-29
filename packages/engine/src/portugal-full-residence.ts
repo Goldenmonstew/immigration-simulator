@@ -19,7 +19,12 @@ import {
 } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
-import { ptCardEnd, ptFiledInTime, ptRenewalPeriod } from './portugal';
+import {
+  ptCardEnd,
+  ptFiledInTime,
+  ptIsTitle,
+  ptRenewalPeriod,
+} from './portugal';
 import type { PtPathway, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -659,7 +664,7 @@ export function ptAsksProtectionGrant(req: ProtectionInput) {
     !!years &&
     ptLongTermProcedure(req).operation === 'grant' &&
     (!years.serve ||
-      req.permits.some((p) => p.kind !== 'visa' && p.from < years.from))
+      req.permits.some((p) => ptIsTitle(p) && p.from < years.from))
   );
 }
 

@@ -1640,6 +1640,39 @@ test('protection an absence interrupted is dated by the permits, or not at all',
   expect(dates([], granted)).toEqual([]);
 });
 
+// Task 290.
+test('a permit held while a claim for protection is decided is its own kind', () => {
+  const wait: Permit = ['protection-pending', '2019-06-01', '2023-05-31'];
+  const draft = filled(
+    [...naturalisation, ...permanent],
+    ...history([wait, ['temporary', '2023-06-01']]),
+  );
+  const kind = (locale: Locale) => {
+    const found = all(questions(draft, 1, locale)).find(
+      ({ id }) => id === 'pt-permits-0-kind',
+    );
+    if (found?.type !== 'choice') throw new Error('no question on the kind');
+    return found.options.find(({ value }) => value === wait[0])?.label;
+  };
+  expect(kind('zh-CN')).toBe(
+    '等候国际保护决定期间的许可（autorização de residência provisória）',
+  );
+  expect(kind('en')).toMatch(
+    /^Permit held while a claim for international protection is decided/,
+  );
+  expect(
+    (['PT-NATURALISATION', 'PT-PERMANENT', 'PT-EU-LONG-TERM'] as const).map(
+      (id) => datesOf(draft, id)?.[0].date,
+    ),
+  ).toEqual(['2029-06-02', '2028-06-02', '2028-06-02']);
+  const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(draft)));
+  expect(machine.decodeStoredDraft(stored, today)).toEqual({
+    status: 'intact',
+    draft,
+    dropped: [],
+  });
+});
+
 describe('the day protection was granted', () => {
   const id = 'pt-longTerm-protectionGrantedOn';
   const field = (name: string) => `pt-longTerm-${name}`;
