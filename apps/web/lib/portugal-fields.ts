@@ -9,6 +9,7 @@ import {
   ptLongTermProcedure,
   ptPermanentProcedure,
   ptRenewedLate,
+  ptTitleBeforeGrant,
   type PtFreeMovementEvidence,
   type PtFullRequest,
   type PtInvestment,
@@ -451,6 +452,19 @@ const asksPendingRenewal = (draft: PtSectionDraft, editing: boolean) =>
   ptLapsedCard(draft) !== undefined;
 const asksBetweenCards = (draft: PtSectionDraft, editing: boolean) =>
   countsYears(draft, editing) && ptRenewedLate(draft).length > 0;
+// The start of the last permit entered, where it comes before the grant of the
+// protection it may be for (see ptTitleBeforeGrant).
+export const permitBeforeGrant = ({
+  permits = [],
+  longTerm,
+}: PtSectionDraft) =>
+  validDate(longTerm.protectionGrantedOn ?? '') &&
+  validDate(longTerm.protectionApplicationDate ?? '')
+    ? ptTitleBeforeGrant({
+        permits: permits.filter(({ from }) => validDate(from)),
+        longTerm,
+      })
+    : undefined;
 // The day protection was granted, where the years depend on it. Dates still
 // being typed are left out.
 const asksProtectionGrant = ({

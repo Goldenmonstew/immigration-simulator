@@ -647,6 +647,30 @@ export function ptProtection({ longTerm: e }: Pick<PtFullRequest, 'longTerm'>) {
 }
 
 /**
+ * The start of the last title entered, where that is after the application for
+ * protection but before the grant. The permit for protection is issued only
+ * after it (Lei 27/2008 art. 67 n.º 1–2), so a date or the kind may be wrong,
+ * or that permit is still to be entered.
+ */
+export function ptTitleBeforeGrant({
+  permits,
+  longTerm,
+}: Pick<PtFullRequest, 'permits' | 'longTerm'>) {
+  const protection = ptProtection({ longTerm });
+  const last = permits
+    .filter(ptIsTitle)
+    .map(({ from }) => from)
+    .sort()
+    .at(-1);
+  return protection?.grantedOn &&
+    last &&
+    last >= protection.appliedOn &&
+    last < protection.grantedOn
+    ? last
+    : undefined;
+}
+
+/**
  * Whether the day protection was granted can change the date: the years since
  * the application may not serve, or a permit held before it may complete the
  * five years of anyone sooner. The trips entered for later count too, as the
@@ -714,6 +738,7 @@ function protectionTime(
   const open = status === 'UNKNOWN';
   const sooner = (date?: IsoDate) => !sure || (!!date && date < sure);
   const asksGrant = wait && !wait.until && (open || sooner(wait.sureAtBest()));
+  const before = asksGrant && ptTitleBeforeGrant(req);
   const listed = (
     separator: string,
     ...parts: (string | false | undefined)[]
@@ -853,6 +878,11 @@ function protectionTime(
       listed(
         L('', ' '),
         conclusion,
+        before &&
+          L(
+            `录入的最后一张居留许可从 ${before} 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。`,
+            `The last residence permit you entered begins on ${before}, before protection was granted; the permit for protection is issued only after the grant, so please check the dates and the type of permit.`,
+          ),
         sinceApplication,
         L(
           `按居留许可算，递交前 ${years} 年要一直合法居留（Lei 23/2007 art. 126 n.º 1 a、n.º 4）。`,

@@ -1762,6 +1762,38 @@ describe('the day protection was granted', () => {
     expect(en.hint).toContain('the date on the decision');
   });
 
+  // Task 290.
+  test('asks to check a permit from before it, without stopping', () => {
+    const hints = (from: PortugalDraft) =>
+      (['zh-CN', 'en'] as const).map(
+        (locale) =>
+          all(questions(from, 4, locale)).find((item) => item.id === id)!.hint!,
+      );
+    const [plain, plainEn] = hints(draft(since, months));
+    expect(plain).toMatch(/^填批准国际保护/);
+    const early = draft(since, months, set(id, '2023-06-10'));
+    const [zh, en] = hints(early);
+    expect(zh).toMatch(
+      /^请核对：这个日期晚于 2023-06-01 起的居留许可，而保护的居留许可在获批以后才发。/,
+    );
+    expect(zh.endsWith(plain)).toBe(true);
+    expect(en).toMatch(
+      /^Please check: this date is later than the start of your residence permit of 2023-06-01,/,
+    );
+    expect(en.endsWith(` ${plainEn}`)).toBe(true);
+    // Neither an error nor in the way: the draft was finished with it.
+    expect(early.completed).toBe(true);
+    expect(machine.validateStep(early, 4, 'zh-CN', today)).toEqual({});
+    // Gone once either is put right, and while a date is being typed.
+    for (const change of [
+      set(id, '2023-06-01'),
+      set('pt-permits-0-from', '2023-06-10'),
+      set('pt-permits-0-kind', 'protection-pending'),
+      set(id, '2023-06-1'),
+    ])
+      expect(hints(edit(early, change))[0]).toBe(plain);
+  });
+
   test('lies between the application and the assessment', () => {
     const error = (date: string) => {
       const from = edit(draft(since, months), set(id, date));

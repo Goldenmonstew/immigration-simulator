@@ -21,6 +21,8 @@ export const ptFormZh = {
   'pt.form.multiHint': '可多选；都不适用请留空。',
   'pt.form.choose': '请选择',
   'pt.form.unknown': '未填 / 不确定',
+  'pt.form.permitBeforeGrant':
+    '请核对：这个日期晚于 {permitFrom} 起的居留许可，而保护的居留许可在获批以后才发。那张若是等候决定期间的 autorização de residência provisória，请在第 2 步把类型改成“等候国际保护决定期间的许可”，再补上获批以后发的许可；日期和类型都对的，不用改。',
   'pt.error.date': '请填写有效日期。',
   'pt.error.order': '这个日期不能早于开始的日期。',
   'pt.error.number': '请填写不小于 0 的数字。',
@@ -656,6 +658,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.multiHint': 'Choose any that apply; leave blank if none do.',
   'pt.form.choose': 'Select an option',
   'pt.form.unknown': 'Not provided / unsure',
+  'pt.form.permitBeforeGrant':
+    'Please check: this date is later than the start of your residence permit of {permitFrom}, but the permit for protection is issued only after the grant. If that one is the autorização de residência provisória held while the claim was decided, change its type to that option in step 2 and add the permit issued since the grant. If the dates and the type are right, leave them as they are. ',
   'pt.error.date': 'Enter a valid date.',
   'pt.error.order': 'This date cannot be before the start date.',
   'pt.error.number': 'Enter a number of 0 or more.',

@@ -65,6 +65,7 @@ import {
   PT_TARGETS,
   ariProcedure,
   fieldShown,
+  permitBeforeGrant,
   ptPathwayByTarget,
   type PortugalField,
   type PortugalPathwayId,
@@ -589,9 +590,15 @@ function fieldQuestion(
           (_, name: string) =>
             name === 'assessmentDate' ? evidenceDate : figures[name],
         );
+  // Dates to check, never an error: a permit can have another ground.
+  const from =
+    field.name === 'protectionGrantedOn' && permitBeforeGrant(ctx.draft);
+  const check = from
+    ? text('pt.form.permitBeforeGrant').replace('{permitFrom}', from)
+    : '';
   const question = {
     ...base(ctx, id, label, field.required),
-    ...(hint && { hint }),
+    ...(hint && { hint: check + hint }),
   };
   const blankLabel = text(
     field.required ? 'pt.form.choose' : 'pt.form.unknown',

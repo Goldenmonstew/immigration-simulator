@@ -8,6 +8,7 @@ import {
   ptLapsedCard,
   ptPresumedCrimeBar,
   ptRenewedLate,
+  ptTitleBeforeGrant,
 } from '../src/portugal-entry';
 import type {
   PtFullRequest,
@@ -747,6 +748,51 @@ describe('the date time alone gives, with nothing else answered', () => {
       ).toContain(
         '如果算，出境合计按 10 个月的较宽口径算（PD-147），模拟日就已经满足。',
       );
+    });
+
+    // Task 290.
+    test('a last permit from before the grant is told, to check the dates', () => {
+      const told = (permits: PtPermit[], protectionGrantedOn?: string) => {
+        const request = {
+          permits,
+          longTerm: {
+            basis: 'international-protection' as const,
+            qualifyingProtectionGranted: true,
+            protectionApplicationDate: '2019-03-01',
+            protectionGrantedOn,
+          },
+        };
+        const { explanation } = applied(
+          '2019-03-01',
+          { permits, trips: away },
+          { protectionGrantedOn },
+        );
+        const from = ptTitleBeforeGrant(request);
+        expect(explanation.includes('请核对日期和许可类型')).toBe(!!from);
+        return from;
+      };
+      const card = (from: string): PtPermit => ({ kind: 'temporary', from });
+      expect(told([card('2023-06-01')], '2023-06-10')).toBe('2023-06-01');
+      expect(
+        applied(
+          '2019-03-01',
+          { permits: [card('2023-06-01')], trips: away },
+          { protectionGrantedOn: '2023-06-10' },
+        ).explanation,
+      ).toMatch(
+        /^最早可能是 2027-01-11，请把获得保护（2023-06-10）以后发的居留许可都填进居留记录（按临时居留许可填）。录入的最后一张居留许可从 2023-06-01 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。/,
+      );
+      // Not with one from the day of the grant, or without that day.
+      for (const [permits, day] of [
+        [[card('2023-06-10')], '2023-06-10'],
+        [[card('2022-01-10'), card('2023-07-01')], '2023-06-10'],
+        [[card('2023-06-01')], undefined],
+        [[], '2023-06-10'],
+        // Nor for one from before the application, or held while waiting.
+        [[card('2018-06-01')], '2023-06-10'],
+        [[{ kind: 'protection-pending', from: '2019-06-01' }], '2023-06-10'],
+      ] as [PtPermit[], string | undefined][])
+        expect(told(permits, day)).toBeUndefined();
     });
 
     test('with no permit entered since, no date but what to enter', () => {

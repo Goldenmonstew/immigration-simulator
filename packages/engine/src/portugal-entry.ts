@@ -25,5 +25,8 @@ export {
   ptRenewedLate,
 } from './portugal-full-common';
 export { ptPresumedCrimeBar } from './portugal-full-nationality';
-export { ptAsksProtectionGrant } from './portugal-full-residence';
+export {
+  ptAsksProtectionGrant,
+  ptTitleBeforeGrant,
+} from './portugal-full-residence';
 export type * from './portugal-full-types';
