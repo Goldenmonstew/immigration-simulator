@@ -48,8 +48,16 @@ function assess(simulationDate: string, family: Family) {
   };
 }
 
-/** The same people on a later day, as a comparison takes them (§24). */
-function onDay(date: string, asked: string, { timeline, principal }: Family) {
+/**
+ * The same people on a later day, as a comparison takes them (§24). `answers`:
+ * whether a settlement application has been refused, unless left open.
+ */
+function onDay(
+  date: string,
+  asked: string,
+  { timeline, principal }: Family,
+  answers: { refused?: boolean } = { refused: false },
+) {
   const renewed = (person: PersonTimeline): PersonTimeline => {
     const last = person.episodes.at(-1)!;
     return {
@@ -60,7 +68,7 @@ function onDay(date: string, asked: string, { timeline, principal }: Family) {
           ? { ...last, validTo: addYears(date, 20), recordedTo: last.validTo }
           : last,
       ],
-      skilledWorkerFiveYear: { date, refused: false },
+      skilledWorkerFiveYear: { date, ...answers },
     };
   };
   const settles = assess(asked, { timeline, principal }).principalSettles;
@@ -464,5 +472,180 @@ describe('a principal known to be short on English (§23)', () => {
       principalSettles: '2030-03-01',
     });
     expect(child.summary).toContain('2032-09-29 时你在英国已满 15 年');
+  });
+
+  test('settling first does not cost a partner at B1 the day both could apply', () => {
+    // Away for two years, the principal could only apply again from 2035-12-03,
+    // when the partner can come under the 15-year exception.
+    const law = assess(june, {
+      timeline: person(
+        [
+          ep('STUDENT', '2020-09-01', '2026-05-31', partnerOf),
+          ep('GLOBAL_TALENT', '2026-06-01', '2031-05-31', partnerOf),
+        ],
+        b1,
+      ),
+      principal: person(
+        [ep('GLOBAL_TALENT', '2024-08-01', '2029-07-31', prize)],
+        {
+          absences: [{ from: '2031-01-01', to: '2032-12-31' }],
+        },
+      ),
+    });
+    expect(law).toMatchObject({
+      earliestDate: '2035-09-01',
+      principalSettles: '2027-07-04',
+    });
+  });
+});
+
+describe('what the principal still needs: the same on the result and on that day (§24)', () => {
+  const child = { dateOfBirth: '2015-01-01' };
+  const held = (
+    route: ImmigrationEpisode['route'],
+    extra: Partial<ImmigrationEpisode>,
+  ) => ep(route, '2024-08-01', '2029-12-31', extra);
+  const five = { familyPermission: 'PARTNER_FIVE_YEAR' } as const;
+  const spouse = {
+    relationships: [
+      { type: 'PARTNER' as const, otherPartyStatus: 'SETTLED' as const },
+    ],
+    cashSavings: 100000,
+  };
+  const items = (text: string) =>
+    [...text.matchAll(/「([^」]+)」/g)].map((m) => m[1]);
+  const [english, test_] = ['定居英语要求', '通过 Life in the UK 考试'];
+
+  test.each([
+    [
+      'CL-SW-PARTNER-5Y',
+      person([held('SKILLED_WORKER', partnerOf)]),
+      person([held('SKILLED_WORKER', engineer)]),
+    ],
+    [
+      'CL-SW-CHILD',
+      person([held('SKILLED_WORKER', childOf)], child),
+      person([held('SKILLED_WORKER', engineer)]),
+    ],
+    [
+      'CL-GT-DEPENDANT',
+      person([held('GLOBAL_TALENT', partnerOf)]),
+      person([held('GLOBAL_TALENT', prize)]),
+    ],
+    [
+      'CL-GT-DEPENDANT',
+      person([held('GLOBAL_TALENT', childOf)], child),
+      person([held('GLOBAL_TALENT', prize)]),
+    ],
+    [
+      'CL-FAMILY-CHILD',
+      person([held('FAMILY_PARTNER_OR_PARENT', childOf)], child),
+      person([held('FAMILY_PARTNER_OR_PARENT', tenYears)], spouse),
+    ],
+    [
+      'CL-FAMILY-CHILD',
+      person([held('FAMILY_PARTNER_OR_PARENT', childOf)], child),
+      person([held('FAMILY_PARTNER_OR_PARENT', five)], spouse),
+    ],
+    [
+      'CL-HKBNO-DEPENDANT',
+      person([held('HONG_KONG_BNO', childOf)], child),
+      person([held('HONG_KONG_BNO', {})]),
+    ],
+    [
+      'CL-HKBNO-DEPENDANT',
+      person([
+        held('HONG_KONG_BNO', { role: 'DEPENDANT', dependantOf: 'RELATIVE' }),
+      ]),
+      person([held('HONG_KONG_BNO', {})]),
+    ],
+  ] as [string, PersonTimeline, PersonTimeline][])(
+    '%s, %#',
+    (id, timeline, principal) => {
+      const met = assess(december, { timeline, principal });
+      const date = met.earliestDate!;
+      expect(items(met.rule(id)!.explanation)).toEqual([]);
+      const level = principal.episodes[0].route === 'HONG_KONG_BNO' ? a2 : b1;
+      for (const [answers, open, inBetween] of [
+        [{ english: undefined }, [english], '待确认'],
+        [
+          { english: undefined, lifeInTheUk: undefined },
+          [english, test_],
+          '待确认',
+        ],
+        // Enough today, or not (Hong Kong BN(O) stays at B1), but not then.
+        [level, [english], '还没有满足或确认'],
+      ] as [Partial<PersonTimeline>, string[], string][]) {
+        const family = { timeline, principal: { ...principal, ...answers } };
+        const now = assess(december, family);
+        if (answers === a2) {
+          // Without a date for the principal there is none for them.
+          expect(items(now.rule(id)!.explanation)).toEqual(open);
+          expect(now.rule(id)!.explanation).toContain(inBetween);
+          continue;
+        }
+        // Neither the conclusion nor the date changes.
+        expect(now).toMatchObject({
+          outcome: 'LIKELY_NOT_ELIGIBLE',
+          earliestDate: date,
+        });
+        expect(now.rule(id)).toMatchObject({
+          status: 'UNKNOWN',
+          explanation: expect.stringContaining('前提是主申请人'),
+        });
+        expect(items(now.rule(id)!.explanation)).toEqual(open);
+        const then = onDay(date, december, family).rule(id)!;
+        expect(then.explanation).toContain(inBetween);
+        expect(items(then.explanation)).toEqual(open);
+      }
+      expect(
+        assess(december, {
+          timeline,
+          principal: { ...principal, english: undefined },
+          locale: 'en',
+        }).rule(id)!.explanation,
+      ).toMatch(/if the principal applicant’s “[^”]+” can be met or confirmed/);
+    },
+  );
+
+  test('whether the principal was refused is one of them, once it is asked', () => {
+    const family = {
+      timeline: person([held('SKILLED_WORKER', partnerOf)]),
+      principal: person([held('SKILLED_WORKER', engineer)]),
+    };
+    const oneOff = 'Skilled Worker 5 年定居的一次性申请机会（HC 791）';
+    const text = ({ rule }: ReturnType<typeof assess>) =>
+      items(rule('CL-SW-PARTNER-5Y')!.explanation);
+    expect(text(assess(december, family))).toEqual([]);
+    const now = assess(june, family);
+    expect(text(now)).toEqual([oneOff]);
+    const date = now.earliestDate!;
+    expect(text(onDay(date, june, family, {}))).toEqual([oneOff]);
+    expect(text(onDay(date, june, family))).toEqual([]);
+  });
+
+  test('none, where another route of the principal’s leaves nothing open by then', () => {
+    // Their five years need their pay; ten years of residence do not.
+    const family = {
+      timeline: person([
+        ep('SKILLED_WORKER', '2025-02-01', '2029-12-31', partnerOf),
+      ]),
+      principal: person([
+        ep('STUDENT', '2019-09-01', '2023-07-31'),
+        ep('SKILLED_WORKER', '2023-08-01', '2029-12-31', {
+          socCode: '2136',
+        }),
+      ]),
+    };
+    expect(assess(december, { timeline: family.principal }).earliestDate).toBe(
+      '2028-07-04',
+    );
+    const law = assess(december, family);
+    expect(law).toMatchObject({
+      earliestDate: '2030-01-04',
+      principalSettles: '2029-08-04',
+    });
+    expect(items(law.rule('CL-SW-PARTNER-5Y')!.explanation)).toEqual([]);
+    expectHolds(december, family);
   });
 });

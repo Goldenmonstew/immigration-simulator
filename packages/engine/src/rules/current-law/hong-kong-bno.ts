@@ -30,11 +30,13 @@ import {
 import {
   DependantPathway,
   childFiling,
+  ifPrincipalMeets,
   jointApplication,
   noJointApplication,
   needsPrincipal,
   notYetSettledAssumption,
   principalNotReady,
+  principalOpenOn,
 } from './dependants';
 
 /**
@@ -363,7 +365,6 @@ function principalDate(ctx: RuleContext): IsoDate | undefined {
 /** HK 57.1–57.3, HK 59.1: a child under 18 or an adult dependant relative. */
 export function hongKongBnoDependantPathway(
   ctx: RuleContext,
-  notBefore?: IsoDate,
 ): DependantPathway | undefined {
   const { timeline, simulationDate, principal } = ctx;
   const kind = hongKongBnoDependant(timeline, simulationDate);
@@ -419,7 +420,7 @@ export function hongKongBnoDependantPathway(
         },
       };
     }
-    const own = hongKongBnoResidence(ctx, notBefore)!;
+    const own = hongKongBnoResidence(ctx)!;
     if (!own.applicationDate) {
       return {
         years,
@@ -457,7 +458,7 @@ export function hongKongBnoDependantPathway(
     };
   }
   const joint = jointApplication(
-    notBefore && notBefore > due ? notBefore : due,
+    due > simulationDate ? due : simulationDate,
     (from) =>
       kind === 'RELATIVE'
         ? hongKongBnoResidence(ctx, from)
@@ -489,6 +490,11 @@ export function hongKongBnoDependantPathway(
     return { years, result };
   }
   const { applicationDate } = joint;
+  const pending = principalOpenOn(
+    ctx,
+    'CL-HKBNO-RESIDENCE-5Y',
+    applicationDate,
+  );
   if (otherRouteFirst) {
     assumptions.push(
       L(
@@ -512,10 +518,10 @@ export function hongKongBnoDependantPathway(
       start: addYears(applicationDate, -years),
       applicationDate,
       result: {
-        status: 'PASS',
+        status: pending.length ? 'UNKNOWN' : 'PASS',
         explanation: L(
-          `未满 ${cl.values.settlementMinorAge.value} 岁（HK 57.1）；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（HK 57.3(a)）；子女本人没有居留年限要求（HK 62.1(b)）。`,
-          `Under ${cl.values.settlementMinorAge.value} (HK 57.1); settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (HK 57.3(a)); the child has no residence requirement of their own (HK 62.1(b)).`,
+          `未满 ${cl.values.settlementMinorAge.value} 岁（HK 57.1）；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（HK 57.3(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求（HK 62.1(b)）。`,
+          `Under ${cl.values.settlementMinorAge.value} (HK 57.1); settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (HK 57.3(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own (HK 62.1(b)).`,
         ),
         assumptions,
       },
@@ -526,10 +532,10 @@ export function hongKongBnoDependantPathway(
     start: joint.start,
     applicationDate,
     result: {
-      status: 'PASS',
+      status: pending.length ? 'UNKNOWN' : 'PASS',
       explanation: L(
-        `随主申请人同时获批定居（HK 59.1(a)）：主申请人与本人最早可于 ${applicationDate} 一同申请，本人也须满 ${years} 年连续居留（HK 62.1(b)）。`,
-        `Settling at the same time as the principal applicant (HK 59.1(a)): the earliest joint application date is ${applicationDate}, when this person also meets the ${years}-year residence requirement (HK 62.1(b)).`,
+        `随主申请人同时获批定居（HK 59.1(a)）：主申请人与本人最早可于 ${applicationDate} 一同申请${ifPrincipalMeets(L, pending)}；本人也须满 ${years} 年连续居留（HK 62.1(b)）。`,
+        `Settling at the same time as the principal applicant (HK 59.1(a)): the earliest joint application date is ${applicationDate}${ifPrincipalMeets(L, pending)}; this person also needs ${years} years of continuous residence (HK 62.1(b)).`,
       ),
       assumptions,
     },

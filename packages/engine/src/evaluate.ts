@@ -30,6 +30,7 @@ import {
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
 import type {
+  ForDependants,
   IsoDate,
   PersonTimeline,
   RuleContext,
@@ -144,11 +145,6 @@ export const evaluate = (
   registry: RuleSetRegistry = { ruleSets: RULE_SETS, rules: RULES },
 ): SimulationResult => assessAll(request, registry).result;
 
-type ForDependants = Pick<
-  NonNullable<RuleContext['principal']>,
-  'first' | 'short'
->;
-
 function assessAll(
   request: SimulationRequest,
   registry: RuleSetRegistry,
@@ -238,7 +234,7 @@ function assessAll(
       : undefined;
   const byRuleSet: SimulationResult['byRuleSet'] = {};
   let principalSettles: IsoDate | undefined;
-  let forDependants: ForDependants = {};
+  let forDependants: ForDependants | undefined;
   for (const id of ids) {
     const { kind } = registry.ruleSets[id];
     const stopped = kind === 'ANNOUNCED' ? shortCircuit : lawStopped;
@@ -250,8 +246,7 @@ function assessAll(
     );
     if (!stopped) {
       principalSettles ??= law.principalSettles;
-      if (id === 'current-law-2026-11')
-        forDependants = { first: law.first, short: law.short };
+      if (id === 'current-law-2026-11') forDependants = law.forDependants;
     }
     if (stopped) {
       delete assessment.pathwayYears;

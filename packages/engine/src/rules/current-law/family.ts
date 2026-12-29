@@ -57,8 +57,13 @@ import {
   noJointApplication,
   needsPrincipal,
   notYetSettledAssumption,
+  principalFrom,
+  principalLacks,
   principalLaw,
   principalNotReady,
+  principalOpen,
+  principalOpenOn,
+  principalToConfirm,
   settlesFirst,
   takenAsSettled,
   takenAsSettledText,
@@ -782,17 +787,19 @@ function fiveYearChildPathway(
       },
     };
   }
-  const p = ctx.principal!.result.byRuleSet[RULE_SET];
-  if (p?.earliestDate && p.pathwayYears) {
+  const p = principalLaw(ctx);
+  const from = principalFrom(ctx);
+  if (from && p?.pathwayYears) {
+    const open = principalOpen(ctx, from);
     return {
       years: p.pathwayYears,
-      start: addYears(p.earliestDate, -p.pathwayYears),
-      applicationDate: p.earliestDate,
+      start: addYears(from, -p.pathwayYears),
+      applicationDate: from,
       result: {
-        status: 'PASS',
+        status: open.length ? 'UNKNOWN' : 'PASS',
         explanation: L(
-          `${age}；随主申请人定居：主申请人 ${p.earliestDate} 可获批定居，届时同时申请（298(i)(d)）；子女本人没有合格期。`,
-          `${age}; settling with the principal applicant, who can be granted settlement on ${p.earliestDate}, when they apply together (para 298(i)(d)); the child has no qualifying period of their own.`,
+          `${age}；随主申请人定居：主申请人 ${from} 可获批定居，届时同时申请（298(i)(d)）${ifPrincipalMeets(L, open)}；子女本人没有合格期。`,
+          `${age}; settling with the principal applicant, who can be granted settlement on ${from}, when they apply together (para 298(i)(d))${ifPrincipalMeets(L, open)}; the child has no qualifying period of their own.`,
         ),
         assumptions,
       },
@@ -805,16 +812,16 @@ function fiveYearChildPathway(
         ? {
             status: 'FAIL',
             explanation: L(
-              '主申请人目前不能定居，本人不能按 298(i) 随其定居。',
-              'The principal applicant cannot currently settle, so this person cannot settle with them under para 298(i).',
+              `主申请人目前不能定居${principalLacks(ctx, L)}，本人不能按 298(i) 随其定居。`,
+              `The principal applicant cannot currently settle${principalLacks(ctx, L)}, so this person cannot settle with them under para 298(i).`,
             ),
             assumptions,
           }
         : {
             status: 'UNKNOWN',
             explanation: L(
-              '主申请人的信息不足以判断其何时定居。',
-              'The principal applicant’s details are not enough to determine when they can settle.',
+              `主申请人的信息不足以判断其何时定居${principalToConfirm(ctx, L)}。`,
+              `The principal applicant’s details are not enough to determine when they can settle${principalToConfirm(ctx, L)}.`,
             ),
             assumptions,
           },
@@ -830,10 +837,6 @@ const isChild = (e: ImmigrationEpisode) =>
   e.route === 'FAMILY_PARTNER_OR_PARENT' &&
   e.role === 'DEPENDANT' &&
   e.dependantOf === 'PARENT';
-
-/** The day P can settle on before their child applies on `by` (SETF 12.1(b)). */
-export const tenYearPartnerSettlesFirst = (ctx: RuleContext, by: IsoDate) =>
-  settlesFirst(ctx, by, isTenYearPartner, isChild);
 
 /**
  * SETF 10.3, SETF 12.1, SETF 13.1: the child of a 10-year route partner; the
@@ -922,6 +925,7 @@ export function familyChildPathway(
     };
   }
   const shared = {
+    residence: 'CL-FAMILY-RESIDENCE',
     name: L('Appendix FM 伴侣 10 年', '10-year Appendix FM partner'),
     permission: 'dependent child',
     together: 'SETF 12.1(a)',
@@ -941,15 +945,15 @@ export function familyChildPathway(
       result: {
         status: taken.open.length ? 'UNKNOWN' : 'PASS',
         explanation: L(
-          `${age}；${takenAsSettledText(ctx, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
-          `${age}. ${takenAsSettledText(ctx, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${none}.`,
+          `${age}；${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
+          `${age}. ${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${none}.`,
         ),
         assumptions,
       },
     };
   }
-  const due = principalLaw(ctx)?.earliestDate;
-  if (!due) {
+  const from = principalFrom(ctx);
+  if (!from) {
     return {
       years,
       result: principalNotReady(ctx, true, shared.name, assumptions),
@@ -958,30 +962,36 @@ export function familyChildPathway(
   const onRoute = principalSettlesBy(ctx, 'CL-FAMILY-RESIDENCE');
   const ownFrom = (notBefore: IsoDate) =>
     childFiling(timeline, notBefore, 'FAMILY_PARTNER_OR_PARENT');
-  const joint = onRoute
-    ? jointApplication(due, ownFrom, (notBefore) =>
-        familyTenYearResidence(
-          { timeline: principal.timeline, simulationDate },
-          notBefore,
-        ),
-      )
-    : undefined;
+  const joint = jointApplication(from, ownFrom, (notBefore) =>
+    familyTenYearResidence(
+      { timeline: principal.timeline, simulationDate },
+      notBefore,
+    ),
+  );
+  const pending = joint?.applicationDate
+    ? principalOpenOn(ctx, 'CL-FAMILY-RESIDENCE', joint.applicationDate)
+    : [];
   // Together with P where P can apply on this route that day too; otherwise
   // after P has settled, on whichever route comes first (SETF 12.1(b)).
-  const day = ownFrom(due)?.applicationDate;
-  const settlesOn =
-    day && joint?.applicationDate !== day
-      ? tenYearPartnerSettlesFirst(ctx, day)
+  const day = ownFrom(from)?.applicationDate;
+  const together =
+    !!day &&
+    joint?.applicationDate === day &&
+    pending.length <= principalOpen(ctx, day).length;
+  const first =
+    day && !(onRoute && together)
+      ? settlesFirst(ctx, day, shared.residence, isTenYearPartner, isChild)
       : undefined;
-  const first = principal.first;
-  const byRoute = first?.residence === 'CL-FAMILY-RESIDENCE';
-  if (day && settlesOn && (!byRoute || settlesOn < day)) {
+  if (day && first) {
+    const { years } = first.application;
     return {
-      years: first!.years,
-      start: addYears(day, -first!.years),
+      years,
+      start: addYears(day, -years),
       applicationDate: day,
-      settlesOn,
-      result: afterPrincipal(ctx, shared, byRoute, day, {
+      settlesOn: first.settlesOn,
+      alsoTogether: together,
+      togetherOn: joint?.applicationDate,
+      result: afterPrincipal(ctx, shared, first.application, day, {
         age,
         own: none,
         assumptions,
@@ -997,10 +1007,10 @@ export function familyChildPathway(
     start: addYears(applicationDate, -years),
     applicationDate,
     result: {
-      status: 'PASS',
+      status: pending.length ? 'UNKNOWN' : 'PASS',
       explanation: L(
-        `${age}；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（SETF 12.1(a)）；子女本人没有居留年限要求。`,
-        `${age}; settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (SETF 12.1(a)); the child has no residence requirement of their own.`,
+        `${age}；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（SETF 12.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
+        `${age}; settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (SETF 12.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
       ),
       assumptions,
     },

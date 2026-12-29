@@ -1817,12 +1817,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       }).law.summary;
     const note = `按全球人才，英语还没有填（要 B2）。${wait('2030-06-03')}`;
     expect(summary({ english: { cefrLevel: 'B2' } })).toBe(note);
-    expect(summary({ english: undefined })).toBe(
-      note.replace(
-        /。$/,
-        '；还要确认：Global Talent dependent partner / child 随主申请人定居。',
-      ),
-    );
+    expect(summary({ english: undefined })).toBe(note);
     // The day itself is checked, not only the one they had together before.
     expect(
       summary({ english: { cefrLevel: 'B2' } }, [

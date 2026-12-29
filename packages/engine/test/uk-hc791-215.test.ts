@@ -1145,18 +1145,20 @@ describe('review215-3 decision 4: the window bounds the partner only where it bi
     });
   // The partner's permission lapses on 2027-06-30; a new one starts on
   // 2027-10-01, after the window.
-  const partnerRule = (locale: Locale, socCode: string) =>
+  const lapsed = [
+    partner('2023-01-01', '2027-06-30'),
+    partner('2027-10-01', '2033-09-30'),
+  ];
+  const partnerRule = (
+    locale: Locale,
+    socCode: string,
+    episodes: ImmigrationEpisode[],
+  ) =>
     rule(
       evaluate({
         ...p31b.request,
         principal: principal(socCode),
-        timeline: {
-          ...p31b.request.timeline,
-          episodes: [
-            partner('2023-01-01', '2027-06-30'),
-            partner('2027-10-01', '2033-09-30'),
-          ],
-        },
+        timeline: { ...p31b.request.timeline, episodes },
         simulationDate: '2027-03-01',
         locale,
       }).byRuleSet['current-law-2026-11']!,
@@ -1164,15 +1166,21 @@ describe('review215-3 decision 4: the window bounds the partner only where it bi
     );
 
   test.each(['zh-CN', 'en'] as const)(
-    '%s: a principal bound by the window: no partner permission in it, no SW 39.1(b)',
+    '%s: a principal bound by the window: no partner permission in it, SW 39.1(b) only after ten years',
     (locale) => {
-      const bound = partnerRule(locale, '2136');
-      expect(bound?.status).toBe('FAIL');
-      expect(bound?.explanation).not.toContain('SW 39.1(b)');
+      const bound = partnerRule(locale, '2136', lapsed);
+      expect(bound?.explanation).toContain('2032-07-04');
+      expect(bound?.explanation).not.toContain('2027-08-01');
+      // Held throughout, the partner can apply once they are settled.
+      const throughout = [partner('2023-01-01', '2033-09-30')];
+      const after = partnerRule(locale, '2136', throughout);
+      expect(after?.explanation).toContain('2027-12-04');
+      expect(after?.explanation).toContain('SW 39.1(b)');
       // A principal in a Table 3 job (SW 21.3) has no window and can still
       // apply on the partner's date (SW 39.1(a)).
-      const exempt = partnerRule(locale, '2231');
-      expect(exempt?.status).not.toBe('FAIL');
+      const exempt = partnerRule(locale, '2231', throughout);
+      expect(exempt?.explanation).toContain('2027-12-04');
+      expect(exempt?.explanation).not.toContain('SW 39.1(b)');
     },
   );
 });
@@ -2938,9 +2946,16 @@ describe('review221-4 risk 2: the partner keeps the principal’s wider window',
   const principal = timeline({
     incomeYears: [],
     episodes: [
-      sw('2022-01-01', '2023-12-31', 26000),
-      sw('2024-01-01', '2027-12-31', 26000, '6135'),
-      sw('2028-01-01', '2032-12-31', 26000, '6135'),
+      sw('2022-01-01', '2023-12-31', 33000),
+      sw('2024-01-01', '2027-12-31', 33000, '6135'),
+      sw('2028-01-01', '2031-06-30', 33000, '6135'),
+      // No longer a Skilled Worker once ten years are complete.
+      {
+        route: 'INNOVATOR_FOUNDER',
+        role: 'MAIN',
+        validFrom: '2031-07-01',
+        validTo: '2034-06-30',
+      },
     ],
   });
   const partner = (from: string): Partial<PersonTimeline> => ({

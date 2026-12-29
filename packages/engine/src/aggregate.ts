@@ -62,22 +62,13 @@ import {
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
-import {
-  familyFiveYearFiling,
-  tenYearPartnerSettlesFirst,
-} from './rules/current-law/family';
-import {
-  globalTalentAppliesOn,
-  globalTalentSettlesFirst,
-} from './rules/current-law/global-talent';
+import { familyFiveYearFiling } from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
   clSwGoingRate,
   clSwSalary,
   pendingOnJointDay,
-  principalAppliesOn,
   principalPeriodStart,
-  principalSettlesFirst,
   principalSkilledWorkerRoute,
   SALARY_RULES,
   fiveYearBasis,
@@ -101,10 +92,10 @@ import {
   groupsOf,
 } from './rules/es-residence';
 import type {
+  ForDependants,
   IsoDate,
   PersonTimeline,
   PrincipalApplication,
-  PrincipalShort,
   Rule,
   RuleContext,
   RuleId,
@@ -132,8 +123,10 @@ interface Candidate {
   residence?: RuleId;
   /** Earned Settlement 3 and 5-year pathways: the requirement naming it. */
   entry?: RuleId;
-  /** Current law: `settlesFirst` of a dependant's route (FilingRoute). */
+  /** Current law: the day a dependant's principal is taken to settle on first. */
   settlesFirst?: IsoDate;
+  /** They could apply together with the dependant too. */
+  alsoTogether?: boolean;
   /**
    * Current law: a route that waits for an exemption (contracts §23), with its
    * rules as on that later day.
@@ -170,7 +163,8 @@ const sameRoute = (a: Candidate, b: Candidate) =>
  * something left to confirm on that day: another one open then comes first.
  */
 const leavesOpen = (c: Candidate) =>
-  !!c.settlesFirst || (!!c.waits && statusOf(c) !== 'PASS');
+  (!!c.settlesFirst && !c.alsoTogether) ||
+  (!!c.waits && statusOf(c) !== 'PASS');
 
 /** The rule ids `c` rests on; toAssessment puts them in `rules` order. */
 const basisOf = (c: Candidate): RuleId[] => [
@@ -824,9 +818,7 @@ interface CurrentLaw {
   assessment: SettlementAssessment;
   /** SimulationResult.principalSettles. */
   principalSettles?: IsoDate;
-  /** For their dependants (RuleContext.principal). */
-  first?: PrincipalApplication;
-  short?: PrincipalShort;
+  forDependants?: ForDependants;
   /** Those with a filing date and no failed requirement other than language. */
   routes: () => FilingRoute[];
   /** On Hong Kong BN(O): the day to settle on it, whichever route comes first. */
@@ -848,6 +840,8 @@ interface FilingRoute {
   level: () => CefrLevel | undefined;
   /** The titles of its other requirements that are still unknown. */
   unconfirmed: string[];
+  /** All that it still needs on that day. */
+  open: RuleOutcome[];
   /**
    * The first day the principal can settle, where the two cannot apply
    * together on `day` (SW 39.1(b)).
@@ -1091,7 +1085,7 @@ function principalNote(
 ): string | undefined {
   const { simulationDate, principal } = ctx;
   if (!principal?.short) return undefined;
-  const { timeline, result, short } = principal;
+  const { timeline, result, short, openOn } = principal;
   const [met] = assessCurrentLaw(
     {
       ...ctx,
@@ -1101,7 +1095,8 @@ function principalNote(
           ...result,
           byRuleSet: { ...result.byRuleSet, 'current-law-2026-11': short.law },
         },
-        first: short.first,
+        applications: [short.application],
+        openOn,
       },
     },
     ruleList,
@@ -1161,15 +1156,13 @@ function earningsAtFiling(
  * `ctx` on a later `date`, still projected from the date it is for. A last
  * recorded permission that has run out by then is renewed for twice the
  * longest period, which starts again after a long trip (as in a comparison,
- * contracts §24). The principal can still apply on the route projected for
- * them; a Skilled Worker principal is taken as settled on `settles`, before
- * their window closes (contracts §23).
+ * contracts §24). The principal keeps the result of the day it is for: they
+ * can still apply on `date`, or have settled on the day projected for them.
  */
 function contextOn(
   ctx: RuleContext,
   rules: Rule[],
   date: IsoDate,
-  settles?: IsoDate,
 ): RuleContext {
   const { principal } = ctx;
   const on = (person: PersonTimeline) => {
@@ -1181,29 +1174,13 @@ function contextOn(
         )
       : timeline;
   };
-  const law = principal?.result.byRuleSet['current-law-2026-11'];
   return withSettling(rules, {
     ...ctx,
     timeline: on(ctx.timeline),
     simulationDate: date,
     projectedFrom: ctx.projectedFrom ?? ctx.simulationDate,
     ...(principal && {
-      principal: {
-        ...principal,
-        timeline: {
-          ...on(principal.timeline),
-          ...(settles && { takenAsSettledOn: settles }),
-        },
-        result: {
-          ...principal.result,
-          byRuleSet: {
-            'current-law-2026-11':
-              law?.earliestDate && law.earliestDate < date
-                ? { ...law, earliestDate: date }
-                : law,
-          },
-        },
-      },
+      principal: { ...principal, timeline: on(principal.timeline) },
     }),
   });
 }
@@ -1218,57 +1195,32 @@ export function withSettling(rules: Rule[], ctx: RuleContext): RuleContext {
   const { principal, simulationDate, projectedFrom, locale } = ctx;
   const from = principal?.timeline.takenAsSettledOn;
   if (!principal || !from || from > simulationDate) return ctx;
-  const settling = principalApplication(
-    assessCurrentLaw(
-      {
-        timeline: timelineAtFiling(principal.timeline, from),
-        simulationDate: from,
-        projectedFrom,
-        locale,
-      },
-      rules,
-    )
-      .routes()
-      .filter(({ day }) => day <= simulationDate),
-    !projectedFrom,
-  );
-  return settling ? { ...ctx, principal: { ...principal, settling } } : ctx;
-}
-
-/**
- * The first of these applications, and of several on one day the one that
- * leaves the least open. `window`: whether a refusal still to be answered
- * counts (CL-SW-ONE-OFF); a look ahead takes a day in the window and leaves it
- * to the principal's own result, as a joint day does.
- */
-function principalApplication(
-  routes: FilingRoute[],
-  window: boolean,
-): PrincipalApplication | undefined {
-  return routes
-    .map(({ day, candidate, language }) => {
-      const others = candidate.rules.filter(
-        (r) => !LANGUAGE_RULES.includes(r.id),
-      );
-      const oneOff = others.filter((r) => r.id === 'CL-SW-ONE-OFF');
-      return {
-        day,
-        years: candidate.years,
-        residence: candidate.residence,
-        open: [
-          ...others.filter((r) => !oneOff.includes(r)),
-          ...language,
-          ...(window ? oneOff : []),
-        ].filter((r) => r.status !== 'PASS'),
-      };
-    })
+  const [settling] = assessCurrentLaw(
+    {
+      timeline: timelineAtFiling(principal.timeline, from),
+      simulationDate: from,
+      projectedFrom,
+      locale,
+    },
+    rules,
+  )
+    .routes()
+    .filter(({ day }) => day <= simulationDate)
+    .map(applicationOf)
     .sort(
       (a, b) =>
         a.day.localeCompare(b.day) ||
         a.open.length - b.open.length ||
         a.years - b.years,
-    )[0];
+    );
+  return settling ? { ...ctx, principal: { ...principal, settling } } : ctx;
 }
+
+const applicationOf = ({
+  day,
+  candidate: { years, residence },
+  open,
+}: FilingRoute): PrincipalApplication => ({ day, years, residence, open });
 
 function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const L = textFor(ctx);
@@ -1353,18 +1305,21 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   const swPartnerResidence = skilledWorkerPartnerResidence(ctx);
   const swChildFiling = skilledWorkerChildFiling(ctx);
   const swChildDate = swChildFiling?.applicationDate;
-  // The principal can settle first on another route (SW 39.1(b)).
-  const childYears = (
-    (swChildFiling?.settlesOn && ctx.principal?.first) ||
-    (swChildFiling?.takenAsSettledOn && ctx.principal?.settling) ||
-    principalSkilledWorkerRoute(ctx)
-  ).years;
+  // On the principal's own period, whichever route they settle on.
+  const childYears =
+    swChildFiling?.principalYears ??
+    (
+      swChildFiling?.application ??
+      (swChildFiling?.takenAsSettledOn
+        ? ctx.principal!.settling!
+        : principalSkilledWorkerRoute(ctx))
+    ).years;
   // The principal's qualifying period, which the child settles with
   // (review221-1 risk, review221-2 risk 1); a settled principal has none to
   // project.
-  const swChildStart = swChildFiling?.principal
-    ? principalPeriodStart(ctx, swChildFiling.principal)
-    : swChildDate && addYears(swChildDate, -childYears);
+  const swChildStart =
+    (swChildFiling && principalPeriodStart(ctx, swChildFiling)) ??
+    (swChildDate && addYears(swChildDate, -childYears));
   const presence = applicationPresence(ctx.timeline, ctx.simulationDate, L);
   const privateLife = privateLifeQualifying(ctx);
   // Dependants (contracts §15).
@@ -1384,7 +1339,10 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   // How a dependant's day rests on the principal settling before them.
   const withPrincipal =
     swPartnerResidence ?? swChildFiling ?? gtDependant ?? familyChild;
-  const settlesOn = withPrincipal?.takenAsSettledOn ?? withPrincipal?.settlesOn;
+  const afterPrincipal = {
+    settlesFirst: withPrincipal?.takenAsSettledOn ?? withPrincipal?.settlesOn,
+    alsoTogether: withPrincipal?.alsoTogether,
+  };
   const theirDate =
     ctx.principal?.result.byRuleSet['current-law-2026-11']?.earliestDate;
   // In scope as a partner or child only with the principal (CL-SCOPE).
@@ -1576,7 +1534,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
               ...(pathway.applicationDate && {
                 applicationDate: pathway.applicationDate,
               }),
-              ...(settlesOn && { settlesFirst: settlesOn }),
+              ...afterPrincipal,
               rules: pick(id, 'CL-ENGLISH', 'CL-KOL'),
               // An adult dependant relative also needs their own 5 years.
               ...(hkKind === 'RELATIVE' &&
@@ -1716,12 +1674,12 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
             // Keep the joint date while the principal only has evidence
             // to confirm on that day.
             ...((pick('CL-SW-PARTNER-5Y')[0].status === 'PASS' ||
-              pendingOnJointDay(swPartnerResidence).length > 0 ||
-              !!swPartnerResidence?.principalSettles ||
+              pendingOnJointDay(ctx, swPartnerResidence).length > 0 ||
+              !!swPartnerResidence?.application ||
               !!swPartnerResidence?.takenAsSettledOn) && {
               start: swPartnerResidence?.start,
               applicationDate: swPartnerResidence?.applicationDate,
-              settlesFirst: settlesOn,
+              ...afterPrincipal,
             }),
             rules: pick('CL-SW-PARTNER-5Y', 'CL-ENGLISH', 'CL-KOL'),
           },
@@ -1735,7 +1693,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
             years: childBirth ? 0 : childYears,
             start: swChildStart,
             applicationDate: childBirth ? ctx.simulationDate : swChildDate,
-            ...(!childBirth && settlesOn && { settlesFirst: settlesOn }),
+            ...(!childBirth && afterPrincipal),
             rules: pick('CL-SW-CHILD', 'CL-ENGLISH', 'CL-KOL'),
           },
         ]
@@ -1780,6 +1738,13 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     candidate.rules
       .filter(isLanguage)
       .map((rule) => languageAt(rule, candidate, filingDay(candidate)));
+  const openOn = (candidate: Candidate, day: IsoDate) =>
+    [
+      ...candidate.rules.filter((rule) => !isLanguage(rule)),
+      ...candidate.rules
+        .filter(isLanguage)
+        .map((rule) => languageAt(rule, candidate, day)),
+    ].filter((rule) => rule.status !== 'PASS');
   /** Known to fall short on English or Life in the UK on its date. */
   const isShort = (candidate: Candidate) =>
     languageOf(candidate).some((rule) => rule.status === 'FAIL');
@@ -1820,70 +1785,53 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       unconfirmed: rules
         .filter((rule) => !isLanguage(rule) && rule.status === 'UNKNOWN')
         .map((rule) => rule.title),
-      // Not needed on a day the principal can apply together with them.
-      settlesFirst:
-        candidate.settlesFirst &&
-        (candidate.waits ||
-          !(gtDependant ? globalTalentAppliesOn : principalAppliesOn)(ctx, day))
-          ? candidate.settlesFirst
-          : undefined,
+      open: openOn(candidate, day),
+      settlesFirst: candidate.alsoTogether ? undefined : candidate.settlesFirst,
     };
   };
-  // The routes open on a later day. A dependant's principal can have settled by
-  // then, on the day projected here.
-  const principalFirst =
-    partner || child
-      ? (by: IsoDate) => principalSettlesFirst(ctx, by)?.settlesOn
-      : gtDependant
-        ? (by: IsoDate) => globalTalentSettlesFirst(ctx, by)
-        : (by: IsoDate) => tenYearPartnerSettlesFirst(ctx, by);
   const routesFrom = (from: IsoDate) =>
-    assessCurrentLaw(
-      contextOn(
-        ctx,
-        ruleList,
-        from,
-        withPrincipal?.takenAsSettledOn ?? principalFirst(from),
-      ),
-      ruleList,
-    ).routes();
+    assessCurrentLaw(contextOn(ctx, ruleList, from), ruleList).routes();
   // A route known to fall short on English or Life in the UK on its date can
-  // wait for the exemption at 65, and one for a partner or child on Hong Kong
-  // BN(O), or of a principal who waits for that age, for the 15-year exception:
+  // wait for the exemption at 65, and one for a partner or child for the
+  // 15-year exception, on Hong Kong BN(O) or where the principal waits for 65:
   // the first day it is open from then on, as an assessment on that day finds
   // (contracts §23).
   const short = candidates.filter((c) => dueOf(c) && isShort(c));
   if (short.length && !ctx.projectedFrom) {
     const principalWaits =
-      theirDate &&
+      !!theirDate &&
       ageExempt(ctx.principal!.timeline, theirDate) &&
-      !ageExempt(ctx.principal!.timeline, ctx.simulationDate)
-        ? theirDate
-        : undefined;
-    // The latest route that does not fall short: after a long trip it can be
-    // later than an exemption more than ten years away. So can the day of a
-    // principal who waits, from which the ten years count for the dependant.
+      !ageExempt(ctx.principal!.timeline, ctx.simulationDate);
+    // Or by the day on which both could apply if the principal did not settle
+    // first.
+    const together = withPrincipal?.togetherOn ?? '';
+    // An exemption can be more than ten years away, but no later than the
+    // latest route that does not fall short, which can be after a long trip,
+    // or than that day, or than ten years after a principal who waits.
     const until = [
       ...candidates.map((c) => (!short.includes(c) && dueOf(c)) || ''),
+      together,
       principalWaits
-        ? addYears(principalWaits, cl.values.longResidenceQualifyingYears.value)
+        ? addYears(theirDate, cl.values.longResidenceQualifyingYears.value)
         : '',
     ]
       .sort()
       .at(-1);
+    const fifteenYears = fifteenYearsFrom(ctx, until);
     for (const exempt of [
       exemptAgeFrom(ctx, until),
-      onBno || principalWaits ? fifteenYearsFrom(ctx, until) : undefined,
+      onBno || principalWaits || (fifteenYears && fifteenYears <= together)
+        ? fifteenYears
+        : undefined,
     ]) {
       const from = exempt && nextKnownApplicationDate(ctx.timeline, exempt);
       for (const later of from ? routesFrom(from) : []) {
-        const { candidate, day, settlesFirst } = later;
+        const { candidate, day } = later;
         const own = short.find((c) => sameRoute(c, candidate));
         if (own && dueOf(own)! < day && !lacksLanguage(later))
           candidates.push({
             ...candidate,
             applicationDate: day,
-            settlesFirst,
             waits: true,
           });
       }
@@ -1939,9 +1887,13 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
             ),
           };
         }
-        return location.status === 'UNKNOWN' && statusOf(checked) !== 'PASS'
-          ? []
-          : [checked];
+        // What the principal still needs does not hang on this trip.
+        const open = checked.rules.some(
+          (r) =>
+            r.status === 'FAIL' ||
+            (r.status === 'UNKNOWN' && !DEPENDANT_RULES.includes(r.id)),
+        );
+        return location.status === 'UNKNOWN' && open ? [] : [checked];
       })
     : candidates;
   const canProject = (candidate: Candidate) => {
@@ -2182,8 +2134,6 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     ...toAssessment(decision, displayed, assumptions, L),
     ...(summary && { summary }),
   };
-  const firstOf = (list: FilingRoute[]) =>
-    principalApplication(list, !ctx.projectedFrom);
   // Today, with something else left to confirm, English would not give a date.
   const [held] = notYet
     ? otherRoutes
@@ -2195,6 +2145,27 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         )
         .sort((a, b) => a.day.localeCompare(b.day))
     : [];
+  // Without a date, the route with the least that has failed, then with the
+  // least open; the residence itself only where nothing else is missing.
+  const [closest] = date
+    ? []
+    : candidates
+        .map((c) => ({
+          open: openOn(c, ctx.simulationDate),
+          residence: rules.filter(
+            (r) => r.id === c.residence && r.status !== 'PASS',
+          ),
+        }))
+        .sort((a, b) => {
+          const [x, y] = [a, b].map(({ open, residence }) => {
+            const all = [...open, ...residence];
+            return [
+              all.filter((r) => r.status === 'FAIL').length,
+              all.length,
+            ] as const;
+          });
+          return x[0] - y[0] || x[1] - y[1];
+        });
   return {
     assessment,
     // A dependant's date can rest on the principal settling first.
@@ -2204,20 +2175,31 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id))
         ? projected.settlesFirst
         : undefined,
-    first: firstOf(routes().filter(({ day }) => day === date)),
-    short: held && {
-      needs: needsOf(L, held),
-      law: {
-        ...assessment,
-        outcome:
-          held.day === ctx.simulationDate
-            ? 'LIKELY_ELIGIBLE'
-            : 'LIKELY_NOT_ELIGIBLE',
-        pathwayYears: held.candidate.years,
-        earliestDate: held.day,
-        decidedBy: basisOf(held.candidate),
+    forDependants: {
+      applications: routes().map(applicationOf),
+      short: held && {
+        needs: needsOf(L, held),
+        law: {
+          ...assessment,
+          outcome:
+            held.day === ctx.simulationDate
+              ? 'LIKELY_ELIGIBLE'
+              : 'LIKELY_NOT_ELIGIBLE',
+          pathwayYears: held.candidate.years,
+          earliestDate: held.day,
+          decidedBy: basisOf(held.candidate),
+        },
+        application: applicationOf(held),
       },
-      first: firstOf([held])!,
+      openOn: (residence, day) => {
+        // One that waits has its rules as on its own day.
+        const own = filingCandidates
+          .filter((c) => c.residence === residence && dueOf(c)! <= day)
+          .sort((a, b) => dueOf(a)!.localeCompare(dueOf(b)!))
+          .at(-1);
+        return own ? openOn(own, day) : [];
+      },
+      lacks: closest?.open.length ? closest.open : closest?.residence,
     },
     routes,
     bnoDate,
@@ -2237,7 +2219,7 @@ export function assess(
   rules: Rule[],
   ctx: RuleContext,
   filingDate?: IsoDate,
-): Pick<CurrentLaw, 'assessment' | 'principalSettles' | 'first' | 'short'> {
+): Pick<CurrentLaw, 'assessment' | 'principalSettles' | 'forDependants'> {
   return kind === 'ANNOUNCED'
     ? { assessment: assessEarnedSettlement(ctx, rules, filingDate) }
     : assessCurrentLaw(ctx, rules);

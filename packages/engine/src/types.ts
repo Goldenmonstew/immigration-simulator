@@ -439,10 +439,7 @@ export interface RuleMeta {
   pendingDetails: string[];
 }
 
-/**
- * A principal's settlement application as their dependants need it: on
- * whichever route, of several on one day the one that leaves the least open.
- */
+/** A principal's settlement application, on whichever route, as their dependants need it. */
 export interface PrincipalApplication {
   day: IsoDate;
   /** The length of that route. */
@@ -461,9 +458,20 @@ export interface PrincipalApplication {
 export interface PrincipalShort {
   /** What it takes, e.g. "B2 English and the Life in the UK test". */
   needs: string;
-  /** Their result, and `first` of it, if they had that. */
+  /** Their result if they had that. */
   law: SettlementAssessment;
-  first: PrincipalApplication;
+  application: PrincipalApplication;
+}
+
+/** What a principal's current-law assessment tells their dependants. */
+export interface ForDependants {
+  /** On each route with a day for it, theirs being the earliest that is open. */
+  applications?: PrincipalApplication[];
+  short?: PrincipalShort;
+  /** What an application on `date`, by that residence, still needs. */
+  openOn?: (residence: RuleId, date: IsoDate) => RuleOutcome[];
+  /** Without a date: what the route that comes closest still needs. */
+  lacks?: RuleOutcome[];
 }
 
 export interface RuleContext {
@@ -475,12 +483,9 @@ export interface RuleContext {
    */
   projectedFrom?: IsoDate;
   /** Dependants only: the principal's timeline and result on the same date. */
-  principal?: {
+  principal?: ForDependants & {
     timeline: PersonTimeline;
     result: SimulationResult;
-    /** The application their current-law result gives a date for. */
-    first?: PrincipalApplication;
-    short?: PrincipalShort;
     /** Where they are taken as settled first (`takenAsSettledOn`, §24). */
     settling?: PrincipalApplication;
   };

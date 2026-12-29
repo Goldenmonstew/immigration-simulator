@@ -10,6 +10,7 @@ import type {
   ImmigrationEpisode,
   IsoDate,
   PersonTimeline,
+  PrincipalApplication,
   RuleContext,
   RuleId,
   RuleOutcome,
@@ -27,8 +28,12 @@ export interface DependantPathway {
   years: number;
   start?: IsoDate;
   applicationDate?: IsoDate;
-  /** P settles first, on this day (settlesFirst). */
+  /** P settles first (settlesFirst). */
   settlesOn?: IsoDate;
+  /** P could apply on `applicationDate` too: it does not rest on this. */
+  alsoTogether?: boolean;
+  /** Where P settles first: the day on which both could apply instead. */
+  togetherOn?: IsoDate;
   /** P is taken as settled on this day (RuleContext.principal.settling). */
   takenAsSettledOn?: IsoDate;
   result: Omit<RuleResult, 'sources'>;
@@ -40,27 +45,55 @@ type Holds = (episode: ImmigrationEpisode) => boolean;
 export const principalLaw = (ctx: RuleContext) =>
   ctx.principal?.result.byRuleSet[RULE_SET];
 
+/**
+ * The first day on which P can have applied: the one their result gives, or
+ * this one where a look ahead is past it (contracts §23).
+ */
+export const principalFrom = (ctx: RuleContext): IsoDate | undefined => {
+  const due = principalLaw(ctx)?.earliestDate;
+  return due && (due > ctx.simulationDate ? due : ctx.simulationDate);
+};
+
+/** `date` is today, on which P has not settled yet. */
+export const isToday = (ctx: RuleContext, date: IsoDate) =>
+  !ctx.projectedFrom && date === ctx.simulationDate;
+
 const holdsOn = (timeline: PersonTimeline, date: IsoDate, holds: Holds) => {
   const episode = episodeOn(timeline, date);
   return !!episode && holds(episode);
 };
 
 /**
- * A dependant can also apply once P has settled, on whichever route, if both
- * held permission on the dependant's route then (SW 39.1(b), GT 27.1(b), SETF
- * 12.1(b)): the first such day from the one P's result gives, by `last` where P
- * has a deadline. The last grants are taken as renewed up to `by`, when the
+ * P's applications by `by`, for a dependant who applies then: the one that
+ * leaves the least open first, then the earliest.
+ */
+export const principalApplications = (ctx: RuleContext, by: IsoDate) =>
+  (ctx.principal?.applications ?? [])
+    .filter(({ day }) => day <= by)
+    .sort(
+      (a, b) =>
+        a.open.length - b.open.length ||
+        a.day.localeCompare(b.day) ||
+        a.years - b.years,
+    );
+
+/** What P still needs, to have settled when a dependant applies on `by`. */
+export const principalOpen = (ctx: RuleContext, by: IsoDate): RuleOutcome[] =>
+  principalApplications(ctx, by)[0]?.open ?? [];
+
+/**
+ * The first day from `from` to `last` on which both held permission on the
+ * dependant's route. The last grants are taken as renewed up to `by`, when the
  * dependant applies.
  */
-export function settlesFirst(
+export function bothHold(
   ctx: RuleContext,
   by: IsoDate,
+  from: IsoDate,
   principalHolds: Holds,
   holds: Holds,
   last = by,
 ): IsoDate | undefined {
-  const from = principalLaw(ctx)?.earliestDate;
-  if (!from) return undefined;
   const own = timelineAtFiling(ctx.timeline, by);
   const principal = timelineAtFiling(ctx.principal!.timeline, by);
   return [from, ...own.episodes.map((e) => e.validFrom)]
@@ -70,6 +103,33 @@ export function settlesFirst(
       (day) =>
         holdsOn(own, day, holds) && holdsOn(principal, day, principalHolds),
     );
+}
+
+/** P settles before the dependant applies. */
+export interface SettlesFirst {
+  application: PrincipalApplication;
+  settlesOn: IsoDate;
+}
+
+/**
+ * A dependant can also apply once P has settled, on whichever route, if both
+ * held permission on the dependant's route then (SW 39.1(b), GT 27.1(b), SETF
+ * 12.1(b)). On the dependant's very day only by another route than `shared`,
+ * which would be together.
+ */
+export function settlesFirst(
+  ctx: RuleContext,
+  by: IsoDate,
+  shared: RuleId,
+  principalHolds: Holds,
+  holds: Holds,
+): SettlesFirst | undefined {
+  for (const application of principalApplications(ctx, by)) {
+    const { day, residence } = application;
+    const settlesOn = bothHold(ctx, by, day, principalHolds, holds);
+    if (settlesOn && (settlesOn < by || residence !== shared))
+      return { application, settlesOn };
+  }
 }
 
 /** P taken as settled first, if both held that permission then. */
@@ -90,9 +150,12 @@ export function takenAsSettled(
     : undefined;
 }
 
-/** What P's own application still needs on its day. */
-export const principalOpen = (ctx: RuleContext): RuleOutcome[] =>
-  ctx.principal?.first?.open ?? [];
+/** What P's application on `date`, by that residence, still needs. */
+export const principalOpenOn = (
+  ctx: RuleContext,
+  residence: RuleId,
+  date: IsoDate,
+): RuleOutcome[] => ctx.principal?.openOn?.(residence, date) ?? [];
 
 const titlesOf = (rules: RuleOutcome[], L: Lang) =>
   L(
@@ -108,6 +171,28 @@ export const ifPrincipalMeets = (L: Lang, open: RuleOutcome[]) =>
         `, if the principal applicant’s ${titlesOf(open, L)} can be met or confirmed`,
       )
     : '';
+
+/** Why P cannot settle yet, for a text that says so. */
+export const principalLacks = (ctx: RuleContext, L: Lang) => {
+  const lacks = ctx.principal?.lacks ?? [];
+  return lacks.length
+    ? L(
+        `（${titlesOf(lacks, L)}还没有满足或确认）`,
+        ` (${titlesOf(lacks, L)} still to be met or confirmed)`,
+      )
+    : '';
+};
+
+/** The same where P's details are not enough to tell. */
+export const principalToConfirm = (ctx: RuleContext, L: Lang) => {
+  const lacks = ctx.principal?.lacks ?? [];
+  return lacks.length
+    ? L(
+        `，待确认${titlesOf(lacks, L)}`,
+        `; still to confirm: ${titlesOf(lacks, L)}`,
+      )
+    : '';
+};
 
 const SETTLES_BY: Partial<Record<RuleId, [string, string]>> = {
   'CL-SW-RESIDENCE-5Y': [
@@ -126,13 +211,18 @@ const SETTLES_BY: Partial<Record<RuleId, [string, string]>> = {
 };
 
 /** On which route P settles first, where that is worth saying. */
-export const principalSettlesHow = (ctx: RuleContext, L: Lang) => {
-  const how = SETTLES_BY[ctx.principal?.first?.residence ?? ''];
+export const principalSettlesHow = (
+  L: Lang,
+  { residence }: PrincipalApplication,
+) => {
+  const how = SETTLES_BY[residence ?? ''];
   return how ? L(...how) : '';
 };
 
 /** The route a dependant shares with P, for the texts below. */
 interface SharedRoute {
+  /** The rule on P's residence. */
+  residence: RuleId;
   name: string;
   /** The dependant's permission on it. */
   permission: string;
@@ -147,8 +237,8 @@ const spaced = (name: string) => (/\w$/.test(name) ? `${name} ` : name);
 /** The result of a dependant who applies on `date`, once P has settled. */
 export function afterPrincipal(
   ctx: RuleContext,
-  { name, permission, together, after }: SharedRoute,
-  onRoute: boolean,
+  { residence, name, permission, together, after }: SharedRoute,
+  application: PrincipalApplication,
   date: IsoDate,
   {
     age,
@@ -157,20 +247,20 @@ export function afterPrincipal(
   }: { age?: string; own: string; assumptions: string[] },
 ): Omit<RuleResult, 'sources'> {
   const L = textFor(ctx);
-  const open = principalOpen(ctx);
-  const settles = principalLaw(ctx)!.earliestDate!;
-  const how = principalSettlesHow(ctx, L);
+  const { day: settles, open } = application;
+  const how = principalSettlesHow(L, application);
   const zh = spaced(name);
-  const now = date === ctx.simulationDate;
-  const apart = onRoute
-    ? L(
-        `在本人可以递交的那天，主申请人不能同日按 ${zh}路线申请（${together}）`,
-        `They cannot apply on the ${name} route on the day this person can (${together})`,
-      )
-    : L(
-        `按这条路线定居，不算与本人同时按 ${zh}路线获批（${together}）`,
-        `Settling on that route is not being granted settlement on the ${name} route at the same time as this person (${together})`,
-      );
+  const now = isToday(ctx, date);
+  const apart =
+    application.residence === residence
+      ? L(
+          `在本人可以递交的那天，主申请人不能同日按 ${zh}路线申请（${together}）`,
+          `They cannot apply on the ${name} route on the day this person can (${together})`,
+        )
+      : L(
+          `按这条路线定居，不算与本人同时按 ${zh}路线获批（${together}）`,
+          `Settling on that route is not being granted settlement on the ${name} route at the same time as this person (${together})`,
+        );
   const text = now
     ? L(
         `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 ${zh}许可的，本人可以在其获批以后申请（${after}）`,
@@ -197,26 +287,20 @@ export function afterPrincipal(
   };
 }
 
-/**
- * Where P is taken as settled first (RuleContext.principal.settling): by a
- * comparison, or on a later day this result looks ahead to.
- */
-export function takenAsSettledText(
-  ctx: RuleContext,
+/** The same where P is taken as settled first (RuleContext.principal.settling). */
+export const takenAsSettledText = (
+  L: Lang,
   day: IsoDate,
-  { name, permission, after }: Omit<SharedRoute, 'together'>,
-) {
-  const L = textFor(ctx);
-  return ctx.projectedFrom
-    ? L(
-        `假设主申请人先定居（推算 ${day} 起可以申请），定居时持有 ${spaced(name)}许可，本人当时持其 ${permission} 许可（${after}）`,
-        `This assumes the principal applicant settles first (they can apply from ${day}) while holding ${name} permission and while this person holds their ${permission} permission (${after})`,
-      )
-    : L(
-        `按主申请人已于 ${day} 先定居计算（推算最早日期时也这样假设），当时主申请人持有 ${spaced(name)}许可、本人持其 ${permission} 许可（${after}）`,
-        `This takes the principal applicant as having settled first, on ${day}, as the projected date does; they then held ${name} permission and this person their ${permission} permission (${after})`,
-      );
-}
+  {
+    name,
+    permission,
+    after,
+  }: Pick<SharedRoute, 'name' | 'permission' | 'after'>,
+) =>
+  L(
+    `按主申请人已于 ${day} 先定居计算（推算最早日期时也这样假设），当时主申请人持有 ${spaced(name)}许可、本人持其 ${permission} 许可（${after}）`,
+    `This takes the principal applicant as having settled first, on ${day}, as the projected date does; they then held ${name} permission and this person their ${permission} permission (${after})`,
+  );
 
 export const needsPrincipal = (L: Lang, assumptions: string[]) => ({
   status: 'UNKNOWN' as const,
@@ -245,7 +329,7 @@ export function principalNotReady(
     return {
       status: 'UNKNOWN',
       explanation: L(
-        `主申请人当前不在 ${route} 路线上；若其已定居，请填写主申请人的定居日期与路线。`,
+        `主申请人当前不在 ${spaced(route)}路线上；若其已定居，请填写主申请人的定居日期与路线。`,
         `The principal applicant is not currently on the ${route} route; if they have already settled, enter their settlement date and route.`,
       ),
       assumptions,
@@ -256,22 +340,22 @@ export function principalNotReady(
     ? {
         status: 'FAIL',
         explanation: L(
-          `主申请人目前不能按 ${route} 路线定居，本人不能随其定居。`,
-          `The principal applicant cannot currently settle on the ${route} route, so this person cannot settle with them.`,
+          `主申请人目前不能按 ${spaced(route)}路线定居${principalLacks(ctx, L)}，本人不能随其定居。`,
+          `The principal applicant cannot currently settle on the ${route} route${principalLacks(ctx, L)}, so this person cannot settle with them.`,
         ),
         assumptions,
       }
     : {
         status: 'UNKNOWN',
-        // With decidedBy, P's result rests on another pathway (§16.2).
-        explanation: result?.decidedBy
+        // With a date, P's result rests on another pathway (§16.2).
+        explanation: result?.earliestDate
           ? L(
-              `主申请人的现行法律结论不是按 ${route} 路线得出的（例如按 Long Residence），本人随其按 ${route} 路线定居的时间无法判断。`,
+              `主申请人的现行法律结论不是按 ${spaced(route)}路线得出的（例如按 Long Residence），本人随其按 ${spaced(route)}路线定居的时间无法判断。`,
               `The principal applicant’s current-rules result is not on the ${route} route (for example, it is under Long Residence), so when this person could settle with them on the ${route} route cannot be determined.`,
             )
           : L(
-              `主申请人的信息不足以判断其能否按 ${route} 路线定居。`,
-              `The principal applicant’s details are not enough to determine whether they can settle on the ${route} route.`,
+              `主申请人的信息不足以判断其能否按 ${spaced(route)}路线定居${principalToConfirm(ctx, L)}。`,
+              `The principal applicant’s details are not enough to determine whether they can settle on the ${route} route${principalToConfirm(ctx, L)}.`,
             ),
         assumptions,
       };

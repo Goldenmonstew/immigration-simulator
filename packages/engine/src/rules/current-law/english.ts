@@ -81,17 +81,19 @@ export function exemptAgeFrom(
   );
 }
 
-/** The first day the 15-year exception can apply to a partner or child on Hong Kong BN(O) (EL 1.1(d)). */
-export const fifteenYearsFrom = (
-  { timeline, simulationDate }: RuleContext,
-  until?: IsoDate,
-) =>
+/**
+ * The first day the 15-year exception can apply. For someone it is not for,
+ * the same length of residence: an assessment on that day tells.
+ */
+export const fifteenYearsFrom = (ctx: RuleContext, until?: IsoDate) =>
   inSight(
-    addYears(
-      continuousRun(timeline, simulationDate, () => true).episodes[0].validFrom,
-      cl.values.settlementEnglishExceptionYears.value,
-    ),
-    simulationDate,
+    fifteenYears(ctx)?.from ??
+      addYears(
+        continuousRun(ctx.timeline, ctx.simulationDate, () => true).episodes[0]
+          .validFrom,
+        cl.values.settlementEnglishExceptionYears.value,
+      ),
+    ctx.simulationDate,
     until,
   );
 
@@ -99,15 +101,12 @@ export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
 type Verdict = Omit<RuleResult, 'sources'> &
   Partial<Pick<RuleResult, 'sources'>>;
 
-/** EL 1.1(d), KOL 1.1(d), or for Appendix KoLL cases, KoLL 3.2/4.14. */
-function fifteenYearException(
-  ctx: RuleContext,
-  applicationDate: IsoDate,
-  override?: SettlementLanguageRoute,
-): Verdict | undefined {
-  if (override) return undefined;
+/**
+ * From when the 15-year exception can apply to a partner or child: EL 1.1(d),
+ * KOL 1.1(d), or for Appendix KoLL cases, KoLL 3.2/4.14.
+ */
+function fifteenYears(ctx: RuleContext) {
   const { timeline, simulationDate } = ctx;
-  const L = textFor(ctx);
   const fiveYearPartner = onFamilyPartnerFiveYear(timeline, simulationDate);
   const fiveYearChild = onFiveYearFamilyChild(ctx);
   const koll = fiveYearPartner || fiveYearChild;
@@ -126,14 +125,7 @@ function fifteenYearException(
     (current?.route === 'HONG_KONG_BNO' &&
       current.role === 'DEPENDANT' &&
       (current.dependantOf === 'PARTNER' || current.dependantOf === 'PARENT'));
-  if (
-    koll
-      ? nationalityMeetsEnglish(timeline)
-      : !elApplicant ||
-        applicationDate <=
-          addYears(timeline.dateOfBirth, cl.values.settlementMinorAge.value)
-  )
-    return undefined;
+  if (koll ? nationalityMeetsEnglish(timeline) : !elApplicant) return undefined;
 
   const counts = (e: ImmigrationEpisode) =>
     !koll ||
@@ -144,18 +136,39 @@ function fifteenYearException(
             e.familyPermission === 'PARTNER_TEN_YEAR')
         : e.role === 'DEPENDANT' && e.dependantOf === 'PARENT'));
   if (!current || !counts(current)) return undefined;
-  const first = continuousRun(timeline, simulationDate, counts).episodes[0];
-  const years = cl.values.settlementEnglishExceptionYears.value;
-  if (applicationDate < addYears(first.validFrom, years)) return undefined;
+  const complete = addYears(
+    continuousRun(timeline, simulationDate, counts).episodes[0].validFrom,
+    cl.values.settlementEnglishExceptionYears.value,
+  );
+  const adult = addDays(
+    addYears(timeline.dateOfBirth, cl.values.settlementMinorAge.value),
+    1,
+  );
+  return koll
+    ? { from: complete, basis: 'KoLL 3.2, 4.14' }
+    : {
+        from: complete > adult ? complete : adult,
+        basis: 'EL 1.1(d), KOL 1.1(d)',
+      };
+}
 
+function fifteenYearException(
+  ctx: RuleContext,
+  applicationDate: IsoDate,
+  override?: SettlementLanguageRoute,
+): Verdict | undefined {
+  const exception = override ? undefined : fifteenYears(ctx);
+  if (!exception || applicationDate < exception.from) return undefined;
+  const { basis } = exception;
+  const L = textFor(ctx);
+  const years = cl.values.settlementEnglishExceptionYears.value;
   const { applicationsFrom, cefrLevel } =
     cl.values.familyPartnerSettlementEnglish.value;
   const level =
     applicationDate >= applicationsFrom
       ? cefrLevel
       : cl.values.familyPartnerSettlementEnglishBefore.value;
-  const evidence = timeline.englishFifteenYearException;
-  const basis = koll ? 'KoLL 3.2, 4.14' : 'EL 1.1(d), KOL 1.1(d)';
+  const evidence = ctx.timeline.englishFifteenYearException;
   if (
     evidence?.applicationDate === applicationDate &&
     evidence.teacherAssessedAgainst === level

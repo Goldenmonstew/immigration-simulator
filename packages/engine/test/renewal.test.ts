@@ -846,7 +846,7 @@ describe('renewedCards', () => {
         expect(open.rule('CL-SW-PARTNER-5Y')).toMatchObject({
           status: 'UNKNOWN',
           explanation: expect.stringMatching(
-            /前提是主申请人的「定居英语要求」「Skilled Worker 5 年定居的一次性申请机会（HC 791）」得到满足或确认。$/,
+            /前提是主申请人的「Skilled Worker 5 年定居的一次性申请机会（HC 791）」「定居英语要求」得到满足或确认。$/,
           ),
         });
         const summary = (by: PersonTimeline, on = own) =>
