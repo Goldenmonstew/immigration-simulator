@@ -1,13 +1,21 @@
 import { textFor } from '../../rule';
-import { nextPermissionFiling } from '../../residence';
+import {
+  episodeOn,
+  nextPermissionFiling,
+  timelineAtFiling,
+} from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import type { Lang } from '../../rule';
 import type {
+  ImmigrationEpisode,
   IsoDate,
   PersonTimeline,
   RuleContext,
+  RuleId,
+  RuleOutcome,
   RuleResult,
 } from '../../types';
+import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
 import type { Route } from '@uk-immigration/policy-data';
 import { RULE_SET } from './shared';
 
@@ -19,7 +27,195 @@ export interface DependantPathway {
   years: number;
   start?: IsoDate;
   applicationDate?: IsoDate;
+  /** P settles first, on this day (settlesFirst). */
+  settlesOn?: IsoDate;
+  /** P is taken as settled on this day (RuleContext.principal.settling). */
+  takenAsSettledOn?: IsoDate;
   result: Omit<RuleResult, 'sources'>;
+}
+
+type Holds = (episode: ImmigrationEpisode) => boolean;
+
+/** P's current-law result. */
+export const principalLaw = (ctx: RuleContext) =>
+  ctx.principal?.result.byRuleSet[RULE_SET];
+
+const holdsOn = (timeline: PersonTimeline, date: IsoDate, holds: Holds) => {
+  const episode = episodeOn(timeline, date);
+  return !!episode && holds(episode);
+};
+
+/**
+ * A dependant can also apply once P has settled, on whichever route, if both
+ * held permission on the dependant's route then (SW 39.1(b), GT 27.1(b), SETF
+ * 12.1(b)): the first such day from the one P's result gives, by `last` where P
+ * has a deadline. The last grants are taken as renewed up to `by`, when the
+ * dependant applies.
+ */
+export function settlesFirst(
+  ctx: RuleContext,
+  by: IsoDate,
+  principalHolds: Holds,
+  holds: Holds,
+  last = by,
+): IsoDate | undefined {
+  const from = principalLaw(ctx)?.earliestDate;
+  if (!from) return undefined;
+  const own = timelineAtFiling(ctx.timeline, by);
+  const principal = timelineAtFiling(ctx.principal!.timeline, by);
+  return [from, ...own.episodes.map((e) => e.validFrom)]
+    .filter((day) => from <= day && day <= by && day <= last)
+    .sort()
+    .find(
+      (day) =>
+        holdsOn(own, day, holds) && holdsOn(principal, day, principalHolds),
+    );
+}
+
+/** P taken as settled first, if both held that permission then. */
+export function takenAsSettled(
+  ctx: RuleContext,
+  principalHolds: Holds,
+  holds: Holds,
+) {
+  const { settling, timeline } = ctx.principal ?? {};
+  return settling &&
+    holdsOn(ctx.timeline, settling.day, holds) &&
+    holdsOn(
+      timelineAtFiling(timeline!, settling.day),
+      settling.day,
+      principalHolds,
+    )
+    ? settling
+    : undefined;
+}
+
+/** What P's own application still needs on its day. */
+export const principalOpen = (ctx: RuleContext): RuleOutcome[] =>
+  ctx.principal?.first?.open ?? [];
+
+const titlesOf = (rules: RuleOutcome[], L: Lang) =>
+  L(
+    rules.map((r) => `「${r.title}」`).join(''),
+    rules.map((r) => `“${r.title}”`).join(', '),
+  );
+
+/** The end of a sentence that rests on what P still needs. */
+export const ifPrincipalMeets = (L: Lang, open: RuleOutcome[]) =>
+  open.length
+    ? L(
+        `，前提是主申请人的${titlesOf(open, L)}得到满足或确认`,
+        `, if the principal applicant’s ${titlesOf(open, L)} can be met or confirmed`,
+      )
+    : '';
+
+const SETTLES_BY: Partial<Record<RuleId, [string, string]>> = {
+  'CL-SW-RESIDENCE-5Y': [
+    `按 ${cl.values.skilledWorkerQualifyingYears.value} 年`,
+    `after ${cl.values.skilledWorkerQualifyingYears.value} years`,
+  ],
+  'CL-SW-RESIDENCE-10Y': [
+    `按 ${cl.values.skilledWorkerQualifyingYearsTen.value} 年`,
+    `after ${cl.values.skilledWorkerQualifyingYearsTen.value} years`,
+  ],
+  'CL-LR-RESIDENCE-10Y': ['按长居（Long Residence）', 'under Long Residence'],
+  'CL-ANCESTRY-RESIDENCE-5Y': [
+    '按以前的 UK Ancestry 许可',
+    'on their previous UK Ancestry permission',
+  ],
+};
+
+/** On which route P settles first, where that is worth saying. */
+export const principalSettlesHow = (ctx: RuleContext, L: Lang) => {
+  const how = SETTLES_BY[ctx.principal?.first?.residence ?? ''];
+  return how ? L(...how) : '';
+};
+
+/** The route a dependant shares with P, for the texts below. */
+interface SharedRoute {
+  name: string;
+  /** The dependant's permission on it. */
+  permission: string;
+  /** Settling at the same time as P, and after P. */
+  together: string;
+  after: string;
+}
+
+/** Chinese text has a space after a name that ends in Latin letters. */
+const spaced = (name: string) => (/\w$/.test(name) ? `${name} ` : name);
+
+/** The result of a dependant who applies on `date`, once P has settled. */
+export function afterPrincipal(
+  ctx: RuleContext,
+  { name, permission, together, after }: SharedRoute,
+  onRoute: boolean,
+  date: IsoDate,
+  {
+    age,
+    own,
+    assumptions,
+  }: { age?: string; own: string; assumptions: string[] },
+): Omit<RuleResult, 'sources'> {
+  const L = textFor(ctx);
+  const open = principalOpen(ctx);
+  const settles = principalLaw(ctx)!.earliestDate!;
+  const how = principalSettlesHow(ctx, L);
+  const zh = spaced(name);
+  const now = date === ctx.simulationDate;
+  const apart = onRoute
+    ? L(
+        `在本人可以递交的那天，主申请人不能同日按 ${zh}路线申请（${together}）`,
+        `They cannot apply on the ${name} route on the day this person can (${together})`,
+      )
+    : L(
+        `按这条路线定居，不算与本人同时按 ${zh}路线获批（${together}）`,
+        `Settling on that route is not being granted settlement on the ${name} route at the same time as this person (${together})`,
+      );
+  const text = now
+    ? L(
+        `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 ${zh}许可的，本人可以在其获批以后申请（${after}）`,
+        `The principal applicant can apply for settlement ${how} now. ${apart}. Once they are settled, having held ${name} permission at that time, this person can apply (${after})`,
+      )
+    : L(
+        `主申请人${how}最早可于 ${settles} 申请定居；${apart}。主申请人先定居、定居时仍持有 ${zh}许可，本人当时持其 ${permission} 许可的，可在主申请人获批以后申请，最早 ${date}（${after}）`,
+        `The principal applicant can apply for settlement ${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
+      );
+  return {
+    // Today P has not settled yet.
+    status: open.length || now ? 'UNKNOWN' : 'PASS',
+    explanation: L(
+      `${age ? `${age}；` : ''}${text}${ifPrincipalMeets(L, open)}；${own}。`,
+      `${age ? `${age}. ` : ''}${text}${ifPrincipalMeets(L, open)}. ${own}.`,
+    ),
+    assumptions: [
+      ...assumptions.filter((a) => a !== notYetSettledAssumption(L)),
+      L(
+        `假设主申请人自 ${settles} 起递交定居申请，在主申请人仍持有 ${zh}许可、本人持其 ${permission} 许可期间获批，且早于本人递交（${after}）。`,
+        `This assumes the principal applicant applies for settlement ${how} from ${settles} and is granted it while they still hold ${name} permission and this person holds their ${permission} permission, before this person applies (${after}).`,
+      ),
+    ],
+  };
+}
+
+/**
+ * Where P is taken as settled first (RuleContext.principal.settling): by a
+ * comparison, or on a later day this result looks ahead to.
+ */
+export function takenAsSettledText(
+  ctx: RuleContext,
+  day: IsoDate,
+  { name, permission, after }: Omit<SharedRoute, 'together'>,
+) {
+  const L = textFor(ctx);
+  return ctx.projectedFrom
+    ? L(
+        `假设主申请人先定居（推算 ${day} 起可以申请），定居时持有 ${spaced(name)}许可，本人当时持其 ${permission} 许可（${after}）`,
+        `This assumes the principal applicant settles first (they can apply from ${day}) while holding ${name} permission and while this person holds their ${permission} permission (${after})`,
+      )
+    : L(
+        `按主申请人已于 ${day} 先定居计算（推算最早日期时也这样假设），当时主申请人持有 ${spaced(name)}许可、本人持其 ${permission} 许可（${after}）`,
+        `This takes the principal applicant as having settled first, on ${day}, as the projected date does; they then held ${name} permission and this person their ${permission} permission (${after})`,
+      );
 }
 
 export const needsPrincipal = (L: Lang, assumptions: string[]) => ({

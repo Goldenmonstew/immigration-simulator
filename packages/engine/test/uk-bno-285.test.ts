@@ -266,9 +266,11 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
         }),
       }).law.summary;
     expect(summary('2023-06-01')).toBe(
-      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+      '达到 B1 的话，BN(O) 2028-05-04 就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
     );
-    expect(summary('2023-02-01')).toBeUndefined();
+    expect(summary('2023-02-01')).toBe(
+      '达到 B1 的话，BN(O) 2028-01-04 就可以递交。',
+    );
   });
 
   test('the reminder stands beside a conclusion resting on B1 from that month, with its source', () => {
@@ -1689,7 +1691,8 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
           salary: 49715,
         },
       ),
-      missing + wait('2029-04-29'),
+      // Long Residence leaves them nothing to confirm on the same day.
+      missing + settledFirst('2029-04-29', '2028-03-06'),
     ],
     [
       'and the partner holds permission again only after them',
@@ -1710,7 +1713,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
           salary: 49715,
         },
       ),
-      missing + wait('2033-06-15'),
+      missing + settledFirst('2033-06-15', '2028-04-01'),
     ],
     [
       'English is asked of the principal only by then',
@@ -1814,7 +1817,12 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       }).law.summary;
     const note = `按全球人才，英语还没有填（要 B2）。${wait('2030-06-03')}`;
     expect(summary({ english: { cefrLevel: 'B2' } })).toBe(note);
-    expect(summary({ english: undefined })).toBe(note);
+    expect(summary({ english: undefined })).toBe(
+      note.replace(
+        /。$/,
+        '；还要确认：Global Talent dependent partner / child 随主申请人定居。',
+      ),
+    );
     // The day itself is checked, not only the one they had together before.
     expect(
       summary({ english: { cefrLevel: 'B2' } }, [

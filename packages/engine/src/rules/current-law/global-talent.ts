@@ -1,4 +1,5 @@
 import { currentLaw2026_11 as cl } from '@uk-immigration/policy-data';
+import { addYears } from '../../dates';
 import { episodeOn, currentResidence, settledBy } from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { ImmigrationEpisode, IsoDate, RuleContext } from '../../types';
@@ -13,15 +14,21 @@ import {
   globalTalentDependant,
   onGlobalTalent,
 } from './shared';
-import { principalApplicationDate } from './skilled-worker';
+import { principalSettlesBy } from './skilled-worker';
 import {
   DependantPathway,
+  afterPrincipal,
   childFiling,
+  ifPrincipalMeets,
   jointApplication,
   noJointApplication,
   needsPrincipal,
   notYetSettledAssumption,
+  principalLaw,
   principalNotReady,
+  settlesFirst,
+  takenAsSettled,
+  takenAsSettledText,
 } from './dependants';
 
 /** GT 11.1–11.2: the qualifying period and the paragraph that sets it. */
@@ -174,6 +181,35 @@ export const clGtResidence = defineRule(
   },
 );
 
+const isMain = (e: ImmigrationEpisode) =>
+  e.route === 'GLOBAL_TALENT' && e.role === 'MAIN';
+
+const isDependant =
+  (kind: ImmigrationEpisode['dependantOf']) => (e: ImmigrationEpisode) =>
+    e.route === 'GLOBAL_TALENT' &&
+    e.role === 'DEPENDANT' &&
+    e.dependantOf === kind;
+
+/** The day P can settle on before the dependant applies on `by` (GT 27.1(b)). */
+export const globalTalentSettlesFirst = (ctx: RuleContext, by: IsoDate) =>
+  settlesFirst(
+    ctx,
+    by,
+    isMain,
+    isDependant(globalTalentDependant(ctx.timeline, ctx.simulationDate)),
+  );
+
+/** Whether P could as well apply on this route on `date`, with the partner. */
+export const globalTalentAppliesOn = (ctx: RuleContext, date: IsoDate) =>
+  principalSettlesBy(ctx, 'CL-GT-RESIDENCE') &&
+  globalTalentQualifying(
+    {
+      timeline: ctx.principal!.timeline,
+      simulationDate: ctx.simulationDate,
+    },
+    date,
+  )?.residence?.applicationDate === date;
+
 /** GT 27.1, GT 29A.1, GT 30.1: a dependent partner or child. */
 export function globalTalentDependantPathway(
   ctx: RuleContext,
@@ -183,7 +219,18 @@ export function globalTalentDependantPathway(
   if (!kind) return undefined;
   const L = textFor(ctx);
   const partnerYears = cl.values.globalTalentPartnerQualifyingYears.value;
-  const settled = principal && settledBy(principal.timeline, simulationDate);
+  const holds = isDependant(kind);
+  const declared = principal && settledBy(principal.timeline, simulationDate);
+  // A comparison takes P as settled first (contracts §24).
+  const taken = declared ? undefined : takenAsSettled(ctx, isMain, holds);
+  const settled =
+    declared ?? (taken && { date: taken.day, route: 'GLOBAL_TALENT' as const });
+  const shared = {
+    name: 'Global Talent',
+    permission: kind === 'PARTNER' ? 'dependent partner' : 'dependent child',
+    together: 'GT 27.1(a)',
+    after: 'GT 27.1(b)',
+  };
   const assumptions = [
     kind === 'PARTNER'
       ? L(
@@ -208,13 +255,7 @@ export function globalTalentDependantPathway(
       simulationDate,
       (e) => e.route === 'GLOBAL_TALENT' && e.role === 'DEPENDANT',
       partnerYears,
-      {
-        appliesOn: (e) =>
-          e.route === 'GLOBAL_TALENT' &&
-          e.role === 'DEPENDANT' &&
-          e.dependantOf === 'PARTNER',
-        notBefore,
-      },
+      { appliesOn: holds, notBefore },
     );
   const own = kind === 'PARTNER' ? partnerFrom() : undefined;
   assumptions.push(...residenceAssumptions(timeline, simulationDate, own, L));
@@ -250,20 +291,49 @@ export function globalTalentDependantPathway(
           },
         };
       }
+      if (taken)
+        return {
+          years: partnerYears,
+          start: own.start,
+          applicationDate: own.applicationDate,
+          takenAsSettledOn: taken.day,
+          result: {
+            status: taken.open.length ? 'UNKNOWN' : 'PASS',
+            explanation: L(
+              `${takenAsSettledText(ctx, taken.day, shared)}；伴侣本人须连续满 ${partnerYears} 年（GT 30.1），${own.applicationDate} 起可申请${ifPrincipalMeets(L, taken.open)}。`,
+              `${takenAsSettledText(ctx, taken.day, shared)}. The dependant partner needs ${partnerYears} continuous years of their own (GT 30.1), so they can apply from ${own.applicationDate}${ifPrincipalMeets(L, taken.open)}.`,
+            ),
+            assumptions,
+          },
+        };
       return {
         years: partnerYears,
-        start: own?.start,
-        applicationDate: own?.applicationDate,
+        start: own.start,
+        applicationDate: own.applicationDate,
         result: {
           status: 'PASS',
           explanation: L(
-            `主申请人已于 ${settled.date} 以 Global Talent 定居，当时本人持其 dependent partner 许可（GT 27.1(b)）；伴侣本人须连续满 ${partnerYears} 年（GT 30.1），${own!.applicationDate} 起可申请。`,
-            `The principal applicant settled as a Global Talent on ${settled.date}, when this person held their dependent partner permission (GT 27.1(b)); the dependant partner needs ${partnerYears} continuous years of their own (GT 30.1), so they can apply from ${own!.applicationDate}.`,
+            `主申请人已于 ${settled.date} 以 Global Talent 定居，当时本人持其 dependent partner 许可（GT 27.1(b)）；伴侣本人须连续满 ${partnerYears} 年（GT 30.1），${own.applicationDate} 起可申请。`,
+            `The principal applicant settled as a Global Talent on ${settled.date}, when this person held their dependent partner permission (GT 27.1(b)); the dependant partner needs ${partnerYears} continuous years of their own (GT 30.1), so they can apply from ${own.applicationDate}.`,
           ),
           assumptions,
         },
       };
     }
+    if (taken)
+      return {
+        years: taken.years,
+        applicationDate: simulationDate,
+        takenAsSettledOn: taken.day,
+        result: {
+          status: taken.open.length ? 'UNKNOWN' : 'PASS',
+          explanation: L(
+            `${takenAsSettledText(ctx, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；子女本人没有居留年限要求。`,
+            `${takenAsSettledText(ctx, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. The child has no residence requirement of their own.`,
+          ),
+          assumptions,
+        },
+      };
     return {
       years: 0,
       applicationDate: simulationDate,
@@ -282,8 +352,9 @@ export function globalTalentDependantPathway(
     simulationDate,
   });
   const period = q?.period;
-  const due = principalApplicationDate(ctx, 'CL-GT-RESIDENCE');
-  if (!q || !period || !due) {
+  const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
+  const due = principalLaw(ctx)?.earliestDate;
+  if (!q || !due || (onRoute && !period)) {
     return {
       years: period?.years ?? partnerYears,
       result: principalNotReady(
@@ -294,21 +365,57 @@ export function globalTalentDependantPathway(
       ),
     };
   }
-  const joint = jointApplication(
-    due,
-    (notBefore) =>
-      kind === 'PARTNER'
-        ? partnerFrom(notBefore)
-        : childFiling(timeline, notBefore, 'GLOBAL_TALENT'),
-    (notBefore) =>
-      globalTalentQualifying(
-        { timeline: principal.timeline, simulationDate },
-        notBefore,
-      )?.residence,
-  );
-  if (!joint?.applicationDate) {
+  const ownFrom = (notBefore: IsoDate) =>
+    kind === 'PARTNER'
+      ? partnerFrom(notBefore)
+      : childFiling(timeline, notBefore, 'GLOBAL_TALENT');
+  const joint = onRoute
+    ? jointApplication(
+        due,
+        ownFrom,
+        (notBefore) =>
+          globalTalentQualifying(
+            { timeline: principal.timeline, simulationDate },
+            notBefore,
+          )?.residence,
+      )
+    : undefined;
+  // Together with P where P can apply on this route that day too; otherwise
+  // after P has settled, on whichever route comes first (GT 27.1(b)).
+  const alone = ownFrom(due);
+  const day = alone?.applicationDate;
+  const settlesOn =
+    day && joint?.applicationDate !== day
+      ? globalTalentSettlesFirst(ctx, day)
+      : undefined;
+  const first = ctx.principal?.first;
+  const byRoute = first?.residence === 'CL-GT-RESIDENCE';
+  if (day && settlesOn && (!byRoute || settlesOn < day)) {
+    const years = kind === 'PARTNER' ? partnerYears : first!.years;
     return {
-      years: kind === 'PARTNER' ? partnerYears : period.years,
+      years,
+      start: kind === 'PARTNER' ? alone.start : addYears(day, -years),
+      applicationDate: day,
+      settlesOn,
+      result: afterPrincipal(ctx, shared, byRoute, day, {
+        own:
+          kind === 'PARTNER'
+            ? L(
+                `本人的 dependent partner 许可须连续满 ${partnerYears} 年（GT 30.1）`,
+                `This person’s dependent partner permission must reach ${partnerYears} continuous years (GT 30.1)`,
+              )
+            : L(
+                '子女本人没有居留年限要求',
+                'The child has no residence requirement of their own',
+              ),
+        assumptions,
+      }),
+    };
+  }
+  if (!joint?.applicationDate || !period) {
+    return {
+      years:
+        kind === 'PARTNER' ? partnerYears : (period?.years ?? partnerYears),
       result: noJointApplication(L, assumptions),
     };
   }

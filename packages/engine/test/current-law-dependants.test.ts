@@ -445,9 +445,10 @@ describe('children of Appendix FM partners (SRC-022, SRC-024)', () => {
     );
   });
 
-  // Contracts §16.2 (5.4 report §4): Long Residence also reaches 10 years,
-  // but the principal's result rests on it, not on SETF.
-  test('the principal settles under Long Residence, not SETF: the child no longer settles with them', () => {
+  // Long Residence also reaches 10 years, but the principal's result rests on
+  // it, not on SETF (contracts §16.2). The child can then apply once they are
+  // settled, not at the same time (SETF 12.1).
+  test('the principal settles under Long Residence, not SETF: the child applies after them', () => {
     const notSetf = {
       ...principal('2016-03-01'),
       relationships: [
@@ -464,7 +465,10 @@ describe('children of Appendix FM partners (SRC-022, SRC-024)', () => {
     const result = currentLaw(child, notSetf, '2026-03-01');
     expect(rule(result, 'CL-FAMILY-CHILD').status).toBe('UNKNOWN');
     expect(rule(result, 'CL-FAMILY-CHILD').explanation).toContain(
-      '例如按 Long Residence',
+      '主申请人按长居（Long Residence）现在就可以申请定居',
+    );
+    expect(rule(result, 'CL-FAMILY-CHILD').explanation).toContain(
+      '本人可以在其获批以后申请（SETF 12.1(b)）',
     );
     expect(result.outcome).toBe('INSUFFICIENT_INFORMATION');
   });

@@ -1392,14 +1392,14 @@ describe('review215-2 risk 3 and suggestion 2: the partner under SW 39.1(b)', ()
           partner(from, '2029-04-30'),
         ]);
       const within = partnerRule(locale, gap('2026-05-01'), '2026-01-15');
-      expect(within?.status).not.toBe('FAIL');
+      expect(within?.explanation).toContain('2031-04-03');
       expect(within?.explanation).toContain('SW 39.1(b)');
       // Review215-3 decision 4: the principal's earliest filing (2026-03-09)
       // is under the earlier rules, which have no SW 19.2(e) window, so a
       // partner permission from after 2027-04-05 still counts (review215-2
       // expected FAIL here).
       const after = partnerRule(locale, gap('2027-06-01'), '2026-01-15');
-      expect(after?.status).not.toBe('FAIL');
+      expect(after?.explanation).toContain('2032-05-04');
       expect(after?.explanation).toContain('SW 39.1(b)');
     },
   );
@@ -1816,7 +1816,7 @@ describe('task 221 risk 1: the partner’s last grant is renewed for SW 39.1(b)'
         earliestDate: '2029-12-04',
       });
       const rule5 = rule(partner, 'CL-SW-PARTNER-5Y');
-      expect(rule5?.status).not.toBe('FAIL');
+      expect(rule5?.explanation).toContain('2029-12-04');
       expect(rule5?.explanation).toContain('SW 39.1(b)');
     },
   );

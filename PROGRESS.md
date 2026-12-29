@@ -3595,3 +3595,10 @@
 | 4559 | 重算基线：护工收入一条的说明补上自雇的算法，三个用例只有文字变化 | `packages/engine/test/__snapshots__/bilingual.test.ts.snap`、`docs/review/adviser-packet.md` |
 | 4560 | 护工收入一题写清无薪或减薪怎么折算（SW 23A.7，SRC-814 p19，SRC-815 §5.10）。原来只写"按 SW 23A.7 调整计算期间"，过去 12 个月有两个月无薪产假、挣了 £24,000 的人会答"否"，结论由 5 年变成 10 年。现在题面说先折算再看是否达到；提示写明内政部可以调整，给出两种估算：合计不超过 3 个月的按其余月份的比例算，例如无薪 2 个月，看其余 10 个月是否达到 £25,000 的 10/12（约 £20,833）；有任何一次超过 3 个月的，改看第一次这样的缺勤开始那天为止的 12 个月。3 个月进参数文件，例子里的数由参数算出。中英文与主申请人那份一致，结论和日期的算法不变。 | `packages/policy-data/src/parameters/current-law-2026-11.ts`、`apps/web/app/uk/simulate/steps/skilled-worker-settlement.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`packages/engine/src/types.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/contracts.md` |
 | 4561 | 护工收入一题写明：几次缺勤合计超过 3 个月、每次都没有超过的，官方没有写怎么折算（PD-733）；重算来源链接基线 | `apps/web/i18n/`、`docs/pending-details.md`、`apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
+
+## 2026-12-27 任务 288（英国引擎的后续问题）
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 4562 | 快满 65 岁、英语已知不够的人，主日期与"那天再评估"一致。各路线都把"满 65 岁后仍能按该路线递交的那天"当候选，仍受 SW 19.2(e)(ii) 的期限约束。只有 BN(O) 让位，其他路线的主日期只会变早或从无到有：Skilled Worker 1963-07-15 生、B1，2027-06-01 评估由 10 年 2033-06-03 改为 5 年 2028-07-15；UK Ancestry 1967-03-14 生、A2，由 2033-03-07 改为 2032-03-14；1968-04-17 生的两个日期不变。凡是英语已知不够、因此没有选上或没有日期的，提醒里写"达到 B2 的话，哪条路线某日就可以递交"；随行家属写"主申请人达到 B2 的话，你某日就可以递交" | `packages/engine/src/{aggregate,evaluate,types}.ts`、`packages/engine/test/{uk-288,uk-bno-285}.test.ts`、`docs/contracts.md` |
+| 4563 | 随行家属不必等主申请人按同一路线定居：主申请人按 5 年、10 年或长居先定居、定居时仍持有该路线许可的，家属在那以后本人够条件的第一天就可以递交（SRC-004 SW 39.1(b)、SRC-021 GT 27.1(b)、SRC-022 SETF 12.1(b)）。原来只有 Skilled Worker 伴侣、只在主申请人按 5 年定居时这样算，其余写"不能随其定居"。同时修了 Skilled Worker 伴侣日期偏晚的两种情形：本人满 5 年后被长途离境打断的，主申请人走 10 年路线、那天又不能同日递交的。`principalSettles`、`takenAsSettledOn` 扩到 Skilled Worker 子女、Global Talent 伴侣与子女、10 年家庭路线的子女；BN(O) 亲属不变 | `packages/engine/src/rules/current-law/{skilled-worker,global-talent,family,dependants}.ts`、`packages/engine/src/aggregate.ts`、`packages/engine/test/{uk-288,current-law,current-law-dependants,residence-dates,renewal,uk-hc791-215}.test.ts`、`docs/contracts.md` |

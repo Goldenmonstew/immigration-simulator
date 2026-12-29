@@ -47,15 +47,21 @@ import {
   principalFamilyPermission,
 } from './shared';
 import { familyMaintenance } from './family-maintenance';
-import { principalApplicationDate } from './skilled-worker';
+import { principalSettlesBy } from './skilled-worker';
 import {
   DependantPathway,
+  afterPrincipal,
   childFiling,
+  ifPrincipalMeets,
   jointApplication,
   noJointApplication,
   needsPrincipal,
   notYetSettledAssumption,
+  principalLaw,
   principalNotReady,
+  settlesFirst,
+  takenAsSettled,
+  takenAsSettledText,
 } from './dependants';
 
 // SETF 3.1(a)–(d): Appendix FM partner, parent or child permission and the
@@ -815,6 +821,20 @@ function fiveYearChildPathway(
   };
 }
 
+const isTenYearPartner = (e: ImmigrationEpisode) =>
+  e.route === 'FAMILY_PARTNER_OR_PARENT' &&
+  e.role === 'MAIN' &&
+  e.familyPermission === 'PARTNER_TEN_YEAR';
+
+const isChild = (e: ImmigrationEpisode) =>
+  e.route === 'FAMILY_PARTNER_OR_PARENT' &&
+  e.role === 'DEPENDANT' &&
+  e.dependantOf === 'PARENT';
+
+/** The day P can settle on before their child applies on `by` (SETF 12.1(b)). */
+export const tenYearPartnerSettlesFirst = (ctx: RuleContext, by: IsoDate) =>
+  settlesFirst(ctx, by, isTenYearPartner, isChild);
+
 /**
  * SETF 10.3, SETF 12.1, SETF 13.1: the child of a 10-year route partner; the
  * child of a 5-year route partner settles under Part 8 para 298.
@@ -901,27 +921,73 @@ export function familyChildPathway(
       },
     };
   }
-  const due = principalApplicationDate(ctx, 'CL-FAMILY-RESIDENCE');
+  const shared = {
+    name: L('Appendix FM 伴侣 10 年', '10-year Appendix FM partner'),
+    permission: 'dependent child',
+    together: 'SETF 12.1(a)',
+    after: 'SETF 12.1(b)',
+  };
+  const none = L(
+    '子女本人没有居留年限要求',
+    'The child has no residence requirement of their own',
+  );
+  // A comparison takes P as settled first (contracts §24).
+  const taken = takenAsSettled(ctx, isTenYearPartner, isChild);
+  if (taken) {
+    return {
+      years,
+      start: addYears(simulationDate, -years),
+      takenAsSettledOn: taken.day,
+      result: {
+        status: taken.open.length ? 'UNKNOWN' : 'PASS',
+        explanation: L(
+          `${age}；${takenAsSettledText(ctx, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
+          `${age}. ${takenAsSettledText(ctx, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${none}.`,
+        ),
+        assumptions,
+      },
+    };
+  }
+  const due = principalLaw(ctx)?.earliestDate;
   if (!due) {
     return {
       years,
-      result: principalNotReady(
-        ctx,
-        true,
-        L('Appendix FM 伴侣 10 年', '10-year Appendix FM partner'),
-        assumptions,
-      ),
+      result: principalNotReady(ctx, true, shared.name, assumptions),
     };
   }
-  const joint = jointApplication(
-    due,
-    (notBefore) => childFiling(timeline, notBefore, 'FAMILY_PARTNER_OR_PARENT'),
-    (notBefore) =>
-      familyTenYearResidence(
-        { timeline: principal.timeline, simulationDate },
-        notBefore,
-      ),
-  );
+  const onRoute = principalSettlesBy(ctx, 'CL-FAMILY-RESIDENCE');
+  const ownFrom = (notBefore: IsoDate) =>
+    childFiling(timeline, notBefore, 'FAMILY_PARTNER_OR_PARENT');
+  const joint = onRoute
+    ? jointApplication(due, ownFrom, (notBefore) =>
+        familyTenYearResidence(
+          { timeline: principal.timeline, simulationDate },
+          notBefore,
+        ),
+      )
+    : undefined;
+  // Together with P where P can apply on this route that day too; otherwise
+  // after P has settled, on whichever route comes first (SETF 12.1(b)).
+  const day = ownFrom(due)?.applicationDate;
+  const settlesOn =
+    day && joint?.applicationDate !== day
+      ? tenYearPartnerSettlesFirst(ctx, day)
+      : undefined;
+  const first = principal.first;
+  const byRoute = first?.residence === 'CL-FAMILY-RESIDENCE';
+  if (day && settlesOn && (!byRoute || settlesOn < day)) {
+    return {
+      years: first!.years,
+      start: addYears(day, -first!.years),
+      applicationDate: day,
+      settlesOn,
+      result: afterPrincipal(ctx, shared, byRoute, day, {
+        age,
+        own: none,
+        assumptions,
+      }),
+    };
+  }
   if (!joint?.applicationDate) {
     return { years, result: noJointApplication(L, assumptions) };
   }

@@ -36,8 +36,15 @@ import {
 } from './skilled-worker-row-e';
 import {
   childFiling,
+  ifPrincipalMeets,
   jointApplication,
   noJointApplication,
+  principalLaw,
+  principalOpen,
+  principalSettlesHow,
+  settlesFirst,
+  takenAsSettled,
+  takenAsSettledText,
 } from './dependants';
 import type { GoingRate } from '@uk-immigration/policy-data';
 import type {
@@ -3055,7 +3062,7 @@ function settledPrincipal(ctx: RuleContext):
   | undefined {
   const settled =
     ctx.principal && settledBy(ctx.principal.timeline, ctx.simulationDate);
-  if (!settled) return takenAsSettled(ctx);
+  if (!settled) return takenAsSettledFirst(ctx);
   const L = textFor(ctx);
   const now = episodeOn(ctx.timeline, ctx.simulationDate)!;
   const who = now.dependantOf === 'PARTNER' ? 'partner' : 'child';
@@ -3105,52 +3112,39 @@ function settledPrincipal(ctx: RuleContext):
       };
 }
 
+const isSkilledWorkerChild = (e: ImmigrationEpisode) =>
+  isSkilledWorkerDependant(e) && e.dependantOf === 'PARENT';
+
 /**
- * A comparison takes P as settled before the partner, as the partner's
- * projected date does (contracts §24). Only the time is assumed: P's other
- * requirements on that day stay `open` until met or confirmed. It does not
- * count where the partner did not hold their permission then.
+ * A comparison takes P as settled before the dependant, as the projected date
+ * does (contracts §24), on whichever route P comes first by. Only the time is
+ * assumed: what else P needs on that day stays `open` until met or confirmed.
  */
-function takenAsSettled(ctx: RuleContext) {
-  const from = ctx.principal?.timeline.takenAsSettledOn;
-  if (!from || from > ctx.simulationDate) return undefined;
-  const principal = {
-    timeline: timelineAtFiling(ctx.principal!.timeline, from),
-    simulationDate: from,
-    projectedFrom: ctx.projectedFrom,
-    locale: ctx.locale,
-  };
-  // The answers for that day can move the application to a later one, or
-  // leave none.
-  const filing = skilledWorkerFiling(principal, from);
-  const date = filing?.applicationDate;
-  if (!filing?.requirements || !date || date > ctx.simulationDate)
-    return undefined;
-  const then = episodeOn(ctx.timeline, date);
-  if (!then || !isSkilledWorkerPartner(then)) return undefined;
+function takenAsSettledFirst(ctx: RuleContext) {
+  const child = onSkilledWorkerChild(ctx.timeline, ctx.simulationDate);
+  const settling = takenAsSettled(
+    ctx,
+    isSkilledWorker,
+    child ? isSkilledWorkerChild : isSkilledWorkerPartner,
+  );
+  if (!settling) return undefined;
   return {
     met: true,
-    date,
-    open: [
-      ...filing.requirements,
-      // A look ahead takes a day in the window and leaves a refusal to P's own
-      // result, as a joint day does.
-      ...(underEarnedSettlementRules(date) && !ctx.projectedFrom
-        ? [runRule(clSwOneOff, principal)]
-        : []),
-    ].filter((r) => r.status !== 'PASS'),
-    explanation: textFor(ctx)(
-      `按主申请人已于 ${date} 先作为 Skilled Worker 定居计算（推算最早日期时也这样假设），当时本人持有其 dependent partner 许可（SW 39.1(b)）`,
-      `This takes the principal applicant as having settled first, as a Skilled Worker on ${date}, as the projected date does; this person then held permission as their dependent partner (SW 39.1(b))`,
-    ),
+    date: settling.day,
+    open: settling.open,
+    explanation: takenAsSettledText(ctx, settling.day, {
+      name: 'Skilled Worker',
+      permission: `dependent ${child ? 'child' : 'partner'}`,
+      after: 'SW 39.1(b)',
+    }),
   };
 }
 
-/** On a partner's result that rests on it (contracts §24). */
-export const takenAsSettledNote = (L: Lang, date: IsoDate) =>
+/** On a dependant's result that rests on it (contracts §24). */
+export const takenAsSettledNote = (L: Lang, date: IsoDate, paragraph: string) =>
   L(
-    `这里假设主申请人已于 ${date} 先定居（SW 39.1(b)），推算最早日期时也这样假设。主申请人自己的评估仍按还没有定居算，日期可能不同。`,
-    `This takes the principal applicant as having settled first, on ${date} (SW 39.1(b)), as the projected date does. Their own assessment still takes them as not settled, so its date can differ.`,
+    `这里假设主申请人已于 ${date} 先定居（${paragraph}），推算最早日期时也这样假设。主申请人自己的评估仍按还没有定居算，日期可能不同。`,
+    `This takes the principal applicant as having settled first, on ${date} (${paragraph}), as the projected date does. Their own assessment still takes them as not settled, so its date can differ.`,
   );
 
 const settledPrincipalAssumption = (L: Lang) =>
@@ -3205,10 +3199,10 @@ function withoutPrincipalPathway(
 }
 
 /**
- * The start the dependent partner can apply 5 years after: their own
- * continuous dependant period (SW 42.1, SW 43.1), but not before P completes
- * the Skilled Worker period (SW 39.1(a)). Undefined unless P has a Skilled
- * Worker pathway.
+ * The dependent partner's first day on their own continuous dependant period
+ * (SW 42.1, SW 43.1) from the day P can settle on: together with P as a Skilled
+ * Worker (SW 39.1(a)), or after P has settled on whichever route comes first
+ * (SW 39.1(b)). Undefined where P has no such day.
  */
 export function skilledWorkerPartnerResidence(
   ctx: RuleContext,
@@ -3231,10 +3225,9 @@ export function skilledWorkerPartnerResidence(
     return undefined;
   }
   const settled = settledPrincipal(ctx);
-  const route = principalSkilledWorkerRoute(ctx);
   const principalDate = settled
     ? settled.date
-    : principalApplicationDate(ctx, route.residence);
+    : principalLaw(ctx)?.earliestDate;
   if (settled ? !settled.met : !principalDate) return undefined;
   const ownFrom = (notBefore?: IsoDate) =>
     currentResidence(
@@ -3250,23 +3243,48 @@ export function skilledWorkerPartnerResidence(
       ? { ...own, takenAsSettledOn: settled.date }
       : own;
   }
-  const joint = jointApplication(principalDate!, ownFrom, (notBefore) =>
-    skilledWorkerFiling(principalOf(ctx), notBefore, route.years),
-  );
-  if (joint || route.years !== FIVE) return joint;
-  // HC 791: P's 5-year filing must fall within the SW 19.2(e) window, so a
-  // later joint day may not exist. P then settles first and the partner
-  // applies under SW 39.1(b) (review215-1, decision 5).
-  const own = ownFrom();
-  if (
-    !own?.applicationDate ||
-    !underEarnedSettlementRules(own.applicationDate) ||
-    own.applicationDate <= principalDate!
-  )
-    return undefined;
-  const first = principalSettlesFirst(ctx, own.applicationDate, counts);
-  return first && { ...own, ...first };
+  return withPrincipal(ctx, principalDate!, ownFrom, counts);
 }
+
+/**
+ * A dependant's first day from `from`, the one P's result gives: together with
+ * P where P can apply as a Skilled Worker on it too, otherwise after P has
+ * settled, or failing that a later day together.
+ */
+function withPrincipal<T extends { applicationDate?: IsoDate }>(
+  ctx: RuleContext,
+  from: IsoDate,
+  ownFrom: (notBefore: IsoDate) => T | undefined,
+  holds: (episode: ImmigrationEpisode) => boolean,
+) {
+  const route = principalSkilledWorkerRoute(ctx);
+  const joint = principalSettlesBy(ctx, route.residence)
+    ? jointApplication(from, ownFrom, (notBefore) =>
+        skilledWorkerFiling(principalOf(ctx), notBefore, route.years),
+      )
+    : undefined;
+  const own = ownFrom(from);
+  if (!own?.applicationDate) return joint;
+  const first = principalSettlesFirst(ctx, own.applicationDate, holds);
+  // On that very day P can settle first on another route only.
+  const before =
+    first && (first.settlesOn < own.applicationDate || !settlesAsWorker(ctx))
+      ? { ...own, ...first }
+      : undefined;
+  const together =
+    joint?.applicationDate === own.applicationDate &&
+    pendingOnJointDay(joint).length <= principalOpen(ctx).length;
+  return together ? joint : (before ?? joint);
+}
+
+/** P is on Skilled Worker and has a day to settle on. */
+const principalHasDay = (ctx: RuleContext) =>
+  onSkilledWorker(ctx.principal!.timeline, ctx.simulationDate) &&
+  !!principalLaw(ctx)?.earliestDate;
+
+/** P settles first as a Skilled Worker, not under Long Residence, say. */
+const settlesAsWorker = ({ principal }: RuleContext) =>
+  !!principal?.first?.residence?.startsWith('CL-SW-');
 
 /**
  * Whether P, taken as settled in `ctx`, could as well apply on `date` with
@@ -3286,24 +3304,34 @@ export function principalAppliesOn(ctx: RuleContext, date: IsoDate) {
 }
 
 /**
- * SW 39.1(b): P, not settled yet, settles after 5 years while the partner
- * holds permission as their partner, before the partner applies on `by`. P may
- * apply on any day from the earliest filing to the window's deadline, so
- * partner permission held on any of those days will do (review215-2 risk 3).
+ * SW 39.1(b): P, not settled yet, settles on whichever route P's result rests
+ * on, holding Skilled Worker permission, while the dependant holds permission
+ * as theirs, before the dependant applies on `by`. After 5 years as a Skilled
+ * Worker P may apply on any day from the earliest filing to the window's
+ * deadline, so permission held on any of those days will do (review215-2 risk
+ * 3).
  */
 export function principalSettlesFirst(
   ctx: RuleContext,
   by: IsoDate,
-  counts = isSkilledWorkerPartner,
+  holds = onSkilledWorkerChild(ctx.timeline, ctx.simulationDate)
+    ? isSkilledWorkerChild
+    : isSkilledWorkerPartner,
 ) {
-  const principalDate = principalApplicationDate(ctx, 'CL-SW-RESIDENCE-5Y');
+  const principalDate = principalLaw(ctx)?.earliestDate;
   if (!principalDate) return undefined;
+  const firstDay = (last?: IsoDate) =>
+    settlesFirst(ctx, by, isSkilledWorker, holds, last);
   // SW 19.2(e) binds P only for a 5-year filing under HC 791 that is not
   // SW 21.3: a filing before the HC 791 date, or a period entirely in
   // Table 3 jobs, has no window to cut the check short (review215-3
   // decision 4).
-  const facts = oneOffFacts(principalOf(ctx), true);
-  const bound = underEarnedSettlementRules(principalDate) && !facts.exempt;
+  const facts =
+    ctx.principal?.first?.residence === 'CL-SW-RESIDENCE-5Y' &&
+    underEarnedSettlementRules(principalDate)
+      ? oneOffFacts(principalOf(ctx), true)
+      : undefined;
+  const bound = !!facts && !facts.exempt;
   const until = (deadline?: IsoDate) =>
     !bound
       ? undefined
@@ -3312,29 +3340,81 @@ export function principalSettlesFirst(
         : principalDate;
   // P may apply up to the later deadline where the readings of "completes
   // the 5-year qualifying period" differ (PD-662; review221-4 risk 2).
-  const first = until(facts.deadline?.date);
-  const wider = until(facts.occupation?.date);
-  // The partner's last grant is assumed renewed up to their own filing, as
-  // the dates above assume (task 221, risk 1).
-  const renewed = timelineAtFiling(ctx.timeline, by);
-  const heldOn = (last?: IsoDate) =>
-    renewed.episodes
-      .filter(
-        (e) =>
-          counts(e) &&
-          e.validTo >= principalDate &&
-          (last === undefined || e.validFrom <= last),
-      )
-      .map((e) => (e.validFrom > principalDate ? e.validFrom : principalDate))
-      .sort()
-      .at(0);
+  const first = until(facts?.deadline?.date);
+  const wider = until(facts?.occupation?.date);
   const settles = { principalSettles: principalDate, principalWindow: bound };
-  const settlesOn = heldOn(first);
+  const settlesOn = firstDay(first);
   if (settlesOn) return { ...settles, settlesOn };
-  const later = wider && wider > first! ? heldOn(wider) : undefined;
+  const later = wider && wider > first! ? firstDay(wider) : undefined;
   return later
     ? { ...settles, settlesOn: later, principalWider: wider }
     : undefined;
+}
+
+/**
+ * What a dependant's result says where P settles first (SW 39.1(b)), and what
+ * it assumes.
+ */
+function settlesFirstTexts(
+  ctx: RuleContext,
+  first: {
+    principalSettles?: IsoDate;
+    principalWindow?: boolean;
+    principalWider?: IsoDate;
+  },
+  date: IsoDate,
+) {
+  const L = textFor(ctx);
+  const settles = first.principalSettles!;
+  const child = onSkilledWorkerChild(ctx.timeline, ctx.simulationDate);
+  const who = child ? 'child' : 'partner';
+  const whoZh = child ? '子女' : '伴侣';
+  const how = principalSettlesHow(ctx, L);
+  const asWorker = settlesAsWorker(ctx);
+  const afterFive = ctx.principal?.first?.residence === 'CL-SW-RESIDENCE-5Y';
+  const basis = child ? 'SW 41A.1' : 'SW 42.1';
+  // Review215-2 suggestion 2: no joint day may be because of the window or
+  // because P's salary fails SW 23A.3 on the partner's date, so the reason is
+  // put neutrally; the window is named only when P's earliest filing is itself
+  // under HC 791 and not SW 21.3 (review215-3 decision 4).
+  const apart = !asWorker
+    ? L(
+        `按这条路线定居，不算与${whoZh}同时作为 Skilled Worker 获批（SW 39.1(a)）`,
+        `Settling on that route is not being granted settlement as a Skilled Worker at the same time as the ${who} (SW 39.1(a))`,
+      )
+    : afterFive && !child && underEarnedSettlementRules(date)
+      ? L(
+          `在伴侣满 ${FIVE} 年的日期同日申请，不能满足 HC 791 的条件（SW 39.1(a)）`,
+          `Applying on the same day once the partner completes ${FIVE} years would not meet the HC 791 requirements (SW 39.1(a))`,
+        )
+      : L(
+          `在${whoZh}可以递交的那天，主申请人不能同日作为 Skilled Worker 申请（SW 39.1(a)）`,
+          `The principal cannot apply as a Skilled Worker on the day the ${who} can (SW 39.1(a))`,
+        );
+  // The permission is held in P's window only on its wider reading (PD-662;
+  // review221-4 risk 2).
+  const wider = first.principalWider
+    ? L(
+        `。从主申请人最早可递交日到较早的期限，${whoZh}都没有 dependent ${who} 许可；只有"满 ${FIVE} 年"指主申请人申请所依据的职业合格期时，主申请人才能在 ${first.principalWider} 当日或之前、${whoZh}持有许可期间递交，原文未写明指哪一个（PD-662）`,
+        `. From the principal's earliest filing to the earlier deadline the ${who} holds no dependent ${who} permission; only if completing the period means the period in the jobs the principal's application relies on can the principal apply by ${first.principalWider}, while the ${who} holds permission, and HC 791 does not say which is meant (PD-662)`,
+      )
+    : '';
+  return {
+    text:
+      (date === ctx.simulationDate
+        ? L(
+            `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 Skilled Worker 许可的，${whoZh}可以在其获批以后申请（SW 39.1(b)、${basis}）`,
+            `The principal applicant can apply for settlement ${how} now. ${apart}. Once they are settled, having held Skilled Worker permission at that time, the ${who} can apply (SW 39.1(b), ${basis})`,
+          )
+        : L(
+            `主申请人${how}最早可于 ${settles} 申请定居；${apart}。主申请人先定居、${asWorker ? '' : '定居时仍持有 Skilled Worker 许可，'}${whoZh}当时持有其 dependent ${who} 许可的，${child ? '可在主申请人获批以后' : `可在本人满 ${FIVE} 年后于 ${date} `}申请${child ? `，最早 ${date}` : ''}（SW 39.1(b)、${basis}）`,
+            `The principal applicant can apply for settlement ${how} from ${settles}. ${apart}. If the principal settles first while ${asWorker ? '' : 'holding Skilled Worker permission and while '}the ${who} holds permission as their dependent ${who}, the ${who} can apply ${child ? `once they are settled, from ${date} at the earliest` : `from ${date} once their own ${FIVE} years are complete`} (SW 39.1(b), ${basis})`,
+          )) + wider,
+    assumption: L(
+      `假设主申请人自 ${settles} 起${first.principalWindow ? '、在 HC 791 的一次性期限（SW 19.2(e)）内' : ''}递交定居申请，在${asWorker ? '' : '主申请人仍持有 Skilled Worker 许可、'}${whoZh}持有其 dependent ${who} 许可期间获批，且早于${whoZh}递交（SW 39.1(b)）。`,
+      `This assumes the principal applicant applies for settlement ${how} from ${settles}${first.principalWindow ? ', within the HC 791 one-off window (SW 19.2(e)),' : ''} and is granted it while ${asWorker ? '' : 'they still hold Skilled Worker permission and '}the ${who} holds permission as their dependent ${who}, before the ${who} applies (SW 39.1(b)).`,
+    ),
+  };
 }
 
 export const clSwPartner5Y = defineRule(
@@ -3425,8 +3505,8 @@ export const clSwPartner5Y = defineRule(
         ? {
             status: open.length ? 'UNKNOWN' : 'PASS',
             explanation: L(
-              `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）${open.length ? `，前提是主申请人的${open.map((r) => `「${r.title}」`).join('')}得到满足或确认` : ''}。`,
-              `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1)${open.length ? `, if the principal applicant’s ${open.map((r) => `“${r.title}”`).join(', ')} can be met or confirmed` : ''}.`,
+              `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）${ifPrincipalMeets(L, open)}。`,
+              `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1)${ifPrincipalMeets(L, open)}.`,
             ),
             assumptions,
           }
@@ -3437,67 +3517,25 @@ export const clSwPartner5Y = defineRule(
           };
     }
     if (!residence) {
-      return principalApplicationDate(
-        ctx,
-        principalSkilledWorkerRoute(ctx).residence,
-      )
+      return principalHasDay(ctx)
         ? noJointApplication(L, assumptions)
         : withoutPrincipalPathway(ctx, 'dependent partner', assumptions);
     }
     if (residence.principalSettles) {
-      const settles = residence.principalSettles;
-      const p = principal.result.byRuleSet[RULE_SET]!;
-      const open =
-        p.outcome === 'LIKELY_ELIGIBLE'
-          ? []
-          : p.rules.filter(
-              (r) => p.decidedBy?.includes(r.id) && r.status !== 'PASS',
-            );
-      // Review215-2 suggestion 2: no joint day may be because of the window
-      // or because P's salary fails SW 23A.3 on the partner's date, so the
-      // reason is put neutrally; the window is named only when P's earliest
-      // filing is itself under HC 791 and not SW 21.3 (review215-3 decision 4).
-      const windowed = residence.principalWindow;
-      assumptions.push(
-        windowed
-          ? L(
-              `假设主申请人自 ${settles} 起、在 HC 791 的一次性期限（SW 19.2(e)）内递交定居申请，在伴侣持有其 dependent partner 许可期间获批，且早于伴侣递交（SW 39.1(b)）。`,
-              `This assumes the principal applicant applies for settlement after ${years} years from ${settles}, within the HC 791 one-off window (SW 19.2(e)), and is granted it while the partner holds permission as their dependent partner, before the partner applies (SW 39.1(b)).`,
-            )
-          : L(
-              `假设主申请人自 ${settles} 起递交定居申请，在伴侣持有其 dependent partner 许可期间获批，且早于伴侣递交（SW 39.1(b)）。`,
-              `This assumes the principal applicant applies for settlement after ${years} years from ${settles} and is granted it while the partner holds permission as their dependent partner, before the partner applies (SW 39.1(b)).`,
-            ),
-      );
-      const text = L(
-        `主申请人按 ${years} 年最早可于 ${settles} 申请定居；在伴侣满 ${years} 年的日期同日申请，不能满足 HC 791 的条件（SW 39.1(a)）。主申请人先定居、伴侣当时持有其 dependent partner 许可的，可在本人满 ${years} 年后于 ${residence.applicationDate} 申请（SW 39.1(b)、SW 42.1）`,
-        `The principal applicant can apply for settlement after ${years} years from ${settles}. Applying on the same day once the partner completes ${years} years would not meet the HC 791 requirements (SW 39.1(a)). If the principal settles first while the partner holds permission as their dependent partner, the partner can apply from ${residence.applicationDate} once their own ${years} years are complete (SW 39.1(b), SW 42.1)`,
-      );
-      // Partner permission is held in P's window only on its wider reading
-      // (PD-662; review221-4 risk 2).
-      const wider = residence.principalWider
-        ? L(
-            `。从主申请人最早可递交日到较早的期限，伴侣都没有 dependent partner 许可；只有"满 ${years} 年"指主申请人申请所依据的职业合格期时，主申请人才能在 ${residence.principalWider} 当日或之前、伴侣持有许可期间递交，原文未写明指哪一个（PD-662）`,
-            `. From the principal's earliest filing to the earlier deadline the partner holds no dependent partner permission; only if completing the period means the period in the jobs the principal's application relies on can the principal apply by ${residence.principalWider}, while the partner holds permission, and HC 791 does not say which is meant (PD-662)`,
-          )
-        : '';
-      return open.length || wider
-        ? {
-            status: 'UNKNOWN',
-            explanation: open.length
-              ? L(
-                  `${text}${wider}；前提是主申请人的${open.map((r) => `「${r.title}」`).join('')}得到满足或确认。`,
-                  `${text}${wider}, if the principal applicant’s ${open.map((r) => `“${r.title}”`).join(', ')} can be met or confirmed.`,
-                )
-              : L(`${text}${wider}。`, `${text}${wider}.`),
-            ...(wider && { pendingDetails: ['PD-662'] }),
-            assumptions,
-          }
-        : {
-            status: 'PASS',
-            explanation: L(`${text}。`, `${text}.`),
-            assumptions,
-          };
+      const date = residence.applicationDate!;
+      const open = principalOpen(ctx);
+      const { text, assumption } = settlesFirstTexts(ctx, residence, date);
+      assumptions.push(assumption);
+      return {
+        // Today the principal has not settled yet.
+        status:
+          open.length || residence.principalWider || date === simulationDate
+            ? 'UNKNOWN'
+            : 'PASS',
+        explanation: `${text}${ifPrincipalMeets(L, open)}${L('。', '.')}`,
+        ...(residence.principalWider && { pendingDetails: ['PD-662'] }),
+        assumptions,
+      };
     }
     const pending = pendingOnJointDay(residence);
     if (pending.length)
@@ -3555,7 +3593,17 @@ export function principalPeriodStart(
 }
 
 /** A child has no qualifying period and can apply with the principal. */
-export function skilledWorkerChildFiling(ctx: RuleContext) {
+export function skilledWorkerChildFiling(ctx: RuleContext):
+  | {
+      applicationDate?: IsoDate;
+      principal?: CurrentResidence & { requirements?: RuleOutcome[] };
+      principalSettles?: IsoDate;
+      settlesOn?: IsoDate;
+      principalWindow?: boolean;
+      principalWider?: IsoDate;
+      takenAsSettledOn?: IsoDate;
+    }
+  | undefined {
   if (
     !ctx.principal ||
     !onSkilledWorkerChild(ctx.timeline, ctx.simulationDate)
@@ -3564,15 +3612,19 @@ export function skilledWorkerChildFiling(ctx: RuleContext) {
   }
   const settled = settledPrincipal(ctx);
   if (settled)
-    return settled.met ? { applicationDate: settled.date } : undefined;
-  const route = principalSkilledWorkerRoute(ctx);
-  const due = principalApplicationDate(ctx, route.residence);
+    return settled.met
+      ? {
+          applicationDate: settled.date,
+          ...(settled.open && { takenAsSettledOn: settled.date }),
+        }
+      : undefined;
+  const due = principalLaw(ctx)?.earliestDate;
   if (!due) return undefined;
-  return jointApplication(
+  return withPrincipal(
+    ctx,
     due,
     (notBefore) => childFiling(ctx.timeline, notBefore, 'SKILLED_WORKER'),
-    (notBefore) =>
-      skilledWorkerFiling(principalOf(ctx), notBefore, route.years),
+    isSkilledWorkerChild,
   );
 }
 
@@ -3591,7 +3643,7 @@ export const clSwChild = defineRule(
       { srcId: 'SRC-018', locator: 'CHI 1A.1' },
       { srcId: 'SRC-018', locator: 'CHI 2.1' },
     ],
-    pendingDetails: [],
+    pendingDetails: ['PD-662'],
   },
   (ctx) => {
     const { timeline, simulationDate, principal } = ctx;
@@ -3689,12 +3741,13 @@ export const clSwChild = defineRule(
           `Aged ${cl.values.settlementMinorAge.value} or over on the date of application, but currently holding dependent child permission (CHI 1.2(a))`,
         );
     if (settled) {
+      const open = settled.open ?? [];
       return settled.met
         ? {
-            status: 'PASS',
+            status: open.length ? 'UNKNOWN' : 'PASS',
             explanation: L(
-              `${age}；${settled.explanation}，子女可申请定居。`,
-              `${age}; ${settled.explanation}, so the child can apply for settlement.`,
+              `${age}；${settled.explanation}，子女可申请定居${ifPrincipalMeets(L, open)}。`,
+              `${age}; ${settled.explanation}, so the child can apply for settlement${ifPrincipalMeets(L, open)}.`,
             ),
             assumptions,
           }
@@ -3703,12 +3756,29 @@ export const clSwChild = defineRule(
     const filing = skilledWorkerChildFiling(ctx);
     const date = filing?.applicationDate;
     if (!date) {
-      return principalApplicationDate(
-        ctx,
-        principalSkilledWorkerRoute(ctx).residence,
-      )
+      return principalHasDay(ctx)
         ? noJointApplication(L, assumptions)
         : withoutPrincipalPathway(ctx, 'dependent child', assumptions);
+    }
+    if (filing.principalSettles) {
+      const open = principalOpen(ctx);
+      const { text, assumption } = settlesFirstTexts(ctx, filing, date);
+      return {
+        // Today the principal has not settled yet.
+        status:
+          open.length || filing.principalWider || date === simulationDate
+            ? 'UNKNOWN'
+            : 'PASS',
+        explanation: L(
+          `${age}；${text}${ifPrincipalMeets(L, open)}；子女本人没有居留年限要求。`,
+          `${age}. ${text}${ifPrincipalMeets(L, open)}. The child has no residence requirement of their own.`,
+        ),
+        ...(filing.principalWider && { pendingDetails: ['PD-662'] }),
+        assumptions: [
+          ...assumptions.filter((a) => a !== settledPrincipalAssumption(L)),
+          assumption,
+        ],
+      };
     }
     const pending = pendingOnJointDay(filing);
     if (pending.length) return pendingJoint(L, date, pending, assumptions);

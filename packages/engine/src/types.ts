@@ -439,6 +439,33 @@ export interface RuleMeta {
   pendingDetails: string[];
 }
 
+/**
+ * A principal's settlement application as their dependants need it: on
+ * whichever route, of several on one day the one that leaves the least open.
+ */
+export interface PrincipalApplication {
+  day: IsoDate;
+  /** The length of that route. */
+  years: number;
+  /** The rule on the residence it rests on. */
+  residence?: RuleId;
+  /** What is still to be met or confirmed on that day. */
+  open: RuleOutcome[];
+}
+
+/**
+ * An earlier application of a principal's that is only known to fall short on
+ * English or Life in the UK (contracts §23), for what it would give their
+ * dependants.
+ */
+export interface PrincipalShort {
+  /** What it takes, e.g. "B2 English and the Life in the UK test". */
+  needs: string;
+  /** Their result, and `first` of it, if they had that. */
+  law: SettlementAssessment;
+  first: PrincipalApplication;
+}
+
 export interface RuleContext {
   timeline: PersonTimeline;
   simulationDate: IsoDate;
@@ -448,7 +475,15 @@ export interface RuleContext {
    */
   projectedFrom?: IsoDate;
   /** Dependants only: the principal's timeline and result on the same date. */
-  principal?: { timeline: PersonTimeline; result: SimulationResult };
+  principal?: {
+    timeline: PersonTimeline;
+    result: SimulationResult;
+    /** The application their current-law result gives a date for. */
+    first?: PrincipalApplication;
+    short?: PrincipalShort;
+    /** Where they are taken as settled first (`takenAsSettledOn`, §24). */
+    settling?: PrincipalApplication;
+  };
   /** From SimulationRequest.locale. Missing = 'zh-CN'. */
   locale?: Locale;
 }

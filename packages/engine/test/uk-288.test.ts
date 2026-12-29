@@ -1,0 +1,468 @@
+import { describe, expect, test } from 'vitest';
+import { addDays, addYears } from '../src/dates';
+import { evaluate } from '../src/evaluate';
+import type {
+  ImmigrationEpisode,
+  PersonTimeline,
+  SimulationRequest,
+} from '../src/types';
+import { timeline } from './helpers';
+
+// Task 288: dates under the current rules of people near 65 and of dependants,
+// and what the result says about them (contracts §23, §24).
+
+const LAW = 'current-law-2026-11';
+const engineer = { socCode: '2136', salary: 60000 };
+const prize = { globalTalentEndorsement: 'PRIZE' } as const;
+const tenYears = { familyPermission: 'PARTNER_TEN_YEAR' } as const;
+const partnerOf = { role: 'DEPENDANT', dependantOf: 'PARTNER' } as const;
+const childOf = { role: 'DEPENDANT', dependantOf: 'PARENT' } as const;
+
+const ep = (
+  route: ImmigrationEpisode['route'],
+  validFrom: string,
+  validTo: string,
+  extra: Partial<ImmigrationEpisode> = {},
+): ImmigrationEpisode => ({
+  route,
+  role: 'MAIN',
+  validFrom,
+  validTo,
+  ...extra,
+});
+
+const person = (
+  episodes: ImmigrationEpisode[],
+  extra: Partial<PersonTimeline> = {},
+) => timeline({ episodes, ...extra });
+
+type Family = Pick<SimulationRequest, 'timeline' | 'principal' | 'locale'>;
+
+function assess(simulationDate: string, family: Family) {
+  const result = evaluate({ ...family, simulationDate });
+  const law = result.byRuleSet[LAW]!;
+  return {
+    ...law,
+    principalSettles: result.principalSettles,
+    rule: (id: string) => law.rules.find((r) => r.id === id),
+  };
+}
+
+/** The same people on a later day, as a comparison takes them (§24). */
+function onDay(date: string, asked: string, { timeline, principal }: Family) {
+  const renewed = (person: PersonTimeline): PersonTimeline => {
+    const last = person.episodes.at(-1)!;
+    return {
+      ...person,
+      episodes: [
+        ...person.episodes.slice(0, -1),
+        last.validTo < date
+          ? { ...last, validTo: addYears(date, 20), recordedTo: last.validTo }
+          : last,
+      ],
+      skilledWorkerFiveYear: { date, refused: false },
+    };
+  };
+  const settles = assess(asked, { timeline, principal }).principalSettles;
+  return assess(date, {
+    timeline: renewed(timeline),
+    ...(principal && {
+      principal: {
+        ...renewed(principal),
+        ...(settles && { takenAsSettledOn: settles }),
+      },
+    }),
+  });
+}
+
+/** Open on the projected date and not on the day before. */
+function expectHolds(asked: string, family: Family) {
+  const date = assess(asked, family).earliestDate!;
+  expect(date > asked).toBe(true);
+  expect(onDay(date, asked, family).outcome).toBe('LIKELY_ELIGIBLE');
+  expect(onDay(addDays(date, -1), asked, family).outcome).not.toBe(
+    'LIKELY_ELIGIBLE',
+  );
+}
+
+const b1 = { english: { cefrLevel: 'B1' } } as const;
+const a2 = { english: { cefrLevel: 'A2' } } as const;
+// Before and after the level rises to B2 (applications from 2027-03-26).
+const [december, june] = ['2026-12-27', '2027-06-01'];
+
+describe('known to be short on English, and 65 by a later day (§23)', () => {
+  const worker = (dateOfBirth: string, extra: Partial<PersonTimeline> = b1) =>
+    person([ep('SKILLED_WORKER', '2023-07-01', '2028-12-31', engineer)], {
+      dateOfBirth,
+      ...extra,
+    });
+  const ancestry = person([ep('UK_ANCESTRY', '2023-04-04', '2028-12-31')], {
+    dateOfBirth: '1967-03-14',
+    ...a2,
+  });
+  const at65 = (route: ImmigrationEpisode, extra: Partial<PersonTimeline>) =>
+    person([route], { dateOfBirth: '1964-03-14', ...a2, ...extra });
+
+  // The projected date is the first day open from the age of 65.
+  test.each([
+    ['five years, in time', june, worker('1963-07-15'), '2028-07-15', 5],
+    [
+      'ten, once those are out of time',
+      june,
+      worker('1968-04-17'),
+      '2033-06-03',
+      10,
+    ],
+    ['UK Ancestry', december, ancestry, '2032-03-14', 5],
+    ['UK Ancestry, from June', june, ancestry, '2032-03-14', 5],
+    [
+      'Global Talent',
+      december,
+      at65(ep('GLOBAL_TALENT', '2023-04-04', '2028-12-31', prize), {}),
+      '2029-03-14',
+      3,
+    ],
+    [
+      'the 10-year partner route',
+      december,
+      at65(
+        ep('FAMILY_PARTNER_OR_PARENT', '2016-04-04', '2028-12-31', tenYears),
+        {
+          relationships: [
+            { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+          ],
+        },
+      ),
+      '2029-03-14',
+      10,
+    ],
+  ] as [string, string, PersonTimeline, string, number][])(
+    'waits for that day: %s',
+    (_, asked, timeline, date, years) => {
+      const law = assess(asked, { timeline });
+      expect(law).toMatchObject({ earliestDate: date, pathwayYears: years });
+      expect(law.summary).toContain('岁，免英语和 Life in the UK，所以这里');
+      expectHolds(asked, { timeline });
+    },
+  );
+
+  test('an earlier day still to be met stays, with the reminder', () => {
+    // In December B1 is still enough, so the level is only asked for by then.
+    for (const [born, reminder] of [
+      ['1968-04-17', '技术工作者（10 年），2033-06-03 起可以递交'],
+      ['1963-07-15', '等到 2028-07-15 再递交的话'],
+    ]) {
+      const law = assess(december, { timeline: worker(born) });
+      expect(law).toMatchObject({
+        earliestDate: '2028-06-03',
+        pathwayYears: 5,
+      });
+      expect(law.summary).toContain(reminder);
+    }
+    // Nor does an answer not given yet move the date.
+    const unanswered = assess(june, {
+      timeline: worker('1963-07-15', { english: undefined }),
+    });
+    expect(unanswered.earliestDate).toBe('2028-06-03');
+    expect(unanswered.summary).toContain('等到 2028-07-15 再递交的话');
+  });
+
+  test('the day that meeting the level would give is told, with or without a date', () => {
+    const note = (dateOfBirth: string, locale?: 'en') =>
+      assess(june, { timeline: worker(dateOfBirth), locale }).summary;
+    const five =
+      '达到 B2 的话，技术工作者（5 年）2028-06-03 就可以递交；还要确认：Skilled Worker 5 年定居的一次性申请机会（HC 791）。';
+    expect(note('1968-04-17')).toBe(
+      `${five}2033-06-03 时你已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。`,
+    );
+    const young = assess(june, { timeline: worker('1986-04-17') });
+    expect(young.outcome).toBe('LIKELY_NOT_ELIGIBLE');
+    expect(young).not.toHaveProperty('earliestDate');
+    expect(young.summary).toBe(five);
+    expect(note('1986-04-17', 'en')).toBe(
+      'With B2 English you could apply under Skilled Worker (5 years) from 2028-06-03. Still to confirm: One-off opportunity for Skilled Worker settlement after 5 years (HC 791).',
+    );
+  });
+
+  test('a later route without an English requirement is used, and why', () => {
+    const law = assess(june, {
+      timeline: person(
+        [
+          ep('STUDENT', '2017-09-01', '2025-01-31'),
+          ep('INNOVATOR_FOUNDER', '2025-02-01', '2028-12-31'),
+        ],
+        b1,
+      ),
+    });
+    expect(law).toMatchObject({ earliestDate: '2028-01-04', pathwayYears: 3 });
+    expect(law.summary).toBe(
+      '达到 B2 的话，长居 2027-08-04 就可以递交。创新创始人没有英语要求，所以这里按它算。',
+    );
+  });
+});
+
+describe('a principal who settles before their dependants (§24)', () => {
+  const child = { dateOfBirth: '2015-01-01' };
+  const student = ep('STUDENT', '2017-09-01', '2023-07-31');
+  const held = (
+    route: ImmigrationEpisode['route'],
+    extra: Partial<ImmigrationEpisode>,
+    from = '2023-08-01',
+  ) => ep(route, from, '2028-12-31', extra);
+  const british = {
+    relationships: [
+      {
+        type: 'PARTNER' as const,
+        otherPartyStatus: 'BRITISH_CITIZEN' as const,
+      },
+    ],
+  };
+  // Ten years of residence come first for the principal, on 2027-08-04.
+  const [worker, talent, spouse] = [
+    person([student, held('SKILLED_WORKER', engineer)]),
+    person([
+      ep('STUDENT', '2017-09-01', '2025-07-31'),
+      held('GLOBAL_TALENT', prize, '2025-08-01'),
+    ]),
+    person([student, held('FAMILY_PARTNER_OR_PARENT', tenYears)], british),
+  ];
+
+  test.each([
+    [
+      'a Skilled Worker partner, after five years of their own',
+      person([held('SKILLED_WORKER', partnerOf)]),
+      worker,
+      ['2028-07-04', 5],
+      ['CL-SW-PARTNER-5Y', 'SW 39.1(b)'],
+    ],
+    [
+      'a Skilled Worker child',
+      person([held('SKILLED_WORKER', childOf)], child),
+      worker,
+      ['2027-08-04', 10],
+      ['CL-SW-CHILD', 'SW 39.1(b)'],
+    ],
+    [
+      'a Global Talent partner',
+      person([held('GLOBAL_TALENT', partnerOf, '2025-08-01')]),
+      talent,
+      ['2030-07-04', 5],
+      ['CL-GT-DEPENDANT', 'GT 27.1(b)'],
+    ],
+    [
+      'a Global Talent child',
+      person([held('GLOBAL_TALENT', childOf, '2025-08-01')], child),
+      talent,
+      ['2027-08-04', 10],
+      ['CL-GT-DEPENDANT', 'GT 27.1(b)'],
+    ],
+    [
+      'the child of a 10-year partner',
+      person([held('FAMILY_PARTNER_OR_PARENT', childOf)], child),
+      spouse,
+      ['2027-08-04', 10],
+      ['CL-FAMILY-CHILD', 'SETF 12.1(b)'],
+    ],
+  ] as [
+    string,
+    PersonTimeline,
+    PersonTimeline,
+    [string, number],
+    [string, string],
+  ][])(
+    'under Long Residence: %s',
+    (_, timeline, principal, [date, years], [id, paragraph]) => {
+      const family = { timeline, principal };
+      const law = assess(december, family);
+      expect(law).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: date,
+        pathwayYears: years,
+        principalSettles: '2027-08-04',
+      });
+      expect(law.decidedBy).toContain(id);
+      const { explanation, assumptions } = law.rule(id)!;
+      expect(explanation).toContain(
+        '主申请人按长居（Long Residence）最早可于 2027-08-04 申请定居',
+      );
+      expect(explanation).toContain(date);
+      expect(explanation).toContain(paragraph);
+      expect(assumptions!.at(-1)).toContain(
+        '假设主申请人自 2027-08-04 起递交定居申请',
+      );
+      expectHolds(december, family);
+      // The comparison on that day says so.
+      const then = onDay(date, december, family);
+      expect(then.summary).toContain(
+        `这里假设主申请人已于 2027-08-04 先定居（${paragraph}）`,
+      );
+      expect(then.rule(id)?.explanation).toContain(
+        '按主申请人已于 2027-08-04 先定居计算',
+      );
+      const en = assess(december, { ...family, locale: 'en' });
+      expect(en.rule(id)?.explanation).toContain(
+        'The principal applicant can apply for settlement under Long Residence from 2027-08-04.',
+      );
+    },
+  );
+
+  test('not where the principal holds another permission by then', () => {
+    const law = assess(december, {
+      timeline: person([held('SKILLED_WORKER', partnerOf)]),
+      principal: person([
+        student,
+        ep('SKILLED_WORKER', '2023-08-01', '2027-06-30', engineer),
+        ep('INNOVATOR_FOUNDER', '2027-07-01', '2030-06-30'),
+      ]),
+    });
+    expect(law.earliestDate).toBe('2033-07-04');
+    expect(law.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
+    expect(law.principalSettles).toBeUndefined();
+  });
+
+  test('as a Skilled Worker, where the partner’s own five years start again', () => {
+    // Five years are complete from 2026, but a trip of eight months starts
+    // them again; the principal’s window has closed by 2033.
+    const family = {
+      timeline: person([held('SKILLED_WORKER', partnerOf, '2021-01-01')], {
+        absences: [{ from: '2027-09-01', to: '2028-04-30' }],
+      }),
+      principal: person([held('SKILLED_WORKER', engineer)]),
+    };
+    expect(assess(december, family)).toMatchObject({
+      earliestDate: '2033-04-02',
+      pathwayYears: 5,
+      principalSettles: '2028-07-04',
+    });
+    expectHolds(december, family);
+  });
+
+  test('after ten years, where they cannot apply together on the partner’s day', () => {
+    // £49,715 is below the threshold after five years, not after ten.
+    const asked = '2027-02-10';
+    const job = {
+      socCode: '2136',
+      salary: 49715,
+      skilledWorkerRowE: { date: asked, qualifying: false },
+    };
+    const family = {
+      timeline: person([held('SKILLED_WORKER', partnerOf, '2024-05-14')]),
+      principal: person([held('SKILLED_WORKER', job, '2018-04-03')], {
+        absences: [{ from: '2029-03-01', to: '2029-08-01' }],
+      }),
+    };
+    const law = assess(asked, family);
+    expect(law).toMatchObject({
+      earliestDate: '2029-04-16',
+      principalSettles: '2028-03-06',
+    });
+    expect(law.rule('CL-SW-PARTNER-5Y')?.explanation).toContain(
+      '主申请人按 10 年最早可于 2028-03-06 申请定居',
+    );
+    expectHolds(asked, family);
+  });
+});
+
+describe('a principal known to be short on English (§23)', () => {
+  const partner = (extra: Partial<PersonTimeline> = {}) =>
+    person(
+      [ep('SKILLED_WORKER', '2023-08-01', '2028-12-31', partnerOf)],
+      extra,
+    );
+  const principal = (extra: Partial<PersonTimeline> = {}) =>
+    person([ep('SKILLED_WORKER', '2023-08-01', '2028-12-31', engineer)], {
+      ...b1,
+      ...extra,
+    });
+
+  test('the dependant is told the day the principal’s English would give', () => {
+    const law = assess(june, { timeline: partner(), principal: principal() });
+    expect(law).toMatchObject({ earliestDate: '2033-07-04', pathwayYears: 10 });
+    expect(law.summary).toBe(
+      '主申请人达到 B2 的话，你 2028-07-04 就可以递交。',
+    );
+    // That is the day with a principal at B2.
+    expect(
+      assess(june, {
+        timeline: partner(),
+        principal: principal({ english: { cefrLevel: 'B2' } }),
+      }).earliestDate,
+    ).toBe('2028-07-04');
+    // Both of them short: what each of them needs.
+    expect(
+      assess(june, {
+        timeline: partner({ ...b1, lifeInTheUk: undefined }),
+        principal: principal(),
+        locale: 'en',
+      }).summary,
+    ).toContain(
+      'If the principal applicant has B2 English and you have B2 English and the Life in the UK test, you could apply from 2028-07-04.',
+    );
+  });
+
+  test('no word of it where it would not bring the day forward', () => {
+    const settled = [
+      ep('STUDENT', '2017-09-01', '2023-07-31'),
+      ep('SKILLED_WORKER', '2023-08-01', '2028-12-31', partnerOf),
+    ];
+    for (const extra of [{}, b1])
+      expect(
+        assess(june, {
+          timeline: person(settled, extra),
+          principal: principal(),
+        }).summary ?? '',
+      ).not.toContain('主申请人');
+    // With their pay not given, more than English is missing on a day that has
+    // come already.
+    const unpaid = { socCode: '2136', salary: undefined };
+    expect(
+      assess(june, {
+        timeline: partner(),
+        principal: person(
+          [ep('SKILLED_WORKER', '2021-08-01', '2028-12-31', unpaid)],
+          b1,
+        ),
+      }).summary,
+    ).toBe('主申请人达到 B2 的话，你 2031-07-04 就可以递交。');
+  });
+
+  test('one who waits until 65 does not hold the partner back further', () => {
+    const family = {
+      timeline: partner(),
+      principal: person(
+        [
+          ep('STUDENT', '2019-09-01', '2023-07-31'),
+          ep('SKILLED_WORKER', '2023-08-01', '2028-12-31', engineer),
+        ],
+        { dateOfBirth: '1965-03-01', ...b1 },
+      ),
+    };
+    const law = assess(june, family);
+    expect(law).toMatchObject({
+      earliestDate: '2030-03-01',
+      pathwayYears: 5,
+      principalSettles: '2030-03-01',
+    });
+    expect(law.summary).toBe(
+      '主申请人达到 B2 的话，你 2028-07-04 就可以递交。2030-03-01 时主申请人已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。',
+    );
+    expectHolds(june, family);
+
+    // Grown up by then, a child at B1 can come under the 15-year exception.
+    const child = assess(june, {
+      timeline: person(
+        [
+          ep('STUDENT', '2017-09-29', '2025-09-27', childOf),
+          ep('SKILLED_WORKER', '2025-09-28', '2028-12-31', childOf),
+        ],
+        { dateOfBirth: '2008-06-11', ...b1 },
+      ),
+      principal: family.principal,
+    });
+    expect(child).toMatchObject({
+      earliestDate: '2032-09-29',
+      principalSettles: '2030-03-01',
+    });
+    expect(child.summary).toContain('2032-09-29 时你在英国已满 15 年');
+  });
+});

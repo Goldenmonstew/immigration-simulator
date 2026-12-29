@@ -1,15 +1,11 @@
 import {
-  currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
   PARAMETERS,
   RULE_SET_IDS,
 } from '@uk-immigration/policy-data';
 import type { RuleSetId } from '@uk-immigration/policy-data';
-import { assess, bnoFilingDate } from './aggregate';
-import {
-  skilledWorkerPartnerResidence,
-  withAskedFiveYear,
-} from './rules/current-law/skilled-worker';
+import { assess, bnoFilingDate, withSettling } from './aggregate';
+import { withAskedFiveYear } from './rules/current-law/skilled-worker';
 import { adultIllegalEntry, bnoCriminalityText } from './rules/es-requirements';
 import { renewedCards } from './pilot';
 import {
@@ -34,6 +30,7 @@ import {
   selectsSkilledWorkerSettledChild,
 } from './rules/current-law/shared';
 import type {
+  IsoDate,
   PersonTimeline,
   RuleContext,
   RuleSet,
@@ -142,10 +139,20 @@ function shortCircuitOf(ctx: RuleContext): ShortCircuit | undefined {
 }
 
 /** `registry` defaults to the production rule sets; tests pass their own (contracts §13.3). */
-export function evaluate(
+export const evaluate = (
   request: SimulationRequest,
   registry: RuleSetRegistry = { ruleSets: RULE_SETS, rules: RULES },
-): SimulationResult {
+): SimulationResult => assessAll(request, registry).result;
+
+type ForDependants = Pick<
+  NonNullable<RuleContext['principal']>,
+  'first' | 'short'
+>;
+
+function assessAll(
+  request: SimulationRequest,
+  registry: RuleSetRegistry,
+): { result: SimulationResult } & ForDependants {
   const ids =
     request.ruleSetIds ?? (Object.keys(registry.ruleSets) as RuleSetId[]);
   const { simulationDate, locale } = request;
@@ -154,7 +161,7 @@ export function evaluate(
     withAskedFiveYear(replaceSuperseded(person), simulationDate);
   const timeline = notePlanned(asked(request.timeline), simulationDate);
   const principal = request.principal && asked(request.principal);
-  const ctx: RuleContext = {
+  const ctx = withSettling(RULES['current-law-2026-11'], {
     timeline,
     simulationDate,
     locale,
@@ -165,7 +172,7 @@ export function evaluate(
         selectsSkilledWorkerSettledChild(timeline, simulationDate)) && {
         principal: {
           timeline: notePlanned(principal, simulationDate),
-          result: evaluate(
+          ...assessAll(
             {
               timeline: principal,
               simulationDate,
@@ -176,7 +183,7 @@ export function evaluate(
           ),
         },
       }),
-  };
+  });
   // The dependant's own short circuit first, then the principal's.
   const ownRisk = shortCircuitOf(ctx);
   const fromPrincipal = ctx.principal?.result.shortCircuit;
@@ -230,10 +237,22 @@ export function evaluate(
       ? bnoFilingDate(RULES['current-law-2026-11'], ctx)
       : undefined;
   const byRuleSet: SimulationResult['byRuleSet'] = {};
+  let principalSettles: IsoDate | undefined;
+  let forDependants: ForDependants = {};
   for (const id of ids) {
     const { kind } = registry.ruleSets[id];
     const stopped = kind === 'ANNOUNCED' ? shortCircuit : lawStopped;
-    const assessment = assess(kind, registry.rules[id], ctx, filingDate);
+    const { assessment, ...law } = assess(
+      kind,
+      registry.rules[id],
+      ctx,
+      filingDate,
+    );
+    if (!stopped) {
+      principalSettles ??= law.principalSettles;
+      if (id === 'current-law-2026-11')
+        forDependants = { first: law.first, short: law.short };
+    }
     if (stopped) {
       delete assessment.pathwayYears;
       delete assessment.earliestDate;
@@ -246,12 +265,6 @@ export function evaluate(
     }
     byRuleSet[id] = assessment;
   }
-  // A partner's date can rest on the principal settling first (SW 39.1(b)).
-  const principalSettles =
-    ctx.principal &&
-    byRuleSet[cl.ruleSetId]?.decidedBy?.includes('CL-SW-PARTNER-5Y')
-      ? skilledWorkerPartnerResidence(ctx)?.settlesOn
-      : undefined;
   // A projected filing after the final permission takes it as renewed
   // (timelineAtFiling), unless it is on a route no period counts.
   const continued = [timeline, ctx.principal?.timeline].map((person) => {
@@ -263,7 +276,7 @@ export function evaluate(
       ? { to: last.validTo }
       : undefined;
   });
-  return {
+  const result = {
     // Synthetic rule sets in tests have no parameter file; with no file at
     // all, every parameter file counts (contracts §16.4).
     policyAsOf: latestAsOf(ids) ?? latestAsOf(RULE_SET_IDS)!,
@@ -272,4 +285,5 @@ export function evaluate(
     ...(principalSettles && { principalSettles }),
     ...(shortCircuit && { shortCircuit }),
   };
+  return { result, ...forDependants };
 }
