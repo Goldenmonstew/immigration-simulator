@@ -45,7 +45,10 @@ export function focusForRule(id: string): WhatIfFocus | undefined {
   if (
     id === 'ES-RESIDENCE' ||
     /^CL-.+-RESIDENCE.*$/.test(id) ||
-    id === 'ES-PROTECTION-PATHWAY'
+    id === 'ES-PROTECTION-PATHWAY' ||
+    // A dependant's date comes from the principal's as well as their own time.
+    id === 'ES-DEPENDANT-PATHWAY' ||
+    /^CL-(SW-(PARTNER-5Y|CHILD)|FAMILY-CHILD|(HKBNO|GT)-DEPENDANT)$/.test(id)
   )
     return 'date';
   if (id === 'ES-KOL' || id === 'CL-KOL') return 'life';

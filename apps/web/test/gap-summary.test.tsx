@@ -245,6 +245,30 @@ test('links contain only mapped control keys and unmapped rules have no action',
   expect(readOnly).not.toContain('/uk/whatif');
 });
 
+test('a later date has one link to the date control: its rule’s, or its own where that rule is met', () => {
+  const dated = (...listed: RuleOutcome[]) =>
+    render(
+      assessment({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2028-01-04',
+        rules: listed,
+      }),
+    ).match(/<a [^>]*focus=date[^>]*>/g);
+  const [english, met, unmet] = [
+    rule('CL-ENGLISH', 'UNKNOWN'),
+    rule('CL-GT-DEPENDANT', 'PASS'),
+    rule('CL-GT-DEPENDANT', 'FAIL'),
+  ];
+  for (const listed of [[met], [english, met]]) {
+    expect(dated(...listed)).toHaveLength(1);
+    expect(dated(...listed)![0]).toContain(
+      `aria-label="${t('gap.try')}：2028-01-04"`,
+    );
+  }
+  expect(dated(english, unmet)).toHaveLength(1);
+  expect(dated(english, unmet)![0]).toContain('：CL-GT-DEPENDANT"');
+});
+
 test.each([
   'LIKELY_ELIGIBLE',
   'LIKELY_NOT_ELIGIBLE',

@@ -3601,3 +3601,4 @@
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
 | 4580 | 英国的签证选项旁写明几种旧签证怎么选：Tier 2 (General) 选技术工作者，Tier 1 (Exceptional Talent) 选全球人才，Innovator 选创新创始人，其他 Tier 1 与 Representative of an Overseas Business 选其他（SRC-861 p54、SRC-050 §22.1）；短期学英语的 Short-term Student (English language) 及其前身选访问，选成学生或其他，长居的日期会偏早（SRC-005 LR 11.1(a)）；普通 Student 签证的短期课程仍选学生。主申请人"定居时所持签证路线"用同一份名单，也写了前一半。选项的名称不变 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/app/uk/simulate/steps/{episodes,basic}.tsx`、`apps/web/test/current-law-inputs.test.tsx`、`docs/{contracts,SOURCES}.md` |
+| 4581 | 英国随行家属的结果页，日期旁也有"去 What-if 试试"，点进去日期已经填好：原来只有主申请人的居留年限一条带这个链接，晚来的 Skilled Worker 伴侣要自己填日期。随机 3,000 份里，Skilled Worker、Global Talent、家庭路线的随行家属和改革栏的随行路径都没有，一并补上；随行一条到那天已满足、"还差什么"里没有列出的，链接放在日期那一行（各国共用，原来有链接的不重复） | `apps/web/components/gap-summary.tsx`、`apps/web/lib/uk-whatif.ts`、`apps/web/test/{whatif-focus,gap-summary}.test.tsx` |

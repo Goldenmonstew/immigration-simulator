@@ -55,6 +55,21 @@ export function GapSummary<D extends CountryDraft, K>({
   const wait =
     date && simulationDate ? remainingTime(simulationDate, date) : undefined;
   const visibleRules = 5 - (date ? 1 : 0);
+  const focusOf = (ruleId: string) =>
+    canWhatIf ? country.whatif.focusForRule(ruleId, assessment.id) : undefined;
+  const tryLink = (focus: string, label: string, ruleId?: string) => (
+    <Link
+      className={`${styles.gapAction} ${site.noPrint}`}
+      href={`${countryPath(country.id, 'whatif')}?focus=${focus}${scenarioHash}`}
+      scroll={false}
+      onClick={() =>
+        rememberWhatIfTarget(country.id, { focus, ruleId, assessment })
+      }
+      aria-label={`${t('gap.try')}${p.colon}${label}`}
+    >
+      {t('gap.try')}
+    </Link>
+  );
   return (
     <section className={styles.gap} aria-labelledby={`${id}-heading`}>
       <h3 id={`${id}-heading`}>{t('gap.title')}</h3>
@@ -92,12 +107,15 @@ export function GapSummary<D extends CountryDraft, K>({
                     'months',
                     wait.months,
                   )}
+                {/* Requirements met on that date are not listed below, so none
+                    of those may lead to it. */}
+                {canWhatIf &&
+                  !rules.some(({ id }) => focusOf(id) === 'date') &&
+                  tryLink('date', date)}
               </li>
             )}
             {rules.map((rule, index) => {
-              const focus = canWhatIf
-                ? country.whatif.focusForRule(rule.id, assessment.id)
-                : undefined;
+              const focus = focusOf(rule.id);
               return (
                 <li
                   key={rule.id}
@@ -125,23 +143,7 @@ export function GapSummary<D extends CountryDraft, K>({
                   </strong>
                   {p.colon}
                   {firstSentence(rule.explanation, locale)}
-                  {focus && (
-                    <Link
-                      className={`${styles.gapAction} ${site.noPrint}`}
-                      href={`${countryPath(country.id, 'whatif')}?focus=${focus}${scenarioHash}`}
-                      scroll={false}
-                      onClick={() =>
-                        rememberWhatIfTarget(country.id, {
-                          focus,
-                          ruleId: rule.id,
-                          assessment,
-                        })
-                      }
-                      aria-label={`${t('gap.try')}${p.colon}${rule.title}`}
-                    >
-                      {t('gap.try')}
-                    </Link>
-                  )}
+                  {focus && tryLink(focus, rule.title, rule.id)}
                 </li>
               );
             })}
