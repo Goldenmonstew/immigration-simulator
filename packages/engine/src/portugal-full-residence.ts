@@ -25,7 +25,7 @@ import {
   ptIsTitle,
   ptRenewalPeriod,
 } from './portugal';
-import type { PtPathway, PtTrip } from './portugal';
+import type { PtPathway, PtPermit, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
   PtFullRequest,
@@ -646,28 +646,32 @@ export function ptProtection({ longTerm: e }: Pick<PtFullRequest, 'longTerm'>) {
     : undefined;
 }
 
+/** The titles begun since `from`, in order, and the first for protection. */
+function issuedSince(permits: PtPermit[], from: IsoDate) {
+  const issued = permits
+    .filter((p) => ptIsTitle(p) && p.from >= from)
+    .sort((a, b) => a.from.localeCompare(b.from));
+  return {
+    issued,
+    own: issued.find((p) => p.kind === 'international-protection'),
+  };
+}
+
 /**
- * The start of the last title entered, where that is after the application for
- * protection but before the grant. The permit for protection is issued only
+ * The permit for protection or, with none entered, the last title, where it
+ * begins after the application but before the grant. That permit is issued only
  * after it (Lei 27/2008 art. 67 n.º 1–2), so a date or the kind may be wrong,
- * or that permit is still to be entered.
+ * or it is still to be entered.
  */
 export function ptTitleBeforeGrant({
   permits,
   longTerm,
 }: Pick<PtFullRequest, 'permits' | 'longTerm'>) {
-  const protection = ptProtection({ longTerm });
-  const last = permits
-    .filter(ptIsTitle)
-    .map(({ from }) => from)
-    .sort()
-    .at(-1);
-  return protection?.grantedOn &&
-    last &&
-    last >= protection.appliedOn &&
-    last < protection.grantedOn
-    ? last
-    : undefined;
+  const { appliedOn, grantedOn } = ptProtection({ longTerm }) ?? {};
+  if (!appliedOn || !grantedOn) return undefined;
+  const { issued, own } = issuedSince(permits, appliedOn);
+  const title = own ?? issued.at(-1);
+  return title && title.from < grantedOn ? title : undefined;
 }
 
 /**
@@ -684,13 +688,12 @@ export function ptAsksProtectionGrant(req: ProtectionInput) {
     .sort()
     .at(-1)!;
   const years = protectionYears({ ...req, simulationDate });
+  if (!years || ptLongTermProcedure(req).operation !== 'grant') return false;
+  // Where the first permit since the application is the one for protection, it
+  // tells when the wait was over. One before it may have come after the grant.
+  const { issued, own } = issuedSince(req.permits, years.from);
   return (
-    !!years &&
-    ptLongTermProcedure(req).operation === 'grant' &&
-    // The permit issued for protection tells when the wait was over.
-    !req.permits.some(
-      (p) => p.kind === 'international-protection' && p.from >= years.from,
-    ) &&
+    (!own || issued[0].from < own.from) &&
     (!years.serve ||
       req.permits.some((p) => p.kind !== 'visa' && p.from < years.from))
   );
@@ -888,8 +891,8 @@ function protectionTime(
         conclusion,
         before &&
           L(
-            `录入的最后一张居留许可从 ${before} 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。`,
-            `The last residence permit you entered begins on ${before}, before protection was granted; the permit for protection is issued only after the grant, so please check the dates and the type of permit.`,
+            `录入的最后一张居留许可从 ${before.from} 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。`,
+            `The last residence permit you entered begins on ${before.from}, before protection was granted; the permit for protection is issued only after the grant, so please check the dates and the type of permit.`,
           ),
         sinceApplication,
         L(

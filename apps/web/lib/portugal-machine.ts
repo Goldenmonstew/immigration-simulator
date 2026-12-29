@@ -592,10 +592,14 @@ function fieldQuestion(
             name === 'assessmentDate' ? evidenceDate : figures[name],
         );
   // What to check, never an error: a permit can have another ground.
-  const from =
+  const early =
     field.name === 'protectionGrantedOn' && permitBeforeGrant(ctx.draft);
-  const check = from
-    ? text('pt.form.permitBeforeGrant').replace('{permitFrom}', from)
+  const check = early
+    ? text(
+        early.kind === 'international-protection'
+          ? 'pt.form.grantAfterPermit'
+          : 'pt.form.permitBeforeGrant',
+      ).replace('{permitFrom}', early.from)
     : field.label === 'permitKind' &&
         value === 'temporary' &&
         speaksOfProtection(ctx.draft)

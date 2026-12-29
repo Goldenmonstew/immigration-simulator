@@ -460,8 +460,8 @@ export const speaksOfProtection = ({ targets, longTerm }: PtSectionDraft) =>
     (longTerm.basis === 'blue-card' &&
       !!longTerm.qualifyingProtectionGranted) ||
     longTerm.currentCategory === 'protection-pending');
-// The start of the last permit entered, where it comes before the grant of the
-// protection it may be for (see ptTitleBeforeGrant).
+// The permit entered that begins before the grant of the protection it is or may
+// be for (see ptTitleBeforeGrant).
 export const permitBeforeGrant = ({
   permits = [],
   longTerm,

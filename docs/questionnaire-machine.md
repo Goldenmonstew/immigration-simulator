@@ -976,9 +976,9 @@ App 三个模板建议的范围：
 - 类型填 `temporary` 的行，`pt-permits-<n>-kind` 平时没有 `hint`；显示的答案说到国际保护时（目标含欧盟长期居民，并且依据选了国际保护，或依据选了蓝卡又答了已获国际保护，或目前类别选了保护申请审理中），`hint` 是 `pt.form.permitForProtection`，提示可以改选上面两项。不改也不影响校验。
 - 居留连续性是否已核实 `pt-longTerm-protectionContinuityVerified` 有提示 `pt.hint.protectionContinuityVerified`（任务 290），写明怎样算核实过。依据：从申请日起合法、不间断居留，离境另按 n.º 4 判断（Lei 23/2007 art. 126 n.º 1 a、n.º 4，SRC-123 p101）；申请材料里有合法、不间断居留的证明（SRC-126 欧盟长期居民页）；从申请到发证的时间都计入（指令 2003/109 art. 4(2)，SRC-437）；AIMA 的居留年限证明（SRC-858）。
 - 获得保护的日期 `pt-longTerm-protectionGrantedOn`（`date`，选填；答案在 `longTerm.protectionGrantedOn`，标题 `pt.field.protectionGrantedOn`，提示 `pt.hint.protectionGrantedOn`）在第 4 步，排在 `pt-longTerm-protectionContinuityVerified` 后面，平时不问。
-  - 录入了申请日以后开始的 `international-protection` 许可的不问：等候时间到它生效为止。其他人，首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算，更早一次申请的 `protection-pending` 算），按许可算可能更早。
+  - 录入了申请日以后开始的 `international-protection` 许可，申请日到它生效之间又没有别的居留许可开始（居留签证与 `protection-pending` 不看）的不问：等候时间到它生效为止。有的仍可能要问：那张可能是获批以后先发的。首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算，更早一次申请的 `protection-pending` 算），按许可算可能更早。
   - 日期不能晚于评估日期（`pt.error.afterSimulation`），不能早于申请日期（`pt.error.beforeApplication`）。
-  - 最后一张许可（居留签证与 `protection-pending` 不看）在申请以后、获批以前开始，又没有获批当天或以后开始的：保护的居留许可在获批以后才发（Lei 27/2008 art. 67 n.º 1–2，SRC-690 p29、SRC-691 p43），所以 `hint` 前面多一段 `pt.form.permitBeforeGrant`，请用户核对日期与类型。这不是错误，不影响校验和前进（引擎入口的 `ptTitleBeforeGrant`）。`PT-C01` 的说明请人补填许可时也写一句。
+  - 最后一张许可（居留签证与 `protection-pending` 不看）在申请以后、获批以前开始，又没有获批当天或以后开始的：保护的居留许可在获批以后才发（Lei 27/2008 art. 67 n.º 1–2，SRC-690 p29、SRC-691 p43），所以 `hint` 前面多一段 `pt.form.permitBeforeGrant`，请用户核对日期与类型。填的日期晚于 `international-protection` 许可起始日的，前面那段是 `pt.form.grantAfterPermit`，计算按这张许可的起始日。这不是错误，不影响校验和前进（引擎入口的 `ptTitleBeforeGrant`）。`PT-C01` 的说明请人补填许可时也写一句。
   - 隐藏时答案留在草稿里，不进评估，也不影响结果。换一个评估日期再评估时（如网页的"假如"），`longTerm` 要从原草稿取，不要从略去隐藏答案以后的草稿取：那一天可能要用到隐藏的答案。
   - 以前存的草稿没有这一题，照常打开，按没答处理。
 - 担保人是否为难民一题（`pt-renewal-familyRefugeeSponsor`、`pt-investment-familyRefugeeSponsor`）按参考日期作答：写成 `{ recognised, assessedOn }`，参考日期变了就回到未答，`hint` 写明参考日期。

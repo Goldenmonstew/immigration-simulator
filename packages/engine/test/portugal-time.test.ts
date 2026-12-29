@@ -767,7 +767,7 @@ describe('the date time alone gives, with nothing else answered', () => {
           { permits, trips: away },
           { protectionGrantedOn },
         );
-        const from = ptTitleBeforeGrant(request);
+        const from = ptTitleBeforeGrant(request)?.from;
         expect(explanation.includes('请核对日期和许可类型')).toBe(!!from);
         return from;
       };
@@ -1682,36 +1682,133 @@ describe('the permit issued for international protection', () => {
     );
   });
 
-  test('ends the wait where the status rests on protection', () => {
-    const applied = (protectionGrantedOn?: string): Partial<PtFullRequest> => ({
-      permits: [temporary('2019-06-01', '2023-05-31'), permit('2023-06-01')],
-      trips: [trip('2021-05-01', '2022-01-10')],
+  describe('where the status rests on protection', () => {
+    const claim = (
+      protectionApplicationDate: string,
+      permits: PtPermit[],
+      more: Partial<PtFullRequest> = {},
+    ) => ({
+      ...blank,
+      permits,
+      ...more,
       longTerm: {
-        basis: 'international-protection',
+        basis: 'international-protection' as const,
         qualifyingProtectionGranted: true,
-        protectionContinuityVerified: true,
-        protectionApplicationDate: '2019-03-01',
-        protectionGrantedOn,
+        protectionContinuityVerified: false,
+        protectionApplicationDate,
+        ...more.longTerm,
       },
     });
-    const untold = check(C, 'PT-C01', applied())!;
-    expect(time(C, applied())).toEqual(['FUTURE', '2028-06-02']);
-    expect(untold.explanation).toContain(
-      '获得保护以后的居留许可从 2023-06-01 起；这以前的等候时间算不算，法律没有写（PD-726），如果算，最早可能是 2027-01-11。',
-    );
-    expect(untold.explanation).not.toMatch(/请补答|请把/);
-    // So the day of the grant is not asked, and no answer changes anything.
-    expect(ptAsksProtectionGrant({ ...blank, ...applied() })).toBe(false);
-    for (const day of ['2019-03-01', '2023-05-20', '2024-01-01', '2026-12-26'])
-      expect(check(C, 'PT-C01', applied(day))).toEqual(untold);
-    // One from an earlier grant, before this application, does not tell it.
-    const earlier = applied();
-    earlier.permits = [
-      permit('2015-01-01', '2018-12-31'),
-      temporary('2023-06-01'),
-    ];
-    expect(ptAsksProtectionGrant({ ...blank, ...earlier })).toBe(true);
-    expect(time(C, earlier)).toEqual(none);
+    const c01 = (request: PtFullRequest) => check(C, 'PT-C01', request)!;
+
+    test('ends the wait, so the day of the grant is not asked', () => {
+      const applied = (protectionGrantedOn?: string) =>
+        claim(
+          '2019-03-01',
+          [
+            card('protection-pending', '2019-06-01', '2023-05-31'),
+            permit('2023-06-01'),
+          ],
+          {
+            trips: [trip('2021-05-01', '2022-01-10')],
+            longTerm: {
+              protectionContinuityVerified: true,
+              protectionGrantedOn,
+            },
+          },
+        );
+      const untold = c01(applied());
+      expect(time(C, applied())).toEqual(['FUTURE', '2028-06-02']);
+      expect(untold.explanation).toContain(
+        '获得保护以后的居留许可从 2023-06-01 起；这以前的等候时间算不算，法律没有写（PD-726），如果算，最早可能是 2027-01-11。',
+      );
+      expect(untold.explanation).not.toMatch(/请补答|请把/);
+      expect(ptAsksProtectionGrant(applied())).toBe(false);
+      for (const day of ['2019-03-01', '2023-05-20', '2024-01-01'])
+        expect(c01(applied(day))).toEqual(untold);
+    });
+
+    // Granted on 2021-10-20: an ordinary card came first, then this permit.
+    test('a card issued between the grant and this permit counts, so the day is asked', () => {
+      const request = (protectionGrantedOn?: string) =>
+        claim(
+          '2020-03-01',
+          [temporary('2021-11-01', '2021-12-31'), permit('2022-01-01')],
+          { longTerm: { protectionGrantedOn } },
+        );
+      expect(ptAsksProtectionGrant(request())).toBe(true);
+      expect(c01(request())).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringMatching(
+          /^模拟日可能已经满足欧盟长期居民的时间条件，请补答获得保护的日期。能确定的最早日期是 2027-01-02。/,
+        ),
+      });
+      // Which permit is the first since the grant is not known until then.
+      expect(c01(request()).explanation).not.toContain(
+        '获得保护以后的居留许可从',
+      );
+      expect(c01(request('2021-10-20')).status).toBe('MET');
+      expect(c01(request('2021-11-01')).status).toBe('MET');
+      // A later day leaves that card in the wait, and one after this permit
+      // cannot be right.
+      for (const day of ['2021-11-02', '2022-01-01', '2022-03-01']) {
+        expect(c01(request(day)).status).toBe('UNKNOWN');
+        expect(c01(request(day)).explanation).toContain(
+          '获得保护以后的居留许可从 2022-01-01 起；',
+        );
+      }
+      expect(ptTitleBeforeGrant(request('2022-01-01'))).toBeUndefined();
+      const late = request('2022-03-01');
+      for (const permits of [
+        late.permits,
+        [...late.permits, temporary('2024-01-01')],
+      ])
+        expect(ptTitleBeforeGrant({ ...late, permits })).toMatchObject({
+          kind: 'international-protection',
+          from: '2022-01-01',
+        });
+      // One begun the same day tells it as well.
+      const together = claim('2020-03-01', [
+        temporary('2022-01-01'),
+        permit('2022-01-01'),
+      ]);
+      expect(ptAsksProtectionGrant(together)).toBe(false);
+      expect(c01(together).explanation).toContain(
+        '获得保护以后的居留许可从 2022-01-01 起；',
+      );
+      expect(c01(together).explanation).not.toContain('请补答');
+    });
+
+    test('a study permit from before it may come from after the grant too', () => {
+      // It alone holds between two of these permits, at half time.
+      const request = (protectionGrantedOn?: string) =>
+        claim(
+          '2019-03-01',
+          [
+            card('study', '2020-06-01'),
+            permit('2020-09-01', '2024-08-31'),
+            permit('2024-10-01'),
+          ],
+          { longTerm: { protectionGrantedOn } },
+        );
+      expect(c01(request('2020-05-20')).status).toBe('MET');
+      expect(c01(request())).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringMatching(
+          /^模拟日可能已经满足欧盟长期居民的时间条件，请补答获得保护的日期。能确定的最早日期是 2029-10-02。/,
+        ),
+      });
+    });
+
+    test('one from an earlier grant tells nothing of this claim', () => {
+      const earlier = claim(
+        '2019-03-01',
+        [permit('2015-01-01', '2018-12-31'), temporary('2023-06-01')],
+        { trips: [trip('2021-05-01', '2022-01-10')] },
+      );
+      expect(ptAsksProtectionGrant(earlier)).toBe(true);
+      expect(time(C, earlier)).toEqual(none);
+    });
   });
 });
 

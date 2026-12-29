@@ -169,6 +169,11 @@ export interface PtPathway extends PilotPathway<PtPathwayId> {
      * permit, and what `also` names.
      */
     wait?: {
+      /**
+       * The first permit begun once protection was granted. Unknown without
+       * the day of the grant, unless its own permit is the first begun since
+       * the application.
+       */
       until?: IsoDate;
       also: string;
       /**
@@ -1928,15 +1933,13 @@ export function evaluatePortugal(
         ({ kind }) => kind === 'protection-pending',
       );
       const grantedOn = protection?.grantedOn;
-      // Whatever day is given for the grant, its own permit comes after it.
-      const grantedBy =
-        (protection &&
-          titles.find(
-            (p) =>
-              p.kind === 'international-protection' &&
-              p.from >= protection.appliedOn,
-          )?.from) ??
-        grantedOn;
+      const issued = titles.filter(
+        (p) => !p.assumed && protection && p.from >= protection.appliedOn,
+      );
+      // Its own permit comes after the grant, so the wait is over by then. One
+      // of another kind may have been issued in between.
+      const own = issued.find((p) => p.kind === 'international-protection');
+      const grantedBy = sooner(grantedOn, own?.from);
       const settled =
         grantedBy &&
         titles.find((p) => !p.assumed && p.from >= grantedBy)?.from;
@@ -1955,6 +1958,7 @@ export function evaluatePortugal(
       );
       const full = holding(FULL, certain);
       const study = holding(['study'], certain);
+      const unsureStudy = holding(['study']).except(holding(TITLES, certain));
       const waiting = daysOf(
         protection
           ? [
@@ -1972,7 +1976,7 @@ export function evaluatePortugal(
       // a study card it counts at half, as the card did.
       const maybeFrom = halfCredit(
         full.or(grace, waiting),
-        study.or(studyGrace),
+        study.or(studyGrace, unsureStudy),
       );
       const single = v.longTermSingleAbsenceMonths.value;
       const abroad = timeAbroad(req.trips, single);
@@ -2030,7 +2034,8 @@ export function evaluatePortugal(
       let possibleDay: number | undefined;
       // However its days count, the years take no less from the start of a
       // stretch. After that, a day at a time until the absences allow it.
-      for (const { from, to } of full.or(study, lapsed, waiting).stretches)
+      for (const { from, to } of full.or(study, unsureStudy, lapsed, waiting)
+        .stretches)
         for (
           let d = Math.max(simDay, yearsFrom(from, years));
           d <= to && !earliestDay;
@@ -2068,7 +2073,9 @@ export function evaluatePortugal(
       // Or the wait for protection, with what else that day takes.
       const openFrom = open?.maybe?.start;
       const waits =
-        possibleDay && openFrom && waiting.count(openFrom, possibleDay)
+        possibleDay &&
+        openFrom &&
+        waiting.or(unsureStudy).count(openFrom, possibleDay)
           ? { from: openFrom, to: possibleDay }
           : undefined;
       const alsoOpen = (() => {
@@ -2109,15 +2116,16 @@ export function evaluatePortugal(
           : { protection: { ...protection, grantedOn: protection.appliedOn } };
         // With the permits told apart, the day of the grant can only end the
         // wait for days without a permit after one begun since the application.
-        const first = titles.find(
-          (p) => !p.assumed && p.from >= protection.appliedOn,
-        )?.from;
+        const first = issued[0];
         return {
-          until: settled || undefined,
+          until:
+            grantedOn || first?.from === own?.from
+              ? settled || undefined
+              : undefined,
           grantMatters:
             !toldApart ||
             !first ||
-            waiting.except(awaiting).count(toDay(first), waits.to) > 0,
+            waiting.except(awaiting).count(toDay(first.from), waits.to) > 0,
           sureAtBest: () => {
             const best = evaluatePortugal(
               { ...req, ...bestAnswer },

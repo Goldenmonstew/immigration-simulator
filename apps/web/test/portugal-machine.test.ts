@@ -1762,12 +1762,13 @@ describe('the day protection was granted', () => {
     expect(asked(draft([['temporary', '2022-01-01']], [], verified))).toBe(
       true,
     );
-    // The permit issued for protection tells it (task 290).
+    // The permit issued for protection tells it (task 290), unless a card
+    // entered before it may have come after the grant.
+    const own: Permit = ['international-protection', '2023-06-01'];
+    expect(asked(draft([own], months, verified))).toBe(false);
     expect(
-      asked(
-        draft([['international-protection', '2023-06-01']], months, verified),
-      ),
-    ).toBe(false);
+      asked(draft([['temporary', '2023-03-01'], own], months, verified)),
+    ).toBe(true);
     // Not for others, nor for a card to replace.
     for (const action of [
       set(field('basis'), 'ordinary'),
@@ -1864,6 +1865,21 @@ describe('the day protection was granted', () => {
       set(id, '2023-06-1'),
     ])
       expect(hints(edit(early, change))[0]).toBe(plain);
+    // The permit issued for protection cannot begin before the grant.
+    const own: Permit[] = [
+      ['temporary', '2023-03-10'],
+      ['international-protection', '2023-06-01'],
+    ];
+    const [late, lateEn] = hints(draft(own, months, set(id, '2023-06-10')));
+    expect(late).toMatch(
+      /^请核对：这个日期晚于 2023-06-01 起的保护居留许可，而这种许可在获批以后才发。.*按这张许可的起始日计算。/,
+    );
+    expect(late.endsWith(plain)).toBe(true);
+    expect(lateEn).toMatch(
+      /^Please check: this date is later than the start of your permit for international protection of 2023-06-01,/,
+    );
+    expect(lateEn.endsWith(` ${plainEn}`)).toBe(true);
+    expect(hints(draft(own, months, set(id, '2023-06-01')))[0]).toBe(plain);
   });
 
   test('lies between the application and the assessment', () => {

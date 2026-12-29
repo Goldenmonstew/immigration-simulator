@@ -23,6 +23,8 @@ export const ptFormZh = {
   'pt.form.unknown': '未填 / 不确定',
   'pt.form.permitBeforeGrant':
     '请核对：这个日期晚于 {permitFrom} 起的居留许可，而保护的居留许可在获批以后才发。那张若是等候国际保护决定期间的许可，或者就是保护的居留许可，请在第 2 步改选对应的类型，获批以后发的许可也要填上。日期和类型都对的，不用改。',
+  'pt.form.grantAfterPermit':
+    '请核对：这个日期晚于 {permitFrom} 起的保护居留许可，而这种许可在获批以后才发。两个日期对不上时，按这张许可的起始日计算。',
   'pt.form.permitForProtection':
     '这张若是等候国际保护决定期间的许可，或者是获得国际保护后发的居留许可，请改选对应的类型：永久居留和欧盟长期居民的算法不同。都不是的不用改。',
   'pt.error.date': '请填写有效日期。',
@@ -666,6 +668,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.unknown': 'Not provided / unsure',
   'pt.form.permitBeforeGrant':
     'Please check: this date is later than the start of your residence permit of {permitFrom}, but the permit for protection is issued only after the grant. If that one is the permit held while the claim was decided, or is the permit for protection, choose that type for it in step 2, and enter the permit issued since the grant too. If the dates and the type are right, leave them as they are. ',
+  'pt.form.grantAfterPermit':
+    'Please check: this date is later than the start of your permit for international protection of {permitFrom}, which is issued only after the grant. While the two dates do not fit, the result goes by the start of that permit. ',
   'pt.form.permitForProtection':
     'If this is the permit held while your claim for international protection was decided, or the one issued once it was granted, choose that type instead: permanent residence and EU long-term resident status count them differently. If it is neither, leave it as it is.',
   'pt.error.date': 'Enter a valid date.',
