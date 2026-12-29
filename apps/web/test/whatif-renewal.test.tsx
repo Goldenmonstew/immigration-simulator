@@ -22,6 +22,8 @@ import { LocaleContext } from '../i18n/locale';
 import type { AustraliaDraft } from '../lib/australia-draft';
 import { australiaMachine } from '../lib/australia-machine';
 import { australiaModule as au } from '../lib/australia-module';
+import type { CanadaDraft } from '../lib/canada-draft';
+import { canadaModule as ca } from '../lib/canada-module';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
 import type { GermanyDraft } from '../lib/germany-draft';
 import { germanyMachine } from '../lib/germany-machine';
@@ -3306,5 +3308,171 @@ describe('the questions another date asks again are answered under it', () => {
     there.move(upgrade);
     expect(there.asked(place)).toBeUndefined();
     expect(status(there.compared(), window)).toBe('MET');
+  });
+
+  test('Japan: presence, and the status once the day it ends has passed', () => {
+    // Whether it is valid follows from the day it ends.
+    const ending = (expiresOn: string): JapanDraft => ({
+      ...japan,
+      permanentResidence: {
+        ...japan.permanentResidence,
+        evidence: {
+          ...japan.permanentResidence.evidence,
+          status: { kind: 'teijusha', expiresOn },
+        },
+      },
+    });
+    const page = open(jp, ending(to));
+    const outcome = () =>
+      ['jp.pr.filing-in-japan', 'jp.pr.lawful-filing-status'].map((id) =>
+        status(page.compared(), id),
+      );
+    expect(outcome()).toEqual(['MET', 'MET']);
+    page.move('2027-12-01');
+    expect(page.asked('jp-pr-status-valid')).toBeUndefined();
+    page.answer('jp-pr-inJapan', 'yes');
+    expect(outcome()).toEqual(['MET', 'MET']);
+    page.move('2029-03-01');
+    expect(page.box()?.checked).toBe(true);
+    expect(outcome()).toEqual(['UNKNOWN', 'UNKNOWN']);
+    page.answer('jp-pr-inJapan', 'yes');
+    page.answer('jp-pr-status-valid', 'yes');
+    expect(outcome()).toEqual(['MET', 'MET']);
+    // On its own date the questionnaire is where to answer it.
+    const ended = {
+      ...ending('2026-12-01'),
+      applicationDate: simulationDate,
+    };
+    expect(open(jp, ended).asked('jp-pr-status-valid')).toBeUndefined();
+  });
+
+  test('Japan: an answer given there brings up what the questionnaire asks next', () => {
+    const page = open(jp, {
+      ...jp.createDraft(),
+      ...done,
+      familyStay: {
+        selected: true,
+        sponsorStatus: 'ikuseiShuro',
+        sponsorStatusOn: simulationDate,
+      },
+    });
+    page.move('2028-05-10');
+    const [sponsor, school] = [
+      'jp-family-stay-sponsorStatus',
+      'jp-family-stay-studentInstitution',
+    ];
+    expect(page.asked(sponsor)?.value).toBe('');
+    expect(page.asked(school)).toBeUndefined();
+    page.answer(sponsor, 'familyStayStudent');
+    expect(page.asked(school)?.value).toBe('');
+    page.answer(sponsor, 'ikuseiShuro');
+    expect(page.asked(school)).toBeUndefined();
+  });
+
+  test('Japan: the points on a day are left to the questionnaire', () => {
+    const page = open(jp, {
+      ...japan,
+      permanentResidence: {
+        ...japan.permanentResidence,
+        routes: [
+          {
+            route: 'hsp80',
+            statusStart: from,
+            maintained: true,
+            current: { on: simulationDate, confirmedPoints: 80 },
+          },
+        ],
+      },
+    });
+    page.move('2027-12-01');
+    expect(page.asked('jp-pr-hsp80-maintained')?.value).toBe('');
+    expect(page.asked('jp-pr-hsp80-current-confirmedPoints')).toBeUndefined();
+  });
+
+  test('Germany: that each permit is still valid, by the row it is in', () => {
+    const page = open(de, {
+      ...germany,
+      permits: [
+        { kind: 'blue-card', from: '2024-12-24' },
+        { kind: 'skilled', from: '2027-02-01' },
+      ],
+      mobility: {
+        titles: [{ ...germany.mobility!.titles![0], validTo: null }],
+      },
+    });
+    const outcome = () => status(page.compared(), 'DE-C63-current');
+    expect(outcome()).toBe('MET');
+    page.move('2027-01-24');
+    expect(page.legends()).toContain(
+      '逐份文书存续核查（§ 51 AufenthG） 1 · 欧盟蓝卡（Blaue Karte EU，§ 18g） · 2024-12-24',
+    );
+    expect(outcome()).toBe('UNKNOWN');
+    page.answer('de-titles-0-validTo', '2028-12-23');
+    expect(outcome()).toBe('MET');
+    // One that starts by the date has a review of its own to answer.
+    page.move('2027-03-24');
+    expect(page.legends()).toContain(
+      '逐份文书存续核查（§ 51 AufenthG） 2 · 技术工人（§§ 18a、18b） · 2027-02-01',
+    );
+    expect(page.asked('de-titles-1-noOtherLossEvent')?.value).toBe('');
+    expect(page.asked('de-titles-1-lawfulYears')).toBeUndefined();
+  });
+
+  test('Canada: the tax years only the later date looks at', () => {
+    const draft: CanadaDraft = {
+      ...ca.createDraft(),
+      ...done,
+      goals: ['CA-CITIZENSHIP'],
+      answers: {
+        dateOfBirth: '1980-01-01',
+        permanentResident: '2026-06-01',
+        trips: [],
+        residence: {
+          taxYears: { 2023: 'filed', 2024: 'filed', 2025: 'filed' },
+        },
+      },
+    };
+    const page = open(ca, draft);
+    const year = (of: number) => page.asked(`ca-residence-taxYears-${of}`);
+    expect(status(page.compared(), 'CA-R09')).toBe('MET');
+    page.move('2029-05-31');
+    // The questionnaire showed 2026.
+    expect([2026, 2027, 2028, 2029].map((of) => year(of)?.value)).toEqual([
+      undefined,
+      '',
+      '',
+      '',
+    ]);
+    expect(status(page.compared(), 'CA-R09')).toBe('UNKNOWN');
+    page.answer('ca-residence-taxYears-2027', 'filed');
+    expect(status(page.compared(), 'CA-R09')).toBe('MET');
+  });
+
+  test('Malaysia: the passport, once the one entered is too short', () => {
+    const passport = 'my-passportExpiry';
+    const page = open(my, { ...malaysia, passportExpiry: '2030-02-01' });
+    const outcome = () => status(page.compared(), 'my.pr.passport');
+    // Twelve months left.
+    page.move('2029-02-01');
+    expect(page.asked(passport)).toBeUndefined();
+    expect(outcome()).toBe('MET');
+    page.move('2029-03-01');
+    expect(page.asked(passport)).toMatchObject({
+      label: '护照到期日',
+      value: '',
+    });
+    expect(outcome()).toBe('UNKNOWN');
+    page.answer(passport, '2029-12-31');
+    expect(outcome()).toBe('NOT_MET');
+    page.answer(passport, '2034-01-31');
+    expect(outcome()).toBe('MET');
+    expect(page.draft().passportExpiry).toBe('2034-01-31');
+    // It is only for a date the one entered does not reach.
+    page.move('2029-02-01');
+    expect(page.draft().passportExpiry).toBe('2030-02-01');
+    // One too short on the questionnaire's own date stays as it is there.
+    const short = open(my, { ...malaysia, passportExpiry: '2027-06-30' });
+    expect(short.asked(passport)).toBeUndefined();
+    expect(status(short.compared(), 'my.pr.passport')).toBe('NOT_MET');
   });
 });

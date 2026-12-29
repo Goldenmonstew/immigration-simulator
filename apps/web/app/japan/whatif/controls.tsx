@@ -17,6 +17,7 @@ export function JapanWhatIfControls({
   knobs,
   update,
   errors,
+  dated,
 }: WhatIfControlsProps<JapanDraft, JapanWhatIf>) {
   const { t } = useTranslation();
   const retention =
@@ -104,6 +105,7 @@ export function JapanWhatIfControls({
         </p>
         {error('date')}
       </div>
+      {dated}
       {!!afterDraft.permanentResidence.routes.length && (
         <>
           {choice('prJapaneseB1', ids.prJapanese, 'jp.whatif.prJapanese')}

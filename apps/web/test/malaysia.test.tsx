@@ -1735,6 +1735,10 @@ test('what-if controls only change their own answers, and never the routes or th
     salary: 12_000,
     deRantauIncome: 40_000,
     mm2hDeposit: 100_000,
+    entered: {
+      simulationDate: '2026-11-25',
+      passportExpiry: draft.passportExpiry,
+    },
   });
   // An untouched comparison keeps every answer and every route the same.
   const untouched = whatif.apply(draft, knobs);

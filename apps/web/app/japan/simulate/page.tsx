@@ -13,23 +13,9 @@ import {
 import { japanMachine } from '../../../lib/japan-machine';
 import { japanModule } from '../../../lib/japan-module';
 import type { EditAction } from '../../../lib/machine';
-import {
-  MachineQuestions,
-  type MachineTexts,
-} from '../../canada/simulate/fields';
 import form from '../../simulate/form.module.css';
 import styles from './questionnaire.module.css';
-
-// The Japan questionnaire's own words around the questions.
-const texts: MachineTexts = {
-  choose: 'jp.form.choose',
-  unknown: 'jp.form.unknown',
-  add: 'jp.form.add',
-  remove: 'jp.form.remove',
-  noRecords: 'jp.form.noRecords',
-  resetRecords: 'jp.form.resetRecords',
-  emptyConfirmed: 'jp.form.emptyConfirmed',
-};
+import { JapanQuestions } from './questions';
 
 const departureId = 'jp-travel-deemed-departureOn';
 const departedId = 'jp-travel-deemed-alreadyDeparted';
@@ -75,13 +61,12 @@ function JapanStep({
       {sections.map((section, index) => {
         const fields = (
           <>
-            <MachineQuestions
+            <JapanQuestions
               questions={section.questions.filter(
                 ({ id }) => !hideDeparted || id !== departedId,
               )}
               errors={shown}
               dispatch={dispatch}
-              texts={texts}
             />
             {section.hint && <p className={form.hint}>{section.hint}</p>}
           </>

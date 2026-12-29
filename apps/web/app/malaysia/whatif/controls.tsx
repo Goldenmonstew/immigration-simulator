@@ -1,14 +1,21 @@
 'use client';
 
+import { DatedQuestions } from '../../../components/dated-questions';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { lastPastEvent, type MalaysiaDraft } from '../../../lib/malaysia-draft';
-import type { MyTarget } from '../../../lib/malaysia-fields';
+import {
+  passportField,
+  scopeOf,
+  type MyTarget,
+} from '../../../lib/malaysia-fields';
 import {
   malaysiaFocusControls as ids,
+  passportRunsOut,
   type MalaysiaWhatIf,
 } from '../../../lib/malaysia-whatif';
 import type { WhatIfControlsProps } from '../../../lib/whatif';
+import { EvidenceFields } from '../simulate/evidence-fields';
 import styles from '../../uk/whatif/whatif.module.css';
 import { MAX_DATE } from '../../../lib/dates';
 
@@ -82,6 +89,20 @@ export function MalaysiaWhatIfControls({
         </p>
         {error('date')}
       </div>
+      {passportRunsOut(afterDraft, knobs) && (
+        <DatedQuestions>
+          <EvidenceFields
+            fields={[passportField]}
+            values={{ passportExpiry: knobs.nextPassportExpiry }}
+            prefix="my"
+            scope={scopeOf(afterDraft)}
+            errors={errors}
+            change={(_, value) =>
+              update({ nextPassportExpiry: value as string | undefined })
+            }
+          />
+        </DatedQuestions>
+      )}
       {afterDraft.trips && (
         <label className={styles.checkbox}>
           <input

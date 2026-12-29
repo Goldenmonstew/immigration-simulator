@@ -1,8 +1,13 @@
-import { addDays, addYears } from '@uk-immigration/engine';
+import {
+  addDays,
+  addYears,
+  evaluateMalaysiaFull,
+} from '@uk-immigration/engine';
 import { MalaysiaWhatIfControls } from '../app/malaysia/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
   activeMalaysiaAnswers,
+  malaysiaRequest,
   malaysiaStepList,
   validateMalaysiaStep,
   type MalaysiaDraft,
@@ -17,6 +22,10 @@ export interface MalaysiaWhatIf {
   salary?: number;
   deRantauIncome?: number;
   mm2hDeposit?: number;
+  /** On the next passport, where the one entered runs out by the date. */
+  nextPassportExpiry?: string;
+  /** Read-only: what the questionnaire says of its own date. */
+  entered: Pick<MalaysiaDraft, 'simulationDate' | 'passportExpiry'>;
 }
 
 export const malaysiaFocusControls = {
@@ -64,7 +73,28 @@ function initial(stored: MalaysiaDraft): MalaysiaWhatIf {
     salary: draft.work.basicMonthlySalaryRm,
     deRantauIncome: draft.deRantau.annualIncomeUsd,
     mm2hDeposit: draft.mm2h.fixedDepositUsd,
+    entered: {
+      simulationDate: draft.simulationDate,
+      passportExpiry: draft.passportExpiry,
+    },
   };
+}
+
+/** Whether the passport entered no longer does on another date. */
+export function passportRunsOut(
+  draft: MalaysiaDraft,
+  { simulationDate, entered }: MalaysiaWhatIf,
+): boolean {
+  const { passportExpiry } = entered;
+  return (
+    !!passportExpiry &&
+    simulationDate !== entered.simulationDate &&
+    validDate(simulationDate) &&
+    evaluateMalaysiaFull(malaysiaRequest({ ...draft, passportExpiry }, 'en'))
+      .columns.flatMap(({ pathways }) => pathways)
+      .flatMap(({ checks }) => checks)
+      .some(({ id, status }) => /\.passport$/.test(id) && status === 'NOT_MET')
+  );
 }
 
 const number = (value?: number) =>
@@ -121,6 +151,8 @@ export const malaysiaWhatIf: CountryWhatIf<MalaysiaDraft, MalaysiaWhatIf> = {
       };
     if (knobs.mm2hDeposit !== before.mm2hDeposit)
       next.mm2h = { ...draft.mm2h, fixedDepositUsd: knobs.mm2hDeposit };
+    if (passportRunsOut(next, knobs))
+      next.passportExpiry = knobs.nextPassportExpiry;
     return activeMalaysiaAnswers(next);
   },
   validate(draft, knobs) {
