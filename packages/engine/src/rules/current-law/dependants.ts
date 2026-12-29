@@ -216,7 +216,7 @@ export const principalSettlesHow = (
   { residence }: PrincipalApplication,
 ) => {
   const how = SETTLES_BY[residence ?? ''];
-  return how ? L(...how) : '';
+  return how ? L(how[0], ` ${how[1]}`) : '';
 };
 
 /** The route a dependant shares with P, for the texts below. */
@@ -232,7 +232,7 @@ interface SharedRoute {
 }
 
 /** Chinese text has a space after a name that ends in Latin letters. */
-const spaced = (name: string) => (/\w$/.test(name) ? `${name} ` : name);
+const spaced = (name: string) => (/[\w)]$/.test(name) ? `${name} ` : name);
 
 /** The result of a dependant who applies on `date`, once P has settled. */
 export function afterPrincipal(
@@ -264,11 +264,11 @@ export function afterPrincipal(
   const text = now
     ? L(
         `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 ${zh}许可的，本人可以在其获批以后申请（${after}）`,
-        `The principal applicant can apply for settlement ${how} now. ${apart}. Once they are settled, having held ${name} permission at that time, this person can apply (${after})`,
+        `The principal applicant can apply for settlement${how} now. ${apart}. Once they are settled, having held ${name} permission at that time, this person can apply (${after})`,
       )
     : L(
         `主申请人${how}最早可于 ${settles} 申请定居；${apart}。主申请人先定居、定居时仍持有 ${zh}许可，本人当时持其 ${permission} 许可的，可在主申请人获批以后申请，最早 ${date}（${after}）`,
-        `The principal applicant can apply for settlement ${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
+        `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
       );
   return {
     // Today P has not settled yet.
@@ -281,7 +281,7 @@ export function afterPrincipal(
       ...assumptions.filter((a) => a !== notYetSettledAssumption(L)),
       L(
         `假设主申请人自 ${settles} 起递交定居申请，在主申请人仍持有 ${zh}许可、本人持其 ${permission} 许可期间获批，且早于本人递交（${after}）。`,
-        `This assumes the principal applicant applies for settlement ${how} from ${settles} and is granted it while they still hold ${name} permission and this person holds their ${permission} permission, before this person applies (${after}).`,
+        `This assumes the principal applicant applies for settlement${how} from ${settles} and is granted it while they still hold ${name} permission and this person holds their ${permission} permission, before this person applies (${after}).`,
       ),
     ],
   };

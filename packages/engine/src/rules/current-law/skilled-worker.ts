@@ -3486,15 +3486,15 @@ function settlesFirstTexts(
       (isToday(ctx, date)
         ? L(
             `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 Skilled Worker 许可的，${whoZh}可以在其获批以后申请（SW 39.1(b)、${basis}）`,
-            `The principal applicant can apply for settlement ${how} now. ${apart}. Once they are settled, having held Skilled Worker permission at that time, the ${who} can apply (SW 39.1(b), ${basis})`,
+            `The principal applicant can apply for settlement${how} now. ${apart}. Once they are settled, having held Skilled Worker permission at that time, the ${who} can apply (SW 39.1(b), ${basis})`,
           )
         : L(
             `主申请人${how}最早可于 ${settles} 申请定居；${apart}。主申请人先定居、${asWorker ? '' : '定居时仍持有 Skilled Worker 许可，'}${whoZh}当时持有其 dependent ${who} 许可的，${child ? '可在主申请人获批以后' : `可在本人满 ${FIVE} 年后于 ${date} `}申请${child ? `，最早 ${date}` : ''}（SW 39.1(b)、${basis}）`,
-            `The principal applicant can apply for settlement ${how} from ${settles}. ${apart}. If the principal settles first while ${asWorker ? '' : 'holding Skilled Worker permission and while '}the ${who} holds permission as their dependent ${who}, the ${who} can apply ${child ? `once they are settled, from ${date} at the earliest` : `from ${date} once their own ${FIVE} years are complete`} (SW 39.1(b), ${basis})`,
+            `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If the principal settles first while ${asWorker ? '' : 'holding Skilled Worker permission and while '}the ${who} holds permission as their dependent ${who}, the ${who} can apply ${child ? `once they are settled, from ${date} at the earliest` : `from ${date} once their own ${FIVE} years are complete`} (SW 39.1(b), ${basis})`,
           )) + wider,
     assumption: L(
       `假设主申请人自 ${settles} 起${principalWindow ? '、在 HC 791 的一次性期限（SW 19.2(e)）内' : ''}递交定居申请，在${asWorker ? '' : '主申请人仍持有 Skilled Worker 许可、'}${whoZh}持有其 dependent ${who} 许可期间获批，且早于${whoZh}递交（SW 39.1(b)）。`,
-      `This assumes the principal applicant applies for settlement ${how} from ${settles}${principalWindow ? ', within the HC 791 one-off window (SW 19.2(e)),' : ''} and is granted it while ${asWorker ? '' : 'they still hold Skilled Worker permission and '}the ${who} holds permission as their dependent ${who}, before the ${who} applies (SW 39.1(b)).`,
+      `This assumes the principal applicant applies for settlement${how} from ${settles}${principalWindow ? ', within the HC 791 one-off window (SW 19.2(e)),' : ''} and is granted it while ${asWorker ? '' : 'they still hold Skilled Worker permission and '}the ${who} holds permission as their dependent ${who}, before the ${who} applies (SW 39.1(b)).`,
     ),
   };
 }

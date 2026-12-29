@@ -597,6 +597,7 @@ describe('what the principal still needs: the same on the result and on that day
         expect(items(now.rule(id)!.explanation)).toEqual(open);
         const then = onDay(date, december, family).rule(id)!;
         expect(then.explanation).toContain(inBetween);
+        expect(then.explanation).not.toMatch(/[\w)]路线/);
         expect(items(then.explanation)).toEqual(open);
       }
       expect(
