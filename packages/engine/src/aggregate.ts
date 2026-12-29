@@ -22,6 +22,7 @@ import {
   englishNeeded,
   exemptAgeFrom,
   fifteenYearsFrom,
+  mayBeExcepted,
   settlementEnglish,
   settlementKol,
 } from './rules/current-law/english';
@@ -849,6 +850,8 @@ interface FilingRoute {
   language: RuleOutcome[];
   /** The English level needed on that day, if any. */
   level: () => CefrLevel | undefined;
+  /** The 15-year exception may apply on that day. */
+  excepted: boolean;
   /** The titles of its other requirements that are still unknown. */
   unconfirmed: string[];
   /** All that it still needs on that day. */
@@ -884,9 +887,12 @@ const needsOf = (L: Lang, route: FilingRoute, said = false) =>
 /**
  * That several routes a note tells about all need Life in the UK, before it
  * compares their English levels: said of one, the others would seem not to.
+ * Not of a route on which the 15-year exception may cover it (KOL 1.1(d)).
  */
 const testForAll = (L: Lang, routes: FilingRoute[]) => {
-  const names = routes.filter((r) => lacks(r, 'CL-KOL')).map((r) => r.name);
+  const names = routes
+    .filter((r) => lacks(r, 'CL-KOL') && !r.excepted)
+    .map((r) => r.name);
   if (names.length < 2) return '';
   const last = names.at(-1)!;
   // Chinese text has a space next to a name in Latin letters.
@@ -1833,6 +1839,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         rules.some((rule) => rule.id === 'CL-ENGLISH')
           ? englishNeeded(ctx, day, languageRoute(candidate))
           : undefined,
+      excepted: !languageRoute(candidate) && mayBeExcepted(ctx, day),
       unconfirmed: rules
         .filter((rule) => !isLanguage(rule) && rule.status === 'UNKNOWN')
         .map((rule) => rule.title),

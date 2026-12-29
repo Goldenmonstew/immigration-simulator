@@ -896,6 +896,23 @@ describe('what the Hong Kong BN(O) note says first (§23)', () => {
     ).toBeUndefined();
   });
 
+  test('not of a route that waits for the 15-year exception, which can cover it', () => {
+    const partner = { role: 'DEPENDANT', dependantOf: 'PARTNER' } as const;
+    const { summary } = assess(december, {
+      timeline: person(
+        [
+          ep('STUDENT', '2014-03-01', '2021-05-31', partner),
+          ep('HONG_KONG_BNO', '2021-06-01', '2030-05-31', partner),
+        ],
+        { ...a2, ...none },
+      ),
+      principal: person([bno('2024-06-01', '2029-05-31')]),
+    });
+    expect(summary).toMatch(
+      /^达到 B1 并通过 Life in the UK 的话，BN\(O\) 现在就可以递交。.*2029-03-01 时你在英国已满 15 年/,
+    );
+  });
+
   test('the B2 expected from March 2028, next to B1 and before the age of 65', () => {
     const timeline = person([bno('2023-06-01', '2028-06-01')], {
       dateOfBirth: '1964-04-01',

@@ -97,6 +97,12 @@ export const fifteenYearsFrom = (ctx: RuleContext, until?: IsoDate) =>
     until,
   );
 
+/** Whether that exception may apply to a filing on `date`. */
+export const mayBeExcepted = (ctx: RuleContext, date: IsoDate) => {
+  const exception = fifteenYears(ctx);
+  return !!exception && exception.from <= date;
+};
+
 export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
 type Verdict = Omit<RuleResult, 'sources'> &
   Partial<Pick<RuleResult, 'sources'>>;
@@ -157,9 +163,8 @@ function fifteenYearException(
   applicationDate: IsoDate,
   override?: SettlementLanguageRoute,
 ): Verdict | undefined {
-  const exception = override ? undefined : fifteenYears(ctx);
-  if (!exception || applicationDate < exception.from) return undefined;
-  const { basis } = exception;
+  if (override || !mayBeExcepted(ctx, applicationDate)) return undefined;
+  const { basis } = fifteenYears(ctx)!;
   const L = textFor(ctx);
   const years = cl.values.settlementEnglishExceptionYears.value;
   const { applicationsFrom, cefrLevel } =
