@@ -2077,6 +2077,7 @@ Understanding IELTS test scores 下的 Overall band score 小节说明，成绩�
 - `policy-sources/2026-11-23-us-pm-v6-b-ch7.html` → <https://www.uscis.gov/policy-manual/volume-6-part-b-chapter-7>
 - `policy-sources/2026-11-24-us-9fam502.1.html` → <https://fam.state.gov/FAM/09FAM/09FAM050201.html>
 - 8 U.S.C. §1151(f)(1) 以 I-130 收件日核对公民子女年龄，§1151(f)(2) 以父母入籍日核对由 F2A 转即时亲属的年龄。领馆对特定巡回区的个案例外及 timely seek-to-acquire 处理见 [9 FAM 502.1-1(D)(7)(1)–(2)](https://fam.state.gov/FAM/09FAM/09FAM050201.html#M502_1_1_D_7)，快照 `policy-sources/2026-11-24-us-9fam502.1.html`。
+- 8 U.S.C. §1153(b)(5)(D)(iv)：EB-5 的 “infrastructure project” 限于区域中心计划（(E) 项）下、由政府机构负责的公共工程项目，所以不经区域中心的基建项目不适用 (C)(ii) 的较低投资额。
 - 8 U.S.C. §1154(b) 规定 USCIS 调查并认定请愿所述事实及分类资格后批准请愿。前婚、婚姻欺诈、递解程序中结婚和 Adam Walsh 的请愿限制见 §1154(a)(1)、(c)、(g) 及 8 CFR §204.2(a)(1)。EB-1B、EB-1C 的 I-140 分类证据见 8 CFR §204.5(i)(3)、(j)(2)–(3)、(5)。SIJ 的原裁定及 DHS 同意见 8 CFR §204.11(b)–(d)，请愿获批后的自动撤销情形见 §204.11(j)。[8 U.S.C. §1154](https://uscode.house.gov/us/usc/t8/s1154/) · [8 CFR §204.11](https://www.ecfr.gov/current/title-8/section-204.11)
 
 任务 150（2026-11-29）刷新快照，此前版本：`2026-11-23-us-usc-8usc1151.html`、`2026-11-23-us-usc-8usc1153.html`、`2026-11-23-us-usc-8usc1154.html`。uscode.house.gov 页面新增 Chapter／Subchapter／Part 面包屑导航，版本行由 Public Law 119-142（2026-11-10）变为 119-149（2026-11-23）；所引条文、注释与修订记录的文字逐段比对无变化，规则不受影响。

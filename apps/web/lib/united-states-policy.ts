@@ -1,4 +1,5 @@
 import {
+  addDays,
   evaluateUnitedStatesFull,
   type Locale,
   type RuleMeta,
@@ -425,6 +426,7 @@ export const unitedStatesPolicy = withPolicySources({
     change(latestEb5.from, 'eb5Amounts', unitedStatesFullSources.eb5Amounts, {
       standard: latestEb5.standardUsd.toLocaleString('en'),
       reduced: latestEb5.reducedUsd.toLocaleString('en'),
+      through: addDays(full.eb5.value.nextAdjustment, -1),
       earlierFrom: earlierEb5.from,
       earlierStandard: earlierEb5.standardUsd.toLocaleString('en'),
       earlierReduced: earlierEb5.reducedUsd.toLocaleString('en'),

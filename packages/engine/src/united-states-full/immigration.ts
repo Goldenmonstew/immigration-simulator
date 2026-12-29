@@ -1010,13 +1010,49 @@ export function employmentChecks(
       petitionReceipt < law.nextAdjustment
         ? law.amounts.filter(({ from }) => from <= petitionReceipt).at(-1)
         : undefined;
-    const minimum =
-      input?.project === 'standard'
-        ? amounts?.standardUsd
-        : input?.project
-          ? amounts?.reducedUsd
-          : undefined;
+    // Only a project under the regional center program is an infrastructure
+    // project (8 U.S.C. 1153(b)(5)(D)(iv), SRC-302). An approval settled that.
+    const approvedAmount = facts.has('investmentAmount');
+    const reduced: Answer =
+      input?.project === 'infrastructure'
+        ? approvedAmount || input.regionalCenter
+        : input?.project === 'tea';
+    const amount = carryForward(
+      approvedAmount,
+      amounts && input?.project
+        ? any(
+            atLeast(input.capitalUsd, amounts.standardUsd),
+            all(atLeast(input.capitalUsd, amounts.reducedUsd), reduced),
+          )
+        : undefined,
+    );
     const [earlier, latest] = law.amounts;
+    const current = [
+      `${latest.from} 至 ${addDays(law.nextAdjustment, -1)} 收件的请愿，标准项目至少投资 USD ${latest.standardUsd}，合资格的目标就业区（TEA）项目或区域中心计划下的基建项目至少 USD ${latest.reducedUsd}`,
+      `Petitions received from ${latest.from} to ${addDays(law.nextAdjustment, -1)} need at least USD ${latest.standardUsd} for standard projects, or USD ${latest.reducedUsd} for eligible targeted employment area (TEA) projects and infrastructure projects under the regional center program`,
+    ];
+    // What the amounts alone do not explain comes first: the gap list shows
+    // one sentence.
+    const lead =
+      approvedAmount && amount === false
+        ? [
+            '所填投资金额低于请愿收件时的最低投资额，与获批认定不一致，请核对请愿收件日和投资金额。',
+            'Check the petition receipt date and the investment entered: the amount is below the minimum for that date, which does not match the approval. ',
+          ]
+        : amounts && input?.project === 'infrastructure' && reduced === false
+          ? [
+              `基建项目只有在区域中心计划下才适用较低的投资额，不经区域中心的至少要投资标准项目的 USD ${amounts.standardUsd}。`,
+              `Only infrastructure projects under the regional center program get the reduced amount, so one outside it needs the standard USD ${amounts.standardUsd}. `,
+            ]
+          : amounts &&
+              input?.project === 'infrastructure' &&
+              input.capitalUsd !== undefined &&
+              amount === undefined
+            ? [
+                `请确认是否经区域中心投资：基建项目只有在区域中心计划下才适用较低的投资额，否则至少要投资标准项目的 USD ${amounts.standardUsd}。`,
+                `Confirm whether you invest through a regional center: only infrastructure projects under that program get the reduced amount, and others need the standard USD ${amounts.standardUsd}. `,
+              ]
+            : ['', ''];
     const approvedProject = facts.has('investmentProject');
     return [
       ...based,
@@ -1024,27 +1060,22 @@ export function employmentChecks(
         'C31-INVESTMENT-AMOUNT',
         'EB-5 投资本金门槛',
         'Minimum EB-5 capital investment',
-        carryForward(
-          facts.has('investmentAmount'),
-          minimum === undefined
-            ? undefined
-            : atLeast(input?.capitalUsd, minimum),
-        ),
+        amount,
         [...s.eb5, ...s.eb5Amounts],
         'PD-264',
-        facts.has('investmentAmount')
+        approvedAmount && amount !== false
           ? [
               '沿用获批投资请愿对本金的认定。',
               'The approved investor petition establishes the original capital requirement.',
             ]
           : petitionReceipt && petitionReceipt >= law.nextAdjustment
             ? [
-                `投资额从 ${law.nextAdjustment} 起再次调整，下一次调整的数额还没公布，所以待确认。${latest.from} 至 ${addDays(law.nextAdjustment, -1)} 收件的请愿，标准项目至少投资 USD ${latest.standardUsd}，合资格的目标就业区（TEA）或基建项目至少 USD ${latest.reducedUsd}。`,
-                `The investment amounts change again on ${law.nextAdjustment} and the new ones have not been published, so the minimum is still to be confirmed. Petitions received from ${latest.from} to ${addDays(law.nextAdjustment, -1)} need at least USD ${latest.standardUsd} for standard projects or USD ${latest.reducedUsd} for eligible targeted employment area (TEA) or infrastructure projects.`,
+                `投资额从 ${law.nextAdjustment} 起再次调整，下一次调整的数额还没公布，所以待确认。${current[0]}。`,
+                `The investment amounts change again on ${law.nextAdjustment} and the new ones have not been published, so the minimum is still to be confirmed. ${current[1]}.`,
               ]
             : [
-                `${latest.from} 起收件的请愿，标准项目至少投资 USD ${latest.standardUsd}，合资格的目标就业区（TEA）或基建项目至少 USD ${latest.reducedUsd}；${earlier.from} 至 ${addDays(latest.from, -1)} 收件的，分别至少 USD ${earlier.standardUsd} 和 USD ${earlier.reducedUsd}。`,
-                `Petitions received from ${latest.from} need at least USD ${latest.standardUsd} for standard projects or USD ${latest.reducedUsd} for eligible targeted employment area (TEA) or infrastructure projects; those received from ${earlier.from} to ${addDays(latest.from, -1)} need at least USD ${earlier.standardUsd} or USD ${earlier.reducedUsd} respectively.`,
+                `${lead[0]}${current[0]}；${earlier.from} 至 ${addDays(latest.from, -1)} 收件的，分别至少 USD ${earlier.standardUsd} 和 USD ${earlier.reducedUsd}。`,
+                `${lead[1]}${current[1]}; those received from ${earlier.from} to ${addDays(latest.from, -1)} need at least USD ${earlier.standardUsd} or USD ${earlier.reducedUsd} respectively.`,
               ],
       ),
       check(
