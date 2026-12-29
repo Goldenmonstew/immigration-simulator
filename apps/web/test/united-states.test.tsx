@@ -4858,6 +4858,40 @@ test.each([
   },
 );
 
+test('the policy page dates the EB-5 investment amounts and says what they replace (task 291)', () => {
+  const { amounts } = unitedStatesFull2026_11.values.eb5.value;
+  const [earlier, latest] = amounts;
+  const [change, ...others] = us.policy.changelog.filter(
+    (item) => item.date === latest.from,
+  );
+  expect(others).toEqual([]);
+  expect(change.sources.map(({ srcId }) => srcId)).toEqual([
+    'SRC-868',
+    'SRC-307',
+  ]);
+  for (const text of [change.summary, change.summaryEn]) {
+    // The new amounts first, then the ones they replace.
+    expect(text!.match(/USD [\d,]*\d/g)).toEqual(
+      [latest, earlier]
+        .flatMap(({ standardUsd, reducedUsd }) => [standardUsd, reducedUsd])
+        .map((amount) => `USD ${amount.toLocaleString('en')}`),
+    );
+    // Petitions received before the previous amounts fall under older rules.
+    expect(text!.match(/\d{4}-\d{2}-\d{2}/g)).toEqual([earlier.from]);
+    expect(text).not.toMatch(/[{}]/);
+  }
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const html = render(<UnitedStatesPolicyPage />, locale);
+    expect(html).toContain(`data-policy-change="${change.date}"`);
+    expect(html).toContain(locale === 'en' ? change.titleEn : change.title);
+    const row = html.match(
+      /<tr data-parameter="eb5">[\s\S]*?<\/tr>\s*<tr data/,
+    )![0];
+    for (const value of ['2022-03-15', '1,050,000', '2027-01-01', '937,500'])
+      expect(row).toContain(value);
+  }
+});
+
 // 8 CFR 211.1(a)(6) (SRC-080) and the State Department's returning resident
 // page (SRC-300): a green card serves for a return on U.S. government orders
 // even if it has expired or the absence reached a year (task 267).

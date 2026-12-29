@@ -258,6 +258,7 @@ const change = (
     | 'poverty'
     | 'hr1'
     | 'eb5'
+    | 'eb5Amounts'
     | 'entrySuspension'
     | 'authorizedTravel'
     | 'selective'
@@ -386,6 +387,7 @@ const presence = full.unlawfulPresence.value;
 const selective = full.selective.value;
 const n400Form = full.n400FormEdition.value;
 const pause = full.issuancePause.value;
+const [earlierEb5, latestEb5] = full.eb5.value.amounts;
 export const unitedStatesPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
@@ -420,6 +422,14 @@ export const unitedStatesPolicy = withPolicySources({
     }),
     change(full.hr1Fees.value.effective, 'hr1', full.hr1Fees.sources),
     change(full.eb5Fees.value.effective, 'eb5', full.eb5Fees.sources),
+    change(latestEb5.from, 'eb5Amounts', unitedStatesFullSources.eb5Amounts, {
+      standard: latestEb5.standardUsd.toLocaleString('en'),
+      reduced: latestEb5.reducedUsd.toLocaleString('en'),
+      earlierFrom: earlierEb5.from,
+      earlierStandard: earlierEb5.standardUsd.toLocaleString('en'),
+      earlierReduced: earlierEb5.reducedUsd.toLocaleString('en'),
+      years: full.eb5.value.adjustmentEveryYears,
+    }),
     change(
       full.entrySuspension.value.effective,
       'entrySuspension',
