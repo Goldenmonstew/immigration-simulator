@@ -226,9 +226,9 @@ export function PolicyPage({
             {t('policyPage.uncheckedSites')}
             {p.colon}
             {uncheckedSites.map(({ site: host, checkedOn }, index) => (
-              <Fragment key={host}>
+              <Fragment key={index}>
                 {index > 0 && p.list}
-                {host}
+                {typeof host === 'string' ? host : host[locale]}
                 {p.openParen}
                 {t('policyPage.lastChecked')}{' '}
                 <time className={styles.date} dateTime={checkedOn}>

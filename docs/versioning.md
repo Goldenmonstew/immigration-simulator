@@ -52,7 +52,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 4. **更新快照与登记**：新快照文件按 `YYYY-MM-DD-<slug>.<ext>` 命名，提交到私有快照库（不进公开仓库，旧文件不删）；公开仓库只改 `docs/SOURCES.md` 该行的快照文件名、SHA-256、抓取日与"登记备注"。登记前用 `shasum -a 256` 核对 SHA-256，再在本机跑一次核对脚本确认该行回到 `unchanged`。
 5. 先登记，再判断影响面；不要在确认来源前改任何规则。
 6. **更新核对日与例外清单**：一次来源核对分拣、处理完后，把各国显示中的规则集的 `asOf` 改为核对那天；还有内容变化没处理完的国家保留原日期。
-   - 当天没能核对、而显示中的规则以它为依据的官网，写进该国 `CountryPolicy` 的 `uncheckedSites`（`apps/web/lib/<国家>-policy.ts`）；重新核对过的站点从清单里删去。
+   - 当天没能核对、而显示中的规则以它为依据的官网，写进该国 `CountryPolicy` 的 `uncheckedSites`（`apps/web/lib/<国家>-policy.ts`）；重新核对过的站点从清单里删去。一个站点只有几页没核对到的，`site` 用中英文各写一句，说清是哪几页。
    - `checkedOn` 先对该站每一页取"最近一次比较成功的日子"与抓取日中较晚的一个，再取各页中最早的。
    - 内容不会再变的不列：已撤下只留存档的文件、有固定版本的历史公报与判决、固定版本的欧盟法规合并文本。
    - 新西兰父母类担保收入的中位数表（SRC-243 F4.35.5.1）最后一行没有截止日，核实到哪天单列在 `parentMedianIncomeVerifiedThrough`：在那之后结束的收入期为待确认。当天核对过、没有新一行的，把它一起后移到核对日；有新一行的，先补进 `parentMedianIncome`。
@@ -82,7 +82,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 |---|---|---|---|---|
 | 英国 | BN(O) 审理指南（SRC-861） | 每版换一个新的 PDF 地址，旧地址的内容不变 | [发布页](https://www.gov.uk/government/publications/hong-kong-british-national-overseas-route)的版本号；现登记 v15.0（2026-10-08） | 每月 |
 | 英国 | BN(O) 定居的英语改为 B2（SRC-862，PD-728）、新的犯罪记录要求（SRC-864，PD-729） | 现在只有议会答复里的预计时间；规则一改，每周核对会报 SRC-020 有变化，但到期没有改就不会报 | 看 2027 年 3 月的 Statement of Changes 有没有改 Appendix Hong Kong BN(O)；没有就查最新的书面答复，改 `hongKongBnoEnglishRulesChangeMonth`、`hongKongBnoEnglishB2FromMonth` | 2027 年 4 月 |
-| 爱尔兰、新西兰、美国、德国 | irishimmigration.ie、www.govt.nz、www.legislation.govt.nz、travel.state.gov、www.make-it-in-germany.com 上登记的现行页面 | 每周核对的脚本打不开，返回人机验证，不绕过 | 在浏览器里把每页各存一份，用 `check-sources.mjs` 的 `normalizedHtml` 与快照比文字，变了的按内容变化处理；没核对到的站点按 §2 第 6 条写进 `uncheckedSites`。上次核对 2026-12-22，都核对到了。fam.state.gov 由脚本改用 http 每周核对，justica.gov.pt 的 3 页网站不再依赖（任务 281）。美国移民签证的三页 2026-12-27 存回，各看一件事：SRC-865 看 75 国暂停签发是不是仍不再有效，法院命令若被推翻，这一页会变，要改提示 `US-ISSUANCE-PAUSE`、政策变更日志和 PD-731；SRC-866 看面谈安排在哪里；SRC-867 的月份表每月都换，只比说明文字，留意使领馆营业状态的说法（PD-730） | 每月 |
+| 爱尔兰、新西兰、美国、德国 | irishimmigration.ie、www.govt.nz、www.legislation.govt.nz、travel.state.gov、www.make-it-in-germany.com 上登记的现行页面 | 每周核对的脚本打不开，返回人机验证，不绕过 | 在浏览器里把每页各存一份，用 `check-sources.mjs` 的 `normalizedHtml` 与快照比文字，变了的按内容变化处理；没核对到的站点按 §2 第 6 条写进 `uncheckedSites`。上次核对 2026-12-22，都核对到了；2026-12-29 没有重做，前四个站点已写进 `uncheckedSites`（make-it-in-germany 的页面没有显示中的规则引用）。fam.state.gov 由脚本改用 http 每周核对，justica.gov.pt 的 3 页网站不再依赖（任务 281）。美国移民签证的三页 2026-12-27 存回，各看一件事：SRC-865 看 75 国暂停签发是不是仍不再有效，法院命令若被推翻，这一页会变，要改提示 `US-ISSUANCE-PAUSE`、政策变更日志和 PD-731；SRC-866 看面谈安排在哪里；SRC-867 的月份表每月都换，只比说明文字，留意使领馆营业状态的说法（PD-730） | 每月 |
 | 葡萄牙 | www.gov.pt 的入籍页（SRC-859） | 正文由脚本显示，HTML 里看不到，每周核对比不出变化 | 在浏览器里打开，看年限、条件与申请方式有没有变 | 每月 |
 | 德国 | 下一年数额：养老保险缴费上限（SRC-425）、内政部蓝卡与专业人才工资公告（SRC-420、425） | 每年各发一份新文件，没有可以查版本的接口 | recht.bund.de 与 bundesanzeiger.de | 每年 12 月 |
 | 德国 | 基本生活标准（SRC-426） | 每次调整发一份新条例；现行数额用到 2028-06-30，下次调整在 2028-07-01（SGB XII § 134） | [RBEG 2027 进度页](https://www.bmas.de/DE/Service/Gesetze-und-Gesetzesvorhaben/regelbedarfsermittlungsgesetz-2027.html)：通过后核对沿用期内的数额、生效日和 § 134 有没有改；2028 年的调整条例在 recht.bund.de，最迟 2028-04-30 定（SGB XII § 40） | RBEG 2027 公布前每月；2028 年 5 月 |
@@ -93,6 +93,7 @@ Statement of Changes 落地时怎么把新规则引入引擎而不弄乱旧结�
 | 加拿大魁省 | 移民法规（SRC-278） | 登记的是公报原文；legisquebec.gouv.qc.ca 拒绝脚本访问（HTTP 403） | Gazette officielle du Québec 第 2 部分目录 | 每月 |
 | 加拿大魁省 | 下一年的费用、担保收入表与自足数额表（SRC-273、275、830） | 费用表每年另发一份，地址是新的；自足金合同附表与担保收入页在原地址换成新一年的数，每周核对会报内容变化 | 正式通知登在年底一期 [Gazette officielle du Québec 第 1 部分](https://www.publicationsduquebec.gouv.qc.ca/gazette-officielle/partie-1-avis-juridiques/)的 Avis d’indexation，费用和附件 B、C、D 都在里面（2027 年的见 SRC-830）；[MII 的 NPI 目录页](https://www.quebec.ca/gouvernement/ministeres-organismes/immigration/publications/guide-procedures-immigration/notes-procedures-immigration)（SRC-856，每周核对会报它的变化）登出 2027 年的 “Indexation des barèmes” 后，按 PD-680 复核几格 | 每年 12 月中旬至 1 月初 |
 | 加拿大 | 埃博拉暂停令的延期（SRC-831） | 每次延期另发一份修订令，登在新一期公报 | [Canada Gazette 第一部分](https://gazette.gc.ca/rp-pr/publications-eng.html)的移民部公告；现到 2027-02-25，延期就改 `ebolaVisaSuspension` | 2027 年 2 月，之后随新的截止日 |
+| 加拿大 | 入籍栏目搬走的三页：语言证明、豁免、妨碍入籍的情形（SRC-262 f、SRC-263 a 和 c） | 2026-12-29 起旧地址 404，官网自己的链接也还指着旧地址；每周核对会一直报"地址失效" | 看[谁可以申请](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who.html)上这几处链接指到哪里。有了新页就比对内容、换登记，并从加拿大的 `uncheckedSites` 里删去 | 每周 |
 | 加拿大 | Express Entry 新轮次（SRC-833） | 每一两周就有一轮，放进每周核对会经常变红，所以两份轮次数据的快照标了 `dynamic`；没登记的轮次在网站上按已核对的指令给结论，新条件只能靠这里发现 | [轮次一览](https://www.canada.ca/en/immigration-refugees-citizenship/corporate/mandate/policies-operational-instructions-agreements/ministerial-instructions/express-entry-rounds.html)：逐轮看类别、最低分、并列时间和当轮指令，没有新条件就补登记并后移 `caRoundsRegisteredThrough`（PD-246）；有新条件的先改规则 | 每周 |
 | 马来西亚 | 联邦宪法修订与 Act 155（SRC-501–504） | lom.agc.gov.my 的修订表是 POST 请求返回的加密数据 | 浏览器打开 LOM 的联邦宪法页与 Act 155，看修订表和 A1752 是否生效 | 每月 |
 | 马来西亚 | 现有外籍人士怎么适用就业准证雇佣期上限的过渡规定（PD-700） | 内政部说另行公布，到 2026-12-22 没有查到 | [ESD 公告页](https://esd.imi.gov.my/portal/latest-news/announcement/)的新公告 | 每月 |

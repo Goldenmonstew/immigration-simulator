@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { evaluateNewZealandFull } from '../src/new-zealand-full';
 import type { NzFamilyAnswers } from '../src/new-zealand-family';
 import type { CountryPathway } from '../src/country-result';
+import { addDays, addYears } from '../src/dates';
 
 type Request = Parameters<typeof evaluateNewZealandFull>[0];
 const common: Request['common'] = {
@@ -680,11 +681,18 @@ describe('F4 Parent residence', () => {
         },
         { simulationDate: '2027-01-20' },
       ).status;
-    // Twelve months ending on 2026-12-21, and on the day after.
+    // Twelve months ending on the day of the check, and on the day after.
+    const from = addDays(
+      addYears(
+        newZealandFull2026_11.values.parentMedianIncomeVerifiedThrough.value,
+        -1,
+      ),
+      1,
+    );
     const results = () => [
-      income('2025-12-22', 109200),
-      income('2025-12-22', 109199.99),
-      income('2025-12-23', 109200),
+      income(from, 109200),
+      income(from, 109199.99),
+      income(addDays(from, 1), 109200),
     ];
     const parameters = newZealandFull2026_11 as { asOf: string };
     const { asOf } = parameters;

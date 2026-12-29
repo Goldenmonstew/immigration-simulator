@@ -174,7 +174,7 @@ export const iePermitPayConfirmedThrough = '2027-01-31';
 
 // Task 89 uses the same time rules as ireland2026_11 where the pathways overlap.
 export const irelandFull2026_11 = {
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   naturalisation: {
     age: {
       value: {

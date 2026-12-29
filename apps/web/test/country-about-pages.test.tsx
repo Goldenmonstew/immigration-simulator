@@ -570,19 +570,25 @@ describe('official sites that could not be checked', () => {
   test.each([
     [
       'zh-CN',
-      '以下官网该日无法自动核对：fam.state.gov（上次核对 2026-11-21）、travel.state.gov（上次核对 2026-11-24）',
+      '以下官网该日无法自动核对：fam.state.gov 的两页（上次核对 2026-11-21）、travel.state.gov（上次核对 2026-11-24）',
       '</time>（<a href="/united-states/policy#unchecked-sites">部分官网除外</a>）</p>',
     ],
     [
       'en',
-      'Official sites that could not be checked automatically on that date: fam.state.gov (last checked 2026-11-21), travel.state.gov (last checked 2026-11-24)',
+      'Official sites that could not be checked automatically on that date: two fam.state.gov pages (last checked 2026-11-21), travel.state.gov (last checked 2026-11-24)',
       '</time> (<a href="/united-states/policy#unchecked-sites">except some official sites</a>)</p>',
     ],
   ] as const)(
     'the United States names them and links to them in %s',
     (locale, sentence, phrase) => {
       setForTest(pages.us.policy, 'uncheckedSites', [
-        { site: 'fam.state.gov', checkedOn: '2026-11-21' },
+        {
+          site: {
+            'zh-CN': 'fam.state.gov 的两页',
+            en: 'two fam.state.gov pages',
+          },
+          checkedOn: '2026-11-21',
+        },
         { site: 'travel.state.gov', checkedOn: '2026-11-24' },
       ]);
       const [, line] = policyPage('us', locale).match(

@@ -58,7 +58,7 @@ export const caRoundsRegisteredThrough = '2026-12-21';
 // Full assessment uses its own policy date; the time-only entry retains its original version.
 export const canadaFull2026_11 = {
   ruleSetId: 'ca.current-law-2026-11' as const,
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     ...canada2026_11.values,
     federalCriminality: {

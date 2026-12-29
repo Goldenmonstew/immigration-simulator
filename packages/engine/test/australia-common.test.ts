@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { commonChecks, auNotes } from '../src/australia-common';
 import type { AuFullPathId, AuFullRequest } from '../src/australia-full';
 import { feeChecks, instalmentChecks } from '../src/australia-fees';
+import { addDays } from '../src/dates';
 
 const base: AuFullRequest = {
   simulationDate: '2026-11-23',
@@ -693,22 +694,24 @@ test('partner fees distinguish the surcharge commencement and the next indexatio
 
 // SRC-600 ES, SRC-680 vol 4 Endnote 3 and SRC-217 p 1: charges are indexed
 // each July 1, so the rates last checked decide until June 30, 2027.
+const lastCheck = auCharges.verifiedThrough.value;
+const dayAfterCheck = addDays(lastCheck, 1);
 test.each([
-  ['2026-12-21', 'MET', 'Rates effective 2026-07-01.'],
+  [lastCheck, 'MET', 'Rates effective 2026-07-01.'],
   [
-    '2026-12-22',
+    dayAfterCheck,
     'MET',
-    'Current rates (effective 2026-07-01), checked on 2026-12-21; new rates apply once they change.',
+    `Current rates (effective 2026-07-01), checked on ${lastCheck}; new rates apply once they change.`,
   ],
   [
     '2027-06-30',
     'MET',
-    'Current rates (effective 2026-07-01), checked on 2026-12-21; new rates apply once they change.',
+    `Current rates (effective 2026-07-01), checked on ${lastCheck}; new rates apply once they change.`,
   ],
   [
     '2027-07-01',
     'UNKNOWN',
-    'Estimate for 2027-07-01 using the 2026-07-01 rates checked on 2026-12-21.',
+    `Estimate for 2027-07-01 using the 2026-07-01 rates checked on ${lastCheck}.`,
   ],
 ] as const)('fees lodged on %s are %s', (simulationDate, status, timing) => {
   const request: AuFullRequest = {
@@ -730,7 +733,7 @@ test.each([
 });
 
 test('questions that leave a fee open still do after the last check', () => {
-  const simulationDate = '2026-12-22';
+  const simulationDate = dayAfterCheck;
   const partner = (partnerApplication?: AuFullRequest['partnerApplication']) =>
     cost('AU-PARTNER', {
       simulationDate,
@@ -810,7 +813,7 @@ test('the source check date changes no fee result, whether earlier or later', ()
     'AU-RRV',
   ];
   const results = () =>
-    ['2026-11-23', '2026-11-24', '2026-12-01', '2026-12-21', '2026-12-22'].map(
+    ['2026-11-23', '2026-11-24', '2026-12-01', lastCheck, dayAfterCheck].map(
       (simulationDate) =>
         paths.map((id) =>
           feeChecks(id, {
@@ -833,12 +836,12 @@ test('the source check date changes no fee result, whether earlier or later', ()
   ]);
   for (const check of citizenship)
     expect(check.explanation).toContain('AUD 595');
-  expect(citizenship[4].explanation).toContain('checked on 2026-12-21');
+  expect(citizenship[4].explanation).toContain(`checked on ${lastCheck}`);
 
   const parameters = australiaFull2026_11 as { asOf: string };
   const { asOf } = parameters;
   try {
-    for (const moved of ['2026-11-23', '2026-12-28']) {
+    for (const moved of ['2026-11-23', '2027-01-31']) {
       parameters.asOf = moved;
       expect(results(), moved).toEqual(before);
     }

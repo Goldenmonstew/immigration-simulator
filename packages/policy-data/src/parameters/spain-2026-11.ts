@@ -415,7 +415,7 @@ const retirementRows = (
 
 export const spainFull2026_11 = {
   ruleSetId: 'es.current-law',
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     ...spain2026_11.values,
     ...nationalityValues,

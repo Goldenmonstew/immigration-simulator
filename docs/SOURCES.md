@@ -2706,7 +2706,7 @@ SRC-349 BOE · RDL 3/2004，IPREM 制定机制。
 
 ## SRC-843 Instituto Cervantes · 官方商店，2027 年考试价格
 
-- 2026-12-22 在浏览器中核对：DELE A2 的 2027-03-05 与 2027-11-13 两期（2027 年的第一期与最后一期）都是 138.00 欧元，CCSE 2027 年 2 月与 11 月两期都是 85.00 欧元，与 2026 年相同（SRC-335、336）。都是西班牙境内考点。
+- 2026-12-22 在浏览器中核对：DELE A2 的 2027-03-05 与 2027-11-13 两期（2027 年的第一期与最后一期）都是 138.00 欧元，CCSE 2027 年 2 月与 11 月两期都是 85.00 欧元，与 2026 年相同（SRC-335、336）。都是西班牙境内考点。2026-12-29（任务 292）再看 DELE A2 的 2027-03-05 与 CCSE 的 2027-02-25 两期，价格未变。
 - 看价格的步骤：左侧 Exámenes 下选 Diplomas DELE，填考试、考期和地区后点 Buscar，展开一个考点再点 Ver detalles，价格在右侧。CCSE 在 Prueba CCSE，另填起止日期。链接里的 `path` 有时不起作用，要自己点左侧菜单。
 - 页面由脚本显示，抓到的 HTML 只有外壳，不能按网页快照归档；需要留底时，可在浏览器里把 Ver detalles 页存成 PDF。没有找到 2027 年的官方价目表。
 - 交叉核对：莱昂大学（DELE 官方考点）的页面列出塞万提斯学院理事会批准的 2027 年价格，DELE A2 为 €138：<https://spanish.unileon.es/en/dele.htm>。不作依据。
@@ -3136,15 +3136,15 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 - b · `2026-11-23-ca-citizenship-adult-guide.html`（2026-06-23）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/cit0002.html)
 - d · `2026-11-23-ca-citizenship-minor-51-guide.html`（2026-03-24）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/cit0403.html)
 - e · `2026-11-23-ca-citizenship-minor-52-details.html`（2025-09-11）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/minor-types.html)
-- f · `2026-11-23-ca-citizenship-prohibitions.html`（2025-09-04）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/situtations-prevent-citizenship.html)
+- f · `2026-11-23-ca-citizenship-prohibitions.html`（2025-09-04）。2026-12-29（任务 292）旧地址返回 404：官网的入籍栏目正在搬迁，[谁可以申请](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who.html)一页的链接也还指着旧地址，新地址没有找到。最近一次比较成功是 2026-12-22。同日看[入籍资格自查](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/check-adult-eligibility.html)，列出的情形与本页相同。[官方原文（旧地址）](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/situtations-prevent-citizenship.html)
 - g · `2026-12-21-ca-cra-newcomers.html`（2026-12-21）。2026-12-21 刷新（任务 248，103,941 字节）：CRA 新移民税务页按浅白语言整页改写，例如 "For most newcomers, this starts the first day you live in Canada." 改为 "For many newcomers, this begins on the date you arrive to live in Canada."，首次报税的示例年份由 2025／2026 改为 2026／2027；报税期限 April 30、自雇 June 15、魁省另报的说明与 "when you must file a tax return" 链接都还在。CA-R09 引 "Canada’s tax system" 一节（税年为 1 月 1 日至 12 月 31 日，多数人须在次年 4 月 30 日前报税），逐年报税状态由用户确认（PD-242）；原定位 "Do you have to file a tax return?" 在本页新旧两版里都不是标题，2026-12-21 改正（任务 248 第 1 轮审核）。页面当天在定时检查之后又改过一次，本快照是任务 247 分拣时的版本。此前版本：`2026-11-23-ca-cra-newcomers.html`（2026-08-03，sha256 `3046628369b3975bb6409a9efe59cb548dfdfe7a92c8e8b183c10a472921d5be`）。[官方原文](https://www.canada.ca/en/revenue-agency/services/tax/international-non-residents/individuals-leaving-entering-canada-non-residents/newcomers-canada-immigrants.html)
 - h · `2026-11-23-ca-citizenship-minor-52-form.html`（2026-02-24）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/application/application-forms-guides/cit0003.html)
 
 ### SRC-263 IRCC 入籍语言、考试及豁免
 
-- a · `2026-11-23-ca-citizenship-language.html`（2025-09-11）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/language-proof.html)
+- a · `2026-11-23-ca-citizenship-language.html`（2025-09-11）。2026-12-29（任务 292）旧地址返回 404，经过同 SRC-262 f，最近一次比较成功是 2026-12-22。同日看[成人申请材料](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/how/adult-forms-documents.html)，仍是签名时 18 至 54 岁的人要交语言证明，语言培训证书要达到 CLB 4。[官方原文（旧地址）](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/language-proof.html)
 - b · `2026-11-23-ca-citizenship-test.html`（2026-03-31）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/test/study.html)
-- c · `2026-11-23-ca-citizenship-waiver.html`（2026-03-05）。[官方原文](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/waiver/who.html)
+- c · `2026-11-23-ca-citizenship-waiver.html`（2026-03-05）。2026-12-29（任务 292）旧地址返回 404，经过同 a；还没有见到写豁免理由的新页。[官方原文（旧地址）](https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/waiver/who.html)
 
 ### SRC-264 IRCC 费用表与生效日期
 
@@ -3222,7 +3222,7 @@ SRC-074–078 的八份时间计算快照沿用原登记。下列编号按主题
 
 ### SRC-272 Ontario Workforce Priority 法规、资格及程序
 
-- a · `2026-11-23-ca-ontario-reg.html`（见快照页内版本）。[官方原文](https://www.ontario.ca/laws/regulation/170422)
+- a · `2026-11-23-ca-ontario-reg.html`（见快照页内版本）。2026-12-29 在浏览器里看，仍是 2026-06-25 起的一版，最近一次修改是 O. Reg. 204/26（e-Laws 更新到 2026-12-10）。[官方原文](https://www.ontario.ca/laws/regulation/170422)
 - b · `2026-11-29-ca-ontario-workforce.html`（Updated 2026-11-18）。"Work experience" 一节：全职改定义为每周至少 30 小时有偿工作，删去原 "12 个月内 780／390／1,170 小时" 的表述；同岗定义为同一雇主、NOC 代码与工作地点；6／3 个月（连续，12 个月内）与 9 个月（累计，2 年内）不变。"Express Entry" 提名一节改为须保持 Express Entry 档案有效直到收到 IRCC 邀请。此前版本：`2026-11-23-ca-ontario-workforce.html`。[官方原文](https://www.ontario.ca/page/ontario-workforce-priority-stream)
 - c · `2026-12-22-ca-ontario-updates.html`（Updated 2026-12-22，378,977 字节）。2026-12-29 刷新（任务 292）：新增 December 22 一条 “Ontario’s 2026 nomination allocation reached”，2026 年各类别共发出 14,119 个提名，名额用完；仍收新申请，在审的继续审理，还没有获批的按 2027 年名额处理。已写进政策变更日志，提名与申请条件不变。此前版本：`2026-12-04-ca-ontario-updates.html`（Updated 2026-12-04，378,050 字节，2026-12-11 抓取，sha256 `49ed64a3d8343138009581a9866062974e8ca7c4de8f94f0dd02e4ee6950fea2`），该版新增 2026-12-01 三轮 Ontario Workforce Priority 邀请（Healthcare、Francophone、General，附分数线与 NOC 清单，并要求在加拿大持有效工签或学签、与提供工作的雇主至少 13 个月经验）；所引 August 4 条目未变，本项目不建模单轮邀请条件与分数线。此前版本：`2026-11-23-ca-ontario-updates.html`（Updated 2026-11-09，sha256 `1788b951b4b9db8d70f988b4629a17788ca8c07079f0b40670682360a9f548fd`）。[官方原文](https://www.ontario.ca/page/2026-ontario-immigrant-nominee-program-updates)
 - d · `2026-11-23-ca-ontario-application.html`（Updated 2026-10-20）。“Cost to apply” 列 CAD 1,500 与 2,000，没有写截止日；2026-12-22 核对正文未变，O. Reg. 422/17 也仍是 2026-06-25 起的一版。[官方原文](https://www.ontario.ca/page/oinp-application-process)
@@ -4094,6 +4094,8 @@ s.1(2) p3 生效日由最高元首刊宪指定，不同条文可指定不同日�
 
 2026-11-29（任务 153）按同一方法重取：POST 参数 draw=1、start=0、length=300、order[0][column]=0、order[0][dir]=desc，一次得到全部 120 条（旧快照 start=100 只含最后 20 条）；页面里的 `SEARCH_RESPONSE_KEY` 未变。A1752 两条仍为 `"COMMENCEMENTREMARK": "NOT YET IN FORCE"`／`"BELUM BERKUAT KUASA"`，`COMMENCEMENTDATE` 为空。A1752 之后只多出 Act A1767（Constitution (Amendment) (No. 2) Act 2025，2025-07-18 刊宪，2026-10-01 生效），只修改 Art. 56、57、65（国会议长与秘书），与第三部分公民身份无关，未另登记。页面快照与 2026-11-24 版只差访问计数。旧快照 `policy-sources/2026-11-24-my-lom-federal-constitution-page.html`（sha256 `94564a6c5c95ea63956f8ba84a95bba0c184499bbaf66960f74e6ddab27d731d`）与 `policy-sources/2026-11-24-my-lom-fc-amendment-list-encrypted.json`（sha256 `1fe5ab6eaf6563c9e33b21608974deb75c7fa161eb8c2ad0f9a471f48bb0f92c`）保留在私有快照库。
 
+2026-12-29（任务 292）在浏览器里看 List of Amendments：仍是 120 条，A1752 两条仍写 NOT YET IN FORCE／BELUM BERKUAT KUASA。
+
 - `policy-sources/2026-12-01-my-lom-federal-constitution-page.html` → <https://lom.agc.gov.my/federal-constitution.php?language=BI>
 - `policy-sources/2026-11-29-my-lom-fc-amendment-list-encrypted.json` → <https://lom.agc.gov.my/json-amendment-fc-2024.php>
 
@@ -4597,7 +4599,7 @@ PDF 31 页，页码为物理页。p5 关于许可的说明："Dependent children
 - **s11(3)**（p13）：s4 除 (a)(i)–(ii)、s5 除 (a)(i)–(iv)，以及 s6、s7，由部长令定施行日，可以分批。说明备忘录 Section 11（pp6–7）："The remaining provisions of the Act will come into operation upon enactment." 即移民记录、居住与婚姻年限、缺席、不计入的期间一经颁布就生效；资源、欠款与罚款、语言、公民知识等部长令。
 - 法案没有改 s15(2)、s15B、s16，也没有过渡条款。General Scheme（SRC-098）里的附表 1 罪行、决定前持续满足条件（Head 5 的 s15(1)(j)）、良好品格不得豁免（Head 8）、s16A(3) 对已递交申请的例外（Head 9 subhead 2）、事后发现无权行使自由流动权的期间（Head 9 的 (j)）都没有写进法案。
 - 影响分析 p13：法案只写爱尔兰语和英语，爱尔兰手语与英国手语留给条例；p14：过渡安排在实施阶段再征询意见。
-- 进度：[法案页](https://www.oireachtas.ie/en/bills/bill/2026/122/)（最后更新 2026-12-16）与开放数据接口在 2026-12-22 仍写 First Stage，以议事记录和表决记录（SRC-827）为准，12-16 已通过二读，其后是委员会阶段。
+- 进度：[法案页](https://www.oireachtas.ie/en/bills/bill/2026/122/)（最后更新 2026-12-16）与开放数据接口在 2026-12-22 仍写 First Stage，以议事记录和表决记录（SRC-827）为准，12-16 已通过二读，其后是委员会阶段。2026-12-29（任务 292）再查接口：两院与委员会 12-18 之后没有会议记录，阶段没有变。
 - 法案页 <https://www.oireachtas.ie/en/bills/bill/2026/122/> 列出当前阶段，供人查阅；进度已由「法规版本核对」的接口行每周跟踪，不另存快照。2026-12-15 二读时，议员 Matt Carthy 说委员会已为本法案的 Committee Stage 留出 1 月的两次会议（"we have cleared the two meetings in January for Committee Stage of this Bill"，SRC-827，2026-12-15）。居住年限的改动颁布即生效（s11(3)），所以 1 月起要留意。
 
 - `policy-sources/2026-12-14-ie-bill-122.pdf` → <https://data.oireachtas.ie/ie/oireachtas/bill/2026/122/eng/initiated/b12226d.pdf>（482,263 字节）
@@ -4728,6 +4730,7 @@ HTML 页，按问题号定位（页内锚点 `#q01`–`#q17`）。Q1：特別永
 - 2026-12-29 再查：Compilation 296（F2026C01377，2026-12-16 起）已并入本条例的 items 1–21、31，没有别的修订；items 22–30 自 2027-07-01 起施行，还没有合编本。
 - 有更新、不影响结论、未登记快照：F2026L01690（Bridging Visa Reform，2026-12-05 生效）只给 Sch 1 items 1301–1303 的过桥签证申请加一项条件，没有改任何收费；本站不判断过桥签证申请是否有效（2026-12-22 在线核对）。
 - 费用核实延到 2026-12-21（任务 258，2026-12-22 核对）：网站用到的 regs 2.12C、5.19、5.37 与 Sch 1 items 1113、1114B、1124B、1128、1129、1137、1138、1139、1214C、1220A，第 295 版（F2026C01333）与第 293 版逐条比对，只多出 SRC-600 的 onshore application charge。版本目录此后只有 F2026L01742；SRC-682 仍是第 2 版，SRC-683 仍是第 23 版。
+- 费用核实延到 2026-12-29（任务 292）：第 295 版之后只多出第 296 版，它只并入 F2026L01742；SRC-682 仍是第 2 版，SRC-683 仍是第 23 版，SRC-700 仍在效，网站用到的收费都没变。
 - 下一次年度调整是 2027-07-01（`auCharges.nextIndexation`，PD-681）：卷 4 Endnote 3 里签证申请费的年度修订，2017–2019 年和 2021–2026 年都在 7 月 1 日生效；调整的依据见 SRC-600 的 Explanatory Statement，入籍费见 SRC-217 p 1。
 
 - `policy-sources/2026-12-01-au-migration-regulations-c293-vol1.html` → <https://www.legislation.gov.au/F1996B03551/2026-11-13/2026-11-13/text/original/epub/OEBPS/document_1/document_1.html>

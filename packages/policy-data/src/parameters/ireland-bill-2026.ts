@@ -16,7 +16,7 @@ const priorYears = { general: 6, spouse: 3 };
 export const irelandBill2026 = {
   ruleSetId: 'ie.citizenship-bill-2026-12',
   basedOn: 'ie.current-law-2026-11',
-  asOf: '2026-12-22',
+  asOf: '2026-12-29',
   values: {
     // Introduced and read a second time in the Dáil; Committee and later
     // stages, the Seanad and signature are still to come.
@@ -24,7 +24,7 @@ export const irelandBill2026 = {
       value: {
         introducedOn: '2026-12-14',
         secondStageOn: '2026-12-16',
-        checkedOn: '2026-12-22',
+        checkedOn: '2026-12-29',
       },
       sources: [
         bill('Bill as initiated, back cover (p14)'),

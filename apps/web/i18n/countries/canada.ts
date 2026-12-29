@@ -97,6 +97,8 @@ export const zhCN = {
   'ca.result.earliest': '预计满足条件的日期',
   'ca.policy.title': '加拿大现行法律',
   'ca.policy.pageTitle': '加拿大政策依据',
+  'ca.policy.movedPages':
+    'www.canada.ca 上关于入籍语言证明、豁免和妨碍入籍情形的三页，官网搬迁后旧地址已失效',
   'ca.policy.familySize': '家庭人数',
   'ca.policy.amount': '金额（CAD）',
   'ca.policy.workYears': '工作年数',
@@ -231,6 +233,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'ca.result.earliest': 'Projected date the requirements are met',
   'ca.policy.title': 'Current Canadian law',
   'ca.policy.pageTitle': 'Policy basis for Canada',
+  'ca.policy.movedPages':
+    'three www.canada.ca pages on proof of language, waivers and situations that prevent citizenship, whose addresses stopped working when the site was reorganized',
   'ca.policy.familySize': 'Family size',
   'ca.policy.amount': 'Amount (CAD)',
   'ca.policy.workYears': 'Years of work',

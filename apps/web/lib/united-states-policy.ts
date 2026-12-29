@@ -389,6 +389,7 @@ const pause = full.issuancePause.value;
 export const unitedStatesPolicy = withPolicySources({
   ruleSets: [set],
   displayedRuleSets: [set],
+  uncheckedSites: [{ site: 'travel.state.gov', checkedOn: '2026-12-22' }],
   pathways: usPathways.map((id) => ({
     id,
     title: title(`us.option.${id}`),
