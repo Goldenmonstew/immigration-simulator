@@ -19,8 +19,13 @@ import {
 } from './portugal-full-common';
 import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
-import { ptCardEnd, ptFiledInTime, ptRenewalPeriod } from './portugal';
-import type { PtPathway, PtTrip } from './portugal';
+import {
+  ptCardEnd,
+  ptFiledInTime,
+  ptIsTitle,
+  ptRenewalPeriod,
+} from './portugal';
+import type { PtPathway, PtPermit, PtTrip } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
   PtFullRequest,
@@ -641,6 +646,34 @@ export function ptProtection({ longTerm: e }: Pick<PtFullRequest, 'longTerm'>) {
     : undefined;
 }
 
+/** The titles begun since `from`, in order, and the first for protection. */
+function issuedSince(permits: PtPermit[], from: IsoDate) {
+  const issued = permits
+    .filter((p) => ptIsTitle(p) && p.from >= from)
+    .sort((a, b) => a.from.localeCompare(b.from));
+  return {
+    issued,
+    own: issued.find((p) => p.kind === 'international-protection'),
+  };
+}
+
+/**
+ * The permit for protection or, with none entered, the last title, where it
+ * begins after the application but before the grant. That permit is issued only
+ * after it (Lei 27/2008 art. 67 n.º 1–2), so a date or the kind may be wrong,
+ * or it is still to be entered.
+ */
+export function ptTitleBeforeGrant({
+  permits,
+  longTerm,
+}: Pick<PtFullRequest, 'permits' | 'longTerm'>) {
+  const { appliedOn, grantedOn } = ptProtection({ longTerm }) ?? {};
+  if (!appliedOn || !grantedOn) return undefined;
+  const { issued, own } = issuedSince(permits, appliedOn);
+  const title = own ?? issued.at(-1);
+  return title && title.from < grantedOn ? title : undefined;
+}
+
 /**
  * Whether the day protection was granted can change the date: the years since
  * the application may not serve, or a permit held before it may complete the
@@ -655,9 +688,12 @@ export function ptAsksProtectionGrant(req: ProtectionInput) {
     .sort()
     .at(-1)!;
   const years = protectionYears({ ...req, simulationDate });
+  if (!years || ptLongTermProcedure(req).operation !== 'grant') return false;
+  // Where the first permit since the application is the one for protection, it
+  // tells when the wait was over. One before it may have come after the grant.
+  const { issued, own } = issuedSince(req.permits, years.from);
   return (
-    !!years &&
-    ptLongTermProcedure(req).operation === 'grant' &&
+    (!own || issued[0].from < own.from) &&
     (!years.serve ||
       req.permits.some((p) => p.kind !== 'visa' && p.from < years.from))
   );
@@ -708,7 +744,12 @@ function protectionTime(
   // can bring it forward is asked there.
   const open = status === 'UNKNOWN';
   const sooner = (date?: IsoDate) => !sure || (!!date && date < sure);
-  const asksGrant = wait && !wait.until && (open || sooner(wait.sureAtBest()));
+  const asksGrant =
+    wait &&
+    !wait.until &&
+    wait.grantMatters &&
+    (open || sooner(wait.sureAtBest()));
+  const before = asksGrant && ptTitleBeforeGrant(req);
   const listed = (
     separator: string,
     ...parts: (string | false | undefined)[]
@@ -726,8 +767,8 @@ function protectionTime(
     asksGrant &&
       (grantedOn
         ? L(
-            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（按临时居留许可填）`,
-            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as temporary residence permits`,
+            `把获得保护（${grantedOn}）以后发的居留许可都填进居留记录（依据庇护法签发的，类型选“获得国际保护后的居留许可”，其余照实际类型填）`,
+            `enter every residence permit issued since protection was granted (${grantedOn}) in your residence record, as permits for international protection where they were issued under the asylum law and as their actual type otherwise`,
           )
         : L('补答获得保护的日期', 'enter the date protection was granted')),
     open &&
@@ -848,6 +889,11 @@ function protectionTime(
       listed(
         L('', ' '),
         conclusion,
+        before &&
+          L(
+            `录入的最后一张居留许可从 ${before.from} 起，早于获得保护的日期；保护的居留许可在获批以后才发，请核对日期和许可类型。`,
+            `The last residence permit you entered begins on ${before.from}, before protection was granted; the permit for protection is issued only after the grant, so please check the dates and the type of permit.`,
+          ),
         sinceApplication,
         L(
           `按居留许可算，递交前 ${years} 年要一直合法居留（Lei 23/2007 art. 126 n.º 1 a、n.º 4）。`,
@@ -1528,6 +1574,9 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       sources: fees.sources,
     }),
   ];
+  // Those of the asylum law are renewed under it.
+  const underAsylumLaw =
+    !card && req.permits.some(({ kind }) => kind.includes('protection'));
   const window = check(
     'E01',
     !card ? false : state === 'UNKNOWN' ? undefined : valid,
@@ -1541,23 +1590,36 @@ export function ordinaryRenewal(ctx: PtFullContext) {
         'DR 9/2018 art. 2 (DR 84/2007 art. 63(16))',
         'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
       ),
+      ...(underAsylumLaw
+        ? [
+            src(
+              'SRC-690',
+              'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)',
+            ),
+          ]
+        : []),
     ],
     ['PD-145', 'PD-149'],
-    opens && deadline
-      ? (opens > deadline
-          ? L(
-              `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
-              `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
-            )
-          : L(
-              `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
-              `The ordinary window for this card is ${opens} to ${deadline}. `,
-            )) +
+    underAsylumLaw
+      ? L(
+          '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
+          'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
+        )
+      : opens && deadline
+        ? (opens > deadline
+            ? L(
+                `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
+                `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
+              )
+            : L(
+                `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
+                `The ordinary window for this card is ${opens} to ${deadline}. `,
+              )) +
           L(
             '逾期或例外请核对正式受理。',
             'Verify formal acceptance for late filings and exceptions.',
           )
-      : undefined,
+        : undefined,
   );
   return pathway(
     'PT-TEMPORARY-RENEWAL',

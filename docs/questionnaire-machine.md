@@ -304,11 +304,11 @@ interface SourceView {
 
 网页"假如"的做法：先用原来的日期、其余改动照算评估一次，从这份结果里读这个字段（例如同时假设没有出境的，停留天数不够的黄金签证又能续期）；新日期（日本是拟递交日期）晚于原来的日期和 `to`、又没有晚于 `until` 时，问是否"当作已按时续期"，默认勾上。不勾就照填写的答案评估。勾上时先照下表改答案再评估，分享链接带的也是改过的答案。
 
-每份记录只改最后一张，也就是开始日最晚的一行，而且它的到期日要在 `renewedCards` 里；最后一张不是它的，这份记录不改。找最后一张时跳过不算证件的行：葡萄牙的 `visa`，西班牙 `permits` 里答了 `temporaryProtection` 的、`residence.periods` 里的 `asylum-wait` 与 `temporary-protection`（临时保护与普通许可重叠时，引擎只切掉那几天，普通许可在那以后继续），爱尔兰 `permissions` 里的 `protection-applicant`、`ni-residence`、`parent-covered`，马来西亚的 `unhcr`。同一张证件的到期日在别处又填了一次的，日期相同就一起清空，否则续期那几项仍按旧卡判逾期。
+每份记录只改最后一张，也就是开始日最晚的一行，而且它的到期日要在 `renewedCards` 里；最后一张不是它的，这份记录不改。找最后一张时跳过不算证件的行：葡萄牙的 `visa`，以及另有许可在原评估日有效、或以后才开始时的 `protection-pending`（同引擎入口的 `ptRenewalCard`），西班牙 `permits` 里答了 `temporaryProtection` 的、`residence.periods` 里的 `asylum-wait` 与 `temporary-protection`（临时保护与普通许可重叠时，引擎只切掉那几天，普通许可在那以后继续），爱尔兰 `permissions` 里的 `protection-applicant`、`ni-residence`、`parent-covered`，马来西亚的 `unhcr`。同一张证件的到期日在别处又填了一次的，日期相同就一起清空，否则续期那几项仍按旧卡判逾期。
 
 | 国家 | 证件记录 | 勾上时怎么改 |
 |---|---|---|
-| 葡萄牙 | `permits` | 清空 `to`；有 `until` 的改填 `until` |
+| 葡萄牙 | `permits` | 清空 `to`；有 `until` 的改填 `until`。原来的到期日填进 `recordedTo`，已经有的保留原值，见表下 |
 | 西班牙 | `permits`、`residence.periods` | 清空 `to` |
 | 希腊 | `permits` 的 `to`、`blueCardMobility.greekBlueCardThrough`；同一张卡又填在 `currentCardExpiresOn`、`tenYear.cardExpiresOn`、`greekFamily.priorCardExpiry`、`euFamily.priorCardExpiry` 的 | 清空 |
 | 爱尔兰 | `permissions`、`ltr.registeredPeriods`、`ltr.family` 的 `dependentRegisteredPeriods` 与 `principalQualifyingPeriods`；同一张卡又填在 `registration.irpExpiresOn`、`eu.document.currentCardExpiresOn`、`wa.document.currentCardExpiresOn` 的 | 清空。家属登记那一行的 `dependentResidenceEvidence.to` 跟着清空，这个答案按日期对应到行。`document.filedOn` 已填的，那张卡的到期日不清空：递交时用的就是它 |
@@ -317,6 +317,12 @@ interface SourceView {
 | 马来西亚 | `passes` | 最后有效日必填，不能清空：另加一段同种类的准证，从到期次日起。网页把它的最后有效日写成新日期之后一年；这是假设，只表示那天准证仍有效 |
 | 英国 | `timeline.episodes`、`principal.episodes` 里开始日最晚的一段 | `validTo` 必填，不能清空：改到新日期之后 20 年，只表示那时许可仍在续接；原来的到期日填进 `recordedTo`。结果有 `principalSettles` 的，另填主申请人的 `takenAsSettledOn`。新日期晚于 2027-01-27 的，还要看 `skilledWorkerFiveYear.refused`；要多看几个 tax year 的，收入按 `incomeYears[].assumed` 沿用；绑定递交日的答案要重新问。后三项不论勾不勾都要做（都见 `docs/contracts.md` 第 24 节） |
 | 澳大利亚 | `visas`（只有 457、482） | 清空 `to`。与香港类别一起评估时，`hongKongPrimaryVisaTerms` 改为"否"：香港类别只算原来那份签证，续签的不算（第 9.5 节）。结果里的 `AU-HK-primary-visa` 会因此未满足，要向用户说明是这个原因 |
+
+葡萄牙的 `recordedTo`（任务 290，做法与英国的同名字段一样）记原来那张卡的到期日：续期不改它的含义，续期后的是另一张许可。
+
+- 离境上限（Lei 23/2007 art. 85 n.º 2 a）按每张许可的有效期分别检查。不填 `recordedTo`，引擎就不知道哪天换的卡，跨续期的离境可能合在一张里（见第 13.4 节）。例：卡 2026-12-31 到期，2026-10-01 至 2027-04-03 离境，两张里各约三个月，没有达到上限；不填的，`PT-B01-CANCELLATION-RISK` 是待确认。次日起的那张以后又在哪天续期，仍是未知的，填了 `until` 也一样。
+- 只有这一项检查读它，年限与其他路径不受影响。结果与用户自己录入次日起、到期日留空的续卡相同；有 `until` 的，与逐张录入那几年的续卡不一定相同，因为换卡日还是未知的。
+- 问卷不问，也不显示。它留在草稿、分享链接和 `activeAnswers` 里；用户改了这张许可的 `to` 就清掉（`applyEdit` 已处理），新填的就是卡面到期日。不是有效日期的，分享链接整个读不回来，App 存的草稿只丢掉这个字段、不列入 `dropped`。
 
 德国改了日期，以下几处不论勾不勾都要改，不改就与结果页推算的日期对不上：
 
@@ -990,9 +996,14 @@ App 三个模板建议的范围：
 - 题目 ID 与网页元素 ID、校验错误键相同：`pt-` 加答案路径，如 `pt-permits-0-kind`、`pt-renewal-processedBetweenCards`、`pt-residence-criminalSentence-convictions-0-date`。选路径的复选框在网页上是 `pt-target-<目标>`。
 - `boolean`、`choice` 都带 `blankLabel`：必填 `pt.form.choose`，选填 `pt.form.unknown`。选填的多选题（收入来源）的 `hint` 是 `pt.form.multiHint`，一项不选即未答，没有"确认没有"。
 - 百分比（基金投向葡萄牙公司的比例）是 `number`，`value` 与 `set` 用百分数（60），`max: 100`，草稿里存小数（0.6）。
+- 许可类型 `pt-permits-<n>-kind` 有一项 `protection-pending`（任务 290），即等候国际保护决定期间的许可（autorização de residência provisória，Lei 27/2008 art. 27 n.º 1），排在 `visa` 后面，标题 `pt.option.permitKind.protection-pending`。以前存的草稿照常打开，填成 `temporary` 的含义和结果不变。不认识这个取值的旧版本读到它时，按读不懂的答案丢掉这张许可的类型。
+- 紧接着的一项 `international-protection`（任务 290）是获得国际保护后的居留许可（难民身份或辅助保护，含按庇护法发给家属的，Lei 27/2008 art. 67），标题 `pt.option.permitKind.international-protection`。
+- 类型填 `temporary` 的行，`pt-permits-<n>-kind` 平时没有 `hint`；显示的答案说到国际保护时（目标含欧盟长期居民，并且依据选了国际保护，或依据选了蓝卡又答了已获国际保护，或目前类别选了保护申请审理中），`hint` 是 `pt.form.permitForProtection`，提示可以改选上面两项。不改也不影响校验。
+- 居留连续性是否已核实 `pt-longTerm-protectionContinuityVerified` 有提示 `pt.hint.protectionContinuityVerified`（任务 290），写明怎样算核实过。依据：从申请日起合法、不间断居留，离境另按 n.º 4 判断（Lei 23/2007 art. 126 n.º 1 a、n.º 4，SRC-123 p101）；申请材料里有合法、不间断居留的证明（SRC-126 欧盟长期居民页）；从申请到发证的时间都计入（指令 2003/109 art. 4(2)，SRC-437）；AIMA 的居留年限证明（SRC-858）。
 - 获得保护的日期 `pt-longTerm-protectionGrantedOn`（`date`，选填；答案在 `longTerm.protectionGrantedOn`，标题 `pt.field.protectionGrantedOn`，提示 `pt.hint.protectionGrantedOn`）在第 4 步，排在 `pt-longTerm-protectionContinuityVerified` 后面，平时不问。
-  - 首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算），按许可算可能更早。
+  - 录入了申请日以后开始的 `international-protection` 许可，申请日到它生效之间又没有别的居留许可开始（居留签证与 `protection-pending` 不看）的不问：等候时间到它生效为止。有的仍可能要问：那张可能是获批以后先发的。首次申请、选了国际保护依据、答了已获国际保护并填了申请日期，还要有下面任何一种情形才出现：从申请日起算的居留被离境打断，或可能被打断（录入的离境都看，包括满五年以后的，改用以后的评估日期时要用到）；居留连续性没答，或答否；申请保护以前就有居留许可（居留签证不算，更早一次申请的 `protection-pending` 算），按许可算可能更早。
   - 日期不能晚于评估日期（`pt.error.afterSimulation`），不能早于申请日期（`pt.error.beforeApplication`）。
+  - 最后一张许可（居留签证与 `protection-pending` 不看）在申请以后、获批以前开始，又没有获批当天或以后开始的：保护的居留许可在获批以后才发（Lei 27/2008 art. 67 n.º 1–2，SRC-690 p29、SRC-691 p43），所以 `hint` 前面多一段 `pt.form.permitBeforeGrant`，请用户核对日期与类型。填的日期晚于 `international-protection` 许可起始日的，前面那段是 `pt.form.grantAfterPermit`，计算按这张许可的起始日。这不是错误，不影响校验和前进（引擎入口的 `ptTitleBeforeGrant`）。`PT-C01` 的说明请人补填许可时也写一句。
   - 隐藏时答案留在草稿里，不进评估，也不影响结果。换一个评估日期再评估时（如网页的"假如"），`longTerm` 要从原草稿取，不要从略去隐藏答案以后的草稿取：那一天可能要用到隐藏的答案。
   - 以前存的草稿没有这一题，照常打开，按没答处理。
 - 担保人是否为难民一题（`pt-renewal-familyRefugeeSponsor`、`pt-investment-familyRefugeeSponsor`）按参考日期作答：写成 `{ recognised, assessedOn }`，参考日期变了就回到未答，`hint` 写明参考日期。
@@ -1020,11 +1031,18 @@ App 三个模板建议的范围：
     - 成年那天的结果与评估日不同时，`PT-A02` 显示成年那天的结果，说明第一句写明按那天算。
     - 评估日和成年那天都在旧国籍法施行期间的，按旧法看成年那天；那天不满足的不给日期。
     - 无国籍人不顺延：Lei 37/81 art. 6(3) 要求的条件不含第 1 款 a 项（成年）。
+  - 等候国际保护决定期间的许可（`protection-pending`）：入籍按合法居留计入，新旧国籍法相同，受理以前与到期后的空档不计（PD-743）；永久居留不算；欧盟长期居民一律当作等候时间，不进确定的日期（PD-726）。它不顶替别的许可：普通许可照常按时续期来推算，续期与两张卡之间的题照常问。记录里最后只有它时，到期后当作按时续期，列入 `renewedCards`，`PT-A02` 所在路径的 `assumptions` 写明假设获得保护。
+  - 获得国际保护后的居留许可（`international-protection`）：入籍计入；欧盟长期居民与普通许可一样计入，并且是等候时间的终点；永久居留算不算没有写（PD-744），确定的日期不算它，算进去更早的写进 `PT-B01` 的说明，模拟日只有算它才够的为 `UNKNOWN`。到期、续期与 `temporary` 一样推算，但不走 `PT-TEMPORARY-RENEWAL`，`PT-E01` 的说明写明按庇护法续期。它的许可期内离境达到 art. 85 上限的，`PT-B01-CANCELLATION-RISK` 为 `UNKNOWN`（与黄金签证一样）；同时有 `temporary` 许可也达到上限的，仍为 `NOT_MET`，说明写那一张。
+  - 离境可能导致注销的检查（`PT-B01-CANCELLATION-RISK`）按每张许可分别算。填了起止日的，边界就是已知的。没有填到期日的行，和由系统续下去的（推算的续卡、`recordedTo` 次日以后）还代表以后的续期，哪天换卡不知道：
+    - 多久以内当一张：普通许可首张 2 年、续期 3 年（art. 75 n.º 1），学习 1 年（中学的最长 1 年，art. 92 n.º 2；类型不分中学、大学），黄金签证 2 年（art. 90-A n.º 2），国际保护 5 年（Lei 27/2008 art. 67 n.º 1）；可能在 2020-02-22 至 2025-06-30 之间到期的，延长到 2025-10-15（DL 85-B/2025 art. 2 n.º 1）。同类的上一张一直接到它开始前一天的，算续期，否则算首张。
+    - 还没过这一天的，就是一张，照填写的算。
+    - 过了的，可能已经换过卡，把依法可能的换卡日都考虑进去：哪天都可能换；每张最长 3 年（家属的首张可以随担保人到 3 年，art. 107 n.º 1；高等教育 3 年，art. 91 n.º 2），黄金签证 2 年，国际保护 5 年，延长同上。不论怎么换都达不到上限的为 `MET`，其余为 `UNKNOWN`，说明请用户填上续期卡的起止日，没有换过的填这张的到期日。填了以后，累计天数仍可能因月数换算待确认（PD-146）。许可可以比最长期限短，所以这一段不会是 `NOT_MET`；`NOT_MET` 只来自边界已知的许可。
+    - 预告以后的离境同理：到那天还当一张的，写它的许可期内在哪天达到上限；可能已经换过的，写到哪天可能达到，要看是哪天换的。
   - **入籍有离境记录时**（PD-144）照样给，说明写"国籍法没有规定离境怎么算，以登记机关认定为准"；路径状态仍是待确认。按居留许可年限已满的不给日期，`timeStatus` 是 `UNKNOWN`。
   - 伴侣入籍只有登记、对方国籍等关系条件都答了符合、只差年限时才给日期。伴侣、蓝卡与国际保护依据的年限由答案直接算，已满年限时不给 `timeStatus`。
   - 国际保护依据有两种算法，取较早满足的（PD-726）：
     - 从获得保护的那次申请之日起满 5 年，要没有被离境打断（单次满 6 个月，或合计超过 10 个月），并且居留连续性已核实。
-    - 与普通依据一样，递交前 5 年按居留许可一直合法居留。算确定时间的许可只有两类：申请保护以前就开始的，连同在它到期当天或次日开始的续期；获得保护当天或以后开始的。从申请保护到后一类的第一张许可生效是等候时间，算不算没有写，等候期间开始的许可也不当作确定，算进去的日子只写进 `PT-C01` 的说明。
+    - 与普通依据一样，递交前 5 年按居留许可一直合法居留。算确定时间的许可只有两类：申请保护以前就开始的，连同在它到期当天或次日开始的续期；获得保护当天或以后开始的。录入了 `protection-pending` 的，其余许可就不会是等候期的，都算确定（任务 290）；只录入 `international-protection` 的不这样推断。从申请保护到后一类的第一张许可生效是等候时间，算不算没有写，等候期间开始的许可也不当作确定，算进去的日子只写进 `PT-C01` 的说明。
     - 没答获得保护的日期（`pt-longTerm-protectionGrantedOn`），或者获得保护当天或以后开始的许可一张都没录入，又没有别的确定日期的，`PT-C01` 为 `UNKNOWN`、不给日期，说明第一句写要补什么。还要算进两张卡之间的空档才够、而那段续期（`pt-renewal-processedBetweenCards`）没答的，一并请人补答。
     - 已有确定日期的，说明里的"请……，日期可能会提前"只在补答以后确定日期真能提前时才写。
     - 从申请日起算确定能满足的，状态不因可能更早而变成待确认，更早的可能只写进说明。只用到这种算法的，已满年限时不给 `timeStatus`；用到居留许可的与普通依据一样给。

@@ -5,7 +5,12 @@ import {
 import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addYears } from './dates';
-import { ptNextTitle, ptResidenceRightEnds } from './portugal';
+import {
+  ptIsRenewed,
+  ptIsTitle,
+  ptNextTitle,
+  ptResidenceRightEnds,
+} from './portugal';
 import type { PtPathway } from './portugal';
 import type {
   PtFamilyRenewalEvidence,
@@ -59,17 +64,15 @@ export function ptLongTermProcedure({
   return { operation: longTerm?.operation ?? (hasStatus ? 'retain' : 'grant'), hasStatus };
 }
 
-/** The latest residence title begun by the simulation date, if a temporary card. */
+/** The latest residence title begun by the simulation date, if one that ends. */
 function currentTemporaryCard({
   simulationDate: at,
   permits = [],
 }: ResidenceOperationInput) {
   const latest = permits
-    .filter((card) => card.kind !== 'visa' && card.from <= at)
+    .filter((card) => ptIsTitle(card) && card.from <= at)
     .sort((a, b) => b.from.localeCompare(a.from))[0];
-  return latest && ['temporary', 'golden-visa', 'study'].includes(latest.kind)
-    ? latest
-    : undefined;
+  return latest && ptIsRenewed(latest) ? latest : undefined;
 }
 
 /**
@@ -98,7 +101,7 @@ export function ptRenewedLate({
   if (at < p.pendingRenewalCardFrom.value) return [];
   return permits.filter((card) => {
     if (
-      !['temporary', 'golden-visa', 'study'].includes(card.kind) ||
+      !ptIsRenewed(card) ||
       !card.to ||
       card.to < p.expiredPermitRenewal.value.expiredFrom ||
       card.to >= at

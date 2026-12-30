@@ -65,7 +65,9 @@ import {
   PT_TARGETS,
   ariProcedure,
   fieldShown,
+  permitBeforeGrant,
   ptPathwayByTarget,
+  speaksOfProtection,
   type PortugalField,
   type PortugalPathwayId,
   type PtPath,
@@ -509,10 +511,12 @@ type Write = (value: unknown) => PortugalDraft;
 const blank = (value: Value) => value === null || value === '';
 const option = (value: string, label: string): Option => ({ value, label });
 
-// A cleared answer is removed so the engine reads it as unanswered.
+// A cleared answer is removed so the engine reads it as unanswered. An end
+// typed for a permit is the date on its card, whatever a comparison link kept.
 function withAnswer(record: Answers, name: string, value: unknown) {
   const next = { ...record, [name]: value };
   if (value === undefined) delete next[name];
+  if (name === 'to') delete next.recordedTo;
   return next;
 }
 
@@ -589,9 +593,23 @@ function fieldQuestion(
           (_, name: string) =>
             name === 'assessmentDate' ? evidenceDate : figures[name],
         );
+  // What to check, never an error: a permit can have another ground.
+  const early =
+    field.name === 'protectionGrantedOn' && permitBeforeGrant(ctx.draft);
+  const check = early
+    ? text(
+        early.kind === 'international-protection'
+          ? 'pt.form.grantAfterPermit'
+          : 'pt.form.permitBeforeGrant',
+      ).replace('{permitFrom}', early.from)
+    : field.label === 'permitKind' &&
+        value === 'temporary' &&
+        speaksOfProtection(ctx.draft)
+      ? text('pt.form.permitForProtection')
+      : '';
   const question = {
     ...base(ctx, id, label, field.required),
-    ...(hint && { hint }),
+    ...((check || hint) && { hint: check + (hint ?? '') }),
   };
   const blankLabel = text(
     field.required ? 'pt.form.choose' : 'pt.form.unknown',
