@@ -522,6 +522,20 @@ describe('ended by another event: the other settlement routes (§ 51 Abs. 1 Nr. 
     expect(ahead.explanation).toContain('所以从 2027-03-01 起算。');
   });
 
+  test('an asylum procedure since then is no new permit', () => {
+    const rows = [
+      permit('skilled', since, '2019-12-31'),
+      permit('asylum', '2020-01-01'),
+    ];
+    const claimed = time(rows, [document(rows[0], [], ended)]);
+    for (const route of ['R10', 'R11', 'R12', 'R14'] as const) {
+      expect(claimed[route].status).toBe('NOT_MET');
+      expect(claimed[route].explanation).toMatch(
+        /后面没有录入新的许可，所以这一条现在不满足。$/,
+      );
+    }
+  });
+
   test('an earlier permit: counted from the next one', () => {
     const rows = [
       permit('skilled', since, '2024-05-31'),
@@ -555,6 +569,100 @@ describe('ended by another event: the other settlement routes (§ 51 Abs. 1 Nr. 
     }).R10;
     expect(after.status).toBe('NOT_MET');
     expect(after.explanation).not.toContain('§ 51');
+  });
+
+  test('humanitarian settlement: an ended permit without a confirmed start', () => {
+    const claim = permit('asylum', '2018-01-01', '2019-06-30');
+    const subsidiary = permit('subsidiary', '2019-07-01');
+    const rows = [claim, subsidiary];
+    const titles = [document(claim, []), document(subsidiary, [])];
+    const more = {
+      firstEntry: claim.from,
+      birthDate: '1990-01-01',
+      settlement: {},
+    };
+
+    expect(time(rows, titles, more).R09.status).toBe('MET');
+    const lost = [titles[0], { ...titles[1], ...ended }];
+    const check = time(rows, lost, more).R09;
+    expect(check.status).toBe('NOT_MET');
+    expect(check.explanation).toBe(
+      '2019-07-01 生效的辅助保护许可已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。后面没有录入新的许可，所以这一条现在不满足。',
+    );
+    expect(check.sources).toContainEqual({
+      srcId: 'SRC-100',
+      locator: '§ 51 Abs. 1 Nr. 2–5a',
+    });
+    expect(time(rows, lost, { ...more, locale: 'en' }).R09.explanation).toBe(
+      'The permit from 2019-07-01 (a subsidiary protection permit) ended for another reason, such as withdrawal, revocation or expulsion (§ 51), so the time starts again with the next permit. No later permit is entered, so this is not met now.',
+    );
+    const pending = permit('asylum', '2025-01-01');
+    expect(
+      time([...rows, pending], [...lost, document(pending, [])], more).R09,
+    ).toEqual(check);
+  });
+
+  test('humanitarian settlement: a new permit and the procedure preceding it', () => {
+    const claim = permit('asylum', '2018-01-01', '2019-06-30');
+    const subsidiary = permit('subsidiary', '2019-07-01', '2024-06-30');
+    const next = permit('humanitarian', '2024-07-01');
+    const second = permit('asylum', '2022-01-01', '2024-06-30');
+    const at = (
+      rows: Row[],
+      simulationDate = '2026-12-30',
+      locale?: DeFullRequest['locale'],
+    ) =>
+      time(
+        rows,
+        rows.map((row) =>
+          document(row, [], row.kind === 'subsidiary' ? ended : {}),
+        ),
+        {
+          simulationDate,
+          firstEntry: claim.from,
+          birthDate: '1990-01-01',
+          settlement: {},
+          locale,
+        },
+      ).R09;
+
+    expect(at([claim, subsidiary, next])).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '2019-07-01 生效的辅助保护许可已因撤回、废止、驱逐等原因失效（§ 51），时间要从下一张许可起重新计算。从 2024-07-01 起算，2029-07-01 满 5 年。',
+      ),
+    });
+    expect(
+      at([claim, subsidiary, next], undefined, 'en').explanation,
+    ).toContain(
+      'The count starts on 2024-07-01, and the 5 years are complete on 2029-07-01.',
+    );
+    expect(at([claim, subsidiary, next], '2029-07-01').status).toBe('MET');
+    expect(
+      at([
+        claim,
+        { ...subsidiary, to: '2020-12-31' },
+        permit('asylum', '2021-01-01'),
+        permit('humanitarian', '2027-01-01'),
+      ]),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining('下一张许可的生效日为 2027-01-01。'),
+    });
+    expect(
+      at([claim, { ...subsidiary, to: '2021-12-31' }, second, next]),
+    ).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringContaining(
+        '从 2022-01-01 起算，2027-01-01 满 5 年。',
+      ),
+    });
+    expect(
+      at(
+        [claim, { ...subsidiary, to: '2021-12-31' }, second, next],
+        '2027-01-01',
+      ).status,
+    ).toBe('MET');
   });
 
   test('the child: school days abroad may fall before the next permit', () => {
@@ -3073,6 +3181,61 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       });
       expect(dated).toMatchObject({ status: 'NOT_MET', date: '2028-01-01' });
       expect(dated.explanation).not.toContain('同一次');
+    });
+
+    test.each([
+      ['R05', 'study', '2024-06-01', '2025-01-02'],
+      ['R05', 'training', '2024-06-01', '2025-01-02'],
+      ['R05-fast', 'study', '2022-08-01', '2023-01-02'],
+      ['R05-fast', 'training', '2022-08-01', '2023-01-02'],
+    ] as const)(
+      '%s: a separate procedure before %s does not count',
+      (route, kind, simulationDate, date) => {
+        const earlier = permit('asylum', '2015-01-01', '2018-12-31');
+        const rows = [
+          permit(kind, '2019-01-01', '2020-12-31'),
+          permit('asylum', '2021-01-01', '2022-06-30'),
+          permit('protection', '2022-07-01'),
+        ];
+        const more = { firstEntry: earlier.from, simulationDate };
+        expect(on(route, rows, more)).toMatchObject({
+          status: 'NOT_MET',
+          date,
+        });
+        expect(on(route, [earlier, ...rows], more)).toMatchObject({
+          status: 'NOT_MET',
+          date,
+        });
+
+        const undated = [{ ...earlier, to: undefined }, ...rows];
+        expect(on(route, undated, more)).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: expect.arrayContaining(['PD-126']),
+          explanation: expect.stringContaining(
+            `前一次没有获准的，最早 ${date}`,
+          ),
+        });
+        expect(
+          on(route, undated, { ...more, simulationDate: date }).status,
+        ).toBe('MET');
+      },
+    );
+
+    test('humanitarian settlement: a separate procedure before study does not count', () => {
+      const earlier = permit('asylum', '2015-01-01', '2018-12-31');
+      const rows = [
+        permit('study', '2019-01-01', '2020-12-31'),
+        permit('asylum', '2021-01-01', '2022-06-30'),
+        permit('humanitarian', '2022-07-01'),
+      ];
+      const more = { firstEntry: earlier.from, simulationDate: '2024-06-01' };
+      const without = on('R09', rows, more);
+      expect(without.status).toBe('NOT_MET');
+      expect(on('R09', [earlier, ...rows], more)).toEqual(without);
+      expect(
+        on('R09', [earlier, ...rows], { ...more, simulationDate: '2026-01-01' })
+          .status,
+      ).toBe('MET');
     });
 
     test('§ 26 Abs. 4: the last procedure before the permit, granted or not', () => {

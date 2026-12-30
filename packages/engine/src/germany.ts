@@ -651,7 +651,8 @@ function settlementRule(req: DeRequest): SettlementRule {
     case 'refugee': {
       const years = req.germanC1 ? v.refugeeC1Years : v.refugeeYears;
       return {
-        full: ['protection', 'asylum'],
+        // Only the preceding procedure marked in the claim timeline counts.
+        full: ['protection'],
         half: ['study', 'training'],
         hold: ['protection'],
         years: years.value,
