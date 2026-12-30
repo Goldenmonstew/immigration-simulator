@@ -3707,8 +3707,8 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 ## SRC-878 葡萄牙 · AIMA 过期居留许可的续期办理
 
 - 《Autorizações de Residência válidas até 15 de outubro de 2025》：没有日期，按正文"entrou em vigor ontem"是 DL 85-B/2025 施行次日。2025-06-30（含）以前到期的，由 Estrutura de Missão 办理，按到期先后发电子邮件通知；2025-07-01 起到期的，由 AIMA 办理，直接在 Portal das Renovações 申请。
-- 《Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025》（2025-09-26）：这一段到期、还没有收到通知的，在 services.aima.gov.pt/RAR/reqrenew 自己申请；2025-07-01 起到期的，在 portal-renovacoes.aima.gov.pt 申请。CPLP 居留许可另有程序（services.aima.gov.pt/CPLP），黄金签证和欧盟公民及家属的卡不走前一个入口。
-- 《Portal de Renovações: AIMA disponibiliza renovação de ARI》（2026-01-29，2026-02-02 更新）：2026-02-16 起，黄金签证和随其团聚的家属的续期申请与缴费只在续期平台（portal-renovacoes.aima.gov.pt）办理，没有截止日；办事处只留作采集生物识别信息。
+- 《Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025》（2025-09-26）：这一段到期、还没有收到通知的，在 services.aima.gov.pt/RAR/reqrenew 自己申请；2025-07-01 起到期的，在 portal-renovacoes.aima.gov.pt 申请。公告日期是参数 `endedPermitRenewalAnnounced`。CPLP 居留许可另有程序（services.aima.gov.pt/CPLP），黄金签证和欧盟公民及家属的卡不走前一个入口。
+- 《Portal de Renovações: AIMA disponibiliza renovação de ARI》（2026-01-29，2026-02-02 更新）：2026-02-16 起，黄金签证和随其团聚的家属的续期申请与缴费只在续期平台（portal-renovacoes.aima.gov.pt）办理（参数 `goldenVisaPortalFrom`），没有截止日；办事处只留作采集生物识别信息。
 - 三页都没有写会不会因为逾期不批（PD-149）。
 
 - `policy-sources/2026-12-30-pt-aima-renovacao-titulos-caducados.html` → <https://aima.gov.pt/pt/noticias/dskhf>（46,001 字节）

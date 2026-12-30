@@ -3241,8 +3241,8 @@ describe('E · ordinary temporary renewal', () => {
     const decides = '能不能续，以 AIMA 的决定为准。';
     const cplp =
       '葡语国家共同体（CPLP）居留许可另在 services.aima.gov.pt/CPLP 办理。';
-    const notice = `2020-02-22 至 2025-06-30 到期的居留许可，AIMA 说明：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。${cplp}`;
-    const portal = `2025-06-30 以后到期的居留许可，AIMA 说明在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）申请。${cplp}`;
+    const notice = `2020-02-22 至 2025-06-30 到期的居留许可，AIMA 后来在 2025-09-26 公告：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。${cplp}`;
+    const portal = `2025-06-30 以后到期的居留许可，AIMA 在 2025-09-26 公告：在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）申请。${cplp}`;
     for (const [to, window, where] of [
       ['2020-02-21', '2019-11-23 至 2020-01-22', ''],
       ['2020-02-22', '2019-11-24 至 2020-01-23', notice],
@@ -3257,7 +3257,12 @@ describe('E · ordinary temporary renewal', () => {
         cited: where ? 3 : 1,
       });
     expect(late('2025-06-30', { locale: 'en' }).text).toBe(
-      'The ordinary window for this card is 2025-04-01 to 2025-05-31. That has passed. The law fines a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA says to follow its renewal notice if you have received one, and otherwise to apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP. Whether it is renewed is for AIMA to decide.',
+      'The ordinary window for this card is 2025-04-01 to 2025-05-31. That has passed. The law allows a fine for a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA announced later, on 2025-09-26: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP. Whether it is renewed is for AIMA to decide.',
+    );
+
+    // Before the announcement, its date shows that it came later.
+    expect(late('2025-04-30', { simulationDate: '2025-05-01' }).text).toContain(
+      'AIMA 后来在 2025-09-26 公告：',
     );
 
     // Already filed: not where to apply.

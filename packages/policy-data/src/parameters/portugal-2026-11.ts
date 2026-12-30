@@ -300,6 +300,18 @@ export const portugal2026_11 = {
         },
       ],
     },
+    // From this date AIMA renews golden visas on its portal alone, those that
+    // had ended too (PD-149).
+    goldenVisaPortalFrom: {
+      value: '2026-02-16',
+      sources: [
+        {
+          srcId: 'SRC-878',
+          locator: 'Portal de Renovações: AIMA disponibiliza renovação de ARI',
+        },
+        { srcId: 'SRC-481', locator: 'FAQ 21' },
+      ],
+    },
   },
 } satisfies {
   asOf: string;
@@ -511,6 +523,23 @@ export const portugalFull2026_11 = {
       'SRC-546',
       'DL 85-B/2025 arts. 2(1)–(2), 3, p2',
     ),
+    // AIMA announced on this date where to renew ordinary permits that have
+    // ended, by the date on them (PD-149).
+    endedPermitRenewalAnnounced: {
+      value: '2025-09-26',
+      sources: [
+        {
+          srcId: 'SRC-878',
+          locator:
+            'Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025',
+        },
+        {
+          srcId: 'SRC-878',
+          locator:
+            'Autorizações de Residência válidas até 15 de outubro de 2025',
+        },
+      ],
+    },
     // Lei 61/2025: renewal procedures for family reunification started from
     // this date need the art. 101 integration conditions.
     familyRenewalIntegrationFrom: input(
