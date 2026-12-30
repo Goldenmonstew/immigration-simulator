@@ -3721,6 +3721,7 @@
 | 4755 | 英国两段签证之间空了 1 天到 12 个月的，问卷在后一段旁边提示一句：到期前就在英国境内递交续签或换签申请的，等决定期间原来的许可照样有效（Immigration Act 1971 s 3C），请把上一段的结束日改到这一段开始的前一天；到期以后才递交的，或离开英国后在境外申请入境签证的，照证件填。只提示，不改答案；本人和主申请人都有。原来问卷只说填获批的有效期，照证件填常会空出几天到几个月，年限从空档以后重新算：现行法律下空 1 天，例子里的最早日期就由 2027 年推到 2030 年。上限取 12 个月：官方指引举例的审理时间是 6 个月（SRC-057），有的更久；再长的多半是离开过英国。问卷原来没有检查重叠或空档，也没有别的文字与这一句重复或矛盾 | `apps/web/lib/questionnaire.ts`、`apps/web/app/uk/simulate/steps/episodes.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/questionnaire.test.ts`、`apps/web/test/share-backup.test.tsx`、`docs/contracts.md` |
 | 4760 | 英国签证空档的提示把条件写全（Codex 复审 4755）：后一段的申请要在原来的许可到期前、在英国境内递交，直到批准都没有撤回，人也没有离开英国，才把上一段的结束日改到后一段开始的前一天；其他情况照证件填（SRC-055 s 3C(1)–(3)）。原来只写"到期前就递交了续签或换签"，按时递交后又撤回、另外拿到许可的人照着改，最早日期会错提前三年多。中英文和契约都改 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/share-backup.test.tsx`、`docs/contracts.md` |
 | 4785 | 英国签证空档的提示补上“从到期到这一段开始一直在等决定”这个条件，代替原来的“直到批准都没有撤回”（SRC-055 s 3C(1)(c)、(2)(a)）。原来的许可到期前申请就已经批了、只是新许可晚些才开始的，中间没有延续，不该改日期；例如 5 月 30 日获批、旧许可 5 月 31 日到期、新许可 8 月 1 日开始。中英文和契约都改 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/share-backup.test.tsx`、`docs/contracts.md` |
+| 4789 | 英国签证空档的提示在“一直在等决定”后面加上“（包括及时申请的行政复核）”，英文 “(including a timely administrative review)”：申请被拒以后，可以申请行政复核的期间和复核没有结果的期间，原来的许可同样延续（SRC-055 s 3C(2)(d)）。契约同步 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/share-backup.test.tsx`、`docs/contracts.md` |
 
 ## 2026-12-30 任务 294（线上小修复，英国说明文字）
 
