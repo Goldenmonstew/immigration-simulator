@@ -649,6 +649,48 @@ describe('the reform column, by the permission held by then', () => {
     expect(arrived.rule('ES-EARNINGS-10Y')?.status).toBe('UNKNOWN');
   });
 
+  test('earnings too low so far stay so in the years left blank', () => {
+    const known = (from: number, until: number, earnings: number) =>
+      Array.from({ length: until - from }, (_, i) => ({
+        taxYear: `${from + i}-${from + i - 1999}`,
+        earnings,
+      }));
+    // Enough for five years, not for three; the last tax year is blank.
+    const until = { ...student, validTo: '2029-08-31' };
+    const own = {
+      timeline: paid([until, worker('2029-09-01', '2039-12-31')], {
+        incomeYears: known(2019, 2025, 60000),
+      }),
+    };
+    const theirs = {
+      timeline: paid([until, partner('2029-09-01', '2039-12-31')]),
+      principal: own.timeline,
+    };
+    for (const family of [own, theirs])
+      expect(reform(december, family)).toMatchObject({
+        earliestDate: '2034-09-01',
+        pathwayYears: 5,
+      });
+    const { rule } = reform(december, own);
+    expect(rule('ES-EARNINGS-3Y')?.status).toBe('FAIL');
+    expect(rule('ES-EARNINGS-5Y')?.status).toBe('UNKNOWN');
+    // Not the minimum, where the last one was only part of the first year here.
+    const arrived = reform(december, {
+      timeline: paid(
+        [
+          ep('STUDENT', '2025-10-01', '2027-08-31'),
+          worker('2027-09-01', '2039-12-31'),
+        ],
+        { incomeYears: [...known(2019, 2025, 0), ...known(2025, 2026, 5000)] },
+      ),
+    });
+    expect([arrived.earliestDate, arrived.pathwayYears]).toEqual([
+      '2037-09-01',
+      10,
+    ]);
+    expect(arrived.rule('ES-EARNINGS-10Y')?.status).toBe('UNKNOWN');
+  });
+
   test('says nothing of a renewal', () => {
     // Too little to earn by, and time before that is not settled (PD-022).
     const { earliestDate, summary, rule } = reform(december, {

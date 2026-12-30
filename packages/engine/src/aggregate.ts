@@ -5,14 +5,8 @@ import {
   routeNames,
 } from '@uk-immigration/policy-data';
 import type { CefrLevel, Route, RouteGroup } from '@uk-immigration/policy-data';
-import {
-  TAX_YEAR_START,
-  addDays,
-  addYears,
-  taxYearOf,
-  taxYearsBefore,
-} from './dates';
-import { incomeOf, withIncomeCarried } from './income';
+import { TAX_YEAR_START, addDays, addYears, taxYearOf } from './dates';
+import { lastIncome, withIncomeCarried } from './income';
 import {
   continuousRun,
   episodeOn,
@@ -512,6 +506,45 @@ interface EarnedPath extends Candidate {
 }
 
 /**
+ * Earnings too low on the day of `ctx` are not taken to rise because the years
+ * to come are blank: the last tax year was not filled in. The minimum can still
+ * be met where that one was only part of the first year here.
+ */
+function staysShort(
+  { timeline, simulationDate }: RuleContext,
+  today: RuleOutcome,
+  then: RuleOutcome,
+): boolean {
+  const last = lastIncome(timeline, simulationDate);
+  return (
+    today.status === 'FAIL' &&
+    then.status === 'UNKNOWN' &&
+    !then.pendingDetails &&
+    !(
+      ES_MINIMUM_RULES.includes(today.id) &&
+      !!last &&
+      isShortFirstYear(timeline, last)
+    )
+  );
+}
+
+/** `ruleList` for a later day than that of `ctx`, with earnings that stay so. */
+const knownSoFar = (ctx: RuleContext, ruleList: Rule[]): Rule[] =>
+  ruleList.map((rule) =>
+    ['ES-EARNINGS-3Y', 'ES-EARNINGS-5Y', 'ES-EARNINGS-10Y'].includes(
+      rule.meta.id,
+    )
+      ? {
+          ...rule,
+          evaluate: (later) => {
+            const [today, then] = [ctx, later].map((on) => runRule(rule, on));
+            return staysShort(ctx, today, then) ? today : then;
+          },
+        }
+      : rule,
+  );
+
+/**
  * `candidates` as assessments on their own days find them, with circumstances
  * unchanged (contracts §24): the day the years of each are complete, by the
  * permissions and trips recorded for later. Where something falls short on
@@ -532,8 +565,6 @@ function earnedPaths(
     day === simulationDate ? ctx : onLater(ctx, day);
   const completeFrom = (candidate: Candidate, day: IsoDate) =>
     firstDue(timeline, day, (then) => dueOn(on(then), candidate)?.due);
-  const last = incomeOf(timeline, taxYearsBefore(simulationDate, 1)[0]);
-  const arriving = !!last && isShortFirstYear(timeline, last);
   // A child can be an adult by then, with other requirements (p29).
   const adultBy = (day: IsoDate) =>
     isAdultOn(timeline, day) && !isAdultOn(timeline, simulationDate);
@@ -548,15 +579,7 @@ function earnedPaths(
         ruleList.find(({ meta }) => meta.id === rule.id)!,
         on(day),
       );
-      // Earnings too low so far are not taken to rise because the years to
-      // come are blank: the last tax year was not filled in. The minimum can
-      // still be met where that one was only part of the first year here.
-      return rule.status === 'FAIL' &&
-        then.status === 'UNKNOWN' &&
-        !then.pendingDetails &&
-        !(arriving && ES_MINIMUM_RULES.includes(rule.id))
-        ? rule
-        : then;
+      return staysShort(ctx, rule, then) ? rule : then;
     });
   const isOpen = (rules: RuleOutcome[]) =>
     rules.every((rule) => rule.status !== 'FAIL');
@@ -3427,7 +3450,7 @@ function earnedOnLater(
           ...result.byRuleSet,
           'earned-settlement-2026-11': earnedSettlement(
             { timeline, simulationDate: date, locale },
-            ruleList,
+            knownSoFar({ ...ctx, timeline: ctx.principal!.timeline }, ruleList),
           ),
         },
       },
@@ -3494,7 +3517,7 @@ function onLaterBasis(
       )
         return [];
       const assessed = earnedOnLater(ctx, ruleList, from);
-      const then = assessEarnedSettlement(assessed, ruleList);
+      const then = assessEarnedSettlement(assessed, knownSoFar(ctx, ruleList));
       // What leaves it without a day: no years to go by from the principal,
       // unless that is said for today already, or something on their own
       // permission to confirm first.
