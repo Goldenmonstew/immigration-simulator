@@ -1789,11 +1789,171 @@ describe('what a lapsed permanent title leaves of the time before', () => {
       expect(after('settlement', trips).travel.explanation).toContain(all);
   });
 
+  describe('for a settlement permit after EU long-term residence (PD-760)', () => {
+    const back = '2025-02-01';
+    const checks = {
+      R01: 'DE-C13',
+      R02: 'DE-C15-time',
+      R04: 'DE-C22-time',
+      R05: 'DE-C25-time',
+      R09: 'DE-C32-time',
+      R11: 'DE-C36-time',
+      R12: 'DE-C38-time',
+      R14: 'DE-C41-time',
+    };
+    // Outside Germany for more than six years, so it lapsed in any case.
+    const long = { departed: '2018-01-01', returned: back };
+    const on = (
+      route: keyof typeof checks,
+      kind: DePermitKind,
+      simulationDate: string,
+      { since = '2005-01-01', trip = long, ...more } = {} as {
+        since?: string;
+        trip?: typeof long;
+      } & Partial<DeFullRequest>,
+    ) => {
+      const [p] = evaluateGermanyFull({
+        simulationDate,
+        firstEntry: since,
+        birthDate: '2009-01-01',
+        permits: [
+          permit('skilled', since, '2015-12-31'),
+          permit('eu-long-term', '2016-01-01'),
+          permit(kind, back),
+        ],
+        trips: [trip],
+        contributionMonths: 60,
+        trainedInGermany: false,
+        mobility: {},
+        settlement: {
+          childPermitSince: back,
+          childForeignSchoolDays: 0,
+          qualifyingSpousePermitSince: back,
+          civilServicePermitSince: back,
+        },
+        routes: [route],
+        ...more,
+      }).columns[0].pathways;
+      const check = p.checks.find(({ id }) => id === checks[route])!;
+      return { ...check, date: p.earliestDate ?? p.timeEarliestDate };
+    };
+
+    // Thirteen years before it less the seven abroad: four years, if at all.
+    test.each([
+      ['R01', 'skilled', '2026-02-02', '2030-02-01', 5],
+      ['R02', 'skilled', back, '2028-02-01', 3],
+      ['R04', 'german-family', back, '2028-02-01', 3],
+      ['R05', 'protection', '2026-02-02', '2030-02-01', 5],
+    ] as const)('%s: both dates', (route, kind, day, certain, years) => {
+      const open = on(route, kind, day);
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        pendingDetails: expect.arrayContaining(['PD-760']),
+      });
+      expect(open.explanation).toContain(
+        `你以前的欧盟长期居留已因 2018-01-01 至 2025-02-01 的出境失效。此前持许可的时间能不能像定居许可那样计入（最多 4 年），没有定论（§ 9a Abs. 1 Satz 3，PD-760）：计入以后模拟日已满 ${years} 年；不计入的，最早 ${certain}。`,
+      );
+      expect(JSON.stringify(open.sources)).toContain('Nr. 9a.1.2 (p71)');
+      if (day !== back)
+        expect(on(route, kind, '2025-11-01')).toMatchObject({
+          status: 'NOT_MET',
+          date: certain,
+          explanation: expect.stringContaining(`计入以后最早 ${day} 满`),
+        });
+      expect(on(route, kind, certain)).toMatchObject({
+        status: 'MET',
+        explanation: expect.not.stringContaining('PD-760'),
+      });
+    });
+
+    test.each([
+      ['R09', 'humanitarian', '2026-02-01', '2026-02-02', '2030-02-01'],
+      ['R11', 'german-family', undefined, '2027-01-01', '2030-02-01'],
+      ['R12', 'skilled', undefined, back, '2028-02-01'],
+      ['R14', 'other', undefined, back, '2028-02-01'],
+    ] as const)(
+      '%s, from the start of a permit',
+      (route, kind, eve, day, certain) => {
+        expect(on(route, kind, day)).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-760'],
+          explanation:
+            '你在 2018-01-01 离境时持欧盟长期居留。此前持许可的时间能不能像定居许可那样计入（最多 4 年），没有定论（§ 9a Abs. 1 Satz 3，PD-760）：计入的已经满足，不计入的还没有。',
+        });
+        expect(on(route, kind, day, { locale: 'en' }).explanation).toMatch(
+          /\(§ 9a Abs\. 1 Satz 3, PD-760\): if it does, this is met now; if not, it is not yet\.$/,
+        );
+        if (eve)
+          expect(on(route, kind, eve)).toMatchObject({
+            status: 'NOT_MET',
+            explanation: expect.stringContaining('所以可能更早满足。'),
+          });
+        expect(on(route, kind, certain)).toMatchObject({
+          status: 'MET',
+          explanation: expect.not.stringContaining('PD-760'),
+        });
+      },
+    );
+
+    test('nothing is left where the trip was longer than the time before', () => {
+      const short = on('R01', 'skilled', '2025-11-01', { since: '2015-12-01' });
+      expect(short.date).toBe('2030-02-01');
+      expect(short.explanation).not.toContain('PD-760');
+    });
+
+    test('after 13 months it may not have lapsed', () => {
+      const trip = { departed: '2024-01-01', returned: back };
+      const open = on('R02', 'skilled', back, { trip });
+      expect(open.status).toBe('UNKNOWN');
+      expect(open.explanation).toContain(
+        '你以前的欧盟长期居留可能已因 2024-01-01 至 2025-02-01 的出境失效。',
+      );
+    });
+  });
+
+  test('a settlement permit that may have lapsed: certain either way', () => {
+    // Whether a later return was approved is not answered. If it was, the
+    // permit is still valid; if not, what it leaves is enough.
+    const settlement = permit('settlement', '2016-01-01');
+    const now = permit('skilled', '2025-02-01');
+    const more = {
+      simulationDate: '2025-02-01',
+      settlement: { qualifyingSpousePermitSince: '2025-02-01' },
+      routes: ['R02', 'R12'] as DeFullRequest['routes'],
+    };
+    const [skilled, spouse] = evaluateGermanyFull({
+      ...more,
+      firstEntry: settlement.from,
+      permits: [settlement, now],
+      trips: [lapsed],
+      contributionMonths: 60,
+      trainedInGermany: false,
+      mobility: {
+        titles: [
+          document(settlement, [
+            answered(lapsed, { approvedReturnBy: undefined }),
+          ]),
+          document(now, []),
+        ],
+      },
+    }).columns[0].pathways.map((p) =>
+      p.checks.find((c) => /^DE-C(15|38)-time$/.test(c.id))!,
+    );
+    expect(skilled.status).toBe('MET');
+    expect(spouse.status).toBe('MET');
+    expect(spouse.explanation).toMatch(
+      /^以前的定居许可如果已因离境失效，此前持许可的时间扣除那次离境后计入 1460 天/,
+    );
+  });
+
   test('EU residence: named with its condition', () => {
     const long = { departed: '2018-01-01', returned: '2025-02-01' };
     const { explanation, sources } = after('eu-long-term', [long]).travel;
     expect(explanation).toContain(
       '再申请欧盟长期居留时，此前在德国持许可居住的时间最多可计 4 年，条件是许可只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（§ 9b Abs. 1 Satz 1 Nr. 2）。',
+    );
+    expect(explanation).toContain(
+      '再申请定居许可时，此前持许可的时间能不能像定居许可那样计入（最多 4 年），没有定论（§ 9a Abs. 1 Satz 3，PD-760）。',
     );
     expect(explanation).not.toContain(all);
     expect(JSON.stringify(sources)).toContain('§ 9b Abs. 1 Satz 1 Nr. 2');

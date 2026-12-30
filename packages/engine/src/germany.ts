@@ -182,7 +182,14 @@ export interface DeResult extends PilotResult<DePathwayId> {
    * What a settlement permit that lapsed abroad leaves for another one (§ 9
    * Abs. 4 Nr. 1): the days that count, and the day of leaving that ended it.
    */
-  priorSettlement?: { departed: IsoDate; days: number };
+  priorSettlement?: {
+    departed: IsoDate;
+    days: number;
+    /** It was EU long-term residence: whether that counts is open (PD-760). */
+    open: boolean;
+    /** The trip did end it; otherwise it may have. */
+    certain: boolean;
+  };
 }
 
 const v = de.values;
@@ -420,6 +427,12 @@ interface SettlementRule {
   what: [string, string];
   sources: SourceRef[];
 }
+
+/** EU long-term residence is on a par with a settlement permit (PD-760). */
+export const equalTitles: SourceRef[] = [
+  aufenthG('§ 9a Abs. 1 Satz 3', '9a'),
+  { srcId: 'SRC-108', locator: 'Nr. 9a.1.2 (p71)' },
+];
 
 function settlementRule(req: DeRequest): SettlementRule {
   switch (req.settlementRoute) {
@@ -1469,40 +1482,44 @@ export function evaluateGermanyTimeline(
       route === 'general'
         ? settleWeight
         : weightOf(settlementRule({ ...req, settlementRoute: 'general' }));
-    const lapsedSettlements = (every: Count) => {
+    // Whether EU long-term residence that lapsed counts the same is `open`
+    // (§ 9a Abs. 1 Satz 3, PD-760).
+    const creditsOf = (every: Count, lapsed: boolean) => {
       let abroad = 0;
-      return order.flatMap((n) => {
-        const e = exits[n];
-        if (!e?.lapses || e.kind !== 'settlement') return [];
-        const { departed, returned } = e.trip;
-        abroad += 2 * (daysBetween(departed, returned) - 1);
-        const credit = Math.min(
-          2 * v.priorSettlementCreditYears.value * v.daysPerYear.value,
-          every.sums[days.index(departed) + 1] - abroad,
-        );
-        let back = days.index(returned);
-        while (back < days.count && every.run[back] !== back) back++;
-        return credit > 0 ? [{ departed, credit, back }] : [];
-      });
-    };
-    const bonusOf = (c: Count, every: Count) => {
-      const bonus = new Map<number, number>();
-      for (const { departed, credit, back } of lapsedSettlements(every))
-        // Until another title is lost, however often the kind of permit
-        // changes in between. The asylum procedure may come first.
-        for (let i = back; every.run[i] === back; i++)
-          if (c.run[i] > days.index(departed)) bonus.set(c.run[i], credit);
-      return bonus;
+      return permanentLost
+        .filter((e) => lapsed || e.lapses)
+        .map((e) => {
+          const { departed, returned } = e.trip;
+          abroad += 2 * (daysBetween(departed, returned) - 1);
+          return {
+            departed,
+            open: e.kind !== 'settlement',
+            certain: e.lapses,
+            back: runsAgain(every, e),
+            credit: Math.max(
+              0,
+              Math.min(
+                2 * v.priorSettlementCreditYears.value * v.daysPerYear.value,
+                every.sums[days.index(departed) + 1] - abroad,
+              ),
+            ),
+          };
+        });
     };
     const anyPermit =
       route === 'general' ? c : count(anyWeight, settleAbroad, true);
-    const last = lapsedSettlements(anyPermit).find(
-      ({ back }) => back === anyPermit.run[simIndex],
-    );
-    priorSettlement = last && {
-      departed: last.departed,
-      days: Math.floor(last.credit / 2),
-    };
+    const prior = creditsOf(anyPermit, true)
+      .filter(({ back }) => back === anyPermit.run[simIndex])
+      .at(-1);
+    priorSettlement =
+      prior && prior.credit > 1
+        ? {
+            departed: prior.departed,
+            days: Math.floor(prior.credit / 2),
+            open: prior.open,
+            certain: prior.certain,
+          }
+        : undefined;
     // § 16b Abs. 4 Satz 2: no § 9 while studying. § 16a Abs. 1 Satz 3: none
     // in in-company training either, unless you held a § 18a or § 18b permit
     // before it; school-based training (Abs. 2) and some temporary permits
@@ -1527,29 +1544,46 @@ export function evaluateGermanyTimeline(
       );
       return held && (prior || allow.has('permit'));
     };
-    const timeWith = (c: Count, every: Count) => {
-      const bonus = bonusOf(c, every);
+    const timeWith = (c: Count, every: Count, lapsed: boolean) => {
+      const credits = new Map<number, ReturnType<typeof creditsOf>[number]>();
+      // Until another title is lost, however often the kind of permit changes
+      // in between. The asylum procedure may come first.
+      for (const one of creditsOf(every, lapsed))
+        for (let i = one.back; every.run[i] === one.back; i++)
+          if (c.run[i] > days.index(one.departed)) credits.set(c.run[i], one);
       return (d: IsoDate, allow: Allow): boolean => {
         const k = days.index(d);
         if (k < 1 || c.run[k] < 0 || !holdsOK(k, allow)) return false;
         // On a Blue Card only holding it is timed; the months come from the
         // employment you entered.
         if (route === 'blue-card') return true;
-        // On its first day a stretch has only the bonus, which can be enough
+        // On its first day a stretch has only the credit, which can be enough
         // (AVwV 9.4.1.3).
         const r = c.run[k - 1] < 0 ? k : c.run[k - 1];
-        const have = c.sums[k] - c.sums[r] + (bonus.get(r) ?? 0);
+        const { credit = 0, open = false } = credits.get(r) ?? {};
+        const have =
+          c.sums[k] - c.sums[r] + (open && !allow.has('credit') ? 0 : credit);
         return have >= 2 * daysBetween(addYears(d, -rule.years), d);
       };
     };
-    const sureTime = timeWith(c, anyPermit);
+    const sureTime = timeWith(c, anyPermit, true);
     const lenientTime =
       notLapsed === c
         ? sureTime
-        : timeWith(notLapsed, count(anyWeight, settleAbroad));
+        : timeWith(notLapsed, count(anyWeight, settleAbroad), false);
+    // What a permanent title that lapsed leaves can be more than going on
+    // with one that did not.
     const timeOK = (d: IsoDate, allow: Allow) =>
-      (allow.has('lapse') ? lenientTime : sureTime)(d, allow);
-    const conds: Cond[] = ['lapse', 'pending', 'permit'];
+      sureTime(d, allow) || (allow.has('lapse') && lenientTime(d, allow));
+    const euLost =
+      route !== 'blue-card' &&
+      permanentLost.some((e) => e.kind === 'eu-long-term');
+    const conds: Cond[] = [
+      'lapse',
+      'pending',
+      'permit',
+      ...(euLost ? (['credit'] as const) : []),
+    ];
     const all: Allow = new Set(conds);
     const time = (d: IsoDate): Verdict =>
       timeOK(d, NONE) ? 'yes' : timeOK(d, all) ? 'maybe' : 'no';
@@ -1586,6 +1620,10 @@ export function evaluateGermanyTimeline(
     const earliest = missing ? undefined : firstDate((d) => meets(d, NONE));
     const possible = missing ? undefined : firstDate((d) => meets(d, all));
     const phrase: Partial<Record<Cond, [string, string]>> = {
+      credit: [
+        `以前的欧盟长期居留也像定居许可那样折算（此前持许可的时间最多计 ${v.priorSettlementCreditYears.value} 年；§ 9a Abs. 1 Satz 3，没有定论，PD-760）`,
+        `the EU long-term residence you held before counts like a settlement permit (up to ${v.priorSettlementCreditYears.value} years of the time you held permits before; § 9a Abs. 1 Satz 3, not settled, PD-760)`,
+      ],
       lapse: lapsePhrase,
       pending: pendingPhrase,
       permit: [
@@ -1616,6 +1654,24 @@ export function evaluateGermanyTimeline(
             `your months of pension contributions (${need} needed)`,
           );
     const now = time(sim);
+    const whyTime =
+      timeEarliest && time(timeEarliest) === 'maybe'
+        ? needed(conds, timeOK, timeEarliest)
+        : undefined;
+    const lost = timeEarliest ? lostBefore(timeEarliest) : undefined;
+    const creditText =
+      lost && whyTime && [...whyTime.all, ...whyTime.any].includes('credit')
+        ? L(
+            `你以前的欧盟长期居留${lost.lapses ? '' : '可能'}已因 ${tripText(lost)} 的出境失效。此前持许可的时间能不能像定居许可那样计入（最多 ${v.priorSettlementCreditYears.value} 年），没有定论（§ 9a Abs. 1 Satz 3，PD-760）：`,
+            `Your earlier EU long-term residence ${lost.lapses ? '' : 'may have '}lapsed on the trip ${tripText(lost)}. Whether the time you held permits before counts as it does for a settlement permit, for up to ${v.priorSettlementCreditYears.value} years, is not settled (§ 9a Abs. 1 Satz 3, PD-760): `,
+          ) +
+          eitherWay(
+            whyTime,
+            rule.years,
+            timeEarliest!,
+            firstDate((d) => time(d) === 'yes'),
+          )
+        : '';
     const notChecked: Record<DeSettlementRoute, string> = {
       general: L(
         '生计、德语 B1、法律与社会知识（入籍课程）、住房、公共安全、就业许可（§ 9 Abs. 2 Satz 1 Nr. 2、4–9）；育儿或居家护理的中断折算缴费月、夫妻一方满足缴费（Nr. 3、§ 9 Abs. 3）',
@@ -1639,17 +1695,20 @@ export function evaluateGermanyTimeline(
       ),
     };
     const checks: PilotCheck[] = [
-      explained({
-        text:
-          route === 'blue-card'
-            ? L(rule.what[0], rule.what[1])
-            : L(
-                `${rule.what[0]}，当天仍持有可申请的许可`,
-                `${rule.what[1]}, still holding a permit you can apply on`,
-              ),
-        met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
-        sources: rule.sources,
-      }),
+      explained(
+        {
+          text:
+            route === 'blue-card'
+              ? L(rule.what[0], rule.what[1])
+              : L(
+                  `${rule.what[0]}，当天仍持有可申请的许可`,
+                  `${rule.what[1]}, still holding a permit you can apply on`,
+                ),
+          met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
+          sources: [...rule.sources, ...(creditText ? equalTitles : [])],
+        },
+        creditText,
+      ),
     ];
     if (need !== undefined)
       checks.push({
@@ -1871,6 +1930,7 @@ export function evaluateGermanyTimeline(
             ? ['PD-121', 'PD-122']
             : ['PD-122']),
           ...(route === 'blue-card' ? ['PD-123'] : []),
+          ...(creditText ? ['PD-760'] : []),
           'PD-124',
           ...(route === 'refugee' ? ['PD-126'] : []),
           ...openDetails,
@@ -2546,7 +2606,13 @@ export function evaluateGermanyTimeline(
       ? L(
           `你以前的居住中断过，国籍机关可以酌情把它计入，合计最多 ${cap} 年${route === 'spouse' ? '，只计婚后的' : ''}（PD-128）：`,
           `Your earlier residence was interrupted, and the nationality authority may count it at its discretion, up to ${cap} years in all${route === 'spouse' ? ' and only while married' : ''} (PD-128): `,
-        ) + eitherWay(why!, years, possible!, earliest)
+        ) +
+        eitherWay(why!, years, possible!, earliest) +
+        // Which permit the residence was taken up again on was not asked.
+        L(
+          '按 § 37 AufenthG（返回权）重新取得居留的，必须计入，不由国籍机关酌情（Nr. 12b.2.1）。',
+          ' If you took up residence again under § 37 AufenthG (right of return), it must be counted, without discretion (Nr. 12b.2.1).',
+        )
       : '';
     pathways.push({
       id: 'DE-NATURALISATION',
@@ -2764,10 +2830,10 @@ export function evaluateGermanyTimeline(
           : last?.kind === 'eu-long-term'
             ? [
                 L(
-                  '回德须重新取得许可。定居许可从下一张许可起重新计算。',
-                  'you need a new title to come back. For a settlement permit the years start again with the next permit.',
+                  `回德须重新取得许可。${last.trip.departed} 离境时持的是欧盟长期居留：再申请定居许可时，此前持许可的时间能不能像定居许可那样计入（最多 ${credit.value} 年），没有定论（§ 9a Abs. 1 Satz 3，PD-760）。`,
+                  `you need a new title to come back. You held EU long-term residence when you left on ${last.trip.departed}: whether the time you held permits before counts towards a settlement permit as it does after one, for up to ${credit.value} years, is not settled (§ 9a Abs. 1 Satz 3, PD-760).`,
                 ) + euRemains,
-                euCredit.sources,
+                [...equalTitles, ...euCredit.sources],
               ]
             : [
                 L(

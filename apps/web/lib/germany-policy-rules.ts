@@ -133,7 +133,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.priorSettlementCreditYears.sources,
       ref('SRC-107', 'Nr. 20a.5.7, 20a.6.1–20a.6.2 (p200–p201)'),
     ],
-    ['PD-120', 'PD-122'],
+    ['PD-120', 'PD-122', 'PD-760'],
   ),
   rule(
     'DE-C15',
@@ -150,7 +150,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.skilledTrainedYears.sources,
       ...time.priorSettlementCreditYears.sources,
     ],
-    ['PD-122', 'PD-346'],
+    ['PD-122', 'PD-346', 'PD-760'],
   ),
   rule(
     'DE-C16',
@@ -235,7 +235,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.germanFamilyYears.sources,
       ...time.priorSettlementCreditYears.sources,
     ],
-    ['PD-120', 'PD-352'],
+    ['PD-120', 'PD-352', 'PD-760'],
   ),
   rule(
     'DE-C24-title',
@@ -271,7 +271,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.priorSettlementCreditYears.sources,
       aufenthG('§ 26 Abs. 3 Satz 6; § 104 Abs. 5'),
     ],
-    ['PD-126', 'PD-351'],
+    ['PD-126', 'PD-351', 'PD-760'],
   ),
   rule(
     'DE-C26',
@@ -293,7 +293,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.priorSettlementCreditYears.sources,
       aufenthG('§ 26 Abs. 3 Satz 6; § 104 Abs. 5'),
     ],
-    ['PD-126', 'PD-351'],
+    ['PD-126', 'PD-351', 'PD-760'],
   ),
   rule(
     'DE-C27',
@@ -352,7 +352,7 @@ export const germanyRules: RuleMeta[] = [
       aufenthG('§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1'),
       ...time.priorSettlementCreditYears.sources,
     ],
-    ['PD-126'],
+    ['PD-126', 'PD-760'],
   ),
   rule(
     'DE-C32-discretion',
@@ -389,7 +389,7 @@ export const germanyRules: RuleMeta[] = [
       ...full.childSettlement.sources,
       ...time.priorSettlementCreditYears.sources,
     ],
-    ['PD-355'],
+    ['PD-355', 'PD-760'],
   ),
   rule(
     'DE-C36-language',
@@ -415,7 +415,7 @@ export const germanyRules: RuleMeta[] = [
   rule(
     'DE-C38-time',
     [...full.skilledSpouse.sources, ...time.priorSettlementCreditYears.sources],
-    ['PD-355'],
+    ['PD-355', 'PD-760'],
   ),
   rule(
     'DE-C38-work',
@@ -440,7 +440,7 @@ export const germanyRules: RuleMeta[] = [
       ...full.civilServiceYears.sources,
       ...time.priorSettlementCreditYears.sources,
     ],
-    ['PD-356'],
+    ['PD-356', 'PD-760'],
   ),
   rule(
     'DE-C42-family',

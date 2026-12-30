@@ -5,7 +5,7 @@ import {
 } from '@uk-immigration/policy-data/germany';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
-import type { DeResult } from './germany';
+import { equalTitles, type DeResult } from './germany';
 import type { DeFullRequest } from './germany-full';
 import {
   all,
@@ -17,6 +17,7 @@ import {
 import { afterYears, monthSpan } from './pilot';
 import type { IsoDate } from './types';
 
+type Answer = boolean | undefined;
 type Decision = 'accepted' | 'refused' | 'pending';
 type FamilyBasis = 'spouse' | 'child' | 'parent' | 'other-recognised' | 'none';
 type ProtectionTitle =
@@ -637,15 +638,39 @@ export function settlementChecks(
   const prior = ['R09', 'R11', 'R12', 'R14'].includes(route)
     ? priorSettlement()
     : undefined;
+  // After EU long-term residence it is open whether that time counts (PD-760).
+  let decides = false;
+  const withPrior = (met: (prior?: PriorSettlement) => Answer): Answer => {
+    const counted = met(prior);
+    const without = prior?.open ? met() : counted;
+    decides = without === false && counted === true;
+    return decides ? undefined : without;
+  };
   /** Says so on the time check just added, if that time counted. */
   const saysPrior = (since?: IsoDate) => {
     if (!prior || !since || since <= prior.departed) return;
     const time = checks.at(-1)!;
+    if (prior.open) {
+      if (time.status === 'MET') return;
+      const said =
+        req.locale === 'en'
+          ? `You held EU long-term residence when you left on ${prior.departed}. Whether the time you held permits before counts as it does for a settlement permit, for up to ${old.priorSettlementCreditYears.value} years, is not settled (§ 9a Abs. 1 Satz 3, PD-760)${decides ? ': if it does, this is met now; if not, it is not yet.' : ', so this may be met earlier.'}`
+          : `你在 ${prior.departed} 离境时持欧盟长期居留。此前持许可的时间能不能像定居许可那样计入（最多 ${old.priorSettlementCreditYears.value} 年），没有定论（§ 9a Abs. 1 Satz 3，PD-760）${decides ? '：计入的已经满足，不计入的还没有。' : '，所以可能更早满足。'}`;
+      time.sources.push(
+        ...old.priorSettlementCreditYears.sources,
+        ...equalTitles,
+      );
+      time.explanation = decides
+        ? said
+        : said + (req.locale === 'en' ? ' ' : '') + time.explanation;
+      if (decides) time.pendingDetails = ['PD-760'];
+      return;
+    }
     time.sources.push(...old.priorSettlementCreditYears.sources);
     time.explanation =
       (req.locale === 'en'
-        ? `Your earlier settlement permit lapsed abroad: the time you held permits before, less that trip, counts for ${prior.days} days (§ 9 Abs. 4 Nr. 1). `
-        : `以前的定居许可因离境失效，此前持许可的时间扣除那次离境后计入 ${prior.days} 天（§ 9 Abs. 4 Nr. 1）。`) +
+        ? `${prior.certain ? 'Your earlier settlement permit lapsed abroad:' : 'If your earlier settlement permit lapsed abroad,'} the time you held permits before, less that trip, counts for ${prior.days} days (§ 9 Abs. 4 Nr. 1). `
+        : `以前的定居许可${prior.certain ? '' : '如果已'}因离境失效，此前持许可的时间扣除那次离境后计入 ${prior.days} 天（§ 9 Abs. 4 Nr. 1）。`) +
       time.explanation;
   };
   switch (route) {
@@ -911,7 +936,7 @@ export function settlementChecks(
         'C32-time',
         '持证年限达到要求，计入符合条件的先前庇护程序',
         'Required permit period including the qualifying preceding asylum procedure',
-        humanitarianTime(req, prior),
+        withPrior((x) => humanitarianTime(req, x)),
         '§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1',
         'PD-126',
       );
@@ -1025,7 +1050,7 @@ export function settlementChecks(
         'C36-time',
         '在法律规定的生日或成年决定日达到可计持证年限',
         'Credited permit period on the statutory birthday or the decision date for an adult',
-        childPermissionTime(req, prior),
+        withPrior((x) => childPermissionTime(req, x)),
         '§ 35 Abs. 1 Sätze 1–2, Abs. 2',
         'PD-355',
         src(418, 'Voraussetzungen'),
@@ -1117,11 +1142,13 @@ export function settlementChecks(
         'C38-time',
         '申请人本人已持居留许可达到规定期间',
         'Required period holding a residence permit in the applicant’s own right',
-        atLeastYears(
-          a.qualifyingSpousePermitSince,
-          req.simulationDate,
-          v.skilledSpouse.value.permitYears,
-          prior,
+        withPrior((x) =>
+          atLeastYears(
+            a.qualifyingSpousePermitSince,
+            req.simulationDate,
+            v.skilledSpouse.value.permitYears,
+            x,
+          ),
         ),
         '§ 9 Abs. 3a Satz 1 Nr. 2',
         'PD-355',
@@ -1180,11 +1207,13 @@ export function settlementChecks(
         'C41-time',
         '正式公务员任用及相应许可达到规定期间',
         'Required period of formal service under the corresponding permit',
-        atLeastYears(
-          a.civilServicePermitSince,
-          req.simulationDate,
-          v.civilServiceYears.value,
-          prior,
+        withPrior((x) =>
+          atLeastYears(
+            a.civilServicePermitSince,
+            req.simulationDate,
+            v.civilServiceYears.value,
+            x,
+          ),
         ),
         '§ 19c Abs. 4 Satz 3',
         'PD-356',
