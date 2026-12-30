@@ -1730,8 +1730,9 @@ describe('the stay for the asylum procedure is no residence title (PD-759)', () 
     for (const check of on([trip])) {
       expect(check).toMatchObject({
         status: 'UNKNOWN',
-        pendingDetails: expect.arrayContaining(['PD-759']),
+        pendingDetails: ['PD-353', 'PD-759'],
       });
+      expect(check.explanation.match(/不是居留许可/g)).toHaveLength(1);
       expect(check.explanation).toMatch(
         /^不能确定 2025-03-01 开始的离境有没有使你在庇护程序中的居留终止（PD-759）。/,
       );

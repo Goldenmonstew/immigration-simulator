@@ -212,7 +212,10 @@ export const germany2026_11 = {
       sources: [
         stAG('§ 12b Abs. 2 Satz 1', '12b'),
         { srcId: 'SRC-106', locator: 'Nr. 9.1 Rdn. 5 (p42)' },
-        { srcId: 'SRC-106', locator: 'Nr. 12b.2.1 Rdn. 24 (p98)' },
+        {
+          srcId: 'SRC-106',
+          locator: 'Nr. 12b.2.1–12b.2.2 Rdn. 24–25 (p98–p99)',
+        },
       ],
     },
     // StARModG in force: 5 years instead of 8 from this date.

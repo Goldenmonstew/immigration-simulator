@@ -1439,6 +1439,13 @@ describe('Einbürgerung (StAG §§ 9, 10, 12b)', () => {
       const sure = after('2028-09-01');
       expect(sure.status).toBe('MET');
       expect(sure.checks[0].text).not.toContain('PD-128');
+      // The limit is cited where it is named.
+      const cited = [open, sure].map(({ checks }) =>
+        checks[0].sources.some(({ locator }) =>
+          /^Nr\. 12b\.2\.1/.test(locator),
+        ),
+      );
+      expect(cited).toEqual([true, false]);
     });
 
     test('three years in all; for spouses two, and only while married', () => {

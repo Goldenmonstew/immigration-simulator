@@ -2506,6 +2506,7 @@ export function evaluateGermanyTimeline(
                   ]
                 : []),
               { srcId: 'SRC-106', locator: 'Nr. 12b.1.5 Rdn. 23 (p98)' },
+              ...(creditText ? v.priorResidenceCreditYears.sources : []),
               { srcId: 'SRC-105', locator: 'BT-Drs. 20/9044 (p40)' },
               ...(asylum
                 ? [

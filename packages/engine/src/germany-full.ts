@@ -427,7 +427,8 @@ function currentTitleCheck(
     kind === 'asylum'
       ? asylumStay
       : [src(100, '§§ 51 Abs. 1–4, 7, 9–10, 81 Abs. 4')],
-    'PD-124 PD-353' + openDetail(document, reviews),
+    (kind === 'asylum' ? 'PD-353' : 'PD-124 PD-353') +
+      openDetail(document, reviews),
     tripReason(document, req.simulationDate, reviews) ??
       (document && !document.from
         ? [

@@ -578,6 +578,7 @@ export const germanyRules: RuleMeta[] = [
     [
       ...time.naturalisationYears.sources,
       ...time.spouseMarriageYears.sources,
+      ...time.priorResidenceCreditYears.sources,
       ref('SRC-103', 'AsylG § 55 Abs. 3'),
       ref('SRC-105', 'BT-Drs. 20/9044 (p39)'),
     ],

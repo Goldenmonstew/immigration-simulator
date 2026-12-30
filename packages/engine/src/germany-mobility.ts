@@ -1623,15 +1623,6 @@ function titleChecks(
           : '§ 51 Abs. 1, 1a, 3–4, 7, 10; § 81 Abs. 4';
     const why = tripReason(t, req.simulationDate, reviews);
     const asylum = t.kind === 'asylum';
-    const basis = asylum
-      ? [
-          '庇护程序中的居留（Aufenthaltsgestattung）不是居留许可，不适用 § 51；按有没有其他终止事由、期间有没有离境判断。',
-          'The stay for the asylum procedure (Aufenthaltsgestattung) is no residence title, so § 51 does not apply; it is assessed by any other event that ended it and by trips abroad.',
-        ]
-      : [
-          '按这份文书的独立失效原因、出境性质、法定或获准返回期限和例外判断。',
-          'Assessed against this document’s termination events, purpose of absence, return deadline and exceptions.',
-        ];
     return check(
       req.locale,
       id,
@@ -1642,7 +1633,17 @@ function titleChecks(
         ? asylumStay
         : [src(100, loc), src(108, 'Nr. 51.1.6.6–7, pp236–237')],
       (asylum ? 'PD-353' : 'PD-124 / PD-353') + openDetail(t, reviews),
-      [(why ? why[0] : '') + basis[0], (why ? why[1] + ' ' : '') + basis[1]],
+      asylum
+        ? (why ?? [
+            '庇护程序中的居留（Aufenthaltsgestattung）不是居留许可，不适用 § 51；按有没有其他终止事由、期间有没有离境判断。',
+            'The stay for the asylum procedure (Aufenthaltsgestattung) is no residence title, so § 51 does not apply; it is assessed by any other event that ended it and by trips abroad.',
+          ])
+        : [
+            (why ? why[0] : '') +
+              '按这份文书的独立失效原因、出境性质、法定或获准返回期限和例外判断。',
+            (why ? why[1] + ' ' : '') +
+              'Assessed against this document’s termination events, purpose of absence, return deadline and exceptions.',
+          ],
     );
   });
 }
