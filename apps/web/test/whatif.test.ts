@@ -2,10 +2,15 @@ import { expect, test } from 'vitest';
 import type { RuleOutcome, SettlementAssessment } from '@uk-immigration/engine';
 import { earnedSettlement2026_11 } from '@uk-immigration/policy-data';
 import {
+  activeUkAnswers,
   createDraft,
   draftReducer,
+  runSimulation,
+  taxYearsBefore,
   visibleIncomeYears,
+  type Draft,
 } from '../lib/questionnaire';
+import { decodeDraft, encodeDraft } from './uk-scenarios';
 import {
   applyWhatIf,
   diffAssessment,
@@ -106,6 +111,75 @@ test('date changes synchronize tax years before applying income and retain older
   });
   expect(visibleIncomeYears(blank)[0]).toEqual({ taxYear: '2028-29' });
   expect(visibleIncomeYears(dateOnly)[3]).toEqual(visibleIncomeYears(draft)[0]);
+});
+
+test('the refugee work route counts every year since it began, so those filled in stay when the date moves on', () => {
+  const on = (route: 'PROTECTION_WORK_AND_STUDY' | 'SKILLED_WORKER'): Draft => {
+    const draft = draftReducer(createDraft(), {
+      type: 'date',
+      date: '2026-12-30',
+    });
+    return {
+      ...draft,
+      completed: true,
+      screening: { criminality: 'no', breach: 'no', debt: 'no' },
+      timeline: {
+        ...draft.timeline,
+        dateOfBirth: '1988-04-02',
+        nationality: 'SYR',
+        english: { cefrLevel: 'B2' },
+        lifeInTheUk: { passed: true },
+        asylumSupportRepayment: 'NOT_REQUIRED',
+        episodes: [
+          {
+            route,
+            role: 'MAIN',
+            validFrom: '2019-01-10',
+            validTo: '2030-01-09',
+            sustainedActivity: 'WORK',
+          },
+        ],
+        // Only the first three of the seven years asked for are enough.
+        incomeYears: visibleIncomeYears(draft).map(({ taxYear }, i) => ({
+          taxYear,
+          earnings: i < 4 ? 4000 : 30000,
+        })),
+      },
+    };
+  };
+  const date = '2029-01-10';
+  const moved = (draft: Draft) =>
+    applyWhatIf(draft, { ...initialWhatIf(draft), simulationDate: date });
+  const years = (draft: Draft) =>
+    visibleIncomeYears(draft).map(({ taxYear }) => taxYear);
+  const reform = (draft: Draft) =>
+    runSimulation(activeUkAnswers(draft), 'en').byRuleSet[
+      earnedSettlement2026_11.ruleSetId
+    ]!;
+  const refugee = on('PROTECTION_WORK_AND_STUDY');
+  const later = moved(refugee);
+  expect(years(later)).toEqual([...taxYearsBefore(date), '2020-21', '2019-20']);
+  // The date the result page gives is met on that date, and in its link.
+  expect(reform(refugee).earliestDate).toBe(date);
+  expect(reform(later)).toMatchObject({
+    outcome: 'LIKELY_ELIGIBLE',
+    earliestDate: date,
+  });
+  const linked = decodeDraft(encodeDraft({ ...later, completed: true }))!;
+  expect(years(linked)).toEqual(years(later));
+  expect(reform(linked)).toEqual(reform(later));
+  // One left blank is not added.
+  const blank = on('PROTECTION_WORK_AND_STUDY');
+  blank.timeline.incomeYears = blank.timeline.incomeYears.map((row) =>
+    row.taxYear === '2020-21' ? { taxYear: row.taxYear } : row,
+  );
+  expect(years(moved(blank))).toEqual([...taxYearsBefore(date), '2019-20']);
+  // Other routes look at the seven years alone.
+  const worker = moved(on('SKILLED_WORKER'));
+  expect(years(worker)).toEqual(taxYearsBefore(date));
+  expect(
+    activeUkAnswers(worker).timeline.incomeYears.map(({ taxYear }) => taxYear),
+  ).not.toContain('2020-21');
 });
 
 test('checkboxes independently clear their arrays and resetting restores the baseline', () => {

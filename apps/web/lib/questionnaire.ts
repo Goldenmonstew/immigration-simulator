@@ -403,13 +403,32 @@ export function neededAssumptions(draft: Draft): Draft {
   };
 }
 
+/**
+ * The tax years before the date, latest first. Protection Work and Study
+ * counts the whole qualifying period (ES-PROTECTION-CONTRIBUTION), so there
+ * the earlier ones filled in for another date stay too.
+ */
 export function visibleIncomeYears(draft: Draft): IncomeYear[] {
-  return taxYearsBefore(draft.simulationDate).map(
-    (taxYear) =>
-      draft.timeline.incomeYears.find((row) => row.taxYear === taxYear) ?? {
-        taxYear,
-      },
-  );
+  const { incomeYears } = draft.timeline;
+  const years = taxYearsBefore(draft.simulationDate);
+  const earlier =
+    currentEpisode(draft)?.route === 'PROTECTION_WORK_AND_STUDY'
+      ? incomeYears
+          .filter(
+            (row) =>
+              row.taxYear < years.at(-1)! &&
+              (row.earnings ?? row.partnerEarnings ?? row.assumed) !==
+                undefined,
+          )
+          .sort((a, b) => b.taxYear.localeCompare(a.taxYear))
+      : [];
+  return [
+    ...years.map(
+      (taxYear) =>
+        incomeYears.find((row) => row.taxYear === taxYear) ?? { taxYear },
+    ),
+    ...earlier,
+  ];
 }
 
 // Keep only the given answers that are present.
@@ -506,7 +525,6 @@ const activeScreening = ({ criminality, breach, debt }: Screening) => ({
  * again, but are not shared or assessed.
  */
 export function activeUkAnswers(draft: Draft): Draft {
-  const years = taxYearsBefore(draft.simulationDate);
   const person = (
     timeline: PersonTimeline,
     screening: Screening | undefined,
@@ -529,6 +547,9 @@ export function activeUkAnswers(draft: Draft): Draft {
     const partner = hasFamilyPartnerFiveYear(timeline);
     const protectionRoute = timeline.episodes.some((episode) =>
       ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION'),
+    );
+    const years = visibleIncomeYears({ ...draft, timeline }).map(
+      (row) => row.taxYear,
     );
     const child = principal
       ? undefined

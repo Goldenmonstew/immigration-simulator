@@ -3714,6 +3714,7 @@
 | 4671 | 存下的问卷有答案要更正（或没填完）时，美国、英国、新西兰、加拿大的结果页写明从哪一步继续，按钮是"修改输入"；原来只说"还没有可显示的模拟结果"，加拿大更是整份读不出来。答案全部保留，问卷直接打开那一步。"假如"和"我的进度"用同一份结果，也会这样提示（其余 8 国原来就有自己的说法，没有改）。分享链接和"保存的情景"照旧：有误的不载入，不会覆盖现在的草稿 | `apps/web/lib/{page-result,country-module,canada-draft,canada-module,new-zealand-module,united-states-module,uk-module}.ts`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{progress-page,whatif-page}.test.tsx`、`apps/web/test/{share,scenarios}.test.ts` |
 | 4672 | 英国"其他"改选以前签证的提示，写明是哪一段或哪几段许可（起止日期；主申请人的写明是主申请人的），只提改选确实会让日期提前的（Codex 意见）。逐种组合试算，取日期最早、段数最少的一种：有两段时，中间断开的只提后一段；连着的两段都提；两段都改反而算不出日期的，只提有用的那一段。原来把所有"其他"一起试算，只说"这段" | `apps/web/lib/{uk-module,country-module}.ts`、`apps/web/components/result-view.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
 | 4673 | 分享链接里的答案有误或没有填完、没有载入的，各国结果页和"假如"都写"这个分享链接无法读取……里面的答案没有载入。你原来保存的问卷没有改动"，不再说"请返回问卷"（原来 8 国这样说，点进去是空问卷；美国的"假如"在 4671 以后也会）。这时不再接一句"还没有结果，请先填写问卷"。从链接打开空白问卷时同样写明原来保存的没有改动。本机草稿有误时的说明不变 | `apps/web/lib/{page-result,country-module,greece-draft}.ts`、`apps/web/components/{result-page,whatif-lab}.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{japan,japan-questionnaire,share-backup}.test.tsx`、`apps/web/test/readback-cases.ts` |
+| 4674 | 英国难民工作路线（Protection Work and Study）的收入看整个合格期。"假如"把日期往后改时，以前填过、已落在申请前 7 个税年以外的年度照样保留：问卷收入一步看得到，分享链接带着，引擎也用。原来会变成"没有填"，与结果页给的日期对不上。抽 1,500 份持这条路线的问卷核对：填过的年度丢掉的由 332 份变为 0 份，其余对不上的 263 份都是有年度本来就没有填或没有问过。其他路线不变 | `apps/web/lib/questionnaire.ts`、`apps/web/test/whatif.test.ts`、`docs/contracts.md` |
 
 ## 2026-12-30 任务 294（线上小修复，英国说明文字）
 
