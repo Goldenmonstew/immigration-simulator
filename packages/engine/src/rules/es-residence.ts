@@ -347,6 +347,20 @@ function kindOf(route: Route): Kind | undefined {
   return 'WORK_OR_FAMILY';
 }
 
+/** Whether time on the permission held on one day counts with the other's. */
+export function esSameKindOn(
+  timeline: PersonTimeline,
+  a: IsoDate,
+  b: IsoDate,
+): boolean {
+  const [x, y] = [a, b].map((day) => esRouteOn(timeline, day));
+  return (
+    !!x &&
+    !!y &&
+    (kindOf(x) === 'PROTECTION' ? x === y : kindOf(x) === kindOf(y))
+  );
+}
+
 interface QualifyingResidence {
   /** Start of the qualifying period after any restart. */
   start: IsoDate;
