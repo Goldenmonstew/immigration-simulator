@@ -3789,6 +3789,7 @@
 | 4784 | 换日期没有用的，结果页不再给“去 What-if 试试”的链接。先改葡萄牙：许可已被注销的（两道题任一说已注销，Lei 23/2007 art. 85），以及正在服刑并已被判附加驱逐的（同法 art. 79，SRC-123），哪一天都不能续期，普通许可的 `PT-E01` 和黄金签证的 `PT-D07-WINDOW` 旁边不再有这个链接；还没到窗口的照旧有。哪一条带链接原来只看条件编号，现在也看答案 | `apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/components/{gap-summary,result-view}.tsx`、`apps/web/test/{portugal,japan,whatif-focus}.test.tsx`、`apps/web/test/uk-result-views.tsx` |
 | 4772 | 英国问卷：今天不是随行、登记了以后随行许可的（例如今天是学生，以后持伴侣工签），也问主申请人，写明只用来推算那天以后的日期，可以先不填。问不问用引擎的 `permissionWithPrincipal`。没有填或没有填完的照样可以完成问卷，推算时不用；主申请人的筛查答有犯罪记录的，到这里为止，不停本人的问卷，结果写明没有推算。结果页的日期改到“假如”里再算一致。同时修一处：“假如”里“以前是否被拒过”的答案原来不分本人和主申请人，本人被拒过、以后随行的，改到随行以后会当成主申请人被拒过 | `apps/web/lib/{questionnaire,uk-whatif,uk-module}.ts`、`apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/app/uk/simulate/steps/{principal,date}.tsx`、`apps/web/app/uk/whatif/controls.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{family,share-backup,whatif-renewal}.test.tsx`、`docs/contracts.md` |
 | 4805 | 结果页只有在能给出结果时才评估主申请人（Codex 审核 4772 第 1 处）。原来答案还没填完、页面只该提示从哪一步继续时，也先算了主申请人，日期空着就整页出错：随行家属清空模拟日期以后打开结果页（以后才随行的、今天就是随行的都会），以及主申请人的签证日期只填了一半就打开结果页（原来就有） | `apps/web/components/result-page.tsx`、`apps/web/test/share-backup.test.tsx` |
+| 4807 | “还差什么”把走不通的路径排在最后的例外，只留给英国改革栏（Codex 审核 4782）。原来现行法律栏也用这个例外：Skilled Worker 没有填职业和薪资的，已知不满足的长居 10 年排在待确认的后面。现在现行法律栏也是不满足的在前，契约同步 | `apps/web/lib/gap-summary.ts`、`apps/web/test/gap-summary.test.tsx`、`docs/contracts.md` |
 
 ## 2026-12-30 任务 293 审核意见（英国引擎）
 

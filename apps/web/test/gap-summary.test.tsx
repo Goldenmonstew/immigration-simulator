@@ -408,7 +408,7 @@ describe('the order of what is missing', () => {
     ]);
   });
 
-  test('so is one whose job is missing, before the ten years of Long Residence', () => {
+  test('current law has no such exception: the ten years of Long Residence not met come first', () => {
     const draft = skilledWorkerWith('B2');
     draft.timeline.episodes = [
       {
@@ -422,9 +422,10 @@ describe('the order of what is missing', () => {
     draft.simulationDate = '2026-11-30';
     const current = law(draft, 'current-law');
     expect(current.decidedBy).toBeUndefined();
+    // The job is missing, which leaves the Skilled Worker salary open.
     const listed = shown(current);
     expect(listed.length).toBeGreaterThan(2);
-    expect(listed.at(-1)).toBe('Long Residence 连续合法居留 10 年');
+    expect(listed[0]).toBe('Long Residence 连续合法居留 10 年');
   });
 });
 

@@ -1,23 +1,21 @@
 import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
 
-// The UK rules that each stand for one pathway, of which one is enough.
+// The reform's rules that each stand for one pathway, of which one is enough.
 const earnedSettlementPathway =
   /^ES-(EARNINGS-(3Y|5Y)|BRITISH-CONNECTION|PUBLIC-SERVICE|TRANSITIONAL-|HIGHEST-TALENT|PROTECTION-PATHWAY|DEPENDANT)/;
-const currentLawRoute = /^CL-.*(RESIDENCE|PARTNER-5Y|-CHILD|DEPENDANT)/;
 
 /**
  * What is missing, in the order shown: the requirements known not to be met,
  * then those still to be confirmed, as the page opens on the first few. While
- * no pathway is decided, the ones that are not open come last: they are not
- * needed. A future date does not mean only waiting: requirements still to be
- * confirmed on the pathway stay listed (task 31 A6#6).
+ * the UK's reform column has decided on no pathway, the ones that are not open
+ * come last: they are not needed. A future date does not mean only waiting:
+ * requirements still to be confirmed on the pathway stay listed (task 31 A6#6).
  */
 export function gapRules({ checks, decidedBy }: CountryPathway) {
   const place = ({ id, status }: CountryCheck) =>
     status === 'UNKNOWN'
       ? 1
-      : !decidedBy &&
-          (earnedSettlementPathway.test(id) || currentLawRoute.test(id))
+      : !decidedBy && earnedSettlementPathway.test(id)
         ? 2
         : 0;
   return checks
@@ -67,7 +65,9 @@ export function basisRule(assessment: CountryPathway) {
   return (
     decided.find((rule) => earnedSettlementPathway.test(rule.id)) ??
     decided.find((rule) => rule.id === 'ES-EARNINGS-10Y') ??
-    decided.find((rule) => currentLawRoute.test(rule.id)) ??
+    decided.find((rule) =>
+      /^CL-.*(RESIDENCE|PARTNER-5Y|-CHILD|DEPENDANT)/.test(rule.id),
+    ) ??
     decided.find((rule) => rule.id === 'ES-RESIDENCE')
   );
 }
