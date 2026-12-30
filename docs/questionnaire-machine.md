@@ -141,6 +141,7 @@ interface QuestionSection extends SectionView { questions: Question[] }
 - 第 0 步的第一个分段 `id: 'scenario'` 没有标题，放评估日期 `ca-simulationDate` 和（未锁定范围时）选目标的 `ca-goals`。
 - `collapsible`：网页在第 0 步以外、分段多于一个时把分段折起，有错误时展开。App 可以不理会。
 - 新西兰：第 0 步的 `hint` 是问卷说明，第一个分段 `scenario` 放 `nz-simulationDate` 和（未锁定范围时）`nz-goals`。分段都没有标题、不折叠，ID 为 `<步骤键>-<序号>`（如 `prv-1`）；整组可留空的分段（英语）有 `hint`。`QuestionSection` 可带 `notice`：所答的所在地与出入境记录对不上时，"居民签证与出入境"步骤放在 `resident.travel` 分段末尾，"递交"步骤放在 `common.residenceFiling` 分段末尾（网页为 `role="status"`）。
+- 新西兰绿名单和行业清单每段工作的月数（`…-periods-<n>-monthsInWindow`）带 `max: 1800`（150 年），超过的那一步报 `nz.error.tooLong`；引擎从起算日往后加这个月数，数字极大时会算出无效日期（任务 293）。
 
 ### 标准字段类型
 
