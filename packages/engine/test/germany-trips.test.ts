@@ -2224,6 +2224,126 @@ describe('the stay for the asylum procedure is no residence title (PD-759)', () 
   });
 });
 
+describe('a gap between the asylum procedure and the permit (PD-126)', () => {
+  // The decision on 2024-06-10, the permit on 2024-08-01: 51 days.
+  const claim = permit('asylum', '2022-01-01', '2024-06-10');
+  const granted = permit('protection', '2024-08-01');
+  const checks = {
+    R05: 'DE-C25-time',
+    'R05-fast': 'DE-C26-time',
+    R06: 'DE-C28',
+    R07: 'DE-C55',
+    R09: 'DE-C32-time',
+  };
+  const on = (
+    route: keyof typeof checks,
+    permits: Row[] = [claim, granted],
+    { simulationDate = '2026-01-01', ...more }: Partial<DeFullRequest> = {},
+  ) => {
+    const [p] = evaluateGermanyFull({
+      simulationDate,
+      firstEntry: permits[0].from,
+      permits,
+      trips: [],
+      contributionMonths: 60,
+      mobility: {},
+      routes: [route],
+      ...more,
+    }).columns[0].pathways;
+    return {
+      ...p.checks.find(({ id }) => id === checks[route])!,
+      date: p.earliestDate ?? p.timeEarliestDate,
+      assumptions: p.assumptions.join(''),
+    };
+  };
+  const broken = '2029-08-01';
+
+  test('EU residence and naturalisation count it (§ 9b Abs. 1 Nr. 5, § 25 Abs. 1 Satz 3)', () => {
+    for (const route of ['R06', 'R07'] as const) {
+      expect(on(route)).toMatchObject({
+        date: '2027-01-01',
+        assumptions: expect.stringContaining(
+          '庇护程序结束到许可签发之间隔了 51 天。',
+        ),
+      });
+      expect(
+        on(route, undefined, { simulationDate: '2027-01-01' }).status,
+      ).toBe('MET');
+      // As without an end, or with the day before the grant.
+      for (const to of [undefined, '2024-07-31'])
+        expect(on(route, [{ ...claim, to }, granted])).toMatchObject({
+          date: '2027-01-01',
+          assumptions: expect.not.stringContaining('隔了'),
+        });
+    }
+  });
+
+  test('a refugee’s settlement permit counts the procedure; the gap is open', () => {
+    const open = on('R05', undefined, { simulationDate: '2027-01-01' });
+    expect(open).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: expect.arrayContaining(['PD-126']),
+    });
+    expect(open.explanation).toMatch(
+      /^庇护程序的时间计入，没有因为等许可签发而中断。结束到签发之间的 51 天计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）：计入以后模拟日已满 5 年；不计入的，最早 2027-02-21。/,
+    );
+    const cited = JSON.stringify(open.sources);
+    expect(cited).toContain('Nr. 25.1.7, 25.2.3 (p134)');
+    expect(cited).toContain('SRC-428');
+    expect(on('R05')).toMatchObject({
+      status: 'NOT_MET',
+      date: '2027-02-21',
+      assumptions: expect.stringContaining('难民定居计不计入没有写明'),
+    });
+    expect(on('R05', undefined, { simulationDate: '2027-02-21' }).status).toBe(
+      'MET',
+    );
+    expect(
+      on('R05-fast', undefined, { simulationDate: '2025-02-20' }),
+    ).toMatchObject({ status: 'UNKNOWN' });
+    // No end entered: nothing to say.
+    const whole = on('R05', [{ ...claim, to: undefined }, granted]);
+    expect(whole.date).toBe('2027-01-01');
+    expect(JSON.stringify(whole.sources)).not.toContain('SRC-428');
+  });
+
+  test('up to a year, with no trip and no other permit in it', () => {
+    const until = (from: string) => [claim, permit('protection', from)];
+    expect(on('R06', until('2025-06-11')).date).toBe('2027-01-01');
+    expect(on('R06', until('2025-06-12')).date).toBe('2030-06-12');
+    for (const [departed, returned, date] of [
+      ['2024-06-20', '2024-06-25', broken],
+      ['2024-06-01', '2024-06-12', broken],
+      ['2024-07-30', '2024-08-20', broken],
+      // Back on the last day of the procedure, or away once it is granted.
+      ['2024-06-01', '2024-06-10', '2027-01-01'],
+      ['2024-08-01', '2024-08-20', '2027-01-01'],
+    ])
+      expect(
+        on('R06', undefined, {
+          trips: [{ departed, returned, foundWithoutRightElsewhere: false }],
+        }).date,
+      ).toBe(date);
+    const between = permit('job-seeking', '2024-06-20', '2024-07-10');
+    expect(on('R06', [claim, between, granted]).date).toBe(broken);
+    // An earlier claim that failed is not joined to the one that did not.
+    const failed = permit('asylum', '2020-01-01', '2021-10-01');
+    expect(on('R06', [failed, claim, granted]).date).toBe('2027-01-01');
+    // Nor is one before a permit on other grounds.
+    expect(on('R06', [claim, permit('other', '2024-08-01')]).date).toBe(broken);
+  });
+
+  test('§ 26 Abs. 4 counts the procedure whatever came between (AVwV 26.4.8)', () => {
+    for (const kind of ['subsidiary', 'humanitarian'] as const) {
+      const rows = [claim, permit(kind, '2024-08-01')];
+      const day = (simulationDate: string) =>
+        on('R09', rows, { simulationDate }).status;
+      expect(day('2027-02-20')).toBe('NOT_MET');
+      expect(day('2027-02-21')).toBe('MET');
+    }
+  });
+});
+
 test('a naturalisation date is certain only if it holds for both answers', () => {
   // Approved, the 26 months abroad count towards the half of § 12b Abs. 1
   // Satz 5, and the next trip goes over it. Not approved, the years start

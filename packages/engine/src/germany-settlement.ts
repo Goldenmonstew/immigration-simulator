@@ -5,7 +5,7 @@ import {
 } from '@uk-immigration/policy-data/germany';
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
-import { equalTitles, type DeResult } from './germany';
+import { equalTitles, grantGap, type DeResult } from './germany';
 import type { DeFullRequest } from './germany-full';
 import {
   all,
@@ -407,10 +407,13 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
     .filter((p) => p.from <= req.simulationDate)
     .sort((a, b) => b.from.localeCompare(a.from));
   let start = req.simulationDate;
-  for (const p of permits) {
-    if (p.to && !p.renewing && addDays(p.to, 1) < start) break;
+  for (const [i, p] of permits.entries()) {
+    // The procedure counts whatever interrupted it (AVwV 26.4.8), a gap up to
+    // the permit does not.
+    const gap = grantGap(p, permits[i - 1], req.trips);
+    if (p.to && !p.renewing && addDays(p.to, 1) < start && !gap) break;
     if (p.kind === 'asylum') {
-      start = p.from;
+      start = addDays(p.from, gap);
       break;
     }
     if (!humanitarianKinds.includes(p.kind)) break;
@@ -939,6 +942,7 @@ export function settlementChecks(
         withPrior((x) => humanitarianTime(req, x)),
         '§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1',
         'PD-126',
+        src(108, 'Nr. 26.4.8 (p151)'),
       );
       // A start the authority has confirmed has it already.
       if (!a.humanitarianCreditedSince) saysPrior(req.simulationDate);

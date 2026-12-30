@@ -123,6 +123,17 @@ export const germany2026_11 = {
         { srcId: 'SRC-108', locator: 'Nr. 9a.2.1.1.1 (p71)' },
       ],
     },
+    // Between recognition and the permit the stay is deemed permitted (§ 25
+    // Abs. 1 Satz 3, Abs. 2 Satz 3), so a gap after the asylum procedure
+    // breaks nothing. Taken for up to the time § 85 has for interruptions.
+    protectionGapYears: {
+      value: 1,
+      sources: [
+        aufenthG('§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3', '25'),
+        aufenthG('§ 85', '85'),
+        { srcId: 'SRC-108', locator: 'Nr. 25.1.7, 25.2.3 (p134)' },
+      ],
+    },
     // § 9b: earlier residence in Germany, when a settlement permit or EU
     // long-term residence lapsed abroad, up to this many years.
     euPriorResidenceCreditYears: {
