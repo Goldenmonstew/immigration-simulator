@@ -473,7 +473,7 @@ describe('dependants follow the principal’s 10-year route', () => {
             route: 'SKILLED_WORKER',
             role: 'DEPENDANT',
             dependantOf: 'PARTNER',
-            validFrom: '2020-03-01',
+            validFrom: '2021-03-01',
             validTo: '2030-02-28',
           },
         ],
@@ -2234,6 +2234,8 @@ describe('review221-2 problem 1: continuity inside the period counted back from 
           sw('2024-07-01', '2029-06-15', 35000, '2237'),
           sw('2029-06-26', '2032-06-25', 35000, '2237'),
         ],
+        // Out of the UK over the gap, so section 3C does not cover it.
+        absences: [{ from: '2029-06-16', to: '2029-06-25' }],
       },
       '2029-06-03',
       locale,

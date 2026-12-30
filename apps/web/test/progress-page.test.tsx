@@ -22,11 +22,16 @@ import { t, withCount, type TranslationKey } from '../i18n';
 import { LocaleContext } from '../i18n/locale';
 import { punct } from '../i18n/punctuation';
 import { australiaModule as au } from '../lib/australia-module';
-import { pathwayTitle } from '../lib/country-module';
+import type { CanadaDraft } from '../lib/canada-draft';
+import { canadaModule as ca } from '../lib/canada-module';
+import { pathwayTitle, type CountryDraft } from '../lib/country-module';
 import type { JapanDraft } from '../lib/japan-draft';
 import { japanModule as jp } from '../lib/japan-module';
 import type { MalaysiaDraft } from '../lib/malaysia-draft';
 import { malaysiaModule as my } from '../lib/malaysia-module';
+import type { NzDraft } from '../lib/new-zealand-draft';
+import { newZealandModule as nz } from '../lib/new-zealand-module';
+import { readPageResult } from '../lib/page-result';
 import { ruleSetTitle } from '../lib/policy';
 import {
   acknowledgeChanges,
@@ -660,14 +665,92 @@ test.each(locales)(
   'a saved draft the result page asks to finish or correct shows that notice instead of a card in %s',
   (locale) => {
     draftStorage(au, au.createDraft());
+    draftStorage(uk, createDraft());
     const state = loadProgress(locale);
-    const message = t('au.result.finishQuestionnaire', locale);
-    expect(state.corrections).toEqual([{ id: 'au', message }]);
+    const corrections = [
+      {
+        id: 'uk',
+        message: t('result.returnToStep', locale).replace(
+          '{step}',
+          t('step.basic', locale),
+        ),
+      },
+      { id: 'au', message: t('au.result.finishQuestionnaire', locale) },
+    ] as const;
+    expect(state.corrections).toHaveLength(corrections.length);
     expect(state.countries).toEqual([]);
     expect(state.rejected).toEqual([]);
-    const name = t('au.name', locale);
-    expect(render(state, locale)).toContain(
-      `<p class="${site.notice}" role="status">${name}${punct(locale).colon}${html(message)} <a aria-label="${t('progress.editAria', locale).replace('{country}', name)}" href="${countryPath('au', 'simulate')}">${t('result.edit', locale)}</a></p>`,
+    for (const { id, message } of corrections) {
+      expect(state.corrections).toContainEqual({ id, message });
+      const name = t(`${id}.name`, locale);
+      expect(render(state, locale)).toContain(
+        `<p class="${site.notice}" role="status">${name}${punct(locale).colon}${html(message)} <a aria-label="${t('progress.editAria', locale).replace('{country}', name)}" href="${countryPath(id, 'simulate')}">${t('result.edit', locale)}</a></p>`,
+      );
+    }
+  },
+);
+
+test.each(locales)(
+  'a finished draft with an answer to correct is kept, and the pages name the step to continue from in %s',
+  (locale) => {
+    const trips = [{ departed: '2025-03-01', returned: '2025-02-01' }];
+    const blank = finishedUk();
+    blank.screening.debt = '';
+    const returned: UsDraft = { ...returnedUs('2026-11-21'), trips };
+    const citizen: NzDraft = {
+      ...nz.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-24',
+      goals: ['citizenship'],
+      answers: {
+        dateOfBirth: '1990-01-01',
+        firstArrival: '1989-01-01',
+        residentVisa: { granted: '2020-01-01', category: 'general' },
+        trips: [],
+      },
+    };
+    const canadian: CanadaDraft = {
+      ...ca.createDraft(),
+      completed: true,
+      simulationDate: '2026-11-24',
+      goals: ['CA-CITIZENSHIP'],
+      answers: {
+        dateOfBirth: '1990-01-01',
+        permanentResident: '2024-06-01',
+        trips,
+      },
+    };
+    const cases: [CountryId, CountryDraft, TranslationKey][] = [
+      ['uk', blank, 'step.screening'],
+      ['us', returned, 'us.step.status'],
+      ['nz', citizen, 'nz.step.history'],
+      ['ca', canadian, 'ca.step.presence'],
+    ];
+    for (const [id, draft, title] of cases) {
+      const country = progressModule(id);
+      storage.set(`${id}-immigration-draft-v1`, JSON.stringify(draft));
+      const page = readPageResult(country, locale);
+      expect(page.result, id).toBeUndefined();
+      expect(page.correction, id).toBe(
+        t('result.returnToStep', locale).replace('{step}', t(title, locale)),
+      );
+      // Every answer is there, with the step to correct open.
+      expect(page.draft, id).toMatchObject({
+        ...draft,
+        completed: false,
+        step: 1,
+      });
+      expect(country.validateStep(page.draft!), id).not.toEqual({});
+      // What a link holds is not loaded: there is nothing to go back to.
+      expect(
+        readPageResult(country, locale, encodeDraft(country, draft)),
+        id,
+      ).toEqual({});
+    }
+    const { countries, rejected, corrections } = loadProgress(locale);
+    expect([countries, rejected]).toEqual([[], []]);
+    expect(corrections.map(({ id }) => id).sort()).toEqual(
+      cases.map(([id]) => id).sort(),
     );
   },
 );
@@ -675,8 +758,6 @@ test.each(locales)(
 test.each(locales)(
   'without a finished draft the page explains itself and links to every questionnaire in %s',
   (locale) => {
-    // A UK questionnaire that has only been started is not shown either.
-    draftStorage(uk, createDraft());
     const state = loadProgress(locale);
     expect(state).toEqual({
       countries: [],

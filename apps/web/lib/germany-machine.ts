@@ -92,8 +92,8 @@ function checkKind(
   if (/^DE-C(6[5-9]|7[01])(-|$)/.test(id)) return 'budget';
   if (id === 'DE-C54') return 'afterApproval';
   if (DE_PROCEDURE_CHECKS.has(id)) return 'information';
-  // With per-document records R00 rests on each document (§ 51); the engine
-  // keeps the generic absence limit only as the baseline explanation.
+  // With per-document records R00 rests on each document (§ 51); the trips
+  // may have ended an earlier one, so this check only explains.
   if (documentedTravel && id === 'DE-C63-time') return 'information';
   if (
     id.endsWith('-time') ||

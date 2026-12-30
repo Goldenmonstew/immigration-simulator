@@ -92,6 +92,14 @@ export const routeNames = {
     'zh-CN': '家庭暴力受害者',
     en: 'Domestic Abuse Victim',
   },
+  TIER_1: {
+    'zh-CN': 'Tier 1（企业家、投资者、普通类）',
+    en: 'Tier 1 (Entrepreneur, Investor or General)',
+  },
+  OVERSEAS_BUSINESS_REPRESENTATIVE: {
+    'zh-CN': '海外企业代表',
+    en: 'Representative of an Overseas Business',
+  },
   OTHER: { 'zh-CN': '其他', en: 'Other' },
 } satisfies Record<Route, DisplayName>;
 

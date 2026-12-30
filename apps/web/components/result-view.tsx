@@ -85,8 +85,15 @@ export function ResultView<D extends CountryDraft, K>({
   /** The share control, placed under the title and intro as on What-if. */
   share?: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const notes = country.resultNotes?.(draft, result);
+  const periods = notes?.periods
+    ?.map(({ principal, from, to }) =>
+      t(principal ? 'result.principalPeriod' : 'result.period')
+        .replace('{from}', from)
+        .replace('{to}', to),
+    )
+    .join(punct(locale).list);
   const columns = displayedColumns(country, result);
   return (
     <>
@@ -132,7 +139,7 @@ export function ResultView<D extends CountryDraft, K>({
           {share}
           {notes?.notices.map((key) => (
             <p key={key} className={`${site.notice} ${site.warning}`}>
-              {t(key)}
+              {t(key).replace('{periods}', periods ?? '')}
             </p>
           ))}
           <CountryAssessmentColumns

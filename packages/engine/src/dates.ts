@@ -5,7 +5,7 @@ import type { IsoDate } from './types';
 // eslint-disable-next-line no-restricted-syntax -- milliseconds per day, not a policy number
 const MS_PER_DAY = 86_400_000;
 // UK tax years run from 6 April to 5 April.
-const TAX_YEAR_START = '04-06';
+export const TAX_YEAR_START = '04-06';
 
 // Every date passes through parts and fromMs, so both read and write the
 // usual 'YYYY-MM-DD' directly (task 236). Anything else takes the general

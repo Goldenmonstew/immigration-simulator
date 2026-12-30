@@ -355,6 +355,8 @@ function checkFields(
           !Number.isInteger(value)
         )
           errors[id] = 'us.error.integer';
+        else if (submitting && field.max && value > field.max)
+          errors[id] = 'us.error.age';
         break;
     }
   }

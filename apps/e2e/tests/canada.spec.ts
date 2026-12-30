@@ -172,6 +172,10 @@ test('Canadian residency questionnaire shows conditions, saves, shares and compa
   const comparison = assessment(page, zhCN)
     .getByText(zhCN['ca.result.earliest'], { exact: true })
     .locator('xpath=following-sibling::dd[1]');
+  // The date of the link is filled in, and the route is met on it.
+  await expect(page.locator('#ca-whatif-date')).toHaveValue('2027-06-01');
+  await expect(comparison).toHaveText('2027-06-01→—');
+  await page.locator('#ca-whatif-date').fill('2026-11-24');
   await expect(comparison).toHaveText('2027-06-01→2027-06-01');
   await page.locator('#ca-whatif-trip-from').fill('2026-12-01');
   await page.locator('#ca-whatif-trip-to').fill('2027-03-01');

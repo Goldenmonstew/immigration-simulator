@@ -36,8 +36,10 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
+  completesFrom,
   isFiveYearPartnerGrant,
   minorOn,
   onFamilyChild,
@@ -61,9 +63,11 @@ import {
   principalLacks,
   principalLaw,
   principalNotReady,
+  principalApplications,
   principalOpen,
   principalOpenOn,
   principalToConfirm,
+  restsOn,
   settlesFirst,
   takenAsSettled,
   takenAsSettledText,
@@ -223,6 +227,12 @@ export const clFamilyResidence = defineRule(
     if (fiveYearStart) {
       const years = cl.values.familyPartnerQualifyingYearsFive.value;
       const due = addYears(fiveYearStart, years);
+      const completes = completesFrom(
+        fiveYearStart,
+        years,
+        familyFiveYearFiling(ctx)?.start,
+        L,
+      );
       const assumptions = [
         L(
           'E-ILRP.1.3 只计 5 年路线的伴侣许可（D-ECP.1.1 / D-LTRP.1.1），不计 fiancé(e) 期间；各段按同属 5 年路线、同一伴侣（E-ILRP.1.4）计算。',
@@ -249,8 +259,8 @@ export const clFamilyResidence = defineRule(
         : {
             status: 'FAIL',
             explanation: L(
-              `5 年伴侣路线：自 ${fiveYearStart} 起连续持伴侣许可，截至 ${simulationDate} 满 ${fullYears(fiveYearStart, simulationDate)} 年；${due} 满 ${years} 年（E-ILRP.1.3）。`,
-              `5-year partner route: continuous partner permission since ${fiveYearStart}: ${fullYearsEn(fiveYearStart, simulationDate)} by ${simulationDate}; ${years} years are completed on ${due} (E-ILRP.1.3).`,
+              `5 年伴侣路线：自 ${fiveYearStart} 起连续持伴侣许可，截至 ${simulationDate} 满 ${fullYears(fiveYearStart, simulationDate)} 年；${completes}（E-ILRP.1.3）。`,
+              `5-year partner route: continuous partner permission since ${fiveYearStart}: ${fullYearsEn(fiveYearStart, simulationDate)} by ${simulationDate}; ${completes} (E-ILRP.1.3).`,
             ),
             assumptions,
           };
@@ -790,13 +800,15 @@ function fiveYearChildPathway(
   const p = principalLaw(ctx);
   const from = principalFrom(ctx);
   if (from && p?.pathwayYears) {
-    const open = principalOpen(ctx, from);
+    const [application] = principalApplications(ctx, from, true);
+    const open = application?.open ?? [];
     return {
       years: p.pathwayYears,
       start: addYears(from, -p.pathwayYears),
       applicationDate: from,
+      application,
       result: {
-        status: open.length ? 'UNKNOWN' : 'PASS',
+        ...restsOn(open),
         explanation: L(
           `${age}；随主申请人定居：主申请人 ${from} 可获批定居，届时同时申请（298(i)(d)）${ifPrincipalMeets(L, open)}；子女本人没有合格期。`,
           `${age}; settling with the principal applicant, who can be granted settlement on ${from}, when they apply together (para 298(i)(d))${ifPrincipalMeets(L, open)}; the child has no qualifying period of their own.`,
@@ -891,6 +903,8 @@ export function familyChildPathway(
   if (permission !== 'PARTNER_TEN_YEAR') {
     return {
       years,
+      // Once P has settled, there is only that to confirm.
+      ...(settled && { start: addYears(simulationDate, -years) }),
       result: {
         status: 'UNKNOWN',
         explanation: L(
@@ -943,7 +957,7 @@ export function familyChildPathway(
       start: addYears(simulationDate, -years),
       takenAsSettledOn: taken.day,
       result: {
-        status: taken.open.length ? 'UNKNOWN' : 'PASS',
+        ...restsOn(taken.open),
         explanation: L(
           `${age}；${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
           `${age}. ${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${none}.`,
@@ -969,7 +983,7 @@ export function familyChildPathway(
     ),
   );
   const pending = joint?.applicationDate
-    ? principalOpenOn(ctx, 'CL-FAMILY-RESIDENCE', joint.applicationDate)
+    ? principalOpenOn(ctx, 'CL-FAMILY-RESIDENCE', joint.applicationDate).open
     : [];
   // Together with P where P can apply on this route that day too; otherwise
   // after P has settled, on whichever route comes first (SETF 12.1(b)).
@@ -988,7 +1002,7 @@ export function familyChildPathway(
       years,
       start: addYears(day, -years),
       applicationDate: day,
-      settlesOn: first.settlesOn,
+      ...first,
       alsoTogether: together,
       togetherOn: joint?.applicationDate,
       result: afterPrincipal(ctx, shared, first.application, day, {
@@ -1002,12 +1016,15 @@ export function familyChildPathway(
     return { years, result: noJointApplication(L, assumptions) };
   }
   const { applicationDate } = joint;
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   return {
     years,
     start: addYears(applicationDate, -years),
     applicationDate,
     result: {
-      status: pending.length ? 'UNKNOWN' : 'PASS',
+      ...restsOn(pending),
       explanation: L(
         `${age}；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（SETF 12.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
         `${age}; settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (SETF 12.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,

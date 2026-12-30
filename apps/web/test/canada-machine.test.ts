@@ -165,6 +165,30 @@ test('steps give titles, sections and hints, and move forward, back and to a ste
     expect(t('ca.form.tripsHint', locale)).toContain(
       t('ca.form.noRecords', locale),
     );
+  // SRC-077 FAQ A11 and A14: only the five years before signing are asked
+  // about, and which days under a sentence are left out of the answer.
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const [, presence] = machine.steps(
+      { ...draft, goals: ['CA-CITIZENSHIP'] },
+      locale,
+      today,
+    );
+    const { hint } = presence.sections.find(
+      ({ id }) => id === 'citizenshipDays',
+    )!;
+    for (const text of [
+      's.21',
+      locale === 'en'
+        ? 'in the 5 years before the signing date'
+        : '签署日（未填时按模拟日期）前 5 年内',
+      locale === 'en' ? 'Leave out anything earlier' : '更早的不用填',
+      'conditional discharge',
+      'Youth Criminal Justice Act',
+      t('ca.field.exclusions', locale),
+      t('ca.form.noRecords', locale),
+    ])
+      expect(hint).toContain(text);
+  }
   // Step 0 starts with the scenario date and routes, untitled.
   expect(steps[0].sections[0]).toEqual({ id: 'scenario', collapsible: false });
 

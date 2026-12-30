@@ -79,6 +79,7 @@ const labelValues: Record<string, number> = {
   experienceHoursPerWeek: v.ontarioWorkforce.value.experienceHoursPerWeek,
   experienceWindowMonths: v.ontarioWorkforce.value.experienceWindowMonths,
   prAccompanyingChildAge: v.prAccompanyingChildAge.value,
+  citizenshipWindowYears: v.citizenshipWindowYears.value,
   savingsStableYears: v.familyQcAssets.value.savingsStableYears,
 };
 export const fieldText = (text: string) =>

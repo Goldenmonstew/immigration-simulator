@@ -642,16 +642,16 @@ describe('time conditions assessed by a special period, tier or version', () => 
     expect(timeOf(short)).toEqual(none);
   });
 
-  test('a retained title after a long absence leaves the time open unless a confirmed period decides it', () => {
+  test('a title retained by an approved return keeps the time, and a confirmed period still decides', () => {
     const settlement = run(
       'R01',
       unmet({ ...others.R01('2021-11-23'), ...retained('other') }),
     );
-    expect(settlement.checks[0]).toMatchObject({
-      status: 'UNKNOWN',
-      pendingDetails: expect.arrayContaining(['PD-353']),
+    // 30 days past the 6 months do not count (§ 9 Abs. 4 Nr. 2 AufenthG).
+    expect(timeOf(settlement)).toEqual({
+      timeStatus: 'FUTURE',
+      timeEarliestDate: '2026-12-23',
     });
-    expect(timeOf(settlement)).toEqual(none);
     const naturalisation = (countedResidenceSince?: IsoDate) =>
       run(
         'R07',
@@ -665,7 +665,8 @@ describe('time conditions assessed by a special period, tier or version', () => 
           },
         }),
       );
-    expect(timeOf(naturalisation())).toEqual(none);
+    // Habitual residence went on (§ 12b Abs. 1 Satz 2 StAG).
+    expect(timeOf(naturalisation())).toEqual({ timeStatus: 'MET' });
     expect(timeOf(naturalisation('2023-08-01'))).toEqual({
       timeStatus: 'FUTURE',
       timeEarliestDate: '2028-08-01',

@@ -609,6 +609,7 @@ function fieldQuestion(
         integer: field.type === 'integer',
         // Net income and net current assets can be negative.
         ...(!field.signed && { min: 0 }),
+        ...(field.max && { max: field.max }),
         ...withAlternatives,
         ...(shown !== undefined && { value: shown }),
         state: stateOf(shown),

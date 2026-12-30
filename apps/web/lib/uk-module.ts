@@ -2,7 +2,9 @@ import {
   adaptUkResult,
   RULES,
   RULE_SETS,
+  type CountryResult,
   type Locale,
+  type PersonTimeline,
   type SimulationResult,
 } from '@uk-immigration/engine';
 import {
@@ -22,6 +24,7 @@ import {
   needsPrincipal,
   runPrincipalSimulation,
   runSimulation,
+  steps,
   validateStep,
   type Draft,
 } from './questionnaire';
@@ -43,6 +46,58 @@ export function ukResult(result: SimulationResult, locale: Locale) {
   return adapted;
 }
 
+/**
+ * The permissions entered as Other that would bring the current-law date
+ * forward if they were one of the two older visas that had no option of their
+ * own at first: the fewest that give the earliest date. The engine says so
+ * too, among assumptions easily missed.
+ */
+function othersThatWouldCount(draft: Draft, result: CountryResult) {
+  const law = currentLaw2026_11.ruleSetId;
+  const now = result.columns.find(({ id }) => id === law)?.pathways[0]
+    ?.earliestDate;
+  if (!now) return [];
+  const others = (person: 'timeline' | 'principal') =>
+    (draft[person]?.episodes ?? [])
+      .filter(({ route }) => route === 'OTHER')
+      .sort((a, b) => b.validFrom.localeCompare(a.validFrom))
+      .map((episode) => ({ person, episode }));
+  const [own, principal] = [others('timeline'), others('principal')];
+  const dateWith = (changed: typeof own) => {
+    const asOlder = (person: PersonTimeline): PersonTimeline => ({
+      ...person,
+      episodes: person.episodes.map((episode) =>
+        changed.some((other) => other.episode === episode)
+          ? { ...episode, route: 'TIER_1' }
+          : episode,
+      ),
+    });
+    return runSimulation(
+      activeUkAnswers({
+        ...draft,
+        timeline: asOlder(draft.timeline),
+        ...(draft.principal && { principal: asOlder(draft.principal) }),
+      }),
+    ).byRuleSet[law]?.earliestDate;
+  };
+  // What counts runs back from the date: the latest of each person's, one more
+  // at a time.
+  let best = { date: now, changed: [] as typeof own };
+  for (let i = 0; i <= own.length; i++)
+    for (let j = 0; j <= principal.length; j++) {
+      const changed = [...own.slice(0, i), ...principal.slice(0, j)];
+      const date = changed.length ? dateWith(changed) : now;
+      if (date && date < best.date) best = { date, changed };
+    }
+  // Without each one that date does not need, such as one held after it.
+  return best.changed
+    .reduce((needed, other) => {
+      const rest = needed.filter((one) => one !== other);
+      return dateWith(rest) === best.date ? rest : needed;
+    }, best.changed)
+    .sort((a, b) => a.episode.validFrom.localeCompare(b.episode.validFrom));
+}
+
 export const ukModule: CountryModule<Draft, WhatIf> = {
   id: 'uk',
   version: 1,
@@ -51,6 +106,7 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
   activeAnswers: activeUkAnswers,
   validateStep,
   decodeDraft: decodeUkDraft,
+  stepTitle: (step) => `step.${steps[step]}`,
   // Hidden answers are not assessed.
   run: (draft, locale) =>
     ukResult(runSimulation(activeUkAnswers(draft), locale), locale),
@@ -68,6 +124,8 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
       ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION')
     )
       notices.push('result.protectionNotice');
+    const others = draft && result ? othersThatWouldCount(draft, result) : [];
+    if (others.length) notices.push('result.olderVisaNotice');
     // A Skilled Worker main applicant's earliest filing under current law is
     // before HC 791 applies (SRC-814 Implementation, p6; review215-1).
     const reform =
@@ -84,7 +142,15 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
       )
     )
       notices.push('result.swHc791Notice');
-    return { notices, dependant: episode?.role === 'DEPENDANT' };
+    return {
+      notices,
+      dependant: episode?.role === 'DEPENDANT',
+      periods: others.map(({ person, episode }) => ({
+        principal: person === 'principal',
+        from: episode.validFrom,
+        to: episode.validTo,
+      })),
+    };
   },
   advice: {
     text: 'result.adviceText',

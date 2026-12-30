@@ -649,9 +649,7 @@ test('loading, refreshing and sharing an old named plan agree about a renewal pe
     draft: unfinished,
     correction: finish,
   });
-  expect(readPageResult(jp, 'en', encodeDraft(jp, unfinished))).toEqual({
-    correction: finish,
-  });
+  expect(readPageResult(jp, 'en', encodeDraft(jp, unfinished))).toEqual({});
 
   const invalid = readAndLoad();
   const legacyShare = encodeDraft(jp, plan.draft);
@@ -664,7 +662,7 @@ test('loading, refreshing and sharing an old named plan agree about a renewal pe
     correction,
   });
   expect(readPageResult(jp, 'en')).toEqual({ draft: invalid, correction });
-  expect(readPageResult(jp, 'en', legacyShare)).toEqual({ correction });
+  expect(readPageResult(jp, 'en', legacyShare)).toEqual({});
   expect(invalid).toMatchObject({ completed: false, step: 6 });
   expect(renderToStaticMarkup(<ShareLink country={jp} draft={invalid} />)).toBe(
     '',
@@ -677,7 +675,7 @@ test('loading, refreshing and sharing an old named plan agree about a renewal pe
   storage.set(planKey, JSON.stringify([plan]));
   const corrected = readAndLoad();
   expect(corrected.completed).toBe(true);
-  expect(readPageResult(jp, 'en', legacyShare)).toEqual({ correction });
+  expect(readPageResult(jp, 'en', legacyShare)).toEqual({});
   expect(JSON.parse(storage.get(draftKey)!)).toEqual(corrected);
   expect(readPageResult(jp, 'en').result).toEqual(jp.run(corrected, 'en'));
 
@@ -713,9 +711,9 @@ test('a contradictory permit extension is never assessed from a draft, scenario 
   expect(
     readPageResult(country, 'en', draft, 'preview').result,
   ).toBeUndefined();
-  expect(readPageResult(country, 'en', encodeDraft(country, draft))).toEqual({
-    correction,
-  });
+  expect(readPageResult(country, 'en', encodeDraft(country, draft))).toEqual(
+    {},
+  );
   const comparison = renderToStaticMarkup(
     <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
       <WhatIfView country={country} draft={draft} />
@@ -1958,11 +1956,10 @@ test.each(['newLandingOn', 'returnOn'])(
     });
     expect(form(draft)).toContain('id="' + departureAnswer + '-error"');
     const submitted = { ...draft, completed: true };
-    for (const source of [submitted, encodeDraft(jp, submitted)]) {
-      const page = readPageResult(jp, 'en', source);
-      expect(page.result).toBeUndefined();
-      expect(page.correction).toBeTruthy();
-    }
+    const conflicting = readPageResult(jp, 'en', submitted);
+    expect(conflicting.result).toBeUndefined();
+    expect(conflicting.correction).toBeTruthy();
+    expect(readPageResult(jp, 'en', encodeDraft(jp, submitted))).toEqual({});
     draft = editField(draft, departureAnswer, 'yes');
     expect(jp.validateStep(draft)).toEqual({});
     const page = readPageResult(

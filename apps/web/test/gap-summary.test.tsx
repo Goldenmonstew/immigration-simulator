@@ -16,7 +16,7 @@ import { t } from '../i18n';
 import { firstSentence, remainingTime } from '../lib/gap-summary';
 import { shownDates } from '../lib/progress';
 import { ukModule } from '../lib/uk-module';
-import { skilledWorkerWith } from './uk-skilled-worker';
+import { partnerOfWorkerWith, skilledWorkerWith } from './uk-skilled-worker';
 
 const rule = (
   id: string,
@@ -106,51 +106,85 @@ test('task 49 / A6#7: a conditional completion is not shown as the earliest date
   expect(html).not.toContain('最早可申请日期为 2041-06-01');
 });
 
-test.each<[string[], RuleOutcome[]]>([
-  [['CL-ENGLISH'], [rule('CL-ENGLISH', 'FAIL')]],
-  [['CL-KOL'], [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'FAIL')]],
+// What the principal a dependant depends on still needs on that date.
+const needs = (
+  status: RuleOutcome['status'],
+  ...items: [RuleOutcome['id'], 'FAIL' | 'UNKNOWN'][]
+): RuleOutcome => ({
+  ...rule('CL-SW-PARTNER-5Y', status),
+  principalNeeds: items.map(([id, status]) => ({ id, title: id, status })),
+});
+test.each<[string, RuleOutcome[], string[]?]>([
+  ['“CL-ENGLISH”', [rule('CL-ENGLISH', 'FAIL')]],
+  ['“CL-KOL”', [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'FAIL')]],
   [
-    ['CL-ENGLISH', 'CL-KOL'],
+    '“CL-ENGLISH”、“CL-KOL”',
     [rule('CL-ENGLISH', 'FAIL'), rule('CL-KOL', 'FAIL')],
   ],
+  [
+    '主申请人的“CL-ENGLISH”',
+    [needs('UNKNOWN', ['CL-ENGLISH', 'FAIL'], ['CL-KOL', 'UNKNOWN'])],
+  ],
+  // Away on the day of the assessment, the rule itself is not met.
+  ['主申请人的“CL-KOL”', [needs('FAIL', ['CL-KOL', 'FAIL'])]],
+  [
+    '“CL-ENGLISH”、主申请人的“CL-ENGLISH”',
+    [needs('UNKNOWN', ['CL-ENGLISH', 'FAIL']), rule('CL-ENGLISH', 'FAIL')],
+  ],
   // Still to be confirmed, another requirement, or on another pathway only.
-  [[], [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'UNKNOWN')]],
-  [[], [rule('CL-FAMILY-FINANCIAL', 'FAIL')]],
-  [[], [rule('CL-PROTECTION-STATUS', 'UNKNOWN'), rule('CL-ENGLISH', 'FAIL')]],
+  ['', [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'UNKNOWN')]],
+  ['', [rule('CL-FAMILY-FINANCIAL', 'FAIL')]],
+  [
+    '',
+    [rule('CL-PROTECTION-STATUS', 'UNKNOWN'), rule('CL-ENGLISH', 'FAIL')],
+    ['CL-PROTECTION-STATUS'],
+  ],
+  ['', [needs('UNKNOWN', ['CL-ENGLISH', 'UNKNOWN'], ['CL-SW-SALARY', 'FAIL'])]],
+  [
+    '',
+    [needs('UNKNOWN', ['CL-ENGLISH', 'FAIL']), rule('CL-KOL', 'UNKNOWN')],
+    ['CL-KOL'],
+  ],
 ])(
-  'the projected date is only when the time requirements are met with %j not met on it',
-  (unmet, listed) => {
+  'the projected date is only when the time requirements are met with %s not met on it',
+  (unmet, listed, decidedBy = listed.map(({ id }) => id)) => {
     const date = '2028-01-04';
     const html = render(
       assessment({
         outcome: 'LIKELY_NOT_ELIGIBLE',
         earliestDate: date,
         rules: listed,
-        decidedBy: listed
-          .map(({ id }) => id)
-          .filter((id) => unmet.length > 0 || id !== 'CL-ENGLISH'),
+        decidedBy,
       }),
     );
-    const timeMet = `${date} 起满足时间条件（“${unmet.join('、')}”还要另外满足`;
+    const timeMet = `${date} 起满足时间条件（${unmet}还要另外满足`;
     const earliest = `最早可申请日期为 ${date}`;
-    expect(html).toContain(unmet.length ? timeMet : earliest);
-    expect(html).not.toContain(unmet.length ? earliest : '起满足时间条件');
+    expect(html).toContain(unmet ? timeMet : earliest);
+    expect(html).not.toContain(unmet ? earliest : '起满足时间条件');
   },
 );
 
 test.each(['zh-CN', 'en'] as const)(
-  'a Skilled Worker’s date is an application date only with enough English for it, in %s',
+  'a date is an application date only with enough English for it, a dependant’s principal’s too, in %s',
   (locale) => {
-    for (const [cefrLevel, label] of [
-      ['B1', 'country.timeDate'],
-      ['B2', 'result.earliest'],
-      [undefined, 'result.earliest'],
+    const english =
+      locale === 'en' ? '“Settlement English requirement”' : '“定居英语要求”';
+    const [own, theirs] =
+      locale === 'en'
+        ? [english, `the principal applicant’s ${english}`]
+        : [english, `主申请人的${english}`];
+    const date = '2028-05-04';
+    for (const [draft, unmet] of [
+      [skilledWorkerWith('B1'), own],
+      [skilledWorkerWith('B2')],
+      [skilledWorkerWith()],
+      [partnerOfWorkerWith('B1'), theirs],
+      [partnerOfWorkerWith('B2')],
+      [partnerOfWorkerWith()],
     ] as const) {
-      const draft = skilledWorkerWith(cefrLevel);
       const result = runSimulation(draft, locale);
       const current = result.byRuleSet['current-law-2026-11']!;
-      const date = current.earliestDate!;
-      expect(date).toBe('2028-06-01');
+      expect(current.earliestDate).toBe(date);
       const html = renderToStaticMarkup(
         <LocaleContext value={{ locale, setLocale: () => {} }}>
           <ResultView
@@ -162,18 +196,19 @@ test.each(['zh-CN', 'en'] as const)(
           />
         </LocaleContext>,
       );
-      const facts = `<dt>${t(label, locale)}</dt><dd><time dateTime="${date}">`;
-      expect(html).toContain(facts);
-      const timeMet = t('gap.timeMet', locale)
-        .replace('{date}', date)
-        .replace(
-          '{rules}',
-          current.rules.find(({ id }) => id === 'CL-ENGLISH')!.title,
-        );
+      const label = unmet ? 'country.timeDate' : 'result.earliest';
+      expect(html).toContain(
+        `<dt>${t(label, locale)}</dt><dd><time dateTime="${date}">`,
+      );
       const earliest = t('gap.earliest', locale).replace('{date}', date);
-      const timeOnly = label === 'country.timeDate';
-      expect(html).toContain(timeOnly ? timeMet : earliest);
-      expect(html).not.toContain(timeOnly ? earliest : timeMet);
+      if (unmet) {
+        expect(html).toContain(
+          t('gap.timeMet', locale)
+            .replace('{date}', date)
+            .replace('{rules}', unmet),
+        );
+        expect(html).not.toContain(earliest);
+      } else expect(html).toContain(earliest);
       // The progress page gives the dates under the names shown here.
       const [column] = ukModule.run(draft, locale).columns;
       expect(shownDates(ukModule, column.pathways[0])).toEqual([

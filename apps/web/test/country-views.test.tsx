@@ -136,9 +136,17 @@ test('the UK date control shows a missing assessment in both columns when depend
   const date = '2024-11-23';
   const adjusted = renderToStaticMarkup(
     <WhatIfView
-      country={ukModule}
+      country={{
+        ...ukModule,
+        whatif: {
+          ...ukModule.whatif,
+          initial: (draft) => ({
+            ...ukModule.whatif.initial(draft),
+            simulationDate: date,
+          }),
+        },
+      }}
       draft={ukDraft}
-      target={{ focus: 'date', assessment: { earliestDate: date } }}
     />,
   );
   expect(adjusted).toMatch(new RegExp(`id="whatif-date"[^>]*value="${date}"`));

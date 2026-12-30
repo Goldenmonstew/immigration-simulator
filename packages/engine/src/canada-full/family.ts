@@ -159,11 +159,9 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     req.simulationDate;
   const provDate = filing.provincial ?? req.simulationDate;
   const incomeTables = v.familyQuebecIncome.value;
-  const incomeTable = quebecYear(incomeTables, provDate);
-  const tableUnpublished = provDate > incomeTables.at(-1)!.to;
   // Earlier undertakings count at the amounts in force when the application is
-  // examined, and which year's amounts apply to the rest is open (PD-682): the
-  // filing year's tables do not settle one still undecided in a later year.
+  // examined, and which year's amounts apply to the rest is open (PD-682): one
+  // still undecided in a later year than its filing is checked against both.
   const examinedLater =
     q?.mifiDecision !== 'approved' &&
     q?.mifiDecision !== 'refused' &&
@@ -297,19 +295,6 @@ export function familyChecks({ req, L, check }: Context): Item[] {
   );
   const incomeOk = (met: boolean | undefined) =>
     needIncome === undefined ? undefined : !needIncome || met;
-  const aAmount =
-    incomeTable &&
-    scale(q?.ownHouseholdSize, incomeTable.own, incomeTable.ownExtra);
-  const bAmount =
-    incomeTable &&
-    q?.sponsoredGroups?.reduce(
-      (sum, group) => sum + quebecGroupIncome(group, incomeTable),
-      0,
-    );
-  const total =
-    aAmount !== undefined && bAmount !== undefined
-      ? aAmount + bAmount
-      : undefined;
   const prDate = f.permanentResidenceDate;
   const fed = v.familyUndertaking.value;
   const provincial = v.familyQcUndertaking.value;
@@ -340,28 +325,122 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       ? otherBirths.map(childTerm)
       : [provincial.youngEndAge]),
   );
+  const income = q?.eligibleCanadianIncome;
   const assets = q?.eligibleCanadianAssets;
-  const withAssets = (years: number) =>
-    matches(
-      q?.eligibleCanadianIncome === undefined || assets === undefined
-        ? undefined
-        : q.eligibleCanadianIncome + assets / years,
-      total,
+  const sum = (amounts: number[]) => amounts.reduce((a, b) => a + b, 0);
+  const examinedTable =
+    examinedLater && quebecYear(incomeTables, req.simulationDate);
+  // The amounts of the year `on` falls in, and whether the means reach them.
+  const incomeFor = (on: IsoDate) => {
+    const table = quebecYear(incomeTables, on);
+    const own = table && scale(q?.ownHouseholdSize, table.own, table.ownExtra);
+    const groups = q?.sponsoredGroups;
+    // Earlier undertakings take the amounts in force at the examination,
+    // whatever the year of the rest (GPI 3.1 §6.3.4, p.29). The rows do not say
+    // which these are, only the applications how many are new, so the total is
+    // the lowest there can be.
+    const rises =
+      table && examinedTable && groups
+        ? groups
+            .map(
+              (group) =>
+                quebecGroupIncome(group, examinedTable) -
+                quebecGroupIncome(group, table),
+            )
+            .sort((a, b) => b - a)
+        : [];
+    const before = Math.max(
+      0,
+      rises.length - (q?.applications ?? rises.length),
     );
-  const termDecides =
-    matches(q?.eligibleCanadianIncome, aAmount) === true &&
-    withAssets(shortestTerm) !== withAssets(longestTerm);
-  const qcIncome =
-    incomeTable && q?.eligibleCanadianIncome !== undefined
-      ? all(
-          matches(q.eligibleCanadianIncome, aAmount),
-          any(
-            matches(q.eligibleCanadianIncome, total),
-            termDecides ? undefined : withAssets(longestTerm),
-          ),
-          q.resourcesSustainable,
-        )
+    const earlier = sum(rises.slice(rises.length - before));
+    const total =
+      table && own !== undefined && groups
+        ? own + sum(groups.map((g) => quebecGroupIncome(g, table))) + earlier
+        : undefined;
+    const withAssets = (years: number) =>
+      matches(
+        income === undefined || assets === undefined
+          ? undefined
+          : income + assets / years,
+        total,
+      );
+    const termDecides =
+      matches(income, own) === true &&
+      withAssets(shortestTerm) !== withAssets(longestTerm);
+    return {
+      year: on.slice(0, 4),
+      published: on <= incomeTables.at(-1)!.to,
+      own,
+      total,
+      // It has earlier undertakings at the later amounts, and would be higher
+      // if they were other rows.
+      mixed: earlier > 0,
+      lowest: earlier < sum(rises.slice(0, before)),
+      termDecides,
+      enough: all(
+        matches(income, own),
+        any(
+          matches(income, total),
+          termDecides ? undefined : withAssets(longestTerm),
+        ),
+      ),
+    };
+  };
+  const filed = incomeFor(provDate);
+  const examined = examinedLater ? incomeFor(req.simulationDate) : filed;
+  // The amounts only go up, so means short of the filing year's are short of
+  // both.
+  const enough =
+    filed.enough === false || filed.enough === examined.enough
+      ? filed.enough
       : undefined;
+  const years = examinedLater ? [filed, examined] : [filed];
+  const open = enough === undefined ? years : [];
+  const unpublished = open.find(({ published }) => !published)?.year;
+  const termDecides = open.some((year) => year.termDecides);
+  const qcIncome =
+    quebecYear(incomeTables, provDate) && income !== undefined
+      ? all(enough, q?.resourcesSustainable)
+      : undefined;
+  const earlierAt = filed.mixed
+    ? L(
+        `（以前的承诺按 ${examined.year} 年的）`,
+        ` (with earlier undertakings at those of ${examined.year})`,
+      )
+    : '';
+  const incomeYears = () => {
+    const later = L(
+      '审查看的是审查前 12 个月的收入，到时也要达到。',
+      ' The examination looks at income in the 12 months before it, which must reach them too.',
+    );
+    if (enough)
+      return (
+        L(
+          '按你填的收入和资产，两年的数额都够。',
+          ' The income and assets you entered reach the amounts of both years.',
+        ) + later
+      );
+    if (enough === false && !examined.published)
+      return L(
+        `按你填的收入和资产，连 ${filed.year} 年的数额都不够。${examined.year} 年的收入表还没有公布，这里按数额逐年上调推断，也不会够。`,
+        ` The income and assets you entered fall short even of the ${filed.year} amounts. The ${examined.year} tables are not published yet: this result assumes that the amounts keep going up every year.`,
+      );
+    if (enough === false)
+      return L(
+        `按你填的收入和资产，连 ${filed.year} 年的数额${earlierAt}都不够，而数额逐年上调。`,
+        ` The income and assets you entered fall short even of the ${filed.year} amounts${earlierAt}, and the amounts go up every year.`,
+      );
+    if (filed.enough && examined.enough === false)
+      return L(
+        `按你填的收入和资产，够 ${filed.year} 年的数额${earlierAt}，不够 ${examined.year} 年的：须向 MII 确认按哪一年（PD-682）。`,
+        ` The income and assets you entered reach the ${filed.year} amounts${earlierAt} but not those of ${examined.year}: confirm with the MII which year applies (PD-682).`,
+      );
+    return L(
+      '须向 MII 确认按哪一年（PD-682）。',
+      ' Confirm with the MII which year applies (PD-682).',
+    );
+  };
   let fedEnd: IsoDate | undefined, provEnd: IsoDate | undefined;
   if (prDate && partner === true) {
     fedEnd = provEnd = addYears(prDate, fed.partnerYears);
@@ -692,13 +771,13 @@ export function familyChecks({ req, L, check }: Context): Item[] {
     check(
       'CA-R78',
       L('魁省收入与在加资产', 'Québec income and Canadian assets'),
-      qcOnly(incomeOk(examinedLater && qcIncome ? undefined : qcIncome)),
+      qcOnly(incomeOk(qcIncome)),
       qc === false || needIncome === false
         ? ex
-        : (tableUnpublished
+        : (unpublished
             ? L(
-                `魁省 ${provDate.slice(0, 4)} 年的担保收入表还没有公布，暂时不能核对金额。这些金额每年 1 月 1 日调整。`,
-                `Québec has not published its sponsor income tables for ${provDate.slice(0, 4)}, so the amounts cannot be checked yet. They change every January 1. `,
+                `魁省 ${unpublished} 年的担保收入表还没有公布，暂时不能核对金额。这些金额每年 1 月 1 日调整。`,
+                `Québec has not published its sponsor income tables for ${unpublished}, so the amounts cannot be checked yet. They change every January 1. `,
               )
             : '') +
             L(
@@ -724,19 +803,22 @@ export function familyChecks({ req, L, check }: Context): Item[] {
               : '') +
             (examinedLater
               ? L(
-                  `${provDate.slice(0, 4)} 年递交、到 ${req.simulationDate.slice(0, 4)} 年还没有决定的，既有承诺改按审查时有效的表 B 计算；本户和本次担保的人按哪年的数额，官方文件说法不一（PD-682），须向 MII 确认。`,
-                  ` If an application filed in ${provDate.slice(0, 4)} is still undecided in ${req.simulationDate.slice(0, 4)}, earlier undertakings count at the table B amounts in force at the examination. Official documents differ on which year’s amounts apply to your household and the people sponsored this time (PD-682). Confirm with the MII.`,
-                )
+                  `${filed.year} 年递交、到 ${examined.year} 年还没有决定的，既有承诺按审查时有效的表 B 计算；本户和本次担保的人按哪年的数额，官方文件说法不一。`,
+                  ` If an application filed in ${filed.year} is still undecided in ${examined.year}, earlier undertakings count at the table B amounts in force at the examination. Official documents differ on which year’s amounts apply to your household and the people sponsored this time.`,
+                ) + incomeYears()
               : L(
                   '既有承诺按审查申请时有效的表 B 计算，审查跨年的，数额会变。',
                   ' Earlier undertakings count at the table B amounts in force when the application is examined, so they change if that runs into another year.',
                 )) +
-            (total !== undefined
-              ? L(
-                  ` ${provDate.slice(0, 4)} 年的数额 A: CAD ${aAmount}; A+B: CAD ${total}.`,
-                  ` ${provDate.slice(0, 4)} amounts A: CAD ${aAmount}; A+B: CAD ${total}.`,
-                )
-              : ''),
+            years
+              .filter(({ total }) => total !== undefined)
+              .map(({ year, own, total, mixed, lowest }) =>
+                L(
+                  ` ${year} 年的数额${mixed ? earlierAt : ''} A: CAD ${own}; A+B: CAD ${total}${lowest ? '（没有标明哪一组是以前的承诺，按总额最低的算）' : ''}.`,
+                  ` ${year} amounts${mixed ? earlierAt : ''} A: CAD ${own}; A+B: CAD ${total}${lowest ? ' (the lowest it can be, as the groups do not say which undertakings are the earlier ones)' : ''}.`,
+                ),
+              )
+              .join(''),
       [
         ref('SRC-261', 'IRPR ss.133(1)(j)(ii), 137'),
         ...v.familyQuebecIncome.sources,
@@ -746,7 +828,9 @@ export function familyChecks({ req, L, check }: Context): Item[] {
           'GPI 3.1 §6.3.4: assets divided by the years of the undertaking (p.28), set in §5.8 (pp.18–19)',
         ),
         ...v.familyQcAssets.sources,
-        ...(tableUnpublished ? [quebecAdjustment] : []),
+        ...(years.every(({ published }) => published)
+          ? []
+          : [quebecAdjustment]),
         ...(examinedLater
           ? [
               ref(
@@ -758,8 +842,8 @@ export function familyChecks({ req, L, check }: Context): Item[] {
       ],
       [
         'PD-255',
-        ...(tableUnpublished ? ['PD-680'] : []),
-        ...(examinedLater ? ['PD-682'] : []),
+        ...(unpublished ? ['PD-680'] : []),
+        ...(examinedLater && enough === undefined ? ['PD-682'] : []),
         ...(termDecides ? ['PD-683'] : []),
       ],
     ),
