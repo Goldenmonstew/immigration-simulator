@@ -593,7 +593,8 @@ test('the date a principal gives a later dependant holds when the comparison mov
     runSimulation(activeUkAnswers(draft)).byRuleSet['current-law-2026-11']!;
   const draft = studentThenPartner();
   const none = { principal: undefined, principalCompleted: undefined };
-  expect(law(studentThenPartner(none)).earliestDate).toBeUndefined();
+  // Without them, only long residence gives a date.
+  expect(law(studentThenPartner(none)).earliestDate).toBe('2034-08-04');
   const { earliestDate, outcome } = law(draft);
   expect([outcome, earliestDate]).toEqual([
     'LIKELY_NOT_ELIGIBLE',

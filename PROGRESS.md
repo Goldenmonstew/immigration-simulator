@@ -3888,3 +3888,4 @@
 | 4820 | 契约里关于随行家属路线的几处改成一致：伴侣、子女比主申请人晚换签的，按主申请人那时的路线算（4762），不再写"按原来那条看"；另补一条已知限制，以后才以子女身份持学生等随行许可的不按这一点算 | `docs/contracts.md` |
 | 4821 | 英国改革栏：今天的许可不计入、登记了以后换到计入的许可，又因为最低收入没有日期的，说明补上原因：以后各税年按最近一个税年的收入推算，仍达不到最低收入。原来只写换签以后才起算。日期和检查项不变 | `packages/engine/src/aggregate.ts`、`packages/engine/src/rules/es-contribution.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |
 | 4824 | 第五批（任务 296）合并后重算基线：学生、毕业生有了长居日期，只持访问签证的由信息不足改为不符合，其余是说明与来源；写任务报告 | `apps/web/test/__snapshots__/`、`packages/engine/test/__snapshots__/`、`packages/game/test/__snapshots__/`、`docs/review/adviser-packet.md`、`docs/tasks/reports/296-fifth-batch.md` |
+| 4825 | 学生以后转随行、没填主申请人的，现在按长居给日期（任务 296 英国部分），网页测试的断言跟着改 | `apps/web/test/family.test.tsx` |
