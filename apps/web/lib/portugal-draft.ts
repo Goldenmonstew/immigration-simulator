@@ -332,7 +332,9 @@ function order(errors: Errors, id: string, start: unknown, end: unknown) {
 function validEnumAnswer(field: PortugalField, value: unknown) {
   if (field.type === 'choice')
     return (
-      typeof value === 'string' && value !== '' && field.options.includes(value)
+      typeof value === 'string' &&
+      value !== '' &&
+      field.options.includes(value)
     );
   return (
     field.type === 'multi' &&

@@ -71,7 +71,7 @@ function otherWouldCount(draft: Draft, result: CountryResult): boolean {
     ).byRuleSet[law] ?? {};
   const now = result.columns.find(({ id }) => id === law)?.pathways[0]
     ?.earliestDate;
-  return !!earliestDate && (!now || earliestDate < now);
+  return !!earliestDate && !!now && earliestDate < now;
 }
 
 export const ukModule: CountryModule<Draft, WhatIf> = {
