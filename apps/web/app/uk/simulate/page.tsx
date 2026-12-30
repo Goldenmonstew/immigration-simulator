@@ -1,7 +1,11 @@
 'use client';
 
 import { countryPath } from '../../../lib/site-countries';
-import { keepFourDigitYears, steps } from '../../../lib/questionnaire';
+import {
+  keepFourDigitYears,
+  steps,
+  stopAtWrongYears,
+} from '../../../lib/questionnaire';
 import site from '../../site.module.css';
 import styles from '../../simulate/form.module.css';
 import { useFormKit } from './form-kit';
@@ -122,6 +126,7 @@ export default function SimulatePage() {
             </p>
             <form
               onSubmit={submit}
+              onSubmitCapture={(event) => stopAtWrongYears(event, setErrors)}
               onChangeCapture={(event) => keepFourDigitYears(event, setErrors)}
               noValidate
               autoComplete="off"

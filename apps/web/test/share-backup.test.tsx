@@ -3196,6 +3196,77 @@ test.each(misshapenDrafts)(
 );
 
 test.each(writeCountries)(
+  'going on from a %s step with a clearly mistyped year stops there, beside the first such box, and nothing saved is touched (task 296)',
+  (_, country, questionnaire) => {
+    location.pathname = countryPath(country.id, 'simulate');
+    const key = `${country.id}-immigration-draft-v${country.version}`;
+    const focus = vi.fn();
+    vi.stubGlobal('requestAnimationFrame', (run: () => void) => run());
+    // In a section closed by hand, which has to open to show the field.
+    vi.spyOn(document, 'getElementById').mockImplementation(
+      (id) =>
+        ({
+          closest: (section: string) => ({
+            setAttribute: (name: string) => focus(section, name),
+          }),
+          focus: () => focus(id),
+        }) as unknown as HTMLElement,
+    );
+    const page = questionnaire();
+    page.settle();
+    page.edit({ simulationDate: '2026-01-05' });
+    const saved = storage.get(key);
+    /** Whether “continue” was stopped before the step itself is checked. */
+    const stopped = (...inputs: object[]) => {
+      const [form] = page.find((element) => element.type === 'form');
+      const event = {
+        currentTarget: { querySelectorAll: () => inputs },
+        preventDefault: vi.fn(),
+        stopPropagation: vi.fn(),
+      };
+      (form.props.onSubmitCapture as (event: object) => void)(event);
+      page.settle();
+      expect(event.preventDefault.mock.calls).toEqual(
+        event.stopPropagation.mock.calls,
+      );
+      return event.stopPropagation.mock.calls.length > 0;
+    };
+    const fine = [
+      { id: 'a', type: 'date', value: '1900-01-01' },
+      { id: 'b', type: 'date', value: '2100-12-31' },
+      { id: 'c', type: 'month', value: '2029-01' },
+      { id: 'd', type: 'date', value: '' },
+      { id: 'e', type: 'text', value: '0019-01-05' },
+      { id: 'f', type: 'number', value: '2205' },
+    ];
+    expect(stopped(...fine)).toBe(false);
+    expect(page.errors()).toEqual({});
+    for (const [type, value] of [
+      ['date', '0019-01-05'],
+      ['date', '1899-12-31'],
+      ['date', '2101-01-01'],
+      ['month', '0202-01'],
+      ['datetime-local', '2205-01-05T10:00'],
+    ]) {
+      focus.mockClear();
+      const wrong = { id: 'born', type, value };
+      expect(
+        stopped(...fine, wrong, { ...wrong, id: 'left' }),
+        `${type} ${value}`,
+      ).toBe(true);
+      expect(page.errors()).toEqual({
+        born: 'error.year',
+        left: 'error.year',
+      });
+      expect(focus.mock.calls).toEqual([['details', 'open'], ['born']]);
+    }
+    expect(page.draft().simulationDate).toBe('2026-01-05');
+    expect(storage.get(key)).toBe(saved);
+    page.unmount();
+  },
+);
+
+test.each(writeCountries)(
   'a %s date, month or date and time with a year of more than four digits is stopped with a message on its field, and the saved draft still reads (review201-2)',
   (_, country, questionnaire) => {
     location.pathname = countryPath(country.id, 'simulate');

@@ -23,7 +23,7 @@ const questionsByStep = <D>(
   }));
 
 /** The questions that take an answer themselves, however deep they are. */
-const answerable = (questions: readonly Question[]): Question[] =>
+export const answerable = (questions: readonly Question[]): Question[] =>
   questions.flatMap((question) => {
     if (question.type === 'note') return [];
     if (question.type === 'group' || question.type === 'set')

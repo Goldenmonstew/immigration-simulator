@@ -185,6 +185,7 @@ export const japanWhatIf: CountryWhatIf<JapanDraft, JapanWhatIf> = {
     }
     return errors;
   },
+  dates: ({ returns }) => Object.entries(returns),
   Controls: JapanWhatIfControls,
   dated: {
     machine: japanMachine,

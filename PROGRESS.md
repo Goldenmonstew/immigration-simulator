@@ -3739,4 +3739,5 @@
 
 | # | 改动描述 | 涉及文件 |
 | --- | --- | --- |
+| 4756 | 年份明显打错（1900 年以前、2100 年以后，例如 0019 或 2205）时，12 国问卷点“继续”或“查看结果”会停在这一页，在那个日期框旁边提示，读屏读得到，焦点移过去；“假如”里的每个日期框也提示，改好以前不比较。原来把看得见的 50 个日期框逐个改错，0019 年有 35 个照样放行，2205 年有 36 个。敲字的时候不查：2029 会先经过 0002、0020、0202。`validDate`、各国的校验和读取都没有动，已存的草稿、情景和链接照样读得回来、照样出结果，走到那一页点“继续”才提示。App 的问卷不走这两处，已写进契约 | `apps/web/lib/{questionnaire,whatif,dated-questions,canada-whatif,ireland-whatif,japan-whatif,malaysia-whatif,new-zealand-whatif,united-states-whatif}.ts`、`apps/web/components/{questionnaire-shell,whatif-lab}.tsx`、`apps/web/app/uk/simulate/page.tsx`、`apps/web/app/uk/whatif/controls.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/{share-backup,date-input-max,whatif-renewal}.test.tsx`、`apps/e2e/tests/questionnaire.spec.ts`、`docs/{questionnaire-machine,contracts}.md` |
 | 4757 | 英国已完成的问卷里金额或模拟日期有误的，不再整份读不出来：保留全部答案，回到有误的那一步，结果页写明从哪一步继续（做法同新西兰、加拿大）；主申请人的答案有误的，直接打开主申请人的那一步。问卷因为筛查题答"是"提前结束的，后面的答案不参与判断，照常显示结论：原来先在后面的步骤填了负数、或清空模拟日期，再回去把筛查题改成"是"，结果页会说草稿无法读取。分享链接和"保存的情景"里有误的照旧不载入 | `apps/web/lib/{uk-draft,questionnaire}.ts`、`apps/web/test/{scenarios,share,review129-2}.test.ts` |

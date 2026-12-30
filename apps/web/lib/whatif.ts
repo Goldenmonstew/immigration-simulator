@@ -65,6 +65,9 @@ export interface CountryWhatIf<D, K> {
   // What else to say of taking them as renewed.
   renewedNote?: (draft: D) => TranslationKey | undefined;
   validate: (afterDraft: D, knobs: K) => Record<string, TranslationKey>;
+  // The date boxes beside the date compared: the key each shows its error
+  // under, and its date.
+  dates?: (knobs: K, afterDraft: D) => [string, string | undefined][];
   Controls: ComponentType<WhatIfControlsProps<D, K>>;
   // To ask again, for the date compared, the questions whose answers held for
   // the questionnaire's alone (contracts §24). `asks` picks them, by whether

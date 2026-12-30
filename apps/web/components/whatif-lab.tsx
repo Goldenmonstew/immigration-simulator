@@ -20,11 +20,13 @@ import {
   pathwayTitle,
 } from '../lib/country-module';
 import {
+  answerable,
   askedAgain,
   withDatedAnswers,
   type DatedAnswer,
 } from '../lib/dated-questions';
 import { today, validDate } from '../lib/dates';
+import { wrongYear } from '../lib/questionnaire';
 import type { Question } from '../lib/machine';
 import { readPageResult } from '../lib/page-result';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
@@ -443,9 +445,25 @@ function WhatIfLab<D extends CountryDraft, K>({
   const answered = (of: D) =>
     dated ? withDatedAnswers(dated.machine, of, answers, date) : of;
   const afterDraft = answered(applied);
-  const errors = controls.validate(afterDraft, knobs);
+  // A clearly mistyped year is said beside its box, and nothing is compared
+  // until it is put right. One the questionnaire already holds stays as it is.
+  const dates = (values: K, of: D) => [
+    ['date', String(values[dateKnob])] as const,
+    ...(controls.dates?.(values, of) ?? []),
+  ];
+  const held = dates(start, draft);
+  const mistyped = Object.fromEntries(
+    dates(knobs, afterDraft)
+      .filter(
+        ([key, value]) =>
+          wrongYear(value) &&
+          !held.some(([other, was]) => other === key && was === value),
+      )
+      .map(([key]) => [key, 'error.year' as const]),
+  );
+  const errors = { ...controls.validate(afterDraft, knobs), ...mistyped };
   let asked: Question[] = [];
-  if (dated && date !== first && validDate(date)) {
+  if (dated && date !== first && validDate(date) && !mistyped.date) {
     const moved = controls.apply(draft, { ...start, [dateKnob]: date });
     asked = askedAgain(
       dated.machine,
@@ -464,9 +482,18 @@ function WhatIfLab<D extends CountryDraft, K>({
             .map(({ step }) => country.validateStep({ ...afterDraft, step })),
         )
       : {};
-  const compared = Object.keys(errors).length
-    ? undefined
-    : readPageResult(country, locale, afterDraft, 'preview');
+  const askedYears = answerable(asked).filter(
+    (question) =>
+      (question.type === 'date' ||
+        question.type === 'month' ||
+        question.type === 'datetime') &&
+      wrongYear(question.value),
+  );
+  for (const { id } of askedYears) askedErrors[id] = 'error.year';
+  const compared =
+    Object.keys(errors).length || askedYears.length
+      ? undefined
+      : readPageResult(country, locale, afterDraft, 'preview');
   const after = compared?.result;
   const beforeColumns = displayedColumns(country, before);
   // One pairing feeds both the phone summary and the comparison columns.

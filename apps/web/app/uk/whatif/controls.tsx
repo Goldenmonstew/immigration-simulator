@@ -50,7 +50,7 @@ export function UkWhatIfControls({
 }: WhatIfControlsProps<Draft, WhatIf>) {
   const { t, locale } = useTranslation();
   const p = punct(locale);
-  const { simulationDate: dateError, earnings: incomeError } = errors;
+  const { date: dateError, earnings: incomeError } = errors;
   const form = useQuestionKit(
     afterDraft,
     (action) =>
@@ -326,34 +326,34 @@ export function UkWhatIfControls({
       </label>
       {whatIf.trip && (
         <div className={styles.tripFields}>
-          <div className={styles.field}>
-            <label htmlFor="whatif-trip-from">{t('whatif.tripFrom')}</label>
-            <input
-              id="whatif-trip-from"
-              type="date"
-              value={whatIf.trip.from}
-              onChange={(event) =>
-                update({
-                  trip: { ...whatIf.trip!, from: event.target.value },
-                })
-              }
-              max={MAX_DATE}
-            />
-          </div>
-          <div className={styles.field}>
-            <label htmlFor="whatif-trip-to">{t('whatif.tripTo')}</label>
-            <input
-              id="whatif-trip-to"
-              type="date"
-              value={whatIf.trip.to}
-              onChange={(event) =>
-                update({
-                  trip: { ...whatIf.trip!, to: event.target.value },
-                })
-              }
-              max={MAX_DATE}
-            />
-          </div>
+          {(['from', 'to'] as const).map((end) => {
+            const id = `whatif-trip-${end}`;
+            return (
+              <div key={end} className={styles.field}>
+                <label htmlFor={id}>
+                  {t(end === 'from' ? 'whatif.tripFrom' : 'whatif.tripTo')}
+                </label>
+                <input
+                  id={id}
+                  type="date"
+                  value={whatIf.trip![end]}
+                  aria-invalid={!!errors[id]}
+                  aria-describedby={errors[id] ? `${id}-error` : undefined}
+                  onChange={(event) =>
+                    update({
+                      trip: { ...whatIf.trip!, [end]: event.target.value },
+                    })
+                  }
+                  max={MAX_DATE}
+                />
+                {errors[id] && (
+                  <p id={`${id}-error`} role="alert" className={styles.error}>
+                    {t(errors[id])}
+                  </p>
+                )}
+              </div>
+            );
+          })}
           <p className={site.muted} role="status">
             {!whatIf.trip.from || !whatIf.trip.to
               ? t('whatif.tripIncomplete')
@@ -383,7 +383,7 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
       ...afterDraft,
       step: 8,
     });
-    if (dateError) errors.simulationDate = dateError;
+    if (dateError) errors.date = dateError;
     // As in the questionnaire, once they are answered for this date.
     if (controls.answers?.some(({ date }) => date === controls.simulationDate))
       Object.assign(errors, dated);
@@ -396,5 +396,22 @@ export const ukWhatIf: CountryWhatIf<Draft, WhatIf> = {
       errors.earnings = 'error.number';
     return errors;
   },
+  dates: ({ trip, answers, simulationDate }, { timeline, principal }) => [
+    ['whatif-trip-from', trip?.from],
+    ['whatif-trip-to', trip?.to],
+    // Answered here, for this date.
+    ...(answers?.some(({ date }) => date === simulationDate)
+      ? ([
+          [
+            'family-maintenance-decisionDate',
+            timeline.familyMaintenance?.decisionDate,
+          ],
+          [
+            'principal-family-maintenance-decisionDate',
+            principal?.familyMaintenance?.decisionDate,
+          ],
+        ] satisfies [string, string | undefined][])
+      : []),
+  ],
   Controls: UkWhatIfControls,
 };

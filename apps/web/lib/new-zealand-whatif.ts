@@ -240,5 +240,6 @@ export const nzWhatIf: CountryWhatIf<NzDraft, NzWhatIf> = {
         }
     return errors;
   },
+  dates: ({ lastReturn }) => [['lastReturn', lastReturn]],
   Controls: NzWhatIfControls,
 };

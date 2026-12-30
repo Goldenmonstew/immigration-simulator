@@ -733,6 +733,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'form.draftUnreadable':
     'The draft saved on this device could not be read. Continuing to fill in the questionnaire will overwrite it.',
   'form.yearDigits': 'The year can only have four digits.',
+  'error.year':
+    'This year looks wrong. Please check it: it should be between 1900 and 2100.',
   'form.continue': 'Continue',
   'form.back': 'Back',
   'form.results': 'View results',

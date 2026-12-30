@@ -237,5 +237,9 @@ export const unitedStatesWhatIf: CountryWhatIf<UsDraft, UnitedStatesWhatIf> = {
     }
     return errors;
   },
+  dates: ({ returnOn, decisionOn }) => [
+    ['returnOn', returnOn],
+    ['decision', decisionOn],
+  ],
   Controls: UnitedStatesWhatIfControls,
 };

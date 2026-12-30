@@ -12,7 +12,11 @@ import {
 import type { TranslationKey } from '../i18n';
 import { useTranslation } from '../i18n/locale';
 import type { CountryDraft, CountryModule } from '../lib/country-module';
-import { keepFourDigitYears, withoutYearErrors } from '../lib/questionnaire';
+import {
+  keepFourDigitYears,
+  stopAtWrongYears,
+  withoutYearErrors,
+} from '../lib/questionnaire';
 import { countryPath } from '../lib/site-countries';
 import {
   draftStorage,
@@ -232,6 +236,7 @@ export function QuestionnaireShell<D extends CountryDraft, K>({
         </p>
         <form
           onSubmit={submit}
+          onSubmitCapture={(event) => stopAtWrongYears(event, setErrors)}
           onChangeCapture={(event) => keepFourDigitYears(event, setErrors)}
           noValidate
           autoComplete="off"

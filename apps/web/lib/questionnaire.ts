@@ -981,6 +981,43 @@ export function keepFourDigitYears(
   setErrors((errors) => ({ ...errors, [input.id]: 'form.yearDigits' }));
 }
 
+// Nobody living was born before 1900, no question is about anyone further
+// back, and no permission or plan reaches past 2100.
+export const wrongYear = (date?: string) =>
+  !!date && /^\d{4}-/.test(date) && (date < '1900' || date >= '2101');
+
+// Each questionnaire form checks the years of its date inputs before the step
+// itself is: a clearly mistyped one keeps the page there, its field says why
+// and takes the focus. Only here, and not while it is typed: 2029 is first
+// reported as 0002, 0020 and 0202, and answers saved before with such a year
+// are still read and assessed.
+export function stopAtWrongYears(
+  event: {
+    currentTarget: HTMLFormElement;
+    preventDefault(): void;
+    stopPropagation(): void;
+  },
+  setErrors: (errors: Errors) => void,
+) {
+  const ids = Array.from(event.currentTarget.querySelectorAll('input'))
+    .filter(
+      (input) =>
+        dateInputTypes.includes(givenType(input)) && wrongYear(input.value),
+    )
+    .map(({ id }) => id);
+  if (!ids.length) return;
+  event.preventDefault();
+  event.stopPropagation();
+  setErrors(Object.fromEntries(ids.map((id) => [id, 'error.year'])));
+  // Once shown. The message opens the section the field is in, but not again
+  // where it was closed by hand since.
+  requestAnimationFrame(() => {
+    const first = document.getElementById(ids[0]);
+    first?.closest('details')?.setAttribute('open', '');
+    first?.focus();
+  });
+}
+
 // A year message explains only the change it stopped. The next change written
 // to the draft, such as removing a row or answering another question, takes
 // every such message away.

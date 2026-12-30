@@ -174,6 +174,7 @@ export const malaysiaWhatIf: CountryWhatIf<MalaysiaDraft, MalaysiaWhatIf> = {
     }
     return errors;
   },
+  dates: ({ prSince }) => [['prSince', prSince]],
   Controls: MalaysiaWhatIfControls,
   // As in "what is missing": fees, notes, terms after approval and review
   // factors never decide a route.

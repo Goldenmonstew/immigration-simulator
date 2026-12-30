@@ -34,6 +34,8 @@ import type { CountryDraft, CountryModule } from '../lib/country-module';
 import * as questionnaire from '../lib/questionnaire';
 import { MAX_DATE } from '../lib/questionnaire';
 import { t } from '../i18n';
+import { readPageResult } from '../lib/page-result';
+import { readStoredDraft } from '../lib/storage';
 import { ukModule } from '../lib/uk-module';
 
 vi.mock('react', { spy: true });
@@ -379,6 +381,61 @@ test.each(countries.map((entry) => [entry.module.id, entry] as const))(
       expect(
         html.match(new RegExp(`id="${id}-error"[^>]*>([^<]*)<`))?.[1],
       ).toBe(t('form.yearDigits', locale));
+    }
+  },
+);
+
+// Task 296: a clearly mistyped year, such as 0019, stops at its date box.
+test.each(countries.map((entry) => [entry.module.id, entry] as const))(
+  'that a year looks wrong is said beside every date input of the %s questionnaire, and read out with it',
+  (_, { Page, module, drafts }) => {
+    for (const locale of ['zh-CN', 'en'] as const)
+      for (const draft of [module.createDraft(), ...drafts()]) {
+        const ids = questionnaireSteps(Page, draft)
+          .flatMap(dateInputs)
+          .map(({ id }) => id!);
+        const errors = Object.fromEntries(
+          ids.map((id) => [id, 'error.year' as never]),
+        );
+        const html = questionnaireSteps(Page, draft, errors, locale).join('');
+        const shown = dateInputs(html);
+        expect(shown.map(({ id }) => id)).toEqual(ids);
+        for (const { tag, id } of shown) {
+          expect(tag).toContain('aria-invalid="true"');
+          expect(
+            /aria-describedby="([^"]*)"/.exec(tag)?.[1].split(' '),
+          ).toContain(`${id}-error`);
+          expect(
+            html.match(new RegExp(`id="${id}-error"[^>]*>([^<]*)<`))?.[1],
+          ).toBe(t('error.year', locale));
+        }
+      }
+  },
+);
+
+// Only going on from its page asks for it: the answers are read as before.
+test.each(countries.map((entry) => [entry.module.id, entry] as const))(
+  'saved %s answers with such a year still open as finished and give a result',
+  (_, { module, drafts }) => {
+    for (const draft of drafts()) {
+      const finished = { ...draft, completed: true };
+      const born = JSON.stringify(finished).replace(
+        /("(?:dateOfBirth|birthDate)":")\d{4}/g,
+        (_, field) => `${field}0019`,
+      );
+      const later = JSON.stringify({
+        ...finished,
+        simulationDate: '2205-01-05',
+      });
+      for (const saved of [born, later]) {
+        const read = readStoredDraft(module, JSON.parse(saved))!;
+        expect(read.completed).toBe(true);
+        for (const year of ['"0019-', '"2205-'])
+          expect(JSON.stringify(read).includes(year)).toBe(
+            saved.includes(year),
+          );
+        expect(readPageResult(module, 'en', read).result).toBeDefined();
+      }
     }
   },
 );
