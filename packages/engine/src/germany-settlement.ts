@@ -457,23 +457,21 @@ function humanitarianSince(req: DeFullRequest) {
   // same (AVwV 26.4.8).
   const at = permits.findIndex((p) => p.kind === 'asylum' && p.from < since);
   const claim = since < simulationDate ? permits[at] : undefined;
-  const { from: next } = permits[at - 1] ?? {};
-  const open =
-    claim && next
-      ? {
-          from: claim.from,
-          days: daysBetween(
-            claim.from,
-            claim.to && !claim.renewing && claim.to < next
-              ? addDays(claim.to, 1)
-              : next,
-          ),
-          other: permits
-            .slice(0, at)
-            .filter((p) => !humanitarianKinds.includes(p.kind))
-            .at(-1),
-        }
-      : undefined;
+  const open = claim && {
+    from: claim.from,
+    // Until the decision, whatever else was held by then; without its date at
+    // most until the permits began.
+    days: daysBetween(
+      claim.from,
+      claim.to && !claim.renewing && claim.to < since
+        ? addDays(claim.to, 1)
+        : since,
+    ),
+    other: permits
+      .slice(0, at)
+      .filter((p) => !humanitarianKinds.includes(p.kind))
+      .at(-1),
+  };
   return { permits, trips, since, gap: 0, waited: [], open };
 }
 

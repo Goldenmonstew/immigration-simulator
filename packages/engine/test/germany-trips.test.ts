@@ -2647,11 +2647,19 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       });
     });
 
-    test('the procedure counts up to its end, or to the next permit', () => {
-      // Without an end entered 901 days, up to 2024-06-19.
+    test('the procedure counts up to the decision', () => {
+      // 892 days all the same if the other permit was issued before it.
+      const early = [
+        claim,
+        permit('skilled', '2023-06-01', '2024-07-31'),
+        since,
+      ];
+      expect(at('2027-02-20', early).status).toBe('NOT_MET');
+      expect(at('2027-02-21', early).status).toBe('UNKNOWN');
+      // Without its date perhaps up to the day before the permit: 943 days.
       const rows = [{ ...claim, to: undefined }, work, since];
-      expect(at('2027-02-11', rows).status).toBe('NOT_MET');
-      expect(at('2027-02-12', rows).status).toBe('UNKNOWN');
+      expect(at('2026-12-31', rows).status).toBe('NOT_MET');
+      expect(at('2027-01-01', rows).status).toBe('UNKNOWN');
     });
 
     test('nothing without such a permit, or with a confirmed start', () => {
