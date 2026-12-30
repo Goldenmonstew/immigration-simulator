@@ -3,7 +3,12 @@ import {
   earnedSettlement2026_11 as es,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, fullYears } from '../../dates';
-import { continuousRun, episodeOn } from '../../residence';
+import {
+  continuousRun,
+  episodeOn,
+  firstDue,
+  timelineAtFiling,
+} from '../../residence';
 import { defineRule, textFor } from '../../rule';
 import type { CefrLevel } from '@uk-immigration/policy-data';
 import {
@@ -81,26 +86,51 @@ export function exemptAgeFrom(
   );
 }
 
+type Counts = (episode: ImmigrationEpisode) => boolean;
+
+/** When fifteen years are complete for the run of permissions held on `day`. */
+function fifteenYearsOn(
+  timeline: PersonTimeline,
+  day: IsoDate,
+  counts: Counts,
+): IsoDate | undefined {
+  const [first] = continuousRun(
+    timelineAtFiling(timeline, day),
+    day,
+    counts,
+  ).episodes;
+  return (
+    first &&
+    addYears(first.validFrom, cl.values.settlementEnglishExceptionYears.value)
+  );
+}
+
 /**
  * The first day the 15-year exception can apply. For someone it is not for,
  * the same length of residence: an assessment on that day tells.
  */
-export const fifteenYearsFrom = (ctx: RuleContext, until?: IsoDate) =>
-  inSight(
-    fifteenYears(ctx)?.from ??
-      addYears(
-        continuousRun(ctx.timeline, ctx.simulationDate, () => true).episodes[0]
-          .validFrom,
-        cl.values.settlementEnglishExceptionYears.value,
-      ),
-    ctx.simulationDate,
-    until,
+export function fifteenYearsFrom(
+  ctx: RuleContext,
+  until?: IsoDate,
+): IsoDate | undefined {
+  const { timeline, simulationDate } = ctx;
+  const { counts, adult = '' } = fifteenYears(ctx) ?? { counts: () => true };
+  const complete = firstDue(timeline, simulationDate, (day) =>
+    fifteenYearsOn(timeline, day, counts),
   );
+  return (
+    complete &&
+    inSight(complete > adult ? complete : adult, simulationDate, until)
+  );
+}
 
 /** Whether that exception may apply to a filing on `date`. */
 export const mayBeExcepted = (ctx: RuleContext, date: IsoDate) => {
   const exception = fifteenYears(ctx);
-  return !!exception && exception.from <= date;
+  if (!exception) return false;
+  const { counts, adult = '' } = exception;
+  const complete = fifteenYearsOn(ctx.timeline, date, counts);
+  return !!complete && complete <= date && adult <= date;
 };
 
 export type SettlementLanguageRoute = 'LONG_RESIDENCE' | 'UK_ANCESTRY';
@@ -108,10 +138,13 @@ type Verdict = Omit<RuleResult, 'sources'> &
   Partial<Pick<RuleResult, 'sources'>>;
 
 /**
- * From when the 15-year exception can apply to a partner or child: EL 1.1(d),
- * KOL 1.1(d), or for Appendix KoLL cases, KoLL 3.2/4.14.
+ * Whether the 15-year exception is for them, as a partner or child: EL 1.1(d),
+ * KOL 1.1(d), or for Appendix KoLL cases, KoLL 3.2/4.14. Which permissions
+ * count, and the day from which they are an adult where that matters.
  */
-function fifteenYears(ctx: RuleContext) {
+function fifteenYears(
+  ctx: RuleContext,
+): { counts: Counts; adult?: IsoDate; basis: string } | undefined {
   const { timeline, simulationDate } = ctx;
   const fiveYearPartner = onFamilyPartnerFiveYear(timeline, simulationDate);
   const fiveYearChild = onFiveYearFamilyChild(ctx);
@@ -142,18 +175,14 @@ function fifteenYears(ctx: RuleContext) {
             e.familyPermission === 'PARTNER_TEN_YEAR')
         : e.role === 'DEPENDANT' && e.dependantOf === 'PARENT'));
   if (!current || !counts(current)) return undefined;
-  const complete = addYears(
-    continuousRun(timeline, simulationDate, counts).episodes[0].validFrom,
-    cl.values.settlementEnglishExceptionYears.value,
-  );
-  const adult = addDays(
-    addYears(timeline.dateOfBirth, cl.values.settlementMinorAge.value),
-    1,
-  );
   return koll
-    ? { from: complete, basis: 'KoLL 3.2, 4.14' }
+    ? { counts, basis: 'KoLL 3.2, 4.14' }
     : {
-        from: complete > adult ? complete : adult,
+        counts,
+        adult: addDays(
+          addYears(timeline.dateOfBirth, cl.values.settlementMinorAge.value),
+          1,
+        ),
         basis: 'EL 1.1(d), KOL 1.1(d)',
       };
 }

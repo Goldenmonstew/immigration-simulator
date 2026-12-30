@@ -11,6 +11,7 @@ import {
   december,
   engineer,
   ep,
+  expectHolds,
   june,
   onDay,
   partnerOf,
@@ -670,5 +671,167 @@ describe('the five years complete, but for today’s pay', () => {
     expect(text(law)).not.toContain('还没有满足');
     // Nor where today's pay is enough.
     expect(text(raised(60000))).not.toContain('还没有满足');
+  });
+});
+
+// Contracts §24. A date is worked out with the permissions recorded for later,
+// as an assessment on that day finds it.
+describe('a gap or another route in the permissions recorded for later', () => {
+  const b2 = { english: { cefrLevel: 'B2' } } as const;
+
+  test('Long Residence needs twelve months on the route held on that day', () => {
+    // Ten years on 2029-04-08; on Innovator Founder from 2029-01-28.
+    const family = (next: ImmigrationEpisode[], locale?: 'en') => ({
+      timeline: person([
+        ep('STUDENT', '2019-04-08', '2025-12-31'),
+        ep('SKILLED_WORKER', '2026-01-01', '2029-01-27', engineer),
+        ...next,
+      ]),
+      locale,
+    });
+    const text = (law: ReturnType<typeof assess>) =>
+      law.rule('CL-LR-RESIDENCE-10Y')!;
+    const moved = family([ep('INNOVATOR_FOUNDER', '2029-01-28', '2032-01-27')]);
+    const law = assess(june, moved);
+    expect(law.earliestDate).toBe('2030-01-28');
+    expect(text(law).explanation).toContain('最早于 2030-01-28 满足');
+    expect(text(law).assumptions).toContainEqual(
+      '只看 10 年的话 2029-03-11 就可以申请，但登记的许可自 2029-01-28 起是创新创始人，须在那条路线满 12 个月，即 2030-01-28 起才可申请（LR 11.3）。',
+    );
+    expectHolds(june, moved);
+    expect(
+      text(assess(june, { ...moved, locale: 'en' })).assumptions,
+    ).toContainEqual(
+      'On the 10 years alone an application could be made from 2029-03-11, but the recorded permission is on Innovator Founder from 2029-01-28, and 12 months on that route are needed: applications from 2030-01-28 (LR 11.3).',
+    );
+    // A second change before the twelve months are over: the last one counts.
+    const twice = family([
+      ep('INNOVATOR_FOUNDER', '2029-01-28', '2029-10-31'),
+      ep('GRADUATE', '2029-11-01', '2031-10-31'),
+    ]);
+    expect(assess(june, twice).earliestDate).toBe('2030-11-01');
+    expect(text(assess(june, twice)).assumptions!.join('')).toContain(
+      '登记的许可自 2029-11-01 起是毕业生',
+    );
+    expectHolds(june, twice);
+    // The same route again, or a change long enough before, puts nothing off.
+    for (const next of [
+      [ep('SKILLED_WORKER', '2029-01-28', '2032-01-27', engineer)],
+      [
+        ep('SKILLED_WORKER', '2029-01-28', '2029-06-30', engineer),
+        ep('GRADUATE', '2029-07-01', '2031-06-30'),
+      ],
+    ]) {
+      const same = assess(june, family(next));
+      expect(same.earliestDate).toBe('2029-03-11');
+      expect(text(same).assumptions!.join('')).not.toContain('只看 10 年的话');
+    }
+    const early = assess(june, {
+      timeline: person([
+        ep('STUDENT', '2019-04-08', '2025-12-31'),
+        ep('SKILLED_WORKER', '2026-01-01', '2027-08-31', engineer),
+        ep('SCALE_UP', '2027-09-01', '2030-08-31'),
+      ]),
+    });
+    expect(early.earliestDate).toBe('2029-03-11');
+    // Twelve months on the route held today is said once, as before.
+    const today = assess(december, {
+      timeline: person([
+        ep('STUDENT', '2017-04-08', '2026-08-31'),
+        ep('SKILLED_WORKER', '2026-09-01', '2029-08-31', engineer),
+      ]),
+    });
+    expect(today.earliestDate).toBe('2027-09-01');
+    const notes = text(today).assumptions!.join('');
+    expect(notes).toContain('即 2027-09-01 起才可申请（LR 11.3–11.4）');
+    expect(notes).not.toContain('只看 10 年的话');
+    expect(text(early).assumptions!.join('')).not.toContain('只看 10 年的话');
+  });
+
+  test('protection starts again after a gap, and ends with another route', () => {
+    const refugee = (next: ImmigrationEpisode[], extra: object = {}) => ({
+      timeline: person(
+        [ep('CORE_PROTECTION', '2025-01-01', '2027-12-31'), ...next],
+        { ...b2, ...extra },
+      ),
+    });
+    const text = (law: ReturnType<typeof assess>) =>
+      law.rule('CL-PROTECTION-RESIDENCE-5Y')!.explanation;
+    const renewed = refugee([ep('SAFE_AND_LEGAL', '2028-01-01', '2030-12-31')]);
+    expect(assess(june, renewed).earliestDate).toBe('2030-01-01');
+    expect(text(assess(june, renewed))).toContain('；2030-01-01 满 5 年');
+    const gap = refugee([ep('CORE_PROTECTION', '2028-03-01', '2030-12-31')]);
+    expect(assess(june, gap).earliestDate).toBe('2033-03-01');
+    expect(text(assess(june, gap))).toBe(
+      '自 2025-01-01 起在英国连续持 refugee status 或 humanitarian protection，截至 2027-06-01 满 2 年；登记的许可在 2030-01-01 满 5 年以前有空档或转到别的路线，从 2028-03-01 重新起算，2033-03-01 满 5 年（STP 3.1）。',
+    );
+    expectHolds(june, gap);
+    // STP 1.2(c): in the UK on that day.
+    expect(
+      assess(
+        june,
+        refugee([ep('CORE_PROTECTION', '2028-03-01', '2030-12-31')], {
+          absences: [{ from: '2033-02-01', to: '2033-04-10' }],
+        }),
+      ).earliestDate,
+    ).toBe('2033-04-10');
+    const visitor = assess(
+      june,
+      refugee([ep('VISIT', '2028-01-01', '2028-06-30')]),
+    );
+    expect(visitor.earliestDate).toBeUndefined();
+    expect(text(visitor)).toContain('转到别的路线，连续期间会中断（STP 3.1）');
+    // On another route on 2030-01-01, and back on protection later.
+    const back = refugee([
+      ep('UKRAINE_SCHEME', '2028-01-01', '2030-12-31'),
+      ep('SAFE_AND_LEGAL', '2031-01-01', '2033-12-31'),
+    ]);
+    expect(assess(june, back).earliestDate).toBe('2036-01-01');
+    expectHolds(june, back);
+    // Not renewed yet, and none recorded: taken as renewed, as elsewhere.
+    expect(assess(june, refugee([])).earliestDate).toBe('2030-01-01');
+  });
+
+  test('the fifteen years of the English exception start again after a gap', () => {
+    // Fifteen years on 2029-07-01, by an unbroken run only.
+    const partner = (from: string) => ({
+      timeline: person(
+        [
+          ep('STUDENT', '2014-07-01', '2024-06-30'),
+          ep('HONG_KONG_BNO', '2024-07-01', '2028-06-30', partnerOf),
+          ep('HONG_KONG_BNO', from, '2033-06-30', partnerOf),
+        ],
+        a2,
+      ),
+      principal: person([ep('HONG_KONG_BNO', '2024-07-01', '2033-06-30')]),
+    });
+    const unbroken = assess(june, partner('2028-07-01'));
+    expect(unbroken.earliestDate).toBe('2029-07-01');
+    expect(unbroken.rule('CL-ENGLISH')!.status).toBe('UNKNOWN');
+    // Both start again: no fifteen years in sight, and Long Residence, short of
+    // English today, leaves no later date (§23).
+    const gap = assess(june, partner('2028-09-01'));
+    expect(gap.earliestDate).toBeUndefined();
+    expect(gap.rule('CL-ENGLISH')!.status).toBe('FAIL');
+    expect(gap.summary).toContain('只到 B1 的话，BN(O) 2033-08-04 起可以递交');
+    expect(gap.summary).not.toContain('15 年');
+    // Counted anew from the gap, they can come within reach where the
+    // principal waits until 65, on 2036-09-01.
+    const waiting = (from: string) =>
+      assess(december, {
+        timeline: person(
+          [
+            ep('HONG_KONG_BNO', '2023-07-01', '2027-12-31', partnerOf),
+            ep('HONG_KONG_BNO', from, '2031-12-31', partnerOf),
+          ],
+          a2,
+        ),
+        principal: person([ep('HONG_KONG_BNO', '2023-07-01', '2031-12-31')], {
+          ...a2,
+          dateOfBirth: '1971-09-01',
+        }),
+      }).earliestDate;
+    expect(waiting('2028-01-01')).toBe('2038-07-01');
+    expect(waiting('2028-03-01')).toBe('2043-03-01');
   });
 });

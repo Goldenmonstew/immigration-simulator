@@ -45,7 +45,7 @@ import {
   innovatorFounderResidence,
   longResidence,
   privateLifeQualifying,
-  protectionStart,
+  protectionFiling,
   onFamilyPartner,
   onHongKongBno,
   onProtection,
@@ -1672,10 +1672,7 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
         { ...kol, ...settlementKol(ctx, ctx.simulationDate, 'UK_ANCESTRY') },
       ]
     : [english, kol];
-  const protectionStartDate = protection ? protectionStart(ctx) : undefined;
-  const protectionDue =
-    protectionStartDate &&
-    addYears(protectionStartDate, cl.values.protectionQualifyingYears.value);
+  const refugeeFiling = protection ? protectionFiling(ctx) : undefined;
   const candidates: Candidate[] = [
     ...(sw
       ? [
@@ -1826,17 +1823,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
       ? [
           {
             years: cl.values.protectionQualifyingYears.value,
-            start: protectionStartDate,
-            // STP 1.2(c): the filing day must be in the UK, so a declared
-            // trip can move the projected date to the return.
-            ...(protectionDue && {
-              applicationDate: nextKnownApplicationDate(
-                ctx.timeline,
-                protectionDue > ctx.simulationDate
-                  ? protectionDue
-                  : ctx.simulationDate,
-              ),
-            }),
+            start: refugeeFiling?.start,
+            applicationDate: refugeeFiling?.applicationDate,
             rules: pick('CL-PROTECTION-STATUS'),
             residence: 'CL-PROTECTION-RESIDENCE-5Y',
           },
