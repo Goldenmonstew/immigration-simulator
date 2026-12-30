@@ -4157,7 +4157,9 @@ describe('a clearly mistyped year on the comparison page', () => {
       () =>
         open(my, {
           ...malaysia,
-          targets: ['cit-naturalisation'],
+          // On a later date the page works out whether this passport still does.
+          targets: ['cit-naturalisation', 'pr-was'],
+          passportExpiry: '2027-06-01',
           citizenship: { permanentResidentSince: '2015-01-01' },
           trips: [],
         }),

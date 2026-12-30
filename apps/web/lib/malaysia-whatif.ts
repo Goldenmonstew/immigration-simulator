@@ -12,7 +12,7 @@ import {
   validateMalaysiaStep,
   type MalaysiaDraft,
 } from './malaysia-draft';
-import { validDate } from './dates';
+import { validDate, wrongYear } from './dates';
 import { renewedRow, type CountryWhatIf } from './whatif';
 
 export interface MalaysiaWhatIf {
@@ -83,13 +83,15 @@ function initial(stored: MalaysiaDraft): MalaysiaWhatIf {
 /** Whether the passport entered no longer does on another date. */
 export function passportRunsOut(
   draft: MalaysiaDraft,
-  { simulationDate, entered }: MalaysiaWhatIf,
+  { simulationDate, prSince, entered }: MalaysiaWhatIf,
 ): boolean {
   const { passportExpiry } = entered;
   return (
     !!passportExpiry &&
     simulationDate !== entered.simulationDate &&
     validDate(simulationDate) &&
+    // Nothing can be worked out from a clearly mistyped year.
+    !wrongYear(prSince) &&
     evaluateMalaysiaFull(malaysiaRequest({ ...draft, passportExpiry }, 'en'))
       .columns.flatMap(({ pathways }) => pathways)
       .flatMap(({ checks }) => checks)
