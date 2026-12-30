@@ -111,6 +111,23 @@ export function permissionChanges(timeline: PersonTimeline): IsoDate[] {
   ].sort();
 }
 
+/**
+ * The first day from `from` on for which `due` gives that day or an earlier
+ * one. By the day it gives, the permissions recorded for later can have a gap
+ * or change to another route that starts the period again, so it is asked anew
+ * on that day; on a day without any, at the next change of permission.
+ */
+export function firstDue(
+  timeline: PersonTimeline,
+  from: IsoDate,
+  due: (day: IsoDate) => IsoDate | undefined,
+): IsoDate | undefined {
+  const next = due(from);
+  if (next && next <= from) return from;
+  const day = next ?? permissionChanges(timeline).find((date) => date > from);
+  return day && firstDue(timeline, day, due);
+}
+
 /** The grant that ends last, once each one ends before the next starts (replaceSuperseded). */
 export function finalGrant(
   timeline: PersonTimeline,

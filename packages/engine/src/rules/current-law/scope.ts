@@ -25,6 +25,7 @@ import {
   onSkilledWorkerPartner,
   onUkAncestry,
   selectsSkilledWorkerSettledChild,
+  spaced,
 } from './shared';
 import { ukAncestryResidence } from './ancestry';
 import { longResidenceMet } from './long-residence';
@@ -351,8 +352,8 @@ export const clScope = defineRule(
       return {
         status: 'UNKNOWN',
         explanation: L(
-          `当前持${rn(current.route)}许可。现行法律栏只把这类许可作为以前的时间，计入 Skilled Worker、Global Talent、Hong Kong BN(O) 与 Long Residence 的年限；这条路线自己的定居条件没有建模，也不满足 Long Residence 的 10 年，所以无法判断。`,
-          `Currently holds ${rn(current.route)} permission. The current law column counts such permission only as earlier time, towards Skilled Worker, Global Talent, Hong Kong BN(O) and Long Residence; the settlement requirements of this route itself are not modelled, and the 10 years for Long Residence are not met, so this cannot be assessed.`,
+          `当前持${spaced(rn(current.route))}许可。现行法律栏只把这类许可算作以前的时间，计入 Skilled Worker、Global Talent、Hong Kong BN(O) 与 Long Residence 的年限；本工具还没有收录这条路线自己的定居条件，连续居留也不满 Long Residence 的 10 年，所以无法判断。`,
+          `Currently holds ${rn(current.route)} permission. The current law column counts such permission only as earlier time, towards Skilled Worker, Global Talent, Hong Kong BN(O) and Long Residence; this tool does not yet cover the settlement requirements of this route itself, and the 10 years for Long Residence are not met, so this cannot be assessed.`,
         ),
       };
     }

@@ -160,7 +160,7 @@ export const principalOpenOn = (
   date: IsoDate,
 ): PrincipalNeeds => ctx.principal?.openOn?.(residence, date) ?? { open: [] };
 
-const titlesOf = (rules: RuleOutcome[], L: Lang) =>
+export const titlesOf = (rules: { title: string }[], L: Lang) =>
   L(
     rules.map((r) => `「${r.title}」`).join(''),
     rules.map((r) => `“${r.title}”`).join(', '),

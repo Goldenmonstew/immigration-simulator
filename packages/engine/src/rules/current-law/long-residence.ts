@@ -3,7 +3,12 @@ import {
   routeNames,
 } from '@uk-immigration/policy-data';
 import { addMonths } from '../../dates';
-import { continuousRun, currentResidence, episodeOn } from '../../residence';
+import {
+  continuousRun,
+  currentResidence,
+  episodeOn,
+  timelineAtFiling,
+} from '../../residence';
 import type { CurrentResidence } from '../../residence';
 import { defineRule, nameIn, textFor } from '../../rule';
 import type { Route } from '@uk-immigration/policy-data';
@@ -15,6 +20,7 @@ import {
   residenceCompleted,
   residencePending,
   RULE_SET,
+  spaced,
 } from './shared';
 
 // LR 11.1(a): permission on any route counts except these. Short-term Student
@@ -51,6 +57,14 @@ export function currentRouteFrom({
   };
 }
 
+/** The same for the filing day `date`, when a later grant can be held. */
+const routeHeldFrom = ({ timeline, ...ctx }: RuleContext, date: IsoDate) =>
+  currentRouteFrom({
+    ...ctx,
+    timeline: timelineAtFiling(timeline, date),
+    simulationDate: date,
+  });
+
 /** Start of the continuous lawful residence for Long Residence. */
 export function longResidence(
   ctx: RuleContext,
@@ -58,18 +72,18 @@ export function longResidence(
   currentRoute = true,
   notBefore = ctx.simulationDate,
 ): CurrentResidence | undefined {
-  const routeFrom = currentRoute ? currentRouteFrom(ctx)?.from : undefined;
-  return currentResidence(
+  const residence = currentResidence(
     ctx.timeline,
     ctx.simulationDate,
     (e) => !LR_EXCLUDED.includes(e.route),
     cl.values.longResidenceQualifyingYears.value,
-    {
-      longResidence: true,
-      checkLocation,
-      notBefore: routeFrom && routeFrom > notBefore ? routeFrom : notBefore,
-    },
+    { longResidence: true, checkLocation, notBefore },
   );
+  const date = currentRoute ? residence?.applicationDate : undefined;
+  const from = date && routeHeldFrom(ctx, date)?.from;
+  return from && from > date
+    ? longResidence(ctx, checkLocation, currentRoute, from)
+    : residence;
 }
 
 /**
@@ -108,6 +122,11 @@ export const clLrResidence10Y = defineRule(
     const years = cl.values.longResidenceQualifyingYears.value;
     const residence = longResidence(ctx);
     const currentRoute = currentRouteFrom(ctx);
+    // A grant recorded for later can be on another route by then: the twelve
+    // months on that one can put the day off.
+    const filing = residence?.applicationDate;
+    const laterRoute = filing ? routeHeldFrom(ctx, filing) : undefined;
+    const complete = longResidence(ctx, true, false)?.applicationDate;
     const rn = (r: Route) => nameIn(L, routeNames[r]);
     const assumptions = [
       L(
@@ -119,6 +138,16 @@ export const clLrResidence10Y = defineRule(
             L(
               `当前许可自 ${cl.values.longResidenceCurrentRouteGrantedFrom.value} 起获批（以许可起始日近似获批日），须在当前路线（${rn(currentRoute.route)}，自 ${currentRoute.since} 起）满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月，即 ${currentRoute.from} 起才可申请（LR 11.3–11.4）。`,
               `The current permission was granted on or after ${cl.values.longResidenceCurrentRouteGrantedFrom.value} (its start is used as the grant date), so ${cl.values.longResidenceCurrentRouteMonths.value} months on the current route (${rn(currentRoute.route)}, since ${currentRoute.since}) are needed: applications from ${currentRoute.from} (LR 11.3–11.4).`,
+            ),
+          ]
+        : []),
+      ...(laterRoute &&
+      laterRoute.since > ctx.simulationDate &&
+      laterRoute.from > complete!
+        ? [
+            L(
+              `只看 ${years} 年的话 ${complete} 就可以申请，但登记的许可自 ${laterRoute.since} 起是${spaced(rn(laterRoute.route))}，须在那条路线满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月，即 ${laterRoute.from} 起才可申请（LR 11.3）。`,
+              `On the ${years} years alone an application could be made from ${complete}, but the recorded permission is on ${rn(laterRoute.route)} from ${laterRoute.since}, and ${cl.values.longResidenceCurrentRouteMonths.value} months on that route are needed: applications from ${laterRoute.from} (LR 11.3).`,
             ),
           ]
         : []),
