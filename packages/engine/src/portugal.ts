@@ -1627,30 +1627,29 @@ export function evaluatePortugal(
       const [fewest, most] = monthSpan(v.temporaryAbsenceTotalMonths.value);
       // How many years a row without an end is one permit for certain, the
       // first and a renewal, and how many any permit of its kind can last. A
-      // student may be at a secondary school or in higher education, and a
       // relative's first permit lasts as long as the resident's.
       const terms = ({ kind }: PtPermit) => {
-        const secondary = v.secondaryStudyPermitYears;
-        const higher = v.higherStudyPermitYears;
-        const { value, sources } =
-          kind === 'golden-visa'
-            ? v.goldenVisaRenewalYears
-            : v.protectionPermitYears;
-        return kind === 'temporary'
-          ? {
-              first: temporaryPermitYears.value,
-              renewal: temporaryRenewalYears.value,
-              longest: temporaryRenewalYears.value,
-              sources: [...temporaryRenewalYears.sources, relativesPermit],
-            }
-          : kind === 'study'
-            ? {
-                first: secondary.value,
-                renewal: secondary.value,
-                longest: higher.value,
-                sources: [...secondary.sources, ...higher.sources],
-              }
-            : { first: value, renewal: value, longest: value, sources };
+        if (kind === 'temporary')
+          return {
+            first: temporaryPermitYears.value,
+            renewal: temporaryRenewalYears.value,
+            longest: temporaryRenewalYears.value,
+            sources: [...temporaryRenewalYears.sources, relativesPermit],
+          };
+        // One kind in the form for secondary school and higher education, and
+        // for subsidiary protection and refugees.
+        const [shorter, longer] =
+          kind === 'study'
+            ? [v.secondaryStudyPermitYears, v.higherStudyPermitYears]
+            : kind === 'international-protection'
+              ? [v.subsidiaryProtectionPermitYears, v.refugeePermitYears]
+              : [v.goldenVisaRenewalYears, v.goldenVisaRenewalYears];
+        return {
+          first: shorter.value,
+          renewal: shorter.value,
+          longest: longer.value,
+          sources: [...shorter.sources, ...longer.sources],
+        };
       };
       /**
        * The last day a permit can be valid: for that long or, where it may have

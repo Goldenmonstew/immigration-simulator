@@ -116,8 +116,15 @@ export const portugal2026_11 = {
       value: 3,
       sources: [{ srcId: 'SRC-123', locator: 'art. 91 n.º 2 (p73)' }],
     },
-    // ...and one for international protection: a refugee's.
-    protectionPermitYears: {
+    // ...and one for international protection: under subsidiary protection, and
+    // a refugee's.
+    subsidiaryProtectionPermitYears: {
+      value: 3,
+      sources: [
+        { srcId: 'SRC-690', locator: 'Lei 27/2008 art. 67 n.º 2 (p29)' },
+      ],
+    },
+    refugeePermitYears: {
       value: 5,
       sources: [
         { srcId: 'SRC-690', locator: 'Lei 27/2008 art. 67 n.º 1 (p29)' },

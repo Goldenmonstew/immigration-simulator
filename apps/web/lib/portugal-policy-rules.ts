@@ -314,6 +314,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-123', 'art. 92 n.º 2 (p76)'),
       src('SRC-123', 'art. 91 n.º 2 (p73)'),
       src('SRC-123', 'art. 90-A n.º 2 (p72)'),
+      src('SRC-690', 'Lei 27/2008 art. 67 n.º 2 (p29)'),
       src('SRC-690', 'Lei 27/2008 art. 67 n.º 1 (p29)'),
       src('SRC-546', 'DL 85-B/2025 art. 2(1), p2'),
       protectionScope,

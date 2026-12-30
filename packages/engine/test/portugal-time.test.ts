@@ -1962,12 +1962,15 @@ describe('time abroad across renewals', () => {
     ['study', undefined, '2026-12-31', 'art. 92 n.º 2 (p76)'],
     ['study', '2025-12-31', '2026-12-31', 'art. 92 n.º 2 (p76)'],
     ['golden-visa', undefined, '2027-12-31', 'art. 90-A n.º 2 (p72)'],
-    [
-      'international-protection',
-      undefined,
-      '2030-12-31',
-      'Lei 27/2008 art. 67 n.º 1 (p29)',
-    ],
+    // Under subsidiary protection: refugees have five, and the form one kind.
+    ...([undefined, '2025-12-31'] as const).map(
+      (before): [PtPermitKind, string | undefined, string, string] => [
+        'international-protection',
+        before,
+        '2028-12-31',
+        'Lei 27/2008 art. 67 n.º 2 (p29)',
+      ],
+    ),
   ])('%s, after one to %s: one permit to %s', (kind, before, end, source) => {
     const permits = [
       ...(before ? [card(kind, '2024-06-01', before)] : []),
@@ -2002,6 +2005,15 @@ describe('time abroad across renewals', () => {
         kind,
       ).toMatchObject(none);
     }
+    // A refugee's five.
+    const protection = [card('international-protection', '2026-01-01')];
+    expect(
+      risk('2032-06-01', protection, one, trip('2030-08-01', '2030-12-10'))
+        .status,
+    ).toBe('UNKNOWN');
+    expect(
+      risk('2032-06-01', protection, one, trip('2031-07-15', '2031-11-23')),
+    ).toMatchObject(none);
     // From its first day, here one abroad: 11, 169 and 62 days.
     expect(
       risk(
@@ -2015,6 +2027,32 @@ describe('time abroad across renewals', () => {
       status: 'UNKNOWN',
       explanation: expect.stringContaining('最多可能出境 242 天'),
     });
+  });
+
+  test('for protection, a permit from three years on may be another', () => {
+    const permits = [card('international-protection', '2023-01-10')];
+    const away = trip('2025-10-15', '2026-05-15');
+    const open = risk('2026-12-01', permits, away);
+    expect(open).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-146', 'PD-744'],
+    });
+    expect(open.explanation).toContain(
+      `2023-01-10 起的许可到模拟日可能已经换过卡，哪天换的没有填。按不同的换卡日算，一张许可期内最多可能出境 211 天，许可可能被注销（不自动失效，不改变最早递交日；这一上限对获得国际保护后的居留许可是否适用不明，PD-744）。${settle}`,
+    );
+    expect(cited(open)).toEqual(
+      expect.arrayContaining([
+        'Lei 27/2008 art. 67 n.º 2 (p29)',
+        'Lei 27/2008 art. 67 n.º 1 (p29)',
+      ]),
+    );
+    expect(
+      risk(
+        '2026-12-01',
+        [...permits, card('international-protection', '2026-01-10')],
+        away,
+      ),
+    ).toMatchObject(none);
   });
 
   const astride = trip('2026-10-01', '2027-04-03');
