@@ -3784,6 +3784,7 @@
 | 4757 | 英国已完成的问卷里金额或模拟日期有误的，不再整份读不出来：保留全部答案，回到有误的那一步，结果页写明从哪一步继续（做法同新西兰、加拿大）；主申请人的答案有误的，直接打开主申请人的那一步。问卷因为筛查题答"是"提前结束的，后面的答案不参与判断，照常显示结论：原来先在后面的步骤填了负数、或清空模拟日期，再回去把筛查题改成"是"，结果页会说草稿无法读取。分享链接和"保存的情景"里有误的照旧不载入 | `apps/web/lib/{uk-draft,questionnaire}.ts`、`apps/web/test/{scenarios,share,review129-2}.test.ts` |
 | 4771 | 报错所在的一段被收起时，点“继续”会重新展开，焦点移到第一处报错；同一页有几段都有报错的，几段都展开。原来只有报错刚出现时会自己展开，手动收起后再点“继续”，页面上只剩一句“请检查标出的字段”，看不到是哪一处：在正式站的英国、爱尔兰、葡萄牙、西班牙、希腊、日本、加拿大试了 43 次，全都看不到。三处移焦点的代码（英国问卷、其余 11 国共用的表单、年份检查）改用同一个函数，按输入框实际在哪一段来展开。澳大利亚、马来西亚、新西兰、美国的问卷没有收起的段落 | `apps/web/lib/questionnaire.ts`、`apps/web/components/questionnaire-shell.tsx`、`apps/web/app/uk/simulate/form-kit.tsx`、`apps/web/test/share-backup.test.tsx` |
 | 4782 | “还差什么”先列不满足的，再列待确认的，各自保持原来的顺序。原来按条件的顺序列、先只显示前几条，不满足的可能排在待确认的后面，收在“更多”里：用各国旧草稿改出来的约一万一千份答案试，爱尔兰、美国、葡萄牙、西班牙、希腊、德国、澳大利亚、新西兰、日本和英国都有。英国改革栏还没有定下走哪条路径的（例如收入还没填），不满足的多是本人不走的较短路径（British connection、care worker 过渡安排等），排在待确认的后面，否则要补填的收入反而会被收起来。逐国看过列出来的每句话，没有依赖先后顺序的说法 | `apps/web/lib/gap-summary.ts`、`apps/web/test/gap-summary.test.tsx`、`docs/contracts.md` |
+| 4784 | 换日期没有用的，结果页不再给“去 What-if 试试”的链接。先改葡萄牙：许可已被注销的（两道题任一说已注销，Lei 23/2007 art. 85），以及正在服刑并已被判附加驱逐的（同法 art. 79，SRC-123），哪一天都不能续期，普通许可的 `PT-E01` 和黄金签证的 `PT-D07-WINDOW` 旁边不再有这个链接；还没到窗口的照旧有。哪一条带链接原来只看条件编号，现在也看答案 | `apps/web/lib/{whatif,portugal-whatif}.ts`、`apps/web/components/{gap-summary,result-view}.tsx`、`apps/web/test/{portugal,japan,whatif-focus}.test.tsx`、`apps/web/test/uk-result-views.tsx` |
 
 ## 2026-12-30 任务 293 审核意见（英国引擎）
 

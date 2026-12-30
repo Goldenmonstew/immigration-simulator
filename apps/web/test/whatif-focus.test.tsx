@@ -276,7 +276,7 @@ test.each([
         country={ukModule}
         assessment={pathway}
         simulationDate={draft.simulationDate}
-        canWhatIf
+        draft={draft}
       />,
     );
     expect(html.match(/href="\/uk\/whatif\?focus=date"/g)).toHaveLength(1);

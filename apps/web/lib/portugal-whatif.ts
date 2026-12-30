@@ -61,6 +61,16 @@ const focusByCondition: Record<string, keyof typeof portugalFocusControls> = {
   'PT-C04': 'income',
 };
 
+const renewals = ['PT-TEMPORARY-RENEWAL', 'PT-GOLDEN-VISA'];
+/**
+ * Not on any date: the permit has been cancelled, or its holder is serving a
+ * sentence with an expulsion ordered (Lei 23/2007 arts. 79 and 85, SRC-123).
+ */
+const neverRenewed = ({ renewal, residence }: PortugalDraft) =>
+  renewal.residencePermitCancelled ||
+  residence.statusCancellation === 'barred' ||
+  (renewal.servingSentence && renewal.expulsionOrdered);
+
 const levels = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 const basicLevel = portugalFull2026_11.values.basicPortuguese.value;
 
@@ -120,7 +130,15 @@ function withRenewal(
 
 export const portugalWhatIf: CountryWhatIf<PortugalDraft, PortugalWhatIf> = {
   focusControls: portugalFocusControls,
-  focusForRule: (id) => focusByCondition[id],
+  focusForRule(id, pathwayId, draft) {
+    const focus = focusByCondition[id];
+    return focus === 'date' &&
+      renewals.includes(pathwayId) &&
+      draft &&
+      neverRenewed(activePortugalAnswers(draft))
+      ? undefined
+      : focus;
+  },
   // Family reunification renewal conditions drop out before Lei 61/2025.
   listRemoved: true,
   initial,

@@ -46,7 +46,12 @@ export interface WhatIfControlsProps<D, K> {
 
 export interface CountryWhatIf<D, K> {
   focusControls: Record<string, string>;
-  focusForRule: (id: string, pathwayId: string) => string | undefined;
+  // The control a rule turns on, unless the answers leave it nothing to change.
+  focusForRule: (
+    id: string,
+    pathwayId: string,
+    draft?: D,
+  ) => string | undefined;
   initial: (draft: D, target?: WhatIfTarget) => K;
   // The control that sets the date compared, where it is not simulationDate. A
   // link to it from the result page fills in the date given there.

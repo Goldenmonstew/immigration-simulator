@@ -640,6 +640,50 @@ test('earlier drafts read back with the stateless basis and family renewal quest
   ).toBeUndefined();
 });
 
+// Task 296: another date does not help where the permit cannot be renewed.
+test.each([
+  ['temporary', 'renewal', 'PT-TEMPORARY-RENEWAL', 'PT-E01'],
+  ['golden-visa', 'investment', 'PT-GOLDEN-VISA', 'PT-D07-WINDOW'],
+] as const)(
+  'a %s permit is offered another date to renew it on, unless it never can be',
+  (kind, target, path, ruleId) => {
+    const held: PortugalDraft = {
+      ...permanentDraft({ kind, from: '2025-03-01', to: '2027-02-28' }),
+      simulationDate: '2026-10-01',
+      targets: [target],
+      investment: { operation: 'renew', holder: 'investor' },
+    };
+    const offered = (answers: Partial<PortugalDraft>, sample = false) => {
+      const draft = { ...held, ...answers };
+      const rule = gapRules(pathway(draft, path)).find(
+        ({ id }) => id === ruleId,
+      )!;
+      return render(
+        <ResultView
+          country={pt}
+          result={pt.run(draft, 'zh-CN')}
+          draft={draft}
+          mock={sample}
+        />,
+      ).includes(`aria-label="${t('gap.try')}：${rule.title}"`);
+    };
+    // Still too early. A sample result has no answers to compare.
+    expect(offered({})).toBe(true);
+    expect(offered({}, true)).toBe(false);
+    expect(offered({ renewal: { servingSentence: true } })).toBe(true);
+    for (const answers of [
+      { renewal: { residencePermitCancelled: true } },
+      { residence: { ...held.residence, statusCancellation: 'barred' } },
+      { renewal: { servingSentence: true, expulsionOrdered: true } },
+    ] as const)
+      expect(offered(answers), JSON.stringify(answers)).toBe(false);
+    // Nor is one hidden since the sentence was taken back.
+    expect(
+      offered({ renewal: { servingSentence: false, expulsionOrdered: true } }),
+    ).toBe(true);
+  },
+);
+
 // review141-2 #3: the payment proof is a note on the card's effect, not a
 // renewal requirement, so it is never a gap. #1: a family renewal saved
 // without the art. 101(1)(a) housing answer is pending.
