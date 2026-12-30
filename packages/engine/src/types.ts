@@ -511,6 +511,16 @@ export interface RuleResult {
   pendingDetails?: string[];
   /** Assumptions behind this result; also listed in SettlementAssessment.assumptions. */
   assumptions?: string[];
+  /**
+   * UK dependants: what the principal applicant still has to meet or confirm
+   * for the day this result gives, as its explanation lists it. Absent where
+   * there is nothing.
+   */
+  principalNeeds?: {
+    id: RuleId;
+    title: string;
+    status: Exclude<RuleResult['status'], 'PASS'>;
+  }[];
 }
 
 export interface Rule {

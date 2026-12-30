@@ -37,6 +37,7 @@ import {
   notYetSettledAssumption,
   principalNotReady,
   principalOpenOn,
+  restsOn,
 } from './dependants';
 
 /**
@@ -518,7 +519,7 @@ export function hongKongBnoDependantPathway(
       start: addYears(applicationDate, -years),
       applicationDate,
       result: {
-        status: pending.length ? 'UNKNOWN' : 'PASS',
+        ...restsOn(pending),
         explanation: L(
           `未满 ${cl.values.settlementMinorAge.value} 岁（HK 57.1）；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（HK 57.3(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求（HK 62.1(b)）。`,
           `Under ${cl.values.settlementMinorAge.value} (HK 57.1); settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (HK 57.3(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own (HK 62.1(b)).`,
@@ -532,7 +533,7 @@ export function hongKongBnoDependantPathway(
     start: joint.start,
     applicationDate,
     result: {
-      status: pending.length ? 'UNKNOWN' : 'PASS',
+      ...restsOn(pending),
       explanation: L(
         `随主申请人同时获批定居（HK 59.1(a)）：主申请人与本人最早可于 ${applicationDate} 一同申请${ifPrincipalMeets(L, pending)}；本人也须满 ${years} 年连续居留（HK 62.1(b)）。`,
         `Settling at the same time as the principal applicant (HK 59.1(a)): the earliest joint application date is ${applicationDate}${ifPrincipalMeets(L, pending)}; this person also needs ${years} years of continuous residence (HK 62.1(b)).`,

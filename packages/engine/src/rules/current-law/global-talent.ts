@@ -28,6 +28,7 @@ import {
   principalNotReady,
   principalOpen,
   principalOpenOn,
+  restsOn,
   settlesFirst,
   takenAsSettled,
   takenAsSettledText,
@@ -281,7 +282,7 @@ export function globalTalentDependantPathway(
           applicationDate: own.applicationDate,
           takenAsSettledOn: taken.day,
           result: {
-            status: taken.open.length ? 'UNKNOWN' : 'PASS',
+            ...restsOn(taken.open),
             explanation: L(
               `${takenAsSettledText(L, taken.day, shared)}；伴侣本人须连续满 ${partnerYears} 年（GT 30.1），${own.applicationDate} 起可申请${ifPrincipalMeets(L, taken.open)}。`,
               `${takenAsSettledText(L, taken.day, shared)}. The dependant partner needs ${partnerYears} continuous years of their own (GT 30.1), so they can apply from ${own.applicationDate}${ifPrincipalMeets(L, taken.open)}.`,
@@ -309,7 +310,7 @@ export function globalTalentDependantPathway(
         applicationDate: simulationDate,
         takenAsSettledOn: taken.day,
         result: {
-          status: taken.open.length ? 'UNKNOWN' : 'PASS',
+          ...restsOn(taken.open),
           explanation: L(
             `${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；子女本人没有居留年限要求。`,
             `${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. The child has no residence requirement of their own.`,
@@ -414,7 +415,7 @@ export function globalTalentDependantPathway(
       start: q.residence?.start,
       applicationDate,
       result: {
-        status: pending.length ? 'UNKNOWN' : 'PASS',
+        ...restsOn(pending),
         explanation: L(
           `随主申请人定居：主申请人可于 ${applicationDate} 申请（${period.basis}），届时可一同申请（GT 27.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
           `Settling with the principal applicant, who can apply on ${applicationDate} (${period.basis}), when they can apply together (GT 27.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,
@@ -428,7 +429,7 @@ export function globalTalentDependantPathway(
     start: joint.start,
     applicationDate,
     result: {
-      status: pending.length ? 'UNKNOWN' : 'PASS',
+      ...restsOn(pending),
       explanation: L(
         `与主申请人同时获批（GT 27.1(a)）：主申请人与本人最早可于 ${applicationDate} 一同申请${ifPrincipalMeets(L, pending)}；本人的 dependent partner 许可须连续满 ${partnerYears} 年（GT 30.1）。`,
         `Settling at the same time as the principal applicant (GT 27.1(a)): the earliest joint application date is ${applicationDate}${ifPrincipalMeets(L, pending)}; this person’s dependent partner permission must reach ${partnerYears} continuous years (GT 30.1).`,
