@@ -43,6 +43,20 @@ const provisionalPermit = [
 // The one issued once it is granted, and what the foreigners law is to it.
 const protectionPermit = src('SRC-690', 'Lei 27/2008 arts. 65, 67 (pp29–30)');
 const protectionScope = src('SRC-123', 'art. 4 n.º 2 b)–c) (p31)');
+// How long the title for temporary protection is valid.
+const temporaryProtectionUntil = src(
+  'SRC-542',
+  'Decisión 2025/1460 art. 1 (p2)',
+  'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+);
+const temporaryProtection = [
+  temporaryProtectionUntil,
+  src(
+    'SRC-542',
+    'Decisión 2026/1912 arts. 1, 3 (pp4–5)',
+    'https://www.boe.es/doue/2026/1912/L00001-00005.pdf',
+  ),
+];
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -102,6 +116,7 @@ export const portugalRules: RuleMeta[] = [
       ...visaEnded,
       ...provisionalPermit,
       protectionPermit,
+      ...temporaryProtection,
     ],
     [
       'PD-140',
@@ -112,6 +127,7 @@ export const portugalRules: RuleMeta[] = [
       'PD-145',
       'PD-433',
       'PD-743',
+      'PD-755',
     ],
   ),
   rule(
@@ -133,8 +149,18 @@ export const portugalRules: RuleMeta[] = [
       ...visaEnded,
       ...provisionalPermit,
       protectionPermit,
+      ...temporaryProtection,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-144', 'PD-145', 'PD-433', 'PD-743'],
+    [
+      'PD-140',
+      'PD-141',
+      'PD-142',
+      'PD-144',
+      'PD-145',
+      'PD-433',
+      'PD-743',
+      'PD-755',
+    ],
   ),
   rule(
     'PT-A03',
@@ -295,8 +321,9 @@ export const portugalRules: RuleMeta[] = [
       ...lapsedCard,
       protectionScope,
       protectionPermit,
+      ...temporaryProtection,
     ],
-    ['PD-142', 'PD-145', 'PD-146', 'PD-433', 'PD-744'],
+    ['PD-142', 'PD-145', 'PD-146', 'PD-433', 'PD-744', 'PD-755'],
   ),
   rule(
     'PT-B01-CANCELLATION-RISK',
@@ -453,6 +480,8 @@ export const portugalRules: RuleMeta[] = [
     [
       src('SRC-123', 'art. 126 n.º 1 a) (p101)'),
       src('SRC-123', 'art. 125 n.º 2 a) (p100), art. 126 n.º 3 (p101)'),
+      src('SRC-123', 'art. 125 n.º 2 b) (p100), art. 126 n.º 2 (p101)'),
+      ...temporaryProtection,
       src(
         'SRC-126',
         'Estatuto de residente de longa duração (art. 125.º)',
@@ -480,7 +509,7 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-123', 'art. 131 n.º 1 e) (p103)'),
       ...lapsedCard,
     ],
-    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433', 'PD-726'],
+    ['PD-145', 'PD-147', 'PD-389', 'PD-142', 'PD-433', 'PD-726', 'PD-756'],
   ),
   rule(
     'PT-C01-CATEGORY',
@@ -941,6 +970,7 @@ export const portugalRules: RuleMeta[] = [
         'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
       ),
       src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)'),
+      temporaryProtectionUntil,
     ],
     ['PD-145', 'PD-149'],
   ),

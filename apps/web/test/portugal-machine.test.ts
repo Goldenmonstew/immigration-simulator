@@ -1677,6 +1677,49 @@ test('a permit held while a claim for protection is decided is its own kind', ()
   });
 });
 
+// Task 293.
+test('a title for temporary protection is its own kind, and only perhaps counts', () => {
+  const title: Permit = ['temporary-protection', '2022-04-01', '2023-03-31'];
+  const work: Permit = ['temporary', '2025-09-01'];
+  const draft = filled(
+    [...naturalisation, ...permanent],
+    ...history([title, work]),
+  );
+  const label = (locale: Locale) => {
+    const found = all(questions(draft, 1, locale)).find(
+      ({ id }) => id === 'pt-permits-0-kind',
+    );
+    if (found?.type !== 'choice') throw new Error('no question on the kind');
+    return found.options.find(({ value }) => value === title[0])?.label;
+  };
+  expect(label('zh-CN')).toBe('临时保护证件（Título de Proteção Temporária）');
+  expect(label('en')).toBe(
+    'Temporary protection title (Título de Proteção Temporária)',
+  );
+  const ids = ['PT-NATURALISATION', 'PT-PERMANENT', 'PT-EU-LONG-TERM'] as const;
+  const dates = (from: PortugalDraft) =>
+    ids.map((id) => datesOf(from, id)?.[0].date);
+  expect(dates(draft)).toEqual(['2035-09-02', '2030-09-02', '2030-09-02']);
+  // Entered as a temporary permit it counts as before, in full.
+  const old = edit(draft, set('pt-permits-0-kind', 'temporary'));
+  expect(dates(edit(old, set('pt-permits-0-to', '2025-08-31')))).toEqual([
+    '2032-04-02',
+    '2027-04-02',
+    '2027-04-02',
+  ]);
+  for (const from of [draft, old]) {
+    const stored = JSON.parse(JSON.stringify(machine.encodeStoredDraft(from)));
+    expect(machine.decodeStoredDraft(stored, today)).toEqual({
+      status: 'intact',
+      draft: from,
+      dropped: [],
+    });
+  }
+  // A comparison takes no such title as renewed.
+  const held = filled(permanent, ...history([title]));
+  expect(run(held).renewedCards).toBeUndefined();
+});
+
 // Task 290.
 describe('a permit entered as temporary beside answers on protection', () => {
   const id = 'pt-permits-0-kind';
@@ -1688,9 +1731,18 @@ describe('a permit entered as temporary beside answers on protection', () => {
   );
   const basis = 'pt-longTerm-basis';
 
+  // Task 293: whatever the answers, it may be a title for temporary protection.
+  const displaced =
+    '这张若是临时保护证件（Título de Proteção Temporária，发给从乌克兰来的人），请改选“临时保护证件”，它的时间算法不同。';
+
   test('is offered its own kinds, beside that row', () => {
-    expect(hint(plainDraft)).toBeUndefined();
+    expect(hint(plainDraft)).toBe(displaced);
+    expect(hint(plainDraft, 'en')).toMatch(
+      /^If this is a temporary protection title \(Título de Proteção Temporária, issued to people displaced from Ukraine\), choose that type instead/,
+    );
     const spoken = edit(plainDraft, set(basis, 'international-protection'));
+    expect(hint(spoken)?.endsWith(displaced)).toBe(true);
+    expect(hint(spoken, 'en')).toContain('leave it as it is. If this is a');
     expect(hint(spoken)).toMatch(
       /^这张若是等候国际保护决定期间的许可，或者是获得国际保护后依据庇护法签发的居留许可，请改选对应的类型/,
     );
@@ -1700,13 +1752,17 @@ describe('a permit entered as temporary beside answers on protection', () => {
     // Its answer stays, and nothing stops the questionnaire.
     expect(machine.validateStep(spoken, 1, 'zh-CN', today)).toEqual({});
     expect(spoken.permits).toEqual(plainDraft.permits);
-    for (const kind of ['international-protection', 'protection-pending'])
+    for (const kind of [
+      'international-protection',
+      'protection-pending',
+      'temporary-protection',
+    ])
       expect(hint(edit(spoken, set(id, kind)))).toBeUndefined();
   });
 
   test('only where the answers shown say so', () => {
     const answered = (...actions: EditAction[]) =>
-      !!hint(edit(plainDraft, ...actions));
+      hint(edit(plainDraft, ...actions)) !== displaced;
     expect(answered(set(basis, 'ordinary'))).toBe(false);
     expect(answered(set(basis, 'blue-card'))).toBe(false);
     expect(
@@ -1723,7 +1779,7 @@ describe('a permit entered as temporary beside answers on protection', () => {
       permits: plainDraft.permits,
       longTerm: { basis: 'international-protection' },
     });
-    expect(hint(other)).toBeUndefined();
+    expect(hint(other)).toBe(displaced);
   });
 });
 

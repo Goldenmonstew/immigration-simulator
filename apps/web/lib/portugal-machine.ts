@@ -602,10 +602,10 @@ function fieldQuestion(
           ? 'pt.form.grantAfterPermit'
           : 'pt.form.permitBeforeGrant',
       ).replace('{permitFrom}', early.from)
-    : field.label === 'permitKind' &&
-        value === 'temporary' &&
-        speaksOfProtection(ctx.draft)
-      ? text('pt.form.permitForProtection')
+    : field.label === 'permitKind' && value === 'temporary'
+      ? (speaksOfProtection(ctx.draft)
+          ? text('pt.form.permitForProtection')
+          : '') + text('pt.form.permitForTemporaryProtection')
       : '';
   const question = {
     ...base(ctx, id, label, field.required),

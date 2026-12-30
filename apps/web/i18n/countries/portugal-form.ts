@@ -27,6 +27,8 @@ export const ptFormZh = {
     '请核对：这个日期晚于 {permitFrom} 起的保护居留许可，而这种许可在获批以后才发。两个日期对不上时，按这张许可的起始日计算。',
   'pt.form.permitForProtection':
     '这张若是等候国际保护决定期间的许可，或者是获得国际保护后依据庇护法签发的居留许可，请改选对应的类型：永久居留和欧盟长期居民的算法不同。都不是的不用改。',
+  'pt.form.permitForTemporaryProtection':
+    '这张若是临时保护证件（Título de Proteção Temporária，发给从乌克兰来的人），请改选“临时保护证件”，它的时间算法不同。',
   'pt.error.date': '请填写有效日期。',
   'pt.error.order': '这个日期不能早于开始的日期。',
   'pt.error.number': '请填写不小于 0 的数字。',
@@ -101,7 +103,7 @@ export const ptFormZh = {
   'pt.hint.birthDate':
     '用于入籍的成年条件、自由流动后代的年龄和证明费用。可留空。',
   'pt.hint.permits':
-    '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。等候国际保护决定期间的许可（autorização de residência provisória）单独有一项，连着续的可以合成一行；申请受理以前发的证明不是许可，不用填。获得国际保护后依据庇护法签发的居留许可（发给家属的也算）另有一项。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
+    '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。等候国际保护决定期间的许可（autorização de residência provisória）单独有一项，连着续的可以合成一行；申请受理以前发的证明不是许可，不用填。获得国际保护后依据庇护法签发的居留许可（发给家属的也算）另有一项；临时保护证件（Título de Proteção Temporária，发给从乌克兰来的人）也另有一项。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
   'pt.hint.permitTo':
     '照卡面上的日期填；法令延长过的也照卡面填，延长的时间由系统算。卡面日期还没到的可以留空，黄金签证请填上。',
   'pt.hint.trips':
@@ -441,6 +443,8 @@ export const ptFormZh = {
     '等候国际保护决定期间的许可（autorização de residência provisória）',
   'pt.option.permitKind.international-protection':
     '获得国际保护后的居留许可（难民身份或辅助保护）',
+  'pt.option.permitKind.temporary-protection':
+    '临时保护证件（Título de Proteção Temporária）',
   'pt.option.permitKind.permanent':
     '永久居留许可（autorização de residência permanente）',
   'pt.option.permitKind.ari-permanent': '投资类永久居留（由黄金签证转来）',
@@ -672,7 +676,9 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.grantAfterPermit':
     'Please check: this date is later than the start of your permit for international protection of {permitFrom}, which is issued only after the grant. While the two dates do not fit, the result goes by the start of that permit. ',
   'pt.form.permitForProtection':
-    'If this is the permit held while your claim for international protection was decided, or the one issued under the asylum law once it was granted, choose that type instead: permanent residence and EU long-term resident status count them differently. If it is neither, leave it as it is.',
+    'If this is the permit held while your claim for international protection was decided, or the one issued under the asylum law once it was granted, choose that type instead: permanent residence and EU long-term resident status count them differently. If it is neither, leave it as it is. ',
+  'pt.form.permitForTemporaryProtection':
+    'If this is a temporary protection title (Título de Proteção Temporária, issued to people displaced from Ukraine), choose that type instead: its time is counted differently.',
   'pt.error.date': 'Enter a valid date.',
   'pt.error.order': 'This date cannot be before the start date.',
   'pt.error.number': 'Enter a number of 0 or more.',
@@ -755,7 +761,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.birthDate':
     'Used for adulthood in naturalisation, the age of free-movement descendants and certificate charges. Optional.',
   'pt.hint.permits':
-    'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date. You can also add time on a residence visa before your first permit. The permit held while a claim for international protection is decided (autorização de residência provisória) has its own option, and renewals without a gap can go in one row; the declaration given before a claim is accepted is not a permit, so leave it out. The permit issued under the asylum law once protection is granted, to the family too, has another. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
+    'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date. You can also add time on a residence visa before your first permit. The permit held while a claim for international protection is decided (autorização de residência provisória) has its own option, and renewals without a gap can go in one row; the declaration given before a claim is accepted is not a permit, so leave it out. The permit issued under the asylum law once protection is granted, to the family too, has another, and so does the temporary protection title (Título de Proteção Temporária) issued to people displaced from Ukraine. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
   'pt.hint.permitTo':
     'Enter the date on the card. If a decree extended it, still enter that date: the extra time is worked out for you. You can leave it blank while that date has not passed, except for a golden visa.',
   'pt.hint.trips':
@@ -1156,6 +1162,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
     'Permit held while a claim for international protection is decided (autorização de residência provisória)',
   'pt.option.permitKind.international-protection':
     'Permit for international protection (refugee or subsidiary)',
+  'pt.option.permitKind.temporary-protection':
+    'Temporary protection title (Título de Proteção Temporária)',
   'pt.option.permitKind.permanent':
     'Permanent residence (autorização de residência permanente)',
   'pt.option.permitKind.ari-permanent':

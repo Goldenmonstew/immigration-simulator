@@ -1995,6 +1995,265 @@ describe('the permit issued for international protection', () => {
 // Task 290: art. 85 n.º 2 a limits time abroad within the validity of each
 // permit, and a renewal is another permit. Without the days of the renewals,
 // every way they may have fallen counts, none longer than its law allows.
+// Task 293: Lei 67/2003 is a law of its own. The foreigners law does not apply
+// to beneficiaries (art. 4 n.º 2 b) and bars them from the EU status (art. 125
+// n.º 2 b); whether their time counts once another permit follows is not said.
+describe('the title for temporary protection', () => {
+  const title = (from: string, to?: string) =>
+    card('temporary-protection', from, to);
+  const temporary = (from: string, to?: string) => card('temporary', from, to);
+  const today = '2026-12-30';
+  const first = title('2022-04-01', '2023-03-31');
+  const work = temporary('2025-09-01', '2027-08-31');
+  const at = (permits: PtPermit[], more: Partial<PtFullRequest> = {}) => ({
+    simulationDate: today,
+    permits,
+    ...more,
+  });
+  const told = (id: string, rule: string, request: Partial<PtFullRequest>) =>
+    check(id, rule, request)!.explanation;
+
+  test('held still: nothing for certain, and no application on it', () => {
+    const held = at([first]);
+    for (const id of [A, B, C]) {
+      expect(pathway(id, held).status, id).toBe('NOT_MET');
+      expect(time(id, held), id).toEqual(none);
+    }
+    expect(told(A, 'PT-A02', held)).toBe(
+      '按现有记录，10 年内达不到 10 年的合法居留。持临时保护证件的时间没有计入：国籍法没有写它算不算（PD-755）。',
+    );
+    expect(told(B, 'PT-B01', held)).toContain(
+      '持临时保护证件的时间没有计入，持这种证件也不能申请永久居留（art. 4 n.º 2 b）；换成临时居留许可以后，以前的时间算不算没有写（PD-755）。',
+    );
+    expect(told(C, 'PT-C01', held)).toContain(
+      '持临时保护证件的时间没有计入，持这种证件也不能申请欧盟长期居民（art. 125 n.º 2 b）；换成别的许可以后，以前的时间算不算没有写（PD-756）。',
+    );
+    // The record bars it, whatever is answered.
+    for (const currentCategory of [undefined, 'qualifying'] as const)
+      expect(
+        check(C, 'PT-C01-CATEGORY', { ...held, longTerm: { currentCategory } }),
+      ).toMatchObject({
+        status: 'NOT_MET',
+        explanation:
+          '记录里评估日持的是临时保护证件，持这种证件不能申请欧盟长期居民（art. 125 n.º 2 b），要先换成别的居留许可。',
+      });
+    // From its first day to its last.
+    for (const [simulationDate, status] of [
+      ['2022-03-31', 'MET'],
+      ['2022-04-01', 'NOT_MET'],
+      ['2027-03-04', 'NOT_MET'],
+      ['2027-03-05', 'MET'],
+    ])
+      expect(
+        check(C, 'PT-C01-CATEGORY', {
+          ...held,
+          simulationDate,
+          longTerm: { currentCategory: 'qualifying' },
+        })!.status,
+        simulationDate,
+      ).toBe(status);
+    // Extended for all at once, not renewed; nor cancelled for time abroad.
+    expect(told(E, 'PT-E01', held)).toContain(
+      '记录里评估日持的是临时保护证件。这种证件不用自己申请续期，由部长会议决议统一延长，现在到 2027-03-04',
+    );
+    expect(
+      check(B, 'PT-B01-CANCELLATION-RISK', {
+        ...held,
+        trips: [trip('2024-01-01', '2024-12-01')],
+      })!.status,
+    ).toBe('MET');
+    expect(evaluatePortugalFull({ ...blank, ...held })).not.toHaveProperty(
+      'renewedCards',
+    );
+  });
+
+  test('before another permit: that permit for certain, all of it perhaps', () => {
+    const changed = at([first, work]);
+    expect([A, B, C].map((id) => time(id, changed)[1])).toEqual([
+      '2035-09-02',
+      '2030-09-02',
+      '2030-09-02',
+    ]);
+    expect(told(A, 'PT-A02', changed)).toContain(
+      '也可能提前到 2032-04-02，要看持临时保护证件的时间算不算。国籍法说的合法居留，',
+    );
+    for (const [id, rule, law] of [
+      [B, 'PT-B01', '外国人法不适用于临时保护受益人（art. 4 n.º 2 b）'],
+      [C, 'PT-C01', '持这种证件的人不能申请（art. 125 n.º 2 b）'],
+    ]) {
+      expect(told(id, rule, changed)).toContain(
+        `也可能提前到 2027-04-02，要看换证以前持临时保护证件的时间算不算。${law}`,
+      );
+      // Five years with it leave the day open, not met.
+      const on = (simulationDate: string) =>
+        check(id, rule, { ...changed, simulationDate })!;
+      expect(on('2027-04-01').status).toBe('NOT_MET');
+      expect(on('2027-04-02')).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringMatching(
+          /^模拟日可能已经.*不算的话，最早是 2030-09-02。/,
+        ),
+      });
+    }
+    expect(check(C, 'PT-C01-CATEGORY', changed)!.status).toBe('UNKNOWN');
+    // Time abroad interrupts it for the EU status alone.
+    const away = { ...changed, trips: [trip('2024-01-10', '2024-08-20')] };
+    expect(told(C, 'PT-C01', away)).toContain('也可能提前到 2029-08-21');
+    expect(told(B, 'PT-B01', away)).toContain('也可能提前到 2027-04-02');
+  });
+
+  test('is valid to 2027-03-04 whatever the date on it, or to the next permit', () => {
+    const possible = (...permits: PtPermit[]) =>
+      /(?:提前到|最早可能是) (\S+?)，/.exec(
+        told(B, 'PT-B01', at(permits)),
+      )?.[1];
+    for (const to of [undefined, '2023-03-31', '2025-08-31', '2027-03-04'])
+      expect(possible(title('2022-04-01', to), work), to).toBe('2027-04-02');
+    // The day after it ends, and one later.
+    const next = (from: string) => temporary(from, '2029-12-31');
+    expect(possible(first, next('2027-03-05'))).toBe('2027-04-02');
+    expect(possible(first, next('2027-03-06'))).toBeUndefined();
+    // Unless it says a later one.
+    expect(
+      possible(title('2022-04-01', '2028-03-04'), next('2027-06-01')),
+    ).toBe('2027-06-01');
+    expect(pathway(B, at([first])).assumptions.at(-1)).toContain(
+      '临时保护证件上的日期早于 2027-03-04 的，按部长会议决议延长到那天计。它和别的居留许可不能同时持有，前一张算到后一张开始的前一天。欧盟已决定把临时保护再延到 2028-03-04，',
+    );
+    // That permit ends it for good: nothing fills the days after it.
+    const gap = at(
+      [
+        first,
+        temporary('2023-06-01', '2024-05-31'),
+        temporary('2026-06-01', '2029-05-31'),
+      ],
+      { renewal: { processedBetweenCards: false } },
+    );
+    expect(told(B, 'PT-B01', gap)).toMatch(
+      /^持临时居留许可满 5 年的最早递交日是 2031-06-02。持临时保护证件的时间没有计入，/,
+    );
+    // Five years are complete on it on 2027-03-02: still no application.
+    const early = {
+      permits: [title('2022-03-01')],
+      simulationDate: '2027-03-03',
+    };
+    for (const [id, rule] of [
+      [B, 'PT-B01'],
+      [C, 'PT-C01'],
+    ])
+      expect(check(id, rule, early)!.status, id).toBe('NOT_MET');
+  });
+
+  // Until refugee status is granted, its holders stay under Lei 67/2003 (arts.
+  // 19, 21 n.º 1), and to change to another regime they have to give it up.
+  test('ends the permit before it, whatever the date on that one', () => {
+    const before = [
+      temporary('2019-03-01'),
+      temporary('2019-03-01', '2027-08-31'),
+      card('international-protection', '2019-03-01', '2027-08-31'),
+      card('protection-pending', '2019-03-01'),
+      card('protection-pending', '2019-03-01', '2027-08-31'),
+    ];
+    for (const earlier of before) {
+      const label = `${earlier.kind} ${earlier.to}`;
+      const held = at([earlier, first]);
+      for (const id of [A, B, C])
+        expect(time(id, held), `${label} ${id}`).toEqual(none);
+      expect(
+        evaluatePortugalFull({ ...blank, ...held }),
+        label,
+      ).not.toHaveProperty('renewedCards');
+      // A permit since then counts on its own for certain.
+      expect(time(B, at([earlier, first, work])), label).toEqual([
+        'FUTURE',
+        '2030-09-02',
+      ]);
+    }
+    // Nor is any of it renewed under the foreigners law, or asked about.
+    const replaced = at([temporary('2019-03-01', '2026-08-31'), first]);
+    expect(check(E, 'PT-E01', replaced)).toMatchObject({
+      status: 'NOT_MET',
+      explanation: expect.stringMatching(/^记录里评估日持的是临时保护证件。/),
+    });
+    expect(ptLapsedCard({ ...blank, ...replaced })).toBeUndefined();
+    // Begun on the same day, another permit is the one held.
+    const same = at([title('2020-03-01'), temporary('2020-03-01')]);
+    expect(time(B, same)).toEqual(['MET', undefined]);
+    expect(check(C, 'PT-C01-CATEGORY', same)!.status).toBe('UNKNOWN');
+  });
+
+  test('leaves no time after the card before it to apply in', () => {
+    // Its right of residence would have run to 2027-03-31.
+    const ended = temporary('2020-01-01', '2026-09-30');
+    expect(check(B, 'PT-B01', at([ended]))!.status).toBe('UNKNOWN');
+    const held = at([ended, title('2026-11-01')]);
+    for (const [id, rule] of [
+      [B, 'PT-B01'],
+      [C, 'PT-C01'],
+    ])
+      expect(check(id, rule, held)!.status, id).toBe('NOT_MET');
+    // Nor after the date on a card it replaced years before.
+    const replaced = [temporary('2018-01-01', '2027-08-31'), first];
+    const later = temporary('2028-01-01');
+    expect(told(A, 'PT-A02', at([...replaced, later]))).toContain(
+      '最早可能是 2028-10-31，要看持临时保护证件的时间算不算',
+    );
+  });
+
+  test('is given up once protection has been granted', () => {
+    const category = (longTerm: PtFullRequest['longTerm']) =>
+      check(C, 'PT-C01-CATEGORY', at([first], { longTerm }))!.status;
+    const granted = {
+      basis: 'international-protection',
+      qualifyingProtectionGranted: true,
+      currentCategory: 'qualifying',
+    } as const;
+    expect(category(granted)).toBe('MET');
+    expect(category({ ...granted, qualifyingProtectionGranted: false })).toBe(
+      'NOT_MET',
+    );
+  });
+
+  test('nationality may be applied for on it, if its time counts', () => {
+    const request = at(
+      [temporary('2019-03-01', '2022-02-28'), title('2022-03-01')],
+      {
+        route: 'cplp',
+      },
+    );
+    expect(check(A, 'PT-A02', request)).toMatchObject({
+      status: 'UNKNOWN',
+      pendingDetails: ['PD-140', 'PD-141', 'PD-142', 'PD-755'],
+      explanation: expect.stringMatching(
+        /^模拟日可能已经有 7 年合法居留，要看持临时保护证件的时间算不算。.*不算的话，现在还不满足。/,
+      ),
+    });
+    // An application made before the law changed, on five years.
+    expect(
+      told(A, 'PT-A02', { ...request, pendingApplication: '2026-05-01' }),
+    ).toContain('递交时的 5 年合法居留待确认（计入临时保护的时间，PD-755）。');
+  });
+
+  test('stands beside the other uncertain time', () => {
+    // The card before it ended weeks earlier, and a refugee's permit follows.
+    const after = at([temporary('2020-01-01', '2021-12-31'), first, work]);
+    for (const [id, rule, pd] of [
+      [A, 'PT-A02', 'PD-755'],
+      [B, 'PT-B01', 'PD-755'],
+      [C, 'PT-C01', 'PD-756'],
+    ])
+      expect(told(id, rule, { ...after, simulationDate: today }), id).toContain(
+        `（另外计入临时保护的时间，${pd}）`,
+      );
+    const refugee = at([first, card('international-protection', '2024-06-01')]);
+    expect(told(B, 'PT-B01', refugee)).toContain(
+      '最早可能是 2027-04-02，要看获得国际保护后的居留许可算不算（另外计入临时保护的时间，PD-755）。',
+    );
+    expect(time(C, refugee)).toEqual(['FUTURE', '2029-06-02']);
+    expect(told(C, 'PT-C01', refugee)).toContain('也可能提前到 2027-04-02');
+  });
+});
+
 describe('time abroad across renewals', () => {
   const risk = (
     simulationDate: string,

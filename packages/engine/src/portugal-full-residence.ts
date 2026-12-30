@@ -23,6 +23,7 @@ import {
   ptCardEnd,
   ptFiledInTime,
   ptIsTitle,
+  ptOnTemporaryProtection,
   ptRenewalPeriod,
 } from './portugal';
 import type { PtPathway, PtPermit, PtTrip } from './portugal';
@@ -1176,13 +1177,23 @@ export function longTermResidence(
   ) {
     waits.push({ check: selectedTime, until: protectionEligibleOn });
   }
+  // Granted protection by the answers, it is no longer the permit held.
+  const displaced = !protectedStatus && ptOnTemporaryProtection(req);
   const category = check(
     'C01-CATEGORY',
-    compare(e?.currentCategory, (category) => category === 'qualifying'),
+    displaced
+      ? false
+      : compare(e?.currentCategory, (category) => category === 'qualifying'),
     '申请时属于合资格的第三国居留类别',
     'Qualifying third-country residence category on application',
     [foreignLaw('art. 125(1)–(2), pp100–101')],
     ['PD-147'],
+    displaced
+      ? L(
+          '记录里评估日持的是临时保护证件，持这种证件不能申请欧盟长期居民（art. 125 n.º 2 b），要先换成别的居留许可。',
+          'On the assessment date you hold a temporary protection title, and its holders cannot apply for EU long-term resident status (art. 125 n.º 2 b); you need to change to another residence permit first.',
+        )
+      : undefined,
   );
   // Without a valid title the residence is not lawful either.
   const title = titleAnswered(ctx)
@@ -1404,9 +1415,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const { req, at, L, check, pathway } = ctx;
   const e = req.renewal;
   const r = req.residence;
+  // The title for temporary protection is extended for all at once.
+  const displaced = ptOnTemporaryProtection(req);
   const card = req.permits
     .filter(
       (card) =>
+        !displaced &&
         (card.kind === 'temporary' || card.kind === 'study') &&
         card.from <= (e?.filedOn ?? at),
     )
@@ -1569,7 +1583,12 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   ];
   // Those of the asylum law are renewed under it.
   const underAsylumLaw =
-    !card && req.permits.some(({ kind }) => kind.includes('protection'));
+    !card &&
+    !displaced &&
+    req.permits.some(
+      ({ kind }) =>
+        kind === 'protection-pending' || kind === 'international-protection',
+    );
   const window = check(
     'E01',
     !card ? false : state === 'UNKNOWN' ? undefined : valid,
@@ -1591,28 +1610,34 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             ),
           ]
         : []),
+      ...(displaced ? time.temporaryProtectionUntil.sources : []),
     ],
     ['PD-145', 'PD-149'],
-    underAsylumLaw
+    displaced
       ? L(
-          '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
-          'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
+          `记录里评估日持的是临时保护证件。这种证件不用自己申请续期，由部长会议决议统一延长，现在到 ${time.temporaryProtectionUntil.value}（Lei 67/2003 art. 7 n.º 2、RCM 53-A/2026），不走这条路径。`,
+          `On the assessment date you hold a temporary protection title. It is not renewed on application: the Council of Ministers extends them all, now until ${time.temporaryProtectionUntil.value} (Lei 67/2003 art. 7 n.º 2, RCM 53-A/2026), so it does not go this way.`,
         )
-      : opens && deadline
-        ? (opens > deadline
-            ? L(
-                `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
-                `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
-              )
-            : L(
-                `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
-                `The ordinary window for this card is ${opens} to ${deadline}. `,
-              )) +
-          L(
-            '逾期或例外请核对正式受理。',
-            'Verify formal acceptance for late filings and exceptions.',
+      : underAsylumLaw
+        ? L(
+            '记录里没有按外国人法续期的临时居留许可。获得国际保护后的居留许可按庇护法续期（Lei 27/2008 art. 67 n.º 1–3），等候国际保护决定期间的许可续到最终决定为止（art. 27 n.º 1），都不走这条路径。',
+            'Your record has no temporary residence permit that is renewed under the foreigners law. The permit for international protection is renewed under the asylum law (Lei 27/2008 art. 67 n.º 1–3), and the one held while a claim is decided until the final decision (art. 27 n.º 1), so neither goes this way.',
           )
-        : undefined,
+        : opens && deadline
+          ? (opens > deadline
+              ? L(
+                  `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交。`,
+                  `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time. `,
+                )
+              : L(
+                  `按卡面日期的常规窗口为 ${opens} 至 ${deadline}。`,
+                  `The ordinary window for this card is ${opens} to ${deadline}. `,
+                )) +
+            L(
+              '逾期或例外请核对正式受理。',
+              'Verify formal acceptance for late filings and exceptions.',
+            )
+          : undefined,
   );
   return pathway(
     'PT-TEMPORARY-RENEWAL',

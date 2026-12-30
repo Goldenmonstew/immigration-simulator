@@ -1680,6 +1680,27 @@ const branches: PtFullRequest[] = [
     // Long enough for the limits of a temporary permit, if they apply to it.
     trips: [{ departed: '2022-01-01', returned: '2022-09-01' }],
   },
+  // Temporary protection, held still or before another permit, under the
+  // current nationality law and with an earlier application (task 293).
+  ...[undefined, '2026-03-01'].flatMap((pendingApplication) =>
+    [undefined, '2025-09-01'].map((next): PtFullRequest => ({
+      simulationDate: '2027-04-02',
+      route: 'stateless',
+      permits: [
+        { kind: 'temporary-protection', from: '2022-04-01', to: '2023-03-31' },
+        ...(next ? [{ kind: 'temporary' as const, from: next }] : []),
+      ],
+      trips: [],
+      residenceApplied: '2025-06-01',
+      pendingApplication,
+    })),
+  ),
+  {
+    simulationDate: '2026-12-30',
+    route: 'other',
+    permits: [{ kind: 'temporary-protection', from: '2022-04-01' }],
+    trips: [],
+  },
   // As long abroad once it has been renewed, on a day not entered.
   ...(
     ['temporary', 'study', 'golden-visa', 'international-protection'] as const
@@ -2011,6 +2032,7 @@ test('the policy page lists exactly the sources and pending details the engine c
     expect(
       (n >= 120 && n <= 127) ||
         (n >= 470 && n <= 499) ||
+        n === 542 ||
         n === 545 ||
         n === 546 ||
         n === 688 ||

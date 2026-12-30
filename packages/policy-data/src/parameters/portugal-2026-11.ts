@@ -229,6 +229,30 @@ export const portugal2026_11 = {
         { srcId: 'SRC-546', locator: 'DL 85-B/2025 art. 2(1), p2' },
       ],
     },
+    // Titles for temporary protection with an earlier date on them are valid
+    // until this one (PD-755)...
+    temporaryProtectionUntil: {
+      value: '2027-03-04',
+      sources: [
+        {
+          srcId: 'SRC-542',
+          locator: 'Decisión 2025/1460 art. 1 (p2)',
+          url: 'https://www.boe.es/doue/2025/1460/L00001-00003.pdf',
+        },
+      ],
+    },
+    // ...and the EU has extended temporary protection to this one, which
+    // Portugal has yet to apply to the titles.
+    temporaryProtectionEuUntil: {
+      value: '2028-03-04',
+      sources: [
+        {
+          srcId: 'SRC-542',
+          locator: 'Decisión 2026/1912 arts. 1, 3 (pp4–5)',
+          url: 'https://www.boe.es/doue/2026/1912/L00001-00005.pdf',
+        },
+      ],
+    },
     // Visas that ended from the start of that range on were accepted until
     // this date; DL 85-B/2025 extends residence permits alone.
     visaAcceptedUntil: {
