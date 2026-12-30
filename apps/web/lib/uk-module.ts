@@ -2,7 +2,9 @@ import {
   adaptUkResult,
   RULES,
   RULE_SETS,
+  type CountryResult,
   type Locale,
+  type PersonTimeline,
   type SimulationResult,
 } from '@uk-immigration/engine';
 import {
@@ -43,6 +45,35 @@ export function ukResult(result: SimulationResult, locale: Locale) {
   return adapted;
 }
 
+/**
+ * Whether time entered as Other would bring the current-law date forward if it
+ * was one of the two older visas that had no option of their own at first. The
+ * engine says so too, among assumptions easily missed.
+ */
+function otherWouldCount(draft: Draft, result: CountryResult): boolean {
+  const people = [draft.timeline, draft.principal];
+  if (!people.some((p) => p?.episodes.some(({ route }) => route === 'OTHER')))
+    return false;
+  const asOlder = (person: PersonTimeline): PersonTimeline => ({
+    ...person,
+    episodes: person.episodes.map((episode) =>
+      episode.route === 'OTHER' ? { ...episode, route: 'TIER_1' } : episode,
+    ),
+  });
+  const law = currentLaw2026_11.ruleSetId;
+  const { earliestDate } =
+    runSimulation(
+      activeUkAnswers({
+        ...draft,
+        timeline: asOlder(draft.timeline),
+        ...(draft.principal && { principal: asOlder(draft.principal) }),
+      }),
+    ).byRuleSet[law] ?? {};
+  const now = result.columns.find(({ id }) => id === law)?.pathways[0]
+    ?.earliestDate;
+  return !!earliestDate && (!now || earliestDate < now);
+}
+
 export const ukModule: CountryModule<Draft, WhatIf> = {
   id: 'uk',
   version: 1,
@@ -68,6 +99,8 @@ export const ukModule: CountryModule<Draft, WhatIf> = {
       ROUTE_GROUPS[episode.route].some((group) => group === 'PROTECTION')
     )
       notices.push('result.protectionNotice');
+    if (draft && result && otherWouldCount(draft, result))
+      notices.push('result.olderVisaNotice');
     // A Skilled Worker main applicant's earliest filing under current law is
     // before HC 791 applies (SRC-814 Implementation, p6; review215-1).
     const reform =

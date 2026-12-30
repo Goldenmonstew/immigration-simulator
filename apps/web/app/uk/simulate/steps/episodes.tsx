@@ -58,7 +58,8 @@ export function EpisodesStep({ form }: { form: FormKit }) {
               'skilledWorker',
               'globalTalent',
               'innovatorFounder',
-              'other',
+              'tier1',
+              'representative',
               'visit',
             ] as const
           ).map((visa) => (
