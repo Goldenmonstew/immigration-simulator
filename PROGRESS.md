@@ -3682,12 +3682,6 @@
 | 4577 | 技术工作者 10 年本来不晚于所给的日期（或没有日期可给），只因那天薪资已知不够才没有选的，两项薪资检查写那天的结果和金额，例如"按技术工作者（10 年）最早的申请日 2035-08-04 判断：……年薪 £36,000，低于要求"。原来没有日期时只写评估日的"达到"或"待确认"，看不出原因。契约第 22 节另写明居留年限、家属两类检查项的 `FAIL` 是什么意思，供 App 使用 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts`、`docs/contracts.md` |
 | 4578 | 第 2 条（4564）的补正：BN(O) 未成年子女，主申请人的英语或 Life in the UK 没填的，日期没有了，结论变成信息不足。原因是"家属检查项不是满足"被用来判断没有共同递交日，4564 起这种情形写待确认。改为按有没有共同递交日判断，日期恢复。随机样本里未成年子女太少，专门做的 16,000 份家庭样本才查出来，修复后没有一份失去日期或变晚 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts` |
 | 4579 | 第 13 条（4575）的补正：居留年限到评估日已满、日期等的只是薪资（例如 2027-01-01 起涨薪）的，两项薪资检查写预计申请日满足以后，再写评估日当天差在哪里。原来改成只写那天的结果后，每一项都是满足，看不出为什么今天不行；全包测试里 row E 那组查出来的，页面测试跟着改 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-288.test.ts`、`apps/web/test/uk-sw-settlement-191.test.tsx`、`docs/contracts.md` |
-
-## 2026-12-30 任务 293（网页）
-
-| # | 改动描述 | 涉及文件 |
-| --- | --- | --- |
-| 4662 | 英国游戏的进度面板，到那天英语还不够的，日期不再叫"最早可申请日期（推算）"，改叫"仅按时间条件推算的日期"，与结果页同一口径。技术工作者和家庭伴侣两个角色开局是 B1，日期都在要求 B2 以后，一开局就是这种情形；BN(O) 角色 B1 够用，叫法不变 | `apps/web/app/uk/game/shell.tsx`、`apps/web/test/game-page.test.tsx` |
 | 4626 | 合并前复审第 2 条：10 年家庭路线的子女，带着"主申请人已先定居"的假设重评时，主申请人那时已转到别的路线的，变成"主申请人当前不在 Appendix FM 伴侣路线上"、信息不足。SETF 12.1(b)（SRC-022）看的是定居时所持的许可，改为带假设时取假设的定居日那天的许可。Skilled Worker、Global Talent 的伴侣与子女本来就先看假设的定居日，补了测试；BN(O) 的亲属不用这个假设 | `packages/engine/src/rules/current-law/shared.ts`、`packages/engine/test/uk-288.test.ts`、`docs/contracts.md` |
 | 4627 | 合并前复审第 3 条：有日期、但到那天英语已知不够的，`summary` 原来是空的，现在写"达到 B2 的话，全球人才 2027-05-04 就可以递交"。随行家属的日期倚仗主申请人、主申请人的英语到那天已知不够的，写"主申请人达到 B2 的话，你……就可以递交"。只在已知不够、又没有别的提醒时写；还有待确认条件、同样差英语而能更早递交的路线一并写出。结论、日期、检查项不变 | `packages/engine/src/{aggregate,types}.ts`、`packages/engine/src/rules/current-law/{dependants,family,global-talent,hong-kong-bno}.ts`、`packages/engine/test/{uk-288,uk-bno-285}.test.ts`、`docs/contracts.md` |
 | 4628 | 重算基线（`pnpm baselines:update`）：只有来源链接一份变了一行，旧草稿例子的现行法律结论多列出 `summary` 里的日期 2033-12-18，与主日期相同（4627 的句子）；结论表、双语输出、游戏快照不变 | `apps/web/test/__snapshots__/source-page-links.test.ts.snap` |
@@ -3697,3 +3691,9 @@
 | # | 改动描述 | 涉及文件 |
 |---|---|---|
 | 4640 | 英国随行家属的规则结果加可选字段 `principalNeeds`：主申请人在所给的那天还差哪几项，与说明里"前提是主申请人的「……」"用同一份列表，没有缺项时不给；`adaptUkResult` 原样带过去，供网页和 App 判断"只差主申请人英语"。现有名字、取值、说明都不变。测试用的人物和家庭抽到 `uk-people.ts` 共用 | `packages/engine/src/types.ts`、`packages/engine/src/rules/current-law/{dependants,family,global-talent,hong-kong-bno,skilled-worker}.ts`、`packages/engine/test/{uk-293.test,uk-288.test,uk-people}.ts`、`docs/contracts.md` |
+
+## 2026-12-30 任务 293（网页）
+
+| # | 改动描述 | 涉及文件 |
+| --- | --- | --- |
+| 4662 | 英国游戏的进度面板，到那天英语还不够的，日期不再叫"最早可申请日期（推算）"，改叫"仅按时间条件推算的日期"，与结果页同一口径。技术工作者和家庭伴侣两个角色开局是 B1，日期都在要求 B2 以后，一开局就是这种情形；BN(O) 角色 B1 够用，叫法不变 | `apps/web/app/uk/game/shell.tsx`、`apps/web/test/game-page.test.tsx` |
