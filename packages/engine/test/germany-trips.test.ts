@@ -2386,6 +2386,14 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         /^You left the date of the decision on protection blank, .* you have the 5 years on the simulation date; if only the time since the grant does, from 2030-06-12\. Enter the date of the decision to settle how long it was\./,
       );
       expect(at('2030-06-12').status).toBe('MET');
+      // With a renewal that is still pending as well.
+      const renewed = { ...late, to: '2026-11-30', renewing: true };
+      expect(
+        on('R05', [blank, renewed], { simulationDate: '2027-01-01' })
+          .explanation,
+      ).toContain(
+        '庇护程序和等待都计入、其他待确认的几点也成立时，模拟日已满 5 年',
+      );
       // The same with a date that was extended, which is not the decision's.
       const extended = { ...claim, renewing: true };
       expect(
@@ -2551,9 +2559,11 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         ...trip('2025-07-01', '2025-07-10', true),
         simulationDate: '2027-01-01',
       };
+      const why = (...rows: Row[]) => on('R06', rows, after).explanation;
       const stated = { ...late, internationalProtection: true };
-      expect(on('R06', [blank, stated], after).explanation).toContain(
-        '（在 2026-06-12 前开始）',
+      expect(why(blank, stated)).toContain('（在 2026-06-12 前开始）');
+      expect(why(blank, late)).toContain(
+        '（未说明庇护或难民许可是否基于国际保护）',
       );
     });
 

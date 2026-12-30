@@ -1542,23 +1542,28 @@ export function evaluateGermanyTimeline(
           `you have the ${years} years on the simulation date`,
         )
       : L(`最早 ${d} 满 ${years} 年`, `you have the ${years} years from ${d}`);
+  const besides = (what: Cond, { all }: Needed) =>
+    all.some((c) => c !== what)
+      ? L(
+          '、其他待确认的几点也成立时，',
+          ' and the other open points go your way',
+        )
+      : '';
   /**
    * The date with earlier time counted and the certain one without it, as the
    * latter is not shown while the rest is open.
    */
   const eitherWay = (
     what: Cond,
-    { all }: Needed,
+    why: Needed,
     years: number,
     counted: IsoDate,
     not?: IsoDate,
-  ) => {
-    const others = all.some((c) => c !== what);
-    return L(
-      `计入以后${others ? '、其他待确认的几点也成立时，' : ''}${complete(counted, years)}${not ? `；不计入的，最早 ${not}` : ''}。`,
-      `if it counts${others ? ' and the other open points go your way' : ''}, ${complete(counted, years)}${not ? `; if not, from ${not}` : ''}.`,
+  ) =>
+    L(
+      `计入以后${besides(what, why)}${complete(counted, years)}${not ? `；不计入的，最早 ${not}` : ''}。`,
+      `if it counts${besides(what, why)}, ${complete(counted, years)}${not ? `; if not, from ${not}` : ''}.`,
     );
-  };
   // § 9 Abs. 4 Nr. 2: each trip that did not end the title counts for at
   // most 6 months.
   const creditUntil = req.trips.map((t) =>
@@ -1858,8 +1863,8 @@ export function evaluateGermanyTimeline(
       ? ''
       : noDate
         ? L(
-            `你没有填认定决定的日期，看不出 ${noDate.grant.from} 签发许可以前有多久是在等签发。等待的时间计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）。庇护程序和等待都计入的，${complete(timeEarliest!, rule.years)}${sureOn ? `；只从签发日算的，最早 ${sureOn}` : ''}。填上认定决定的日期可以判断等了多久。`,
-            `You left the date of the decision on protection blank, so how much of the time before the permit was granted on ${noDate.grant.from} was spent waiting for it cannot be told. Whether the wait counts is not stated in federal law; the Berlin immigration office counts it (PD-126). If the procedure and the wait both count, ${complete(timeEarliest!, rule.years)}${sureOn ? `; if only the time since the grant does, from ${sureOn}` : ''}. Enter the date of the decision to settle how long it was.`,
+            `你没有填认定决定的日期，看不出 ${noDate.grant.from} 签发许可以前有多久是在等签发。等待的时间计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）。庇护程序和等待都计入${besides('grant', whyTime!) || '的，'}${complete(timeEarliest!, rule.years)}${sureOn ? `；只从签发日算的，最早 ${sureOn}` : ''}。填上认定决定的日期可以判断等了多久。`,
+            `You left the date of the decision on protection blank, so how much of the time before the permit was granted on ${noDate.grant.from} was spent waiting for it cannot be told. Whether the wait counts is not stated in federal law; the Berlin immigration office counts it (PD-126). If the procedure and the wait both count${besides('grant', whyTime!)}, ${complete(timeEarliest!, rule.years)}${sureOn ? `; if only the time since the grant does, from ${sureOn}` : ''}. Enter the date of the decision to settle how long it was.`,
           )
         : L(
             `庇护程序的时间计入，没有因为等许可签发而中断。结束到签发之间的 ${gapDays} 天计不计入，联邦条文没有写，柏林外国人管理局计入（PD-126）：`,
@@ -2233,17 +2238,17 @@ export function evaluateGermanyTimeline(
             '未回答是否在他国被发现无居留权',
             'whether you were found was not answered',
           ]
-        : openOn(t.departed)
-          ? [
-              '没有填认定决定的日期，看不出离境时是不是已经获得保护，填上可以判断',
-              'the date of the decision was left blank, so whether you had protection when you left cannot be told; enter it to settle this',
-            ]
-          : protectedOn(t.departed) === undefined
+        : protectedOn(t.departed) !== undefined
+          ? [`在 ${foundFrom} 前开始`, `it began before ${foundFrom}`]
+          : openOn(t.departed)
             ? [
+                '没有填认定决定的日期，看不出离境时是不是已经获得保护，填上可以判断',
+                'the date of the decision was left blank, so whether you had protection when you left cannot be told; enter it to settle this',
+              ]
+            : [
                 '未说明庇护或难民许可是否基于国际保护',
                 'whether the asylum or refugee permit rests on international protection was not stated',
-              ]
-            : [`在 ${foundFrom} 前开始`, `it began before ${foundFrom}`];
+              ];
     };
     const openTrips = req.trips
       .map((t, n) => ({ t, n }))
@@ -2494,8 +2499,8 @@ export function evaluateGermanyTimeline(
     const undatedText =
       why && [...why.all, ...why.any].includes('grant')
         ? L(
-            `你没有填认定决定的日期，看不出 ${longTrips[0]} 的离境是在庇护程序中，还是在获认定以后等签发的时候；等签发时离境超过 ${v.naturalisationAbsenceMonths.value} 个月会中断（PD-126）。在程序中的，${complete(possible!, years)}${earliest ? `；在等签发时的，最早 ${earliest}` : ''}。填上认定决定的日期可以判断。`,
-            `You left the date of the decision on protection blank, so whether the trip ${longTrips[1]} was made during the asylum procedure or while you waited for the permit cannot be told; more than ${v.naturalisationAbsenceMonths.value} months abroad while waiting interrupt the count (PD-126). If during the procedure, ${complete(possible!, years)}${earliest ? `; if while waiting, from ${earliest}` : ''}. Enter the date of the decision to settle this.`,
+            `你没有填认定决定的日期，看不出 ${longTrips[0]} 的离境是在庇护程序中，还是在获认定以后等签发的时候；等签发时离境超过 ${v.naturalisationAbsenceMonths.value} 个月会中断（PD-126）。在程序中${besides('grant', why) || '的，'}${complete(possible!, years)}${earliest ? `；在等签发时的，最早 ${earliest}` : ''}。填上认定决定的日期可以判断。`,
+            `You left the date of the decision on protection blank, so whether the trip ${longTrips[1]} was made during the asylum procedure or while you waited for the permit cannot be told; more than ${v.naturalisationAbsenceMonths.value} months abroad while waiting interrupt the count (PD-126). If during the procedure${besides('grant', why)}, ${complete(possible!, years)}${earliest ? `; if while waiting, from ${earliest}` : ''}. Enter the date of the decision to settle this.`,
           )
         : '';
     const status = unsureHeld
