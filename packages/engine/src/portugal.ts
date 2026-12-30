@@ -427,9 +427,10 @@ export const ptRenewalPeriod = ({ from }: PtPermit, end: IsoDate) => ({
 
 /**
  * When the renewal of a card was filed, by what the answers show by `on`: the
- * filing itself, AIMA's receipt or its payment proof. One of them within the
- * period is enough. Without the filing date, a paper from after it goes before
- * one from ahead of it, which may be left from the renewal before.
+ * filing itself, AIMA's receipt or its payment proof, `by` being which. One of
+ * them within the period is enough. Without the filing date, a paper from after
+ * it goes before one from ahead of it, which may be left from the renewal
+ * before.
  */
 export function ptRenewalFiling(
   renewal: PtRequest['renewal'],
@@ -437,19 +438,51 @@ export function ptRenewalFiling(
   { opens, deadline }: { opens: IsoDate; deadline: IsoDate },
   on: IsoDate,
 ) {
-  const told = (day?: IsoDate) =>
-    day && day >= card.from && day <= on ? [day] : [];
-  const filed = told(renewal?.filedOn);
-  const papers = [
-    ...told(renewal?.receiptIssuedOn),
-    ...told(renewal?.paymentProofIssuedOn),
-  ];
-  const inTime = [...filed, ...papers].find((d) => d >= opens && d <= deadline);
-  if (inTime) return { day: inTime, when: 'in time' as const };
-  const day = filed[0] ?? papers.find((d) => d > deadline) ?? papers[0];
-  return day
-    ? { day, when: day < opens ? ('early' as const) : ('late' as const) }
+  const told = (by: keyof NonNullable<PtRequest['renewal']>) => {
+    const day = renewal?.[by];
+    return day && day >= card.from && day <= on ? [{ by, day }] : [];
+  };
+  const filed = told('filedOn');
+  const papers = [...told('receiptIssuedOn'), ...told('paymentProofIssuedOn')];
+  const inTime = [...filed, ...papers].find(
+    ({ day }) => day >= opens && day <= deadline,
+  );
+  if (inTime) return { ...inTime, when: 'in time' as const };
+  const shown =
+    filed[0] ?? papers.find(({ day }) => day > deadline) ?? papers[0];
+  return shown
+    ? {
+        ...shown,
+        when: shown.day < opens ? ('early' as const) : ('late' as const),
+      }
     : undefined;
+}
+
+type PtFiling = NonNullable<ReturnType<typeof ptRenewalFiling>>;
+
+/** The paper that shows a renewal was filed, when its own date is not given. */
+const ptFilingPaper = (L: Lang, { by }: PtFiling) =>
+  by === 'receiptIssuedOn'
+    ? L('回执', 'receipt')
+    : by === 'paymentProofIssuedOn'
+      ? L('缴费凭证', 'payment proof')
+      : undefined;
+
+/**
+ * What is said of a date after the deadline. A paper can be issued after the
+ * filing, whose own day decides whether that was late (arts. 78 n.º 1, 201).
+ */
+export function ptFiledLate(L: Lang, filing: PtFiling) {
+  const paper = ptFilingPaper(L, filing);
+  return paper
+    ? L(
+        `所填的${paper}签发日 ${filing.day} 晚于这一期限，是否逾期看实际递交日（art. 78 n.º 1）`,
+        `the ${paper} you entered was issued later, on ${filing.day}, but whether the renewal is late depends on the day it was filed (art. 78 n.º 1)`,
+      )
+    : L(
+        `所填的递交日期 ${filing.day} 晚于这一期限`,
+        `the filing date you entered, ${filing.day}, is later`,
+      );
 }
 
 /**
@@ -2943,6 +2976,9 @@ export function evaluatePortugal(
       // refused (art. 201), so whether it is accepted is open (PD-149).
       const passed = !inTime && (sim > deadline || brief);
       const filed = early ? undefined : filing?.day;
+      // A receipt or payment proof goes by its own name, not as the filing.
+      const paper = filing && ptFilingPaper(L, filing);
+      const issued = paper && L(`${paper}签发日`, `the ${paper} was issued`);
       /** The day the renewal is filed, or the first it still can be. */
       const judged = filed ?? later(opens, sim);
       // Minimum stays from the grant: the first year, then each later period
@@ -3011,10 +3047,15 @@ export function evaluatePortugal(
             '黄金签证的续期递交得早于可以申请的时间，这个日期以 AIMA 给续期为前提。',
             ' The golden visa’s renewal was filed before its period, so this date depends on AIMA renewing it.',
           )
-        : L(
-            '黄金签证没有在期限内申请续期，这个日期以 AIMA 仍给续期为前提。',
-            ' The golden visa’s renewal was not applied for in time, so this date depends on AIMA still renewing it.',
-          );
+        : paper && !brief
+          ? L(
+              `黄金签证续期的${issued}晚于期限，是否逾期看实际递交日，这个日期以 AIMA 给续期为前提。`,
+              ` The ${paper} for renewing the golden visa was issued after the deadline, but whether the renewal is late depends on the day it was filed, so this date depends on AIMA renewing it.`,
+            )
+          : L(
+              '黄金签证没有在期限内申请续期，这个日期以 AIMA 仍给续期为前提。',
+              ' The golden visa’s renewal was not applied for in time, so this date depends on AIMA still renewing it.',
+            );
       // The projections above took it as renewed if that is granted. Say so
       // when it is late, and end them with the card that is held when a period
       // is over short of its days.
@@ -3083,13 +3124,13 @@ export function evaluatePortugal(
         // Over since the card ended, before a late renewal.
         if (p.to < judged)
           return L(
-            `${shortText(p)}，这一期在卡面到期以后、${filed ? `递交续期（${filed}）` : '模拟日'}以前结束。条例没有写逾期续期时要不要算这一期`,
-            `${shortText(p)}; this period ended after the date on the card and before ${filed ? `the renewal was filed (${filed})` : 'the simulation date'}. The regulation does not say whether it counts for a late renewal`,
+            `${shortText(p)}，这一期在卡面到期以后、${filed ? `${issued ?? '递交续期'}（${filed}）` : '模拟日'}以前结束。条例没有写逾期续期时要不要算这一期`,
+            `${shortText(p)}; this period ended after the date on the card and before ${filed ? `${issued ?? 'the renewal was filed'} (${filed})` : 'the simulation date'}. The regulation does not say whether it counts for a late renewal`,
           );
         const soon = !!p.date && p.date <= deadline;
         return L(
-          `${p.from} 至 ${p.to} 这一期${filed ? '递交' : ''}续期时还没结束，${filed ? `到递交那天（${filed}）` : p.by === sim ? '截至模拟日' : `按录入的出境，到续期期限 ${deadline} `}在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，${p.date ? `${p.date} 才住满` : '到这一期结束也住不满'}。条例没有写续期时要不要先住满还没结束的一期${filed || passed ? '' : soon ? `，等到 ${p.date} 再递交更稳妥` : '，想稳妥可以在期限前住满'}`,
-          `the period from ${p.from} to ${p.to} ${filed ? 'was still running when the renewal was filed' : 'is still running at the renewal'}; ${filed ? `by that day (${filed}) you had` : p.by === sim ? 'up to the simulation date you have' : `with the trips entered, by the renewal deadline of ${deadline} you have`} ${plural(p.stayed, 'day')} in Portugal, ${p.need - p.stayed} short of ${p.need}, ${p.date ? `complete only on ${p.date}` : 'and not complete by the end of the period either'}. The regulation does not say whether a period still running must be met before renewal${filed || passed ? '' : soon ? `; it is safer to apply from ${p.date}` : '; to be safe, complete it by the deadline'}`,
+          `${p.from} 至 ${p.to} 这一期${filed && !paper ? '递交' : ''}续期时还没结束，${filed ? `到${issued ?? '递交那天'}（${filed}）` : p.by === sim ? '截至模拟日' : `按录入的出境，到续期期限 ${deadline} `}在葡萄牙 ${p.stayed} 天，还差 ${p.need - p.stayed} 天，${p.date ? `${p.date} 才住满` : '到这一期结束也住不满'}。条例没有写续期时要不要先住满还没结束的一期${filed || passed ? '' : soon ? `，等到 ${p.date} 再递交更稳妥` : '，想稳妥可以在期限前住满'}`,
+          `the period from ${p.from} to ${p.to} ${filed ? `was still running when ${issued ?? 'the renewal was filed'}` : 'is still running at the renewal'}; ${filed ? `by that day (${filed}) you had` : p.by === sim ? 'up to the simulation date you have' : `with the trips entered, by the renewal deadline of ${deadline} you have`} ${plural(p.stayed, 'day')} in Portugal, ${p.need - p.stayed} short of ${p.need}, ${p.date ? `complete only on ${p.date}` : 'and not complete by the end of the period either'}. The regulation does not say whether a period still running must be met before renewal${filed || passed ? '' : soon ? `; it is safer to apply from ${p.date}` : '; to be safe, complete it by the deadline'}`,
         );
       };
       const pendingText = (p: {
@@ -3129,8 +3170,8 @@ export function evaluatePortugal(
           : passed
             ? sentences(
                 L(
-                  `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : filed ? `所填的递交日期 ${filed} 晚于这一期限` : '这一期限已过'}${filing ? '' : '；按所填答案还没有递交'}，能不能续以 AIMA 的决定为准。`,
-                  `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : filed ? `the filing date you entered, ${filed}, is later` : 'that has passed'}${filing ? '' : '; by your answers the renewal has not been filed yet'}, and whether it is renewed is for AIMA to decide.`,
+                  `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : filing ? ptFiledLate(L, filing) : '这一期限已过'}${filing ? '' : '；按所填答案还没有递交'}，能不能续以 AIMA 的决定为准。`,
+                  `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : filing ? ptFiledLate(L, filing) : 'that has passed'}${filing ? '' : '; by your answers the renewal has not been filed yet'}, and whether it is renewed is for AIMA to decide.`,
                 ),
                 L(
                   '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
@@ -3226,8 +3267,8 @@ export function evaluatePortugal(
                   note:
                     stayNote ||
                     L(
-                      `到${filed ? '递交那天' : '模拟日'}为止，已开始的停留期都已住满。`,
-                      `Every stay period begun by the ${filed ? 'day of filing' : 'simulation date'} has its days.`,
+                      `到${filed ? (issued ?? '递交那天') : '模拟日'}为止，已开始的停留期都已住满。`,
+                      `Every stay period begun by the ${filed ? (issued ? `day ${issued}` : 'day of filing') : 'simulation date'} has its days.`,
                     ),
                   pending: ['PD-148'],
                   sources: [

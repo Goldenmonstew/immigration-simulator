@@ -3276,16 +3276,21 @@ describe('E · ordinary temporary renewal', () => {
       ),
       cited: 1,
     });
-    for (const renewal of [
-      { receiptIssuedOn: '2025-11-03' },
-      { paymentProofIssuedOn: '2025-11-03' },
-    ])
-      expect(renewing('2025-06-30', { renewal })).toMatchObject({
-        text: expect.stringMatching(
-          /，这一期限已过，能不能续以 AIMA 的决定为准。逾期申请的，[^。]*（art\. 201）。$/,
-        ),
+    // By a paper alone, which can be issued after the filing.
+    for (const [date, zh, en] of [
+      ['receiptIssuedOn', '回执', 'receipt'],
+      ['paymentProofIssuedOn', '缴费凭证', 'payment proof'],
+    ]) {
+      const renewal = { [date]: '2025-11-03' };
+      expect(renewing('2025-06-30', { renewal })).toEqual({
+        status: 'UNKNOWN',
+        text: `按卡面日期的常规窗口为 2025-04-01 至 2025-05-31，所填的${zh}签发日 2025-11-03 晚于这一期限，是否逾期看实际递交日（art. 78 n.º 1），${decides}${law}`,
         cited: 1,
       });
+      expect(renewing('2025-06-30', { renewal, locale: 'en' }).text).toBe(
+        `The ordinary window for this card is 2025-04-01 to 2025-05-31; the ${en} you entered was issued later, on 2025-11-03, but whether the renewal is late depends on the day it was filed (art. 78 n.º 1), and whether it is renewed is for AIMA to decide. The law allows a fine for a late application and does not say that it is refused (art. 201).`,
+      );
+    }
 
     // The answer on a late filing counts once something shows it was filed.
     const window = '按卡面日期的常规窗口为 2025-04-01 至 2025-05-31，';
@@ -3310,7 +3315,15 @@ describe('E · ordinary temporary renewal', () => {
           cited: 1,
         },
       ],
-      [false, { receiptIssuedOn: day }, { status: 'NOT_MET' }],
+      [
+        false,
+        { receiptIssuedOn: day },
+        {
+          status: 'NOT_MET',
+          text: `${window}所填的回执签发日 ${day} 晚于这一期限，是否逾期看实际递交日（art. 78 n.º 1），按所填答案 AIMA 没有受理这份续期申请。${law}`,
+          cited: 1,
+        },
+      ],
       [false, { paymentProofIssuedOn: day }, { status: 'NOT_MET' }],
       // The receipt for this card itself, from before it began.
       [false, { receiptIssuedOn: '2017-12-01' }, { status: 'UNKNOWN' }],

@@ -3127,7 +3127,15 @@ describe('the renewal period', () => {
       title: '在续期期间内（最晚 2026-05-13）',
     });
     expect(check(D, 'PT-D07-WINDOW', brief)?.explanation).toContain(
-      '而这张许可 2026-05-14 才生效，没有一天可以按时递交',
+      '而这张许可 2026-05-14 才生效，没有一天可以按时递交；按所填答案还没有递交，能不能续以 AIMA 的决定为准。',
+    );
+    // Late whenever it was filed, so a receipt leaves nothing open there.
+    const received = { ...brief, renewal: { receiptIssuedOn: '2026-05-18' } };
+    expect(check(D, 'PT-D07-WINDOW', received)?.explanation).toContain(
+      '没有一天可以按时递交，能不能续以 AIMA 的决定为准。',
+    );
+    expect(pathway(B, received).assumptions.at(-1)).toContain(
+      '黄金签证没有在期限内申请续期，',
     );
     const [, , , ahead] = evaluatePortugal({
       ...blank,
@@ -3193,6 +3201,16 @@ describe('the renewal period', () => {
         ?.explanation,
     ).toContain(
       '续期最晚 2027-01-21 递交，而这张许可 2027-02-01 才生效，没有一天可以按时递交；按所填答案还没有递交，能不能续以 AIMA 的决定为准。逾期申请的，',
+    );
+    // Late whenever it was filed, so a receipt leaves nothing open there.
+    expect(
+      check(E, 'PT-E01', {
+        simulationDate: '2027-02-02',
+        permits: brief,
+        renewal: { receiptIssuedOn: '2027-02-02' },
+      })?.explanation,
+    ).toContain(
+      '没有一天可以按时递交，能不能续以 AIMA 的决定为准。逾期申请的，',
     );
     expect(
       renewal('2026-12-26', {
