@@ -32,8 +32,8 @@ export function lastPermissionBefore(
 export const isSkilledWorker = (e: ImmigrationEpisode) =>
   e.route === 'SKILLED_WORKER' && e.role === 'MAIN';
 
-// SW 21.2(a)–(h). Representative of an Overseas Business and Tier 1
-// are not in Route, and waiting time under SW 21.2(i) is not modelled.
+// SW 21.2(a)–(h), GT 11.3(a)–(h). Waiting time under SW 21.2(i) is not
+// modelled.
 const SW_QUALIFYING_ROUTES: Route[] = [
   'SKILLED_WORKER',
   'GLOBAL_TALENT',
@@ -41,9 +41,31 @@ const SW_QUALIFYING_ROUTES: Route[] = [
   'MINISTER_OF_RELIGION',
   'INTERNATIONAL_SPORTSPERSON',
   'SCALE_UP',
+  'OVERSEAS_BUSINESS_REPRESENTATIVE',
+  'TIER_1',
 ];
 export const countsForSkilledWorker = (e: ImmigrationEpisode) =>
   e.role === 'MAIN' && SW_QUALIFYING_ROUTES.includes(e.route);
+
+/**
+ * For an adjoining permission entered as "Other" and so left out of a period
+ * that is not complete: two routes that count had no option of their own before.
+ */
+export const olderRouteHint = (
+  residence: CurrentResidence | undefined,
+  simulationDate: IsoDate,
+  L: Lang,
+) =>
+  residence?.before?.route === 'OTHER' &&
+  residence.before.role === 'MAIN' &&
+  residence.applicationDate !== simulationDate
+    ? [
+        L(
+          `截至 ${residence.before.validTo} 的许可选的是"其他"，没有计入。若是 Tier 1（Entrepreneur、Investor、General）或 Representative of an Overseas Business，请改选对应的选项，这段时间就会计入。`,
+          `The permission up to ${residence.before.validTo} was entered as “Other” and is not counted. If it was Tier 1 (Entrepreneur, Investor or General) or Representative of an Overseas Business, choose that option instead and the time will count.`,
+        ),
+      ]
+    : [];
 
 export function onSkilledWorker(
   timeline: PersonTimeline,

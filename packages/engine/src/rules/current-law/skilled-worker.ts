@@ -77,6 +77,7 @@ import {
   isSkilledWorker,
   isSkilledWorkerDependant,
   isSkilledWorkerPartner,
+  olderRouteHint,
   onSkilledWorker,
   onSkilledWorkerChild,
   onSkilledWorkerPartner,
@@ -158,9 +159,10 @@ function swResidence(
           `For applications from ${REFORM_FROM} on rows A and B of SW 23A.3, the ${years}-year period counts only Skilled Worker permission as a main applicant in the jobs those rows require (SW 21.2–21.3); time on other routes or in other jobs does not count.`,
         )
       : L(
-          `连续期合并 ${paragraph} 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Scale-up 主申请人许可；Representative of an Overseas Business 与 Tier 1 本工具无法填写，不计入；${paragraph}(i) 的等待决定期间未建模。`,
-          `The continuous period combines main applicant permission on the routes listed in ${paragraph}: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under ${paragraph}(i) is not modelled.`,
+          `连续期合并 ${paragraph} 列出的 Skilled Worker、Global Talent、Innovator Founder、T2 Minister of Religion、International Sportsperson、Representative of an Overseas Business、Tier 1（Graduate Entrepreneur 除外）、Scale-up 主申请人许可；${paragraph}(i) 的等待决定期间未建模。`,
+          `The continuous period combines main applicant permission on the routes listed in ${paragraph}: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson, Representative of an Overseas Business, Tier 1 (other than Graduate Entrepreneur) and Scale-up. Time awaiting a decision under ${paragraph}(i) is not modelled.`,
         ),
+    ...(rowsAB ? [] : olderRouteHint(continuous, ctx.simulationDate, L)),
     ...notes,
     ...(ctx.timeline.absences.length > 0 ? [absenceAssumption(L)] : []),
   ];
