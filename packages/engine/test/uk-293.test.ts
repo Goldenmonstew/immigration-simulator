@@ -1039,6 +1039,106 @@ describe('a route without a day does not hide the date of another', () => {
     });
   });
 
+  test('a dependant is told of the principal’s route without a day', () => {
+    // On Global Talent since 2026-01-01, for three years or five: not today, so
+    // the principal’s date is by Long Residence, and the partner’s with it.
+    const family = (endorsement: object, locale?: 'en') =>
+      assess(december, {
+        timeline: person([
+          ep('GLOBAL_TALENT', '2026-01-01', '2032-12-31', partnerOf),
+        ]),
+        principal: person([
+          ep('GLOBAL_TALENT', '2026-01-01', '2032-12-31', endorsement),
+        ]),
+        locale,
+      });
+    const text =
+      '主申请人按全球人才路线定居，还排不出日期；补齐主申请人的信息以后，你随主申请人定居的日期可能更早。';
+    expect(family({})).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2035-12-04',
+      summary: text,
+    });
+    expect(family({}, 'en').summary).toBe(
+      'No date can be worked out yet for the principal applicant settling under Global Talent; with their details complete, you may be able to settle with them earlier.',
+    );
+    const known = family(prize);
+    expect(known.earliestDate).toBe('2030-12-04');
+    expect(known.summary).toBeUndefined();
+    // Nor where the principal has settled: only the partner’s years are left.
+    const after = assess(december, {
+      timeline: person([
+        ep('GLOBAL_TALENT', '2026-01-01', '2032-12-31', partnerOf),
+      ]),
+      principal: {
+        ...person([ep('GLOBAL_TALENT', '2025-06-01', '2032-12-31')]),
+        settled: { date: '2026-06-01', route: 'GLOBAL_TALENT' },
+      },
+    });
+    expect(after.earliestDate).toBe('2030-12-04');
+    expect(after.summary).toBeUndefined();
+    // Once is enough where the dependant’s own check has no day either.
+    const child = assess(december, {
+      timeline: person(
+        [ep('FAMILY_PARTNER_OR_PARENT', '2025-01-01', '2032-12-31', childOf)],
+        { dateOfBirth: '2020-01-01' },
+      ),
+      principal: person([
+        ep('FAMILY_PARTNER_OR_PARENT', '2025-01-01', '2032-12-31'),
+      ]),
+    });
+    expect(child).toMatchObject({
+      earliestDate: '2034-12-04',
+      summary:
+        '按家庭伴侣或父母路线随主申请人定居，还排不出日期，原因见「Appendix FM 伴侣的子女随主申请人定居」一项。',
+    });
+  });
+
+  test('a dependant with ten years of their own, the principal left out or not dated', () => {
+    for (const principal of [
+      undefined,
+      person([ep('GLOBAL_TALENT', '2025-06-01', '2032-12-31')]),
+    ]) {
+      const law = assess(december, {
+        timeline: person([
+          ep('STUDENT', '2016-01-01', '2025-05-31'),
+          ep('GLOBAL_TALENT', '2025-06-01', '2032-12-31', partnerOf),
+        ]),
+        principal,
+      });
+      expect(law.outcome).toBe('LIKELY_ELIGIBLE');
+      expect(law.summary).toBeUndefined();
+    }
+  });
+
+  test('a child whose settled principal’s permission was not filled in', () => {
+    const child = (day: string, familyPermission?: 'PARTNER_TEN_YEAR') =>
+      assess(day, {
+        timeline: person(
+          [ep('FAMILY_PARTNER_OR_PARENT', '2025-01-01', '2032-12-31', childOf)],
+          {
+            dateOfBirth: '2015-01-01',
+            absences: [{ from: '2026-12-01', to: '2027-01-10' }],
+          },
+        ),
+        principal: {
+          ...person([
+            ep('FAMILY_PARTNER_OR_PARENT', '2020-01-01', '2032-12-31', {
+              familyPermission,
+            }),
+          ]),
+          settled: { date: '2026-06-01', route: 'FAMILY_PARTNER_OR_PARENT' },
+        },
+      });
+    // Only that answer is missing, asked abroad or on the day of the return.
+    for (const permission of [undefined, 'PARTNER_TEN_YEAR'] as const)
+      expect(child(december, permission).earliestDate).toBe('2027-01-10');
+    expect(child('2027-01-10').outcome).toBe('INSUFFICIENT_INFORMATION');
+    expect(child('2027-01-10', 'PARTNER_TEN_YEAR').outcome).toBe(
+      'LIKELY_ELIGIBLE',
+    );
+  });
+
   test('a BN(O) relative’s own five years are known where the principal’s last grant is not', () => {
     const relative = (from: string) =>
       assess(december, {

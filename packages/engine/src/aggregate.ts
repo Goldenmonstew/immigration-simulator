@@ -2306,21 +2306,22 @@ function assessCurrentLaw(
       });
   if (waiting.length) {
     const { principal, simulationDate } = ctx;
-    const theirLaw = principal?.result.byRuleSet['current-law-2026-11'];
-    const route =
-      theirLaw &&
-      theirLaw.outcome !== 'LIKELY_NOT_ELIGIBLE' &&
-      episodeOn(principal!.timeline, simulationDate)?.route;
+    const settles =
+      principal &&
+      !settledBy(principal.timeline, simulationDate) &&
+      principal.result.byRuleSet['current-law-2026-11']?.outcome !==
+        'LIKELY_NOT_ELIGIBLE' &&
+      episodeOn(principal.timeline, simulationDate)?.route;
     const open = assessCurrentLaw(
       {
         ...ctx,
         timeline: withShortestPeriods(ctx.timeline),
-        ...(route && {
+        ...(settles && {
           principal: {
-            ...principal!,
+            ...principal,
             timeline: {
-              ...withShortestPeriods(principal!.timeline),
-              settled: { date: simulationDate, route },
+              ...withShortestPeriods(principal.timeline),
+              settled: { date: simulationDate, route: settles },
             },
           },
         }),
@@ -2816,18 +2817,21 @@ function assessCurrentLaw(
     theirs?.needs &&
     ifBothMeet(L, theirs.needs, route!, L(` ${date} `, `from ${date}`));
   // Without them the date would be read as the first there is.
-  const undated = notYet
-    ? candidates.flatMap((c) => {
-        const check = undecidedDay(c);
-        if (!check) return [];
-        const { name, bno } = nameOf(c);
-        const joint = DEPENDANT_RULES.includes(check.id);
-        return L(
-          `按${bno ? ` ${name} ` : name}路线${joint ? '随主申请人' : ''}定居，还排不出日期，原因见「${check.title}」一项。`,
-          `No date can be worked out yet for settling ${joint ? 'with the principal applicant ' : ''}under ${name}; see “${check.title}” for why.`,
-        );
-      })
-    : [];
+  const undated = candidates.flatMap((c) => {
+    const check = notYet && undecidedDay(c);
+    const { name, bno } = nameOf(c);
+    return check ? [{ route: L(bno ? ` ${name} ` : name, name), check }] : [];
+  });
+  const theirUndated =
+    notYet &&
+    date &&
+    !undated.length &&
+    ctx.principal &&
+    !settledBy(ctx.principal.timeline, ctx.simulationDate) &&
+    candidates.some((c) =>
+      c.rules.some((r) => DEPENDANT_RULES.includes(r.id)),
+    ) &&
+    ctx.principal.undated;
   const summary = [
     settledFirst &&
       (decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id)) ??
@@ -2854,7 +2858,18 @@ function assessCurrentLaw(
         `主申请人等到 ${theirWait} 再递交的话，已满 ${cl.values.settlementExemptionAge.value} 岁，免英语和 Life in the UK。`,
         `If the principal applicant waits until ${theirWait} to apply, they will be ${cl.values.settlementExemptionAge.value} or over and exempt from English and Life in the UK.`,
       ),
-    ...undated,
+    ...undated.map(({ route, check }) => {
+      const joint = DEPENDANT_RULES.includes(check.id);
+      return L(
+        `按${route}路线${joint ? '随主申请人' : ''}定居，还排不出日期，原因见「${check.title}」一项。`,
+        `No date can be worked out yet for settling ${joint ? 'with the principal applicant ' : ''}under ${route}; see “${check.title}” for why.`,
+      );
+    }),
+    theirUndated &&
+      L(
+        `主申请人按${theirUndated}路线定居，还排不出日期；补齐主申请人的信息以后，你随主申请人定居的日期可能更早。`,
+        `No date can be worked out yet for the principal applicant settling under ${theirUndated}; with their details complete, you may be able to settle with them earlier.`,
+      ),
   ]
     .filter(Boolean)
     .join(L('', ' '));
@@ -2935,6 +2950,7 @@ function assessCurrentLaw(
           : { open: [] };
       },
       lacks: closest?.open.length ? closest.open : closest?.residence,
+      undated: undated[0]?.route,
     },
     routes,
     bnoDate,

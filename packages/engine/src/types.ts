@@ -480,6 +480,8 @@ export interface ForDependants {
   openOn?: (residence: RuleId, date: IsoDate) => PrincipalNeeds;
   /** Without a date: what the route that comes closest still needs. */
   lacks?: RuleOutcome[];
+  /** The route no date can be worked out for yet, as the summary names it. */
+  undated?: string;
 }
 
 export interface RuleContext {

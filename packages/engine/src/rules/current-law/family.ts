@@ -895,6 +895,8 @@ export function familyChildPathway(
   if (permission !== 'PARTNER_TEN_YEAR') {
     return {
       years,
+      // Once P has settled, there is only that to confirm.
+      ...(settled && { start: addYears(simulationDate, -years) }),
       result: {
         status: 'UNKNOWN',
         explanation: L(
