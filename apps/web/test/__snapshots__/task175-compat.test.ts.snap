@@ -4,7 +4,7 @@ exports[`baseline uk / task 175 assessment and student funds / en / SKILLED_WORK
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-09-04 {no kinds}",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-09-04 [791] {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-09-04, 2028-10-02, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-09-04, 791, 40000, 45000, 50271]",
@@ -69,7 +69,7 @@ exports[`baseline uk / task 175 assessment and student funds / en / STUDENT MAIN
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04 [791]",
       "current-law-2026-11 / CL-SCOPE: MET {no kind}",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-09-04, 2028-10-02, 21.4] {no kind}",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-09-04, 791, 40000, 45000, 50271] {no kind}",
@@ -141,7 +141,7 @@ exports[`baseline uk / task 175 assessment and student funds / zh-CN / SKILLED_W
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-09-04 {no kinds}",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-09-04 [791] {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-09-04, 2028-10-02, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-09-04, 791, 40000, 45000, 50271]",
@@ -206,7 +206,7 @@ exports[`baseline uk / task 175 assessment and student funds / zh-CN / STUDENT M
 {
   "raw, stored, shared, legacy": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2031-08-04 [791]",
       "current-law-2026-11 / CL-SCOPE: MET {no kind}",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2023-10-02, 2028-09-04, 2028-10-02, 21.4] {no kind}",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-09-04, 791, 40000, 45000, 50271] {no kind}",

@@ -4313,7 +4313,7 @@ exports[`baseline uk / old draft and share assessment / uk 1`] = `
 {
   "saved, shared, legacyComparison": {
     "current-law-2026-11": [
-      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-12-18 [2033-12-18] {no kinds}",
+      "current-law-2026-11: LIKELY_NOT_ELIGIBLE, earliestDate 2033-12-18 [2033-12-18, 791] {no kinds}",
       "current-law-2026-11 / CL-SCOPE: MET",
       "current-law-2026-11 / CL-SW-RESIDENCE-5Y: NOT_MET [2024-01-15, 2028-12-18, 2029-01-15, 21.4]",
       "current-law-2026-11 / CL-SW-FIVE-YEAR: NOT_MET [2028-12-18, 791, 38000, 40000, 50271]",
