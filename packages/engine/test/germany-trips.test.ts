@@ -2307,7 +2307,7 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     expect(JSON.stringify(whole.sources)).not.toContain('SRC-428');
   });
 
-  test('however long, with no trip and no other permit in it', () => {
+  test('however long, but not past another permit', () => {
     // § 25 Abs. 1 Satz 3 has no limit: a year and two days, or two years.
     for (const from of ['2025-06-12', '2026-06-12'])
       for (const route of ['R06', 'R07'] as const)
@@ -2316,19 +2316,6 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
             simulationDate: '2026-07-01',
           }).date,
         ).toBe('2027-01-01');
-    for (const [departed, returned, date] of [
-      ['2024-06-20', '2024-06-25', broken],
-      ['2024-06-01', '2024-06-12', broken],
-      ['2024-07-30', '2024-08-20', broken],
-      // Back on the last day of the procedure, or away once it is granted.
-      ['2024-06-01', '2024-06-10', '2027-01-01'],
-      ['2024-08-01', '2024-08-20', '2027-01-01'],
-    ])
-      expect(
-        on('R06', undefined, {
-          trips: [{ departed, returned, foundWithoutRightElsewhere: false }],
-        }).date,
-      ).toBe(date);
     const between = permit('job-seeking', '2024-06-20', '2024-07-10');
     expect(on('R06', [claim, between, granted]).date).toBe(broken);
     // An earlier claim that failed is not joined to the one that did not.
@@ -2338,37 +2325,132 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     expect(on('R06', [claim, permit('other', '2024-08-01')]).date).toBe(broken);
   });
 
+  describe('trips while waiting, by the general rules', () => {
+    const away = (departed: string, returned: string, found?: boolean) => ({
+      departed,
+      returned,
+      foundWithoutRightElsewhere: found,
+    });
+    // A wait of a year and two days.
+    const rows = [claim, permit('protection', '2025-06-12')];
+    const note =
+      '等许可签发期间有 2024-06-20 至 2024-06-25 的离境，没有超过 6 个月，按不中断计。那时还没有许可，回来时有没有入境资格，从答案看不出（PD-126）。';
+
+    test('up to six months interrupt nothing; the return is an open point', () => {
+      const trips = [away('2024-06-20', '2024-06-25', false)];
+      for (const [route, date] of [
+        ['R05', '2028-01-02'],
+        ['R06', '2027-01-01'],
+        ['R07', '2027-01-01'],
+      ] as const) {
+        const { status, explanation, ...then } = on(route, rows, { trips });
+        expect([status, then.date]).toEqual(['NOT_MET', date]);
+        expect(explanation.endsWith(note)).toBe(true);
+        // Said as well where the years are met on that footing.
+        const met = on(route, rows, { trips, simulationDate: '2028-01-02' });
+        expect(met.status).toBe('MET');
+        expect(met.explanation.endsWith(note)).toBe(true);
+      }
+      const four = [claim, permit('subsidiary', '2025-06-12')];
+      const met = on('R09', four, { trips, simulationDate: '2028-01-02' });
+      expect(met.status).toBe('MET');
+      expect(met.explanation).toContain(note);
+      expect(on('R06', rows, { trips, locale: 'en' }).explanation).toMatch(
+        / The trip 2024-06-20 to 2024-06-25 while you waited for the permit was no longer than 6 months and taken as no interruption\. You had no permit yet/,
+      );
+      // Six months to the day, also from before the decision or past the grant.
+      for (const [departed, returned] of [
+        ['2024-07-01', '2025-01-01'],
+        ['2024-05-01', '2024-07-01'],
+        ['2025-06-01', '2025-07-01'],
+      ])
+        for (const route of ['R06', 'R07'] as const)
+          expect(
+            on(route, rows, { trips: [away(departed, returned, false)] }).date,
+          ).toBe('2027-01-01');
+      // No day abroad in the wait: nothing to say.
+      for (const [departed, returned] of [
+        ['2024-06-01', '2024-06-11'],
+        ['2025-06-11', '2025-06-20'],
+      ])
+        expect(
+          on('R06', rows, { trips: [away(departed, returned, false)] })
+            .explanation,
+        ).not.toContain('等许可签发期间');
+    });
+
+    test('they are part of the ten months for EU residence', () => {
+      // Four months each: twelve are too many, so none of them count.
+      const trips = [
+        away('2024-07-01', '2024-11-01', false),
+        away('2024-12-01', '2025-04-01', false),
+        away('2025-07-01', '2025-11-01', false),
+      ];
+      const lost = 122 + 120 + 122;
+      const first = on('R06', rows, { trips }).date!;
+      expect((Date.parse(first) - Date.parse('2027-01-01')) / 864e5).toBe(lost);
+    });
+
+    test('protection is recognised by then (§ 9b Abs. 1 Satz 5)', () => {
+      const found = (answer?: boolean) =>
+        on('R06', rows, {
+          trips: [away('2026-06-20', '2026-06-25', answer)],
+          simulationDate: '2026-07-01',
+        });
+      const waiting = [claim, permit('protection', '2026-06-30')];
+      const inWait = (answer?: boolean) =>
+        on('R06', waiting, {
+          trips: [away('2026-06-20', '2026-06-25', answer)],
+          simulationDate: '2026-07-01',
+        });
+      for (const answer of [true, undefined]) {
+        expect(found(answer).date).toBe('2031-06-25');
+        expect(inWait(answer).date).toBe('2031-06-25');
+      }
+      expect(inWait(false).date).toBe('2027-01-01');
+    });
+
+    test('more than six months interrupt the wait', () => {
+      const trips = [away('2024-07-01', '2025-01-02', false)];
+      const said = (since: string) =>
+        `2022-01-01 开始的庇护程序没有接上 2025-06-12 签发的许可：中间有 2024-07-01 至 2025-01-02 的离境，超过 6 个月。所以从 ${since} 重新起算（PD-126）。`;
+      for (const route of ['R05', 'R06'] as const) {
+        const { date, explanation } = on(route, rows, { trips });
+        expect(date).toBe('2030-06-12');
+        expect(explanation.startsWith(said('2025-06-12'))).toBe(true);
+        expect(explanation).not.toContain('按不中断计');
+      }
+      // Lawful residence starts again on the return (§ 12b Abs. 1 StAG).
+      const { date, explanation } = on('R07', rows, { trips });
+      expect(date).toBe('2030-01-02');
+      expect(explanation.startsWith(said('2025-01-02'))).toBe(true);
+      // Under § 26 Abs. 4 an interruption does not matter as such, so what
+      // the authority credits is asked for.
+      // The wait may be longer than the procedure before it.
+      const brief = permit('asylum', '2024-01-01', '2024-06-10');
+      const four = [claim, permit('subsidiary', '2025-06-12')];
+      const open = on('R09', four, { trips, simulationDate: '2028-01-02' });
+      expect(open.status).toBe('UNKNOWN');
+      const later = permit('subsidiary', '2025-09-01');
+      expect(on('R09', [brief, later], { trips }).status).toBe('UNKNOWN');
+      expect(open.explanation).toBe(
+        '请提供连续许可、先前庇护程序和出境记录，或主管机关核定折算后的起算日。',
+      );
+    });
+  });
+
   describe('where it is not joined, the reason is given', () => {
-    const away = {
-      departed: '2024-06-20',
-      returned: '2024-06-25',
-      foundWithoutRightElsewhere: false,
-    };
     const seeking = permit('job-seeking', '2024-06-20', '2024-07-10');
     const work = permit('skilled', '2024-06-20', '2024-07-31');
     const said = (why: string, since: string, to = since) =>
       `2022-01-01 开始的庇护程序没有接上 ${to} 签发的许可：${why}。所以从 ${since} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`;
 
-    test.each([
-      [
-        'a trip',
-        [claim, granted],
-        [away],
-        said('中间有 2024-06-20 至 2024-06-25 的离境', '2024-08-01'),
-      ],
-      [
-        'another permit',
-        [claim, seeking, granted],
-        [],
-        said('中间有别的许可（求职许可，2024-06-20 起）', '2024-08-01'),
-      ],
-    ])('%s', (_, permits, trips, text) => {
+    test('another permit in between', () => {
       for (const route of ['R05', 'R05-fast', 'R06', 'R07'] as const)
         expect(
-          on(route, permits, {
-            trips,
-            simulationDate: '2025-11-01',
-          }).explanation.startsWith(text),
+          on(route, [claim, seeking, granted]).explanation.startsWith(
+            said('中间有别的许可（求职许可，2024-06-20 起）', '2024-08-01'),
+          ),
         ).toBe(true);
     });
 

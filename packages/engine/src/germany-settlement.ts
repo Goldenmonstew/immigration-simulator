@@ -9,6 +9,9 @@ import {
   claimNotJoined,
   equalTitles,
   grantGap,
+  interrupts,
+  waitingText,
+  waitingTrips,
   type DePermitKind,
   type DeResult,
 } from './germany';
@@ -410,20 +413,20 @@ function humanitarianSince(req: DeFullRequest) {
   const permits = req.permits
     .filter((p) => p.from <= simulationDate)
     .sort((a, b) => b.from.localeCompare(a.from));
-  let start = simulationDate;
+  let since = simulationDate;
   for (const [i, p] of permits.entries()) {
     // The procedure counts whatever interrupted it (AVwV 26.4.8), a gap up to
     // the permit does not.
-    const gap = grantGap(p, permits[i - 1], trips);
-    if (p.to && !p.renewing && addDays(p.to, 1) < start && !gap) break;
     if (p.kind === 'asylum') {
-      start = addDays(p.from, gap);
-      break;
+      const next = permits[i - 1];
+      const waiting = waitingTrips(p, next, trips);
+      return { permits, trips, since: p.from, gap: grantGap(p, next), waiting };
     }
+    if (p.to && !p.renewing && addDays(p.to, 1) < since) break;
     if (!humanitarianKinds.includes(p.kind)) break;
-    start = p.from;
+    since = p.from;
   }
-  return { permits, trips, start };
+  return { permits, trips, since, gap: 0, waiting: [] };
 }
 
 function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
@@ -436,7 +439,7 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
     );
   const held = humanitarianSince(req);
   if (!held || !req.firstEntry) return undefined;
-  const { permits, trips, start } = held;
+  const { permits, trips, since, gap } = held;
   // Ordinary short visits abroad leave the holding period intact, and so does
   // a trip over on the day it starts. A long absence or a disputed § 81
   // extension needs a verified credited period.
@@ -444,7 +447,7 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
     trips.some(
       (trip) =>
         trip.departed <= req.simulationDate &&
-        trip.returned > start &&
+        trip.returned > since &&
         (trip.returned < req.simulationDate
           ? trip.returned
           : req.simulationDate) >
@@ -457,13 +460,13 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
       (permit) =>
         permit.renewing &&
         permit.to &&
-        permit.to >= start &&
+        permit.to >= since &&
         permit.to < req.simulationDate,
     )
   )
     return undefined;
   return atLeastYears(
-    start > req.firstEntry ? start : req.firstEntry,
+    addDays(since > req.firstEntry ? since : req.firstEntry, gap),
     req.simulationDate,
     old.generalYears.value,
     prior,
@@ -966,16 +969,22 @@ export function settlementChecks(
       if (!a.humanitarianCreditedSince) {
         saysPrior(req.simulationDate);
         const time = checks.at(-1)!;
-        const held = time.status !== 'MET' && humanitarianSince(req);
+        const held = humanitarianSince(req);
+        const short = held?.waiting.filter((trip) => !interrupts(trip));
         const why =
           held &&
+          time.status !== 'MET' &&
           claimNotJoined(
-            { ...held, locale: req.locale },
+            { permits: held.permits, trips: [], locale: req.locale },
             humanitarianKinds,
-          )?.text(held.start);
-        if (why)
-          time.explanation =
-            why + (req.locale === 'en' ? ' ' : '') + time.explanation;
+          )?.text(held.since);
+        time.explanation = [
+          why,
+          time.explanation,
+          short?.length && waitingText(short, req.locale),
+        ]
+          .filter(Boolean)
+          .join(req.locale === 'en' ? ' ' : '');
       }
       item(
         'C32-discretion',

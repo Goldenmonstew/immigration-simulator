@@ -431,22 +431,30 @@ interface SettlementRule {
 /**
  * The days from the end entered for an asylum procedure to the permit that
  * followed it, however many: the stay is deemed permitted until the permit is
- * granted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3). A trip in between breaks them
- * (PD-126).
+ * granted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3; PD-126).
  */
-export function grantGap(
+export function grantGap(claim: DePermit, next: DePermit | undefined) {
+  return claim.kind === 'asylum' && claim.to && !claim.renewing && next
+    ? Math.max(0, daysBetween(addDays(claim.to, 1), next.from))
+    : 0;
+}
+
+/** Trips with a day abroad while waiting for the permit. */
+export const waitingTrips = (
   claim: DePermit,
   next: DePermit | undefined,
   trips: DeTrip[],
-) {
-  if (claim.kind !== 'asylum' || !claim.to || claim.renewing || !next) return 0;
-  const { to } = claim;
-  const from = addDays(to, 1);
-  return next.from > from &&
-    !trips.some((t) => t.departed < next.from && t.returned > to)
-    ? daysBetween(from, next.from)
-    : 0;
-}
+) =>
+  trips.filter(({ departed, returned }) => {
+    const { to } = claim;
+    if (!to || !next || !grantGap(claim, next)) return false;
+    const first = addDays(departed > to ? departed : to, 1);
+    return first < (returned < next.from ? returned : next.from);
+  });
+
+/** Any of more than 6 months interrupts the wait (§ 12b Abs. 1 Satz 1 StAG). */
+export const interrupts = ({ departed, returned }: DeTrip) =>
+  returned > addMonths(departed, v.naturalisationAbsenceMonths.value);
 
 /**
  * Why the last asylum procedure is not joined to the first permit of the
@@ -464,13 +472,9 @@ export function claimNotJoined(
   const after = sorted.filter((p) => p.from > claim.from);
   const permit = after.find((p) => granted.includes(p.kind));
   if (!permit) return undefined;
-  const { to } = claim;
   const [other] = after;
   const [zh, en] = KIND_NAMES[other.kind];
-  const away =
-    to && !claim.renewing && addDays(to, 1) < permit.from
-      ? trips.find((t) => t.departed < permit.from && t.returned > to)
-      : undefined;
+  const away = waitingTrips(claim, permit, trips).find(interrupts);
   const why =
     other !== permit
       ? L(
@@ -479,8 +483,8 @@ export function claimNotJoined(
         )
       : away &&
         L(
-          `中间有 ${away.departed} 至 ${away.returned} 的离境`,
-          `you were abroad in between (${away.departed} to ${away.returned})`,
+          `中间有 ${away.departed} 至 ${away.returned} 的离境，超过 ${v.naturalisationAbsenceMonths.value} 个月`,
+          `you were abroad in between for more than ${v.naturalisationAbsenceMonths.value} months (${away.departed} to ${away.returned})`,
         );
   return why
     ? {
@@ -494,6 +498,18 @@ export function claimNotJoined(
       }
     : undefined;
 }
+
+/** How the shorter ones are taken, and what is open about them. */
+export const waitingText = (trips: DeTrip[], locale?: Locale) => {
+  const months = v.naturalisationAbsenceMonths.value;
+  const [plural, were] = trips.length > 1 ? ['s', 'were'] : ['', 'was'];
+  const zh = trips.map((t) => `${t.departed} 至 ${t.returned}`).join('、');
+  const en = trips.map((t) => `${t.departed} to ${t.returned}`).join(', ');
+  return textFor({ locale })(
+    `等许可签发期间有 ${zh} 的离境，没有超过 ${months} 个月，按不中断计。那时还没有许可，回来时有没有入境资格，从答案看不出（PD-126）。`,
+    `The trip${plural} ${en} while you waited for the permit ${were} no longer than ${months} months and taken as no interruption. You had no permit yet, and whether you were entitled to come back cannot be told from the answers (PD-126).`,
+  );
+};
 
 const grantSources: SourceRef[] = [
   aufenthG('§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3', '25'),
@@ -787,16 +803,25 @@ export function evaluateGermanyTimeline(
   // under way when the date on the permit passes (§ 51 Abs. 1 Nr. 1).
   const printedEnd =
     renewed && !renewed.renewing ? days.index(renewed.to) : undefined;
-  // From the end of the asylum procedure to the permit granted on it.
+  // From the end of the asylum procedure to the permit granted on it, and the
+  // day of recognition for that permit.
   const granting = new Array<boolean>(days.count).fill(false);
+  const recognisedFrom = new Map<DePermit, IsoDate>();
+  const waiting: DeTrip[] = [];
   sorted.forEach((p, n) => {
     const next = sorted.slice(n + 1).find((q) => q.from > p.from);
     if (next?.kind !== 'protection' && next?.kind !== 'subsidiary') return;
     const end = days.index(next.from);
-    const gap = grantGap(p, next, req.trips);
+    const gap = grantGap(p, next);
+    recognisedFrom.set(next, addDays(next.from, -gap));
+    waiting.push(...waitingTrips(p, next, req.trips));
     for (let i = end - gap; i < end; i++)
       granting[i] = days.date(i) >= req.firstEntry;
   });
+  const waited = waiting.filter((t) => !interrupts(t));
+  const waitedText = waited.length
+    ? L('。', '. ') + waitingText(waited, req.locale)
+    : '';
   const notJoined = claimNotJoined(req, ['protection', 'subsidiary']);
   /** Where the stretch the permit is in does not go back to the procedure. */
   const claimText = (run: number[]) => {
@@ -809,8 +834,8 @@ export function evaluateGermanyTimeline(
   const gapNote = gapDays
     ? [
         L(
-          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。期间有出境、有别的许可的，仍按中断计。`,
-          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). A trip abroad or another permit in between still breaks the count.`,
+          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。期间有超过 ${v.naturalisationAbsenceMonths.value} 个月的离境，或有别的许可的，仍按中断计。`,
+          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). A trip of more than ${v.naturalisationAbsenceMonths.value} months or another permit in between still breaks the count.`,
         ),
       ]
     : [];
@@ -1434,13 +1459,15 @@ export function evaluateGermanyTimeline(
       req.trips.flatMap((t, n) => (breaks(n) ? [days.index(t.returned)] : [])),
     );
     for (let i = 0; i < days.count; i++) {
-      if (granting[i]) {
-        run[i] = run[i - 1] ?? -1;
-        sums.push(sums[i] + (run[i] < 0 ? 0 : granted));
-        continue;
-      }
       const k = kinds[i];
       const n = tripOn[i];
+      if (granting[i]) {
+        if (n < 0 || !interrupts(req.trips[n]))
+          run[i] = restarts.has(i) ? i : (run[i - 1] ?? -1);
+        const counts = run[i] >= 0 && (n < 0 || abroad(n, i));
+        sums.push(sums[i] + (counts ? granted : 0));
+        continue;
+      }
       const w = k ? weight(k) : 0;
       const e = n >= 0 ? exits[n] : undefined;
       const paused = !!k && pause(k);
@@ -1824,12 +1851,12 @@ export function evaluateGermanyTimeline(
       explained(
         {
           text:
-            route === 'blue-card'
+            (route === 'blue-card'
               ? L(rule.what[0], rule.what[1])
               : L(
                   `${rule.what[0]}，当天仍持有可申请的许可`,
                   `${rule.what[1]}, still holding a permit you can apply on`,
-                ),
+                )) + (route === 'refugee' ? waitedText : ''),
           met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
           sources: [
             ...rule.sources,
@@ -2122,7 +2149,8 @@ export function evaluateGermanyTimeline(
     const protectedOn = (d: IsoDate): boolean | undefined => {
       const held = req.permits.filter(
         (p) =>
-          p.from <= d && (p.kind === 'protection' || p.kind === 'subsidiary'),
+          (recognisedFrom.get(p) ?? p.from) <= d &&
+          (p.kind === 'protection' || p.kind === 'subsidiary'),
       );
       if (
         held.some(
@@ -2453,7 +2481,9 @@ export function evaluateGermanyTimeline(
                       L(
                         `折算后在德持居留许可满 ${years} 年（学习或职业培训期间折半，临时目的、§ 20 求职、§ 20a 机会卡、临时保护与临时停留的期间不计；单次不超过 ${v.euSingleAbsenceMonths.value} 个月、合计不超过 ${v.euTotalAbsenceMonths.value} 个月的出境计入），递交当天持长期目的的许可`,
                         `${years} years in Germany with a residence title (study or vocational training at half, time for a temporary purpose, § 20 job seeking, a § 20a opportunity card, temporary protection or a temporary stay not counted; absences of up to ${v.euSingleAbsenceMonths.value} months each and ${v.euTotalAbsenceMonths.value} months in all count), holding a permit for a lasting purpose on the application day`,
-                      ) + breakText,
+                      ) +
+                      breakText +
+                      waitedText,
                     met:
                       now === 'yes'
                         ? true
@@ -2793,10 +2823,11 @@ export function evaluateGermanyTimeline(
       checks: [
         explained(
           {
-            text: L(
-              `入籍前 ${years} 年合法惯常居住不中断（单次出境不超过 ${v.naturalisationAbsenceMonths.value} 个月不中断），入籍时持 § 10 Abs. 1 Satz 1 Nr. 2 清单以外的许可`,
-              `${years} years of lawful habitual residence without interruption before naturalisation (absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt it), holding a title not listed in § 10 Abs. 1 Satz 1 Nr. 2 when naturalised`,
-            ),
+            text:
+              L(
+                `入籍前 ${years} 年合法惯常居住不中断（单次出境不超过 ${v.naturalisationAbsenceMonths.value} 个月不中断），入籍时持 § 10 Abs. 1 Satz 1 Nr. 2 清单以外的许可`,
+                `${years} years of lawful habitual residence without interruption before naturalisation (absences of up to ${v.naturalisationAbsenceMonths.value} months do not interrupt it), holding a title not listed in § 10 Abs. 1 Satz 1 Nr. 2 when naturalised`,
+              ) + waitedText,
             met: now === 'yes' ? true : now === 'maybe' ? undefined : false,
             sources: [
               ...v.naturalisationYears.sources,
