@@ -901,7 +901,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'studentFunds.loanLetterOn': 'Date of the student loan letter',
   'episodes.empty': 'No permission periods added.',
   'episodes.route': 'Immigration route',
-  'episodes.routeHint': `${olderVisas} The simulator does not yet count time entered as Other towards the 5 years needed for settlement, so the actual date may be earlier. Choose Visit for Short-term Student (English language) and its predecessors: that time does not count towards Long Residence (LR 11.1(a)), and Student or Other would make the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.`,
+  'episodes.routeHint': `${olderVisas} The simulator does not yet count time entered as Other towards the qualifying period for settlement, so the actual date may be earlier. Choose Visit for Short-term Student (English language) and its predecessors: that time does not count towards Long Residence (LR 11.1(a)), and Student or Other would make the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.`,
   'episodes.from': 'Valid from',
   'episodes.to': 'Valid to',
   'episodes.takenAsRenewed':

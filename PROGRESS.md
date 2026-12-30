@@ -3636,6 +3636,7 @@
 | 4589 | 英国旧签证的说明补完整（Codex 审核）：Tier 1 (Entrepreneur、Investor、General) 和 Representative of an Overseas Business 按规则可以计入 BN(O)、技术工作者、全球人才的合格期（SRC-861 p54、SRC-004 SW 21.2(f)–(g)、SRC-021 GT 11.3(f)、(h)），但没有单独的选项，选"其他"时引擎不计入。每段签证的说明写明：选"其他"的这段时间，模拟器先不计入定居所需的 5 年，实际日期可能更早。主申请人定居时所持的路线没有要计的时间，那一处的说明不加。单独加路线放下一批 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
 | 4620 | 马来西亚"假如"里为某一天填的新护照到期日，不再带到别的日期（Codex 审核，必须改）：旧护照 2030-02-01 到期，在 2029-03-01 填了新护照，第一次改到 2029-04-01 时原来沿用这个答案、仍判满足；现在新日期是没有回答、待确认，换回 2029-03-01 才恢复。其他各国的同类题逐个查了第一次切换：日本、德国、加拿大和爱尔兰的雇主信本来就按日期分别记；爱尔兰"以后每一年都有合格的居住证明"的勾选框有同样的问题，换到更晚的日期会把没确认的年份也当作有证明，一并改成按日期分别记 | `apps/web/lib/{malaysia,ireland}-whatif.ts`、`apps/web/app/{malaysia,ireland}/whatif/controls.tsx`、`apps/web/test/whatif-renewal.test.tsx`、`docs/questionnaire-machine.md` |
 | 4621 | 英国结果页给的时间条件日期，点进"假如"以后不再丢掉（Codex 审核，必须改）：Skilled Worker、英语 B1，结果页写 2028-06-01 起满足时间条件，点它进"假如"，桌面和手机摘要原来都变回"最早可申请日期"、两侧都是"尚无法确定"；现在写"仅按时间条件推算的日期：2028-06-01 → —"。两侧的日期各用各的叫法：把英语调到 B2，最早可申请日期由"尚无法确定"变成 2028-06-01，时间条件的日期另起一行。中英文、桌面和手机一致；其他国家的写法不变 | `apps/web/components/whatif-lab.tsx`、`apps/web/test/whatif-summary.test.tsx`、`docs/contracts.md` |
+| 4624 | 旧签证说明里的"5 年"改成统称（Codex 第 2 轮）：Global Talent 有一类背书只要 3 年（SRC-021 GT 11.1(a)），选"其他"的那句改写"模拟器先不计入定居所需的合格年限，实际日期可能更早"，英文用 qualifying period | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx` |
 ## 2026-12-27 任务 290
 
 | # | 改动描述 | 涉及文件 |

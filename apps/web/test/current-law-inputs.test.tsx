@@ -238,12 +238,13 @@ test.each(['zh-CN', 'en'] as const)(
       ? [`${visit} for ${shortTerm}`, `${student} or ${other} would`]
       : [`${shortTerm} 及其前身选“${visit}”`, `选成“${student}”或“${other}”`])
       expect(own).toContain(said);
-    // Tier 1 and Representative of an Overseas Business count towards the five
-    // years (SW 21.2(f)-(g)); entered as Other, they are left out.
+    // Tier 1 and Representative of an Overseas Business count towards the
+    // qualifying period (SW 21.2(f)-(g), GT 11.3); entered as Other, they are
+    // left out. It is three years for some of Global Talent (GT 11.1).
     const notCounted =
       locale === 'en'
-        ? `does not yet count time entered as ${other} towards the 5 years needed for settlement, so the actual date may be earlier`
-        : `选“${other}”的这段时间，模拟器先不计入定居所需的 5 年，实际日期可能更早`;
+        ? `does not yet count time entered as ${other} towards the qualifying period for settlement, so the actual date may be earlier`
+        : `选“${other}”的这段时间，模拟器先不计入定居所需的合格年限，实际日期可能更早`;
     expect(own).toContain(notCounted);
     // The route held at settlement has no time to count.
     expect(hint('principal-settled-route')).not.toContain(notCounted);
