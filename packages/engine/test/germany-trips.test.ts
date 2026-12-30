@@ -1642,6 +1642,68 @@ describe('what a lapsed permanent title leaves of the time before', () => {
       }
     });
 
+    describe('from every stretch before the trip (AVwV 9.4.1.3)', () => {
+      // Four years on permits until 2016, then none until 2020.
+      const rows = [
+        permit('skilled', '2013-01-01', '2016-12-31'),
+        permit('blue-card', '2020-01-01', '2021-09-30'),
+        permit('settlement', '2021-10-01'),
+        permit('skilled', '2024-02-01'),
+      ];
+      const away = { departed: '2023-01-01', returned: '2024-02-01' };
+      const facts = (permits: Row[], trips = [away]) => ({
+        firstEntry: permits[0].from,
+        permits,
+        trips,
+      });
+
+      test('an older one counts too, up to four years', () => {
+        // 1,461 + 1,097 days less 395 make more than 1,460; without the older
+        // one, 702.
+        expect(on('R01', 'skilled', '2025-02-01', facts(rows))).toMatchObject({
+          status: 'NOT_MET',
+          date: '2025-02-02',
+        });
+        expect(on('R01', 'skilled', '2025-02-02', facts(rows)).status).toBe(
+          'MET',
+        );
+        expect(
+          on('R01', 'skilled', '2025-02-02', facts(rows.slice(1))).date,
+        ).toBe('2027-03-01');
+        // Study counts at half: 730.5 + 702 days.
+        const study = [permit('study', '2013-01-01', '2016-12-31')];
+        expect(
+          on(
+            'R01',
+            'skilled',
+            '2025-02-02',
+            facts([...study, ...rows.slice(1)]),
+          ).date,
+        ).toBe('2025-03-01');
+      });
+
+      test('each trip that ended a settlement permit is taken off', () => {
+        // Permits for 731 and for 700 days, each stretch ended by a trip.
+        const twice = [
+          permit('settlement', '2018-01-01'),
+          permit('skilled', '2021-02-01', '2021-12-31'),
+          permit('settlement', '2022-01-01'),
+          permit('german-family', '2023-08-04'),
+        ];
+        const trips = [
+          { departed: '2020-01-01', returned: '2021-02-01' },
+          { departed: '2023-01-01', returned: '2023-08-04' },
+        ];
+        // Less 396 and 214 days that makes 821, and 275 to wait for.
+        const more = facts(twice, trips);
+        expect(on('R04', 'skilled', '2024-01-01', more)).toMatchObject({
+          status: 'NOT_MET',
+          date: '2024-05-05',
+        });
+        expect(on('R04', 'skilled', '2024-05-05', more).status).toBe('MET');
+      });
+    });
+
     test('through a change of permit, but not a second loss', () => {
       const then = (kind: DePermitKind, from: string) => ({
         permits: [

@@ -49,7 +49,7 @@ export const germany2026_11 = {
         { srcId: 'SRC-108', locator: 'Nr. 9.4.2 (p69–p70)' },
       ],
     },
-    // ...and earlier time, when a settlement permit lapsed abroad, up to
+    // ...and all earlier time, when a settlement permit lapsed abroad, up to
     // this many years.
     priorSettlementCreditYears: {
       value: 4,
