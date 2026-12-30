@@ -1,4 +1,4 @@
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import { evaluateCanadaFull } from '../src';
 import type { FamilyAnswers } from '../src/canada-full/family';
 import type { FederalMember } from '../src/canada-full/federal';
@@ -910,6 +910,76 @@ test.each([
     expect(income([alone, alone]).explanation).not.toContain('do not say');
   },
 );
+describe('groups marked as earlier undertakings, or as new', () => {
+  const family = { adults: 1, children: 1 };
+  const alone = { adults: 1, children: 0 };
+  const income = (
+    sponsoredGroups: NonNullable<FamilyAnswers['province']>['sponsoredGroups'],
+    eligibleCanadianIncome: number,
+    applications: number | undefined = 1,
+  ) =>
+    undecided('2025-12-31', '2026-01-01', {
+      eligibleCanadianIncome,
+      eligibleCanadianAssets: 0,
+      applications,
+      sponsoredGroups,
+    });
+  const earlier = { earlierUndertaking: true };
+  const added = { earlierUndertaking: false };
+
+  // 29,047 + 28,546 + 21,682, or 29,047 + 29,131 + 21,246: whatever the number
+  // of applications.
+  test.each([1, 2, undefined])('the total is exact (%s applications)', (n) => {
+    for (const [groups, total] of [
+      [
+        [
+          { ...family, ...added },
+          { ...alone, ...earlier },
+        ],
+        79275,
+      ],
+      [
+        [
+          { ...family, ...earlier },
+          { ...alone, ...added },
+        ],
+        79424,
+      ],
+      [
+        [
+          { ...family, ...added },
+          { ...alone, ...added },
+        ],
+        78839,
+      ],
+    ] as const) {
+      const statuses = [total - 1, total].map(
+        (means) => income([...groups], means, n).status,
+      );
+      expect(statuses).toEqual(['NOT_MET', 'UNKNOWN']);
+      const { explanation } = income([...groups], total, n);
+      expect(explanation).toContain(`A+B: CAD ${total}.`);
+      expect(explanation).not.toContain('do not say');
+    }
+  });
+
+  test('one answer can settle the rest; otherwise the lowest total', () => {
+    // One application, and the new group is known: the other is earlier.
+    expect(
+      income([family, { ...alone, ...added }], 79424).explanation,
+    ).toContain('A+B: CAD 79424.');
+    // More marked as new than there are applications: all others are earlier.
+    const two = { ...family, ...added };
+    expect(income([two, two, alone, alone], 1).explanation).toContain(
+      `A+B: CAD ${29047 + 2 * 28546 + 2 * 21682}.`,
+    );
+    // One known to be earlier, one of the two others new.
+    const three = income([{ ...alone, ...earlier }, family, alone], 1);
+    expect(three.explanation).toContain(
+      `A+B: CAD ${29047 + 21682 + 28546 + 21682} (the lowest it can be`,
+    );
+  });
+});
 test('only an application examined in a later year mixes the amounts', () => {
   const groups = [
     { adults: 1, children: 1 },

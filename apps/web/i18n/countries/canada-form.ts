@@ -593,6 +593,7 @@ export const caFormZh = {
   'ca.field.sponsoredGroups': '担保群组（现有承诺及本次新增，每组一行）',
   'ca.field.adults': '成年人数',
   'ca.field.children': '儿童人数',
+  'ca.field.earlierUndertaking': '这一组是以前的承诺，不是本次新增的',
   'ca.field.eligibleCanadianIncome': '合资格的加拿大收入（CAD）',
   'ca.field.eligibleCanadianAssets':
     '在加拿大的合资格资产总额（CAD，网站会按承诺年数平摊到每年）',
@@ -1510,6 +1511,8 @@ export const caFormEn: Record<keyof typeof caFormZh, string> = {
     'Sponsored groups: existing undertakings and this new one (one row each)',
   'ca.field.adults': 'Adults',
   'ca.field.children': 'Children',
+  'ca.field.earlierUndertaking':
+    'This group is an earlier undertaking, not one added by this application',
   'ca.field.eligibleCanadianIncome': 'Eligible Canadian income (CAD)',
   'ca.field.eligibleCanadianAssets':
     'Total eligible assets in Canada (CAD; divided here by the years of the undertaking)',

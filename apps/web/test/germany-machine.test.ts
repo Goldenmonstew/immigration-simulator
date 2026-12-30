@@ -797,6 +797,14 @@ test('rows are added, removed and confirmed absent', () => {
   // A new permit is a skilled worker permit; other records start empty.
   const permits = edit(draft, { type: 'addRow', id: 'de-permits' });
   expect(permits.permits).toEqual([{ kind: 'skilled' }]);
+  // The end of an asylum row is the grant, not the date on the certificate.
+  const claim = edit(permits, set('de-permits-0-kind', 'asylum'));
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const end = (row: GermanyDraft) =>
+      find(questions(row, 1, locale), 'de-permits-0-to')!;
+    expect(end(claim).hint).toBe(t('de.form.asylumEndHint', locale));
+    expect(end(permits).hint).toBeUndefined();
+  }
   const trips = edit(
     draft,
     { type: 'addRow', id: 'de-trips' },

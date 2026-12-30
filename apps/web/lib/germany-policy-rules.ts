@@ -15,6 +15,15 @@ const ref = (srcId: string, locator: string, url?: string): SourceRef => ({
 });
 const aufenthG = (locator: string) => ref('SRC-100', locator);
 const stAG = (locator: string) => ref('SRC-101', locator);
+// After recognition the stay is deemed permitted until the permit is granted.
+const untilGranted = [
+  ref(
+    'SRC-100',
+    '§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3',
+    'https://www.gesetze-im-internet.de/aufenthg_2004/__25.html',
+  ),
+  ref('SRC-108', 'Nr. 25.1.7, 25.2.3 (p134)'),
+];
 
 function rule(
   id: keyof typeof germanyConditionTitles,
@@ -133,7 +142,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.priorSettlementCreditYears.sources,
       ref('SRC-107', 'Nr. 20a.5.7, 20a.6.1–20a.6.2 (p200–p201)'),
     ],
-    ['PD-120', 'PD-122'],
+    ['PD-120', 'PD-122', 'PD-760'],
   ),
   rule(
     'DE-C15',
@@ -145,8 +154,12 @@ export const germanyRules: RuleMeta[] = [
   ),
   rule(
     'DE-C15-time',
-    [...time.skilledYears.sources, ...time.skilledTrainedYears.sources],
-    ['PD-122', 'PD-346'],
+    [
+      ...time.skilledYears.sources,
+      ...time.skilledTrainedYears.sources,
+      ...time.priorSettlementCreditYears.sources,
+    ],
+    ['PD-122', 'PD-346', 'PD-760'],
   ),
   rule(
     'DE-C16',
@@ -225,7 +238,14 @@ export const germanyRules: RuleMeta[] = [
     ],
     ['PD-352'],
   ),
-  rule('DE-C22-time', time.germanFamilyYears.sources, ['PD-120', 'PD-352']),
+  rule(
+    'DE-C22-time',
+    [
+      ...time.germanFamilyYears.sources,
+      ...time.priorSettlementCreditYears.sources,
+    ],
+    ['PD-120', 'PD-352', 'PD-760'],
+  ),
   rule(
     'DE-C24-title',
     [aufenthG('§§ 26 Abs. 3 Sätze 1, 3, 6, 104 Abs. 5')],
@@ -257,9 +277,15 @@ export const germanyRules: RuleMeta[] = [
     [
       ...time.refugeeYears.sources,
       ...time.abroadCreditMonths.sources,
+      ...time.priorSettlementCreditYears.sources,
+      ...untilGranted,
+      ref(
+        'SRC-428',
+        'Voraussetzungen: Besitz der Aufenthaltserlaubnis seit 3 oder 5 Jahren',
+      ),
       aufenthG('§ 26 Abs. 3 Satz 6; § 104 Abs. 5'),
     ],
-    ['PD-126', 'PD-351'],
+    ['PD-126', 'PD-351', 'PD-760'],
   ),
   rule(
     'DE-C26',
@@ -278,9 +304,15 @@ export const germanyRules: RuleMeta[] = [
     [
       ...time.refugeeC1Years.sources,
       ...time.abroadCreditMonths.sources,
+      ...time.priorSettlementCreditYears.sources,
+      ...untilGranted,
+      ref(
+        'SRC-428',
+        'Voraussetzungen: Besitz der Aufenthaltserlaubnis seit 3 oder 5 Jahren',
+      ),
       aufenthG('§ 26 Abs. 3 Satz 6; § 104 Abs. 5'),
     ],
-    ['PD-126', 'PD-351'],
+    ['PD-126', 'PD-351', 'PD-760'],
   ),
   rule(
     'DE-C27',
@@ -293,11 +325,13 @@ export const germanyRules: RuleMeta[] = [
       ...time.euLongTermYears.sources,
       ...time.euSingleAbsenceMonths.sources,
       ...time.euTotalAbsenceMonths.sources,
+      ...time.euPriorResidenceCreditYears.sources,
+      ...untilGranted,
       ...time.euProtectionFoundFrom.sources,
       aufenthG('§ 2 Abs. 13'),
       ...full.euMobility.sources,
     ],
-    ['PD-125', 'PD-157', 'PD-353'],
+    ['PD-125', 'PD-126', 'PD-157', 'PD-353'],
   ),
   rule(
     'DE-C29-income',
@@ -334,8 +368,13 @@ export const germanyRules: RuleMeta[] = [
   ),
   rule(
     'DE-C32-time',
-    [aufenthG('§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1')],
-    ['PD-126'],
+    [
+      aufenthG('§§ 26 Abs. 4 Sätze 1, 3, 9 Abs. 2 Satz 1 Nr. 1'),
+      ...time.priorSettlementCreditYears.sources,
+      ref('SRC-108', 'Nr. 26.4.8 (p151)'),
+      ...full.berlinAsylumCreditYears.sources,
+    ],
+    ['PD-126', 'PD-760', 'PD-761'],
   ),
   rule(
     'DE-C32-discretion',
@@ -366,7 +405,14 @@ export const germanyRules: RuleMeta[] = [
     ],
     ['PD-355'],
   ),
-  rule('DE-C36-time', full.childSettlement.sources, ['PD-355']),
+  rule(
+    'DE-C36-time',
+    [
+      ...full.childSettlement.sources,
+      ...time.priorSettlementCreditYears.sources,
+    ],
+    ['PD-355', 'PD-760'],
+  ),
   rule(
     'DE-C36-language',
     [aufenthG('§§ 35 Abs. 1 Satz 2 Nr. 2, Abs. 4, 2 Abs. 11')],
@@ -388,7 +434,11 @@ export const germanyRules: RuleMeta[] = [
     ['PD-355'],
   ),
   rule('DE-C38-family', [aufenthG('§ 9 Abs. 3a Satz 1 Nr. 1')], ['PD-352']),
-  rule('DE-C38-time', full.skilledSpouse.sources, ['PD-355']),
+  rule(
+    'DE-C38-time',
+    [...full.skilledSpouse.sources, ...time.priorSettlementCreditYears.sources],
+    ['PD-355', 'PD-760'],
+  ),
   rule(
     'DE-C38-work',
     [...full.skilledSpouse.sources, ref('SRC-107', 'Nr. 9.3a')],
@@ -406,7 +456,14 @@ export const germanyRules: RuleMeta[] = [
   rule('DE-C39-consent', [aufenthG('§ 18c Abs. 3 Satz 2')], ['PD-356']),
   rule('DE-C40', [aufenthG('§ 18c Abs. 3 Satz 1')], ['PD-356']),
   rule('DE-C41-appointment', [aufenthG('§ 19c Abs. 4 Satz 1')], ['PD-356']),
-  rule('DE-C41-time', full.civilServiceYears.sources, ['PD-356']),
+  rule(
+    'DE-C41-time',
+    [
+      ...full.civilServiceYears.sources,
+      ...time.priorSettlementCreditYears.sources,
+    ],
+    ['PD-356', 'PD-760'],
+  ),
   rule(
     'DE-C42-family',
     [aufenthG('§§ 28 Abs. 3, 31 Abs. 3'), ref('SRC-108', 'Nr. 31.3.1–4')],
@@ -527,6 +584,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.priorResidenceCreditYears.sources,
       ...time.turboAbolishedFrom.sources,
       ref('SRC-103', 'AsylG § 55 Abs. 3'),
+      ...untilGranted,
       ref('SRC-105', 'BT-Drs. 20/9044 (p39)'),
     ],
     ['PD-127', 'PD-128', 'PD-129'],
@@ -544,7 +602,9 @@ export const germanyRules: RuleMeta[] = [
     [
       ...time.naturalisationYears.sources,
       ...time.spouseMarriageYears.sources,
+      ...time.priorResidenceCreditYears.sources,
       ref('SRC-103', 'AsylG § 55 Abs. 3'),
+      ...untilGranted,
       ref('SRC-105', 'BT-Drs. 20/9044 (p39)'),
     ],
     ['PD-128', 'PD-359'],

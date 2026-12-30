@@ -49,13 +49,13 @@ export const germany2026_11 = {
         { srcId: 'SRC-108', locator: 'Nr. 9.4.2 (p69–p70)' },
       ],
     },
-    // ...and earlier time, when a settlement permit lapsed abroad, up to
+    // ...and all earlier time, when a settlement permit lapsed abroad, up to
     // this many years.
     priorSettlementCreditYears: {
       value: 4,
       sources: [
         aufenthG('§ 9 Abs. 4 Nr. 1', '9'),
-        { srcId: 'SRC-108', locator: 'Nr. 9.4.1.3 (p69)' },
+        { srcId: 'SRC-108', locator: 'Nr. 9.4.1–9.4.1.3 (p69)' },
       ],
     },
     // § 18c Abs. 1: skilled workers (§§ 18a, 18b, 18d, 18g permits).
@@ -121,6 +121,15 @@ export const germany2026_11 = {
       sources: [
         aufenthG('§ 9a Abs. 2 Satz 1 Nr. 1', '9a'),
         { srcId: 'SRC-108', locator: 'Nr. 9a.2.1.1.1 (p71)' },
+      ],
+    },
+    // § 9b: earlier residence in Germany, when a settlement permit or EU
+    // long-term residence lapsed abroad, up to this many years.
+    euPriorResidenceCreditYears: {
+      value: 4,
+      sources: [
+        aufenthG('§ 9b Abs. 1 Satz 1 Nr. 2', '9b'),
+        { srcId: 'SRC-108', locator: 'Nr. 9b.1.2.1–9b.1.2.2 (p74)' },
       ],
     },
     // § 9b: absences count when each is at most this many months in a row...
@@ -212,7 +221,10 @@ export const germany2026_11 = {
       sources: [
         stAG('§ 12b Abs. 2 Satz 1', '12b'),
         { srcId: 'SRC-106', locator: 'Nr. 9.1 Rdn. 5 (p42)' },
-        { srcId: 'SRC-106', locator: 'Nr. 12b.2.1 Rdn. 24 (p98)' },
+        {
+          srcId: 'SRC-106',
+          locator: 'Nr. 12b.2.1–12b.2.2 Rdn. 24–25 (p98–p99)',
+        },
       ],
     },
     // StARModG in force: 5 years instead of 8 from this date.
@@ -736,6 +748,15 @@ export const germanyFull2026_11 = {
           srcId: 'SRC-438',
           locator: 'BGBl. 2026 I Nr. 111 Art. 2 Nr. 12, Art. 13 Abs. 2',
         },
+      ],
+    },
+    // § 26 Abs. 4 Satz 3 counts the asylum procedure without a limit; Berlin
+    // usually counts up to this many years of it (PD-761).
+    berlinAsylumCreditYears: {
+      value: 2,
+      sources: [
+        { srcId: 'SRC-416', locator: 'Voraussetzungen' },
+        { srcId: 'SRC-419', locator: 'Voraussetzungen' },
       ],
     },
     refugeeBerlinBenefitShare: {
