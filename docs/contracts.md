@@ -786,7 +786,7 @@ export const currentLaw2027_01 = {
 
 - 背书、`familyPermission`、`privateLifeRoute` 缺省时，对应的居留规则本来就在候选里（`UNKNOWN`）。Skilled Worker、HK BN(O) 未满 18 岁子女、Global Talent 与家庭子女这几类 dependant 候选没有单独的居留规则：时点已经在 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`、`CL-HKBNO-DEPENDANT`、`CL-GT-DEPENDANT`、`CL-FAMILY-CHILD` 里。Earned Settlement 栏的 `ES-RESIDENCE` 本来就在每条候选里，不需要补。
 - 补上居留规则后，每条现行法律候选都能由 `decidedBy` 区分。只看候选规则时，Long Residence、HK BN(O)、UK Ancestry 都是 `CL-ENGLISH` + `CL-KOL`。16.2 据此判断主申请人走哪条路线。差距摘要也能列出"居留未满"这一条：未满期时该规则为 `FAIL`。
-- Long Residence 候选的英语按 LR 13.1 单独核对（§7）。`decidedBy` 里的 `CL-ENGLISH` 指 `rules[]` 中按当前路线核对的那一条；两者状态不同时，`assumptions` 里已有说明。
+- Long Residence 候选的英语按 LR 13.1 单独核对（§7）。`decidedBy` 里的 `CL-ENGLISH` 指 `rules[]` 中按当前路线核对的那一条；两者状态不同时，`assumptions` 里已有说明，写明以模拟日期为准（任务 294）；推算到以后的长居，那天要哪一级看 `summary`。历史上的 UK Ancestry 许可（CR 1.1(d)）那一句以可以递交的那天为准，也写出日期。
 
 实现：`Candidate` 加可选字段 `residence?: RuleId`，取值见上表；`decide()` 返回所选候选的规则 ID 加 `residence`；`toAssessment` 按 `rules[]` 过滤并排序。不另建候选 ID。Earned Settlement 的 dependant（§8）只有一条候选；主申请人年限未知时（`esDependantSettlement` 无结果），结论不经 `decide()`，没有 `decidedBy`，此时也没有 `pathwayYears`。
 

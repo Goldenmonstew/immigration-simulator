@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { evaluate } from '../src/evaluate';
 import {
   a2,
   assess,
@@ -6,6 +7,7 @@ import {
   engineer,
   ep,
   june,
+  LAW,
   partnerOf,
   person,
   prize,
@@ -115,5 +117,54 @@ describe('what a day in the summary leaves to confirm is said with it', () => {
       ),
     });
     expect(summary).toBe('主申请人达到 B2 的话，你 2028-06-03 就可以递交。');
+  });
+});
+
+describe('the day an assumption about English is for is given', () => {
+  test('Long Residence, on the simulation date', () => {
+    const worker = person(
+      [ep('SKILLED_WORKER', '2025-07-01', '2030-06-30', engineer)],
+      { english: { cefrLevel: 'A1' } },
+    );
+    const said = (locale: 'zh-CN' | 'en') =>
+      assess('2026-12-30', { timeline: worker, locale }).assumptions.filter(
+        (text) => text.includes('LR 13.1'),
+      );
+    expect(said('zh-CN')).toEqual([
+      expect.stringContaining(
+        '以模拟日期 2026-12-30 为准：英语 A1，低于定居要求的 B1',
+      ),
+    ]);
+    expect(said('en')).toEqual([
+      expect.stringContaining(
+        'as of the simulation date, 2026-12-30. English at A1, below the B1',
+      ),
+    ]);
+  });
+
+  test('a previous UK Ancestry permission, on the day to apply', () => {
+    // Abroad until 2027-05-10: that day decides, and needs B2.
+    const timeline = person(
+      [
+        ep('UK_ANCESTRY', '2018-01-01', '2023-12-31'),
+        ep('STUDENT', '2024-01-01', '2028-12-31'),
+      ],
+      {
+        english: { cefrLevel: 'B1' },
+        absences: [{ from: '2027-01-10', to: '2027-05-10' }],
+      },
+    );
+    for (const [locale, text] of [
+      ['zh-CN', '按此前的 UK Ancestry 许可定居时，以 2027-05-10 为准：英语 B1'],
+      [
+        'en',
+        'For settlement on the previous UK Ancestry permission, as of 2027-05-10: English at B1',
+      ],
+    ] as const)
+      expect(
+        evaluate({ timeline, simulationDate: '2027-02-01', locale }).byRuleSet[
+          LAW
+        ]!.assumptions,
+      ).toContainEqual(expect.stringContaining(text));
   });
 });

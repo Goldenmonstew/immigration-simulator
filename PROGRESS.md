@@ -3697,3 +3697,4 @@
 | # | 改动描述 | 涉及文件 |
 |---|---|---|
 | 4700 | 英国现行法律栏 `summary` 的句子按所写条件都要成立。说"达到 B2 的话，某路线某日（或现在）就可以递交"时，那天另有待确认的一律写"还要确认"：原来所选的是同一条路线、也有这一项待确认的会漏写（快满 65 岁的 Skilled Worker 最多，5 年家庭伴侣和随行家属也有）；"主申请人达到……你某日就可以递交"补写主申请人别的待确认的。主申请人要到的一级，两人一同递交的改按那天算（原来写成他今天要的 B1）。日期、结论、检查项不变 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-294.test.ts`、`docs/contracts.md` |
+| 4701 | 英国现行法律栏的假设写明按哪一天核对：长居的英语以模拟日期为准，历史上的 UK Ancestry 许可以可以递交的那天为准。原来没写日期，和 `summary` 里"达到 B2 的话，长居某日就可以递交"看上去矛盾 | `packages/engine/src/aggregate.ts`、`packages/engine/test/{uk-294,aggregate,residence-dates}.test.ts`、`docs/contracts.md` |

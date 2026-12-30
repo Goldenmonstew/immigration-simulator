@@ -2165,8 +2165,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   if (lrLanguage[0].status !== english.status) {
     assumptions.push(
       L(
-        `Long Residence 10 年路径按 LR 13.1 单独判断：${lrLanguage[0].explanation}`,
-        `The 10-year Long Residence pathway is checked separately under LR 13.1. ${lrLanguage[0].explanation}`,
+        `Long Residence 10 年路径的英语按 LR 13.1 单独核对，以模拟日期 ${ctx.simulationDate} 为准：${lrLanguage[0].explanation}`,
+        `English for the 10-year Long Residence pathway is checked separately under LR 13.1, as of the simulation date, ${ctx.simulationDate}. ${lrLanguage[0].explanation}`,
       ),
     );
   }
@@ -2186,8 +2186,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     for (const rule of atFiling.filter((r) => r.status !== 'PASS'))
       assumptions.push(
         L(
-          `按此前的 UK Ancestry 许可定居时：${rule.explanation}`,
-          `For settlement on the previous UK Ancestry permission: ${rule.explanation}`,
+          `按此前的 UK Ancestry 许可定居时，以 ${filingDate} 为准：${rule.explanation}`,
+          `For settlement on the previous UK Ancestry permission, as of ${filingDate}: ${rule.explanation}`,
         ),
       );
   }
