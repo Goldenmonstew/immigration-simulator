@@ -761,7 +761,7 @@ describe('abroad on the simulation date', () => {
     const open = change(blue, other, '2025-12-10');
     expect(open.held).toBe('UNKNOWN');
     expect(open.time('R01').explanation).toContain(
-      '返回时已超过它从离境日起算的期限（2025-10-01）',
+      '到模拟日已超过它从离境日起算的期限（2025-10-01）',
     );
     expect(open.travel.explanation).toContain(
       '新许可的期限从离境日起算到 2025-10-01',
@@ -775,7 +775,7 @@ describe('abroad on the simulation date', () => {
     const gone = change(old, late, '2025-10-15');
     expect(gone).toMatchObject({ held: 'NOT_MET', dates: noDates });
     expect(gone.time('R01').explanation).toMatch(
-      /^2025-04-01 至 2025-12-20 离境超过 6 个月，许可在 2025-10-01 之后已经失效（§ 51）；离境期间换成的居留许可是不是有效，法条没有写（PD-757）。/,
+      /^2025-04-01 离境，已超过 6 个月，许可在 2025-10-01 之后已经失效（§ 51）；离境期间换成的居留许可是不是有效，法条没有写（PD-757）。/,
     );
     expect(gone.time('R01').explanation).not.toContain('换成了另一种许可');
     expect(gone.travel.explanation).toContain('最晚 2025-10-01 返回');
@@ -1031,6 +1031,92 @@ describe('abroad on the simulation date', () => {
     expect(still(null, other).time('R01').explanation).toContain(
       '到模拟日已超过它从离境日起算的期限',
     );
+    // The same with a return planned; before the deadline and once back, the
+    // texts say so.
+    const planned = (
+      simulationDate: string,
+      approvedReturnBy: string | null | undefined,
+      second = rows[1],
+    ) =>
+      (['zh-CN', 'en'] as const).map(
+        (locale) =>
+          assess(
+            [rows[0], second],
+            [],
+            [
+              document(rows[0], [
+                answered(
+                  { departed, returned: '2026-02-01' },
+                  { approvedReturnBy },
+                ),
+              ]),
+              document(second, []),
+            ],
+            { simulationDate, locale },
+          ).time('R01').explanation,
+      );
+    for (const [day, approved, second, zh, en] of [
+      [
+        '2025-11-30',
+        '2025-12-01',
+        rows[1],
+        '返回晚于批准的日期，许可会在',
+        'You come back after the approved date',
+      ],
+      [
+        '2026-01-15',
+        '2025-12-01',
+        rows[1],
+        '2025-04-01 离境，到批准的日期还没有返回，许可在 2025-12-01 之后已经失效',
+        'You have not come back by the approved date',
+      ],
+      [
+        '2026-02-01',
+        '2025-12-01',
+        rows[1],
+        '返回晚于批准的日期，许可在 2025-12-01 之后已经失效',
+        'You came back after the approved date',
+      ],
+      [
+        '2025-10-01',
+        null,
+        other,
+        '返回时会超过它从离境日起算的期限',
+        'and will come back after its deadline',
+      ],
+      [
+        '2026-01-15',
+        null,
+        other,
+        '到模拟日已超过它从离境日起算的期限',
+        'and have not come back by its deadline',
+      ],
+      [
+        '2026-02-01',
+        null,
+        other,
+        '返回时已超过它从离境日起算的期限',
+        'and came back after its deadline',
+      ],
+      [
+        '2025-10-01',
+        undefined,
+        rows[1],
+        '可能使许可在 2025-10-01 之后失效',
+        'may end the permit after 2025-10-01',
+      ],
+      [
+        '2026-01-15',
+        undefined,
+        rows[1],
+        '可能使许可在 2025-10-01 之后失效',
+        'may have ended the permit after 2025-10-01',
+      ],
+    ] as const) {
+      const [chinese, english] = planned(day, approved, second);
+      expect(chinese, day).toContain(zh);
+      expect(english, day).toContain(en);
+    }
     for (const result of [
       still('2025-12-01', rows[1], 'en'),
       still(null, other, 'en'),

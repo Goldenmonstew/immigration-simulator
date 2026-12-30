@@ -952,6 +952,8 @@ export function evaluateGermanyTimeline(
       days.mark(doubt, [start, addDays(e.limit!, 1)].sort()[1], until);
     } else days.mark(doubt, addDays(from, 1), until);
   }
+  /** Still away on the simulation date, with or without a planned return. */
+  const notBack = (trip: DeTrip) => ongoing(trip) || trip.returned > sim;
   const tripText = ({ trip }: { trip: DeTrip }) =>
     ongoing(trip)
       ? L(
@@ -1035,7 +1037,7 @@ export function evaluateGermanyTimeline(
           ? L(`${v.euLapseYears.value} 年`, `${v.euLapseYears.value} years`)
           : L(`${lapseMonths(e.kind)} 个月`, `${lapseMonths(e.kind)} months`);
       const late = e.by < sim;
-      const still = ongoing(e.trip);
+      const still = late && notBack(e.trip);
       const [came, were] = still
         ? ['have not come', 'have been']
         : late
@@ -1082,12 +1084,17 @@ export function evaluateGermanyTimeline(
             `${en} (${tripText(e)}), so the permit lapses after ${e.by}${alsoEn}.`,
           );
     }),
-    ...switches.map((e) =>
-      L(
-        `${tripText(e)} 离境期间换成了另一种许可（${heldText(e)}），${ongoing(e.trip) ? '到模拟日' : '返回时'}已超过它从离境日起算的期限（${e.limit}），但换许可以前的离境时间算不算进去，法条没有写（PD-757）。`,
-        `On the trip ${tripText(e)} you changed to another kind of permit (${heldText(e)}) and ${ongoing(e.trip) ? 'have not come back by' : 'came back after'} its deadline counted from the day you left (${e.limit}), but the law does not say whether the time away before the change counts (PD-757).`,
-      ),
-    ),
+    ...switches.map((e) => {
+      const [zh, en] = !notBack(e.trip)
+        ? ['返回时已', 'came back after']
+        : e.limit! < sim
+          ? ['到模拟日已', 'have not come back by']
+          : ['返回时会', 'will come back after'];
+      return L(
+        `${tripText(e)} 离境期间换成了另一种许可（${heldText(e)}），${zh}超过它从离境日起算的期限（${e.limit}），但换许可以前的离境时间算不算进去，法条没有写（PD-757）。`,
+        `On the trip ${tripText(e)} you changed to another kind of permit (${heldText(e)}) and ${en} its deadline counted from the day you left (${e.limit}), but the law does not say whether the time away before the change counts (PD-757).`,
+      );
+    }),
     ...guided.map(({ trip, lapses }) =>
       N(
         guidanceReason(
@@ -1105,7 +1112,7 @@ export function evaluateGermanyTimeline(
           )
         : L(
             `${tripText(e)} 的离境可能使许可在 ${e.by} 之后失效（§ 51），${missing(e)}还没有答全。请在"逐份文书存续核查"的出境记录里补上。`,
-            `The trip ${tripText(e)} may have ended the permit after ${e.by} (§ 51): ${missing(e)} is not fully answered. Complete the answers for that trip in the “Per-document retention review”.`,
+            `The trip ${tripText(e)} ${e.by < sim ? 'may have ended' : 'may end'} the permit after ${e.by} (§ 51): ${missing(e)} is not fully answered. Complete the answers for that trip in the “Per-document retention review”.`,
           ),
     ),
     ...unlisted.map((e) =>
@@ -1138,9 +1145,7 @@ export function evaluateGermanyTimeline(
   // Away on the simulation date on a title still held: later dates rest on
   // the return, and there are none until one is entered.
   const simIndex = days.index(sim);
-  const underWay = req.trips.find(
-    (t) => t.departed <= sim && (ongoing(t) || t.returned > sim),
-  );
+  const underWay = req.trips.find((t) => t.departed <= sim && notBack(t));
   const noReturn =
     underWay && ongoing(underWay) && kindAt(simIndex) ? underWay : undefined;
   const reasons = [
