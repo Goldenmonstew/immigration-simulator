@@ -38,6 +38,7 @@ import {
   blueTier,
   mobilityChecks,
   openDetail,
+  renewCertificate,
   residenceContinues,
   retainedTitle,
   titleTripRetained,
@@ -416,7 +417,7 @@ function currentTitleCheck(
   if (route === 'R04') kind = 'german-family';
   const document =
     kind && reviews.current?.kind === kind ? reviews.current.review : undefined;
-  return check(
+  const retained = check(
     req.locale,
     'DE-C63-current',
     '本路径所依赖的许可仍有效',
@@ -437,6 +438,7 @@ function currentTitleCheck(
           ]
         : undefined),
   );
+  return renewCertificate(retained, document, req, reviews);
 }
 
 const procedure = new Set([
@@ -453,7 +455,12 @@ export const DE_PROCEDURE_CHECKS: ReadonlySet<string> = procedure;
 
 // SRC-100 §§ 51, 81(4). Retention evidence belongs to one physical document.
 // Earlier and subsequent permits keep their own periods, even for the same kind.
-function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
+// The date on the certificate of an asylum claim still `pending` ends nothing.
+function mergeDocumentFacts(
+  permit: FullPermit,
+  title: TitleReview,
+  pending = false,
+) {
   const {
     kind,
     to,
@@ -473,8 +480,10 @@ function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
   const [expiry] = [to, permitValidity, validTo]
     .filter((d): d is IsoDate => !!d)
     .sort();
-  const validity =
-    expiry ?? (permitValidity === null || validTo === null ? null : undefined);
+  const validity = pending
+    ? (validTo ?? permitValidity ?? to)
+    : (expiry ??
+      (permitValidity === null || validTo === null ? null : undefined));
   let conflict = false;
   function agree<T>(a: T | undefined, b: T | undefined) {
     if (a === undefined) return b;
@@ -540,7 +549,7 @@ function mergeDocumentFacts(permit: FullPermit, title: TitleReview) {
       ...fields,
       kind,
       from: permit.from,
-      to: expiry,
+      to: kind === 'asylum' ? to : expiry,
       validTo: validity,
       continuingUnder81: continuation,
       renewing: continuation,
@@ -753,6 +762,9 @@ function matchDocuments(req: DeFullRequest): {
       : undefined);
   const titles = detailed ?? [];
   const issued = permits.filter((p) => p.from <= req.simulationDate);
+  const followed = ({ kind, from }: { kind: string; from?: IsoDate }) =>
+    kind === 'asylum' &&
+    issued.some((p) => p.kind !== 'asylum' && (!from || p.from > from));
   const matches = titles.map((title) => {
     // A visa, an ICT card and a Blue Card family permit are listed as the
     // permit kind they stand for, so their start identifies them.
@@ -801,7 +813,11 @@ function matchDocuments(req: DeFullRequest): {
       unresolved.add(title);
       return title;
     }
-    const merged = mergeDocumentFacts(permit, title);
+    const merged = mergeDocumentFacts(
+      permit,
+      title,
+      permit.kind === 'asylum' && !followed(permit),
+    );
     // An earlier Blue Card in the permit records answers this one.
     if (permits.some((p) => p.kind === 'blue-card' && p.from < permit.from))
       merged.title.priorBlueCardOrQualifyingFamilyTitle ??= true;
@@ -862,6 +878,7 @@ function matchDocuments(req: DeFullRequest): {
           ? new Set([...unresolved, ...conflicting])
           : undefined,
       trips: ofDocument,
+      followed: new Set(reviewed.filter(followed)),
     },
     trips: ofTimeline,
   };

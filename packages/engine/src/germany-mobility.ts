@@ -219,6 +219,8 @@ export interface DocumentReviews {
   unresolved?: ReadonlySet<TitleReview>;
   /** By document, whatever document a trip was entered under. */
   trips?: ReadonlyMap<TitleReview, readonly DocumentTrip[]>;
+  /** Stays for the asylum procedure that a permit has followed by now. */
+  followed?: ReadonlySet<TitleReview>;
 }
 
 export interface DeMobilityAnswers {
@@ -1432,7 +1434,7 @@ function individualTitle(
   if (reviews?.unresolved?.has(t)) return undefined;
   const permanent = t.kind === 'settlement' || t.kind === 'eu-long-term';
   const unexpired =
-    permanent || t.validTo === null
+    permanent || t.validTo === null || pendingClaim(t, reviews)
       ? true
       : any(
           t.validTo === undefined ? undefined : sim <= t.validTo,
@@ -1444,6 +1446,41 @@ function individualTitle(
     t.trips && true,
     ...tripsOf(t, reviews).map((x) => tripRetained(t, x, sim)),
   );
+}
+
+/**
+ * The stay for the asylum procedure lasts until § 67 AsylG ends it. What it
+ * says on the certificate (§ 63) does not.
+ */
+const pendingClaim = (t: TitleReview, reviews?: DocumentReviews) =>
+  t.kind === 'asylum' && !reviews?.followed?.has(t);
+
+/** Added to a check once the certificate has run out while the stay goes on. */
+export function renewCertificate(
+  check: CountryCheck,
+  t: TitleReview | undefined,
+  { simulationDate, locale }: DeFullRequest,
+  reviews?: DocumentReviews,
+): CountryCheck {
+  if (
+    !t?.validTo ||
+    t.validTo >= simulationDate ||
+    t.noOtherLossEvent === false ||
+    !pendingClaim(t, reviews)
+  )
+    return check;
+  return {
+    ...check,
+    explanation:
+      check.explanation +
+      (locale === 'en'
+        ? ` Your certificate was valid until ${t.validTo}. Its running out does not end the stay (AsylG §§ 55, 67). Have it renewed by the authority that issued it, BAMF or the immigration authority.`
+        : `证明的有效期到 ${t.validTo} 为止。证明到期不等于居留结束（AsylG §§ 55、67），请到发证明的机关（BAMF 或外国人管理局）换发。`),
+    sources: [
+      ...check.sources,
+      src(438, 'BGBl. 2026 I Nr. 111 Art. 1 Nr. 66, p17: AsylG § 63'),
+    ],
+  };
 }
 
 /** With the loss left open where the law is not clear. */
@@ -1623,7 +1660,7 @@ function titleChecks(
           : '§ 51 Abs. 1, 1a, 3–4, 7, 10; § 81 Abs. 4';
     const why = tripReason(t, req.simulationDate, reviews);
     const asylum = t.kind === 'asylum';
-    return check(
+    const retained = check(
       req.locale,
       id,
       `第 ${index + 1} 份文书（${zh}）是否存续`,
@@ -1645,6 +1682,7 @@ function titleChecks(
               'Assessed against this document’s termination events, purpose of absence, return deadline and exceptions.',
           ],
     );
+    return renewCertificate(retained, t, req, reviews);
   });
 }
 

@@ -1740,15 +1740,21 @@ describe('what a lapsed permanent title leaves of the time before', () => {
 
 describe('the stay for the asylum procedure is no residence title (PD-759)', () => {
   const asylum = permit('asylum', '2024-01-01');
-  const on = (trips: TitleTrip[], locale?: DeFullRequest['locale']) => {
+  const on = (
+    trips: TitleTrip[],
+    locale?: DeFullRequest['locale'],
+    facts: Partial<TitleReview> = {},
+    more: Partial<DeFullRequest> = {},
+  ) => {
     const { pathways } = evaluateGermanyFull({
       simulationDate: '2026-12-30',
       firstEntry: asylum.from,
       permits: [asylum],
       trips: [],
-      mobility: { titles: [document(asylum, trips)] },
+      mobility: { titles: [document(asylum, trips, facts)] },
       routes: ['R00', 'R01'],
       locale,
+      ...more,
     }).columns[0];
     const find = (id: string) =>
       pathways.flatMap((p) => p.checks).find((c) => c.id === id)!;
@@ -1788,6 +1794,82 @@ describe('the stay for the asylum procedure is no residence title (PD-759)', () 
     expect(own.explanation).toBe(
       '庇护程序中的居留（Aufenthaltsgestattung）不是居留许可，不适用 § 51；按有没有其他终止事由、期间有没有离境判断。',
     );
+  });
+
+  describe('the certificate running out does not end it (AsylG §§ 55, 63, 67)', () => {
+    const validTo = '2026-12-01';
+    const renew =
+      '证明的有效期到 2026-12-01 为止。证明到期不等于居留结束（AsylG §§ 55、67），请到发证明的机关（BAMF 或外国人管理局）换发。';
+
+    test('it goes on, with a reminder to renew the certificate', () => {
+      for (const check of on([], 'zh-CN', { validTo })) {
+        expect(check.status).toBe('MET');
+        expect(check.explanation.endsWith(renew)).toBe(true);
+        expect(JSON.stringify(check.sources)).toContain('p17: AsylG § 63');
+      }
+      for (const check of on([], 'en', { validTo })) {
+        expect(check.status).toBe('MET');
+        expect(check.explanation).toMatch(
+          / Your certificate was valid until 2026-12-01\. Its running out does not end the stay/,
+        );
+      }
+      // The same where the permit records have the date, or no such permit.
+      for (const more of [
+        { permits: [{ ...asylum, to: validTo }] },
+        { permits: [] },
+        { permits: undefined, trips: undefined },
+      ])
+        expect(on([], 'zh-CN', { validTo }, more)[0]).toMatchObject({
+          status: 'MET',
+          explanation: expect.stringContaining(renew),
+        });
+      // The document has the newer date.
+      const older = { permits: [{ ...asylum, to: '2025-06-01' }] };
+      const [valid] = on([], 'zh-CN', { validTo: '2027-02-01' }, older);
+      expect(valid.status).toBe('MET');
+      expect(valid.explanation).not.toContain('证明');
+    });
+
+    test('a trip leaves it open all the same; another event ends it', () => {
+      const trip = answered({ departed: '2025-03-01', returned: '2025-03-11' });
+      const [away] = on([trip], 'zh-CN', { validTo });
+      expect(away.status).toBe('UNKNOWN');
+      expect(away.explanation).toMatch(/^不能确定 2025-03-01 开始的离境/);
+      expect(away.explanation).toContain(renew);
+      const [ended] = on([], 'zh-CN', { validTo, noOtherLossEvent: false });
+      expect(ended.status).toBe('NOT_MET');
+      expect(ended.explanation).not.toContain(renew);
+    });
+
+    test('nor does it cut the procedure short before protection', () => {
+      const rows = [
+        permit('asylum', '2023-01-01', '2024-06-30'),
+        permit('protection', '2024-07-01'),
+      ];
+      // The last certificate ran out three months before the grant.
+      const documents = [
+        document(rows[0], [], { validTo: '2024-03-31' }),
+        document(rows[1], []),
+      ];
+      const plain = assess(rows, []);
+      expect(plain.dates).toMatchObject({
+        R06: '2028-01-01',
+        R07: '2028-01-01',
+      });
+      expect(assess(rows, [], documents).dates).toEqual(plain.dates);
+      // The grant has ended the stay for the procedure.
+      const [own] = on(
+        [],
+        'zh-CN',
+        {},
+        {
+          permits: rows,
+          mobility: { titles: documents },
+        },
+      );
+      expect(own.status).toBe('NOT_MET');
+      expect(own.explanation).not.toContain('证明');
+    });
   });
 
   test('once protection is granted, the review changes no date', () => {

@@ -3128,7 +3128,7 @@ SGB VI §§ 159、160 规定养老计费上限的调整和年度条例。
 
 2022 I S. 2817 Art. 2 Nr. 1、Art. 4 修改 § 26 Abs. 3。自 2023-01-01 起，两档均核对 BAMF 的 Widerruf／Rücknahme 通知。普通档自 2026-06-12 起增加 Entzug，§ 52 的辅助保护引文同步更新。见 2026 I Nr. 111 Art. 2 Nr. 12、Art. 7 Nr. 2、Art. 13 Abs. 2。Nr. 221、318 保留档案的后续修法版本。
 
-2026 I Nr. 111 Art. 1 还修改了 AsylG，2026-06-12 起施行（Art. 13 Abs. 2，p40）。Nr. 72（p18）是 § 67 的现行全文：庇护程序中的居留在没有 VO (EU) 2024/1348 规定的停留权时终止，列了八种情形，没有离境，也没有期限。Nr. 39（p11）的 § 32 把默示撤回申请引到该条例第 41 条；Nr. 41 删去 § 33。用于逐份核查里的庇护程序中的居留（PD-759）。
+2026 I Nr. 111 Art. 1 还修改了 AsylG，2026-06-12 起施行（Art. 13 Abs. 2，p40）。Nr. 72（p18）是 § 67 的现行全文：庇护程序中的居留在没有 VO (EU) 2024/1348 规定的停留权时终止，列了八种情形，没有离境，也没有期限。Nr. 66（p17）的 § 63 只规定发给证明（Bescheinigung），由联邦移民与难民局或外国人管理局签发，证明到期不是 § 67 的终止情形。Nr. 39（p11）的 § 32 把默示撤回申请引到该条例第 41 条；Nr. 41 删去 § 33。用于逐份核查里的庇护程序中的居留（PD-759）。
 
 - `policy-sources/2026-11-23-de-bundesgesetzblatt-2026-111.pdf` → <https://www.recht.bund.de/bgbl/1/2026/111/regelungstext.pdf?__blob=publicationFile>
 - `policy-sources/2026-11-23-de-bundesgesetzblatt-2026-221.pdf` → <https://www.recht.bund.de/bgbl/1/2026/221/regelungstext.pdf?__blob=publicationFile>
