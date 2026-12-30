@@ -53,6 +53,7 @@ const country: CountryModule<typeof draft, { score: number }> = {
   id: 'ca',
   version: 1,
   createDraft: () => draft,
+  steps: () => [],
   validateStep: () => ({}),
   decodeDraft: () => undefined,
   policy: {

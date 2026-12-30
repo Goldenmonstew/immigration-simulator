@@ -8,7 +8,9 @@ import {
   activePersonDraft,
   createDraft,
   activeUkAnswers,
+  assessedPrincipal,
   draftReducer,
+  laterDependant,
   needsPrincipal,
   runPrincipalSimulation,
   runSimulation,
@@ -16,6 +18,7 @@ import {
   stepSequence,
   validateStep,
   visibleIncomeYears,
+  type Draft,
 } from '../lib/questionnaire';
 import { decodeDraft, draftStorage, encodeDraft } from './uk-scenarios';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
@@ -355,4 +358,253 @@ test('A6#5 principal screening leaves the settled Skilled Worker partner’s cur
   expect(runPrincipalSimulation(restored)?.byRuleSet).toEqual({});
   restored.screening.criminality = 'yes';
   expect(runSimulation(restored).byRuleSet).toEqual({});
+});
+
+// Task 296: a student who will be the partner of a Skilled Worker, with the
+// visa for that recorded from 2027-09-01.
+const answeredNo = { criminality: 'no', breach: 'no', debt: 'no' } as const;
+function studentThenPartner(patch: Partial<Draft> = {}): Draft {
+  const blank = createDraft();
+  const relationships = [
+    { type: 'PARTNER', otherPartyStatus: 'OTHER' } as const,
+  ];
+  const adult = {
+    ...blank.timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'IND',
+    english: { cefrLevel: 'B2' } as const,
+    lifeInTheUk: { passed: true } as const,
+    relationships,
+  };
+  return {
+    ...blank,
+    completed: true,
+    step: 8,
+    simulationDate: '2026-12-30',
+    screening: answeredNo,
+    timeline: {
+      ...adult,
+      episodes: [
+        {
+          route: 'STUDENT',
+          role: 'MAIN',
+          validFrom: '2024-09-01',
+          validTo: '2027-08-31',
+        },
+        {
+          route: 'SKILLED_WORKER',
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+          validFrom: '2027-09-01',
+          validTo: '2033-08-31',
+        },
+      ],
+    },
+    principal: {
+      ...adult,
+      episodes: [
+        {
+          route: 'SKILLED_WORKER',
+          role: 'MAIN',
+          validFrom: '2024-09-01',
+          validTo: '2033-08-31',
+          socCode: '2136',
+          salary: 90000,
+        },
+      ],
+    },
+    principalScreening: answeredNo,
+    principalCompleted: true,
+    ...patch,
+  };
+}
+
+test('a permission as a dependant recorded for later asks for the principal, who can be left out until then', () => {
+  const draft = studentThenPartner({
+    principal: undefined,
+    principalScreening: undefined,
+    principalCompleted: undefined,
+  });
+  expect(needsPrincipal(draft)).toBe(false);
+  expect(laterDependant(draft)?.validFrom).toBe('2027-09-01');
+  expect(stepSequence(draft)).toEqual([0, 1, 2, 9, 3, 4, 5, 6, 7, 8]);
+  expect(validateStep({ ...draft, step: 9 })).toEqual({});
+  expect(decodeDraft(encodeDraft(draft))?.completed).toBe(true);
+  // From its first day on they are needed.
+  const started = { ...draft, simulationDate: '2027-09-01' };
+  expect(needsPrincipal(started)).toBe(true);
+  expect(laterDependant(started)).toBeUndefined();
+  expect(validateStep({ ...started, step: 9 })).toEqual({
+    principal: 'principal.required',
+  });
+  // Nothing is settled on as a student's dependant, on a permission of one's
+  // own or on one that is over, nor with the principal as the partner of a
+  // BN(O) status holder.
+  const [student, partner] = draft.timeline.episodes;
+  const asked = (episode: Partial<typeof partner>, dateOfBirth?: string) => {
+    const other = {
+      ...draft,
+      timeline: {
+        ...draft.timeline,
+        ...(dateOfBirth && { dateOfBirth }),
+        episodes: [student, { ...partner, ...episode }],
+      },
+    };
+    expect(stepSequence(other).includes(9)).toBe(!!laterDependant(other));
+    return !!laterDependant(other);
+  };
+  expect(asked({})).toBe(true);
+  expect(asked({ route: 'STUDENT' })).toBe(false);
+  expect(asked({ role: 'MAIN', dependantOf: undefined })).toBe(false);
+  expect(asked({ validFrom: '2020-01-01', validTo: '2024-08-31' })).toBe(false);
+  expect(asked({ route: 'HONG_KONG_BNO' })).toBe(false);
+  expect(
+    asked({ route: 'HONG_KONG_BNO', dependantOf: 'PARENT' }, '2016-01-01'),
+  ).toBe(true);
+});
+
+test('a principal who only serves a later date is used once finished, or once an answer ended their part', () => {
+  const result = (draft: Draft) => {
+    const linked = decodeDraft(encodeDraft(draft))!;
+    expect(linked.completed).toBe(true);
+    expect(!!linked.principal).toBe(!!activeUkAnswers(draft).principal);
+    const { shortCircuit, byRuleSet } = runSimulation(activeUkAnswers(draft));
+    expect(runSimulation(linked).byRuleSet).toEqual(byRuleSet);
+    // The applicant's own result is not stopped by the principal.
+    expect(shortCircuit).toBeUndefined();
+    return [
+      !!linked.principal,
+      byRuleSet['current-law-2026-11']!.summary?.replace(/^.*。(?=按你)/, ''),
+    ];
+  };
+  const permission = '按你登记的 2027-09-01 起的技术工作者许可随主申请人定居';
+  expect(result(studentThenPartner())).toEqual([
+    true,
+    '这个日期按你登记的 2027-09-01 起的技术工作者许可推算。',
+  ]);
+  expect(result(studentThenPartner({ principalCompleted: false }))).toEqual([
+    false,
+    `${permission}，填写主申请人的信息后才能推算。`,
+  ]);
+  // Also with a visa half filled in when they went back to that answer.
+  const finished = studentThenPartner().principal!;
+  const [visa] = finished.episodes;
+  const begun = { ...finished, episodes: [{ ...visa, validTo: '' }] };
+  for (const key of shortCircuitKeys)
+    for (const principal of [createDraft().timeline, begun, finished])
+      expect(
+        result(
+          studentThenPartner({
+            principal,
+            principalScreening: { ...answeredNo, [key]: 'yes' },
+            principalCompleted: undefined,
+          }),
+        ),
+      ).toEqual([
+        true,
+        `${permission}，这里没有推算：主申请人的情况要先由受监管的移民顾问判断。`,
+      ]);
+});
+
+test('a principal left unfinished is not used by a comparison on a date that needs one either', () => {
+  const draft = studentThenPartner({ principalCompleted: false });
+  draft.principal!.episodes[0].validTo = '';
+  const moved = applyWhatIf(draft, {
+    ...initialWhatIf(draft),
+    simulationDate: '2032-08-04',
+  });
+  expect(needsPrincipal(moved)).toBe(true);
+  expect(moved.principal).toBeUndefined();
+  const run = (of: Draft) =>
+    runSimulation(activeUkAnswers(of)).byRuleSet['current-law-2026-11'];
+  expect(run(moved)?.outcome).toBe('INSUFFICIENT_INFORMATION');
+  // One left over from a date that did need them is, once finished.
+  const finished = studentThenPartner();
+  expect(
+    applyWhatIf(finished, {
+      ...initialWhatIf(finished),
+      simulationDate: '2032-08-04',
+    }).principal,
+  ).toBeDefined();
+});
+
+test('a comparison on a date that needs a principal who needs advice says so', () => {
+  const draft = studentThenPartner({
+    principalScreening: { ...answeredNo, criminality: 'yes' },
+    principalCompleted: undefined,
+  });
+  const moved = applyWhatIf(draft, {
+    ...initialWhatIf(draft),
+    simulationDate: '2032-08-04',
+  });
+  const { shortCircuit } = runSimulation(activeUkAnswers(moved));
+  expect(shortCircuit?.reason).toBe('CRIMINALITY');
+  expect(shortCircuit?.message).toMatch(/^主申请人：/);
+});
+
+test('the last step asks a later principal what the simulation date needs, once finished', () => {
+  // A parent on the five-year partner route, whose maintenance is asked for
+  // the date itself, decided on before it.
+  const child = studentThenPartner();
+  child.timeline = {
+    ...child.timeline,
+    dateOfBirth: '2016-01-01',
+    relationships: [],
+    episodes: [
+      child.timeline.episodes[0],
+      {
+        route: 'FAMILY_PARTNER_OR_PARENT',
+        role: 'DEPENDANT',
+        dependantOf: 'PARENT',
+        validFrom: '2027-09-01',
+        validTo: '2030-02-28',
+      },
+    ],
+  };
+  child.principal = {
+    ...child.principal!,
+    relationships: [{ type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' }],
+    partnerSpecifiedBenefit: true,
+    familyMaintenance: {
+      applicationDate: child.simulationDate,
+      decisionDate: '2026-12-01',
+    },
+    episodes: [
+      {
+        route: 'FAMILY_PARTNER_OR_PARENT',
+        role: 'MAIN',
+        familyPermission: 'PARTNER_FIVE_YEAR',
+        validFrom: '2024-09-01',
+        validTo: '2030-02-28',
+      },
+    ],
+  };
+  expect(assessedPrincipal(child)).toBe(child.principal);
+  expect(Object.keys(validateStep(child))).toEqual([
+    'principal-family-maintenance-decisionDate',
+  ]);
+  const unfinished = { ...child, principalCompleted: false };
+  expect(assessedPrincipal(unfinished)).toBeUndefined();
+  expect(validateStep(unfinished)).toEqual({});
+});
+
+test('the date a principal gives a later dependant holds when the comparison moves there', () => {
+  const law = (draft: Draft) =>
+    runSimulation(activeUkAnswers(draft)).byRuleSet['current-law-2026-11']!;
+  const draft = studentThenPartner();
+  const none = { principal: undefined, principalCompleted: undefined };
+  expect(law(studentThenPartner(none)).earliestDate).toBeUndefined();
+  const { earliestDate, outcome } = law(draft);
+  expect([outcome, earliestDate]).toEqual([
+    'LIKELY_NOT_ELIGIBLE',
+    '2032-08-04',
+  ]);
+  const moved = applyWhatIf(draft, {
+    ...initialWhatIf(draft),
+    simulationDate: earliestDate!,
+  });
+  expect(law(moved)).toMatchObject({
+    outcome: 'LIKELY_ELIGIBLE',
+    earliestDate,
+  });
 });

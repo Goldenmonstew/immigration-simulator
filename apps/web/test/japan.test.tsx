@@ -1679,7 +1679,7 @@ test('each re-entry continuity gap links to the return date for its own route', 
     const assessment = paths.find((path) => path.id === 'jp.reentry.' + route)!;
     const html = renderToStaticMarkup(
       <LocaleContext value={{ locale: 'en', setLocale: () => {} }}>
-        <GapSummary country={jp} assessment={assessment} canWhatIf />
+        <GapSummary country={jp} assessment={assessment} draft={draft} />
       </LocaleContext>,
     );
     const links = html.match(/<a\b[^>]*>/g) ?? [];
@@ -1763,9 +1763,7 @@ test.each(['zh-CN', 'en'] as const)(
       (c) => c.title === t('jp.policy.documentsChange'),
     )!;
     expect(entry.date).toBe('2027-03-19');
-    expect(entry.date).toBe(
-      japanFull2026_11.values.filingDocuments.value.from,
-    );
+    expect(entry.date).toBe(japanFull2026_11.values.filingDocuments.value.from);
     expect(entry.sources.map(({ srcId }) => srcId)).toEqual([
       'SRC-849',
       'SRC-849',

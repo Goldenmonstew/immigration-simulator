@@ -48,7 +48,7 @@ import {
 import { readJapanAnswers } from './japan-stored-answers';
 import type { TranslationKey } from '../i18n';
 import type { CountryDraft, DraftReadMode } from './country-module';
-import { validDate } from './dates';
+import { enteredDate, validDate } from './dates';
 import type { Restored } from './machine';
 import {
   basicFields,
@@ -140,7 +140,7 @@ export function ordinaryFilingDays(draft: Dates, route: Ordinary) {
 
 export function residenceFilingDay(draft: Dates) {
   const requested = requestedDay(draft);
-  return validDate(requested)
+  return enteredDate(requested)
     ? nextCounterFilingDay(requested).date
     : undefined;
 }

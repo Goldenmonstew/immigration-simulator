@@ -28,13 +28,14 @@ export function GapSummary<D extends CountryDraft, K>({
   country,
   assessment,
   simulationDate,
-  canWhatIf = false,
+  draft,
   dependant = false,
 }: {
   country: CountryModule<D, K>;
   assessment: CountryPathway;
   simulationDate?: string;
-  canWhatIf?: boolean;
+  /** The answers, where they can be compared with others. */
+  draft?: D;
   /** A dependant's reassessment date comes from the principal's record. */
   dependant?: boolean;
 }) {
@@ -64,7 +65,7 @@ export function GapSummary<D extends CountryDraft, K>({
     date && simulationDate ? remainingTime(simulationDate, date) : undefined;
   const visibleRules = 5 - (date ? 1 : 0);
   const focusOf = (ruleId: string) =>
-    canWhatIf ? country.whatif.focusForRule(ruleId, assessment.id) : undefined;
+    draft && country.whatif.focusForRule(ruleId, assessment.id, draft);
   const tryLink = (focus: string, label: string, ruleId?: string) => (
     <Link
       className={`${styles.gapAction} ${site.noPrint}`}
@@ -119,7 +120,7 @@ export function GapSummary<D extends CountryDraft, K>({
                   )}
                 {/* Requirements met on that date are not listed below, so none
                     of those may lead to it. */}
-                {canWhatIf &&
+                {draft &&
                   !rules.some(({ id }) => focusOf(id) === 'date') &&
                   tryLink('date', date)}
               </li>

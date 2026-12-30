@@ -13,6 +13,7 @@ import {
   createMalaysiaDraft,
   decodeMalaysiaDraft,
   malaysiaRequest,
+  malaysiaStepList,
   restoreStoredMalaysiaDraft,
   validateMalaysiaStep,
   type MalaysiaDraft,
@@ -124,6 +125,7 @@ export const malaysiaModule: CountryModule<MalaysiaDraft, MalaysiaWhatIf> = {
   createDraft: createMalaysiaDraft,
   activeAnswers: activeMalaysiaAnswers,
   restoreStoredDraft: restoreStoredMalaysiaDraft,
+  steps: malaysiaStepList,
   validateStep: validateMalaysiaStep,
   decodeDraft: decodeMalaysiaDraft,
   incompleteResultMessage(_draft, locale) {

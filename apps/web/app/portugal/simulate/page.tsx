@@ -6,10 +6,7 @@ import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
 import type { EditAction, Question } from '../../../lib/machine';
-import {
-  portugalStepList,
-  type PortugalDraft,
-} from '../../../lib/portugal-draft';
+import type { PortugalDraft } from '../../../lib/portugal-draft';
 import {
   portugalMachine,
   portugalSectionQuestionIds,
@@ -88,7 +85,7 @@ function PortugalStep({ draft, errors, update }: StepProps) {
 
 export default function PortugalSimulatePage() {
   return (
-    <QuestionnaireShell country={portugalModule} steps={portugalStepList}>
+    <QuestionnaireShell country={portugalModule}>
       {(props) => <PortugalStep {...props} />}
     </QuestionnaireShell>
   );

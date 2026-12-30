@@ -5,11 +5,7 @@ import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
-import {
-  japanStepErrors,
-  japanSteps,
-  type JapanDraft,
-} from '../../../lib/japan-draft';
+import { japanStepErrors, type JapanDraft } from '../../../lib/japan-draft';
 import { japanMachine } from '../../../lib/japan-machine';
 import { japanModule } from '../../../lib/japan-module';
 import type { EditAction } from '../../../lib/machine';
@@ -111,7 +107,7 @@ function JapanStep({
 
 export default function JapanSimulatePage() {
   return (
-    <QuestionnaireShell country={japanModule} steps={japanSteps}>
+    <QuestionnaireShell country={japanModule}>
       {(props) => <JapanStep {...props} />}
     </QuestionnaireShell>
   );

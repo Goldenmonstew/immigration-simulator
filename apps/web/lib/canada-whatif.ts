@@ -207,6 +207,10 @@ export const canadaWhatIf: CountryWhatIf<CanadaDraft, CanadaWhatIf> = {
   initial,
   apply,
   validate,
+  dates: ({ tripFrom, tripTo }) => [
+    ['trip', tripFrom],
+    ['trip', tripTo],
+  ],
   Controls: CanadaWhatIfControls,
   dated: { machine: canadaMachine, Questions: MachineQuestions },
 };

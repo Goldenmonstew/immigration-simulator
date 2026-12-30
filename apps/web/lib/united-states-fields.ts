@@ -22,7 +22,7 @@ import type {
 } from '@uk-immigration/engine';
 import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data/united-states';
 import type { usFormZh } from '../i18n/countries/united-states-form';
-import { validDate } from './dates';
+import { enteredDate, validDate } from './dates';
 
 type Suffix<P extends string> =
   Extract<
@@ -679,7 +679,7 @@ const missesFilingPeriod = ({ draft, record }: FieldContext) => {
     !!simulationDate &&
     [simulationDate, permanentResident ?? '', principalConditional]
       .filter((day) => day !== undefined)
-      .every(validDate) &&
+      .every(enteredDate) &&
     usesUsOverseasOrders({
       pathway,
       simulationDate,

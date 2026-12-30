@@ -16,6 +16,7 @@ import {
   hasSettledSkilledWorkerPartner,
   onSkilledWorkerChild,
   onProtection,
+  permissionWithPrincipal,
   skilledWorkerChildBirthFields,
   skilledWorkerFiveYearFields,
   skilledWorkerSettlementFields,
@@ -37,7 +38,7 @@ import type {
 import { t, type TranslationKey } from '../i18n';
 import { displayedRuleSets, policyAsOf } from './uk-policy';
 import { countries } from './country-names';
-import { MAX_DATE, today, validDate } from './dates';
+import { enteredDate, MAX_DATE, today, validDate, wrongYear } from './dates';
 
 // Existing UK pages and tests import these from the questionnaire.
 export { MAX_DATE, today, validDate };
@@ -129,6 +130,29 @@ export function needsPrincipal(draft: Draft): boolean {
   );
 }
 
+/**
+ * The permission recorded for later that they would settle on with a principal,
+ * where the simulation date itself does not need one: the principal's answers
+ * then only serve to project dates from it on (contracts §23).
+ */
+export function laterDependant(draft: Draft): ImmigrationEpisode | undefined {
+  return needsPrincipal(draft)
+    ? undefined
+    : permissionWithPrincipal(draft.timeline, draft.simulationDate);
+}
+
+/**
+ * The principal whose answers count. Those that only serve a later date are
+ * optional: they count once finished, or once an answer has ended their part.
+ */
+export function activePrincipal(draft: Draft): PersonTimeline | undefined {
+  return needsPrincipal(draft) ||
+    (laterDependant(draft) &&
+      (draft.principalCompleted || screeningRisk(draft.principalScreening)))
+    ? draft.principal
+    : undefined;
+}
+
 export function canChooseSettledWorkerChild(draft: Draft): boolean {
   return !onSkilledWorkerChild(draft.timeline, draft.simulationDate);
 }
@@ -146,7 +170,8 @@ export function activePersonDraft(draft: Draft): Draft {
 
 export function stepSequence(draft: Draft): number[] {
   if (draft.principalStep !== undefined) return [0, 1, 2, 3, 4, 5, 6, 7];
-  return [0, 1, 2, ...(needsPrincipal(draft) ? [9] : []), 3, 4, 5, 6, 7, 8];
+  const principal = needsPrincipal(draft) || laterDependant(draft);
+  return [0, 1, 2, ...(principal ? [9] : []), 3, 4, 5, 6, 7, 8];
 }
 
 /** The tax year a date falls in, as the year it starts in. */
@@ -443,19 +468,22 @@ export function neededAssumptions(draft: Draft): Draft {
   };
 }
 
+// Whether that date and those of the permissions are all entered, with no trip
+// of thousands of years to count the days of.
+const datesEntered = (date: string, { episodes, absences }: PersonTimeline) =>
+  [
+    date,
+    ...episodes.flatMap(({ validFrom, validTo }) => [validFrom, validTo]),
+  ].every(enteredDate) &&
+  !absences.some(({ from, to }) => wrongYear(from) || wrongYear(to));
+
 /**
  * How many tax years are asked about: seven or, for someone working on
  * Protection Work and Study, every complete one since that permission began,
  * which is all its rule can count (ES-PROTECTION-CONTRIBUTION).
  */
 function incomeYearCount({ timeline, simulationDate }: Draft): number {
-  if (
-    !validDate(simulationDate) ||
-    timeline.episodes.some(
-      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
-    )
-  )
-    return 7;
+  if (!datesEntered(simulationDate, timeline)) return 7;
   const { episodes } = continuousRun(
     timeline,
     simulationDate,
@@ -687,10 +715,11 @@ export function activeUkAnswers(draft: Draft): Draft {
       }),
     };
   };
-  const { principal, principalScreening, principalCompleted, ...applicant } =
-    draft;
+  const { principalScreening, principalCompleted, ...applicant } = draft;
+  const principal = activePrincipal(draft);
   // The step being edited in the principal's answers is not an answer.
   delete applicant.principalStep;
+  delete applicant.principal;
   return {
     ...applicant,
     screening: activeScreening(draft.screening),
@@ -700,8 +729,7 @@ export function activeUkAnswers(draft: Draft): Draft {
       false,
       !simulationScreening(draft).blocked,
     ),
-    ...(needsPrincipal(draft) &&
-      principal &&
+    ...(principal &&
       answered({
         principal: person(
           principal,
@@ -732,7 +760,8 @@ export function assessesSettledWorkerDependant(draft: Draft): boolean {
   );
 }
 
-function screeningRisk(screening?: Screening) {
+/** An answer that ends the questionnaire: it needs regulated advice. */
+export function screeningRisk(screening?: Screening) {
   return shortCircuitKeys.some((key) => screening?.[key] === 'yes');
 }
 
@@ -741,13 +770,7 @@ export function skilledWorkerSettlementQuestions(
   date: string,
   screening?: Screening,
 ) {
-  if (
-    screeningRisk(screening) ||
-    !validDate(date) ||
-    timeline.episodes.some(
-      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
-    )
-  )
+  if (screeningRisk(screening) || !datesEntered(date, timeline))
     return undefined;
   return skilledWorkerSettlementFields(timeline, date);
 }
@@ -758,24 +781,19 @@ export function skilledWorkerFiveYearQuestions(
   date: string,
   screening?: Screening,
 ) {
-  if (
-    screeningRisk(screening) ||
-    !validDate(date) ||
-    timeline.episodes.some(
-      ({ validFrom, validTo }) => !validDate(validFrom) || !validDate(validTo),
-    )
-  )
+  if (screeningRisk(screening) || !datesEntered(date, timeline))
     return undefined;
   return skilledWorkerFiveYearFields(timeline, date);
 }
 
-export function familyMaintenancePrincipal(draft: Draft) {
-  return needsPrincipal(draft) && !screeningRisk(draft.principalScreening)
-    ? draft.principal
-    : undefined;
+/** That principal, unless an answer means they need advice first. */
+export function assessedPrincipal(draft: Draft) {
+  return screeningRisk(draft.principalScreening)
+    ? undefined
+    : activePrincipal(draft);
 }
 
-function simulationScreening(draft: Draft) {
+export function simulationScreening(draft: Draft) {
   const applicantRisk = screeningRisk(draft.screening);
   const principalRisk =
     needsPrincipal(draft) &&
@@ -816,6 +834,11 @@ export function runSimulation(
       },
     };
   }
+  // A principal for later who needs advice does not stop the applicant's own
+  // result. The engine then says that nothing is projected from them; it only
+  // reads that there is a criminal record, of which no details are asked.
+  const principalNeedsAdvice =
+    !!laterDependant(draft) && screeningRisk(draft.principalScreening);
   const result = evaluate({
     locale,
     ruleSetIds: displayedRuleSets
@@ -828,18 +851,23 @@ export function runSimulation(
       governmentDebt: { outstanding: draft.screening.debt === 'yes' },
     },
     ...(draft.principal && {
-      principal: {
-        ...draft.principal,
-        incomeYears: visibleIncomeYears({
-          ...draft,
-          timeline: draft.principal,
-        }),
-        ...(draft.principalScreening?.debt && {
-          governmentDebt: {
-            outstanding: draft.principalScreening.debt === 'yes',
+      principal: principalNeedsAdvice
+        ? {
+            ...createDraft().timeline,
+            criminalRecord: [{ date: draft.simulationDate }],
+          }
+        : {
+            ...draft.principal,
+            incomeYears: visibleIncomeYears({
+              ...draft,
+              timeline: draft.principal,
+            }),
+            ...(draft.principalScreening?.debt && {
+              governmentDebt: {
+                outstanding: draft.principalScreening.debt === 'yes',
+              },
+            }),
           },
-        }),
-      },
     }),
   });
   if (principalOnly) {
@@ -979,6 +1007,49 @@ export function keepFourDigitYears(
   if (!/^\d{5,}-/.test(input.value)) return;
   event.stopPropagation();
   setErrors((errors) => ({ ...errors, [input.id]: 'form.yearDigits' }));
+}
+
+/**
+ * Once the errors of a step are shown: opens the collapsed sections with one
+ * in them, also those closed by hand since it was first shown, and moves to
+ * the first.
+ */
+export function goToErrors(ids: string[]) {
+  requestAnimationFrame(() => {
+    const fields = ids.map((id) => document.getElementById(id));
+    for (const field of fields)
+      field?.closest('details')?.setAttribute('open', '');
+    fields[0]?.focus();
+  });
+}
+
+// Each questionnaire form checks the years of its date inputs before the step
+// itself is: a clearly mistyped one keeps the page there, its field says why
+// and takes the focus. Only here, and not while it is typed: 2029 is first
+// reported as 0002, 0020 and 0202. `messages` can say more of a field.
+export function stopAtWrongYears(
+  event: {
+    currentTarget: HTMLFormElement;
+    preventDefault(): void;
+    stopPropagation(): void;
+  },
+  setErrors: (errors: Errors) => void,
+  messages: () => Errors,
+) {
+  const ids = Array.from(event.currentTarget.querySelectorAll('input'))
+    .filter(
+      (input) =>
+        dateInputTypes.includes(givenType(input)) && wrongYear(input.value),
+    )
+    .map(({ id }) => id);
+  if (!ids.length) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const said = messages();
+  setErrors(
+    Object.fromEntries(ids.map((id) => [id, said[id] ?? 'error.year'])),
+  );
+  goToErrors(ids);
 }
 
 // A year message explains only the change it stopped. The next change written
@@ -1286,24 +1357,20 @@ export function validateStep(draft: Draft): Errors {
         errors.simulationDate = 'error.dob';
       if (validDate(simulationDate)) {
         validateMaintenance(timeline);
-        const principal = familyMaintenancePrincipal(draft);
+        const principal = assessedPrincipal(draft);
         if (principal) validateMaintenance(principal, true);
         timeline.episodes.forEach((episode, i) => {
           if (episode.skilledWorkerRowE) validateRowE(episode, i, timeline);
         });
-        if (
-          needsPrincipal(draft) &&
-          draft.principal &&
-          !screeningRisk(draft.principalScreening)
-        )
-          draft.principal.episodes.forEach((episode, i) => {
-            if (episode.skilledWorkerRowE)
-              validateRowE(episode, i, draft.principal!, true);
-          });
+        principal?.episodes.forEach((episode, i) => {
+          if (episode.skilledWorkerRowE)
+            validateRowE(episode, i, principal, true);
+        });
       }
       break;
     case 9:
-      if (!draft.principalCompleted) errors.principal = 'principal.required';
+      if (!draft.principalCompleted && !laterDependant(draft))
+        errors.principal = 'principal.required';
       break;
   }
   return errors;

@@ -102,6 +102,61 @@ function sampleDraft(): GermanyDraft {
   };
 }
 
+// Task 296: the time starts again with the next permit, which no date brings.
+test.each([
+  ['R01', 'DE-C13'],
+  ['R02', 'DE-C15-time'],
+  ['R03', 'DE-C19-time'],
+  ['R04', 'DE-C22-time'],
+  ['R05', 'DE-C25-time'],
+  ['R05-fast', 'DE-C26-time'],
+  ['R06', 'DE-C28'],
+  ['R07', 'DE-C55'],
+  ['R08', 'DE-C56-time'],
+  ['R15', 'DE-C42-time'],
+] as const)(
+  '%s offers another date for its time (%s), unless the last permit was withdrawn',
+  (route, ruleId) => {
+    const permit = { kind: 'skilled', from: '2024-05-23', to: '2028-05-22' };
+    const offered = (noOtherLossEvent: boolean, ...later: string[]) => {
+      const draft = {
+        ...sampleDraft(),
+        routes: [route],
+        trainedInGermany: false,
+        permits: [permit, ...later.map((from) => ({ kind: 'skilled', from }))],
+        mobility: {
+          titles: [
+            {
+              kind: 'skilled',
+              from: permit.from,
+              validTo: permit.to,
+              noOtherLossEvent,
+              trips: [],
+            },
+          ],
+        },
+      } as GermanyDraft;
+      const result = de.run(draft, 'zh-CN');
+      const [{ checks, ...assessed }] = result.columns[0].pathways;
+      const rule = gapRules({ ...assessed, checks }).find(
+        ({ id }) => id === ruleId,
+      )!;
+      const html = renderToStaticMarkup(
+        <ResultView country={de} result={result} draft={draft} />,
+      );
+      expect(rule.explanation.includes('从下一张许可起重新计算')).toBe(
+        !noOtherLossEvent,
+      );
+      return html.includes(`aria-label="${t('gap.try')}：${rule.title}"`);
+    };
+    expect(offered(true)).toBe(true);
+    expect(offered(false)).toBe(false);
+    // The time runs again from a permit since then, or one still to start.
+    expect(offered(false, '2026-05-23')).toBe(true);
+    expect(offered(false, '2027-01-10')).toBe(true);
+  },
+);
+
 test.each(['zh-CN', 'en'] as const)(
   'Germany home links to the questionnaire and policy sources in %s',
   (locale) => {

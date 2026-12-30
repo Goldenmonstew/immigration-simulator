@@ -4,10 +4,7 @@ import { Fragment } from 'react';
 import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import {
-  canadaQuestionnaireSteps,
-  type CanadaDraft,
-} from '../../../lib/canada-draft';
+import type { CanadaDraft } from '../../../lib/canada-draft';
 import { canadaMachine } from '../../../lib/canada-machine';
 import { canadaModule } from '../../../lib/canada-module';
 import { today } from '../../../lib/dates';
@@ -83,7 +80,7 @@ function CanadaStep({
 
 export default function CanadaSimulatePage() {
   return (
-    <QuestionnaireShell country={canadaModule} steps={canadaQuestionnaireSteps}>
+    <QuestionnaireShell country={canadaModule}>
       {(props) => <CanadaStep {...props} />}
     </QuestionnaireShell>
   );

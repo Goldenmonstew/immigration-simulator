@@ -59,6 +59,7 @@ import { ukModule as uk } from '../lib/uk-module';
 import type { UsDraft } from '../lib/united-states-draft';
 import { unitedStatesModule as us } from '../lib/united-states-module';
 import type { WhatIfTarget } from '../lib/whatif';
+import { within10s } from './within';
 
 vi.mock('react', { spy: true });
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {} }) }));
@@ -342,6 +343,9 @@ interface Props {
   checked?: boolean;
   children?: React.ReactNode;
   draft?: CountryDraft;
+  type?: string;
+  'aria-invalid'?: boolean;
+  'aria-describedby'?: string;
   onChange?: (event: {
     target: {
       value?: string;
@@ -499,6 +503,39 @@ function open<D extends CountryDraft, K>(
     },
     choose: (id: string, checked: boolean) =>
       byId(id)!.props.onChange!({ target: { checked } }),
+    // A box by the words beside it.
+    check: (label: string) =>
+      elements()
+        .filter(
+          ({ type, props }) =>
+            type === 'label' && words(props.children) === label,
+        )
+        .flatMap(({ props }) => React.Children.toArray(props.children))
+        .find(
+          (child): child is React.ReactElement<Props> =>
+            React.isValidElement<Props>(child) && !!child.props.onChange,
+        )!.props.onChange!({ target: { checked: true } }),
+    // Every date box, with what a screen reader is told is wrong with it.
+    dates: () => {
+      const all = elements();
+      return all
+        .filter(({ type, props }) => type === 'input' && props.type === 'date')
+        .map(({ props }) => ({
+          id: props.id!,
+          value: props.value ?? '',
+          wrong:
+            props['aria-invalid'] &&
+            props['aria-describedby']
+              ?.split(' ')
+              .filter((id) => id.endsWith('-error'))
+              .map((id) =>
+                words(all.find((one) => one.props.id === id)?.props.children),
+              )
+              .join(''),
+        }));
+    },
+    // Whether there is a comparison, whose link the page offers.
+    compares: () => elements().some(({ type }) => type === ShareLink),
     paragraphs: () =>
       elements()
         .filter(({ type }) => type === 'p')
@@ -2672,6 +2709,24 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(law(page.compared()).summary).toBeUndefined();
     });
 
+    test(
+      'is still offered while a trip has a clearly mistyped year, from which nothing is worked out',
+      within10s(() => {
+        const page = open(uk, valid);
+        page.move(date);
+        page.check(t('whatif.trip', 'zh-CN'));
+        page.answer('whatif-trip-from', '2028-03-01');
+        for (const typed of ['0002-03-20', '9999-12-31']) {
+          page.answer('whatif-trip-to', typed);
+          expect(page.first()?.checked).toBe(true);
+          expect(page.compares()).toBe(false);
+        }
+        page.answer('whatif-trip-to', '2028-03-20');
+        expect(page.first()?.checked).toBe(true);
+        expect(page.compares()).toBe(true);
+      }),
+    );
+
     test('is a choice apart from the renewal', () => {
       const page = open(uk, valid);
       page.move('2028-07-03');
@@ -3907,5 +3962,316 @@ describe('the questions another date asks again are answered under it', () => {
     const short = open(my, { ...malaysia, passportExpiry: '2027-06-30' });
     expect(short.asked(passport)).toBeUndefined();
     expect(status(short.compared(), 'my.pr.passport')).toBe('NOT_MET');
+  });
+});
+
+// Task 296: on their own Skilled Worker visa when asked, then a dependant.
+describe('a comparison for someone who will be a dependant', () => {
+  const asked = '2027-07-10';
+  const adult = {
+    ...uk.createDraft().timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'IND',
+    english: { cefrLevel: 'B2' } as const,
+    lifeInTheUk: { passed: true } as const,
+    relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' } as const],
+    incomeYears: taxYearsBefore(asked).map((taxYear) => ({
+      taxYear,
+      earnings: 90000,
+    })),
+  };
+  const job = {
+    route: 'SKILLED_WORKER',
+    role: 'MAIN',
+    socCode: '2136',
+    salary: 90000,
+  } as const;
+  const answeredNo = { criminality: 'no', breach: 'no', debt: 'no' } as const;
+  const draft: Draft = {
+    ...uk.createDraft(),
+    ...done,
+    simulationDate: asked,
+    screening: answeredNo,
+    timeline: {
+      ...adult,
+      episodes: [
+        { ...job, validFrom: '2022-07-01', validTo: '2028-08-31' },
+        {
+          route: 'SKILLED_WORKER',
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+          validFrom: '2028-09-01',
+          validTo: '2033-12-31',
+        },
+      ],
+      skilledWorkerFiveYear: { date: asked, refused: true },
+    },
+    principal: {
+      ...adult,
+      episodes: [{ ...job, validFrom: '2025-01-01', validTo: '2033-12-31' }],
+      skilledWorkerFiveYear: { date: asked, refused: false },
+    },
+    principalScreening: answeredNo,
+    principalCompleted: true,
+  };
+
+  test('an answer on a refusal stays with the person it is about', () => {
+    const page = open(uk, draft);
+    const about = (principal: boolean, value: string) => {
+      const [label, answer] = page.refusal()!;
+      expect(String(label).startsWith(t('principal.prefix', 'zh-CN'))).toBe(
+        principal,
+      );
+      expect(answer).toBe(value);
+    };
+    page.move('2027-08-15');
+    about(false, 'yes');
+    page.move('2029-12-10');
+    about(true, 'no');
+    // So does one given here.
+    page.refuse('unknown');
+    about(true, 'unknown');
+    page.move('2027-08-15');
+    about(false, 'yes');
+    page.refuse('unknown');
+    about(false, 'unknown');
+    page.move('2029-12-10');
+    about(true, 'no');
+  });
+
+  test('the notes on later income and renewed visas are about a principal who is used', () => {
+    // Left over from an earlier answer, with no permission as a dependant.
+    const alone = {
+      ...draft,
+      timeline: {
+        ...draft.timeline,
+        episodes: [{ ...job, validFrom: '2022-07-01', validTo: '2033-12-31' }],
+      },
+    };
+    for (const [answers, used] of [
+      [draft, true],
+      [{ ...draft, principalCompleted: undefined }, false],
+      [
+        { ...draft, principalScreening: { ...answeredNo, criminality: 'yes' } },
+        false,
+      ],
+      [alone, false],
+    ] as const) {
+      const page = open(uk, answers);
+      // Still on their own visa, with another tax year over.
+      page.move('2028-05-01');
+      const income = t('whatif.sameIncomePrincipal', 'zh-CN');
+      expect(page.income()!.text.includes(income)).toBe(used);
+      page.move('2034-06-01');
+      const renewed = t('whatif.renewedPrincipal', 'zh-CN');
+      expect(page.hint().includes(renewed)).toBe(used);
+    }
+  });
+});
+
+// Task 296: 0019 or 2205 typed as a year.
+describe('a clearly mistyped year on the comparison page', () => {
+  const wrong = t('error.year', 'zh-CN');
+  const worker: Draft = {
+    ...uk.createDraft(),
+    ...done,
+    screening: { criminality: 'no', breach: 'no', debt: 'no' },
+    timeline: {
+      ...uk.createDraft().timeline,
+      dateOfBirth: '1990-01-01',
+      nationality: 'IND',
+      episodes: [
+        {
+          route: 'SKILLED_WORKER',
+          role: 'MAIN',
+          validFrom: '2023-06-01',
+          validTo: '2030-05-31',
+        },
+      ],
+    },
+  };
+  const travel: UsDraft = {
+    ...us.createDraft(),
+    ...done,
+    pathway: 'US-TRAVEL',
+    scope: ['US-TRAVEL'],
+    dateOfBirth: '1990-05-01',
+    permanentResident: '2024-09-01',
+    trips: [{ departed: '2026-10-01', returned: '2027-02-01' }],
+  };
+  type Page = Pick<
+    ReturnType<typeof open>,
+    'dates' | 'answer' | 'compares' | 'move'
+  >;
+  test.each<[string, () => Page, string[]]>([
+    [
+      'the UK',
+      () => {
+        const page = open(uk, worker);
+        page.check(t('whatif.trip', 'zh-CN'));
+        page.answer('whatif-trip-from', '2027-03-01');
+        page.answer('whatif-trip-to', '2027-03-20');
+        return page;
+      },
+      ['whatif-date', 'whatif-trip-from', 'whatif-trip-to'],
+    ],
+    ['Australia', () => open(au, australia), ['au-whatif-date']],
+    [
+      'Canada',
+      () => {
+        const page = open(ca, {
+          ...ca.createDraft(),
+          ...done,
+          goals: ['CA-CITIZENSHIP'],
+          answers: {
+            dateOfBirth: '1990-01-01',
+            permanentResident: '2024-06-01',
+            trips: [],
+          },
+        });
+        page.answer('ca-whatif-trip-from', '2027-03-01');
+        page.answer('ca-whatif-trip-to', '2027-03-20');
+        return page;
+      },
+      ['ca-whatif-date', 'ca-whatif-trip-from', 'ca-whatif-trip-to'],
+    ],
+    ['Germany', () => open(de, germany), ['de-whatif-date']],
+    ['Greece', () => open(gr, greece), ['gr-whatif-date']],
+    [
+      'Ireland',
+      () =>
+        open(ie, {
+          ...ireland,
+          pathways: ['IE-STAMP4-21'],
+          employmentStart: '2025-08-20',
+        }),
+      ['ie-whatif-date', 'ie-whatif-employment', 'ie-whatif-irp'],
+    ],
+    [
+      'Japan',
+      () => open(jp, { ...japan, reentry: [{ route: 'ordinary' }] }),
+      ['jp-whatif-date', 'jp-whatif-ordinary'],
+    ],
+    [
+      'Malaysia',
+      () =>
+        open(my, {
+          ...malaysia,
+          // On a later date the page works out whether this passport still does.
+          targets: ['cit-naturalisation', 'pr-was'],
+          passportExpiry: '2027-06-01',
+          citizenship: { permanentResidentSince: '2015-01-01' },
+          trips: [],
+        }),
+      ['my-whatif-date', 'my-whatif-pr-since'],
+    ],
+    [
+      'New Zealand',
+      () =>
+        open(nz, {
+          ...nz.createDraft(),
+          ...done,
+          goals: ['citizenship'],
+          answers: {
+            dateOfBirth: '1990-01-01',
+            firstArrival: '2019-01-01',
+            residentVisa: { granted: '2020-01-01', category: 'general' },
+            trips: [{ departed: '2026-05-01', returned: '2026-10-15' }],
+          },
+        }),
+      ['nz-whatif-date', 'nz-whatif-last-return'],
+    ],
+    ['Portugal', () => open(pt, portugal), ['pt-whatif-date']],
+    ['Spain', () => open(es, spain), ['es-whatif-date']],
+    [
+      'the United States, a trip',
+      () => open(us, travel),
+      ['us-whatif-date', 'us-whatif-return'],
+    ],
+    [
+      'the United States, a visa',
+      () =>
+        open(us, {
+          ...travel,
+          pathway: 'US-FAMILY',
+          scope: ['US-FAMILY'],
+          permanentResident: undefined,
+          trips: [],
+          family: { petitioner: 'citizen', relationship: 'spouse' },
+          admission: { process: 'consular', visaDecisionOn: '2027-06-01' },
+        }),
+      ['us-whatif-date', 'us-whatif-decision'],
+    ],
+  ])(
+    '%s: is said beside any date box, and the comparison waits until it is right',
+    within10s((_, opened, ids) => {
+      const page = opened();
+      const tryIn = (boxes: string[]) => {
+        expect(page.compares()).toBe(true);
+        for (const { id, value } of page.dates()) {
+          if (!boxes.includes(id)) continue;
+          for (const typed of [
+            '0019-05-05',
+            '1899-12-31',
+            '0001-01-01',
+            '2101-01-01',
+            '9999-12-31',
+          ]) {
+            page.answer(id, typed);
+            expect(page.dates().find((box) => box.id === id)!.wrong).toBe(
+              wrong,
+            );
+            expect(page.compares()).toBe(false);
+          }
+          page.answer(id, value);
+          expect(page.dates().every((box) => box.wrong !== wrong)).toBe(true);
+          expect(page.compares()).toBe(true);
+        }
+      };
+      expect(page.dates().map(({ id }) => id)).toEqual(ids);
+      tryIn(ids);
+      // On a later date, what the page first works out without it has to wait
+      // for the other boxes as well.
+      const [, ...others] = ids;
+      page.move('2027-12-24');
+      tryIn(others);
+    }),
+  );
+
+  test('is said beside a question asked again for the date', () => {
+    const letter = 'ie-work-employerLetterOn';
+    const page = open(ie, {
+      ...ireland,
+      pathways: ['IE-STAMP4-21'],
+      employmentStart: '2025-08-20',
+      work: { basis: 'csep', employerLetterOn: '2026-12-01' },
+    });
+    page.move('2027-05-27');
+    expect(page.compares()).toBe(true);
+    page.answer(letter, '0019-05-10');
+    expect(page.asked(letter)?.error).toBe('error.year');
+    expect(page.compares()).toBe(false);
+    page.answer(letter, '2027-05-10');
+    expect(page.asked(letter)?.error).toBeUndefined();
+    expect(page.compares()).toBe(true);
+  });
+
+  test('with one among the answers there is nothing to compare: it leads back to the step to correct', () => {
+    const held = {
+      ...portugal,
+      permits: [{ kind: 'temporary' as const, from, to: '9999-12-31' }],
+    };
+    const html = (hash?: string) =>
+      renderToStaticMarkup(
+        <WhatIfView country={pt} draft={held} resultHash={hash} />,
+      );
+    for (const hash of [undefined, '#s=link']) {
+      expect(html(hash)).toContain(
+        t('result.yearToCorrect')
+          .replace('{step}', t('pt.form.step1'))
+          .replace('{date}', '9999-12-31'),
+      );
+      expect(html(hash)).toContain(`href="/portugal/simulate${hash ?? ''}"`);
+    }
   });
 });

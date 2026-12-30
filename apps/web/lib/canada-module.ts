@@ -2,6 +2,7 @@ import type { CountryModule } from './country-module';
 import {
   activeCanadaAnswers,
   CANADA_DRAFT_VERSION,
+  canadaQuestionnaireSteps,
   decodeCanadaDraft,
   validateCanadaStep,
   type CanadaDraft,
@@ -28,6 +29,7 @@ export const canadaModule: CountryModule<CanadaDraft, CanadaWhatIf> = {
   scenarioLinks: true,
   createDraft: () => canadaMachine.createDraft({ today: today() }),
   activeAnswers: activeCanadaAnswers,
+  steps: canadaQuestionnaireSteps,
   validateStep: validateCanadaStep,
   decodeDraft: decodeCanadaDraft,
   stepTitle: (step) => `ca.step.${canadaSteps[step].title}`,
