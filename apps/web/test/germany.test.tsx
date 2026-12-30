@@ -2,6 +2,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { storedReadbackCases } from './readback-cases';
 import { usePathname } from 'next/navigation';
+import {
+  DE_FULL_ROUTES,
+  type DeFullRoute,
+  type DePermitKind,
+} from '@uk-immigration/engine';
 import { germanyFull2026_11 } from '@uk-immigration/policy-data';
 import GermanyPage from '../app/germany/page';
 import GermanyPolicyPage from '../app/germany/policy/page';
@@ -103,7 +108,13 @@ function sampleDraft(): GermanyDraft {
 }
 
 // Task 296: the time starts again with the next permit, which no date brings.
-test.each([
+const since = '2024-05-23';
+const timeOnPermits: [
+  DeFullRoute,
+  string,
+  DePermitKind?,
+  Partial<GermanyDraft>?,
+][] = [
   ['R01', 'DE-C13'],
   ['R02', 'DE-C15-time'],
   ['R03', 'DE-C19-time'],
@@ -113,49 +124,112 @@ test.each([
   ['R06', 'DE-C28'],
   ['R07', 'DE-C55'],
   ['R08', 'DE-C56-time'],
+  ['R09', 'DE-C32-time', 'subsidiary'],
+  [
+    'R10',
+    'DE-C34-time',
+    'other',
+    { settlement: { continuousBusinessSince: since } },
+  ],
+  [
+    'R11',
+    'DE-C36-time',
+    'other',
+    {
+      birthDate: '2009-08-01',
+      settlement: { childPermitSince: since, childForeignSchoolDays: 0 },
+    },
+  ],
+  [
+    'R12',
+    'DE-C38-time',
+    'other',
+    { settlement: { qualifyingSpousePermitSince: since } },
+  ],
+  [
+    'R14',
+    'DE-C41-time',
+    'other',
+    { settlement: { civilServicePermitSince: since } },
+  ],
   ['R15', 'DE-C42-time'],
-] as const)(
+];
+
+test.each(timeOnPermits)(
   '%s offers another date for its time (%s), unless the last permit was withdrawn',
-  (route, ruleId) => {
-    const permit = { kind: 'skilled', from: '2024-05-23', to: '2028-05-22' };
-    const offered = (noOtherLossEvent: boolean, ...later: string[]) => {
-      const draft = {
-        ...sampleDraft(),
-        routes: [route],
-        trainedInGermany: false,
-        permits: [permit, ...later.map((from) => ({ kind: 'skilled', from }))],
-        mobility: {
-          titles: [
-            {
-              kind: 'skilled',
-              from: permit.from,
-              validTo: permit.to,
-              noOtherLossEvent,
-              trips: [],
-            },
-          ],
-        },
-      } as GermanyDraft;
-      const result = de.run(draft, 'zh-CN');
-      const [{ checks, ...assessed }] = result.columns[0].pathways;
-      const rule = gapRules({ ...assessed, checks }).find(
+  (route, ruleId, kind = 'skilled', answers = {}) => {
+    const to = '2028-05-22';
+    const holding = (
+      noOtherLossEvent: boolean,
+      ...later: string[]
+    ): GermanyDraft => ({
+      ...sampleDraft(),
+      ...answers,
+      routes: [route],
+      trainedInGermany: false,
+      permits: [
+        { kind, from: since, to },
+        ...later.map((from) => ({ kind, from })),
+      ],
+      mobility: {
+        titles: [
+          { kind, from: since, validTo: to, noOtherLossEvent, trips: [] },
+        ],
+      },
+    });
+    const pathway = (draft: GermanyDraft) =>
+      de.run(draft, 'zh-CN').columns[0].pathways[0];
+    const offered = (draft: GermanyDraft) => {
+      const { title } = gapRules(pathway(draft)).find(
         ({ id }) => id === ruleId,
       )!;
-      const html = renderToStaticMarkup(
-        <ResultView country={de} result={result} draft={draft} />,
-      );
-      expect(rule.explanation.includes('从下一张许可起重新计算')).toBe(
-        !noOtherLossEvent,
-      );
-      return html.includes(`aria-label="${t('gap.try')}：${rule.title}"`);
+      return renderToStaticMarkup(
+        <ResultView
+          country={de}
+          result={de.run(draft, 'zh-CN')}
+          draft={draft}
+        />,
+      ).includes(`aria-label="${t('gap.try')}：${title}"`);
     };
-    expect(offered(true)).toBe(true);
-    expect(offered(false)).toBe(false);
+    expect(offered(holding(true))).toBe(true);
+    const withdrawn = holding(false);
+    expect(offered(withdrawn)).toBe(false);
+    const { apply, initial } = de.whatif;
+    expect(
+      pathway(
+        apply(withdrawn, {
+          ...initial(withdrawn),
+          simulationDate: '2040-05-23',
+        }),
+      ).status,
+    ).toBe('NOT_MET');
     // The time runs again from a permit since then, or one still to start.
-    expect(offered(false, '2026-05-23')).toBe(true);
-    expect(offered(false, '2027-01-10')).toBe(true);
+    expect(offered(holding(false, '2026-05-23'))).toBe(true);
+    expect(offered(holding(false, '2027-01-10'))).toBe(true);
   },
 );
+
+test('no other condition that offers another date counts time on a permit', () => {
+  const { columns } = de.run(
+    { ...sampleDraft(), routes: [...DE_FULL_ROUTES] },
+    'zh-CN',
+  );
+  const dated = columns[0].pathways.flatMap(({ id: path, checks }) =>
+    checks
+      .map(({ id }) => id)
+      .filter((id) => de.whatif.focusForRule(id, path) === 'date'),
+  );
+  expect([...new Set(dated)].sort()).toEqual(
+    [
+      ...timeOnPermits.map(([, id]) => id),
+      // Residence under the free movement law, the day of filing, and a bar
+      // that ends years after the decision it follows.
+      'DE-C44',
+      'DE-C46-application',
+      'DE-C53-bar',
+    ].sort(),
+  );
+});
 
 test.each(['zh-CN', 'en'] as const)(
   'Germany home links to the questionnaire and policy sources in %s',
