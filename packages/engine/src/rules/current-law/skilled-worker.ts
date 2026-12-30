@@ -59,6 +59,7 @@ import type {
   IsoDate,
   PersonTimeline,
   PrincipalApplication,
+  Rule,
   RuleContext,
   RuleId,
   RuleOutcome,
@@ -2080,18 +2081,15 @@ function fiveYearRow(
             )
             .find((r) => r && (row === 'A' || rateIsAvailable(r, facts)));
     table = rate?.table;
+    const below = !!rate && salary !== undefined && salary < rate.goingRate;
     statuses.push(
-      !rate || salary === undefined
-        ? 'UNKNOWN'
-        : salary >= rate.goingRate
-          ? 'PASS'
-          : 'FAIL',
+      !rate || salary === undefined ? 'UNKNOWN' : below ? 'FAIL' : 'PASS',
     );
     parts.push(
       rate
         ? L(
-            `going rate（Table ${rate.table}）${gbp(rate.goingRate)}`,
-            `going rate (Table ${rate.table}) ${gbp(rate.goingRate)}`,
+            `${below ? '低于 ' : ''}going rate（Table ${rate.table}）${gbp(rate.goingRate)}`,
+            `${below ? 'below the ' : ''}going rate (Table ${rate.table}) ${gbp(rate.goingRate)}`,
           )
         : L(
             `无法确定 SOC ${socCode ?? '（未填）'} 适用的 going rate`,
@@ -2168,7 +2166,7 @@ const FIVE_YEAR_SOURCES = [
   { srcId: 'SRC-017', locator: 'Tables 3 and 3a' },
 ];
 
-export const clSwFiveYear = defineRule(
+export const clSwFiveYear: Rule = defineRule(
   {
     id: 'CL-SW-FIVE-YEAR',
     ruleSetId: RULE_SET,
@@ -2185,6 +2183,16 @@ export const clSwFiveYear = defineRule(
     const date = filing.simulationDate;
     if (!underEarnedSettlementRules(date)) return beforeReform(L, date);
     if (!residence?.applicationDate) return noFiveYearDate(L);
+    // With the five years complete already, today's pay is what puts the
+    // filing off (skilledWorkerFiling), as in CL-SW-SALARY.
+    const { simulationDate } = ctx;
+    const today = { ...ctx };
+    filingContexts.add(today);
+    const now =
+      date > simulationDate &&
+      skilledWorkerResidence(ctx)?.applicationDate === simulationDate
+        ? clSwFiveYear.evaluate(today)
+        : undefined;
     const facts = settlementSalaryRows(filing)!;
     const {
       rows,
@@ -2266,6 +2274,12 @@ export const clSwFiveYear = defineRule(
           ? L(
               `合格期为 SW 21.2(b) 所列职业，但不含 ${cutoff} 前申请获批的许可（SW 21.2(a)）。若 rows A、B 只看职业条件，它们仍是适用的行、因 SW 21.2(a) 不满足而不能按 ${FIVE} 年申请；若以 SW 21.2(a) 为前提，则按上面的 rows C、D 判断。${rowsStatus === 'PASS' ? '原文两种读法结论不同' : `前一种读法不能按 ${FIVE} 年申请，后一种读法还要待上面各项确认`}（PD-653）。`,
               ` The period is in the jobs of SW 21.2(b) but includes no grant applied for before ${cutoff} (SW 21.2(a)). If rows A and B turn on the jobs alone, they remain the relevant rows and SW 21.2(a) bars the ${FIVE}-year route; if they require SW 21.2(a), rows C and D above apply. ${rowsStatus === 'PASS' ? 'The two readings differ here' : 'The first reading bars the route, and the second still depends on the items above'} (PD-653).`,
+            )
+          : '') +
+        (now && now.status !== 'PASS'
+          ? L(
+              `${simulationDate} 还没有满足或确认：${now.explanation}`,
+              ` Not yet met or confirmed on ${simulationDate}: ${now.explanation}`,
             )
           : ''),
       ...(pending.length && { pendingDetails: pending }),

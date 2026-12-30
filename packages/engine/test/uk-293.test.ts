@@ -627,3 +627,48 @@ describe('a date where only the English falls short (§23)', () => {
     expect(summary).toContain('你在英国已满 15 年');
   });
 });
+
+// SW 23A.3 (contracts §22), as CL-SW-SALARY does for SW 24.3.
+describe('the five years complete, but for today’s pay', () => {
+  const job = (from: string, to: string, salary: number, socCode = '2136') =>
+    ep('SKILLED_WORKER', from, to, { socCode, salary });
+  /** Five years on 2027-06-15, with a raise inside the 28 days after. */
+  const raised = (salary: number, locale?: 'en') =>
+    assess(june, {
+      timeline: person([
+        job('2022-06-15', '2027-06-30', salary),
+        job('2027-07-01', '2030-08-31', 60000),
+      ]),
+      locale,
+    });
+  const text = (law: ReturnType<typeof assess>) =>
+    law.rule('CL-SW-FIVE-YEAR')!.explanation;
+
+  test('the check on the later day says what today lacks, with the amounts', () => {
+    const law = raised(45000);
+    expect(law).toMatchObject({ earliestDate: '2027-07-01', pathwayYears: 5 });
+    expect(law.rule('CL-SW-FIVE-YEAR')!.status).toBe('PASS');
+    expect(text(law)).toMatch(
+      /^按预计申请日 2027-07-01：.*年薪 £60,000，达到一般薪资门槛 £50,271.*2027-06-01 还没有满足或确认：.*年薪 £45,000，低于一般薪资门槛 £50,271，going rate（Table 2）£34,500。$/,
+    );
+    // Both short: which of the two is said.
+    expect(text(raised(30000))).toMatch(
+      /还没有满足或确认：.*年薪 £30,000，低于一般薪资门槛 £50,271，低于 going rate（Table 2）£34,500。$/,
+    );
+    expect(text(raised(30000, 'en'))).toMatch(
+      /Not yet met or confirmed on 2027-06-01: .*salary of £30,000 is below the general salary of £50,271, below the going rate \(Table 2\) £34,500\.$/,
+    );
+  });
+
+  test('nothing is added where it is the time that is short', () => {
+    // Asked before the first day to apply, 2027-05-18.
+    const law = assess('2027-05-01', {
+      timeline: person([job('2022-06-15', '2030-08-31', 60000)]),
+    });
+    expect(law.earliestDate).toBe('2027-05-18');
+    expect(text(law)).toContain('按预计申请日 2027-05-18');
+    expect(text(law)).not.toContain('还没有满足');
+    // Nor where today's pay is enough.
+    expect(text(raised(60000))).not.toContain('还没有满足');
+  });
+});
