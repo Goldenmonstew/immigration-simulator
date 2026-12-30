@@ -482,7 +482,7 @@ function humanitarianSince(req: DeFullRequest, after?: IsoDate) {
     // Until the decision, whatever else was held by then; without its date at
     // most until the permits began.
     days: daysBetween(
-      claim.from,
+      claim.from > req.firstEntry ? claim.from : req.firstEntry,
       claim.to && !claim.renewing && claim.to < since
         ? addDays(claim.to, 1)
         : since,
@@ -544,8 +544,9 @@ function humanitarianTime(
 ) {
   if (!held || !req.firstEntry || unclear(req, held)) return undefined;
   const { since, gap, blank, open, same } = held;
-  const startOf = (from: IsoDate) =>
-    addDays(from > req.firstEntry! ? from : req.firstEntry!, gap);
+  const inGermany = (from: IsoDate) =>
+    from > req.firstEntry! ? from : req.firstEntry!;
+  const startOf = (from: IsoDate) => addDays(inGermany(from), gap);
   const start = startOf(since);
   const met = (from: IsoDate, more?: number) =>
     atLeastYears(from, req.simulationDate, old.generalYears.value, prior, more);
@@ -556,7 +557,10 @@ function humanitarianTime(
   const credited = met(start, open?.days);
   const most = same
     ? open
-      ? met(start, open.days + daysBetween(same.from, same.claim))
+      ? met(
+          start,
+          open.days + daysBetween(inGermany(same.from), inGermany(same.claim)),
+        )
       : met(startOf(same.from))
     : credited;
   return sure === credited && sure === most ? sure : undefined;
@@ -1090,18 +1094,20 @@ export function settlementChecks(
       );
       const confirmed = a.humanitarianCreditedSince;
       const awaitingPermit = lost && (!next || next.from > req.simulationDate);
-      // The confirmed start can include the procedure before the new permit.
-      const confirmedProcedure =
-        confirmed &&
+      // The confirmed start can include the last procedure before the new permit.
+      const lastClaim =
         lost &&
         next &&
-        sorted.some(
-          (p) =>
-            p.kind === 'asylum' &&
-            p.from > lost.from &&
-            p.from < next.from &&
-            p.from <= confirmed,
-        );
+        sorted
+          .filter(
+            (p) =>
+              p.kind === 'asylum' && p.from > lost.from && p.from < next.from,
+          )
+          .at(-1);
+      const confirmedProcedure =
+        confirmed &&
+        lastClaim &&
+        procedure(lastClaim, sorted).from <= confirmed;
       const nextPermitStarts: [string, string] = [
         `下一张许可的生效日为 ${next?.from}。`,
         `The next permit starts on ${next?.from}.`,
@@ -1156,15 +1162,21 @@ export function settlementChecks(
         const why = open && procedureOpen(open, held!.since, req.locale);
         // The earlier procedure decides it only where it is met with it.
         const same = held?.same;
+        const inGermany = (from: IsoDate) =>
+          from > req.firstEntry! ? from : req.firstEntry!;
         const creditedFrom = (from: IsoDate) =>
-          addDays(from > req.firstEntry! ? from : req.firstEntry!, held!.gap);
+          addDays(inGermany(from), held!.gap);
         const startOf = (from: IsoDate) =>
           open
-            ? complete(held!.since, open.days + daysBetween(from, open.from))
+            ? complete(
+                held!.since,
+                open.days + daysBetween(inGermany(from), inGermany(open.from)),
+              )
             : complete(creditedFrom(from));
         const asOne =
           same &&
           time.status === 'UNKNOWN' &&
+          !unclear(req, held) &&
           startOf(same.from) <= req.simulationDate &&
           (!open || startOf(same.claim) > req.simulationDate) &&
           (req.locale === 'en'

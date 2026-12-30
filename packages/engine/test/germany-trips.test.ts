@@ -638,6 +638,23 @@ describe('ended by another event: the other settlement routes (§ 51 Abs. 1 Nr. 
     ]);
     expect(confirmed.status).toBe('NOT_MET');
     expect(confirmed.explanation).not.toContain('撤回');
+    // The last claim before the new permit counts, not one refused before it.
+    const twice = [
+      permit('asylum', '2024-07-01', '2025-05-31'),
+      permit('asylum', '2025-07-01', '2025-10-31'),
+      permit('humanitarian', '2025-11-01', '2031-10-31'),
+    ];
+    const on = (since: string, simulationDate: string) => {
+      const subsidiary = permit('subsidiary', '2019-07-01', '2024-06-30');
+      return time([subsidiary, ...twice], [document(subsidiary, [], ended)], {
+        firstEntry: '2019-01-01',
+        settlement: { humanitarianCreditedSince: since },
+        simulationDate,
+      }).R09.status;
+    };
+    expect(on('2024-07-01', '2029-07-01')).toBe('UNKNOWN');
+    expect(on('2025-07-01', '2030-06-30')).toBe('NOT_MET');
+    expect(on('2025-07-01', '2030-07-01')).toBe('MET');
   });
 
   test('humanitarian settlement: a new permit and the procedure preceding it', () => {
@@ -2950,6 +2967,27 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       expect(at(today, dated).status).toBe('NOT_MET');
       expect(at('2024-12-31', rows).status).toBe('NOT_MET');
       expect(at('2028-01-01', rows).explanation).not.toContain('是同一次的');
+      // Nothing before the first entry: 1,279 days instead of 730.
+      const entered = { firstEntry: '2020-07-01' };
+      const longer = [
+        ...rows.slice(0, 2),
+        { ...latest, to: '2023-12-31' },
+        permit('skilled', '2024-01-01', '2024-07-31'),
+        permit('humanitarian', '2024-08-01'),
+      ];
+      expect(at('2026-01-29', longer, entered).status).toBe('NOT_MET');
+      expect(at('2026-01-30', longer, entered)).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(
+          '是同一次的，2026-01-30 满 5 年；前一次没有获准的，2027-08-02 才满。',
+        ),
+      });
+      // Over six months away: the permit itself is open, so no dates.
+      const away = at(today, rows, {
+        trips: [{ departed: '2024-04-01', returned: '2024-11-10' }],
+      });
+      expect(away.status).toBe('UNKNOWN');
+      expect(away.explanation).not.toContain('是同一次的');
     });
 
     test('the procedure counts up to the decision', () => {
