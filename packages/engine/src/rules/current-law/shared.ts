@@ -261,6 +261,23 @@ export const MAIN_ONLY_ROUTES: Route[] = [
   'FAMILY_AND_PRIVATE_LIFE',
 ];
 
+/**
+ * `timeline` with the answers that the length of a period turns on, where left
+ * out, as the shortest period has them (contracts §23).
+ */
+export const withShortestPeriods = (
+  timeline: PersonTimeline,
+): PersonTimeline => ({
+  ...timeline,
+  episodes: timeline.episodes.map((e) => ({
+    ...e,
+    // Also where the endorsement is given but not its criteria (GT 11.1–11.2).
+    globalTalentEndorsement: 'PRIZE',
+    familyPermission: e.familyPermission ?? 'PARTNER_FIVE_YEAR',
+    privateLifeRoute: e.privateLifeRoute ?? 'YOUNG_ADULT',
+  })),
+});
+
 /** In Chinese text, a name that starts with a Latin letter takes a space. */
 export const spaced = (name: string) =>
   /^[A-Za-z]/.test(name) ? ` ${name}` : name;

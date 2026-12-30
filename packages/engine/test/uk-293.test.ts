@@ -1047,6 +1047,53 @@ describe('a route without a day does not hide the date of another', () => {
     expect(family('2025-01-01', partnerOf).earliestDate).toBe('2027-12-04');
   });
 
+  test('dependants of a principal whose endorsement or prize was left out', () => {
+    // On Global Talent since 2023-01-01: complete at the shortest.
+    const family = (
+      from: string,
+      kind: typeof partnerOf | typeof childOf,
+      principal: object = {},
+      extra: object = {},
+    ) =>
+      assess(december, {
+        timeline: person([ep('GLOBAL_TALENT', from, '2032-12-31', kind)], {
+          ...(kind === childOf && { dateOfBirth: '2015-01-01' }),
+          ...extra,
+        }),
+        principal: person(
+          [ep('GLOBAL_TALENT', '2023-01-01', '2032-12-31')],
+          principal,
+        ),
+      });
+    const premise = {
+      status: 'UNKNOWN',
+      principalNeeds: [{ id: 'CL-GT-RESIDENCE', status: 'UNKNOWN' }],
+    };
+    // The partner’s own five years, or the day the child is back.
+    const partner = family('2024-01-01', partnerOf);
+    expect(partner.earliestDate).toBe('2028-12-04');
+    expect(partner.rule('CL-GT-DEPENDANT')).toMatchObject(premise);
+    const child = family(
+      '2024-01-01',
+      childOf,
+      {},
+      { absences: [{ from: '2026-12-01', to: '2027-01-10' }] },
+    );
+    expect(child.earliestDate).toBe('2027-01-10');
+    // With them on the day they are 65, where that is what gives theirs.
+    const at65 = family('2024-01-01', childOf, {
+      ...a2,
+      dateOfBirth: '1962-10-03',
+    });
+    expect(at65.earliestDate).toBe('2027-10-03');
+    expect(at65.rule('CL-GT-DEPENDANT')).toMatchObject({
+      ...premise,
+      explanation: expect.stringContaining(
+        '主申请人可于 2027-10-03 申请，届时可一同申请（GT 27.1(a)），前提是主申请人的「Global Talent 连续 3 年或 5 年」得到满足或确认',
+      ),
+    });
+  });
+
   test('a child who is abroad while the parent has something to confirm', () => {
     const law = assess(december, {
       timeline: person(

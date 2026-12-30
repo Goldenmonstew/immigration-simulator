@@ -66,6 +66,7 @@ import {
   protectionPermission,
   usesSkilledWorkerChildBirth,
   selectsSkilledWorkerSettledChild,
+  withShortestPeriods,
 } from './rules/current-law/shared';
 import { principalOpenOn, titlesOf } from './rules/current-law/dependants';
 import { familyFiveYearFiling } from './rules/current-law/family';
@@ -1179,18 +1180,6 @@ const undecidedDay = (c: Candidate) =>
           r.status === 'UNKNOWN' &&
           [...DEPENDANT_RULES, ...PERIOD_RULES].includes(r.id),
       );
-
-/** `timeline` with those answers, where left out, as the shortest period has them. */
-const withShortestPeriods = (timeline: PersonTimeline): PersonTimeline => ({
-  ...timeline,
-  episodes: timeline.episodes.map((e) => ({
-    ...e,
-    // Also where the endorsement is given but not its criteria (GT 11.1–11.2).
-    globalTalentEndorsement: 'PRIZE',
-    familyPermission: e.familyPermission ?? 'PARTNER_FIVE_YEAR',
-    privateLifeRoute: e.privateLifeRoute ?? 'YOUNG_ADULT',
-  })),
-});
 
 // Current-law Skilled Worker rules that apply to filings from the HC 791 date.
 const HC791_RULES = ['CL-SW-FIVE-YEAR', 'CL-SW-ONE-OFF', 'CL-SW-RESIDENCE-10Y'];
