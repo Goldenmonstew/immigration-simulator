@@ -15,6 +15,7 @@ import {
   partnerOf,
   person,
   prize,
+  tenYears,
 } from './uk-people';
 import type { Family } from './uk-people';
 
@@ -777,7 +778,7 @@ describe('the five years of a dependent partner', () => {
     );
     expectHolds(june, talent);
     expect(assess(june, talent).assumptions).toContain(
-      '只计连续的 dependent partner 许可：主申请人在技术工作者、全球人才、创新创始人、宗教人士、国际运动员、高增长企业工作者、Tier 1（企业家、投资者、普通类）路线上时的都合并计入（GT 30.1，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶或伴侣持有的 Appendix FM 许可也计入（SRC-790），但主申请人的记录要显示他当时可以担保：已经定居，或持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。Appendix Relationship with Partner（GT 27.4）未核对。',
+      '只计连续的 dependent partner 许可：主申请人在技术工作者、全球人才、创新创始人、宗教人士、国际运动员、高增长企业工作者、Tier 1（企业家、投资者、普通类）路线上时的都合并计入（GT 30.1，SRC-057），假设都是作为同一主申请人的伴侣。以前持有的 Appendix FM 配偶或伴侣许可也计入（SRC-790），假设就是由这位主申请人担保的，由前任担保的不能算；他的记录还要显示当时可以担保：已经定居，或持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。Appendix Relationship with Partner（GT 27.4）未核对。',
     );
   });
 
@@ -971,6 +972,36 @@ describe('the five years of a dependent partner', () => {
         },
       }).earliestDate,
     ).toBe('2027-07-04');
+  });
+
+  test('on Appendix FM, “Other” does not say whether they could sponsor it', () => {
+    // Limited leave under Appendix EU or ECAA would do (E-LTRP.1.2(d)–(e)).
+    for (const [now, id] of partnerRules) {
+      const family = own(
+        now,
+        ep('FAMILY_PARTNER_OR_PARENT', ...before, tenYears),
+      );
+      family.principal!.episodes.unshift(ep('OTHER', ...before));
+      for (const day of [june, '2029-06-01']) {
+        const { outcome, earliestDate, rule } = assess(day, family);
+        expect([outcome, earliestDate]).toEqual([
+          'LIKELY_NOT_ELIGIBLE',
+          '2032-01-03',
+        ]);
+        expect(rule(id)!.explanation).toContain(
+          '以前的 Appendix FM 许可没有计入：主申请人那时的许可选的是"其他"，看不出能不能担保。如果能，例如持 Appendix EU 的有限许可（SRC-024 E-LTRP.1.2(d)–(e)），日期可能更早。',
+        );
+      }
+      expect(
+        assess(june, { ...family, locale: 'en' }).rule(id)!.explanation,
+      ).toContain(
+        ' Earlier Appendix FM permission is not counted: the main applicant’s permission then was entered as “Other”, which does not show whether they could sponsor it. If they could, for example with limited leave under Appendix EU (SRC-024 E-LTRP.1.2(d)–(e)), the date may be earlier.',
+      );
+      expectHolds(june, family);
+      // Not as a parent, nor where they had another permission.
+      family.timeline.episodes[0].familyPermission = 'PARENT';
+      expect(assess(june, family).rule(id)!.explanation).not.toContain('其他');
+    }
   });
 
   test('of the present route alone where a long trip runs across the switch', () => {

@@ -69,15 +69,16 @@ const canSponsorPartner = (person: PersonTimeline, date: IsoDate) => {
 };
 
 /**
- * Of a partner's earlier time: what is known to count, or also what was left
- * out whether it was as a partner (`countsForPartner`).
+ * Of a partner's earlier time: what is known to count, also what was left out
+ * whether it was as a partner, or all that may count (`countsForPartner`).
  */
-export type PartnerTime = 'KNOWN' | 'UNSAID';
+export type PartnerTime = 'KNOWN' | 'UNSAID' | 'POSSIBLE';
 
 /**
  * Time towards the 5 years of a dependent partner of `principal`, whichever of
  * those routes they were on (SW 42.1, GT 30.1), or on Appendix FM as their
- * spouse (SRC-790), if their record shows that they could sponsor it.
+ * spouse (SRC-790), if their record shows that they could sponsor it. On
+ * “Other” permission they may have, as with leave under Appendix EU.
  */
 export const countsForPartner =
   (principal: PersonTimeline, time: PartnerTime = 'KNOWN') =>
@@ -89,7 +90,9 @@ export const countsForPartner =
         (e.familyPermission
           ? e.familyPermission !== 'PARENT'
           : time !== 'KNOWN') &&
-        canSponsorPartner(principal, e.validFrom);
+        (canSponsorPartner(principal, e.validFrom) ||
+          (time === 'POSSIBLE' &&
+            episodeOn(principal, e.validFrom)?.route === 'OTHER'));
 
 /** A partner's route, and what other earlier time leaves open on it. */
 export interface PartnerRoute<T> {
@@ -152,7 +155,12 @@ export function partnerRoute<T extends { applicationDate?: IsoDate }>(
     };
   return {
     route,
-    note: '',
+    note: sooner('POSSIBLE')
+      ? L(
+          `以前的 Appendix FM 许可没有计入：主申请人那时的许可选的是"其他"，看不出能不能担保。如果能，例如持 Appendix EU 的有限许可（SRC-024 E-LTRP.1.2(d)–(e)），${change}。`,
+          ` Earlier Appendix FM permission is not counted: the main applicant’s permission then was entered as “Other”, which does not show whether they could sponsor it. If they could, for example with limited leave under Appendix EU (SRC-024 E-LTRP.1.2(d)–(e)), ${change}.`,
+        )
+      : '',
   };
 }
 
@@ -199,8 +207,8 @@ export const partnerPeriodAssumption = (
 ) => {
   const names = PARTNER_QUALIFYING_ROUTES.map((r) => nameIn(L, routeNames[r]));
   return L(
-    `只计连续的 dependent partner 许可：主申请人在${names.join('、')}路线上时的都合并计入（${period}，SRC-057），假设都是作为同一主申请人的伴侣。以前作为其配偶或伴侣持有的 Appendix FM 许可也计入（SRC-790），但主申请人的记录要显示他当时可以担保：已经定居，或持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。Appendix Relationship with Partner（${relationship}）未核对。`,
-    `Only continuous dependent partner permission is counted, with the main applicant on any of these routes: ${names.join(', ')} (${period}, SRC-057). All of it is assumed to be as the same main applicant’s partner. Earlier Appendix FM permission as their spouse or partner counts too (SRC-790), if their record shows that they could sponsor it then: settled, or with protection status or permission as a stateless person (SRC-024 E-LTRP.1.2). Appendix Relationship with Partner (${relationship}) is not checked.`,
+    `只计连续的 dependent partner 许可：主申请人在${names.join('、')}路线上时的都合并计入（${period}，SRC-057），假设都是作为同一主申请人的伴侣。以前持有的 Appendix FM 配偶或伴侣许可也计入（SRC-790），假设就是由这位主申请人担保的，由前任担保的不能算；他的记录还要显示当时可以担保：已经定居，或持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。Appendix Relationship with Partner（${relationship}）未核对。`,
+    `Only continuous dependent partner permission is counted, with the main applicant on any of these routes: ${names.join(', ')} (${period}, SRC-057). All of it is assumed to be as the same main applicant’s partner. Earlier Appendix FM permission as a spouse or partner counts too (SRC-790), assuming that this main applicant sponsored it: permission sponsored by a former partner does not count. Their record also has to show that they could sponsor it then: settled, or with protection status or permission as a stateless person (SRC-024 E-LTRP.1.2). Appendix Relationship with Partner (${relationship}) is not checked.`,
   );
 };
 

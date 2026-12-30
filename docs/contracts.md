@@ -1166,7 +1166,8 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 
 - **伴侣的 5 年合并计算**（SRC-004 SW 42.1、SRC-021 GT 30.1）：两条原文都只要求连续 5 年持有作为同一人的 dependent partner 的许可，没有限定路线；SRC-790 写明以前的许可可以在另一条路线上，SRC-057 的合格期表列出计入哪些。`CL-SW-PARTNER-5Y`、`CL-GT-DEPENDANT` 共用 `countsForPartner`。
   - 计入：主申请人在 `SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`SCALE_UP`、`TIER_1` 上时的 dependent partner 许可。表里没有的（学生、BN(O)、UK Ancestry、海外企业代表等）不计。
-  - 也计入：以前作为他的配偶或伴侣持有的 Appendix FM 许可（SRC-790 "5-year permission requirement: partners"：Dependant partner can include time as a spouse on family routes），5 年、10 年路线都算，父母许可不算。要是同一个人：那段许可获批那天，主申请人的记录须显示他能担保，即已经定居，或以主申请人身份持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。他当时持工签、学生签等担保不了，记录里没有那段时间的也不算，不会是他的配偶许可。
+  - 也计入：以前作为他的配偶或伴侣持有的 Appendix FM 许可（SRC-790 "5-year permission requirement: partners"：Dependant partner can include time as a spouse on family routes），5 年、10 年路线都算，父母许可不算。要是同一个人：那段许可获批那天，主申请人的记录须显示他能担保，即已经定居，或以主申请人身份持有保护身份、无国籍许可（SRC-024 E-LTRP.1.2）。他当时持工签、学生签等担保不了，记录里没有那段时间的也不算，不会是他的配偶许可。计入时假设就是由他担保的，由前任担保的不能算；表单没有以前的担保人，写进该条的假设。
+  - 主申请人那时的许可选的是"其他"的，看不出能不能担保：Appendix EU、Appendix ECAA 的有限许可可以（E-LTRP.1.2(d)–(e)），问卷里都只能选"其他"。不计入，日期照已知的给，说明写"如果能，例如持 Appendix EU 的有限许可，日期可能更早"。这一点补填不了，所以算上它今天就够的也这样写。
   - 随行许可假设都是同一主申请人，不拿他的记录核对。以子女身份持有的不计。
   - 以前的许可没写明是不是伴侣许可的（随行许可没填身份，Appendix FM 许可的种类没填或选"不知道"），两条路线都不计入（`partnerRoute`、`withOpenTime`）：写明的许可足以确定日期，没写明的只可能让它更早。
     - 算上它会更早，但在评估日还不够的：日期照写明的给，说明加"以前有一段许可没有写明是不是伴侣许可，没有计入；补填它的种类以后，日期可能更早"。
