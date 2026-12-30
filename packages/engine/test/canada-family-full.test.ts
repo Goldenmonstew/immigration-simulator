@@ -849,6 +849,92 @@ test.each([
     );
   },
 );
+// GPI 3.1 §6.3.4 (SRC-834, p.29): an earlier undertaking takes the Annexe D in
+// force at the examination, whichever year applies to the rest. One adult is
+// 21,246 in 2025 and 21,682 in 2026.
+test.each([
+  [79000, 1, 'NOT_MET'],
+  [79274, 1, 'NOT_MET'],
+  [79275, 1, 'UNKNOWN'],
+  [80454, 1, 'UNKNOWN'],
+  [80455, 1, 'MET'],
+  // Both groups are new, or it is not said how many are.
+  [78838, 2, 'NOT_MET'],
+  [78839, 2, 'UNKNOWN'],
+  [78839, 3, 'UNKNOWN'],
+  [78839, undefined, 'UNKNOWN'],
+] as const)(
+  'an earlier undertaking counts at the examination year’s amounts: CAD %i, %s application(s) → %s',
+  (eligibleCanadianIncome, applications, status) => {
+    const family = { adults: 1, children: 1 };
+    const alone = { adults: 1, children: 0 };
+    const income = (
+      sponsoredGroups: (typeof family)[],
+      locale?: 'zh-CN' | 'en',
+    ) =>
+      undecided(
+        '2025-12-31',
+        '2026-01-01',
+        {
+          eligibleCanadianIncome,
+          eligibleCanadianAssets: 0,
+          applications,
+          sponsoredGroups,
+        },
+        locale,
+      );
+    const { status: result, explanation } = income([family, alone]);
+    expect(result).toBe(status);
+    expect(income([alone, family]).status).toBe(status);
+    expect(explanation).toContain('2026 amounts A: CAD 29642; A+B: CAD 80455.');
+    const mixed =
+      '2025 amounts (with earlier undertakings at those of 2026) A: CAD 29047; A+B: CAD 79275 (the lowest it can be, as the groups do not say which';
+    expect(explanation.includes(mixed)).toBe(applications === 1);
+    expect(
+      income([family, alone], 'zh-CN').explanation.includes(
+        '2025 年的数额（以前的承诺按 2026 年的） A: CAD 29047; A+B: CAD 79275（没有标明哪一组是以前的承诺，按总额最低的算）.',
+      ),
+    ).toBe(applications === 1);
+    expect(explanation.includes('do not say')).toBe(applications === 1);
+    if (applications === 1 && status !== 'MET') {
+      const [en, zh] =
+        status === 'NOT_MET'
+          ? ['short even of the', '连 2025 年的数额（以前的承诺按 2026 年的）']
+          : ['reach the', '够 2025 年的数额（以前的承诺按 2026 年的）'];
+      expect(explanation).toContain(
+        `${en} 2025 amounts (with earlier undertakings at those of 2026)`,
+      );
+      expect(income([family, alone], 'zh-CN').explanation).toContain(zh);
+    }
+    // Two alike: the total does not depend on which one is new.
+    expect(income([alone, alone]).explanation).not.toContain('do not say');
+  },
+);
+test('only an application examined in a later year mixes the amounts', () => {
+  const groups = [
+    { adults: 1, children: 1 },
+    { adults: 1, children: 0 },
+  ];
+  const total = (
+    submissionDate: string,
+    simulationDate: string,
+    changes?: FamilyAnswers['province'],
+  ) =>
+    undecided(submissionDate, simulationDate, {
+      eligibleCanadianAssets: 0,
+      sponsoredGroups: groups,
+      ...changes,
+    }).explanation;
+  const at = (year: number, own: number, all: number) =>
+    `${year} amounts A: CAD ${own}; A+B: CAD ${all}.`;
+  // Decided, and filed at a date still to come.
+  expect(
+    total('2025-12-31', '2026-01-01', { mifiDecision: 'approved' }),
+  ).toContain(at(2025, 29047, 78839));
+  expect(total('2027-01-01', '2026-12-31')).toContain(at(2027, 30576, 82990));
+  // The amounts of 2028 are not published: the total is at least this.
+  expect(total('2027-12-31', '2028-01-01')).toContain(at(2027, 30576, 82990));
+});
 // Every amount of the 2025 edition's Annexe D, by adults and children.
 test('the 2025 amounts for people sponsored follow the published grid', () => {
   const rows = [
