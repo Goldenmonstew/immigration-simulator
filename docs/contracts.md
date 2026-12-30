@@ -807,6 +807,8 @@ export const currentLaw2027_01 = {
 
 给 6.3（web 差距摘要）：有 `decidedBy` 时只列其中的 `FAIL` / `UNKNOWN` 规则，其他候选的失败不再出现在"还差什么"里；没有时保持现状，即按整个 `rules[]` 列。"为什么"列表仍显示完整的 `rules[]`。
 
+"还差什么"的顺序（任务 296，12 国相同，`gapRules`）：先列不满足的，再列待确认的，各自保持 `rules[]` / `checks[]` 里的顺序，因为页面先只显示前几条。英国没有 `decidedBy` 的，还没有定下走哪条路径，这时只代表某一条路径的规则（例如 `ES-BRITISH-CONNECTION`、`ES-TRANSITIONAL-*`、`CL-LR-RESIDENCE-10Y`）不满足，只说明那条走不通，不是还差的条件，排在最后。
+
 ### 16.2 dependant 判断主申请人走哪条路线
 
 §9、§15.3 的"主申请人时点"原来在"主申请人现行法律栏的 `pathwayYears` 等于本路线年限"时成立。SETF 10 年与 Long Residence 10 年无法用年限区分（5.4 报告 §4）。现改为读主申请人该栏的 `decidedBy`。`principal.result` 已经带着这个字段，所以不另在 `RuleContext.principal` 里传候选。

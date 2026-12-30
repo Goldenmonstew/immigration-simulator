@@ -1,14 +1,33 @@
-import type { CountryPathway } from '@uk-immigration/engine';
+import type { CountryCheck, CountryPathway } from '@uk-immigration/engine';
 
-// A future date does not mean only waiting: requirements still to be
-// confirmed on the pathway stay listed (task 31 A6#6).
-export function gapRules(assessment: CountryPathway) {
-  return assessment.checks.filter(
-    (rule) =>
-      (!assessment.decidedBy || assessment.decidedBy.includes(rule.id)) &&
-      (!rule.kind || rule.kind === 'requirement' || rule.kind === 'time') &&
-      (rule.status === 'NOT_MET' || rule.status === 'UNKNOWN'),
-  );
+// The UK rules that each stand for one pathway, of which one is enough.
+const earnedSettlementPathway =
+  /^ES-(EARNINGS-(3Y|5Y)|BRITISH-CONNECTION|PUBLIC-SERVICE|TRANSITIONAL-|HIGHEST-TALENT|PROTECTION-PATHWAY|DEPENDANT)/;
+const currentLawRoute = /^CL-.*(RESIDENCE|PARTNER-5Y|-CHILD|DEPENDANT)/;
+
+/**
+ * What is missing, in the order shown: the requirements known not to be met,
+ * then those still to be confirmed, as the page opens on the first few. While
+ * no pathway is decided, the ones that are not open come last: they are not
+ * needed. A future date does not mean only waiting: requirements still to be
+ * confirmed on the pathway stay listed (task 31 A6#6).
+ */
+export function gapRules({ checks, decidedBy }: CountryPathway) {
+  const place = ({ id, status }: CountryCheck) =>
+    status === 'UNKNOWN'
+      ? 1
+      : !decidedBy &&
+          (earnedSettlementPathway.test(id) || currentLawRoute.test(id))
+        ? 2
+        : 0;
+  return checks
+    .filter(
+      (rule) =>
+        (!decidedBy || decidedBy.includes(rule.id)) &&
+        (!rule.kind || rule.kind === 'requirement' || rule.kind === 'time') &&
+        (rule.status === 'NOT_MET' || rule.status === 'UNKNOWN'),
+    )
+    .sort((a, b) => place(a) - place(b));
 }
 
 const isLanguage = ({ id }: { id: string }) =>
@@ -46,15 +65,9 @@ export function basisRule(assessment: CountryPathway) {
     assessment.decidedBy?.includes(rule.id),
   );
   return (
-    decided.find((rule) =>
-      /^ES-(EARNINGS-(3Y|5Y)|BRITISH-CONNECTION|PUBLIC-SERVICE|TRANSITIONAL-|HIGHEST-TALENT|PROTECTION-PATHWAY|DEPENDANT)/.test(
-        rule.id,
-      ),
-    ) ??
+    decided.find((rule) => earnedSettlementPathway.test(rule.id)) ??
     decided.find((rule) => rule.id === 'ES-EARNINGS-10Y') ??
-    decided.find((rule) =>
-      /^CL-.*(RESIDENCE|PARTNER-5Y|-CHILD|DEPENDANT)/.test(rule.id),
-    ) ??
+    decided.find((rule) => currentLawRoute.test(rule.id)) ??
     decided.find((rule) => rule.id === 'ES-RESIDENCE')
   );
 }
