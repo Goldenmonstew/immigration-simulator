@@ -3745,3 +3745,4 @@
 | 4762 | 英国现行栏：伴侣、子女比主申请人晚换签的，按主申请人那时的路线推算，不用等本人换。规则只要求持有作为其伴侣或子女的许可，没有限定路线（SW 39.2(a)、GT 27.2(a)、SETF 10.3、第 298 段）。例如主申请人已换成 Global Talent、伴侣还持技术工作者随行许可的，日期由长居的 2033-08-04 提前到 2028-08-04 | `packages/engine/src/{aggregate,evaluate,types}.ts`、`packages/engine/src/rules/current-law/{shared,scope,family,long-residence}.ts`、`packages/engine/test/{uk-296,uk-293-review,current-law,current-law-dependants}.test.ts`、`docs/contracts.md` |
 | 4736 | 两条网页测试随英国现行栏的新结论更新：持访问签证的现在是"不符合"，原来是"信息不足"；主日期靠长居时，长居那条会多写这条路线要取消，所以不再拿它比较家庭财务的答案有没有影响别的检查项 | `apps/web/test/{questionnaire,share}.test.ts` |
 | 4737 | 契约补两条已知限制：换走又换回来、中途满 65 岁的，日期偏晚；长途离境期间换了许可又到期的长居，日期可能偏早 | `docs/contracts.md` |
+| 4818 | 英国现行栏：主申请人已按 5 年伴侣路线定居的，已满 18 岁、又没有 Appendix FM 子女许可的子女不能随他定居（第 298 段 (ii)(b)），改回长居的日期；4762 只在主申请人还没有定居时查了年龄。说明同时写明 18 岁前后的不同要求 | `packages/engine/src/rules/current-law/{family,shared}.ts`、`packages/engine/test/uk-296.test.ts`、`docs/contracts.md` |

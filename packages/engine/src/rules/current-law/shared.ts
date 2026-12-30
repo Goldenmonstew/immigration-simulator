@@ -178,21 +178,33 @@ export function byPrincipalsRoute(ctx: RuleContext) {
   const [own, theirs] = [held.heldAs.route, held.route].map((route) =>
     nameIn(L, routeNames[route]),
   );
+  const fiveYear = onFiveYearFamilyChild(ctx);
   const source =
     held.route === 'SKILLED_WORKER'
       ? { srcId: 'SRC-004', locator: 'SW 39.2(a)' }
       : held.route === 'GLOBAL_TALENT'
         ? { srcId: 'SRC-021', locator: 'GT 27.2(a)' }
-        : onFiveYearFamilyChild(ctx)
-          ? { srcId: 'SRC-029', locator: 'para 298(ii)(a)' }
+        : fiveYear
+          ? { srcId: 'SRC-029', locator: 'para 298(ii)' }
           : { srcId: 'SRC-022', locator: 'SETF 10.3' };
   const partner = held.dependantOf === 'PARTNER';
+  const adultAge = cl.values.settlementMinorAge.value;
   const settled = settledBy(ctx.principal.timeline, ctx.simulationDate);
   return {
-    text: L(
-      `登记的是${spaced(own)}随行许可，主申请人${settled ? '定居时' : ''}持${spaced(theirs)}许可：随主申请人定居只要求最近一次获批的是作为其${partner ? '伴侣' : '子女'}的许可，没有限定路线（${source.locator}），所以不用先换到主申请人的路线。`,
-      `The permission recorded as a dependant is on ${own}, while the principal applicant ${settled ? 'held' : 'holds'} ${theirs} permission${settled ? ' when they settled' : ''}: settling with them takes permission last granted as their ${partner ? 'partner' : 'child'}, without naming a route (${source.locator}), so there is no need to switch to theirs first.`,
-    ),
+    text:
+      L(
+        `登记的是${spaced(own)}随行许可，主申请人${settled ? '定居时' : ''}持${spaced(theirs)}许可：随主申请人定居`,
+        `The permission recorded as a dependant is on ${own}, while the principal applicant ${settled ? 'held' : 'holds'} ${theirs} permission${settled ? ' when they settled' : ''}: settling with them takes `,
+      ) +
+      (fiveYear
+        ? L(
+            `，未满 ${adultAge} 岁的只要求有过限期许可，没有限定路线（para 298(ii)(a)），不用先换到主申请人的路线；已满 ${adultAge} 岁的要持有 Appendix FM 的子女许可（para 298(ii)(b)）。`,
+            `limited leave on whichever route for a child under ${adultAge} (para 298(ii)(a)), so there is no need to switch to theirs first, and Appendix FM permission as a child from ${adultAge} on (para 298(ii)(b)).`,
+          )
+        : L(
+            `只要求最近一次获批的是作为其${partner ? '伴侣' : '子女'}的许可，没有限定路线（${source.locator}），所以不用先换到主申请人的路线。`,
+            `permission last granted as their ${partner ? 'partner' : 'child'}, without naming a route (${source.locator}), so there is no need to switch to theirs first.`,
+          )),
     sources: [
       source,
       ...(partner
