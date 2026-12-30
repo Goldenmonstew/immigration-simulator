@@ -2479,6 +2479,34 @@ test('routes the amendment leaves alone are the same in both columns', () => {
   }
 });
 
+test('renewing a Student Pass in the comparison gives RP-T no date', () => {
+  const draft: MalaysiaDraft = {
+    ...my.createDraft(),
+    simulationDate: '2026-11-24',
+    targets: ['pass-rpt'],
+    passes: [
+      { kind: 'employment', from: '2024-01-01', to: '2026-12-31' },
+      { kind: 'student', from: '2027-01-01', to: '2027-12-31' },
+    ],
+  };
+  const comparison = my.whatif.apply(
+    draft,
+    { ...my.whatif.initial(draft), simulationDate: '2028-01-01' },
+    [{ to: '2027-12-31', until: '2029-12-31' }],
+  );
+  expect(comparison.passes?.at(-1)).toMatchObject({
+    kind: 'student',
+    from: '2028-01-01',
+    to: '2029-01-01',
+  });
+  const rpt = pathway(comparison, 'pass-rpt', 'en');
+  expect(rpt.timeStatus).toBe('NOT_MET');
+  expect(rpt.timeEarliestDate).toBeUndefined();
+  expect(check(rpt, 'my.pass.ep-validity').explanation).toContain(
+    'Student Pass',
+  );
+});
+
 test('the comparison recalculates both columns', () => {
   const { whatif } = my;
   const base = youngDraft(['cit-naturalisation']);

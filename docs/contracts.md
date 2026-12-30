@@ -168,6 +168,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 - 规则 = 强制要求（`ES-CRIMINALITY`、`ES-DEBT`、`ES-ENGLISH-B2`、`ES-KOL`、`ES-ROUTE-GROUP`、`ES-RESIDENCE`）+ `ES-EARNINGS-10Y`（最低收入）+ `ES-DEPENDANT-PATHWAY`。按身份的豁免写在各规则里（见下表），豁免时规则 `PASS` 并引 p29 / p30。dependant 的 `rules` 另外只列 `ES-PUBLIC-FUNDS` 与 `ES-BREACH`（成年 dependant 本人 `FAIL` 时按 PD-062 保留待定。本人潜在弱势豁免或只有已录入的主申请人使用福利时，随行路径也保留 PD-013 或 PD-014）；3 / 5 年收入、British connection、公共服务与过渡安排规则不对 dependant 运行。
 - 年限 = 主申请人该栏的 `pathwayYears`；`routeGroup` = 主申请人的。
 - `earliestDate` = max(主申请人的定居时点, dependant 自己的 dependant 居留起点 + 年限)。同时到达 → 与主申请人同日。伴侣自己的起点取当前连续 partner dependant 合格许可段，排除此前的主申请人许可及其他 dependant 身份，居留缺席仍按现有规则检查（p29、p31 Individual B；PD-057）。子女随主申请人的时点。
+- 伴侣或子女的预计申请日晚于主申请人的定居时点时，`ES-DEPENDANT-PATHWAY` 的假设写明用来推算的主申请人申请日和路径年限。主申请人现在即可申请时取评估日。如果到家属的预计申请日主申请人仍未定居，要用那时的收入重评，合格期可能变长。主申请人先定居后，随行家属的条件还没有公布（SRC-001 p29、p31 Individual B，PD-063）。同日申请时仍说明采用同一申请日的评估结果。
 - 主申请人该栏：`LIKELY_ELIGIBLE` 或带日期的 `LIKELY_NOT_ELIGIBLE` → 按上面取年限与时点；`POTENTIALLY_ELIGIBLE` → 同样取年限，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN` 并带上主申请人的 `pendingDetails`（dependant 也是 `POTENTIALLY_ELIGIBLE`）；强制要求不满足、没有日期的 `LIKELY_NOT_ELIGIBLE` → `FAIL`；`INSUFFICIENT_INFORMATION`、`REQUIRES_REGULATED_REVIEW` → `UNKNOWN`（不带 PD）。
 - 居留不够时（主申请人尚未满期，或伴侣后到）由 `ES-DEPENDANT-PATHWAY` 显示为 `FAIL` 并写明可申请日期（主申请人用 `ES-RESIDENCE`）。该规则本身为 `UNKNOWN`（如 PD-062、PD-651）时保持 `UNKNOWN` 并保留其待定项，只追加"截至申请日尚未满期"的说明（review205-2）；现行法律栏投影时的 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD` 同样处理。
 - 规则通过 `RuleContext.principal`（`{ timeline, result }`，`evaluate` 先算好）读取主申请人的时间线与结果；只在请求带 `principal`，且当前 episode 为 `DEPENDANT` 或登记了以后的随行许可时设置（§23“以后登记的随行许可”）。
@@ -336,6 +337,7 @@ M = 强制要求；P = `ES-PROTECTION-PATHWAY`；+10 = 成年后非法入境且�
 
 - Article 31 声称时 P 为 `UNKNOWN`，候选年限按基础年限（不加 10）：未满期 → `LIKELY_NOT_ELIGIBLE` 投影到基础年限的日期；满期 → `POTENTIALLY_ELIGIBLE`。加 10 年的读法写在 P 的解释里。
 - PWS 只有在 `ES-BREACH` 或 `ES-PUBLIC-FUNDS` 确认为 `FAIL` 时才加入较长候选。若仅贡献不达标，资格和起点尚待澄清（PD-083，SRC-001 p38、p47 Table 2；SRC-038 Answer ¶2），在贡献规则解释中显示。较长候选在它给出的申请日再核对一次（含非法入境加 10 年的，以及因别的条件晚于满期日的）：那天 `ES-PUBLIC-FUNDS`、`ES-BREACH` 都不再是 `FAIL`，而 `ES-PROTECTION-CONTRIBUTION` 是 `FAIL` 的，不给这个日期，原因写在贡献规则解释的开头（SRC-001 p39；任务 297）。持续贡献等其他条件允许在 public funds 退出回看期后重评较短路径的，较长路径只给 `pathwayCompletionDate`，英语或 Life in the UK 今天未达标时也按 §19 处理。
+- 20 年兜底路径给出 `earliestDate` 或 `pathwayCompletionDate` 时，若在该日 `ES-PROTECTION-CONTRIBUTION` 因收入漏填为 `UNKNOWN`，`assumptions` 列出漏填的税年，并提示如果补填后到那天只剩持续贡献不达标，所示日期不成立（PD-083）。
 - 判定按 §7 的 1–3 条，`routeGroup` 输出 `PROTECTION`。
 
 ### 11.5 短路（替换 §7 中关于 `PROTECTION` 与非法入境的部分）
@@ -894,6 +896,8 @@ para 298 要点（SRC-029）：
 - 按申请日年龄判断，推算以后日期的按预计申请那天的年龄写（任务 296）；如果到预计日期已满 18 岁，届时须满足 298(vii)。
 - 主申请人已定居时的读法见 16.2。
 
+现行法律栏另对评估日已满 18 岁、曾持有 Appendix FM 子女许可且当前持 `MAIN` 许可的人，在 `assumptions` 中提示第 298 段可能适用。仍靠父母供养、未独立生活，且父母一方已在英国定居或按 5 年伴侣路线同时获批定居的，须再核对第 298 段的条件（SRC-029 para 298(i)(a)–(d)、298(ii)(b)、298(iii)–(vii)；SRC-024 D-LTRC.1.1、E-ILRP.1.3）。这条提示不参与评估。
+
 不建模（写进假设，不设 PD）：298(ii)(c)–(f)（难民子女、298A、Adoption 的既往许可）与 para 297（入境）不适用于本路径。10 年路线的主申请人改按 Long Residence 等其他路线定居时，依 D-LTRC.1.1 其子女同样适用 para 298；本任务不改这部分，仍按 16.2 输出 `UNKNOWN`（写进 6.2 报告 §4）。
 
 PD-074 在 `docs/pending-details.md` 中标"已关闭（SRC-029，任务 6.2）"，不删行；"对引擎的影响"改写为现在的建模方式。不新增 PD。
@@ -1092,7 +1096,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   - SW 11.1(a)／SW 11.2(a) 的"最近一次许可"是最近一次许可之前、开始日最晚的那段许可，不要求连续（问题 3）。
   - 改革栏 care worker 过渡安排在年薪低于门槛时先判 FAIL，不因较早许可缺 SOC 待定（问题 4）。
   - Table 3／3a 混合合格期只因缺 SOC 待定时仍算可能成立，保留 PD-654 候选（风险）。
-  - 按 HC 791 获批时，rows B、D 的说明写 SW 11.1／11.2 的实际依据（`hc791ListBasis`，建议）。
+  - 按 HC 791 获批、且按清单采用 rows B、D 时，说明写明依据（SRC-814 APP SW9）：care worker 岗位用 SW 11.2，须看上一段 Skilled Worker 许可的用 SW 11.1（`hc791ListBasis`）。
 - 审核修正（Codex review221-4）：
   - 答项过滤（结果页、`#s`、`#draft`）在答项日期正是模拟日问卷所问的递交日时，按模拟日的题组保留答项；属于其他日期的仍按该日期判断（问题）。
   - 模拟日改为已作答的后续递交日时，该日的后续答项与首个递交日的"是否被拒"答项一并保留（风险 1）。

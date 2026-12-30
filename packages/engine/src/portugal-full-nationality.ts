@@ -132,10 +132,13 @@ function portugueseProof(proof: PtNationalityEvidence['language']): Verdict {
   }
 }
 
-/** Under the old law, a sentence short of the bar that suspends the procedure. */
-const suspendsOldProcedure = (years = 0) =>
-  years > p.oldSuspensionPrisonYears.value &&
-  years < p.oldNationalityPrisonYears.value;
+/** Under the old law, sentences that suspend the procedure short of the bar. */
+const suspendsOldProcedure = ({
+  years = 0,
+  totalYears = 0,
+}: PtNationalityCrime) =>
+  years < p.oldNationalityPrisonYears.value &&
+  Math.max(years, totalYears) > p.oldSuspensionPrisonYears.value;
 
 function nationalityCrime(
   crime: PtNationalityCrime | undefined,
@@ -153,8 +156,8 @@ function nationalityCrime(
   )
     return true;
   if (old) {
-    // The date of the final judgment is not asked, nor so when it ends (PD-703).
-    if (suspendsOldProcedure(crime.years)) return undefined;
+    // The questionnaire does not ask when the suspension ends (PD-703).
+    if (suspendsOldProcedure(crime)) return undefined;
     if (
       crime.years !== undefined &&
       crime.years < p.oldNationalityPrisonYears.value
@@ -205,15 +208,16 @@ function oldSuspension(
   crime: PtNationalityCrime | undefined,
 ) {
   const applies =
+    crime !== undefined &&
     nationalityCrime(crime, true) === undefined &&
-    suspendsOldProcedure(crime?.years);
+    suspendsOldProcedure(crime);
   return {
     sources: p.oldSuspensionYears.sources,
     pending: applies ? ['PD-382', 'PD-703'] : ['PD-382'],
     text: applies
       ? L(
-          `刑期单独或合计超过 ${p.oldSuspensionPrisonYears.value} 年的，程序中止到判决确定后 ${p.oldSuspensionYears.value} 年（第 13(1) 条）。问卷没有问判决确定的日期，请核对中止是否已经结束。`,
-          `With prison sentences of more than ${p.oldSuspensionPrisonYears.value} year, alone or together, the procedure is suspended until ${p.oldSuspensionYears.value} years after the judgment became final (article 13(1)). The questionnaire does not ask for that date, so check whether the suspension has ended.`,
+          `按旧国籍法，监禁刑期单次或合计超过 ${p.oldSuspensionPrisonYears.value} 年的，申请程序中止到判决确定后 ${p.oldSuspensionYears.value} 年（第 13(1) 条）。请按判决确定的日期核对中止是否已经结束。`,
+          `With prison sentences of more than ${p.oldSuspensionPrisonYears.value} year, alone or together, the procedure under the earlier nationality law is suspended until ${p.oldSuspensionYears.value} years after the judgment became final (article 13(1)). Check the date of the final judgment to see whether the suspension has ended.`,
         )
       : '',
   };
@@ -832,13 +836,13 @@ export function naturalisation(
           'Final convictions under the earlier law',
           [...p.oldNationalityPrisonYears.sources, ...suspension.sources],
           suspension.pending,
-          e?.crime?.years === undefined
-            ? undefined
-            : suspension.text ||
-                L(
-                  `旧制门槛为符合条文的监禁刑至少 ${p.oldNationalityPrisonYears.value} 年。`,
-                  `The earlier threshold is a qualifying prison sentence of at least ${p.oldNationalityPrisonYears.value} years.`,
-                ),
+          suspension.text ||
+            (e?.crime?.years !== undefined
+              ? L(
+                  `旧制门槛为符合条文的单次监禁刑至少 ${p.oldNationalityPrisonYears.value} 年。`,
+                  `The earlier threshold is a single qualifying prison sentence of at least ${p.oldNationalityPrisonYears.value} years.`,
+                )
+              : undefined),
         ),
         check(
           'A15',

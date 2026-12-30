@@ -232,32 +232,32 @@ test('the permit list says when a golden visa counts only to its date (task 273)
     ).toContain(text);
 });
 
-test('the sentence question says which figure several sentences take (task 273)', () => {
+test('the longest sentence and total have separate hints (task 299)', () => {
   const draft = {
     ...partnerDraft(['partner']),
     step: 2,
     nationality: { crime: { record: 'conviction' as const } },
+    partner: { pendingApplication: '2026-05-18' },
   };
-  for (const [locale, text] of [
-    [
-      'zh-CN',
-      '多次判刑的填最长的一次。旧国籍法（2026-05-19 前递交、施行时仍在审的申请）按单独或合计的刑期决定是否中止程序（art. 13(1)）：每次都不超过 1 年的，请填合计。',
-    ],
+  for (const [locale, longest, total] of [
+    ['zh-CN', '请填写最长的一次刑期。', '如果只有一次判刑，请将合计刑期留空。'],
     [
       'en',
-      'With several sentences, enter the longest. Under the earlier nationality law (applications made before 2026-05-19 and still pending then), sentences count alone or together towards suspending the procedure (article 13(1)): if none is over 1 year, enter the total.',
+      'Enter your longest single prison sentence.',
+      'Leave the total blank if you received only one sentence.',
     ],
-  ] as const)
-    expect(
-      render(
-        PortugalSimulatePage().props.children({
-          draft,
-          errors: {},
-          update: () => {},
-        }),
-        locale,
-      ),
-    ).toContain(text);
+  ] as const) {
+    const screen = render(
+      PortugalSimulatePage().props.children({
+        draft,
+        errors: {},
+        update: () => {},
+      }),
+      locale,
+    );
+    expect(screen).toContain(longest);
+    expect(screen).toContain(total);
+  }
 });
 
 test('steps follow the chosen routes', () => {
@@ -1455,6 +1455,13 @@ const branches: PtFullRequest[] = [
       filedBeforeFamilyRule: false,
     },
     renewal: { receiptIssuedOn: '2025-08-01', purpose: 'family-reunification' },
+  },
+  {
+    simulationDate: '2026-01-10',
+    route: 'other',
+    permits: [{ kind: 'temporary', from: '2023-07-01', to: '2025-06-30' }],
+    trips: [],
+    renewal: { receiptIssuedOn: '2025-10-23', purpose: 'family-reunification' },
   },
   {
     simulationDate: '2026-11-23',

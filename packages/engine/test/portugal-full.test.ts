@@ -1448,8 +1448,14 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
       imprisonment: true,
       punishableInPortugal: true,
     };
-    const assessed = (id: 'naturalisation' | 'partner', years: number) => {
-      const answers = { nationality: { crime: { ...crime, years } } };
+    const assessed = (
+      id: 'naturalisation' | 'partner',
+      years: number | undefined,
+      totalYears?: number,
+    ) => {
+      const answers = {
+        nationality: { crime: { ...crime, years, totalYears } },
+      };
       return id === 'partner'
         ? condition(G, 'G03-CRIME', {
             ...answers,
@@ -1476,7 +1482,20 @@ describe('A · ordinary, stateless and pending naturalisation', () => {
       expect(short.status).toBe('MET');
       expect(short.explanation).not.toContain('suspended until');
       expect(assessed(id, 3).status).toBe('NOT_MET');
+      for (const years of [0.8, undefined])
+        expect(assessed(id, years, 3.2)).toMatchObject({
+          status: 'UNKNOWN',
+          pendingDetails: ['PD-382', 'PD-703'],
+          explanation: expect.stringContaining('suspended until 5 years'),
+        });
+      expect(assessed(id, 0.8, 1).status).toBe('MET');
+      expect(assessed(id, 3, 3.2).status).toBe('NOT_MET');
     }
+    const repeated = {
+      nationality: { crime: { ...crime, years: 0.8, totalYears: 3.2 } },
+    };
+    statuses(A, repeated, { A07: 'MET' });
+    statuses(G, { ...repeated, partner }, { 'G03-CRIME': 'MET' });
     // No longer all met.
     expect(
       pathway(A, {
@@ -2877,8 +2896,13 @@ describe('a lapsed card whose renewal is still being decided', () => {
     for (const [ended, issued, next] of [
       ['2026-06-01', '2026-05-10', card('2029-12-10', '2026-12-10')],
       ['2025-01-01', '2024-12-01', card('2026-06-01', '2025-03-01')],
-    ] as const)
+    ] as const) {
       same(receipt(issued), { ...lapsed, permits: [...card(ended), ...next] });
+      same(
+        { renewal: { filedOn: issued } },
+        { ...lapsed, permits: [...card(ended), ...next] },
+      );
+    }
     // Before the card ends, the receipt does not matter.
     same(receipt('2026-12-01'), { ...lapsed, permits: card('2026-12-18') });
   });
@@ -3148,6 +3172,120 @@ test.each([
 );
 
 describe('E · ordinary temporary renewal', () => {
+  test('a filing date for a replaced card does not renew the current card (task 299)', () => {
+    const first = {
+      kind: 'temporary' as const,
+      from: '2024-03-01',
+      to: '2026-02-28',
+    };
+    const second = {
+      kind: 'temporary' as const,
+      from: '2026-03-01',
+      to: '2027-02-28',
+    };
+    const request = {
+      simulationDate: '2027-02-15',
+      permits: [first, second],
+      renewal: { ...renewal, filedOn: '2026-01-05' },
+    };
+    expect(condition(E, 'E01', request)).toMatchObject({
+      status: 'UNKNOWN',
+      explanation: expect.stringMatching(
+        /^The filing date you entered, 2026-01-05, is for renewing your previous card, so enter the filing date for your current card\./,
+      ),
+    });
+    expect(
+      condition(E, 'E01', { ...request, locale: 'zh-CN' }).explanation,
+    ).toMatch(
+      /^所填的递交日 2026-01-05 是上一张卡的续期递交日，请填写当前这张卡的续期递交日。/,
+    );
+    expect(condition(E, 'E01', { ...request, permits: [first] }).status).toBe(
+      'MET',
+    );
+    expect(
+      condition(E, 'E01', {
+        ...request,
+        simulationDate: '2026-12-01',
+        renewal: { ...request.renewal, filedOn: '2027-01-05' },
+      }).status,
+    ).toBe('MET');
+    for (const key of ['receiptIssuedOn', 'paymentProofIssuedOn'] as const)
+      expect(
+        condition(E, 'E01', {
+          ...request,
+          renewal: { ...request.renewal, [key]: '2027-01-05' },
+        }).status,
+      ).toBe('MET');
+    expect(
+      condition(E, 'E01', {
+        ...request,
+        renewal: { ...request.renewal, lateSubmissionAccepted: true },
+      }).status,
+    ).toBe('UNKNOWN');
+    expect(
+      condition(D, 'D07-WINDOW', {
+        ...request,
+        permits: [first, second].map((card) => ({
+          ...card,
+          kind: 'golden-visa',
+        })),
+      }).status,
+    ).toBe('UNKNOWN');
+  });
+
+  test('a filing for a replaced family card does not set the rules for its current renewal', () => {
+    const request = {
+      simulationDate: '2026-10-01',
+      permits: [
+        { kind: 'temporary' as const, from: '2024-10-01', to: '2025-10-31' },
+        { kind: 'temporary' as const, from: '2025-11-01', to: '2026-10-31' },
+      ],
+      renewal: {
+        ...renewal,
+        purpose: 'family-reunification' as const,
+        filedOn: '2025-10-01',
+      },
+    };
+    expect(condition(E, 'E06-FAMILY', request)?.status).toBe('UNKNOWN');
+  });
+
+  test.each(['receiptIssuedOn', 'paymentProofIssuedOn'] as const)(
+    'ordinary family renewal uses a current card’s %s to choose the art. 101 version',
+    (proof) => {
+      // Lei 61/2025 arts. 8–9 (SRC-689 p9).
+      const before = '2025-10-22';
+      const from = '2025-10-23';
+      const card = {
+        kind: 'temporary' as const,
+        from: '2024-12-15',
+        to: '2025-12-15',
+      };
+      for (const simulationDate of ['2025-11-01', '2026-12-30']) {
+        const request = {
+          simulationDate,
+          permits: [card],
+          renewal: { ...renewal, purpose: 'family-reunification' as const },
+        };
+        for (const day of [before, from]) {
+          const filed = {
+            ...request,
+            renewal: { ...request.renewal, [proof]: day },
+          };
+          expect(condition(E, 'E01', filed).status).toBe('MET');
+          expect(condition(E, 'E06-FAMILY', filed)?.status).toBe(
+            day === before ? undefined : 'UNKNOWN',
+          );
+        }
+        const previous = {
+          ...request,
+          permits: [card, { ...card, from }],
+          renewal: { ...request.renewal, [proof]: before },
+        };
+        expect(condition(E, 'E06-FAMILY', previous)?.status).toBe('UNKNOWN');
+      }
+    },
+  );
+
   const resources = {
     ...residence,
     means: { officialAssessment: 'clear' as const },

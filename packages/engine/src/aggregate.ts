@@ -77,7 +77,10 @@ import {
   restsOn,
   titlesOf,
 } from './rules/current-law/dependants';
-import { familyFiveYearFiling } from './rules/current-law/family';
+import {
+  familyFiveYearFiling,
+  formerFamilyChildAssumption,
+} from './rules/current-law/family';
 import { adultChildResidence } from './rules/current-law/hong-kong-bno';
 import {
   pendingOnJointDay,
@@ -106,10 +109,14 @@ import {
   isShortFirstYear,
   publicFundsClearDate,
 } from './rules/es-contribution';
-import { esDependantSettlement } from './rules/es-dependant';
+import {
+  esDependantSettlement,
+  principalAssumption,
+} from './rules/es-dependant';
 import {
   illegalEntryExtraYears,
   protectionBaseYears,
+  protectionWorkEarnings,
 } from './rules/es-protection';
 import {
   esProtectionRouteOn,
@@ -872,6 +879,28 @@ function assessDependant(
   );
   const routeGroupPassed =
     rules.find((r) => r.id === 'ES-ROUTE-GROUP')?.status === 'PASS';
+  const principalDate =
+    settlement.familyEligible > ctx.simulationDate
+      ? settlement.familyEligible
+      : ctx.simulationDate;
+  const explained =
+    decision.earliestDate && decision.earliestDate > principalDate
+      ? shown.map((rule) =>
+          rule.id === 'ES-DEPENDANT-PATHWAY'
+            ? {
+                ...rule,
+                assumptions: rule.assumptions?.map((note) =>
+                  note === principalAssumption(L)
+                    ? principalAssumption(L, {
+                        date: principalDate,
+                        years: settlement.years,
+                      })
+                    : note,
+                ),
+              }
+            : rule,
+        )
+      : shown;
   // The dependant's pathway follows the principal's (SRC-001 p18, p29–p31):
   // a conditional principal date makes the dependant's date conditional too.
   const conditional =
@@ -898,7 +927,7 @@ function assessDependant(
   return {
     ...toAssessment(
       conditional ? rest : { ...rest, earliestDate, projectedFrom },
-      shown,
+      explained,
       assumptions,
       L,
     ),
@@ -1116,24 +1145,22 @@ function finishEarnedSettlement(
   const pws =
     esProtectionRouteOn(ctx.timeline, ctx.simulationDate) ===
     'PROTECTION_WORK_AND_STUDY';
-  const [unbarred] = (pws ? (earned ?? []) : []).filter((path) => {
-    if (!path.fallback) return false;
-    const [funds, breach, contribution] = [
-      'ES-PUBLIC-FUNDS',
-      'ES-BREACH',
-      'ES-PROTECTION-CONTRIBUTION',
-    ].map((id) =>
-      runRule(
-        ruleList.find(({ meta }) => meta.id === id)!,
-        onLater(ctx, path.applicationDate!),
-      ),
-    );
-    return (
-      funds.status !== 'FAIL' &&
-      breach.status !== 'FAIL' &&
-      contribution.status === 'FAIL'
-    );
-  });
+  const longer = pws ? earned?.find((path) => path.fallback) : undefined;
+  const onLonger = longer && onLater(ctx, longer.applicationDate!);
+  const [funds, breach, contribution] = onLonger
+    ? ['ES-PUBLIC-FUNDS', 'ES-BREACH', 'ES-PROTECTION-CONTRIBUTION'].map((id) =>
+        runRule(
+          ruleList.find(({ meta }) => meta.id === id)!,
+          onLonger,
+        ),
+      )
+    : [];
+  const unbarred =
+    funds?.status !== 'FAIL' &&
+    breach?.status !== 'FAIL' &&
+    contribution?.status === 'FAIL'
+      ? longer
+      : undefined;
   const paths = earned?.filter((path) => path !== unbarred);
   // Of the pathways of the same length, first one with nothing left open.
   const toConfirm = (c: Candidate) => Number(statusOf(c) !== 'PASS');
@@ -1181,6 +1208,25 @@ function finishEarnedSettlement(
       ? completion
       : undefined;
   const { earliestDate, projectedFrom, ...rest } = decision;
+  const reportedDate = conditionalCompletion ?? earliestDate;
+  if (
+    onLonger &&
+    selected === longer &&
+    decision.pathwayYears === es.values.pathwayYears20.value &&
+    reportedDate &&
+    contribution?.status === 'UNKNOWN' &&
+    !contribution.pendingDetails &&
+    episodeOn(onLonger.timeline, onLonger.simulationDate)?.sustainedActivity ===
+      'WORK'
+  ) {
+    const { missing } = protectionWorkEarnings(onLonger);
+    assumptions.push(
+      L(
+        `税年 ${missing.join('、')} 的收入尚未填写，如果补填后发现到那天只有持续贡献不达标，${reportedDate} 这个日期就不成立（PD-083）。`,
+        `Earnings are missing for tax year${missing.length === 1 ? '' : 's'} ${missing.join(', ')}, and the projected date of ${reportedDate} does not apply if the figures show that sustained contribution is the only requirement still holding up the application on that date (PD-083).`,
+      ),
+    );
+  }
   // Why each shorter candidate was not used (task 49): its failed, or else
   // still unknown, requirements that the selected pathway does not share.
   const shorterPathwaysNotUsed = (
@@ -4004,14 +4050,20 @@ export function assess(
     const law = assessCurrentLaw(ctx, rules);
     const { assessment } = law;
     const note = withPrincipalLater(ctx, assessment.earliestDate);
-    return note
+    const formerChild = formerFamilyChildAssumption(ctx);
+    return note || formerChild
       ? {
           ...law,
           assessment: {
             ...assessment,
-            summary: [assessment.summary, note]
-              .filter(Boolean)
-              .join(textFor(ctx)('', ' ')),
+            ...(note && {
+              summary: [assessment.summary, note]
+                .filter(Boolean)
+                .join(textFor(ctx)('', ' ')),
+            }),
+            ...(formerChild && {
+              assumptions: [...assessment.assumptions, formerChild],
+            }),
           },
         }
       : law;

@@ -9,6 +9,37 @@ afterEach(() => vi.unstubAllGlobals());
 const readShare = (draft: AustraliaDraft) =>
   readWhatIfDraft(au, '#s=' + encodeDraft(au, draft)).draft!;
 
+test('all-pathway comparisons use the original visa for Hong Kong holding periods', () => {
+  const expires = '2026-12-31';
+  const draft: AustraliaDraft = {
+    ...au.createDraft(),
+    simulationDate: expires,
+    firstArrival: '2023-01-01',
+    trips: [],
+    visas: [{ subclass: '482', from: '2023-01-01', to: expires }],
+    hongKongPassport: true,
+    hongKongPrimaryVisaTerms: true,
+    regional: { hongKongOnlySince: '2023-01-01' },
+  };
+  const whatif = au.whatif!;
+  const knobs = { ...whatif.initial(draft), simulationDate: '2027-01-01' };
+  const renewed = whatif.apply(draft, knobs, [{ to: expires }]);
+  const paths = (value: AustraliaDraft, locale: 'en' | 'zh-CN' = 'en') =>
+    au.run(value, locale).columns[0].pathways;
+  const held = (value: AustraliaDraft, route: string) =>
+    paths(value)
+      .find(({ id }) => id === route)!
+      .checks.find(({ id }) => id === route + '-time-held');
+  expect(held(draft, 'AU-191-HK')?.status).toBe('MET');
+  for (const route of ['AU-189-HK', 'AU-191-HK']) {
+    const pathway = paths(renewed).find(({ id }) => id === route)!;
+    expect(pathway.status).toBe('NOT_MET');
+    expect(held(renewed, route)?.status).toBe('NOT_MET');
+    expect(held(renewed, route)?.explanation).toContain(expires);
+  }
+  expect(held(renewed, 'AU-186-TRT')?.status).toBe('MET');
+});
+
 test.each([false, true] as const)(
   'local and shared comparisons restore a dated paper fee answer (%s) when returning to its date',
   (exempt) => {

@@ -10,6 +10,7 @@ import {
   ptInvestmentProcedure,
   ptLapsedCard,
   ptLongTermProcedure,
+  ptNationalityLaw,
   ptPermanentProcedure,
   ptRenewedLate,
   ptTitleBeforeGrant,
@@ -233,6 +234,20 @@ export const historyFields = [
   list('trips', tripRows, { required: true, hint: 'trips' }),
 ];
 
+function usesOldSentenceTotal(draft: PtSectionDraft, editing: boolean) {
+  const oldAndPending = (date?: string) =>
+    enteredDate(date ?? '') &&
+    ptNationalityLaw(draft.simulationDate, date) === 'old';
+  const partnerFiling = draft.partner.pendingApplication;
+  return (
+    (draft.targets.includes('naturalisation') &&
+      oldAndPending(draft.pendingApplication)) ||
+    (draft.targets.includes('partner') &&
+      (oldAndPending(partnerFiling) ||
+        (editing && !enteredDate(partnerFiling ?? ''))))
+  );
+}
+
 const crime = group('crime', [
   review('crimeReview', { name: 'review' }),
   choice('crimeRecord', ['none', 'conviction'], { name: 'record' }),
@@ -242,6 +257,11 @@ const crime = group('crime', [
       bool('crimeImprisonment', { name: 'imprisonment' }),
       bool('crimeEffective', { name: 'effective' }),
       number('crimeYears', { name: 'years', hint: 'crimeYears' }),
+      number('crimeTotalYears', {
+        name: 'totalYears',
+        hint: 'crimeTotalYears',
+        show: usesOldSentenceTotal,
+      }),
       bool('punishableInPortugal'),
       choice('crimeCategory', ['specified-serious-offence', 'other'], {
         name: 'category',
@@ -321,7 +341,9 @@ const protectionBasis = on('basis', 'international-protection');
 
 function familyRenewalFields(procedure: 'investment' | 'renewal') {
   const use = (draft: PtSectionDraft) =>
-    ptFamilyRenewalEvidenceUse(draft, procedure);
+    procedure === 'investment'
+      ? ptFamilyRenewalEvidenceUse(draft, procedure)
+      : ordinaryFamilyRenewalUse(draft);
   const showHousingAndMeans = (draft: PtSectionDraft) =>
     use(draft).requiresHousingAndMeans;
   const showIntegration = (draft: PtSectionDraft) =>
@@ -341,6 +363,32 @@ function familyRenewalFields(procedure: 'investment' | 'renewal') {
     bool('familyKnowledgeAccepted', { show: showIntegration }),
     bool('familyMeansWithoutSupport', { show: showHousingAndMeans }),
   ];
+}
+
+function ordinaryFamilyRenewalUse(draft: PtSectionDraft) {
+  const { renewal, permits } = draft;
+  if (renewal.purpose !== 'family-reunification')
+    return ptFamilyRenewalEvidenceUse(draft, 'renewal');
+  const entered = (date?: string) =>
+    enteredDate(date ?? '') ? date : undefined;
+  return ptFamilyRenewalEvidenceUse(
+    {
+      ...draft,
+      permits: permits
+        ?.filter(({ from }) => entered(from))
+        .map((card) => ({
+          ...card,
+          to: entered(card.to),
+        })),
+      renewal: {
+        ...renewal,
+        filedOn: entered(renewal.filedOn),
+        receiptIssuedOn: entered(renewal.receiptIssuedOn),
+        paymentProofIssuedOn: entered(renewal.paymentProofIssuedOn),
+      },
+    },
+    'renewal',
+  );
 }
 
 /** A path from the draft root to the record a section edits. */
@@ -1079,8 +1127,7 @@ export const portugalSteps: PortugalStep[] = [
         id: 'renRefugeeSponsor',
         path: ['renewal'],
         show: has('renewal'),
-        evidenceDate: (draft) =>
-          ptFamilyRenewalEvidenceUse(draft, 'renewal').assessmentDate,
+        evidenceDate: (draft) => ordinaryFamilyRenewalUse(draft).assessmentDate,
         fields: [familyRefugeeSponsor],
       },
       {

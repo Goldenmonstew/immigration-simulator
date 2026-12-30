@@ -20,6 +20,7 @@ import {
 } from '../lib/portugal-fields';
 import { portugalMachine as machine } from '../lib/portugal-machine';
 import { portugalModule } from '../lib/portugal-module';
+import { decodeDraft, encodeDraft } from '../lib/share';
 
 const today = '2026-12-26';
 type Locale = 'zh-CN' | 'en';
@@ -84,6 +85,110 @@ const shown = (draft: PortugalDraft, step: number) =>
   );
 const steps = (draft: PortugalDraft) =>
   machine.steps(draft, 'en', today).map(({ step }) => step);
+
+test('the optional sentence total is used only for a pending old-law application', () => {
+  const id = 'pt-nationality-crime-totalYears';
+  const pending = '2026-05-18';
+  const draft = plain(naturalisation, {
+    pendingApplication: pending,
+    nationality: { crime: { record: 'conviction', years: 0.8 } },
+  });
+  expect(question(draft, 2, id)).toMatchObject({
+    type: 'number',
+    required: false,
+    state: 'unanswered',
+  });
+  const answered = edit(draft, set(id, '3.2'));
+  expect(activePortugalAnswers(answered).nationality.crime).toEqual({
+    record: 'conviction',
+    years: 0.8,
+    totalYears: 3.2,
+  });
+  for (const stored of [draft, answered]) {
+    expect(
+      machine.decodeStoredDraft(machine.encodeStoredDraft(stored), today),
+    ).toMatchObject({
+      status: 'intact',
+      draft: { nationality: stored.nationality },
+    });
+    expect(
+      decodeDraft(portugalModule, encodeDraft(portugalModule, stored))
+        ?.nationality,
+    ).toEqual(stored.nationality);
+  }
+  const current = edit(answered, set('pt-pendingApplication', null));
+  expect(question(current, 2, id)).toBeUndefined();
+  expect(current.nationality.crime?.totalYears).toBe(3.2);
+  expect(activePortugalAnswers(current).nationality.crime).toEqual(
+    draft.nationality.crime,
+  );
+  expect(
+    question(edit(current, set('pt-pendingApplication', pending)), 2, id),
+  ).toMatchObject({ value: 3.2 });
+  expect(
+    question(edit(answered, set('pt-nationality-crime-record', 'none')), 2, id),
+  ).toBeUndefined();
+  expect(question(edit(answered, set(id, null)), 2, id)).toMatchObject({
+    state: 'unanswered',
+  });
+  const partner: PortugalDraft = {
+    ...current,
+    targets: ['partner'],
+    partner: { pendingApplication: pending },
+  };
+  expect(question(partner, 2, id)).toMatchObject({ value: 3.2 });
+  expect(
+    question(
+      { ...partner, partner: { pendingApplication: '2026-05-19' } },
+      2,
+      id,
+    ),
+  ).toBeUndefined();
+});
+
+test('the partner path asks for the sentence total before the later filing date', () => {
+  const id = 'pt-nationality-crime-totalYears';
+  const filing = 'pt-partner-pendingApplication';
+  const draft = edit(
+    plain(['PT-PARTNER-NATIONALITY']),
+    set('pt-nationality-crime-record', 'conviction'),
+    set('pt-nationality-crime-years', 0.8),
+  );
+  expect(question(draft, 2, id)).toMatchObject({
+    type: 'number',
+    required: false,
+    state: 'unanswered',
+  });
+  const answered = edit(draft, set(id, 1.6));
+  expect(answered.nationality.crime?.totalYears).toBe(1.6);
+  expect(
+    activePortugalAnswers(answered).nationality.crime?.totalYears,
+  ).toBeUndefined();
+  const old = edit(answered, set(filing, '2026-05-18'));
+  expect(question(old, 2, id)).toMatchObject({ value: 1.6 });
+  expect(activePortugalAnswers(old).nationality.crime?.totalYears).toBe(1.6);
+  const current = edit(old, set(filing, '2026-05-19'));
+  expect(question(current, 2, id)).toBeUndefined();
+  expect(
+    activePortugalAnswers(current).nationality.crime?.totalYears,
+  ).toBeUndefined();
+});
+
+test('ordinary family renewal questions follow the proof date for the current card', () => {
+  const draft = plain(['PT-TEMPORARY-RENEWAL'], {
+    permits: [{ kind: 'temporary', from: '2024-12-15', to: '2025-12-15' }],
+    renewal: {
+      purpose: 'family-reunification',
+      receiptIssuedOn: '2025-10-22',
+    },
+  });
+  const measures = 'pt-renewal-familyMeasures';
+  expect(question(draft, 6, measures)).toBeUndefined();
+  const current = edit(draft, set('pt-renewal-receiptIssuedOn', '2025-10-23'));
+  expect(question(current, 6, measures)).toBeDefined();
+  const incomplete = edit(draft, set('pt-permits-0-to', '2025-12'));
+  expect(question(incomplete, 6, measures)).toBeDefined();
+});
 
 // The machine runs in the iOS app's JavaScriptCore: no React, what-if,
 // browser API or other country, and no URL or structuredClone.
@@ -198,6 +303,7 @@ const openers: Partial<PortugalDraft>[] = [
   { investment: { operation: 'grant' } },
   {
     route: 'other',
+    pendingApplication: '2026-05-18',
     permits: [
       { kind: 'temporary', from: '2020-01-10', to: '2025-08-01' },
       { kind: 'golden-visa', from: '2026-03-10', to: '2026-11-01' },

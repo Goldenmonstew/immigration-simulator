@@ -2482,6 +2482,51 @@ describe('review113-4', () => {
     ).toEqual(['MET', '2026-03-16', 0]);
   });
 
+  test('RP-T does not project an Employment Pass renewal after a different pass', () => {
+    const req = {
+      simulationDate: '2026-11-24',
+      passes: [
+        { kind: 'student', from: '2027-01-01', to: '2029-12-31' },
+        { kind: 'employment', from: '2024-01-01', to: '2026-12-31' },
+      ],
+    } satisfies MyFullRequest;
+    expect(time('my.pass.rpt', req)).toEqual(['NOT_MET', undefined, 0]);
+    expect(
+      time('my.pass.rpt', {
+        ...req,
+        passes: [
+          req.passes[1],
+          { kind: 'unhcr', from: '2027-01-01', to: '2029-12-31' },
+        ],
+      }),
+    ).toEqual(['FUTURE', '2027-01-01', 1]);
+    for (const locale of ['zh-CN', 'en'] as const) {
+      const future = cond('my.pass.rpt', 'my.pass.ep-validity', {
+        ...req,
+        locale,
+      });
+      expect(future.status).toBe('NOT_MET');
+      expect(
+        future.explanation.startsWith(
+          locale === 'en'
+            ? 'You entered a Student Pass starting on 2027-01-01, after which you will need a new Employment Pass to apply.'
+            : '你录入了自 2027-01-01 起生效的学生准证，从那天起须重新取得就业准证才能申请。',
+        ),
+      ).toBe(true);
+      const validity = cond('my.pass.rpt', 'my.pass.ep-validity', {
+        ...req,
+        simulationDate: '2028-01-01',
+        locale,
+      });
+      expect(validity.status).toBe('NOT_MET');
+      expect(validity.explanation).toContain(
+        locale === 'en'
+          ? 'Student Pass and need a new Employment Pass'
+          : '换成了学生准证，须重新取得就业准证',
+      );
+    }
+  });
+
   test('a refusal less than a year ago moves the earliest date (risk 2)', () => {
     // SRC-505 §8.4 p25: a new application "selepas satu (1) tahun daripada
     // tarikh keputusan".

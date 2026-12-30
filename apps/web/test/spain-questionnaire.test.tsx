@@ -291,7 +291,7 @@ test('labels shared across questions read correctly in each place', () => {
 
   const free = step(6);
   expect(label(free, 'es-fm-relationship')).toBe(
-    'Family relationship with the EU or Spanish sponsor (U02/U03)',
+    'Family relationship with the EU or Spanish sponsor',
   );
   expect(option(free, 'es-fm-relationship', 'ascendant')).toBe(
     'Dependent direct ascendant',

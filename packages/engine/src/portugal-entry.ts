@@ -22,6 +22,7 @@ export {
   ptConditionsOn,
 } from './portugal-full';
 export {
+  nationalityLaw as ptNationalityLaw,
   ptAmendedNationalityRegulation,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,

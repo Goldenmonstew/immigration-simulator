@@ -476,7 +476,6 @@ const figures: Record<string, string> = {
   expiredUntil: full.expiredPermitRenewal.value.expiredUntil,
   nationalityRegulationFrom: full.nationalityRegulationFrom.value,
   nationalityMeansMonths: String(full.nationalityMeansMonths.value),
-  suspensionYears: String(full.oldSuspensionPrisonYears.value),
   firstAdult: percent(firstAdult),
   otherAdult: percent(otherAdult),
   dependant: percent(dependant),

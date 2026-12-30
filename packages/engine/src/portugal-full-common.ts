@@ -6,11 +6,15 @@ import type { SourceRef } from '@uk-immigration/policy-data';
 import type { CountryCheck, CountryPathway } from './country-result';
 import { addDays, addYears } from './dates';
 import {
+  ptCardEnd,
   ptIsRenewed,
   ptIsTemporaryProtection,
   ptIsTitle,
   ptNextTitle,
+  ptOnTemporaryProtection,
   ptResidenceRightEnds,
+  ptRenewalFiling,
+  ptRenewalPeriod,
 } from './portugal';
 import type { PtPathway } from './portugal';
 import type {
@@ -80,6 +84,33 @@ export function currentTemporaryCard({
     )
     .sort((a, b) => b.from.localeCompare(a.from))[0];
   return latest && ptIsRenewed(latest) ? latest : undefined;
+}
+
+/** The ordinary card for the renewal and any filing date that belongs to it. */
+export function ordinaryRenewalCard({
+  simulationDate: at,
+  permits = [],
+  renewal,
+}: ResidenceOperationInput & Pick<PtFullRequest, 'renewal'>) {
+  const heldOn = (day: IsoDate) =>
+    permits
+      .filter(
+        (card) =>
+          (card.kind === 'temporary' || card.kind === 'study') &&
+          card.from <= day,
+      )
+      .sort((a, b) => b.from.localeCompare(a.from))[0];
+  const current = heldOn(at);
+  const entered = renewal?.filedOn;
+  // Art. 78(1) sets the deadline for the card being renewed (SRC-123, p66).
+  const previousFiling =
+    entered && current && entered < current.from ? entered : undefined;
+  const filedCard = entered && !previousFiling ? heldOn(entered) : undefined;
+  return {
+    card: filedCard ?? current,
+    filedOn: filedCard ? entered : undefined,
+    previousFiling,
+  };
 }
 
 /**
@@ -188,7 +219,22 @@ export function ptFamilyRenewalEvidenceUse(
   const from = p.familyRenewalIntegrationFrom.value;
   const ari = procedure === 'investment';
   const evidence = ari ? investment : renewal;
-  const date = ari ? at : (renewal?.filedOn ?? at);
+  const ordinary = !ari && renewal?.purpose === 'family-reunification';
+  const { card, previousFiling } = ordinary ? ordinaryRenewalCard(req) : {};
+  const filedOn = ordinary && !previousFiling ? renewal?.filedOn : undefined;
+  const date = filedOn ?? at;
+  // Arts. 8–9 of Lei 61/2025 (SRC-689 p9) turn on when the renewal began.
+  const end =
+    card &&
+    !filedOn &&
+    (renewal?.receiptIssuedOn || renewal?.paymentProofIssuedOn) &&
+    !ptOnTemporaryProtection({ permits: req.permits ?? [], simulationDate: at })
+      ? ptCardEnd(card, at)
+      : undefined;
+  const proof =
+    card && end
+      ? ptRenewalFiling(renewal, card, ptRenewalPeriod(card, end), at)
+      : undefined;
   const usesFilingVersion =
     ari &&
     at >= from &&
@@ -201,7 +247,7 @@ export function ptFamilyRenewalEvidenceUse(
           (filedBefore) => !filedBefore,
         )
       : false
-    : renewal?.purpose === 'family-reunification' && date >= from;
+    : ordinary && (proof?.day ?? date) >= from;
   const assessmentDate =
     applies === true &&
     route !== undefined &&
