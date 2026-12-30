@@ -1761,6 +1761,19 @@ const branches: PtFullRequest[] = [
     permits: [{ kind: 'temporary-protection', from: '2022-04-01' }],
     trips: [],
   },
+  // Cancelled, or an expulsion ordered with the sentence: nothing to renew.
+  ...(['temporary', 'golden-visa'] as const).flatMap((kind) =>
+    [
+      { residencePermitCancelled: true },
+      { servingSentence: true, expulsionOrdered: true },
+    ].map((renewal): PtFullRequest => ({
+      simulationDate: '2026-12-30',
+      route: 'other',
+      permits: [{ kind, from: '2025-03-01', to: '2027-02-28' }],
+      trips: [],
+      renewal,
+    })),
+  ),
   // As long abroad once it has been renewed, on a day not entered.
   ...(
     ['temporary', 'study', 'golden-visa', 'international-protection'] as const
@@ -3209,6 +3222,43 @@ test('an investment renewal asks when it was filed, and reads the answer (task 2
   expect(
     inTime({ ...lapsed, renewal: { receiptIssuedOn: '2026-11-20' } }),
   ).toBe('MET');
+});
+
+// Task 296: "No" is for a late renewal AIMA did not accept, not for one still
+// to be filed.
+test('the question on a late renewal says who leaves it blank, and "No" needs a filing', () => {
+  const draft = (renewal: PortugalDraft['renewal'] = {}): PortugalDraft => ({
+    ...pt.createDraft(),
+    step: 6,
+    completed: true,
+    simulationDate: '2026-12-30',
+    route: 'other',
+    targets: ['renewal'],
+    permits: [{ kind: 'temporary', from: '2023-06-01', to: '2025-05-31' }],
+    trips: [],
+    renewal,
+  });
+  const html = step(draft());
+  expect(html).toContain('逾期递交的续期申请，AIMA 是否已经受理');
+  expect(html).toContain('还没有递交的，请留空。');
+  // The summary of the result shows the first sentence alone.
+  const window = (renewal: PortugalDraft['renewal']) => {
+    const { status, explanation } = pathway(
+      decodeDraft(pt, encodeDraft(pt, draft(renewal)))!,
+      'PT-TEMPORARY-RENEWAL',
+    ).checks.find(({ id }) => id === 'PT-E01')!;
+    return [status, firstSentence(explanation, 'zh-CN')];
+  };
+  expect(window({ lateSubmissionAccepted: false })).toEqual([
+    'UNKNOWN',
+    '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，这一期限已过；按所填答案还没有递交，能不能续以 AIMA 的决定为准。',
+  ]);
+  expect(
+    window({ filedOn: '2025-11-03', lateSubmissionAccepted: false }),
+  ).toEqual([
+    'NOT_MET',
+    '按卡面日期的常规窗口为 2025-03-02 至 2025-05-01，所填的递交日期 2025-11-03 晚于这一期限，按所填答案 AIMA 没有受理这份续期申请。',
+  ]);
 });
 
 // Task 264: whether a longer gap between two cards may count depends on the

@@ -1030,7 +1030,10 @@ export const portugalSteps: PortugalStep[] = [
         // filed. The history step may have asked for the receipt already.
         fields: [
           date('filedOn', { hint: 'filedOn', filed: true }),
-          bool('lateSubmissionAccepted', { show: has('renewal') }),
+          bool('lateSubmissionAccepted', {
+            hint: 'lateSubmissionAccepted',
+            show: has('renewal'),
+          }),
           date('receiptIssuedOn', {
             show: (draft, editing) => !asksPendingRenewal(draft, editing),
           }),

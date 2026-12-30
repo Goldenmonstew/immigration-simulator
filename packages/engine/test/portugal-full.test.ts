@@ -3176,7 +3176,7 @@ describe('E · ordinary temporary renewal', () => {
     statuses(
       E,
       { ...request, renewal: { ...renewal, filedOn: '2026-10-23' } },
-      { E01: 'NOT_MET' },
+      { E01: 'UNKNOWN' },
     );
     statuses(
       E,
@@ -3220,9 +3220,10 @@ describe('E · ordinary temporary renewal', () => {
     );
   });
 
-  // Task 293: where AIMA takes a late application, by the date on the card.
-  test('an overdue card says what the law and AIMA say of a late renewal', () => {
-    const late = (to: string, patch: Partial<PtFullRequest> = {}) => {
+  // Tasks 293, 296: where AIMA takes the renewal, by the date on the card, and
+  // what is said once the window is over.
+  test('the window says where to apply, and what the law and AIMA say of a late renewal', () => {
+    const renewing = (to: string, patch: Partial<PtFullRequest> = {}) => {
       const { status, explanation, sources } = condition(E, 'E01', {
         simulationDate: '2027-08-20',
         permits: [{ kind: 'temporary', from: '2018-01-01', to }],
@@ -3238,7 +3239,8 @@ describe('E · ordinary temporary renewal', () => {
       };
     };
     const law = '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。';
-    const decides = '能不能续，以 AIMA 的决定为准。';
+    const decides = '能不能续以 AIMA 的决定为准。';
+    const unfiled = `按所填答案还没有递交，${decides}`;
     const cplp =
       '葡语国家共同体（CPLP）居留许可另在 services.aima.gov.pt/CPLP 办理。';
     const notice = `2020-02-22 至 2025-06-30 到期的居留许可，AIMA 后来在 2025-09-26 公告：收到它的续期通知的，按通知办理；还没有收到的，在 services.aima.gov.pt/RAR/reqrenew 申请。${cplp}`;
@@ -3251,26 +3253,26 @@ describe('E · ordinary temporary renewal', () => {
       // The day after the deadline, before the card ends.
       ['2027-09-18', '2027-06-20 至 2027-08-19', portal],
     ])
-      expect(late(to)).toEqual({
+      expect(renewing(to)).toEqual({
         status: 'UNKNOWN',
-        text: `按卡面日期的常规窗口为 ${window}。这一期限已过。${law}${where}${decides}`,
+        text: `按卡面日期的常规窗口为 ${window}，这一期限已过；${unfiled}${law}${where}`,
         cited: where ? 3 : 1,
       });
-    expect(late('2025-06-30', { locale: 'en' }).text).toBe(
-      'The ordinary window for this card is 2025-04-01 to 2025-05-31. That has passed. The law allows a fine for a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA announced later, on 2025-09-26: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP. Whether it is renewed is for AIMA to decide.',
+    expect(renewing('2025-06-30', { locale: 'en' }).text).toBe(
+      'The ordinary window for this card is 2025-04-01 to 2025-05-31, which has passed; by your answers the renewal has not been filed yet, and whether it is renewed is for AIMA to decide. The law allows a fine for a late application and does not say that it is refused (art. 201). For a permit that ended between 2020-02-22 and 2025-06-30, AIMA announced later, on 2025-09-26: follow its renewal notice if you have received one, and otherwise apply at services.aima.gov.pt/RAR/reqrenew. CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP.',
     );
 
     // Before the announcement, its date shows that it came later.
-    expect(late('2025-04-30', { simulationDate: '2025-05-01' }).text).toContain(
-      'AIMA 后来在 2025-09-26 公告：',
-    );
+    expect(
+      renewing('2025-04-30', { simulationDate: '2025-05-01' }).text,
+    ).toContain('AIMA 后来在 2025-09-26 公告：');
 
     // Already filed: not where to apply.
     expect(
-      late('2025-06-30', { renewal: { filedOn: '2025-11-03' } }),
+      renewing('2025-06-30', { renewal: { filedOn: '2025-11-03' } }),
     ).toMatchObject({
       text: expect.stringMatching(
-        /。所填的递交日期 2025-11-03 晚于这一期限。逾期申请的，.*（art\. 201）。能不能续，/,
+        /，所填的递交日期 2025-11-03 晚于这一期限，能不能续以 AIMA 的决定为准。逾期申请的，[^。]*（art\. 201）。$/,
       ),
       cited: 1,
     });
@@ -3278,17 +3280,154 @@ describe('E · ordinary temporary renewal', () => {
       { receiptIssuedOn: '2025-11-03' },
       { paymentProofIssuedOn: '2025-11-03' },
     ])
-      expect(late('2025-06-30', { renewal })).toMatchObject({
-        text: expect.stringContaining(`这一期限已过。${law}${decides}`),
+      expect(renewing('2025-06-30', { renewal })).toMatchObject({
+        text: expect.stringMatching(
+          /，这一期限已过，能不能续以 AIMA 的决定为准。逾期申请的，[^。]*（art\. 201）。$/,
+        ),
         cited: 1,
       });
 
-    // On the last day of the window, accepted, cancelled or replaced: none of it.
+    // The answer on a late filing counts once something shows it was filed.
+    const window = '按卡面日期的常规窗口为 2025-04-01 至 2025-05-31，';
+    const day = '2025-11-03';
+    const filed = `所填的递交日期 ${day} 晚于这一期限，`;
+    for (const [accepted, filing, expected] of [
+      [
+        false,
+        {},
+        {
+          status: 'UNKNOWN',
+          text: `${window}这一期限已过；${unfiled}${law}没有填这张卡续期的递交日期，按还没有递交算。${notice}`,
+          cited: 3,
+        },
+      ],
+      [
+        false,
+        { filedOn: day },
+        {
+          status: 'NOT_MET',
+          text: `${window}${filed}按所填答案 AIMA 没有受理这份续期申请。${law}`,
+          cited: 1,
+        },
+      ],
+      [false, { receiptIssuedOn: day }, { status: 'NOT_MET' }],
+      [false, { paymentProofIssuedOn: day }, { status: 'NOT_MET' }],
+      // The receipt for this card itself, from before it began.
+      [false, { receiptIssuedOn: '2017-12-01' }, { status: 'UNKNOWN' }],
+      [undefined, { filedOn: day }, { status: 'UNKNOWN' }],
+      [
+        true,
+        { filedOn: day },
+        {
+          status: 'MET',
+          text: `${window}${filed}按所填答案 AIMA 已经受理这份续期申请。`,
+          cited: 0,
+        },
+      ],
+      [true, {}, { status: 'MET' }],
+    ] as const)
+      expect(
+        renewing('2025-06-30', {
+          renewal: {
+            ...filing,
+            residencePermitCancelled: false,
+            lateSubmissionAccepted: accepted,
+          },
+        }),
+      ).toMatchObject(expected);
+
+    // Its own filing, though another title has replaced it since.
+    expect(
+      renewing('2025-06-30', {
+        permits: [
+          { kind: 'temporary', from: '2018-01-01', to: '2025-06-30' },
+          { kind: 'golden-visa', from: '2026-01-01', to: '2027-12-31' },
+        ],
+        renewal: {
+          paymentProofIssuedOn: day,
+          residencePermitCancelled: false,
+          lateSubmissionAccepted: false,
+        },
+      }).status,
+    ).toBe('NOT_MET');
+
+    // Filed before the window: open whatever the day, by any of the dates, and
+    // said first. The answer on a late filing has no bearing on it.
+    const early = {
+      status: 'UNKNOWN',
+      text: '条例写的续期窗口是到期前 90 天至 30 天，按卡面到期日 2027-09-19 为 2027-06-21 至 2027-08-20；所填日期 2027-06-20 早了 1 天，能不能续以 AIMA 的决定为准。条例只写“可以”在这段时间申请（DR 84/2007 art. 63 n.º 16），没有写提早递交的怎么处理；法律只规定最晚在到期前 30 天申请（art. 78 n.º 1）。',
+      cited: 0,
+    };
+    for (const simulationDate of ['2027-06-20', '2027-08-20', '2027-08-21'])
+      for (const key of [
+        'filedOn',
+        'receiptIssuedOn',
+        'paymentProofIssuedOn',
+      ] as const)
+        for (const lateSubmissionAccepted of [undefined, true, false])
+          expect(
+            renewing('2027-09-19', {
+              simulationDate,
+              renewal: {
+                residencePermitCancelled: false,
+                lateSubmissionAccepted,
+                [key]: '2027-06-20',
+              },
+            }),
+            `${simulationDate} ${key} ${lateSubmissionAccepted}`,
+          ).toEqual(early);
+    expect(
+      renewing('2027-09-19', {
+        locale: 'en',
+        renewal: { filedOn: '2026-07-20' },
+      }).text,
+    ).toBe(
+      'The regulation’s renewal window is 90 to 30 days before the permit expires, 2027-06-21 to 2027-08-20 for one that expires on 2027-09-19; the date you entered, 2026-07-20, is 336 days early, and whether it is renewed is for AIMA to decide. The regulation only says that renewal may be applied for in that window (DR 84/2007 art. 63 n.º 16), not what happens to an earlier application; the law only sets the latest day, 30 days before expiry (art. 78 n.º 1).',
+    );
+    // Taken as in time where AIMA's receipt falls within the window.
+    expect(
+      renewing('2027-09-19', {
+        renewal: {
+          filedOn: '2027-06-20',
+          receiptIssuedOn: '2027-06-21',
+          residencePermitCancelled: false,
+        },
+      }).status,
+    ).toBe('MET');
+
+    // A date from before the first card on the record is not for this one.
+    for (const [to, simulationDate, expected] of [
+      ['2027-09-19', '2027-08-20', { status: 'MET' }],
+      [
+        '2025-06-30',
+        '2027-08-20',
+        { status: 'UNKNOWN', text: expect.stringContaining(unfiled), cited: 3 },
+      ],
+    ] as const)
+      expect(
+        renewing(to, {
+          simulationDate,
+          renewal: { filedOn: '2017-12-01', residencePermitCancelled: false },
+        }),
+      ).toMatchObject(expected);
+
+    // Until the last day to file in time, where to apply alone.
+    for (const simulationDate of ['2026-12-30', '2027-08-20'])
+      expect(renewing('2027-09-19', { simulationDate })).toEqual({
+        status: 'UNKNOWN',
+        text: `按卡面日期的常规窗口为 2027-06-21 至 2027-08-20。${portal}`,
+        cited: 2,
+      });
+    expect(renewing('2027-09-19', { locale: 'en' }).text).toBe(
+      'The ordinary window for this card is 2027-06-21 to 2027-08-20. For a permit that ends after 2025-06-30, AIMA announced on 2025-09-26: apply on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt). CPLP residence permits are renewed separately, at services.aima.gov.pt/CPLP.',
+    );
+
+    // Filed in time, replaced, or in the window with a card that ended by
+    // 2025-06-30, for which AIMA names no way then: none of it.
     const plain = '逾期或例外请核对正式受理。';
     for (const [to, patch] of [
-      ['2027-09-19', {}],
-      ['2025-06-30', { renewal: { lateSubmissionAccepted: true } }],
-      ['2025-06-30', { renewal: { residencePermitCancelled: true } }],
+      ['2027-09-19', { renewal: { filedOn: '2027-07-01' } }],
+      ['2025-06-30', { simulationDate: '2025-05-31' }],
       [
         '2025-06-30',
         {
@@ -3299,7 +3438,7 @@ describe('E · ordinary temporary renewal', () => {
         },
       ],
     ] as const) {
-      const { text, cited } = late(to, patch as Partial<PtFullRequest>);
+      const { text, cited } = renewing(to, patch as Partial<PtFullRequest>);
       expect(text).toMatch(
         new RegExp(`^按卡面日期的常规窗口为 \\S+ 至 \\S+。${plain}`),
       );
@@ -3371,7 +3510,7 @@ describe('E · ordinary temporary renewal', () => {
         simulationDate: '2026-12-24',
         renewal: { ...renewal, lateSubmissionAccepted: false },
       },
-      { E01: 'NOT_MET' },
+      { E01: 'UNKNOWN' },
     );
   });
 
