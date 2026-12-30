@@ -10,6 +10,7 @@ import { Field } from '../../../simulate/field';
 export function PrincipalQuestion({ form }: { form: FormKit }) {
   const { t, draft, dispatch, errors, setErrors, fieldProps } = form;
   const later = laterDependant(draft);
+  const entry = t(draft.principal ? 'principal.edit' : 'principal.start');
   return (
     <>
       <p>
@@ -38,13 +39,15 @@ export function PrincipalQuestion({ form }: { form: FormKit }) {
         <button
           {...fieldProps('principal')}
           type="button"
+          // Its label would be read out in place of the words on it.
+          aria-label={entry}
           className={site.secondary}
           onClick={() => {
             setErrors({});
             dispatch({ type: 'principal-start' });
           }}
         >
-          {t(draft.principal ? 'principal.edit' : 'principal.start')}
+          {entry}
         </button>
       </Field>
     </>

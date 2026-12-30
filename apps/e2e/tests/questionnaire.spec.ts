@@ -368,3 +368,33 @@ for (const [path, next, key, id, draft] of [
       main.getByRole('heading', { level: 1, name: zhCN[next] }),
     ).toBeVisible();
   });
+
+test('the way into the principal’s answers is called by the words on it (task 296)', async ({
+  page,
+}) => {
+  const draft = sharedDraft('1985-03-04', '2026-11-26');
+  const [episode] = draft.timeline.episodes;
+  await page.goto('/');
+  await page.evaluate(
+    ({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)),
+    {
+      key: draftKey,
+      draft: {
+        ...draft,
+        completed: false,
+        step: 9,
+        timeline: {
+          ...draft.timeline,
+          episodes: [{ ...episode, role: 'DEPENDANT', dependantOf: 'PARTNER' }],
+        },
+      },
+    },
+  );
+  await page.goto('/uk/simulate');
+  await page
+    .getByRole('button', { name: zhCN['principal.start'], exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: zhCN['principal.return'] }),
+  ).toBeVisible();
+});
