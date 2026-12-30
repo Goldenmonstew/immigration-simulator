@@ -139,3 +139,44 @@ export function yearsBefore(day: number, n: number): number {
 
 /** The day `n` years before `day`, or the end of February without one. */
 export const sameDayBefore = (day: number, n: number) => addYears(day, -n);
+
+/**
+ * The last day of `n` years from `start`: the one before the same date, or
+ * before 1 March without one, as with afterYears.
+ */
+export function yearsThrough(start: number, n: number): number {
+  const same = addYears(start, n);
+  return addYears(same, -n) === start ? same - 1 : same;
+}
+
+/**
+ * The days away that one permit can hold within `row`, where the days its
+ * renewals began on are not known: the most of them up to `by`, and the first
+ * day they come to `limit`. A permit from `start` is valid to `validTo(start)`
+ * at most and may be shorter, so another can begin on any day.
+ */
+export function inAnyPermit(
+  away: DaySet,
+  row: Stretch,
+  validTo: (start: number) => number,
+  by: number,
+  limit: number,
+) {
+  let most = 0;
+  let reached: number | undefined;
+  // One that begins on a day at home holds no more than one from the next day
+  // away does.
+  for (const trip of away.stretches)
+    for (
+      let start = Math.max(trip.from, row.from);
+      start <= Math.min(trip.to, row.to);
+      start++
+    ) {
+      const end = Math.min(validTo(start), row.to);
+      if (start <= by)
+        most = Math.max(most, away.count(start, Math.min(end, by)));
+      const day = away.nth(limit, start);
+      if (day && day <= end) reached = Math.min(reached ?? day, day);
+    }
+  return { most, reached };
+}

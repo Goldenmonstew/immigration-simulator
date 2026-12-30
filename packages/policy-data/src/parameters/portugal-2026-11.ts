@@ -106,13 +106,18 @@ export const portugal2026_11 = {
       value: 8,
       sources: [{ srcId: 'SRC-123', locator: 'art. 85 n.º 2 a) (p69)' }],
     },
-    // A temporary permit lasts two years and each renewal this many, the most
-    // any of them does (students' too, art. 91 n.º 2, p73)...
+    // How many years a permit lasts at most: a temporary one, the first and
+    // each renewal...
     temporaryPermitYears: {
-      value: 3,
+      value: { first: 2, renewal: 3 },
       sources: [{ srcId: 'SRC-123', locator: 'art. 75 n.º 1 (p65)' }],
     },
-    // ...and one for international protection this many at most: a refugee's.
+    // ...a student's, new or renewed...
+    studyPermitYears: {
+      value: 3,
+      sources: [{ srcId: 'SRC-123', locator: 'art. 91 n.º 2 (p73)' }],
+    },
+    // ...and one for international protection: a refugee's.
     protectionPermitYears: {
       value: 5,
       sources: [

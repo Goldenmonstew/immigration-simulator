@@ -1673,12 +1673,14 @@ const branches: PtFullRequest[] = [
     // Long enough for the limits of a temporary permit, if they apply to it.
     trips: [{ departed: '2022-01-01', returned: '2022-09-01' }],
   },
-  // As long abroad once a renewal may have come in between.
-  ...(['temporary', 'golden-visa', 'international-protection'] as const).map(
+  // As long abroad once it has been renewed, on a day not entered.
+  ...(
+    ['temporary', 'study', 'golden-visa', 'international-protection'] as const
+  ).map(
     (kind): PtFullRequest => ({
       simulationDate: '2033-12-29',
       route: 'other',
-      permits: [{ kind, from: '2026-01-01' }],
+      permits: [{ kind, from: '2022-04-01' }],
       trips: [{ departed: '2032-01-01', returned: '2032-09-01' }],
     }),
   ),
@@ -1890,6 +1892,30 @@ describe('time abroad across a renewal in the comparison', () => {
         simulationDate: '2032-04-04',
       }),
     );
+  });
+
+  // Taken as renewed to a day of its own, after which the stays fall short.
+  test('a golden visa renewed for years is not one permit', () => {
+    const draft = {
+      ...draftOf([
+        { kind: 'golden-visa' as const, from: '2025-01-01', to: '2026-12-31' },
+      ]),
+      trips: [
+        { departed: '2027-02-01', returned: '2027-07-05' },
+        { departed: '2030-06-10', returned: '2030-11-05' },
+        { departed: '2031-12-20', returned: '2034-01-10' },
+      ],
+    };
+    const after = compared(draft, '2031-01-03');
+    expect(after.permits).toEqual([
+      {
+        kind: 'golden-visa',
+        from: '2025-01-01',
+        to: '2034-12-31',
+        recordedTo: '2026-12-31',
+      },
+    ]);
+    expect(risk(after)!.status).toBe('MET');
   });
 
   test('the date of the old card stays with the answers', () => {
