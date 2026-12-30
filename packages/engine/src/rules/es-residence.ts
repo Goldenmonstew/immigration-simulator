@@ -347,16 +347,24 @@ function kindOf(route: Route): Kind | undefined {
   return 'WORK_OR_FAMILY';
 }
 
-/** Whether time on the permission held on one day counts with the other's. */
-export function esSameKindOn(
+/**
+ * Whether the reform assesses someone alike on both days: on their own or as a
+ * dependant, by time on permission that counts together, and with the same
+ * pathways open to it (`hasShortPathways`).
+ */
+export function esSameBasisOn(
   timeline: PersonTimeline,
   a: IsoDate,
   b: IsoDate,
 ): boolean {
-  const [x, y] = [a, b].map((day) => esRouteOn(timeline, day));
+  const [p, q] = [a, b].map((day) => episodeOn(timeline, day));
+  if (!p || !q) return false;
+  const [x, y] = [a, b].map((day) => esRouteOn(timeline, day)!);
+  const isTenYear = (e: PersonTimeline['episodes'][number]) =>
+    e.familyPermission === 'PARTNER_TEN_YEAR';
   return (
-    !!x &&
-    !!y &&
+    p.role === q.role &&
+    isTenYear(p) === isTenYear(q) &&
     (kindOf(x) === 'PROTECTION' ? x === y : kindOf(x) === kindOf(y))
   );
 }
