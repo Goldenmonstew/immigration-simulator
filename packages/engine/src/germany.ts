@@ -473,48 +473,6 @@ export const waitingTrips = (
 export const interrupts = ({ departed, returned }: DeTrip) =>
   returned > addMonths(departed, v.naturalisationAbsenceMonths.value);
 
-/**
- * Why the last asylum procedure is not joined to the first permit on
- * international protection after it, if it is not (PD-126). Where the count
- * does go on from one to the other all the same, there is nothing to say.
- */
-function claimNotJoined({ permits, trips, locale }: DeRequest) {
-  const L = textFor({ locale });
-  const sorted = [...permits].sort((a, b) => (a.from < b.from ? -1 : 1));
-  const claim = sorted.filter((p) => p.kind === 'asylum').at(-1);
-  if (!claim) return undefined;
-  const after = sorted.filter((p) => p.from > claim.from);
-  const permit = after.find(
-    ({ kind }) => kind === 'protection' || kind === 'subsidiary',
-  );
-  if (!permit) return undefined;
-  const [other] = after;
-  const [zh, en] = KIND_NAMES[other.kind];
-  const away = waitingTrips(claim, permit, trips).find(interrupts);
-  const why =
-    other !== permit
-      ? L(
-          `中间有别的许可（${zh}，${other.from} 起）`,
-          `there is another permit in between (${en} from ${other.from})`,
-        )
-      : away &&
-        L(
-          `中间有 ${away.departed} 至 ${away.returned} 的离境，超过 ${v.naturalisationAbsenceMonths.value} 个月`,
-          `you were abroad in between for more than ${v.naturalisationAbsenceMonths.value} months (${away.departed} to ${away.returned})`,
-        );
-  return why
-    ? {
-        claimed: claim.from,
-        granted: permit.from,
-        text: (since: IsoDate) =>
-          L(
-            `${claim.from} 开始的庇护程序没有接上 ${permit.from} 签发的许可：${why}。所以从 ${since} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
-            `The asylum procedure that began on ${claim.from} is not joined to the permit granted on ${permit.from}: ${why}. So the count starts again on ${since} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
-          ),
-      }
-    : undefined;
-}
-
 /** How the shorter ones are taken, and what is open about them. */
 export const waitingText = (trips: DeTrip[], locale?: Locale) => {
   const months = v.naturalisationAbsenceMonths.value;
@@ -819,39 +777,57 @@ export function evaluateGermanyTimeline(
   // under way when the date on the permit passes (§ 51 Abs. 1 Nr. 1).
   const printedEnd =
     renewed && !renewed.renewing ? days.index(renewed.to) : undefined;
-  // From the end of the asylum procedure to the permit granted on it, and the
-  // day of recognition for that permit.
-  const granting = new Array<boolean>(days.count).fill(false);
-  const recognisedFrom = new Map<DePermit, IsoDate>();
-  const waiting: DeTrip[] = [];
-  sorted.forEach((p, n) => {
-    const next = sorted.slice(n + 1).find((q) => q.from > p.from);
-    if (next?.kind !== 'protection' && next?.kind !== 'subsidiary') return;
-    const end = days.index(next.from);
-    const gap = grantGap(p, next);
-    recognisedFrom.set(next, addDays(next.from, -gap));
-    waiting.push(...waitingTrips(p, next, req.trips));
-    for (let i = end - gap; i < end; i++)
-      granting[i] = days.date(i) >= req.firstEntry;
+  // The asylum procedure up to the permit granted on it: until the decision,
+  // and waiting for the permit after it, whatever else was held then (§ 9b
+  // Abs. 1 Satz 1 Nr. 5, § 25 Abs. 1 Satz 3, Abs. 2 Satz 3; PD-126).
+  const phase = new Array<'claim' | 'wait' | undefined>(days.count).fill(
+    undefined,
+  );
+  const protection = ({ kind }: DePermit) =>
+    kind === 'protection' || kind === 'subsidiary';
+  const claims = sorted.filter(protection).flatMap((grant) => {
+    const before = sorted.filter((p) => p.from < grant.from);
+    const claim = before.filter((p) => p.kind === 'asylum').at(-1);
+    return claim && !before.some((p) => protection(p) && p.from > claim.from)
+      ? [{ claim, grant }]
+      : [];
   });
-  const waited = waiting.filter((t) => !interrupts(t));
+  /** When protection was granted, before the permit on it. */
+  const recognisedFrom = new Map<DePermit, IsoDate>();
+  for (const { claim, grant } of claims) {
+    const end = days.index(grant.from);
+    const decided = end - grantGap(claim, grant);
+    recognisedFrom.set(grant, days.date(decided));
+    const from = claim.from > req.firstEntry ? claim.from : req.firstEntry;
+    for (let i = days.index(from); i < end; i++)
+      phase[i] = i < decided ? 'claim' : 'wait';
+  }
+  const last = claims.at(-1);
+  const waiting = last ? waitingTrips(last.claim, last.grant, req.trips) : [];
+  // Back without a permit.
+  const waited = waiting.filter(
+    (t) => !interrupts(t) && !kinds[days.index(t.returned)],
+  );
   const waitedText = waited.length
     ? L('。', '. ') + waitingText(waited, req.locale)
     : '';
-  const notJoined = claimNotJoined(req);
   /** Where the stretch the permit is in does not go back to the procedure. */
   const claimText = (run: number[]) => {
-    const since = notJoined ? run[days.index(notJoined.granted)] : -1;
-    return notJoined && since > days.index(notJoined.claimed)
-      ? notJoined.text(days.date(since))
-      : '';
+    const long = waiting.find(interrupts);
+    const since = last ? run[days.index(last.grant.from)] : -1;
+    if (!last || !long || since <= days.index(last.claim.from)) return '';
+    const months = v.naturalisationAbsenceMonths.value;
+    return L(
+      `${last.claim.from} 开始的庇护程序没有接上 ${last.grant.from} 签发的许可：中间有 ${long.departed} 至 ${long.returned} 的离境，超过 ${months} 个月。所以从 ${days.date(since)} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
+      `The asylum procedure that began on ${last.claim.from} is not joined to the permit granted on ${last.grant.from}: you were abroad in between for more than ${months} months (${long.departed} to ${long.returned}). So the count starts again on ${days.date(since)} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
+    );
   };
-  const gapDays = granting.filter(Boolean).length;
+  const gapDays = phase.filter((p) => p === 'wait').length;
   const gapNote = gapDays
     ? [
         L(
-          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。期间有超过 ${v.naturalisationAbsenceMonths.value} 个月的离境，或有别的许可的，仍按中断计。`,
-          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). A trip of more than ${v.naturalisationAbsenceMonths.value} months or another permit in between still breaks the count.`,
+          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断，这期间另持别的许可的也一样：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。期间有超过 ${v.naturalisationAbsenceMonths.value} 个月的离境的，仍按中断计。`,
+          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing, whatever other permit was held then: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). A trip of more than ${v.naturalisationAbsenceMonths.value} months in between still breaks the count.`,
         ),
       ]
     : [];
@@ -1453,7 +1429,7 @@ export function evaluateGermanyTimeline(
    * the stretch; days abroad on other trips count while `abroad` allows. The
    * title lapses when the deadline passes, not on leaving (AVwV 51.1.6.6), so
    * a trip under way that will end it counts for nothing, but breaks nothing
-   * up to the simulation date. Nor do the days `granting` a permit.
+   * up to the simulation date.
    */
   const count = (
     weight: (k: DePermitKind) => number,
@@ -1464,8 +1440,11 @@ export function evaluateGermanyTimeline(
     pause: (k: DePermitKind) => boolean = () => false,
     /** Trips that break the stretch although the title survived them. */
     breaks: (n: number) => boolean = () => false,
-    /** What a day `granting` a permit counts. */
-    granted = 0,
+    /**
+     * What a day waiting for the permit on protection counts, where the
+     * asylum procedure before it counts in full.
+     */
+    waited?: number,
   ) => {
     const run = new Array<number>(days.count).fill(-1);
     const sums = [0];
@@ -1477,11 +1456,16 @@ export function evaluateGermanyTimeline(
     for (let i = 0; i < days.count; i++) {
       const k = kinds[i];
       const n = tripOn[i];
-      if (granting[i]) {
-        if (n < 0 || !interrupts(req.trips[n]))
-          run[i] = restarts.has(i) ? i : (run[i - 1] ?? -1);
-        const counts = run[i] >= 0 && (n < 0 || abroad(n, i));
-        sums.push(sums[i] + (counts ? granted : 0));
+      if (waited !== undefined && phase[i]) {
+        const wait = phase[i] === 'wait';
+        if (n < 0 || !(breaks(n) || (wait && interrupts(req.trips[n])))) {
+          const on = run[i - 1] ?? -1;
+          const starts = restarts.has(i) || (on < 0 && !phase[i - 1]);
+          run[i] = starts ? i : on;
+        }
+        const counts =
+          run[i] >= 0 && (n < 0 || abroad(n, i)) && !(k && pause(k));
+        sums.push(sums[i] + (counts ? (wait ? waited : 2) : 0));
         continue;
       }
       const w = k ? weight(k) : 0;
@@ -1626,8 +1610,12 @@ export function evaluateGermanyTimeline(
       days.date(i) <= creditUntil[n];
     // Certain: a trip that may have ended the title did; a later date when
     // it did not is shown separately.
-    const c = count(settleWeight, settleAbroad, true);
-    const notLapsed = doubtful.length ? count(settleWeight, settleAbroad) : c;
+    const never = () => false;
+    const waited = route === 'refugee' ? 0 : undefined;
+    const settleCount = (lapsed: boolean) =>
+      count(settleWeight, settleAbroad, lapsed, never, never, waited);
+    const c = settleCount(true);
+    const notLapsed = doubtful.length ? settleCount(false) : c;
     // § 9 Abs. 4 Nr. 1: when a settlement permit lapsed abroad, all the time
     // any permit was held before, less the time abroad that ended one (AVwV
     // 9.4.1.3), counts for up to 4 years (365 days each, BGB § 191) once you
@@ -1711,7 +1699,7 @@ export function evaluateGermanyTimeline(
     };
     // § 26 Abs. 3 counts the asylum procedure. Whether the days until the
     // permit count too is not stated; they break nothing (PD-126).
-    const grants = days.sums((i) => granting[i]);
+    const grants = days.sums((i) => phase[i] === 'wait');
     const timeWith = (c: Count, every: Count, lapsed: boolean) => {
       const credits = new Map<number, ReturnType<typeof creditsOf>[number]>();
       // Until another title is lost, however often the kind of permit changes
@@ -2660,7 +2648,7 @@ export function evaluateGermanyTimeline(
         const k = kinds[i];
         const n = tripOn[i];
         const lawful =
-          granting[i] ||
+          !!phase[i] ||
           (!!k && (k !== 'asylum' || recognised) && !(lapsed && doubt[i]));
         const interrupted =
           n >= 0 &&
