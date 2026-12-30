@@ -9,6 +9,7 @@ import {
   residenceCompleted,
   residencePending,
   RULE_SET,
+  section3CAssumptions,
   absenceAssumption,
   countsForSkilledWorker,
   globalTalentDependant,
@@ -243,10 +244,20 @@ export function globalTalentDependantPathway(
       partnerYears,
       { appliesOn: holds, notBefore },
     );
+  const ownFrom = (notBefore: IsoDate) =>
+    kind === 'PARTNER'
+      ? partnerFrom(notBefore)
+      : childFiling(timeline, notBefore, 'GLOBAL_TALENT');
   const own = kind === 'PARTNER' ? partnerFrom() : undefined;
-  assumptions.push(...residenceAssumptions(timeline, simulationDate, own, L));
+  const cite = (residence: ReturnType<typeof ownFrom> = own) =>
+    assumptions.push(
+      ...(residence && 'completion' in residence
+        ? residenceAssumptions(timeline, simulationDate, residence, L)
+        : []),
+    );
   const who = kind === 'PARTNER' ? 'partner' : 'child';
   if (settled) {
+    cite();
     const then = episodeOn(timeline, settled.date);
     const met =
       settled.route === 'GLOBAL_TALENT' &&
@@ -341,6 +352,7 @@ export function globalTalentDependantPathway(
   const onRoute = principalSettlesBy(ctx, 'CL-GT-RESIDENCE');
   const from = principalFrom(ctx);
   if (!q || !from || (onRoute && !period)) {
+    cite();
     return {
       years: period?.years ?? partnerYears,
       result: principalNotReady(
@@ -351,10 +363,6 @@ export function globalTalentDependantPathway(
       ),
     };
   }
-  const ownFrom = (notBefore: IsoDate) =>
-    kind === 'PARTNER'
-      ? partnerFrom(notBefore)
-      : childFiling(timeline, notBefore, 'GLOBAL_TALENT');
   const joint = jointApplication(
     from,
     ownFrom,
@@ -379,6 +387,8 @@ export function globalTalentDependantPathway(
     day && !(onRoute && together)
       ? settlesFirst(ctx, day, shared.residence, isMain, holds)
       : undefined;
+  // The partner's own period, as on the day used.
+  cite(first ? alone : joint);
   if (day && first) {
     const years = kind === 'PARTNER' ? partnerYears : first.application.years;
     return {
@@ -411,6 +421,9 @@ export function globalTalentDependantPathway(
     };
   }
   const { applicationDate } = joint;
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   if (kind === 'PARENT') {
     return {
       years: period.years,

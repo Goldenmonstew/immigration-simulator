@@ -1477,7 +1477,8 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     );
   });
 
-  // Skilled Worker from 2023-07-01: five years complete on 2028-07-01, with
+  // Skilled Worker from 2023-07-01: five years complete on 2028-07-01, filed
+  // from 28 days before, while the permission still runs (task 293), with
   // applications until 2028-07-29 (SW 19.2(e)(ii)) unless in a Table 3 job
   // (SW 21.3), and ten years on 2033-06-03.
   const engineer = { socCode: '2136', salary: 60000 };
@@ -1516,7 +1517,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       });
       expect(law).toMatchObject({
         pathwayYears: 5,
-        earliestDate: '2028-07-01',
+        earliestDate: '2028-06-03',
         summary: `按技术工作者（5 年），英语不够（要 B2）。${note}`,
       });
     },
@@ -1543,14 +1544,17 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
   });
 
   test('a permission still running on that day is taken as declared', () => {
-    // It ends before the ten years are complete, and only another one covers
-    // the rest.
+    // It ends before the ten years are complete. A trip after that leaves no
+    // section 3C, so only another one covers the rest.
     const timeline = person(
       [
         ep('SKILLED_WORKER', '2023-07-01', '2028-06-30', engineer),
         ep('SKILLED_WORKER', '2028-07-01', '2033-06-20', engineer),
       ],
-      { dateOfBirth: '1968-06-10' },
+      {
+        dateOfBirth: '1968-06-10',
+        absences: [{ from: '2033-06-25', to: '2033-07-05' }],
+      },
     );
     expect(assess('2026-12-27', { timeline }).law.summary).toContain(
       '技术工作者（10 年），2033-06-21 起可以递交',
@@ -1576,7 +1580,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
     expect(summary({})).toContain(
       wait('2033-04-17').replace(
         /。$/,
-        '；前提是主申请人先按时定居（推算 2028-07-01 起可以申请）。',
+        '；前提是主申请人先按时定居（推算 2028-06-03 起可以申请）。',
       ),
     );
     expect(
@@ -1656,7 +1660,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       '2026-12-27',
       partner('1963-10-13', '2023-06-01', '2028-05-31'),
       principal('2023-06-01', '2028-05-31'),
-      short + settledFirst('2028-10-13', '2028-06-01'),
+      short + settledFirst('2028-10-13', '2028-05-04'),
     ],
     [
       'nor does the principal rest on a renewal granted by 2027-01-27',
@@ -1779,7 +1783,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       '2028-01-10',
       partner('1963-10-13', '2023-06-01', '2028-05-31', { english: undefined }),
       principal('2023-06-01', '2028-05-31'),
-      missing + settledFirst('2028-10-13', '2028-06-01'),
+      missing + settledFirst('2028-10-13', '2028-05-04'),
     ],
     [
       'Long Residence is open the same day and needs no one to settle',
@@ -1814,7 +1818,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
         partner('1963-10-13', '2023-06-01', '2028-05-31'),
         principal('2023-06-01', '2028-05-31', { skilledWorkerFiveYear }),
       ),
-    ).toBe(short + settledFirst('2028-10-13', '2028-06-01'));
+    ).toBe(short + settledFirst('2028-10-13', '2028-05-04'));
   });
 
   test('other dependants at 65 keep the principal’s route, whatever they have not answered', () => {
@@ -1923,7 +1927,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
         locale: 'en',
       }).law.summary,
     ).toBe(
-      'Under Skilled Worker, your English is below the B2 needed. If you wait until 2028-10-13 to apply, you will be 65 or over and exempt from English and Life in the UK, provided the principal applicant settles first, in time (they can apply from 2028-06-01).',
+      'Under Skilled Worker, your English is below the B2 needed. If you wait until 2028-10-13 to apply, you will be 65 or over and exempt from English and Life in the UK, provided the principal applicant settles first, in time (they can apply from 2028-05-04).',
     );
   });
 

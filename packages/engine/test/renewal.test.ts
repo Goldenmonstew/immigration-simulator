@@ -764,8 +764,8 @@ describe('renewedCards', () => {
           timeline: partner('2028-07-31'),
           principal,
         });
-        expect(now.principalSettles).toBe('2028-08-01');
-        expect(adaptUkResult(now).principalSettles).toBe('2028-08-01');
+        expect(now.principalSettles).toBe('2028-07-04');
+        expect(adaptUkResult(now).principalSettles).toBe('2028-07-04');
         expect(now.byRuleSet['current-law-2026-11']!.earliestDate).toBe(
           '2030-01-04',
         );

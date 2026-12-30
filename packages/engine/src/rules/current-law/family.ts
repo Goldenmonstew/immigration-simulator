@@ -36,6 +36,7 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
   isFiveYearPartnerGrant,
@@ -1008,6 +1009,9 @@ export function familyChildPathway(
     return { years, result: noJointApplication(L, assumptions) };
   }
   const { applicationDate } = joint;
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   return {
     years,
     start: addYears(applicationDate, -years),

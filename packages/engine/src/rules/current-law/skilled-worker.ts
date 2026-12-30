@@ -72,6 +72,7 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
   countsForSkilledWorker,
@@ -1765,19 +1766,6 @@ function fiveYearRows(
    * open. SW 21.2(a) is read over the period counted back from the
    * earliest day the run allows.
    */
-  // A filing on the last recorded day assumes that grant renewed
-  // (timelineAtFiling), also through the days counted back from.
-  const lastDay = timeline.episodes
-    .map((e) => e.validTo)
-    .sort()
-    .at(-1);
-  const renewed =
-    lastDay && lastDay <= date
-      ? timelineAtFiling(
-          timeline,
-          addDays(date, cl.values.continuousResidenceReferenceDays.value),
-        )
-      : timeline;
   const inJobs = (job: (soc: string) => boolean, last = job) => {
     const period = (lenient: boolean) => {
       const fits =
@@ -1788,7 +1776,7 @@ function fiveYearRows(
       // day it is counted back from (CR 1.1(b)), not only on the
       // application (review221-7 problem); any such day in the 28 days will
       // do (review221-8 risk 1).
-      const run = currentResidence(renewed, date, fits(job), FIVE, {
+      const run = currentResidence(timeline, date, fits(job), FIVE, {
         appliesOn: fits(last),
         endsOn: fits(last),
       });
@@ -1797,7 +1785,7 @@ function fiveYearRows(
     const facts = (found: CurrentResidence) => {
       const back = addYears(found.referenceDate, -FIVE);
       const from = found.start > back ? found.start : back;
-      const held = renewed.episodes.filter(
+      const held = timeline.episodes.filter(
         (e) => isSkilledWorker(e) && e.validFrom <= found.referenceDate,
       );
       // A grant that ran out before the period starts is not in it: the
@@ -1899,14 +1887,13 @@ function fiveYearRows(
   }
   // The period of the possible rows A and B: their own 5 years start with
   // the permission in their jobs, or with the residence if later.
-  const jobStart = [
-    rows.includes('A') && careRun.period?.start,
-    rows.includes('B3') && table3Run.period?.start,
-    rows.includes('B3A') && table3aRun.period?.start,
-    mixed && healthRun?.period?.start,
-  ]
-    .filter((day): day is IsoDate => !!day)
-    .sort()[0];
+  const inTheJobs = [
+    rows.includes('A') && careRun.period,
+    rows.includes('B3') && table3Run.period,
+    rows.includes('B3A') && table3aRun.period,
+    mixed && healthRun?.period,
+  ].filter((run) => !!run);
+  const jobStart = inTheJobs.map(({ start }) => start).sort()[0];
   // The row met only by counting back from a later day, for the text.
   const met = [
     rowA === true && careRun.period,
@@ -1916,6 +1903,8 @@ function fiveYearRows(
   return {
     rows,
     mixed,
+    /** The period in the jobs of a row, where it rests on section 3C. */
+    pending: inTheJobs.find((run) => run.reliesOnSection3C),
     // Only a missing SOC code leaves the mix open.
     mixedOpen: mixed && healthRun?.status === undefined,
     countedFrom:
@@ -2204,6 +2193,7 @@ export const clSwFiveYear: Rule = defineRule(
       lapsed,
       planned,
       missingCos,
+      pending: pendingApplication,
     } = fiveYearRows(filing, facts, answered);
     const { late: outOfTime } = oneOffFacts(ctx);
     const results = rows.map((row) =>
@@ -2303,6 +2293,7 @@ export const clSwFiveYear: Rule = defineRule(
               ),
             ]
           : []),
+        ...section3CAssumptions(filing.timeline, pendingApplication, L),
         ...(rows.includes('A')
           ? [
               L(
@@ -3654,6 +3645,9 @@ export const clSwPartner5Y = defineRule(
         assumptions,
       };
     }
+    assumptions.push(
+      ...section3CAssumptions(principal.timeline, residence.principal, L, true),
+    );
     const pending = pendingOnJointDay(ctx, residence);
     if (pending.length)
       return pendingJoint(L, residence.applicationDate!, pending, assumptions);
@@ -3885,6 +3879,14 @@ export const clSwChild = defineRule(
         ],
       };
     }
+    assumptions.push(
+      ...section3CAssumptions(
+        ctx.principal!.timeline,
+        filing.principal,
+        L,
+        true,
+      ),
+    );
     const pending = pendingOnJointDay(ctx, filing);
     if (pending.length) return pendingJoint(L, date, pending, assumptions);
     return {

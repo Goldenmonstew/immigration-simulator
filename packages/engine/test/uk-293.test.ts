@@ -1164,3 +1164,336 @@ describe('a route without a day does not hide the date of another', () => {
     expect(later.rule('CL-HKBNO-DEPENDANT')!.status).toBe('UNKNOWN');
   });
 });
+
+// CR 1.1(b) counts back from up to 28 days after the application, when a
+// pending one still extends the permission held at filing (section 3C).
+describe('a permission that ends just before the years are complete', () => {
+  const day = '2027-06-01';
+  const talent = {
+    globalTalentEndorsement: 'TECH_NATION',
+    globalTalentCriteria: 'EXCEPTIONAL_PROMISE',
+  } as const;
+  const student = (from: string) => ep('STUDENT', from, addDays(from, 900));
+  const kinds = {
+    'Skilled Worker': ['SKILLED_WORKER', 5, engineer],
+    'Global Talent': ['GLOBAL_TALENT', 5, talent],
+    'Hong Kong BN(O)': ['HONG_KONG_BNO', 5, {}],
+    'UK Ancestry': ['UK_ANCESTRY', 5, {}],
+    'Innovator Founder': ['INNOVATOR_FOUNDER', 3, {}],
+    'Private Life': [
+      'FAMILY_AND_PRIVATE_LIFE',
+      5,
+      { privateLifeRoute: 'YOUNG_ADULT' },
+    ],
+    'the 10-year family route': [
+      'FAMILY_PARTNER_OR_PARENT',
+      10,
+      { familyPermission: 'PARTNER_TEN_YEAR' },
+    ],
+  } as const;
+  type Kind = keyof typeof kinds;
+  /** The years of `kind` are complete on 2028-08-01. */
+  const holder = (
+    kind: Kind,
+    validTo: string,
+    {
+      after = [],
+      absences = [],
+    }: Partial<
+      Pick<PersonTimeline, 'absences'> & { after: ImmigrationEpisode[] }
+    > = {},
+  ) => {
+    const [route, years, extra] = kinds[kind];
+    return person(
+      [ep(route, `${2028 - years}-08-01`, validTo, extra), ...after],
+      {
+        absences,
+        relationships: [
+          { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+        ],
+      },
+    );
+  };
+  const dateOf = (timeline: PersonTimeline) =>
+    assess(day, { timeline }).earliestDate;
+
+  test.each(Object.keys(kinds) as Kind[])(
+    '%s: the same day whenever it ends',
+    (kind) => {
+      for (const validTo of [
+        '2027-12-31',
+        '2028-07-03',
+        '2028-07-04',
+        '2028-07-15',
+        '2028-07-31',
+        '2028-08-01',
+        '2028-08-15',
+      ])
+        expect(dateOf(holder(kind, validTo))).toBe('2028-07-04');
+      // Before that day it has to be renewed first, and is taken as renewed.
+      const texts = (validTo: string) =>
+        assess(day, { timeline: holder(kind, validTo) }).assumptions.join();
+      expect(texts('2028-07-03')).not.toContain('section 3C');
+      expect(texts('2028-07-04')).toContain(
+        '申请在 2028-08-01 仍待决定且未撤回，原许可按 Immigration Act 1971 section 3C 延续至该参考日',
+      );
+      expect(texts('2028-08-01')).not.toContain('section 3C');
+    },
+  );
+
+  test.each(Object.keys(kinds) as Kind[])(
+    '%s: a permission recorded for later is not taken up before the decision',
+    (kind) => {
+      const [route, , extra] = kinds[kind];
+      for (const after of [
+        student('2028-08-01'),
+        ep('OTHER', '2028-08-01', '2030-12-31'),
+        // The same route again, after a gap.
+        ep(route, '2028-08-20', '2031-08-19', extra),
+      ]) {
+        const timeline = holder(kind, '2028-07-31', { after: [after] });
+        expect(dateOf(timeline)).toBe('2028-07-04');
+        const then = onDay('2028-07-04', day, { timeline });
+        expect(then.outcome).not.toBe('LIKELY_NOT_ELIGIBLE');
+        expect(then.assumptions.join()).toMatch(
+          new RegExp(
+            `你登记的 ${after.validFrom} 起的.*许可当作还没有取得：递交定居申请以后、决定以前，假设你不再申请别的许可。`,
+          ),
+        );
+        // Nor is there anything to file on once it has ended.
+        const late = onDay('2028-08-01', day, { timeline });
+        expect(late.decidedBy ?? []).not.toContain(
+          late.rules.find(({ id }) => /RESIDENCE-[35]Y$/.test(id))?.id,
+        );
+      }
+    },
+  );
+
+  test('leaving the UK by the day counted back from ends section 3C', () => {
+    for (const [from, to] of [
+      ['2028-07-20', '2028-07-25'],
+      ['2028-07-25', '2028-08-10'],
+    ])
+      expect(
+        dateOf(
+          holder('UK Ancestry', '2028-07-31', { absences: [{ from, to }] }),
+        ),
+      ).toBe(to > '2028-08-01' ? '2028-08-10' : to);
+    // A trip before the application changes nothing.
+    expect(
+      dateOf(
+        holder('UK Ancestry', '2028-07-31', {
+          absences: [{ from: '2028-06-01', to: '2028-07-04' }],
+        }),
+      ),
+    ).toBe('2028-07-04');
+  });
+
+  test('Long Residence as well, and the 5-year family route by its own rules', () => {
+    // On routes that count for nothing else.
+    const law = assess('2027-06-01', {
+      timeline: person([
+        ep('SKILLED_WORKER', '2018-08-01', '2023-05-31', engineer),
+        ep('INNOVATOR_FOUNDER', '2026-06-01', '2028-07-31'),
+        ep('STUDENT', '2023-06-01', '2026-05-31'),
+      ]),
+    });
+    expect(law).toMatchObject({
+      earliestDate: '2028-07-04',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    });
+    // E-ILRP.1.3: five years on the day of the application.
+    for (const validTo of ['2028-07-15', '2028-07-31', '2028-12-31'])
+      expect(
+        dateOf(
+          person(
+            [
+              ep('FAMILY_PARTNER_OR_PARENT', '2023-08-01', validTo, {
+                familyPermission: 'PARTNER_FIVE_YEAR',
+              }),
+            ],
+            {
+              cashSavings: 100000,
+              relationships: [
+                { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+              ],
+            },
+          ),
+        ),
+      ).toBe('2028-08-01');
+  });
+
+  test.each([
+    ['Skilled Worker', 'PARTNER', 'CL-SW-PARTNER-5Y'],
+    ['Skilled Worker', 'PARENT', 'CL-SW-CHILD'],
+    ['Global Talent', 'PARTNER', 'CL-GT-DEPENDANT'],
+    ['Global Talent', 'PARENT', 'CL-GT-DEPENDANT'],
+    ['Hong Kong BN(O)', 'RELATIVE', 'CL-HKBNO-DEPENDANT'],
+    ['the 10-year family route', 'PARENT', 'CL-FAMILY-CHILD'],
+  ] as const)('%s: a dependant (%s) applies with them', (kind, of, id) => {
+    const [route, years] = kinds[kind];
+    const dependant = (validTo: string) =>
+      person(
+        [
+          ep(route, `${2028 - years}-08-01`, validTo, {
+            role: 'DEPENDANT',
+            dependantOf: of,
+          }),
+        ],
+        of === 'PARENT' ? { dateOfBirth: '2015-01-01' } : {},
+      );
+    const assumptions = (locale?: 'en') => {
+      const law = assess(day, {
+        timeline: dependant('2030-07-31'),
+        principal: holder(kind, '2028-07-31', {
+          after: [student('2028-08-01')],
+        }),
+        locale,
+      });
+      expect(law).toMatchObject({ earliestDate: '2028-07-04' });
+      expect(law.decidedBy).toContain(id);
+      expect(law.rule(id)!.sources).toContainEqual({
+        srcId: 'SRC-055',
+        locator: 's 3C(1)–(3)',
+      });
+      return law.assumptions;
+    };
+    // The principal’s permission ends first; theirs does not.
+    expect(assumptions()).toEqual(
+      expect.arrayContaining([
+        expect.stringMatching(
+          /^共同递交日以主申请人在其许可有效期内递交.*申请在 2028-08-01 仍待决定/,
+        ),
+        '主申请人登记的 2028-08-01 起的学生许可当作还没有取得：递交定居申请以后、决定以前，假设主申请人不再申请别的许可。',
+      ]),
+    );
+    expect(assumptions().join()).not.toContain('你登记的');
+    expect(assumptions('en')).toContain(
+      'The Student permission recorded for the principal applicant from 2028-08-01 is taken as not granted yet: between applying for settlement and the decision, they are assumed to apply for no other permission.',
+    );
+    // Theirs ends as well, with nothing after it.
+    const both = assess(day, {
+      timeline: dependant('2028-07-31'),
+      principal: holder(kind, '2028-07-31'),
+    });
+    expect(both.earliestDate).toBe('2028-07-04');
+    expect(both.assumptions.join()).toContain('共同递交日以主申请人');
+    if (of !== 'PARENT')
+      expect(both.assumptions.join()).toContain('此日期以在许可到期前');
+  });
+
+  test('a partner who can only apply later is told of that day', () => {
+    // Their own five years would do on 2028-07-04, the principal’s on
+    // 2028-12-04, when the partner’s permission is taken as renewed.
+    const law = assess(day, {
+      timeline: person([
+        ep('GLOBAL_TALENT', '2023-08-01', '2028-07-31', partnerOf),
+      ]),
+      principal: person([
+        ep('GLOBAL_TALENT', '2024-01-01', '2032-12-31', talent),
+      ]),
+    });
+    expect(law.earliestDate).toBe('2028-12-04');
+    expect(law.assumptions.join()).not.toContain('section 3C');
+  });
+
+  test('not on a permission that is no basis for the application', () => {
+    // On Skilled Worker by then: no application as a Global Talent.
+    const law = assess(day, {
+      timeline: person([
+        ep('GLOBAL_TALENT', '2023-08-01', '2027-12-31', talent),
+        ep('SKILLED_WORKER', '2028-01-01', '2028-07-31', engineer),
+      ]),
+    });
+    expect(law).toMatchObject({
+      earliestDate: '2033-07-04',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    });
+  });
+
+  test('the sources and the words, only where the day rests on it', () => {
+    const sources = (validTo: string, locale?: 'en') => {
+      const law = assess(day, {
+        timeline: holder('Global Talent', validTo, {
+          after: [student('2028-08-20')],
+        }),
+        locale,
+      });
+      return {
+        ...law.rule('CL-GT-RESIDENCE')!,
+        assumptions: law.assumptions,
+      };
+    };
+    const ids = (validTo: string) =>
+      sources(validTo).sources.map(({ srcId }) => srcId);
+    expect(ids('2028-07-31').slice(-2)).toEqual(['SRC-055', 'SRC-057']);
+    expect(ids('2028-08-19')).not.toContain('SRC-055');
+    expect(sources('2028-07-31', 'en').assumptions).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining(
+          'the application is still pending and has not been withdrawn on 2028-08-01, so Immigration Act 1971 section 3C extends your permission to that reference date.',
+        ),
+        'The Student permission you recorded from 2028-08-20 is taken as not granted yet: between applying for settlement and the decision, you are assumed to apply for no other permission.',
+      ]),
+    );
+  });
+
+  test('the earlier day can be under the rules before the reform, or before B2', () => {
+    // Five years on 2027-02-10, filed on 2027-01-13: not under HC 791.
+    const worker = person([
+      ep('SKILLED_WORKER', '2022-02-10', '2027-01-31', {
+        socCode: '2136',
+        salary: 42000,
+      }),
+    ]);
+    expect(assess(december, { timeline: worker })).toMatchObject({
+      pathwayYears: 5,
+      earliestDate: '2027-01-13',
+    });
+    expect(onDay('2027-01-13', december, { timeline: worker }).outcome).toBe(
+      'LIKELY_ELIGIBLE',
+    );
+    // Five years on 2027-04-20, filed on 2027-03-23, when B1 is enough.
+    const talentHolder = person(
+      [ep('GLOBAL_TALENT', '2022-04-20', '2027-04-10', talent)],
+      b1,
+    );
+    expect(assess(december, { timeline: talentHolder })).toMatchObject({
+      earliestDate: '2027-03-23',
+    });
+    expect(
+      onDay('2027-03-23', december, { timeline: talentHolder }).outcome,
+    ).toBe('LIKELY_ELIGIBLE');
+  });
+
+  test('a job after the filing: the next Skilled Worker grant stays as recorded, a period in the jobs can rest on section 3C', () => {
+    // SW 21.2(b)(i): care work to 2028-05-31, five years on 2028-06-01.
+    const carer = { socCode: '6135', salary: 26000 };
+    const filed = (after: ImmigrationEpisode[]) =>
+      assess('2028-05-10', {
+        timeline: person(
+          [ep('SKILLED_WORKER', '2023-06-01', '2028-05-31', carer), ...after],
+          {
+            skilledWorkerFiveYear: {
+              date: '2028-05-10',
+              refused: false,
+              careEarnings: true,
+            },
+          },
+        ),
+      });
+    const row = (after: ImmigrationEpisode[]) =>
+      filed(after).rule('CL-SW-FIVE-YEAR')!;
+    expect(row([])).toMatchObject({
+      status: 'PASS',
+      explanation: expect.stringContaining('row A'),
+    });
+    expect(row([]).sources.map(({ srcId }) => srcId)).toContain('SRC-055');
+    expect(row([student('2028-06-01')]).status).toBe('PASS');
+    // Another job from the next day: the period counted back takes it in.
+    expect(
+      row([ep('SKILLED_WORKER', '2028-06-01', '2031-05-31', engineer)])
+        .explanation,
+    ).not.toContain('row A');
+  });
+});

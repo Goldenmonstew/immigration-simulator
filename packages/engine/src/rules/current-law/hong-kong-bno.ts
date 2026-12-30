@@ -14,6 +14,7 @@ import {
   residenceAssumptions,
   residenceCompleted,
   residencePending,
+  section3CAssumptions,
   RULE_SET,
   absenceAssumption,
   hongKongBnoDependant,
@@ -192,7 +193,6 @@ export function hongKongBnoResidence(
         // filing keeps the date (review33a-5).
         appliesOn: (e) => e.route === 'HONG_KONG_BNO',
         notBefore,
-        allowSection3C: true,
       },
     );
   const whole = period(countsForHongKongBno);
@@ -507,15 +507,9 @@ export function hongKongBnoDependantPathway(
       ),
     );
   }
-  if (joint.principal.reliesOnSection3C) {
-    const reference = joint.principal.referenceDate;
-    assumptions.push(
-      L(
-        `共同递交日以主申请人在其许可有效期内递交有效定居申请为前提。假设主申请人留在英国，其申请在 ${reference} 仍待决定且未撤回，原许可按 Immigration Act 1971 section 3C 延续至该参考日。`,
-        `The joint filing date assumes the principal applicant makes a valid settlement application while their permission is valid and stays in the UK. Their application must still be pending and not withdrawn on ${reference} for Immigration Act 1971 section 3C to extend their permission to that reference date.`,
-      ),
-    );
-  }
+  assumptions.push(
+    ...section3CAssumptions(principal.timeline, joint.principal, L, true),
+  );
   if (kind === 'CHILD') {
     return {
       years,
