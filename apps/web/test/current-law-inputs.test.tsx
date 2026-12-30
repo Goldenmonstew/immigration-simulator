@@ -207,8 +207,8 @@ test.each(['zh-CN', 'en'] as const)(
       locale === 'en' ? `: choose ${name(route)}.` : `：选“${name(route)}”。`;
     const notCounted =
       locale === 'en'
-        ? 'does not yet count this time towards the qualifying period for settlement, so the actual date may be earlier.'
-        : '这段时间模拟器先不计入定居所需的合格年限，实际日期可能更早。';
+        ? 'does not yet count this time towards the qualifying period on routes such as Skilled Worker, Global Talent and Hong Kong BN(O), so the actual date may be earlier. It does count it towards Long Residence.'
+        : '先不把这段时间计入技术工作者、全球人才、BN(O) 等路线的合格年限，实际日期可能更早；长居照样计入。';
     // The applicant's own form and the principal's.
     for (const principal of [false, true]) {
       const html = show(EpisodesStep, principal);
@@ -240,7 +240,7 @@ test.each(['zh-CN', 'en'] as const)(
       }
       // Tier 1 and Representative of an Overseas Business count towards the
       // qualifying period (SW 21.2(f)-(g), GT 11.3); entered as Other, they
-      // are left out. It is three years for some of Global Talent (GT 11.1).
+      // are left out there, not from the ten years (LR 11.1(a)), as below.
       expect(items[3]).toContain(notCounted);
       expect(items[4]).toContain(
         locale === 'en'

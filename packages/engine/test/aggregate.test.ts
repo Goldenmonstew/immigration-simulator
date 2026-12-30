@@ -748,7 +748,7 @@ describe('current law', () => {
       missing.rules.filter((r) => r.id === 'CL-ENGLISH').map((r) => r.status),
     ).toEqual(['PASS']);
     expect(missing.assumptions.join('')).toContain(
-      'Long Residence 10 年路径按 LR 13.1 单独判断：未填写英语水平',
+      `Long Residence 10 年路径的英语按 LR 13.1 单独核对，以模拟日期 ${SIMULATION_DATE} 为准：未填写英语水平`,
     );
     const a2 = cl({ episodes, english: { cefrLevel: 'A2' } });
     expect(a2.outcome).toBe('LIKELY_NOT_ELIGIBLE');

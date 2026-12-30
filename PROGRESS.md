@@ -3639,6 +3639,8 @@
 | 4623 | "主申请人先定居"的两句说明改成随行家属都适用（任务 288 以后，Skilled Worker 子女、Global Talent 伴侣与子女、10 年家庭路线的子女也会用到，主申请人还可以按长居先定居）。"假如"的勾选框上方写"结果页给随行家属的日期"，不再说"伴侣"。分享链接回到问卷时，写明主申请人按哪条居留年限先定居，例如"按"Long Residence 连续合法居留 10 年"先定居"；看不出的只写已先定居。"此前没有被拒过"和"那次申请需要回答的题在问卷最后一步"只在按 Skilled Worker 5 年定居、那天会问是否被拒过时写。随机 26,000 个家庭里用到这个假设的 2,745 个，写出的路线与引擎所用的全部一致，看不出的 275 个 | `apps/web/lib/questionnaire.ts`、`apps/web/app/uk/simulate/steps/basic.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/whatif-renewal.test.tsx`、`docs/contracts.md` |
 | 4624 | 旧签证说明里的"5 年"改成统称（Codex 第 2 轮）：Global Talent 有一类背书只要 3 年（SRC-021 GT 11.1(a)），选"其他"的那句改写"模拟器先不计入定居所需的合格年限，实际日期可能更早"，英文用 qualifying period | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx` |
 | 4629 | 英国旧签证与短期英语课程怎么选的说明，由每段签证各重复一次（手机上每次约 12 行）改成签证列表上方只出现一次、默认收起的一处："以前的签证（Tier 1、Tier 2、Innovator、海外企业代表）或短期英语课程怎么选"。展开后每种签证一条，"先不计入定居所需的合格年限，实际日期可能更早"保留。主申请人的问卷同样出现一次；各段签证的下拉框不再带说明 | `apps/web/app/uk/simulate/steps/episodes.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
+| 4660 | 英国随行家属的日期，只差主申请人英语（或 Life in the UK）的，也不再叫"最早可申请日期"。主申请人到那天已知不够的，标题写"X 起满足时间条件（主申请人的"定居英语要求"还要另外满足……）"，日期叫"仅按时间条件推算的日期"；主申请人没有填的，叫法不变。例如 Global Talent 主申请人 B1、子女随行，原来标"最早可申请日期 2027-05-04"，摘要却写要主申请人达到 B2。依据引擎的 `principalNeeds`，只看日期所依据的那条家属规则 | `apps/web/lib/gap-summary.ts`、`apps/web/components/gap-summary.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/gap-summary.test.tsx`、`apps/web/test/uk-skilled-worker.ts`、`docs/contracts.md` |
+| 4661 | 旧签证说明写准确：Tier 1 与 Representative of an Overseas Business 选"其他"，不计入的只是技术工作者、全球人才、BN(O) 等路线的合格年限，长居照样计入（SRC-005 LR 11.1(a)）；原来写"先不计入定居所需的合格年限"，会让人以为长居也不算 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
 ## 2026-12-27 任务 290
 
 | # | 改动描述 | 涉及文件 |
@@ -3690,3 +3692,10 @@
 |---|---|---|
 | 4640 | 英国随行家属的规则结果加可选字段 `principalNeeds`：主申请人在所给的那天还差哪几项，与说明里"前提是主申请人的「……」"用同一份列表，没有缺项时不给；`adaptUkResult` 原样带过去，供网页和 App 判断"只差主申请人英语"。现有名字、取值、说明都不变。测试用的人物和家庭抽到 `uk-people.ts` 共用 | `packages/engine/src/types.ts`、`packages/engine/src/rules/current-law/{dependants,family,global-talent,hong-kong-bno,skilled-worker}.ts`、`packages/engine/test/{uk-293.test,uk-288.test,uk-people}.ts`、`docs/contracts.md` |
 | 4641 | 以前的两类英国签证单独成项：`TIER_1`（Entrepreneur、Investor、General）与 `OVERSEAS_BUSINESS_REPRESENTATIVE`（Representative of an Overseas Business）。以主申请人身份持有的计入 Skilled Worker（SW 21.2(f)–(g)）与 Global Talent（GT 11.3(f)、(h)）的年限，计入 BN(O) 的年限不论身份（SRC-861 p54），长居照合法居留计入；Innovator Founder、UK Ancestry、难民保护、5 年家庭路线的条文没有列，不计入。改革方案的两份清单都没有这两类，只在 p27 写 Tier 1 (Investor) 本身不受影响，所以给待确认（PD-747），做法同规则外许可。评估日仍持这两类的，说明写没有建模。原来选"其他"的结果不变，提醒可以改选 | `packages/policy-data/src/{routes,data/display-names}.ts`、`packages/engine/src/rules/es-residence.ts`、`packages/engine/src/rules/current-law/{shared,scope,skilled-worker,global-talent,hong-kong-bno}.ts`、`packages/engine/test/uk-293.test.ts`、`docs/{contracts,pending-details}.md` |
+
+## 2026-12-30 任务 294（线上小修复，英国说明文字）
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 4700 | 英国现行法律栏 `summary` 的句子按所写条件都要成立。说"达到 B2 的话，某路线某日（或现在）就可以递交"时，那天另有待确认的一律写"还要确认"：原来所选的是同一条路线、也有这一项待确认的会漏写（快满 65 岁的 Skilled Worker 最多，5 年家庭伴侣和随行家属也有）；"主申请人达到……你某日就可以递交"补写主申请人别的待确认的。主申请人要到的一级，两人一同递交的改按那天算（原来写成他今天要的 B1）。日期、结论、检查项不变 | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-294.test.ts`、`docs/contracts.md` |
+| 4701 | 英国现行法律栏的假设写明按哪一天核对：长居的英语以模拟日期为准，历史上的 UK Ancestry 许可以可以递交的那天为准。原来没写日期，和 `summary` 里"达到 B2 的话，长居某日就可以递交"看上去矛盾 | `packages/engine/src/aggregate.ts`、`packages/engine/test/{uk-294,aggregate,residence-dates}.test.ts`、`docs/contracts.md` |

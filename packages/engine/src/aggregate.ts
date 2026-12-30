@@ -920,12 +920,26 @@ const ifBothMeet = (
   theirs: string,
   route: FilingRoute,
   day: string,
-  rest = '',
 ) => {
   const own = needsOf(L, route);
+  // What else the principal has to confirm is in the premise, if any.
+  const titles = route.settlesFirst
+    ? []
+    : route.candidate.rules
+        .flatMap(({ principalNeeds = [] }) => principalNeeds)
+        .filter(({ id }) => !LANGUAGE_RULES.includes(id))
+        .map(({ title }) => L(`「${title}」`, `“${title}”`));
+  const rest =
+    ifSettledFirst(L, route) +
+    (titles.length
+      ? L(
+          `；还要确认：主申请人的${titles.join('')}`,
+          `. Still to confirm for the principal applicant: ${titles.join(', ')}`,
+        )
+      : '');
   return L(
-    `主申请人${theirs}${own && `、你${own}`} 的话，你${day}就可以递交${ifSettledFirst(L, route)}${rest}。`,
-    `If the principal applicant has ${theirs}${own && ` and you have ${own}`}, you could apply ${day}${ifSettledFirst(L, route)}${rest}.`,
+    `主申请人${theirs}${own && `、你${own}`} 的话，你${day}就可以递交${rest}。`,
+    `If the principal applicant has ${theirs}${own && ` and you have ${own}`}, you could apply ${day}${rest}.`,
   );
 };
 
@@ -967,16 +981,12 @@ function otherRouteNote(
     `${name}${name.endsWith('）') ? '' : ' '}${day}`;
   const others = [...unsorted].sort(byDay);
   const premise = (r: FilingRoute) => ifSettledFirst(L, r);
-  // What the principal has to confirm is in the premise, and what the result
-  // leaves open on the selected route is said there.
   const isSelected = (r: FilingRoute) => r.name === selected?.name;
-  const confirm = (r: FilingRoute) => {
-    const titles = r.unconfirmed.filter(
-      (title) =>
-        !r.settlesFirst &&
-        (r === selected ||
-          !(isSelected(r) && selected!.unconfirmed.includes(title))),
-    );
+  // What the principal has to confirm is in the premise.
+  const confirm = (r: FilingRoute, said: string[] = []) => {
+    const titles = r.settlesFirst
+      ? []
+      : r.unconfirmed.filter((title) => !said.includes(title));
     return titles.length
       ? L(
           `；还要确认：${titles.join('、')}`,
@@ -1129,15 +1139,18 @@ function otherRouteNote(
       )
       .join(L('，', ' and ')),
   );
-  if (first === aged && isSelected(first))
+  if (first === aged && isSelected(first)) {
+    // The result says what it leaves open on this route.
+    const open = premise(first) + confirm(first, selected.unconfirmed);
     return {
       routes: [],
       text: `${lacking}${L('。', '.')}`,
       then: L(
-        `等到 ${first.day} 再递交的话，你已满 ${age} 岁，免英语和 Life in the UK${premise(first)}${confirm(first)}。`,
-        `If you wait until ${first.day} to apply, you will be ${age} or over and exempt from English and Life in the UK${premise(first)}${confirm(first)}.`,
+        `等到 ${first.day} 再递交的话，你已满 ${age} 岁，免英语和 Life in the UK${open}。`,
+        `If you wait until ${first.day} to apply, you will be ${age} or over and exempt from English and Life in the UK${open}.`,
       ),
     };
+  }
   const why =
     first === aged
       ? L(
@@ -1213,10 +1226,15 @@ function principalNote(
   if ((selected && enough(selected)) || others.some(enough)) return undefined;
   const now = met.day === simulationDate;
   const age = cl.values.settlementExemptionAge.value;
+  const { residence, needs } = short.application;
+  // Applying together, they need the level of that day, not of their own.
+  const then = met.settlesFirst
+    ? undefined
+    : principalOpenOn(ctx, residence ?? '', met.day).needs;
   return (
     ifBothMeet(
       L,
-      short.application.needs!,
+      then ?? needs!,
       met,
       now ? L('现在', 'now') : L(` ${met.day} `, `from ${met.day}`),
     ) +
@@ -2147,8 +2165,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   if (lrLanguage[0].status !== english.status) {
     assumptions.push(
       L(
-        `Long Residence 10 年路径按 LR 13.1 单独判断：${lrLanguage[0].explanation}`,
-        `The 10-year Long Residence pathway is checked separately under LR 13.1. ${lrLanguage[0].explanation}`,
+        `Long Residence 10 年路径的英语按 LR 13.1 单独核对，以模拟日期 ${ctx.simulationDate} 为准：${lrLanguage[0].explanation}`,
+        `English for the 10-year Long Residence pathway is checked separately under LR 13.1, as of the simulation date, ${ctx.simulationDate}. ${lrLanguage[0].explanation}`,
       ),
     );
   }
@@ -2168,8 +2186,8 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     for (const rule of atFiling.filter((r) => r.status !== 'PASS'))
       assumptions.push(
         L(
-          `按此前的 UK Ancestry 许可定居时：${rule.explanation}`,
-          `For settlement on the previous UK Ancestry permission: ${rule.explanation}`,
+          `按此前的 UK Ancestry 许可定居时，以 ${filingDate} 为准：${rule.explanation}`,
+          `For settlement on the previous UK Ancestry permission, as of ${filingDate}: ${rule.explanation}`,
         ),
       );
   }
@@ -2294,26 +2312,10 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
     .find(Boolean);
   const settledFirst = withPrincipal?.takenAsSettledOn;
   // With no other note, that the date itself takes the principal's English.
-  const theirTitles = route?.settlesFirst
-    ? []
-    : (theirs?.open ?? [])
-        .filter((r) => !isLanguage(r))
-        .map((r) => L(`「${r.title}」`, `“${r.title}”`));
   const onTheirs =
     theirs?.needs &&
     (!other || other.onDate) &&
-    ifBothMeet(
-      L,
-      theirs.needs,
-      route!,
-      L(` ${date} `, `from ${date}`),
-      theirTitles.length
-        ? L(
-            `；还要确认：主申请人的${theirTitles.join('')}`,
-            `. Still to confirm for the principal applicant: ${theirTitles.join(', ')}`,
-          )
-        : '',
-    );
+    ifBothMeet(L, theirs.needs, route!, L(` ${date} `, `from ${date}`));
   const summary = [
     settledFirst &&
       (decision.decidedBy?.some((id) => DEPENDANT_RULES.includes(id)) ??

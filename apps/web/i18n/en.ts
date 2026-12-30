@@ -512,7 +512,9 @@ export const en: Record<keyof typeof zhCN, string> = {
   'gap.earliest':
     'Based on the current situation, the earliest projected application date is {date} (assuming permission continues without a gap and the other requirements are still met then)',
   'gap.timeMet':
-    'Based on the current situation, the time requirements are met from {date} (“{rules}” must be met separately; this assumes permission continues without a gap and the other requirements are still met then)',
+    'Based on the current situation, the time requirements are met from {date} ({rules} must be met separately; this assumes permission continues without a gap and the other requirements are still met then)',
+  'gap.ownRule': '“{rule}”',
+  'gap.principalRule': 'the principal applicant’s “{rule}”',
   'gap.completion':
     'The selected pathway completes conditionally on {date}, provided the other requirements are still met then; this is not the earliest application date',
   'gap.reassess':
@@ -911,7 +913,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'episodes.olderVisas.innovatorFounder':
     'Innovator: choose Innovator Founder.',
   'episodes.olderVisas.other':
-    'Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business: choose Other. The simulator does not yet count this time towards the qualifying period for settlement, so the actual date may be earlier.',
+    'Tier 1 (Entrepreneur, Investor or General) and Representative of an Overseas Business: choose Other. The simulator does not yet count this time towards the qualifying period on routes such as Skilled Worker, Global Talent and Hong Kong BN(O), so the actual date may be earlier. It does count it towards Long Residence.',
   'episodes.olderVisas.visit':
     'Short-term Student (English language) and its predecessors: choose Visit. That time does not count towards Long Residence (LR 11.1(a)), and Student or Other would make the Long Residence date too early. For a short course on an ordinary Student visa, still choose Student.',
   'episodes.from': 'Valid from',

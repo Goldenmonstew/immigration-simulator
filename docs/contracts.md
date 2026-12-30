@@ -75,7 +75,7 @@ const threshold = es.values.earningsThreshold5Year.value; // 50271, SRC-001 p15/
     - 现行法律：以主申请人身份持有的，计入 Skilled Worker（SRC-004 SW 21.2(f)–(g)；HC 791 起 SW 21.4(f)–(g)）与 Global Talent（SRC-021 GT 11.3(f)、(h)）的连续期，条文写明 "not as a dependant"；计入 BN(O) 的连续期，不论身份（SRC-861 p54）；Long Residence 按合法居留计入。Innovator Founder、UK Ancestry、难民保护、5 年家庭路线的条文没有列，不计入；10 年家庭路线与 Private Life 照其他可定居路线的写法，只在假设里提醒（PD-069）。
     - 改革方案：两份清单（SRC-001 p23、p24）都没有列，`ROUTE_GROUPS` 为空。紧接在工作或家庭许可之前的，`ES-RESIDENCE` 为 `UNKNOWN`（PD-747），与 LOTR 同一做法：日期不计入这段时间，写在 `pathwayCompletionDate`。之后转到人权或保护类路线的，本来就不能合并（p25）。
     - 评估日仍持这两类许可的：`CL-SCOPE` 为 `UNKNOWN`，说明写这条路线自己的定居条件没有建模。
-    - 原来选 `OTHER` 的含义不变，仍不计入；紧接其前、年限又还没满的，`CL-SW-RESIDENCE-5Y`、`CL-GT-RESIDENCE`、`CL-HKBNO-RESIDENCE-5Y` 的假设提醒可以改选。
+    - 原来选 `OTHER` 的含义不变，这几条路线仍不计入（长居照样计入，SRC-005 LR 11.1(a) 没有排除）；紧接其前、年限又还没满的，`CL-SW-RESIDENCE-5Y`、`CL-GT-RESIDENCE`、`CL-HKBNO-RESIDENCE-5Y` 的假设提醒可以改选。
   - 旧签证在问卷里怎么填，写在签证列表上方一处默认收起的说明里（`episodes.olderVisas`，本人和主申请人的问卷各出现一次；主申请人定居时所持的路线另用 `principal.settledRouteHint`，不写短期英语课程和是否计入）。Tier 2 (General) 填 `SKILLED_WORKER`（SRC-050 §22.1），Tier 1 (Exceptional Talent) 填 `GLOBAL_TALENT`，Innovator 填 `INNOVATOR_FOUNDER`，Tier 1 (Entrepreneur／Investor／General) 填 `TIER_1`，Representative of an Overseas Business 填 `OVERSEAS_BUSINESS_REPRESENTATIVE`（任务 293 起）。Short-term Student (English language) 及其前身填 `VISIT`：Long Residence 不计这段时间（SRC-005 LR 11.1(a)），填 `STUDENT` 或 `OTHER` 会让长居的日期偏早；普通 Student 签证的短期课程仍填 `STUDENT`。
 - 数据表在 `policy-data/src/data/`，从包入口导出：
   - `publicFundsBenefits`：`{ publicFunds, notPublicFunds }`，每项 `{ benefitType, name, source }`，来自 SRC-006 各小节。**`benefitType` 命名约定**：SRC-006 上的英文福利名，去掉撇号与括号说明，转大写蛇形（`Universal Credit` → `UNIVERSAL_CREDIT`，`Carer’s Allowance` → `CARERS_ALLOWANCE`，`Statutory Maternity Pay` → `STATUTORY_MATERNITY_PAY`）；原文一条列了两种福利的拆成两项（`CHILD_TAX_CREDIT`、`WORKING_TAX_CREDIT`），英格兰 / 北爱尔兰重复列出的 Social Fund 支付只保留一项；`Job Seekers` / `Jobseeker’s` 统一为 `JOBSEEKERS`，`&` 写作 `AND`；按法条描述的长条目用简称（`COUNCIL_TAX_REDUCTION`、`LOCAL_AUTHORITY_DISCRETIONARY_PAYMENT`、`SCOTTISH_WELFARE_FUND_PAYMENT` 等）。取值以数据表为准。`BenefitEpisode.benefitType` 填这里的值；不在两张表里的值，`ES-PUBLIC-FUNDS` 给 `UNKNOWN`（PD-013）。问卷下拉直接用 `name` 显示。
@@ -791,7 +791,7 @@ export const currentLaw2027_01 = {
 
 - 背书、`familyPermission`、`privateLifeRoute` 缺省时，对应的居留规则本来就在候选里（`UNKNOWN`）。Skilled Worker、HK BN(O) 未满 18 岁子女、Global Talent 与家庭子女这几类 dependant 候选没有单独的居留规则：时点已经在 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`、`CL-HKBNO-DEPENDANT`、`CL-GT-DEPENDANT`、`CL-FAMILY-CHILD` 里。Earned Settlement 栏的 `ES-RESIDENCE` 本来就在每条候选里，不需要补。
 - 补上居留规则后，每条现行法律候选都能由 `decidedBy` 区分。只看候选规则时，Long Residence、HK BN(O)、UK Ancestry 都是 `CL-ENGLISH` + `CL-KOL`。16.2 据此判断主申请人走哪条路线。差距摘要也能列出"居留未满"这一条：未满期时该规则为 `FAIL`。
-- Long Residence 候选的英语按 LR 13.1 单独核对（§7）。`decidedBy` 里的 `CL-ENGLISH` 指 `rules[]` 中按当前路线核对的那一条；两者状态不同时，`assumptions` 里已有说明。
+- Long Residence 候选的英语按 LR 13.1 单独核对（§7）。`decidedBy` 里的 `CL-ENGLISH` 指 `rules[]` 中按当前路线核对的那一条；两者状态不同时，`assumptions` 里已有说明，写明以模拟日期为准（任务 294）；推算到以后的长居，那天要哪一级看 `summary`。历史上的 UK Ancestry 许可（CR 1.1(d)）那一句以可以递交的那天为准，也写出日期。
 
 实现：`Candidate` 加可选字段 `residence?: RuleId`，取值见上表；`decide()` 返回所选候选的规则 ID 加 `residence`；`toAssessment` 按 `rules[]` 过滤并排序。不另建候选 ID。Earned Settlement 的 dependant（§8）只有一条候选；主申请人年限未知时（`esDependantSettlement` 无结果），结论不经 `decide()`，没有 `decidedBy`，此时也没有 `pathwayYears`。
 
@@ -1004,7 +1004,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - SRC-014 EL 4.1 与 SRC-025 KoLL 2.2(a)(i)、4.8–4.10 的国籍分支使用 `nationality`，假设申请人能提交规则接受的国籍证明。英国海外领土公民使用护照国籍代码 `GBD`。Long Residence 单独按其适用等级和证据核对英语。
 - `PersonTimeline.englishFifteenYearException` 可记录为指定申请日核对过的在英居留、A2 资格和教师证据。EL 1.1(d)／KOL 1.1(d) 按合格在英许可期限，KoLL 3.2、4.14 另核对适用的许可类别与国籍。缺证据时保留 `UNKNOWN`。问卷沿用现有步骤，分享校验接受可选证据字段。
 - 现行法投影的 `earliestDate` 表示条件性居留日期。入选候选适用的英语与 Life in the UK 规则按该日期、该路线和同日适用的豁免重算。仍待满足或确认的规则同时写入 `assumptions`，由结果页面使用。
-- 网页按英语与 Life in the UK 到那天是否满足，区分这一天的叫法（任务 289，`unmetOnDate`）。入选候选里 `CL-ENGLISH` 或 `CL-KOL` 是 `FAIL` 的：“还差什么”写“{date} 起满足时间条件”，并点名要另外满足的那一条；结果页、分享、打印、“假如”页（含手机摘要）和进度页把日期叫作“仅按时间条件推算的日期”，不叫“最早可申请日期”。“假如”里两侧的日期各用各的叫法：调整前是这种日期的，点进那一天以后仍写着它，不改叫“最早可申请日期”；另一侧有可申请日期的（例如把英语调到 B2），分两行写。只是没填的（`UNKNOWN`）叫法不变。`earliestDate` 的取值不变。
+- 网页按英语与 Life in the UK 到那天是否满足，区分这一天的叫法（任务 289，`unmetOnDate`）。入选候选里 `CL-ENGLISH` 或 `CL-KOL` 是 `FAIL` 的，以及随行家属日期所依据的那条规则（在 `decidedBy` 里）的 `principalNeeds` 有这两项之一是 `FAIL` 的：“还差什么”写“{date} 起满足时间条件”，并点名要另外满足的是哪一条、是不是主申请人的；结果页、分享、打印、“假如”页（含手机摘要）和进度页把日期叫作“仅按时间条件推算的日期”，不叫“最早可申请日期”。“假如”里两侧的日期各用各的叫法：调整前是这种日期的，点进那一天以后仍写着它，不改叫“最早可申请日期”；另一侧有可申请日期的（例如把英语调到 B2），分两行写。只是没填的（`UNKNOWN`）叫法不变。`earliestDate` 的取值不变。
 
 ## 19. 改革栏居留与基本要求（任务 33d）
 
@@ -1173,15 +1173,15 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   - `summary` 的写法（`otherRouteNote`）：
     - 顺序：先写差哪一级英语、哪条路线哪天可以递交，再写预计的 B2（`bnoB2Reminder`，说的是只有 B1 不够），最后写豁免的那一天（65 岁、15 年例外）或另一条路线（`otherRouteNote` 的 `then`）。提醒跟在豁免后面，会让人以为豁免也受影响。所选的就是凭 B1 的 BN(O) 时，提醒跟在"有 B1 就够"后面。
     - 说到的路线里有两条以上还没填 Life in the UK 的，先说这几条都要通过（`testForAll`），再比英语：只在其中一条后面写，会让人以为别的不用考。已通过、豁免的不提；等 15 年例外的路线可能连 Life in the UK 也免（KOL 1.1(d)），不算在内。
-    1. 有比所选的早、只差英语的路线，或者有这样的路线而没有日期（各路线都适用）：写"达到某级的话，哪条路线从哪天起就可以递交"，那天另有待确认的一并列出，有第二条的只写要求更低的。有日期的，再写所选的为什么用这一天（按现行规则等级已够、没有英语要求、那时已满 65 岁，或已满 15 年、有 A2 英语证书的话可能适用例外，EL 1.1(d)(ii)）。
+    1. 有比所选的早、只差英语的路线，或者有这样的路线而没有日期（各路线都适用）：写"达到某级的话，哪条路线从哪天起就可以递交"，那天另有待确认的一并列出（所选的是同一条路线、也有这一项待确认的，照样写；任务 294），有第二条的只写要求更低的。有日期的，再写所选的为什么用这一天（按现行规则等级已够、没有英语要求、那时已满 65 岁，或已满 15 年、有 A2 英语证书的话可能适用例外，EL 1.1(d)(ii)）。
     2. 否则，所选路线的英语或 Life in the UK 还没满足时，取下面最早的一种：满 65 岁以后能递交的路线（各路线都适用）；另一条路线两项都够或不要求（各路线都适用，它还有别的条件待确认的一并列出）；BN(O)、英语没有填时，要求更低的路线。
     3. 满 65 岁以后能递交的路线，是把评估日挪到满 65 岁那天（那天不在英国或正好出境的，挪到返英那天）重新算出来的（`contextOn`：到那天已经到期的最后一段许可假设一直续签，仍有效的照申报的来，最近一个纳税年度的收入沿用），所以提醒里的日期引擎当天都认。
        - 重算是推算，不是真的在那天评估：`projectedFrom` 记着原来的评估日，不倚仗不晚于 2027-01-27 获批的续期，也不读那时还不可能有的拒签（第 24 节）。
        - 主申请人不重新评估，沿用原来推算的路线和日子，早于重算那天的，当作那天仍可递交，或已在原来那天先定居（第 24 节）。他没有答的题不会让随行家属的路线消失，包括他的长居早于 BN(O)、BN(O) 的日子要另外推算的（`principalDate`）。
-       - 所选路线有递交期限的（SW 19.2(e)(ii)），过期后写另一条，例如"技术工作者（10 年）"。那天比主日期多出待确认条件的，也写"还要确认"。
+       - 所选路线有递交期限的（SW 19.2(e)(ii)），过期后写另一条，例如"技术工作者（10 年）"。等到那天再递交、比主日期多出待确认条件的，也写"还要确认"；主日期本身就有的不重复。
        - 随行家属的日子倚仗主申请人先定居的（第 24 节），提醒写"前提是主申请人先按时定居（推算某日起可以申请）"；那天主申请人也能一同递交、要确认的不更多的（`alsoTogether`），不写这个前提。
        - 同一天有几条的，先取不需要这个前提的，再取没有待确认条件的，再取所选路线。
-    4. 随行家属，主申请人只差英语（和没填的 Life in the UK）的（`principalNote`）：当作主申请人已经达到，把家属的路线重算一遍，比家属自己的各条路线都早的，写"主申请人达到某级的话，你某日就可以递交"；家属自己也差的，一并写出要到哪一级。主申请人因此等到 65 岁、家属的日期就落在那天的，再写主申请人那时已满 65 岁。主申请人今天就只差英语、但还有别的待确认的，不按今天算：达到以后他的结果是信息不足，不是一个日期。
+    4. 随行家属，主申请人只差英语（和没填的 Life in the UK）的（`principalNote`）：当作主申请人已经达到，把家属的路线重算一遍，比家属自己的各条路线都早的，写"主申请人达到某级的话，你某日就可以递交"；家属自己也差的，一并写出要到哪一级。主申请人要到的一级，两人一同递交的按那天算，他先定居的按他自己递交那天算；他别的待确认的接着写"还要确认：主申请人的「……」"（任务 294）。主申请人因此等到 65 岁、家属的日期就落在那天的，再写主申请人那时已满 65 岁。主申请人今天就只差英语、但还有别的待确认的，不按今天算：达到以后他的结果是信息不足，不是一个日期。
     5. 以上都没有写、而主日期本身要靠还不够的英语的，写清楚差哪一级（任务 288，`onDate`），与没有日期时的写法相同：
        - 只在到那天已知不够时写，没有填的、可能适用 15 年例外的不写。
        - 本人不够：写"达到 B2 的话，哪条路线主日期就可以递交"。同样差英语、还能更早递交的路线先写，例如"达到 B2 的话，长居 2027-08-04 就可以递交；技术工作者（5 年）2028-06-03 也可以递交"。BN(O) 子女到时已成年的，本人 5 年的 BN(O) 路线因英语不够不是候选，也在这里写（要 B1）。
