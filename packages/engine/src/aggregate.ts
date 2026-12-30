@@ -1386,8 +1386,9 @@ function assessCurrentLaw(ctx: RuleContext, ruleList: Rule[]): CurrentLaw {
   // apply, as an assessment on that day finds.
   const adultBack =
     hkKind === 'CHILD' && !!returned && !minorOn(ctx.timeline, returned);
+  // Or with no day to settle with the parent on.
   const afterMajority =
-    hkKind === 'CHILD' && (hkDependant?.result.status !== 'PASS' || adultBack)
+    hkKind === 'CHILD' && (!hkDependant?.start || adultBack)
       ? adultChildResidence(ctx)
       : undefined;
   const hkOwn = afterMajority ?? hongKongBnoResidence(ctx);

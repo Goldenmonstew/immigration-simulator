@@ -1074,3 +1074,37 @@ describe('the salary on the projected day (SW 24.3)', () => {
     });
   });
 });
+
+describe('a Hong Kong BN(O) child whose parent still has something to meet (HK 57.3)', () => {
+  const child = person(
+    [
+      ep('HONG_KONG_BNO', '2027-08-03', '2030-04-06', {
+        role: 'DEPENDANT',
+        dependantOf: 'PARENT',
+      }),
+    ],
+    { dateOfBirth: '2013-08-24', english: undefined, lifeInTheUk: undefined },
+  );
+  const parent = (over: Partial<PersonTimeline>) =>
+    person([ep('HONG_KONG_BNO', '2025-04-08', '2030-04-16')], over);
+
+  test.each([
+    [{}, 'PASS'],
+    [{ lifeInTheUk: undefined }, 'UNKNOWN'],
+    [{ ...b1, lifeInTheUk: undefined }, 'UNKNOWN'],
+    [{ english: undefined }, 'UNKNOWN'],
+  ] as const)('keeps the day they can apply together (%o)', (over, status) => {
+    const law = assess('2027-11-12', {
+      timeline: child,
+      principal: parent(over),
+    });
+    expect(law).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      earliestDate: '2030-03-11',
+      decidedBy: ['CL-HKBNO-DEPENDANT', 'CL-ENGLISH', 'CL-KOL'],
+    });
+    expect(law.rule('CL-HKBNO-DEPENDANT')!.status).toBe(status);
+    // Under 18 then, so five years of their own do not come into it.
+    expect(law.rule('CL-HKBNO-RESIDENCE-5Y')).toBeUndefined();
+  });
+});
