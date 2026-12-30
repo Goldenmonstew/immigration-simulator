@@ -5,9 +5,10 @@ import { t } from '../i18n';
 import { ptConditionTitles } from '../i18n/countries/portugal-module';
 import type { EditAction, Question, QuestionSection } from '../lib/machine';
 import {
-  activePortugalAnswers,
-  validatePortugalStep,
   type PortugalDraft,
+  activePortugalAnswers,
+  decodePortugalDraft,
+  validatePortugalStep,
 } from '../lib/portugal-draft';
 import {
   PT_TARGETS,
@@ -1739,11 +1740,104 @@ test('a permit changed for by then is judged on the record, not on the category 
   ]);
   // The same on another date to compare, but not on the questionnaire's own.
   const { whatif } = portugalModule;
-  const on = (simulationDate: string) =>
-    whatif.apply(changed, { ...whatif.initial(changed), simulationDate });
+  const on = (simulationDate: string, from = changed) =>
+    whatif.apply(from, { ...whatif.initial(from), simulationDate });
   expect(status(on('2032-03-02'))).toBe('UNKNOWN');
   expect(status(on('2027-02-28'))).toBe('NOT_MET');
   expect(on(changed.simulationDate)).toEqual(activePortugalAnswers(changed));
+  // And with the questionnaire's date changed, where it is asked again.
+  const dated = (from: PortugalDraft, ...dates: (string | null)[]) =>
+    dates.reduce(
+      (draft, date) => edit(draft, set('pt-simulationDate', date)),
+      from,
+    );
+  const asked = (from: PortugalDraft) => {
+    const found = question(from, 4, category);
+    return found && 'value' in found ? found.value : found?.state;
+  };
+  const later = dated(changed, '2032-03-02');
+  for (const date of ['2027-02-28', '2027-03-01', '2032-03-02'])
+    expect(machine.activeAnswers(dated(changed, date)), date).toEqual(
+      machine.activeAnswers(on(date)),
+    );
+  expect(asked(changed)).toBe('temporary-protection');
+  expect(asked(later)).toBe('unanswered');
+  expect(status(later)).toBe('UNKNOWN');
+  // Whatever the year reads while it is typed, and back again.
+  const typed = ['0002-03-02', '0020-03-02', '0203-03-02'];
+  expect(asked(dated(changed, null))).toBe('temporary-protection');
+  expect(asked(dated(changed, null, ...typed, '2032-03-02'))).toBe(
+    'unanswered',
+  );
+  for (const back of [today, '2027-02-28']) {
+    const again = dated(later, null, ...typed, back);
+    expect(asked(again)).toBe('temporary-protection');
+    expect(status(again)).toBe('NOT_MET');
+  }
+  // The first date is the one it was answered for, once there was one.
+  const seasonal = filled(
+    permanent,
+    ...history([['temporary', '2024-03-01']]),
+    set(category, 'seasonal'),
+  );
+  expect(asked(dated(seasonal, ...typed, '2027-01-10'))).toBe('seasonal');
+  const undated = edit(
+    seasonal,
+    set('pt-simulationDate', null),
+    set(category, 'seasonal'),
+  );
+  expect(asked(dated(undated, '2027-01-10'))).toBe('seasonal');
+  // Answered then, it is the answer for that date.
+  const answered = edit(later, set(category, 'qualifying'));
+  expect(asked(answered)).toBe('qualifying');
+  expect(status(answered)).toBe('MET');
+  expect(asked(dated(answered, '2033-01-01'))).toBe('qualifying');
+  expect(asked(dated(answered, today))).toBe('temporary-protection');
+  // It is kept with the draft, for either answer; a date that cannot be read
+  // is not.
+  const stored = (draft: PortugalDraft) =>
+    machine.decodeStoredDraft(
+      JSON.parse(JSON.stringify(machine.encodeStoredDraft(draft))),
+      today,
+    );
+  expect(stored(later)).toEqual({
+    status: 'intact',
+    draft: later,
+    dropped: [],
+  });
+  const broken = {
+    ...later,
+    longTerm: { ...later.longTerm, currentCategoryOn: '2026-13-01' },
+  };
+  expect(stored(broken)).toMatchObject({ status: 'intact', dropped: [] });
+  expect(asked(stored(broken).draft!)).toBe('temporary-protection');
+  expect(decodePortugalDraft(broken)).toBeUndefined();
+  expect(decodePortugalDraft(later)?.longTerm).toEqual(later.longTerm);
+  // The hint beside a permit goes by the answer shown.
+  const pending = filled(
+    permanent,
+    ...history([
+      ['protection-pending', '2026-01-01'],
+      ['temporary', '2027-03-01'],
+    ]),
+    set(category, 'protection-pending'),
+  );
+  const hint = (from: PortugalDraft) =>
+    question(from, 1, 'pt-permits-1-kind')?.hint;
+  expect(hint(pending)).toContain('while your claim for international');
+  expect(hint(dated(pending, '2027-03-01'))).not.toContain('your claim');
+  // A renewal of the same kind keeps it, here as in the comparison.
+  const study = filled(
+    permanent,
+    ...history([
+      ['study', '2024-09-01', '2027-02-28'],
+      ['study', '2027-03-01', '2029-02-28'],
+    ]),
+    set(category, 'study'),
+  );
+  expect(status(on('2027-03-01', study))).toBe('NOT_MET');
+  expect(status(dated(study, '2027-03-01'))).toBe('NOT_MET');
+  expect(asked(dated(study, '2027-03-01'))).toBe('study');
   // Without that permit the answer stands.
   const [date] = datesOf(
     filled(

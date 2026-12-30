@@ -51,6 +51,7 @@ import {
   activePortugalAnswers,
   clearHiddenPortugalAnswers,
   createPortugalDraft,
+  currentAnswers,
   isRecord,
   portugalStepErrors,
   portugalStepList,
@@ -844,8 +845,15 @@ function written(
   value: unknown,
 ): PortugalDraft {
   const next = withAnswer(readPath(draft, path) ?? {}, name, value);
-  // The assessment date stays a string, as every draft has one.
-  if (name === 'simulationDate') next.simulationDate ??= '';
+  const { simulationDate, longTerm } = draft;
+  if (name === 'simulationDate') {
+    // It stays a string, as every draft has one. The category answered before
+    // it is changed was for the permit held on the date until then.
+    next.simulationDate ??= '';
+    if (longTerm.currentCategory && validDate(simulationDate))
+      next.longTerm = { currentCategoryOn: simulationDate, ...longTerm };
+  }
+  if (name === 'currentCategory') delete next.currentCategoryOn;
   return clearHiddenPortugalAnswers(writePath(draft, path, next));
 }
 
@@ -890,7 +898,7 @@ function stepSections(
               ...recordQuestions(
                 ctx,
                 fields,
-                readPath(draft, path) ?? {},
+                currentAnswers(draft, path) ?? {},
                 sectionPrefix(section),
                 write,
                 evidenceDate,

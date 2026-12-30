@@ -11,12 +11,14 @@ import type { Restored } from './machine';
 import {
   PT_TARGETS,
   ariProcedure,
+  categoryNow,
   fieldShown,
   portugalSteps,
   ptPathwayByTarget,
   type PortugalField,
   type PortugalPathwayId,
   type PortugalSection,
+  type PtLongTermAnswers,
   type PtPath,
   type PtSectionDraft,
   type PtTarget,
@@ -44,7 +46,7 @@ export interface PortugalDraft
   targets: PtTarget[];
   nationality: Evidence<'nationality'>;
   residence: Evidence<'residence'>;
-  longTerm: Evidence<'longTerm'>;
+  longTerm: PtLongTermAnswers;
   investment: Evidence<'investment'>;
   renewal: Evidence<'renewal'>;
   freeMovement: Evidence<'freeMovement'>;
@@ -190,6 +192,14 @@ export function readPath(
   return isRecord(value) ? value : undefined;
 }
 
+/** A section's answers as they stand on the assessment date. */
+export function currentAnswers(draft: PortugalDraft, path: PtPath) {
+  const answers = readPath(draft, path);
+  return answers?.currentCategory
+    ? { ...answers, currentCategory: categoryNow(draft) }
+    : answers;
+}
+
 export function writePath<T extends object>(
   record: T,
   path: PtPath,
@@ -280,7 +290,7 @@ export function activePortugalAnswers(draft: PortugalDraft): PortugalDraft {
   let active = emptyDraft(draft);
   for (const { step } of portugalStepList(draft)) {
     for (const section of visibleSections(draft, step)) {
-      const source = readPath(draft, section.path);
+      const source = currentAnswers(draft, section.path);
       const answers =
         source && shownAnswers(section.fields, source, section.evidenceDate);
       if (!answers || !Object.keys(answers).length) continue;
@@ -560,7 +570,8 @@ export function decodePortugalDraft(
     portugalSteps.some(
       (_, step) => Object.keys(checkStep(draft, step, false)).length,
     ) ||
-    draft.permits?.some(({ recordedTo }) => !validRecordedDate(recordedTo))
+    draft.permits?.some(({ recordedTo }) => !validRecordedDate(recordedTo)) ||
+    !validRecordedDate(draft.longTerm.currentCategoryOn)
   )
     return undefined;
   const restored = restoreStoredPortugalDraft(draft, !!mode);
@@ -694,6 +705,8 @@ export function restorePortugalDraft(
         ? row
         : { ...row, recordedTo: undefined },
     );
+  if (!validRecordedDate(typed.longTerm.currentCategoryOn))
+    typed.longTerm = { ...typed.longTerm, currentCategoryOn: undefined };
   const draft = restoreStoredPortugalDraft({
     ...typed,
     step: portugalStepList(typed).some(({ step }) => step === value.step)

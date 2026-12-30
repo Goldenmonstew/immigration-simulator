@@ -5,6 +5,7 @@ import {
   ptAsksProtectionApplication,
   ptAsksProtectionContinuity,
   ptAsksProtectionGrant,
+  ptCategoryOn,
   ptFamilyRenewalEvidenceUse,
   ptInvestmentProcedure,
   ptLapsedCard,
@@ -354,6 +355,14 @@ export interface PortugalSection {
   evidenceDate?: (draft: PtSectionDraft) => string | undefined;
 }
 
+/**
+ * The category is answered for the permit held on the assessment date. Once
+ * that date is changed, `currentCategoryOn` keeps the one it was answered for.
+ */
+export type PtLongTermAnswers = PtLongTermEvidence & {
+  currentCategoryOn?: string;
+};
+
 // The answers a section may depend on. Kept structural to avoid a cycle with the draft module.
 export interface PtSectionDraft {
   simulationDate: string;
@@ -364,7 +373,7 @@ export interface PtSectionDraft {
   trips?: PtFullRequest['trips'];
   pendingApplication?: PtFullRequest['pendingApplication'];
   permanentOperation?: PtFullRequest['permanentOperation'];
-  longTerm: PtLongTermEvidence;
+  longTerm: PtLongTermAnswers;
   investment: PtInvestmentEvidence;
   renewal: PtRenewalEvidence;
   freeMovement: PtFreeMovementEvidence;
@@ -454,14 +463,33 @@ const asksPendingRenewal = (draft: PtSectionDraft, editing: boolean) =>
   ptLapsedCard(draft) !== undefined;
 const asksBetweenCards = (draft: PtSectionDraft, editing: boolean) =>
   countsYears(draft, editing) && ptRenewedLate(draft).length > 0;
+/** That answer as it stands on the assessment date (see ptCategoryOn). */
+export function categoryNow({
+  permits = [],
+  simulationDate,
+  longTerm,
+}: PtSectionDraft) {
+  const { currentCategory, currentCategoryOn = simulationDate } = longTerm;
+  return currentCategory && validDate(simulationDate)
+    ? ptCategoryOn(
+        {
+          permits,
+          simulationDate: currentCategoryOn,
+          longTerm,
+        },
+        simulationDate,
+      )
+    : currentCategory;
+}
+
 // Whether the answers shown speak of international protection, held or claimed:
 // a permit entered as temporary may then be one of its own kinds.
-export const speaksOfProtection = ({ targets, longTerm }: PtSectionDraft) =>
-  targets.includes('long-term') &&
-  (longTerm.basis === 'international-protection' ||
-    (longTerm.basis === 'blue-card' &&
-      !!longTerm.qualifyingProtectionGranted) ||
-    longTerm.currentCategory === 'protection-pending');
+export const speaksOfProtection = (draft: PtSectionDraft) =>
+  draft.targets.includes('long-term') &&
+  (draft.longTerm.basis === 'international-protection' ||
+    (draft.longTerm.basis === 'blue-card' &&
+      !!draft.longTerm.qualifyingProtectionGranted) ||
+    categoryNow(draft) === 'protection-pending');
 // The permit entered that begins before the grant of the protection it is or may
 // be for (see ptTitleBeforeGrant).
 export const permitBeforeGrant = ({
