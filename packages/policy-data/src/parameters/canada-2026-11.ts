@@ -445,6 +445,18 @@ export const canadaFull2026_11 = {
       value: 8224,
       sources: [{ srcId: 'SRC-274', locator: 'IMM 1283: More than 7 persons' }],
     },
+    // The tables of the years before are not recorded, only how much this year's
+    // rose above them.
+    familyQuebecIncomeRise: {
+      value: { year: 2026, percent: 2.05 },
+      sources: [
+        {
+          srcId: 'SRC-856',
+          locator:
+            'NPI 2025-001 p.2: Annexes B, C and D raised by 2.05% from January 1, 2026',
+        },
+      ],
+    },
     // Table B's amount for each further minor follows the Gazette notice, which
     // raises it by more than the 3.15% of the other 2027 amounts (SRC-830).
     familyQuebecIncome: {

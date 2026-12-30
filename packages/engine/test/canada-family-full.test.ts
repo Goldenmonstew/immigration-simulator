@@ -678,7 +678,8 @@ test('the Québec income result shows the assets a year', () => {
 // year's amounts apply to the rest is open (PD-682), so an undertaking filed in
 // 2026 and undecided in a later year is checked against both years: A is 29,642
 // then 30,576, and A + B 58,773 then 60,625.
-const filedIn2026 = (
+const undecided = (
+  submissionDate: string,
   simulationDate: string,
   changes: FamilyAnswers['province'],
   locale: 'zh-CN' | 'en' = 'en',
@@ -693,7 +694,7 @@ const filedIn2026 = (
       multigenerationalDependants: true,
       province: {
         ...qc,
-        submissionDate: '2026-12-31',
+        submissionDate,
         mifiDecision: 'pending',
         // A partner alone: assets are divided by three years.
         additionalPersons: 0,
@@ -703,6 +704,11 @@ const filedIn2026 = (
   })
     .columns[0].pathways.find((p) => p.id === 'CA-FAMILY')!
     .checks.find((c) => c.id === 'CA-R78')!;
+const filedIn2026 = (
+  simulationDate: string,
+  changes: FamilyAnswers['province'],
+  locale?: 'zh-CN' | 'en',
+) => undecided('2026-12-31', simulationDate, changes, locale);
 const amounts2026 = '2026 amounts A: CAD 29642; A+B: CAD 58773.';
 const amounts2027 = '2027 amounts A: CAD 30576; A+B: CAD 60625.';
 test.each([
@@ -784,6 +790,53 @@ test('Québec income uses the filing year alone once decided or examined that ye
   expect(short.status).toBe('NOT_MET');
   expect(short.explanation).not.toContain('income tables for 2028');
 });
+// The 2025 tables are not recorded. SRC-856 p.2: the 2026 amounts are those of
+// 2025 raised by 2.05%, so reaching a later year's reaches them too; falling
+// short of a later year's says nothing about them.
+test.each([
+  ['2025-12-31', '2026-01-01', 58773, 'MET'],
+  ['2025-01-01', '2026-12-31', 58773, 'MET'],
+  ['2025-06-30', '2026-06-30', 58772, 'UNKNOWN'],
+  ['2025-06-30', '2026-06-30', 100, 'UNKNOWN'],
+  ['2025-06-30', '2027-06-30', 60625, 'MET'],
+  ['2025-06-30', '2027-06-30', 60624, 'UNKNOWN'],
+  // Nothing recorded links 2024 to later years, and 2028 is not published.
+  ['2024-12-31', '2026-06-30', 200000, 'UNKNOWN'],
+  ['2025-06-30', '2028-01-01', 200000, 'UNKNOWN'],
+] as const)(
+  'a Québec undertaking filed on %s and undecided on %s, on CAD %i a year → %s',
+  (submissionDate, simulationDate, eligibleCanadianIncome, status) => {
+    const income = (
+      changes?: FamilyAnswers['province'],
+      locale?: 'zh-CN' | 'en',
+    ) =>
+      undecided(
+        submissionDate,
+        simulationDate,
+        { eligibleCanadianIncome, eligibleCanadianAssets: 0, ...changes },
+        locale,
+      );
+    const met = status === 'MET';
+    const english = income();
+    expect(english.status).toBe(status);
+    expect(english.pendingDetails ?? []).toEqual(
+      met ? [] : expect.arrayContaining(['PD-682']),
+    );
+    expect(english.explanation.includes('2026 rose by 2.05%')).toBe(met);
+    expect(income({}, 'zh-CN').explanation.includes('2026 年上调 2.05%')).toBe(
+      met,
+    );
+    expect(english.sources.some(({ srcId }) => srcId === 'SRC-856')).toBe(
+      submissionDate.startsWith('2025'),
+    );
+    // Means that cannot last fail the requirement only once the amounts are
+    // settled, and a decided undertaking does not look at the later year.
+    expect(income({ resourcesSustainable: false }).status).toBe(
+      met ? 'NOT_MET' : 'UNKNOWN',
+    );
+    expect(income({ mifiDecision: 'approved' }).status).toBe('UNKNOWN');
+  },
+);
 test('Québec intake separates schedule, actual capacity, exemptions and fees', () => {
   const phase = (p: FamilyAnswers['province']) => ({
     quebec: true,
