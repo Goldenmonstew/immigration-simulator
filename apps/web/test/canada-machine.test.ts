@@ -539,6 +539,26 @@ test('edits write answers back, clear blanks and leave hidden or unknown questio
       none: true,
     }),
   ).toBe(quebec);
+  // Each group may say whether it is an earlier undertaking.
+  const group = 'ca-family-province-sponsoredGroups-0';
+  const marked = edit(
+    quebec,
+    { type: 'addRow', id: 'ca-family-province-sponsoredGroups' },
+    { type: 'set', id: `${group}-adults`, value: 1 },
+    { type: 'set', id: `${group}-earlierUndertaking`, value: 'yes' },
+  );
+  const rows = (draft: CanadaDraft) =>
+    draft.answers.family?.province?.sponsoredGroups;
+  expect(rows(marked)).toEqual([{ adults: 1, earlierUndertaking: true }]);
+  expect(
+    rows(
+      edit(marked, {
+        type: 'set',
+        id: `${group}-earlierUndertaking`,
+        value: null,
+      }),
+    ),
+  ).toEqual([{ adults: 1 }]);
   // Score sets: all blank is no answer.
   const scores = edit(draft, {
     type: 'set',

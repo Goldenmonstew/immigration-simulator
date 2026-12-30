@@ -120,8 +120,13 @@ test('a finished UK draft with a blank simulation date is not assessed (review12
   const run = vi.spyOn(uk, 'run');
   const blank = { ...switchedDraft(), simulationDate: '' };
   storage.set('uk-immigration-draft-v1', JSON.stringify(blank));
-  expect(draftStorage(uk).draft).toBeUndefined();
-  expect(readPageResult(uk, 'en')).toEqual({});
+  // It goes back to the date with every answer kept.
+  const reopened = { ...blank, completed: false, step: 8 };
+  expect(draftStorage(uk).draft).toEqual(reopened);
+  expect(readPageResult(uk, 'en')).toEqual({
+    draft: reopened,
+    correction: expect.stringContaining('“Simulation date”'),
+  });
   storage.set(
     'uk-immigration-scenarios-v1',
     JSON.stringify([

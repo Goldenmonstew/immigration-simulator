@@ -1,14 +1,18 @@
 'use client';
 
 import {
-  familyMaintenancePrincipal,
-  needsPrincipal,
+  activePrincipal,
+  assessedPrincipal,
+  laterDependant,
+  stepSequence,
   visibleIncomeYears,
 } from '../../../../lib/questionnaire';
 import site from '../../../site.module.css';
+import styles from '../../../simulate/form.module.css';
 import type { FormKit } from '../form-kit';
 import type { QuestionKit } from '../question-kit';
 import { FamilyMaintenanceFields } from './family-maintenance';
+import { PrincipalQuestion } from './principal';
 import {
   SkilledWorkerChildBirthFields,
   SkilledWorkerFiveYearFields,
@@ -27,20 +31,12 @@ export function DatedFields({
   compared?: boolean;
 }) {
   const { draft, active } = form;
-  const maintenancePrincipal = familyMaintenancePrincipal(draft);
-  const principal =
-    needsPrincipal(draft) && draft.principalScreening?.criminality !== 'yes'
-      ? draft.principal
-      : undefined;
+  const principal = assessedPrincipal(draft);
   return (
     <>
       <FamilyMaintenanceFields form={form} review />
-      {maintenancePrincipal && (
-        <FamilyMaintenanceFields
-          form={form}
-          review
-          principal={maintenancePrincipal}
-        />
+      {principal && (
+        <FamilyMaintenanceFields form={form} review principal={principal} />
       )}
       <SkilledWorkerChildBirthFields form={form} />
       {active.timeline.episodes.map((episode, index) => (
@@ -96,14 +92,23 @@ export function DateStep({ form }: { form: FormKit }) {
       <button type="button" className={site.secondary} onClick={() => goTo(4)}>
         {t('date.reviewIncome')}
       </button>
-      {needsPrincipal(draft) && draft.principal && (
-        <button
-          type="button"
-          className={site.secondary}
-          onClick={() => goTo(9)}
-        >
-          {t('principal.edit')}
-        </button>
+      {/* The date set here can be the first to ask for the principal, who can
+          be left out all the same. */}
+      {laterDependant(draft) && !activePrincipal(draft) ? (
+        <div className={styles.followUp}>
+          <PrincipalQuestion form={form} />
+        </div>
+      ) : (
+        stepSequence(draft).includes(9) &&
+        draft.principal && (
+          <button
+            type="button"
+            className={site.secondary}
+            onClick={() => goTo(9)}
+          >
+            {t('principal.edit')}
+          </button>
+        )
       )}
       <p className={site.notice}>{t('home.disclaimer')}</p>
     </>

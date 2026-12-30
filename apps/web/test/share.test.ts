@@ -821,9 +821,16 @@ test('family maintenance shares dated confirmations and reuses them only for the
     status: 'UNKNOWN',
     pendingDetails: ['PD-075'],
   });
+  // Long Residence says more where the date rests on it.
   const unaffectedRules = (input: Draft) =>
     assessment(input).rules.filter(
-      ({ id }) => !['CL-FAMILY-FINANCIAL', 'CL-ENGLISH', 'CL-KOL'].includes(id),
+      ({ id }) =>
+        ![
+          'CL-FAMILY-FINANCIAL',
+          'CL-ENGLISH',
+          'CL-KOL',
+          'CL-LR-RESIDENCE-10Y',
+        ].includes(id),
     );
 
   const oldV1Link = (input: Draft) =>
@@ -1558,9 +1565,12 @@ test.each(amountPages)(
       const open = { ...draftWith(typed), step, completed: false };
       expect(readBack(open), error).toEqual({ draft: open, available: true });
       expect(Object.keys(validateStep(open))).toEqual([error]);
-      // A finished one passed that check: no page can have stored this.
+      // Finished, it goes back to that step, and a link is refused.
       const finished = draftWith(typed);
-      expect(readBack(finished).rejected, error).toBe(true);
+      expect(readBack(finished), error).toEqual({
+        draft: { ...finished, step, completed: false },
+        available: true,
+      });
       expect(link(finished)).toBeUndefined();
       // Once the question is hidden, the check passes over it and so does the
       // result.

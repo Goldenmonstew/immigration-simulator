@@ -476,13 +476,20 @@ describe('CL-LR-RESIDENCE-10Y', () => {
     ).toBe('FAIL');
   });
 
-  test('CL-SCOPE: a non-Skilled-Worker route is in scope once Long Residence is met', () => {
-    expect(
-      run(clScope, { episodes: [student('2014-09-01', '2027-01-31')] }).status,
-    ).toBe('PASS');
-    expect(
-      run(clScope, { episodes: [student('2020-09-01', '2027-01-31')] }).status,
-    ).toBe('UNKNOWN');
+  test('CL-SCOPE: a route not modelled is in scope once Long Residence is met', () => {
+    const scaleUp = (from: string) =>
+      run(clScope, {
+        episodes: [
+          {
+            route: 'SCALE_UP',
+            role: 'MAIN',
+            validFrom: from,
+            validTo: '2027-01-31',
+          },
+        ],
+      }).status;
+    expect(scaleUp('2014-09-01')).toBe('PASS');
+    expect(scaleUp('2020-09-01')).toBe('UNKNOWN');
   });
 });
 
@@ -593,7 +600,7 @@ describe('Skilled Worker dependent partner (SW 38–SW 46)', () => {
     expect(missing.outcome).toBe('INSUFFICIENT_INFORMATION');
     const other = cl(
       { episodes: asDependant('PARTNER') },
-      { episodes: [episode({ route: 'GLOBAL_TALENT' })] },
+      { episodes: [episode({ route: 'INNOVATOR_FOUNDER' })] },
     );
     expect(
       other.rules.find((r) => r.id === 'CL-SW-PARTNER-5Y')?.explanation,
@@ -802,7 +809,7 @@ describe('principal already settled (SW 39.1(b))', () => {
   test('settled from another route, or overseas-born child joined after P settled, fails', () => {
     const other = cl(
       { episodes: dependantFrom('2021-11-04', 'PARTNER') },
-      settled('GLOBAL_TALENT'),
+      settled('INNOVATOR_FOUNDER'),
     );
     expect(ruleOf(other, 'CL-SW-PARTNER-5Y').status).toBe('FAIL');
     const joined = cl(

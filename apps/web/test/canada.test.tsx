@@ -486,6 +486,55 @@ test('Quebec sponsored groups cannot be confirmed empty', () => {
   expect(html).toContain(t('ca.form.noRecords'));
 });
 
+test('a Quebec group can be marked as an earlier undertaking; old drafts keep their result', () => {
+  const draft = (
+    groups: NonNullable<
+      NonNullable<CanadaDraft['answers']['family']>['province']
+    >['sponsoredGroups'],
+  ): CanadaDraft => ({
+    ...ca.createDraft(),
+    step: 10,
+    completed: true,
+    simulationDate: '2026-01-01',
+    goals: ['CA-FAMILY'],
+    answers: {
+      family: {
+        quebec: true,
+        multigenerationalDependants: true,
+        province: {
+          submissionDate: '2025-12-31',
+          mifiDecision: 'pending',
+          ownHouseholdSize: 1,
+          sponsoredGroups: groups,
+          eligibleCanadianIncome: 79300,
+          eligibleCanadianAssets: 0,
+          resourcesSustainable: true,
+          applications: 1,
+        },
+      },
+    },
+  });
+  const income = (next: CanadaDraft) =>
+    pathway(next, 'CA-FAMILY').checks.find(({ id }) => id === 'CA-R78')!;
+  const family = { adults: 1, children: 1 };
+  const alone = { adults: 1, children: 0 };
+  // Unmarked, as in a draft saved before the question: the lowest total.
+  const old = income(draft([family, alone]));
+  expect(old.status).toBe('UNKNOWN');
+  expect(old.explanation).toContain('按总额最低的算');
+  const marked = draft([
+    { ...family, earlierUndertaking: true },
+    { ...alone, earlierUndertaking: false },
+  ]);
+  expect(income(marked).status).toBe('NOT_MET');
+  expect(income(marked).explanation).toContain('A+B: CAD 79424.');
+  // The answer is saved and shared with the rest.
+  expect(decodeDraft(ca, encodeDraft(ca, marked))!.answers.family).toEqual(
+    marked.answers.family,
+  );
+  expect(form(marked)).toContain(t('ca.field.earlierUndertaking'));
+});
+
 test('drafts round-trip in their envelope and reject malformed answers', () => {
   const draft: CanadaDraft = {
     ...residencyDraft(),

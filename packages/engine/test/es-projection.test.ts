@@ -159,7 +159,7 @@ describe('earnings of the years before the day of the application', () => {
     expect(
       reform(december, { ...dropped, locale: 'en' }).text('ES-EARNINGS-5Y'),
     ).toMatch(
-      /^Assessed for 2030-01-01, when the 5 years are complete\. Earnings reached £50,271 in 0 of the 5 tax years 2024-25 to 2028-29; 3 needed\. On 2026-12-27 it may be enough: .* By then the earlier years are no longer in the period looked at\.$/,
+      /^Assessed for 2030-01-01, when the 5 years are complete: Earnings reached £50,271 in 0 of the 5 tax years 2024-25 to 2028-29; 3 needed\. On 2026-12-27 it may be enough: .* By then the earlier years are no longer in the period looked at\.$/,
     );
     // Waiting for the third year of a raise, with the residence complete.
     const raised = reform(
@@ -579,18 +579,22 @@ describe('the permission held on that day', () => {
       earliestDate: '2034-01-01',
       pathwayYears: 10,
     });
-    // Time on a work route does not count with Private Life (p25).
-    expect(
-      reform(december, {
-        timeline: person(
-          [
-            ep('SKILLED_WORKER', '2024-01-01', '2027-12-31', engineer),
-            ep('FAMILY_AND_PRIVATE_LIFE', '2028-01-01', until),
-          ],
-          rich,
-        ),
-      }).earliestDate,
-    ).toBeUndefined();
+    // Time on a work route does not count with Private Life (p25): ten years
+    // from the change, with no shorter pathway (p23).
+    const settled = {
+      timeline: person(
+        [
+          ep('SKILLED_WORKER', '2024-01-01', '2027-12-31', engineer),
+          ep('FAMILY_AND_PRIVATE_LIFE', '2028-01-01', until),
+        ],
+        rich,
+      ),
+    };
+    expect(reform(december, settled)).toMatchObject({
+      earliestDate: '2038-01-01',
+      pathwayYears: 10,
+    });
+    expectHolds(settled);
   });
 
   test('refugees in work: three years of earnings by then (p38)', () => {

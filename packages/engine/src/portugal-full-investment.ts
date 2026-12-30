@@ -352,7 +352,7 @@ export function investmentResidence(
   pilot: PtPathway,
   permanent: CountryPathway,
 ) {
-  const { req, at, L, check, pathway, pilotChecks } = ctx;
+  const { req, at, L, check, cancelled, expulsion, pathway, pilotChecks } = ctx;
   const r = req.residence;
   const e = req.investment;
   const { operation, card, permanentCard } = ptInvestmentProcedure(req);
@@ -515,8 +515,24 @@ export function investmentResidence(
           : undefined;
     const timing =
       !card && !permanentCard ? { status: 'UNKNOWN' as const } : undefined;
+    const barred = cancelled ?? expulsion;
+    const dated = pilot.checks.map((item, index) =>
+      barred && index === 0
+        ? {
+            ...item,
+            note:
+              barred.note +
+              L('这一项只核对日期。', ' This check looks at the dates alone.'),
+            sources: [
+              ...time.renewalDeadlineDays.sources,
+              ...time.renewalWindowDays.sources,
+              ...barred.sources,
+            ],
+          }
+        : item,
+    );
     const timeChecks = card
-      ? pilotChecks(pilot, ['D07-WINDOW', 'D07-STAY'])
+      ? pilotChecks({ ...pilot, checks: dated }, ['D07-WINDOW', 'D07-STAY'])
       : [];
     if (!timeChecks.length)
       timeChecks.push(
@@ -531,10 +547,37 @@ export function investmentResidence(
         ),
       );
     const familyRule = ptFamilyRenewalEvidenceUse(req, 'investment');
+    const standing = check(
+      'D08',
+      all(
+        complianceEvidence,
+        permitKept(req),
+        family
+          ? all(e.relationshipContinues, e.familyEvidenceAccepted)
+          : e?.holder === 'investor'
+            ? true
+            : undefined,
+      ),
+      '续期合规、许可与家属持续资格',
+      'Renewal compliance, current title and continued family qualification',
+      [
+        foreignLaw('arts. 78, 81, 98, 90-A(2)'),
+        residenceReg('DR 84/2007 art. 65-E'),
+        ariFaq('FAQ 11–12, 23–25'),
+        ...(cancelled?.sources ?? []),
+      ],
+      ['PD-392', 'PD-395'],
+      cancelled?.note,
+    );
+    const crime = renewalCrime(ctx, 'D08-CRIME');
+    // What rules the renewal out comes first: the summary of a result folds
+    // what follows the first few.
+    const first = cancelled ? standing : expulsion ? crime : undefined;
     return pathway(
       id,
       title,
       [
+        ...(first ? [first] : []),
         resource,
         // Art. 78(2)(b) applies alongside the family conditions in art. 101.
         accommodation,
@@ -555,28 +598,9 @@ export function investmentResidence(
             `The general holding period is at least ${time.goldenVisaInvestmentYears.value} years from grant. Continued ARI renewal requires qualifying investment to be maintained.`,
           ),
         ),
-        renewalCrime(ctx, 'D08-CRIME'),
+        ...(first === crime ? [] : [crime]),
         generalRefusal(ctx, 'D08-GENERAL'),
-        check(
-          'D08',
-          all(
-            complianceEvidence,
-            permitKept(req),
-            family
-              ? all(e.relationshipContinues, e.familyEvidenceAccepted)
-              : e?.holder === 'investor'
-                ? true
-                : undefined,
-          ),
-          '续期合规、许可与家属持续资格',
-          'Renewal compliance, current title and continued family qualification',
-          [
-            foreignLaw('arts. 78, 81, 98, 90-A(2)'),
-            residenceReg('DR 84/2007 art. 65-E'),
-            ariFaq('FAQ 11–12, 23–25'),
-          ],
-          ['PD-392', 'PD-395'],
-        ),
+        ...(first === standing ? [] : [standing]),
         ...familyRenewal(ctx, 'D08-FAMILY', e, familyRule),
         ...(legacy ? [legacy] : []),
       ],

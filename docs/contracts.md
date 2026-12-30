@@ -74,7 +74,7 @@ const threshold = es.values.earningsThreshold5Year.value; // 50271, SRC-001 p15/
   - `TIER_1`（Entrepreneur、Investor、General）与 `OVERSEAS_BUSINESS_REPRESENTATIVE`（Representative of an Overseas Business）是给**以前的**许可用的（任务 293）。Tier 1 (Exceptional Talent) 仍填 `GLOBAL_TALENT`，Tier 1 (Graduate Entrepreneur) 不计入，仍填 `OTHER`。
     - 现行法律：以主申请人身份持有的，计入 Skilled Worker（SRC-004 SW 21.2(f)–(g)；HC 791 起 SW 21.4(f)–(g)）与 Global Talent（SRC-021 GT 11.3(f)、(h)）的连续期，条文写明 "not as a dependant"；计入 BN(O) 的连续期，不论身份（SRC-861 p54）；Long Residence 按合法居留计入。Innovator Founder、UK Ancestry、难民保护、5 年家庭路线的条文没有列，不计入；10 年家庭路线与 Private Life 照其他可定居路线的写法，只在假设里提醒（PD-069）。
     - 改革方案：两份清单（SRC-001 p23、p24）都没有列，`ROUTE_GROUPS` 为空。紧接在工作或家庭许可之前的，`ES-RESIDENCE` 为 `UNKNOWN`（PD-747），与 LOTR 同一做法：日期不计入这段时间，写在 `pathwayCompletionDate`。之后转到人权或保护类路线的，本来就不能合并（p25）。
-    - 评估日仍持这两类许可的：`CL-SCOPE` 为 `UNKNOWN`，说明写本工具还没有收录这条路线自己的定居条件。
+    - 评估日仍持这两类许可的：`CL-SCOPE` 为 `UNKNOWN`，说明写本工具还没有收录这条路线自己的定居条件，只看长居的话最早是哪天（§23）。
     - 原来选 `OTHER` 的含义不变，这几条路线仍不计入（长居照样计入，SRC-005 LR 11.1(a) 没有排除）；紧接其前、年限又还没满的，`CL-SW-RESIDENCE-5Y`、`CL-GT-RESIDENCE`、`CL-HKBNO-RESIDENCE-5Y` 的假设提醒可以改选。假设在结果页默认收起，网页另在结果页上方提示（`result.olderVisaNotice`）：只在把 `OTHER` 换成 `TIER_1` 后现行法律栏的日期会提前时显示，写明是哪一段或哪几段（起止日期，主申请人的写明是主申请人的）。有几段时，本人和主申请人各自从最晚的一段往回，一段一段加上试算，取日期最早的一种，再去掉不影响那一天的；段数不设上限，改了也没有用的不提。以后才开始的许可同样试算。
   - 旧签证在问卷里怎么填，写在签证列表上方一处默认收起的说明里（`episodes.olderVisas`，本人和主申请人的问卷各出现一次；主申请人定居时所持的路线另用 `principal.settledRouteHint`，不写短期英语课程和是否计入）。Tier 2 (General) 填 `SKILLED_WORKER`（SRC-050 §22.1），Tier 1 (Exceptional Talent) 填 `GLOBAL_TALENT`，Innovator 填 `INNOVATOR_FOUNDER`，Tier 1 (Entrepreneur／Investor／General) 填 `TIER_1`，Representative of an Overseas Business 填 `OVERSEAS_BUSINESS_REPRESENTATIVE`（任务 293 起）。Short-term Student (English language) 及其前身填 `VISIT`：Long Residence 不计这段时间（SRC-005 LR 11.1(a)），填 `STUDENT` 或 `OTHER` 会让长居的日期偏早；普通 Student 签证的短期课程仍填 `STUDENT`。
   - 两段许可之间空了 1 天到 12 个月的，问卷在后一段旁边提示（`episodes.gap`，由 `gapBefore` 判断，本人和主申请人都一样；任务 293）。后一段的申请是在上一段到期前、在境内递交的，从上一段到期到后一段开始一直在等决定（包括及时申请的行政复核，s 3C(2)(d)）、没有撤回，人也没有离开英国的，原来的许可一直有效（SRC-055 s 3C(1)–(3)），这段时间算作持有原来的许可（SRC-057 Time spent on 3C or 3D leave）：把上一段的 `validTo` 填到下一段 `validFrom` 的前一天。其他情况照证件填，例如上一段到期以前就批了、只是后一段晚些才开始，到期以后才递交，按时递交后又撤回、另外申请，或离开英国后在境外申请入境签证。只提示，不改答案；引擎仍按所填的日期算，有空档就重新起算。12 个月是估计的上限：官方指引举例的审理时间是 6 个月（SRC-057 Overstaying exceptions），有的更久；再长的，多半是离开过英国。
@@ -120,7 +120,7 @@ What-if、前向推算的结构化假设，都等用到时再加字段，不提�
   - 10 年：强制 + `ES-BREACH` + `ES-PUBLIC-FUNDS` + `ES-EARNINGS-10Y`
   - 20 年：强制 + `ES-EARNINGS-10Y`（用过 public funds 或有 breach 时只剩这条）
   - 当前为 Family and Private Life 时只有 10 / 20 年（p23）。居留起点都是 `ES-RESIDENCE` 的合格期起点。
-- 现行法律：建模范围无法确定时，只输出 `CL-SCOPE` 的 `UNKNOWN`，结论为 `INSUFFICIENT_INFORMATION`。在建模范围内，适用境内申请的路线会显示申请日的位置判断，明确在境外为 `FAIL`，位置无法确定为 `UNKNOWN`。仍显示相关路线规则。若只是出境当天递交时的位置不明，当天结论为 `INSUFFICIENT_INFORMATION`。已知返英日且候选的其他要求都通过时，保留可确认的未来日期和对应路线，供随行申请在同一天核对双方。候选如 Skilled Worker 5 年（`CL-SW-SALARY`、`CL-SW-GOING-RATE`（2.5）、`CL-ENGLISH`、`CL-KOL`，起点为连续 Skilled Worker 段）与 Long Residence 10 年（`CL-ENGLISH`、`CL-KOL`，起点为连续合法居留段；英语按 LR 13.1 的等级单独核对，与当前路线的等级不同时只改该候选里的状态，`rules[]` 仍只显示按当前路线的一条，差异写进 `assumptions`（4.5））。候选与居留规则共用可申请日的计算。Long Residence 的 `CL-LR-RESIDENCE-10Y` 也显示 LR 9.3 的申请日位置判断。
+- 现行法律：建模范围无法确定时，只输出 `CL-SCOPE` 的 `UNKNOWN`，结论为 `INSUFFICIENT_INFORMATION`。在建模范围内，适用境内申请的路线会显示申请日的位置判断，明确在境外为 `FAIL`，位置无法确定为 `UNKNOWN`。仍显示相关路线规则。出境当天递交时的位置不明：有返回日期、出发前本来也申请不了的，和已经在境外一样给以后的日期，结论是 `LIKELY_NOT_ELIGIBLE`（任务 296，`RuleContext.asIfAway`：把当天出发的行程都改成第二天出发，再算一遍来判断，主申请人的行程一起改）；出发前可能已经能申请的，或没有填返回日期的，结论为 `INSUFFICIENT_INFORMATION`。只能靠长居的临时签证也核对人在不在英国（SRC-005 LR 9.3），`CL-SCOPE` 照旧先写怎样才能定居。已知返英日且候选的其他要求都通过时，保留可确认的未来日期和对应路线，供随行申请在同一天核对双方。候选如 Skilled Worker 5 年（`CL-SW-SALARY`、`CL-SW-GOING-RATE`（2.5）、`CL-ENGLISH`、`CL-KOL`，起点为连续 Skilled Worker 段）与 Long Residence 10 年（`CL-ENGLISH`、`CL-KOL`，起点为连续合法居留段；英语按 LR 13.1 的等级单独核对，与当前路线的等级不同时只改该候选里的状态，`rules[]` 仍只显示按当前路线的一条，差异写进 `assumptions`（4.5））。候选与居留规则共用可申请日的计算。Long Residence 的 `CL-LR-RESIDENCE-10Y` 也显示 LR 9.3 的申请日位置判断。
 
 贡献规则（任务 33e）：
 
@@ -170,7 +170,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 - `earliestDate` = max(主申请人的定居时点, dependant 自己的 dependant 居留起点 + 年限)。同时到达 → 与主申请人同日。伴侣自己的起点取当前连续 partner dependant 合格许可段，排除此前的主申请人许可及其他 dependant 身份，居留缺席仍按现有规则检查（p29、p31 Individual B；PD-057）。子女随主申请人的时点。
 - 主申请人该栏：`LIKELY_ELIGIBLE` 或带日期的 `LIKELY_NOT_ELIGIBLE` → 按上面取年限与时点；`POTENTIALLY_ELIGIBLE` → 同样取年限，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN` 并带上主申请人的 `pendingDetails`（dependant 也是 `POTENTIALLY_ELIGIBLE`）；强制要求不满足、没有日期的 `LIKELY_NOT_ELIGIBLE` → `FAIL`；`INSUFFICIENT_INFORMATION`、`REQUIRES_REGULATED_REVIEW` → `UNKNOWN`（不带 PD）。
 - 居留不够时（主申请人尚未满期，或伴侣后到）由 `ES-DEPENDANT-PATHWAY` 显示为 `FAIL` 并写明可申请日期（主申请人用 `ES-RESIDENCE`）。该规则本身为 `UNKNOWN`（如 PD-062、PD-651）时保持 `UNKNOWN` 并保留其待定项，只追加"截至申请日尚未满期"的说明（review205-2）；现行法律栏投影时的 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD` 同样处理。
-- 规则通过 `RuleContext.principal`（`{ timeline, result }`，`evaluate` 先算好）读取主申请人的时间线与结果；只在当前 episode 为 `DEPENDANT` 且请求带 `principal` 时设置。
+- 规则通过 `RuleContext.principal`（`{ timeline, result }`，`evaluate` 先算好）读取主申请人的时间线与结果；只在请求带 `principal`，且当前 episode 为 `DEPENDANT` 或登记了以后的随行许可时设置（§23“以后登记的随行许可”）。
 
 | 身份（按年龄与 `dependantOf`） | 适用的强制要求 | 收入 | 来源 |
 |---|---|---|---|
@@ -181,9 +181,9 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 
 年龄分支：是否满 18 岁按申请日（`simulationDate`）；25 岁按家庭首次符合资格日（PD-060）。家庭首次符合资格日未满 25 岁、申请日已满 25 岁且家庭尚未定居时，`ES-DEPENDANT-PATHWAY` 为 `UNKNOWN`（PD-060；SRC-813 Recommendation 8 Response p16，review205-1），并照常合并 public funds、breach、身心状况豁免与主申请人的待定项（PD-062、PD-013、PD-014、PD-651，review205-2）。
 
-现行法律栏：Skilled Worker 主申请人的 dependent partner（当前 episode `SKILLED_WORKER` + `DEPENDANT` + `dependantOf = 'PARTNER'`，且有 `principal`）进入 `CL-SCOPE`。候选路径 = `CL-SW-PARTNER-5Y` + `CL-ENGLISH` + `CL-KOL`，5 年，起点 = max(伴侣连续 dependant 许可的起点, 主申请人连续 Skilled Worker 期的起点)，即不早于主申请人满 5 年（SW 39.1(a)、SW 42.1、SW 43.1）；没有薪资要求；英语 2027-03-26 前 B1、此后 B2（SW 44.1），KOL 按 SW 45.1。主申请人该栏没有 Skilled Worker 5 年路径（`pathwayYears` 不是 5）时：其结论为 `LIKELY_NOT_ELIGIBLE` → `FAIL`，否则 `UNKNOWN`。Long Residence 候选照常。dependent child 与主申请人已定居（SW 39.1(b)）见 §9（Phase 2.5）。
+现行法律栏：Skilled Worker 主申请人的 dependent partner（当前 episode `SKILLED_WORKER` + `DEPENDANT` + `dependantOf = 'PARTNER'`，且有 `principal`）进入 `CL-SCOPE`。任务 296 起，这里和第 9、15 节说的随行许可，路线按主申请人那时的路线看，不要求两人登记的是同一条，例外也写在第 23 节"主日期用哪一天"第 4 条。候选路径 = `CL-SW-PARTNER-5Y` + `CL-ENGLISH` + `CL-KOL`，5 年，起点 = max(伴侣连续 dependant 许可的起点, 主申请人连续 Skilled Worker 期的起点)，即不早于主申请人满 5 年（SW 39.1(a)、SW 42.1、SW 43.1）；没有薪资要求；英语 2027-03-26 前 B1、此后 B2（SW 44.1），KOL 按 SW 45.1。主申请人该栏没有 Skilled Worker 5 年路径（`pathwayYears` 不是 5）时：其结论为 `LIKELY_NOT_ELIGIBLE` → `FAIL`，否则 `UNKNOWN`。Long Residence 候选照常。dependent child 与主申请人已定居（SW 39.1(b)）见 §9（Phase 2.5）。
 
-短路：先看 dependant 本人的时间线（本人有犯罪记录照常短路，优先）；本人没有短路而主申请人有时，把主申请人的 `shortCircuit` 复制到 dependant 的 `SimulationResult`，`reason` 不变，`message` 前加"主申请人："。`CRIMINALITY` / `IMMIGRATION_BREACH` 通常使两栏进入 `REQUIRES_REGULATED_REVIEW`。如主申请人确认已按 Skilled Worker 定居，且伴侣在该日持有其伴侣许可，现行栏按伴侣本人评估 suitability（SRC-004 SW 38.1–38.2、39.1(b)），主申请人的筛查仍影响 Earned Settlement 栏。`PROTECTION` / `OUTSIDE_FRAMEWORK` 影响 Earned Settlement 栏。
+短路：先看 dependant 本人的时间线（本人有犯罪记录照常短路，优先）；本人没有短路而主申请人有、且今天就是随行时，把主申请人的 `shortCircuit` 复制到 dependant 的 `SimulationResult`，`reason` 不变，`message` 前加"主申请人："。`CRIMINALITY` / `IMMIGRATION_BREACH` 通常使两栏进入 `REQUIRES_REGULATED_REVIEW`。如主申请人确认已按 Skilled Worker 定居，且伴侣在该日持有其伴侣许可，现行栏按伴侣本人评估 suitability（SRC-004 SW 38.1–38.2、39.1(b)），主申请人的筛查仍影响 Earned Settlement 栏。`PROTECTION` / `OUTSIDE_FRAMEWORK` 影响 Earned Settlement 栏。
 
 ## 9. 现行法律补全与剩余过渡安排（Phase 2.5）
 
@@ -233,7 +233,7 @@ Earned Settlement 栏的 dependant 候选路径（只有一条）：
 
 `CL-SW-RESIDENCE-5Y` 合并（SW 21.2）：连续期可由以下 `MAIN` 许可任意组合构成：`SKILLED_WORKER`、`GLOBAL_TALENT`、`INNOVATOR_FOUNDER`、`MINISTER_OF_RELIGION`、`INTERNATIONAL_SPORTSPERSON`、`SCALE_UP`、`OVERSEAS_BUSINESS_REPRESENTATIVE`、`TIER_1`（后两个任务 293 加）；SW 21.2(i) 不建模。当前段仍须是 `SKILLED_WORKER`（`CL-SCOPE` 不变）。Skilled Worker 5 年候选的起点即这个合并起点；伴侣路径的"主申请人起点"随之改用合并起点。4.2(b)(ii) 与附加表的日期条件仍只看纯 Skilled Worker 段。
 
-dependent child（`CL-SW-CHILD`，SRC-018 Appendix Children）：当前 episode `SKILLED_WORKER` + `DEPENDANT` + `dependantOf = 'PARENT'` 且有 `principal` 时进入 `CL-SCOPE`。候选 = `CL-SW-CHILD` + `CL-ENGLISH` + `CL-KOL`，与主申请人同时定居（SW 39.1(a)），日期 = 主申请人 Skilled Worker 5 年候选的日期；子女本人没有居留年限要求。`CL-SW-CHILD` 判断 SW 41A.1：age（CHI 1.1 / 1.2：申请日未满 18，或当前许可就是 dependent child 许可）、independent life（CHI 1A.1）、care（CHI 2.1，未满 18 时）。英语 SW 44.1、KOL SW 45.1（18 岁以上），未满 18 沿用 `settlementMinorAge` 豁免。
+dependent child（`CL-SW-CHILD`，SRC-018 Appendix Children）：当前 episode `SKILLED_WORKER` + `DEPENDANT` + `dependantOf = 'PARENT'` 且有 `principal` 时进入 `CL-SCOPE`。候选 = `CL-SW-CHILD` + `CL-ENGLISH` + `CL-KOL`，与主申请人同时定居（SW 39.1(a)），日期 = 主申请人 Skilled Worker 5 年候选的日期；子女本人没有居留年限要求。`CL-SW-CHILD` 判断 SW 41A.1：age（CHI 1.1 / 1.2：申请日未满 18，或当前许可就是 dependent child 许可；推算以后日期的，年龄按预计申请那天算，照护安排的假设也是，任务 296）、independent life（CHI 1A.1）、care（CHI 2.1，未满 18 时）。英语 SW 44.1、KOL SW 45.1（18 岁以上），未满 18 沿用 `settlementMinorAge` 豁免。
 
 主申请人已定居（SW 39.1(b)）：`principal.settled` 存在、`route = 'SKILLED_WORKER'`，且 dependant 在 `settled.date` 当天持有 `SKILLED_WORKER` + `DEPENDANT` 许可、`dependantOf` 与当前一致时：
 
@@ -698,7 +698,7 @@ export const currentLaw2027_01 = {
 | `CL-HKBNO-RESIDENCE-5Y`（改） | 当前 `HONG_KONG_BNO` + `MAIN`，或 `DEPENDANT` 中除"未满 18 岁的 `PARENT`"以外的情形 | 判断不变：本人连续 `HONG_KONG_BNO` 段（任意 `role`）起点经 `restartAfterAbsences`（HK 62.1(b)、HK 63.1），dependant 许可本身即"可定居路线"的许可。未满 18 岁的子女不运行（HK 62.1(b) 豁免）。 |
 | `CL-HKBNO-DEPENDANT`（新） | 当前 `HONG_KONG_BNO` + `DEPENDANT`，且为未满 18 岁的 `PARENT` 或 `RELATIVE` | 主申请人须当前持 `HONG_KONG_BNO`（`MAIN`，或作为 `PARTNER` 的 `DEPENDANT`）。未满 18 岁子女（HK 57.2–57.3、HK 58.1）：主申请人时点成立 → `PASS`，解释写到时点（HK 57.3(a)）；主申请人已定居（任意路线，或已成为英国公民）→ `PASS`，可立即申请（HK 57.3(b)）。`RELATIVE`（HK 59.1）：主申请人时点成立 → `PASS`（59.1(a)）；已定居且 `settled.route = 'HONG_KONG_BNO'` → `PASS`（59.1(b)）；已定居但路线不同 → `UNKNOWN`，解释写"只有主申请人已是英国公民时才满足（59.1(c)），本工具无法区分"。假设：HK 57.4（另一位父母）、HK 58.1 / CHI 2.1（照护）按满足；HK 59.1 的亲属关系按申报。 |
 | `CL-GT-DEPENDANT`（新） | 当前 `GLOBAL_TALENT` + `DEPENDANT` + `PARTNER` / `PARENT` | 主申请人须当前为 `GLOBAL_TALENT` + `MAIN`，或已于 `settled.route = 'GLOBAL_TALENT'` 定居且本人当时持其同一身份的 GT dependant 许可（GT 27.1(b)(i)）。已定居但条件不符 → `FAIL`（同 SW 39.1(b)）。`PARTNER`：本人连续 GT dependant 段起点经 `restartAfterAbsences`，须满 5 年（GT 30.1、GT 31.1；任务 293 起并入主申请人在别的路线上时的伴侣许可，见 §23）；时点 = max(本人起点 + 5, 主申请人时点)；主申请人已定居时只看本人 5 年。`PARENT`：没有合格期，时点 = 主申请人时点；主申请人已定居 → 可立即申请。主申请人时点不成立 → 同 `withoutPrincipalPathway`。假设：Appendix Relationship with Partner（GT 27.4）；CHI 4.1–4.3（GT 27.3，含另一位父母）、CHI 1.1–1.2、1A.1、2.1（GT 29A.1）按满足；在英国出生的子女未建模。 |
-| `CL-FAMILY-CHILD`（新） | 当前 `FAMILY_PARTNER_OR_PARENT` + `DEPENDANT` + `PARENT`，且主申请人不是 5 年路线（5 年路线由 `CL-SCOPE` 处理） | 主申请人当前为 `FAMILY_PARTNER_OR_PARENT` + `MAIN` + `PARTNER_TEN_YEAR`：时点 = 主申请人时点（SETF 12.1(a)），子女没有自己的合格期。主申请人已于 `FAMILY_PARTNER_OR_PARENT` 定居，且最后一个 FM 片段为 `PARTNER_TEN_YEAR` → `PASS`，可立即申请（SETF 12.1(b)）。主申请人已于其他路线定居 → `FAIL`。主申请人为 `PARENT`，或 `familyPermission` 缺省 → `UNKNOWN`（不带 PD，同主申请人的处理）。年龄：未满 18 岁，或最近一次为 dependent child 许可（SETF 13.1，当前片段即满足），解释写明。假设：SETF 10.3 的在英国出生例外未建模；SETF 12.2（另一位父母）、SETF 13.2（16 岁以上不独立生活）、SETF 14.1（照护）按满足；SETF 11.3–11.6（suitability 事由要求 10 年）未建模。 |
+| `CL-FAMILY-CHILD`（新） | 当前 `FAMILY_PARTNER_OR_PARENT` + `DEPENDANT` + `PARENT`，且主申请人不是 5 年路线（5 年路线由 `CL-SCOPE` 处理） | 主申请人当前为 `FAMILY_PARTNER_OR_PARENT` + `MAIN` + `PARTNER_TEN_YEAR`：时点 = 主申请人时点（SETF 12.1(a)），子女没有自己的合格期。主申请人已于 `FAMILY_PARTNER_OR_PARENT` 定居，且最后一个 FM 片段为 `PARTNER_TEN_YEAR` → `PASS`，可立即申请（SETF 12.1(b)）。主申请人已于其他路线定居 → `FAIL`。主申请人为 `PARENT`，或 `familyPermission` 缺省 → `UNKNOWN`（不带 PD，同主申请人的处理）。年龄：未满 18 岁，或最近一次为 dependent child 许可（SETF 13.1，当前片段即满足），解释写明。假设：SETF 10.3 的在英国出生例外未建模；SETF 12.2（另一位父母）、SETF 13.2（16 岁以上不独立生活）、SETF 14.1（照护）按满足；SETF 11.3–11.6（suitability 事由要求 10 年）未建模。 说明里的年龄（SETF 13.1）按预计申请那天算（任务 296）。 |
 | `CL-ENGLISH`（改） | — | 按路线取等级：HK BN(O) 的 dependant → B1（HK 60.1）；GT dependant → B1，2027-03-26 起 B2（GT 32.1）；家庭子女 → 同样分段（SETF 15.1）。年龄豁免沿用 `ageExempt`（EL 1.1(a)(b)：未满 18 岁或已满 65 岁）。来源补 GT 32.1、SETF 15.1。 |
 | `CL-KOL`（改） | — | 判断与年龄豁免不变；解释写依据：HK 61.1（18–64 岁，与 `ageExempt` 一致）、GT 33.1、SETF 16.1。来源补 GT 33.1、SETF 16.1。 |
 
@@ -807,6 +807,8 @@ export const currentLaw2027_01 = {
 
 给 6.3（web 差距摘要）：有 `decidedBy` 时只列其中的 `FAIL` / `UNKNOWN` 规则，其他候选的失败不再出现在"还差什么"里；没有时保持现状，即按整个 `rules[]` 列。"为什么"列表仍显示完整的 `rules[]`。
 
+"还差什么"的顺序（任务 296，12 国相同，`gapRules`）：先列不满足的，再列待确认的，各自保持 `rules[]` / `checks[]` 里的顺序，因为页面先只显示前几条。只有一处例外：英国改革栏没有 `decidedBy` 的，还没有定下走哪条路径，这时只代表某一条路径的规则（例如 `ES-BRITISH-CONNECTION`、`ES-TRANSITIONAL-*`）不满足，只说明那条走不通，不是还差的条件，排在最后。现行法律栏没有例外，也是不满足的在前。
+
 ### 16.2 dependant 判断主申请人走哪条路线
 
 §9、§15.3 的"主申请人时点"原来在"主申请人现行法律栏的 `pathwayYears` 等于本路线年限"时成立。SETF 10 年与 Long Residence 10 年无法用年限区分（5.4 报告 §4）。现改为读主申请人该栏的 `decidedBy`。`principal.result` 已经带着这个字段，所以不另在 `RuleContext.principal` 里传候选。
@@ -868,7 +870,7 @@ para 298 要点（SRC-029）：
 | 规则 | 判断 |
 |---|---|
 | `CL-SCOPE`（改） | 上述子女 → `PASS`，解释"按 Immigration Rules Part 8 第 298 段（D-LTRC.1.1 末句）与 Appendix Long Residence 评估"。缺 `principal` → `UNKNOWN`，解释"填写主申请人信息后可判断"，同其他 dependant。不再输出 PD-074，`meta.pendingDetails` 去掉 PD-074。来源补 SRC-029 para 298。 |
-| `CL-FAMILY-CHILD`（改；ID、标题不变） | 主申请人为 `PARTNER_FIVE_YEAR` 时按 para 298 判断。主申请人已定居 → `PASS`，可立即申请（298(i)，具体情形见假设）。未定居、但其现行法律栏有 `earliestDate` → `PASS`，时点即该日期（298(i)(d)：同时获批定居，不论主申请人按哪条路线）。其结论为无日期的 `LIKELY_NOT_ELIGIBLE` → `FAIL`。其余（`INSUFFICIENT_INFORMATION`、短路）→ `UNKNOWN`。年龄：申请日未满 18 岁 → 298(ii)(a)；已满 18 岁 → 当前的 Appendix FM 子女许可视为以定居为目的获批（298(ii)(b)，写进假设）。10 年路线（SETF）、主申请人为 `PARENT` 或缺省、主申请人不在该路线这几种情形的处理不变。`meta.pendingDetails` 去掉 PD-074；来源补 SRC-029 para 298(i)、(ii)、(iii)、(iv)、(v)、(vii) 与 para 298A。 |
+| `CL-FAMILY-CHILD`（改；ID、标题不变） | 主申请人为 `PARTNER_FIVE_YEAR` 时按 para 298 判断。主申请人已定居 → `PASS`，可立即申请（298(i)，具体情形见假设）。未定居、但其现行法律栏有 `earliestDate` → `PASS`，时点是该日期起、子女仍持这条路线的许可时，主申请人能获批定居的第一天（298(i)(d)：同时获批定居，不论主申请人按哪条路线；他后来换了路线的，按那时能申请的算，`firstWhileHeld`）。没有这样一天的 → `FAIL`，写明按已申报的许可和行程排不出同一天。其结论为无日期的 `LIKELY_NOT_ELIGIBLE` → `FAIL`。其余（`INSUFFICIENT_INFORMATION`、短路）→ `UNKNOWN`。年龄：申请日未满 18 岁 → 298(ii)(a)；已满 18 岁 → 当前的 Appendix FM 子女许可视为以定居为目的获批（298(ii)(b)，写进假设）；现在持别的随行许可的，以前持有过也算（任务 296）。10 年路线（SETF）、主申请人为 `PARENT` 或缺省、主申请人不在该路线这几种情形的处理不变。`meta.pendingDetails` 去掉 PD-074；来源补 SRC-029 para 298(i)、(ii)、(iii)、(iv)、(v)、(vii) 与 para 298A。 |
 | `CL-ENGLISH`（改） | 上述子女申请日已满 18 岁（且未满 65 岁）时按 298(vii) → Appendix KoLL 2.2：2027-03-26 前为 B1，此后为 B2。复用 `familyPartnerSettlementEnglishBefore` / `familyPartnerSettlementEnglish`，两者来源已含 KoLL 2.2，补 SRC-029 para 298(vii)。解释写"Part 8 第 298(vii) 段、Appendix KoLL 2.2"。未满 18 岁时 298(vii) 不适用，沿用 `ageExempt`（与 KoLL 3.1(a)(b) 一致）→ `PASS`。规则来源补 SRC-029 para 298(vii)、SRC-025 KoLL 3.1。 |
 | `CL-KOL`（改） | 同上：已满 18 岁按 KoLL 2.3，解释写"298(vii)、Appendix KoLL 2.3"；未满 18 岁 → `PASS`。来源补 SRC-029 para 298(vii)、SRC-025 KoLL 3.1。 |
 
@@ -886,10 +888,10 @@ para 298 要点（SRC-029）：
 `CL-FAMILY-CHILD` 的假设（5 年路线）：
 
 - 298(i)：主申请人已定居时，按 (a)–(d) 之一满足处理（另一位父母已定居或为英国公民、已去世、由主申请人独自抚养或子女与其同住，或另一位父母未持也不在获批英国限期许可）。尚未定居时只有 (d)（同时获批）适用，假设另一位父母未持、也不在获批英国限期许可，例如是主申请人的英国公民或已定居伴侣。(e) 近亲情形未建模。
-- 298(ii)(b)：已满 18 岁的子女，当前的 Appendix FM 子女许可视为以定居为目的获批。
+- 298(ii)(b)：已满 18 岁的子女，当前的 Appendix FM 子女许可视为以定居为目的获批。现在持别的随行许可、以前持有过的（任务 296），以前那段同样视为，并视为凭它入境（298(vii)）。(ii) 写的是持有或曾持有，(ii)(b)、(vii) 都没有限定获批时的年龄。
 - 298(iii)–(v) 按满足处理：未独立生活、未婚、未另组家庭；父母提供足够的住宿与生活费，不依赖 public funds。298(vi) 的 Part Suitability 已由建模范围句覆盖。
 - 已满 18 岁、仅因英语或 Life in the UK 不满足 298(vii) 时，可按 298A 获不超过 30 个月的限期许可，但仍不符合定居。
-- 按申请日年龄判断；如果到预计日期已满 18 岁，届时须满足 298(vii)。
+- 按申请日年龄判断，推算以后日期的按预计申请那天的年龄写（任务 296）；如果到预计日期已满 18 岁，届时须满足 298(vii)。
 - 主申请人已定居时的读法见 16.2。
 
 不建模（写进假设，不设 PD）：298(ii)(c)–(f)（难民子女、298A、Adoption 的既往许可）与 para 297（入境）不适用于本路径。10 年路线的主申请人改按 Long Residence 等其他路线定居时，依 D-LTRC.1.1 其子女同样适用 para 298；本任务不改这部分，仍按 16.2 输出 `UNKNOWN`（写进 6.2 报告 §4）。
@@ -1031,6 +1033,8 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 
 各国问卷整理成不依赖 React、what-if 与浏览器 API 的状态机，网页与 iOS App 共用：取题、编辑、校验、导航、规范化答案、结果加工（规则集状态、带类型与回写标志的日期、结构化来源）和本地存取都在状态机里。契约函数、参数与 JSON 形状见 [questionnaire-machine.md](questionnaire-machine.md)；类型以 `apps/web/lib/machine.ts` 为准。加拿大第一个迁入（`apps/web/lib/canada-machine.ts`），并提供按国家的子路径 `@uk-immigration/engine/canada` 与 `@uk-immigration/policy-data/canada`。
 
+年份明显打错的日期（1900 年以前、2100 年以后，包括用 9999 表示长期有效的），状态机和读取都不拒绝，但不能拿去算，引擎可能抛错或算不完。网页的表单和“假如”会提示；已完成的答案里有的，当作还没有填完，退回到那一项。App 要自己查，见 `docs/questionnaire-machine.md` 第 5 节（任务 296）。
+
 日本整个问卷已迁入（`apps/web/lib/japan-machine.ts`，任务 213），子路径 `@uk-immigration/engine/japan` 与 `@uk-immigration/policy-data/japan`；范围 `jp.pr`（永住）与 `jp.nat`（归化）、日期类型与阻断项、新增的 `note` 题型与 `alternative`、`copy`、`compact` 属性见 [questionnaire-machine.md](questionnaire-machine.md) 第 4、10 节。
 
 - 德国（任务 211）：`apps/web/lib/germany-machine.ts`，子路径 `@uk-immigration/engine/germany` 与 `@uk-immigration/policy-data/germany`。
@@ -1139,6 +1143,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 依据：审理指南 v15.0（SRC-861）与内政部 2026 年 11 月至 12 月的书面答复（SRC-862 至 864）。§12、§15 里与本节不同的，以本节为准。`evaluate`、`adaptUkResult` 的签名、`shortCircuit.reason` 与现行法律栏的 `earliestDate`、`decidedBy`、`checks[].id` 不变。
 
 - `SettlementAssessment.summary`（可选；改革栏只在下面写明的情况下有）：结论旁边要让人看到的话，每件事一句，不写 `SRC-`、`PD-` 编号（App 原样显示，出处在检查项里）。经 `adaptUkResult` 落到 `CountryPathway.summary`，网页显示在结论框里；没有要说的就没有这个字段，该栏被短路时也不带。
+- **检查项说明的第一句要写出差什么**（任务 296）：网页“还差什么”只显示第一句（`firstSentence`）。中英文都一样；英文的开头语用冒号或分号接下去，不单独成句，例如 "Assessed for the projected application on 2029-08-04: You haven’t indicated whether you passed the Life in the UK test."
 - **预计的 B2**（PD-728）：
   - 两个月份是 Earned Settlement 参数 `hongKongBnoEnglishRulesChangeMonth`、`hongKongBnoEnglishB2FromMonth`（`YYYY-MM`，官方没有给到日）。
   - 现行法律栏照 HK 60.1 按 B1 判断。递交日在该月及以后、没有 B2 也没有豁免的，`CL-ENGLISH` 的说明加提醒并引 SRC-862；结论依据 BN(O)、或提醒里说到 BN(O) 的日期在该月及以后的，`summary` 写同一句（`bnoB2Reminder`）。英语不到 B1、因此没有日期的，按满 5 年那天看。长居等别的路线的英语不引 SRC-862。
@@ -1163,6 +1168,26 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   | 说不准，不计入，写明可能更早 | `TEMPORARY_WORKER`、`OVERSEAS_DOMESTIC_WORKER` | SRC-057 列有可以定居的 International Agreement Worker，以及按 2012-04-06 以前的规则入境的 Domestic Worker in a Private Household；问卷分不出 |
   | 说不准，不计入，写明可能更早 | `AFGHAN_SCHEMES`、`WINDRUSH`、`UNACCOMPANIED_ASYLUM_SEEKING_CHILD`、`CHILD_IN_LOCAL_AUTHORITY_CARE` | 存档的 Rules 里没有对应条款 |
 
+- **自己的定居条件没有收录的路线**（`scope.ts` 的 `otherRoute`，任务 296）：现行栏按四类写，随行家属和主申请人一样。先看其他情形：长居今天已满的，照旧评估；Skilled Worker、Global Talent、BN(O)、Appendix FM 的随行家属没有填主申请人的，照旧写填了以后才能判断。
+
+  | 类别 | 路线 | `CL-SCOPE` | 结论与日期 |
+  |---|---|---|---|
+  | 本身不能定居，时间计入长居（SRC-001 p24，SRC-005 LR 11.1） | 学生、毕业生、高潜力人才、青年流动、全球商务流动；临时工作者、海外家庭雇员也归这里，写明少数例外（International Agreement Worker、按旧规则入境的家庭雇员，SRC-057） | `PASS`，写怎样才能定居：长居，或以后换到能定居的签证 | 和已建模的路线一样按候选取日期：长居，加上以后登记的路线。没有满的是不符合加日期 |
+  | 能定居，条件没有收录 | 高增长企业、宗教人士、国际运动员、无国籍、Tier 1、海外企业代表、Appendix FM 的父母许可、丧偶伴侣、家暴受害者、在英国长大；保护类、UK Ancestry、Innovator Founder、Private Life 的随行家属 | `UNKNOWN` | 信息不足，没有主日期：他们自己的路线往往早得多，可能今天就满足。说明里写只看长居的话最早是哪天 |
+  | 说不准是哪一种 | "其他"、规则外许可、军人、阿富汗计划、Windrush、无人陪伴的庇护儿童、地方政府照护的儿童 | `UNKNOWN` | 同上 |
+  | 不能定居，时间也不计入长居（LR 11.1(a)） | 访问（含短期学英语）、季节性工作者、乌克兰计划 | `FAIL`，写以前的时间会断开、换到计入的签证以后重新起算 | 不符合，没有日期；登记了以后的许可的，按那些推算，`CL-SCOPE` 改为 `PASS` |
+
+  - 第一类主日期靠长居的，`summary` 先写两句："这个日期按长居推算：到 2029-08-04 要一直有合法许可、中间不断开，递交那天在当时的签证上满 12 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。"那天持有的许可是 2024-04-11 以前获批的（LR 11.4，以许可起始日近似），不写满 12 个月，改写"那天的签证是 2024-04-11 以前获批的，不用在上面满 12 个月（LR 11.4）"（`heldOnEarlierGrant`）；登记的许可到那天已经到期、当作续签的，不算以前获批，照写 12 个月。已知限制：LR 11.4 看的是获批日，问卷只有许可起始日；2024-04-11 以前获批、起始日在那天或以后的，仍按要满 12 个月算，只影响把评估日设在 2024 至 2025 年的人。第一段许可还没有开始、以后登记的是这类签证的，同样写。英语、满 65 岁等照下面“主日期用哪一天”。
+  - **长居路线要取消**（`longResidenceCloses`，SRC-001 p23；PD-003、PD-024）：`decidedBy` 里有 `CL-LR-RESIDENCE-10Y` 的结果，不论持哪种许可、是今天已满还是以后，那一条的 `assumptions` 和 `sources` 都写明。内容只照原文：从哪天起没有公布（SRC-003 cols 1423–1424）；公布的过渡安排只给护工、部分医疗与教育岗位和 2024 年 4 月前的技术工作者，没有提到已经在累计长居年限的人（SRC-001 p42–p44）；没有另定过渡规则的，通常按作出决定那天的规则（SRC-001 p41）。有自己路线的人不写进 `summary`。
+  - 长居排不出日期的（例如登记了以后的访问许可），长居不算一条候选，不会因为英语或 Life in the UK 没有填而变成信息不足。
+  - 例：学生 2019-09-01 起，2026-12-30 评估，英语 B2。不符合，2029-08-04。原来是信息不足，没有日期。
+- **改革栏没有日期的，写明时间不计入**（`notCounting`，SRC-001 p24）：
+  - 今天持不计入的许可的，`summary` 写"学生许可的时间在改革后不计入定居，所以这一栏没有日期：换到计入的签证（例如技术工作者）以后，才从那天起算"。
+  - 今天的许可计入、登记了以后换到不计入的，写"你登记的 2027-09-01 起的学生许可在改革后不计入定居，本工具按合格期在那天断开来算：……"（断开是本工具的假设，PD-053）。第一段许可还没有开始的，不写断开。
+  - 现行栏的日期靠长居的，再写"现行法律一栏的日期靠的是长居路线，改革会取消这条路线"。只请求改革栏的，也照现行规则算出来再写。
+  - 登记了以后换到计入的许可、按它推算又因为最低收入没有日期的（SRC-001 p16，第 24 节），接着写"按你登记的 2027-09-01 起的技术工作者许可也没有日期：以后各税年的收入按 2025-26 税年推算（本人 £5,000），不满足「最低收入：7 年中 5 年达到 £12,571（或家庭合计 £25,142）」。收入变了，结果也会变"。最近一个税年没有填、以前几年已知不够的，不写按哪个税年推算。检查项照旧显示今天的情形，那几年没有填的仍是待确认。
+  - 有日期的，和还有什么要先填写或确认的（没有填主申请人的随行家属、规则外许可），不写。
+  - 下面以后登记的路线的两句接在后面。
 - **以后登记的路线不在改革框架内的**（`outsideFrameworkLater`，SRC-001 p25–p26）：今天在框架内的路线上，登记了以后换到 BN(O) 等框架外的路线，改革栏又没有日期（`earliestDate`、`pathwayCompletionDate` 都没有）的，该栏的 `summary` 写"你登记的 2027-01-31 起的香港英国国民（海外）许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求"。取以后登记的第一条框架外的路线。是 BN(O) 的，再写它自己的日期："按 BN(O) 推算，最早是 2028-07-04，那时还要满足那条路线的其他条件"。日期由 `bnoFilingDate` 在 BN(O) 许可开始那天按现行规则算，有几段的取最早的，英语不够的是其余条件满足的那天。不写"见现行法律一栏"：那一栏的主日期可能是换签以前那条路线的（Skilled Worker 2022-08-01 起、登记了 2028-01-31 换成 BN(O) 的，主日期是 Skilled Worker 的 2027-07-04，BN(O) 是 2028-01-31）。结论不变；当前已经在框架外的照旧短路，不带 `summary`。
 
 - **伴侣的 5 年合并计算**（SRC-004 SW 42.1、SRC-021 GT 30.1）：两条原文都只要求连续 5 年持有作为同一人的 dependent partner 的许可，没有限定路线；SRC-790 写明以前的许可可以在另一条路线上，SRC-057 的合格期表列出计入哪些。`CL-SW-PARTNER-5Y`、`CL-GT-DEPENDANT` 共用 `countsForPartner`。
@@ -1176,7 +1201,8 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
     - 只算写明的排不出日期的：该条 `UNKNOWN`，说明写"可能排得出日期"。
     - 主申请人自己还有待确认的，先提示他的那一项。
   - 长时间离境跨过换路线那天的，只算现在这条路线可能更早满 5 年，取较早的（`soonerPeriod`，BN(O) 也用）。BN(O) 的伴侣按上一条，可定居路线的时间不论身份都计入。
-  - 没有做：主申请人定居以后，伴侣从随行许可换成 Appendix FM 的，SRC-790 说不必换回来就可以按原路线定居，但问卷不问持 Appendix FM 许可的人的主申请人；伴侣、子女比主申请人晚换路线的，换以前按原来那条看，日期可能偏晚，而 SW 39.1(b)(i)、39.2(a) 与 GT 27.1(b)(i)、27.2(a) 只要求持有作为他的伴侣或子女的许可。
+  - 伴侣、子女比主申请人晚换路线的，按主申请人那时的路线算，不用等本人换（任务 296，见下面"主日期用哪一天"第 4 条的"随行家属不必和主申请人在同一条路线上"）。
+  - 没有做：主申请人定居以后，伴侣从随行许可换成 Appendix FM 的，SRC-790 说不必换回来就可以按原路线定居，但问卷不问持 Appendix FM 许可的人的主申请人。
   - 例：夫妻 2023-08-01 起持 Skilled Worker 与伴侣许可，2027-01-31 一起换成 Global Talent（奖项）。主申请人 2027-01-31 就可以定居，伴侣 2028-07-04。反过来换的，两人都是 2028-07-04。
 
 - **主日期用哪一天**（现行法律栏的 `earliestDate`，任务 293 起的完整规则，按先后顺序；第 22、24 节只讲每条路线自己的日期怎么推算）：
@@ -1201,12 +1227,36 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
        - 那条路线排不出日期的，同上一点写进 `summary`，写明是登记的哪一段，检查项列出原因。
        - 同一路线以后换了年限不同的依据的（Global Talent、Private Life），原来的年限不能用到换了以后；那一段没有填依据的，当作没有变。
        - 例：Skilled Worker 2023-08-01 起，登记了 2027-01-31 换成 Global Talent（奖项），2026-12-30 评估。日期是 2027-01-31（SRC-021 GT 11.1(c)、GT 11.3(c)），不是长居的 2033-07-04。
-     - **今天的许可不在建模范围内的，以后登记的照样看**（`scopeOfLater`）：
-       - 今天没有什么可以定居的：持临时路线的许可（SRC-001 p24 的清单，规则外许可除外），或第一段许可还没有开始。按长居和以后登记的路线取日期，结论是不符合，`CL-SCOPE` 为 `PASS`，写明这样推算。临时工作者、海外家庭雇员有少数例外（SRC-057），一并写明。
-       - 今天能不能申请判断不了的，结论仍是信息不足，没有日期：自己的路线可能通向定居而没有收录（高增长企业、规则外许可等），是没有填主申请人的随行家属，或许可已经到期、可能还有申请待决定。`CL-SCOPE` 的说明加一句"按你登记的 2027-09-01 起的技术工作者许可推算，最早是 2028-08-04，那时还要满足那条路线的其他条件"。
+       - 已知限制：今天的路线年限已满、只差英语，登记了先换走、再换回来，满 65 岁又正好落在换走的那一段的，日期偏晚。换回来的那段和今天是同一条路线，没有另算。例：英语 A2，2030-03-13 满 65 岁；Global Talent（奖项）2023-07-12 起，2028-09-28 换成年薪 £33,699 的 Skilled Worker，2030-11-15 换回来。2028-04-25 评估给的是长居的 2033-04-20，其实换回来那天就可以递交。倚仗这样的主申请人的随行家属也一样。
+     - **今天的许可判断不了的，以后登记的照样看**（四类路线见上面“自己的定居条件没有收录的路线”）：
+       - 今天没有什么可以定居的：持时间不计入长居的许可，或第一段许可还没有开始（`scopeOfLater`）。按以后登记的许可取日期，结论是不符合，`CL-SCOPE` 为 `PASS`，写明这样推算。
+       - 今天能不能申请判断不了的，结论仍是信息不足，没有日期：自己的路线可能通向定居而没有收录，是没有填主申请人的随行家属，或许可已经到期、可能还有申请待决定。`CL-SCOPE` 的说明加一句"按你登记的 2027-09-01 起的技术工作者许可推算，最早是 2028-08-04，那时还要满足那条路线的其他条件"。那是长居的日期、今天又持有许可的，不再重复写。
        - 以后登记的也都不在建模范围内的，不变。
        - 已知限制：主申请人属于上面第二种的，他以后登记的路线不用来推算随行家属的日期。
        - 例：学生 2024-09-01 起，登记了 2027-01-01 换成 Skilled Worker、2030-01-01 换成 Global Talent（奖项），2026-12-27 评估。日期是 2030-01-01（SRC-021 GT 11.1(c)、GT 11.3(c)）。
+     - **随行家属不必和主申请人在同一条路线上**（`onPrincipalsRoute`，任务 296）：伴侣、子女比主申请人晚换签的，按主申请人那时的路线算，不用等本人换。
+       - 依据：SW 39.2(a)（SRC-004）、GT 27.2(a)（SRC-021）只要求最近一次是作为主申请人的伴侣或子女获批，SETF 10.3（SRC-022）、第 298 段 (ii)(a)（SRC-029）对子女也没有限定路线。
+       - 主申请人持 Skilled Worker、Global Talent 的，伴侣和子女都这样算；持 Appendix FM 伴侣许可的，只有子女。主申请人已定居的，看他定居时的路线。
+       - 伴侣的 5 年照旧只计 SRC-057 列出的路线，所以本人登记的是学生等随行许可的不算。子女没有年限要求，学生、毕业生、UK Ancestry 等随行许可也可以。
+       - 第 298 段对已满 18 岁的，要持有或持有过以定居为目的的 Appendix FM 子女许可（298(ii)(b)、(vii)）。所以主申请人走 5 年伴侣路线时，子女申请那天已满 18 岁、登记的许可里到那天为止又没有以子女身份持有的 Appendix FM 许可的，`CL-FAMILY-CHILD` 为 `FAIL`；有过的照第 298 段算。主申请人还没有定居的，看他能申请的那天；已经定居的，看评估日。`CL-SCOPE` 把两种年龄的要求都写出来。
+       - 两人最后一段许可都当作续签。只登记了主申请人接着换的许可、没有登记本人的，本人也按他的新路线算。
+       - 主申请人在离开本人那条路线以前就能定居的，仍按原来那条路线算：假设他先定居，后来登记的许可就用不上了。
+       - `evaluate` 给现行栏的时间线里，随行许可的 `route` 换成主申请人那时的路线，本人登记的记在 `ImmigrationEpisode.heldAs`（只由引擎填，问卷、网页、App 都不填）。长居的"当前路线满 12 个月"（LR 11.3）和改革栏仍看本人登记的许可。
+       - 文字：`CL-SCOPE` 和随行那一条的 `assumptions` 写"登记的是技术工作者随行许可，主申请人持全球人才许可：……没有限定路线（GT 27.2(a)），所以不用先换到主申请人的路线"。日期靠主申请人以后换签的，`summary` 写"这个日期按主申请人登记的 2027-06-01 起的全球人才许可推算"；本人在那天以前也登记换到同一条路线的，仍写本人的。
+       - 例：主申请人 2026-03-01 由 Skilled Worker 换成 Global Talent，伴侣 2023-09-01 起的 Skilled Worker 随行许可还没有到期。日期是 2028-08-04，原来是长居的 2033-08-04。
+       - 不适用：BN(O) 要求持有该路线的许可（HK 57.2、59.1），主申请人在 BN(O) 上、本人不在的照旧算不了。已知限制：反过来，本人持 BN(O) 随行许可、主申请人已换到上面几条路线的，只算本人自己的 BN(O) 年限。
+       - 已知限制：今天还不是随行、以后才以子女身份持学生等随行许可的，不问主申请人（`permissionWithPrincipal`，见下一点），所以不按这一点算，给的是长居的日期。今天就持这种随行许可的会问，也会算。
+     - **以后登记的随行许可，按主申请人推算**（`permissionWithPrincipal`）：今天不是随行、登记了以后以随行身份持有的许可的，也读 `principal`，那条路线和今天就是随行的一样算。
+       - `permissionWithPrincipal(timeline, date)` 从包的入口导出，网页、App 与引擎用同一个判断：要不要问主申请人，问的是哪一份许可。今天持随行许可的，返回今天这一份；否则返回 `date` 以后第一份、有一栏会按主申请人推算的随行许可；都没有的返回 `undefined`，不用问。返回的许可 `validFrom` 晚于 `date` 的，就是以后才随行。
+       - 以后的随行许可，现行栏会按主申请人推算的：Skilled Worker、Global Talent，Appendix FM 的子女，BN(O) 的子女与 adult dependant relative。BN(O) 的伴侣和那时已满 18 岁的子女按自己的 5 年，不用问（§15.3）。改革栏还会按主申请人推算其他计入的路线（高增长企业、UK Ancestry、Private Life 等），也要问。学生等不计入的路线、保护类、Tier 1、"其他"不用问。
+       - 在英国出生、主申请人已定居的子女（`skilledWorkerSettledChild`）是另一个条件，照旧。
+       - 主申请人自己的停止原因（`shortCircuit`）只在今天就是随行时用到本人头上。以后才随行的，本人自己的路线照常给日期；倚仗他的那条不推算，`summary` 写"按你登记的 2027-09-01 起的技术工作者许可随主申请人定居，这里没有推算：主申请人的情况要先由受监管的移民顾问判断"。他领过公共福利的（PD-014），改革栏同样只在随行时才算待确认。
+       - 请求没有带 `principal` 的，`summary` 写"……，填写主申请人的信息后才能推算"。这两句只在现行栏会按主申请人推算、那份许可又比主日期早开始时写。
+       - 今天不是随行的人，`rules` 里也会出现 `CL-SW-PARTNER-5Y`、`CL-GT-DEPENDANT` 等项和 `principalNeeds`，结果里也会有 `principalSettles`，含义不变；说明写"你登记的某某许可某日才开始，按那时判断：……"。
+       - 人今天正好出境的，不倚仗主申请人的路线（长居等）按本人自己核对，今天就是随行的也一样；原来会因为带了 `principal` 而没有日期。
+       - **问卷**（`laterDependant`、`activePrincipal`）：今天不需要主申请人、登记了以后随行许可的，也问主申请人，并写明只用来推算那天以后的日期，可以先不填。问不问按最后填的模拟日期判断：日期改早以后才用得到主申请人的，填写的入口就放在填日期的最后一步，同样可以不填。没有填、没有填完的，问卷照样可以完成，草稿仍算已完成，也不带进分享链接；填完的才作为 `principal` 传入。主申请人的筛查答有犯罪记录的，他的部分到这里为止，不停本人的问卷：传入 `criminalRecord` 不为空、其余没有填的 `principal`（填了一半的签证不要传），由上面那句 `summary` 说明没有推算。
+       - 假设比较把日期改到需要主申请人的那天，没有填完的同样当作没有填。
+       - 例：学生 2024-09-01 起，登记了 2027-09-01 起的 Skilled Worker 伴侣许可；主申请人 2024-09-01 起持 Skilled Worker。2026-12-27 评估，日期是 2032-08-04，原来是信息不足。
      - **落选的路线写一句**：本来会比主日期早、但有条件已知不满足，或者按登记的许可和行程没有能递交的日子的，`summary` 写"按技术工作者（5 年）定居，条件不满足，原因见「Skilled Worker 5 年定居的依据与薪资（HC 791）」一项"，指到写明原因的那项（两项不满足的都写）；年限本身没有日子的，指到居留年限那项。只写候选里的第一条，今天的路线在前，以后登记的在后。
        - 不写的：年限满了也不比主日期早的（没有主日期时，和今天只差英语的那条比）；主日期已经按登记的下一段许可给、原来那条中途离开的；长居；已经写了"主申请人达到某级的话，你某日就可以递交"的；人今天在境外、那一项只显示在境外的。
        - 5 年伴侣路线与难民保护不按 Appendix Continuous Residence 计年限，登记的许可中途有空档或换了路线的，居留那项写明从哪天重新起算，或连续期间会中断（`completesFrom`）。
@@ -1262,6 +1312,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 随行的另给主申请人的最后一段；两人同一天到期只列一次。主申请人已定居的只给本人的。
 - 只有最后一段这样续接。它以前登记的许可之间有空档、或换了路线的，推算照登记的算，与那天再评估一致（任务 293）：
   - 长居：LR 11.3 的"当前路线满 12 个月"看递交日持有的那条路线，不看评估日的。例如 10 年在 2029-04-08 满，2029-01-28 转到 Innovator Founder，日期是 2030-01-28，写进 `CL-LR-RESIDENCE-10Y` 的 `assumptions`。
+    - 已知限制：一次长途离境期间换了许可、新许可又在返英以前到期的，日期可能偏早：推算时从换许可那天起算，到那天再评估时从返英日起算。例：2027-05-10 至 2029-02-12 在境外，2028-11-10 换成到 2029-01-27 为止的许可；2028-01-25 评估给 2038-10-13，应当是 2039-01-15。
   - 难民保护：满 5 年以前有空档、或转到别的路线的，从后来那段保护许可重新起算，那条规则的说明写明；后来没有保护许可的，没有日期（STP 1.3、STP 3.1，`protectionFiling`）。
   - 满 15 年的英语例外：空档以后重新起算，只空一天也一样（`fifteenYearsFrom`、`mayBeExcepted`）。EL 1.1(d)(i)（SRC-014，KOL 1.1(d) 跟着它）要求在英国连续 15 年持有许可，KoLL 3.2（SRC-025）写的是连续 15 年的 leave；Appendix Continuous Residence 只管它开头列出的各条路线的合格期，CR 4.1(d) 不算中断的几种情形（SRC-008）不能用在这里。到期前递交续签、等决定期间按 section 3C 延续的，那几天本来就有许可；登记成空档的按没有许可算，与同一个人的居留年限一致。难民保护与这一项的重新起算共用 `firstDue`。
 - 最后一段许可在评估日已经过期的没有。路线是 `VISIT`、`SEASONAL_WORKER`、`UKRAINE_SCHEME` 的也没有：Long Residence 都不计（LR 11.1(a)，`LR_EXCLUDED`），没有一条路径会续接它们。
@@ -1282,7 +1333,11 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 到家属那天为止，主申请人可能有几次可以递交的申请（`ForDependants.applications`，各路线一次）。家属依据待满足、待确认最少的那一次，一样多的取最早的。例如 5 年定居还差薪资依据，但家属满 5 年以前主申请人的长居已经可以递交、什么都不缺，就依据长居。
 - 主申请人的结论本来就按本路线、家属那天也能按同一年限一同递交、要确认的也不更多的，算一同申请，不用这个假设。主申请人今天就能申请、家属本人也已够条件的，没有日期：规则是 `UNKNOWN`，写明主申请人获批以后就可以申请。
 - 主申请人在某条路线上的申请，只在还持有那条许可时才能递交（`PrincipalApplication.route`）；长居和按以前的 UK Ancestry 许可申请（CR 1.1(d)）不限。所以主申请人登记了以后换路线的（第 23 节），在原路线上能申请的日子，不能当作换了以后仍可申请。
-  - 按长居也一样要看换签：递交日要在当时的路线上满 12 个月（LR 11.3，SRC-005），换签中间有空档的，10 年也重新起算。所以他换了路线以后，按长居规则从换签那天重新算，能递交的第一天当作另一次申请，那天还差哪几项也按那天算（`theirApplications`）。只是续期的不受影响。
+  - 他能申请以后，登记的许可或行程又有变化的（换了路线、有空档、离境），不当作还能申请，改问他那天起能申请什么（`applicationsFrom`，把他的评估日挪到那天算）。
+     - 长居：递交日要在当时的路线上满 12 个月（LR 11.3，SRC-005），中间有空档的，10 年也重新起算。
+     - 其他路线：离开了那条路线就不能再按它申请；有空档、离境太久的，年限重新起算。
+     - 推迟到以后才能递交的，当作另一次申请，那天还差哪几项也按那天算（`theirApplications`）。只是续期、短途出行的不受影响。最后一段许可到期以后按续上处理。
+     - 例：主申请人 2025-01-01 起持 Global Talent（奖项），登记的许可在 2028-03-07 至 03-11 有空档。子女 2028-04-01 起才以子女身份随行的，日期是 2031-02-12，不是 2028-04-01。
   - 家属从主申请人最早能申请的那天往后找；能一同递交的日子以前，他还有别的申请的，再从那一次往后找，取最早的（`principalNext`）。
   - 例：主申请人 2017-03-01 起是学生，登记了 2027-09-01 换成 Skilled Worker，子女同时换成随行许可。他 2027-02-01 起可以按长居申请，但那时是学生，子女不能随他定居；换签以后要到 2028-09-01 才又能按长居申请，子女的日期就是 2028-09-01。
 - Global Talent 主申请人以后换了年限不同的依据的，家属按他递交那天的依据算。
@@ -1305,6 +1360,7 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 评估日不晚于 2027-01-27 时还不可能有这样的拒签，问卷不问，引擎也不读；推算以后的申请日时当作没有被拒过，`CL-SW-ONE-OFF` 仍可以是 `PASS`。评估日在这以后的读答案，没有答是 `UNKNOWN`。
 - 这时推算出来的 5 年申请在 2027-01-27 以后的，把这个假设写进 `assumptions`（任务 288）：主申请人的写在 `CL-SW-ONE-OFF`，随行家属的写在 `CL-SW-PARTNER-5Y`、`CL-SW-CHILD`，指主申请人那一次申请。合格期全部为 Table 3 职业的（SW 21.3）不受拒签影响，不写。
 - 所以把评估日改到 2027-01-27 以后再评估：用户答过的照用；原评估日没有问过的，填 `refused: false` 才与推算时相同；原评估日问过、用户没有答的不填，原来的结果也写着待确认。新评估日问不问，看 `skilledWorkerFiveYearFields(timeline, date)?.refused`。
+- 这个答案是各人自己的（任务 296）。登记了以后随行许可的人，原评估日看的是本人，改到随行以后看的是主申请人，反过来也一样：各用各在问卷里的答案，不把一个人的带给另一个人。例：本人的申请被拒过、主申请人没有被拒过，以后随行，最早日期不受本人那次的影响。
 - 这样填的 `refused: false` 另标 `refusedAssumed: true`，与用户自己的回答分开。引擎不读这个标记；分享链接带着它，问卷在这一题旁边说明"否"是假设，用户一改就清掉。再改日期时，带标记的当作没有答过。
 - 网页"假如"把这一题放在日期下面，写明默认的"没有被拒过"是假设，用户可以改。改成被拒过的，主申请人不能再按 5 年定居，"主申请人先定居"随之不起作用。主申请人按别的路线先定居、那天各项条件都已满足的（例如长居），是否被拒过没有影响，不问，也不填（任务 293，`settlesDespiteRefusal`）；还有待确认的照旧问。
 
@@ -1315,11 +1371,11 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 - 那一年问过、用户没有填的，以后各年照旧空着，不往前找更早的一年。用户自己填过的年度不动。
 - `assumed` 不是答案，问卷不问。分享链接带着它；问卷里那几年仍是空的，旁边写明比较时当作多少、不是用户填的。用户改了任何一年的收入，就把这个人各年的 `assumed` 都清掉。
 - 网页"假如"只在新评估日要看问卷没有问过的 tax year、又有收入可以沿用时，给一个勾选框，默认勾上。本人的收入改写启用时以它为准，伴侣的仍取 `assumed`。
-- 改革栏用到沿用的收入时，`assumptions` 写明是哪个税年、多少钱，例如"以后各税年的收入按 2025-26 税年推算：本人 £40,000。收入变了，日期也会变。"登记的第一段许可在那个税年里才开始的（不是 4 月 6 日当天），那一年不满十二个月：达到最低收入的照样沿用，写明推算会偏低；没有达到的（个人 £12,571，或与伴侣合计 £25,142），改革栏不拿它推算，以后各年当作没有填，收入写待确认，说明原因（`isShortFirstYear`、`esIncomeOf`，任务 293）。判断放在读收入的地方，所以网页"假如"填的 `assumed` 不用另改，两处一致。
+- 改革栏用到沿用的收入时，`assumptions` 写明是哪个税年、多少钱（以后换了许可、再往后推算的，仍写用户填的那个税年），例如"以后各税年的收入按 2025-26 税年推算：本人 £40,000。收入变了，日期也会变。"登记的第一段许可在那个税年里才开始的（不是 4 月 6 日当天），那一年不满十二个月：达到最低收入的照样沿用，写明推算会偏低；没有达到的（个人 £12,571，或与伴侣合计 £25,142），改革栏不拿它推算，以后各年当作没有填，收入写待确认，说明原因（`isShortFirstYear`、`esIncomeOf`，任务 293）。判断放在读收入的地方，所以网页"假如"填的 `assumed` 不用另改，两处一致。
 
 **已公布改革一栏的日期。** 今天有路径全部满足、或只剩待确认的，结论与说明照评估日。今天都不成立的，每条路径（3、5、10、20 年和难民的各条）按自己可以用的那天核对（任务 293，`earnedPaths`）：
 
-1. **满期日**：那天所持许可的合格期（`esQualifyingResidence`）满该路径年限的第一天；今天已满的，就是评估日。以后登记的许可有空档、换了不能合并的路线（p25），或离境太久的，从后来那段重新起算（`firstDue`），`ES-RESIDENCE` 写明；那天所持的路线不能与今天的合并的，没有日期。
+1. **满期日**：那天所持许可的合格期（`esQualifyingResidence`）满该路径年限的第一天；今天已满的，就是评估日。以后登记的许可有空档、换了不能合并的路线（p25），或离境太久的，从后来那段重新起算（`firstDue`），`ES-RESIDENCE` 写明；那天所持的路线不能与今天的合并、或身份变了的，这条路径没有日期，见第 7 点。
 2. **在满期日核对随申请日变的几项**，收入照上面沿用：
    - 年龄：`ES-ENGLISH-B2`、`ES-KOL` 与最低收入（未满 18 岁、已满 65 岁豁免，p15、p21），`ES-DEBT`（未满 18 岁的 child dependant 豁免，p29）。随行子女到那天已成年的，按成年人的要求核对，`ES-DEPENDANT-PATHWAY` 也按那天写。
    - 收入：3、5、10 年路径申请前的 4、5、7 个 tax year（p16），Protection Work and Study 合格期内的 3 个（p38）。
@@ -1328,12 +1384,26 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
 3. **满期日有一项不满足的**，取以后第一个都没有不满足的日子（`laterDays`）：每年 4 月 6 日（多一个已结束的税年，看到回看的各年都是沿用的为止）、以后登记的许可变化的那天、满 65 岁那天（评估日起 10 年以内，或不晚于各路径里最晚的满期日）。
    - 例：5 年居留已满，2025-26 税年才涨到 £60,000。日期是 2028-04-06，第三个达标的税年结束后的第一天。
    - 只因那天的税年还没有结束而待确认的（PD-006），不算不满足，仍取满期日，说明里另写"只算已结束的税年的话，某日起就够"。
-   - 最近一个税年没有填的，以后各年空着；今天已知收入不够的路径不因此变成待确认；来英那一年不满十二个月的人例外，最低收入那一项仍是待确认。
+   - 最近一个税年没有填的，以后各年空着；今天已知收入不够的路径不因此变成待确认，按以后换的许可推算时（第 7 点）也一样，主申请人同样（`staysShort`）；来英那一年不满十二个月的人例外，最低收入那一项仍是待确认。
 4. **取最早的一条**。同一天有几条的，先取没有待确认项的，再取年限短的。几条 5 年路径总是同一天满期：英国公民的配偶没有填最近的收入，依据是 `ES-BRITISH-CONNECTION`，不是待确认的 `ES-EARNINGS-5Y`。20 年路径只给 public funds 或违规排除了较短路径的人（Table 1，p46）。都没有的，没有日期，例如最近一个税年的收入低于最低收入门槛、到满期日凑不够 5 年的。
 5. **说明**：所选路径的几项写"按预计申请日某日判断"，别的路径写"按 5 年路径满期的某日判断"；与评估日结果相同的照旧，不重复。评估日够、到那天不够的（例如收入降了），接着写评估日的情形和原因；等到以后才够的，写满期日还差什么。`shorterPathwaysNotUsed` 按各路径满期日的结果列。
 6. **随行家属**：满期日取本人年限与主申请人那天两者中较晚的；主申请人自己要等收入或年龄的，`familyEligible` 是他等到的那天。其余同上。
-7. 改到那天再评估，结论一致。已知的例外：
-   - 已知限制：主申请人先满期、伴侣晚几年才满期的（p31，Individual B），本栏没有"主申请人当作已定居"的假设。到伴侣那天再评估时，主申请人的收入按沿用已不够的，结果会变成不成立；结果页给的日期按主申请人自己那天先申请来算。
+7. **以后换了身份或路线的，按那时的算**（`onLaterBasis`，任务 296）：登记在评估日以后开始的许可，和今天的相比身份变了（自己持有，或作为随行家属）、时间不能合并（p25），或从 10 年伴侣许可换到别的（3、5 年路径那时才开放，p23 注 9）的，今天那份许可的路径只算到换的那天；再把评估日挪到新许可开始那天重新算一遍，取最早的日期。
+   - 选中以后那份的，结论是不符合，日期、`pathwayYears`、`decidedBy` 和检查项都是那份的，`summary` 写"这个日期按你登记的 2028-04-22 起的技术工作者许可推算"，和现行栏同一句。随行的按主申请人算（§23“以后登记的随行许可”），所以今天不是随行的人也会有 `ES-DEPENDANT-PATHWAY`。
+   - 那份许可还没有持有，所以它的关键一项（`ES-DEPENDANT-PATHWAY`，不是随行的为 `ES-RESIDENCE`）是 `FAIL`。这一项和今天不满足的 `ES-ROUTE-GROUP`、`ES-RESIDENCE` 写"你登记的技术工作者许可 2028-04-22 才开始，按那时判断：……"，今天不满足的后面再写"按现在的许可判断：……"。
+   - 年限到那天已经满、只剩别的待确认的，日期就是那份许可开始那天。
+   - 两边都没有日期，以后那份又还判断不了的（例如没有填主申请人），`summary` 写"按你登记的 2027-09-01 起的技术工作者许可，还排不出日期，原因见「随主申请人定居（dependant）」一项"，并列出那一项。
+   - 今天还有待确认的，结论照今天，不看以后的；第一段许可还没有开始的除外。
+   - 不看的：不计入的路线（p24）、框架外的路线（另写一句，§23）、难民的随行家属（PD-067）。
+   - 例：Skilled Worker 2023-05-20 至 2028-04-21，2028-04-22 起以子女身份随行，主申请人 2025-05-25 起持 Skilled Worker。日期是 2030-05-25。原来给本人满 5 年的 2028-05-20，改到那天再评估却变成 2030-05-25。
+   - **主申请人以后换了的，随行家属同样按那时的算**（`principalKeeps`、`earnedOnLater`，任务 296）。主申请人今天的结果只用到他换的那天，两种情形算换了：
+     - 时间不能与今天的合并（p25），或 3、5 年路径的有无不同（p23），或今天的时间不计入、以后才换到计入的路线。
+     - 他最早能申请的那天以后，登记的许可换了路线、身份、职业（SOC）或有空档：登记了新的许可，说明那时还没有定居。只是续期的不算；那天以前就换的，已经算在他自己的结果里。
+     - 换了的，把他的评估日也挪到新许可开始那天重新算，家属再从那天算起。`summary` 写"这个日期按你登记的 2028-05-17 起的宗教人士许可、主申请人登记的 2027-07-13 起的家庭与私人生活许可推算"，只写换了的那几份；两人同一天换到同一条路线的只写本人的。`ES-DEPENDANT-PATHWAY` 写"主申请人登记的……许可某日才开始，按那时判断"，或在本人那份后面写"主申请人某日起持……许可，这里按那时的路线算"。本人的居留和路线分组不受影响，照旧。
+     - 没有日期、主申请人那时又没有可用的路径（例如换成学生），`summary` 同样写"还排不出日期，原因见……"。今天的检查项已经这样写的，不重复。
+     - 例：本人 2028-05-17 起以伴侣身份随行，主申请人 2020-08-09 起是宗教人士，2027-07-13 换成 Private Life。日期是 2038-05-17（10 年）。原来把他今天的 5 年用在换路线以后的时间上，给 2033-05-17，改到那天再评估却变成 2038-05-17。
+8. 改到那天再评估，结论一致。已知的例外：
+   - 已知限制：主申请人先满期、伴侣晚几年才满期的（p31，Individual B），本栏没有"主申请人当作已定居"的假设。到伴侣那天再评估时，主申请人的收入按沿用已不够的（例如已满 65 岁，或 5 年内的工作不再符合），结果会变成不成立；结果页给的日期按主申请人自己那天先申请来算。他满期以后登记了新许可的见第 7 点。
    - 已停用的 public funds 到那天可能已移出回看期，可以走较短的路径。
    - Protection Work and Study 看整个合格期，问卷把合格期内的税年都问到（网页的 `visibleIncomeYears`，任务 293）：当天以 `MAIN` 身份持这条路线、`sustainedActivity` 为 `WORK` 的，除申请前 7 个税年，还往前列到这条路线的连续许可（`continuousRun`）开始后的第一个完整税年。多出来的几年标为选填，没有填的仍算没有填。随行家属、从事教育或培训的和其他路线只问 7 个。填过的都要传给引擎，分享链接也带着。离境太久、合格期重新起算的，会多列重算以前的几年，引擎不计。
 

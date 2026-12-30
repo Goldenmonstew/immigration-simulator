@@ -3,10 +3,7 @@
 import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
-import {
-  australiaSteps,
-  type AustraliaDraft,
-} from '../../../lib/australia-draft';
+import type { AustraliaDraft } from '../../../lib/australia-draft';
 import { australiaMachine } from '../../../lib/australia-machine';
 import { australiaModule } from '../../../lib/australia-module';
 import { today } from '../../../lib/dates';
@@ -65,7 +62,7 @@ function AustraliaStep({
 
 export default function AustraliaSimulatePage() {
   return (
-    <QuestionnaireShell country={australiaModule} steps={australiaSteps}>
+    <QuestionnaireShell country={australiaModule}>
       {(props) => <AustraliaStep {...props} />}
     </QuestionnaireShell>
   );

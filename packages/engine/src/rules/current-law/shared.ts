@@ -1,11 +1,15 @@
 import {
   currentLaw2026_11 as cl,
+  ROUTE_GROUPS,
   routeNames,
 } from '@uk-immigration/policy-data';
 import { addDays, addYears, fullYears } from '../../dates';
 import {
   applicationLocationIssue,
   episodeOn,
+  finalGrant,
+  permissionChanges,
+  replaceSuperseded,
   settledBy,
   timelineAtFiling,
 } from '../../residence';
@@ -56,6 +60,164 @@ export const countsForSkilledWorker = (e: ImmigrationEpisode) =>
 const PARTNER_QUALIFYING_ROUTES: Route[] = SW_QUALIFYING_ROUTES.filter(
   (route) => route !== 'OVERSEAS_BUSINESS_REPRESENTATIVE',
 );
+
+// Routes whose dependent children are taken by the main applicant's own route.
+const CHILD_ROUTES: Route[] = [
+  ...SW_QUALIFYING_ROUTES,
+  'UK_ANCESTRY',
+  'FAMILY_PARTNER_OR_PARENT',
+  'FAMILY_AND_PRIVATE_LIFE',
+  'STUDENT',
+  'GRADUATE',
+  'HIGH_POTENTIAL_INDIVIDUAL',
+  'GLOBAL_BUSINESS_MOBILITY',
+  'TEMPORARY_WORKER',
+];
+
+/**
+ * A dependent partner or child by the route the principal is on at the time:
+ * settling with them as a Skilled Worker or Global Talent takes permission last
+ * granted as their partner or child, on whichever route (SW 39.2(a), GT
+ * 27.2(a)), and so it does for the child of an Appendix FM partner (SETF 10.3,
+ * para 298(ii)(a)). A partner's only where that time counts for them
+ * (SRC-057). A Hong Kong BN(O) dependant has to be on that route (HK 57.2).
+ * Where the principal could settle on the dependant's route before leaving it,
+ * the dependant can still follow them on that one.
+ */
+export function onPrincipalsRoute(
+  person: PersonTimeline,
+  {
+    timeline: principal,
+    applications = [],
+  }: NonNullable<RuleContext['principal']>,
+  simulationDate: IsoDate,
+): PersonTimeline {
+  const { settled, takenAsSettledOn } = principal;
+  // The last permission recorded is taken as renewed, for both.
+  const [last, own] = [principal, person]
+    .map(finalGrant)
+    .map((e) => (e && e.validTo >= simulationDate ? e : undefined));
+  const heldOn = (date: IsoDate) =>
+    episodeOn(principal, date) ??
+    (last && last.validTo < date ? last : undefined);
+  const theirsOn = (date: IsoDate) => {
+    if (settled?.date && settled.date <= date) return settled.route;
+    const held = heldOn(date);
+    return held?.role === 'MAIN' ? held.route : undefined;
+  };
+  const couldSettle = [
+    ...applications.map(({ day }) => day),
+    ...(takenAsSettledOn ? [takenAsSettledOn] : []),
+  ].map((day) => ({ day, route: theirsOn(day) }));
+  const changes = [...permissionChanges(principal), settled?.date ?? ''].sort();
+  return {
+    ...person,
+    episodes: person.episodes.flatMap((e) => {
+      const held = e.heldAs ?? { route: e.route, from: e.validFrom };
+      const child = e.dependantOf === 'PARENT';
+      const shared: Route[] =
+        e.role !== 'DEPENDANT'
+          ? []
+          : child && CHILD_ROUTES.includes(held.route)
+            ? ['SKILLED_WORKER', 'GLOBAL_TALENT', 'FAMILY_PARTNER_OR_PARENT']
+            : e.dependantOf === 'PARTNER' &&
+                PARTNER_QUALIFYING_ROUTES.includes(held.route)
+              ? ['SKILLED_WORKER', 'GLOBAL_TALENT']
+              : [];
+      const routeOn = (date: IsoDate) => {
+        const theirs = theirsOn(date);
+        return theirs &&
+          shared.includes(theirs) &&
+          !couldSettle.some(
+            ({ day, route }) => day < date && route === held.route,
+          )
+          ? theirs
+          : held.route;
+      };
+      const starts = [
+        e.validFrom,
+        ...changes.filter(
+          (day) =>
+            day > e.validFrom &&
+            (day <= e.validTo || e === own) &&
+            routeOn(day) !== routeOn(addDays(day, -1)),
+        ),
+      ];
+      return starts.map((from, i) => {
+        const route = routeOn(from);
+        const validTo = starts[i + 1]
+          ? addDays(starts[i + 1], -1)
+          : from > e.validTo
+            ? (episodeOn(principal, from)?.validTo ?? from)
+            : e.validTo;
+        return {
+          ...e,
+          route,
+          validFrom: from,
+          validTo,
+          ...((route !== held.route || from !== held.from) && { heldAs: held }),
+        };
+      });
+    }),
+  };
+}
+
+/** The grant held on `date`, where they settle by another route than it says. */
+export const heldOtherwise = (timeline: PersonTimeline, date: IsoDate) => {
+  const held = episodeOn(timeline, date);
+  return held?.heldAs && held.heldAs.route !== held.route
+    ? { ...held, heldAs: held.heldAs }
+    : undefined;
+};
+
+/** Why their own permission is enough for that, if it is on another route. */
+export function byPrincipalsRoute(ctx: RuleContext) {
+  const held = heldOtherwise(ctx.timeline, ctx.simulationDate);
+  if (!held || !ctx.principal) return undefined;
+  const L = textFor(ctx);
+  const [own, theirs] = [held.heldAs.route, held.route].map((route) =>
+    nameIn(L, routeNames[route]),
+  );
+  const fiveYear = onFiveYearFamilyChild(ctx);
+  const source =
+    held.route === 'SKILLED_WORKER'
+      ? { srcId: 'SRC-004', locator: 'SW 39.2(a)' }
+      : held.route === 'GLOBAL_TALENT'
+        ? { srcId: 'SRC-021', locator: 'GT 27.2(a)' }
+        : fiveYear
+          ? { srcId: 'SRC-029', locator: 'para 298(ii)' }
+          : { srcId: 'SRC-022', locator: 'SETF 10.3' };
+  const partner = held.dependantOf === 'PARTNER';
+  const adultAge = cl.values.settlementMinorAge.value;
+  const settled = settledBy(ctx.principal.timeline, ctx.simulationDate);
+  return {
+    text:
+      L(
+        `登记的是${spaced(own)}随行许可，主申请人${settled ? '定居时' : ''}持${spaced(theirs)}许可：随主申请人定居`,
+        `The permission recorded as a dependant is on ${own}, while the principal applicant ${settled ? 'held' : 'holds'} ${theirs} permission${settled ? ' when they settled' : ''}: settling with them takes `,
+      ) +
+      (fiveYear
+        ? L(
+            `，未满 ${adultAge} 岁的只要求有过限期许可，没有限定路线（para 298(ii)(a)），不用先换到主申请人的路线；已满 ${adultAge} 岁的要持有或持有过 Appendix FM 的子女许可（para 298(ii)(b)）。`,
+            `limited leave on whichever route for a child under ${adultAge} (para 298(ii)(a)), so there is no need to switch to theirs first, and Appendix FM permission as a child, held now or before, from ${adultAge} on (para 298(ii)(b)).`,
+          )
+        : L(
+            `只要求最近一次获批的是作为其${partner ? '伴侣' : '子女'}的许可，没有限定路线（${source.locator}），所以不用先换到主申请人的路线。`,
+            `permission last granted as their ${partner ? 'partner' : 'child'}, without naming a route (${source.locator}), so there is no need to switch to theirs first.`,
+          )),
+    sources: [
+      source,
+      ...(partner
+        ? [
+            {
+              srcId: 'SRC-057',
+              locator: 'Qualifying period, Dependent Partners',
+            },
+          ]
+        : []),
+    ],
+  };
+}
 
 /** They could sponsor a partner under Appendix FM on `date` (E-LTRP.1.2). */
 const canSponsorPartner = (person: PersonTimeline, date: IsoDate) => {
@@ -502,6 +664,37 @@ export function selectsSkilledWorkerSettledChild(
     timeline.skilledWorkerSettledChild === true &&
     !onSkilledWorkerChild(timeline, date)
   );
+}
+
+/** A dependant on `date`, or a child settling as one from other permission. */
+export const settlesWithPrincipal = (timeline: PersonTimeline, date: IsoDate) =>
+  episodeOn(timeline, date)?.role === 'DEPENDANT' ||
+  selectsSkilledWorkerSettledChild(timeline, date);
+
+/**
+ * The permission on which someone would settle with a main applicant, whose
+ * details are then asked for (contracts §23): today's, if held as a dependant,
+ * or the first recorded for later on which either column reads them.
+ */
+export function permissionWithPrincipal(
+  person: PersonTimeline,
+  date: IsoDate,
+): ImmigrationEpisode | undefined {
+  const timeline = replaceSuperseded(person);
+  const current = episodeOn(timeline, date);
+  if (current?.role === 'DEPENDANT') return current;
+  return timeline.episodes
+    .filter(
+      ({ role, route, validFrom }) =>
+        role === 'DEPENDANT' &&
+        validFrom > date &&
+        (route === 'HONG_KONG_BNO'
+          ? hongKongBnoDependant(timeline, validFrom) !== 'OWN'
+          : ROUTE_GROUPS[route].some((group) =>
+              ['CORE_PERMISSION', 'FAMILY_AND_PRIVATE_LIFE'].includes(group),
+            )),
+    )
+    .sort((a, b) => a.validFrom.localeCompare(b.validFrom))[0];
 }
 
 /** SW 39.1(b)(ii) is an alternative to the permission held at P's settlement. */

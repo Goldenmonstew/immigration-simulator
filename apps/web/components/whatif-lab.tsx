@@ -20,11 +20,12 @@ import {
   pathwayTitle,
 } from '../lib/country-module';
 import {
+  answerable,
   askedAgain,
   withDatedAnswers,
   type DatedAnswer,
 } from '../lib/dated-questions';
-import { today, validDate } from '../lib/dates';
+import { today, validDate, wrongYear } from '../lib/dates';
 import type { Question } from '../lib/machine';
 import { readPageResult } from '../lib/page-result';
 import { displayedColumns, resultRuleSets } from '../lib/policy';
@@ -397,20 +398,34 @@ function WhatIfLab<D extends CountryDraft, K>({
   const [answers, setAnswers] = useState<DatedAnswer[]>([]);
   const renewedNote = controls.renewedNote?.(draft);
   const start = controls.initial(draft);
-  const [first, date] = [start, knobs].map((values) =>
+  const [first, typed] = [start, knobs].map((values) =>
     String(values[dateKnob]),
   );
+  // A clearly mistyped year is said beside its box, and nothing is worked out
+  // from any until it is put right: some would never come to an end.
+  const date = wrongYear(typed) ? first : typed;
+  const chosen = date === typed ? knobs : { ...knobs, [dateKnob]: date };
+  const mistyped = Object.fromEntries(
+    [
+      ['date', typed] as const,
+      ...(controls.dates?.(knobs, controls.apply(draft, chosen)) ?? []),
+    ]
+      .filter(([, value]) => wrongYear(value))
+      .map(([key]) => [key, 'error.year' as const]),
+  );
+  const usable = !Object.keys(mistyped).length;
   // The cards whose date has passed on a later date, of those the result page
   // would take as renewed on time with the other changes made: without its
   // trips, a golden visa can be renewed again. Past `until` it is not either.
   let passed: RenewedCard[] = [];
   let settles: string | undefined;
   if (date > first) {
-    const others = { ...knobs, [dateKnob]: first };
+    const others = { ...chosen, [dateKnob]: first };
     const unmoved = controls.apply(draft, others);
     const result =
       // With the date alone moved, that is the result already shown.
-      (JSON.stringify(others) !== JSON.stringify(start) &&
+      (usable &&
+        JSON.stringify(others) !== JSON.stringify(start) &&
         !Object.keys(controls.validate(unmoved, others)).length &&
         readPageResult(country, locale, unmoved, 'preview').result) ||
       before;
@@ -427,15 +442,15 @@ function WhatIfLab<D extends CountryDraft, K>({
       readPageResult(
         country,
         locale,
-        controls.apply(draft, knobs, passed, day),
+        controls.apply(draft, chosen, passed, day),
         'preview',
       ).result?.columns[0],
     );
-  const settling = settles && assessed(settles);
+  const settling = usable && settles && assessed(settles);
   const ruledOut = !!settling && settling === assessed();
   const applied = controls.apply(
     draft,
-    knobs,
+    chosen,
     renewed ? passed : [],
     settledFirst ? settles : undefined,
   );
@@ -443,7 +458,7 @@ function WhatIfLab<D extends CountryDraft, K>({
   const answered = (of: D) =>
     dated ? withDatedAnswers(dated.machine, of, answers, date) : of;
   const afterDraft = answered(applied);
-  const errors = controls.validate(afterDraft, knobs);
+  const errors = { ...controls.validate(afterDraft, knobs), ...mistyped };
   let asked: Question[] = [];
   if (dated && date !== first && validDate(date)) {
     const moved = controls.apply(draft, { ...start, [dateKnob]: date });
@@ -464,9 +479,18 @@ function WhatIfLab<D extends CountryDraft, K>({
             .map(({ step }) => country.validateStep({ ...afterDraft, step })),
         )
       : {};
-  const compared = Object.keys(errors).length
-    ? undefined
-    : readPageResult(country, locale, afterDraft, 'preview');
+  const askedYears = answerable(asked).filter(
+    (question) =>
+      (question.type === 'date' ||
+        question.type === 'month' ||
+        question.type === 'datetime') &&
+      wrongYear(question.value),
+  );
+  for (const { id } of askedYears) askedErrors[id] = 'error.year';
+  const compared =
+    Object.keys(errors).length || askedYears.length
+      ? undefined
+      : readPageResult(country, locale, afterDraft, 'preview');
   const after = compared?.result;
   const beforeColumns = displayedColumns(country, before);
   // One pairing feeds both the phone summary and the comparison columns.
@@ -675,8 +699,10 @@ export function WhatIfView<D extends CountryDraft, K>({
   const before = page?.result;
   const backHref = countryPath(country.id, 'result') + resultHash;
   if (!page?.draft || !before) {
-    // The answers in a share link are not loaded: none can be gone back to.
-    const correction = resultHash ? undefined : page?.correction;
+    // The answers in a share link are not loaded: none can be gone back to,
+    // but for a year to correct, which the link opens at.
+    const mistyped = page?.mistyped;
+    const correction = resultHash && !mistyped ? undefined : page?.correction;
     const unreadable = notice === 'share.unreadable' && !correction;
     return (
       <div className={site.narrow}>
@@ -689,9 +715,11 @@ export function WhatIfView<D extends CountryDraft, K>({
         {!unreadable && <p>{correction ?? t('whatif.empty')}</p>}
         <Link
           className={site.button}
-          href={countryPath(country.id, 'simulate')}
+          href={
+            countryPath(country.id, 'simulate') + (mistyped ? resultHash : '')
+          }
         >
-          {t('home.start')}
+          {t(mistyped ? 'result.edit' : 'home.start')}
         </Link>
       </div>
     );

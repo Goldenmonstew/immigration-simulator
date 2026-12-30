@@ -5,6 +5,7 @@ import {
   activePortugalAnswers,
   decodePortugalDraft,
   portugalComparisonAnswers,
+  portugalStepList,
   restoreStoredPortugalDraft,
   validatePortugalStep,
   type PortugalDraft,
@@ -30,6 +31,7 @@ export const portugalModule: CountryModule<PortugalDraft, PortugalWhatIf> = {
   activeAnswers: activePortugalAnswers,
   comparisonAnswers: portugalComparisonAnswers,
   restoreStoredDraft: restoreStoredPortugalDraft,
+  steps: portugalStepList,
   validateStep: validatePortugalStep,
   decodeDraft: decodePortugalDraft,
   resultNotes: (_draft, result) => ({

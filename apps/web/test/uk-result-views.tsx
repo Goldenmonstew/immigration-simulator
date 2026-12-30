@@ -50,6 +50,7 @@ function pathway(assessment: SettlementAssessment) {
 
 export function GapSummary({
   assessment,
+  canWhatIf,
   ...props
 }: {
   assessment: SettlementAssessment;
@@ -60,6 +61,7 @@ export function GapSummary({
     <CountryGap
       country={ukModule}
       assessment={pathway(assessment)}
+      draft={canWhatIf ? ukModule.createDraft() : undefined}
       {...props}
     />
   );

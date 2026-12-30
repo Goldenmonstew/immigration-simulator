@@ -263,6 +263,10 @@ export const irelandWhatIf: CountryWhatIf<IrelandDraft, IrelandWhatIf> = {
     }
     return errors;
   },
+  dates: ({ employmentStart, irpExpiresOn }) => [
+    ['employment', employmentStart],
+    ['irp', irpExpiresOn],
+  ],
   Controls: IrelandWhatIfControls,
   dated: { machine: irelandMachine, Questions: IrelandQuestions },
 };

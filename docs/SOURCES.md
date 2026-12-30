@@ -122,8 +122,8 @@
 | SRC-103 | LAW | Asylgesetz § 55 Aufenthaltsgestattung（gesetze-im-internet 单条页面，GEAS 改造后的现行文本）：Abs. 3 庇护程序期间只在获承认或获国际保护后计入 | https://www.gesetze-im-internet.de/asylvfg_1992/__55.html | —（单条页面无版本日） | 2026-11-22 | `policy-sources/2026-11-22-de-asylg-55.html`（sha256 `88da857fd21bb069fbf953d6b2d48c828a43ab8e89589ac5e15641dd3d0286fc`） | archived |
 | SRC-104 | LAW | 取消 3 年快速入籍：已公布法令 BGBl. 2025 I Nr. 256（Gesetz zur Änderung des Staatsangehörigkeitsgesetzes sowie weiterer Vorschriften，2025-10-27 签署、2025-10-29 公布，本次已补入公报原文）；议会草案 BT-Drs. 21/537（政府草案及理由）；BMI 立法程序页（进度与公布日）；部长讲话 Bulletin Nr. 89-5（内政部长 2025-10-08 在联邦议院，只作背景） | https://dserver.bundestag.de/btd/21/005/2100537.pdf ；https://www.bmi.bund.de/SharedDocs/gesetzgebungsverfahren/DE/VII5/gesetz-6-aenderung-des-staatsangehoerigkeitsrechts.html ；https://www.bundesregierung.de/resource/blob/975954/2388128/f26afadd67ac33455496c4e532b4afcc/89-5-bmi-aenderung-staatsangehoerigeitsrecht-bt-data.pdf?download=1 ；https://www.recht.bund.de/bgbl/1/2025/256/VO.html （入口页未单独存档） ；https://www.recht.bund.de/bgbl/1/2025/256/regelungstext.pdf?__blob=publicationFile&v=3 | 2025-06-23；2025-10-08；公布 2025-10-29 | 2026-11-22；公报原文 2026-11-23 | `policy-sources/2025-06-23-de-bt-drs-21-537-stag-entwurf.pdf`（sha256 `98fa18c46c5ef381e7178af5f54ab8350b4302315edbbdb0d864fe6d8808af54`）；`policy-sources/2026-11-22-de-bmi-gesetzgebung-stag-2025.html`（sha256 `45022a73049f34c6f906dd0cfe0a3909dda6db58de0e6fc2e64a02eae99364dd`）；`policy-sources/2025-10-08-de-breg-bulletin-89-5-stag.pdf`（sha256 `69e1db0aad2a36560df46040295f11ca8dcea0ca3242a7af276e6c3cd4e73ba4`）；`policy-sources/2026-11-23-de-bundesgesetzblatt-2025-256.pdf`（sha256 `4cc6e0230eb43983978d74f57dd246aaca97fcdb778d84d6219961b464c4d00c`） | archived；dynamic（`policy-sources/2026-11-22-de-bmi-gesetzgebung-stag-2025.html`：bmi.bund.de 先跳转到 cookie 检查页并返回 HTTP 400，需在浏览器中核对） |
 | SRC-105 | LAW | 国籍法现代化法（StARModG）：已公布法令 BGBl. 2024 I Nr. 104（2024-06-27 施行，本次已补入公报原文）；议会草案 BT-Drs. 20/9044（政府草案，含 § 12b 修改理由） | https://dserver.bundestag.de/btd/20/090/2009044.pdf ；https://www.recht.bund.de/bgbl/1/2024/104/VO.html （入口页未单独存档） ；https://www.recht.bund.de/bgbl/1/2024/104/regelungstext.pdf?__blob=publicationFile | 2023-11-01 | 2026-11-22；公报原文 2026-11-23 | `policy-sources/2023-11-01-de-bt-drs-20-9044-starmodg-entwurf.pdf`（sha256 `db7fdf4bd2a95fe83473a9668b508f72232c0dc838c3401fec8b5c5b4315a30d`）；`policy-sources/2026-11-23-de-bundesgesetzblatt-2024-104.pdf`（sha256 `f83b710a968ef811c12aa65355094377f0e18d77d816ac1e4ef187a1caffe050`） | archived |
-| SRC-106 | GUIDANCE | BMI《Anwendungshinweise zum Staatsangehörigkeitsgesetz》（AH-StAG 2025，Stand 1. Mai 2025，146 页；早于 § 10 Abs. 3 删除） | https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/verfassung/staatsangehoerigkeit/2505_anwendungshinweise-staatsangehoerigkeit.pdf?__blob=publicationFile&v=6 | 2025-05-01 | 2026-11-22 | `policy-sources/2025-05-01-de-bmi-anwendungshinweise-stag.pdf`（sha256 `95dc87965f3c604f1e00c18bb3d531fef4d293e366ca1096a486a6f227a4ecd6`） | archived；dynamic（bmi.bund.de 先跳转到 cookie 检查页并返回 HTTP 400，需在浏览器中核对） |
-| SRC-107 | GUIDANCE | BMI《Anwendungshinweise zum Fachkräfteeinwanderungsgesetz》更新版（按 2024-06-01 起的法律状态，277 页） | https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/migration/anwendungshinweise-fachkraefteeinwanderungsgesetz.pdf?__blob=publicationFile&v=5 | 2024-05-28（PDF 生成日） | 2026-11-22 | `policy-sources/2024-05-28-de-bmi-anwendungshinweise-feg.pdf`（sha256 `c5ae086f09bab3d3972f53cc3fc70ad1c30f868dfbeb6dd6a86e96e90b7d49df`） | archived；dynamic（bmi.bund.de 先跳转到 cookie 检查页并返回 HTTP 400，需在浏览器中核对） |
+| SRC-106 | GUIDANCE | BMI《Anwendungshinweise zum Staatsangehörigkeitsgesetz》（AH-StAG 2025，Stand 1. Mai 2025，146 页；早于 § 10 Abs. 3 删除；计入的合法居留见 Nr. 4.3.1 Rdn. 6，p11） | https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/verfassung/staatsangehoerigkeit/2505_anwendungshinweise-staatsangehoerigkeit.pdf?__blob=publicationFile&v=6 | 2025-05-01 | 2026-11-22 | `policy-sources/2025-05-01-de-bmi-anwendungshinweise-stag.pdf`（sha256 `95dc87965f3c604f1e00c18bb3d531fef4d293e366ca1096a486a6f227a4ecd6`） | archived；dynamic（bmi.bund.de 先跳转到 cookie 检查页并返回 HTTP 400，需在浏览器中核对） |
+| SRC-107 | GUIDANCE | BMI《Anwendungshinweise zum Fachkräfteeinwanderungsgesetz》更新版（按 2024-06-01 起的法律状态，277 页；Nr. 20b.1.1.11.2（p205）：AsylG § 55 Abs. 3 下，庇护申请被拒绝或撤回的，那段时间不计） | https://www.bmi.bund.de/SharedDocs/downloads/DE/veroeffentlichungen/themen/migration/anwendungshinweise-fachkraefteeinwanderungsgesetz.pdf?__blob=publicationFile&v=5 | 2024-05-28（PDF 生成日） | 2026-11-22 | `policy-sources/2024-05-28-de-bmi-anwendungshinweise-feg.pdf`（sha256 `c5ae086f09bab3d3972f53cc3fc70ad1c30f868dfbeb6dd6a86e96e90b7d49df`） | archived；dynamic（bmi.bund.de 先跳转到 cookie 检查页并返回 HTTP 400，需在浏览器中核对） |
 | SRC-108 | GUIDANCE | Allgemeine Verwaltungsvorschrift zum Aufenthaltsgesetz（AVwV-AufenthG，2009-10-26，GMBl 2009 Nr. 42–61，390 页；条文编号按 2009 年版，部分过时） | https://www.verwaltungsvorschriften-im-internet.de/pdf/BMI-MI3-20091026-SF-A001.pdf | 2009-10-26 | 2026-11-22 | `policy-sources/2009-10-26-de-avwv-aufenthg.pdf`（sha256 `c6e02d7c930e6a2492370f2a1a367bb6fddfb9104eec6af426fd9baf730b2777`） | archived |
 | SRC-109 | GUIDANCE | BAMF 页面：In Deutschland niederlassen；Einbürgerung；Die Blaue Karte EU（页面标注 18.11.2023） | https://www.bamf.de/DE/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/Niederlassen/niederlassen-node.html ；https://www.bamf.de/DE/Themen/Integration/ZugewanderteTeilnehmende/Einbuergerung/einbuergerung-node.html ；https://www.bamf.de/DE/Themen/MigrationAufenthalt/ZuwandererDrittstaaten/Migrathek/BlaueKarteEU/blauekarteeu-node.html | 见标题 | 2026-11-22；部分快照 2026-12-13 | `policy-sources/2026-12-13-de-bamf-niederlassen.html`（sha256 `7f5cfd5f4d2c937fca2be9576cc669d7ca183b1963291c884118ef5f9be9aca8`）；`policy-sources/2026-11-22-de-bamf-einbuergerung.html`（sha256 `d00ce9603e516dd06cf981979829aedb65273a1c2f8bf0356b445cc568edb2b9`）；`policy-sources/2026-12-13-de-bamf-blaue-karte.html`（sha256 `823bc5b5640b9050c92b4e439bf3bf7560952fca59a6c982b373aa77acda2f92`） | archived；dynamic（`policy-sources/2026-11-22-de-bamf-einbuergerung.html`：页面上 BAMF 考试评分进度"Tests bis Prüfungsdatum"的日期每周更新，需定期在浏览器中核对正文）|
 | SRC-110 | LAW | 出入国管理及び難民認定法（昭和26年政令第319号，入管法），e-Gov 法令 API 现行版（2026-12-18 修订，revision 326CO0000000319_20261218_508AC0000000098；本则自 2026-10-01 施行版未变）：第22条 永住許可、第26条 再入国許可、第26条の2 みなし再入国許可 | https://laws.e-gov.go.jp/api/2/law_data/326CO0000000319?response_format=xml&law_full_text_format=xml （法令页面：https://laws.e-gov.go.jp/law/326CO0000000319 ） | 2026-12-18 | 2026-11-22；2026-12-21 刷新 | `policy-sources/2026-12-18-jp-egov-nyukanho-current.xml`（sha256 `e6a876aba97af1957699152ec9d88f8b75296aca67f58a6ea5cda4db618ccb82`） | archived |
@@ -1601,7 +1601,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 ## SRC-100 Aufenthaltsgesetz（AufenthG）
 
-- 单条官方汇编链接：[§ 2](https://www.gesetze-im-internet.de/aufenthg_2004/__2.html)、[§ 9](https://www.gesetze-im-internet.de/aufenthg_2004/__9.html)、[§ 9a](https://www.gesetze-im-internet.de/aufenthg_2004/__9a.html)、[§ 9b](https://www.gesetze-im-internet.de/aufenthg_2004/__9b.html)、[§ 18](https://www.gesetze-im-internet.de/aufenthg_2004/__18.html)、[§ 18c](https://www.gesetze-im-internet.de/aufenthg_2004/__18c.html)、[§ 18g](https://www.gesetze-im-internet.de/aufenthg_2004/__18g.html)、[§ 19c](https://www.gesetze-im-internet.de/aufenthg_2004/__19c.html)、[§ 21](https://www.gesetze-im-internet.de/aufenthg_2004/__21.html)、[§ 26](https://www.gesetze-im-internet.de/aufenthg_2004/__26.html)、[§ 28](https://www.gesetze-im-internet.de/aufenthg_2004/__28.html)、[§ 35](https://www.gesetze-im-internet.de/aufenthg_2004/__35.html)、[§ 51](https://www.gesetze-im-internet.de/aufenthg_2004/__51.html)、[§ 104](https://www.gesetze-im-internet.de/aufenthg_2004/__104.html)。
+- 单条官方汇编链接：[§ 2](https://www.gesetze-im-internet.de/aufenthg_2004/__2.html)、[§ 9](https://www.gesetze-im-internet.de/aufenthg_2004/__9.html)、[§ 9a](https://www.gesetze-im-internet.de/aufenthg_2004/__9a.html)、[§ 9b](https://www.gesetze-im-internet.de/aufenthg_2004/__9b.html)、[§ 18](https://www.gesetze-im-internet.de/aufenthg_2004/__18.html)、[§ 18c](https://www.gesetze-im-internet.de/aufenthg_2004/__18c.html)、[§ 18g](https://www.gesetze-im-internet.de/aufenthg_2004/__18g.html)、[§ 19c](https://www.gesetze-im-internet.de/aufenthg_2004/__19c.html)、[§ 21](https://www.gesetze-im-internet.de/aufenthg_2004/__21.html)、[§ 25](https://www.gesetze-im-internet.de/aufenthg_2004/__25.html)、[§ 26](https://www.gesetze-im-internet.de/aufenthg_2004/__26.html)、[§ 28](https://www.gesetze-im-internet.de/aufenthg_2004/__28.html)、[§ 35](https://www.gesetze-im-internet.de/aufenthg_2004/__35.html)、[§ 51](https://www.gesetze-im-internet.de/aufenthg_2004/__51.html)、[§ 104](https://www.gesetze-im-internet.de/aufenthg_2004/__104.html)。
 
 - gesetze-im-internet 是联邦司法部与 juris 发布的现行汇编，页面自注非官方约束文本；有效力的是联邦法律公报（BGBl.）。最近几部修改法的公报原文已在 SRC-438 存档（入口页 VO.html 对脚本请求返回 403，原刊 PDF 可下载）。BGBl. 2026 I Nr. 318（联邦警察法现代化）第 5 条只改 § 71 Abs. 3a、§ 74a、§ 82 Abs. 4 的管辖与引用，不涉及本试点的时间规则。BGBl. 2026 I Nr. 221（防止滥用认领父子关系）第 1 条第 3 项把 § 51 Abs. 1 Nr. 8 改为 Nr. 8、Nr. 9，新增一项失效事由：外国人管理局撤回对认领父子关系的同意（§ 85d Abs. 2 Satz 1 与 BGB § 1598 Abs. 1 Satz 2），居留许可源于子女的德国国籍或子女的居留许可的，许可失效（原刊 p1–p2；第 12 条第 1 款公布次日生效，公布日 2026-07-28，即 2026-07-29 生效，p11）。这项事由与出境无关，引擎不单独建模，按"没有其他失效事由"的回答处理；第 3 条只改 StAG § 17 Abs. 2（父子关系撤销对国籍的影响），不涉及入籍年限。BGBl. 2026 I Nr. 111（GEAS 改造）第 2 条第 3 项在 § 9b Abs. 1 Satz 4 之后插入新的 Satz 5（原刊 p27），第 13 条第 2 款定于 2026-06-12 施行（p40），见下文 § 9b 一条与 PD-157；同法还改了 § 25、§ 26。
 - 2026-12-29 在线核对（任务 292）：抬头改为 "zuletzt geändert durch Art. 14 G v. 22.12.2026 I Nr. 429"，条文还没有变。[BGBl. 2026 I Nr. 429](https://www.recht.bund.de/bgbl/1/2026/429/regelungstext.pdf?__blob=publicationFile)（情报机构法改革）第 14 条只替换 § 54 Abs. 1 Nr. 2a（危害国家安全的驱逐利益，列明两种情形：属于 § 129 StGB 的组织，或从事 §§ 98、99 StGB 的行为），第 24 条定 2026-12-31 生效。本站只问有没有 § 54 所列的驱逐利益，判断不变；快照等条文更新后再换，在那之前每周核对会报这一页有变化。
@@ -1630,6 +1630,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 ## SRC-103 Asylgesetz § 55
 
+- `Abs. 1`：庇护程序中的居留只为办理庇护程序而准许，以 VO (EU) 2024/1348 第 10 条、第 68 条的停留权为准；它怎样终止见 § 67（SRC-438，BGBl. 2026 I Nr. 111 p18）。
 - `Abs. 3`：取决于居留时长的权利，庇护程序中的居留只在获承认为庇护权人或获国际保护后才计入。§ 26 Abs. 3 Satz 1 Nr. 1 明文"abweichend von § 55 Absatz 3"计入此前的庇护程序。
 
 ## SRC-104 取消 3 年快速入籍
@@ -1664,7 +1665,7 @@ SRC-090 BOE · Ley 39/2015 行政程序法 PDF。
 
 - `policy-sources/2009-10-26-de-avwv-aufenthg.pdf` → <https://www.verwaltungsvorschriften-im-internet.de/pdf/BMI-MI3-20091026-SF-A001.pdf>
 - PDF 390 页，`p<N>` 为物理页序。2009 年的行政规则，条文编号按当时版本（如"§ 6 Absatz 4 Satz 3"即现行 § 6 Abs. 3 Satz 3），只作解释口径参考。
-- `Nr. 9.2.1.1`（p66）：国家签证期间计入 5 年。`Nr. 9.4.1.3`（p69）：旧定居折算先从此前持许可的时间里减去导致失效的境外时间，再按 4 年封顶（例：10 年减 3 年得 7 年，计 4 年）。`Nr. 9.4.2`（p69–p70）：境外期间只在持许可时可折算，最多 6 个月。`Nr. 9a.2.1.1.1`（p71）：欧盟长期居留的条件以申请时为准。`Nr. 28.2.3`（p165）：3 年从首次获发与德国人团聚的许可起算。`Nr. 51.1.5.1`（p235）：Nr. 6 只在客观上确定不是暂时离开时失效，例如退掉了住所和工作。`Nr. 51.1.6.6`（p236）：Nr. 7 的失效在期满时发生，不在出境当天；`Nr. 51.1.6.7`（p236）：较长的返回期限只能在许可还存在时定，离境以后也可以定，不得超过许可有效期。`Nr. 51.4.3`（p237）：给有期限许可的持有人定较长返回期限时，可以一并提前续期，两者是两件事。`Nr. 71.1.4.1`（p321）：许可按 § 51 Abs. 1 Nr. 6、7 失效的，外国人管理局原则上不再主管，再入境按 § 71 Abs. 2 办理。`Nr. 85.3`（p339–p340）：中断期间本身不计入。
+- `Nr. 9.2.1.1`（p66）：国家签证期间计入 5 年。`Nr. 9.4.1`（p69）：旧定居折算（§ 9 Abs. 4 Nr. 1）适用于定居许可的所有签发，不论依 § 9 还是别的条文。`Nr. 9.4.1.3`（p69）：旧定居折算先从离境前各段持许可的时间（“Zeiten”）里减去导致失效的境外时间，再按 4 年封顶（例：10 年减 3 年得 7 年，计 4 年）。`Nr. 9.4.2`（p69–p70）：境外期间只在持许可时可折算，最多 6 个月。`Nr. 9a.1.2`（p71）：欧盟长期居留在法律后果上与定居许可同等对待（§ 9a Abs. 1 Satz 3，PD-760）。`Nr. 9a.2.1.1.1`（p71）：欧盟长期居留的条件以申请时为准。`Nr. 9b.1.2.1–9b.1.2.2`（p74）：§ 9b Abs. 1 Satz 1 Nr. 2 把旧定居折算用于欧盟长期居留，离境时持欧盟长期居留的也算；只计在德国居住的时间，最多 4 年。`Nr. 25.1.7`、`Nr. 25.2.3`（p134）：认定为庇护权人或难民以后，到决定签发许可为止，居留视为准许。`Nr. 26.3.3`（p150）：§ 26 Abs. 3 的年限要求持有许可，不能归责于本人的短暂中断不影响，但本身不计入。`Nr. 26.4.8`（p151）：§ 26 Abs. 4 计入的庇护程序时间不受中断影响，以前没有获准的庇护程序不计。`Nr. 28.2.3`（p165）：3 年从首次获发与德国人团聚的许可起算。`Nr. 51.1.5.1`（p235）：Nr. 6 只在客观上确定不是暂时离开时失效，例如退掉了住所和工作。`Nr. 51.1.6.6`（p236）：Nr. 7 的失效在期满时发生，不在出境当天；`Nr. 51.1.6.7`（p236）：较长的返回期限只能在许可还存在时定，离境以后也可以定，不得超过许可有效期。`Nr. 51.4.3`（p237）：给有期限许可的持有人定较长返回期限时，可以一并提前续期，两者是两件事。`Nr. 71.1.4.1`（p321）：许可按 § 51 Abs. 1 Nr. 6、7 失效的，外国人管理局原则上不再主管，再入境按 § 71 Abs. 2 办理。`Nr. 85.3`（p339–p340）：中断期间本身不计入。
 
 ## SRC-109 BAMF 页面
 
@@ -2949,7 +2950,7 @@ BMG §§ 17、19、27 涵盖通常登记期限、住房提供者的证明及例�
 
 ### SRC-416 柏林 LEA：辅助保护者定居
 
-使用 Voraussetzungen，区分辅助保护的裁量定居与 § 26 Abs. 3 请求权。
+使用 Voraussetzungen，区分辅助保护的裁量定居与 § 26 Abs. 3 请求权。其中写明庇护程序的时间一般最多计 2 年（PD-761）。
 
 - `policy-sources/2026-12-13-de-berlin-subsidiaer.html` → <https://service.berlin.de/dienstleistung/352770/>，2026-12-13 刷新（59,675 字节）：ePayment 故障公告及 Aktuelle Hinweise 标题整块撤下，定居条件未变。此前版本：`2026-11-23-de-berlin-subsidiaer.html`。
 
@@ -2967,7 +2968,7 @@ BMG §§ 17、19、27 涵盖通常登记期限、住房提供者的证明及例�
 
 ### SRC-419 柏林 LEA：一般定居
 
-使用 Voraussetzungen 交叉核对 § 9 的语言、知识、住房、养老与许可。
+使用 Voraussetzungen 交叉核对 § 9 的语言、知识、住房、养老与许可。其中写明人道许可持有人的庇护程序时间一般最多计 2 年（PD-761）。
 
 - `policy-sources/2026-12-13-de-berlin-allgemein.html` → <https://service.berlin.de/dienstleistung/121864/>，2026-12-13 刷新（71,008 字节）：ePayment 故障公告滚动。
 
@@ -3056,7 +3057,7 @@ Haushaltsbegleitgesetz 2027（BGBl. 2026 I Nr. 393，2026-12-21 签署并公布�
 
 ### SRC-428 柏林 LEA：难民定居与两档生计
 
-使用 Gesicherter Lebensunterhalt durch eigenes Einkommen 的两档定义，仅适用于柏林资料所述情形。
+使用 Gesicherter Lebensunterhalt durch eigenes Einkommen 的两档定义，仅适用于柏林资料所述情形。Besitz der Aufenthaltserlaubnis 一节写明，庇护程序和其他准许的居留都计入年限（PD-126）。
 
 - `policy-sources/2026-12-13-de-berlin-fluechtlinge.html` → <https://service.berlin.de/dienstleistung/326554/>，2026-12-13 刷新（58,516 字节）：ePayment 故障公告及 Aktuelle Hinweise 标题整块撤下，定居条件未变。此前版本：`2026-11-23-de-berlin-fluechtlinge.html`。
 
@@ -3126,6 +3127,8 @@ SGB VI §§ 159、160 规定养老计费上限的调整和年度条例。
 ### SRC-438 BGBl. 2022 I S. 2817 及 2026 I Nr. 111、221、318（移民法修正及生效）
 
 2022 I S. 2817 Art. 2 Nr. 1、Art. 4 修改 § 26 Abs. 3。自 2023-01-01 起，两档均核对 BAMF 的 Widerruf／Rücknahme 通知。普通档自 2026-06-12 起增加 Entzug，§ 52 的辅助保护引文同步更新。见 2026 I Nr. 111 Art. 2 Nr. 12、Art. 7 Nr. 2、Art. 13 Abs. 2。Nr. 221、318 保留档案的后续修法版本。
+
+2026 I Nr. 111 Art. 1 还修改了 AsylG，2026-06-12 起施行（Art. 13 Abs. 2，p40）。Nr. 72（p18）是 § 67 的现行全文：庇护程序中的居留在没有 VO (EU) 2024/1348 规定的停留权时终止，列了八种情形，没有离境，也没有期限。Nr. 66（p17）的 § 63 只规定发给证明（Bescheinigung），由联邦移民与难民局或外国人管理局签发，证明到期不是 § 67 的终止情形。Nr. 39（p11）的 § 32 把默示撤回申请引到该条例第 41 条；Nr. 41 删去 § 33。用于逐份核查里的庇护程序中的居留（PD-759）。
 
 - `policy-sources/2026-11-23-de-bundesgesetzblatt-2026-111.pdf` → <https://www.recht.bund.de/bgbl/1/2026/111/regelungstext.pdf?__blob=publicationFile>
 - `policy-sources/2026-11-23-de-bundesgesetzblatt-2026-221.pdf` → <https://www.recht.bund.de/bgbl/1/2026/221/regelungstext.pdf?__blob=publicationFile>

@@ -346,15 +346,15 @@ describe('another route recorded for later that is open first', () => {
       decidedBy: ['CL-GT-DEPENDANT', 'CL-ENGLISH', 'CL-KOL'],
     });
     expectHolds(june, child);
-    // A partner who stays on the Skilled Worker route cannot follow either.
-    const stays = assess(december, {
+    // A partner does not have to follow (GT 27.2(a), task 296).
+    const stays = {
       timeline: person([
         ep('SKILLED_WORKER', '2023-08-01', '2029-01-30', partnerOf),
       ]),
       principal: person(switching),
-    });
-    expect(stays.earliestDate).toBe('2033-07-04');
-    expect(stays.rule('CL-SW-PARTNER-5Y')?.status).toBe('FAIL');
+    };
+    expect(assess(december, stays).earliestDate).toBe('2028-07-04');
+    expectHolds(december, stays);
     // What the principal lacks is on the routes they are on now.
     const paid = { socCode: '2136', salary: 20000 };
     expect(
@@ -446,7 +446,6 @@ describe('a permission recorded for later, where today’s is not covered', () =
     ep('SKILLED_WORKER', from, to, engineer);
   const student = (from: string, to: string, kind = {}) =>
     ep('STUDENT', from, to, kind);
-  const covered = '现行规则只建模了';
 
   test('on a temporary route, it gives the date', () => {
     const family = {
@@ -467,8 +466,9 @@ describe('a permission recorded for later, where today’s is not covered', () =
     });
     expect(law.rule('CL-SCOPE')).toMatchObject({
       status: 'PASS',
-      explanation:
-        '当前的学生许可本身不能直接定居，按长居（Long Residence）和你登记的以后的许可推算。',
+      explanation: expect.stringMatching(
+        /^学生许可本身不能直接定居。.*这里按长居和你登记的以后的许可推算。$/,
+      ),
       sources: [
         { srcId: 'SRC-001', locator: 'p24' },
         { srcId: 'SRC-005', locator: 'LR 11.1' },
@@ -478,8 +478,8 @@ describe('a permission recorded for later, where today’s is not covered', () =
     expect(
       assess(december, { ...family, locale: 'en' }).rule('CL-SCOPE')
         ?.explanation,
-    ).toBe(
-      'The Student permission held now does not itself lead to settlement; projected under Long Residence and on the permission you recorded for later.',
+    ).toMatch(
+      /^Student permission does not itself lead to settlement\. .* Projected here under Long Residence and on the permission you recorded for later\.$/,
     );
     // With what a few on that route can do instead.
     expect(
@@ -491,7 +491,7 @@ describe('a permission recorded for later, where today’s is not covered', () =
       }).rule('CL-SCOPE'),
     ).toMatchObject({
       explanation: expect.stringContaining(
-        '本身不能直接定居（少数例外，本工具还没有收录）',
+        '本身不能直接定居（少数例外：International Agreement Worker，SRC-057，本工具还没有收录）',
       ),
       sources: expect.arrayContaining([
         expect.objectContaining({ srcId: 'SRC-057' }),
@@ -510,7 +510,7 @@ describe('a permission recorded for later, where today’s is not covered', () =
       earliestDate: '2027-02-01',
       decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
     });
-    expect(assess(december, family).summary).toBeUndefined();
+    expect(assess(december, family).summary).not.toContain('你登记的');
     expectHolds(december, family);
   });
 
@@ -659,17 +659,19 @@ describe('a permission recorded for later, where today’s is not covered', () =
       expect(law.earliestDate).toBeUndefined();
       expect(law.summary).toBeUndefined();
     }
-    // By Long Residence where the endorsement was left out, or the pay is too
-    // low for the five years.
+    // Not again by Long Residence, where the endorsement was left out or the
+    // pay is too low for the five years: that is said for today already.
     for (const next of [
       ep('GLOBAL_TALENT', '2027-09-01', '2032-08-31'),
       { ...later, salary: 30000 },
-    ])
-      expect(
-        assess(december, {
-          timeline: person([ep('SCALE_UP', '2023-09-01', '2027-08-31'), next]),
-        }).rule('CL-SCOPE')?.explanation,
-      ).toContain('许可推算，最早是 2033-08-04，');
+    ]) {
+      const said = assess(december, {
+        timeline: person([ep('SCALE_UP', '2023-09-01', '2027-08-31'), next]),
+      }).rule('CL-SCOPE')?.explanation;
+      expect(said).toContain('只看长居');
+      expect(said).toContain('最早是 2033-08-04');
+      expect(said).not.toContain('按你登记的');
+    }
     // Nothing where neither gives a day: the last permission is for a visit.
     expect(
       assess(december, {
@@ -691,36 +693,17 @@ describe('a permission recorded for later, where today’s is not covered', () =
   });
 
   test('not on one that is not covered either', () => {
-    for (const [episodes, explanation] of [
-      [
-        [
-          student('2024-09-01', '2027-08-31'),
-          ep('GRADUATE', '2027-09-01', '2029-08-31'),
-        ],
-        covered,
-      ],
-      [
-        [
-          student('2024-09-01', '2027-08-31'),
-          ep('SCALE_UP', '2027-09-01', '2029-08-31'),
-        ],
-        covered,
-      ],
-      [[student('2027-09-01', '2030-08-31')], '那天没有有效的许可'],
-      // Renewed, once the ten years of Long Residence are complete.
-      [
-        [
-          student('2017-06-01', '2027-08-31'),
-          student('2027-09-01', '2029-08-31'),
-        ],
-        covered,
-      ],
-    ] as const) {
-      const law = assess(december, { timeline: person([...episodes]) });
+    for (const later of ['MINISTER_OF_RELIGION', 'SCALE_UP'] as const) {
+      const law = assess(december, {
+        timeline: person([
+          ep('SCALE_UP', '2024-09-01', '2027-08-31'),
+          ep(later, '2027-09-01', '2029-08-31'),
+        ]),
+      });
       expect(law.outcome).toBe('INSUFFICIENT_INFORMATION');
       expect(law.earliestDate).toBeUndefined();
       expect(law.rules).toHaveLength(1);
-      expect(law.rules[0].explanation).toContain(explanation);
+      expect(law.rules[0].explanation).toContain('还没有收录');
       expect(law.rules[0].explanation).not.toContain('按你登记的');
     }
   });
@@ -1031,10 +1014,11 @@ describe('the five years of a dependent partner', () => {
 
   test('the principal settles while both hold the route itself', () => {
     // From 2027-05-04 under Long Residence, on too low a salary for the five
-    // years. The partner only moves to Skilled Worker on 2027-09-01.
+    // years. The partner only moves to Skilled Worker on 2027-09-01, from time
+    // that does not count for them.
     const family = {
       timeline: person([
-        ep('GLOBAL_TALENT', '2024-01-01', '2027-08-31', partnerOf),
+        ep('STUDENT', '2024-01-01', '2027-08-31', partnerOf),
         ep('SKILLED_WORKER', '2027-09-01', '2032-08-31', partnerOf),
       ]),
       principal: person([
@@ -1046,7 +1030,7 @@ describe('the five years of a dependent partner', () => {
       ]),
     };
     expect(assess(june, family)).toMatchObject({
-      earliestDate: '2028-12-04',
+      earliestDate: '2032-08-04',
       principalSettles: '2027-09-01',
     });
     expectHolds(june, family);

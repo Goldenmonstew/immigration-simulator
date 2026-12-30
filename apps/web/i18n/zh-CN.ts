@@ -334,6 +334,14 @@ export const zhCN = {
   'principal.sharedDate': '共用模拟日期：',
   'principal.hint':
     '要评估你作为 dependant 的定居，请填写主申请人的时间线，以及其已获定居的情况（如有）。',
+  'principal.laterHint':
+    '你登记了 {date} 起的随行许可。按这份许可能不能定居、最早哪天，要看主申请人的情况，所以这里问主申请人的时间线。模拟日期那天的结论用不到这部分，它只用来推算 {date} 以后的日期。',
+  'principal.laterEmpty':
+    '可以先不填，直接继续。不填的话，按这份随行许可定居的日期推算不出来。',
+  'principal.laterIncomplete':
+    '主申请人的时间线还没有填完，推算时先不用它。可以接着填，也可以直接继续。',
+  'principal.laterStopped':
+    '主申请人的筛查需要专业复核，推算时不用这份时间线。可以直接继续。',
   'principal.start': '填写主申请人的时间线',
   'principal.edit': '修改主申请人的时间线',
   'principal.return': '返回申请人问卷',
@@ -511,6 +519,8 @@ export const zhCN = {
   'result.swHc791Notice': `Statement of Changes HC 791 规定，${hc791From} 起递交的 Skilled Worker 定居申请适用其新条件（SRC-814 Implementation，p6）。`,
   'result.loading': '正在读取本机情景…',
   'result.empty': '还没有可显示的模拟结果。请先填写问卷。',
+  'result.yearToCorrect':
+    '“{step}”这一步有个日期填的是 {date}，年份看起来不对（应在 1900 至 2100 年之间）。请改好，再查看结果。',
   'result.returnToStep':
     '问卷还没有填完，或有答案要更正。请从“{step}”这一步继续，再查看结果。',
   'result.draftUnreadable': '本机保存的草稿无法读取，重新填写问卷会覆盖它。',
@@ -659,6 +669,9 @@ export const zhCN = {
     '无法使用本机存储。本次页面切换仍保留输入，但刷新或关闭页面后可能丢失。',
   'form.draftUnreadable': '本机保存的草稿无法读取，继续填写会覆盖它。',
   'form.yearDigits': '年份只能是四位数。',
+  'error.year': '年份看起来不对，请核对（应在 1900 至 2100 年之间）。',
+  'error.yearNoEnd':
+    '年份看起来不对，请核对（应在 1900 至 2100 年之间）。如果是长期有效、没有到期日，可以留空。',
   'form.continue': '继续',
   'form.back': '返回',
   'form.results': '查看结果',

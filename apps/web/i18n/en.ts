@@ -369,6 +369,14 @@ export const en: Record<keyof typeof zhCN, string> = {
   'principal.sharedDate': 'Shared simulation date:',
   'principal.hint':
     'To assess your settlement as a dependant, enter the principal applicant’s timeline and any details of settlement already granted.',
+  'principal.laterHint':
+    'You recorded permission as a dependant from {date}. Whether and when you can settle on it depends on the principal applicant, so their timeline is asked for here. The assessment on the simulation date does not need it: it is only used to project dates from {date}.',
+  'principal.laterEmpty':
+    'You can leave it for now and continue. Without it, no date can be projected for settling on that permission.',
+  'principal.laterIncomplete':
+    'The principal applicant’s timeline is not finished, so projections do not use it yet. You can finish it or continue.',
+  'principal.laterStopped':
+    'The principal applicant’s screening needs regulated advice, so projections do not use their timeline. You can continue.',
   'principal.start': 'Enter the principal applicant’s timeline',
   'principal.edit': 'Edit the principal applicant’s timeline',
   'principal.return': 'Return to the applicant questionnaire',
@@ -533,6 +541,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'result.loading': 'Reading the scenario on this device…',
   'result.empty':
     'There is no simulation result yet. Please complete the questionnaire.',
+  'result.yearToCorrect':
+    'A date in the step “{step}” reads {date}. Its year looks wrong: it should be between 1900 and 2100. Correct it, then view the results.',
   'result.returnToStep':
     'The questionnaire is not finished, or an answer needs correcting. Continue from the step “{step}”, then view your result.',
   'result.draftUnreadable':
@@ -733,6 +743,10 @@ export const en: Record<keyof typeof zhCN, string> = {
   'form.draftUnreadable':
     'The draft saved on this device could not be read. Continuing to fill in the questionnaire will overwrite it.',
   'form.yearDigits': 'The year can only have four digits.',
+  'error.year':
+    'This year looks wrong. Please check it: it should be between 1900 and 2100.',
+  'error.yearNoEnd':
+    'This year looks wrong. Please check it: it should be between 1900 and 2100. If there is no end date, leave this blank.',
   'form.continue': 'Continue',
   'form.back': 'Back',
   'form.results': 'View results',

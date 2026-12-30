@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
-import { expect, test } from 'vitest';
+import { describe, expect, test } from 'vitest';
 import type { RuleOutcome, SettlementAssessment } from '@uk-immigration/engine';
 import { GapSummary, gapRules } from './uk-result-views';
 import { ResultView } from './uk-result-views';
@@ -10,6 +10,7 @@ import {
   createDraft,
   runPrincipalSimulation,
   runSimulation,
+  type Draft,
 } from '../lib/questionnaire';
 import { LocaleContext } from '../i18n/locale';
 import { t } from '../i18n';
@@ -343,6 +344,89 @@ test('more than five rows are collapsed, counting the projected date', () => {
   expect(render(assessment({ rules: many.slice(0, 5) }))).not.toContain(
     'aria-expanded',
   );
+});
+
+// Task 296: only the first few are shown until the list is expanded.
+describe('the order of what is missing', () => {
+  /** Titles as listed, in brackets those behind “more”. */
+  const shown = (value: SettlementAssessment) =>
+    [
+      ...render(value).matchAll(
+        /<li(?: class="([^"]*)")?><strong>(.*?)(?:（(?:补填信息|待政府明确)）)?<\/strong>/g,
+      ),
+    ].map(([, folded, title]) => (folded ? `(${title})` : title));
+  const law = (draft: Draft, id: 'current-law' | 'earned-settlement') =>
+    runSimulation(draft).byRuleSet[`${id}-2026-11`]!;
+
+  test('what is known not to be met comes before what is still to be confirmed', () => {
+    const listed = [
+      rule('ES-DEBT', 'UNKNOWN'),
+      rule('ES-ENGLISH-B2', 'FAIL'),
+      rule('ES-PUBLIC-FUNDS', 'UNKNOWN'),
+      rule('CL-KOL', 'PASS'),
+      rule('ES-RESIDENCE', 'FAIL'),
+      rule('ES-ROUTE-GROUP', 'UNKNOWN'),
+      rule('ES-EARNINGS-10Y', 'FAIL'),
+      rule('ES-EARNINGS-5Y', 'FAIL'),
+    ];
+    const decidedBy = listed.map(({ id }) => id);
+    expect(shown(assessment({ rules: listed, decidedBy }))).toEqual([
+      'ES-ENGLISH-B2',
+      'ES-RESIDENCE',
+      'ES-EARNINGS-10Y',
+      'ES-EARNINGS-5Y',
+      'ES-DEBT',
+      '(ES-PUBLIC-FUNDS)',
+      '(ES-ROUTE-GROUP)',
+    ]);
+    // With no pathway decided, one that is not open is not needed.
+    expect(shown(assessment({ rules: listed }))).toEqual([
+      'ES-ENGLISH-B2',
+      'ES-RESIDENCE',
+      'ES-EARNINGS-10Y',
+      'ES-DEBT',
+      'ES-PUBLIC-FUNDS',
+      '(ES-ROUTE-GROUP)',
+      '(ES-EARNINGS-5Y)',
+    ]);
+  });
+
+  test('a worker who left the income blank is asked for it before the pathways they are not on', () => {
+    const reform = law(skilledWorkerWith('B2'), 'earned-settlement');
+    expect(reform.decidedBy).toBeUndefined();
+    const title = (id: string) =>
+      reform.rules.find((item) => item.id === id)!.title;
+    expect(shown(reform)).toEqual([
+      title('ES-EARNINGS-3Y'),
+      title('ES-EARNINGS-5Y'),
+      title('ES-EARNINGS-10Y'),
+      title('ES-HIGHEST-TALENT'),
+      title('ES-BRITISH-CONNECTION'),
+      `(${title('ES-TRANSITIONAL-CARE-WORKER')})`,
+      `(${title('ES-TRANSITIONAL-HEALTH-EDUCATION')})`,
+      `(${title('ES-PUBLIC-SERVICE')})`,
+    ]);
+  });
+
+  test('current law has no such exception: the ten years of Long Residence not met come first', () => {
+    const draft = skilledWorkerWith('B2');
+    draft.timeline.episodes = [
+      {
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2021-01-01',
+        validTo: '2031-01-01',
+      },
+    ];
+    draft.timeline.lifeInTheUk = undefined;
+    draft.simulationDate = '2026-11-30';
+    const current = law(draft, 'current-law');
+    expect(current.decidedBy).toBeUndefined();
+    // The job is missing, which leaves the Skilled Worker salary open.
+    const listed = shown(current);
+    expect(listed.length).toBeGreaterThan(2);
+    expect(listed[0]).toBe('Long Residence 连续合法居留 10 年');
+  });
 });
 
 test('links contain only mapped control keys and unmapped rules have no action', () => {

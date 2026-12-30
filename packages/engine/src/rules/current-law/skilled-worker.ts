@@ -10,7 +10,7 @@ import {
   skilledWorkerNationalPaySource,
   table3DirectPayOccupations,
 } from '@uk-immigration/policy-data';
-import { addDays, addMonths, addYears, fullYears } from '../../dates';
+import { addDays, addMonths, addYears } from '../../dates';
 import {
   applicationLocationIssue,
   continuousRun,
@@ -70,6 +70,7 @@ import type {
 } from '../../types';
 import {
   crResidenceSources,
+  minorOn,
   residenceAssumptions,
   residenceCompleted,
   residencePending,
@@ -1509,7 +1510,7 @@ function ordinaryGoingRate(
       status: 'UNKNOWN',
       explanation: L(
         `SOC ${socCode}：${payBasis}，本工具无法核对适用的 going rate（SRC-017 Tables 3–5）。`,
-        `SOC ${socCode}: ${payBasis}. This tool cannot check the applicable going rate (SRC-017 Tables 3–5).`,
+        `SOC ${socCode}: ${payBasis}; this tool cannot check the applicable going rate (SRC-017 Tables 3–5).`,
       ),
     };
   }
@@ -2248,7 +2249,7 @@ export const clSwFiveYear: Rule = defineRule(
           ? L(`${texts[0]}。`, `${texts[0]}.`)
           : L(
               `职业或过渡资格未能确定，可能适用：${texts.join('；')}。`,
-              `The occupation or transitional eligibility is unconfirmed. Possible rows: ${texts.join('; ')}.`,
+              `The occupation or transitional eligibility is unconfirmed; possible rows: ${texts.join('; ')}.`,
             )) +
         (barred
           ? L(
@@ -3024,12 +3025,12 @@ function searchFiling(
       current?.skilledWorkerRowE?.qualifying === true &&
       skilledWorkerSettlementFields(ctx.timeline, ctx.simulationDate)?.applies
     );
-  // A date recovered from an uncertain departure needs every requirement.
-  // Otherwise only a recorded grant's salary failing blocks the date: English
-  // and Life in the UK can still be met by then (A6#6), and missing evidence
-  // keeps a dependant's result UNKNOWN (pendingOnJointDay).
+  // A date recovered from an uncertain departure needs every requirement, where
+  // today might be open. Otherwise only a recorded grant's salary failing blocks
+  // the date: English and Life in the UK can still be met by then (A6#6), and
+  // missing evidence keeps a dependant's result UNKNOWN (pendingOnJointDay).
   const blocks = (r: RuleOutcome) =>
-    location === 'UNKNOWN'
+    location === 'UNKNOWN' && !ctx.asIfAway
       ? r.status !== 'PASS'
       : r.status === 'FAIL' && SALARY_RULES.includes(r.id);
   // A refusal confirmed, one answer for every filing date (CL-SW-ONE-OFF;
@@ -3136,6 +3137,7 @@ const principalOf = (ctx: RuleContext): RuleContext => ({
   timeline: ctx.principal!.timeline,
   simulationDate: ctx.simulationDate,
   projectedFrom: ctx.projectedFrom,
+  asIfAway: ctx.asIfAway,
   locale: ctx.locale,
 });
 
@@ -3510,16 +3512,16 @@ function settlesFirstTexts(
   const apart = !asWorker
     ? L(
         `按这条路线定居，不算与${whoZh}同时作为 Skilled Worker 获批（SW 39.1(a)）`,
-        `Settling on that route is not being granted settlement as a Skilled Worker at the same time as the ${who} (SW 39.1(a))`,
+        `settling on that route is not being granted settlement as a Skilled Worker at the same time as the ${who} (SW 39.1(a))`,
       )
     : afterFive && !child && underEarnedSettlementRules(date)
       ? L(
           `在伴侣满 ${FIVE} 年的日期同日申请，不能满足 HC 791 的条件（SW 39.1(a)）`,
-          `Applying on the same day once the partner completes ${FIVE} years would not meet the HC 791 requirements (SW 39.1(a))`,
+          `applying on the same day once the partner completes ${FIVE} years would not meet the HC 791 requirements (SW 39.1(a))`,
         )
       : L(
           `在${whoZh}可以递交的那天，主申请人不能同日作为 Skilled Worker 申请（SW 39.1(a)）`,
-          `The principal cannot apply as a Skilled Worker on the day the ${who} can (SW 39.1(a))`,
+          `they cannot apply as a Skilled Worker on the day the ${who} can (SW 39.1(a))`,
         );
   // The permission is held in P's window only on its wider reading (PD-662;
   // review221-4 risk 2).
@@ -3534,11 +3536,11 @@ function settlesFirstTexts(
       (isToday(ctx, date)
         ? L(
             `主申请人${how}现在就可以申请定居；${apart}。主申请人定居时仍持有 Skilled Worker 许可的，${whoZh}可以在其获批以后申请（SW 39.1(b)、${basis}）`,
-            `The principal applicant can apply for settlement${how} now. ${apart}. Once they are settled, having held Skilled Worker permission at that time, the ${who} can apply (SW 39.1(b), ${basis})`,
+            `${child ? 'the' : 'The'} principal applicant can apply for settlement${how} now; ${apart}. Once they are settled, having held Skilled Worker permission at that time, the ${who} can apply (SW 39.1(b), ${basis})`,
           )
         : L(
             `主申请人${how}最早可于 ${settles} 申请定居；${apart}。主申请人先定居、${asWorker ? '' : '定居时仍持有 Skilled Worker 许可，'}${whoZh}当时持有其 dependent ${who} 许可的，${child ? '可在主申请人获批以后' : `可在本人满 ${FIVE} 年后于 ${date} `}申请${child ? `，最早 ${date}` : ''}（SW 39.1(b)、${basis}）`,
-            `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If the principal settles first while ${asWorker ? '' : 'holding Skilled Worker permission and while '}the ${who} holds permission as their dependent ${who}, the ${who} can apply ${child ? `once they are settled, from ${date} at the earliest` : `from ${date} once their own ${FIVE} years are complete`} (SW 39.1(b), ${basis})`,
+            `${child ? 'the' : 'The'} principal applicant can apply for settlement${how} from ${settles}; ${apart}. If the principal settles first while ${asWorker ? '' : 'holding Skilled Worker permission and while '}the ${who} holds permission as their dependent ${who}, the ${who} can apply ${child ? `once they are settled, from ${date} at the earliest` : `from ${date} once their own ${FIVE} years are complete`} (SW 39.1(b), ${basis})`,
           )) + wider,
     assumption: L(
       `假设主申请人自 ${settles} 起${principalWindow ? '、在 HC 791 的一次性期限（SW 19.2(e)）内' : ''}递交定居申请，在${asWorker ? '' : '主申请人仍持有 Skilled Worker 许可、'}${whoZh}持有其 dependent ${who} 许可期间获批，且早于${whoZh}递交（SW 39.1(b)）。`,
@@ -3814,9 +3816,10 @@ export const clSwChild = defineRule(
         ),
       };
     }
-    const minor =
-      fullYears(timeline.dateOfBirth, simulationDate) <
-      cl.values.settlementMinorAge.value;
+    const filing = settled ? undefined : skilledWorkerChildFiling(ctx);
+    const date = filing?.applicationDate;
+    // On the day they can apply.
+    const minor = minorOn(timeline, date ?? simulationDate);
     const assumptions = [
       L(
         '假设子女未 leading an independent life（CHI 1A.1）。',
@@ -3858,9 +3861,7 @@ export const clSwChild = defineRule(
           }
         : { status: 'FAIL', explanation: settled.explanation, assumptions };
     }
-    const filing = skilledWorkerChildFiling(ctx);
-    const date = filing?.applicationDate;
-    if (!date) {
+    if (!filing || !date) {
       return principalHasDay(ctx)
         ? noJointApplication(L, assumptions)
         : withoutPrincipalPathway(ctx, 'dependent child', assumptions);
@@ -3877,7 +3878,7 @@ export const clSwChild = defineRule(
         }),
         explanation: L(
           `${age}；${text}${ifPrincipalMeets(L, open)}；子女本人没有居留年限要求。`,
-          `${age}. ${text}${ifPrincipalMeets(L, open)}. The child has no residence requirement of their own.`,
+          `${age}; ${text}${ifPrincipalMeets(L, open)}. The child has no residence requirement of their own.`,
         ),
         ...(filing.principalWider && { pendingDetails: ['PD-662'] }),
         assumptions: [

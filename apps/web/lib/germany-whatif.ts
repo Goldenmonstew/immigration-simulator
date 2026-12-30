@@ -286,11 +286,41 @@ function withoutAbsences(periods: { kind: string; from: string }[]) {
   });
 }
 
+// How long the permits have been held, as each route counts it.
+const timeHeld = [
+  'DE-C13',
+  'DE-C15-time',
+  'DE-C19-time',
+  'DE-C22-time',
+  'DE-C25-time',
+  'DE-C26-time',
+  'DE-C28',
+  'DE-C32-time',
+  'DE-C34-time',
+  'DE-C36-time',
+  'DE-C38-time',
+  'DE-C41-time',
+  'DE-C42-time',
+  'DE-C55',
+  'DE-C56-time',
+];
+/**
+ * That time starts again with the next permit, so no date helps: the last one
+ * was withdrawn or revoked, or ended by an expulsion (AufenthG § 51 Abs. 1
+ * Nr. 2–5a, SRC-100).
+ */
+const lastPermitEnded = (draft: GermanyDraft) =>
+  [...(germanyDocumentPermits(activeGermanyAnswers(draft)) ?? [])].sort(
+    (a, b) => b.from.localeCompare(a.from),
+  )[0]?.noOtherLossEvent === false;
+
 export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
   focusControls: germanyFocusControls,
-  focusForRule(id) {
+  focusForRule(id, _pathwayId, draft) {
     if (id.startsWith('DE-C63-') || id.startsWith('DE-C64-')) return 'trips';
-    return focusByCondition[id];
+    return draft && timeHeld.includes(id) && lastPermitEnded(draft)
+      ? undefined
+      : focusByCondition[id];
   },
   initial(stored) {
     const draft = activeGermanyAnswers(stored);

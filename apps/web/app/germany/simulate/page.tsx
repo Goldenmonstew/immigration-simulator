@@ -5,7 +5,7 @@ import { QuestionnaireShell } from '../../../components/questionnaire-shell';
 import type { TranslationKey } from '../../../i18n';
 import { useTranslation } from '../../../i18n/locale';
 import { today } from '../../../lib/dates';
-import { germanySteps, type GermanyDraft } from '../../../lib/germany-draft';
+import type { GermanyDraft } from '../../../lib/germany-draft';
 import {
   germanyMachine,
   germanySectionQuestionIds,
@@ -82,7 +82,7 @@ function GermanyStep({ draft, errors, update }: StepProps) {
 
 export default function GermanySimulatePage() {
   return (
-    <QuestionnaireShell country={germanyModule} steps={germanySteps}>
+    <QuestionnaireShell country={germanyModule}>
       {(props) => <GermanyStep {...props} />}
     </QuestionnaireShell>
   );

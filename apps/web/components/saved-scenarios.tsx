@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from '../i18n/locale';
 import { countryPath } from '../lib/site-countries';
 import { punct } from '../i18n/punctuation';
+import { mistypedYear } from '../lib/mistyped-years';
 import { readPageResult } from '../lib/page-result';
 import { displayedColumns, ruleSetTitle } from '../lib/policy';
 import {
@@ -70,7 +71,11 @@ function CountryScenarios<D extends CountryDraft, K>({
   const summaries = useMemo(
     () =>
       scenarios.map((scenario) => {
-        if (scenario.invalid || unfinished(scenario))
+        if (
+          scenario.invalid ||
+          unfinished(scenario) ||
+          mistypedYear(country, scenario.draft)
+        )
           return { ...scenario, columns: undefined };
         const { result } = readPageResult(
           country,

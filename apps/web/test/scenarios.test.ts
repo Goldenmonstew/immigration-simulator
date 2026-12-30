@@ -8,7 +8,7 @@ import {
 import { readPageResult } from '../components/result-page';
 import { ukModule } from '../lib/uk-module';
 import { applyWhatIf, initialWhatIf } from '../lib/uk-whatif';
-import { activeUkAnswers } from '../lib/questionnaire';
+import { activeUkAnswers, type Draft } from '../lib/questionnaire';
 import {
   deleteScenario,
   deleteUnreadableScenarios,
@@ -203,5 +203,94 @@ test('part-typed tax years left in saved answers are ignored, in the draft, a sc
         undefined,
         undefined,
       ]);
+  }
+});
+
+test('finished answers with an amount or date to correct go back to its step, all of them kept, unless they ended early', () => {
+  const { timeline } = createDraft();
+  const on = (role: 'MAIN' | 'DEPENDANT'): Draft['timeline'] => ({
+    ...timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'IND',
+    episodes: [
+      {
+        route: 'SKILLED_WORKER',
+        role,
+        ...(role === 'DEPENDANT' && { dependantOf: 'PARTNER' }),
+        validFrom: '2022-06-01',
+        validTo: '2030-05-31',
+      },
+    ],
+  });
+  const draft: Draft = {
+    ...answered(),
+    completed: true,
+    step: 8,
+    simulationDate: '2026-12-30',
+    timeline: on('DEPENDANT'),
+    principal: on('MAIN'),
+    principalScreening: answered().screening,
+    principalCompleted: true,
+  };
+  const owing = (person: Draft['timeline']): Draft['timeline'] => ({
+    ...person,
+    incomeYears: [
+      { taxYear: '2025-26', earnings: -5 },
+      { taxYear: '2024-25', earnings: 30000 },
+    ],
+  });
+  const own = { ...draft, timeline: owing(draft.timeline) };
+  const principal = { ...draft, principal: owing(draft.principal!) };
+  const unborn = {
+    ...draft,
+    principal: { ...owing(draft.principal!), dateOfBirth: '' },
+  };
+  for (const [wrong, at, title] of [
+    [own, { step: 4 }, 'Earnings by tax year'],
+    [
+      principal,
+      { step: 9, principalStep: 4, principalCompleted: false },
+      'Principal applicant',
+    ],
+    // The applicant's first, then the principal's from the first step on.
+    [
+      { ...own, principal: principal.principal },
+      { step: 4 },
+      'Earnings by tax year',
+    ],
+    [
+      unborn,
+      { step: 9, principalStep: 0, principalCompleted: false },
+      'Principal applicant',
+    ],
+    [{ ...own, simulationDate: '' }, { step: 8 }, 'Simulation date'],
+  ] as const) {
+    const saved = JSON.stringify(wrong);
+    const link = (value: string) => Buffer.from(value).toString('base64url');
+    storage.set('uk-immigration-draft-v1', saved);
+    storage.set(
+      'uk-immigration-scenarios-v1',
+      `[{"id":"a","name":"A","savedAt":"2026-12-20T10:00:00.000Z","draft":${saved}}]`,
+    );
+    const reopened = { ...wrong, completed: false, ...at };
+    expect(draftStorage().draft).toEqual(reopened);
+    expect(readPageResult(ukModule, 'en')).toEqual({
+      draft: reopened,
+      correction: expect.stringContaining(`“${title}”`),
+    });
+    // Neither a scenario nor a link has a questionnaire to go back to.
+    expect(readScenarios().scenarios[0].invalid).toBe(true);
+    expect(decodeDraft(link(saved))).toBeUndefined();
+    // Nothing reads the answers after a "yes" that ends the questionnaire.
+    const early: Draft = {
+      ...wrong,
+      screening: { ...wrong.screening, criminality: 'yes' },
+    };
+    storage.set('uk-immigration-draft-v1', JSON.stringify(early));
+    expect(draftStorage()).toEqual({ draft: early, available: true });
+    expect(readPageResult(ukModule, 'en').result?.shortCircuit?.reason).toBe(
+      'CRIMINALITY',
+    );
+    expect(decodeDraft(link(JSON.stringify(early)))).toEqual(early);
   }
 });

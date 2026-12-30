@@ -554,7 +554,11 @@ function fieldQuestion(
     (field.name === 'to' &&
       typeof values.kind === 'string' &&
       !!endDateRequired(values.kind as DePermitKind));
-  const hint = field.hint && text(`de.form.${field.hint}`);
+  const key =
+    field.name === 'to' && values.kind === 'asylum'
+      ? 'asylumEndHint'
+      : field.hint;
+  const hint = key && text(`de.form.${key}`);
   const question = {
     ...base(ctx, id, label, required),
     ...(hint && { hint }),

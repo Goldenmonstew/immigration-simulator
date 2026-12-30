@@ -310,3 +310,91 @@ test('an open UK comparison renews its local snapshot past the retention period'
   await page.clock.fastForward(15 * 60_000);
   expect(await read()).toBeGreaterThan(initial + 10 * 60_000);
 });
+
+// The UK's own form on its last step, and the one the other countries share on
+// its first.
+for (const [path, next, key, id, draft] of [
+  [
+    '/uk',
+    'result.title',
+    draftKey,
+    'simulationDate',
+    { ...sharedDraft('1985-03-04', '2026-11-26'), completed: false },
+  ],
+  [
+    '/canada',
+    'ca.step.presence',
+    'ca-immigration-draft-v1',
+    'ca-simulationDate',
+    {
+      version: 1,
+      step: 0,
+      completed: false,
+      simulationDate: '2026-11-26',
+      goals: ['CA-CITIZENSHIP'],
+      answers: {
+        dateOfBirth: '1990-01-01',
+        permanentResident: '2024-06-01',
+        trips: [],
+      },
+    },
+  ],
+] as const)
+  test(`the year 0019 typed digit by digit stops at its date box, and 2029 goes on: ${path} (task 296)`, async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.evaluate(
+      ({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)),
+      { key, draft },
+    );
+    await page.goto(`${path}/simulate`);
+    const main = page.getByRole('main');
+    const date = page.locator(`[id="${id}"]`);
+    const goOn = main.locator('button[type="submit"]');
+    // The same digits whether the browser asks for the day or the month first.
+    await date.pressSequentially('06060019');
+    await expect(date).toHaveValue('0019-06-06');
+    await goOn.click();
+    await expect(date).toBeFocused();
+    await expect(date).toHaveAccessibleDescription(
+      new RegExp(zhCN['error.year']),
+    );
+    await expect(page).toHaveURL(`${path}/simulate`);
+    await date.pressSequentially('06062029');
+    await expect(date).toHaveValue('2029-06-06');
+    await goOn.click();
+    await expect(
+      main.getByRole('heading', { level: 1, name: zhCN[next] }),
+    ).toBeVisible();
+  });
+
+test('the way into the principal’s answers is called by the words on it (task 296)', async ({
+  page,
+}) => {
+  const draft = sharedDraft('1985-03-04', '2026-11-26');
+  const [episode] = draft.timeline.episodes;
+  await page.goto('/');
+  await page.evaluate(
+    ({ key, draft }) => localStorage.setItem(key, JSON.stringify(draft)),
+    {
+      key: draftKey,
+      draft: {
+        ...draft,
+        completed: false,
+        step: 9,
+        timeline: {
+          ...draft.timeline,
+          episodes: [{ ...episode, role: 'DEPENDANT', dependantOf: 'PARTNER' }],
+        },
+      },
+    },
+  );
+  await page.goto('/uk/simulate');
+  await page
+    .getByRole('button', { name: zhCN['principal.start'], exact: true })
+    .click();
+  await expect(
+    page.getByRole('button', { name: zhCN['principal.return'] }),
+  ).toBeVisible();
+});

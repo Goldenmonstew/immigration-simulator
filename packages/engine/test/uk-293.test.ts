@@ -240,8 +240,8 @@ describe('earlier Tier 1 or overseas business representative permission', () => 
         status: 'UNKNOWN',
         explanation: expect.stringMatching(
           route === 'TIER_1'
-            ? /^当前持 Tier 1（企业家、投资者、普通类）许可。.*本工具还没有收录这条路线自己的定居条件/
-            : /^当前持海外企业代表许可。.*本工具还没有收录这条路线自己的定居条件/,
+            ? /^Tier 1（企业家、投资者、普通类）许可可以定居，但本工具还没有收录/
+            : /^海外企业代表许可可以定居，但本工具还没有收录/,
         ),
       });
       const reform = evaluate({ timeline, simulationDate: december }).byRuleSet[

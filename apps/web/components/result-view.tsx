@@ -146,7 +146,7 @@ export function ResultView<D extends CountryDraft, K>({
             country={country}
             result={result}
             simulationDate={draft?.simulationDate}
-            canWhatIf={!!draft && !mock && !result.shortCircuit}
+            draft={mock || result.shortCircuit ? undefined : draft}
             dependant={notes?.dependant}
           />
           <Advice country={country} />
@@ -165,14 +165,15 @@ export function CountryAssessmentColumns<D extends CountryDraft, K>({
   result,
   idPrefix = '',
   simulationDate,
-  canWhatIf = false,
+  draft,
   dependant = false,
 }: {
   country: CountryModule<D, K>;
   result: CountryResult;
   idPrefix?: string;
   simulationDate?: string;
-  canWhatIf?: boolean;
+  /** The answers, where they can be compared with others. */
+  draft?: D;
   dependant?: boolean;
 }) {
   const { t, locale } = useTranslation();
@@ -237,7 +238,7 @@ export function CountryAssessmentColumns<D extends CountryDraft, K>({
                     assessment.title !== column.title
                   }
                   simulationDate={simulationDate}
-                  canWhatIf={canWhatIf}
+                  draft={draft}
                   dependant={dependant}
                 />
               ))
@@ -255,7 +256,7 @@ function PathwayAssessment<D extends CountryDraft, K>({
   columnId,
   showTitle,
   simulationDate,
-  canWhatIf,
+  draft,
   dependant,
 }: {
   country: CountryModule<D, K>;
@@ -263,7 +264,7 @@ function PathwayAssessment<D extends CountryDraft, K>({
   columnId: string;
   showTitle: boolean;
   simulationDate?: string;
-  canWhatIf: boolean;
+  draft?: D;
   dependant: boolean;
 }) {
   const { t, locale } = useTranslation();
@@ -330,7 +331,7 @@ function PathwayAssessment<D extends CountryDraft, K>({
         country={country}
         assessment={assessment}
         simulationDate={simulationDate}
-        canWhatIf={canWhatIf}
+        draft={draft}
         dependant={dependant}
       />
       <dl className={styles.facts}>

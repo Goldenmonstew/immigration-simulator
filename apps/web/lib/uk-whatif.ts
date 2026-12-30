@@ -18,6 +18,7 @@ import {
   draftReducer,
   neededAssumptions,
   needsPrincipal,
+  screeningRisk,
   settlesDespiteRefusal,
   skilledWorkerFiveYearQuestions,
   taxYearsBefore,
@@ -77,46 +78,62 @@ export interface WhatIf {
    * one given here. Unset, the questionnaire had no reason to ask.
    */
   refused?: 'no' | 'yes' | 'unknown';
+  /** Whom that is about: another date can turn on the other one's. */
+  refusedOf: Refusee;
   /** The answers to the other questions the date asks, each with that date. */
   answers?: { date: string; action: Action }[];
 }
 
+type Refusee = 'timeline' | 'principal';
+
+const refuseeOf = (draft: Draft): Refusee =>
+  needsPrincipal(draft) ? 'principal' : 'timeline';
+
 /**
- * Whose refusal the comparison turns on, if it does: whom the questionnaire
- * asks about on that date. With one chosen here the principal may not settle
- * first any more, and not be asked on it: the question stays, to take it back.
- * It is not asked where they settle first by a route it has no bearing on.
+ * Whether the questionnaire asks on that date if this person was refused. With
+ * a principal chosen here as refused, they may not settle first any more, and
+ * not be asked on it: the question stays, to take it back. It is not asked
+ * where they settle first by a route it has no bearing on.
  */
-export function refusalAskedOf(
+function asksRefusal(
   draft: Draft,
-  { refused }: Pick<WhatIf, 'refused'>,
-): 'timeline' | 'principal' | undefined {
-  const person = needsPrincipal(draft) ? 'principal' : 'timeline';
+  person: Refusee,
+  { refused, refusedOf }: Partial<WhatIf>,
+): boolean {
   const timeline = draft[person];
-  if (!timeline) return undefined;
-  if (
-    person === 'principal' &&
-    timeline.takenAsSettledOn &&
-    settlesDespiteRefusal(draft)
-  )
-    return undefined;
-  return skilledWorkerFiveYearQuestions(
-    timeline,
-    draft.simulationDate,
-    person === 'principal' ? draft.principalScreening : draft.screening,
-  )?.refused ||
-    (person === 'principal' && refused === 'yes' && !timeline.takenAsSettledOn)
-    ? person
-    : undefined;
+  if (!timeline) return false;
+  const principal = person === 'principal';
+  if (principal && timeline.takenAsSettledOn && settlesDespiteRefusal(draft))
+    return false;
+  return (
+    !!skilledWorkerFiveYearQuestions(
+      timeline,
+      draft.simulationDate,
+      principal ? draft.principalScreening : draft.screening,
+    )?.refused ||
+    (principal &&
+      refusedOf === person &&
+      refused === 'yes' &&
+      !timeline.takenAsSettledOn)
+  );
 }
 
-function refusalEntered(draft: Draft): WhatIf['refused'] {
-  const person = draft[needsPrincipal(draft) ? 'principal' : 'timeline'];
-  const answers = person?.skilledWorkerFiveYear;
+/** Whose refusal the comparison turns on, if it does. */
+export function refusalAskedOf(
+  draft: Draft,
+  whatIf: Partial<WhatIf>,
+): Refusee | undefined {
+  const person = refuseeOf(draft);
+  return asksRefusal(draft, person, whatIf) ? person : undefined;
+}
+
+/** What the questionnaire was told of this person, if it had to ask. */
+function refusalEntered(draft: Draft, person: Refusee): WhatIf['refused'] {
+  const answers = draft[person]?.skilledWorkerFiveYear;
   // From the link of another comparison, not an answer.
   if (answers?.refusedAssumed) return undefined;
   if (answers?.refused !== undefined) return answers.refused ? 'yes' : 'no';
-  return refusalAskedOf(draft, {}) && 'unknown';
+  return asksRefusal(draft, person, {}) ? 'unknown' : undefined;
 }
 
 /** Both dates filled in, departure first: only then does the trip count. */
@@ -155,7 +172,8 @@ export function initialWhatIf(draft: Draft, target?: WhatIfTarget): WhatIf {
     lifeInTheUk: draft.timeline.lifeInTheUk,
     noPublicFunds: false,
     noAbsences: false,
-    refused: refusalEntered(draft),
+    refused: refusalEntered(draft, refuseeOf(draft)),
+    refusedOf: refuseeOf(draft),
   };
   if (
     target?.focus === 'english' &&
@@ -273,11 +291,24 @@ function withLaterIncome(
 }
 
 export function applyWhatIf(
-  entered: Draft,
+  questionnaire: Draft,
   whatIf: WhatIf,
   renewed: readonly RenewedCard[] = [],
   principalSettles?: string,
 ): Draft {
+  // A principal the questionnaire did not need can be left unfinished: there
+  // is none to go by then, also on a date that does need one.
+  const entered =
+    questionnaire.principal &&
+    !questionnaire.principalCompleted &&
+    !screeningRisk(questionnaire.principalScreening) &&
+    !needsPrincipal(questionnaire)
+      ? {
+          ...questionnaire,
+          principal: undefined,
+          principalScreening: undefined,
+        }
+      : questionnaire;
   const answeredOn = entered.simulationDate;
   const stored =
     whatIf.simulationDate > answeredOn
@@ -368,11 +399,14 @@ export function applyWhatIf(
   if (!asked) return next;
   const person = next[asked]!;
   const answers = person.skilledWorkerFiveYear;
+  const given =
+    whatIf.refusedOf === asked
+      ? whatIf.refused
+      : refusalEntered(entered, asked);
   // Not asked before, on a later date none is assumed, as in projected dates.
   const assumed =
-    !whatIf.refused &&
-    (whatIf.simulationDate > answeredOn || !!answers?.refusedAssumed);
-  const refused = whatIf.refused ?? (assumed ? 'no' : 'unknown');
+    !given && (whatIf.simulationDate > answeredOn || !!answers?.refusedAssumed);
+  const refused = given ?? (assumed ? 'no' : 'unknown');
   return {
     ...next,
     [asked]: {

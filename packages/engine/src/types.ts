@@ -222,6 +222,12 @@ export interface ImmigrationEpisode {
    * Never asked for.
    */
   planned?: true;
+  /**
+   * A dependant's grant as recorded, where current law takes it by the route
+   * their main applicant is on (`onPrincipalsRoute`, contracts §23). Only set
+   * by `evaluate`.
+   */
+  heldAs?: { route: Route; from: IsoDate };
   /** Application evidence for a main Student grant, separate from settlement. */
   studentFunds?: UkStudentFundsAnswers;
   /** SOC 2020 code of the sponsored job, e.g. '6135' care worker. */
@@ -485,6 +491,8 @@ export interface ForDependants {
   waiting?: PrincipalShort;
   /** What an application on `date`, by that residence, still needs. */
   openOn?: (residence: RuleId, date: IsoDate) => PrincipalNeeds;
+  /** The applications they can make from a later `date` on, as seen then. */
+  applicationsFrom?: (date: IsoDate) => PrincipalApplication[];
   /** Without a date: what the route that comes closest still needs. */
   lacks?: RuleOutcome[];
   /** The route no date can be worked out for yet, as the summary names it. */
@@ -499,6 +507,11 @@ export interface RuleContext {
    * date it was asked for. Everything seen from there is projected (§24).
    */
   projectedFrom?: IsoDate;
+  /**
+   * They or the principal leave on the date asked for, with a day to be back,
+   * and they could not have applied before that: as if already away.
+   */
+  asIfAway?: boolean;
   /** Dependants only: the principal's timeline and result on the same date. */
   principal?: ForDependants & {
     timeline: PersonTimeline;

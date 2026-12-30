@@ -630,18 +630,22 @@ describe('current law', () => {
       timeline: person('1961-12-01'),
       simulationDate: SIMULATION_DATE,
     }).byRuleSet['current-law-2026-11']!;
+    // The five years are not complete before that: as if away already (§13).
     expect(older).toMatchObject({
-      outcome: 'INSUFFICIENT_INFORMATION',
+      outcome: 'LIKELY_NOT_ELIGIBLE',
       pathwayYears: 5,
       earliestDate: '2026-12-20',
     });
     expect(older.decidedBy).toContain('CL-SW-RESIDENCE-5Y');
-    // Younger, Life in the UK still unknown on that date: no forecast.
+    // Younger, with Life in the UK still to fill in for that date.
     const younger = evaluate({
       timeline: person('1975-01-01'),
       simulationDate: SIMULATION_DATE,
     }).byRuleSet['current-law-2026-11']!;
-    expect(younger.earliestDate).toBeUndefined();
+    expect(younger.earliestDate).toBe('2026-12-20');
+    expect(younger.rules.find((r) => r.id === 'CL-KOL')?.status).toBe(
+      'UNKNOWN',
+    );
   });
 
   test('Skilled Worker for 7 years on £60,000 qualifies after 5 years', () => {
@@ -697,7 +701,7 @@ describe('current law', () => {
     ).toBe('INSUFFICIENT_INFORMATION');
   });
 
-  test('Student for 4 years is out of scope with only CL-SCOPE', () => {
+  test('Student for 4 years is assessed under Long Residence', () => {
     const a = cl({
       episodes: [
         {
@@ -708,8 +712,12 @@ describe('current law', () => {
         },
       ],
     });
-    expect(a.outcome).toBe('INSUFFICIENT_INFORMATION');
-    expect(a.rules.map((r) => r.id)).toEqual(['CL-SCOPE']);
+    expect(a).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2032-08-04',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    });
   });
 
   test('Long Residence after 10 years on Student and Graduate', () => {

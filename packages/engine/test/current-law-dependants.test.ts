@@ -376,7 +376,7 @@ describe('Global Talent dependants (SRC-021)', () => {
       partner('2021-06-01'),
       {
         ...principal('2018-01-01'),
-        settled: { date: '2024-06-01', route: 'SKILLED_WORKER' },
+        settled: { date: '2024-06-01', route: 'INNOVATOR_FOUNDER' },
       },
       '2026-06-01',
     );

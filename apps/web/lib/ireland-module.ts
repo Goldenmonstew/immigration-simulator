@@ -4,6 +4,7 @@ import { today } from './dates';
 import {
   activeIrelandAnswers,
   decodeIrelandDraft,
+  irelandSteps,
   restoreStoredIrelandDraft,
   validateIrelandStep,
   type IrelandDraft,
@@ -25,6 +26,7 @@ export const irelandModule: CountryModule<IrelandDraft, IrelandWhatIf> = {
   createDraft: () => irelandMachine.createDraft({ today: today() }),
   activeAnswers: activeIrelandAnswers,
   restoreStoredDraft: restoreStoredIrelandDraft,
+  steps: irelandSteps,
   validateStep: validateIrelandStep,
   decodeDraft: decodeIrelandDraft,
   resultNotes: () => ({ notices: ['ie.result.draftBillNotice'] }),
