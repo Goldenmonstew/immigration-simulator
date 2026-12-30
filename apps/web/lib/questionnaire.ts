@@ -117,7 +117,8 @@ export function stepSequence(draft: Draft): number[] {
 }
 
 export function taxYearsBefore(date: string): string[] {
-  if (!date) return [];
+  // Typed digit by digit, 2029 is first reported as 0002, 0020 and 0202.
+  if (!validDate(date) || date.startsWith('0')) return [];
   const year = Number(date.slice(0, 4));
   const currentStart = date.slice(5) >= '04-06' ? year : year - 1;
   return Array.from({ length: 7 }, (_, index) => {
