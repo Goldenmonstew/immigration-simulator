@@ -29,7 +29,7 @@ import {
 } from '@uk-immigration/policy-data/portugal';
 import { ptFormEn, ptFormZh } from '../i18n/countries/portugal-form';
 import { machineEn, machineZh } from '../i18n/machine';
-import { MAX_DATE, validDate } from './dates';
+import { enteredDate, MAX_DATE } from './dates';
 import {
   advanceSteps,
   ruleSetView,
@@ -418,7 +418,7 @@ function assessed(draft: PortugalDraft, today: string) {
           );
       }
   }
-  if (!validDate(kept.simulationDate))
+  if (!enteredDate(kept.simulationDate))
     kept = { ...kept, simulationDate: today };
   return { assessedDraft: kept, unfinished };
 }
@@ -850,7 +850,7 @@ function written(
     // It stays a string, as every draft has one. The category answered before
     // it is changed was for the permit held on the date until then.
     next.simulationDate ??= '';
-    if (longTerm.currentCategory && validDate(simulationDate))
+    if (longTerm.currentCategory && enteredDate(simulationDate))
       next.longTerm = { currentCategoryOn: simulationDate, ...longTerm };
   }
   if (name === 'currentCategory') delete next.currentCategoryOn;

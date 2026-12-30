@@ -34,6 +34,8 @@ export type IrelandField = {
   blank?: string;
   /** Upper bound for a number. */
   max?: number;
+  /** A calendar year: a whole number from 1900 to 2100. */
+  year?: boolean;
   /** Shown only when one of these pathways is selected. */
   paths?: readonly IrelandFullPathwayId[];
   /** Shown only when the answer to this sibling question is this value. */
@@ -67,6 +69,7 @@ type Extra = Pick<
   | 'required'
   | 'blank'
   | 'max'
+  | 'year'
   | 'paths'
   | 'when'
   | 'ltrEvidence'
@@ -233,10 +236,10 @@ export const citizenshipSections = {
     refereeCount: integer(),
     residenceEvidence: group<Evidence>(
       {
-        requiredYears: numbers(required),
+        requiredYears: numbers({ ...required, year: true }),
         years: list<Evidence['years'][number]>(
           {
-            year: integer(required),
+            year: integer({ ...required, year: true }),
             strong: integer(required),
             supporting: integer(required),
           },
