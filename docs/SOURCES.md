@@ -746,7 +746,7 @@ BOE 的 XML，取后来修改、更正、延长或转化它的文件编号；`<p
 | SRC-123 Lei 23/2007（外国人法） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=920A0001&nid=920&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `Lei n.º 62/2026, de 10/09` | 登记到 Lei 62/2026，即最近一次修订 |
 | SRC-478 Lei 37/2006（欧盟公民自由流动） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=873A0001&nid=873&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `DL n.º 41/2023, de 02/06` | 登记 2006 年原文；DL 41/2023 只移转 AIMA 职权（SRC-485） |
 | SRC-545 Lei 47/2026（无国籍身份认定） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=4066A0001&nid=4066&tabela=leis> | `ainda não sofreu alterações` | `ainda não sofreu alterações` | 没有修订 |
-| SRC-873 Lei 67/2003（临时保护法） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=1585A0001&nid=1585&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `Lei n.º 20-A/2025, de 26/02` | 登记 2003 年原文和 Lei 20-A/2025；中间的 DL 41/2023 只移转 AIMA 职权（SRC-485） |
+| SRC-873 Lei 67/2003（临时保护法） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=1585A0001&nid=1585&tabela=leis> | `(?<=a mais recente </a></span><span[^>]*> \()[^)]+` | `Lei n.º 20-A/2025, de 26/02` | 登记 2003 年原文和 Lei 20-A/2025；中间的 DL 41/2023 只改由谁决定、由谁办理（SRC-485 pp36–37） |
 | SRC-860 Código Penal art. 19（刑事责任年龄） | <https://www.pgdlisboa.pt/leis/lei_mostra_articulado.php?artigo_id=109A0019&nid=109&tabela=leis> | `Os menores de \d+ anos são inimputáveis` | `Os menores de 16 anos são inimputáveis` | 只看这一条的原句；法典其他条文的修订不影响结论 |
 
 ### 德国
@@ -3506,7 +3506,7 @@ FAQ 11–13、23–29：健康、生计、材料、续期和投资类永居。�
 
 ## SRC-485 葡萄牙 · DL 41/2023，AIMA 职权移转
 
-arts. 25–26：居留文件与国籍程序相关职权移转。art. 23（pp36–37）：临时保护法（SRC-873）里的主管机关改为主管移民的政府成员或 AIMA，证件式样由主管移民与主管行政现代化的政府成员共同核准。
+arts. 25–26：居留文件与国籍程序相关职权移转。art. 23（pp36–37）改写临时保护法（SRC-873）里由谁决定：排除临时保护、家属团聚都由主管移民的政府成员决定，排除前由 AIMA 出具有理由的意见；证件式样由主管移民与主管行政现代化的政府成员共同核准；受益人的资料登记在 AIMA 的数据库。逐条见 SRC-873 的备注。
 
 - `policy-sources/2023-06-02-pt-dl-41-2023.pdf` → <https://files.diariodarepublica.pt/gratuitos/1s/2023/06/10700.pdf>
 
@@ -3672,7 +3672,12 @@ art. 2（p1 起）改写、art. 3（p22 起）增加的条文都指国籍条例�
 - art. 7 n.º 1（p3）：保护期一年，可以自动延长，每次六个月，最多再延一年。n.º 2 由 Lei 20-A/2025 art. 2（该文件 p1）改写：超过这一上限的，以欧盟理事会决定认定理由仍然存在为依据，按决定写明的期间延长；原文只许再延一年。
 - art. 19、art. 21 n.º 1（p5）：保护期内可以申请庇护；获得难民身份以前，仍按本法是受保护的人。art. 22 n.º 1（p5）：保护结束后适用一般的外国人制度。
 - 全文没有写这段时间算不算居留年限（PD-755、756）。
-- 中间的一次修订是 DL 41/2023 art. 23（SRC-485 pp36–37）：arts. 6 n.º 6、12、17 n.º 6、27 n.º 1 里的主管机关改为主管移民的政府成员或 AIMA；art. 10 n.º 1 的证件式样改由主管移民、主管行政现代化的政府成员共同以部令核准（p36）。不影响上面引的内容。
+- 中间的一次修订是 DL 41/2023 art. 23（SRC-485 pp36–37），只改由谁决定、由谁办理，不影响上面引的内容：
+  - art. 6 n.º 6（p36）：是否排除临时保护，由主管移民的政府成员决定；AIMA 先出具有理由的意见，不作决定。
+  - art. 10 n.º 1（p36）：证件式样由主管移民、主管行政现代化的政府成员共同以部令核准。
+  - art. 12（p36）：受益人的个人资料登记在 AIMA 的数据库。
+  - art. 17 n.º 6（p36）：家属团聚由主管移民的政府成员决定，由 art. 5 所说的部际委员会提出建议。
+  - art. 27 n.º 1（p37）：国家联络点由主管移民的政府成员指定。
 
 - `policy-sources/2003-08-23-pt-lei-67-2003-dr194.pdf` → <https://files.diariodarepublica.pt/1s/2003/08/194a00/54595464.pdf>（170,902 字节）
 - `policy-sources/2025-02-26-pt-lei-20-a-2025-dr40.pdf` → <https://files.diariodarepublica.pt/1s/2025/02/04001/0000200002.pdf>（557,177 字节）
