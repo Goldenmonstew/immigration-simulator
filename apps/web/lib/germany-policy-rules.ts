@@ -306,6 +306,7 @@ export const germanyRules: RuleMeta[] = [
       ...time.euLongTermYears.sources,
       ...time.euSingleAbsenceMonths.sources,
       ...time.euTotalAbsenceMonths.sources,
+      ...time.euPriorResidenceCreditYears.sources,
       ...time.euProtectionFoundFrom.sources,
       aufenthG('§ 2 Abs. 13'),
       ...full.euMobility.sources,

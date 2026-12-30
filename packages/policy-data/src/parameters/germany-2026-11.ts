@@ -123,6 +123,15 @@ export const germany2026_11 = {
         { srcId: 'SRC-108', locator: 'Nr. 9a.2.1.1.1 (p71)' },
       ],
     },
+    // § 9b: earlier residence in Germany, when a settlement permit or EU
+    // long-term residence lapsed abroad, up to this many years.
+    euPriorResidenceCreditYears: {
+      value: 4,
+      sources: [
+        aufenthG('§ 9b Abs. 1 Satz 1 Nr. 2', '9b'),
+        { srcId: 'SRC-108', locator: 'Nr. 9b.1.2.1–9b.1.2.2 (p74)' },
+      ],
+    },
     // § 9b: absences count when each is at most this many months in a row...
     euSingleAbsenceMonths: {
       value: 6,

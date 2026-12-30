@@ -1352,6 +1352,40 @@ export function evaluateGermanyTimeline(
     }
     return lo;
   };
+  // Trips that ended a settlement permit or EU long-term residence, or may
+  // have, by departure: some of the time before them can count again.
+  const permanentLost = order.flatMap((n) => {
+    const e = exits[n];
+    return e &&
+      DE_UNLIMITED_KINDS.includes(e.kind) &&
+      (e.lapses || doubtful.includes(e))
+      ? [e]
+      : [];
+  });
+  const lostBefore = (d: IsoDate) =>
+    permanentLost.filter((e) => e.trip.returned <= d).at(-1);
+  /** The first day `c` runs again after the trip. */
+  const runsAgain = (c: Count, { trip }: Exit) => {
+    let i = days.index(trip.returned);
+    while (i < days.count && c.run[i] !== i) i++;
+    return i;
+  };
+  /**
+   * The date with earlier time counted and the certain one without it, as the
+   * latter is not shown while the rest is open.
+   */
+  const eitherWay = (
+    { all }: Needed,
+    years: number,
+    counted: IsoDate,
+    not?: IsoDate,
+  ) => {
+    const others = all.some((c) => c !== 'credit');
+    return L(
+      `计入以后${others ? '、其他待确认的几点也成立时，' : ''}${counted === sim ? `模拟日已满 ${years} 年` : `最早 ${counted} 满 ${years} 年`}${not ? `；不计入的，最早 ${not}` : ''}。`,
+      `if it counts${others ? ' and the other open points go your way' : ''}, you have the ${years} years ${counted === sim ? 'on the simulation date' : `from ${counted}`}${not ? `; if not, from ${not}` : ''}.`,
+    );
+  };
   // § 9 Abs. 4 Nr. 2: each trip that did not end the title counts for at
   // most 6 months.
   const creditUntil = req.trips.map((t) =>
@@ -1847,6 +1881,7 @@ export function evaluateGermanyTimeline(
   // ---------- Daueraufenthalt-EU (§§ 9a, 9b) ----------
   {
     const years = v.euLongTermYears.value;
+    const prior = v.euPriorResidenceCreditYears;
     // Up to 10 months of 30 days (BGB § 191) all count; up to the most days
     // 10 calendar months can span only on the generous reading (PD-125).
     const totalMin = v.euTotalAbsenceMonths.value * v.daysPerMonth.value;
@@ -1938,22 +1973,47 @@ export function evaluateGermanyTimeline(
       lapsed: boolean,
       counted: boolean,
       breaks: (n: number) => boolean,
-    ) => ({
-      withTrips: count(
+    ) => {
+      const withTrips = count(
         weight(counted),
         (n) => short[n],
         lapsed,
         pause(counted),
         breaks,
-      ),
-      paused: count(
-        weight(counted),
-        () => false,
-        lapsed,
-        pause(counted),
-        breaks,
-      ),
-    });
+      );
+      // § 9b Abs. 1 Satz 1 Nr. 2: residence before a permanent title lapsed
+      // abroad, in Germany and with a permit, so neither trips nor the asylum
+      // procedure. By the run it is added to.
+      const ended = permanentLost.filter((e) => lapsed || e.lapses);
+      const before = ended.length
+        ? count(
+            (k) => (k === 'asylum' ? 0 : weight(counted)(k)),
+            () => false,
+            lapsed,
+            pause(counted),
+          ).sums
+        : [];
+      const credits = new Map(
+        ended.map((e) => [
+          runsAgain(withTrips, e),
+          Math.min(
+            2 * prior.value * v.daysPerYear.value,
+            before[days.index(e.trip.departed) + 1],
+          ),
+        ]),
+      );
+      return {
+        withTrips,
+        paused: count(
+          weight(counted),
+          () => false,
+          lapsed,
+          pause(counted),
+          breaks,
+        ),
+        credits,
+      };
+    };
     const hasTemporaryProtection = req.permits.some(
       (p) => p.kind === 'temporary-humanitarian',
     );
@@ -1972,8 +2032,7 @@ export function evaluateGermanyTimeline(
             ? foundState[n] === 'sure'
             : foundState[n] !== 'no';
     };
-    const readingFor = (allow: Allow, d: IsoDate) => {
-      const lapsed = !allow.has('lapse') || !doubtful.length;
+    const readingFor = (allow: Allow, d: IsoDate, lapsed: boolean) => {
       const counted = allow.has('humanitarian') && hasTemporaryProtection;
       const key = `${lapsed},${counted},${cutOf(allow, d)}`;
       if (!readings.has(key))
@@ -1988,14 +2047,15 @@ export function evaluateGermanyTimeline(
         (t, n) => t.departed === d && t.returned > d && breaksOn(allow, d)(n),
       );
     const shortAway = days.sums((i) => tripOn[i] >= 0 && short[tripOn[i]]);
-    const judge = (r: Reading, d: IsoDate): Verdict => {
+    const judge = (r: Reading, d: IsoDate, credited: boolean): Verdict => {
       const k = days.index(d);
       const kd = kinds[k];
       // You cannot apply on a study, training, temporary or humanitarian
       // permit (§ 9a Abs. 3 Nr. 1, 4, 5).
       if (k < 1 || !kd || !TITLES.includes(kd) || r.withTrips.run[k] < 0)
         return 'no';
-      const need = 2 * daysBetween(addYears(d, -years), d);
+      const credit = credited && r.credits.get(r.withTrips.run[k - 1]);
+      const need = 2 * daysBetween(addYears(d, -years), d) - (credit || 0);
       const start = stretch(r.withTrips, k, need);
       const absent = start === undefined ? 0 : shortAway[k] - shortAway[start];
       if (
@@ -2016,19 +2076,41 @@ export function evaluateGermanyTimeline(
       )
         ? (['departure'] as const)
         : []),
+      ...(permanentLost.length ? (['credit'] as const) : []),
     ];
     const all: Allow = new Set(conds);
     const meets = (d: IsoDate, allow: Allow) => {
-      const got = judge(readingFor(allow, d), d);
       if (leavesOn(allow, d) && !allow.has('departure')) return false;
+      if (undecided(days.index(d)) && !allow.has('pending')) return false;
+      // What a permanent title that lapsed leaves can be more than going on
+      // with one that did not.
+      const got = (
+        allow.has('lapse') && doubtful.length ? [false, true] : [true]
+      ).map((lapsed) =>
+        judge(readingFor(allow, d, lapsed), d, allow.has('credit')),
+      );
       return (
-        (got === 'yes' || (got === 'maybe' && allow.has('absence'))) &&
-        (!undecided(days.index(d)) || allow.has('pending'))
+        got.includes('yes') || (allow.has('absence') && got.includes('maybe'))
       );
     };
     const verdict = (d: IsoDate): Verdict =>
       meets(d, NONE) ? 'yes' : meets(d, all) ? 'maybe' : 'no';
+    const earliest = firstDate((d) => verdict(d) === 'yes');
+    const possible = firstDate((d) => verdict(d) !== 'no');
+    const why =
+      possible && (!earliest || possible < earliest)
+        ? needed(conds, meets, possible)
+        : undefined;
+    const lost = possible ? lostBefore(possible) : undefined;
+    const lostTitle: [string, string] =
+      lost?.kind === 'settlement'
+        ? ['定居许可', 'settlement permit']
+        : ['欧盟长期居留', 'EU long-term residence'];
     const phrase: Partial<Record<Cond, [string, string]>> = {
+      credit: [
+        `以前的${lostTitle[0]}只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（此前在德国持许可居住的时间最多计 ${prior.value} 年，§ 9b Abs. 1 Satz 1 Nr. 2）`,
+        `your earlier ${lostTitle[1]} lapsed only because you were outside the EU or became a long-term resident of another EU country (up to ${prior.value} years of your earlier residence in Germany on permits then count, § 9b Abs. 1 Satz 1 Nr. 2)`,
+      ],
       lapse: lapsePhrase,
       pending: pendingPhrase,
       absence: [
@@ -2095,8 +2177,15 @@ export function evaluateGermanyTimeline(
       held === 'temporary-humanitarian'
         ? held
         : undefined;
-    const earliest = firstDate((d) => verdict(d) === 'yes');
-    const possible = firstDate((d) => verdict(d) !== 'no');
+    // Where the time abroad was spent, and whether you became a long-term
+    // resident elsewhere, was not asked.
+    const creditText =
+      lost && why && [...why.all, ...why.any].includes('credit')
+        ? L(
+            `你以前的${lostTitle[0]}${lost.lapses ? '' : '可能'}已因 ${tripText(lost)} 的出境失效。如果只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效，此前在德国持许可居住的时间最多计 ${prior.value} 年（§ 9b Abs. 1 Satz 1 Nr. 2）：`,
+            `Your earlier ${lostTitle[1]} ${lost.lapses ? '' : 'may have '}lapsed on the trip ${tripText(lost)}. If that was only because you were outside the EU or became a long-term resident of another EU country, up to ${prior.value} years of your earlier residence in Germany on permits count (§ 9b Abs. 1 Satz 1 Nr. 2): `,
+          ) + eitherWay(why, years, possible!, earliest)
+        : '';
     const status = unsureHeld
       ? 'UNKNOWN'
       : already || humanitarian
@@ -2145,10 +2234,7 @@ export function evaluateGermanyTimeline(
                     : L(
                         '按现有记录，10 年内达不到欧盟长期居留的时间条件。',
                         'With your record you will not meet the time requirements for EU long-term residence within 10 years.',
-                      )) +
-              (possible && (!earliest || possible < earliest)
-                ? conditional(possible, needed(conds, meets, possible), phrase)
-                : ''),
+                      )) + (why ? conditional(possible!, why, phrase) : ''),
       checks: unsureHeld
         ? [doubtCheck(simIndex)]
         : humanitarian
@@ -2165,30 +2251,38 @@ export function evaluateGermanyTimeline(
           : already
             ? []
             : [
-                explained({
-                  text:
-                    L(
-                      `折算后在德持居留许可满 ${years} 年（学习或职业培训期间折半，临时目的、§ 20 求职、§ 20a 机会卡、临时保护与临时停留的期间不计；单次不超过 ${v.euSingleAbsenceMonths.value} 个月、合计不超过 ${v.euTotalAbsenceMonths.value} 个月的出境计入），递交当天持长期目的的许可`,
-                      `${years} years in Germany with a residence title (study or vocational training at half, time for a temporary purpose, § 20 job seeking, a § 20a opportunity card, temporary protection or a temporary stay not counted; absences of up to ${v.euSingleAbsenceMonths.value} months each and ${v.euTotalAbsenceMonths.value} months in all count), holding a permit for a lasting purpose on the application day`,
-                    ) + breakText,
-                  met:
-                    now === 'yes' ? true : now === 'maybe' ? undefined : false,
-                  sources: [
-                    ...v.euLongTermYears.sources,
-                    ...v.euSingleAbsenceMonths.sources,
-                    aufenthG(
-                      '§ 9b Abs. 1 Satz 1 Nr. 4, Nr. 5, Satz 2, Satz 3, Satz 4',
-                      '9b',
-                    ),
-                    aufenthG('§ 9a Abs. 3 Nr. 1, Nr. 4, Nr. 5', '9a'),
-                    ...(foundState.some((s) => s !== 'no')
-                      ? [
-                          ...v.euProtectionFoundFrom.sources,
-                          aufenthG('§ 2 Abs. 13', '2'),
-                        ]
-                      : []),
-                  ],
-                }),
+                explained(
+                  {
+                    text:
+                      L(
+                        `折算后在德持居留许可满 ${years} 年（学习或职业培训期间折半，临时目的、§ 20 求职、§ 20a 机会卡、临时保护与临时停留的期间不计；单次不超过 ${v.euSingleAbsenceMonths.value} 个月、合计不超过 ${v.euTotalAbsenceMonths.value} 个月的出境计入），递交当天持长期目的的许可`,
+                        `${years} years in Germany with a residence title (study or vocational training at half, time for a temporary purpose, § 20 job seeking, a § 20a opportunity card, temporary protection or a temporary stay not counted; absences of up to ${v.euSingleAbsenceMonths.value} months each and ${v.euTotalAbsenceMonths.value} months in all count), holding a permit for a lasting purpose on the application day`,
+                      ) + breakText,
+                    met:
+                      now === 'yes'
+                        ? true
+                        : now === 'maybe'
+                          ? undefined
+                          : false,
+                    sources: [
+                      ...v.euLongTermYears.sources,
+                      ...v.euSingleAbsenceMonths.sources,
+                      aufenthG(
+                        '§ 9b Abs. 1 Satz 1 Nr. 4, Nr. 5, Satz 2, Satz 3, Satz 4',
+                        '9b',
+                      ),
+                      aufenthG('§ 9a Abs. 3 Nr. 1, Nr. 4, Nr. 5', '9a'),
+                      ...(foundState.some((s) => s !== 'no')
+                        ? [
+                            ...v.euProtectionFoundFrom.sources,
+                            aufenthG('§ 2 Abs. 13', '2'),
+                          ]
+                        : []),
+                      ...(creditText ? prior.sources : []),
+                    ],
+                  },
+                  creditText,
+                ),
               ],
       notChecked:
         already || humanitarian
@@ -2199,8 +2293,8 @@ export function evaluateGermanyTimeline(
                 'Livelihood, German at B1, knowledge of the legal and social order, housing and public safety (§ 9a Abs. 2 Satz 1 Nr. 2–6)',
               ),
               L(
-                '因工作外派的出境（§ 9b Abs. 1 Satz 1 Nr. 1 a）、旧定居许可最多 4 年的折算（Nr. 2）、欧盟自由流动期间（Nr. 3），以及欧盟蓝卡持有人在其他成员国的期间与较宽的出境限度（§ 9b Abs. 2）',
-                'Absences on a posting abroad for work (§ 9b Abs. 1 Satz 1 Nr. 1 a), up to 4 years of an earlier settlement permit (Nr. 2), time with EU free movement rights (Nr. 3), and Blue Card holders’ time in other member states with their wider absence limits (§ 9b Abs. 2)',
+                '因工作外派的出境（§ 9b Abs. 1 Satz 1 Nr. 1 a）、欧盟自由流动期间（Nr. 3），以及欧盟蓝卡持有人在其他成员国的期间与较宽的出境限度（§ 9b Abs. 2）',
+                'Absences on a posting abroad for work (§ 9b Abs. 1 Satz 1 Nr. 1 a), time with EU free movement rights (Nr. 3), and Blue Card holders’ time in other member states with their wider absence limits (§ 9b Abs. 2)',
               ),
             ],
       assumptions:
@@ -2450,9 +2544,9 @@ export function evaluateGermanyTimeline(
     // Both dates, as the certain one is not shown while the rest is open.
     const creditText = needs?.includes('credit')
       ? L(
-          `你以前的居住中断过，国籍机关可以酌情把它计入，合计最多 ${cap} 年${route === 'spouse' ? '，只计婚后的' : ''}（PD-128）：计入以后${needs.length > 1 ? '、其他待确认的几点也成立时，' : ''}${possible === sim ? `模拟日已满 ${years} 年` : `最早 ${possible} 满 ${years} 年`}${earliest ? `；不计入的，最早 ${earliest}` : ''}。`,
-          `Your earlier residence was interrupted, and the nationality authority may count it at its discretion, up to ${cap} years in all${route === 'spouse' ? ' and only while married' : ''} (PD-128): with it${needs.length > 1 ? ', and if the other open points go your way,' : ''} you have the ${years} years ${possible === sim ? 'on the simulation date' : `from ${possible}`}${earliest ? `; without it, from ${earliest}` : ''}.`,
-        )
+          `你以前的居住中断过，国籍机关可以酌情把它计入，合计最多 ${cap} 年${route === 'spouse' ? '，只计婚后的' : ''}（PD-128）：`,
+          `Your earlier residence was interrupted, and the nationality authority may count it at its discretion, up to ${cap} years in all${route === 'spouse' ? ' and only while married' : ''} (PD-128): `,
+        ) + eitherWay(why!, years, possible!, earliest)
       : '';
     pathways.push({
       id: 'DE-NATURALISATION',
@@ -2653,23 +2747,27 @@ export function evaluateGermanyTimeline(
         .sort((a, b) => (a.trip.departed < b.trip.departed ? -1 : 1))
         .at(-1);
       const credit = v.priorSettlementCreditYears;
-      const euCredit = aufenthG('§ 9b Abs. 1 Satz 1 Nr. 2', '9b');
+      const euCredit = v.euPriorResidenceCreditYears;
+      const euRemains = L(
+        `再申请欧盟长期居留时，此前在德国持许可居住的时间最多可计 ${euCredit.value} 年，条件是许可只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（§ 9b Abs. 1 Satz 1 Nr. 2）。`,
+        ` For EU long-term residence, up to ${euCredit.value} years of your earlier residence in Germany on permits count if the title lapsed only because you were outside the EU or became a long-term resident of another EU country (§ 9b Abs. 1 Satz 1 Nr. 2).`,
+      );
       const [remains, remainsSources]: [string, SourceRef[]] =
         last?.kind === 'settlement'
           ? [
               L(
-                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算，法律允许的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。`,
-                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one that asks for years holding a permit, the time you held permits before, less that trip, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1). For EU long-term residence the years start again with the next permit; the credit the law allows (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.`,
-              ),
-              [...credit.sources, euCredit],
+                `回德须重新取得许可。${last.trip.departed} 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 ${credit.value} 年（§ 9 Abs. 4 Nr. 1）。`,
+                `you need a new title to come back. You held a settlement permit when you left on ${last.trip.departed}: for another one that asks for years holding a permit, the time you held permits before, less that trip, counts for up to ${credit.value} years (§ 9 Abs. 4 Nr. 1).`,
+              ) + euRemains,
+              [...credit.sources, ...euCredit.sources],
             ]
           : last?.kind === 'eu-long-term'
             ? [
                 L(
-                  '回德须重新取得许可。定居许可与欧盟长期居留从下一张许可起重新计算，法律允许欧盟长期居留的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去。',
-                  'you need a new title to come back. For a settlement permit and EU long-term residence the years start again with the next permit; the credit the law allows for EU residence (§ 9b Abs. 1 Satz 1 Nr. 2) is not worked out here.',
-                ),
-                [euCredit],
+                  '回德须重新取得许可。定居许可从下一张许可起重新计算。',
+                  'you need a new title to come back. For a settlement permit the years start again with the next permit.',
+                ) + euRemains,
+                euCredit.sources,
               ]
             : [
                 L(

@@ -1467,7 +1467,7 @@ describe('Einbürgerung (StAG §§ 9, 10, 12b)', () => {
       // Two years, married since 2010: 366 days on the last return.
       const text = spouse('2010-01-01', 'en').checks[0].text;
       expect(text).toContain(
-        'may count it at its discretion, up to 2 years in all and only while married (PD-128): with it you have the 3 years on the simulation date; without it, from 2026-09-01.',
+        'may count it at its discretion, up to 2 years in all and only while married (PD-128): if it counts, you have the 3 years on the simulation date; if not, from 2026-09-01.',
       );
     });
   });

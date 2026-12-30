@@ -1493,7 +1493,7 @@ describe('what a lapsed permanent title leaves of the time before', () => {
     });
     const { explanation, sources } = settled.travel;
     expect(explanation).toContain(
-      '2024-01-01 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。欧盟长期居留从下一张许可起重新计算',
+      '2024-01-01 离境时持的是定居许可：再申请要求持许可满若干年的定居许可时，此前持许可的时间扣除这次离境后，最多可计 4 年（§ 9 Abs. 4 Nr. 1）。再申请欧盟长期居留时，此前在德国持许可居住的时间最多可计 4 年，条件是许可只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（§ 9b Abs. 1 Satz 1 Nr. 2）。',
     );
     expect(explanation).not.toContain(all);
     expect(sources).toContainEqual({
@@ -1789,14 +1789,117 @@ describe('what a lapsed permanent title leaves of the time before', () => {
       expect(after('settlement', trips).travel.explanation).toContain(all);
   });
 
-  test('EU residence: the credit is named, but not worked out', () => {
+  test('EU residence: named with its condition', () => {
     const long = { departed: '2018-01-01', returned: '2025-02-01' };
     const { explanation, sources } = after('eu-long-term', [long]).travel;
     expect(explanation).toContain(
-      '法律允许欧盟长期居留的折算（§ 9b Abs. 1 Satz 1 Nr. 2）没有算进去',
+      '再申请欧盟长期居留时，此前在德国持许可居住的时间最多可计 4 年，条件是许可只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效（§ 9b Abs. 1 Satz 1 Nr. 2）。',
     );
     expect(explanation).not.toContain(all);
     expect(JSON.stringify(sources)).toContain('§ 9b Abs. 1 Satz 1 Nr. 2');
+  });
+
+  describe('for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 2)', () => {
+    const on = (
+      rows: Row[],
+      simulationDate: string,
+      trips = [lapsed],
+      more: { now?: DePermitKind; locale?: DeFullRequest['locale'] } = {},
+    ) =>
+      assess(
+        [...rows, permit(more.now ?? 'skilled', '2025-02-01')],
+        trips,
+        undefined,
+        { simulationDate, locale: more.locale },
+      );
+    const settled = [permit('settlement', '2016-01-01')];
+
+    test('up to four years, on a condition the answers do not settle', () => {
+      // 1,826 days less 1,460, from 2025-02-01. The certain date stays.
+      const eve = on(settled, '2026-02-01');
+      expect(eve.met.R06).toBe('NOT_MET');
+      expect(eve.dates.R06).toBe('2030-02-01');
+      expect(eve.time('R06').explanation).toMatch(
+        /^你以前的定居许可已因 2024-01-01 至 2025-02-01 的出境失效。如果只因在欧盟以外停留，或在其他欧盟国家取得长期居留身份而失效，此前在德国持许可居住的时间最多计 4 年（§ 9b Abs. 1 Satz 1 Nr. 2）：计入以后最早 2026-02-02 满 5 年；不计入的，最早 2030-02-01。条件：/,
+      );
+      const day = on(settled, '2026-02-02', [lapsed], { locale: 'en' });
+      expect(day.met.R06).toBe('UNKNOWN');
+      const { explanation, sources, pendingDetails } = day.time('R06');
+      expect(explanation).toMatch(
+        /^Your earlier settlement permit lapsed on the trip 2024-01-01 to 2025-02-01\. If that was only because you were outside the EU .* count \(§ 9b Abs\. 1 Satz 1 Nr\. 2\): if it counts, you have the 5 years on the simulation date; if not, from 2030-02-01\./,
+      );
+      expect(pendingDetails).toContain('PD-353');
+      const cited = {
+        srcId: 'SRC-108',
+        locator: 'Nr. 9b.1.2.1–9b.1.2.2 (p74)',
+      };
+      expect(sources).toContainEqual(cited);
+      const sure = on(settled, '2030-02-01');
+      expect(sure.met.R06).toBe('MET');
+      expect(sure.time('R06').sources).not.toContainEqual(cited);
+    });
+
+    /** The date if it counts. */
+    const counted = (rows: Row[], trips = [lapsed], now?: DePermitKind) =>
+      on(rows, '2025-11-01', trips, { now })
+        .time('R06')
+        .explanation.match(/计入以后最早 (\S+) 满/)?.[1];
+
+    test('residence in Germany on permits in all stretches, the trip not taken off', () => {
+      // 731 days in two years; the 395 abroad come off under § 9 only.
+      const two = [permit('settlement', '2022-01-01')];
+      expect(counted(two)).toBe('2028-02-01');
+      expect(on(two, '2025-11-01').dates.R01).toBe('2029-03-03');
+      // 89 days abroad before that were not in Germany.
+      const spring = { departed: '2023-01-01', returned: '2023-04-01' };
+      expect(counted(two, [spring, lapsed])).toBe('2028-05-01');
+      // Study at half, although a gap followed it (366 days as 183); the
+      // asylum procedure not at all.
+      const before = (kind: DePermitKind) => [
+        permit(kind, '2020-01-01', '2020-12-31'),
+        ...two,
+      ];
+      expect(counted(before('study'))).toBe('2027-08-02');
+      expect(counted(before('asylum'), [lapsed], 'protection')).toBe(
+        '2028-02-01',
+      );
+    });
+
+    test('after EU long-term residence too, which may not have lapsed', () => {
+      // Lapsed in any case after six years outside Germany: 732 days.
+      const long = { departed: '2018-01-01', returned: '2025-02-01' };
+      const eu = [permit('eu-long-term', '2016-01-01')];
+      expect(counted(eu, [long])).toBe('2028-01-31');
+      expect(on(eu, '2025-11-01', [long]).time('R06').explanation).toMatch(
+        /^你以前的欧盟长期居留已因 2018-01-01 至 2025-02-01 的出境失效。/,
+      );
+      // After 13 months it may still be valid, and the two years on it go on.
+      // If it is not, the older stretch makes them four.
+      const short = [
+        permit('skilled', '2012-01-01', '2016-12-31'),
+        permit('eu-long-term', '2022-01-01'),
+      ];
+      const open = on(short, '2026-02-02');
+      expect(open.met.R06).toBe('UNKNOWN');
+      expect(open.time('R06').explanation).toMatch(
+        /^你以前的欧盟长期居留可能已因 2024-01-01 至 2025-02-01 的出境失效。/,
+      );
+      expect(open.time('R06').explanation).toContain('计入以后模拟日已满 5 年');
+    });
+
+    test('not after another loss since', () => {
+      const again = { departed: '2025-06-01', returned: '2026-01-01' };
+      const rows = [
+        ...settled,
+        permit('skilled', '2025-02-01'),
+        permit('skilled', '2026-01-01'),
+      ];
+      const late = assess(rows, [lapsed, again], undefined, {
+        simulationDate: '2026-06-01',
+      });
+      expect(late.dates.R06).toBe('2031-01-01');
+      expect(late.time('R06').explanation).not.toContain('计入以后');
+    });
   });
 });
 
