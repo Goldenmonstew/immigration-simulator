@@ -3722,3 +3722,9 @@
 | 4682 | 2025 年递交、到现在还没有 MII 决定的魁省担保：填的收入和资产够评估日那年数额的，`CA-R78` 由待确认改为满足；不够的仍待确认，不判不满足。快照里没有 2025 年的收入表，依据是 MII 写明 2026 年的附件上调 2.05%（SRC-856 p2，新参数 `familyQuebecIncomeRise`），说明写明那年的表没有录入。条例 art. 112 只说按物价变动调整，没有写不得下调，没有用来推算。2024 年及以前递交的不变。基线：加拿大来源链接加 1 条 | `packages/policy-data/src/parameters/canada-2026-11.ts`、`packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/{SOURCES,pending-details}.md` |
 | 4683 | 审核修正：不计入居住天数的服刑、假释、缓刑，问卷只要求填签署日（未填时按模拟日期）前 5 年内的，更早的不用填（SRC-077 FAQ A11、A14，SRC-262 f）。原来的说明没有写期限，2019 年服过刑、2026 年签署的人也会以为要填；填不填算出来的天数一样。年数取自参数 `citizenshipWindowYears`，中英文都有 | `apps/web/i18n/countries/canada.ts`、`apps/web/lib/{canada-fields,canada-machine}.ts`、`apps/web/test/canada-machine.test.ts`、`packages/engine/test/canada-residence-full.test.ts` |
 | 4684 | 审核修正：魁省担保递交那年的数额就不够、评估日那年（2028 年起）的收入表还没有公布的，`CA-R78` 仍为不满足，说明里注明那年的表还没有公布、结论按数额逐年上调推断，并引条例 art. 112（SRC-834 PDF p30）。那年的表已公布的不写这一句。基线无差异 | `packages/engine/src/canada-full/family.ts`、`packages/engine/test/canada-family-full.test.ts`、`docs/pending-details.md` |
+## 2026-12-30 任务 295（线上小修复，英国问卷用键盘输入日期）
+
+| # | 改动描述 | 涉及文件 |
+|---|---|---|
+| 4725 | 英国问卷最后一步用键盘逐位输入模拟日期的人，点"查看结果"看不到结果，刷新后答案也读不出来（12 月 27 日任务 287 的 4558 开始拒绝格式不对的税年以后；点日历选日期的不受影响）。敲年份时浏览器依次报出 0002、0020、0202、2029，问卷每次都加进空白税年，存下"0-1""200-01"这样的年度。现在年份没有敲完时不列、也不加税年；现有的日期校验认为 0002 年有效，所以另按首位是 0 判断。12 国问卷的 61 个日期框和 12 国"假如"的日期框逐位敲过，只有英国有这个问题。浏览器测试加一条逐位敲日期的 | `apps/web/lib/questionnaire.ts`、`apps/web/test/questionnaire.test.ts`、`apps/e2e/tests/questionnaire.spec.ts` |
+| 4726 | 已经读不出来的英国草稿、"保存的情景"和分享链接恢复可读：读取时忽略格式不对、又没有填金额的税年，本人和主申请人的都一样。填了金额而格式不对的、税年不是文字的，照旧拒绝。用原来的版本敲坏的草稿，在修好的版本上打开、载入都正常 | `apps/web/lib/uk-draft.ts`、`apps/web/test/scenarios.test.ts` |
