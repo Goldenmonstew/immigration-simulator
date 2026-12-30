@@ -1074,14 +1074,11 @@ export function validateStep(draft: Draft): Errors {
     if (rowE.acceptsAllowances)
       amount(`${prefix}-eligibleAllowances`, fields.eligibleAllowances);
     if (rowE.cappedPay) amount(`${prefix}-cappedPay`, fields.cappedPay);
-    amount(`${prefix}-weeklyHours`, fields.weeklyHours);
-    if (fields.weeklyHours === 0)
-      errors[`${prefix}-weeklyHours`] = 'error.number';
-    if (rowE.nationalFte) {
-      amount(`${prefix}-nationalFte`, fields.nationalFte);
-      if (fields.nationalFte === 0)
-        errors[`${prefix}-nationalFte`] = 'error.number';
-    }
+    const { weeklyHours, nationalFte } = fields;
+    if (weeklyHours !== undefined && !(weeklyHours > 0))
+      errors[`${prefix}-weeklyHours`] = 'error.positive';
+    if (rowE.nationalFte && nationalFte !== undefined && !(nationalFte > 0))
+      errors[`${prefix}-nationalFte`] = 'error.positive';
   };
   const validateMaintenance = (person: PersonTimeline, principal = false) => {
     const { applies, confirmed, usesMaintenance } = familyMaintenanceFields(

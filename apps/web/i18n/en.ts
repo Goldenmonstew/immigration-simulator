@@ -678,6 +678,8 @@ export const en: Record<keyof typeof zhCN, string> = {
   'error.dob':
     'Date of birth cannot be later than today or the simulation date.',
   'error.number': 'Enter a valid amount of 0 or more.',
+  'error.positive':
+    'Enter a number greater than 0, or leave blank if not known.',
   'error.savings':
     'Enter a whole savings amount of 0 or more, or leave blank if not provided.',
   'outcome.LIKELY_ELIGIBLE': 'Likely eligible',

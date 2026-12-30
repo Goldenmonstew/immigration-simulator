@@ -17,6 +17,7 @@ import {
   type PortugalField,
   type PortugalPathwayId,
   type PortugalSection,
+  type PtFieldLabel,
   type PtPath,
   type PtSectionDraft,
   type PtTarget,
@@ -331,9 +332,7 @@ function order(errors: Errors, id: string, start: unknown, end: unknown) {
 function validEnumAnswer(field: PortugalField, value: unknown) {
   if (field.type === 'choice')
     return (
-      typeof value === 'string' &&
-      value !== '' &&
-      field.options.includes(value)
+      typeof value === 'string' && value !== '' && field.options.includes(value)
     );
   return (
     field.type === 'multi' &&
@@ -487,6 +486,28 @@ function checkStep(draft: PortugalDraft, step: number, submitting: boolean) {
 
 export function validatePortugalStep(draft: PortugalDraft) {
   return checkStep(draft, draft.step, true);
+}
+
+/**
+ * The last of the events the active answers give as past, such as a filing:
+ * the simulation date cannot be before it.
+ */
+export function lastPastEvent(answers: PortugalDraft) {
+  return portugalSteps
+    .flatMap(({ sections }) => sections)
+    .flatMap(({ fields, path }) =>
+      fields
+        .filter((field) => field.filed)
+        .map(({ name, label }) => ({
+          label,
+          date: readPath(answers, path)?.[name],
+        })),
+    )
+    .filter((event): event is { label: PtFieldLabel; date: string } =>
+      Boolean(event.date),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
 }
 
 // A step the draft does not show has nothing to check.

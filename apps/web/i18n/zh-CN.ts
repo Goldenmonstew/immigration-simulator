@@ -969,6 +969,7 @@ export const zhCN = {
   'error.nationality': '请从名单中选择国家或地区，或输入名单内的三位字母代码。',
   'error.range': '结束日期不能早于开始日期。',
   'error.number': '请输入不小于 0 的有效金额。',
+  'error.positive': '请填写大于 0 的数字，不清楚的留空。',
   'error.savings': '请输入不小于 0 的整数储蓄金额，或留空表示未填写。',
   'error.soc': '请输入四位数字的 SOC 2020 岗位代码，或留空。',
   'game.day': '第 {day} 天 / 3',
