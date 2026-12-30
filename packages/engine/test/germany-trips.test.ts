@@ -2858,6 +2858,15 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
           expect(explanation).toContain('所以从 2027-06-01 重新起算');
           expect(explanation).not.toContain('从返回日');
         }
+        // As it is where another permit outlasted the trip.
+        const card = permit('blue-card', '2026-06-25', '2027-05-31');
+        const held = on('R06', [waiting[0], card, refugee], {
+          trips: [long],
+          simulationDate: '2027-07-01',
+        });
+        expect(held.date).toBe('2032-02-01');
+        expect(held.explanation.endsWith(restart)).toBe(true);
+        expect(held.explanation).not.toContain('没有接上');
         // Back after the grant it is the return in any case.
         const past = at('R06', [away('2026-12-01', '2027-06-20', true)]);
         expect(past.date).toBe('2032-06-20');
@@ -2951,6 +2960,60 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
         permit('protection', '2025-06-12'),
       ];
       expect(on('R06', rows).date).toBe('2030-06-12');
+    });
+
+    const long = {
+      trips: [
+        {
+          departed: '2024-07-01',
+          returned: '2025-02-01',
+          foundWithoutRightElsewhere: false,
+        },
+      ],
+    };
+
+    test('and it outlasted more than six months abroad (§ 9b Abs. 1 Satz 3)', () => {
+      // A Blue Card lasts 12 months abroad. The 214 days do not count for EU
+      // residence, and the 30 past six months not for § 26 Abs. 3.
+      const card = permit('blue-card', '2024-06-20', '2025-06-11');
+      for (const rows of [
+        between(card),
+        [{ ...claim, to: undefined }, card, late],
+      ]) {
+        const { date, explanation } = on('R06', rows, long);
+        expect(date).toBe('2027-08-03');
+        expect(explanation).toMatch(/^折算后/);
+      }
+      const settled = on('R05', between(card), long);
+      expect(settled.date).toBe('2028-01-02');
+      expect(settled.explanation).toContain('计入以后最早 2027-01-31 满 5 年');
+      // Naturalisation asks whether a later return was approved instead.
+      const lived = on('R07', between(card), long);
+      expect(lived.date).toBe('2030-02-01');
+      expect(lived.explanation).toContain('所以从 2025-02-01 重新起算');
+    });
+
+    test('and may have done so: both dates', () => {
+      // A study permit can last abroad under § 51 Abs. 1a.
+      const rows = between(permit('study', '2024-06-20', '2025-06-11'));
+      expect(on('R06', rows, long).date).toBe('2030-06-12');
+      const then = { ...long, simulationDate: '2027-08-03' };
+      expect(on('R06', rows, then).status).toBe('UNKNOWN');
+      expect(
+        on('R06', rows, { ...long, simulationDate: '2027-08-02' }).status,
+      ).toBe('NOT_MET');
+    });
+
+    test('one issued after such a trip counts as such', () => {
+      const from = (kind: DePermitKind, route: 'R05' | 'R06') =>
+        on(route, between(permit(kind, '2025-03-01', '2025-06-11')), long);
+      expect(from('skilled', 'R06').date).toBe('2030-03-01');
+      expect(from('skilled', 'R06').explanation).toContain(
+        '所以从 2025-03-01 重新起算',
+      );
+      // 103 days at half.
+      expect(from('study', 'R06').date).toBe('2030-04-22');
+      expect(from('skilled', 'R05').date).toBe('2030-06-12');
     });
 
     test('a trip then: the return is only open without a permit', () => {

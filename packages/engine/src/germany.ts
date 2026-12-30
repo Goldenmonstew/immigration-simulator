@@ -809,9 +809,6 @@ export function evaluateGermanyTimeline(
   }
   const last = claims.at(-1);
   const waiting = last ? waitingTrips(last.claim, last.grant, req.trips) : [];
-  const backFromLong = new Set(
-    req.trips.filter(interrupts).map((t) => days.index(t.returned)),
-  );
   const noDate = claims.filter(({ claim }) => undated(claim)).at(-1);
   // Back without a permit.
   const waited = waiting.filter(
@@ -819,23 +816,12 @@ export function evaluateGermanyTimeline(
   );
   const waitedText = (trips = waited) =>
     trips.length ? L('。', '. ') + waitingText(trips, req.locale) : '';
-  /** Where the stretch the permit is in does not go back to the procedure. */
-  const claimText = (run: number[]) => {
-    const long = waiting.find(interrupts);
-    const since = last ? run[days.index(last.grant.from)] : -1;
-    if (!last || !long || since <= days.index(last.claim.from)) return '';
-    const months = v.naturalisationAbsenceMonths.value;
-    return L(
-      `${last.claim.from} 开始的庇护程序没有接上 ${last.grant.from} 签发的许可：中间有 ${long.departed} 至 ${long.returned} 的离境，超过 ${months} 个月。所以从 ${days.date(since)} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
-      `The asylum procedure that began on ${last.claim.from} is not joined to the permit granted on ${last.grant.from}: you were abroad in between for more than ${months} months (${long.departed} to ${long.returned}). So the count starts again on ${days.date(since)} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
-    );
-  };
   const gapDays = phase.filter((p) => p === 'wait').length;
   const gapNote = gapDays
     ? [
         L(
-          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断，这期间另持别的许可的也一样：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。期间有超过 ${v.naturalisationAbsenceMonths.value} 个月的离境的，仍按中断计。`,
-          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing, whatever other permit was held then: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). A trip of more than ${v.naturalisationAbsenceMonths.value} months in between still breaks the count.`,
+          `庇护程序结束到许可签发之间隔了 ${gapDays} 天。认定以后到签发以前的居留视为准许（§ 25 Abs. 1 Satz 3、Abs. 2 Satz 3），不算中断，这期间另持别的许可的也一样：欧盟长期居留（§ 9b Abs. 1 Satz 1 Nr. 5）和入籍计入这段时间，难民定居计不计入没有写明（PD-126）。期间有超过 ${v.naturalisationAbsenceMonths.value} 个月的离境的，仍按中断计；那时另持的许可没有因此失效的，欧盟长期居留和难民定居不按中断计。`,
+          `${gapDays} days lie between the end of the asylum procedure and the permit. From recognition until the permit is granted the stay is deemed permitted (§ 25 Abs. 1 Satz 3, Abs. 2 Satz 3), so they break nothing, whatever other permit was held then: they count for EU long-term residence (§ 9b Abs. 1 Satz 1 Nr. 5) and naturalisation, while for a refugee’s settlement permit it is not stated (PD-126). A trip of more than ${v.naturalisationAbsenceMonths.value} months in between still breaks the count, though not for EU long-term residence or a refugee’s settlement permit if another permit you held then did not lapse.`,
         ),
       ]
     : [];
@@ -1109,6 +1095,30 @@ export function evaluateGermanyTimeline(
       days.mark(doubt, [start, addDays(e.limit!, 1)].sort()[1], until);
     } else days.mark(doubt, addDays(from, 1), until);
   }
+  /**
+   * More than six months abroad end the wait for the permit, unless another
+   * title was held from leaving to coming back (§ 9b Abs. 1 Satz 3).
+   */
+  const endsWait = (t: DeTrip, lapsed = true) => {
+    const from = days.index(t.departed);
+    return (
+      interrupts(t) &&
+      kinds
+        .slice(from, days.index(t.returned) + 1)
+        .some((k, i) => !k || k === 'asylum' || (lapsed && doubt[from + i]))
+    );
+  };
+  const endedWait = waiting.filter((t) => endsWait(t));
+  /** Where the stretch the permit is in does not go back to the procedure. */
+  const claimText = (run: number[], [long] = endedWait) => {
+    const since = last ? run[days.index(last.grant.from)] : -1;
+    if (!last || !long || since <= days.index(last.claim.from)) return '';
+    const months = v.naturalisationAbsenceMonths.value;
+    return L(
+      `${last.claim.from} 开始的庇护程序没有接上 ${last.grant.from} 签发的许可：中间有 ${long.departed} 至 ${long.returned} 的离境，超过 ${months} 个月。所以从 ${days.date(since)} 重新起算（PD-126）。请核对庇护程序的结束日期和中间的记录。`,
+      `The asylum procedure that began on ${last.claim.from} is not joined to the permit granted on ${last.grant.from}: you were abroad in between for more than ${months} months (${long.departed} to ${long.returned}). So the count starts again on ${days.date(since)} (PD-126). Check the end date of the asylum procedure and what you entered in between.`,
+    );
+  };
   /** Still away on the simulation date, with or without a planned return. */
   const notBack = (trip: DeTrip) => ongoing(trip) || trip.returned > sim;
   const tripText = ({ trip }: { trip: DeTrip }) =>
@@ -1463,22 +1473,24 @@ export function evaluateGermanyTimeline(
     const restarts = new Set(
       req.trips.flatMap((t, n) => (breaks(n) ? [days.index(t.returned)] : [])),
     );
+    const ending = req.trips.map((t) => endsWait(t, lapsed));
+    let over = false;
     for (let i = 0; i < days.count; i++) {
-      const k = kinds[i];
       const n = tripOn[i];
-      if (waited !== undefined && phase[i]) {
-        const claimed = phase[i] === 'claim';
-        const wait = phase[i] === 'wait' || (strict && !claimed);
-        if (n < 0 || !(breaks(n) || (wait && interrupts(req.trips[n])))) {
-          const on = run[i - 1] ?? -1;
-          const starts =
-            (restarts.has(i) && !(wait && backFromLong.has(i))) ||
-            (on < 0 && !phase[i - 1]);
-          run[i] = starts ? i : on;
+      const on = waited === undefined ? undefined : phase[i];
+      const wait = on === 'wait' || (strict && on === 'open');
+      // Once the wait has ended, only another title counts, and only as such.
+      over = !!on && (over || (wait && n >= 0 && ending[n]));
+      const k = over && kinds[i] === 'asylum' ? undefined : kinds[i];
+      if (on && !over) {
+        if (n < 0 || !breaks(n)) {
+          const before = run[i - 1] ?? -1;
+          const starts = restarts.has(i) || (before < 0 && !phase[i - 1]);
+          run[i] = starts ? i : before;
         }
         const counts =
           run[i] >= 0 && (n < 0 || abroad(n, i)) && !(k && pause(k));
-        sums.push(sums[i] + (counts ? (claimed ? 2 : waited) : 0));
+        sums.push(sums[i] + (counts ? (on === 'claim' ? 2 : waited!) : 0));
         continue;
       }
       const w = k ? weight(k) : 0;
@@ -1726,8 +1738,8 @@ export function evaluateGermanyTimeline(
     // permit count too is not stated; they break nothing (PD-126).
     const grants = days.sums(
       (i) =>
-        phase[i] === 'wait' ||
-        (phase[i] === 'open' && (tripOn[i] < 0 || settleAbroad(tripOn[i], i))),
+        (phase[i] === 'wait' || phase[i] === 'open') &&
+        (tripOn[i] < 0 || settleAbroad(tripOn[i], i)),
     );
     const timeWith = (c: Count, every: Count, lapsed: boolean) => {
       const credits = new Map<number, ReturnType<typeof creditsOf>[number]>();
@@ -2443,7 +2455,7 @@ export function evaluateGermanyTimeline(
         sim >= foundFrom &&
         foundState[n] === 'sure' &&
         // Then the count starts again on the grant (`claimText`).
-        !(interrupts(t) && waiting.includes(t)),
+        !endedWait.includes(t),
     );
     const pastTrips = sureTrips.filter(
       (t) => t.departed < sim || t.returned === sim,
@@ -2955,7 +2967,12 @@ export function evaluateGermanyTimeline(
                 : []),
             ],
           },
-          [unapprovedText, awaitedText, claimText(sureRuns.run), creditText]
+          [
+            unapprovedText,
+            awaitedText,
+            claimText(sureRuns.run, waiting.filter(interrupts)),
+            creditText,
+          ]
             .filter(Boolean)
             .join(L('', ' ')),
         ),
