@@ -23,7 +23,7 @@ import {
 } from './australia-draft';
 import { australiaDraftPathways } from './australia-fields';
 import { validDate } from './dates';
-import { renewedRow, renewRow, type CountryWhatIf } from './whatif';
+import { renewedRow, type CountryWhatIf } from './whatif';
 
 type HealthStatus = NonNullable<
   NonNullable<AuFullRequest['publicInterest']>['health']
@@ -227,8 +227,14 @@ export const australiaWhatIf: CountryWhatIf<AustraliaDraft, AustraliaWhatIf> = {
       next.visitorEvidenceFrom =
         draft.visitorEvidenceFrom ?? draft.simulationDate;
     }
-    if (renewedRow(next.visas, renewed)) {
-      next.visas = renewRow(next.visas, renewed);
+    const renewedVisa = renewedRow(next.visas, renewed);
+    if (renewedVisa) {
+      const until = renewed.find(({ to }) => to === renewedVisa.to)?.until;
+      next.visas = next.visas!.map((visa) =>
+        visa === renewedVisa
+          ? { ...visa, to: until, originalExpiry: visa.to }
+          : visa,
+      );
       // The Hong Kong streams build on the very visa entered (SRC-062 Sch 1
       // items 1137(4L)(e), 1139(3)(ca)): as in projected dates, one renewed
       // after it does not count for them.

@@ -59,6 +59,8 @@ export interface AuVisa {
    * none after it; absent = still in effect.
    */
   to?: IsoDate;
+  /** Last day of the original visa when a comparison assumes renewal. */
+  originalExpiry?: IsoDate;
   /** Date this visitor visa application was made, rather than when it was granted. */
   visitorApplicationDate?: IsoDate;
   /** Condition 8503 only: general under reg 2.05(4) or (4AB), skilled under (4AA). */
@@ -578,7 +580,9 @@ export function evaluateAustraliaTimeline(
       // The stream builds on this very visa, so one renewed after it does not
       // count (Sch 1 items 1137(4L)(e), 1139(3)(ca)).
       const to = current.expiry ?? current.to;
-      const end = to && to < cap ? to : cap;
+      let end = to && to < cap ? to : cap;
+      if (current.originalExpiry && current.originalExpiry < end)
+        end = current.originalExpiry;
       const holding = (d: IsoDate) => d >= heldDue && end >= d;
       // Usually resident in Australia throughout the years before applying.
       const resident = (d: IsoDate) =>
@@ -645,10 +649,16 @@ export function evaluateAustraliaTimeline(
                 ),
         checks: [
           {
-            text: L(
-              `持当前 ${current.subclass} 签证满 ${n} 年（${heldDue}），递交时仍持有`,
-              `Held your current subclass ${current.subclass} visa for ${n} years (on ${heldDue}) and still hold it when applying`,
-            ),
+            text:
+              current.originalExpiry && sim > current.originalExpiry
+                ? L(
+                    `原签证已于 ${current.originalExpiry} 到期，香港类别要求递交时仍持有用来计算持签年限的同一份签证。`,
+                    `The original visa expired on ${current.originalExpiry}, and the Hong Kong stream requires you to still hold the same visa when you apply.`,
+                  )
+                : L(
+                    `持当前 ${current.subclass} 签证满 ${n} 年（${heldDue}），递交时仍持有`,
+                    `Held your current subclass ${current.subclass} visa for ${n} years (on ${heldDue}) and still hold it when applying`,
+                  ),
             met: holding(sim),
             sources: s.years.sources.filter((x) => x.locator.startsWith('Sch')),
           },

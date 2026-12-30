@@ -40,6 +40,29 @@ const ANY_PASS: MyPassKind[] = [
   'unhcr',
   'imm13',
 ];
+const replacementPassNames: Record<MyPassKind, [string, string] | undefined> = {
+  'ltsvp-spouse': [
+    '长期社交访问准证（公民配偶）',
+    'a long-term social visit pass as a citizen’s spouse',
+  ],
+  'ltsvp-other': [
+    '其他长期社交访问准证',
+    'another long-term social visit pass',
+  ],
+  employment: undefined,
+  student: ['学生准证', 'a Student Pass'],
+  'professional-visit': ['专业访问准证', 'a Professional Visit Pass'],
+  residence: ['Residence Pass', 'a Residence Pass'],
+  dependant: ['受养人准证', 'a Dependant Pass'],
+  mm2h: ['MM2H 准证', 'an MM2H pass'],
+  pvip: ['PVIP 准证', 'a PVIP pass'],
+  plks: [
+    '临时就业访问准证（PLKS）',
+    'a Temporary Employment Visit Pass (PLKS)',
+  ],
+  unhcr: undefined,
+  imm13: ['IMM13 准证', 'an IMM13 pass'],
+};
 
 /** The marriage and pass years as the permanent residence route works them out. */
 function prTiming(ctx: MyContext, tie: string | undefined) {
@@ -548,14 +571,15 @@ export function assessMm2h(ctx: MyContext): MyPathway {
  * RP-T needs `workYears` on an unbroken run of Employment Passes and, on the
  * same day, more than `epValidityMonths` left on one of them (SRC-525). The
  * date is the first day from the application date that both hold, or, when
- * they hold now, the day they began to; past the last pass entered a renewal
- * from the next day is assumed. Either can only begin on the application
+ * they hold now, the day they began to. Assume renewal only if an EP is
+ * the last pass entered. Either condition can only begin on the application
  * date, the start of a pass, or `workYears` into a run.
  */
 function rptEarliest(
   ctx: MyContext,
   years: { earliest: IsoDate | null | undefined; renewed: boolean },
   validLeft: (d: IsoDate) => boolean,
+  epReplaced: boolean,
 ) {
   const { req, date } = ctx;
   const w = v.rpt.value.workYears;
@@ -574,6 +598,7 @@ function rptEarliest(
   ].sort();
   const first = turns.find((d) => d >= from && d >= date && both(d));
   if (first === undefined) {
+    if (epReplaced) return { earliest: null, renewed: false };
     const last = runs[runs.length - 1];
     return {
       earliest: latest(addYears(last.start, w), last.end),
@@ -596,6 +621,15 @@ export function assessRpt(ctx: MyContext): MyPathway {
   const p = v.rpt.value;
   const src = v.rpt.sources;
   const run = heldRun(req.passes, ['employment'], date);
+  const lastPass = (req.passes ?? [])
+    .filter(({ kind }) => kind !== 'unhcr')
+    .sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to))
+    .at(-1);
+  const replacement =
+    lastPass &&
+    req.passes?.some((e) => e.kind === 'employment' && e.from < lastPass.from)
+      ? replacementPassNames[lastPass.kind]
+      : undefined;
   const validLeft = (d: IsoDate) =>
     (req.passes ?? []).some(
       (e) =>
@@ -614,6 +648,7 @@ export function assessRpt(ctx: MyContext): MyPathway {
           : null;
     }),
     validLeft,
+    replacement !== undefined,
   );
   // The page says "worked in Malaysia" without naming a pass, and work on
   // other passes is not asked (PD-431).
@@ -656,10 +691,16 @@ export function assessRpt(ctx: MyContext): MyPathway {
       L('就业准证剩余效期', 'Employment Pass validity left'),
       req.passes === undefined ? undefined : validLeft(date),
       src,
-      L(
-        `递交时就业准证须还有超过 ${p.epValidityMonths} 个月效期。`,
-        `The Employment Pass must have more than ${p.epValidityMonths} months left when applying.`,
-      ),
+      (replacement && !validLeft(date) && plan.earliest === null
+        ? L(
+            `按所填记录，你后来换成了${replacement[0]}，须重新取得就业准证才能申请。`,
+            `Your record shows that you switched to ${replacement[1]} and need a new Employment Pass before you can apply. `,
+          )
+        : '') +
+        L(
+          `递交时就业准证须还有超过 ${p.epValidityMonths} 个月效期。`,
+          `The Employment Pass must have more than ${p.epValidityMonths} months left when applying.`,
+        ),
     ),
     check(
       'my.pass.tax',

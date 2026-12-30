@@ -38,7 +38,7 @@ export const auGameZh = {
   'au.game.caseByCase':
     '只剩要由内政部核对的事项（{items}）：评估会显示待确认，但付得起申请费（{fee}）时，政府服务中心开门的工作日就能递交。',
   'au.game.pendingMedical': '体检结果',
-  'au.game.pendingResidence': '连续通常居住，PD-108',
+  'au.game.pendingResidence': '连续通常居住',
   'au.game.collectionMemory.pond': '那天{weather}，你在码头钓到了它。',
   'au.game.fishJunk': '海湾的小意外，也一起带上岸吧。',
   'au.game.openTimeline': '在澳大利亚模拟器里打开这条时间线',
@@ -87,7 +87,7 @@ export const auGameEn: Record<keyof typeof auGameZh, string> = {
   'au.game.caseByCase':
     'Only items for Home Affairs to decide are left ({items}): the assessment shows them as unknown, but you can lodge at the service centre on a workday once you can pay the charge ({fee}).',
   'au.game.pendingMedical': 'the medical result',
-  'au.game.pendingResidence': 'continuous usual residence, PD-108',
+  'au.game.pendingResidence': 'continuous usual residence',
   'au.game.collectionMemory.pond':
     'You caught it off the jetty on a {weather} day.',
   'au.game.fishJunk': 'A little surprise from the bay, brought safely ashore.',

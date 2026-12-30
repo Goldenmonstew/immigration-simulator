@@ -653,6 +653,24 @@ test('settling uses the Greek assessment and the policy card fees', () => {
   );
 });
 
+test('a later policy review still uses the last published minimum wage', () => {
+  const state = gr.newGame('bluecard', 5, 'en');
+  state.date = '2028-06-01';
+  const wage = () =>
+    gr
+      .pathwayOf(gr.grRules.evaluate({ ...state, locale: 'en' }), 'pr')!
+      .checks.find(({ id }) => id === 'LT-02');
+  const originalAsOf = greeceFull2026_11.asOf;
+  const originalCheck = wage();
+  expect(originalCheck?.status).toBe('MET');
+  try {
+    greeceFull2026_11.asOf = addMonths(values.minimumWageThrough.value, 1);
+    expect(wage()).toEqual(originalCheck);
+  } finally {
+    greeceFull2026_11.asOf = originalAsOf;
+  }
+});
+
 test('a naturalisation filing ends with the naturalisation story', () => {
   const state = settle(gr.newGame('bluecard', 5, 'en'));
   state.date = '2031-12-01';

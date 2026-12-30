@@ -175,13 +175,15 @@ export const grRules: EvaluationAdapter<
   GrOutcome,
   GrFestival
 > = {
-  // Later years are played under the rules published so far: the minimum wage
-  // after its last published rate is not known (PD-694).
-  evaluate: ({ date, timeline, locale }) =>
-    evaluateGreeceFull(
+  // Keep using the published minimum wage in later game years (PD-694).
+  evaluate: ({ date, timeline, locale }) => {
+    const { asOf, values } = greeceFull2026_11;
+    const wageThrough = values.minimumWageThrough.value;
+    return evaluateGreeceFull(
       { ...timelineOn(timeline, date), simulationDate: date, locale },
-      greeceFull2026_11.asOf,
-    ),
+      asOf < wageThrough ? asOf : wageThrough,
+    );
+  },
   progress,
   route: (state) => state.timeline.pathways[0],
   visaMonthsLeft,

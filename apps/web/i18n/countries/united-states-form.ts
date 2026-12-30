@@ -1540,6 +1540,10 @@ const messages = {
     `按所填日期，I-751 的 ${filingDays} 天递交期已经过了。这段时间里，你、一起递交的配偶或继父母奉美军或联邦政府命令驻外的，选“是”。递交期在驻外期间暂停计算，驻外期间也可以递交。`,
     `By the dates entered, the ${filingDays}-day filing period for Form I-751 has passed. Choose Yes if you, the spouse filing with you or a stepparent was abroad on U.S. military or federal government orders during that time. The period is suspended during the posting, and the petition can also be filed then.`,
   ],
+  'us.hint.overseasLastPosting': [
+    '如果有多段奉令驻外的经历，请填写最后一段的起止日期。较早的派驻也可能使 I-751 递交期暂停，请另行保留派驻命令和行程证明。',
+    'If you had more than one posting on official orders, enter the start and end dates of your last posting. Earlier postings may also suspend the Form I-751 filing period, so keep the orders and travel records for those postings separately.',
+  ],
   'us.hint.officialOrders': [
     `选“是”的两种情形：本人是美国政府雇员或军人，奉令驻外；或者配偶、父母奉令驻外期间你住在境外，并先于他们返美、与他们同行，或在他们返美后 ${followingMonths} 个月内返美。这时绿卡过期或离境满 ${greenCardYears} 年也能用。`,
     `Choose Yes if you are a U.S. government employee or service member who was abroad on official orders. Also choose Yes if you lived abroad while your spouse or parent was posted on such orders, and you return before them, with them or within ${followingMonths} months after them. The green card then works even if it has expired or you were away for ${greenCardYears} year or more.`,
