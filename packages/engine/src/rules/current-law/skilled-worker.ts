@@ -48,6 +48,7 @@ import {
   principalOpen,
   principalSettlesHow,
   principalToConfirm,
+  restsOn,
   takenAsSettled,
   takenAsSettledText,
 } from './dependants';
@@ -3146,7 +3147,7 @@ const pendingJoint = (
   const titles = pending.map((r) => `「${r.title}」`).join('');
   const titlesEn = pending.map((r) => `“${r.title}”`).join(', ');
   return {
-    status: 'UNKNOWN',
+    ...restsOn(pending),
     explanation: L(
       `可在 ${date} 与主申请人一同申请，前提是主申请人当日的${titles}得到满足或确认（SW 39.1(a)）。`,
       `They could apply together with the principal applicant on ${date} if the principal applicant’s ${titlesEn} can be met or confirmed for that day (SW 39.1(a)).`,
@@ -3593,7 +3594,7 @@ export const clSwPartner5Y = defineRule(
       const open = settled.open ?? [];
       return settled.met
         ? {
-            status: open.length ? 'UNKNOWN' : 'PASS',
+            ...restsOn(open),
             explanation: L(
               `${settled.explanation}；伴侣本人的 dependent partner 合格期为 ${years} 年，可从 ${residence!.applicationDate} 起申请（SW 42.1）${ifPrincipalMeets(L, open)}。`,
               `${settled.explanation}; the dependant partner can apply from ${residence!.applicationDate} based on their own ${years}-year qualifying period (SW 42.1)${ifPrincipalMeets(L, open)}.`,
@@ -3618,11 +3619,11 @@ export const clSwPartner5Y = defineRule(
       const { text, assumption } = settlesFirstTexts(ctx, residence, date);
       assumptions.push(assumption);
       return {
+        ...restsOn(open),
         // Today the principal has not settled yet.
-        status:
-          open.length || residence.principalWider || isToday(ctx, date)
-            ? 'UNKNOWN'
-            : 'PASS',
+        ...((residence.principalWider || isToday(ctx, date)) && {
+          status: 'UNKNOWN',
+        }),
         explanation: `${text}${ifPrincipalMeets(L, open)}${L('。', '.')}`,
         ...(residence.principalWider && { pendingDetails: ['PD-662'] }),
         assumptions,
@@ -3822,7 +3823,7 @@ export const clSwChild = defineRule(
       const open = settled.open ?? [];
       return settled.met
         ? {
-            status: open.length ? 'UNKNOWN' : 'PASS',
+            ...restsOn(open),
             explanation: L(
               `${age}；${settled.explanation}，子女可申请定居${ifPrincipalMeets(L, open)}。`,
               `${age}; ${settled.explanation}, so the child can apply for settlement${ifPrincipalMeets(L, open)}.`,
@@ -3843,11 +3844,11 @@ export const clSwChild = defineRule(
       const { open } = filing.application;
       const { text, assumption } = settlesFirstTexts(ctx, filing, date);
       return {
+        ...restsOn(open),
         // Today the principal has not settled yet.
-        status:
-          open.length || filing.principalWider || isToday(ctx, date)
-            ? 'UNKNOWN'
-            : 'PASS',
+        ...((filing.principalWider || isToday(ctx, date)) && {
+          status: 'UNKNOWN',
+        }),
         explanation: L(
           `${age}；${text}${ifPrincipalMeets(L, open)}；子女本人没有居留年限要求。`,
           `${age}. ${text}${ifPrincipalMeets(L, open)}. The child has no residence requirement of their own.`,

@@ -53,6 +53,10 @@ interface Rule {
 - 规则 ID 用大写短横线，前缀标规则集：`ES-…`（Earned Settlement）、`CL-…`（现行法律）。fixture 的 `mustFail / mustUnknown` 引用的就是这些 ID。
 - engine 导出 `RULES: Record<RuleSetId, Rule[]>`：每个规则集的全部规则，按执行顺序。测试与 UI 可以用它列出规则的 `meta`（标题、来源、PD）。规则代码在 `packages/engine/src/rules/`。
 - `RuleResult` 有两个可选字段（1.1 新增）：`pendingDetails`——只用于 `UNKNOWN`，列出导致未知的 `PD-xxx`；`UNKNOWN` 不带它表示用户没填够。`assumptions`——该结果依赖的假设，会汇总进 `SettlementAssessment.assumptions`（去重）。
+- 英国随行家属的五条规则（`CL-SW-PARTNER-5Y`、`CL-SW-CHILD`、`CL-GT-DEPENDANT`、`CL-FAMILY-CHILD`、`CL-HKBNO-DEPENDANT`）另有可选字段 `principalNeeds?: { id: RuleId; title: string; status: 'FAIL' | 'UNKNOWN' }[]`（任务 293）：主申请人在所给的那天还差哪几项。
+  - 内容就是说明里"前提是主申请人的「……」得到满足或确认"的那份列表（`restsOn`），`title` 随 `locale`；`FAIL` 是到那天已知不够，`UNKNOWN` 是没填或待确认。没有缺项时不给。
+  - 评估日家属人在境外、说明换成位置判断的，照样给。没有日期、说明写"主申请人目前不能……（「……」还没有满足或确认）"的，不给：那是主申请人自己的缺项，不对应某一天。
+  - `adaptUkResult` 原样带进 `checks[]`。
 
 ## 4. 来源与参数
 

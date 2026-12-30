@@ -65,6 +65,7 @@ import {
   principalOpen,
   principalOpenOn,
   principalToConfirm,
+  restsOn,
   settlesFirst,
   takenAsSettled,
   takenAsSettledText,
@@ -799,7 +800,7 @@ function fiveYearChildPathway(
       applicationDate: from,
       application,
       result: {
-        status: open.length ? 'UNKNOWN' : 'PASS',
+        ...restsOn(open),
         explanation: L(
           `${age}；随主申请人定居：主申请人 ${from} 可获批定居，届时同时申请（298(i)(d)）${ifPrincipalMeets(L, open)}；子女本人没有合格期。`,
           `${age}; settling with the principal applicant, who can be granted settlement on ${from}, when they apply together (para 298(i)(d))${ifPrincipalMeets(L, open)}; the child has no qualifying period of their own.`,
@@ -946,7 +947,7 @@ export function familyChildPathway(
       start: addYears(simulationDate, -years),
       takenAsSettledOn: taken.day,
       result: {
-        status: taken.open.length ? 'UNKNOWN' : 'PASS',
+        ...restsOn(taken.open),
         explanation: L(
           `${age}；${takenAsSettledText(L, taken.day, shared)}，子女可申请定居${ifPrincipalMeets(L, taken.open)}；${none}。`,
           `${age}. ${takenAsSettledText(L, taken.day, shared)}, so the child can apply for settlement${ifPrincipalMeets(L, taken.open)}. ${none}.`,
@@ -1010,7 +1011,7 @@ export function familyChildPathway(
     start: addYears(applicationDate, -years),
     applicationDate,
     result: {
-      status: pending.length ? 'UNKNOWN' : 'PASS',
+      ...restsOn(pending),
       explanation: L(
         `${age}；随主申请人定居：主申请人可于 ${applicationDate} 申请，届时可一同申请（SETF 12.1(a)）${ifPrincipalMeets(L, pending)}；子女本人没有居留年限要求。`,
         `${age}; settling with the principal applicant, who can apply on ${applicationDate}, when they can apply together (SETF 12.1(a))${ifPrincipalMeets(L, pending)}; the child has no residence requirement of their own.`,

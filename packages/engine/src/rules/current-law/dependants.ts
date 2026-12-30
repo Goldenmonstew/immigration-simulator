@@ -175,6 +175,19 @@ export const ifPrincipalMeets = (L: Lang, open: RuleOutcome[]) =>
       )
     : '';
 
+/** The status of a result that says so, and the same list as a field. */
+export const restsOn = (
+  open: RuleOutcome[],
+): Pick<RuleResult, 'status' | 'principalNeeds'> =>
+  open.length
+    ? {
+        status: 'UNKNOWN',
+        principalNeeds: open.flatMap(({ id, title, status }) =>
+          status === 'PASS' ? [] : [{ id, title, status }],
+        ),
+      }
+    : { status: 'PASS' };
+
 /** Why P cannot settle yet, for a text that says so. */
 export const principalLacks = (ctx: RuleContext, L: Lang) => {
   const lacks = ctx.principal?.lacks ?? [];
@@ -274,8 +287,9 @@ export function afterPrincipal(
         `The principal applicant can apply for settlement${how} from ${settles}. ${apart}. If they settle first while holding ${name} permission and while this person holds their ${permission} permission, this person can apply once they are settled, from ${date} at the earliest (${after})`,
       );
   return {
+    ...restsOn(open),
     // Today P has not settled yet.
-    status: open.length || now ? 'UNKNOWN' : 'PASS',
+    ...(now && { status: 'UNKNOWN' }),
     explanation: L(
       `${age ? `${age}；` : ''}${text}${ifPrincipalMeets(L, open)}；${own}。`,
       `${age ? `${age}. ` : ''}${text}${ifPrincipalMeets(L, open)}. ${own}.`,
