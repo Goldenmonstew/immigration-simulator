@@ -3640,6 +3640,7 @@
 | 4624 | 旧签证说明里的"5 年"改成统称（Codex 第 2 轮）：Global Talent 有一类背书只要 3 年（SRC-021 GT 11.1(a)），选"其他"的那句改写"模拟器先不计入定居所需的合格年限，实际日期可能更早"，英文用 qualifying period | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx` |
 | 4629 | 英国旧签证与短期英语课程怎么选的说明，由每段签证各重复一次（手机上每次约 12 行）改成签证列表上方只出现一次、默认收起的一处："以前的签证（Tier 1、Tier 2、Innovator、海外企业代表）或短期英语课程怎么选"。展开后每种签证一条，"先不计入定居所需的合格年限，实际日期可能更早"保留。主申请人的问卷同样出现一次；各段签证的下拉框不再带说明 | `apps/web/app/uk/simulate/steps/episodes.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
 | 4660 | 英国随行家属的日期，只差主申请人英语（或 Life in the UK）的，也不再叫"最早可申请日期"。主申请人到那天已知不够的，标题写"X 起满足时间条件（主申请人的"定居英语要求"还要另外满足……）"，日期叫"仅按时间条件推算的日期"；主申请人没有填的，叫法不变。例如 Global Talent 主申请人 B1、子女随行，原来标"最早可申请日期 2027-05-04"，摘要却写要主申请人达到 B2。依据引擎的 `principalNeeds`，只看日期所依据的那条家属规则 | `apps/web/lib/gap-summary.ts`、`apps/web/components/gap-summary.tsx`、`apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/gap-summary.test.tsx`、`apps/web/test/uk-skilled-worker.ts`、`docs/contracts.md` |
+| 4661 | 旧签证说明写准确：Tier 1 与 Representative of an Overseas Business 选"其他"，不计入的只是技术工作者、全球人才、BN(O) 等路线的合格年限，长居照样计入（SRC-005 LR 11.1(a)）；原来写"先不计入定居所需的合格年限"，会让人以为长居也不算 | `apps/web/i18n/{zh-CN,en}.ts`、`apps/web/test/current-law-inputs.test.tsx`、`docs/contracts.md` |
 ## 2026-12-27 任务 290
 
 | # | 改动描述 | 涉及文件 |
