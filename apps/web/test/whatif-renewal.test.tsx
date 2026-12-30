@@ -3103,6 +3103,9 @@ describe('United Kingdom: a result date after the last permission', () => {
         });
         const linked = throughLink(page.draft());
         expect(uk.run(linked, 'en')).toEqual(page.compared());
+        // A refusal as a Skilled Worker has no bearing on that route.
+        expect(page.refusal()).toBeUndefined();
+        expect(linked.principal!.skilledWorkerFiveYear).toBeUndefined();
         // Neither the route nor what it takes is a Skilled Worker's.
         expect(note(linked)).toBe(
           `这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 ${first} 按“Long Residence 连续合法居留 10 年”先定居${unmet}。修改主申请人的时间线，会取消这个假设。`,
@@ -3146,6 +3149,22 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(
         linkedNote(later(person([worker('2021-08-01')], couple))),
       ).toContain(`已在 ${simulationDate} ${five}${unmet}。修改`);
+    });
+
+    test('a refusal is asked about wherever it could still tell', () => {
+      const asked = (draft: Draft, date: string) => {
+        const page = open(uk, draft);
+        page.move(date);
+        expect(page.first()?.checked).toBe(true);
+        return page.refusal()?.[1];
+      };
+      const [, child, date] = underLongResidence[1];
+      expect(asked(child, date)).toBeUndefined();
+      // Settling after five years as a Skilled Worker, or under Long Residence
+      // with something left to confirm.
+      expect(asked(later(person([worker()], couple)), '2030-01-04')).toBe('no');
+      const unknown = { ...child.principal!, english: undefined };
+      expect(asked({ ...child, principal: unknown }, date)).toBe('no');
     });
 
     test('of two that are complete, the route is the one their result rests on', () => {

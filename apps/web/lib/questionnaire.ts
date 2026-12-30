@@ -821,6 +821,28 @@ export function runPrincipalSimulation(
 }
 
 /**
+ * The principal's own result under current law on the day a comparison takes
+ * them as settled first (`takenAsSettledOn`, contracts §24).
+ */
+const principalOnSettling = (active: Draft, locale?: Locale) =>
+  runPrincipalSimulation(
+    { ...active, simulationDate: active.principal!.takenAsSettledOn! },
+    locale,
+  )?.byRuleSet[currentLaw2026_11.ruleSetId];
+
+/**
+ * Whether they meet everything that day on another route than the 5 years of a
+ * Skilled Worker, the only one an earlier refusal bars: then it has no bearing.
+ */
+export function settlesDespiteRefusal(draft: Draft): boolean {
+  const law = principalOnSettling(activeUkAnswers(draft));
+  return (
+    law?.outcome === 'LIKELY_ELIGIBLE' &&
+    !law.decidedBy?.includes('CL-SW-RESIDENCE-5Y')
+  );
+}
+
+/**
  * What to say where a comparison takes the principal as settled first
  * (`takenAsSettledOn`, contracts §24): by which residence rule, where their own
  * result on that day tells, and what it rests on. A refusal before it only bars
@@ -829,11 +851,7 @@ export function runPrincipalSimulation(
 export function principalSettledFirst(draft: Draft, locale: Locale): string {
   const active = activeUkAnswers(draft);
   const principal = active.principal!;
-  const date = principal.takenAsSettledOn!;
-  const law = runPrincipalSimulation(
-    { ...active, simulationDate: date },
-    locale,
-  )?.byRuleSet[currentLaw2026_11.ruleSetId];
+  const law = principalOnSettling(active, locale);
   const complete =
     law?.rules.filter(
       ({ id, status }) => /^CL-.*-RESIDENCE/.test(id) && status === 'PASS',
@@ -858,7 +876,7 @@ export function principalSettledFirst(draft: Draft, locale: Locale): string {
       : 'principal.takenAsSettled',
     locale,
   )
-    .replace('{date}', date)
+    .replace('{date}', principal.takenAsSettledOn!)
     .replace(
       '{by}',
       by

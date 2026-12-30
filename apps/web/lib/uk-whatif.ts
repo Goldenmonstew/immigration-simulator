@@ -18,6 +18,7 @@ import {
   draftReducer,
   neededAssumptions,
   needsPrincipal,
+  settlesDespiteRefusal,
   skilledWorkerFiveYearQuestions,
   taxYearsBefore,
   validDate,
@@ -84,6 +85,7 @@ export interface WhatIf {
  * Whose refusal the comparison turns on, if it does: whom the questionnaire
  * asks about on that date. With one chosen here the principal may not settle
  * first any more, and not be asked on it: the question stays, to take it back.
+ * It is not asked where they settle first by a route it has no bearing on.
  */
 export function refusalAskedOf(
   draft: Draft,
@@ -92,6 +94,12 @@ export function refusalAskedOf(
   const person = needsPrincipal(draft) ? 'principal' : 'timeline';
   const timeline = draft[person];
   if (!timeline) return undefined;
+  if (
+    person === 'principal' &&
+    timeline.takenAsSettledOn &&
+    settlesDespiteRefusal(draft)
+  )
+    return undefined;
   return skilledWorkerFiveYearQuestions(
     timeline,
     draft.simulationDate,
