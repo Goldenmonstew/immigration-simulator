@@ -22,9 +22,10 @@ import type { PtFullContext, Verdict } from './portugal-full-common';
 import { basicPortugueseLevel } from './portugal-full-nationality';
 import {
   ptCardEnd,
-  ptFiledInTime,
+  ptFiledEarly,
   ptIsTitle,
   ptOnTemporaryProtection,
+  ptRenewalFiling,
   ptRenewalPeriod,
 } from './portugal';
 import type { PtPathway, PtPermit, PtRequest, PtTrip } from './portugal';
@@ -1441,42 +1442,55 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const r = req.residence;
   // The title for temporary protection is extended for all at once.
   const displaced = ptOnTemporaryProtection(req);
-  const card = req.permits
-    .filter(
-      (card) =>
-        !displaced &&
-        (card.kind === 'temporary' || card.kind === 'study') &&
-        card.from <= (e?.filedOn ?? at),
-    )
-    .sort((a, b) => b.from.localeCompare(a.from))[0];
+  const heldOn = (day: IsoDate) =>
+    req.permits
+      .filter(
+        (card) =>
+          !displaced &&
+          (card.kind === 'temporary' || card.kind === 'study') &&
+          card.from <= day,
+      )
+      .sort((a, b) => b.from.localeCompare(a.from))[0];
+  // The card held when it was filed. A date from before the first card on the
+  // record is for the renewal of one that is not.
+  const filedOn = e?.filedOn && heldOn(e.filedOn) ? e.filedOn : undefined;
+  const card = heldOn(filedOn ?? at);
   const end = card && ptCardEnd(card, at);
-  const { opens, deadline } = end
-    ? ptRenewalPeriod(card, end)
-    : { opens: undefined, deadline: undefined };
+  const period = end ? ptRenewalPeriod(card, end) : undefined;
+  const { opens, deadline } = period ?? {};
   // Without the filing date, a receipt or payment proof can show it was in time.
-  const filedInTime =
-    opens && deadline ? ptFiledInTime(e, opens, deadline, at) : undefined;
-  const date = e?.filedOn ?? filedInTime ?? at;
+  const filing =
+    card &&
+    period &&
+    ptRenewalFiling(e, card, period, filedOn && filedOn > at ? filedOn : at);
+  const early =
+    end && filing?.when === 'early'
+      ? ptFiledEarly(L, filing.day, end)
+      : undefined;
+  const date = filing?.when === 'in time' ? filing.day : (filedOn ?? at);
   const inWindow =
     opens && deadline ? date >= opens && date <= deadline : undefined;
-  const late = deadline && date > deadline;
+  const late = !early && deadline && date > deadline;
   // Only what has been filed can be turned down. A late renewal still to be
   // filed is for AIMA to decide, as with a golden visa (PD-149).
-  const filed = !!(e?.filedOn || (card && ptFiledInTime(e, card.from, at, at)));
   const answer = e?.lateSubmissionAccepted;
-  const lateAccepted = answer || filed ? answer : undefined;
+  const lateAccepted = answer || filing ? answer : undefined;
   const permitUsable = all(
     permitKept(req),
     e?.servingSentence ? compare(e.expulsionOrdered, (value) => !value) : true,
   );
-  const valid = all(permitUsable, late ? lateAccepted : inWindow);
+  // Whether AIMA takes one filed before the window is open too (PD-149).
+  const valid = all(
+    permitUsable,
+    early ? undefined : late ? lateAccepted : inWindow,
+  );
   const state = !card
     ? 'NOT_MET'
     : valid === true
       ? 'MET'
       : valid === undefined
         ? 'UNKNOWN'
-        : opens && date < opens && !e?.filedOn && permitUsable !== false
+        : opens && date < opens && !filedOn && permitUsable !== false
           ? permitUsable === true
             ? 'FUTURE'
             : 'UNKNOWN'
@@ -1625,7 +1639,7 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   const overdue = late && held;
   const announced = p.endedPermitRenewalAnnounced;
   const where =
-    !held || !end || filed
+    !held || !end || filing
       ? ''
       : end > expired.expiredUntil
         ? L(
@@ -1650,16 +1664,16 @@ export function ordinaryRenewal(ctx: PtFullContext) {
   // In one sentence with the window: the summary of a result shows no more.
   const outcome = !overdue
     ? ''
-    : (e?.filedOn
+    : (filedOn
         ? L(
-            `，所填的递交日期 ${e.filedOn} 晚于这一期限`,
-            `; the filing date you entered, ${e.filedOn}, is later`,
+            `，所填的递交日期 ${filedOn} 晚于这一期限`,
+            `; the filing date you entered, ${filedOn}, is later`,
           )
         : opens! > deadline
           ? ''
           : L('，这一期限已过', ', which has passed')) +
       (lateAccepted === undefined
-        ? (filed
+        ? (filing
             ? ''
             : L(
                 '；按所填答案还没有递交',
@@ -1695,8 +1709,8 @@ export function ordinaryRenewal(ctx: PtFullContext) {
             ? [
                 answer === false
                   ? L(
-                      '没有填递交日期，按还没有递交算。',
-                      'No filing date is entered, so it is taken as not filed yet.',
+                      '没有填这张卡续期的递交日期，按还没有递交算。',
+                      'No filing date is entered for this card, so it is taken as not filed yet.',
                     )
                   : '',
                 whereToFile,
@@ -1742,22 +1756,24 @@ export function ordinaryRenewal(ctx: PtFullContext) {
           )
         : card && barred
           ? barred.note
-          : opens && deadline
-            ? sentences(
-                (opens > deadline
-                  ? L(
-                      `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交`,
-                      `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time`,
-                    )
-                  : L(
-                      `按卡面日期的常规窗口为 ${opens} 至 ${deadline}`,
-                      `The ordinary window for this card is ${opens} to ${deadline}`,
-                    )) +
-                  outcome +
-                  L('。', '.'),
-                filingNote,
-              )
-            : undefined,
+          : early
+            ? sentences(...early)
+            : opens && deadline
+              ? sentences(
+                  (opens > deadline
+                    ? L(
+                        `按卡面日期，续期最晚 ${deadline} 递交，而这张许可 ${card.from} 才生效，没有一天可以按时递交`,
+                        `By the date on this card, the renewal is due by ${deadline}, but the permit only begins on ${card.from}, which leaves no day to file in time`,
+                      )
+                    : L(
+                        `按卡面日期的常规窗口为 ${opens} 至 ${deadline}`,
+                        `The ordinary window for this card is ${opens} to ${deadline}`,
+                      )) +
+                    outcome +
+                    L('。', '.'),
+                  filingNote,
+                )
+              : undefined,
   );
   return pathway(
     'PT-TEMPORARY-RENEWAL',
@@ -1818,7 +1834,11 @@ export function ordinaryRenewal(ctx: PtFullContext) {
       timeChecks: [window],
       notes,
       renewalWindow:
-        opens && deadline && at <= deadline && opens <= deadline && !filedInTime
+        opens &&
+        deadline &&
+        at <= deadline &&
+        opens <= deadline &&
+        (filing?.when !== 'in time' || filing.day > at)
           ? { from: opens, to: deadline }
           : undefined,
     },

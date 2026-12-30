@@ -1506,10 +1506,9 @@ describe('the date on the last card (task 273)', () => {
         }
         // After the card has ended too, while AIMA decides.
         expect(renewal('2026-11-20', '2027-01-20').checks[0].met).toBe(true);
-        // Too early or still to come: the simulation date decides. Too late is
-        // open too, the law only fining it.
-        // Only what is still to come, or was filed for this card itself before
-        // it began, leaves its renewal still to be filed.
+        // Too early is open, the regulation not saying what becomes of it, and
+        // too late, the law only fining it. What is still to come, or was filed
+        // for this card itself before it began, leaves its renewal to be filed.
         const decides = '能不能续以 AIMA 的决定为准。';
         for (const [day, told, toFile] of [
           [
@@ -1517,7 +1516,11 @@ describe('the date on the last card (task 273)', () => {
             `，这一期限已过；按所填答案还没有递交，${decides}`,
             true,
           ],
-          ['2026-10-10', `，这一期限已过，${decides}`, false],
+          [
+            '2026-10-10',
+            `条例写的续期窗口是到期前 90 天至 30 天，按卡面到期日 2027-01-09 为 2026-10-11 至 2026-12-10；所填日期 2026-10-10 早了 1 天，${decides}条例只写“可以”在这段时间申请（DR 84/2007 art. 63 n.º 16），没有写提早递交的怎么处理；法律只规定最晚在到期前 30 天申请（art. 78 n.º 1）。`,
+            false,
+          ],
           [
             '2026-12-11',
             `，所填的递交日期 2026-12-11 晚于这一期限，${decides}`,
@@ -1537,6 +1540,52 @@ describe('the date on the last card (task 273)', () => {
           });
           expect(path.summary.includes('续期平台'), day).toBe(toFile);
         }
+        // Early is open before the period and in it too, while it can still be
+        // filed in time.
+        for (const simulationDate of ['2026-10-10', '2026-12-10']) {
+          const path = renewal('2026-10-10', simulationDate);
+          expect(path, simulationDate).toMatchObject({
+            status: 'UNKNOWN',
+            renewalWindow: { from: '2026-10-11', to: '2026-12-10' },
+            summary: expect.stringContaining(
+              '；所填日期 2026-10-10 早了 1 天，',
+            ),
+          });
+          expect(path.checks[0].met).toBeUndefined();
+        }
+        // A paper from after the period tells of this renewal, not one from
+        // long before it; the filing date itself goes first.
+        const both = (dates: object) =>
+          pathway(
+            { simulationDate: '2026-12-24', permits, renewal: dates },
+            'PT-GOLDEN-VISA',
+          ).summary;
+        expect(
+          both({
+            receiptIssuedOn: '2025-03-01',
+            paymentProofIssuedOn: '2026-12-20',
+          }),
+        ).toContain('所填的递交日期 2026-12-20 晚于这一期限');
+        expect(
+          both({
+            filedOn: '2026-10-01',
+            receiptIssuedOn: '2025-03-01',
+            paymentProofIssuedOn: '2026-12-20',
+          }),
+        ).toContain('；所填日期 2026-10-01 早了 10 天，');
+        // The projections say so once the period is over.
+        expect(
+          pathway(
+            {
+              simulationDate: '2026-12-24',
+              permits,
+              renewal: { [date]: '2026-10-10' },
+            },
+            'PT-PERMANENT',
+          ).assumptions.at(-1),
+        ).toContain(
+          '黄金签证的续期递交得早于可以申请的时间，这个日期以 AIMA 给续期为前提。',
+        );
         expect(
           pathway(
             {
@@ -1871,6 +1920,13 @@ describe('golden visa (ARI) renewal and minimum stays', () => {
     );
     expect(early.sources).toEqual(expect.arrayContaining([fine, decree]));
     expect(early.sources).not.toContain(portal[0]);
+    // Filed before its period: no fine for that, and the decree still told.
+    const ahead = renewal('2025-06-30', '2025-03-31');
+    expect(ahead.note).toMatch(
+      /^条例写的续期窗口是到期前 90 天至 30 天，按卡面到期日 2025-06-30 为 2025-04-01 至 2025-05-31；所填日期 2025-03-31 早了 1 天，能不能续以 AIMA 的决定为准。条例只写“可以”.*法律只规定最晚在到期前 30 天申请（art\. 78 n\.º 1）。这张卡的效力由法令延长到 2025-10-15，/,
+    );
+    expect(ahead.sources).toContain(decree);
+    expect(ahead.sources).not.toContain(fine);
     // From the first and last day of the decree to the day beyond each.
     for (const [to, onPortal, byDecree] of [
       ['2020-02-21', false, false],

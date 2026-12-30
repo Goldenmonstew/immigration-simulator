@@ -38,6 +38,7 @@ import {
 } from './portugal-days';
 import type { Stretch } from './portugal-days';
 import { textFor } from './rule';
+import type { Lang } from './rule';
 import type { IsoDate, Locale } from './types';
 
 // Portugal pilot (phase 19, task 71): naturalisation (Lei 37/81 art. 6, 15 as
@@ -425,20 +426,56 @@ export const ptRenewalPeriod = ({ from }: PtPermit, end: IsoDate) => ({
 });
 
 /**
- * A date that shows the renewal was filed within its period, by `on`: the
- * filing itself, AIMA's receipt or its payment proof.
+ * When the renewal of a card was filed, by what the answers show by `on`: the
+ * filing itself, AIMA's receipt or its payment proof. One of them within the
+ * period is enough. Without the filing date, a paper from after it goes before
+ * one from ahead of it, which may be left from the renewal before.
  */
-export const ptFiledInTime = (
+export function ptRenewalFiling(
   renewal: PtRequest['renewal'],
-  opens: IsoDate,
-  deadline: IsoDate,
+  card: PtPermit,
+  { opens, deadline }: { opens: IsoDate; deadline: IsoDate },
   on: IsoDate,
-) =>
-  [
-    renewal?.filedOn,
-    renewal?.receiptIssuedOn,
-    renewal?.paymentProofIssuedOn,
-  ].find((d) => d && d >= opens && d <= deadline && d <= on);
+) {
+  const told = (day?: IsoDate) =>
+    day && day >= card.from && day <= on ? [day] : [];
+  const filed = told(renewal?.filedOn);
+  const papers = [
+    ...told(renewal?.receiptIssuedOn),
+    ...told(renewal?.paymentProofIssuedOn),
+  ];
+  const inTime = [...filed, ...papers].find((d) => d >= opens && d <= deadline);
+  if (inTime) return { day: inTime, when: 'in time' as const };
+  const day = filed[0] ?? papers.find((d) => d > deadline) ?? papers[0];
+  return day
+    ? { day, when: day < opens ? ('early' as const) : ('late' as const) }
+    : undefined;
+}
+
+/**
+ * What is said of a renewal filed before its period, first in one sentence: the
+ * summary of a result shows no more. The rules set no bar to it, nor is it
+ * among the grounds for rejecting outright (DR 84/2007 art. 51 n.º 10; PD-149).
+ */
+export function ptFiledEarly(L: Lang, day: IsoDate, expiry: IsoDate) {
+  const [first, last] = [
+    v.renewalWindowDays.value,
+    v.renewalDeadlineDays.value,
+  ];
+  const opens = addDays(expiry, -first);
+  const deadline = addDays(expiry, -last);
+  const ahead = toDay(opens) - toDay(day);
+  return [
+    L(
+      `条例写的续期窗口是到期前 ${first} 天至 ${last} 天，按卡面到期日 ${expiry} 为 ${opens} 至 ${deadline}；所填日期 ${day} 早了 ${ahead} 天，能不能续以 AIMA 的决定为准。`,
+      `The regulation’s renewal window is ${first} to ${last} days before the permit expires, ${opens} to ${deadline} for one that expires on ${expiry}; the date you entered, ${day}, is ${plural(ahead, 'day')} early, and whether it is renewed is for AIMA to decide.`,
+    ),
+    L(
+      `条例只写“可以”在这段时间申请（DR 84/2007 art. 63 n.º 16），没有写提早递交的怎么处理；法律只规定最晚在到期前 ${last} 天申请（art. 78 n.º 1）。`,
+      `The regulation only says that renewal may be applied for in that window (DR 84/2007 art. 63 n.º 16), not what happens to an earlier application; the law only sets the latest day, ${last} days before expiry (art. 78 n.º 1).`,
+    ),
+  ];
+}
 
 /**
  * The day the first newer residence title starts, or that for temporary
@@ -2891,22 +2928,21 @@ export function evaluatePortugal(
       });
     } else {
       const granted = cards[0].from;
-      const { opens, deadline } = ptRenewalPeriod(current, expiry);
+      const period = ptRenewalPeriod(current, expiry);
+      const { opens, deadline } = period;
       // A renewal filed in time is checked on that day, and is not past the
-      // deadline later on.
-      const inTime = ptFiledInTime(req.renewal, opens, deadline, sim);
+      // deadline later on. Whether one filed early is accepted is open.
+      const filing = ptRenewalFiling(req.renewal, current, period, sim);
+      const inTime = filing?.when === 'in time' ? filing.day : undefined;
+      const early =
+        filing?.when === 'early'
+          ? ptFiledEarly(L, filing.day, expiry)
+          : undefined;
       const brief = opens > deadline;
       // After it, the law allows a fine and does not say that the application is
       // refused (art. 201), so whether it is accepted is open (PD-149).
       const passed = !inTime && (sim > deadline || brief);
-      const filed =
-        inTime ??
-        ptFiledInTime(
-          req.renewal,
-          later(opens, addDays(deadline, 1)),
-          sim,
-          sim,
-        );
+      const filed = early ? undefined : filing?.day;
       /** The day the renewal is filed, or the first it still can be. */
       const judged = filed ?? later(opens, sim);
       // Minimum stays from the grant: the first year, then each later period
@@ -2965,15 +3001,20 @@ export function evaluatePortugal(
       })();
       const status: PilotStatus = stays.short
         ? 'NOT_MET'
-        : passed || stays.open
+        : passed || early || stays.open
           ? 'UNKNOWN'
           : opens > sim
             ? 'FUTURE'
             : 'MET';
-      const lateNote = L(
-        '黄金签证没有在期限内申请续期，这个日期以 AIMA 仍给续期为前提。',
-        ' The golden visa’s renewal was not applied for in time, so this date depends on AIMA still renewing it.',
-      );
+      const lateNote = early
+        ? L(
+            '黄金签证的续期递交得早于可以申请的时间，这个日期以 AIMA 给续期为前提。',
+            ' The golden visa’s renewal was filed before its period, so this date depends on AIMA renewing it.',
+          )
+        : L(
+            '黄金签证没有在期限内申请续期，这个日期以 AIMA 仍给续期为前提。',
+            ' The golden visa’s renewal was not applied for in time, so this date depends on AIMA still renewing it.',
+          );
       // The projections above took it as renewed if that is granted. Say so
       // when it is late, and end them with the card that is held when a period
       // is over short of its days.
@@ -3063,45 +3104,48 @@ export function evaluatePortugal(
           `${plural(p.stayed, 'day')} in Portugal from ${p.from} up to the simulation date, ${p.need - p.stayed} short of ${p.need} for the period to ${p.to}; staying on, you reach it on ${p.date}`,
         );
       const portal = v.goldenVisaPortalFrom;
-      // Filed at all, before its period too. Where to file is said until then.
-      const onFile = ptFiledInTime(req.renewal, current.from, sim, sim);
-      const onPortal = !onFile && expiry >= expiredFrom;
+      // Where to file, while it is still to be done.
+      const onPortal = !filing && expiry >= expiredFrom;
       const portalNote = onPortal
         ? L(
             `黄金签证的续期申请和缴费，AIMA 从 ${portal.value} 起只在它的续期平台（Portal de Renovações，portal-renovacoes.aima.gov.pt）办理。`,
             `From ${portal.value} AIMA takes golden visa renewals, and the fees for them, only on its renewals portal (Portal de Renovações, portal-renovacoes.aima.gov.pt).`,
           )
         : '';
+      const decreeNote =
+        passed && extended(expiry)
+          ? L(
+              `这张卡的效力由法令延长到 ${expiredPermitRenewal.value.acceptedUntil}，之后凭续期缴费凭证继续接受（DL 85-B/2025 art. 2）。`,
+              `A decree kept this card valid until ${expiredPermitRenewal.value.acceptedUntil}, and after that it is accepted with proof that the renewal has been paid for (DL 85-B/2025 art. 2).`,
+            )
+          : '';
       const windowNote = inTime
         ? L(
             `按所填日期 ${inTime}，续期已在期限内递交（${opens} 至 ${deadline}，到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
             `By the date you entered (${inTime}), the renewal was filed within its period (${opens} to ${deadline}; the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
           )
-        : passed
-          ? sentences(
-              L(
-                `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : filed ? `所填的递交日期 ${filed} 晚于这一期限` : '这一期限已过'}${onFile ? '' : '；按所填答案还没有递交'}，能不能续以 AIMA 的决定为准。`,
-                `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : filed ? `the filing date you entered, ${filed}, is later` : 'that has passed'}${onFile ? '' : '; by your answers the renewal has not been filed yet'}, and whether it is renewed is for AIMA to decide.`,
-              ),
-              L(
-                '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
-                'The law allows a fine for a late application and does not say that it is refused (art. 201).',
-              ),
-              extended(expiry)
-                ? L(
-                    `这张卡的效力由法令延长到 ${expiredPermitRenewal.value.acceptedUntil}，之后凭续期缴费凭证继续接受（DL 85-B/2025 art. 2）。`,
-                    `A decree kept this card valid until ${expiredPermitRenewal.value.acceptedUntil}, and after that it is accepted with proof that the renewal has been paid for (DL 85-B/2025 art. 2).`,
-                  )
-                : '',
-              portalNote,
-            )
-          : sentences(
-              L(
-                `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
-                `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
-              ),
-              portalNote,
-            );
+        : early
+          ? sentences(...early, decreeNote)
+          : passed
+            ? sentences(
+                L(
+                  `许可到期日是 ${expiry}，须在到期前 ${v.renewalDeadlineDays.value} 天（${deadline}）前申请续期，${brief ? `而这张许可 ${current.from} 才生效，没有一天可以按时递交` : filed ? `所填的递交日期 ${filed} 晚于这一期限` : '这一期限已过'}${filing ? '' : '；按所填答案还没有递交'}，能不能续以 AIMA 的决定为准。`,
+                  `The permit expires on ${expiry} and renewal had to be applied for by ${deadline}, ${v.renewalDeadlineDays.value} days before; ${brief ? `this permit only begins on ${current.from}, which leaves no day to apply in time` : filed ? `the filing date you entered, ${filed}, is later` : 'that has passed'}${filing ? '' : '; by your answers the renewal has not been filed yet'}, and whether it is renewed is for AIMA to decide.`,
+                ),
+                L(
+                  '逾期申请的，法律规定可以罚款，没有说不受理（art. 201）。',
+                  'The law allows a fine for a late application and does not say that it is refused (art. 201).',
+                ),
+                decreeNote,
+                portalNote,
+              )
+            : sentences(
+                L(
+                  `续期申请在 ${opens} 至 ${deadline} 之间递交（到期日 ${expiry}），续期后每次 ${v.goldenVisaRenewalYears.value} 年。`,
+                  `Apply to renew from ${opens} to ${deadline} (the permit expires on ${expiry}); each renewal lasts ${v.goldenVisaRenewalYears.value} years.`,
+                ),
+                portalNote,
+              );
       const stayNote = stays.short
         ? L(
             `最低停留不足：${shortText(stays.short)}，续期可能被拒。`,
@@ -3156,14 +3200,14 @@ export function evaluatePortugal(
                         `在续期期间内（${opens} 至 ${deadline}）`,
                         `Within the renewal period (${opens} to ${deadline})`,
                       ),
-                  met: passed ? undefined : !!inTime || sim >= opens,
+                  met: passed || early ? undefined : !!inTime || sim >= opens,
                   note: sentences(windowNote, investmentNote),
                   pending: ['PD-149'],
                   sources: [
                     ...v.renewalDeadlineDays.sources,
                     ...v.renewalWindowDays.sources,
                     ...v.goldenVisaRenewalYears.sources,
-                    ...(passed
+                    ...(passed && !early
                       ? [{ srcId: 'SRC-123', locator: 'art. 201 (p130)' }]
                       : []),
                     ...(passed && extended(expiry) ? [extension.source] : []),

@@ -3176,7 +3176,7 @@ describe('E · ordinary temporary renewal', () => {
     statuses(
       E,
       { ...request, renewal: { ...renewal, filedOn: '2026-10-23' } },
-      { E01: 'NOT_MET' },
+      { E01: 'UNKNOWN' },
     );
     statuses(
       E,
@@ -3297,7 +3297,7 @@ describe('E · ordinary temporary renewal', () => {
         {},
         {
           status: 'UNKNOWN',
-          text: `${window}这一期限已过；${unfiled}${law}没有填递交日期，按还没有递交算。${notice}`,
+          text: `${window}这一期限已过；${unfiled}${law}没有填这张卡续期的递交日期，按还没有递交算。${notice}`,
           cited: 3,
         },
       ],
@@ -3350,6 +3350,66 @@ describe('E · ordinary temporary renewal', () => {
         },
       }).status,
     ).toBe('NOT_MET');
+
+    // Filed before the window: open whatever the day, by any of the dates, and
+    // said first. The answer on a late filing has no bearing on it.
+    const early = {
+      status: 'UNKNOWN',
+      text: '条例写的续期窗口是到期前 90 天至 30 天，按卡面到期日 2027-09-19 为 2027-06-21 至 2027-08-20；所填日期 2027-06-20 早了 1 天，能不能续以 AIMA 的决定为准。条例只写“可以”在这段时间申请（DR 84/2007 art. 63 n.º 16），没有写提早递交的怎么处理；法律只规定最晚在到期前 30 天申请（art. 78 n.º 1）。',
+      cited: 0,
+    };
+    for (const simulationDate of ['2027-06-20', '2027-08-20', '2027-08-21'])
+      for (const key of [
+        'filedOn',
+        'receiptIssuedOn',
+        'paymentProofIssuedOn',
+      ] as const)
+        for (const lateSubmissionAccepted of [undefined, true, false])
+          expect(
+            renewing('2027-09-19', {
+              simulationDate,
+              renewal: {
+                residencePermitCancelled: false,
+                lateSubmissionAccepted,
+                [key]: '2027-06-20',
+              },
+            }),
+            `${simulationDate} ${key} ${lateSubmissionAccepted}`,
+          ).toEqual(early);
+    expect(
+      renewing('2027-09-19', {
+        locale: 'en',
+        renewal: { filedOn: '2026-07-20' },
+      }).text,
+    ).toBe(
+      'The regulation’s renewal window is 90 to 30 days before the permit expires, 2027-06-21 to 2027-08-20 for one that expires on 2027-09-19; the date you entered, 2026-07-20, is 336 days early, and whether it is renewed is for AIMA to decide. The regulation only says that renewal may be applied for in that window (DR 84/2007 art. 63 n.º 16), not what happens to an earlier application; the law only sets the latest day, 30 days before expiry (art. 78 n.º 1).',
+    );
+    // Taken as in time where AIMA's receipt falls within the window.
+    expect(
+      renewing('2027-09-19', {
+        renewal: {
+          filedOn: '2027-06-20',
+          receiptIssuedOn: '2027-06-21',
+          residencePermitCancelled: false,
+        },
+      }).status,
+    ).toBe('MET');
+
+    // A date from before the first card on the record is not for this one.
+    for (const [to, simulationDate, expected] of [
+      ['2027-09-19', '2027-08-20', { status: 'MET' }],
+      [
+        '2025-06-30',
+        '2027-08-20',
+        { status: 'UNKNOWN', text: expect.stringContaining(unfiled), cited: 3 },
+      ],
+    ] as const)
+      expect(
+        renewing(to, {
+          simulationDate,
+          renewal: { filedOn: '2017-12-01', residencePermitCancelled: false },
+        }),
+      ).toMatchObject(expected);
 
     // Until the last day to file in time, where to apply alone.
     for (const simulationDate of ['2026-12-30', '2027-08-20'])
