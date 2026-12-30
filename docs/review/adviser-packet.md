@@ -1,6 +1,6 @@
 # Settlement simulator — review packet for a regulated adviser
 
-Generated from the engine's golden cases. Policy checked up to 2026-12-21. 70 cases.
+Generated from the engine's golden cases. Policy checked up to 2026-12-29. 70 cases.
 
 This is an educational simulator, not advice. We would like a regulated adviser (OISC or a solicitor) to check whether its conclusions are right. For each case below please mark **Agree** or **Disagree**; when you disagree, give the outcome you expect and the paragraph of the Immigration Rules (or the CP 1707 page for the Earned Settlement column) that decides it.
 
@@ -227,7 +227,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2021-06-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-06-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -270,13 +270,14 @@ Assumptions:
 - Absences follow CR 3.1–3.2 and count only whole days abroad between departure and return. The permission start date is used to infer whether the old permission rules apply. CR 3.4 exemptions are outside the model.
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- You are projected to apply for settlement after 5 years on 2028-06-30. This assumes that none of your Skilled Worker settlement applications has been refused by then: after a refusal of one made on or after 2027-01-27, a 5-year application is no longer possible (SW 19.2(e)(i)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
 - Absences starting before 2024-04-11 are subject to the CR 3.3 limit of 184 days per trip. Only days before the cut-off and within the selected qualifying period count towards the 548-day total. Trips beginning on or after the cut-off follow CR 3.1; only whole days abroad between departure and return count.
-- The earliest application date is projected on the basis that residence continues from 2023-07-28, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-07-28, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -312,7 +313,7 @@ Assumptions:
 - How absences count under Earned Settlement has not been published. The simulator applies the current Appendix Continuous Residence CR 3.1 limit (no more than 180 days in any 12-month period) and, as a modelling assumption, counts both travel dates as absence. Home Office guidance on the current rules counts only whole days spent outside the UK (SRC-057) (PD-054).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2023-07-29, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-07-29, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -523,8 +524,8 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2033-12-18.
 Decisive rules:
 
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2024-01-15: expected to complete 10 years on 2034-01-15; the earliest projected application date for the residence requirement is 2033-12-18 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £41,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2134 (row C, Table 2: £40,000; row D, Table 2: £40,000); the current salary of £41,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. Assessed for the projected application on 2033-12-18. The salary of £41,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. Assessed for the projected application on 2033-12-18. The going rate for SOC 2134 (row C, Table 2: £40,000; row D, Table 2: £40,000); the salary of £41,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2033-12-18. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2033-12-18. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
@@ -546,7 +547,7 @@ Assumptions:
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2024-01-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2024-01-15, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -582,7 +583,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2024-01-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2024-01-15, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -608,8 +609,8 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2033-12-18.
 Decisive rules:
 
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2024-01-15: expected to complete 10 years on 2034-01-15; the earliest projected application date for the residence requirement is 2033-12-18 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £41,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2134 (row C, Table 2: £40,000; row D, Table 2: £40,000); the current salary of £41,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. Assessed for the projected application on 2033-12-18. The salary of £41,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. Assessed for the projected application on 2033-12-18. The going rate for SOC 2134 (row C, Table 2: £40,000; row D, Table 2: £40,000); the salary of £41,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2033-12-18. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2033-12-18. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
@@ -631,7 +632,7 @@ Assumptions:
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2024-01-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2024-01-15, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -667,7 +668,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2024-01-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2024-01-15, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -916,13 +917,14 @@ Assumptions:
 - The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- You are projected to apply for settlement after 5 years on 2029-08-18. This assumes that none of your Skilled Worker settlement applications has been refused by then: after a refusal of one made on or after 2027-01-27, a 5-year application is no longer possible (SW 19.2(e)(i)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The CoS date for the latest grant is blank. The list is the version in force when the CoS was issued, and the start on 2024-09-15 does not settle whether that was the Appendix Shortage Occupation List before 2024-04-04 (SRC-060 APP SOL1) or the list as HC 590 inserted it (SRC-060 APP ISL1); this tool does not hold the former. Add the CoS date, or confirm whether the job for that grant was on the list at the time.
 - It is unconfirmed whether the first grant in the continuous Skilled Worker period was made under the earlier rules (SW 4.2(b)(ii)).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2019-09-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2019-09-15, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -958,7 +960,7 @@ Assumptions:
 - The earlier time on Graduate does not count towards settlement; this tool assumes that time on a non-counting route also breaks continuous residence, rather than only being deducted from the qualifying period (PD-053).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2024-09-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2024-09-15, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -996,6 +998,7 @@ Assumptions:
 - The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- You are projected to apply for settlement after 5 years on 2028-09-15. This assumes that none of your Skilled Worker settlement applications has been refused by then: after a refusal of one made on or after 2027-01-27, a 5-year application is no longer possible (SW 19.2(e)(i)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - The first grant in the continuous Skilled Worker period was made under the earlier rules and the application is within the transition deadline (SW 4.2(b)(ii)).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
@@ -1037,7 +1040,7 @@ Assumptions:
 - The earlier time on Graduate does not count towards settlement; this tool assumes that time on a non-counting route also breaks continuous residence, rather than only being deducted from the qualifying period (PD-053).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2023-09-15, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-09-15, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -1124,7 +1127,7 @@ Assumptions:
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
 - This date assumes you make a valid settlement application before your permission expires, stay in the UK, and the application is still pending and has not been withdrawn on 2026-12-01, so Immigration Act 1971 section 3C extends your permission to that reference date.
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2021-12-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-12-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -1331,7 +1334,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2023-08-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-08-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -1394,7 +1397,7 @@ Assumptions:
 - Many details of the refugee settlement pathways (when the routes start, how existing time counts, public funds and repayment, Article 31) will be set out before implementation. This result only helps to understand the announced policy; for your own case, please seek advice from a regulated immigration adviser.
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Core Protection and Protection Work and Study have not been introduced and their start dates are not set (PD-034); this tool counts from the dates of the permissions entered. Whether and how refugee time before their introduction counts is inconsistent in the response and the details are still to be set out (PD-029, PD-043).
-- The earliest application date is projected on the basis that residence continues from 2021-07-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-07-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -1740,7 +1743,7 @@ Assumptions:
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
 - The scenario applies the rules as at the decision date and assumes breaches before implementation are counted under the new rules. Retroactive treatment remains unsettled (SRC-001 p41, SRC-037 answer paragraph 2, PD-004).
 - The 20 years count continuous residence on a qualifying route; breaches do not expire (PD-016).
-- The earliest application date is projected on the basis that residence continues from 2021-06-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-06-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -1904,8 +1907,8 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2031-12-29.
 Decisive rules:
 
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-01-26: expected to complete 10 years on 2032-01-26; the earliest projected application date for the residence requirement is 2031-12-29 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £45,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500; row D, Table 2: £34,500); the current salary of £45,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. Assessed for the projected application on 2031-12-29. The salary of £45,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. Assessed for the projected application on 2031-12-29. The going rate for SOC 2136 (row C, Table 2: £34,500; row D, Table 2: £34,500); the salary of £45,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2031-12-29. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2031-12-29. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
@@ -1926,7 +1929,7 @@ Assumptions:
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2022-01-26, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2022-01-26, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -2038,8 +2041,8 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2031-12-29.
 Decisive rules:
 
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2022-01-26: expected to complete 10 years on 2032-01-26; the earliest projected application date for the residence requirement is 2031-12-29 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £50,270 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500; row D, Table 2: £34,500); the current salary of £50,270 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. Assessed for the projected application on 2031-12-29. The salary of £50,270 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. Assessed for the projected application on 2031-12-29. The going rate for SOC 2136 (row C, Table 2: £34,500; row D, Table 2: £34,500); the salary of £50,270 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2031-12-29. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2031-12-29. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
@@ -2060,7 +2063,7 @@ Assumptions:
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2022-01-26, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2022-01-26, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -2180,7 +2183,7 @@ Outcome **LIKELY_ELIGIBLE**; pathway 5 years; earliest date 2028-03-01.
 Decisive rules:
 
 - `CL-SW-RESIDENCE-5Y` 5 years of continuous qualifying residence for Skilled Worker settlement — **PASS**. Continuous Skilled Worker permission in the jobs rows A and B require (SW 21.2) since 2023-03-01: 5 years completed. _(SRC-004 SW 21.1; SRC-004 SW 21.2; SRC-004 SW 22.1; SRC-814 APP SW11, SW 21.1(a), SW 21.4, pp16–17; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **PASS**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £28,000 meets the general salary of £25,000, going rate (Table 2aa) £25,000, earnings from the sponsor in the 12 months to 2028-03-01 (if self-employed, in the last full financial year before that date) reach £25,000 (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **PASS**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £28,000 meets the general salary of £25,000, going rate (Table 2aa) £25,000, earnings from the sponsor in the 12 months to 2028-03-01 (if self-employed, in the last full financial year before that date) reach £25,000 after any adjustment that applies (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
 - `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **PASS**. The 5-year qualifying period completes on 2028-03-01, and the permission held on 2027-01-27 expires on 2029-02-28, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2028-03-01 is in time. _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
@@ -2264,8 +2267,8 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2035-06-03.
 Decisive rules:
 
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2025-07-01: expected to complete 10 years on 2035-07-01; the earliest projected application date for the residence requirement is 2035-06-03 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **UNKNOWN**. Current salary is £28,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 6135 (row C, Table 2aa: £25,000; row D, Table 2aa: £25,000); the current salary of £28,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **UNKNOWN**. Assessed for the projected application on 2035-06-03. The salary is £28,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. Assessed for the projected application on 2035-06-03. The going rate for SOC 6135 (row C, Table 2aa: £25,000; row D, Table 2aa: £25,000); the salary of £28,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2035-06-03. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2035-06-03. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
@@ -2279,17 +2282,18 @@ Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
-- Still to be met or confirmed for the projected application on 2035-06-03. Current salary is £28,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000).
+- Still to be met or confirmed for the projected application on 2035-06-03. The salary is £28,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000).
 - The continuous period combines main applicant permission on the routes listed in SW 21.4: Skilled Worker, Global Talent, Innovator Founder, T2 Minister of Religion, International Sportsperson and Scale-up. Representative of an Overseas Business and Tier 1 cannot be entered in this tool and are not counted; time awaiting a decision under SW 21.4(i) is not modelled.
 - For applications from 2027-01-27, the 5-year qualifying period applies only in the cases in SW 23A.3, and 10 years otherwise (SW 21.1). The sponsor requirements in SW 23A.1–23A.2 are not checked; the going rate is compared as the full annual salary for a 37.5-hour week.
 - The deadline is not extended by any overstaying disregarded under Part Suitability (SW 19.2(f)).
+- You are projected to apply for settlement after 5 years on 2030-06-03. This assumes that none of your Skilled Worker settlement applications has been refused by then: after a refusal of one made on or after 2027-01-27, a 5-year application is no longer possible (SW 19.2(e)(i)).
 - Applications from 2027-01-27 to which SW 23A.3 does not apply need 10 years (SW 21.1(b)), with salary under SW 24.3. HC 791 states the routes that make up the continuous period only for rows C and D of SW 23A.3 (SW 21.4), not for the 10-year period; the SW 21.4 routes are used here (PD-652).
 - ISL status for the most recent permission is unconfirmed. Check the CoS issue date, job and UK nation, or confirm the sponsorship record for that grant (SW 24.3 rows B/D, SRC-060 APP ISL1, SRC-816 APP ISL1–ISL2).
 - SOC 6135 is on the Health and Care ASHE list. The sponsorship, employment or service arrangements are assumed to meet SW A1.1(a)–(m).
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2025-07-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2025-07-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -2325,7 +2329,7 @@ Assumptions:
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
 - The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
-- The earliest application date is projected on the basis that residence continues from 2025-07-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2025-07-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -2555,8 +2559,8 @@ Outcome **LIKELY_NOT_ELIGIBLE**; pathway 10 years; earliest date 2030-12-04.
 Decisive rules:
 
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2021-01-01: expected to complete 10 years on 2031-01-01; the earliest projected application date for the residence requirement is 2030-12-04 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
-- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. The current salary of £60,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
-- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. The going rate for SOC 2136 (row C, Table 2: £34,500; row D, Table 2: £34,500); the current salary of £60,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **PASS**. Assessed for the projected application on 2030-12-04. The salary of £60,000 meets the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
+- `CL-SW-GOING-RATE` Skilled Worker settlement salary (going rate) — **PASS**. Assessed for the projected application on 2030-12-04. The going rate for SOC 2136 (row C, Table 2: £34,500; row D, Table 2: £34,500); the salary of £60,000 meets it. _(SRC-004 SW 24.3; SRC-004 SW 6.1–6.1A, SW 11.1–11.3; SRC-004 SW 14.4; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Table 3, going rate column; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
 - `CL-ENGLISH` Settlement English requirement — **PASS**. Assessed for the projected application on 2030-12-04. English at B2, which meets the B2 required for settlement. _(SRC-004 SW 22A.1; SRC-004 SW 44.1; SRC-007 p24, APP SW5; SRC-007 pp24–25, APP SW8; SRC-005 LR 13.1; SRC-020 HK 60.1; SRC-021 GT 13.1; SRC-021 GT 32.1; SRC-022 SETF 5.1; SRC-022 SETF 15.1; SRC-024 E-ILRP.1.6; SRC-025 KoLL 2.2; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 15.1; SRC-028 PL 16.1; SRC-007 EM 5.60; SRC-014 EL 1.1, EL 4.1; SRC-025 KoLL 3.2, 4.8–4.10, 4.14)_
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2030-12-04. Passed the Life in the UK test. _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 
@@ -2577,7 +2581,7 @@ Assumptions:
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2021-01-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-01-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -3194,7 +3198,7 @@ Assumptions:
 - Only continuous Skilled Worker dependent partner permission is counted, assuming the declared partner permissions were with the same principal applicant; Appendix Relationship with Partner (SW 39.3) is not checked.
 - This assumes the principal applicant applies for settlement after 5 years from 2026-04-06 and is granted it while the partner holds permission as their dependent partner, before the partner applies (SW 39.1(b)).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-04-06, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -3221,7 +3225,7 @@ Assumptions:
 - The dependant’s pathway and date follow from the principal applicant’s Earned Settlement assessment on the same application date; see the principal applicant’s own result for their rules.
 - The partner’s earnings requirement is the minimum earnings (£12,571 individually or £25,142 combined household earnings), not the principal applicant’s accelerated threshold (PD-056).
 - A partner who joined later needs the length of the principal applicant’s pathway (5 years). Their consecutive partner-dependant permissions are treated as linked to the same principal (PD-057).
-- The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-04-06, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -3401,19 +3405,15 @@ Decisive rules:
 - `CL-KOL` Pass the Life in the UK test — **PASS**. Assessed for the projected application on 2031-03-09. Passed the Life in the UK test (LR 14.1). _(SRC-004 SW 23.1; SRC-004 SW 45.1; SRC-005 LR 14.1; SRC-020 HK 61.1; SRC-021 GT 14.1; SRC-021 GT 33.1; SRC-022 SETF 6.1; SRC-022 SETF 16.1; SRC-025 KoLL 2.3; SRC-025 KoLL 3.1; SRC-029 para 298(vii); SRC-026 UKA 16.1; SRC-027 INNF 20.1; SRC-028 PL 17.1; SRC-015 KOL 1.1; SRC-014 EL 1.1(d); SRC-025 KoLL 3.2, 4.14; SRC-015 KOL 2.1)_
 - `CL-LR-RESIDENCE-10Y` Long Residence: 10 years of continuous lawful residence — **FAIL**. Continuous lawful residence since 2021-04-06: expected to complete 10 years on 2031-04-06; the earliest projected application date for the residence requirement is 2031-03-09 under CR 1.1. _(SRC-005 LR 11.1; SRC-005 LR 11.2; SRC-005 LR 11.3; SRC-005 LR 11.4; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days; SRC-008 CR 3.3)_
 
-Failing or unknown checks:
-
-- `CL-SW-CHILD` Skilled Worker dependent child settling with the principal applicant — **FAIL**. The principal applicant cannot currently settle as a Skilled Worker, so the dependent child cannot settle with them under SW 39.1(a). _(SRC-004 SW 39.1; SRC-004 SW 41A.1; SRC-018 CHI 1.1; SRC-018 CHI 1.2; SRC-018 CHI 1A.1; SRC-018 CHI 2.1)_
-
 Assumptions:
 
 - The current rules are modelled only for Skilled Worker main applicants and their dependent partners / children (Appendix Skilled Worker, Appendix Children), Hong Kong BN(O) main applicants and their dependants (Appendix Hong Kong British National (Overseas)), Global Talent main applicants and their dependent partners / children (Appendix Global Talent), Appendix FM partners (the 10-year route under Appendix Settlement Family Life, the 5-year route under Appendix FM) and their children (Appendix Settlement Family Life on the 10-year route, paragraph 298 of Part 8 of the Immigration Rules on the 5-year route), main applicants with refugee status or humanitarian protection (Appendix Settlement Protection), UK Ancestry main applicants (Appendix UK Ancestry), Innovator Founder main applicants (Appendix Innovator Founder), Private Life main applicants (Appendix Private Life) and Long Residence (Appendix Long Residence); other requirements, such as Part Suitability, suitability under STP 2.1 and the sponsor still being approved (SW 24.1–24.2), are not modelled.
 - For routes under Appendix Continuous Residence, you can apply up to 28 days before completing the qualifying period (CR 1.1(b)). The estimate uses recorded permission and assumes it continues without a gap if the projected filing falls after the last recorded permission expires. It also assumes you meet the other requirements when you apply. The questionnaire has no decision date to use in the calculation.
 - The child is assumed not to be leading an independent life (CHI 1A.1).
 - Only the Skilled Worker dependent child permission on the date of application is checked, assuming the child is the same principal applicant’s; the other parent must be granted settlement at the same time, already be settled or be a British citizen, unless the principal applicant has sole responsibility or similar (CHI 4.3, via SW 39.4); this tool does not check this.
-- If the principal applicant has yet to settle, the simulator assesses whether you could be granted settlement at the same time as them (SW 39.1(a)); if they have already settled, enter their settlement date and route in the principal applicant’s details (SW 39.1(b)).
+- This assumes the principal applicant applies for settlement under Long Residence from 2031-03-09 and is granted it while they still hold Skilled Worker permission and the child holds permission as their dependent child, before the child applies (SW 39.1(b)).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2021-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-04-06, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -3533,7 +3533,7 @@ Assumptions:
 - A safe return review is carried out when the settlement application is considered (STP 4.2), checking whether personal circumstances or country conditions have changed so that protection could be revoked or not renewed; its outcome cannot be predicted.
 - If the settlement requirements are not met but the person is still entitled to refugee status or humanitarian protection, a further period of at least 30 months of protection permission is granted (STP 5.2).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2027-03-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2027-03-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -3561,7 +3561,7 @@ Assumptions:
 - Core Protection and Protection Work and Study have not been introduced and their start dates are not set (PD-034); this tool counts from the dates of the permissions entered. Whether and how refugee time before their introduction counts is inconsistent in the response and the details are still to be set out (PD-029, PD-043).
 - The response leaves the window for the 3 qualifying years open. The estimate counts any 3 tax years in the qualifying period on Protection Work and Study (PD-030).
 - The details of refugees’ repayment obligations and safeguards are to be set out before implementation (PD-031); repayment follows what you declared.
-- The earliest application date is projected on the basis that residence continues from 2028-03-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2028-03-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -3603,7 +3603,7 @@ Assumptions:
 - A safe return review is carried out when the settlement application is considered (STP 4.2), checking whether personal circumstances or country conditions have changed so that protection could be revoked or not renewed; its outcome cannot be predicted.
 - If the settlement requirements are not met but the person is still entitled to refugee status or humanitarian protection, a further period of at least 30 months of protection permission is granted (STP 5.2).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2027-03-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2027-03-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -3631,7 +3631,7 @@ Assumptions:
 - Core Protection and Protection Work and Study have not been introduced and their start dates are not set (PD-034); this tool counts from the dates of the permissions entered. Whether and how refugee time before their introduction counts is inconsistent in the response and the details are still to be set out (PD-029, PD-043).
 - The response leaves the window for the 3 qualifying years open. The estimate counts any 3 tax years in the qualifying period on Protection Work and Study (PD-030).
 - The details of refugees’ repayment obligations and safeguards are to be set out before implementation (PD-031); repayment follows what you declared.
-- The earliest application date is projected on the basis that residence continues from 2028-03-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2028-03-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -3671,7 +3671,7 @@ Assumptions:
 - A safe return review is carried out when the settlement application is considered (STP 4.2), checking whether personal circumstances or country conditions have changed so that protection could be revoked or not renewed; its outcome cannot be predicted.
 - If the settlement requirements are not met but the person is still entitled to refugee status or humanitarian protection, a further period of at least 30 months of protection permission is granted (STP 5.2).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2027-03-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2027-03-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -3695,7 +3695,7 @@ Assumptions:
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Core Protection and Protection Work and Study have not been introduced and their start dates are not set (PD-034); this tool counts from the dates of the permissions entered. Whether and how refugee time before their introduction counts is inconsistent in the response and the details are still to be set out (PD-029, PD-043).
 - The details of refugees’ repayment obligations and safeguards are to be set out before implementation (PD-031); repayment follows what you declared.
-- The earliest application date is projected on the basis that residence continues from 2027-03-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2027-03-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -3719,7 +3719,7 @@ Outcome **INSUFFICIENT_INFORMATION**.
 
 Failing or unknown checks:
 
-- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £30,000 meets the general salary of £25,000, going rate (Table 2aa) £25,000, whether earnings from the sponsor in the 12 months to 2028-04-06 (if self-employed, in the last full financial year before that date) reach £25,000 is to be confirmed (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £30,000 meets the general salary of £25,000, going rate (Table 2aa) £25,000, whether earnings from the sponsor in the 12 months to 2028-04-06 (if self-employed, in the last full financial year before that date) reach £25,000 is to be confirmed, after any adjustment that applies (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
 - `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. The 5-year qualifying period completes on 2028-04-06, and the permission held on 2027-01-27 expires on 2029-04-05, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2028-04-06 is in time; whether a Skilled Worker settlement application made on or after 2027-01-27 has been refused is to be confirmed (SW 19.2(e)(i)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2023-04-06: expected to complete 10 years on 2033-04-06; the earliest projected application date for the residence requirement is 2033-03-09 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **UNKNOWN**. Current salary is £30,000. Check the occupation code, most recent sponsorship and transitional eligibility to determine the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
@@ -3802,7 +3802,7 @@ Decisive rules:
 
 Failing or unknown checks:
 
-- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £20,000 is below the general salary of £25,000, going rate (Table 2aa) £25,000, whether earnings from the sponsor in the 12 months to 2028-04-06 (if self-employed, in the last full financial year before that date) reach £25,000 is to be confirmed (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
+- `CL-SW-FIVE-YEAR` Basis and salary for Skilled Worker settlement after 5 years (HC 791) — **FAIL**. row A, care worker under the transitional arrangement (SW 21.2(b)(i)): salary of £20,000 is below the general salary of £25,000, going rate (Table 2aa) £25,000, whether earnings from the sponsor in the 12 months to 2028-04-06 (if self-employed, in the last full financial year before that date) reach £25,000 is to be confirmed, after any adjustment that applies (SW 23A.5–23A.7). _(SRC-814 APP SW11, SW 21.1–21.4, pp16–17; SRC-814 APP SW12, SW 23A.1–23A.7, pp17–19; SRC-814 Implementation, p6; SRC-815 §5.3–5.10, p3; SRC-017 Tables 1, 1a, 2, 2aa, 2a, 2b; SOC 2020 rows; Going rate columns; SRC-017 Tables 3 and 3a)_
 - `CL-SW-ONE-OFF` One-off opportunity for Skilled Worker settlement after 5 years (HC 791) — **UNKNOWN**. The 5-year qualifying period completes on 2028-04-06, and the permission held on 2027-01-27 expires on 2029-04-05, the last day to apply (SW 19.2(e)(ii)(2)–(3)); the application on 2028-04-06 is in time; whether a Skilled Worker settlement application made on or after 2027-01-27 has been refused is to be confirmed (SW 19.2(e)(i)). _(SRC-814 APP SW10, SW 19.2(e)–(f), pp15–16; SRC-814 APP SW11, SW 21.3, p16; SRC-814 Implementation, p6; SRC-815 §5.11–5.13, pp3–4)_
 - `CL-SW-RESIDENCE-10Y` 10 years of continuous qualifying residence for Skilled Worker settlement (HC 791) — **FAIL**. Continuous permission counting towards Skilled Worker settlement (SW 21.4) since 2023-04-06: expected to complete 10 years on 2033-04-06; the earliest projected application date for the residence requirement is 2033-03-09 under CR 1.1. _(SRC-814 APP SW11, SW 21.1(b), SW 21.4, pp16–17; SRC-814 APP SW13, SW 24.1 heading, p19; SRC-814 Implementation, p6; SRC-004 SW 22.1; SRC-008 CR 1.1, CR 3.1–3.2, CR 4.1(d)–4.3; SRC-057 Count whole days)_
 - `CL-SW-SALARY` Skilled Worker settlement salary (general salary) — **FAIL**. The current salary of £20,000 is below the general salary threshold under SW 24.3 (row C: £31,300; row D: £25,000). _(SRC-004 SW 24.2; SRC-004 SW 24.3; SRC-004 SW 4.2(b); SRC-004 SW 11.1–11.3; SRC-004 SW A1.1; SRC-017 Table 3; SRC-019 Unnumbered introductory paragraph; occupation table; SOC 2020 rows)_
@@ -3821,7 +3821,7 @@ Assumptions:
 - For applications from 2027-01-27, SW 24.3 applies to settlement after 10 years only (SRC-814 APP SW13); SW 23A.3 sets the salary for 5 years.
 - The going rate is compared as the full annual salary for a 37.5-hour week, not pro-rated for actual hours (SW 14.4; SRC-017 Table 1 introduction).
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-04-06, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -3858,7 +3858,7 @@ Assumptions:
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
 - The cut-off is the Immigration White Paper publication date, 2025-05-12 (PD-035). Under HC 791 SW 21.2(a)–(b)(i), the current job is a care worker (SOC 2020 6135 / 6136), the continuous Skilled Worker permission before it is as a care worker or in Table 3 / 3a health and education jobs, and it includes a grant applied for before the cut-off.
-- The earliest application date is projected on the basis that residence continues from 2023-04-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-04-06, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -4061,7 +4061,7 @@ Assumptions:
 - The current rules accept nationality as meeting the English requirement, whatever the level (EL 4.1). Earned Settlement sets the level and keeps the existing exemptions (SRC-001 p21), without mentioning nationality; it is taken to continue (PD-732).
 - Gross earnings are recorded by UK tax year and compared with the current thresholds. The estimate uses completed tax years before applying and leaves the result open if earnings at the lookback boundary can change it (PD-005 / PD-006 / PD-007).
 - Minimum earnings are calculated as “5 of the 7 years before applying”, as on page 16 and in Table 1 of the government response to the consultation (CP 1707); page 15 also says “at least 3 years” (PD-041).
-- The earliest application date is projected on the basis that residence continues from 2023-11-04, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2023-11-04, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -4188,7 +4188,7 @@ Assumptions:
 - Many details of the refugee settlement pathways (when the routes start, how existing time counts, public funds and repayment, Article 31) will be set out before implementation. This result only helps to understand the announced policy; for your own case, please seek advice from a regulated immigration adviser.
 - “No government debt” is based on what the user declared; the response does not say whether debt other than asylum support debt that is being repaid under a repayment plan meets the requirement (PD-018).
 - Core Protection and Protection Work and Study have not been introduced and their start dates are not set (PD-034); this tool counts from the dates of the permissions entered. Whether and how refugee time before their introduction counts is inconsistent in the response and the details are still to be set out (PD-029, PD-043).
-- The earliest application date is projected on the basis that residence continues from 2021-03-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-03-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 > **Reviewer:** ☐ Agree ☐ Disagree — expected outcome: ________ — deciding paragraph: ________
 
@@ -4595,7 +4595,7 @@ Assumptions:
 - Not leading an independent life, being unmarried and not having formed an independent family unit (para 298(iii)), and adequate accommodation and maintenance from the parent without recourse to public funds (para 298(iv)–(v)), are assumed to be met.
 - If the principal applicant has yet to settle, the simulator assesses whether you could be granted settlement at the same time as them; if they have already settled, enter their settlement date and route in the principal applicant’s details.
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2021-11-06, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2021-11-06, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 
@@ -4785,7 +4785,7 @@ Assumptions:
 - We assume the applications were with the same partner and use the start of the earliest recorded 5-year partner grant to approximate the date of the first successful application. An application submitted before 2024-04-11 and granted on or after that date can still qualify for the transitional requirement (E-LTRP.3.5–3.6). We count children listed under relationships with another status.
 - Savings are the combined cash savings as declared; the holding period and evidence rules in Appendix FM-SE and the kinds of income and savings sources in E-LTRP.3.2 are not checked; any benefit the partner receives is taken as declared; the accommodation requirement (E-LTRP.3.4, E-LTRP.3.9) and EX.1 are not modelled.
 - Continuous lawful residence includes temporary routes such as Student and Graduate, but not Visit, Seasonal Worker, Ukraine Scheme (LR 11.1(a)); identified gaps under CR 4.2 are deducted. Immigration bail and similar periods under LR 11.2(a) are outside the model.
-- The earliest application date is projected on the basis that residence continues from 2024-06-01, earnings and other circumstances stay the same, and the other requirements are still met then; it is not a guarantee about the future.
+- This date is projected on the basis that residence continues from 2024-06-01, that earnings and other circumstances stay the same, and that the other requirements are still met then; it is not a guarantee about the future.
 
 ### Earned Settlement (announced in CP 1707, not yet in force)
 

@@ -12,6 +12,7 @@ import {
   sectionShown,
   type MalaysiaField,
   type MalaysiaSection,
+  type MyFieldLabel,
   type MyPath,
   type MyScope,
   type MyTarget,
@@ -398,6 +399,28 @@ function checkStep(draft: MalaysiaDraft, step: number, submitting: boolean) {
 
 export function validateMalaysiaStep(draft: MalaysiaDraft) {
   return checkStep(draft, draft.step, true);
+}
+
+/**
+ * The last of the events the active answers give as past, such as a refusal:
+ * the simulation date cannot be before it.
+ */
+export function lastPastEvent(answers: MalaysiaDraft) {
+  return malaysiaSteps
+    .flatMap(({ sections }) => sections)
+    .flatMap(({ fields, path }) =>
+      fields
+        .filter((field) => field.past)
+        .map(({ name, label }) => ({
+          label,
+          date: readPath(answers, path)?.[name],
+        })),
+    )
+    .filter((event): event is { label: MyFieldLabel; date: string } =>
+      Boolean(event.date),
+    )
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .at(-1);
 }
 
 // Blank answers read back from a share link or storage ("" or null, in a

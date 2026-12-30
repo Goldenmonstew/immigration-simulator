@@ -241,7 +241,7 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
         const asOfLine = `<p>${t('policy.asOf', locale)}${p.colon}`;
         if (new Set(asOfs).size === 1) {
           expect(main).toContain(
-            `${asOfLine}<time dateTime="${asOfs[0]}">${asOfs[0]}</time></p>`,
+            `${asOfLine}<time dateTime="${asOfs[0]}">${asOfs[0]}</time>${exceptions(id, locale)}</p>`,
           );
           expect(main.split('<time ')).toHaveLength(2);
         } else {
@@ -249,7 +249,7 @@ describe.each(siteCountries.map((country) => [country.id, country] as const))(
           expect(main).not.toContain(asOfLine);
           policy.displayedRuleSets.forEach((ruleSet, index) =>
             expect(main).toContain(
-              `<li>${t('policy.asOf', locale)} <time dateTime="${asOfs[index]}">${asOfs[index]}</time> · ${ruleSetTitle(ruleSet, locale)}${p.colon}<code>${ruleSet.id}</code></li>`,
+              `<li>${t('policy.asOf', locale)} <time dateTime="${asOfs[index]}">${asOfs[index]}</time>${exceptions(id, locale)} · ${ruleSetTitle(ruleSet, locale)}${p.colon}<code>${ruleSet.id}</code></li>`,
             ),
           );
           expect(
@@ -411,6 +411,9 @@ describe.each(['jp', 'ie', 'my'] as const)(
       'gives each rule set its own check date in %s',
       (locale) => {
         checkSecondRuleSetEarlier(policy);
+        setForTest(policy, 'uncheckedSites', [
+          { site: 'example.gov', checkedOn: '2026-11-21' },
+        ]);
         const [first, second] = policy.displayedRuleSets.map(
           (ruleSet) => policy.parameters[ruleSet.id].asOf,
         );
@@ -420,9 +423,11 @@ describe.each(['jp', 'ie', 'my'] as const)(
           .match(/<h2 id="about-sources"[\s\S]*?<\/ul>/)![0]
           .match(/<li>[\s\S]*?<\/li>/g)!;
         expect(items).toHaveLength(2);
-        expect(items[0]).toContain(`<time dateTime="${first}">${first}</time>`);
+        expect(items[0]).toContain(
+          `<time dateTime="${first}">${first}</time>${exceptions(id, locale)}`,
+        );
         expect(items[1]).toContain(
-          `<time dateTime="${second}">${second}</time>`,
+          `<time dateTime="${second}">${second}</time>${exceptions(id, locale)}`,
         );
         expect(items.join('')).toContain(t('policy.asOf', locale));
         expect(main.split('<time ')).toHaveLength(3);
@@ -553,11 +558,14 @@ describe.each([['jp'], ['ie'], ['my']] as const)(
 );
 
 // Official sites the source check could not open: the policy page names each
-// with the day it was last checked, and the check date on the home, result and
-// What-if pages links to that sentence.
+// with the day it was last checked, and the check date on the home, about,
+// result and What-if pages links to that sentence.
 describe('official sites that could not be checked', () => {
   const statuses = (id: CountryId, locale: 'zh-CN' | 'en') => [
     policyStatus(render(countryPath(id), homes[id], locale), locale),
+    render(countryPath(id, 'about'), pages[id].page.default, locale).match(
+      /<h2 id="about-sources"[\s\S]*?<\/section>/,
+    )![0],
     renderStatus(id, pages[id].policy.displayedRuleSets, '2026-12-21', locale),
   ];
   const policyPage = (id: CountryId, locale: 'zh-CN' | 'en') =>

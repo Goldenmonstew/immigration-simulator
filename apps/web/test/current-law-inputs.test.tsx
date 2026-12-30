@@ -2,10 +2,14 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import * as React from 'react';
 import { expect, test, vi } from 'vitest';
 import * as engine from '@uk-immigration/engine';
+import { routeNames } from '@uk-immigration/policy-data';
 import SimulatePage from '../app/uk/simulate/page';
 import { useFormKit, type FormKit } from '../app/uk/simulate/form-kit';
+import { useQuestionKit } from '../app/uk/simulate/question-kit';
+import { BasicStep } from '../app/uk/simulate/steps/basic';
 import { BenefitsStep } from '../app/uk/simulate/steps/benefits';
 import { DatedFields, DateStep } from '../app/uk/simulate/steps/date';
+import { EpisodesStep } from '../app/uk/simulate/steps/episodes';
 import { FamilyMaintenanceFields } from '../app/uk/simulate/steps/family-maintenance';
 import { IncomeStep } from '../app/uk/simulate/steps/income';
 import { RelationshipsStep } from '../app/uk/simulate/steps/relationships';
@@ -168,6 +172,129 @@ test('new route inputs produce the contracted current law years and English resu
       expect(label).not.toMatch(/[\u3400-\u9fff]/);
   }
 });
+
+test.each(['zh-CN', 'en'] as const)(
+  'above the visa periods a closed note says once which option to choose for an older visa (%s)',
+  (locale) => {
+    const lasted = (route: engine.ImmigrationEpisode['route']) => ({
+      ...currentLawDraft({
+        route,
+        role: 'MAIN',
+        validFrom: '2019-01-01',
+        validTo: '2019-06-30',
+      }),
+      completed: true,
+    });
+    const draft = lasted('VISIT');
+    draft.timeline.settled = { date: '2026-01-01', route: 'SKILLED_WORKER' };
+    draft.timeline.episodes.push(...lasted('STUDENT').timeline.episodes);
+    const show = (Step: typeof EpisodesStep, editingPrincipal: boolean) => {
+      const Shown = () => {
+        const kit = useQuestionKit(draft, () => {}, {});
+        const form = { ...kit, remove: () => null, editingPrincipal };
+        return <Step form={form as unknown as FormKit} />;
+      };
+      return renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <Shown />
+        </LocaleContext>,
+      );
+    };
+    // The options are named as in the list.
+    const name = (route: engine.ImmigrationEpisode['route']) =>
+      routeNames[route][locale];
+    const choose = (route: engine.ImmigrationEpisode['route']) =>
+      locale === 'en' ? `: choose ${name(route)}.` : `：选“${name(route)}”。`;
+    const notCounted =
+      locale === 'en'
+        ? 'does not yet count this time towards the qualifying period on routes such as Skilled Worker, Global Talent and Hong Kong BN(O), so the actual date may be earlier. It does count it towards Long Residence.'
+        : '先不把这段时间计入技术工作者、全球人才、BN(O) 等路线的合格年限，实际日期可能更早；长居照样计入。';
+    // The applicant's own form and the principal's.
+    for (const principal of [false, true]) {
+      const html = show(EpisodesStep, principal);
+      const [before, note, ...others] = html.split(/<details[^>]*>/);
+      expect(others).toEqual([]);
+      expect(html).not.toMatch(/<details[^>]* open/);
+      expect(before).not.toContain('<fieldset');
+      const [content, periods] = note.split('</details>');
+      expect(content).toContain(
+        `<summary>${t('episodes.olderVisas', locale)}</summary>`,
+      );
+      // It names those it is for.
+      expect(t('episodes.olderVisas', locale)).toMatch(
+        /Tier 1.*Tier 2.*Innovator/,
+      );
+      const items = [...content.matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1]);
+      expect(items).toHaveLength(5);
+      for (const [index, [visa, route]] of (
+        [
+          ['Tier 2 (General)', 'SKILLED_WORKER'],
+          ['Tier 1 (Exceptional Talent)', 'GLOBAL_TALENT'],
+          ['Innovator', 'INNOVATOR_FOUNDER'],
+          ['Representative of an Overseas Business', 'OTHER'],
+          ['Short-term Student (English language)', 'VISIT'],
+        ] as const
+      ).entries()) {
+        expect(items[index]).toContain(visa);
+        expect(items[index]).toContain(choose(route));
+      }
+      // Tier 1 and Representative of an Overseas Business count towards the
+      // qualifying period (SW 21.2(f)-(g), GT 11.3); entered as Other, they
+      // are left out there, not from the ten years (LR 11.1(a)), as below.
+      expect(items[3]).toContain(notCounted);
+      expect(items[4]).toContain(
+        locale === 'en'
+          ? `${name('STUDENT')} or ${name('OTHER')} would`
+          : `选成“${name('STUDENT')}”或“${name('OTHER')}”`,
+      );
+      // Each period has the list alone.
+      expect(periods.match(/<fieldset/g)).toHaveLength(2);
+      expect(periods).toMatch(/<select id="episode-1-route">/);
+      expect(periods).not.toContain('episode-0-route-hint');
+      expect(periods).not.toContain('Tier 2 (General)');
+    }
+    // The route held at settlement has no time to count.
+    const held = show(BasicStep, true).match(
+      /<p id="principal-settled-route-hint"[^>]*>(.*?)<\/p>/,
+    )![1];
+    expect(held).toContain('Tier 2 (General)');
+    expect(held).not.toContain(notCounted);
+    const fiveYears = (first: engine.ImmigrationEpisode['route']) => {
+      const applicant = lasted(first);
+      applicant.timeline.episodes.push({
+        route: 'SKILLED_WORKER',
+        role: 'MAIN',
+        validFrom: '2019-07-01',
+        validTo: '2024-06-30',
+      });
+      return runSimulation({ ...applicant, simulationDate: '2020-01-01' })
+        .byRuleSet['current-law-2026-11']!.earliestDate!;
+    };
+    expect(fiveYears('OTHER') > fiveYears('GLOBAL_TALENT')).toBe(true);
+    // Why: with another option the ten years start too early (LR 11.1(a)).
+    const tenYears = (first: engine.ImmigrationEpisode['route']) => {
+      const applicant = lasted(first);
+      applicant.timeline.episodes.push(
+        {
+          route: 'STUDENT',
+          role: 'MAIN',
+          validFrom: '2019-07-01',
+          validTo: '2025-06-30',
+        },
+        {
+          route: 'SKILLED_WORKER',
+          role: 'MAIN',
+          validFrom: '2025-07-01',
+          validTo: '2030-06-30',
+        },
+      );
+      return runSimulation(applicant).byRuleSet['current-law-2026-11']!
+        .earliestDate!;
+    };
+    expect(tenYears('VISIT') > tenYears('STUDENT')).toBe(true);
+    expect(tenYears('OTHER')).toBe(tenYears('STUDENT'));
+  },
+);
 
 test.each([false, true])(
   'family financial inputs reach the engine and change the result, principal = %s',

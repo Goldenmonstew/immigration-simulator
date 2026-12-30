@@ -4,11 +4,17 @@ import {
   currentLaw2026_11 as cl,
   earnedSettlement2026_11 as es,
 } from '@uk-immigration/policy-data';
-import type { PersonTimeline } from '@uk-immigration/engine';
+import type {
+  ImmigrationEpisode,
+  PersonTimeline,
+} from '@uk-immigration/engine';
+import { clFamilyFiveYearChildProjected as familyChild } from '../../../packages/policy-data/fixtures/cl-family-five-year-child-projected';
 import { clFamilyPartnerFiveYears as family } from '../../../packages/policy-data/fixtures/cl-family-partner-five-years';
+import { GapSummary } from '../components/gap-summary';
 import { WhatIfView } from './uk-whatif';
 import { LocaleContext } from '../i18n/locale';
-import { createDraft, runSimulation } from '../lib/questionnaire';
+import { createDraft, runSimulation, type Draft } from '../lib/questionnaire';
+import { ukModule } from '../lib/uk-module';
 import {
   applyWhatIf,
   focusForRule,
@@ -39,6 +45,12 @@ test.each([
   ['CL-FAMILY-RESIDENCE', 'date'],
   ['CL-GT-RESIDENCE', 'date'],
   ['ES-PROTECTION-PATHWAY', 'date'],
+  ['ES-DEPENDANT-PATHWAY', 'date'],
+  ['CL-SW-PARTNER-5Y', 'date'],
+  ['CL-SW-CHILD', 'date'],
+  ['CL-GT-DEPENDANT', 'date'],
+  ['CL-HKBNO-DEPENDANT', 'date'],
+  ['CL-FAMILY-CHILD', 'date'],
   ['ES-KOL', 'life'],
   ['CL-KOL', 'life'],
   ['ES-DEBT', undefined],
@@ -180,6 +192,96 @@ test('date focus uses the selected assessment; other controls only focus and res
     expect(initialWhatIf(draft, { focus })).toEqual(initialWhatIf(draft));
   expect(applyWhatIf(draft, initialWhatIf(draft))).toEqual(draft);
 });
+
+const screening = { criminality: 'no', breach: 'no', debt: 'no' } as const;
+const partnerOf = (
+  episode: Pick<ImmigrationEpisode, 'route'> & Partial<ImmigrationEpisode>,
+  [from, joined]: [string, string],
+): Draft => {
+  const blank = createDraft();
+  const person = (own: ImmigrationEpisode): PersonTimeline => ({
+    ...blank.timeline,
+    dateOfBirth: '1990-01-01',
+    nationality: 'CHN',
+    episodes: [own],
+    relationships: [{ type: 'PARTNER', otherPartyStatus: 'OTHER' }],
+    english: { cefrLevel: 'B2' },
+    lifeInTheUk: { passed: true },
+  });
+  const grant = { validFrom: from, validTo: '2028-07-31' };
+  return {
+    ...blank,
+    completed: true,
+    simulationDate: '2026-12-24',
+    screening,
+    timeline: person({
+      route: episode.route,
+      role: 'DEPENDANT',
+      dependantOf: 'PARTNER',
+      ...grant,
+      validFrom: joined,
+    }),
+    principal: person({ role: 'MAIN', ...grant, ...episode }),
+    principalScreening: screening,
+    principalCompleted: true,
+  };
+};
+test.each([
+  [
+    'the partner of a Skilled Worker, who came later',
+    partnerOf({ route: 'SKILLED_WORKER', socCode: '2134', salary: 60000 }, [
+      '2023-08-01',
+      '2025-02-01',
+    ]),
+    'CL-SW-PARTNER-5Y',
+    'NOT_MET',
+    '2030-01-04',
+  ],
+  // Met on the date itself, so not among what is missing.
+  [
+    'the partner of a Global Talent holder',
+    partnerOf(
+      {
+        route: 'GLOBAL_TALENT',
+        globalTalentEndorsement: 'ARTS_COUNCIL_ENGLAND',
+        globalTalentCriteria: 'EXCEPTIONAL_PROMISE',
+      },
+      ['2023-08-01', '2023-02-01'],
+    ),
+    'CL-GT-DEPENDANT',
+    'MET',
+    '2028-08-01',
+  ],
+  [
+    'the child of a partner on the family route',
+    { ...createDraft(), ...structuredClone(familyChild.request), screening },
+    'CL-FAMILY-CHILD',
+    'MET',
+    familyChild.expected.earliestDate!,
+  ],
+] as const)(
+  'the result of %s leads to the comparison on its date',
+  (_, answers, ruleId, status, date) => {
+    const draft = { ...answers, completed: true };
+    const [pathway] = ukModule.run(draft, 'en').columns[0].pathways;
+    expect(pathway.earliestDate).toBe(date);
+    expect(pathway.checks.find(({ id }) => id === ruleId)!.status).toBe(status);
+    const html = renderToStaticMarkup(
+      <GapSummary
+        country={ukModule}
+        assessment={pathway}
+        simulationDate={draft.simulationDate}
+        canWhatIf
+      />,
+    );
+    expect(html.match(/href="\/uk\/whatif\?focus=date"/g)).toHaveLength(1);
+    // Opened in a new tab, it does not know which row was clicked.
+    const opened = renderToStaticMarkup(
+      <WhatIfView draft={draft} target={{ focus: 'date' }} />,
+    );
+    expect(opened).toMatch(new RegExp(`id="whatif-date"[^>]*value="${date}"`));
+  },
+);
 
 test('the English What-if page renders the enabled, prefilled control', () => {
   const html = renderToStaticMarkup(

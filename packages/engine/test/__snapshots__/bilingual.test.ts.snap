@@ -2,7 +2,7 @@
 
 exports[`CL-FAMILY-CHILD-TEN-YEAR default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -591,7 +591,7 @@ exports[`CL-FAMILY-CHILD-TEN-YEAR default-locale output is unchanged 1`] = `
 
 exports[`CL-FAMILY-FIVE-YEAR-ADULT-CHILD-ENGLISH default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -1169,7 +1169,7 @@ exports[`CL-FAMILY-FIVE-YEAR-ADULT-CHILD-ENGLISH default-locale output is unchan
 
 exports[`CL-FAMILY-FIVE-YEAR-CHILD-PROJECTED default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -1535,7 +1535,7 @@ exports[`CL-FAMILY-FIVE-YEAR-CHILD-PROJECTED default-locale output is unchanged 
         "未独立生活、未婚、未另组家庭（298(iii)），由父母提供足够的住宿与生活费、不依赖 public funds（298(iv)–(v)），按满足处理。",
         "主申请人尚未定居时，只判断与主申请人同时获批；若其已定居，须在主申请人信息里填写定居日期与路线。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2021-11-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2021-11-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -1763,7 +1763,7 @@ exports[`CL-FAMILY-FIVE-YEAR-CHILD-PROJECTED default-locale output is unchanged 
 
 exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "POTENTIALLY_ELIGIBLE",
@@ -2569,7 +2569,7 @@ exports[`CL-FAMILY-FIVE-YEAR-PARTNER-BENEFIT default-locale output is unchanged 
 
 exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -3399,7 +3399,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-PASS default-locale output is unchanged 1`]
 
 exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -3823,7 +3823,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
         "假设历次申请均与同一伴侣有关，以最早一段已申报的 5 年伴侣许可生效日近似首次成功申请的递交日。若在 2024-04-11 前递交并于当日或之后获批，仍可适用过渡门槛（E-LTRP.3.5–3.6）。子女按“关系”里身份为其他的子女计。",
         "储蓄按申报的合计现金储蓄计；Appendix FM-SE 的持有期与证据规则、E-LTRP.3.2 的收入与储蓄来源种类未核对；伴侣领取的福利按申报；住宿要求（E-LTRP.3.4、E-LTRP.3.9）与 EX.1 未建模。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2024-06-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2024-06-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -4228,7 +4228,7 @@ exports[`CL-FAMILY-FIVE-YEAR-SAVINGS-SHORT default-locale output is unchanged 1`
 
 exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -5034,7 +5034,7 @@ exports[`CL-FAMILY-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -5644,7 +5644,7 @@ exports[`CL-GLOBAL-TALENT-PARTNER-FIVE-YEARS default-locale output is unchanged 
 
 exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -6383,7 +6383,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
         "现行规则按国籍认可英语，不分等级（EL 4.1）。Earned Settlement 只写了定居英语的等级、现有豁免保留（SRC-001 p21），没有提到按国籍认可；这里按它继续适用处理（PD-732）。",
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
-        "最早可申请日期按\\"自 2023-11-04 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2023-11-04 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -6408,7 +6408,7 @@ exports[`CL-GLOBAL-TALENT-THREE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-HKBNO-CHILD-WITH-PARENT default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -6867,7 +6867,7 @@ exports[`CL-HKBNO-CHILD-WITH-PARENT default-locale output is unchanged 1`] = `
 
 exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -7337,7 +7337,7 @@ exports[`CL-HKBNO-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -8074,7 +8074,7 @@ exports[`CL-INNOVATOR-FOUNDER-THREE-YEARS default-locale output is unchanged 1`]
 
 exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -8786,7 +8786,7 @@ exports[`CL-PRIVATE-LIFE-YOUNG-ADULT-FIVE-YEARS default-locale output is unchang
 
 exports[`CL-REFUGEE-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -9321,7 +9321,7 @@ exports[`CL-REFUGEE-FIVE-YEARS default-locale output is unchanged 1`] = `
         "难民定居路径的多项细则（路线推出时间、已有时间如何计入、public funds 与偿还安排、Article 31）将在实施前公布；本结果仅帮助理解已公布的政策，具体情况请咨询受监管的移民顾问。",
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "Core Protection 与 Protection Work and Study 尚未推出，启用日期未定（PD-034）；本工具按所填许可片段的日期计算。推出前已有的难民身份时间是否及如何计入，原文说法不一、细则待公布（PD-029、PD-043）。",
-        "最早可申请日期按\\"自 2021-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2021-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "routeGroup": "PROTECTION"
     }
@@ -9336,7 +9336,7 @@ exports[`CL-REFUGEE-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -10086,7 +10086,7 @@ exports[`CL-UK-ANCESTRY-FIVE-YEARS default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -10872,7 +10872,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -11616,7 +11616,7 @@ exports[`ES-OFFICIAL-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -12396,7 +12396,7 @@ exports[`ES-OFFICIAL-P16-MATERNITY-BEST-YEARS default-locale output is unchanged
 
 exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -13206,7 +13206,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -13943,7 +13943,7 @@ exports[`ES-OFFICIAL-P19-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -14534,7 +14534,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -15349,7 +15349,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -15679,7 +15679,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
         "只计连续的 Skilled Worker dependent partner 许可，假设填报的伴侣许可都属于同一主申请人；Appendix Relationship with Partner（SW 39.3）未核对。",
         "假设主申请人自 2026-04-06 起递交定居申请，在伴侣持有其 dependent partner 许可期间获批，且早于伴侣递交（SW 39.1(b)）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -15929,7 +15929,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
         "dependant 的路径年限与日期按主申请人在同一申请日的 Earned Settlement 评估结果推出；主申请人自己的规则明细见其本人的结果。",
         "伴侣的收入要求按最低收入（个人 £12,571 或家庭合计 £25,142）判断，不按主申请人的加速门槛（PD-056）。",
         "后到伴侣的合格期取主申请人所在路径的年限（5 年），申报的连续 partner dependant 许可按同一主申请人处理（PD-057）。",
-        "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "routeGroup": "CORE_PERMISSION"
     }
@@ -15945,7 +15945,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-B-PARTNER default-locale output is unchanged
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -16528,7 +16528,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -17106,7 +17106,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -17219,12 +17219,12 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
               "locator": "CHI 2.1"
             }
           ],
-          "status": "FAIL",
-          "explanation": "主申请人目前不能作为 Skilled Worker 定居，dependent child 不能按 SW 39.1(a) 随其定居。",
+          "status": "PASS",
+          "explanation": "申请日已满 18 岁，但当前持有的是 dependent child 许可（CHI 1.2(a)）；主申请人按长居（Long Residence）最早可于 2031-03-09 申请定居；按这条路线定居，不算与子女同时作为 Skilled Worker 获批（SW 39.1(a)）。主申请人先定居、定居时仍持有 Skilled Worker 许可，子女当时持有其 dependent child 许可的，可在主申请人获批以后申请，最早 2031-03-09（SW 39.1(b)、SW 41A.1）；子女本人没有居留年限要求。",
           "assumptions": [
             "假设子女未 leading an independent life（CHI 1A.1）。",
             "只看申请日当天的 Skilled Worker dependent child 许可，假设是同一主申请人的子女；另一位家长须同时获批定居、已定居或为英国公民，除非主申请人负唯一抚养责任等（CHI 4.3，经 SW 39.4），本工具未核对。",
-            "主申请人尚未定居时，只判断与主申请人同时获批（SW 39.1(a)）；若其已定居，须在主申请人信息里填写定居日期与路线（SW 39.1(b)）。"
+            "假设主申请人自 2031-03-09 起递交定居申请，在主申请人仍持有 Skilled Worker 许可、子女持有其 dependent child 许可期间获批，且早于子女递交（SW 39.1(b)）。"
           ]
         },
         {
@@ -17436,9 +17436,9 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
         "适用 Appendix Continuous Residence 的路线可在合格居留期满前最多 28 天递交（CR 1.1(b)）。估算使用已申报的许可。申请日超出最后一段已录入许可时，假设合格许可连续续接，亦假设递交时满足其余条件。问卷没有决定日供计算。",
         "假设子女未 leading an independent life（CHI 1A.1）。",
         "只看申请日当天的 Skilled Worker dependent child 许可，假设是同一主申请人的子女；另一位家长须同时获批定居、已定居或为英国公民，除非主申请人负唯一抚养责任等（CHI 4.3，经 SW 39.4），本工具未核对。",
-        "主申请人尚未定居时，只判断与主申请人同时获批（SW 39.1(a)）；若其已定居，须在主申请人信息里填写定居日期与路线（SW 39.1(b)）。",
+        "假设主申请人自 2031-03-09 起递交定居申请，在主申请人仍持有 Skilled Worker 许可、子女持有其 dependent child 许可期间获批，且早于子女递交（SW 39.1(b)）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2021-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2021-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -17677,7 +17677,7 @@ exports[`ES-OFFICIAL-P31-INDIVIDUAL-E default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",
@@ -18219,7 +18219,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -18556,7 +18556,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "审理定居申请时会做 safe return review（STP 4.2），核查个人情况或原籍国状况是否已变化到可撤销或不续期保护身份，结果无法预判。",
         "不满足定居要求、但仍有权享有 refugee status 或 humanitarian protection 时，会再获至少 30 个月的保护许可（STP 5.2）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -18794,7 +18794,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "Core Protection 与 Protection Work and Study 尚未推出，启用日期未定（PD-034）；本工具按所填许可片段的日期计算。推出前已有的难民身份时间是否及如何计入，原文说法不一、细则待公布（PD-029、PD-043）。",
         "原文未定义 3 个 qualifying years 的观察窗口，本工具按 Protection Work and Study 合格期内任意 3 个 tax year 计算（PD-030）。",
         "难民偿还义务与保障措施的细则将在实施前公布（PD-031）；偿还情况按你的申报判断。",
-        "最早可申请日期按\\"自 2028-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2028-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "routeGroup": "PROTECTION"
     }
@@ -18809,7 +18809,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -19146,7 +19146,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "审理定居申请时会做 safe return review（STP 4.2），核查个人情况或原籍国状况是否已变化到可撤销或不续期保护身份，结果无法预判。",
         "不满足定居要求、但仍有权享有 refugee status 或 humanitarian protection 时，会再获至少 30 个月的保护许可（STP 5.2）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -19388,7 +19388,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
         "Core Protection 与 Protection Work and Study 尚未推出，启用日期未定（PD-034）；本工具按所填许可片段的日期计算。推出前已有的难民身份时间是否及如何计入，原文说法不一、细则待公布（PD-029、PD-043）。",
         "原文未定义 3 个 qualifying years 的观察窗口，本工具按 Protection Work and Study 合格期内任意 3 个 tax year 计算（PD-030）。",
         "难民偿还义务与保障措施的细则将在实施前公布（PD-031）；偿还情况按你的申报判断。",
-        "最早可申请日期按\\"自 2028-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2028-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "routeGroup": "PROTECTION"
     }
@@ -19403,7 +19403,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P40-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -19740,7 +19740,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-D default-locale output is unchanged 1`] = `
         "审理定居申请时会做 safe return review（STP 4.2），核查个人情况或原籍国状况是否已变化到可撤销或不续期保护身份，结果无法预判。",
         "不满足定居要求、但仍有权享有 refugee status 或 humanitarian protection 时，会再获至少 30 个月的保护许可（STP 5.2）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -19947,7 +19947,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-D default-locale output is unchanged 1`] = `
         "\\"无政府债务\\"按用户申报判断；正在按还款计划偿还的非 asylum support 债务是否满足要求，原文未说明（PD-018）。",
         "Core Protection 与 Protection Work and Study 尚未推出，启用日期未定（PD-034）；本工具按所填许可片段的日期计算。推出前已有的难民身份时间是否及如何计入，原文说法不一、细则待公布（PD-029、PD-043）。",
         "难民偿还义务与保障措施的细则将在实施前公布（PD-031）；偿还情况按你的申报判断。",
-        "最早可申请日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2027-03-01 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "routeGroup": "PROTECTION"
     }
@@ -19962,7 +19962,7 @@ exports[`ES-OFFICIAL-P40-INDIVIDUAL-D default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "INSUFFICIENT_INFORMATION",
@@ -20104,7 +20104,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
             }
           ],
           "status": "UNKNOWN",
-          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £30,000，达到一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
+          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £30,000，达到一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后是否达到 £25,000 的要求待确认（SW 23A.5–23A.7）。",
           "assumptions": [
             "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
             "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。"
@@ -20893,7 +20893,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-A default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_NOT_ELIGIBLE",
@@ -21042,7 +21042,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
             }
           ],
           "status": "FAIL",
-          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £20,000，低于一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入是否达到 £25,000 待确认（SW 23A.5–23A.7）。",
+          "explanation": "row A，过渡安排下的 care worker（SW 21.2(b)(i)）：年薪 £20,000，低于一般薪资门槛 £25,000，going rate（Table 2aa）£25,000，截至 2028-04-06 的 12 个月内（自雇的，在该日前最近一个完整的 financial year 内）来自担保方的收入，经适用的调整后是否达到 £25,000 的要求待确认（SW 23A.5–23A.7）。",
           "assumptions": [
             "2027-01-27 起递交的申请，5 年合格期只适用于 SW 23A.3 所列情形，其余为 10 年（SW 21.1）。SW 23A.1–23A.2 的担保方要求本工具未核对；going rate 按每周 37.5 小时的全额年薪比较。",
             "care worker 按 Health and Care ASHE salary job 查 Table 2aa（SW 4.2(b)(i)），假设其担保、雇用或服务安排符合 SW A1.1(a)–(m)。"
@@ -21402,7 +21402,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "2027-01-27 起递交的申请，SW 24.3 只用于满 10 年的定居（SRC-814 APP SW13）；5 年的薪资要求见 SW 23A.3。",
         "going rate 按每周 37.5 小时的全额年薪比较，未按实际工时折算（SW 14.4；SRC-017 Table 1 引言）。",
         "连续合法居留计入学生、毕业生等临时路线，不计访问、季节性工作者、乌克兰计划（LR 11.1(a)）；符合 CR 4.2 的已识别空档予以扣除。LR 11.2(a) 的 immigration bail 等未建模。",
-        "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ]
     },
     "earned-settlement-2026-11": {
@@ -21783,7 +21783,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
         "收入按英国 tax year 的税前收入汇总，各年统一按现行门槛比较。以申请日前的完整 tax year 为基准，若回看边界上的收入归属能改变结论，则保留待定（PD-005 / PD-006 / PD-007）。",
         "最低收入按政府对咨询的回应（CP 1707）第 16 页与 Table 1 的\\"申请前 7 年中 5 年\\"计算；第 15 页另有\\"至少 3 年\\"的说法（PD-041）。",
         "截止点取 Immigration White Paper 的发布日 2025-05-12（PD-035）。按 HC 791 的 SW 21.2(a)–(b)(i)：当前为 care worker（SOC 2020 6135 / 6136），此前连续的 Skilled Worker 许可为 care worker 或 Table 3／3a 卫生教育职业，且其中有截止前递交申请获批的许可。",
-        "最早可申请日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
+        "这个日期按\\"自 2023-04-06 起持续居留、收入等状况不变、其余要求届时仍满足\\"推算，不是对未来的保证。"
       ],
       "shorterPathwaysNotUsed": [
         {
@@ -21848,7 +21848,7 @@ exports[`ES-OFFICIAL-P45-INDIVIDUAL-B default-locale output is unchanged 1`] = `
 
 exports[`ES-OFFICIAL-P45-INDIVIDUAL-C default-locale output is unchanged 1`] = `
 "{
-  "policyAsOf": "2026-12-21",
+  "policyAsOf": "2026-12-29",
   "byRuleSet": {
     "current-law-2026-11": {
       "outcome": "LIKELY_ELIGIBLE",

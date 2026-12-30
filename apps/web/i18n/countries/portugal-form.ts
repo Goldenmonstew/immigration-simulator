@@ -21,6 +21,12 @@ export const ptFormZh = {
   'pt.form.multiHint': '可多选；都不适用请留空。',
   'pt.form.choose': '请选择',
   'pt.form.unknown': '未填 / 不确定',
+  'pt.form.permitBeforeGrant':
+    '请核对：这个日期晚于 {permitFrom} 起的居留许可，而保护的居留许可在获批以后才发。那张若是等候国际保护决定期间的许可，或者就是保护的居留许可，请在第 2 步改选对应的类型，获批以后发的许可也要填上。日期和类型都对的，不用改。',
+  'pt.form.grantAfterPermit':
+    '请核对：这个日期晚于 {permitFrom} 起的保护居留许可，而这种许可在获批以后才发。两个日期对不上时，按这张许可的起始日计算。',
+  'pt.form.permitForProtection':
+    '这张若是等候国际保护决定期间的许可，或者是获得国际保护后依据庇护法签发的居留许可，请改选对应的类型：永久居留和欧盟长期居民的算法不同。都不是的不用改。',
   'pt.error.date': '请填写有效日期。',
   'pt.error.order': '这个日期不能早于开始的日期。',
   'pt.error.number': '请填写不小于 0 的数字。',
@@ -95,7 +101,7 @@ export const ptFormZh = {
   'pt.hint.birthDate':
     '用于入籍的成年条件、自由流动后代的年龄和证明费用。可留空。',
   'pt.hint.permits':
-    '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
+    '每张证件填一行，按时续期的接着填下一张；最后一张许可填不填到期日，都按到期后按时续期推算，黄金签证续期无望的只算到到期日。拿到许可前持居留签证的期间也可以填。等候国际保护决定期间的许可（autorização de residência provisória）单独有一项，连着续的可以合成一行；申请受理以前发的证明不是许可，不用填。获得国际保护后依据庇护法签发的居留许可（发给家属的也算）另有一项。永久居留与欧盟长期居民身份本身没有期限，卡面到期不影响。',
   'pt.hint.permitTo': '仍有效可留空；黄金签证请填卡上的到期日。',
   'pt.hint.trips':
     '每次离开葡萄牙填一行，计划中的出行也可以填。大部分时间在境外的，请把每次离开到回来的整段都填上。现在还在境外的，回来日期填计划回来的那天。',
@@ -129,6 +135,8 @@ export const ptFormZh = {
   'pt.hint.euAbsences': '只填离开欧盟的期间。',
   'pt.hint.acceptedWorkPostings':
     '只填已获认可的派遣，日期须与第 2 步出境记录中的同一趟一致。',
+  'pt.hint.protectionContinuityVerified':
+    '从获得保护的那次申请那天起，一直合法住在葡萄牙、没有断过，并且拿得出证明的，选“是”：申请证明（declaração）、等候期间的许可和获批后的居留许可前后接得上（等候发卡的时间不算断），或者有 AIMA 的居留年限证明（certidão de contagem do tempo de residência）。断过的选“否”，还没核对的留空。离境按出境记录判断，这里不用考虑（Lei 23/2007 art. 126 n.º 1 a、n.º 4）。',
   'pt.hint.protectionGrantedOn':
     '填批准国际保护（难民身份或辅助保护）的决定书上的日期。问这个日期，是因为按居留许可计算欧盟长期居民的年限时，获得保护以前的等候时间算不算，法律没有写（PD-726），要和以后的时间分开。',
   'pt.hint.regularizedOn': '法律要求自首次入境起在法定天数内办理。',
@@ -428,6 +436,10 @@ export const ptFormZh = {
   'pt.option.permitKind.golden-visa': '黄金签证（投资居留许可 ARI）',
   'pt.option.permitKind.study': '学习、无薪实习或志愿居留许可',
   'pt.option.permitKind.visa': '居留签证（拿到居留许可之前）',
+  'pt.option.permitKind.protection-pending':
+    '等候国际保护决定期间的许可（autorização de residência provisória）',
+  'pt.option.permitKind.international-protection':
+    '获得国际保护后的居留许可（难民身份或辅助保护）',
   'pt.option.permitKind.permanent':
     '永久居留许可（autorização de residência permanente）',
   'pt.option.permitKind.ari-permanent': '投资类永久居留（由黄金签证转来）',
@@ -654,6 +666,12 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.form.multiHint': 'Choose any that apply; leave blank if none do.',
   'pt.form.choose': 'Select an option',
   'pt.form.unknown': 'Not provided / unsure',
+  'pt.form.permitBeforeGrant':
+    'Please check: this date is later than the start of your residence permit of {permitFrom}, but the permit for protection is issued only after the grant. If that one is the permit held while the claim was decided, or is the permit for protection, choose that type for it in step 2, and enter the permit issued since the grant too. If the dates and the type are right, leave them as they are. ',
+  'pt.form.grantAfterPermit':
+    'Please check: this date is later than the start of your permit for international protection of {permitFrom}, which is issued only after the grant. While the two dates do not fit, the result goes by the start of that permit. ',
+  'pt.form.permitForProtection':
+    'If this is the permit held while your claim for international protection was decided, or the one issued under the asylum law once it was granted, choose that type instead: permanent residence and EU long-term resident status count them differently. If it is neither, leave it as it is.',
   'pt.error.date': 'Enter a valid date.',
   'pt.error.order': 'This date cannot be before the start date.',
   'pt.error.number': 'Enter a number of 0 or more.',
@@ -736,7 +754,7 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.birthDate':
     'Used for adulthood in naturalisation, the age of free-movement descendants and certificate charges. Optional.',
   'pt.hint.permits':
-    'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date. You can also add time on a residence visa before your first permit. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
+    'Add a row for each permit, then the next one if renewed on time. With or without an expiry date, projected dates take the last permit as renewed on time; a golden visa that can no longer be renewed counts only up to its expiry date. You can also add time on a residence visa before your first permit. The permit held while a claim for international protection is decided (autorização de residência provisória) has its own option, and renewals without a gap can go in one row; the declaration given before a claim is accepted is not a permit, so leave it out. The permit issued under the asylum law once protection is granted, to the family too, has another. Permanent residence and EU long-term resident status have no time limit, so an expired card does not end them.',
   'pt.hint.permitTo':
     'Leave blank if still valid. For a golden visa, enter the expiry on the card.',
   'pt.hint.trips':
@@ -775,6 +793,8 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.hint.euAbsences': 'Enter only periods outside the EU.',
   'pt.hint.acceptedWorkPostings':
     'Only postings that have been accepted. The dates must match the same trip in step 2.',
+  'pt.hint.protectionContinuityVerified':
+    'Answer yes if you have lived in Portugal lawfully without a break since the day of the application that led to protection, and can prove it: the declaration of your claim (declaração), the permits held while you waited and your residence permits follow on from one another (waiting for a card to be issued is no break), or you have AIMA’s certificate of the time it counts (certidão de contagem do tempo de residência). Answer no if there was a break, and leave it blank if you have not checked. Time abroad is judged from the trips you enter, so leave it out here (Lei 23/2007 art. 126 n.º 1 a and n.º 4).',
   'pt.hint.protectionGrantedOn':
     'Enter the date on the decision granting you international protection (refugee status or subsidiary protection). It is asked because, when the years for EU long-term resident status are counted on residence permits, the law does not say whether the wait before protection was granted counts (PD-726), so it has to be told apart from the time since.',
   'pt.hint.regularizedOn':
@@ -1131,6 +1151,10 @@ export const ptFormEn: Record<keyof typeof ptFormZh, string> = {
   'pt.option.permitKind.study':
     'Study, unpaid traineeship or volunteering permit',
   'pt.option.permitKind.visa': 'Residence visa (before your residence permit)',
+  'pt.option.permitKind.protection-pending':
+    'Permit held while a claim for international protection is decided (autorização de residência provisória)',
+  'pt.option.permitKind.international-protection':
+    'Permit for international protection (refugee or subsidiary)',
   'pt.option.permitKind.permanent':
     'Permanent residence (autorização de residência permanente)',
   'pt.option.permitKind.ari-permanent':

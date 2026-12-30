@@ -701,8 +701,9 @@ describe('Skilled Worker dependent child (SW 39.1, SW 41A.1)', () => {
     );
   });
 
-  // Contracts §16.2: the principal's result rests on Long Residence.
-  test('a principal settling under Long Residence, not as a Skilled Worker: the child’s timing is not given', () => {
+  // The principal's result rests on Long Residence (contracts §16.2): the child
+  // can apply once they are settled, not at the same time.
+  test('a principal settling under Long Residence, not as a Skilled Worker: the child applies after them', () => {
     const viaLongResidence = {
       episodes: [
         {
@@ -722,7 +723,12 @@ describe('Skilled Worker dependent child (SW 39.1, SW 41A.1)', () => {
     expect(principal.decidedBy).toContain('CL-LR-RESIDENCE-10Y');
     const a = cl(child(), viaLongResidence);
     expect(rule(a).status).toBe('UNKNOWN');
-    expect(rule(a).explanation).toContain('不是按 Skilled Worker 路线得出的');
+    expect(rule(a).explanation).toContain(
+      '主申请人按长居（Long Residence）现在就可以申请定居',
+    );
+    expect(rule(a).explanation).toContain(
+      '子女可以在其获批以后申请（SW 39.1(b)、SW 41A.1）',
+    );
     expect(a.outcome).toBe('INSUFFICIENT_INFORMATION');
   });
 });

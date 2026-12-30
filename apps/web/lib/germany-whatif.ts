@@ -6,6 +6,7 @@ import {
   type DeFullRoute,
 } from '@uk-immigration/engine';
 import { germanyPermitToRenew } from '@uk-immigration/engine/germany';
+import { GermanyQuestions } from '../app/germany/simulate/fields';
 import { GermanyWhatIfControls } from '../app/germany/whatif/controls';
 import type { TranslationKey } from '../i18n';
 import {
@@ -15,6 +16,7 @@ import {
   validateGermanyStep,
   type GermanyDraft,
 } from './germany-draft';
+import { germanyMachine } from './germany-machine';
 import { validDate } from './dates';
 import type { CountryWhatIf } from './whatif';
 
@@ -558,4 +560,15 @@ export const germanyWhatIf: CountryWhatIf<GermanyDraft, GermanyWhatIf> = {
     return errors;
   },
   Controls: GermanyWhatIfControls,
+  // Whether each permit is still valid on the new date. What else a review
+  // asks is for special cases, left to the questionnaire.
+  dated: {
+    machine: germanyMachine,
+    Questions: GermanyQuestions,
+    asks: (id, blank) =>
+      !blank &&
+      /-(validTo|continuingUnder81|noOtherLossEvent|cardHeldAtDecision)$|^de-titles-\d+-trips$/.test(
+        id,
+      ),
+  },
 };

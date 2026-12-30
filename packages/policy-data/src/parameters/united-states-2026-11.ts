@@ -1007,7 +1007,7 @@ const parameter = <T>(value: T, sources: SourceRef[]): Parameter<T> => ({
 });
 
 export const unitedStatesFull2026_11 = {
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     englishExemptions: parameter(
       [

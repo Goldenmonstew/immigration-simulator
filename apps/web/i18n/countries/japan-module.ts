@@ -22,7 +22,7 @@ export const zhCN = {
   'jp.whatif.retentionDateEvidence':
     '调整此日可比较新增取消事由在施行前后的适用情况。',
   'jp.whatif.dateEvidence':
-    '改动递交日后，需要重新确认与原日期绑定的证据，例如当天是否在日本、在留是否有效、高度人材积分。要补录，请在问卷中先设定新递交日，再填写相应证据。',
+    '改动递交日后，只对原日期成立的回答要重新确认，例如当天是否在日本、在留是否有效，可以在下面直接回答。高度人材的积分证据请回到问卷，先设定新递交日再填。',
   'jp.whatif.prJapanese': '入管已认可永住所需的日语能力',
   'jp.whatif.natJapanese': '法务局已认可帰化所需的日语能力',
   'jp.whatif.interview': '已完成法务局面谈及适用评估',
@@ -55,7 +55,7 @@ export const zhCN = {
     '企業内転勤第2号与育成就労不在担保范围内。特定技能1号继续排除。施行时仍持旧企業内転勤者在原期限内视为第1号。',
   'jp.family-stay': '家族滞在 · 担保人在留资格',
   'jp.whatif.familyStayDateEvidence':
-    '家族滞在的担保人答案保留在原评估日。请到问卷确认新日期的资格，以及适用时的审理状态与处分日期。',
+    '家族滞在的担保人答案只对原评估日有效，可以在下面按新日期重新回答。适用时的审理状态与处分日期，请到问卷确认。',
   'jp.result.familyStayReformNotice':
     '改革栏列出家族滞在的担保资格和过渡适用。跨施行日的案件会核对审理状态、处分日期和适用的过渡条款。修法施行日见徽章。',
   'jp.result.reformNotice':
@@ -91,7 +91,7 @@ export const en: Record<keyof typeof zhCN, string> = {
   'jp.whatif.retentionDateEvidence':
     'Change this date to compare how the new grounds apply before and after commencement.',
   'jp.whatif.dateEvidence':
-    'Changing the filing date clears evidence tied to the previous date, such as presence in Japan, lawful status and highly skilled points. Set the new filing date in the questionnaire before entering the evidence for your route.',
+    'After a change of filing date, answers that held only for the previous date have to be confirmed again, such as being in Japan and having a valid status of residence; you can answer them below. Evidence of highly skilled points is entered in the questionnaire: set the new filing date there first.',
   'jp.whatif.prJapanese':
     'Immigration has confirmed Japanese ability for permanent residence',
   'jp.whatif.natJapanese':
@@ -133,7 +133,7 @@ export const en: Record<keyof typeof zhCN, string> = {
     'The sponsor scope excludes Intra-company Transferee (ii) and Employment for Skill Development. Specified Skilled Worker (i) remains excluded. Existing Intra-company Transferees at commencement are treated as holding category (i) until their original period expires.',
   'jp.family-stay': 'Dependent (家族滞在) · sponsor’s status',
   'jp.whatif.familyStayDateEvidence':
-    'The Dependent status sponsor answer stays attached to its original assessment date. Use the questionnaire to confirm the sponsor’s status on the new date and, where applicable, whether and when the application was decided.',
+    'The Dependent status sponsor answer held only for its original assessment date; you can answer it again for the new date below. Use the questionnaire to confirm, where applicable, whether and when the application was decided.',
   'jp.result.familyStayReformNotice':
     'The reform column checks Dependent status sponsorship and the transitional rules. For applications spanning commencement, it considers whether and when the application was decided and any applicable transitional provision. The badge gives the amendment’s commencement date.',
   'jp.result.reformNotice':

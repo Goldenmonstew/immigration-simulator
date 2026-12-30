@@ -613,8 +613,8 @@ export const sourcePages: Record<
       'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/minor-types.html',
     ],
     [
-      /Citizenship prohibitions/,
-      'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/become-canadian-citizen/eligibility/situtations-prevent-citizenship.html',
+      /^Check if you are eligible/,
+      'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/check-adult-eligibility.html',
     ],
     [
       /^CRA:/,
@@ -629,6 +629,10 @@ export const sourcePages: Record<
     [
       /^Citizenship test/,
       'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/test/study.html',
+    ],
+    [
+      /^Check if you are eligible/,
+      'https://www.canada.ca/en/immigration-refugees-citizenship/services/canadian-citizenship/adult-minor/who/check-adult-eligibility.html',
     ],
   ],
   'SRC-264': [

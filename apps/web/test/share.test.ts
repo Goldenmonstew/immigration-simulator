@@ -454,7 +454,19 @@ test('sharing rejects earnings that no questionnaire could hold', () => {
       ...draft,
       completed,
       ...(principal
-        ? { principal: { ...draft.timeline, incomeYears } }
+        ? {
+            timeline: {
+              ...draft.timeline,
+              episodes: draft.timeline.episodes.map((episode) => ({
+                ...episode,
+                role: 'DEPENDANT',
+                dependantOf: 'PARTNER',
+              })),
+            },
+            principal: { ...draft.timeline, incomeYears },
+            principalScreening: draft.screening,
+            principalCompleted: true,
+          }
         : { timeline: { ...draft.timeline, incomeYears } }),
     };
     return [
@@ -1404,11 +1416,10 @@ test('UK draft and share decoders reject invalid family maintenance answers', ()
     { premiumsConfirmed: '' },
     { accommodation: 'maybe' },
     { adultCoupleWithOnlyChildDependants: 1 },
-    { weeklyHousing: -1 },
     { weeklyCouncilTax: '0' },
-    { weeklyNetIncome: 42.001 },
-    { dependentChildren: 1.5 },
-    { premiumCounts: { carer: -1 } },
+    { dependentChildren: true },
+    { premiumCounts: [] },
+    { premiumCounts: { carer: '1' } },
     { premiumCounts: { unknown: 1 } },
   ]) {
     for (const key of ['timeline', 'principal']) {
@@ -1420,6 +1431,167 @@ test('UK draft and share decoders reject invalid family maintenance answers', ()
       expect(decodeDraft(btoa(JSON.stringify(value)))).toBeUndefined();
     }
   }
+});
+
+// One page of the questionnaire each: answers under which it asks for amounts,
+// others that hide those questions again, and amounts it does not accept.
+const amountPages: {
+  page: string;
+  step: number;
+  id: string;
+  person: (amounts: object, hidden: boolean) => Partial<PersonTimeline>;
+  amounts: object[];
+}[] = [
+  {
+    page: 'the partner’s benefits',
+    step: 5,
+    id: 'family-maintenance-',
+    person: (amounts, hidden) => ({
+      episodes: [
+        {
+          route: 'FAMILY_PARTNER_OR_PARENT',
+          role: 'MAIN',
+          familyPermission: 'PARTNER_FIVE_YEAR',
+          validFrom: '2021-10-01',
+          validTo: '2027-06-01',
+        },
+      ],
+      relationships: [{ type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' }],
+      ...(!hidden && { partnerSpecifiedBenefit: true }),
+      familyMaintenance: {
+        applicationDate: '2026-11-28',
+        decisionDate: '2027-01-15',
+        adultCoupleWithOnlyChildDependants: true,
+        dependentChildren: 0,
+        premiumsConfirmed: true,
+        weeklyNetIncome: 150,
+        weeklyHousing: 0,
+        weeklyCouncilTax: 0,
+        cashSavings: 0,
+        ...amounts,
+      },
+    }),
+    amounts: [
+      { weeklyNetIncome: -50 },
+      { weeklyHousing: 42.001 },
+      { dependentChildren: 1.5 },
+      { premiumCounts: { carer: -1 } },
+    ],
+  },
+  {
+    page: 'the settlement salary',
+    step: 2,
+    id: 'episode-0-row-e-',
+    person: (amounts, hidden) => ({
+      episodes: [
+        {
+          route: 'SKILLED_WORKER',
+          role: 'MAIN',
+          validFrom: '2021-12-20',
+          validTo: '2027-06-30',
+          socCode: '2112',
+          salary: 40000,
+          retainedTier2Application: true,
+          skilledWorkerRowE: {
+            date: '2026-11-28',
+            qualifying: !hidden,
+            ...amounts,
+          },
+        },
+      ],
+    }),
+    amounts: [{ eligiblePay: -100 }, { weeklyHours: 0 }, { weeklyHours: -1 }],
+  },
+  {
+    page: 'a student’s funds',
+    step: 2,
+    id: 'episode-0-student-',
+    person: (amounts, hidden) => ({
+      episodes: [
+        {
+          route: 'STUDENT',
+          role: 'MAIN',
+          validFrom: '2026-12-01',
+          validTo: '2027-06-30',
+          studentFunds: {
+            appliedOn: hidden ? '2020-01-01' : '2026-11-30',
+            applicationKind: 'entry-clearance',
+            studyType: 'london',
+            courseMonths: 9,
+            outstandingFees: 5000,
+            accommodationDeposit: 0,
+            ...amounts,
+          },
+        },
+      ],
+    }),
+    amounts: [{ cash: -5 }, { courseMonths: 0 }, { outstandingFees: -1 }],
+  },
+];
+test.each(amountPages)(
+  'an amount on $page still to be corrected does not lose the draft',
+  ({ step, id, person, amounts }) => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, value),
+    });
+    const base = skilledWorkerDraft();
+    const draftWith = (typed: object, hidden = false): Draft => ({
+      ...base,
+      timeline: { ...base.timeline, ...person(typed, hidden) },
+    });
+    const readBack = (draft: Draft) => {
+      storage.set('uk-immigration-draft-v1', JSON.stringify(draft));
+      return draftStorage();
+    };
+    const link = (draft: Draft) =>
+      decodeDraft(Buffer.from(JSON.stringify(draft)).toString('base64url'));
+    for (const typed of amounts) {
+      const [key, value] = Object.entries(typed)[0];
+      const error =
+        key === 'premiumCounts'
+          ? `${id}premium-${Object.keys(value)[0]}`
+          : id + key;
+      // Not finished: read back as typed, and its step asks to correct it.
+      const open = { ...draftWith(typed), step, completed: false };
+      expect(readBack(open), error).toEqual({ draft: open, available: true });
+      expect(Object.keys(validateStep(open))).toEqual([error]);
+      // A finished one passed that check: no page can have stored this.
+      const finished = draftWith(typed);
+      expect(readBack(finished).rejected, error).toBe(true);
+      expect(link(finished)).toBeUndefined();
+      // Once the question is hidden, the check passes over it and so does the
+      // result.
+      const hidden = draftWith(typed, true);
+      expect(validateStep({ ...hidden, step })).toEqual({});
+      expect(readBack(hidden)).toEqual({ draft: hidden, available: true });
+      expect(ukModule.run(hidden, 'en')).toEqual(
+        ukModule.run(draftWith({}, true), 'en'),
+      );
+    }
+    vi.unstubAllGlobals();
+  },
+);
+test('text left in an amount of the maintenance group is read back as unanswered', () => {
+  const [{ person }] = amountPages;
+  const base = skilledWorkerDraft();
+  const open = (amounts: object): Draft => ({
+    ...base,
+    step: 5,
+    completed: false,
+    timeline: { ...base.timeline, ...person(amounts, false) },
+  });
+  // The page holds “5-” as NaN, and storage as null.
+  expect(
+    ukModule.decodeDraft(
+      JSON.parse(
+        JSON.stringify(
+          open({ weeklyNetIncome: NaN, premiumCounts: { carer: NaN } }),
+        ),
+      ),
+    ),
+  ).toEqual(open({ weeklyNetIncome: undefined, premiumCounts: {} }));
 });
 
 // A finished Skilled Worker questionnaire with every screening answer given.

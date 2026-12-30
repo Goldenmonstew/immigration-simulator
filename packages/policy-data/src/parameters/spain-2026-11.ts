@@ -415,7 +415,7 @@ const retirementRows = (
 
 export const spainFull2026_11 = {
   ruleSetId: 'es.current-law',
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     ...spain2026_11.values,
     ...nationalityValues,
@@ -523,7 +523,16 @@ export const spainFull2026_11 = {
     // passes (RDL 46/2026 preámbulo I, art. 2).
     amounts2027From: {
       value: '2027-01-01',
-      sources: [smi2027, pension2027, budgetCarriedOver],
+      sources: [
+        smi2027,
+        pension2027,
+        {
+          srcId: 'SRC-869',
+          locator:
+            'Resolución de 22 de diciembre de 2026: convalidación del RDL 46/2026',
+        },
+        budgetCarriedOver,
+      ],
     },
     tieRenewal: {
       value: { age: 30, olderYears: 10, earlyMonths: 2, lateMonths: 3 },

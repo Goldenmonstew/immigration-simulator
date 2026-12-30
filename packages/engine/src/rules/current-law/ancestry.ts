@@ -92,7 +92,24 @@ export const clAncestryResidence5Y = defineRule(
     assumptions.push(
       ...residenceAssumptions(ctx.timeline, ctx.simulationDate, residence, L),
     );
-    const { start, referenceDate } = residence;
+    const { start, referenceDate, applicationDate } = residence;
+    if (
+      referenceDate < ctx.simulationDate &&
+      applicationDate! > ctx.simulationDate
+    ) {
+      const [maxDays, before] = [
+        cl.values.continuousResidenceMaxAbsenceDays.value,
+        cl.values.continuousResidenceLegacyPermissionBefore.value,
+      ];
+      return {
+        status: 'FAIL',
+        explanation: L(
+          `已转其他路线，按 CR 1.1(d) 从最近一次 UK Ancestry 主申请人许可到期日 ${referenceDate} 倒算。在 ${before} 以前获批的许可期间离境，每个 12 个月都算到申请日在当年的同一天为止（CR 3.2）。按 ${ctx.simulationDate} 申请来算，有一个 12 个月离境超过 ${maxDays} 天，${years} 年合格期不成立；最早 ${applicationDate} 申请，自 ${start} 起的合格期满 ${years} 年（UKA 13.1–14.1）。`,
+          `After switching routes, the period is counted back from the expiry of the last UK Ancestry main applicant permission on ${referenceDate} (CR 1.1(d)). For absences with permission granted before ${before}, each 12 months ends on the application’s own day of the year (CR 3.2). Counted for an application on ${ctx.simulationDate}, one of them has more than ${maxDays} days abroad, so the ${years} years are not met; from ${applicationDate} at the earliest, the qualifying period from ${start} reaches ${years} years (UKA 13.1–14.1).`,
+        ),
+        assumptions,
+      };
+    }
     if (referenceDate < ctx.simulationDate) {
       return {
         status: 'PASS',

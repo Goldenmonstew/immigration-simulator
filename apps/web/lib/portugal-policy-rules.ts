@@ -35,6 +35,14 @@ const lapsedCard = [
   ...portugalTimeCertificateSources,
 ];
 const visaEnded = portugal2026_11.values.visaAcceptedUntil.sources;
+// The permit held while a claim for international protection is decided.
+const provisionalPermit = [
+  src('SRC-691', 'Lei 27/2008 art. 27 n.º 1 (p32)'),
+  src('SRC-690', 'Lei 27/2008 art. 27 n.º 1 (p21)'),
+];
+// The one issued once it is granted, and what the foreigners law is to it.
+const protectionPermit = src('SRC-690', 'Lei 27/2008 arts. 65, 67 (pp29–30)');
+const protectionScope = src('SRC-123', 'art. 4 n.º 2 b)–c) (p31)');
 function rule(
   id: keyof typeof ptConditionTitles,
   sources: SourceRef[],
@@ -92,8 +100,19 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-121', 'arts. 6, 15'),
       ...lapsedCard,
       ...visaEnded,
+      ...provisionalPermit,
+      protectionPermit,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-143', 'PD-144', 'PD-145', 'PD-433'],
+    [
+      'PD-140',
+      'PD-141',
+      'PD-142',
+      'PD-143',
+      'PD-144',
+      'PD-145',
+      'PD-433',
+      'PD-743',
+    ],
   ),
   rule(
     'PT-A02-TITLE',
@@ -112,8 +131,10 @@ export const portugalRules: RuleMeta[] = [
       src('SRC-122', 'fundamentação D.5'),
       ...lapsedCard,
       ...visaEnded,
+      ...provisionalPermit,
+      protectionPermit,
     ],
-    ['PD-140', 'PD-141', 'PD-142', 'PD-145', 'PD-433'],
+    ['PD-140', 'PD-141', 'PD-142', 'PD-144', 'PD-145', 'PD-433', 'PD-743'],
   ),
   rule(
     'PT-A03',
@@ -272,8 +293,10 @@ export const portugalRules: RuleMeta[] = [
         'https://aima.gov.pt/pt/viver/autorizacao-de-residencia-permanente-art-80-o',
       ),
       ...lapsedCard,
+      protectionScope,
+      protectionPermit,
     ],
-    ['PD-142', 'PD-145', 'PD-146', 'PD-433'],
+    ['PD-142', 'PD-145', 'PD-146', 'PD-433', 'PD-744'],
   ),
   rule(
     'PT-B01-CANCELLATION-RISK',
@@ -284,8 +307,19 @@ export const portugalRules: RuleMeta[] = [
         'Lei 62/2026 art. 4 (art. 85, p8)',
         'https://files.diariodarepublica.pt/1s/2026/09/17600/0006000111.pdf',
       ),
+      // How long a permit lasts at most: ordinary, a relative's, for study,
+      // golden visa, for protection, and as the last decree extended it.
+      src('SRC-123', 'Lei 23/2007 art. 75(1), p65'),
+      src('SRC-123', 'art. 107 n.º 1 (p82)'),
+      src('SRC-123', 'art. 92 n.º 2 (p76)'),
+      src('SRC-123', 'art. 91 n.º 2 (p73)'),
+      src('SRC-123', 'art. 90-A n.º 2 (p72)'),
+      src('SRC-690', 'Lei 27/2008 art. 67 n.º 2 (p29)'),
+      src('SRC-690', 'Lei 27/2008 art. 67 n.º 1 (p29)'),
+      src('SRC-546', 'DL 85-B/2025 art. 2(1), p2'),
+      protectionScope,
     ],
-    ['PD-146'],
+    ['PD-146', 'PD-744'],
   ),
   rule(
     'PT-B01-TITLE',
@@ -431,6 +465,7 @@ export const portugalRules: RuleMeta[] = [
         'Q11, p9',
         'https://aima.gov.pt/media/pages/documents/65bdef72e3-1738778874/pi_portugues.pdf',
       ),
+      ...provisionalPermit,
       src('SRC-123', 'arts. 121-I, 125–126'),
       src(
         'SRC-491',
@@ -898,6 +933,7 @@ export const portugalRules: RuleMeta[] = [
         'DR 9/2018 art. 2 (DR 84/2007 art. 63(16))',
         'https://files.diariodarepublica.pt/1s/2018/09/17500/0471804757.pdf',
       ),
+      src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)'),
     ],
     ['PD-145', 'PD-149'],
   ),

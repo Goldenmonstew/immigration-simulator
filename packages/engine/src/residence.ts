@@ -142,17 +142,25 @@ export function notePlanned(
   };
 }
 
-/** For a projected filing after the final grant, assume renewal of that grant only. */
+/**
+ * For a projected filing after the final grant, assume renewal of that grant
+ * only, for as long as the period can still be completed after the filing (CR
+ * 1.1(b)); up to the filing itself, that would move it on by a day.
+ */
 export function timelineAtFiling(
   timeline: PersonTimeline,
   date: IsoDate,
 ): PersonTimeline {
   const last = finalGrant(timeline);
   if (!last || date <= last.validTo) return timeline;
+  const validTo = addDays(
+    date,
+    cl.values.continuousResidenceReferenceDays.value,
+  );
   return {
     ...timeline,
     episodes: timeline.episodes.map((e) =>
-      e === last ? { ...e, validTo: date, recordedTo: recordedEnd(e) } : e,
+      e === last ? { ...e, validTo, recordedTo: recordedEnd(e) } : e,
     ),
   };
 }
@@ -627,13 +635,18 @@ export function currentResidence(
     const run = runAt(ancestryExpiry);
     if (!run.episodes.length) return undefined;
     // The residence is fixed at the expiry; the filing can wait for a
-    // declared return to the UK (UKA 10.2(d)).
-    const applied = checkLocation
-      ? nextKnownApplicationDate(timeline, notBefore)
-      : notBefore;
-    if (!applied) return undefined;
-    const result = asOf(run, ancestryExpiry, applied);
-    return result.completion <= ancestryExpiry ? result : undefined;
+    // declared return to the UK (UKA 10.2(d)), and up to a year for the fixed
+    // windows of CR 3.2, which end on the day of the year it is made on.
+    const filing = (from: IsoDate) =>
+      checkLocation ? nextKnownApplicationDate(timeline, from) : from;
+    let applied = filing(notBefore);
+    const last = applied && addYears(applied, 1);
+    while (applied && applied <= last!) {
+      const result = asOf(run, ancestryExpiry, applied);
+      if (result.completion <= ancestryExpiry) return result;
+      applied = fixed.length ? filing(addDays(applied, 1)) : undefined;
+    }
+    return undefined;
   }
   const run = runAt(application);
   if (!run.episodes.length) return undefined;

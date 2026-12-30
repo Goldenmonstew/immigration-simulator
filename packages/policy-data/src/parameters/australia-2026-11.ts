@@ -676,7 +676,7 @@ export const auFeesFirstCheckedOn = '2026-11-23';
 // The second instalment is per chargeable adult, subject to each item's exemptions.
 export const auCharges = {
   verifiedThrough: {
-    value: '2026-12-21',
+    value: '2026-12-29',
     sources: [
       {
         srcId: 'SRC-680',
@@ -915,7 +915,7 @@ export const auRegionalParameters = {
 
 export const australiaFull2026_11 = {
   ruleSetId: 'au.current-law-2026-11',
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     ...australia2026_11.values,
     ...auRegionalParameters,

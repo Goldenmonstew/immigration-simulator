@@ -322,7 +322,7 @@ export const nzFamilyParameters = {
   // The day those tables were last checked. Their last row is open-ended, so a
   // period that ends later may fall under a median not yet published.
   parentMedianIncomeVerifiedThrough: {
-    value: '2026-12-21',
+    value: '2026-12-29',
     sources: [
       {
         srcId: 'SRC-243',
@@ -1364,7 +1364,7 @@ export const nzCommonParameters = {
 
 export const newZealandFull2026_11 = {
   ruleSetId: 'nz.current-law',
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     ...newZealand2026_11.values,
     ...nzCommonParameters,

@@ -11,6 +11,30 @@ export function gapRules(assessment: CountryPathway) {
   );
 }
 
+const isLanguage = ({ id }: { id: string }) =>
+  id === 'CL-ENGLISH' || id === 'CL-KOL';
+
+/**
+ * The English and Life in the UK requirements known not to be met on the date
+ * the UK's current law gives: one's own or, for a dependant, the principal's
+ * that the date rests on. The engine checks both for that date without moving
+ * it, so with one of them it is only the day the time requirements are met.
+ */
+export function unmetOnDate(assessment: CountryPathway) {
+  if (!assessment.earliestDate) return [];
+  const principal = assessment.checks
+    .filter(({ id }) => assessment.decidedBy?.includes(id))
+    .flatMap(({ principalNeeds = [] }) => principalNeeds);
+  return [
+    ...gapRules(assessment)
+      .filter((rule) => isLanguage(rule) && rule.status === 'NOT_MET')
+      .map(({ title }) => ({ title, principal: false })),
+    ...principal
+      .filter((rule) => isLanguage(rule) && rule.status === 'FAIL')
+      .map(({ title }) => ({ title, principal: true })),
+  ];
+}
+
 /**
  * The rule naming the pathway the conclusion rests on: the Earned Settlement
  * entry (earnings, British connection, public service, transitional

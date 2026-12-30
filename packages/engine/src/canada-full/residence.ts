@@ -671,7 +671,7 @@ function citizenshipChecks(
       [
         ref('SRC-074', 'Citizenship Act s.5(1)(d)'),
         ref('SRC-260', 'Citizenship Regulations s.14; Act s.5(3)'),
-        ref('SRC-263', 'Language evidence: CLB/NCLC'),
+        ref('SRC-263', 'Language skills document (adults 18 to 54 only)'),
       ],
       lang?.waiver === 'pending' ? ['PD-259'] : undefined,
     ),
@@ -727,7 +727,10 @@ function citizenshipChecks(
           : ''),
       [
         ref('SRC-260', 'Citizenship Act ss.5(1)(f), 19–20, 22(1)(e)'),
-        ref('SRC-262', 'Citizenship prohibitions'),
+        ref(
+          'SRC-262',
+          'Check if you are eligible: advised to leave Canada; “Do any of the following apply to you”',
+        ),
       ],
       ['PD-243'],
     ),

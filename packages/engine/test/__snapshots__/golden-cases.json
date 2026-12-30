@@ -2552,7 +2552,7 @@
         ],
         "rules": {
           "CL-SCOPE": "PASS",
-          "CL-SW-CHILD": "FAIL",
+          "CL-SW-CHILD": "PASS",
           "CL-ENGLISH": "PASS",
           "CL-KOL": "PASS",
           "CL-LR-RESIDENCE-10Y": "FAIL"

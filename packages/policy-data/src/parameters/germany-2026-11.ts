@@ -274,7 +274,7 @@ export const dePracticeConfirmedFrom = '2026-11-23';
 
 export const germanyFull2026_11 = {
   ruleSetId: 'de.current-law-2026-11',
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     ...germany2026_11.values,
     // Standard needs (Regelbedarfsstufen 1 to 6) in the household budget, for

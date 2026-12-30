@@ -29,6 +29,7 @@ export function GermanyWhatIfControls({
   knobs,
   update,
   errors,
+  dated,
 }: WhatIfControlsProps<GermanyDraft, GermanyWhatIf>) {
   const { t } = useTranslation();
   const settlement = hasGermanyCommonStep(afterDraft);
@@ -152,6 +153,7 @@ export function GermanyWhatIfControls({
         <p id="de-whatif-date-hint">{t('de.whatif.dateHint')}</p>
         {error('date')}
       </div>
+      {dated}
 
       {settlement && (
         <>

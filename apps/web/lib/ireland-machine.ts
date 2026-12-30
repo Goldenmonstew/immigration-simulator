@@ -156,19 +156,35 @@ export function irelandResult(draft: IrelandDraft, locale: Locale) {
     trips: [],
     locale,
   };
-  const result = evaluateIrelandFull({ ...empty, pathways: [] });
   // Each pathway is assessed on its own answers, in the fixed pathway order.
   const selected = IRELAND_PATHWAYS.filter((id) => draft.pathways.includes(id));
+  // These pathways also read the date on the IRP, which may be the only one
+  // given. The permission it is for tells whether it is taken as renewed.
+  const irpExpiresOn = selected.some((id) =>
+    (PATHWAY_GROUPS.stamps as readonly string[]).includes(id),
+  )
+    ? draft.registration?.irpExpiresOn
+    : undefined;
+  const result = evaluateIrelandFull({
+    ...empty,
+    permissions: irpExpiresOn
+      ? (draft.permissions ?? []).map((permission) => ({
+          ...permission,
+          to: irpExpiresOn,
+        }))
+      : [],
+    pathways: [],
+  });
   const assessed = selected.map((id) =>
     evaluateIrelandFull({ ...irelandRequest(draft, id), locale }),
   );
   result.columns[0].pathways = assessed.flatMap(
     ({ columns }) => columns[0].pathways,
   );
-  // The permissions and the LTR registration can each end with a card taken as
-  // renewed; the pathways name the same ones.
+  // The permissions, the IRP and the LTR registration can each end with a card
+  // taken as renewed; the pathways name the same ones.
   const cards = new Map(
-    assessed.flatMap(({ renewedCards = [] }) =>
+    [result, ...assessed].flatMap(({ renewedCards = [] }) =>
       renewedCards.map((card) => [card.to, card]),
     ),
   );

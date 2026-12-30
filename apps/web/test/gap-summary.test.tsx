@@ -14,6 +14,9 @@ import {
 import { LocaleContext } from '../i18n/locale';
 import { t } from '../i18n';
 import { firstSentence, remainingTime } from '../lib/gap-summary';
+import { shownDates } from '../lib/progress';
+import { ukModule } from '../lib/uk-module';
+import { partnerOfWorkerWith, skilledWorkerWith } from './uk-skilled-worker';
 
 const rule = (
   id: string,
@@ -102,6 +105,118 @@ test('task 49 / A6#7: a conditional completion is not shown as the earliest date
   expect(html).toContain('2028-11-01 起可按较短路径重新评估');
   expect(html).not.toContain('最早可申请日期为 2041-06-01');
 });
+
+// What the principal a dependant depends on still needs on that date.
+const needs = (
+  status: RuleOutcome['status'],
+  ...items: [RuleOutcome['id'], 'FAIL' | 'UNKNOWN'][]
+): RuleOutcome => ({
+  ...rule('CL-SW-PARTNER-5Y', status),
+  principalNeeds: items.map(([id, status]) => ({ id, title: id, status })),
+});
+test.each<[string, RuleOutcome[], string[]?]>([
+  ['“CL-ENGLISH”', [rule('CL-ENGLISH', 'FAIL')]],
+  ['“CL-KOL”', [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'FAIL')]],
+  [
+    '“CL-ENGLISH”、“CL-KOL”',
+    [rule('CL-ENGLISH', 'FAIL'), rule('CL-KOL', 'FAIL')],
+  ],
+  [
+    '主申请人的“CL-ENGLISH”',
+    [needs('UNKNOWN', ['CL-ENGLISH', 'FAIL'], ['CL-KOL', 'UNKNOWN'])],
+  ],
+  // Away on the day of the assessment, the rule itself is not met.
+  ['主申请人的“CL-KOL”', [needs('FAIL', ['CL-KOL', 'FAIL'])]],
+  [
+    '“CL-ENGLISH”、主申请人的“CL-ENGLISH”',
+    [needs('UNKNOWN', ['CL-ENGLISH', 'FAIL']), rule('CL-ENGLISH', 'FAIL')],
+  ],
+  // Still to be confirmed, another requirement, or on another pathway only.
+  ['', [rule('CL-ENGLISH', 'UNKNOWN'), rule('CL-KOL', 'UNKNOWN')]],
+  ['', [rule('CL-FAMILY-FINANCIAL', 'FAIL')]],
+  [
+    '',
+    [rule('CL-PROTECTION-STATUS', 'UNKNOWN'), rule('CL-ENGLISH', 'FAIL')],
+    ['CL-PROTECTION-STATUS'],
+  ],
+  ['', [needs('UNKNOWN', ['CL-ENGLISH', 'UNKNOWN'], ['CL-SW-SALARY', 'FAIL'])]],
+  [
+    '',
+    [needs('UNKNOWN', ['CL-ENGLISH', 'FAIL']), rule('CL-KOL', 'UNKNOWN')],
+    ['CL-KOL'],
+  ],
+])(
+  'the projected date is only when the time requirements are met with %s not met on it',
+  (unmet, listed, decidedBy = listed.map(({ id }) => id)) => {
+    const date = '2028-01-04';
+    const html = render(
+      assessment({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: date,
+        rules: listed,
+        decidedBy,
+      }),
+    );
+    const timeMet = `${date} 起满足时间条件（${unmet}还要另外满足`;
+    const earliest = `最早可申请日期为 ${date}`;
+    expect(html).toContain(unmet ? timeMet : earliest);
+    expect(html).not.toContain(unmet ? earliest : '起满足时间条件');
+  },
+);
+
+test.each(['zh-CN', 'en'] as const)(
+  'a date is an application date only with enough English for it, a dependant’s principal’s too, in %s',
+  (locale) => {
+    const english =
+      locale === 'en' ? '“Settlement English requirement”' : '“定居英语要求”';
+    const [own, theirs] =
+      locale === 'en'
+        ? [english, `the principal applicant’s ${english}`]
+        : [english, `主申请人的${english}`];
+    const date = '2028-06-01';
+    for (const [draft, unmet] of [
+      [skilledWorkerWith('B1'), own],
+      [skilledWorkerWith('B2')],
+      [skilledWorkerWith()],
+      [partnerOfWorkerWith('B1'), theirs],
+      [partnerOfWorkerWith('B2')],
+      [partnerOfWorkerWith()],
+    ] as const) {
+      const result = runSimulation(draft, locale);
+      const current = result.byRuleSet['current-law-2026-11']!;
+      expect(current.earliestDate).toBe(date);
+      const html = renderToStaticMarkup(
+        <LocaleContext value={{ locale, setLocale: () => {} }}>
+          <ResultView
+            result={{
+              ...result,
+              byRuleSet: { 'current-law-2026-11': current },
+            }}
+            draft={draft}
+          />
+        </LocaleContext>,
+      );
+      const label = unmet ? 'country.timeDate' : 'result.earliest';
+      expect(html).toContain(
+        `<dt>${t(label, locale)}</dt><dd><time dateTime="${date}">`,
+      );
+      const earliest = t('gap.earliest', locale).replace('{date}', date);
+      if (unmet) {
+        expect(html).toContain(
+          t('gap.timeMet', locale)
+            .replace('{date}', date)
+            .replace('{rules}', unmet),
+        );
+        expect(html).not.toContain(earliest);
+      } else expect(html).toContain(earliest);
+      // The progress page gives the dates under the names shown here.
+      const [column] = ukModule.run(draft, locale).columns;
+      expect(shownDates(ukModule, column.pathways[0])).toEqual([
+        { label, date },
+      ]);
+    }
+  },
+);
 
 test.each(['POTENTIALLY_ELIGIBLE', 'LIKELY_NOT_ELIGIBLE'] as const)(
   '%s with decidedBy only lists gaps from the selected pathway in rule order',
@@ -243,6 +358,30 @@ test('links contain only mapped control keys and unmapped rules have no action',
     <GapSummary assessment={assessment()} />,
   );
   expect(readOnly).not.toContain('/uk/whatif');
+});
+
+test('a later date has one link to the date control: its rule’s, or its own where that rule is met', () => {
+  const dated = (...listed: RuleOutcome[]) =>
+    render(
+      assessment({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        earliestDate: '2028-01-04',
+        rules: listed,
+      }),
+    ).match(/<a [^>]*focus=date[^>]*>/g);
+  const [english, met, unmet] = [
+    rule('CL-ENGLISH', 'UNKNOWN'),
+    rule('CL-GT-DEPENDANT', 'PASS'),
+    rule('CL-GT-DEPENDANT', 'FAIL'),
+  ];
+  for (const listed of [[met], [english, met]]) {
+    expect(dated(...listed)).toHaveLength(1);
+    expect(dated(...listed)![0]).toContain(
+      `aria-label="${t('gap.try')}：2028-01-04"`,
+    );
+  }
+  expect(dated(english, unmet)).toHaveLength(1);
+  expect(dated(english, unmet)![0]).toContain('：CL-GT-DEPENDANT"');
 });
 
 test.each([

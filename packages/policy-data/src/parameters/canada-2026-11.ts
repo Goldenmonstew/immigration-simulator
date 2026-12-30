@@ -58,7 +58,7 @@ export const caRoundsRegisteredThrough = '2026-12-21';
 // Full assessment uses its own policy date; the time-only entry retains its original version.
 export const canadaFull2026_11 = {
   ruleSetId: 'ca.current-law-2026-11' as const,
-  asOf: '2026-12-21',
+  asOf: '2026-12-29',
   values: {
     ...canada2026_11.values,
     federalCriminality: {
@@ -192,7 +192,13 @@ export const canadaFull2026_11 = {
       sources: [
         {
           srcId: 'SRC-263',
-          locator: 'Citizenship language evidence: CLB/NCLC level',
+          locator:
+            'Language skills document: level 4 or higher in speaking and listening',
+        },
+        {
+          srcId: 'SRC-263',
+          locator:
+            'Check if you are eligible: English or French at CLB level 4 or higher (ages 18 to 54)',
         },
       ],
     },

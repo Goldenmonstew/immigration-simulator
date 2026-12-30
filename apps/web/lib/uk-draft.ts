@@ -1,3 +1,4 @@
+import type { PersonTimeline } from '@uk-immigration/engine';
 import {
   asylumSupportRepaymentNames,
   skilledWorkerTier2TransitionRates,
@@ -9,6 +10,7 @@ import {
 import type { DraftReadMode } from './country-module';
 import { nationalityFromInput } from './country-names';
 import {
+  activeUkAnswers,
   type Draft,
   familyMaintenanceInputErrors,
   needsPrincipal,
@@ -55,17 +57,27 @@ function unansweredStep(draft: Draft) {
 
 // Until task 240 Safari did not match a typed name such as 中国 and stored
 // the text itself. Text that matches no country is left for the field's error.
-function withNationalityCodes(draft: Draft): Draft {
-  const coded = (person: Draft['timeline']) => ({
+// Text in an amount that is no number was stored as null: it is unanswered.
+function readBack(draft: Draft): Draft {
+  const read = (person: PersonTimeline) => ({
     ...person,
     nationality: nationalityFromInput(person.nationality) ?? person.nationality,
+    ...(person.familyMaintenance && {
+      familyMaintenance: withoutNull(person.familyMaintenance),
+    }),
   });
   return {
     ...draft,
-    timeline: coded(draft.timeline),
-    ...(draft.principal && { principal: coded(draft.principal) }),
+    timeline: read(draft.timeline),
+    ...(draft.principal && { principal: read(draft.principal) }),
   };
 }
+const withoutNull = <T extends object>(answers: T): T =>
+  Object.fromEntries(
+    Object.entries(answers)
+      .filter(([, value]) => value !== null)
+      .map(([key, value]) => [key, obj(value) ? withoutNull(value) : value]),
+  ) as T;
 
 export function decodeUkDraft(
   value: unknown,
@@ -103,17 +115,15 @@ export function decodeUkDraft(
   )
     return undefined;
   // A finished questionnaire is assessed on its simulation date, with the
-  // earnings in it.
-  if (
-    draft.completed &&
-    (!validDate(draft.simulationDate) ||
-      [draft.timeline, draft.principal].some((person) =>
-        person?.incomeYears.some((row) => !incomeYear({ ...row })),
-      ))
-  )
-    return undefined;
+  // amounts in the answers it shows. Hidden ones were not checked.
+  if (draft.completed) {
+    if (!validDate(draft.simulationDate)) return undefined;
+    const { timeline, principal } = activeUkAnswers(draft);
+    if ([timeline, principal].some((person) => person && !validAmounts(person)))
+      return undefined;
+  }
   const step = draft.completed ? unansweredStep(draft) : undefined;
-  const read = withNationalityCodes(draft);
+  const read = readBack(draft);
   if (step === undefined) return read;
   if (mode !== 'show-correction') return undefined;
   return {
@@ -217,6 +227,38 @@ const incomeYear = (row: Row, earnings = nonnegative) =>
   optional(row.earnings, earnings) &&
   optional(row.partnerEarnings, earnings);
 
+const studentFunds = (value: unknown) =>
+  obj(value) && !Object.keys(ukStudentFundsInputErrors(value)).length;
+const familyMaintenance = (value: unknown) =>
+  obj(value) && !Object.keys(familyMaintenanceInputErrors(value)).length;
+
+/** Whether the amounts are ones the questionnaire accepts. */
+const validAmounts = (person: PersonTimeline) =>
+  person.incomeYears.every((row) => incomeYear({ ...row })) &&
+  person.episodes.every(
+    (episode) =>
+      optional(episode.skilledWorkerRowE, rowE) &&
+      optional(episode.studentFunds, studentFunds),
+  ) &&
+  optional(person.familyMaintenance, familyMaintenance);
+
+/**
+ * The answers with an amount each question accepts in place of every number,
+ * and of the null left by text that is none: for an unfinished questionnaire,
+ * as for the earnings below.
+ */
+const withAnyAmount = (value: unknown): unknown =>
+  amount(value) || value === null
+    ? 1
+    : obj(value)
+      ? Object.fromEntries(
+          Object.entries(value).map(([key, item]) => [
+            key,
+            withAnyAmount(item),
+          ]),
+        )
+      : value;
+
 // The type of every field in each list row, as the questionnaire writes it.
 const rowChecks: Record<string, (row: Row) => boolean> = {
   episodes: (row) =>
@@ -229,15 +271,8 @@ const rowChecks: Record<string, (row: Row) => boolean> = {
     optional(row.socCode, (v) => typeof v === 'string') &&
     optional(row.salary, amount) &&
     optional(row.retainedTier2Application, bool) &&
-    optional(row.skilledWorkerRowE, rowE) &&
-    optional(
-      row.studentFunds,
-      (value) =>
-        !!value &&
-        typeof value === 'object' &&
-        !Array.isArray(value) &&
-        Object.keys(ukStudentFundsInputErrors(value)).length === 0,
-    ),
+    optional(row.skilledWorkerRowE, (v) => rowE(withAnyAmount(v))) &&
+    optional(row.studentFunds, (v) => studentFunds(withAnyAmount(v))),
   absences: (row) => dateField(row.from) && dateField(row.to),
   // Until it is finished, an amount can be one the questionnaire will ask to
   // correct.
@@ -382,13 +417,8 @@ function validTimeline(value: unknown): boolean {
         timeline.cashSavings < 0)) ||
     (timeline.partnerSpecifiedBenefit !== undefined &&
       typeof timeline.partnerSpecifiedBenefit !== 'boolean') ||
-    !optional(
-      timeline.familyMaintenance,
-      (answer) =>
-        !!answer &&
-        typeof answer === 'object' &&
-        !Array.isArray(answer) &&
-        Object.keys(familyMaintenanceInputErrors(answer)).length === 0,
+    !optional(timeline.familyMaintenance, (value) =>
+      familyMaintenance(withAnyAmount(value)),
     ) ||
     (exception !== undefined &&
       (!exception ||

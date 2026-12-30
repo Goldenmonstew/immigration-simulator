@@ -346,9 +346,14 @@ export const zhCN = {
     '主申请人的筛查需要专业复核。现行 Skilled Worker 伴侣定居按伴侣本人评估（SW 38.1、39.1(b)）。',
   'principal.settled': '主申请人是否已定居',
   'principal.takenAsSettled':
-    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} 作为 Skilled Worker 定居，前提是那次申请符合条件、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。',
+    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} {by}先定居，前提是那次申请符合条件。修改主申请人的时间线，会取消这个假设。',
+  'principal.takenAsSettledUnrefused':
+    '这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 {date} {by}先定居，前提是那次申请符合条件、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。',
+  'principal.takenAsSettledBy': '按“{title}”',
   'principal.settledDate': '定居获批日期',
   'principal.settledRoute': '定居时所持签证路线',
+  'principal.settledRouteHint':
+    '旧签证这样选：Tier 2 (General) 选“技术工作者”，Tier 1 (Exceptional Talent) 选“全球人才”，Innovator 选“创新创始人”，Tier 1 (Entrepreneur、Investor、General) 和 Representative of an Overseas Business 选“其他”。',
   'episodes.immigrationSalaryList':
     '此次获批许可的担保岗位是否在 Immigration Salary List 上',
   'episodes.immigrationSalaryListHint': `Immigration Salary List 是政府公布的一份职业名单，名单内的岗位可用较低的薪资门槛。请按这次 CoS 签发时有效的名单版本核对 SOC 代码，以及条目对地区、岗位的附加条件；${pre2024Rules} 前签发的 CoS 按当时的 Appendix Shortage Occupation List 核对。不确定可留空：模拟器会按 SOC 代码和名单条目推断，推断不了的标为待确认。HC 791 自 ${islDeletedFrom} 起删除这份名单；该日或之后递交的定居申请，答“是”或“否”都按原文的几种读法分别核对，结论可能不同时标为待确认。`,
@@ -479,6 +484,10 @@ export const zhCN = {
   'gap.met': '这条路径已满足全部已建模要求',
   'gap.earliest':
     '按当前情况推算，最早可申请日期为 {date}（假设许可届时连续续接、其余条件仍满足）',
+  'gap.timeMet':
+    '按当前情况推算，{date} 起满足时间条件（{rules}还要另外满足；假设许可届时连续续接、其余条件仍满足）',
+  'gap.ownRule': '“{rule}”',
+  'gap.principalRule': '主申请人的“{rule}”',
   'gap.wait':
     '，距模拟日还有约 {years} 年 {months} 个月（不足一个月按一个月计）',
   'gap.completion':
@@ -592,11 +601,14 @@ export const zhCN = {
   'whatif.renewedPrincipal':
     '你和主申请人的许可都这样看：已经到期的，当作按时续期了。',
   'whatif.principalFirst':
-    '结果页给伴侣的日期，前提是主申请人先定居；问卷里主申请人还没有定居。',
+    '结果页给随行家属的日期，前提是主申请人先定居；问卷里主申请人还没有定居。',
   'whatif.principalSettled': '当作主申请人已先定居',
   'whatif.principalSettledTicked':
     '勾选：现行法律一栏当作主申请人已在 {date} 先定居，与结果页推算日期时的假设相同。主申请人还没有满足或确认的条件会照样列出，不当作已经满足。',
   'whatif.principalSettledUnticked': '不勾选：按主申请人还没有定居算。',
+  'whatif.askedAgain': '按所选日期重新回答',
+  'whatif.askedAgainHint':
+    '下面的题，原来的答案到所选日期已经不适用，或者到那时才用得上。没有回答的，用到它的条件按待确认算。在这里回答只用于对比，不改动问卷。',
   'whatif.notRefused': '没有被拒过',
   'whatif.refused': '被拒过',
   'whatif.refusalUnknown': '不确定',
@@ -798,6 +810,21 @@ export const zhCN = {
   'studentFunds.loanLetterOn': '学生贷款函日期',
   'episodes.empty': '尚无签证片段。',
   'episodes.route': '签证路线',
+  // Under the names in the list: Tier 2 (General) counts as Skilled Worker
+  // (SRC-050 §22.1); the others are named in SRC-861 p54. Those entered as
+  // Other count towards the qualifying period too (also SRC-004 SW 21.2(f)-(g)
+  // and SRC-021 GT 11.3), three years for some of Global Talent (GT 11.1),
+  // which the engine cannot tell from the rest of that option.
+  'episodes.olderVisas':
+    '以前的签证（Tier 1、Tier 2、Innovator、海外企业代表）或短期英语课程怎么选',
+  'episodes.olderVisas.skilledWorker': 'Tier 2 (General)：选“技术工作者”。',
+  'episodes.olderVisas.globalTalent':
+    'Tier 1 (Exceptional Talent)：选“全球人才”。',
+  'episodes.olderVisas.innovatorFounder': 'Innovator：选“创新创始人”。',
+  'episodes.olderVisas.other':
+    'Tier 1 (Entrepreneur、Investor、General) 和 Representative of an Overseas Business：选“其他”。模拟器先不把这段时间计入技术工作者、全球人才、BN(O) 等路线的合格年限，实际日期可能更早；长居照样计入。',
+  'episodes.olderVisas.visit':
+    '短期学英语的 Short-term Student (English language) 及其前身：选“访问”。长居不计这段时间（LR 11.1(a)），选成“学生”或“其他”，长居的日期会偏早。普通 Student 签证的短期课程仍选“学生”。',
   'episodes.from': '有效期开始',
   'episodes.to': '有效期结束',
   'episodes.role': '申请人身份',

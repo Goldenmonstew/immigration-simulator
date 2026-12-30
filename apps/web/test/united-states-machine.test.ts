@@ -1,6 +1,9 @@
 import { fileURLToPath } from 'node:url';
 import { evaluateUnitedStatesFull } from '@uk-immigration/engine';
-import { unitedStatesFull2026_11 } from '@uk-immigration/policy-data';
+import {
+  unitedStates2026_11,
+  unitedStatesFull2026_11,
+} from '@uk-immigration/policy-data';
 import { expect, test, vi } from 'vitest';
 import { reached } from '../../../packages/engine/test/import-graph';
 import { t } from '../i18n';
@@ -318,6 +321,31 @@ test('steps give titles, hints and sections, and move forward, back and to a ste
   expect(finished).toMatchObject({ completed: true, step: 13 });
   expect(machine.resume(finished, today).step).toBe(0);
   expect(machine.resume(second.draft, today)).toBe(second.draft);
+});
+
+// 8 U.S.C. 1430(a) (SRC-079).
+test('the question on the spouse’s citizenship says which years it means, and names the date asked before it', () => {
+  const years = unitedStates2026_11.values.spouseYears.value;
+  for (const locale of ['zh-CN', 'en'] as const) {
+    const on = (step: number, id: string) =>
+      find(
+        machine.getQuestions(plain('US-SPOUSE'), step, locale, today),
+        id,
+      ) as Extract<Question, { type: 'boolean' | 'choice' }>;
+    const { hint, options } = on(
+      3,
+      'us-naturalization-spouse-spouseCitizenRequiredPeriod',
+    );
+    for (const words of [
+      'INA 319(a)',
+      ...options.map(({ label }) => (locale === 'en' ? label : `“${label}”`)),
+      `“${on(1, 'us-marriage-spouseCitizenSince').label}”`,
+    ])
+      expect(hint).toContain(words);
+    expect(hint!.match(/\d+(?= 年| years)/g)).toEqual(
+      Array(3).fill(String(years)),
+    );
+  }
 });
 
 test('naturalization says why it asks about crimes, party membership and Selective Service', () => {

@@ -49,6 +49,23 @@ export function EpisodesStep({ form }: { form: FormKit }) {
           />
         </Field>
       )}
+      {/* Once for all the periods: few need it. */}
+      <details className={styles.field}>
+        <summary>{t('episodes.olderVisas')}</summary>
+        <ul className={styles.hint}>
+          {(
+            [
+              'skilledWorker',
+              'globalTalent',
+              'innovatorFounder',
+              'other',
+              'visit',
+            ] as const
+          ).map((visa) => (
+            <li key={visa}>{t(`episodes.olderVisas.${visa}`)}</li>
+          ))}
+        </ul>
+      </details>
       {!timeline.episodes.length && (
         <p className={site.muted}>{t('episodes.empty')}</p>
       )}

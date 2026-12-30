@@ -1,9 +1,15 @@
 import { describe, expect, test } from 'vitest';
 import { addDays, addYears, fromDay, toDay } from '../src/dates';
-import { HORIZON_YEARS } from '../src/pilot';
+import { HORIZON_YEARS, afterYears } from '../src/pilot';
 import { evaluatePortugal } from '../src/portugal';
 import type { PtPermit, PtRequest } from '../src/portugal';
-import { DaySet, yearsBefore, yearsFrom } from '../src/portugal-days';
+import {
+  DaySet,
+  inAnyPermit,
+  yearsBefore,
+  yearsFrom,
+  yearsThrough,
+} from '../src/portugal-days';
 
 // Mulberry32: the same cases on every run.
 function random(seed: number) {
@@ -25,6 +31,52 @@ function yearsBeforeInDates(d: string, n: number) {
   const next = addDays(start, 1);
   return addYears(next, n) <= last ? next : start;
 }
+
+describe('a permit among renewals on days not known', () => {
+  test('the last day of its years, on every day of 9 years', () => {
+    for (let d = '2020-01-01'; d <= '2028-12-31'; d = addDays(d, 1))
+      for (const n of [2, 3, 4, 5])
+        expect(fromDay(yearsThrough(toDay(d), n)), `${n} years from ${d}`).toBe(
+          addDays(afterYears(d, n), -1),
+        );
+  });
+
+  test('the same as going through every permit there can be', () => {
+    const int = random(290);
+    for (let i = 0; i < 400; i++) {
+      const from = int(0, 12);
+      const to = from + int(10, 90);
+      const away = new DaySet(
+        Array.from({ length: int(0, 6) }, () => {
+          const start = int(-5, to + 5);
+          return { from: start, to: start + int(0, 25) };
+        }),
+      );
+      // The first may last less than a renewal, and some to a day set by law.
+      const years = int(3, 30);
+      const first = int(2, years);
+      const [extendedFrom, through] = [int(0, 60), int(0, 100)];
+      const validTo = (start: number) =>
+        start === from
+          ? start + first
+          : Math.max(start + years, start >= extendedFrom ? through : 0);
+      const by = int(from, to + 10);
+      const limit = int(1, 25);
+      let most = 0;
+      let reached: number | undefined;
+      for (let start = from; start <= to; start++)
+        for (let end = start; end <= Math.min(validTo(start), to); end++) {
+          const days = away.count(start, end);
+          if (end <= by) most = Math.max(most, days);
+          if (days >= limit) reached = Math.min(reached ?? end, end);
+        }
+      expect(
+        inAnyPermit(away, { from, to }, validTo, by, limit),
+        `case ${i}`,
+      ).toEqual({ most, reached });
+    }
+  });
+});
 
 describe('years in day numbers', () => {
   test('the same as on date strings, on every day of 34 years', () => {
