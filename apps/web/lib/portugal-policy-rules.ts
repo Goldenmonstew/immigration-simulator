@@ -990,6 +990,15 @@ export const portugalRules: RuleMeta[] = [
       ),
       src('SRC-690', 'Lei 27/2008 arts. 27 n.º 1, 67 n.º 1–3 (pp21, 29–30)'),
       ...temporaryProtectionUntil,
+      src('SRC-123', 'art. 201 (p130)'),
+      src(
+        'SRC-878',
+        'Autorização de Residência expirada entre 22 de fevereiro de 2020 e 30 de junho de 2025',
+      ),
+      src(
+        'SRC-878',
+        'Autorizações de Residência válidas até 15 de outubro de 2025',
+      ),
     ],
     ['PD-145', 'PD-149'],
   ),
