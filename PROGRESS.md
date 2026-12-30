@@ -3703,6 +3703,7 @@
 | 4650 | 英国许可在满期以前几天到期的，日期不再推到到期次日，也不再因为到期后登记了学生等别的许可而落到长居：到期前递交的定居申请待决定期间，原许可延续（section 3C），那几天照样计入。原来只有 BN(O) 这样算，现在凡是按 Appendix Continuous Residence 计年限的路线都一样，家属和长居也一样；5 年家庭路线照 Appendix FM，不变。到期后离境的不适用，说明与出处只写在倚仗这一点的结果里 | `packages/engine/src/residence.ts`、`packages/engine/src/rules/index.ts`、`packages/engine/src/rules/current-law/{shared,skilled-worker,global-talent,hong-kong-bno,family}.ts`、`packages/engine/test/{uk-293,uk-bno-285,uk-hc791-215,residence-dates,renewal}.test.ts`、`docs/contracts.md` |
 | 4651 | 英国随行家属：主申请人今天年限已满、只剩一两项待确认（例如 Life in the UK 没填）的，家属自己的日子在以后的照样给日期，写明前提；原来没有日期，或落到几年后的长居，而早几天问反而有。人在境外、回来就能和主申请人一起递交的子女也一样 | `packages/engine/src/{aggregate,types}.ts`、`packages/engine/test/uk-293.test.ts`、`docs/contracts.md` |
 | 4652 | Global Talent 主申请人没有填背书、按最短 3 年已满的，伴侣和子女照这一天算，写明前提是背书得到确认；原来会写"主申请人目前不能按 Global Talent 路线定居"，日期落到自己的长居 | `packages/engine/src/aggregate.ts`、`packages/engine/src/rules/current-law/{global-talent,shared}.ts`、`packages/engine/test/uk-293.test.ts` |
+| 4653 | 网页测试跟上英国第 8、9 条的结果：比较"许可到期以后的日期"的那组，资料改成在能递交的第一天以前就到期，原来要测的情形不变；其余改成新的日期。只动测试，没有动网页代码 | `apps/web/test/{whatif-renewal,whatif-focus,whatif-summary,gap-summary,current-law-inputs}.test.tsx` |
 
 ## 2026-12-30 任务 294（线上小修复，英国说明文字）
 

@@ -1609,7 +1609,7 @@ describe('United Kingdom: a result date after the last permission', () => {
   });
 
   // Answers for a Skilled Worker on a day before HC 791 applies.
-  const worker = (validFrom = '2023-08-01', validTo = '2028-07-31') => ({
+  const worker = (validFrom = '2023-08-01', validTo = '2028-07-03') => ({
     ...grant('SKILLED_WORKER', validFrom, validTo),
     socCode: '2134',
     salary: 60000,
@@ -1618,11 +1618,11 @@ describe('United Kingdom: a result date after the last permission', () => {
 
   test('a Skilled Worker has ten years to complete after the last day for five', () => {
     expect(law(uk.run(main, 'en'))).toMatchObject({
-      earliestDate: '2028-08-01',
+      earliestDate: '2028-07-04',
       pathwayYears: 5,
     });
     const on = (date: string) => law(compare(uk, main, date).result);
-    for (const date of ['2028-08-01', '2028-08-29'])
+    for (const date of ['2028-07-04', '2028-08-29'])
       expect(on(date), date).toMatchObject({
         status: 'LIKELY_ELIGIBLE',
         earliestDate: date,
@@ -1651,7 +1651,7 @@ describe('United Kingdom: a result date after the last permission', () => {
     expect(onPage).toContain('if it is granted later');
     expect(onPage).toContain('by 2028-08-29');
     const page = open(uk, draft);
-    page.move('2028-08-01');
+    page.move('2028-07-04');
     expect(page.refusal()?.[1]).toBe('no');
     expect(law(page.compared()).status).toBe('LIKELY_ELIGIBLE');
     expect(last(window(page.compared()))).toBe(onPage);
@@ -1800,7 +1800,7 @@ describe('United Kingdom: a result date after the last permission', () => {
         applicant(
           person([
             {
-              ...worker('2021-06-01', '2028-07-31'),
+              ...worker('2021-06-01', '2028-07-03'),
               socCode: '6136',
               salary: 38519,
             },
@@ -1825,7 +1825,7 @@ describe('United Kingdom: a result date after the last permission', () => {
         const page = open(uk, draft);
         expect(page.refusal()).toEqual([question, answer, undefined]);
         expect(page.compared()).toEqual(uk.run(draft, 'en'));
-        page.move('2028-08-01');
+        page.move('2028-07-04');
         expect(page.refusal()).toEqual([question, answer, undefined]);
         expect(law(page.compared()).status).toBe(status);
       },
@@ -1838,7 +1838,7 @@ describe('United Kingdom: a result date after the last permission', () => {
           /id="sw-five-year-refused".*?<option value="(\w*)" selected/,
         )?.[1];
       const page = open(uk, main);
-      page.move('2028-08-01');
+      page.move('2028-07-04');
       const linked = throughLink(page.draft());
       const form = questionnaire(linked);
       expect(form.html()).toContain(note);
@@ -1847,7 +1847,7 @@ describe('United Kingdom: a result date after the last permission', () => {
       // Back on the first day and compared again, it is still an assumption.
       form.form().dispatch({ type: 'date', date: simulationDate });
       const again = open(uk, form.submit());
-      again.move('2028-08-01');
+      again.move('2028-07-04');
       expect(again.refusal()).toEqual([question, 'no', assumed]);
       // So it is where that link itself is compared.
       const same = open(uk, linked);
@@ -1863,7 +1863,7 @@ describe('United Kingdom: a result date after the last permission', () => {
       const answeredThere = open(uk, own.submit());
       expect(answeredThere.refusal()).toEqual([question, 'no', undefined]);
       const here = open(uk, main);
-      here.move('2028-08-01');
+      here.move('2028-07-04');
       here.refuse('yes');
       here.refuse('no');
       expect(here.refusal()).toEqual([question, 'no', undefined]);
@@ -1877,7 +1877,7 @@ describe('United Kingdom: a result date after the last permission', () => {
           timeline: {
             ...linked.timeline,
             skilledWorkerFiveYear: {
-              date: '2028-08-01',
+              date: '2028-07-04',
               refused,
               refusedAssumed,
             },
@@ -1890,7 +1890,7 @@ describe('United Kingdom: a result date after the last permission', () => {
 
     test('goes with the link, to the question in the questionnaire', () => {
       const page = open(uk, main);
-      page.move('2028-08-01');
+      page.move('2028-07-04');
       for (const answer of ['no', 'yes'] as const) {
         page.refuse(answer);
         const linked = page.draft();
@@ -1912,7 +1912,7 @@ describe('United Kingdom: a result date after the last permission', () => {
   });
 
   describe('the questions answered for one date are asked under it', () => {
-    const date = '2028-08-01';
+    const date = '2028-07-04';
     const earnings = 'sw-five-year-care-earnings';
     const carer = (salary: number, patch: Partial<PersonTimeline> = {}) =>
       applicant(person([{ ...worker(), socCode: '6135', salary }], patch));
@@ -1950,7 +1950,7 @@ describe('United Kingdom: a result date after the last permission', () => {
             .explanation;
         // SW 23A.5 counts another period for the self-employed.
         const period =
-          'earnings from the sponsor in the 12 months to 2028-08-01 (if self-employed, in the last full financial year before that date) reach £25,000';
+          'earnings from the sponsor in the 12 months to 2028-07-04 (if self-employed, in the last full financial year before that date) reach £25,000';
         expect(outcome().status).toBe('INSUFFICIENT_INFORMATION');
         expect(basis()).toContain(`whether ${period} is to be confirmed`);
         page.answer(earnings, 'yes');
@@ -2024,14 +2024,14 @@ describe('United Kingdom: a result date after the last permission', () => {
       const draft = applicant(
         person([
           {
-            ...worker('2025-06-01', '2030-05-31'),
+            ...worker('2025-06-01', '2030-05-03'),
             socCode: '6135',
             salary: 40000,
           },
         ]),
       );
       const { earliestDate } = law(uk.run(draft, 'en'));
-      expect(earliestDate).toBe('2030-06-01');
+      expect(earliestDate).toBe('2030-05-04');
       const page = open(uk, draft);
       page.move(earliestDate!);
       const applied = 'sw-five-year-applied-before';
@@ -2061,7 +2061,7 @@ describe('United Kingdom: a result date after the last permission', () => {
           person(
             [
               {
-                ...grant('SKILLED_WORKER', '2023-08-01', '2028-07-31'),
+                ...grant('SKILLED_WORKER', '2023-08-01', '2028-07-03'),
                 role: 'DEPENDANT',
                 dependantOf: 'PARENT',
               },
@@ -2107,7 +2107,7 @@ describe('United Kingdom: a result date after the last permission', () => {
           person(
             [
               {
-                ...grant('SKILLED_WORKER', '2025-08-01', '2028-07-31'),
+                ...grant('SKILLED_WORKER', '2025-08-01', '2028-07-03'),
                 role: 'DEPENDANT',
                 dependantOf: 'PARENT',
               },
@@ -2480,7 +2480,7 @@ describe('United Kingdom: a result date after the last permission', () => {
       principalCompleted: true,
     });
     const date = '2030-01-04';
-    const expired = couple('2028-07-31', [worker()]);
+    const expired = couple('2028-07-03', [worker()]);
 
     // Renewed after 2027-01-27, neither ends before that date. The principal
     // can apply 28 days before the five years are complete.
@@ -2491,11 +2491,11 @@ describe('United Kingdom: a result date after the last permission', () => {
     );
 
     test.each([
-      ['both permissions have run out', expired, '2028-08-01'],
+      ['both permissions have run out', expired, '2028-07-04'],
       [
         'only the principal’s has',
         couple('2030-06-30', [worker()]),
-        '2028-08-01',
+        '2028-07-04',
       ],
       ['neither has', valid, '2028-07-04'],
     ])('is met there when %s', (_, draft, settles) => {
@@ -2610,11 +2610,11 @@ describe('United Kingdom: a result date after the last permission', () => {
       const together = open(uk, {
         ...expired,
         timeline: person(
-          [{ ...joined('2028-07-31'), validFrom: '2023-08-01' }],
+          [{ ...joined('2028-07-03'), validFrom: '2023-08-01' }],
           family,
         ),
       });
-      together.move('2028-08-01');
+      together.move('2028-07-04');
       const asked = [
         '主申请人：2027-01-27 当日或之后递交的 Skilled Worker 定居申请是否被拒过？',
         'no',
@@ -2623,7 +2623,7 @@ describe('United Kingdom: a result date after the last permission', () => {
       expect(together.refusal()).toEqual(asked);
       expect(law(together.compared())).toMatchObject({
         status: 'LIKELY_ELIGIBLE',
-        earliestDate: '2028-08-01',
+        earliestDate: '2028-07-04',
       });
 
       // Taken as settled, the principal was not refused either.
@@ -2661,14 +2661,14 @@ describe('United Kingdom: a result date after the last permission', () => {
 
     test('the principal’s other questions are for the application on that day, and can rule it out', () => {
       const id = 'principal-sw-five-year-care-earnings';
-      const draft = couple('2028-07-31', [
+      const draft = couple('2028-07-03', [
         { ...worker(), socCode: '6135', salary: 40000 },
       ]);
       const page = open(uk, draft);
       page.move(date);
       expect(page.asked(id)).toMatchObject({
         label: expect.stringMatching(
-          /截至递交日 2028-08-01 的 12 个月里（自雇的，.*financial year 里）/,
+          /截至递交日 2028-07-04 的 12 个月里（自雇的，.*financial year 里）/,
         ),
         value: '',
       });
@@ -2691,7 +2691,7 @@ describe('United Kingdom: a result date after the last permission', () => {
       const form = questionnaire(linked);
       const result = () =>
         uk.run({ ...form.form().draft, completed: true }, 'en');
-      expect(form.html()).toContain('请按定居递交日 2028-08-01 确认');
+      expect(form.html()).toContain('请按定居递交日 2028-07-04 确认');
       expect(form.chosen(id)).toBe('yes');
       form.pick(id, 'no');
       expect(form.chosen(id)).toBe('no');
@@ -2717,9 +2717,9 @@ describe('United Kingdom: a result date after the last permission', () => {
 
     test('the reform column reads the answer on the same permissions', () => {
       // Started after 2025-05-12, applied for before it or not (SW 21.2(a)).
-      const draft = couple('2030-05-31', [
+      const draft = couple('2030-05-03', [
         {
-          ...worker('2025-06-01', '2030-05-31'),
+          ...worker('2025-06-01', '2030-05-03'),
           socCode: '6135',
           salary: 40000,
         },
@@ -2730,7 +2730,7 @@ describe('United Kingdom: a result date after the last permission', () => {
           (taxYear) => ({ taxYear, earnings: 40000 }),
         );
       const onPage = uk.run(draft, 'en');
-      expect(onPage.principalSettles).toBe('2030-06-01');
+      expect(onPage.principalSettles).toBe('2030-05-04');
       const reform = (result: CountryResult) => result.columns[1].pathways[0];
       const { earliestDate } = reform(onPage);
       const page = open(uk, draft);
@@ -2747,7 +2747,7 @@ describe('United Kingdom: a result date after the last permission', () => {
     });
 
     test('one who applied before HC 791 is not asked about a refusal since', () => {
-      const early = couple('2028-07-31', [worker('2021-08-01')]);
+      const early = couple('2028-07-03', [worker('2021-08-01')]);
       // The second is an answer given for another date.
       for (const skilledWorkerFiveYear of [
         undefined,
@@ -2803,11 +2803,11 @@ describe('United Kingdom: a result date after the last permission', () => {
     test('ends with an answer of the principal, and does not count on a day before it', () => {
       const { after } = compare(uk, expired, date);
       const settles = (draft: Draft) => draft.principal!.takenAsSettledOn;
-      expect(settles(after)).toBe('2028-08-01');
+      expect(settles(after)).toBe('2028-07-04');
       const on = (simulationDate: string) =>
         settles(neededAssumptions({ ...after, simulationDate }));
-      expect(on('2028-08-01')).toBe('2028-08-01');
-      expect(on('2028-07-31')).toBeUndefined();
+      expect(on('2028-07-04')).toBe('2028-07-04');
+      expect(on('2028-07-03')).toBeUndefined();
       expect(
         settles(
           draftReducer(after, {
@@ -2846,14 +2846,14 @@ describe('United Kingdom: a result date after the last permission', () => {
             answer: 'yes',
           }),
         ),
-      ).toBe('2028-08-01');
+      ).toBe('2028-07-04');
       const link = (takenAsSettledOn: unknown) =>
         uk.decodeDraft({
           ...after,
           completed: true,
           principal: { ...after.principal, takenAsSettledOn },
         });
-      expect(link('2028-08-01')).toBeDefined();
+      expect(link('2028-07-04')).toBeDefined();
       expect(link('soon')).toBeUndefined();
     });
   });
@@ -2994,7 +2994,7 @@ describe('United Kingdom: a result date after the last permission', () => {
         expect(
           linkedNote(later(person([worker()], { ...couple, lifeInTheUk }))),
         ).toBe(
-          `这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 2028-08-01 ${five}${unmet}、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。`,
+          `这份答案来自情景实验室（What-if）的比较：现行法律一栏当作主申请人已在 2028-07-04 ${five}${unmet}、此前没有被拒过。那次申请需要回答的题在问卷最后一步；修改主申请人的其他答案，会取消这个假设。`,
         );
       // Before HC 791 applies, none has been.
       expect(
@@ -3052,17 +3052,17 @@ describe('United Kingdom: a result date after the last permission', () => {
       const partner = open(uk, later(person([worker()], couple)), 'en');
       partner.move('2030-01-04');
       expect(principalSettledFirst(partner.draft(), 'en')).toContain(
-        'on 2028-08-01, under “5 years of continuous qualifying residence for Skilled Worker settlement”, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step.',
+        'on 2028-07-04, under “5 years of continuous qualifying residence for Skilled Worker settlement”, provided that application met the requirements and none had been refused before. Any questions about that application are in the last step.',
       );
     });
   });
 
   test('from its link, the questionnaire says which dates were not entered, and gives them back', () => {
-    const { after } = compare(uk, main, '2028-08-01');
+    const { after } = compare(uk, main, '2028-07-04');
     const episode = ({ timeline }: Draft) => timeline.episodes[0];
     expect(episode(after)).toMatchObject({
-      validTo: '2048-08-01',
-      recordedTo: '2028-07-31',
+      validTo: '2048-07-04',
+      recordedTo: '2028-07-03',
     });
     const shown = (
       draft: Draft,
@@ -3091,7 +3091,7 @@ describe('United Kingdom: a result date after the last permission', () => {
       );
     const note = t('episodes.takenAsRenewed').replaceAll(
       '{date}',
-      '2028-07-31',
+      '2028-07-03',
     );
     expect(shown(after, EpisodesStep)).toContain(note);
     expect(shown(main, EpisodesStep)).not.toContain('What-if');
@@ -3101,17 +3101,17 @@ describe('United Kingdom: a result date after the last permission', () => {
     // passes through others on the way.
     const questions = questionnaire(after);
     // The Tier 2 question names the permission by the end entered.
-    expect(questions.html()).toContain('这段许可从 2023-08-01 至 2028-07-31');
+    expect(questions.html()).toContain('这段许可从 2023-08-01 至 2028-07-03');
     expect(questions.html()).not.toContain('2048');
     const type = (date: string) => {
       questions.form().dispatch({ type: 'date', date });
       return episode(questions.form().draft);
     };
     const entered = episode(main);
-    expect(type('2028-07-31')).toEqual(entered);
+    expect(type('2028-07-03')).toEqual(entered);
     expect(type('2028-08-15')).toMatchObject({
-      validTo: '2048-08-01',
-      recordedTo: '2028-07-31',
+      validTo: '2048-07-04',
+      recordedTo: '2028-07-03',
     });
     // Saved on a day the permission covers, the answers are those entered.
     type(simulationDate);

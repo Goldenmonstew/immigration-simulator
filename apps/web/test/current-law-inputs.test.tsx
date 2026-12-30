@@ -1410,18 +1410,30 @@ test.each([false, true])(
   },
 );
 
-test('unspecified Global Talent and family permission inputs remain insufficient information', () => {
-  for (const episode of episodes.slice(0, 2)) {
-    const draft = currentLawDraft({
-      ...episode,
-      globalTalentEndorsement: undefined,
-      globalTalentCriteria: undefined,
-      familyPermission: undefined,
-    });
-    expect(runSimulation(draft).byRuleSet['current-law-2026-11']?.outcome).toBe(
-      'INSUFFICIENT_INFORMATION',
-    );
-  }
+test('unspecified Global Talent and family permission inputs leave that route open', () => {
+  const [talent, family] = episodes.slice(0, 2).map(
+    (episode) =>
+      runSimulation(
+        currentLawDraft({
+          ...episode,
+          globalTalentEndorsement: undefined,
+          globalTalentCriteria: undefined,
+          familyPermission: undefined,
+        }),
+      ).byRuleSet['current-law-2026-11']!,
+  );
+  const status = ({ rules }: typeof talent, id: string) =>
+    rules.find((rule) => rule.id === id)?.status;
+  // Complete at the shortest, three years: only that answer is missing.
+  expect(talent.outcome).toBe('INSUFFICIENT_INFORMATION');
+  expect(status(talent, 'CL-GT-RESIDENCE')).toBe('UNKNOWN');
+  // Not by any period yet: the date is by Long Residence.
+  expect(family).toMatchObject({
+    outcome: 'LIKELY_NOT_ELIGIBLE',
+    earliestDate: '2034-10-07',
+    decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+  });
+  expect(status(family, 'CL-FAMILY-RESIDENCE')).toBe('UNKNOWN');
 });
 
 test('HK adult dependant relative reaches the engine with the principal and renders English rules', () => {

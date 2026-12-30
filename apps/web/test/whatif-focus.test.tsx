@@ -250,7 +250,7 @@ test.each([
     ),
     'CL-GT-DEPENDANT',
     'MET',
-    '2028-08-01',
+    '2028-07-04',
   ],
   [
     'the child of a partner on the family route',
