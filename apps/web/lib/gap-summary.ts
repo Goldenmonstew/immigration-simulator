@@ -11,18 +11,29 @@ export function gapRules(assessment: CountryPathway) {
   );
 }
 
+const isLanguage = ({ id }: { id: string }) =>
+  id === 'CL-ENGLISH' || id === 'CL-KOL';
+
 /**
- * The English and Life in the UK requirements not met on the date the UK's
- * current law gives. The engine checks both for that date without moving it,
- * so with one of them it is only the day the time requirements are met.
+ * The English and Life in the UK requirements known not to be met on the date
+ * the UK's current law gives: one's own or, for a dependant, the principal's
+ * that the date rests on. The engine checks both for that date without moving
+ * it, so with one of them it is only the day the time requirements are met.
  */
-export const unmetOnDate = (assessment: CountryPathway) =>
-  assessment.earliestDate
-    ? gapRules(assessment).filter(
-        ({ id, status }) =>
-          (id === 'CL-ENGLISH' || id === 'CL-KOL') && status === 'NOT_MET',
-      )
-    : [];
+export function unmetOnDate(assessment: CountryPathway) {
+  if (!assessment.earliestDate) return [];
+  const principal = assessment.checks
+    .filter(({ id }) => assessment.decidedBy?.includes(id))
+    .flatMap(({ principalNeeds = [] }) => principalNeeds);
+  return [
+    ...gapRules(assessment)
+      .filter((rule) => isLanguage(rule) && rule.status === 'NOT_MET')
+      .map(({ title }) => ({ title, principal: false })),
+    ...principal
+      .filter((rule) => isLanguage(rule) && rule.status === 'FAIL')
+      .map(({ title }) => ({ title, principal: true })),
+  ];
+}
 
 /**
  * The rule naming the pathway the conclusion rests on: the Earned Settlement

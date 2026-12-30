@@ -485,7 +485,9 @@ export const zhCN = {
   'gap.earliest':
     '按当前情况推算，最早可申请日期为 {date}（假设许可届时连续续接、其余条件仍满足）',
   'gap.timeMet':
-    '按当前情况推算，{date} 起满足时间条件（“{rules}”还要另外满足；假设许可届时连续续接、其余条件仍满足）',
+    '按当前情况推算，{date} 起满足时间条件（{rules}还要另外满足；假设许可届时连续续接、其余条件仍满足）',
+  'gap.ownRule': '“{rule}”',
+  'gap.principalRule': '主申请人的“{rule}”',
   'gap.wait':
     '，距模拟日还有约 {years} 年 {months} 个月（不足一个月按一个月计）',
   'gap.completion':

@@ -28,3 +28,31 @@ export function skilledWorkerWith(cefrLevel?: CefrLevel): Draft {
     },
   };
 }
+
+/** Their partner, who came with them and has the English themselves. */
+export function partnerOfWorkerWith(cefrLevel?: CefrLevel): Draft {
+  const worker = skilledWorkerWith(cefrLevel);
+  const relationships = [
+    { type: 'PARTNER', otherPartyStatus: 'OTHER' } as const,
+  ];
+  return {
+    ...worker,
+    timeline: {
+      ...worker.timeline,
+      english: { cefrLevel: 'B2' },
+      relationships,
+      episodes: worker.timeline.episodes.map(
+        ({ route, validFrom, validTo }) => ({
+          route,
+          validFrom,
+          validTo,
+          role: 'DEPENDANT',
+          dependantOf: 'PARTNER',
+        }),
+      ),
+    },
+    principal: { ...worker.timeline, relationships },
+    principalScreening: worker.screening,
+    principalCompleted: true,
+  };
+}
