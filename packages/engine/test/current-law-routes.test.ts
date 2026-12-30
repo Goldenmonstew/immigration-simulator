@@ -389,7 +389,9 @@ describe('family partner, 10-year route (SRC-022)', () => {
       partner('2020-11-04', { familyPermission: 'PARENT' }),
     );
     expect(parent.status).toBe('UNKNOWN');
-    expect(parent.explanation).toContain('父母路线未建模');
+    expect(parent.explanation).toContain(
+      '以父母身份持有的 Appendix FM 许可可以定居，但本工具还没有收录',
+    );
     expect(
       run(clScope, partner('2020-11-04', { role: 'DEPENDANT' })).status,
     ).toBe('UNKNOWN');

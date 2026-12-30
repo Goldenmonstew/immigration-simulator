@@ -74,7 +74,7 @@ const threshold = es.values.earningsThreshold5Year.value; // 50271, SRC-001 p15/
   - `TIER_1`（Entrepreneur、Investor、General）与 `OVERSEAS_BUSINESS_REPRESENTATIVE`（Representative of an Overseas Business）是给**以前的**许可用的（任务 293）。Tier 1 (Exceptional Talent) 仍填 `GLOBAL_TALENT`，Tier 1 (Graduate Entrepreneur) 不计入，仍填 `OTHER`。
     - 现行法律：以主申请人身份持有的，计入 Skilled Worker（SRC-004 SW 21.2(f)–(g)；HC 791 起 SW 21.4(f)–(g)）与 Global Talent（SRC-021 GT 11.3(f)、(h)）的连续期，条文写明 "not as a dependant"；计入 BN(O) 的连续期，不论身份（SRC-861 p54）；Long Residence 按合法居留计入。Innovator Founder、UK Ancestry、难民保护、5 年家庭路线的条文没有列，不计入；10 年家庭路线与 Private Life 照其他可定居路线的写法，只在假设里提醒（PD-069）。
     - 改革方案：两份清单（SRC-001 p23、p24）都没有列，`ROUTE_GROUPS` 为空。紧接在工作或家庭许可之前的，`ES-RESIDENCE` 为 `UNKNOWN`（PD-747），与 LOTR 同一做法：日期不计入这段时间，写在 `pathwayCompletionDate`。之后转到人权或保护类路线的，本来就不能合并（p25）。
-    - 评估日仍持这两类许可的：`CL-SCOPE` 为 `UNKNOWN`，说明写本工具还没有收录这条路线自己的定居条件。
+    - 评估日仍持这两类许可的：`CL-SCOPE` 为 `UNKNOWN`，说明写本工具还没有收录这条路线自己的定居条件，只看长居的话最早是哪天（§23）。
     - 原来选 `OTHER` 的含义不变，这几条路线仍不计入（长居照样计入，SRC-005 LR 11.1(a) 没有排除）；紧接其前、年限又还没满的，`CL-SW-RESIDENCE-5Y`、`CL-GT-RESIDENCE`、`CL-HKBNO-RESIDENCE-5Y` 的假设提醒可以改选。
   - 旧签证在问卷里怎么填，写在签证列表上方一处默认收起的说明里（`episodes.olderVisas`，本人和主申请人的问卷各出现一次；主申请人定居时所持的路线另用 `principal.settledRouteHint`，不写短期英语课程和是否计入）。Tier 2 (General) 填 `SKILLED_WORKER`（SRC-050 §22.1），Tier 1 (Exceptional Talent) 填 `GLOBAL_TALENT`，Innovator 填 `INNOVATOR_FOUNDER`，Tier 1 (Entrepreneur／Investor／General) 填 `TIER_1`，Representative of an Overseas Business 填 `OVERSEAS_BUSINESS_REPRESENTATIVE`（任务 293 起）。Short-term Student (English language) 及其前身填 `VISIT`：Long Residence 不计这段时间（SRC-005 LR 11.1(a)），填 `STUDENT` 或 `OTHER` 会让长居的日期偏早；普通 Student 签证的短期课程仍填 `STUDENT`。
 - 数据表在 `policy-data/src/data/`，从包入口导出：
@@ -1162,6 +1162,18 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
   | 说不准，不计入，写明可能更早 | `TEMPORARY_WORKER`、`OVERSEAS_DOMESTIC_WORKER` | SRC-057 列有可以定居的 International Agreement Worker，以及按 2012-04-06 以前的规则入境的 Domestic Worker in a Private Household；问卷分不出 |
   | 说不准，不计入，写明可能更早 | `AFGHAN_SCHEMES`、`WINDRUSH`、`UNACCOMPANIED_ASYLUM_SEEKING_CHILD`、`CHILD_IN_LOCAL_AUTHORITY_CARE` | 存档的 Rules 里没有对应条款 |
 
+- **自己的定居条件没有收录的路线**（`scope.ts` 的 `otherRoute`，任务 296）：现行栏按四类写，随行家属和主申请人一样。先看其他情形：长居今天已满的，照旧评估；Skilled Worker、Global Talent、BN(O)、Appendix FM 的随行家属没有填主申请人的，照旧写填了以后才能判断。
+
+  | 类别 | 路线 | `CL-SCOPE` | 结论与日期 |
+  |---|---|---|---|
+  | 本身不能定居，时间计入长居（SRC-001 p24，SRC-005 LR 11.1） | 学生、毕业生、高潜力人才、青年流动、全球商务流动；临时工作者、海外家庭雇员也归这里，写明少数例外（International Agreement Worker、按旧规则入境的家庭雇员，SRC-057） | `PASS`，写怎样才能定居：长居，或以后换到能定居的签证 | 和已建模的路线一样按候选取日期：长居，加上以后登记的路线。没有满的是不符合加日期 |
+  | 能定居，条件没有收录 | 高增长企业、宗教人士、国际运动员、无国籍、Tier 1、海外企业代表、Appendix FM 的父母许可、丧偶伴侣、家暴受害者、在英国长大；保护类、UK Ancestry、Innovator Founder、Private Life 的随行家属 | `UNKNOWN` | 信息不足，没有主日期：他们自己的路线往往早得多，可能今天就满足。说明里写只看长居的话最早是哪天 |
+  | 说不准是哪一种 | "其他"、规则外许可、军人、阿富汗计划、Windrush、无人陪伴的庇护儿童、地方政府照护的儿童 | `UNKNOWN` | 同上 |
+  | 不能定居，时间也不计入长居（LR 11.1(a)） | 访问（含短期学英语）、季节性工作者、乌克兰计划 | `FAIL`，写以前的时间会断开、换到计入的签证以后重新起算 | 不符合，没有日期；登记了以后的许可的，按那些推算，`CL-SCOPE` 改为 `PASS` |
+
+  - 第一类主日期靠长居的，`summary` 先写两句："这个日期按长居推算：到 2029-08-04 要一直有合法许可、中间不断开，递交那天在当时的签证上满 12 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。"第一段许可还没有开始、以后登记的是这类签证的，同样写。英语、满 65 岁等照下面“主日期用哪一天”。
+  - 长居排不出日期的（例如登记了以后的访问许可），长居不算一条候选，不会因为英语或 Life in the UK 没有填而变成信息不足。
+  - 例：学生 2019-09-01 起，2026-12-30 评估，英语 B2。不符合，2029-08-04。原来是信息不足，没有日期。
 - **以后登记的路线不在改革框架内的**（`outsideFrameworkLater`，SRC-001 p25–p26）：今天在框架内的路线上，登记了以后换到 BN(O) 等框架外的路线，改革栏又没有日期（`earliestDate`、`pathwayCompletionDate` 都没有）的，该栏的 `summary` 写"你登记的 2027-01-31 起的香港英国国民（海外）许可不在改革框架内：换过去以后仍按这条路线现有的安排定居，不适用这一栏的年限和收入要求"。取以后登记的第一条框架外的路线。是 BN(O) 的，再写它自己的日期："按 BN(O) 推算，最早是 2028-07-04，那时还要满足那条路线的其他条件"。日期由 `bnoFilingDate` 在 BN(O) 许可开始那天按现行规则算，有几段的取最早的，英语不够的是其余条件满足的那天。不写"见现行法律一栏"：那一栏的主日期可能是换签以前那条路线的（Skilled Worker 2022-08-01 起、登记了 2028-01-31 换成 BN(O) 的，主日期是 Skilled Worker 的 2027-07-04，BN(O) 是 2028-01-31）。结论不变；当前已经在框架外的照旧短路，不带 `summary`。
 
 - **伴侣的 5 年合并计算**（SRC-004 SW 42.1、SRC-021 GT 30.1）：两条原文都只要求连续 5 年持有作为同一人的 dependent partner 的许可，没有限定路线；SRC-790 写明以前的许可可以在另一条路线上，SRC-057 的合格期表列出计入哪些。`CL-SW-PARTNER-5Y`、`CL-GT-DEPENDANT` 共用 `countsForPartner`。
@@ -1200,9 +1212,9 @@ PD-075 登记到 `docs/pending-details.md` 新的第十节"现行法律栏家庭
        - 那条路线排不出日期的，同上一点写进 `summary`，写明是登记的哪一段，检查项列出原因。
        - 同一路线以后换了年限不同的依据的（Global Talent、Private Life），原来的年限不能用到换了以后；那一段没有填依据的，当作没有变。
        - 例：Skilled Worker 2023-08-01 起，登记了 2027-01-31 换成 Global Talent（奖项），2026-12-30 评估。日期是 2027-01-31（SRC-021 GT 11.1(c)、GT 11.3(c)），不是长居的 2033-07-04。
-     - **今天的许可不在建模范围内的，以后登记的照样看**（`scopeOfLater`）：
-       - 今天没有什么可以定居的：持临时路线的许可（SRC-001 p24 的清单，规则外许可除外），或第一段许可还没有开始。按长居和以后登记的路线取日期，结论是不符合，`CL-SCOPE` 为 `PASS`，写明这样推算。临时工作者、海外家庭雇员有少数例外（SRC-057），一并写明。
-       - 今天能不能申请判断不了的，结论仍是信息不足，没有日期：自己的路线可能通向定居而没有收录（高增长企业、规则外许可等），是没有填主申请人的随行家属，或许可已经到期、可能还有申请待决定。`CL-SCOPE` 的说明加一句"按你登记的 2027-09-01 起的技术工作者许可推算，最早是 2028-08-04，那时还要满足那条路线的其他条件"。
+     - **今天的许可判断不了的，以后登记的照样看**（四类路线见上面“自己的定居条件没有收录的路线”）：
+       - 今天没有什么可以定居的：持时间不计入长居的许可，或第一段许可还没有开始（`scopeOfLater`）。按以后登记的许可取日期，结论是不符合，`CL-SCOPE` 为 `PASS`，写明这样推算。
+       - 今天能不能申请判断不了的，结论仍是信息不足，没有日期：自己的路线可能通向定居而没有收录，是没有填主申请人的随行家属，或许可已经到期、可能还有申请待决定。`CL-SCOPE` 的说明加一句"按你登记的 2027-09-01 起的技术工作者许可推算，最早是 2028-08-04，那时还要满足那条路线的其他条件"。那是长居的日期、今天又持有许可的，不再重复写。
        - 以后登记的也都不在建模范围内的，不变。
        - 已知限制：主申请人属于上面第二种的，他以后登记的路线不用来推算随行家属的日期。
        - 例：学生 2024-09-01 起，登记了 2027-01-01 换成 Skilled Worker、2030-01-01 换成 Global Talent（奖项），2026-12-27 评估。日期是 2030-01-01（SRC-021 GT 11.1(c)、GT 11.3(c)）。

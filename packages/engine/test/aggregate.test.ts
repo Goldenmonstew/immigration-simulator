@@ -697,7 +697,7 @@ describe('current law', () => {
     ).toBe('INSUFFICIENT_INFORMATION');
   });
 
-  test('Student for 4 years is out of scope with only CL-SCOPE', () => {
+  test('Student for 4 years is assessed under Long Residence', () => {
     const a = cl({
       episodes: [
         {
@@ -708,8 +708,12 @@ describe('current law', () => {
         },
       ],
     });
-    expect(a.outcome).toBe('INSUFFICIENT_INFORMATION');
-    expect(a.rules.map((r) => r.id)).toEqual(['CL-SCOPE']);
+    expect(a).toMatchObject({
+      outcome: 'LIKELY_NOT_ELIGIBLE',
+      pathwayYears: 10,
+      earliestDate: '2032-08-04',
+      decidedBy: ['CL-ENGLISH', 'CL-KOL', 'CL-LR-RESIDENCE-10Y'],
+    });
   });
 
   test('Long Residence after 10 years on Student and Graduate', () => {

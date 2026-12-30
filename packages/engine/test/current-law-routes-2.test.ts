@@ -62,7 +62,9 @@ describe('refugee status or humanitarian protection (SRC-023)', () => {
       }),
     );
     expect(dependant.status).toBe('UNKNOWN');
-    expect(dependant.explanation).toContain('只建模该路线的主申请人');
+    expect(dependant.explanation).toContain(
+      '本工具还没有收录核心保护随行家属的定居条件',
+    );
   });
 
   test('5 years to the day, without English or Life in the UK (STP 3.1, PD-072)', () => {

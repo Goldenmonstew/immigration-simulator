@@ -98,6 +98,7 @@ import {
 } from './rules/current-law/skilled-worker';
 import {
   currentLawApplicationPresence,
+  isTemporary,
   scopeOfLater,
 } from './rules/current-law/scope';
 import {
@@ -1961,9 +1962,16 @@ function assessCurrentLaw(
   const [later] = outside
     ? recordedRoutes(ctx, ruleList, [])
         .filter((c) => dueOf(c) && isOpen(c))
+        // What Long Residence gives by today's permission is said with it.
+        .filter(
+          (c) =>
+            c.residence !== 'CL-LR-RESIDENCE-10Y' ||
+            found.status === 'FAIL' ||
+            !episodeOn(ctx.timeline, ctx.simulationDate),
+        )
         .sort((a, b) => dueOf(a)!.localeCompare(dueOf(b)!))
     : [];
-  const nothingToday = later && scopeOfLater(ctx);
+  const nothingToday = later && scopeOfLater(ctx, found);
   if (outside && !nothingToday) {
     const route = later && nameIn(L, routeNames[later.recorded!.route]);
     const rules = [
@@ -2482,16 +2490,23 @@ function assessCurrentLaw(
           },
         ]
       : []),
-    {
-      years: cl.values.longResidenceQualifyingYears.value,
-      start: lrResidence?.start,
-      applicationDate: lrResidence?.applicationDate,
-      rules: [
-        ...lrLanguage,
-        ...(presence?.status === 'UNKNOWN' ? pick('CL-LR-RESIDENCE-10Y') : []),
-      ],
-      residence: 'CL-LR-RESIDENCE-10Y',
-    },
+    // With a day for it: it does not wait for an answer that would not help.
+    ...(lrResidence?.applicationDate
+      ? [
+          {
+            years: cl.values.longResidenceQualifyingYears.value,
+            start: lrResidence.start,
+            applicationDate: lrResidence.applicationDate,
+            rules: [
+              ...lrLanguage,
+              ...(presence?.status === 'UNKNOWN'
+                ? pick('CL-LR-RESIDENCE-10Y')
+                : []),
+            ],
+            residence: 'CL-LR-RESIDENCE-10Y',
+          },
+        ]
+      : []),
   ];
   const asked = (needs: { title: string }[]) =>
     L(
@@ -3138,6 +3153,15 @@ function assessCurrentLaw(
           [...recordedChecks, ...displayed].find((r) => r.id === meta.id) ?? [],
       )
     : displayed;
+  // Without a route of their own to settle on, what that date takes comes first.
+  const heldThen = episodeOn(
+    (projected?.ctx ?? ctx).timeline,
+    (projected?.ctx ?? ctx).simulationDate,
+  );
+  const byLongResidence =
+    projected?.residence === 'CL-LR-RESIDENCE-10Y' &&
+    !!heldThen &&
+    isTemporary(heldThen.route);
   // How a sentence on one of these starts. Of permissions that can be on the
   // same route, it says which.
   const settling = (c: Candidate, about: RuleOutcome[]) => {
@@ -3189,6 +3213,11 @@ function assessCurrentLaw(
       L(
         `这个日期按你登记的 ${projected.recorded.from} 起的${spaced(recordedName(projected))}许可推算。`,
         `This date rests on the ${recordedName(projected)} permission you recorded from ${projected.recorded.from}.`,
+      ),
+    byLongResidence &&
+      L(
+        `${projected.recorded ? '' : '这个日期'}按长居推算：到 ${date} 要一直有合法许可、中间不断开，递交那天在当时的签证上满 ${cl.values.longResidenceCurrentRouteMonths.value} 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。`,
+        `${projected.recorded ? 'It' : 'This date'} is projected under Long Residence: you need lawful permission throughout until ${date}, without a break, and ${cl.values.longResidenceCurrentRouteMonths.value} months on the visa held on the day you apply. The government has announced that the reform will close that route and has not said from when.`,
       ),
     // Next to the level it is about, not after an exemption from it.
     ...(other?.then

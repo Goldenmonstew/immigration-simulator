@@ -2,6 +2,7 @@ import { describe, expect, test } from 'vitest';
 import { addDays, evaluate, permissionWithPrincipal } from '../src';
 import type { ImmigrationEpisode, PersonTimeline } from '../src';
 import {
+  a2,
   assess,
   childOf,
   december,
@@ -92,13 +93,14 @@ describe('a permission as a dependant recorded for later', () => {
 
   test('without their details, says what is missing', () => {
     const { timeline } = worker;
-    expect(assess(december, { timeline })).toMatchObject({
-      outcome: 'INSUFFICIENT_INFORMATION',
-      summary:
-        '按你登记的 2027-09-01 起的技术工作者许可随主申请人定居，填写主申请人的信息后才能推算。',
-    });
-    expect(assess(december, { timeline, locale: 'en' }).summary).toBe(
-      'Settling with the main applicant on the Skilled Worker permission you recorded from 2027-09-01 can only be projected once their details are filled in.',
+    // Until then, Long Residence.
+    const law = assess(december, { timeline });
+    expect(law.earliestDate).toBe('2034-08-04');
+    expect(law.summary).toMatch(
+      /。按你登记的 2027-09-01 起的技术工作者许可随主申请人定居，填写主申请人的信息后才能推算。$/,
+    );
+    expect(assess(december, { timeline, locale: 'en' }).summary).toMatch(
+      / Settling with the main applicant on the Skilled Worker permission you recorded from 2027-09-01 can only be projected once their details are filled in\.$/,
     );
     const without = (...episodes: ImmigrationEpisode[]) =>
       assess(december, { timeline: person(episodes) }).summary;
@@ -108,7 +110,7 @@ describe('a permission as a dependant recorded for later', () => {
     ).toBeUndefined();
     expect(
       without(student, ep('SCALE_UP', first, last, partnerOf)),
-    ).toBeUndefined();
+    ).not.toContain('随主申请人定居');
     // Not where their own day comes first, nor where it takes nobody else.
     const own = ep('SKILLED_WORKER', '2022-02-01', '2027-08-31', engineer);
     const partner = timeline.episodes[1];
@@ -152,7 +154,7 @@ describe('a permission as a dependant recorded for later', () => {
     // Said once, also where the child could settle as soon as they do.
     expect(
       stopped([student, { ...partner, dependantOf: 'PARENT' }]).summary,
-    ).toBe(note);
+    ).toMatch(new RegExp(`起。${note}$`));
     // Nor what they leave open for a dependant (PD-014).
     const publicFunds = (...episodes: ImmigrationEpisode[]) =>
       evaluate({
@@ -649,5 +651,208 @@ describe('the reform column, by the permission held by then', () => {
         principal: paid([ep('CORE_PROTECTION', '2024-09-01', last)]),
       }).summary,
     ).toBeUndefined();
+  });
+});
+
+describe('on a route whose own settlement requirements are not covered here', () => {
+  const held = (
+    route: ImmigrationEpisode['route'],
+    from = '2023-09-01',
+    extra: Partial<ImmigrationEpisode> = {},
+  ) => ep(route, from, '2027-08-31', extra);
+  const on = (
+    episodes: ImmigrationEpisode[],
+    extra: Partial<PersonTimeline> = {},
+  ): Family => ({ timeline: person(episodes, extra) });
+  const student = held('STUDENT');
+  const later = ep('SKILLED_WORKER', '2027-09-01', '2032-08-31', engineer);
+  const premise = (date: string) =>
+    `这个日期按长居推算：到 ${date} 要一直有合法许可、中间不断开，递交那天在当时的签证上满 12 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。`;
+  const LR = 'CL-LR-RESIDENCE-10Y';
+
+  test('a student has the day under Long Residence', () => {
+    for (const episodes of [
+      [held('STUDENT', '2019-09-01')],
+      [
+        ep('STUDENT', '2019-09-01', '2025-08-31'),
+        held('GRADUATE', '2025-09-01'),
+      ],
+    ]) {
+      expect(assess(december, on(episodes))).toMatchObject({
+        outcome: 'LIKELY_NOT_ELIGIBLE',
+        pathwayYears: 10,
+        earliestDate: '2029-08-04',
+        summary: premise('2029-08-04'),
+      });
+      expectHolds(december, on(episodes));
+    }
+    const complete = assess(december, on([held('STUDENT', '2016-09-01')]));
+    expect(complete.outcome).toBe('LIKELY_ELIGIBLE');
+    expect(complete.summary).toBeUndefined();
+    // Twelve months on the visa held by then (LR 11.3).
+    const switched = on([
+      ep('STUDENT', '2017-02-01', '2026-11-30'),
+      held('GRADUATE', '2026-12-01'),
+    ]);
+    expect(assess(december, switched).earliestDate).toBe('2027-12-01');
+    expectHolds(december, switched);
+    expect(assess(december, { ...on([student]), locale: 'en' }).summary).toBe(
+      'This date is projected under Long Residence: you need lawful permission throughout until 2033-08-04, without a break, and 12 months on the visa held on the day you apply. The government has announced that the reform will close that route and has not said from when.',
+    );
+  });
+
+  test('so has everyone on a temporary route that counts', () => {
+    for (const [route, exception] of [
+      ['STUDENT', ''],
+      ['GRADUATE', ''],
+      ['HIGH_POTENTIAL_INDIVIDUAL', ''],
+      ['YOUTH_MOBILITY', ''],
+      ['GLOBAL_BUSINESS_MOBILITY', ''],
+      ['TEMPORARY_WORKER', 'International Agreement Worker'],
+      ['OVERSEAS_DOMESTIC_WORKER', 'Domestic Worker in a Private Household'],
+    ] as const)
+      for (const as of [{}, partnerOf]) {
+        const { outcome, earliestDate, rule } = assess(
+          december,
+          on([held(route, '2023-09-01', as)]),
+        );
+        expect([outcome, earliestDate], route).toEqual([
+          'LIKELY_NOT_ELIGIBLE',
+          '2033-08-04',
+        ]);
+        const { status, explanation } = rule('CL-SCOPE')!;
+        expect(status).toBe('PASS');
+        expect(explanation).toMatch(
+          /许可本身不能直接定居.*在英国连续合法居留满 10 年，.*只有访问、季节性工作者、乌克兰计划的不计入；.*这里按长居推算。$/,
+        );
+        expect(explanation.includes('少数例外')).toBe(exception !== '');
+        expect(explanation).toContain(exception);
+      }
+    // Renewing it is nothing else to project on.
+    const renewed = on([student, ep('STUDENT', '2027-09-01', '2030-08-31')]);
+    expect(assess(december, renewed).rule('CL-SCOPE')?.explanation).toMatch(
+      /这里按长居推算。$/,
+    );
+  });
+
+  test('English and age as on any other route (§23)', () => {
+    const short = assess(december, on([student], a2));
+    expect(short.earliestDate).toBe('2033-08-04');
+    expect(short.summary).toBe(
+      `${premise('2033-08-04')}达到 B2 的话，长居 2033-08-04 就可以递交。`,
+    );
+    // Exempt from 65, before the ten years are complete.
+    const exempt = assess(
+      december,
+      on([student], { ...a2, dateOfBirth: '1967-05-01' }),
+    );
+    expect(exempt.earliestDate).toBe('2033-08-04');
+    expect(exempt.rule('CL-ENGLISH')?.status).toBe('PASS');
+  });
+
+  test('without a day where time on a visa for later does not count', () => {
+    const law = assess(
+      december,
+      on([student, ep('VISIT', '2027-09-01', '2028-02-28')], {
+        lifeInTheUk: undefined,
+      }),
+    );
+    expect([law.outcome, law.earliestDate, law.summary]).toEqual([
+      'LIKELY_NOT_ELIGIBLE',
+      undefined,
+      undefined,
+    ]);
+    expect(law.rule(LR)?.status).toBe('FAIL');
+  });
+
+  test('where today is not covered, only the check gives that day', () => {
+    const only =
+      '只看长居（Long Residence，连续合法居留满 10 年）的话，最早是 2033-08-04，另有英语和 Life in the UK 的要求；政府已宣布改革后取消长居路线，还没有公布从哪天起。';
+    const notYet =
+      '，但本工具还没有收录这条路线的条件，所以判断不了今天能不能申请。';
+    const unclear = '能不能定居要看具体是哪一种，本工具判断不了。';
+    for (const [episode, text] of [
+      [held('SCALE_UP'), `高增长企业工作者许可可以定居${notYet}`],
+      [held('MINISTER_OF_RELIGION'), `宗教人士许可可以定居${notYet}`],
+      [
+        held('FAMILY_PARTNER_OR_PARENT', '2023-09-01', {
+          familyPermission: 'PARENT',
+        }),
+        `以父母身份持有的 Appendix FM 许可可以定居${notYet}`,
+      ],
+      [
+        held('UK_ANCESTRY', '2023-09-01', partnerOf),
+        '本工具还没有收录英国血统随行家属的定居条件，所以判断不了今天能不能申请。',
+      ],
+      [held('OTHER'), `你选的是"其他"许可，${unclear}`],
+      [held('LEAVE_OUTSIDE_THE_RULES'), `规则外许可${unclear}`],
+      [held('ARMED_FORCES'), unclear],
+    ] as const) {
+      const law = assess(december, on([episode]));
+      expect([law.outcome, law.earliestDate, law.summary]).toEqual([
+        'INSUFFICIENT_INFORMATION',
+        undefined,
+        undefined,
+      ]);
+      expect(law.rules).toHaveLength(1);
+      expect(law.rules[0].status).toBe('UNKNOWN');
+      expect(law.rules[0].explanation.endsWith(text + only), text).toBe(true);
+      expect(law.rules[0].sources).toContainEqual({
+        srcId: 'SRC-005',
+        locator: 'LR 11.1',
+      });
+    }
+    expect(
+      assess(december, { ...on([held('SCALE_UP')]), locale: 'en' }).rules[0]
+        .explanation,
+    ).toBe(
+      'Scale-up permission can lead to settlement, but this tool does not cover the requirements of that route yet, so it cannot tell whether you can apply today. On Long Residence alone (10 years of continuous lawful residence), the earliest day is 2033-08-04, with English and Life in the UK requirements as well; the government has announced that the reform will close that route and has not said from when.',
+    );
+  });
+
+  test('a visit and the like lead nowhere, and break off the time before', () => {
+    for (const [route, name] of [
+      ['VISIT', '访问'],
+      ['SEASONAL_WORKER', '季节性工作者'],
+      ['UKRAINE_SCHEME', '乌克兰计划'],
+    ] as const) {
+      const before = ep('STUDENT', '2019-09-01', '2026-08-31');
+      const now = held(route, '2026-09-01');
+      const law = assess(december, on([before, now]));
+      expect([law.outcome, law.earliestDate]).toEqual([
+        'LIKELY_NOT_ELIGIBLE',
+        undefined,
+      ]);
+      const text = `${name}许可不能定居，持有期间也不计入长居（Long Residence），以前的时间会因此断开（LR 11.1(a)）。换到计入的签证以后，再从那天起算。`;
+      expect(law.rules).toMatchObject([
+        { id: 'CL-SCOPE', status: 'FAIL', explanation: text },
+      ]);
+      // Projected on what is recorded for later.
+      const family = on([before, now, later]);
+      const then = assess(december, family);
+      expect(then.earliestDate).toBe('2032-08-04');
+      expect(then.rule('CL-SCOPE')).toMatchObject({
+        status: 'PASS',
+        explanation: `${text}这里按你登记的以后的许可推算。`,
+      });
+      expectHolds(december, family);
+    }
+    // Long Residence too starts with that.
+    const visa = on([
+      held('VISIT', '2026-09-01'),
+      ep('STUDENT', '2027-09-01', '2031-08-31'),
+    ]);
+    expect(assess(december, visa).earliestDate).toBe('2037-08-04');
+    expectHolds(december, visa);
+  });
+
+  test('before the first permission, a visa recorded for later', () => {
+    const family = on([ep('STUDENT', '2027-09-01', '2031-08-31')]);
+    const law = assess(december, family);
+    expect(law.earliestDate).toBe('2037-08-04');
+    expect(law.summary).toBe(
+      '这个日期按你登记的 2027-09-01 起的学生许可推算。按长居推算：到 2037-08-04 要一直有合法许可、中间不断开，递交那天在当时的签证上满 12 个月。政府已宣布改革后取消长居路线，还没有公布从哪天起。',
+    );
+    expectHolds(december, family);
   });
 });
