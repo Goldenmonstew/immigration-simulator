@@ -412,6 +412,8 @@ interface SourceView {
 | R00 的 `earliestDate`（及 `timeEarliestDate`） | `obligationMet` | `de.result.earliest`（及 `country.timeDate`） | 否 |
 | R09–R14、R16–R18 | 不给日期 | — | — |
 
+许可在模拟日已经失效（AufenthG § 51：离境，或撤回、废止、驱逐等事由）、又没有录入之后的许可时，没有许可可以持有到某一天，不给日期；录入了的，从那张许可起重新计算（任务 293）。
+
 "按那一天核对"：照加拿大，用同一份答案、`simulationDate` 为该日期、`routes` 只含该路径重算一次引擎，读下表列出的检查项。只收结构性障碍：缺少或失去前置身份，以及法定禁令；生计、保险、养老月数、语言、知识考试、住房、证件与身份证明、声明、费用、尚待机关决定的事项、就业许可等准备事项不阻断，`UNKNOWN` 也不阻断。AufenthG 为 SRC-100，StAG 为 SRC-101。
 
 | 路径 | 阻断项 |

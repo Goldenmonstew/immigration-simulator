@@ -1452,14 +1452,19 @@ test('a date every requirement is met on is checked for barriers on that day', (
 // reject, which can hide a structural barrier: none of its dates is written
 // back, and its barriers are still listed.
 test('a draft with an answer its steps would reject writes no date back', () => {
+  // The card held on the date is the one with a loss event.
   const lost = timeline({
     routes: ['R07'],
     scope: naturalisation,
+    permits: [
+      { kind: 'skilled', from: '2023-01-02' },
+      { kind: 'blue-card', from: '2027-06-01' },
+    ],
     mobility: {
       titles: [
         {
-          kind: 'skilled',
-          from: '2023-01-02',
+          kind: 'blue-card',
+          from: '2027-06-01',
           validTo: null,
           noOtherLossEvent: false,
           trips: [],
@@ -1484,6 +1489,51 @@ test('a draft with an answer its steps would reject writes no date back', () => 
   expect(dateOf(edit(lost, set('de-birthDate', 'x')), 'DE-R07')).toEqual([
     blocked,
   ]);
+});
+
+// A permit that has ended leaves nothing to hold on the date (AufenthG § 51),
+// so there is none before a later permit.
+test('a permit already lost gives no date', () => {
+  const trip = { departed: '2026-01-10', returned: '2026-02-10' };
+  const left = { nonTemporary: true, approvedReturnBy: null };
+  const draft = (
+    noOtherLossEvent: boolean,
+    trips: object[],
+    later: GermanyDraft['permits'] = [],
+  ) =>
+    timeline({
+      routes: ['R06', 'R07'],
+      permits: [{ kind: 'skilled', from: '2023-01-02' }, ...later!],
+      trips: [trip],
+      mobility: {
+        titles: [
+          {
+            kind: 'skilled',
+            from: '2023-01-02',
+            validTo: null,
+            noOtherLossEvent,
+            trips: trips as [],
+          },
+        ],
+      },
+    });
+  const days = (of: GermanyDraft) =>
+    ['DE-R06', 'DE-R07'].map((id) => dateOf(of, id).map(({ date }) => date));
+  const next: GermanyDraft['permits'] = [
+    { kind: 'skilled', from: '2027-03-01' },
+  ];
+  const good = { ...trip, ...left, exception: 'none' as const };
+  expect(days(draft(true, []))).toEqual([['2028-01-02'], ['2028-01-02']]);
+  for (const lost of [
+    [false, []],
+    [true, [good]],
+  ] as const) {
+    expect(days(draft(lost[0], [...lost[1]]))).toEqual([[], []]);
+    expect(days(draft(lost[0], [...lost[1]], next))).toEqual([
+      ['2032-03-01'],
+      ['2032-03-01'],
+    ]);
+  }
 });
 
 // The routes whose questions hold every list, with a row in each so that an
