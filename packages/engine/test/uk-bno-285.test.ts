@@ -2173,5 +2173,7 @@ describe('the date given is the first day the engine itself says likely eligible
       }
       expect(early).toEqual([]);
     },
+    // Up to 120 assessments; CI has taken up to about 5x as long.
+    30_000,
   );
 });

@@ -3727,3 +3727,4 @@
 | 4749 | 英国改革栏里"以后登记的 BN(O) 不在改革框架内"那句，直接写 BN(O) 自己的日期（"按 BN(O) 推算，最早是 2028-01-31，那时还要满足那条路线的其他条件"），不再写"日期见现行法律一栏"：那一栏显示的可能是换签以前那条路线的日期 | `packages/engine/src/{aggregate,evaluate}.ts`、`packages/engine/test/uk-293-review.test.ts`、`docs/contracts.md` |
 | 4766 | 英国随行家属：比较页把日期改到"主申请人已先定居"以后的，主申请人那天在新路线上还有待确认的，不再把他当成还在等。原来会让家属那天的结论从"可能符合"变成不符合（主申请人先从全球人才换成工签、伴侣晚一些才换的） | `packages/engine/src/aggregate.ts`、`packages/engine/test/uk-293-review.test.ts`、`docs/contracts.md` |
 | 4767 | 英国随行家属倚仗主申请人按长居先定居的：主申请人以后换了路线，长居要在新路线上重新满 12 个月（LR 11.3），中间有空档的 10 年也重新起算，不再当作换签后随时可以递交。原来家属的日期会早给一年。主申请人还有别的更早的申请日子的，也从那天往后找 | `packages/engine/src/rules/current-law/{dependants,global-talent,skilled-worker}.ts`、`packages/engine/test/uk-293-review.test.ts`、`docs/contracts.md` |
+| 4777 | `uk-bno-285.test.ts` 的 150 个随机用例每个要评估最多 120 次，机器忙时会超过默认的 5 秒，时限放宽到 30 秒，用例不减。英国引擎的其他测试都在半秒以内 | `packages/engine/test/uk-bno-285.test.ts` |
