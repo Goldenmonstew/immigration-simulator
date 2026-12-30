@@ -374,7 +374,7 @@ describe('the reform column, by the permission held by then', () => {
     earnings = 60000,
   ) =>
     person(episodes, {
-      incomeYears: Array.from({ length: 13 }, (_, i) => ({
+      incomeYears: Array.from({ length: 20 }, (_, i) => ({
         taxYear: `${2019 + i}-${20 + i}`,
         earnings,
       })),
@@ -467,6 +467,15 @@ describe('the reform column, by the permission held by then', () => {
     expect(reform(december, family).decidedBy).not.toContain(
       'ES-DEPENDANT-PATHWAY',
     );
+    // Whatever the main applicant does by then.
+    const without = {
+      ...family,
+      principal: paid([
+        worker('2023-09-01', '2028-12-31'),
+        ep('STUDENT', '2029-01-01', '2032-08-31'),
+      ]),
+    };
+    expect(holds(without)).toEqual(['2029-09-01', 5]);
     // Complete by then, with the debts to confirm.
     const { timeline } = family;
     const open = {
@@ -502,6 +511,184 @@ describe('the reform column, by the permission held by then', () => {
       'INSUFFICIENT_INFORMATION',
       undefined,
     ]);
+  });
+
+  test('goes by the route the main applicant holds by then', () => {
+    // Complete on five years today, then on a route with ten or twenty (p23).
+    const family = {
+      timeline: paid(
+        [
+          ep('GLOBAL_TALENT', '2025-05-08', '2028-05-16', prize),
+          ep('MINISTER_OF_RELIGION', '2028-05-17', '2039-12-31', partnerOf),
+        ],
+        {},
+        20000,
+      ),
+      principal: paid([
+        ep('MINISTER_OF_RELIGION', '2020-08-09', '2027-07-12'),
+        ep('FAMILY_AND_PRIVATE_LIFE', '2027-07-13', '2039-12-31', {
+          privateLifeRoute: 'ADULT',
+        }),
+      ]),
+    };
+    expect(holds(family)).toEqual(['2038-05-17', 10]);
+    const { summary, rule } = reform(december, family);
+    expect(summary).toBe(
+      '这个日期按你登记的 2028-05-17 起的宗教人士许可、主申请人登记的 2027-07-13 起的家庭与私人生活许可推算。',
+    );
+    expect(rule('ES-DEPENDANT-PATHWAY')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringMatching(
+        /^你登记的宗教人士许可 2028-05-17 才开始，按那时判断：主申请人走 10 年路径，2037-07-13 满期。.*主申请人 2027-07-13 起持家庭与私人生活许可，这里按那时的路线算。$/,
+      ),
+    });
+    expect(reform(december, { ...family, locale: 'en' }).summary).toBe(
+      'This date rests on the Minister of Religion permission you recorded from 2028-05-17 and the Family and Private Life permission recorded for the principal applicant from 2027-07-13.',
+    );
+  });
+
+  test('for a dependant today too, by what the main applicant takes up later', () => {
+    const own = [partner('2025-02-01', '2039-12-31')];
+    const from = (later: ImmigrationEpisode, until = '2027-12-31') => ({
+      timeline: paid(own, {}, 20000),
+      principal: paid([worker('2020-08-09', until), later]),
+    });
+    // Renewed, their five years still are what counts.
+    const renewed = from(worker('2028-01-01', '2032-12-31'));
+    expect(holds(renewed)).toEqual(['2030-02-01', 5]);
+    expect(reform(december, renewed).summary).toBeUndefined();
+    // Another route before the years are complete is in their own result.
+    const before = {
+      ...renewed,
+      principal: paid([
+        worker('2024-09-01', '2027-08-31'),
+        ep('MINISTER_OF_RELIGION', '2027-09-01', '2028-06-30'),
+        ep('GLOBAL_TALENT', '2028-07-01', '2032-12-31', prize),
+      ]),
+    };
+    expect(holds(before)).toEqual(['2030-02-01', 5]);
+    expect(reform(december, before).summary).toBeUndefined();
+    // After that, they had not settled: here out of the job of the five years.
+    const care = { socCode: '6135', salary: 30000 };
+    const job = {
+      timeline: renewed.timeline,
+      principal: paid(
+        [
+          ep('SKILLED_WORKER', '2020-08-09', '2027-12-31', care),
+          worker('2028-01-01', '2039-12-31'),
+        ],
+        {},
+        30000,
+      ),
+    };
+    expect(reform(december, job)).toMatchObject({
+      earliestDate: '2035-02-01',
+      pathwayYears: 10,
+      summary: '这个日期按主申请人登记的 2028-01-01 起的技术工作者许可推算。',
+    });
+    // Or on a route with ten years at least.
+    const life = from(
+      ep('FAMILY_AND_PRIVATE_LIFE', '2028-01-01', '2039-12-31', {
+        privateLifeRoute: 'ADULT',
+      }),
+    );
+    expect(holds(life)).toEqual(['2038-01-01', 10]);
+    const { summary, rule } = reform(december, life);
+    expect(summary).toBe(
+      '这个日期按主申请人登记的 2028-01-01 起的家庭与私人生活许可推算。',
+    );
+    expect(rule('ES-DEPENDANT-PATHWAY')!.explanation).toMatch(
+      /^主申请人登记的家庭与私人生活许可 2028-01-01 才开始，按那时判断：主申请人的 10 年路径于 2038-01-01 满期/,
+    );
+    // Their own time is not touched by it.
+    expect(rule('ES-RESIDENCE')!.explanation).toBe(
+      '计入定居的连续居留自 2025-02-01 起，截至 2026-12-27 满 1 年。',
+    );
+    // A gap starts the years again.
+    const gap = from(worker('2028-03-12', '2039-12-31'), '2028-03-06');
+    expect(holds(gap)).toEqual(['2033-03-12', 5]);
+    // On a visa that does not count, there is no day, and why.
+    const none = reform(
+      december,
+      from(ep('STUDENT', '2028-01-01', '2032-12-31'), '2027-12-20'),
+    );
+    expect([none.outcome, none.earliestDate, none.summary]).toEqual([
+      'LIKELY_NOT_ELIGIBLE',
+      undefined,
+      '按主申请人登记的 2028-01-01 起的学生许可，还排不出日期，原因见「随主申请人定居（dependant）」一项。',
+    ]);
+    expect(none.rule('ES-DEPENDANT-PATHWAY')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.stringMatching(
+        /^主申请人登记的学生许可 2028-01-01 才开始，按那时判断：主申请人目前不满足/,
+      ),
+    });
+  });
+
+  test('says nothing of a renewal', () => {
+    // Too little to earn by, and time before that is not settled (PD-022).
+    const { earliestDate, summary, rule } = reform(december, {
+      timeline: paid(
+        [
+          ep('LEAVE_OUTSIDE_THE_RULES', '2022-01-01', '2024-08-31'),
+          worker('2024-09-01', '2027-08-31'),
+          worker('2027-09-01', '2030-08-31'),
+        ],
+        {},
+        9000,
+      ),
+    });
+    expect(rule('ES-RESIDENCE')?.status).toBe('UNKNOWN');
+    expect([earliestDate, summary]).toEqual([undefined, undefined]);
+  });
+
+  test('from the day the main applicant’s time counts', () => {
+    // Switching together is said once.
+    const together = {
+      timeline: paid([student, partner('2027-09-01', '2033-08-31')]),
+      principal: paid([student, worker('2027-09-01', '2033-08-31')]),
+    };
+    expect(holds(together)).toEqual(['2032-09-01', 5]);
+    expect(reform(december, together).summary).toBe(
+      '这个日期按你登记的 2027-09-01 起的技术工作者许可推算。',
+    );
+    // Four months later than their partner.
+    const after = {
+      ...together,
+      principal: paid([
+        { ...student, validTo: '2027-12-31' },
+        worker('2028-01-01', '2033-08-31'),
+      ]),
+    };
+    expect(holds(after)).toEqual(['2033-01-01', 5]);
+    expect(reform(december, after).summary).toBe(
+      '这个日期按你登记的 2027-09-01 起的技术工作者许可、主申请人登记的 2028-01-01 起的技术工作者许可推算。',
+    );
+    // Not from the day the last one recorded runs out: it is taken as renewed.
+    const short = {
+      ...together,
+      timeline: paid([student, partner('2027-09-01', '2030-05-25')], {
+        ...a2,
+        dateOfBirth: '1980-02-17',
+      }),
+    };
+    expect(reform(december, short).earliestDate).toBeUndefined();
+    // Nothing to go by where theirs has run out today.
+    const expired = {
+      timeline: together.timeline,
+      principal: paid([worker('2020-08-09', '2026-11-30')]),
+    };
+    expect(reform(december, expired).earliestDate).toBeUndefined();
+    // Not again what the check says for today.
+    const never = reform(december, {
+      timeline: paid([partner('2025-02-01', '2032-01-31')]),
+      principal: paid([student, ep('GRADUATE', '2027-09-01', '2029-08-31')]),
+    });
+    expect([never.earliestDate, never.summary]).toEqual([undefined, undefined]);
+    expect(never.rule('ES-DEPENDANT-PATHWAY')).toMatchObject({
+      status: 'FAIL',
+      explanation: expect.not.stringContaining('登记的'),
+    });
   });
 
   test('nothing by a dependant’s time once on a route that does not count', () => {

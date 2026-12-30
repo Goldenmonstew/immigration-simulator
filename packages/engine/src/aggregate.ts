@@ -790,7 +790,8 @@ function assessDependant(
     const on = esDependantSettlement(then);
     if (
       !on ||
-      !esSameBasisOn(then.timeline, ctx.simulationDate, then.simulationDate)
+      !esSameBasisOn(then.timeline, ctx.simulationDate, then.simulationDate) ||
+      !principalKeeps(then, ctx.simulationDate)
     )
       return undefined;
     const own = addYears(on.start, on.years);
@@ -3380,17 +3381,85 @@ const ES_PERMISSION_RULES: RuleId[] = [
 ];
 
 /**
+ * Whether the principal's result of `day` still holds on the day of the context:
+ * not once their time counts apart, nor with another route or a gap recorded
+ * for after they could first apply, as they had not settled by then.
+ */
+function principalKeeps(
+  { principal, simulationDate }: RuleContext,
+  day: IsoDate,
+): boolean {
+  const { timeline, result } = principal!;
+  const { earliestDate, pathwayCompletionDate } =
+    result.byRuleSet['earned-settlement-2026-11'] ?? {};
+  const first = earliestDate ?? pathwayCompletionDate ?? day;
+  const held = episodeOn(timeline, first);
+  return (
+    esSameBasisOn(timeline, day, simulationDate) &&
+    permissionChanges(timeline)
+      .filter((change) => change > first && change <= simulationDate)
+      .map((change) => episodeOn(timeline, change))
+      .every((then) =>
+        (['route', 'role', 'familyPermission', 'socCode'] as const).every(
+          (key) => then?.[key] === held?.[key],
+        ),
+      )
+  );
+}
+
+/** `ctx` on a later `date`, with the principal assessed anew where that differs. */
+function earnedOnLater(
+  ctx: RuleContext,
+  ruleList: Rule[],
+  date: IsoDate,
+): RuleContext {
+  const then = onLater(ctx, date);
+  const { principal, locale } = then;
+  if (!principal || principalKeeps(then, ctx.simulationDate)) return then;
+  const { timeline, result } = principal;
+  return {
+    ...then,
+    principal: {
+      ...principal,
+      result: {
+        ...result,
+        byRuleSet: {
+          ...result.byRuleSet,
+          'earned-settlement-2026-11': earnedSettlement(
+            { timeline, simulationDate: date, locale },
+            ruleList,
+          ),
+        },
+      },
+    },
+  };
+}
+
+/** The reform's assessment, also by permission recorded for later. */
+const earnedSettlement = (
+  ctx: RuleContext,
+  ruleList: Rule[],
+  filingDate?: IsoDate,
+) =>
+  onLaterBasis(
+    ctx,
+    ruleList,
+    assessEarnedSettlement(ctx, ruleList, filingDate),
+  );
+
+/**
  * `now` is the reform's assessment by the permission held. By one recorded for
  * later they can be a dependant, or no longer be one, or be on a route whose
- * time counts apart: then the assessment on the day it starts, if that gives
- * the first date. Without any, what leaves that one open (contracts §23).
+ * time counts apart, and so can the principal: then the assessment on the day
+ * it starts, if that gives the first date. Without any, what leaves that one
+ * open (contracts §23).
  */
 function onLaterBasis(
   ctx: RuleContext,
   ruleList: Rule[],
   now: SettlementAssessment,
 ): SettlementAssessment {
-  const { timeline, simulationDate } = ctx;
+  const { timeline, simulationDate, principal } = ctx;
   // Something can still be confirmed for today, unless they are not here yet.
   if (
     now.outcome !== 'LIKELY_NOT_ELIGIBLE' &&
@@ -3398,87 +3467,156 @@ function onLaterBasis(
   )
     return now;
   const L = textFor(ctx);
-  const later = permissionChanges(timeline).flatMap((from) => {
-    const held = episodeOn(timeline, from);
-    if (
-      from <= simulationDate ||
-      !held ||
-      esSameBasisOn(timeline, simulationDate, from) ||
-      // No settlement by it here, or not assessed: with a refugee (PD-067).
-      groupsOf(esRouteOn(timeline, from)!).some((group) =>
-        ['NOT_COUNTING', 'OUTSIDE_FRAMEWORK'].includes(group),
-      ) ||
-      (held.role === 'DEPENDANT' && esProtectionRouteOn(timeline, from))
-    )
-      return [];
-    const then = assessEarnedSettlement(onLater(ctx, from), ruleList);
-    const open = then.rules.find(
-      ({ id, status }) =>
-        ES_PERMISSION_RULES.includes(id) && status === 'UNKNOWN',
-    );
-    const date =
-      then.earliestDate ??
-      then.pathwayCompletionDate ??
-      // Complete by then, with something else to confirm.
-      (open || then.outcome === 'LIKELY_NOT_ELIGIBLE' ? undefined : from);
-    const name = nameIn(L, routeNames[held.route]);
-    // The one that waits for that permission.
-    const key = then.rules.some(({ id }) => id === 'ES-DEPENDANT-PATHWAY')
-      ? 'ES-DEPENDANT-PATHWAY'
-      : 'ES-RESIDENCE';
-    const rules = then.rules.map((rule) => {
-      const today = now.rules.find(({ id }) => id === rule.id);
+  const later = permissionChanges(timeline, principal?.timeline).flatMap(
+    (from) => {
+      if (from <= simulationDate) return [];
+      const on = onLater(ctx, from);
+      const held = episodeOn(on.timeline, from);
+      const theirs =
+        held?.role === 'DEPENDANT' && on.principal
+          ? episodeOn(on.principal.timeline, from)
+          : undefined;
+      const mine =
+        held && !esSameBasisOn(on.timeline, simulationDate, from)
+          ? held
+          : undefined;
+      const other =
+        theirs && !principalKeeps(on, simulationDate) ? theirs : undefined;
       if (
-        !ES_PERMISSION_RULES.includes(rule.id) ||
-        (rule.id !== key && today?.explanation === rule.explanation)
+        !held ||
+        (!mine && !other) ||
+        ![held, theirs].some((e) => e?.validFrom === from) ||
+        // No settlement by it here, or not assessed: with a refugee (PD-067).
+        groupsOf(esRouteOn(on.timeline, from)!).some((group) =>
+          ['NOT_COUNTING', 'OUTSIDE_FRAMEWORK'].includes(group),
+        ) ||
+        (held.role === 'DEPENDANT' && esProtectionRouteOn(on.timeline, from))
       )
-        return rule;
-      const met = today?.status === 'PASS';
-      return {
-        ...rule,
-        ...(rule.status === 'PASS' &&
-          (rule.id === key || !met) && { status: 'FAIL' as const }),
-        explanation:
-          L(
-            `你登记的${spaced(name)}许可 ${from} 才开始，按那时判断：${rule.explanation}`,
-            `The ${name} permission you recorded starts on ${from}. Assessed as of that day: ${rule.explanation}`,
-          ) +
-          (today && !met
-            ? L(
+        return [];
+      const assessed = earnedOnLater(ctx, ruleList, from);
+      const then = assessEarnedSettlement(assessed, ruleList);
+      // What leaves it without a day: no years to go by from the principal,
+      // unless that is said for today already, or something on their own
+      // permission to confirm first.
+      const statusIn = (list: RuleOutcome[]) =>
+        list.find(({ id }) => id === 'ES-DEPENDANT-PATHWAY')?.status;
+      const open =
+        held.role === 'DEPENDANT' && !esDependantSettlement(assessed)
+          ? (statusIn(then.rules) === 'UNKNOWN' ||
+              statusIn(now.rules) !== 'FAIL') &&
+            'ES-DEPENDANT-PATHWAY'
+          : then.rules.find(
+              ({ id, status }) =>
+                id !== 'ES-DEPENDANT-PATHWAY' &&
+                ES_PERMISSION_RULES.includes(id) &&
+                status === 'UNKNOWN',
+            )?.id;
+      const date =
+        then.earliestDate ??
+        then.pathwayCompletionDate ??
+        // Complete by then, with something else to confirm.
+        (open || then.outcome === 'LIKELY_NOT_ELIGIBLE' ? undefined : from);
+      const nameOf = ({ route }: ImmigrationEpisode) =>
+        nameIn(L, routeNames[route]);
+      const starts = (e: ImmigrationEpisode) =>
+        e === held
+          ? L(
+              `你登记的${spaced(nameOf(e))}许可 ${e.validFrom} 才开始，按那时判断：`,
+              `The ${nameOf(e)} permission you recorded starts on ${e.validFrom}. Assessed as of that day: `,
+            )
+          : L(
+              `主申请人登记的${spaced(nameOf(e))}许可 ${e.validFrom} 才开始，按那时判断：`,
+              `The ${nameOf(e)} permission recorded for the principal applicant starts on ${e.validFrom}. Assessed as of that day: `,
+            );
+      const together =
+        mine &&
+        mine.route === theirs?.route &&
+        mine.validFrom === theirs.validFrom;
+      // The one that waits for that permission.
+      const key = then.rules.some(({ id }) => id === 'ES-DEPENDANT-PATHWAY')
+        ? 'ES-DEPENDANT-PATHWAY'
+        : 'ES-RESIDENCE';
+      const rules = then.rules.map((rule) => {
+        const today = now.rules.find(({ id }) => id === rule.id);
+        if (
+          !ES_PERMISSION_RULES.includes(rule.id) ||
+          (rule.id !== key && today?.explanation === rule.explanation)
+        )
+          return rule;
+        const waits = rule.id === key;
+        // What turns on their own permission alone stays as it is.
+        if (!waits && !mine) return today ?? rule;
+        const met = today?.status === 'PASS';
+        return {
+          ...rule,
+          ...(rule.status === 'PASS' &&
+            (waits || !met) && { status: 'FAIL' as const }),
+          explanation: [
+            starts(waits && other && held.validFrom !== from ? other : held) +
+              rule.explanation,
+            // Why this is not the principal's own result for today.
+            waits &&
+              other &&
+              other.validFrom !== from &&
+              L(
+                `主申请人 ${other.validFrom} 起持${spaced(nameOf(other))}许可，这里按那时的路线算。`,
+                `The principal applicant holds ${nameOf(other)} permission from ${other.validFrom}; this goes by the route held then.`,
+              ),
+            today &&
+              !met &&
+              L(
                 `按现在的许可判断：${today.explanation}`,
-                ` On your present permission: ${today.explanation}`,
-              )
-            : ''),
-      };
-    });
-    return [{ from, name, then: { ...then, rules }, open: open?.id, date }];
-  });
+                `On your present permission: ${today.explanation}`,
+              ),
+          ]
+            .filter(Boolean)
+            .join(L('', ' ')),
+        };
+      });
+      const recorded = [
+        mine &&
+          L(
+            `你登记的 ${mine.validFrom} 起的${spaced(nameOf(mine))}许可`,
+            `the ${nameOf(mine)} permission you recorded from ${mine.validFrom}`,
+          ),
+        other &&
+          !together &&
+          L(
+            `主申请人登记的 ${other.validFrom} 起的${spaced(nameOf(other))}许可`,
+            `the ${nameOf(other)} permission recorded for the principal applicant from ${other.validFrom}`,
+          ),
+      ]
+        .filter(Boolean)
+        .join(L('、', ' and '));
+      return [{ recorded, then: { ...then, rules }, open, date }];
+    },
+  );
   const own = now.earliestDate ?? now.pathwayCompletionDate;
   const [first] = later
     .filter(({ date }) => date && (!own || date < own))
     .sort((a, b) => a.date!.localeCompare(b.date!));
   if (first) {
-    const { from, name, then, date } = first;
+    const { recorded, then, date } = first;
     return {
       ...then,
       outcome: 'LIKELY_NOT_ELIGIBLE',
       ...(!then.pathwayCompletionDate && { earliestDate: date }),
       summary: L(
-        `这个日期按你登记的 ${from} 起的${spaced(name)}许可推算。`,
-        `This date rests on the ${name} permission you recorded from ${from}.`,
+        `这个日期按${recorded}推算。`,
+        `This date rests on ${recorded}.`,
       ),
     };
   }
   const undecided = !own && later.find(({ open }) => open);
   if (!undecided) return now;
-  const { from, name, then, open } = undecided;
+  const { recorded, then, open } = undecided;
   const rule = then.rules.find(({ id }) => id === open)!;
   return {
     ...now,
     rules: [...now.rules.filter(({ id }) => id !== open), rule],
     summary: L(
-      `按你登记的 ${from} 起的${spaced(name)}许可，还排不出日期，原因见「${rule.title}」一项。`,
-      `No date can be worked out yet on the ${name} permission you recorded from ${from}; see “${rule.title}” for why.`,
+      `按${recorded}，还排不出日期，原因见「${rule.title}」一项。`,
+      `No date can be worked out yet on ${recorded}; see “${rule.title}” for why.`,
     ),
   };
 }
@@ -3642,11 +3780,7 @@ export function assess(
         }
       : law;
   }
-  const assessment = onLaterBasis(
-    ctx,
-    rules,
-    assessEarnedSettlement(ctx, rules, filingDate),
-  );
+  const assessment = earnedSettlement(ctx, rules, filingDate);
   const summary = [
     notCounting(ctx, assessment, onLongResidence),
     assessment.summary,

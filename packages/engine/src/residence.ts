@@ -103,10 +103,17 @@ export interface Run {
 type Counts = (episode: ImmigrationEpisode) => boolean;
 type AllowsGap = (from: IsoDate, to: IsoDate) => boolean;
 
-export function permissionChanges(timeline: PersonTimeline): IsoDate[] {
+export function permissionChanges(
+  ...timelines: (PersonTimeline | undefined)[]
+): IsoDate[] {
   return [
     ...new Set(
-      timeline.episodes.flatMap((e) => [e.validFrom, addDays(e.validTo, 1)]),
+      timelines.flatMap((timeline) =>
+        (timeline?.episodes ?? []).flatMap((e) => [
+          e.validFrom,
+          addDays(e.validTo, 1),
+        ]),
+      ),
     ),
   ].sort();
 }
