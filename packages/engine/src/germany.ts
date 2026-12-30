@@ -474,20 +474,19 @@ export const interrupts = ({ departed, returned }: DeTrip) =>
   returned > addMonths(departed, v.naturalisationAbsenceMonths.value);
 
 /**
- * Why the last asylum procedure is not joined to the first permit of the
- * `granted` kinds after it, if it is not (PD-126). Where the count does go on
- * from one to the other all the same, there is nothing to say.
+ * Why the last asylum procedure is not joined to the first permit on
+ * international protection after it, if it is not (PD-126). Where the count
+ * does go on from one to the other all the same, there is nothing to say.
  */
-export function claimNotJoined(
-  { permits, trips, locale }: Pick<DeRequest, 'permits' | 'trips' | 'locale'>,
-  granted: readonly DePermitKind[],
-) {
+function claimNotJoined({ permits, trips, locale }: DeRequest) {
   const L = textFor({ locale });
   const sorted = [...permits].sort((a, b) => (a.from < b.from ? -1 : 1));
   const claim = sorted.filter((p) => p.kind === 'asylum').at(-1);
   if (!claim) return undefined;
   const after = sorted.filter((p) => p.from > claim.from);
-  const permit = after.find((p) => granted.includes(p.kind));
+  const permit = after.find(
+    ({ kind }) => kind === 'protection' || kind === 'subsidiary',
+  );
   if (!permit) return undefined;
   const [other] = after;
   const [zh, en] = KIND_NAMES[other.kind];
@@ -839,7 +838,7 @@ export function evaluateGermanyTimeline(
   const waitedText = waited.length
     ? L('。', '. ') + waitingText(waited, req.locale)
     : '';
-  const notJoined = claimNotJoined(req, ['protection', 'subsidiary']);
+  const notJoined = claimNotJoined(req);
   /** Where the stretch the permit is in does not go back to the procedure. */
   const claimText = (run: number[]) => {
     const since = notJoined ? run[days.index(notJoined.granted)] : -1;

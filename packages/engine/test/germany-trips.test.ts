@@ -2377,6 +2377,94 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
     expect(on('R06', [claim, permit('other', '2024-08-01')]).date).toBe(broken);
   });
 
+  describe('§ 26 Abs. 4 with something else in between: open (AVwV 26.4.8)', () => {
+    // 892 days of the procedure, then five years less those from 2024-08-01.
+    const since = permit('humanitarian', '2024-08-01');
+    const work = permit('skilled', '2024-06-20', '2024-07-31');
+    const said =
+      '2022-01-01 开始的庇护程序和 2024-08-01 起的人道许可之间另有别的许可（技术工人许可，2024-06-20 起）。按行政规则 Nr. 26.4.8，庇护程序的时间不论有没有中断都计入；各地做法可能不同，以外国人管理局为准（PD-126）。';
+    const at = (
+      simulationDate: string,
+      rows: Row[] = [claim, work, since],
+      more: Partial<DeFullRequest> = {},
+    ) => on('R09', rows, { simulationDate, ...more });
+
+    test('another permit: only as far as the procedure decides it', () => {
+      expect(at('2027-02-20')).toMatchObject({
+        status: 'NOT_MET',
+        explanation: `${said}计入以后也还不满 5 年。`,
+      });
+      const open = at('2027-02-21');
+      expect(open).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: `${said}请提供连续许可、先前庇护程序和出境记录，或主管机关核定折算后的起算日。`,
+        pendingDetails: ['PD-126'],
+      });
+      expect(JSON.stringify(open.sources)).toContain('Nr. 26.4.8 (p151)');
+      const met = at('2029-08-01');
+      expect(met.status).toBe('MET');
+      expect(met.explanation).not.toContain('26.4.8');
+      expect(at('2027-02-21', undefined, { locale: 'en' }).explanation).toMatch(
+        /^Between the asylum procedure that began on 2022-01-01 and the humanitarian permits held since 2024-08-01 there was another permit \(a skilled worker permit from 2024-06-20\)\. Under the administrative guidelines \(Nr\. 26\.4\.8\) .* the immigration authority decides \(PD-126\)\./,
+      );
+    });
+
+    test('a break between the permits is the same', () => {
+      const rows = [
+        claim,
+        permit('subsidiary', '2024-06-11', '2024-07-10'),
+        since,
+      ];
+      expect(at('2027-02-20', rows).status).toBe('NOT_MET');
+      const open = at('2027-02-21', rows);
+      expect(open.status).toBe('UNKNOWN');
+      expect(open.explanation).toMatch(
+        /^2022-01-01 开始的庇护程序和 2024-08-01 起的人道许可之间许可断过。/,
+      );
+    });
+
+    test('the last procedure, not one that failed before it', () => {
+      const failed = permit('asylum', '2018-01-01', '2019-12-31');
+      const rows = [failed, claim, work, since];
+      expect(at('2027-02-20', rows).status).toBe('NOT_MET');
+      expect(at('2027-02-21', rows)).toMatchObject({
+        status: 'UNKNOWN',
+        explanation: expect.stringContaining(said),
+      });
+    });
+
+    test('the procedure counts up to its end, or to the next permit', () => {
+      // Without an end entered 901 days, up to 2024-06-19.
+      const rows = [{ ...claim, to: undefined }, work, since];
+      expect(at('2027-02-11', rows).status).toBe('NOT_MET');
+      expect(at('2027-02-12', rows).status).toBe('UNKNOWN');
+    });
+
+    test('nothing without such a permit, or with a confirmed start', () => {
+      expect(
+        at('2027-02-21', [claim, { ...work, to: undefined }]),
+      ).toMatchObject({
+        status: 'NOT_MET',
+        explanation: '所填情况未达到此条件。',
+      });
+      const confirmed = {
+        settlement: { humanitarianCreditedSince: '2024-08-01' },
+      };
+      expect(at('2027-02-21', undefined, confirmed)).toMatchObject({
+        status: 'NOT_MET',
+        explanation: '所填情况未达到此条件。',
+      });
+    });
+
+    test('on top of what a settlement permit left', () => {
+      // 732 days less 363 abroad, and the 892: 565 are left to wait for.
+      const rows = [permit('settlement', '2019-01-01'), claim, work, since];
+      const trips = [{ departed: '2021-01-01', returned: '2021-12-31' }];
+      expect(at('2026-02-16', rows, { trips }).status).toBe('NOT_MET');
+      expect(at('2026-02-17', rows, { trips }).status).toBe('UNKNOWN');
+    });
+  });
+
   test('the states can differ in how much of the procedure they count (PD-761)', () => {
     const rows = (from: string, to: string) => [
       permit('asylum', from, to),
@@ -2558,13 +2646,6 @@ describe('a gap between the asylum procedure and the permit (PD-126)', () => {
       );
       expect(on('R06', [failed, claim, granted]).explanation).not.toContain(
         '没有接上',
-      );
-    });
-
-    test('for § 26 Abs. 4 as well', () => {
-      const rows = [claim, work, permit('humanitarian', '2024-08-01')];
-      expect(on('R09', rows).explanation).toMatch(
-        /^2022-01-01 开始的庇护程序没有接上 2024-08-01 签发的许可：中间有别的许可（技术工人许可，2024-06-20 起）。所以从 2024-08-01 重新起算（PD-126）。/,
       );
     });
 

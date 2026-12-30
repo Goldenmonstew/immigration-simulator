@@ -6,10 +6,10 @@ import {
 import type { CountryCheck } from './country-result';
 import { addDays, addMonths, addYears, daysBetween, fullYears } from './dates';
 import {
-  claimNotJoined,
   equalTitles,
   grantGap,
   interrupts,
+  KIND_NAMES,
   takenOff,
   waitingText,
   waitingTrips,
@@ -25,7 +25,7 @@ import {
   src,
 } from './germany-full-shared';
 import { afterYears, monthSpan } from './pilot';
-import type { IsoDate } from './types';
+import type { IsoDate, Locale } from './types';
 
 type Answer = boolean | undefined;
 type Decision = 'accepted' | 'refused' | 'pending';
@@ -212,9 +212,14 @@ type PriorSettlement = DeResult['priorSettlement'];
  * The day the years since a permit are complete. What an earlier settlement
  * permit leaves (§ 9 Abs. 4 Nr. 1) puts the start back by as many days.
  */
-const heldYears = (since: IsoDate, years: number, prior?: PriorSettlement) => {
-  if (!prior || since <= prior.departed) return afterYears(since, years);
-  const day = afterYears(addDays(since, -prior.days), years);
+const heldYears = (
+  since: IsoDate,
+  years: number,
+  prior?: PriorSettlement,
+  more = 0,
+) => {
+  const days = (prior && since > prior.departed ? prior.days : 0) + more;
+  const day = afterYears(addDays(since, -days), years);
   return day > since ? day : since;
 };
 const atLeastYears = (
@@ -222,7 +227,11 @@ const atLeastYears = (
   asOf: IsoDate,
   years: number,
   prior?: PriorSettlement,
-) => (since === undefined ? undefined : asOf >= heldYears(since, years, prior));
+  more?: number,
+) =>
+  since === undefined
+    ? undefined
+    : asOf >= heldYears(since, years, prior, more);
 const atLeast = (value: number | undefined, min: number) =>
   value === undefined ? undefined : value >= min;
 const qualifying = <T extends string>(
@@ -438,8 +447,40 @@ function humanitarianSince(req: DeFullRequest) {
     if (!humanitarianKinds.includes(p.kind)) break;
     since = p.from;
   }
-  return { permits, trips, since, gap: 0, waiting: [], overBerlin: false };
+  // With another permit or a break in between, the procedure may count all the
+  // same (AVwV 26.4.8).
+  const at = permits.findIndex((p) => p.kind === 'asylum' && p.from < since);
+  const claim = since < simulationDate ? permits[at] : undefined;
+  const { from: next } = permits[at - 1] ?? {};
+  const open = claim &&
+    next && {
+      from: claim.from,
+      days: daysBetween(
+        claim.from,
+        claim.to && !claim.renewing && claim.to < next
+          ? addDays(claim.to, 1)
+          : next,
+      ),
+      other: permits
+        .slice(0, at)
+        .filter((p) => !humanitarianKinds.includes(p.kind))
+        .at(-1),
+    };
+  return { permits, trips, since, gap: 0, waiting: [], open };
 }
+
+/** What came between the procedure and the permits, and who decides. */
+const procedureOpen = (
+  {
+    from,
+    other,
+  }: { from: IsoDate; other?: { kind: DePermitKind; from: IsoDate } },
+  since: IsoDate,
+  locale?: Locale,
+) =>
+  locale === 'en'
+    ? `Between the asylum procedure that began on ${from} and the humanitarian permits held since ${since} ${other ? `there was another permit (${KIND_NAMES[other.kind][1]} from ${other.from})` : 'there was a time without a permit'}. Under the administrative guidelines (Nr. 26.4.8) the time of the procedure counts whatever interrupted it, but practice can differ, and the immigration authority decides (PD-126).`
+    : `${from} 开始的庇护程序和 ${since} 起的人道许可之间${other ? `另有别的许可（${KIND_NAMES[other.kind][0]}，${other.from} 起）` : '许可断过'}。按行政规则 Nr. 26.4.8，庇护程序的时间不论有没有中断都计入；各地做法可能不同，以外国人管理局为准（PD-126）。`;
 
 function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
   const a = req.settlement ?? {};
@@ -477,12 +518,16 @@ function humanitarianTime(req: DeFullRequest, prior?: PriorSettlement) {
     )
   )
     return undefined;
-  return atLeastYears(
-    addDays(since > req.firstEntry ? since : req.firstEntry, gap),
-    req.simulationDate,
-    old.generalYears.value,
-    prior,
-  );
+  const start = addDays(since > req.firstEntry ? since : req.firstEntry, gap);
+  const met = (more = 0) =>
+    atLeastYears(
+      start,
+      req.simulationDate,
+      old.generalYears.value,
+      prior,
+      more,
+    );
+  return met() || !held.open || !met(held.open.days) ? met() : undefined;
 }
 const humanitarianKinds: readonly DePermitKind[] = [
   'subsidiary',
@@ -984,19 +1029,20 @@ export function settlementChecks(
         const time = checks.at(-1)!;
         const held = humanitarianSince(req);
         const short = held?.waiting.filter((trip) => !interrupts(trip));
-        const why =
-          held &&
-          time.status !== 'MET' &&
-          claimNotJoined(
-            { permits: held.permits, trips: [], locale: req.locale },
-            humanitarianKinds,
-          )?.text(held.since);
+        const open = time.status === 'MET' ? undefined : held?.open;
+        const why = open && procedureOpen(open, held!.since, req.locale);
+        const notWithIt =
+          open &&
+          time.status === 'NOT_MET' &&
+          (req.locale === 'en'
+            ? `Even with it the ${old.generalYears.value} years are not complete.`
+            : `计入以后也还不满 ${old.generalYears.value} 年。`);
         const berlin = v.berlinAsylumCreditYears;
         const over = held?.overBerlin && time.status !== 'UNKNOWN';
         if (over) time.sources.push(...berlin.sources);
         time.explanation = [
           why,
-          time.explanation,
+          notWithIt || time.explanation,
           short?.length && waitingText(short, req.locale),
           over &&
             (req.locale === 'en'
