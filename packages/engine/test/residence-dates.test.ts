@@ -1304,6 +1304,8 @@ test('review33c-2 a return on the B2 date names the UK Ancestry English requirem
   const late = current(facts('2027-03-26'), '2027-03-22');
   expect(late.decidedBy ?? []).not.toContain('CL-ANCESTRY-RESIDENCE-5Y');
   expect(late.assumptions).toContainEqual(
-    expect.stringMatching(/按此前的 UK Ancestry 许可定居时：.*B2/),
+    expect.stringMatching(
+      /按此前的 UK Ancestry 许可定居时，以 2027-03-26 为准：.*B2/,
+    ),
   );
 });

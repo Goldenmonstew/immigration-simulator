@@ -297,6 +297,9 @@ describe('a principal who settles before their dependants (§24)', () => {
 });
 
 describe('a principal known to be short on English (§23)', () => {
+  // Not answered for a 5-year filing after the reform (task 294).
+  const oneOff =
+    '；还要确认：主申请人的「Skilled Worker 5 年定居的一次性申请机会（HC 791）」';
   const partner = (extra: Partial<PersonTimeline> = {}) =>
     person(
       [ep('SKILLED_WORKER', '2023-08-01', '2028-12-31', partnerOf)],
@@ -312,7 +315,7 @@ describe('a principal known to be short on English (§23)', () => {
     const law = assess(june, { timeline: partner(), principal: principal() });
     expect(law).toMatchObject({ earliestDate: '2033-07-04', pathwayYears: 10 });
     expect(law.summary).toBe(
-      '主申请人达到 B2 的话，你 2028-07-04 就可以递交。',
+      `主申请人达到 B2 的话，你 2028-07-04 就可以递交${oneOff}。`,
     );
     // That is the day with a principal at B2.
     expect(
@@ -356,7 +359,9 @@ describe('a principal known to be short on English (§23)', () => {
           b1,
         ),
       }).summary,
-    ).toBe('主申请人达到 B2 的话，你 2031-07-04 就可以递交。');
+    ).toMatch(
+      /^主申请人达到 B2 的话，你 2031-07-04 就可以递交；还要确认：主申请人的「[^」]*薪资[^」]*」/,
+    );
   });
 
   test('one who waits until 65 does not hold the partner back further', () => {
@@ -377,7 +382,7 @@ describe('a principal known to be short on English (§23)', () => {
       principalSettles: '2030-03-01',
     });
     expect(law.summary).toBe(
-      '主申请人达到 B2 的话，你 2028-07-04 就可以递交。2030-03-01 时主申请人已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。',
+      `主申请人达到 B2 的话，你 2028-07-04 就可以递交${oneOff}。2030-03-01 时主申请人已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。`,
     );
     expectHolds(june, family);
 
