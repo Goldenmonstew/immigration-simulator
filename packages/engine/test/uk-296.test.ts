@@ -1755,19 +1755,36 @@ describe('a dependant not on the route the main applicant is on', () => {
       expect(
         aged('2006-06-01', undefined, [other]).rule('CL-FAMILY-CHILD')?.status,
       ).toBe('FAIL');
-    // The parent not settled yet: from the day they can be.
-    expect(
-      assess(december, {
-        timeline: person(
-          [
-            came(childOf),
-            ep('SKILLED_WORKER', '2023-09-01', '2030-08-31', childOf),
-          ],
-          { dateOfBirth: '2010-06-01' },
-        ),
+    // The parent not settled yet: from the day they can be, by the age then.
+    const switched = [
+      came(childOf),
+      ep('SKILLED_WORKER', '2023-09-01', '2030-08-31', childOf),
+    ];
+    const stays = [
+      ep('FAMILY_PARTNER_OR_PARENT', '2023-09-01', '2030-08-31', childOf),
+    ];
+    for (const [dateOfBirth, episodes, age] of [
+      [
+        '2010-06-01',
+        switched,
+        '申请日已满 18 岁，以前的 Appendix FM 子女许可按以定居为目的获批处理（298(ii)(b)）',
+      ],
+      [
+        '2010-06-01',
+        stays,
+        '申请日已满 18 岁，当前的 Appendix FM 子女许可按以定居为目的获批处理（298(ii)(b)）',
+      ],
+      ['2012-06-01', switched, '申请日未满 18 岁（298(ii)(a)）'],
+    ] as const) {
+      const law = assess(december, {
+        timeline: person([...episodes], { dateOfBirth }),
         principal: person([family('PARTNER_FIVE_YEAR', '2024-01-01')], british),
-      }).earliestDate,
-    ).toBe('2029-01-01');
+      });
+      expect(law.earliestDate).toBe('2029-01-01');
+      expect(law.rule('CL-FAMILY-CHILD')?.explanation).toContain(
+        `${age}；随主申请人定居：主申请人 2029-01-01 可获批定居`,
+      );
+    }
   });
 
   test('Long Residence and the reform go by their own permission', () => {
@@ -1801,6 +1818,143 @@ describe('a dependant not on the route the main applicant is on', () => {
     expect(reform.rules.find((r) => r.id === 'ES-RESIDENCE')?.status).toBe(
       'FAIL',
     );
+  });
+});
+
+describe('a child who is 18 by the day they can apply', () => {
+  const kid = (
+    route: ImmigrationEpisode['route'],
+    dateOfBirth: string,
+    extra: Partial<PersonTimeline> = {},
+  ) =>
+    person([ep(route, '2024-01-01', '2031-12-31', childOf)], {
+      dateOfBirth,
+      ...extra,
+    });
+  const worker = person([
+    ep('SKILLED_WORKER', '2024-01-01', '2031-12-31', engineer),
+  ]);
+  const partner = (from: string, before: ImmigrationEpisode[] = []) =>
+    person(
+      [
+        ...before,
+        ep('FAMILY_PARTNER_OR_PARENT', from, '2031-12-31', {
+          familyPermission: 'PARTNER_TEN_YEAR',
+        }),
+      ],
+      {
+        relationships: [
+          { type: 'PARTNER', otherPartyStatus: 'BRITISH_CITIZEN' },
+        ],
+      },
+    );
+  const adultWorker =
+    '申请日已满 18 岁，但当前持有的是 dependent child 许可（CHI 1.2(a)）';
+  const adultFamily =
+    '申请日已满 18 岁，但最近一次为 dependent child 许可（SETF 13.1）';
+
+  test('is said to be, and has to meet what an adult does', () => {
+    for (const [route, principal, id, day, dateOfBirth, age] of [
+      [
+        'SKILLED_WORKER',
+        worker,
+        'CL-SW-CHILD',
+        '2028-12-04',
+        '2010-12-04',
+        adultWorker,
+      ],
+      [
+        'SKILLED_WORKER',
+        worker,
+        'CL-SW-CHILD',
+        '2028-12-04',
+        '2010-12-05',
+        '申请日未满 18 岁（CHI 1.1）',
+      ],
+      [
+        'FAMILY_PARTNER_OR_PARENT',
+        partner('2019-01-01'),
+        'CL-FAMILY-CHILD',
+        '2028-12-04',
+        '2010-12-04',
+        adultFamily,
+      ],
+      [
+        'FAMILY_PARTNER_OR_PARENT',
+        partner('2019-01-01'),
+        'CL-FAMILY-CHILD',
+        '2028-12-04',
+        '2010-12-05',
+        '申请日未满 18 岁（SETF 13.1）',
+      ],
+      // After the parent, who settles first under Long Residence.
+      [
+        'FAMILY_PARTNER_OR_PARENT',
+        partner('2020-06-01', [ep('STUDENT', '2018-06-01', '2020-05-31')]),
+        'CL-FAMILY-CHILD',
+        '2028-05-04',
+        '2010-03-01',
+        adultFamily,
+      ],
+    ] as const) {
+      const people = { timeline: kid(route, dateOfBirth), principal };
+      const law = assess(december, people);
+      expect([law.earliestDate, law.rule(id)?.explanation]).toEqual([
+        day,
+        expect.stringContaining(`${age}；`),
+      ]);
+      expectHolds(december, people);
+      // English and Life in the UK are only asked of an adult.
+      const blank = { english: undefined, lifeInTheUk: undefined };
+      const open = assess(december, {
+        timeline: kid(route, dateOfBirth, blank),
+        principal,
+      });
+      const status = age.includes('已满') ? 'UNKNOWN' : 'PASS';
+      expect(open.earliestDate).toBe(day);
+      expect(open.rule('CL-ENGLISH')?.status).toBe(status);
+      expect(open.rule('CL-KOL')?.status).toBe(status);
+    }
+  });
+
+  test('by the age today where the parent has settled', () => {
+    const settled = (
+      principal: PersonTimeline,
+      route: 'SKILLED_WORKER' | 'FAMILY_PARTNER_OR_PARENT',
+    ) => ({
+      ...principal,
+      settled: { date: '2026-06-01', route },
+    });
+    for (const [route, principal, id] of [
+      ['SKILLED_WORKER', worker, 'CL-SW-CHILD'],
+      ['FAMILY_PARTNER_OR_PARENT', partner('2016-06-01'), 'CL-FAMILY-CHILD'],
+    ] as const)
+      for (const [dateOfBirth, age] of [
+        ['2008-06-01', '申请日已满 18 岁'],
+        // Not by their age when the parent settled either.
+        ['2008-09-01', '申请日已满 18 岁'],
+        ['2010-06-01', '申请日未满 18 岁'],
+      ] as const)
+        expect(
+          assess(december, {
+            timeline: kid(route, dateOfBirth),
+            principal: settled(principal, route),
+          }).rule(id)?.explanation,
+        ).toContain(age);
+  });
+
+  test('needs no care arrangements then (CHI 2.1)', () => {
+    const care = expect.stringContaining('CHI 2.1');
+    for (const [dateOfBirth, held] of [
+      ['2010-06-01', expect.not.arrayContaining([care])],
+      ['2012-06-01', expect.arrayContaining([care])],
+    ] as const)
+      expect(
+        assess(december, {
+          timeline: kid('SKILLED_WORKER', dateOfBirth),
+          principal: worker,
+        }).rule('CL-SW-CHILD')?.assumptions,
+      ).toEqual(held);
   });
 });
 
