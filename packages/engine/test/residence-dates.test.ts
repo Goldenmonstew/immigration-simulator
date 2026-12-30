@@ -984,7 +984,11 @@ test('review33a-4 #1 the return date uses the new Skilled Worker salary for both
   expect(current(principal, departing.earliestDate!).outcome).toBe(
     'LIKELY_ELIGIBLE',
   );
-  expect(current(child, '2026-11-01', principal).earliestDate).toBeUndefined();
+  // The child can apply once the principal has settled (SW 39.1(b)).
+  expect(current(child, '2026-11-01', principal)).toMatchObject({
+    earliestDate: '2031-10-27',
+    decidedBy: ['CL-SW-CHILD', 'CL-ENGLISH', 'CL-KOL'],
+  });
   const returned = current(principal, '2026-11-10');
   for (const id of ['CL-SW-SALARY', 'CL-SW-GOING-RATE']) {
     expect(returned.rules.find((r) => r.id === id)?.status).toBe('FAIL');
@@ -1027,8 +1031,12 @@ test('review33a-4 #1 the return date uses the new Skilled Worker salary for both
     absences: [{ from: '2026-11-02', to: '2026-11-12' }],
   };
   expect(current(laterChange, '2026-11-01').earliestDate).toBe('2026-11-10');
-  expect(current(travellingChild, '2026-11-01', laterChange).earliestDate).toBe(
-    '2026-11-15',
+  // They cannot apply together that day, but the child can after P has settled
+  // (SW 39.1(b)).
+  const after = current(travellingChild, '2026-11-01', laterChange);
+  expect(after.earliestDate).toBe('2026-11-12');
+  expect(after.assumptions).toContainEqual(
+    expect.stringContaining('假设主申请人自 2026-11-10 起'),
   );
   expect(current(travellingChild, '2026-11-14', laterChange).outcome).not.toBe(
     'LIKELY_ELIGIBLE',

@@ -266,9 +266,11 @@ describe('B2 English is expected from March 2028 (SRC-862, PD-728)', () => {
         }),
       }).law.summary;
     expect(summary('2023-06-01')).toBe(
-      '内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+      '达到 B1 的话，BN(O) 2028-05-04 就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
     );
-    expect(summary('2023-02-01')).toBeUndefined();
+    expect(summary('2023-02-01')).toBe(
+      '达到 B1 的话，BN(O) 2028-01-04 就可以递交。',
+    );
   });
 
   test('the reminder stands beside a conclusion resting on B1 from that month, with its source', () => {
@@ -870,7 +872,9 @@ describe('the route that English and Life in the UK already allow (contracts §2
       timeline: person(studentFirst, { lifeInTheUk: undefined }),
     });
     expect(law).toMatchObject({ pathwayYears: 5, earliestDate: '2028-01-04' });
-    expect(law.summary).toMatch(/^达到 B2 并通过 Life in the UK 的话/);
+    expect(law.summary).toMatch(
+      /^长居和 BN\(O\) 都要通过 Life in the UK，这一项还没有填。达到 B2 的话/,
+    );
   });
 
   test.each([
@@ -1269,7 +1273,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
       explanation: expect.stringContaining('已满 65 岁，豁免英语要求'),
     });
     expect(law.summary).toBe(
-      '达到 B1 的话，BN(O) 2030-03-10 就可以递交。2030-10-24 时你已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。',
+      '达到 B1 的话，BN(O) 2030-03-10 就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。2030-10-24 时你已满 65 岁，免英语和 Life in the UK，所以这里按这一天算。',
     );
   });
 
@@ -1689,7 +1693,8 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
           salary: 49715,
         },
       ),
-      missing + wait('2029-04-29'),
+      // Long Residence leaves them nothing to confirm on the same day.
+      missing + settledFirst('2029-04-29', '2028-03-06'),
     ],
     [
       'and the partner holds permission again only after them',
@@ -1710,7 +1715,7 @@ describe('waiting for the exemption at 65 (EL 1.1(a), KOL 1.1(a), contracts §23
           salary: 49715,
         },
       ),
-      missing + wait('2033-06-15'),
+      missing + settledFirst('2033-06-15', '2028-04-01'),
     ],
     [
       'English is asked of the principal only by then',
@@ -2020,7 +2025,7 @@ describe('waiting for the 15-year exception (EL 1.1(d), contracts §23)', () => 
       explanation: expect.stringContaining('EL 1.1(d)'),
     });
     expect(law.summary).toContain(
-      '达到 B1 的话，BN(O) 现在就可以递交。2029-03-01 时你在英国已满 15 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。',
+      '达到 B1 的话，BN(O) 现在就可以递交。内政部预计 2028 年 3 月起 BN(O) 定居要 B2 英语，已持签证的人也一样；真改了，B1 就不够。2029-03-01 时你在英国已满 15 年，有 A2 英语证书的话可能适用英语要求的例外，所以这里按这一天算。',
     );
   });
 

@@ -626,10 +626,31 @@ describe('ES-ENGLISH-B2 for refugees', () => {
     ).toBe('PASS');
   });
 
-  test('a legacy UK Resettlement Scheme arrival is unknown (PD-045)', () => {
+  test('a legacy UK Resettlement Scheme arrival: unknown only where A2 or B2 matters (PD-045)', () => {
     const result = english(ukrs('2025-01-01'), 'A2');
     expect(result.status).toBe('UNKNOWN');
     expect(result.pendingDetails).toEqual(['PD-045']);
+    // Enough for either level.
+    const met = english(ukrs('2025-01-01'), 'B2');
+    expect(met.status).toBe('PASS');
+    expect(met.explanation).toContain('英语 B2，两种都够');
+    expect(met.pendingDetails).toBeUndefined();
+    const answered = (
+      nationality: string,
+      english: PersonTimeline['english'],
+    ) =>
+      run(
+        esEnglishB2,
+        refugee({ episodes: ukrs('2025-01-01'), nationality, english }),
+        '2030-01-01',
+      );
+    for (const level of [undefined, { cefrLevel: 'A2' as const }]) {
+      const listed = answered('CAN', level);
+      expect(listed.status).toBe('PASS');
+      expect(listed.explanation).toContain('申报的国籍 CAN 可满足英语要求');
+      expect(answered('SYR', level).status).toBe('UNKNOWN');
+    }
+    expect(answered('SYR', { exempt: true }).status).toBe('PASS');
   });
 
   test('the title is level-neutral', () => {

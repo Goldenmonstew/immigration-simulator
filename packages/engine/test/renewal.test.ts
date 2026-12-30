@@ -829,7 +829,7 @@ describe('renewedCards', () => {
         const met = law(date, own, settled);
         expect(met.result).toEqual(['LIKELY_ELIGIBLE', 5, date]);
         expect(met.rule('CL-SW-PARTNER-5Y')?.explanation).toContain(
-          '按主申请人已于 2028-08-01 先作为 Skilled Worker 定居计算',
+          '按主申请人已于 2028-08-01 先定居计算',
         );
         // Only the time is taken: the rest is asked of the principal that day.
         const open = law(date, own, {
@@ -846,7 +846,7 @@ describe('renewedCards', () => {
         expect(open.rule('CL-SW-PARTNER-5Y')).toMatchObject({
           status: 'UNKNOWN',
           explanation: expect.stringMatching(
-            /前提是主申请人的「定居英语要求」「Skilled Worker 5 年定居的一次性申请机会（HC 791）」得到满足或确认。$/,
+            /前提是主申请人的「Skilled Worker 5 年定居的一次性申请机会（HC 791）」「定居英语要求」得到满足或确认。$/,
           ),
         });
         const summary = (by: PersonTimeline, on = own) =>
@@ -933,7 +933,7 @@ describe('renewedCards', () => {
         });
         expect(mover.result).toEqual(['LIKELY_ELIGIBLE', 5, date]);
         expect(mover.rule('CL-SW-PARTNER-5Y')?.explanation).toContain(
-          '按主申请人已于 2028-08-15 先作为 Skilled Worker 定居计算',
+          '按主申请人已于 2028-08-15 先定居计算',
         );
 
         // The reform column reads the answer on the same permissions too.
